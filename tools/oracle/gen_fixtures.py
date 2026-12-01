@@ -8,6 +8,8 @@ Writes tests/fixtures/values.tsv, tests/fixtures/values_f32.tsv, src/generated/c
 tests/fixtures/MANIFEST. Stops (exit 1) when routes O and S differ, when the float mirror of a
 stated method differs from the oracle on whether a value exists, or when a row cannot be
 computed.
+
+`--density K --out DIR` (K > 1) writes only the two fixture files, with denser grids, to DIR.
 """
 
 import argparse
@@ -524,7 +526,7 @@ def header(tab, args):
                       for k, v in sorted(tab.worst.items()))
     ks = ", ".join(f"{f.name} {pow2_at_least(4 * tab.worst.get(f.name, (0,))[0]) if f.kind == 'fwd' else K_INVERSE}"
                    for f in FNS)
-    return [
+    lines = [
         f"# generator: tools/oracle/gen_fixtures.py {VERSION}; python {platform.python_version()}; "
         f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; date {args.date}",
         f"# file: {typ} values of every function of the plan; {n} rows",
@@ -562,9 +564,13 @@ def header(tab, args):
         f"eps * scale above {DROP} * |o| (the check would be empty): {tab.counts['wide']}; "
         f"x values dropped: {tab.counts['x_dropped']}",
     ]
+    if args.density > 1:
+        lines.insert(2, f"# density: {args.density} (about {args.density} times the grid points of "
+                        "tests/fixtures/, today's points included; the rules below are unchanged)")
+    return lines
 
 
-def write(tab, args):
+def write(tab, args, folder):
     lines = header(tab, args)
     lines.append("\t".join(["function", "a1", "a2", "a3", "error", "o", "o_dec", "scale", "k", "x",
                             "mono", "group"]))
@@ -574,7 +580,7 @@ def write(tab, args):
             r["error"], text(r["o"]), r["o_dec"], text(r["scale"]),
             str(r["k"]), text(r["x"]), r["mono"], r["group"]]))
     name = "values.tsv" if tab.typ == "f64" else "values_f32.tsv"
-    (FIX / name).write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (folder / name).write_text("\n".join(lines) + "\n", encoding="utf-8")
     return name, len(tab.rows)
 
 
@@ -633,21 +639,36 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", required=True)
     ap.add_argument("--procs", type=int, default=6)
+    ap.add_argument("--density", type=int, default=1,
+                    help="K times the grid points; K > 1 writes only the two fixture files, to --out")
+    ap.add_argument("--out", type=pathlib.Path, help="folder of the dense files (K > 1 only)")
     args = ap.parse_args()
+    if args.density < 1:
+        ap.error("--density must be 1 or more")
+    if (args.density > 1) != (args.out is not None):
+        ap.error("--out is required with --density above 1 and is not allowed without it")
+    folder = FIX
+    if args.density > 1:
+        folder = args.out.resolve()
+        if folder.is_relative_to(FIX.resolve()) or folder.is_relative_to(GEN.resolve()):
+            ap.error("--out must not be in tests/fixtures/ or src/generated/")
     log = lambda s: print(s, file=sys.stderr)
-    FIX.mkdir(parents=True, exist_ok=True)
-    GEN.mkdir(parents=True, exist_ok=True)
+    folder.mkdir(parents=True, exist_ok=True)
     files = []
     with multiprocessing.Pool(args.procs, initializer=worker_init) as pool:
         for typ in ("f64", "f32"):
-            tab = build(typ, pool, log)
-            name, n = write(tab, args)
+            tab = build(typ, pool, log, args.density)
+            name, n = write(tab, args, folder)
             files.append((f"tests/fixtures/{name}", n))
             log(f"{name}: {n} rows; worst mirror errors: "
                 + ", ".join(f"{k} {v[0]:.1f}" for k, v in sorted(tab.worst.items())))
             log(f"  not written: {tab.counts}; O-S largest {tab.s_max:.2e}")
+    if args.density > 1:  # no constants and no MANIFEST: the checked-in files stay
+        log("done")
+        return
+    GEN.mkdir(parents=True, exist_ok=True)
     write_consts(args)
-    files += [("src/generated/consts.rs", 0), ("tools/oracle/formulas.py", 0),
+    files +=[("src/generated/consts.rs", 0), ("tools/oracle/formulas.py", 0),
               ("tools/oracle/mirror.py", 0), ("tools/oracle/gen_fixtures.py", 0)]
     write_manifest(files)
     log("done")
