@@ -1,7 +1,6 @@
 //! The regularized incomplete gamma functions `P(a, x)` and `Q(a, x) = 1 - P(a, x)`.
 //!
-//! The module also holds the exponential integrals `expint_en(n, x)` and `expint_e1(x)`,
-//! the incomplete gamma function for `a <= 0` (`spec/expint.yaml`).
+//! Exponential integrals: `expint_en`, `expint_e1` (`spec/expint.yaml`).
 //!
 //! Status: implemented. Row `INCOMPLETE-GAMMA-P-Q` writes this module and its test file
 //! `tests/incomplete_gamma.rs`, and sets `status: implemented` in the spec file named below.
@@ -86,7 +85,7 @@ fn expint_series<T: Float>(n: u32, x: T) -> Result<T, Error> {
 
 /// The exponential integral `E_n(x) = integral from 1 to infinity of exp(-x t) / t^n dt`.
 ///
-/// `E_n(x) = x^(n-1) Gamma(1-n, x)`. Requires `n <= 1000`, finite `x >= 0`.
+/// Requires `n <= 1000`, finite `x >= 0`.
 /// `E_n(0) = 1/(n-1)` for `n >= 2`; `E_0(x) = exp(-x)/x` for `x > 0`.
 /// Uses a series for `x <= 1`, a continued fraction otherwise. Underflow may give zero.
 /// # Errors
@@ -107,11 +106,10 @@ pub fn expint_en<T: Float>(n: u32, x: T) -> Result<T, Error> {
     }
     check_non_negative("x", x)?;
     if x == T::ZERO {
-        return if n <= 1 {
-            Err(POLE)
-        } else {
-            Ok(T::ONE / T::from_f64(f64::from(n - 1)))
-        };
+        if n <= 1 {
+            return Err(POLE);
+        }
+        return Ok(T::ONE / T::from_f64(f64::from(n - 1)));
     }
     value(if n == 0 {
         (-x).exp() / x

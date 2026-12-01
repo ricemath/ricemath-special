@@ -3,12 +3,9 @@
 use ricemath_special::incomplete_gamma::{expint_e1, expint_en};
 use ricemath_special::{Error, Float};
 
-fn num(field: &str) -> f64 {
-    field.parse().unwrap()
-}
-
 /// Replay every row against route O, route X and named errors.
 fn replay<T: Float>(data: &str) -> (usize, usize) {
+    let num = |field: &str| field.parse::<f64>().unwrap();
     let mut lines = data.lines().filter(|l| !l.starts_with('#'));
     let header = lines.next().unwrap();
     assert_eq!(header, "function\ta1\ta2\terror\to\tx\tscale\tk");
@@ -48,7 +45,6 @@ fn oracle_rows() {
 }
 
 /// Route P: `E_(n+1)(x) = (exp(-x) - x E_n(x)) / n`, within 256 eps of the left side.
-/// Also `expint_e1(x)` has the value of `expint_en(1, x)`.
 fn identities<T: Float>() {
     for x in [1e-6, 0.5, 1.0, 1.5, 2.0, 10.0, 100.0].map(T::from_f64) {
         let bits = |y: T| y.to_f64().to_bits();
@@ -73,7 +69,6 @@ fn route_p() {
 
 #[test]
 fn input_edges() {
-    // The order n is checked before x.
     assert!(matches!(
         expint_en(1001, f64::NAN),
         Err(Error::InvalidInput { name: "n", .. })
