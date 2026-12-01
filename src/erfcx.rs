@@ -41,7 +41,7 @@
 //! The alternating Taylor series of `dawson` loses all bits for `|x| > 5`; do not use it.
 
 use crate::cf::continued_fraction;
-use crate::error::{check_finite, value, Error};
+use crate::error::{Error, check_finite, value};
 use crate::float::Float;
 
 /// A term index as a float. Every index used here is far below `2^53`.
@@ -72,7 +72,7 @@ fn series<T: Float>(x: T) -> T {
 /// `erfcx(x)` for `x > 1`: `(1 / sqrt(pi)) / f` with
 /// `f = x + (1/2) / (x + 1 / (x + (3/2) / (x + ...)))`.
 fn cfx<T: Float>(x: T) -> Result<T, Error> {
-    let f = continued_fraction(x, |j| (idx(j) * T::HALF, x), 5000)?;
+    let f = continued_fraction(x, |j| (idx::<T>(j) * T::HALF, x), 5000)?;
     Ok(T::FRAC_2_SQRT_PI * T::HALF / f)
 }
 
@@ -202,7 +202,7 @@ mod tests {
         // erfcx(x) ~ 1 / (x sqrt(pi)); the relative gap is about 1 / (2 x^2).
         let x = 40.0_f64;
         let v = cfx(x).unwrap();
-        let want = (Float::FRAC_2_SQRT_PI * Float::HALF) / x;
-        assert!(Float::abs(v - want) < 1e-4, "{v} {want}");
+        let want = (<f64 as Float>::FRAC_2_SQRT_PI * <f64 as Float>::HALF) / x;
+        assert!(<f64 as Float>::abs(v - want) < 1e-4, "{v} {want}");
     }
 }

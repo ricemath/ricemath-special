@@ -2,8 +2,8 @@
 
 mod common;
 
-use ricemath_special::erfcx::{dawson, erfcx};
 use ricemath_special::Error;
+use ricemath_special::erfcx::{dawson, erfcx};
 
 #[test]
 fn replay_erfcx_f64() {
