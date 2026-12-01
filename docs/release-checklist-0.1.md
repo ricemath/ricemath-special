@@ -26,8 +26,8 @@ refused it. Run it in step 3 and compare. Files:
 - `docs/release-checklist-0.1.md`, `docs/validation-report.json`
 - `examples/validation_report.rs`
 - `spec/*.yaml` (12 files)
-- `src/*.rs` (16 files incl. `lib.rs`) and `src/generated/consts.rs`
-- `tests/*.rs` (13 files), `tests/common/mod.rs`
+- `src/*.rs` (15 files incl. `lib.rs`) and `src/generated/consts.rs`
+- `tests/*.rs` (14 files), `tests/common/mod.rs`
 - `tests/fixtures/MANIFEST`, `tests/fixtures/values.tsv`, `tests/fixtures/values_f32.tsv`
 - `tools/check_fixtures.py`, `tools/check_specs.py`, `tools/gate.sh`, `tools/lint/*` (7 files),
   `tools/oracle/*` (README.md, formulas.py, gen_fixtures.py, mirror.py)
