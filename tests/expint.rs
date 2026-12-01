@@ -7,31 +7,7 @@ fn num(field: &str) -> f64 {
     field.parse().unwrap()
 }
 
-/// Checks one row. Columns: function, a1, a2, error, o (route O), x (route X), scale, k.
-/// The row passes when it gives the named error, or when `|y - o| <= k * eps * scale` and
-/// `|y - x| <= k * eps * scale + |x - o|`.
-fn passes<T: Float>(fields: &[&str]) -> bool {
-    let [function, a1, a2, error, o, x, scale, k] = fields[..] else {
-        return false;
-    };
-    let got: Result<T, Error> = match function {
-        "expint_en" => expint_en(a1.parse().unwrap(), T::from_f64(num(a2))),
-        "expint_e1" => expint_e1(T::from_f64(num(a1))),
-        _ => return false,
-    };
-    match (error.strip_prefix("InvalidInput:"), got) {
-        (Some(want), Err(Error::InvalidInput { name, .. })) => name == want,
-        (None, Err(Error::NoValue { .. })) => error == "NoValue",
-        (None, Ok(y)) if error == "-" => {
-            let (y, o, x) = (y.to_f64(), num(o), num(x));
-            let bound = num(k) * T::EPSILON.to_f64() * num(scale);
-            (y - o).abs() <= bound && (y - x).abs() <= bound + (x - o).abs()
-        }
-        _ => false,
-    }
-}
-
-/// Replays every row; returns the numbers of rows and of error rows.
+/// Replay every row against route O, route X and named errors.
 fn replay<T: Float>(data: &str) -> (usize, usize) {
     let mut lines = data.lines().filter(|l| !l.starts_with('#'));
     assert_eq!(
@@ -41,9 +17,27 @@ fn replay<T: Float>(data: &str) -> (usize, usize) {
     let (mut rows, mut error_rows) = (0, 0);
     for line in lines {
         let fields: Vec<&str> = line.split('\t').collect();
-        assert!(passes::<T>(&fields), "failed row {line:?}");
+        let [function, a1, a2, error, o, x, scale, k] = fields[..] else {
+            panic!("bad row {line:?}");
+        };
+        let got: Result<T, Error> = match function {
+            "expint_en" => expint_en(a1.parse().unwrap(), T::from_f64(num(a2))),
+            "expint_e1" => expint_e1(T::from_f64(num(a1))),
+            _ => panic!("unknown function {function}"),
+        };
+        let passes = match (error.strip_prefix("InvalidInput:"), got) {
+            (Some(want), Err(Error::InvalidInput { name, .. })) => name == want,
+            (None, Err(Error::NoValue { .. })) => error == "NoValue",
+            (None, Ok(y)) if error == "-" => {
+                let (y, o, x) = (y.to_f64(), num(o), num(x));
+                let bound = num(k) * T::EPSILON.to_f64() * num(scale);
+                (y - o).abs() <= bound && (y - x).abs() <= bound + (x - o).abs()
+            }
+            _ => false,
+        };
+        assert!(passes, "failed row {line:?}");
         rows += 1;
-        error_rows += usize::from(fields[3] != "-");
+        error_rows += usize::from(error != "-");
     }
     (rows, error_rows)
 }
@@ -58,8 +52,11 @@ fn oracle_rows() {
 /// Route P: `E_(n+1)(x) = (exp(-x) - x E_n(x)) / n`, within 256 eps of the left side.
 /// Also `expint_e1(x)` has the value of `expint_en(1, x)`.
 fn identities<T: Float>() {
+    for x in [1e-6, 0.5, 1.0, 1.5, 2.0, 10.0, 100.0].map(T::from_f64) {
+        let bits = |y: T| y.to_f64().to_bits();
+        assert_eq!(bits(expint_e1(x).unwrap()), bits(expint_en(1, x).unwrap()));
+    }
     for x in [T::HALF, T::TWO] {
-        assert_eq!(expint_e1(x).unwrap(), expint_en(1, x).unwrap());
         for n in [1_u32, 2, 5] {
             let left = expint_en(n + 1, x).unwrap();
             let right = ((-x).exp() - x * expint_en(n, x).unwrap()) / T::from_f64(f64::from(n));
@@ -76,14 +73,6 @@ fn identities<T: Float>() {
 fn route_p() {
     identities::<f64>();
     identities::<f32>();
-    for x in [1e-6_f64, 1.0, 1.5, 10.0, 100.0] {
-        let (e1, en) = (expint_e1(x).unwrap(), expint_en(1, x).unwrap());
-        assert_eq!(e1.to_bits(), en.to_bits());
-    }
-    for x in [1e-6_f32, 0.5, 1.0, 1.5, 2.0, 10.0, 100.0] {
-        let (e1, en) = (expint_e1(x).unwrap(), expint_en(1, x).unwrap());
-        assert_eq!(e1.to_bits(), en.to_bits());
-    }
 }
 
 #[test]

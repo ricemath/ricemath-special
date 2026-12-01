@@ -89,20 +89,14 @@ fn expint_series<T: Float>(n: u32, x: T) -> Result<T, Error> {
 
 /// The exponential integral `E_n(x) = integral from 1 to infinity of exp(-x t) / t^n dt`.
 ///
-/// It is the incomplete gamma function for `a <= 0`: `E_n(x) = x^(n-1) Gamma(1 - n, x)`.
-/// Requires `n <= 1000` and finite `x >= 0` (`-0.0` is 0). At `x = 0` and `n >= 2` the
-/// result is `1 / (n - 1)`. `E_0(x) = exp(-x) / x`. For `x <= 1` a power series is used,
-/// for `x > 1` a continued fraction. Results below the smallest normal value are rounded,
-/// possibly to 0.
-///
+/// `E_n(x) = x^(n-1) Gamma(1-n, x)`. Requires `n <= 1000`, finite `x >= 0`.
+/// `E_n(0) = 1/(n-1)` for `n >= 2`; `E_0(x) = exp(-x)/x` for `x > 0`.
+/// Uses a series for `x <= 1`, a continued fraction otherwise. Underflow may give zero.
 /// # Errors
-///
 /// Returns [`Error::InvalidInput`] for `n > 1000`, then invalid `x`,
 /// [`Error::NoValue`] at `x = 0` with `n <= 1` (a pole) or if the result is not finite,
 /// or [`Error::NoConvergence`] if the series or continued fraction reaches its term limit.
-///
 /// # Examples
-///
 /// ```
 /// use ricemath_special::incomplete_gamma::expint_en;
 /// assert_eq!(expint_en(3, 0.0_f64).unwrap(), 0.5);
@@ -143,17 +137,12 @@ fn expint_fraction<T: Float>(n: u32, x: T) -> Result<T, Error> {
 }
 
 /// The exponential integral `E_1(x) = integral from x to infinity of exp(-t) / t dt`.
-///
-/// The same as [`expint_en`] with `n = 1`. Requires finite `x >= 0`.
-///
+/// Equivalent to [`expint_en`] with `n = 1`; requires finite `x >= 0`.
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for invalid `x`, [`Error::NoValue`] at `x = 0`
-/// (a pole), or [`Error::NoConvergence`] if the series or continued fraction reaches its
-/// term limit.
-///
+/// Returns [`Error::InvalidInput`] for invalid `x`, [`Error::NoValue`] at zero,
+/// or [`Error::NoConvergence`] at the iteration limit.
 /// # Examples
-///
 /// ```
 /// use ricemath_special::incomplete_gamma::{expint_e1, expint_en};
 /// assert_eq!(expint_e1(2.0_f32).unwrap(), expint_en(1, 2.0_f32).unwrap());

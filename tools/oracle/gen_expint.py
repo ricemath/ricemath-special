@@ -1,7 +1,4 @@
-"""Writes tests/data/expint.tsv and expint_f32.tsv, the oracle rows of E_1(x) and E_n(x).
-
-Run from the repository root: python3 -I tools/oracle/gen_expint.py --date YYYY-MM-DD
-"""
+"""Generate expint oracle rows; run with python -I and --date YYYY-MM-DD."""
 
 import argparse
 import importlib
@@ -10,11 +7,12 @@ import pathlib
 import platform
 import sys
 
-import mpmath as mp
 import numpy as np
-import scipy  # pyright: ignore[reportMissingImports]  # only the oracle run needs it
-from scipy import special  # pyright: ignore[reportMissingImports]  # only the oracle run needs it
 
+# Oracle-only packages are loaded at runtime in the dedicated oracle environment.
+mp = importlib.import_module("mpmath")
+scipy = importlib.import_module("scipy")
+special = importlib.import_module("scipy.special")
 HERE = pathlib.Path(__file__).resolve().parent
 # python3 -I leaves the script folder out of sys.path; mirror.py is next to this file.
 sys.path.insert(0, str(HERE))
@@ -104,18 +102,13 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
-    header = [
-        f"# generator: tools/oracle/gen_expint.py version 1, date {date}",
-        (
-            f"# Python {platform.python_version()}, mpmath {mp.__version__}, "
-            f"numpy {np.__version__}, scipy {scipy.__version__}"
-        ),
-        "# o: mpmath expint(n, x), 60 digits; x: scipy.special expn or exp1 (float64)",
-        "# bound: |y - o| <= k * eps * scale, scale = |o| + |x E_(n-1)(x)|",
-        "# k: least power of 2 >= 4 * largest error of the float mirror of the function, >= 16",
-        "# no subnormal rows",
-        "function\ta1\ta2\terror\to\tx\tscale\tk",
-    ]
+    header = f"""# generator: tools/oracle/gen_expint.py version 1, date {date}
+# Python {platform.python_version()}, mpmath {mp.__version__}, numpy {np.__version__}, scipy {scipy.__version__}
+# o: mpmath expint(n, x), 60 digits; x: scipy.special expn or exp1 (float64)
+# bound: |y - o| <= k * eps * scale, scale = |o| + |x E_(n-1)(x)|
+# k: least power of 2 >= 4 * largest error of the float mirror of the function, >= 16
+# no subnormal rows
+function\ta1\ta2\terror\to\tx\tscale\tk""".splitlines()
     out = HERE.parents[1] / "tests" / "data"
     out.mkdir(exist_ok=True)
     for name, t in (("expint.tsv", np.float64), ("expint_f32.tsv", np.float32)):

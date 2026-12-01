@@ -12,20 +12,10 @@ fixture: ../data/expint.tsv expint_en
 formula: "E_n(x) = integral from 1 to infinity of exp(-x t) / t^n dt = x^(n-1) Gamma(1-n, x); method: the power series with psi(n) - ln x for x <= 1, the continued fraction for x > 1, E_0(x) = exp(-x) / x, E_n(0) = 1 / (n - 1) for n >= 2"
 range_note: "n <= 1000 (else InvalidInput n), x finite and >= 0 (else InvalidInput x); x = 0 with n <= 1 is NoValue; data: n 0, 1, 2, 5, 20, x from 1e-6 to 100"
 citations:
-  - source: "The definition, series, continued fraction and recurrence of the exponential integrals, as the handbooks give them; no source text was read"
-    locator: "missing"
-    read: none
-  - source: "scipy.special (BSD-3-Clause); its source code was not read or ported"
-    locator: "missing"
-    read: none
+  - {source: "Definition, series, continued fraction and recurrence; no source text read", locator: missing, read: none}
+  - {source: "scipy.special (BSD-3-Clause); source not read or ported", locator: missing, read: none}
 validation:
-  - route: O
-    what: "mpmath expint(n, x) at 60 digits; the bound and the scale of the data header; the error rows (NoValue, InvalidInput with its name)"
-    test: tests/expint.rs
-  - route: X
-    what: "scipy.special expn and exp1 in float64, the x column"
-    test: tests/expint.rs
-  - route: P
-    what: "E_(n+1) = (exp(-x) - x E_n) / n; expint_e1(x) has the bits of expint_en(1, x)"
-    test: tests/expint.rs
+  - {route: O, what: "mpmath expint at 60 digits; per-row bounds and named errors", test: tests/expint.rs}
+  - {route: X, what: "scipy.special expn and exp1 in float64, the x column", test: tests/expint.rs}
+  - {route: P, what: "E_(n+1) = (exp(-x) - x E_n) / n; E_1 alias bits", test: tests/expint.rs}
 types: [f32, f64]
