@@ -21,11 +21,10 @@ import sys
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
+import formulas as F  # noqa: E402
 import mpmath as mp  # noqa: E402
 import numpy as np  # noqa: E402
 import scipy  # noqa: E402
-
-import formulas as F  # noqa: E402
 from mirror import mirror  # noqa: E402
 
 VERSION = "1.0"
@@ -202,7 +201,8 @@ def t_ln_gamma(args, o, typ):
 def sum_round(args, o, typ, scaled):
     """Method terms of beta and ln_beta. Where the method computes Gamma(a + b) (a + b below
     the case limit of the method, 170 or 34): the rounding of a + b, |(a + b) digamma(a + b)|,
-    times |o| for beta. Above it, beta is exp(ln_beta): the term |o ln|o|| of the exponential."""
+    times |o| for beta. Above it, beta is exp(ln_beta): the term |o ln|o|| of the exponential.
+    """
     a, b = F.m(args[0]), F.m(args[1])
     if float(a + b) >= RATIO_LIMIT[typ]:
         return abs(o * mp.log(abs(o))) if scaled else mp.mpf(0)
@@ -524,10 +524,10 @@ def write_consts(args):
         out.append(f"/// {CONST_DOCS[name]}")
         if isinstance(v, list):
             out.append(f"pub(crate) const {name}: [f64; {len(v)}] = [")
-            out += [f"    {repr(float(x))}," for x in v]
+            out += [f"    {float(x)!r}," for x in v]
             out.append("];")
         else:
-            out.append(f"pub(crate) const {name}: f64 = {repr(float(v))};")
+            out.append(f"pub(crate) const {name}: f64 = {float(v)!r};")
         out.append("")
     (GEN / "consts.rs").write_text("\n".join(out), encoding="utf-8")
 

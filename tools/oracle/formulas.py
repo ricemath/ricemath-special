@@ -52,7 +52,7 @@ def is_pole(x):
 
 
 def lgamma_abs(x):
-    """ln |Gamma(x)| at the working precision."""
+    """Ln |Gamma(x)| at the working precision."""
     if x > 0:
         return mp.loggamma(x)
     return mp.re(mp.loggamma(x))
@@ -399,7 +399,8 @@ def c_erfc_inv(q, o):
 def pq_formula(a, x):
     """(P, Q) at the working precision: the power series of P where x < a + 1, the continued
     fraction of Legendre for Q where x >= a + 1, the other value as the complement with more
-    digits (a, x mpf, x > 0)."""
+    digits (a, x mpf, x > 0).
+    """
     dps = mp.mp.dps
     with mp.workdps(dps + 40):
         tol = mp.mpf(10) ** (-dps - 30)
@@ -435,7 +436,7 @@ def o_gamma_q(a, x):
 
 
 def s_gamma_pq(a, x, which):
-    """mpmath's gammainc (lower and upper) with more digits; the identity P + Q = 1."""
+    """Mpmath's gammainc (lower and upper) with more digits; the identity P + Q = 1."""
     a, x = m(a), m(x)
     if x == 0:
         return mp.mpf(0) if which == "p" else mp.mpf(1)
@@ -484,7 +485,8 @@ def gamma_method_terms(a, x):
 def gamma_direct(a, x, which, o):
     """The value that the stated method computes first: P (series), Q (continued fraction) or
     both (a < 1 and x < a + 1). Returns that value for `which`, or the other one when `which`
-    is computed as its complement."""
+    is computed as its complement.
+    """
     if x == 0:
         return o
     if x >= a + 1:
@@ -502,7 +504,8 @@ def t_gamma_pq(which):
 
 def solve_log(f, deriv, target, rising, t0):
     """The t with ln f(e^t) = ln target, f rising (or falling) with t; Newton steps in t with a
-    bracket and bisection. deriv(x) is d f / d x."""
+    bracket and bisection. deriv(x) is d f / d x.
+    """
     lt = mp.log(target)
     sg = 1 if rising else -1
 
@@ -623,8 +626,9 @@ def o_beta_inc(a, b, x):
 
 
 def s_beta_inc(a, b, x):
-    """mpmath's betainc (a hypergeometric series) with more digits; where it does not
-    converge, mpmath.quad of the density with break points at the mode."""
+    """Mpmath's betainc (a hypergeometric series) with more digits; where it does not
+    converge, mpmath.quad of the density with break points at the mode.
+    """
     a, b, x = m(a), m(b), m(x)
     if x == 0 or x == 1:
         return mp.mpf(0) if x == 0 else mp.mpf(1)
