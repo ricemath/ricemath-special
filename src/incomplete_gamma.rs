@@ -109,7 +109,7 @@ fn expint_series<T: Float>(n: u32, x: T) -> Result<T, Error> {
 /// assert!((expint_en(0, 2.0_f64).unwrap() - libm::exp(-2.0) / 2.0).abs() < 1e-15);
 /// ```
 pub fn expint_en<T: Float>(n: u32, x: T) -> Result<T, Error> {
-    if n > MAX_ORDER {
+    if n > 1000 {
         return Err(Error::InvalidInput {
             name: "n",
             reason: "must be at most 1000",

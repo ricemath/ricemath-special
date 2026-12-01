@@ -106,8 +106,10 @@ def main() -> None:
     date = parser.parse_args().date
     header = [
         f"# generator: tools/oracle/gen_expint.py version 1, date {date}",
-        f"# Python {platform.python_version()}, mpmath {mp.__version__}, "
-        f"numpy {np.__version__}, scipy {scipy.__version__}",
+        (
+            f"# Python {platform.python_version()}, mpmath {mp.__version__}, "
+            f"numpy {np.__version__}, scipy {scipy.__version__}"
+        ),
         "# o: mpmath expint(n, x), 60 digits; x: scipy.special expn or exp1 (float64)",
         "# bound: |y - o| <= k * eps * scale, scale = |o| + |x E_(n-1)(x)|",
         "# k: least power of 2 >= 4 * largest error of the float mirror of the function, >= 16",
