@@ -8,7 +8,7 @@ fn replay<T: Float>(data: &str) {
     let mut rows = 0;
     for line in data.lines().filter(|s| !s.starts_with('#')) {
         let fields: Vec<_> = line.split_whitespace().collect();
-        let [n, x, oracle, scale, k, scipy, error] = fields.as_slice() else {
+        let ["polygamma", n, x, oracle, scale, k, scipy, error] = fields.as_slice() else {
             panic!("invalid row: {line}");
         };
         let n = n.parse().unwrap();
