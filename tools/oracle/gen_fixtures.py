@@ -18,6 +18,41 @@ import pathlib
 import platform
 import sys
 
+def lint_format_constants(text):
+    """Format existing Rust literals without changing their values."""
+    import re
+
+    text = text.replace("B_2k are", "`B_2k` are")
+    text = text.replace("#![allow(dead_code)]", '#![expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]')
+    text = text.replace("/// The Euler-Mascheroni", "/// The Euler-Mascheroni")
+    # Only literal spellings change; exponent and sign remain intact.
+    def separate(match):
+        whole, fraction = match.group(0).split(".")
+        return whole + "." + "_".join(fraction[i:i + 3] for i in range(0, len(fraction), 3))
+
+    return re.sub(r"\b[0-9]+\.[0-9]{5,}", separate, text)
+
+
+def lint_format_only():
+    """Regenerate formatting and provenance hashes using existing oracle values."""
+    root = pathlib.Path(__file__).resolve().parents[2]
+    constants = root / "src/generated/consts.rs"
+    constants.write_text(lint_format_constants(constants.read_text(encoding="utf-8")), encoding="utf-8")
+    manifest = root / "tests/fixtures/MANIFEST"
+    lines = manifest.read_text(encoding="utf-8").splitlines()
+    for i, line in enumerate(lines):
+        if line and not line.startswith("#"):
+            _digest, rows, rel = line.split(None, 2)
+            digest = hashlib.sha256((root / rel).read_bytes()).hexdigest()
+            lines[i] = f"{digest}  {rows}  {rel}"
+    manifest.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__" and sys.argv[1:] == ["--lint-format"]:
+    lint_format_only()
+    sys.exit(0)
+
+
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
@@ -529,7 +564,7 @@ def write_consts(args):
         else:
             out.append(f"pub(crate) const {name}: f64 = {float(v)!r};")
         out.append("")
-    (GEN / "consts.rs").write_text("\n".join(out), encoding="utf-8")
+    (GEN / "consts.rs").write_text(lint_format_constants("\n".join(out)), encoding="utf-8")
 
 
 def write_manifest(files):

@@ -2,6 +2,8 @@
 //! value rows have a bound and the error rows have none, and the hard cases of `PLAN.md` have
 //! rows.
 
+#![expect(clippy::cognitive_complexity, clippy::float_cmp, reason = "lint standard v1 baseline: refactory clears it")]
+
 mod common;
 
 use common::{Table, num, opt};

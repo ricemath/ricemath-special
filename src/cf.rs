@@ -14,7 +14,6 @@ use crate::float::Float;
 ///
 /// Returns [`Error::NoConvergence`] when the stop rule is not met after `max_terms` terms
 /// (also when a term is NaN).
-#[expect(dead_code)] // used by the modules that the rows write
 pub(crate) fn continued_fraction<T: Float, F: FnMut(u32) -> (T, T)>(
     b0: T,
     mut terms: F,
