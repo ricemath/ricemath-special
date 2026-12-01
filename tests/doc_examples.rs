@@ -172,7 +172,7 @@ fn check_guide(page: &str, name: &str) {
     for (index, block) in blocks.iter().enumerate() {
         let (body, _) = block.split_once("```").expect("closed Rust block");
         let indented: String = body.lines().map(|line| format!("    {line}\n")).collect();
-        let test = format!("fn {}_block_{}()", name.trim_end_matches(".md").replace(-, "_"), index + 1);
+        let test = format!("fn {}_block_{}()", name.trim_end_matches(".md").replace('-', "_"), index + 1);
         let source = include_str!("doc_examples.rs");
         let (_, after_name) = source.split_once(&test).expect("named example test");
         assert!(after_name.starts_with(&format!(" -> Result<(), Error> {{\n{indented}}}")), "{name}: example drift");
