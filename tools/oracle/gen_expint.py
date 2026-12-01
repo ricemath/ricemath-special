@@ -75,7 +75,6 @@ def main() -> None:
 function\ta1\ta2\terror\to\tx\tscale\tk""".splitlines()
     out = HERE.parents[1] / "tests" / "data"
     out.mkdir(exist_ok=True)
-    mp.mp.dps = 60
     for name, t in (("expint.tsv", np.float64), ("expint_f32.tsv", np.float32)):
         rows = []
         worst = {"expint_en": 0.0, "expint_e1": 0.0}
@@ -102,4 +101,5 @@ function\ta1\ta2\terror\to\tx\tscale\tk""".splitlines()
 
 
 if __name__ == "__main__":
-    main()
+    with mp.workdps(60):
+        main()
