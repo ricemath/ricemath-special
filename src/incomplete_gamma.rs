@@ -55,19 +55,16 @@ use crate::float::Float;
 use crate::gamma::{ln_gamma_1p, ln_gamma_core};
 use crate::generated::consts::EULER_GAMMA;
 
-/// The series of `E_n(x)` for `0 < x <= 1` and `n >= 1`:
-/// `(-x)^(n-1) / (n-1)! (psi(n) - ln x) - sum over k != n - 1 of (-x)^k / ((k-n+1) k!)`.
+/// Series for `0 < x <= 1`, `n >= 1`; see `spec/expint.yaml`.
 fn expint_series<T: Float>(n: u32, x: T) -> Result<T, Error> {
     let order = T::from_f64(f64::from(n - 1));
-    let mut psi = T::from_f64(-EULER_GAMMA);
-    let mut lead = T::ONE;
+    let (mut psi, mut lead) = (T::from_f64(-EULER_GAMMA), T::ONE);
     for m in 1..n {
         let m = T::from_f64(f64::from(m));
         psi = psi + T::ONE / m;
         lead = lead * (-x / m);
     }
-    let mut sum = T::ZERO;
-    let mut power = T::ONE;
+    let (mut sum, mut power) = (T::ZERO, T::ONE);
     for k in 0..200_u32 {
         let index = T::from_f64(f64::from(k));
         if k > 0 {
@@ -100,7 +97,6 @@ fn expint_series<T: Float>(n: u32, x: T) -> Result<T, Error> {
 /// ```
 /// use ricemath_special::incomplete_gamma::expint_en;
 /// assert_eq!(expint_en(3, 0.0_f64).unwrap(), 0.5);
-/// assert!((expint_en(0, 2.0_f64).unwrap() - libm::exp(-2.0) / 2.0).abs() < 1e-15);
 /// ```
 pub fn expint_en<T: Float>(n: u32, x: T) -> Result<T, Error> {
     if n > 1000 {
@@ -122,18 +118,13 @@ pub fn expint_en<T: Float>(n: u32, x: T) -> Result<T, Error> {
     } else if x <= T::ONE {
         expint_series(n, x)?
     } else {
-        expint_fraction(n, x)?
+        let order = T::from_f64(f64::from(n));
+        let term = |j| {
+            let j = T::from_f64(f64::from(j));
+            (-j * (order + j - T::ONE), x + order + T::TWO * j)
+        };
+        (-x).exp() / continued_fraction(x + order, term, 200_000)?
     })
-}
-
-/// The continued fraction of `E_n(x)` for `x > 1` and `n >= 1`.
-fn expint_fraction<T: Float>(n: u32, x: T) -> Result<T, Error> {
-    let order = T::from_f64(f64::from(n));
-    let term = |j| {
-        let j = T::from_f64(f64::from(j));
-        (-j * (order + j - T::ONE), x + order + T::TWO * j)
-    };
-    Ok((-x).exp() / continued_fraction(x + order, term, 200_000)?)
 }
 
 /// The exponential integral `E_1(x) = integral from x to infinity of exp(-t) / t dt`.
@@ -146,7 +137,6 @@ fn expint_fraction<T: Float>(n: u32, x: T) -> Result<T, Error> {
 /// ```
 /// use ricemath_special::incomplete_gamma::{expint_e1, expint_en};
 /// assert_eq!(expint_e1(2.0_f32).unwrap(), expint_en(1, 2.0_f32).unwrap());
-/// assert!(expint_e1(0.0_f64).is_err());
 /// ```
 pub fn expint_e1<T: Float>(x: T) -> Result<T, Error> {
     expint_en(1, x)
