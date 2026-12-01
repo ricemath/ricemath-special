@@ -127,23 +127,38 @@ pub(crate) fn gamma_pq<T: Float>(a: T, x: T) -> Result<(T, T), Error> {
 /// The regularized lower incomplete gamma function `P(a, x)`.
 ///
 /// `P(a, x) = integral from 0 to x of t^(a-1) exp(-t) dt / Gamma(a)`.
-/// Requires finite `a > 0` and finite `x` that is positive or `+0`. A negative zero
-/// `x` is not valid. At `x = +0` the result is exactly 0.
+///
+/// # Usage
+///
+/// Use this for a gamma distribution's lower-tail probability, with dimensionless
+/// shape `a` and dimensionless `x` (divide a measured value by its scale first).
+/// Both inputs must be finite, with `a > 0` and `x >= 0`; negative zero `x` is invalid.
+/// At `x = +0` the result is exactly 0. This is a regularized probability, not an
+/// unnormalized integral. Use [`gamma_q`] for the upper tail rather
+/// than subtracting a value near 1 from 1, which can lose precision.
 /// Results below the smallest normal value are rounded, possibly to 0.
 ///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for invalid `a`, then invalid `x`,
-/// [`Error::NoConvergence`] if a series or continued fraction reaches its term limit,
-/// or [`Error::NoValue`] if the computed result is not finite.
+/// - [`Error::InvalidInput`]: `a` is nonfinite or `a <= 0`; then `x` is nonfinite,
+///   negative, or negative zero. Arguments are checked in signature order.
+/// - [`Error::NoConvergence`]: the supplied inputs cause a series or continued
+///   fraction to reach its term limit before convergence.
+/// - [`Error::NoValue`]: the supplied inputs produce a nonfinite computed tail.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_special::incomplete_gamma::gamma_p;
+/// use ricemath_special::gamma_p;
 /// assert_eq!(gamma_p(2.0_f64, 0.0).unwrap(), 0.0);
 /// assert!((gamma_p(1.0_f64, 1.0).unwrap() - (1.0 - libm::exp(-1.0))).abs() < 1e-14);
 /// ```
+///
+/// # See also
+///
+/// - [`gamma_q`]: the upper-tail probability.
+/// - [`crate::gamma_p_inv`]: recover `x` from a lower-tail probability.
+/// - [`crate::gamma()`]: the complete gamma function used for normalization.
 pub fn gamma_p<T: Float>(a: T, x: T) -> Result<T, Error> {
     gamma_pq(a, x).map(|(p, _)| p)
 }
@@ -151,23 +166,38 @@ pub fn gamma_p<T: Float>(a: T, x: T) -> Result<T, Error> {
 /// The regularized upper incomplete gamma function `Q(a, x) = 1 - P(a, x)`.
 ///
 /// `Q(a, x) = integral from x to infinity of t^(a-1) exp(-t) dt / Gamma(a)`.
-/// Requires finite `a > 0` and finite `x` that is positive or `+0`. A negative zero
-/// `x` is not valid. At `x = +0` the result is exactly 1.
+///
+/// # Usage
+///
+/// Use this for a gamma distribution's upper-tail probability, with dimensionless
+/// shape `a` and dimensionless `x` (divide a measured value by its scale first).
+/// Both inputs must be finite, with `a > 0` and `x >= 0`; negative zero `x` is invalid.
+/// At `x = +0` the result is exactly 1. This is a regularized probability, not an
+/// unnormalized integral. Use [`gamma_p`] for the lower tail rather
+/// than subtracting a value near 1 from 1, which can lose precision.
 /// Results below the smallest normal value are rounded, possibly to 0.
 ///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for invalid `a`, then invalid `x`,
-/// [`Error::NoConvergence`] if a series or continued fraction reaches its term limit,
-/// or [`Error::NoValue`] if the computed result is not finite.
+/// - [`Error::InvalidInput`]: `a` is nonfinite or `a <= 0`; then `x` is nonfinite,
+///   negative, or negative zero. Arguments are checked in signature order.
+/// - [`Error::NoConvergence`]: the supplied inputs cause a series or continued
+///   fraction to reach its term limit before convergence.
+/// - [`Error::NoValue`]: the supplied inputs produce a nonfinite computed tail.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_special::incomplete_gamma::gamma_q;
+/// use ricemath_special::gamma_q;
 /// assert_eq!(gamma_q(2.0_f32, 0.0).unwrap(), 1.0);
 /// assert!((gamma_q(1.0_f64, 1.0).unwrap() - libm::exp(-1.0)).abs() < 1e-14);
 /// ```
+///
+/// # See also
+///
+/// - [`gamma_p`]: the lower-tail probability.
+/// - [`crate::gamma_q_inv`]: recover `x` from an upper-tail probability.
+/// - [`crate::gamma()`]: the complete gamma function used for normalization.
 pub fn gamma_q<T: Float>(a: T, x: T) -> Result<T, Error> {
     gamma_pq(a, x).map(|(_, q)| q)
 }
