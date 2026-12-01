@@ -101,7 +101,7 @@ def row(function: str, n: int, x: float, t: type) -> tuple[list[str], float] | N
 
 
 def bound(errors: list[float]) -> int:
-    """The least power of 2 that is at least 4 times the largest error, and at least 16."""
+    """Give the least power of 2 that is >= 4 times the largest error, and >= 16."""
     k = 16
     while k < 4 * max(errors):
         k *= 2
@@ -145,7 +145,7 @@ def main() -> None:
         "# bound: |y - o| <= k * eps * scale, scale = |o| + |x E_(n-1)(x)|",
         "# k: least power of 2 >= 4 * largest error of the float mirror of the function, >= 16",
         "# no subnormal rows",
-        "\t".join(["function", "a1", "a2", "error", "o", "x", "scale", "k"]),
+        "function\ta1\ta2\terror\to\tx\tscale\tk",
     ]
     OUT.mkdir(exist_ok=True)
     for name, t in (("expint.tsv", np.float64), ("expint_f32.tsv", np.float32)):
