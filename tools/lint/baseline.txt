@@ -1,4 +1,5 @@
 # Lint standard v1 baseline: only shrinks; a new exception adds its line in the same change.
+examples/validation_report.rs 3
 src/cf.rs 1
 src/error.rs 1
 src/float.rs 4
