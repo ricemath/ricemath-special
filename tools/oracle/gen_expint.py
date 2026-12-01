@@ -61,6 +61,7 @@ def mirror(n: int, x: np.floating) -> np.floating:
 
 
 def main() -> None:
+    """Write both oracle tables."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
