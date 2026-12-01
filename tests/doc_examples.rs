@@ -177,7 +177,12 @@ fn check_guide(page: &str, name: &str) {
     assert!(!blocks.is_empty(), "{name}: missing example");
     for (index, block) in blocks.iter().enumerate() {
         let (body, _) = block.split_once("```").expect("closed Rust block");
-        let indented: String = body.lines().map(|line| format!("    {line}\n")).collect();
+        let mut indented = String::new();
+        for line in body.lines() {
+            indented.push_str("    ");
+            indented.push_str(line);
+            indented.push('\n');
+        }
         let test = format!(
             "fn {}_block_{}()",
             name.trim_end_matches(".md").replace('-', "_"),
@@ -237,7 +242,8 @@ fn compute_gamma_and_derivatives_block_1() -> Result<(), Error> {
     let sign = gamma_sign(x)?;
     println!("x={x}, gamma={value}, ln|gamma|={log_magnitude}, sign={sign}");
     println!("digamma={}, trigamma={}", digamma(x)?, trigamma(x)?);
-    assert!(value < 0.0 && sign == -1.0);
+    assert!(value < 0.0);
+    assert_eq!(sign, -1.0);
     assert!(matches!(gamma(0.0_f64), Err(Error::NoValue { .. })));
     Ok::<(), Error>(())
 }
