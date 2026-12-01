@@ -125,7 +125,7 @@ fn dawson_asymptotic<T: Float>(x: T) -> T {
 /// # Usage
 ///
 /// Use for `exp(x^2) erfc(x)` without forming an overflowing exponential;
-/// use [`erfc`](crate::erfc) when the unscaled tail is needed.
+/// use [`erfc`](crate::erfc()) when the unscaled tail is needed.
 /// The input is a finite, dimensionless real `x`. For large positive inputs,
 /// the result is about `1 / (x sqrt(pi))`, even when `erfc` underflows.
 /// Negative inputs can overflow below about `-26.6` for `f64` or `-9.4` for
@@ -151,9 +151,9 @@ fn dawson_asymptotic<T: Float>(x: T) -> T {
 ///
 /// # See also
 ///
-/// - [`erfc`](crate::erfc): unscaled complementary tail.
-/// - [`erf`](crate::erf): unscaled integral from zero.
-/// - [`dawson`](crate::dawson): exponentially scaled integral of exp(t^2).
+/// - [`erfc`](crate::erfc()): unscaled complementary tail.
+/// - [`erf`](crate::erf()): unscaled integral from zero.
+/// - [`dawson`]: exponentially scaled integral of exp(t^2).
 pub fn erfcx<T: Float>(x: T) -> Result<T, Error> {
     check_finite("x", x)?;
     let y = if x > T::ONE {
@@ -171,7 +171,7 @@ pub fn erfcx<T: Float>(x: T) -> Result<T, Error> {
 /// # Usage
 ///
 /// Use for the scaled integral of `exp(t^2)` over a finite interval;
-/// use [`erf`](crate::erf) for the integral of `exp(-t^2)` instead.
+/// use [`erf`](crate::erf()) for the integral of `exp(-t^2)` instead.
 /// The input is any finite, dimensionless real `x`; negative inputs give
 /// negative values and `F(0) = 0`. For large `|x|`, `2 x F(x)` tends to 1.
 /// Do not pass infinity or form the unscaled integral and exponential separately.
@@ -192,8 +192,8 @@ pub fn erfcx<T: Float>(x: T) -> Result<T, Error> {
 ///
 /// # See also
 ///
-/// - [`erf`](crate::erf): integral with a negative squared exponent.
-/// - [`erfcx`](crate::erfcx): scaled complementary error function.
+/// - [`erf`](crate::erf()): integral with a negative squared exponent.
+/// - [`erfcx`]: scaled complementary error function.
 pub fn dawson<T: Float>(x: T) -> Result<T, Error> {
     check_finite("x", x)?;
     let y = if x.abs() < T::from_f64(6.5) {

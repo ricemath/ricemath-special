@@ -79,7 +79,7 @@ fn cfx<T: Float>(x: T) -> Result<T, Error> {
 /// # Usage
 ///
 /// Use for integrals of `exp(-t^2)` with finite, dimensionless real `x`.
-/// Use [`erfc`](crate::erfc) for a small complementary tail instead of
+/// Use [`erfc`] for a small complementary tail instead of
 /// subtracting this result from 1. Infinite inputs are rejected even where
 /// a finite limit exists; a large finite input can round the result to a limit.
 ///
@@ -100,9 +100,9 @@ fn cfx<T: Float>(x: T) -> Result<T, Error> {
 ///
 /// # See also
 ///
-/// - [`erfc`](crate::erfc): complementary tail without subtraction.
-/// - [`erf_inv`](crate::erf_inv): recover the argument from the value.
-/// - [`erfcx`](crate::erfcx): scaled complementary tail.
+/// - [`erfc`]: complementary tail without subtraction.
+/// - [`erf_inv`](crate::erf_inv()): recover the argument from the value.
+/// - [`erfcx`](crate::erfcx()): scaled complementary tail.
 pub fn erf<T: Float>(x: T) -> Result<T, Error> {
     check_finite("x", x)?;
     if x.abs() <= T::ONE {
@@ -117,9 +117,9 @@ pub fn erf<T: Float>(x: T) -> Result<T, Error> {
 /// # Usage
 ///
 /// Use for complementary Gaussian integrals with finite, dimensionless real `x`;
-/// use [`erf`](crate::erf) for the integral from zero instead.
+/// use [`erf`] for the integral from zero instead.
 /// Avoid `1 - erf(x)` for a large positive `x`: subtraction loses tail digits.
-/// Large positive inputs can underflow to 0; use [`erfcx`](crate::erfcx)
+/// Large positive inputs can underflow to 0; use [`erfcx`](crate::erfcx())
 /// for the scaled tail. Prefer `f64` for a wider tail range than `f32`.
 /// Infinite inputs are rejected even where a finite limit exists.
 ///
@@ -140,9 +140,9 @@ pub fn erf<T: Float>(x: T) -> Result<T, Error> {
 ///
 /// # See also
 ///
-/// - [`erf`](crate::erf): integral from zero.
-/// - [`erfc_inv`](crate::erfc_inv): recover the argument from the tail.
-/// - [`erfcx`](crate::erfcx): scaled tail with a wider positive range.
+/// - [`erf`]: integral from zero.
+/// - [`erfc_inv`](crate::erfc_inv()): recover the argument from the tail.
+/// - [`erfcx`](crate::erfcx()): scaled tail with a wider positive range.
 pub fn erfc<T: Float>(x: T) -> Result<T, Error> {
     check_finite("x", x)?;
     if x.abs() <= T::ONE {

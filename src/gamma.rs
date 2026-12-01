@@ -170,7 +170,7 @@ pub(crate) fn ln_gamma_core<T: Float>(x: T) -> T {
 ///
 /// Use for the real extension of factorials: `Gamma(n) = (n - 1)!`.
 /// The input is dimensionless and finite, excluding 0 and negative integers.
-/// Use [`ln_gamma`](crate::ln_gamma) for log magnitudes that avoid gamma overflow.
+/// Use [`ln_gamma`] for log magnitudes that avoid gamma overflow.
 /// Positive arguments above about 171.62 (`f64`) or 35.04 (`f32`) overflow;
 /// prefer `f64` for the wider range. Negative nonintegers are allowed.
 /// Underflow returns a rounded value, possibly 0; poles are errors.
@@ -193,9 +193,9 @@ pub(crate) fn ln_gamma_core<T: Float>(x: T) -> T {
 ///
 /// # See also
 ///
-/// - [`ln_gamma`](crate::ln_gamma): natural logarithm of the absolute value.
-/// - [`gamma_sign`](crate::gamma_sign): sign without evaluating the magnitude.
-/// - [`gamma_ratio`](crate::gamma_ratio): ratio without overflow of separate gamma values.
+/// - [`ln_gamma`]: natural logarithm of the absolute value.
+/// - [`gamma_sign`]: sign without evaluating the magnitude.
+/// - [`gamma_ratio`](crate::gamma_ratio()): ratio without overflow of separate gamma values.
 pub fn gamma<T: Float>(x: T) -> Result<T, Error> {
     check_finite("x", x)?;
     if is_pole(x) {
@@ -209,10 +209,10 @@ pub fn gamma<T: Float>(x: T) -> Result<T, Error> {
 /// # Usage
 ///
 /// Use for log factorials or gamma magnitudes that would overflow;
-/// use [`gamma`](crate::gamma) when the unlogged value is needed.
+/// use [`gamma`] when the unlogged value is needed.
 /// The input is dimensionless and finite, excluding 0 and negative integers.
 /// The result is `ln |Gamma(x)|`, not a signed gamma value or a base-10 logarithm.
-/// For negative nonintegers, use [`gamma_sign`](crate::gamma_sign) for the sign.
+/// For negative nonintegers, use [`gamma_sign`] for the sign.
 /// Poles remain errors even though this function avoids gamma overflow.
 ///
 /// # Errors
@@ -232,9 +232,9 @@ pub fn gamma<T: Float>(x: T) -> Result<T, Error> {
 ///
 /// # See also
 ///
-/// - [`gamma`](crate::gamma): unlogged signed value.
-/// - [`gamma_sign`](crate::gamma_sign): sign omitted by the absolute logarithm.
-/// - [`ln_beta`](crate::ln_beta): combined beta logarithm without large-log subtraction.
+/// - [`gamma`]: unlogged signed value.
+/// - [`gamma_sign`]: sign omitted by the absolute logarithm.
+/// - [`ln_beta`](crate::ln_beta()): combined beta logarithm without large-log subtraction.
 pub fn ln_gamma<T: Float>(x: T) -> Result<T, Error> {
     check_finite("x", x)?;
     if is_pole(x) {
@@ -247,11 +247,11 @@ pub fn ln_gamma<T: Float>(x: T) -> Result<T, Error> {
 ///
 /// # Usage
 ///
-/// Use to obtain the sign separately from [`ln_gamma`](crate::ln_gamma),
+/// Use to obtain the sign separately from [`ln_gamma`],
 /// even when the gamma magnitude would overflow or underflow.
 /// The input is dimensionless and finite, excluding 0 and negative integers.
 /// Positive inputs give 1; negative nonintegers alternate sign between poles.
-/// Use [`gamma`](crate::gamma) for the magnitude too. A pole returns an error,
+/// Use [`gamma`] for the magnitude too. A pole returns an error,
 /// not a zero sign.
 ///
 /// # Errors
@@ -269,8 +269,8 @@ pub fn ln_gamma<T: Float>(x: T) -> Result<T, Error> {
 ///
 /// # See also
 ///
-/// - [`ln_gamma`](crate::ln_gamma): log magnitude to pair with this sign.
-/// - [`gamma`](crate::gamma): signed gamma value.
+/// - [`ln_gamma`]: log magnitude to pair with this sign.
+/// - [`gamma`]: signed gamma value.
 pub fn gamma_sign<T: Float>(x: T) -> Result<T, Error> {
     check_finite("x", x)?;
     if is_pole(x) {

@@ -71,7 +71,7 @@ fn exp_ln_gamma_ratio<T: Float>(a: T, b: T) -> T {
 /// # Usage
 ///
 /// Use for `Gamma(a) / Gamma(b)` when separate gamma values could overflow;
-/// use [`pochhammer`](crate::pochhammer) for `Gamma(x + n) / Gamma(x)`.
+/// use [`pochhammer`] for `Gamma(x + n) / Gamma(x)`.
 /// Both inputs are dimensionless, finite and strictly positive; negative
 /// nonintegers accepted by `gamma` are not accepted here.
 /// Avoid forming `x + n` for a tiny increment next to a large `x`: the sum
@@ -95,8 +95,8 @@ fn exp_ln_gamma_ratio<T: Float>(a: T, b: T) -> T {
 ///
 /// # See also
 ///
-/// - [`gamma`](crate::gamma): single gamma value.
-/// - [`pochhammer`](crate::pochhammer): rising factorial preserving a separate increment.
+/// - [`gamma`](crate::gamma()): single gamma value.
+/// - [`pochhammer`]: rising factorial preserving a separate increment.
 pub fn gamma_ratio<T: Float>(a: T, b: T) -> Result<T, Error> {
     check_positive("a", a)?;
     check_positive("b", b)?;
@@ -114,7 +114,7 @@ pub fn gamma_ratio<T: Float>(a: T, b: T) -> Result<T, Error> {
 /// # Usage
 ///
 /// Use for the rising factorial `(x)_n = Gamma(x + n) / Gamma(x)`;
-/// use [`gamma_ratio`](crate::gamma_ratio) for two independently known arguments.
+/// use [`gamma_ratio`] for two independently known arguments.
 /// Inputs are dimensionless: finite `x > 0` and finite real `n >= 0`.
 /// For integer `n` this is `x (x + 1) ... (x + n - 1)`; `n = 0` gives 1.
 /// This is a rising factorial, not a falling factorial. Negative `x` or `n`
@@ -141,8 +141,8 @@ pub fn gamma_ratio<T: Float>(a: T, b: T) -> Result<T, Error> {
 ///
 /// # See also
 ///
-/// - [`gamma_ratio`](crate::gamma_ratio): ratio of two independently supplied gamma arguments.
-/// - [`gamma`](crate::gamma): single gamma value.
+/// - [`gamma_ratio`]: ratio of two independently supplied gamma arguments.
+/// - [`gamma`](crate::gamma()): single gamma value.
 pub fn pochhammer<T: Float>(x: T, n: T) -> Result<T, Error> {
     check_positive("x", x)?;
     check_non_negative("n", n)?;

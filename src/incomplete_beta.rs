@@ -50,7 +50,7 @@ use crate::gamma::ln_gamma_core;
 /// # Usage
 ///
 /// Use for a beta-distribution cumulative probability, already divided by
-/// [`beta`](crate::beta); use [`beta_inc_inv`](crate::beta_inc_inv) for a quantile.
+/// [`beta`](crate::beta()); use [`beta_inc_inv`](crate::beta_inc_inv()) for a quantile.
 /// All inputs are dimensionless: finite shapes `a > 0`, `b > 0`, and finite
 /// coordinate `x` in `[0, 1]`. The endpoints return exactly 0 and 1.
 /// Do not confuse this regularized value with the unnormalized integral.
@@ -76,8 +76,8 @@ use crate::gamma::ln_gamma_core;
 ///
 /// # See also
 ///
-/// - [`beta_inc_inv`](crate::beta_inc_inv): inverse in the coordinate x.
-/// - [`beta`](crate::beta): complete normalization integral.
+/// - [`beta_inc_inv`](crate::beta_inc_inv()): inverse in the coordinate x.
+/// - [`beta`](crate::beta()): complete normalization integral.
 pub fn beta_inc<T: Float>(a: T, b: T, x: T) -> Result<T, Error> {
     check_positive("a", a)?;
     check_positive("b", b)?;
