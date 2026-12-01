@@ -54,17 +54,55 @@ fn exact_endpoints() {
 }
 
 #[test]
+fn exact_symmetric_midpoint() {
+    for a in [1e-10_f64, 0.5, 2.0, 30.0, 1e4] {
+        assert_eq!(beta_inc(a, a, 0.5), Ok(0.5));
+    }
+    for a in [1e-10_f32, 0.5, 2.0, 30.0, 1e4] {
+        assert_eq!(beta_inc(a, a, 0.5), Ok(0.5));
+    }
+}
+
+#[test]
 fn invalid_inputs_in_signature_order() {
-    for v in [0.0_f64, -0.0, -1.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
-        assert!(matches!(beta_inc(v, 1.0, 0.5), Err(Error::InvalidInput { name: "a", .. })));
-        assert!(matches!(beta_inc(1.0, v, 0.5), Err(Error::InvalidInput { name: "b", .. })));
-        assert!(matches!(beta_inc(v, v, f64::NAN), Err(Error::InvalidInput { name: "a", .. })));
-        assert!(matches!(beta_inc(1.0, v, f64::NAN), Err(Error::InvalidInput { name: "b", .. })));
+    for v in [
+        0.0_f64,
+        -0.0,
+        -1.0,
+        f64::NAN,
+        f64::INFINITY,
+        f64::NEG_INFINITY,
+    ] {
+        assert!(matches!(
+            beta_inc(v, 1.0, 0.5),
+            Err(Error::InvalidInput { name: "a", .. })
+        ));
+        assert!(matches!(
+            beta_inc(1.0, v, 0.5),
+            Err(Error::InvalidInput { name: "b", .. })
+        ));
+        assert!(matches!(
+            beta_inc(v, v, f64::NAN),
+            Err(Error::InvalidInput { name: "a", .. })
+        ));
+        assert!(matches!(
+            beta_inc(1.0, v, f64::NAN),
+            Err(Error::InvalidInput { name: "b", .. })
+        ));
         // Input checks also precede the endpoint returns.
-        assert!(matches!(beta_inc(v, 1.0, 0.0), Err(Error::InvalidInput { name: "a", .. })));
-        assert!(matches!(beta_inc(1.0, v, 1.0), Err(Error::InvalidInput { name: "b", .. })));
+        assert!(matches!(
+            beta_inc(v, 1.0, 0.0),
+            Err(Error::InvalidInput { name: "a", .. })
+        ));
+        assert!(matches!(
+            beta_inc(1.0, v, 1.0),
+            Err(Error::InvalidInput { name: "b", .. })
+        ));
     }
     for x in [-0.1, 1.1, f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
-        assert!(matches!(beta_inc(1.0, 1.0, x), Err(Error::InvalidInput { name: "x", .. })));
+        assert!(matches!(
+            beta_inc(1.0, 1.0, x),
+            Err(Error::InvalidInput { name: "x", .. })
+        ));
     }
 }
