@@ -47,9 +47,18 @@ pub mod polygamma;
 pub use error::Error;
 pub use float::Float;
 
-// Root-level re-exports of the functions. A function row adds nothing here: the report row of
-// release 0.1 adds the re-exports of the functions that the other rows wrote.
+// Root-level re-exports of the functions (design point C2).
+pub use beta::{beta, ln_beta};
+pub use beta_inc_inv::beta_inc_inv;
+pub use erf::{erf, erfc};
+pub use erf_inv::{erf_inv, erfc_inv};
+pub use erfcx::{dawson, erfcx};
 pub use gamma::{gamma, gamma_sign, ln_gamma};
+pub use gamma_inv::{gamma_p_inv, gamma_q_inv};
+pub use gamma_ratio::{gamma_ratio, pochhammer};
+pub use incomplete_beta::beta_inc;
+pub use incomplete_gamma::{gamma_p, gamma_q};
+pub use polygamma::{digamma, trigamma};
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
