@@ -82,7 +82,6 @@ function\ta1\ta2\terror\to\tx\tscale\tk""".splitlines()
         for function, n, x in CASES:
             v = t(x)
             exact = mp.mpf(float(v))
-            # At x = 0 (n > 1) the value is 1 / (n - 1) and the second term of the scale is 0.
             o = mp.mpf(1) / (n - 1) if v == 0 else mp.expint(n, exact)
             if abs(o) < float(np.finfo(t).tiny):
                 continue
@@ -92,7 +91,6 @@ function\ta1\ta2\terror\to\tx\tscale\tk""".splitlines()
             worst[function] = max(worst[function], float(error))
             args = [repr(float(v)), "-"] if function == "expint_e1" else [str(n), repr(float(v))]
             rows.append([function, *args, "-", *(repr(float(y)) for y in (o, peer, scale))])
-        # k: the least power of 2 that is >= 4 times the largest error, and >= 16.
         factor = {f: str(2 ** math.ceil(math.log2(max(16.0, 4 * e)))) for f, e in worst.items()}
         rows = [[*fields, factor[fields[0]]] for fields in rows]
         rows += [
