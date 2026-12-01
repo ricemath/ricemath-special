@@ -4,3 +4,4 @@ Read AGENTS.md, PLAN.md, src/erf_inv.rs module doc, spec/erf_inv.yaml, and the g
 Write tests/erf_inv.rs first (replay counts plus route P), then implement erf_inv and erfc_inv from the module doc.
 Set spec status to implemented. Change only src/erf_inv.rs, tests/erf_inv.rs, spec/erf_inv.yaml.
 Run tools/gate.sh and keep it green. No fixtures, no tools, no lib.rs edits.
+- 2026-12-01T09:20:35Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-e4e0ed0797204f78baabdad0205ccccb.md.
