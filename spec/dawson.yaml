@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: dawson
 module: erfcx
-status: planned
+status: implemented
 row: ERFCX-AND-DAWSON
 functions: [dawson]
 signatures: |
