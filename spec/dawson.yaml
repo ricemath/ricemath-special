@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: dawson
+module: erfcx
+status: planned
+row: ERFCX-AND-DAWSON
+functions: [dawson]
+signatures: |
+  pub fn dawson<T: Float>(x: T) -> Result<T, Error>
+summary: "the Dawson function F(x) = exp(-x^2) integral from 0 to x of exp(t^2) dt"
+fixture: values.tsv dawson
+formula: "F(x) = (sqrt(pi) / 2) exp(-x^2) erfi(x) = x M(1, 3/2, -x^2); F(x) ~ 1 / (2x) for large x; method in the module doc of src/erfcx.rs"
+range_note: "x finite (else InvalidInput x); fixtures: the x grid of erf"
+citations:
+  - source: "The definitions, series, continued fractions, recurrences and reflection formulas of the gamma, beta, error and incomplete gamma and beta functions, as the handbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Abramowitz, M. and Stegun, I. A. (1964), Handbook of Mathematical Functions (public domain), and the NIST Digital Library of Mathematical Functions"
+    locator: "missing"
+    read: none
+  - source: "scipy.special (BSD-3-Clause), scipy 1.16.3; its xsf code was not read or ported"
+    locator: "route X values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/erfcx.rs
+  - route: X
+    what: "scipy.special in float64, the x column; check as in the fixture header"
+    test: tests/erfcx.rs
+  - route: P
+    what: "Kummer's form x M(1, 3/2, -x^2) at more digits (route S); F is odd; F'(x) = 1 - 2 x F(x); 2 x F(x) tends to 1"
+    test: tests/erfcx.rs
+types: [f32, f64]

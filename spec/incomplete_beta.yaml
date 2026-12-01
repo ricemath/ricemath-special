@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: incomplete_beta
+module: incomplete_beta
+status: planned
+row: INCOMPLETE-BETA
+functions: [beta_inc]
+signatures: |
+  pub fn beta_inc<T: Float>(a: T, b: T, x: T) -> Result<T, Error>
+summary: "the regularized incomplete beta function I_x(a, b)"
+fixture: values.tsv beta_inc
+formula: "I_x(a, b) = (1 / B(a, b)) integral from 0 to x of t^(a-1) (1 - t)^(b-1) dt; I_x(a, b) = 1 - I_(1-x)(b, a); method: the continued fraction on the side of (a + 1) / (a + b + 2) where it converges fast (module doc of src/incomplete_beta.rs)"
+range_note: "a, b finite and > 0, x in [0, 1] (else InvalidInput a, b or x); fixtures: 9 x 9 pairs (a, b) from 1e-10 to 1e4, x from 0 to 1 and near the mean"
+citations:
+  - source: "The definitions, series, continued fractions, recurrences and reflection formulas of the gamma, beta, error and incomplete gamma and beta functions, as the handbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Abramowitz, M. and Stegun, I. A. (1964), Handbook of Mathematical Functions (public domain), and the NIST Digital Library of Mathematical Functions"
+    locator: "missing"
+    read: none
+  - source: "scipy.special (BSD-3-Clause), scipy 1.16.3; its xsf code was not read or ported"
+    locator: "route X values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/incomplete_beta.rs
+  - route: X
+    what: "scipy.special in float64, the x column; check as in the fixture header"
+    test: tests/incomplete_beta.rs
+  - route: P
+    what: "mpmath's betainc, or mpmath.quad of the density where its series does not converge, at more digits (route S; route O is the continued fraction at 60 digits); I_x(a, b) = 1 - I_(1-x)(b, a); I_x(1, 1) = x; I_x(a, 1) = x^a; the mono column (I rises with x)"
+    test: tests/incomplete_beta.rs
+types: [f32, f64]

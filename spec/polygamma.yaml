@@ -1,0 +1,34 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: polygamma
+module: polygamma
+status: planned
+row: POLYGAMMA-DIGAMMA-TRIGAMMA
+functions: [digamma, trigamma]
+signatures: |
+  pub fn digamma<T: Float>(x: T) -> Result<T, Error>
+  pub fn trigamma<T: Float>(x: T) -> Result<T, Error>
+summary: "the digamma function psi(x) = d ln Gamma(x) / dx and the trigamma function psi'(x), for real x"
+fixture: values.tsv digamma
+formula: "psi(x) ~ ln x - 1/(2x) - sum B_2k / (2k x^2k); psi(x) = psi(x + 1) - 1/x; psi(1 - x) - psi(x) = pi cot(pi x); psi'(x) ~ 1/x + 1/(2x^2) + sum B_2k / x^(2k+1); psi'(x) = psi'(x + 1) + 1/x^2; psi'(1 - x) + psi'(x) = pi^2 / sin^2(pi x)"
+range_note: "x finite (else InvalidInput x); NoValue at the poles 0, -1, -2, ... and on overflow (trigamma of a tiny x); fixtures: the grid of gamma without the non-integer x below -1000, the positive root of digamma 1.4616... and the negative root -0.5040..."
+citations:
+  - source: "The definitions, series, continued fractions, recurrences and reflection formulas of the gamma, beta, error and incomplete gamma and beta functions, as the handbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Abramowitz, M. and Stegun, I. A. (1964), Handbook of Mathematical Functions (public domain), and the NIST Digital Library of Mathematical Functions"
+    locator: "missing"
+    read: none
+  - source: "scipy.special (BSD-3-Clause), scipy 1.16.3; its xsf code was not read or ported"
+    locator: "route X values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/polygamma.rs
+  - route: X
+    what: "scipy.special in float64, the x column; check as in the fixture header"
+    test: tests/polygamma.rs
+  - route: P
+    what: "the recurrence and the reflection at more digits (route S); psi(x + 1) = psi(x) + 1/x; the reflection formulas; psi(1) = -gamma_E; psi'(1) = pi^2 / 6; the mono column (digamma rises, trigamma falls for x > 0)"
+    test: tests/polygamma.rs
+types: [f32, f64]

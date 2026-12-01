@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "ricemath-special"
+version: 0.0.0
+license: "MIT OR Apache-2.0"
+authors:
+  - family-names: "Rice"
+    given-names: "Kevin J."
+abstract: "Special functions of real arguments for f32 and f64: gamma, ln gamma, digamma, trigamma, beta, Pochhammer, the error functions, Dawson, and the regularized incomplete gamma and beta functions with their inverses."

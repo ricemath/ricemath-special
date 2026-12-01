@@ -1,0 +1,570 @@
+"""Writes the fixtures of ricemath-special, the method constants and the MANIFEST.
+
+Run from the repository root (about 1 to 3 minutes; it uses up to 6 processes):
+
+    nice -n 10 python3 -I tools/oracle/gen_fixtures.py --date YYYY-MM-DD
+
+Writes tests/fixtures/values.tsv, tests/fixtures/values_f32.tsv, src/generated/consts.rs and
+tests/fixtures/MANIFEST. Stops (exit 1) when routes O and S differ, when the float mirror of a
+stated method differs from the oracle on whether a value exists, or when a row cannot be
+computed.
+"""
+
+import argparse
+import hashlib
+import math
+import multiprocessing
+import pathlib
+import platform
+import sys
+
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+
+import mpmath as mp  # noqa: E402
+import numpy as np  # noqa: E402
+import scipy  # noqa: E402
+
+import formulas as F  # noqa: E402
+from mirror import mirror  # noqa: E402
+
+VERSION = "1.0"
+ROOT = HERE.parent.parent
+FIX = ROOT / "tests" / "fixtures"
+GEN = ROOT / "src" / "generated"
+S_TOL = mp.mpf(10) ** -45  # largest difference of routes O and S, in units of the scale
+K_INVERSE = 256
+K_FLOOR = 16
+DROP = 2.0 ** -12  # a value row with eps * scale above DROP * |o| is not written
+X_DROP = 1e-6  # a route X value farther than X_DROP * scale from o is not written
+
+# ---------------------------------------------------------------------------- grids
+
+G_ONE = [1e-300, 1e-100, 1e-20, 1e-10, 1e-5, 1e-3, 0.1, 0.25, 0.5, 0.75, 0.9, 1.0, 1 + 2.0 ** -20,
+         1.25, 1.4616321449683623, 1.5, 1.75, 2.0, 2 + 2.0 ** -20, 2.5, 3.0, 3.5, 4.25, 5.0, 7.5,
+         9.75, 9.999999, 10.0, 10.000001, 12.5, 20.0, 33.3, 35.0, 35.25, 36.0, 50.5, 100.0, 150.25,
+         170.5, 171.5, 171.625, 172.0, 200.0, 1e3, 1e5, 1e10, 1e15, 1e100, 1e300, 1e306,
+         -1e-300, -1e-100, -1e-10, -1e-3, -0.25, -0.5, -0.5040830082644554, -0.75, -1 + 2.0 ** -30,
+         -1.0, -1 - 2.0 ** -30, -1.5, -2.0, -2.5, -3 + 2.0 ** -40, -3.75, -9.5, -10.25, -20.5,
+         -33.5, -35.5, -50.5, -100.5, -150.5, -170.5, -171.5, -175.5, -180.25, -1e5 - 0.5,
+         -1e10 - 0.5, -4503599627370495.5, -1e20, 0.0, -0.0]
+G_PAIR = [1e-300, 1e-10, 1e-3, 0.1, 0.5, 1.0, 1.5, 2.0, 3.25, 10.0, 25.5, 100.0, 170.0, 1e3, 1e5,
+          1e10, 1e100]
+PAIR_EXTRA = [(100.5, 100.0), (1e5 + 0.5, 1e5), (1e5, 1e5 + 0.5), (1e10 + 0.5, 1e10), (30.5, 30.0)]
+POCH_X = [1e-300, 1e-10, 1e-3, 0.5, 1.0, 2.5, 9.9, 10.0, 33.0, 100.0, 1e5, 1e10, 1e100]
+POCH_N = [0.0, 1e-10, 1e-3, 0.5, 1.0, 2.0, 3.5, 10.0, 50.0, 100.5, 1e3, 1e5]
+G_ERF = [1e-300, 1e-20, 1e-8, 0.01, 0.1, 0.25, 0.5, 0.75, 0.999, 1.0, 1.001, 1.5, 2.0, 2.5, 3.0,
+         4.0, 5.0, 5.9, 6.0, 6.5, 6.6, 7.0, 9.0, 10.0, 15.0, 20.0, 26.0, 26.5, 27.0, 30.0, 100.0,
+         1e5, 1e10, 1e100, 1e300]
+G_ERF = sorted([-v for v in G_ERF] + [0.0] + G_ERF)
+G_ERF_INV = [1e-300, 1e-20, 1e-8, 0.01, 0.1, 0.25, 0.5, 0.75, 0.9, 0.99, 0.999999, 1 - 2.0 ** -30,
+             1 - 2.0 ** -52, 1 - 2.0 ** -53, 1.0]
+G_ERF_INV = sorted([-v for v in G_ERF_INV] + [0.0] + G_ERF_INV)
+G_ERFC_INV = [0.0, 1e-300, 1e-100, 1e-37, 1e-20, 1e-8, 0.01, 0.1, 0.5, 0.75, 1.0, 1.25, 1.5, 1.9,
+              1.99, 2 - 2.0 ** -30, 2 - 2.0 ** -51, 2.0]
+INC_A = [1e-10, 1e-3, 0.1, 0.5, 1.0, 1.5, 2.0, 5.0, 10.5, 30.0, 100.0, 1e3, 1e4, 1e5, 1e6]
+INC_X = [0.0, 1e-300, 1e-10, 1e-3, 0.1, 0.5, 1.0, 2.0, 5.0, 10.0, 30.0, 100.0, 1e3, 1e5, 1e6, 1e10]
+INV_P = [0.0, 1e-300, 1e-100, 1e-10, 1e-3, 0.1, 0.5, 0.9, 0.999, 1 - 1e-10, 1.0]
+BETA_AB = [1e-10, 1e-3, 0.5, 1.0, 2.5, 10.0, 100.0, 1e3, 1e4]
+BETA_X = [0.0, 1e-300, 1e-10, 1e-3, 0.1, 0.3, 0.5, 0.7, 0.9, 0.999, 1 - 1e-10, 1.0]
+BETA_INV_AB = [1e-3, 0.5, 1.0, 2.5, 10.0, 100.0, 1e3]
+BETA_INV_P = [0.0, 1e-100, 1e-10, 0.01, 0.3, 0.5, 0.9, 0.999999, 1.0]
+
+
+def near_mean_gamma(a):
+    s = math.sqrt(a)
+    return [v for v in (a - 3 * s, a - s, a, a + 1, a + s, a + 3 * s) if v > 0]
+
+
+def near_mean_beta(a, b):
+    mu = a / (a + b)
+    sd = math.sqrt(a * b / ((a + b) ** 2 * (a + b + 1)))
+    return [v for v in (mu - 3 * sd, mu - sd, mu, mu + sd, mu + 3 * sd) if 0 < v < 1]
+
+
+def grid(name):
+    one = lambda g: [(v,) for v in g]  # noqa: E731
+    if name in ("gamma", "ln_gamma", "gamma_sign"):
+        return one(G_ONE)
+    if name in ("digamma", "trigamma"):
+        # mpmath's psi at a large negative non-integer x takes minutes: those x are left out
+        return one([v for v in G_ONE if v > -1e3 or v == math.floor(v)])
+    if name in ("beta", "ln_beta", "gamma_ratio"):
+        return [(a, b) for a in G_PAIR for b in G_PAIR] + PAIR_EXTRA
+    if name == "pochhammer":
+        return [(x, n) for x in POCH_X for n in POCH_N]
+    if name in ("erf", "erfc", "erfcx", "dawson"):
+        return one(G_ERF)
+    if name == "erf_inv":
+        return one(G_ERF_INV)
+    if name == "erfc_inv":
+        return one(G_ERFC_INV)
+    if name in ("gamma_p", "gamma_q"):
+        return [(a, x) for a in INC_A for x in sorted(set(INC_X + near_mean_gamma(a)))]
+    if name in ("gamma_p_inv", "gamma_q_inv"):
+        # a >= 1e5: one oracle root takes more than 10 s; those a are left out
+        return [(a, p) for a in INC_A if a < 1e5 for p in INV_P]
+    if name == "beta_inc":
+        return [(a, b, x) for a in BETA_AB for b in BETA_AB
+                for x in sorted(set(BETA_X + near_mean_beta(a, b)))]
+    if name == "beta_inc_inv":
+        return [(a, b, p) for a in BETA_INV_AB for b in BETA_INV_AB for p in BETA_INV_P]
+    raise KeyError(name)
+
+
+# ---------------------------------------------------------------------------- the functions
+
+class Fn:
+    def __init__(self, name, module, args, o, s, c, t=None, kind="fwd", bad=None):
+        self.name, self.module, self.args = name, module, args
+        self.o, self.s, self.c, self.t = o, s, c, t
+        self.kind = kind
+        self.bad = bad or {}
+
+
+def one(o, s, c):
+    return dict(o=lambda a: o(*a), s=lambda a, ov: s(*a), c=lambda a, ov: c(*a, ov))
+
+
+def two(o, s, c):
+    return dict(o=lambda a: o(*a), s=lambda a, ov: s(*a), c=lambda a, ov: c(*a, ov))
+
+
+POS = [0.0, -1.0, -0.5]
+FNS = [
+    Fn("gamma", "gamma", ["x"], **one(F.o_gamma, F.s_gamma, F.c_gamma)),
+    Fn("ln_gamma", "gamma", ["x"], **one(F.o_ln_gamma, F.s_ln_gamma, F.c_ln_gamma),
+       t=lambda a, ov, typ: t_ln_gamma(a, ov, typ)),
+    Fn("gamma_sign", "gamma", ["x"], o=lambda a: F.o_gamma_sign(*a),
+       s=lambda a, ov: F.s_gamma_sign(*a), c=lambda a, ov: mp.mpf(0)),
+    Fn("digamma", "polygamma", ["x"], **one(F.o_digamma, F.s_digamma, F.c_digamma)),
+    Fn("trigamma", "polygamma", ["x"], **one(F.o_trigamma, F.s_trigamma, F.c_trigamma)),
+    Fn("beta", "beta", ["a", "b"], **two(F.o_beta, F.s_beta, F.c_beta),
+       t=lambda a, ov, typ: sum_round(a, ov, typ, True), bad={"a": POS, "b": POS}),
+    Fn("ln_beta", "beta", ["a", "b"], **two(F.o_ln_beta, F.s_ln_beta, F.c_ln_beta),
+       t=lambda a, ov, typ: sum_round(a, ov, typ, False), bad={"a": POS, "b": POS}),
+    Fn("gamma_ratio", "gamma_ratio", ["a", "b"],
+       **two(F.o_gamma_ratio, F.s_gamma_ratio, F.c_gamma_ratio), bad={"a": POS, "b": POS}),
+    Fn("pochhammer", "gamma_ratio", ["x", "n"],
+       **two(F.o_pochhammer, F.s_pochhammer, F.c_pochhammer),
+       bad={"x": [0.0, -1.5], "n": [-1.0, -1e-10]}),
+    Fn("erf", "erf", ["x"], **one(F.o_erf, F.s_erf, F.c_erf)),
+    Fn("erfc", "erf", ["x"], **one(F.o_erfc, F.s_erfc, F.c_erfc)),
+    Fn("erfcx", "erfcx", ["x"], **one(F.o_erfcx, F.s_erfcx, F.c_erfcx)),
+    Fn("dawson", "erfcx", ["x"], **one(F.o_dawson, F.s_dawson, F.c_dawson)),
+    Fn("erf_inv", "erf_inv", ["p"], o=lambda a: F.o_erf_inv(*a),
+       s=lambda a, ov: F.s_erf_inv(*a, ov), c=lambda a, ov: F.c_erf_inv(*a, ov), kind="inv",
+       bad={"p": [1.5, -1.0000001]}),
+    Fn("erfc_inv", "erf_inv", ["q"], o=lambda a: F.o_erfc_inv(*a),
+       s=lambda a, ov: F.s_erfc_inv(*a, ov), c=lambda a, ov: F.c_erfc_inv(*a, ov), kind="inv",
+       bad={"q": [-0.1, 2.5]}),
+    Fn("gamma_p", "incomplete_gamma", ["a", "x"], o=lambda a: F.o_gamma_p(*a),
+       s=lambda a, ov: F.s_gamma_pq(*a, "p"), c=lambda a, ov: F.c_gamma_p(*a, ov),
+       t=lambda a, ov, typ: F.t_gamma_pq("p")(*a, ov),
+       bad={"a": [0.0, -1.0], "x": [-1.0, -1e-300]}),
+    Fn("gamma_q", "incomplete_gamma", ["a", "x"], o=lambda a: F.o_gamma_q(*a),
+       s=lambda a, ov: F.s_gamma_pq(*a, "q"), c=lambda a, ov: F.c_gamma_p(*a, ov),
+       t=lambda a, ov, typ: F.t_gamma_pq("q")(*a, ov),
+       bad={"a": [0.0, -1.0], "x": [-1.0, -1e-300]}),
+    Fn("gamma_p_inv", "gamma_inv", ["a", "p"], o=None, s=None,
+       c=lambda a, ov: F.c_gamma_inv("p")(*a, ov), t=lambda a, ov, typ: F.t_gamma_inv("p")(*a, ov),
+       kind="inv", bad={"a": [0.0, -1.0], "p": [-0.1, 1.5]}),
+    Fn("gamma_q_inv", "gamma_inv", ["a", "q"], o=None, s=None,
+       c=lambda a, ov: F.c_gamma_inv("q")(*a, ov), t=lambda a, ov, typ: F.t_gamma_inv("q")(*a, ov),
+       kind="inv", bad={"a": [0.0, -1.0], "q": [-0.1, 1.5]}),
+    Fn("beta_inc", "incomplete_beta", ["a", "b", "x"], o=lambda a: F.o_beta_inc(*a),
+       s=lambda a, ov: F.s_beta_inc(*a), c=lambda a, ov: F.c_beta_inc(*a, ov),
+       t=lambda a, ov, typ: F.t_beta_inc(*a, ov),
+       bad={"a": [0.0, -1.0], "b": [0.0, -1.0], "x": [-0.1, 1.5]}),
+    Fn("beta_inc_inv", "beta_inc_inv", ["a", "b", "p"], o=None, s=None,
+       c=lambda a, ov: F.c_beta_inc_inv(*a, ov), t=lambda a, ov, typ: F.t_beta_inc_inv(*a, ov),
+       kind="inv", bad={"a": [0.0, -1.0], "b": [0.0, -1.0], "p": [-0.1, 1.5]}),
+]
+BY_NAME = {f.name: f for f in FNS}
+DEFAULTS = {"x": 1.5, "a": 2.5, "b": 3.5, "p": 0.25, "q": 0.25, "n": 2.0}
+TYPES = {"f64": np.float64, "f32": np.float32}
+RATIO_LIMIT = {"f64": 170.0, "f32": 34.0}  # gamma_limit - 2: the case limit of beta, gamma_ratio
+
+
+def t_ln_gamma(args, o, typ):
+    """Method term of ln_gamma: the absolute error of a logarithm of a computed value."""
+    x = args[0]
+    if x >= 10:
+        return mp.mpf(0)
+    if x > 0:
+        eps = float(np.finfo(TYPES[typ]).eps)
+        return mp.mpf(0) if (x < eps or abs(x - 1) <= 0.25 or abs(x - 2) <= 0.25) else mp.mpf(1)
+    xm = F.m(x)
+    with mp.workdps(F.extra(x) + 20):
+        return abs(mp.log(mp.pi)) + abs(mp.log(abs(mp.sinpi(xm)))) + abs(mp.loggamma(1 - xm))
+
+
+def sum_round(args, o, typ, scaled):
+    """Method terms of beta and ln_beta. Where the method computes Gamma(a + b) (a + b below
+    the case limit of the method, 170 or 34): the rounding of a + b, |(a + b) digamma(a + b)|,
+    times |o| for beta. Above it, beta is exp(ln_beta): the term |o ln|o|| of the exponential."""
+    a, b = F.m(args[0]), F.m(args[1])
+    if float(a + b) >= RATIO_LIMIT[typ]:
+        return abs(o * mp.log(abs(o))) if scaled else mp.mpf(0)
+    v = abs((a + b) * mp.digamma(a + b))
+    return v * abs(o) if scaled else v
+
+
+# ---------------------------------------------------------------------------- one row
+
+
+def inv_o(name, args, start):
+    if name == "gamma_p_inv":
+        return F.o_gamma_p_inv(*args, start)
+    if name == "gamma_q_inv":
+        return F.o_gamma_q_inv(*args, start)
+    return F.o_beta_inc_inv(*args, start)
+
+
+def inv_s(name, args, o):
+    if o == 0 or (name == "beta_inc_inv" and o == 1):
+        return o
+    with mp.workdps(F.extra(*args) + 40):
+        if name in ("gamma_p_inv", "gamma_q_inv"):
+            a, v = F.m(args[0]), F.m(args[1])
+            f = F.p_of(a, o) if name == "gamma_p_inv" else F.q_of(a, o)
+            d = F.dgamma_dx(a, o) * (1 if name == "gamma_p_inv" else -1)
+            return o - (f - v) / d
+        a, b, p = (F.m(v) for v in args)
+        return o - (F.ibeta(a, b, o) - p) / F.dbeta_dx(a, b, o)
+
+
+def x_value(name, args):
+    try:
+        with np.errstate(all="ignore"):
+            v = float(F.X[name](*args))
+        return v if math.isfinite(v) else None
+    except (ValueError, OverflowError, ZeroDivisionError):
+        return None
+
+
+def compute(task):
+    """Routes O, S and X and the scale of one row; runs in a worker process."""
+    name, args, typ = task
+    fn = BY_NAME[name]
+    T = TYPES[typ]
+    big, tiny = float(np.finfo(T).max), float(np.finfo(T).tiny)
+    x = x_value(name, args)
+    try:
+        if fn.kind == "inv" and fn.o is None:
+            o = inv_o(name, args, x)
+        else:
+            o = fn.o(args)
+    except Exception as e:  # noqa: BLE001 (mpmath raises its own NoConvergence)
+        return ("fail", f"{name} {typ} {args}: route O: {type(e).__name__} {e}")
+    if o is None or abs(o) > big:
+        return ("error", "NoValue")
+    if o != 0 and abs(o) < tiny:
+        return ("small", None)
+    if name == "beta_inc_inv" and args[2] != 1 and 1 - o < 1e-50:
+        return ("small", None)  # the root is 1 to more than 50 digits (1 in every type)
+    try:
+        cond = fn.c(args, o)
+        term = fn.t(args, o, typ) if fn.t else mp.mpf(0)
+        scale = abs(o) + abs(cond) + abs(term) if name != "gamma_sign" else mp.mpf(1)
+        if fn.kind == "inv" and fn.s is None:
+            s = inv_s(name, args, o)
+        else:
+            s = fn.s(args, o)
+    except Exception as e:  # noqa: BLE001
+        return ("fail", f"{name} {typ} {args}: route S or scale: {type(e).__name__} {e}")
+    if not mp.isfinite(scale):
+        return ("fail", f"{name} {typ} {args}: the scale is not finite")
+    if s is None:
+        sdiff = mp.mpf(-1)  # route S not available for this row
+    else:
+        sdiff = abs(s - o) / scale if scale else abs(s - o)
+    if sdiff > S_TOL:
+        return ("fail", f"{name} {typ} {args}: routes O and S differ by {mp.nstr(sdiff, 3)} scale")
+    eps = float(np.finfo(T).eps)
+    if o != 0 and eps * float(scale) > DROP * float(abs(o)):
+        return ("wide", None)
+    if x is not None and abs(mp.mpf(x) - o) > X_DROP * scale:
+        x = "dropped"
+    return ("value", (float(o), mp.nstr(o, 30, strip_zeros=False), float(scale), x, float(sdiff)))
+
+
+def worker_init():
+    mp.mp.dps = F.DPS
+
+
+# ---------------------------------------------------------------------------- files
+
+
+def text(v):
+    if isinstance(v, str):
+        return v
+    if math.isnan(v):
+        return "nan"
+    if math.isinf(v):
+        return "inf" if v > 0 else "-inf"
+    return repr(float(v))
+
+
+def in_type(v, typ):
+    t = float(TYPES[typ](v))
+    if v != 0 and (t == 0 or math.isinf(t)):
+        return None
+    return t if not (v == 0 and math.copysign(1, v) < 0) else -0.0
+
+
+def row_args(name, typ):
+    out, seen = [], set()
+    for args in grid(name):
+        r = tuple(in_type(v, typ) for v in args)
+        if None in r or tuple(text(v) for v in r) in seen:
+            continue
+        seen.add(tuple(text(v) for v in r))
+        out.append(r)
+    return out
+
+
+def pow2_at_least(v):
+    k = K_FLOOR
+    while k < v:
+        k *= 2
+    return k
+
+
+class Table:
+    def __init__(self, typ):
+        self.typ = typ
+        self.rows = []  # dicts
+        self.worst = {}
+        self.s_max = 0.0
+        self.counts = {"small": 0, "wide": 0, "x_dropped": 0, "no_s": 0}
+
+
+def mono_and_groups(rows):
+    groups = {}
+    for r in rows:
+        if r["error"] != "-":
+            continue
+        last = r["args"][-1]
+        key = (r["function"], tuple(text(v) for v in r["args"][:-1]), last >= 0)
+        groups.setdefault(key, []).append(r)
+    for i, (key, rs) in enumerate(sorted(groups.items(), key=lambda kv: str(kv[0]))):
+        vals = [x["o"] for x in rs]
+        up = all(b > a for a, b in zip(vals, vals[1:]))
+        down = all(b < a for a, b in zip(vals, vals[1:]))
+        mono = "up" if up and len(vals) > 1 else "down" if down and len(vals) > 1 else "-"
+        for x in rs:
+            x["mono"] = mono
+            x["group"] = str(i)
+
+
+def build(typ, pool, log):
+    tab = Table(typ)
+    T = TYPES[typ]
+    eps = float(np.finfo(T).eps)
+    tasks, metas = [], []
+    for fn in FNS:
+        for args in row_args(fn.name, typ):
+            tasks.append((fn.name, args, typ))
+            metas.append((fn, args))
+    results = pool.map(compute, tasks, chunksize=4)
+    fails = [r[1] for r in results if r[0] == "fail"]
+    if fails:
+        for f in fails[:40]:
+            log(f)
+        raise SystemExit(f"{len(fails)} rows failed")
+    mismatch = []
+    for (fn, args), (kind, val) in zip(metas, results):
+        if kind in ("small", "wide"):
+            tab.counts[kind] += 1
+            continue
+        row = {"function": fn.name, "args": args, "error": "-", "o": "-", "o_dec": "-",
+               "scale": "-", "k": "-", "x": "-", "mono": "-", "group": "-"}
+        if kind == "error":
+            row["error"] = val
+            if fn.kind == "fwd":
+                y = mirror(T, fn.name, args)
+                if y is not None and math.isfinite(float(y)):
+                    mismatch.append(f"{fn.name} {typ} {args}: mirror {y}, oracle no value")
+        else:
+            o, o_dec, scale, x, sdiff = val
+            if sdiff < 0:
+                tab.counts["no_s"] += 1
+            tab.s_max = max(tab.s_max, sdiff)
+            row.update(o=o, o_dec=o_dec, scale=scale)
+            if x == "dropped":
+                tab.counts["x_dropped"] += 1
+            elif x is not None:
+                row["x"] = x
+            if fn.kind == "fwd":
+                y = mirror(T, fn.name, args)
+                if y is None or not math.isfinite(float(y)):
+                    mismatch.append(f"{fn.name} {typ} {args}: mirror no value, oracle {o}")
+                else:
+                    d = abs(float(y) - o)
+                    err = d / (eps * scale) if scale else (0.0 if d == 0 else math.inf)
+                    w = tab.worst.get(fn.name, (0.0, None))
+                    if err > w[0]:
+                        tab.worst[fn.name] = (err, args)
+        tab.rows.append(row)
+    if mismatch:
+        for mline in mismatch[:40]:
+            log(mline)
+        raise SystemExit(f"{len(mismatch)} rows: mirror and oracle differ on whether a value exists")
+    for r in tab.rows:
+        if r["error"] == "-":
+            fn = BY_NAME[r["function"]]
+            r["k"] = K_INVERSE if fn.kind == "inv" else pow2_at_least(4 * tab.worst.get(fn.name, (0,))[0])
+    # the input checks: NaN and infinities of each argument, and the values outside the domain
+    for fn in FNS:
+        for i, an in enumerate(fn.args):
+            for bad in [math.nan, math.inf, -math.inf] + fn.bad.get(an, []):
+                args = tuple(DEFAULTS[n] if j != i else bad for j, n in enumerate(fn.args))
+                tab.rows.append({"function": fn.name, "args": args, "error": f"InvalidInput:{an}",
+                                 "o": "-", "o_dec": "-", "scale": "-", "k": "-", "x": "-",
+                                 "mono": "-", "group": "-"})
+    order = {f.name: i for i, f in enumerate(FNS)}
+    tab.rows.sort(key=lambda r: (order[r["function"]], r["error"].startswith("Invalid")))
+    mono_and_groups(tab.rows)
+    return tab
+
+
+def header(tab, args):
+    typ = tab.typ
+    n = len(tab.rows)
+    eps = "2^-52" if typ == "f64" else "2^-23"
+    worst = ", ".join(f"{k} {v[0]:.1f} ({', '.join(text(a) for a in v[1])})"
+                      for k, v in sorted(tab.worst.items()))
+    ks = ", ".join(f"{f.name} {pow2_at_least(4 * tab.worst.get(f.name, (0,))[0]) if f.kind == 'fwd' else K_INVERSE}"
+                   for f in FNS)
+    return [
+        f"# generator: tools/oracle/gen_fixtures.py {VERSION}; python {platform.python_version()}; "
+        f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; date {args.date}",
+        f"# file: {typ} values of every function of the plan; {n} rows",
+        f"# eps = {eps}; the inputs of the f32 file are rounded to f32 and the oracle is computed at the "
+        "rounded inputs; an oracle value o is the nearest binary64 value; route O: mpmath at 60 digits "
+        "(more where a complement or a difference needs it)",
+        "# columns: function a1 a2 a3: the arguments in the order of the signature ('-': none); "
+        "error: '-' (a value), NoValue (Error::NoValue: a pole, a limit of the domain, or |o| above "
+        "the largest finite value of the type) or InvalidInput:<name>; o_dec: 30 digits",
+        "# route O check: |y - o| <= k * eps * scale. scale = |o| + sum over the arguments u of "
+        "|u * d o / d u| (the condition of the problem) + a method term: ln_gamma: 1 where the "
+        "method takes the logarithm of Gamma (0 < x < 10, not within 1/4 of 1 or 2, x >= eps), "
+        "|ln pi| + |ln|sin(pi x)|| + |ln Gamma(1 - x)| for x < 0 (the reflection); beta and "
+        "ln_beta: |(a + b) digamma(a + b)| (times |o| for beta) where a + b is below the case "
+        "limit 170 (f64) or 34 (f32) of the method (the rounding of a + b), and |o ln|o|| for beta "
+        "above it (beta is exp(ln_beta) there); gamma_p and gamma_q: |s| * (|a ln x| + x + "
+        "|ln Gamma(a + 1)|), s the value that the method computes first (Q when x >= a + 1, P when "
+        "x < a + 1 and a >= 1, the function itself when a < 1); beta_inc: |s| * (|a ln x| + "
+        "|b ln(1 - x)| + |ln Gamma(a)| + |ln Gamma(b)| + |ln Gamma(a + b)| + |ln a| + |ln b|), s = I "
+        "when x < (a + 1) / (a + b + 2), else 1 - I; an inverse function: the method term of its "
+        "forward function at o over |d f / d x|; gamma_sign: scale 1",
+        "# k: forward functions: the smallest power of two >= 4 * (largest error of the float mirror "
+        "of the stated method in this type, tools/oracle/mirror.py, in units of eps * scale), at least "
+        f"{K_FLOOR}; inverse functions: {K_INVERSE} (not measured): {ks}",
+        "# x (route X): scipy.special in float64 ('-': none, or dropped: farther than "
+        f"{X_DROP} * scale from o); check |y - x| <= k * eps * scale + |x - o|",
+        "# mono (route P): up or down when the oracle rises or falls strictly over the value rows of "
+        "the group (same function, same arguments before the last one, same sign of the last one) in "
+        "the order of the file; check: no step against it larger than 2 * k * eps * scale",
+        f"# largest difference of routes O and S, in units of the scale: {tab.s_max:.2e}; value rows "
+        f"without a route S value (mpmath's series did not converge): {tab.counts['no_s']}",
+        f"# largest error of the float mirror per function (units of eps * scale; arguments): {worst}",
+        f"# rows not written: |o| below the smallest normal value of the type, or a root of "
+        f"beta_inc_inv within 1e-50 of 1: {tab.counts['small']}; "
+        f"eps * scale above {DROP} * |o| (the check would be empty): {tab.counts['wide']}; "
+        f"x values dropped: {tab.counts['x_dropped']}",
+    ]
+
+
+def write(tab, args):
+    lines = header(tab, args)
+    lines.append("\t".join(["function", "a1", "a2", "a3", "error", "o", "o_dec", "scale", "k", "x",
+                            "mono", "group"]))
+    for r in tab.rows:
+        a = list(r["args"]) + ["-"] * (3 - len(r["args"]))
+        lines.append("\t".join([r["function"]] + [text(v) for v in a] + [
+            r["error"], text(r["o"]), r["o_dec"], text(r["scale"]),
+            str(r["k"]), text(r["x"]), r["mono"], r["group"]]))
+    name = "values.tsv" if tab.typ == "f64" else "values_f32.tsv"
+    (FIX / name).write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return name, len(tab.rows)
+
+
+CONST_DOCS = {
+    "LN_SQRT_2PI": "ln(sqrt(2 pi)).",
+    "SQRT_2PI": "sqrt(2 pi).",
+    "LN_PI": "ln(pi).",
+    "SQRT_PI": "sqrt(pi).",
+    "PI_SQUARED": "pi^2.",
+    "EULER_GAMMA": "The Euler-Mascheroni constant gamma.",
+    "STIRLING": "B_2k / (2k (2k - 1)), k = 1 to 8: the Stirling series of ln Gamma(x), "
+                "sum of STIRLING[k-1] / x^(2k-1).",
+    "DIGAMMA_ASYMPTOTIC": "B_2k / (2k), k = 1 to 8: digamma(x) ~ ln x - 1 / (2x) - sum of "
+                          "DIGAMMA_ASYMPTOTIC[k-1] / x^(2k).",
+    "TRIGAMMA_ASYMPTOTIC": "B_2k, k = 1 to 8: trigamma(x) ~ 1 / x + 1 / (2 x^2) + sum of "
+                           "TRIGAMMA_ASYMPTOTIC[k-1] / x^(2k+1).",
+    "LN_GAMMA_1P": "(-1)^k zeta(k) / k, k = 2 to 30: ln Gamma(1 + a) = -EULER_GAMMA a + sum of "
+                   "LN_GAMMA_1P[k-2] a^k for |a| < 1.",
+}
+
+
+def write_consts(args):
+    c = F.method_constants()
+    out = ["//! The method constants of the crate, written by `tools/oracle/gen_fixtures.py` from",
+           f"//! mpmath {mp.__version__} at 60 digits ({args.date}). Do not edit:",
+           "//! `tests/fixtures/MANIFEST` holds the sha256 of this file. B_2k are the Bernoulli",
+           "//! numbers. Each value is the nearest `f64`; `Float::from_f64` gives the `f32` value.",
+           "//!",
+           "//! Some constants are used only by modules that later rows write, so the dead-code lint",
+           "//! is off for this module.",
+           "#![allow(dead_code)]", ""]
+    for name in CONST_DOCS:
+        v = c[name]
+        out.append(f"/// {CONST_DOCS[name]}")
+        if isinstance(v, list):
+            out.append(f"pub(crate) const {name}: [f64; {len(v)}] = [")
+            out += [f"    {repr(float(x))}," for x in v]
+            out.append("];")
+        else:
+            out.append(f"pub(crate) const {name}: f64 = {repr(float(v))};")
+        out.append("")
+    (GEN / "consts.rs").write_text("\n".join(out), encoding="utf-8")
+
+
+def write_manifest(files):
+    lines = ["# sha256 of each fixture file, of the generated constants and of the generator "
+             "sources; rows = data rows (0 for a source file). Written by "
+             "tools/oracle/gen_fixtures.py; checked by tools/check_fixtures.py."]
+    for rel, rows in files:
+        digest = hashlib.sha256((ROOT / rel).read_bytes()).hexdigest()
+        lines.append(f"{digest}  {rows}  {rel}")
+    (FIX / "MANIFEST").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--date", required=True)
+    ap.add_argument("--procs", type=int, default=6)
+    args = ap.parse_args()
+    log = lambda s: print(s, file=sys.stderr)  # noqa: E731
+    FIX.mkdir(parents=True, exist_ok=True)
+    GEN.mkdir(parents=True, exist_ok=True)
+    files = []
+    with multiprocessing.Pool(args.procs, initializer=worker_init) as pool:
+        for typ in ("f64", "f32"):
+            tab = build(typ, pool, log)
+            name, n = write(tab, args)
+            files.append((f"tests/fixtures/{name}", n))
+            log(f"{name}: {n} rows; worst mirror errors: "
+                + ", ".join(f"{k} {v[0]:.1f}" for k, v in sorted(tab.worst.items())))
+            log(f"  not written: {tab.counts}; O-S largest {tab.s_max:.2e}")
+    write_consts(args)
+    files += [("src/generated/consts.rs", 0), ("tools/oracle/formulas.py", 0),
+              ("tools/oracle/mirror.py", 0), ("tools/oracle/gen_fixtures.py", 0)]
+    write_manifest(files)
+    log("done")
+
+
+if __name__ == "__main__":
+    main()

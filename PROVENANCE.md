@@ -1,0 +1,27 @@
+# Provenance
+
+Sources an agent may read for this repository. Add a row here first, after a licence check.
+
+| Source | Version | Licence | May read | Use |
+|---|---|---|---|---|
+| mpmath | 1.3.0 | BSD-3-Clause | documentation | the oracle (routes O and S) and the method constants, imported by `tools/oracle/formulas.py` |
+| scipy (`scipy.special`) | 1.16.3 | BSD-3-Clause | documentation | route X values and the start points of the oracle root solves; source not read |
+| numpy | 2.3.5 | BSD-3-Clause | documentation | the float64 and float32 mirror of the methods in the generator (tolerance factors) |
+| Abramowitz and Stegun (1964), Handbook of Mathematical Functions | as published | public domain | text | the formulas; not read for the seed (`read: none`) |
+| NIST Digital Library of Mathematical Functions | online | terms not checked | text | the formulas; not read for the seed (`read: none`) |
+| scipy `xsf` (special function code of scipy) | - | BSD-3-Clause | not read | named by the plan row NUM-1 as a source; no code read, copied or written from memory |
+| Boost.Math test tables | - | BSL-1.0 | not read | named by the plan row NUM-1 as a source; not read (`read: none`); a later row may add a comparison after a licence check |
+
+The Rust code is written new from the mathematical definitions: the Stirling series, the recurrence and
+the reflection formula of Gamma, the asymptotic series of digamma and trigamma, the Taylor series and
+the continued fraction of the error function, the power series and the continued fraction of Legendre of
+the incomplete gamma function, and the continued fraction of the incomplete beta function. No upstream
+code is ported. The method constants (Bernoulli numbers, zeta values, `ln sqrt(2 pi)`) are computed by the
+generator with mpmath and written to `src/generated/consts.rs`.
+
+Do not read (owner rule, see `AGENTS.md`): Numerical Recipes (any edition, also its code), GSL and any other
+GPL or LGPL code. Their existence may be named; their text and code may not be read or copied.
+
+Statement: the authors did not read, translate or run the source or tests of any LGPL or GPL library, of
+Numerical Recipes, of scipy's `xsf`, of Cephes or of Boost.Math while writing this repository. Nothing was
+downloaded.

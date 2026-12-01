@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: erfcx
+module: erfcx
+status: planned
+row: ERFCX-AND-DAWSON
+functions: [erfcx]
+signatures: |
+  pub fn erfcx<T: Float>(x: T) -> Result<T, Error>
+summary: "the scaled complementary error function erfcx(x) = exp(x^2) erfc(x)"
+fixture: values.tsv erfcx
+formula: "erfcx(x) = exp(x^2) erfc(x); erfcx(x) ~ 1 / (x sqrt(pi)) for large x; method in the module doc of src/erfcx.rs"
+range_note: "x finite (else InvalidInput x); NoValue where the value is above the largest value of the type (x below about -26.6 for f64, -9.4 for f32); fixtures: the x grid of erf"
+citations:
+  - source: "The definitions, series, continued fractions, recurrences and reflection formulas of the gamma, beta, error and incomplete gamma and beta functions, as the handbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Abramowitz, M. and Stegun, I. A. (1964), Handbook of Mathematical Functions (public domain), and the NIST Digital Library of Mathematical Functions"
+    locator: "missing"
+    read: none
+  - source: "scipy.special (BSD-3-Clause), scipy 1.16.3; its xsf code was not read or ported"
+    locator: "route X values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/erfcx.rs
+  - route: X
+    what: "scipy.special in float64, the x column; check as in the fixture header"
+    test: tests/erfcx.rs
+  - route: P
+    what: "erfc(x) exp(x^2), and Q(1/2, x^2) exp(x^2) at more digits (route S); erfcx(-x) = 2 exp(x^2) - erfcx(x); x erfcx(x) tends to 1 / sqrt(pi); the mono column (erfcx falls)"
+    test: tests/erfcx.rs
+types: [f32, f64]
