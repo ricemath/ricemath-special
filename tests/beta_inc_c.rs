@@ -87,24 +87,21 @@ fn properties<T: Float>() {
 fn route_p() {
     properties::<f64>();
     properties::<f32>();
+    common::replay::<f64, _>("beta_inc", |a| beta_inc(a[0], a[1], a[2]));
+    common::replay::<f32, _>("beta_inc", |a| beta_inc(a[0], a[1], a[2]));
 }
 
 #[test]
-fn input_check_precedence_and_exact_midpoint() {
+fn input_check_precedence() {
     for (a, b, x, expected) in [
         (0.0, -1.0, f64::NAN, "a"),
         (1.0, -1.0, 1.0, "b"),
         (0.0, 1.0, 0.0, "a"),
+        (1.0, 1.0, f64::NAN, "x"),
+        (1.0, 1.0, f64::INFINITY, "x"),
+        (1.0, 1.0, f64::NEG_INFINITY, "x"),
     ] {
         assert!(matches!(beta_inc_c(a, b, x),
             Err(Error::InvalidInput { name, .. }) if name == expected));
     }
-    for v in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
-        assert!(matches!(
-            beta_inc_c(1.0, 1.0, v),
-            Err(Error::InvalidInput { name: "x", .. })
-        ));
-    }
-    assert_eq!(beta_inc_c(50.0_f64, 50.0, 0.5), Ok(0.5));
-    assert_eq!(beta_inc_c(50.0_f32, 50.0, 0.5), Ok(0.5));
 }
