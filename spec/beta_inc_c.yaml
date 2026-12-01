@@ -1,4 +1,3 @@
-# Complement validation uses the independent row generator and Rust identities.
 name: beta_inc_c
 module: incomplete_beta
 status: implemented
