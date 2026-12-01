@@ -85,6 +85,11 @@ pub fn beta_inc<T: Float>(a: T, b: T, x: T) -> Result<T, Error> {
 
 /// The complement `1 - I_x(a, b)` of the regularized incomplete beta function.
 ///
+/// # Usage
+///
+/// Use this function for the upper beta tail, especially when [`beta_inc`] is near 1.
+/// All arguments and the returned probability are dimensionless.
+///
 /// Both shapes must be finite and positive, and `x` finite and in `[0, 1]`.
 /// The endpoints return exactly 1 and 0. The upper tail is evaluated directly
 /// on the swapped side, avoiding cancellation when `I_x` is near 1.
@@ -105,6 +110,11 @@ pub fn beta_inc<T: Float>(a: T, b: T, x: T) -> Result<T, Error> {
 /// assert!((beta_inc_c(1.0_f64, 3.0, 0.9).unwrap() - 0.001).abs()
 ///     <= 64.0 * f64::EPSILON * 0.001);
 /// ```
+///
+/// # See also
+///
+/// [`beta_inc`] gives the lower tail; [`crate::beta_inc_inv::beta_inc_inv`]
+/// inverts the lower-tail probability.
 pub fn beta_inc_c<T: Float>(a: T, b: T, x: T) -> Result<T, Error> {
     let (v, swap) = beta_inc_parts(a, b, x)?;
     value(if swap { v } else { T::ONE - v })
