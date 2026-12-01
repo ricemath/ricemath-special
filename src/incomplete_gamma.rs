@@ -1,5 +1,7 @@
 //! The regularized incomplete gamma functions `P(a, x)` and `Q(a, x) = 1 - P(a, x)`.
 //!
+//! Exponential integrals: `expint_en`, `expint_e1` (`spec/expint.yaml`).
+//!
 //! Status: implemented. Row `INCOMPLETE-GAMMA-P-Q` writes this module and its test file
 //! `tests/incomplete_gamma.rs`, and sets `status: implemented` in the spec file named below.
 //!
@@ -47,9 +49,96 @@
 //! the far tails).
 
 use crate::cf::continued_fraction;
-use crate::error::{Error, check_non_negative, check_positive, value};
+use crate::error::{Error, POLE, check_non_negative, check_positive, value};
 use crate::float::Float;
 use crate::gamma::{ln_gamma_1p, ln_gamma_core};
+use crate::generated::consts::EULER_GAMMA;
+
+/// Series for `0 < x <= 1`, `n >= 1`; see `spec/expint.yaml`.
+fn expint_series<T: Float>(n: u32, x: T) -> Result<T, Error> {
+    let order = T::from_f64(f64::from(n - 1));
+    let (mut psi, mut lead) = (T::from_f64(-EULER_GAMMA), T::ONE);
+    for m in 1..n {
+        let m = T::from_f64(f64::from(m));
+        psi = psi + T::ONE / m;
+        lead = lead * (-x / m);
+    }
+    let (mut sum, mut power) = (T::ZERO, T::ONE);
+    for k in 0..200_u32 {
+        let index = T::from_f64(f64::from(k));
+        if k > 0 {
+            power = power * (-x / index);
+        }
+        if k == n - 1 {
+            continue;
+        }
+        let term = power / (index - order);
+        sum = sum + term;
+        if term.abs() <= T::EPSILON * sum.abs() {
+            return Ok(lead * (psi - x.ln()) - sum);
+        }
+    }
+    Err(Error::NoConvergence {
+        reason: "the exponential integral series reached its term limit",
+    })
+}
+
+/// The exponential integral `E_n(x) = integral from 1 to infinity of exp(-x t) / t^n dt`.
+///
+/// Requires `n <= 1000`, finite `x >= 0`.
+/// `E_n(0) = 1/(n-1)` for `n >= 2`; `E_0(x) = exp(-x)/x` for `x > 0`.
+/// Uses a series for `x <= 1`, a continued fraction otherwise. Underflow may give zero.
+/// # Errors
+/// Returns [`Error::InvalidInput`] for `n > 1000`, then invalid `x`,
+/// [`Error::NoValue`] at `x = 0` with `n <= 1` (a pole) or if the result is not finite,
+/// or [`Error::NoConvergence`] if the series or continued fraction reaches its term limit.
+/// # Examples
+/// ```
+/// use ricemath_special::incomplete_gamma::expint_en;
+/// assert_eq!(expint_en(3, 0.0_f64).unwrap(), 0.5);
+/// ```
+pub fn expint_en<T: Float>(n: u32, x: T) -> Result<T, Error> {
+    if n > 1000 {
+        return Err(Error::InvalidInput {
+            name: "n",
+            reason: "must be at most 1000",
+        });
+    }
+    check_non_negative("x", x)?;
+    if x == T::ZERO {
+        if n <= 1 {
+            return Err(POLE);
+        }
+        return Ok(T::ONE / T::from_f64(f64::from(n - 1)));
+    }
+    value(if n == 0 {
+        (-x).exp() / x
+    } else if x <= T::ONE {
+        expint_series(n, x)?
+    } else {
+        let order = T::from_f64(f64::from(n));
+        let term = |j| {
+            let j = T::from_f64(f64::from(j));
+            (-j * (order + j - T::ONE), x + order + T::TWO * j)
+        };
+        (-x).exp() / continued_fraction(x + order, term, 200_000)?
+    })
+}
+
+/// The exponential integral `E_1(x) = integral from x to infinity of exp(-t) / t dt`.
+/// Equivalent to [`expint_en`] with `n = 1`; requires finite `x >= 0`.
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for invalid `x`, [`Error::NoValue`] at zero,
+/// or [`Error::NoConvergence`] at the iteration limit.
+/// # Examples
+/// ```
+/// use ricemath_special::incomplete_gamma::{expint_e1, expint_en};
+/// assert_eq!(expint_e1(2.0_f32).unwrap(), expint_en(1, 2.0_f32).unwrap());
+/// ```
+pub fn expint_e1<T: Float>(x: T) -> Result<T, Error> {
+    expint_en(1, x)
+}
 
 /// Both regularized incomplete gamma tails, with argument checks in signature order.
 pub(crate) fn gamma_pq<T: Float>(a: T, x: T) -> Result<(T, T), Error> {
