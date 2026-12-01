@@ -19,6 +19,7 @@ import multiprocessing
 import pathlib
 import platform
 import sys
+from typing import Any, TypedDict
 
 
 def lint_format_constants(text):
@@ -71,7 +72,7 @@ sys.path.insert(0, str(HERE))
 import formulas as F
 import mpmath as mp
 import numpy as np
-import scipy
+import scipy  # pyright: ignore[reportMissingImports]  # only the oracle run needs it
 from mirror import mirror
 
 VERSION = "1.0"
@@ -128,7 +129,7 @@ def near_mean_beta(a, b):
     return [v for v in (mu - 3 * sd, mu - sd, mu, mu + sd, mu + 3 * sd) if 0 < v < 1]
 
 
-def grid(name):
+def grid(name) -> list[tuple[float, ...]]:
     one = lambda g: [(v,) for v in g]
     if name in ("gamma", "ln_gamma", "gamma_sign"):
         return one(G_ONE)
@@ -136,7 +137,7 @@ def grid(name):
         # mpmath's psi at a large negative non-integer x takes minutes: those x are left out
         return one([v for v in G_ONE if v > -1e3 or v == math.floor(v)])
     if name in ("beta", "ln_beta", "gamma_ratio"):
-        return [(a, b) for a in G_PAIR for b in G_PAIR] + PAIR_EXTRA
+        return [*[(a, b) for a in G_PAIR for b in G_PAIR], *PAIR_EXTRA]
     if name == "pochhammer":
         return [(x, n) for x in POCH_X for n in POCH_N]
     if name in ("erf", "erfc", "erfcx", "dawson"):
@@ -183,7 +184,7 @@ def dense_grid(name, density):
         for i, v in enumerate(r):
             slices.setdefault((i, r[:i] + r[i + 1:]), set()).add(v)
             axes.setdefault(i, set()).add(v)
-    out = list(base)
+    out: list[tuple[float, ...]] = list(base)
     for r in base:
         n = len(r)
         for i, v in enumerate(r):
@@ -203,19 +204,27 @@ def dense_grid(name, density):
 # ---------------------------------------------------------------------------- the functions
 
 class Fn:
-    def __init__(self, name, module, args, o, s, c, t=None, kind="fwd", bad=None):
+    # The routes are Any: their signatures differ with the kind, and inverses have no o or s.
+    def __init__(self, name, module, args, o: Any, s: Any, c: Any, t: Any = None, kind="fwd",
+                 bad=None):
         self.name, self.module, self.args = name, module, args
         self.o, self.s, self.c, self.t = o, s, c, t
         self.kind = kind
         self.bad = bad or {}
 
 
-def one(o, s, c):
-    return dict(o=lambda a: o(*a), s=lambda a, ov: s(*a), c=lambda a, ov: c(*a, ov))
+class Routes(TypedDict):
+    o: Any
+    s: Any
+    c: Any
 
 
-def two(o, s, c):
-    return dict(o=lambda a: o(*a), s=lambda a, ov: s(*a), c=lambda a, ov: c(*a, ov))
+def one(o, s, c) -> Routes:
+    return Routes(o=lambda a: o(*a), s=lambda a, ov: s(*a), c=lambda a, ov: c(*a, ov))
+
+
+def two(o, s, c) -> Routes:
+    return Routes(o=lambda a: o(*a), s=lambda a, ov: s(*a), c=lambda a, ov: c(*a, ov))
 
 
 POS = [0.0, -1.0, -0.5]
@@ -668,7 +677,7 @@ def main():
         return
     GEN.mkdir(parents=True, exist_ok=True)
     write_consts(args)
-    files +=[("src/generated/consts.rs", 0), ("tools/oracle/formulas.py", 0),
+    files += [("src/generated/consts.rs", 0), ("tools/oracle/formulas.py", 0),
               ("tools/oracle/mirror.py", 0), ("tools/oracle/gen_fixtures.py", 0)]
     write_manifest(files)
     log("done")
