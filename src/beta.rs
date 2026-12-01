@@ -1,9 +1,8 @@
 //! The beta function `B(a, b) = Gamma(a) Gamma(b) / Gamma(a + b)` and `ln B(a, b)` for
 //! `a > 0`, `b > 0`.
 //!
-//! Status: planned. Row `BETA-AND-LN-BETA` writes this module and its test file
+//! Status: implemented. Row `BETA-AND-LN-BETA` writes this module and its test file
 //! `tests/beta.rs`, and sets `status: implemented` in the spec file named below.
-//! Nothing else is in this file yet.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes):
@@ -43,3 +42,87 @@
 //! The middle form of `ln_beta` has no cancellation of large logarithms: it is the sum of
 //! the three Stirling forms with `ln(a / c) = -ln_1p(b / a)`. `ln_gamma(a) + ln_gamma(b) -
 //! ln_gamma(c)` loses all bits for `a = 1`, `b = 1e10`: the fixtures have such rows.
+
+use crate::error::{Error, check_positive, value};
+use crate::float::Float;
+use crate::gamma::{
+    XS, gamma_core, gamma_limit, ln_gamma_core, ln_gamma_difference, stirling_series,
+};
+use crate::generated::consts as k;
+
+// Both arguments have been checked; sort before choosing a method for exact symmetry.
+fn ordered<T: Float>(a: T, b: T) -> (T, T) {
+    if a <= b { (a, b) } else { (b, a) }
+}
+
+// Arguments are positive and ordered, a <= b.
+fn ln_beta_core<T: Float>(a: T, b: T) -> T {
+    let c = a + b;
+    if c < gamma_limit::<T>() - T::TWO {
+        (gamma_core(a) * (gamma_core(b) / gamma_core(c))).ln()
+    } else if a >= T::from_f64(XS) {
+        (a - T::HALF) * -(b / a).ln_1p() + (b - T::HALF) * -(a / b).ln_1p() - T::HALF * c.ln()
+            + T::from_f64(k::LN_SQRT_2PI)
+            + stirling_series(a)
+            + stirling_series(b)
+            - stirling_series(c)
+    } else {
+        ln_gamma_core(a) - ln_gamma_difference(b, a)
+    }
+}
+
+/// The beta function `B(a, b) = Gamma(a) Gamma(b) / Gamma(a + b)`.
+///
+/// Both arguments must be finite and positive. Equivalently, this is the integral
+/// from 0 to 1 of `t^(a - 1) (1 - t)^(b - 1)`. A result below the smallest normal
+/// value is returned rounded, possibly as 0.
+///
+/// # Errors
+///
+/// - [`Error::InvalidInput`]: an argument is NaN, infinite or not positive;
+///   `"a"` is checked before `"b"`.
+/// - [`Error::NoValue`]: the result overflows the floating-point type.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::beta::beta;
+/// // B(2, 3) = 1/12.
+/// assert!((beta(2.0_f64, 3.0).unwrap() - 1.0 / 12.0).abs() < 1e-15);
+/// ```
+pub fn beta<T: Float>(a: T, b: T) -> Result<T, Error> {
+    check_positive("a", a)?;
+    check_positive("b", b)?;
+    let (a, b) = ordered(a, b);
+    let c = a + b;
+    value(if c < gamma_limit::<T>() - T::TWO {
+        gamma_core(a) * (gamma_core(b) / gamma_core(c))
+    } else {
+        ln_beta_core(a, b).exp()
+    })
+}
+
+/// The natural logarithm of beta, `ln B(a, b)`.
+///
+/// Both arguments must be finite and positive. The combined Stirling forms and
+/// gamma differences avoid subtracting large logarithms when arguments are large.
+///
+/// # Errors
+///
+/// - [`Error::InvalidInput`]: an argument is NaN, infinite or not positive;
+///   `"a"` is checked before `"b"`.
+/// - [`Error::NoValue`]: the result is not finite in the floating-point type.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::beta::ln_beta;
+/// // B(1, b) = 1/b, even when b is large.
+/// assert!((ln_beta(1.0_f64, 1e10).unwrap() + 1e10_f64.ln()).abs() < 1e-13);
+/// ```
+pub fn ln_beta<T: Float>(a: T, b: T) -> Result<T, Error> {
+    check_positive("a", a)?;
+    check_positive("b", b)?;
+    let (a, b) = ordered(a, b);
+    value(ln_beta_core(a, b))
+}
