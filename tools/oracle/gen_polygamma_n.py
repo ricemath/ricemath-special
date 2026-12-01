@@ -18,13 +18,11 @@ type DType = type[Scalar]
 def mirror(n: int, x: Scalar, dtype: DType) -> Scalar:
     """Recurrence to 10+n, followed by eight Bernoulli asymptotic terms."""
     t = dtype
-
     def product(u: Scalar, count: int) -> Scalar:
         result = u
         for j in range(1, count + 1):
             result = result * (t(j) * u)
         return result
-
     steps = max(0, math.ceil(10 + n - float(x)))
     total = t(0)
     for i in range(steps):

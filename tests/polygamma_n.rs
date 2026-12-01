@@ -58,6 +58,15 @@ fn recurrence<T: Float>() {
         let report = common::replay::<T, _>(name, |a| polygamma(n, a[0]));
         assert!(report.rows > report.error_rows && report.error_rows > 0);
     }
+    for x in [0.5, 1.5, -2.5, 40.0] {
+        let x = T::from_f64(x);
+        let actual = [polygamma(0, x), polygamma(1, x)];
+        let expected = [digamma(x), trigamma(x)];
+        assert_eq!(
+            actual.map(|v| v.unwrap().to_f64().to_bits()),
+            expected.map(|v| v.unwrap().to_f64().to_bits())
+        );
+    }
     for n in [2, 3] {
         for x in [0.5, 3.0, 12.5] {
             let x = T::from_f64(x);
@@ -79,25 +88,6 @@ fn recurrence<T: Float>() {
 fn identities() {
     recurrence::<f64>();
     recurrence::<f32>();
-    for x in [0.5_f64, 1.5, -2.5, 40.0] {
-        assert_eq!(
-            polygamma(0, x).unwrap().to_bits(),
-            digamma(x).unwrap().to_bits()
-        );
-        assert_eq!(
-            polygamma(1, x).unwrap().to_bits(),
-            trigamma(x).unwrap().to_bits()
-        );
-        let x = <f32 as Float>::from_f64(x);
-        assert_eq!(
-            polygamma(0, x).unwrap().to_bits(),
-            digamma(x).unwrap().to_bits()
-        );
-        assert_eq!(
-            polygamma(1, x).unwrap().to_bits(),
-            trigamma(x).unwrap().to_bits()
-        );
-    }
 }
 
 #[test]
