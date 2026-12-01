@@ -12,9 +12,8 @@ float32 scalar with a Python number stays in float32.
 
 import math
 
-import numpy as np
-
 import formulas
+import numpy as np
 
 C = formulas.method_constants()
 
