@@ -37,15 +37,24 @@ def lint_format_constants(text):
 def lint_format_only():
     """Regenerate formatting and provenance hashes using existing oracle values."""
     root = pathlib.Path(__file__).resolve().parents[2]
-    constants = root / "src/generated/consts.rs"
-    constants.write_text(lint_format_constants(constants.read_text(encoding="utf-8")), encoding="utf-8")
     manifest = root / "tests/fixtures/MANIFEST"
     lines = manifest.read_text(encoding="utf-8").splitlines()
+    # A formatting run must never bless a changed fixture.
+    for line in lines:
+        if line and not line.startswith("#"):
+            digest, _rows, rel = line.split(None, 2)
+            if rel.startswith("tests/fixtures/"):
+                actual = hashlib.sha256((root / rel).read_bytes()).hexdigest()
+                if actual != digest:
+                    raise ValueError(f"{rel}: fixture changed before formatting")
+    constants = root / "src/generated/consts.rs"
+    constants.write_text(lint_format_constants(constants.read_text(encoding="utf-8")), encoding="utf-8")
     for i, line in enumerate(lines):
         if line and not line.startswith("#"):
             _digest, rows, rel = line.split(None, 2)
-            digest = hashlib.sha256((root / rel).read_bytes()).hexdigest()
-            lines[i] = f"{digest}  {rows}  {rel}"
+            if not rel.startswith("tests/fixtures/"):
+                digest = hashlib.sha256((root / rel).read_bytes()).hexdigest()
+                lines[i] = f"{digest}  {rows}  {rel}"
     manifest.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
