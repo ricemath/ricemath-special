@@ -6,3 +6,4 @@ Set spec status to implemented. Change only src/erf_inv.rs, tests/erf_inv.rs, sp
 Run tools/gate.sh and keep it green. No fixtures, no tools, no lib.rs edits.
 - 2026-12-01T09:20:35Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-e4e0ed0797204f78baabdad0205ccccb.md.
 - 2026-12-01T09:21:35Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-e4e0ed0797204f78baabdad0205ccccb.md.
+- 2026-12-01T09:22:35Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: docs/worker-notes/demand-e4e0ed0797204f78baabdad0205ccccb.md.
