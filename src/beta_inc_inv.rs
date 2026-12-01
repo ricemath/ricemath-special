@@ -43,7 +43,7 @@ use crate::incomplete_beta::beta_inc;
 ///
 /// # Usage
 ///
-/// Use for a beta-distribution quantile; use [`beta_inc`](crate::beta_inc)
+/// Use for a beta-distribution quantile; use [`beta_inc`]
 /// to compute the cumulative probability at a known coordinate instead.
 /// All inputs are dimensionless: finite shapes `a > 0`, `b > 0`, and finite
 /// probability `p` in `[0, 1]`. The result lies in `[0, 1]`.
@@ -70,8 +70,8 @@ use crate::incomplete_beta::beta_inc;
 ///
 /// # See also
 ///
-/// - [`beta_inc`](crate::beta_inc): forward cumulative probability.
-/// - [`beta`](crate::beta): complete beta normalization.
+/// - [`beta_inc`]: forward cumulative probability.
+/// - [`beta`](crate::beta()): complete beta normalization.
 pub fn beta_inc_inv<T: Float>(a: T, b: T, p: T) -> Result<T, Error> {
     check_positive("a", a)?;
     check_positive("b", b)?;

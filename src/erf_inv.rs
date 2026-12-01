@@ -159,7 +159,7 @@ fn solve_erfc<T: Float>(q: T) -> Result<T, Error> {
 /// # Usage
 ///
 /// Use to recover a dimensionless argument from an error-function value;
-/// use [`erfc_inv`](crate::erfc_inv) when the complementary tail is known.
+/// use [`erfc_inv`] when the complementary tail is known.
 /// The dimensionless input `p` must be finite and in `[-1, 1]`.
 /// The endpoints have infinite inverses and return an error; `p = 0` gives 0.
 /// Do not form `1 - q` for a tiny known tail `q`: it can round to 1.
@@ -183,8 +183,8 @@ fn solve_erfc<T: Float>(q: T) -> Result<T, Error> {
 ///
 /// # See also
 ///
-/// - [`erf`](crate::erf): forward error function.
-/// - [`erfc_inv`](crate::erfc_inv): inverse from the complementary tail.
+/// - [`erf`]: forward error function.
+/// - [`erfc_inv`]: inverse from the complementary tail.
 pub fn erf_inv<T: Float>(p: T) -> Result<T, Error> {
     check_range("p", p, -T::ONE, T::ONE)?;
     if p == T::ONE || p == -T::ONE {
@@ -208,7 +208,7 @@ pub fn erf_inv<T: Float>(p: T) -> Result<T, Error> {
 /// # Usage
 ///
 /// Use to invert a complementary Gaussian integral, especially a tiny tail;
-/// use [`erf_inv`](crate::erf_inv) when the error-function value is known.
+/// use [`erf_inv`] when the error-function value is known.
 /// The dimensionless input `q` must be finite and in `[0, 2]`.
 /// The endpoints have infinite inverses; `q = 1` gives 0.
 /// Pass a small tail directly rather than converting it to `1 - q`, which can
@@ -234,8 +234,8 @@ pub fn erf_inv<T: Float>(p: T) -> Result<T, Error> {
 ///
 /// # See also
 ///
-/// - [`erfc`](crate::erfc): forward complementary error function.
-/// - [`erf_inv`](crate::erf_inv): inverse from the error-function value.
+/// - [`erfc`](crate::erfc()): forward complementary error function.
+/// - [`erf_inv`]: inverse from the error-function value.
 pub fn erfc_inv<T: Float>(q: T) -> Result<T, Error> {
     check_range("q", q, T::ZERO, T::TWO)?;
     if q == T::ZERO || q == T::TWO {

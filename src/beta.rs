@@ -76,7 +76,7 @@ fn ln_beta_core<T: Float>(a: T, b: T) -> T {
 /// # Usage
 ///
 /// Use for beta integrals or the normalization of a beta density; use
-/// [`ln_beta`](crate::ln_beta) when working with logarithms or very small values.
+/// [`ln_beta`] when working with logarithms or very small values.
 /// Both inputs are dimensionless, finite shapes with `a > 0` and `b > 0`.
 /// Zero and negative shapes are invalid. Underflow returns a rounded value,
 /// possibly 0; use the logarithm if that would lose information.
@@ -97,8 +97,8 @@ fn ln_beta_core<T: Float>(a: T, b: T) -> T {
 ///
 /// # See also
 ///
-/// - [`ln_beta`](crate::ln_beta): natural logarithm of the same quantity.
-/// - [`beta_inc`](crate::beta_inc): regularized integral up to a chosen endpoint.
+/// - [`ln_beta`]: natural logarithm of the same quantity.
+/// - [`beta_inc`](crate::beta_inc()): regularized integral up to a chosen endpoint.
 pub fn beta<T: Float>(a: T, b: T) -> Result<T, Error> {
     check_positive("a", a)?;
     check_positive("b", b)?;
@@ -116,7 +116,7 @@ pub fn beta<T: Float>(a: T, b: T) -> Result<T, Error> {
 /// # Usage
 ///
 /// Use for log normalization without subtracting large gamma logarithms;
-/// use [`beta`](crate::beta) when the unlogged value is needed.
+/// use [`beta`] when the unlogged value is needed.
 /// Both inputs are dimensionless, finite shapes with `a > 0` and `b > 0`.
 /// Zero and negative shapes are invalid. The result is a natural logarithm,
 /// not a logarithm to base 10.
@@ -137,8 +137,8 @@ pub fn beta<T: Float>(a: T, b: T) -> Result<T, Error> {
 ///
 /// # See also
 ///
-/// - [`beta`](crate::beta): unlogged beta function.
-/// - [`ln_gamma`](crate::ln_gamma): log absolute gamma for a single argument.
+/// - [`beta`]: unlogged beta function.
+/// - [`ln_gamma`](crate::ln_gamma()): log absolute gamma for a single argument.
 pub fn ln_beta<T: Float>(a: T, b: T) -> Result<T, Error> {
     check_positive("a", a)?;
     check_positive("b", b)?;

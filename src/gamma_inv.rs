@@ -197,7 +197,7 @@ fn inverse<T: Float>(a: T, probability: T, lower: bool) -> Result<T, Error> {
 /// # Usage
 ///
 /// Use for a unit-scale gamma-distribution quantile from a lower-tail probability;
-/// use [`gamma_q_inv`](crate::gamma_q_inv) when the upper tail is known.
+/// use [`gamma_q_inv`] when the upper tail is known.
 /// Inputs are dimensionless: finite shape `a > 0` and finite `p` in `[0, 1]`.
 /// The result is a nonnegative dimensionless coordinate, not the gamma function.
 /// At `p = 0` the result is 0; at `p = 1` the inverse is infinite and errors.
@@ -218,8 +218,8 @@ fn inverse<T: Float>(a: T, probability: T, lower: bool) -> Result<T, Error> {
 ///
 /// # See also
 ///
-/// - [`gamma_p`](crate::gamma_p): forward lower-tail probability.
-/// - [`gamma_q_inv`](crate::gamma_q_inv): inverse from an upper-tail probability.
+/// - [`gamma_p`](crate::gamma_p()): forward lower-tail probability.
+/// - [`gamma_q_inv`]: inverse from an upper-tail probability.
 pub fn gamma_p_inv<T: Float>(a: T, p: T) -> Result<T, Error> {
     inverse(a, p, true)
 }
@@ -229,7 +229,7 @@ pub fn gamma_p_inv<T: Float>(a: T, p: T) -> Result<T, Error> {
 /// # Usage
 ///
 /// Use for a unit-scale gamma-distribution quantile from an upper-tail probability;
-/// use [`gamma_p_inv`](crate::gamma_p_inv) when the lower tail is known.
+/// use [`gamma_p_inv`] when the lower tail is known.
 /// Inputs are dimensionless: finite shape `a > 0` and finite `q` in `[0, 1]`.
 /// The result is a nonnegative dimensionless coordinate, not the gamma function.
 /// At `q = 1` the result is 0; at `q = 0` the inverse is infinite and errors.
@@ -250,8 +250,8 @@ pub fn gamma_p_inv<T: Float>(a: T, p: T) -> Result<T, Error> {
 ///
 /// # See also
 ///
-/// - [`gamma_q`](crate::gamma_q): forward upper-tail probability.
-/// - [`gamma_p_inv`](crate::gamma_p_inv): inverse from a lower-tail probability.
+/// - [`gamma_q`](crate::gamma_q()): forward upper-tail probability.
+/// - [`gamma_p_inv`]: inverse from a lower-tail probability.
 pub fn gamma_q_inv<T: Float>(a: T, q: T) -> Result<T, Error> {
     inverse(a, q, false)
 }
