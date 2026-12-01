@@ -1,0 +1,9 @@
+# Lint standard v1 baseline: only shrinks; a new exception adds its line in the same change.
+src/cf.rs 1
+src/error.rs 1
+src/float.rs 4
+src/gamma.rs 2
+src/generated/consts.rs 1
+tests/erfcx.rs 1
+tests/fixtures.rs 3
+tests/replay_guard.rs 1

@@ -65,7 +65,7 @@ fn duplication() {
     }
 }
 
-/// Route P: exp(ln_gamma(x)) * gamma_sign(x) = gamma(x), and Gamma(n) = (n - 1)!.
+/// Route P: `exp(ln_gamma(x))` * `gamma_sign(x)` = gamma(x), and Gamma(n) = (n - 1)!.
 #[test]
 fn ln_gamma_and_sign_give_gamma() {
     for x in XS {
