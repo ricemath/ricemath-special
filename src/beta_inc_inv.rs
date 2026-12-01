@@ -108,10 +108,10 @@ fn solve_coordinate<T: Float>(a: T, b: T, target: T, reflected: bool) -> Result<
         if residual == T::ZERO {
             return Ok(x);
         }
-        if (residual < T::ZERO) != reflected {
-            lo = x;
-        } else {
+        if (residual < T::ZERO) == reflected {
             hi = x;
+        } else {
+            lo = x;
         }
         // Scale before dividing by the density to keep tiny tails in range.
         let log_density = (a - T::ONE) * x.ln() + (b - T::ONE) * (-x).ln_1p() - lnb;
