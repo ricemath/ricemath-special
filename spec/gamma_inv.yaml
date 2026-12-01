@@ -1,0 +1,34 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: gamma_inv
+module: gamma_inv
+status: planned
+row: INVERSE-INCOMPLETE-GAMMA
+functions: [gamma_p_inv, gamma_q_inv]
+signatures: |
+  pub fn gamma_p_inv<T: Float>(a: T, p: T) -> Result<T, Error>
+  pub fn gamma_q_inv<T: Float>(a: T, q: T) -> Result<T, Error>
+summary: "the inverses in x of P(a, x) and Q(a, x)"
+fixture: values.tsv gamma_p_inv
+formula: "P(a, gamma_p_inv(a, p)) = p; Q(a, gamma_q_inv(a, q)) = q; method in the module doc of src/gamma_inv.rs"
+range_note: "a finite and > 0, p and q in [0, 1] (else InvalidInput a, p or q); p = 1 (q = 0): NoValue; p = 0 (q = 1): 0; fixtures: 13 values of a from 1e-10 to 1e4, p and q from 1e-300 to 1 - 1e-10"
+citations:
+  - source: "The definitions, series, continued fractions, recurrences and reflection formulas of the gamma, beta, error and incomplete gamma and beta functions, as the handbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Abramowitz, M. and Stegun, I. A. (1964), Handbook of Mathematical Functions (public domain), and the NIST Digital Library of Mathematical Functions"
+    locator: "missing"
+    read: none
+  - source: "scipy.special (BSD-3-Clause), scipy 1.16.3; its xsf code was not read or ported"
+    locator: "route X values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/gamma_inv.rs
+  - route: X
+    what: "scipy.special in float64, the x column; check as in the fixture header"
+    test: tests/gamma_inv.rs
+  - route: P
+    what: "one Newton step at more digits from the root (route S, the round trip); gamma_q_inv(a, q) = gamma_p_inv(a, 1 - q) where 1 - q is exact; the mono column"
+    test: tests/gamma_inv.rs
+types: [f32, f64]

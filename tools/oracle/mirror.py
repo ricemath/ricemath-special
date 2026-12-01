@@ -1,0 +1,428 @@
+"""A float64 and float32 mirror (numpy scalars) of the stated methods of the crate.
+
+The generator runs each forward function of the plan through this mirror in the type of the
+fixture file and measures its largest error in units of eps * scale. The tolerance factor k of
+each fixture row comes from that number. The mirror follows the method that the module doc of
+the crate (or of the stub) states; it is not code under test, and the crate does not use it.
+
+Each function returns a value of the type, or None where the method gives no value (a pole, an
+overflow, or a limit of the domain). NumPy 2 keeps a Python number "weak", so an operation of a
+float32 scalar with a Python number stays in float32.
+"""
+
+import math
+
+import numpy as np
+
+import formulas
+
+C = formulas.method_constants()
+
+
+class Mirror:
+    def __init__(self, typ):
+        self.T = T = typ
+        self.eps = T(np.finfo(T).eps)
+        self.XS = T(10)  # Stirling and the asymptotic series from here
+        self.limit = T(172) if T is np.float64 else T(36)  # Gamma overflows above this
+        self.rlimit = self.limit - T(2)  # Gamma is finite below this (beta, gamma_ratio)
+        self.max = T(np.finfo(T).max)
+        f = lambda v: T(float(v))  # noqa: E731
+        self.LN_SQRT_2PI = f(C["LN_SQRT_2PI"])
+        self.SQRT_2PI = f(C["SQRT_2PI"])
+        self.LN_PI = f(C["LN_PI"])
+        self.PI = T(math.pi)
+        self.PI_SQUARED = f(C["PI_SQUARED"])
+        self.EULER = f(C["EULER_GAMMA"])
+        self.FRAC_2_SQRT_PI = T(2 / math.sqrt(math.pi))
+        self.FRAC_1_SQRT_PI = T(1 / math.sqrt(math.pi))
+        self.STIRLING = [f(v) for v in C["STIRLING"]]
+        self.DIGAMMA = [f(v) for v in C["DIGAMMA_ASYMPTOTIC"]]
+        self.TRIGAMMA = [f(v) for v in C["TRIGAMMA_ASYMPTOTIC"]]
+        self.LG1P = [f(v) for v in C["LN_GAMMA_1P"]]
+
+    # ------------------------------------------------------------ helpers of the seed
+
+    def fin(self, v):
+        T = self.T
+        v = T(v)
+        return v if np.isfinite(v) else None
+
+    def sin_pi(self, x):
+        T = self.T
+        r = x - T(2) * np.round(x / T(2))
+        if r > 0.5:
+            r = T(1) - r
+        elif r < -0.5:
+            r = T(-1) - r
+        return np.sin(self.PI * r)
+
+    def cos_pi(self, x):
+        T = self.T
+        r = abs(x - T(2) * np.round(x / T(2)))
+        return np.sin(self.PI * (T(0.5) - r))
+
+    def poly(self, cs, r):
+        acc = self.T(0)
+        for c in reversed(cs):
+            acc = acc * r + c
+        return acc
+
+    def stirling_s(self, x):
+        r = self.T(1) / (x * x)
+        return self.poly(self.STIRLING, r) / x
+
+    def stirling_gamma(self, x):
+        T = self.T
+        h = np.power(x, (x - T(0.5)) / T(2))
+        return h * np.exp(-x) * h * self.SQRT_2PI * np.exp(self.stirling_s(x))
+
+    def pole(self, x):
+        return x <= 0 and np.floor(x) == x
+
+    def shift(self, x):
+        """The number n of steps so that x + n >= XS (x > 0)."""
+        return int(np.ceil(self.XS - x)) if x < self.XS else 0
+
+    def ln_gamma_1p(self, a):
+        T = self.T
+        if abs(a) <= 0.25:
+            return a * (-self.EULER + a * self.poly(self.LG1P, a))
+        return self.ln_gamma(T(1) + a)
+
+    # ------------------------------------------------------------ gamma family (seed)
+
+    def gamma(self, x):
+        T = self.T
+        if self.pole(x):
+            return None
+        if x >= self.limit:
+            return None
+        if x >= self.XS:
+            return self.fin(self.stirling_gamma(x))
+        if x > 0:
+            n = self.shift(x)
+            p = x
+            for i in range(1, n):
+                p = p * (x + T(i))
+            return self.fin(self.stirling_gamma(x + T(n)) / p)
+        y = T(1) - x
+        s = self.sin_pi(x)
+        if y < self.limit:
+            return self.fin(self.PI / (s * self.gamma(y)))
+        lg = self.LN_PI - np.log(abs(s)) - self.ln_gamma(y)
+        return self.fin(np.copysign(np.exp(lg), s))
+
+    def ln_gamma(self, x):
+        T = self.T
+        if self.pole(x):
+            return None
+        if x >= self.XS:
+            lx = np.log(x)
+            return self.fin(x * (lx - T(1)) - T(0.5) * lx + self.LN_SQRT_2PI + self.stirling_s(x))
+        if x > 0:
+            if x < self.eps:
+                return self.fin(-np.log(x) - self.EULER * x)
+            if abs(x - T(1)) <= 0.25:
+                return self.ln_gamma_1p(x - T(1))
+            if abs(x - T(2)) <= 0.25:
+                return np.log1p(x - T(2)) + self.ln_gamma_1p(x - T(2))
+            return self.fin(np.log(self.gamma(x)))
+        y = T(1) - x
+        lg = self.ln_gamma(y)
+        if lg is None:
+            return None
+        return self.fin(self.LN_PI - np.log(abs(self.sin_pi(x))) - lg)
+
+    def gamma_sign(self, x):
+        T = self.T
+        if self.pole(x):
+            return None
+        if x > 0:
+            return T(1)
+        return T(1) if self.sin_pi(x) > 0 else T(-1)
+
+    # ------------------------------------------------------------ polygamma (row)
+
+    def digamma(self, x):
+        T = self.T
+        if self.pole(x):
+            return None
+        if x < 0:
+            d = self.digamma(T(1) - x)
+            return self.fin(d - self.PI * self.cos_pi(x) / self.sin_pi(x))
+        s = T(0)
+        n = self.shift(x)
+        for i in range(n):
+            s = s + T(1) / (x + T(i))
+        z = x + T(n)
+        r = T(1) / (z * z)
+        asym = np.log(z) - T(0.5) / z - r * self.poly(self.DIGAMMA, r)
+        return self.fin(asym - s)
+
+    def trigamma(self, x):
+        T = self.T
+        if self.pole(x):
+            return None
+        if x < 0:
+            t = self.trigamma(T(1) - x)
+            s = self.sin_pi(x)
+            return self.fin(-t + self.PI_SQUARED / (s * s))
+        s = T(0)
+        n = self.shift(x)
+        for i in range(n):
+            u = T(1) / (x + T(i))
+            s = s + u * u
+        z = x + T(n)
+        u = T(1) / z
+        r = u * u
+        asym = u + T(0.5) * r + u * r * self.poly(self.TRIGAMMA, r)
+        return self.fin(asym + s)
+
+    # ------------------------------------------------------------ beta (row)
+
+    def lgamma_diff(self, y, n):
+        """L(y, n) = ln Gamma(y + n) - ln Gamma(y) for y >= XS, n > -y."""
+        T = self.T
+        w = y + n
+        return ((y - T(0.5)) * np.log1p(n / y) + n * (np.log(w) - T(1))
+                + self.stirling_s(w) - self.stirling_s(y))
+
+    def ln_beta(self, a, b):
+        T = self.T
+        if a > b:
+            a, b = b, a
+        c = a + b
+        if c < self.rlimit:
+            return self.fin(np.log(self.gamma(a) * (self.gamma(b) / self.gamma(c))))
+        if a >= self.XS:
+            return self.fin((a - T(0.5)) * -np.log1p(b / a) + (b - T(0.5)) * -np.log1p(a / b)
+                            - T(0.5) * np.log(c) + self.LN_SQRT_2PI + self.stirling_s(a)
+                            + self.stirling_s(b) - self.stirling_s(c))
+        return self.fin(self.ln_gamma(a) - self.lgamma_diff(b, a))
+
+    def beta(self, a, b):
+        if a > b:
+            a, b = b, a
+        c = a + b
+        if c < self.rlimit:
+            return self.fin(self.gamma(a) * (self.gamma(b) / self.gamma(c)))
+        lb = self.ln_beta(a, b)
+        return None if lb is None else self.fin(np.exp(lb))
+
+    # ------------------------------------------------------------ gamma ratio (row)
+
+    def gamma_ratio(self, a, b):
+        if a < self.rlimit and b < self.rlimit:
+            return self.fin(self.gamma(a) / self.gamma(b))
+        la, lb = self.ln_gamma(a), self.ln_gamma(b)
+        if la is None or lb is None:
+            return None
+        return self.fin(np.exp(la - lb))
+
+    def pochhammer(self, x, n):
+        T = self.T
+        if n == 0:
+            return T(1)
+        k = self.shift(x)
+        w = x + n
+        p = T(1)
+        for i in range(1, k):
+            p = p * ((x + T(i)) / (w + T(i)))
+        y = x + T(k)
+        v = p * np.exp(self.lgamma_diff(y, n))
+        return self.fin(v * (x / w) if k > 0 else v)
+
+    # ------------------------------------------------------------ error functions (rows)
+
+    def erf_series(self, x):
+        T = self.T
+        x2 = x * x
+        t, s, n = x, x, 0
+        while True:
+            n += 1
+            t = -t * x2 / T(n)
+            term = t / T(2 * n + 1)
+            s = s + term
+            if abs(term) <= abs(s) * self.eps / T(4):
+                break
+        return s * self.FRAC_2_SQRT_PI
+
+    def erfcx_cf(self, x):
+        """erfcx(x) = (1/sqrt(pi)) / (x + (1/2)/(x + 1/(x + (3/2)/(x + ...)))), x >= 1."""
+        T = self.T
+        tiny = T(np.finfo(T).tiny)
+        f = x
+        c, d = f, T(0)
+        for j in range(1, 5000):
+            a = T(j) * T(0.5)
+            d = x + a * d
+            d = tiny if d == 0 else d
+            c = x + a / c
+            c = tiny if c == 0 else c
+            d = T(1) / d
+            delta = c * d
+            f = f * delta
+            if abs(delta - T(1)) <= self.eps:
+                return self.FRAC_1_SQRT_PI / f
+        return None
+
+    def erf(self, x):
+        T = self.T
+        if abs(x) <= 1:
+            return self.erf_series(x)
+        e = np.exp(-x * x) * self.erfcx_cf(abs(x))
+        return np.copysign(T(1) - e, x)
+
+    def erfc(self, x):
+        T = self.T
+        if abs(x) <= 1:
+            return T(1) - self.erf_series(x)
+        e = np.exp(-x * x) * self.erfcx_cf(abs(x))
+        return e if x > 0 else T(2) - e
+
+    def erfcx(self, x):
+        T = self.T
+        if x > 1:
+            return self.erfcx_cf(x)
+        if x >= -1:
+            return np.exp(x * x) * (T(1) - self.erf_series(x))
+        return self.fin(T(2) * np.exp(x * x) - self.erfcx_cf(-x))
+
+    def dawson(self, x):
+        T = self.T
+        ax = abs(x)
+        if ax < 6.5:
+            x2 = x * x
+            t, s, n = ax, ax, 0
+            while True:
+                n += 1
+                t = t * x2 / T(n)
+                term = t / T(2 * n + 1)
+                s = s + term
+                if term <= s * self.eps / T(4):
+                    break
+            return np.copysign(np.exp(-x2) * s, x)
+        u = T(1) / (T(2) * ax * ax)
+        t, s, n = T(1), T(1), 0
+        while True:
+            n += 1
+            tn = t * T(2 * n - 1) * u
+            if tn >= t:
+                break
+            t = tn
+            s = s + t
+            if t <= s * self.eps / T(4):
+                break
+        return np.copysign(s / (T(2) * ax), x)
+
+    # ------------------------------------------------------------ incomplete gamma (row)
+
+    def lentz(self, b0, terms, maxit=200000):
+        T = self.T
+        tiny = T(np.finfo(T).tiny)
+        f = b0 if b0 != 0 else tiny
+        c, d = f, T(0)
+        for j in range(1, maxit):
+            a, b = terms(j)
+            d = b + a * d
+            d = tiny if d == 0 else d
+            c = b + a / c
+            c = tiny if c == 0 else c
+            d = T(1) / d
+            delta = c * d
+            f = f * delta
+            if abs(delta - T(1)) <= self.eps:
+                return f
+        return None
+
+    def gamma_pq(self, a, x):
+        """(P, Q) by the stated method."""
+        T = self.T
+        if x == 0:
+            return T(0), T(1)
+        lx = np.log(x)
+        if x >= a + T(1):
+            lg = self.ln_gamma(a)
+            pre = np.exp(a * lx - x - lg)
+            f = self.lentz(x + T(1) - a,
+                           lambda j: (-T(j) * (T(j) - a), x + T(2 * j + 1) - a))
+            q = pre / f
+            return T(1) - q, q
+        if a >= 1:
+            pre = np.exp(a * lx - x - self.ln_gamma(a + T(1)))
+            t, s, n = T(1), T(1), 0
+            while True:
+                n += 1
+                t = t * x / (a + T(n))
+                s = s + t
+                if t <= s * self.eps / T(4):
+                    break
+                if n > 200000:
+                    return None
+            p = pre * s
+            return p, T(1) - p
+        lg1 = self.ln_gamma_1p(a)
+        e = a * lx - lg1
+        u = np.exp(e)
+        t, r, n = T(1), T(0), 0
+        while True:
+            n += 1
+            t = -t * x / T(n)
+            term = t / (a + T(n))
+            r = r + term
+            if abs(term) <= abs(r) * self.eps / T(4):
+                break
+        p = u * (T(1) + a * r)
+        q = -np.expm1(e) - u * a * r
+        return p, q
+
+    def gamma_p(self, a, x):
+        r = self.gamma_pq(a, x)
+        return None if r is None else r[0]
+
+    def gamma_q(self, a, x):
+        r = self.gamma_pq(a, x)
+        return None if r is None else r[1]
+
+    # ------------------------------------------------------------ incomplete beta (row)
+
+    def beta_inc(self, a, b, x):
+        T = self.T
+        if x == 0:
+            return T(0)
+        if x == 1:
+            return T(1)
+        lnb = self.ln_gamma(a) + self.ln_gamma(b) - self.ln_gamma(a + b)
+        swap = not (x < (a + T(1)) / (a + b + T(2)))
+        if swap:
+            pa, pb, xx = b, a, T(1) - x
+            pre = np.exp(b * np.log1p(-x) + a * np.log(x) - lnb - np.log(b))
+        else:
+            pa, pb, xx = a, b, x
+            pre = np.exp(a * np.log(x) + b * np.log1p(-x) - lnb - np.log(a))
+
+        def terms(j):
+            if j % 2 == 1:
+                k = T((j - 1) // 2)
+                d = -(pa + k) * (pa + pb + k) * xx / ((pa + T(2) * k) * (pa + T(2) * k + T(1)))
+            else:
+                k = T(j // 2)
+                d = k * (pb - k) * xx / ((pa + T(2) * k - T(1)) * (pa + T(2) * k))
+            return d, T(1)
+
+        f = self.lentz(T(1), terms)
+        if f is None:
+            return None
+        v = pre / f
+        return T(1) - v if swap else v
+
+
+_CACHE = {}
+
+
+def mirror(typ, name, args):
+    """The value of the stated method of `name` at `args` (floats of the type `typ`)."""
+    mm = _CACHE.setdefault(typ, Mirror(typ))
+    with np.errstate(all="ignore"):
+        return getattr(mm, name)(*[typ(v) for v in args])

@@ -1,0 +1,35 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: gamma
+module: gamma
+status: implemented
+row: seed
+functions: [gamma, ln_gamma, gamma_sign]
+signatures: |
+  pub fn gamma<T: Float>(x: T) -> Result<T, Error>
+  pub fn ln_gamma<T: Float>(x: T) -> Result<T, Error>
+  pub fn gamma_sign<T: Float>(x: T) -> Result<T, Error>
+summary: "the gamma function Gamma(x), ln |Gamma(x)| and the sign of Gamma(x), for real x"
+fixture: values.tsv gamma
+formula: "Gamma(x) = integral from 0 to infinity of t^(x-1) e^(-t) dt (x > 0), Gamma(x + 1) = x Gamma(x), Gamma(x) Gamma(1 - x) = pi / sin(pi x); method: Stirling series (8 terms) for x >= 10, the recurrence up for 0 < x < 10, the reflection for x < 0 (module doc of src/gamma.rs)"
+range_note: "x finite (else InvalidInput x); NoValue at the poles 0, -1, -2, ... and where |Gamma(x)| is above the largest value of the type; a result below the smallest normal value is returned rounded; fixtures: x from -4.5e15 to 1e306, poles, near-poles (2^-30, 2^-40), the zeros of ln Gamma at 1 and 2"
+citations:
+  - source: "The definitions, series, continued fractions, recurrences and reflection formulas of the gamma, beta, error and incomplete gamma and beta functions, as the handbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Abramowitz, M. and Stegun, I. A. (1964), Handbook of Mathematical Functions (public domain), and the NIST Digital Library of Mathematical Functions"
+    locator: "missing"
+    read: none
+  - source: "scipy.special (BSD-3-Clause), scipy 1.16.3; its xsf code was not read or ported"
+    locator: "route X values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/gamma.rs
+  - route: X
+    what: "scipy.special in float64, the x column; check as in the fixture header"
+    test: tests/gamma.rs
+  - route: P
+    what: "the recurrence and the reflection at more digits (route S of the generator); Gamma(x) Gamma(1 - x) = pi / sin(pi x); Gamma(x + 1) = x Gamma(x); the duplication formula; exp(ln_gamma) times gamma_sign equals gamma; Gamma(n) = (n - 1)!; f32 agrees with f64"
+    test: tests/gamma.rs
+types: [f32, f64]

@@ -1,0 +1,312 @@
+//! The gamma function, `ln |Gamma|` and the sign of Gamma (seed), and the crate-internal
+//! helpers of the gamma family that the other modules use.
+//!
+//! Method (design point C5 of `PLAN.md`; the tolerance factors of the fixture rows were
+//! measured for it). `XS = 10`; `limit` is 172 for `f64` and 36 for `f32` (Gamma overflows
+//! above 171.62 and 35.04).
+//!
+//! - Stirling for `x >= XS`: `ln Gamma(x) = x (ln x - 1) - ln(x) / 2 + ln sqrt(2 pi) + S(x)`
+//!   with `S(x) = sum of STIRLING[k-1] / x^(2k-1)`, k = 1 to 8 (`B_2k / (2k (2k - 1))`,
+//!   `src/generated/consts.rs`; the first term left out is below 2e-18 at `x = 10`).
+//!   `Gamma(x) = h * exp(-x) * h * sqrt(2 pi) * exp(S(x))` with `h = x^((x - 1/2) / 2)`:
+//!   `x` is exact in the power, and the split keeps the parts in range up to the overflow.
+//! - `0 < x < XS`: the recurrence up, `Gamma(x) = Gamma(x + n) / (x (x + 1) ... (x + n - 1))`
+//!   with the smallest `n` that gives `x + n >= XS`.
+//! - `x < 0`: the reflection `Gamma(x) = pi / (sin_pi(x) Gamma(1 - x))`; when `Gamma(1 - x)`
+//!   overflows, `|Gamma(x)| = exp(ln pi - ln |sin_pi(x)| - ln Gamma(1 - x))`.
+//! - `ln_gamma`: Stirling for `x >= XS`; `-ln x - gamma_E x` for `0 < x < EPSILON`;
+//!   `ln_gamma_1p` near 1 and 2 (`|x - 1| <= 1/4`, `|x - 2| <= 1/4`, where the zeros are);
+//!   `ln(Gamma(x))` for the other `0 < x < XS`; the reflection for `x < 0`.
+//! - `sin_pi(x) = sin(pi x)` with the exact reduction `r = x - 2 round(x / 2)` to `[-1, 1]`
+//!   and then to `[-1/2, 1/2]`, so the zeros at the integers are exact.
+
+use crate::error::{Error, POLE, check_finite, value};
+use crate::float::Float;
+use crate::generated::consts as k;
+
+/// From here up the Stirling series and the asymptotic series of the crate are used.
+pub(crate) const XS: f64 = 10.0;
+
+/// The argument above which Gamma has no finite value in the type.
+pub(crate) fn gamma_limit<T: Float>() -> T {
+    if T::MANTISSA_DIGITS == 53 {
+        T::from_f64(172.0)
+    } else {
+        T::from_f64(36.0)
+    }
+}
+
+/// True at the poles of Gamma: 0 and the negative integers (`-0.0` included).
+pub(crate) fn is_pole<T: Float>(x: T) -> bool {
+    x <= T::ZERO && x.floor() == x
+}
+
+/// `sin(pi x)`, exact at the integers and accurate near them.
+pub(crate) fn sin_pi<T: Float>(x: T) -> T {
+    let mut r = x - T::TWO * (x * T::HALF).round();
+    if r > T::HALF {
+        r = T::ONE - r;
+    } else if r < -T::HALF {
+        r = -T::ONE - r;
+    }
+    (T::PI * r).sin()
+}
+
+/// `cos(pi x)`, exact at the half-integers and accurate near them.
+#[allow(dead_code)] // used by the module that the row of `digamma` writes
+pub(crate) fn cos_pi<T: Float>(x: T) -> T {
+    let r = (x - T::TWO * (x * T::HALF).round()).abs();
+    (T::PI * (T::HALF - r)).sin()
+}
+
+/// `c[0] + c[1] r + c[2] r^2 + ...` (Horner).
+pub(crate) fn poly<T: Float>(c: &[f64], r: T) -> T {
+    c.iter()
+        .rev()
+        .fold(T::ZERO, |acc, &ci| acc * r + T::from_f64(ci))
+}
+
+/// The Stirling series `S(x) = ln Gamma(x) - (x - 1/2) ln x + x - ln sqrt(2 pi)`, `x >= XS`.
+pub(crate) fn stirling_series<T: Float>(x: T) -> T {
+    poly(&k::STIRLING, T::ONE / (x * x)) / x
+}
+
+fn stirling_gamma<T: Float>(x: T) -> T {
+    let h = x.powf((x - T::HALF) * T::HALF);
+    h * (-x).exp() * h * T::from_f64(k::SQRT_2PI) * stirling_series(x).exp()
+}
+
+/// The number of steps `n` of the recurrence up: the smallest `n` with `x + n >= XS`
+/// (`x > 0`; 0 when `x >= XS`).
+pub(crate) fn shift<T: Float>(x: T) -> u32 {
+    let xs = T::from_f64(XS);
+    if x >= xs {
+        0
+    } else {
+        (xs - x).ceil().to_f64() as u32
+    }
+}
+
+/// `ln Gamma(1 + a)` for `a > -1/4`: the series `-gamma_E a + sum of LN_GAMMA_1P[k-2] a^k`
+/// for `|a| <= 1/4` (accurate also for a tiny `a`, where `1 + a` rounds), else
+/// `ln Gamma(1 + a)` of the usual method.
+pub(crate) fn ln_gamma_1p<T: Float>(a: T) -> T {
+    if a.abs() <= T::from_f64(0.25) {
+        a * (-T::from_f64(k::EULER_GAMMA) + a * poly(&k::LN_GAMMA_1P, a))
+    } else {
+        ln_gamma_core(T::ONE + a)
+    }
+}
+
+/// `L(y, n) = ln Gamma(y + n) - ln Gamma(y)` for `y >= XS` and `n > -y`, without the
+/// cancellation of the two large logarithms:
+/// `(y - 1/2) ln_1p(n / y) + n (ln(y + n) - 1) + S(y + n) - S(y)`.
+#[allow(dead_code)] // used by the modules that the rows of `beta` and `pochhammer` write
+pub(crate) fn ln_gamma_difference<T: Float>(y: T, n: T) -> T {
+    let w = y + n;
+    (y - T::HALF) * (n / y).ln_1p() + n * (w.ln() - T::ONE) + stirling_series(w)
+        - stirling_series(y)
+}
+
+/// Gamma at a finite argument that is not a pole; an overflow gives an infinite value and an
+/// underflow a value below the smallest normal value or 0.
+pub(crate) fn gamma_core<T: Float>(x: T) -> T {
+    let limit = gamma_limit::<T>();
+    if x >= limit {
+        return T::INFINITY;
+    }
+    if x >= T::from_f64(XS) {
+        return stirling_gamma(x);
+    }
+    if x > T::ZERO {
+        let n = shift(x);
+        let mut p = x;
+        for i in 1..n {
+            p = p * (x + T::from_f64(f64::from(i)));
+        }
+        return stirling_gamma(x + T::from_f64(f64::from(n))) / p;
+    }
+    let y = T::ONE - x;
+    let s = sin_pi(x);
+    if y < limit {
+        T::PI / (s * gamma_core(y))
+    } else {
+        (T::from_f64(k::LN_PI) - s.abs().ln() - ln_gamma_core(y))
+            .exp()
+            .copysign(s)
+    }
+}
+
+/// `ln |Gamma(x)|` at a finite argument that is not a pole.
+pub(crate) fn ln_gamma_core<T: Float>(x: T) -> T {
+    if x >= T::from_f64(XS) {
+        let lx = x.ln();
+        return x * (lx - T::ONE) - T::HALF * lx + T::from_f64(k::LN_SQRT_2PI) + stirling_series(x);
+    }
+    if x > T::ZERO {
+        let quarter = T::from_f64(0.25);
+        let two = T::TWO;
+        if x < T::EPSILON {
+            return -x.ln() - T::from_f64(k::EULER_GAMMA) * x;
+        }
+        if (x - T::ONE).abs() <= quarter {
+            return ln_gamma_1p(x - T::ONE);
+        }
+        if (x - two).abs() <= quarter {
+            return (x - two).ln_1p() + ln_gamma_1p(x - two);
+        }
+        return gamma_core(x).ln();
+    }
+    T::from_f64(k::LN_PI) - sin_pi(x).abs().ln() - ln_gamma_core(T::ONE - x)
+}
+
+/// The gamma function `Gamma(x)`.
+///
+/// Defined for every finite `x` except the poles 0, -1, -2, .... For `x > 0` it is
+/// `integral from 0 to infinity of t^(x-1) e^(-t) dt`; for `x < 0` it is continued by
+/// `Gamma(x) = Gamma(x + 1) / x`. A result below the smallest normal value of the type (for
+/// example at `x = -200.5`) is returned rounded, possibly as 0.
+///
+/// # Errors
+///
+/// - [`Error::InvalidInput`] `"x"`: `x` is NaN or infinite.
+/// - [`Error::NoValue`]: `x` is a pole, or `|Gamma(x)|` is above the largest finite value of
+///   the type (`x > 171.62` for `f64`, `x > 35.04` for `f32`, or `x` very near a pole or 0).
+///
+/// # Example
+///
+/// ```
+/// use ricemath_special::gamma;
+/// assert!((gamma(5.0_f64).unwrap() - 24.0).abs() < 1e-13);
+/// let half = gamma(0.5_f64).unwrap(); // sqrt(pi)
+/// assert!((half - core::f64::consts::PI.sqrt()).abs() < 4.0 * f64::EPSILON);
+/// assert!(gamma(-2.0_f64).is_err());
+/// ```
+pub fn gamma<T: Float>(x: T) -> Result<T, Error> {
+    check_finite("x", x)?;
+    if is_pole(x) {
+        return Err(POLE);
+    }
+    value(gamma_core(x))
+}
+
+/// The natural logarithm of the absolute value of the gamma function, `ln |Gamma(x)|`.
+///
+/// Use [`gamma_sign`] for the sign of `Gamma(x)`. The value does not overflow where
+/// `Gamma(x)` does: `ln_gamma(1e300)` is about `6.9e302`.
+///
+/// # Errors
+///
+/// - [`Error::InvalidInput`] `"x"`: `x` is NaN or infinite.
+/// - [`Error::NoValue`]: `x` is a pole, or the result is above the largest finite value of
+///   the type (`x` above about `2.5e305` for `f64`).
+///
+/// # Example
+///
+/// ```
+/// use ricemath_special::ln_gamma;
+/// assert_eq!(ln_gamma(1.0_f64).unwrap(), 0.0);
+/// let v = ln_gamma(100.0_f64).unwrap(); // ln(99!)
+/// assert!((v - 359.134_205_369_575_4).abs() < 1e-12);
+/// ```
+pub fn ln_gamma<T: Float>(x: T) -> Result<T, Error> {
+    check_finite("x", x)?;
+    if is_pole(x) {
+        return Err(POLE);
+    }
+    value(ln_gamma_core(x))
+}
+
+/// The sign of the gamma function: `1` or `-1`.
+///
+/// `Gamma(x) > 0` for `x > 0`; for `x < 0` the sign changes at each pole: negative on
+/// `(-1, 0)`, positive on `(-2, -1)`, and so on.
+///
+/// # Errors
+///
+/// - [`Error::InvalidInput`] `"x"`: `x` is NaN or infinite.
+/// - [`Error::NoValue`]: `x` is a pole.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_special::gamma_sign;
+/// assert_eq!(gamma_sign(-0.5_f64).unwrap(), -1.0);
+/// assert_eq!(gamma_sign(-1.5_f32).unwrap(), 1.0);
+/// ```
+pub fn gamma_sign<T: Float>(x: T) -> Result<T, Error> {
+    check_finite("x", x)?;
+    if is_pole(x) {
+        return Err(POLE);
+    }
+    if x > T::ZERO || sin_pi(x) > T::ZERO {
+        Ok(T::ONE)
+    } else {
+        Ok(-T::ONE)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{cos_pi, gamma_core, ln_gamma_1p, ln_gamma_core, ln_gamma_difference, sin_pi};
+    use crate::float::Float;
+
+    fn close(a: f64, b: f64, ulps: f64) -> bool {
+        (a - b).abs() <= ulps * f64::EPSILON * b.abs()
+    }
+
+    #[test]
+    fn sin_pi_and_cos_pi_are_exact_at_their_zeros() {
+        for n in [-7.0_f64, -2.0, -1.0, 0.0, 1.0, 3.0, 1e15] {
+            assert_eq!(sin_pi(n), 0.0, "{n}");
+            assert_eq!(cos_pi(n + 0.5), 0.0, "{n}");
+        }
+        assert!(close(sin_pi(0.5_f64), 1.0, 1.0));
+        assert!(close(sin_pi(-2.5_f64), -1.0, 1.0));
+        assert!(close(
+            sin_pi(1e-300_f64),
+            core::f64::consts::PI * 1e-300,
+            2.0
+        ));
+        assert!(close(cos_pi(2.0_f64), 1.0, 1.0));
+        assert!(close(cos_pi(1.0_f32).to_f64(), -1.0, 1.0));
+    }
+
+    #[test]
+    fn ln_gamma_1p_matches_the_values_near_zero() {
+        // ln Gamma(1 + a) = -gamma_E a + (pi^2 / 12) a^2 + ... for a tiny a.
+        let a = 1e-10_f64;
+        let v = ln_gamma_1p(a);
+        let euler = 0.577_215_664_901_532_9;
+        let pi2_12 = 0.822_467_033_424_113_2;
+        assert!(close(v, a * (-euler + pi2_12 * a), 4.0));
+        assert_eq!(ln_gamma_1p(0.0_f64), 0.0);
+        assert!(close(ln_gamma_1p(1.0_f64) + 1.0, 1.0, 2.0)); // ln Gamma(2) = 0
+    }
+
+    #[test]
+    fn ln_gamma_difference_is_the_difference() {
+        for (y, n) in [(10.0_f64, 1.0), (20.0, 0.5), (50.5, -10.25), (1e5, 3.0)] {
+            let d = ln_gamma_difference(y, n);
+            let want = ln_gamma_core(y + n) - ln_gamma_core(y);
+            assert!((d - want).abs() <= 64.0 * f64::EPSILON * ln_gamma_core(y + n).abs());
+        }
+        // Gamma(11) / Gamma(10) = 10.
+        assert!(close(
+            ln_gamma_difference(10.0_f64, 1.0),
+            10.0_f64.ln(),
+            8.0
+        ));
+    }
+
+    #[test]
+    fn small_factorials_are_near_exact() {
+        let mut f = 1.0_f64;
+        for n in 1..=20 {
+            assert!(close(gamma_core(f64::from(n)), f, 16.0), "{n}");
+            f *= f64::from(n);
+        }
+        assert!(gamma_core(171.7_f64).is_infinite());
+        assert!(gamma_core(35.1_f32).is_infinite());
+    }
+}

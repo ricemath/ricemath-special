@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: beta_inc_inv
+module: beta_inc_inv
+status: planned
+row: INVERSE-INCOMPLETE-BETA
+functions: [beta_inc_inv]
+signatures: |
+  pub fn beta_inc_inv<T: Float>(a: T, b: T, p: T) -> Result<T, Error>
+summary: "the inverse in x of the regularized incomplete beta function"
+fixture: values.tsv beta_inc_inv
+formula: "I_x(a, b) = p at x = beta_inc_inv(a, b, p); method in the module doc of src/beta_inc_inv.rs"
+range_note: "a, b finite and > 0, p in [0, 1] (else InvalidInput a, b or p); p = 0 gives 0, p = 1 gives 1; fixtures: 7 x 7 pairs from 1e-3 to 1e3, p from 1e-100 to 1 - 1e-6"
+citations:
+  - source: "The definitions, series, continued fractions, recurrences and reflection formulas of the gamma, beta, error and incomplete gamma and beta functions, as the handbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Abramowitz, M. and Stegun, I. A. (1964), Handbook of Mathematical Functions (public domain), and the NIST Digital Library of Mathematical Functions"
+    locator: "missing"
+    read: none
+  - source: "scipy.special (BSD-3-Clause), scipy 1.16.3; its xsf code was not read or ported"
+    locator: "route X values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/beta_inc_inv.rs
+  - route: X
+    what: "scipy.special in float64, the x column; check as in the fixture header"
+    test: tests/beta_inc_inv.rs
+  - route: P
+    what: "one Newton step at more digits from the root (route S, the round trip); beta_inc_inv(a, b, p) = 1 - beta_inc_inv(b, a, 1 - p); the mono column"
+    test: tests/beta_inc_inv.rs
+types: [f32, f64]
