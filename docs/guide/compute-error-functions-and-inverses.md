@@ -1,10 +1,8 @@
 # Compute error functions, their inverses and Dawson's integral
 
-Compute erf, the complementary error function erfc, its scaled form erfcx, inverse error functions and Dawson's integral with dimensionless inputs and outputs. Use `erfc` directly for a small positive tail and `erfcx` for exp(x²) erfc(x). Methods use Taylor series, continued fractions, Dawson's series and asymptotic expansion, and bracketed Newton steps for inverses.
+Compute erf, the complementary error function erfc, its scaled form erfcx, inverse error functions and Dawson's integral with dimensionless inputs and outputs. Use `erfc` directly for a small positive tail and `erfcx` for exp(x²) erfc(x). Methods use Taylor series, continued fractions, Dawson's series and asymptotic expansion, and bracketed Newton steps for inverses. Run this body inside `fn main() -> Result<(), ricemath_special::Error>`.
 
 ## Compute a tail and recover its argument
-
-Run this body inside `fn main() -> Result<(), ricemath_special::Error>`.
 
 ```rust
 use ricemath_special::{Error, dawson, erf, erf_inv, erfc, erfc_inv, erfcx};

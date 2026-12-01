@@ -1,10 +1,8 @@
 # Compute beta, gamma ratios and rising factorials
 
-Compute the beta function B(a, b), log beta, gamma ratios and rising factorials (Pochhammer symbols) with dimensionless inputs and outputs. Use `gamma_ratio(a, b)` for Γ(a)/Γ(b), and `pochhammer(x, n)` for Γ(x+n)/Γ(x). The methods use gamma differences and Stirling forms to avoid overflow of separate gamma values.
+Compute the beta function B(a, b), log beta, gamma ratios and rising factorials (Pochhammer symbols) with dimensionless inputs and outputs. Use `gamma_ratio(a, b)` for Γ(a)/Γ(b), and `pochhammer(x, n)` for Γ(x+n)/Γ(x). The methods use gamma differences and Stirling forms to avoid overflow of separate gamma values. Run this body inside `fn main() -> Result<(), ricemath_special::Error>`.
 
 ## Compute products without forming gamma values
-
-Run this body inside `fn main() -> Result<(), ricemath_special::Error>`.
 
 ```rust
 use ricemath_special::{Error, beta, gamma_ratio, ln_beta, pochhammer};
