@@ -26,7 +26,7 @@ have() { command -v "$1" >/dev/null 2>&1 || { echo "SKIPPED: $1 is not installed
 step "lint standard v1"
 python3 -I tools/lint/check_lints.py && python3 -I tools/lint/check_lints.py --self-test
 step "C lint v1"
-C_INC="-I capi/include"; C_HEADERS="capi/include/*.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort)
+C_INC="-I capi/include"; C_HEADERS="capi/include/*.h"; C_FILES=$({ find capi -name '*.c' 2>/dev/null || true; } | sort)
 if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"
 elif have gcc; then
   W="-Wall -Wextra -Wpedantic -Werror"
@@ -38,7 +38,9 @@ elif have gcc; then
   if have cppcheck; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $C_INC $C_FILES; fi
 fi
 step "JavaScript lint v1"
-for f in $(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort); do have node && node --check "$f"; done
+JS_FILES=$({ find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null || true; } | sort)
+if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"
+elif have node; then for f in $JS_FILES; do node --check "$f"; done; fi
 if [ -n "$(find wasm/js -name '*.js' 2>/dev/null)" ] && have tsc; then tsc -p tools/lint/tsconfig.lint.json; fi
 step "Python lint v1"
 if have ruff; then ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort); fi

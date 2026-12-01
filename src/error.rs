@@ -72,6 +72,7 @@ pub(crate) fn check_positive<T: Float>(name: &'static str, v: T) -> Result<(), E
 }
 
 /// Checks that `v` is finite and at least 0 (`-0.0` is 0).
+#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 pub(crate) fn check_non_negative<T: Float>(name: &'static str, v: T) -> Result<(), Error> {
     if v.is_finite() && v >= T::ZERO {
         Ok(())

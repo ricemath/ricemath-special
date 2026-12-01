@@ -12,7 +12,6 @@
 //!
 //! Items here are used by some test files and not by others, so dead-code warnings are
 //! switched off for this module only.
-#![expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 
 use std::collections::HashMap;
 use std::fs;

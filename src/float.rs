@@ -4,7 +4,7 @@
 //! Every function that is not exact in IEEE 754 arithmetic goes through the crate `libm`, so
 //! a function gives the same bits on every platform.
 
-#![expect(trivial_numeric_casts, clippy::cast_possible_truncation, clippy::cast_lossless, clippy::float_cmp_const, reason = "lint standard v1 baseline: refactory clears it")]
+#![expect(trivial_numeric_casts, clippy::cast_possible_truncation, clippy::cast_lossless, reason = "lint standard v1 baseline: refactory clears it")]
 
 use core::fmt::{Debug, Display};
 use core::ops::{Add, Div, Mul, Neg, Sub};
