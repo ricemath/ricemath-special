@@ -28,30 +28,36 @@ fn replay_q_f32() {
 
 #[test]
 fn round_trips() {
+    let mut failures = Vec::new();
     for a in [1e-3, 0.5, 4.0, 300.0] {
         for p in [1e-50, 0.01, 0.5, 0.9] {
             let x = gamma_p_inv(a, p).unwrap();
             if x == 0.0 {
                 assert!(gamma_p(a, f64::from_bits(1)).unwrap() > p);
             } else {
-                assert!(
-                    common::close(gamma_p(a, x).unwrap(), p, 256.0),
-                    "P a={a} p={p} x={x} rel={}",
-                    (gamma_p(a, x).unwrap() / p - 1.0) / f64::EPSILON
-                );
+                let got = gamma_p(a, x).unwrap();
+                if !common::close(got, p, 256.0) {
+                    failures.push(format!(
+                        "P a={a} p={p} x={x} error={} eps",
+                        (got / p - 1.0) / f64::EPSILON
+                    ));
+                }
             }
             let x = gamma_q_inv(a, p).unwrap();
             if x == 0.0 {
                 assert!(gamma_q(a, f64::from_bits(1)).unwrap() < p);
             } else {
-                assert!(
-                    common::close(gamma_q(a, x).unwrap(), p, 256.0),
-                    "Q a={a} q={p} x={x} rel={}",
-                    (gamma_q(a, x).unwrap() / p - 1.0) / f64::EPSILON
-                );
+                let got = gamma_q(a, x).unwrap();
+                if !common::close(got, p, 256.0) {
+                    failures.push(format!(
+                        "Q a={a} q={p} x={x} error={} eps",
+                        (got / p - 1.0) / f64::EPSILON
+                    ));
+                }
             }
         }
     }
+    common::finish("round trips", &failures);
 }
 
 #[test]
