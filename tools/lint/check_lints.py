@@ -148,6 +148,14 @@ def self_test(root):
         if faults:
             return faults
         mutations = [
+            ("src/lib.rs", lambda text: text +
+             "\n#[cfg_attr(test, allow(dead_code))]\nfn lint_probe() {}\n"),
+            ("src/lib.rs", lambda text: text +
+             "\n#[expect(dead_code)]\nfn lint_probe() {}\n"),
+            ("src/lib.rs", lambda text: text + "\n// NOLINTNEXTLINE\n"),
+            ("tools/lint/baseline.txt", lambda text: text + "src/nonexistent.rs 1\n"),
+            ("tools/lint/clippy.toml", lambda text: text.replace(
+                "cognitive-complexity-threshold = 20", "cognitive-complexity-threshold = 21")),
             ("src/lib.rs", lambda text: text + "\n#[allow(dead_code)]\nfn lint_probe() {}\n"),
             ("Cargo.toml", lambda text: text.replace(
                 'pedantic = { level = "deny", priority = -1 }', 'pedantic = "warn"')),
