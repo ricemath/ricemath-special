@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: erf_inv
 module: erf_inv
-status: planned
+status: implemented
 row: INVERSE-ERF-AND-ERFC
 functions: [erf_inv, erfc_inv]
 signatures: |
