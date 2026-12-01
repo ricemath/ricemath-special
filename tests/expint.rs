@@ -1,3 +1,5 @@
+//! Exponential-integral oracle replay, identities and input edges.
+
 use ricemath_special::incomplete_gamma::{expint_e1, expint_en};
 use ricemath_special::{Error, Float};
 
@@ -34,7 +36,6 @@ fn replay<T: Float>(data: &str) {
 #[test]
 fn oracle_rows() {
     replay::<f64>(include_str!("data/expint.tsv"));
-    // The six rows at x = 100 are below the smallest normal f32 value and are not made.
     replay::<f32>(include_str!("data/expint_f32.tsv"));
 }
 
@@ -71,8 +72,6 @@ fn input_edges() {
     assert!(expint_en(1000, 2.0_f32).is_ok());
     assert!(matches!(expint_en(0, 0.0_f64), Err(Error::NoValue { .. })));
     assert!(matches!(expint_e1(0.0_f32), Err(Error::NoValue { .. })));
-    assert!(matches!(
-        expint_en(0, f64::from_bits(1)),
-        Err(Error::NoValue { .. })
-    ));
+    let tiny = f64::from_bits(1);
+    assert!(matches!(expint_en(0, tiny), Err(Error::NoValue { .. })));
 }
