@@ -13,9 +13,6 @@ citations:
   - source: "The defining incomplete beta integral, symmetry and continued fraction; no source text read"
     locator: missing
     read: none
-  - source: "scipy.special.betaincc (BSD-3-Clause); route X values only, source not read"
-    locator: missing
-    read: none
 validation:
   - route: O
     what: "Given generated f64/f32 rows, when replay_f64/replay_f32 run, then results meet k*eps*scale or the named InvalidInput error. Oracle: 1 - formulas.o_beta_inc at 400 digits or more."
