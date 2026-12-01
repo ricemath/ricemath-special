@@ -1,0 +1,1 @@
+# Lint exception baseline for lint standard v1. This file only shrinks; a new exception adds its line in the same change.
