@@ -11,13 +11,15 @@ import scipy
 from scipy import special
 
 VERSION = "1.0"
+type Scalar = np.float32 | np.float64
+type DType = type[Scalar]
 
 
-def mirror(n, x, dtype):
+def mirror(n: int, x: Scalar, dtype: DType) -> Scalar:
     """Recurrence to 10+n, followed by eight Bernoulli asymptotic terms."""
     t = dtype
 
-    def product(u, count):
+    def product(u: Scalar, count: int) -> Scalar:
         result = u
         for j in range(1, count + 1):
             result = result * (t(j) * u)
@@ -31,6 +33,7 @@ def mirror(n, x, dtype):
     base = product(u, n - 1)
     term = base * (t(n) * u)
     result = base + t(0.5) * term
+    term = base
     for k in range(1, 9):
         term = term * (t(n + 2 * k - 2) * u / t(2 * k - 1))
         term = term * (t(n + 2 * k - 1) * u / t(2 * k))
@@ -38,7 +41,7 @@ def mirror(n, x, dtype):
     return (-t(1) if n % 2 == 0 else t(1)) * (result + total)
 
 
-def generate(root, date, dtype, suffix):
+def generate(root: pathlib.Path, date: str, dtype: DType, suffix: str) -> None:
     """Write oracle O, condition scale, mirror bound, route X, and error rows."""
     eps = float(np.finfo(dtype).eps)
     rows = []
@@ -48,14 +51,24 @@ def generate(root, date, dtype, suffix):
             exact_x = mp.mpf(float(x))
             oracle = mp.psi(n, exact_x)
             scale = abs(oracle) + abs(exact_x * mp.psi(n + 1, exact_x))
-            measured = abs(mp.mpf(float(mirror(n, x, dtype))) - oracle)
-            units = float(measured / (eps * scale))
-            k = 2 ** math.ceil(math.log2(max(16, 4 * units)))
+            with np.errstate(over="ignore"):
+                mirrored = float(mirror(n, x, dtype))
+            error = "NoValue" if abs(oracle) > float(np.finfo(dtype).max) else "-"
+            if error == "NoValue":
+                if math.isfinite(mirrored):
+                    message = "mirror must overflow with the oracle"
+                    raise ValueError(message)
+                k = 16
+            else:
+                measured = abs(mp.mpf(mirrored) - oracle)
+                units = float(measured / (eps * scale))
+                k = 2 ** math.ceil(math.log2(max(16, 4 * units)))
             reference = float(special.polygamma(n, float(x)))
             if abs(mp.mpf(reference) - oracle) > mp.mpf("1e-6") * scale:
-                raise ValueError(f"route X mismatch at {n}, {x}")
+                message = f"route X mismatch at {n}, {x}"
+                raise ValueError(message)
             rows.append(f"polygamma\t{n}\t{float(x):.17g}\t{float(oracle):.17g}"
-                        f"\t{float(scale):.17g}\t{k}\t{reference:.17g}\t-")
+                        f"\t{float(scale):.17g}\t{k}\t{reference:.17g}\t{error}")
     for n, x, error in ((65, "1", "InvalidInput_n"), (2, "NaN", "InvalidInput_x"),
                         (2, "inf", "InvalidInput_x"), (2, "-2.5", "InvalidInput_x"),
                         (2, "0", "NoValue"), (2, "-3", "NoValue")):
@@ -74,7 +87,7 @@ def generate(root, date, dtype, suffix):
     path.write_text(header + "\n".join(rows) + "\n", encoding="utf-8")
 
 
-def main():
+def main() -> None:
     """Generate f64/f32 tables at their exactly represented arguments."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)

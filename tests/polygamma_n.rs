@@ -64,7 +64,7 @@ fn recurrence<T: Float>() {
 fn identities() {
     recurrence::<f64>();
     recurrence::<f32>();
-    for x in [0.5, 1.5, -2.5, 40.0] {
+    for x in [0.5_f64, 1.5, -2.5, 40.0] {
         assert_eq!(polygamma(0, x).unwrap().to_bits(), digamma(x).unwrap().to_bits());
         assert_eq!(polygamma(1, x).unwrap().to_bits(), trigamma(x).unwrap().to_bits());
         let x = <f32 as Float>::from_f64(x);
