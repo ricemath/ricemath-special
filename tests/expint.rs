@@ -59,7 +59,7 @@ fn oracle_rows() {
 /// Also `expint_e1(x)` has the value of `expint_en(1, x)`.
 fn identities<T: Float>() {
     for x in [T::HALF, T::TWO] {
-        assert!(expint_e1(x).unwrap() == expint_en(1, x).unwrap());
+        assert_eq!(expint_e1(x).unwrap(), expint_en(1, x).unwrap());
         for n in [1_u32, 2, 5] {
             let left = expint_en(n + 1, x).unwrap();
             let right = ((-x).exp() - x * expint_en(n, x).unwrap()) / T::from_f64(f64::from(n));
@@ -77,6 +77,10 @@ fn route_p() {
     identities::<f64>();
     identities::<f32>();
     for x in [1e-6_f64, 1.0, 1.5, 10.0, 100.0] {
+        let (e1, en) = (expint_e1(x).unwrap(), expint_en(1, x).unwrap());
+        assert_eq!(e1.to_bits(), en.to_bits());
+    }
+    for x in [1e-6_f32, 0.5, 1.0, 1.5, 2.0, 10.0, 100.0] {
         let (e1, en) = (expint_e1(x).unwrap(), expint_en(1, x).unwrap());
         assert_eq!(e1.to_bits(), en.to_bits());
     }
