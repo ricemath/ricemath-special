@@ -5,6 +5,12 @@
 //! is the largest route O error in units of `eps * scale`. The output is deterministic.
 
 #[path = "../tests/common/mod.rs"]
+#[expect(
+    clippy::panic,
+    clippy::indexing_slicing,
+    clippy::print_stderr,
+    reason = "shared test helper reused by the validation report example"
+)]
 mod common;
 
 use ricemath_special::{
@@ -76,4 +82,50 @@ fn main() -> Result<(), Box<dyn core::error::Error>> {
     let report = format!("[\n{}\n]\n", entries().join(",\n"));
     std::fs::write(path, report)?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn report_covers_every_function_and_matches_committed_bytes() {
+        // Given all public functions, replay both types and check the committed report.
+        let functions = [
+            "beta",
+            "ln_beta",
+            "beta_inc_inv",
+            "erf",
+            "erfc",
+            "erf_inv",
+            "erfc_inv",
+            "erfcx",
+            "dawson",
+            "gamma",
+            "ln_gamma",
+            "gamma_sign",
+            "gamma_p_inv",
+            "gamma_q_inv",
+            "gamma_ratio",
+            "pochhammer",
+            "beta_inc",
+            "gamma_p",
+            "gamma_q",
+            "digamma",
+            "trigamma",
+        ];
+        let lines = super::entries();
+        assert_eq!(lines.len(), 42);
+        for (line, (function, kind)) in lines.iter().zip(
+            functions
+                .iter()
+                .flat_map(|name| [(name, "f64"), (name, "f32")]),
+        ) {
+            assert!(line.starts_with(&format!(
+                "  {{\"function\": \"{function}\", \"type\": \"{kind}\","
+            )));
+        }
+        assert_eq!(
+            format!("[\n{}\n]\n", lines.join(",\n")),
+            include_str!("../docs/validation-report.json")
+        );
+    }
 }
