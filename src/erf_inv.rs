@@ -83,7 +83,13 @@ fn erfc_tail<T: Float>(q: T, ln_q: T, x: T) -> Result<(T, T), Error> {
 ///
 /// The bracket shrinks at every finite sample. A Newton step that leaves the bracket, or
 /// a derivative that is not finite and nonzero, is replaced by the midpoint.
-fn newton_solve<T, F>(mut lo: T, mut hi: T, mut x: T, rising: bool, mut sample: F) -> Result<T, Error>
+fn newton_solve<T, F>(
+    mut lo: T,
+    mut hi: T,
+    mut x: T,
+    rising: bool,
+    mut sample: F,
+) -> Result<T, Error>
 where
     T: Float,
     F: FnMut(T) -> Result<(T, T), Error>,

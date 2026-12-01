@@ -70,7 +70,13 @@ fn endpoints_and_input() {
     assert!(matches!(erf_inv(-1.0_f64), Err(Error::NoValue { .. })));
     assert!(matches!(erfc_inv(0.0_f64), Err(Error::NoValue { .. })));
     assert!(matches!(erfc_inv(2.0_f64), Err(Error::NoValue { .. })));
-    for p in [1.5_f64, -1.0000001, f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+    for p in [
+        1.5_f64,
+        -1.0000001,
+        f64::NAN,
+        f64::INFINITY,
+        f64::NEG_INFINITY,
+    ] {
         assert!(
             matches!(erf_inv(p), Err(Error::InvalidInput { name: "p", .. })),
             "{p}"
