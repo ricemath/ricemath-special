@@ -57,7 +57,7 @@ def doc_lines(source: str, masked: str, start: int) -> list[str]:
         begin = source.rfind("\n", 0, end) + 1
         line = source[begin:end].strip()
         if line.startswith("///") and not line.startswith("////"):
-            docs.append(line[3:].strip())
+            docs.append(line[3:].removeprefix(" ").rstrip())
         elif masked[begin:end].strip():
             break
         end = begin - 1
@@ -69,15 +69,15 @@ def headings(lines: list[str]) -> set[str]:
     found = set()
     fence = ""
     for line in lines:
-        marker = re.match(r"(`{3,}|~{3,})", line)
+        marker = re.match(r" {0,3}(`{3,}|~{3,})", line)
         if marker:
             run = marker.group()
             if not fence:
                 fence = run
             elif run[0] == fence[0] and len(run) >= len(fence):
                 fence = ""
-        elif not fence and line.startswith("# "):
-            found.add(line[2:].strip().rstrip("#").rstrip())
+        elif not fence and (heading := re.match(r" {0,3}# (.*)", line)):
+            found.add(heading.group(1).strip().rstrip("#").rstrip())
     return found
 
 

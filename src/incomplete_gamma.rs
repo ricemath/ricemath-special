@@ -85,6 +85,12 @@ fn expint_series<T: Float>(n: u32, x: T) -> Result<T, Error> {
 
 /// The exponential integral `E_n(x) = integral from 1 to infinity of exp(-x t) / t^n dt`.
 ///
+/// # Usage
+///
+/// Use this function for the exponential integral of integer order `n`.
+/// The argument `x` and returned value are dimensionless. Choose `f32` or `f64`
+/// through the type of `x`.
+///
 /// Requires `n <= 1000`, finite `x >= 0`.
 /// `E_n(0) = 1/(n-1)` for `n >= 2`; `E_0(x) = exp(-x)/x` for `x > 0`.
 /// Uses a series for `x <= 1`, a continued fraction otherwise. Underflow may give zero.
@@ -97,6 +103,10 @@ fn expint_series<T: Float>(n: u32, x: T) -> Result<T, Error> {
 /// use ricemath_special::incomplete_gamma::expint_en;
 /// assert_eq!(expint_en(3, 0.0_f64).unwrap(), 0.5);
 /// ```
+///
+/// # See also
+///
+/// [`expint_e1`] is the order-one case.
 pub fn expint_en<T: Float>(n: u32, x: T) -> Result<T, Error> {
     if n > 1000 {
         return Err(Error::InvalidInput {
@@ -126,6 +136,12 @@ pub fn expint_en<T: Float>(n: u32, x: T) -> Result<T, Error> {
 }
 
 /// The exponential integral `E_1(x) = integral from x to infinity of exp(-t) / t dt`.
+///
+/// # Usage
+///
+/// Use this function for the order-one exponential integral. The argument and
+/// returned value are dimensionless; the type of `x` selects `f32` or `f64`.
+///
 /// Equivalent to [`expint_en`] with `n = 1`; requires finite `x >= 0`.
 /// # Errors
 ///
@@ -136,6 +152,10 @@ pub fn expint_en<T: Float>(n: u32, x: T) -> Result<T, Error> {
 /// use ricemath_special::incomplete_gamma::{expint_e1, expint_en};
 /// assert_eq!(expint_e1(2.0_f32).unwrap(), expint_en(1, 2.0_f32).unwrap());
 /// ```
+///
+/// # See also
+///
+/// [`expint_en`] computes the integral for other integer orders.
 pub fn expint_e1<T: Float>(x: T) -> Result<T, Error> {
     expint_en(1, x)
 }
