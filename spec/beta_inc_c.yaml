@@ -1,0 +1,26 @@
+name: beta_inc_c
+module: incomplete_beta
+status: implemented
+row: BETA-INC-COMPLEMENT
+functions: [beta_inc_c]
+signatures: |
+  pub fn beta_inc_c<T: Float>(a: T, b: T, x: T) -> Result<T, Error>
+summary: "the complement 1 - I_x(a, b), evaluated without upper-tail cancellation"
+fixture: ../data/beta_inc_c.tsv beta_inc_c
+formula: "Shared beta_inc_parts returns (v, swap) from the module-doc continued fraction; complement = v when swapped, otherwise 1 - v. Endpoints: 1 at x=0, 0 at x=1."
+range_note: "Finite a,b > 0 and x in [0,1]; checks in signature order. Nonzero subnormal oracle rows omitted."
+citations:
+  - source: "The defining incomplete beta integral, symmetry and continued fraction; no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Given generated f64/f32 rows, when replay_f64/replay_f32 run, then results meet k*eps*scale or the named InvalidInput error. Oracle: 1 - formulas.o_beta_inc at 400 digits or more."
+    test: tests/beta_inc_c.rs
+  - route: X
+    what: "Given the same rows, when replay runs, then scipy.special.betaincc agrees within 1e-6*scale and Rust meets the combined bound."
+    test: tests/beta_inc_c.rs
+  - route: P
+    what: "Given both float types, when route_p runs, then swapped beta_inc agrees within 64 eps units, P+Q=1 within 4 units when both >=0.25, and Q(1,3,0.9)=(1-0.9)^3 within 64 units; endpoints and midpoint are exact."
+    test: tests/beta_inc_c.rs
+types: [f32, f64]
