@@ -90,7 +90,7 @@ For `no_std`, set `default-features = false` on the dependency; the default feat
 
 ## Accuracy and validation
 
-The [validation report](docs/validation-report.json) covers 21 root functions: 4,057 value rows and 319 error rows for `f64`, and 3,139 value rows and 350 error rows for `f32`.
+The [validation report](docs/validation-report.json) covers 21 root functions: 4,057 rows for `f64` (319 expected errors) and 3,139 rows for `f32` (350 expected errors).
 Route O compares with mpmath at 60 or more digits; route S cross-checks the oracle with another formula or identity.
 Route X compares with scipy.special in float64 where retained; route P checks identities and monotonicity.
 The report's `worst` is the largest route O error divided by `eps * scale`, where scale includes input sensitivity; it is not an ulp bound.
