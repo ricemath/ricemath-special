@@ -19,7 +19,7 @@ import multiprocessing
 import pathlib
 import platform
 import sys
-from typing import Any, TypedDict
+from typing import Any
 
 
 def lint_format_constants(text):
@@ -69,13 +69,14 @@ if __name__ == "__main__" and sys.argv[1:] == ["--lint-format"]:
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-import formulas
+import formulas as FORMULAS
 import mpmath as mp
 import numpy as np
 import scipy  # pyright: ignore[reportMissingImports]  # only the oracle run needs it
 from mirror import mirror
 
-F: Any = formulas  # the routes have differing signatures and are called with unpacked rows
+Route = Any  # the routes have differing signatures; inverses have no o or s
+F: Route = FORMULAS
 
 VERSION = "1.0"
 ROOT = HERE.parent.parent
@@ -202,23 +203,16 @@ def dense_grid(name, density):
 # ---------------------------------------------------------------------------- the functions
 
 class Fn:
-    # The routes are Any: their signatures differ with the kind, and inverses have no o or s.
-    def __init__(self, name, module, args, o: Any, s: Any, c: Any, t: Any = None, kind="fwd",
-                 bad=None):
+    def __init__(self, name, module, args, o: Route, s: Route, c: Route, t: Route = None,
+                 kind="fwd", bad=None):
         self.name, self.module, self.args = name, module, args
         self.o, self.s, self.c, self.t = o, s, c, t
         self.kind = kind
         self.bad = bad or {}
 
 
-class Routes(TypedDict):
-    o: Any
-    s: Any
-    c: Any
-
-
-def routes(o, s, c) -> Routes:
-    return Routes(o=lambda a: o(*a), s=lambda a, ov: s(*a), c=lambda a, ov: c(*a, ov))
+def routes(o, s, c) -> dict[str, Route]:
+    return dict(o=lambda a: o(*a), s=lambda a, ov: s(*a), c=lambda a, ov: c(*a, ov))
 
 
 POS = [0.0, -1.0, -0.5]
