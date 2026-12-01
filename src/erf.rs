@@ -36,7 +36,7 @@
 //! `1 - erf(x)` for `x > 1`: it loses all bits for a large `x`; the fixtures have such rows.
 
 use crate::cf::continued_fraction;
-use crate::error::{check_finite, value, Error};
+use crate::error::{Error, check_finite, value};
 use crate::float::Float;
 
 /// Taylor series of `erf` for `|x| <= 1` (module doc). `t_0 = x`; then
@@ -52,7 +52,7 @@ fn series<T: Float>(x: T) -> T {
         let n_f = T::from_f64(f64::from(n));
         t = -t * x2 / n_f;
         let term = t / T::from_f64(f64::from(2 * n + 1));
-        sum += term;
+        sum = sum + term;
         if term.abs() <= sum.abs() * T::EPSILON / four {
             break;
         }
