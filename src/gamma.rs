@@ -20,6 +20,8 @@
 //! - `sin_pi(x) = sin(pi x)` with the exact reduction `r = x - 2 round(x / 2)` to `[-1, 1]`
 //!   and then to `[-1/2, 1/2]`, so the zeros at the integers are exact.
 
+#![expect(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "lint standard v1 baseline: refactory clears it")]
+
 use crate::error::{Error, POLE, check_finite, value};
 use crate::float::Float;
 use crate::generated::consts as k;
@@ -53,7 +55,6 @@ pub(crate) fn sin_pi<T: Float>(x: T) -> T {
 }
 
 /// `cos(pi x)`, exact at the half-integers and accurate near them.
-#[expect(dead_code)] // used by the module that the row of `digamma` writes
 pub(crate) fn cos_pi<T: Float>(x: T) -> T {
     let r = (x - T::TWO * (x * T::HALF).round()).abs();
     (T::PI * (T::HALF - r)).sin()
@@ -101,7 +102,6 @@ pub(crate) fn ln_gamma_1p<T: Float>(a: T) -> T {
 /// `L(y, n) = ln Gamma(y + n) - ln Gamma(y)` for `y >= XS` and `n > -y`, without the
 /// cancellation of the two large logarithms:
 /// `(y - 1/2) ln_1p(n / y) + n (ln(y + n) - 1) + S(y + n) - S(y)`.
-#[expect(dead_code)] // used by the modules that the rows of `beta` and `pochhammer` write
 pub(crate) fn ln_gamma_difference<T: Float>(y: T, n: T) -> T {
     let w = y + n;
     (y - T::HALF) * (n / y).ln_1p() + n * (w.ln() - T::ONE) + stirling_series(w)
