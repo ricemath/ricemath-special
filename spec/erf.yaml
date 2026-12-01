@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: erf
 module: erf
-status: planned
+status: implemented
 row: ERF-AND-ERFC
 functions: [erf, erfc]
 signatures: |
