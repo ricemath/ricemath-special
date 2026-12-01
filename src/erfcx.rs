@@ -1,7 +1,7 @@
 //! The scaled complementary error function `erfcx(x) = exp(x^2) erfc(x)` and the Dawson
 //! function `F(x) = exp(-x^2) * integral from 0 to x of exp(t^2) dt`.
 //!
-//! Status: planned. Row `ERFCX-AND-DAWSON` writes this module and its test file
+//! Status: implemented. Row `ERFCX-AND-DAWSON` writes this module and its test file
 //! `tests/erfcx.rs`, and sets `status: implemented` in the spec files named below.
 //! Nothing else is in this file yet.
 //!
@@ -39,3 +39,170 @@
 //! ```
 //!
 //! The alternating Taylor series of `dawson` loses all bits for `|x| > 5`; do not use it.
+
+use crate::cf::continued_fraction;
+use crate::error::{check_finite, value, Error};
+use crate::float::Float;
+
+/// A term index as a float. Every index used here is far below `2^53`.
+fn idx<T: Float>(n: u32) -> T {
+    T::from_f64(f64::from(n))
+}
+
+/// Taylor series of `erf` for `|x| <= 1` (a private copy of the series in `src/erf.rs`).
+///
+/// `t_0 = x`, `t_n = -t_(n-1) * x^2 / n`, add `t_n / (2n + 1)`, and stop after the first
+/// added term with `|term| <= |sum| * EPSILON / 4`. The factor `2 / sqrt(pi)` is applied
+/// at the end. The limit is only a backstop: for `|x| <= 1` the stop rule fires first.
+fn series<T: Float>(x: T) -> T {
+    let x2 = x * x;
+    let mut t = x;
+    let mut s = x;
+    for n in 1..512u32 {
+        t = -t * x2 / idx(n);
+        let term = t / idx(2 * n + 1);
+        s = s + term;
+        if term.abs() <= s.abs() * T::EPSILON / idx(4) {
+            break;
+        }
+    }
+    s * T::FRAC_2_SQRT_PI
+}
+
+/// `erfcx(x)` for `x > 1`: `(1 / sqrt(pi)) / f` with
+/// `f = x + (1/2) / (x + 1 / (x + (3/2) / (x + ...)))`.
+fn cfx<T: Float>(x: T) -> Result<T, Error> {
+    let f = continued_fraction(x, |j| (idx(j) * T::HALF, x), 5000)?;
+    Ok(T::FRAC_2_SQRT_PI * T::HALF / f)
+}
+
+/// Dawson series for `|x| < 6.5`, with positive terms.
+///
+/// `t_0 = |x|`, `t_n = t_(n-1) * x^2 / n`, add `t_n / (2n + 1)`, and stop after the first
+/// added term `<= s * EPSILON / 4`. The result is `copysign(exp(-x^2) * s, x)`.
+fn dawson_series<T: Float>(x: T) -> T {
+    let ax = x.abs();
+    let x2 = x * x;
+    let mut t = ax;
+    let mut s = ax;
+    for n in 1..512u32 {
+        t = t * x2 / idx(n);
+        let term = t / idx(2 * n + 1);
+        s = s + term;
+        if term <= s * T::EPSILON / idx(4) {
+            break;
+        }
+    }
+    ((-x2).exp() * s).copysign(x)
+}
+
+/// Asymptotic series of Dawson for `|x| >= 6.5`.
+///
+/// `s = 1 + 1/(2x^2) + 3/(2x^2)^2 + ...`, `t_n = t_(n-1) * (2n - 1) / (2 x^2)`.
+/// Stop before the first term that does not fall, or after the first added term
+/// `<= s * EPSILON / 4`. The result is `copysign(s / (2 |x|), x)`.
+fn dawson_asymptotic<T: Float>(x: T) -> T {
+    let ax = x.abs();
+    let u = T::ONE / (T::TWO * ax * ax);
+    let mut t = T::ONE;
+    let mut s = T::ONE;
+    for n in 1..512u32 {
+        let tn = t * idx(2 * n - 1) * u;
+        if tn >= t {
+            break;
+        }
+        t = tn;
+        s = s + t;
+        if t <= s * T::EPSILON / idx(4) {
+            break;
+        }
+    }
+    (s / (T::TWO * ax)).copysign(x)
+}
+
+/// The scaled complementary error function `erfcx(x) = exp(x^2) erfc(x)`.
+///
+/// For a large positive `x`, `erfcx(x)` is about `1 / (x sqrt(pi))`. The argument `x`
+/// must be finite. Where the value is above the largest finite value of the type (`x`
+/// below about `-26.6` for `f64`, and about `-9.4` for `f32`), the result is
+/// [`Error::NoValue`].
+///
+/// # Errors
+///
+/// - [`Error::InvalidInput`] `"x"`: `x` is NaN or infinite.
+/// - [`Error::NoValue`]: the result is above the largest finite value of the type.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::erfcx::erfcx;
+/// assert_eq!(erfcx(0.0_f64).unwrap(), 1.0);
+/// let x = 1e4_f64;
+/// let tail = x * erfcx(x).unwrap() * core::f64::consts::PI.sqrt();
+/// assert!((tail - 1.0).abs() < 1e-8);
+/// ```
+pub fn erfcx<T: Float>(x: T) -> Result<T, Error> {
+    check_finite("x", x)?;
+    let y = if x > T::ONE {
+        cfx(x)?
+    } else if x >= -T::ONE {
+        (x * x).exp() * (T::ONE - series(x))
+    } else {
+        T::TWO * (x * x).exp() - cfx(-x)?
+    };
+    value(y)
+}
+
+/// The Dawson function `F(x) = exp(-x^2) * integral from 0 to x of exp(t^2) dt`.
+///
+/// `F` is odd, `F(0) = 0`, and for a large `|x|`, `2 x F(x)` tends to 1. The derivative
+/// is `F'(x) = 1 - 2 x F(x)`. The argument `x` must be finite.
+///
+/// # Errors
+///
+/// - [`Error::InvalidInput`] `"x"`: `x` is NaN or infinite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::erfcx::dawson;
+/// assert_eq!(dawson(0.0_f64).unwrap(), 0.0);
+/// let x = 1e4_f64;
+/// let tail = 2.0 * x * dawson(x).unwrap();
+/// assert!((tail - 1.0).abs() < 1e-7);
+/// ```
+pub fn dawson<T: Float>(x: T) -> Result<T, Error> {
+    check_finite("x", x)?;
+    let y = if x.abs() < T::from_f64(6.5) {
+        dawson_series(x)
+    } else {
+        dawson_asymptotic(x)
+    };
+    Ok(y)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{cfx, series};
+    use crate::float::Float;
+
+    #[test]
+    fn series_is_odd_and_zero_at_zero() {
+        assert_eq!(series(0.0_f64), 0.0);
+        assert_eq!(series(0.0_f32), 0.0);
+        for x in [0.25_f64, 0.5, 1.0] {
+            assert_eq!(series(-x), -series(x));
+        }
+        let x = 0.5_f32;
+        assert_eq!(series(-x), -series(x));
+    }
+
+    #[test]
+    fn cfx_of_a_large_argument_tracks_the_leading_term() {
+        // erfcx(x) ~ 1 / (x sqrt(pi)); the relative gap is about 1 / (2 x^2).
+        let x = 40.0_f64;
+        let v = cfx(x).unwrap();
+        let want = (Float::FRAC_2_SQRT_PI * Float::HALF) / x;
+        assert!(Float::abs(v - want) < 1e-4, "{v} {want}");
+    }
+}
