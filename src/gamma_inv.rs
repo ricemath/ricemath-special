@@ -1,9 +1,8 @@
 //! The inverses in `x` of the regularized incomplete gamma functions: the `x` with
 //! `P(a, x) = p`, and the `x` with `Q(a, x) = q`.
 //!
-//! Status: planned. Row `INVERSE-INCOMPLETE-GAMMA` writes this module and its test file
+//! Status: implemented. Row `INVERSE-INCOMPLETE-GAMMA` writes this module and its test file
 //! `tests/gamma_inv.rs`, and sets `status: implemented` in the spec file named below.
-//! Nothing else is in this file yet.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes):
@@ -38,3 +37,199 @@
 //!
 //! The fixture bound of an inverse is `256 eps scale` with the scale of the fixture header:
 //! the condition of the root plus the error of the forward function over its slope.
+
+use crate::error::{Error, check_positive, check_range, value};
+use crate::float::Float;
+use crate::gamma::ln_gamma_core;
+use crate::incomplete_gamma::gamma_pq;
+
+fn tail<T: Float>(a: T, x: T, lower: bool) -> Result<T, Error> {
+    let (p, q) = gamma_pq(a, x)?;
+    Ok(if lower { p } else { q })
+}
+
+enum Bracket<T> {
+    Root(T),
+    Span(T, T),
+}
+
+fn bracket<T: Float>(a: T, log_target: T, lower: bool, min_x: T) -> Result<Bracket<T>, Error> {
+    let four = T::from_f64(4.0);
+    let signed = |v: T| if lower { v } else { -v };
+    let residual = |x| tail(a, x, lower).map(|v| signed(v.ln() - log_target));
+    let x = a.max(T::ONE);
+    let r = residual(x)?;
+    if r == T::ZERO {
+        return Ok(Bracket::Root(x));
+    }
+    let mut lo = x;
+    let mut hi = x;
+    for _ in 0..2000 {
+        if r < T::ZERO {
+            hi = (hi * four).min(T::MAX);
+            if residual(hi)? >= T::ZERO {
+                return Ok(Bracket::Span(lo, hi));
+            }
+            if hi == T::MAX {
+                return Err(Error::NoValue {
+                    reason: "the inverse exceeds the finite range",
+                });
+            }
+            lo = hi;
+        } else {
+            lo = (lo / four).max(min_x);
+            let r_lo = residual(lo)?;
+            if lo == min_x && r_lo > T::ZERO {
+                // Check the destination type's smallest subnormal before rounding.
+                return Ok(Bracket::Root(T::ZERO));
+            }
+            if r_lo == T::ZERO {
+                return Ok(Bracket::Root(lo));
+            }
+            if r_lo < T::ZERO {
+                return Ok(Bracket::Span(lo, hi));
+            }
+            hi = lo;
+        }
+    }
+    Err(Error::NoConvergence {
+        reason: "the inverse gamma bracket reached its step limit",
+    })
+}
+
+fn solve<T: Float>(a: T, target: T, lower: bool, min_x: T) -> Result<T, Error> {
+    let four = T::from_f64(4.0);
+    let log_target = target.ln();
+    let signed = |v: T| if lower { v } else { -v };
+    let residual = |x| tail(a, x, lower).map(|v| signed(v.ln() - log_target));
+    let (lo, hi) = match bracket(a, log_target, lower, min_x)? {
+        Bracket::Root(v) => return value(v),
+        Bracket::Span(lo, hi) => (lo, hi),
+    };
+    let mut x;
+    let mut lt = lo.ln();
+    let mut ht = hi.ln();
+    let mut t = (lt + ht) * T::HALF;
+    let lg = ln_gamma_core(a);
+    let mut best_x = t.exp();
+    let mut best_error = T::INFINITY;
+    for _ in 0..200 {
+        x = t.exp();
+        let v = tail(a, x, lower)?;
+        let log_v = v.ln();
+        let r = signed(log_v - log_target);
+        if r.abs() < best_error {
+            best_error = r.abs();
+            best_x = x;
+        }
+        if r == T::ZERO {
+            return value(x);
+        }
+        if r < T::ZERO {
+            lt = t;
+        } else {
+            ht = t;
+        }
+        // x times the density is the derivative with respect to ln(x).
+        let derivative = (a * t - x - lg - log_v).exp();
+        let step = r / derivative;
+        if step.is_finite() && step.abs() <= four * T::EPSILON {
+            // Apply the small logarithmic correction before rounding ln(x).
+            let corrected = x * (-step).exp();
+            return value(if residual(corrected)?.abs() < best_error {
+                corrected
+            } else {
+                best_x
+            });
+        }
+        let mut next = t - step;
+        if !next.is_finite() || next <= lt || next >= ht {
+            next = (lt + ht) * T::HALF;
+        }
+        if (next - t).abs() <= four * T::EPSILON {
+            let corrected = x * (-step).exp();
+            return value(
+                if corrected.is_finite()
+                    && corrected > T::ZERO
+                    && residual(corrected)?.abs() < best_error
+                {
+                    corrected
+                } else {
+                    best_x
+                },
+            );
+        }
+        t = next;
+    }
+    Err(Error::NoConvergence {
+        reason: "the inverse gamma Newton iteration reached its step limit",
+    })
+}
+
+fn inverse<T: Float>(a: T, probability: T, lower: bool) -> Result<T, Error> {
+    check_positive("a", a)?;
+    check_range(if lower { "p" } else { "q" }, probability, T::ZERO, T::ONE)?;
+    if probability == if lower { T::ZERO } else { T::ONE } {
+        return Ok(T::ZERO);
+    }
+    if probability == if lower { T::ONE } else { T::ZERO } {
+        return Err(Error::NoValue {
+            reason: "the inverse is infinite at this endpoint",
+        });
+    }
+    let (target, lower) = if probability <= T::HALF {
+        (probability, lower)
+    } else {
+        (T::ONE - probability, !lower)
+    };
+    // The f32 inputs are exact in f64; retain precision through the root iteration.
+    let min_x = (T::MIN_POSITIVE * T::EPSILON).to_f64();
+    value(T::from_f64(solve(
+        a.to_f64(),
+        target.to_f64(),
+        lower,
+        min_x,
+    )?))
+}
+
+/// The inverse in `x` of `P(a, x)`: `P(a, gamma_p_inv(a, p)) = p`.
+///
+/// Requires finite `a > 0` and finite `p` in `[0, 1]`. Returns 0 at `p = 0`;
+/// roots below the representable range round to 0.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for invalid `a`, then `p`, [`Error::NoValue`]
+/// at `p = 1` or overflow, and [`Error::NoConvergence`] at an iteration limit.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::gamma_inv::gamma_p_inv;
+/// assert_eq!(gamma_p_inv(2.0_f64, 0.0).unwrap(), 0.0);
+/// assert!((gamma_p_inv(1.0_f64, 0.5).unwrap() - libm::log(2.0)).abs() < 1e-14);
+/// ```
+pub fn gamma_p_inv<T: Float>(a: T, p: T) -> Result<T, Error> {
+    inverse(a, p, true)
+}
+
+/// The inverse in `x` of `Q(a, x)`: `Q(a, gamma_q_inv(a, q)) = q`.
+///
+/// Requires finite `a > 0` and finite `q` in `[0, 1]`. Returns 0 at `q = 1`;
+/// roots below the representable range round to 0.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for invalid `a`, then `q`, [`Error::NoValue`]
+/// at `q = 0` or overflow, and [`Error::NoConvergence`] at an iteration limit.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::gamma_inv::gamma_q_inv;
+/// assert_eq!(gamma_q_inv(2.0_f32, 1.0).unwrap(), 0.0);
+/// assert!((gamma_q_inv(1.0_f64, 0.5).unwrap() - libm::log(2.0)).abs() < 1e-14);
+/// ```
+pub fn gamma_q_inv<T: Float>(a: T, q: T) -> Result<T, Error> {
+    inverse(a, q, false)
+}
