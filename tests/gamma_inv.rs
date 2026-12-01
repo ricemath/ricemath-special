@@ -100,3 +100,16 @@ fn endpoints_and_invalid_inputs() {
         ));
     }
 }
+
+/// Diagnose the forward function's resolution near a large-shape tail root.
+#[test]
+fn forward_resolution() {
+    let p = 1e-50;
+    let x = gamma_p_inv(300.0_f64, p).unwrap();
+    let mut best = f64::INFINITY;
+    for delta in -1024_i64..=1024 {
+        let candidate = f64::from_bits(x.to_bits().wrapping_add_signed(delta));
+        best = best.min((gamma_p(300.0, candidate).unwrap() / p - 1.0).abs() / f64::EPSILON);
+    }
+    println!("Best forward residual within 1024 neighboring floats: {best} eps");
+}
