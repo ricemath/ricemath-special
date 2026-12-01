@@ -223,55 +223,52 @@ def routes(o, s, c) -> Routes:
 
 POS = [0.0, -1.0, -0.5]
 FNS = [
-    Fn("gamma", "gamma", ["x"], **one(F.o_gamma, F.s_gamma, F.c_gamma)),
-    Fn("ln_gamma", "gamma", ["x"], **one(F.o_ln_gamma, F.s_ln_gamma, F.c_ln_gamma),
+    Fn("gamma", "gamma", ["x"], **routes(F.o_gamma, F.s_gamma, F.c_gamma)),
+    Fn("ln_gamma", "gamma", ["x"], **routes(F.o_ln_gamma, F.s_ln_gamma, F.c_ln_gamma),
        t=lambda a, ov, typ: t_ln_gamma(a, ov, typ)),
     Fn("gamma_sign", "gamma", ["x"], o=lambda a: F.o_gamma_sign(*a),
        s=lambda a, ov: F.s_gamma_sign(*a), c=lambda a, ov: mp.mpf(0)),
-    Fn("digamma", "polygamma", ["x"], **one(F.o_digamma, F.s_digamma, F.c_digamma)),
-    Fn("trigamma", "polygamma", ["x"], **one(F.o_trigamma, F.s_trigamma, F.c_trigamma)),
-    Fn("beta", "beta", ["a", "b"], **two(F.o_beta, F.s_beta, F.c_beta),
+    Fn("digamma", "polygamma", ["x"], **routes(F.o_digamma, F.s_digamma, F.c_digamma)),
+    Fn("trigamma", "polygamma", ["x"], **routes(F.o_trigamma, F.s_trigamma, F.c_trigamma)),
+    Fn("beta", "beta", ["a", "b"], **routes(F.o_beta, F.s_beta, F.c_beta),
        t=lambda a, ov, typ: sum_round(a, ov, typ, True), bad={"a": POS, "b": POS}),
-    Fn("ln_beta", "beta", ["a", "b"], **two(F.o_ln_beta, F.s_ln_beta, F.c_ln_beta),
+    Fn("ln_beta", "beta", ["a", "b"], **routes(F.o_ln_beta, F.s_ln_beta, F.c_ln_beta),
        t=lambda a, ov, typ: sum_round(a, ov, typ, False), bad={"a": POS, "b": POS}),
     Fn("gamma_ratio", "gamma_ratio", ["a", "b"],
-       **two(F.o_gamma_ratio, F.s_gamma_ratio, F.c_gamma_ratio), bad={"a": POS, "b": POS}),
+       **routes(F.o_gamma_ratio, F.s_gamma_ratio, F.c_gamma_ratio), bad={"a": POS, "b": POS}),
     Fn("pochhammer", "gamma_ratio", ["x", "n"],
-       **two(F.o_pochhammer, F.s_pochhammer, F.c_pochhammer),
+       **routes(F.o_pochhammer, F.s_pochhammer, F.c_pochhammer),
        bad={"x": [0.0, -1.5], "n": [-1.0, -1e-10]}),
-    Fn("erf", "erf", ["x"], **one(F.o_erf, F.s_erf, F.c_erf)),
-    Fn("erfc", "erf", ["x"], **one(F.o_erfc, F.s_erfc, F.c_erfc)),
-    Fn("erfcx", "erfcx", ["x"], **one(F.o_erfcx, F.s_erfcx, F.c_erfcx)),
-    Fn("dawson", "erfcx", ["x"], **one(F.o_dawson, F.s_dawson, F.c_dawson)),
+    Fn("erf", "erf", ["x"], **routes(F.o_erf, F.s_erf, F.c_erf)),
+    Fn("erfc", "erf", ["x"], **routes(F.o_erfc, F.s_erfc, F.c_erfc)),
+    Fn("erfcx", "erfcx", ["x"], **routes(F.o_erfcx, F.s_erfcx, F.c_erfcx)),
+    Fn("dawson", "erfcx", ["x"], **routes(F.o_dawson, F.s_dawson, F.c_dawson)),
     Fn("erf_inv", "erf_inv", ["p"], o=lambda a: F.o_erf_inv(*a),
-       s=lambda a, ov: F.s_erf_inv(*(*a, ov)), c=lambda a, ov: F.c_erf_inv(*(*a, ov)), kind="inv",
+       s=lambda a, ov: F.s_erf_inv(*a, ov), c=lambda a, ov: F.c_erf_inv(*a, ov), kind="inv",
        bad={"p": [1.5, -1.0000001]}),
     Fn("erfc_inv", "erf_inv", ["q"], o=lambda a: F.o_erfc_inv(*a),
-       s=lambda a, ov: F.s_erfc_inv(*(*a, ov)), c=lambda a, ov: F.c_erfc_inv(*(*a, ov)), kind="inv",
+       s=lambda a, ov: F.s_erfc_inv(*a, ov), c=lambda a, ov: F.c_erfc_inv(*a, ov), kind="inv",
        bad={"q": [-0.1, 2.5]}),
     Fn("gamma_p", "incomplete_gamma", ["a", "x"], o=lambda a: F.o_gamma_p(*a),
-       s=lambda a, ov: F.s_gamma_pq(*(*a, "p")), c=lambda a, ov: F.c_gamma_p(*(*a, ov)),
-       t=lambda a, ov, typ: F.t_gamma_pq("p")(*(*a, ov)),
+       s=lambda a, ov: F.s_gamma_pq(*a, "p"), c=lambda a, ov: F.c_gamma_p(*a, ov),
+       t=lambda a, ov, typ: F.t_gamma_pq("p")(*a, ov),
        bad={"a": [0.0, -1.0], "x": [-1.0, -1e-300]}),
     Fn("gamma_q", "incomplete_gamma", ["a", "x"], o=lambda a: F.o_gamma_q(*a),
-       s=lambda a, ov: F.s_gamma_pq(*(*a, "q")), c=lambda a, ov: F.c_gamma_p(*(*a, ov)),
-       t=lambda a, ov, typ: F.t_gamma_pq("q")(*(*a, ov)),
+       s=lambda a, ov: F.s_gamma_pq(*a, "q"), c=lambda a, ov: F.c_gamma_p(*a, ov),
+       t=lambda a, ov, typ: F.t_gamma_pq("q")(*a, ov),
        bad={"a": [0.0, -1.0], "x": [-1.0, -1e-300]}),
     Fn("gamma_p_inv", "gamma_inv", ["a", "p"], o=None, s=None,
-       c=lambda a, ov: F.c_gamma_inv("p")(*(*a, ov)),
-       t=lambda a, ov, typ: F.t_gamma_inv("p")(*(*a, ov)),
+       c=lambda a, ov: F.c_gamma_inv("p")(*a, ov), t=lambda a, ov, typ: F.t_gamma_inv("p")(*a, ov),
        kind="inv", bad={"a": [0.0, -1.0], "p": [-0.1, 1.5]}),
     Fn("gamma_q_inv", "gamma_inv", ["a", "q"], o=None, s=None,
-       c=lambda a, ov: F.c_gamma_inv("q")(*(*a, ov)),
-       t=lambda a, ov, typ: F.t_gamma_inv("q")(*(*a, ov)),
+       c=lambda a, ov: F.c_gamma_inv("q")(*a, ov), t=lambda a, ov, typ: F.t_gamma_inv("q")(*a, ov),
        kind="inv", bad={"a": [0.0, -1.0], "q": [-0.1, 1.5]}),
     Fn("beta_inc", "incomplete_beta", ["a", "b", "x"], o=lambda a: F.o_beta_inc(*a),
-       s=lambda a, ov: F.s_beta_inc(*a), c=lambda a, ov: F.c_beta_inc(*(*a, ov)),
-       t=lambda a, ov, typ: F.t_beta_inc(*(*a, ov)),
+       s=lambda a, ov: F.s_beta_inc(*a), c=lambda a, ov: F.c_beta_inc(*a, ov),
+       t=lambda a, ov, typ: F.t_beta_inc(*a, ov),
        bad={"a": [0.0, -1.0], "b": [0.0, -1.0], "x": [-0.1, 1.5]}),
     Fn("beta_inc_inv", "beta_inc_inv", ["a", "b", "p"], o=None, s=None,
-       c=lambda a, ov: F.c_beta_inc_inv(*(*a, ov)),
-       t=lambda a, ov, typ: F.t_beta_inc_inv(*(*a, ov)),
+       c=lambda a, ov: F.c_beta_inc_inv(*a, ov), t=lambda a, ov, typ: F.t_beta_inc_inv(*a, ov),
        kind="inv", bad={"a": [0.0, -1.0], "b": [0.0, -1.0], "p": [-0.1, 1.5]}),
 ]
 BY_NAME = {f.name: f for f in FNS}
@@ -310,10 +307,10 @@ def sum_round(args, o, typ, scaled):
 
 def inv_o(name, args, start):
     if name == "gamma_p_inv":
-        return F.o_gamma_p_inv(*(*args, start))
+        return F.o_gamma_p_inv(*args, start)
     if name == "gamma_q_inv":
-        return F.o_gamma_q_inv(*(*args, start))
-    return F.o_beta_inc_inv(*(*args, start))
+        return F.o_gamma_q_inv(*args, start)
+    return F.o_beta_inc_inv(*args, start)
 
 
 def inv_s(name, args, o):
