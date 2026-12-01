@@ -16,7 +16,10 @@ println!("Gamma(a)/Gamma(b)={}", gamma_ratio(a, b)?);
 let n = 0.5_f64; // Dimensionless real order, not restricted to integers.
 println!("({a})_{n}={}", pochhammer(a, n)?);
 assert_eq!(pochhammer(a, 0.0)?, 1.0);
-assert!(matches!(beta(0.0_f64, b), Err(Error::InvalidInput { name: "a", .. })));
+assert!(matches!(
+    beta(0.0_f64, b),
+    Err(Error::InvalidInput { name: "a", .. })
+));
 Ok::<(), Error>(())
 ```
 

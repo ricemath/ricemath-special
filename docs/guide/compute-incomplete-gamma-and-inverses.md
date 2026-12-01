@@ -13,7 +13,11 @@ use ricemath_special::{Error, gamma_p, gamma_p_inv, gamma_q, gamma_q_inv};
 let (a, x) = (0.5_f64, 1.0_f64); // Dimensionless shape and argument.
 let (p, q) = (gamma_p(a, x)?, gamma_q(a, x)?);
 println!("a={a}, x={x}, P={p}, Q={q}");
-println!("x from P={}, x from Q={}", gamma_p_inv(a, p)?, gamma_q_inv(a, q)?);
+println!(
+    "x from P={}, x from Q={}",
+    gamma_p_inv(a, p)?,
+    gamma_q_inv(a, q)?
+);
 assert_eq!(gamma_p_inv(a, 0.0)?, 0.0);
 assert_eq!(gamma_q_inv(a, 1.0)?, 0.0);
 assert!(matches!(gamma_q_inv(a, 0.0), Err(Error::NoValue { .. })));

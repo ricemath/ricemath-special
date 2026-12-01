@@ -13,7 +13,12 @@ use ricemath_special::{Error, dawson, erf, erf_inv, erfc, erfc_inv, erfcx};
 let x = 0.5_f64; // Dimensionless argument.
 let (p, q) = (erf(x)?, erfc(x)?);
 println!("x={x}, erf={p}, erfc={q}, erfcx={}", erfcx(x)?);
-println!("Dawson={}, erf inverse={}, erfc inverse={}", dawson(x)?, erf_inv(p)?, erfc_inv(q)?);
+println!(
+    "Dawson={}, erf inverse={}, erfc inverse={}",
+    dawson(x)?,
+    erf_inv(p)?,
+    erfc_inv(q)?
+);
 assert!(erf_inv(p)? > 0.0 && erfc_inv(q)? > 0.0);
 assert!(matches!(erf_inv(1.0_f64), Err(Error::NoValue { .. })));
 Ok::<(), Error>(())

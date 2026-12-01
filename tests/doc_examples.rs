@@ -162,7 +162,13 @@ fn guides_have_runnable_examples() -> Result<(), Box<dyn core::error::Error>> {
 }
 
 fn check_guide(page: &str, name: &str) {
-    for heading in ["## Check inputs", "## Handle errors", "## Interpret accuracy", "## Avoid pitfalls", "## Related"] {
+    for heading in [
+        "## Check inputs",
+        "## Handle errors",
+        "## Interpret accuracy",
+        "## Avoid pitfalls",
+        "## Related",
+    ] {
         assert!(page.contains(heading), "{name}: {heading}");
     }
     assert!(page.lines().count() <= 70, "{name}: length");
@@ -172,9 +178,102 @@ fn check_guide(page: &str, name: &str) {
     for (index, block) in blocks.iter().enumerate() {
         let (body, _) = block.split_once("```").expect("closed Rust block");
         let indented: String = body.lines().map(|line| format!("    {line}\n")).collect();
-        let test = format!("fn {}_block_{}()", name.trim_end_matches(".md").replace('-', "_"), index + 1);
+        let test = format!(
+            "fn {}_block_{}()",
+            name.trim_end_matches(".md").replace('-', "_"),
+            index + 1
+        );
         let source = include_str!("doc_examples.rs");
         let (_, after_name) = source.split_once(&test).expect("named example test");
-        assert!(after_name.starts_with(&format!(" -> Result<(), Error> {{\n{indented}}}")), "{name}: example drift");
+        assert!(
+            after_name.starts_with(&format!(" -> Result<(), Error> {{\n{indented}}}")),
+            "{name}: example drift"
+        );
     }
+}
+
+// Given the guide inputs, when the root API runs, then values and edge behavior match.
+#[test]
+fn compute_beta_and_gamma_ratios_block_1() -> Result<(), Error> {
+    use ricemath_special::{Error, beta, gamma_ratio, ln_beta, pochhammer};
+    let (a, b) = (4.5_f64, 0.5_f64); // Both dimensionless and positive.
+    println!("B({a}, {b})={}, ln B={}", beta(a, b)?, ln_beta(a, b)?);
+    println!("Gamma(a)/Gamma(b)={}", gamma_ratio(a, b)?);
+    let n = 0.5_f64; // Dimensionless real order, not restricted to integers.
+    println!("({a})_{n}={}", pochhammer(a, n)?);
+    assert_eq!(pochhammer(a, 0.0)?, 1.0);
+    assert!(matches!(
+        beta(0.0_f64, b),
+        Err(Error::InvalidInput { name: "a", .. })
+    ));
+    Ok::<(), Error>(())
+}
+
+// Given the guide inputs, when the root API runs, then values and edge behavior match.
+#[test]
+fn compute_error_functions_and_inverses_block_1() -> Result<(), Error> {
+    use ricemath_special::{Error, dawson, erf, erf_inv, erfc, erfc_inv, erfcx};
+    let x = 0.5_f64; // Dimensionless argument.
+    let (p, q) = (erf(x)?, erfc(x)?);
+    println!("x={x}, erf={p}, erfc={q}, erfcx={}", erfcx(x)?);
+    println!(
+        "Dawson={}, erf inverse={}, erfc inverse={}",
+        dawson(x)?,
+        erf_inv(p)?,
+        erfc_inv(q)?
+    );
+    assert!(erf_inv(p)? > 0.0 && erfc_inv(q)? > 0.0);
+    assert!(matches!(erf_inv(1.0_f64), Err(Error::NoValue { .. })));
+    Ok::<(), Error>(())
+}
+
+// Given the guide inputs, when the root API runs, then values and edge behavior match.
+#[test]
+fn compute_gamma_and_derivatives_block_1() -> Result<(), Error> {
+    use ricemath_special::{Error, digamma, gamma, gamma_sign, ln_gamma, trigamma};
+    let x = -0.5_f64; // Dimensionless; not a pole.
+    let value = gamma(x)?;
+    let log_magnitude = ln_gamma(x)?;
+    let sign = gamma_sign(x)?;
+    println!("x={x}, gamma={value}, ln|gamma|={log_magnitude}, sign={sign}");
+    println!("digamma={}, trigamma={}", digamma(x)?, trigamma(x)?);
+    assert!(value < 0.0 && sign == -1.0);
+    assert!(matches!(gamma(0.0_f64), Err(Error::NoValue { .. })));
+    Ok::<(), Error>(())
+}
+
+// Given the guide inputs, when the root API runs, then values and edge behavior match.
+#[test]
+fn compute_incomplete_beta_and_inverse_block_1() -> Result<(), Error> {
+    use ricemath_special::{Error, beta_inc, beta_inc_inv};
+    let (a, b, x) = (0.5_f64, 0.5_f64, 0.5_f64); // All dimensionless.
+    let p = beta_inc(a, b, x)?;
+    let recovered = beta_inc_inv(a, b, p)?;
+    println!("a={a}, b={b}, x={x}, I_x={p}, inverse={recovered}");
+    assert!(recovered > 0.0 && recovered < 1.0);
+    assert_eq!(beta_inc(a, b, 0.0)?, 0.0);
+    assert_eq!(beta_inc_inv(a, b, 1.0)?, 1.0);
+    assert!(matches!(
+        beta_inc(a, b, -1.0),
+        Err(Error::InvalidInput { name: "x", .. })
+    ));
+    Ok::<(), Error>(())
+}
+
+// Given the guide inputs, when the root API runs, then values and edge behavior match.
+#[test]
+fn compute_incomplete_gamma_and_inverses_block_1() -> Result<(), Error> {
+    use ricemath_special::{Error, gamma_p, gamma_p_inv, gamma_q, gamma_q_inv};
+    let (a, x) = (0.5_f64, 1.0_f64); // Dimensionless shape and argument.
+    let (p, q) = (gamma_p(a, x)?, gamma_q(a, x)?);
+    println!("a={a}, x={x}, P={p}, Q={q}");
+    println!(
+        "x from P={}, x from Q={}",
+        gamma_p_inv(a, p)?,
+        gamma_q_inv(a, q)?
+    );
+    assert_eq!(gamma_p_inv(a, 0.0)?, 0.0);
+    assert_eq!(gamma_q_inv(a, 1.0)?, 0.0);
+    assert!(matches!(gamma_q_inv(a, 0.0), Err(Error::NoValue { .. })));
+    Ok::<(), Error>(())
 }
