@@ -142,3 +142,39 @@ fn metadata_meets_search_limits() -> Result<(), Box<dyn core::error::Error>> {
     assert!((10..=20).contains(&quoted_values(&metadata, "search_phrases").len()));
     Ok(())
 }
+
+// Given the README guide links, when each page is opened, then its example is tested verbatim.
+#[test]
+fn guides_have_runnable_examples() -> Result<(), Box<dyn core::error::Error>> {
+    let readme = include_str!("../README.md");
+    let mut pages = 0;
+    for link in readme.split("](docs/guide/").skip(1) {
+        let (name, _) = link.split_once(')').ok_or("missing link end")?;
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("docs/guide")
+            .join(name);
+        let page = std::fs::read_to_string(path)?;
+        check_guide(&page, name);
+        pages += 1;
+    }
+    assert!((4..=6).contains(&pages));
+    Ok(())
+}
+
+fn check_guide(page: &str, name: &str) {
+    for heading in ["## Check inputs", "## Handle errors", "## Interpret accuracy", "## Avoid pitfalls", "## Related"] {
+        assert!(page.contains(heading), "{name}: {heading}");
+    }
+    assert!(page.lines().count() <= 70, "{name}: length");
+    assert!(page.contains("| Input | Unit | Valid range | Outside range |"));
+    let blocks: Vec<_> = page.split("```rust\n").skip(1).collect();
+    assert!(!blocks.is_empty(), "{name}: missing example");
+    for (index, block) in blocks.iter().enumerate() {
+        let (body, _) = block.split_once("```").expect("closed Rust block");
+        let indented: String = body.lines().map(|line| format!("    {line}\n")).collect();
+        let test = format!("fn {}_block_{}()", name.trim_end_matches(".md").replace(-, "_"), index + 1);
+        let source = include_str!("doc_examples.rs");
+        let (_, after_name) = source.split_once(&test).expect("named example test");
+        assert!(after_name.starts_with(&format!(" -> Result<(), Error> {{\n{indented}}}")), "{name}: example drift");
+    }
+}
