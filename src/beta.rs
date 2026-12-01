@@ -73,9 +73,13 @@ fn ln_beta_core<T: Float>(a: T, b: T) -> T {
 
 /// The beta function `B(a, b) = Gamma(a) Gamma(b) / Gamma(a + b)`.
 ///
-/// Both arguments must be finite and positive. Equivalently, this is the integral
-/// from 0 to 1 of `t^(a - 1) (1 - t)^(b - 1)`. A result below the smallest normal
-/// value is returned rounded, possibly as 0.
+/// # Usage
+///
+/// Use for beta integrals or the normalization of a beta density; use
+/// [`ln_beta`] when working with logarithms or very small values.
+/// Both inputs are dimensionless, finite shapes with `a > 0` and `b > 0`.
+/// Zero and negative shapes are invalid. Underflow returns a rounded value,
+/// possibly 0; use the logarithm if that would lose information.
 ///
 /// # Errors
 ///
@@ -86,10 +90,15 @@ fn ln_beta_core<T: Float>(a: T, b: T) -> T {
 /// # Examples
 ///
 /// ```
-/// use ricemath_special::beta::beta;
+/// use ricemath_special::beta;
 /// // B(2, 3) = 1/12.
 /// assert!((beta(2.0_f64, 3.0).unwrap() - 1.0 / 12.0).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// - [`ln_beta`]: natural logarithm of the same quantity.
+/// - [`beta_inc`](crate::beta_inc()): regularized integral up to a chosen endpoint.
 pub fn beta<T: Float>(a: T, b: T) -> Result<T, Error> {
     check_positive("a", a)?;
     check_positive("b", b)?;
@@ -104,8 +113,13 @@ pub fn beta<T: Float>(a: T, b: T) -> Result<T, Error> {
 
 /// The natural logarithm of beta, `ln B(a, b)`.
 ///
-/// Both arguments must be finite and positive. The combined Stirling forms and
-/// gamma differences avoid subtracting large logarithms when arguments are large.
+/// # Usage
+///
+/// Use for log normalization without subtracting large gamma logarithms;
+/// use [`beta`] when the unlogged value is needed.
+/// Both inputs are dimensionless, finite shapes with `a > 0` and `b > 0`.
+/// Zero and negative shapes are invalid. The result is a natural logarithm,
+/// not a logarithm to base 10.
 ///
 /// # Errors
 ///
@@ -116,10 +130,15 @@ pub fn beta<T: Float>(a: T, b: T) -> Result<T, Error> {
 /// # Examples
 ///
 /// ```
-/// use ricemath_special::beta::ln_beta;
+/// use ricemath_special::ln_beta;
 /// // B(1, b) = 1/b, even when b is large.
 /// assert!((ln_beta(1.0_f64, 1e10).unwrap() + 1e10_f64.ln()).abs() < 1e-13);
 /// ```
+///
+/// # See also
+///
+/// - [`beta`]: unlogged beta function.
+/// - [`ln_gamma`](crate::ln_gamma()): log absolute gamma for a single argument.
 pub fn ln_beta<T: Float>(a: T, b: T) -> Result<T, Error> {
     check_positive("a", a)?;
     check_positive("b", b)?;
