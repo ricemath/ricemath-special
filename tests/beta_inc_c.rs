@@ -11,11 +11,8 @@ fn replay<T: Float>(data: &str, expected_rows: usize) {
         let ["beta_inc_c", a, b, x, oracle, scale, k, scipy, error] = fields.as_slice() else {
             panic!("invalid row: {line}");
         };
-        let actual = beta_inc_c(
-            T::from_f64(a.parse().unwrap()),
-            T::from_f64(b.parse().unwrap()),
-            T::from_f64(x.parse().unwrap()),
-        );
+        let [a, b, x] = [a, b, x].map(|s| T::from_f64(s.parse().unwrap()));
+        let actual = beta_inc_c(a, b, x);
         match *error {
             "-" => {
                 let y = actual.unwrap().to_f64();

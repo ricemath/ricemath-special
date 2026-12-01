@@ -3,3 +3,4 @@ Fix the generator typing findings and reduce the submitted change to the 400-lin
 Preserve generated data and beta_inc behavior; validate focused Rust tests and the project gate.
 Focused complement, incomplete-beta and inverse tests passed before edits; fixed dynamic precision assignment and explicit finfo precision, and reduced duplicate test coverage.
 Removed redundant fixture replay already covered by incomplete_beta tests and consolidated input cases; lint, regeneration and gate checks are running.
+Pyright, Ruff and Vulture pass; regeneration is byte-identical. First gate exposed unused shared helpers after removing replay; retained both precision replays in route_p and reran the gate.
