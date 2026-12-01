@@ -6,14 +6,21 @@ Run from the repository root:
 """
 
 import argparse
+import importlib
 import math
 import pathlib
 import platform
+import sys
 
 import mpmath as mp
 import numpy as np
-import scipy
-from scipy import special
+import scipy  # pyright: ignore[reportMissingImports]  # only the oracle run needs it
+from scipy import special  # pyright: ignore[reportMissingImports]  # only the oracle run needs it
+
+HERE = pathlib.Path(__file__).resolve().parent
+# python3 -I leaves the script folder out of sys.path; mirror.py is next to this file.
+sys.path.insert(0, str(HERE))
+Mirror = importlib.import_module("mirror").Mirror
 
 VERSION = "1"
 DIGITS = 60
@@ -26,12 +33,26 @@ ERRORS = (
     (1001, 1.0, "InvalidInput:n"),
     (1, 0.0, "NoValue"),
 )
-OUT = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
+OUT = HERE.parents[1] / "tests" / "data"
 
 
-def series(n: int, x: np.floating) -> np.floating:
-    """Mirror of the series of the crate for 0 < x <= 1 and n >= 1."""
+def mirror(n: int, x: np.floating) -> np.floating:
+    """Mirror of expint_en for the valid arguments of the rows."""
     t = type(x)
+    if x == 0:
+        return t(1) / t(n - 1)
+    if n == 0:
+        return np.exp(-x) / x
+    if x > 1:
+        order = t(n)
+        f = Mirror(t).lentz(
+            x + order,
+            lambda j: (-t(j) * (order + t(j) - t(1)), x + order + t(2) * t(j)),
+        )
+        if f is None:
+            msg = "the continued fraction did not stop"
+            raise RuntimeError(msg)
+        return np.exp(-x) / f
     psi = t(-float(mp.euler))
     lead = t(1)
     for m in range(1, n):
@@ -52,76 +73,35 @@ def series(n: int, x: np.floating) -> np.floating:
     raise RuntimeError(msg)
 
 
-def fraction(n: int, x: np.floating) -> np.floating:
-    """Mirror of the continued fraction (modified Lentz rule) for x > 1 and n >= 1."""
-    t = type(x)
-    tiny = np.finfo(t).tiny
-    f = x + t(n)
-    c, d = f, t(0)
-    for j in range(1, 200_001):
-        a = -t(j) * (t(n) + t(j) - t(1))
-        b = x + t(n) + t(2) * t(j)
-        d = b + a * d
-        d = tiny if d == 0 else d
-        c = b + a / c
-        c = tiny if c == 0 else c
-        d = t(1) / d
-        delta = c * d
-        f *= delta
-        if abs(delta - t(1)) <= np.finfo(t).eps:
-            return np.exp(-x) / f
-    msg = "the continued fraction did not stop"
-    raise RuntimeError(msg)
-
-
-def mirror(n: int, x: np.floating) -> np.floating:
-    """Mirror of expint_en for the valid arguments of the rows."""
-    t = type(x)
-    if x == 0:
-        return t(1) / t(n - 1)
-    if n == 0:
-        return np.exp(-x) / x
-    return series(n, x) if x <= 1 else fraction(n, x)
-
-
-def row(function: str, n: int, x: float, t: type) -> tuple[list[str], float] | None:
-    """One value row without k, and the mirror error; None for a subnormal value."""
-    v = t(x)
-    exact = mp.mpf(float(v))
-    # At x = 0 (n > 1) the value is 1 / (n - 1) and the second term of the scale is 0.
-    o = mp.mpf(1) / (n - 1) if v == 0 else mp.expint(n, exact)
-    if abs(o) < float(np.finfo(t).tiny):
-        return None
-    scale = abs(o) + (0 if v == 0 else abs(exact * mp.expint(n - 1, exact)))
-    peer = special.exp1(float(v)) if function == "expint_e1" else special.expn(n, float(v))
-    error = abs(mp.mpf(float(mirror(n, v))) - o) / (float(np.finfo(t).eps) * scale)
-    args = [repr(float(v)), "-"] if function == "expint_e1" else [str(n), repr(float(v))]
-    fields = [function, *args, "-", repr(float(o)), repr(float(peer)), repr(float(scale))]
-    return fields, float(error)
-
-
-def bound(errors: list[float]) -> int:
-    """Give the least power of 2 that is >= 4 times the largest error, and >= 16."""
-    k = 16
-    while k < 4 * max(errors):
-        k *= 2
-    return k
-
-
-def table(t: type) -> list[list[str]]:
-    """All rows of one type."""
+def table(t: type[np.floating]) -> list[list[str]]:
+    """All rows of one type; a subnormal value makes no row."""
     cases = [("expint_en", n, x) for n in ORDERS for x in POINTS]
     cases.append(("expint_en", 3, 0.0))
     cases += [("expint_e1", 1, x) for x in POINTS]
-    made = [r for r in (row(f, n, x, t) for f, n, x in cases) if r is not None]
-    factor = {
-        name: bound([e for fields, e in made if fields[0] == name])
-        for name in ("expint_en", "expint_e1")
-    }
-    for name, k in factor.items():
-        worst = max(e for fields, e in made if fields[0] == name)
-        print(f"{t.__name__} {name}: largest mirror error {worst:.3g}, k {k}")
-    rows = [[*fields, str(factor[fields[0]])] for fields, _ in made]
+    rows = []
+    worst = {"expint_en": 0.0, "expint_e1": 0.0}
+    for function, n, x in cases:
+        v = t(x)
+        exact = mp.mpf(float(v))
+        # At x = 0 (n > 1) the value is 1 / (n - 1) and the second term of the scale is 0.
+        o = mp.mpf(1) / (n - 1) if v == 0 else mp.expint(n, exact)
+        if abs(o) < float(np.finfo(t).tiny):
+            continue
+        scale = abs(o) + (0 if v == 0 else abs(exact * mp.expint(n - 1, exact)))
+        peer = special.exp1(float(v)) if function == "expint_e1" else special.expn(n, float(v))
+        error = abs(mp.mpf(float(mirror(n, v))) - o) / (float(np.finfo(t).eps) * scale)
+        worst[function] = max(worst[function], float(error))
+        args = [repr(float(v)), "-"] if function == "expint_e1" else [str(n), repr(float(v))]
+        rows.append([function, *args, "-", repr(float(o)), repr(float(peer)), repr(float(scale))])
+    # k: the least power of 2 that is >= 4 times the largest error, and >= 16.
+    factor = {}
+    for function, largest in worst.items():
+        k = 16
+        while k < 4 * largest:
+            k *= 2
+        factor[function] = str(k)
+        print(f"{t.__name__} {function}: largest mirror error {largest:.3g}, k {k}")
+    rows = [[*fields, factor[fields[0]]] for fields in rows]
     rows += [
         ["expint_en", str(n), repr(float(t(x))), error, "-", "-", "-", "-"]
         for n, x, error in ERRORS
@@ -134,7 +114,6 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
-    mp.mp.dps = DIGITS
     header = [
         f"# generator: tools/oracle/gen_expint.py version {VERSION}, date {date}",
         (
@@ -149,7 +128,8 @@ def main() -> None:
     ]
     OUT.mkdir(exist_ok=True)
     for name, t in (("expint.tsv", np.float64), ("expint_f32.tsv", np.float32)):
-        lines = header + ["\t".join(r) for r in table(t)]
+        with mp.workdps(DIGITS):
+            lines = header + ["\t".join(r) for r in table(t)]
         (OUT / name).write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
