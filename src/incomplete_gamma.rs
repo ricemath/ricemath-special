@@ -134,7 +134,7 @@ pub(crate) fn gamma_pq<T: Float>(a: T, x: T) -> Result<(T, T), Error> {
 /// shape `a` and dimensionless `x` (divide a measured value by its scale first).
 /// Both inputs must be finite, with `a > 0` and `x >= 0`; negative zero `x` is invalid.
 /// At `x = +0` the result is exactly 0. This is a regularized probability, not an
-/// unnormalized integral. Use [`gamma_q`](crate::gamma_q) for the upper tail rather
+/// unnormalized integral. Use [`gamma_q`] for the upper tail rather
 /// than subtracting a value near 1 from 1, which can lose precision.
 /// Results below the smallest normal value are rounded, possibly to 0.
 ///
@@ -156,9 +156,9 @@ pub(crate) fn gamma_pq<T: Float>(a: T, x: T) -> Result<(T, T), Error> {
 ///
 /// # See also
 ///
-/// - [`gamma_q`](crate::gamma_q): the upper-tail probability.
-/// - [`gamma_p_inv`](crate::gamma_p_inv): recover `x` from a lower-tail probability.
-/// - [`gamma`](crate::gamma): the complete gamma function used for normalization.
+/// - [`gamma_q`]: the upper-tail probability.
+/// - [`crate::gamma_p_inv`]: recover `x` from a lower-tail probability.
+/// - [`crate::gamma()`]: the complete gamma function used for normalization.
 pub fn gamma_p<T: Float>(a: T, x: T) -> Result<T, Error> {
     gamma_pq(a, x).map(|(p, _)| p)
 }
@@ -173,7 +173,7 @@ pub fn gamma_p<T: Float>(a: T, x: T) -> Result<T, Error> {
 /// shape `a` and dimensionless `x` (divide a measured value by its scale first).
 /// Both inputs must be finite, with `a > 0` and `x >= 0`; negative zero `x` is invalid.
 /// At `x = +0` the result is exactly 1. This is a regularized probability, not an
-/// unnormalized integral. Use [`gamma_p`](crate::gamma_p) for the lower tail rather
+/// unnormalized integral. Use [`gamma_p`] for the lower tail rather
 /// than subtracting a value near 1 from 1, which can lose precision.
 /// Results below the smallest normal value are rounded, possibly to 0.
 ///
@@ -195,9 +195,9 @@ pub fn gamma_p<T: Float>(a: T, x: T) -> Result<T, Error> {
 ///
 /// # See also
 ///
-/// - [`gamma_p`](crate::gamma_p): the lower-tail probability.
-/// - [`gamma_q_inv`](crate::gamma_q_inv): recover `x` from an upper-tail probability.
-/// - [`gamma`](crate::gamma): the complete gamma function used for normalization.
+/// - [`gamma_p`]: the lower-tail probability.
+/// - [`crate::gamma_q_inv`]: recover `x` from an upper-tail probability.
+/// - [`crate::gamma()`]: the complete gamma function used for normalization.
 pub fn gamma_q<T: Float>(a: T, x: T) -> Result<T, Error> {
     gamma_pq(a, x).map(|(_, q)| q)
 }
