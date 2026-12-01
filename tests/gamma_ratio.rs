@@ -3,8 +3,8 @@
 
 mod common;
 
-use ricemath_special::gamma_ratio::{gamma_ratio, pochhammer};
 use ricemath_special::Error;
+use ricemath_special::gamma_ratio::{gamma_ratio, pochhammer};
 
 #[test]
 fn replay_gamma_ratio_f64() {

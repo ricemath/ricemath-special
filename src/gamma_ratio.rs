@@ -44,9 +44,7 @@
 
 use crate::error::{Error, check_non_negative, check_positive, value};
 use crate::float::Float;
-use crate::gamma::{
-    self, gamma_core, gamma_limit, ln_gamma_core, ln_gamma_difference, shift,
-};
+use crate::gamma::{self, gamma_core, gamma_limit, ln_gamma_core, ln_gamma_difference, shift};
 
 /// `exp(ln Gamma(a) - ln Gamma(b))` for positive `a` and `b` of which at least one is at or
 /// above the direct-gamma limit.
