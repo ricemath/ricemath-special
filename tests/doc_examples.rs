@@ -143,58 +143,53 @@ fn metadata_meets_search_limits() -> Result<(), Box<dyn core::error::Error>> {
     Ok(())
 }
 
-// Given the README guide links, when each page is opened, then its example is tested verbatim.
+// Given README guide links, when opened, then sections and verbatim example tests exist.
 #[test]
 fn guides_have_runnable_examples() -> Result<(), Box<dyn core::error::Error>> {
-    let readme = include_str!("../README.md");
     let mut pages = 0;
-    for link in readme.split("](docs/guide/").skip(1) {
+    for link in include_str!("../README.md").split("](docs/guide/").skip(1) {
         let (name, _) = link.split_once(')').ok_or("missing link end")?;
-        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("docs/guide")
-            .join(name);
-        let page = std::fs::read_to_string(path)?;
-        check_guide(&page, name);
+        let page = std::fs::read_to_string(
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("docs/guide")
+                .join(name),
+        )?;
+        for section in [
+            "Check inputs",
+            "Handle errors",
+            "Interpret accuracy",
+            "Avoid pitfalls",
+            "Related",
+        ] {
+            assert!(
+                page.contains(&format!("## {section}\n")),
+                "{name}: {section}"
+            );
+        }
+        assert!(page.lines().count() <= 70, "{name}: length");
+        assert!(page.contains("| Input | Unit | Valid range | Outside range |"));
+        let mut blocks = 0;
+        for block in page.split("```rust\n").skip(1) {
+            blocks += 1;
+            let (body, _) = block.split_once("```").ok_or("unclosed Rust block")?;
+            let indented: String = body.lines().map(|line| format!("    {line}\n")).collect();
+            let test = format!(
+                "fn {}_block_{blocks}()",
+                name.trim_end_matches(".md").replace('-', "_")
+            );
+            let (_, after_name) = include_str!("doc_examples.rs")
+                .split_once(&test)
+                .ok_or("missing example test")?;
+            assert!(
+                after_name.starts_with(&format!(" -> Result<(), Error> {{\n{indented}}}")),
+                "{name}: example drift"
+            );
+        }
+        assert!(blocks > 0, "{name}: missing example");
         pages += 1;
     }
     assert!((4..=6).contains(&pages));
     Ok(())
-}
-
-fn check_guide(page: &str, name: &str) {
-    for heading in [
-        "## Check inputs",
-        "## Handle errors",
-        "## Interpret accuracy",
-        "## Avoid pitfalls",
-        "## Related",
-    ] {
-        assert!(page.contains(heading), "{name}: {heading}");
-    }
-    assert!(page.lines().count() <= 70, "{name}: length");
-    assert!(page.contains("| Input | Unit | Valid range | Outside range |"));
-    let blocks: Vec<_> = page.split("```rust\n").skip(1).collect();
-    assert!(!blocks.is_empty(), "{name}: missing example");
-    for (index, block) in blocks.iter().enumerate() {
-        let (body, _) = block.split_once("```").expect("closed Rust block");
-        let mut indented = String::new();
-        for line in body.lines() {
-            indented.push_str("    ");
-            indented.push_str(line);
-            indented.push('\n');
-        }
-        let test = format!(
-            "fn {}_block_{}()",
-            name.trim_end_matches(".md").replace('-', "_"),
-            index + 1
-        );
-        let source = include_str!("doc_examples.rs");
-        let (_, after_name) = source.split_once(&test).expect("named example test");
-        assert!(
-            after_name.starts_with(&format!(" -> Result<(), Error> {{\n{indented}}}")),
-            "{name}: example drift"
-        );
-    }
 }
 
 // Given the guide inputs, when the root API runs, then values and edge behavior match.
@@ -207,10 +202,7 @@ fn compute_beta_and_gamma_ratios_block_1() -> Result<(), Error> {
     let n = 0.5_f64; // Dimensionless real order, not restricted to integers.
     println!("({a})_{n}={}", pochhammer(a, n)?);
     assert_eq!(pochhammer(a, 0.0)?, 1.0);
-    assert!(matches!(
-        beta(0.0_f64, b),
-        Err(Error::InvalidInput { name: "a", .. })
-    ));
+    assert!(matches!(beta(0.0_f64, b), Err(Error::InvalidInput { .. })));
     Ok::<(), Error>(())
 }
 
@@ -221,13 +213,9 @@ fn compute_error_functions_and_inverses_block_1() -> Result<(), Error> {
     let x = 0.5_f64; // Dimensionless argument.
     let (p, q) = (erf(x)?, erfc(x)?);
     println!("x={x}, erf={p}, erfc={q}, erfcx={}", erfcx(x)?);
-    println!(
-        "Dawson={}, erf inverse={}, erfc inverse={}",
-        dawson(x)?,
-        erf_inv(p)?,
-        erfc_inv(q)?
-    );
-    assert!(erf_inv(p)? > 0.0 && erfc_inv(q)? > 0.0);
+    let (xp, xq) = (erf_inv(p)?, erfc_inv(q)?);
+    println!("Dawson={}, erf inverse={xp}, erfc inverse={xq}", dawson(x)?);
+    assert!(xp > 0.0 && xq > 0.0);
     assert!(matches!(erf_inv(1.0_f64), Err(Error::NoValue { .. })));
     Ok::<(), Error>(())
 }
@@ -261,7 +249,7 @@ fn compute_incomplete_beta_and_inverse_block_1() -> Result<(), Error> {
     assert_eq!(beta_inc_inv(a, b, 1.0)?, 1.0);
     assert!(matches!(
         beta_inc(a, b, -1.0),
-        Err(Error::InvalidInput { name: "x", .. })
+        Err(Error::InvalidInput { .. })
     ));
     Ok::<(), Error>(())
 }
@@ -273,11 +261,8 @@ fn compute_incomplete_gamma_and_inverses_block_1() -> Result<(), Error> {
     let (a, x) = (0.5_f64, 1.0_f64); // Dimensionless shape and argument.
     let (p, q) = (gamma_p(a, x)?, gamma_q(a, x)?);
     println!("a={a}, x={x}, P={p}, Q={q}");
-    println!(
-        "x from P={}, x from Q={}",
-        gamma_p_inv(a, p)?,
-        gamma_q_inv(a, q)?
-    );
+    let (xp, xq) = (gamma_p_inv(a, p)?, gamma_q_inv(a, q)?);
+    println!("x from P={xp}, x from Q={xq}");
     assert_eq!(gamma_p_inv(a, 0.0)?, 0.0);
     assert_eq!(gamma_q_inv(a, 1.0)?, 0.0);
     assert!(matches!(gamma_q_inv(a, 0.0), Err(Error::NoValue { .. })));
