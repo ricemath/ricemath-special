@@ -1,4 +1,4 @@
-//! Replay tests for beta and ln_beta with routes O, X and P, and beta identities.
+//! Replay tests for beta and `ln_beta` with routes O, X and P, and beta identities.
 
 mod common;
 

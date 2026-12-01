@@ -12,9 +12,8 @@ float32 scalar with a Python number stays in float32.
 
 import math
 
-import numpy as np
-
 import formulas
+import numpy as np
 
 C = formulas.method_constants()
 
@@ -27,7 +26,7 @@ class Mirror:
         self.limit = T(172) if T is np.float64 else T(36)  # Gamma overflows above this
         self.rlimit = self.limit - T(2)  # Gamma is finite below this (beta, gamma_ratio)
         self.max = T(np.finfo(T).max)
-        f = lambda v: T(float(v))  # noqa: E731
+        f = lambda v: T(float(v))
         self.LN_SQRT_2PI = f(C["LN_SQRT_2PI"])
         self.SQRT_2PI = f(C["SQRT_2PI"])
         self.LN_PI = f(C["LN_PI"])
