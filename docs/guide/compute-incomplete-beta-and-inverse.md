@@ -17,7 +17,10 @@ println!("a={a}, b={b}, x={x}, I_x={p}, inverse={recovered}");
 assert!(recovered > 0.0 && recovered < 1.0);
 assert_eq!(beta_inc(a, b, 0.0)?, 0.0);
 assert_eq!(beta_inc_inv(a, b, 1.0)?, 1.0);
-assert!(matches!(beta_inc(a, b, -1.0), Err(Error::InvalidInput { name: "x", .. })));
+assert!(matches!(
+    beta_inc(a, b, -1.0),
+    Err(Error::InvalidInput { name: "x", .. })
+));
 Ok::<(), Error>(())
 ```
 
