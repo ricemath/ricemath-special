@@ -156,8 +156,13 @@ fn solve_erfc<T: Float>(q: T) -> Result<T, Error> {
 
 /// The inverse error function `erf_inv(p)`, the `x` with `erf(x) = p`.
 ///
-/// `erf_inv` is odd, and `erf_inv(0) = 0`. For `|p| <= 1/2` the value is the Newton root
-/// of `erf(x) = |p|` on `[0, 1]`. For `|p| > 1/2` it is `sign(p) * erfc_inv(1 - |p|)`.
+/// # Usage
+///
+/// Use to recover a dimensionless argument from an error-function value;
+/// use [`erfc_inv`] when the complementary tail is known.
+/// The dimensionless input `p` must be finite and in `[-1, 1]`.
+/// The endpoints have infinite inverses and return an error; `p = 0` gives 0.
+/// Do not form `1 - q` for a tiny known tail `q`: it can round to 1.
 ///
 /// # Errors
 ///
@@ -168,12 +173,18 @@ fn solve_erfc<T: Float>(q: T) -> Result<T, Error> {
 /// # Examples
 ///
 /// ```
-/// assert_eq!(ricemath_special::erf_inv::erf_inv(0.0_f64).unwrap(), 0.0);
+/// use ricemath_special::erf_inv;
+/// assert_eq!(erf_inv(0.0_f64).unwrap(), 0.0);
 /// let p = 0.5_f64;
-/// let x = ricemath_special::erf_inv::erf_inv(p).unwrap();
-/// let back = ricemath_special::erf::erf(x).unwrap();
+/// let x = erf_inv(p).unwrap();
+/// let back = ricemath_special::erf(x).unwrap();
 /// assert!((back - p).abs() <= 64.0 * f64::EPSILON);
 /// ```
+///
+/// # See also
+///
+/// - [`erf`]: forward error function.
+/// - [`erfc_inv`]: inverse from the complementary tail.
 pub fn erf_inv<T: Float>(p: T) -> Result<T, Error> {
     check_range("p", p, -T::ONE, T::ONE)?;
     if p == T::ONE || p == -T::ONE {
@@ -194,9 +205,14 @@ pub fn erf_inv<T: Float>(p: T) -> Result<T, Error> {
 
 /// The inverse complementary error function `erfc_inv(q)`, the `x` with `erfc(x) = q`.
 ///
-/// `erfc_inv(1) = 0`. For `q > 1` the value is `-erfc_inv(2 - q)`. For `1/2 <= q <= 1` it
-/// is `erf_inv(1 - q)`. For `q < 1/2` it is the Newton root of
-/// `erfcx(x) - exp(ln q + x^2) = 0` on `[0, 2 sqrt(-ln q) + 1]`.
+/// # Usage
+///
+/// Use to invert a complementary Gaussian integral, especially a tiny tail;
+/// use [`erf_inv`] when the error-function value is known.
+/// The dimensionless input `q` must be finite and in `[0, 2]`.
+/// The endpoints have infinite inverses; `q = 1` gives 0.
+/// Pass a small tail directly rather than converting it to `1 - q`, which can
+/// round to 1. Values above 1 give negative arguments.
 ///
 /// # Errors
 ///
@@ -207,13 +223,19 @@ pub fn erf_inv<T: Float>(p: T) -> Result<T, Error> {
 /// # Examples
 ///
 /// ```
-/// assert_eq!(ricemath_special::erf_inv::erfc_inv(1.0_f64).unwrap(), 0.0);
+/// use ricemath_special::erfc_inv;
+/// assert_eq!(erfc_inv(1.0_f64).unwrap(), 0.0);
 /// let q = 0.5_f64;
-/// let x = ricemath_special::erf_inv::erfc_inv(q).unwrap();
-/// assert_eq!(x, ricemath_special::erf_inv::erf_inv(q).unwrap());
-/// let back = ricemath_special::erf::erfc(x).unwrap();
+/// let x = erfc_inv(q).unwrap();
+/// assert_eq!(x, ricemath_special::erf_inv(q).unwrap());
+/// let back = ricemath_special::erfc(x).unwrap();
 /// assert!((back - q).abs() <= 64.0 * f64::EPSILON);
 /// ```
+///
+/// # See also
+///
+/// - [`erfc`](crate::erfc()): forward complementary error function.
+/// - [`erf_inv`]: inverse from the error-function value.
 pub fn erfc_inv<T: Float>(q: T) -> Result<T, Error> {
     check_range("q", q, T::ZERO, T::TWO)?;
     if q == T::ZERO || q == T::TWO {

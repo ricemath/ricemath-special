@@ -166,10 +166,14 @@ pub(crate) fn ln_gamma_core<T: Float>(x: T) -> T {
 
 /// The gamma function `Gamma(x)`.
 ///
-/// Defined for every finite `x` except the poles 0, -1, -2, .... For `x > 0` it is
-/// `integral from 0 to infinity of t^(x-1) e^(-t) dt`; for `x < 0` it is continued by
-/// `Gamma(x) = Gamma(x + 1) / x`. A result below the smallest normal value of the type (for
-/// example at `x = -200.5`) is returned rounded, possibly as 0.
+/// # Usage
+///
+/// Use for the real extension of factorials: `Gamma(n) = (n - 1)!`.
+/// The input is dimensionless and finite, excluding 0 and negative integers.
+/// Use [`ln_gamma`] for log magnitudes that avoid gamma overflow.
+/// Positive arguments above about 171.62 (`f64`) or 35.04 (`f32`) overflow;
+/// prefer `f64` for the wider range. Negative nonintegers are allowed.
+/// Underflow returns a rounded value, possibly 0; poles are errors.
 ///
 /// # Errors
 ///
@@ -177,7 +181,7 @@ pub(crate) fn ln_gamma_core<T: Float>(x: T) -> T {
 /// - [`Error::NoValue`]: `x` is a pole, or `|Gamma(x)|` is above the largest finite value of
 ///   the type (`x > 171.62` for `f64`, `x > 35.04` for `f32`, or `x` very near a pole or 0).
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_special::gamma;
@@ -186,6 +190,12 @@ pub(crate) fn ln_gamma_core<T: Float>(x: T) -> T {
 /// assert!((half - core::f64::consts::PI.sqrt()).abs() < 4.0 * f64::EPSILON);
 /// assert!(gamma(-2.0_f64).is_err());
 /// ```
+///
+/// # See also
+///
+/// - [`ln_gamma`]: natural logarithm of the absolute value.
+/// - [`gamma_sign`]: sign without evaluating the magnitude.
+/// - [`gamma_ratio`](crate::gamma_ratio()): ratio without overflow of separate gamma values.
 pub fn gamma<T: Float>(x: T) -> Result<T, Error> {
     check_finite("x", x)?;
     if is_pole(x) {
@@ -196,8 +206,14 @@ pub fn gamma<T: Float>(x: T) -> Result<T, Error> {
 
 /// The natural logarithm of the absolute value of the gamma function, `ln |Gamma(x)|`.
 ///
-/// Use [`gamma_sign`] for the sign of `Gamma(x)`. The value does not overflow where
-/// `Gamma(x)` does: `ln_gamma(1e300)` is about `6.9e302`.
+/// # Usage
+///
+/// Use for log factorials or gamma magnitudes that would overflow;
+/// use [`gamma`] when the unlogged value is needed.
+/// The input is dimensionless and finite, excluding 0 and negative integers.
+/// The result is `ln |Gamma(x)|`, not a signed gamma value or a base-10 logarithm.
+/// For negative nonintegers, use [`gamma_sign`] for the sign.
+/// Poles remain errors even though this function avoids gamma overflow.
 ///
 /// # Errors
 ///
@@ -205,7 +221,7 @@ pub fn gamma<T: Float>(x: T) -> Result<T, Error> {
 /// - [`Error::NoValue`]: `x` is a pole, or the result is above the largest finite value of
 ///   the type (`x` above about `2.5e305` for `f64`).
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_special::ln_gamma;
@@ -213,6 +229,12 @@ pub fn gamma<T: Float>(x: T) -> Result<T, Error> {
 /// let v = ln_gamma(100.0_f64).unwrap(); // ln(99!)
 /// assert!((v - 359.134_205_369_575_4).abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// - [`gamma`]: unlogged signed value.
+/// - [`gamma_sign`]: sign omitted by the absolute logarithm.
+/// - [`ln_beta`](crate::ln_beta()): combined beta logarithm without large-log subtraction.
 pub fn ln_gamma<T: Float>(x: T) -> Result<T, Error> {
     check_finite("x", x)?;
     if is_pole(x) {
@@ -223,21 +245,32 @@ pub fn ln_gamma<T: Float>(x: T) -> Result<T, Error> {
 
 /// The sign of the gamma function: `1` or `-1`.
 ///
-/// `Gamma(x) > 0` for `x > 0`; for `x < 0` the sign changes at each pole: negative on
-/// `(-1, 0)`, positive on `(-2, -1)`, and so on.
+/// # Usage
+///
+/// Use to obtain the sign separately from [`ln_gamma`],
+/// even when the gamma magnitude would overflow or underflow.
+/// The input is dimensionless and finite, excluding 0 and negative integers.
+/// Positive inputs give 1; negative nonintegers alternate sign between poles.
+/// Use [`gamma`] for the magnitude too. A pole returns an error,
+/// not a zero sign.
 ///
 /// # Errors
 ///
 /// - [`Error::InvalidInput`] `"x"`: `x` is NaN or infinite.
 /// - [`Error::NoValue`]: `x` is a pole.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_special::gamma_sign;
 /// assert_eq!(gamma_sign(-0.5_f64).unwrap(), -1.0);
 /// assert_eq!(gamma_sign(-1.5_f32).unwrap(), 1.0);
 /// ```
+///
+/// # See also
+///
+/// - [`ln_gamma`]: log magnitude to pair with this sign.
+/// - [`gamma`]: signed gamma value.
 pub fn gamma_sign<T: Float>(x: T) -> Result<T, Error> {
     check_finite("x", x)?;
     if is_pole(x) {
