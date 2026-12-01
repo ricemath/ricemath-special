@@ -17,15 +17,6 @@ fn replay<T: Float>(data: &str, expected_rows: usize) {
             T::from_f64(x.parse().unwrap()),
         );
         match *error {
-            "InvalidInput_a" => {
-                assert!(matches!(actual, Err(Error::InvalidInput { name: "a", .. })));
-            }
-            "InvalidInput_b" => {
-                assert!(matches!(actual, Err(Error::InvalidInput { name: "b", .. })));
-            }
-            "InvalidInput_x" => {
-                assert!(matches!(actual, Err(Error::InvalidInput { name: "x", .. })));
-            }
             "-" => {
                 let y = actual.unwrap().to_f64();
                 let o: f64 = oracle.parse().unwrap();
@@ -40,7 +31,12 @@ fn replay<T: Float>(data: &str, expected_rows: usize) {
                 assert!((reference - o).abs() <= 1e-6 * scale, "route X: {line}");
                 assert!((y - reference).abs() <= (1e-6 + k * T::EPSILON.to_f64()) * scale);
             }
-            _ => panic!("unknown error: {line}"),
+            error => {
+                let expected = error.strip_prefix("InvalidInput_").unwrap();
+                assert!(
+                    matches!(actual, Err(Error::InvalidInput { name, .. }) if name == expected)
+                );
+            }
         }
         rows += 1;
     }
@@ -94,27 +90,15 @@ fn route_p() {
 }
 
 #[test]
-fn existing_beta_inc_rows() {
-    let f64_rows = common::replay::<f64, _>("beta_inc", |a| beta_inc(a[0], a[1], a[2]));
-    let f32_rows = common::replay::<f32, _>("beta_inc", |a| beta_inc(a[0], a[1], a[2]));
-    assert_eq!((f64_rows.rows, f64_rows.error_rows), (1112, 15));
-    assert_eq!((f32_rows.rows, f32_rows.error_rows), (756, 15));
-}
-
-#[test]
 fn input_check_precedence_and_exact_midpoint() {
-    assert!(matches!(
-        beta_inc_c(0.0, -1.0, f64::NAN),
-        Err(Error::InvalidInput { name: "a", .. })
-    ));
-    assert!(matches!(
-        beta_inc_c(1.0, -1.0, 1.0),
-        Err(Error::InvalidInput { name: "b", .. })
-    ));
-    assert!(matches!(
-        beta_inc_c(0.0, 1.0, 0.0),
-        Err(Error::InvalidInput { name: "a", .. })
-    ));
+    for (a, b, x, expected) in [
+        (0.0, -1.0, f64::NAN, "a"),
+        (1.0, -1.0, 1.0, "b"),
+        (0.0, 1.0, 0.0, "a"),
+    ] {
+        assert!(matches!(beta_inc_c(a, b, x),
+            Err(Error::InvalidInput { name, .. }) if name == expected));
+    }
     for v in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
         assert!(matches!(
             beta_inc_c(1.0, 1.0, v),

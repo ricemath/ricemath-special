@@ -32,7 +32,7 @@ def load(name: str) -> ModuleType:
 
 
 formulas = load("formulas")
-formulas.DPS = 400
+formulas.__dict__["DPS"] = 400
 helpers = load("mirror")
 
 
@@ -70,7 +70,7 @@ def mirror(a: Scalar, b: Scalar, x: Scalar, dtype: DType) -> Scalar:
 
 def generate(root: pathlib.Path, date: str, dtype: DType, suffix: str) -> None:
     """Write exact-input O/X rows with a bound measured from the numpy mirror."""
-    limits = np.finfo(dtype)
+    limits = np.finfo("float32" if dtype is np.float32 else "float64")
     eps = float(limits.eps)
     rows = []
     max_units = 0.0
