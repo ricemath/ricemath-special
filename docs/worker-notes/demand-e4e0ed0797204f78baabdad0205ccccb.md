@@ -12,3 +12,4 @@ Run tools/gate.sh and keep it green. No fixtures, no tools, no lib.rs edits.
 - 2026-12-01T09:25:36Z launcher: no commit for 60 s; 390 s elapsed. Files changed so far: docs/worker-notes/demand-e4e0ed0797204f78baabdad0205ccccb.md.
 - 2026-12-01T09:26:36Z launcher: no commit for 60 s; 451 s elapsed. Files changed so far: docs/worker-notes/demand-e4e0ed0797204f78baabdad0205ccccb.md.
 - 2026-12-01T09:27:36Z launcher: no commit for 60 s; 511 s elapsed. Files changed so far: docs/worker-notes/demand-e4e0ed0797204f78baabdad0205ccccb.md.
+- 2026-12-01T09:28:36Z launcher: no commit for 60 s; 571 s elapsed. Files changed so far: docs/worker-notes/demand-e4e0ed0797204f78baabdad0205ccccb.md.
