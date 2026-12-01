@@ -1,8 +1,7 @@
 //! The regularized incomplete gamma functions `P(a, x)` and `Q(a, x) = 1 - P(a, x)`.
 //!
-//! Status: planned. Row `INCOMPLETE-GAMMA-P-Q` writes this module and its test file
+//! Status: implemented. Row `INCOMPLETE-GAMMA-P-Q` writes this module and its test file
 //! `tests/incomplete_gamma.rs`, and sets `status: implemented` in the spec file named below.
-//! Nothing else is in this file yet.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes):
