@@ -85,12 +85,7 @@ fn readme_sections_and_example_stay_in_sync() {
     assert_eq!(blocks.len(), 1);
     for block in blocks {
         let (body, _) = block.split_once("```").unwrap_or_default();
-        let mut indented = String::new();
-        for line in body.lines() {
-            indented.push_str("    ");
-            indented.push_str(line);
-            indented.push('\n');
-        }
+        let indented = indent_example(body);
         assert!(include_str!("doc_examples.rs").contains(&indented));
         assert_eq!(body.lines().count(), 10);
     }
@@ -143,6 +138,16 @@ fn metadata_meets_search_limits() -> Result<(), Box<dyn core::error::Error>> {
     Ok(())
 }
 
+fn indent_example(body: &str) -> String {
+    let mut indented = String::new();
+    for line in body.lines() {
+        indented.push_str("    ");
+        indented.push_str(line);
+        indented.push('\n');
+    }
+    indented
+}
+
 // Given README guide links, when opened, then sections and verbatim example tests exist.
 #[test]
 fn guides_have_runnable_examples() -> Result<(), Box<dyn core::error::Error>> {
@@ -172,7 +177,7 @@ fn guides_have_runnable_examples() -> Result<(), Box<dyn core::error::Error>> {
         for block in page.split("```rust\n").skip(1) {
             blocks += 1;
             let (body, _) = block.split_once("```").ok_or("unclosed Rust block")?;
-            let indented: String = body.lines().map(|line| format!("    {line}\n")).collect();
+            let indented = indent_example(body);
             let test = format!(
                 "fn {}_block_{blocks}()",
                 name.trim_end_matches(".md").replace('-', "_")
@@ -206,7 +211,6 @@ fn compute_beta_and_gamma_ratios_block_1() -> Result<(), Error> {
     Ok::<(), Error>(())
 }
 
-// Given the guide inputs, when the root API runs, then values and edge behavior match.
 #[test]
 fn compute_error_functions_and_inverses_block_1() -> Result<(), Error> {
     use ricemath_special::{Error, dawson, erf, erf_inv, erfc, erfc_inv, erfcx};
@@ -220,7 +224,6 @@ fn compute_error_functions_and_inverses_block_1() -> Result<(), Error> {
     Ok::<(), Error>(())
 }
 
-// Given the guide inputs, when the root API runs, then values and edge behavior match.
 #[test]
 fn compute_gamma_and_derivatives_block_1() -> Result<(), Error> {
     use ricemath_special::{Error, digamma, gamma, gamma_sign, ln_gamma, trigamma};
@@ -236,7 +239,6 @@ fn compute_gamma_and_derivatives_block_1() -> Result<(), Error> {
     Ok::<(), Error>(())
 }
 
-// Given the guide inputs, when the root API runs, then values and edge behavior match.
 #[test]
 fn compute_incomplete_beta_and_inverse_block_1() -> Result<(), Error> {
     use ricemath_special::{Error, beta_inc, beta_inc_inv};
@@ -254,7 +256,6 @@ fn compute_incomplete_beta_and_inverse_block_1() -> Result<(), Error> {
     Ok::<(), Error>(())
 }
 
-// Given the guide inputs, when the root API runs, then values and edge behavior match.
 #[test]
 fn compute_incomplete_gamma_and_inverses_block_1() -> Result<(), Error> {
     use ricemath_special::{Error, gamma_p, gamma_p_inv, gamma_q, gamma_q_inv};
