@@ -76,10 +76,12 @@ fn cfx<T: Float>(x: T) -> Result<T, Error> {
 
 /// The error function `erf(x)`.
 ///
-/// `erf(x) = (2 / sqrt(pi))` times the integral from 0 to `x` of `exp(-t^2) dt`.
-/// For `|x| <= 1` the value is the Taylor series. For `|x| > 1` it is
-/// `copysign(1 - exp(-x * x) * erfcx(|x|), x)`, where `erfcx` is the continued
-/// fraction in the module documentation.
+/// # Usage
+///
+/// Use for integrals of `exp(-t^2)` with finite, dimensionless real `x`.
+/// Use [`erfc`] for a small complementary tail instead of
+/// subtracting this result from 1. Infinite inputs are rejected even where
+/// a finite limit exists; a large finite input can round the result to a limit.
 ///
 /// # Errors
 ///
@@ -90,10 +92,17 @@ fn cfx<T: Float>(x: T) -> Result<T, Error> {
 /// # Examples
 ///
 /// ```
-/// assert_eq!(ricemath_special::erf::erf(0.0_f64).unwrap(), 0.0);
-/// let v = ricemath_special::erf::erf(0.5_f64).unwrap();
-/// assert_eq!(ricemath_special::erf::erf(-0.5_f64).unwrap(), -v);
+/// use ricemath_special::erf;
+/// assert_eq!(erf(0.0_f64).unwrap(), 0.0);
+/// let v = erf(0.5_f64).unwrap();
+/// assert_eq!(erf(-0.5_f64).unwrap(), -v);
 /// ```
+///
+/// # See also
+///
+/// - [`erfc`]: complementary tail without subtraction.
+/// - [`erf_inv`](crate::erf_inv()): recover the argument from the value.
+/// - [`erfcx`](crate::erfcx()): scaled complementary tail.
 pub fn erf<T: Float>(x: T) -> Result<T, Error> {
     check_finite("x", x)?;
     if x.abs() <= T::ONE {
@@ -105,11 +114,14 @@ pub fn erf<T: Float>(x: T) -> Result<T, Error> {
 
 /// The complementary error function `erfc(x) = 1 - erf(x)`.
 ///
-/// For `|x| <= 1` the value is `1` minus the Taylor series of [`erf`]. For `x > 1` it is
-/// `exp(-x * x) * erfcx(x)`, and for `x < -1` it is `2 - exp(-x * x) * erfcx(-x)`.
-/// It is not computed as `1 - erf(x)` when `x > 1`: that difference loses every bit for a
-/// large `x`. `erfc` underflows to 0 above about `x = 26.5` (`f64`) and `x = 10` (`f32`);
-/// the rounded value (possibly 0) is returned, not an error.
+/// # Usage
+///
+/// Use for complementary Gaussian integrals with finite, dimensionless real `x`;
+/// use [`erf`] for the integral from zero instead.
+/// Avoid `1 - erf(x)` for a large positive `x`: subtraction loses tail digits.
+/// Large positive inputs can underflow to 0; use [`erfcx`](crate::erfcx())
+/// for the scaled tail. Prefer `f64` for a wider tail range than `f32`.
+/// Infinite inputs are rejected even where a finite limit exists.
 ///
 /// # Errors
 ///
@@ -120,10 +132,17 @@ pub fn erf<T: Float>(x: T) -> Result<T, Error> {
 /// # Examples
 ///
 /// ```
-/// assert_eq!(ricemath_special::erf::erfc(0.0_f64).unwrap(), 1.0);
+/// use ricemath_special::erfc;
+/// assert_eq!(erfc(0.0_f64).unwrap(), 1.0);
 /// // Above about x = 26.5 the value underflows; it is returned as 0.
-/// assert_eq!(ricemath_special::erf::erfc(30.0_f64).unwrap(), 0.0);
+/// assert_eq!(erfc(30.0_f64).unwrap(), 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`erf`]: integral from zero.
+/// - [`erfc_inv`](crate::erfc_inv()): recover the argument from the tail.
+/// - [`erfcx`](crate::erfcx()): scaled tail with a wider positive range.
 pub fn erfc<T: Float>(x: T) -> Result<T, Error> {
     check_finite("x", x)?;
     if x.abs() <= T::ONE {

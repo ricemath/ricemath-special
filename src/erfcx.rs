@@ -122,25 +122,38 @@ fn dawson_asymptotic<T: Float>(x: T) -> T {
 
 /// The scaled complementary error function `erfcx(x) = exp(x^2) erfc(x)`.
 ///
-/// For a large positive `x`, `erfcx(x)` is about `1 / (x sqrt(pi))`. The argument `x`
-/// must be finite. Where the value is above the largest finite value of the type (`x`
-/// below about `-26.6` for `f64`, and about `-9.4` for `f32`), the result is
-/// [`Error::NoValue`].
+/// # Usage
+///
+/// Use for `exp(x^2) erfc(x)` without forming an overflowing exponential;
+/// use [`erfc`](crate::erfc()) when the unscaled tail is needed.
+/// The input is a finite, dimensionless real `x`. For large positive inputs,
+/// the result is about `1 / (x sqrt(pi))`, even when `erfc` underflows.
+/// Negative inputs can overflow below about `-26.6` for `f64` or `-9.4` for
+/// `f32`; prefer `f64` when that wider range is needed. Infinity is invalid.
 ///
 /// # Errors
 ///
 /// - [`Error::InvalidInput`] `"x"`: `x` is NaN or infinite.
 /// - [`Error::NoValue`]: the result is above the largest finite value of the type.
 ///
+/// - [`Error::NoConvergence`]: the continued fraction for `|x| > 1`
+///   does not meet its stop rule within 5000 terms.
+///
 /// # Examples
 ///
 /// ```
-/// use ricemath_special::erfcx::erfcx;
+/// use ricemath_special::erfcx;
 /// assert_eq!(erfcx(0.0_f64).unwrap(), 1.0);
 /// let x = 1e4_f64;
 /// let tail = x * erfcx(x).unwrap() * core::f64::consts::PI.sqrt();
 /// assert!((tail - 1.0).abs() < 1e-8);
 /// ```
+///
+/// # See also
+///
+/// - [`erfc`](crate::erfc()): unscaled complementary tail.
+/// - [`erf`](crate::erf()): unscaled integral from zero.
+/// - [`dawson`]: exponentially scaled integral of exp(t^2).
 pub fn erfcx<T: Float>(x: T) -> Result<T, Error> {
     check_finite("x", x)?;
     let y = if x > T::ONE {
@@ -155,8 +168,13 @@ pub fn erfcx<T: Float>(x: T) -> Result<T, Error> {
 
 /// The Dawson function `F(x) = exp(-x^2) * integral from 0 to x of exp(t^2) dt`.
 ///
-/// `F` is odd, `F(0) = 0`, and for a large `|x|`, `2 x F(x)` tends to 1. The derivative
-/// is `F'(x) = 1 - 2 x F(x)`. The argument `x` must be finite.
+/// # Usage
+///
+/// Use for the scaled integral of `exp(t^2)` over a finite interval;
+/// use [`erf`](crate::erf()) for the integral of `exp(-t^2)` instead.
+/// The input is any finite, dimensionless real `x`; negative inputs give
+/// negative values and `F(0) = 0`. For large `|x|`, `2 x F(x)` tends to 1.
+/// Do not pass infinity or form the unscaled integral and exponential separately.
 ///
 /// # Errors
 ///
@@ -165,12 +183,17 @@ pub fn erfcx<T: Float>(x: T) -> Result<T, Error> {
 /// # Examples
 ///
 /// ```
-/// use ricemath_special::erfcx::dawson;
+/// use ricemath_special::dawson;
 /// assert_eq!(dawson(0.0_f64).unwrap(), 0.0);
 /// let x = 1e4_f64;
 /// let tail = 2.0 * x * dawson(x).unwrap();
 /// assert!((tail - 1.0).abs() < 1e-7);
 /// ```
+///
+/// # See also
+///
+/// - [`erf`](crate::erf()): integral with a negative squared exponent.
+/// - [`erfcx`]: scaled complementary error function.
 pub fn dawson<T: Float>(x: T) -> Result<T, Error> {
     check_finite("x", x)?;
     let y = if x.abs() < T::from_f64(6.5) {

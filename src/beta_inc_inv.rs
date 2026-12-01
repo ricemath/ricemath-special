@@ -41,8 +41,14 @@ use crate::incomplete_beta::beta_inc;
 
 /// The quantile `x` in `[0, 1]` satisfying `I_x(a, b) = p`.
 ///
-/// The shape arguments `a` and `b` must be finite and positive; `p` must be finite
-/// and in `[0, 1]`. The endpoint probabilities return exactly 0 and 1.
+/// # Usage
+///
+/// Use for a beta-distribution quantile; use [`beta_inc`]
+/// to compute the cumulative probability at a known coordinate instead.
+/// All inputs are dimensionless: finite shapes `a > 0`, `b > 0`, and finite
+/// probability `p` in `[0, 1]`. The result lies in `[0, 1]`.
+/// The endpoint probabilities return exactly 0 and 1; do not pass percentages
+/// without converting them to probabilities.
 ///
 /// # Errors
 ///
@@ -54,13 +60,18 @@ use crate::incomplete_beta::beta_inc;
 /// # Examples
 ///
 /// ```
-/// use ricemath_special::beta_inc_inv::beta_inc_inv;
+/// use ricemath_special::beta_inc_inv;
 /// assert_eq!(beta_inc_inv(2.0_f64, 3.0, 0.0).unwrap(), 0.0);
 /// assert_eq!(beta_inc_inv(2.0_f64, 3.0, 1.0).unwrap(), 1.0);
 /// // The uniform distribution has x = p, within 64 machine epsilons here.
 /// assert!((beta_inc_inv(1.0_f64, 1.0, 0.25).unwrap() - 0.25).abs()
 ///     <= 64.0 * f64::EPSILON * 0.25);
 /// ```
+///
+/// # See also
+///
+/// - [`beta_inc`]: forward cumulative probability.
+/// - [`beta`](crate::beta()): complete beta normalization.
 pub fn beta_inc_inv<T: Float>(a: T, b: T, p: T) -> Result<T, Error> {
     check_positive("a", a)?;
     check_positive("b", b)?;

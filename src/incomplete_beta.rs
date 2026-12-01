@@ -47,9 +47,15 @@ use crate::gamma::ln_gamma_core;
 /// The regularized incomplete beta function
 /// `I_x(a, b) = integral_0^x t^(a-1) (1-t)^(b-1) dt / B(a, b)`.
 ///
-/// Both shape arguments must be finite and positive, and `x` must be finite and in
-/// `[0, 1]`. The endpoint values are exactly 0 and 1. A result below the smallest
-/// normal value is returned rounded, possibly as 0.
+/// # Usage
+///
+/// Use for a beta-distribution cumulative probability, already divided by
+/// [`beta`](crate::beta()); use [`beta_inc_inv`](crate::beta_inc_inv()) for a quantile.
+/// All inputs are dimensionless: finite shapes `a > 0`, `b > 0`, and finite
+/// coordinate `x` in `[0, 1]`. The endpoints return exactly 0 and 1.
+/// Do not confuse this regularized value with the unnormalized integral.
+/// For the complement use `I_(1-x)(b, a)` when `1 - x` is exact; subtracting
+/// a value near 1 can lose a small tail. Underflow returns a rounded value.
 ///
 /// # Errors
 ///
@@ -60,13 +66,18 @@ use crate::gamma::ln_gamma_core;
 /// # Examples
 ///
 /// ```
-/// use ricemath_special::incomplete_beta::beta_inc;
+/// use ricemath_special::beta_inc;
 /// assert_eq!(beta_inc(2.0_f64, 3.0, 0.0).unwrap(), 0.0);
 /// assert_eq!(beta_inc(2.0_f64, 3.0, 1.0).unwrap(), 1.0);
 /// // I_x(1, 1) = x, within 16 machine epsilons here.
 /// assert!((beta_inc(1.0_f64, 1.0, 0.25).unwrap() - 0.25).abs()
 ///     <= 16.0 * f64::EPSILON * 0.25);
 /// ```
+///
+/// # See also
+///
+/// - [`beta_inc_inv`](crate::beta_inc_inv()): inverse in the coordinate x.
+/// - [`beta`](crate::beta()): complete normalization integral.
 pub fn beta_inc<T: Float>(a: T, b: T, x: T) -> Result<T, Error> {
     let (v, swap) = beta_inc_parts(a, b, x)?;
     value(if swap { T::ONE - v } else { v })

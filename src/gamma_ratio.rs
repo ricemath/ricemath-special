@@ -68,12 +68,14 @@ fn exp_ln_gamma_ratio<T: Float>(a: T, b: T) -> T {
 
 /// The ratio of two gamma values, `Gamma(a) / Gamma(b)`.
 ///
-/// For finite `a > 0` and `b > 0`, `gamma_ratio(a, b) = Gamma(a) / Gamma(b)`. The parts are
-/// not formed separately when either would overflow: below the gamma limit the ratio of the
-/// two gamma values is used, and above it the exponential of the difference of the
-/// logarithms.
+/// # Usage
 ///
-/// `a` and `b` are checked in that order. Each must be finite and greater than 0.
+/// Use for `Gamma(a) / Gamma(b)` when separate gamma values could overflow;
+/// use [`pochhammer`] for `Gamma(x + n) / Gamma(x)`.
+/// Both inputs are dimensionless, finite and strictly positive; negative
+/// nonintegers accepted by `gamma` are not accepted here.
+/// Avoid forming `x + n` for a tiny increment next to a large `x`: the sum
+/// can lose the increment, so pass `x` and `n` to `pochhammer` instead.
 ///
 /// # Errors
 ///
@@ -84,11 +86,17 @@ fn exp_ln_gamma_ratio<T: Float>(a: T, b: T) -> T {
 /// # Examples
 ///
 /// ```
-/// let one = ricemath_special::gamma_ratio::gamma_ratio(2.5_f64, 2.5).unwrap();
+/// use ricemath_special::gamma_ratio;
+/// let one = gamma_ratio(2.5_f64, 2.5).unwrap();
 /// assert_eq!(one, 1.0);
-/// let v = ricemath_special::gamma_ratio::gamma_ratio(5.0_f64, 4.0).unwrap();
+/// let v = gamma_ratio(5.0_f64, 4.0).unwrap();
 /// assert!((v - 4.0).abs() <= 64.0 * f64::EPSILON * 4.0);
 /// ```
+///
+/// # See also
+///
+/// - [`gamma`](crate::gamma()): single gamma value.
+/// - [`pochhammer`]: rising factorial preserving a separate increment.
 pub fn gamma_ratio<T: Float>(a: T, b: T) -> Result<T, Error> {
     check_positive("a", a)?;
     check_positive("b", b)?;
@@ -103,12 +111,14 @@ pub fn gamma_ratio<T: Float>(a: T, b: T) -> Result<T, Error> {
 
 /// The rising factorial (Pochhammer symbol) `(x)_n`.
 ///
-/// For finite `x > 0` and real `n >= 0`, `(x)_n = Gamma(x + n) / Gamma(x)`. For an integer
-/// `n` this is `x (x + 1) ... (x + n - 1)`, and `(x)_0 = 1`. The value is not computed as
-/// `gamma_ratio(x + n, x)`: that sum rounds away a small `n` next to a large `x`.
+/// # Usage
 ///
-/// `x` and `n` are checked in that order. `x` must be finite and greater than 0. `n` must
-/// be finite and at least 0 (`-0.0` is 0).
+/// Use for the rising factorial `(x)_n = Gamma(x + n) / Gamma(x)`;
+/// use [`gamma_ratio`] for two independently known arguments.
+/// Inputs are dimensionless: finite `x > 0` and finite real `n >= 0`.
+/// For integer `n` this is `x (x + 1) ... (x + n - 1)`; `n = 0` gives 1.
+/// This is a rising factorial, not a falling factorial. Negative `x` or `n`
+/// is invalid. Keep the increment separate to avoid rounding it away in `x + n`.
 ///
 /// # Errors
 ///
@@ -119,14 +129,20 @@ pub fn gamma_ratio<T: Float>(a: T, b: T) -> Result<T, Error> {
 /// # Examples
 ///
 /// ```
+/// use ricemath_special::pochhammer;
 /// assert_eq!(
-///     ricemath_special::gamma_ratio::pochhammer(2.5_f64, 0.0).unwrap(),
+///     pochhammer(2.5_f64, 0.0).unwrap(),
 ///     1.0
 /// );
-/// let v = ricemath_special::gamma_ratio::pochhammer(3.0_f64, 4.0).unwrap();
+/// let v = pochhammer(3.0_f64, 4.0).unwrap();
 /// // (3)_4 = 3 * 4 * 5 * 6 = 360, within 16 units of f64::EPSILON.
 /// assert!((v - 360.0).abs() <= 16.0 * f64::EPSILON * 360.0);
 /// ```
+///
+/// # See also
+///
+/// - [`gamma_ratio`]: ratio of two independently supplied gamma arguments.
+/// - [`gamma`](crate::gamma()): single gamma value.
 pub fn pochhammer<T: Float>(x: T, n: T) -> Result<T, Error> {
     check_positive("x", x)?;
     check_non_negative("n", n)?;
