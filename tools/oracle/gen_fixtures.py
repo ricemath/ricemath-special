@@ -130,7 +130,9 @@ def near_mean_beta(a, b):
 
 
 def grid(name) -> list[tuple[float, ...]]:
-    one = lambda g: [(v,) for v in g]
+    def one(g) -> list[tuple[float, ...]]:
+        return [(v,) for v in g]
+
     if name in ("gamma", "ln_gamma", "gamma_sign"):
         return one(G_ONE)
     if name in ("digamma", "trigamma"):
