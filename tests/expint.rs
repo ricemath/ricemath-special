@@ -23,7 +23,10 @@ fn call<T: Float>(function: &str, a1: &str, a2: &str) -> Result<T, Error> {
 /// gives the named error.
 fn replay<T: Float>(data: &str) -> (usize, usize) {
     let mut lines = data.lines().filter(|l| !l.starts_with('#'));
-    assert_eq!(lines.next(), Some("function\ta1\ta2\terror\to\tx\tscale\tk"));
+    assert_eq!(
+        lines.next(),
+        Some("function\ta1\ta2\terror\to\tx\tscale\tk")
+    );
     let (mut rows, mut error_rows) = (0, 0);
     let mut failures = Vec::new();
     for line in lines {
