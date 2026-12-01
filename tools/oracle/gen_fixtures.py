@@ -56,11 +56,11 @@ if __name__ == "__main__" and sys.argv[1:] == ["--lint-format"]:
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-import formulas as F  # noqa: E402
-import mpmath as mp  # noqa: E402
-import numpy as np  # noqa: E402
-import scipy  # noqa: E402
-from mirror import mirror  # noqa: E402
+import formulas as F
+import mpmath as mp
+import numpy as np
+import scipy
+from mirror import mirror
 
 VERSION = "1.0"
 ROOT = HERE.parent.parent
@@ -117,7 +117,7 @@ def near_mean_beta(a, b):
 
 
 def grid(name):
-    one = lambda g: [(v,) for v in g]  # noqa: E731
+    one = lambda g: [(v,) for v in g]
     if name in ("gamma", "ln_gamma", "gamma_sign"):
         return one(G_ONE)
     if name in ("digamma", "trigamma"):
@@ -290,7 +290,7 @@ def compute(task):
             o = inv_o(name, args, x)
         else:
             o = fn.o(args)
-    except Exception as e:  # noqa: BLE001 (mpmath raises its own NoConvergence)
+    except Exception as e:
         return ("fail", f"{name} {typ} {args}: route O: {type(e).__name__} {e}")
     if o is None or abs(o) > big:
         return ("error", "NoValue")
@@ -306,7 +306,7 @@ def compute(task):
             s = inv_s(name, args, o)
         else:
             s = fn.s(args, o)
-    except Exception as e:  # noqa: BLE001
+    except Exception as e:
         return ("fail", f"{name} {typ} {args}: route S or scale: {type(e).__name__} {e}")
     if not mp.isfinite(scale):
         return ("fail", f"{name} {typ} {args}: the scale is not finite")
@@ -582,7 +582,7 @@ def main():
     ap.add_argument("--date", required=True)
     ap.add_argument("--procs", type=int, default=6)
     args = ap.parse_args()
-    log = lambda s: print(s, file=sys.stderr)  # noqa: E731
+    log = lambda s: print(s, file=sys.stderr)
     FIX.mkdir(parents=True, exist_ok=True)
     GEN.mkdir(parents=True, exist_ok=True)
     files = []
