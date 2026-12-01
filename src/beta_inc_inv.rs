@@ -69,29 +69,46 @@ pub fn beta_inc_inv<T: Float>(a: T, b: T, p: T) -> Result<T, Error> {
         return Ok(p);
     }
     let x = if p <= T::HALF {
-        solve(a, b, p)?
+        solve(a, b, p)?.0
     } else {
-        T::ONE - solve(b, a, T::ONE - p)?
+        solve(b, a, T::ONE - p)?.1
     };
     value(x)
 }
 
-fn solve<T: Float>(a: T, b: T, target: T) -> Result<T, Error> {
+// Keep both coordinates: a root near one may have a representable tiny complement.
+fn solve<T: Float>(a: T, b: T, target: T) -> Result<(T, T), Error> {
+    let reflected = beta_inc(a, b, T::ONE - T::EPSILON)? < target;
+    let x = if reflected {
+        solve_coordinate(b, a, target, true)?
+    } else {
+        solve_coordinate(a, b, target, false)?
+    };
+    Ok(if reflected {
+        (T::ONE - x, x)
+    } else {
+        (x, T::ONE - x)
+    })
+}
+
+fn solve_coordinate<T: Float>(a: T, b: T, target: T, reflected: bool) -> Result<T, Error> {
     let lnb = ln_gamma_core(a) + ln_gamma_core(b) - ln_gamma_core(a + b);
     value(lnb)?;
     let four = T::from_f64(4.0);
     let tiny = T::MIN_POSITIVE * T::EPSILON;
     // I_x ~ x^a / (a B(a,b)) as x tends to zero.
-    let estimate = ((target.ln() + a.ln() + lnb) / a).exp();
+    let initial_tail = if reflected { T::ONE - target } else { target };
+    let estimate = ((initial_tail.ln() + a.ln() + lnb) / a).exp();
     let mut x = estimate.max(tiny).min(T::ONE - T::EPSILON);
     let (mut lo, mut hi) = (T::ZERO, T::ONE);
     for _ in 0..300 {
-        let probability = beta_inc(a, b, x)?;
+        let forward = beta_inc(a, b, x)?;
+        let probability = if reflected { T::ONE - forward } else { forward };
         let residual = probability / target - T::ONE;
         if residual == T::ZERO {
             return Ok(x);
         }
-        if residual < T::ZERO {
+        if (residual < T::ZERO) != reflected {
             lo = x;
         } else {
             hi = x;
@@ -99,7 +116,7 @@ fn solve<T: Float>(a: T, b: T, target: T) -> Result<T, Error> {
         // Scale before dividing by the density to keep tiny tails in range.
         let log_density = (a - T::ONE) * x.ln() + (b - T::ONE) * (-x).ln_1p() - lnb;
         let step = residual * (target.ln() - log_density).exp();
-        let newton = x - step;
+        let newton = if reflected { x + step } else { x - step };
         if step.is_finite() && step.abs() <= four * T::EPSILON * x {
             return Ok(x);
         }
