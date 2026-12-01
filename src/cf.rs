@@ -14,7 +14,7 @@ use crate::float::Float;
 ///
 /// Returns [`Error::NoConvergence`] when the stop rule is not met after `max_terms` terms
 /// (also when a term is NaN).
-#[allow(dead_code)] // used by the modules that the rows write
+#[expect(dead_code)] // used by the modules that the rows write
 pub(crate) fn continued_fraction<T: Float, F: FnMut(u32) -> (T, T)>(
     b0: T,
     mut terms: F,
@@ -64,7 +64,7 @@ mod tests {
     fn zero_start_and_golden_ratio() {
         // 0 + 1 / (1 + 1 / (1 + ...)) = 1 / phi
         let v = continued_fraction(0.0_f64, |_| (1.0, 1.0), 100).unwrap();
-        let phi = (1.0 + Float::sqrt(5.0_f64)) / 2.0;
+        let phi = f64::midpoint(1.0, Float::sqrt(5.0_f64));
         assert!((v - 1.0 / phi).abs() <= 4.0 * f64::EPSILON);
     }
 

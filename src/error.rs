@@ -60,7 +60,7 @@ pub(crate) fn check_finite<T: Float>(name: &'static str, v: T) -> Result<(), Err
 }
 
 /// Checks that `v` is finite and greater than 0.
-#[allow(dead_code)] // used by the modules that the rows write
+#[expect(dead_code)] // used by the modules that the rows write
 pub(crate) fn check_positive<T: Float>(name: &'static str, v: T) -> Result<(), Error> {
     if v.is_finite() && v > T::ZERO {
         Ok(())
@@ -73,7 +73,7 @@ pub(crate) fn check_positive<T: Float>(name: &'static str, v: T) -> Result<(), E
 }
 
 /// Checks that `v` is finite and at least 0 (`-0.0` is 0).
-#[allow(dead_code)] // used by the modules that the rows write
+#[expect(dead_code)] // used by the modules that the rows write
 pub(crate) fn check_non_negative<T: Float>(name: &'static str, v: T) -> Result<(), Error> {
     if v.is_finite() && v >= T::ZERO {
         Ok(())
@@ -86,7 +86,7 @@ pub(crate) fn check_non_negative<T: Float>(name: &'static str, v: T) -> Result<(
 }
 
 /// Checks that `v` is finite and `lo <= v <= hi`.
-#[allow(dead_code)] // used by the modules that the rows write
+#[expect(dead_code)] // used by the modules that the rows write
 pub(crate) fn check_range<T: Float>(name: &'static str, v: T, lo: T, hi: T) -> Result<(), Error> {
     if v.is_finite() && v >= lo && v <= hi {
         Ok(())
@@ -154,7 +154,7 @@ mod tests {
     #[cfg(feature = "std")]
     #[test]
     fn errors_display() {
-        extern crate std;
+        use std;
         use std::string::ToString;
         let e = Error::InvalidInput {
             name: "x",
