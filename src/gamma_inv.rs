@@ -194,8 +194,14 @@ fn inverse<T: Float>(a: T, probability: T, lower: bool) -> Result<T, Error> {
 
 /// The inverse in `x` of `P(a, x)`: `P(a, gamma_p_inv(a, p)) = p`.
 ///
-/// Requires finite `a > 0` and finite `p` in `[0, 1]`. Returns 0 at `p = 0`;
-/// roots below the representable range round to 0.
+/// # Usage
+///
+/// Use for a unit-scale gamma-distribution quantile from a lower-tail probability;
+/// use [`gamma_q_inv`](crate::gamma_q_inv) when the upper tail is known.
+/// Inputs are dimensionless: finite shape `a > 0` and finite `p` in `[0, 1]`.
+/// The result is a nonnegative dimensionless coordinate, not the gamma function.
+/// At `p = 0` the result is 0; at `p = 1` the inverse is infinite and errors.
+/// Tiny roots can round to 0. Pass a known small upper tail directly to its inverse.
 ///
 /// # Errors
 ///
@@ -205,18 +211,29 @@ fn inverse<T: Float>(a: T, probability: T, lower: bool) -> Result<T, Error> {
 /// # Examples
 ///
 /// ```
-/// use ricemath_special::gamma_inv::gamma_p_inv;
+/// use ricemath_special::gamma_p_inv;
 /// assert_eq!(gamma_p_inv(2.0_f64, 0.0).unwrap(), 0.0);
 /// assert!((gamma_p_inv(1.0_f64, 0.5).unwrap() - libm::log(2.0)).abs() < 1e-14);
 /// ```
+///
+/// # See also
+///
+/// - [`gamma_p`](crate::gamma_p): forward lower-tail probability.
+/// - [`gamma_q_inv`](crate::gamma_q_inv): inverse from an upper-tail probability.
 pub fn gamma_p_inv<T: Float>(a: T, p: T) -> Result<T, Error> {
     inverse(a, p, true)
 }
 
 /// The inverse in `x` of `Q(a, x)`: `Q(a, gamma_q_inv(a, q)) = q`.
 ///
-/// Requires finite `a > 0` and finite `q` in `[0, 1]`. Returns 0 at `q = 1`;
-/// roots below the representable range round to 0.
+/// # Usage
+///
+/// Use for a unit-scale gamma-distribution quantile from an upper-tail probability;
+/// use [`gamma_p_inv`](crate::gamma_p_inv) when the lower tail is known.
+/// Inputs are dimensionless: finite shape `a > 0` and finite `q` in `[0, 1]`.
+/// The result is a nonnegative dimensionless coordinate, not the gamma function.
+/// At `q = 1` the result is 0; at `q = 0` the inverse is infinite and errors.
+/// Tiny roots can round to 0. Avoid forming `1 - q` for a tiny known upper tail.
 ///
 /// # Errors
 ///
@@ -226,10 +243,15 @@ pub fn gamma_p_inv<T: Float>(a: T, p: T) -> Result<T, Error> {
 /// # Examples
 ///
 /// ```
-/// use ricemath_special::gamma_inv::gamma_q_inv;
+/// use ricemath_special::gamma_q_inv;
 /// assert_eq!(gamma_q_inv(2.0_f32, 1.0).unwrap(), 0.0);
 /// assert!((gamma_q_inv(1.0_f64, 0.5).unwrap() - libm::log(2.0)).abs() < 1e-14);
 /// ```
+///
+/// # See also
+///
+/// - [`gamma_q`](crate::gamma_q): forward upper-tail probability.
+/// - [`gamma_p_inv`](crate::gamma_p_inv): inverse from a lower-tail probability.
 pub fn gamma_q_inv<T: Float>(a: T, q: T) -> Result<T, Error> {
     inverse(a, q, false)
 }
