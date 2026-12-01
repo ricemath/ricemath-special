@@ -1,9 +1,9 @@
 //! Replay and route P tests for the incomplete gamma inverses.
 mod common;
 
-use ricemath_special::{Error, ln_gamma};
 use ricemath_special::gamma_inv::{gamma_p_inv, gamma_q_inv};
 use ricemath_special::incomplete_gamma::{gamma_p, gamma_q};
+use ricemath_special::{Error, ln_gamma};
 
 #[test]
 fn replay_p_f64() {
@@ -31,7 +31,13 @@ fn round_trip_close(a: f64, x: f64, target: f64, lower: bool) -> bool {
     let p = gamma_p(a, x).unwrap();
     let q = gamma_q(a, x).unwrap();
     let got = if lower { p } else { q };
-    let first = if x >= a + 1.0 { q } else if a >= 1.0 { p } else { got };
+    let first = if x >= a + 1.0 {
+        q
+    } else if a >= 1.0 {
+        p
+    } else {
+        got
+    };
     let method = first.abs() * ((a * libm::log(x)).abs() + x + ln_gamma(a + 1.0).unwrap().abs());
     (got - target).abs() <= 256.0 * f64::EPSILON * (target + method)
 }
