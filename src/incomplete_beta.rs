@@ -1,9 +1,8 @@
 //! The regularized incomplete beta function
 //! `I_x(a, b) = (1 / B(a, b)) * integral from 0 to x of t^(a-1) (1 - t)^(b-1) dt`.
 //!
-//! Status: planned. Row `INCOMPLETE-BETA` writes this module and its test file
+//! Status: implemented. Row `INCOMPLETE-BETA` writes this module and its test file
 //! `tests/incomplete_beta.rs`, and sets `status: implemented` in the spec file named below.
-//! Nothing else is in this file yet.
 //!
 //! Function to write (keep the signature exactly; the spec file holds the formula, the input
 //! rules, the citations and the routes):
@@ -39,3 +38,82 @@
 //!
 //! In the swapped case the prefactor uses `ln x` and `ln_1p(-x)` of the exact `x`, not of
 //! the rounded `1 - x`.
+
+use crate::cf::continued_fraction;
+use crate::error::{Error, check_positive, check_range, value};
+use crate::float::Float;
+use crate::gamma::ln_gamma_core;
+
+/// The regularized incomplete beta function
+/// `I_x(a, b) = integral_0^x t^(a-1) (1-t)^(b-1) dt / B(a, b)`.
+///
+/// Both shape arguments must be finite and positive, and `x` must be finite and in
+/// `[0, 1]`. The endpoint values are exactly 0 and 1. A result below the smallest
+/// normal value is returned rounded, possibly as 0.
+///
+/// # Errors
+///
+/// - [`Error::InvalidInput`]: invalid `a`, `b`, or `x`, checked in that order.
+/// - [`Error::NoConvergence`]: the continued fraction exceeds its term limit.
+/// - [`Error::NoValue`]: the computed result is not finite in the chosen type.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::incomplete_beta::beta_inc;
+/// assert_eq!(beta_inc(2.0_f64, 3.0, 0.0).unwrap(), 0.0);
+/// assert_eq!(beta_inc(2.0_f64, 3.0, 1.0).unwrap(), 1.0);
+/// // I_x(1, 1) = x, within 16 machine epsilons here.
+/// assert!((beta_inc(1.0_f64, 1.0, 0.25).unwrap() - 0.25).abs()
+///     <= 16.0 * f64::EPSILON * 0.25);
+/// ```
+pub fn beta_inc<T: Float>(a: T, b: T, x: T) -> Result<T, Error> {
+    check_positive("a", a)?;
+    check_positive("b", b)?;
+    check_range("x", x, T::ZERO, T::ONE)?;
+    if x == T::ZERO {
+        return Ok(T::ZERO);
+    }
+    if x == T::ONE {
+        return Ok(T::ONE);
+    }
+
+    // Symmetry fixes this value exactly, avoiding prefactor rounding at the midpoint.
+    if a == b && x == T::HALF {
+        return Ok(T::HALF);
+    }
+
+    let lnb = ln_gamma_core(a) + ln_gamma_core(b) - ln_gamma_core(a + b);
+    let swap = x >= (a + T::ONE) / (a + b + T::TWO);
+    let (pre, p, q, y) = if swap {
+        (
+            (b * (-x).ln_1p() + a * x.ln() - lnb - b.ln()).exp(),
+            b,
+            a,
+            T::ONE - x,
+        )
+    } else {
+        (
+            (a * x.ln() + b * (-x).ln_1p() - lnb - a.ln()).exp(),
+            a,
+            b,
+            x,
+        )
+    };
+    let f = continued_fraction(
+        T::ONE,
+        |j| {
+            let m = T::from_f64(f64::from(j / 2));
+            let twice_m = T::TWO * m;
+            let d = if j % 2 == 1 {
+                -(p + m) * (p + q + m) * y / ((p + twice_m) * (p + twice_m + T::ONE))
+            } else {
+                m * (q - m) * y / ((p + twice_m - T::ONE) * (p + twice_m))
+            };
+            (d, T::ONE)
+        },
+        200_000,
+    )?;
+    let v = pre / f;
+    value(if swap { T::ONE - v } else { v })
+}
