@@ -1,9 +1,9 @@
 # PLAN: ricemath-special
 
-Status 2026-11-30: repository seeded (shared API, the continued fraction rule, the method constants,
-`gamma`, `ln_gamma` and `gamma_sign` with tests, oracle and fixtures of every planned function, stubs and
-specs, gate). The rows below are drafted for the SkyBuild project of this repository; a row key is written
-here by its tail (the service adds the project prefix `SPECIAL-`). Nothing is published. Plan source: the
+Status 2026-12-01: all rows of release 0.1 are done (21 functions, validation report, README table, version
+0.1.0). The owner publishes (`docs/release-checklist-0.1.md`). Nothing is published. The rows below were
+drafted for the SkyBuild project of this repository; a row key is written here by its tail (the service adds
+the project prefix `SPECIAL-`). Plan source: the
 owner's `ricemathplan` directory (domains/num-numerics-core.md row NUM-1; 08-owner-decisions.md;
 14-citations-and-validation.md).
 
@@ -85,7 +85,31 @@ values outside the `f32` range.
 
 ## Accuracy table
 
-ACCURACY (the release row replaces this line with the measured table of `docs/validation-report.json`; the factor `k` of each function and type is in the header of the fixture files)
+Largest route O error of each function and type, in units of `eps * scale` (from `docs/validation-report.json`).
+
+| Function | f64 | f32 |
+|---|---|---|
+| `gamma` | 2.56 | 7.40 |
+| `ln_gamma` | 0.93 | 6.58 |
+| `gamma_sign` | 0.00 | 0.00 |
+| `digamma` | 1.12 | 1.45 |
+| `trigamma` | 0.81 | 0.63 |
+| `beta` | 6.31 | 6.60 |
+| `ln_beta` | 2.08 | 3.82 |
+| `gamma_ratio` | 2.41 | 4.32 |
+| `pochhammer` | 3.99 | 1.47 |
+| `erf` | 0.46 | 0.49 |
+| `erfc` | 0.97 | 1.07 |
+| `erfcx` | 1.88 | 2.13 |
+| `erf_inv` | 0.71 | 0.45 |
+| `erfc_inv` | 1.99 | 0.42 |
+| `dawson` | 1.63 | 0.76 |
+| `gamma_p` | 0.50 | 0.61 |
+| `gamma_q` | 4.68 | 2.04 |
+| `gamma_p_inv` | 0.48 | 0.06 |
+| `gamma_q_inv` | 0.95 | 0.14 |
+| `beta_inc` | 0.70 | 1.05 |
+| `beta_inc_inv` | 1.88 | 18.44 |
 
 ## Fixture rule for the rows
 
