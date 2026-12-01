@@ -1,5 +1,6 @@
 //! Replay of the fixture rows of `erfcx` and `dawson`, and the route P properties.
 
+#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use ricemath_special::Error;

@@ -22,7 +22,7 @@
 //! `NoValue`.
 //!
 //! Method (design point C8 of `PLAN.md`). The functions call the private `(P, Q)` function or
-//! `gamma_p` and `gamma_q` of `crate::incomplete_gamma` (written by the row in DEPENDS_ON).
+//! `gamma_p` and `gamma_q` of `crate::incomplete_gamma` (written by the row in `DEPENDS_ON`).
 //!
 //! 1. Work with the smaller tail: when `p <= 1/2` solve `P(a, x) = p`; else solve
 //!    `Q(a, x) = 1 - p` (for `gamma_q_inv` the same with the roles changed). Solve in

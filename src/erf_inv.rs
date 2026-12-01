@@ -21,7 +21,7 @@
 //! `erf_inv(0) = 0` and `erfc_inv(1) = 0` exactly.
 //!
 //! Method (design point C8 of `PLAN.md`). The functions call `crate::erf::erf`,
-//! `crate::erf::erfc` and `crate::erfcx::erfcx` (written by the rows in DEPENDS_ON).
+//! `crate::erf::erfc` and `crate::erfcx::erfcx` (written by the rows in `DEPENDS_ON`).
 //!
 //! 1. `erf_inv(p)`: `erf_inv(-p) = -erf_inv(p)`. For `|p| <= 1/2` solve `erf(x) = |p|`; for
 //!    `|p| > 1/2` return `erfc_inv(1 - |p|)` with the sign of `p` (`1 - |p|` is exact there).
@@ -96,7 +96,7 @@ where
 {
     let limit = T::from_f64(4.0) * T::EPSILON;
     for _ in 0..MAX_STEPS {
-        if !x.is_finite() || !(lo < x && x < hi) {
+        if !(x.is_finite() && lo < x && x < hi) {
             return Err(no_convergence());
         }
         let (y, yp) = sample(x)?;
