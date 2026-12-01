@@ -96,7 +96,7 @@ where
 {
     let limit = T::from_f64(4.0) * T::EPSILON;
     for _ in 0..MAX_STEPS {
-        if !x.is_finite() || !(lo < x && x < hi) {
+        if !(x.is_finite() && lo < x && x < hi) {
             return Err(no_convergence());
         }
         let (y, yp) = sample(x)?;
