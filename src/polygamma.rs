@@ -49,7 +49,14 @@ use crate::generated::consts as k;
 /// `psi(z) = ln z - 1 / (2 z) - sum B_2k / (2 k z^(2 k))`. For `x < 0`,
 /// `psi(x) = psi(1 - x) - pi cot(pi x)`. `psi(1) = -gamma_E`.
 ///
-/// `x` must be finite. The poles are 0 and the negative integers (`-0.0` included).
+/// # Usage
+///
+/// Use this for the logarithmic derivative of Gamma, for example when differentiating
+/// a log-likelihood with a dimensionless shape parameter `x`.
+/// `x` must be finite and dimensionless; negative nonintegers are supported.
+/// Avoid the poles at 0 and the negative integers (`-0.0` included).
+/// Use [`trigamma`] for the derivative of this function, or
+/// [`crate::ln_gamma`] for the logarithm itself rather than its derivative.
 ///
 /// # Errors
 ///
@@ -60,12 +67,20 @@ use crate::generated::consts as k;
 /// # Examples
 ///
 /// ```
-/// let v = ricemath_special::polygamma::digamma(1.0_f64).unwrap();
+/// use ricemath_special::digamma;
+///
+/// let v = digamma(1.0_f64).unwrap();
 /// let euler = 0.577_215_664_901_532_9;
 /// // psi(1) = -gamma_E, within 16 units of machine epsilon.
 /// assert!((v + euler).abs() <= 16.0 * f64::EPSILON * euler);
-/// assert!(ricemath_special::polygamma::digamma(0.0_f64).is_err());
+/// assert!(digamma(0.0_f64).is_err());
 /// ```
+///
+/// # See also
+///
+/// - [`trigamma`]: the derivative of digamma.
+/// - [`crate::ln_gamma`]: the logarithm of the absolute value of Gamma.
+/// - [`crate::gamma()`]: the complete gamma function.
 pub fn digamma<T: Float>(x: T) -> Result<T, Error> {
     check_finite("x", x)?;
     if is_pole(x) {
@@ -97,8 +112,14 @@ fn digamma_core<T: Float>(x: T) -> T {
 /// `psi'(z) = 1 / z + 1 / (2 z^2) + sum B_2k / z^(2 k + 1)`. For `x < 0`,
 /// `psi'(x) = -psi'(1 - x) + pi^2 / sin^2(pi x)`. `psi'(1) = pi^2 / 6`.
 ///
-/// `x` must be finite. The poles are 0 and the negative integers (`-0.0` included).
-/// A tiny `x` makes the result overflow.
+/// # Usage
+///
+/// Use this for the derivative of [`digamma`], for example when computing curvature
+/// of a log-likelihood with a dimensionless shape parameter `x`.
+/// `x` must be finite and dimensionless; negative nonintegers are supported.
+/// Avoid the poles at 0 and the negative integers (`-0.0` included); a tiny `x`
+/// can overflow even when it is not a pole. Use [`digamma`] for the first logarithmic
+/// derivative of Gamma rather than this second derivative.
 ///
 /// # Errors
 ///
@@ -109,12 +130,20 @@ fn digamma_core<T: Float>(x: T) -> T {
 /// # Examples
 ///
 /// ```
-/// let v = ricemath_special::polygamma::trigamma(1.0_f64).unwrap();
+/// use ricemath_special::trigamma;
+///
+/// let v = trigamma(1.0_f64).unwrap();
 /// let pi2_6 = core::f64::consts::PI * core::f64::consts::PI / 6.0;
 /// // psi'(1) = pi^2 / 6, within 16 units of machine epsilon.
 /// assert!((v - pi2_6).abs() <= 16.0 * f64::EPSILON * pi2_6);
-/// assert!(ricemath_special::polygamma::trigamma(-1.0_f64).is_err());
+/// assert!(trigamma(-1.0_f64).is_err());
 /// ```
+///
+/// # See also
+///
+/// - [`digamma`]: the first logarithmic derivative of Gamma.
+/// - [`crate::ln_gamma`]: the logarithm of the absolute value of Gamma.
+/// - [`crate::gamma()`]: the complete gamma function.
 pub fn trigamma<T: Float>(x: T) -> Result<T, Error> {
     check_finite("x", x)?;
     if is_pole(x) {
