@@ -54,8 +54,8 @@ use crate::gamma::ln_gamma_core;
 /// All inputs are dimensionless: finite shapes `a > 0`, `b > 0`, and finite
 /// coordinate `x` in `[0, 1]`. The endpoints return exactly 0 and 1.
 /// Do not confuse this regularized value with the unnormalized integral.
-/// For the complement use `I_(1-x)(b, a)` when `1 - x` is exact; subtracting
-/// a value near 1 can lose a small tail. Underflow returns a rounded value.
+/// Use [`beta_inc_c`] for the complement without losing a small upper tail
+/// to subtraction. Underflow returns a rounded value.
 ///
 /// # Errors
 ///
