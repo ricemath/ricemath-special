@@ -10,10 +10,8 @@ fn num(field: &str) -> f64 {
 /// Replay every row against route O, route X and named errors.
 fn replay<T: Float>(data: &str) -> (usize, usize) {
     let mut lines = data.lines().filter(|l| !l.starts_with('#'));
-    assert_eq!(
-        lines.next(),
-        Some("function\ta1\ta2\terror\to\tx\tscale\tk")
-    );
+    let header = lines.next().unwrap();
+    assert_eq!(header, "function\ta1\ta2\terror\to\tx\tscale\tk");
     let (mut rows, mut error_rows) = (0, 0);
     for line in lines {
         let fields: Vec<&str> = line.split('\t').collect();
@@ -61,10 +59,8 @@ fn identities<T: Float>() {
             let left = expint_en(n + 1, x).unwrap();
             let right = ((-x).exp() - x * expint_en(n, x).unwrap()) / T::from_f64(f64::from(n));
             let bound = 256.0 * T::EPSILON.to_f64() * left.to_f64().abs();
-            assert!(
-                (left - right).to_f64().abs() <= bound,
-                "n = {n}, x = {x}: {left} and {right}"
-            );
+            let error = (left - right).to_f64().abs();
+            assert!(error <= bound, "n = {n}, x = {x}: {left} and {right}");
         }
     }
 }
@@ -86,7 +82,8 @@ fn input_edges() {
     assert!(expint_en(1000, 2.0_f32).is_ok());
     assert!(matches!(expint_en(0, 0.0_f64), Err(Error::NoValue { .. })));
     assert!(matches!(expint_e1(0.0_f32), Err(Error::NoValue { .. })));
-    // exp(-x) / x overflows.
-    let tiny = f64::from_bits(1);
-    assert!(matches!(expint_en(0, tiny), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        expint_en(0, f64::from_bits(1)),
+        Err(Error::NoValue { .. })
+    ));
 }

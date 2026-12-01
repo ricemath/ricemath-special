@@ -30,44 +30,37 @@ ERRORS = (
 )
 
 
-def series(n: int, x: np.floating) -> np.floating:
-    """Mirror of the series for 0 < x <= 1 and n >= 1."""
-    t = type(x)
-    psi, lead = -Mirror(t).EULER, t(1)
-    for m in range(1, n):
-        psi += t(1) / t(m)
-        lead *= -x / t(m)
-    total, power = t(0), t(1)
-    for k in range(200):
-        if k > 0:
-            power *= -x / t(k)
-        if k == n - 1:
-            continue
-        term = power / (t(k) - t(n - 1))
-        total += term
-        if abs(term) <= np.finfo(t).eps * abs(total):
-            return lead * (psi - np.log(x)) - total
-    msg = "the series did not stop"
-    raise RuntimeError(msg)
-
-
 def mirror(n: int, x: np.floating) -> np.floating:
-    """Mirror of expint_en for the valid arguments of the rows."""
+    """Mirror the series and continued fraction in the argument's float type."""
     t = type(x)
     if x == 0:
         return t(1) / t(n - 1)
     if n == 0:
         return np.exp(-x) / x
-    if x <= 1:
-        return series(n, x)
-    f = Mirror(t).lentz(
-        x + t(n),
-        lambda j: (-t(j) * (t(n) + t(j) - t(1)), x + t(n) + t(2) * t(j)),
-    )
-    if f is None:
-        msg = "the continued fraction did not stop"
-        raise RuntimeError(msg)
-    return np.exp(-x) / f
+    if x > 1:
+        f = Mirror(t).lentz(
+            x + t(n),
+            lambda j: (-t(j) * (t(n) + t(j) - t(1)), x + t(n) + t(2) * t(j)),
+        )
+        if f is not None:
+            return np.exp(-x) / f
+    else:
+        psi, lead = -Mirror(t).EULER, t(1)
+        for m in range(1, n):
+            psi += t(1) / t(m)
+            lead *= -x / t(m)
+        total, power = t(0), t(1)
+        for k in range(200):
+            if k > 0:
+                power *= -x / t(k)
+            if k == n - 1:
+                continue
+            term = power / (t(k) - t(n - 1))
+            total += term
+            if abs(term) <= np.finfo(t).eps * abs(total):
+                return lead * (psi - np.log(x)) - total
+    msg = "the exponential integral mirror did not stop"
+    raise RuntimeError(msg)
 
 
 def table(t: type[np.floating]) -> list[list[str]]:
@@ -102,8 +95,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
+    versions = f"mpmath {mp.__version__}, numpy {np.__version__}, scipy {scipy.__version__}"
     header = f"""# generator: tools/oracle/gen_expint.py version 1, date {date}
-# Python {platform.python_version()}, mpmath {mp.__version__}, numpy {np.__version__}, scipy {scipy.__version__}
+# Python {platform.python_version()}, {versions}
 # o: mpmath expint(n, x), 60 digits; x: scipy.special expn or exp1 (float64)
 # bound: |y - o| <= k * eps * scale, scale = |o| + |x E_(n-1)(x)|
 # k: least power of 2 >= 4 * largest error of the float mirror of the function, >= 16

@@ -4,9 +4,6 @@ module: incomplete_gamma
 status: implemented
 row: SPECIAL-EXPONENTIAL-INTEGRALS-E1-EN
 functions: [expint_en, expint_e1]
-signatures: |
-  pub fn expint_en<T: Float>(n: u32, x: T) -> Result<T, Error>
-  pub fn expint_e1<T: Float>(x: T) -> Result<T, Error>
 summary: "the exponential integrals E_n(x) and E_1(x): the incomplete gamma function for a <= 0"
 fixture: ../data/expint.tsv expint_en
 formula: "E_n(x) = integral from 1 to infinity of exp(-x t) / t^n dt = x^(n-1) Gamma(1-n, x); method: the power series with psi(n) - ln x for x <= 1, the continued fraction for x > 1, E_0(x) = exp(-x) / x, E_n(0) = 1 / (n - 1) for n >= 2"
