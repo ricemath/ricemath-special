@@ -17,5 +17,11 @@ nice -n 10 python3 -I tools/oracle/gen_fixtures.py --date YYYY-MM-DD
 python3 -I tools/check_fixtures.py
 ```
 
+The option `--density K` (integer, default 1) with K above 1 writes `values.tsv` and `values_f32.tsv` with about
+K times the grid points (today's points included, the same routes, checks and tolerance rules, so a `k` can
+differ from that of `tests/fixtures/`), and takes about K times as long. The option `--out DIR` names the folder
+of these dense files: it is required with K above 1 and must not be in `tests/fixtures/`, and such a run writes
+no constants and no `MANIFEST`.
+
 A change of `formulas.py`, `mirror.py` or `gen_fixtures.py` changes their sha256 in `MANIFEST`, so the gate
 fails until the generator is run again. Function rows do not run it and do not edit this directory.
