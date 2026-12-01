@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: gamma_inv
 module: gamma_inv
-status: planned
+status: implemented
 row: INVERSE-INCOMPLETE-GAMMA
 functions: [gamma_p_inv, gamma_q_inv]
 signatures: |
