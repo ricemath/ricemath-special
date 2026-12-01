@@ -56,7 +56,7 @@ use crate::generated::consts as k;
 /// `x` must be finite and dimensionless; negative nonintegers are supported.
 /// Avoid the poles at 0 and the negative integers (`-0.0` included).
 /// Use [`trigamma`] for the derivative of this function, or
-/// [`ln_gamma`](crate::ln_gamma) for the logarithm itself rather than its derivative.
+/// [`crate::ln_gamma`] for the logarithm itself rather than its derivative.
 ///
 /// # Errors
 ///
@@ -79,8 +79,8 @@ use crate::generated::consts as k;
 /// # See also
 ///
 /// - [`trigamma`]: the derivative of digamma.
-/// - [`ln_gamma`](crate::ln_gamma): the logarithm of the absolute value of Gamma.
-/// - [`gamma`](crate::gamma): the complete gamma function.
+/// - [`crate::ln_gamma`]: the logarithm of the absolute value of Gamma.
+/// - [`crate::gamma()`]: the complete gamma function.
 pub fn digamma<T: Float>(x: T) -> Result<T, Error> {
     check_finite("x", x)?;
     if is_pole(x) {
@@ -142,8 +142,8 @@ fn digamma_core<T: Float>(x: T) -> T {
 /// # See also
 ///
 /// - [`digamma`]: the first logarithmic derivative of Gamma.
-/// - [`ln_gamma`](crate::ln_gamma): the logarithm of the absolute value of Gamma.
-/// - [`gamma`](crate::gamma): the complete gamma function.
+/// - [`crate::ln_gamma`]: the logarithm of the absolute value of Gamma.
+/// - [`crate::gamma()`]: the complete gamma function.
 pub fn trigamma<T: Float>(x: T) -> Result<T, Error> {
     check_finite("x", x)?;
     if is_pole(x) {
