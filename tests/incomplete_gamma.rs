@@ -68,7 +68,7 @@ fn zero_argument_and_input_checks() {
                 Err(Error::InvalidInput { name: "a", .. })
             ));
         }
-        for x in [-1.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        for x in [-1.0, -0.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
             assert!(matches!(
                 f(1.0, x),
                 Err(Error::InvalidInput { name: "x", .. })
@@ -76,22 +76,24 @@ fn zero_argument_and_input_checks() {
         }
     }
     for a in [1e-10, 0.5, 1.0, 30.0, 1e6] {
-        for x in [0.0, -0.0] {
-            assert_eq!(gamma_p(a, x), Ok(0.0));
-            assert_eq!(gamma_q(a, x), Ok(1.0));
-        }
+        assert_eq!(gamma_p(a, 0.0), Ok(0.0));
+        assert_eq!(gamma_q(a, 0.0), Ok(1.0));
     }
 }
 
 #[test]
 fn f32_zero_and_negative_domain_boundary() {
     for a in [1e-10_f32, 0.5, 2.5, 30.0, 1e6] {
-        assert_eq!(gamma_p(a, -0.0_f32), Ok(0.0));
-        assert_eq!(gamma_q(a, -0.0_f32), Ok(1.0));
+        assert_eq!(gamma_p(a, 0.0), Ok(0.0));
+        assert_eq!(gamma_q(a, 0.0), Ok(1.0));
         let negative = -f32::from_bits(1);
         for f in [gamma_p::<f32>, gamma_q::<f32>] {
             assert!(matches!(
                 f(a, negative),
+                Err(Error::InvalidInput { name: "x", .. })
+            ));
+            assert!(matches!(
+                f(a, -0.0),
                 Err(Error::InvalidInput { name: "x", .. })
             ));
         }

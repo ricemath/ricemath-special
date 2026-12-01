@@ -55,6 +55,14 @@ use crate::gamma::{ln_gamma_1p, ln_gamma_core};
 pub(crate) fn gamma_pq<T: Float>(a: T, x: T) -> Result<(T, T), Error> {
     check_positive("a", a)?;
     check_non_negative("x", x)?;
+    // `x >= 0` treats -0 as 0. A tiny negative input rounds to -0 in f32 and keeps
+    // the sign bit; that input is outside the domain (InvalidInput "x").
+    if T::ONE.copysign(x) < T::ZERO {
+        return Err(Error::InvalidInput {
+            name: "x",
+            reason: "must be finite and at least 0",
+        });
+    }
     if x == T::ZERO {
         return Ok((T::ZERO, T::ONE));
     }
@@ -119,7 +127,8 @@ pub(crate) fn gamma_pq<T: Float>(a: T, x: T) -> Result<(T, T), Error> {
 /// The regularized lower incomplete gamma function `P(a, x)`.
 ///
 /// `P(a, x) = integral from 0 to x of t^(a-1) exp(-t) dt / Gamma(a)`.
-/// Requires finite `a > 0` and finite `x >= 0`. At `x = 0` the result is exactly 0.
+/// Requires finite `a > 0` and finite `x` that is positive or `+0`. A negative zero
+/// `x` is not valid. At `x = +0` the result is exactly 0.
 /// Results below the smallest normal value are rounded, possibly to 0.
 ///
 /// # Errors
@@ -142,7 +151,8 @@ pub fn gamma_p<T: Float>(a: T, x: T) -> Result<T, Error> {
 /// The regularized upper incomplete gamma function `Q(a, x) = 1 - P(a, x)`.
 ///
 /// `Q(a, x) = integral from x to infinity of t^(a-1) exp(-t) dt / Gamma(a)`.
-/// Requires finite `a > 0` and finite `x >= 0`. At `x = 0` the result is exactly 1.
+/// Requires finite `a > 0` and finite `x` that is positive or `+0`. A negative zero
+/// `x` is not valid. At `x = +0` the result is exactly 1.
 /// Results below the smallest normal value are rounded, possibly to 0.
 ///
 /// # Errors
