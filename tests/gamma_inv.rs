@@ -33,6 +33,7 @@ fn round_trips() {
         for p in [1e-50, 0.01, 0.5, 0.9] {
             let x = gamma_p_inv(a, p).unwrap();
             if x == 0.0 {
+                // A root below the smallest subnormal cannot round-trip in f64.
                 assert!(gamma_p(a, f64::from_bits(1)).unwrap() > p);
             } else {
                 let got = gamma_p(a, x).unwrap();
@@ -99,17 +100,4 @@ fn endpoints_and_invalid_inputs() {
             Err(Error::InvalidInput { name: "q", .. })
         ));
     }
-}
-
-/// Diagnose the forward function's resolution near a large-shape tail root.
-#[test]
-fn forward_resolution() {
-    let p = 1e-50;
-    let x = gamma_p_inv(300.0_f64, p).unwrap();
-    let mut best = f64::INFINITY;
-    for delta in -1024_i64..=1024 {
-        let candidate = f64::from_bits(x.to_bits().wrapping_add_signed(delta));
-        best = best.min((gamma_p(300.0, candidate).unwrap() / p - 1.0).abs() / f64::EPSILON);
-    }
-    println!("Best forward residual within 1024 neighboring floats: {best} eps");
 }
