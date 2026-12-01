@@ -156,6 +156,48 @@ def grid(name):
     raise KeyError(name)
 
 
+def between(lo, hi, t):
+    """The point a fraction t of the way from lo to hi; in ln|v| over a wide range of one sign."""
+    same_sign = (lo > 0 and hi > 0) or (lo < 0 and hi < 0)
+    if same_sign and max(abs(lo), abs(hi)) > 4 * min(abs(lo), abs(hi)):
+        v = math.exp((1 - t) * math.log(abs(lo)) + t * math.log(abs(hi)))
+        return math.copysign(v, lo)
+    return lo + (hi - lo) * t
+
+
+def dense_grid(name, density):
+    """The grid of one function with about `density` times the points; today's points stay.
+
+    Each point of today gets density - 1 new points, shared over its arguments: each moves one
+    argument towards the next larger value of today (the next smaller one at the top) among the
+    points with the same other arguments (among all points when there is no other value). So
+    the new points stay inside the range of today.
+    """
+    base = grid(name)
+    if density == 1:
+        return base
+    slices, axes = {}, {}
+    for r in base:
+        for i, v in enumerate(r):
+            slices.setdefault((i, r[:i] + r[i + 1:]), set()).add(v)
+            axes.setdefault(i, set()).add(v)
+    out = list(base)
+    for r in base:
+        n = len(r)
+        for i, v in enumerate(r):
+            count = len(range(i, density - 1, n))  # the share of argument i
+            values = slices[(i, r[:i] + r[i + 1:])]
+            if len(values) < 2:
+                values = axes[i]
+            above = [u for u in values if u > v]
+            other = min(above) if above else max(u for u in values if u < v)
+            for j in range(1, count + 1):
+                out.append(r[:i] + (between(v, other, j / (count + 1)),) + r[i + 1:])
+    if name in ("digamma", "trigamma"):  # the same cut as in grid()
+        out = [r for r in out if r[0] > -1e3 or r[0] == math.floor(r[0])]
+    return sorted(out)  # ascending, for the mono column (route P)
+
+
 # ---------------------------------------------------------------------------- the functions
 
 class Fn:
@@ -358,9 +400,9 @@ def in_type(v, typ):
     return t if not (v == 0 and math.copysign(1, v) < 0) else -0.0
 
 
-def row_args(name, typ):
+def row_args(name, typ, density):
     out, seen = [], set()
-    for args in grid(name):
+    for args in dense_grid(name, density):
         r = tuple(in_type(v, typ) for v in args)
         if None in r or tuple(text(v) for v in r) in seen:
             continue
@@ -403,13 +445,13 @@ def mono_and_groups(rows):
             x["group"] = str(i)
 
 
-def build(typ, pool, log):
+def build(typ, pool, log, density):
     tab = Table(typ)
     T = TYPES[typ]
     eps = float(np.finfo(T).eps)
     tasks, metas = [], []
     for fn in FNS:
-        for args in row_args(fn.name, typ):
+        for args in row_args(fn.name, typ, density):
             tasks.append((fn.name, args, typ))
             metas.append((fn, args))
     results = pool.map(compute, tasks, chunksize=4)
