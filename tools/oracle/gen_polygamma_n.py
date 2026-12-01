@@ -1,14 +1,17 @@
 """Generate higher-order polygamma reference rows without calling Rust code."""
 
 import argparse
+import importlib
 import math
 import pathlib
 import platform
 
-import mpmath as mp
 import numpy as np
-import scipy
-from scipy import special
+
+# Oracle-only dependencies are loaded at runtime; the gate needs neither package.
+mp = importlib.import_module("mpmath")
+scipy = importlib.import_module("scipy")
+special = importlib.import_module("scipy.special")
 
 VERSION = "1.0"
 type Scalar = np.float32 | np.float64
@@ -41,7 +44,8 @@ def mirror(n: int, x: Scalar, dtype: DType) -> Scalar:
 
 def generate(root: pathlib.Path, date: str, dtype: DType, suffix: str) -> None:
     """Write oracle O, condition scale, mirror bound, route X, and error rows."""
-    eps = float(np.finfo(dtype).eps)
+    limits = np.finfo(dtype.__name__)
+    eps = float(limits.eps)
     rows = []
     for n in (2, 3, 5, 10):
         for argument in (1e-3, 0.5, 1.5, 7.5, 40, 1e3):
@@ -51,7 +55,7 @@ def generate(root: pathlib.Path, date: str, dtype: DType, suffix: str) -> None:
             scale = abs(oracle) + abs(exact_x * mp.psi(n + 1, exact_x))
             with np.errstate(over="ignore"):
                 mirrored = float(mirror(n, x, dtype))
-            error = "NoValue" if abs(oracle) > float(np.finfo(dtype).max) else "-"
+            error = "NoValue" if abs(oracle) > float(limits.max) else "-"
             if error == "NoValue":
                 if math.isfinite(mirrored):
                     message = "mirror must overflow with the oracle"
@@ -90,10 +94,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
-    mp.mp.dps = 60
     root = pathlib.Path(__file__).resolve().parents[2]
-    for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
-        generate(root, args.date, dtype, suffix)
+    with mp.workdps(60):
+        for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
+            generate(root, args.date, dtype, suffix)
 
 
 if __name__ == "__main__":
