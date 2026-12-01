@@ -16,10 +16,10 @@ fn replay<T: Float>(data: &str) {
         let actual = polygamma(n, x);
         match *error {
             "InvalidInput_n" => {
-                assert!(matches!(actual, Err(Error::InvalidInput { name: "n", .. })))
+                assert!(matches!(actual, Err(Error::InvalidInput { name: "n", .. })));
             }
             "InvalidInput_x" => {
-                assert!(matches!(actual, Err(Error::InvalidInput { name: "x", .. })))
+                assert!(matches!(actual, Err(Error::InvalidInput { name: "x", .. })));
             }
             "NoValue" => assert!(matches!(actual, Err(Error::NoValue { .. }))),
             "-" => {
@@ -54,6 +54,10 @@ fn replay_f32() {
 }
 
 fn recurrence<T: Float>() {
+    for (n, name) in [(0, "digamma"), (1, "trigamma")] {
+        let report = common::replay::<T, _>(name, |a| polygamma(n, a[0]));
+        assert!(report.rows > report.error_rows && report.error_rows > 0);
+    }
     for n in [2, 3] {
         for x in [0.5, 3.0, 12.5] {
             let x = T::from_f64(x);
