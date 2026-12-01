@@ -32,7 +32,14 @@ fn given_missing_sections_when_checked_then_each_is_reported_with_location() {
     let output = check("pub fn bare() -> Result<(), Error> { Ok(()) }");
     assert_eq!(output.status.code(), Some(1));
     let diagnostic = String::from_utf8_lossy(&output.stdout);
-    for expected in ["src/probe.rs:1", "bare", "# Usage", "# Examples", "# See also", "# Errors"] {
+    for expected in [
+        "src/probe.rs:1",
+        "bare",
+        "# Usage",
+        "# Examples",
+        "# See also",
+        "# Errors",
+    ] {
         assert!(diagnostic.contains(expected), "{output:?}");
     }
 }
@@ -40,7 +47,11 @@ fn given_missing_sections_when_checked_then_each_is_reported_with_location() {
 #[test]
 fn given_complete_docs_when_checked_then_only_result_needs_errors() {
     let docs = "/// # Usage\n/// # Examples\n/// # See also\n";
-    assert!(check(&format!("{docs}pub fn scalar() -> f64 {{ 0.0 }}")).status.success());
+    assert!(
+        check(&format!("{docs}pub fn scalar() -> f64 {{ 0.0 }}"))
+            .status
+            .success()
+    );
     let result = format!("{docs}pub fn fallible<T>()\n -> core::result::Result<T, Error> {{}}");
     let output = check(&result);
     assert_eq!(output.status.code(), Some(1));
@@ -52,8 +63,11 @@ fn given_complete_docs_when_checked_then_only_result_needs_errors() {
 fn given_one_missing_section_when_checked_then_other_sections_do_not_hide_it() {
     let sections = ["Usage", "Examples", "See also", "Errors"];
     for missing in sections {
-        let docs: String = sections.iter().filter(|&&s| s != missing)
-            .map(|s| format!("/// # {s}\n")).collect();
+        let docs: String = sections
+            .iter()
+            .filter(|&&s| s != missing)
+            .map(|s| format!("/// # {s}\n"))
+            .collect();
         let output = check(&format!("{docs}pub fn probe() -> Result<(), Error> {{}}"));
         assert_eq!(output.status.code(), Some(1));
         assert!(String::from_utf8_lossy(&output.stdout).contains(&format!("missing # {missing}")));
@@ -62,14 +76,17 @@ fn given_one_missing_section_when_checked_then_other_sections_do_not_hide_it() {
 
 #[test]
 fn given_attributes_and_multiline_signatures_when_checked_then_docs_stay_attached() {
-    let output = check("/// # Usage\n/// # Examples\n/// # See also\n/// # Errors\n\
-        #[inline]\n#[must_use = \"result\"]\npub\nfn probe<T>(x: T)\n -> Result<T, Error> { Ok(x) }");
+    let output = check(
+        "/// # Usage\n/// # Examples\n/// # See also\n/// # Errors\n\
+        #[inline]\n#[must_use = \"result\"]\npub\nfn probe<T>(x: T)\n -> Result<T, Error> { Ok(x) }",
+    );
     assert!(output.status.success(), "{output:?}");
 }
 
 #[test]
 fn given_comments_strings_and_private_helpers_when_checked_then_no_false_functions() {
-    let output = check(r####"
+    let output = check(
+        r####"
 // pub fn comment() {}
 /* outer /* pub fn nested() {} */ pub fn block() {} */
 const S: &str = "pub fn string() {}";
@@ -77,15 +94,18 @@ const R: &str = r###"pub fn raw() {}"###;
 fn private() {}
 pub(crate) fn internal() {}
 pub(super) fn sibling() {}
-"####);
+"####,
+    );
     assert!(output.status.success(), "{output:?}");
 }
 
 #[test]
 fn given_headings_in_examples_or_previous_items_when_checked_then_docs_do_not_leak() {
-    let output = check("/// ```text\n/// # Usage\n/// # Examples\n/// # See also\n/// ```\n\
+    let output = check(
+        "/// ```text\n/// # Usage\n/// # Examples\n/// # See also\n/// ```\n\
         pub fn first() {}\n\
-        /// # Usage\n/// # Examples\n/// # See also\nfn private() {}\npub fn second() {}");
+        /// # Usage\n/// # Examples\n/// # See also\nfn private() {}\npub fn second() {}",
+    );
     assert_eq!(output.status.code(), Some(1));
     let diagnostic = String::from_utf8_lossy(&output.stdout);
     assert!(diagnostic.contains("first: missing # Usage, # Examples, # See also"));
@@ -95,8 +115,11 @@ fn given_headings_in_examples_or_previous_items_when_checked_then_docs_do_not_le
 #[test]
 fn given_crate_when_gate_checks_docs_then_sections_and_links_are_enforced() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-    let output = Command::new("python3").args(["-I", "tools/lint/check_fn_docs.py"])
-        .current_dir(root).output().expect("run crate docs check");
+    let output = Command::new("python3")
+        .args(["-I", "tools/lint/check_fn_docs.py"])
+        .current_dir(root)
+        .output()
+        .expect("run crate docs check");
     assert!(output.status.success(), "{output:?}");
     let gate = std::fs::read_to_string(root.join("tools/gate.sh")).expect("read gate");
     assert!(gate.contains("python3 -I tools/lint/check_fn_docs.py"));
