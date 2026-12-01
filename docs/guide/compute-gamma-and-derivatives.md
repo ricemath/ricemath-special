@@ -1,10 +1,8 @@
 # Compute gamma, log gamma, digamma and trigamma
 
-Compute the real gamma function Γ(x), log gamma ln|Γ(x)|, digamma ψ(x) and trigamma ψ′(x) with dimensionless inputs and outputs. Use `gamma_sign` with `ln_gamma` when Γ is negative. Log gamma does not include the sign. The methods use Stirling series, recurrence and reflection; digamma and trigamma use shifted asymptotic series.
+Compute the real gamma function Γ(x), log gamma ln|Γ(x)|, digamma ψ(x) and trigamma ψ′(x) with dimensionless inputs and outputs. Use `gamma_sign` with `ln_gamma` when Γ is negative. Log gamma does not include the sign. The methods use Stirling series, recurrence and reflection; digamma and trigamma use shifted asymptotic series. Run this body inside `fn main() -> Result<(), ricemath_special::Error>`.
 
 ## Compute values and check a pole
-
-Run this body inside `fn main() -> Result<(), ricemath_special::Error>`.
 
 ```rust
 use ricemath_special::{Error, digamma, gamma, gamma_sign, ln_gamma, trigamma};

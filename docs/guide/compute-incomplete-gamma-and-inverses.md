@@ -1,10 +1,8 @@
 # Compute regularized incomplete gamma functions and their inverses
 
-Compute the lower regularized incomplete gamma P(a, x), upper complement Q(a, x), and their inverses in x with dimensionless inputs and outputs. Use `gamma_p` for the lower tail and `gamma_q` for the upper tail; P + Q = 1. Methods use a power series, Legendre's continued fraction, a small-a form without cancellation, and bracketed Newton steps for inverses.
+Compute the lower regularized incomplete gamma P(a, x), upper complement Q(a, x), and their inverses in x with dimensionless inputs and outputs. Use `gamma_p` for the lower tail and `gamma_q` for the upper tail; P + Q = 1. Methods use a power series, Legendre's continued fraction, a small-a form without cancellation, and bracketed Newton steps for inverses. Run this body inside `fn main() -> Result<(), ricemath_special::Error>`.
 
 ## Compute both tails and recover x
-
-Run this body inside `fn main() -> Result<(), ricemath_special::Error>`.
 
 ```rust
 use ricemath_special::{Error, gamma_p, gamma_p_inv, gamma_q, gamma_q_inv};
