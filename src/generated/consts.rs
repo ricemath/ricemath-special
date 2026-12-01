@@ -1,6 +1,6 @@
 //! The method constants of the crate, written by `tools/oracle/gen_fixtures.py` from
 //! mpmath 1.3.0 at 60 digits (2026-11-30). Do not edit:
-//! `tests/fixtures/MANIFEST` holds the sha256 of this file. B_2k are the Bernoulli
+//! `tests/fixtures/MANIFEST` holds the sha256 of this file. `B_2k` are the Bernoulli
 //! numbers. Each value is the nearest `f64`; `Float::from_f64` gives the `f32` value.
 //!
 //! Some constants are used only by modules that later rows write, so the dead-code lint
@@ -25,7 +25,7 @@ pub(crate) const PI_SQUARED: f64 = 9.869604401089358;
 /// The Euler-Mascheroni constant gamma.
 pub(crate) const EULER_GAMMA: f64 = 0.5772156649015329;
 
-/// B_2k / (2k (2k - 1)), k = 1 to 8: the Stirling series of ln Gamma(x), sum of STIRLING[k-1] / x^(2k-1).
+/// `B_2k` / (2k (2k - 1)), k = 1 to 8: the Stirling series of ln Gamma(x), sum of STIRLING[k-1] / x^(2k-1).
 pub(crate) const STIRLING: [f64; 8] = [
     0.08333333333333333,
     -0.002777777777777778,
@@ -37,7 +37,7 @@ pub(crate) const STIRLING: [f64; 8] = [
     -0.029550653594771242,
 ];
 
-/// B_2k / (2k), k = 1 to 8: digamma(x) ~ ln x - 1 / (2x) - sum of DIGAMMA_ASYMPTOTIC[k-1] / x^(2k).
+/// `B_2k` / (2k), k = 1 to 8: digamma(x) ~ ln x - 1 / (2x) - sum of `DIGAMMA_ASYMPTOTIC`[k-1] / x^(2k).
 pub(crate) const DIGAMMA_ASYMPTOTIC: [f64; 8] = [
     0.08333333333333333,
     -0.008333333333333333,
@@ -49,7 +49,7 @@ pub(crate) const DIGAMMA_ASYMPTOTIC: [f64; 8] = [
     -0.4432598039215686,
 ];
 
-/// B_2k, k = 1 to 8: trigamma(x) ~ 1 / x + 1 / (2 x^2) + sum of TRIGAMMA_ASYMPTOTIC[k-1] / x^(2k+1).
+/// `B_2k`, k = 1 to 8: trigamma(x) ~ 1 / x + 1 / (2 x^2) + sum of `TRIGAMMA_ASYMPTOTIC`[k-1] / x^(2k+1).
 pub(crate) const TRIGAMMA_ASYMPTOTIC: [f64; 8] = [
     0.16666666666666666,
     -0.03333333333333333,
@@ -61,7 +61,7 @@ pub(crate) const TRIGAMMA_ASYMPTOTIC: [f64; 8] = [
     -7.092156862745098,
 ];
 
-/// (-1)^k zeta(k) / k, k = 2 to 30: ln Gamma(1 + a) = -EULER_GAMMA a + sum of LN_GAMMA_1P[k-2] a^k for |a| < 1.
+/// (-1)^k zeta(k) / k, k = 2 to 30: ln Gamma(1 + a) = -`EULER_GAMMA` a + sum of `LN_GAMMA_1P`[k-2] a^k for |a| < 1.
 pub(crate) const LN_GAMMA_1P: [f64; 29] = [
     0.8224670334241132,
     -0.40068563438653143,
