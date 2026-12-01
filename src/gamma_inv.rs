@@ -48,25 +48,27 @@ fn tail<T: Float>(a: T, x: T, lower: bool) -> Result<T, Error> {
     Ok(if lower { p } else { q })
 }
 
-fn solve<T: Float>(a: T, target: T, lower: bool, min_x: T) -> Result<T, Error> {
+enum Bracket<T> {
+    Root(T),
+    Span(T, T),
+}
+
+fn bracket<T: Float>(a: T, log_target: T, lower: bool, min_x: T) -> Result<Bracket<T>, Error> {
     let four = T::from_f64(4.0);
-    let log_target = target.ln();
     let signed = |v: T| if lower { v } else { -v };
     let residual = |x| tail(a, x, lower).map(|v| signed(v.ln() - log_target));
-    let mut x = a.max(T::ONE);
+    let x = a.max(T::ONE);
     let r = residual(x)?;
     if r == T::ZERO {
-        return value(x);
+        return Ok(Bracket::Root(x));
     }
     let mut lo = x;
     let mut hi = x;
-    let mut bracketed = false;
     for _ in 0..2000 {
         if r < T::ZERO {
             hi = (hi * four).min(T::MAX);
             if residual(hi)? >= T::ZERO {
-                bracketed = true;
-                break;
+                return Ok(Bracket::Span(lo, hi));
             }
             if hi == T::MAX {
                 return Err(Error::NoValue {
@@ -79,23 +81,32 @@ fn solve<T: Float>(a: T, target: T, lower: bool, min_x: T) -> Result<T, Error> {
             let r_lo = residual(lo)?;
             if lo == min_x && r_lo > T::ZERO {
                 // Check the destination type's smallest subnormal before rounding.
-                return Ok(T::ZERO);
+                return Ok(Bracket::Root(T::ZERO));
             }
             if r_lo == T::ZERO {
-                return value(lo);
+                return Ok(Bracket::Root(lo));
             }
             if r_lo < T::ZERO {
-                bracketed = true;
-                break;
+                return Ok(Bracket::Span(lo, hi));
             }
             hi = lo;
         }
     }
-    if !bracketed {
-        return Err(Error::NoConvergence {
-            reason: "the inverse gamma bracket reached its step limit",
-        });
-    }
+    Err(Error::NoConvergence {
+        reason: "the inverse gamma bracket reached its step limit",
+    })
+}
+
+fn solve<T: Float>(a: T, target: T, lower: bool, min_x: T) -> Result<T, Error> {
+    let four = T::from_f64(4.0);
+    let log_target = target.ln();
+    let signed = |v: T| if lower { v } else { -v };
+    let residual = |x| tail(a, x, lower).map(|v| signed(v.ln() - log_target));
+    let (lo, hi) = match bracket(a, log_target, lower, min_x)? {
+        Bracket::Root(v) => return value(v),
+        Bracket::Span(lo, hi) => (lo, hi),
+    };
+    let mut x;
     let mut lt = lo.ln();
     let mut ht = hi.ln();
     let mut t = (lt + ht) * T::HALF;
