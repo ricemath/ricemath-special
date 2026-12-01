@@ -43,12 +43,22 @@ fn readme_indexes_every_root_function() {
         .lines()
         .filter(|line| line.starts_with("| `"))
         .collect();
+    assert!(
+        readme.contains(
+            "| Function | Returns (dimensionless) | Main inputs (dimensionless) | Note |"
+        )
+    );
     assert_eq!(rows.len(), names.len());
     for name in names {
         let prefix = format!("| `{name}` |");
         let matching: Vec<_> = rows.iter().filter(|row| row.starts_with(&prefix)).collect();
         assert_eq!(matching.len(), 1, "index entry: {name}");
-        assert!(matching.iter().all(|row| row.contains("dimensionless")));
+        assert!(matching.iter().all(|row| {
+            row.split('|')
+                .filter(|cell| !cell.trim().is_empty())
+                .count()
+                == 4
+        }));
     }
 }
 
@@ -75,10 +85,12 @@ fn readme_sections_and_example_stay_in_sync() {
     assert_eq!(blocks.len(), 1);
     for block in blocks {
         let (body, _) = block.split_once("```").unwrap_or_default();
-        let indented = body
-            .lines()
-            .map(|line| format!("    {line}\n"))
-            .collect::<String>();
+        let mut indented = String::new();
+        for line in body.lines() {
+            indented.push_str("    ");
+            indented.push_str(line);
+            indented.push('\n');
+        }
         assert!(include_str!("doc_examples.rs").contains(&indented));
         assert_eq!(body.lines().count(), 10);
     }
@@ -121,7 +133,7 @@ fn metadata_meets_search_limits() -> Result<(), Box<dyn core::error::Error>> {
         );
     }
     let categories = quoted_values(package, "categories");
-    assert!(!categories.is_empty());
+    assert!((1..=5).contains(&categories.len()));
     assert!(
         categories
             .iter()
