@@ -1,8 +1,7 @@
 //! The error function `erf(x)` and the complementary error function `erfc(x) = 1 - erf(x)`.
 //!
-//! Status: planned. Row `ERF-AND-ERFC` writes this module and its test file `tests/erf.rs`,
+//! Status: implemented. Row `ERF-AND-ERFC` writes this module and its test file `tests/erf.rs`,
 //! and sets `status: implemented` in the spec file named below.
-//! Nothing else is in this file yet.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes):
