@@ -68,19 +68,51 @@ use crate::gamma::ln_gamma_core;
 ///     <= 16.0 * f64::EPSILON * 0.25);
 /// ```
 pub fn beta_inc<T: Float>(a: T, b: T, x: T) -> Result<T, Error> {
+    let (v, swap) = beta_inc_parts(a, b, x)?;
+    value(if swap { T::ONE - v } else { v })
+}
+
+/// The complement `1 - I_x(a, b)` of the regularized incomplete beta function.
+///
+/// Both shapes must be finite and positive, and `x` finite and in `[0, 1]`.
+/// The endpoints return exactly 1 and 0. The upper tail is evaluated directly
+/// on the swapped side, avoiding cancellation when `I_x` is near 1.
+/// Results below the smallest normal value are rounded, possibly to 0.
+///
+/// # Errors
+///
+/// - [`Error::InvalidInput`]: invalid `a`, `b`, or `x`, checked in that order.
+/// - [`Error::NoConvergence`]: the continued fraction exceeds its term limit.
+/// - [`Error::NoValue`]: the computed result is not finite in the chosen type.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::incomplete_beta::beta_inc_c;
+/// assert_eq!(beta_inc_c(2.0_f64, 3.0, 0.0).unwrap(), 1.0);
+/// assert_eq!(beta_inc_c(2.0_f64, 3.0, 1.0).unwrap(), 0.0);
+/// assert!((beta_inc_c(1.0_f64, 3.0, 0.9).unwrap() - 0.001).abs()
+///     <= 64.0 * f64::EPSILON * 0.001);
+/// ```
+pub fn beta_inc_c<T: Float>(a: T, b: T, x: T) -> Result<T, Error> {
+    let (v, swap) = beta_inc_parts(a, b, x)?;
+    value(if swap { v } else { T::ONE - v })
+}
+
+fn beta_inc_parts<T: Float>(a: T, b: T, x: T) -> Result<(T, bool), Error> {
     check_positive("a", a)?;
     check_positive("b", b)?;
     check_range("x", x, T::ZERO, T::ONE)?;
     if x == T::ZERO {
-        return Ok(T::ZERO);
+        return Ok((T::ZERO, false));
     }
     if x == T::ONE {
-        return Ok(T::ONE);
+        return Ok((T::ZERO, true));
     }
 
     // Symmetry fixes this value exactly, avoiding prefactor rounding at the midpoint.
     if a == b && x == T::HALF {
-        return Ok(T::HALF);
+        return Ok((T::HALF, false));
     }
 
     let lnb = ln_gamma_core(a) + ln_gamma_core(b) - ln_gamma_core(a + b);
@@ -115,5 +147,5 @@ pub fn beta_inc<T: Float>(a: T, b: T, x: T) -> Result<T, Error> {
         200_000,
     )?;
     let v = pre / f;
-    value(if swap { T::ONE - v } else { v })
+    Ok((v, swap))
 }
