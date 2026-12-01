@@ -55,9 +55,6 @@ use crate::float::Float;
 use crate::gamma::{ln_gamma_1p, ln_gamma_core};
 use crate::generated::consts::EULER_GAMMA;
 
-/// The largest order `n` of [`expint_en`].
-const MAX_ORDER: u32 = 1000;
-
 /// The series of `E_n(x)` for `0 < x <= 1` and `n >= 1`:
 /// `(-x)^(n-1) / (n-1)! (psi(n) - ln x) - sum over k != n - 1 of (-x)^k / ((k-n+1) k!)`.
 fn expint_series<T: Float>(n: u32, x: T) -> Result<T, Error> {
@@ -126,23 +123,23 @@ pub fn expint_en<T: Float>(n: u32, x: T) -> Result<T, Error> {
             Ok(T::ONE / T::from_f64(f64::from(n - 1)))
         };
     }
-    let result = if n == 0 {
+    value(if n == 0 {
         (-x).exp() / x
     } else if x <= T::ONE {
         expint_series(n, x)?
     } else {
-        let order = T::from_f64(f64::from(n));
-        let f = continued_fraction(
-            x + order,
-            |j| {
-                let j = T::from_f64(f64::from(j));
-                (-j * (order + j - T::ONE), x + order + T::TWO * j)
-            },
-            200_000,
-        )?;
-        (-x).exp() / f
+        expint_fraction(n, x)?
+    })
+}
+
+/// The continued fraction of `E_n(x)` for `x > 1` and `n >= 1`.
+fn expint_fraction<T: Float>(n: u32, x: T) -> Result<T, Error> {
+    let order = T::from_f64(f64::from(n));
+    let term = |j| {
+        let j = T::from_f64(f64::from(j));
+        (-j * (order + j - T::ONE), x + order + T::TWO * j)
     };
-    value(result)
+    Ok((-x).exp() / continued_fraction(x + order, term, 200_000)?)
 }
 
 /// The exponential integral `E_1(x) = integral from x to infinity of exp(-t) / t dt`.
