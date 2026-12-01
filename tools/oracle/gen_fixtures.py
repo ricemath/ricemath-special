@@ -18,6 +18,7 @@ import pathlib
 import platform
 import sys
 
+
 def lint_format_constants(text):
     """Format existing Rust literals without changing their values."""
     import re

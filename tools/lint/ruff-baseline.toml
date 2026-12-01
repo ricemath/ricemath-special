@@ -1,3 +1,9 @@
 extend = "ruff.toml"
 
 [lint.extend-per-file-ignores]
+"tools/check_fixtures.py" = ["ANN201", "C901", "D103", "D400", "D415", "PERF401", "PLR0912"]
+"tools/check_specs.py" = ["ANN001", "ANN201", "C901", "D103", "D400", "D415", "E501", "PLR0912", "PLR0915"]
+"tools/lint/check_lints.py" = ["ANN001", "ANN201", "ANN202", "C901", "E501", "EM102", "FBT002", "PLR0912", "PLR0915", "S603", "S607", "TRY003"]
+"tools/oracle/formulas.py" = ["ANN001", "ANN002", "ANN201", "ANN202", "ARG001", "D103", "D205", "D401", "EM101", "FBT003", "PLR1714", "PLW0108", "TRY003"]
+"tools/oracle/gen_fixtures.py" = ["ANN001", "ANN201", "ANN202", "ANN204", "ARG001", "ARG005", "B007", "B905", "BLE001", "C408", "C901", "D101", "D103", "D107", "D205", "D401", "E402", "E501", "E731", "EM102", "FBT003", "FLY002", "ISC004", "N812", "PLC0206", "PLC0415", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLW0108", "RUF005", "RUF007", "S610", "SIM108", "TRY003"]
+"tools/oracle/mirror.py" = ["ANN001", "ANN201", "ANN202", "ANN204", "D101", "D102", "D107", "D401", "E731", "ERA001", "PLR0911"]
