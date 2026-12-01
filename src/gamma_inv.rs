@@ -96,11 +96,17 @@ fn solve<T: Float>(a: T, target: T, lower: bool) -> Result<T, Error> {
     let mut ht = hi.ln();
     let mut t = (lt + ht) * T::HALF;
     let lg = ln_gamma_core(a);
+    let mut best_x = t.exp();
+    let mut best_error = T::INFINITY;
     for _ in 0..200 {
         x = t.exp();
         let v = tail(a, x, lower)?;
         let log_v = v.ln();
         let r = signed(log_v - log_target);
+        if r.abs() < best_error {
+            best_error = r.abs();
+            best_x = x;
+        }
         if r == T::ZERO {
             return value(x);
         }
@@ -111,12 +117,32 @@ fn solve<T: Float>(a: T, target: T, lower: bool) -> Result<T, Error> {
         }
         // x times the density is the derivative with respect to ln(x).
         let derivative = (a * t - x - lg - log_v).exp();
-        let mut next = t - r / derivative;
+        let step = r / derivative;
+        if step.is_finite() && step.abs() <= four * T::EPSILON {
+            // Apply the small logarithmic correction before rounding ln(x).
+            let corrected = x * (-step).exp();
+            return value(if residual(corrected)?.abs() < best_error {
+                corrected
+            } else {
+                best_x
+            });
+        }
+        let mut next = t - step;
         if !next.is_finite() || next <= lt || next >= ht {
             next = (lt + ht) * T::HALF;
         }
         if (next - t).abs() <= four * T::EPSILON {
-            return value(next.exp());
+            let corrected = x * (-step).exp();
+            return value(
+                if corrected.is_finite()
+                    && corrected > T::ZERO
+                    && residual(corrected)?.abs() < best_error
+                {
+                    corrected
+                } else {
+                    best_x
+                },
+            );
         }
         t = next;
     }

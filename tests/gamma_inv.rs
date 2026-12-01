@@ -36,7 +36,8 @@ fn round_trips() {
             } else {
                 assert!(
                     common::close(gamma_p(a, x).unwrap(), p, 256.0),
-                    "P a={a} p={p} x={x}"
+                    "P a={a} p={p} x={x} rel={}",
+                    (gamma_p(a, x).unwrap() / p - 1.0) / f64::EPSILON
                 );
             }
             let x = gamma_q_inv(a, p).unwrap();
@@ -45,7 +46,8 @@ fn round_trips() {
             } else {
                 assert!(
                     common::close(gamma_q(a, x).unwrap(), p, 256.0),
-                    "Q a={a} q={p} x={x}"
+                    "Q a={a} q={p} x={x} rel={}",
+                    (gamma_q(a, x).unwrap() / p - 1.0) / f64::EPSILON
                 );
             }
         }
