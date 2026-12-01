@@ -2,8 +2,8 @@
 
 mod common;
 
-use ricemath_special::erf::{erf, erfc};
 use ricemath_special::Error;
+use ricemath_special::erf::{erf, erfc};
 
 #[test]
 fn replay_erf_f64() {
