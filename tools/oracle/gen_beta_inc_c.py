@@ -21,8 +21,10 @@ type DType = type[Scalar]
 
 def load(name: str) -> ModuleType:
     """Load a sibling oracle module read-only, including under isolated Python."""
-    spec = importlib.util.spec_from_file_location(name, pathlib.Path(__file__).with_name(name + ".py"))
-    assert spec is not None and spec.loader is not None
+    path = pathlib.Path(__file__).with_name(name + ".py")
+    spec = importlib.util.spec_from_file_location(name, path)
+    assert spec is not None
+    assert spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     sys.modules[name] = module
     spec.loader.exec_module(module)
@@ -37,7 +39,7 @@ helpers = load("mirror")
 def mirror(a: Scalar, b: Scalar, x: Scalar, dtype: DType) -> Scalar:
     """Mirror shared parts and complement selection; reuse gamma and Lentz helpers only."""
     t = dtype
-    if x == 0 or x == 1:
+    if x in {0, 1}:
         return t(1) - x
     if a == b and x == t(0.5):
         return t(0.5)
