@@ -66,19 +66,31 @@ fn endpoints() {
 #[test]
 fn invalid_inputs() {
     for bad in [0.0, -1.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
-        assert!(matches!(beta_inc_inv(bad, 2.0, 0.5),
-            Err(Error::InvalidInput { name: "a", .. })));
-        assert!(matches!(beta_inc_inv(2.0, bad, 0.5),
-            Err(Error::InvalidInput { name: "b", .. })));
+        assert!(matches!(
+            beta_inc_inv(bad, 2.0, 0.5),
+            Err(Error::InvalidInput { name: "a", .. })
+        ));
+        assert!(matches!(
+            beta_inc_inv(2.0, bad, 0.5),
+            Err(Error::InvalidInput { name: "b", .. })
+        ));
     }
     for bad in [-0.1, 1.1, f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
-        assert!(matches!(beta_inc_inv(2.0, 3.0, bad),
-            Err(Error::InvalidInput { name: "p", .. })));
+        assert!(matches!(
+            beta_inc_inv(2.0, 3.0, bad),
+            Err(Error::InvalidInput { name: "p", .. })
+        ));
     }
-    assert!(matches!(beta_inc_inv(0.0, 0.0, f64::NAN),
-        Err(Error::InvalidInput { name: "a", .. })));
-    assert!(matches!(beta_inc_inv(1.0, 0.0, f64::NAN),
-        Err(Error::InvalidInput { name: "b", .. })));
-    assert!(matches!(beta_inc_inv(0.0, 2.0, 0.0),
-        Err(Error::InvalidInput { name: "a", .. })));
+    assert!(matches!(
+        beta_inc_inv(0.0, 0.0, f64::NAN),
+        Err(Error::InvalidInput { name: "a", .. })
+    ));
+    assert!(matches!(
+        beta_inc_inv(1.0, 0.0, f64::NAN),
+        Err(Error::InvalidInput { name: "b", .. })
+    ));
+    assert!(matches!(
+        beta_inc_inv(0.0, 2.0, 0.0),
+        Err(Error::InvalidInput { name: "a", .. })
+    ));
 }
