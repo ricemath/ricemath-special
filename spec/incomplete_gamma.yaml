@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: incomplete_gamma
 module: incomplete_gamma
-status: planned
+status: implemented
 row: INCOMPLETE-GAMMA-P-Q
 functions: [gamma_p, gamma_q]
 signatures: |
