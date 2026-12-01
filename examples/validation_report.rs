@@ -15,6 +15,10 @@ use ricemath_special::{
     pochhammer, trigamma,
 };
 
+// The report does not compare two values: this names the one helper that it does not call, so
+// that the unchanged test module gives no dead-code warning here.
+const _: fn(f64, f64, f64) -> bool = common::close::<f64>;
+
 /// One line of the report.
 fn line(function: &str, kind: &str, r: common::Report) -> String {
     let mut s = String::new();
