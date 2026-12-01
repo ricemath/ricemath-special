@@ -18,13 +18,13 @@ fn replay<T: Float>(data: &str, expected_rows: usize) {
         );
         match *error {
             "InvalidInput_a" => {
-                assert!(matches!(actual, Err(Error::InvalidInput { name: "a", .. })))
+                assert!(matches!(actual, Err(Error::InvalidInput { name: "a", .. })));
             }
             "InvalidInput_b" => {
-                assert!(matches!(actual, Err(Error::InvalidInput { name: "b", .. })))
+                assert!(matches!(actual, Err(Error::InvalidInput { name: "b", .. })));
             }
             "InvalidInput_x" => {
-                assert!(matches!(actual, Err(Error::InvalidInput { name: "x", .. })))
+                assert!(matches!(actual, Err(Error::InvalidInput { name: "x", .. })));
             }
             "-" => {
                 let y = actual.unwrap().to_f64();
