@@ -2,8 +2,8 @@
 
 mod common;
 
-use ricemath_special::beta::{beta, ln_beta};
 use ricemath_special::Error;
+use ricemath_special::beta::{beta, ln_beta};
 
 #[test]
 fn beta_replay_f64() {
@@ -74,9 +74,15 @@ fn invalid_inputs_in_signature_order() {
     for f in [beta::<f64>, ln_beta::<f64>] {
         for bad in [0.0, -0.0, -1.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
             for b in [1.0, bad] {
-                assert!(matches!(f(bad, b), Err(Error::InvalidInput { name: "a", .. })));
+                assert!(matches!(
+                    f(bad, b),
+                    Err(Error::InvalidInput { name: "a", .. })
+                ));
             }
-            assert!(matches!(f(1.0, bad), Err(Error::InvalidInput { name: "b", .. })));
+            assert!(matches!(
+                f(1.0, bad),
+                Err(Error::InvalidInput { name: "b", .. })
+            ));
         }
     }
 }
