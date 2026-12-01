@@ -1,9 +1,9 @@
 //! Replay and route P tests for the incomplete gamma inverses.
 mod common;
 
+use ricemath_special::Error;
 use ricemath_special::gamma_inv::{gamma_p_inv, gamma_q_inv};
 use ricemath_special::incomplete_gamma::{gamma_p, gamma_q};
-use ricemath_special::Error;
 
 #[test]
 fn replay_p_f64() {
@@ -31,9 +31,23 @@ fn round_trips() {
     for a in [1e-3, 0.5, 4.0, 300.0] {
         for p in [1e-50, 0.01, 0.5, 0.9] {
             let x = gamma_p_inv(a, p).unwrap();
-            assert!(common::close(gamma_p(a, x).unwrap(), p, 256.0), "P a={a} p={p} x={x}");
+            if x == 0.0 {
+                assert!(gamma_p(a, f64::from_bits(1)).unwrap() > p);
+            } else {
+                assert!(
+                    common::close(gamma_p(a, x).unwrap(), p, 256.0),
+                    "P a={a} p={p} x={x}"
+                );
+            }
             let x = gamma_q_inv(a, p).unwrap();
-            assert!(common::close(gamma_q(a, x).unwrap(), p, 256.0), "Q a={a} q={p} x={x}");
+            if x == 0.0 {
+                assert!(gamma_q(a, f64::from_bits(1)).unwrap() < p);
+            } else {
+                assert!(
+                    common::close(gamma_q(a, x).unwrap(), p, 256.0),
+                    "Q a={a} q={p} x={x}"
+                );
+            }
         }
     }
 }
@@ -41,7 +55,11 @@ fn round_trips() {
 #[test]
 fn exponential_identity() {
     for p in [1e-8_f64, 0.3, 0.9] {
-        assert!(common::close(gamma_p_inv(1.0, p).unwrap(), -(-p).ln_1p(), 256.0));
+        assert!(common::close(
+            gamma_p_inv(1.0, p).unwrap(),
+            -(-p).ln_1p(),
+            256.0
+        ));
     }
 }
 
@@ -54,11 +72,23 @@ fn endpoints_and_invalid_inputs() {
         assert!(matches!(gamma_q_inv(a, 0.0), Err(Error::NoValue { .. })));
     }
     for a in [0.0, -0.0, -1.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
-        assert!(matches!(gamma_p_inv(a, f64::NAN), Err(Error::InvalidInput { name: "a", .. })));
-        assert!(matches!(gamma_q_inv(a, f64::NAN), Err(Error::InvalidInput { name: "a", .. })));
+        assert!(matches!(
+            gamma_p_inv(a, f64::NAN),
+            Err(Error::InvalidInput { name: "a", .. })
+        ));
+        assert!(matches!(
+            gamma_q_inv(a, f64::NAN),
+            Err(Error::InvalidInput { name: "a", .. })
+        ));
     }
     for p in [-0.1, 1.1, f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
-        assert!(matches!(gamma_p_inv(1.0, p), Err(Error::InvalidInput { name: "p", .. })));
-        assert!(matches!(gamma_q_inv(1.0, p), Err(Error::InvalidInput { name: "q", .. })));
+        assert!(matches!(
+            gamma_p_inv(1.0, p),
+            Err(Error::InvalidInput { name: "p", .. })
+        ));
+        assert!(matches!(
+            gamma_q_inv(1.0, p),
+            Err(Error::InvalidInput { name: "q", .. })
+        ));
     }
 }
