@@ -4,18 +4,23 @@ module: incomplete_gamma
 status: implemented
 row: SPECIAL-EXPONENTIAL-INTEGRALS-E1-EN
 functions: [expint_en, expint_e1]
-signatures: |
-  pub fn expint_en<T: Float>(n: u32, x: T) -> Result<T, Error>
-  pub fn expint_e1<T: Float>(x: T) -> Result<T, Error>
+signatures: "pub fn expint_en<T: Float>(n: u32, x: T) -> Result<T, Error>; pub fn expint_e1<T: Float>(x: T) -> Result<T, Error>"
 summary: "the exponential integrals E_n(x) and E_1(x): the incomplete gamma function for a <= 0"
 fixture: ../data/expint.tsv expint_en
 formula: "E_n(x) = integral from 1 to infinity of exp(-x t) / t^n dt = x^(n-1) Gamma(1-n, x); method: the power series with psi(n) - ln x for x <= 1, the continued fraction for x > 1, E_0(x) = exp(-x) / x, E_n(0) = 1 / (n - 1) for n >= 2"
 range_note: "n <= 1000 (else InvalidInput n), x finite and >= 0 (else InvalidInput x); x = 0 with n <= 1 is NoValue; data: n 0, 1, 2, 5, 20, x from 1e-6 to 100"
 citations:
-  - {source: "Definition, series, continued fraction and recurrence; no source text read", locator: missing, read: none}
-  - {source: "scipy.special (BSD-3-Clause); source not read or ported", locator: missing, read: none}
+  - source: "Definition, series, continued fraction and recurrence; scipy.special (BSD-3-Clause) reference values only; no source text read or code ported"
+    locator: missing
+    read: none
 validation:
-  - {route: O, what: "mpmath expint at 60 digits; per-row bounds and named errors", test: tests/expint.rs}
-  - {route: X, what: "scipy.special expn and exp1 in float64, the x column", test: tests/expint.rs}
-  - {route: P, what: "E_(n+1) = (exp(-x) - x E_n) / n; E_1 alias bits", test: tests/expint.rs}
+  - route: O
+    what: "mpmath expint at 60 digits; per-row bounds and named errors"
+    test: tests/expint.rs
+  - route: X
+    what: "scipy.special expn and exp1 in float64, the x column"
+    test: tests/expint.rs
+  - route: P
+    what: "E_(n+1) = (exp(-x) - x E_n) / n; E_1 alias bits"
+    test: tests/expint.rs
 types: [f32, f64]
