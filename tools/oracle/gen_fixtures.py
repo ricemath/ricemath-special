@@ -193,8 +193,8 @@ def dense_grid(name, density):
                 values = axes[i]
             above = [u for u in values if u > v]
             other = min(above) if above else max(u for u in values if u < v)
-            for j in range(1, count + 1):
-                out.append(r[:i] + (between(v, other, j / (count + 1)),) + r[i + 1:])
+            new = [between(v, other, j / (count + 1)) for j in range(1, count + 1)]
+            out.extend(r[:i] + (u,) + r[i + 1:] for u in new)
     if name in ("digamma", "trigamma"):  # the same cut as in grid()
         out = [r for r in out if r[0] > -1e3 or r[0] == math.floor(r[0])]
     return sorted(out)  # ascending, for the mono column (route P)
