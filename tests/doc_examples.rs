@@ -197,6 +197,39 @@ fn guides_have_runnable_examples() -> Result<(), Box<dyn core::error::Error>> {
     Ok(())
 }
 
+// Given README and guide pages, when links are followed, then each target file exists and the index lists each page.
+#[test]
+fn readme_and_guide_links_resolve() -> Result<(), Box<dyn core::error::Error>> {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut files = vec![(root.to_path_buf(), root.join("README.md"))];
+    for entry in std::fs::read_dir(root.join("docs/guide"))? {
+        let path = entry?.path();
+        if path.extension().is_some_and(|e| e == "md") {
+            files.push((root.join("docs/guide"), path));
+        }
+    }
+    let mut checked = 0;
+    for (base, file) in &files {
+        let text = std::fs::read_to_string(file)?;
+        for part in text.split("](").skip(1) {
+            let (target, _) = part.split_once(')').ok_or("missing link end")?;
+            if target.starts_with("http") || target.starts_with('#') {
+                continue;
+            }
+            let path = target.split('#').next().unwrap_or(target);
+            assert!(base.join(path).exists(), "{}: {target}", file.display());
+            checked += 1;
+        }
+    }
+    assert!(checked > 20);
+    let index = std::fs::read_to_string(root.join("docs/guide/index.md"))?;
+    for link in include_str!("../README.md").split("](docs/guide/").skip(1) {
+        let (name, _) = link.split_once(')').ok_or("missing link end")?;
+        assert!(index.contains(&format!("]({name})")), "index lacks {name}");
+    }
+    Ok(())
+}
+
 // Given the guide inputs, when the root API runs, then values and edge behavior match.
 #[test]
 fn compute_beta_and_gamma_ratios_block_1() -> Result<(), Error> {
