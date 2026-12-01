@@ -101,7 +101,7 @@ These are fixture results, not guarantees over the full domain; see [PLAN.md](PL
 The [specs](spec/) record these citations with `read: none`:
 
 - Mathematical definitions, series, continued fractions, recurrences and reflection formulas; locator: `missing`.
-- Milton Abramowitz and Irene A. Stegun (1964), *Handbook of Mathematical Functions*, and the NIST *Digital Library of Mathematical Functions*; locator: `missing`. No source text was read.
+- M. Abramowitz and I. A. Stegun (1964), *Handbook of Mathematical Functions*, and the NIST *Digital Library of Mathematical Functions*; locator: `missing`. No source text was read.
 - scipy.special 1.16.3 (BSD-3-Clause); locator: route X values only; source not read or ported.
 
 [PROVENANCE.md](PROVENANCE.md) records mpmath 1.3.0, numpy 2.3.5 and scipy 1.16.3 as oracle and generator dependencies, with documentation permitted.
