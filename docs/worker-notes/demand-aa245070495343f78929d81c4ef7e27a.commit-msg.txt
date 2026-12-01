@@ -1,7 +1,0 @@
-Special oracle: clear the pyright findings of the generator
-
-Types and call spelling only. The MANIFEST change is the generator's
-sha256 line. pyright and tools/gate.sh were not run: both calls need
-approval in this session.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
