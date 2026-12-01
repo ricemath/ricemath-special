@@ -66,7 +66,7 @@ fn given_one_missing_section_when_checked_then_other_sections_do_not_hide_it() {
         let docs: String = sections
             .iter()
             .filter(|&&s| s != missing)
-            .map(|s| format!("/// # {s}\n"))
+            .flat_map(|s| ["/// # ", *s, "\n"])
             .collect();
         let output = check(&format!("{docs}pub fn probe() -> Result<(), Error> {{}}"));
         assert_eq!(output.status.code(), Some(1));
