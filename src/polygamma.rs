@@ -175,6 +175,12 @@ fn trigamma_core<T: Float>(x: T) -> T {
 
 /// The order `n` derivative of digamma, `psi^(n)(x)`, for `0 <= n <= 64`.
 ///
+/// # Usage
+///
+/// Use this function for derivatives of digamma through order 64. The order,
+/// argument and returned value are dimensionless. The type of `x` selects
+/// `f32` or `f64`.
+///
 /// Orders 0 and 1 delegate to [`digamma`] and [`trigamma`], including their
 /// negative arguments. Higher orders require `x > 0`; recurrence shifts to
 /// `z >= 10 + n`, followed by eight Bernoulli asymptotic terms.
@@ -192,6 +198,10 @@ fn trigamma_core<T: Float>(x: T) -> T {
 /// let p = ricemath_special::polygamma::polygamma(2, 1.0_f64).unwrap();
 /// assert!((p + 2.404_113_806_319_188_5).abs() < 1e-14);
 /// ```
+///
+/// # See also
+///
+/// [`digamma`] and [`trigamma`] are the order-zero and order-one cases.
 pub fn polygamma<T: Float>(n: u32, x: T) -> Result<T, Error> {
     if n == 0 {
         return digamma(x);
