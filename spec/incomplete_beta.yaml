@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: incomplete_beta
 module: incomplete_beta
-status: planned
+status: implemented
 row: INCOMPLETE-BETA
 functions: [beta_inc]
 signatures: |
