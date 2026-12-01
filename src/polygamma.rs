@@ -143,3 +143,76 @@ fn trigamma_core<T: Float>(x: T) -> T {
     let asym = u + T::HALF * u * u + u * r * poly(&k::TRIGAMMA_ASYMPTOTIC, r);
     asym + s
 }
+
+/// The order `n` derivative of digamma, `psi^(n)(x)`, for `0 <= n <= 64`.
+///
+/// Orders 0 and 1 delegate to [`digamma`] and [`trigamma`], including their
+/// negative arguments. Higher orders require `x > 0`; recurrence shifts to
+/// `z >= 10 + n`, followed by eight Bernoulli asymptotic terms.
+///
+/// # Errors
+///
+/// - [`Error::InvalidInput`] `"n"`: `n > 64`, checked before `x`.
+/// - [`Error::InvalidInput`] `"x"`: nonfinite, or negative and nonintegral
+///   for `n >= 2`.
+/// - [`Error::NoValue`]: a pole or a result exceeding the finite type range.
+///
+/// # Examples
+///
+/// ```
+/// let p = ricemath_special::polygamma::polygamma(2, 1.0_f64).unwrap();
+/// assert!((p + 2.404_113_806_319_188_5).abs() < 1e-14);
+/// ```
+pub fn polygamma<T: Float>(n: u32, x: T) -> Result<T, Error> {
+    if n == 0 {
+        return digamma(x);
+    }
+    if n == 1 {
+        return trigamma(x);
+    }
+    if n > 64 {
+        return Err(Error::InvalidInput {
+            name: "n",
+            reason: "must be at most 64",
+        });
+    }
+    check_finite("x", x)?;
+    if is_pole(x) {
+        return Err(POLE);
+    }
+    if x < T::ZERO {
+        return Err(Error::InvalidInput {
+            name: "x",
+            reason: "must be greater than 0",
+        });
+    }
+    let mut steps = 0;
+    let mut sum = T::ZERO;
+    let target = T::from_f64(crate::gamma::XS + f64::from(n));
+    while x + T::from_f64(f64::from(steps)) < target {
+        let u = T::ONE / (x + T::from_f64(f64::from(steps)));
+        sum = sum + factorial_power(n, u);
+        steps += 1;
+    }
+    let u = T::ONE / (x + T::from_f64(f64::from(steps)));
+    let base = factorial_power(n - 1, u);
+    let mut asym = base + T::HALF * (base * (T::from_f64(f64::from(n)) * u));
+    let mut term = base;
+    for (j, bernoulli) in (1_u32..=8).zip(k::TRIGAMMA_ASYMPTOTIC) {
+        term =
+            term * (T::from_f64(f64::from(n + 2 * j - 2)) * u / T::from_f64(f64::from(2 * j - 1)));
+        term = term * (T::from_f64(f64::from(n + 2 * j - 1)) * u / T::from_f64(f64::from(2 * j)));
+        asym = asym + T::from_f64(bernoulli) * term;
+    }
+    let result = asym + sum;
+    value(if n % 2 == 0 { -result } else { result })
+}
+
+/// `n! u^(n+1)`, multiplying scaled factors to avoid factorial overflow.
+fn factorial_power<T: Float>(n: u32, u: T) -> T {
+    let mut product = u;
+    for j in 1..=n {
+        product = product * (T::from_f64(f64::from(j)) * u);
+    }
+    product
+}

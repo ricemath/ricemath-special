@@ -1,0 +1,26 @@
+name: polygamma_n
+module: polygamma
+status: implemented
+row: POLYGAMMA-ORDER-N
+functions: [polygamma]
+signatures: |
+  pub fn polygamma<T: Float>(n: u32, x: T) -> Result<T, Error>
+summary: "order n derivative of digamma for 2 <= n <= 64 and x > 0, delegating orders 0 and 1"
+fixture: ../data/polygamma_n.tsv polygamma
+formula: "psi^(n)(x) = psi^(n)(x+1) + (-1)^(n+1) n! / x^(n+1); asymptotic at z >= 10+n: (-1)^(n+1) [(n-1)!/z^n + n!/(2 z^(n+1)) + sum B_2k (2k+n-1)!/((2k)! z^(2k+n))], k=1..8"
+range_note: "n > 64: InvalidInput n before checking x; orders 0/1 delegate; higher orders: nonfinite x is InvalidInput x, poles are NoValue, other negative x is InvalidInput x; overflow is NoValue"
+citations:
+  - source: "The polygamma recurrence and Bernoulli asymptotic series; no source text read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Given generated mpmath psi at 60 digits and error rows, when replay_f64 and replay_f32 run, then both tables satisfy abs(y-o) <= k*eps*scale or the named error"
+    test: tests/polygamma_n.rs
+  - route: X
+    what: "Given scipy.special.polygamma in float64, when replay_f64 and replay_f32 run, then route X agrees within 1e-6 scale plus the replay bound"
+    test: tests/polygamma_n.rs
+  - route: P
+    what: "Given identities and boundaries, when identities and boundaries_and_error_precedence run, then recurrence holds within 256 eps units, psi^(2)(1) within 64 units, orders 0/1 delegate bitwise, and order limits and domain errors hold"
+    test: tests/polygamma_n.rs
+types: [f32, f64]
