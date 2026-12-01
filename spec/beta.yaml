@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: beta
 module: beta
-status: planned
+status: implemented
 row: BETA-AND-LN-BETA
 functions: [beta, ln_beta]
 signatures: |
