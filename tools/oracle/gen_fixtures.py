@@ -18,15 +18,59 @@ import pathlib
 import platform
 import sys
 
+
+def lint_format_constants(text):
+    """Format existing Rust literals without changing their values."""
+    import re
+
+    text = text.replace("B_2k are", "`B_2k` are")
+    text = text.replace("#![allow(dead_code)]", '#![expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]')
+    text = text.replace("/// The Euler-Mascheroni", "/// The Euler-Mascheroni")
+    # Only literal spellings change; exponent and sign remain intact.
+    def separate(match):
+        whole, fraction = match.group(0).split(".")
+        return whole + "." + "_".join(fraction[i:i + 3] for i in range(0, len(fraction), 3))
+
+    return re.sub(r"\b[0-9]+\.[0-9]{5,}", separate, text)
+
+
+def lint_format_only():
+    """Regenerate formatting and provenance hashes using existing oracle values."""
+    root = pathlib.Path(__file__).resolve().parents[2]
+    manifest = root / "tests/fixtures/MANIFEST"
+    lines = manifest.read_text(encoding="utf-8").splitlines()
+    # A formatting run must never bless a changed fixture.
+    for line in lines:
+        if line and not line.startswith("#"):
+            digest, _rows, rel = line.split(None, 2)
+            if rel.startswith("tests/fixtures/"):
+                actual = hashlib.sha256((root / rel).read_bytes()).hexdigest()
+                if actual != digest:
+                    raise ValueError(f"{rel}: fixture changed before formatting")
+    constants = root / "src/generated/consts.rs"
+    constants.write_text(lint_format_constants(constants.read_text(encoding="utf-8")), encoding="utf-8")
+    for i, line in enumerate(lines):
+        if line and not line.startswith("#"):
+            _digest, rows, rel = line.split(None, 2)
+            if not rel.startswith("tests/fixtures/"):
+                digest = hashlib.sha256((root / rel).read_bytes()).hexdigest()
+                lines[i] = f"{digest}  {rows}  {rel}"
+    manifest.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__" and sys.argv[1:] == ["--lint-format"]:
+    lint_format_only()
+    sys.exit(0)
+
+
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-import mpmath as mp  # noqa: E402
-import numpy as np  # noqa: E402
-import scipy  # noqa: E402
-
-import formulas as F  # noqa: E402
-from mirror import mirror  # noqa: E402
+import formulas as F
+import mpmath as mp
+import numpy as np
+import scipy
+from mirror import mirror
 
 VERSION = "1.0"
 ROOT = HERE.parent.parent
@@ -83,7 +127,7 @@ def near_mean_beta(a, b):
 
 
 def grid(name):
-    one = lambda g: [(v,) for v in g]  # noqa: E731
+    one = lambda g: [(v,) for v in g]
     if name in ("gamma", "ln_gamma", "gamma_sign"):
         return one(G_ONE)
     if name in ("digamma", "trigamma"):
@@ -202,7 +246,8 @@ def t_ln_gamma(args, o, typ):
 def sum_round(args, o, typ, scaled):
     """Method terms of beta and ln_beta. Where the method computes Gamma(a + b) (a + b below
     the case limit of the method, 170 or 34): the rounding of a + b, |(a + b) digamma(a + b)|,
-    times |o| for beta. Above it, beta is exp(ln_beta): the term |o ln|o|| of the exponential."""
+    times |o| for beta. Above it, beta is exp(ln_beta): the term |o ln|o|| of the exponential.
+    """
     a, b = F.m(args[0]), F.m(args[1])
     if float(a + b) >= RATIO_LIMIT[typ]:
         return abs(o * mp.log(abs(o))) if scaled else mp.mpf(0)
@@ -255,7 +300,7 @@ def compute(task):
             o = inv_o(name, args, x)
         else:
             o = fn.o(args)
-    except Exception as e:  # noqa: BLE001 (mpmath raises its own NoConvergence)
+    except Exception as e:
         return ("fail", f"{name} {typ} {args}: route O: {type(e).__name__} {e}")
     if o is None or abs(o) > big:
         return ("error", "NoValue")
@@ -271,7 +316,7 @@ def compute(task):
             s = inv_s(name, args, o)
         else:
             s = fn.s(args, o)
-    except Exception as e:  # noqa: BLE001
+    except Exception as e:
         return ("fail", f"{name} {typ} {args}: route S or scale: {type(e).__name__} {e}")
     if not mp.isfinite(scale):
         return ("fail", f"{name} {typ} {args}: the scale is not finite")
@@ -524,12 +569,12 @@ def write_consts(args):
         out.append(f"/// {CONST_DOCS[name]}")
         if isinstance(v, list):
             out.append(f"pub(crate) const {name}: [f64; {len(v)}] = [")
-            out += [f"    {repr(float(x))}," for x in v]
+            out += [f"    {float(x)!r}," for x in v]
             out.append("];")
         else:
-            out.append(f"pub(crate) const {name}: f64 = {repr(float(v))};")
+            out.append(f"pub(crate) const {name}: f64 = {float(v)!r};")
         out.append("")
-    (GEN / "consts.rs").write_text("\n".join(out), encoding="utf-8")
+    (GEN / "consts.rs").write_text(lint_format_constants("\n".join(out)), encoding="utf-8")
 
 
 def write_manifest(files):
@@ -547,7 +592,7 @@ def main():
     ap.add_argument("--date", required=True)
     ap.add_argument("--procs", type=int, default=6)
     args = ap.parse_args()
-    log = lambda s: print(s, file=sys.stderr)  # noqa: E731
+    log = lambda s: print(s, file=sys.stderr)
     FIX.mkdir(parents=True, exist_ok=True)
     GEN.mkdir(parents=True, exist_ok=True)
     files = []

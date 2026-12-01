@@ -19,7 +19,7 @@
 //! `crate::error::check_range("p", p, 0, 1)`. `p = 0` gives 0 and `p = 1` gives 1.
 //!
 //! Method (design point C8 of `PLAN.md`). The function calls `crate::incomplete_beta::beta_inc`
-//! (written by the row in DEPENDS_ON).
+//! (written by the row in `DEPENDS_ON`).
 //!
 //! 1. Work with the smaller tail: when `p <= 1/2` solve `I_x(a, b) = p`; else solve
 //!    `I_y(b, a) = 1 - p` for `y` and return `1 - y` (so a value of `p` near 1 keeps its
@@ -108,10 +108,10 @@ fn solve_coordinate<T: Float>(a: T, b: T, target: T, reflected: bool) -> Result<
         if residual == T::ZERO {
             return Ok(x);
         }
-        if (residual < T::ZERO) != reflected {
-            lo = x;
-        } else {
+        if (residual < T::ZERO) == reflected {
             hi = x;
+        } else {
+            lo = x;
         }
         // Scale before dividing by the density to keep tiny tails in range.
         let log_density = (a - T::ONE) * x.ln() + (b - T::ONE) * (-x).ln_1p() - lnb;

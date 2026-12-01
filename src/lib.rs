@@ -23,6 +23,7 @@
 //! assert_eq!(gamma_sign(-0.5_f32).unwrap(), -1.0);
 //! ```
 #![cfg_attr(not(feature = "std"), no_std)]
+#![forbid(unsafe_code)]
 
 mod cf;
 mod error;
@@ -57,6 +58,6 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 mod tests {
     #[test]
     fn version_is_set() {
-        assert!(!super::VERSION.is_empty());
+        assert_ne!(super::VERSION, "");
     }
 }
