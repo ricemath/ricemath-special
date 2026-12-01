@@ -1,9 +1,8 @@
 //! The gamma ratio `Gamma(a) / Gamma(b)` and the rising factorial (Pochhammer symbol)
 //! `(x)_n = Gamma(x + n) / Gamma(x)`, without overflow of the parts.
 //!
-//! Status: planned. Row `GAMMA-RATIO-AND-POCHHAMMER` writes this module and its test file
+//! Status: implemented. Row `GAMMA-RATIO-AND-POCHHAMMER` writes this module and its test file
 //! `tests/gamma_ratio.rs`, and sets `status: implemented` in the spec file named below.
-//! Nothing else is in this file yet.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes):
@@ -42,3 +41,108 @@
 //! `gamma_ratio(x + n, x)` is not a correct `pochhammer`: the rounding of `x + n` costs
 //! `|(x + n) digamma(x + n)|` units, far above the bound when `n` is small next to `x`; the
 //! fixtures have such rows.
+
+use crate::error::{Error, check_non_negative, check_positive, value};
+use crate::float::Float;
+use crate::gamma::{self, gamma_core, gamma_limit, ln_gamma_core, ln_gamma_difference, shift};
+
+/// `exp(ln Gamma(a) - ln Gamma(b))` for positive `a` and `b` of which at least one is at or
+/// above the direct-gamma limit.
+///
+/// When both arguments are in the Stirling range the difference is
+/// [`ln_gamma_difference`]: `ln_gamma_core(a) - ln_gamma_core(b)` cancels for `a ≈ b`, and
+/// `Gamma(a + 1) / Gamma(a) = a` would miss its bound. Below the Stirling threshold one
+/// logarithm is not large, so the two cores are subtracted.
+fn exp_ln_gamma_ratio<T: Float>(a: T, b: T) -> T {
+    let xs = T::from_f64(gamma::XS);
+    if a < xs || b < xs {
+        return (ln_gamma_core(a) - ln_gamma_core(b)).exp();
+    }
+    let d = if a >= b {
+        ln_gamma_difference(b, a - b)
+    } else {
+        -ln_gamma_difference(a, b - a)
+    };
+    d.exp()
+}
+
+/// The ratio of two gamma values, `Gamma(a) / Gamma(b)`.
+///
+/// For finite `a > 0` and `b > 0`, `gamma_ratio(a, b) = Gamma(a) / Gamma(b)`. The parts are
+/// not formed separately when either would overflow: below the gamma limit the ratio of the
+/// two gamma values is used, and above it the exponential of the difference of the
+/// logarithms.
+///
+/// `a` and `b` are checked in that order. Each must be finite and greater than 0.
+///
+/// # Errors
+///
+/// - [`Error::InvalidInput`] `"a"`: `a` is not finite and greater than 0.
+/// - [`Error::InvalidInput`] `"b"`: `b` is not finite and greater than 0.
+/// - [`Error::NoValue`]: the result is above the largest finite value of the type.
+///
+/// # Examples
+///
+/// ```
+/// let one = ricemath_special::gamma_ratio::gamma_ratio(2.5_f64, 2.5).unwrap();
+/// assert_eq!(one, 1.0);
+/// let v = ricemath_special::gamma_ratio::gamma_ratio(5.0_f64, 4.0).unwrap();
+/// assert!((v - 4.0).abs() <= 64.0 * f64::EPSILON * 4.0);
+/// ```
+pub fn gamma_ratio<T: Float>(a: T, b: T) -> Result<T, Error> {
+    check_positive("a", a)?;
+    check_positive("b", b)?;
+    let limit = gamma_limit::<T>() - T::TWO;
+    let r = if a < limit && b < limit {
+        gamma_core(a) / gamma_core(b)
+    } else {
+        exp_ln_gamma_ratio(a, b)
+    };
+    value(r)
+}
+
+/// The rising factorial (Pochhammer symbol) `(x)_n`.
+///
+/// For finite `x > 0` and real `n >= 0`, `(x)_n = Gamma(x + n) / Gamma(x)`. For an integer
+/// `n` this is `x (x + 1) ... (x + n - 1)`, and `(x)_0 = 1`. The value is not computed as
+/// `gamma_ratio(x + n, x)`: that sum rounds away a small `n` next to a large `x`.
+///
+/// `x` and `n` are checked in that order. `x` must be finite and greater than 0. `n` must
+/// be finite and at least 0 (`-0.0` is 0).
+///
+/// # Errors
+///
+/// - [`Error::InvalidInput`] `"x"`: `x` is not finite and greater than 0.
+/// - [`Error::InvalidInput`] `"n"`: `n` is not finite and at least 0.
+/// - [`Error::NoValue`]: the result is above the largest finite value of the type.
+///
+/// # Examples
+///
+/// ```
+/// assert_eq!(
+///     ricemath_special::gamma_ratio::pochhammer(2.5_f64, 0.0).unwrap(),
+///     1.0
+/// );
+/// let v = ricemath_special::gamma_ratio::pochhammer(3.0_f64, 4.0).unwrap();
+/// // (3)_4 = 3 * 4 * 5 * 6 = 360, within 16 units of f64::EPSILON.
+/// assert!((v - 360.0).abs() <= 16.0 * f64::EPSILON * 360.0);
+/// ```
+pub fn pochhammer<T: Float>(x: T, n: T) -> Result<T, Error> {
+    check_positive("x", x)?;
+    check_non_negative("n", n)?;
+    if n == T::ZERO {
+        return value(T::ONE);
+    }
+    let k = shift(x);
+    let w = x + n;
+    let mut p = T::ONE;
+    for i in 1..k {
+        let t = T::from_f64(f64::from(i));
+        p = p * ((x + t) / (w + t));
+    }
+    let y = x + T::from_f64(f64::from(k));
+    let v = p * ln_gamma_difference(y, n).exp();
+    // `x / w` is last: for a tiny `x` that factor underflows if it is multiplied first.
+    let r = if k > 0 { v * (x / w) } else { v };
+    value(r)
+}
