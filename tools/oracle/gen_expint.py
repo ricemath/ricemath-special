@@ -21,13 +21,10 @@ Mirror = importlib.import_module("mirror").Mirror
 POINTS = (1e-6, 0.5, 1.0, 1.5, 10.0, 100.0)
 CASES = [("expint_en", n, x) for n in (0, 1, 2, 5, 20) for x in POINTS]
 CASES += [("expint_en", 3, 0.0)] + [("expint_e1", 1, x) for x in POINTS]
-ERRORS = (
-    (1, math.nan, "InvalidInput:x"),
-    (1, math.inf, "InvalidInput:x"),
-    (1, -1.0, "InvalidInput:x"),
+ERRORS = [(1, x, "InvalidInput:x") for x in (math.nan, math.inf, -1.0)] + [
     (1001, 1.0, "InvalidInput:n"),
     (1, 0.0, "NoValue"),
-)
+]
 
 
 def mirror(n: int, x: np.floating) -> np.floating:
@@ -63,35 +60,7 @@ def mirror(n: int, x: np.floating) -> np.floating:
     raise RuntimeError(msg)
 
 
-def table(t: type[np.floating]) -> list[list[str]]:
-    """All rows of one type; a subnormal value makes no row."""
-    rows = []
-    worst = {"expint_en": 0.0, "expint_e1": 0.0}
-    for function, n, x in CASES:
-        v = t(x)
-        exact = mp.mpf(float(v))
-        # At x = 0 (n > 1) the value is 1 / (n - 1) and the second term of the scale is 0.
-        o = mp.mpf(1) / (n - 1) if v == 0 else mp.expint(n, exact)
-        if abs(o) < float(np.finfo(t).tiny):
-            continue
-        scale = abs(o) + (0 if v == 0 else abs(exact * mp.expint(n - 1, exact)))
-        peer = special.exp1(float(v)) if function == "expint_e1" else special.expn(n, float(v))
-        error = abs(mp.mpf(float(mirror(n, v))) - o) / (float(np.finfo(t).eps) * scale)
-        worst[function] = max(worst[function], float(error))
-        args = [repr(float(v)), "-"] if function == "expint_e1" else [str(n), repr(float(v))]
-        rows.append([function, *args, "-", repr(float(o)), repr(float(peer)), repr(float(scale))])
-    # k: the least power of 2 that is >= 4 times the largest error, and >= 16.
-    factor = {f: str(2 ** math.ceil(math.log2(max(16.0, 4 * e)))) for f, e in worst.items()}
-    print(f"{t.__name__}: largest mirror errors {worst}, k {factor}")
-    rows = [[*fields, factor[fields[0]]] for fields in rows]
-    return rows + [
-        ["expint_en", str(n), repr(float(t(x))), error, "-", "-", "-", "-"]
-        for n, x, error in ERRORS
-    ]
-
-
 def main() -> None:
-    """Write the two data files."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
@@ -105,9 +74,31 @@ def main() -> None:
 function\ta1\ta2\terror\to\tx\tscale\tk""".splitlines()
     out = HERE.parents[1] / "tests" / "data"
     out.mkdir(exist_ok=True)
+    mp.mp.dps = 60
     for name, t in (("expint.tsv", np.float64), ("expint_f32.tsv", np.float32)):
-        with mp.workdps(60):
-            lines = header + ["\t".join(r) for r in table(t)]
+        rows = []
+        worst = {"expint_en": 0.0, "expint_e1": 0.0}
+        for function, n, x in CASES:
+            v = t(x)
+            exact = mp.mpf(float(v))
+            # At x = 0 (n > 1) the value is 1 / (n - 1) and the second term of the scale is 0.
+            o = mp.mpf(1) / (n - 1) if v == 0 else mp.expint(n, exact)
+            if abs(o) < float(np.finfo(t).tiny):
+                continue
+            scale = abs(o) + (0 if v == 0 else abs(exact * mp.expint(n - 1, exact)))
+            peer = special.exp1(float(v)) if function == "expint_e1" else special.expn(n, float(v))
+            error = abs(mp.mpf(float(mirror(n, v))) - o) / (float(np.finfo(t).eps) * scale)
+            worst[function] = max(worst[function], float(error))
+            args = [repr(float(v)), "-"] if function == "expint_e1" else [str(n), repr(float(v))]
+            rows.append([function, *args, "-", *(repr(float(y)) for y in (o, peer, scale))])
+        # k: the least power of 2 that is >= 4 times the largest error, and >= 16.
+        factor = {f: str(2 ** math.ceil(math.log2(max(16.0, 4 * e)))) for f, e in worst.items()}
+        rows = [[*fields, factor[fields[0]]] for fields in rows]
+        rows += [
+            ["expint_en", str(n), repr(float(t(x))), error, "-", "-", "-", "-"]
+            for n, x, error in ERRORS
+        ]
+        lines = header + ["\t".join(r) for r in rows]
         (out / name).write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
