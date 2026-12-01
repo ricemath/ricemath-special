@@ -69,11 +69,13 @@ if __name__ == "__main__" and sys.argv[1:] == ["--lint-format"]:
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-import formulas as F
+import formulas
 import mpmath as mp
 import numpy as np
 import scipy  # pyright: ignore[reportMissingImports]  # only the oracle run needs it
 from mirror import mirror
+
+F: Any = formulas  # the routes have differing signatures and are called with unpacked rows
 
 VERSION = "1.0"
 ROOT = HERE.parent.parent
@@ -130,35 +132,29 @@ def near_mean_beta(a, b):
 
 
 def grid(name) -> list[tuple[float, ...]]:
-    def one(g) -> list[tuple[float, ...]]:
-        return [(v,) for v in g]
-
-    if name in ("gamma", "ln_gamma", "gamma_sign"):
-        return one(G_ONE)
-    if name in ("digamma", "trigamma"):
-        # mpmath's psi at a large negative non-integer x takes minutes: those x are left out
-        return one([v for v in G_ONE if v > -1e3 or v == math.floor(v)])
-    if name in ("beta", "ln_beta", "gamma_ratio"):
-        return [*[(a, b) for a in G_PAIR for b in G_PAIR], *PAIR_EXTRA]
-    if name == "pochhammer":
-        return [(x, n) for x in POCH_X for n in POCH_N]
-    if name in ("erf", "erfc", "erfcx", "dawson"):
-        return one(G_ERF)
-    if name == "erf_inv":
-        return one(G_ERF_INV)
-    if name == "erfc_inv":
-        return one(G_ERFC_INV)
-    if name in ("gamma_p", "gamma_q"):
-        return [(a, x) for a in INC_A for x in sorted(set(INC_X + near_mean_gamma(a)))]
-    if name in ("gamma_p_inv", "gamma_q_inv"):
-        # a >= 1e5: one oracle root takes more than 10 s; those a are left out
-        return [(a, p) for a in INC_A if a < 1e5 for p in INV_P]
-    if name == "beta_inc":
-        return [(a, b, x) for a in BETA_AB for b in BETA_AB
-                for x in sorted(set(BETA_X + near_mean_beta(a, b)))]
-    if name == "beta_inc_inv":
-        return [(a, b, p) for a in BETA_INV_AB for b in BETA_INV_AB for p in BETA_INV_P]
-    raise KeyError(name)
+    # mpmath's psi at a large negative non-integer x takes minutes: those x are left out
+    psi = [(v,) for v in G_ONE if v > -1e3 or v == math.floor(v)]
+    gam = [(v,) for v in G_ONE]
+    pair = [*[(a, b) for a in G_PAIR for b in G_PAIR], *PAIR_EXTRA]
+    erf = [(v,) for v in G_ERF]
+    inc = [(a, x) for a in INC_A for x in sorted(set(INC_X + near_mean_gamma(a)))]
+    # a >= 1e5: one oracle root takes more than 10 s; those a are left out
+    inc_inv = [(a, p) for a in INC_A if a < 1e5 for p in INV_P]
+    grids: dict[str, list[tuple[float, ...]]] = {
+        "gamma": gam, "ln_gamma": gam, "gamma_sign": gam,
+        "digamma": psi, "trigamma": psi,
+        "beta": pair, "ln_beta": pair, "gamma_ratio": pair,
+        "pochhammer": [(x, n) for x in POCH_X for n in POCH_N],
+        "erf": erf, "erfc": erf, "erfcx": erf, "dawson": erf,
+        "erf_inv": [(v,) for v in G_ERF_INV],
+        "erfc_inv": [(v,) for v in G_ERFC_INV],
+        "gamma_p": inc, "gamma_q": inc,
+        "gamma_p_inv": inc_inv, "gamma_q_inv": inc_inv,
+        "beta_inc": [(a, b, x) for a in BETA_AB for b in BETA_AB
+                     for x in sorted(set(BETA_X + near_mean_beta(a, b)))],
+        "beta_inc_inv": [(a, b, p) for a in BETA_INV_AB for b in BETA_INV_AB for p in BETA_INV_P],
+    }
+    return grids[name]
 
 
 def between(lo, hi, t):
@@ -221,11 +217,7 @@ class Routes(TypedDict):
     c: Any
 
 
-def one(o, s, c) -> Routes:
-    return Routes(o=lambda a: o(*a), s=lambda a, ov: s(*a), c=lambda a, ov: c(*a, ov))
-
-
-def two(o, s, c) -> Routes:
+def routes(o, s, c) -> Routes:
     return Routes(o=lambda a: o(*a), s=lambda a, ov: s(*a), c=lambda a, ov: c(*a, ov))
 
 
