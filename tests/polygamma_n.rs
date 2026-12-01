@@ -42,17 +42,14 @@ fn replay<T: Float>(data: &str) {
     }
     assert_eq!(rows, 30);
 }
-
 #[test]
 fn replay_f64() {
     replay::<f64>(include_str!("data/polygamma_n.tsv"));
 }
-
 #[test]
 fn replay_f32() {
     replay::<f32>(include_str!("data/polygamma_n_f32.tsv"));
 }
-
 fn recurrence<T: Float>() {
     for (n, name) in [(0, "digamma"), (1, "trigamma")] {
         let report = common::replay::<T, _>(name, |a| polygamma(n, a[0]));
@@ -83,13 +80,11 @@ fn recurrence<T: Float>() {
         64.0
     ));
 }
-
 #[test]
 fn identities() {
     recurrence::<f64>();
     recurrence::<f32>();
 }
-
 #[test]
 fn boundaries_and_error_precedence() {
     assert!(matches!(
