@@ -1,9 +1,8 @@
 //! The inverse error function `erf_inv(p)` and the inverse complementary error function
 //! `erfc_inv(q)`.
 //!
-//! Status: planned. Row `INVERSE-ERF-AND-ERFC` writes this module and its test file
+//! Status: implemented. Row `INVERSE-ERF-AND-ERFC` writes this module and its test file
 //! `tests/erf_inv.rs`, and sets `status: implemented` in the spec file named below.
-//! Nothing else is in this file yet.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes):
@@ -37,3 +36,216 @@
 //!
 //! The fixture bound of an inverse is `256 eps scale` with the scale of the fixture header:
 //! the condition of the root plus the error of the forward function over its slope.
+
+use crate::erf::erf;
+use crate::erfcx::erfcx;
+use crate::error::{Error, check_range, value};
+use crate::float::Float;
+
+/// Newton steps before [`Error::NoConvergence`].
+const MAX_STEPS: u32 = 100;
+
+/// The inverse is infinite at `p = ±1` and at `q = 0` or `q = 2`.
+const INFINITE_INVERSE: Error = Error::NoValue {
+    reason: "the inverse is infinite at the end of the domain",
+};
+
+fn no_convergence() -> Error {
+    Error::NoConvergence {
+        reason: "inverse root",
+    }
+}
+
+/// `exp(ln q + x^2)`. When `q exp(x^2)` is finite it is that value: `ln q + x^2` cancels
+/// for a small `q`, and `q exp(x^2)` is the product the forward `erfc` inverts. When the
+/// product overflows, the sum in the exponent is used instead, as the module doc states.
+fn exp_ln_q_x2<T: Float>(q: T, ln_q: T, x: T) -> T {
+    let a = x * x;
+    let by_product = q * a.exp();
+    if by_product.is_finite() {
+        by_product
+    } else {
+        (ln_q + a).exp()
+    }
+}
+
+/// One sample of `g` and `g'` for `erfc(x) = q`, `x > 0` (module doc, step 2).
+fn erfc_tail<T: Float>(q: T, ln_q: T, x: T) -> Result<(T, T), Error> {
+    let ex = erfcx(x)?;
+    let e = exp_ln_q_x2(q, ln_q, x);
+    let g = ex - e;
+    // g'(x) = 2 x erfcx(x) - 2/sqrt(pi) - 2 x exp(ln q + x^2) = 2 x g - 2/sqrt(pi).
+    let gp = T::TWO * x * g - T::FRAC_2_SQRT_PI;
+    Ok((g, gp))
+}
+
+/// Root of `sample` on `(lo, hi)`. `rising` is true when the function increases.
+///
+/// The bracket shrinks at every finite sample. A Newton step that leaves the bracket, or
+/// a derivative that is not finite and nonzero, is replaced by the midpoint.
+fn newton_solve<T, F>(
+    mut lo: T,
+    mut hi: T,
+    mut x: T,
+    rising: bool,
+    mut sample: F,
+) -> Result<T, Error>
+where
+    T: Float,
+    F: FnMut(T) -> Result<(T, T), Error>,
+{
+    let limit = T::from_f64(4.0) * T::EPSILON;
+    for _ in 0..MAX_STEPS {
+        if !x.is_finite() || !(lo < x && x < hi) {
+            return Err(no_convergence());
+        }
+        let (y, yp) = sample(x)?;
+        if y == T::ZERO {
+            return value(x);
+        }
+        let mut next = T::NAN;
+        if y.is_finite() {
+            if (y > T::ZERO) == rising {
+                hi = x;
+            } else {
+                lo = x;
+            }
+            if yp.is_finite() && yp != T::ZERO {
+                let trial = x + (-y / yp);
+                if trial == x || (trial.is_finite() && trial > lo && trial < hi) {
+                    next = trial;
+                }
+            }
+        }
+        if !next.is_finite() {
+            next = (lo + hi) * T::HALF;
+            if !(next > lo && next < hi) {
+                return if y.is_finite() {
+                    value(x)
+                } else {
+                    Err(no_convergence())
+                };
+            }
+        }
+        let delta = (next - x).abs();
+        x = next;
+        if delta <= limit * x.abs() {
+            return value(x);
+        }
+    }
+    Err(no_convergence())
+}
+
+/// Solve `erf(x) = p` for `p` in `(0, 1/2]`. The root lies in `(0, 1)`.
+fn solve_erf<T: Float>(p: T) -> Result<T, Error> {
+    let x0 = p / T::FRAC_2_SQRT_PI;
+    newton_solve(T::ZERO, T::ONE, x0, true, |x| {
+        let y = erf(x)? - p;
+        let yp = T::FRAC_2_SQRT_PI * (-(x * x)).exp();
+        Ok((y, yp))
+    })
+}
+
+/// Solve `erfc(x) = q` for `q` in `(0, 1/2)`. The bracket is `[0, 2 sqrt(-ln q) + 1]`.
+fn solve_erfc<T: Float>(q: T) -> Result<T, Error> {
+    let ln_q = q.ln();
+    let s = (-ln_q).sqrt();
+    let hi = T::TWO * s + T::ONE;
+    newton_solve(T::ZERO, hi, s, false, |x| erfc_tail(q, ln_q, x))
+}
+
+/// The inverse error function `erf_inv(p)`, the `x` with `erf(x) = p`.
+///
+/// `erf_inv` is odd, and `erf_inv(0) = 0`. For `|p| <= 1/2` the value is the Newton root
+/// of `erf(x) = |p|` on `[0, 1]`. For `|p| > 1/2` it is `sign(p) * erfc_inv(1 - |p|)`.
+///
+/// # Errors
+///
+/// - [`Error::InvalidInput`] `"p"`: `p` is NaN, infinite, or outside `[-1, 1]`.
+/// - [`Error::NoValue`]: `p` is `-1` or `1` (the inverse is infinite).
+/// - [`Error::NoConvergence`]: the bracketed Newton iteration did not stop within 100 steps.
+///
+/// # Examples
+///
+/// ```
+/// assert_eq!(ricemath_special::erf_inv::erf_inv(0.0_f64).unwrap(), 0.0);
+/// let p = 0.5_f64;
+/// let x = ricemath_special::erf_inv::erf_inv(p).unwrap();
+/// let back = ricemath_special::erf::erf(x).unwrap();
+/// assert!((back - p).abs() <= 64.0 * f64::EPSILON);
+/// ```
+pub fn erf_inv<T: Float>(p: T) -> Result<T, Error> {
+    check_range("p", p, -T::ONE, T::ONE)?;
+    if p == T::ONE || p == -T::ONE {
+        return Err(INFINITE_INVERSE);
+    }
+    if p == T::ZERO {
+        return value(T::ZERO);
+    }
+    if p < T::ZERO {
+        return value(-erf_inv(-p)?);
+    }
+    if p <= T::HALF {
+        return solve_erf(p);
+    }
+    // `|p| > 1/2` and `p > 0`: `1 - p` is exact, and it is below `1/2`.
+    erfc_inv(T::ONE - p)
+}
+
+/// The inverse complementary error function `erfc_inv(q)`, the `x` with `erfc(x) = q`.
+///
+/// `erfc_inv(1) = 0`. For `q > 1` the value is `-erfc_inv(2 - q)`. For `1/2 <= q <= 1` it
+/// is `erf_inv(1 - q)`. For `q < 1/2` it is the Newton root of
+/// `erfcx(x) - exp(ln q + x^2) = 0` on `[0, 2 sqrt(-ln q) + 1]`.
+///
+/// # Errors
+///
+/// - [`Error::InvalidInput`] `"q"`: `q` is NaN, infinite, or outside `[0, 2]`.
+/// - [`Error::NoValue`]: `q` is `0` or `2` (the inverse is infinite).
+/// - [`Error::NoConvergence`]: the bracketed Newton iteration did not stop within 100 steps.
+///
+/// # Examples
+///
+/// ```
+/// assert_eq!(ricemath_special::erf_inv::erfc_inv(1.0_f64).unwrap(), 0.0);
+/// let q = 0.5_f64;
+/// let x = ricemath_special::erf_inv::erfc_inv(q).unwrap();
+/// assert_eq!(x, ricemath_special::erf_inv::erf_inv(q).unwrap());
+/// let back = ricemath_special::erf::erfc(x).unwrap();
+/// assert!((back - q).abs() <= 64.0 * f64::EPSILON);
+/// ```
+pub fn erfc_inv<T: Float>(q: T) -> Result<T, Error> {
+    check_range("q", q, T::ZERO, T::TWO)?;
+    if q == T::ZERO || q == T::TWO {
+        return Err(INFINITE_INVERSE);
+    }
+    if q == T::ONE {
+        return value(T::ZERO);
+    }
+    if q > T::ONE {
+        return value(-erfc_inv(T::TWO - q)?);
+    }
+    if q >= T::HALF {
+        // `1 - q` is exact on `[1/2, 1]`.
+        return erf_inv(T::ONE - q);
+    }
+    solve_erfc(q)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::newton_solve;
+    use crate::float::Float;
+
+    #[test]
+    fn newton_finds_a_rising_root_and_bisects_a_wild_step() {
+        // x^2 = 1/4 on [0, 1]. The derivative is honest, so the step stays in the bracket.
+        let root = newton_solve(0.0_f64, 1.0, 0.2, true, |x| Ok((x * x - 0.25, 2.0 * x))).unwrap();
+        assert!(Float::abs(root - 0.5) <= 4.0 * f64::EPSILON);
+        let root = newton_solve(0.0_f32, 1.0, 0.3, true, |x| Ok((x * x - 0.25, 2.0 * x))).unwrap();
+        assert!(Float::abs(root - 0.5_f32) <= 4.0 * f32::EPSILON);
+        // A tiny derivative throws the Newton step out of [0, 1]; the midpoint replaces it.
+        let root = newton_solve(0.0_f64, 1.0, 0.2, true, |x| Ok((x - 0.3, 1.0e-12))).unwrap();
+        assert!(Float::abs(root - 0.3) <= 4.0 * f64::EPSILON * 0.3);
+    }
+}
