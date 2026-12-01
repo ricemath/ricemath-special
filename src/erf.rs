@@ -142,6 +142,11 @@ mod tests {
     use super::{cfx, series};
     use crate::float::Float;
 
+    /// `1 / sqrt(pi)`, the first term of the `erfcx` asymptotic series, in the type `T`.
+    fn inv_sqrt_pi<T: Float>() -> T {
+        T::FRAC_2_SQRT_PI * T::HALF
+    }
+
     #[test]
     fn series_is_zero_at_zero_and_odd() {
         assert_eq!(series(0.0_f64), 0.0);
@@ -157,27 +162,26 @@ mod tests {
     fn series_at_one_lies_between_zero_and_the_leading_factor() {
         let y = series(1.0_f64);
         assert!(y > Float::ZERO);
-        assert!(y < Float::FRAC_2_SQRT_PI);
+        assert!(y < <f64 as Float>::FRAC_2_SQRT_PI);
         let y = series(1.0_f32);
         assert!(y > Float::ZERO);
-        assert!(y < Float::FRAC_2_SQRT_PI);
+        assert!(y < <f32 as Float>::FRAC_2_SQRT_PI);
     }
 
     #[test]
     fn cfx_at_one_converges_and_stays_below_the_first_asymptotic_term() {
         // erfcx(x) < 1 / (x sqrt(pi)) for x > 0. At x = 1 the fraction needs about 190 terms.
         let v = cfx(1.0_f64).unwrap();
-        let tail = Float::FRAC_2_SQRT_PI * Float::HALF;
         assert!(v > Float::ZERO);
-        assert!(v < tail);
+        assert!(v < inv_sqrt_pi::<f64>());
         let x = 6.0_f64;
         let v = cfx(x).unwrap();
-        let tail = Float::FRAC_2_SQRT_PI * Float::HALF / x;
+        let tail = inv_sqrt_pi::<f64>() / x;
         assert!(v > Float::ZERO);
         assert!(Float::abs(tail - v) <= tail / (x * x));
         let x = 5.0_f32;
         let v = cfx(x).unwrap();
-        let tail = Float::FRAC_2_SQRT_PI * Float::HALF / x;
+        let tail = inv_sqrt_pi::<f32>() / x;
         assert!(v > Float::ZERO);
         assert!(v < tail);
     }
