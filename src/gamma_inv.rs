@@ -48,7 +48,7 @@ fn tail<T: Float>(a: T, x: T, lower: bool) -> Result<T, Error> {
     Ok(if lower { p } else { q })
 }
 
-fn solve<T: Float>(a: T, target: T, lower: bool) -> Result<T, Error> {
+fn solve<T: Float>(a: T, target: T, lower: bool, min_x: T) -> Result<T, Error> {
     let four = T::from_f64(4.0);
     let log_target = target.ln();
     let signed = |v: T| if lower { v } else { -v };
@@ -75,12 +75,16 @@ fn solve<T: Float>(a: T, target: T, lower: bool) -> Result<T, Error> {
             }
             lo = hi;
         } else {
-            lo = lo / four;
-            if lo == T::ZERO {
-                // The root lies below the positive representable range.
+            lo = (lo / four).max(min_x);
+            let r_lo = residual(lo)?;
+            if lo == min_x && r_lo > T::ZERO {
+                // Check the destination type's smallest subnormal before rounding.
                 return Ok(T::ZERO);
             }
-            if residual(lo)? <= T::ZERO {
+            if r_lo == T::ZERO {
+                return value(lo);
+            }
+            if r_lo < T::ZERO {
                 bracketed = true;
                 break;
             }
@@ -168,7 +172,13 @@ fn inverse<T: Float>(a: T, probability: T, lower: bool) -> Result<T, Error> {
         (T::ONE - probability, !lower)
     };
     // The f32 inputs are exact in f64; retain precision through the root iteration.
-    value(T::from_f64(solve(a.to_f64(), target.to_f64(), lower)?))
+    let min_x = (T::MIN_POSITIVE * T::EPSILON).to_f64();
+    value(T::from_f64(solve(
+        a.to_f64(),
+        target.to_f64(),
+        lower,
+        min_x,
+    )?))
 }
 
 /// The inverse in `x` of `P(a, x)`: `P(a, gamma_p_inv(a, p)) = p`.
