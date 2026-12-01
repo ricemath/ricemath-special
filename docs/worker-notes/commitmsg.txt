@@ -1,0 +1,8 @@
+SPECIAL-DOCS-HOW-TO-GUIDES-PART-2-AND-INDEX: guide index and link test
+
+All five README task groups already had pages from part 1, so no new
+task page was needed and no pages remain to write. Add docs/guide/index.md
+with a page list and a "Which function do I need?" map, and a test that
+checks every README and guide link and that the index lists each page.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
