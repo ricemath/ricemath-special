@@ -16,7 +16,8 @@ let log_magnitude = ln_gamma(x)?;
 let sign = gamma_sign(x)?;
 println!("x={x}, gamma={value}, ln|gamma|={log_magnitude}, sign={sign}");
 println!("digamma={}, trigamma={}", digamma(x)?, trigamma(x)?);
-assert!(value < 0.0 && sign == -1.0);
+assert!(value < 0.0);
+assert_eq!(sign, -1.0);
 assert!(matches!(gamma(0.0_f64), Err(Error::NoValue { .. })));
 Ok::<(), Error>(())
 ```
