@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: gamma_ratio
 module: gamma_ratio
-status: planned
+status: implemented
 row: GAMMA-RATIO-AND-POCHHAMMER
 functions: [gamma_ratio, pochhammer]
 signatures: |

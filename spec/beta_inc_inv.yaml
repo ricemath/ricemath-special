@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: beta_inc_inv
 module: beta_inc_inv
-status: planned
+status: implemented
 row: INVERSE-INCOMPLETE-BETA
 functions: [beta_inc_inv]
 signatures: |
