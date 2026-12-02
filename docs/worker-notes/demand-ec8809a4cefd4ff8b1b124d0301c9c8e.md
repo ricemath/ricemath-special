@@ -6,3 +6,4 @@ Header confirms 21 numeric functions (42 precision variants); wrote table-driven
 Confirmed tests fail before wrappers with undefined exported functions; implemented all 42 wrappers with per-call detail and encoded argument mapping; building static C library and running race tests.
 Race tests passed in 1.157s; equal bits f64 3328/3738 and f32 2597/2789, all oracle bounds satisfied. Lint passed with zero issues; recorded four one-iteration benchmarks in docs/go.md; running full gate next.
 First gate launch used sh and stopped before checks because pipefail requires Bash; relaunched unchanged gate with bash and writable temporary lint cache.
+Gate passed fixture integrity, specs, formatting, Rust clippy, all lint stages; now running Rust tests. Product implementation is 636 Go lines, within the 800-line allowance.
