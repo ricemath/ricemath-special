@@ -1,3 +1,4 @@
 Implement the three normal quantile APIs in erf_inv using existing inverse error functions and a bracketed log-tail solver.
 Add independent generated mpmath/scipy data and Rust replay/property tests first.
 Keep changes within the named task files and this required work record; run focused tests and the project gate.
+Read the project rules and existing inverse solver; CodeGraph has no indexed source entries, so direct source reads were required.
