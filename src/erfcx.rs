@@ -3,7 +3,7 @@
 //!
 //! Status: implemented. Row `ERFCX-AND-DAWSON` writes this module and its test file
 //! `tests/erfcx.rs`, and sets `status: implemented` in the spec files named below.
-//! Nothing else is in this file yet.
+//! Also provides `erfi`, `ln_erfc`, `normal_cdf` and `ln_normal_cdf` (see `spec/erfi_normal.yaml`).
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes):
@@ -203,7 +203,78 @@ pub fn dawson<T: Float>(x: T) -> Result<T, Error> {
     };
     Ok(y)
 }
-
+/// The imaginary error function, real on real inputs.
+/// # Usage
+/// Computes `2 exp(x^2) dawson(x) / sqrt(pi)` for finite `x`.
+/// # Errors
+/// NaN or infinity gives [`Error::InvalidInput`] `"x"`; overflow gives [`Error::NoValue`].
+/// # Examples
+/// ```
+/// assert_eq!(ricemath_special::erfcx::erfi(0.0_f64).unwrap(), 0.0);
+/// ```
+/// # See also
+/// [`dawson`], [`crate::erf::erf`].
+pub fn erfi<T: Float>(x: T) -> Result<T, Error> {
+    check_finite("x", x)?;
+    // Split the exponential to avoid overflow before multiplying by the small Dawson value.
+    let half_exp = (x * x * T::HALF).exp();
+    value(((T::FRAC_2_SQRT_PI * dawson(x)?) * half_exp) * half_exp)
+}
+/// Natural logarithm of the complementary error function, without tail underflow.
+/// # Usage
+/// Uses `ln_1p(-erf(x))` below 0.5 and `ln(erfcx(x)) - x^2` otherwise.
+/// # Errors
+/// NaN/-inf gives [`Error::InvalidInput`] `"x"`; +inf or overflow gives [`Error::NoValue`].
+/// The continued fraction can give [`Error::NoConvergence`].
+/// # Examples
+/// ```
+/// assert!(ricemath_special::erfcx::ln_erfc(40.0_f64).unwrap().is_finite());
+/// ```
+/// # See also
+/// [`erfcx`], [`crate::erf::erfc`].
+pub fn ln_erfc<T: Float>(x: T) -> Result<T, Error> {
+    if x == T::INFINITY {
+        return value(-T::INFINITY);
+    }
+    check_finite("x", x)?;
+    value(if x < T::HALF {
+        (-crate::erf::erf(x)?).ln_1p()
+    } else {
+        erfcx(x)?.ln() - x * x
+    })
+}
+/// Standard normal cumulative distribution function.
+/// # Usage
+/// Computes `erfc(-x / sqrt(2)) / 2` for finite `x`; far tails can round to zero or one.
+/// # Errors
+/// NaN or infinity gives [`Error::InvalidInput`] `"x"`.
+/// The continued fraction can give [`Error::NoConvergence`].
+/// # Examples
+/// ```
+/// assert_eq!(ricemath_special::erfcx::normal_cdf(0.0_f64).unwrap(), 0.5);
+/// ```
+/// # See also
+/// [`ln_normal_cdf`], [`crate::erf::erfc`].
+pub fn normal_cdf<T: Float>(x: T) -> Result<T, Error> {
+    check_finite("x", x)?;
+    Ok(crate::erf::erfc(-x / T::TWO.sqrt())? * T::HALF)
+}
+/// Natural logarithm of the standard normal cumulative distribution function.
+/// # Usage
+/// Computes `ln_erfc(-x / sqrt(2)) - ln(2)` without tail underflow, for finite `x`.
+/// # Errors
+/// NaN or infinity gives [`Error::InvalidInput`] `"x"`.
+/// An unrepresentable result gives [`Error::NoValue`]; iteration can give [`Error::NoConvergence`].
+/// # Examples
+/// ```
+/// assert!(ricemath_special::erfcx::ln_normal_cdf(-40.0_f64).unwrap() < -800.0);
+/// ```
+/// # See also
+/// [`normal_cdf`], [`ln_erfc`].
+pub fn ln_normal_cdf<T: Float>(x: T) -> Result<T, Error> {
+    check_finite("x", x)?;
+    value(ln_erfc(-x / T::TWO.sqrt())? - T::TWO.ln())
+}
 #[cfg(test)]
 mod tests {
     use super::{cfx, series};
