@@ -77,30 +77,24 @@ func replayExtra[T Float](t *testing.T, name string, rows int, functions map[str
 	file := "../tests/data/" + name + choose(is32[T](), "_f32", "") + ".tsv"
 	table, err := fixture.Read(file)
 	require(t, err == nil, err)
-	r := report{}
+	require(t, len(table.Rows) == rows, "row count", file)
+	r := report{rows: rows}
 	for _, row := range table.Rows {
-		col := func(key string) string { return row[table.Col(key)] }
-		f, ok := functions[col("function")]
-		require(t, ok, col("function"))
-		r.rows++
-		y, err := f(T(num(col("a1"))))
-		if col("error") != "-" {
+		y, err := functions[row[0]](T(num(row[1])))
+		if row[2] != "-" {
 			r.errorRows++
-			require(t, expectedError(col("error"), err), row, err)
+			require(t, expectedError(row[2], err), row, err)
 			continue
 		}
 		require(t, err == nil, row, err)
-		unit := eps[T]() * num(col("scale"))
-		kx := num(col("k"))
-		if table.Col("kx") >= 0 {
-			kx = num(col("kx"))
+		unit, kx := eps[T]()*num(row[5]), num(row[6])
+		if len(row) == 8 {
+			kx = num(row[7])
 		}
-		require(t, math.Abs(float64(y)-num(col("o"))) <= num(col("k"))*unit, "O", row, y)
-		require(t, math.Abs(float64(y)-num(col("x"))) <= kx*unit, "X", row, y)
+		require(t, math.Abs(float64(y)-num(row[3])) <= num(row[6])*unit && math.Abs(float64(y)-num(row[4])) <= kx*unit, "O/X", row, y)
 		r.xRows++
 	}
 	t.Logf("%s: %+v", file, r)
-	require(t, r.rows == rows, r)
 }
 
 func each[T Float](t *testing.T, inputs []T, property func(T)) {
