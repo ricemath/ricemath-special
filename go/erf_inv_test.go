@@ -42,6 +42,11 @@ func testInverses[T Float](t *testing.T) {
 		require(t, close(evaluated(t, ErfcInv[T], 2-q), -evaluated(t, ErfcInv[T], q), 16), q)
 	}
 	require(t, evaluated(t, ErfInv[T], 0) == 0 && evaluated(t, ErfcInv[T], 1) == 0, "zeros")
+	testNormalProperties[T](t)
+}
+
+func testNormalProperties[T Float](t *testing.T) {
+	t.Helper()
 	previous := T(math.Inf(-1))
 	for _, v := range []float64{1e-30, 1e-6, .1, .25, .5, .75, .99} {
 		p := T(v)

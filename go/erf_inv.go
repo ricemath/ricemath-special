@@ -11,7 +11,7 @@ func infiniteInverse() error {
 func inverseConvergence() error { return &NoConvergenceError{Reason: "inverse root"} }
 func newtonSolve[T Float](lo, hi, x T, rising bool, sample func(T) (T, T, error)) (T, error) {
 	for step := 0; step < 100; step++ {
-		if !(isFinite(x) && lo < x && x < hi) {
+		if !isFinite(x) || lo >= x || x >= hi {
 			return 0, inverseConvergence()
 		}
 		y, yp, err := sample(x)
@@ -37,7 +37,7 @@ func newtonSolve[T Float](lo, hi, x T, rising bool, sample func(T) (T, T, error)
 		}
 		if !isFinite(next) {
 			next = (lo + hi) * .5
-			if !(next > lo && next < hi) {
+			if next <= lo || next >= hi {
 				if isFinite(y) {
 					return value(x)
 				}
@@ -59,7 +59,7 @@ func solveErf[T Float](p T) (T, error) {
 }
 
 func solveErfc[T Float](q T) (T, error) {
-	logQ := ln(q)
+	logQ := tailLog(q)
 	s := sqrt(-logQ)
 	return newtonSolve(T(0), T(2*s)+1, s, false, func(x T) (T, T, error) {
 		e, err := Erfcx(x)
@@ -173,4 +173,13 @@ func LnNormalQuantile[T Float](lnP T) (T, error) {
 		slope := exp(T(-T(x*.5)*x) - T(ln(T(2)*fromF64[T](math.Pi))*.5) - logCDF)
 		return logCDF - lnP, slope, nil
 	})
+}
+
+// Normalize subnormals before Go's logarithm, which can lose their exponent.
+func tailLog[T Float](q T) T {
+	if q > 0 && q < minPositive[T]() {
+		fraction, exponent := math.Frexp(float64(q))
+		return fromF64[T](math.Log(fraction) + float64(exponent)*math.Ln2)
+	}
+	return ln(q)
 }

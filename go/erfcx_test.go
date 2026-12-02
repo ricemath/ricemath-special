@@ -30,7 +30,7 @@ func testScaled[T Float](t *testing.T) {
 		require(t, evaluated(t, Dawson[T], -x) == -evaluated(t, Dawson[T], x), x)
 	}
 	x := T(1e4)
-	require(t, abs(x*evaluated(t, Erfcx[T], x)*fromF64[T](math.SqrtPi)-1) < 1e-7, "erfcx tail")
+	require(t, abs(x*evaluated(t, Erfcx[T], x)*fromF64[T](math.SqrtPi)-1) < choose(is32[T](), T(4)*epsilon[T](), T(1e-8)), "erfcx tail")
 	require(t, abs(2*x*evaluated(t, Dawson[T], x)-1) < 1e-7, "dawson tail")
 	require(t, evaluated(t, Erfcx[T], 0) == 1 && evaluated(t, Dawson[T], 0) == 0, "zeros")
 	_, err := Erfcx(T(-30))
@@ -43,6 +43,11 @@ func testScaled[T Float](t *testing.T) {
 			require(t, errors.As(err, &input) && input.Name == "x" && input.Reason == rFinite, err)
 		}
 	}
+	testScaledProperties[T](t)
+}
+
+func testScaledProperties[T Float](t *testing.T) {
+	t.Helper()
 	require(t, series(T(0)) == 0, "series zero")
 	for _, v := range []float64{.25, .5, 1} {
 		x := T(v)
