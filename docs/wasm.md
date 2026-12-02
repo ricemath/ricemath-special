@@ -8,7 +8,7 @@ Each module instance serves one thread, allocates its argument and result lists,
 | Part | Content | Status |
 |---|---|---|
 | 1 | Crate wasm/: call exports for all 21 functions | done |
-| 2 | JavaScript wrapper wasm/js/ with types | planned |
+| 2 | JavaScript wrapper wasm/js/ with types | done |
 | 3 | Gate step: build, types check, fixture replay under Node with equal bits | planned |
 | 4 | Document, Node example, README | planned |
 
@@ -64,3 +64,63 @@ A bad call has an empty field and its explanation in reason; core errors preserv
 | 18 | ln_gamma | x |
 | 19 | pochhammer | x, n |
 | 20 | trigamma | x |
+
+
+## JavaScript wrapper
+
+`wasm/js/special.js` is an ES module for Node 22 and browsers, with declarations in `special.d.ts`.
+Its exports are `KIND` (the frozen error kind constants), `SpecialError`, and `load`.
+The private package has no dependencies and contains no `.wasm` file.
+
+`await load(source)` accepts an `ArrayBuffer`, a typed array, or a compiled `WebAssembly.Module`.
+It instantiates with no imports and returns exactly `version`, `exports` (the raw module exports),
+`functionNames` (the frozen list read from the module), `f64`, and `f32`.
+Each instance serves one thread. The wrapper finds function numbers from the module's names.
+
+Both `f64` and `f32` have the following 22 members. Arguments follow the Rust signatures.
+Named methods return a JavaScript number; `call` accepts the module's snake_case function name
+and an array of numbers, returning a new `Float64Array` copy that survives subsequent calls and memory growth.
+
+| Member | Arguments | Result |
+|---|---|---|
+| `call` | name, args | Float64Array of results |
+| `beta` | a, b | Beta(a, b) |
+| `betaInc` | a, b, x | Regularized I_x(a, b) |
+| `betaIncInv` | a, b, p | x with I_x(a, b) = p |
+| `dawson` | x | Dawson integral |
+| `digamma` | x | Digamma(x) |
+| `erf` | x | erf(x) |
+| `erfInv` | p | x with erf(x) = p |
+| `erfc` | x | erfc(x) |
+| `erfcInv` | q | x with erfc(x) = q |
+| `erfcx` | x | exp(x²) erfc(x) |
+| `gamma` | x | Gamma(x) |
+| `gammaP` | a, x | Regularized P(a, x) |
+| `gammaPInv` | a, p | x with P(a, x) = p |
+| `gammaQ` | a, x | Regularized Q(a, x) |
+| `gammaQInv` | a, q | x with Q(a, x) = q |
+| `gammaRatio` | a, b | Gamma(a) / Gamma(b) |
+| `gammaSign` | x | Sign of Gamma(x) |
+| `lnBeta` | a, b | ln Beta(a, b) |
+| `lnGamma` | x | ln absolute Gamma(x) |
+| `pochhammer` | x, n | Rising factorial (x)_n |
+| `trigamma` | x | Trigamma(x) |
+
+For `f32`, the module rounds each input to f32 and each result is an f32 value widened to a
+JavaScript number. Both interfaces store arguments and copy results through f64 memory views.
+The wrapper performs no special-function calculation.
+
+A module error throws `SpecialError`. Its fields are `name` (`"SpecialError"`), `code` (the full status),
+`kind` (`code & 255`), `kindName` (the module's kind text), `position` (`(code >> 8) - 1`, zero-based,
+or -1 without a named argument), `field` (the core argument name or an empty string), and `reason`
+(the explanation). Its message is `kindName (code code)`, followed by `: field: reason` when both texts
+exist, or `: ` and the sole text when only one exists. An unknown `call` name or a wrong named-method
+argument count throws code `KIND.BAD_CALL` (100) before dispatch. Other codes follow the [C ABI](c-api.md#codes).
+
+```js
+import { load } from './wasm/js/special.js';
+import { readFileSync } from 'node:fs';
+const m = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_special_wasm.wasm'));
+console.log(m.f64.gamma(4.5));
+console.log(m.f32.gammaP(2.5, 1.5));
+```
