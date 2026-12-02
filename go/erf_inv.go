@@ -23,7 +23,7 @@ func newtonSolve[T Float](lo, hi, x T, rising bool, sample func(T) (T, T, error)
 		}
 		next := T(math.NaN())
 		if isFinite(y) {
-			hi, lo = choose((y>0)==rising,x,hi), choose((y>0)==rising,lo,x)
+			hi, lo = choose((y > 0) == rising, x, hi), choose((y > 0) == rising, lo, x)
 			if isFinite(yp) && yp != 0 {
 				trial := x + (-y / yp)
 				if trial == x || (isFinite(trial) && trial > lo && trial < hi) {
@@ -76,19 +76,39 @@ func ErfInv[T Float](p T) (T, error) { return inverseError(p, false) }
 // ErfcInv returns x such that erfc(x) = q, dimensionless.
 // Errors: InvalidInputError (q outside [0,2] or nonfinite), NoValueError (endpoints), NoConvergenceError (iteration).
 func ErfcInv[T Float](q T) (T, error) { return inverseError(q, true) }
+
 func inverseError[T Float](p T, complement bool) (T, error) {
- lo,hi,name:=T(-1),T(1),"p"
- if complement {lo,hi,name=0,2,"q"}
- if err:=checkRange(name,p,lo,hi); err!=nil {return 0,err}
- if p==lo||p==hi {return 0,infiniteInverse()}
- if p==choose(complement,T(1),T(0)) {return value(T(0))}
- if (complement&&p>1)||(!complement&&p<0) {
-  reflected:= -p; if complement {reflected=2-p}
-  x,err:=inverseError(reflected,complement); return checkedValue(-x,err)
- }
- if complement {if p>=.5 {return ErfInv(1-p)}; return solveErfc(p)}
- if p<=.5 {return solveErf(p)}
- return ErfcInv(1-p)
+	lo, hi, name := T(-1), T(1), "p"
+	if complement {
+		lo, hi, name = 0, 2, "q"
+	}
+	if err := checkRange(name, p, lo, hi); err != nil {
+		return 0, err
+	}
+	if p == lo || p == hi {
+		return 0, infiniteInverse()
+	}
+	if p == choose(complement, T(1), T(0)) {
+		return value(T(0))
+	}
+	if (complement && p > 1) || (!complement && p < 0) {
+		reflected := -p
+		if complement {
+			reflected = 2 - p
+		}
+		x, err := inverseError(reflected, complement)
+		return checkedValue(-x, err)
+	}
+	if complement {
+		if p >= .5 {
+			return ErfInv(1 - p)
+		}
+		return solveErfc(p)
+	}
+	if p <= .5 {
+		return solveErf(p)
+	}
+	return ErfcInv(1 - p)
 }
 
 // NormalQuantile returns x such that Phi(x) = p, dimensionless.
