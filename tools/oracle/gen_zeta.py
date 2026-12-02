@@ -6,6 +6,7 @@ import math
 import pathlib
 import platform
 import sys
+from typing import Any
 
 import numpy as np
 
@@ -61,14 +62,15 @@ def mirror(f: str, s: np.floating, q: np.floating) -> np.floating:
     return result - t(1) if f == "zetac" else result
 
 
-def oracle(f: str, s: object, q: object) -> object:
+def oracle(f: str, s: object, q: object) -> Any:
     """Evaluate only through mpmath at the active precision."""
     return mp.zeta(s, q) if f == "hurwitz_zeta" else mp.zeta(s) - (f == "zetac")
 
 
 def rows(t: type) -> list[str]:
     """Compute references, derivatives, cross-checks and measured bounds."""
-    result, worst = [], dict.fromkeys(("zeta", "zetac", "hurwitz_zeta"), 0.0)
+    result: list[list[str]] = []
+    worst: dict[str, float] = dict.fromkeys(("zeta", "zetac", "hurwitz_zeta"), 0.0)
     for f, s0, q0 in CASES:
         s, q = t(s0), t(q0)
         a, b = mp.mpf(float(s)), mp.mpf(float(q))
