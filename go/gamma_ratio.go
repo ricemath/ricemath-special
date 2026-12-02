@@ -30,7 +30,6 @@ func checkPochhammer[T Float](x, n T) error {
 }
 
 // Pochhammer returns (x)_n = Gamma(x+n)/Gamma(x), dimensionless, preserving the increment n. Errors: InvalidInputError for nonfinite or nonpositive x then nonfinite or negative n; NoValueError for overflow.
-
 func Pochhammer[T Float](x, n T) (T, error) {
 	if err := checkPochhammer(x, n); err != nil {
 		return 0, err
@@ -63,7 +62,6 @@ func checkBinomial[T Float](n, k T) error {
 }
 
 // Binomial returns C(n,k) = 1/((n+1) B(n-k+1,k+1)), dimensionless, for real arguments. Errors: InvalidInputError for nonfinite n then k, or k when n <= -1, k <= -1 or n-k <= -1; NoValueError for overflow.
-
 func Binomial[T Float](n, k T) (T, error) {
 	if err := checkBinomial(n, k); err != nil {
 		return 0, err
@@ -89,8 +87,7 @@ func Binomial[T Float](n, k T) (T, error) {
 	return value(result)
 }
 
-// LnBinomial returns ln C(n,k) = -ln(n+1)-ln B(n-k+1,k+1), dimensionless. Errors: InvalidInputError for nonfinite n then k, or k when n <= -1, k <= -1 or n-k <= -1; NoValueError for overflow.
-// NoValueError for a nonfinite result. Endpoints return exactly zero.
+// LnBinomial returns ln C(n,k) = -ln(n+1)-ln B(n-k+1,k+1), dimensionless. Errors: InvalidInputError for nonfinite n then k, or k when n <= -1, k <= -1 or n-k <= -1; NoValueError for a nonfinite result; endpoints return exactly zero.
 func LnBinomial[T Float](n, k T) (T, error) {
 	if err := checkBinomial(n, k); err != nil {
 		return 0, err
@@ -105,8 +102,7 @@ func LnBinomial[T Float](n, k T) (T, error) {
 	return value(-ln(n+1) - b)
 }
 
-// LnPochhammer returns ln((x)_n) = ln Gamma(x+n)-ln Gamma(x), dimensionless. Errors: InvalidInputError for nonfinite or nonpositive x then nonfinite or negative n; NoValueError for overflow.
-// NoValueError for a nonfinite result. Real n >= 0 is allowed; n = 0 returns zero.
+// LnPochhammer returns ln((x)_n) = ln Gamma(x+n)-ln Gamma(x), dimensionless. Errors: InvalidInputError for nonfinite or nonpositive x then nonfinite or negative n; NoValueError for a nonfinite result; real n >= 0 is allowed and n = 0 returns zero.
 func LnPochhammer[T Float](x, n T) (T, error) {
 	if err := checkPochhammer(x, n); err != nil {
 		return 0, err
