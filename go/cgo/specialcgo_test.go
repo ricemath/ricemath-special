@@ -85,39 +85,36 @@ func agreement(t *testing.T, file string, precision int, eps float64, worker int
 	t.Helper()
 	tab := table(t, file)
 	total, equal := 0, 0
-	fs := functions
 	// Rotate the functions so callers start with different valid and invalid inputs.
-	for offset := range fs {
-		f := fs[(worker+offset)%len(fs)]
+	for offset := range functions {
+		f := functions[(worker+offset)%len(functions)]
 		invalidInputs(t, precision, f)
-		t.Run(file+"/"+f.name, func(t *testing.T) {
-			rows := 0
-			for _, row := range tab.Rows {
-				col := func(key string) string { return row[tab.Col(key)] }
-				if col("function") != f.name {
-					continue
-				}
-				rows++
-				a := make([]float64, len(f.names))
-				for i, key := range []string{"a1", "a2", "a3"}[:len(a)] {
-					a[i] = number(t, col(key))
-				}
-				g, ge := evaluate(f.calls[precision], a)
-				c, ce := evaluate(f.calls[precision+1], a)
-				check(t, reflect.TypeOf(ge) == reflect.TypeOf(ce), f.name, a, ge, ce)
-				if ge != nil {
-					continue
-				}
-				oracle := number(t, col("o"))
-				bound := number(t, col("k")) * eps * number(t, col("scale"))
-				check(t, math.Abs(g-oracle) <= bound && math.Abs(c-oracle) <= bound && math.Abs(g-c) <= 2*bound, a, g, c, oracle, bound)
-				total++
-				if math.Float64bits(g) == math.Float64bits(c) {
-					equal++
-				}
+		rows := 0
+		for _, row := range tab.Rows {
+			col := func(key string) string { return row[tab.Col(key)] }
+			if col("function") != f.name {
+				continue
 			}
-			check(t, rows > 0, "no fixture rows", f.name)
-		})
+			rows++
+			a := make([]float64, len(f.names))
+			for i, key := range []string{"a1", "a2", "a3"}[:len(a)] {
+				a[i] = number(t, col(key))
+			}
+			g, ge := evaluate(f.calls[precision], a)
+			c, ce := evaluate(f.calls[precision+1], a)
+			check(t, reflect.TypeOf(ge) == reflect.TypeOf(ce), f.name, a, ge, ce)
+			if ge != nil {
+				continue
+			}
+			oracle := number(t, col("o"))
+			bound := number(t, col("k")) * eps * number(t, col("scale"))
+			check(t, math.Abs(g-oracle) <= bound && math.Abs(c-oracle) <= bound && math.Abs(g-c) <= 2*bound, a, g, c, oracle, bound)
+			total++
+			if math.Float64bits(g) == math.Float64bits(c) {
+				equal++
+			}
+		}
+		check(t, rows > 0, "no fixture rows", f.name)
 	}
 	t.Logf("%s: equal bits %d/%d value rows", file, equal, total)
 }

@@ -227,13 +227,9 @@ error: no value: the result is not a finite value of the type
 
 ## cgo package
 
-Import `github.com/ricemath/ricemath-special-rust/go/cgo` as `specialcgo`.
-First build the static C library: `cargo build --release -p ricemath-special-capi`.
-This optional package needs cgo and a C compiler. Its 21 numeric functions return Rust results
-through the C library; names match pure Go, with an `F32` suffix for float32 computation.
-Errors use `special` error types; each call owns its error record. With cgo disabled, only documentation builds.
-Choose pure Go for portable builds and all 44 functions; choose cgo for exact Rust results.
-One `go test -run '^$' -bench . -benchtime 1x ./cgo/` run on Intel(R) Xeon(R) CPU @ 2.80GHz:
+Import `github.com/ricemath/ricemath-special-rust/go/cgo`; first run `cargo build --release -p ricemath-special-capi`.
+With cgo and a C compiler, its 21 numeric functions return Rust results through the C library; `F32` variants compute in float32. Errors use `special` types with per-call storage. Without cgo, only documentation builds.
+Choose pure Go for portability and all 44 functions; choose cgo for exact Rust results. One `go test -run '^$' -bench . -benchtime 1x ./cgo/` run on Intel(R) Xeon(R) CPU @ 2.80GHz:
 
 | Benchmark | ns/op |
 |---|---:|
@@ -241,6 +237,4 @@ One `go test -run '^$' -bench . -benchtime 1x ./cgo/` run on Intel(R) Xeon(R) CP
 | BenchmarkErfCgo | 13670 |
 | BenchmarkDigammaGo | 1882 |
 | BenchmarkDigammaCgo | 15768 |
-
-Arguments come from each function's first good fixture row; loading is outside the timer.
-Single-iteration numbers include cold-call overhead, not steady-state speed.
+Arguments use each function's first good fixture row; loading is outside the timer. Single-iteration numbers include cold-call overhead, not steady-state speed.

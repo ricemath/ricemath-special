@@ -5,3 +5,4 @@ Inspected existing wrappers and tests; replacing closure repetition with shared 
 Shared dispatch passes cgo race tests; consolidating duplicate precision tables and reusing invalid-input checks for concurrency coverage.
 - 2026-12-02T23:24:12Z launcher: no commit for 60 s; 180 s elapsed. Files changed so far: docs/go.md, docs/worker-notes/demand-ec8809a4cefd4ff8b1b124d0301c9c8e.md, go/cgo/doc.go, go/cgo/specialcgo.go, go/cgo/specialcgo_test.go.
 All 42 entry points still pass race tests. Source now totals 396 lines; checking lint and the full gate next.
+Gate passed Rust/C/wasm/Python checks but staticcheck could not write its cache; rerunning with writable cache paths.
