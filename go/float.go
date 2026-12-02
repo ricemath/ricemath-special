@@ -2,8 +2,6 @@
 // Sqrt is correctly rounded. The transcendental wrappers use Go math algorithms,
 // not libm; float32 inputs are evaluated in float64 then rounded to float32.
 // Their results agree with Rust within the shared fixture tolerances.
-//
-//nolint:unused // Shared helpers are also reserved for subsequent function rows.
 package special
 
 import "math"

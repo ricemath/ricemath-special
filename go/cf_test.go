@@ -32,3 +32,13 @@ func TestTheTermLimitGivesAnError(t *testing.T) {
 		require(t, errors.Is(err, ErrNoConvergence), err)
 	}
 }
+
+func TestFloatHelpers(t *testing.T) {
+	for _, v := range []float64{floor(-1.5) + 2, ceil(-1.5) + 1, round(-2.5) + 3, expM1(0.0), ln(1.0), ln1p(0.0), powf(2.0, 10.0) - 1024, sin(0.0), cos(0.0) - 1, fmin(math.NaN(), 2.0) - 2} {
+		require(t, v == 0, "float helper", v)
+	}
+	require(t, checkPositive("a", 1.0) == nil && checkNonNegative("n", math.Copysign(0, -1)) == nil && checkRange("p", .5, 0, 1) == nil, "valid domain")
+	for _, err := range []error{checkPositive("a", 0.0), checkNonNegative("n", -1.0), checkRange("p", math.NaN(), 0, 1)} {
+		require(t, errors.Is(err, ErrInvalidInput), err)
+	}
+}
