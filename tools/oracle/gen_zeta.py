@@ -25,7 +25,7 @@ ERRORS += [("hurwitz_zeta", s, 1, "InvalidInput:s") for s in (1, 0.5)]
 ERRORS += [("hurwitz_zeta", 2, q, "InvalidInput:q") for q in (0, math.nan, math.inf)]
 
 
-def em(s: np.floating, q: np.floating) -> np.floating:
+def em(s: np.floating, q: np.floating, distance: np.floating) -> np.floating:
     """Eight-term Euler-Maclaurin sum in the selected float type."""
     t = type(s)
     total, n = t(0), 0
@@ -34,7 +34,7 @@ def em(s: np.floating, q: np.floating) -> np.floating:
         n += 1
     z = q + t(n)
     power = np.power(z, -s)
-    total += np.power(z, t(1) - s) / (s - t(1)) + power / t(2)
+    total += np.power(z, t(1) - s) / distance + power / t(2)
     term = power
     for j, b in enumerate(Mirror(t).TRIGAMMA, 1):
         if j == 1:
@@ -50,18 +50,18 @@ def mirror(f: str, s: np.floating, q: np.floating) -> np.floating:
     """Mirror reflection and the cancellation-free complement independently."""
     t = type(s)
     if f == "hurwitz_zeta":
-        return em(s, q)
+        return em(s, q, s - t(1))
     if f == "zetac" and s >= 2:
-        return em(s, t(2))
+        return em(s, t(2), s - t(1))
     if s >= 0:
-        result = em(s, t(1))
+        result = em(s, t(1), s - t(1))
     elif s / t(2) == np.floor(s / t(2)):
         result = t(0)
     else:
         m = Mirror(t)
         sine = m.sin_pi(s / t(2))
         log = s * np.log(t(2)) + (s - t(1)) * np.log(t(np.pi))
-        log += np.log(abs(sine)) + m.ln_gamma(t(1) - s) + np.log(em(t(1) - s, t(1)))
+        log += np.log(abs(sine)) + m.ln_gamma(t(1) - s) + np.log(em(t(1) - s, t(1), -s))
         result = np.copysign(np.exp(log), sine)
     return result - t(1) if f == "zetac" else result
 

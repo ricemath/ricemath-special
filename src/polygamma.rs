@@ -280,11 +280,11 @@ pub fn hurwitz_zeta<T: Float>(s: T, q: T) -> Result<T, Error> {
         });
     }
     crate::error::check_positive("q", q)?;
-    value(zeta_sum(s, q))
+    value(zeta_sum(s, q, s - T::ONE))
 }
 
 /// Euler-Maclaurin continuation for `s != 1`, including `0 <= s < 1`.
-fn zeta_sum<T: Float>(s: T, q: T) -> T {
+fn zeta_sum<T: Float>(s: T, q: T, pole_distance: T) -> T {
     let mut sum = T::ZERO;
     let mut n = 0_u32;
     while q + T::from_f64(f64::from(n)) < T::from_f64(10.0) + s {
@@ -298,7 +298,7 @@ fn zeta_sum<T: Float>(s: T, q: T) -> T {
     }
     let z = q + T::from_f64(f64::from(n));
     let power = z.powf(-s);
-    sum = sum + (z.powf(T::ONE - s) / (s - T::ONE) + T::HALF * power);
+    sum = sum + (z.powf(T::ONE - s) / pole_distance + T::HALF * power);
     let mut term = power;
     for (j, b) in (1_u32..=8).zip(k::TRIGAMMA_ASYMPTOTIC) {
         if j == 1 {
@@ -335,21 +335,22 @@ pub fn zeta<T: Float>(s: T) -> Result<T, Error> {
         return Err(POLE);
     }
     if s >= T::ZERO {
-        return value(zeta_sum(s, T::ONE));
+        return value(zeta_sum(s, T::ONE, s - T::ONE));
+    }
+    // Preserve the pole distance in reflection even when 1 - s rounds to 1.
+    if s.abs() < T::EPSILON {
+        return Ok(-T::HALF);
     }
     let half = s * T::HALF;
     if half == half.floor() {
         return Ok(T::ZERO);
-    }
-    if s.abs() < T::EPSILON {
-        return Ok(-T::HALF);
     }
     let sine = sin_pi(half);
     let log = s * T::TWO.ln()
         + (s - T::ONE) * T::from_f64(k::LN_PI)
         + sine.abs().ln()
         + crate::gamma::ln_gamma_core(T::ONE - s)
-        + zeta_sum(T::ONE - s, T::ONE).ln();
+        + zeta_sum(T::ONE - s, T::ONE, -s).ln();
     value(log.exp().copysign(sine))
 }
 
@@ -369,7 +370,7 @@ pub fn zeta<T: Float>(s: T) -> Result<T, Error> {
 pub fn zetac<T: Float>(s: T) -> Result<T, Error> {
     check_finite("s", s)?;
     if s >= T::TWO {
-        value(zeta_sum(s, T::TWO))
+        value(zeta_sum(s, T::TWO, s - T::ONE))
     } else {
         value(zeta(s)? - T::ONE)
     }
