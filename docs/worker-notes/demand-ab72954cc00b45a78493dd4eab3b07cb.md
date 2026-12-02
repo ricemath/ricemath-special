@@ -6,3 +6,5 @@ Added generated 80-digit mpmath/scipy replay data and Rust identity tests; confi
 Focused tests run: identity tests pass; scipy ndtri_exp differs from the mpmath root by 2.4e-10 at ln_p=-100000, requiring a separately documented peer bound.
 Separated strict mpmath and calibrated scipy peer bounds in generated data; rerunning replay and the full gate.
 Added a regression at the largest finite negative log probability; it exposed log-CDF overflow at the initial Newton sample, now treated as a below-root bracket sample.
+Full default-feature tests and doctests pass; validation report matches the base. Protected files are unchanged, and the row currently adds 348 lines including its required notes.
+Completed: focused Rust tests pass; tools/gate.sh ends GATE GREEN, including no_std host tests and the microcontroller build. Only the six task files and this required work record differ from the base.
