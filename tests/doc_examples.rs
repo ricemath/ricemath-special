@@ -78,6 +78,7 @@ fn readme_sections_and_example_stay_in_sync() {
             "## Function index",
             "## Handle errors and choose a float type",
             "## Accuracy and validation",
+            "## C library",
             "## Citations and licence",
         ]
     );

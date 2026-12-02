@@ -41,7 +41,7 @@ Cuts of this slice (2026-11-30), each a decision the owner can change:
 7. Later, not in 0.1: Bessel functions, Airy functions, elliptic integrals (see the crate
    elliptic-modular), zeta and polylog, hypergeometric functions, complex arguments, polygamma of order 2
    and up, the incomplete gamma for `a <= 0`, a comparison with the Boost.Math test tables (licence
-   check first), the Python package, C ABI and other languages, the platform matrix.
+   check first), the Python package, other languages, the platform matrix.
 
 ## Design points
 
@@ -137,6 +137,7 @@ owner then decides on a new generator run.
 | INVERSE-INCOMPLETE-BETA | `beta_inc_inv`: `beta_inc_inv` | incomplete beta row |
 | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above |
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
+| C-LIBRARY-1 to -7 | C library `capi/`: C functions for all 21 functions in f64 and f32, error details, generated header, C test, fixture replay through C, thread test, docs/c-api.md | RELEASE-0-1-DRY-RUN |
 
 Each function row edits only its own module file and spec files and creates its own test file, so the seven
 rows without a dependency run in parallel without conflicts.
