@@ -54,7 +54,7 @@
 7. Start with the failing test. A new test must fail without the code of its row.
 8. Unit tests inside `src/` also run in the no_std mode: they use the `Float` trait or `libm`, not the
    float methods of `std` (`powi`, `sqrt`, `abs` of a concrete float). Test files in `tests/` may use `std`.
-9. This repository has no Python tests. Prove each criterion of a row with Rust tests.
+9. The Rust crate has no Python tests: prove each criterion of a Rust row with Rust tests. The ctypes package `python/ricemath_special` has plain pytest tests under `python/tests/` (no pytest-bdd), which the gate step `Python: package tests under pytest` runs.
 
 ## 4. Citation rule
 

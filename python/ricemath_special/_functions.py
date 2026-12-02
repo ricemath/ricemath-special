@@ -8,9 +8,17 @@ from ._errors import check
 from ._native import LIB, ErrorDetail
 
 _FUNCTIONS = (
-    ("gamma", "x"), ("ln_gamma", "x"), ("gamma_sign", "x"),
-    ("digamma", "x"), ("trigamma", "x"), ("erf", "x"), ("erfc", "x"),
-    ("erfcx", "x"), ("dawson", "x"), ("erf_inv", "p"), ("erfc_inv", "q"),
+    ("gamma", "x"),
+    ("ln_gamma", "x"),
+    ("gamma_sign", "x"),
+    ("digamma", "x"),
+    ("trigamma", "x"),
+    ("erf", "x"),
+    ("erfc", "x"),
+    ("erfcx", "x"),
+    ("dawson", "x"),
+    ("erf_inv", "p"),
+    ("erfc_inv", "q"),
 )
 
 
