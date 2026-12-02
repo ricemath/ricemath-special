@@ -1,5 +1,6 @@
 # generator: tools/oracle/gen_binomial.py version 1, date 2026-12-01
-# Python 3.14.4, mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1
+# Python 3.14.4, mpmath 1.4.1
+# numpy 2.5.5, scipy 1.18.1
 # O: mpmath binomial and log rf at 60 digits; X: scipy binom and gammaln, float64
 # O bound: |y-o| <= k eps scale; X coarse bound: max(k eps, 1e-6) scale (PLAN route X)
 # scale = |o| + sum |u do/du|; ln_binomial adds |ln(n+1)|

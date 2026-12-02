@@ -38,8 +38,10 @@ fn oracle_rows() {
 
 fn identities<T: Float>() {
     let close = |a: T, b: T, units: f64| {
-        assert!((a - b).abs() <= T::from_f64(units) * T::EPSILON * a.abs().max(T::ONE),
-            "{a} != {b}");
+        assert!(
+            (a - b).abs() <= T::from_f64(units) * T::EPSILON * a.abs().max(T::ONE),
+            "{a} != {b}"
+        );
     };
     for n in [0.5, 3.0, 10.0, 52.5].map(T::from_f64) {
         for k in [T::ZERO, T::from_f64(0.25), n / T::TWO] {
@@ -52,7 +54,11 @@ fn identities<T: Float>() {
     }
     for x in [0.001, 0.5, 7.0, 10000.0].map(T::from_f64) {
         for n in [T::ZERO, T::HALF, T::TWO] {
-            close(ln_pochhammer(x, n).unwrap(), pochhammer(x, n).unwrap().ln(), 128.0);
+            close(
+                ln_pochhammer(x, n).unwrap(),
+                pochhammer(x, n).unwrap().ln(),
+                128.0,
+            );
         }
     }
 }
@@ -68,10 +74,31 @@ fn pascal_integer_values() {
     for n in 2..=30 {
         for k in 1..n {
             let (n, k) = (f64::from(n), f64::from(k));
-            // Rounding projects the computed real values onto the exact integer identity.
-            assert_eq!(binomial(n, k).unwrap().round(),
-                binomial(n - 1.0, k - 1.0).unwrap().round()
-                + binomial(n - 1.0, k).unwrap().round());
+            assert_eq!(
+                binomial(n, k).unwrap(),
+                binomial(n - 1.0, k - 1.0).unwrap() + binomial(n - 1.0, k).unwrap()
+            );
         }
     }
+}
+
+#[test]
+fn input_edges() {
+    assert_eq!(binomial(-0.5_f64, 0.0).unwrap(), 1.0);
+    assert!(binomial(-0.5_f64, -0.25).unwrap() > 0.0);
+    for (x, n) in [(f64::from_bits(1), 1.0), (1e300, 1e-10)] {
+        let y = ln_pochhammer(x, n).unwrap();
+        let expected = if n == 1.0 { x.ln() } else { n * x.ln() };
+        assert!((y - expected).abs() <= 32.0 * f64::EPSILON * expected.abs());
+    }
+    assert_eq!(ln_pochhammer(f32::from_bits(1), -0.0).unwrap(), 0.0);
+    assert!(ln_pochhammer(f32::from_bits(1), 1.0).unwrap().is_finite());
+    assert!(matches!(
+        binomial(f64::NAN, f64::NAN),
+        Err(Error::InvalidInput { name: "n", .. })
+    ));
+    assert!(matches!(
+        ln_pochhammer(0.0_f64, f64::NAN),
+        Err(Error::InvalidInput { name: "x", .. })
+    ));
 }
