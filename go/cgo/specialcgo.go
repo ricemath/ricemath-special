@@ -43,7 +43,6 @@ import "C"
 
 import (
 	"fmt"
-	"strings"
 
 	special "github.com/ricemath/ricemath-special-rust/go"
 )
@@ -69,9 +68,8 @@ func statusError(code C.int32_t, detail *C.rm_special_error_detail, names string
 	case C.RM_SPECIAL_INVALID_INPUT:
 		name := C.GoString(&detail.field[0])
 		position := int(code)/256 - 1
-		inputs := strings.Split(names, ",")
-		if position >= 0 && position < len(inputs) {
-			name = inputs[position]
+		if position >= 0 && 2*position < len(names) {
+			name = string(names[2*position])
 		}
 		return &special.InvalidInputError{Name: name, Reason: reason}
 	case C.RM_SPECIAL_NO_VALUE:
