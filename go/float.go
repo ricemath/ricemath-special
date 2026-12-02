@@ -28,7 +28,6 @@ func powf[T Float](x, e T) T                   { return T(math.Pow(float64(x), f
 func sin[T Float](x T) T                       { return T(math.Sin(float64(x))) }
 func cos[T Float](x T) T                       { return T(math.Cos(float64(x))) }
 func checkFinite[T Float](n string, v T) error { return check(n, isFinite(v), rFinite) }
-
 func checkPositive[T Float](n string, v T) error { return check(n, isFinite(v) && v > 0, rPositive) }
 
 func checkNonNegative[T Float](n string, v T) error {
