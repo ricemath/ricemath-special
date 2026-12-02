@@ -1,0 +1,36 @@
+// Exact operations Abs, Copysign, Floor, Ceil and Round match libm for both types.
+// Sqrt is correctly rounded. The transcendental wrappers use Go math algorithms,
+// not libm; float32 inputs are evaluated in float64 then rounded to float32.
+// Their results agree with Rust within the shared fixture tolerances.
+//nolint:unused // Shared helpers are also reserved for subsequent function rows.
+package special
+
+import "math"
+
+func is32[T Float]() bool { return T(1+0x1p-24) == 1 }
+func epsilon[T Float]() T { if is32[T]() { return 0x1p-23 }; return 0x1p-52 }
+func fromF64[T Float](v float64) T { return T(v) }
+func fmin[T Float](x, y T) T { if x < y { return x }; return y }
+func fmax[T Float](x, y T) T { if x > y { return x }; return y }
+func isNaN[T Float](x T) bool { return math.IsNaN(float64(x)) }
+func isFinite[T Float](x T) bool { return !isNaN(x) && !math.IsInf(float64(x), 0) }
+func minPositive[T Float]() T { if is32[T]() { return 0x1p-126 }; return 0x1p-1022 }
+func abs[T Float](x T) T { return T(math.Abs(float64(x))) }
+func copysign[T Float](x, sign T) T { return T(math.Copysign(float64(x), float64(sign))) }
+func floor[T Float](x T) T { return T(math.Floor(float64(x))) }
+func ceil[T Float](x T) T { return T(math.Ceil(float64(x))) }
+func round[T Float](x T) T { return T(math.Round(float64(x))) }
+func sqrt[T Float](x T) T { return T(math.Sqrt(float64(x))) }
+func exp[T Float](x T) T { return T(math.Exp(float64(x))) }
+func expM1[T Float](x T) T { return T(math.Expm1(float64(x))) }
+func ln[T Float](x T) T { return T(math.Log(float64(x))) }
+func ln1p[T Float](x T) T { return T(math.Log1p(float64(x))) }
+func powf[T Float](x, e T) T { return T(math.Pow(float64(x), float64(e))) }
+func sin[T Float](x T) T { return T(math.Sin(float64(x))) }
+func cos[T Float](x T) T { return T(math.Cos(float64(x))) }
+func checkFinite[T Float](name string, v T) error { return checkInput(name, isFinite(v), "must be finite") }
+func checkPositive[T Float](name string, v T) error { return checkInput(name, isFinite(v) && v > 0, "must be finite and greater than 0") }
+func checkNonNegative[T Float](name string, v T) error { return checkInput(name, isFinite(v) && v >= 0, "must be finite and at least 0") }
+func checkRange[T Float](name string, v, lo, hi T) error { return checkInput(name, isFinite(v) && v >= lo && v <= hi, "must be finite and inside the domain of the function") }
+func checkInput(name string, valid bool, reason string) error { if valid { return nil }; return &InvalidInputError{Name: name, Reason: reason} }
+func value[T Float](v T) (T, error) { if isFinite(v) { return v, nil }; return 0, &NoValueError{Reason: "the result is not finite"} }

@@ -2,6 +2,7 @@ package special
 
 import (
  "errors"
+ "fmt"
  "math"
  "strings"
  "testing"
@@ -46,7 +47,7 @@ func TestErfSeriesIsZeroAtZeroAndOdd(t *testing.T) {
 func TestErfSeriesAtOne(t *testing.T) { testErfInternals[float64](t); testErfInternals[float32](t) }
 func testErfInternals[T Float](t *testing.T) {
  t.Helper()
- factor := fromF64[T](math.SQRT2 * math.Sqrt2 / math.SqrtPi)
+ factor := fromF64[T](2 / math.SqrtPi)
  if y := series(T(1)); !(y > 0 && y < factor) { t.Fatal("series bounds") }
  v, err := cfx(T(1))
  if err != nil || !(v > 0 && v < factor*.5) { t.Fatal("cfx at one", v, err) }
