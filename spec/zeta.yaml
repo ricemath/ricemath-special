@@ -1,0 +1,25 @@
+name: zeta
+module: polygamma
+status: implemented
+row: SPECIAL-ZETA-HURWITZ-ZETAC
+functions: [zeta, zetac, hurwitz_zeta]
+signatures: "pub fn zeta<T: Float>(s: T) -> Result<T, Error>; pub fn zetac<T: Float>(s: T) -> Result<T, Error>; pub fn hurwitz_zeta<T: Float>(s: T, q: T) -> Result<T, Error>"
+summary: "Real Riemann zeta, its complement, and Hurwitz zeta"
+fixture: ../data/zeta.tsv zeta
+formula: "Euler-Maclaurin at z = q + N >= 10 + s with eight Bernoulli corrections; negative s use 2^s pi^(s-1) sin(pi s/2) Gamma(1-s) zeta(1-s); zetac starts at q = 2 for s >= 2"
+range_note: "s finite; zeta and zetac have a pole at 1; Hurwitz requires s > 1 and finite q > 0; overflow is NoValue; exact negative even zeros"
+citations:
+  - source: "Defining series, Euler-Maclaurin summation and reflection; no source text read or code ported"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath zeta at 60 digits, condition-scaled bounds from an independent float mirror"
+    test: tests/zeta.rs
+  - route: X
+    what: "scipy.special zeta and zetac in float64"
+    test: tests/zeta.rs
+  - route: P
+    what: "zeta(2), zeta(-1), exact zeta(-2), Hurwitz shift and q=1, order-two polygamma identity"
+    test: tests/zeta.rs
+types: [f32, f64]

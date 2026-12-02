@@ -26,7 +26,8 @@ fn replay<T: Float>(data: &str) {
             (None, Ok(y)) if error == "-" => {
                 let (y, o, x) = (y.to_f64(), num(o), num(x));
                 let bound = num(k) * T::EPSILON.to_f64() * num(scale);
-                (y - o).abs() <= bound && (!x.is_finite() || (y - x).abs() <= bound + 1e-6 * num(scale))
+                (y - o).abs() <= bound
+                    && (!x.is_finite() || (y - x).abs() <= bound + 1e-6 * num(scale))
             }
             _ => false,
         };
@@ -49,8 +50,14 @@ fn identities<T: Float>() {
     for s in [1.1, 2.0, 3.0, 5.0].map(T::from_f64) {
         close(hurwitz_zeta(s, T::ONE).unwrap(), zeta(s).unwrap());
         for q in [0.125, 0.5, 1.0, 7.5].map(T::from_f64) {
-            close(hurwitz_zeta(s, q).unwrap() - hurwitz_zeta(s, q + T::ONE).unwrap(), q.powf(-s));
-            close(polygamma(2, q).unwrap(), -T::TWO * hurwitz_zeta(T::from_f64(3.0), q).unwrap());
+            close(
+                hurwitz_zeta(s, q).unwrap() - hurwitz_zeta(s, q + T::ONE).unwrap(),
+                q.powf(-s),
+            );
+            close(
+                polygamma(2, q).unwrap(),
+                -T::TWO * hurwitz_zeta(T::from_f64(3.0), q).unwrap(),
+            );
         }
     }
 }
@@ -63,8 +70,14 @@ fn route_p() {
 
 #[test]
 fn input_edges() {
-    assert!(matches!(hurwitz_zeta(0.5, f64::NAN), Err(Error::InvalidInput { name: "s", .. })));
-    assert!(matches!(hurwitz_zeta(2.0, f64::from_bits(1)), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        hurwitz_zeta(0.5, f64::NAN),
+        Err(Error::InvalidInput { name: "s", .. })
+    ));
+    assert!(matches!(
+        hurwitz_zeta(2.0, f64::from_bits(1)),
+        Err(Error::NoValue { .. })
+    ));
     assert!(matches!(zeta(-301.0_f64), Err(Error::NoValue { .. })));
     assert_eq!(zeta(-1000.0_f64).unwrap(), 0.0);
     assert!(zetac(100.0_f32).unwrap() > 0.0);
