@@ -4,3 +4,5 @@ I will run the example, prove a changed expected value fails, restore it, and ru
 The launcher handles commits; validation results and added gate timing will be recorded here.
 Read repository rules and the existing wrapper and gate; Node 22 and the wasm target are installed. Started with the README heading assertion before implementing the new section.
 The README heading test failed as expected and the new example invocation failed before implementation. Added the example, gate comparison, requested sections and exact index/changelog/plan additions; building the module to capture its output.
+All 11 doc_examples tests passed. Copied expected text from the real Node run. Added gate step measured 0.203 seconds. Changing the first expected result by 1 made the step exit 1 with a diff; restored the document and the step passed. Include timing and mismatch proof in the launcher commit message.
+Exercised both skip branches of the actual added gate section with shell function substitutes: missing Node and missing target each print the required SKIPPED line and end GATE GREEN. Full gate is running.
