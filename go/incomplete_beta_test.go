@@ -165,3 +165,65 @@ func betaComplementProperties[T Float](t *testing.T) {
 	q, err := BetaIncC(T(1), T(3), x)
 	require(t, err == nil && close(q, tail*tail*tail, 64), q, err)
 }
+
+// Given Student t distributions, when evaluated, closed forms and reflection agree.
+func TestStudentTCdfRouteP(t *testing.T) {
+	studentTProperties[float64](t)
+	studentTProperties[float32](t)
+}
+
+func studentTProperties[T Float](t *testing.T) {
+	t.Helper()
+	bound := 64 * eps[T]()
+	for _, v := range []T{-100, -2, -1e-10, 0, 0.5, 2, 100} {
+		y, err := StudentTCdf(T(1), v)
+		expected := 0.5 + math.Atan(float64(v))/math.Pi
+		require(t, err == nil && math.Abs(float64(y)-expected) <= bound, v, y, err)
+		y, err = StudentTCdf(T(2), v)
+		want := T(0.5) + v/(2*sqrt(2+T(v*v)))
+		require(t, err == nil && math.Abs(float64(y-want)) <= bound, v, y, err)
+		for _, df := range []T{0.5, 10} {
+			p, err := StudentTCdf(df, v)
+			require(t, err == nil, err)
+			q, err := StudentTCdf(df, -v)
+			require(t, err == nil && math.Abs(float64(p+q-1)) <= bound, df, v, p, q, err)
+		}
+	}
+	maximum := fromF64[T](math.MaxFloat64)
+	if is32[T]() {
+		maximum = fromF64[T](math.MaxFloat32)
+	}
+	for _, v := range []T{-maximum, maximum} {
+		y, err := StudentTCdf(T(1), v)
+		require(t, err == nil && y == choose(v < 0, T(0), T(1)), v, y, err)
+	}
+}
+
+// Given F and binomial distributions, when evaluated, complementary and power identities agree.
+func TestFCdfFSfBinomialCdfRouteP(t *testing.T) {
+	distributionProperties[float64](t)
+	distributionProperties[float32](t)
+}
+
+func distributionProperties[T Float](t *testing.T) {
+	t.Helper()
+	bound := 64 * eps[T]()
+	y, err := BinomialCdf(T(0), T(0), T(0))
+	require(t, err == nil && y == 1, y, err)
+	maximum := fromF64[T](math.MaxFloat64)
+	if is32[T]() {
+		maximum = fromF64[T](math.MaxFloat32)
+	}
+	for _, x := range []T{0, 0.5, 1, 1e6, maximum} {
+		p, err := FCdf(T(10), T(3), x)
+		require(t, err == nil, err)
+		q, err := FSf(T(10), T(3), x)
+		require(t, err == nil && math.Abs(float64(p+q-1)) <= bound, x, p, q, err)
+	}
+	for _, n := range []T{1, 10, 1000} {
+		for _, p := range []T{0, 1e-12, 0.5, 0.99, 1} {
+			y, err := BinomialCdf(n-1, n, p)
+			require(t, err == nil && math.Abs(float64(y-(1-powf(p, n)))) <= bound, n, p, y, err)
+		}
+	}
+}
