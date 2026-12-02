@@ -62,13 +62,13 @@ func gammaInvBracket(a, logTarget float64, lower bool, minX float64) (float64, f
 	}
 	lo, hi := x, x
 	for range 2000 {
+		next := choose(r < 0, fmin(hi*4, math.MaxFloat64), fmax(lo/4, minX))
+		residual, err := gammaResidual(a, next, logTarget, lower)
+		if err != nil {
+			return 0, 0, err
+		}
 		if r < 0 {
-			hi = fmin(hi*4, math.MaxFloat64)
-			var residual float64
-			residual, err = gammaResidual(a, hi, logTarget, lower)
-			if err != nil {
-				return 0, 0, err
-			}
+			hi = next
 			if residual >= 0 {
 				return lo, hi, nil
 			}
@@ -77,12 +77,7 @@ func gammaInvBracket(a, logTarget float64, lower bool, minX float64) (float64, f
 			}
 			lo = hi
 		} else {
-			lo = fmax(lo/4, minX)
-			var residual float64
-			residual, err = gammaResidual(a, lo, logTarget, lower)
-			if err != nil {
-				return 0, 0, err
-			}
+			lo = next
 			if lo == minX && residual > 0 {
 				return 0, 0, nil
 			}

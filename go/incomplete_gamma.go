@@ -94,8 +94,8 @@ func gammaPQ[T Float](a, x T) (T, T, error) {
 	if err := checkNonNegative("x", x); err != nil {
 		return 0, 0, err
 	}
-	if copysign(T(1), x) < 0 {
-		return 0, 0, &InvalidInputError{Name: "x", Reason: rNonneg}
+	if err := check("x", copysign(T(1), x) >= 0, rNonneg); err != nil {
+		return 0, 0, err
 	}
 	if x == 0 {
 		return 0, 1, nil
@@ -126,10 +126,7 @@ func gammaPQ[T Float](a, x T) (T, T, error) {
 		return 0, 0, err
 	}
 	q, err = value(q)
-	if err != nil {
-		return 0, 0, err
-	}
-	return p, q, nil
+	return p, q, err
 }
 
 func gammaPowerSeries[T Float](a, x T) (T, error) {
