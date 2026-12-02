@@ -64,11 +64,11 @@ def test_errors() -> None:
 )
 def test_core_bits(name: str, expected: tuple[str, str]) -> None:
     """Given two valid inputs, both precisions return the Rust core bits."""
-    packing = ">f" if name.endswith("_f32") else ">d"
+    packing = "<f" if name.endswith("_f32") else "<d"
     inputs = (0.5, 0.75) if name.startswith("erfc_inv") else (0.25, 0.5)
     for value, bits in zip(inputs, expected, strict=True):
         result = getattr(special, name)(value)
-        _equal(struct.pack(packing, result).hex(), bits)
+        _equal(int.from_bytes(struct.pack(packing, result), "little"), int(bits, 16))
         if name.endswith("_f32"):
             _equal(struct.unpack("<f", struct.pack("<f", result))[0], result)
 
