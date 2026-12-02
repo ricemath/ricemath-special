@@ -9,7 +9,7 @@ Each module instance serves one thread, allocates its argument and result lists,
 |---|---|---|
 | 1 | Crate wasm/: call exports for all 21 functions | done |
 | 2 | JavaScript wrapper wasm/js/ with types | done |
-| 3 | Gate step: build, types check, fixture replay under Node with equal bits | planned |
+| 3 | Gate step: build, types check, fixture replay under Node with equal bits | done |
 | 4 | Document, Node example, README | planned |
 
 ## Module ABI
@@ -123,4 +123,31 @@ import { readFileSync } from 'node:fs';
 const m = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_special_wasm.wasm'));
 console.log(m.f64.gamma(4.5));
 console.log(m.f32.gammaP(2.5, 1.5));
+```
+
+## Tests and proof of equal bits
+
+The gate step `WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build (f64 and f32)`
+builds the release module offline, checks that it needs no imports, and compares every fixture row with native Rust.
+It prints a `SKIPPED:` line if Node or the `wasm32-unknown-unknown` target is absent.
+
+- `wasm/examples/fixture_results.rs` reads the named argument columns of the two fixture tables.
+  Each native dispatcher call must equal a separate call through the core module path: exact result bits or the same error.
+  The oracle columns remain the responsibility of the core tests.
+- `wasm/tests/check-types.mjs` compares JavaScript exports and TypeScript value declarations,
+  the `Functions` and `Special` members with the loaded wrapper, and the private package metadata.
+- `wasm/tests/replay.mjs` writes arguments through the raw module ABI and compares status codes,
+  result counts and bits, or the error field. It also checks six named methods in each precision,
+  two wrapper errors and the root crate version.
+
+The native stream has eight tab-separated fields: `R`, precision (`f64` or `f32`), function name,
+row id (`file:line`), comma-separated argument bits, status code, comma-separated result bits (or `-`),
+and error field (`-` for empty or success). Bits are 16 hexadecimal digits of an f64, including widened f32 values.
+The final line is `END 7196`; there are 4057 f64 rows and 3139 f32 rows across all 21 functions.
+The scripts exit with status 1 on a mismatch; replay reports at most 20 row differences.
+A successful step prints:
+
+```text
+types check: 3 exports, 5 declarations, 27 members match
+wasm replay: 7196 fixture rows with equal bits (f64 4057, f32 3139), 15 wrapper checks
 ```
