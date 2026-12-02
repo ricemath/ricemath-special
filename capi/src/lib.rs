@@ -303,4 +303,147 @@ mod tests {
         let version = unsafe { CStr::from_ptr(rm_special_version()) };
         assert_eq!(version.to_bytes(), ricemath_special::VERSION.as_bytes());
     }
+    fn check_text<const N: usize>(text: &[c_char; N], expected: &str) {
+        let bytes = text.map(|c| u8::from_ne_bytes(c.to_ne_bytes()));
+        let end = bytes.iter().position(|&b| b == 0).unwrap();
+        assert_eq!(core::str::from_utf8(bytes.get(..end).unwrap()), Ok(expected));
+        assert!(bytes.iter().skip(end).all(|&b| b == 0));
+    }
+
+    fn check_detail(d: &RmSpecialErrorDetail, code: i32, field: &str, reason: &str) {
+        assert_eq!(d.code, code);
+        assert_eq!((d.set, d.expected, d.found, d.index), (0, 0, 0, 0));
+        assert_eq!(d.expected_value.to_bits(), 0);
+        assert_eq!(d.found_value.to_bits(), 0);
+        check_text(&d.field, field);
+        check_text(&d.reason, reason);
+    }
+
+    fn dirty_detail() -> RmSpecialErrorDetail {
+        RmSpecialErrorDetail {
+            code: 99, set: u32::MAX, expected: 99, found: 99, index: 99,
+            expected_value: 99.0, found_value: 99.0, field: [1; 32], reason: [1; 128],
+        }
+    }
+
+    #[test]
+    fn detail_layout() {
+        use core::mem::{offset_of, size_of};
+        assert_eq!(size_of::<RmSpecialErrorDetail>(), 208);
+        assert_eq!([
+            offset_of!(RmSpecialErrorDetail, code), offset_of!(RmSpecialErrorDetail, set),
+            offset_of!(RmSpecialErrorDetail, expected), offset_of!(RmSpecialErrorDetail, found),
+            offset_of!(RmSpecialErrorDetail, index), offset_of!(RmSpecialErrorDetail, expected_value),
+            offset_of!(RmSpecialErrorDetail, found_value), offset_of!(RmSpecialErrorDetail, field),
+            offset_of!(RmSpecialErrorDetail, reason),
+        ], [0, 4, 8, 16, 24, 32, 40, 48, 80]);
+        assert_eq!([RM_SPECIAL_DETAIL_EXPECTED, RM_SPECIAL_DETAIL_FOUND, RM_SPECIAL_DETAIL_INDEX,
+            RM_SPECIAL_DETAIL_EXPECTED_VALUE, RM_SPECIAL_DETAIL_FOUND_VALUE], [1, 2, 4, 8, 16]);
+    }
+
+    macro_rules! detail_calls {
+        ($test:ident, $ty:ty, $gamma:ident, $inverse:ident) => {
+            #[test]
+            fn $test() {
+                let gamma: unsafe extern "C" fn($ty, *mut $ty, *mut RmSpecialErrorDetail) -> i32 = $gamma;
+                for (f, x, null_out, code, field, reason) in [
+                    (gamma, <$ty>::NAN, false, 257, "x", "must be finite"),
+                    ($inverse, <$ty>::NAN, false, 257, "p", "must be finite and inside the domain of the function"),
+                    ($gamma, -3.0, false, 2, "", "the argument is a pole of the function"),
+                    ($gamma, 5.0, true, 516, "out", "the pointer is null"),
+                ] {
+                    let mut out: $ty = 42.0;
+                    let mut detail = dirty_detail();
+                    let ptr = if null_out { core::ptr::null_mut() } else { &raw mut out };
+                    // SAFETY: pointers are null or writable, aligned and disjoint.
+                    assert_eq!(unsafe { f(x, ptr, &raw mut detail) }, code);
+                    assert_eq!(out.to_bits(), <$ty>::to_bits(42.0));
+                    check_detail(&detail, code, field, reason);
+                    // SAFETY: the same output contract holds and null detail is accepted.
+                    assert_eq!(unsafe { f(x, ptr, core::ptr::null_mut()) }, code);
+                    assert_eq!(out.to_bits(), <$ty>::to_bits(42.0));
+                    // SAFETY: out and detail are writable, aligned and disjoint.
+                    assert_eq!(unsafe { $gamma(5.0, &raw mut out, &raw mut detail) }, 0);
+                    check_detail(&detail, 0, "", "");
+                    assert_eq!(out.to_bits(), ricemath_special::gamma::<$ty>(5.0).unwrap().to_bits());
+                }
+                let mut out: $ty = 42.0;
+                let mut detail = core::mem::MaybeUninit::<RmSpecialErrorDetail>::uninit();
+                // SAFETY: out and uninitialized detail are writable, aligned and disjoint.
+                assert_eq!(unsafe { $gamma(5.0, &raw mut out, detail.as_mut_ptr()) }, 0);
+                // SAFETY: the successful call initialized the entire detail struct.
+                let detail = unsafe { detail.assume_init() };
+                check_detail(&detail, 0, "", "");
+            }
+        };
+    }
+    detail_calls!(f64_details, f64, rm_special_gamma, rm_special_erf_inv);
+    detail_calls!(f32_details, f32, rm_special_gamma_f32, rm_special_erf_inv_f32);
+
+    #[test]
+    fn fault_mapping_and_text_boundaries() {
+        let invalid = Error::InvalidInput { name: "a", reason: "must be finite and greater than 0" };
+        for (error, inputs, code, field, reason) in [
+            (invalid, &["a", "x"][..], 257, "a", "must be finite and greater than 0"),
+            (invalid, &["x"][..], 1, "a", "must be finite and greater than 0"),
+            (Error::NoValue { reason: "r1" }, &[][..], 2, "", "r1"),
+            (Error::NoConvergence { reason: "r2" }, &[][..], 3, "", "r2"),
+        ] {
+            check_detail(&fault_of(&error, inputs).detail(), code, field, reason);
+        }
+        const A31: &str = "1234567890123456789012345678901";
+        for (text, expected) in [
+            (A31, A31), ("12345678901234567890123456789012", A31),
+            ("1234567890123456789012345678901234567890", A31),
+            ("123456789012345678901234567890é", "123456789012345678901234567890"),
+        ] {
+            let d = Fault { code: 1, field: text, reason: text }.detail();
+            check_detail(&d, 1, expected, text);
+        }
+        const R127: &str = concat!("1234567890123456789012345678901234567890",
+            "1234567890123456789012345678901234567890", "1234567890123456789012345678901234567890", "1234567");
+        check_text(&Fault { code: 1, field: "", reason: concat!("1234567890123456789012345678901234567890",
+            "1234567890123456789012345678901234567890", "1234567890123456789012345678901234567890", "12345678") }.detail().reason, R127);
+    }
+
+    #[cfg(feature = "std")]
+    #[test]
+    fn panic_fills_detail_after_catch() {
+        let mut out = 42.0_f64;
+        let mut detail = dirty_detail();
+        // SAFETY: out is aligned and writable.
+        let result = unsafe { call(&raw mut out, &["x"], || panic!("test panic")) };
+        // SAFETY: detail is aligned and writable.
+        assert_eq!(unsafe { finish(result, &raw mut detail) }, 5);
+        check_detail(&detail, 5, "", "the library had an internal error");
+        assert_eq!(out, 42.0);
+    }
+
+    #[cfg(feature = "std")]
+    #[test]
+    fn concurrent_details_are_independent() {
+        let handles = [0, 1, 2, 3].map(|case| std::thread::spawn(move || {
+            let mut out = 42.0;
+            let mut detail = dirty_detail();
+            // SAFETY: each thread owns its disjoint, aligned, writable outputs.
+            let code = unsafe { match case {
+                0 => rm_special_gamma(f64::NAN, &raw mut out, &raw mut detail),
+                1 => rm_special_erf_inv(f64::NAN, &raw mut out, &raw mut detail),
+                2 => rm_special_gamma(-3.0, &raw mut out, &raw mut detail),
+                _ => rm_special_gamma(5.0, core::ptr::null_mut(), &raw mut detail),
+            } };
+            (code, detail)
+        }));
+        for (handle, (code, field, reason)) in handles.into_iter().zip([
+            (257, "x", "must be finite"),
+            (257, "p", "must be finite and inside the domain of the function"),
+            (2, "", "the argument is a pole of the function"),
+            (516, "out", "the pointer is null"),
+        ]) {
+            let (actual, detail) = handle.join().unwrap();
+            assert_eq!(actual, code);
+            check_detail(&detail, code, field, reason);
+        }
+    }
+
 }
