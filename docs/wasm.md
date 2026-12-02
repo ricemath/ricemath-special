@@ -14,8 +14,6 @@ Each module instance serves one thread, allocates its argument and result lists,
 
 ## Module ABI
 
-All addresses are u32 byte offsets in the exported linear memory; strings are UTF-8 with a zero terminator.
-
 | Export | Arguments | Return |
 |---|---|---|
 | `rm_special_wasm_args` | count: u32 | Address of count zeroed f64 arguments |
@@ -29,14 +27,14 @@ All addresses are u32 byte offsets in the exported linear memory; strings are UT
 | `rm_special_wasm_kind_name` | code: i32 | Address of error kind name |
 | `rm_special_wasm_version` | none | Address of core version string |
 
+Addresses are u32 byte offsets in exported linear memory; strings are zero-terminated UTF-8.
 Call `args(count)`, write the arguments as f64 at its address, then call `call(function)` or `call_f32(function)`.
 On status zero, read `result_len()` f64 values at `result_ptr()`; otherwise read `detail_ptr()`.
-Argument storage remains valid until the next `args`; results and detail describe the last call.
-Memory growth can invalidate host memory views: refresh views after allocating or calling.
+Argument storage lasts until the next `args`; refresh host memory views after allocating or calling.
 
 Status is zero on success; core failures use `kind + 256 * (position + 1)`, with zero-based argument positions.
-Without a named argument the status is just the kind. Code 100 (`bad_call`) means an unknown function number or wrong argument count.
-Other kind names are those of the [C ABI](c-api.md#codes).
+Without a named argument the status is just the kind; other kinds match the [C ABI](c-api.md#codes).
+Code 100 (`bad_call`) means an unknown function number or wrong argument count.
 
 The detail is 208 bytes: `code` (i32) at 0, `set` (u32) at 4, `expected`, `found`, `index` (u64) at 8, 16, 24,
 `expected_value`, `found_value` (f64) at 32, 40, `field` at 48 (32 bytes), and `reason` at 80 (128 bytes).
