@@ -1,3 +1,179 @@
+//! Numbered C ABI calls for all special functions, with no host callbacks.
+//! One instance is for one thread; a Rust panic is a trap. The module allocates its lists.
+use core::ffi::{CStr, c_char};
+use ricemath_special::Float;
+use ricemath_special_capi::{RmSpecialErrorDetail, error_code, fault_of};
+use std::cell::RefCell;
+
+/// Function names in the fixture plan order; each name is nul-terminated.
+pub const FUNCTION_NAMES: [&CStr; 21] = [
+    c"beta", c"beta_inc", c"beta_inc_inv", c"dawson", c"digamma", c"erf", c"erf_inv",
+    c"erfc", c"erfc_inv", c"erfcx", c"gamma", c"gamma_p", c"gamma_p_inv", c"gamma_q",
+    c"gamma_q_inv", c"gamma_ratio", c"gamma_sign", c"ln_beta", c"ln_gamma", c"pochhammer", c"trigamma",
+];
+/// Core argument names in C signature order for each function number.
+pub const ARGUMENT_NAMES: [&[&str]; 21] = [
+    &["a", "b"], &["a", "b", "x"], &["a", "b", "p"], &["x"], &["x"], &["x"], &["p"],
+    &["x"], &["q"], &["x"], &["x"], &["a", "x"], &["a", "p"], &["a", "x"], &["a", "q"],
+    &["a", "b"], &["x"], &["a", "b"], &["x"], &["x", "n"], &["x"],
+];
+/// Unknown function number or incorrect argument count.
+pub const RM_SPECIAL_WASM_BAD_CALL: i32 = 100;
+
+/// Failure of dispatch or of the selected core function.
+#[derive(Debug)]
+pub enum CallError {
+    /// Invalid number or argument count.
+    BadCall(&'static str),
+    /// Error returned by the core function.
+    Core(ricemath_special::Error),
+}
+
+/// Calls a numbered function with arguments rounded to `T`, replacing `out` on success.
+///
+/// # Errors
+/// Returns `BadCall` for an invalid number or count, or `Core` for a core error.
+pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), CallError> {
+    let names = ARGUMENT_NAMES.get(function as usize)
+        .ok_or(CallError::BadCall("unknown function number"))?;
+    if args.len() != names.len() {
+        return Err(CallError::BadCall("wrong argument count"));
+    }
+    // Slice patterns validate the arity without unchecked indexing.
+    let result = match args {
+        [x] => {
+            let x = T::from_f64(*x);
+            match function {
+                3 => ricemath_special::erfcx::dawson(x),
+                4 => ricemath_special::polygamma::digamma(x),
+                5 => ricemath_special::erf::erf(x),
+                6 => ricemath_special::erf_inv::erf_inv(x),
+                7 => ricemath_special::erf::erfc(x),
+                8 => ricemath_special::erf_inv::erfc_inv(x),
+                9 => ricemath_special::erfcx::erfcx(x),
+                10 => ricemath_special::gamma::gamma(x),
+                16 => ricemath_special::gamma::gamma_sign(x),
+                18 => ricemath_special::gamma::ln_gamma(x),
+                20 => ricemath_special::polygamma::trigamma(x),
+                _ => return Err(CallError::BadCall("wrong argument count")),
+            }
+        }
+        [a, b] => {
+            let (a, b) = (T::from_f64(*a), T::from_f64(*b));
+            match function {
+                0 => ricemath_special::beta::beta(a, b),
+                11 => ricemath_special::incomplete_gamma::gamma_p(a, b),
+                12 => ricemath_special::gamma_inv::gamma_p_inv(a, b),
+                13 => ricemath_special::incomplete_gamma::gamma_q(a, b),
+                14 => ricemath_special::gamma_inv::gamma_q_inv(a, b),
+                15 => ricemath_special::gamma_ratio::gamma_ratio(a, b),
+                17 => ricemath_special::beta::ln_beta(a, b),
+                19 => ricemath_special::gamma_ratio::pochhammer(a, b),
+                _ => return Err(CallError::BadCall("wrong argument count")),
+            }
+        }
+        [a, b, x] => {
+            let (a, b, x) = (T::from_f64(*a), T::from_f64(*b), T::from_f64(*x));
+            match function {
+                1 => ricemath_special::incomplete_beta::beta_inc(a, b, x),
+                2 => ricemath_special::beta_inc_inv::beta_inc_inv(a, b, x),
+                _ => return Err(CallError::BadCall("wrong argument count")),
+            }
+        }
+        _ => return Err(CallError::BadCall("wrong argument count")),
+    }.map_err(CallError::Core)?;
+    out.clear();
+    out.push(result.to_f64());
+    Ok(())
+}
+
+fn empty_detail() -> RmSpecialErrorDetail {
+    RmSpecialErrorDetail { code: 0, set: 0, expected: 0, found: 0, index: 0,
+        expected_value: 0.0, found_value: 0.0, field: [0; 32], reason: [0; 128] }
+}
+struct State { args: Vec<f64>, results: Vec<f64>, detail: RmSpecialErrorDetail }
+std::thread_local! {
+    static STATE: RefCell<State> = RefCell::new(State {
+        args: Vec::new(), results: Vec::new(), detail: empty_detail(),
+    });
+}
+fn args_ptr(count: u32) -> *mut f64 {
+    STATE.with(|s| {
+        let mut s = s.borrow_mut();
+        s.args.clear();
+        s.args.resize(count as usize, 0.0);
+        s.args.as_mut_ptr()
+    })
+}
+fn run<T: Float>(function: u32) -> i32 {
+    STATE.with(|s| {
+        let State { args, results, detail } = &mut *s.borrow_mut();
+        results.clear();
+        *detail = match call::<T>(function, args, results) {
+            Ok(()) => empty_detail(),
+            Err(CallError::Core(e)) => {
+                let names = ARGUMENT_NAMES.get(function as usize).copied().unwrap_or(&[]);
+                let f = fault_of(&e, names);
+                debug_assert_eq!(f.detail().code, error_code(&e, names));
+                f.detail()
+            }
+            Err(CallError::BadCall(reason)) => {
+                let mut d = empty_detail();
+                d.code = RM_SPECIAL_WASM_BAD_CALL;
+                for (out, b) in d.reason.iter_mut().take(127).zip(reason.bytes()) {
+                    *out = c_char::from_ne_bytes([b]);
+                }
+                d
+            }
+        };
+        detail.code
+    })
+}
+/// Allocates and zeros `count` f64 arguments; returns their memory address.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_special_wasm_args(count: u32) -> u32 { args_ptr(count) as usize as u32 }
+/// Runs a numbered function in f64 precision.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_special_wasm_call(function: u32) -> i32 { run::<f64>(function) }
+/// Runs a numbered function in f32 precision, widening the result to f64.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_special_wasm_call_f32(function: u32) -> i32 { run::<f32>(function) }
+/// Returns the address of the last call's f64 results.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_special_wasm_result_ptr() -> u32 {
+    STATE.with(|s| s.borrow().results.as_ptr() as usize as u32)
+}
+/// Returns one on success, zero after a failed call.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_special_wasm_result_len() -> u32 {
+    STATE.with(|s| u32::try_from(s.borrow().results.len()).unwrap_or(0))
+}
+/// Returns the address of the last call's 208-byte error detail.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_special_wasm_detail_ptr() -> u32 {
+    STATE.with(|s| core::ptr::from_ref(&s.borrow().detail) as usize as u32)
+}
+/// Returns the number of callable functions.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_special_wasm_function_count() -> u32 { 21 }
+/// Returns a nul-terminated function name, or zero for an unknown number.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_special_wasm_function_name(function: u32) -> u32 {
+    FUNCTION_NAMES.get(function as usize).map_or(0, |n| n.as_ptr() as usize as u32)
+}
+fn kind_name(code: i32) -> *const c_char {
+    if code == RM_SPECIAL_WASM_BAD_CALL { c"bad_call".as_ptr() }
+    else { ricemath_special_capi::rm_special_error_kind_name(code) }
+}
+/// Returns the nul-terminated error kind name, including `bad_call` for code 100.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_special_wasm_kind_name(code: i32) -> u32 { kind_name(code) as usize as u32 }
+/// Returns the nul-terminated core library version.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_special_wasm_version() -> u32 {
+    ricemath_special_capi::rm_special_version() as usize as u32
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
