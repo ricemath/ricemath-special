@@ -8,8 +8,7 @@ func Erfcx[T Float](x T) (T, error) {
 		return 0, err
 	}
 	if x > 1 {
-		y, err := cfx(x)
-		return checkedValue(y, err)
+		return checkedValue(cfx(x))
 	}
 	if x >= -1 {
 		return value(exp(T(x*x)) * (1 - series(x)))
@@ -32,30 +31,28 @@ func Dawson[T Float](x T) (T, error) {
 		return 0, err
 	}
 	ax, x2 := abs(x), T(x*x)
-	term, sum := ax, ax
-	if ax < 6.5 {
-		for n := 1; n < 512; n++ {
+	small := ax < 6.5
+	term := choose(small, ax, T(1))
+	sum, u := term, 1/T(T(2*ax)*ax)
+	for n := 1; n < 512; n++ {
+		var added T
+		if small {
 			term = T(term*x2) / T(n)
-			added := term / T(2*n+1)
-			sum += added
-			if added <= T(sum*epsilon[T]())/4 {
+			added = term / T(2*n+1)
+		} else {
+			next := T(term*T(2*n-1)) * u
+			if next >= term {
 				break
 			}
+			term, added = next, next
 		}
-		return copysign(exp(-x2)*sum, x), nil
+		sum += added
+		if added <= T(sum*epsilon[T]())/4 {
+			break
+		}
 	}
-	u := 1 / T(T(2*ax)*ax)
-	term, sum = 1, 1
-	for n := 1; n < 512; n++ {
-		next := T(term*T(2*n-1)) * u
-		if next >= term {
-			break
-		}
-		term = next
-		sum += term
-		if term <= T(sum*epsilon[T]())/4 {
-			break
-		}
+	if small {
+		return copysign(exp(-x2)*sum, x), nil
 	}
 	return copysign(sum/(2*ax), x), nil
 }
