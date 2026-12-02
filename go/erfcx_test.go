@@ -8,7 +8,6 @@ import (
 	"github.com/ricemath/ricemath-special-rust/go/internal/fixture"
 )
 
-// Given generated tables, when both types run, then all oracle, error and property routes pass.
 func TestErfcxDawsonErfiOracle(t *testing.T) { testScaled[float64](t); testScaled[float32](t) }
 
 func testScaled[T Float](t *testing.T) {

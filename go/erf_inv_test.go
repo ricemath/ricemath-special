@@ -5,11 +5,7 @@ import (
 	"testing"
 )
 
-// Given probabilities, when inverse APIs run, then fixtures, symmetry and round trips hold.
-func TestErfInv(t *testing.T) {
-	testInverses[float64](t)
-	testInverses[float32](t)
-}
+func TestErfInv(t *testing.T) { testInverses[float64](t); testInverses[float32](t) }
 
 func testInverses[T Float](t *testing.T) {
 	t.Helper()
