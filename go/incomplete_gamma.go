@@ -3,8 +3,8 @@ package special
 import "math"
 
 // ExpintEn returns the dimensionless E_n(x) = integral_1^infinity exp(-x*t)/t^n dt.
-// InvalidInputError checks n <= 1000, then finite x >= 0. NoValueError marks
-// poles at x=0 for n<=1 or nonfinite results; NoConvergenceError marks iteration limits.
+// Errors: InvalidInputError for n > 1000 or nonfinite/negative x; NoValueError
+// for poles or overflow; NoConvergenceError at iteration limits.
 func ExpintEn[T Float](n uint32, x T) (T, error) {
 	if n > 1000 {
 		return 0, &InvalidInputError{Name: "n", Reason: "must be at most 1000"}
@@ -39,9 +39,8 @@ func ExpintEn[T Float](n uint32, x T) (T, error) {
 	return value(exp(-x) / f)
 }
 
-// ExpintE1 returns the dimensionless E_1(x) = integral_x^infinity exp(-t)/t dt.
-// InvalidInputError rejects nonfinite or negative x, NoValueError marks zero or
-// a nonfinite result, and NoConvergenceError marks an iteration limit.
+// ExpintE1 returns dimensionless E_1(x) = integral_x^infinity exp(-t)/t dt,
+// with the input, pole, overflow and iteration errors of ExpintEn(1,x).
 func ExpintE1[T Float](x T) (T, error) { return ExpintEn(1, x) }
 
 func expintSeries[T Float](n uint32, x T) (T, error) {
@@ -69,19 +68,17 @@ func expintSeries[T Float](n uint32, x T) (T, error) {
 	return 0, &NoConvergenceError{Reason: "the exponential integral series reached its term limit"}
 }
 
-// GammaP returns the dimensionless lower regularized integral
-// P(a,x) = integral_0^x t^(a-1)*exp(-t) dt / Gamma(a).
-// InvalidInputError checks finite a > 0, then finite x >= 0, rejecting negative zero.
-// Evaluation may return NoValueError or NoConvergenceError; underflow rounds to zero.
+// GammaP returns dimensionless lower integral P(a,x) = integral_0^x t^(a-1)*exp(-t) dt / Gamma(a).
+// Errors: InvalidInputError for nonfinite a <= 0 or x < 0 (including -0);
+// NoValueError for nonfinite results; NoConvergenceError at iteration limits.
 func GammaP[T Float](a, x T) (T, error) {
 	p, _, err := gammaPQ(a, x)
 	return p, err
 }
 
-// GammaQ returns the dimensionless upper regularized integral
-// Q(a,x) = integral_x^infinity t^(a-1)*exp(-t) dt / Gamma(a).
-// InvalidInputError checks finite a > 0, then finite x >= 0, rejecting negative zero.
-// Evaluation may return NoValueError or NoConvergenceError; underflow rounds to zero.
+// GammaQ returns dimensionless upper integral Q(a,x) = integral_x^infinity t^(a-1)*exp(-t) dt / Gamma(a).
+// Errors: InvalidInputError for nonfinite a <= 0 or x < 0 (including -0);
+// NoValueError for nonfinite results; NoConvergenceError at iteration limits.
 func GammaQ[T Float](a, x T) (T, error) {
 	_, q, err := gammaPQ(a, x)
 	return q, err
@@ -126,7 +123,10 @@ func gammaPQ[T Float](a, x T) (T, T, error) {
 		return 0, 0, err
 	}
 	q, err = value(q)
-	return p, q, err
+	if err != nil {
+		return 0, 0, err
+	}
+	return p, q, nil
 }
 
 func gammaPowerSeries[T Float](a, x T) (T, error) {

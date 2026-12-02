@@ -3,15 +3,13 @@ package special
 import "math"
 
 // GammaPInv returns the dimensionless x satisfying P(a,x)=p.
-// InvalidInputError checks finite a > 0, then finite p in [0,1].
-// NoValueError marks p=1 or overflow; NoConvergenceError marks iteration limits.
-// At p=0 the result is zero; tiny roots may round to zero.
+// Errors: InvalidInputError for a <= 0 or nonfinite inputs or p outside [0,1];
+// NoValueError for p=1 or overflow; NoConvergenceError at iteration limits.
 func GammaPInv[T Float](a, p T) (T, error) { return gammaInverse(a, p, true) }
 
 // GammaQInv returns the dimensionless x satisfying Q(a,x)=q.
-// InvalidInputError checks finite a > 0, then finite q in [0,1].
-// NoValueError marks q=0 or overflow; NoConvergenceError marks iteration limits.
-// At q=1 the result is zero; tiny roots may round to zero.
+// Errors: InvalidInputError for a <= 0 or nonfinite inputs or q outside [0,1];
+// NoValueError for q=0 or overflow; NoConvergenceError at iteration limits.
 func GammaQInv[T Float](a, q T) (T, error) { return gammaInverse(a, q, false) }
 
 func gammaInverse[T Float](a, probability T, lower bool) (T, error) {
@@ -31,8 +29,7 @@ func gammaInverse[T Float](a, probability T, lower bool) (T, error) {
 	if probability > 0.5 {
 		target, lower = 1-probability, !lower
 	}
-	tiny := float64(minPositive[T]() * epsilon[T]())
-	x, err := gammaInvSolve(float64(a), float64(target), lower, tiny)
+	x, err := gammaInvSolve(float64(a), float64(target), lower, float64(minPositive[T]()*epsilon[T]()))
 	if err != nil {
 		return 0, err
 	}
@@ -67,28 +64,19 @@ func gammaInvBracket(a, logTarget float64, lower bool, minX float64) (float64, f
 		if err != nil {
 			return 0, 0, err
 		}
-		if r < 0 {
-			hi = next
-			if residual >= 0 {
-				return lo, hi, nil
-			}
-			if hi == math.MaxFloat64 {
-				return 0, 0, &NoValueError{Reason: "the inverse exceeds the finite range"}
-			}
-			lo = hi
-		} else {
-			lo = next
-			if lo == minX && residual > 0 {
-				return 0, 0, nil
-			}
-			if residual == 0 {
-				return lo, lo, nil
-			}
-			if residual < 0 {
-				return lo, hi, nil
-			}
-			hi = lo
+		if r >= 0 && next == minX && residual > 0 {
+			return 0, 0, nil
 		}
+		if residual == 0 {
+			return next, next, nil
+		}
+		if (residual < 0) != (r < 0) {
+			return choose(r < 0, lo, next), choose(r < 0, next, hi), nil
+		}
+		if r < 0 && next == math.MaxFloat64 {
+			return 0, 0, &NoValueError{Reason: "the inverse exceeds the finite range"}
+		}
+		lo, hi = next, next
 	}
 	return 0, 0, &NoConvergenceError{Reason: "the inverse gamma bracket reached its step limit"}
 }
