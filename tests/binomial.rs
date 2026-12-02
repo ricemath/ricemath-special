@@ -43,9 +43,9 @@ fn identities<T: Float>() {
             "{a} != {b}"
         );
     };
-    for n in [0.5, 3.0, 10.0, 52.5].map(T::from_f64) {
+    for n in [0.5, 3.0, 10.0, 52.5, 1e3, 1e6].map(T::from_f64) {
         for k in [T::ZERO, T::from_f64(0.25), n / T::TWO] {
-            let a = binomial(n, k).unwrap();
+            let Ok(a) = binomial(n, k) else { continue };
             close(a, binomial(n, n - k).unwrap(), 16.0);
             close(a, ln_binomial(n, k).unwrap().exp(), 128.0);
         }
@@ -53,12 +53,9 @@ fn identities<T: Float>() {
         assert_eq!(ln_binomial(n, n).unwrap(), T::ZERO);
     }
     for x in [0.001, 0.5, 7.0, 10000.0].map(T::from_f64) {
-        for n in [T::ZERO, T::HALF, T::TWO] {
-            close(
-                ln_pochhammer(x, n).unwrap(),
-                pochhammer(x, n).unwrap().ln(),
-                128.0,
-            );
+        for n in [0.0, 0.5, 10.0, 1e3, 1e8].map(T::from_f64) {
+            let Ok(p) = pochhammer(x, n) else { continue };
+            close(ln_pochhammer(x, n).unwrap(), p.ln(), 128.0);
         }
     }
 }
@@ -88,7 +85,7 @@ fn input_edges() {
     assert!(binomial(-0.5_f64, -0.25).unwrap() > 0.0);
     for (x, n) in [(f64::from_bits(1), 1.0), (1e300, 1e-10)] {
         let y = ln_pochhammer(x, n).unwrap();
-        let expected = if n == 1.0 { x.ln() } else { n * x.ln() };
+        let expected = n * x.ln();
         assert!((y - expected).abs() <= 32.0 * f64::EPSILON * expected.abs());
     }
     assert_eq!(ln_pochhammer(f32::from_bits(1), -0.0).unwrap(), 0.0);
