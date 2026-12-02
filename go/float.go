@@ -29,21 +29,19 @@ func ln1p[T Float](x T) T                      { return T(math.Log1p(float64(x))
 func powf[T Float](x, e T) T                   { return T(math.Pow(float64(x), float64(e))) }
 func sin[T Float](x T) T                       { return T(math.Sin(float64(x))) }
 func cos[T Float](x T) T                       { return T(math.Cos(float64(x))) }
-func checkFinite[T Float](n string, v T) error { return checkInput(n, isFinite(v), finiteReason) }
+func checkFinite[T Float](n string, v T) error { return check(n, isFinite(v), rFinite) }
 
-func checkPositive[T Float](n string, v T) error {
-	return checkInput(n, isFinite(v) && v > 0, positiveReason)
-}
+func checkPositive[T Float](n string, v T) error { return check(n, isFinite(v) && v > 0, rPositive) }
 
 func checkNonNegative[T Float](n string, v T) error {
-	return checkInput(n, isFinite(v) && v >= 0, nonNegativeReason)
+	return check(n, isFinite(v) && v >= 0, rNonNegative)
 }
 
 func checkRange[T Float](n string, v, lo, hi T) error {
-	return checkInput(n, isFinite(v) && v >= lo && v <= hi, rangeReason)
+	return check(n, isFinite(v) && v >= lo && v <= hi, rRange)
 }
 
-func checkInput(n string, valid bool, reason string) error {
+func check(n string, valid bool, reason string) error {
 	if valid {
 		return nil
 	}
@@ -65,8 +63,8 @@ func choose[T any](condition bool, yes, no T) T {
 }
 
 const (
-	finiteReason      = "must be finite"
-	positiveReason    = "must be finite and greater than 0"
-	nonNegativeReason = "must be finite and at least 0"
-	rangeReason       = "must be finite and inside the domain of the function"
+	rFinite      = "must be finite"
+	rPositive    = "must be finite and greater than 0"
+	rNonNegative = "must be finite and at least 0"
+	rRange       = "must be finite and inside the domain of the function"
 )
