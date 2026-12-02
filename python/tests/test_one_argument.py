@@ -84,4 +84,4 @@ def test_documented_output() -> None:
     )
     document = (Path(__file__).resolve().parents[2] / "docs" / "c-api.md").read_text()
     for line in lines:
-        _equal(line in document.splitlines(), True)
+        _equal(line in document.splitlines(), expected=True)
