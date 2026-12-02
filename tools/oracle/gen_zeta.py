@@ -84,9 +84,9 @@ def rows(t: type) -> list[str]:
         if abs(o) > float(np.finfo(t).max):
             result.append([*fields, "NoValue", "-", "-", "-", "-"])
             continue
-        scale = abs(o) + abs(a * mp.diff(lambda u: oracle(f, u, b), a))
+        scale = abs(o) + abs(a * mp.diff(lambda u, f=f, b=b: oracle(f, u, b), a))
         if f == "hurwitz_zeta":
-            scale += abs(b * mp.diff(lambda u: oracle(f, a, u), b))
+            scale += abs(b * mp.diff(lambda u, f=f, a=a: oracle(f, a, u), b))
         peer = special.zetac(float(s)) if f == "zetac" else special.zeta(float(s), float(q))
         if f == "zeta":
             peer = special.zeta(float(s))
@@ -106,8 +106,8 @@ def main() -> None:
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
     header = [f"# generator: tools/oracle/gen_zeta.py version 1, date {date}",
-              f"# Python {platform.python_version()}, mpmath {mp.__version__}, "
-              f"numpy {np.__version__}, scipy {scipy.__version__}",
+              (f"# Python {platform.python_version()}, mpmath {mp.__version__}, "
+              f"numpy {np.__version__}, scipy {scipy.__version__}"),
               "# O: mpmath zeta at 60 digits; X: scipy.special zeta and zetac (float64)",
               "# bound: |y-o| <= k eps scale; scale = |o| + |s do/ds| + |q do/dq|",
               "# k: power of 2 >= 4 * largest mirror error, >= 16; subnormal rows omitted",
