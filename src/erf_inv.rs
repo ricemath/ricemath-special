@@ -38,7 +38,7 @@
 //! the condition of the root plus the error of the forward function over its slope.
 
 use crate::erf::erf;
-use crate::erfcx::erfcx;
+use crate::erfcx::{erfcx, ln_normal_cdf};
 use crate::error::{Error, check_range, value};
 use crate::float::Float;
 
@@ -252,6 +252,91 @@ pub fn erfc_inv<T: Float>(q: T) -> Result<T, Error> {
         return erf_inv(T::ONE - q);
     }
     solve_erfc(q)
+}
+
+/// Standard normal quantile, the `x` with `Phi(x) = p`.
+/// # Usage
+/// Pass a finite probability in `[0, 1]`; use [`normal_quantile_upper`] for a known upper tail.
+/// # Errors
+/// Invalid `p` gives [`Error::InvalidInput`]; endpoints give [`Error::NoValue`].
+/// The inverse iteration can give [`Error::NoConvergence`] after 100 steps.
+/// # Examples
+/// ```
+/// assert_eq!(ricemath_special::erf_inv::normal_quantile(0.5_f64).unwrap(), 0.0);
+/// ```
+/// # See also
+/// [`ln_normal_quantile`], [`crate::erfcx::normal_cdf`].
+pub fn normal_quantile<T: Float>(p: T) -> Result<T, Error> {
+    check_range("p", p, T::ZERO, T::ONE)?;
+    if p == T::ZERO || p == T::ONE {
+        return Err(INFINITE_INVERSE);
+    }
+    if p < T::HALF {
+        value(-T::TWO.sqrt() * erfc_inv(T::TWO * p)?)
+    } else {
+        value(T::TWO.sqrt() * erf_inv(T::TWO * p - T::ONE)?)
+    }
+}
+
+/// Standard normal upper-tail quantile, the `x` with `1 - Phi(x) = q`.
+/// # Usage
+/// Pass a finite probability in `[0, 1]`, preserving small upper tails directly.
+/// # Errors
+/// Invalid `q` gives [`Error::InvalidInput`]; endpoints give [`Error::NoValue`].
+/// The inverse iteration can give [`Error::NoConvergence`] after 100 steps.
+/// # Examples
+/// ```
+/// assert!(ricemath_special::erf_inv::normal_quantile_upper(0.1_f64).unwrap() > 0.0);
+/// ```
+/// # See also
+/// [`normal_quantile`], [`ln_normal_quantile`].
+pub fn normal_quantile_upper<T: Float>(q: T) -> Result<T, Error> {
+    check_range("q", q, T::ZERO, T::ONE)?;
+    value(-normal_quantile(q)?)
+}
+
+/// Standard normal quantile from the natural logarithm of a probability.
+/// # Usage
+/// Pass finite `ln_p <= 0`; logarithmic tails can reach below the smallest probability.
+/// # Errors
+/// Invalid `ln_p` gives [`Error::InvalidInput`]; zero gives [`Error::NoValue`].
+/// The bracketed Newton iteration can give [`Error::NoConvergence`] after 100 steps.
+/// # Examples
+/// ```
+/// assert!(ricemath_special::erf_inv::ln_normal_quantile(-1000.0_f64).unwrap() < -40.0);
+/// ```
+/// # See also
+/// [`normal_quantile`], [`ln_normal_cdf`].
+pub fn ln_normal_quantile<T: Float>(ln_p: T) -> Result<T, Error> {
+    check_range("ln_p", ln_p, -T::MAX, T::ZERO)?;
+    if ln_p == T::ZERO {
+        return Err(INFINITE_INVERSE);
+    }
+    if ln_p > -T::TWO.ln() {
+        return normal_quantile_upper(-ln_p.exp_m1());
+    }
+    let p = ln_p.exp();
+    if p >= T::MIN_POSITIVE {
+        return normal_quantile(p);
+    }
+    // Split the square root to avoid overflowing -2 ln_p.
+    let s = (-ln_p).sqrt();
+    newton_solve(
+        -T::TWO * s - T::ONE,
+        T::ZERO,
+        -T::TWO.sqrt() * s,
+        true,
+        |x| {
+            let log_cdf = match ln_normal_cdf(x) {
+                Ok(y) => y,
+                // Overflow of the negative log CDF puts this sample below the root.
+                Err(Error::NoValue { .. }) => return Ok((-T::MAX, T::ZERO)),
+                Err(e) => return Err(e),
+            };
+            let slope = (-(x * T::HALF) * x - (T::TWO * T::PI).ln() * T::HALF - log_cdf).exp();
+            Ok((log_cdf - ln_p, slope))
+        },
+    )
 }
 
 #[cfg(test)]
