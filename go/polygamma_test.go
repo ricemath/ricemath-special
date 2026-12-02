@@ -2,6 +2,7 @@ package special
 
 import (
 	"errors"
+	"io/fs"
 	"math"
 	"os"
 	"regexp"
@@ -28,7 +29,7 @@ func polyReplay[T Float](t *testing.T) {
 		for _, order := range []bool{false, true} {
 			f := polyUnary[T]()[name]
 			if order {
-				f = func(x T) (T, error) { return Polygamma(uint32(i), x) }
+				f = func(x T) (T, error) { return Polygamma(choose(i == 0, uint32(0), uint32(1)), x) }
 			}
 			r := replay1(t, name, f)
 			t.Logf("%s float32=%t via Polygamma=%t: %+v", name, is32[T](), order, r)
@@ -74,6 +75,8 @@ func polyDataReplay[T Float](t *testing.T, name string, count int) {
 		require(t, err == nil, row, err)
 		o, reference, scale := num(col("o")), num(col("x")), num(col("scale"))
 		bound := num(col("k")) * eps[T]() * scale
+		r.worst = math.Max(r.worst, math.Abs(float64(y)-o)/(eps[T]()*scale))
+		require(t, scale > 0 && num(col("k")) >= 16, row)
 		require(t, isFinite(y) && math.Abs(float64(y)-o) <= bound, row, y)
 		if !math.IsNaN(reference) && !math.IsInf(reference, 0) {
 			r.xRows++
@@ -334,7 +337,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	names := map[string]bool{}
 	declaration := regexp.MustCompile(`(?m)^pub fn ([a-z_0-9]+)`)
 	for _, file := range files {
-		source, err := os.ReadFile("../src/" + file + ".rs")
+		source, err := fs.ReadFile(os.DirFS("../src"), file+".rs")
 		require(t, err == nil, err)
 		source = []byte(strings.SplitN(string(source), "#[cfg(test)]", 2)[0])
 		for _, match := range declaration.FindAllSubmatch(source, -1) {
