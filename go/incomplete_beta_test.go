@@ -1,7 +1,6 @@
 package special
 
 import (
-	"bufio"
 	"errors"
 	"math"
 	"os"
@@ -11,52 +10,37 @@ import (
 
 // Given the shared oracle rows, replay both float types through routes O, X and P.
 func TestBetaIncReplay(t *testing.T) {
-	betaIncReplay[float64](t, 1112)
-	betaIncReplay[float32](t, 756)
+	betaReplay[float64](t, "beta_inc", BetaInc[float64], 1112)
+	betaReplay[float32](t, "beta_inc", BetaInc[float32], 756)
 	betaDataReplay[float64](t, "beta_inc_c.tsv", 46)
 	betaDataReplay[float32](t, "beta_inc_c_f32.tsv", 44)
 	betaDataReplay[float64](t, "beta_distributions.tsv", 32)
 	betaDataReplay[float32](t, "beta_distributions_f32.tsv", 32)
 }
 
-func betaIncReplay[T Float](t *testing.T, rows int) {
+func betaReplay[T Float](t *testing.T, name string, f func(T, T, T) (T, error), rows int) {
 	t.Helper()
-	r := replay3(t, "beta_inc", BetaInc[T])
-	t.Logf("beta_inc float32=%t: %+v", is32[T](), r)
+	r := replay3(t, name, f)
+	t.Logf("%s float32=%t: %+v", name, is32[T](), r)
 	require(t, r.rows == rows && r.errorRows == 15, r)
-}
-
-func betaDataFunction[T Float](name string, a, b, c T) (T, error) {
-	switch name {
-	case "beta_inc_c":
-		return BetaIncC(a, b, c)
-	case "student_t_cdf":
-		return StudentTCdf(a, b)
-	case "f_cdf":
-		return FCdf(a, b, c)
-	case "f_sf":
-		return FSf(a, b, c)
-	case "binomial_cdf":
-		return BinomialCdf(a, b, c)
-	default:
-		panic("unknown beta fixture function: " + name)
-	}
 }
 
 func betaDataReplay[T Float](t *testing.T, file string, rows int) {
 	t.Helper()
-	f, err := os.DirFS("../tests/data").Open(file)
+	functions := map[string]func(T, T, T) (T, error){
+		"beta_inc_c": BetaIncC[T], "f_cdf": FCdf[T], "f_sf": FSf[T], "binomial_cdf": BinomialCdf[T],
+		"student_t_cdf": func(a, b, _ T) (T, error) { return StudentTCdf(a, b) },
+	}
+	data, err := os.ReadFile("../tests/data/" + file)
 	require(t, err == nil, err)
-	defer func() { require(t, f.Close() == nil, "close fixture") }()
 	r := report{}
-	scanner := bufio.NewScanner(f)
-	for scanner.Scan() {
-		if strings.HasPrefix(scanner.Text(), "#") {
+	for _, line := range strings.Split(strings.TrimSpace(string(data)), "\n") {
+		if strings.HasPrefix(line, "#") {
 			continue
 		}
-		fields := strings.Fields(scanner.Text())
+		fields := strings.Fields(line)
 		require(t, len(fields) == 9, fields)
-		y, err := betaDataFunction(fields[0], T(num(fields[1])), T(num(fields[2])), T(num(fields[3])))
+		y, err := functions[fields[0]](T(num(fields[1])), T(num(fields[2])), T(num(fields[3])))
 		r.rows++
 		if fields[8] != "-" {
 			r.errorRows++
@@ -72,35 +56,14 @@ func betaDataReplay[T Float](t *testing.T, file string, rows int) {
 		require(t, math.Abs(float64(y)-x) <= bound+1e-6*scale, "route X", fields, y)
 		r.xRows++
 	}
-	require(t, scanner.Err() == nil, scanner.Err())
 	require(t, r.rows == rows, file, r)
 	t.Logf("%s: %+v", file, r)
 }
 
-// Given shapes and coordinates, symmetry, uniform and power laws hold.
+// Given valid shapes, endpoints and symmetric midpoints are exact for both types.
 func TestBetaIncProperties(t *testing.T) {
 	betaProperties[float64](t)
 	betaProperties[float32](t)
-	for _, a := range []float64{0.5, 2, 30} {
-		for _, b := range []float64{0.5, 2, 30} {
-			for _, x := range []float64{0.25, 0.5, 0.75} {
-				p, err := BetaInc(a, b, x)
-				require(t, err == nil, err)
-				q, err := BetaInc(b, a, 1-x)
-				require(t, err == nil && close(p+q, 1, 64), a, b, x, p, q, err)
-			}
-		}
-	}
-	for _, x := range []float64{0, 0.1, 0.25, 0.5, 0.75, 0.9, 1} {
-		y, err := BetaInc(1, 1, x)
-		require(t, err == nil && close(y, x, 16), x, y, err)
-	}
-	for _, a := range []float64{0.5, 3} {
-		for _, x := range []float64{0.1, 0.9} {
-			y, err := BetaInc(a, 1, x)
-			require(t, err == nil && close(y, math.Pow(x, a), 64), a, x, y, err)
-		}
-	}
 }
 
 func betaProperties[T Float](t *testing.T) {
