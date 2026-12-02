@@ -1,0 +1,77 @@
+//! Independent oracle replay and route P for real binomial and log rising factorial.
+use ricemath_special::gamma_ratio::{binomial, ln_binomial, ln_pochhammer, pochhammer};
+use ricemath_special::{Error, Float};
+
+fn replay<T: Float>(data: &str) {
+    for line in data.lines().filter(|l| !l.starts_with('#')).skip(1) {
+        let fields: Vec<_> = line.split('\t').collect();
+        let [function, a, b, error, o, x, scale, k] = fields[..] else {
+            panic!("bad row {line}");
+        };
+        let num = |s: &str| s.parse::<f64>().unwrap();
+        let (a, b) = (T::from_f64(num(a)), T::from_f64(num(b)));
+        let got = match function {
+            "binomial" => binomial(a, b),
+            "ln_binomial" => ln_binomial(a, b),
+            "ln_pochhammer" => ln_pochhammer(a, b),
+            _ => panic!("unknown function {function}"),
+        };
+        let passes = match got {
+            Err(Error::InvalidInput { name, .. }) => error == format!("InvalidInput:{name}"),
+            Err(Error::NoValue { .. }) => error == "NoValue",
+            Ok(y) if error == "-" => {
+                let (y, o, x) = (y.to_f64(), num(o), num(x));
+                let bound = num(k) * T::EPSILON.to_f64() * num(scale);
+                (y - o).abs() <= bound && (y - x).abs() <= bound
+            }
+            _ => false,
+        };
+        assert!(passes, "failed {line}: {got:?}");
+    }
+}
+
+#[test]
+fn oracle_rows() {
+    replay::<f64>(include_str!("data/binomial.tsv"));
+    replay::<f32>(include_str!("data/binomial_f32.tsv"));
+}
+
+fn identities<T: Float>() {
+    let close = |a: T, b: T, units: f64| {
+        assert!((a - b).abs() <= T::from_f64(units) * T::EPSILON * a.abs().max(T::ONE),
+            "{a} != {b}");
+    };
+    for n in [0.5, 3.0, 10.0, 52.5, 1000.0].map(T::from_f64) {
+        for k in [T::ZERO, T::from_f64(0.25), T::ONE, n / T::TWO] {
+            let a = binomial(n, k).unwrap();
+            close(a, binomial(n, n - k).unwrap(), 16.0);
+            close(a, ln_binomial(n, k).unwrap().exp(), 128.0);
+        }
+        assert_eq!(binomial(n, n).unwrap(), T::ONE);
+        assert_eq!(ln_binomial(n, n).unwrap(), T::ZERO);
+    }
+    for x in [0.001, 0.5, 7.0, 10000.0].map(T::from_f64) {
+        for n in [T::ZERO, T::HALF, T::TWO] {
+            close(ln_pochhammer(x, n).unwrap(), pochhammer(x, n).unwrap().ln(), 128.0);
+        }
+    }
+}
+
+#[test]
+fn route_p() {
+    identities::<f64>();
+    identities::<f32>();
+}
+
+#[test]
+fn pascal_integer_values() {
+    for n in 2..=30 {
+        for k in 1..n {
+            let (n, k) = (f64::from(n), f64::from(k));
+            // Rounding projects the computed real values onto the exact integer identity.
+            assert_eq!(binomial(n, k).unwrap().round(),
+                binomial(n - 1.0, k - 1.0).unwrap().round()
+                + binomial(n - 1.0, k).unwrap().round());
+        }
+    }
+}
