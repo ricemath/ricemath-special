@@ -3,3 +3,4 @@ Start with Rust tests that fail on the base; generate independent oracle data.
 Preserve protected files and dependencies; run focused tests and the project gate.
 The session index contains no Rust symbols; graph lookup returned no matches. Read the named module and existing oracle/test patterns directly; no external source code read.
 Generated both oracle tables independently at 60 digits. Focused base test fails on missing zeta-family imports as expected; implementation and spec now written.
+Focused oracle and property tests pass; generator passes Ruff. Added finite-range edges to check termination, tiny reflected arguments and the pole neighborhood before final gate validation.
