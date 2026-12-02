@@ -1,0 +1,29 @@
+name: beta_distributions
+module: incomplete_beta
+status: implemented
+row: STUDENT-T-F-BINOMIAL-CDF
+functions: [student_t_cdf, f_cdf, f_sf, binomial_cdf]
+signatures: |
+  pub fn student_t_cdf<T: Float>(df: T, t: T) -> Result<T, Error>
+  pub fn f_cdf<T: Float>(d1: T, d2: T, x: T) -> Result<T, Error>
+  pub fn f_sf<T: Float>(d1: T, d2: T, x: T) -> Result<T, Error>
+  pub fn binomial_cdf<T: Float>(k: T, n: T, p: T) -> Result<T, Error>
+summary: "Student t, F and binomial distribution probabilities through incomplete beta"
+fixture: ../data/beta_distributions.tsv student_t_cdf
+formula: "t: h=I_(df/(df+t²))(df/2,1/2)/2, CDF=h for t<=0 else 1-h; F: I_w(d1/2,d2/2), SF=I_v(d2/2,d1/2), w=d1*x/(d1*x+d2), v=1-w; binomial: I_p^c(k+1,n-k). Use smaller coordinates and complementary beta forms."
+range_note: "All inputs finite; df,d1,d2>0; x>=0; k whole, n whole and >=0; p in [0,1]. Validate in signature order before endpoint returns."
+citations:
+  - source: "Distribution identities of the defining incomplete beta integral; no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Given generated rows, when replay_f64/replay_f32 run, then all four functions meet k*eps*scale and error names match."
+    test: tests/beta_distributions.rs
+  - route: X
+    what: "Given the rows, when replay_f64/replay_f32 run, then scipy.special stdtr, fdtr, fdtrc and bdtr meet 1e-6*scale and Rust meets the combined bound."
+    test: tests/beta_distributions.rs
+  - route: P
+    what: "Given both types, when route_p runs, then t(1) and t(2) closed forms, t symmetry, F complementarity and binomial(n-1)=1-p^n hold within 64 eps absolute."
+    test: tests/beta_distributions.rs
+types: [f32, f64]
