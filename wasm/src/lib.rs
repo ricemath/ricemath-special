@@ -7,25 +7,10 @@
 use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
 use ricemath_special::Float;
-use ricemath_special_capi::{RmSpecialErrorDetail, error_code, fault_of};
+use ricemath_special_capi::{RmSpecialErrorDetail, fault_of};
 
-/// Function names in the fixture plan order; each name is nul-terminated.
-#[rustfmt::skip]
-pub const FUNCTION_NAMES: [&CStr; 21] = [
-    c"beta", c"beta_inc", c"beta_inc_inv", c"dawson", c"digamma", c"erf", c"erf_inv",
-    c"erfc", c"erfc_inv", c"erfcx", c"gamma", c"gamma_p", c"gamma_p_inv", c"gamma_q",
-    c"gamma_q_inv", c"gamma_ratio", c"gamma_sign", c"ln_beta", c"ln_gamma", c"pochhammer", c"trigamma",
-];
-/// Core argument names in C signature order for each function number.
-#[rustfmt::skip]
-pub const ARGUMENT_NAMES: [&[&str]; 21] = [
-    &["a", "b"], &["a", "b", "x"], &["a", "b", "p"], &["x"], &["x"], &["x"], &["p"],
-    &["x"], &["q"], &["x"], &["x"], &["a", "x"], &["a", "p"], &["a", "x"], &["a", "q"],
-    &["a", "b"], &["x"], &["a", "b"], &["x"], &["x", "n"], &["x"],
-];
 /// Unknown function number or incorrect argument count.
 pub const RM_SPECIAL_WASM_BAD_CALL: i32 = 100;
-
 /// Failure of dispatch or of the selected core function.
 #[derive(Debug)]
 pub enum CallError {
@@ -35,59 +20,76 @@ pub enum CallError {
     Core(ricemath_special::Error),
 }
 
-/// Calls a numbered function with arguments rounded to `T`, replacing `out` on success.
-///
-/// # Errors
-/// Returns `BadCall` for an invalid number or count, or `Core` for a core error.
-pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), CallError> {
-    let names = ARGUMENT_NAMES
-        .get(function as usize)
-        .ok_or(CallError::BadCall("unknown function number"))?;
-    if args.len() != names.len() {
-        return Err(CallError::BadCall("wrong argument count"));
-    }
-    let result = match (function, args) {
-        (0, [a, b]) => ricemath_special::beta::beta(T::from_f64(*a), T::from_f64(*b)),
-        (1, [a, b, x]) => ricemath_special::incomplete_beta::beta_inc(
-            T::from_f64(*a),
-            T::from_f64(*b),
-            T::from_f64(*x),
-        ),
-        (2, [a, b, x]) => ricemath_special::beta_inc_inv::beta_inc_inv(
-            T::from_f64(*a),
-            T::from_f64(*b),
-            T::from_f64(*x),
-        ),
-        (3, [a]) => ricemath_special::erfcx::dawson(T::from_f64(*a)),
-        (4, [a]) => ricemath_special::polygamma::digamma(T::from_f64(*a)),
-        (5, [a]) => ricemath_special::erf::erf(T::from_f64(*a)),
-        (6, [a]) => ricemath_special::erf_inv::erf_inv(T::from_f64(*a)),
-        (7, [a]) => ricemath_special::erf::erfc(T::from_f64(*a)),
-        (8, [a]) => ricemath_special::erf_inv::erfc_inv(T::from_f64(*a)),
-        (9, [a]) => ricemath_special::erfcx::erfcx(T::from_f64(*a)),
-        (10, [a]) => ricemath_special::gamma::gamma(T::from_f64(*a)),
-        (11, [a, b]) => {
-            ricemath_special::incomplete_gamma::gamma_p(T::from_f64(*a), T::from_f64(*b))
+// One registry keeps names, arities, dispatch and bit-equivalence tests together.
+macro_rules! functions {
+    ($(($id:literal, $name:literal, $module:ident, $f:ident, $($arg:ident),+));+ $(;)?) => {
+        /// Function names in fixture plan order, each nul-terminated.
+        pub const FUNCTION_NAMES: [&CStr; 21] = [$($name),+];
+        /// Core argument names in C signature order for each number.
+        pub const ARGUMENT_NAMES: [&[&str]; 21] = [$(&[$(stringify!($arg)),+]),+];
+        /// Calls a numbered function, rounding arguments to `T` and replacing `out` on success.
+        ///
+        /// # Errors
+        /// Returns `BadCall` for an invalid number or count, or `Core` for a core error.
+        pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), CallError> {
+            let names = ARGUMENT_NAMES.get(function as usize)
+                .ok_or(CallError::BadCall("unknown function number"))?;
+            if args.len() != names.len() {
+                return Err(CallError::BadCall("wrong argument count"));
+            }
+            let result = match (function, args) {
+                $(($id, [$($arg),+]) => ricemath_special::$module::$f($(T::from_f64(*$arg)),+),)+
+                _ => return Err(CallError::BadCall("wrong argument count")),
+            }.map_err(CallError::Core)?;
+            out.clear();
+            out.push(result.to_f64());
+            Ok(())
         }
-        (12, [a, b]) => ricemath_special::gamma_inv::gamma_p_inv(T::from_f64(*a), T::from_f64(*b)),
-        (13, [a, b]) => {
-            ricemath_special::incomplete_gamma::gamma_q(T::from_f64(*a), T::from_f64(*b))
+        #[cfg(test)]
+        mod dispatch_tests {
+            use super::*;
+            $(#[test]
+            fn $f() {
+                for value in [0.231_234_567_89, 0.714_567_891_23] {
+                    let mut values = [value, value + 0.05, value + 0.1].into_iter();
+                    $(let $arg = values.next().unwrap_or(0.0);)+
+                    let mut out = vec![99.0, 98.0];
+                    assert!(call::<f64>($id, &[$($arg),+], &mut out).is_ok());
+                    assert_eq!(out.len(), 1);
+                    assert_eq!(out.first().map(|v| v.to_bits()),
+                        ricemath_special::$f::<f64>($($arg),+).ok().map(f64::to_bits));
+                    assert!(call::<f32>($id, &[$($arg),+], &mut out).is_ok());
+                    assert_eq!(out.len(), 1);
+                    assert_eq!(out.first().map(|v| v.to_bits()),
+                        ricemath_special::$f::<f32>($(<f32 as Float>::from_f64($arg)),+)
+                            .ok().map(|v| f64::from(v).to_bits()));
+                }
+            })+
         }
-        (14, [a, b]) => ricemath_special::gamma_inv::gamma_q_inv(T::from_f64(*a), T::from_f64(*b)),
-        (15, [a, b]) => {
-            ricemath_special::gamma_ratio::gamma_ratio(T::from_f64(*a), T::from_f64(*b))
-        }
-        (16, [a]) => ricemath_special::gamma::gamma_sign(T::from_f64(*a)),
-        (17, [a, b]) => ricemath_special::beta::ln_beta(T::from_f64(*a), T::from_f64(*b)),
-        (18, [a]) => ricemath_special::gamma::ln_gamma(T::from_f64(*a)),
-        (19, [a, b]) => ricemath_special::gamma_ratio::pochhammer(T::from_f64(*a), T::from_f64(*b)),
-        (20, [a]) => ricemath_special::polygamma::trigamma(T::from_f64(*a)),
-        _ => return Err(CallError::BadCall("wrong argument count")),
-    }
-    .map_err(CallError::Core)?;
-    out.clear();
-    out.push(result.to_f64());
-    Ok(())
+    };
+}
+functions! {
+    (0, c"beta", beta, beta, a, b);
+    (1, c"beta_inc", incomplete_beta, beta_inc, a, b, x);
+    (2, c"beta_inc_inv", beta_inc_inv, beta_inc_inv, a, b, p);
+    (3, c"dawson", erfcx, dawson, x);
+    (4, c"digamma", polygamma, digamma, x);
+    (5, c"erf", erf, erf, x);
+    (6, c"erf_inv", erf_inv, erf_inv, p);
+    (7, c"erfc", erf, erfc, x);
+    (8, c"erfc_inv", erf_inv, erfc_inv, q);
+    (9, c"erfcx", erfcx, erfcx, x);
+    (10, c"gamma", gamma, gamma, x);
+    (11, c"gamma_p", incomplete_gamma, gamma_p, a, x);
+    (12, c"gamma_p_inv", gamma_inv, gamma_p_inv, a, p);
+    (13, c"gamma_q", incomplete_gamma, gamma_q, a, x);
+    (14, c"gamma_q_inv", gamma_inv, gamma_q_inv, a, q);
+    (15, c"gamma_ratio", gamma_ratio, gamma_ratio, a, b);
+    (16, c"gamma_sign", gamma, gamma_sign, x);
+    (17, c"ln_beta", beta, ln_beta, a, b);
+    (18, c"ln_gamma", gamma, ln_gamma, x);
+    (19, c"pochhammer", gamma_ratio, pochhammer, x, n);
+    (20, c"trigamma", polygamma, trigamma, x);
 }
 
 fn empty_detail() -> RmSpecialErrorDetail {
@@ -136,9 +138,7 @@ fn run<T: Float>(function: u32) -> i32 {
                     .get(function as usize)
                     .copied()
                     .unwrap_or(&[]);
-                let f = fault_of(&e, names);
-                debug_assert_eq!(f.detail().code, error_code(&e, names));
-                f.detail()
+                fault_of(&e, names).detail()
             }
             Err(CallError::BadCall(reason)) => {
                 let mut d = empty_detail();
@@ -216,48 +216,6 @@ pub extern "C" fn rm_special_wasm_version() -> u32 {
 mod tests {
     use super::*;
     use ricemath_special as core_math;
-
-    macro_rules! check {
-        ($id:literal, $f:ident, $($x:ident),+) => {
-            #[test]
-            fn $f() {
-                for value in [0.231_234_567_89, 0.714_567_891_23] {
-                    $(let $x = value;)+
-                    let mut out = vec![99.0, 98.0];
-                    assert!(call::<f64>($id, &[$($x),+], &mut out).is_ok());
-                    assert_eq!(out.len(), 1);
-                    assert_eq!(out.first().map(|v| v.to_bits()),
-                        core_math::$f::<f64>($($x),+).ok().map(f64::to_bits));
-                    assert!(call::<f32>($id, &[$($x),+], &mut out).is_ok());
-                    assert_eq!(out.len(), 1);
-                    assert_eq!(out.first().map(|v| v.to_bits()),
-                        core_math::$f::<f32>($(<f32 as Float>::from_f64($x)),+)
-                            .ok().map(|v| f64::from(v).to_bits()));
-                }
-            }
-        };
-    }
-    check!(0, beta, a, b);
-    check!(1, beta_inc, a, b, x);
-    check!(2, beta_inc_inv, a, b, x);
-    check!(3, dawson, a);
-    check!(4, digamma, a);
-    check!(5, erf, a);
-    check!(6, erf_inv, a);
-    check!(7, erfc, a);
-    check!(8, erfc_inv, a);
-    check!(9, erfcx, a);
-    check!(10, gamma, a);
-    check!(11, gamma_p, a, b);
-    check!(12, gamma_p_inv, a, b);
-    check!(13, gamma_q, a, b);
-    check!(14, gamma_q_inv, a, b);
-    check!(15, gamma_ratio, a, b);
-    check!(16, gamma_sign, a);
-    check!(17, ln_beta, a, b);
-    check!(18, ln_gamma, a);
-    check!(19, pochhammer, a, b);
-    check!(20, trigamma, a);
 
     fn set_args(values: &[f64]) {
         let ptr = args_ptr(u32::try_from(values.len()).unwrap_or(0));
