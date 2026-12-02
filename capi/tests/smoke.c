@@ -30,7 +30,9 @@ static void near(const char *name, int32_t code, double actual, double expected,
 #define EXERCISE(S, T, tolerance, inverse_tolerance) \
 static void exercise##S(void) \
 { \
-    T out = (T)0, u = (T)0, v = (T)0; \
+    T out = (T)0; \
+    T u = (T)0; \
+    T v = (T)0; \
     const double pi = acos(-1.0); \
     VALUE(S, gamma, 24.0, tolerance, (T)5); \
     VALUE(S, ln_gamma, 0.0, tolerance, (T)1); \
