@@ -88,11 +88,12 @@ func betaInvCoordinate[T Float](a, b, target T, reflected bool) (T, error) {
 			return x, nil
 		}
 		var next T
-		if isFinite(newton) && newton > lo && newton < hi {
+		switch {
+		case isFinite(newton) && newton > lo && newton < hi:
 			next = newton
-		} else if hi > 4*fmax(lo, tiny) {
+		case hi > 4*fmax(lo, tiny):
 			next = exp((ln(fmax(lo, tiny)) + ln(hi)) * 0.5)
-		} else {
+		default:
 			next = lo + T((hi-lo)*0.5)
 		}
 		if abs(next-x) <= T(4*epsilon[T]())*x {
