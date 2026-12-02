@@ -34,6 +34,8 @@ fn replay<T: Float>(data: &str) {
         rows += 1;
     }
     assert_eq!(rows, 32);
+}
+fn properties<T: Float>() {
     let bound = 64.0 * T::EPSILON.to_f64();
     assert_eq!(binomial_cdf(T::ZERO, T::ZERO, T::ZERO), Ok(T::ONE));
     for t in [-100.0, -2.0, -1e-10, 0.0, 0.5, 2.0, 100.0] {
@@ -76,4 +78,6 @@ fn replay<T: Float>(data: &str) {
 fn routes_o_x_p() {
     replay::<f64>(include_str!("data/beta_distributions.tsv"));
     replay::<f32>(include_str!("data/beta_distributions_f32.tsv"));
+    properties::<f64>();
+    properties::<f32>();
 }
