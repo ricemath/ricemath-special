@@ -51,7 +51,8 @@ extern "C" {
 def fail(number: int, line: str) -> None:
     """Stop at an unsupported Rust source line."""
     message = f"capi/src/lib.rs:{number}: cannot map: {line}"
-    raise SystemExit(message if number == 0 else 2) from None
+    print(message)
+    raise SystemExit(2)
 
 
 def field(line: str, number: int) -> str:
@@ -104,6 +105,14 @@ def functions(line: str, number: int) -> list[str]:
     return result
 
 
+def constant(line: str, number: int) -> str:
+    """Translate a supported integer constant without changing its value."""
+    match = re.fullmatch(r"pub const (RM_SPECIAL_\w+): (i32|u32) = (\d+);", line)
+    if not match:
+        fail(number, line)
+    return f"#define {match[1]} {match[3]}" + ("u" if match[2] == "u32" else "")
+
+
 def generate(source: str) -> str:
     """Translate public constants, detail fields and every C export."""
     output = [PREAMBLE.rstrip()]
@@ -118,10 +127,7 @@ def generate(source: str) -> str:
             elif line and not line.startswith("///"):
                 output.append(field(line, number))
         elif line.startswith("pub const RM_SPECIAL_"):
-            match = re.fullmatch(r"pub const (RM_SPECIAL_\w+): (i32|u32) = (\d+);", line)
-            if not match:
-                fail(number, line)
-            output.append(f"#define {match[1]} {match[3]}" + ("u" if match[2] == "u32" else ""))
+            output.append(constant(line, number))
         elif line == "pub struct RmSpecialErrorDetail {":
             output.append("\ntypedef struct rm_special_error_detail {")
             in_struct = True
@@ -134,7 +140,7 @@ def generate(source: str) -> str:
             pending_export = False
         elif re.match(r"f\d+!", line) and not line.startswith(("f2!(@", "f3!(@")):
             output.extend(functions(line, number))
-    return "\n".join([*output, '\n#ifdef __cplusplus\n}\n#endif\n#endif\n'])
+    return "\n".join([*output, "\n#ifdef __cplusplus\n}\n#endif\n#endif\n"])
 
 
 def main() -> int:
