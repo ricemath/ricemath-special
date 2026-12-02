@@ -13,21 +13,10 @@ func TestErfcxDawsonErfiOracle(t *testing.T) { testScaled[float64](t); testScale
 
 func testScaled[T Float](t *testing.T) {
 	t.Helper()
-	for _, c := range []struct {
-		name      string
-		f         func(T) (T, error)
-		rows, bad int
-	}{
-		{"erfcx", Erfcx[T], choose(is32[T](), 68, 72), choose(is32[T](), 13, 10)}, {"dawson", Dawson[T], choose(is32[T](), 68, 74), 3},
-	} {
-		r := replay1(t, c.name, c.f)
-		t.Logf("%s: %+v", c.name, r)
-		require(t, r.rows == c.rows && r.errorRows == c.bad, r)
-	}
+	assertReplay(t, "erfcx", Erfcx[T], choose(is32[T](), 68, 72), choose(is32[T](), 13, 10))
+	assertReplay(t, "dawson", Dawson[T], choose(is32[T](), 68, 74), 3)
 	replayExtra(t, "erfi_normal", 69, map[string]func(T) (T, error){"erfi": Erfi[T], "ln_erfc": LnErfc[T], "normal_cdf": NormalCdf[T], "ln_normal_cdf": LnNormalCdf[T]})
-	for _, x := range []T{1e-10, .5, 3, 7, 1e4} {
-		require(t, evaluated(t, Dawson[T], -x) == -evaluated(t, Dawson[T], x), x)
-	}
+	each(t, []T{1e-10, .5, 3, 7, 1e4}, func(x T) { require(t, evaluated(t, Dawson[T], -x) == -evaluated(t, Dawson[T], x), x) })
 	x := T(1e4)
 	require(t, abs(x*evaluated(t, Erfcx[T], x)*fromF64[T](math.SqrtPi)-1) < choose(is32[T](), T(4)*epsilon[T](), T(1e-8)), "erfcx tail")
 	require(t, abs(2*x*evaluated(t, Dawson[T], x)-1) < 1e-7, "dawson tail")
@@ -48,9 +37,7 @@ func testScaled[T Float](t *testing.T) {
 func testScaledProperties[T Float](t *testing.T) {
 	t.Helper()
 	require(t, series(T(0)) == 0, "series zero")
-	for _, x := range []T{.25, .5, 1} {
-		require(t, series(-x) == -series(x), "series odd")
-	}
+	each(t, []T{.25, .5, 1}, func(x T) { require(t, series(-x) == -series(x), "series odd") })
 	require(t, abs(evaluated(t, cfx[T], 40)-fromF64[T](1/math.SqrtPi)/40) < 1e-4, "cfx leading term")
 	for _, x := range []T{0, .1, .5, 1.5, 6, 8} {
 		require(t, evaluated(t, Erfi[T], -x) == -evaluated(t, Erfi[T], x), "erfi odd")
@@ -115,4 +102,18 @@ func replayExtra[T Float](t *testing.T, name string, rows int, functions map[str
 	}
 	t.Logf("%s: %+v", file, r)
 	require(t, r.rows == rows, r)
+}
+
+func each[T Float](t *testing.T, inputs []T, property func(T)) {
+	t.Helper()
+	for _, x := range inputs {
+		property(x)
+	}
+}
+
+func assertReplay[T Float](t *testing.T, name string, f func(T) (T, error), rows, bad int) {
+	t.Helper()
+	r := replay1(t, name, f)
+	t.Logf("%s: %+v", name, r)
+	require(t, r.rows == rows && r.errorRows == bad, r)
 }
