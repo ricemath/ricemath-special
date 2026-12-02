@@ -73,15 +73,15 @@ class OracleReal(Protocol):
         """Round to a Python float for table output."""
         ...
 
-    def __lt__(self, other: float) -> bool:
+    def __lt__(self, _other: float) -> bool:
         """Compare with a float range boundary."""
         ...
 
-    def __gt__(self, other: float) -> bool:
+    def __gt__(self, _other: float) -> bool:
         """Compare with a float range boundary."""
         ...
 
-    def __add__(self, other: "OracleReal") -> "OracleReal":
+    def __add__(self, _other: "OracleReal") -> "OracleReal":
         """Add condition-scale contributions at oracle precision."""
         ...
 
