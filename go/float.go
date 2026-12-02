@@ -1,6 +1,5 @@
-// Package special provides float helpers. Exact operations Abs, Copysign, Floor, Ceil and Round match libm for both types.
-// Sqrt is correctly rounded. The transcendental wrappers use Go math algorithms,
-// not libm; float32 inputs are evaluated in float64 then rounded to float32.
+// Abs, Copysign, Floor, Ceil and Round match libm exactly; Sqrt is correctly rounded for both types.
+// Other wrappers use Go math, evaluating float32 inputs in float64 before rounding.
 // Their results agree with Rust within the shared fixture tolerances.
 package special
 

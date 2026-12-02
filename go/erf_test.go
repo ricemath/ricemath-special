@@ -47,35 +47,31 @@ func testErfInternals[T Float](t *testing.T) {
 	for _, x := range []T{1e-8, .2, .5, 1} {
 		require(t, series(-x) == -series(x), "odd at ", x)
 	}
-	factor := fromF64[T](2 / math.SqrtPi)
-	y := series(T(1))
+	y, factor := series(T(1)), fromF64[T](2/math.SqrtPi)
 	require(t, y > 0 && y < factor, "series bounds")
-	v := evaluated(t, cfx[T], 1)
-	require(t, v > 0 && v < factor*.5, "cfx at one", v)
-	x := choose(is32[T](), T(5), T(6))
-	v = evaluated(t, cfx[T], x)
-	tail := factor * .5 / x
-	require(t, v > 0 && v < tail && abs(tail-v) <= tail/(x*x), "cfx tail", v)
+	for _, x := range []T{1, choose(is32[T](), T(5), T(6))} {
+		v := evaluated(t, cfx[T], x)
+		tail := factor * .5 / x
+		require(t, v > 0 && v < tail && abs(tail-v) <= tail/(x*x), "cfx bound", x, v)
+	}
 }
 
 type replayCapture struct{ message string }
 
 func (c *replayCapture) Errorf(format string, a ...any) { c.message = fmt.Sprintf(format, a...) }
 func TestReplayRejectsPerturbation(t *testing.T) {
-	c := &replayCapture{}
-	runs := []func() report{
-		func() report {
-			return replay1(c, "erf", func(x float64) (float64, error) { y, e := Erf(x); return y * (1 + 1e-6), e })
-		},
-		func() report { return replay2(c, "beta", func(a, b float64) (float64, error) { return a + b, nil }) },
-		func() report {
-			return replay3(c, "beta_inc", func(a, b, x float64) (float64, error) { return (a + b) * x, nil })
-		},
-		func() report { return replay1(c, "absent", Erf[float64]) },
-	}
-	for _, run := range runs {
-		c.message = ""
-		run()
+	for i := 0; i < 4; i++ {
+		c := &replayCapture{}
+		switch i {
+		case 0:
+			replay1(c, "erf", func(x float64) (float64, error) { y, e := Erf(x); return y * (1 + 1e-6), e })
+		case 1:
+			replay2(c, "beta", func(a, b float64) (float64, error) { return a + b, nil })
+		case 2:
+			replay3(c, "beta_inc", func(a, b, x float64) (float64, error) { return (a + b) * x, nil })
+		case 3:
+			replay1(c, "absent", Erf[float64])
+		}
 		require(t, strings.HasPrefix(c.message, "failed rows"), "missing rejection: ", c.message)
 	}
 }
