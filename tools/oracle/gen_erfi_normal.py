@@ -83,13 +83,14 @@ def reference(function: str, x: float) -> tuple:
     if function == "erfi":
         return mp.erfi(v), sp.erfi(x), 2 * mp.exp(v * v) / mp.sqrt(mp.pi)
     if function == "ln_erfc":
-        # erfcx(-40) overflows in float64; use the equivalent unscaled negative tail.
-        peer = np.log(sp.erfc(x)) if x < 0 else np.log(sp.erfcx(x)) - x*x
+        # Avoid erfcx overflow and cancellation near zero in the float64 peer.
+        peer = np.log1p(-sp.erf(x)) if x < 0.5 else np.log(sp.erfcx(x)) - x*x
         return mp.log(mp.erfc(v)), peer, (
             -2 * mp.exp(-v*v) / (mp.sqrt(mp.pi) * mp.erfc(v)))
     cdf, density = mp.erfc(-v / mp.sqrt(2)) / 2, mp.exp(-v*v/2) / mp.sqrt(2*mp.pi)
+    log_cdf = mp.log1p(-mp.erfc(v / mp.sqrt(2)) / 2) if v > 0 else mp.log(cdf)
     return (cdf, sp.ndtr(x), density) if function == "normal_cdf" else (
-        mp.log(cdf), sp.log_ndtr(x), density / cdf)
+        log_cdf, sp.log_ndtr(x), density / cdf)
 
 
 def main() -> None:
@@ -100,7 +101,7 @@ def main() -> None:
     header = [f"# generator: tools/oracle/gen_erfi_normal.py version 1; date {date}",
               (f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
                f"numpy {np.__version__}; scipy {scipy.__version__}; precision 80 digits"),
-              "# O: mpmath; X: scipy erfi, log(erfcx)-x^2 (x<0: log(erfc)), ndtr, log_ndtr",
+              "# O: mpmath; X: scipy erfi, log(erfcx)-x^2 (x<0.5: log1p(-erf)), ndtr, log_ndtr",
               ("# bound: |y-o| <= k eps scale; scale = |o| + |x do/dx|; "
                "k = pow2 >= 4 max mirror error in eps scale units, >= 16"),
               "function\ta1\terror\to\tx\tscale\tk"]
