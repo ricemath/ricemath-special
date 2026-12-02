@@ -204,7 +204,6 @@ pub fn dawson<T: Float>(x: T) -> Result<T, Error> {
     };
     Ok(y)
 }
-
 /// The imaginary error function, real on real inputs.
 /// # Usage
 /// Computes `2 exp(x^2) dawson(x) / sqrt(pi)` for finite `x`.
@@ -222,13 +221,11 @@ pub fn erfi<T: Float>(x: T) -> Result<T, Error> {
     let half_exp = (x * x * T::HALF).exp();
     value(((T::FRAC_2_SQRT_PI * dawson(x)?) * half_exp) * half_exp)
 }
-
 /// Natural logarithm of the complementary error function, without tail underflow.
 /// # Usage
 /// Uses `ln_1p(-erf(x))` below 0.5 and `ln(erfcx(x)) - x^2` otherwise.
 /// # Errors
-/// NaN or negative infinity gives [`Error::InvalidInput`] `"x"`.
-/// Positive infinity or an unrepresentable result gives [`Error::NoValue`].
+/// NaN/-inf gives [`Error::InvalidInput`] `"x"`; +inf or overflow gives [`Error::NoValue`].
 /// The continued fraction can give [`Error::NoConvergence`].
 /// # Examples
 /// ```
@@ -247,7 +244,6 @@ pub fn ln_erfc<T: Float>(x: T) -> Result<T, Error> {
         erfcx(x)?.ln() - x * x
     })
 }
-
 /// Standard normal cumulative distribution function.
 /// # Usage
 /// Computes `erfc(-x / sqrt(2)) / 2` for finite `x`; far tails can round to zero or one.
@@ -264,7 +260,6 @@ pub fn normal_cdf<T: Float>(x: T) -> Result<T, Error> {
     check_finite("x", x)?;
     Ok(crate::erf::erfc(-x / T::TWO.sqrt())? * T::HALF)
 }
-
 /// Natural logarithm of the standard normal cumulative distribution function.
 /// # Usage
 /// Computes `ln_erfc(-x / sqrt(2)) - ln(2)` without tail underflow, for finite `x`.
@@ -281,7 +276,6 @@ pub fn ln_normal_cdf<T: Float>(x: T) -> Result<T, Error> {
     check_finite("x", x)?;
     value(ln_erfc(-x / T::TWO.sqrt())? - T::TWO.ln())
 }
-
 #[cfg(test)]
 mod tests {
     use super::{cfx, series};

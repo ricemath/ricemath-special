@@ -51,14 +51,14 @@ def main() -> None:
     """Write both tables with condition scales and mirror-derived bounds."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
-    date = parser.parse_args().date
-    header = [f"# generator: tools/oracle/gen_erfi_normal.py version 1; date {date}",
+    header = [f"# generator: gen_erfi_normal.py version 1; date {parser.parse_args().date}",
               (f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
                f"numpy {np.__version__}; scipy {scipy.__version__}; precision 80 digits"),
               "# O: mpmath; X: scipy erfi, log(erfcx)-x^2 (x<0.5: log1p(-erf)), ndtr, log_ndtr",
               ("# bound: |y-o| <= k eps scale; scale = |o| + |x do/dx|; "
                "k = pow2 >= 4 max mirror error in eps scale units, >= 16"),
               "function\ta1\terror\to\tx\tscale\tk"]
+    header = [" ".join(header[:-1]), header[-1]]
     for suffix, t in (("", np.float64), ("_f32", np.float32)):
         rows, worst = [], dict.fromkeys(FUNCTIONS, 0.0)
         for function in FUNCTIONS:
@@ -82,8 +82,7 @@ def main() -> None:
                 rows.append([function, repr(x), error, *values])
         factors = {f: str(2 ** math.ceil(math.log2(max(16, 4*e)))) for f, e in worst.items()}
         lines = header + ["\t".join([*r, factors[r[0]]]) for r in rows]
-        path = (pathlib.Path(__file__).resolve().parents[2]
-                / "tests/data" / f"erfi_normal{suffix}.tsv")
+        path = HERE.parents[1] / "tests/data" / f"erfi_normal{suffix}.tsv"
         path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 

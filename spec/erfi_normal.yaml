@@ -13,13 +13,10 @@ citations:
     locator: missing
     read: none
 validation:
-  - route: O
-    what: "mpmath at 80 digits; oracle_rows checks both precisions and named errors"
+  - route: O # mpmath at 80 digits; oracle_rows checks both precisions and named errors
     test: tests/erfi_normal.rs
-  - route: X
-    what: "scipy.special erfi, erfcx, ndtr, log_ndtr; oracle_rows checks both precisions"
+  - route: X # scipy.special erfi, erfcx, ndtr, log_ndtr; oracle_rows checks both precisions
     test: tests/erfi_normal.rs
-  - route: P
-    what: "route_p checks oddness, imaginary erf series, logarithm identity, CDF symmetry and log CDF at zero"
+  - route: P # route_p checks oddness, imaginary erf series, logarithm identity, CDF symmetry and log CDF at zero
     test: tests/erfi_normal.rs
 types: [f32, f64]
