@@ -118,39 +118,23 @@ func lnGammaCore[T Float](x T) T {
 	return T(lnPi) - ln(abs(sinPi(x))) - lnGammaCore(1-x)
 }
 
-func checkGamma[T Float](x T) error {
+func gammaResult[T Float](x T, core func(T) T) (T, error) {
 	if err := checkFinite("x", x); err != nil {
-		return err
+		return 0, err
 	}
 	if isPole(x) {
-		return &NoValueError{Reason: "the argument is a pole of the function"}
+		return 0, &NoValueError{Reason: "the argument is a pole of the function"}
 	}
-	return nil
+	return value(core(x))
 }
 
-// Gamma returns Gamma(x), dimensionless. Errors: InvalidInputError for nonfinite x;
-// NoValueError for a pole or overflow. Underflow returns the rounded value.
-func Gamma[T Float](x T) (T, error) {
-	if err := checkGamma(x); err != nil {
-		return 0, err
-	}
-	return value(gammaCore(x))
-}
+// Gamma returns Gamma(x), dimensionless; InvalidInputError for nonfinite x, NoValueError for poles or overflow.
+func Gamma[T Float](x T) (T, error) { return gammaResult(x, gammaCore[T]) }
 
-// LnGamma returns ln|Gamma(x)|, dimensionless, using the natural logarithm.
-// Errors: InvalidInputError for nonfinite x; NoValueError for a pole or overflow.
-func LnGamma[T Float](x T) (T, error) {
-	if err := checkGamma(x); err != nil {
-		return 0, err
-	}
-	return value(lnGammaCore(x))
-}
+// LnGamma returns ln|Gamma(x)|, dimensionless; InvalidInputError for nonfinite x, NoValueError for poles or overflow.
+func LnGamma[T Float](x T) (T, error) { return gammaResult(x, lnGammaCore[T]) }
 
-// GammaSign returns sign(Gamma(x)), dimensionless, either 1 or -1.
-// Errors: InvalidInputError for nonfinite x; NoValueError for a pole.
+// GammaSign returns sign(Gamma(x)), dimensionless; InvalidInputError for nonfinite x, NoValueError for poles.
 func GammaSign[T Float](x T) (T, error) {
-	if err := checkGamma(x); err != nil {
-		return 0, err
-	}
-	return choose(x > 0 || sinPi(x) > 0, T(1), T(-1)), nil
+	return gammaResult(x, func(x T) T { return choose(x > 0 || sinPi(x) > 0, T(1), T(-1)) })
 }
