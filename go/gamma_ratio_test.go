@@ -7,7 +7,11 @@ import (
 	"github.com/ricemath/ricemath-special-rust/go/internal/fixture"
 )
 
-func TestGammaRatioReplay(t *testing.T) { ratioReplay[float64](t); ratioReplay[float32](t) }
+func TestGammaRatioReplay(t *testing.T) {
+	ratioReplay[float64](t)
+	ratioReplay[float32](t)
+}
+
 func ratioReplay[T Float](t *testing.T) {
 	t.Helper()
 	for i, row := range []struct {
@@ -20,7 +24,12 @@ func ratioReplay[T Float](t *testing.T) {
 		require(t, r.rows == counts[i][0] && r.errorRows == counts[i][1], r)
 	}
 }
-func TestBinomialOracleRows(t *testing.T) { binomialReplay[float64](t); binomialReplay[float32](t) }
+
+func TestBinomialOracleRows(t *testing.T) {
+	binomialReplay[float64](t)
+	binomialReplay[float32](t)
+}
+
 func binomialReplay[T Float](t *testing.T) {
 	t.Helper()
 	file := choose(is32[T](), "binomial_f32.tsv", "binomial.tsv")
@@ -65,7 +74,10 @@ func TestGammaRatioPochhammerIdentities(t *testing.T) {
 	require(t, close(evaluated2(t, Pochhammer[float64], 3, 4), 360, 16), "three four")
 }
 
-func TestBinomialRouteP(t *testing.T) { binomialIdentities[float64](t); binomialIdentities[float32](t) }
+func TestBinomialRouteP(t *testing.T) {
+	binomialIdentities[float64](t)
+	binomialIdentities[float32](t)
+}
 
 func binomialIdentities[T Float](t *testing.T) {
 	t.Helper()

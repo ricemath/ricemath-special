@@ -150,7 +150,7 @@ func checkGamma[T Float](x T) error {
 		return err
 	}
 	if isPole(x) {
-		return &NoValueError{Reason: "a pole of the gamma function"}
+		return &NoValueError{Reason: "the argument is a pole of the function"}
 	}
 	return nil
 }
