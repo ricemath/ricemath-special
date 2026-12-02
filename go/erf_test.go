@@ -14,8 +14,8 @@ func TestReplayErfcF64(t *testing.T) { checkReplay(t, replay1(t, "erfc", Erfc[fl
 func TestReplayErfcF32(t *testing.T) { checkReplay(t, replay1(t, "erfc", Erfc[float32]), 58) }
 func checkReplay(t *testing.T, r report, rows int) {
 	t.Helper()
-	t.Logf("%+v", r)
-	require(t, !(r.rows != rows || r.errorRows != 3), "report: %+v, want %d rows and 3 errors", r, rows)
+	t.Logf("", r)
+	require(t, r.rows == rows && r.errorRows == 3, "report: , want  rows and 3 errors", r, rows)
 }
 
 func TestErfOddness(t *testing.T) {
@@ -24,7 +24,7 @@ func TestErfOddness(t *testing.T) {
 		b, f := Erf(x)
 		c, g := Erfc(-x)
 		d, h := Erfc(x)
-		require(t, !(e != nil || f != nil || g != nil || h != nil || a != -b || !close(c, 2-d, 16)), "oddness at %g", x)
+		require(t, e == nil && f == nil && g == nil && h == nil && a == -b && close(c, 2-d, 16), "oddness at ", x)
 	}
 }
 
@@ -32,7 +32,7 @@ func TestErfPlusErfcIsOne(t *testing.T) {
 	for _, x := range []float64{-3, -.5, 0, .5, 1, 1.5, 3} {
 		a, e := Erf(x)
 		b, f := Erfc(x)
-		require(t, !(e != nil || f != nil || !close(a+b, 1, 16)), "complement at %g", x)
+		require(t, e == nil && f == nil && close(a+b, 1, 16), "complement at ", x)
 	}
 }
 
@@ -40,22 +40,22 @@ func TestErfZeroUnderflowAndInput(t *testing.T) {
 	a, e := Erf(0.0)
 	b, f := Erfc(0.0)
 	c, g := Erfc(30.0)
-	require(t, !(a != 0 || b != 1 || c != 0 || e != nil || f != nil || g != nil), "zero or underflow")
+	require(t, a == 0 && b == 1 && c == 0 && e == nil && f == nil && g == nil, "zero or underflow")
 	for _, x := range []float64{math.NaN(), math.Inf(1), math.Inf(-1)} {
 		for _, fn := range []func(float64) (float64, error){Erf[float64], Erfc[float64]} {
 			_, err := fn(x)
 			var input *InvalidInputError
-			require(t, !(!errors.As(err, &input) || input.Name != "x" || input.Reason != "must be finite"), "input %g: %v", x, err)
+			require(t, errors.As(err, &input) && input.Name == "x" && input.Reason == "must be finite", "input : ", x, err)
 		}
 	}
 }
 
 func TestErfSeriesIsZeroAtZeroAndOdd(t *testing.T) {
-	require(t, !(series(0.0) != 0 || series(float32(0)) != 0), "zero")
+	require(t, series(0.0) == 0 && series(float32(0)) == 0, "zero")
 	for _, x := range []float64{1e-8, .2, .5, 1} {
-		require(t, !(series(-x) != -series(x)), "odd at %g", x)
+		require(t, series(-x) == -series(x), "odd at ", x)
 	}
-	require(t, !(series(float32(-1)) != -series(float32(1))), "float32 oddness")
+	require(t, series(float32(-1)) == -series(float32(1)), "float32 oddness")
 }
 func TestErfSeriesAtOne(t *testing.T) { testErfInternals[float64](t); testErfInternals[float32](t) }
 func testErfInternals[T Float](t *testing.T) {
@@ -81,10 +81,10 @@ func (c *replayCapture) Errorf(format string, a ...any) { c.message = fmt.Sprint
 func TestReplayRejectsPerturbation(t *testing.T) {
 	c := &replayCapture{}
 	replay1(c, "erf", func(x float64) (float64, error) { y, err := Erf(x); return y * (1 + 1e-6), err })
-	require(t, !(!strings.HasPrefix(c.message, "failed rows")), "missing rejection: %s", c.message)
+	require(t, strings.HasPrefix(c.message, "failed rows"), "missing rejection: ", c.message)
 	c.message = ""
 	replay1(c, "absent", Erf[float64])
-	require(t, !(!strings.HasPrefix(c.message, "failed rows")), "missing function accepted")
+	require(t, strings.HasPrefix(c.message, "failed rows"), "missing function accepted")
 }
 
 func require(t *testing.T, ok bool, detail ...any) {

@@ -1,4 +1,4 @@
-// Package special: exact operations Abs, Copysign, Floor, Ceil and Round match libm for both types.
+// Package special provides float helpers. Exact operations Abs, Copysign, Floor, Ceil and Round match libm for both types.
 // Sqrt is correctly rounded. The transcendental wrappers use Go math algorithms,
 // not libm; float32 inputs are evaluated in float64 then rounded to float32.
 // Their results agree with Rust within the shared fixture tolerances.
@@ -8,35 +8,15 @@ package special
 
 import "math"
 
-func is32[T Float]() bool { return T(1+0x1p-24) == 1 }
-func epsilon[T Float]() T {
-	if is32[T]() {
-		return 0x1p-23
-	}
-	return 0x1p-52
-}
+func is32[T Float]() bool          { return T(1+0x1p-24) == 1 }
+func epsilon[T Float]() T          { return choose(is32[T](), T(0x1p-23), T(0x1p-52)) }
 func fromF64[T Float](v float64) T { return T(v) }
-func fmin[T Float](x, y T) T {
-	if x < y {
-		return x
-	}
-	return y
-}
+func fmin[T Float](x, y T) T       { return choose(x < y, x, y) }
 
-func fmax[T Float](x, y T) T {
-	if x > y {
-		return x
-	}
-	return y
-}
-func isNaN[T Float](x T) bool    { return math.IsNaN(float64(x)) }
-func isFinite[T Float](x T) bool { return !isNaN(x) && !math.IsInf(float64(x), 0) }
-func minPositive[T Float]() T {
-	if is32[T]() {
-		return 0x1p-126
-	}
-	return 0x1p-1022
-}
+func fmax[T Float](x, y T) T        { return choose(x > y, x, y) }
+func isNaN[T Float](x T) bool       { return math.IsNaN(float64(x)) }
+func isFinite[T Float](x T) bool    { return !isNaN(x) && !math.IsInf(float64(x), 0) }
+func minPositive[T Float]() T       { return fromF64[T](choose(is32[T](), 0x1p-126, 0x1p-1022)) }
 func abs[T Float](x T) T            { return T(math.Abs(float64(x))) }
 func copysign[T Float](x, sign T) T { return T(math.Copysign(float64(x), float64(sign))) }
 func floor[T Float](x T) T          { return T(math.Floor(float64(x))) }
@@ -78,4 +58,11 @@ func value[T Float](v T) (T, error) {
 		return v, nil
 	}
 	return 0, &NoValueError{Reason: "the result is not a finite value of the type"}
+}
+
+func choose[T any](condition bool, yes, no T) T {
+	if condition {
+		return yes
+	}
+	return no
 }
