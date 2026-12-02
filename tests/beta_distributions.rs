@@ -45,6 +45,7 @@ fn replay_f32() {
 }
 fn properties<T: Float>() {
     let bound = 64.0 * T::EPSILON.to_f64();
+    assert_eq!(binomial_cdf(T::ZERO, T::ZERO, T::ZERO), Ok(T::ONE));
     for t in [-100.0, -2.0, -1e-10, 0.0, 0.5, 2.0, 100.0] {
         let t = T::from_f64(t);
         let expected = 0.5 + libm::atan(t.to_f64()) / core::f64::consts::PI;
