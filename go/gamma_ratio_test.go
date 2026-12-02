@@ -46,6 +46,7 @@ func binomialReplay[T Float](t *testing.T) {
 	t.Logf("%s: %+v", file, r)
 	require(t, r.rows == 100, r)
 }
+
 func TestGammaRatioPochhammerIdentities(t *testing.T) {
 	for _, x := range []float64{.5, 3, 1e3} {
 		for _, n := range []float64{0, math.Copysign(0, -1)} {
@@ -63,7 +64,9 @@ func TestGammaRatioPochhammerIdentities(t *testing.T) {
 	}
 	require(t, close(evaluated2(t, Pochhammer[float64], 3, 4), 360, 16), "three four")
 }
+
 func TestBinomialRouteP(t *testing.T) { binomialIdentities[float64](t); binomialIdentities[float32](t) }
+
 func binomialIdentities[T Float](t *testing.T) {
 	t.Helper()
 	near := func(a, b T, units float64) { require(t, abs(a-b) <= T(units)*epsilon[T]()*fmax(abs(a), 1), a, b) }
@@ -85,6 +88,7 @@ func binomialIdentities[T Float](t *testing.T) {
 		}
 	}
 }
+
 func TestBinomialPascalAndInputEdges(t *testing.T) {
 	for n := 2.0; n <= 30; n++ {
 		for k := 1.0; k < n; k++ {
@@ -110,6 +114,7 @@ func TestBinomialPascalAndInputEdges(t *testing.T) {
 		}
 	}
 }
+
 func TestPochhammerInvalidArguments(t *testing.T) {
 	for _, f := range []func(float64, float64) (float64, error){Pochhammer[float64], LnPochhammer[float64]} {
 		for _, bad := range []float64{0, math.Copysign(0, -1), -3.5, math.NaN(), math.Inf(1), math.Inf(-1)} {

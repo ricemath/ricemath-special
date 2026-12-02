@@ -20,6 +20,7 @@ var stirling = [...]float64{
 	0.006_410_256_410_256_41,
 	-0.029_550_653_594_771_242,
 }
+
 var lnGamma1pCoeffs = [...]float64{
 	0.822_467_033_424_113_2,
 	-0.400_685_634_386_531_43,
@@ -63,10 +64,12 @@ func sinPi[T Float](x T) T {
 	}
 	return sin(T(T(math.Pi) * r))
 }
+
 func cosPi[T Float](x T) T {
 	r := abs(x - T(2*round(T(x*.5))))
 	return sin(T(T(math.Pi) * (.5 - r)))
 }
+
 func poly[T Float](c []float64, r T) T {
 	sum := T(0)
 	for i := len(c) - 1; i >= 0; i-- {
@@ -79,22 +82,26 @@ func stirlingGamma[T Float](x T) T {
 	h := powf(x, T((x-.5)*.5))
 	return T(T(T(h*exp(-x))*h)*T(sqrt2Pi)) * exp(stirlingSeries(x))
 }
+
 func shift[T Float](x T) int {
 	if x >= 10 {
 		return 0
 	}
 	return int(ceil(10 - x))
 }
+
 func lnGamma1p[T Float](a T) T {
 	if abs(a) <= .25 {
 		return a * (-T(eulerGamma) + T(a*poly(lnGamma1pCoeffs[:], a)))
 	}
 	return lnGammaCore(1 + a)
 }
+
 func lnGammaDifference[T Float](y, n T) T {
 	w := y + n
 	return T((y-.5)*ln1p(n/y)) + T(n*(ln(w)-1)) + stirlingSeries(w) - stirlingSeries(y)
 }
+
 func gammaCore[T Float](x T) T {
 	limit := gammaLimit[T]()
 	if x >= limit {
@@ -117,6 +124,7 @@ func gammaCore[T Float](x T) T {
 	}
 	return copysign(exp(T(lnPi)-ln(abs(s))-lnGammaCore(y)), s)
 }
+
 func lnGammaCore[T Float](x T) T {
 	if x >= 10 {
 		lx := ln(x)
@@ -136,6 +144,7 @@ func lnGammaCore[T Float](x T) T {
 	}
 	return T(lnPi) - ln(abs(sinPi(x))) - lnGammaCore(1-x)
 }
+
 func checkGamma[T Float](x T) error {
 	if err := checkFinite("x", x); err != nil {
 		return err

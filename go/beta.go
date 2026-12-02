@@ -6,6 +6,7 @@ func ordered[T Float](a, b T) (T, T) {
 	}
 	return b, a
 }
+
 func lnBetaCore[T Float](a, b T) T {
 	c := a + b
 	if c < gammaLimit[T]()-2 {
@@ -16,6 +17,7 @@ func lnBetaCore[T Float](a, b T) T {
 	}
 	return lnGammaCore(a) - lnGammaDifference(b, a)
 }
+
 func checkPairPositive[T Float](a, b T) error {
 	if err := checkPositive("a", a); err != nil {
 		return err
