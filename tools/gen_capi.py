@@ -88,7 +88,8 @@ def export(line: str, number: int) -> str:
 
 def functions(line: str, number: int) -> list[str]:
     """Map a supported f1, f2 or f3 invocation in source order."""
-    match = re.fullmatch(r'f([123])!\("(?:[^"\\]|\\.)*", (.+)\);', line)
+    pattern = r'f([123])!\("(?:[^"\\]|\\.)*", (\w+, \w+, [\w:]+, \w+(?:, \w+)*)\);'
+    match = re.fullmatch(pattern, line)
     if not match:
         fail(number, line)
     name, single, core, *args = match[2].split(", ")
@@ -134,11 +135,9 @@ def generate(source: str) -> str:
         elif line == "#[unsafe(no_mangle)]":
             pending_export = True
         elif pending_export:
-            declaration = export(line, number)
-            if declaration:
-                output.append(declaration)
+            output.extend(filter(None, [export(line, number)]))
             pending_export = False
-        elif re.match(r"f\d+!", line) and not line.startswith(("f2!(@", "f3!(@")):
+        elif re.match(r"f\d+!\((?!@)", line):
             output.extend(functions(line, number))
     return "\n".join([*output, "\n#ifdef __cplusplus\n}\n#endif\n#endif\n"])
 
