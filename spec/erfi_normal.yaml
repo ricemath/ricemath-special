@@ -1,0 +1,22 @@
+name: erfi_normal
+module: erfcx
+status: implemented
+row: SPECIAL-ERFI-LN-ERFC-NORMAL-CDF
+functions: [erfi, ln_erfc, normal_cdf, ln_normal_cdf]
+signatures: "pub fn erfi<T: Float>(x: T) -> Result<T, Error>; pub fn ln_erfc<T: Float>(x: T) -> Result<T, Error>; pub fn normal_cdf<T: Float>(x: T) -> Result<T, Error>; pub fn ln_normal_cdf<T: Float>(x: T) -> Result<T, Error>"
+summary: "Imaginary error function, logarithmic complementary error function and normal distribution tails"
+fixture: ../data/erfi_normal.tsv erfi
+formula: "erfi = 2 exp(x^2) dawson(x)/sqrt(pi); ln_erfc = ln_1p(-erf(x)) below 0.5, ln(erfcx(x))-x^2 otherwise; normal_cdf = erfc(-x/sqrt(2))/2; ln_normal_cdf = ln_erfc(-x/sqrt(2))-ln(2)"
+range_note: "Finite real inputs; overflow gives NoValue; ln_erfc(+inf) gives NoValue, other nonfinite inputs give InvalidInput x"
+citations:
+  - source: "Definitions and power series; mpmath and scipy.special reference values only; no source text read or code ported"
+    locator: missing
+    read: none
+validation:
+  - route: O # mpmath at 80 digits; oracle_rows checks both precisions and named errors
+    test: tests/erfi_normal.rs
+  - route: X # scipy.special erfi, erfcx, ndtr, log_ndtr; oracle_rows checks both precisions
+    test: tests/erfi_normal.rs
+  - route: P # route_p checks oddness, imaginary erf series, logarithm identity, CDF symmetry and log CDF at zero
+    test: tests/erfi_normal.rs
+types: [f32, f64]
