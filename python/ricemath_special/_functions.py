@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Kevin J. Rice
 """Create Python functions from Rust names and argument names."""
 
 import ctypes

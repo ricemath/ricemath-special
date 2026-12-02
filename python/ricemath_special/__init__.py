@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Kevin J. Rice
 """Real special functions over the Rust C library, in f64 and f32."""
 
 from ._errors import InvalidInputError as InvalidInputError
@@ -26,10 +27,10 @@ from ._functions import ln_gamma as ln_gamma
 from ._functions import ln_gamma_f32 as ln_gamma_f32
 from ._functions import trigamma as trigamma
 from ._functions import trigamma_f32 as trigamma_f32
-from ._native import LIB
+from ._native import LIB as _LIB
 from ._native import LibraryNotFoundError as LibraryNotFoundError
 
-__version__: str = LIB.rm_special_version().decode()
+__version__: str = _LIB.rm_special_version().decode()
 
 __all__ = [
     "InvalidInputError",
