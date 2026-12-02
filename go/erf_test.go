@@ -65,10 +65,7 @@ func testErfInternals[T Float](t *testing.T) {
 	require(t, y > 0 && y < factor, "series bounds")
 	v, err := cfx(T(1))
 	require(t, err == nil && v > 0 && v < factor*.5, "cfx at one", v, err)
-	x := T(6)
-	if is32[T]() {
-		x = 5
-	}
+	x := choose(is32[T](), T(5), T(6))
 	v, err = cfx(x)
 	tail := factor * .5 / x
 	require(t, err == nil && v > 0 && v < tail && abs(tail-v) <= tail/(x*x), "cfx tail", v, err)
