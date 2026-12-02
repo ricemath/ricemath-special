@@ -37,6 +37,8 @@ func opt(field string) (float64, bool) {
 }
 func within(err, bound float64) bool { return err <= bound }
 func eps[T Float]() float64          { return float64(epsilon[T]()) }
+
+//nolint:revive // Match the Rust replay helper name; this helper does not use channels.
 func close[T Float](a, b T, k float64) bool {
 	return within(math.Abs(float64(a)-float64(b)), k*eps[T]()*math.Abs(float64(b)))
 }
