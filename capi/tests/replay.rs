@@ -66,7 +66,10 @@ fn compare<T: Bits>(
             expected_out.bits()
         ));
     }
-    if got_detail != expected_detail {
+    if got_detail != expected_detail
+        || got_detail.expected_value.to_bits() != expected_detail.expected_value.to_bits()
+        || got_detail.found_value.to_bits() != expected_detail.found_value.to_bits()
+    {
         failures.push(format!(
             "detail {got_detail:?}, expected {expected_detail:?}"
         ));

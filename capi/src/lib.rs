@@ -314,7 +314,7 @@ f2!("The rising factorial (Pochhammer symbol) `(x)_n`.", rm_special_pochhammer, 
 #[rustfmt::skip]
 f2!("The regularized lower incomplete gamma function `P(a, x)`.", rm_special_gamma_p, rm_special_gamma_p_f32, ricemath_special::gamma_p, a, x);
 #[rustfmt::skip]
-f2!("The regularized upper incomplete gamma function `Q(a, x) = 1 - P(a, x)`.", rm_special_gamma_q, rm_special_gamma_q_f32, ricemath_special::gamma_p, a, x);
+f2!("The regularized upper incomplete gamma function `Q(a, x) = 1 - P(a, x)`.", rm_special_gamma_q, rm_special_gamma_q_f32, ricemath_special::gamma_q, a, x);
 #[rustfmt::skip]
 f2!("The inverse in `x` of `P(a, x)`: `P(a, gamma_p_inv(a, p)) = p`.", rm_special_gamma_p_inv, rm_special_gamma_p_inv_f32, ricemath_special::gamma_p_inv, a, p);
 #[rustfmt::skip]
