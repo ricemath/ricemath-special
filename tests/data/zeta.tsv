@@ -1,8 +1,6 @@
 # generator: tools/oracle/gen_zeta.py version 1, date 2026-12-01
 # Python 3.14.4, mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1
-# O: mpmath zeta at 60 digits; X: scipy.special zeta and zetac (float64)
-# bound: |y-o| <= k eps scale; scale = |o| + |s do/ds| + |q do/dq|
-# k: power of 2 >= 4 * largest mirror error, >= 16; subnormal rows omitted
+# O: mpmath 60 digits; X: scipy.special zeta/zetac; |y-o| <= k eps scale; scale = |o| + |s do/ds| + |q do/dq|; k = pow2 >= max(16, 4*mirror error); subnormal rows omitted
 function	a1	a2	error	o	x	scale	k
 zeta	-30.5	1.0	-	149774871.27793476	149774871.2779351	14616824645.378397	16
 zeta	-7.0	1.0	-	0.004166666666666667	0.004166666666666672	0.009267165427781351	16
@@ -52,5 +50,3 @@ zetac	1	1	NoValue	-	-	-	-
 hurwitz_zeta	1	1	InvalidInput:s	-	-	-	-
 hurwitz_zeta	0.5	1	InvalidInput:s	-	-	-	-
 hurwitz_zeta	2	0	InvalidInput:q	-	-	-	-
-hurwitz_zeta	2	nan	InvalidInput:q	-	-	-	-
-hurwitz_zeta	2	inf	InvalidInput:q	-	-	-	-

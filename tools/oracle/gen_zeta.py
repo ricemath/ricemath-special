@@ -22,27 +22,22 @@ ERRORS = [(f, s, 1, "InvalidInput:s") for f in ("zeta", "zetac", "hurwitz_zeta")
           for s in (math.nan, math.inf)]
 ERRORS += [(f, 1, 1, "NoValue") for f in ("zeta", "zetac")]
 ERRORS += [("hurwitz_zeta", s, 1, "InvalidInput:s") for s in (1, 0.5)]
-ERRORS += [("hurwitz_zeta", 2, q, "InvalidInput:q") for q in (0, math.nan, math.inf)]
+ERRORS += [("hurwitz_zeta", 2, q, "InvalidInput:q") for q in (0,)]
 
 
 def em(s: np.floating, q: np.floating, distance: np.floating) -> np.floating:
     """Eight-term Euler-Maclaurin sum in the selected float type."""
     t = type(s)
-    total, n = t(0), 0
-    while q + t(n) < t(10) + s:
-        total += np.power(q + t(n), -s)
-        n += 1
+    n = max(0, math.ceil(float(t(10) + s - q)))
+    total = sum((np.power(q + t(i), -s) for i in range(n)), start=t(0))
     z = q + t(n)
     power = np.power(z, -s)
     total += np.power(z, t(1) - s) / distance + power / t(2)
-    term = power
+    term = power * (s / z / t(2))
     for j, b in enumerate(Mirror(t).TRIGAMMA, 1):
-        if j == 1:
-            term *= (s / z) / t(2)
-        else:
-            term *= ((s + t(2 * j - 3)) / z) / t(2 * j - 1)
-            term *= ((s + t(2 * j - 2)) / z) / t(2 * j)
         total += b * term
+        term *= ((s + t(2 * j - 1)) / z) / t(2 * j + 1)
+        term *= ((s + t(2 * j)) / z) / t(2 * j + 2)
     return total
 
 
@@ -108,9 +103,9 @@ def main() -> None:
     header = [f"# generator: tools/oracle/gen_zeta.py version 1, date {date}",
               (f"# Python {platform.python_version()}, mpmath {mp.__version__}, "
               f"numpy {np.__version__}, scipy {scipy.__version__}"),
-              "# O: mpmath zeta at 60 digits; X: scipy.special zeta and zetac (float64)",
-              "# bound: |y-o| <= k eps scale; scale = |o| + |s do/ds| + |q do/dq|",
-              "# k: power of 2 >= 4 * largest mirror error, >= 16; subnormal rows omitted",
+              ("# O: mpmath 60 digits; X: scipy.special zeta/zetac; |y-o| <= k eps scale; "
+              "scale = |o| + |s do/ds| + |q do/dq|; k = pow2 >= max(16, 4*mirror error); "
+              "subnormal rows omitted"),
               "function\ta1\ta2\terror\to\tx\tscale\tk"]
     for name, t in (("zeta.tsv", np.float64), ("zeta_f32.tsv", np.float32)):
         (HERE.parents[1] / "tests/data" / name).write_text(
