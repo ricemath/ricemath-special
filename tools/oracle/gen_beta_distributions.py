@@ -49,7 +49,8 @@ def generate(date: str, dtype: type, suffix: str) -> None:
                (-1, 10, 0.5), (10, 10, 1))]
     lines = []
     reference = {"student_t_cdf": lambda a, b, _c: special.stdtr(a, b),
-                 "f_cdf": special.fdtr, "f_sf": special.fdtrc, "binomial_cdf": lambda a, b, c: special.bdtr(int(a), int(b), c)}
+                 "f_cdf": special.fdtr, "f_sf": special.fdtrc,
+                 "binomial_cdf": lambda a, b, c: special.bdtr(int(a), int(b), c)}
     for name, args in cases:
         rounded = [float(dtype(v)) for v in args]
         result, scale = oracle(name, rounded)
