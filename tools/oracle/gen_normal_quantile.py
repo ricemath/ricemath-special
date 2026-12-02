@@ -41,12 +41,12 @@ def main() -> None:
         probabilities = (tiny, 1e-300 if not suffix else 1e-30,
                          0.1, 0.5, 0.75, 1 - 2**-20)
         logs = (-1e5, -1000, float(np.log(np.finfo(dtype).tiny)), -1, -0.1, -1e-12)
-        lines = [f"# generator: gen_normal_quantile.py version 1; date {date}; "
+        lines = [(f"# generator: gen_normal_quantile.py version 1; date {date}; "
                  f"Python {platform.python_version()}; mpmath {mp.__version__}; "
-                 f"numpy {np.__version__}; scipy {scipy.__version__}; precision 80 digits",
-                 "# O: mpmath log(erfc(-x/sqrt(2))/2) root; X: scipy ndtri, ndtri_exp; "
+                  f"numpy {np.__version__}; scipy {scipy.__version__}; precision 80 digits"),
+                 ("# O: mpmath log(erfc(-x/sqrt(2))/2) root; X: scipy ndtri, ndtri_exp; "
                  "bound O: 256 eps scale, scale=max(1,abs(O)); X: kx eps scale; "
-                 "kx=pow2 >= max(256,4|X-O|/(eps scale)); inputs rounded first",
+                  "kx=pow2 >= max(256,4|X-O|/(eps scale)); inputs rounded first"),
                  "function\ta1\terror\to\tx\tscale\tk\tkx"]
         for function, points, name in (
                 ("normal_quantile", probabilities, "p"),
@@ -68,7 +68,8 @@ def main() -> None:
                     kx = 2 ** math.ceil(math.log2(max(256, 4 * units)))
                     values = tuple(repr(float(v)) for v in (o, x, scale))
                 lines.append("\t".join((function, repr(a), error, *values, "256", str(kx))))
-        path = pathlib.Path(__file__).resolve().parents[2] / "tests/data" / f"normal_quantile{suffix}.tsv"
+        root = pathlib.Path(__file__).resolve().parents[2]
+        path = root / "tests/data" / f"normal_quantile{suffix}.tsv"
         path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 

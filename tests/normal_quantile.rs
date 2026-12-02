@@ -62,6 +62,8 @@ fn identities<T: Float>() {
         close(ln_normal_cdf(ln_normal_quantile(y).unwrap()).unwrap(), y);
     }
     assert_eq!(normal_quantile(T::HALF).unwrap(), T::ZERO);
+    let extreme = ln_normal_quantile(-T::MAX).unwrap();
+    close(extreme / T::MAX.sqrt(), -T::TWO.sqrt());
 }
 
 /// Given both float types, when composed with the CDF, then inverses, symmetry and order hold.

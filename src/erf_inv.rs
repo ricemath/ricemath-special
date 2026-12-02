@@ -327,7 +327,12 @@ pub fn ln_normal_quantile<T: Float>(ln_p: T) -> Result<T, Error> {
         -T::TWO.sqrt() * s,
         true,
         |x| {
-            let log_cdf = ln_normal_cdf(x)?;
+            let log_cdf = match ln_normal_cdf(x) {
+                Ok(y) => y,
+                // Overflow of the negative log CDF puts this sample below the root.
+                Err(Error::NoValue { .. }) => return Ok((-T::MAX, T::ZERO)),
+                Err(e) => return Err(e),
+            };
             let slope = (-(x * T::HALF) * x - (T::TWO * T::PI).ln() * T::HALF - log_cdf).exp();
             Ok((log_cdf - ln_p, slope))
         },

@@ -4,3 +4,4 @@ Keep changes within the named task files and this required work record; run focu
 Read the project rules and existing inverse solver; CodeGraph has no indexed source entries, so direct source reads were required.
 Added generated 80-digit mpmath/scipy replay data and Rust identity tests; confirmed tests fail on missing APIs before implementation.
 Focused tests run: identity tests pass; scipy ndtri_exp differs from the mpmath root by 2.4e-10 at ln_p=-100000, requiring a separately documented peer bound.
+Separated strict mpmath and calibrated scipy peer bounds in generated data; rerunning replay and the full gate.
