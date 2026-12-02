@@ -10,10 +10,8 @@ import (
 )
 
 type (
-	reporter interface {
-		Errorf(string, ...any)
-	}
-	report struct {
+	reporter interface{ Errorf(string, ...any) }
+	report   struct {
 		rows, errorRows, xRows, monoSteps int
 		worst                             float64
 	}
