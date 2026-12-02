@@ -3,3 +3,4 @@ Read the plan and C contract, then begin with failing package tests.
 Keep changes within the named package, gate, and AGENTS paths; preserve generated fixtures.
 Run focused Python checks and the full project gate; record results here.
 Initial package test failed on the missing module as intended. Added ABI declarations, per-call errors, generated wrappers and public stubs; next validate lint and Rust bits.
+Focused ctypes checks now include Rust-captured bit comparisons, documented output, error detail, public stubs, version and missing-library subprocess behavior. Resolving strict ruff findings before the full gate.
