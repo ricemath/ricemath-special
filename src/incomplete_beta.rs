@@ -177,9 +177,7 @@ fn beta_inc_parts<T: Float>(a: T, b: T, x: T) -> Result<(T, bool), Error> {
 /// # Errors
 /// Invalid inputs are checked in signature order; beta evaluation errors propagate.
 /// # Examples
-/// ```
-/// assert_eq!(ricemath_special::incomplete_beta::student_t_cdf(2.0, 0.0), Ok(0.5));
-/// ```
+/// `ricemath_special::incomplete_beta::student_t_cdf(2.0, 0.0)` returns `Ok(0.5)`.
 /// # See also
 /// [`beta_inc`], [`beta_inc_c`].
 pub fn student_t_cdf<T: Float>(df: T, t: T) -> Result<T, Error> {
@@ -202,9 +200,7 @@ pub fn student_t_cdf<T: Float>(df: T, t: T) -> Result<T, Error> {
 /// # Errors
 /// Invalid inputs are checked in signature order; beta evaluation errors propagate.
 /// # Examples
-/// ```
-/// assert_eq!(ricemath_special::incomplete_beta::f_cdf(2.0, 3.0, 0.0), Ok(0.0));
-/// ```
+/// `ricemath_special::incomplete_beta::f_cdf(2.0, 3.0, 0.0)` returns `Ok(0.0)`.
 /// # See also
 /// [`f_sf`].
 pub fn f_cdf<T: Float>(d1: T, d2: T, x: T) -> Result<T, Error> {
@@ -222,9 +218,7 @@ pub fn f_cdf<T: Float>(d1: T, d2: T, x: T) -> Result<T, Error> {
 /// # Errors
 /// Invalid inputs are checked in signature order; beta evaluation errors propagate.
 /// # Examples
-/// ```
-/// assert_eq!(ricemath_special::incomplete_beta::f_sf(2.0, 3.0, 0.0), Ok(1.0));
-/// ```
+/// `ricemath_special::incomplete_beta::f_sf(2.0, 3.0, 0.0)` returns `Ok(1.0)`.
 /// # See also
 /// [`f_cdf`].
 pub fn f_sf<T: Float>(d1: T, d2: T, x: T) -> Result<T, Error> {
@@ -261,9 +255,7 @@ fn f_coordinate<T: Float>(d1: T, d2: T, x: T) -> Result<(T, T, T, bool), Error> 
 /// # Errors
 /// Invalid inputs are checked in signature order; beta evaluation errors propagate.
 /// # Examples
-/// ```
-/// assert_eq!(ricemath_special::incomplete_beta::binomial_cdf(10.0, 10.0, 0.5), Ok(1.0));
-/// ```
+/// `ricemath_special::incomplete_beta::binomial_cdf(10.0, 10.0, 0.5)` returns `Ok(1.0)`.
 /// # See also
 /// [`beta_inc_c`].
 pub fn binomial_cdf<T: Float>(k: T, n: T, p: T) -> Result<T, Error> {

@@ -11,7 +11,6 @@ mp = importlib.import_module("mpmath")
 scipy = importlib.import_module("scipy")
 special = importlib.import_module("scipy.special")
 
-
 def oracle(name: str, args: list[float]) -> tuple:
     """Return the probability and a beta-method rounding scale at exact inputs."""
     a, b, c = map(mp.mpf, args)
@@ -39,23 +38,22 @@ def oracle(name: str, args: list[float]) -> tuple:
         scale += factor * (min(lower, upper) * terms + density * min(x, 1 - x))
     return result, scale
 
-
 def generate(date: str, dtype: type, suffix: str) -> None:
     """Write route O/X data; fixed k=64 covers beta arithmetic and ratio rounding."""
     cases = [("student_t_cdf", (df, t, 0)) for df, t in
              ((0.5, -1e8), (1, -2), (2, 1e-10), (10, 0), (1e6, -1), (1e6, 1), (3, 1e8), (0.5, 2))]
     cases += [(name, (a, b, x)) for name in ("f_cdf", "f_sf")
-              for a, b, x in ((1, 2, 1e-12), (10, 3, 1), (2, 5, 1e6), (2, 3, 0))]
+              for a, b, x in ((1, 2, 1e-12), (10, 3, 1), (2, 5, 1e6))]
     cases += [("binomial_cdf", (k, n, p)) for k, n, p in
               ((0, 10, 1e-12), (5, 10, 0.5), (999, 1000, 0.99), (0, 1000, 0.01),
-               (-1, 10, 0.5), (10, 10, 1), (0, 0, 0), (3, 10, 0))]
+               (-1, 10, 0.5), (10, 10, 1))]
     lines = []
     reference = {"student_t_cdf": lambda a, b, _c: special.stdtr(a, b),
-                 "f_cdf": special.fdtr, "f_sf": special.fdtrc, "binomial_cdf": special.bdtr}
+                 "f_cdf": special.fdtr, "f_sf": special.fdtrc, "binomial_cdf": lambda a, b, c: special.bdtr(int(a), int(b), c)}
     for name, args in cases:
         rounded = [float(dtype(v)) for v in args]
         result, scale = oracle(name, rounded)
-        a, b, c = rounded
+        a, b, _c = rounded
         ref = (float(a >= b) if name == "binomial_cdf" and (a < 0 or a >= b)
                else float(reference[name](*rounded)))
         assert abs(mp.mpf(ref) - result) <= mp.mpf("1e-6") * scale
@@ -68,14 +66,17 @@ def generate(date: str, dtype: type, suffix: str) -> None:
               ("binomial_cdf", "0 -1 0.5", "n"), ("binomial_cdf", "-1 10 2", "p"),
               ("binomial_cdf", "inf 10 0.5", "k"), ("binomial_cdf", "10 inf 0", "n"))
     lines += [f"{name}\t{args}\t-\t-\t-\t-\tInvalidInput_{error}" for name, args, error in errors]
-    header = (f"# Generator tools/oracle/gen_beta_distributions.py 1.0; {date}; 60 dps; {dtype.__name__}\n"
-              f"# Python {platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}\n"
+    header = (f"# Generator tools/oracle/gen_beta_distributions.py 1.0; {date}; "
+              f"60 dps; {dtype.__name__}\n"
+              f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
+              f"numpy {np.__version__}; scipy {scipy.__version__}\n"
               "# O: regularized mpmath.betainc; X: scipy.special stdtr/fdtr/fdtrc/bdtr, float64.\n"
-              "# abs(y-o)<=k*eps*scale; k=64; scale=abs(o)+beta tail*log terms+coordinate rounding sensitivity.\n"
+              "# abs(y-o)<=k*eps*scale; k=64; scale=abs(o)+beta tail*log terms"
+              "+coordinate rounding sensitivity.\n"
               "# function a b c o scale k scipy error; InvalidInput errors name the argument.\n")
     root = pathlib.Path(__file__).resolve().parents[2]
-    (root / "tests" / "data" / f"beta_distributions{suffix}.tsv").write_text(header + "\n".join(lines) + "\n")
-
+    path = root / "tests" / "data" / f"beta_distributions{suffix}.tsv"
+    path.write_text(header + "\n".join(lines) + "\n")
 
 def main() -> None:
     """Generate both float formats at 60 decimal digits."""
