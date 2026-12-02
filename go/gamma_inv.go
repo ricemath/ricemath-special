@@ -1,0 +1,141 @@
+package special
+
+import "math"
+
+// GammaPInv returns the dimensionless x satisfying P(a,x)=p.
+// Errors: InvalidInputError for a <= 0, nonfinite inputs or p outside [0,1]; NoValueError for p=1 or overflow; NoConvergenceError at iteration limits.
+func GammaPInv[T Float](a, p T) (T, error) { return gammaInverse(a, p, true) }
+
+// GammaQInv returns the dimensionless x satisfying Q(a,x)=q.
+// Errors: InvalidInputError for a <= 0, nonfinite inputs or q outside [0,1]; NoValueError for q=0 or overflow; NoConvergenceError at iteration limits.
+func GammaQInv[T Float](a, q T) (T, error) { return gammaInverse(a, q, false) }
+
+func gammaInverse[T Float](a, probability T, lower bool) (T, error) {
+	if err := checkPositive("a", a); err != nil {
+		return 0, err
+	}
+	if err := checkRange(choose(lower, "p", "q"), probability, 0, 1); err != nil {
+		return 0, err
+	}
+	if probability == choose(lower, T(0), T(1)) {
+		return 0, nil
+	}
+	if probability == choose(lower, T(1), T(0)) {
+		return 0, &NoValueError{Reason: "the inverse is infinite at this endpoint"}
+	}
+	target := probability
+	if probability > 0.5 {
+		target, lower = 1-probability, !lower
+	}
+	x, err := gammaInvSolve(float64(a), float64(target), lower, float64(minPositive[T]()*epsilon[T]()))
+	if err != nil {
+		return 0, err
+	}
+	return value(T(x))
+}
+
+func gammaTail[T Float](a, x T, lower bool) (T, error) {
+	p, q, err := gammaPQ(a, x)
+	return choose(lower, p, q), err
+}
+
+func gammaResidual(a, x, logTarget float64, lower bool) (float64, error) {
+	v, err := gammaTail(a, x, lower)
+	r := gammaLog(v) - logTarget
+	return choose(lower, r, -r), err
+}
+
+// Equal endpoints represent an exact root, including a root rounded below minX.
+func gammaInvBracket(a, logTarget float64, lower bool, minX float64) (float64, float64, error) {
+	x := fmax(a, 1)
+	r, err := gammaResidual(a, x, logTarget, lower)
+	if err != nil {
+		return 0, 0, err
+	}
+	if r == 0 {
+		return x, x, nil
+	}
+	lo, hi := x, x
+	for range 2000 {
+		next := choose(r < 0, fmin(hi*4, math.MaxFloat64), fmax(lo/4, minX))
+		residual, err := gammaResidual(a, next, logTarget, lower)
+		if err != nil {
+			return 0, 0, err
+		}
+		if r >= 0 && next == minX && residual > 0 {
+			return 0, 0, nil
+		}
+		if residual == 0 {
+			return next, next, nil
+		}
+		if (residual < 0) != (r < 0) {
+			return choose(r < 0, lo, next), choose(r < 0, next, hi), nil
+		}
+		if r < 0 && next == math.MaxFloat64 {
+			return 0, 0, &NoValueError{Reason: "the inverse exceeds the finite range"}
+		}
+		lo, hi = next, next
+	}
+	return 0, 0, &NoConvergenceError{Reason: "the inverse gamma bracket reached its step limit"}
+}
+
+func gammaInvSolve(a, target float64, lower bool, minX float64) (float64, error) {
+	logTarget := gammaLog(target)
+	lo, hi, err := gammaInvBracket(a, logTarget, lower, minX)
+	if err != nil {
+		return 0, err
+	}
+	if lo == hi {
+		return value(lo)
+	}
+	lt, ht := gammaLog(lo), gammaLog(hi)
+	t := (lt + ht) * 0.5
+	lg := lnGammaCore(a)
+	bestX, bestError := exp(t), math.Inf(1)
+	for range 200 {
+		x := exp(t)
+		v, e := gammaTail(a, x, lower)
+		if e != nil {
+			return 0, e
+		}
+		logV := gammaLog(v)
+		r := choose(lower, logV-logTarget, -(logV - logTarget))
+		if abs(r) < bestError {
+			bestError, bestX = abs(r), x
+		}
+		if r == 0 {
+			return value(x)
+		}
+		if r < 0 {
+			lt = t
+		} else {
+			ht = t
+		}
+		derivative := exp(float64(a*t) - x - lg - logV)
+		step := r / derivative
+		if isFinite(step) && abs(step) <= 4*epsilon[float64]() {
+			return gammaInvCorrect(a, x, step, logTarget, lower, bestX, bestError, false)
+		}
+		next := t - step
+		if !isFinite(next) || next <= lt || next >= ht {
+			next = (lt + ht) * 0.5
+		}
+		if abs(next-t) <= 4*epsilon[float64]() {
+			return gammaInvCorrect(a, x, step, logTarget, lower, bestX, bestError, true)
+		}
+		t = next
+	}
+	return 0, &NoConvergenceError{Reason: "the inverse gamma Newton iteration reached its step limit"}
+}
+
+func gammaInvCorrect(a, x, step, logTarget float64, lower bool, bestX, bestError float64, check bool) (float64, error) {
+	corrected := x * exp(-step)
+	if check && (!isFinite(corrected) || corrected <= 0) {
+		return value(bestX)
+	}
+	residual, err := gammaResidual(a, corrected, logTarget, lower)
+	if err != nil {
+		return 0, err
+	}
+	return value(choose(abs(residual) < bestError, corrected, bestX))
+}
