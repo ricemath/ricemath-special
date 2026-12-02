@@ -24,14 +24,20 @@ int main(void)
     double inv = 0.0;
     float f = 0.0f;
     rm_special_error_detail detail;
-
-    show("gamma(4.5)", rm_special_gamma(4.5, &v, NULL), v, 17);
-    show("ln_gamma(100)", rm_special_ln_gamma(100.0, &v, NULL), v, 17);
-    show("erf(0.5)", rm_special_erf(0.5, &v, NULL), v, 17);
-    show("erf_inv(erf(0.5))", rm_special_erf_inv(v, &inv, NULL), inv, 17);
-    show("gamma_p(2.5, 1.5)", rm_special_gamma_p(2.5, 1.5, &v, NULL), v, 17);
-    show("beta_inc(2.5, 3.5, 0.4)", rm_special_beta_inc(2.5, 3.5, 0.4, &v, NULL), v, 17);
-    show("gamma_f32(4.5)", rm_special_gamma_f32(4.5f, &f, NULL), (double)f, 9);
+    int32_t code = rm_special_gamma(4.5, &v, NULL);
+    show("gamma(4.5)", code, v, 17);
+    code = rm_special_ln_gamma(100.0, &v, NULL);
+    show("ln_gamma(100)", code, v, 17);
+    code = rm_special_erf(0.5, &v, NULL);
+    show("erf(0.5)", code, v, 17);
+    code = rm_special_erf_inv(v, &inv, NULL);
+    show("erf_inv(erf(0.5))", code, inv, 17);
+    code = rm_special_gamma_p(2.5, 1.5, &v, NULL);
+    show("gamma_p(2.5, 1.5)", code, v, 17);
+    code = rm_special_beta_inc(2.5, 3.5, 0.4, &v, NULL);
+    show("beta_inc(2.5, 3.5, 0.4)", code, v, 17);
+    code = rm_special_gamma_f32(4.5f, &f, NULL);
+    show("gamma_f32(4.5)", code, (double)f, 9);
     show_error("gamma(-3)", rm_special_gamma(-3.0, &v, NULL));
     show_error("gamma_p(2.5, NaN)", rm_special_gamma_p(2.5, (double)NAN, &v, &detail));
     (void)printf("detail field %s\n", detail.field);
