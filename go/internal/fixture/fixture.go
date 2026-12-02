@@ -18,7 +18,7 @@ type Table struct {
 
 // Read skips comment lines and rejects rows with a different field count.
 func Read(path string) (*Table, error) {
-	f, err := os.Open(path)
+	f, err := os.Open(path) //nolint:gosec // Callers choose local fixture files; arbitrary paths are intentional.
 	if err != nil {
 		return nil, fmt.Errorf("open fixture: %w", err)
 	}
@@ -30,11 +30,12 @@ func Read(path string) (*Table, error) {
 			continue
 		}
 		fields := strings.Split(scanner.Text(), "\t")
-		if table.Columns == nil {
+		switch {
+		case table.Columns == nil:
 			table.Columns = fields
-		} else if len(fields) != len(table.Columns) {
+		case len(fields) != len(table.Columns):
 			return nil, fmt.Errorf("fixture line %d: got %d fields, want %d", line, len(fields), len(table.Columns))
-		} else {
+		default:
 			table.Rows = append(table.Rows, fields)
 		}
 	}

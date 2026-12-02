@@ -50,7 +50,7 @@ func TestErrors(t *testing.T) {
 	for _, tc := range cases {
 		wrapped := fmt.Errorf("context: %w", tc.err)
 		for _, sentinel := range []error{ErrInvalidInput, ErrNoValue, ErrNoConvergence, errors.New("other"), nil} {
-			if errors.Is(wrapped, sentinel) != (sentinel == tc.sentinel) {
+			if errors.Is(wrapped, sentinel) != errors.Is(sentinel, tc.sentinel) {
 				t.Errorf("errors.Is(%v, %v)", wrapped, sentinel)
 			}
 		}
@@ -70,7 +70,7 @@ func TestFixtureTables(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		data, err := os.ReadFile(path)
+		data, err := os.ReadFile(path) //nolint:gosec // Paths come only from the fixed fixture names above.
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -126,6 +126,9 @@ func TestFixtureNumbers(t *testing.T) {
 			}
 		}
 	}
+}
+
+func TestFixtureLists(t *testing.T) {
 	values, err := fixture.Floats("1.25;-2", ";")
 	if err != nil || !reflect.DeepEqual(values, []float64{1.25, -2}) {
 		t.Fatalf("list: %v %v", values, err)
