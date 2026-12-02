@@ -107,6 +107,8 @@ published. See [docs/c-api.md](docs/c-api.md).
 The WebAssembly module `wasm/` exposes all 21 functions in `f64` and `f32` through the JavaScript wrapper
 `wasm/js/`, which is private and not published. See [docs/wasm.md](docs/wasm.md) for the build, API and Node example.
 
+A pure Go port of every function is in `go/` (package `special`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+
 ## Citations and licence
 
 The [specs](spec/) record these citations with `read: none`:
