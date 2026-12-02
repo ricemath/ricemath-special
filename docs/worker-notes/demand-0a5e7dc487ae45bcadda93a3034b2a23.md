@@ -6,3 +6,4 @@ Read the Rust methods and existing Go replay/error helpers; added gamma and beta
 Added the ratio and binomial replays and all independent Rust property-test ports; invoked focused tests before implementing the missing API.
 Confirmed tests fail on missing Beta/LnBeta APIs; implemented all ten functions and helper methods, mechanically copying constants from the generated Rust source. Corrected a Go tokenization error and started race-enabled replays.
 The focused race build and full gate are running; formatting completed. The standalone linter reported an unwritable default cache, so subsequent lint runs will use a writable temporary cache.
+Focused race tests passed: 1240 f64 and 985 f32 shared rows, plus 100 binomial rows per type, all Rust property-test groups and input-order checks. Standalone lint found zero issues; the full gate is progressing.
