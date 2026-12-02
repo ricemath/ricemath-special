@@ -27,39 +27,29 @@ func cfx[T Float](x T) (T, error) {
 // Erf returns (2/sqrt(pi)) integral from 0 to x of exp(-t*t) dt, dimensionless.
 // It returns InvalidInputError for nonfinite x, NoConvergenceError when the
 // continued fraction exceeds 5000 terms, or NoValueError for a nonfinite result.
-func Erf[T Float](x T) (T, error) {
-	if err := checkFinite("x", x); err != nil {
-		return 0, err
-	}
-	if abs(x) <= 1 {
-		return value(series(x))
-	}
-	f, err := cfx(abs(x))
-	if err != nil {
-		return 0, err
-	}
-	e := exp(-T(x*x)) * f
-	return value(copysign(1-e, x))
-}
+func Erf[T Float](x T) (T, error) { return erfValue(x, false) }
 
 // Erfc returns 1 - erf(x), dimensionless, preserving small positive tails.
 // It returns InvalidInputError for nonfinite x, NoConvergenceError when the
 // continued fraction exceeds 5000 terms, or NoValueError for a nonfinite result.
 // Large positive finite inputs can underflow to zero.
-func Erfc[T Float](x T) (T, error) {
+func Erfc[T Float](x T) (T, error) { return erfValue(x, true) }
+
+func erfValue[T Float](x T, complement bool) (T, error) {
 	if err := checkFinite("x", x); err != nil {
 		return 0, err
 	}
 	if abs(x) <= 1 {
-		return value(1 - series(x))
+		y := series(x)
+		return value(choose(complement, 1-y, y))
 	}
 	f, err := cfx(abs(x))
 	if err != nil {
 		return 0, err
 	}
 	e := exp(-T(x*x)) * f
-	if x > 0 {
-		return value(e)
+	if complement {
+		return value(choose(x > 0, e, 2-e))
 	}
-	return value(2 - e)
+	return value(copysign(1-e, x))
 }
