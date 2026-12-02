@@ -47,3 +47,5 @@ def _make(name: str, argument: str, suffix: str) -> Callable[..., float]:
 for _name, _argument in _FUNCTIONS:
     for _suffix in ("", "_f32"):
         globals()[_name + _suffix] = _make(_name, _argument, _suffix)
+
+__all__ = [name + suffix for name, _ in _FUNCTIONS for suffix in ("", "_f32")]

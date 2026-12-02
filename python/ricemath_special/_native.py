@@ -27,29 +27,13 @@ class ErrorDetail(ctypes.Structure):
     )
 
 
-_COUNTS = {
-    "gamma": 1,
-    "ln_gamma": 1,
-    "gamma_sign": 1,
-    "digamma": 1,
-    "trigamma": 1,
-    "erf": 1,
-    "erfc": 1,
-    "erfcx": 1,
-    "dawson": 1,
-    "erf_inv": 1,
-    "erfc_inv": 1,
-    "beta": 2,
-    "ln_beta": 2,
-    "gamma_ratio": 2,
-    "pochhammer": 2,
-    "gamma_p": 2,
-    "gamma_q": 2,
-    "gamma_p_inv": 2,
-    "gamma_q_inv": 2,
-    "beta_inc": 3,
-    "beta_inc_inv": 3,
-}
+_COUNTS = (
+    (1, ("gamma", "ln_gamma", "gamma_sign", "digamma", "trigamma")),
+    (1, ("erf", "erfc", "erfcx", "dawson", "erf_inv", "erfc_inv")),
+    (2, ("beta", "ln_beta", "gamma_ratio", "pochhammer")),
+    (2, ("gamma_p", "gamma_q", "gamma_p_inv", "gamma_q_inv")),
+    (3, ("beta_inc", "beta_inc_inv")),
+)
 
 
 def load() -> ctypes.CDLL:
@@ -70,7 +54,7 @@ def load() -> ctypes.CDLL:
         message = f"C library missing: RICEMATH_SPECIAL_LIB={configured!r}; default={fallback}"
         raise LibraryNotFoundError(message)
     library = ctypes.CDLL(str(selected))
-    for name, count in _COUNTS.items():
+    for name, count in ((name, count) for count, names in _COUNTS for name in names):
         for suffix, scalar in (("", ctypes.c_double), ("_f32", ctypes.c_float)):
             function = getattr(library, f"rm_special_{name}{suffix}")
             function.argtypes = [scalar] * count + [
