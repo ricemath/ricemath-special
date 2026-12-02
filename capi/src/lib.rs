@@ -60,9 +60,8 @@ unsafe fn call<T: Copy>(out: *mut T, inputs: &[&str], f: impl FnOnce() -> Result
         return RM_SPECIAL_NULL_POINTER + 256 * (i32::try_from(inputs.len()).unwrap_or(0) + 1);
     }
     #[cfg(feature = "std")]
-    let result = match std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)) {
-        Ok(result) => result,
-        Err(_) => return RM_SPECIAL_PANIC,
+    let Ok(result) = std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)) else {
+        return RM_SPECIAL_PANIC;
     };
     #[cfg(not(feature = "std"))]
     let result = f();
@@ -153,83 +152,28 @@ pub extern "C" fn rm_special_version() -> *const c_char {
     VERSION.as_ptr()
 }
 
-f1!(
-    "The gamma function `Gamma(x)`.",
-    rm_special_gamma,
-    rm_special_gamma_f32,
-    ricemath_special::gamma,
-    x
-);
-f1!(
-    "The natural logarithm of the absolute value of the gamma function, `ln |Gamma(x)|`.",
-    rm_special_ln_gamma,
-    rm_special_ln_gamma_f32,
-    ricemath_special::ln_gamma,
-    x
-);
-f1!(
-    "The sign of the gamma function: `1` or `-1`.",
-    rm_special_gamma_sign,
-    rm_special_gamma_sign_f32,
-    ricemath_special::gamma_sign,
-    x
-);
-f1!(
-    "The digamma function `psi(x) = d ln Gamma(x) / dx`.",
-    rm_special_digamma,
-    rm_special_digamma_f32,
-    ricemath_special::digamma,
-    x
-);
-f1!(
-    "The trigamma function `psi'(x)`, the derivative of `digamma`.",
-    rm_special_trigamma,
-    rm_special_trigamma_f32,
-    ricemath_special::trigamma,
-    x
-);
-f1!(
-    "The error function `erf(x)`.",
-    rm_special_erf,
-    rm_special_erf_f32,
-    ricemath_special::erf,
-    x
-);
-f1!(
-    "The complementary error function `erfc(x) = 1 - erf(x)`.",
-    rm_special_erfc,
-    rm_special_erfc_f32,
-    ricemath_special::erfc,
-    x
-);
-f1!(
-    "The scaled complementary error function `erfcx(x) = exp(x^2) erfc(x)`.",
-    rm_special_erfcx,
-    rm_special_erfcx_f32,
-    ricemath_special::erfcx,
-    x
-);
-f1!(
-    "The Dawson function `F(x) = exp(-x^2) * integral from 0 to x of exp(t^2) dt`.",
-    rm_special_dawson,
-    rm_special_dawson_f32,
-    ricemath_special::dawson,
-    x
-);
-f1!(
-    "The inverse error function `erf_inv(p)`, the `x` with `erf(x) = p`.",
-    rm_special_erf_inv,
-    rm_special_erf_inv_f32,
-    ricemath_special::erf_inv,
-    p
-);
-f1!(
-    "The inverse complementary error function `erfc_inv(q)`, the `x` with `erfc(x) = q`.",
-    rm_special_erfc_inv,
-    rm_special_erfc_inv_f32,
-    ricemath_special::erfc_inv,
-    q
-);
+#[rustfmt::skip]
+f1!("The gamma function `Gamma(x)`.", rm_special_gamma, rm_special_gamma_f32, ricemath_special::gamma, x);
+#[rustfmt::skip]
+f1!("The natural logarithm of the absolute value of the gamma function, `ln |Gamma(x)|`.", rm_special_ln_gamma, rm_special_ln_gamma_f32, ricemath_special::ln_gamma, x);
+#[rustfmt::skip]
+f1!("The sign of the gamma function: `1` or `-1`.", rm_special_gamma_sign, rm_special_gamma_sign_f32, ricemath_special::gamma_sign, x);
+#[rustfmt::skip]
+f1!("The digamma function `psi(x) = d ln Gamma(x) / dx`.", rm_special_digamma, rm_special_digamma_f32, ricemath_special::digamma, x);
+#[rustfmt::skip]
+f1!("The trigamma function `psi'(x)`, the derivative of `digamma`.", rm_special_trigamma, rm_special_trigamma_f32, ricemath_special::trigamma, x);
+#[rustfmt::skip]
+f1!("The error function `erf(x)`.", rm_special_erf, rm_special_erf_f32, ricemath_special::erf, x);
+#[rustfmt::skip]
+f1!("The complementary error function `erfc(x) = 1 - erf(x)`.", rm_special_erfc, rm_special_erfc_f32, ricemath_special::erfc, x);
+#[rustfmt::skip]
+f1!("The scaled complementary error function `erfcx(x) = exp(x^2) erfc(x)`.", rm_special_erfcx, rm_special_erfcx_f32, ricemath_special::erfcx, x);
+#[rustfmt::skip]
+f1!("The Dawson function `F(x) = exp(-x^2) * integral from 0 to x of exp(t^2) dt`.", rm_special_dawson, rm_special_dawson_f32, ricemath_special::dawson, x);
+#[rustfmt::skip]
+f1!("The inverse error function `erf_inv(p)`, the `x` with `erf(x) = p`.", rm_special_erf_inv, rm_special_erf_inv_f32, ricemath_special::erf_inv, p);
+#[rustfmt::skip]
+f1!("The inverse complementary error function `erfc_inv(q)`, the `x` with `erfc(x) = q`.", rm_special_erfc_inv, rm_special_erfc_inv_f32, ricemath_special::erfc_inv, q);
 
 #[cfg(test)]
 mod tests {
@@ -352,10 +296,8 @@ mod tests {
             .chain([(99, c"unknown"), (355, c"unknown")])
         {
             // SAFETY: the function returns a static nul-terminated string.
-            assert_eq!(
-                unsafe { CStr::from_ptr(rm_special_error_kind_name(code)) },
-                expected
-            );
+            let actual = unsafe { CStr::from_ptr(rm_special_error_kind_name(code)) };
+            assert_eq!(actual, expected);
         }
         // SAFETY: the version is a static nul-terminated string.
         let version = unsafe { CStr::from_ptr(rm_special_version()) };
