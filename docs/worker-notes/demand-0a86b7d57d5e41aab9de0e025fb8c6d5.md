@@ -6,3 +6,4 @@ Read Rust methods and replay helpers; index has no code symbols. Next: table-dri
 Failing focused test confirms missing functions. Wrote all eight ports; copied method constants mechanically from generated Rust constants. Next: format and run focused tests.
 Focused race tests pass: all shared and supplemental oracle rows, identities, edges, and the 44-function parity check. Two Go files total 625 lines; next check lint and full gate.
 Lint found an unchecked test-order conversion and a dynamic source-read path. Replaced with bounded order selection and rooted filesystem reads; no lint exceptions added. Full gate is running.
+Go lint now reports zero issues without exceptions. Rust workspace tests and validation-report comparison pass; gate continues through no_std and language bindings.
