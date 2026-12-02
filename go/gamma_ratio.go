@@ -10,8 +10,7 @@ func expLnGammaRatio[T Float](a, b T) T {
 	return exp(-lnGammaDifference(a, b-a))
 }
 
-// GammaRatio returns Gamma(a)/Gamma(b), dimensionless, without overflow of the parts.
-// Errors: InvalidInputError for nonpositive or nonfinite a then b; NoValueError for overflow.
+// GammaRatio returns Gamma(a)/Gamma(b), dimensionless, without overflow of the parts. Errors: InvalidInputError for nonpositive or nonfinite a then b; NoValueError for overflow.
 func GammaRatio[T Float](a, b T) (T, error) {
 	if err := checkPairPositive(a, b); err != nil {
 		return 0, err
@@ -30,9 +29,8 @@ func checkPochhammer[T Float](x, n T) error {
 	return checkNonNegative("n", n)
 }
 
-// Pochhammer returns (x)_n = Gamma(x+n)/Gamma(x), dimensionless, preserving the increment n.
-// Errors: InvalidInputError for nonfinite or nonpositive x then nonfinite or negative n;
-// NoValueError for overflow. The order n may be real.
+// Pochhammer returns (x)_n = Gamma(x+n)/Gamma(x), dimensionless, preserving the increment n. Errors: InvalidInputError for nonfinite or nonpositive x then nonfinite or negative n; NoValueError for overflow.
+
 func Pochhammer[T Float](x, n T) (T, error) {
 	if err := checkPochhammer(x, n); err != nil {
 		return 0, err
@@ -64,9 +62,8 @@ func checkBinomial[T Float](n, k T) error {
 	return nil
 }
 
-// Binomial returns C(n,k) = 1/((n+1) B(n-k+1,k+1)), dimensionless, for real arguments.
-// Errors: InvalidInputError for nonfinite n then k, or k when n <= -1, k <= -1 or n-k <= -1;
-// NoValueError for overflow.
+// Binomial returns C(n,k) = 1/((n+1) B(n-k+1,k+1)), dimensionless, for real arguments. Errors: InvalidInputError for nonfinite n then k, or k when n <= -1, k <= -1 or n-k <= -1; NoValueError for overflow.
+
 func Binomial[T Float](n, k T) (T, error) {
 	if err := checkBinomial(n, k); err != nil {
 		return 0, err
@@ -92,8 +89,7 @@ func Binomial[T Float](n, k T) (T, error) {
 	return value(result)
 }
 
-// LnBinomial returns ln C(n,k) = -ln(n+1)-ln B(n-k+1,k+1), dimensionless.
-// Errors: InvalidInputError for nonfinite n then k, or k when n <= -1, k <= -1 or n-k <= -1;
+// LnBinomial returns ln C(n,k) = -ln(n+1)-ln B(n-k+1,k+1), dimensionless. Errors: InvalidInputError for nonfinite n then k, or k when n <= -1, k <= -1 or n-k <= -1; NoValueError for overflow.
 // NoValueError for a nonfinite result. Endpoints return exactly zero.
 func LnBinomial[T Float](n, k T) (T, error) {
 	if err := checkBinomial(n, k); err != nil {
@@ -109,8 +105,7 @@ func LnBinomial[T Float](n, k T) (T, error) {
 	return value(-ln(n+1) - b)
 }
 
-// LnPochhammer returns ln((x)_n) = ln Gamma(x+n)-ln Gamma(x), dimensionless.
-// Errors: InvalidInputError for nonfinite or nonpositive x then nonfinite or negative n;
+// LnPochhammer returns ln((x)_n) = ln Gamma(x+n)-ln Gamma(x), dimensionless. Errors: InvalidInputError for nonfinite or nonpositive x then nonfinite or negative n; NoValueError for overflow.
 // NoValueError for a nonfinite result. Real n >= 0 is allowed; n = 0 returns zero.
 func LnPochhammer[T Float](x, n T) (T, error) {
 	if err := checkPochhammer(x, n); err != nil {

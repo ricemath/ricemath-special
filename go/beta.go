@@ -1,11 +1,6 @@
 package special
 
-func ordered[T Float](a, b T) (T, T) {
-	if a <= b {
-		return a, b
-	}
-	return b, a
-}
+func ordered[T Float](a, b T) (T, T) { return fmin(a, b), fmax(a, b) }
 
 func lnBetaCore[T Float](a, b T) T {
 	c := a + b
@@ -25,8 +20,7 @@ func checkPairPositive[T Float](a, b T) error {
 	return checkPositive("b", b)
 }
 
-// Beta returns B(a,b) = Gamma(a) Gamma(b) / Gamma(a+b), dimensionless.
-// Errors: InvalidInputError for nonpositive or nonfinite a then b; NoValueError for overflow.
+// Beta returns B(a,b) = Gamma(a) Gamma(b) / Gamma(a+b), dimensionless. Errors: InvalidInputError for nonpositive or nonfinite a then b; NoValueError for overflow.
 func Beta[T Float](a, b T) (T, error) {
 	if err := checkPairPositive(a, b); err != nil {
 		return 0, err
@@ -39,8 +33,7 @@ func Beta[T Float](a, b T) (T, error) {
 	return value(exp(lnBetaCore(a, b)))
 }
 
-// LnBeta returns ln B(a,b), dimensionless, using the natural logarithm.
-// Errors: InvalidInputError for nonpositive or nonfinite a then b; NoValueError for a nonfinite result.
+// LnBeta returns ln B(a,b), dimensionless, using the natural logarithm. Errors: InvalidInputError for nonpositive or nonfinite a then b; NoValueError for a nonfinite result.
 func LnBeta[T Float](a, b T) (T, error) {
 	if err := checkPairPositive(a, b); err != nil {
 		return 0, err
