@@ -5,10 +5,7 @@ package special
 // The root solver and beta evaluation may return NoConvergenceError or NoValueError.
 // Endpoint probabilities return exact endpoints.
 func BetaIncInv[T Float](a, b, p T) (T, error) {
-	if err := checkPositive("a", a); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("b", b); err != nil {
+	if err := checkPairPositive(a, b); err != nil {
 		return 0, err
 	}
 	if err := checkRange("p", p, 0, 1); err != nil {
