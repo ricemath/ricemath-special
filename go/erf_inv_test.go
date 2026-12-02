@@ -6,7 +6,7 @@ import (
 )
 
 // Given probabilities, when inverse APIs run, then fixtures, symmetry and round trips hold.
-func TestErfInvErfcInvLnNormalQuantile(t *testing.T) {
+func TestErfInv(t *testing.T) {
 	testInverses[float64](t)
 	testInverses[float32](t)
 }
@@ -44,13 +44,8 @@ func testInverses[T Float](t *testing.T) {
 		each(t, []T{a, b}, func(x T) { _, err := f(x); require(t, expectedError("NoValue", err), err) })
 		each(t, []T{a - 1, b + 1, T(math.NaN()), T(math.Inf(1)), T(math.Inf(-1))}, func(x T) { _, err := f(x); require(t, expectedError("InvalidInput:"+name, err), err) })
 	}
-	for _, sample := range []func(T) (T, T, error){
-		func(x T) (T, T, error) { return T(x*x) - .25, 2 * x, nil },
-		func(x T) (T, T, error) { return x - .3, 1e-12, nil },
-	} {
-		root, err := newtonSolve(T(0), T(1), T(.2), true, sample)
-		require(t, err == nil, err)
-		y, _, err := sample(root)
-		require(t, err == nil && abs(y) <= 4*epsilon[T]()*abs(root), root, y, err)
+	for _, wild := range []bool{false, true} {
+		root, err := newtonSolve(T(0), T(1), T(.2), true, func(x T) (T, T, error) { return choose(wild, x-.3, T(x*x)-.25), choose(wild, T(1e-12), 2*x), nil })
+		require(t, err == nil && abs(root-choose(wild, T(.3), T(.5))) <= 4*epsilon[T]()*abs(root), root, err)
 	}
 }
