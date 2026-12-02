@@ -78,8 +78,7 @@ func TestGammaPInvAndGammaQInvSubnormalLimits(t *testing.T) {
 func gammaSubnormals[T Float](t *testing.T, shape, fraction T) {
 	t.Helper()
 	tiny := minPositive[T]() * epsilon[T]()
-	t.Logf("float32=%t tiny=%g log=%g exp(log)=%g", is32[T](), tiny, ln(float64(tiny)), exp(ln(float64(tiny))))
- x, e := GammaPInv(1, tiny)
+	x, e := GammaPInv(1, tiny)
 	require(t, e == nil && x == tiny, x, e)
 	p, e := GammaP(T(0.5), tiny)
 	require(t, e == nil, e)
