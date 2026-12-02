@@ -1,6 +1,7 @@
 package special
 
 import (
+	"fmt"
 	"go/ast"
 	"go/parser"
 	"go/token"
@@ -93,7 +94,11 @@ func unindentExample(code string) string {
 	return strings.Join(lines, "\n") + "\n"
 }
 
-func compareDocOutput(t *testing.T, actual, expected string, firstLine int) {
+func compareDocOutput(t interface {
+	Helper()
+	Errorf(string, ...any)
+}, actual, expected string, firstLine int,
+) {
 	t.Helper()
 	got, want := strings.Split(actual, "\n"), strings.Split(expected, "\n")
 	for i := 0; i < max(len(got), len(want)); i++ {
@@ -107,6 +112,39 @@ func compareDocOutput(t *testing.T, actual, expected string, firstLine int) {
 		if a != b {
 			t.Errorf("docs/go.md:%d: output got %q, want %q", firstLine+i, a, b)
 		}
+	}
+}
+
+type docOutputCapture struct {
+	*testing.T
+	messages []string
+}
+
+func (c *docOutputCapture) Errorf(format string, args ...any) {
+	c.messages = append(c.messages, fmt.Sprintf(format, args...))
+}
+
+// Given output drift, when compared, then each mismatch identifies its document line.
+func TestDocsGoOutputDrift(t *testing.T) {
+	for _, tc := range []struct {
+		name, actual, expected, diagnostic string
+	}{
+		{"equal", "first\nsecond\n", "first\nsecond\n", ""},
+		{"changed", "wrong\nsecond\n", "first\nsecond\n", `docs/go.md:10: output got "wrong", want "first"`},
+		{"missing", "first\n", "first\nsecond\n", `docs/go.md:11: output got "", want "second"`},
+		{"extra", "first\nsecond\n", "first\n", `docs/go.md:11: output got "second", want ""`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			capture := &docOutputCapture{T: t}
+			compareDocOutput(capture, tc.actual, tc.expected, 10)
+			if tc.diagnostic == "" {
+				if len(capture.messages) != 0 {
+					t.Fatalf("equal output rejected: %v", capture.messages)
+				}
+			} else if len(capture.messages) == 0 || capture.messages[0] != tc.diagnostic {
+				t.Fatalf("got diagnostics %v, want %q", capture.messages, tc.diagnostic)
+			}
+		})
 	}
 }
 
