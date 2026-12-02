@@ -8,3 +8,4 @@ Confirmed tests fail on missing Beta/LnBeta APIs; implemented all ten functions 
 The focused race build and full gate are running; formatting completed. The standalone linter reported an unwritable default cache, so subsequent lint runs will use a writable temporary cache.
 Focused race tests passed: 1240 f64 and 985 f32 shared rows, plus 100 binomial rows per type, all Rust property-test groups and input-order checks. Standalone lint found zero issues; the full gate is progressing.
 Matched the exact Rust pole reason and strengthened its errors.As assertion; expanded replay wrappers for readability. All six Go files remain below the 800-line allowance with no omitted Rust property-test ports.
+The final focused command passed after the pole-reason assertion, with each replay under a second. The implementation and tests total 662 Go lines; full gate is compiling and running the workspace Rust tests.
