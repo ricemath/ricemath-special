@@ -36,12 +36,12 @@ func testScaled[T Float](t *testing.T) {
 	require(t, abs(evaluated(t, cfx[T], 40)-fromF64[T](1/math.SqrtPi)/40) < 1e-4, "cfx leading term")
 	each(t, []T{0, .1, .5, 1.5, 6, 8}, func(x T) {
 		require(t, evaluated(t, Erfi[T], -x) == -evaluated(t, Erfi[T], x), "erfi odd")
-		near(t, evaluated(t, NormalCdf[T], x)+evaluated(t, NormalCdf[T], -x), T(1), 8)
+		require(t, close(evaluated(t, NormalCdf[T], x)+evaluated(t, NormalCdf[T], -x), T(1), 8), x)
 	})
 	each(t, []T{-40, -1.5, -.3, 0, .49, .5, 1.5, 6, 26}, func(x T) {
 		tail := evaluated(t, Erfc[T], x)
 		if float64(tail) >= 1e-300 {
-			near(t, evaluated(t, LnErfc[T], x), ln(tail), 8)
+			require(t, close(evaluated(t, LnErfc[T], x), ln(tail), 8), x)
 		}
 	})
 	z := T(.1)
@@ -50,21 +50,14 @@ func testScaled[T Float](t *testing.T) {
 		term = T(term*z) * z / T(n)
 		sum += term / T(2*n+1)
 	}
-	near(t, evaluated(t, Erfi[T], z), fromF64[T](2/math.SqrtPi)*sum, 8)
-	near(t, evaluated(t, LnNormalCdf[T], 0), -ln(T(2)), 8)
+	require(t, close(evaluated(t, Erfi[T], z), fromF64[T](2/math.SqrtPi)*sum, 8), z)
+	require(t, close(evaluated(t, LnNormalCdf[T], 0), -ln(T(2)), 8), "log median")
 	evaluated(t, Erfi[T], fromF64[T](choose(is32[T](), 9.5, 26.7)))
-}
-
-func TestDawsonDerivative(t *testing.T) {
 	for _, x := range []float64{.5, 2, 6} {
 		h := 1e-6
 		d := (evaluated(t, Dawson[float64], x+h) - evaluated(t, Dawson[float64], x-h)) / (2 * h)
 		require(t, math.Abs(d-(1-2*x*evaluated(t, Dawson[float64], x))) < 1e-8, x, d)
 	}
-}
-
-func near[T Float](t *testing.T, a, b T, k float64) {
-	require(t, abs(a-b) <= T(k)*epsilon[T]()*fmax(abs(b), 1), a, b)
 }
 
 func replayExtra[T Float](t *testing.T, name string, rows int, functions map[string]func(T) (T, error)) {

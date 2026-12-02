@@ -44,10 +44,6 @@ func testInverses[T Float](t *testing.T) {
 		each(t, []T{a, b}, func(x T) { _, err := f(x); require(t, expectedError("NoValue", err), err) })
 		each(t, []T{a - 1, b + 1, T(math.NaN()), T(math.Inf(1)), T(math.Inf(-1))}, func(x T) { _, err := f(x); require(t, expectedError("InvalidInput:"+name, err), err) })
 	}
-}
-func TestErfInvNewton(t *testing.T) { testNewton[float64](t); testNewton[float32](t) }
-func testNewton[T Float](t *testing.T) {
-	t.Helper()
 	for _, sample := range []func(T) (T, T, error){
 		func(x T) (T, T, error) { return T(x*x) - .25, 2 * x, nil },
 		func(x T) (T, T, error) { return x - .3, 1e-12, nil },
