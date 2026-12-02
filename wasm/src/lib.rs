@@ -149,42 +149,35 @@ fn run<T: Float>(function: u32) -> i32 {
         detail.code
     })
 }
-macro_rules! export {
-    ($doc:literal, $name:ident($($arg:ident: $ty:ty),*) -> $ret:ty, $value:expr) => {
-        #[doc = $doc]
+macro_rules! exports {
+    ($($doc:literal, $name:ident($($arg:ident: $ty:ty),*) -> $ret:ty, $value:expr);+ $(;)?) => {
+        $(#[doc = $doc]
         #[unsafe(no_mangle)]
-        pub extern "C" fn $name($($arg: $ty),*) -> $ret { $value }
+        pub extern "C" fn $name($($arg: $ty),*) -> $ret { $value })+
     };
 }
-export!(
+exports! {
     "Allocates and zeros f64 arguments; returns their address.",
-    rm_special_wasm_args(count: u32) -> u32,
-    args_ptr(count) as usize as u32
-);
-export!(
+    rm_special_wasm_args(count: u32) -> u32, args_ptr(count) as usize as u32;
     "Runs a numbered function in f64 precision.",
-    rm_special_wasm_call(function: u32) -> i32,
-    run::<f64>(function)
-);
-export!(
+    rm_special_wasm_call(function: u32) -> i32, run::<f64>(function);
     "Runs in f32 precision, widening the result to f64.",
-    rm_special_wasm_call_f32(function: u32) -> i32,
-    run::<f32>(function)
-);
-export!("Returns the address of the last call's f64 results.",
-    rm_special_wasm_result_ptr() -> u32, STATE.with(|s| s.borrow().results.as_ptr() as usize as u32));
-export!("Returns one on success, zero after a failed call.",
-    rm_special_wasm_result_len() -> u32, STATE.with(|s| u32::try_from(s.borrow().results.len()).unwrap_or(0)));
-export!("Returns the address of the last call's 208-byte detail.",
-    rm_special_wasm_detail_ptr() -> u32, STATE.with(|s| core::ptr::from_ref(&s.borrow().detail) as usize as u32));
-export!("Returns the number of callable functions.", rm_special_wasm_function_count() -> u32, 21);
-export!(
+    rm_special_wasm_call_f32(function: u32) -> i32, run::<f32>(function);
+    "Returns the address of the last call's f64 results.",
+    rm_special_wasm_result_ptr() -> u32, STATE.with(|s| s.borrow().results.as_ptr() as usize as u32);
+    "Returns one on success, zero after a failed call.",
+    rm_special_wasm_result_len() -> u32, STATE.with(|s| u32::try_from(s.borrow().results.len()).unwrap_or(0));
+    "Returns the address of the last call's 208-byte detail.",
+    rm_special_wasm_detail_ptr() -> u32, STATE.with(|s| core::ptr::from_ref(&s.borrow().detail) as usize as u32);
+    "Returns the number of callable functions.", rm_special_wasm_function_count() -> u32, 21;
     "Returns a nul-terminated function name, or zero for an unknown number.",
     rm_special_wasm_function_name(function: u32) -> u32,
-    FUNCTION_NAMES
-        .get(function as usize)
-        .map_or(0, |n| n.as_ptr() as usize as u32)
-);
+    FUNCTION_NAMES.get(function as usize).map_or(0, |n| n.as_ptr() as usize as u32);
+    "Returns the nul-terminated error kind name, including `bad_call` for code 100.",
+    rm_special_wasm_kind_name(code: i32) -> u32, kind_name(code) as usize as u32;
+    "Returns the nul-terminated core library version.",
+    rm_special_wasm_version() -> u32, ricemath_special_capi::rm_special_version() as usize as u32;
+}
 fn kind_name(code: i32) -> *const c_char {
     if code == RM_SPECIAL_WASM_BAD_CALL {
         c"bad_call".as_ptr()
@@ -192,13 +185,6 @@ fn kind_name(code: i32) -> *const c_char {
         ricemath_special_capi::rm_special_error_kind_name(code)
     }
 }
-export!(
-    "Returns the nul-terminated error kind name, including bad_call for code 100.",
-    rm_special_wasm_kind_name(code: i32) -> u32,
-    kind_name(code) as usize as u32
-);
-export!("Returns the nul-terminated core library version.",
-    rm_special_wasm_version() -> u32, ricemath_special_capi::rm_special_version() as usize as u32);
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -222,10 +208,7 @@ mod tests {
             let s = s.borrow();
             assert_eq!(s.results.len(), 0);
             assert_eq!(s.detail, fault_of(&e, &["a", "x"]).detail());
-            assert_eq!(
-                s.detail.field.first().copied(),
-                Some(c_char::from_ne_bytes(*b"x"))
-            );
+            assert_eq!(s.detail.field.first().map(|c| c.to_ne_bytes()), Some(*b"x"));
         });
         set_args(&[-3.0]);
         assert_eq!(run::<f64>(10), 2);
