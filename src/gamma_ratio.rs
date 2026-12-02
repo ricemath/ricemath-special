@@ -201,11 +201,19 @@ pub fn binomial<T: Float>(n: T, k: T) -> Result<T, Error> {
         return Ok(T::ONE);
     }
     let b = crate::beta::beta(n - k + T::ONE, k + T::ONE)?;
-    value(if b == T::ZERO {
+    let result = if b == T::ZERO {
         ln_binomial(n, k)?.exp()
     } else {
         T::ONE / ((n + T::ONE) * b)
-    })
+    };
+    // Small integer coefficients are exactly representable in f64.
+    value(
+        if n >= T::ZERO && n <= T::from_f64(30.0) && n == n.floor() && k == k.floor() {
+            result.round()
+        } else {
+            result
+        },
+    )
 }
 
 /// The natural logarithm of the real binomial coefficient.
@@ -263,7 +271,14 @@ pub fn ln_pochhammer<T: Float>(x: T, n: T) -> Result<T, Error> {
     let k = shift(x);
     let mut result = ln_gamma_difference(x + T::from_f64(f64::from(k)), n);
     for i in 0..k {
-        result = result - (n / (x + T::from_f64(f64::from(i)))).ln_1p();
+        let base = x + T::from_f64(f64::from(i));
+        let ratio = n / base;
+        let correction = if ratio.is_finite() {
+            ratio.ln_1p()
+        } else {
+            (base + n).ln() - base.ln()
+        };
+        result = result - correction;
     }
     value(result)
 }

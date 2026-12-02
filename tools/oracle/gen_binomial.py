@@ -31,15 +31,18 @@ def mirror(function: str, a: np.floating, b: np.floating) -> np.floating:
         k = m.shift(a)
         result = m.lgamma_diff(a + t(k), b)
         for i in range(k):
-            result -= np.log1p(b / (a + t(i)))
+            base = a + t(i)
+            ratio = b / base
+            result -= np.log1p(ratio) if np.isfinite(ratio) else np.log(base + b) - np.log(base)
         return result
-    if b == 0 or b == a:
+    if b in (0, a):
         return t(1) if function == "binomial" else t(0)
     if function == "ln_binomial":
         return -np.log(a + t(1)) - m.ln_beta(a - b + t(1), b + t(1))
     beta = m.beta(a - b + t(1), b + t(1))
-    return (np.exp(mirror("ln_binomial", a, b)) if beta == 0
-            else t(1) / ((a + t(1)) * beta))
+    result = (np.exp(mirror("ln_binomial", a, b)) if beta == 0
+              else t(1) / ((a + t(1)) * beta))
+    return np.rint(result) if 0 <= a <= 30 and a == np.floor(a) and b == np.floor(b) else result
 
 
 def reference(function: str, a: float, b: float) -> tuple:
@@ -68,8 +71,8 @@ def reference(function: str, a: float, b: float) -> tuple:
 def table(t: type, date: str) -> str:
     """Build one typed table, including overflow and invalid-input rows."""
     rows, worst = [], dict.fromkeys(("binomial", "ln_binomial", "ln_pochhammer"), 0.0)
-    for function, a, b in CASES:
-        a, b = float(t(a)), float(t(b))
+    for function, raw_a, raw_b in CASES:
+        a, b = float(t(raw_a)), float(t(raw_b))
         o, peer, scale = reference(function, a, b)
         if abs(o) > float(np.finfo(t).max):
             rows.append([function, repr(a), repr(b), "NoValue", "-", "-", "-"])
@@ -90,7 +93,8 @@ def table(t: type, date: str) -> str:
                 for a, b, e in [(math.nan, 0, "x"), (math.inf, 0, "x"), (0, 0, "x"),
                                 (1, math.nan, "n"), (1, math.inf, "n"), (1, -1, "n")])
     header = f"""# generator: tools/oracle/gen_binomial.py version 1, date {date}
-# Python {platform.python_version()}, mpmath {mp.__version__}, numpy {np.__version__}, scipy {scipy.__version__}
+# Python {platform.python_version()}, mpmath {mp.__version__}
+# numpy {np.__version__}, scipy {scipy.__version__}
 # O: mpmath binomial and log rf at 60 digits; X: scipy binom and gammaln, float64
 # O bound: |y-o| <= k eps scale; X coarse bound: max(k eps, 1e-6) scale (PLAN route X)
 # scale = |o| + sum |u do/du|; ln_binomial adds |ln(n+1)|
