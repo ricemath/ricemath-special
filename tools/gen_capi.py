@@ -3,6 +3,7 @@
 import argparse
 import re
 from pathlib import Path
+from typing import NoReturn
 
 ROOT = Path(__file__).resolve().parent.parent
 HEADER = Path("capi/include/ricemath_special.h")
@@ -48,7 +49,7 @@ extern "C" {
 """
 
 
-def fail(number: int, line: str) -> None:
+def fail(number: int, line: str) -> NoReturn:
     """Stop at an unsupported Rust source line."""
     message = f"capi/src/lib.rs:{number}: cannot map: {line}"
     print(message)
