@@ -5,6 +5,7 @@ package specialcgo
 import (
 	"errors"
 	"math"
+	"reflect"
 	"strings"
 	"sync"
 	"testing"
@@ -13,74 +14,52 @@ import (
 	"github.com/ricemath/ricemath-special-rust/go/internal/fixture"
 )
 
-type function[T special.Float] struct {
-	name            string
-	names           []string
-	goCall, cgoCall func([]T) (T, error)
+// Each row covers both concrete C entry points and both pure Go precisions.
+type function struct {
+	name  string
+	names []string
+	calls [4]any
 }
 
-func one[T special.Float](f func(T) (T, error)) func([]T) (T, error) {
-	return func(a []T) (T, error) { return f(a[0]) }
-}
-
-func two[T special.Float](f func(T, T) (T, error)) func([]T) (T, error) {
-	return func(a []T) (T, error) { return f(a[0], a[1]) }
-}
-
-func three[T special.Float](f func(T, T, T) (T, error)) func([]T) (T, error) {
-	return func(a []T) (T, error) { return f(a[0], a[1], a[2]) }
-}
-
-func functions() []function[float64] {
-	return []function[float64]{
-		{"gamma", []string{"x"}, one(special.Gamma[float64]), one(Gamma)},
-		{"ln_gamma", []string{"x"}, one(special.LnGamma[float64]), one(LnGamma)},
-		{"gamma_sign", []string{"x"}, one(special.GammaSign[float64]), one(GammaSign)},
-		{"digamma", []string{"x"}, one(special.Digamma[float64]), one(Digamma)},
-		{"trigamma", []string{"x"}, one(special.Trigamma[float64]), one(Trigamma)},
-		{"erf", []string{"x"}, one(special.Erf[float64]), one(Erf)},
-		{"erfc", []string{"x"}, one(special.Erfc[float64]), one(Erfc)},
-		{"erfcx", []string{"x"}, one(special.Erfcx[float64]), one(Erfcx)},
-		{"dawson", []string{"x"}, one(special.Dawson[float64]), one(Dawson)},
-		{"erf_inv", []string{"p"}, one(special.ErfInv[float64]), one(ErfInv)},
-		{"erfc_inv", []string{"q"}, one(special.ErfcInv[float64]), one(ErfcInv)},
-		{"beta", []string{"a", "b"}, two(special.Beta[float64]), two(Beta)},
-		{"ln_beta", []string{"a", "b"}, two(special.LnBeta[float64]), two(LnBeta)},
-		{"gamma_ratio", []string{"a", "b"}, two(special.GammaRatio[float64]), two(GammaRatio)},
-		{"pochhammer", []string{"x", "n"}, two(special.Pochhammer[float64]), two(Pochhammer)},
-		{"gamma_p", []string{"a", "x"}, two(special.GammaP[float64]), two(GammaP)},
-		{"gamma_q", []string{"a", "x"}, two(special.GammaQ[float64]), two(GammaQ)},
-		{"gamma_p_inv", []string{"a", "p"}, two(special.GammaPInv[float64]), two(GammaPInv)},
-		{"gamma_q_inv", []string{"a", "q"}, two(special.GammaQInv[float64]), two(GammaQInv)},
-		{"beta_inc", []string{"a", "b", "x"}, three(special.BetaInc[float64]), three(BetaInc)},
-		{"beta_inc_inv", []string{"a", "b", "p"}, three(special.BetaIncInv[float64]), three(BetaIncInv)},
+func functions() []function {
+	return []function{
+		{"gamma", []string{"x"}, [4]any{special.Gamma[float64], Gamma, special.Gamma[float32], GammaF32}},
+		{"ln_gamma", []string{"x"}, [4]any{special.LnGamma[float64], LnGamma, special.LnGamma[float32], LnGammaF32}},
+		{"gamma_sign", []string{"x"}, [4]any{special.GammaSign[float64], GammaSign, special.GammaSign[float32], GammaSignF32}},
+		{"digamma", []string{"x"}, [4]any{special.Digamma[float64], Digamma, special.Digamma[float32], DigammaF32}},
+		{"trigamma", []string{"x"}, [4]any{special.Trigamma[float64], Trigamma, special.Trigamma[float32], TrigammaF32}},
+		{"erf", []string{"x"}, [4]any{special.Erf[float64], Erf, special.Erf[float32], ErfF32}},
+		{"erfc", []string{"x"}, [4]any{special.Erfc[float64], Erfc, special.Erfc[float32], ErfcF32}},
+		{"erfcx", []string{"x"}, [4]any{special.Erfcx[float64], Erfcx, special.Erfcx[float32], ErfcxF32}},
+		{"dawson", []string{"x"}, [4]any{special.Dawson[float64], Dawson, special.Dawson[float32], DawsonF32}},
+		{"erf_inv", []string{"p"}, [4]any{special.ErfInv[float64], ErfInv, special.ErfInv[float32], ErfInvF32}},
+		{"erfc_inv", []string{"q"}, [4]any{special.ErfcInv[float64], ErfcInv, special.ErfcInv[float32], ErfcInvF32}},
+		{"beta", []string{"a", "b"}, [4]any{special.Beta[float64], Beta, special.Beta[float32], BetaF32}},
+		{"ln_beta", []string{"a", "b"}, [4]any{special.LnBeta[float64], LnBeta, special.LnBeta[float32], LnBetaF32}},
+		{"gamma_ratio", []string{"a", "b"}, [4]any{special.GammaRatio[float64], GammaRatio, special.GammaRatio[float32], GammaRatioF32}},
+		{"pochhammer", []string{"x", "n"}, [4]any{special.Pochhammer[float64], Pochhammer, special.Pochhammer[float32], PochhammerF32}},
+		{"gamma_p", []string{"a", "x"}, [4]any{special.GammaP[float64], GammaP, special.GammaP[float32], GammaPF32}},
+		{"gamma_q", []string{"a", "x"}, [4]any{special.GammaQ[float64], GammaQ, special.GammaQ[float32], GammaQF32}},
+		{"gamma_p_inv", []string{"a", "p"}, [4]any{special.GammaPInv[float64], GammaPInv, special.GammaPInv[float32], GammaPInvF32}},
+		{"gamma_q_inv", []string{"a", "q"}, [4]any{special.GammaQInv[float64], GammaQInv, special.GammaQInv[float32], GammaQInvF32}},
+		{"beta_inc", []string{"a", "b", "x"}, [4]any{special.BetaInc[float64], BetaInc, special.BetaInc[float32], BetaIncF32}},
+		{"beta_inc_inv", []string{"a", "b", "p"}, [4]any{special.BetaIncInv[float64], BetaIncInv, special.BetaIncInv[float32], BetaIncInvF32}},
 	}
 }
 
-func functionsF32() []function[float32] {
-	return []function[float32]{
-		{"gamma", []string{"x"}, one(special.Gamma[float32]), one(GammaF32)},
-		{"ln_gamma", []string{"x"}, one(special.LnGamma[float32]), one(LnGammaF32)},
-		{"gamma_sign", []string{"x"}, one(special.GammaSign[float32]), one(GammaSignF32)},
-		{"digamma", []string{"x"}, one(special.Digamma[float32]), one(DigammaF32)},
-		{"trigamma", []string{"x"}, one(special.Trigamma[float32]), one(TrigammaF32)},
-		{"erf", []string{"x"}, one(special.Erf[float32]), one(ErfF32)},
-		{"erfc", []string{"x"}, one(special.Erfc[float32]), one(ErfcF32)},
-		{"erfcx", []string{"x"}, one(special.Erfcx[float32]), one(ErfcxF32)},
-		{"dawson", []string{"x"}, one(special.Dawson[float32]), one(DawsonF32)},
-		{"erf_inv", []string{"p"}, one(special.ErfInv[float32]), one(ErfInvF32)},
-		{"erfc_inv", []string{"q"}, one(special.ErfcInv[float32]), one(ErfcInvF32)},
-		{"beta", []string{"a", "b"}, two(special.Beta[float32]), two(BetaF32)},
-		{"ln_beta", []string{"a", "b"}, two(special.LnBeta[float32]), two(LnBetaF32)},
-		{"gamma_ratio", []string{"a", "b"}, two(special.GammaRatio[float32]), two(GammaRatioF32)},
-		{"pochhammer", []string{"x", "n"}, two(special.Pochhammer[float32]), two(PochhammerF32)},
-		{"gamma_p", []string{"a", "x"}, two(special.GammaP[float32]), two(GammaPF32)},
-		{"gamma_q", []string{"a", "x"}, two(special.GammaQ[float32]), two(GammaQF32)},
-		{"gamma_p_inv", []string{"a", "p"}, two(special.GammaPInv[float32]), two(GammaPInvF32)},
-		{"gamma_q_inv", []string{"a", "q"}, two(special.GammaQInv[float32]), two(GammaQInvF32)},
-		{"beta_inc", []string{"a", "b", "x"}, three(special.BetaInc[float32]), three(BetaIncF32)},
-		{"beta_inc_inv", []string{"a", "b", "p"}, three(special.BetaIncInv[float32]), three(BetaIncInvF32)},
+// Reflection adapts unary, binary and ternary public signatures only in tests.
+func evaluate(f any, a []float64) (float64, error) {
+	call := reflect.ValueOf(f)
+	args := make([]reflect.Value, len(a))
+	for i, x := range a {
+		args[i] = reflect.ValueOf(x).Convert(call.Type().In(i))
 	}
+	out := call.Call(args)
+	var err error
+	if !out[1].IsNil() {
+		err = out[1].Interface().(error)
+	}
+	return out[0].Convert(reflect.TypeFor[float64]()).Float(), err
 }
 
 func number(t testing.TB, s string) float64 {
@@ -101,11 +80,11 @@ func table(t testing.TB, file string) *fixture.Table {
 	return v
 }
 
-func arguments[T special.Float](t testing.TB, tab *fixture.Table, row []string, count int) []T {
+func arguments(t testing.TB, tab *fixture.Table, row []string, count int) []float64 {
 	t.Helper()
-	a := make([]T, count)
+	a := make([]float64, count)
 	for i, name := range []string{"a1", "a2", "a3"}[:count] {
-		a[i] = T(number(t, row[tab.Col(name)]))
+		a[i] = number(t, row[tab.Col(name)])
 	}
 	return a
 }
@@ -127,15 +106,15 @@ func errorKind(err error) string {
 
 // Given every wrapped fixture row, both implementations satisfy its oracle bound.
 func TestAgreement(t *testing.T) {
-	agreement(t, "values.tsv", functions(), math.Ldexp(1, -52))
-	agreement(t, "values_f32.tsv", functionsF32(), math.Ldexp(1, -23))
+	agreement(t, "values.tsv", 0, math.Ldexp(1, -52))
+	agreement(t, "values_f32.tsv", 2, math.Ldexp(1, -23))
 }
 
-func agreement[T special.Float](t *testing.T, file string, fs []function[T], eps float64) {
+func agreement(t *testing.T, file string, precision int, eps float64) {
 	t.Helper()
 	tab := table(t, file)
 	total, equal := 0, 0
-	for _, f := range fs {
+	for _, f := range functions() {
 		t.Run(file+"/"+f.name, func(t *testing.T) {
 			rows := 0
 			for _, row := range tab.Rows {
@@ -144,9 +123,9 @@ func agreement[T special.Float](t *testing.T, file string, fs []function[T], eps
 					continue
 				}
 				rows++
-				a := arguments[T](t, tab, row, len(f.names))
-				g, ge := f.goCall(a)
-				c, ce := f.cgoCall(a)
+				a := arguments(t, tab, row, len(f.names))
+				g, ge := evaluate(f.calls[precision], a)
+				c, ce := evaluate(f.calls[precision+1], a)
 				if errorKind(ge) != errorKind(ce) {
 					t.Errorf("%v: Go %v, cgo %v", a, ge, ce)
 					continue
@@ -188,22 +167,22 @@ func agreement[T special.Float](t *testing.T, file string, fs []function[T], eps
 
 // Given invalid arguments in each position, errors.As preserves the input name.
 func TestInvalidInput(t *testing.T) {
-	invalidInputs(t, functions())
-	invalidInputs(t, functionsF32())
+	invalidInputs(t, 0)
+	invalidInputs(t, 2)
 }
 
-func invalidInputs[T special.Float](t *testing.T, fs []function[T]) {
+func invalidInputs(t *testing.T, precision int) {
 	t.Helper()
-	for _, f := range fs {
+	for _, f := range functions() {
 		for i, name := range f.names {
 			for _, bad := range []float64{math.NaN(), math.Inf(1), math.Inf(-1)} {
-				a := make([]T, len(f.names))
+				a := make([]float64, len(f.names))
 				for j := range a {
-					a[j] = T(0.5)
+					a[j] = 0.5
 				}
-				a[i] = T(bad)
-				_, ge := f.goCall(a)
-				_, ce := f.cgoCall(a)
+				a[i] = bad
+				_, ge := evaluate(f.calls[precision], a)
+				_, ce := evaluate(f.calls[precision+1], a)
 				var g, c *special.InvalidInputError
 				if !errors.As(ge, &g) || !errors.As(ce, &c) || g.Name != name || c.Name != name || c.Reason == "" {
 					t.Errorf("%s argument %s: Go %v, cgo %v", f.name, name, ge, ce)
@@ -220,36 +199,12 @@ func TestConcurrentCalls(t *testing.T) {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			for iteration := range 32 {
-				x := float64(worker+iteration+1) / 10
-				want, _ := special.Erf(x)
-				got, err := Erf(x)
-				if err != nil || math.Abs(got-want) > 1e-14 {
-					t.Errorf("Erf(%g)=%g, %v; want %g", x, got, err, want)
-				}
-				var input *special.InvalidInputError
-				var callErr error
-				if worker%2 == 0 {
-					_, callErr = Beta(x, math.NaN())
-				} else {
-					_, callErr = GammaP(math.NaN(), x)
-				}
-				name := "a"
-				if worker%2 == 0 {
-					name = "b"
-				}
-				if !errors.As(callErr, &input) || input.Name != name {
-					t.Errorf("worker %d: %v", worker, callErr)
-				}
-				got32, err32 := ErfF32(float32(x))
-				want32, _ := special.Erf(float32(x))
-				if err32 != nil || math.Abs(float64(got32-want32)) > 1e-6 {
-					t.Errorf("ErfF32(%g)=%g, %v", x, got32, err32)
-				}
-				_, err32 = ErfcInvF32(float32(math.NaN()))
-				if !errors.As(err32, &input) || input.Name != "q" {
-					t.Errorf("worker %d f32: %v", worker, err32)
-				}
+			invalidInputs(t, 2*(worker%2))
+			x := float64(worker+1) / 10
+			want, _ := special.Erf(x)
+			got, err := Erf(x)
+			if err != nil || math.Abs(got-want) > 1e-14 {
+				t.Errorf("Erf(%g)=%g, %v; want %g", x, got, err, want)
 			}
 		}()
 	}
