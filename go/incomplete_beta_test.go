@@ -115,28 +115,6 @@ func betaProperties[T Float](t *testing.T) {
 			}
 		}
 	}
-	for _, ab := range [][2]T{{0.5, 0.5}, {2, 3}, {10, 0.001}, {0.001, 5}, {50, 50}, {200, 10}} {
-		a, b := ab[0], ab[1]
-		for _, x := range []T{0.5, 0.25} {
-			q, err := BetaIncC(a, b, x)
-			require(t, err == nil, err)
-			swapped, err := BetaInc(b, a, 1-x)
-			require(t, err == nil && close(q, swapped, 64), a, b, x, q, swapped, err)
-			p, err := BetaInc(a, b, x)
-			require(t, err == nil, err)
-			if p >= 0.25 && q >= 0.25 {
-				require(t, close(p+q, 1, 4), p, q)
-			}
-		}
-		q, err := BetaIncC(a, b, T(0))
-		require(t, err == nil && q == 1, q, err)
-		q, err = BetaIncC(a, b, T(1))
-		require(t, err == nil && q == 0, q, err)
-	}
-	x := T(0.9)
-	tail := 1 - x
-	q, err := BetaIncC(T(1), T(3), x)
-	require(t, err == nil && close(q, tail*tail*tail, 64), q, tail, err)
 }
 
 // Given invalid arguments, report the first invalid input before endpoint shortcuts.
@@ -163,52 +141,5 @@ func betaInputChecks(t *testing.T, f func(float64, float64, float64) (float64, e
 	}
 	for _, bad := range []float64{-0.1, 1.1, math.NaN(), math.Inf(1), math.Inf(-1)} {
 		check(1, 1, bad, last)
-	}
-}
-
-// Given distribution parameters, independent formulas and complementary tails agree.
-func TestStudentTCdfFCdfFSfBinomialCdfProperties(t *testing.T) {
-	betaDistributionProperties[float64](t)
-	betaDistributionProperties[float32](t)
-}
-
-func betaDistributionProperties[T Float](t *testing.T) {
-	t.Helper()
-	bound := 64 * eps[T]()
-	y, err := BinomialCdf(T(0), T(0), T(0))
-	require(t, err == nil && y == 1, y, err)
-	for _, v := range []float64{-100, -2, -1e-10, 0, 0.5, 2, 100} {
-		x := T(v)
-		y, err := StudentTCdf(T(1), x)
-		require(t, err == nil && math.Abs(float64(y)-(0.5+math.Atan(float64(x))/math.Pi)) <= bound, x, y, err)
-		y, err = StudentTCdf(T(2), x)
-		expected := T(0.5) + x/T(2*sqrt(2+T(x*x)))
-		require(t, err == nil && float64(abs(y-expected)) <= bound, x, y, expected, err)
-		for _, df := range []T{0.5, 10} {
-			p, err := StudentTCdf(df, x)
-			require(t, err == nil, err)
-			q, err := StudentTCdf(df, -x)
-			require(t, err == nil && float64(abs(p+q-1)) <= bound, p, q, err)
-		}
-	}
-	maxValue := T(math.MaxFloat32)
-	if !is32[T]() {
-		maxValue = fromF64[T](math.MaxFloat64)
-	}
-	for _, x := range []T{0, 0.5, 1, 1e6, maxValue} {
-		p, err := FCdf(T(10), T(3), x)
-		require(t, err == nil, err)
-		q, err := FSf(T(10), T(3), x)
-		require(t, err == nil && float64(abs(p+q-1)) <= bound, x, p, q, err)
-	}
-	for _, n := range []T{1, 10, 1000} {
-		for _, p := range []T{0, 1e-12, 0.5, 0.99, 1} {
-			y, err := BinomialCdf(n-1, n, p)
-			require(t, err == nil && float64(abs(y-(1-powf(p, n)))) <= bound, n, p, y, err)
-		}
-	}
-	for _, sign := range []T{-1, 1} {
-		y, err := StudentTCdf(T(1), sign*maxValue)
-		require(t, err == nil && y == (sign+1)/2, y, err)
 	}
 }

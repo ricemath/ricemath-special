@@ -24,10 +24,7 @@ func BetaIncC[T Float](a, b, x T) (T, error) {
 }
 
 func betaIncParts[T Float](a, b, x T) (T, bool, error) {
-	if err := checkPositive("a", a); err != nil {
-		return 0, false, err
-	}
-	if err := checkPositive("b", b); err != nil {
+	if err := checkPairPositive(a, b); err != nil {
 		return 0, false, err
 	}
 	if err := checkRange("x", x, 0, 1); err != nil {
