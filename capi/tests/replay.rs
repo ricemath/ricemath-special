@@ -159,17 +159,26 @@ fn check_inputs<T: Bits, const N: usize>(
             let mut args = valid;
             *args.get_mut(k).ok_or("missing argument")? = T::from_f64(bad);
             let error = core(args).err().ok_or("nonfinite core input accepted")?;
-            assert!(matches!(error, Error::InvalidInput { name: field, .. } if field == *name),
-                "{function}: argument {k}: {error:?}");
+            assert!(
+                matches!(error, Error::InvalidInput { name: field, .. } if field == *name),
+                "{function}: argument {k}: {error:?}"
+            );
             let expected = fault_of(&error, &names).detail();
             if bad.is_nan() {
-                assert_eq!(expected.code, 1 + 256 * (i32::try_from(k)? + 1),
-                    "{function}: NaN argument {k}");
+                assert_eq!(
+                    expected.code,
+                    1 + 256 * (i32::try_from(k)? + 1),
+                    "{function}: NaN argument {k}"
+                );
             }
             for with_detail in [true, false] {
                 let mut out = marker;
                 let mut got = detail(7);
-                let pointer = if with_detail { &raw mut got } else { ptr::null_mut() };
+                let pointer = if with_detail {
+                    &raw mut got
+                } else {
+                    ptr::null_mut()
+                };
                 let code = call(args, &raw mut out, pointer);
                 calls += 1;
                 assert_eq!(code, error_code(&error, &names), "{function}: {name}={bad}");
@@ -192,9 +201,16 @@ fn check_inputs<T: Bits, const N: usize>(
     }
     for with_detail in [true, false] {
         let mut got = detail(7);
-        let pointer = if with_detail { &raw mut got } else { ptr::null_mut() };
-        assert_eq!(call(valid, ptr::null_mut(), pointer), expected.code,
-            "{function}: null out");
+        let pointer = if with_detail {
+            &raw mut got
+        } else {
+            ptr::null_mut()
+        };
+        assert_eq!(
+            call(valid, ptr::null_mut(), pointer),
+            expected.code,
+            "{function}: null out"
+        );
         calls += 1;
         if with_detail {
             assert_eq!(got, expected, "{function}: null out detail");
@@ -227,8 +243,11 @@ fn input_checks_cover_every_argument_and_null_output() -> TestResult {
     let start = Instant::now();
     let calls = inputs_f64()? + inputs_f32()?;
     assert_eq!(calls, 480);
-    writeln!(std::io::stdout(), "Input checks: {calls} calls, {:.3} seconds",
-        start.elapsed().as_secs_f64())?;
+    writeln!(
+        std::io::stdout(),
+        "Input checks: {calls} calls, {:.3} seconds",
+        start.elapsed().as_secs_f64()
+    )?;
     Ok(())
 }
 
