@@ -7,3 +7,5 @@ Failing focused test confirms missing functions. Wrote all eight ports; copied m
 Focused race tests pass: all shared and supplemental oracle rows, identities, edges, and the 44-function parity check. Two Go files total 625 lines; next check lint and full gate.
 Lint found an unchecked test-order conversion and a dynamic source-read path. Replaced with bounded order selection and rooted filesystem reads; no lint exceptions added. Full gate is running.
 Go lint now reports zero issues without exceptions. Rust workspace tests and validation-report comparison pass; gate continues through no_std and language bindings.
+Final focused race run passes after lint fixes; no Rust property-test ports omitted. Gate has passed no_std, C checks, and is checking WebAssembly and Go.
+Gate passed Rust, no_std, C, WebAssembly, and Python, then staticcheck hit a read-only user cache. Rerunning unchanged gate with writable temporary cache paths.
