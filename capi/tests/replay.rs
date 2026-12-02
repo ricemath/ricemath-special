@@ -144,21 +144,53 @@ fn valid_input(function: &str, argument: &str) -> f64 {
     }
 }
 
+fn check_error_call<T: Bits>(
+    context: &str,
+    expected: RmSpecialErrorDetail,
+    null_out: bool,
+    call: impl Fn(*mut T, *mut RmSpecialErrorDetail) -> i32,
+) -> usize {
+    let marker = T::from_f64(42.0);
+    for with_detail in [true, false] {
+        let mut out = marker;
+        let mut got = detail(7);
+        let output = if null_out {
+            ptr::null_mut()
+        } else {
+            &raw mut out
+        };
+        let pointer = if with_detail {
+            &raw mut got
+        } else {
+            ptr::null_mut()
+        };
+        assert_eq!(call(output, pointer), expected.code, "{context}");
+        assert_eq!(out.bits(), marker.bits(), "{context}: output changed");
+        if with_detail {
+            assert_eq!(got, expected, "{context}: detail");
+            assert_eq!(got.expected_value.to_bits(), 0, "{context}");
+            assert_eq!(got.found_value.to_bits(), 0, "{context}");
+        }
+    }
+    2
+}
+
 fn check_inputs<T: Bits, const N: usize>(
     function: &str,
     names: [&str; N],
     valid: [T; N],
-    core: impl Fn([T; N]) -> Result<T, Error>,
+    evaluate: impl Fn([T; N]) -> Result<T, Error>,
     call: impl Fn([T; N], *mut T, *mut RmSpecialErrorDetail) -> i32,
 ) -> Result<usize, Box<dyn core::error::Error>> {
-    assert!(core(valid).is_ok(), "{function}: valid starting point");
-    let marker = T::from_f64(42.0);
+    assert!(evaluate(valid).is_ok(), "{function}: valid starting point");
     let mut calls = 0;
     for (k, name) in names.iter().enumerate() {
         for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
             let mut args = valid;
             *args.get_mut(k).ok_or("missing argument")? = T::from_f64(bad);
-            let error = core(args).err().ok_or("nonfinite core input accepted")?;
+            let error = evaluate(args)
+                .err()
+                .ok_or("nonfinite core input accepted")?;
             assert!(
                 matches!(error, Error::InvalidInput { name: field, .. } if field == *name),
                 "{function}: argument {k}: {error:?}"
@@ -171,24 +203,12 @@ fn check_inputs<T: Bits, const N: usize>(
                     "{function}: NaN argument {k}"
                 );
             }
-            for with_detail in [true, false] {
-                let mut out = marker;
-                let mut got = detail(7);
-                let pointer = if with_detail {
-                    &raw mut got
-                } else {
-                    ptr::null_mut()
-                };
-                let code = call(args, &raw mut out, pointer);
-                calls += 1;
-                assert_eq!(code, error_code(&error, &names), "{function}: {name}={bad}");
-                assert_eq!(out.bits(), marker.bits(), "{function}: output changed");
-                if with_detail {
-                    assert_eq!(got, expected, "{function}: {name}={bad}: detail");
-                    assert_eq!(got.expected_value.to_bits(), 0, "{function}");
-                    assert_eq!(got.found_value.to_bits(), 0, "{function}");
-                }
-            }
+            calls += check_error_call(
+                &format!("{function}: {name}={bad}"),
+                expected,
+                false,
+                |out, detail| call(args, out, detail),
+            );
         }
     }
     let mut expected = detail(0);
@@ -199,23 +219,12 @@ fn check_inputs<T: Bits, const N: usize>(
     for (slot, byte) in expected.reason.iter_mut().zip(b"the pointer is null") {
         *slot = core::ffi::c_char::from_ne_bytes([*byte]);
     }
-    for with_detail in [true, false] {
-        let mut got = detail(7);
-        let pointer = if with_detail {
-            &raw mut got
-        } else {
-            ptr::null_mut()
-        };
-        assert_eq!(
-            call(valid, ptr::null_mut(), pointer),
-            expected.code,
-            "{function}: null out"
-        );
-        calls += 1;
-        if with_detail {
-            assert_eq!(got, expected, "{function}: null out detail");
-        }
-    }
+    calls += check_error_call(
+        &format!("{function}: null out"),
+        expected,
+        true,
+        |out, detail| call(valid, out, detail),
+    );
     Ok(calls)
 }
 
