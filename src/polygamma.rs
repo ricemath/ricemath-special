@@ -255,3 +255,118 @@ fn factorial_power<T: Float>(n: u32, u: T) -> T {
     }
     product
 }
+
+/// The Hurwitz zeta function, `sum (q + k)^(-s)` for nonnegative integer `k`.
+///
+/// # Usage
+/// Use dimensionless `s > 1` and `q > 0` for a convergent power sum.
+/// Eight Euler-Maclaurin corrections follow the sum through `q + N >= 10 + s`.
+/// # Errors
+/// Returns [`Error::InvalidInput`] for nonfinite or out-of-domain `s`, then `q`.
+/// Returns [`Error::NoValue`] when the result overflows.
+/// # Examples
+/// ```
+/// let z = ricemath_special::polygamma::hurwitz_zeta(2.0_f64, 1.0).unwrap();
+/// assert!((z - core::f64::consts::PI.powi(2) / 6.0).abs() < 1e-14);
+/// ```
+/// # See also
+/// [`zeta`], [`zetac`] and [`polygamma`].
+pub fn hurwitz_zeta<T: Float>(s: T, q: T) -> Result<T, Error> {
+    check_finite("s", s)?;
+    if s <= T::ONE {
+        return Err(Error::InvalidInput {
+            name: "s",
+            reason: "must be greater than 1",
+        });
+    }
+    crate::error::check_positive("q", q)?;
+    value(zeta_sum(s, q, s - T::ONE))
+}
+
+/// Euler-Maclaurin continuation for `s != 1`, including `0 <= s < 1`.
+fn zeta_sum<T: Float>(s: T, q: T, pole_distance: T) -> T {
+    let mut sum = T::ZERO;
+    let mut n = 0_u32;
+    while q + T::from_f64(f64::from(n)) < T::from_f64(10.0) + s {
+        let term = (q + T::from_f64(f64::from(n))).powf(-s);
+        sum = sum + term;
+        // Large exponents can exhaust the representable tail before the shift.
+        if !sum.is_finite() || term == T::ZERO {
+            return sum;
+        }
+        n += 1;
+    }
+    let z = q + T::from_f64(f64::from(n));
+    let power = z.powf(-s);
+    sum = sum + (z.powf(T::ONE - s) / pole_distance + T::HALF * power);
+    let mut term = power * (s / z / T::TWO);
+    for (j, b) in (1_u32..=8).zip(k::TRIGAMMA_ASYMPTOTIC) {
+        sum = sum + T::from_f64(b) * term;
+        let m = T::from_f64(f64::from(2 * j));
+        term = term * ((s + m - T::ONE) / z / (m + T::ONE));
+        term = term * ((s + m) / z / (m + T::TWO));
+    }
+    sum
+}
+
+/// The Riemann zeta function for finite real arguments other than its pole at 1.
+///
+/// # Usage
+/// Use for dimensionless power sums and their real analytic continuation.
+/// Negative arguments use reflection in logarithmic form; negative even integers
+/// return exact zero. Nonnegative arguments use eight Euler-Maclaurin terms.
+/// # Errors
+/// Returns [`Error::InvalidInput`] `"s"` for NaN or infinity, and [`Error::NoValue`]
+/// at `s = 1` or when the result overflows.
+/// # Examples
+/// ```
+/// assert_eq!(ricemath_special::polygamma::zeta(-2.0_f64).unwrap(), 0.0);
+/// ```
+/// # See also
+/// [`hurwitz_zeta`] and [`zetac`].
+pub fn zeta<T: Float>(s: T) -> Result<T, Error> {
+    check_finite("s", s)?;
+    if s == T::ONE {
+        return Err(POLE);
+    }
+    if s >= T::ZERO {
+        return value(zeta_sum(s, T::ONE, s - T::ONE));
+    }
+    // Preserve the pole distance in reflection even when 1 - s rounds to 1.
+    if s.abs() < T::EPSILON {
+        return Ok(-T::HALF);
+    }
+    let half = s * T::HALF;
+    if half == half.floor() {
+        return Ok(T::ZERO);
+    }
+    let sine = sin_pi(half);
+    let log = s * T::TWO.ln()
+        + (s - T::ONE) * T::from_f64(k::LN_PI)
+        + sine.abs().ln()
+        + crate::gamma::ln_gamma_core(T::ONE - s)
+        + zeta_sum(T::ONE - s, T::ONE, -s).ln();
+    value(log.exp().copysign(sine))
+}
+
+/// `zeta(s) - 1`, retaining small positive tails at large `s`.
+///
+/// # Usage
+/// Use for the power sum starting at 2. For `s >= 2`, summation starts at 2
+/// directly, avoiding subtraction from a value rounded to 1.
+/// # Errors
+/// Returns the same input, pole and overflow errors as [`zeta`].
+/// # Examples
+/// ```
+/// assert!(ricemath_special::polygamma::zetac(100.0_f32).unwrap() > 0.0);
+/// ```
+/// # See also
+/// [`zeta`] and [`hurwitz_zeta`].
+pub fn zetac<T: Float>(s: T) -> Result<T, Error> {
+    check_finite("s", s)?;
+    if s >= T::TWO {
+        value(zeta_sum(s, T::TWO, s - T::ONE))
+    } else {
+        value(zeta(s)? - T::ONE)
+    }
+}
