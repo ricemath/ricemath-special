@@ -5,3 +5,4 @@ Run focused race tests and the configured project gate; leave publishing and git
 Read Rust methods and replay helpers; index has no code symbols. Next: table-driven failing tests covering every actual oracle row.
 Failing focused test confirms missing functions. Wrote all eight ports; copied method constants mechanically from generated Rust constants. Next: format and run focused tests.
 Focused race tests pass: all shared and supplemental oracle rows, identities, edges, and the 44-function parity check. Two Go files total 625 lines; next check lint and full gate.
+Lint found an unchecked test-order conversion and a dynamic source-read path. Replaced with bounded order selection and rooted filesystem reads; no lint exceptions added. Full gate is running.
