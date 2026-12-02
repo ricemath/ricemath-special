@@ -82,3 +82,18 @@ fn input_edges() {
     assert_eq!(zeta(-1000.0_f64).unwrap(), 0.0);
     assert!(zetac(100.0_f32).unwrap() > 0.0);
 }
+
+#[test]
+fn finite_extremes() {
+    for s in [f64::MAX, 1e10] {
+        assert_eq!(zeta(s).unwrap(), 1.0);
+        assert_eq!(zetac(s).unwrap(), 0.0);
+    }
+    let tiny_negative = zeta(-1e-12_f64).unwrap();
+    assert!((tiny_negative + 0.5).abs() < 1e-12);
+    assert_eq!(zeta(-f64::from_bits(1)).unwrap(), -0.5);
+    assert!(hurwitz_zeta(2.0_f64, 1e300).unwrap() > 0.0);
+    for s in [1.0 - f64::EPSILON, 1.0 + f64::EPSILON] {
+        assert!(((s - 1.0) * zeta(s).unwrap() - 1.0).abs() < 8.0 * f64::EPSILON);
+    }
+}
