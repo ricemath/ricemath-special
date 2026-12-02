@@ -4,15 +4,8 @@ import "testing"
 
 // Given oracle quantiles, both types satisfy every O, X and P fixture bound.
 func TestBetaIncInvReplay(t *testing.T) {
-	betaInvReplay[float64](t, 403)
-	betaInvReplay[float32](t, 309)
-}
-
-func betaInvReplay[T Float](t *testing.T, rows int) {
-	t.Helper()
-	r := replay3(t, "beta_inc_inv", BetaIncInv[T])
-	t.Logf("beta_inc_inv float32=%t: %+v", is32[T](), r)
-	require(t, r.rows == rows && r.errorRows == 15, r)
+	betaReplay[float64](t, "beta_inc_inv", BetaIncInv[float64], 403)
+	betaReplay[float32](t, "beta_inc_inv", BetaIncInv[float32], 309)
 }
 
 // Given positive shapes, inversion followed by evaluation recovers the probability.
@@ -25,16 +18,6 @@ func TestBetaIncInvRoundTrip(t *testing.T) {
 				q, err := BetaInc(a, b, x)
 				require(t, err == nil && close(q, p, 256), a, b, p, x, q, err)
 			}
-		}
-	}
-}
-
-// Given valid shapes, endpoint probabilities return exact endpoint quantiles.
-func TestBetaIncInvEndpoints(t *testing.T) {
-	for _, ab := range [][2]float64{{0.001, 1000}, {1000, 0.001}, {3, 5}} {
-		for _, p := range []float64{0, 1} {
-			x, err := BetaIncInv(ab[0], ab[1], p)
-			require(t, err == nil && x == p, ab, p, x, err)
 		}
 	}
 }

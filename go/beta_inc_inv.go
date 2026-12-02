@@ -1,9 +1,6 @@
 package special
 
-// BetaIncInv returns the dimensionless coordinate x in [0,1] satisfying I_x(a,b)=p.
-// InvalidInputError checks finite a > 0, b > 0, then p in [0,1].
-// The root solver and beta evaluation may return NoConvergenceError or NoValueError.
-// Endpoint probabilities return exact endpoints.
+// BetaIncInv returns the dimensionless coordinate x in [0,1] satisfying I_x(a,b)=p. InvalidInputError checks finite a > 0, b > 0, then p in [0,1]. The root solver and beta evaluation may return NoConvergenceError or NoValueError. Endpoint probabilities return exact endpoints.
 func BetaIncInv[T Float](a, b, p T) (T, error) {
 	if err := checkPairPositive(a, b); err != nil {
 		return 0, err
@@ -14,18 +11,15 @@ func BetaIncInv[T Float](a, b, p T) (T, error) {
 	if p == 0 || p == 1 {
 		return p, nil
 	}
-	if p <= 0.5 {
-		x, _, err := betaInvSolve(a, b, p)
-		if err != nil {
-			return 0, err
-		}
-		return value(x)
+	upper := p > 0.5
+	if upper {
+		a, b, p = b, a, 1-p
 	}
-	_, x, err := betaInvSolve(b, a, 1-p)
+	x, complement, err := betaInvSolve(a, b, p)
 	if err != nil {
 		return 0, err
 	}
-	return value(x)
+	return value(choose(upper, complement, x))
 }
 
 // Keep both coordinates when a root near one has a tiny representable complement.
@@ -35,12 +29,10 @@ func betaInvSolve[T Float](a, b, target T) (T, T, error) {
 		return 0, 0, err
 	}
 	reflected := nearOne < target
-	var x T
 	if reflected {
-		x, err = betaInvCoordinate(b, a, target, true)
-	} else {
-		x, err = betaInvCoordinate(a, b, target, false)
+		a, b = b, a
 	}
+	x, err := betaInvCoordinate(a, b, target, reflected)
 	if err != nil {
 		return 0, 0, err
 	}

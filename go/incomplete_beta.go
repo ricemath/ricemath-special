@@ -1,9 +1,6 @@
 package special
 
-// BetaInc returns the dimensionless regularized integral
-// I_x(a,b) = integral_0^x t^(a-1)(1-t)^(b-1) dt / B(a,b).
-// InvalidInputError checks finite a > 0, b > 0, then x in [0,1].
-// Evaluation may return NoConvergenceError or NoValueError; underflow rounds.
+// BetaInc returns the dimensionless regularized integral I_x(a,b) = integral_0^x t^(a-1)(1-t)^(b-1) dt / B(a,b). InvalidInputError checks finite a > 0, b > 0, then x in [0,1]. Evaluation may return NoConvergenceError or NoValueError; underflow rounds.
 func BetaInc[T Float](a, b, x T) (T, error) {
 	v, swap, err := betaIncParts(a, b, x)
 	if err != nil {
@@ -12,9 +9,7 @@ func BetaInc[T Float](a, b, x T) (T, error) {
 	return value(choose(swap, 1-v, v))
 }
 
-// BetaIncC returns the dimensionless upper tail 1-I_x(a,b), preserving small tails.
-// InvalidInputError checks finite a > 0, b > 0, then x in [0,1].
-// Evaluation may return NoConvergenceError or NoValueError; underflow rounds.
+// BetaIncC returns the dimensionless upper tail 1-I_x(a,b), preserving small tails. InvalidInputError checks finite a > 0, b > 0, then x in [0,1]. Evaluation may return NoConvergenceError or NoValueError; underflow rounds.
 func BetaIncC[T Float](a, b, x T) (T, error) {
 	v, swap, err := betaIncParts(a, b, x)
 	if err != nil {
@@ -63,10 +58,7 @@ func betaIncParts[T Float](a, b, x T) (T, bool, error) {
 	return pre / f, swap, nil
 }
 
-// StudentTCdf returns the dimensionless probability P(T <= t) for Student's t
-// distribution, using I_(df/(df+t^2))(df/2,1/2) on the smaller tail.
-// InvalidInputError checks finite df > 0, then finite t.
-// Beta evaluation may return NoConvergenceError or NoValueError.
+// StudentTCdf returns the dimensionless probability P(T <= t) for Student's t distribution, using I_(df/(df+t^2))(df/2,1/2) on the smaller tail. InvalidInputError checks finite df > 0, then finite t. Beta evaluation may return NoConvergenceError or NoValueError.
 func StudentTCdf[T Float](df, t T) (T, error) {
 	if err := checkPositive("df", df); err != nil {
 		return 0, err
@@ -91,10 +83,7 @@ func StudentTCdf[T Float](df, t T) (T, error) {
 	return choose(t <= 0, h, 1-h), nil
 }
 
-// FCdf returns the dimensionless probability P(F <= x),
-// I_(d1*x/(d2+d1*x))(d1/2,d2/2), using a stable coordinate.
-// InvalidInputError checks finite positive d1, d2, then finite x >= 0.
-// Beta evaluation may return NoConvergenceError or NoValueError.
+// FCdf returns the dimensionless probability P(F <= x), I_(d1*x/(d2+d1*x))(d1/2,d2/2), using a stable coordinate. InvalidInputError checks finite positive d1, d2, then finite x >= 0. Beta evaluation may return NoConvergenceError or NoValueError.
 func FCdf[T Float](d1, d2, x T) (T, error) {
 	a, b, z, swap, err := fCoordinate(d1, d2, x)
 	if err != nil {
@@ -106,10 +95,7 @@ func FCdf[T Float](d1, d2, x T) (T, error) {
 	return BetaInc(a, b, z)
 }
 
-// FSf returns the dimensionless probability P(F > x),
-// 1-I_(d1*x/(d2+d1*x))(d1/2,d2/2), preserving the upper tail.
-// InvalidInputError checks finite positive d1, d2, then finite x >= 0.
-// Beta evaluation may return NoConvergenceError or NoValueError.
+// FSf returns the dimensionless probability P(F > x), 1-I_(d1*x/(d2+d1*x))(d1/2,d2/2), preserving the upper tail. InvalidInputError checks finite positive d1, d2, then finite x >= 0. Beta evaluation may return NoConvergenceError or NoValueError.
 func FSf[T Float](d1, d2, x T) (T, error) {
 	a, b, z, swap, err := fCoordinate(d1, d2, x)
 	if err != nil {
@@ -147,10 +133,7 @@ func fCoordinate[T Float](d1, d2, x T) (T, T, T, bool, error) {
 	return d1 / 2, d2 / 2, r / (1 + r), swap, nil
 }
 
-// BinomialCdf returns the dimensionless probability P(X <= k),
-// 1-I_p(k+1,n-k) within the support, zero below it and one at or above n.
-// InvalidInputError checks finite whole k, finite whole n >= 0, then p in [0,1].
-// Beta evaluation may return NoConvergenceError or NoValueError.
+// BinomialCdf returns the dimensionless probability P(X <= k), 1-I_p(k+1,n-k) within the support, zero below it and one at or above n. InvalidInputError checks finite whole k, finite whole n >= 0, then p in [0,1]. Beta evaluation may return NoConvergenceError or NoValueError.
 func BinomialCdf[T Float](k, n, p T) (T, error) {
 	if err := checkFinite("k", k); err != nil {
 		return 0, err
