@@ -6,10 +6,13 @@ use ricemath_special::{Error, Float};
 fn replay<T: Float>(data: &str) {
     let num = |s: &str| s.parse::<f64>().unwrap();
     let mut lines = data.lines().filter(|l| !l.starts_with('#'));
-    assert_eq!(lines.next().unwrap(), "function\ta1\terror\to\tx\tscale\tk");
+    assert_eq!(
+        lines.next().unwrap(),
+        "function\ta1\terror\to\tx\tscale\tk\tkx"
+    );
     for line in lines {
         let fields: Vec<_> = line.split('\t').collect();
-        let [function, a, error, o, x, scale, k] = fields[..] else {
+        let [function, a, error, o, x, scale, k, kx] = fields[..] else {
             panic!("bad row {line}")
         };
         let a = T::from_f64(num(a));
@@ -26,7 +29,8 @@ fn replay<T: Float>(data: &str) {
             Err(Error::NoValue { .. }) => error == "NoValue",
             Ok(y) if error == "-" => {
                 let bound = num(k) * T::EPSILON.to_f64() * num(scale);
-                (y.to_f64() - num(o)).abs() <= bound && (y.to_f64() - num(x)).abs() <= bound
+                (y.to_f64() - num(o)).abs() <= bound
+                    && (y.to_f64() - num(x)).abs() <= num(kx) * T::EPSILON.to_f64() * num(scale)
             }
             _ => false,
         };
