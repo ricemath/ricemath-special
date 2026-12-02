@@ -266,3 +266,69 @@ func zetaInputEdges(t *testing.T) {
  _,err=DirichletEta(-1001.0)
  require(t,errors.Is(err,ErrNoValue),err)
 }
+
+// Given Rust public modules, when their function names change, then missing or extra Go ports fail.
+func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
+ ports:=map[string]any{
+"beta": Beta[float64],
+"ln_beta": LnBeta[float64],
+"beta_inc_inv": BetaIncInv[float64],
+"erf": Erf[float64],
+"erfc": Erfc[float64],
+"erf_inv": ErfInv[float64],
+"erfc_inv": ErfcInv[float64],
+"normal_quantile": NormalQuantile[float64],
+"normal_quantile_upper": NormalQuantileUpper[float64],
+"ln_normal_quantile": LnNormalQuantile[float64],
+"erfcx": Erfcx[float64],
+"dawson": Dawson[float64],
+"erfi": Erfi[float64],
+"ln_erfc": LnErfc[float64],
+"normal_cdf": NormalCdf[float64],
+"ln_normal_cdf": LnNormalCdf[float64],
+"gamma": Gamma[float64],
+"ln_gamma": LnGamma[float64],
+"gamma_sign": GammaSign[float64],
+"gamma_p_inv": GammaPInv[float64],
+"gamma_q_inv": GammaQInv[float64],
+"gamma_ratio": GammaRatio[float64],
+"pochhammer": Pochhammer[float64],
+"binomial": Binomial[float64],
+"ln_binomial": LnBinomial[float64],
+"ln_pochhammer": LnPochhammer[float64],
+"beta_inc": BetaInc[float64],
+"beta_inc_c": BetaIncC[float64],
+"student_t_cdf": StudentTCdf[float64],
+"f_cdf": FCdf[float64],
+"f_sf": FSf[float64],
+"binomial_cdf": BinomialCdf[float64],
+"expint_en": ExpintEn[float64],
+"expint_e1": ExpintE1[float64],
+"gamma_p": GammaP[float64],
+"gamma_q": GammaQ[float64],
+"digamma": Digamma[float64],
+"trigamma": Trigamma[float64],
+"polygamma": Polygamma[float64],
+"hurwitz_zeta": HurwitzZeta[float64],
+"zeta": Zeta[float64],
+"zetac": Zetac[float64],
+"dilog": Dilog[float64],
+"dirichlet_eta": DirichletEta[float64],
+ }
+ files:=[]string{"beta","beta_inc_inv","erf","erf_inv","erfcx","gamma","gamma_inv","gamma_ratio","incomplete_beta","incomplete_gamma","polygamma"}
+ names:=map[string]bool{}
+ declaration:=regexp.MustCompile(`(?m)^pub fn ([a-z_0-9]+)`)
+ for _,file:=range files {
+  source,err:=os.ReadFile("../src/"+file+".rs")
+  require(t,err==nil,err)
+  source=[]byte(strings.SplitN(string(source),"#[cfg(test)]",2)[0])
+  for _,match:=range declaration.FindAllSubmatch(source,-1) {
+   name:=string(match[1])
+   require(t,!names[name],"duplicate Rust function",name)
+   names[name]=true
+   require(t,ports[name]!=nil,"missing Go function",name)
+  }
+ }
+ require(t,len(names)==44 && len(ports)==len(names),len(names),len(ports))
+ for name:=range ports { require(t,names[name],"extra Go function",name) }
+}
