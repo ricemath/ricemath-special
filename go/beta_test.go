@@ -5,7 +5,11 @@ import (
 	"testing"
 )
 
-func TestBetaReplay(t *testing.T) { betaReplay[float64](t); betaReplay[float32](t) }
+func TestBetaReplay(t *testing.T) {
+	betaReplay[float64](t)
+	betaReplay[float32](t)
+}
+
 func betaReplay[T Float](t *testing.T) {
 	t.Helper()
 	for i, row := range []struct {

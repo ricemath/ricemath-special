@@ -6,7 +6,11 @@ import (
 	"testing"
 )
 
-func TestGammaReplay(t *testing.T) { gammaReplay[float64](t); gammaReplay[float32](t) }
+func TestGammaReplay(t *testing.T) {
+	gammaReplay[float64](t)
+	gammaReplay[float32](t)
+}
+
 func gammaReplay[T Float](t *testing.T) {
 	t.Helper()
 	for i, row := range []struct {
@@ -49,7 +53,7 @@ func TestGammaPrecisionAndErrors(t *testing.T) {
 		for _, x := range []float64{0, math.Copysign(0, -1), -1, -2, -1e20} {
 			_, err := f(x)
 			var pole *NoValueError
-			require(t, errors.As(err, &pole), x, err)
+			require(t, errors.As(err, &pole) && pole.Reason == "the argument is a pole of the function", x, err)
 		}
 		for _, x := range []float64{math.NaN(), math.Inf(1), math.Inf(-1)} {
 			_, err := f(x)
