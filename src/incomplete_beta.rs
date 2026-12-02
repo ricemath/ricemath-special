@@ -40,7 +40,7 @@
 //! the rounded `1 - x`.
 
 use crate::cf::continued_fraction;
-use crate::error::{Error, check_positive, check_range, value};
+use crate::error::{Error, check_finite, check_non_negative, check_positive, check_range, value};
 use crate::float::Float;
 use crate::gamma::ln_gamma_core;
 
@@ -169,4 +169,106 @@ fn beta_inc_parts<T: Float>(a: T, b: T, x: T) -> Result<(T, bool), Error> {
     )?;
     let v = pre / f;
     Ok((v, swap))
+}
+
+/// Student t cumulative probability with finite `df > 0` and finite `t`.
+/// # Usage
+/// Returns `P(T <= t)` using the smaller beta coordinate.
+/// # Errors
+/// Invalid inputs are checked in signature order; beta evaluation errors propagate.
+/// # Examples
+/// `ricemath_special::incomplete_beta::student_t_cdf(2.0, 0.0)` returns `Ok(0.5)`.
+/// # See also
+/// [`beta_inc`], [`beta_inc_c`].
+pub fn student_t_cdf<T: Float>(df: T, t: T) -> Result<T, Error> {
+    check_positive("df", df)?;
+    check_finite("t", t)?;
+    let s = t.abs() / df.sqrt();
+    let h = if s < T::ONE {
+        let r = s * s;
+        beta_inc_c(T::HALF, df / T::TWO, r / (T::ONE + r))? / T::TWO
+    } else {
+        let r = (T::ONE / s) * (T::ONE / s);
+        beta_inc(df / T::TWO, T::HALF, r / (T::ONE + r))? / T::TWO
+    };
+    Ok(if t <= T::ZERO { h } else { T::ONE - h })
+}
+
+/// F distribution cumulative probability for finite positive degrees and finite `x >= 0`.
+/// # Usage
+/// Returns `P(F <= x)` using the beta coordinate away from one.
+/// # Errors
+/// Invalid inputs are checked in signature order; beta evaluation errors propagate.
+/// # Examples
+/// `ricemath_special::incomplete_beta::f_cdf(2.0, 3.0, 0.0)` returns `Ok(0.0)`.
+/// # See also
+/// [`f_sf`].
+pub fn f_cdf<T: Float>(d1: T, d2: T, x: T) -> Result<T, Error> {
+    let (a, b, z, swap) = f_coordinate(d1, d2, x)?;
+    if swap {
+        beta_inc_c(b, a, z)
+    } else {
+        beta_inc(a, b, z)
+    }
+}
+
+/// F distribution survival probability for finite positive degrees and finite `x >= 0`.
+/// # Usage
+/// Returns `P(F > x)` directly, preserving a small upper tail.
+/// # Errors
+/// Invalid inputs are checked in signature order; beta evaluation errors propagate.
+/// # Examples
+/// `ricemath_special::incomplete_beta::f_sf(2.0, 3.0, 0.0)` returns `Ok(1.0)`.
+/// # See also
+/// [`f_cdf`].
+pub fn f_sf<T: Float>(d1: T, d2: T, x: T) -> Result<T, Error> {
+    let (a, b, z, swap) = f_coordinate(d1, d2, x)?;
+    if swap {
+        beta_inc(b, a, z)
+    } else {
+        beta_inc_c(a, b, z)
+    }
+}
+
+fn f_coordinate<T: Float>(d1: T, d2: T, x: T) -> Result<(T, T, T, bool), Error> {
+    check_positive("d1", d1)?;
+    check_positive("d2", d2)?;
+    check_non_negative("x", x)?;
+    let mut r = if x <= T::ONE {
+        (d1 * x) / d2
+    } else {
+        d1 / (d2 / x)
+    };
+    if x > T::ZERO && (r == T::ZERO || !r.is_finite()) {
+        r = (d1.ln() + x.ln() - d2.ln()).exp();
+    }
+    let swap = r > T::ONE;
+    if swap {
+        r = T::ONE / r;
+    }
+    Ok((d1 / T::TWO, d2 / T::TWO, r / (T::ONE + r), swap))
+}
+
+/// Binomial cumulative probability for whole finite `k`, whole finite `n >= 0`, and `p` in `[0,1]`.
+/// # Usage
+/// Returns `P(X <= k)`, including zero below the support and one at or above `n`.
+/// # Errors
+/// Invalid inputs are checked in signature order; beta evaluation errors propagate.
+/// # Examples
+/// `ricemath_special::incomplete_beta::binomial_cdf(10.0, 10.0, 0.5)` returns `Ok(1.0)`.
+/// # See also
+/// [`beta_inc_c`].
+pub fn binomial_cdf<T: Float>(k: T, n: T, p: T) -> Result<T, Error> {
+    check_finite("k", k)?;
+    check_range("k", k, k.floor(), k.floor())?;
+    check_non_negative("n", n)?;
+    check_range("n", n, n.floor(), n.floor())?;
+    check_range("p", p, T::ZERO, T::ONE)?;
+    if k < T::ZERO {
+        return Ok(T::ZERO);
+    }
+    if k >= n {
+        return Ok(T::ONE);
+    }
+    beta_inc_c(k + T::ONE, n - k, p)
 }
