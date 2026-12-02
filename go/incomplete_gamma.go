@@ -142,7 +142,7 @@ func gammaSmallSeries[T Float](a, x T) (T, T, error) {
 		add := term / (a + T(n))
 		r += add
 		if abs(add) <= T(abs(r)*epsilon[T]())/4 {
-			return u * (1 + T(a*r)), -expM1(e) - u*a*r, nil
+			return u * (1 + T(a*r)), -expM1(e) - T(u*a*r), nil
 		}
 	}
 	return 0, 0, &NoConvergenceError{Reason: "the incomplete gamma small-a series reached its term limit"}
