@@ -62,18 +62,20 @@ type replayCapture struct{ message string }
 
 func (c *replayCapture) Errorf(format string, a ...any) { c.message = fmt.Sprintf(format, a...) }
 func TestReplayRejectsPerturbation(t *testing.T) {
-	for _, run := range []func(reporter){
-		func(c reporter) {
-			replay1(c, "erf", func(x float64) (float64, error) { y, err := Erf(x); return y * (1 + 1e-6), err })
+	c := &replayCapture{}
+	runs := []func() report{
+		func() report {
+			return replay1(c, "erf", func(x float64) (float64, error) { y, e := Erf(x); return y * (1 + 1e-6), e })
 		},
-		func(c reporter) { replay2(c, "beta", func(a, b float64) (float64, error) { return a + b, nil }) },
-		func(c reporter) {
-			replay3(c, "beta_inc", func(a, b, x float64) (float64, error) { return (a + b) * x, nil })
+		func() report { return replay2(c, "beta", func(a, b float64) (float64, error) { return a + b, nil }) },
+		func() report {
+			return replay3(c, "beta_inc", func(a, b, x float64) (float64, error) { return (a + b) * x, nil })
 		},
-		func(c reporter) { replay1(c, "absent", Erf[float64]) },
-	} {
-		c := &replayCapture{}
-		run(c)
+		func() report { return replay1(c, "absent", Erf[float64]) },
+	}
+	for _, run := range runs {
+		c.message = ""
+		run()
 		require(t, strings.HasPrefix(c.message, "failed rows"), "missing rejection: ", c.message)
 	}
 }
