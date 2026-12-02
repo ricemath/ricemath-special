@@ -14,7 +14,7 @@ func TestReplayErfcF64(t *testing.T) { checkReplay(t, replay1(t, "erfc", Erfc[fl
 func TestReplayErfcF32(t *testing.T) { checkReplay(t, replay1(t, "erfc", Erfc[float32]), 58) }
 func checkReplay(t *testing.T, r report, rows int) {
 	t.Helper()
-	t.Logf("", r)
+	t.Logf("%+v", r)
 	require(t, r.rows == rows && r.errorRows == 3, "report: , want  rows and 3 errors", r, rows)
 }
 

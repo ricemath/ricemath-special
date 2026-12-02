@@ -8,11 +8,10 @@ package special
 
 import "math"
 
-func is32[T Float]() bool          { return T(1+0x1p-24) == 1 }
-func epsilon[T Float]() T          { return choose(is32[T](), T(0x1p-23), T(0x1p-52)) }
-func fromF64[T Float](v float64) T { return T(v) }
-func fmin[T Float](x, y T) T       { return choose(x < y, x, y) }
-
+func is32[T Float]() bool           { return T(1+0x1p-24) == 1 }
+func epsilon[T Float]() T           { return choose(is32[T](), T(0x1p-23), T(0x1p-52)) }
+func fromF64[T Float](v float64) T  { return T(v) }
+func fmin[T Float](x, y T) T        { return choose(x < y, x, y) }
 func fmax[T Float](x, y T) T        { return choose(x > y, x, y) }
 func isNaN[T Float](x T) bool       { return math.IsNaN(float64(x)) }
 func isFinite[T Float](x T) bool    { return !isNaN(x) && !math.IsInf(float64(x), 0) }
