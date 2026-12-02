@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/ricemath/ricemath-special-rust/go"
+	special "github.com/ricemath/ricemath-special-rust/go"
 )
 
 func ExampleErf() {
@@ -16,6 +16,7 @@ func ExampleErf() {
 	}
 	fmt.Printf("erf(-1e300) = %.10g\n", value)
 	// docs:end
+
 	// Output:
 	// erf(-1e300) = -1
 }
@@ -63,6 +64,7 @@ func Example_errors() {
 		fmt.Printf("error: %v\n", err)
 	}
 	// docs:end
+
 	// Output:
 	// gamma(171.625): no value = true
 	// reason: the result is not a finite value of the type

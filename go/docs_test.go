@@ -50,18 +50,7 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 		if !found {
 			t.Errorf("docs/go.md: missing exact Go block for %s", example[1])
 		}
-		_, expected, ok := strings.Cut(example[2], "// Output:\n")
-		if !ok {
-			t.Fatalf("%s: missing Output block", example[1])
-		}
-		for _, line := range strings.Split(strings.TrimSpace(expected), "\n") {
-			line = strings.TrimSpace(line)
-			text, ok := strings.CutPrefix(line, "// ")
-			if !ok {
-				t.Fatalf("%s: invalid output line %q", example[1], line)
-			}
-			output.WriteString(text + "\n")
-		}
+		output.WriteString(markedExampleOutput(t, example[1], example[2]))
 		marked++
 	}
 	if marked != 2 {
@@ -77,6 +66,23 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 		t.Fatal("docs/go.md: unclosed expected output block")
 	}
 	compareDocOutput(t, actual, output.String(), strings.Count(before+marker, "\n")+1)
+}
+
+func markedExampleOutput(t *testing.T, name, body string) string {
+	t.Helper()
+	_, expected, ok := strings.Cut(body, "// Output:\n")
+	if !ok {
+		t.Fatalf("%s: missing Output block", name)
+	}
+	var output strings.Builder
+	for _, line := range strings.Split(strings.TrimSpace(expected), "\n") {
+		text, ok := strings.CutPrefix(strings.TrimSpace(line), "// ")
+		if !ok {
+			t.Fatalf("%s: invalid output line %q", name, line)
+		}
+		output.WriteString(text + "\n")
+	}
+	return output.String()
 }
 
 func unindentExample(code string) string {
