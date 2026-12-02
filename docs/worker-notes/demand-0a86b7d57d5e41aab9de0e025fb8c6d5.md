@@ -2,3 +2,4 @@ Port the eight polygamma-family functions to Go, preserving Rust checks and arit
 Write fixture replays and property tests first, then verify they fail before implementation.
 Keep implementation changes to the two assigned Go files; this required note records progress.
 Run focused race tests and the configured project gate; leave publishing and git writes to the launcher.
+Read Rust methods and replay helpers; index has no code symbols. Next: table-driven failing tests covering every actual oracle row.
