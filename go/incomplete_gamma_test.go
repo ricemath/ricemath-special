@@ -81,3 +81,75 @@ func TestExpintEnInputEdges(t *testing.T) {
 	_, err = ExpintE1(float32(0))
 	require(t, errors.Is(err, ErrNoValue), err)
 }
+
+// Given E_n at adjacent orders, when evaluated, then the recurrence and E1 alias hold.
+func TestExpintEnRouteP(t *testing.T) {
+	expintIdentities[float64](t)
+	expintIdentities[float32](t)
+}
+
+func expintIdentities[T Float](t *testing.T) {
+	t.Helper()
+	for _, v := range []float64{1e-6, 0.5, 1, 1.5, 2, 10, 100} {
+		x := T(v)
+		y, err := ExpintE1(x)
+		require(t, err == nil, err)
+		z, err := ExpintEn(1, x)
+		require(t, err == nil && math.Float64bits(float64(y)) == math.Float64bits(float64(z)), x, y, z, err)
+	}
+	for _, x := range []T{0.5, 2} {
+		for _, n := range []uint32{1, 2, 5} {
+			left, err := ExpintEn(n+1, x)
+			require(t, err == nil, err)
+			y, err := ExpintEn(n, x)
+			require(t, err == nil, err)
+			right := (exp(-x) - T(x*y)) / T(n)
+			require(t, close(left, right, 256), n, x, left, right)
+		}
+	}
+}
+
+// Given regularized tails, when combined or compared to elementary cases, then identities hold.
+func TestGammaPAndGammaQIdentities(t *testing.T) {
+	for _, a := range []float64{1e-3, 0.5, 2.5, 30} {
+		for _, x := range []float64{0.1, 1, 3, 50} {
+			p, err := GammaP(a, x)
+			require(t, err == nil, err)
+			q, err := GammaQ(a, x)
+			require(t, err == nil && close(p+q, 1, 32), a, x, p, q, err)
+		}
+	}
+	for _, x := range []float64{1e-5, 0.5, 4} {
+		p, err := GammaP(1, x)
+		require(t, err == nil && close(p, -math.Expm1(-x), 64), x, p, err)
+	}
+	for _, x := range []float64{0.01, 0.7, 2} {
+		p, err := GammaP(0.5, x)
+		require(t, err == nil && close(p, math.Erf(math.Sqrt(x)), 64), x, p, err)
+	}
+}
+
+// Given invalid shape or coordinate, when evaluated, then signature-order checks name the input.
+func TestGammaPAndGammaQInputChecks(t *testing.T) {
+	gammaInputChecks[float64](t)
+	gammaInputChecks[float32](t)
+}
+
+func gammaInputChecks[T Float](t *testing.T) {
+	t.Helper()
+	negZero, nan := T(math.Copysign(0, -1)), T(math.NaN())
+	for i, f := range []func(T, T) (T, error){GammaP[T], GammaQ[T]} {
+		for _, a := range []T{0, negZero, -1, nan, T(math.Inf(1)), T(math.Inf(-1))} {
+			_, err := f(a, nan)
+			require(t, expectedError("InvalidInput:a", err), a, err)
+		}
+		for _, x := range []T{-1, negZero, -T(minPositive[T]() * epsilon[T]()), nan, T(math.Inf(1)), T(math.Inf(-1))} {
+			_, err := f(1, x)
+			require(t, expectedError("InvalidInput:x", err), x, err)
+		}
+		for _, a := range []T{1e-10, 0.5, 1, 2.5, 30, 1e6} {
+			y, err := f(a, 0)
+			require(t, err == nil && y == T(i), a, y, err)
+		}
+	}
+}
