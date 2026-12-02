@@ -102,33 +102,29 @@ func replay[T Float](t reporter, name string, f func([]T) (T, error)) report {
 			failures = append(failures, fmt.Sprintf("%s: unexpected error %v", at, err))
 			continue
 		}
-		failures = append(failures, checkRoutes[T](&r, col, float64(got), at, last)...)
+		y := float64(got)
+		o := num(col("o"))
+		unit := eps[T]() * num(col("scale"))
+		bound := num(col("k")) * unit
+		r.worst = fmax(r.worst, choose(unit > 0, math.Abs(y-o)/unit, 0))
+		failures.check(within(math.Abs(y-o), bound), "%s: route O: got %g, oracle %g, bound %g", at, y, o, bound)
+		if x, ok := opt(col("x")); ok {
+			r.xRows++
+			failures.check(within(math.Abs(y-x), bound+math.Abs(x-o)), "%s: route X", at)
+		}
+		if direction := col("mono"); direction != "-" {
+			if previous, ok := last[col("group")]; ok {
+				r.monoSteps++
+				step := choose(direction == "up", y-previous[0], previous[0]-y)
+				failures.check(within(-step, 2*math.Max(bound, previous[1])), "%s: route P: not %s", at, direction)
+			}
+			last[col("group")] = [2]float64{y, bound}
+		}
+
 	}
 	failures.check(r.rows > 0, "no rows of %s", name)
 	finish(t, file, failures)
 	return r
-}
-
-func checkRoutes[T Float](r *report, col func(string) string, y float64, at string, last map[string][2]float64) failures {
-	failures := failures{}
-	o := num(col("o"))
-	unit := eps[T]() * num(col("scale"))
-	bound := num(col("k")) * unit
-	r.worst = fmax(r.worst, choose(unit > 0, math.Abs(y-o)/unit, 0))
-	failures.check(within(math.Abs(y-o), bound), "%s: route O: got %g, oracle %g, bound %g", at, y, o, bound)
-	if x, ok := opt(col("x")); ok {
-		r.xRows++
-		failures.check(within(math.Abs(y-x), bound+math.Abs(x-o)), "%s: route X", at)
-	}
-	if direction := col("mono"); direction != "-" {
-		if previous, ok := last[col("group")]; ok {
-			r.monoSteps++
-			step := choose(direction == "up", y-previous[0], previous[0]-y)
-			failures.check(within(-step, 2*math.Max(bound, previous[1])), "%s: route P: not %s", at, direction)
-		}
-		last[col("group")] = [2]float64{y, bound}
-	}
-	return failures
 }
 
 type failures []string
