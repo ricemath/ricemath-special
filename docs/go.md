@@ -219,7 +219,7 @@ if errors.As(err, &detail) {
 
 <!-- expected output of go/example_test.go -->
 ```text
-erf(-1e300) = -1
+erf(-1e300) = wrong
 gamma(171.625): no value = true
 reason: the result is not a finite value of the type
 error: no value: the result is not a finite value of the type
