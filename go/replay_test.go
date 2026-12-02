@@ -1,4 +1,3 @@
-//nolint:unused // Argument-shape adapters are shared with later function rows.
 package special
 
 import (

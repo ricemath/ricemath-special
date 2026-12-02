@@ -80,6 +80,12 @@ func TestReplayRejectsPerturbation(t *testing.T) {
 	replay1(c, "erf", func(x float64) (float64, error) { y, err := Erf(x); return y * (1 + 1e-6), err })
 	require(t, strings.HasPrefix(c.message, "failed rows"), "missing rejection: ", c.message)
 	c.message = ""
+	replay2(c, "beta", func(a, b float64) (float64, error) { return a + b, nil })
+	require(t, strings.HasPrefix(c.message, "failed rows"), "binary adapter")
+	c.message = ""
+	replay3(c, "beta_inc", func(a, b, x float64) (float64, error) { return (a + b) * x, nil })
+	require(t, strings.HasPrefix(c.message, "failed rows"), "ternary adapter")
+	c.message = ""
 	replay1(c, "absent", Erf[float64])
 	require(t, strings.HasPrefix(c.message, "failed rows"), "missing function accepted")
 }
