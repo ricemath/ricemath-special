@@ -15,7 +15,7 @@ It is not published. The Go package is `special`; its version constant is `Versi
 | 6 | Incomplete beta, inverse and distribution functions | done |
 | 7 | Polygamma, zeta, dilogarithm and eta functions | done |
 | 8 | Document, checked examples and README | done |
-| 9 | cgo package | planned |
+| 9 | cgo package | done |
 
 ## Use
 
@@ -224,3 +224,17 @@ gamma(171.625): no value = true
 reason: the result is not a finite value of the type
 error: no value: the result is not a finite value of the type
 ```
+
+## cgo package
+
+Import `github.com/ricemath/ricemath-special-rust/go/cgo`; first run `cargo build --release -p ricemath-special-capi`.
+With cgo and a C compiler, its 21 numeric functions return Rust results through the C library; `F32` variants compute in float32. Errors use `special` types with per-call storage. Without cgo, only documentation builds.
+Choose pure Go for portability and all 44 functions; choose cgo for exact Rust results. One `go test -run '^$' -bench . -benchtime 1x ./cgo/` run on Intel(R) Xeon(R) CPU @ 2.80GHz:
+
+| Benchmark | ns/op |
+|---|---:|
+| BenchmarkErfGo | 4791 |
+| BenchmarkErfCgo | 22918 |
+| BenchmarkDigammaGo | 4571 |
+| BenchmarkDigammaCgo | 18386 |
+Arguments use each function's first good fixture row; loading is outside the timer. Single-iteration numbers include cold-call overhead, not steady-state speed.
