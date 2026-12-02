@@ -45,8 +45,9 @@ def main() -> None:
                  f"Python {platform.python_version()}; mpmath {mp.__version__}; "
                  f"numpy {np.__version__}; scipy {scipy.__version__}; precision 80 digits",
                  "# O: mpmath log(erfc(-x/sqrt(2))/2) root; X: scipy ndtri, ndtri_exp; "
-                 "bound: |result-reference| <= 256 eps max(1,abs(O)); inputs rounded first",
-                 "function\ta1\terror\to\tx\tscale\tk"]
+                 "bound O: 256 eps scale, scale=max(1,abs(O)); X: kx eps scale; "
+                 "kx=pow2 >= max(256,4|X-O|/(eps scale)); inputs rounded first",
+                 "function\ta1\terror\to\tx\tscale\tk\tkx"]
         for function, points, name in (
                 ("normal_quantile", probabilities, "p"),
                 ("normal_quantile_upper", probabilities, "q"),
@@ -59,10 +60,14 @@ def main() -> None:
                     "NoValue" if a in (0, 1) and (name != "ln_p" or a == 0)
                     else f"InvalidInput:{name}")
                 values = ("-", "-", "-")
+                kx = 256
                 if error == "-":
                     o, x = reference(function, a)
-                    values = tuple(repr(float(v)) for v in (o, x, max(1, abs(o))))
-                lines.append("\t".join((function, repr(a), error, *values, "256")))
+                    scale = max(1, abs(o))
+                    units = float(abs(mp.mpf(float(x)) - o) / (float(np.finfo(dtype).eps) * scale))
+                    kx = 2 ** math.ceil(math.log2(max(256, 4 * units)))
+                    values = tuple(repr(float(v)) for v in (o, x, scale))
+                lines.append("\t".join((function, repr(a), error, *values, "256", str(kx))))
         path = pathlib.Path(__file__).resolve().parents[2] / "tests/data" / f"normal_quantile{suffix}.tsv"
         path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
