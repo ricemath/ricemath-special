@@ -21,17 +21,19 @@ def test_error_detail() -> None:
     _equal(ctypes.sizeof(ErrorDetail), 208)
 
 
-def test_errors() -> None:
+@pytest.mark.parametrize("suffix", ["", "_f32"])
+def test_errors(suffix: str) -> None:
     """Given invalid arguments, preserve the code and the core detail."""
     with pytest.raises(special.NoValueError) as pole:
-        special.gamma(-3.0)
+        getattr(special, "gamma" + suffix)(-3.0)
     _equal((pole.value.code, pole.value.position), (2, -1))
     with pytest.raises(special.InvalidInputError) as nan:
-        special.gamma(float("nan"))
+        getattr(special, "gamma" + suffix)(float("nan"))
     _equal((nan.value.name, nan.value.reason), ("x", "must be finite"))
     with pytest.raises(special.InvalidInputError) as domain:
-        special.erf_inv(2.0)
+        getattr(special, "erf_inv" + suffix)(2.0)
     _equal(domain.value.name, "p")
+    _equal((nan.value.kind, nan.value.kind_name, nan.value.position), (1, "invalid_input", 0))
 
 
 # Expected hex captured from the native fixture_results example calling the Rust core.
@@ -79,7 +81,7 @@ def test_documented_output() -> None:
         f"gamma(4.5) = {special.gamma(4.5):.17g}",
         f"ln_gamma(100) = {special.ln_gamma(100.0):.17g}",
         f"erf(0.5) = {special.erf(0.5):.17g}",
-        f"erf_inv(erf(0.5)) = {special.erf_inv(special.erf(0.5)):.17g}",
+        f"erf_inv(erf(0.5)) = {special.erf_inv(p=special.erf(x=0.5)):.17g}",
         f"gamma_f32(4.5) = {special.gamma_f32(4.5):.9g}",
     )
     document = (Path(__file__).resolve().parents[2] / "docs" / "c-api.md").read_text()
