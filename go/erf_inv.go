@@ -10,13 +10,10 @@ func infiniteInverse() error {
 }
 
 func checkInverse[T Float](name string, p, lo, hi T) error {
-	if err := checkRange(name, p, lo, hi); err != nil {
+	if err := checkRange(name, p, lo, hi); err != nil || (p != lo && p != hi) {
 		return err
 	}
-	if p == lo || p == hi {
-		return infiniteInverse()
-	}
-	return nil
+	return infiniteInverse()
 }
 func inverseConvergence() error { return &NoConvergenceError{Reason: "inverse root"} }
 func newtonSolve[T Float](lo, hi, x T, rising bool, sample func(T) (T, T, error)) (T, error) {
@@ -28,21 +25,18 @@ func newtonSolve[T Float](lo, hi, x T, rising bool, sample func(T) (T, T, error)
 		if err != nil || y == 0 {
 			return checkedValue(x, err)
 		}
-		next := T(math.NaN())
 		if isFinite(y) {
 			hi, lo = choose((y > 0) == rising, x, hi), choose((y > 0) == rising, lo, x)
-			if isFinite(yp) && yp != 0 {
-				trial := x + (-y / yp)
-				if trial == x || (isFinite(trial) && trial > lo && trial < hi) {
-					next = trial
-				}
+		}
+		next := (lo + hi) * .5
+		if isFinite(y) && isFinite(yp) && yp != 0 {
+			trial := x + (-y / yp)
+			if trial == x || (isFinite(trial) && trial > lo && trial < hi) {
+				next = trial
 			}
 		}
-		if !isFinite(next) {
-			next = (lo + hi) * .5
-			if next <= lo || next >= hi {
-				return checkedValue(x, choose(isFinite(y), nil, inverseConvergence()))
-			}
+		if next <= lo || next >= hi {
+			return checkedValue(x, choose(isFinite(y), nil, inverseConvergence()))
 		}
 		delta := abs(next - x)
 		x = next

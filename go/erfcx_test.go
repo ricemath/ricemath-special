@@ -82,10 +82,7 @@ func replayExtra[T Float](t *testing.T, name string, rows int, functions map[str
 			continue
 		}
 		require(t, err == nil, row, err)
-		unit, kx := eps[T]()*num(row[5]), num(row[6])
-		if len(row) == 8 {
-			kx = num(row[7])
-		}
+		unit, kx := eps[T]()*num(row[5]), num(row[len(row)-1])
 		require(t, math.Abs(float64(y)-num(row[3])) <= num(row[6])*unit && math.Abs(float64(y)-num(row[4])) <= kx*unit, "O/X", row, y)
 		r.xRows++
 	}
