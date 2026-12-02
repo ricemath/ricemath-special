@@ -104,7 +104,7 @@ func expintIdentities[T Float](t *testing.T) {
 			y, err := ExpintEn(n, x)
 			require(t, err == nil, err)
 			right := (exp(-x) - T(x*y)) / T(n)
-			require(t, close(left, right, 256), n, x, left, right)
+			require(t, math.Abs(float64(left-right)) <= 256*eps[T]()*math.Abs(float64(left)), n, x, left, right)
 		}
 	}
 }
