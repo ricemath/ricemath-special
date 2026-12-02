@@ -96,6 +96,12 @@ Route X compares with scipy.special in float64 where retained; route P checks id
 The report's `worst` is the largest route O error divided by `eps * scale`, where scale includes input sensitivity; it is not an ulp bound.
 These are fixture results, not guarantees over the full domain; see [PLAN.md](PLAN.md) for tolerances and unmeasured cases.
 
+## C library
+
+The C library `capi/` gives every function to C in `f64` and `f32`, with the bits of the Rust result. It uses
+`unsafe` only at the C boundary (the Rust crate has no unsafe code), it builds without `std`, and it is not
+published. See [docs/c-api.md](docs/c-api.md).
+
 ## Citations and licence
 
 The [specs](spec/) record these citations with `read: none`:

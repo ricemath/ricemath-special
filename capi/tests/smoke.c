@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdint.h>
+#include <stddef.h>
 
 static int checks = 0;
 static int failed = 0;
@@ -71,11 +72,37 @@ static void exercise##S(void) \
 EXERCISE(, double, 1e-13, 1e-9)
 EXERCISE(_f32, float, 1e-5, 1e-3)
 
+static void detail_checks(void)
+{
+    rm_special_error_detail d;
+    double out = 0.0;
+    int32_t code;
+    check("detail size", sizeof d == 208);
+    check("detail offsets", offsetof(rm_special_error_detail, code) == 0 &&
+          offsetof(rm_special_error_detail, set) == 4 && offsetof(rm_special_error_detail, expected) == 8 &&
+          offsetof(rm_special_error_detail, found) == 16 && offsetof(rm_special_error_detail, index) == 24 &&
+          offsetof(rm_special_error_detail, expected_value) == 32 &&
+          offsetof(rm_special_error_detail, found_value) == 40 &&
+          offsetof(rm_special_error_detail, field) == 48 && offsetof(rm_special_error_detail, reason) == 80);
+    code = rm_special_gamma((double)NAN, &out, &d);
+    check("detail NaN code", code == 257 && d.code == 257);
+    check("detail NaN field", strcmp(d.field, "x") == 0);
+    check("detail NaN reason", strcmp(d.reason, "must be finite") == 0);
+    check("detail NaN set", d.set == 0);
+    code = rm_special_gamma(-3.0, &out, &d);
+    check("detail pole", code == 2 && d.field[0] == '\0' && d.reason[0] != '\0');
+    code = rm_special_gamma(4.5, &out, &d);
+    check("detail success zero", code == 0 && d.code == 0 && d.set == 0 && d.field[0] == '\0' &&
+          d.reason[0] == '\0' && d.expected == 0 && d.found == 0 && d.index == 0 &&
+          d.expected_value == 0.0 && d.found_value == 0.0);
+}
+
 int main(void)
 {
     static const char *const names[] = {
         "ok", "invalid_input", "no_value", "no_convergence", "null_pointer", "panic", "unknown_error"
     };
+    detail_checks();
     exercise();
     exercise_f32();
     check("error kind 257", rm_special_error_kind(257) == 1);
