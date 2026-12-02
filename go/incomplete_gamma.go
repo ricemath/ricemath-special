@@ -3,8 +3,7 @@ package special
 import "math"
 
 // ExpintEn returns the dimensionless E_n(x) = integral_1^infinity exp(-x*t)/t^n dt.
-// Errors: InvalidInputError for n > 1000 or nonfinite/negative x; NoValueError
-// for poles or overflow; NoConvergenceError at iteration limits.
+// Errors: InvalidInputError for n > 1000 or nonfinite/negative x; NoValueError for poles or overflow; NoConvergenceError at iteration limits.
 func ExpintEn[T Float](n uint32, x T) (T, error) {
 	if n > 1000 {
 		return 0, &InvalidInputError{Name: "n", Reason: "must be at most 1000"}
@@ -69,20 +68,12 @@ func expintSeries[T Float](n uint32, x T) (T, error) {
 }
 
 // GammaP returns dimensionless lower integral P(a,x) = integral_0^x t^(a-1)*exp(-t) dt / Gamma(a).
-// Errors: InvalidInputError for nonfinite a <= 0 or x < 0 (including -0);
-// NoValueError for nonfinite results; NoConvergenceError at iteration limits.
-func GammaP[T Float](a, x T) (T, error) {
-	p, _, err := gammaPQ(a, x)
-	return p, err
-}
+// Errors: InvalidInputError for nonfinite inputs, a <= 0 or x < 0 (including -0); NoValueError for nonfinite results; NoConvergenceError at iteration limits.
+func GammaP[T Float](a, x T) (T, error) { return gammaTail(a, x, true) }
 
 // GammaQ returns dimensionless upper integral Q(a,x) = integral_x^infinity t^(a-1)*exp(-t) dt / Gamma(a).
-// Errors: InvalidInputError for nonfinite a <= 0 or x < 0 (including -0);
-// NoValueError for nonfinite results; NoConvergenceError at iteration limits.
-func GammaQ[T Float](a, x T) (T, error) {
-	_, q, err := gammaPQ(a, x)
-	return q, err
-}
+// Errors: InvalidInputError for nonfinite inputs, a <= 0 or x < 0 (including -0); NoValueError for nonfinite results; NoConvergenceError at iteration limits.
+func GammaQ[T Float](a, x T) (T, error) { return gammaTail(a, x, false) }
 
 func gammaPQ[T Float](a, x T) (T, T, error) {
 	if err := checkPositive("a", a); err != nil {

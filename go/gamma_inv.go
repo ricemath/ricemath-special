@@ -3,13 +3,11 @@ package special
 import "math"
 
 // GammaPInv returns the dimensionless x satisfying P(a,x)=p.
-// Errors: InvalidInputError for a <= 0 or nonfinite inputs or p outside [0,1];
-// NoValueError for p=1 or overflow; NoConvergenceError at iteration limits.
+// Errors: InvalidInputError for a <= 0, nonfinite inputs or p outside [0,1]; NoValueError for p=1 or overflow; NoConvergenceError at iteration limits.
 func GammaPInv[T Float](a, p T) (T, error) { return gammaInverse(a, p, true) }
 
 // GammaQInv returns the dimensionless x satisfying Q(a,x)=q.
-// Errors: InvalidInputError for a <= 0 or nonfinite inputs or q outside [0,1];
-// NoValueError for q=0 or overflow; NoConvergenceError at iteration limits.
+// Errors: InvalidInputError for a <= 0, nonfinite inputs or q outside [0,1]; NoValueError for q=0 or overflow; NoConvergenceError at iteration limits.
 func GammaQInv[T Float](a, q T) (T, error) { return gammaInverse(a, q, false) }
 
 func gammaInverse[T Float](a, probability T, lower bool) (T, error) {
@@ -36,7 +34,7 @@ func gammaInverse[T Float](a, probability T, lower bool) (T, error) {
 	return value(T(x))
 }
 
-func gammaTail(a, x float64, lower bool) (float64, error) {
+func gammaTail[T Float](a, x T, lower bool) (T, error) {
 	p, q, err := gammaPQ(a, x)
 	return choose(lower, p, q), err
 }
