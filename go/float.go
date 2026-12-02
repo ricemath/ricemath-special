@@ -1,4 +1,4 @@
-// Exact operations Abs, Copysign, Floor, Ceil and Round match libm for both types.
+// Package special: exact operations Abs, Copysign, Floor, Ceil and Round match libm for both types.
 // Sqrt is correctly rounded. The transcendental wrappers use Go math algorithms,
 // not libm; float32 inputs are evaluated in float64 then rounded to float32.
 // Their results agree with Rust within the shared fixture tolerances.
@@ -22,6 +22,7 @@ func fmin[T Float](x, y T) T {
 	}
 	return y
 }
+
 func fmax[T Float](x, y T) T {
 	if x > y {
 		return x
