@@ -105,3 +105,63 @@ func betaInputChecks(t *testing.T, f func(float64, float64, float64) (float64, e
 		check(1, 1, bad, last)
 	}
 }
+
+// Given exchanged shapes, when evaluated at complementary coordinates, tails sum to one.
+func TestBetaIncSymmetry(t *testing.T) {
+	for _, a := range []float64{0.5, 2, 30} {
+		for _, b := range []float64{0.5, 2, 30} {
+			for _, x := range []float64{0.25, 0.5, 0.75} {
+				p, err := BetaInc(a, b, x)
+				require(t, err == nil, err)
+				q, err := BetaInc(b, a, 1-x)
+				require(t, err == nil && close(p+q, 1, 64), a, b, x, p, q, err)
+			}
+		}
+	}
+}
+
+// Given uniform and power distributions, when evaluated, their closed forms agree.
+func TestBetaIncUniformAndPowerDistribution(t *testing.T) {
+	for _, x := range []float64{0, 0.1, 0.25, 0.5, 0.75, 0.9, 1} {
+		y, err := BetaInc(1, 1, x)
+		require(t, err == nil && close(y, x, 16), x, y, err)
+	}
+	for _, a := range []float64{0.5, 3} {
+		for _, x := range []float64{0.1, 0.9} {
+			y, err := BetaInc(a, 1, x)
+			require(t, err == nil && close(y, math.Pow(x, a), 64), a, x, y, err)
+		}
+	}
+}
+
+// Given upper tails, when evaluated directly, symmetry and endpoint identities hold.
+func TestBetaIncCRouteP(t *testing.T) {
+	betaComplementProperties[float64](t)
+	betaComplementProperties[float32](t)
+}
+
+func betaComplementProperties[T Float](t *testing.T) {
+	t.Helper()
+	for _, shapes := range [][2]T{{0.5, 0.5}, {2, 3}, {10, 0.001}, {0.001, 5}, {50, 50}, {200, 10}} {
+		a, b := shapes[0], shapes[1]
+		for _, x := range []T{0.5, 0.25} {
+			q, err := BetaIncC(a, b, x)
+			require(t, err == nil, err)
+			y, err := BetaInc(b, a, 1-x)
+			require(t, err == nil && close(q, y, 64), a, b, x, q, y, err)
+			p, err := BetaInc(a, b, x)
+			require(t, err == nil, err)
+			if p >= 0.25 && q >= 0.25 {
+				require(t, close(p+q, 1, 4), a, b, x, p, q)
+			}
+		}
+		for _, x := range []T{0, 1} {
+			q, err := BetaIncC(a, b, x)
+			require(t, err == nil && q == 1-x, a, b, x, q, err)
+		}
+	}
+	x := T(0.9)
+	tail := 1 - x
+	q, err := BetaIncC(T(1), T(3), x)
+	require(t, err == nil && close(q, tail*tail*tail, 64), q, err)
+}
