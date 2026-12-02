@@ -53,9 +53,15 @@ fn identities<T: Float>() {
             dilog(x).unwrap() + dilog(T::ONE - x).unwrap(),
             sixth - x.ln() * (-x).ln_1p(),
         );
-        close(
-            dilog(x).unwrap() + dilog(-x).unwrap(),
-            dilog(x * x).unwrap() / T::TWO,
+        let positive = dilog(x).unwrap();
+        let negative = dilog(-x).unwrap();
+        let square = dilog(x * x).unwrap() / T::TWO;
+        // Scale the residual by its operands because opposite signs cancel.
+        assert!(
+            (positive + negative - square).abs()
+                <= T::from_f64(64.0)
+                    * T::EPSILON
+                    * (positive.abs() + negative.abs() + square.abs())
         );
     }
 }
