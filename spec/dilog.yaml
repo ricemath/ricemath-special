@@ -1,0 +1,25 @@
+name: dilog
+module: polygamma
+status: implemented
+row: SPECIAL-DILOGARITHM-AND-DIRICHLET-ETA
+functions: [dilog, dirichlet_eta]
+signatures: "pub fn dilog<T: Float>(x: T) -> Result<T, Error>; pub fn dirichlet_eta<T: Float>(s: T) -> Result<T, Error>"
+summary: "Real dilogarithm and Dirichlet eta"
+fixture: ../data/dilog.tsv dilog
+formula: "Li_2 series on |x| <= 1/2, reflection, negative-argument transform and inversion; eta(s) = -expm1((1-s) ln 2) zeta(s), eta(1) = ln 2"
+range_note: "Finite x <= 1 and finite s; overflow is NoValue; negative even eta zeros are exact"
+citations:
+  - source: "Defining series and functional equations; no source text read or code ported"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath polylog(2,x) and altzeta(s), 60 digits, condition-scaled 64 epsilon bounds"
+    test: tests/dilog.rs
+  - route: X
+    what: "scipy.special spence(1-x) and -expm1((1-s) ln 2) zeta(s); eta(1) = ln 2"
+    test: tests/dilog.rs
+  - route: P
+    what: "Li_2 at +/-1, reflection, duplication and exact eta(-2) = 0 for both types"
+    test: tests/dilog.rs
+types: [f32, f64]
