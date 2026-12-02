@@ -25,14 +25,11 @@ func cfx[T Float](x T) (T, error) {
 }
 
 // Erf returns (2/sqrt(pi)) integral from 0 to x of exp(-t*t) dt, dimensionless.
-// Errors: InvalidInputError for nonfinite x; NoConvergenceError after 5000 terms;
-// NoValueError for a nonfinite result.
+// Errors: InvalidInputError (nonfinite x), NoConvergenceError (5000 terms), NoValueError (nonfinite result).
 func Erf[T Float](x T) (T, error) { return erfValue(x, false) }
 
 // Erfc returns 1 - erf(x), dimensionless, preserving small positive tails.
-// Errors: InvalidInputError for nonfinite x; NoConvergenceError after 5000 terms;
-// NoValueError for a nonfinite result.
-// Large positive finite inputs can underflow to zero.
+// Errors: InvalidInputError (nonfinite x), NoConvergenceError (5000 terms), NoValueError (nonfinite result).
 func Erfc[T Float](x T) (T, error) { return erfValue(x, true) }
 
 func erfValue[T Float](x T, complement bool) (T, error) {
