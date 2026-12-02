@@ -5,65 +5,72 @@
 import ctypes
 import struct
 from pathlib import Path
-from unittest import TestCase
 
 import pytest
 import ricemath_special as special
 from ricemath_special._native import ErrorDetail
 
 
+def _equal(actual: object, expected: object) -> None:
+    if actual != expected:
+        pytest.fail(f"{actual!r} != {expected!r}")
+
+
 def test_error_detail() -> None:
     """Given the header layout, the ctypes mirror occupies 208 bytes."""
-    TestCase().assertEqual(ctypes.sizeof(ErrorDetail), 208)
+    _equal(ctypes.sizeof(ErrorDetail), 208)
 
 
 def test_errors() -> None:
     """Given invalid arguments, preserve the code and the core detail."""
     with pytest.raises(special.NoValueError) as pole:
         special.gamma(-3.0)
-    TestCase().assertEqual((pole.value.code, pole.value.position), (2, -1))
+    _equal((pole.value.code, pole.value.position), (2, -1))
     with pytest.raises(special.InvalidInputError) as nan:
         special.gamma(float("nan"))
-    TestCase().assertEqual((nan.value.name, nan.value.reason), ("x", "must be finite"))
+    _equal((nan.value.name, nan.value.reason), ("x", "must be finite"))
     with pytest.raises(special.InvalidInputError) as domain:
         special.erf_inv(2.0)
-    TestCase().assertEqual(domain.value.name, "p")
+    _equal(domain.value.name, "p")
 
 
 # Expected hex captured from the native fixture_results example calling the Rust core.
-@pytest.mark.parametrize(("name", "expected"), [
-    ("gamma", ("400d013fc47eeeeb", "3ffc5bf891b4ef6b")),
-    ("gamma_f32", ("406809fe", "3fe2dfc4")),
-    ("ln_gamma", ("3ff49bbd81c16efc", "3fe250d048e7a1be")),
-    ("ln_gamma_f32", ("3fa4ddec", "3f128682")),
-    ("gamma_sign", ("3ff0000000000000", "3ff0000000000000")),
-    ("gamma_sign_f32", ("3f800000", "3f800000")),
-    ("digamma", ("c010e8e9943cd7c3", "bfff6a897d3214f8")),
-    ("digamma_f32", ("c087474e", "bffb5452")),
-    ("trigamma", ("4031328429d927c7", "4013bd3cc9be45df")),
-    ("trigamma_f32", ("41899422", "409de9e6")),
-    ("erf", ("3fd1af54e232d608", "3fe0a7ef5c18edd2")),
-    ("erf_f32", ("3e8d7aa8", "3f053f7b")),
-    ("erfc", ("3fe728558ee694fc", "3fdeb02147ce245c")),
-    ("erfc_f32", ("3f3942ac", "3ef5810a")),
-    ("erfcx", ("3fe8a6adcda2ea93", "3fe3b3bc3c98b0f3")),
-    ("erfcx_f32", ("3f45356e", "3f1d9de2")),
-    ("dawson", ("3fceb30cb9e6bd00", "3fdb29f73897eab2")),
-    ("dawson_f32", ("3e759868", "3ed94fbb")),
-    ("erf_inv", ("3fccd70681d5ff6e", "3fde861fbb24c00a")),
-    ("erf_inv_f32", ("3e66b833", "3ef430fd")),
-    ("erfc_inv", ("3fde861fbb24c00a", "3fccd70681d5ff6e")),
-    ("erfc_inv_f32", ("3ef430fd", "3e66b833")),
- )
+@pytest.mark.parametrize(
+    ("name", "expected"),
+    [
+        ("gamma", ("400d013fc47eeeeb", "3ffc5bf891b4ef6b")),
+        ("gamma_f32", ("406809fe", "3fe2dfc4")),
+        ("ln_gamma", ("3ff49bbd81c16efc", "3fe250d048e7a1be")),
+        ("ln_gamma_f32", ("3fa4ddec", "3f128682")),
+        ("gamma_sign", ("3ff0000000000000", "3ff0000000000000")),
+        ("gamma_sign_f32", ("3f800000", "3f800000")),
+        ("digamma", ("c010e8e9943cd7c3", "bfff6a897d3214f8")),
+        ("digamma_f32", ("c087474e", "bffb5452")),
+        ("trigamma", ("4031328429d927c7", "4013bd3cc9be45df")),
+        ("trigamma_f32", ("41899422", "409de9e6")),
+        ("erf", ("3fd1af54e232d608", "3fe0a7ef5c18edd2")),
+        ("erf_f32", ("3e8d7aa8", "3f053f7b")),
+        ("erfc", ("3fe728558ee694fc", "3fdeb02147ce245c")),
+        ("erfc_f32", ("3f3942ac", "3ef5810a")),
+        ("erfcx", ("3fe8a6adcda2ea93", "3fe3b3bc3c98b0f3")),
+        ("erfcx_f32", ("3f45356e", "3f1d9de2")),
+        ("dawson", ("3fceb30cb9e6bd00", "3fdb29f73897eab2")),
+        ("dawson_f32", ("3e759868", "3ed94fbb")),
+        ("erf_inv", ("3fccd70681d5ff6e", "3fde861fbb24c00a")),
+        ("erf_inv_f32", ("3e66b833", "3ef430fd")),
+        ("erfc_inv", ("3fde861fbb24c00a", "3fccd70681d5ff6e")),
+        ("erfc_inv_f32", ("3ef430fd", "3e66b833")),
+    ],
+)
 def test_core_bits(name: str, expected: tuple[str, str]) -> None:
     """Given two valid inputs, both precisions return the Rust core bits."""
     packing = ">f" if name.endswith("_f32") else ">d"
     inputs = (0.5, 0.75) if name.startswith("erfc_inv") else (0.25, 0.5)
     for value, bits in zip(inputs, expected, strict=True):
         result = getattr(special, name)(value)
-        TestCase().assertEqual(struct.pack(packing, result).hex(), bits)
+        _equal(struct.pack(packing, result).hex(), bits)
         if name.endswith("_f32"):
-            TestCase().assertEqual(struct.unpack("<f", struct.pack("<f", result))[0], result)
+            _equal(struct.unpack("<f", struct.pack("<f", result))[0], result)
 
 
 def test_documented_output() -> None:
@@ -77,4 +84,4 @@ def test_documented_output() -> None:
     )
     document = (Path(__file__).resolve().parents[2] / "docs" / "c-api.md").read_text()
     for line in lines:
-        TestCase().assertIn(line, document.splitlines())
+        _equal(line in document.splitlines(), True)
