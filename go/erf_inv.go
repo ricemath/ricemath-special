@@ -52,10 +52,12 @@ func newtonSolve[T Float](lo, hi, x T, rising bool, sample func(T) (T, T, error)
 	}
 	return 0, inverseConvergence()
 }
+
 func solveErf[T Float](p T) (T, error) {
 	factor := fromF64[T](2 / math.SqrtPi)
 	return newtonSolve(T(0), T(1), p/factor, true, func(x T) (T, T, error) { e, err := Erf(x); return e - p, factor * exp(-T(x*x)), err })
 }
+
 func solveErfc[T Float](q T) (T, error) {
 	logQ := ln(q)
 	s := sqrt(-logQ)

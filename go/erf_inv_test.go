@@ -10,6 +10,7 @@ func TestErfInvErfcInvLnNormalQuantile(t *testing.T) {
 	testInverses[float64](t)
 	testInverses[float32](t)
 }
+
 func testInverses[T Float](t *testing.T) {
 	t.Helper()
 	for _, c := range []struct {
@@ -72,12 +73,14 @@ func testInverses[T Float](t *testing.T) {
 		}
 	}
 }
+
 func TestErfInvNewton(t *testing.T) {
 	testNewton[float64](t)
 	testNewton[float32](t)
 	root, err := newtonSolve(0., 1., .2, true, func(x float64) (float64, float64, error) { return x - .3, 1e-12, nil })
 	require(t, err == nil && math.Abs(root-.3) <= 4*eps[float64]()*.3, root, err)
 }
+
 func testNewton[T Float](t *testing.T) {
 	t.Helper()
 	root, err := newtonSolve(T(0), T(1), T(.2), true, func(x T) (T, T, error) { return T(x*x) - .25, 2 * x, nil })
