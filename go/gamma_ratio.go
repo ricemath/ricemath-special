@@ -22,6 +22,7 @@ func GammaRatio[T Float](a, b T) (T, error) {
 	}
 	return value(expLnGammaRatio(a, b))
 }
+
 func checkPochhammer[T Float](x, n T) error {
 	if err := checkPositive("x", x); err != nil {
 		return err
@@ -49,6 +50,7 @@ func Pochhammer[T Float](x, n T) (T, error) {
 	}
 	return value(v)
 }
+
 func checkBinomial[T Float](n, k T) error {
 	if err := checkFinite("n", n); err != nil {
 		return err

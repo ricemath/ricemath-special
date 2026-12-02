@@ -19,6 +19,7 @@ func gammaReplay[T Float](t *testing.T) {
 		require(t, r.rows == counts[i][0] && r.errorRows == counts[i][1], r)
 	}
 }
+
 func TestGammaIdentities(t *testing.T) {
 	for _, x := range []float64{1e-8, .1, .3, .5, .9, 1.3, 2.7, 4.4, 9.5, 10.5, 25.25, 60.75, -.3, -7.6} {
 		g := evaluated(t, Gamma[float64], x)
@@ -37,6 +38,7 @@ func TestGammaIdentities(t *testing.T) {
 		f *= float64(n)
 	}
 }
+
 func TestGammaPrecisionAndErrors(t *testing.T) {
 	for _, x := range []float32{.25, 1.5, 3, 7.7, 12, 30, -.5, -3.3} {
 		for _, p := range [][2]float64{{float64(evaluated(t, Gamma[float32], x)), evaluated(t, Gamma[float64], float64(x))}, {float64(evaluated(t, LnGamma[float32], x)), evaluated(t, LnGamma[float64], float64(x))}} {
@@ -60,11 +62,13 @@ func TestGammaPrecisionAndErrors(t *testing.T) {
 	require(t, errors.Is(err, ErrNoValue), err)
 	evaluated(t, LnGamma[float64], 1e300)
 }
+
 func assertInput(t *testing.T, err error, name, reason string) {
 	t.Helper()
 	var input *InvalidInputError
 	require(t, errors.As(err, &input) && input.Name == name && input.Reason == reason, err, name, reason)
 }
+
 func TestGammaInternals(t *testing.T) {
 	for _, n := range []float64{-7, -2, -1, 0, 1, 3, 1e15} {
 		require(t, sinPi(n) == 0 && cosPi(n+.5) == 0, n)

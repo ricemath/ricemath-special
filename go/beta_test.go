@@ -18,12 +18,14 @@ func betaReplay[T Float](t *testing.T) {
 		require(t, r.rows == counts[i] && r.errorRows == 12, r)
 	}
 }
+
 func evaluated2[T Float](t *testing.T, f func(T, T) (T, error), a, b T) T {
 	t.Helper()
 	v, err := f(a, b)
 	require(t, err == nil, a, b, err)
 	return v
 }
+
 func TestBetaProperties(t *testing.T) {
 	for _, a := range []float64{1e-3, .5, 2.5, 30, 1e5} {
 		for _, b := range []float64{1e-3, .5, 2.5, 30, 1e5} {
@@ -44,6 +46,7 @@ func TestBetaProperties(t *testing.T) {
 		}
 	}
 }
+
 func TestBetaGammaRatioInputOrder(t *testing.T) {
 	for _, f := range []func(float64, float64) (float64, error){Beta[float64], LnBeta[float64], GammaRatio[float64]} {
 		for _, bad := range []float64{0, math.Copysign(0, -1), -1, math.NaN(), math.Inf(1), math.Inf(-1)} {
