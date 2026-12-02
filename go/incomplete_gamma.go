@@ -1,5 +1,7 @@
 package special
 
+import "math"
+
 // ExpintEn returns the dimensionless E_n(x) = integral_1^infinity exp(-x*t)/t^n dt.
 // InvalidInputError checks n <= 1000, then finite x >= 0. NoValueError marks
 // poles at x=0 for n<=1 or nonfinite results; NoConvergenceError marks iteration limits.
@@ -12,7 +14,7 @@ func ExpintEn[T Float](n uint32, x T) (T, error) {
 	}
 	if x == 0 {
 		if n <= 1 {
-			return 0, &NoValueError{Reason: "a pole of the function"}
+			return 0, &NoValueError{Reason: "the argument is a pole of the function"}
 		}
 		return 1 / T(n-1), nil
 	}
@@ -61,7 +63,7 @@ func expintSeries[T Float](n uint32, x T) (T, error) {
 		term := power / (index - order)
 		sum += term
 		if abs(term) <= T(epsilon[T]()*abs(sum)) {
-			return T(lead*(psi-ln(x))) - sum, nil
+			return T(lead*(psi-gammaLog(x))) - sum, nil
 		}
 	}
 	return 0, &NoConvergenceError{Reason: "the exponential integral series reached its term limit"}
@@ -102,7 +104,7 @@ func gammaPQ[T Float](a, x T) (T, T, error) {
 	var err error
 	switch {
 	case x >= a+1:
-		pre := exp(T(a*ln(x)) - x - lnGammaCore(a))
+		pre := exp(T(a*gammaLog(x)) - x - lnGammaCore(a))
 		var f T
 		f, err = continuedFraction(x+1-a, func(j uint32) (T, T) {
 			index := T(j)
@@ -131,7 +133,7 @@ func gammaPQ[T Float](a, x T) (T, T, error) {
 }
 
 func gammaPowerSeries[T Float](a, x T) (T, error) {
-	pre := exp(T(a*ln(x)) - x - lnGammaCore(a+1))
+	pre := exp(T(a*gammaLog(x)) - x - lnGammaCore(a+1))
 	s, term := T(1), T(1)
 	for n := 1; n <= 200_000; n++ {
 		term = term * x / (a + T(n))
@@ -144,7 +146,7 @@ func gammaPowerSeries[T Float](a, x T) (T, error) {
 }
 
 func gammaSmallSeries[T Float](a, x T) (T, T, error) {
-	e := T(a*ln(x)) - lnGamma1p(a)
+	e := T(a*gammaLog(x)) - lnGamma1p(a)
 	u := exp(e)
 	r, term := T(0), T(1)
 	for n := 1; n <= 200_000; n++ {
@@ -156,4 +158,13 @@ func gammaSmallSeries[T Float](a, x T) (T, T, error) {
 		}
 	}
 	return 0, 0, &NoConvergenceError{Reason: "the incomplete gamma small-a series reached its term limit"}
+}
+
+// Normalize binary64 subnormals before the platform logarithm.
+func gammaLog[T Float](x T) T {
+	v := float64(x)
+	if v > 0 && v < 0x1p-1022 {
+		return T(math.Log(v*0x1p52) - 52*math.Ln2)
+	}
+	return ln(x)
 }

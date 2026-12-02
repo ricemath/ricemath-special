@@ -46,7 +46,7 @@ func gammaTail(a, x float64, lower bool) (float64, error) {
 
 func gammaResidual(a, x, logTarget float64, lower bool) (float64, error) {
 	v, err := gammaTail(a, x, lower)
-	r := ln(v) - logTarget
+	r := gammaLog(v) - logTarget
 	return choose(lower, r, -r), err
 }
 
@@ -99,7 +99,7 @@ func gammaInvBracket(a, logTarget float64, lower bool, minX float64) (float64, f
 }
 
 func gammaInvSolve(a, target float64, lower bool, minX float64) (float64, error) {
-	logTarget := ln(target)
+	logTarget := gammaLog(target)
 	lo, hi, err := gammaInvBracket(a, logTarget, lower, minX)
 	if err != nil {
 		return 0, err
@@ -107,7 +107,7 @@ func gammaInvSolve(a, target float64, lower bool, minX float64) (float64, error)
 	if lo == hi {
 		return value(lo)
 	}
-	lt, ht := ln(lo), ln(hi)
+	lt, ht := gammaLog(lo), gammaLog(hi)
 	t := (lt + ht) * 0.5
 	lg := lnGammaCore(a)
 	bestX, bestError := exp(t), math.Inf(1)
@@ -117,7 +117,7 @@ func gammaInvSolve(a, target float64, lower bool, minX float64) (float64, error)
 		if e != nil {
 			return 0, e
 		}
-		logV := ln(v)
+		logV := gammaLog(v)
 		r := choose(lower, logV-logTarget, -(logV - logTarget))
 		if abs(r) < bestError {
 			bestError, bestX = abs(r), x

@@ -102,8 +102,12 @@ func TestExpintEnInputEdges(t *testing.T) {
 		x    float64
 		name string
 	}{
-		{1001, math.NaN(), "n"}, {1001, -1, "n"}, {1, -1, "x"}, {1, math.NaN(), "x"},
-		{1, math.Inf(1), "x"}, {1, math.Inf(-1), "x"},
+		{1001, math.NaN(), "n"},
+		{1001, -1, "n"},
+		{1, -1, "x"},
+		{1, math.NaN(), "x"},
+		{1, math.Inf(1), "x"},
+		{1, math.Inf(-1), "x"},
 	} {
 		_, err := ExpintEn(tc.n, tc.x)
 		var input *InvalidInputError
