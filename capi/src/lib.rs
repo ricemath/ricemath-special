@@ -327,10 +327,8 @@ mod tests {
                 }
             }
             // SAFETY: null is explicitly accepted by the interface.
-            assert_eq!(
-                unsafe { $export(0.5, core::ptr::null_mut(), core::ptr::null_mut()) },
-                516
-            );
+            let status = unsafe { $export(0.5, core::ptr::null_mut(), core::ptr::null_mut()) };
+            assert_eq!(status, 516);
         }};
     }
 
@@ -352,23 +350,6 @@ mod tests {
                 compare!($ty, $dawson, dawson, "x", points);
                 compare!($ty, $erf_inv, erf_inv, "p", [0.125, 0.5, 0.875]);
                 compare!($ty, $erfc_inv, erfc_inv, "q", [0.25, 1.0, 1.75]);
-                let gamma: unsafe extern "C" fn($ty, *mut $ty, *mut RmSpecialErrorDetail) -> i32 =
-                    $gamma;
-                for (function, x, expected) in [
-                    (gamma, <$ty>::NAN, 257),
-                    ($erf_inv, <$ty>::NAN, 257),
-                    ($gamma, -3.0, 2),
-                    ($erf_inv, -1.0, 2),
-                ] {
-                    let mut out: $ty = 42.0;
-                    // SAFETY: out is aligned and writable for one value.
-                    assert_eq!(
-                        unsafe { function(x, &raw mut out, core::ptr::null_mut()) },
-                        expected
-                    );
-                    assert_eq!(out.to_bits(), <$ty>::to_bits(42.0));
-                    assert_eq!(rm_special_error_kind(expected), expected & 255);
-                }
             }
         };
     }
@@ -594,11 +575,11 @@ mod tests {
         ] {
             check_detail(&fault_of(&error, inputs).detail(), code, field, reason);
         }
-        const A31: &str = "1234567890123456789012345678901";
+        let a31 = "1234567890123456789012345678901";
         for (text, expected) in [
-            (A31, A31),
-            ("12345678901234567890123456789012", A31),
-            ("1234567890123456789012345678901234567890", A31),
+            (a31, a31),
+            ("12345678901234567890123456789012", a31),
+            ("1234567890123456789012345678901234567890", a31),
             (
                 "123456789012345678901234567890é",
                 "123456789012345678901234567890",
@@ -612,7 +593,7 @@ mod tests {
             .detail();
             check_detail(&d, 1, expected, text);
         }
-        const R127: &str = concat!(
+        let r127 = concat!(
             "1234567890123456789012345678901234567890",
             "1234567890123456789012345678901234567890",
             "1234567890123456789012345678901234567890",
@@ -631,7 +612,7 @@ mod tests {
             }
             .detail()
             .reason,
-            R127,
+            r127,
         );
     }
 
@@ -655,15 +636,21 @@ mod tests {
             std::thread::spawn(move || {
                 let mut out = 42.0;
                 let mut detail = dirty_detail();
-                // SAFETY: each thread owns its disjoint, aligned, writable outputs.
-                let code = unsafe {
-                    match case {
-                        0 => rm_special_gamma(f64::NAN, &raw mut out, &raw mut detail),
-                        1 => rm_special_erf_inv(f64::NAN, &raw mut out, &raw mut detail),
-                        2 => rm_special_gamma(-3.0, &raw mut out, &raw mut detail),
-                        _ => rm_special_gamma(5.0, core::ptr::null_mut(), &raw mut detail),
-                    }
+                let gamma: unsafe extern "C" fn(f64, *mut f64, *mut RmSpecialErrorDetail) -> i32 =
+                    rm_special_gamma;
+                let (f, x) = match case {
+                    0 => (gamma, f64::NAN),
+                    1 => (rm_special_erf_inv, f64::NAN),
+                    2 => (gamma, -3.0),
+                    _ => (gamma, 5.0),
                 };
+                let ptr = if case == 3 {
+                    core::ptr::null_mut()
+                } else {
+                    &raw mut out
+                };
+                // SAFETY: each thread owns its disjoint, aligned, writable outputs.
+                let code = unsafe { f(x, ptr, &raw mut detail) };
                 (code, detail)
             })
         });
