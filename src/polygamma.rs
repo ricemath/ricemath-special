@@ -370,3 +370,82 @@ pub fn zetac<T: Float>(s: T) -> Result<T, Error> {
         value(zeta(s)? - T::ONE)
     }
 }
+
+/// The real dilogarithm `Li_2(x)` for finite `x <= 1`.
+///
+/// # Usage
+/// Use for the dimensionless integral of `-ln(1-x)/x`. Functional equations
+/// reduce the argument to the power series on `|x| <= 1/2`.
+/// # Errors
+/// Returns [`Error::InvalidInput`] for nonfinite `x` or `x > 1`.
+/// # Examples
+/// ```
+/// assert_eq!(ricemath_special::polygamma::dilog(0.0_f64).unwrap(), 0.0);
+/// ```
+/// # See also
+/// [`dirichlet_eta`] and [`zeta`].
+pub fn dilog<T: Float>(x: T) -> Result<T, Error> {
+    check_finite("x", x)?;
+    if x > T::ONE {
+        return Err(Error::InvalidInput {
+            name: "x",
+            reason: "must be at most 1",
+        });
+    }
+    let sixth = T::from_f64(k::PI_SQUARED) / T::from_f64(6.0);
+    if x == T::ONE {
+        return Ok(sixth);
+    }
+    if x < -T::ONE {
+        let log = (-x).ln();
+        return value(-sixth - T::HALF * log * log - dilog(T::ONE / x)?);
+    }
+    if x < -T::HALF {
+        let log = (-x).ln_1p();
+        return value(-dilog(x / (x - T::ONE))? - T::HALF * log * log);
+    }
+    if x > T::HALF {
+        return value(sixth - x.ln() * (-x).ln_1p() - dilog(T::ONE - x)?);
+    }
+    let mut sum = x;
+    let mut power = x;
+    for n in 2_u32..=128 {
+        power = power * x;
+        let index = T::from_f64(f64::from(n));
+        let term = power / (index * index);
+        let next = sum + term;
+        if next == sum {
+            return Ok(sum);
+        }
+        sum = next;
+    }
+    value(sum)
+}
+
+/// The Dirichlet eta function `(1 - 2^(1-s)) zeta(s)` for finite real `s`.
+///
+/// # Usage
+/// Use for alternating power sums and their real analytic continuation.
+/// `exp_m1` preserves the factor near `s = 1`, where the value is `ln(2)`.
+/// # Errors
+/// Returns [`Error::InvalidInput`] for nonfinite `s`, or [`Error::NoValue`]
+/// when the factor or result overflows the selected float type.
+/// # Examples
+/// ```
+/// assert_eq!(ricemath_special::polygamma::dirichlet_eta(0.0_f64).unwrap(), 0.5);
+/// ```
+/// # See also
+/// [`zeta`], [`zetac`] and [`dilog`].
+pub fn dirichlet_eta<T: Float>(s: T) -> Result<T, Error> {
+    check_finite("s", s)?;
+    let log_two = T::TWO.ln();
+    if s == T::ONE {
+        return Ok(log_two);
+    }
+    let z = zeta(s)?;
+    // Preserve trivial zeros even when the exponential factor would overflow.
+    if z == T::ZERO {
+        return Ok(T::ZERO);
+    }
+    value(-((T::ONE - s) * log_two).exp_m1() * z)
+}

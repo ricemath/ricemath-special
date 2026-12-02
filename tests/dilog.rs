@@ -7,10 +7,7 @@ use ricemath_special::{Error, Float};
 fn replay<T: Float>(data: &str) {
     let num = |field: &str| field.parse::<f64>().unwrap();
     let mut lines = data.lines().filter(|l| !l.starts_with('#'));
-    assert_eq!(
-        lines.next().unwrap(),
-        "function\ta1\terror\to\tx\tscale\tk"
-    );
+    assert_eq!(lines.next().unwrap(), "function\ta1\terror\to\tx\tscale\tk");
     for line in lines {
         let fields: Vec<&str> = line.split('\t').collect();
         let [function, a1, error, o, x, scale, k] = fields[..] else {
@@ -52,10 +49,14 @@ fn identities<T: Float>() {
     close(dilog(-T::ONE).unwrap(), -sixth / T::TWO);
     assert_eq!(dirichlet_eta(-T::TWO).unwrap(), T::ZERO);
     for x in [0.01, 0.25, 0.5, 0.75, 0.99].map(T::from_f64) {
-        close(dilog(x).unwrap() + dilog(T::ONE - x).unwrap(),
-              sixth - x.ln() * (-x).ln_1p());
-        close(dilog(x).unwrap() + dilog(-x).unwrap(),
-              dilog(x * x).unwrap() / T::TWO);
+        close(
+            dilog(x).unwrap() + dilog(T::ONE - x).unwrap(),
+            sixth - x.ln() * (-x).ln_1p(),
+        );
+        close(
+            dilog(x).unwrap() + dilog(-x).unwrap(),
+            dilog(x * x).unwrap() / T::TWO,
+        );
     }
 }
 
@@ -68,15 +69,24 @@ fn route_p() {
 #[test]
 fn input_edges() {
     for x in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
-        assert!(matches!(dilog(x), Err(Error::InvalidInput { name: "x", .. })));
-        assert!(matches!(dirichlet_eta(x), Err(Error::InvalidInput { name: "s", .. })));
+        assert!(matches!(
+            dilog(x),
+            Err(Error::InvalidInput { name: "x", .. })
+        ));
+        assert!(matches!(
+            dirichlet_eta(x),
+            Err(Error::InvalidInput { name: "s", .. })
+        ));
     }
     assert!(dilog(-f64::MAX).unwrap().is_finite());
     assert!(dilog(-f32::MAX).unwrap().is_finite());
     assert_eq!(dilog(f64::from_bits(1)).unwrap(), f64::from_bits(1));
     assert_eq!(dirichlet_eta(f64::MAX).unwrap(), 1.0);
     assert_eq!(dirichlet_eta(-1000.0_f64).unwrap(), 0.0);
-    assert!(matches!(dirichlet_eta(-1001.0_f64), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        dirichlet_eta(-1001.0_f64),
+        Err(Error::NoValue { .. })
+    ));
     for s in [1.0 - f64::EPSILON, 1.0 + f64::EPSILON] {
         assert!((dirichlet_eta(s).unwrap() - libm::log(2.0)).abs() < 8.0 * f64::EPSILON);
     }
