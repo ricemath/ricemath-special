@@ -13,32 +13,41 @@ func TestErfInvErfcInvLnNormalQuantile(t *testing.T) {
 
 func testInverses[T Float](t *testing.T) {
 	t.Helper()
+	inv := bind(t, ErfInv[T])
+	cinv := bind(t, ErfcInv[T])
+	erf := bind(t, Erf[T])
+	erfc := bind(t, Erfc[T])
+	quantile := bind(t, NormalQuantile[T])
+	cdf := bind(t, NormalCdf[T])
+	logCDF := bind(t, LnNormalCdf[T])
+	logQuantile := bind(t, LnNormalQuantile[T])
+	upper := bind(t, NormalQuantileUpper[T])
 	assertReplay(t, "erf_inv", ErfInv[T], choose(is32[T](), 26, 32), 7)
 	assertReplay(t, "erfc_inv", ErfcInv[T], choose(is32[T](), 19, 22), 7)
 	replayExtra(t, "normal_quantile", 37, map[string]func(T) (T, error){"normal_quantile": NormalQuantile[T], "normal_quantile_upper": NormalQuantileUpper[T], "ln_normal_quantile": LnNormalQuantile[T]})
-	each(t, []T{-.9, -.3, 1e-10, .2, .5, .99}, func(p T) { require(t, close(evaluated(t, Erf[T], evaluated(t, ErfInv[T], p)), p, 64), p) })
+	each(t, []T{-.9, -.3, 1e-10, .2, .5, .99}, func(p T) { require(t, close(erf(inv(p)), p, 64), p) })
 	each(t, []T{1e-300, 1e-20, .01, .4, 1.3, 1.999}, func(q T) {
 		if q > 0 {
-			require(t, close(evaluated(t, Erfc[T], evaluated(t, ErfcInv[T], q)), q, 64), q)
+			require(t, close(erfc(cinv(q)), q, 64), q)
 		}
 	})
-	each(t, []T{1e-10, .2, .5, .9, .99}, func(p T) { require(t, evaluated(t, ErfInv[T], -p) == -evaluated(t, ErfInv[T], p), p) })
-	each(t, []T{.01, .3}, func(q T) { require(t, close(evaluated(t, ErfcInv[T], 2-q), -evaluated(t, ErfcInv[T], q), 16), q) })
-	require(t, evaluated(t, ErfInv[T], 0) == 0 && evaluated(t, ErfcInv[T], 1) == 0, "zeros")
+	each(t, []T{1e-10, .2, .5, .9, .99}, func(p T) { require(t, inv(-p) == -inv(p), p) })
+	each(t, []T{.01, .3}, func(q T) { require(t, close(cinv(2-q), -cinv(q), 16), q) })
+	require(t, inv(0) == 0 && cinv(1) == 0, "zeros")
 	previous := T(math.Inf(-1))
 	each(t, []T{1e-30, 1e-6, .1, .25, .5, .75, .99}, func(p T) {
-		x := evaluated(t, NormalQuantile[T], p)
+		x := quantile(p)
 		require(t, x > previous, "order")
 		previous = x
-		require(t, close(evaluated(t, NormalCdf[T], x), p, 256), p)
-		require(t, math.Float64bits(float64(evaluated(t, NormalQuantileUpper[T], p))) == math.Float64bits(float64(-x)), "upper symmetry")
+		require(t, close(cdf(x), p, 256), p)
+		require(t, math.Float64bits(float64(upper(p))) == math.Float64bits(float64(-x)), "upper symmetry")
 	})
 	each(t, []T{-1e5, -1000, -100, -1, -.1}, func(y T) {
-		require(t, close(evaluated(t, LnNormalCdf[T], evaluated(t, LnNormalQuantile[T], y)), y, 256), y)
+		require(t, close(logCDF(logQuantile(y)), y, 256), y)
 	})
-	require(t, evaluated(t, NormalQuantile[T], .5) == 0, "median")
+	require(t, quantile(.5) == 0, "median")
 	maximum := fromF64[T](choose(is32[T](), float64(math.MaxFloat32), math.MaxFloat64))
-	require(t, close(evaluated(t, LnNormalQuantile[T], -maximum)/sqrt(maximum), -sqrt(T(2)), 256), "extreme")
+	require(t, close(logQuantile(-maximum)/sqrt(maximum), -sqrt(T(2)), 256), "extreme")
 	for _, c := range []struct {
 		f    func(T) (T, error)
 		name string
