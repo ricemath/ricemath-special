@@ -39,16 +39,16 @@ func testScaledProperties[T Float](t *testing.T) {
 	require(t, series(T(0)) == 0, "series zero")
 	each(t, []T{.25, .5, 1}, func(x T) { require(t, series(-x) == -series(x), "series odd") })
 	require(t, abs(evaluated(t, cfx[T], 40)-fromF64[T](1/math.SqrtPi)/40) < 1e-4, "cfx leading term")
-	for _, x := range []T{0, .1, .5, 1.5, 6, 8} {
+	each(t, []T{0, .1, .5, 1.5, 6, 8}, func(x T) {
 		require(t, evaluated(t, Erfi[T], -x) == -evaluated(t, Erfi[T], x), "erfi odd")
 		near(t, evaluated(t, NormalCdf[T], x)+evaluated(t, NormalCdf[T], -x), T(1), 8)
-	}
-	for _, x := range []T{-40, -1.5, -.3, 0, .49, .5, 1.5, 6, 26} {
+	})
+	each(t, []T{-40, -1.5, -.3, 0, .49, .5, 1.5, 6, 26}, func(x T) {
 		tail := evaluated(t, Erfc[T], x)
 		if float64(tail) >= 1e-300 {
 			near(t, evaluated(t, LnErfc[T], x), ln(tail), 8)
 		}
-	}
+	})
 	z := T(.1)
 	term, sum := z, z
 	for n := 1; n < 12; n++ {

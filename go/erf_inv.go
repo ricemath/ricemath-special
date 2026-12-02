@@ -69,12 +69,10 @@ func solveErfc[T Float](q T) (T, error) {
 	})
 }
 
-// ErfInv returns x such that erf(x) = p, dimensionless.
-// Errors: InvalidInputError (p outside [-1,1] or nonfinite), NoValueError (endpoints), NoConvergenceError (iteration).
+// ErfInv returns x such that erf(x) = p, dimensionless. Errors: InvalidInputError (p outside [-1,1] or nonfinite), NoValueError (endpoints), NoConvergenceError (iteration).
 func ErfInv[T Float](p T) (T, error) { return inverseError(p, false) }
 
-// ErfcInv returns x such that erfc(x) = q, dimensionless.
-// Errors: InvalidInputError (q outside [0,2] or nonfinite), NoValueError (endpoints), NoConvergenceError (iteration).
+// ErfcInv returns x such that erfc(x) = q, dimensionless. Errors: InvalidInputError (q outside [0,2] or nonfinite), NoValueError (endpoints), NoConvergenceError (iteration).
 func ErfcInv[T Float](q T) (T, error) { return inverseError(q, true) }
 
 func inverseError[T Float](p T, complement bool) (T, error) {
@@ -111,8 +109,7 @@ func inverseError[T Float](p T, complement bool) (T, error) {
 	return ErfcInv(1 - p)
 }
 
-// NormalQuantile returns x such that Phi(x) = p, dimensionless.
-// Errors: InvalidInputError (p outside [0,1] or nonfinite), NoValueError (endpoints), NoConvergenceError (iteration).
+// NormalQuantile returns x such that Phi(x) = p, dimensionless. Errors: InvalidInputError (p outside [0,1] or nonfinite), NoValueError (endpoints), NoConvergenceError (iteration).
 func NormalQuantile[T Float](p T) (T, error) {
 	if err := checkRange("p", p, 0, 1); err != nil {
 		return 0, err
@@ -128,8 +125,7 @@ func NormalQuantile[T Float](p T) (T, error) {
 	return checkedValue(sqrt(T(2))*x, err)
 }
 
-// NormalQuantileUpper returns x such that 1 - Phi(x) = q, dimensionless.
-// Errors: InvalidInputError (q outside [0,1] or nonfinite), NoValueError (endpoints), NoConvergenceError (iteration).
+// NormalQuantileUpper returns x such that 1 - Phi(x) = q, dimensionless. Errors: InvalidInputError (q outside [0,1] or nonfinite), NoValueError (endpoints), NoConvergenceError (iteration).
 func NormalQuantileUpper[T Float](q T) (T, error) {
 	if err := checkRange("q", q, 0, 1); err != nil {
 		return 0, err
@@ -138,8 +134,7 @@ func NormalQuantileUpper[T Float](q T) (T, error) {
 	return checkedValue(-x, err)
 }
 
-// LnNormalQuantile returns x such that ln(Phi(x)) = lnP, dimensionless.
-// Errors: InvalidInputError (ln_p positive or nonfinite), NoValueError (zero), NoConvergenceError (iteration).
+// LnNormalQuantile returns x such that ln(Phi(x)) = lnP, dimensionless. Errors: InvalidInputError (ln_p positive or nonfinite), NoValueError (zero), NoConvergenceError (iteration).
 func LnNormalQuantile[T Float](lnP T) (T, error) {
 	maximum := fromF64[T](choose(is32[T](), float64(math.MaxFloat32), math.MaxFloat64))
 	if err := checkRange("ln_p", lnP, -maximum, 0); err != nil {
