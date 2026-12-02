@@ -2,3 +2,4 @@ Implement the authorized ctypes package and one-argument bindings over the exist
 Read the plan and C contract, then begin with failing package tests.
 Keep changes within the named package, gate, and AGENTS paths; preserve generated fixtures.
 Run focused Python checks and the full project gate; record results here.
+Initial package test failed on the missing module as intended. Added ABI declarations, per-call errors, generated wrappers and public stubs; next validate lint and Rust bits.
