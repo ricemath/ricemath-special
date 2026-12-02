@@ -9,7 +9,9 @@ fn replay<T: Float>(data: &str) {
     assert_eq!(lines.next().unwrap(), "function\ta1\terror\to\tx\tscale\tk");
     for line in lines {
         let fields: Vec<_> = line.split('\t').collect();
-        let [function, a, error, o, x, scale, k] = fields[..] else { panic!("bad row {line}") };
+        let [function, a, error, o, x, scale, k] = fields[..] else {
+            panic!("bad row {line}")
+        };
         let a = T::from_f64(num(a));
         let got = match function {
             "normal_quantile" => normal_quantile(a),
@@ -18,7 +20,9 @@ fn replay<T: Float>(data: &str) {
             _ => panic!("unknown function {function}"),
         };
         let passes = match got {
-            Err(Error::InvalidInput { name, .. }) => error.strip_prefix("InvalidInput:") == Some(name),
+            Err(Error::InvalidInput { name, .. }) => {
+                error.strip_prefix("InvalidInput:") == Some(name)
+            }
             Err(Error::NoValue { .. }) => error == "NoValue",
             Ok(y) if error == "-" => {
                 let bound = num(k) * T::EPSILON.to_f64() * num(scale);
@@ -38,14 +42,17 @@ fn oracle_rows() {
 }
 
 fn identities<T: Float>() {
-    let close = |a: T, b: T| assert!((a-b).abs() <= T::from_f64(256.0)*T::EPSILON*b.abs());
+    let close = |a: T, b: T| assert!((a - b).abs() <= T::from_f64(256.0) * T::EPSILON * b.abs());
     let mut previous = -T::INFINITY;
     for p in [1e-30, 1e-6, 0.1, 0.25, 0.5, 0.75, 0.99].map(T::from_f64) {
         let x = normal_quantile(p).unwrap();
         assert!(x > previous);
         previous = x;
         close(normal_cdf(x).unwrap(), p);
-        assert_eq!(normal_quantile_upper(p).unwrap().to_f64().to_bits(), (-x).to_f64().to_bits());
+        assert_eq!(
+            normal_quantile_upper(p).unwrap().to_f64().to_bits(),
+            (-x).to_f64().to_bits()
+        );
     }
     for y in [-1e5, -1000.0, -100.0, -1.0, -0.1].map(T::from_f64) {
         close(ln_normal_cdf(ln_normal_quantile(y).unwrap()).unwrap(), y);

@@ -1,0 +1,22 @@
+name: normal_quantile
+module: erf_inv
+status: implemented
+row: SPECIAL-NORMAL-QUANTILE-AND-LN-QUANTILE
+functions: [normal_quantile, normal_quantile_upper, ln_normal_quantile]
+signatures: "pub fn normal_quantile<T: Float>(p: T) -> Result<T, Error>; pub fn normal_quantile_upper<T: Float>(q: T) -> Result<T, Error>; pub fn ln_normal_quantile<T: Float>(ln_p: T) -> Result<T, Error>"
+summary: "Normal quantiles from lower tails, upper tails and logarithmic probabilities"
+fixture: ../data/normal_quantile.tsv normal_quantile
+formula: "Lower half: -sqrt(2) erfc_inv(2p); upper half: sqrt(2) erf_inv(2p-1); upper tail: -normal_quantile(q); logarithmic tail: bracketed Newton on ln_normal_cdf(x)-ln_p with normal density/CDF derivative"
+range_note: "Finite probabilities in [0,1], endpoints NoValue; finite ln_p <= 0, zero NoValue; invalid inputs name p, q or ln_p"
+citations:
+  - source: "Normal CDF definition and inverse identities; mpmath and scipy reference values only"
+    locator: missing
+    read: none
+validation:
+  - route: O # oracle_rows replays independent 80-digit mpmath roots for both types
+    test: tests/normal_quantile.rs
+  - route: X # oracle_rows compares scipy ndtri and ndtri_exp and named errors
+    test: tests/normal_quantile.rs
+  - route: P # route_p checks CDF/log-CDF inversion, monotonicity and bitwise upper-tail symmetry
+    test: tests/normal_quantile.rs
+types: [f32, f64]
