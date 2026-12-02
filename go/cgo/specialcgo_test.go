@@ -22,9 +22,11 @@ type function[T special.Float] struct {
 func one[T special.Float](f func(T) (T, error)) func([]T) (T, error) {
 	return func(a []T) (T, error) { return f(a[0]) }
 }
+
 func two[T special.Float](f func(T, T) (T, error)) func([]T) (T, error) {
 	return func(a []T) (T, error) { return f(a[0], a[1]) }
 }
+
 func three[T special.Float](f func(T, T, T) (T, error)) func([]T) (T, error) {
 	return func(a []T) (T, error) { return f(a[0], a[1], a[2]) }
 }
@@ -89,6 +91,7 @@ func number(t testing.TB, s string) float64 {
 	}
 	return v
 }
+
 func table(t testing.TB, file string) *fixture.Table {
 	t.Helper()
 	v, err := fixture.Read("../../tests/fixtures/" + file)
@@ -97,6 +100,7 @@ func table(t testing.TB, file string) *fixture.Table {
 	}
 	return v
 }
+
 func arguments[T special.Float](t testing.TB, tab *fixture.Table, row []string, count int) []T {
 	t.Helper()
 	a := make([]T, count)
@@ -105,6 +109,7 @@ func arguments[T special.Float](t testing.TB, tab *fixture.Table, row []string, 
 	}
 	return a
 }
+
 func errorKind(err error) string {
 	switch {
 	case err == nil:
@@ -125,6 +130,7 @@ func TestAgreement(t *testing.T) {
 	agreement(t, "values.tsv", functions(), math.Ldexp(1, -52))
 	agreement(t, "values_f32.tsv", functionsF32(), math.Ldexp(1, -23))
 }
+
 func agreement[T special.Float](t *testing.T, file string, fs []function[T], eps float64) {
 	t.Helper()
 	tab := table(t, file)
@@ -185,6 +191,7 @@ func TestInvalidInput(t *testing.T) {
 	invalidInputs(t, functions())
 	invalidInputs(t, functionsF32())
 }
+
 func invalidInputs[T special.Float](t *testing.T, fs []function[T]) {
 	t.Helper()
 	for _, f := range fs {
