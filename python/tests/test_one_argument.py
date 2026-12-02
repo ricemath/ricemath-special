@@ -3,7 +3,6 @@
 import ctypes
 
 import pytest
-
 import ricemath_special as special
 from ricemath_special._native import ErrorDetail
 

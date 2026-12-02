@@ -38,6 +38,7 @@ def check(code: int, detail: ErrorDetail) -> None:
     """
     if code:
         error = {1: InvalidInputError, 2: NoValueError, 3: NoConvergenceError}.get(
-            LIB.rm_special_error_kind(code), SpecialError
+            LIB.rm_special_error_kind(code),
+            SpecialError,
         )
         raise error(code, detail)
