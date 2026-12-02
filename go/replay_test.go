@@ -43,7 +43,7 @@ func close[T Float](a, b T, k float64) bool {
 	return within(math.Abs(float64(a)-float64(b)), k*eps[T]()*math.Abs(float64(b)))
 }
 
-func finish(t reporter, file string, failures []string) {
+func finish(t reporter, file string, failures failures) {
 	t.Helper()
 	if len(failures) != 0 {
 		t.Errorf("failed rows: %s: %d\n%s", file, len(failures), strings.Join(failures, "\n"))
@@ -92,7 +92,7 @@ func replay[T Float](t reporter, name string, f func([]T) (T, error)) report {
 		panic(err)
 	}
 	r := report{}
-	failures := []string{}
+	failures := failures{}
 	last := make(map[string][2]float64)
 	for _, row := range table.Rows {
 		if row[table.Col("function")] != name {
@@ -104,9 +104,7 @@ func replay[T Float](t reporter, name string, f func([]T) (T, error)) report {
 		got, err := f(args[T](table, row))
 		if want := col("error"); want != "-" {
 			r.errorRows++
-			if !expectedError(want, err) {
-				failures = append(failures, fmt.Sprintf("%s: expected %s, got %g, %v", at, want, got, err))
-			}
+			failures.check(expectedError(want, err), "%s: expected %s, got %g, %v", at, want, got, err)
 			continue
 		}
 		if err != nil {
@@ -115,29 +113,23 @@ func replay[T Float](t reporter, name string, f func([]T) (T, error)) report {
 		}
 		failures = append(failures, checkRoutes[T](&r, col, float64(got), at, last)...)
 	}
-	if r.rows == 0 {
-		failures = append(failures, "no rows of "+name)
-	}
+	failures.check(r.rows > 0, "no rows of %s", name)
 	finish(t, file, failures)
 	return r
 }
 
-func checkRoutes[T Float](r *report, col func(string) string, y float64, at string, last map[string][2]float64) []string {
-	failures := []string{}
+func checkRoutes[T Float](r *report, col func(string) string, y float64, at string, last map[string][2]float64) failures {
+	failures := failures{}
 	o := num(col("o"))
 	unit := eps[T]() * num(col("scale"))
 	bound := num(col("k")) * unit
 	if unit > 0 {
 		r.worst = math.Max(r.worst, math.Abs(y-o)/unit)
 	}
-	if !within(math.Abs(y-o), bound) {
-		failures = append(failures, fmt.Sprintf("%s: route O: got %g, oracle %g, bound %g", at, y, o, bound))
-	}
+	failures.check(within(math.Abs(y-o), bound), "%s: route O: got %g, oracle %g, bound %g", at, y, o, bound)
 	if x, ok := opt(col("x")); ok {
 		r.xRows++
-		if !within(math.Abs(y-x), bound+math.Abs(x-o)) {
-			failures = append(failures, at+": route X")
-		}
+		failures.check(within(math.Abs(y-x), bound+math.Abs(x-o)), "%s: route X", at)
 	}
 	if direction := col("mono"); direction != "-" {
 		if previous, ok := last[col("group")]; ok {
@@ -146,11 +138,17 @@ func checkRoutes[T Float](r *report, col func(string) string, y float64, at stri
 			if direction != "up" {
 				step = previous[0] - y
 			}
-			if !within(-step, 2*math.Max(bound, previous[1])) {
-				failures = append(failures, at+": route P: not "+direction)
-			}
+			failures.check(within(-step, 2*math.Max(bound, previous[1])), "%s: route P: not %s", at, direction)
 		}
 		last[col("group")] = [2]float64{y, bound}
 	}
 	return failures
+}
+
+type failures []string
+
+func (f *failures) check(ok bool, format string, a ...any) {
+	if !ok {
+		*f = append(*f, fmt.Sprintf(format, a...))
+	}
 }
