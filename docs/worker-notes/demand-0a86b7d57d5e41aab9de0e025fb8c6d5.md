@@ -9,3 +9,4 @@ Lint found an unchecked test-order conversion and a dynamic source-read path. Re
 Go lint now reports zero issues without exceptions. Rust workspace tests and validation-report comparison pass; gate continues through no_std and language bindings.
 Final focused race run passes after lint fixes; no Rust property-test ports omitted. Gate has passed no_std, C checks, and is checking WebAssembly and Go.
 Gate passed Rust, no_std, C, WebAssembly, and Python, then staticcheck hit a read-only user cache. Rerunning unchanged gate with writable temporary cache paths.
+Writable caches resolved the gate failure. Staticcheck, golangci-lint, full Go race tests, and benchmarks pass; final cross-platform builds remain.
