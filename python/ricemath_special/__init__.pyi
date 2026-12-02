@@ -1,5 +1,4 @@
-"""Typed public interface for the ctypes package."""
-
+# Copyright (c) 2026 Kevin J. Rice
 from ._errors import InvalidInputError as InvalidInputError
 from ._errors import NoConvergenceError as NoConvergenceError
 from ._errors import NoValueError as NoValueError

@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Kevin J. Rice
 """Translate C return codes without shared error storage."""
 
 from ._native import LIB, ErrorDetail
