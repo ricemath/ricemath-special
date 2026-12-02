@@ -14,3 +14,5 @@ Waiting for the remaining gate checks; focused Go race tests and lint remain gre
 The first gate reached Go lint after passing earlier checks, then stopped because Staticcheck could not write its default cache. Rerunning with temporary writable lint caches; this is an environment correction, with no code or baseline change.
 - 2026-12-02T19:08:04Z launcher: no commit for 60 s; 500 s elapsed. Files changed so far: docs/worker-notes/demand-0a5e7dc487ae45bcadda93a3034b2a23.md, go/beta.go, go/beta_test.go, go/gamma.go, go/gamma_ratio.go, go/gamma_ratio_test.go, go/gamma_test.go.
 The final gate rerun uses writable temporary caches; monitoring its completion without changing the implementation.
+The final gate rerun uses writable temporary caches; monitoring its completion without changing the implementation.
+Finished: tools/gate.sh exited 0 with GATE GREEN after using writable lint caches. All ten Go functions, both-precision fixture replays and all requested Rust property-test ports are present; no ports omitted, no fixtures or existing source files changed.
