@@ -193,3 +193,14 @@ node wasm/js/example.mjs target/wasm/ricemath_special_wasm.wasm
 ```
 
 <!-- expected output of wasm/js/example.mjs -->
+```text
+gamma(4.5) = 11.63172839656745
+lnGamma(100) = 359.1342053695754
+erf(0.5) = 0.5204998778130465
+erfInv(erf(0.5)) = 0.5
+gammaP(2.5, 1.5) = 0.30001416412137244
+betaInc(2.5, 3.5, 0.4) = 0.48690419152611697
+f32.gamma(4.5) = 11.6317282
+gamma(-3): code 2, kindName no_value
+gammaP(2.5, NaN): code 513, kindName invalid_input, position 1, field x, reason must be finite and at least 0
+```
