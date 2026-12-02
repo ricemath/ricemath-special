@@ -6,7 +6,7 @@ import math
 import pathlib
 import platform
 import sys
-from typing import Any
+from typing import Protocol
 
 import numpy as np
 
@@ -62,7 +62,21 @@ def mirror(f: str, s: np.floating, q: np.floating) -> np.floating:
     return result - t(1) if f == "zetac" else result
 
 
-def oracle(f: str, s: object, q: object) -> Any:
+class OracleReal(Protocol):
+    """Numeric operations needed from the dynamically loaded mpmath result."""
+
+    def __abs__(self) -> "OracleReal": ...
+
+    def __float__(self) -> float: ...
+
+    def __lt__(self, other: float) -> bool: ...
+
+    def __gt__(self, other: float) -> bool: ...
+
+    def __add__(self, other: "OracleReal") -> "OracleReal": ...
+
+
+def oracle(f: str, s: object, q: object) -> OracleReal:
     """Evaluate only through mpmath at the active precision."""
     return mp.zeta(s, q) if f == "hurwitz_zeta" else mp.zeta(s) - (f == "zetac")
 
