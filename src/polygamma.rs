@@ -299,17 +299,12 @@ fn zeta_sum<T: Float>(s: T, q: T, pole_distance: T) -> T {
     let z = q + T::from_f64(f64::from(n));
     let power = z.powf(-s);
     sum = sum + (z.powf(T::ONE - s) / pole_distance + T::HALF * power);
-    let mut term = power;
+    let mut term = power * (s / z / T::TWO);
     for (j, b) in (1_u32..=8).zip(k::TRIGAMMA_ASYMPTOTIC) {
-        if j == 1 {
-            term = term * (s / z / T::TWO);
-        } else {
-            term = term
-                * ((s + T::from_f64(f64::from(2 * j - 3))) / z / T::from_f64(f64::from(2 * j - 1)));
-            term = term
-                * ((s + T::from_f64(f64::from(2 * j - 2))) / z / T::from_f64(f64::from(2 * j)));
-        }
         sum = sum + T::from_f64(b) * term;
+        let m = T::from_f64(f64::from(2 * j));
+        term = term * ((s + m - T::ONE) / z / (m + T::ONE));
+        term = term * ((s + m) / z / (m + T::TWO));
     }
     sum
 }

@@ -7,8 +7,10 @@ use ricemath_special::{Error, Float};
 fn replay<T: Float>(data: &str) {
     let num = |field: &str| field.parse::<f64>().unwrap();
     let mut lines = data.lines().filter(|l| !l.starts_with('#'));
-    let header = lines.next().unwrap();
-    assert_eq!(header, "function\ta1\ta2\terror\to\tx\tscale\tk");
+    assert_eq!(
+        lines.next().unwrap(),
+        "function\ta1\ta2\terror\to\tx\tscale\tk"
+    );
     for line in lines {
         let fields: Vec<&str> = line.split('\t').collect();
         let [function, a1, a2, error, o, x, scale, k] = fields[..] else {
@@ -47,17 +49,12 @@ fn identities<T: Float>() {
     close(zeta(T::TWO).unwrap(), T::PI * T::PI / T::from_f64(6.0));
     close(zeta(-T::ONE).unwrap(), -T::ONE / T::from_f64(12.0));
     assert_eq!(zeta(-T::TWO).unwrap(), T::ZERO);
+    let hz = |s, q| hurwitz_zeta(s, q).unwrap();
     for s in [1.1, 2.0, 3.0, 5.0].map(T::from_f64) {
-        close(hurwitz_zeta(s, T::ONE).unwrap(), zeta(s).unwrap());
+        close(hz(s, T::ONE), zeta(s).unwrap());
         for q in [0.125, 0.5, 1.0, 7.5].map(T::from_f64) {
-            close(
-                hurwitz_zeta(s, q).unwrap() - hurwitz_zeta(s, q + T::ONE).unwrap(),
-                q.powf(-s),
-            );
-            close(
-                polygamma(2, q).unwrap(),
-                -T::TWO * hurwitz_zeta(T::from_f64(3.0), q).unwrap(),
-            );
+            close(hz(s, q) - hz(s, q + T::ONE), q.powf(-s));
+            close(polygamma(2, q).unwrap(), -T::TWO * hz(T::from_f64(3.0), q));
         }
     }
 }
@@ -74,17 +71,12 @@ fn input_edges() {
         hurwitz_zeta(0.5, f64::NAN),
         Err(Error::InvalidInput { name: "s", .. })
     ));
-    assert!(matches!(
-        hurwitz_zeta(2.0, f64::from_bits(1)),
-        Err(Error::NoValue { .. })
-    ));
-    assert!(matches!(zeta(-301.0_f64), Err(Error::NoValue { .. })));
+    for result in [hurwitz_zeta(2.0, f64::from_bits(1)), zeta(-301.0_f64)] {
+        assert!(matches!(result, Err(Error::NoValue { .. })));
+    }
     assert_eq!(zeta(-1000.0_f64).unwrap(), 0.0);
     assert!(zetac(100.0_f32).unwrap() > 0.0);
-}
 
-#[test]
-fn finite_extremes() {
     for s in [f64::MAX, 1e10] {
         assert_eq!(zeta(s).unwrap(), 1.0);
         assert_eq!(zetac(s).unwrap(), 0.0);
