@@ -126,7 +126,138 @@ macro_rules! functions {
         const FUNCTIONS: &[&str] = &[$(stringify!($core)),+];
         dispatch!(dispatch_f64, f64, $($core => $f64($($arg),+));+);
         dispatch!(dispatch_f32, f32, $($core => $f32($($arg),+));+);
+        input_checks!(inputs_f64, f64, $($core => $f64($($arg),+));+);
+        input_checks!(inputs_f32, f32, $($core => $f32($($arg),+));+);
     };
+}
+
+fn valid_input(function: &str, argument: &str) -> f64 {
+    match argument {
+        "a" => 2.5,
+        "b" => 3.5,
+        "n" => 2.0,
+        "p" | "q" if function.ends_with("_inv") && function.starts_with("gamma_") => 0.25,
+        "p" if function == "beta_inc_inv" => 0.25,
+        "p" | "q" => 0.5,
+        "x" if function == "beta_inc" => 0.5,
+        _ => 1.5,
+    }
+}
+
+fn check_error_call<T: Bits>(
+    context: &str,
+    expected: RmSpecialErrorDetail,
+    null_out: bool,
+    call: impl Fn(*mut T, *mut RmSpecialErrorDetail) -> i32,
+) -> usize {
+    let marker = T::from_f64(42.0);
+    for with_detail in [true, false] {
+        let mut out = marker;
+        let mut got = detail(7);
+        let output = if null_out {
+            ptr::null_mut()
+        } else {
+            &raw mut out
+        };
+        let pointer = if with_detail {
+            &raw mut got
+        } else {
+            ptr::null_mut()
+        };
+        assert_eq!(call(output, pointer), expected.code, "{context}");
+        assert_eq!(out.bits(), marker.bits(), "{context}: output changed");
+        if with_detail {
+            assert_eq!(got, expected, "{context}: detail");
+            assert_eq!(got.expected_value.to_bits(), 0, "{context}");
+            assert_eq!(got.found_value.to_bits(), 0, "{context}");
+        }
+    }
+    2
+}
+
+fn check_inputs<T: Bits, const N: usize>(
+    function: &str,
+    names: [&str; N],
+    valid: [T; N],
+    evaluate: impl Fn([T; N]) -> Result<T, Error>,
+    call: impl Fn([T; N], *mut T, *mut RmSpecialErrorDetail) -> i32,
+) -> Result<usize, Box<dyn core::error::Error>> {
+    assert!(evaluate(valid).is_ok(), "{function}: valid starting point");
+    let mut calls = 0;
+    for (k, name) in names.iter().enumerate() {
+        for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+            let mut args = valid;
+            *args.get_mut(k).ok_or("missing argument")? = T::from_f64(bad);
+            let error = evaluate(args)
+                .err()
+                .ok_or("nonfinite core input accepted")?;
+            assert!(
+                matches!(error, Error::InvalidInput { name: field, .. } if field == *name),
+                "{function}: argument {k}: {error:?}"
+            );
+            let expected = fault_of(&error, &names).detail();
+            if bad.is_nan() {
+                assert_eq!(
+                    expected.code,
+                    1 + 256 * (i32::try_from(k)? + 1),
+                    "{function}: NaN argument {k}"
+                );
+            }
+            calls += check_error_call(
+                &format!("{function}: {name}={bad}"),
+                expected,
+                false,
+                |out, detail| call(args, out, detail),
+            );
+        }
+    }
+    let mut expected = detail(0);
+    expected.code = 4 + 256 * (i32::try_from(N)? + 1);
+    for (slot, byte) in expected.field.iter_mut().zip(b"out") {
+        *slot = core::ffi::c_char::from_ne_bytes([*byte]);
+    }
+    for (slot, byte) in expected.reason.iter_mut().zip(b"the pointer is null") {
+        *slot = core::ffi::c_char::from_ne_bytes([*byte]);
+    }
+    calls += check_error_call(
+        &format!("{function}: null out"),
+        expected,
+        true,
+        |out, detail| call(valid, out, detail),
+    );
+    Ok(calls)
+}
+
+macro_rules! input_checks {
+    ($name:ident, $ty:ty, $( $core:ident => $export:ident ($($arg:ident),+) );+ $(;)?) => {
+        fn $name() -> Result<usize, Box<dyn core::error::Error>> {
+            let mut calls = 0;
+            $(calls += check_inputs(
+                stringify!($core),
+                [$(stringify!($arg)),+],
+                [$(<$ty as Float>::from_f64(valid_input(stringify!($core), stringify!($arg)))),+],
+                |[$($arg),+]| ricemath_special::$core($($arg),+),
+                |[$($arg),+], out, detail| {
+                    // SAFETY: check_inputs supplies disjoint writable outputs or null pointers.
+                    unsafe { capi::$export($($arg,)+ out, detail) }
+                },
+            )?;)+
+            Ok(calls)
+        }
+    };
+}
+
+#[test]
+fn input_checks_cover_every_argument_and_null_output() -> TestResult {
+    let start = Instant::now();
+    let calls = inputs_f64()? + inputs_f32()?;
+    assert_eq!(calls, 480);
+    writeln!(
+        std::io::stdout(),
+        "Input checks: {calls} calls, {:.3} seconds",
+        start.elapsed().as_secs_f64()
+    )?;
+    Ok(())
 }
 
 functions! {
