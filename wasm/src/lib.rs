@@ -1,9 +1,13 @@
 //! Numbered C ABI calls for all special functions, with no host callbacks.
 //! One instance is for one thread; a Rust panic is a trap. The module allocates its lists.
+#![expect(
+    clippy::cast_possible_truncation,
+    reason = "ABI addresses are wasm32 offsets; native tests do not dereference them"
+)]
+use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
 use ricemath_special::Float;
 use ricemath_special_capi::{RmSpecialErrorDetail, error_code, fault_of};
-use std::cell::RefCell;
 
 /// Function names in the fixture plan order; each name is nul-terminated.
 #[rustfmt::skip]
@@ -42,47 +46,42 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
     if args.len() != names.len() {
         return Err(CallError::BadCall("wrong argument count"));
     }
-    // Slice patterns validate the arity without unchecked indexing.
-    let result = match args {
-        [x] => {
-            let x = T::from_f64(*x);
-            match function {
-                3 => ricemath_special::erfcx::dawson(x),
-                4 => ricemath_special::polygamma::digamma(x),
-                5 => ricemath_special::erf::erf(x),
-                6 => ricemath_special::erf_inv::erf_inv(x),
-                7 => ricemath_special::erf::erfc(x),
-                8 => ricemath_special::erf_inv::erfc_inv(x),
-                9 => ricemath_special::erfcx::erfcx(x),
-                10 => ricemath_special::gamma::gamma(x),
-                16 => ricemath_special::gamma::gamma_sign(x),
-                18 => ricemath_special::gamma::ln_gamma(x),
-                20 => ricemath_special::polygamma::trigamma(x),
-                _ => return Err(CallError::BadCall("wrong argument count")),
-            }
+    let result = match (function, args) {
+        (0, [a, b]) => ricemath_special::beta::beta(T::from_f64(*a), T::from_f64(*b)),
+        (1, [a, b, x]) => ricemath_special::incomplete_beta::beta_inc(
+            T::from_f64(*a),
+            T::from_f64(*b),
+            T::from_f64(*x),
+        ),
+        (2, [a, b, x]) => ricemath_special::beta_inc_inv::beta_inc_inv(
+            T::from_f64(*a),
+            T::from_f64(*b),
+            T::from_f64(*x),
+        ),
+        (3, [a]) => ricemath_special::erfcx::dawson(T::from_f64(*a)),
+        (4, [a]) => ricemath_special::polygamma::digamma(T::from_f64(*a)),
+        (5, [a]) => ricemath_special::erf::erf(T::from_f64(*a)),
+        (6, [a]) => ricemath_special::erf_inv::erf_inv(T::from_f64(*a)),
+        (7, [a]) => ricemath_special::erf::erfc(T::from_f64(*a)),
+        (8, [a]) => ricemath_special::erf_inv::erfc_inv(T::from_f64(*a)),
+        (9, [a]) => ricemath_special::erfcx::erfcx(T::from_f64(*a)),
+        (10, [a]) => ricemath_special::gamma::gamma(T::from_f64(*a)),
+        (11, [a, b]) => {
+            ricemath_special::incomplete_gamma::gamma_p(T::from_f64(*a), T::from_f64(*b))
         }
-        [a, b] => {
-            let (a, b) = (T::from_f64(*a), T::from_f64(*b));
-            match function {
-                0 => ricemath_special::beta::beta(a, b),
-                11 => ricemath_special::incomplete_gamma::gamma_p(a, b),
-                12 => ricemath_special::gamma_inv::gamma_p_inv(a, b),
-                13 => ricemath_special::incomplete_gamma::gamma_q(a, b),
-                14 => ricemath_special::gamma_inv::gamma_q_inv(a, b),
-                15 => ricemath_special::gamma_ratio::gamma_ratio(a, b),
-                17 => ricemath_special::beta::ln_beta(a, b),
-                19 => ricemath_special::gamma_ratio::pochhammer(a, b),
-                _ => return Err(CallError::BadCall("wrong argument count")),
-            }
+        (12, [a, b]) => ricemath_special::gamma_inv::gamma_p_inv(T::from_f64(*a), T::from_f64(*b)),
+        (13, [a, b]) => {
+            ricemath_special::incomplete_gamma::gamma_q(T::from_f64(*a), T::from_f64(*b))
         }
-        [a, b, x] => {
-            let (a, b, x) = (T::from_f64(*a), T::from_f64(*b), T::from_f64(*x));
-            match function {
-                1 => ricemath_special::incomplete_beta::beta_inc(a, b, x),
-                2 => ricemath_special::beta_inc_inv::beta_inc_inv(a, b, x),
-                _ => return Err(CallError::BadCall("wrong argument count")),
-            }
+        (14, [a, b]) => ricemath_special::gamma_inv::gamma_q_inv(T::from_f64(*a), T::from_f64(*b)),
+        (15, [a, b]) => {
+            ricemath_special::gamma_ratio::gamma_ratio(T::from_f64(*a), T::from_f64(*b))
         }
+        (16, [a]) => ricemath_special::gamma::gamma_sign(T::from_f64(*a)),
+        (17, [a, b]) => ricemath_special::beta::ln_beta(T::from_f64(*a), T::from_f64(*b)),
+        (18, [a]) => ricemath_special::gamma::ln_gamma(T::from_f64(*a)),
+        (19, [a, b]) => ricemath_special::gamma_ratio::pochhammer(T::from_f64(*a), T::from_f64(*b)),
+        (20, [a]) => ricemath_special::polygamma::trigamma(T::from_f64(*a)),
         _ => return Err(CallError::BadCall("wrong argument count")),
     }
     .map_err(CallError::Core)?;
@@ -218,66 +217,47 @@ mod tests {
     use super::*;
     use ricemath_special as core_math;
 
-    #[test]
-    fn all_calls_match_core_bits_in_both_precisions() {
-        macro_rules! check {
-            ($id:literal, $f:ident, $($x:expr),+) => {{
-                let args = [$($x),+];
-                let mut out = vec![99.0, 98.0];
-                assert!(call::<f64>($id, &args, &mut out).is_ok());
-                assert_eq!(out.len(), 1);
-                assert_eq!(out.first().map(|v| v.to_bits()),
-                    core_math::$f::<f64>($($x),+).ok().map(f64::to_bits));
-                assert!(call::<f32>($id, &args, &mut out).is_ok());
-                assert_eq!(out.len(), 1);
-                assert_eq!(out.first().map(|v| v.to_bits()),
-                    core_math::$f::<f32>($(<f32 as Float>::from_f64($x)),+)
-                        .ok().map(|v| f64::from(v).to_bits()));
-            }};
-        }
-        check!(0, beta, 0.23123456789, 0.23123456789);
-        check!(0, beta, 0.71456789123, 0.71456789123);
-        check!(1, beta_inc, 0.23123456789, 0.23123456789, 0.23123456789);
-        check!(1, beta_inc, 0.71456789123, 0.71456789123, 0.71456789123);
-        check!(2, beta_inc_inv, 0.23123456789, 0.23123456789, 0.23123456789);
-        check!(2, beta_inc_inv, 0.71456789123, 0.71456789123, 0.71456789123);
-        check!(3, dawson, 0.23123456789);
-        check!(3, dawson, 0.71456789123);
-        check!(4, digamma, 0.23123456789);
-        check!(4, digamma, 0.71456789123);
-        check!(5, erf, 0.23123456789);
-        check!(5, erf, 0.71456789123);
-        check!(6, erf_inv, 0.23123456789);
-        check!(6, erf_inv, 0.71456789123);
-        check!(7, erfc, 0.23123456789);
-        check!(7, erfc, 0.71456789123);
-        check!(8, erfc_inv, 0.23123456789);
-        check!(8, erfc_inv, 0.71456789123);
-        check!(9, erfcx, 0.23123456789);
-        check!(9, erfcx, 0.71456789123);
-        check!(10, gamma, 0.23123456789);
-        check!(10, gamma, 0.71456789123);
-        check!(11, gamma_p, 0.23123456789, 0.23123456789);
-        check!(11, gamma_p, 0.71456789123, 0.71456789123);
-        check!(12, gamma_p_inv, 0.23123456789, 0.23123456789);
-        check!(12, gamma_p_inv, 0.71456789123, 0.71456789123);
-        check!(13, gamma_q, 0.23123456789, 0.23123456789);
-        check!(13, gamma_q, 0.71456789123, 0.71456789123);
-        check!(14, gamma_q_inv, 0.23123456789, 0.23123456789);
-        check!(14, gamma_q_inv, 0.71456789123, 0.71456789123);
-        check!(15, gamma_ratio, 0.23123456789, 0.23123456789);
-        check!(15, gamma_ratio, 0.71456789123, 0.71456789123);
-        check!(16, gamma_sign, 0.23123456789);
-        check!(16, gamma_sign, 0.71456789123);
-        check!(17, ln_beta, 0.23123456789, 0.23123456789);
-        check!(17, ln_beta, 0.71456789123, 0.71456789123);
-        check!(18, ln_gamma, 0.23123456789);
-        check!(18, ln_gamma, 0.71456789123);
-        check!(19, pochhammer, 0.23123456789, 0.23123456789);
-        check!(19, pochhammer, 0.71456789123, 0.71456789123);
-        check!(20, trigamma, 0.23123456789);
-        check!(20, trigamma, 0.71456789123);
+    macro_rules! check {
+        ($id:literal, $f:ident, $($x:ident),+) => {
+            #[test]
+            fn $f() {
+                for value in [0.231_234_567_89, 0.714_567_891_23] {
+                    $(let $x = value;)+
+                    let mut out = vec![99.0, 98.0];
+                    assert!(call::<f64>($id, &[$($x),+], &mut out).is_ok());
+                    assert_eq!(out.len(), 1);
+                    assert_eq!(out.first().map(|v| v.to_bits()),
+                        core_math::$f::<f64>($($x),+).ok().map(f64::to_bits));
+                    assert!(call::<f32>($id, &[$($x),+], &mut out).is_ok());
+                    assert_eq!(out.len(), 1);
+                    assert_eq!(out.first().map(|v| v.to_bits()),
+                        core_math::$f::<f32>($(<f32 as Float>::from_f64($x)),+)
+                            .ok().map(|v| f64::from(v).to_bits()));
+                }
+            }
+        };
     }
+    check!(0, beta, a, b);
+    check!(1, beta_inc, a, b, x);
+    check!(2, beta_inc_inv, a, b, x);
+    check!(3, dawson, a);
+    check!(4, digamma, a);
+    check!(5, erf, a);
+    check!(6, erf_inv, a);
+    check!(7, erfc, a);
+    check!(8, erfc_inv, a);
+    check!(9, erfcx, a);
+    check!(10, gamma, a);
+    check!(11, gamma_p, a, b);
+    check!(12, gamma_p_inv, a, b);
+    check!(13, gamma_q, a, b);
+    check!(14, gamma_q_inv, a, b);
+    check!(15, gamma_ratio, a, b);
+    check!(16, gamma_sign, a);
+    check!(17, ln_beta, a, b);
+    check!(18, ln_gamma, a);
+    check!(19, pochhammer, a, b);
+    check!(20, trigamma, a);
 
     fn set_args(values: &[f64]) {
         let ptr = args_ptr(u32::try_from(values.len()).unwrap_or(0));
@@ -297,17 +277,17 @@ mod tests {
         let Some(e) = e else { return };
         STATE.with(|s| {
             let s = s.borrow();
-            assert!(s.results.is_empty());
+            assert_eq!(s.results.len(), 0);
             assert_eq!(s.detail, fault_of(&e, &["a", "x"]).detail());
             assert_eq!(
                 s.detail.field.first().copied(),
-                Some(c_char::from_ne_bytes([b'x']))
+                Some(c_char::from_ne_bytes(*b"x"))
             );
         });
         set_args(&[-3.0]);
         assert_eq!(run::<f64>(10), 2);
         STATE.with(|s| {
-            assert!(s.borrow().results.is_empty());
+            assert_eq!(s.borrow().results.len(), 0);
             assert_eq!(s.borrow().detail.field, [0; 32]);
         });
         set_args(&[0.5]);
@@ -321,7 +301,7 @@ mod tests {
             assert_eq!(
                 s.borrow().results,
                 vec![f64::from(core_math::gamma(0.5_f32).unwrap_or(0.0))]
-            )
+            );
         });
     }
 
@@ -338,7 +318,7 @@ mod tests {
             assert_eq!(run::<f64>(id), 100);
             STATE.with(|s| {
                 let s = s.borrow();
-                assert!(s.results.is_empty());
+                assert_eq!(s.results.len(), 0);
                 assert_eq!(s.detail.code, 100);
                 assert_eq!(s.detail.field, [0; 32]);
                 let text: Vec<u8> = s
