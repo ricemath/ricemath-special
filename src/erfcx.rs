@@ -3,8 +3,7 @@
 //!
 //! Status: implemented. Row `ERFCX-AND-DAWSON` writes this module and its test file
 //! `tests/erfcx.rs`, and sets `status: implemented` in the spec files named below.
-//! Also provides `erfi`, `ln_erfc`, `normal_cdf` and `ln_normal_cdf`;
-//! their formulas and validation routes are in `spec/erfi_normal.yaml`.
+//! Also provides `erfi`, `ln_erfc`, `normal_cdf` and `ln_normal_cdf` (see `spec/erfi_normal.yaml`).
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes):
