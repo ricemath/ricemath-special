@@ -79,6 +79,7 @@ fn readme_sections_and_example_stay_in_sync() {
             "## Handle errors and choose a float type",
             "## Accuracy and validation",
             "## C library",
+            "## JavaScript and WebAssembly",
             "## Citations and licence",
         ]
     );
