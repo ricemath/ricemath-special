@@ -2,6 +2,7 @@ package special
 
 import (
 	"errors"
+	"io/fs"
 	"math"
 	"os"
 	"strings"
@@ -31,7 +32,7 @@ func betaDataReplay[T Float](t *testing.T, file string, rows int) {
 		"beta_inc_c": BetaIncC[T], "f_cdf": FCdf[T], "f_sf": FSf[T], "binomial_cdf": BinomialCdf[T],
 		"student_t_cdf": func(a, b, _ T) (T, error) { return StudentTCdf(a, b) },
 	}
-	data, err := os.ReadFile("../tests/data/" + file)
+	data, err := fs.ReadFile(os.DirFS("../tests/data"), file)
 	require(t, err == nil, err)
 	r := report{}
 	for _, line := range strings.Split(strings.TrimSpace(string(data)), "\n") {
