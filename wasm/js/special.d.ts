@@ -1,0 +1,62 @@
+export declare const KIND: Readonly<{
+  OK: 0; INVALID_INPUT: 1; NO_VALUE: 2; NO_CONVERGENCE: 3;
+  NULL_POINTER: 4; PANIC: 5; UNKNOWN_ERROR: 6; BAD_CALL: 100;
+}>;
+
+export declare class SpecialError extends Error {
+  name: string;
+  code: number;
+  kind: number;
+  kindName: string;
+  position: number;
+  field: string;
+  reason: string;
+  constructor(code: number, kindName: string, field?: string, reason?: string);
+}
+
+export declare function load(source: BufferSource | WebAssembly.Module): Promise<Special>;
+
+export interface Functions {
+  call(name: string, args: number[]): Float64Array;
+  beta(a: number, b: number): number;
+  betaInc(a: number, b: number, x: number): number;
+  betaIncInv(a: number, b: number, p: number): number;
+  dawson(x: number): number;
+  digamma(x: number): number;
+  erf(x: number): number;
+  erfInv(p: number): number;
+  erfc(x: number): number;
+  erfcInv(q: number): number;
+  erfcx(x: number): number;
+  gamma(x: number): number;
+  gammaP(a: number, x: number): number;
+  gammaPInv(a: number, p: number): number;
+  gammaQ(a: number, x: number): number;
+  gammaQInv(a: number, q: number): number;
+  gammaRatio(a: number, b: number): number;
+  gammaSign(x: number): number;
+  lnBeta(a: number, b: number): number;
+  lnGamma(x: number): number;
+  pochhammer(x: number, n: number): number;
+  trigamma(x: number): number;
+}
+
+export interface Special {
+  version: string;
+  exports: WebAssembly.Exports & {
+    memory: WebAssembly.Memory;
+    rm_special_wasm_args(count: number): number;
+    rm_special_wasm_call(id: number): number;
+    rm_special_wasm_call_f32(id: number): number;
+    rm_special_wasm_result_ptr(): number;
+    rm_special_wasm_result_len(): number;
+    rm_special_wasm_detail_ptr(): number;
+    rm_special_wasm_function_count(): number;
+    rm_special_wasm_function_name(id: number): number;
+    rm_special_wasm_kind_name(code: number): number;
+    rm_special_wasm_version(): number;
+  };
+  functionNames: readonly string[];
+  f64: Functions;
+  f32: Functions;
+}

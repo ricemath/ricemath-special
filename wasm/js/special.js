@@ -1,0 +1,144 @@
+/** Error kinds shared with the module, plus wrapper call errors. */
+export const KIND = Object.freeze({
+  OK: 0, INVALID_INPUT: 1, NO_VALUE: 2, NO_CONVERGENCE: 3,
+  NULL_POINTER: 4, PANIC: 5, UNKNOWN_ERROR: 6, BAD_CALL: 100,
+});
+
+/** A module failure, including its argument and explanation. */
+export class SpecialError extends Error {
+  /** @override */
+  name = "SpecialError";
+
+  /**
+   * @param {number} code Full ABI status code.
+   * @param {string} kindName Text returned by the module.
+   * @param {string} [field] Core argument name.
+   * @param {string} [reason] Explanation of the failure.
+   */
+  constructor(code, kindName, field = "", reason = "") {
+    const detail = [field, reason].filter(Boolean).join(": ");
+    super(`${kindName} (code ${code})${detail ? `: ${detail}` : ""}`);
+    this.code = code;
+    this.kind = code & 255;
+    this.kindName = kindName;
+    this.position = (code >> 8) - 1;
+    this.field = field;
+    this.reason = reason;
+  }
+}
+
+/**
+ * @typedef {WebAssembly.Exports & {
+ *   memory: WebAssembly.Memory,
+ *   rm_special_wasm_args: (count: number) => number,
+ *   rm_special_wasm_call: (id: number) => number,
+ *   rm_special_wasm_call_f32: (id: number) => number,
+ *   rm_special_wasm_result_ptr: () => number,
+ *   rm_special_wasm_result_len: () => number,
+ *   rm_special_wasm_detail_ptr: () => number,
+ *   rm_special_wasm_function_count: () => number,
+ *   rm_special_wasm_function_name: (id: number) => number,
+ *   rm_special_wasm_kind_name: (code: number) => number,
+ *   rm_special_wasm_version: () => number
+ * }} Abi
+ * @typedef {'beta'|'betaInc'|'betaIncInv'|'dawson'|'digamma'|'erf'|'erfInv'|
+ *   'erfc'|'erfcInv'|'erfcx'|'gamma'|'gammaP'|'gammaPInv'|'gammaQ'|'gammaQInv'|
+ *   'gammaRatio'|'gammaSign'|'lnBeta'|'lnGamma'|'pochhammer'|'trigamma'} Member
+ * @typedef {Record<Member, (...args: number[]) => number> & {
+ *   call: (name: string, args: number[]) => Float64Array
+ * }} Functions
+ */
+
+/** @type {ReadonlyArray<readonly [Member, string, number]>} */
+const methods = [
+  ["beta", "beta", 2],
+  ["betaInc", "beta_inc", 3],
+  ["betaIncInv", "beta_inc_inv", 3],
+  ["dawson", "dawson", 1],
+  ["digamma", "digamma", 1],
+  ["erf", "erf", 1],
+  ["erfInv", "erf_inv", 1],
+  ["erfc", "erfc", 1],
+  ["erfcInv", "erfc_inv", 1],
+  ["erfcx", "erfcx", 1],
+  ["gamma", "gamma", 1],
+  ["gammaP", "gamma_p", 2],
+  ["gammaPInv", "gamma_p_inv", 2],
+  ["gammaQ", "gamma_q", 2],
+  ["gammaQInv", "gamma_q_inv", 2],
+  ["gammaRatio", "gamma_ratio", 2],
+  ["gammaSign", "gamma_sign", 1],
+  ["lnBeta", "ln_beta", 2],
+  ["lnGamma", "ln_gamma", 1],
+  ["pochhammer", "pochhammer", 2],
+  ["trigamma", "trigamma", 1],
+];
+
+/**
+ * Instantiate caller-supplied bytes or a compiled module without imports.
+ * @param {BufferSource | WebAssembly.Module} source Module bytes or compiled module.
+ * @returns {Promise<{version: string, exports: Abi, functionNames: readonly string[],
+ *   f64: Functions, f32: Functions}>} A separate module instance and its functions.
+ */
+export async function load(source) {
+  const instance = source instanceof WebAssembly.Module
+    ? await WebAssembly.instantiate(source, {})
+    : (await WebAssembly.instantiate(source, {})).instance;
+  const exports = /** @type {Abi} */ (instance.exports);
+  const decoder = new TextDecoder();
+
+  /** @param {number} address @param {number} [length] @returns {string} */
+  function text(address, length) {
+    const bytes = length === undefined
+      ? new Uint8Array(exports.memory.buffer, address >>> 0)
+      : new Uint8Array(exports.memory.buffer, address >>> 0, length);
+    const end = bytes.indexOf(0);
+    return decoder.decode(end < 0 ? bytes : bytes.subarray(0, end));
+  }
+
+  const count = exports.rm_special_wasm_function_count();
+  const functionNames = Object.freeze(Array.from({ length: count },
+    (_, id) => text(exports.rm_special_wasm_function_name(id))));
+
+  /** @param {number} code @param {string} field @param {string} reason */
+  function failure(code, field, reason) {
+    return new SpecialError(code, text(exports.rm_special_wasm_kind_name(code)), field, reason);
+  }
+
+  /** @param {(id: number) => number} run @returns {Functions} */
+  function functions(run) {
+    /** @param {string} name @param {number[]} args @returns {Float64Array} */
+    function call(name, args) {
+      const id = functionNames.indexOf(name);
+      if (id < 0) throw failure(KIND.BAD_CALL, "", "unknown function name");
+      const address = exports.rm_special_wasm_args(args.length);
+      new Float64Array(exports.memory.buffer, address >>> 0, args.length).set(args);
+      const code = run(id);
+      if (code !== KIND.OK) {
+        const detail = exports.rm_special_wasm_detail_ptr() >>> 0;
+        const field = text(detail + 48, 32);
+        const reason = text(detail + 80, 128);
+        throw failure(code, field, reason);
+      }
+      const length = exports.rm_special_wasm_result_len();
+      const result = exports.rm_special_wasm_result_ptr();
+      return new Float64Array(new Float64Array(exports.memory.buffer, result >>> 0, length));
+    }
+    const result = /** @type {Functions} */ ({ call });
+    for (const [member, name, arity] of methods) {
+      result[member] = (...args) => {
+        if (args.length !== arity) throw failure(KIND.BAD_CALL, "", "wrong argument count");
+        return call(name, args)[0];
+      };
+    }
+    return result;
+  }
+
+  return {
+    version: text(exports.rm_special_wasm_version()),
+    exports,
+    functionNames,
+    f64: functions(exports.rm_special_wasm_call),
+    f32: functions(exports.rm_special_wasm_call_f32),
+  };
+}
