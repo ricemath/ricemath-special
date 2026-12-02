@@ -3,3 +3,4 @@ Write Go tests first and verify they fail before implementation.
 Keep all existing gate steps intact; add only the specified quality rule.
 Run focused Go checks and the complete project gate; record added Go gate time.
 Tests failed as expected without a Go module; implementation and all five Go gate steps are now written. Race tests and lint checks are running.
+Race tests pass. Lint found five issues; fixed error comparisons, branching, test complexity, and documented the two intentional fixture-path reads. Using a writable temporary lint cache for the sandbox.
