@@ -54,14 +54,133 @@ pub fn error_code(e: &Error, inputs: &[&str]) -> i32 {
     kind + offset
 }
 
+/// Caller-owned error details, shared by both floating-point precisions.
+/// Numeric fields are zero unless their corresponding `set` bit is present.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmSpecialErrorDetail {
+    /// The complete C status code, including the argument position.
+    pub code: i32,
+    /// Bits identifying valid numeric fields; always zero in this crate.
+    pub set: u32,
+    /// Expected count, valid only with `RM_SPECIAL_DETAIL_EXPECTED`.
+    pub expected: u64,
+    /// Observed count, valid only with `RM_SPECIAL_DETAIL_FOUND`.
+    pub found: u64,
+    /// Index, valid only with `RM_SPECIAL_DETAIL_INDEX`.
+    pub index: u64,
+    /// Expected value, valid only with `RM_SPECIAL_DETAIL_EXPECTED_VALUE`.
+    pub expected_value: f64,
+    /// Observed value, valid only with `RM_SPECIAL_DETAIL_FOUND_VALUE`.
+    pub found_value: f64,
+    /// Core argument name as nul-terminated UTF-8, or empty.
+    pub field: [c_char; 32],
+    /// Explanation as nul-terminated UTF-8, or empty on success.
+    pub reason: [c_char; 128],
+}
+
+/// The expected count is valid.
+pub const RM_SPECIAL_DETAIL_EXPECTED: u32 = 1;
+/// The observed count is valid.
+pub const RM_SPECIAL_DETAIL_FOUND: u32 = 2;
+/// The index is valid.
+pub const RM_SPECIAL_DETAIL_INDEX: u32 = 4;
+/// The expected value is valid.
+pub const RM_SPECIAL_DETAIL_EXPECTED_VALUE: u32 = 8;
+/// The observed value is valid.
+pub const RM_SPECIAL_DETAIL_FOUND_VALUE: u32 = 16;
+
+/// Compact error carried until the final C boundary write.
+#[derive(Clone, Copy, Debug)]
+pub struct Fault {
+    code: i32,
+    field: &'static str,
+    reason: &'static str,
+}
+
+/// Maps a core error without changing its field name or explanation.
+#[must_use]
+pub fn fault_of(e: &Error, inputs: &[&str]) -> Fault {
+    let (field, reason) = match e {
+        Error::InvalidInput { name, reason } => (*name, *reason),
+        Error::NoValue { reason } | Error::NoConvergence { reason } => ("", *reason),
+        _ => ("", ""),
+    };
+    Fault {
+        code: error_code(e, inputs),
+        field,
+        reason,
+    }
+}
+
+fn text<const N: usize>(s: &str) -> [c_char; N] {
+    let mut buffer = [0; N];
+    let len = s
+        .char_indices()
+        .map(|(i, c)| i + c.len_utf8())
+        .take_while(|&end| end < N)
+        .last()
+        .unwrap_or(0);
+    for (out, byte) in buffer.iter_mut().zip(s.bytes().take(len)) {
+        *out = c_char::from_ne_bytes([byte]);
+    }
+    buffer
+}
+
+impl Fault {
+    /// Expands the error into a zero-padded, caller-owned detail struct.
+    #[must_use]
+    pub fn detail(&self) -> RmSpecialErrorDetail {
+        RmSpecialErrorDetail {
+            code: self.code,
+            set: 0,
+            expected: 0,
+            found: 0,
+            index: 0,
+            expected_value: 0.0,
+            found_value: 0.0,
+            field: text(self.field),
+            reason: text(self.reason),
+        }
+    }
+}
+
+// SAFETY contract: detail is null or aligned and writable for one detail struct.
+unsafe fn finish(result: Result<(), Fault>, detail: *mut RmSpecialErrorDetail) -> i32 {
+    let fault = result.err().unwrap_or(Fault {
+        code: 0,
+        field: "",
+        reason: "",
+    });
+    if !detail.is_null() {
+        // SAFETY: the caller guarantees alignment and writability; no read is needed.
+        unsafe {
+            detail.write(fault.detail());
+        }
+    }
+    fault.code
+}
+
 // SAFETY contract: out must be null or aligned and writable for one T.
-unsafe fn call<T: Copy>(out: *mut T, inputs: &[&str], f: impl FnOnce() -> Result<T, Error>) -> i32 {
+unsafe fn call<T: Copy>(
+    out: *mut T,
+    inputs: &[&str],
+    f: impl FnOnce() -> Result<T, Error>,
+) -> Result<(), Fault> {
     if out.is_null() {
-        return RM_SPECIAL_NULL_POINTER + 256 * (i32::try_from(inputs.len()).unwrap_or(0) + 1);
+        return Err(Fault {
+            code: RM_SPECIAL_NULL_POINTER + 256 * (i32::try_from(inputs.len()).unwrap_or(0) + 1),
+            field: "out",
+            reason: "the pointer is null",
+        });
     }
     #[cfg(feature = "std")]
     let Ok(result) = std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)) else {
-        return RM_SPECIAL_PANIC;
+        return Err(Fault {
+            code: RM_SPECIAL_PANIC,
+            field: "",
+            reason: "the library had an internal error",
+        });
     };
     #[cfg(not(feature = "std"))]
     let result = f();
@@ -71,9 +190,9 @@ unsafe fn call<T: Copy>(out: *mut T, inputs: &[&str], f: impl FnOnce() -> Result
             unsafe {
                 *out = value;
             }
-            RM_SPECIAL_OK
+            Ok(())
         }
-        Err(error) => error_code(&error, inputs),
+        Err(error) => Err(fault_of(&error, inputs)),
     }
 }
 
@@ -101,19 +220,29 @@ macro_rules! f3 {
         ///
         /// # Safety
         /// `out` must be null or aligned and writable for one value.
+        /// `detail` is null, or aligned and valid for a write of one struct,
+        /// and it does not overlap `out`. Overlap is not checked.
+        /// A thread or task uses its own struct for each call in progress.
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $name($($arg: f64,)+ out: *mut f64) -> i32 {
+        pub unsafe extern "C" fn $name($($arg: f64,)+ out: *mut f64, detail: *mut RmSpecialErrorDetail) -> i32 {
             // SAFETY: the caller guarantees the output pointer contract.
-            unsafe { call(out, &[$(stringify!($arg)),+], || $core($($arg),+)) }
+            let result = unsafe { call(out, &[$(stringify!($arg)),+], || $core($($arg),+)) };
+            // SAFETY: the caller guarantees the detail pointer contract.
+            unsafe { finish(result, detail) }
         }
         #[doc = $doc]
         ///
         /// # Safety
         /// `out` must be null or aligned and writable for one value.
+        /// `detail` is null, or aligned and valid for a write of one struct,
+        /// and it does not overlap `out`. Overlap is not checked.
+        /// A thread or task uses its own struct for each call in progress.
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $f32($($arg: f32,)+ out: *mut f32) -> i32 {
+        pub unsafe extern "C" fn $f32($($arg: f32,)+ out: *mut f32, detail: *mut RmSpecialErrorDetail) -> i32 {
             // SAFETY: the caller guarantees the output pointer contract.
-            unsafe { call(out, &[$(stringify!($arg)),+], || $core($($arg),+)) }
+            let result = unsafe { call(out, &[$(stringify!($arg)),+], || $core($($arg),+)) };
+            // SAFETY: the caller guarantees the detail pointer contract.
+            unsafe { finish(result, detail) }
         }
     };
 }
@@ -185,7 +314,7 @@ mod tests {
             for x in $points {
                 let mut out: $ty = 42.0;
                 // SAFETY: out is aligned and writable for one value.
-                let status = unsafe { $export(x, &raw mut out) };
+                let status = unsafe { $export(x, &raw mut out, core::ptr::null_mut()) };
                 match ricemath_special::$core(x) {
                     Ok(value) => {
                         assert_eq!(status, 0);
@@ -198,7 +327,10 @@ mod tests {
                 }
             }
             // SAFETY: null is explicitly accepted by the interface.
-            assert_eq!(unsafe { $export(0.5, core::ptr::null_mut()) }, 516);
+            assert_eq!(
+                unsafe { $export(0.5, core::ptr::null_mut(), core::ptr::null_mut()) },
+                516
+            );
         }};
     }
 
@@ -220,7 +352,8 @@ mod tests {
                 compare!($ty, $dawson, dawson, "x", points);
                 compare!($ty, $erf_inv, erf_inv, "p", [0.125, 0.5, 0.875]);
                 compare!($ty, $erfc_inv, erfc_inv, "q", [0.25, 1.0, 1.75]);
-                let gamma: unsafe extern "C" fn($ty, *mut $ty) -> i32 = $gamma;
+                let gamma: unsafe extern "C" fn($ty, *mut $ty, *mut RmSpecialErrorDetail) -> i32 =
+                    $gamma;
                 for (function, x, expected) in [
                     (gamma, <$ty>::NAN, 257),
                     ($erf_inv, <$ty>::NAN, 257),
@@ -229,7 +362,10 @@ mod tests {
                 ] {
                     let mut out: $ty = 42.0;
                     // SAFETY: out is aligned and writable for one value.
-                    assert_eq!(unsafe { function(x, &raw mut out) }, expected);
+                    assert_eq!(
+                        unsafe { function(x, &raw mut out, core::ptr::null_mut()) },
+                        expected
+                    );
                     assert_eq!(out.to_bits(), <$ty>::to_bits(42.0));
                     assert_eq!(rm_special_error_kind(expected), expected & 255);
                 }
@@ -306,7 +442,10 @@ mod tests {
     fn check_text<const N: usize>(text: &[c_char; N], expected: &str) {
         let bytes = text.map(|c| u8::from_ne_bytes(c.to_ne_bytes()));
         let end = bytes.iter().position(|&b| b == 0).unwrap();
-        assert_eq!(core::str::from_utf8(bytes.get(..end).unwrap()), Ok(expected));
+        assert_eq!(
+            core::str::from_utf8(bytes.get(..end).unwrap()),
+            Ok(expected)
+        );
         assert!(bytes.iter().skip(end).all(|&b| b == 0));
     }
 
@@ -321,8 +460,15 @@ mod tests {
 
     fn dirty_detail() -> RmSpecialErrorDetail {
         RmSpecialErrorDetail {
-            code: 99, set: u32::MAX, expected: 99, found: 99, index: 99,
-            expected_value: 99.0, found_value: 99.0, field: [1; 32], reason: [1; 128],
+            code: 99,
+            set: u32::MAX,
+            expected: 99,
+            found: 99,
+            index: 99,
+            expected_value: 99.0,
+            found_value: 99.0,
+            field: [1; 32],
+            reason: [1; 128],
         }
     }
 
@@ -330,31 +476,65 @@ mod tests {
     fn detail_layout() {
         use core::mem::{offset_of, size_of};
         assert_eq!(size_of::<RmSpecialErrorDetail>(), 208);
-        assert_eq!([
-            offset_of!(RmSpecialErrorDetail, code), offset_of!(RmSpecialErrorDetail, set),
-            offset_of!(RmSpecialErrorDetail, expected), offset_of!(RmSpecialErrorDetail, found),
-            offset_of!(RmSpecialErrorDetail, index), offset_of!(RmSpecialErrorDetail, expected_value),
-            offset_of!(RmSpecialErrorDetail, found_value), offset_of!(RmSpecialErrorDetail, field),
-            offset_of!(RmSpecialErrorDetail, reason),
-        ], [0, 4, 8, 16, 24, 32, 40, 48, 80]);
-        assert_eq!([RM_SPECIAL_DETAIL_EXPECTED, RM_SPECIAL_DETAIL_FOUND, RM_SPECIAL_DETAIL_INDEX,
-            RM_SPECIAL_DETAIL_EXPECTED_VALUE, RM_SPECIAL_DETAIL_FOUND_VALUE], [1, 2, 4, 8, 16]);
+        assert_eq!(
+            [
+                offset_of!(RmSpecialErrorDetail, code),
+                offset_of!(RmSpecialErrorDetail, set),
+                offset_of!(RmSpecialErrorDetail, expected),
+                offset_of!(RmSpecialErrorDetail, found),
+                offset_of!(RmSpecialErrorDetail, index),
+                offset_of!(RmSpecialErrorDetail, expected_value),
+                offset_of!(RmSpecialErrorDetail, found_value),
+                offset_of!(RmSpecialErrorDetail, field),
+                offset_of!(RmSpecialErrorDetail, reason),
+            ],
+            [0, 4, 8, 16, 24, 32, 40, 48, 80]
+        );
+        assert_eq!(
+            [
+                RM_SPECIAL_DETAIL_EXPECTED,
+                RM_SPECIAL_DETAIL_FOUND,
+                RM_SPECIAL_DETAIL_INDEX,
+                RM_SPECIAL_DETAIL_EXPECTED_VALUE,
+                RM_SPECIAL_DETAIL_FOUND_VALUE
+            ],
+            [1, 2, 4, 8, 16]
+        );
     }
 
     macro_rules! detail_calls {
         ($test:ident, $ty:ty, $gamma:ident, $inverse:ident) => {
             #[test]
             fn $test() {
-                let gamma: unsafe extern "C" fn($ty, *mut $ty, *mut RmSpecialErrorDetail) -> i32 = $gamma;
+                let gamma: unsafe extern "C" fn($ty, *mut $ty, *mut RmSpecialErrorDetail) -> i32 =
+                    $gamma;
                 for (f, x, null_out, code, field, reason) in [
                     (gamma, <$ty>::NAN, false, 257, "x", "must be finite"),
-                    ($inverse, <$ty>::NAN, false, 257, "p", "must be finite and inside the domain of the function"),
-                    ($gamma, -3.0, false, 2, "", "the argument is a pole of the function"),
+                    (
+                        $inverse,
+                        <$ty>::NAN,
+                        false,
+                        257,
+                        "p",
+                        "must be finite and inside the domain of the function",
+                    ),
+                    (
+                        $gamma,
+                        -3.0,
+                        false,
+                        2,
+                        "",
+                        "the argument is a pole of the function",
+                    ),
                     ($gamma, 5.0, true, 516, "out", "the pointer is null"),
                 ] {
                     let mut out: $ty = 42.0;
                     let mut detail = dirty_detail();
-                    let ptr = if null_out { core::ptr::null_mut() } else { &raw mut out };
+                    let ptr = if null_out {
+                        core::ptr::null_mut()
+                    } else {
+                        &raw mut out
+                    };
                     // SAFETY: pointers are null or writable, aligned and disjoint.
                     assert_eq!(unsafe { f(x, ptr, &raw mut detail) }, code);
                     assert_eq!(out.to_bits(), <$ty>::to_bits(42.0));
@@ -365,7 +545,10 @@ mod tests {
                     // SAFETY: out and detail are writable, aligned and disjoint.
                     assert_eq!(unsafe { $gamma(5.0, &raw mut out, &raw mut detail) }, 0);
                     check_detail(&detail, 0, "", "");
-                    assert_eq!(out.to_bits(), ricemath_special::gamma::<$ty>(5.0).unwrap().to_bits());
+                    assert_eq!(
+                        out.to_bits(),
+                        ricemath_special::gamma::<$ty>(5.0).unwrap().to_bits()
+                    );
                 }
                 let mut out: $ty = 42.0;
                 let mut detail = core::mem::MaybeUninit::<RmSpecialErrorDetail>::uninit();
@@ -378,14 +561,34 @@ mod tests {
         };
     }
     detail_calls!(f64_details, f64, rm_special_gamma, rm_special_erf_inv);
-    detail_calls!(f32_details, f32, rm_special_gamma_f32, rm_special_erf_inv_f32);
+    detail_calls!(
+        f32_details,
+        f32,
+        rm_special_gamma_f32,
+        rm_special_erf_inv_f32
+    );
 
     #[test]
     fn fault_mapping_and_text_boundaries() {
-        let invalid = Error::InvalidInput { name: "a", reason: "must be finite and greater than 0" };
+        let invalid = Error::InvalidInput {
+            name: "a",
+            reason: "must be finite and greater than 0",
+        };
         for (error, inputs, code, field, reason) in [
-            (invalid, &["a", "x"][..], 257, "a", "must be finite and greater than 0"),
-            (invalid, &["x"][..], 1, "a", "must be finite and greater than 0"),
+            (
+                invalid,
+                &["a", "x"][..],
+                257,
+                "a",
+                "must be finite and greater than 0",
+            ),
+            (
+                invalid,
+                &["x"][..],
+                1,
+                "a",
+                "must be finite and greater than 0",
+            ),
             (Error::NoValue { reason: "r1" }, &[][..], 2, "", "r1"),
             (Error::NoConvergence { reason: "r2" }, &[][..], 3, "", "r2"),
         ] {
@@ -393,17 +596,43 @@ mod tests {
         }
         const A31: &str = "1234567890123456789012345678901";
         for (text, expected) in [
-            (A31, A31), ("12345678901234567890123456789012", A31),
+            (A31, A31),
+            ("12345678901234567890123456789012", A31),
             ("1234567890123456789012345678901234567890", A31),
-            ("123456789012345678901234567890é", "123456789012345678901234567890"),
+            (
+                "123456789012345678901234567890é",
+                "123456789012345678901234567890",
+            ),
         ] {
-            let d = Fault { code: 1, field: text, reason: text }.detail();
+            let d = Fault {
+                code: 1,
+                field: text,
+                reason: text,
+            }
+            .detail();
             check_detail(&d, 1, expected, text);
         }
-        const R127: &str = concat!("1234567890123456789012345678901234567890",
-            "1234567890123456789012345678901234567890", "1234567890123456789012345678901234567890", "1234567");
-        check_text(&Fault { code: 1, field: "", reason: concat!("1234567890123456789012345678901234567890",
-            "1234567890123456789012345678901234567890", "1234567890123456789012345678901234567890", "12345678") }.detail().reason, R127);
+        const R127: &str = concat!(
+            "1234567890123456789012345678901234567890",
+            "1234567890123456789012345678901234567890",
+            "1234567890123456789012345678901234567890",
+            "1234567"
+        );
+        check_text(
+            &Fault {
+                code: 1,
+                field: "",
+                reason: concat!(
+                    "1234567890123456789012345678901234567890",
+                    "1234567890123456789012345678901234567890",
+                    "1234567890123456789012345678901234567890",
+                    "12345678"
+                ),
+            }
+            .detail()
+            .reason,
+            R127,
+        );
     }
 
     #[cfg(feature = "std")]
@@ -422,21 +651,29 @@ mod tests {
     #[cfg(feature = "std")]
     #[test]
     fn concurrent_details_are_independent() {
-        let handles = [0, 1, 2, 3].map(|case| std::thread::spawn(move || {
-            let mut out = 42.0;
-            let mut detail = dirty_detail();
-            // SAFETY: each thread owns its disjoint, aligned, writable outputs.
-            let code = unsafe { match case {
-                0 => rm_special_gamma(f64::NAN, &raw mut out, &raw mut detail),
-                1 => rm_special_erf_inv(f64::NAN, &raw mut out, &raw mut detail),
-                2 => rm_special_gamma(-3.0, &raw mut out, &raw mut detail),
-                _ => rm_special_gamma(5.0, core::ptr::null_mut(), &raw mut detail),
-            } };
-            (code, detail)
-        }));
+        let handles = [0, 1, 2, 3].map(|case| {
+            std::thread::spawn(move || {
+                let mut out = 42.0;
+                let mut detail = dirty_detail();
+                // SAFETY: each thread owns its disjoint, aligned, writable outputs.
+                let code = unsafe {
+                    match case {
+                        0 => rm_special_gamma(f64::NAN, &raw mut out, &raw mut detail),
+                        1 => rm_special_erf_inv(f64::NAN, &raw mut out, &raw mut detail),
+                        2 => rm_special_gamma(-3.0, &raw mut out, &raw mut detail),
+                        _ => rm_special_gamma(5.0, core::ptr::null_mut(), &raw mut detail),
+                    }
+                };
+                (code, detail)
+            })
+        });
         for (handle, (code, field, reason)) in handles.into_iter().zip([
             (257, "x", "must be finite"),
-            (257, "p", "must be finite and inside the domain of the function"),
+            (
+                257,
+                "p",
+                "must be finite and inside the domain of the function",
+            ),
             (2, "", "the argument is a pole of the function"),
             (516, "out", "the pointer is null"),
         ]) {
@@ -445,5 +682,4 @@ mod tests {
             check_detail(&detail, code, field, reason);
         }
     }
-
 }
