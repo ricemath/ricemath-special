@@ -1,0 +1,154 @@
+package special
+
+import (
+	"go/ast"
+	"go/parser"
+	"go/token"
+	"os"
+	"regexp"
+	"strconv"
+	"strings"
+	"testing"
+)
+
+func readGoDocument(t *testing.T) string {
+	t.Helper()
+	data, err := os.ReadFile("../docs/go.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(data)
+}
+
+// Given marked examples, when the document is checked, then code and output match exactly.
+func TestDocsGoHoldsTheExample(t *testing.T) {
+	doc := readGoDocument(t)
+	data, err := os.ReadFile("example_test.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	examples := regexp.MustCompile(`(?ms)^func (Example\w*)\(\) \{\n(.*?)^\}`).FindAllStringSubmatch(string(data), -1)
+	blocks := regexp.MustCompile("(?ms)^```go\n(.*?)^```$").FindAllStringSubmatch(doc, -1)
+	var output strings.Builder
+	marked := 0
+	for _, example := range examples {
+		_, body, ok := strings.Cut(example[2], "// docs:start\n")
+		if !ok {
+			continue
+		}
+		code, _, ok := strings.Cut(body, "// docs:end")
+		if !ok {
+			t.Fatalf("%s: missing docs:end", example[1])
+		}
+		code = unindentExample(code)
+		found := false
+		for _, block := range blocks {
+			if block[1] == code {
+				found = true
+			}
+		}
+		if !found {
+			t.Errorf("docs/go.md: missing exact Go block for %s", example[1])
+		}
+		_, expected, ok := strings.Cut(example[2], "// Output:\n")
+		if !ok {
+			t.Fatalf("%s: missing Output block", example[1])
+		}
+		for _, line := range strings.Split(strings.TrimSpace(expected), "\n") {
+			line = strings.TrimSpace(line)
+			text, ok := strings.CutPrefix(line, "// ")
+			if !ok {
+				t.Fatalf("%s: invalid output line %q", example[1], line)
+			}
+			output.WriteString(text + "\n")
+		}
+		marked++
+	}
+	if marked != 2 {
+		t.Fatalf("got %d marked examples, want 2", marked)
+	}
+	const marker = "<!-- expected output of go/example_test.go -->\n```text\n"
+	before, after, ok := strings.Cut(doc, marker)
+	if !ok {
+		t.Fatal("docs/go.md: missing expected output marker and text block")
+	}
+	actual, _, ok := strings.Cut(after, "```")
+	if !ok {
+		t.Fatal("docs/go.md: unclosed expected output block")
+	}
+	compareDocOutput(t, actual, output.String(), strings.Count(before+marker, "\n")+1)
+}
+
+func unindentExample(code string) string {
+	lines := strings.Split(strings.TrimRight(code, "\t \n"), "\n")
+	for i, line := range lines {
+		lines[i] = strings.TrimPrefix(line, "\t")
+	}
+	return strings.Join(lines, "\n") + "\n"
+}
+
+func compareDocOutput(t *testing.T, actual, expected string, firstLine int) {
+	t.Helper()
+	got, want := strings.Split(actual, "\n"), strings.Split(expected, "\n")
+	for i := 0; i < max(len(got), len(want)); i++ {
+		a, b := "<missing>", "<missing>"
+		if i < len(got) {
+			a = got[i]
+		}
+		if i < len(want) {
+			b = want[i]
+		}
+		if a != b {
+			t.Errorf("docs/go.md:%d: output got %q, want %q", firstLine+i, a, b)
+		}
+	}
+}
+
+// Given the Rust-to-Go coverage map, when the document is checked, then every Go function is named.
+func TestDocsGoNamesEveryFunction(t *testing.T) {
+	doc := readGoDocument(t)
+	file, err := parser.ParseFile(token.NewFileSet(), "polygamma_test.go", nil, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	count := 0
+	for _, decl := range file.Decls {
+		fn, ok := decl.(*ast.FuncDecl)
+		if !ok || fn.Name.Name != "TestEveryRustFunctionHasAGoFunction" {
+			continue
+		}
+		ast.Inspect(fn.Body, func(node ast.Node) bool {
+			pair, ok := node.(*ast.KeyValueExpr)
+			if !ok {
+				return true
+			}
+			value, ok := pair.Value.(*ast.IndexExpr)
+			if !ok {
+				return true
+			}
+			name, ok := value.X.(*ast.Ident)
+			if !ok {
+				return true
+			}
+			count++
+			if !strings.Contains(doc, "`"+name.Name+"`") {
+				t.Errorf("docs/go.md: missing function %s", name.Name)
+			}
+			key, ok := pair.Key.(*ast.BasicLit)
+			if !ok {
+				t.Fatal("function map key is not a literal")
+			}
+			rust, err := strconv.Unquote(key.Value)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !strings.Contains(doc, "| `"+rust+"` | `"+name.Name+"` |") {
+				t.Errorf("docs/go.md: missing mapping %s to %s", rust, name.Name)
+			}
+			return true
+		})
+	}
+	if count != 44 {
+		t.Fatalf("function map has %d entries, want 44", count)
+	}
+}
