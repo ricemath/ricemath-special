@@ -62,12 +62,12 @@ func Dawson[T Float](x T) (T, error) {
 
 // Erfi returns 2 exp(x²) Dawson(x)/sqrt(pi), dimensionless. Errors: InvalidInputError (nonfinite x), NoValueError (overflow).
 func Erfi[T Float](x T) (T, error) {
-	d, err := Dawson(x)
-	if err != nil {
+	if err := checkFinite("x", x); err != nil {
 		return 0, err
 	}
 	h := exp(T(x*x) * .5)
-	return value(T(T(fromF64[T](2/math.SqrtPi)*d)*h) * h)
+	d, err := Dawson(x)
+	return checkedValue(T(T(fromF64[T](2/math.SqrtPi)*d)*h)*h, err)
 }
 
 // LnErfc returns ln(erfc(x)), dimensionless, preserving small tails. Errors: InvalidInputError (NaN or -infinity x), NoValueError (+infinity or overflow), NoConvergenceError (iteration).
