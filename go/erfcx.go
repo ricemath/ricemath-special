@@ -14,8 +14,9 @@ func Erfcx[T Float](x T) (T, error) {
 	if x >= -1 {
 		return value(exp(T(x*x)) * (1 - series(x)))
 	}
+	e := 2 * exp(T(x*x))
 	y, err := cfx(-x)
-	return checkedValue(T(2*exp(T(x*x)))-y, err)
+	return checkedValue(e-y, err)
 }
 
 func checkedValue[T Float](y T, err error) (T, error) {

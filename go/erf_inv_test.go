@@ -17,6 +17,15 @@ func testInverses[T Float](t *testing.T) {
 	assertReplay(t, "erfc_inv", ErfcInv[T], choose(is32[T](), 19, 22), 7)
 	replayExtra(t, "normal_quantile", 37, map[string]func(T) (T, error){"normal_quantile": NormalQuantile[T], "normal_quantile_upper": NormalQuantileUpper[T], "ln_normal_quantile": LnNormalQuantile[T]})
 	each(t, []T{-.9, -.3, 1e-10, .2, .5, .99}, func(p T) { require(t, close(evaluated(t, Erf[T], evaluated(t, ErfInv[T], p)), p, 64), p) })
+	each(t, []T{1e-300, 1e-20, .01, .4, 1.3, 1.999}, func(q T) {
+		if q > 0 {
+			require(t, close(evaluated(t, Erfc[T], evaluated(t, ErfcInv[T], q)), q, 64), q)
+		}
+	})
+	each(t, []T{1e-10, .2, .5, .9, .99}, func(p T) { require(t, evaluated(t, ErfInv[T], -p) == -evaluated(t, ErfInv[T], p), p) })
+	each(t, []T{.01, .3}, func(q T) { require(t, close(evaluated(t, ErfcInv[T], 2-q), -evaluated(t, ErfcInv[T], q), 16), q) })
+	require(t, evaluated(t, ErfInv[T], 0) == 0 && evaluated(t, ErfcInv[T], 1) == 0, "zeros")
+	previous := T(math.Inf(-1))
 	each(t, []T{1e-30, 1e-6, .1, .25, .5, .75, .99}, func(p T) {
 		x := evaluated(t, NormalQuantile[T], p)
 		require(t, x > previous, "order")
