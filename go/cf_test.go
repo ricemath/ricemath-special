@@ -16,8 +16,7 @@ func testContinuedFraction[T Float](t *testing.T) {
 	v, err := continuedFraction(T(1), func(uint32) (T, T) { return 1, 2 }, 100)
 	require(t, err == nil && abs(v-sqrt(T(2))) <= 8*epsilon[T](), v, err)
 	v, err = continuedFraction(T(0), func(uint32) (T, T) { return 1, 1 }, 100)
-	phi := (1 + sqrt(T(5))) / 2
-	require(t, err == nil && abs(v-1/phi) <= 4*epsilon[T](), v, err)
+	require(t, err == nil && abs(v-2/(1+sqrt(T(5)))) <= 4*epsilon[T](), v, err)
 }
 
 func TestTheTermLimitGivesAnError(t *testing.T) {

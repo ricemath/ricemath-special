@@ -10,10 +10,9 @@ func series[T Float](x T) T {
 		added := term / fromF64[T](float64(2*n+1))
 		sum += added
 		if abs(added) <= T(abs(sum)*epsilon[T]())/4 {
-			break
+			return sum * fromF64[T](2/math.SqrtPi)
 		}
 	}
-	return sum * fromF64[T](2/math.SqrtPi)
 }
 
 func cfx[T Float](x T) (T, error) {

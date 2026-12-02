@@ -83,8 +83,7 @@ func replay[T Float](t reporter, name string, f func([]T) (T, error)) report {
 	if err != nil {
 		panic(err)
 	}
-	r := report{}
-	failures := failures{}
+	r, failures := report{}, failures{}
 	last := make(map[string][2]float64)
 	for _, row := range table.Rows {
 		if row[table.Col("function")] != name {
@@ -104,8 +103,7 @@ func replay[T Float](t reporter, name string, f func([]T) (T, error)) report {
 			continue
 		}
 		y := float64(got)
-		o := num(col("o"))
-		unit := eps[T]() * num(col("scale"))
+		o, unit := num(col("o")), eps[T]()*num(col("scale"))
 		bound := num(col("k")) * unit
 		r.worst = fmax(r.worst, choose(unit > 0, math.Abs(y-o)/unit, 0))
 		failures.check(within(math.Abs(y-o), bound), "%s: route O: got %g, oracle %g, bound %g", at, y, o, bound)
