@@ -5,3 +5,4 @@ Run focused Go checks and the complete project gate; record added Go gate time.
 Tests failed as expected without a Go module; implementation and all five Go gate steps are now written. Race tests and lint checks are running.
 Race tests pass. Lint found five issues; fixed error comparisons, branching, test complexity, and documented the two intentional fixture-path reads. Using a writable temporary lint cache for the sandbox.
 All requested linters now pass (0 issues). Verified all five Go steps print SKIPPED without Go and still end GATE GREEN. Measuring the added Go steps, including five cross builds.
+The initial full gate passed existing checks but staticcheck could not write its home cache. Rerunning the complete gate with XDG_CACHE_HOME in /tmp; also verified no-cc and missing-linter shell branches.
