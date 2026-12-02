@@ -32,7 +32,7 @@ replace github.com/ricemath/ricemath-special-rust/go => ../ricemath-special-rust
 Import it as follows:
 
 ```go
-import "github.com/ricemath/ricemath-special-rust/go"
+import special "github.com/ricemath/ricemath-special-rust/go"
 ```
 
 Call `special.Erf(0.5)` for `float64`, or `special.Erf(float32(0.5))` for `float32`.
@@ -147,9 +147,9 @@ product to `T`, preventing an architecture from fusing that product and sum into
 
 From the repository root, `nice -n 10 tools/gate.sh` runs all project checks and ends with
 `GATE GREEN` on success. The Go tests replay `tests/fixtures/values.tsv` and `values_f32.tsv`,
-and the paired float64/float32 tables under `tests/data/` for binomial, scaled error and normal
-functions, exponential integrals, incomplete beta complements and distributions, and polygamma
-and zeta functions. Each numeric replay retains the Rust oracle (O), scipy (X), and property (P)
+and the paired float64/float32 tables under `tests/data/`: `binomial.tsv`, `erfi_normal.tsv`,
+`normal_quantile.tsv`, `expint.tsv`, `beta_inc_c.tsv`, `beta_distributions.tsv`, `dilog.tsv`,
+`zeta.tsv` and `polygamma_n.tsv` (each also has a `_f32.tsv` file). Each numeric replay retains the Rust oracle (O), scipy (X), and property (P)
 bounds where present, including expected errors and monotonicity. Property tests also check
 identities, inverse round trips, endpoints and input precedence.
 
