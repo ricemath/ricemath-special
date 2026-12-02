@@ -21,11 +21,8 @@ func testContinuedFraction[T Float](t *testing.T) {
 }
 
 func TestTheTermLimitGivesAnError(t *testing.T) {
-	for _, c := range []struct {
-		a     float64
-		limit uint32
-	}{{1, 3}, {math.NaN(), 50}, {1, 0}} {
-		_, err := continuedFraction(1.0, func(uint32) (float64, float64) { return c.a, 2 }, c.limit)
+	for _, limit := range []uint32{0, 3, 50} {
+		_, err := continuedFraction(1.0, func(uint32) (float64, float64) { return choose(limit == 50, math.NaN(), 1), 2 }, limit)
 		require(t, errors.Is(err, ErrNoConvergence), err)
 	}
 }

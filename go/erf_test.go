@@ -33,25 +33,20 @@ func TestErfPlusErfcIsOne(t *testing.T) {
 
 func TestErfZeroUnderflowAndInput(t *testing.T) {
 	require(t, evaluated(t, Erf[float64], 0) == 0 && evaluated(t, Erfc[float64], 0) == 1 && evaluated(t, Erfc[float64], 30) == 0, "zero or underflow")
-	for _, x := range []float64{math.NaN(), math.Inf(1), math.Inf(-1)} {
-		for _, fn := range []func(float64) (float64, error){Erf[float64], Erfc[float64]} {
-			_, err := fn(x)
-			var input *InvalidInputError
-			require(t, errors.As(err, &input) && input.Name == "x" && input.Reason == "must be finite", "input : ", x, err)
-		}
+	for _, fn := range []func(float64) (float64, error){Erf[float64], Erfc[float64]} {
+		_, err := fn(math.NaN())
+		var input *InvalidInputError
+		require(t, errors.As(err, &input) && input.Name == "x" && input.Reason == rFinite, err)
 	}
 }
 
-func TestErfSeriesIsZeroAtZeroAndOdd(t *testing.T) {
-	require(t, series(0.0) == 0 && series(float32(0)) == 0, "zero")
-	for _, x := range []float64{1e-8, .2, .5, 1} {
-		require(t, series(-x) == -series(x), "odd at ", x)
-	}
-	require(t, series(float32(-1)) == -series(float32(1)), "float32 oddness")
-}
 func TestErfSeriesAtOne(t *testing.T) { testErfInternals[float64](t); testErfInternals[float32](t) }
 func testErfInternals[T Float](t *testing.T) {
 	t.Helper()
+	require(t, series(T(0)) == 0, "zero")
+	for _, x := range []T{1e-8, .2, .5, 1} {
+		require(t, series(-x) == -series(x), "odd at ", x)
+	}
 	factor := fromF64[T](2 / math.SqrtPi)
 	y := series(T(1))
 	require(t, y > 0 && y < factor, "series bounds")

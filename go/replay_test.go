@@ -18,18 +18,19 @@ type (
 )
 
 func num(field string) float64 {
-	v, ok, err := fixture.Float(field)
-	if err != nil || !ok {
+	v, ok := opt(field)
+	if !ok {
 		panic("bad number: " + field)
 	}
 	return v
 }
 
 func opt(field string) (float64, bool) {
-	if field == "-" {
-		return 0, false
+	v, ok, err := fixture.Float(field)
+	if err != nil {
+		panic(err)
 	}
-	return num(field), true
+	return v, ok
 }
 func within(err, bound float64) bool { return err <= bound }
 func eps[T Float]() float64          { return float64(epsilon[T]()) }
