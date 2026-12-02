@@ -303,10 +303,179 @@ f1!("The inverse error function `erf_inv(p)`, the `x` with `erf(x) = p`.", rm_sp
 #[rustfmt::skip]
 f1!("The inverse complementary error function `erfc_inv(q)`, the `x` with `erfc(x) = q`.", rm_special_erfc_inv, rm_special_erfc_inv_f32, ricemath_special::erfc_inv, q);
 
+#[rustfmt::skip]
+f2!("The beta function `B(a, b) = Gamma(a) Gamma(b) / Gamma(a + b)`.", rm_special_beta, rm_special_beta_f32, ricemath_special::beta, a, b);
+#[rustfmt::skip]
+f2!("The natural logarithm of beta, `ln B(a, b)`.", rm_special_ln_beta, rm_special_ln_beta_f32, ricemath_special::ln_beta, a, b);
+#[rustfmt::skip]
+f2!("The ratio of two gamma values, `Gamma(a) / Gamma(b)`.", rm_special_gamma_ratio, rm_special_gamma_ratio_f32, ricemath_special::gamma_ratio, a, b);
+#[rustfmt::skip]
+f2!("The rising factorial (Pochhammer symbol) `(x)_n`.", rm_special_pochhammer, rm_special_pochhammer_f32, ricemath_special::pochhammer, x, n);
+#[rustfmt::skip]
+f2!("The regularized lower incomplete gamma function `P(a, x)`.", rm_special_gamma_p, rm_special_gamma_p_f32, ricemath_special::gamma_p, a, x);
+#[rustfmt::skip]
+f2!("The regularized upper incomplete gamma function `Q(a, x) = 1 - P(a, x)`.", rm_special_gamma_q, rm_special_gamma_q_f32, ricemath_special::gamma_q, a, x);
+#[rustfmt::skip]
+f2!("The inverse in `x` of `P(a, x)`: `P(a, gamma_p_inv(a, p)) = p`.", rm_special_gamma_p_inv, rm_special_gamma_p_inv_f32, ricemath_special::gamma_p_inv, a, p);
+#[rustfmt::skip]
+f2!("The inverse in `x` of `Q(a, x)`: `Q(a, gamma_q_inv(a, q)) = q`.", rm_special_gamma_q_inv, rm_special_gamma_q_inv_f32, ricemath_special::gamma_q_inv, a, q);
+#[rustfmt::skip]
+f3!("The regularized incomplete beta function `I_x(a, b) = integral_0^x t^(a-1) (1-t)^(b-1) dt / B(a, b)`.", rm_special_beta_inc, rm_special_beta_inc_f32, ricemath_special::beta_inc, a, b, x);
+#[rustfmt::skip]
+f3!("The quantile `x` in `[0, 1]` satisfying `I_x(a, b) = p`.", rm_special_beta_inc_inv, rm_special_beta_inc_inv_f32, ricemath_special::beta_inc_inv, a, b, p);
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use core::ffi::CStr;
+
+    macro_rules! remaining_tests {
+        ($module:ident, $ty:ty;
+         two: $(($two:ident, $core2:ident, $a:literal, $b:literal, $xs:expr, $ys:expr)),+;
+         three: $(($three:ident, $core3:ident, $c:literal)),+;
+         errors: $gp:ident, $bi:ident, $bii:ident, $gpi:ident;
+         all: $(($export:ident, ($($arg:expr),+))),+) => {
+            mod $module {
+                use super::*;
+
+                #[test]
+                fn grids_match_core_bits_and_errors() {
+                    $(for x in $xs {
+                        for y in $ys {
+                            let mut out: $ty = 42.0;
+                            // SAFETY: out is aligned and writable; null detail is allowed.
+                            let status = unsafe { $two(x, y, &raw mut out, core::ptr::null_mut()) };
+                            remaining_tests!(@check $ty, status, out, ricemath_special::$core2::<$ty>(x, y), &[$a, $b]);
+                        }
+                    })+
+                    $(for z in [0.1, 0.5, 0.9] {
+                        let mut out: $ty = 42.0;
+                        // SAFETY: out is aligned and writable; null detail is allowed.
+                        let status = unsafe { $three(2.5, 3.5, z, &raw mut out, core::ptr::null_mut()) };
+                        remaining_tests!(@check $ty, status, out, ricemath_special::$core3::<$ty>(2.5, 3.5, z), &["a", "b", $c]);
+                    })+
+                }
+
+                #[test]
+                fn argument_codes_null_outputs_and_details() {
+                    let mut out: $ty = 42.0;
+                    let mut detail = dirty_detail();
+                    // SAFETY: out and detail are aligned, writable and disjoint; nulls are allowed.
+                    unsafe {
+                        assert_eq!($gp(<$ty>::NAN, 1.5, &raw mut out, core::ptr::null_mut()), 257);
+                        assert_eq!($gp(2.5, <$ty>::NAN, &raw mut out, &raw mut detail), 513);
+                        check_detail(&detail, 513, "x", "must be finite and at least 0");
+                        assert_eq!($gp(2.5, <$ty>::NAN, &raw mut out, core::ptr::null_mut()), 513);
+                        assert_eq!($bi(2.5, 3.5, <$ty>::NAN, &raw mut out, core::ptr::null_mut()), 769);
+                        detail = dirty_detail();
+                        assert_eq!($bii(2.5, 3.5, <$ty>::NAN, &raw mut out, &raw mut detail), 769);
+                        check_detail(&detail, 769, "p", "must be finite and inside the domain of the function");
+                        assert_eq!($bii(2.5, 3.5, <$ty>::NAN, &raw mut out, core::ptr::null_mut()), 769);
+                        assert_eq!($gpi(1e-10, 1.0, &raw mut out, core::ptr::null_mut()), 2);
+                        assert_eq!($gp(2.5, 1.5, core::ptr::null_mut(), core::ptr::null_mut()), 772);
+                        assert_eq!($bi(2.5, 3.5, 0.5, core::ptr::null_mut(), core::ptr::null_mut()), 1028);
+                        // Null output takes precedence over invalid inputs.
+                        assert_eq!($gp(<$ty>::NAN, <$ty>::NAN, core::ptr::null_mut(), core::ptr::null_mut()), 772);
+                        assert_eq!($bi(2.5, 3.5, <$ty>::NAN, core::ptr::null_mut(), core::ptr::null_mut()), 1028);
+                    }
+                    assert_eq!(out.to_bits(), <$ty>::to_bits(42.0));
+                }
+
+                #[test]
+                fn all_21_root_exports_are_callable() {
+                    $(let mut out: $ty = 42.0;
+                    // SAFETY: out is aligned and writable; null detail is allowed.
+                    assert_eq!(unsafe { $export($($arg,)+ &raw mut out, core::ptr::null_mut()) }, 0);)+
+                }
+            }
+        };
+        (@check $ty:ty, $status:ident, $out:ident, $result:expr, $names:expr) => {
+            match $result {
+                Ok(value) => {
+                    assert_eq!($status, 0);
+                    assert_eq!($out.to_bits(), value.to_bits());
+                }
+                Err(error) => {
+                    assert_eq!($status, error_code(&error, $names));
+                    assert_eq!($out.to_bits(), <$ty>::to_bits(42.0));
+                }
+            }
+        };
+    }
+
+    #[rustfmt::skip]
+    remaining_tests!(f64_remaining, f64;
+        two:
+        (rm_special_beta, beta, "a", "b", [0.5, 2.5, 7.25], [0.5, 2.5, 7.25]),
+        (rm_special_ln_beta, ln_beta, "a", "b", [0.5, 2.5, 7.25], [0.5, 2.5, 7.25]),
+        (rm_special_gamma_ratio, gamma_ratio, "a", "b", [0.5, 2.5, 7.25], [0.5, 2.5, 7.25]),
+        (rm_special_pochhammer, pochhammer, "x", "n", [0.5, 2.5, -1.5], [0.5, 3.0]),
+        (rm_special_gamma_p, gamma_p, "a", "x", [0.5, 2.5, 7.25], [0.25, 2.0, 9.0]),
+        (rm_special_gamma_q, gamma_q, "a", "x", [0.5, 2.5, 7.25], [0.25, 2.0, 9.0]),
+        (rm_special_gamma_p_inv, gamma_p_inv, "a", "p", [0.5, 2.5, 7.25], [0.1, 0.5, 0.9]),
+        (rm_special_gamma_q_inv, gamma_q_inv, "a", "q", [0.5, 2.5, 7.25], [0.1, 0.5, 0.9]);
+        three: (rm_special_beta_inc, beta_inc, "x"), (rm_special_beta_inc_inv, beta_inc_inv, "p");
+        errors: rm_special_gamma_p, rm_special_beta_inc, rm_special_beta_inc_inv, rm_special_gamma_p_inv;
+        all:
+        (rm_special_gamma, (0.5)),
+        (rm_special_ln_gamma, (0.5)),
+        (rm_special_gamma_sign, (0.5)),
+        (rm_special_digamma, (0.5)),
+        (rm_special_trigamma, (0.5)),
+        (rm_special_erf, (0.5)),
+        (rm_special_erfc, (0.5)),
+        (rm_special_erfcx, (0.5)),
+        (rm_special_dawson, (0.5)),
+        (rm_special_erf_inv, (0.5)),
+        (rm_special_erfc_inv, (0.5)),
+        (rm_special_beta, (2.5, 0.5)),
+        (rm_special_ln_beta, (2.5, 0.5)),
+        (rm_special_gamma_ratio, (2.5, 0.5)),
+        (rm_special_pochhammer, (2.5, 0.5)),
+        (rm_special_gamma_p, (2.5, 0.5)),
+        (rm_special_gamma_q, (2.5, 0.5)),
+        (rm_special_gamma_p_inv, (2.5, 0.5)),
+        (rm_special_gamma_q_inv, (2.5, 0.5)),
+        (rm_special_beta_inc, (2.5, 3.5, 0.5)),
+        (rm_special_beta_inc_inv, (2.5, 3.5, 0.5))
+    );
+
+    #[rustfmt::skip]
+    remaining_tests!(f32_remaining, f32;
+        two:
+        (rm_special_beta_f32, beta, "a", "b", [0.5, 2.5, 7.25], [0.5, 2.5, 7.25]),
+        (rm_special_ln_beta_f32, ln_beta, "a", "b", [0.5, 2.5, 7.25], [0.5, 2.5, 7.25]),
+        (rm_special_gamma_ratio_f32, gamma_ratio, "a", "b", [0.5, 2.5, 7.25], [0.5, 2.5, 7.25]),
+        (rm_special_pochhammer_f32, pochhammer, "x", "n", [0.5, 2.5, -1.5], [0.5, 3.0]),
+        (rm_special_gamma_p_f32, gamma_p, "a", "x", [0.5, 2.5, 7.25], [0.25, 2.0, 9.0]),
+        (rm_special_gamma_q_f32, gamma_q, "a", "x", [0.5, 2.5, 7.25], [0.25, 2.0, 9.0]),
+        (rm_special_gamma_p_inv_f32, gamma_p_inv, "a", "p", [0.5, 2.5, 7.25], [0.1, 0.5, 0.9]),
+        (rm_special_gamma_q_inv_f32, gamma_q_inv, "a", "q", [0.5, 2.5, 7.25], [0.1, 0.5, 0.9]);
+        three: (rm_special_beta_inc_f32, beta_inc, "x"), (rm_special_beta_inc_inv_f32, beta_inc_inv, "p");
+        errors: rm_special_gamma_p_f32, rm_special_beta_inc_f32, rm_special_beta_inc_inv_f32, rm_special_gamma_p_inv_f32;
+        all:
+        (rm_special_gamma_f32, (0.5)),
+        (rm_special_ln_gamma_f32, (0.5)),
+        (rm_special_gamma_sign_f32, (0.5)),
+        (rm_special_digamma_f32, (0.5)),
+        (rm_special_trigamma_f32, (0.5)),
+        (rm_special_erf_f32, (0.5)),
+        (rm_special_erfc_f32, (0.5)),
+        (rm_special_erfcx_f32, (0.5)),
+        (rm_special_dawson_f32, (0.5)),
+        (rm_special_erf_inv_f32, (0.5)),
+        (rm_special_erfc_inv_f32, (0.5)),
+        (rm_special_beta_f32, (2.5, 0.5)),
+        (rm_special_ln_beta_f32, (2.5, 0.5)),
+        (rm_special_gamma_ratio_f32, (2.5, 0.5)),
+        (rm_special_pochhammer_f32, (2.5, 0.5)),
+        (rm_special_gamma_p_f32, (2.5, 0.5)),
+        (rm_special_gamma_q_f32, (2.5, 0.5)),
+        (rm_special_gamma_p_inv_f32, (2.5, 0.5)),
+        (rm_special_gamma_q_inv_f32, (2.5, 0.5)),
+        (rm_special_beta_inc_f32, (2.5, 3.5, 0.5)),
+        (rm_special_beta_inc_inv_f32, (2.5, 3.5, 0.5))
+    );
 
     macro_rules! compare {
         ($ty:ty, $export:ident, $core:ident, $arg:literal, $points:expr) => {{
