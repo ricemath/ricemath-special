@@ -11,33 +11,6 @@ mp = importlib.import_module("mpmath")
 scipy = importlib.import_module("scipy")
 special = importlib.import_module("scipy.special")
 
-def oracle(name: str, args: list[float]) -> tuple:
-    """Return the probability and a beta-method rounding scale at exact inputs."""
-    a, b, c = map(mp.mpf, args)
-    factor = mp.mpf(1)
-    if name == "student_t_cdf":
-        a, b, x = a / 2, mp.mpf("0.5"), a / (a + b * b)
-        factor = mp.mpf("0.5")
-    elif name in {"f_cdf", "f_sf"}:
-        x = a * c / (a * c + b)
-        a, b = a / 2, b / 2
-    elif a < 0 or a >= b:
-        return mp.mpf(a >= b), mp.mpf(1)
-    else:
-        a, b, x = a + 1, b - a, c
-    lower = mp.betainc(a, b, 0, x, regularized=True)
-    upper = mp.betainc(a, b, x, 1, regularized=True)
-    result = upper if name in {"binomial_cdf", "f_sf"} else lower
-    if name == "student_t_cdf":
-        result = lower / 2 if args[1] <= 0 else 1 - lower / 2
-    scale = abs(result)
-    if 0 < x < 1:
-        terms = abs(a * mp.log(x)) + abs(b * mp.log1p(-x))
-        terms += sum(abs(mp.loggamma(v)) for v in (a, b, a + b))
-        density = mp.exp((a - 1) * mp.log(x) + (b - 1) * mp.log1p(-x) - mp.log(mp.beta(a, b)))
-        scale += factor * (min(lower, upper) * terms + density * min(x, 1 - x))
-    return result, scale
-
 def generate(date: str, dtype: type, suffix: str) -> None:
     """Write route O/X data; fixed k=64 covers beta arithmetic and ratio rounding."""
     cases = [("student_t_cdf", (df, t, 0)) for df, t in
@@ -53,7 +26,31 @@ def generate(date: str, dtype: type, suffix: str) -> None:
                  "binomial_cdf": lambda a, b, c: special.bdtr(int(a), int(b), c)}
     for name, args in cases:
         rounded = [float(dtype(v)) for v in args]
-        result, scale = oracle(name, rounded)
+        a, b, _c = rounded
+        if name == "binomial_cdf" and (a < 0 or a >= b):
+            result, scale = mp.mpf(a >= b), mp.mpf(1)
+        else:
+            a, b, c = map(mp.mpf, rounded)
+            factor = mp.mpf(1)
+            if name == "student_t_cdf":
+                a, b, x = a / 2, mp.mpf("0.5"), a / (a + b * b)
+                factor = mp.mpf("0.5")
+            elif name in {"f_cdf", "f_sf"}:
+                x = a * c / (a * c + b)
+                a, b = a / 2, b / 2
+            else:
+                a, b, x = a + 1, b - a, c
+            lower = mp.betainc(a, b, 0, x, regularized=True)
+            upper = mp.betainc(a, b, x, 1, regularized=True)
+            result = upper if name in {"binomial_cdf", "f_sf"} else lower
+            if name == "student_t_cdf":
+                result = lower / 2 if rounded[1] <= 0 else 1 - lower / 2
+            scale = abs(result)
+            if 0 < x < 1:
+                terms = abs(a * mp.log(x)) + abs(b * mp.log1p(-x))
+                terms += sum(abs(mp.loggamma(v)) for v in (a, b, a + b))
+                density = mp.exp((a - 1) * mp.log(x) + (b - 1) * mp.log1p(-x) - mp.log(mp.beta(a, b)))
+                scale += factor * (min(lower, upper) * terms + density * min(x, 1 - x))
         a, b, _c = rounded
         ref = (float(a >= b) if name == "binomial_cdf" and (a < 0 or a >= b)
                else float(reference[name](*rounded)))
