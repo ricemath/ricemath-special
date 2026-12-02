@@ -15,11 +15,8 @@ func newtonSolve[T Float](lo, hi, x T, rising bool, sample func(T) (T, T, error)
 			return 0, inverseConvergence()
 		}
 		y, yp, err := sample(x)
-		if err != nil {
-			return 0, err
-		}
-		if y == 0 {
-			return value(x)
+		if err != nil || y == 0 {
+			return checkedValue(x, err)
 		}
 		next := T(math.NaN())
 		if isFinite(y) {
@@ -34,10 +31,7 @@ func newtonSolve[T Float](lo, hi, x T, rising bool, sample func(T) (T, T, error)
 		if !isFinite(next) {
 			next = (lo + hi) * .5
 			if next <= lo || next >= hi {
-				if isFinite(y) {
-					return value(x)
-				}
-				return 0, inverseConvergence()
+				return checkedValue(x, choose(isFinite(y), nil, inverseConvergence()))
 			}
 		}
 		delta := abs(next - x)
@@ -90,10 +84,7 @@ func inverseError[T Float](p T, complement bool) (T, error) {
 		return value(T(0))
 	}
 	if (complement && p > 1) || (!complement && p < 0) {
-		reflected := -p
-		if complement {
-			reflected = 2 - p
-		}
+		reflected := choose(complement, 2-p, -p)
 		x, err := inverseError(reflected, complement)
 		return checkedValue(-x, err)
 	}

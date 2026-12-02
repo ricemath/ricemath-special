@@ -25,11 +25,11 @@ func testScaled[T Float](t *testing.T) {
 	var overflow *NoValueError
 	require(t, errors.As(err, &overflow), err)
 	for _, f := range []func(T) (T, error){Erfcx[T], Dawson[T]} {
-		for _, v := range []float64{math.NaN(), math.Inf(1), math.Inf(-1)} {
-			_, err = f(T(v))
+		each(t, []T{T(math.NaN()), T(math.Inf(1)), T(math.Inf(-1))}, func(x T) {
+			_, err := f(x)
 			var input *InvalidInputError
 			require(t, errors.As(err, &input) && input.Name == "x" && input.Reason == rFinite, err)
-		}
+		})
 	}
 	testScaledProperties[T](t)
 }
@@ -69,7 +69,6 @@ func TestDawsonDerivative(t *testing.T) {
 }
 
 func near[T Float](t *testing.T, a, b T, k float64) {
-	t.Helper()
 	require(t, abs(a-b) <= T(k)*epsilon[T]()*fmax(abs(b), 1), a, b)
 }
 
