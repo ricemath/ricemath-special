@@ -5,7 +5,7 @@ use ricemath_special::{Error, Float};
 use ricemath_special_capi::{self as capi, RmSpecialErrorDetail, error_code, fault_of};
 use std::{collections::BTreeMap, io::Write, time::Instant};
 
-type TestResult = Result<(), Box<dyn std::error::Error>>;
+type TestResult = Result<(), Box<dyn core::error::Error>>;
 
 trait Bits: Float {
     fn bits(self) -> u64;
@@ -139,8 +139,8 @@ functions! {
     erf => rm_special_erf, rm_special_erf_f32(x);
     erfc => rm_special_erfc, rm_special_erfc_f32(x);
     erfcx => rm_special_erfcx, rm_special_erfcx_f32(x);
-    erf_inv => rm_special_erf_inv, rm_special_erf_inv_f32(y);
-    erfc_inv => rm_special_erfc_inv, rm_special_erfc_inv_f32(y);
+    erf_inv => rm_special_erf_inv, rm_special_erf_inv_f32(p);
+    erfc_inv => rm_special_erfc_inv, rm_special_erfc_inv_f32(q);
     dawson => rm_special_dawson, rm_special_dawson_f32(x);
     gamma_p => rm_special_gamma_p, rm_special_gamma_p_f32(a, x);
     gamma_q => rm_special_gamma_q, rm_special_gamma_q_f32(a, x);
