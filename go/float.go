@@ -47,7 +47,7 @@ func checkInput(n string, valid bool, reason string) error {
 	if valid {
 		return nil
 	}
-	return &InvalidInputError{Name: name, Reason: reason}
+	return &InvalidInputError{Name: n, Reason: reason}
 }
 
 func value[T Float](v T) (T, error) {
