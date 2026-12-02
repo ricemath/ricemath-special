@@ -15,8 +15,7 @@ var trigammaAsymptotic = [...]float64{
 	0.075_757_575_757_575_76, -0.253_113_553_113_553_1, 1.166_666_666_666_666_7, -7.092_156_862_745_098,
 }
 
-// Digamma returns psi(x) = d ln Gamma(x)/dx, dimensionless.
-// InvalidInputError names nonfinite x; NoValueError reports poles or overflow.
+// Digamma returns psi(x) = d ln Gamma(x)/dx, dimensionless. InvalidInputError names nonfinite x; NoValueError reports poles or overflow.
 func Digamma[T Float](x T) (T, error) { return gammaResult(x, digammaCore[T]) }
 
 func digammaCore[T Float](x T) T {
@@ -34,8 +33,7 @@ func digammaCore[T Float](x T) T {
 	return asym - s
 }
 
-// Trigamma returns psi'(x) = d² ln Gamma(x)/dx², dimensionless.
-// InvalidInputError names nonfinite x; NoValueError reports poles or overflow.
+// Trigamma returns psi'(x) = d² ln Gamma(x)/dx², dimensionless. InvalidInputError names nonfinite x; NoValueError reports poles or overflow.
 func Trigamma[T Float](x T) (T, error) { return gammaResult(x, trigammaCore[T]) }
 
 func trigammaCore[T Float](x T) T {
@@ -55,9 +53,7 @@ func trigammaCore[T Float](x T) T {
 	return asym + s
 }
 
-// Polygamma returns the order n derivative of psi(x), dimensionless, for n <= 64.
-// Orders 0 and 1 delegate to Digamma and Trigamma. InvalidInputError names n
-// before x; higher orders require positive x. NoValueError reports poles or overflow.
+// Polygamma returns the order n derivative of psi(x), dimensionless, for n <= 64. Orders 0 and 1 delegate to Digamma and Trigamma. InvalidInputError names n before x; higher orders require positive x. NoValueError reports poles or overflow.
 func Polygamma[T Float](n uint32, x T) (T, error) {
 	if n == 0 {
 		return Digamma(x)
@@ -110,9 +106,7 @@ func factorialPower[T Float](n uint32, u T) T {
 	return product
 }
 
-// HurwitzZeta returns sum (q+k)^(-s), k >= 0, dimensionless.
-// InvalidInputError checks finite s > 1 before finite q > 0;
-// NoValueError reports overflow.
+// HurwitzZeta returns sum (q+k)^(-s), k >= 0, dimensionless. InvalidInputError checks finite s > 1 before finite q > 0; NoValueError reports overflow.
 func HurwitzZeta[T Float](s, q T) (T, error) {
 	if err := checkFinite("s", s); err != nil {
 		return 0, err
@@ -151,8 +145,7 @@ func zetaSum[T Float](s, q, poleDistance T) T {
 	return sum
 }
 
-// Zeta returns the real continuation of sum k^(-s), k >= 1, dimensionless.
-// InvalidInputError names nonfinite s; NoValueError reports the pole at 1 or overflow.
+// Zeta returns the real continuation of sum k^(-s), k >= 1, dimensionless. InvalidInputError names nonfinite s; NoValueError reports the pole at 1 or overflow.
 func Zeta[T Float](s T) (T, error) {
 	if err := checkFinite("s", s); err != nil {
 		return 0, err
@@ -175,8 +168,7 @@ func Zeta[T Float](s T) (T, error) {
 	return value(copysign(exp(log), sine))
 }
 
-// Zetac returns zeta(s)-1, dimensionless, preserving small positive tails.
-// InvalidInputError names nonfinite s; NoValueError reports the pole at 1 or overflow.
+// Zetac returns zeta(s)-1, dimensionless, preserving small positive tails. InvalidInputError names nonfinite s; NoValueError reports the pole at 1 or overflow.
 func Zetac[T Float](s T) (T, error) {
 	if err := checkFinite("s", s); err != nil {
 		return 0, err
@@ -191,8 +183,7 @@ func Zetac[T Float](s T) (T, error) {
 	return value(z - 1)
 }
 
-// Dilog returns Li_2(x), the integral of -ln(1-x)/x, dimensionless.
-// InvalidInputError names nonfinite x or x > 1; NoValueError reports overflow.
+// Dilog returns Li_2(x), the integral of -ln(1-x)/x, dimensionless. InvalidInputError names nonfinite x or x > 1; NoValueError reports overflow.
 func Dilog[T Float](x T) (T, error) {
 	if err := checkFinite("x", x); err != nil {
 		return 0, err
@@ -241,8 +232,7 @@ func Dilog[T Float](x T) (T, error) {
 	return value(sum)
 }
 
-// DirichletEta returns (1-2^(1-s))*zeta(s), dimensionless, with eta(1)=ln(2).
-// InvalidInputError names nonfinite s; NoValueError reports factor or result overflow.
+// DirichletEta returns (1-2^(1-s))*zeta(s), dimensionless, with eta(1)=ln(2). InvalidInputError names nonfinite s; NoValueError reports factor or result overflow.
 func DirichletEta[T Float](s T) (T, error) {
 	if err := checkFinite("s", s); err != nil {
 		return 0, err

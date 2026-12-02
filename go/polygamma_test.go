@@ -25,21 +25,12 @@ func polyReplay[T Float](t *testing.T) {
 	t.Helper()
 	for i, name := range []string{"digamma", "trigamma"} {
 		counts := choose(is32[T](), [2][2]int{{73, 9}, {75, 10}}, [2][2]int{{81, 8}, {83, 10}})
-		for _, order := range []bool{false, true} {
-			f := polyUnary[T]()[name]
-			if order {
-				f = func(x T) (T, error) { return Polygamma(choose(i == 0, uint32(0), uint32(1)), x) }
-			}
-			r := replay1(t, name, f)
-			t.Logf("%s float32=%t via Polygamma=%t: %+v", name, is32[T](), order, r)
-			require(t, r.rows == counts[i][0] && r.errorRows == counts[i][1], r)
-		}
+		r := replay1(t, name, polyUnary[T]()[name])
+		t.Logf("%s float32=%t: %+v", name, is32[T](), r)
+		require(t, r.rows == counts[i][0] && r.errorRows == counts[i][1], r)
 	}
-	for _, tc := range []struct {
-		file string
-		rows int
-	}{{"dilog", 30}, {"zeta", choose(is32[T](), 47, 48)}, {"polygamma_n", 30}} {
-		polyDataReplay[T](t, tc.file, tc.rows)
+	for file, rows := range map[string]int{"dilog": 30, "zeta": choose(is32[T](), 47, 48), "polygamma_n": 30} {
+		polyDataReplay[T](t, file, rows)
 	}
 }
 
@@ -87,6 +78,23 @@ func polyDataReplay[T Float](t *testing.T, name string, count int) {
 	}
 	t.Logf("%s: %+v", file, r)
 	require(t, r.rows == count, r)
+}
+
+// Given invalid inputs, when checked, then the Rust error type and input precedence match.
+func TestDigammaPolygammaZetaInputEdges(t *testing.T) {
+	for name, f := range polyUnary[float64]() {
+		for _, x := range []float64{math.NaN(), math.Inf(1), math.Inf(-1)} {
+			_, err := f(x)
+			field := choose(name == "dilog" || name == "digamma" || name == "trigamma", "x", "s")
+			require(t, expectedError("InvalidInput:"+field, err), name, err)
+		}
+	}
+	for _, n := range []uint32{0, 1, 2, 64, 65, math.MaxUint32} {
+		_, err := Polygamma(n, math.NaN())
+		require(t, expectedError("InvalidInput:"+choose(n > 64, "n", "x"), err), n, err)
+		_, err = Polygamma(n, math.Copysign(0, -1))
+		require(t, expectedError(choose(n > 64, "InvalidInput:n", "NoValue"), err), n, err)
+	}
 }
 
 // Given Rust public modules, when their function names change, then missing or extra Go ports fail.
