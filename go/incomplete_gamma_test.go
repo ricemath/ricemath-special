@@ -15,14 +15,16 @@ func TestGammaPAndGammaQReplay(t *testing.T) {
 }
 
 func gammaReplay[T Float](t *testing.T, inverse bool) {
- t.Helper()
- for i, f := range []func(T,T)(T,error){GammaP[T], GammaQ[T], GammaPInv[T], GammaQInv[T]} {
-  if (i >= 2) != inverse { continue }
-  r := replay2(t, []string{"gamma_p", "gamma_q", "gamma_p_inv", "gamma_q_inv"}[i], f)
-  counts := choose(is32[T](), [4]int{216,215,101,102}, [4]int{256,261,137,143})
-  t.Logf("gamma function=%d float32=%t: %+v", i, is32[T](), r)
-  require(t, r.rows == counts[i] && r.errorRows == choose(inverse,23,10), r)
- }
+	t.Helper()
+	for i, f := range []func(T, T) (T, error){GammaP[T], GammaQ[T], GammaPInv[T], GammaQInv[T]} {
+		if (i >= 2) != inverse {
+			continue
+		}
+		r := replay2(t, []string{"gamma_p", "gamma_q", "gamma_p_inv", "gamma_q_inv"}[i], f)
+		counts := choose(is32[T](), [4]int{216, 215, 101, 102}, [4]int{256, 261, 137, 143})
+		t.Logf("gamma function=%d float32=%t: %+v", i, is32[T](), r)
+		require(t, r.rows == counts[i] && r.errorRows == choose(inverse, 23, 10), r)
+	}
 }
 
 func TestExpintEnAndExpintE1OracleRows(t *testing.T) {
@@ -62,12 +64,12 @@ func expintReplay[T Float](t *testing.T, file string, count int) {
 
 // Given invalid orders and coordinates, when evaluated, then errors.As identifies the first input.
 func TestExpintEnInputEdges(t *testing.T) {
- for _, x := range []float64{-1, math.NaN(), math.Inf(1), math.Inf(-1)} {
-  for _, n := range []uint32{1,1001} {
-   _, err := ExpintEn(n,x)
-   require(t, expectedError(choose(n == 1,"InvalidInput:x","InvalidInput:n"),err), n,x,err)
-  }
- }
+	for _, x := range []float64{-1, math.NaN(), math.Inf(1), math.Inf(-1)} {
+		for _, n := range []uint32{1, 1001} {
+			_, err := ExpintEn(n, x)
+			require(t, expectedError(choose(n == 1, "InvalidInput:x", "InvalidInput:n"), err), n, x, err)
+		}
+	}
 	_, err := ExpintEn(1000, 0.5)
 	require(t, err == nil, err)
 	_, err = ExpintEn(1000, float32(2))

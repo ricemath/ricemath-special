@@ -31,4 +31,3 @@ func TestGammaPInvAndGammaQInvEndpointsAndInvalidInputs(t *testing.T) {
 		}
 	}
 }
-
