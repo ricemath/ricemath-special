@@ -1,0 +1,25 @@
+name: binomial
+module: gamma_ratio
+status: implemented
+row: SPECIAL-BINOMIAL-AND-LN-POCHHAMMER
+functions: [binomial, ln_binomial, ln_pochhammer]
+signatures: "pub fn binomial<T: Float>(n: T, k: T) -> Result<T, Error>; pub fn ln_binomial<T: Float>(n: T, k: T) -> Result<T, Error>; pub fn ln_pochhammer<T: Float>(x: T, n: T) -> Result<T, Error>"
+summary: "Real binomial coefficient and its natural logarithm; logarithm of the rising factorial"
+fixture: ../data/binomial.tsv binomial
+formula: "C(n,k) = 1 / ((n+1) B(n-k+1,k+1)); ln C = -ln(n+1) - ln B; ln (x)_n = ln Gamma(x+n) - ln Gamma(x), using shifted ln_gamma_difference and log1p recurrence"
+range_note: "Finite n,k with n > -1, k > -1, n-k > -1; ln_pochhammer takes finite x > 0, n >= 0. Endpoints exact; overflow is NoValue."
+citations:
+  - source: "Definitions and gamma recurrence; no source text read or code ported"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath binomial and log rf, 60 digits; typed mirror bounds and named errors"
+    test: tests/binomial.rs
+  - route: X
+    what: "scipy.special binom and gammaln, float64; coarse route X bound"
+    test: tests/binomial.rs
+  - route: P
+    what: "Symmetry within 16 eps units, integer Pascal rule after rounding to integers through n=30, exp/log agreement and rising-factorial agreement"
+    test: tests/binomial.rs
+types: [f32, f64]
