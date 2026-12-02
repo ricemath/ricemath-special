@@ -8,6 +8,16 @@ import (
 func infiniteInverse() error {
 	return &NoValueError{Reason: "the inverse is infinite at the end of the domain"}
 }
+
+func checkInverse[T Float](name string, p, lo, hi T) error {
+	if err := checkRange(name, p, lo, hi); err != nil {
+		return err
+	}
+	if p == lo || p == hi {
+		return infiniteInverse()
+	}
+	return nil
+}
 func inverseConvergence() error { return &NoConvergenceError{Reason: "inverse root"} }
 func newtonSolve[T Float](lo, hi, x T, rising bool, sample func(T) (T, T, error)) (T, error) {
 	for step := 0; step < 100; step++ {
@@ -70,15 +80,9 @@ func ErfInv[T Float](p T) (T, error) { return inverseError(p, false) }
 func ErfcInv[T Float](q T) (T, error) { return inverseError(q, true) }
 
 func inverseError[T Float](p T, complement bool) (T, error) {
-	lo, hi, name := T(-1), T(1), "p"
-	if complement {
-		lo, hi, name = 0, 2, "q"
-	}
-	if err := checkRange(name, p, lo, hi); err != nil {
+	lo, hi, name := choose(complement, T(0), T(-1)), choose(complement, T(2), T(1)), choose(complement, "q", "p")
+	if err := checkInverse(name, p, lo, hi); err != nil {
 		return 0, err
-	}
-	if p == lo || p == hi {
-		return 0, infiniteInverse()
 	}
 	if p == choose(complement, T(1), T(0)) {
 		return value(T(0))
@@ -88,25 +92,19 @@ func inverseError[T Float](p T, complement bool) (T, error) {
 		x, err := inverseError(reflected, complement)
 		return checkedValue(-x, err)
 	}
-	if complement {
-		if p >= .5 {
-			return ErfInv(1 - p)
-		}
+	if complement && p < .5 {
 		return solveErfc(p)
 	}
-	if p <= .5 {
+	if !complement && p <= .5 {
 		return solveErf(p)
 	}
-	return ErfcInv(1 - p)
+	return inverseError(1-p, !complement)
 }
 
 // NormalQuantile returns x such that Phi(x) = p, dimensionless. Errors: InvalidInputError (p outside [0,1] or nonfinite), NoValueError (endpoints), NoConvergenceError (iteration).
 func NormalQuantile[T Float](p T) (T, error) {
-	if err := checkRange("p", p, 0, 1); err != nil {
+	if err := checkInverse("p", p, 0, 1); err != nil {
 		return 0, err
-	}
-	if p == 0 || p == 1 {
-		return 0, infiniteInverse()
 	}
 	if p < .5 {
 		x, err := ErfcInv(2 * p)
