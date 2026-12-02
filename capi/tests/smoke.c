@@ -77,6 +77,7 @@ static void detail_checks(void)
     rm_special_error_detail d;
     double out = 0.0;
     int32_t code;
+    int all_zero = 1;
     check("detail size", sizeof d == 208);
     check("detail offsets", offsetof(rm_special_error_detail, code) == 0 &&
           offsetof(rm_special_error_detail, set) == 4 && offsetof(rm_special_error_detail, expected) == 8 &&
@@ -91,7 +92,12 @@ static void detail_checks(void)
     check("detail NaN set", d.set == 0);
     code = rm_special_gamma(-3.0, &out, &d);
     check("detail pole", code == 2 && d.field[0] == '\0' && d.reason[0] != '\0');
+    memset(&d, 0xff, sizeof d);
     code = rm_special_gamma(4.5, &out, &d);
+    for (size_t i = 0; i < sizeof d; ++i) {
+        if (((const unsigned char *)&d)[i] != 0) { all_zero = 0; }
+    }
+    check("detail success all bytes zero", code == 0 && all_zero);
     check("detail success zero", code == 0 && d.code == 0 && d.set == 0 && d.field[0] == '\0' &&
           d.reason[0] == '\0' && d.expected == 0 && d.found == 0 && d.index == 0 &&
           d.expected_value == 0.0 && d.found_value == 0.0);

@@ -44,7 +44,7 @@ arguments are as in the Rust signature, then `out`, then `detail`. Example:
 
 ## Functions
 
-Each function returns a code (next section). The domain comes from the `# Errors` section of the Rust
+Every numeric argument must be finite. Each function returns a code (next section). The domain comes from the `# Errors` section of the Rust
 function; an argument outside it gives kind 1, a pole or an overflow gives kind 2, and an iteration
 limit gives kind 3. Arguments are checked in the order of the table.
 
@@ -60,10 +60,10 @@ limit gives kind 3. Arguments are checked in the order of the table.
 | gamma_ratio | `gamma_ratio` | `a`, `b` | finite and greater than 0; kind 2 on overflow |
 | gamma_ratio | `pochhammer` | `x`, `n` | `x` finite and greater than 0; `n` finite and at least 0 |
 | incomplete_gamma | `gamma_p`, `gamma_q` | `a`, `x` | `a` finite and greater than 0; `x` finite and not negative |
-| gamma_inv | `gamma_p_inv` | `a`, `p` | `a` invalid first, then `p`; kind 2 at `p = 1` |
-| gamma_inv | `gamma_q_inv` | `a`, `q` | `a` invalid first, then `q`; kind 2 at `q = 0` |
-| incomplete_beta | `beta_inc` | `a`, `b`, `x` | invalid `a`, `b`, `x` in that order |
-| beta_inc_inv | `beta_inc_inv` | `a`, `b`, `p` | invalid `a`, `b`, `p` in that order |
+| gamma_inv | `gamma_p_inv` | `a`, `p` | `a > 0`; `p` in `[0, 1]`; kind 2 at `p = 1` or overflow |
+| gamma_inv | `gamma_q_inv` | `a`, `q` | `a > 0`; `q` in `[0, 1]`; kind 2 at `q = 0` or overflow |
+| incomplete_beta | `beta_inc` | `a`, `b`, `x` | `a > 0`, `b > 0`; `x` in `[0, 1]` |
+| beta_inc_inv | `beta_inc_inv` | `a`, `b`, `p` | `a > 0`, `b > 0`; `p` in `[0, 1]` |
 
 Each of the 21 functions also has the `_f32` form with `float` arguments.
 
@@ -97,8 +97,11 @@ the first argument; the code is the kind alone when no argument is named.
 
 `rm_special_error_detail` has size 208. The offsets are: `code` 0, `set` 4, `expected` 8, `found` 16,
 `index` 24, `expected_value` 32, `found_value` 40, `field` 48, `reason` 80. The struct is written on every
-outcome and is all zero on success. It must not overlap `out`. The bits `RM_SPECIAL_DETAIL_EXPECTED`,
-`_FOUND`, `_INDEX`, `_EXPECTED_VALUE` and `_FOUND_VALUE` tell which number fields hold a value. This crate
+outcome and is all zero on success. A null `detail` is allowed; otherwise provide aligned, writable
+storage for one struct per call in progress, with no overlap with another argument. The bits
+`RM_SPECIAL_DETAIL_EXPECTED` (1), `RM_SPECIAL_DETAIL_FOUND` (2), `RM_SPECIAL_DETAIL_INDEX` (4),
+`RM_SPECIAL_DETAIL_EXPECTED_VALUE` (8) and `RM_SPECIAL_DETAIL_FOUND_VALUE` (16) tell which number fields
+hold a value. This crate
 leaves `set` and the number fields at 0, because its errors hold no numbers. `field` is the core argument
 name (the code gives the C argument) and `reason` is the core text, cut at a character boundary.
 
