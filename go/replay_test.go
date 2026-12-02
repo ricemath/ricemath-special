@@ -12,7 +12,6 @@ import (
 
 type (
 	reporter interface {
-		Helper()
 		Errorf(string, ...any)
 	}
 	report struct {
@@ -44,7 +43,6 @@ func close[T Float](a, b T, k float64) bool {
 }
 
 func finish(t reporter, file string, failures failures) {
-	t.Helper()
 	if len(failures) != 0 {
 		t.Errorf("failed rows: %s: %d\n%s", file, len(failures), strings.Join(failures, "\n"))
 	}
@@ -82,11 +80,7 @@ func expectedError(want string, err error) bool {
 
 // replay preserves all route O, X and P bounds from tests/common/mod.rs.
 func replay[T Float](t reporter, name string, f func([]T) (T, error)) report {
-	t.Helper()
-	file := "values.tsv"
-	if is32[T]() {
-		file = "values_f32.tsv"
-	}
+	file := choose(is32[T](), "values_f32.tsv", "values.tsv")
 	table, err := fixture.Read("../tests/fixtures/" + file)
 	if err != nil {
 		panic(err)
@@ -123,9 +117,7 @@ func checkRoutes[T Float](r *report, col func(string) string, y float64, at stri
 	o := num(col("o"))
 	unit := eps[T]() * num(col("scale"))
 	bound := num(col("k")) * unit
-	if unit > 0 {
-		r.worst = math.Max(r.worst, math.Abs(y-o)/unit)
-	}
+	r.worst = fmax(r.worst, choose(unit > 0, math.Abs(y-o)/unit, 0))
 	failures.check(within(math.Abs(y-o), bound), "%s: route O: got %g, oracle %g, bound %g", at, y, o, bound)
 	if x, ok := opt(col("x")); ok {
 		r.xRows++
@@ -134,10 +126,7 @@ func checkRoutes[T Float](r *report, col func(string) string, y float64, at stri
 	if direction := col("mono"); direction != "-" {
 		if previous, ok := last[col("group")]; ok {
 			r.monoSteps++
-			step := y - previous[0]
-			if direction != "up" {
-				step = previous[0] - y
-			}
+			step := choose(direction == "up", y-previous[0], previous[0]-y)
 			failures.check(within(-step, 2*math.Max(bound, previous[1])), "%s: route P: not %s", at, direction)
 		}
 		last[col("group")] = [2]float64{y, bound}
