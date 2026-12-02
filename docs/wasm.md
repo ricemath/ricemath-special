@@ -10,7 +10,19 @@ Each module instance serves one thread, allocates its argument and result lists,
 | 1 | Crate wasm/: call exports for all 21 functions | done |
 | 2 | JavaScript wrapper wasm/js/ with types | done |
 | 3 | Gate step: build, types check, fixture replay under Node with equal bits | done |
-| 4 | Document, Node example, README | planned |
+| 4 | Document, Node example, README | done |
+
+## Build
+
+The owner installs the target once; the gate does not install it:
+
+```sh
+rustup target add wasm32-unknown-unknown
+cargo build --release --target wasm32-unknown-unknown -p ricemath-special-wasm
+```
+
+The output is `target/wasm32-unknown-unknown/release/ricemath_special_wasm.wasm`.
+The build uses no wasm-bindgen, wasm-pack or npm.
 
 ## Module ABI
 
@@ -117,6 +129,10 @@ or -1 without a named argument), `field` (the core argument name or an empty str
 exist, or `: ` and the sole text when only one exists. An unknown `call` name or a wrong named-method
 argument count throws code `KIND.BAD_CALL` (100) before dispatch. Other codes follow the [C ABI](c-api.md#codes).
 
+## Use from Node
+
+Run from the repository root after building the module:
+
 ```js
 import { load } from './wasm/js/special.js';
 import { readFileSync } from 'node:fs';
@@ -124,6 +140,20 @@ const m = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemat
 console.log(m.f64.gamma(4.5));
 console.log(m.f32.gammaP(2.5, 1.5));
 ```
+
+## Rules
+
+- Use one module instance per thread. Its argument, result and error detail storage is local to that instance.
+- The module has no imports or host callbacks.
+- The `f32` object rounds each input to f32 and returns f32 values widened to JavaScript numbers.
+- Code zero means success; otherwise the code is `kind + 256 * (position + 1)` for a named argument,
+  with zero-based position, or just the kind without a named argument. The wrapper throws `SpecialError`.
+- Raw error detail describes the last module call and is cleared on success. Copy it before the next call;
+  the wrapper copies the detail into the thrown error.
+- All input and output values are dimensionless. Every numeric argument must be finite.
+- A Rust panic traps as a `WebAssembly.RuntimeError`.
+- `@ricemath/special` in `wasm/js/package.json` is private and not published.
+- A browser example page is not made yet.
 
 ## Tests and proof of equal bits
 
@@ -150,4 +180,27 @@ A successful step prints:
 ```text
 types check: 3 exports, 5 declarations, 27 members match
 wasm replay: 7196 fixture rows with equal bits (f64 4057, f32 3139), 15 wrapper checks
+```
+
+## Example
+
+The program is `wasm/js/example.mjs`. The gate compares its output with the block below,
+using the module copied to `target/wasm/` by the preceding WebAssembly step.
+After running the gate, run the example from the repository root:
+
+```sh
+node wasm/js/example.mjs target/wasm/ricemath_special_wasm.wasm
+```
+
+<!-- expected output of wasm/js/example.mjs -->
+```text
+gamma(4.5) = 11.63172839656745
+lnGamma(100) = 359.1342053695754
+erf(0.5) = 0.5204998778130465
+erfInv(erf(0.5)) = 0.5
+gammaP(2.5, 1.5) = 0.30001416412137244
+betaInc(2.5, 3.5, 0.4) = 0.48690419152611697
+f32.gamma(4.5) = 11.6317282
+gamma(-3): code 2, kindName no_value
+gammaP(2.5, NaN): code 513, kindName invalid_input, position 1, field x, reason must be finite and at least 0
 ```
