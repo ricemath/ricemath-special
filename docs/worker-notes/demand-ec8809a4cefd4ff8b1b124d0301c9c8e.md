@@ -8,3 +8,4 @@ Race tests passed in 1.157s; equal bits f64 3328/3738 and f32 2597/2789, all ora
 First gate launch used sh and stopped before checks because pipefail requires Bash; relaunched unchanged gate with bash and writable temporary lint cache.
 Gate passed fixture integrity, specs, formatting, Rust clippy, all lint stages; now running Rust tests. Product implementation is 636 Go lines, within the 800-line allowance.
 Gate passed Rust/no_std, C, WASM, and Python checks, then staticcheck could not write its default cache (read-only filesystem). Rerunning unchanged gate with XDG_CACHE_HOME and lint caches under /tmp.
+Gate now passes staticcheck/golangci-lint (zero issues), all Go race tests, and all four benchmarks; waiting for the five CGO_ENABLED=0 cross builds.
