@@ -1,7 +1,6 @@
 package special
 
 import (
-	"errors"
 	"io/fs"
 	"math"
 	"os"
@@ -92,8 +91,7 @@ func betaInputChecks(t *testing.T, f func(float64, float64, float64) (float64, e
 	check := func(a, b, c float64, name string) {
 		t.Helper()
 		_, err := f(a, b, c)
-		var input *InvalidInputError
-		require(t, errors.As(err, &input) && input.Name == name, a, b, c, err, name)
+		require(t, expectedError("InvalidInput:"+name, err), a, b, c, err, name)
 	}
 	for _, bad := range []float64{0, math.Copysign(0, -1), -1, math.NaN(), math.Inf(1), math.Inf(-1)} {
 		check(bad, 1, 0.5, "a")
