@@ -38,10 +38,10 @@ func TestErrors(t *testing.T) {
 	var noValue *NoValueError
 	var noConvergence *NoConvergenceError
 	cases := []struct {
-		err error
+		err      error
 		sentinel error
-		text string
-		target any
+		text     string
+		target   any
 	}{
 		{&InvalidInputError{Name: "x", Reason: "must be finite"}, ErrInvalidInput, "invalid input x: must be finite", &invalid},
 		{&NoValueError{Reason: "pole"}, ErrNoValue, "no value: pole", &noValue},
@@ -113,9 +113,13 @@ func TestFixtureNumbers(t *testing.T) {
 		v, ok, err := fixture.Float(field)
 		switch field {
 		case "-":
-			if ok || err != nil { t.Fatalf("missing: %v %v", ok, err) }
+			if ok || err != nil {
+				t.Fatalf("missing: %v %v", ok, err)
+			}
 		case "bad":
-			if err == nil { t.Fatal("accepted invalid number") }
+			if err == nil {
+				t.Fatal("accepted invalid number")
+			}
 		default:
 			if err != nil || !ok || (field == "nan" && !math.IsNaN(v)) || (field == "inf" && !math.IsInf(v, 1)) || (field == "-inf" && !math.IsInf(v, -1)) || (field == "1.25" && v != 1.25) {
 				t.Fatalf("%s: %v %v %v", field, v, ok, err)
@@ -123,10 +127,16 @@ func TestFixtureNumbers(t *testing.T) {
 		}
 	}
 	values, err := fixture.Floats("1.25;-2", ";")
-	if err != nil || !reflect.DeepEqual(values, []float64{1.25, -2}) { t.Fatalf("list: %v %v", values, err) }
+	if err != nil || !reflect.DeepEqual(values, []float64{1.25, -2}) {
+		t.Fatalf("list: %v %v", values, err)
+	}
 	values, err = fixture.Floats("-", ",")
-	if err != nil || len(values) != 0 { t.Fatalf("missing list: %v %v", values, err) }
+	if err != nil || len(values) != 0 {
+		t.Fatalf("missing list: %v %v", values, err)
+	}
 	for _, field := range []string{"1,bad", "1,-", ""} {
-		if _, err := fixture.Floats(field, ","); err == nil { t.Fatalf("accepted invalid list %q", field) }
+		if _, err := fixture.Floats(field, ","); err == nil {
+			t.Fatalf("accepted invalid list %q", field)
+		}
 	}
 }
