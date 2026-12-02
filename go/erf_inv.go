@@ -1,0 +1,174 @@
+package special
+
+import (
+	"errors"
+	"math"
+)
+
+func infiniteInverse() error {
+	return &NoValueError{Reason: "the inverse is infinite at the end of the domain"}
+}
+func inverseConvergence() error { return &NoConvergenceError{Reason: "inverse root"} }
+func newtonSolve[T Float](lo, hi, x T, rising bool, sample func(T) (T, T, error)) (T, error) {
+	for step := 0; step < 100; step++ {
+		if !(isFinite(x) && lo < x && x < hi) {
+			return 0, inverseConvergence()
+		}
+		y, yp, err := sample(x)
+		if err != nil {
+			return 0, err
+		}
+		if y == 0 {
+			return value(x)
+		}
+		next := T(math.NaN())
+		if isFinite(y) {
+			if (y > 0) == rising {
+				hi = x
+			} else {
+				lo = x
+			}
+			if isFinite(yp) && yp != 0 {
+				trial := x + (-y / yp)
+				if trial == x || (isFinite(trial) && trial > lo && trial < hi) {
+					next = trial
+				}
+			}
+		}
+		if !isFinite(next) {
+			next = (lo + hi) * .5
+			if !(next > lo && next < hi) {
+				if isFinite(y) {
+					return value(x)
+				}
+				return 0, inverseConvergence()
+			}
+		}
+		delta := abs(next - x)
+		x = next
+		if delta <= T(4*epsilon[T]())*abs(x) {
+			return value(x)
+		}
+	}
+	return 0, inverseConvergence()
+}
+func solveErf[T Float](p T) (T, error) {
+	factor := fromF64[T](2 / math.SqrtPi)
+	return newtonSolve(T(0), T(1), p/factor, true, func(x T) (T, T, error) { e, err := Erf(x); return e - p, factor * exp(-T(x*x)), err })
+}
+func solveErfc[T Float](q T) (T, error) {
+	logQ := ln(q)
+	s := sqrt(-logQ)
+	return newtonSolve(T(0), T(2*s)+1, s, false, func(x T) (T, T, error) {
+		e, err := Erfcx(x)
+		a := x * x
+		product := q * exp(a)
+		if !isFinite(product) {
+			product = exp(logQ + a)
+		}
+		g := e - product
+		return g, T(T(2*x)*g) - fromF64[T](2/math.SqrtPi), err
+	})
+}
+
+// ErfInv returns x such that erf(x) = p, dimensionless.
+// Errors: InvalidInputError (p outside [-1,1] or nonfinite), NoValueError (endpoints), NoConvergenceError (iteration).
+func ErfInv[T Float](p T) (T, error) {
+	if err := checkRange("p", p, -1, 1); err != nil {
+		return 0, err
+	}
+	if p == 1 || p == -1 {
+		return 0, infiniteInverse()
+	}
+	if p == 0 {
+		return value(T(0))
+	}
+	if p < 0 {
+		x, err := ErfInv(-p)
+		return checkedValue(-x, err)
+	}
+	if p <= .5 {
+		return solveErf(p)
+	}
+	return ErfcInv(1 - p)
+}
+
+// ErfcInv returns x such that erfc(x) = q, dimensionless.
+// Errors: InvalidInputError (q outside [0,2] or nonfinite), NoValueError (endpoints), NoConvergenceError (iteration).
+func ErfcInv[T Float](q T) (T, error) {
+	if err := checkRange("q", q, 0, 2); err != nil {
+		return 0, err
+	}
+	if q == 0 || q == 2 {
+		return 0, infiniteInverse()
+	}
+	if q == 1 {
+		return value(T(0))
+	}
+	if q > 1 {
+		x, err := ErfcInv(2 - q)
+		return checkedValue(-x, err)
+	}
+	if q >= .5 {
+		return ErfInv(1 - q)
+	}
+	return solveErfc(q)
+}
+
+// NormalQuantile returns x such that Phi(x) = p, dimensionless.
+// Errors: InvalidInputError (p outside [0,1] or nonfinite), NoValueError (endpoints), NoConvergenceError (iteration).
+func NormalQuantile[T Float](p T) (T, error) {
+	if err := checkRange("p", p, 0, 1); err != nil {
+		return 0, err
+	}
+	if p == 0 || p == 1 {
+		return 0, infiniteInverse()
+	}
+	if p < .5 {
+		x, err := ErfcInv(2 * p)
+		return checkedValue(-sqrt(T(2))*x, err)
+	}
+	x, err := ErfInv(T(2*p) - 1)
+	return checkedValue(sqrt(T(2))*x, err)
+}
+
+// NormalQuantileUpper returns x such that 1 - Phi(x) = q, dimensionless.
+// Errors: InvalidInputError (q outside [0,1] or nonfinite), NoValueError (endpoints), NoConvergenceError (iteration).
+func NormalQuantileUpper[T Float](q T) (T, error) {
+	if err := checkRange("q", q, 0, 1); err != nil {
+		return 0, err
+	}
+	x, err := NormalQuantile(q)
+	return checkedValue(-x, err)
+}
+
+// LnNormalQuantile returns x such that ln(Phi(x)) = lnP, dimensionless.
+// Errors: InvalidInputError (ln_p positive or nonfinite), NoValueError (zero), NoConvergenceError (iteration).
+func LnNormalQuantile[T Float](lnP T) (T, error) {
+	maximum := fromF64[T](choose(is32[T](), float64(math.MaxFloat32), math.MaxFloat64))
+	if err := checkRange("ln_p", lnP, -maximum, 0); err != nil {
+		return 0, err
+	}
+	if lnP == 0 {
+		return 0, infiniteInverse()
+	}
+	if lnP > -ln(T(2)) {
+		return NormalQuantileUpper(-expM1(lnP))
+	}
+	p := exp(lnP)
+	if p >= minPositive[T]() {
+		return NormalQuantile(p)
+	}
+	s := sqrt(-lnP)
+	return newtonSolve(T(-2*s)-1, T(0), -sqrt(T(2))*s, true, func(x T) (T, T, error) {
+		logCDF, err := LnNormalCdf(x)
+		if errors.Is(err, ErrNoValue) {
+			return -maximum, 0, nil
+		}
+		if err != nil {
+			return 0, 0, err
+		}
+		slope := exp(T(-T(x*.5)*x) - T(ln(T(2)*fromF64[T](math.Pi))*.5) - logCDF)
+		return logCDF - lnP, slope, nil
+	})
+}
