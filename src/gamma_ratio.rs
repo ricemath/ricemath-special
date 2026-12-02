@@ -162,3 +162,108 @@ pub fn pochhammer<T: Float>(x: T, n: T) -> Result<T, Error> {
     let r = if k > 0 { v * (x / w) } else { v };
     value(r)
 }
+
+// Validate before endpoint shortcuts, including a derived difference outside the domain.
+fn check_binomial<T: Float>(n: T, k: T) -> Result<(), Error> {
+    crate::error::check_finite("n", n)?;
+    crate::error::check_finite("k", k)?;
+    if n <= -T::ONE || k <= -T::ONE || n - k <= -T::ONE {
+        return Err(Error::InvalidInput {
+            name: "k",
+            reason: "requires n > -1, k > -1 and n - k > -1",
+        });
+    }
+    Ok(())
+}
+
+/// The real binomial coefficient `C(n, k)`.
+///
+/// # Usage
+/// Use for dimensionless real arguments with `n > -1`, `k > -1`, `n - k > -1`.
+/// Evaluates `1 / ((n + 1) B(n - k + 1, k + 1))`; endpoints give exactly 1.
+/// Use [`ln_binomial`] when the coefficient would overflow.
+///
+/// # Errors
+/// Nonfinite inputs give [`Error::InvalidInput`] for `"n"` then `"k"`;
+/// domain violations give it for `"k"`. Overflow gives [`Error::NoValue`].
+///
+/// # Examples
+/// ```
+/// use ricemath_special::gamma_ratio::binomial;
+/// assert!((binomial(5.0_f64, 2.0).unwrap() - 10.0).abs() < 1e-12);
+/// ```
+///
+/// # See also
+/// [`ln_binomial`], [`crate::beta()`], [`pochhammer`].
+pub fn binomial<T: Float>(n: T, k: T) -> Result<T, Error> {
+    check_binomial(n, k)?;
+    if k == T::ZERO || k == n {
+        return Ok(T::ONE);
+    }
+    let b = crate::beta::beta(n - k + T::ONE, k + T::ONE)?;
+    value(if b == T::ZERO {
+        ln_binomial(n, k)?.exp()
+    } else {
+        T::ONE / ((n + T::ONE) * b)
+    })
+}
+
+/// The natural logarithm of the real binomial coefficient.
+///
+/// # Usage
+/// Use for finite dimensionless `n > -1`, `k > -1`, `n - k > -1`.
+/// Evaluates `-ln(n + 1) - ln B(n - k + 1, k + 1)` without coefficient overflow.
+/// Endpoints `k = 0` and `k = n` give exactly 0.
+///
+/// # Errors
+/// Nonfinite inputs give [`Error::InvalidInput`] for `"n"` then `"k"`;
+/// domain violations give it for `"k"`. Nonfinite results give [`Error::NoValue`].
+///
+/// # Examples
+/// ```
+/// use ricemath_special::gamma_ratio::ln_binomial;
+/// assert_eq!(ln_binomial(1000000.0_f64, 0.0).unwrap(), 0.0);
+/// ```
+///
+/// # See also
+/// [`binomial`], [`crate::ln_beta()`], [`ln_pochhammer`].
+pub fn ln_binomial<T: Float>(n: T, k: T) -> Result<T, Error> {
+    check_binomial(n, k)?;
+    if k == T::ZERO || k == n {
+        return Ok(T::ZERO);
+    }
+    value(-(n + T::ONE).ln() - crate::beta::ln_beta(n - k + T::ONE, k + T::ONE)?)
+}
+
+/// The natural logarithm of the rising factorial `(x)_n`.
+///
+/// # Usage
+/// Use for finite dimensionless `x > 0` and real `n >= 0`, preserving the increment.
+/// Recurrence shifts `x` to the Stirling range before `ln_gamma_difference`.
+/// This avoids overflow of the rising factorial; `n = 0` gives exactly 0.
+///
+/// # Errors
+/// [`Error::InvalidInput`] for `"x"` then `"n"` on nonfinite or out-of-domain inputs.
+/// [`Error::NoValue`] if the logarithm is not finite in the type.
+///
+/// # Examples
+/// ```
+/// use ricemath_special::gamma_ratio::ln_pochhammer;
+/// assert_eq!(ln_pochhammer(0.5_f64, 0.0).unwrap(), 0.0);
+/// ```
+///
+/// # See also
+/// [`pochhammer`], [`gamma_ratio`], [`ln_binomial`].
+pub fn ln_pochhammer<T: Float>(x: T, n: T) -> Result<T, Error> {
+    check_positive("x", x)?;
+    check_non_negative("n", n)?;
+    if n == T::ZERO {
+        return Ok(T::ZERO);
+    }
+    let k = shift(x);
+    let mut result = ln_gamma_difference(x + T::from_f64(f64::from(k)), n);
+    for i in 0..k {
+        result = result - (n / (x + T::from_f64(f64::from(i)))).ln_1p();
+    }
+    value(result)
+}
