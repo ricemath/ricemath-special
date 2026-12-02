@@ -7,5 +7,6 @@ Added the native example with an independent module-path dispatcher, exact succe
 Initial WASM step: 9.896 seconds, exit 0; next exercise deliberate type and WASM result mutations.
 Rust formatting and clippy pass with no lint exceptions. The first complete WASM step is building; the documentation now describes the stream, counts and proof boundaries.
 Deliberate failure: removing gamma from Functions makes check-types exit 1 and identify missing gamma in Functions members (f64); restored the declaration.
-Deliberate failure: mapping erfc to erf only on wasm32 makes replay exit 1 with 90 differences and erfc fixture ids (first 20 printed); restored the dispatcher.
+Deliberate failure: mapping erfc to erf only on wasm32 makes replay exit 1 with 119 differences and erfc fixture ids (first 20 printed); restored the dispatcher.
 Exercised both missing-tool branches with shell function shims: each emitted its exact SKIPPED line and ended GATE GREEN. Restored WASM step passed in 3.108 seconds; next run the full project gate.
+Both requested mutation checks passed and protected sources are restored. Full gate is running; restored step took 3.108 seconds including its rebuild (initial build 9.896 seconds). No fixture or dependency change and no lint expectation was needed.
