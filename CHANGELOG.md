@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- C library `capi/` (static and shared library, generated header `capi/include/ricemath_special.h`, every function in f64 and f32, caller-owned error details, no_std, not published).
+
 ## 0.1.0 (not yet published)
 
 - Repository seeded from the ricemath-fluid-compressible seed (gate, rules, licences).
