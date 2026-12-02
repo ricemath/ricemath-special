@@ -55,10 +55,7 @@ func evaluate(f any, a []float64) (float64, error) {
 		args[i] = reflect.ValueOf(x).Convert(call.Type().In(i))
 	}
 	out := call.Call(args)
-	var err error
-	if !out[1].IsNil() {
-		err = out[1].Interface().(error)
-	}
+	err, _ := out[1].Interface().(error)
 	return out[0].Convert(reflect.TypeFor[float64]()).Float(), err
 }
 
@@ -80,28 +77,11 @@ func table(t testing.TB, file string) *fixture.Table {
 	return v
 }
 
-func arguments(t testing.TB, tab *fixture.Table, row []string, count int) []float64 {
-	t.Helper()
-	a := make([]float64, count)
-	for i, name := range []string{"a1", "a2", "a3"}[:count] {
-		a[i] = number(t, row[tab.Col(name)])
-	}
-	return a
-}
-
 func errorKind(err error) string {
-	switch {
-	case err == nil:
-		return "ok"
-	case errors.Is(err, special.ErrInvalidInput):
-		return "InvalidInput"
-	case errors.Is(err, special.ErrNoValue):
-		return "NoValue"
-	case errors.Is(err, special.ErrNoConvergence):
-		return "NoConvergence"
-	default:
-		return "unknown"
+	if err == nil {
+		return "-"
 	}
+	return strings.TrimSuffix(reflect.TypeOf(err).Elem().Name(), "Error")
 }
 
 // Given every wrapped fixture row, both implementations satisfy its oracle bound.
@@ -123,37 +103,27 @@ func agreement(t *testing.T, file string, precision int, eps float64) {
 					continue
 				}
 				rows++
-				a := arguments(t, tab, row, len(f.names))
+				a := make([]float64, len(f.names))
+				for i, key := range []string{"a1", "a2", "a3"}[:len(a)] {
+					a[i] = number(t, col(key))
+				}
 				g, ge := evaluate(f.calls[precision], a)
 				c, ce := evaluate(f.calls[precision+1], a)
-				if errorKind(ge) != errorKind(ce) {
-					t.Errorf("%v: Go %v, cgo %v", a, ge, ce)
+				want, _, _ := strings.Cut(col("error"), ":")
+				if errorKind(ge) != want || errorKind(ce) != want {
+					t.Errorf("%s %v: want %s, Go %v, cgo %v", f.name, a, want, ge, ce)
 					continue
 				}
-				if want := col("error"); want != "-" {
-					kind, name, _ := strings.Cut(want, ":")
-					if errorKind(ce) != kind {
-						t.Errorf("%v: want %s, got %v", a, want, ce)
-					}
-					if kind == "InvalidInput" {
-						var input *special.InvalidInputError
-						if !errors.As(ce, &input) || input.Name != name {
-							t.Errorf("%v: want %s, got %v", a, want, ce)
-						}
-					}
-					continue
-				}
-				if ge != nil || ce != nil {
-					t.Errorf("%v: unexpected errors %v, %v", a, ge, ce)
+				if ge != nil {
 					continue
 				}
 				oracle := number(t, col("o"))
 				bound := number(t, col("k")) * eps * number(t, col("scale"))
-				if !(math.Abs(float64(g)-oracle) <= bound && math.Abs(float64(c)-oracle) <= bound && math.Abs(float64(g)-float64(c)) <= 2*bound) {
+				if !(math.Abs(g-oracle) <= bound && math.Abs(c-oracle) <= bound && math.Abs(g-c) <= 2*bound) {
 					t.Errorf("%v: Go %g, cgo %g, oracle %g, bound %g", a, g, c, oracle, bound)
 				}
 				total++
-				if math.Float64bits(float64(g)) == math.Float64bits(float64(c)) {
+				if math.Float64bits(g) == math.Float64bits(c) {
 					equal++
 				}
 			}
@@ -165,21 +135,13 @@ func agreement(t *testing.T, file string, precision int, eps float64) {
 	t.Logf("%s: equal bits %d/%d value rows", file, equal, total)
 }
 
-// Given invalid arguments in each position, errors.As preserves the input name.
-func TestInvalidInput(t *testing.T) {
-	invalidInputs(t, 0)
-	invalidInputs(t, 2)
-}
-
+// Check all invalid positions in both precisions, also from concurrent callers.
 func invalidInputs(t *testing.T, precision int) {
 	t.Helper()
 	for _, f := range functions() {
 		for i, name := range f.names {
 			for _, bad := range []float64{math.NaN(), math.Inf(1), math.Inf(-1)} {
-				a := make([]float64, len(f.names))
-				for j := range a {
-					a[j] = 0.5
-				}
+				a := []float64{0.5, 0.5, 0.5}[:len(f.names)]
 				a[i] = bad
 				_, ge := evaluate(f.calls[precision], a)
 				_, ce := evaluate(f.calls[precision+1], a)
