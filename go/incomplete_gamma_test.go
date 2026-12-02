@@ -74,11 +74,8 @@ func TestExpintEnInputEdges(t *testing.T) {
 	require(t, err == nil, err)
 	_, err = ExpintEn(1000, float32(2))
 	require(t, err == nil, err)
-	for _, tc := range []struct {
-		n uint32
-		x float64
-	}{{0, 0}, {1, 0}, {0, math.SmallestNonzeroFloat64}} {
-		_, err = ExpintEn(tc.n, tc.x)
+	for _, tc := range [][2]float64{{0, 0}, {1, 0}, {0, math.SmallestNonzeroFloat64}} {
+		_, err = ExpintEn(uint32(tc[0]), tc[1])
 		require(t, errors.Is(err, ErrNoValue), tc, err)
 	}
 	_, err = ExpintE1(float32(0))
