@@ -1,0 +1,294 @@
+//! Numbered C ABI calls for all special functions, with no host callbacks.
+//! One instance is for one thread; a Rust panic is a trap. The module allocates its lists.
+#![expect(
+    clippy::cast_possible_truncation,
+    reason = "ABI addresses are wasm32 offsets; native tests do not dereference them"
+)]
+use core::cell::RefCell;
+use core::ffi::{CStr, c_char};
+use ricemath_special::Float;
+use ricemath_special_capi::{RmSpecialErrorDetail, fault_of};
+/// Unknown function number or incorrect argument count.
+pub const RM_SPECIAL_WASM_BAD_CALL: i32 = 100;
+/// Failure of dispatch or of the selected core function.
+#[derive(Debug)]
+pub enum CallError {
+    /// Invalid number or argument count.
+    BadCall(&'static str),
+    /// Error returned by the core function.
+    Core(ricemath_special::Error),
+}
+// One registry keeps names, arities, dispatch and bit-equivalence tests together.
+macro_rules! functions {
+    ($(($id:literal, $name:literal, $module:ident, $f:ident, $($arg:ident),+));+ $(;)?) => {
+        /// Function names in fixture plan order, each nul-terminated.
+        pub const FUNCTION_NAMES: [&CStr; 21] = [$($name),+];
+        /// Core argument names in C signature order for each number.
+        pub const ARGUMENT_NAMES: [&[&str]; 21] = [$(&[$(stringify!($arg)),+]),+];
+        /// Calls a numbered function, rounding arguments to `T` and replacing `out` on success.
+        ///
+        /// # Errors
+        /// Returns `BadCall` for an invalid number or count, or `Core` for a core error.
+        pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), CallError> {
+            let names = ARGUMENT_NAMES.get(function as usize)
+                .ok_or(CallError::BadCall("unknown function number"))?;
+            if args.len() != names.len() {
+                return Err(CallError::BadCall("wrong argument count"));
+            }
+            let result = match (function, args) {
+                $(($id, [$($arg),+]) => ricemath_special::$module::$f($(T::from_f64(*$arg)),+),)+
+                _ => return Err(CallError::BadCall("wrong argument count")),
+            }.map_err(CallError::Core)?;
+            out.clear();
+            out.push(result.to_f64());
+            Ok(())
+        }
+        #[cfg(test)]
+        mod dispatch_tests {
+            use super::*;
+            $(#[test]
+            fn $f() {
+                for value in [0.231_234_567_89, 0.714_567_891_23] {
+                    let mut values = [value, value + 0.05, value + 0.1].into_iter();
+                    $(let $arg = values.next().unwrap_or(0.0);)+
+                    let mut out = vec![99.0, 98.0];
+                    assert!(call::<f64>($id, &[$($arg),+], &mut out).is_ok());
+                    assert_eq!(out.len(), 1);
+                    assert_eq!(out.first().map(|v| v.to_bits()),
+                        ricemath_special::$f::<f64>($($arg),+).ok().map(f64::to_bits));
+                    assert!(call::<f32>($id, &[$($arg),+], &mut out).is_ok());
+                    assert_eq!(out.len(), 1);
+                    assert_eq!(out.first().map(|v| v.to_bits()),
+                        ricemath_special::$f::<f32>($(<f32 as Float>::from_f64($arg)),+)
+                            .ok().map(|v| f64::from(v).to_bits()));
+                }
+            })+
+        }
+    };
+}
+functions! {
+    (0, c"beta", beta, beta, a, b);
+    (1, c"beta_inc", incomplete_beta, beta_inc, a, b, x);
+    (2, c"beta_inc_inv", beta_inc_inv, beta_inc_inv, a, b, p);
+    (3, c"dawson", erfcx, dawson, x);
+    (4, c"digamma", polygamma, digamma, x);
+    (5, c"erf", erf, erf, x);
+    (6, c"erf_inv", erf_inv, erf_inv, p);
+    (7, c"erfc", erf, erfc, x);
+    (8, c"erfc_inv", erf_inv, erfc_inv, q);
+    (9, c"erfcx", erfcx, erfcx, x);
+    (10, c"gamma", gamma, gamma, x);
+    (11, c"gamma_p", incomplete_gamma, gamma_p, a, x);
+    (12, c"gamma_p_inv", gamma_inv, gamma_p_inv, a, p);
+    (13, c"gamma_q", incomplete_gamma, gamma_q, a, x);
+    (14, c"gamma_q_inv", gamma_inv, gamma_q_inv, a, q);
+    (15, c"gamma_ratio", gamma_ratio, gamma_ratio, a, b);
+    (16, c"gamma_sign", gamma, gamma_sign, x);
+    (17, c"ln_beta", beta, ln_beta, a, b);
+    (18, c"ln_gamma", gamma, ln_gamma, x);
+    (19, c"pochhammer", gamma_ratio, pochhammer, x, n);
+    (20, c"trigamma", polygamma, trigamma, x);
+}
+fn empty_detail() -> RmSpecialErrorDetail {
+    RmSpecialErrorDetail {
+        code: 0,
+        set: 0,
+        expected: 0,
+        found: 0,
+        index: 0,
+        expected_value: 0.0,
+        found_value: 0.0,
+        field: [0; 32],
+        reason: [0; 128],
+    }
+}
+struct State {
+    args: Vec<f64>,
+    results: Vec<f64>,
+    detail: RmSpecialErrorDetail,
+}
+std::thread_local! {
+    static STATE: RefCell<State> = RefCell::new(State {
+        args: Vec::new(), results: Vec::new(), detail: empty_detail(),
+    });
+}
+fn args_ptr(count: u32) -> *mut f64 {
+    STATE.with(|s| {
+        let mut s = s.borrow_mut();
+        s.args.clear();
+        s.args.resize(count as usize, 0.0);
+        s.args.as_mut_ptr()
+    })
+}
+fn run<T: Float>(function: u32) -> i32 {
+    STATE.with(|s| {
+        let State {
+            args,
+            results,
+            detail,
+        } = &mut *s.borrow_mut();
+        results.clear();
+        *detail = match call::<T>(function, args, results) {
+            Ok(()) => empty_detail(),
+            Err(CallError::Core(e)) => {
+                let names = ARGUMENT_NAMES
+                    .get(function as usize)
+                    .copied()
+                    .unwrap_or(&[]);
+                fault_of(&e, names).detail()
+            }
+            Err(CallError::BadCall(reason)) => {
+                let mut d = empty_detail();
+                d.code = RM_SPECIAL_WASM_BAD_CALL;
+                for (out, b) in d.reason.iter_mut().take(127).zip(reason.bytes()) {
+                    *out = c_char::from_ne_bytes([b]);
+                }
+                d
+            }
+        };
+        detail.code
+    })
+}
+macro_rules! exports {
+    ($($doc:literal, $name:ident($($arg:ident: $ty:ty),*) -> $ret:ty, $value:expr);+ $(;)?) => {
+        $(#[doc = $doc]
+        #[unsafe(no_mangle)]
+        pub extern "C" fn $name($($arg: $ty),*) -> $ret { $value })+
+    };
+}
+exports! {
+    "Allocates and zeros f64 arguments; returns their address.",
+    rm_special_wasm_args(count: u32) -> u32, args_ptr(count) as usize as u32;
+    "Runs a numbered function in f64 precision.",
+    rm_special_wasm_call(function: u32) -> i32, run::<f64>(function);
+    "Runs in f32 precision, widening the result to f64.",
+    rm_special_wasm_call_f32(function: u32) -> i32, run::<f32>(function);
+    "Returns the address of the last call's f64 results.",
+    rm_special_wasm_result_ptr() -> u32, STATE.with(|s| s.borrow().results.as_ptr() as usize as u32);
+    "Returns one on success, zero after a failed call.",
+    rm_special_wasm_result_len() -> u32, STATE.with(|s| u32::try_from(s.borrow().results.len()).unwrap_or(0));
+    "Returns the address of the last call's 208-byte detail.",
+    rm_special_wasm_detail_ptr() -> u32, STATE.with(|s| core::ptr::from_ref(&s.borrow().detail) as usize as u32);
+    "Returns the number of callable functions.", rm_special_wasm_function_count() -> u32, 21;
+    "Returns a nul-terminated function name, or zero for an unknown number.",
+    rm_special_wasm_function_name(function: u32) -> u32,
+    FUNCTION_NAMES.get(function as usize).map_or(0, |n| n.as_ptr() as usize as u32);
+    "Returns the nul-terminated error kind name, including `bad_call` for code 100.",
+    rm_special_wasm_kind_name(code: i32) -> u32, kind_name(code) as usize as u32;
+    "Returns the nul-terminated core library version.",
+    rm_special_wasm_version() -> u32, ricemath_special_capi::rm_special_version() as usize as u32;
+}
+fn kind_name(code: i32) -> *const c_char {
+    if code == RM_SPECIAL_WASM_BAD_CALL {
+        c"bad_call".as_ptr()
+    } else {
+        ricemath_special_capi::rm_special_error_kind_name(code)
+    }
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use ricemath_special as core_math;
+    fn set_args(values: &[f64]) {
+        let ptr = args_ptr(u32::try_from(values.len()).unwrap_or(0));
+        STATE.with(|s| {
+            let mut s = s.borrow_mut();
+            assert_eq!(ptr, s.args.as_mut_ptr());
+            s.args.copy_from_slice(values);
+        });
+    }
+    #[test]
+    fn core_errors_and_success_replace_state() {
+        set_args(&[2.5, f64::NAN]);
+        assert_eq!(run::<f64>(11), 513);
+        let e = core_math::gamma_p(2.5, f64::NAN).err();
+        assert!(e.is_some());
+        let Some(e) = e else { return };
+        STATE.with(|s| {
+            let s = s.borrow();
+            assert_eq!(s.results.len(), 0);
+            assert_eq!(s.detail, fault_of(&e, &["a", "x"]).detail());
+            assert_eq!(s.detail.field.first().map(|c| c.to_ne_bytes()), Some(*b"x"));
+        });
+        set_args(&[-3.0]);
+        assert_eq!(run::<f64>(10), 2);
+        STATE.with(|s| {
+            assert_eq!(s.borrow().results.len(), 0);
+            assert_eq!(s.borrow().detail.field, [0; 32]);
+        });
+        set_args(&[0.5]);
+        assert_eq!(run::<f64>(10), 0);
+        STATE.with(|s| {
+            assert_eq!(s.borrow().detail, empty_detail());
+            assert_eq!(s.borrow().results.len(), 1);
+        });
+        assert_eq!(run::<f32>(10), 0);
+        STATE.with(|s| {
+            assert_eq!(
+                s.borrow().results,
+                vec![f64::from(core_math::gamma(0.5_f32).unwrap_or(0.0))]
+            );
+        });
+    }
+    #[test]
+    fn bad_calls_clear_results_and_record_reason() {
+        for (id, args, reason) in [
+            (21, vec![0.5], "unknown function number"),
+            (10, vec![0.5, 0.5], "wrong argument count"),
+            (1, vec![0.5, 0.5], "wrong argument count"),
+        ] {
+            set_args(&[0.5]);
+            assert_eq!(run::<f64>(10), 0);
+            set_args(&args);
+            assert_eq!(run::<f64>(id), 100);
+            STATE.with(|s| {
+                let s = s.borrow();
+                assert_eq!(s.results.len(), 0);
+                assert_eq!(s.detail.code, 100);
+                assert_eq!(s.detail.field, [0; 32]);
+                let text: Vec<u8> = s
+                    .detail
+                    .reason
+                    .iter()
+                    .map(|c| c.to_ne_bytes()[0])
+                    .take_while(|&b| b != 0)
+                    .collect();
+                assert_eq!(text, reason.as_bytes());
+            });
+        }
+    }
+    #[test]
+    fn names_follow_fixture_plan_and_metadata_matches() {
+        let fixture = include_str!("../../tests/fixtures.rs");
+        let plan = fixture
+            .split("const PLAN: [&str; 21] = [")
+            .nth(1)
+            .and_then(|s| s.split("];").next())
+            .unwrap_or("");
+        let names: Vec<_> = plan
+            .lines()
+            .filter_map(|l| {
+                l.trim()
+                    .strip_prefix('"')
+                    .and_then(|s| s.strip_suffix("\","))
+            })
+            .collect();
+        assert_eq!(
+            FUNCTION_NAMES.map(|n| n.to_str().unwrap_or("")),
+            names.as_slice()
+        );
+        assert_eq!(rm_special_wasm_function_count(), 21);
+        assert_eq!(rm_special_wasm_function_name(21), 0);
+        assert_eq!(kind_name(100), c"bad_call".as_ptr());
+        assert_eq!(
+            kind_name(513),
+            ricemath_special_capi::rm_special_error_kind_name(513)
+        );
+        assert_eq!(
+            rm_special_wasm_version(),
+            ricemath_special_capi::rm_special_version() as usize as u32
+        );
+        assert_eq!(env!("CARGO_PKG_VERSION"), core_math::VERSION);
+        assert_eq!(size_of::<RmSpecialErrorDetail>(), 208);
+    }
+}

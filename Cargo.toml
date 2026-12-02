@@ -13,7 +13,7 @@ repository = "https://github.com/ricemath/ricemath-special-rust"
 publish = false
 
 [workspace]
-members = ["capi"]
+members = ["capi", "wasm"]
 
 [workspace.lints.rust]
 rust_2018_idioms = { level = "deny", priority = -1 }
