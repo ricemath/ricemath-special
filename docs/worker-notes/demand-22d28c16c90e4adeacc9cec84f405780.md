@@ -10,3 +10,4 @@ Deliberate failure: removing gamma from Functions makes check-types exit 1 and i
 Deliberate failure: mapping erfc to erf only on wasm32 makes replay exit 1 with 119 differences and erfc fixture ids (first 20 printed); restored the dispatcher.
 Exercised both missing-tool branches with shell function shims: each emitted its exact SKIPPED line and ended GATE GREEN. Restored WASM step passed in 3.108 seconds; next run the full project gate.
 Both requested mutation checks passed and protected sources are restored. Full gate is running; restored step took 3.108 seconds including its rebuild (initial build 9.896 seconds). No fixture or dependency change and no lint expectation was needed.
+Full gate passed fixture integrity, specs, formatting, workspace clippy, lint checks and workspace tests; now running no_std tests and remaining builds. Scope comparison shows only the requested files plus this mandated worker note (under 400 added lines).
