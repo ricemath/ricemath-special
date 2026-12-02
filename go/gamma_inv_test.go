@@ -11,23 +11,30 @@ func TestGammaPInvAndGammaQInvReplay(t *testing.T) {
 	gammaReplay[float32](t, true)
 }
 
-func TestGammaPInvAndGammaQInvEndpointsAndInvalidInputs(t *testing.T) {
-	for _, a := range []float64{1e-10, 0.5, 1, 300, 1e4} {
-		p, e := GammaPInv(a, 0)
-		q, f := GammaQInv(a, 1)
-		require(t, e == nil && f == nil && p == 0 && q == 0, a, p, q, e, f)
-		_, e = GammaPInv(a, 1)
-		_, f = GammaQInv(a, 0)
-		require(t, expectedError("NoValue", e) && expectedError("NoValue", f), a, e, f)
-	}
-	for i, f := range []func(float64, float64) (float64, error){GammaPInv[float64], GammaQInv[float64]} {
-		for _, a := range []float64{0, math.Copysign(0, -1), -1, math.NaN(), math.Inf(1), math.Inf(-1)} {
-			_, e := f(a, math.NaN())
-			require(t, expectedError("InvalidInput:a", e), a, e)
+// Given invalid inputs and endpoints, when evaluated, then checks precede endpoint shortcuts.
+func TestGammaPAndGammaQAndInvBoundaries(t *testing.T) {
+	gammaBoundaries[float64](t)
+	gammaBoundaries[float32](t)
+}
+
+func gammaBoundaries[T Float](t *testing.T) {
+	t.Helper()
+	for i, f := range []func(T, T) (T, error){GammaP[T], GammaQ[T], GammaPInv[T], GammaQInv[T]} {
+		for _, bad := range []T{0, T(math.Copysign(0, -1)), -1, T(math.NaN()), T(math.Inf(1)), T(math.Inf(-1))} {
+			_, err := f(bad, T(math.NaN()))
+			require(t, expectedError("InvalidInput:a", err), i, bad, err)
 		}
-		for _, p := range []float64{-0.1, 1.1, math.NaN(), math.Inf(1), math.Inf(-1)} {
-			_, e := f(1, p)
-			require(t, expectedError(choose(i == 0, "InvalidInput:p", "InvalidInput:q"), e), p, e)
+		for _, bad := range []T{-1, -minPositive[T]() * epsilon[T](), T(math.NaN()), T(math.Inf(1)), T(math.Inf(-1)), choose(i < 2, T(math.Copysign(0, -1)), T(1.1))} {
+			_, err := f(1, bad)
+			require(t, expectedError([]string{"InvalidInput:x", "InvalidInput:x", "InvalidInput:p", "InvalidInput:q"}[i], err), i, bad, err)
+		}
+		for _, a := range []T{1e-10, 0.5, 1, 2.5, 30, 300, 1e4, 1e6} {
+			y, err := f(a, choose(i == 3, T(1), T(0)))
+			require(t, err == nil && y == choose(i == 1, T(1), T(0)), i, a, y, err)
+			if i >= 2 {
+				_, err = f(a, choose(i == 3, T(0), T(1)))
+				require(t, expectedError("NoValue", err), i, a, err)
+			}
 		}
 	}
 }
