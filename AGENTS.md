@@ -92,3 +92,12 @@
 | `tools/oracle/` | The oracle formulas (mpmath, scipy), the float mirror (numpy) and the fixture generator |
 | `spec/` | One spec per function group |
 | `docs/` | Generated reports (made by rows) |
+
+## C library error details
+The last argument of every fallible C function is caller-owned `detail`; null is allowed.
+`rm_special_error_kind`, `rm_special_error_kind_name` and `rm_special_version` have no detail argument.
+Use compact `Fault` errors and expand them only in `finish` after the panic catch.
+Write order: null output check, core call, output on success, detail, return code.
+The code identifies the C argument position; `field` preserves the core argument name.
+This crate has no error numbers: `set` and all five numeric fields are zero.
+There is no stored error state; each call in progress uses its own struct.
