@@ -6,3 +6,4 @@ Initial package test failed on the missing module as intended. Added ABI declara
 Focused ctypes checks now include Rust-captured bit comparisons, documented output, error detail, public stubs, version and missing-library subprocess behavior. Resolving strict ruff findings before the full gate.
 All 28 focused pytest cases pass in 0.31 seconds. Compacting declarations to keep the entire change below 400 added lines, then running the full gate.
 Strict ruff lint passes; pytest verifies all 22 wrappers, and the full gate has passed fixture, spec, Rust formatting/clippy and initial lint checks.
+Full gate has passed Rust tests and validation report comparison; no_std checks are running. Extended invalid-input coverage to both precisions and checked keyword calls.
