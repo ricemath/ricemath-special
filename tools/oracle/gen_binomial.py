@@ -70,7 +70,8 @@ def reference(function: str, a: float, b: float) -> tuple:
 
 def table(t: type, date: str) -> str:
     """Build one typed table, including overflow and invalid-input rows."""
-    rows, worst = [], dict.fromkeys(("binomial", "ln_binomial", "ln_pochhammer"), 0.0)
+    rows = []
+    worst: dict[str, float] = dict.fromkeys(("binomial", "ln_binomial", "ln_pochhammer"), 0.0)
     for function, raw_a, raw_b in CASES:
         a, b = float(t(raw_a)), float(t(raw_b))
         o, peer, scale = reference(function, a, b)
@@ -90,8 +91,8 @@ def table(t: type, date: str) -> str:
         rows.extend([function, repr(a), repr(b), f"InvalidInput:{e}", "-", "-", "-", "-"]
                     for a, b, e in errors)
     rows.extend(["ln_pochhammer", repr(a), repr(b), f"InvalidInput:{e}", "-", "-", "-", "-"]
-                for a, b, e in [(math.nan, 0, "x"), (math.inf, 0, "x"), (0, 0, "x"),
-                                (1, math.nan, "n"), (1, math.inf, "n"), (1, -1, "n")])
+                for a, b, e in ((math.nan, 0, "x"), (math.inf, 0, "x"), (0, 0, "x"),
+                                (1, math.nan, "n"), (1, math.inf, "n"), (1, -1, "n")))
     header = f"""# generator: tools/oracle/gen_binomial.py version 1, date {date}
 # Python {platform.python_version()}, mpmath {mp.__version__}
 # numpy {np.__version__}, scipy {scipy.__version__}
