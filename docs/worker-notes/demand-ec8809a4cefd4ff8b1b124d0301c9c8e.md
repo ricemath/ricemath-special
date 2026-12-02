@@ -4,3 +4,5 @@ Limit product edits to go/cgo and docs/go.md; preserve fixtures and gate configu
 Run focused Go checks, benchmarks, and the declared project gate.
 Header confirms 21 numeric functions (42 precision variants); wrote table-driven agreement, argument-name, concurrent-call tests and four benchmarks first.
 Confirmed tests fail before wrappers with undefined exported functions; implemented all 42 wrappers with per-call detail and encoded argument mapping; building static C library and running race tests.
+Race tests passed in 1.157s; equal bits f64 3328/3738 and f32 2597/2789, all oracle bounds satisfied. Lint passed with zero issues; recorded four one-iteration benchmarks in docs/go.md; running full gate next.
+First gate launch used sh and stopped before checks because pipefail requires Bash; relaunched unchanged gate with bash and writable temporary lint cache.

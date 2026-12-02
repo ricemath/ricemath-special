@@ -15,7 +15,7 @@ It is not published. The Go package is `special`; its version constant is `Versi
 | 6 | Incomplete beta, inverse and distribution functions | done |
 | 7 | Polygamma, zeta, dilogarithm and eta functions | done |
 | 8 | Document, checked examples and README | done |
-| 9 | cgo package | planned |
+| 9 | cgo package | done |
 
 ## Use
 
@@ -224,3 +224,48 @@ gamma(171.625): no value = true
 reason: the result is not a finite value of the type
 error: no value: the result is not a finite value of the type
 ```
+
+## cgo package
+
+The optional package `github.com/ricemath/ricemath-special-rust/go/cgo` calls the
+Rust implementation through the C library. Build the static library from the repository root first:
+
+```sh
+cargo build --release -p ricemath-special-capi
+```
+
+Then import the package and call its concrete precision variants:
+
+```go
+import specialcgo "github.com/ricemath/ricemath-special-rust/go/cgo"
+
+// Inside a function:
+y, err := specialcgo.Erf(0.5)       // float64, Rust f64 computation
+z, err32 := specialcgo.ErfF32(0.5) // float32, Rust f32 computation
+```
+
+The package needs cgo and a C compiler, and links the static library at
+`target/release/libricemath_special_capi.a` with `dl`, `pthread`, and `m`.
+It wraps the 21 numeric functions declared by the C header in both precisions.
+Functions absent from that header remain available only in pure Go; the package
+comment lists them. Errors use the same three pointer types and sentinels as
+`special`, including the invalid argument name and the reason from Rust.
+Every call owns its error record, so concurrent calls have no shared error state.
+With `CGO_ENABLED=0`, only the package documentation builds; the callable API is excluded.
+
+One run of `cd go && go test -run '^$' -bench . -benchtime 1x ./cgo/`
+on an Intel(R) Xeon(R) CPU @ 2.80GHz produced:
+
+| Benchmark | ns/op |
+|---|---:|
+| `BenchmarkErfGo` | 2617 |
+| `BenchmarkErfCgo` | 13670 |
+| `BenchmarkDigammaGo` | 1882 |
+| `BenchmarkDigammaCgo` | 15768 |
+
+Each benchmark uses the argument of the first successful row for its function in
+`values.tsv`; fixture loading is outside the timer. These single-iteration
+measurements include cold-call overhead and are not steady-state speed estimates.
+Use the default pure Go package for portable builds and all 44 functions. Choose
+`specialcgo` when the exact Rust results are needed and a native C/Rust toolchain
+is available. The cgo call overhead can dominate inexpensive functions.
