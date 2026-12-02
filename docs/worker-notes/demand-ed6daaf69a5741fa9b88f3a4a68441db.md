@@ -8,3 +8,4 @@ All 11 doc_examples tests passed. Copied expected text from the real Node run. A
 Exercised both skip branches of the actual added gate section with shell function substitutes: missing Node and missing target each print the required SKIPPED line and end GATE GREEN. Full gate is running.
 Reviewed the full change against the original checkout: only the requested paths plus this required worker note changed; existing gate steps are untouched. The gate has passed fixture/spec/doc checks, formatting, clippy and language lint stages and is running cargo tests.
 Workspace Rust tests and validation-report comparison passed. The full gate has reached the no_std host tests; no change is needed from validation so far.
+The no_std host tests, doctests, warning-free documentation build and microcontroller core build passed. The gate is proceeding through the C library and WebAssembly checks.
