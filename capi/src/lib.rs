@@ -5,10 +5,9 @@
 use core::ffi::c_char;
 use ricemath_special::Error;
 
-// The core functions return errors and do not panic. A static library is the last
-// Rust artifact of a firmware image, so it must hold the handler; firmware links
-// one Rust static library only.
-#[cfg(all(not(feature = "std"), target_os = "none"))]
+// The core functions return errors and do not panic. A no_std static library
+// supplies the final panic handler and requires an aborting panic strategy.
+#[cfg(all(not(feature = "std"), not(test)))]
 #[panic_handler]
 fn panic(_info: &core::panic::PanicInfo<'_>) -> ! {
     loop {
@@ -638,9 +637,11 @@ mod tests {
                 let mut detail = dirty_detail();
                 let gamma: unsafe extern "C" fn(f64, *mut f64, *mut RmSpecialErrorDetail) -> i32 =
                     rm_special_gamma;
+                let inverse: unsafe extern "C" fn(f64, *mut f64, *mut RmSpecialErrorDetail) -> i32 =
+                    rm_special_erf_inv;
                 let (f, x) = match case {
                     0 => (gamma, f64::NAN),
-                    1 => (rm_special_erf_inv, f64::NAN),
+                    1 => (inverse, f64::NAN),
                     2 => (gamma, -3.0),
                     _ => (gamma, 5.0),
                 };
