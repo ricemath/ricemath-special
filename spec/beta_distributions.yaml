@@ -18,12 +18,12 @@ citations:
     read: none
 validation:
   - route: O
-    what: "Given generated rows, when replay_f64/replay_f32 run, then all four functions meet k*eps*scale and error names match."
+    what: "Given generated rows, when routes_o_x_p runs, then all four functions meet k*eps*scale and error names match."
     test: tests/beta_distributions.rs
   - route: X
-    what: "Given the rows, when replay_f64/replay_f32 run, then scipy.special stdtr, fdtr, fdtrc and bdtr meet 1e-6*scale and Rust meets the combined bound."
+    what: "Given the rows, when routes_o_x_p runs, then scipy.special stdtr, fdtr, fdtrc and bdtr meet 1e-6*scale and Rust meets the combined bound."
     test: tests/beta_distributions.rs
   - route: P
-    what: "Given both types, when replay_f64/replay_f32 run, then t(1) and t(2) closed forms, t symmetry, F complementarity and binomial(n-1)=1-p^n hold within 64 eps absolute."
+    what: "Given both types, when routes_o_x_p runs, then t(1) and t(2) closed forms, t symmetry, F complementarity and binomial(n-1)=1-p^n hold within 64 eps absolute."
     test: tests/beta_distributions.rs
 types: [f32, f64]
