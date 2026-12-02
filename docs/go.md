@@ -233,8 +233,8 @@ Choose pure Go for portability and all 44 functions; choose cgo for exact Rust r
 
 | Benchmark | ns/op |
 |---|---:|
-| BenchmarkErfGo | 2617 |
-| BenchmarkErfCgo | 13670 |
-| BenchmarkDigammaGo | 1882 |
-| BenchmarkDigammaCgo | 15768 |
+| BenchmarkErfGo | 4791 |
+| BenchmarkErfCgo | 22918 |
+| BenchmarkDigammaGo | 4571 |
+| BenchmarkDigammaCgo | 18386 |
 Arguments use each function's first good fixture row; loading is outside the timer. Single-iteration numbers include cold-call overhead, not steady-state speed.
