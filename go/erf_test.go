@@ -20,27 +20,19 @@ func checkReplay(t *testing.T, r report, rows int) {
 
 func TestErfOddness(t *testing.T) {
 	for _, x := range []float64{1e-10, .3, 1, 2.5, 5} {
-		a, e := Erf(-x)
-		b, f := Erf(x)
-		c, g := Erfc(-x)
-		d, h := Erfc(x)
-		require(t, e == nil && f == nil && g == nil && h == nil && a == -b && close(c, 2-d, 16), "oddness at ", x)
+		require(t, evaluated(t, Erf[float64], -x) == -evaluated(t, Erf[float64], x), "oddness at ", x)
+		require(t, close(evaluated(t, Erfc[float64], -x), 2-evaluated(t, Erfc[float64], x), 16), "reflection at ", x)
 	}
 }
 
 func TestErfPlusErfcIsOne(t *testing.T) {
 	for _, x := range []float64{-3, -.5, 0, .5, 1, 1.5, 3} {
-		a, e := Erf(x)
-		b, f := Erfc(x)
-		require(t, e == nil && f == nil && close(a+b, 1, 16), "complement at ", x)
+		require(t, close(evaluated(t, Erf[float64], x)+evaluated(t, Erfc[float64], x), 1, 16), "complement at ", x)
 	}
 }
 
 func TestErfZeroUnderflowAndInput(t *testing.T) {
-	a, e := Erf(0.0)
-	b, f := Erfc(0.0)
-	c, g := Erfc(30.0)
-	require(t, a == 0 && b == 1 && c == 0 && e == nil && f == nil && g == nil, "zero or underflow")
+	require(t, evaluated(t, Erf[float64], 0) == 0 && evaluated(t, Erfc[float64], 0) == 1 && evaluated(t, Erfc[float64], 30) == 0, "zero or underflow")
 	for _, x := range []float64{math.NaN(), math.Inf(1), math.Inf(-1)} {
 		for _, fn := range []func(float64) (float64, error){Erf[float64], Erfc[float64]} {
 			_, err := fn(x)
@@ -63,12 +55,12 @@ func testErfInternals[T Float](t *testing.T) {
 	factor := fromF64[T](2 / math.SqrtPi)
 	y := series(T(1))
 	require(t, y > 0 && y < factor, "series bounds")
-	v, err := cfx(T(1))
-	require(t, err == nil && v > 0 && v < factor*.5, "cfx at one", v, err)
+	v := evaluated(t, cfx[T], 1)
+	require(t, v > 0 && v < factor*.5, "cfx at one", v)
 	x := choose(is32[T](), T(5), T(6))
-	v, err = cfx(x)
+	v = evaluated(t, cfx[T], x)
 	tail := factor * .5 / x
-	require(t, err == nil && v > 0 && v < tail && abs(tail-v) <= tail/(x*x), "cfx tail", v, err)
+	require(t, v > 0 && v < tail && abs(tail-v) <= tail/(x*x), "cfx tail", v)
 }
 
 type replayCapture struct{ message string }
@@ -96,4 +88,11 @@ func require(t *testing.T, ok bool, detail ...any) {
 	if !ok {
 		t.Fatal(detail...)
 	}
+}
+
+func evaluated[T Float](t *testing.T, fn func(T) (T, error), x T) T {
+	t.Helper()
+	v, err := fn(x)
+	require(t, err == nil, x, err)
+	return v
 }
