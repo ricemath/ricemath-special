@@ -79,15 +79,10 @@ def generate(date: str, dtype: type, suffix: str) -> None:
     path = root / "tests" / "data" / f"beta_distributions{suffix}.tsv"
     path.write_text(header + "\n".join(lines) + "\n")
 
-def main() -> None:
-    """Generate both float formats at 60 decimal digits."""
+if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
-    mp.mp.dps = 60
-    generate(args.date, np.float64, "")
-    generate(args.date, np.float32, "_f32")
-
-
-if __name__ == "__main__":
-    main()
+    with mp.workdps(60):
+        generate(args.date, np.float64, "")
+        generate(args.date, np.float32, "_f32")

@@ -1,7 +1,7 @@
 //! Given distribution oracle rows, replay O/X and independent route P identities.
 use ricemath_special::incomplete_beta::{binomial_cdf, f_cdf, f_sf, student_t_cdf};
 use ricemath_special::{Error, Float};
-fn replay<T: Float>(data: &str) {
+fn validate<T: Float>(data: &str) {
     let mut rows = 0;
     for line in data.lines().filter(|s| !s.starts_with('#')) {
         let fields: Vec<_> = line.split_whitespace().collect();
@@ -34,16 +34,6 @@ fn replay<T: Float>(data: &str) {
         rows += 1;
     }
     assert_eq!(rows, 32);
-}
-#[test]
-fn replay_f64() {
-    replay::<f64>(include_str!("data/beta_distributions.tsv"));
-}
-#[test]
-fn replay_f32() {
-    replay::<f32>(include_str!("data/beta_distributions_f32.tsv"));
-}
-fn properties<T: Float>() {
     let bound = 64.0 * T::EPSILON.to_f64();
     assert_eq!(binomial_cdf(T::ZERO, T::ZERO, T::ZERO), Ok(T::ONE));
     for t in [-100.0, -2.0, -1e-10, 0.0, 0.5, 2.0, 100.0] {
@@ -83,7 +73,10 @@ fn properties<T: Float>() {
     assert_eq!(student_t_cdf(T::ONE, T::MAX), Ok(T::ONE));
 }
 #[test]
-fn route_p() {
-    properties::<f64>();
-    properties::<f32>();
+fn replay_f64() {
+    validate::<f64>(include_str!("data/beta_distributions.tsv"));
+}
+#[test]
+fn replay_f32() {
+    validate::<f32>(include_str!("data/beta_distributions_f32.tsv"));
 }
