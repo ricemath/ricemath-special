@@ -1,7 +1,6 @@
 //! Independent oracle replay and route P identities, for both float types.
 use ricemath_special::erfcx::{erfi, ln_erfc, ln_normal_cdf, normal_cdf};
 use ricemath_special::{Error, Float};
-
 fn replay<T: Float>(data: &str) {
     for line in data.lines().filter(|l| !l.starts_with('#')).skip(1) {
         let f: Vec<_> = line.split('\t').collect();
@@ -57,6 +56,8 @@ fn properties<T: Float>() {
 }
 #[test]
 fn route_p() {
+    assert!(erfi(26.7_f64).is_ok());
+    assert!(erfi(9.5_f32).is_ok());
     properties::<f64>();
     properties::<f32>();
 }

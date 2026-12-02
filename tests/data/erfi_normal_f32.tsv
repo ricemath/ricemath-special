@@ -1,7 +1,4 @@
-# generator: tools/oracle/gen_erfi_normal.py version 1; date 2026-12-01
-# Python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1; precision 80 digits
-# O: mpmath; X: scipy erfi, log(erfcx)-x^2 (x<0.5: log1p(-erf)), ndtr, log_ndtr
-# bound: |y-o| <= k eps scale; scale = |o| + |x do/dx|; k = pow2 >= 4 max mirror error in eps scale units, >= 16
+# generator: gen_erfi_normal.py version 1; date 2026-12-01 # Python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1; precision 80 digits # O: mpmath; X: scipy erfi, log(erfcx)-x^2 (x<0.5: log1p(-erf)), ndtr, log_ndtr # bound: |y-o| <= k eps scale; scale = |o| + |x do/dx|; k = pow2 >= 4 max mirror error in eps scale units, >= 16
 function	a1	error	o	x	scale	k
 erfi	-40.0	NoValue	-	-	-	16
 erfi	-8.0	-	-4.432449746002335e+26	-4.432449746002334e+26	5.672814358678074e+28	16
