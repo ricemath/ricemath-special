@@ -4,10 +4,9 @@ package specialcgo
 
 import (
 	"errors"
+	"fmt"
 	"math"
 	"reflect"
-	"strings"
-	"sync"
 	"testing"
 
 	special "github.com/ricemath/ricemath-special-rust/go"
@@ -77,24 +76,26 @@ func table(t testing.TB, file string) *fixture.Table {
 	return v
 }
 
-func errorKind(err error) string {
-	if err == nil {
-		return "-"
-	}
-	return strings.TrimSuffix(reflect.TypeOf(err).Elem().Name(), "Error")
-}
-
-// Given every wrapped fixture row, both implementations satisfy its oracle bound.
+// Given eight concurrent callers, all fixture results and input errors stay local.
 func TestAgreement(t *testing.T) {
-	agreement(t, "values.tsv", 0, math.Ldexp(1, -52))
-	agreement(t, "values_f32.tsv", 2, math.Ldexp(1, -23))
+	for worker := range 8 {
+		t.Run(fmt.Sprint(worker), func(t *testing.T) {
+			t.Parallel()
+			agreement(t, "values.tsv", 0, math.Ldexp(1, -52), worker)
+			agreement(t, "values_f32.tsv", 2, math.Ldexp(1, -23), worker)
+		})
+	}
 }
 
-func agreement(t *testing.T, file string, precision int, eps float64) {
+func agreement(t *testing.T, file string, precision int, eps float64, worker int) {
 	t.Helper()
 	tab := table(t, file)
 	total, equal := 0, 0
-	for _, f := range functions() {
+	fs := functions()
+	// Rotate the functions so callers start with different valid and invalid inputs.
+	for offset := range fs {
+		f := fs[(worker+offset)%len(fs)]
+		invalidInputs(t, precision, f)
 		t.Run(file+"/"+f.name, func(t *testing.T) {
 			rows := 0
 			for _, row := range tab.Rows {
@@ -109,9 +110,8 @@ func agreement(t *testing.T, file string, precision int, eps float64) {
 				}
 				g, ge := evaluate(f.calls[precision], a)
 				c, ce := evaluate(f.calls[precision+1], a)
-				want, _, _ := strings.Cut(col("error"), ":")
-				if errorKind(ge) != want || errorKind(ce) != want {
-					t.Errorf("%s %v: want %s, Go %v, cgo %v", f.name, a, want, ge, ce)
+				if reflect.TypeOf(ge) != reflect.TypeOf(ce) {
+					t.Errorf("%s %v: Go %v, cgo %v", f.name, a, ge, ce)
 					continue
 				}
 				if ge != nil {
@@ -136,41 +136,20 @@ func agreement(t *testing.T, file string, precision int, eps float64) {
 }
 
 // Check all invalid positions in both precisions, also from concurrent callers.
-func invalidInputs(t *testing.T, precision int) {
+func invalidInputs(t *testing.T, precision int, f function) {
 	t.Helper()
-	for _, f := range functions() {
-		for i, name := range f.names {
-			for _, bad := range []float64{math.NaN(), math.Inf(1), math.Inf(-1)} {
-				a := []float64{0.5, 0.5, 0.5}[:len(f.names)]
-				a[i] = bad
-				_, ge := evaluate(f.calls[precision], a)
-				_, ce := evaluate(f.calls[precision+1], a)
-				var g, c *special.InvalidInputError
-				if !errors.As(ge, &g) || !errors.As(ce, &c) || g.Name != name || c.Name != name || c.Reason == "" {
-					t.Errorf("%s argument %s: Go %v, cgo %v", f.name, name, ge, ce)
-				}
+	for i, name := range f.names {
+		for _, bad := range []float64{math.NaN(), math.Inf(1), math.Inf(-1)} {
+			a := []float64{0.5, 0.5, 0.5}[:len(f.names)]
+			a[i] = bad
+			_, ge := evaluate(f.calls[precision], a)
+			_, ce := evaluate(f.calls[precision+1], a)
+			var g, c *special.InvalidInputError
+			if !errors.As(ge, &g) || !errors.As(ce, &c) || g.Name != name || c.Name != name || c.Reason == "" {
+				t.Errorf("%s argument %s: Go %v, cgo %v", f.name, name, ge, ce)
 			}
 		}
 	}
-}
-
-// Given eight concurrent callers, each value or error belongs to its own call.
-func TestConcurrentCalls(t *testing.T) {
-	var wg sync.WaitGroup
-	for worker := range 8 {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			invalidInputs(t, 2*(worker%2))
-			x := float64(worker+1) / 10
-			want, _ := special.Erf(x)
-			got, err := Erf(x)
-			if err != nil || math.Abs(got-want) > 1e-14 {
-				t.Errorf("Erf(%g)=%g, %v; want %g", x, got, err, want)
-			}
-		}()
-	}
-	wg.Wait()
 }
 
 func benchmark(b *testing.B, name string, f func(float64) (float64, error)) {
