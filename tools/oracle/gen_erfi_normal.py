@@ -8,9 +8,7 @@ import sys
 
 import numpy as np
 
-mp = importlib.import_module("mpmath")
-scipy = importlib.import_module("scipy")
-sp = importlib.import_module("scipy.special")
+mp, scipy, sp = map(importlib.import_module, ("mpmath", "scipy", "scipy.special"))
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 Mirror = importlib.import_module("mirror").Mirror
