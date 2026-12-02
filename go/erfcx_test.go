@@ -14,7 +14,7 @@ func TestErfcxDawsonErfiOracle(t *testing.T) { testScaled[float64](t); testScale
 func testScaled[T Float](t *testing.T) {
 	t.Helper()
 	assertReplay(t, "erfcx", Erfcx[T], choose(is32[T](), 68, 72), choose(is32[T](), 13, 10))
-	assertReplay(t, "dawson", Dawson[T], choose(is32[T](), 68, 74), 3)
+	checkReplay(t, replay1(t, "dawson", Dawson[T]), choose(is32[T](), 68, 74))
 	replayExtra(t, "erfi_normal", 69, map[string]func(T) (T, error){"erfi": Erfi[T], "ln_erfc": LnErfc[T], "normal_cdf": NormalCdf[T], "ln_normal_cdf": LnNormalCdf[T]})
 	each(t, []T{1e-10, .5, 3, 7, 1e4}, func(x T) { require(t, evaluated(t, Dawson[T], -x) == -evaluated(t, Dawson[T], x), x) })
 	x := T(1e4)
@@ -31,11 +31,6 @@ func testScaled[T Float](t *testing.T) {
 			require(t, errors.As(err, &input) && input.Name == "x" && input.Reason == rFinite, err)
 		})
 	}
-	testScaledProperties[T](t)
-}
-
-func testScaledProperties[T Float](t *testing.T) {
-	t.Helper()
 	require(t, series(T(0)) == 0, "series zero")
 	each(t, []T{.25, .5, 1}, func(x T) { require(t, series(-x) == -series(x), "series odd") })
 	require(t, abs(evaluated(t, cfx[T], 40)-fromF64[T](1/math.SqrtPi)/40) < 1e-4, "cfx leading term")

@@ -39,25 +39,23 @@ func testInverses[T Float](t *testing.T) {
 	require(t, evaluated(t, NormalQuantile[T], .5) == 0, "median")
 	maximum := fromF64[T](choose(is32[T](), float64(math.MaxFloat32), math.MaxFloat64))
 	require(t, close(evaluated(t, LnNormalQuantile[T], -maximum)/sqrt(maximum), -sqrt(T(2)), 256), "extreme")
-	for _, c := range []struct {
-		f    func(T) (T, error)
-		name string
-		a, b T
-	}{{ErfInv[T], "p", -1, 1}, {ErfcInv[T], "q", 0, 2}} {
-		each(t, []T{c.a, c.b}, func(x T) { _, err := c.f(x); require(t, expectedError("NoValue", err), err) })
-		each(t, []T{c.a - 1, c.b + 1, T(math.NaN()), T(math.Inf(1)), T(math.Inf(-1))}, func(x T) { _, err := c.f(x); require(t, expectedError("InvalidInput:"+c.name, err), err) })
+	for name, f := range map[string]func(T) (T, error){"p": ErfInv[T], "q": ErfcInv[T]} {
+		a, b := choose(name == "p", T(-1), T(0)), choose(name == "p", T(1), T(2))
+		each(t, []T{a, b}, func(x T) { _, err := f(x); require(t, expectedError("NoValue", err), err) })
+		each(t, []T{a - 1, b + 1, T(math.NaN()), T(math.Inf(1)), T(math.Inf(-1))}, func(x T) { _, err := f(x); require(t, expectedError("InvalidInput:"+name, err), err) })
 	}
 }
 
-func TestErfInvNewton(t *testing.T) {
-	testNewton[float64](t)
-	testNewton[float32](t)
-	root, err := newtonSolve(0., 1., .2, true, func(x float64) (float64, float64, error) { return x - .3, 1e-12, nil })
-	require(t, err == nil && math.Abs(root-.3) <= 4*eps[float64]()*.3, root, err)
-}
-
+func TestErfInvNewton(t *testing.T) { testNewton[float64](t); testNewton[float32](t) }
 func testNewton[T Float](t *testing.T) {
 	t.Helper()
-	root, err := newtonSolve(T(0), T(1), T(.2), true, func(x T) (T, T, error) { return T(x*x) - .25, 2 * x, nil })
-	require(t, err == nil && abs(root-.5) <= 4*epsilon[T](), root, err)
+	for _, sample := range []func(T) (T, T, error){
+		func(x T) (T, T, error) { return T(x*x) - .25, 2 * x, nil },
+		func(x T) (T, T, error) { return x - .3, 1e-12, nil },
+	} {
+		root, err := newtonSolve(T(0), T(1), T(.2), true, sample)
+		require(t, err == nil, err)
+		y, _, err := sample(root)
+		require(t, err == nil && abs(y) <= 4*epsilon[T]()*abs(root), root, y, err)
+	}
 }
