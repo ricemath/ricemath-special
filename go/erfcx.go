@@ -2,8 +2,7 @@ package special
 
 import "math"
 
-// Erfcx returns exp(x²) erfc(x), dimensionless.
-// Errors: InvalidInputError (nonfinite x), NoValueError (overflow), NoConvergenceError (continued fraction).
+// Erfcx returns exp(x²) erfc(x), dimensionless. Errors: InvalidInputError (nonfinite x), NoValueError (overflow), NoConvergenceError (continued fraction).
 func Erfcx[T Float](x T) (T, error) {
 	if err := checkFinite("x", x); err != nil {
 		return 0, err
@@ -26,8 +25,7 @@ func checkedValue[T Float](y T, err error) (T, error) {
 	return value(y)
 }
 
-// Dawson returns exp(-x²) integral from 0 to x of exp(t²) dt, dimensionless.
-// Errors: InvalidInputError for nonfinite x.
+// Dawson returns exp(-x²) integral from 0 to x of exp(t²) dt, dimensionless. Errors: InvalidInputError for nonfinite x.
 func Dawson[T Float](x T) (T, error) {
 	if err := checkFinite("x", x); err != nil {
 		return 0, err
@@ -61,8 +59,7 @@ func Dawson[T Float](x T) (T, error) {
 	return copysign(sum/(2*ax), x), nil
 }
 
-// Erfi returns 2 exp(x²) Dawson(x)/sqrt(pi), dimensionless.
-// Errors: InvalidInputError (nonfinite x), NoValueError (overflow).
+// Erfi returns 2 exp(x²) Dawson(x)/sqrt(pi), dimensionless. Errors: InvalidInputError (nonfinite x), NoValueError (overflow).
 func Erfi[T Float](x T) (T, error) {
 	if err := checkFinite("x", x); err != nil {
 		return 0, err
@@ -72,8 +69,7 @@ func Erfi[T Float](x T) (T, error) {
 	return checkedValue(T(T(fromF64[T](2/math.SqrtPi)*d)*h)*h, err)
 }
 
-// LnErfc returns ln(erfc(x)), dimensionless, preserving small tails.
-// Errors: InvalidInputError (NaN or -infinity x), NoValueError (+infinity or overflow), NoConvergenceError (iteration).
+// LnErfc returns ln(erfc(x)), dimensionless, preserving small tails. Errors: InvalidInputError (NaN or -infinity x), NoValueError (+infinity or overflow), NoConvergenceError (iteration).
 func LnErfc[T Float](x T) (T, error) {
 	if math.IsInf(float64(x), 1) {
 		return value(T(math.Inf(-1)))
@@ -89,8 +85,7 @@ func LnErfc[T Float](x T) (T, error) {
 	return checkedValue(ln(e)-T(x*x), err)
 }
 
-// NormalCdf returns Phi(x) = erfc(-x/sqrt(2))/2, dimensionless.
-// Errors: InvalidInputError (nonfinite x), NoConvergenceError (iteration).
+// NormalCdf returns Phi(x) = erfc(-x/sqrt(2))/2, dimensionless. Errors: InvalidInputError (nonfinite x), NoConvergenceError (iteration).
 func NormalCdf[T Float](x T) (T, error) {
 	if err := checkFinite("x", x); err != nil {
 		return 0, err
@@ -99,8 +94,7 @@ func NormalCdf[T Float](x T) (T, error) {
 	return e * .5, err
 }
 
-// LnNormalCdf returns ln(Phi(x)) = ln(erfc(-x/sqrt(2))) - ln(2), dimensionless.
-// Errors: InvalidInputError (nonfinite x), NoValueError (overflow), NoConvergenceError (iteration).
+// LnNormalCdf returns ln(Phi(x)) = ln(erfc(-x/sqrt(2))) - ln(2), dimensionless. Errors: InvalidInputError (nonfinite x), NoValueError (overflow), NoConvergenceError (iteration).
 func LnNormalCdf[T Float](x T) (T, error) {
 	if err := checkFinite("x", x); err != nil {
 		return 0, err
