@@ -2,13 +2,15 @@ package special
 
 import (
 	"errors"
-	"github.com/ricemath/ricemath-special-rust/go/internal/fixture"
 	"math"
 	"testing"
+
+	"github.com/ricemath/ricemath-special-rust/go/internal/fixture"
 )
 
 // Given generated tables, when both types run, then all oracle, error and property routes pass.
 func TestErfcxDawsonErfiOracle(t *testing.T) { testScaled[float64](t); testScaled[float32](t) }
+
 func testScaled[T Float](t *testing.T) {
 	t.Helper()
 	for _, c := range []struct {
@@ -69,6 +71,7 @@ func testScaled[T Float](t *testing.T) {
 	near(t, evaluated(t, LnNormalCdf[T], 0), -ln(T(2)), 8)
 	evaluated(t, Erfi[T], fromF64[T](choose(is32[T](), 9.5, 26.7)))
 }
+
 func TestDawsonDerivative(t *testing.T) {
 	for _, x := range []float64{.5, 2, 6} {
 		h := 1e-6
@@ -76,10 +79,12 @@ func TestDawsonDerivative(t *testing.T) {
 		require(t, math.Abs(d-(1-2*x*evaluated(t, Dawson[float64], x))) < 1e-8, x, d)
 	}
 }
+
 func near[T Float](t *testing.T, a, b T, k float64) {
 	t.Helper()
 	require(t, abs(a-b) <= T(k)*epsilon[T]()*fmax(abs(b), 1), a, b)
 }
+
 func replayExtra[T Float](t *testing.T, name string, rows int, functions map[string]func(T) (T, error)) {
 	t.Helper()
 	file := "../tests/data/" + name + choose(is32[T](), "_f32", "") + ".tsv"
