@@ -255,3 +255,47 @@ pub fn gamma_p_inv<T: Float>(a: T, p: T) -> Result<T, Error> {
 pub fn gamma_q_inv<T: Float>(a: T, q: T) -> Result<T, Error> {
     inverse(a, q, false)
 }
+
+#[cfg(test)]
+mod mutation_tests {
+    use super::{Bracket, bracket, tail};
+
+    // Given a lower-tail root beyond four, when bracketed, then expansion uses
+    // factors of four and returns the first pair enclosing the root.
+    #[test]
+    fn expanding_bracket_endpoints() {
+        let min_x = f64::from_bits(1);
+        let target = -libm::expm1(-8.0);
+        let result = bracket(1.0, libm::log(target), true, min_x).unwrap();
+        assert!(matches!(result, Bracket::Span(lo, hi)
+            if lo.to_bits() == 4.0_f64.to_bits() && hi.to_bits() == 16.0_f64.to_bits()));
+    }
+
+    // Given a root exactly at the initial point or a contracted endpoint, when
+    // bracketed, then it is returned directly, without a containing span.
+    #[test]
+    fn exact_bracket_roots() {
+        for x in [1.0_f64, 0.25, 0.0625] {
+            // Use the forward tail to place the floating-point residual exactly at zero.
+            let log_target = libm::log(tail(1.0, x, false).unwrap());
+            let result = bracket(1.0, log_target, false, f64::from_bits(1)).unwrap();
+            assert!(matches!(result, Bracket::Root(root) if root.to_bits() == x.to_bits()));
+        }
+    }
+}
+
+#[cfg(test)]
+mod rounding_tests {
+    use super::solve;
+
+    // Given single-precision exponential quantiles, when the private generic
+    // solver runs, then its selected root has the logarithmic identity's bits.
+    #[test]
+    fn exponential_solver_f32_bits() {
+        for i in [1_u16, 4, 5, 6, 7, 8, 10, 18, 20, 22] {
+            let q = f32::from(i) / 64.0;
+            let got = solve(1.0_f32, q, false, f32::from_bits(1)).unwrap();
+            assert_eq!(got.to_bits(), (-libm::logf(q)).to_bits(), "q={q}");
+        }
+    }
+}

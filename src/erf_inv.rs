@@ -344,6 +344,74 @@ mod tests {
     use super::newton_solve;
     use crate::float::Float;
 
+    // Given invalid starts, when solving, then no sample is evaluated.
+    #[test]
+    fn rejects_nonfinite_and_closed_bracket_starts() {
+        for x in [f64::NAN, f64::INFINITY, -1.0, 0.0, 1.0, 2.0] {
+            let mut calls = 0;
+            let result = newton_solve(0.0, 1.0, x, true, |_| {
+                calls += 1;
+                Ok((0.0, 1.0))
+            });
+            assert!(matches!(result, Err(crate::Error::NoConvergence { .. })));
+            assert_eq!(calls, 0);
+        }
+    }
+
+    // Given an unusable derivative or boundary trial, then bisection samples the midpoint.
+    #[test]
+    fn invalid_derivatives_and_boundary_trials_bisect() {
+        for residual in [-1.0, 1.0] {
+            for derivative in [0.0, f64::NAN, f64::INFINITY, -f64::INFINITY, 2.0, -2.0] {
+                let mut calls = 0;
+                let midpoint = if residual > 0.0 { 0.25 } else { 0.75 };
+                let root = newton_solve(0.0, 1.0, 0.5, true, |x| {
+                    calls += 1;
+                    if calls == 1 {
+                        assert_eq!(x, 0.5);
+                        Ok((residual, derivative))
+                    } else {
+                        assert_eq!(x, midpoint);
+                        Ok((0.0, 1.0))
+                    }
+                })
+                .unwrap();
+                assert_eq!(root, midpoint);
+                assert_eq!(calls, 2);
+            }
+        }
+    }
+
+    // Given adjacent endpoints after shrinking, then return the last interior sample.
+    #[test]
+    fn exhausted_bracket_preserves_last_sample_bits() {
+        let lo = 1.0_f64;
+        let hi = f64::from_bits(lo.to_bits() + 2);
+        let x = f64::from_bits(lo.to_bits() + 1);
+        for residual in [-1.0, 1.0] {
+            let mut calls = 0;
+            let root = newton_solve(lo, hi, x, true, |_| {
+                calls += 1;
+                Ok((residual, 0.0))
+            })
+            .unwrap();
+            assert_eq!(root.to_bits(), x.to_bits());
+            assert_eq!(calls, 1);
+        }
+    }
+
+    // Given an erfc tail sample, then its reported slope agrees with finite differences.
+    #[test]
+    fn tail_slope_matches_change_in_residual() {
+        let q = 0.01_f64;
+        let x = 2.0;
+        let h = 1.0 / 65536.0;
+        let (_, slope) = super::erfc_tail(q, Float::ln(q), x).unwrap();
+        let (left, _) = super::erfc_tail(q, Float::ln(q), x - h).unwrap();
+        let (right, _) = super::erfc_tail(q, Float::ln(q), x + h).unwrap();
+        assert!(Float::abs(slope - (right - left) / (2.0 * h)) < 1e-7);
+    }
+
     #[test]
     fn newton_finds_a_rising_root_and_bisects_a_wild_step() {
         // x^2 = 1/4 on [0, 1]. The derivative is honest, so the step stays in the bracket.
