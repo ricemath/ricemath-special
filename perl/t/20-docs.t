@@ -43,7 +43,7 @@ for my $i ( 0 .. ( @got > @want ? $#got : $#want ) ) {
 }
 
 # Given the document, when its perl block is read, then it equals the script.
-my ($block) = $text =~ /```perl\n(.*?)```/xms;
+my ($block) = $text =~ /```perl\n(\#!.*?)```/xms;
 is( $block, read_file($script), 'perl block equals the script' );
 
 # Given the module, when its export list is read, then the document names every name.
