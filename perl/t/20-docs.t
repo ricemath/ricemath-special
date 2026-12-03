@@ -9,11 +9,11 @@ use Test2::V0;
 use File::Spec;
 use FindBin qw($Bin);
 
-my $dist    = File::Spec->catdir( $Bin,  '..' );
-my $root    = File::Spec->catdir( $dist, '..' );
-my $script  = File::Spec->catfile( $dist, 'examples', 'example.pl' );
-my $doc     = File::Spec->catfile( $root, 'docs', 'perl.md' );
-my $marker  = '<!-- expected output of perl/examples/example.pl -->';
+my $dist   = File::Spec->catdir( $Bin,  '..' );
+my $root   = File::Spec->catdir( $dist, '..' );
+my $script = File::Spec->catfile( $dist, 'examples', 'example.pl' );
+my $doc    = File::Spec->catfile( $root, 'docs', 'perl.md' );
+my $marker = '<!-- expected output of perl/examples/example.pl -->';
 
 sub read_file {
     my ($path) = @_;
@@ -37,6 +37,7 @@ my ($expected) = substr( $text, $at + length $marker ) =~ /\A\s*```text\n(.*?)``
 ok( defined $expected, 'text block follows the marker' );
 my @got  = split /\n/xms, $output;
 my @want = split /\n/xms, $expected // q{};
+
 for my $i ( 0 .. ( @got > @want ? $#got : $#want ) ) {
     is( $got[$i], $want[$i], 'output line ' . ( $i + 1 ) );
 }
