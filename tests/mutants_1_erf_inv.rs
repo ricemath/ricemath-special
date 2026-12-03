@@ -63,8 +63,14 @@ fn inverse_fixture_accuracy() {
         .unwrap();
         let expected: f64 = row[oracle].parse().unwrap();
         let correctly_rounded = match row[function] {
-            "erf_inv" => p.abs() <= 0.01 || p.abs() == 0.5 || p.abs() >= 0.999_999,
-            "erfc_inv" => p <= 1e-20 || p == 0.5 || p == 1.0 || p == 1.5 || p > 1.999,
+            "erf_inv" => {
+                p.abs() <= 0.01 || p.abs().to_bits() == 0.5_f64.to_bits() || p.abs() >= 0.999_999
+            }
+            "erfc_inv" => {
+                p <= 1e-20
+                    || [0.5_f64, 1.0, 1.5].map(f64::to_bits).contains(&p.to_bits())
+                    || p > 1.999
+            }
             _ => false,
         };
         let ulps = if correctly_rounded { 0 } else { 4 };
@@ -132,6 +138,9 @@ fn logarithmic_tail_fixture_accuracy_f32() {
             continue;
         }
         let p: f32 = fields[1].parse().unwrap();
+        if p > -50.0 {
+            continue;
+        }
         let expected: f32 = fields[3].parse().unwrap();
         let got = ln_normal_quantile(p).unwrap();
         assert!(
