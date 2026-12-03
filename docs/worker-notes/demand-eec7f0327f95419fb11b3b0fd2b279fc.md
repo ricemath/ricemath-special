@@ -4,3 +4,4 @@ Write failing coverage first, then add the 21 functions and their f32 twins with
 Check missing C exports against the row exception and run the focused tests and project gate.
 Found 13 missing C functions; the explicit exact-fix exception permits appended exports, generator/header/docs and C smoke checks. Integer orders require typed ABI handling.
 - 2026-12-03T10:48:50Z launcher: no commit for 61 s; 216 s elapsed. Files changed so far: docs/worker-notes/demand-eec7f0327f95419fb11b3b0fd2b279fc.md, perl/t/03-part3.t.
+Wrote failing export-count coverage first. Direct rustc could not resolve cached libm, so switched core-bit capture to a temporary cargo example. Added table entries, typed integer exports, generated-header support and C smoke checks.

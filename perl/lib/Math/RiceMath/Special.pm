@@ -31,10 +31,31 @@ my @functions = (
     [ 'binomial',              'rm_special_binomial',              [qw(n k)] ],
     [ 'ln_binomial',           'rm_special_ln_binomial',           [qw(n k)] ],
     [ 'ln_pochhammer',         'rm_special_ln_pochhammer',         [qw(x n)] ],
+    [ 'beta_inc', 'rm_special_beta_inc', [qw(a b x)] ],
+    [ 'beta_inc_c', 'rm_special_beta_inc_c', [qw(a b x)] ],
+    [ 'student_t_cdf', 'rm_special_student_t_cdf', [qw(df t)] ],
+    [ 'f_cdf', 'rm_special_f_cdf', [qw(d1 d2 x)] ],
+    [ 'f_sf', 'rm_special_f_sf', [qw(d1 d2 x)] ],
+    [ 'binomial_cdf', 'rm_special_binomial_cdf', [qw(k n p)] ],
+    [ 'beta_inc_inv', 'rm_special_beta_inc_inv', [qw(a b p)] ],
+    [ 'expint_en', 'rm_special_expint_en', [qw(n x)], [ 'uint32', undef ] ],
+    [ 'expint_e1', 'rm_special_expint_e1', [qw(x)] ],
+    [ 'gamma_p', 'rm_special_gamma_p', [qw(a x)] ],
+    [ 'gamma_q', 'rm_special_gamma_q', [qw(a x)] ],
+    [ 'gamma_p_inv', 'rm_special_gamma_p_inv', [qw(a p)] ],
+    [ 'gamma_q_inv', 'rm_special_gamma_q_inv', [qw(a q)] ],
+    [ 'digamma', 'rm_special_digamma', [qw(x)] ],
+    [ 'trigamma', 'rm_special_trigamma', [qw(x)] ],
+    [ 'polygamma', 'rm_special_polygamma', [qw(n x)], [ 'uint32', undef ] ],
+    [ 'hurwitz_zeta', 'rm_special_hurwitz_zeta', [qw(s q)] ],
+    [ 'zeta', 'rm_special_zeta', [qw(s)] ],
+    [ 'zetac', 'rm_special_zetac', [qw(s)] ],
+    [ 'dilog', 'rm_special_dilog', [qw(x)] ],
+    [ 'dirichlet_eta', 'rm_special_dirichlet_eta', [qw(s)] ],
 );
 
 for my $row (@functions) {
-    my ( $name, $symbol, $arguments ) = @{$row};
+    my ( $name, $symbol, $arguments, $types ) = @{$row};
     for my $precision ( [ q{}, 'double' ], [ '_f32', 'float' ] ) {
         my ( $suffix, $type ) = @{$precision};
         my $function;
@@ -47,7 +68,7 @@ for my $row (@functions) {
                     message => "$public requires " . scalar @{$arguments} . ' arguments' );
             }
             $function //= Math::RiceMath::Special::FFI::instance()->function( $symbol . $suffix,
-                [ ( ($type) x @{$arguments} ), "$type*", 'detail' ], 'sint32' );
+                [ (map { $_ // $type } @{ $types // [ ($type) x @{$arguments} ] }), "$type*", 'detail' ], 'sint32' );
             my $detail = Math::RiceMath::Special::FFI::Detail->new;
             my $out    = 0;
             my $status = $function->call( @_, \$out, $detail );
@@ -85,6 +106,31 @@ Nothing is exported by default.
     ln_beta(a, b), ln_beta_f32(a, b); gamma_ratio(a, b), gamma_ratio_f32(a, b)
     pochhammer(x, n), pochhammer_f32(x, n); binomial(n, k), binomial_f32(n, k)
     ln_binomial(n, k), ln_binomial_f32(n, k); ln_pochhammer(x, n), ln_pochhammer_f32(x, n)
+
+    beta_inc(a, b, x), beta_inc_f32(a, b, x)
+    beta_inc_c(a, b, x), beta_inc_c_f32(a, b, x)
+    student_t_cdf(df, t), student_t_cdf_f32(df, t)
+    f_cdf(d1, d2, x), f_cdf_f32(d1, d2, x)
+    f_sf(d1, d2, x), f_sf_f32(d1, d2, x)
+    binomial_cdf(k, n, p), binomial_cdf_f32(k, n, p)
+    beta_inc_inv(a, b, p), beta_inc_inv_f32(a, b, p)
+    expint_en(n, x), expint_en_f32(n, x)
+    expint_e1(x), expint_e1_f32(x)
+    gamma_p(a, x), gamma_p_f32(a, x)
+    gamma_q(a, x), gamma_q_f32(a, x)
+    gamma_p_inv(a, p), gamma_p_inv_f32(a, p)
+    gamma_q_inv(a, q), gamma_q_inv_f32(a, q)
+    digamma(x), digamma_f32(x)
+    trigamma(x), trigamma_f32(x)
+    polygamma(n, x), polygamma_f32(n, x)
+    hurwitz_zeta(s, q), hurwitz_zeta_f32(s, q)
+    zeta(s), zeta_f32(s)
+    zetac(s), zetac_f32(s)
+    dilog(x), dilog_f32(x)
+    dirichlet_eta(s), dirichlet_eta_f32(s)
+
+Order C<n> in C<expint_en> and C<polygamma> is an unsigned 32-bit integer
+in both precisions; other arguments use the selected floating point type.
 
 =head1 ERRORS
 
