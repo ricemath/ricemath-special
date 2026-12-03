@@ -54,6 +54,7 @@ fn inverse_fixture_accuracy() {
         }
         .unwrap();
         let expected: f64 = row[oracle].parse().unwrap();
+        println!("AUDIT {p} {} {}", got.to_bits().abs_diff(expected.to_bits()), expected);
         assert!(
             got.to_bits().abs_diff(expected.to_bits()) <= 8,
             "{}({p}): {got} vs {expected}",
@@ -73,6 +74,7 @@ fn logarithmic_tail_fixture_accuracy() {
         let p: f64 = fields[1].parse().unwrap();
         let expected: f64 = fields[3].parse().unwrap();
         let got = ln_normal_quantile(p).unwrap();
+        println!("AUDIT {p} {} {}", got.to_bits().abs_diff(expected.to_bits()), expected);
         assert!(
             got.to_bits().abs_diff(expected.to_bits()) <= 8,
             "ln_normal_quantile({p}): {got} vs {expected}"
