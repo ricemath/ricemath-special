@@ -14,30 +14,40 @@ computed.
 
 import argparse
 import hashlib
+import importlib
+import itertools
 import math
 import multiprocessing
 import pathlib
 import platform
+import re
 import sys
+from dataclasses import dataclass, field
 from typing import Any
 
+Row = dict[str, Any]  # one fixture row
+Task = tuple[str, tuple[float, ...], str]  # function name, arguments, type name
+Result = tuple[str, Any]  # (kind, value) of one computed row
 
-def lint_format_constants(text):
+
+def separate(match: re.Match[str]) -> str:
+    """Group the digits of a long fraction by three; exponent and sign stay intact."""
+    whole, fraction = match.group(0).split(".")
+    return whole + "." + "_".join(fraction[i : i + 3] for i in range(0, len(fraction), 3))
+
+
+def lint_format_constants(text: str) -> str:
     """Format existing Rust literals without changing their values."""
-    import re
-
     text = text.replace("B_2k are", "`B_2k` are")
-    text = text.replace("#![allow(dead_code)]", '#![expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]')
-    text = text.replace("/// The Euler-Mascheroni", "/// The Euler-Mascheroni")
+    text = text.replace(
+        "#![allow(dead_code)]",
+        '#![expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]',
+    )
     # Only literal spellings change; exponent and sign remain intact.
-    def separate(match):
-        whole, fraction = match.group(0).split(".")
-        return whole + "." + "_".join(fraction[i:i + 3] for i in range(0, len(fraction), 3))
-
     return re.sub(r"\b[0-9]+\.[0-9]{5,}", separate, text)
 
 
-def lint_format_only():
+def lint_format_only() -> None:
     """Regenerate formatting and provenance hashes using existing oracle values."""
     root = pathlib.Path(__file__).resolve().parents[2]
     manifest = root / "tests/fixtures/MANIFEST"
