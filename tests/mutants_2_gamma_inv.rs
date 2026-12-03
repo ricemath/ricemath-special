@@ -53,3 +53,15 @@ fn oracle_quantile_rounding() {
         );
     }
 }
+
+#[test]
+fn diagnose_rounding() {
+    let mut errors = Vec::new();
+    for i in 1..64 {
+        let p = f64::from(i) / 64.0;
+        let expected = -libm::log(p);
+        let got = gamma_q_inv(1.0, p).unwrap();
+        errors.push((i, got.to_bits().abs_diff(expected.to_bits())));
+    }
+    assert!(errors.is_empty(), "{errors:?}");
+}
