@@ -6,3 +6,4 @@ The dist now passes 10 Test2 assertions, perlcritic severity 3, and perltidy aft
 Verified missing FFI::Platypus, Test2::V0, perlcritic, and perltidy skip cleanly; verified malformed lint exceptions fail. Found podchecker returns success for warnings, so the gate now rejects warning diagnostics explicitly; the warning-only probe passes.
 The full gate passed standard Rust tests and validation-report comparison and is compiling the no_std tests. The base diff is confined to the requested files plus this required worker note, with fewer than 400 added lines.
 The no_std tests passed. The full gate is progressing through documentation and binding checks; no further implementation changes are needed.
+C checks, WebAssembly replay of 7196 fixture rows, and all 66 Python tests passed. Waiting for Go checks and the final Perl steps of the same full gate run.
