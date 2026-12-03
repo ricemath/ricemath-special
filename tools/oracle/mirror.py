@@ -105,10 +105,9 @@ class Mirror:
         if x >= self.limit:
             return None
         if x > 0:
-            z = x
+            z = p = x
             if x < self.XS:
                 n = self.shift(x)
-                p = x
                 for i in range(1, n):
                     p = p * (x + T(i))
                 z = x + T(n)
