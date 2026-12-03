@@ -184,10 +184,6 @@ fn huge_dyadic_tail_roots() {
             let expected = -base * (1.0 + f64::from(offset) / 128.0);
             let log_p = -(expected * expected) * 0.5;
             let got = ln_normal_quantile(log_p).unwrap();
-            let start = -libm::sqrt(2.0) * libm::sqrt(-log_p);
-            if got.to_bits() == expected.to_bits() && start.to_bits() != expected.to_bits() {
-                println!("REFINED {exponent} {offset}");
-            }
             assert!(
                 got.to_bits().abs_diff(expected.to_bits()) <= 8,
                 "exponent {exponent}, offset {offset}: {got} vs {expected}"
@@ -205,6 +201,31 @@ fn correctly_rounded_dyadic_tail_roots() {
             let expected = -f64::from_bits(base.to_bits() + offset);
             let log_p = -(expected * expected) * 0.5;
             assert_eq!(ln_normal_quantile(log_p).unwrap().to_bits(), expected.to_bits());
+        }
+    }
+}
+
+#[test]
+fn audit_round_trips() {
+    for x in [-32.0_f64, -40.0, -50.0, -64.0, -80.0, -100.0, -128.0, -256.0, -1024.0, -1e6] {
+        let p = ricemath_special::erfcx::ln_normal_cdf(x).unwrap();
+        let got = ln_normal_quantile(p).unwrap();
+        println!("ROUNDTRIP {x} {}", got.to_bits().abs_diff(x.to_bits()));
+    }
+    let mut seed = 1_u64;
+    let base = libm::scalbn(1.0, 52).to_bits();
+    let mut found = 0;
+    for _ in 0..10000 {
+        seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1);
+        let offset = seed % (1 << 50);
+        let expected = -f64::from_bits(base + offset);
+        let p = -(expected * expected) * 0.5;
+        let got = ln_normal_quantile(p).unwrap();
+        let start = -libm::sqrt(2.0) * libm::sqrt(-p);
+        if got.to_bits() == expected.to_bits() && start.to_bits() != expected.to_bits() {
+            println!("REFINED_OFFSET {offset}");
+            found += 1;
+            if found == 8 { break; }
         }
     }
 }
