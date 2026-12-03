@@ -9,3 +9,4 @@ The no_std tests passed. The full gate is progressing through documentation and 
 C checks, WebAssembly replay of 7196 fixture rows, and all 66 Python tests passed. Waiting for Go checks and the final Perl steps of the same full gate run.
 The first gate stopped at staticcheck because its default cache is read-only in the sandbox. Rerunning the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/ so tool caches stay writable.
 The complete Perl gate fragment passes syntax, POD, critic, tidy, native build preparation, and all 10 prove assertions. The full gate rerun is using writable tool caches and continues without a code workaround.
+Staticcheck and golangci-lint now pass with zero issues using the writable cache. The full gate is running Go race tests and benchmarks before cross-builds and the already-verified Perl checks.
