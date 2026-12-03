@@ -3,3 +3,5 @@ Read the plan and existing replay helpers before writing tests so validation use
 Keep the package, gate, generators, and lockfile unchanged; run focused checks and the full gate.
 The launcher handles commits; leave reviewable changes on disk.
 Read the replay helper and C example; added tests for serial/thread equality, isolated errors, documented output, and API coverage. Building the C library to show the example test fails before adding the example and guide.
+Confirmed the example checks fail before implementation. Added the script and full guide, plus the exact README, heading-list, changelog, and row additions; ruff now passes. Running the complete Python suite against newly built Rust fixture results.
+All 66 Python tests passed in 3.52 seconds, with threaded replay taking 2.78 seconds; all 11 Rust doc-example tests passed. Full gate is running; reviewing scope and unchanged protected files next.
