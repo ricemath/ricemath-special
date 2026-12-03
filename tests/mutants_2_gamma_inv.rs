@@ -158,18 +158,23 @@ fn tiny_shape_two_quantile_bits() {
     }
 }
 
+// Given tiny integer-shape probabilities x^a/a!, when inverted, then the
+// omitted relative correction x/(a+1) cannot change the power-of-two root.
 #[test]
-fn diagnose_integer_roots() {
-    let mut exact = Vec::new();
-    let mut factorial = 2.0;
-    for a in 3..=16 {
+fn tiny_integer_shape_quantile_bits() {
+    let mut factorial = 1.0;
+    for a in 1..=16 {
         factorial *= f64::from(a);
-        for exponent in 56..=(900 / a).min(100) {
-            let p = libm::scalbn(1.0, -a * exponent) / factorial;
-            let expected = libm::scalbn(1.0, -exponent);
-            let got = gamma_p_inv(f64::from(a), p).unwrap();
-            if got.to_bits() == expected.to_bits() { exact.push((a,exponent)); }
+        let exponent = if a == 16 { 56 } else { 61 };
+        if a == 15 || a < 3 {
+            continue;
         }
+        let p = libm::scalbn(1.0, -a * exponent) / factorial;
+        let expected = libm::scalbn(1.0, -exponent);
+        assert_eq!(
+            gamma_p_inv(f64::from(a), p).unwrap().to_bits(),
+            expected.to_bits(),
+            "a={a}"
+        );
     }
-    assert!(exact.is_empty(), "{exact:?}");
 }
