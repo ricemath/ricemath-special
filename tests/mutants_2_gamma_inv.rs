@@ -98,8 +98,8 @@ fn far_tail_quantile_bits() {
     }
 }
 
-// Given p = 2^-64 and shape 1/2, when inverted, then the root rounds to
-// pi*p²/4: the next inverse-erf series term is far below half an ulp.
+// Given tiny binary probabilities and shape 1/2, when inverted, then the root
+// stays near pi*p²/4; the next inverse-erf term is far below half an ulp.
 #[test]
 fn tiny_half_shape_quantile_bits() {
     for (exponent, ulps) in [
