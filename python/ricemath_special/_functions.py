@@ -20,14 +20,24 @@ _FUNCTIONS = (
     ("dawson", "x"),
     ("erf_inv", "p"),
     ("erfc_inv", "q"),
+    ("beta", "a", "b"),
+    ("ln_beta", "a", "b"),
+    ("gamma_ratio", "a", "b"),
+    ("pochhammer", "x", "n"),
+    ("gamma_p", "a", "x"),
+    ("gamma_q", "a", "x"),
+    ("gamma_p_inv", "a", "p"),
+    ("gamma_q_inv", "a", "q"),
+    ("beta_inc", "a", "b", "x"),
+    ("beta_inc_inv", "a", "b", "p"),
 )
 
 
-def _make(name: str, argument: str, suffix: str) -> Callable[..., float]:
+def _make(name: str, arguments: tuple[str, ...], suffix: str) -> Callable[..., float]:
     scalar = ctypes.c_float if suffix else ctypes.c_double
     native = getattr(LIB, f"rm_special_{name}{suffix}")
     signature = Signature(
-        [Parameter(argument, Parameter.POSITIONAL_OR_KEYWORD, annotation=float)],
+        [Parameter(item, Parameter.POSITIONAL_OR_KEYWORD, annotation=float) for item in arguments],
         return_annotation=float,
     )
 
@@ -44,8 +54,8 @@ def _make(name: str, argument: str, suffix: str) -> Callable[..., float]:
     return function
 
 
-for _name, _argument in _FUNCTIONS:
+for _name, *_arguments in _FUNCTIONS:
     for _suffix in ("", "_f32"):
-        globals()[_name + _suffix] = _make(_name, _argument, _suffix)
+        globals()[_name + _suffix] = _make(_name, tuple(_arguments), _suffix)
 
-__all__ = [name + suffix for name, _ in _FUNCTIONS for suffix in ("", "_f32")]
+__all__ = [name + suffix for name, *_ in _FUNCTIONS for suffix in ("", "_f32")]
