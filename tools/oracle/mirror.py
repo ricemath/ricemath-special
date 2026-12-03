@@ -297,6 +297,9 @@ class Mirror:
     def erfcx(self, x: Float) -> Float | None:
         """Evaluate the scaled complementary error function."""
         T = self.T
+        if np.isnan(x):
+            message = "the scaled error function mirror has no NaN value"
+            raise TypeError(message)
         if x > 1:
             f = self.lentz(x, lambda j: (T(j) * T(0.5), x), 5000)
             return None if f is None else self.FRAC_1_SQRT_PI / f
