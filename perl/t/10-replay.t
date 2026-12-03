@@ -10,8 +10,11 @@ use Replay;
 # Given no result path, when replay starts, then the diagnostic names the variable.
 {
     local $ENV{RICEMATH_SPECIAL_RESULTS};
-    like( dies { Replay::read_rows(); }, qr/RICEMATH_SPECIAL_RESULTS/xms,
-        "missing result path names RICEMATH_SPECIAL_RESULTS" );
+    like(
+        dies { Replay::read_rows(); },
+        qr/RICEMATH_SPECIAL_RESULTS/xms,
+        "missing result path names RICEMATH_SPECIAL_RESULTS"
+    );
 }
 
 my ( $rows, $end ) = Replay::read_rows();
@@ -25,16 +28,18 @@ for my $row ( @{$rows} ) {
     my $difference = Replay::compare_row($row);
     push @differences, "$row->[0] $row->[1] $row->[2]: $difference" if defined $difference;
 }
-note("replayed " . scalar( @{$rows} ) . " rows; differences " . scalar @differences);
+note( "replayed " . scalar( @{$rows} ) . " rows; differences " . scalar @differences );
 note($_) for @differences[ 0 .. ( $#differences < 9 ? $#differences : 9 ) ];
 is( scalar @differences, 0, "every R line matches the Rust core" );
 
 # Given END, when counted, then no row is lost and both precisions cover every emitted function.
-is( scalar @{$rows}, $end, "R count equals END" );
-is( \%counts, { f64 => 4057, f32 => 3139 }, "fixture counts by precision" );
+is( scalar @{$rows}, $end,                         "R count equals END" );
+is( \%counts,        { f64 => 4057, f32 => 3139 }, "fixture counts by precision" );
 for my $precision (qw(f64 f32)) {
-    is( [ sort keys %{ $seen{$precision} } ], [ sort Replay::emitted_names() ],
-        "$precision covers every function emitted by the Rust fixture generator" );
+    is( [ sort keys %{ $seen{$precision} } ],
+        [ sort Replay::emitted_names() ],
+        "$precision covers every function emitted by the Rust fixture generator"
+    );
 }
 
 done_testing;
