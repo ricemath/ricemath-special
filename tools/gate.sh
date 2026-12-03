@@ -194,14 +194,19 @@ while IFS= read -r -d '' f; do
   perl -Iperl/lib -c "$f"
 done < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print0)
 while IFS= read -r -d '' f; do
-  podchecker -warnings -warnings "$f"
+  perl_pod_output=$(podchecker -warnings -warnings "$f" 2>&1) || {
+    printf '%s\n' "$perl_pod_output"
+    exit 1
+  }
+  printf '%s\n' "$perl_pod_output"
+  if printf '%s\n' "$perl_pod_output" | grep -Eq '(WARNING|ERROR):'; then exit 1; fi
 done < <(find perl -type f -name '*.pm' -print0)
 
 step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
 # Validate exceptions even when perlcritic is unavailable.
 while IFS= read -r -d '' f; do
   perl -ne 'if (/\#\#\s*no\s+critic\b/ && !/\#\# no critic \([A-Za-z]\w*(?:::\w+)+\) -- \S.*$/) { die "$ARGV:$.: lint exception needs a named policy and a reason\n" }' "$f"
-done < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print0)
+done < <(find perl -type f -print0)
 if have perlcritic; then
   perlcritic --quiet --profile perl/.perlcriticrc perl
 fi
