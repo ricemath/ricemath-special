@@ -42,5 +42,20 @@ for my $precision (qw(f64 f32)) {
     );
 }
 
+# Given a changed expectation, when compared, then replay detects each mismatch.
+for my $precision (qw(f64 f32)) {
+    my ($success) = grep { $_->[0] eq $precision && $_->[4] == 0 } @{$rows};
+    my ($invalid) = grep { $_->[0] eq $precision && ( $_->[4] & 255 ) == 1 } @{$rows};
+    my @changed   = @{$success};
+    substr $changed[5], -1, 1, substr( $changed[5], -1 ) eq "0" ? "1" : "0";
+    like( Replay::compare_row( \@changed ), qr/result bits/xms, "$precision detects changed bits" );
+    @changed = @{$success};
+    $changed[4] = 2;
+    like( Replay::compare_row( \@changed ), qr/status/xms, "$precision detects changed status" );
+    @changed = @{$invalid};
+    $changed[6] = "wrong_field";
+    like( Replay::compare_row( \@changed ), qr/field/xms, "$precision detects changed field" );
+}
+
 done_testing;
 1;
