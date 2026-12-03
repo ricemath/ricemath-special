@@ -12,7 +12,7 @@ float32 scalar with a Python number stays in float32.
 
 import math
 from collections.abc import Callable, Sequence
-from typing import SupportsFloat
+from typing import SupportsFloat, cast
 
 import formulas
 import numpy as np
@@ -28,27 +28,30 @@ class Mirror:
     def __init__(self, typ: type[np.float32] | type[np.float64]) -> None:
         """Convert method constants to the requested float type."""
         self.T = T = typ
-        self.eps = T(np.finfo(T).eps)
+        self.eps = T(np.finfo(np.dtype(T)).eps)
         self.XS = T(10)  # Stirling and the asymptotic series from here
         self.limit = T(172) if T is np.float64 else T(36)  # Gamma overflows above this
         self.rlimit = self.limit - T(2)  # Gamma is finite below this (beta, gamma_ratio)
-        self.max = T(np.finfo(T).max)
+        self.max = T(np.finfo(np.dtype(T)).max)
 
         def f(v: SupportsFloat | str) -> Float:
             return T(float(v))
 
-        self.LN_SQRT_2PI = f(C["LN_SQRT_2PI"])
-        self.SQRT_2PI = f(C["SQRT_2PI"])
-        self.LN_PI = f(C["LN_PI"])
+        self.LN_SQRT_2PI = f(cast("SupportsFloat", C["LN_SQRT_2PI"]))
+        self.SQRT_2PI = f(cast("SupportsFloat", C["SQRT_2PI"]))
+        self.LN_PI = f(cast("SupportsFloat", C["LN_PI"]))
         self.PI = T(math.pi)
-        self.PI_SQUARED = f(C["PI_SQUARED"])
-        self.EULER = f(C["EULER_GAMMA"])
+        self.PI_SQUARED = f(cast("SupportsFloat", C["PI_SQUARED"]))
+        self.EULER = f(cast("SupportsFloat", C["EULER_GAMMA"]))
         self.FRAC_2_SQRT_PI = T(2 / math.sqrt(math.pi))
         self.FRAC_1_SQRT_PI = T(1 / math.sqrt(math.pi))
-        self.STIRLING = [f(v) for v in C["STIRLING"]]
-        self.DIGAMMA = [f(v) for v in C["DIGAMMA_ASYMPTOTIC"]]
-        self.TRIGAMMA = [f(v) for v in C["TRIGAMMA_ASYMPTOTIC"]]
-        self.LG1P = [f(v) for v in C["LN_GAMMA_1P"]]
+        self.STIRLING = [f(v) for v in cast("Sequence[SupportsFloat]", C["STIRLING"])]
+        self.DIGAMMA = [f(v) for v in cast("Sequence[SupportsFloat]", C["DIGAMMA_ASYMPTOTIC"])]
+        self.TRIGAMMA = [f(v) for v in cast("Sequence[SupportsFloat]", C["TRIGAMMA_ASYMPTOTIC"])]
+        self.LG1P = [f(v) for v in cast("Sequence[SupportsFloat]", C["LN_GAMMA_1P"])]
+
+    # Internal calls cast away None only where the method assumes a finite, non-pole
+    # intermediate. The casts leave the original arithmetic and failure paths unchanged.
 
     # ------------------------------------------------------------ helpers of the seed
 
@@ -127,8 +130,8 @@ class Mirror:
         y = T(1) - x
         s = self.sin_pi(x)
         if y < self.limit:
-            return self.fin(self.PI / (s * self.gamma(y)))
-        lg = self.LN_PI - np.log(abs(s)) - self.ln_gamma(y)
+            return self.fin(self.PI / (s * cast("Float", self.gamma(y))))
+        lg = self.LN_PI - np.log(abs(s)) - cast("Float", self.ln_gamma(y))
         return self.fin(np.copysign(np.exp(lg), s))
 
     def ln_gamma(self, x: Float) -> Float | None:
@@ -142,7 +145,7 @@ class Mirror:
         if x > 0:
             return self._ln_gamma_positive(x)
         y = T(1) - x
-        lg = self.ln_gamma(y)
+        lg = cast("Float", self.ln_gamma(y))
         if lg is None:
             return None
         return self.fin(self.LN_PI - np.log(abs(self.sin_pi(x))) - lg)
@@ -155,8 +158,8 @@ class Mirror:
         if abs(x - T(1)) <= 0.25:
             return self.ln_gamma_1p(x - T(1))
         if abs(x - T(2)) <= 0.25:
-            return np.log1p(x - T(2)) + self.ln_gamma_1p(x - T(2))
-        return self.fin(np.log(self.gamma(x)))
+            return np.log1p(x - T(2)) + cast("Float", self.ln_gamma_1p(x - T(2)))
+        return self.fin(np.log(cast("Float", self.gamma(x))))
 
     def gamma_sign(self, x: Float) -> Float | None:
         """Return the sign of Gamma, or None at a pole."""
@@ -175,7 +178,7 @@ class Mirror:
         if self.pole(x):
             return None
         if x < 0:
-            d = self.digamma(T(1) - x)
+            d = cast("Float", self.digamma(T(1) - x))
             return self.fin(d - self.PI * self.cos_pi(x) / self.sin_pi(x))
         s = T(0)
         n = self.shift(x)
@@ -192,7 +195,7 @@ class Mirror:
         if self.pole(x):
             return None
         if x < 0:
-            t = self.trigamma(T(1) - x)
+            t = cast("Float", self.trigamma(T(1) - x))
             s = self.sin_pi(x)
             return self.fin(-t + self.PI_SQUARED / (s * s))
         s = T(0)
@@ -222,12 +225,12 @@ class Mirror:
             a, b = b, a
         c = a + b
         if c < self.rlimit:
-            return self.fin(np.log(self.gamma(a) * (self.gamma(b) / self.gamma(c))))
+            return self.fin(np.log(cast("Float", self.gamma(a)) * (cast("Float", self.gamma(b)) / cast("Float", self.gamma(c)))))
         if a >= self.XS:
             return self.fin((a - T(0.5)) * -np.log1p(b / a) + (b - T(0.5)) * -np.log1p(a / b)
                             - T(0.5) * np.log(c) + self.LN_SQRT_2PI + self.stirling_s(a)
                             + self.stirling_s(b) - self.stirling_s(c))
-        return self.fin(self.ln_gamma(a) - self.lgamma_diff(b, a))
+        return self.fin(cast("Float", self.ln_gamma(a)) - self.lgamma_diff(b, a))
 
     def beta(self, a: Float, b: Float) -> Float | None:
         """Evaluate Beta using Gamma products or its logarithm."""
@@ -235,7 +238,7 @@ class Mirror:
             a, b = b, a
         c = a + b
         if c < self.rlimit:
-            return self.fin(self.gamma(a) * (self.gamma(b) / self.gamma(c)))
+            return self.fin(cast("Float", self.gamma(a)) * (cast("Float", self.gamma(b)) / cast("Float", self.gamma(c))))
         lb = self.ln_beta(a, b)
         return None if lb is None else self.fin(np.exp(lb))
 
@@ -244,8 +247,8 @@ class Mirror:
     def gamma_ratio(self, a: Float, b: Float) -> Float | None:
         """Evaluate the ratio of two Gamma values."""
         if a < self.rlimit and b < self.rlimit:
-            return self.fin(self.gamma(a) / self.gamma(b))
-        la, lb = self.ln_gamma(a), self.ln_gamma(b)
+            return self.fin(cast("Float", self.gamma(a)) / cast("Float", self.gamma(b)))
+        la, lb = cast("Float", self.ln_gamma(a)), cast("Float", self.ln_gamma(b))
         if la is None or lb is None:
             return None
         return self.fin(np.exp(la - lb))
@@ -283,7 +286,7 @@ class Mirror:
     def erfcx_cf(self, x: Float) -> Float | None:
         """erfcx(x) = (1/sqrt(pi)) / (x + (1/2)/(x + 1/(x + (3/2)/(x + ...)))), x >= 1."""
         T = self.T
-        tiny = T(np.finfo(T).tiny)
+        tiny = T(np.finfo(np.dtype(T)).tiny)
         f = x
         c, d = f, T(0)
         for j in range(1, 5000):
@@ -304,7 +307,7 @@ class Mirror:
         T = self.T
         if abs(x) <= 1:
             return self.erf_series(x)
-        e = np.exp(-x * x) * self.erfcx_cf(abs(x))
+        e = np.exp(-x * x) * cast("Float", self.erfcx_cf(abs(x)))
         return np.copysign(T(1) - e, x)
 
     def erfc(self, x: Float) -> Float:
@@ -312,7 +315,7 @@ class Mirror:
         T = self.T
         if abs(x) <= 1:
             return T(1) - self.erf_series(x)
-        e = np.exp(-x * x) * self.erfcx_cf(abs(x))
+        e = np.exp(-x * x) * cast("Float", self.erfcx_cf(abs(x)))
         return e if x > 0 else T(2) - e
 
     def erfcx(self, x: Float) -> Float | None:
@@ -322,7 +325,7 @@ class Mirror:
             return self.erfcx_cf(x)
         if x >= -1:
             return np.exp(x * x) * (T(1) - self.erf_series(x))
-        return self.fin(T(2) * np.exp(x * x) - self.erfcx_cf(-x))
+        return self.fin(T(2) * np.exp(x * x) - cast("Float", self.erfcx_cf(-x)))
 
     def dawson(self, x: Float) -> Float:
         """Evaluate Dawson by its power or asymptotic series."""
@@ -359,7 +362,7 @@ class Mirror:
     ) -> Float | None:
         """Evaluate a continued fraction using the modified Lentz rule."""
         T = self.T
-        tiny = T(np.finfo(T).tiny)
+        tiny = T(np.finfo(np.dtype(T)).tiny)
         f = b0 if b0 != 0 else tiny
         c, d = f, T(0)
         for j in range(1, maxit):
@@ -382,7 +385,7 @@ class Mirror:
             return T(0), T(1)
         lx = np.log(x)
         if x >= a + T(1):
-            lg = self.ln_gamma(a)
+            lg = cast("Float", self.ln_gamma(a))
             pre = np.exp(a * lx - x - lg)
             f = self.lentz(x + T(1) - a,
                            lambda j: (-T(j) * (T(j) - a), x + T(2 * j + 1) - a))
@@ -435,7 +438,7 @@ class Mirror:
             return T(0)
         if x == 1:
             return T(1)
-        lnb = self.ln_gamma(a) + self.ln_gamma(b) - self.ln_gamma(a + b)
+        lnb = cast("Float", self.ln_gamma(a)) + cast("Float", self.ln_gamma(b)) - cast("Float", self.ln_gamma(a + b))
         swap = not (x < (a + T(1)) / (a + b + T(2)))
         if swap:
             pa, pb, xx = b, a, T(1) - x
