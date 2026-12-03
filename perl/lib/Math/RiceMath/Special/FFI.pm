@@ -43,7 +43,7 @@ sub instance {
     }
     my $loaded = FFI::Platypus->new( api => 2 );
     $loaded->lib($path);
-    $loaded->type( 'record(Math::RiceMath::Special::FFI::Detail)' => 'detail' );
+    $loaded->type( 'record(Math::RiceMath::Special::FFI::Detail)*' => 'detail' );
     $ffi = $loaded;
     return $ffi;
 }
