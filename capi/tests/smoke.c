@@ -60,6 +60,16 @@ static void exercise##S(void) \
     VALUE(S, beta_inc, 0.3, tolerance, (T)1, (T)1, (T)0.3); \
     check("beta_inc status" #S, rm_special_beta_inc##S((T)2.5, (T)3.5, (T)0.4, &u, NULL) == 0); \
     VALUE(S, beta_inc_inv, 0.4, inverse_tolerance, (T)2.5, (T)3.5, u); \
+    VALUE(S, erfi, 0.0, inverse_tolerance, (T)0); \
+    VALUE(S, ln_erfc, 0.0, inverse_tolerance, (T)0); \
+    VALUE(S, normal_cdf, 0.5, inverse_tolerance, (T)0); \
+    VALUE(S, ln_normal_cdf, log(0.5), inverse_tolerance, (T)0); \
+    VALUE(S, normal_quantile, 0.0, inverse_tolerance, (T)0.5); \
+    VALUE(S, normal_quantile_upper, 0.0, inverse_tolerance, (T)0.5); \
+    VALUE(S, ln_normal_quantile, 0.0, inverse_tolerance, (T)log(0.5)); \
+    VALUE(S, binomial, 10.0, inverse_tolerance, (T)5, (T)2); \
+    VALUE(S, ln_binomial, log(10.0), inverse_tolerance, (T)5, (T)2); \
+    VALUE(S, ln_pochhammer, log(12.0), inverse_tolerance, (T)3, (T)2); \
     out = (T)42; \
     check("gamma NaN" #S, rm_special_gamma##S((T)NAN, &out, NULL) == 257); \
     check("gamma preserves output" #S, out == (T)42); \
