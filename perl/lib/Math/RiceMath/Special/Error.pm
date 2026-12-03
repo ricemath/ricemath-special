@@ -25,6 +25,9 @@ sub from_detail {
         field     => $detail->field,
         reason    => $detail->reason,
     );
+    for my $name (qw(field reason)) {
+        $fields{$name} =~ s/\x00.*\z//xms;
+    }
     my $bit = 1;
     for my $name (qw(expected found index expected_value found_value)) {
         $fields{$name} = $detail->$name if $detail->set & $bit;

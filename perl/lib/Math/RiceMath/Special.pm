@@ -32,14 +32,12 @@ my @functions = (
     [ 'ln_binomial',           'rm_special_ln_binomial',           [qw(n k)] ],
     [ 'ln_pochhammer',         'rm_special_ln_pochhammer',         [qw(x n)] ],
 );
-my $ffi = Math::RiceMath::Special::FFI::instance();
 
 for my $row (@functions) {
     my ( $name, $symbol, $arguments ) = @{$row};
     for my $precision ( [ q{}, 'double' ], [ '_f32', 'float' ] ) {
         my ( $suffix, $type ) = @{$precision};
-        my $function = $ffi->function( $symbol . $suffix,
-            [ ( ($type) x @{$arguments} ), "$type*", 'detail' ], 'sint32' );
+        my $function;
         my $public = $name . $suffix;
         push @EXPORT_OK, $public;
         no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table-driven public symbols.
@@ -48,6 +46,8 @@ for my $row (@functions) {
                 Math::RiceMath::Special::Error::InvalidInput->throw(
                     message => "$public requires " . scalar @{$arguments} . ' arguments' );
             }
+            $function //= Math::RiceMath::Special::FFI::instance()->function( $symbol . $suffix,
+                [ ( ($type) x @{$arguments} ), "$type*", 'detail' ], 'sint32' );
             my $detail = Math::RiceMath::Special::FFI::Detail->new;
             my $out    = 0;
             my $status = $function->call( @_, \$out, $detail );
@@ -76,97 +76,53 @@ library. Functions are available for optional export; none are exported by defau
 
 =head1 FUNCTIONS
 
-=head2 erf(x), erf_f32(x)
+Each pair calls the corresponding C function in double or float precision.
 
-Calls C<rm_special_erf> in double or float precision, respectively.
+=head2 erf(x), erf_f32(x)
 
 =head2 erfc(x), erfc_f32(x)
 
-Calls C<rm_special_erfc> in double or float precision, respectively.
-
 =head2 erfcx(x), erfcx_f32(x)
-
-Calls C<rm_special_erfcx> in double or float precision, respectively.
 
 =head2 dawson(x), dawson_f32(x)
 
-Calls C<rm_special_dawson> in double or float precision, respectively.
-
 =head2 erfi(x), erfi_f32(x)
-
-Calls C<rm_special_erfi> in double or float precision, respectively.
 
 =head2 ln_erfc(x), ln_erfc_f32(x)
 
-Calls C<rm_special_ln_erfc> in double or float precision, respectively.
-
 =head2 normal_cdf(x), normal_cdf_f32(x)
-
-Calls C<rm_special_normal_cdf> in double or float precision, respectively.
 
 =head2 ln_normal_cdf(x), ln_normal_cdf_f32(x)
 
-Calls C<rm_special_ln_normal_cdf> in double or float precision, respectively.
-
 =head2 erf_inv(p), erf_inv_f32(p)
-
-Calls C<rm_special_erf_inv> in double or float precision, respectively.
 
 =head2 erfc_inv(q), erfc_inv_f32(q)
 
-Calls C<rm_special_erfc_inv> in double or float precision, respectively.
-
 =head2 normal_quantile(p), normal_quantile_f32(p)
-
-Calls C<rm_special_normal_quantile> in double or float precision, respectively.
 
 =head2 normal_quantile_upper(q), normal_quantile_upper_f32(q)
 
-Calls C<rm_special_normal_quantile_upper> in double or float precision, respectively.
-
 =head2 ln_normal_quantile(ln_p), ln_normal_quantile_f32(ln_p)
-
-Calls C<rm_special_ln_normal_quantile> in double or float precision, respectively.
 
 =head2 gamma(x), gamma_f32(x)
 
-Calls C<rm_special_gamma> in double or float precision, respectively.
-
 =head2 ln_gamma(x), ln_gamma_f32(x)
-
-Calls C<rm_special_ln_gamma> in double or float precision, respectively.
 
 =head2 gamma_sign(x), gamma_sign_f32(x)
 
-Calls C<rm_special_gamma_sign> in double or float precision, respectively.
-
 =head2 beta(a, b), beta_f32(a, b)
-
-Calls C<rm_special_beta> in double or float precision, respectively.
 
 =head2 ln_beta(a, b), ln_beta_f32(a, b)
 
-Calls C<rm_special_ln_beta> in double or float precision, respectively.
-
 =head2 gamma_ratio(a, b), gamma_ratio_f32(a, b)
-
-Calls C<rm_special_gamma_ratio> in double or float precision, respectively.
 
 =head2 pochhammer(x, n), pochhammer_f32(x, n)
 
-Calls C<rm_special_pochhammer> in double or float precision, respectively.
-
 =head2 binomial(n, k), binomial_f32(n, k)
-
-Calls C<rm_special_binomial> in double or float precision, respectively.
 
 =head2 ln_binomial(n, k), ln_binomial_f32(n, k)
 
-Calls C<rm_special_ln_binomial> in double or float precision, respectively.
-
 =head2 ln_pochhammer(x, n), ln_pochhammer_f32(x, n)
-
-Calls C<rm_special_ln_pochhammer> in double or float precision, respectively.
 
 =head1 ERRORS
 
