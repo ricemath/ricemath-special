@@ -143,6 +143,7 @@ fn logarithmic_tail_fixture_accuracy_f32() {
         }
         let expected: f32 = fields[3].parse().unwrap();
         let got = ln_normal_quantile(p).unwrap();
+        println!("F32 {p} ulps {}", got.to_bits().abs_diff(expected.to_bits()));
         assert!(
             got.to_bits().abs_diff(expected.to_bits()) <= 2,
             "ln_normal_quantile({p}): {got} vs {expected}"
@@ -184,6 +185,7 @@ fn huge_dyadic_tail_roots() {
             let expected = -f64::from_bits(base.to_bits() + offset);
             let log_p = -(expected * expected) * 0.5;
             let got = ln_normal_quantile(log_p).unwrap();
+            if got.to_bits() == expected.to_bits() { println!("EXACT {exponent} {offset}"); }
             assert!(
                 got.to_bits().abs_diff(expected.to_bits()) <= 4,
                 "exponent {exponent}, offset {offset}: {got} vs {expected}"
