@@ -10,3 +10,5 @@ Full gate found the enlarged C smoke function exceeded complexity 20. Split the 
 C lint now passes after separating appended smoke checks. Full gate continues; focused Perl tests take under one second of CPU and preserve all expected bits.
 Reviewed generated-header validation and new C smoke coverage; original exports retain order. Perl additions remain within 400 lines after replacing the skeleton; C exports use the authorized extension.
 Rust workspace tests passed so far; POD check and final scope review complete. No fixture or method constants changed; no source formula changes.
+POD warning check found empty per-function headings. Replaced them with a compact signature reference; podchecker now reports no warnings.
+Full gate continues through no_std tests; C replay and thread tests passed. Final POD format is clean and keeps all 46 public signatures documented.
