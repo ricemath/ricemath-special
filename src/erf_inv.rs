@@ -372,7 +372,8 @@ mod tests {
                     assert_eq!(x, 0.25);
                     Ok((0.0, 1.0))
                 }
-            }).unwrap();
+            })
+            .unwrap();
             assert_eq!(root, 0.25);
             assert_eq!(calls, 2);
         }
@@ -389,7 +390,8 @@ mod tests {
             let root = newton_solve(lo, hi, x, true, |_| {
                 calls += 1;
                 Ok((residual, 0.0))
-            }).unwrap();
+            })
+            .unwrap();
             assert_eq!(root.to_bits(), x.to_bits());
             assert_eq!(calls, 1);
         }
