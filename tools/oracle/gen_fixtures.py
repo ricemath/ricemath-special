@@ -59,9 +59,11 @@ def lint_format_only() -> None:
             if rel.startswith("tests/fixtures/"):
                 actual = hashlib.sha256((root / rel).read_bytes()).hexdigest()
                 if actual != digest:
-                    raise ValueError(f"{rel}: fixture changed before formatting")
+                    msg = f"{rel}: fixture changed before formatting"
+                    raise ValueError(msg)
     constants = root / "src/generated/consts.rs"
-    constants.write_text(lint_format_constants(constants.read_text(encoding="utf-8")), encoding="utf-8")
+    formatted = lint_format_constants(constants.read_text(encoding="utf-8"))
+    constants.write_text(formatted, encoding="utf-8")
     for i, line in enumerate(lines):
         if line and not line.startswith("#"):
             _digest, rows, rel = line.split(None, 2)
@@ -79,14 +81,24 @@ if __name__ == "__main__" and sys.argv[1:] == ["--lint-format"]:
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-import formulas as FORMULAS
-import mpmath as mp
-import numpy as np
-import scipy  # pyright: ignore[reportMissingImports]  # only the oracle run needs it
-from mirror import mirror
+# Only the oracle run needs these modules; the lint-format run above needs none of them.
+mp: Any = importlib.import_module("mpmath")
+np: Any = importlib.import_module("numpy")
+scipy: Any = importlib.import_module("scipy")
+mirror: Any = importlib.import_module("mirror").mirror
 
 Route = Any  # the routes have differing signatures; inverses have no o or s
-F: Route = FORMULAS
+F: Route = importlib.import_module("formulas")
+F_EXTRA: Route = F.extra  # the working precision (digits) that a row needs
+ORACLE_ERRORS = (
+    ArithmeticError,
+    ValueError,
+    TypeError,
+    RuntimeError,
+    LookupError,
+    AttributeError,
+    mp.libmp.NoConvergence,
+)
 
 VERSION = "1.0"
 ROOT = HERE.parent.parent
@@ -131,18 +143,21 @@ BETA_INV_AB = [1e-3, 0.5, 1.0, 2.5, 10.0, 100.0, 1e3]
 BETA_INV_P = [0.0, 1e-100, 1e-10, 0.01, 0.3, 0.5, 0.9, 0.999999, 1.0]
 
 
-def near_mean_gamma(a):
+def near_mean_gamma(a: float) -> list[float]:
+    """Return the positive points near the mean of the gamma distribution of shape a."""
     s = math.sqrt(a)
     return [v for v in (a - 3 * s, a - s, a, a + 1, a + s, a + 3 * s) if v > 0]
 
 
-def near_mean_beta(a, b):
+def near_mean_beta(a: float, b: float) -> list[float]:
+    """Return the points of (0, 1) near the mean of the beta distribution of a and b."""
     mu = a / (a + b)
     sd = math.sqrt(a * b / ((a + b) ** 2 * (a + b + 1)))
     return [v for v in (mu - 3 * sd, mu - sd, mu, mu + sd, mu + 3 * sd) if 0 < v < 1]
 
 
-def grid(name) -> list[tuple[float, ...]]:
+def grid(name: str) -> list[tuple[float, ...]]:
+    """Return the argument points of one function."""
     # mpmath's psi at a large negative non-integer x takes minutes: those x are left out
     psi = [(v,) for v in G_ONE if v > -1e3 or v == math.floor(v)]
     gam = [(v,) for v in G_ONE]
@@ -168,8 +183,8 @@ def grid(name) -> list[tuple[float, ...]]:
     return grids[name]
 
 
-def between(lo, hi, t):
-    """The point a fraction t of the way from lo to hi; in ln|v| over a wide range of one sign."""
+def between(lo: float, hi: float, t: float) -> float:
+    """Return the point a fraction t of the way from lo to hi; in ln|v| over a wide range of one sign."""
     same_sign = (lo > 0 and hi > 0) or (lo < 0 and hi < 0)
     if same_sign and max(abs(lo), abs(hi)) > 4 * min(abs(lo), abs(hi)):
         v = math.exp((1 - t) * math.log(abs(lo)) + t * math.log(abs(hi)))
@@ -177,8 +192,8 @@ def between(lo, hi, t):
     return lo + (hi - lo) * t
 
 
-def dense_grid(name, density):
-    """The grid of one function with about `density` times the points; today's points stay.
+def dense_grid(name: str, density: int) -> list[tuple[float, ...]]:
+    """Return the grid of one function with about `density` times the points; today's points stay.
 
     Each point of today gets density - 1 new points, shared over its arguments: each moves one
     argument towards the next larger value of today (the next smaller one at the top) among the
@@ -212,17 +227,59 @@ def dense_grid(name, density):
 
 # ---------------------------------------------------------------------------- the functions
 
+TYPES = {"f64": np.float64, "f32": np.float32}
+RATIO_LIMIT = {"f64": 170.0, "f32": 34.0}  # gamma_limit - 2: the case limit of beta, gamma_ratio
+
+
+def t_ln_gamma(args: tuple[float, ...], _o: Route, typ: str) -> Route:
+    """Return the method term of ln_gamma: the absolute error of a logarithm of a computed value."""
+    x = args[0]
+    if x >= 10:
+        return mp.mpf(0)
+    if x > 0:
+        eps = float(np.finfo(TYPES[typ]).eps)
+        return mp.mpf(0) if (x < eps or abs(x - 1) <= 0.25 or abs(x - 2) <= 0.25) else mp.mpf(1)
+    xm = F.m(x)
+    with mp.workdps(F_EXTRA(x) + 20):
+        return abs(mp.log(mp.pi)) + abs(mp.log(abs(mp.sinpi(xm)))) + abs(mp.loggamma(1 - xm))
+
+
+def sum_round(args: tuple[float, ...], o: Route, typ: str, *, scaled: bool) -> Route:
+    """Return the method terms of beta and ln_beta.
+
+    Where the method computes Gamma(a + b) (a + b below the case limit of the method, 170 or
+    34): the rounding of a + b, |(a + b) digamma(a + b)|, times |o| for beta. Above it, beta is
+    exp(ln_beta): the term |o ln|o|| of the exponential.
+    """
+    a, b = F.m(args[0]), F.m(args[1])
+    if float(a + b) >= RATIO_LIMIT[typ]:
+        return abs(o * mp.log(abs(o))) if scaled else mp.mpf(0)
+    v = abs((a + b) * mp.digamma(a + b))
+    return v * abs(o) if scaled else v
+
+
+@dataclass
 class Fn:
-    def __init__(self, name, module, args, o: Route, s: Route, c: Route, t: Route = None,
-                 kind="fwd", bad=None):
-        self.name, self.module, self.args = name, module, args
-        self.o, self.s, self.c, self.t = o, s, c, t
-        self.kind = kind
-        self.bad = bad or {}
+    """One function of the plan with its routes O, S, the condition c and the method term t."""
+
+    name: str
+    module: str
+    args: list[str]
+    o: Route
+    s: Route
+    c: Route
+    t: Route = None
+    kind: str = "fwd"
+    bad: dict[str, list[float]] = field(default_factory=dict)
 
 
-def routes(o, s, c) -> dict[str, Route]:
-    return dict(o=lambda a: o(*a), s=lambda a, ov: s(*a), c=lambda a, ov: c(*a, ov))
+def routes(o: Route, s: Route, c: Route) -> dict[str, Route]:
+    """Return the routes of a function whose oracle functions take the arguments one by one."""
+    return {
+        "o": lambda a: o(*a),
+        "s": lambda a, _ov: s(*a),
+        "c": lambda a, ov: c(*a, ov),
+    }
 
 
 POS = [0.0, -1.0, -0.5]
