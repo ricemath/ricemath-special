@@ -122,3 +122,21 @@ fn inverse_fixture_accuracy_f32() {
         );
     }
 }
+
+// Given f32 logarithmic tail fixtures, then extreme-tail slopes preserve oracle accuracy.
+#[test]
+fn logarithmic_tail_fixture_accuracy_f32() {
+    for line in include_str!("data/normal_quantile_f32.tsv").lines() {
+        let fields: Vec<_> = line.split('\t').collect();
+        if fields.first() != Some(&"ln_normal_quantile") || fields[2] != "-" {
+            continue;
+        }
+        let p: f32 = fields[1].parse().unwrap();
+        let expected: f32 = fields[3].parse().unwrap();
+        let got = ln_normal_quantile(p).unwrap();
+        assert!(
+            got.to_bits().abs_diff(expected.to_bits()) <= 2,
+            "ln_normal_quantile({p}): {got} vs {expected}"
+        );
+    }
+}
