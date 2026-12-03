@@ -1,0 +1,4 @@
+Implement Python fixture replay tests in python/tests/test_replay.py only, plus this required worker record.
+Inspect the Rust result format, JavaScript replay, Python API, and gate configuration.
+Verify an initial failing replay test, then bit equality, error details, coverage, and missing environment failure.
+Run the focused Python checks and full project gate; leave all git writes to the launcher.
