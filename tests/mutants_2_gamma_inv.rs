@@ -178,3 +178,13 @@ fn tiny_integer_shape_quantile_bits() {
         );
     }
 }
+
+// Given p = (2^-80)^7 / 7!, when equal residuals occur, then the first saved
+// root retains the correctly rounded 2^-80; omitted terms are below half an ulp.
+#[test]
+fn equal_residual_retains_first_root() {
+    let factorial: f64 = (1..=7).map(f64::from).product();
+    let p = libm::scalbn(1.0, -560) / factorial;
+    let expected = libm::scalbn(1.0, -80);
+    assert_eq!(gamma_p_inv(7.0, p).unwrap().to_bits(), expected.to_bits());
+}

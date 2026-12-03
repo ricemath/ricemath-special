@@ -1,4 +1,4 @@
-Before: 32 uncaught mutants; killed: 27; equivalent: 4; unresolved: 1.
+Before: 32 uncaught mutants; killed: 28; equivalent: 4.
 
 The regression tests are in `tests/mutants_2_gamma_inv.rs` and the
 `mutation_tests` module of `src/gamma_inv.rs`. References are the existing oracle
@@ -12,11 +12,11 @@ Locations below refer to the production code, whose lines are unchanged.
 | `solve`, line 128 | `<` to `<=` | The preceding `r == 0` branch returns, so equality cannot reach this comparison. |
 | `solve`, line 153 | `>` to `>=` | The added zero candidate cannot improve the saved residual at this positive-root stopping point, so admitting zero still selects `best_x`. |
 
-The following survivor is unresolved, not classified as equivalent:
-
-| Location | Mutation | Remaining issue |
-|---|---|---|
-| `solve`, line 121 | `<` to `<=` | Equal residual magnitudes may replace the first saved sample with a later sample; the tests do not yet distinguish their returned bits. |
+The strict best-sample comparison is covered by
+`equal_residual_retains_first_root`: shape 7 and p = 2^-560 / 7! have the
+correctly rounded root 2^-80, while replacing `<` with `<=` moves the returned
+root by 32 ulps. The probability's rounding error divided by the shape and the
+omitted relative correction 2^-80/8 are both below half an ulp of the root.
 
 The full sweep covers all 102 generated mutations, using cargo-mutants 27.1.0
 with `--lib --test=gamma_inv --test=mutants_2_gamma_inv` as cargo build/test
