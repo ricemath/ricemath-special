@@ -75,8 +75,6 @@ Nothing is exported by default.
 
 =head1 FUNCTIONS
 
-Each pair calls the corresponding C function in double or float precision.
-
     erf(x), erf_f32(x); erfc(x), erfc_f32(x); erfcx(x), erfcx_f32(x); dawson(x), dawson_f32(x)
     erfi(x), erfi_f32(x); ln_erfc(x), ln_erfc_f32(x); normal_cdf(x), normal_cdf_f32(x)
     ln_normal_cdf(x), ln_normal_cdf_f32(x); erf_inv(p), erf_inv_f32(p); erfc_inv(q), erfc_inv_f32(q)

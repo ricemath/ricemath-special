@@ -53,9 +53,4 @@ __END__
 
 Math::RiceMath::Special::FFI - Internal C library loader and ABI records
 
-=head1 DESCRIPTION
-
-Uses RICEMATH_SPECIAL_LIB when set, otherwise the repository release library.
-Each call owns its output and error detail storage.
-
 =cut

@@ -55,9 +55,8 @@ Math::RiceMath::Special::Error - Caller-owned C error details as exceptions
 
 =head1 DESCRIPTION
 
-Accessors: status, kind, kind_name, position (zero based or undef), field,
-reason, expected, found, index, expected_value, found_value. Numeric fields are
-undef unless marked present. Subclasses match C kinds; LibraryNotFound names
-search paths. C<throw> raises an object; stringification returns its message.
+Accessors expose C detail fields; position is zero based or undef. Unset numeric
+fields are undef. Subclasses match C kinds; LibraryNotFound names search paths.
+C<throw> raises an object; stringification returns its message.
 
 =cut
