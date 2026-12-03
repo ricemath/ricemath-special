@@ -185,7 +185,10 @@ def grid(name: str) -> list[tuple[float, ...]]:
 
 
 def between(lo: float, hi: float, t: float) -> float:
-    """Return the point a fraction t of the way from lo to hi; in ln|v| over a wide range of one sign."""
+    """Return the point a fraction t of the way from lo to hi.
+
+    The point is in ln|v| over a wide range of one sign.
+    """
     same_sign = (lo > 0 and hi > 0) or (lo < 0 and hi < 0)
     if same_sign and max(abs(lo), abs(hi)) > 4 * min(abs(lo), abs(hi)):
         v = math.exp((1 - t) * math.log(abs(lo)) + t * math.log(abs(hi)))
@@ -220,7 +223,7 @@ def dense_grid(name: str, density: int) -> list[tuple[float, ...]]:
             above = [u for u in values if u > v]
             other = min(above) if above else max(u for u in values if u < v)
             new = [between(v, other, j / (count + 1)) for j in range(1, count + 1)]
-            out.extend(r[:i] + (u,) + r[i + 1:] for u in new)
+            out.extend((*r[:i], u, *r[i + 1:]) for u in new)
     if name in ("digamma", "trigamma"):  # the same cut as in grid()
         out = [r for r in out if r[0] > -1e3 or r[0] == math.floor(r[0])]
     return sorted(out)  # ascending, for the mono column (route P)
@@ -393,10 +396,8 @@ def scale_and_s(fn: Fn, args: tuple[float, ...], o: Route, typ: str) -> tuple[Ro
     cond = fn.c(args, o)
     term = fn.t(args, o, typ) if fn.t else mp.mpf(0)
     scale = abs(o) + abs(cond) + abs(term) if fn.name != "gamma_sign" else mp.mpf(1)
-    if fn.kind == "inv" and fn.s is None:
-        s = inv_s(fn.name, args, o)
-    else:
-        s = fn.s(args, o)
+    inverse_s = fn.kind == "inv" and fn.s is None
+    s = inv_s(fn.name, args, o) if inverse_s else fn.s(args, o)
     return scale, s
 
 
@@ -409,9 +410,8 @@ def checked_row(fn: Fn, args: tuple[float, ...], typ: str, o: Route, x: float | 
         return ("fail", f"{name} {typ} {args}: route S or scale: {type(e).__name__} {e}")
     if not mp.isfinite(scale):
         return ("fail", f"{name} {typ} {args}: the scale is not finite")
-    if s is None:
-        sdiff = mp.mpf(-1)  # route S not available for this row
-    else:
+    sdiff = mp.mpf(-1)  # route S not available for this row
+    if s is not None:
         sdiff = abs(s - o) / scale if scale else abs(s - o)
     if sdiff > S_TOL:
         return ("fail", f"{name} {typ} {args}: routes O and S differ by {mp.nstr(sdiff, 3)} scale")
@@ -739,7 +739,8 @@ CONST_DOCS = {
 }
 
 
-def write_consts(args):
+def write_consts(args: argparse.Namespace) -> None:
+    """Write the method constants of the crate to src/generated/consts.rs."""
     c = F.method_constants()
     out = ["//! The method constants of the crate, written by `tools/oracle/gen_fixtures.py` from",
            f"//! mpmath {mp.__version__} at 60 digits ({args.date}). Do not edit:",
@@ -749,9 +750,9 @@ def write_consts(args):
            "//! Some constants are used only by modules that later rows write, so the dead-code lint",
            "//! is off for this module.",
            "#![allow(dead_code)]", ""]
-    for name in CONST_DOCS:
+    for name, doc in CONST_DOCS.items():
         v = c[name]
-        out.append(f"/// {CONST_DOCS[name]}")
+        out.append(f"/// {doc}")
         if isinstance(v, list):
             out.append(f"pub(crate) const {name}: [f64; {len(v)}] = [")
             out += [f"    {float(x)!r}," for x in v]
@@ -762,7 +763,8 @@ def write_consts(args):
     (GEN / "consts.rs").write_text(lint_format_constants("\n".join(out)), encoding="utf-8")
 
 
-def write_manifest(files):
+def write_manifest(files: list[tuple[str, int]]) -> None:
+    """Write tests/fixtures/MANIFEST: the sha256 and the row count of each file."""
     lines = ["# sha256 of each fixture file, of the generated constants and of the generator "
              "sources; rows = data rows (0 for a source file). Written by "
              "tools/oracle/gen_fixtures.py; checked by tools/check_fixtures.py."]
@@ -772,7 +774,13 @@ def write_manifest(files):
     (FIX / "MANIFEST").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-def main():
+def log(s: str) -> None:
+    """Print a progress line to standard error."""
+    print(s, file=sys.stderr)
+
+
+def main() -> None:
+    """Run the generator."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", required=True)
     ap.add_argument("--procs", type=int, default=6)
@@ -789,7 +797,6 @@ def main():
         folder = args.out.resolve()
         if folder.is_relative_to(FIX.resolve()) or folder.is_relative_to(GEN.resolve()):
             ap.error("--out must not be in tests/fixtures/ or src/generated/")
-    log = lambda s: print(s, file=sys.stderr)
     folder.mkdir(parents=True, exist_ok=True)
     files = []
     with multiprocessing.Pool(args.procs, initializer=worker_init) as pool:
