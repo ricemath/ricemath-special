@@ -29,7 +29,7 @@ def test_example_matches_python_and_c_documentation() -> None:
     result = subprocess.run(
         [sys.executable, "python/examples/example.py"],
         cwd=_ROOT,
-        env=dict(os.environ),
+        env=os.environ.copy(),
         capture_output=True,
         text=True,
         check=True,
@@ -51,6 +51,6 @@ def test_document_has_sections_and_every_public_name() -> None:
             pytest.fail(f"missing section: {section}")
     api = document.split("## API\n", 1)[1].split("\n## ", 1)[0]
     tables = "\n".join(line for line in api.splitlines() if line.startswith("|"))
-    for name in special.__all__:
+    for name in vars(special)["__all__"]:
         if f"`{name}`" not in tables:
             pytest.fail(f"missing public API table entry: {name}")
