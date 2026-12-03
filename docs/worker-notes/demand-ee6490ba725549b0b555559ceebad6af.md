@@ -11,3 +11,4 @@ Gate passed host no_std tests, rustdoc, microcontroller builds, C smoke/example 
 The first full gate reached Go lint, then staticcheck failed because its default cache is read-only. Rerunning the unchanged gate with XDG and golangci-lint caches under target/; all prior checks passed.
 The gate rerun passed Python again (66 tests in 2.90 seconds) and Go lint reported zero issues with writable caches. Go race tests and benchmarks are the final checks now running.
 Go race tests and benchmarks passed. The unchanged gate is completing cross-platform Go builds; no code changes have been needed during validation.
+Complete: tools/gate.sh exited 0 with final line GATE GREEN using writable tool caches. Thread/error isolation tests, checked Python/C output, complete API documentation, and requested README/changelog/row updates are finished; protected files remain unchanged.
