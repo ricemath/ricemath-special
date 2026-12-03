@@ -1,0 +1,55 @@
+//! Accuracy and boundary regressions for inverse incomplete gamma mutations.
+
+use ricemath_special::{gamma_p_inv, gamma_q_inv};
+
+// Given shape one, when the exponential distribution is inverted, then its exact
+// logarithmic quantile is recovered to a few ulps across both sides of the median.
+#[test]
+fn exponential_quantiles() {
+    for i in 1..256 {
+        let p = f64::from(i) / 256.0;
+        for (got, expected) in [
+            (gamma_p_inv(1.0, p).unwrap(), -libm::log1p(-p)),
+            (gamma_q_inv(1.0, p).unwrap(), -libm::log(p)),
+        ] {
+            assert!(
+                got.to_bits().abs_diff(expected.to_bits()) <= 4,
+                "p={p}: {got} vs {expected}"
+            );
+        }
+    }
+}
+
+// Given independent oracle rows, when the inverse is computed, then rounding
+// stays close to the oracle for well-conditioned, moderate shape parameters.
+#[test]
+fn oracle_quantile_rounding() {
+    let mut lines = include_str!("fixtures/values.tsv")
+        .lines()
+        .filter(|line| !line.starts_with('#'));
+    let columns: Vec<_> = lines.next().unwrap().split('\t').collect();
+    let col = |name| columns.iter().position(|c| *c == name).unwrap();
+    for line in lines {
+        let row: Vec<_> = line.split('\t').collect();
+        let function = row[col("function")];
+        if !["gamma_p_inv", "gamma_q_inv"].contains(&function) || row[col("error")] != "-" {
+            continue;
+        }
+        let a: f64 = row[col("a1")].parse().unwrap();
+        let p: f64 = row[col("a2")].parse().unwrap();
+        let expected: f64 = row[col("o")].parse().unwrap();
+        if !(0.5..=10.0).contains(&a) || !(0.01..=0.99).contains(&p) {
+            continue;
+        }
+        let got = if function == "gamma_p_inv" {
+            gamma_p_inv(a, p)
+        } else {
+            gamma_q_inv(a, p)
+        }
+        .unwrap();
+        assert!(
+            got.to_bits().abs_diff(expected.to_bits()) <= 8,
+            "{function}({a}, {p}): {got} vs {expected}"
+        );
+    }
+}

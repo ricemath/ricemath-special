@@ -255,3 +255,30 @@ pub fn gamma_p_inv<T: Float>(a: T, p: T) -> Result<T, Error> {
 pub fn gamma_q_inv<T: Float>(a: T, q: T) -> Result<T, Error> {
     inverse(a, q, false)
 }
+
+#[cfg(test)]
+mod mutation_tests {
+    use super::{Bracket, bracket};
+
+    // Given a lower-tail root beyond four, when bracketed, then expansion uses
+    // factors of four and returns the first pair enclosing the root.
+    #[test]
+    fn expanding_bracket_endpoints() {
+        let min_x = f64::from_bits(1);
+        let target = -libm::expm1(-8.0);
+        let result = bracket(1.0, libm::log(target), true, min_x).unwrap();
+        assert!(matches!(result, Bracket::Span(lo, hi)
+            if lo.to_bits() == 4.0_f64.to_bits() && hi.to_bits() == 16.0_f64.to_bits()));
+    }
+
+    // Given a root exactly at the initial point or a contracted endpoint, when
+    // bracketed, then it is returned directly, without a containing span.
+    #[test]
+    fn exact_bracket_roots() {
+        for x in [1.0_f64, 0.25, 0.0625] {
+            // Q(1,x) = exp(-x), hence its logarithmic target is exactly -x.
+            let result = bracket(1.0, -x, false, f64::from_bits(1)).unwrap();
+            assert!(matches!(result, Bracket::Root(root) if root.to_bits() == x.to_bits()));
+        }
+    }
+}
