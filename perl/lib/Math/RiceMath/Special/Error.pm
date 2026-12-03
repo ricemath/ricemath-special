@@ -5,6 +5,8 @@ use strict;
 use warnings;
 use overload '""' => sub { return $_[0]->{message}; }, fallback => 1;
 
+my @classes = qw(Ok InvalidInput NoValue NoConvergence NullPointer Panic UnknownError);
+
 sub throw {
     my ( $class, %fields ) = @_;
     die bless \%fields, $class;
@@ -12,11 +14,10 @@ sub throw {
 
 sub from_detail {
     my ( $class, $detail ) = @_;
-    my $status  = $detail->code;
-    my $kind    = $status & 255;
-    my @classes = qw(Ok InvalidInput NoValue NoConvergence NullPointer Panic UnknownError);
-    my @names   = qw(ok invalid_input no_value no_convergence null_pointer panic unknown_error);
-    my %fields  = (
+    my $status = $detail->code;
+    my $kind   = $status & 255;
+    my @names  = qw(ok invalid_input no_value no_convergence null_pointer panic unknown_error);
+    my %fields = (
         status    => $status,
         kind      => $kind,
         kind_name => $names[$kind] // 'unknown',
@@ -42,8 +43,7 @@ for my $name (
     *{$name} = sub { return $_[0]->{$name}; };
 }
 
-for my $name (qw(InvalidInput NoValue NoConvergence NullPointer Panic UnknownError LibraryNotFound))
-{
+for my $name ( @classes[ 1 .. $#classes ], 'LibraryNotFound' ) {
     no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table-driven error subclasses.
     @{ __PACKAGE__ . '::' . $name . '::ISA' } = (__PACKAGE__);
 }
