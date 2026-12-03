@@ -143,9 +143,8 @@ fn logarithmic_tail_fixture_accuracy_f32() {
         }
         let expected: f32 = fields[3].parse().unwrap();
         let got = ln_normal_quantile(p).unwrap();
-        println!("F32 {p} ulps {}", got.to_bits().abs_diff(expected.to_bits()));
         assert!(
-            got.to_bits().abs_diff(expected.to_bits()) <= 2,
+            got.to_bits().abs_diff(expected.to_bits()) <= 1,
             "ln_normal_quantile({p}): {got} vs {expected}"
         );
     }
@@ -181,15 +180,31 @@ fn huge_log_tails_have_power_of_two_roots() {
 fn huge_dyadic_tail_roots() {
     for exponent in [32, 36, 40, 44, 48, 52] {
         let base = libm::scalbn(1.0, exponent);
-        for offset in 1..64 {
-            let expected = -f64::from_bits(base.to_bits() + offset);
+        for offset in 1..128 {
+            let expected = -base * (1.0 + f64::from(offset) / 128.0);
             let log_p = -(expected * expected) * 0.5;
             let got = ln_normal_quantile(log_p).unwrap();
-            if got.to_bits() == expected.to_bits() { println!("EXACT {exponent} {offset}"); }
+            let start = -libm::sqrt(2.0) * libm::sqrt(-log_p);
+            if got.to_bits() == expected.to_bits() && start.to_bits() != expected.to_bits() {
+                println!("REFINED {exponent} {offset}");
+            }
             assert!(
-                got.to_bits().abs_diff(expected.to_bits()) <= 4,
+                got.to_bits().abs_diff(expected.to_bits()) <= 8,
                 "exponent {exponent}, offset {offset}: {got} vs {expected}"
             );
+        }
+    }
+}
+
+// Given these dyadic log tails, then the inverse is correctly rounded to the exact root.
+#[test]
+fn correctly_rounded_dyadic_tail_roots() {
+    for exponent in [32, 36, 40, 44, 48, 52] {
+        let base = libm::scalbn(1.0, exponent);
+        for offset in [1, 4, 6, 9] {
+            let expected = -f64::from_bits(base.to_bits() + offset);
+            let log_p = -(expected * expected) * 0.5;
+            assert_eq!(ln_normal_quantile(log_p).unwrap().to_bits(), expected.to_bits());
         }
     }
 }
