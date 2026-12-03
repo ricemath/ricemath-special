@@ -145,15 +145,6 @@ class Mirror:
             return None
         return self.fin(self.LN_PI - np.log(abs(self.sin_pi(x))) - lg)
 
-    def gamma_sign(self, x: Float) -> Float | None:
-        """Return the sign of Gamma, or None at a pole."""
-        T = self.T
-        if x <= 0 and np.floor(x) == x:
-            return None
-        if x > 0:
-            return T(1)
-        return T(1) if self.sin_pi(x) > 0 else T(-1)
-
     # Polygamma methods.
 
     def digamma(self, x: Float) -> Float | None:
@@ -457,6 +448,13 @@ def mirror(
     mm = _CACHE.setdefault(typ, Mirror(typ))
     with np.errstate(all="ignore"):
         values = [typ(v) for v in args]
+        if name == "gamma_sign":
+            x = values[0]
+            if x <= 0 and np.floor(x) == x:
+                return None
+            if x > 0:
+                return typ(1)
+            return typ(1) if mm.sin_pi(x) > 0 else typ(-1)
         if name in {"gamma_p", "gamma_q"}:
             pair = mm.gamma_pq(*values)
             return None if pair is None else pair[0 if name == "gamma_p" else 1]
