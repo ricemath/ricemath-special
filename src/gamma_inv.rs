@@ -299,3 +299,19 @@ mod rounding_tests {
         }
     }
 }
+
+#[cfg(test)]
+mod tie_probe {
+    use super::solve;
+
+    #[test]
+    fn diagnose_f32_ties() {
+        let mut exact = [0_u16; 1023];
+        for (i, entry) in (1_u16..1024).zip(exact.iter_mut()) {
+            let q = f32::from(i) / 2048.0;
+            let got = solve(1.0_f32, q, false, f32::from_bits(1)).unwrap();
+            if got.to_bits() == (-libm::logf(q)).to_bits() { *entry = i; }
+        }
+        assert!(exact.iter().all(|i| *i == 0), "EXACT={exact:?}");
+    }
+}
