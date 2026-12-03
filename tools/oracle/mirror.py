@@ -33,6 +33,7 @@ class Mirror:
         self.limit = T(172) if T is np.float64 else T(36)  # Gamma overflows above this
         self.rlimit = self.limit - T(2)  # Gamma is finite below this (beta, gamma_ratio)
         self.max = T(np.finfo(T).max)
+
         def f(v: SupportsFloat | str) -> Float:
             return T(float(v))
 
@@ -353,7 +354,9 @@ class Mirror:
 
     # ------------------------------------------------------------ incomplete gamma (row)
 
-    def lentz(self, b0: Float, terms: Callable[[int], tuple[Float, Float]], maxit: int=200000) -> Float | None:
+    def lentz(
+        self, b0: Float, terms: Callable[[int], tuple[Float, Float]], maxit: int = 200000,
+    ) -> Float | None:
         """Evaluate a continued fraction using the modified Lentz rule."""
         T = self.T
         tiny = T(np.finfo(T).tiny)
@@ -460,7 +463,9 @@ class Mirror:
 _CACHE = {}
 
 
-def mirror(typ: type[np.float32] | type[np.float64], name: str, args: Sequence[float]) -> Float | None:
+def mirror(
+    typ: type[np.float32] | type[np.float64], name: str, args: Sequence[float],
+) -> Float | None:
     """Return the stated method of `name` at `args` in the float type `typ`."""
     mm = _CACHE.setdefault(typ, Mirror(typ))
     with np.errstate(all="ignore"):
