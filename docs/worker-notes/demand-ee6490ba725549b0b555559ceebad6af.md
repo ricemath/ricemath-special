@@ -9,3 +9,4 @@ Scope review passed: README has only its Python section, the Rust heading test g
 Full gate passed lint and standard Rust tests and is compiling the no_std host tests. No implementation fixes were needed after the focused tests; waiting for the remaining cross-language gate checks.
 Gate passed host no_std tests, rustdoc, microcontroller builds, C smoke/example checks, and WebAssembly replay of all 7196 rows. Python lint is green inside the gate; Python and Go checks remain in progress.
 The first full gate reached Go lint, then staticcheck failed because its default cache is read-only. Rerunning the unchanged gate with XDG and golangci-lint caches under target/; all prior checks passed.
+The gate rerun passed Python again (66 tests in 2.90 seconds) and Go lint reported zero issues with writable caches. Go race tests and benchmarks are the final checks now running.
