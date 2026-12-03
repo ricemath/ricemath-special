@@ -1,4 +1,4 @@
-Before: 39 uncaught mutants; killed: pending final scan; equivalent: 11 proved.
+Before: 39 uncaught mutants; killed: pending final scan; equivalent: 9 proved.
 
 Locations below use the production source lines from the packet; tests are appended after them.
 Only changes with a code-level equivalence proof belong in this table.
@@ -14,7 +14,7 @@ Only changes with a code-level equivalence proof belong in this table.
 | 271:21, `normal_quantile` | `||` to `&&` | Zero reaches `erfc_inv(0)` and one reaches `erf_inv(1)`, both returning the same `INFINITE_INVERSE` as the removed endpoint check. |
 | 153:21, `solve_erfc` | `*` to `+` | Both initial upper bounds exceed `s`, and the first residual is negative because `erfcx(s) < 1` while `q exp(s²)` is near 1, so both bounds are replaced by `s` before use. |
 | 153:25, `solve_erfc` | `+` to `*` | Both initial upper bounds exceed `s`, and the same negative first residual replaces each bound by `s` before any step uses it. |
-| 325:21, `ln_normal_quantile` | `-` to `+` | In this underflow-tail branch `s` exceeds 9 for f32 and 26 for f64, so either lower bound is below `-sqrt(2)s` and the negative first residual replaces it by that start. |
-| 325:21, `ln_normal_quantile` | `-` to `/` | Removing the unit offset still leaves the lower bound below the start, and the negative first residual overwrites it before use, including the explicit overflowing-CDF residual path. |
+
+The two lower-bound mutations at 325:21 need verification: their bound is discarded for ordinary tails, but a rounded first residual can change sign for huge inputs.
 
 The final mutation scan and the project gate are pending.

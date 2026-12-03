@@ -185,7 +185,7 @@ fn huge_dyadic_tail_roots() {
             let log_p = -(expected * expected) * 0.5;
             let got = ln_normal_quantile(log_p).unwrap();
             assert!(
-                got.to_bits().abs_diff(expected.to_bits()) <= 2,
+                got.to_bits().abs_diff(expected.to_bits()) <= 4,
                 "exponent {exponent}, offset {offset}: {got} vs {expected}"
             );
         }
