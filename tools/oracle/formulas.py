@@ -75,7 +75,9 @@ def extra(*vals: Real) -> int:
     return DPS + 20 + int(mp.log10(big + 1))
 
 
-def cfrac_lentz(b0: Real, terms: Callable[[int], tuple[mp.mpf, mp.mpf]], tol: Real, maxit: int=10**6) -> mp.mpf:
+def cfrac_lentz(
+    b0: Real, terms: Callable[[int], tuple[mp.mpf, mp.mpf]], tol: Real, maxit: int = 10**6,
+) -> mp.mpf:
     """b0 + a1/(b1 + a2/(b2 + ...)) by the modified Lentz rule in mpmath; terms(j) -> (a_j, b_j)."""
     tiny = mp.mpf(10) ** (-3 * mp.mp.dps)
     f = b0 if b0 != 0 else tiny
@@ -456,7 +458,8 @@ def c_erfc_inv(q: Real, o: Real) -> mp.mpf:
 def pq_formula(a: Real, x: Real) -> tuple[mp.mpf, mp.mpf]:
     """Evaluate (P, Q) at the working precision.
 
-    Use the power series of P where x < a + 1, the continued fraction of Legendre for Q where x >= a + 1, the other value as the complement with more
+    Use the power series of P where x < a + 1, the continued fraction of Legendre
+    for Q where x >= a + 1, the other value as the complement with more
     digits (a, x mpf, x > 0).
     """
     dps = mp.mp.dps
@@ -551,7 +554,8 @@ def gamma_method_terms(a: Real, x: Real) -> mp.mpf:
 def gamma_direct(a: Real, x: Real, which: Literal["p", "q"], o: Real) -> mp.mpf:
     """Return the value that the stated method computes first.
 
-    Compute P (series), Q (continued fraction) or both (a < 1 and x < a + 1). Returns that value for `which`, or the other one when `which`
+    Compute P (series), Q (continued fraction) or both (a < 1 and x < a + 1).
+    Return that value for `which`, or the other one when `which`
     is computed as its complement.
     """
     if x == 0:
@@ -570,7 +574,10 @@ def t_gamma_pq(which: Literal["p", "q"]) -> Callable[[Real, Real, mp.mpf], mp.mp
     return t
 
 
-def solve_log(f: Callable[[mp.mpf], mp.mpf], deriv: Callable[[mp.mpf], mp.mpf], target: Real, rising: Literal[True, False], t0: Real) -> mp.mpf:
+def solve_log(
+    f: Callable[[mp.mpf], mp.mpf], deriv: Callable[[mp.mpf], mp.mpf],
+    target: Real, rising: Literal[True, False], t0: Real,
+) -> mp.mpf:
     """Solve ln f(e^t) = ln target for t, with f rising or falling.
 
     Use Newton steps in t with a bracket and bisection. deriv(x) is d f / d x.
@@ -611,7 +618,7 @@ def solve_log(f: Callable[[mp.mpf], mp.mpf], deriv: Callable[[mp.mpf], mp.mpf], 
 
 
 def solve_inc_gamma(a: Real, v: Real, which: Literal["p", "q"], start: Real | None) -> mp.mpf:
-    """The x > 0 with P(a, x) = v (which = 'p') or Q(a, x) = v, on the smaller tail."""
+    """Find x > 0 with P(a, x) = v or Q(a, x) = v, on the smaller tail."""
     a, v = m(a), m(v)
     use_p = (which == "p") == (v <= 0.5)
     target = v if v <= 0.5 else 1 - v
@@ -816,7 +823,9 @@ def t_beta_inc_inv(a: Real, b: Real, p: Real, o: Real) -> mp.mpf:
     return fwd / dbeta_dx(a, b, o)
 
 
-def s_root(forward: Callable[..., mp.mpf], deriv: Callable[..., mp.mpf]) -> Callable[[tuple[Real, ...], mp.mpf], mp.mpf]:
+def s_root(
+    forward: Callable[..., mp.mpf], deriv: Callable[..., mp.mpf],
+) -> Callable[[tuple[Real, ...], mp.mpf], mp.mpf]:
     """Route S of an inverse: one Newton step of the forward function at more digits."""
     def s(args: tuple[Real, ...], o: Real) -> mp.mpf:
         with mp.workdps(extra(*[abs(v) for v in args[:-1]] or [1]) + 40):
