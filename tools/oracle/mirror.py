@@ -33,6 +33,7 @@ class Mirror:
         self.limit = T(172) if T is np.float64 else T(36)  # Gamma overflows above this
         self.rlimit = self.limit - T(2)  # Gamma is finite below this (beta, gamma_ratio)
         self.max = T(np.finfo(T(0)).max)
+
         # Scalar and coefficient entries follow the method_constants schema.
         def f(v: SupportsFloat) -> Float:
             return T(float(v))
@@ -223,8 +224,10 @@ class Mirror:
             a, b = b, a
         c = a + b
         if c < self.rlimit:
-            return self.fin(np.log(cast("Float", self.gamma(a)) * (cast("Float", self.gamma(b))
-                                          / cast("Float", self.gamma(c)))))
+            return self.fin(np.log(
+                cast("Float", self.gamma(a))
+                * (cast("Float", self.gamma(b)) / cast("Float", self.gamma(c))),
+            ))
         if a >= self.XS:
             return self.fin((a - T(0.5)) * -np.log1p(b / a) + (b - T(0.5)) * -np.log1p(a / b)
                             - T(0.5) * np.log(c) + self.LN_SQRT_2PI + self.stirling_s(a)
@@ -237,8 +240,10 @@ class Mirror:
             a, b = b, a
         c = a + b
         if c < self.rlimit:
-            return self.fin(cast("Float", self.gamma(a)) * (cast("Float", self.gamma(b))
-                                          / cast("Float", self.gamma(c))))
+            return self.fin(
+                cast("Float", self.gamma(a))
+                * (cast("Float", self.gamma(b)) / cast("Float", self.gamma(c))),
+            )
         lb = self.ln_beta(a, b)
         return None if lb is None else self.fin(np.exp(lb))
 
