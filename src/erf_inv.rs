@@ -361,21 +361,23 @@ mod tests {
     // Given an unusable derivative or boundary trial, then bisection samples the midpoint.
     #[test]
     fn invalid_derivatives_and_boundary_trials_bisect() {
-        for derivative in [0.0, f64::NAN, f64::INFINITY, -f64::INFINITY, 2.0, -2.0] {
-            let mut calls = 0;
-            let root = newton_solve(0.0, 1.0, 0.5, true, |x| {
-                calls += 1;
-                if calls == 1 {
-                    assert_eq!(x, 0.5);
-                    Ok((1.0, derivative))
-                } else {
-                    assert_eq!(x, 0.25);
-                    Ok((0.0, 1.0))
-                }
-            })
-            .unwrap();
-            assert_eq!(root, 0.25);
-            assert_eq!(calls, 2);
+        for residual in [-1.0, 1.0] {
+            for derivative in [0.0, f64::NAN, f64::INFINITY, -f64::INFINITY, 2.0, -2.0] {
+                let mut calls = 0;
+                let midpoint = if residual > 0.0 { 0.25 } else { 0.75 };
+                let root = newton_solve(0.0, 1.0, 0.5, true, |x| {
+                    calls += 1;
+                    if calls == 1 {
+                        assert_eq!(x, 0.5);
+                        Ok((residual, derivative))
+                    } else {
+                        assert_eq!(x, midpoint);
+                        Ok((0.0, 1.0))
+                    }
+                }).unwrap();
+                assert_eq!(root, midpoint);
+                assert_eq!(calls, 2);
+            }
         }
     }
 
