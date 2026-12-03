@@ -20,3 +20,4 @@ Gate stopped on staticcheck cache writes outside the sandbox, not a source diagn
 Full gate is rerunning with writable cache directories; code, tests, documentation and the generated header are complete.
 Writable caches resolved the environment failure: Go staticcheck and golangci-lint now report zero issues. Gate is running race tests and final Perl checks.
 Go race tests passed for the pure Go and cgo packages; cross builds are populating the fresh writable cache before the final Perl stage.
+Finished: full tools/gate.sh exited 0 with final line GATE GREEN using writable cache paths. All 740 Perl assertions passed; changed Perl files passed syntax, POD, critic and tidy checks. No gate, fixture, core algorithm or dependency changes; no git writes or publication performed.
