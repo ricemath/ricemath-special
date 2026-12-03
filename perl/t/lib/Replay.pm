@@ -67,7 +67,7 @@ sub read_rows {
         $number++;
         chomp $line;
         croak "record after END at line $number" if defined $end;
-        if ( $line =~ /\AEND ([0-9]+)\z/xms ) {
+        if ( $line =~ /\AEND[ ]([0-9]+)\z/xms ) {
             $end = 0 + $1;
             next;
         }
