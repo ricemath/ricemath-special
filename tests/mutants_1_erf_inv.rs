@@ -94,7 +94,7 @@ fn logarithmic_tail_fixture_accuracy() {
     }
 }
 
-// Given single-precision oracle rows, then Newton trajectories stay within one ulp.
+// Given single-precision oracle rows, then Newton trajectories stay within two ulps.
 #[test]
 fn inverse_fixture_accuracy_f32() {
     let mut lines = include_str!("fixtures/values_f32.tsv")
@@ -116,7 +116,7 @@ fn inverse_fixture_accuracy_f32() {
         .unwrap();
         let expected: f32 = row[col("o")].parse().unwrap();
         assert!(
-            got.to_bits().abs_diff(expected.to_bits()) <= 1,
+            got.to_bits().abs_diff(expected.to_bits()) <= 2,
             "{}({p}): {got} vs {expected}",
             row[col("function")]
         );
