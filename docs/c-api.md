@@ -73,7 +73,7 @@ The following exports are appended after the original functions:
 | erf_inv | `normal_quantile` | `p` | finite, `[0, 1]`; kind 2 at endpoints |
 | erf_inv | `normal_quantile_upper` | `q` | finite, `[0, 1]`; kind 2 at endpoints |
 | erf_inv | `ln_normal_quantile` | `ln_p` | finite, nonpositive; kind 2 at zero |
-| gamma_ratio | `binomial`, `ln_binomial` | `n`, `k` | finite, `0 <= k <= n` |
+| gamma_ratio | `binomial`, `ln_binomial` | `n`, `k` | finite, `n > -1`, `k > -1`, `n - k > -1` |
 | gamma_ratio | `ln_pochhammer` | `x`, `n` | finite, `x > 0`, `n >= 0` |
 
 Each of the 31 functions also has the `_f32` form with `float` arguments.
