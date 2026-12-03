@@ -6,10 +6,15 @@ use strict;
 use warnings;
 use FFI::Platypus::Record;
 record_layout_1(
-    'sint32' => 'code', 'uint32' => 'set',
-    'uint64' => 'expected', 'uint64' => 'found', 'uint64' => 'index',
-    'double' => 'expected_value', 'double' => 'found_value',
-    'string(32)' => 'field', 'string(128)' => 'reason',
+    'sint32'      => 'code',
+    'uint32'      => 'set',
+    'uint64'      => 'expected',
+    'uint64'      => 'found',
+    'uint64'      => 'index',
+    'double'      => 'expected_value',
+    'double'      => 'found_value',
+    'string(32)'  => 'field',
+    'string(128)' => 'reason',
 );
 
 package Math::RiceMath::Special::FFI;
@@ -18,22 +23,27 @@ use File::Basename qw(dirname);
 use File::Spec;
 use Math::RiceMath::Special::Error;
 my $ffi;
+
 sub instance {
     return $ffi if $ffi;
     my $extension = $^O eq 'darwin' ? 'dylib' : 'so';
-    my $fallback = File::Spec->rel2abs( File::Spec->catfile(
-        dirname(__FILE__), qw(.. .. .. .. .. target release),
-        "libricemath_special_capi.$extension" ) );
+    my $fallback  = File::Spec->rel2abs(
+        File::Spec->catfile(
+            dirname(__FILE__), qw(.. .. .. .. .. target release),
+            "libricemath_special_capi.$extension"
+        )
+    );
     my $override = $ENV{RICEMATH_SPECIAL_LIB};
-    my $path = defined $override ? $override : $fallback;
+    my $path     = defined $override ? $override : $fallback;
     if ( !-f $path ) {
         Math::RiceMath::Special::Error::LibraryNotFound->throw(
-            message => 'C library not found: RICEMATH_SPECIAL_LIB='
-                . ( defined $override ? $override : '(unset)' ) . "; fallback=$fallback" );
+                  message => 'C library not found: RICEMATH_SPECIAL_LIB='
+                . ( defined $override ? $override : '(unset)' )
+                . "; fallback=$fallback" );
     }
     my $loaded = FFI::Platypus->new( api => 2 );
     $loaded->lib($path);
-    $loaded->type('record(Math::RiceMath::Special::FFI::Detail)' => 'detail');
+    $loaded->type( 'record(Math::RiceMath::Special::FFI::Detail)' => 'detail' );
     $ffi = $loaded;
     return $ffi;
 }

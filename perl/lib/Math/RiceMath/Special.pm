@@ -8,31 +8,32 @@ use Math::RiceMath::Special::FFI;
 our $VERSION = '0.1.0';
 our @EXPORT_OK;
 my @functions = (
-    [ 'erf', 'rm_special_erf', [qw(x)] ],
-    [ 'erfc', 'rm_special_erfc', [qw(x)] ],
-    [ 'erfcx', 'rm_special_erfcx', [qw(x)] ],
-    [ 'dawson', 'rm_special_dawson', [qw(x)] ],
-    [ 'erfi', 'rm_special_erfi', [qw(x)] ],
-    [ 'ln_erfc', 'rm_special_ln_erfc', [qw(x)] ],
-    [ 'normal_cdf', 'rm_special_normal_cdf', [qw(x)] ],
-    [ 'ln_normal_cdf', 'rm_special_ln_normal_cdf', [qw(x)] ],
-    [ 'erf_inv', 'rm_special_erf_inv', [qw(p)] ],
-    [ 'erfc_inv', 'rm_special_erfc_inv', [qw(q)] ],
-    [ 'normal_quantile', 'rm_special_normal_quantile', [qw(p)] ],
+    [ 'erf',                   'rm_special_erf',                   [qw(x)] ],
+    [ 'erfc',                  'rm_special_erfc',                  [qw(x)] ],
+    [ 'erfcx',                 'rm_special_erfcx',                 [qw(x)] ],
+    [ 'dawson',                'rm_special_dawson',                [qw(x)] ],
+    [ 'erfi',                  'rm_special_erfi',                  [qw(x)] ],
+    [ 'ln_erfc',               'rm_special_ln_erfc',               [qw(x)] ],
+    [ 'normal_cdf',            'rm_special_normal_cdf',            [qw(x)] ],
+    [ 'ln_normal_cdf',         'rm_special_ln_normal_cdf',         [qw(x)] ],
+    [ 'erf_inv',               'rm_special_erf_inv',               [qw(p)] ],
+    [ 'erfc_inv',              'rm_special_erfc_inv',              [qw(q)] ],
+    [ 'normal_quantile',       'rm_special_normal_quantile',       [qw(p)] ],
     [ 'normal_quantile_upper', 'rm_special_normal_quantile_upper', [qw(q)] ],
-    [ 'ln_normal_quantile', 'rm_special_ln_normal_quantile', [qw(ln_p)] ],
-    [ 'gamma', 'rm_special_gamma', [qw(x)] ],
-    [ 'ln_gamma', 'rm_special_ln_gamma', [qw(x)] ],
-    [ 'gamma_sign', 'rm_special_gamma_sign', [qw(x)] ],
-    [ 'beta', 'rm_special_beta', [qw(a b)] ],
-    [ 'ln_beta', 'rm_special_ln_beta', [qw(a b)] ],
-    [ 'gamma_ratio', 'rm_special_gamma_ratio', [qw(a b)] ],
-    [ 'pochhammer', 'rm_special_pochhammer', [qw(x n)] ],
-    [ 'binomial', 'rm_special_binomial', [qw(n k)] ],
-    [ 'ln_binomial', 'rm_special_ln_binomial', [qw(n k)] ],
-    [ 'ln_pochhammer', 'rm_special_ln_pochhammer', [qw(x n)] ],
- );
+    [ 'ln_normal_quantile',    'rm_special_ln_normal_quantile',    [qw(ln_p)] ],
+    [ 'gamma',                 'rm_special_gamma',                 [qw(x)] ],
+    [ 'ln_gamma',              'rm_special_ln_gamma',              [qw(x)] ],
+    [ 'gamma_sign',            'rm_special_gamma_sign',            [qw(x)] ],
+    [ 'beta',                  'rm_special_beta',                  [qw(a b)] ],
+    [ 'ln_beta',               'rm_special_ln_beta',               [qw(a b)] ],
+    [ 'gamma_ratio',           'rm_special_gamma_ratio',           [qw(a b)] ],
+    [ 'pochhammer',            'rm_special_pochhammer',            [qw(x n)] ],
+    [ 'binomial',              'rm_special_binomial',              [qw(n k)] ],
+    [ 'ln_binomial',           'rm_special_ln_binomial',           [qw(n k)] ],
+    [ 'ln_pochhammer',         'rm_special_ln_pochhammer',         [qw(x n)] ],
+);
 my $ffi = Math::RiceMath::Special::FFI::instance();
+
 for my $row (@functions) {
     my ( $name, $symbol, $arguments ) = @{$row};
     for my $precision ( [ q{}, 'double' ], [ '_f32', 'float' ] ) {
@@ -41,14 +42,14 @@ for my $row (@functions) {
             [ ( ($type) x @{$arguments} ), "$type*", 'detail' ], 'sint32' );
         my $public = $name . $suffix;
         push @EXPORT_OK, $public;
-        no strict 'refs'; ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table-driven public symbols.
+        no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table-driven public symbols.
         *{$public} = sub {
             if ( @_ != @{$arguments} ) {
                 Math::RiceMath::Special::Error::InvalidInput->throw(
                     message => "$public requires " . scalar @{$arguments} . ' arguments' );
             }
             my $detail = Math::RiceMath::Special::FFI::Detail->new;
-            my $out = 0;
+            my $out    = 0;
             my $status = $function->call( @_, \$out, $detail );
             die Math::RiceMath::Special::Error->from_detail($detail) if $status;
             return $out;
