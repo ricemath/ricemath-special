@@ -103,6 +103,26 @@ int32_t rm_special_beta_inc_f32(float a, float b, float x, float *out, rm_specia
 /* inverse incomplete beta */
 int32_t rm_special_beta_inc_inv(double a, double b, double p, double *out, rm_special_error_detail *detail);
 int32_t rm_special_beta_inc_inv_f32(float a, float b, float p, float *out, rm_special_error_detail *detail);
+int32_t rm_special_erfi(double x, double *out, rm_special_error_detail *detail);
+int32_t rm_special_erfi_f32(float x, float *out, rm_special_error_detail *detail);
+int32_t rm_special_ln_erfc(double x, double *out, rm_special_error_detail *detail);
+int32_t rm_special_ln_erfc_f32(float x, float *out, rm_special_error_detail *detail);
+int32_t rm_special_normal_cdf(double x, double *out, rm_special_error_detail *detail);
+int32_t rm_special_normal_cdf_f32(float x, float *out, rm_special_error_detail *detail);
+int32_t rm_special_ln_normal_cdf(double x, double *out, rm_special_error_detail *detail);
+int32_t rm_special_ln_normal_cdf_f32(float x, float *out, rm_special_error_detail *detail);
+int32_t rm_special_normal_quantile(double p, double *out, rm_special_error_detail *detail);
+int32_t rm_special_normal_quantile_f32(float p, float *out, rm_special_error_detail *detail);
+int32_t rm_special_normal_quantile_upper(double q, double *out, rm_special_error_detail *detail);
+int32_t rm_special_normal_quantile_upper_f32(float q, float *out, rm_special_error_detail *detail);
+int32_t rm_special_ln_normal_quantile(double ln_p, double *out, rm_special_error_detail *detail);
+int32_t rm_special_ln_normal_quantile_f32(float ln_p, float *out, rm_special_error_detail *detail);
+int32_t rm_special_binomial(double n, double k, double *out, rm_special_error_detail *detail);
+int32_t rm_special_binomial_f32(float n, float k, float *out, rm_special_error_detail *detail);
+int32_t rm_special_ln_binomial(double n, double k, double *out, rm_special_error_detail *detail);
+int32_t rm_special_ln_binomial_f32(float n, float k, float *out, rm_special_error_detail *detail);
+int32_t rm_special_ln_pochhammer(double x, double n, double *out, rm_special_error_detail *detail);
+int32_t rm_special_ln_pochhammer_f32(float x, float n, float *out, rm_special_error_detail *detail);
 
 #ifdef __cplusplus
 }
