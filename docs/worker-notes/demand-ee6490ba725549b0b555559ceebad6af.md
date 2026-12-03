@@ -1,0 +1,3 @@
+I will fix the two post-check findings in the Python example tests.
+I will preserve the task scope and reuse the package's existing public API declarations.
+I will run focused lint and example checks, then the declared project gate.
