@@ -85,3 +85,23 @@ fn far_tail_quantile_bits() {
         );
     }
 }
+
+#[test]
+fn diagnose_fixture_rounding() {
+    let mut lines = include_str!("fixtures/values.tsv").lines().filter(|l| !l.starts_with('#'));
+    let columns: Vec<_> = lines.next().unwrap().split('\t').collect();
+    let col = |name| columns.iter().position(|c| *c == name).unwrap();
+    let mut exact = Vec::new();
+    for line in lines {
+        let r: Vec<_> = line.split('\t').collect();
+        if r[col("error")] != "-" { continue; }
+        let f = r[col("function")];
+        if !["gamma_p_inv", "gamma_q_inv"].contains(&f) { continue; }
+        let a: f64 = r[col("a1")].parse().unwrap();
+        let p: f64 = r[col("a2")].parse().unwrap();
+        let o: f64 = r[col("o")].parse().unwrap();
+        let got = if f == "gamma_p_inv" { gamma_p_inv(a,p) } else { gamma_q_inv(a,p) }.unwrap();
+        if got.to_bits() == o.to_bits() { exact.push((f,a,p)); }
+    }
+    assert!(exact.is_empty(), "{exact:?}");
+}
