@@ -14,3 +14,4 @@ Perl critic passed for changed Perl files. The C helper split is complete; rerun
 - 2026-12-03T10:52:29Z launcher: no commit for 60 s; 435 s elapsed. Files changed so far: capi/include/ricemath_special.h, capi/src/lib.rs, capi/tests/smoke.c, docs/c-api.md, docs/worker-notes/demand-eec7f0327f95419fb11b3b0fd2b279fc.md, perl/MANIFEST, perl/lib/Math/RiceMath/Special.pm, perl/t/02-part2.t, perl/t/03-part3.t, tools/gen_capi.py.
 Waiting for the full gate after the C smoke helper split; focused binding tests and Rust/C checks completed so far remain successful.
 Full gate has passed C, JavaScript, Python and shell lint and moved into workspace tests. No lint baseline or gate changes were needed.
+Workspace tests passed, including reference replay; the gate continued to no_std tests and remaining binding/package checks.
