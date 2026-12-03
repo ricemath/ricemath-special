@@ -631,7 +631,8 @@ def header(tab: Table, args: argparse.Namespace) -> list[str]:
     ks = ", ".join(f"{f.name} {fn_k(tab, f)}" for f in FNS)
     lines = [
         (
-            f"# generator: tools/oracle/gen_fixtures.py {VERSION}; python {platform.python_version()}; "
+            f"# generator: tools/oracle/gen_fixtures.py {VERSION}; "
+            f"python {platform.python_version()}; "
             f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; "
             f"date {args.date}"
         ),
@@ -639,12 +640,14 @@ def header(tab: Table, args: argparse.Namespace) -> list[str]:
         (
             f"# eps = {eps}; the inputs of the f32 file are rounded to f32 and the oracle is "
             "computed at the "
-            "rounded inputs; an oracle value o is the nearest binary64 value; route O: mpmath at 60 "
+            "rounded inputs; an oracle value o is the nearest binary64 value; "
+            "route O: mpmath at 60 "
             "digits "
             "(more where a complement or a difference needs it)"
         ),
         (
-            "# columns: function a1 a2 a3: the arguments in the order of the signature ('-': none); "
+            "# columns: function a1 a2 a3: the arguments in the order of the signature "
+            "('-': none); "
             "error: '-' (a value), NoValue (Error::NoValue: a pole, a limit of the domain, or |o| "
             "above "
             "the largest finite value of the type) or InvalidInput:<name>; o_dec: 30 digits"
@@ -659,7 +662,8 @@ def header(tab: Table, args: argparse.Namespace) -> list[str]:
         "above it (beta is exp(ln_beta) there); gamma_p and gamma_q: |s| * (|a ln x| + x + "
         "|ln Gamma(a + 1)|), s the value that the method computes first (Q when x >= a + 1, P when "
         "x < a + 1 and a >= 1, the function itself when a < 1); beta_inc: |s| * (|a ln x| + "
-        "|b ln(1 - x)| + |ln Gamma(a)| + |ln Gamma(b)| + |ln Gamma(a + b)| + |ln a| + |ln b|), s = I "
+        "|b ln(1 - x)| + |ln Gamma(a)| + |ln Gamma(b)| + |ln Gamma(a + b)| + |ln a| + "
+        "|ln b|), s = I "
         "when x < (a + 1) / (a + b + 2), else 1 - I; an inverse function: the method term of its "
         "forward function at o over |d f / d x|; gamma_sign: scale 1"
         ),
@@ -747,7 +751,8 @@ def write_consts(args: argparse.Namespace) -> None:
            "//! `tests/fixtures/MANIFEST` holds the sha256 of this file. B_2k are the Bernoulli",
            "//! numbers. Each value is the nearest `f64`; `Float::from_f64` gives the `f32` value.",
            "//!",
-           "//! Some constants are used only by modules that later rows write, so the dead-code lint",
+           ("//! Some constants are used only by modules that later rows write, so the dead-code "
+            "lint"),
            "//! is off for this module.",
            "#![allow(dead_code)]", ""]
     for name, doc in CONST_DOCS.items():
@@ -765,9 +770,11 @@ def write_consts(args: argparse.Namespace) -> None:
 
 def write_manifest(files: list[tuple[str, int]]) -> None:
     """Write tests/fixtures/MANIFEST: the sha256 and the row count of each file."""
-    lines = ["# sha256 of each fixture file, of the generated constants and of the generator "
-             "sources; rows = data rows (0 for a source file). Written by "
-             "tools/oracle/gen_fixtures.py; checked by tools/check_fixtures.py."]
+    lines = [
+        "# sha256 of each fixture file, of the generated constants and of the generator "
+        "sources; rows = data rows (0 for a source file). Written by "
+        "tools/oracle/gen_fixtures.py; checked by tools/check_fixtures.py.",
+    ]
     for rel, rows in files:
         digest = hashlib.sha256((ROOT / rel).read_bytes()).hexdigest()
         lines.append(f"{digest}  {rows}  {rel}")
@@ -784,8 +791,12 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", required=True)
     ap.add_argument("--procs", type=int, default=6)
-    ap.add_argument("--density", type=int, default=1,
-                    help="K times the grid points; K > 1 writes only the two fixture files, to --out")
+    ap.add_argument(
+        "--density",
+        type=int,
+        default=1,
+        help="K times the grid points; K > 1 writes only the two fixture files, to --out",
+    )
     ap.add_argument("--out", type=pathlib.Path, help="folder of the dense files (K > 1 only)")
     args = ap.parse_args()
     if args.density < 1:
