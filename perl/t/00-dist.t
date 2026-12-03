@@ -1,0 +1,54 @@
+package main;
+
+use 5.020;
+use strict;
+use warnings;
+use autodie;
+
+use Test2::V0;
+use File::Find qw(find);
+use File::Spec;
+use FindBin qw($Bin);
+
+# Given the dist, when loaded, then its module and metadata are available.
+ok( lives { require Math::RiceMath::Special; }, 'module loads' );
+
+my $dist = File::Spec->catdir( $Bin,  '..' );
+my $root = File::Spec->catdir( $dist, '..' );
+
+sub read_file {
+    my ($path) = @_;
+    open my $handle, '<', $path;
+    local $/ = undef;
+    my $text = <$handle>;
+    close $handle;
+    return $text;
+}
+
+# Given MANIFEST, when compared with the dist, then both list the same files.
+my @manifest = split /\n/xms, read_file( File::Spec->catfile( $dist, 'MANIFEST' ) );
+my @files;
+find(
+    {   no_chdir => 1,
+        wanted   => sub {
+            return if !-f $_;
+            push @files, File::Spec->abs2rel( $_, $dist );
+        },
+    },
+    $dist
+);
+is( [ sort @manifest ], [ sort @files ], 'MANIFEST lists every dist file exactly once' );
+for my $entry (@manifest) {
+    ok( -f File::Spec->catfile( $dist, $entry ), "MANIFEST entry exists: $entry" );
+}
+
+# Given Cargo metadata, when compared, then the Perl version matches the crate.
+my $cargo     = read_file( File::Spec->catfile( $root, 'Cargo.toml' ) );
+my ($package) = $cargo   =~ /\[package\]\s* (.*?) (?:\n\[|\z)/xms;
+my ($version) = $package =~ /^version\s*=\s*"([^"]+)"/xms;
+ok( defined $version, 'Cargo package version is present' );
+is( Math::RiceMath::Special->VERSION, $version, 'Perl version equals Cargo version' );
+
+done_testing;
+
+1;
