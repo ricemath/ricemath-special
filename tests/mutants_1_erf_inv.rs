@@ -173,3 +173,21 @@ fn huge_log_tails_have_power_of_two_roots() {
         );
     }
 }
+
+// Given dyadic roots above 2^32, rounding x²/2 and the Mills correction move the root
+// by less than half an ulp; nearby mantissas exercise both signs of Newton residuals.
+#[test]
+fn huge_dyadic_tail_roots() {
+    for exponent in [32, 36, 40, 44, 48, 52] {
+        let base = libm::scalbn(1.0, exponent);
+        for offset in 1..64 {
+            let expected = -f64::from_bits(base.to_bits() + offset);
+            let log_p = -(expected * expected) * 0.5;
+            let got = ln_normal_quantile(log_p).unwrap();
+            assert!(
+                got.to_bits().abs_diff(expected.to_bits()) <= 2,
+                "exponent {exponent}, offset {offset}: {got} vs {expected}"
+            );
+        }
+    }
+}
