@@ -1,7 +1,11 @@
-Before: 39 uncaught mutants; killed: pending final scan; equivalent: 9 proved.
+Reported uncaught: 39; killed by these tests: 28; equivalent: 9; unresolved: 2.
 
-Locations below use the production source lines from the packet; tests are appended after them.
-Only changes with a code-level equivalence proof belong in this table.
+The supplied head's full scan found 36 missed, 109 caught and 23 unviable mutants, with no timeouts.
+The three comparisons at 122 were already caught; the new `exhausted_bracket_preserves_last_sample_bits`
+test also kills all three when run alone. Counts above cover the packet's original 39 mutations.
+Production code is unchanged. Locations below use the packet's production source lines.
+
+The following nine mutations have code-level equivalence reasons.
 
 | Location in `src/erf_inv.rs` | Mutation | Equivalence reason |
 |---|---|---|
@@ -15,6 +19,23 @@ Only changes with a code-level equivalence proof belong in this table.
 | 153:21, `solve_erfc` | `*` to `+` | Both initial upper bounds exceed `s`, and the first residual is negative because `erfcx(s) < 1` while `q exp(s²)` is near 1, so both bounds are replaced by `s` before use. |
 | 153:25, `solve_erfc` | `+` to `*` | Both initial upper bounds exceed `s`, and the same negative first residual replaces each bound by `s` before any step uses it. |
 
-The two lower-bound mutations at 325:21 need verification: their bound is discarded for ordinary tails, but a rounded first residual can change sign for huge inputs.
+Two survivors still need a distinguishing test or a proof; they are not classified as equivalent.
 
-The final mutation scan and the project gate are pending.
+| Location | Mutation | Remaining issue |
+|---|---|---|
+| 325:21, `ln_normal_quantile` | `-` to `+` | The alternative lower bound contains the start, but huge inputs can round the first residual positive and use this bound in bisection, so ordinary-tail bound replacement alone does not prove bit equivalence. |
+| 325:21, `ln_normal_quantile` | `-` to `/` | Removing the unit offset preserves the bracket, but the same rounded-positive first residual can use the initial lower bound, so no complete equivalence proof is established. |
+
+The distinguishing tests cover the following packet mutations:
+
+| Locations | Count | Tests |
+|---|---:|---|
+| 78 | 1 | `tail_slope_matches_change_in_residual` |
+| 99, 113, 115, 122 | 10 | `rejects_nonfinite_and_closed_bracket_starts`, `invalid_derivatives_and_boundary_trials_bisect`, `exhausted_bracket_preserves_last_sample_bits` |
+| 141, 144 | 6 | `inverse_fixture_accuracy`, `inverse_fixture_accuracy_f32` |
+| 274, 315 | 2 | `median_has_positive_zero_bits` |
+| 327, 336 | 9 | `logarithmic_tail_fixture_accuracy`, `logarithmic_tail_fixture_accuracy_f32`, `correctly_rounded_dyadic_tail_roots`, `logarithmic_cdf_round_trip_bits` |
+
+Checks use cargo-mutants 27.1.0 with two workers to respect the CPU limit.
+A final replay of all 39 packet mutations and the final gate run are in progress.
+The gate needs `XDG_CACHE_HOME` under `target/` because its default staticcheck cache is read-only.
