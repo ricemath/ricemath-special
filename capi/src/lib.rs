@@ -819,3 +819,24 @@ mod tests {
         }
     }
 }
+
+#[rustfmt::skip]
+f1!("The `erfi` function; see the core module for its domain.", rm_special_erfi, rm_special_erfi_f32, ricemath_special::erfcx::erfi, x);
+#[rustfmt::skip]
+f1!("The `ln_erfc` function; see the core module for its domain.", rm_special_ln_erfc, rm_special_ln_erfc_f32, ricemath_special::erfcx::ln_erfc, x);
+#[rustfmt::skip]
+f1!("The `normal_cdf` function; see the core module for its domain.", rm_special_normal_cdf, rm_special_normal_cdf_f32, ricemath_special::erfcx::normal_cdf, x);
+#[rustfmt::skip]
+f1!("The `ln_normal_cdf` function; see the core module for its domain.", rm_special_ln_normal_cdf, rm_special_ln_normal_cdf_f32, ricemath_special::erfcx::ln_normal_cdf, x);
+#[rustfmt::skip]
+f1!("The `normal_quantile` function; see the core module for its domain.", rm_special_normal_quantile, rm_special_normal_quantile_f32, ricemath_special::erf_inv::normal_quantile, p);
+#[rustfmt::skip]
+f1!("The `normal_quantile_upper` function; see the core module for its domain.", rm_special_normal_quantile_upper, rm_special_normal_quantile_upper_f32, ricemath_special::erf_inv::normal_quantile_upper, q);
+#[rustfmt::skip]
+f1!("The `ln_normal_quantile` function; see the core module for its domain.", rm_special_ln_normal_quantile, rm_special_ln_normal_quantile_f32, ricemath_special::erf_inv::ln_normal_quantile, ln_p);
+#[rustfmt::skip]
+f2!("The `binomial` function; see the core module for its domain.", rm_special_binomial, rm_special_binomial_f32, ricemath_special::gamma_ratio::binomial, n, k);
+#[rustfmt::skip]
+f2!("The `ln_binomial` function; see the core module for its domain.", rm_special_ln_binomial, rm_special_ln_binomial_f32, ricemath_special::gamma_ratio::ln_binomial, n, k);
+#[rustfmt::skip]
+f2!("The `ln_pochhammer` function; see the core module for its domain.", rm_special_ln_pochhammer, rm_special_ln_pochhammer_f32, ricemath_special::gamma_ratio::ln_pochhammer, x, n);
