@@ -88,8 +88,37 @@ fn logarithmic_tail_fixture_accuracy() {
         let expected: f64 = fields[3].parse().unwrap();
         let got = ln_normal_quantile(p).unwrap();
         assert!(
-            got.to_bits().abs_diff(expected.to_bits()) <= 4,
+            got.to_bits().abs_diff(expected.to_bits()) <= if p <= -1.0 { 1 } else { 4 },
             "ln_normal_quantile({p}): {got} vs {expected}"
+        );
+    }
+}
+
+// Given single-precision oracle rows, then Newton trajectories stay within one ulp.
+#[test]
+fn inverse_fixture_accuracy_f32() {
+    let mut lines = include_str!("fixtures/values_f32.tsv")
+        .lines()
+        .filter(|l| !l.starts_with('#'));
+    let columns: Vec<_> = lines.next().unwrap().split('\t').collect();
+    let col = |name| columns.iter().position(|c| *c == name).unwrap();
+    for line in lines {
+        let row: Vec<_> = line.split('\t').collect();
+        if row[col("error")] != "-" {
+            continue;
+        }
+        let p: f32 = row[col("a1")].parse().unwrap();
+        let got = match row[col("function")] {
+            "erf_inv" => erf_inv(p),
+            "erfc_inv" => erfc_inv(p),
+            _ => continue,
+        }
+        .unwrap();
+        let expected: f32 = row[col("o")].parse().unwrap();
+        assert!(
+            got.to_bits().abs_diff(expected.to_bits()) <= 1,
+            "{}({p}): {got} vs {expected}",
+            row[col("function")]
         );
     }
 }
