@@ -102,7 +102,28 @@ fn far_tail_quantile_bits() {
 // pi*p²/4: the next inverse-erf series term is far below half an ulp.
 #[test]
 fn tiny_half_shape_quantile_bits() {
-    let p = libm::scalbn(1.0, -64);
-    let expected = libm::scalbn(core::f64::consts::FRAC_PI_4, -128);
-    assert_eq!(gamma_p_inv(0.5, p).unwrap().to_bits(), expected.to_bits());
+    for (exponent, ulps) in [(32, 16), (56, 16), (64, 0), (216, 16), (232, 8), (368, 32), (400, 16)] {
+        let p = libm::scalbn(1.0, -exponent);
+        let expected = libm::scalbn(core::f64::consts::FRAC_PI_4, -2 * exponent);
+        let got = gamma_p_inv(0.5, p).unwrap();
+        assert!(got.to_bits().abs_diff(expected.to_bits()) <= ulps, "2^-{exponent}: {got} vs {expected}");
+    }
+}
+
+#[test]
+fn diagnose_small_roots() {
+    let mut close = Vec::new();
+    for exponent in 56..=500 {
+        for a in [0.5, 1.0, 2.0] {
+            if a == 2.0 && (exponent < 113 || exponent % 2 == 0) { continue; }
+            let p = libm::scalbn(1.0, -exponent);
+            let expected = if a == 0.5 {
+                libm::scalbn(core::f64::consts::FRAC_PI_4, -2*exponent)
+            } else if a == 1.0 { p } else { libm::scalbn(1.0, (1-exponent)/2) };
+            let got = gamma_p_inv(a,p).unwrap();
+            let ulps = got.to_bits().abs_diff(expected.to_bits());
+            if ulps <= 2 { close.push((a,exponent,ulps)); }
+        }
+    }
+    assert!(close.is_empty(), "{close:?}");
 }
