@@ -16,6 +16,6 @@ printf "zeta(2) = %.10f\n",             zeta(2);
 my $ok  = eval { erf_inv(2); 1 };
 my $err = $@;
 if ( !$ok && ref $err && $err->isa('Math::RiceMath::Special::Error::InvalidInput') ) {
-    say 'caught: ', ref $err;
+    say 'caught: ',    ref $err;
     say 'kind_name: ', $err->kind_name;
 }
