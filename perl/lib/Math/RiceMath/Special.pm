@@ -77,51 +77,29 @@ Nothing is exported by default.
 
 Each pair calls the corresponding C function in double or float precision.
 
-=head2 erf(x), erf_f32(x)
-
-=head2 erfc(x), erfc_f32(x)
-
-=head2 erfcx(x), erfcx_f32(x)
-
-=head2 dawson(x), dawson_f32(x)
-
-=head2 erfi(x), erfi_f32(x)
-
-=head2 ln_erfc(x), ln_erfc_f32(x)
-
-=head2 normal_cdf(x), normal_cdf_f32(x)
-
-=head2 ln_normal_cdf(x), ln_normal_cdf_f32(x)
-
-=head2 erf_inv(p), erf_inv_f32(p)
-
-=head2 erfc_inv(q), erfc_inv_f32(q)
-
-=head2 normal_quantile(p), normal_quantile_f32(p)
-
-=head2 normal_quantile_upper(q), normal_quantile_upper_f32(q)
-
-=head2 ln_normal_quantile(ln_p), ln_normal_quantile_f32(ln_p)
-
-=head2 gamma(x), gamma_f32(x)
-
-=head2 ln_gamma(x), ln_gamma_f32(x)
-
-=head2 gamma_sign(x), gamma_sign_f32(x)
-
-=head2 beta(a, b), beta_f32(a, b)
-
-=head2 ln_beta(a, b), ln_beta_f32(a, b)
-
-=head2 gamma_ratio(a, b), gamma_ratio_f32(a, b)
-
-=head2 pochhammer(x, n), pochhammer_f32(x, n)
-
-=head2 binomial(n, k), binomial_f32(n, k)
-
-=head2 ln_binomial(n, k), ln_binomial_f32(n, k)
-
-=head2 ln_pochhammer(x, n), ln_pochhammer_f32(x, n)
+    erf(x), erf_f32(x)
+    erfc(x), erfc_f32(x)
+    erfcx(x), erfcx_f32(x)
+    dawson(x), dawson_f32(x)
+    erfi(x), erfi_f32(x)
+    ln_erfc(x), ln_erfc_f32(x)
+    normal_cdf(x), normal_cdf_f32(x)
+    ln_normal_cdf(x), ln_normal_cdf_f32(x)
+    erf_inv(p), erf_inv_f32(p)
+    erfc_inv(q), erfc_inv_f32(q)
+    normal_quantile(p), normal_quantile_f32(p)
+    normal_quantile_upper(q), normal_quantile_upper_f32(q)
+    ln_normal_quantile(ln_p), ln_normal_quantile_f32(ln_p)
+    gamma(x), gamma_f32(x)
+    ln_gamma(x), ln_gamma_f32(x)
+    gamma_sign(x), gamma_sign_f32(x)
+    beta(a, b), beta_f32(a, b)
+    ln_beta(a, b), ln_beta_f32(a, b)
+    gamma_ratio(a, b), gamma_ratio_f32(a, b)
+    pochhammer(x, n), pochhammer_f32(x, n)
+    binomial(n, k), binomial_f32(n, k)
+    ln_binomial(n, k), ln_binomial_f32(n, k)
+    ln_pochhammer(x, n), ln_pochhammer_f32(x, n)
 
 =head1 ERRORS
 
