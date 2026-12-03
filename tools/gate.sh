@@ -185,4 +185,44 @@ if have_go "cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-end
   (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 fi
 
+PATH="$PATH:$HOME/perl5/bin"
+export PATH
+export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+
+step "Perl: perl -c and podchecker (perl/)"
+while IFS= read -r -d '' f; do
+  perl -Iperl/lib -c "$f"
+done < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print0)
+while IFS= read -r -d '' f; do
+  podchecker -warnings -warnings "$f"
+done < <(find perl -type f -name '*.pm' -print0)
+
+step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
+# Validate exceptions even when perlcritic is unavailable.
+while IFS= read -r -d '' f; do
+  perl -ne 'if (/\#\#\s*no\s+critic\b/ && !/\#\# no critic \([A-Za-z]\w*(?:::\w+)+\) -- \S.*$/) { die "$ARGV:$.: lint exception needs a named policy and a reason\n" }' "$f"
+done < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print0)
+if have perlcritic; then
+  perlcritic --quiet --profile perl/.perlcriticrc perl
+fi
+
+step "Perl: perltidy -st shows no change"
+if have perltidy; then
+  while IFS= read -r -d '' f; do
+    perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
+  done < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print0)
+fi
+
+step "Perl: tests under prove"
+if ! perl -MFFI::Platypus=2.00 -e1 2>/dev/null; then
+  echo "SKIPPED: FFI::Platypus 2.00 is not installed; Perl tests"
+elif ! perl -MTest2::V0 -e1 2>/dev/null; then
+  echo "SKIPPED: Test2::V0 is not installed; Perl tests"
+else
+  cargo build --offline --locked $J --release -p ricemath-special-capi
+  mkdir -p target/perl
+  cargo run --offline --locked $J --quiet -p ricemath-special-wasm --example fixture_results > target/perl/fixture_results.tsv
+  RICEMATH_SPECIAL_LIB="$PWD/target/release/libricemath_special_capi.so" RICEMATH_SPECIAL_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+fi
+
 printf '\nGATE GREEN\n'
