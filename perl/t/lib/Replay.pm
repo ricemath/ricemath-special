@@ -59,22 +59,25 @@ sub read_rows {
     croak "RICEMATH_SPECIAL_RESULTS must name the Rust fixture results file"
         if !defined $path || $path eq q{};
     open my $handle, "<", $path;
+    my @lines = <$handle>;
+    close $handle;
     my ( @rows, $end );
-    while ( my $line = <$handle> ) {
+    my $number = 0;
+    for my $line (@lines) {
+        $number++;
         chomp $line;
-        croak "record after END at line $." if defined $end;
+        croak "record after END at line $number" if defined $end;
         if ( $line =~ /\AEND ([0-9]+)\z/xms ) {
             $end = 0 + $1;
             next;
         }
         my @fields = split /\t/xms, $line, -1;
-        croak "invalid R record at line $."  if @fields != 8 || shift @fields ne "R";
-        croak "unknown precision at line $." if $fields[0] !~ /\Af(?:32|64)\z/xms;
-        croak "unknown function at line $."  if !exists $functions{ $fields[1] };
-        croak "invalid status at line $."    if $fields[4] !~ /\A[0-9]+\z/xms;
+        croak "invalid R record at line $number"  if @fields != 8 || shift @fields ne "R";
+        croak "unknown precision at line $number" if $fields[0] !~ /\Af(?:32|64)\z/xms;
+        croak "unknown function at line $number"  if !exists $functions{ $fields[1] };
+        croak "invalid status at line $number"    if $fields[4] !~ /\A[0-9]+\z/xms;
         push @rows, \@fields;
     }
-    close $handle;
     croak "missing END record" if !defined $end;
     return ( \@rows, $end );
 }
@@ -91,7 +94,7 @@ sub compare_row {
     }
     my ( $value, $error );
     {
-        local $@;
+        local $@ = q{};
         my $ok = eval { $value = $entry->[0]->(@args); 1; };
         $error = $@ if !$ok;
     }
