@@ -286,15 +286,15 @@ POS = [0.0, -1.0, -0.5]
 FNS = [
     Fn("gamma", "gamma", ["x"], **routes(F.o_gamma, F.s_gamma, F.c_gamma)),
     Fn("ln_gamma", "gamma", ["x"], **routes(F.o_ln_gamma, F.s_ln_gamma, F.c_ln_gamma),
-       t=lambda a, ov, typ: t_ln_gamma(a, ov, typ)),
+       t=t_ln_gamma),
     Fn("gamma_sign", "gamma", ["x"], o=lambda a: F.o_gamma_sign(*a),
-       s=lambda a, ov: F.s_gamma_sign(*a), c=lambda a, ov: mp.mpf(0)),
+       s=lambda a, _ov: F.s_gamma_sign(*a), c=lambda _a, _ov: mp.mpf(0)),
     Fn("digamma", "polygamma", ["x"], **routes(F.o_digamma, F.s_digamma, F.c_digamma)),
     Fn("trigamma", "polygamma", ["x"], **routes(F.o_trigamma, F.s_trigamma, F.c_trigamma)),
     Fn("beta", "beta", ["a", "b"], **routes(F.o_beta, F.s_beta, F.c_beta),
-       t=lambda a, ov, typ: sum_round(a, ov, typ, True), bad={"a": POS, "b": POS}),
+       t=lambda a, ov, typ: sum_round(a, ov, typ, scaled=True), bad={"a": POS, "b": POS}),
     Fn("ln_beta", "beta", ["a", "b"], **routes(F.o_ln_beta, F.s_ln_beta, F.c_ln_beta),
-       t=lambda a, ov, typ: sum_round(a, ov, typ, False), bad={"a": POS, "b": POS}),
+       t=lambda a, ov, typ: sum_round(a, ov, typ, scaled=False), bad={"a": POS, "b": POS}),
     Fn("gamma_ratio", "gamma_ratio", ["a", "b"],
        **routes(F.o_gamma_ratio, F.s_gamma_ratio, F.c_gamma_ratio), bad={"a": POS, "b": POS}),
     Fn("pochhammer", "gamma_ratio", ["x", "n"],
@@ -311,56 +311,32 @@ FNS = [
        s=lambda a, ov: F.s_erfc_inv(*a, ov), c=lambda a, ov: F.c_erfc_inv(*a, ov), kind="inv",
        bad={"q": [-0.1, 2.5]}),
     Fn("gamma_p", "incomplete_gamma", ["a", "x"], o=lambda a: F.o_gamma_p(*a),
-       s=lambda a, ov: F.s_gamma_pq(*a, "p"), c=lambda a, ov: F.c_gamma_p(*a, ov),
-       t=lambda a, ov, typ: F.t_gamma_pq("p")(*a, ov),
+       s=lambda a, _ov: F.s_gamma_pq(*a, "p"), c=lambda a, ov: F.c_gamma_p(*a, ov),
+       t=lambda a, ov, _typ: F.t_gamma_pq("p")(*a, ov),
        bad={"a": [0.0, -1.0], "x": [-1.0, -1e-300]}),
     Fn("gamma_q", "incomplete_gamma", ["a", "x"], o=lambda a: F.o_gamma_q(*a),
-       s=lambda a, ov: F.s_gamma_pq(*a, "q"), c=lambda a, ov: F.c_gamma_p(*a, ov),
-       t=lambda a, ov, typ: F.t_gamma_pq("q")(*a, ov),
+       s=lambda a, _ov: F.s_gamma_pq(*a, "q"), c=lambda a, ov: F.c_gamma_p(*a, ov),
+       t=lambda a, ov, _typ: F.t_gamma_pq("q")(*a, ov),
        bad={"a": [0.0, -1.0], "x": [-1.0, -1e-300]}),
     Fn("gamma_p_inv", "gamma_inv", ["a", "p"], o=None, s=None,
-       c=lambda a, ov: F.c_gamma_inv("p")(*a, ov), t=lambda a, ov, typ: F.t_gamma_inv("p")(*a, ov),
+       c=lambda a, ov: F.c_gamma_inv("p")(*a, ov),
+       t=lambda a, ov, _typ: F.t_gamma_inv("p")(*a, ov),
        kind="inv", bad={"a": [0.0, -1.0], "p": [-0.1, 1.5]}),
     Fn("gamma_q_inv", "gamma_inv", ["a", "q"], o=None, s=None,
-       c=lambda a, ov: F.c_gamma_inv("q")(*a, ov), t=lambda a, ov, typ: F.t_gamma_inv("q")(*a, ov),
+       c=lambda a, ov: F.c_gamma_inv("q")(*a, ov),
+       t=lambda a, ov, _typ: F.t_gamma_inv("q")(*a, ov),
        kind="inv", bad={"a": [0.0, -1.0], "q": [-0.1, 1.5]}),
     Fn("beta_inc", "incomplete_beta", ["a", "b", "x"], o=lambda a: F.o_beta_inc(*a),
-       s=lambda a, ov: F.s_beta_inc(*a), c=lambda a, ov: F.c_beta_inc(*a, ov),
-       t=lambda a, ov, typ: F.t_beta_inc(*a, ov),
+       s=lambda a, _ov: F.s_beta_inc(*a), c=lambda a, ov: F.c_beta_inc(*a, ov),
+       t=lambda a, ov, _typ: F.t_beta_inc(*a, ov),
        bad={"a": [0.0, -1.0], "b": [0.0, -1.0], "x": [-0.1, 1.5]}),
     Fn("beta_inc_inv", "beta_inc_inv", ["a", "b", "p"], o=None, s=None,
-       c=lambda a, ov: F.c_beta_inc_inv(*a, ov), t=lambda a, ov, typ: F.t_beta_inc_inv(*a, ov),
+       c=lambda a, ov: F.c_beta_inc_inv(*a, ov),
+       t=lambda a, ov, _typ: F.t_beta_inc_inv(*a, ov),
        kind="inv", bad={"a": [0.0, -1.0], "b": [0.0, -1.0], "p": [-0.1, 1.5]}),
 ]
 BY_NAME = {f.name: f for f in FNS}
 DEFAULTS = {"x": 1.5, "a": 2.5, "b": 3.5, "p": 0.25, "q": 0.25, "n": 2.0}
-TYPES = {"f64": np.float64, "f32": np.float32}
-RATIO_LIMIT = {"f64": 170.0, "f32": 34.0}  # gamma_limit - 2: the case limit of beta, gamma_ratio
-
-
-def t_ln_gamma(args, o, typ):
-    """Method term of ln_gamma: the absolute error of a logarithm of a computed value."""
-    x = args[0]
-    if x >= 10:
-        return mp.mpf(0)
-    if x > 0:
-        eps = float(np.finfo(TYPES[typ]).eps)
-        return mp.mpf(0) if (x < eps or abs(x - 1) <= 0.25 or abs(x - 2) <= 0.25) else mp.mpf(1)
-    xm = F.m(x)
-    with mp.workdps(F.extra(x) + 20):
-        return abs(mp.log(mp.pi)) + abs(mp.log(abs(mp.sinpi(xm)))) + abs(mp.loggamma(1 - xm))
-
-
-def sum_round(args, o, typ, scaled):
-    """Method terms of beta and ln_beta. Where the method computes Gamma(a + b) (a + b below
-    the case limit of the method, 170 or 34): the rounding of a + b, |(a + b) digamma(a + b)|,
-    times |o| for beta. Above it, beta is exp(ln_beta): the term |o ln|o|| of the exponential.
-    """
-    a, b = F.m(args[0]), F.m(args[1])
-    if float(a + b) >= RATIO_LIMIT[typ]:
-        return abs(o * mp.log(abs(o))) if scaled else mp.mpf(0)
-    v = abs((a + b) * mp.digamma(a + b))
-    return v * abs(o) if scaled else v
 
 
 # ---------------------------------------------------------------------------- one row
