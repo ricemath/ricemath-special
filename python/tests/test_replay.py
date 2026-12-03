@@ -3,6 +3,7 @@
 """Replay every Rust fixture result through the public Python functions."""
 
 import os
+import struct
 from collections import Counter
 from collections.abc import Callable
 from pathlib import Path
@@ -11,7 +12,32 @@ from typing import NamedTuple
 import pytest
 import ricemath_special as special
 
-FUNCTIONS: dict[str, tuple[Callable[..., float], Callable[..., float]]] = {}
+FUNCTIONS: dict[str, tuple[Callable[..., float], Callable[..., float]]] = {
+    name: (getattr(special, name), getattr(special, name + "_f32"))
+    for name in (
+        "gamma",
+        "ln_gamma",
+        "gamma_sign",
+        "digamma",
+        "trigamma",
+        "beta",
+        "ln_beta",
+        "gamma_ratio",
+        "pochhammer",
+        "erf",
+        "erfc",
+        "erfcx",
+        "erf_inv",
+        "erfc_inv",
+        "dawson",
+        "gamma_p",
+        "gamma_q",
+        "gamma_p_inv",
+        "gamma_q_inv",
+        "beta_inc",
+        "beta_inc_inv",
+    )
+}
 
 
 class FixtureRow(NamedTuple):
@@ -51,6 +77,50 @@ def read_fixture_rows() -> tuple[list[FixtureRow], int]:
     return rows, end
 
 
+def compare_row(row: FixtureRow) -> None:
+    """Require equal bits or equal error code, class, and invalid-input field.
+
+    This helper is also available to the threaded replay tests.
+    """
+    function = FUNCTIONS[row.name][row.precision == "f32"]
+    arguments = [
+        struct.unpack("<d", int(bits, 16).to_bytes(8, "little"))[0]
+        for bits in row.arguments.split(",")
+    ]
+    code = int(row.code)
+    try:
+        result = function(*arguments)
+    except special.SpecialError as error:
+        assert error.code == code, f"error code {error.code} != {code}"
+        error_class = {
+            1: special.InvalidInputError,
+            2: special.NoValueError,
+            3: special.NoConvergenceError,
+        }[code & 0xFF]
+        assert type(error) is error_class, f"error class {type(error)} != {error_class}"
+        if code & 0xFF == 1:
+            field = "" if row.field == "-" else row.field
+            assert error.name == field, f"invalid-input field {error.name!r} != {field!r}"
+    else:
+        assert code == 0, f"expected error code {code}, got success"
+        actual = int.from_bytes(struct.pack("<d", result), "little")
+        expected = int(row.result, 16)
+        assert actual == expected, f"result bits {actual:016x} != {expected:016x}"
+
+
+def test_fixture_rows_replay() -> None:
+    """Given every Rust result, Python returns equal bits or the same error."""
+    rows, _ = read_fixture_rows()
+    differences = []
+    for row in rows:
+        try:
+            compare_row(row)
+        except Exception as error:  # Report all rows, including unexpected Python errors.
+            differences.append(f"{row.precision} {row.name} {row.row_id}: {error}")
+    if differences:
+        pytest.fail(f"{len(differences)} replay differences:\n" + "\n".join(differences[:10]))
+
+
 def test_every_function_covered() -> None:
     """Given Rust results, every function and precision has all expected rows."""
     rows, end = read_fixture_rows()
@@ -62,3 +132,31 @@ def test_every_function_covered() -> None:
         seen = {row.name for row in rows if row.precision == precision}
         if len(FUNCTIONS) != 21 or seen != set(FUNCTIONS):
             pytest.fail(f"{precision} function coverage: {seen!r} != {set(FUNCTIONS)!r}")
+
+
+def test_results_variable_required(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Given an unset result path, reading fails and names the missing variable."""
+    monkeypatch.delenv("RICEMATH_SPECIAL_RESULTS", raising=False)
+    with pytest.raises(pytest.fail.Exception, match="RICEMATH_SPECIAL_RESULTS"):
+        read_fixture_rows()
+
+
+@pytest.mark.parametrize("precision", ["f64", "f32"])
+@pytest.mark.parametrize("change", ["bits", "code", "field"])
+def test_comparison_rejects_differences(precision: str, change: str) -> None:
+    """Given a changed expected result, the shared comparison detects it."""
+    rows, _ = read_fixture_rows()
+    row = next(
+        row
+        for row in rows
+        if row.precision == precision
+        and (int(row.code) & 0xFF == 1 if change == "field" else row.code == "0")
+    )
+    if change == "bits":
+        row = row._replace(result=f"{int(row.result, 16) ^ 1:016x}")
+    elif change == "code":
+        row = row._replace(code="2")
+    else:
+        row = row._replace(field="wrong_field")
+    with pytest.raises(AssertionError):
+        compare_row(row)
