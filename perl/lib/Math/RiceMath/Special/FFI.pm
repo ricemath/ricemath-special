@@ -1,3 +1,4 @@
+package Math::RiceMath::Special::FFI;
 ## no critic (Modules::ProhibitMultiplePackages) -- ABI detail record shares its internal loader file.
 package Math::RiceMath::Special::FFI::Detail;
 use 5.020;
