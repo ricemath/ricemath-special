@@ -97,3 +97,15 @@ fn far_tail_quantile_bits() {
         );
     }
 }
+
+#[test]
+fn diagnose_tiny_half_shape() {
+    let mut errors = Vec::new();
+    for exponent in (32..=496).step_by(8) {
+        let p = libm::scalbn(1.0, -exponent);
+        let got = gamma_p_inv(0.5, p).unwrap();
+        let expected = libm::scalbn(core::f64::consts::FRAC_PI_4, -2 * exponent);
+        errors.push((exponent, got.to_bits().abs_diff(expected.to_bits())));
+    }
+    assert!(errors.is_empty(), "{errors:?}");
+}
