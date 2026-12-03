@@ -157,3 +157,19 @@ fn tiny_shape_two_quantile_bits() {
         );
     }
 }
+
+#[test]
+fn diagnose_integer_roots() {
+    let mut exact = Vec::new();
+    let mut factorial = 2.0;
+    for a in 3..=16 {
+        factorial *= f64::from(a);
+        for exponent in 56..=(900 / a).min(100) {
+            let p = libm::scalbn(1.0, -a * exponent) / factorial;
+            let expected = libm::scalbn(1.0, -exponent);
+            let got = gamma_p_inv(f64::from(a), p).unwrap();
+            if got.to_bits() == expected.to_bits() { exact.push((a,exponent)); }
+        }
+    }
+    assert!(exact.is_empty(), "{exact:?}");
+}
