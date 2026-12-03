@@ -2,3 +2,4 @@ Implement Python fixture replay tests in python/tests/test_replay.py only, plus 
 Inspect the Rust result format, JavaScript replay, Python API, and gate configuration.
 Verify an initial failing replay test, then bit equality, error details, coverage, and missing environment failure.
 Run the focused Python checks and full project gate; leave all git writes to the launcher.
+CodeGraph status matches this checkout, but its index has no relevant source; direct reads are required. No RTK or CodeGraph SKILL.md was found at the conventional skill paths.
