@@ -620,24 +620,36 @@ def build(typ: str, pool: Any, log: Callable[[str], None], density: int) -> Tabl
     return tab
 
 
-def header(tab, args):
+def header(tab: Table, args: argparse.Namespace) -> list[str]:
+    """Return the comment lines at the top of a fixture file."""
     typ = tab.typ
     n = len(tab.rows)
     eps = "2^-52" if typ == "f64" else "2^-23"
-    worst = ", ".join(f"{k} {v[0]:.1f} ({', '.join(text(a) for a in v[1])})"
-                      for k, v in sorted(tab.worst.items()))
-    ks = ", ".join(f"{f.name} {pow2_at_least(4 * tab.worst.get(f.name, (0,))[0]) if f.kind == 'fwd' else K_INVERSE}"
-                   for f in FNS)
+    worst = ", ".join(
+        f"{k} {v[0]:.1f} ({', '.join(text(a) for a in v[1])})" for k, v in sorted(tab.worst.items())
+    )
+    ks = ", ".join(f"{f.name} {fn_k(tab, f)}" for f in FNS)
     lines = [
-        f"# generator: tools/oracle/gen_fixtures.py {VERSION}; python {platform.python_version()}; "
-        f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; date {args.date}",
+        (
+            f"# generator: tools/oracle/gen_fixtures.py {VERSION}; python {platform.python_version()}; "
+            f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; "
+            f"date {args.date}"
+        ),
         f"# file: {typ} values of every function of the plan; {n} rows",
-        f"# eps = {eps}; the inputs of the f32 file are rounded to f32 and the oracle is computed at the "
-        "rounded inputs; an oracle value o is the nearest binary64 value; route O: mpmath at 60 digits "
-        "(more where a complement or a difference needs it)",
-        "# columns: function a1 a2 a3: the arguments in the order of the signature ('-': none); "
-        "error: '-' (a value), NoValue (Error::NoValue: a pole, a limit of the domain, or |o| above "
-        "the largest finite value of the type) or InvalidInput:<name>; o_dec: 30 digits",
+        (
+            f"# eps = {eps}; the inputs of the f32 file are rounded to f32 and the oracle is "
+            "computed at the "
+            "rounded inputs; an oracle value o is the nearest binary64 value; route O: mpmath at 60 "
+            "digits "
+            "(more where a complement or a difference needs it)"
+        ),
+        (
+            "# columns: function a1 a2 a3: the arguments in the order of the signature ('-': none); "
+            "error: '-' (a value), NoValue (Error::NoValue: a pole, a limit of the domain, or |o| "
+            "above "
+            "the largest finite value of the type) or InvalidInput:<name>; o_dec: 30 digits"
+        ),
+        (
         "# route O check: |y - o| <= k * eps * scale. scale = |o| + sum over the arguments u of "
         "|u * d o / d u| (the condition of the problem) + a method term: ln_gamma: 1 where the "
         "method takes the logarithm of Gamma (0 < x < 10, not within 1/4 of 1 or 2, x >= eps), "
@@ -649,36 +661,59 @@ def header(tab, args):
         "x < a + 1 and a >= 1, the function itself when a < 1); beta_inc: |s| * (|a ln x| + "
         "|b ln(1 - x)| + |ln Gamma(a)| + |ln Gamma(b)| + |ln Gamma(a + b)| + |ln a| + |ln b|), s = I "
         "when x < (a + 1) / (a + b + 2), else 1 - I; an inverse function: the method term of its "
-        "forward function at o over |d f / d x|; gamma_sign: scale 1",
-        "# k: forward functions: the smallest power of two >= 4 * (largest error of the float mirror "
-        "of the stated method in this type, tools/oracle/mirror.py, in units of eps * scale), at least "
-        f"{K_FLOOR}; inverse functions: {K_INVERSE} (not measured): {ks}",
-        "# x (route X): scipy.special in float64 ('-': none, or dropped: farther than "
-        f"{X_DROP} * scale from o); check |y - x| <= k * eps * scale + |x - o|",
-        "# mono (route P): up or down when the oracle rises or falls strictly over the value rows of "
-        "the group (same function, same arguments before the last one, same sign of the last one) in "
-        "the order of the file; check: no step against it larger than 2 * k * eps * scale",
-        f"# largest difference of routes O and S, in units of the scale: {tab.s_max:.2e}; value rows "
-        f"without a route S value (mpmath's series did not converge): {tab.counts['no_s']}",
-        f"# largest error of the float mirror per function (units of eps * scale; arguments): {worst}",
-        f"# rows not written: |o| below the smallest normal value of the type, or a root of "
-        f"beta_inc_inv within 1e-50 of 1: {tab.counts['small']}; "
-        f"eps * scale above {DROP} * |o| (the check would be empty): {tab.counts['wide']}; "
-        f"x values dropped: {tab.counts['x_dropped']}",
+        "forward function at o over |d f / d x|; gamma_sign: scale 1"
+        ),
+        (
+            "# k: forward functions: the smallest power of two >= 4 * (largest error of the float "
+            "mirror "
+            "of the stated method in this type, tools/oracle/mirror.py, in units of eps * scale), "
+            "at least "
+            f"{K_FLOOR}; inverse functions: {K_INVERSE} (not measured): {ks}"
+        ),
+        (
+            "# x (route X): scipy.special in float64 ('-': none, or dropped: farther than "
+            f"{X_DROP} * scale from o); check |y - x| <= k * eps * scale + |x - o|"
+        ),
+        (
+            "# mono (route P): up or down when the oracle rises or falls strictly over the value "
+            "rows of "
+            "the group (same function, same arguments before the last one, same sign of the last "
+            "one) in "
+            "the order of the file; check: no step against it larger than 2 * k * eps * scale"
+        ),
+        (
+            f"# largest difference of routes O and S, in units of the scale: {tab.s_max:.2e}; "
+            "value rows "
+            f"without a route S value (mpmath's series did not converge): {tab.counts['no_s']}"
+        ),
+        (
+            "# largest error of the float mirror per function (units of eps * scale; arguments): "
+            f"{worst}"
+        ),
+        (
+            "# rows not written: |o| below the smallest normal value of the type, or a root of "
+            f"beta_inc_inv within 1e-50 of 1: {tab.counts['small']}; "
+            f"eps * scale above {DROP} * |o| (the check would be empty): {tab.counts['wide']}; "
+            f"x values dropped: {tab.counts['x_dropped']}"
+        ),
     ]
     if args.density > 1:
-        lines.insert(2, f"# density: {args.density} (about {args.density} times the grid points of "
-                        "tests/fixtures/, today's points included; the rules below are unchanged)")
+        lines.insert(
+            2,
+            f"# density: {args.density} (about {args.density} times the grid points of "
+            "tests/fixtures/, today's points included; the rules below are unchanged)",
+        )
     return lines
 
 
-def write(tab, args, folder):
+def write(tab: Table, args: argparse.Namespace, folder: pathlib.Path) -> tuple[str, int]:
+    """Write the fixture file of one type to the folder; return its name and its row count."""
     lines = header(tab, args)
-    lines.append("\t".join(["function", "a1", "a2", "a3", "error", "o", "o_dec", "scale", "k", "x",
-                            "mono", "group"]))
+    lines.append("function\ta1\ta2\ta3\terror\to\to_dec\tscale\tk\tx\tmono\tgroup")
     for r in tab.rows:
-        a = list(r["args"]) + ["-"] * (3 - len(r["args"]))
-        lines.append("\t".join([r["function"]] + [text(v) for v in a] + [
+        a = [*r["args"], *(["-"] * (3 - len(r["args"])))]
+        lines.append("\t".join([
+            r["function"], *[text(v) for v in a],
             r["error"], text(r["o"]), r["o_dec"], text(r["scale"]),
             str(r["k"]), text(r["x"]), r["mono"], r["group"]]))
     name = "values.tsv" if tab.typ == "f64" else "values_f32.tsv"
