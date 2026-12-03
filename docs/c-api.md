@@ -75,16 +75,15 @@ The following exports are appended after the original functions:
 | erf_inv | `ln_normal_quantile` | `ln_p` | finite, nonpositive; kind 2 at zero |
 | gamma_ratio | `binomial`, `ln_binomial` | `n`, `k` | finite, `n > -1`, `k > -1`, `n - k > -1` |
 | gamma_ratio | `ln_pochhammer` | `x`, `n` | finite, `x > 0`, `n >= 0` |
-
 | incomplete_beta | `beta_inc_c` | `a`, `b`, `x` | `a > 0`, `b > 0`, `x` in `[0, 1]` |
 | incomplete_beta | `student_t_cdf` | `df`, `t` | `df > 0`, `t` finite |
 | incomplete_beta | `f_cdf`, `f_sf` | `d1`, `d2`, `x` | `d1 > 0`, `d2 > 0`, `x >= 0` |
-| incomplete_beta | `binomial_cdf` | `k`, `n`, `p` | integer `0 <= k <= n`, `p` in `[0, 1]` |
+| incomplete_beta | `binomial_cdf` | `k`, `n`, `p` | whole finite `k`, whole `n >= 0`, `p` in `[0, 1]`; tails outside support allowed |
 | incomplete_gamma | `expint_en` | `uint32_t n`, `x` | `n <= 1000`, `x >= 0`; kind 2 at `x = 0`, `n <= 1` |
 | incomplete_gamma | `expint_e1` | `x` | `x >= 0`; kind 2 at zero |
 | polygamma | `polygamma` | `uint32_t n`, `x` | `n <= 64`; positive `x` for `n >= 2`, finite otherwise; kind 2 at poles |
 | polygamma | `hurwitz_zeta` | `s`, `q` | `s > 1`, `q > 0` |
-| polygamma | `zeta`, `zetac`, `dirichlet_eta` | `s` | `s >= 0`; kind 2 for zeta and zetac at 1 |
+| polygamma | `zeta`, `zetac`, `dirichlet_eta` | `s` | finite `s`; kind 2 for zeta and zetac at 1 |
 | polygamma | `dilog` | `x` | `x <= 1` |
 
 Each of the 44 functions also has the `_f32` form with `float` arguments (integer orders remain `uint32_t`).
