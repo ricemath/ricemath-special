@@ -11,7 +11,6 @@ import pytest
 import ricemath_special as special
 from test_replay import FUNCTIONS, FixtureRow, compare_row, read_fixture_rows
 
-
 _MAX_SECONDS = 20
 
 

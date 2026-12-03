@@ -1,0 +1,135 @@
+# Python (`python/ricemath_special`)
+
+## Status
+
+Parts 1 to 4 are done: the ctypes package, public functions and type stubs, fixture replay,
+thread tests, and this checked example. The package is not published and there is no wheel.
+
+## Why ctypes
+
+This is pure Python over the Rust C library, using only the Python standard library at runtime.
+It has no numerical implementation of its own. Users need a built shared library but no compiler
+when that library is supplied. Building the library from this checkout requires the Rust toolchain.
+
+## Setup
+
+From the repository root, build the shared library:
+
+```sh
+cargo build --release -p ricemath-special-capi
+PYTHONPATH=python python3 python/examples/example.py
+```
+
+Set `PYTHONPATH=python` to import the package from this checkout. By default it loads the shared
+library from the repository's `target/release/` directory: `libricemath_special_capi.so` on Linux,
+`libricemath_special_capi.dylib` on macOS, or `ricemath_special_capi.dll` on Windows.
+To choose another library location, set `RICEMATH_SPECIAL_LIB` before importing:
+
+```sh
+PYTHONPATH=python RICEMATH_SPECIAL_LIB=/path/to/libricemath_special_capi.so python3 python/examples/example.py
+```
+
+An explicit library path replaces the default; a missing library raises `LibraryNotFoundError`.
+
+## API
+
+The unsuffixed functions take f64 arguments. Their `_f32` twins round arguments to f32 and compute
+in f32. Both return a Python `float`; a successful f32 result is widened exactly to f64.
+Every argument must be finite. Domains and endpoint errors follow the
+[C API table](c-api.md#functions) and the Rust API. Invalid arguments are checked in signature order.
+
+| Python f64 function | C f64 function | Python f32 twin | C f32 twin |
+|---|---|---|---|
+| `gamma` | `rm_special_gamma` | `gamma_f32` | `rm_special_gamma_f32` |
+| `ln_gamma` | `rm_special_ln_gamma` | `ln_gamma_f32` | `rm_special_ln_gamma_f32` |
+| `gamma_sign` | `rm_special_gamma_sign` | `gamma_sign_f32` | `rm_special_gamma_sign_f32` |
+| `digamma` | `rm_special_digamma` | `digamma_f32` | `rm_special_digamma_f32` |
+| `trigamma` | `rm_special_trigamma` | `trigamma_f32` | `rm_special_trigamma_f32` |
+| `erf` | `rm_special_erf` | `erf_f32` | `rm_special_erf_f32` |
+| `erfc` | `rm_special_erfc` | `erfc_f32` | `rm_special_erfc_f32` |
+| `erfcx` | `rm_special_erfcx` | `erfcx_f32` | `rm_special_erfcx_f32` |
+| `dawson` | `rm_special_dawson` | `dawson_f32` | `rm_special_dawson_f32` |
+| `erf_inv` | `rm_special_erf_inv` | `erf_inv_f32` | `rm_special_erf_inv_f32` |
+| `erfc_inv` | `rm_special_erfc_inv` | `erfc_inv_f32` | `rm_special_erfc_inv_f32` |
+| `beta` | `rm_special_beta` | `beta_f32` | `rm_special_beta_f32` |
+| `ln_beta` | `rm_special_ln_beta` | `ln_beta_f32` | `rm_special_ln_beta_f32` |
+| `gamma_ratio` | `rm_special_gamma_ratio` | `gamma_ratio_f32` | `rm_special_gamma_ratio_f32` |
+| `pochhammer` | `rm_special_pochhammer` | `pochhammer_f32` | `rm_special_pochhammer_f32` |
+| `gamma_p` | `rm_special_gamma_p` | `gamma_p_f32` | `rm_special_gamma_p_f32` |
+| `gamma_q` | `rm_special_gamma_q` | `gamma_q_f32` | `rm_special_gamma_q_f32` |
+| `gamma_p_inv` | `rm_special_gamma_p_inv` | `gamma_p_inv_f32` | `rm_special_gamma_p_inv_f32` |
+| `gamma_q_inv` | `rm_special_gamma_q_inv` | `gamma_q_inv_f32` | `rm_special_gamma_q_inv_f32` |
+| `beta_inc` | `rm_special_beta_inc` | `beta_inc_f32` | `rm_special_beta_inc_f32` |
+| `beta_inc_inv` | `rm_special_beta_inc_inv` | `beta_inc_inv_f32` | `rm_special_beta_inc_inv_f32` |
+
+| Other public name | Meaning |
+|---|---|
+| `SpecialError` | Base exception for a failed C call; carries all fields below. |
+| `InvalidInputError` | Also a `ValueError`; a nonfinite argument or an argument outside its domain. |
+| `NoValueError` | Also an `ArithmeticError`; a pole, infinite endpoint value, or overflow. |
+| `NoConvergenceError` | Also an `ArithmeticError`; the iteration limit was reached. |
+| `LibraryNotFoundError` | An `OSError` raised when the shared library cannot be found at import time. |
+| `__version__` | Version string read from `rm_special_version`. |
+
+The four `SpecialError` classes expose these fields (the loader's `LibraryNotFoundError` does not):
+
+| Field | Meaning |
+|---|---|
+| `code` | Full C return code, including the argument position when present. |
+| `kind` | Numeric C error kind: 1 invalid input, 2 no value, 3 no convergence. |
+| `kind_name` | C kind text, such as `invalid_input` or `no_value`. |
+| `position` | Zero-based C argument index, or -1 if no argument is named: `(code >> 8) - 1`. |
+| `name` | Core argument name copied from the detail's `field`, empty if unnamed. |
+| `reason` | Core explanation copied from the detail's `reason`. |
+
+Errors are raised rather than returned. Underflow can round to zero without raising an error.
+
+## Threads
+
+The C library has no state; its [Thread rule](c-api.md#rules) permits calls from any thread at the
+same time with separate output and detail storage. The Python wrapper creates its own `ErrorDetail`
+and output for every call and copies the error strings into the exception. ctypes releases the
+Python lock during the C call. No global last-error value is used.
+
+`python/tests/test_threads.py` compares serial results with eight worker threads, repeating all
+fixture arguments four times in both precisions. It compares result bits and error class, code,
+and name. Two threads also repeatedly make different failing calls together to check that details
+stay with their own call. The complete replay test must finish in under 20 seconds.
+
+## Equal bits
+
+Part 3's `python/tests/test_replay.py` reads the Rust result records supplied by the gate through
+`RICEMATH_SPECIAL_RESULTS`. It replays all 7,196 fixture rows: 4,057 f64 and 3,139 f32, covering all
+21 functions and their twins. Successful Python results have exactly the Rust result bits, including
+signed zero and exactly widened f32 results. Errors match the Rust code and corresponding Python
+exception class; invalid-input errors also match the core argument name.
+
+This proves equality for the fixture arguments, including their errors and boundary cases. It is
+not an accuracy guarantee over the full domain. See the [validation report](validation-report.json)
+and [accuracy discussion](../README.md#accuracy-and-validation) for the numerical checks.
+
+## Example
+
+Run [python/examples/example.py](../python/examples/example.py) with the setup above. It computes
+Gamma, log Gamma, the error function and its inverse, incomplete Gamma and beta, and an f32 Gamma.
+It then catches a pole and a NaN argument error. Output uses 17 significant digits for f64 and
+9 for f32, matching the [C example](c-api.md#example).
+
+The error lines deliberately show `code >> 8`, as the C example does: 0 means no named argument
+and 2 means the second argument. This display differs from the Python exception's zero-based
+`position` field described above. `python/tests/test_example.py` runs the script in a subprocess,
+compares its output to this block and the C guide's block, and checks API table coverage.
+
+<!-- expected output of python/examples/example.py -->
+```text
+gamma(4.5) = 11.63172839656745
+ln_gamma(100) = 359.1342053695754
+erf(0.5) = 0.52049987781304652
+erf_inv(erf(0.5)) = 0.5
+gamma_p(2.5, 1.5) = 0.30001416412137244
+beta_inc(2.5, 3.5, 0.4) = 0.48690419152611697
+gamma_f32(4.5) = 11.6317282
+gamma(-3): code 2, kind 2, position 0, name no_value
+gamma_p(2.5, NaN): code 513, kind 1, position 2, name invalid_input
+detail field x
+```
