@@ -91,6 +91,28 @@ static void extra_exercise##S(void) \
 EXTRA_EXERCISE(, double, 1e-9)
 EXTRA_EXERCISE(_f32, float, 1e-3)
 
+#define PART3_EXERCISE(S, T, inverse_tolerance) \
+static void part3_exercise##S(void) \
+{ \
+    T out = (T)0; \
+    VALUE(S, beta_inc_c, 0.75, inverse_tolerance, (T)1, (T)1, (T)0.25); \
+    VALUE(S, student_t_cdf, 0.5, inverse_tolerance, (T)3, (T)0); \
+    VALUE(S, f_cdf, 0.5, inverse_tolerance, (T)2, (T)2, (T)1); \
+    VALUE(S, f_sf, 0.5, inverse_tolerance, (T)2, (T)2, (T)1); \
+    VALUE(S, binomial_cdf, 0.5, inverse_tolerance, (T)0, (T)1, (T)0.5); \
+    VALUE(S, expint_en, 1.0, inverse_tolerance, 2, (T)0); \
+    VALUE(S, polygamma, acos(-1.0) * acos(-1.0) / 6.0, inverse_tolerance, 1, (T)1); \
+    VALUE(S, hurwitz_zeta, acos(-1.0) * acos(-1.0) / 6.0, inverse_tolerance, (T)2, (T)1); \
+    VALUE(S, zeta, -0.5, inverse_tolerance, (T)0); \
+    VALUE(S, zetac, -1.5, inverse_tolerance, (T)0); \
+    VALUE(S, dilog, 0.0, inverse_tolerance, (T)0); \
+    VALUE(S, dirichlet_eta, 0.5, inverse_tolerance, (T)0); \
+    check("expint_e1 status" #S, rm_special_expint_e1##S((T)1, &out, NULL) == 0 && out > (T)0 && out < (T)1); \
+}
+
+PART3_EXERCISE(, double, 1e-9)
+PART3_EXERCISE(_f32, float, 1e-3)
+
 static void detail_checks(void)
 {
     rm_special_error_detail d;
@@ -132,6 +154,8 @@ int main(void)
     exercise_f32();
     extra_exercise();
     extra_exercise_f32();
+    part3_exercise();
+    part3_exercise_f32();
     check("error kind 257", rm_special_error_kind(257) == 1);
     check("error name 257", strcmp(rm_special_error_kind_name(257), "invalid_input") == 0);
     for (int32_t i = 0; i <= 6; ++i) {

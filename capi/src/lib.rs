@@ -840,3 +840,63 @@ f2!("The `binomial` function; see the core module for its domain.", rm_special_b
 f2!("The `ln_binomial` function; see the core module for its domain.", rm_special_ln_binomial, rm_special_ln_binomial_f32, ricemath_special::gamma_ratio::ln_binomial, n, k);
 #[rustfmt::skip]
 f2!("The `ln_pochhammer` function; see the core module for its domain.", rm_special_ln_pochhammer, rm_special_ln_pochhammer_f32, ricemath_special::gamma_ratio::ln_pochhammer, x, n);
+
+macro_rules! f_order {
+    ($doc:literal, $name:ident, $f32:ident, $core:path, n, x) => {
+        f_order!(@emit $doc, $name, $core, f64);
+        f_order!(@emit $doc, $f32, $core, f32);
+    };
+    (@emit $doc:literal, $name:ident, $core:path, $ty:ty) => {
+        #[doc = $doc]
+        ///
+        /// # Safety
+        /// `out` is null or aligned and writable for one value.
+        /// `detail` is null or aligned and writable for one struct, disjoint from `out`.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(n: u32, x: $ty, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32 {
+            // SAFETY: the caller guarantees the output pointer contract.
+            let result = unsafe { call(out, &["n", "x"], || $core(n, x)) };
+            // SAFETY: the caller guarantees the detail pointer contract.
+            unsafe { finish(result, detail) }
+        }
+    };
+}
+
+#[rustfmt::skip]
+f3!("The `beta_inc_c` function; see the core module for its domain.", rm_special_beta_inc_c, rm_special_beta_inc_c_f32, ricemath_special::incomplete_beta::beta_inc_c, a, b, x);
+
+#[rustfmt::skip]
+f2!("The `student_t_cdf` function; see the core module for its domain.", rm_special_student_t_cdf, rm_special_student_t_cdf_f32, ricemath_special::incomplete_beta::student_t_cdf, df, t);
+
+#[rustfmt::skip]
+f3!("The `f_cdf` function; see the core module for its domain.", rm_special_f_cdf, rm_special_f_cdf_f32, ricemath_special::incomplete_beta::f_cdf, d1, d2, x);
+
+#[rustfmt::skip]
+f3!("The `f_sf` function; see the core module for its domain.", rm_special_f_sf, rm_special_f_sf_f32, ricemath_special::incomplete_beta::f_sf, d1, d2, x);
+
+#[rustfmt::skip]
+f3!("The `binomial_cdf` function; see the core module for its domain.", rm_special_binomial_cdf, rm_special_binomial_cdf_f32, ricemath_special::incomplete_beta::binomial_cdf, k, n, p);
+
+#[rustfmt::skip]
+f_order!("The `expint_en` function; see the core module for its domain.", rm_special_expint_en, rm_special_expint_en_f32, ricemath_special::incomplete_gamma::expint_en, n, x);
+
+#[rustfmt::skip]
+f1!("The `expint_e1` function; see the core module for its domain.", rm_special_expint_e1, rm_special_expint_e1_f32, ricemath_special::incomplete_gamma::expint_e1, x);
+
+#[rustfmt::skip]
+f_order!("The `polygamma` function; see the core module for its domain.", rm_special_polygamma, rm_special_polygamma_f32, ricemath_special::polygamma::polygamma, n, x);
+
+#[rustfmt::skip]
+f2!("The `hurwitz_zeta` function; see the core module for its domain.", rm_special_hurwitz_zeta, rm_special_hurwitz_zeta_f32, ricemath_special::polygamma::hurwitz_zeta, s, q);
+
+#[rustfmt::skip]
+f1!("The `zeta` function; see the core module for its domain.", rm_special_zeta, rm_special_zeta_f32, ricemath_special::polygamma::zeta, s);
+
+#[rustfmt::skip]
+f1!("The `zetac` function; see the core module for its domain.", rm_special_zetac, rm_special_zetac_f32, ricemath_special::polygamma::zetac, s);
+
+#[rustfmt::skip]
+f1!("The `dilog` function; see the core module for its domain.", rm_special_dilog, rm_special_dilog_f32, ricemath_special::polygamma::dilog, x);
+
+#[rustfmt::skip]
+f1!("The `dirichlet_eta` function; see the core module for its domain.", rm_special_dirichlet_eta, rm_special_dirichlet_eta_f32, ricemath_special::polygamma::dirichlet_eta, s);
