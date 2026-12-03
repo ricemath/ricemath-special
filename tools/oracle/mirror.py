@@ -28,11 +28,11 @@ class Mirror:
     def __init__(self, typ: type[np.float32] | type[np.float64]) -> None:
         """Convert method constants to the requested float type."""
         self.T = T = typ
-        self.eps = T(np.finfo(np.dtype(T)).eps)
+        self.eps = T(np.finfo("float32" if T is np.float32 else "float64").eps)
         self.XS = T(10)  # Stirling and the asymptotic series from here
         self.limit = T(172) if T is np.float64 else T(36)  # Gamma overflows above this
         self.rlimit = self.limit - T(2)  # Gamma is finite below this (beta, gamma_ratio)
-        self.max = T(np.finfo(np.dtype(T)).max)
+        self.max = T(np.finfo("float32" if T is np.float32 else "float64").max)
 
         def f(v: SupportsFloat | str) -> Float:
             return T(float(v))
@@ -215,8 +215,12 @@ class Mirror:
         """L(y, n) = ln Gamma(y + n) - ln Gamma(y) for y >= XS, n > -y."""
         T = self.T
         w = y + n
-        return ((y - T(0.5)) * np.log1p(n / y) + n * (np.log(w) - T(1))
-                + self.stirling_s(w) - self.stirling_s(y))
+        return (
+            (y - T(0.5)) * np.log1p(n / y)
+            + n * (np.log(w) - T(1))
+            + self.stirling_s(w)
+            - self.stirling_s(y)
+        )
 
     def ln_beta(self, a: Float, b: Float) -> Float | None:
         """Evaluate ln Beta using Gamma products or logarithmic differences."""
@@ -225,11 +229,22 @@ class Mirror:
             a, b = b, a
         c = a + b
         if c < self.rlimit:
-            return self.fin(np.log(cast("Float", self.gamma(a)) * (cast("Float", self.gamma(b)) / cast("Float", self.gamma(c)))))
+            return self.fin(
+                np.log(
+                    cast("Float", self.gamma(a))
+                    * (cast("Float", self.gamma(b)) / cast("Float", self.gamma(c)))
+                )
+            )
         if a >= self.XS:
-            return self.fin((a - T(0.5)) * -np.log1p(b / a) + (b - T(0.5)) * -np.log1p(a / b)
-                            - T(0.5) * np.log(c) + self.LN_SQRT_2PI + self.stirling_s(a)
-                            + self.stirling_s(b) - self.stirling_s(c))
+            return self.fin(
+                (a - T(0.5)) * -np.log1p(b / a)
+                + (b - T(0.5)) * -np.log1p(a / b)
+                - T(0.5) * np.log(c)
+                + self.LN_SQRT_2PI
+                + self.stirling_s(a)
+                + self.stirling_s(b)
+                - self.stirling_s(c)
+            )
         return self.fin(cast("Float", self.ln_gamma(a)) - self.lgamma_diff(b, a))
 
     def beta(self, a: Float, b: Float) -> Float | None:
@@ -238,7 +253,10 @@ class Mirror:
             a, b = b, a
         c = a + b
         if c < self.rlimit:
-            return self.fin(cast("Float", self.gamma(a)) * (cast("Float", self.gamma(b)) / cast("Float", self.gamma(c))))
+            return self.fin(
+                cast("Float", self.gamma(a))
+                * (cast("Float", self.gamma(b)) / cast("Float", self.gamma(c)))
+            )
         lb = self.ln_beta(a, b)
         return None if lb is None else self.fin(np.exp(lb))
 
@@ -286,7 +304,7 @@ class Mirror:
     def erfcx_cf(self, x: Float) -> Float | None:
         """erfcx(x) = (1/sqrt(pi)) / (x + (1/2)/(x + 1/(x + (3/2)/(x + ...)))), x >= 1."""
         T = self.T
-        tiny = T(np.finfo(np.dtype(T)).tiny)
+        tiny = T(np.finfo("float32" if T is np.float32 else "float64").tiny)
         f = x
         c, d = f, T(0)
         for j in range(1, 5000):
@@ -358,11 +376,14 @@ class Mirror:
     # ------------------------------------------------------------ incomplete gamma (row)
 
     def lentz(
-        self, b0: Float, terms: Callable[[int], tuple[Float, Float]], maxit: int = 200000,
+        self,
+        b0: Float,
+        terms: Callable[[int], tuple[Float, Float]],
+        maxit: int = 200000,
     ) -> Float | None:
         """Evaluate a continued fraction using the modified Lentz rule."""
         T = self.T
-        tiny = T(np.finfo(np.dtype(T)).tiny)
+        tiny = T(np.finfo("float32" if T is np.float32 else "float64").tiny)
         f = b0 if b0 != 0 else tiny
         c, d = f, T(0)
         for j in range(1, maxit):
@@ -387,8 +408,7 @@ class Mirror:
         if x >= a + T(1):
             lg = cast("Float", self.ln_gamma(a))
             pre = np.exp(a * lx - x - lg)
-            f = self.lentz(x + T(1) - a,
-                           lambda j: (-T(j) * (T(j) - a), x + T(2 * j + 1) - a))
+            f = self.lentz(x + T(1) - a, lambda j: (-T(j) * (T(j) - a), x + T(2 * j + 1) - a))
             q = pre / f
             return T(1) - q, q
         if a >= 1:
@@ -438,7 +458,11 @@ class Mirror:
             return T(0)
         if x == 1:
             return T(1)
-        lnb = cast("Float", self.ln_gamma(a)) + cast("Float", self.ln_gamma(b)) - cast("Float", self.ln_gamma(a + b))
+        lnb = (
+            cast("Float", self.ln_gamma(a))
+            + cast("Float", self.ln_gamma(b))
+            - cast("Float", self.ln_gamma(a + b))
+        )
         swap = not (x < (a + T(1)) / (a + b + T(2)))
         if swap:
             pa, pb, xx = b, a, T(1) - x
@@ -467,7 +491,9 @@ _CACHE = {}
 
 
 def mirror(
-    typ: type[np.float32] | type[np.float64], name: str, args: Sequence[float],
+    typ: type[np.float32] | type[np.float64],
+    name: str,
+    args: Sequence[float],
 ) -> Float | None:
     """Return the stated method of `name` at `args` in the float type `typ`."""
     mm = _CACHE.setdefault(typ, Mirror(typ))
