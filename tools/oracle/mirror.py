@@ -23,6 +23,7 @@ C = formulas.method_constants()
 
 class Mirror:
     """Evaluate the stated methods using NumPy scalars of one float type."""
+
     def __init__(self, typ: type[np.float32] | type[np.float64]) -> None:
         """Convert method constants to the requested float type."""
         self.T = T = typ
