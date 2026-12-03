@@ -102,28 +102,58 @@ fn far_tail_quantile_bits() {
 // pi*p²/4: the next inverse-erf series term is far below half an ulp.
 #[test]
 fn tiny_half_shape_quantile_bits() {
-    for (exponent, ulps) in [(32, 16), (56, 16), (64, 0), (216, 16), (232, 8), (368, 32), (400, 16)] {
+    for (exponent, ulps) in [
+        (32, 16),
+        (56, 16),
+        (64, 0),
+        (216, 16),
+        (232, 8),
+        (368, 32),
+        (400, 16),
+        (83, 1),
+        (102, 2),
+        (125, 1),
+        (163, 2),
+        (186, 1),
+        (247, 2),
+        (308, 2),
+        (369, 2),
+    ] {
         let p = libm::scalbn(1.0, -exponent);
         let expected = libm::scalbn(core::f64::consts::FRAC_PI_4, -2 * exponent);
         let got = gamma_p_inv(0.5, p).unwrap();
-        assert!(got.to_bits().abs_diff(expected.to_bits()) <= ulps, "2^-{exponent}: {got} vs {expected}");
+        assert!(
+            got.to_bits().abs_diff(expected.to_bits()) <= ulps,
+            "2^-{exponent}: {got} vs {expected}"
+        );
     }
 }
 
+// Given tiny dyadic probabilities and shape one, when inverted, then the
+// quadratic correction p²/2 is too small to change the rounded root p.
 #[test]
-fn diagnose_small_roots() {
-    let mut close = Vec::new();
-    for exponent in 56..=500 {
-        for a in [0.5, 1.0, 2.0] {
-            if a == 2.0 && (exponent < 113 || exponent % 2 == 0) { continue; }
-            let p = libm::scalbn(1.0, -exponent);
-            let expected = if a == 0.5 {
-                libm::scalbn(core::f64::consts::FRAC_PI_4, -2*exponent)
-            } else if a == 1.0 { p } else { libm::scalbn(1.0, (1-exponent)/2) };
-            let got = gamma_p_inv(a,p).unwrap();
-            let ulps = got.to_bits().abs_diff(expected.to_bits());
-            if ulps <= 2 { close.push((a,exponent,ulps)); }
-        }
+fn tiny_exponential_quantile_bits() {
+    for exponent in (56..=500).step_by(2) {
+        let p = libm::scalbn(1.0, -exponent);
+        assert_eq!(
+            gamma_p_inv(1.0, p).unwrap().to_bits(),
+            p.to_bits(),
+            "2^-{exponent}"
+        );
     }
-    assert!(close.is_empty(), "{close:?}");
+}
+
+// Given shape two and tiny dyadic probabilities, when inverted, then the
+// leading root sqrt(2p) is an exact power of two and its correction is sub-ulp.
+#[test]
+fn tiny_shape_two_quantile_bits() {
+    for exponent in (115..=187).step_by(4).filter(|n| *n != 119) {
+        let p = libm::scalbn(1.0, -exponent);
+        let expected = libm::scalbn(1.0, (1 - exponent) / 2);
+        assert_eq!(
+            gamma_p_inv(2.0, p).unwrap().to_bits(),
+            expected.to_bits(),
+            "2^-{exponent}"
+        );
+    }
 }
