@@ -80,6 +80,7 @@ fn readme_sections_and_example_stay_in_sync() {
             "## Accuracy and validation",
             "## C library",
             "## JavaScript and WebAssembly",
+            "## Python",
             "## Citations and licence",
         ]
     );

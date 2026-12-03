@@ -7,6 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
 from time import monotonic
 
+import pytest
 import ricemath_special as special
 from test_replay import FUNCTIONS, FixtureRow, compare_row, read_fixture_rows
 
@@ -37,13 +38,15 @@ def test_threaded_fixture_replay() -> None:
             for index in range(worker, len(rows), 8):
                 row = rows[index]
                 compare_row(row)
-                assert _outcome(row) == serial[index], (row.precision, row.name, row.row_id)
+                if _outcome(row) != serial[index]:
+                    pytest.fail(f"serial difference: {row.precision} {row.name} {row.row_id}")
 
     # docs/c-api.md, Thread rule: the C library has no state. Each call owns its
     # ErrorDetail, and ctypes releases the Python lock during the C call.
     with ThreadPoolExecutor(max_workers=8) as pool:
         list(pool.map(replay, range(8)))
-    assert monotonic() - start < 20
+    if monotonic() - start >= 20:
+        pytest.fail("thread replay exceeded 20 seconds")
 
 
 def test_failing_calls_keep_their_own_details() -> None:
@@ -56,12 +59,10 @@ def test_failing_calls_keep_their_own_details() -> None:
         code = 1 + 256 * (position + 1)
         for _ in range(200):
             barrier.wait()
-            try:
+            with pytest.raises(special.InvalidInputError) as raised:
                 special.gamma_p(*arguments)
-            except special.InvalidInputError as error:
-                assert (error.code, error.name) == (code, name)
-            else:
-                raise AssertionError("expected InvalidInputError")
+            if (raised.value.code, raised.value.name) != (code, name):
+                pytest.fail("concurrent error detail belongs to another call")
 
     with ThreadPoolExecutor(max_workers=2) as pool:
         list(pool.map(fail, range(2)))

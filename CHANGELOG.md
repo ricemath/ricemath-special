@@ -4,6 +4,7 @@
 
 - C library `capi/` (static and shared library, generated header `capi/include/ricemath_special.h`, every function in f64 and f32, caller-owned error details, no_std, not published).
 - WebAssembly module `wasm/` and JavaScript wrapper `wasm/js/` (`@ricemath/special`, private, not published); every fixture row replays under Node with the bits of the native build.
+- Python package `python/ricemath_special` (ctypes over the C library, standard library only, not published); every fixture row replays with the bits of the Rust core.
 
 ## 0.1.0 (not yet published)
 
