@@ -342,7 +342,8 @@ DEFAULTS = {"x": 1.5, "a": 2.5, "b": 3.5, "p": 0.25, "q": 0.25, "n": 2.0}
 # ---------------------------------------------------------------------------- one row
 
 
-def inv_o(name, args, start):
+def inv_o(name: str, args: tuple[float, ...], start: float | None) -> Route:
+    """Return route O of an inverse function, started at the route X value."""
     if name == "gamma_p_inv":
         return F.o_gamma_p_inv(*args, start)
     if name == "gamma_q_inv":
@@ -350,10 +351,11 @@ def inv_o(name, args, start):
     return F.o_beta_inc_inv(*args, start)
 
 
-def inv_s(name, args, o):
+def inv_s(name: str, args: tuple[float, ...], o: Route) -> Route:
+    """Return route S of an inverse function: one Newton step from o."""
     if o == 0 or (name == "beta_inc_inv" and o == 1):
         return o
-    with mp.workdps(F.extra(*args) + 40):
+    with mp.workdps(F_EXTRA(*args) + 40):
         if name in ("gamma_p_inv", "gamma_q_inv"):
             a, v = F.m(args[0]), F.m(args[1])
             f = F.p_of(a, o) if name == "gamma_p_inv" else F.q_of(a, o)
@@ -363,7 +365,8 @@ def inv_s(name, args, o):
         return o - (F.ibeta(a, b, o) - p) / F.dbeta_dx(a, b, o)
 
 
-def x_value(name, args):
+def x_value(name: str, args: tuple[float, ...]) -> float | None:
+    """Return route X (scipy.special) of a row, or None where it gives no finite value."""
     try:
         with np.errstate(all="ignore"):
             v = float(F.X[name](*args))
@@ -372,35 +375,36 @@ def x_value(name, args):
         return None
 
 
-def compute(task):
-    """Routes O, S and X and the scale of one row; runs in a worker process."""
-    name, args, typ = task
-    fn = BY_NAME[name]
-    T = TYPES[typ]
-    big, tiny = float(np.finfo(T).max), float(np.finfo(T).tiny)
-    x = x_value(name, args)
-    try:
-        if fn.kind == "inv" and fn.o is None:
-            o = inv_o(name, args, x)
-        else:
-            o = fn.o(args)
-    except Exception as e:
-        return ("fail", f"{name} {typ} {args}: route O: {type(e).__name__} {e}")
+def skipped_row(name: str, args: tuple[float, ...], o: Route, t: Route) -> Result | None:
+    """Return the result of a row without a value (no value, or too small), else None."""
+    big, tiny = float(np.finfo(t).max), float(np.finfo(t).tiny)
     if o is None or abs(o) > big:
         return ("error", "NoValue")
     if o != 0 and abs(o) < tiny:
         return ("small", None)
     if name == "beta_inc_inv" and args[2] != 1 and 1 - o < 1e-50:
         return ("small", None)  # the root is 1 to more than 50 digits (1 in every type)
+    return None
+
+
+def scale_and_s(fn: Fn, args: tuple[float, ...], o: Route, typ: str) -> tuple[Route, Route]:
+    """Return the scale and route S of a row."""
+    cond = fn.c(args, o)
+    term = fn.t(args, o, typ) if fn.t else mp.mpf(0)
+    scale = abs(o) + abs(cond) + abs(term) if fn.name != "gamma_sign" else mp.mpf(1)
+    if fn.kind == "inv" and fn.s is None:
+        s = inv_s(fn.name, args, o)
+    else:
+        s = fn.s(args, o)
+    return scale, s
+
+
+def checked_row(fn: Fn, args: tuple[float, ...], typ: str, o: Route, x: float | None) -> Result:
+    """Return the scale, the route S check and the route X check of a row that has a value."""
+    name = fn.name
     try:
-        cond = fn.c(args, o)
-        term = fn.t(args, o, typ) if fn.t else mp.mpf(0)
-        scale = abs(o) + abs(cond) + abs(term) if name != "gamma_sign" else mp.mpf(1)
-        if fn.kind == "inv" and fn.s is None:
-            s = inv_s(name, args, o)
-        else:
-            s = fn.s(args, o)
-    except Exception as e:
+        scale, s = scale_and_s(fn, args, o, typ)
+    except ORACLE_ERRORS as e:
         return ("fail", f"{name} {typ} {args}: route S or scale: {type(e).__name__} {e}")
     if not mp.isfinite(scale):
         return ("fail", f"{name} {typ} {args}: the scale is not finite")
@@ -410,22 +414,43 @@ def compute(task):
         sdiff = abs(s - o) / scale if scale else abs(s - o)
     if sdiff > S_TOL:
         return ("fail", f"{name} {typ} {args}: routes O and S differ by {mp.nstr(sdiff, 3)} scale")
-    eps = float(np.finfo(T).eps)
+    eps = float(np.finfo(TYPES[typ]).eps)
     if o != 0 and eps * float(scale) > DROP * float(abs(o)):
         return ("wide", None)
+    x_out: float | str | None = x
     if x is not None and abs(mp.mpf(x) - o) > X_DROP * scale:
-        x = "dropped"
-    return ("value", (float(o), mp.nstr(o, 30, strip_zeros=False), float(scale), x, float(sdiff)))
+        x_out = "dropped"
+    return (
+        "value",
+        (float(o), mp.nstr(o, 30, strip_zeros=False), float(scale), x_out, float(sdiff)),
+    )
 
 
-def worker_init():
+def compute(task: Task) -> Result:
+    """Compute routes O, S and X and the scale of one row; runs in a worker process."""
+    name, args, typ = task
+    fn = BY_NAME[name]
+    x = x_value(name, args)
+    try:
+        o = inv_o(name, args, x) if fn.kind == "inv" and fn.o is None else fn.o(args)
+    except ORACLE_ERRORS as e:
+        return ("fail", f"{name} {typ} {args}: route O: {type(e).__name__} {e}")
+    skipped = skipped_row(name, args, o, TYPES[typ])
+    if skipped is not None:
+        return skipped
+    return checked_row(fn, args, typ, o, x)
+
+
+def worker_init() -> None:
+    """Set the working precision of a worker process."""
     mp.mp.dps = F.DPS
 
 
 # ---------------------------------------------------------------------------- files
 
 
-def text(v):
+def text(v: float | str) -> str:
+    """Return the file text of a value."""
     if isinstance(v, str):
         return v
     if math.isnan(v):
@@ -435,14 +460,16 @@ def text(v):
     return repr(float(v))
 
 
-def in_type(v, typ):
+def in_type(v: float, typ: str) -> float | None:
+    """Return v rounded to the type, or None where it underflows or overflows."""
     t = float(TYPES[typ](v))
     if v != 0 and (t == 0 or math.isinf(t)):
         return None
     return t if not (v == 0 and math.copysign(1, v) < 0) else -0.0
 
 
-def row_args(name, typ, density):
+def row_args(name: str, typ: str, density: int) -> list[tuple[float, ...]]:
+    """Return the distinct argument tuples of a function in the type."""
     out, seen = [], set()
     for args in dense_grid(name, density):
         r = tuple(in_type(v, typ) for v in args)
