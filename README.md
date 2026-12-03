@@ -109,6 +109,12 @@ The WebAssembly module `wasm/` exposes all 21 functions in `f64` and `f32` throu
 
 A pure Go port of every function is in `go/` (package `special`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
 
+## Python
+
+The package `ricemath_special` in `python/` binds the C library with ctypes (standard library only),
+with every function in f64 and f32, replayed bit for bit against the fixtures. It is not published.
+See [docs/python.md](docs/python.md).
+
 ## Citations and licence
 
 The [specs](spec/) record these citations with `read: none`:
