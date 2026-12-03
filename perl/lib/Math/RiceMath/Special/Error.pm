@@ -71,11 +71,9 @@ Math::RiceMath::Special::Error - Caller-owned C error details as exceptions
 
 =head1 DESCRIPTION
 
-Exceptions expose status, kind, kind_name, position (zero based or undef), field
-and reason. Numeric accessors expected, found, index, expected_value and
-found_value return undef unless the C detail set bit marks them present.
-C errors use InvalidInput, NoValue, NoConvergence, NullPointer, Panic or
-UnknownError subclasses. LibraryNotFound reports the loader search paths.
-The throw method throws an object; stringification returns its message.
+Accessors: status, kind, kind_name, position (zero based or undef), field,
+reason, expected, found, index, expected_value, found_value. Numeric fields are
+undef unless marked present. Subclasses match C kinds; LibraryNotFound names
+search paths. C<throw> raises an object; stringification returns its message.
 
 =cut
