@@ -12,7 +12,7 @@ use FindBin qw($Bin);
 my $dist   = File::Spec->catdir( $Bin,  '..' );
 my $root   = File::Spec->catdir( $dist, '..' );
 my $script = File::Spec->catfile( $dist, 'examples', 'example.pl' );
-my $doc    = File::Spec->catfile( $root, 'docs', 'perl.md' );
+my $doc    = File::Spec->catfile( $root, 'docs',     'perl.md' );
 my $marker = '<!-- expected output of perl/examples/example.pl -->';
 
 sub read_file {
