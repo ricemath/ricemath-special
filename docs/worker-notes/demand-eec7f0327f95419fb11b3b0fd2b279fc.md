@@ -8,3 +8,6 @@ Wrote failing export-count coverage first. Direct rustc could not resolve cached
 Reference capture needed crate documentation on the temporary example; corrected it. Formatting tools need the same PERL5LIB as the gate. Focused Perl tests are running after the release C build.
 Focused Perl tests passed: 726 assertions across parts 2 and 3 in under one second wall-clock as reported by prove. Direct Rust bits now cover all 21 functions twice in both precisions. Full gate started.
 C smoke passed 128 checks. First gate stopped on new Python generator formatting diagnostics; correcting those without changing the lint baseline, then rerunning the gate.
+Generator lint now passes and the rerun passed the lint-standard checks. Scope review against the actual checkout base shows 282 additions across the binding and explicitly permitted C support files, below the 400-line limit.
+C lint rejected the expanded existing smoke helper for complexity; split the part 3 checks into a separate helper, preserving all checks and the existing lint threshold.
+Perl critic passed for changed Perl files. The C helper split is complete; rerunning the unchanged full gate command to validate the final source.
