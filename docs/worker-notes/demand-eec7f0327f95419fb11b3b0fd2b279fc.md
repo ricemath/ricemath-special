@@ -17,3 +17,4 @@ Full gate has passed C, JavaScript, Python and shell lint and moved into workspa
 Workspace tests passed, including reference replay; the gate continued to no_std tests and remaining binding/package checks.
 Gate passed Rust no_std, C smoke, WebAssembly replay (7196 rows), and all 66 Python package tests; it is now checking Go and Perl.
 Gate stopped on staticcheck cache writes outside the sandbox, not a source diagnostic. Rerun with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/ and GOMAXPROCS=2, keeping the gate unchanged.
+Full gate is rerunning with writable cache directories; code, tests, documentation and the generated header are complete.
