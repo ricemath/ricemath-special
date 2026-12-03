@@ -67,6 +67,15 @@ static void exercise##S(void) \
     check("gamma pole" #S, rm_special_gamma##S((T)-3, &out, NULL) == 2); \
     check("beta null output" #S, rm_special_beta##S((T)2, (T)3, NULL, NULL) == 772); \
     check("errors preserve output" #S, out == (T)42); \
+}
+
+EXERCISE(, double, 1e-13, 1e-9)
+EXERCISE(_f32, float, 1e-5, 1e-3)
+
+#define EXTRA_EXERCISE(S, T, inverse_tolerance) \
+static void extra_exercise##S(void) \
+{ \
+    T out = (T)0; \
     VALUE(S, erfi, 0.0, inverse_tolerance, (T)0); \
     VALUE(S, ln_erfc, 0.0, inverse_tolerance, (T)0); \
     VALUE(S, normal_cdf, 0.5, inverse_tolerance, (T)0); \
@@ -79,8 +88,8 @@ static void exercise##S(void) \
     VALUE(S, ln_pochhammer, log(12.0), inverse_tolerance, (T)3, (T)2); \
 }
 
-EXERCISE(, double, 1e-13, 1e-9)
-EXERCISE(_f32, float, 1e-5, 1e-3)
+EXTRA_EXERCISE(, double, 1e-9)
+EXTRA_EXERCISE(_f32, float, 1e-3)
 
 static void detail_checks(void)
 {
@@ -121,6 +130,8 @@ int main(void)
     detail_checks();
     exercise();
     exercise_f32();
+    extra_exercise();
+    extra_exercise_f32();
     check("error kind 257", rm_special_error_kind(257) == 1);
     check("error name 257", strcmp(rm_special_error_kind_name(257), "invalid_input") == 0);
     for (int32_t i = 0; i <= 6; ++i) {
