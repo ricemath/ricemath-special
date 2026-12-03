@@ -27,11 +27,17 @@ fn median_has_positive_zero_bits() {
     );
     assert_eq!(erf_inv(-0.0_f64).unwrap().to_bits(), 0.0_f64.to_bits());
     assert_eq!(erfc_inv(1.0_f64).unwrap().to_bits(), 0.0_f64.to_bits());
-    assert_eq!(ln_normal_quantile(-libm::log(2.0)).unwrap().to_bits(), 0.0_f64.to_bits());
-    assert_eq!(ln_normal_quantile(-libm::logf(2.0)).unwrap().to_bits(), 0.0_f32.to_bits());
+    assert_eq!(
+        ln_normal_quantile(-libm::log(2.0)).unwrap().to_bits(),
+        0.0_f64.to_bits()
+    );
+    assert_eq!(
+        ln_normal_quantile(-libm::logf(2.0)).unwrap().to_bits(),
+        0.0_f32.to_bits()
+    );
 }
 
-// Given independently generated inverse fixtures, then small output errors stay within eight ulps.
+// Given independently generated inverse fixtures, then small output errors stay within four ulps.
 #[test]
 fn inverse_fixture_accuracy() {
     let mut lines = include_str!("fixtures/values.tsv")
@@ -56,16 +62,21 @@ fn inverse_fixture_accuracy() {
         }
         .unwrap();
         let expected: f64 = row[oracle].parse().unwrap();
-        println!("AUDIT {p} {} {}", got.to_bits().abs_diff(expected.to_bits()), expected);
+        let correctly_rounded = match row[function] {
+            "erf_inv" => p.abs() <= 0.01 || p.abs() == 0.5 || p.abs() >= 0.999_999,
+            "erfc_inv" => p <= 1e-20 || p == 0.5 || p == 1.0 || p == 1.5 || p > 1.999,
+            _ => false,
+        };
+        let ulps = if correctly_rounded { 0 } else { 4 };
         assert!(
-            got.to_bits().abs_diff(expected.to_bits()) <= 8,
+            got.to_bits().abs_diff(expected.to_bits()) <= ulps,
             "{}({p}): {got} vs {expected}",
             row[function]
         );
     }
 }
 
-// Given logarithmic tail fixtures, then tail inverses remain accurate to eight ulps.
+// Given logarithmic tail fixtures, then tail inverses remain accurate to four ulps.
 #[test]
 fn logarithmic_tail_fixture_accuracy() {
     for line in include_str!("data/normal_quantile.tsv").lines() {
@@ -76,9 +87,8 @@ fn logarithmic_tail_fixture_accuracy() {
         let p: f64 = fields[1].parse().unwrap();
         let expected: f64 = fields[3].parse().unwrap();
         let got = ln_normal_quantile(p).unwrap();
-        println!("AUDIT {p} {} {}", got.to_bits().abs_diff(expected.to_bits()), expected);
         assert!(
-            got.to_bits().abs_diff(expected.to_bits()) <= 8,
+            got.to_bits().abs_diff(expected.to_bits()) <= 4,
             "ln_normal_quantile({p}): {got} vs {expected}"
         );
     }
