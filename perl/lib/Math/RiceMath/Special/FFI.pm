@@ -1,4 +1,3 @@
-package Math::RiceMath::Special::FFI;
 ## no critic (Modules::ProhibitMultiplePackages) -- ABI detail record shares its internal loader file.
 package Math::RiceMath::Special::FFI::Detail;
 use 5.020;
@@ -20,25 +19,6 @@ sub layout {
         'string(128)' => 'reason',
     );
 }
-
-package Math::RiceMath::Special::FFI;
-## no critic (Modules::ProhibitMultiplePackages) -- ABI detail record shares its internal loader file.
-package Math::RiceMath::Special::FFI::Detail;
-use 5.020;
-use strict;
-use warnings;
-use FFI::Platypus::Record;
-record_layout_1(
-    'sint32'      => 'code',
-    'uint32'      => 'set',
-    'uint64'      => 'expected',
-    'uint64'      => 'found',
-    'uint64'      => 'index',
-    'double'      => 'expected_value',
-    'double'      => 'found_value',
-    'string(32)'  => 'field',
-    'string(128)' => 'reason',
-);
 
 package Math::RiceMath::Special::FFI;
 use File::Basename qw(dirname);
