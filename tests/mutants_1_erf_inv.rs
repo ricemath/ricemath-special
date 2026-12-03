@@ -215,6 +215,7 @@ fn audit_round_trips() {
     let mut seed = 1_u64;
     let base = libm::scalbn(1.0, 52).to_bits();
     let mut found = 0;
+    let mut above = 0;
     for _ in 0..10000 {
         seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1);
         let offset = seed % (1 << 50);
@@ -222,10 +223,14 @@ fn audit_round_trips() {
         let p = -(expected * expected) * 0.5;
         let got = ln_normal_quantile(p).unwrap();
         let start = -libm::sqrt(2.0) * libm::sqrt(-p);
-        if got.to_bits() == expected.to_bits() && start.to_bits() != expected.to_bits() {
-            println!("REFINED_OFFSET {offset}");
+        if start > expected { above += 1; }
+        let y = ricemath_special::erfcx::ln_normal_cdf(start).unwrap() - p;
+        if got.to_bits().abs_diff(expected.to_bits()) <= 1 && y > 0.0 {
+            println!("CANDIDATE_OFFSET {offset} error {} residual {y}", got.to_bits().abs_diff(expected.to_bits()));
             found += 1;
-            if found == 8 { break; }
+            if found == 16 { break; }
         }
     }
+    println!("STARTS_ABOVE {above}");
 }
+
