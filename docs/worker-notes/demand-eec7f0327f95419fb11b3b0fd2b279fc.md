@@ -11,3 +11,4 @@ C smoke passed 128 checks. First gate stopped on new Python generator formatting
 Generator lint now passes and the rerun passed the lint-standard checks. Scope review against the actual checkout base shows 282 additions across the binding and explicitly permitted C support files, below the 400-line limit.
 C lint rejected the expanded existing smoke helper for complexity; split the part 3 checks into a separate helper, preserving all checks and the existing lint threshold.
 Perl critic passed for changed Perl files. The C helper split is complete; rerunning the unchanged full gate command to validate the final source.
+- 2026-12-03T10:52:29Z launcher: no commit for 60 s; 435 s elapsed. Files changed so far: capi/include/ricemath_special.h, capi/src/lib.rs, capi/tests/smoke.c, docs/c-api.md, docs/worker-notes/demand-eec7f0327f95419fb11b3b0fd2b279fc.md, perl/MANIFEST, perl/lib/Math/RiceMath/Special.pm, perl/t/02-part2.t, perl/t/03-part3.t, tools/gen_capi.py.
