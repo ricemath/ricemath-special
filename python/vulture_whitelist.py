@@ -1,3 +1,5 @@
+#!/usr/bin/env python3
+# Copyright (c) 2026 Kevin J. Rice
 # vulture whitelist: public stub parameters (owner 2026-12-02)
 """Names of the public stub functions and parameters in the .pyi file."""
 
