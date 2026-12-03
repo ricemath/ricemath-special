@@ -7,3 +7,4 @@ Confirmed the example checks fail before implementation. Added the script and fu
 All 66 Python tests passed in 3.52 seconds, with threaded replay taking 2.78 seconds; all 11 Rust doc-example tests passed. Full gate is running; reviewing scope and unchanged protected files next.
 Scope review passed: README has only its Python section, the Rust heading test gains one line, and the changelog/plan gain their required lines. Gate, lockfile, package implementation, and C library are unchanged; the gate has passed lint and is compiling the Rust test suite.
 Full gate passed lint and standard Rust tests and is compiling the no_std host tests. No implementation fixes were needed after the focused tests; waiting for the remaining cross-language gate checks.
+Gate passed host no_std tests, rustdoc, microcontroller builds, C smoke/example checks, and WebAssembly replay of all 7196 rows. Python lint is green inside the gate; Python and Go checks remain in progress.
