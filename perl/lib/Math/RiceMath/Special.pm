@@ -69,10 +69,9 @@ Math::RiceMath::Special - Real special functions through the RiceMath C library
 
 =head1 DESCRIPTION
 
-All functions return a scalar. The C library computes the result in the named
-precision; _f32 variants round inputs to float. Each call has its own detail.
-Use RICEMATH_SPECIAL_LIB to select a library, or build the repository release
-library. Functions are available for optional export; none are exported by default.
+Functions return scalars. C<_f32> uses float inputs and results. Each call owns
+its detail. Set C<RICEMATH_SPECIAL_LIB> or build the repository release library.
+Nothing is exported by default.
 
 =head1 FUNCTIONS
 
