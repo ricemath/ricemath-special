@@ -4,6 +4,7 @@ package Math::RiceMath::Special::FFI::Detail;
 use 5.020;
 use strict;
 use warnings;
+
 sub layout {
     require FFI::Platypus::Record;
     FFI::Platypus::Record->import;
