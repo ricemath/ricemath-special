@@ -27,7 +27,9 @@ sub read_file {
 my $text = read_file($doc);
 
 # Given the example, when run, then its output equals the text block after the marker.
-my $output = qx{"$^X" "-I$dist/lib" "$script"};
+open my $pipe, '-|', $^X, "-I$dist/lib", $script;
+my $output = do { local $/ = undef; <$pipe> };
+close $pipe;
 is( $?, 0, 'example exits 0' );
 my $at = index $text, $marker;
 ok( $at >= 0, 'document has the output marker' );
