@@ -213,19 +213,19 @@ fn audit_round_trips() {
         println!("ROUNDTRIP {x} {}", got.to_bits().abs_diff(x.to_bits()));
     }
     let mut seed = 1_u64;
-    let base = libm::scalbn(1.0, 52).to_bits();
+    let base = libm::scalbn(1.0, 104).to_bits();
     let mut found = 0;
     let mut above = 0;
     for _ in 0..10000 {
         seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1);
         let offset = seed % (1 << 50);
-        let expected = -f64::from_bits(base + offset);
-        let p = -(expected * expected) * 0.5;
+        let p = -f64::from_bits(base + offset);
+        let expected = -libm::sqrt(-2.0 * p);
         let got = ln_normal_quantile(p).unwrap();
         let start = -libm::sqrt(2.0) * libm::sqrt(-p);
         if start > expected { above += 1; }
         let y = ricemath_special::erfcx::ln_normal_cdf(start).unwrap() - p;
-        if got.to_bits().abs_diff(expected.to_bits()) <= 1 && y > 0.0 {
+        if y > 0.0 {
             println!("CANDIDATE_OFFSET {offset} error {} residual {y}", got.to_bits().abs_diff(expected.to_bits()));
             found += 1;
             if found == 16 { break; }
