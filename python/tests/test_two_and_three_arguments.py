@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 import ricemath_special as special
+from test_one_argument import _equal
 
 _INPUTS = {
     "beta": ((2.5, 1.5), (0.5, 4.0)),
@@ -21,11 +22,6 @@ _INPUTS = {
     "beta_inc": ((2.5, 3.5, 0.4), (0.5, 2.0, 0.75)),
     "beta_inc_inv": ((2.5, 3.5, 0.25), (0.5, 2.0, 0.75)),
 }
-
-
-def _equal(actual: object, expected: object) -> None:
-    if actual != expected:
-        pytest.fail(f"{actual!r} != {expected!r}")
 
 
 # Expected hex captured from one run of the Rust core functions (through the C library, which
