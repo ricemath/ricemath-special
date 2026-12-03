@@ -20,3 +20,5 @@ Gate stopped at staticcheck because its default cache is read-only in this sandb
 Unchanged gate rerun uses writable checker caches. No code changes since the clean focused Perl, POD, and lint checks.
 Gate rerun again passed C, WebAssembly, Python, Rust, and no_std checks; Go lint is using the writable target cache.
 Go staticcheck and golangci-lint now pass with zero issues; race tests and cross builds continue before final Perl gate steps.
+Go race tests and benchmarks pass. Gate is completing five platform cross builds; no failures after the cache correction.
+Finished: all 23 Perl functions and f32 twins, loader, error classes, POD, and ten authorized C exports are implemented. Full gate passed with GATE GREEN using writable checker caches; Perl suite passed 274 assertions. No git writes or publishing performed.
