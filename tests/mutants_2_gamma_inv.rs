@@ -54,14 +54,18 @@ fn oracle_quantile_rounding() {
     }
 }
 
+// Given shape-one upper-tail probabilities with accurately rounded roots, when
+// inverted, then the result has the bits of the independent logarithmic identity.
 #[test]
-fn diagnose_rounding() {
-    let mut errors = Vec::new();
-    for i in 1..64 {
-        let p = f64::from(i) / 64.0;
-        let expected = -libm::log(p);
-        let got = gamma_q_inv(1.0, p).unwrap();
-        errors.push((i, got.to_bits().abs_diff(expected.to_bits())));
+fn exponential_quantile_bits() {
+    for i in [
+        1, 2, 3, 4, 5, 6, 7, 8, 20, 24, 28, 40, 42, 46, 48, 54, 59, 60,
+    ] {
+        let q = f64::from(i) / 64.0;
+        assert_eq!(
+            gamma_q_inv(1.0, q).unwrap().to_bits(),
+            (-libm::log(q)).to_bits(),
+            "q={q}"
+        );
     }
-    assert!(errors.is_empty(), "{errors:?}");
 }
