@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Replay every Rust fixture result through the public Python functions."""
 
@@ -11,6 +10,8 @@ from typing import NamedTuple
 
 import pytest
 import ricemath_special as special
+
+_FUNCTION_COUNT = 21
 
 FUNCTIONS: dict[str, tuple[Callable[..., float], Callable[..., float]]] = {
     name: (getattr(special, name), getattr(special, name + "_f32"))
@@ -66,7 +67,7 @@ def read_fixture_rows() -> tuple[list[FixtureRow], int]:
             end = int(line.removeprefix("END "))
             continue
         fields = line.split("\t")
-        if len(fields) != 8 or fields[0] != "R":
+        if len(fields) != len(FixtureRow._fields) + 1 or fields[0] != "R":
             pytest.fail(f"invalid R record at line {number}")
         row = FixtureRow(*fields[1:])
         if row.precision not in {"f64", "f32"}:
@@ -75,6 +76,11 @@ def read_fixture_rows() -> tuple[list[FixtureRow], int]:
     if end is None:
         pytest.fail("missing END record")
     return rows, end
+
+
+def _equal(actual: object, expected: object, label: str) -> None:
+    if actual != expected:
+        pytest.fail(f"{label}: {actual!r} != {expected!r}")
 
 
 def compare_row(row: FixtureRow) -> None:
@@ -88,24 +94,25 @@ def compare_row(row: FixtureRow) -> None:
         for bits in row.arguments.split(",")
     ]
     code = int(row.code)
-    try:
-        result = function(*arguments)
-    except special.SpecialError as error:
-        assert error.code == code, f"error code {error.code} != {code}"
+    if code:
         error_class = {
             1: special.InvalidInputError,
             2: special.NoValueError,
             3: special.NoConvergenceError,
         }[code & 0xFF]
-        assert type(error) is error_class, f"error class {type(error)} != {error_class}"
+        with pytest.raises(error_class) as raised:
+            function(*arguments)
+        error = raised.value
+        _equal(error.code, code, "error code")
+        _equal(type(error), error_class, "error class")
         if code & 0xFF == 1:
             field = "" if row.field == "-" else row.field
-            assert error.name == field, f"invalid-input field {error.name!r} != {field!r}"
+            _equal(error.name, field, "invalid-input field")
     else:
-        assert code == 0, f"expected error code {code}, got success"
+        result = function(*arguments)
         actual = int.from_bytes(struct.pack("<d", result), "little")
         expected = int(row.result, 16)
-        assert actual == expected, f"result bits {actual:016x} != {expected:016x}"
+        _equal(f"{actual:016x}", f"{expected:016x}", "result bits")
 
 
 def test_fixture_rows_replay() -> None:
@@ -115,7 +122,15 @@ def test_fixture_rows_replay() -> None:
     for row in rows:
         try:
             compare_row(row)
-        except Exception as error:  # Report all rows, including unexpected Python errors.
+        except (
+            pytest.fail.Exception,
+            special.SpecialError,
+            KeyError,
+            ValueError,
+            TypeError,
+            OverflowError,
+            struct.error,
+        ) as error:
             differences.append(f"{row.precision} {row.name} {row.row_id}: {error}")
     if differences:
         pytest.fail(f"{len(differences)} replay differences:\n" + "\n".join(differences[:10]))
@@ -130,7 +145,7 @@ def test_every_function_covered() -> None:
         pytest.fail(f"fixture counts: {actual!r} != {expected!r}")
     for precision in ("f64", "f32"):
         seen = {row.name for row in rows if row.precision == precision}
-        if len(FUNCTIONS) != 21 or seen != set(FUNCTIONS):
+        if len(FUNCTIONS) != _FUNCTION_COUNT or seen != set(FUNCTIONS):
             pytest.fail(f"{precision} function coverage: {seen!r} != {set(FUNCTIONS)!r}")
 
 
@@ -158,5 +173,5 @@ def test_comparison_rejects_differences(precision: str, change: str) -> None:
         row = row._replace(code="2")
     else:
         row = row._replace(field="wrong_field")
-    with pytest.raises(AssertionError):
+    with pytest.raises(pytest.fail.Exception):
         compare_row(row)
