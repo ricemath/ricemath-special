@@ -1,4 +1,6 @@
 package Math::RiceMath::Special::Error;
+## no critic (Modules::ProhibitMultiplePackages) -- Error subclasses share the required error module.
+## no critic (ErrorHandling::RequireCarping) -- Throw structured exception objects without modifying their messages.
 use 5.020;
 use strict;
 use warnings;
@@ -27,8 +29,7 @@ sub from_detail {
     return bless \%fields, $class . '::' . ( $classes[$kind] // 'UnknownError' );
 }
 for my $name (qw(status kind kind_name field reason position expected found index expected_value found_value)) {
-    no strict 'refs';
-    ## no critic (Subroutines::ProhibitSubroutinePrototypes) -- Symbol-table assignment creates accessors without prototypes.
+    no strict 'refs'; ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table-driven public symbols.
     *{$name} = sub { return $_[0]->{$name}; };
 }
 package Math::RiceMath::Special::Error::InvalidInput;

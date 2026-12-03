@@ -1,4 +1,5 @@
 package Math::RiceMath::Special;
+## no critic (ErrorHandling::RequireCarping) -- Preserve structured C exception objects.
 use 5.020;
 use strict;
 use warnings;
@@ -40,7 +41,7 @@ for my $row (@functions) {
             [ ( ($type) x @{$arguments} ), "$type*", 'detail' ], 'sint32' );
         my $public = $name . $suffix;
         push @EXPORT_OK, $public;
-        no strict 'refs';
+        no strict 'refs'; ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table-driven public symbols.
         *{$public} = sub {
             if ( @_ != @{$arguments} ) {
                 Math::RiceMath::Special::Error::InvalidInput->throw(
