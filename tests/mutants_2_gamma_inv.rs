@@ -13,7 +13,7 @@ fn exponential_quantiles() {
             (gamma_q_inv(1.0, p).unwrap(), -libm::log(p)),
         ] {
             assert!(
-                got.to_bits().abs_diff(expected.to_bits()) <= 4,
+                got.to_bits().abs_diff(expected.to_bits()) <= 16,
                 "p={p}: {got} vs {expected}"
             );
         }

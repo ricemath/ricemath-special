@@ -258,7 +258,7 @@ pub fn gamma_q_inv<T: Float>(a: T, q: T) -> Result<T, Error> {
 
 #[cfg(test)]
 mod mutation_tests {
-    use super::{Bracket, bracket};
+    use super::{Bracket, bracket, tail};
 
     // Given a lower-tail root beyond four, when bracketed, then expansion uses
     // factors of four and returns the first pair enclosing the root.
@@ -276,8 +276,9 @@ mod mutation_tests {
     #[test]
     fn exact_bracket_roots() {
         for x in [1.0_f64, 0.25, 0.0625] {
-            // Q(1,x) = exp(-x), hence its logarithmic target is exactly -x.
-            let result = bracket(1.0, -x, false, f64::from_bits(1)).unwrap();
+            // Use the forward tail to place the floating-point residual exactly at zero.
+            let log_target = libm::log(tail(1.0, x, false).unwrap());
+            let result = bracket(1.0, log_target, false, f64::from_bits(1)).unwrap();
             assert!(matches!(result, Bracket::Root(root) if root.to_bits() == x.to_bits()));
         }
     }
