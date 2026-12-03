@@ -123,6 +123,32 @@ int32_t rm_special_ln_binomial(double n, double k, double *out, rm_special_error
 int32_t rm_special_ln_binomial_f32(float n, float k, float *out, rm_special_error_detail *detail);
 int32_t rm_special_ln_pochhammer(double x, double n, double *out, rm_special_error_detail *detail);
 int32_t rm_special_ln_pochhammer_f32(float x, float n, float *out, rm_special_error_detail *detail);
+int32_t rm_special_beta_inc_c(double a, double b, double x, double *out, rm_special_error_detail *detail);
+int32_t rm_special_beta_inc_c_f32(float a, float b, float x, float *out, rm_special_error_detail *detail);
+int32_t rm_special_student_t_cdf(double df, double t, double *out, rm_special_error_detail *detail);
+int32_t rm_special_student_t_cdf_f32(float df, float t, float *out, rm_special_error_detail *detail);
+int32_t rm_special_f_cdf(double d1, double d2, double x, double *out, rm_special_error_detail *detail);
+int32_t rm_special_f_cdf_f32(float d1, float d2, float x, float *out, rm_special_error_detail *detail);
+int32_t rm_special_f_sf(double d1, double d2, double x, double *out, rm_special_error_detail *detail);
+int32_t rm_special_f_sf_f32(float d1, float d2, float x, float *out, rm_special_error_detail *detail);
+int32_t rm_special_binomial_cdf(double k, double n, double p, double *out, rm_special_error_detail *detail);
+int32_t rm_special_binomial_cdf_f32(float k, float n, float p, float *out, rm_special_error_detail *detail);
+int32_t rm_special_expint_en(uint32_t n, double x, double *out, rm_special_error_detail *detail);
+int32_t rm_special_expint_en_f32(uint32_t n, float x, float *out, rm_special_error_detail *detail);
+int32_t rm_special_expint_e1(double x, double *out, rm_special_error_detail *detail);
+int32_t rm_special_expint_e1_f32(float x, float *out, rm_special_error_detail *detail);
+int32_t rm_special_polygamma(uint32_t n, double x, double *out, rm_special_error_detail *detail);
+int32_t rm_special_polygamma_f32(uint32_t n, float x, float *out, rm_special_error_detail *detail);
+int32_t rm_special_hurwitz_zeta(double s, double q, double *out, rm_special_error_detail *detail);
+int32_t rm_special_hurwitz_zeta_f32(float s, float q, float *out, rm_special_error_detail *detail);
+int32_t rm_special_zeta(double s, double *out, rm_special_error_detail *detail);
+int32_t rm_special_zeta_f32(float s, float *out, rm_special_error_detail *detail);
+int32_t rm_special_zetac(double s, double *out, rm_special_error_detail *detail);
+int32_t rm_special_zetac_f32(float s, float *out, rm_special_error_detail *detail);
+int32_t rm_special_dilog(double x, double *out, rm_special_error_detail *detail);
+int32_t rm_special_dilog_f32(float x, float *out, rm_special_error_detail *detail);
+int32_t rm_special_dirichlet_eta(double s, double *out, rm_special_error_detail *detail);
+int32_t rm_special_dirichlet_eta_f32(float s, float *out, rm_special_error_detail *detail);
 
 #ifdef __cplusplus
 }
