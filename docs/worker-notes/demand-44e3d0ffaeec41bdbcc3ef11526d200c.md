@@ -11,3 +11,4 @@ Full workspace Rust tests and validation-report equality passed; the no_std host
 Gate passed no_std host and microcontroller checks, C smoke/example checks, WebAssembly build, and all 7196 JavaScript replay rows. Python lint and formatting passed inside the gate; Python pytest and Go checks follow.
 Gate Python step passed: 62 tests in 0.60 seconds, replaying 4057 f64 and 3139 f32 rows. Go build/vet and formatting passed; Go analysis, race tests, benchmarks, and cross builds remain.
 Gate stopped because staticcheck tried to write its default cache outside the writable sandbox. Rerunning the unchanged gate with XDG_CACHE_HOME, STATICCHECK_CACHE, and GOLANGCI_LINT_CACHE under /tmp.
+Gate retry passed Python pytest in 0.38 seconds (62 tests). Tool caches now use writable /tmp paths; waiting for Go checks to finish.
