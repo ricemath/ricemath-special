@@ -22,6 +22,7 @@ import pathlib
 import platform
 import re
 import sys
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -480,44 +481,111 @@ def row_args(name: str, typ: str, density: int) -> list[tuple[float, ...]]:
     return out
 
 
-def pow2_at_least(v):
+def pow2_at_least(v: float) -> int:
+    """Return the smallest power of two, at least K_FLOOR, that is not below v."""
     k = K_FLOOR
     while k < v:
         k *= 2
     return k
 
 
+@dataclass
 class Table:
-    def __init__(self, typ):
-        self.typ = typ
-        self.rows = []  # dicts
-        self.worst = {}
-        self.s_max = 0.0
-        self.counts = {"small": 0, "wide": 0, "x_dropped": 0, "no_s": 0}
+    """The rows of one fixture file and the numbers that its header reports."""
+
+    typ: str
+    rows: list[Row] = field(default_factory=list)
+    worst: dict[str, tuple[float, Any]] = field(default_factory=dict)
+    s_max: float = 0.0
+    counts: dict[str, int] = field(
+        default_factory=lambda: {"small": 0, "wide": 0, "x_dropped": 0, "no_s": 0},
+    )
+    mismatch: list[str] = field(default_factory=list)
 
 
-def mono_and_groups(rows):
-    groups = {}
+def mono_and_groups(rows: list[Row]) -> None:
+    """Set the mono and group columns of the value rows."""
+    groups: dict[Any, list[Row]] = {}
     for r in rows:
         if r["error"] != "-":
             continue
         last = r["args"][-1]
         key = (r["function"], tuple(text(v) for v in r["args"][:-1]), last >= 0)
         groups.setdefault(key, []).append(r)
-    for i, (key, rs) in enumerate(sorted(groups.items(), key=lambda kv: str(kv[0]))):
+    for i, (_key, rs) in enumerate(sorted(groups.items(), key=lambda kv: str(kv[0]))):
         vals = [x["o"] for x in rs]
-        up = all(b > a for a, b in zip(vals, vals[1:]))
-        down = all(b < a for a, b in zip(vals, vals[1:]))
+        up = all(b > a for a, b in itertools.pairwise(vals))
+        down = all(b < a for a, b in itertools.pairwise(vals))
         mono = "up" if up and len(vals) > 1 else "down" if down and len(vals) > 1 else "-"
         for x in rs:
             x["mono"] = mono
             x["group"] = str(i)
 
 
-def build(typ, pool, log, density):
+def new_row(function: str, args: tuple[float, ...], error: str = "-") -> Row:
+    """Return a row with no value columns."""
+    return {"function": function, "args": args, "error": error, "o": "-", "o_dec": "-",
+            "scale": "-", "k": "-", "x": "-", "mono": "-", "group": "-"}
+
+
+def mirror_error(tab: Table, fn: Fn, args: tuple[float, ...]) -> None:
+    """Record a mismatch where the mirror has a value and the oracle has none."""
+    y = mirror(TYPES[tab.typ], fn.name, args)
+    if y is not None and math.isfinite(float(y)):
+        tab.mismatch.append(f"{fn.name} {tab.typ} {args}: mirror {y}, oracle no value")
+
+
+def mirror_value(tab: Table, fn: Fn, args: tuple[float, ...], o: float, scale: float) -> None:
+    """Record a mismatch or the error of the mirror at a row that has a value."""
+    t = TYPES[tab.typ]
+    eps = float(np.finfo(t).eps)
+    y = mirror(t, fn.name, args)
+    if y is None or not math.isfinite(float(y)):
+        tab.mismatch.append(f"{fn.name} {tab.typ} {args}: mirror no value, oracle {o}")
+        return
+    d = abs(float(y) - o)
+    err = d / (eps * scale) if scale else (0.0 if d == 0 else math.inf)
+    w = tab.worst.get(fn.name, (0.0, None))
+    if err > w[0]:
+        tab.worst[fn.name] = (err, args)
+
+
+def add_result(tab: Table, fn: Fn, args: tuple[float, ...], result: Result) -> None:
+    """Add the row of one computed result to the table."""
+    kind, val = result
+    if kind in ("small", "wide"):
+        tab.counts[kind] += 1
+        return
+    row = new_row(fn.name, args)
+    if kind == "error":
+        row["error"] = val
+        if fn.kind == "fwd":
+            mirror_error(tab, fn, args)
+    else:
+        o, o_dec, scale, x, sdiff = val
+        if sdiff < 0:
+            tab.counts["no_s"] += 1
+        tab.s_max = max(tab.s_max, sdiff)
+        row.update(o=o, o_dec=o_dec, scale=scale)
+        if x == "dropped":
+            tab.counts["x_dropped"] += 1
+        elif x is not None:
+            row["x"] = x
+        if fn.kind == "fwd":
+            mirror_value(tab, fn, args, o, scale)
+    tab.rows.append(row)
+
+
+def fn_k(tab: Table, fn: Fn) -> int:
+    """Return the tolerance factor k of a function."""
+    if fn.kind == "inv":
+        return K_INVERSE
+    return pow2_at_least(4 * tab.worst.get(fn.name, (0,))[0])
+
+
+def build(typ: str, pool: Any, log: Callable[[str], None], density: int) -> Table:
+    """Compute all the rows of the file of one type."""
     tab = Table(typ)
-    T = TYPES[typ]
-    eps = float(np.finfo(T).eps)
     tasks, metas = [], []
     for fn in FNS:
         for args in row_args(fn.name, typ, density):
@@ -528,57 +596,24 @@ def build(typ, pool, log, density):
     if fails:
         for f in fails[:40]:
             log(f)
-        raise SystemExit(f"{len(fails)} rows failed")
-    mismatch = []
-    for (fn, args), (kind, val) in zip(metas, results):
-        if kind in ("small", "wide"):
-            tab.counts[kind] += 1
-            continue
-        row = {"function": fn.name, "args": args, "error": "-", "o": "-", "o_dec": "-",
-               "scale": "-", "k": "-", "x": "-", "mono": "-", "group": "-"}
-        if kind == "error":
-            row["error"] = val
-            if fn.kind == "fwd":
-                y = mirror(T, fn.name, args)
-                if y is not None and math.isfinite(float(y)):
-                    mismatch.append(f"{fn.name} {typ} {args}: mirror {y}, oracle no value")
-        else:
-            o, o_dec, scale, x, sdiff = val
-            if sdiff < 0:
-                tab.counts["no_s"] += 1
-            tab.s_max = max(tab.s_max, sdiff)
-            row.update(o=o, o_dec=o_dec, scale=scale)
-            if x == "dropped":
-                tab.counts["x_dropped"] += 1
-            elif x is not None:
-                row["x"] = x
-            if fn.kind == "fwd":
-                y = mirror(T, fn.name, args)
-                if y is None or not math.isfinite(float(y)):
-                    mismatch.append(f"{fn.name} {typ} {args}: mirror no value, oracle {o}")
-                else:
-                    d = abs(float(y) - o)
-                    err = d / (eps * scale) if scale else (0.0 if d == 0 else math.inf)
-                    w = tab.worst.get(fn.name, (0.0, None))
-                    if err > w[0]:
-                        tab.worst[fn.name] = (err, args)
-        tab.rows.append(row)
-    if mismatch:
-        for mline in mismatch[:40]:
+        msg = f"{len(fails)} rows failed"
+        raise SystemExit(msg)
+    for (fn, args), result in zip(metas, results, strict=True):
+        add_result(tab, fn, args, result)
+    if tab.mismatch:
+        for mline in tab.mismatch[:40]:
             log(mline)
-        raise SystemExit(f"{len(mismatch)} rows: mirror and oracle differ on whether a value exists")
+        msg = f"{len(tab.mismatch)} rows: mirror and oracle differ on whether a value exists"
+        raise SystemExit(msg)
     for r in tab.rows:
         if r["error"] == "-":
-            fn = BY_NAME[r["function"]]
-            r["k"] = K_INVERSE if fn.kind == "inv" else pow2_at_least(4 * tab.worst.get(fn.name, (0,))[0])
+            r["k"] = fn_k(tab, BY_NAME[r["function"]])
     # the input checks: NaN and infinities of each argument, and the values outside the domain
     for fn in FNS:
         for i, an in enumerate(fn.args):
-            for bad in [math.nan, math.inf, -math.inf] + fn.bad.get(an, []):
+            for bad in [math.nan, math.inf, -math.inf, *fn.bad.get(an, [])]:
                 args = tuple(DEFAULTS[n] if j != i else bad for j, n in enumerate(fn.args))
-                tab.rows.append({"function": fn.name, "args": args, "error": f"InvalidInput:{an}",
-                                 "o": "-", "o_dec": "-", "scale": "-", "k": "-", "x": "-",
-                                 "mono": "-", "group": "-"})
+                tab.rows.append(new_row(fn.name, args, f"InvalidInput:{an}"))
     order = {f.name: i for i, f in enumerate(FNS)}
     tab.rows.sort(key=lambda r: (order[r["function"]], r["error"].startswith("Invalid")))
     mono_and_groups(tab.rows)
