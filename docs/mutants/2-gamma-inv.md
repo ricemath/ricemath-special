@@ -28,3 +28,8 @@ Exact references cover exponential quantiles, the tiny half-shape limit
 pi*p²/4, and tiny integer-shape roots x^a/a!. Their omitted corrections are
 below rounding significance for the chosen probabilities. Other references
 are read directly from the existing oracle fixtures without changes.
+
+The completed sweep and final iterative recheck leave 87 caught mutations,
+11 unviable mutations and exactly the four equivalent survivors above, with
+no timeouts. The final best-sample regression was caught on its own and again
+by the iterative recheck. Production code is unchanged from the dependency base.
