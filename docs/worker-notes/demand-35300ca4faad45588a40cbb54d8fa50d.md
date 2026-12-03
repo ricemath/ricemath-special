@@ -12,3 +12,4 @@ Reviewed generated-header validation and new C smoke coverage; original exports 
 Rust workspace tests passed so far; POD check and final scope review complete. No fixture or method constants changed; no source formula changes.
 POD warning check found empty per-function headings. Replaced them with a compact signature reference; podchecker now reports no warnings.
 Full gate continues through no_std tests; C replay and thread tests passed. Final POD format is clean and keeps all 46 public signatures documented.
+- 2026-12-03T09:44:31Z launcher: no commit for 60 s; 572 s elapsed. Files changed so far: capi/include/ricemath_special.h, capi/src/lib.rs, capi/tests/smoke.c, docs/c-api.md, docs/worker-notes/demand-35300ca4faad45588a40cbb54d8fa50d.md, perl/MANIFEST, perl/lib/Math/RiceMath/Special.pm, perl/lib/Math/RiceMath/Special/Error.pm, perl/lib/Math/RiceMath/Special/FFI.pm, perl/t/02-part2.t, tests/fixtures/MANIFEST, tools/gen_capi.py.
