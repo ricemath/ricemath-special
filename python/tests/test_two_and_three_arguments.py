@@ -79,15 +79,11 @@ def test_gamma_p_nan() -> None:
     _equal((error.value.name, error.value.reason), ("x", "must be finite and at least 0"))
 
 
-def test_beta_inc_domain() -> None:
-    """Given x above 1, beta_inc names x at position 2."""
+def test_domain_errors() -> None:
+    """Given x above 1, beta_inc names x at position 2; beta(0, 1) names a."""
     with pytest.raises(special.InvalidInputError) as error:
         special.beta_inc(2.5, 3.5, 1.5)
     _equal((error.value.name, error.value.position), ("x", 2))
-
-
-def test_beta_domain() -> None:
-    """Given a zero first argument, beta names a."""
     with pytest.raises(special.InvalidInputError) as error:
         special.beta(0.0, 1.0)
     _equal(error.value.name, "a")
