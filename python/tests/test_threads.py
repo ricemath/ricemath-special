@@ -12,6 +12,9 @@ import ricemath_special as special
 from test_replay import FUNCTIONS, FixtureRow, compare_row, read_fixture_rows
 
 
+_MAX_SECONDS = 20
+
+
 def _outcome(row: FixtureRow) -> bytes | tuple[type[special.SpecialError], int, str]:
     arguments = [
         struct.unpack("<d", int(bits, 16).to_bytes(8, "little"))[0]
@@ -45,7 +48,7 @@ def test_threaded_fixture_replay() -> None:
     # ErrorDetail, and ctypes releases the Python lock during the C call.
     with ThreadPoolExecutor(max_workers=8) as pool:
         list(pool.map(replay, range(8)))
-    if monotonic() - start >= 20:
+    if monotonic() - start >= _MAX_SECONDS:
         pytest.fail("thread replay exceeded 20 seconds")
 
 

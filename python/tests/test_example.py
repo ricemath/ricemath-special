@@ -27,7 +27,8 @@ def _expected(document: str, example: str) -> str:
 def test_example_matches_python_and_c_documentation() -> None:
     """Given the example, its output equals both documented output blocks."""
     result = subprocess.run(
-        [sys.executable, str(_ROOT / "python/examples/example.py")],
+        [sys.executable, "python/examples/example.py"],
+        cwd=_ROOT,
         env=dict(os.environ),
         capture_output=True,
         text=True,
