@@ -7,3 +7,4 @@ Verified missing FFI::Platypus, Test2::V0, perlcritic, and perltidy skip cleanly
 The full gate passed standard Rust tests and validation-report comparison and is compiling the no_std tests. The base diff is confined to the requested files plus this required worker note, with fewer than 400 added lines.
 The no_std tests passed. The full gate is progressing through documentation and binding checks; no further implementation changes are needed.
 C checks, WebAssembly replay of 7196 fixture rows, and all 66 Python tests passed. Waiting for Go checks and the final Perl steps of the same full gate run.
+The first gate stopped at staticcheck because its default cache is read-only in the sandbox. Rerunning the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/ so tool caches stay writable.
