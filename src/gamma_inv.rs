@@ -283,3 +283,19 @@ mod mutation_tests {
         }
     }
 }
+
+#[cfg(test)]
+mod rounding_probe {
+    use super::solve;
+
+    #[test]
+    fn diagnose_f32_solver() {
+        let mut errors = [0_u32; 63];
+        for (i, entry) in (1_u16..64).zip(errors.iter_mut()) {
+            let p = f32::from(i) / 64.0;
+            let got = solve(1.0_f32, p, false, f32::from_bits(1)).unwrap();
+            *entry = got.to_bits().abs_diff((-libm::logf(p)).to_bits());
+        }
+        assert!(errors.iter().all(|e| *e == 0), "{errors:?}");
+    }
+}
