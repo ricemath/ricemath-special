@@ -24,6 +24,7 @@ import re
 import sys
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from multiprocessing.pool import Pool
 from typing import Any
 
 Row = dict[str, Any]  # one fixture row
@@ -583,7 +584,26 @@ def fn_k(tab: Table, fn: Fn) -> int:
     return pow2_at_least(4 * tab.worst.get(fn.name, (0,))[0])
 
 
-def build(typ: str, pool: Any, log: Callable[[str], None], density: int) -> Table:
+def stop_on(lines: list[str], log: Callable[[str], None], what: str) -> None:
+    """Log up to 40 lines and stop the run, when there are lines."""
+    if not lines:
+        return
+    for line in lines[:40]:
+        log(line)
+    msg = f"{len(lines)} rows{what}"
+    raise SystemExit(msg)
+
+
+def add_input_checks(tab: Table) -> None:
+    """Add the input checks: NaN and infinities of each argument, and values outside the domain."""
+    for fn in FNS:
+        for i, an in enumerate(fn.args):
+            for bad in [math.nan, math.inf, -math.inf, *fn.bad.get(an, [])]:
+                args = tuple(DEFAULTS[n] if j != i else bad for j, n in enumerate(fn.args))
+                tab.rows.append(new_row(fn.name, args, f"InvalidInput:{an}"))
+
+
+def build(typ: str, pool: Pool, log: Callable[[str], None], density: int) -> Table:
     """Compute all the rows of the file of one type."""
     tab = Table(typ)
     tasks, metas = [], []
@@ -592,28 +612,14 @@ def build(typ: str, pool: Any, log: Callable[[str], None], density: int) -> Tabl
             tasks.append((fn.name, args, typ))
             metas.append((fn, args))
     results = pool.map(compute, tasks, chunksize=4)
-    fails = [r[1] for r in results if r[0] == "fail"]
-    if fails:
-        for f in fails[:40]:
-            log(f)
-        msg = f"{len(fails)} rows failed"
-        raise SystemExit(msg)
+    stop_on([r[1] for r in results if r[0] == "fail"], log, " failed")
     for (fn, args), result in zip(metas, results, strict=True):
         add_result(tab, fn, args, result)
-    if tab.mismatch:
-        for mline in tab.mismatch[:40]:
-            log(mline)
-        msg = f"{len(tab.mismatch)} rows: mirror and oracle differ on whether a value exists"
-        raise SystemExit(msg)
+    stop_on(tab.mismatch, log, ": mirror and oracle differ on whether a value exists")
     for r in tab.rows:
         if r["error"] == "-":
             r["k"] = fn_k(tab, BY_NAME[r["function"]])
-    # the input checks: NaN and infinities of each argument, and the values outside the domain
-    for fn in FNS:
-        for i, an in enumerate(fn.args):
-            for bad in [math.nan, math.inf, -math.inf, *fn.bad.get(an, [])]:
-                args = tuple(DEFAULTS[n] if j != i else bad for j, n in enumerate(fn.args))
-                tab.rows.append(new_row(fn.name, args, f"InvalidInput:{an}"))
+    add_input_checks(tab)
     order = {f.name: i for i, f in enumerate(FNS)}
     tab.rows.sort(key=lambda r: (order[r["function"]], r["error"].startswith("Invalid")))
     mono_and_groups(tab.rows)
@@ -771,9 +777,11 @@ def write_consts(args: argparse.Namespace) -> None:
 def write_manifest(files: list[tuple[str, int]]) -> None:
     """Write tests/fixtures/MANIFEST: the sha256 and the row count of each file."""
     lines = [
-        "# sha256 of each fixture file, of the generated constants and of the generator "
-        "sources; rows = data rows (0 for a source file). Written by "
-        "tools/oracle/gen_fixtures.py; checked by tools/check_fixtures.py.",
+        (
+            "# sha256 of each fixture file, of the generated constants and of the generator "
+            "sources; rows = data rows (0 for a source file). Written by "
+            "tools/oracle/gen_fixtures.py; checked by tools/check_fixtures.py."
+        ),
     ]
     for rel, rows in files:
         digest = hashlib.sha256((ROOT / rel).read_bytes()).hexdigest()
