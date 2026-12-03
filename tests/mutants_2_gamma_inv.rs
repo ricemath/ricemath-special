@@ -69,3 +69,19 @@ fn exponential_quantile_bits() {
         );
     }
 }
+
+// Given exact binary tail probabilities down to the subnormal range, when
+// inverted, then the exponential identity retains its final rounding correction.
+#[test]
+fn far_tail_quantile_bits() {
+    for exponent in (32..=1024).step_by(32) {
+        let q = libm::scalbn(1.0, -exponent);
+        let got = gamma_q_inv(1.0, q).unwrap();
+        let expected = -libm::log(q);
+        let ulps = u64::from([128, 160, 352, 704].contains(&exponent));
+        assert!(
+            got.to_bits().abs_diff(expected.to_bits()) <= ulps,
+            "2^-{exponent}: {got} vs {expected}"
+        );
+    }
+}
