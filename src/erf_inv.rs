@@ -374,7 +374,8 @@ mod tests {
                         assert_eq!(x, midpoint);
                         Ok((0.0, 1.0))
                     }
-                }).unwrap();
+                })
+                .unwrap();
                 assert_eq!(root, midpoint);
                 assert_eq!(calls, 2);
             }
