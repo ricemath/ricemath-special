@@ -86,6 +86,19 @@ static void extra_exercise##S(void) \
     VALUE(S, binomial, 10.0, inverse_tolerance, (T)5, (T)2); \
     VALUE(S, ln_binomial, log(10.0), inverse_tolerance, (T)5, (T)2); \
     VALUE(S, ln_pochhammer, log(12.0), inverse_tolerance, (T)3, (T)2); \
+    VALUE(S, beta_inc_c, 0.75, inverse_tolerance, (T)1, (T)1, (T)0.25); \
+    VALUE(S, student_t_cdf, 0.5, inverse_tolerance, (T)3, (T)0); \
+    VALUE(S, f_cdf, 0.5, inverse_tolerance, (T)2, (T)2, (T)1); \
+    VALUE(S, f_sf, 0.5, inverse_tolerance, (T)2, (T)2, (T)1); \
+    VALUE(S, binomial_cdf, 0.5, inverse_tolerance, (T)0, (T)1, (T)0.5); \
+    VALUE(S, expint_en, 1.0, inverse_tolerance, 2, (T)0); \
+    VALUE(S, polygamma, acos(-1.0) * acos(-1.0) / 6.0, inverse_tolerance, 1, (T)1); \
+    VALUE(S, hurwitz_zeta, acos(-1.0) * acos(-1.0) / 6.0, inverse_tolerance, (T)2, (T)1); \
+    VALUE(S, zeta, -0.5, inverse_tolerance, (T)0); \
+    VALUE(S, zetac, -1.5, inverse_tolerance, (T)0); \
+    VALUE(S, dilog, 0.0, inverse_tolerance, (T)0); \
+    VALUE(S, dirichlet_eta, 0.5, inverse_tolerance, (T)0); \
+    check("expint_e1 status" #S, rm_special_expint_e1##S((T)1, &out, NULL) == 0 && out > (T)0 && out < (T)1); \
 }
 
 EXTRA_EXERCISE(, double, 1e-9)
