@@ -2,8 +2,10 @@ package main;
 use 5.020;
 use strict;
 use warnings;
+use autodie;
 use Test2::V0;
-use FindBin qw($Bin);
+use File::Temp qw(tempfile);
+use FindBin    qw($Bin);
 use lib "$Bin/lib";
 use Replay;
 
@@ -59,6 +61,23 @@ for my $precision (qw(f64 f32)) {
     @changed = @{$invalid};
     $changed[6] = "wrong_field";
     like( Replay::compare_row( \@changed ), qr/field/xms, "$precision detects changed field" );
+}
+
+# Given malformed protocol records, when read, then parsing fails before replay.
+my $record = join "\t", "R", @{ $rows->[0] };
+for my $case (
+    [ "$record\n",        qr/missing[ ]END/xms, "missing END" ],
+    [ "END 0\nEND 0\n",   qr/after[ ]END/xms,   "duplicate END" ],
+    [ "END 0\n$record\n", qr/after[ ]END/xms,   "row after END" ],
+    [ "END invalid\n",    qr/invalid[ ]R/xms,   "invalid END" ],
+    [ "R\tinvalid\n",     qr/invalid[ ]R/xms,   "invalid R" ],
+    )
+{
+    my ( $handle, $path ) = tempfile( UNLINK => 1 );
+    print {$handle} $case->[0];
+    close $handle;
+    local $ENV{RICEMATH_SPECIAL_RESULTS} = $path;
+    like( dies { Replay::read_rows(); }, $case->[1], $case->[2] );
 }
 
 done_testing;
