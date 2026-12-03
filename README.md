@@ -115,6 +115,8 @@ The package `ricemath_special` in `python/` binds the C library with ctypes (sta
 with every function in f64 and f32, replayed bit for bit against the fixtures. It is not published.
 See [docs/python.md](docs/python.md).
 
+The Perl module `Math::RiceMath::Special` in `perl/` binds the C library with FFI::Platypus and is not on CPAN; see [docs/perl.md](docs/perl.md).
+
 ## Citations and licence
 
 The [specs](spec/) record these citations with `read: none`:
