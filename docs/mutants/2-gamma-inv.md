@@ -1,7 +1,7 @@
 Before: 32 uncaught mutants; killed: 28; equivalent: 4.
 
 The regression tests are in `tests/mutants_2_gamma_inv.rs` and the
-`mutation_tests` module of `src/gamma_inv.rs`. References are the existing oracle
+`mutation_tests` and `rounding_tests` modules of `src/gamma_inv.rs`. References are the existing oracle
 fixtures and the exact identities P(1,x) = 1 - exp(-x), Q(1,x) = exp(-x).
 Locations below refer to the production code, whose lines are unchanged.
 
