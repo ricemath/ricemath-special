@@ -19,3 +19,4 @@ Gate stopped at staticcheck because its default cache is read-only in this sandb
 - 2026-12-03T09:46:03Z launcher: no commit for 60 s; 664 s elapsed. Files changed so far: capi/include/ricemath_special.h, capi/src/lib.rs, capi/tests/smoke.c, docs/c-api.md, docs/worker-notes/demand-35300ca4faad45588a40cbb54d8fa50d.md, perl/MANIFEST, perl/lib/Math/RiceMath/Special.pm, perl/lib/Math/RiceMath/Special/Error.pm, perl/lib/Math/RiceMath/Special/FFI.pm, perl/t/02-part2.t, tests/fixtures/MANIFEST, tools/gen_capi.py.
 Unchanged gate rerun uses writable checker caches. No code changes since the clean focused Perl, POD, and lint checks.
 Gate rerun again passed C, WebAssembly, Python, Rust, and no_std checks; Go lint is using the writable target cache.
+Go staticcheck and golangci-lint now pass with zero issues; race tests and cross builds continue before final Perl gate steps.
