@@ -28,7 +28,7 @@ my $text = read_file($doc);
 
 # Given the example, when run, then its output equals the text block after the marker.
 my $output = qx{"$^X" "-I$dist/lib" "$script"};
-is( $? , 0, 'example exits 0' );
+is( $?, 0, 'example exits 0' );
 my $at = index $text, $marker;
 ok( $at >= 0, 'document has the output marker' );
 my ($expected) = substr( $text, $at + length $marker ) =~ /\A\s*```text\n(.*?)```/xms;
