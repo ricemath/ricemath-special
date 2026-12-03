@@ -50,7 +50,7 @@ fn inverse_fixture_accuracy() {
 #[test]
 fn logarithmic_tail_fixture_accuracy() {
     for line in include_str!("data/normal_quantile.tsv").lines() {
-        let fields: Vec<_> = line.split(t).collect();
+        let fields: Vec<_> = line.split('\t').collect();
         if fields.first() != Some(&"ln_normal_quantile") || fields[2] != "-" { continue; }
         let p: f64 = fields[1].parse().unwrap();
         let expected: f64 = fields[3].parse().unwrap();
