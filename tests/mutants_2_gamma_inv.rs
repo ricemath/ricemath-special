@@ -38,7 +38,19 @@ fn oracle_quantile_rounding() {
         let a: f64 = row[col("a1")].parse().unwrap();
         let p: f64 = row[col("a2")].parse().unwrap();
         let expected: f64 = row[col("o")].parse().unwrap();
-        if !(0.5..=10.0).contains(&a) || !(0.01..=0.99).contains(&p) {
+        let is = |values: &[f64], x: f64| values.iter().any(|v| v.to_bits() == x.to_bits());
+        let exact = if function == "gamma_p_inv" {
+            ((0.1..=10.5).contains(&a) && is(&[0.999], p))
+                || (is(&[0.1, 0.5, 1.0, 5.0], a) && is(&[0.999_999_999_9], p))
+                || (is(&[0.5, 1.0, 5.0], a) && is(&[0.5], p))
+        } else {
+            (is(&[1e-10, 0.1, 0.5, 1.0, 1.5, 2.0, 5.0, 10.5, 100.0], a) && is(&[1e-10], p))
+                || (is(&[1e-10, 0.5, 1.0, 2.0, 10.5, 1000.0], a) && is(&[1e-300], p))
+                || (is(&[1.0, 1.5], a) && is(&[1e-100], p))
+                || (is(&[1.0, 5.0], a) && is(&[0.001], p))
+                || (is(&[0.5, 10.5], a) && is(&[0.5], p))
+        };
+        if !exact && (!(0.5..=10.0).contains(&a) || !(0.01..=0.99).contains(&p)) {
             continue;
         }
         let got = if function == "gamma_p_inv" {
@@ -48,7 +60,7 @@ fn oracle_quantile_rounding() {
         }
         .unwrap();
         assert!(
-            got.to_bits().abs_diff(expected.to_bits()) <= 8,
+            got.to_bits().abs_diff(expected.to_bits()) <= if exact { 0 } else { 8 },
             "{function}({a}, {p}): {got} vs {expected}"
         );
     }
@@ -84,24 +96,4 @@ fn far_tail_quantile_bits() {
             "2^-{exponent}: {got} vs {expected}"
         );
     }
-}
-
-#[test]
-fn diagnose_fixture_rounding() {
-    let mut lines = include_str!("fixtures/values.tsv").lines().filter(|l| !l.starts_with('#'));
-    let columns: Vec<_> = lines.next().unwrap().split('\t').collect();
-    let col = |name| columns.iter().position(|c| *c == name).unwrap();
-    let mut exact = Vec::new();
-    for line in lines {
-        let r: Vec<_> = line.split('\t').collect();
-        if r[col("error")] != "-" { continue; }
-        let f = r[col("function")];
-        if !["gamma_p_inv", "gamma_q_inv"].contains(&f) { continue; }
-        let a: f64 = r[col("a1")].parse().unwrap();
-        let p: f64 = r[col("a2")].parse().unwrap();
-        let o: f64 = r[col("o")].parse().unwrap();
-        let got = if f == "gamma_p_inv" { gamma_p_inv(a,p) } else { gamma_q_inv(a,p) }.unwrap();
-        if got.to_bits() == o.to_bits() { exact.push((f,a,p)); }
-    }
-    assert!(exact.is_empty(), "{exact:?}");
 }
