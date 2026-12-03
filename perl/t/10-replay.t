@@ -37,7 +37,7 @@ is( scalar @{$rows}, $end,                         "R count equals END" );
 is( \%counts,        { f64 => 4057, f32 => 3139 }, "fixture counts by precision" );
 for my $precision (qw(f64 f32)) {
     is( [ sort keys %{ $seen{$precision} } ],
-        [ sort Replay::emitted_names() ],
+        [ sort { $a cmp $b } Replay::emitted_names() ],
         "$precision covers every function emitted by the Rust fixture generator"
     );
 }
@@ -48,7 +48,11 @@ for my $precision (qw(f64 f32)) {
     my ($invalid) = grep { $_->[0] eq $precision && ( $_->[4] & 255 ) == 1 } @{$rows};
     my @changed   = @{$success};
     substr $changed[5], -1, 1, substr( $changed[5], -1 ) eq "0" ? "1" : "0";
-    like( Replay::compare_row( \@changed ), qr/result bits/xms, "$precision detects changed bits" );
+    like(
+        Replay::compare_row( \@changed ),
+        qr/result[ ]bits/xms,
+        "$precision detects changed bits"
+    );
     @changed = @{$success};
     $changed[4] = 2;
     like( Replay::compare_row( \@changed ), qr/status/xms, "$precision detects changed status" );
