@@ -9,7 +9,7 @@ use Replay;
 
 # Given no result path, when replay starts, then the diagnostic names the variable.
 {
-    local $ENV{RICEMATH_SPECIAL_RESULTS};
+    local $ENV{RICEMATH_SPECIAL_RESULTS} = undef;
     like(
         dies { Replay::read_rows(); },
         qr/RICEMATH_SPECIAL_RESULTS/xms,
