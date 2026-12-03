@@ -27,6 +27,8 @@ fn median_has_positive_zero_bits() {
     );
     assert_eq!(erf_inv(-0.0_f64).unwrap().to_bits(), 0.0_f64.to_bits());
     assert_eq!(erfc_inv(1.0_f64).unwrap().to_bits(), 0.0_f64.to_bits());
+    assert_eq!(ln_normal_quantile(-libm::log(2.0)).unwrap().to_bits(), 0.0_f64.to_bits());
+    assert_eq!(ln_normal_quantile(-libm::logf(2.0)).unwrap().to_bits(), 0.0_f32.to_bits());
 }
 
 // Given independently generated inverse fixtures, then small output errors stay within eight ulps.
