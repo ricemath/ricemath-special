@@ -37,5 +37,7 @@ The distinguishing tests cover the following packet mutations:
 | 327, 336 | 9 | `logarithmic_tail_fixture_accuracy`, `logarithmic_tail_fixture_accuracy_f32`, `correctly_rounded_dyadic_tail_roots`, `logarithmic_cdf_round_trip_bits` |
 
 Checks use cargo-mutants 27.1.0 with two workers to respect the CPU limit.
-A final replay of all 39 packet mutations and the final gate run are in progress.
+Final packet replay: 39 tested, 28 caught, 11 missed, no timeouts.
+The 11 survivors are the nine equivalents and the two unresolved lower-bound mutations.
+The full gate exits 0 and ends with `GATE GREEN`; the focused integration suite passes in 0.02 seconds.
 The gate needs `XDG_CACHE_HOME` under `target/` because its default staticcheck cache is read-only.
