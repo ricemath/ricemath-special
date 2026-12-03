@@ -16,3 +16,4 @@ Waiting for the full gate after the C smoke helper split; focused binding tests 
 Full gate has passed C, JavaScript, Python and shell lint and moved into workspace tests. No lint baseline or gate changes were needed.
 Workspace tests passed, including reference replay; the gate continued to no_std tests and remaining binding/package checks.
 Gate passed Rust no_std, C smoke, WebAssembly replay (7196 rows), and all 66 Python package tests; it is now checking Go and Perl.
+Gate stopped on staticcheck cache writes outside the sandbox, not a source diagnostic. Rerun with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/ and GOMAXPROCS=2, keeping the gate unchanged.
