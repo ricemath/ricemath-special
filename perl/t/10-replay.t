@@ -64,13 +64,13 @@ for my $precision (qw(f64 f32)) {
 }
 
 # Given malformed protocol records, when read, then parsing fails before replay.
-my $record = join "\t", "R", @{ $rows->[0] };
+my $result_line = join "\t", "R", @{ $rows->[0] };
 for my $case (
-    [ "$record\n",        qr/missing[ ]END/xms, "missing END" ],
-    [ "END 0\nEND 0\n",   qr/after[ ]END/xms,   "duplicate END" ],
-    [ "END 0\n$record\n", qr/after[ ]END/xms,   "row after END" ],
-    [ "END invalid\n",    qr/invalid[ ]R/xms,   "invalid END" ],
-    [ "R\tinvalid\n",     qr/invalid[ ]R/xms,   "invalid R" ],
+    [ "$result_line\n",        qr/missing[ ]END/xms, "missing END" ],
+    [ "END 0\nEND 0\n",        qr/after[ ]END/xms,   "duplicate END" ],
+    [ "END 0\n$result_line\n", qr/after[ ]END/xms,   "row after END" ],
+    [ "END invalid\n",         qr/invalid[ ]R/xms,   "invalid END" ],
+    [ "R\tinvalid\n",          qr/invalid[ ]R/xms,   "invalid R" ],
     )
 {
     my ( $handle, $path ) = tempfile( UNLINK => 1 );
