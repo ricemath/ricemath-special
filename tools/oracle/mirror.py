@@ -12,6 +12,7 @@ float32 scalar with a Python number stays in float32.
 
 import math
 from collections.abc import Callable, Sequence
+from typing import SupportsFloat
 
 import formulas
 import numpy as np
@@ -32,7 +33,7 @@ class Mirror:
         self.limit = T(172) if T is np.float64 else T(36)  # Gamma overflows above this
         self.rlimit = self.limit - T(2)  # Gamma is finite below this (beta, gamma_ratio)
         self.max = T(np.finfo(T).max)
-        def f(v: float) -> Float:
+        def f(v: SupportsFloat) -> Float:
             return T(float(v))
 
         self.LN_SQRT_2PI = f(C["LN_SQRT_2PI"])
@@ -90,7 +91,7 @@ class Mirror:
         h = np.power(x, (x - T(0.5)) / T(2))
         return h * np.exp(-x) * h * self.SQRT_2PI * np.exp(self.stirling_s(x))
 
-    def pole(self, x: Float) -> bool:
+    def pole(self, x: Float) -> bool | np.bool_:
         """Return whether x is a nonpositive integer."""
         return x <= 0 and np.floor(x) == x
 
