@@ -1,5 +1,4 @@
 package Math::RiceMath::Special::Error;
-## no critic (Modules::ProhibitMultiplePackages) -- Error subclasses share the required error module.
 ## no critic (ErrorHandling::RequireCarping) -- Throw structured exception objects without modifying their messages.
 use 5.020;
 use strict;
@@ -43,26 +42,11 @@ for my $name (
     *{$name} = sub { return $_[0]->{$name}; };
 }
 
-package Math::RiceMath::Special::Error::InvalidInput;
-use parent -norequire, 'Math::RiceMath::Special::Error';
-
-package Math::RiceMath::Special::Error::NoValue;
-use parent -norequire, 'Math::RiceMath::Special::Error';
-
-package Math::RiceMath::Special::Error::NoConvergence;
-use parent -norequire, 'Math::RiceMath::Special::Error';
-
-package Math::RiceMath::Special::Error::NullPointer;
-use parent -norequire, 'Math::RiceMath::Special::Error';
-
-package Math::RiceMath::Special::Error::Panic;
-use parent -norequire, 'Math::RiceMath::Special::Error';
-
-package Math::RiceMath::Special::Error::UnknownError;
-use parent -norequire, 'Math::RiceMath::Special::Error';
-
-package Math::RiceMath::Special::Error::LibraryNotFound;
-use parent -norequire, 'Math::RiceMath::Special::Error';
+for my $name (qw(InvalidInput NoValue NoConvergence NullPointer Panic UnknownError LibraryNotFound))
+{
+    no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table-driven error subclasses.
+    @{ __PACKAGE__ . '::' . $name . '::ISA' } = (__PACKAGE__);
+}
 1;
 __END__
 =head1 NAME
