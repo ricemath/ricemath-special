@@ -19,3 +19,4 @@ Gate passed Rust no_std, C smoke, WebAssembly replay (7196 rows), and all 66 Pyt
 Gate stopped on staticcheck cache writes outside the sandbox, not a source diagnostic. Rerun with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/ and GOMAXPROCS=2, keeping the gate unchanged.
 Full gate is rerunning with writable cache directories; code, tests, documentation and the generated header are complete.
 Writable caches resolved the environment failure: Go staticcheck and golangci-lint now report zero issues. Gate is running race tests and final Perl checks.
+Go race tests passed for the pure Go and cgo packages; cross builds are populating the fresh writable cache before the final Perl stage.
