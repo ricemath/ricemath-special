@@ -31,27 +31,27 @@ my @functions = (
     [ 'binomial',              'rm_special_binomial',              [qw(n k)] ],
     [ 'ln_binomial',           'rm_special_ln_binomial',           [qw(n k)] ],
     [ 'ln_pochhammer',         'rm_special_ln_pochhammer',         [qw(x n)] ],
-    [ 'beta_inc', 'rm_special_beta_inc', [qw(a b x)] ],
-    [ 'beta_inc_c', 'rm_special_beta_inc_c', [qw(a b x)] ],
-    [ 'student_t_cdf', 'rm_special_student_t_cdf', [qw(df t)] ],
-    [ 'f_cdf', 'rm_special_f_cdf', [qw(d1 d2 x)] ],
-    [ 'f_sf', 'rm_special_f_sf', [qw(d1 d2 x)] ],
-    [ 'binomial_cdf', 'rm_special_binomial_cdf', [qw(k n p)] ],
-    [ 'beta_inc_inv', 'rm_special_beta_inc_inv', [qw(a b p)] ],
-    [ 'expint_en', 'rm_special_expint_en', [qw(n x)], [ 'uint32', undef ] ],
-    [ 'expint_e1', 'rm_special_expint_e1', [qw(x)] ],
-    [ 'gamma_p', 'rm_special_gamma_p', [qw(a x)] ],
-    [ 'gamma_q', 'rm_special_gamma_q', [qw(a x)] ],
-    [ 'gamma_p_inv', 'rm_special_gamma_p_inv', [qw(a p)] ],
-    [ 'gamma_q_inv', 'rm_special_gamma_q_inv', [qw(a q)] ],
-    [ 'digamma', 'rm_special_digamma', [qw(x)] ],
-    [ 'trigamma', 'rm_special_trigamma', [qw(x)] ],
-    [ 'polygamma', 'rm_special_polygamma', [qw(n x)], [ 'uint32', undef ] ],
-    [ 'hurwitz_zeta', 'rm_special_hurwitz_zeta', [qw(s q)] ],
-    [ 'zeta', 'rm_special_zeta', [qw(s)] ],
-    [ 'zetac', 'rm_special_zetac', [qw(s)] ],
-    [ 'dilog', 'rm_special_dilog', [qw(x)] ],
-    [ 'dirichlet_eta', 'rm_special_dirichlet_eta', [qw(s)] ],
+    [ 'beta_inc',              'rm_special_beta_inc',              [qw(a b x)] ],
+    [ 'beta_inc_c',            'rm_special_beta_inc_c',            [qw(a b x)] ],
+    [ 'student_t_cdf',         'rm_special_student_t_cdf',         [qw(df t)] ],
+    [ 'f_cdf',                 'rm_special_f_cdf',                 [qw(d1 d2 x)] ],
+    [ 'f_sf',                  'rm_special_f_sf',                  [qw(d1 d2 x)] ],
+    [ 'binomial_cdf',          'rm_special_binomial_cdf',          [qw(k n p)] ],
+    [ 'beta_inc_inv',          'rm_special_beta_inc_inv',          [qw(a b p)] ],
+    [ 'expint_en',             'rm_special_expint_en',             [qw(n x)], [ 'uint32', undef ] ],
+    [ 'expint_e1',             'rm_special_expint_e1',             [qw(x)] ],
+    [ 'gamma_p',               'rm_special_gamma_p',               [qw(a x)] ],
+    [ 'gamma_q',               'rm_special_gamma_q',               [qw(a x)] ],
+    [ 'gamma_p_inv',           'rm_special_gamma_p_inv',           [qw(a p)] ],
+    [ 'gamma_q_inv',           'rm_special_gamma_q_inv',           [qw(a q)] ],
+    [ 'digamma',               'rm_special_digamma',               [qw(x)] ],
+    [ 'trigamma',              'rm_special_trigamma',              [qw(x)] ],
+    [ 'polygamma',             'rm_special_polygamma',             [qw(n x)], [ 'uint32', undef ] ],
+    [ 'hurwitz_zeta',          'rm_special_hurwitz_zeta',          [qw(s q)] ],
+    [ 'zeta',                  'rm_special_zeta',                  [qw(s)] ],
+    [ 'zetac',                 'rm_special_zetac',                 [qw(s)] ],
+    [ 'dilog',                 'rm_special_dilog',                 [qw(x)] ],
+    [ 'dirichlet_eta',         'rm_special_dirichlet_eta',         [qw(s)] ],
 );
 
 for my $row (@functions) {
@@ -67,8 +67,13 @@ for my $row (@functions) {
                 Math::RiceMath::Special::Error::InvalidInput->throw(
                     message => "$public requires " . scalar @{$arguments} . ' arguments' );
             }
-            $function //= Math::RiceMath::Special::FFI::instance()->function( $symbol . $suffix,
-                [ (map { $_ // $type } @{ $types // [ ($type) x @{$arguments} ] }), "$type*", 'detail' ], 'sint32' );
+            $function //= Math::RiceMath::Special::FFI::instance()->function(
+                $symbol . $suffix,
+                [   ( map { $_ // $type } @{ $types // [ ($type) x @{$arguments} ] } ), "$type*",
+                    'detail'
+                ],
+                'sint32'
+            );
             my $detail = Math::RiceMath::Special::FFI::Detail->new;
             my $out    = 0;
             my $status = $function->call( @_, \$out, $detail );
