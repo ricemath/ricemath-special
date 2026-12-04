@@ -41,10 +41,15 @@ end
 %! % Given a changed output line, when checked, then the document line is named.
 %! root = fullfile(fileparts(which('test_docs')), '..', '..');
 %! document = fileread(fullfile(root, 'docs', 'matlab.md'));
-%! document = strrep(document, 'gamma(4.5) = 11.', 'gamma(4.5) = 99.');
+%! marker = '<!-- expected output of matlab/examples/example.m -->';
+%! start = strfind(document, marker);
+%! first = strfind(document(start:end), sprintf('```text\n'));
+%! start = start + first + numel(sprintf('```text\n')) - 1;
+%! line = sum(document(1:start - 1) == sprintf('\n')) + 1;
+%! document = [document(1:start - 1) 'changed ' document(start:end)];
 %! try
 %!   test_docs(document);
 %!   error('test_docs:missed', 'changed output was accepted');
 %! catch err
-%!   assert(~isempty(strfind(err.message, 'docs/matlab.md line ')), err.message);
+%!   assert(err.message, sprintf('docs/matlab.md line %d: example output differs', line));
 %! end
