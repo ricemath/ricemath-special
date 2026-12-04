@@ -15,3 +15,4 @@ Moved replay functions verbatim into the allowed harness file; clang-tidy checke
 Full gate reached Go lint, then staticcheck attempted to write its read-only home cache. Retrying unchanged gate with XDG_CACHE_HOME and Go lint caches under target/. Strict XLL clang-tidy passes; replay routines verified unchanged.
 Retry uses only environment overrides for writable tool caches and a process-local Wine runtime bind; gate script and project configuration remain unchanged. All requested source and document changes are written.
 Go lint now passes with target-local caches; full gate is running race-detector tests and benchmarks. No source changes needed for the cache or Wine environment restrictions.
+- 2026-12-04T14:29:39Z launcher: no commit for 60 s; 518 s elapsed. Files changed so far: README.md, docs/excel-xll.md, docs/worker-notes/demand-82442caa73cc4dc88dc4ab50d0907d7c.md, excel-xll/tests/docs.c, excel-xll/tests/harness.c.
