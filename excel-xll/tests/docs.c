@@ -80,7 +80,8 @@ static unsigned check_docs(HMODULE library, const char *path) {
             if (docs_block(input, &number, output) == 0) { differences = 1; break; }
         }
     }
-    if (ferror(input) != 0 || fclose(input) != 0) { ++differences; }
+    if (ferror(input) != 0) { ++differences; }
+    if (fclose(input) != 0) { ++differences; }
     if (blocks != 1) { (void)puts("XLL docs: expected one example marker"); ++differences; }
     for (unsigned i = 0; i < sizeof(entries) / sizeof(entries[0]); ++i) {
         if (found[i] != 1) {
