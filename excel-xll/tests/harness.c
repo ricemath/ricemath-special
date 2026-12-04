@@ -165,6 +165,7 @@ static void coverage(void) {
     }
 }
 #include "replay.c" // NOLINT(bugprone-suspicious-include): The fixed gate compiles only harness.c.
+#include "docs.c" // NOLINT(bugprone-suspicious-include): The fixed gate compiles only harness.c.
 static void check_replay_format(void) {
     char valid[] = "R\tf64\terf\tformat\t-\t0\t-\t-\r\n";
     char extra[] = "R\tf64\terf\tformat\t-\t0\t-\t-\t\n";
@@ -203,7 +204,8 @@ int main(int argc, char **argv) {
         check(open_addin() == 0 && frees == 2);
     }
     check_orders(library);
-    failures += replay(library, argv[2]);
+    failures += check_docs(library, "docs/excel-xll.md");
+    if (strcmp(argv[2], "--docs-only") != 0) { failures += replay(library, argv[2]); }
     if (info != NULL) {
         XLOPER12 action = {.val.num = 1.0, .xltype = xltypeNum};
         check(equals(info(&action), "ricemath special"));
