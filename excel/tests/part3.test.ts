@@ -17,7 +17,7 @@ const cases: [string, string, number[], number[]][] = [
   ["f_sf", "fSf", [2, 3, 0], [4, 5, 2]],
   ["binomial_cdf", "binomialCdf", [2, 5, 0.3], [0, 4, 1]],
   ["beta_inc_inv", "betaIncInv", [2, 3, 0.4], [1, 2, 1]],
-  ["expint_en", "expintEn", [0, 2], [3, 0]],
+  ["expint_en", "expintEn", [-0, 2], [3, 0]],
   ["expint_e1", "expintE1", [0.5], [2]],
   ["gamma_p", "gammaP", [2, 0], [3, 2]],
   ["gamma_q", "gammaQ", [2, 0], [3, 2]],
@@ -56,6 +56,7 @@ await test("Given invalid integer orders, when called, then they fail before the
   for (const name of ["polygamma", "expint_en"]) {
     for (const n of [NaN, Infinity, -1, 0.5, 4294967296, name === "polygamma" ? 65 : 1001]) {
       assert.throws((): unknown => bound[name]?.(n, 1), { name: "#NUM!", message: /n/ });
+      assert.throws((): unknown => special.f64.call(name, [n, 1]), { field: "n" });
     }
   }
 });

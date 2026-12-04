@@ -15,9 +15,17 @@ const special = await load(readFileSync(wasm));
 setEngine(special);
 const customName = (member: string): string =>
   member.replace(/[A-Z]/g, (c): string => `_${c.toLowerCase()}`);
+const registrations = readFileSync(new URL("../src/functions.ts", import.meta.url), "utf8");
 function coverage(bindings: typeof bound): void {
   for (const member of Object.keys(special.f64).filter((name): boolean => name !== "call")) {
     assert.ok(bindings[customName(member)], `missing custom function for ${member}`);
+    const id = customName(member).toUpperCase();
+    assert.equal(
+      [...registrations.matchAll(/@customfunction (\w+)/g)].filter((m): boolean => m[1] === id)
+        .length,
+      1,
+      member,
+    );
   }
 }
 const bound: Record<string, (...args: number[]) => number> = functions;
