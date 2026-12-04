@@ -22,9 +22,9 @@ pub enum CallError {
 macro_rules! functions {
     ($(($id:literal, $name:literal, $module:ident, $f:ident, $($arg:ident),+));+ $(;)?) => {
         /// Function names in fixture plan order, each nul-terminated.
-        pub const FUNCTION_NAMES: [&CStr; 31] = [$($name),+];
+        pub const FUNCTION_NAMES: [&CStr; 44] = [$($name),+, c"expint_en", c"polygamma"];
         /// Core argument names in C signature order for each number.
-        pub const ARGUMENT_NAMES: [&[&str]; 31] = [$(&[$(stringify!($arg)),+]),+];
+        pub const ARGUMENT_NAMES: [&[&str]; 44] = [$(&[$(stringify!($arg)),+]),+, &["n", "x"], &["n", "x"]];
         /// Calls a numbered function, rounding arguments to `T` and replacing `out` on success.
         ///
         /// # Errors
@@ -36,6 +36,14 @@ macro_rules! functions {
                 return Err(CallError::BadCall("wrong argument count"));
             }
             let result = match (function, args) {
+                (42 | 43, [n, x]) => {
+                    let n = checked_order(*n).map_err(CallError::Core)?;
+                    if function == 42 {
+                        ricemath_special::incomplete_gamma::expint_en(n, T::from_f64(*x))
+                    } else {
+                        ricemath_special::polygamma::polygamma(n, T::from_f64(*x))
+                    }
+                }
                 $(($id, [$($arg),+]) => ricemath_special::$module::$f($(T::from_f64(*$arg)),+),)+
                 _ => return Err(CallError::BadCall("wrong argument count")),
             }.map_err(CallError::Core)?;
@@ -50,7 +58,7 @@ macro_rules! functions {
             fn $f() {
                 for value in [0.231_234_567_89, 0.714_567_891_23] {
                     let mut values = [value, value + 0.05, value + 0.1].into_iter();
-                    $(let $arg = if stringify!($arg) == "ln_p" { -value } else { values.next().unwrap_or(0.0) };)+
+                    $(let $arg = if stringify!($arg) == "ln_p" { -value } else if stringify!($arg) == "s" { value + 2.0 } else if stringify!($arg) == "k" { 0.0 } else if stringify!($arg) == "n" { 2.0 } else { values.next().unwrap_or(0.0) };)+
                     let mut out = vec![99.0, 98.0];
                     assert!(call::<f64>($id, &[$($arg),+], &mut out).is_ok());
                     assert_eq!(out.len(), 1);
@@ -98,6 +106,34 @@ functions! {
     (28, c"binomial", gamma_ratio, binomial, n, k);
     (29, c"ln_binomial", gamma_ratio, ln_binomial, n, k);
     (30, c"ln_pochhammer", gamma_ratio, ln_pochhammer, x, n);
+    (31, c"beta_inc_c", incomplete_beta, beta_inc_c, a, b, x);
+    (32, c"student_t_cdf", incomplete_beta, student_t_cdf, df, t);
+    (33, c"f_cdf", incomplete_beta, f_cdf, d1, d2, x);
+    (34, c"f_sf", incomplete_beta, f_sf, d1, d2, x);
+    (35, c"binomial_cdf", incomplete_beta, binomial_cdf, k, n, p);
+    (36, c"expint_e1", incomplete_gamma, expint_e1, x);
+    (37, c"hurwitz_zeta", polygamma, hurwitz_zeta, s, q);
+    (38, c"zeta", polygamma, zeta, s);
+    (39, c"zetac", polygamma, zetac, s);
+    (40, c"dilog", polygamma, dilog, x);
+    (41, c"dirichlet_eta", polygamma, dirichlet_eta, s);
+}
+fn checked_order(n: f64) -> Result<u32, ricemath_special::Error> {
+    if !n.is_finite() || n < 0.0 || n > f64::from(u32::MAX) || n - Float::floor(n) > 0.0 {
+        return Err(ricemath_special::Error::InvalidInput {
+            name: "n",
+            reason: "must be a whole order in range",
+        });
+    }
+    if n == 0.0 {
+        return Ok(0);
+    }
+    n.to_string()
+        .parse()
+        .map_err(|_| ricemath_special::Error::InvalidInput {
+            name: "n",
+            reason: "must be a whole order in range",
+        })
 }
 fn empty_detail() -> RmSpecialErrorDetail {
     RmSpecialErrorDetail {
@@ -179,7 +215,7 @@ exports! {
     rm_special_wasm_result_len() -> u32, STATE.with(|s| u32::try_from(s.borrow().results.len()).unwrap_or(0));
     "Returns the address of the last call's 208-byte detail.",
     rm_special_wasm_detail_ptr() -> u32, STATE.with(|s| core::ptr::from_ref(&s.borrow().detail) as usize as u32);
-    "Returns the number of callable functions.", rm_special_wasm_function_count() -> u32, 31;
+    "Returns the number of callable functions.", rm_special_wasm_function_count() -> u32, 44;
     "Returns a nul-terminated function name, or zero for an unknown number.",
     rm_special_wasm_function_name(function: u32) -> u32,
     FUNCTION_NAMES.get(function as usize).map_or(0, |n| n.as_ptr() as usize as u32);
@@ -243,7 +279,7 @@ mod tests {
     #[test]
     fn bad_calls_clear_results_and_record_reason() {
         for (id, args, reason) in [
-            (31, vec![0.5], "unknown function number"),
+            (44, vec![0.5], "unknown function number"),
             (10, vec![0.5, 0.5], "wrong argument count"),
             (1, vec![0.5, 0.5], "wrong argument count"),
         ] {
@@ -290,8 +326,8 @@ mod tests {
                 .collect::<Vec<_>>(),
             names.as_slice()
         );
-        assert_eq!(rm_special_wasm_function_count(), 31);
-        assert_eq!(rm_special_wasm_function_name(31), 0);
+        assert_eq!(rm_special_wasm_function_count(), 44);
+        assert_eq!(rm_special_wasm_function_name(44), 0);
         assert_eq!(kind_name(100), c"bad_call".as_ptr());
         assert_eq!(
             kind_name(513),
