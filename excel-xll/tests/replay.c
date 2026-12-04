@@ -41,20 +41,21 @@ static int replay_row(HMODULE library, char **fields, unsigned *skipped) {
     return actual_bits == expected_bits;
 }
 static int parse_fields(char *line, char **fields) {
-    char *context = NULL;
-    char *field = strtok_s(line, "\t\r\n", &context);
-    unsigned count = 0;
-    while (field != NULL && count < 8) {
-        fields[count++] = field;
-        field = strtok_s(NULL, "\t\r\n", &context);
+    line[strcspn(line, "\r\n")] = '\0';
+    fields[0] = line;
+    for (unsigned i = 1; i < 8; ++i) {
+        char *tab = strchr(fields[i - 1], '\t');
+        if (tab == NULL || tab == fields[i - 1]) { return 0; }
+        *tab = '\0';
+        fields[i] = tab + 1;
     }
-    return count == 8 && field == NULL && strcmp(fields[0], "R") == 0 &&
+    return fields[7][0] != '\0' && strchr(fields[7], '\t') == NULL && strcmp(fields[0], "R") == 0 &&
            (strcmp(fields[1], "f64") == 0 || strcmp(fields[1], "f32") == 0);
 }
 static int valid_end(const char *line, unsigned rows, unsigned ended) {
     char *end = NULL;
     unsigned long total = strtoul(line + 4, &end, 10);
-    return ended == 0 && total == rows && end != NULL && end != line + 4 &&
+    return ended == 0 && line[4] >= '0' && line[4] <= '9' && total == rows && end != NULL && end != line + 4 &&
            strspn(end, "\r\n") == strlen(end);
 }
 static void report_difference(char **fields, unsigned differences) {
