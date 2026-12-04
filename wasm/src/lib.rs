@@ -22,9 +22,9 @@ pub enum CallError {
 macro_rules! functions {
     ($(($id:literal, $name:literal, $module:ident, $f:ident, $($arg:ident),+));+ $(;)?) => {
         /// Function names in fixture plan order, each nul-terminated.
-        pub const FUNCTION_NAMES: [&CStr; 21] = [$($name),+];
+        pub const FUNCTION_NAMES: [&CStr; 31] = [$($name),+];
         /// Core argument names in C signature order for each number.
-        pub const ARGUMENT_NAMES: [&[&str]; 21] = [$(&[$(stringify!($arg)),+]),+];
+        pub const ARGUMENT_NAMES: [&[&str]; 31] = [$(&[$(stringify!($arg)),+]),+];
         /// Calls a numbered function, rounding arguments to `T` and replacing `out` on success.
         ///
         /// # Errors
@@ -50,16 +50,16 @@ macro_rules! functions {
             fn $f() {
                 for value in [0.231_234_567_89, 0.714_567_891_23] {
                     let mut values = [value, value + 0.05, value + 0.1].into_iter();
-                    $(let $arg = values.next().unwrap_or(0.0);)+
+                    $(let $arg = if stringify!($arg) == "ln_p" { -value } else { values.next().unwrap_or(0.0) };)+
                     let mut out = vec![99.0, 98.0];
                     assert!(call::<f64>($id, &[$($arg),+], &mut out).is_ok());
                     assert_eq!(out.len(), 1);
                     assert_eq!(out.first().map(|v| v.to_bits()),
-                        ricemath_special::$f::<f64>($($arg),+).ok().map(f64::to_bits));
+                        ricemath_special::$module::$f::<f64>($($arg),+).ok().map(f64::to_bits));
                     assert!(call::<f32>($id, &[$($arg),+], &mut out).is_ok());
                     assert_eq!(out.len(), 1);
                     assert_eq!(out.first().map(|v| v.to_bits()),
-                        ricemath_special::$f::<f32>($(<f32 as Float>::from_f64($arg)),+)
+                        ricemath_special::$module::$f::<f32>($(<f32 as Float>::from_f64($arg)),+)
                             .ok().map(|v| f64::from(v).to_bits()));
                 }
             })+
@@ -88,6 +88,17 @@ functions! {
     (18, c"ln_gamma", gamma, ln_gamma, x);
     (19, c"pochhammer", gamma_ratio, pochhammer, x, n);
     (20, c"trigamma", polygamma, trigamma, x);
+    (21, c"erfi", erfcx, erfi, x);
+    (22, c"ln_erfc", erfcx, ln_erfc, x);
+    (23, c"normal_cdf", erfcx, normal_cdf, x);
+    (24, c"ln_normal_cdf", erfcx, ln_normal_cdf, x);
+    (25, c"normal_quantile", erf_inv, normal_quantile, p);
+    (26, c"normal_quantile_upper", erf_inv, normal_quantile_upper, q);
+    (27, c"ln_normal_quantile", erf_inv, ln_normal_quantile, ln_p);
+    (28, c"binomial", gamma_ratio, binomial, n, k);
+    (29, c"ln_binomial", gamma_ratio, ln_binomial, n, k);
+    (30, c"ln_pochhammer", gamma_ratio, ln_pochhammer, x, n);
+
 }
 fn empty_detail() -> RmSpecialErrorDetail {
     RmSpecialErrorDetail {
@@ -169,7 +180,7 @@ exports! {
     rm_special_wasm_result_len() -> u32, STATE.with(|s| u32::try_from(s.borrow().results.len()).unwrap_or(0));
     "Returns the address of the last call's 208-byte detail.",
     rm_special_wasm_detail_ptr() -> u32, STATE.with(|s| core::ptr::from_ref(&s.borrow().detail) as usize as u32);
-    "Returns the number of callable functions.", rm_special_wasm_function_count() -> u32, 21;
+    "Returns the number of callable functions.", rm_special_wasm_function_count() -> u32, 31;
     "Returns a nul-terminated function name, or zero for an unknown number.",
     rm_special_wasm_function_name(function: u32) -> u32,
     FUNCTION_NAMES.get(function as usize).map_or(0, |n| n.as_ptr() as usize as u32);
@@ -233,7 +244,7 @@ mod tests {
     #[test]
     fn bad_calls_clear_results_and_record_reason() {
         for (id, args, reason) in [
-            (21, vec![0.5], "unknown function number"),
+            (31, vec![0.5], "unknown function number"),
             (10, vec![0.5, 0.5], "wrong argument count"),
             (1, vec![0.5, 0.5], "wrong argument count"),
         ] {
@@ -274,11 +285,14 @@ mod tests {
             })
             .collect();
         assert_eq!(
-            FUNCTION_NAMES.map(|n| n.to_str().unwrap_or("")),
+            FUNCTION_NAMES[..21]
+                .iter()
+                .map(|n| n.to_str().unwrap_or(""))
+                .collect::<Vec<_>>(),
             names.as_slice()
         );
-        assert_eq!(rm_special_wasm_function_count(), 21);
-        assert_eq!(rm_special_wasm_function_name(21), 0);
+        assert_eq!(rm_special_wasm_function_count(), 31);
+        assert_eq!(rm_special_wasm_function_name(31), 0);
         assert_eq!(kind_name(100), c"bad_call".as_ptr());
         assert_eq!(
             kind_name(513),

@@ -30,7 +30,9 @@ export function fixtures(): Record<string, string>[] {
       .flatMap((file) => {
         const lines = readFileSync(new URL(`${dir}/${file}`, root), "utf8")
           .trim().split("\n").filter((line): boolean => !line.startsWith("#"));
-        const header = lines.shift()?.split("\t");
+        const header = lines[0]?.startsWith("function\t")
+          ? lines.shift()?.split("\t")
+          : ["function", "a1", "a2", "a3", "o", "scale", "k", "x", "error"];
         assert.ok(header);
         return lines.map((line, i) => ({
           ...Object.fromEntries(header.map((key, j): [string, string] => [key, line.split("\t")[j] ?? ""])),
