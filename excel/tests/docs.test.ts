@@ -31,7 +31,11 @@ await test("Given the Excel document, when the example runs, then every output l
   assert.ok(path, "RICEMATH_SPECIAL_WASM must name the built module");
   const result = spawnSync(
     process.execPath,
-    ["--experimental-strip-types", new URL("../examples/example.ts", import.meta.url).pathname, path],
+    [
+      "--experimental-strip-types",
+      new URL("../examples/example.ts", import.meta.url).pathname,
+      path,
+    ],
     { encoding: "utf8", timeout: 10000 },
   );
   assert.equal(result.status, 0, result.stderr);
@@ -73,7 +77,8 @@ await test("Given the user document, when read, then required sections and owner
     "Build and sideload",
     "Lint and tests",
     "Example",
-  ]) assert.ok(document.includes(`## ${heading}\n`), `Missing section: ${heading}`);
+  ])
+    assert.ok(document.includes(`## ${heading}\n`), `Missing section: ${heading}`);
   assert.match(document, /Owner steps/u);
   assert.match(document, /not run by the gate/u);
   assert.doesNotMatch(document, /TODO/u);
