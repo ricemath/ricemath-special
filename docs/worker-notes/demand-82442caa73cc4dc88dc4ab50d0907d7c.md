@@ -6,3 +6,4 @@ Reduced docs.c from 109 to 93 lines (16 removed); focused compile and full gate 
 Focused C compile passes; runtime hit Wine runtime-directory permissions, and gate hit staticcheck cache permissions. Retrying with writable local caches.
 - 2026-12-04T14:35:49Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: README.md, docs/excel-xll.md, docs/worker-notes/demand-82442caa73cc4dc88dc4ab50d0907d7c.md, excel-xll/tests/docs.c, excel-xll/tests/harness.c.
 Also inlined the inventory scan and shortened redundant documentation to leave budget room for required worker notes; all checks remain.
+Lint rejected the initial inlining for cognitive complexity; restored scan helpers and kept the unified block comparator. Condensed build prose without dropping required content.

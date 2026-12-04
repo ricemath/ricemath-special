@@ -15,11 +15,9 @@ names, `SPECIAL.<ID>`, so load only one route at a time.
 
 ## Functions
 
-All arguments and results are dimensionless; numeric inputs must be finite.
-Each row lists arguments in call order and the f64 C function. Excel uses double
-precision. See [the C API](c-api.md) and Rust function documentation for domains
-and endpoint behavior. The Function Wizard uses generic labels `x`, `a,b`,
-`a,b,c`, or `n,x`; the table gives their mathematical meanings.
+All arguments and results are dimensionless; inputs must be finite. Rows list
+arguments in call order and the double-precision C function. See [the C API](c-api.md)
+for domains. Function Wizard labels are generic; the table gives their meanings.
 
 | Excel name | Arguments (dimensionless) | C function |
 |---|---|---|
@@ -102,21 +100,16 @@ lint the C files, and run the harness under wine. Missing optional tools produce
 A successful full gate ends with `GATE GREEN`. The output add-in is
 `target/xll/ricemath_special.xll`; the harness is `target/xll/harness.exe`.
 
-The static-library commands used by the gate are:
+The gate builds the static library and obtains its native link flags with:
 
 ```sh
-nice -n 10 cargo build --offline --locked -j 2 --release \
-  --target x86_64-pc-windows-gnu -p ricemath-special-capi
-nice -n 10 cargo rustc --offline --locked -j 2 --release \
-  --target x86_64-pc-windows-gnu -p ricemath-special-capi \
-  --lib --crate-type staticlib -- --print native-static-libs
+nice -n 10 cargo build --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-special-capi
+nice -n 10 cargo rustc --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-special-capi --lib --crate-type staticlib -- --print native-static-libs
 ```
 
-The gate links the printed native libraries, rather than assuming a fixed list.
-It links `excel-xll/src/xll.c` with
-`target/x86_64-pc-windows-gnu/release/libricemath_special_capi.a` using
-`-static-libgcc -shared`. The harness links the same static library.
-There is no signing step or certificate placeholder in the build.
+It links the printed native libraries and
+`target/x86_64-pc-windows-gnu/release/libricemath_special_capi.a` into the harness
+and XLL (`-static-libgcc -shared`). No signing step or certificate placeholder exists.
 
 ## Install and unblock
 
@@ -178,16 +171,13 @@ WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all \
   target/xll/fixture_results.tsv tests/fixtures
 ```
 
-The private wine prefix is `target/xll/wine`; the DLL overrides disable mscoree
-and mshtml. The harness loads the exported UDFs, checks all 44 registrations,
-compares f64 fixture results bit for bit, and checks errors and integer orders.
-`excel-xll/tests/docs.c` is included in `harness.c` so the existing gate also
-checks every registered Excel name against exactly one function-table row and
-compares the example below line by line, reporting the first differing line.
-For a focused check, replace the reference-results argument with `--docs-only`.
-This checks registration and UDF behavior but skips fixture replay. The document
-path is `docs/excel-xll.md`, relative to the repository root. Run the full gate
-before handing in.
+The private prefix is `target/xll/wine`; DLL overrides disable mscoree and mshtml.
+The harness checks all 44 registrations, f64 fixture results bit for bit, errors
+and integer orders. Included `excel-xll/tests/docs.c` checks each registered name
+against exactly one table row and reports the first differing example line.
+For a focused check, replace the reference-results argument with `--docs-only`
+to skip fixture replay. The document path is relative to the repository root.
+Run the full gate before handing in.
 
 ## Example
 
