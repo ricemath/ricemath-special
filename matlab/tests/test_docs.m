@@ -1,0 +1,50 @@
+function test_docs(document)
+    % TEST_DOCS Check the documented script, output and complete function list.
+    %   TEST_DOCS(TEXT) checks supplied document text, for diagnostic tests.
+    % Copyright (c) 2026 Kevin J. Rice
+    root = fullfile(fileparts(mfilename('fullpath')), '..', '..');
+    if nargin == 0
+        document = fileread(fullfile(root, 'docs', 'matlab.md'));
+    end
+    script = fullfile(root, 'matlab', 'examples', 'example.m');
+    example = regexp(document, '```matlab\n([^`]+)```', 'tokens', 'once');
+    assert(~isempty(example), 'missing MATLAB example block');
+    assert(example{1}, fileread(script));
+    marker = '<!-- expected output of matlab/examples/example.m -->';
+    start = strfind(document, marker);
+    assert(numel(start), 1);
+    tail = document(start:end);
+    [first, ~, ~, output] = regexp(tail, '```text\n([^`]+)```', 'once');
+    assert(~isempty(first), 'missing expected output block');
+    expected = strsplit(output{1}, '\n');
+    actual = strsplit(evalc('run(script)'), '\n');
+    line = sum(document(1:start + first - 2) == sprintf('\n')) + 2;
+    for k = 1:max(numel(expected), numel(actual))
+        assert(k <= numel(actual) && k <= numel(expected) && ...
+               strcmp(actual{k}, expected{k}), ...
+               sprintf('docs/matlab.md line %d: example output differs', line + k - 1));
+    end
+    generator = fullfile(root, 'tools', 'matlab', 'gen_mex.py');
+    [status, names] = system(['python3 -I "' generator '" --list']);
+    assert(status, 0);
+    names = strsplit(strtrim(names), '\n');
+    for k = 1:numel(names)
+        assert(~isempty(strfind(document, ['ricemath.special.' names{k} '('])), names{k});
+    end
+end
+
+%!test
+%! % Given the document, when checked, then code, output and API names agree.
+%! test_docs();
+
+%!test
+%! % Given a changed output line, when checked, then the document line is named.
+%! root = fullfile(fileparts(which('test_docs')), '..', '..');
+%! document = fileread(fullfile(root, 'docs', 'matlab.md'));
+%! document = strrep(document, 'gamma(4.5) = 11.', 'gamma(4.5) = 99.');
+%! try
+%!   test_docs(document);
+%!   error('test_docs:missed', 'changed output was accepted');
+%! catch err
+%!   assert(~isempty(strfind(err.message, 'docs/matlab.md line ')), err.message);
+%! end
