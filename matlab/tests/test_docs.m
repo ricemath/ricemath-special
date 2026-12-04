@@ -17,7 +17,7 @@ function test_docs(document)
     [first, ~, ~, output] = regexp(tail, '```text\n([^`]+)```', 'once');
     assert(~isempty(first), 'missing expected output block');
     expected = strsplit(output{1}, '\n');
-    actual = strsplit(evalc('run(script)'), '\n');
+    actual = strsplit(evalc('eval(fileread(script))'), '\n');
     line = sum(document(1:start + first - 2) == sprintf('\n')) + 2;
     for k = 1:max(numel(expected), numel(actual))
         assert(k <= numel(actual) && k <= numel(expected) && ...

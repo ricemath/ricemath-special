@@ -3,3 +3,4 @@ I will add checked documentation and an isolated Octave package build/install te
 I will keep fixture and generated sources unchanged and verify with focused tests and the project gate.
 Added documentation and package tests first; their initial run must fail before the example, document and builder exist. Octave 11 and miss_hit are available; the package test isolates both paths and package registries.
 Both new tests failed as expected before implementation. Added the example, package metadata and staged builder; observed that restoring Octave local_list may create a user configuration file, so package installation will run in a separate Octave process with temporary registries.
+Read installed Octave package manual sections and confirmed no packages are installed. Added the documentation, full function table and README bullet; new MATLAB files pass style, lint and metrics. Next checking native example output and actual isolated package installation.
