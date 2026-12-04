@@ -1,5 +1,67 @@
+/* The first inclusion is from xll_abi.h: declare each shape there. */
+#ifndef RICEMATH_UDF_SHAPES
+#define RICEMATH_UDF_SHAPES
+#define PARAMS_unary double a
+#define PARAMS_binary double a, double b
+#define PARAMS_ternary double a, double b, double c
+#define PARAMS_order PARAMS_binary
+#define PASS_unary a
+#define PASS_binary a, b
+#define PASS_ternary a, b, c
+#define PASS_order PASS_binary
+#define TYPE_unary "QB$"
+#define TYPE_binary "QBB$"
+#define TYPE_ternary "QBBB$"
+#define TYPE_order TYPE_binary
+#define NAMES_unary "x"
+#define NAMES_binary "a,b"
+#define NAMES_ternary "a,b,c"
+#define NAMES_order "n,x"
+#undef UDF
+#define UDF(name, id, shape, help) __declspec(dllexport) XLOPER12 *WINAPI xll_##name(PARAMS_##shape);
+#endif
 /* C name, Excel id, calling shape, function help (dimensionless units). */
 UDF(erf, ERF, unary, "Computes the error function. Dimensionless error function value.")
 UDF(erfc, ERFC, unary, "Computes the complementary error function. Dimensionless complementary error function value.")
 UDF(erfcx, ERFCX, unary, "Computes the scaled complementary error function exp(x²) erfc(x). Dimensionless scaled complementary error function value.")
 UDF(dawson, DAWSON, unary, "Computes the Dawson integral. Dimensionless Dawson integral value.")
+UDF(erfi, ERFI, unary, "Imaginary error function. Dimensionless arguments and result.")
+UDF(ln_erfc, LN_ERFC, unary, "Logarithm of the complementary error function. Dimensionless arguments and result.")
+UDF(normal_cdf, NORMAL_CDF, unary, "Standard normal lower tail probability. Dimensionless arguments and result.")
+UDF(ln_normal_cdf, LN_NORMAL_CDF, unary, "Logarithm of standard normal lower tail probability. Dimensionless arguments and result.")
+UDF(erf_inv, ERF_INV, unary, "Inverse error function. Dimensionless arguments and result.")
+UDF(erfc_inv, ERFC_INV, unary, "Inverse complementary error function. Dimensionless arguments and result.")
+UDF(normal_quantile, NORMAL_QUANTILE, unary, "Standard normal lower tail quantile. Dimensionless arguments and result.")
+UDF(normal_quantile_upper, NORMAL_QUANTILE_UPPER, unary, "Standard normal upper tail quantile. Dimensionless arguments and result.")
+UDF(ln_normal_quantile, LN_NORMAL_QUANTILE, unary, "Standard normal quantile from log probability. Dimensionless arguments and result.")
+UDF(gamma, GAMMA, unary, "Gamma function. Dimensionless arguments and result.")
+UDF(ln_gamma, LN_GAMMA, unary, "Logarithm of absolute Gamma. Dimensionless arguments and result.")
+UDF(gamma_sign, GAMMA_SIGN, unary, "Sign of Gamma. Dimensionless arguments and result.")
+UDF(beta, BETA, binary, "Beta function. Dimensionless arguments and result.")
+UDF(ln_beta, LN_BETA, binary, "Logarithm of Beta. Dimensionless arguments and result.")
+UDF(gamma_ratio, GAMMA_RATIO, binary, "Ratio of Gamma values. Dimensionless arguments and result.")
+UDF(pochhammer, POCHHAMMER, binary, "Rising factorial. Dimensionless arguments and result.")
+UDF(binomial, BINOMIAL, binary, "Binomial coefficient. Dimensionless arguments and result.")
+UDF(ln_binomial, LN_BINOMIAL, binary, "Logarithm of binomial coefficient. Dimensionless arguments and result.")
+UDF(ln_pochhammer, LN_POCHHAMMER, binary, "Logarithm of rising factorial. Dimensionless arguments and result.")
+UDF(beta_inc, BETA_INC, ternary, "Regularized incomplete Beta lower tail. Dimensionless arguments and result.")
+UDF(beta_inc_c, BETA_INC_C, ternary, "Regularized incomplete Beta upper tail. Dimensionless arguments and result.")
+UDF(student_t_cdf, STUDENT_T_CDF, binary, "Student t lower tail probability. Dimensionless arguments and result.")
+UDF(f_cdf, F_CDF, ternary, "F distribution lower tail probability. Dimensionless arguments and result.")
+UDF(f_sf, F_SF, ternary, "F distribution upper tail probability. Dimensionless arguments and result.")
+UDF(binomial_cdf, BINOMIAL_CDF, ternary, "Binomial lower tail probability. Dimensionless arguments and result.")
+UDF(beta_inc_inv, BETA_INC_INV, ternary, "Inverse regularized incomplete Beta. Dimensionless arguments and result.")
+UDF(expint_en, EXPINT_EN, order, "Generalized exponential integral with unsigned integer order. Dimensionless arguments and result.")
+UDF(expint_e1, EXPINT_E1, unary, "Exponential integral E1. Dimensionless arguments and result.")
+UDF(gamma_p, GAMMA_P, binary, "Regularized incomplete Gamma lower tail. Dimensionless arguments and result.")
+UDF(gamma_q, GAMMA_Q, binary, "Regularized incomplete Gamma upper tail. Dimensionless arguments and result.")
+UDF(gamma_p_inv, GAMMA_P_INV, binary, "Inverse incomplete Gamma lower tail. Dimensionless arguments and result.")
+UDF(gamma_q_inv, GAMMA_Q_INV, binary, "Inverse incomplete Gamma upper tail. Dimensionless arguments and result.")
+UDF(digamma, DIGAMMA, unary, "Digamma function. Dimensionless arguments and result.")
+UDF(trigamma, TRIGAMMA, unary, "Trigamma function. Dimensionless arguments and result.")
+UDF(polygamma, POLYGAMMA, order, "Polygamma with unsigned integer order. Dimensionless arguments and result.")
+UDF(hurwitz_zeta, HURWITZ_ZETA, binary, "Hurwitz zeta function. Dimensionless arguments and result.")
+UDF(zeta, ZETA, unary, "Riemann zeta function. Dimensionless arguments and result.")
+UDF(zetac, ZETAC, unary, "Riemann zeta minus one. Dimensionless arguments and result.")
+UDF(dilog, DILOG, unary, "Real dilogarithm. Dimensionless arguments and result.")
+UDF(dirichlet_eta, DIRICHLET_ETA, unary, "Dirichlet eta function. Dimensionless arguments and result.")
