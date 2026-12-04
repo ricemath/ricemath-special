@@ -18,3 +18,5 @@ The full gate retry is running with a writable temporary XDG cache. Keeping the 
 Writable-cache retry passed Go staticcheck and golangci-lint with zero issues. The gate continues through binding tests; the repository files remain unchanged.
 Go race tests and benchmark smoke checks passed. Waiting for the gate's cross-build phase to finish before the Perl, MATLAB, Excel and XLL phases.
 Go cross-build checks remain active without new diagnostics. No extra implementation changes or unrelated actions are needed.
+Go cross-builds and all 778 Perl checks passed. MATLAB generated checks, miss_hit and gateway C lint passed, and the gate built the MEX gateway and entered the full Octave suite.
+Completed: full tools/gate.sh exited 0 with final line GATE GREEN using a writable temporary XDG cache. Octave run_tests reported zero failures and replayed 8,055 rows with zero differences; task files are complete, and no git writes or publication were performed.
