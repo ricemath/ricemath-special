@@ -57,6 +57,9 @@ static int valid_end(const char *line, unsigned rows, unsigned ended) {
     return ended == 0 && total == rows && end != NULL && end != line + 4 &&
            strspn(end, "\r\n") == strlen(end);
 }
+static void report_difference(char **fields, unsigned differences) {
+    if (differences < 10) { (void)printf("XLL difference: %s %s\n", fields[2], fields[3]); }
+}
 static unsigned replay(HMODULE library, const char *path) {
     FILE *input = fopen(path, "r");
     if (input == NULL) { (void)printf("XLL replay: missing results file %s\n", path); return 1; }
@@ -78,7 +81,7 @@ static unsigned replay(HMODULE library, const char *path) {
         if (strcmp(fields[1], "f32") == 0) { continue; }
         unsigned before = skipped;
         if (replay_row(library, fields, &skipped) == 0) {
-            if (differences < 10) { (void)printf("XLL difference: %s %s\n", fields[2], fields[3]); }
+            report_difference(fields, differences);
             ++differences;
         }
         if (before == skipped) { ++replayed; }

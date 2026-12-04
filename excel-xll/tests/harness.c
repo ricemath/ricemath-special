@@ -139,8 +139,10 @@ static void check_orders(HMODULE library) {
         double expected = 0.0;
         int32_t code = entries[i].core(args, &expected);
         const XLOPER12 *actual = invoke(library, i, args);
+        int32_t kind = rm_special_error_kind(code);
+        int32_t error = kind == RM_SPECIAL_INVALID_INPUT || kind == RM_SPECIAL_NO_VALUE ? xlerrNum : xlerrValue;
         check(actual != NULL && (code == 0 ? actual->xltype == xltypeNum && actual->val.num == expected :
-              actual->xltype == xltypeErr));
+              actual->xltype == xltypeErr && actual->val.err == error));
     }
 }
 static void coverage(void) {
