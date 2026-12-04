@@ -7,3 +7,4 @@ Wrote docs.c first and included it in harness.c; building focused Windows harnes
 Initial manual link omitted Rust native synchronization libraries; switched to the gate native-static-libs discovery. No protected files changed.
 Focused Windows harness compiles with strict gate flags. Wine cannot create its server directory under read-only /run/user/1001; XDG_RUNTIME_DIR override did not help. Checking a sandbox-local runtime route.
 Added guide with all 44 registered names, units, errors, owner unblock steps, declaration licence and exact gate routes. README gains only its XLL bullet. Bubblewrap can bind a workspace runtime directory over read-only /run/user/1001 without changing the host.
+Focused Wine run prints the example from exported UDFs and rejects an empty output block at its first line. Added prose checks for unsigned/unblock/owner/declaration requirements. Running full gate and negative document checks.

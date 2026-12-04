@@ -202,7 +202,7 @@ checked against the loaded XLL, not separate hand-entered reference fixtures.
 <!-- expected output of the XLL harness example -->
 ```text
 SPECIAL.GAMMA(4.5) = 11.6317283966
-SPECIAL.ERF(0.5) = altered
+SPECIAL.ERF(0.5) = 0.520499877813
 SPECIAL.BETA_INC(2.5, 3.5, 0.4) = 0.486904191526
 SPECIAL.GAMMA(0) = #NUM!
 ```
