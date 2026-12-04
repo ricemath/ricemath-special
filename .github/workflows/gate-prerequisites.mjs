@@ -112,6 +112,68 @@ exit 73
     assert.match(gateJob, /run: bash \.github\/workflows\/gate-setup\.sh[\s\S]*run: node --test \.github\/workflows\/gate-prerequisites\.mjs[\s\S]*run: nice -n 10 tools\/gate\.sh\n/);
     assert.equal(checkWorkflows(here), 0);
   });
+  test('push and pull request CI runs the configured gate', () => {
+    const workflow = readFileSync(join(here, 'ci.yml'), 'utf8');
+    assert.match(workflow, /^name: gate\non: \[push, pull_request\]\n/);
+    assert.match(workflow, /permissions:\n  contents: read\n/);
+    assert.match(workflow, /jobs:\n  gate:\n    runs-on: ubuntu-24\.04\n/);
+    assert.match(workflow, /toolchain: 1\.100\.1\n          components: clippy, rustfmt/);
+    assert.match(workflow, /node-version: 22/);
+    assert.match(workflow, /go-version: '1\.26\.11'\n          cache: false/);
+    assert.match(workflow, /run: bash \.github\/workflows\/gate-setup\.sh[\s\S]*run: node --test \.github\/workflows\/gate-prerequisites\.mjs[\s\S]*run: nice -n 10 tools\/gate\.sh\n/);
+    assert.equal(checkWorkflows(here), 0);
+  });
+  function releaseFilesCase(change, valid) {
+    sandbox((folder) => {
+      const files = {
+        citation: readFileSync(join(root, 'CITATION.cff'), 'utf8'),
+        zenodo: JSON.parse(readFileSync(join(root, '.zenodo.json'), 'utf8')),
+      };
+      change(files);
+      writeFileSync(join(folder, 'CITATION.cff'), files.citation);
+      writeFileSync(join(folder, '.zenodo.json'), JSON.stringify(files.zenodo));
+      const gate = readFileSync(join(root, 'tools/gate.sh'), 'utf8');
+      const marker = 'step "release files: CITATION.cff and .zenodo.json"\n';
+      assert.ok(gate.includes(marker), 'release-file gate step must exist');
+      const start = gate.indexOf(marker) + marker.length;
+      const end = gate.indexOf('\nstep ', start);
+      assert.ok(end > start, 'release-file step must precede another gate step');
+      const result = spawnSync('/bin/bash', ['-euc', gate.slice(start, end)], {
+        cwd: folder, encoding: 'utf8', timeout: 5000,
+      });
+      assert.equal(result.error, undefined);
+      if (valid) assert.equal(result.status, 0, result.stderr);
+      else {
+        assert.notEqual(result.status, 0, result.stdout);
+        assert.match(result.stderr, /release files:/);
+      }
+    });
+  }
+  test('real release files pass the gate step', () => releaseFilesCase(() => {}, true));
+  for (const field of ['doi', 'publication_date']) {
+    test(`Zenodo rejects filled ${field}`, () => releaseFilesCase((files) => {
+      files.zenodo[field] = 'filled';
+    }, false));
+  }
+  test('Zenodo rejects a filled creator orcid', () => releaseFilesCase((files) => {
+    files.zenodo.creators.push({ name: 'Example', orcid: 'filled' });
+  }, false));
+  for (const field of ['orcid', 'doi', 'date-released']) {
+    test(`CITATION rejects filled ${field}`, () => releaseFilesCase((files) => {
+      files.citation += `\n${field}: "filled"\n`;
+    }, false));
+  }
+  test('CITATION accepts explicitly empty owner fields', () => releaseFilesCase((files) => {
+    files.citation += '\norcid: ""\ndoi: ""\ndate-released: ""\n';
+  }, true));
+  for (const [name, change] of [
+    ['title mismatch', (files) => { files.zenodo.title = 'other'; }],
+    ['Zenodo license', (files) => { files.zenodo.license = 'other'; }],
+    ['CITATION license', (files) => { files.citation = files.citation.replace('MIT OR Apache-2.0', 'other'); }],
+    ['CITATION version', (files) => { files.citation = files.citation.replace('cff-version: 1.2.0', 'cff-version: 1.1.0'); }],
+  ]) {
+    test(`release files reject ${name}`, () => releaseFilesCase(change, false));
+  }
   for (const [name, contents, status] of [
     ['unpinned action', '      - uses: actions/checkout@v4\n', 1],
     ['pinned action', '      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2\n', 0],
