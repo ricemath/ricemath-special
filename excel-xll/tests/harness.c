@@ -165,7 +165,7 @@ static void coverage(void) {
     }
 }
 #include "replay.c" // NOLINT(bugprone-suspicious-include): The fixed gate compiles only harness.c.
-#include "docs.c" // NOLINT(bugprone-suspicious-include): The fixed gate compiles only harness.c.
+#include "docs.c"
 static void check_replay_format(void) {
     char valid[] = "R\tf64\terf\tformat\t-\t0\t-\t-\r\n";
     char extra[] = "R\tf64\terf\tformat\t-\t0\t-\t-\t\n";
