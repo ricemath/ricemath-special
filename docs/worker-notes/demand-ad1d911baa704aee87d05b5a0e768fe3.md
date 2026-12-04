@@ -1,3 +1,4 @@
 I will inspect the MATLAB bindings and the declared gate before changing the named task files.
 I will add checked documentation and an isolated Octave package build/install test.
 I will keep fixture and generated sources unchanged and verify with focused tests and the project gate.
+Added documentation and package tests first; their initial run must fail before the example, document and builder exist. Octave 11 and miss_hit are available; the package test isolates both paths and package registries.
