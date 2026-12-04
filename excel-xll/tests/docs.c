@@ -43,15 +43,6 @@ static int docs_block(FILE *input, unsigned *number, char output[4][160]) {
     return 1;
 }
 
-static void docs_inventory(const char *line, unsigned *found) {
-    for (unsigned i = 0; i < sizeof(entries) / sizeof(entries[0]); ++i) {
-        char prefix[128];
-        int length = snprintf(prefix, sizeof(prefix), "| `%s` |", entries[i].name);
-        if (length > 0 && (size_t)length < sizeof(prefix) &&
-            strncmp(line, prefix, (size_t)length) == 0) { ++found[i]; }
-    }
-}
-
 static unsigned check_docs(HMODULE library, const char *path) {
     static const char *const required[] = {
         "not signed", "**Unblock**", "SmartScreen", "**Owner steps**",
@@ -69,7 +60,12 @@ static unsigned check_docs(HMODULE library, const char *path) {
     while (fgets(line, sizeof(line), input) != NULL) {
         ++number;
         line[strcspn(line, "\r\n")] = '\0';
-        docs_inventory(line, found);
+        for (unsigned i = 0; i < sizeof(entries) / sizeof(entries[0]); ++i) {
+            char prefix[128];
+            int length = snprintf(prefix, sizeof(prefix), "| `%s` |", entries[i].name);
+            if (length > 0 && (size_t)length < sizeof(prefix) &&
+                strncmp(line, prefix, (size_t)length) == 0) { ++found[i]; }
+        }
         for (unsigned i = 0; i < sizeof(required) / sizeof(required[0]); ++i) {
             if (strstr(line, required[i]) != NULL) { prose |= 1U << i; }
         }
