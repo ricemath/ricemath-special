@@ -6,3 +6,4 @@ The existing add-in files and acceptance tests are present; retained finding is 
 Baseline clang-tidy reproduced clang-analyzer-security.ArrayBound at docs.c:82; all five add-in tests passed in 8.1 seconds. Added explicit sizeof(line) checks at both trimming sites without changing valid fgets behavior; full gate is running.
 The gate has passed fixture/spec integrity, rustfmt, clippy and the baseline lint checks; C lint/build checks are in progress. Existing registration and runtime resources remain unchanged.
 C, JavaScript, Python and shell lint checks passed; the gate is compiling and running the Rust suites. No further source changes are needed so far.
+- 2026-12-04T16:01:01Z launcher: no commit for 60 s; 246 s elapsed. Files changed so far: docs/worker-notes/demand-fa80a85df37b4d3ba25f0f4bc7bff194.md, excel-xll/tests/docs.c.
