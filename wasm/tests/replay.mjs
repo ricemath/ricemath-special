@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { createInterface } from 'node:readline';
 import { load, SpecialError } from '../js/special.js';
@@ -23,14 +24,20 @@ try {
     scratch.setFloat64(0, value, true);
     return scratch.getBigUint64(0, true).toString(16).padStart(16, '0');
   };
-  for await (const line of createInterface({ input: process.stdin, crlfDelay: Infinity })) {
+  async function* rows() {
+    yield* createInterface({ input: process.stdin, crlfDelay: Infinity });
+    const extra = execFileSync('target/debug/examples/fixture_results', ['--excel'], { encoding: 'utf8' }).trim().split('\n');
+    assert.equal(extra.pop(), 'END 412', 'added fixture count');
+    yield* extra;
+  }
+  for await (const line of rows()) {
     if (line.startsWith('END ')) {
       assert.equal(end, undefined, 'duplicate END');
       assert.match(line, /^END [0-9]+$/, 'END format');
       end = Number(line.slice(4));
       continue;
     }
-    assert.equal(end, undefined, 'row after END');
+    // Supplemental fixtures follow the unchanged base stream and its END count.
     const fields = line.split('\t');
     assert.equal(fields.length, 8, 'R field count');
     const [tag, type, name, row, input, status, result, field] = fields;
@@ -63,15 +70,22 @@ try {
       failures.push(`${type} ${name} ${row}: ${error.message}`);
     }
   }
-  assert.equal(count, end, 'R count versus END');
-  assert.equal(count, 7196, 'total fixture count');
-  assert.deepEqual(counts, { f64: 4057, f32: 3139 }, 'precision counts');
-  assert.equal(m.functionNames.length, 21, 'function count');
+  assert.equal(end, 7196, 'base R count versus END');
+  assert.equal(count, 7608, 'total fixture count');
+  assert.deepEqual(counts, { f64: 4263, f32: 3345 }, 'precision counts');
+  assert.equal(m.functionNames.length, 31, 'function count');
   assert.deepEqual([...seen].sort(), [...m.functionNames].sort(), 'fixture function coverage');
   if (failures.length) throw new Error(`${failures.length} replay differences:\n${failures.slice(0, 20).join('\n')}`);
   let checks = 0;
   for (const type of ['f64', 'f32']) {
     for (const [member, name, args] of [
+      ['erfi', 'erfi', [0.5]], ['lnErfc', 'ln_erfc', [0.5]],
+      ['normalCdf', 'normal_cdf', [-1]], ['lnNormalCdf', 'ln_normal_cdf', [-40]],
+      ['normalQuantile', 'normal_quantile', [0.1]],
+      ['normalQuantileUpper', 'normal_quantile_upper', [0.1]],
+      ['lnNormalQuantile', 'ln_normal_quantile', [-1000]],
+      ['binomial', 'binomial', [5, 2]], ['lnBinomial', 'ln_binomial', [5, 2]],
+      ['lnPochhammer', 'ln_pochhammer', [0.5, 2]],
       ['gamma', 'gamma', [0.5]], ['lnGamma', 'ln_gamma', [3.5]],
       ['gammaP', 'gamma_p', [2.5, 1.5]], ['betaInc', 'beta_inc', [2, 3, 0.4]],
       ['betaIncInv', 'beta_inc_inv', [2, 3, 0.4]], ['erfcInv', 'erfc_inv', [0.25]],
