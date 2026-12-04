@@ -14,7 +14,7 @@ static int replay_row(HMODULE library, char **fields, unsigned *skipped) {
     if (index == sizeof(entries) / sizeof(entries[0])) { ++*skipped; return 1; }
     double args[3] = {0};
     char *context = NULL;
-    char *arg = strtok_s(fields[4], ",", &context);
+    const char *arg = strtok_s(fields[4], ",", &context);
     unsigned count = 0;
     while (arg != NULL && count < 3) {
         if (decode_bits(arg, &args[count]) == 0) { return 0; }
@@ -23,8 +23,8 @@ static int replay_row(HMODULE library, char **fields, unsigned *skipped) {
     }
     if (arg != NULL || count != entries[index].arity) { return 0; }
     char *end = NULL;
-    long status = strtol(fields[5], &end, 10);
-    if (end == NULL || *end != '\0' || status < 0 || status > INT32_MAX) { return 0; }
+    unsigned long long status = strtoull(fields[5], &end, 10);
+    if (end == NULL || *end != '\0' || status > INT32_MAX) { return 0; }
     const XLOPER12 *actual = invoke(library, index, args);
     if (actual == NULL) { return 0; }
     if (status != 0) {
@@ -40,6 +40,23 @@ static int replay_row(HMODULE library, char **fields, unsigned *skipped) {
     (void)memcpy(&expected_bits, &expected, sizeof(expected_bits));
     return actual_bits == expected_bits;
 }
+static int parse_fields(char *line, char **fields) {
+    char *context = NULL;
+    char *field = strtok_s(line, "\t\r\n", &context);
+    unsigned count = 0;
+    while (field != NULL && count < 8) {
+        fields[count++] = field;
+        field = strtok_s(NULL, "\t\r\n", &context);
+    }
+    return count == 8 && field == NULL && strcmp(fields[0], "R") == 0 &&
+           (strcmp(fields[1], "f64") == 0 || strcmp(fields[1], "f32") == 0);
+}
+static int valid_end(const char *line, unsigned rows, unsigned ended) {
+    char *end = NULL;
+    unsigned long total = strtoul(line + 4, &end, 10);
+    return ended == 0 && total == rows && end != NULL && end != line + 4 &&
+           strspn(end, "\r\n") == strlen(end);
+}
 static unsigned replay(HMODULE library, const char *path) {
     FILE *input = fopen(path, "r");
     if (input == NULL) { (void)printf("XLL replay: missing results file %s\n", path); return 1; }
@@ -51,22 +68,12 @@ static unsigned replay(HMODULE library, const char *path) {
     unsigned ended = 0;
     while (fgets(line, sizeof(line), input) != NULL) {
         if (strncmp(line, "END ", 4) == 0) {
-            char *end = NULL;
-            unsigned long total = strtoul(line + 4, &end, 10);
-            if (ended != 0 || total != rows || end == NULL || strspn(end, "\r\n") != strlen(end)) { ++differences; }
+            if (valid_end(line, rows, ended) == 0) { ++differences; }
             ended = 1;
             continue;
         }
         char *fields[8] = {0};
-        char *context = NULL;
-        char *field = strtok_s(line, "\t\r\n", &context);
-        unsigned count = 0;
-        while (field != NULL && count < 8) {
-            fields[count++] = field;
-            field = strtok_s(NULL, "\t\r\n", &context);
-        }
-        if (ended != 0 || count != 8 || field != NULL || strcmp(fields[0], "R") != 0 ||
-            (strcmp(fields[1], "f64") != 0 && strcmp(fields[1], "f32") != 0)) { ++differences; continue; }
+        if (ended != 0 || parse_fields(line, fields) == 0) { ++differences; continue; }
         ++rows;
         if (strcmp(fields[1], "f32") == 0) { continue; }
         unsigned before = skipped;

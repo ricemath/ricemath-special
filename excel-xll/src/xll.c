@@ -76,10 +76,14 @@ int WINAPI xlAutoOpen(void) {
     XLOPER12 module = {0};
     if (excel12v(xlGetName, 0, NULL, &module) != xlretSuccess) { return 0; }
     int ok = module.xltype == xltypeStr;
-#define UDF(name, id, shape, help) \
-    if (ok != 0) { ok = register_udf(&module, "xll_" #name, "SPECIAL." #id, TYPE_##shape, NAMES_##shape, help); }
+    static const struct { const char *procedure, *name, *type, *names, *help; } rows[] = {
+#define UDF(name, id, shape, help) {"xll_" #name, "SPECIAL." #id, TYPE_##shape, NAMES_##shape, help},
 #include "udf_list.h"
 #undef UDF
+    };
+    for (size_t i = 0; i < sizeof(rows) / sizeof(rows[0]) && ok != 0; ++i) {
+        ok = register_udf(&module, rows[i].procedure, rows[i].name, rows[i].type, rows[i].names, rows[i].help);
+    }
     XLOPER12 *argument = &module;
     if (excel12v(xlFree, 1, &argument, NULL) != xlretSuccess) { ok = 0; }
     return ok;

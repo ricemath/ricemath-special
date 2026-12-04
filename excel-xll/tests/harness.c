@@ -16,10 +16,10 @@
 typedef XLOPER12 * (WINAPI *unary_udf)(double);
 typedef XLOPER12 * (WINAPI *binary_udf)(double, double);
 typedef XLOPER12 * (WINAPI *ternary_udf)(double, double, double);
-#define CALL_unary(name, a, out) rm_special_##name(a[0], out, NULL)
-#define CALL_binary(name, a, out) rm_special_##name(a[0], a[1], out, NULL)
-#define CALL_ternary(name, a, out) rm_special_##name(a[0], a[1], a[2], out, NULL)
-#define CALL_order(name, a, out) rm_special_##name((uint32_t)a[0], a[1], out, NULL)
+#define CALL_unary(name, a, out) rm_special_##name((a)[0], (out), NULL)
+#define CALL_binary(name, a, out) rm_special_##name((a)[0], (a)[1], (out), NULL)
+#define CALL_ternary(name, a, out) rm_special_##name((a)[0], (a)[1], (a)[2], (out), NULL)
+#define CALL_order(name, a, out) rm_special_##name((uint32_t)(a)[0], (a)[1], (out), NULL)
 #define UDF(name, id, shape, help) \
     static int32_t core_##name(const double *args, double *out) { return CALL_##shape(name, args, out); }
 #include "udf_list.h"
@@ -35,12 +35,12 @@ static struct {
     const char *name;
     const char *help;
     int32_t (*core)(const double *, double *);
-    unsigned arity;
     const char *type;
     const char *names;
+    unsigned arity;
     unsigned seen;
 } entries[] = {
-#define UDF(name, id, shape, help) {"xll_" #name, "SPECIAL." #id, help, core_##name, ARITY_##shape, TYPE_##shape, NAMES_##shape, 0},
+#define UDF(name, id, shape, help) {"xll_" #name, "SPECIAL." #id, help, core_##name, TYPE_##shape, NAMES_##shape, ARITY_##shape, 0},
 #include "udf_list.h"
 #undef UDF
 };
@@ -128,7 +128,7 @@ static void check_orders(HMODULE library) {
     for (size_t i = 0; i < sizeof(entries) / sizeof(entries[0]); ++i) {
         if (strcmp(entries[i].names, "n,x") != 0) { continue; }
         for (size_t j = 0; j < sizeof(invalid) / sizeof(invalid[0]); ++j) {
-            double args[] = {invalid[j], 0.5, 0.0};
+            const double args[] = {invalid[j], 0.5, 0.0};
             check_error(invoke(library, i, args));
         }
         double args[] = {0.0, 0.5, 0.0};
@@ -161,7 +161,7 @@ static void coverage(void) {
         if (found != 1) { (void)printf("XLL missing or duplicate row: rm_special_%s\n", required[i]); ++failures; }
     }
 }
-#include "replay.c"
+#include "replay.c" // NOLINT(bugprone-suspicious-include): The fixed gate compiles only harness.c.
 int main(int argc, char **argv) {
     if (argc < 3) { return 1; }
     WCHAR path[32768];
