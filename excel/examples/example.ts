@@ -16,7 +16,10 @@ const rows: [string, () => unknown][] = [
   ["=SPECIAL.ZETA(2)", (): number => zeta(2)],
   ["=SPECIAL.GAMMA(-3)", (): number => gamma(-3)],
   // Exercise the same Excel error adapter with a deliberately malformed engine call.
-  ["Engine bad call (diagnostic)", (): unknown => call(() => special.f64.call("gamma", []))],
+  [
+    "Engine bad call (diagnostic)",
+    (): unknown => call((): Float64Array => special.f64.call("gamma", [])),
+  ],
 ];
 
 console.log("Formula / diagnostic | Cell value (12 significant digits)");

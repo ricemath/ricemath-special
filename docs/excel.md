@@ -179,11 +179,52 @@ Text after each error cell is the message available for hover display.
 <!-- expected output of excel/examples/example.ts -->
 
 ```text
-EXAMPLE_OUTPUT
+Formula / diagnostic | Cell value (12 significant digits)
+=SPECIAL.GAMMA(4.5) | 11.6317283966
+=SPECIAL.ERF(0.5) | 0.520499877813
+=SPECIAL.GAMMA_P(2.5,1.5) | 0.300014164121
+=SPECIAL.BETA_INC(2.5,3.5,0.4) | 0.486904191526
+=SPECIAL.ZETA(2) | 1.64493406685
+=SPECIAL.GAMMA(-3) | #NUM!: no_value (code 2): the argument is a pole of the function
+Engine bad call (diagnostic) | #VALUE!: bad_call (code 100): wrong argument count
 ```
 
 The complete example source is:
 
 ```ts
-EXAMPLE_SOURCE
+import { readFileSync } from "node:fs";
+import { load } from "../../wasm/js/special.js";
+import { call, setEngine } from "../src/engine.ts";
+import { beta_inc, erf, gamma, gamma_p, zeta } from "../src/functions.ts";
+
+const path = process.argv[2];
+if (!path) throw new Error("Usage: node excel/examples/example.ts module.wasm");
+const special = await load(readFileSync(path));
+setEngine(special);
+
+const rows: [string, () => unknown][] = [
+  ["=SPECIAL.GAMMA(4.5)", (): number => gamma(4.5)],
+  ["=SPECIAL.ERF(0.5)", (): number => erf(0.5)],
+  ["=SPECIAL.GAMMA_P(2.5,1.5)", (): number => gamma_p(2.5, 1.5)],
+  ["=SPECIAL.BETA_INC(2.5,3.5,0.4)", (): number => beta_inc(2.5, 3.5, 0.4)],
+  ["=SPECIAL.ZETA(2)", (): number => zeta(2)],
+  ["=SPECIAL.GAMMA(-3)", (): number => gamma(-3)],
+  // Exercise the same Excel error adapter with a deliberately malformed engine call.
+  [
+    "Engine bad call (diagnostic)",
+    (): unknown => call((): Float64Array => special.f64.call("gamma", [])),
+  ],
+];
+
+console.log("Formula / diagnostic | Cell value (12 significant digits)");
+for (const [formula, evaluate] of rows) {
+  try {
+    const value = evaluate();
+    if (typeof value !== "number") throw new Error("Expected a scalar result");
+    console.log(`${formula} | ${value.toPrecision(12)}`);
+  } catch (error: unknown) {
+    if (!(error instanceof Error) || !["#NUM!", "#VALUE!"].includes(error.name)) throw error;
+    console.log(`${formula} | ${error.name}: ${error.message}`);
+  }
+}
 ```
