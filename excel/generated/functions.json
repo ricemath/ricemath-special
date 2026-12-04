@@ -1,0 +1,914 @@
+{
+  "functions": [
+    {
+      "id": "ERF",
+      "name": "ERF",
+      "description": "Computes the error function.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ERFC",
+      "name": "ERFC",
+      "description": "Computes the complementary error function.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ERFCX",
+      "name": "ERFCX",
+      "description": "Computes the scaled complementary error function exp(x²) erfc(x).",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number; negative inputs can overflow.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DAWSON",
+      "name": "DAWSON",
+      "description": "Computes the Dawson integral.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ERFI",
+      "name": "ERFI",
+      "description": "Computes the imaginary error function.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LN_ERFC",
+      "name": "LN_ERFC",
+      "description": "Computes the natural logarithm of the complementary error function.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number; positive infinity gives no value.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NORMAL_CDF",
+      "name": "NORMAL_CDF",
+      "description": "Computes the standard normal cumulative probability.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LN_NORMAL_CDF",
+      "name": "LN_NORMAL_CDF",
+      "description": "Computes the natural logarithm of the standard normal cumulative probability.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ERF_INV",
+      "name": "ERF_INV",
+      "description": "Computes the inverse error function.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Dimensionless finite probability in [-1, 1]; endpoints give no value.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ERFC_INV",
+      "name": "ERFC_INV",
+      "description": "Computes the inverse complementary error function.",
+      "parameters": [
+        {
+          "name": "q",
+          "description": "Dimensionless finite probability in [0, 2]; endpoints give no value.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NORMAL_QUANTILE",
+      "name": "NORMAL_QUANTILE",
+      "description": "Computes the standard normal quantile.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Dimensionless finite probability in [0, 1]; endpoints give no value.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NORMAL_QUANTILE_UPPER",
+      "name": "NORMAL_QUANTILE_UPPER",
+      "description": "Computes the standard normal upper-tail quantile.",
+      "parameters": [
+        {
+          "name": "q",
+          "description": "Dimensionless finite probability in [0, 1]; endpoints give no value.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LN_NORMAL_QUANTILE",
+      "name": "LN_NORMAL_QUANTILE",
+      "description": "Computes the standard normal quantile from a log probability.",
+      "parameters": [
+        {
+          "name": "ln_p",
+          "description": "Dimensionless finite natural log probability <= 0; zero gives no value.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GAMMA",
+      "name": "GAMMA",
+      "description": "Computes the gamma function.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number excluding zero and negative integers.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LN_GAMMA",
+      "name": "LN_GAMMA",
+      "description": "Computes the natural logarithm of the absolute gamma function.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number excluding zero and negative integers.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GAMMA_SIGN",
+      "name": "GAMMA_SIGN",
+      "description": "Computes the sign of the gamma function.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number excluding zero and negative integers.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BETA",
+      "name": "BETA",
+      "description": "Computes the beta function.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Dimensionless finite shape > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Dimensionless finite shape > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LN_BETA",
+      "name": "LN_BETA",
+      "description": "Computes the natural logarithm of the beta function.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Dimensionless finite shape > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Dimensionless finite shape > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GAMMA_RATIO",
+      "name": "GAMMA_RATIO",
+      "description": "Computes Gamma(a) divided by Gamma(b).",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Dimensionless finite real number > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Dimensionless finite real number > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "POCHHAMMER",
+      "name": "POCHHAMMER",
+      "description": "Computes the rising factorial.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Dimensionless finite real increment >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BINOMIAL",
+      "name": "BINOMIAL",
+      "description": "Computes the real binomial coefficient.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Dimensionless finite real number > -1; n - k > -1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Dimensionless finite real number > -1; n - k > -1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LN_BINOMIAL",
+      "name": "LN_BINOMIAL",
+      "description": "Computes the natural logarithm of the real binomial coefficient.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Dimensionless finite real number > -1; n - k > -1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Dimensionless finite real number > -1; n - k > -1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LN_POCHHAMMER",
+      "name": "LN_POCHHAMMER",
+      "description": "Computes the natural logarithm of the rising factorial.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Dimensionless finite real increment >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BETA_INC",
+      "name": "BETA_INC",
+      "description": "Computes the regularized incomplete beta cumulative probability.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Dimensionless finite shape > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Dimensionless finite shape > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless finite coordinate in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BETA_INC_C",
+      "name": "BETA_INC_C",
+      "description": "Computes the regularized incomplete beta upper tail.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Dimensionless finite shape > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Dimensionless finite shape > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless finite coordinate in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "STUDENT_T_CDF",
+      "name": "STUDENT_T_CDF",
+      "description": "Computes the Student t cumulative probability.",
+      "parameters": [
+        {
+          "name": "df",
+          "description": "Dimensionless finite degrees of freedom > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Dimensionless finite real coordinate.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "F_CDF",
+      "name": "F_CDF",
+      "description": "Computes the F distribution cumulative probability.",
+      "parameters": [
+        {
+          "name": "d1",
+          "description": "Dimensionless finite numerator degrees > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d2",
+          "description": "Dimensionless finite denominator degrees > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless finite coordinate >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "F_SF",
+      "name": "F_SF",
+      "description": "Computes the F distribution survival probability.",
+      "parameters": [
+        {
+          "name": "d1",
+          "description": "Dimensionless finite numerator degrees > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d2",
+          "description": "Dimensionless finite denominator degrees > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless finite coordinate >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BINOMIAL_CDF",
+      "name": "BINOMIAL_CDF",
+      "description": "Computes the binomial cumulative probability.",
+      "parameters": [
+        {
+          "name": "k",
+          "description": "Dimensionless finite whole threshold.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Dimensionless finite whole trial count >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Dimensionless finite probability in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BETA_INC_INV",
+      "name": "BETA_INC_INV",
+      "description": "Computes the inverse regularized incomplete beta.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Dimensionless finite shape > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Dimensionless finite shape > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Dimensionless finite probability in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "EXPINT_EN",
+      "name": "EXPINT_EN",
+      "description": "Computes the exponential integral of integer order.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Dimensionless whole order in [0, 1000].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless finite coordinate >= 0; zero is a pole for n <= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "EXPINT_E1",
+      "name": "EXPINT_E1",
+      "description": "Computes the exponential integral of order one.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite coordinate >= 0; zero is a pole.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GAMMA_P",
+      "name": "GAMMA_P",
+      "description": "Computes the regularized lower incomplete gamma probability.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Dimensionless finite shape > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless finite coordinate >= 0; negative zero is invalid.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GAMMA_Q",
+      "name": "GAMMA_Q",
+      "description": "Computes the regularized upper incomplete gamma probability.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Dimensionless finite shape > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless finite coordinate >= 0; negative zero is invalid.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GAMMA_P_INV",
+      "name": "GAMMA_P_INV",
+      "description": "Computes the inverse lower incomplete gamma probability.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Dimensionless finite shape > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Dimensionless finite probability in [0, 1]; one gives no value.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GAMMA_Q_INV",
+      "name": "GAMMA_Q_INV",
+      "description": "Computes the inverse upper incomplete gamma probability.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Dimensionless finite shape > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q",
+          "description": "Dimensionless finite probability in [0, 1]; zero gives no value.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DIGAMMA",
+      "name": "DIGAMMA",
+      "description": "Computes the logarithmic derivative of gamma.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real coordinate excluding zero and negative integers.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TRIGAMMA",
+      "name": "TRIGAMMA",
+      "description": "Computes the derivative of digamma.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real coordinate excluding zero and negative integers.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "POLYGAMMA",
+      "name": "POLYGAMMA",
+      "description": "Computes the order n derivative of digamma.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Dimensionless whole order in [0, 64].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless finite coordinate; x > 0 for n >= 2; no poles.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HURWITZ_ZETA",
+      "name": "HURWITZ_ZETA",
+      "description": "Computes the Hurwitz zeta function.",
+      "parameters": [
+        {
+          "name": "s",
+          "description": "Dimensionless finite exponent > 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q",
+          "description": "Dimensionless finite shift > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ZETA",
+      "name": "ZETA",
+      "description": "Computes the Riemann zeta function.",
+      "parameters": [
+        {
+          "name": "s",
+          "description": "Dimensionless finite real exponent; one is a pole.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ZETAC",
+      "name": "ZETAC",
+      "description": "Computes the Riemann zeta function minus one.",
+      "parameters": [
+        {
+          "name": "s",
+          "description": "Dimensionless finite real exponent; one is a pole.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DILOG",
+      "name": "DILOG",
+      "description": "Computes the real dilogarithm.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite coordinate <= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DIRICHLET_ETA",
+      "name": "DIRICHLET_ETA",
+      "description": "Computes the Dirichlet eta function.",
+      "parameters": [
+        {
+          "name": "s",
+          "description": "Dimensionless finite real exponent.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    }
+  ]
+}
