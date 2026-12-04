@@ -1,0 +1,90 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+
+const documentUrl = new URL("../../docs/excel.md", import.meta.url);
+const marker = "<!-- expected output of excel/examples/example.ts -->";
+
+function block(document: string, language: string, after = ""): string {
+  const start = document.indexOf(after);
+  assert.ok(start >= 0, `Missing marker: ${after}`);
+  const match = new RegExp("```" + language + "\\n([\\s\\S]*?)```", "u").exec(
+    document.slice(start + after.length),
+  );
+  assert.ok(match, `Missing ${language} block`);
+  assert.ok(match[1]);
+  return match[1];
+}
+
+function equalLines(actual: string, expected: string): void {
+  const lines = actual.split("\n");
+  const wanted = expected.split("\n");
+  for (let index = 0; index < Math.max(lines.length, wanted.length); index++) {
+    assert.equal(lines[index], wanted[index], `Example output line ${String(index + 1)}`);
+  }
+}
+
+await test("Given the Excel document, when the example runs, then every output line matches", (): void => {
+  const document = readFileSync(documentUrl, "utf8");
+  const path = process.env.RICEMATH_SPECIAL_WASM;
+  assert.ok(path, "RICEMATH_SPECIAL_WASM must name the built module");
+  const result = spawnSync(
+    process.execPath,
+    [
+      "--experimental-strip-types",
+      fileURLToPath(new URL("../examples/example.ts", import.meta.url)),
+      path,
+    ],
+    { encoding: "utf8", timeout: 10000 },
+  );
+  assert.equal(result.status, 0, result.stderr);
+  equalLines(result.stdout, block(document, "text", marker));
+});
+
+await test("Given a changed output line, when compared, then the failure names that line", (): void => {
+  const expected = block(readFileSync(documentUrl, "utf8"), "text", marker);
+  const lines = expected.split("\n");
+  lines[2] = "changed result";
+  assert.throws((): void => {
+    equalLines(lines.join("\n"), expected);
+  }, /Example output line 3/u);
+  assert.throws((): void => {
+    equalLines(expected + "extra\n", expected);
+  }, /Example output line/u);
+});
+
+await test("Given the example source, when documented, then the TypeScript block is identical", (): void => {
+  assert.equal(
+    block(readFileSync(documentUrl, "utf8"), "ts", marker),
+    readFileSync(new URL("../examples/example.ts", import.meta.url), "utf8"),
+  );
+});
+
+await test("Given function metadata, when documented, then every Excel name has a table row", (): void => {
+  const document = readFileSync(documentUrl, "utf8");
+  const metadata = JSON.parse(
+    readFileSync(new URL("../generated/functions.json", import.meta.url), "utf8"),
+  ) as { functions: { id: string; name: string }[] };
+  for (const { id, name } of metadata.functions) {
+    assert.ok(document.includes(`| \`SPECIAL.${name}\` |`), `Missing function ${id}`);
+  }
+});
+
+await test("Given the user document, when read, then required sections and owner steps are present", (): void => {
+  const document = readFileSync(documentUrl, "utf8");
+  for (const heading of [
+    "Status",
+    "Functions",
+    "Errors",
+    "How it works",
+    "Build and sideload",
+    "Lint and tests",
+    "Example",
+  ])
+    assert.ok(document.includes(`## ${heading}\n`), `Missing section: ${heading}`);
+  assert.match(document, /Owner steps/u);
+  assert.match(document, /not run by the gate/u);
+  assert.doesNotMatch(document, /TODO/u);
+});
