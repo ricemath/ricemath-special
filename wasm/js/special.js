@@ -43,7 +43,9 @@ export class SpecialError extends Error {
  * }} Abi
  * @typedef {'beta'|'betaInc'|'betaIncInv'|'dawson'|'digamma'|'erf'|'erfInv'|
  *   'erfc'|'erfcInv'|'erfcx'|'gamma'|'gammaP'|'gammaPInv'|'gammaQ'|'gammaQInv'|
- *   'gammaRatio'|'gammaSign'|'lnBeta'|'lnGamma'|'pochhammer'|'trigamma'} Member
+ *   'erfi'|'lnErfc'|'normalCdf'|'lnNormalCdf'|'normalQuantile'|'normalQuantileUpper'|
+ *   'lnNormalQuantile'|'binomial'|'lnBinomial'|'lnPochhammer'|'gammaRatio'|'gammaSign'|
+ *   'lnBeta'|'lnGamma'|'pochhammer'|'trigamma'} Member
  * @typedef {Record<Member, (...args: number[]) => number> & {
  *   call: (name: string, args: number[]) => Float64Array
  * }} Functions
@@ -51,6 +53,16 @@ export class SpecialError extends Error {
 
 /** @type {ReadonlyArray<readonly [Member, string, number]>} */
 const methods = [
+  ["erfi", "erfi", 1],
+  ["lnErfc", "ln_erfc", 1],
+  ["normalCdf", "normal_cdf", 1],
+  ["lnNormalCdf", "ln_normal_cdf", 1],
+  ["normalQuantile", "normal_quantile", 1],
+  ["normalQuantileUpper", "normal_quantile_upper", 1],
+  ["lnNormalQuantile", "ln_normal_quantile", 1],
+  ["binomial", "binomial", 2],
+  ["lnBinomial", "ln_binomial", 2],
+  ["lnPochhammer", "ln_pochhammer", 2],
   ["beta", "beta", 2],
   ["betaInc", "beta_inc", 3],
   ["betaIncInv", "beta_inc_inv", 3],
