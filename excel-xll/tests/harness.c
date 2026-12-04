@@ -57,7 +57,7 @@ __declspec(dllexport) int WINAPI MdCallBack12(int function, int count, XLOPER12 
 static void exercise(HMODULE library) {
 #define UDF(name, id, shape, help) \
     { \
-        unary_udf function = (unary_udf)(void *)GetProcAddress(library, "xll_" #name); \
+        unary_udf function = (unary_udf)(void (*)(void))GetProcAddress(library, "xll_" #name); \
         check(function != NULL); \
         if (function != NULL) { \
             double expected = 0.0; \
@@ -78,11 +78,13 @@ static void exercise(HMODULE library) {
 }
 int main(int argc, char **argv) {
     if (argc < 2) { return 1; }
-    HMODULE library = LoadLibraryA(argv[1]);
+    WCHAR path[32768];
+    if (MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 32768) == 0) { return 1; }
+    HMODULE library = LoadLibraryW(path);
     if (library == NULL) { (void)puts("XLL load failed"); return 1; }
-    auto_fn open_addin = (auto_fn)(void *)GetProcAddress(library, "xlAutoOpen");
-    auto_fn close_addin = (auto_fn)(void *)GetProcAddress(library, "xlAutoClose");
-    info_fn info = (info_fn)(void *)GetProcAddress(library, "xlAddInManagerInfo12");
+    auto_fn open_addin = (auto_fn)(void (*)(void))GetProcAddress(library, "xlAutoOpen");
+    auto_fn close_addin = (auto_fn)(void (*)(void))GetProcAddress(library, "xlAutoClose");
+    info_fn info = (info_fn)(void (*)(void))GetProcAddress(library, "xlAddInManagerInfo12");
     check(open_addin != NULL && close_addin != NULL && info != NULL);
     if (open_addin != NULL) {
         check(open_addin() == 1 && registrations == 4 && frees == 1);
