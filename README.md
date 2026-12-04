@@ -118,6 +118,7 @@ See [docs/python.md](docs/python.md).
 The Perl module `Math::RiceMath::Special` in `perl/` binds the C library with FFI::Platypus and is not on CPAN; see [docs/perl.md](docs/perl.md).
 
 - MATLAB/Octave functions in `ricemath.special` bind the C library; see [docs/matlab.md](docs/matlab.md).
+- [Excel XLL](docs/excel-xll.md)
 
 ## Citations and licence
 
