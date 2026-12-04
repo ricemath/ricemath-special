@@ -34,7 +34,7 @@ if (process.argv[2] === '--check-workflows') {
     try { run(folder); } finally { rmSync(folder, { recursive: true, force: true }); }
   }
 
-  function gateCase({ missingTool, missingTarget, rustupFails, missingModule, missingComponent } = {}) {
+  function gateCase({ missingTool, missingTarget, rustupFails, missingModule, missingComponent, ready = false } = {}) {
     sandbox((folder) => {
       const bin = join(folder, 'bin');
       mkdirSync(bin);
@@ -63,6 +63,12 @@ exit 73
         encoding: 'utf8', timeout: 5000,
       });
       const output = result.stdout + result.stderr;
+      if (ready) {
+        assert.equal(result.status, 73, output);
+        assert.match(output, /unexpected cargo invocation/);
+        assert.doesNotMatch(output, /SKIPPED|GATE GREEN|gate: ERROR:/);
+        return;
+      }
       assert.equal(result.status, 1, output);
       const message = missingTool ? `required tool ${missingTool} is not installed` :
         rustupFails ? 'cannot list installed Rust targets' :
@@ -74,6 +80,8 @@ exit 73
     });
   }
 
+  test('all prerequisites reach the build checks', () => gateCase({ ready: true }));
+
   for (const missingTool of tools) test(`missing tool: ${missingTool}`, () => gateCase({ missingTool }));
   for (const missingTarget of targets) test(`missing target: ${missingTarget}`, () => gateCase({ missingTarget }));
   test('rustup cannot list targets', () => gateCase({ rustupFails: true }));
@@ -83,6 +91,27 @@ exit 73
   for (const missingComponent of ['fmt', 'clippy']) {
     test(`missing component: ${missingComponent}`, () => gateCase({ missingComponent }));
   }
+  test('gate and setup have valid shell syntax', () => {
+    for (const name of ['tools/gate.sh', '.github/workflows/gate-setup.sh']) {
+      const result = spawnSync('/bin/bash', ['-n', join(root, name)], { encoding: 'utf8', timeout: 5000 });
+      assert.equal(result.status, 0, result.stderr);
+    }
+  });
+  test('only repository-presence guards can skip a gate check', () => {
+    const gate = readFileSync(join(root, 'tools/gate.sh'), 'utf8');
+    const skips = gate.split('\n').filter((line) => line.includes('SKIPPED:'));
+    assert.equal(skips.length, 5);
+    for (const line of skips) {
+      assert.match(line, /SKIPPED: (no C files|no JavaScript files|excel\/(tools\/addin\.mjs|manifest\.xml) is not present)/);
+    }
+    assert.doesNotMatch(gate, /\bhave(?:_go)?\b|xll_ready|if .*command -v|if .*rustup target/);
+  });
+  test('release CI sets up and tests prerequisites before running the plain gate', () => {
+    const workflow = readFileSync(join(here, 'release-ci.yml'), 'utf8');
+    const gateJob = workflow.slice(workflow.indexOf('  gate:'), workflow.indexOf('  native:'));
+    assert.match(gateJob, /run: bash \.github\/workflows\/gate-setup\.sh[\s\S]*run: node --test \.github\/workflows\/gate-prerequisites\.mjs[\s\S]*run: nice -n 10 tools\/gate\.sh\n/);
+    assert.equal(checkWorkflows(here), 0);
+  });
   for (const [name, contents, status] of [
     ['unpinned action', '      - uses: actions/checkout@v4\n', 1],
     ['pinned action', '      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2\n', 0],
