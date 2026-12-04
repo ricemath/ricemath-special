@@ -18,3 +18,4 @@ Go lint now passes with target-local caches; full gate is running race-detector 
 - 2026-12-04T14:29:39Z launcher: no commit for 60 s; 518 s elapsed. Files changed so far: README.md, docs/excel-xll.md, docs/worker-notes/demand-82442caa73cc4dc88dc4ab50d0907d7c.md, excel-xll/tests/docs.c, excel-xll/tests/harness.c.
 Gate passed Go cross-builds, all 778 Perl tests, MATLAB lint and 8055 MATLAB fixture rows with zero differences. Excel checks and final XLL checks remain.
 XLL gcc and clang-tidy pass. Cppcheck flagged the compact comparison/error-report expression as always false on its reporting branch; replaced it with an explicit branch and will rerun the gate.
+Cppcheck now passes after the explicit branch. Repeated full gate passes the cached core and binding checks and is approaching Excel/XLL again; no additional changes made.
