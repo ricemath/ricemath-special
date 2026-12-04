@@ -3,3 +3,4 @@ Will preserve the authorized behavior and reduce MATLAB/package files to at most
 Will run focused Octave tests and the declared project gate, then record the results.
 Removed eight redundant comment lines from the package builder and tests, preserving all executable code and assertions; checking focused Octave tests and MATLAB lint before the full gate.
 Focused test_docs/test_pkg passed, including changed-output rejection and isolated install/load/uninstall. All three MISS_HIT checks passed; the full gate is running with no failure so far.
+The full gate stopped at Go staticcheck because its default cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME in a temporary writable directory.
