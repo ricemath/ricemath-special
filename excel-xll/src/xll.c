@@ -1,6 +1,5 @@
 #include "xll_abi.h"
 #include <minwindef.h>
-#include <winnt.h>
 #include <libloaderapi.h>
 #include <winnls.h>
 #include <stringapiset.h>
