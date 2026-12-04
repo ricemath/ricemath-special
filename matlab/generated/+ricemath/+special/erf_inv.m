@@ -1,4 +1,4 @@
-function y = erf_inv(p)
+function [y, err] = erf_inv(p)
 %ERF_INV Special function erf_inv (group: inverse error function), element by element.
 %   Y = ricemath.special.erf_inv(p) calls the ricemath special C library.
 %
@@ -7,6 +7,7 @@ function y = erf_inv(p)
 %
 %   Outputs:
 %     y  array of the input shape; double, or single when any input is single.
+%     err  empty on success; C status and detail on failure (y is empty).
 %
 %   Errors:
 %     ricemath:special:<kind name>  with the error detail text of the C library
@@ -14,5 +15,5 @@ function y = erf_inv(p)
 %
 % Copyright (c) 2026 Kevin J. Rice
 
-    y = ricemath_special_call('erf_inv', p);
+    [y, err] = ricemath_special_call('erf_inv', nargout, p);
 end

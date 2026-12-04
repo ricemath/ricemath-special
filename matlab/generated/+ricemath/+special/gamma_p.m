@@ -1,4 +1,4 @@
-function y = gamma_p(a, x)
+function [y, err] = gamma_p(a, x)
 %GAMMA_P Special function gamma_p (group: incomplete gamma), element by element.
 %   Y = ricemath.special.gamma_p(a, x) calls the ricemath special C library.
 %
@@ -8,6 +8,7 @@ function y = gamma_p(a, x)
 %
 %   Outputs:
 %     y  array of the input shape; double, or single when any input is single.
+%     err  empty on success; C status and detail on failure (y is empty).
 %
 %   Errors:
 %     ricemath:special:<kind name>  with the error detail text of the C library
@@ -15,5 +16,5 @@ function y = gamma_p(a, x)
 %
 % Copyright (c) 2026 Kevin J. Rice
 
-    y = ricemath_special_call('gamma_p', a, x);
+    [y, err] = ricemath_special_call('gamma_p', nargout, a, x);
 end

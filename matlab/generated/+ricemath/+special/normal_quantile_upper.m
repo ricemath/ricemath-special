@@ -1,4 +1,4 @@
-function y = normal_quantile_upper(q)
+function [y, err] = normal_quantile_upper(q)
 %NORMAL_QUANTILE_UPPER Special function normal_quantile_upper (group: inverse incomplete beta), element by element.
 %   Y = ricemath.special.normal_quantile_upper(q) calls the ricemath special C library.
 %
@@ -7,6 +7,7 @@ function y = normal_quantile_upper(q)
 %
 %   Outputs:
 %     y  array of the input shape; double, or single when any input is single.
+%     err  empty on success; C status and detail on failure (y is empty).
 %
 %   Errors:
 %     ricemath:special:<kind name>  with the error detail text of the C library
@@ -14,5 +15,5 @@ function y = normal_quantile_upper(q)
 %
 % Copyright (c) 2026 Kevin J. Rice
 
-    y = ricemath_special_call('normal_quantile_upper', q);
+    [y, err] = ricemath_special_call('normal_quantile_upper', nargout, q);
 end
