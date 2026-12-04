@@ -95,7 +95,7 @@ int main(int argc, char **argv) {
     WCHAR path[32768];
     if (MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 32768) == 0) { return 1; }
     HMODULE library = LoadLibraryW(path);
-    if (library == NULL) { (void)puts("XLL load failed"); return 1; }
+    if (library == NULL) { (void)printf("XLL load failed (Windows error %lu)\n", (unsigned long)GetLastError()); return 1; }
     auto_fn open_addin = (auto_fn)(void (*)(void))GetProcAddress(library, "xlAutoOpen");
     auto_fn close_addin = (auto_fn)(void (*)(void))GetProcAddress(library, "xlAutoClose");
     info_fn info = (info_fn)(void (*)(void))GetProcAddress(library, "xlAddInManagerInfo12");
