@@ -36,9 +36,11 @@ static struct {
     const char *help;
     int32_t (*core)(const double *, double *);
     unsigned arity;
+    const char *type;
+    const char *names;
     unsigned seen;
 } entries[] = {
-#define UDF(name, id, shape, help) {"xll_" #name, "SPECIAL." #id, help, core_##name, ARITY_##shape, 0},
+#define UDF(name, id, shape, help) {"xll_" #name, "SPECIAL." #id, help, core_##name, ARITY_##shape, TYPE_##shape, NAMES_##shape, 0},
 #include "udf_list.h"
 #undef UDF
 };
@@ -68,17 +70,18 @@ __declspec(dllexport) int WINAPI MdCallBack12(int function, int count, XLOPER12 
     }
     if (function == xlFree) { check(count == 1); ++frees; return xlretSuccess; }
     if (function == xlCoerce && count == 1) { *result = *args[0]; return xlretSuccess; }
-    if (function != xlfRegister || count != 11) { ++failures; return 1; }
+    if (function != xlfRegister || count < 11 || count > 13) { ++failures; return 1; }
     unsigned matched = 0;
     for (size_t i = 0; i < sizeof(entries) / sizeof(entries[0]); ++i) {
         if (equals(args[1], entries[i].procedure) == 0) { continue; }
         ++entries[i].seen;
         ++matched;
-        check(equals(args[0], "test.xll") && equals(args[2], "QB$") &&
-              equals(args[3], entries[i].name) && equals(args[4], "x") &&
+        check(equals(args[0], "test.xll") && equals(args[2], entries[i].type) &&
+              equals(args[3], entries[i].name) && equals(args[4], entries[i].names) &&
               args[5]->xltype == xltypeNum && args[5]->val.num == 1.0 &&
               equals(args[6], "ricemath special") && equals(args[9], entries[i].help) &&
-              equals(args[10], "Dimensionless finite real number."));
+              equals(args[10], "Dimensionless finite real number; order n must be an unsigned 32-bit integer."));
+        check(count == 10 + (int)entries[i].arity);
     }
     check(matched == 1);
     ++registrations;
@@ -120,6 +123,24 @@ static void exercise(HMODULE library, size_t index) {
     args[0] = INFINITY;
     check_error(invoke(library, index, args));
 }
+static void check_orders(HMODULE library) {
+    const double invalid[] = {-1.0, 0.5, 4294967296.0, NAN, INFINITY, -INFINITY};
+    for (size_t i = 0; i < sizeof(entries) / sizeof(entries[0]); ++i) {
+        if (strcmp(entries[i].names, "n,x") != 0) { continue; }
+        for (size_t j = 0; j < sizeof(invalid) / sizeof(invalid[0]); ++j) {
+            double args[] = {invalid[j], 0.5};
+            check_error(invoke(library, i, args));
+        }
+        double args[] = {0.0, 0.5};
+        check(invoke(library, i, args)->xltype == xltypeNum);
+        args[0] = 4294967295.0;
+        double expected = 0.0;
+        int32_t code = entries[i].core(args, &expected);
+        const XLOPER12 *actual = invoke(library, i, args);
+        check(code == 0 ? actual->xltype == xltypeNum && actual->val.num == expected :
+              actual->xltype == xltypeErr);
+    }
+}
 static void coverage(void) {
     /* Independent inventory of the scalar f64 exports in the C header. */
     static const char *const required[] = {
@@ -160,6 +181,7 @@ int main(int argc, char **argv) {
         reject_registration = 1;
         check(open_addin() == 0 && frees == 2);
     }
+    check_orders(library);
     failures += replay(library, argv[2]);
     if (info != NULL) {
         XLOPER12 action = {.val.num = 1.0, .xltype = xltypeNum};

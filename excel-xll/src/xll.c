@@ -6,6 +6,7 @@
 #include "ricemath_special.h"
 #include <stddef.h>
 #include <stdint.h>
+#include <string.h>
 
 static excel_callback excel12v;
 static _Thread_local XLOPER12 result;
@@ -16,31 +17,57 @@ static XLOPER12 text(const char *source, XCHAR *buffer) {
     XLOPER12 value = {.val.str = buffer, .xltype = xltypeStr};
     return value;
 }
-static XLOPER12 *unary(int32_t (*function)(double, double *, rm_special_error_detail *), double x) {
-    double value = 0.0;
-    int32_t kind = rm_special_error_kind(function(x, &value, NULL));
+static XLOPER12 *finish(int32_t code, double value) {
+    int32_t kind = rm_special_error_kind(code);
     result.xltype = kind == 0 ? xltypeNum : xltypeErr;
     if (kind == 0) { result.val.num = value; }
     else { result.val.err = kind == RM_SPECIAL_INVALID_INPUT || kind == RM_SPECIAL_NO_VALUE ? xlerrNum : xlerrValue; }
     return &result;
 }
+static XLOPER12 *unary(int32_t (*function)(double, double *, rm_special_error_detail *), double a) {
+    double value = 0.0;
+    int32_t code = function(a, &value, NULL);
+    return finish(code, value);
+}
+static XLOPER12 *binary(int32_t (*function)(double, double, double *, rm_special_error_detail *), double a, double b) {
+    double value = 0.0;
+    int32_t code = function(a, b, &value, NULL);
+    return finish(code, value);
+}
+static XLOPER12 *ternary(int32_t (*function)(double, double, double, double *, rm_special_error_detail *),
+                         double a, double b, double c) {
+    double value = 0.0;
+    int32_t code = function(a, b, c, &value, NULL);
+    return finish(code, value);
+}
+static XLOPER12 *order(int32_t (*function)(uint32_t, double, double *, rm_special_error_detail *), double n, double x) {
+    if (!(n >= 0.0 && n <= (double)UINT32_MAX) || n != (double)(uint32_t)n) {
+        return finish(RM_SPECIAL_INVALID_INPUT, 0.0);
+    }
+    double value = 0.0;
+    int32_t code = function((uint32_t)n, x, &value, NULL);
+    return finish(code, value);
+}
 #define UDF(name, id, shape, help) \
-    xll_result WINAPI xll_##name(double x) { return shape(rm_special_##name, x); }
+    xll_result WINAPI xll_##name(PARAMS_##shape) { return shape(rm_special_##name, PASS_##shape); }
 #include "udf_list.h"
 #undef UDF
-static int register_udf(XLOPER12 *module, const char *procedure, const char *name, const char *help) {
-    XCHAR buffers[10][256] = {{0}};
-    const char *strings[] = {procedure, "QB$", name, "x", "", "ricemath special", "", "", help,
-                            "Dimensionless finite real number."};
-    XLOPER12 values[10];
-    XLOPER12 *arguments[11] = {module};
-    for (size_t i = 0; i < 10; ++i) {
+static int register_udf(XLOPER12 *module, const char *procedure, const char *name,
+                        const char *type, const char *names, const char *help) {
+    XCHAR buffers[12][256] = {{0}};
+    const char *strings[] = {procedure, type, name, names, "", "ricemath special", "", "", help,
+                            "Dimensionless finite real number; order n must be an unsigned 32-bit integer.",
+                            "Dimensionless finite real number.", "Dimensionless finite real number."};
+    XLOPER12 values[12];
+    XLOPER12 *arguments[13] = {module};
+    size_t count = 7 + strlen(type);
+    for (size_t i = 0; i < count; ++i) {
         values[i] = text(strings[i], buffers[i]);
         if (i == 4) { values[i].xltype = xltypeNum; values[i].val.num = 1.0; }
         arguments[i + 1] = &values[i];
     }
     XLOPER12 registration = {0};
-    return excel12v(xlfRegister, 11, arguments, &registration) == xlretSuccess &&
+    return excel12v(xlfRegister, (int)(count + 1), arguments, &registration) == xlretSuccess &&
            registration.xltype == xltypeNum;
 }
 int WINAPI xlAutoOpen(void) {
@@ -50,7 +77,7 @@ int WINAPI xlAutoOpen(void) {
     if (excel12v(xlGetName, 0, NULL, &module) != xlretSuccess) { return 0; }
     int ok = module.xltype == xltypeStr;
 #define UDF(name, id, shape, help) \
-    if (ok != 0) { ok = register_udf(&module, "xll_" #name, "SPECIAL." #id, help); }
+    if (ok != 0) { ok = register_udf(&module, "xll_" #name, "SPECIAL." #id, TYPE_##shape, NAMES_##shape, help); }
 #include "udf_list.h"
 #undef UDF
     XLOPER12 *argument = &module;
