@@ -8,3 +8,4 @@ The gate has passed fixture/spec integrity, rustfmt, clippy and the baseline lin
 C, JavaScript, Python and shell lint checks passed; the gate is compiling and running the Rust suites. No further source changes are needed so far.
 - 2026-12-04T16:01:01Z launcher: no commit for 60 s; 246 s elapsed. Files changed so far: docs/worker-notes/demand-fa80a85df37b4d3ba25f0f4bc7bff194.md, excel-xll/tests/docs.c.
 Full gate continues through the project validation suites; no additional source edits. Waiting for final Excel and XLL lint/runtime results.
+Gate passed Rust/no_std, C smoke, WebAssembly replay (8055 equal-bit rows), and 66 Python tests, then staticcheck failed writing its default cache on the read-only filesystem. Rerun with XDG_CACHE_HOME inside target/; this changes only the command environment.
