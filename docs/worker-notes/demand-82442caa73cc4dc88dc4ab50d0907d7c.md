@@ -16,3 +16,4 @@ Full gate reached Go lint, then staticcheck attempted to write its read-only hom
 Retry uses only environment overrides for writable tool caches and a process-local Wine runtime bind; gate script and project configuration remain unchanged. All requested source and document changes are written.
 Go lint now passes with target-local caches; full gate is running race-detector tests and benchmarks. No source changes needed for the cache or Wine environment restrictions.
 - 2026-12-04T14:29:39Z launcher: no commit for 60 s; 518 s elapsed. Files changed so far: README.md, docs/excel-xll.md, docs/worker-notes/demand-82442caa73cc4dc88dc4ab50d0907d7c.md, excel-xll/tests/docs.c, excel-xll/tests/harness.c.
+Gate passed Go cross-builds, all 778 Perl tests, MATLAB lint and 8055 MATLAB fixture rows with zero differences. Excel checks and final XLL checks remain.
