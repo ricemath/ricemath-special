@@ -56,7 +56,7 @@ export const registrations = {
 };
 Office.onReady(async (): Promise<void> => {
   const response = await fetch(new URL("./ricemath_special_wasm.wasm", import.meta.url));
-  if (!response.ok) throw new Error(`Cannot load special functions: HTTP ${response.status}`);
+  if (!response.ok) throw new Error(`Cannot load special functions: HTTP ${String(response.status)}`);
   setEngine(await load(await response.arrayBuffer()));
   const codes = {
     "#NUM!": CustomFunctions.ErrorCode.invalidNumber,
