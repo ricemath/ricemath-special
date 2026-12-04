@@ -164,7 +164,9 @@ static void coverage(void) {
         if (found != 1) { (void)printf("XLL missing or duplicate row: rm_special_%s\n", required[i]); ++failures; }
     }
 }
-#include "replay.c" // NOLINT(bugprone-suspicious-include): The fixed gate compiles only harness.c.
+/* The gate builds one harness translation unit, including the replay implementation. */
+#define XLL_REPLAY_IMPLEMENTATION "replay.c"
+#include XLL_REPLAY_IMPLEMENTATION
 int main(int argc, char **argv) {
     if (argc < 3) { return 1; }
     WCHAR path[32768];
