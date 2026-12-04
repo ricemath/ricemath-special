@@ -229,3 +229,201 @@ export function ln_pochhammer(x: number, n: number): number {
 export function beta_inc(a: number, b: number, x: number): number {
   return call((): number => engine().f64.betaInc(a, b, x));
 }
+/**
+ * Computes the regularized incomplete beta upper tail.
+ * @customfunction BETA_INC_C
+ * @param a Dimensionless finite shape > 0.
+ * @param b Dimensionless finite shape > 0.
+ * @param x Dimensionless finite coordinate in [0, 1].
+ * @returns Dimensionless value.
+ */
+export function beta_inc_c(a: number, b: number, x: number): number {
+  return call((): number => engine().f64.betaIncC(a, b, x));
+}
+/**
+ * Computes the Student t cumulative probability.
+ * @customfunction STUDENT_T_CDF
+ * @param df Dimensionless finite degrees of freedom > 0.
+ * @param t Dimensionless finite real coordinate.
+ * @returns Dimensionless value.
+ */
+export function student_t_cdf(df: number, t: number): number {
+  return call((): number => engine().f64.studentTCdf(df, t));
+}
+/**
+ * Computes the F distribution cumulative probability.
+ * @customfunction F_CDF
+ * @param d1 Dimensionless finite numerator degrees > 0.
+ * @param d2 Dimensionless finite denominator degrees > 0.
+ * @param x Dimensionless finite coordinate >= 0.
+ * @returns Dimensionless value.
+ */
+export function f_cdf(d1: number, d2: number, x: number): number {
+  return call((): number => engine().f64.fCdf(d1, d2, x));
+}
+/**
+ * Computes the F distribution survival probability.
+ * @customfunction F_SF
+ * @param d1 Dimensionless finite numerator degrees > 0.
+ * @param d2 Dimensionless finite denominator degrees > 0.
+ * @param x Dimensionless finite coordinate >= 0.
+ * @returns Dimensionless value.
+ */
+export function f_sf(d1: number, d2: number, x: number): number {
+  return call((): number => engine().f64.fSf(d1, d2, x));
+}
+/**
+ * Computes the binomial cumulative probability.
+ * @customfunction BINOMIAL_CDF
+ * @param k Dimensionless finite whole threshold.
+ * @param n Dimensionless finite whole trial count >= 0.
+ * @param p Dimensionless finite probability in [0, 1].
+ * @returns Dimensionless value.
+ */
+export function binomial_cdf(k: number, n: number, p: number): number {
+  return call((): number => engine().f64.binomialCdf(k, n, p));
+}
+/**
+ * Computes the inverse regularized incomplete beta.
+ * @customfunction BETA_INC_INV
+ * @param a Dimensionless finite shape > 0.
+ * @param b Dimensionless finite shape > 0.
+ * @param p Dimensionless finite probability in [0, 1].
+ * @returns Dimensionless value.
+ */
+export function beta_inc_inv(a: number, b: number, p: number): number {
+  return call((): number => engine().f64.betaIncInv(a, b, p));
+}
+/**
+ * Computes the exponential integral of integer order.
+ * @customfunction EXPINT_EN
+ * @param n Dimensionless whole order in [0, 1000].
+ * @param x Dimensionless finite coordinate >= 0; zero is a pole for n <= 1.
+ * @returns Dimensionless value.
+ */
+export function expint_en(n: number, x: number): number {
+  return call((): number => engine().f64.expintEn(n, x));
+}
+/**
+ * Computes the exponential integral of order one.
+ * @customfunction EXPINT_E1
+ * @param x Dimensionless finite coordinate >= 0; zero is a pole.
+ * @returns Dimensionless value.
+ */
+export function expint_e1(x: number): number {
+  return call((): number => engine().f64.expintE1(x));
+}
+/**
+ * Computes the regularized lower incomplete gamma probability.
+ * @customfunction GAMMA_P
+ * @param a Dimensionless finite shape > 0.
+ * @param x Dimensionless finite coordinate >= 0; negative zero is invalid.
+ * @returns Dimensionless value.
+ */
+export function gamma_p(a: number, x: number): number {
+  return call((): number => engine().f64.gammaP(a, x));
+}
+/**
+ * Computes the regularized upper incomplete gamma probability.
+ * @customfunction GAMMA_Q
+ * @param a Dimensionless finite shape > 0.
+ * @param x Dimensionless finite coordinate >= 0; negative zero is invalid.
+ * @returns Dimensionless value.
+ */
+export function gamma_q(a: number, x: number): number {
+  return call((): number => engine().f64.gammaQ(a, x));
+}
+/**
+ * Computes the inverse lower incomplete gamma probability.
+ * @customfunction GAMMA_P_INV
+ * @param a Dimensionless finite shape > 0.
+ * @param p Dimensionless finite probability in [0, 1]; one gives no value.
+ * @returns Dimensionless value.
+ */
+export function gamma_p_inv(a: number, p: number): number {
+  return call((): number => engine().f64.gammaPInv(a, p));
+}
+/**
+ * Computes the inverse upper incomplete gamma probability.
+ * @customfunction GAMMA_Q_INV
+ * @param a Dimensionless finite shape > 0.
+ * @param q Dimensionless finite probability in [0, 1]; zero gives no value.
+ * @returns Dimensionless value.
+ */
+export function gamma_q_inv(a: number, q: number): number {
+  return call((): number => engine().f64.gammaQInv(a, q));
+}
+/**
+ * Computes the logarithmic derivative of gamma.
+ * @customfunction DIGAMMA
+ * @param x Dimensionless finite real coordinate excluding zero and negative integers.
+ * @returns Dimensionless value.
+ */
+export function digamma(x: number): number {
+  return call((): number => engine().f64.digamma(x));
+}
+/**
+ * Computes the derivative of digamma.
+ * @customfunction TRIGAMMA
+ * @param x Dimensionless finite real coordinate excluding zero and negative integers.
+ * @returns Dimensionless value.
+ */
+export function trigamma(x: number): number {
+  return call((): number => engine().f64.trigamma(x));
+}
+/**
+ * Computes the order n derivative of digamma.
+ * @customfunction POLYGAMMA
+ * @param n Dimensionless whole order in [0, 64].
+ * @param x Dimensionless finite coordinate; x > 0 for n >= 2; no poles.
+ * @returns Dimensionless value.
+ */
+export function polygamma(n: number, x: number): number {
+  return call((): number => engine().f64.polygamma(n, x));
+}
+/**
+ * Computes the Hurwitz zeta function.
+ * @customfunction HURWITZ_ZETA
+ * @param s Dimensionless finite exponent > 1.
+ * @param q Dimensionless finite shift > 0.
+ * @returns Dimensionless value.
+ */
+export function hurwitz_zeta(s: number, q: number): number {
+  return call((): number => engine().f64.hurwitzZeta(s, q));
+}
+/**
+ * Computes the Riemann zeta function.
+ * @customfunction ZETA
+ * @param s Dimensionless finite real exponent; one is a pole.
+ * @returns Dimensionless value.
+ */
+export function zeta(s: number): number {
+  return call((): number => engine().f64.zeta(s));
+}
+/**
+ * Computes the Riemann zeta function minus one.
+ * @customfunction ZETAC
+ * @param s Dimensionless finite real exponent; one is a pole.
+ * @returns Dimensionless value.
+ */
+export function zetac(s: number): number {
+  return call((): number => engine().f64.zetac(s));
+}
+/**
+ * Computes the real dilogarithm.
+ * @customfunction DILOG
+ * @param x Dimensionless finite coordinate <= 1.
+ * @returns Dimensionless value.
+ */
+export function dilog(x: number): number {
+  return call((): number => engine().f64.dilog(x));
+}
+/**
+ * Computes the Dirichlet eta function.
+ * @customfunction DIRICHLET_ETA
+ * @param s Dimensionless finite real exponent.
+ * @returns Dimensionless value.
+ */
+export function dirichlet_eta(s: number): number {
+  return call((): number => engine().f64.dirichletEta(s));
+}

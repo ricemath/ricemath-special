@@ -17,6 +17,20 @@ export declare class SpecialError extends Error {
 export declare function load(source: BufferSource | WebAssembly.Module): Promise<Special>;
 
 export interface Functions {
+  betaIncC(a: number, b: number, x: number): number;
+  studentTCdf(df: number, t: number): number;
+  fCdf(d1: number, d2: number, x: number): number;
+  fSf(d1: number, d2: number, x: number): number;
+  binomialCdf(k: number, n: number, p: number): number;
+  expintEn(n: number, x: number): number;
+  expintE1(x: number): number;
+  polygamma(n: number, x: number): number;
+  hurwitzZeta(s: number, q: number): number;
+  zeta(s: number): number;
+  zetac(s: number): number;
+  dilog(x: number): number;
+  dirichletEta(s: number): number;
+
   erfi(x: number): number;
   lnErfc(x: number): number;
   normalCdf(x: number): number;

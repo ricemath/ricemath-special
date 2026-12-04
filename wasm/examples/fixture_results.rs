@@ -92,7 +92,7 @@ fn hex(values: &[f64]) -> String {
 
 fn extra_names(name: &str) -> &'static [&'static str] {
     match name {
-        "erfi" | "ln_erfc" | "normal_cdf" | "ln_normal_cdf" | "dilog" => &["x"],
+        "erfi" | "ln_erfc" | "normal_cdf" | "ln_normal_cdf" | "dilog" | "expint_e1" => &["x"],
         "normal_quantile" => &["p"],
         "normal_quantile_upper" => &["q"],
         "ln_normal_quantile" => &["ln_p"],
