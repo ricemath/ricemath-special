@@ -1,4 +1,4 @@
-function y = expint_en(n, x)
+function [y, err] = expint_en(n, x)
 %EXPINT_EN Special function expint_en (group: inverse incomplete beta), element by element.
 %   Y = ricemath.special.expint_en(n, x) calls the ricemath special C library.
 %
@@ -8,6 +8,7 @@ function y = expint_en(n, x)
 %
 %   Outputs:
 %     y  array of the input shape; double, or single when any input is single.
+%     err  empty on success; C status and detail on failure (y is empty).
 %
 %   Errors:
 %     ricemath:special:<kind name>  with the error detail text of the C library
@@ -15,5 +16,5 @@ function y = expint_en(n, x)
 %
 % Copyright (c) 2026 Kevin J. Rice
 
-    y = ricemath_special_call('expint_en', n, x);
+    [y, err] = ricemath_special_call('expint_en', nargout, n, x);
 end

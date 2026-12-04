@@ -1,4 +1,4 @@
-function y = ln_beta(a, b)
+function [y, err] = ln_beta(a, b)
 %LN_BETA Special function ln_beta (group: beta), element by element.
 %   Y = ricemath.special.ln_beta(a, b) calls the ricemath special C library.
 %
@@ -8,6 +8,7 @@ function y = ln_beta(a, b)
 %
 %   Outputs:
 %     y  array of the input shape; double, or single when any input is single.
+%     err  empty on success; C status and detail on failure (y is empty).
 %
 %   Errors:
 %     ricemath:special:<kind name>  with the error detail text of the C library
@@ -15,5 +16,5 @@ function y = ln_beta(a, b)
 %
 % Copyright (c) 2026 Kevin J. Rice
 
-    y = ricemath_special_call('ln_beta', a, b);
+    [y, err] = ricemath_special_call('ln_beta', nargout, a, b);
 end

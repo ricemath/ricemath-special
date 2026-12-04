@@ -1,4 +1,4 @@
-function y = expint_e1(x)
+function [y, err] = expint_e1(x)
 %EXPINT_E1 Special function expint_e1 (group: inverse incomplete beta), element by element.
 %   Y = ricemath.special.expint_e1(x) calls the ricemath special C library.
 %
@@ -7,6 +7,7 @@ function y = expint_e1(x)
 %
 %   Outputs:
 %     y  array of the input shape; double, or single when any input is single.
+%     err  empty on success; C status and detail on failure (y is empty).
 %
 %   Errors:
 %     ricemath:special:<kind name>  with the error detail text of the C library
@@ -14,5 +15,5 @@ function y = expint_e1(x)
 %
 % Copyright (c) 2026 Kevin J. Rice
 
-    y = ricemath_special_call('expint_e1', x);
+    [y, err] = ricemath_special_call('expint_e1', nargout, x);
 end

@@ -1,4 +1,4 @@
-function y = polygamma(n, x)
+function [y, err] = polygamma(n, x)
 %POLYGAMMA Special function polygamma (group: inverse incomplete beta), element by element.
 %   Y = ricemath.special.polygamma(n, x) calls the ricemath special C library.
 %
@@ -8,6 +8,7 @@ function y = polygamma(n, x)
 %
 %   Outputs:
 %     y  array of the input shape; double, or single when any input is single.
+%     err  empty on success; C status and detail on failure (y is empty).
 %
 %   Errors:
 %     ricemath:special:<kind name>  with the error detail text of the C library
@@ -15,5 +16,5 @@ function y = polygamma(n, x)
 %
 % Copyright (c) 2026 Kevin J. Rice
 
-    y = ricemath_special_call('polygamma', n, x);
+    [y, err] = ricemath_special_call('polygamma', nargout, n, x);
 end

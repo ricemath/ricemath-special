@@ -1,4 +1,4 @@
-function y = binomial(n, k)
+function [y, err] = binomial(n, k)
 %BINOMIAL Special function binomial (group: inverse incomplete beta), element by element.
 %   Y = ricemath.special.binomial(n, k) calls the ricemath special C library.
 %
@@ -8,6 +8,7 @@ function y = binomial(n, k)
 %
 %   Outputs:
 %     y  array of the input shape; double, or single when any input is single.
+%     err  empty on success; C status and detail on failure (y is empty).
 %
 %   Errors:
 %     ricemath:special:<kind name>  with the error detail text of the C library
@@ -15,5 +16,5 @@ function y = binomial(n, k)
 %
 % Copyright (c) 2026 Kevin J. Rice
 
-    y = ricemath_special_call('binomial', n, k);
+    [y, err] = ricemath_special_call('binomial', nargout, n, k);
 end
