@@ -17,24 +17,29 @@ function run(path: string, ...args: string[]): ReturnType<typeof spawnSync> {
     timeout: 10000,
   });
 }
-await test("Given JSDoc, when checked, then 44 functions and the registration map agree", () => {
+await test("Given JSDoc, when checked, then 44 functions and the registration map agree", (): void => {
   const path = fixture();
   assert.equal(run(path, "functions-json", "--check").status, 0);
-  const metadata = JSON.parse(readFileSync(join(path, "excel/generated/functions.json"), "utf8")) as {
+  const metadata = JSON.parse(
+    readFileSync(join(path, "excel/generated/functions.json"), "utf8"),
+  ) as {
     functions: { id: string; name: string }[];
   };
   const register = readFileSync(join(path, "excel/src/register.ts"), "utf8");
-  const ids = [...register.matchAll(/^  ([A-Z_]+): functions\.(\w+),$/gm)];
+  const ids = [...register.matchAll(/^  ([A-Z_0-9]+): functions\.(\w+),$/gm)];
   assert.equal(metadata.functions.length, 44);
   assert.deepEqual(ids.map((m) => m[1]).sort(), metadata.functions.map((f) => f.id).sort());
   for (const match of ids) assert.equal(match[1], match[2]?.toUpperCase());
 });
-await test("Given changed or missing parameter text, when checked, then ERF is named", () => {
+await test("Given changed or missing parameter text, when checked, then ERF is named", (): void => {
   const path = fixture();
   const source = join(path, "excel/src/functions.ts");
   const original = readFileSync(source, "utf8");
   for (const text of ["Changed description.", ""]) {
-    writeFileSync(source, original.replace("@param x Dimensionless finite real number.", `@param x ${text}`));
+    writeFileSync(
+      source,
+      original.replace("@param x Dimensionless finite real number.", `@param x ${text}`),
+    );
     const result = run(path, "functions-json", "--check");
     assert.notEqual(result.status, 0);
     assert.match(String(result.stderr), /ERF/);
@@ -42,7 +47,7 @@ await test("Given changed or missing parameter text, when checked, then ERF is n
   writeFileSync(source, original.replace("Computes the error function.", ""));
   assert.match(String(run(path, "functions-json", "--check").stderr), /ERF/);
 });
-await test("Given a manifest, when checked, then invalid namespace, resource and XML fail", () => {
+await test("Given a manifest, when checked, then invalid namespace, resource and XML fail", (): void => {
   const path = fixture();
   const manifest = join(path, "excel/manifest.xml");
   const original = readFileSync(manifest, "utf8");
