@@ -1,6 +1,5 @@
 function test_docs(document)
     % TEST_DOCS Check the documented script, output and complete function list.
-    %   TEST_DOCS(TEXT) checks supplied document text, for diagnostic tests.
     % Copyright (c) 2026 Kevin J. Rice
     root = fullfile(fileparts(mfilename('fullpath')), '..', '..');
     if nargin == 0

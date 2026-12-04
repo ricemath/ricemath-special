@@ -1,6 +1,5 @@
 function test_pkg(folder, archive)
     % TEST_PKG Build and load the archive using only a temporary installation.
-    %   The two-argument form runs installation in a separate Octave session.
     % Copyright (c) 2026 Kevin J. Rice
     if nargin == 2
         install_package(folder, archive);
@@ -25,7 +24,6 @@ function test_pkg(folder, archive)
 end
 
 function check_archive(folder, archive, root)
-    % Check metadata, bundled licences and generated INDEX without touching the checkout.
     unpacked = fullfile(folder, 'unpacked');
     mkdir(unpacked);
     [status, output] = system(['tar -xzf ' shell_quote(archive) ' -C ' shell_quote(unpacked)]);
@@ -74,7 +72,6 @@ function install_package(folder, archive)
 end
 
 function restore(folder, previous_path)
-    % Restore the parent's path and remove all temporary build/install files.
     path(previous_path);
     if exist(folder, 'dir')
         rmdir(folder, 's');
@@ -82,7 +79,6 @@ function restore(folder, previous_path)
 end
 
 function quoted = shell_quote(value)
-    % Keep temporary paths and commands intact as single shell arguments.
     quoted = ['''' strrep(value, '''', '''"''"''') ''''];
 end
 
