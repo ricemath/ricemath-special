@@ -17,14 +17,19 @@ const bound: Record<string, (...args: number[]) => number> = functions;
 await test("Given all fixtures, when bound functions replay, then bits and Excel errors match", (): void => {
   assert.equal(Object.keys(bound).length, 24, "all part 2 functions exist");
   const native = results(readFileSync(path, "utf8"));
-  const extra = results(execFileSync("target/debug/examples/fixture_results", ["--excel"], { encoding: "utf8" }));
+  const extra = results(
+    execFileSync("target/debug/examples/fixture_results", ["--excel"], { encoding: "utf8" }),
+  );
   let replayed = 0;
   let unbound = 0;
   const seen = new Map<string, number>();
   for (const row of [...native, ...extra]) {
     if (row.precision !== "f64") continue;
     const fn = bound[row.name ?? ""];
-    if (!fn) { unbound++; continue; }
+    if (!fn) {
+      unbound++;
+      continue;
+    }
     const args = row.args === "-" ? [] : (row.args ?? "").split(",").map(fromBits);
     if (row.status === "0") {
       assert.notEqual(row.value, "-", row.row);
@@ -32,7 +37,11 @@ await test("Given all fixtures, when bound functions replay, then bits and Excel
     } else {
       const kind = Number(row.status) & 255;
       assert.equal(row.value, "-", row.row);
-      assert.throws((): number => fn(...args), { name: kind === 1 || kind === 2 ? "#NUM!" : "#VALUE!" }, row.row);
+      assert.throws(
+        (): number => fn(...args),
+        { name: kind === 1 || kind === 2 ? "#NUM!" : "#VALUE!" },
+        row.row,
+      );
     }
     replayed++;
     seen.set(row.name ?? "", (seen.get(row.name ?? "") ?? 0) + 1);
@@ -42,7 +51,9 @@ await test("Given all fixtures, when bound functions replay, then bits and Excel
     assert.equal(seen.get(name), rows.filter((row): boolean => row.function === name).length, name);
     assert.ok(seen.get(name), `${name} has fixture coverage`);
   }
-  console.log(`Excel replay: ${String(replayed)} f64 R rows; ${String(unbound)} unbound R rows; ${String(rows.filter((row): boolean => !bound[row.function ?? ""]).length)} unbound fixture rows`);
+  console.log(
+    `Excel replay: ${String(replayed)} f64 R rows; ${String(unbound)} unbound R rows; ${String(rows.filter((row): boolean => !bound[row.function ?? ""]).length)} unbound fixture rows`,
+  );
 });
 
 await test("Given absent result bits, when parsing an error, then dash stays absent", (): void => {

@@ -80,9 +80,7 @@ fn emit<T: Float>(
     };
     let name = cell("function")?;
     let args = ["a1", "a2", "a3"]
-        .map(|name| cell(name).or(Ok("-")))
-        .into_iter()
-        .collect::<Result<Vec<_>, _>>()?
+        .map(|name| cell(name).unwrap_or("-"))
         .into_iter()
         .filter(|&v| v != "-")
         .map(str::parse::<f64>)
