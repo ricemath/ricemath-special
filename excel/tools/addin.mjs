@@ -33,13 +33,8 @@ function metadata() {
       const tag = lines.find((s) => s.startsWith("@customfunction "));
       if (!tag) continue;
       const id = tag.slice(16).trim();
-      const description = lines
-        .slice(
-          0,
-          lines.findIndex((s) => s.startsWith("@")),
-        )
-        .join(" ")
-        .trim();
+      const header = lines.slice(0, lines.findIndex((s) => s.startsWith("@")));
+      const description = header.join(" ").trim();
       if (!description) fail(`${id}: missing description`);
       const docs = new Map(
         lines
@@ -136,18 +131,13 @@ function checkManifest() {
   const namespaces = tags.filter((t) => t.name === "Namespace");
   if (namespaces.length !== 1 || !namespaces[0].attributes.resid) fail("Missing namespace");
   const strings = tags.filter((t) => t.name === "bt:String");
-  if (
-    !strings.some(
-      (t) =>
-        t.attributes.id === namespaces[0].attributes.resid &&
-        t.attributes.DefaultValue === "SPECIAL",
-    )
-  )
+  const ns = namespaces[0].attributes.resid;
+  if (!strings.some((t) => t.attributes.id === ns && t.attributes.DefaultValue === "SPECIAL"))
     fail("Namespace must be SPECIAL");
   const urls = tags.flatMap((t) =>
     Object.entries(t.attributes)
       .filter(
-        ([key, value]) => key !== "xmlns" && !key.startsWith("xmlns:") && /^https?:/.test(value),
+        ([key, value]) => !key.startsWith("xmlns") && /^https?:/.test(value),
       )
       .map(([, value]) => value),
   );
