@@ -7,3 +7,4 @@ Focused C compile passes; runtime hit Wine runtime-directory permissions, and ga
 - 2026-12-04T14:35:49Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: README.md, docs/excel-xll.md, docs/worker-notes/demand-82442caa73cc4dc88dc4ab50d0907d7c.md, excel-xll/tests/docs.c, excel-xll/tests/harness.c.
 Also inlined the inventory scan and shortened redundant documentation to leave budget room for required worker notes; all checks remain.
 Lint rejected the initial inlining for cognitive complexity; restored scan helpers and kept the unified block comparator. Condensed build prose without dropping required content.
+Final C lint passes; six native comparator cases pass, including changed output, bad fences, truncation and EOF. Final Windows harness compile is running; full gate is progressing.
