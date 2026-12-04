@@ -1,4 +1,4 @@
-function y = erfcx(x)
+function [y, err] = erfcx(x)
 %ERFCX Special function erfcx (group: erfcx and Dawson), element by element.
 %   Y = ricemath.special.erfcx(x) calls the ricemath special C library.
 %
@@ -7,6 +7,7 @@ function y = erfcx(x)
 %
 %   Outputs:
 %     y  array of the input shape; double, or single when any input is single.
+%     err  empty on success; C status and detail on failure (y is empty).
 %
 %   Errors:
 %     ricemath:special:<kind name>  with the error detail text of the C library
@@ -14,5 +15,5 @@ function y = erfcx(x)
 %
 % Copyright (c) 2026 Kevin J. Rice
 
-    y = ricemath_special_call('erfcx', x);
+    [y, err] = ricemath_special_call('erfcx', nargout, x);
 end
