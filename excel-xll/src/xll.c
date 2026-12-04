@@ -5,12 +5,8 @@ static excel_callback excel12v;
 static _Thread_local XLOPER12 result;
 /* All registration text is owned here; Excel copies it during xlfRegister. */
 static XLOPER12 text(const char *source, XCHAR *buffer) {
-    size_t length = 0;
-    while (length < 254 && source[length] != '\0') {
-        buffer[length + 1] = (XCHAR)(unsigned char)source[length];
-        ++length;
-    }
-    buffer[0] = (XCHAR)length;
+    int count = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, source, -1, buffer + 1, 255);
+    buffer[0] = count > 0 ? (XCHAR)(count - 1) : 0;
     XLOPER12 value = {.val.str = buffer, .xltype = xltypeStr};
     return value;
 }
