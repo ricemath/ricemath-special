@@ -37,8 +37,7 @@ macro_rules! functions {
             }
             let result = match (function, args) {
                 (42 | 43, [n, x]) => {
-                    let limit = if function == 42 { 1000 } else { 64 };
-                    let n = checked_order(*n, limit).map_err(CallError::Core)?;
+                    let n = checked_order(*n).map_err(CallError::Core)?;
                     if function == 42 {
                         ricemath_special::incomplete_gamma::expint_en(n, T::from_f64(*x))
                     } else {
@@ -119,12 +118,15 @@ functions! {
     (40, c"dilog", polygamma, dilog, x);
     (41, c"dirichlet_eta", polygamma, dirichlet_eta, s);
 }
-fn checked_order(n: f64, limit: u32) -> Result<u32, ricemath_special::Error> {
-    if !n.is_finite() || n < 0.0 || n > f64::from(limit) || n != Float::floor(n) {
+fn checked_order(n: f64) -> Result<u32, ricemath_special::Error> {
+    if !n.is_finite() || n < 0.0 || n > f64::from(u32::MAX) || n != Float::floor(n) {
         return Err(ricemath_special::Error::InvalidInput {
             name: "n",
             reason: "must be a whole order in range",
         });
+    }
+    if n == 0.0 {
+        return Ok(0);
     }
     n.to_string()
         .parse()
