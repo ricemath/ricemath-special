@@ -8,7 +8,7 @@ static int decode_bits(const char *field, double *value) {
     return 1;
 }
 static int replay_row(HMODULE library, char **fields, unsigned *skipped) {
-    size_t index = 0;
+    unsigned index = 0;
     while (index < sizeof(entries) / sizeof(entries[0]) &&
            strcmp(entries[index].procedure + 4, fields[2]) != 0) { ++index; }
     if (index == sizeof(entries) / sizeof(entries[0])) { ++*skipped; return 1; }
