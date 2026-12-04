@@ -164,9 +164,27 @@ static void coverage(void) {
         if (found != 1) { (void)printf("XLL missing or duplicate row: rm_special_%s\n", required[i]); ++failures; }
     }
 }
-#include "replay.c" // NOLINT(bugprone-suspicious-include): The fixed gate compiles only harness.c.
+#define XLL_REPLAY_SOURCE "replay.c"
+#include XLL_REPLAY_SOURCE
+static void check_replay_format(void) {
+    char valid[] = "R\tf64\terf\tformat\t-\t0\t-\t-\r\n";
+    char extra[] = "R\tf64\terf\tformat\t-\t0\t-\t-\t\n";
+    char empty[] = "R\tf64\terf\tformat\t-\t\t-\t-\n";
+    char *fields[8] = {0};
+    double value = 0.0;
+    check(parse_fields(valid, fields) != 0);
+    check(parse_fields(extra, fields) == 0);
+    check(parse_fields(empty, fields) == 0);
+    check(decode_bits("-", &value) == 0);
+    check(valid_end("END 1\r\n", 1, 0) != 0);
+    check(valid_end("END +1\n", 1, 0) == 0);
+    check(valid_end("END  1\n", 1, 0) == 0);
+    check(valid_end("END 1\n", 1, 1) == 0);
+    check(valid_end("END 2\n", 1, 0) == 0);
+}
 int main(int argc, char **argv) {
     if (argc < 3) { return 1; }
+    check_replay_format();
     WCHAR path[32768];
     if (MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 32768) == 0) { return 1; }
     HMODULE library = LoadLibraryW(path);
