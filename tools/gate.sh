@@ -238,7 +238,11 @@ if grep -rnE 'mh:ignore_style *$|mh:ignore_style *--? *$|pragma Justify *\([^,)]
   echo "a lint exception has no reason"; exit 1
 fi
 for t in mh_style mh_lint mh_metric; do
-  if have "$t"; then "$t" --ci matlab; fi
+  if have "$t"; then
+    # Only mh_metric accepts --ci; style and lint already fail on findings.
+    if [ "$t" = mh_metric ]; then "$t" --ci matlab
+    else "$t" matlab; fi
+  fi
 done
 
 step "MATLAB: MEX gateway C lint"

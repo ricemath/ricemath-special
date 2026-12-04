@@ -1,10 +1,10 @@
 function test_part1()
-%TEST_PART1 Tests of the MEX gateway and the generated ricemath.special wrappers.
-%   Run with test('test_part1') or through run_tests.
-%
-%   Errors: a failed %!test block is reported by test().
-%
-% Copyright (c) 2026 Kevin J. Rice
+    % TEST_PART1 Tests of the MEX gateway and the generated ricemath.special wrappers.
+    %   Run with test('test_part1') or through run_tests.
+    %
+    %   Errors: a failed %!test block is reported by test().
+    %
+    % Copyright (c) 2026 Kevin J. Rice
 
     test('test_part1');
 end
