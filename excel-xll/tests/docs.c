@@ -29,26 +29,18 @@ static int docs_example(HMODULE library, char output[4][160]) {
     return 1;
 }
 
-static int docs_difference(unsigned line, const char *expected, const char *found) {
-    (void)printf("XLL docs line %u: expected [%s], found [%s]\n", line, expected, found);
-    return 0;
-}
-
-static int docs_line(FILE *input, char line[1024], unsigned *number, const char *expected) {
-    ++*number;
-    if (fgets(line, 1024, input) == NULL) { return docs_difference(*number, expected, "<EOF>"); }
-    line[strcspn(line, "\r\n")] = '\0';
-    if (strcmp(line, expected) == 0) { return 1; }
-    return docs_difference(*number, expected, line);
-}
-
 static int docs_block(FILE *input, unsigned *number, char output[4][160]) {
-    char line[1024];
-    if (docs_line(input, line, number, "```text") == 0) { return 0; }
-    for (unsigned i = 0; i < 4; ++i) {
-        if (docs_line(input, line, number, output[i]) == 0) { return 0; }
+    const char *expected[] = {"```text", output[0], output[1], output[2], output[3], "```"};
+    for (unsigned i = 0; i < sizeof(expected) / sizeof(expected[0]); ++i) {
+        char line[1024] = "<EOF>";
+        ++*number;
+        if (fgets(line, sizeof(line), input) != NULL) { line[strcspn(line, "\r\n")] = '\0'; }
+        if (strcmp(line, expected[i]) != 0) {
+            (void)printf("XLL docs line %u: expected [%s], found [%s]\n", *number, expected[i], line);
+            return 0;
+        }
     }
-    return docs_line(input, line, number, "```");
+    return 1;
 }
 
 static void docs_inventory(const char *line, unsigned *found) {
@@ -60,19 +52,11 @@ static void docs_inventory(const char *line, unsigned *found) {
     }
 }
 
-static unsigned docs_prose(const char *line, unsigned *found) {
+static unsigned check_docs(HMODULE library, const char *path) {
     static const char *const required[] = {
         "not signed", "**Unblock**", "SmartScreen", "**Owner steps**",
         "public reference", "MIT OR Apache-2.0", "No Microsoft Excel SDK file"
     };
-    for (unsigned i = 0; i < sizeof(required) / sizeof(required[0]); ++i) {
-        if (strstr(line, required[i]) != NULL) { *found |= 1U << i; }
-    }
-    if (strstr(line, "TODO") != NULL) { (void)puts("XLL docs: unfinished text"); return 1; }
-    return 0;
-}
-
-static unsigned check_docs(HMODULE library, const char *path) {
     char output[4][160];
     if (docs_example(library, output) == 0) {
         (void)puts("XLL docs: exported example call failed"); return 1;
@@ -80,16 +64,16 @@ static unsigned check_docs(HMODULE library, const char *path) {
     FILE *input = fopen(path, "r");
     if (input == NULL) { (void)printf("XLL docs: cannot open %s\n", path); return 1; }
     unsigned found[sizeof(entries) / sizeof(entries[0])] = {0};
-    unsigned blocks = 0;
-    unsigned number = 0;
-    unsigned differences = 0;
-    unsigned prose = 0;
+    unsigned blocks = 0, number = 0, differences = 0, prose = 0;
     char line[1024];
     while (fgets(line, sizeof(line), input) != NULL) {
         ++number;
         line[strcspn(line, "\r\n")] = '\0';
         docs_inventory(line, found);
-        differences += docs_prose(line, &prose);
+        for (unsigned i = 0; i < sizeof(required) / sizeof(required[0]); ++i) {
+            if (strstr(line, required[i]) != NULL) { prose |= 1U << i; }
+        }
+        if (strstr(line, "TODO") != NULL) { (void)puts("XLL docs: unfinished text"); ++differences; }
         if (strcmp(line, "<!-- expected output of the XLL harness example -->") == 0) {
             ++blocks;
             if (docs_block(input, &number, output) == 0) { differences = 1; break; }
