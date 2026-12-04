@@ -18,10 +18,18 @@ fn direct<T: Float>(name: &str, args: &[f64]) -> Option<Result<T, Error>> {
         };
     }
     match (name, args) {
-        ("polygamma", [n, x]) => return Some(ricemath_special::polygamma::polygamma(
-            order(*n), T::from_f64(*x))),
-        ("expint_en", [n, x]) => return Some(ricemath_special::incomplete_gamma::expint_en(
-            order(*n), T::from_f64(*x))),
+        ("polygamma", [n, x]) => {
+            return Some(ricemath_special::polygamma::polygamma(
+                order(*n),
+                T::from_f64(*x),
+            ));
+        }
+        ("expint_en", [n, x]) => {
+            return Some(ricemath_special::incomplete_gamma::expint_en(
+                order(*n),
+                T::from_f64(*x),
+            ));
+        }
         _ => {}
     }
     dispatch! {
@@ -101,11 +109,19 @@ fn emit<T: Float>(
     };
     let name = cell("function")?;
     let mut args = ["a1", "a2", "a3"]
-        .map(|name| Ok::<_, io::Error>(columns.iter().position(|&c| c == name).map_or("-", |i| cells[i])))
+        .map(|name| {
+            Ok::<_, io::Error>(
+                columns
+                    .iter()
+                    .position(|&c| c == name)
+                    .map_or("-", |i| cells[i]),
+            )
+        })
         .into_iter()
         .collect::<Result<Vec<_>, _>>()?
         .into_iter()
         .filter(|&v| v != "-")
+        .flat_map(str::split_whitespace)
         .map(str::parse::<f64>)
         .collect::<Result<Vec<_>, _>>()?;
     let names: &[&str] = match name {
@@ -133,18 +149,29 @@ fn emit<T: Float>(
         "expint_en" => &["n", "x"],
         _ => &[],
     };
-    if !names.is_empty() { args.truncate(names.len()); }
-    let expected = direct::<T>(name, &args).ok_or_else(|| io::Error::other(format!("invalid core call {name} {args:?}")))?;
+    if !names.is_empty() {
+        args.truncate(names.len());
+    }
+    let expected = direct::<T>(name, &args)
+        .ok_or_else(|| io::Error::other(format!("invalid core call {name} {args:?}")))?;
     let mut result = Vec::new();
-    let dispatched = if let Some(id) = FUNCTION_NAMES.iter().position(|n| n.to_bytes() == name.as_bytes()) {
+    let dispatched = if let Some(id) = FUNCTION_NAMES
+        .iter()
+        .position(|n| n.to_bytes() == name.as_bytes())
+    {
         call::<T>(u32::try_from(id)?, &args, &mut result)
     } else {
         match expected {
-            Ok(v) => { result.push(v.to_f64()); Ok(()) }
+            Ok(v) => {
+                result.push(v.to_f64());
+                Ok(())
+            }
             Err(e) => Err(CallError::Core(e)),
         }
     };
-    let names = FUNCTION_NAMES.iter().position(|n| n.to_bytes() == name.as_bytes())
+    let names = FUNCTION_NAMES
+        .iter()
+        .position(|n| n.to_bytes() == name.as_bytes())
         .map_or(names, |id| ARGUMENT_NAMES[id]);
     let (code, value, field) = match (dispatched, expected) {
         (Ok(()), Ok(v)) if result.len() == 1 && hex(&result) == hex(&[v.to_f64()]) => {
@@ -220,20 +247,36 @@ fn extra(out: &mut impl Write) -> Result<(), Failure> {
     let mut count = 0;
     for file in files {
         let path = file.path();
-        if path.extension().is_none_or(|ext| ext != "tsv") { continue; }
+        if path.extension().is_none_or(|ext| ext != "tsv") {
+            continue;
+        }
         let text = std::fs::read_to_string(&path)?;
-        let mut lines = text.lines().enumerate().filter(|(_, l)| !l.starts_with('#'));
+        let mut lines = text
+            .lines()
+            .enumerate()
+            .filter(|(_, l)| !l.starts_with('#'));
         let (header_number, first) = lines.next().ok_or("empty fixture")?;
         let header = first.starts_with("function\t");
-        let columns: Vec<_> = if header { first.split('\t').collect() }
-            else if first.starts_with("polygamma\t") {
-                vec!["function", "a1", "a2", "o", "scale", "k", "x", "error"]
-            } else { vec!["function", "a1", "a2", "a3", "o", "scale", "k", "x", "error"] };
-        for (number, line) in text.lines().enumerate().filter(|(n, l)|
-            !l.starts_with('#') && !(header && *n == header_number)) {
+        let columns: Vec<_> = if header {
+            first.split('\t').collect()
+        } else if first.starts_with("polygamma\t") {
+            vec!["function", "a1", "a2", "o", "scale", "k", "x", "error"]
+        } else {
+            vec![
+                "function", "a1", "a2", "a3", "o", "scale", "k", "x", "error",
+            ]
+        };
+        for (number, line) in text
+            .lines()
+            .enumerate()
+            .filter(|(n, l)| !l.starts_with('#') && !(header && *n == header_number))
+        {
             let row = format!("{}:{}", path.display(), number + 1);
-            if path.to_string_lossy().contains("_f32") { emit::<f32>(&columns, line, &row, out)?; }
-            else { emit::<f64>(&columns, line, &row, out)?; }
+            if path.to_string_lossy().contains("_f32") {
+                emit::<f32>(&columns, line, &row, out)?;
+            } else {
+                emit::<f64>(&columns, line, &row, out)?;
+            }
             count += 1;
         }
     }
@@ -243,7 +286,9 @@ fn extra(out: &mut impl Write) -> Result<(), Failure> {
 
 fn main() -> Result<(), Failure> {
     let mut out = io::stdout().lock();
-    if std::env::args().nth(1).as_deref() == Some("--extra") { return extra(&mut out); }
+    if std::env::args().nth(1).as_deref() == Some("--extra") {
+        return extra(&mut out);
+    }
     let f64 = replay::<f64>(
         include_str!("../../tests/fixtures/values.tsv"),
         "values.tsv",
