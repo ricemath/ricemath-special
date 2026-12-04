@@ -16,3 +16,4 @@ Remaining gate checks are running; Python package tests passed (66 tests). No ad
 The first full gate stopped at Go staticcheck because its default cache directory is read-only. Retrying the unchanged declared gate with XDG_CACHE_HOME directed to a task temporary directory, without changing repository configuration.
 The full gate retry is running with a writable temporary XDG cache. Keeping the final source files unchanged while the gate checks all language bindings.
 Writable-cache retry passed Go staticcheck and golangci-lint with zero issues. The gate continues through binding tests; the repository files remain unchanged.
+Go race tests and benchmark smoke checks passed. Waiting for the gate's cross-build phase to finish before the Perl, MATLAB, Excel and XLL phases.
