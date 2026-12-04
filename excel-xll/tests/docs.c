@@ -38,7 +38,8 @@ static int docs_line(FILE *input, char line[1024], unsigned *number, const char 
     ++*number;
     if (fgets(line, 1024, input) == NULL) { return docs_difference(*number, expected, "<EOF>"); }
     line[strcspn(line, "\r\n")] = '\0';
-    return strcmp(line, expected) == 0 || docs_difference(*number, expected, line) != 0;
+    if (strcmp(line, expected) == 0) { return 1; }
+    return docs_difference(*number, expected, line);
 }
 
 static int docs_block(FILE *input, unsigned *number, char output[4][160]) {
