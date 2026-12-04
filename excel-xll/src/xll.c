@@ -1,5 +1,8 @@
 #include "xll_abi.h"
 #include "ricemath_special.h"
+#include <stddef.h>
+#include <stdint.h>
+#include <windows.h>
 
 static excel_callback excel12v;
 static _Thread_local XLOPER12 result;
@@ -19,7 +22,7 @@ static XLOPER12 *unary(int32_t (*function)(double, double *, rm_special_error_de
     return &result;
 }
 #define UDF(name, id, shape, help) \
-    XLOPER12 *WINAPI xll_##name(double x) { return shape(rm_special_##name, x); }
+    XLOPER12 *WINAPI xll_##name(double x) { return shape(rm_special_##name, x); } // NOLINT(bugprone-macro-parentheses): X-macro emits a function definition.
 #include "udf_list.h"
 #undef UDF
 static int register_udf(XLOPER12 *module, const char *procedure, const char *name, const char *help) {
@@ -30,10 +33,9 @@ static int register_udf(XLOPER12 *module, const char *procedure, const char *nam
     XLOPER12 *arguments[11] = {module};
     for (size_t i = 0; i < 10; ++i) {
         values[i] = text(strings[i], buffers[i]);
+        if (i == 4) { values[i].xltype = xltypeNum; values[i].val.num = 1.0; }
         arguments[i + 1] = &values[i];
     }
-    values[4].xltype = xltypeNum;
-    values[4].val.num = 1.0;
     XLOPER12 registration = {0};
     return excel12v(xlfRegister, 11, arguments, &registration) == xlretSuccess &&
            registration.xltype == xltypeNum;
