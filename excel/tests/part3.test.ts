@@ -11,22 +11,113 @@ const special = await load(readFileSync(path));
 setEngine(special);
 const bound: Record<string, (...args: number[]) => number> = functions;
 const cases: [string, string, number[][]][] = [
-  ["beta_inc_c", "betaIncC", [[2, 3, 0.4], [1, 2, 0]]],
-  ["student_t_cdf", "studentTCdf", [[3, -2], [4, 0]]],
-  ["f_cdf", "fCdf", [[2, 3, 0], [4, 5, 2]]],
-  ["f_sf", "fSf", [[2, 3, 0], [4, 5, 2]]],
-  ["binomial_cdf", "binomialCdf", [[2, 5, 0.3], [0, 4, 1]]],
-  ["beta_inc_inv", "betaIncInv", [[2, 3, 0.4], [1, 2, 1]]],
-  ["expint_en", "expintEn", [[0, 2], [3, 0]]],
+  [
+    "beta_inc_c",
+    "betaIncC",
+    [
+      [2, 3, 0.4],
+      [1, 2, 0],
+    ],
+  ],
+  [
+    "student_t_cdf",
+    "studentTCdf",
+    [
+      [3, -2],
+      [4, 0],
+    ],
+  ],
+  [
+    "f_cdf",
+    "fCdf",
+    [
+      [2, 3, 0],
+      [4, 5, 2],
+    ],
+  ],
+  [
+    "f_sf",
+    "fSf",
+    [
+      [2, 3, 0],
+      [4, 5, 2],
+    ],
+  ],
+  [
+    "binomial_cdf",
+    "binomialCdf",
+    [
+      [2, 5, 0.3],
+      [0, 4, 1],
+    ],
+  ],
+  [
+    "beta_inc_inv",
+    "betaIncInv",
+    [
+      [2, 3, 0.4],
+      [1, 2, 1],
+    ],
+  ],
+  [
+    "expint_en",
+    "expintEn",
+    [
+      [0, 2],
+      [3, 0],
+    ],
+  ],
   ["expint_e1", "expintE1", [[0.5], [2]]],
-  ["gamma_p", "gammaP", [[2, 0], [3, 2]]],
-  ["gamma_q", "gammaQ", [[2, 0], [3, 2]]],
-  ["gamma_p_inv", "gammaPInv", [[2, 0], [3, 0.4]]],
-  ["gamma_q_inv", "gammaQInv", [[2, 1], [3, 0.4]]],
+  [
+    "gamma_p",
+    "gammaP",
+    [
+      [2, 0],
+      [3, 2],
+    ],
+  ],
+  [
+    "gamma_q",
+    "gammaQ",
+    [
+      [2, 0],
+      [3, 2],
+    ],
+  ],
+  [
+    "gamma_p_inv",
+    "gammaPInv",
+    [
+      [2, 0],
+      [3, 0.4],
+    ],
+  ],
+  [
+    "gamma_q_inv",
+    "gammaQInv",
+    [
+      [2, 1],
+      [3, 0.4],
+    ],
+  ],
   ["digamma", "digamma", [[-0.5], [2]]],
   ["trigamma", "trigamma", [[-0.5], [2]]],
-  ["polygamma", "polygamma", [[0, -0.5], [64, 2]]],
-  ["hurwitz_zeta", "hurwitzZeta", [[2, 1], [3, 0.5]]],
+  [
+    "polygamma",
+    "polygamma",
+    [
+      [0, -0.5],
+      [64, 2],
+    ],
+  ],
+  [
+    "hurwitz_zeta",
+    "hurwitzZeta",
+    [
+      [2, 1],
+      [3, 0.5],
+    ],
+  ],
   ["zeta", "zeta", [[-2], [2]]],
   ["zetac", "zetac", [[-2], [100]]],
   ["dilog", "dilog", [[-0], [1]]],
@@ -43,8 +134,11 @@ await test("Given two valid inputs per function, when called, then wrapper bits 
 });
 await test("Given invalid inputs in each module, when called, then Excel NUM errors result", (): void => {
   for (const [name, args] of [
-    ["beta_inc_c", [0, 2, 0.5]], ["beta_inc_inv", [2, 3, -1]],
-    ["gamma_p", [2, -0]], ["gamma_q_inv", [2, 0]], ["digamma", [0]],
+    ["beta_inc_c", [0, 2, 0.5]],
+    ["beta_inc_inv", [2, 3, -1]],
+    ["gamma_p", [2, -0]],
+    ["gamma_q_inv", [2, 0]],
+    ["digamma", [0]],
   ] as [string, number[]][]) {
     assert.throws((): unknown => bound[name]?.(...args), { name: "#NUM!" }, name);
   }

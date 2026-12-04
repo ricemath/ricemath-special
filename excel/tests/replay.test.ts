@@ -56,9 +56,7 @@ await test("Given all fixtures, when bound functions replay, then bits and Excel
     assert.equal(seen.get(name), rows.filter((row): boolean => row.function === name).length, name);
     assert.ok(seen.get(name), `${name} has fixture coverage`);
   }
-  console.log(
-    `Excel replay: ${String(replayed)} f64 R rows; all 44 wrapper members covered`,
-  );
+  console.log(`Excel replay: ${String(replayed)} f64 R rows; all 44 wrapper members covered`);
 });
 
 await test("Given absent result bits, when parsing an error, then dash stays absent", (): void => {
@@ -71,6 +69,8 @@ await test("Given a missing binding, when coverage runs, then it names the wrapp
   for (const member of Object.keys(special.f64).filter((name): boolean => name !== "call")) {
     const incomplete = { ...bound };
     delete incomplete[customName(member)];
-    assert.throws((): void => coverage(incomplete), { message: `missing custom function for ${member}` });
+    assert.throws((): void => coverage(incomplete), {
+      message: `missing custom function for ${member}`,
+    });
   }
 });
