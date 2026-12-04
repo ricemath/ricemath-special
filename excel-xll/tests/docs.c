@@ -33,7 +33,10 @@ static int docs_block(FILE *input, unsigned *number, const char *const expected[
     for (unsigned i = 0; i < 6; ++i) {
         char line[1024] = "<EOF>";
         ++*number;
-        if (fgets(line, sizeof(line), input) != NULL) { line[strcspn(line, "\r\n")] = '\0'; }
+        if (feof(input) == 0 && ferror(input) == 0 && fgets(line, sizeof(line), input) != NULL) {
+            size_t end = strcspn(line, "\r\n");
+            if (end < sizeof(line)) { line[end] = '\0'; }
+        }
         if (strcmp(line, expected[i]) != 0) {
             (void)printf("XLL docs line %u: expected [%s], found [%s]\n", *number, expected[i], line);
             return 0;
@@ -79,7 +82,8 @@ static unsigned check_docs(HMODULE library, const char *path) {
     char line[1024];
     while (fgets(line, sizeof(line), input) != NULL) {
         ++number;
-        line[strcspn(line, "\r\n")] = '\0';
+        size_t end = strcspn(line, "\r\n");
+        if (end < sizeof(line)) { line[end] = '\0'; }
         docs_inventory(line, found);
         differences += docs_prose(line, &prose);
         if (strcmp(line, "<!-- expected output of the XLL harness example -->") == 0) {
