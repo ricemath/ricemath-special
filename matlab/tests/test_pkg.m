@@ -83,7 +83,7 @@ end
 
 function quoted = shell_quote(value)
     % Keep temporary paths and commands intact as single shell arguments.
-function quoted = shell_quote(value)
+    quoted = ['''' strrep(value, '''', '''"''"''') ''''];
 end
 
 %!test
