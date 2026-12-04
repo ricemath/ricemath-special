@@ -60,6 +60,7 @@ await test("Given a manifest, when checked, then invalid namespace, resource and
   ]) {
     writeFileSync(manifest, changed);
     assert.notEqual(run(path, "check-manifest").status, 0);
+    assert.notEqual(run(path, "build", join(path, "dist")).status, 0);
   }
 });
 
