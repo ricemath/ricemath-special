@@ -2,6 +2,7 @@
 #include <minwindef.h>
 #include <winnt.h>
 #include <libloaderapi.h>
+#include <errhandlingapi.h>
 #include <winnls.h>
 #include <stringapiset.h>
 #include "ricemath_special.h"
