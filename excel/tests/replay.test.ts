@@ -60,8 +60,14 @@ await test("Given missing results, when replay starts, then it fails without ski
   const env = { ...process.env };
   delete env.RICEMATH_SPECIAL_RESULTS;
   assert.throws(
-    (): Buffer => execFileSync(process.execPath, ["--experimental-strip-types", import.meta.filename], { env, stdio: "pipe" }),
-    (error: unknown): boolean => error instanceof Error && "stderr" in error &&
+    (): Buffer =>
+      execFileSync(process.execPath, ["--experimental-strip-types", import.meta.filename], {
+        env,
+        stdio: "pipe",
+      }),
+    (error: unknown): boolean =>
+      error instanceof Error &&
+      "stderr" in error &&
       String(error.stderr).includes("RICEMATH_SPECIAL_RESULTS must name native fixture results"),
   );
 });
