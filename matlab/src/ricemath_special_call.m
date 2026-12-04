@@ -1,14 +1,16 @@
-function y = ricemath_special_call(name, varargin)
+function [y, err] = ricemath_special_call(name, outputs, varargin)
     % RICEMATH_SPECIAL_CALL Call one function of the ricemath special MEX gateway.
     %   Y = ricemath_special_call(NAME, X1, ...) checks the inputs, calls the gateway and
     %   gives Y in the shape of the inputs; Y is single when any input is single.
     %
     %   Inputs:
+    %     outputs  number of outputs requested by the public caller
     %     name  character vector, the function name in the gateway table
     %     x1... real numeric or logical arrays (dimensionless); scalars broadcast
     %
     %   Outputs:
-    %     y  double or single array
+    %     y  double or single array, empty on a C error
+    %     err  empty on success, otherwise the C status and detail
     %
     %   Errors:
     %     ricemath:special:usage  an input is not real numeric, or the sizes differ
@@ -25,7 +27,23 @@ function y = ricemath_special_call(name, varargin)
         use_single = use_single || isa(v, 'single');
         varargin{k} = full(double(v));
     end
-    y = ricemath_special_mex(name, double(use_single), varargin{:});
+    [y, err] = ricemath_special_mex(name, double(use_single), varargin{:});
+    if ~isempty(err)
+        switch err.kind_name
+            case 'invalid_input'
+                err.message = ['invalid input ' err.field ': ' err.reason];
+            case 'no_value'
+                err.message = ['no value: ' err.reason];
+            case 'no_convergence'
+                err.message = ['no convergence: ' err.reason];
+            otherwise
+                err.message = err.reason;
+        end
+        if outputs < 2
+            error(['ricemath:special:' err.kind_name], '%s', err.message);
+        end
+        return
+    end
     if use_single
         y = single(y);
     end

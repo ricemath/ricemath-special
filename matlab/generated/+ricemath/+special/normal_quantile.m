@@ -1,4 +1,4 @@
-function y = normal_quantile(p)
+function [y, err] = normal_quantile(p)
 %NORMAL_QUANTILE Special function normal_quantile (group: inverse incomplete beta), element by element.
 %   Y = ricemath.special.normal_quantile(p) calls the ricemath special C library.
 %
@@ -7,6 +7,7 @@ function y = normal_quantile(p)
 %
 %   Outputs:
 %     y  array of the input shape; double, or single when any input is single.
+%     err  empty on success; C status and detail on failure (y is empty).
 %
 %   Errors:
 %     ricemath:special:<kind name>  with the error detail text of the C library
@@ -14,5 +15,5 @@ function y = normal_quantile(p)
 %
 % Copyright (c) 2026 Kevin J. Rice
 
-    y = ricemath_special_call('normal_quantile', p);
+    [y, err] = ricemath_special_call('normal_quantile', nargout, p);
 end

@@ -1,4 +1,4 @@
-function y = beta_inc_inv(a, b, p)
+function [y, err] = beta_inc_inv(a, b, p)
 %BETA_INC_INV Special function beta_inc_inv (group: inverse incomplete beta), element by element.
 %   Y = ricemath.special.beta_inc_inv(a, b, p) calls the ricemath special C library.
 %
@@ -9,6 +9,7 @@ function y = beta_inc_inv(a, b, p)
 %
 %   Outputs:
 %     y  array of the input shape; double, or single when any input is single.
+%     err  empty on success; C status and detail on failure (y is empty).
 %
 %   Errors:
 %     ricemath:special:<kind name>  with the error detail text of the C library
@@ -16,5 +17,5 @@ function y = beta_inc_inv(a, b, p)
 %
 % Copyright (c) 2026 Kevin J. Rice
 
-    y = ricemath_special_call('beta_inc_inv', a, b, p);
+    [y, err] = ricemath_special_call('beta_inc_inv', nargout, a, b, p);
 end

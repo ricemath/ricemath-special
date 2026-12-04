@@ -1,4 +1,4 @@
-function y = ln_gamma(x)
+function [y, err] = ln_gamma(x)
 %LN_GAMMA Special function ln_gamma (group: gamma), element by element.
 %   Y = ricemath.special.ln_gamma(x) calls the ricemath special C library.
 %
@@ -7,6 +7,7 @@ function y = ln_gamma(x)
 %
 %   Outputs:
 %     y  array of the input shape; double, or single when any input is single.
+%     err  empty on success; C status and detail on failure (y is empty).
 %
 %   Errors:
 %     ricemath:special:<kind name>  with the error detail text of the C library
@@ -14,5 +15,5 @@ function y = ln_gamma(x)
 %
 % Copyright (c) 2026 Kevin J. Rice
 
-    y = ricemath_special_call('ln_gamma', x);
+    [y, err] = ricemath_special_call('ln_gamma', nargout, x);
 end

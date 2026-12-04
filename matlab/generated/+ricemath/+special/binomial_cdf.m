@@ -1,4 +1,4 @@
-function y = binomial_cdf(k, n, p)
+function [y, err] = binomial_cdf(k, n, p)
 %BINOMIAL_CDF Special function binomial_cdf (group: inverse incomplete beta), element by element.
 %   Y = ricemath.special.binomial_cdf(k, n, p) calls the ricemath special C library.
 %
@@ -9,6 +9,7 @@ function y = binomial_cdf(k, n, p)
 %
 %   Outputs:
 %     y  array of the input shape; double, or single when any input is single.
+%     err  empty on success; C status and detail on failure (y is empty).
 %
 %   Errors:
 %     ricemath:special:<kind name>  with the error detail text of the C library
@@ -16,5 +17,5 @@ function y = binomial_cdf(k, n, p)
 %
 % Copyright (c) 2026 Kevin J. Rice
 
-    y = ricemath_special_call('binomial_cdf', k, n, p);
+    [y, err] = ricemath_special_call('binomial_cdf', nargout, k, n, p);
 end
