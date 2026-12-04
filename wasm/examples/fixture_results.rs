@@ -49,7 +49,6 @@ fn direct<T: Float>(name: &str, args: &[f64]) -> Option<Result<T, Error>> {
         ("binomial", gamma_ratio, binomial, n, k);
         ("ln_binomial", gamma_ratio, ln_binomial, n, k);
         ("ln_pochhammer", gamma_ratio, ln_pochhammer, x, n);
-
     }
 }
 
