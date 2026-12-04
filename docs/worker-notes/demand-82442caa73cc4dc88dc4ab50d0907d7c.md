@@ -13,3 +13,4 @@ Confirmed README differs from dependency base only by the requested bullet. Full
 Named include also triggers clang-tidy. Kept the existing replay routines verbatim inside harness.c and used its one permitted include exception for docs.c; no baseline or replay.c edits.
 Moved replay functions verbatim into the allowed harness file; clang-tidy checked again. Full gate has passed Rust/std/no_std/docs, C smoke, C examples, wasm type/fixture replay, and is running remaining binding checks.
 Full gate reached Go lint, then staticcheck attempted to write its read-only home cache. Retrying unchanged gate with XDG_CACHE_HOME and Go lint caches under target/. Strict XLL clang-tidy passes; replay routines verified unchanged.
+Retry uses only environment overrides for writable tool caches and a process-local Wine runtime bind; gate script and project configuration remain unchanged. All requested source and document changes are written.
