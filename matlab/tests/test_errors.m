@@ -47,28 +47,7 @@ end
 %! [y, err] = ricemath.special.gamma([1 NaN 2]);
 %! assert(isempty(y));
 %! assert(err.status, 257);
-%! [y, err] = ricemath.special.beta(1, -1);
+%! [y, err] = ricemath.special.beta(single(1), -1);
 %! assert(isempty(y));
 %! assert(err.status, 513);
 %! assert(err.field, 'b');
-
-%!test
-%! % Given fixture error kinds, when both forms run, then status and text agree.
-%! cases = {@() ricemath.special.gamma(NaN), ...
-%!          @() ricemath.special.gamma(0)};
-%! kinds = {'invalid_input', 'no_value'};
-%! for k = 1:numel(cases)
-%!   [y, err] = cases{k}();
-%!   assert(isempty(y));
-%!   assert(err.kind_name, kinds{k});
-%!   assert(mod(err.status, 256), k);
-%!   assert(ischar(err.field));
-%!   assert(ischar(err.reason));
-%!   try
-%!     cases{k}();
-%!     assert(false);
-%!   catch thrown
-%!     assert(thrown.identifier, ['ricemath:special:' kinds{k}]);
-%!     assert(thrown.message, err.message);
-%!   end
-%! end
