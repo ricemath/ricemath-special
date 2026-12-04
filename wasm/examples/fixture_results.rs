@@ -39,6 +39,17 @@ fn direct<T: Float>(name: &str, args: &[f64]) -> Option<Result<T, Error>> {
         ("ln_gamma", gamma, ln_gamma, x);
         ("pochhammer", gamma_ratio, pochhammer, x, n);
         ("trigamma", polygamma, trigamma, x);
+        ("erfi", erfcx, erfi, x);
+        ("ln_erfc", erfcx, ln_erfc, x);
+        ("normal_cdf", erfcx, normal_cdf, x);
+        ("ln_normal_cdf", erfcx, ln_normal_cdf, x);
+        ("normal_quantile", erf_inv, normal_quantile, p);
+        ("normal_quantile_upper", erf_inv, normal_quantile_upper, q);
+        ("ln_normal_quantile", erf_inv, ln_normal_quantile, ln_p);
+        ("binomial", gamma_ratio, binomial, n, k);
+        ("ln_binomial", gamma_ratio, ln_binomial, n, k);
+        ("ln_pochhammer", gamma_ratio, ln_pochhammer, x, n);
+
     }
 }
 
@@ -69,7 +80,7 @@ fn emit<T: Float>(
     };
     let name = cell("function")?;
     let args = ["a1", "a2", "a3"]
-        .map(cell)
+        .map(|name| cell(name).or(Ok("-")))
         .into_iter()
         .collect::<Result<Vec<_>, _>>()?
         .into_iter()
@@ -155,6 +166,26 @@ fn replay<T: Float>(
 
 fn main() -> Result<(), Failure> {
     let mut out = io::stdout().lock();
+    if std::env::args().any(|arg| arg == "--excel") {
+        let count = replay::<f64>(
+            include_str!("../../tests/data/erfi_normal.tsv"),
+            "erfi_normal.tsv",
+            69,
+            &mut out,
+        )? + replay::<f64>(
+            include_str!("../../tests/data/normal_quantile.tsv"),
+            "normal_quantile.tsv",
+            37,
+            &mut out,
+        )? + replay::<f64>(
+            include_str!("../../tests/data/binomial.tsv"),
+            "binomial.tsv",
+            100,
+            &mut out,
+        )?;
+        writeln!(out, "END {count}")?;
+        return Ok(());
+    }
     let f64 = replay::<f64>(
         include_str!("../../tests/fixtures/values.tsv"),
         "values.tsv",
