@@ -18,7 +18,7 @@ await test("Given all fixtures, when bound functions replay, then bits and Excel
   assert.equal(Object.keys(bound).length, 24, "all part 2 functions exist");
   const native = results(readFileSync(path, "utf8"));
   const extra = results(
-    execFileSync("target/debug/examples/fixture_results", ["--excel"], { encoding: "utf8" }),
+    execFileSync("target/debug/examples/fixture_results", ["--extra"], { encoding: "utf8" }),
   );
   let replayed = 0;
   let unbound = 0;
@@ -53,6 +53,16 @@ await test("Given all fixtures, when bound functions replay, then bits and Excel
   }
   console.log(
     `Excel replay: ${String(replayed)} f64 R rows; ${String(unbound)} unbound R rows; ${String(rows.filter((row): boolean => !bound[row.function ?? ""]).length)} unbound fixture rows`,
+  );
+});
+
+await test("Given missing results, when replay starts, then it fails without skipping", (): void => {
+  const env = { ...process.env };
+  delete env.RICEMATH_SPECIAL_RESULTS;
+  assert.throws(
+    (): Buffer => execFileSync(process.execPath, ["--experimental-strip-types", import.meta.filename], { env, stdio: "pipe" }),
+    (error: unknown): boolean => error instanceof Error && "stderr" in error &&
+      String(error.stderr).includes("RICEMATH_SPECIAL_RESULTS must name native fixture results"),
   );
 });
 
