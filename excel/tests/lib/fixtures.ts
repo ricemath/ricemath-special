@@ -36,17 +36,9 @@ export function fixtures(): Record<string, string>[] {
           .filter((line): boolean => !line.startsWith("#"));
         const header = lines[0]?.startsWith("function\t")
           ? lines.shift()?.split("\t")
-          : [
-              "function",
-              "a1",
-              "a2",
-              ...(lines[0]?.split("\t").length === 9 ? ["a3"] : []),
-              "o",
-              "scale",
-              "k",
-              "x",
-              "error",
-            ];
+          : `function a1 a2 ${lines[0]?.split("\t").length === 9 ? "a3 " : ""}o scale k x error`.split(
+              " ",
+            );
         assert.ok(header);
         return lines.map((line, i) => ({
           ...Object.fromEntries(
