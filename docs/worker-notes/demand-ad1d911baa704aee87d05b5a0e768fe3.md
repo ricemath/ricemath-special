@@ -6,3 +6,4 @@ Focused test_docs/test_pkg passed, including changed-output rejection and isolat
 The full gate stopped at Go staticcheck because its default cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME in a temporary writable directory.
 The retry passed Rust, C, WebAssembly and Python checks and reached Go lint with the writable cache. No source behavior or test coverage changed.
 The gate passed Go and Perl and all MATLAB lint checks, rebuilt the MEX, and is running the complete Octave replay/test suite.
+Finished: gate exited 0 with GATE GREEN using XDG_CACHE_HOME=/tmp/ricemath-matlab-cache; MATLAB replay checked 8055 rows with zero differences and run_tests reported zero failures. Eight redundant comment lines removed; executable behavior and assertions preserved.
