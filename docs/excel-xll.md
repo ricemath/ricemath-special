@@ -2,8 +2,8 @@
 
 ## Status
 
-The XLL supports **64-bit Excel for Windows only**. It is not signed and is not
-published. Owner decision D55: the add-in is never code-signed.
+The XLL supports **64-bit Excel for Windows only**. It is not signed or published.
+Owner decision D55: the add-in is never code-signed.
 
 ## Which route
 
@@ -80,10 +80,9 @@ There are no enum-valued worksheet arguments.
 
 ## Errors
 
-The XLL maps invalid inputs (including NaN, infinity and invalid orders), poles,
-infinite endpoint values and overflow to `#NUM!`. It maps other failures,
-including no convergence and caught panics, to `#VALUE!`. Underflow can round to
-zero and is not an error. These are worksheet error values, not text strings.
+Invalid inputs (including NaN, infinity and invalid orders), poles, infinite endpoints
+and overflow map to `#NUM!`. Other failures, including no convergence and caught panics,
+map to `#VALUE!`. Underflow can round to zero. Errors are worksheet values, not text.
 
 ## Build
 
@@ -132,17 +131,15 @@ security checks globally. To unload it, clear its checkbox in Excel Add-ins.
 
 ## The declarations
 
-`excel-xll/src/xll_abi.h` contains this project's own interface declarations from
-the public reference, written as its own text. No Microsoft Excel SDK file is in
-the tree or fetched by the build. The declarations follow the repository's
-**MIT OR Apache-2.0** licence; no Microsoft SDK code is redistributed. Windows
-platform headers come from the compiler toolchain, not an Excel SDK.
+`excel-xll/src/xll_abi.h` contains this project's own declarations from the public reference.
+No Microsoft Excel SDK file is in the tree or fetched by the build. The declarations
+use the repository's **MIT OR Apache-2.0** licence; no Microsoft SDK code is redistributed.
+Windows platform headers come from the compiler toolchain, not an Excel SDK.
 
 Compile-time size checks pin the layout: `XCHAR` is 2 bytes (UTF-16), `XLOPER12`
 is 32 bytes, and its 4-byte `xltype` is at offset 24 after a 24-byte union.
-These declarations support only the scalar operations needed by this add-in.
-The harness checks registration strings, callbacks and returned values; it does
-not replace an owner check in actual Excel.
+Declarations cover only this add-in's scalar operations. The harness checks registration,
+callbacks and returned values; the owner must also check actual Excel.
 
 ## Lint and tests
 
@@ -181,9 +178,8 @@ Run the full gate before handing in.
 
 ## Example
 
-The harness calls three exported UDFs from different modules and one pole case.
-It prints numeric results with 12 significant digits (`%.12g`). These lines are
-checked against the loaded XLL, not separate hand-entered reference fixtures.
+The harness calls three exported UDFs from different modules and one pole case,
+printing 12 significant digits (`%.12g`). Lines are checked against the loaded XLL.
 
 <!-- expected output of the XLL harness example -->
 ```text
