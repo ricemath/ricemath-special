@@ -59,6 +59,18 @@ static void docs_inventory(const char *line, unsigned *found) {
     }
 }
 
+static unsigned docs_prose(const char *line, unsigned *found) {
+    static const char *const required[] = {
+        "not signed", "**Unblock**", "SmartScreen", "**Owner steps**",
+        "public reference", "MIT OR Apache-2.0", "No Microsoft Excel SDK file"
+    };
+    for (unsigned i = 0; i < sizeof(required) / sizeof(required[0]); ++i) {
+        if (strstr(line, required[i]) != NULL) { *found |= 1U << i; }
+    }
+    if (strstr(line, "TODO") != NULL) { (void)puts("XLL docs: unfinished text"); return 1; }
+    return 0;
+}
+
 static unsigned check_docs(HMODULE library, const char *path) {
     char output[4][160];
     if (docs_example(library, output) == 0) {
@@ -70,11 +82,13 @@ static unsigned check_docs(HMODULE library, const char *path) {
     unsigned blocks = 0;
     unsigned number = 0;
     unsigned differences = 0;
+    unsigned prose = 0;
     char line[1024];
     while (fgets(line, sizeof(line), input) != NULL) {
         ++number;
         line[strcspn(line, "\r\n")] = '\0';
         docs_inventory(line, found);
+        differences += docs_prose(line, &prose);
         if (strcmp(line, "<!-- expected output of the XLL harness example -->") == 0) {
             ++blocks;
             if (docs_block(input, &number, output) == 0) { differences = 1; break; }
@@ -83,6 +97,7 @@ static unsigned check_docs(HMODULE library, const char *path) {
     if (ferror(input) != 0) { ++differences; }
     if (fclose(input) != 0) { ++differences; }
     if (blocks != 1) { (void)puts("XLL docs: expected one example marker"); ++differences; }
+    if (prose != 127U) { (void)puts("XLL docs: missing install or declaration explanation"); ++differences; }
     for (unsigned i = 0; i < sizeof(entries) / sizeof(entries[0]); ++i) {
         if (found[i] != 1) {
             (void)printf("XLL docs: expected one function row for %s, found %u\n", entries[i].name, found[i]);
