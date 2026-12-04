@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 
 const documentUrl = new URL("../../docs/excel.md", import.meta.url);
 const marker = "<!-- expected output of excel/examples/example.ts -->";
@@ -18,8 +19,8 @@ function block(document: string, language: string, after = ""): string {
 }
 
 function equalLines(actual: string, expected: string): void {
-  const lines = actual.trimEnd().split("\n");
-  const wanted = expected.trimEnd().split("\n");
+  const lines = actual.split("\n");
+  const wanted = expected.split("\n");
   for (let index = 0; index < Math.max(lines.length, wanted.length); index++) {
     assert.equal(lines[index], wanted[index], `Example output line ${String(index + 1)}`);
   }
@@ -33,7 +34,7 @@ await test("Given the Excel document, when the example runs, then every output l
     process.execPath,
     [
       "--experimental-strip-types",
-      new URL("../examples/example.ts", import.meta.url).pathname,
+      fileURLToPath(new URL("../examples/example.ts", import.meta.url)),
       path,
     ],
     { encoding: "utf8", timeout: 10000 },
@@ -44,10 +45,14 @@ await test("Given the Excel document, when the example runs, then every output l
 
 await test("Given a changed output line, when compared, then the failure names that line", (): void => {
   const expected = block(readFileSync(documentUrl, "utf8"), "text", marker);
-  const lines = expected.trimEnd().split("\n");
+  const lines = expected.split("\n");
   lines[2] = "changed result";
-  assert.throws((): void => equalLines(lines.join("\n"), expected), /Example output line 3/u);
-  assert.throws((): void => equalLines(expected + "extra\n", expected), /Example output line/u);
+  assert.throws((): void => {
+    equalLines(lines.join("\n"), expected);
+  }, /Example output line 3/u);
+  assert.throws((): void => {
+    equalLines(expected + "extra\n", expected);
+  }, /Example output line/u);
 });
 
 await test("Given the example source, when documented, then the TypeScript block is identical", (): void => {
