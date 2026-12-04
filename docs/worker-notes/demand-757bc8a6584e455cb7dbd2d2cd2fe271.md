@@ -6,3 +6,4 @@ Keep the plan, generated fixtures, dependencies, and gate unchanged.
 Added replay first and an independent 44-export inventory; harness includes replay.c because the protected gate compiles only harness.c.
 Started the full gate against the test-first harness. Preparing shape-specific signatures and registration metadata while retaining the ABI header and gate unchanged.
 The test-first C harness compiles with the gate warning flags. A focused Windows Rust build failed because x86_64-pc-windows-gnu is not installed; no network or dependency changes will be made.
+Implemented all 40 additional UDF rows, four calling shapes, thread-safe registration metadata, and checked uint32 order conversion. Added order-domain boundary checks; compiling both C translation units next.
