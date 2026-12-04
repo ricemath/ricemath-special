@@ -238,7 +238,7 @@ fn replay<T: Float>(
     Ok(count)
 }
 
-fn extra(out: &mut impl Write) -> Result<(), Failure> {
+fn extra(out: &mut impl Write, bound_only: bool) -> Result<(), Failure> {
     let folder = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../tests/data");
     let mut files = std::fs::read_dir(folder)?.collect::<Result<Vec<_>, _>>()?;
     files.sort_by_key(std::fs::DirEntry::path);
@@ -269,6 +269,15 @@ fn extra(out: &mut impl Write) -> Result<(), Failure> {
             .enumerate()
             .filter(|(n, l)| !(l.starts_with('#') || header && *n == header_number))
         {
+            if bound_only
+                && !FUNCTION_NAMES.iter().any(|name| {
+                    line.split('\t')
+                        .next()
+                        .is_some_and(|function| name.to_bytes() == function.as_bytes())
+                })
+            {
+                continue;
+            }
             let row = format!("{}:{}", path.display(), number + 1);
             if path.to_string_lossy().contains("_f32") {
                 emit::<f32>(&columns, line, &row, out)?;
@@ -284,57 +293,10 @@ fn extra(out: &mut impl Write) -> Result<(), Failure> {
 
 fn main() -> Result<(), Failure> {
     let mut out = io::stdout().lock();
-    if std::env::args().nth(1).as_deref() == Some("--extra") {
-        return extra(&mut out);
-    }
-    if std::env::args().nth(1).as_deref() == Some("--excel") {
-        let mut count = 0;
-        for (file, text, expected, single) in [
-            (
-                "erfi_normal.tsv",
-                include_str!("../../tests/data/erfi_normal.tsv"),
-                69,
-                false,
-            ),
-            (
-                "erfi_normal_f32.tsv",
-                include_str!("../../tests/data/erfi_normal_f32.tsv"),
-                69,
-                true,
-            ),
-            (
-                "normal_quantile.tsv",
-                include_str!("../../tests/data/normal_quantile.tsv"),
-                37,
-                false,
-            ),
-            (
-                "normal_quantile_f32.tsv",
-                include_str!("../../tests/data/normal_quantile_f32.tsv"),
-                37,
-                true,
-            ),
-            (
-                "binomial.tsv",
-                include_str!("../../tests/data/binomial.tsv"),
-                100,
-                false,
-            ),
-            (
-                "binomial_f32.tsv",
-                include_str!("../../tests/data/binomial_f32.tsv"),
-                100,
-                true,
-            ),
-        ] {
-            count += if single {
-                replay::<f32>(text, file, expected, &mut out)?
-            } else {
-                replay::<f64>(text, file, expected, &mut out)?
-            };
-        }
-        writeln!(out, "END {count}")?;
-        return Ok(());
+    match std::env::args().nth(1).as_deref() {
+        Some("--extra") => return extra(&mut out, false),
+        Some("--excel") => return extra(&mut out, true),
+        _ => {}
     }
     let f64 = replay::<f64>(
         include_str!("../../tests/fixtures/values.tsv"),

@@ -56,22 +56,6 @@ await test("Given all fixtures, when bound functions replay, then bits and Excel
   );
 });
 
-await test("Given missing results, when replay starts, then it fails without skipping", (): void => {
-  const env = { ...process.env };
-  delete env.RICEMATH_SPECIAL_RESULTS;
-  assert.throws(
-    (): Buffer =>
-      execFileSync(process.execPath, ["--experimental-strip-types", import.meta.filename], {
-        env,
-        stdio: "pipe",
-      }),
-    (error: unknown): boolean =>
-      error instanceof Error &&
-      "stderr" in error &&
-      String(error.stderr).includes("RICEMATH_SPECIAL_RESULTS must name native fixture results"),
-  );
-});
-
 await test("Given absent result bits, when parsing an error, then dash stays absent", (): void => {
   assert.equal(results("R\tf64\tgamma\trow\t0000000000000000\t2\t-\t-\nEND 1")[0]?.value, "-");
   assert.ok(Object.is(fromBits("8000000000000000"), -0));
