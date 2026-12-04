@@ -53,3 +53,18 @@ end
 %!test
 %! % Given a built MEX, when packaged and installed, then isolated calls work.
 %! test_pkg();
+
+%!test
+%! % Given a checkout output path, when built, then staging is rejected before writing.
+%! root = canonicalize_file_name(fullfile(fileparts(which('test_pkg')), '..', '..'));
+%! previous = path();
+%! cleanup = onCleanup(@() path(previous));
+%! addpath(fullfile(root, 'matlab', 'pkg'));
+%! destination = tempname(fullfile(root, 'matlab', 'pkg'));
+%! try
+%!   build_pkg(destination, which('ricemath_special_mex'));
+%!   error('test_pkg:missed', 'checkout destination was accepted');
+%! catch err
+%!   assert(~isempty(strfind(err.message, 'outside the repository')), err.message);
+%! end
+%! assert(exist(destination, 'dir'), 0);

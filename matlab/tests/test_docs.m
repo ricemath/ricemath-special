@@ -14,7 +14,7 @@ function test_docs(document)
     start = strfind(document, marker);
     assert(numel(start), 1);
     tail = document(start:end);
-    [first, ~, ~, output] = regexp(tail, '```text\n([^`]+)```', 'once');
+    [first, ~, ~, ~, output] = regexp(tail, '```text\n([^`]+)```', 'once');
     assert(~isempty(first), 'missing expected output block');
     expected = strsplit(output{1}, '\n');
     actual = strsplit(evalc('eval(fileread(script))'), '\n');
