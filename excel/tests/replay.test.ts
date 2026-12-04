@@ -20,12 +20,7 @@ function coverage(bindings: typeof bound): void {
   for (const member of Object.keys(special.f64).filter((name): boolean => name !== "call")) {
     assert.ok(bindings[customName(member)], `missing custom function for ${member}`);
     const id = customName(member).toUpperCase();
-    assert.equal(
-      [...registrations.matchAll(/@customfunction (\w+)/g)].filter((m): boolean => m[1] === id)
-        .length,
-      1,
-      member,
-    );
+    assert.equal(registrations.split(`@customfunction ${id}\n`).length, 2, member);
   }
 }
 const bound: Record<string, (...args: number[]) => number> = functions;
@@ -75,10 +70,16 @@ await test("Given absent result bits, when parsing an error, then dash stays abs
 
 await test("Given a missing binding, when coverage runs, then it names the wrapper member", (): void => {
   for (const member of Object.keys(special.f64).filter((name): boolean => name !== "call")) {
-    const incomplete = { ...bound };
-    delete incomplete[customName(member)];
-    assert.throws((): void => coverage(incomplete), {
-      message: `missing custom function for ${member}`,
-    });
+    const incomplete = Object.fromEntries(
+      Object.entries(bound).filter(([name]): boolean => name !== customName(member)),
+    );
+    assert.throws(
+      (): void => {
+        coverage(incomplete);
+      },
+      {
+        message: `missing custom function for ${member}`,
+      },
+    );
   }
 });
