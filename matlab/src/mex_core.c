@@ -23,17 +23,15 @@ static const rm_entry *find_entry(const char *name)
     return found;
 }
 
-static void raise_status(int32_t code, const rm_special_error_detail *detail)
+static mxArray *status_detail(int32_t code, const rm_special_error_detail *detail)
 {
-    char id[64];
-    char msg[192];
-    (void)snprintf(id, sizeof(id), "ricemath:special:%.40s", rm_special_error_kind_name(code));
-    if (detail->reason[0] != '\0') {
-        (void)snprintf(msg, sizeof(msg), "%.127s (argument %.31s)", detail->reason, detail->field);
-    } else {
-        (void)snprintf(msg, sizeof(msg), "C library status %d", (int)code);
-    }
-    mexErrMsgIdAndTxt(id, "%s", msg);
+    const char *fields[] = {"status", "kind_name", "field", "reason"};
+    mxArray *result = mxCreateStructMatrix(1, 1, 4, fields);
+    mxSetField(result, 0, "status", mxCreateDoubleScalar((double)code));
+    mxSetField(result, 0, "kind_name", mxCreateString(rm_special_error_kind_name(code)));
+    mxSetField(result, 0, "field", mxCreateString(detail->field));
+    mxSetField(result, 0, "reason", mxCreateString(detail->reason));
+    return result;
 }
 
 static int is_real_double(const mxArray *a)
@@ -76,7 +74,7 @@ static int shape_source(const mxArray *const *args, int nargs)
 }
 
 static void run_function(const rm_entry *entry, int single, const mxArray *const *args,
-                         mxArray **result)
+                         mxArray **result, mxArray **error_detail)
 {
     const int source = shape_source(args, entry->nargs);
     if (source < 0) {
@@ -103,7 +101,10 @@ static void run_function(const rm_entry *entry, int single, const mxArray *const
         (void)memset(&detail, 0, sizeof(detail));
         const int32_t code = entry->call(values, single, &out[i], &detail);
         if (code != RM_SPECIAL_OK) {
-            raise_status(code, &detail);
+            mxDestroyArray(*result);
+            *result = mxCreateDoubleMatrix(0, 0, mxREAL);
+            mxDestroyArray(*error_detail);
+            *error_detail = status_detail(code, &detail);
             return;
         }
     }
@@ -121,7 +122,7 @@ static mxArray *function_names(void)
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
     char name[64];
-    if (nlhs > 1 || nrhs < 1 || !mxIsChar(prhs[0]) ||
+    if (nlhs > 2 || nrhs < 1 || !mxIsChar(prhs[0]) ||
         mxGetString(prhs[0], name, (mwSize)sizeof(name)) != 0) {
         mexErrMsgIdAndTxt("ricemath:special:usage", "%s", "usage: ricemath_special_mex(name, ...)");
         return;
@@ -139,5 +140,11 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
         mexErrMsgIdAndTxt("ricemath:special:usage", "%s", "unknown function or wrong argument count");
         return;
     }
-    run_function(entry, mxGetScalar(prhs[1]) > 0.5 ? 1 : 0, &prhs[RM_FIRST_ARG], &plhs[0]);
+    mxArray *error_detail = mxCreateDoubleMatrix(0, 0, mxREAL);
+    run_function(entry, mxGetScalar(prhs[1]) > 0.5 ? 1 : 0, &prhs[RM_FIRST_ARG], &plhs[0], &error_detail);
+    if (nlhs > 1) {
+        plhs[1] = error_detail;
+    } else {
+        mxDestroyArray(error_detail);
+    }
 }

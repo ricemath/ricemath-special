@@ -106,7 +106,7 @@ def wrapper(func: dict, copyright_line: str) -> str:
     names = [n for _, n in func["args"]]
     arglist = ", ".join(names)
     lines = [
-        f"function y = {name}({arglist})",
+        f"function [y, err] = {name}({arglist})",
         f"%{name.upper()} Special function {name} (group: {func['group']}), element by element.",
         f"%   Y = ricemath.special.{name}({arglist}) calls the ricemath special C library.",
         "%",
@@ -119,6 +119,7 @@ def wrapper(func: dict, copyright_line: str) -> str:
         "%",
         "%   Outputs:",
         "%     y  array of the input shape; double, or single when any input is single.",
+        "%     err  empty on success; C status and detail on failure (y is empty).",
         "%",
         "%   Errors:",
         "%     ricemath:special:<kind name>  with the error detail text of the C library",
@@ -126,7 +127,7 @@ def wrapper(func: dict, copyright_line: str) -> str:
         "%",
         f"% {copyright_line}",
         "",
-        f"    y = ricemath_special_call('{name}', {arglist});",
+        f"    [y, err] = ricemath_special_call('{name}', nargout, {arglist});",
         "end",
         "",
     ]

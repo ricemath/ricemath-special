@@ -1,4 +1,4 @@
-function y = student_t_cdf(df, t)
+function [y, err] = student_t_cdf(df, t)
 %STUDENT_T_CDF Special function student_t_cdf (group: inverse incomplete beta), element by element.
 %   Y = ricemath.special.student_t_cdf(df, t) calls the ricemath special C library.
 %
@@ -8,6 +8,7 @@ function y = student_t_cdf(df, t)
 %
 %   Outputs:
 %     y  array of the input shape; double, or single when any input is single.
+%     err  empty on success; C status and detail on failure (y is empty).
 %
 %   Errors:
 %     ricemath:special:<kind name>  with the error detail text of the C library
@@ -15,5 +16,5 @@ function y = student_t_cdf(df, t)
 %
 % Copyright (c) 2026 Kevin J. Rice
 
-    y = ricemath_special_call('student_t_cdf', df, t);
+    [y, err] = ricemath_special_call('student_t_cdf', nargout, df, t);
 end
