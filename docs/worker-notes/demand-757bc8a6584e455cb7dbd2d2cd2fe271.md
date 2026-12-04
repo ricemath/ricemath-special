@@ -5,3 +5,4 @@ Keep the plan, generated fixtures, dependencies, and gate unchanged.
 - 2026-12-04T12:16:58Z launcher: no commit for 60 s; 92 s elapsed. Files changed so far: docs/worker-notes/demand-757bc8a6584e455cb7dbd2d2cd2fe271.md.
 Added replay first and an independent 44-export inventory; harness includes replay.c because the protected gate compiles only harness.c.
 Started the full gate against the test-first harness. Preparing shape-specific signatures and registration metadata while retaining the ABI header and gate unchanged.
+The test-first C harness compiles with the gate warning flags. A focused Windows Rust build failed because x86_64-pc-windows-gnu is not installed; no network or dependency changes will be made.
