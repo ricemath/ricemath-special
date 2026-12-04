@@ -42,7 +42,9 @@ function archive = build_pkg(out_dir, mex_file)
     fprintf(index, ' ricemath.special.version\n');
     clear close_index;
     archive = fullfile(out_dir, [name '.tar.gz']);
-    tar(archive, {name}, stage);
+    command = ['tar -czf ' shell_quote(archive) ' -C ' shell_quote(stage) ' ' shell_quote(name)];
+    [status, output] = system(command);
+    assert(status == 0, output);
 end
 
 function check_destination(destination, root)
