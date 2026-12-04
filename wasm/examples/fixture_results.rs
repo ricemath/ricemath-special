@@ -75,16 +75,6 @@ fn direct<T: Float>(name: &str, args: &[f64]) -> Option<Result<T, Error>> {
         ("ln_gamma", gamma, ln_gamma, x);
         ("pochhammer", gamma_ratio, pochhammer, x, n);
         ("trigamma", polygamma, trigamma, x);
-        ("erfi", erfcx, erfi, x);
-        ("ln_erfc", erfcx, ln_erfc, x);
-        ("normal_cdf", erfcx, normal_cdf, x);
-        ("ln_normal_cdf", erfcx, ln_normal_cdf, x);
-        ("normal_quantile", erf_inv, normal_quantile, p);
-        ("normal_quantile_upper", erf_inv, normal_quantile_upper, q);
-        ("ln_normal_quantile", erf_inv, ln_normal_quantile, ln_p);
-        ("binomial", gamma_ratio, binomial, n, k);
-        ("ln_binomial", gamma_ratio, ln_binomial, n, k);
-        ("ln_pochhammer", gamma_ratio, ln_pochhammer, x, n);
     }
 }
 
@@ -154,15 +144,6 @@ fn emit<T: Float>(
             .ok_or_else(|| io::Error::other(format!("missing column {name}")))
     };
     let name = cell("function")?;
-<<<<<<< HEAD
-    let args = ["a1", "a2", "a3"]
-        .map(|name| cell(name).unwrap_or("-"))
-        .into_iter()
-        .filter(|&v| v != "-")
-        .map(str::parse::<f64>)
-        .collect::<Result<Vec<_>, _>>()?;
-    let id = FUNCTION_NAMES
-=======
     let mut args = arguments(columns, &cells)?;
     let names = extra_names(name);
     if !names.is_empty() {
@@ -172,7 +153,6 @@ fn emit<T: Float>(
         .ok_or_else(|| io::Error::other(format!("invalid core call {name} {args:?}")))?;
     let mut result = Vec::new();
     let dispatched = if let Some(id) = FUNCTION_NAMES
->>>>>>> 8d6e657db83774e12b821402364589840c2e836d
         .iter()
         .position(|n| n.to_bytes() == name.as_bytes())
     {
@@ -304,30 +284,57 @@ fn extra(out: &mut impl Write) -> Result<(), Failure> {
 
 fn main() -> Result<(), Failure> {
     let mut out = io::stdout().lock();
-<<<<<<< HEAD
-    if std::env::args().any(|arg| arg == "--excel") {
-        let count = replay::<f64>(
-            include_str!("../../tests/data/erfi_normal.tsv"),
-            "erfi_normal.tsv",
-            69,
-            &mut out,
-        )? + replay::<f64>(
-            include_str!("../../tests/data/normal_quantile.tsv"),
-            "normal_quantile.tsv",
-            37,
-            &mut out,
-        )? + replay::<f64>(
-            include_str!("../../tests/data/binomial.tsv"),
-            "binomial.tsv",
-            100,
-            &mut out,
-        )?;
-        writeln!(out, "END {count}")?;
-        return Ok(());
-=======
     if std::env::args().nth(1).as_deref() == Some("--extra") {
         return extra(&mut out);
->>>>>>> 8d6e657db83774e12b821402364589840c2e836d
+    }
+    if std::env::args().nth(1).as_deref() == Some("--excel") {
+        let mut count = 0;
+        for (file, text, expected, single) in [
+            (
+                "erfi_normal.tsv",
+                include_str!("../../tests/data/erfi_normal.tsv"),
+                69,
+                false,
+            ),
+            (
+                "erfi_normal_f32.tsv",
+                include_str!("../../tests/data/erfi_normal_f32.tsv"),
+                69,
+                true,
+            ),
+            (
+                "normal_quantile.tsv",
+                include_str!("../../tests/data/normal_quantile.tsv"),
+                37,
+                false,
+            ),
+            (
+                "normal_quantile_f32.tsv",
+                include_str!("../../tests/data/normal_quantile_f32.tsv"),
+                37,
+                true,
+            ),
+            (
+                "binomial.tsv",
+                include_str!("../../tests/data/binomial.tsv"),
+                100,
+                false,
+            ),
+            (
+                "binomial_f32.tsv",
+                include_str!("../../tests/data/binomial_f32.tsv"),
+                100,
+                true,
+            ),
+        ] {
+            count += if single {
+                replay::<f32>(text, file, expected, &mut out)?
+            } else {
+                replay::<f64>(text, file, expected, &mut out)?
+            };
+        }
+        writeln!(out, "END {count}")?;
+        return Ok(());
     }
     let f64 = replay::<f64>(
         include_str!("../../tests/fixtures/values.tsv"),
