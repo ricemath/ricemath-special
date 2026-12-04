@@ -109,6 +109,23 @@ fn extra_names(name: &str) -> &'static [&'static str] {
     }
 }
 
+fn arguments(columns: &[&str], cells: &[&str]) -> Result<Vec<f64>, Failure> {
+    ["a1", "a2", "a3"]
+        .into_iter()
+        .map(|name| {
+            columns
+                .iter()
+                .position(|&c| c == name)
+                .and_then(|i| cells.get(i).copied())
+                .unwrap_or("-")
+        })
+        .filter(|&v| v != "-")
+        .flat_map(str::split_whitespace)
+        .map(str::parse::<f64>)
+        .collect::<Result<Vec<_>, _>>()
+        .map_err(Into::into)
+}
+
 fn emit<T: Float>(
     columns: &[&str],
     line: &str,
@@ -127,23 +144,7 @@ fn emit<T: Float>(
             .ok_or_else(|| io::Error::other(format!("missing column {name}")))
     };
     let name = cell("function")?;
-    let mut args = ["a1", "a2", "a3"]
-        .map(|name| {
-            Ok::<_, io::Error>(
-                columns
-                    .iter()
-                    .position(|&c| c == name)
-                    .and_then(|i| cells.get(i).copied())
-                    .unwrap_or("-"),
-            )
-        })
-        .into_iter()
-        .collect::<Result<Vec<_>, _>>()?
-        .into_iter()
-        .filter(|&v| v != "-")
-        .flat_map(str::split_whitespace)
-        .map(str::parse::<f64>)
-        .collect::<Result<Vec<_>, _>>()?;
+    let mut args = arguments(columns, &cells)?;
     let names = extra_names(name);
     if !names.is_empty() {
         args.truncate(names.len());
