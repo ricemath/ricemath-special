@@ -98,7 +98,6 @@ functions! {
     (28, c"binomial", gamma_ratio, binomial, n, k);
     (29, c"ln_binomial", gamma_ratio, ln_binomial, n, k);
     (30, c"ln_pochhammer", gamma_ratio, ln_pochhammer, x, n);
-
 }
 fn empty_detail() -> RmSpecialErrorDetail {
     RmSpecialErrorDetail {

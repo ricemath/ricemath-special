@@ -12,17 +12,16 @@ export function results(text: string): Record<string, string>[] {
   const lines = text.trim().split("\n");
   const end = lines.pop();
   assert.equal(end, `END ${String(lines.length)}`);
-  return lines
-    .filter((line): boolean => line.startsWith("R\t"))
-    .map((line) => {
-      const cells = line.split("\t");
-      assert.equal(cells.length, 8);
-      return Object.fromEntries(
-        ["tag", "precision", "name", "row", "args", "status", "value", "field"].map(
-          (key, i): [string, string] => [key, cells[i] ?? ""],
-        ),
-      );
-    });
+  return lines.map((line) => {
+    assert.ok(line.startsWith("R\t"));
+    const cells = line.split("\t");
+    assert.equal(cells.length, 8);
+    return Object.fromEntries(
+      ["tag", "precision", "name", "row", "args", "status", "value", "field"].map(
+        (key, i): [string, string] => [key, cells[i] ?? ""],
+      ),
+    );
+  });
 }
 
 export function fixtures(): Record<string, string>[] {

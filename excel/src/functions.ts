@@ -49,7 +49,6 @@ export function dawson(x: number): number {
 export function erfi(x: number): number {
   return call((): number => engine().f64.erfi(x));
 }
-
 /**
  * Computes the natural logarithm of the complementary error function.
  * @customfunction LN_ERFC
@@ -59,7 +58,6 @@ export function erfi(x: number): number {
 export function ln_erfc(x: number): number {
   return call((): number => engine().f64.lnErfc(x));
 }
-
 /**
  * Computes the standard normal cumulative probability.
  * @customfunction NORMAL_CDF
@@ -69,7 +67,6 @@ export function ln_erfc(x: number): number {
 export function normal_cdf(x: number): number {
   return call((): number => engine().f64.normalCdf(x));
 }
-
 /**
  * Computes the natural logarithm of the standard normal cumulative probability.
  * @customfunction LN_NORMAL_CDF
@@ -79,7 +76,6 @@ export function normal_cdf(x: number): number {
 export function ln_normal_cdf(x: number): number {
   return call((): number => engine().f64.lnNormalCdf(x));
 }
-
 /**
  * Computes the inverse error function.
  * @customfunction ERF_INV
@@ -89,7 +85,6 @@ export function ln_normal_cdf(x: number): number {
 export function erf_inv(p: number): number {
   return call((): number => engine().f64.erfInv(p));
 }
-
 /**
  * Computes the inverse complementary error function.
  * @customfunction ERFC_INV
@@ -99,7 +94,6 @@ export function erf_inv(p: number): number {
 export function erfc_inv(q: number): number {
   return call((): number => engine().f64.erfcInv(q));
 }
-
 /**
  * Computes the standard normal quantile.
  * @customfunction NORMAL_QUANTILE
@@ -109,7 +103,6 @@ export function erfc_inv(q: number): number {
 export function normal_quantile(p: number): number {
   return call((): number => engine().f64.normalQuantile(p));
 }
-
 /**
  * Computes the standard normal upper-tail quantile.
  * @customfunction NORMAL_QUANTILE_UPPER
@@ -119,7 +112,6 @@ export function normal_quantile(p: number): number {
 export function normal_quantile_upper(q: number): number {
   return call((): number => engine().f64.normalQuantileUpper(q));
 }
-
 /**
  * Computes the standard normal quantile from a log probability.
  * @customfunction LN_NORMAL_QUANTILE
@@ -129,7 +121,6 @@ export function normal_quantile_upper(q: number): number {
 export function ln_normal_quantile(ln_p: number): number {
   return call((): number => engine().f64.lnNormalQuantile(ln_p));
 }
-
 /**
  * Computes the gamma function.
  * @customfunction GAMMA
@@ -139,7 +130,6 @@ export function ln_normal_quantile(ln_p: number): number {
 export function gamma(x: number): number {
   return call((): number => engine().f64.gamma(x));
 }
-
 /**
  * Computes the natural logarithm of the absolute gamma function.
  * @customfunction LN_GAMMA
@@ -149,7 +139,6 @@ export function gamma(x: number): number {
 export function ln_gamma(x: number): number {
   return call((): number => engine().f64.lnGamma(x));
 }
-
 /**
  * Computes the sign of the gamma function.
  * @customfunction GAMMA_SIGN
@@ -159,7 +148,6 @@ export function ln_gamma(x: number): number {
 export function gamma_sign(x: number): number {
   return call((): number => engine().f64.gammaSign(x));
 }
-
 /**
  * Computes the beta function.
  * @customfunction BETA
@@ -170,7 +158,6 @@ export function gamma_sign(x: number): number {
 export function beta(a: number, b: number): number {
   return call((): number => engine().f64.beta(a, b));
 }
-
 /**
  * Computes the natural logarithm of the beta function.
  * @customfunction LN_BETA
@@ -181,7 +168,6 @@ export function beta(a: number, b: number): number {
 export function ln_beta(a: number, b: number): number {
   return call((): number => engine().f64.lnBeta(a, b));
 }
-
 /**
  * Computes Gamma(a) divided by Gamma(b).
  * @customfunction GAMMA_RATIO
@@ -192,7 +178,6 @@ export function ln_beta(a: number, b: number): number {
 export function gamma_ratio(a: number, b: number): number {
   return call((): number => engine().f64.gammaRatio(a, b));
 }
-
 /**
  * Computes the rising factorial.
  * @customfunction POCHHAMMER
@@ -203,7 +188,6 @@ export function gamma_ratio(a: number, b: number): number {
 export function pochhammer(x: number, n: number): number {
   return call((): number => engine().f64.pochhammer(x, n));
 }
-
 /**
  * Computes the real binomial coefficient.
  * @customfunction BINOMIAL
@@ -214,7 +198,6 @@ export function pochhammer(x: number, n: number): number {
 export function binomial(n: number, k: number): number {
   return call((): number => engine().f64.binomial(n, k));
 }
-
 /**
  * Computes the natural logarithm of the real binomial coefficient.
  * @customfunction LN_BINOMIAL
@@ -225,7 +208,6 @@ export function binomial(n: number, k: number): number {
 export function ln_binomial(n: number, k: number): number {
   return call((): number => engine().f64.lnBinomial(n, k));
 }
-
 /**
  * Computes the natural logarithm of the rising factorial.
  * @customfunction LN_POCHHAMMER
@@ -236,7 +218,6 @@ export function ln_binomial(n: number, k: number): number {
 export function ln_pochhammer(x: number, n: number): number {
   return call((): number => engine().f64.lnPochhammer(x, n));
 }
-
 /**
  * Computes the regularized incomplete beta cumulative probability.
  * @customfunction BETA_INC
