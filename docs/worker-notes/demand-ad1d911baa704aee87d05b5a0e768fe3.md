@@ -14,3 +14,4 @@ All final focused tests and MATLAB lint checks now pass, including archive metad
 Full gate has passed Rust standard/no_std tests, validation comparison, documentation builds, C smoke/static/shared checks, and WebAssembly replay. Final named MATLAB/package files total 248 lines, below the 400-line cap; waiting for remaining binding checks.
 Remaining gate checks are running; Python package tests passed (66 tests). No additional source edits were needed after the focused MATLAB tests passed.
 The first full gate stopped at Go staticcheck because its default cache directory is read-only. Retrying the unchanged declared gate with XDG_CACHE_HOME directed to a task temporary directory, without changing repository configuration.
+The full gate retry is running with a writable temporary XDG cache. Keeping the final source files unchanged while the gate checks all language bindings.
