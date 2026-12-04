@@ -20,13 +20,13 @@ fn direct<T: Float>(name: &str, args: &[f64]) -> Option<Result<T, Error>> {
     match (name, args) {
         ("polygamma", [n, x]) => {
             return Some(ricemath_special::polygamma::polygamma(
-                order(*n),
+                order(*n)?,
                 T::from_f64(*x),
             ));
         }
         ("expint_en", [n, x]) => {
             return Some(ricemath_special::incomplete_gamma::expint_en(
-                order(*n),
+                order(*n)?,
                 T::from_f64(*x),
             ));
         }
@@ -78,8 +78,8 @@ fn direct<T: Float>(name: &str, args: &[f64]) -> Option<Result<T, Error>> {
     }
 }
 
-fn order(n: f64) -> u32 {
-    n.to_string().parse().expect("fixture order is uint32")
+fn order(n: f64) -> Option<u32> {
+    n.to_string().parse().ok()
 }
 
 fn hex(values: &[f64]) -> String {
@@ -88,6 +88,25 @@ fn hex(values: &[f64]) -> String {
         .map(|v| format!("{:016x}", v.to_bits()))
         .collect::<Vec<_>>()
         .join(",")
+}
+
+fn extra_names(name: &str) -> &'static [&'static str] {
+    match name {
+        "erfi" | "ln_erfc" | "normal_cdf" | "ln_normal_cdf" | "dilog" => &["x"],
+        "normal_quantile" => &["p"],
+        "normal_quantile_upper" => &["q"],
+        "ln_normal_quantile" => &["ln_p"],
+        "binomial" | "ln_binomial" => &["n", "k"],
+        "ln_pochhammer" => &["x", "n"],
+        "beta_inc_c" => &["a", "b", "x"],
+        "student_t_cdf" => &["df", "t"],
+        "f_cdf" | "f_sf" => &["d1", "d2", "x"],
+        "binomial_cdf" => &["k", "n", "p"],
+        "hurwitz_zeta" => &["s", "q"],
+        "zeta" | "zetac" | "dirichlet_eta" => &["s"],
+        "polygamma" | "expint_en" => &["n", "x"],
+        _ => &[],
+    }
 }
 
 fn emit<T: Float>(
@@ -114,7 +133,8 @@ fn emit<T: Float>(
                 columns
                     .iter()
                     .position(|&c| c == name)
-                    .map_or("-", |i| cells[i]),
+                    .and_then(|i| cells.get(i).copied())
+                    .unwrap_or("-"),
             )
         })
         .into_iter()
@@ -124,31 +144,7 @@ fn emit<T: Float>(
         .flat_map(str::split_whitespace)
         .map(str::parse::<f64>)
         .collect::<Result<Vec<_>, _>>()?;
-    let names: &[&str] = match name {
-        "erfi" => &["x"],
-        "ln_erfc" => &["x"],
-        "normal_cdf" => &["x"],
-        "ln_normal_cdf" => &["x"],
-        "normal_quantile" => &["p"],
-        "normal_quantile_upper" => &["q"],
-        "ln_normal_quantile" => &["ln_p"],
-        "binomial" => &["n", "k"],
-        "ln_binomial" => &["n", "k"],
-        "ln_pochhammer" => &["x", "n"],
-        "beta_inc_c" => &["a", "b", "x"],
-        "student_t_cdf" => &["df", "t"],
-        "f_cdf" => &["d1", "d2", "x"],
-        "f_sf" => &["d1", "d2", "x"],
-        "binomial_cdf" => &["k", "n", "p"],
-        "hurwitz_zeta" => &["s", "q"],
-        "zeta" => &["s"],
-        "zetac" => &["s"],
-        "dirichlet_eta" => &["s"],
-        "dilog" => &["x"],
-        "polygamma" => &["n", "x"],
-        "expint_en" => &["n", "x"],
-        _ => &[],
-    };
+    let names = extra_names(name);
     if !names.is_empty() {
         args.truncate(names.len());
     }
@@ -172,7 +168,8 @@ fn emit<T: Float>(
     let names = FUNCTION_NAMES
         .iter()
         .position(|n| n.to_bytes() == name.as_bytes())
-        .map_or(names, |id| ARGUMENT_NAMES[id]);
+        .and_then(|id| ARGUMENT_NAMES.get(id).copied())
+        .unwrap_or(names);
     let (code, value, field) = match (dispatched, expected) {
         (Ok(()), Ok(v)) if result.len() == 1 && hex(&result) == hex(&[v.to_f64()]) => {
             (0, hex(&result), "-")
@@ -269,7 +266,7 @@ fn extra(out: &mut impl Write) -> Result<(), Failure> {
         for (number, line) in text
             .lines()
             .enumerate()
-            .filter(|(n, l)| !l.starts_with('#') && !(header && *n == header_number))
+            .filter(|(n, l)| !(l.starts_with('#') || header && *n == header_number))
         {
             let row = format!("{}:{}", path.display(), number + 1);
             if path.to_string_lossy().contains("_f32") {
