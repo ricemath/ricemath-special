@@ -65,12 +65,12 @@ try:
             continue
         key, value = match.groups()
         if key in {"orcid", "doi", "date-released"}:
-            require(value == '\"\"', f"CITATION.cff {key} must be empty")
+            require(value == '""', f"CITATION.cff {key} must be empty")
         else:
             require(key not in fields, f"CITATION.cff repeats {key}")
             fields[key] = json.loads(value) if value.startswith('"') else value
     require(fields.get("cff-version") == "1.2.0", "CITATION.cff cff-version must be 1.2.0")
-    require(bool(fields.get("title")), "CITATION.cff must have a title")
+    require(bool(fields.get("title")), "CITATION.cff title is required")
     require(fields.get("license") == "MIT OR Apache-2.0", "CITATION.cff license mismatch")
     require(zenodo["title"] == fields["title"], "release titles must match")
     require(zenodo["license"] == "MIT OR Apache-2.0", "Zenodo license mismatch")
