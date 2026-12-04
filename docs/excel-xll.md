@@ -2,8 +2,7 @@
 
 ## Status
 
-The XLL supports **64-bit Excel for Windows only**. It is not signed or published.
-Owner decision D55: the add-in is never code-signed.
+The XLL supports **64-bit Excel for Windows only**. It is not signed or published (D55: never code-signed).
 
 ## Which route
 
@@ -86,8 +85,8 @@ map to `#VALUE!`. Underflow can round to zero. Errors are worksheet values, not 
 
 ## Build
 
-Run from the repository root on a host with mingw-w64
-(`x86_64-w64-mingw32-gcc`), the Rust `x86_64-pc-windows-gnu` target, and wine.
+Build from the repository root with mingw-w64 (`x86_64-w64-mingw32-gcc`),
+the Rust `x86_64-pc-windows-gnu` target, and wine.
 
 ```sh
 nice -n 10 tools/gate.sh
