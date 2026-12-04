@@ -17,3 +17,4 @@ The first full gate stopped at Go staticcheck because its default cache director
 The full gate retry is running with a writable temporary XDG cache. Keeping the final source files unchanged while the gate checks all language bindings.
 Writable-cache retry passed Go staticcheck and golangci-lint with zero issues. The gate continues through binding tests; the repository files remain unchanged.
 Go race tests and benchmark smoke checks passed. Waiting for the gate's cross-build phase to finish before the Perl, MATLAB, Excel and XLL phases.
+Go cross-build checks remain active without new diagnostics. No extra implementation changes or unrelated actions are needed.
