@@ -18,3 +18,4 @@ Gate exited 0 with final line GATE GREEN using XDG_CACHE_HOME in target/cache; a
 Direct XLL clang-tidy cleared ArrayBound but exposed a stream-state warning for possible repeated reads after EOF in docs_block. Guarded its read with feof/ferror, preserving the existing <EOF> comparisons; rerun direct lint before final gate.
 Direct clang-tidy now exits 0 for both XLL translation units, including the modified documentation helper; cppcheck and strict MinGW syntax checks also pass. Rerunning the project gate on this final source state.
 Final gate rerun remains in progress after clean direct XLL clang-tidy/cppcheck/strict C compilation; no further source changes.
+Final gate rerun remains in progress after clean direct XLL clang-tidy/cppcheck/strict C compilation; no further source changes.
