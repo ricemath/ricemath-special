@@ -16,9 +16,9 @@ setEngine(special);
 
 await test("four custom functions equal f64 wrapper bits", (): void => {
   for (const fn of [erf, erfc, erfcx, dawson]) {
-    const member = special.f64[fn.name as "erf" | "erfc" | "erfcx" | "dawson"];
+    const member = fn.name as "erf" | "erfc" | "erfcx" | "dawson";
     for (const x of [-26, -6.5, -1, -0, 0, 0.5, 1, 6.5, 26, 1e100]) {
-      assert.ok(Object.is(fn(x), member(x)), `${fn.name}(${String(x)})`);
+      assert.ok(Object.is(fn(x), special.f64[member](x)), `${fn.name}(${String(x)})`);
     }
   }
 });
