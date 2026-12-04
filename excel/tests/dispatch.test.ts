@@ -32,17 +32,36 @@ await test("invalid input maps to NUM and names x", (): void => {
 });
 
 await test("SpecialError kinds map and other exceptions pass through", (): void => {
-  for (const kind of [KIND.INVALID_INPUT, KIND.NO_VALUE, KIND.NO_CONVERGENCE,
-    KIND.NULL_POINTER, KIND.PANIC, KIND.UNKNOWN_ERROR, KIND.BAD_CALL]) {
+  for (const kind of [
+    KIND.INVALID_INPUT,
+    KIND.NO_VALUE,
+    KIND.NO_CONVERGENCE,
+    KIND.NULL_POINTER,
+    KIND.PANIC,
+    KIND.UNKNOWN_ERROR,
+    KIND.BAD_CALL,
+  ]) {
     const code = kind === KIND.INVALID_INPUT || kind === KIND.NO_VALUE ? "#NUM!" : "#VALUE!";
-    assert.throws((): never => call((): never => {
-      throw new SpecialError(kind, "failure", "x", "outside domain");
-    }), { name: code, message: /x.*outside domain/ });
+    assert.throws(
+      (): never =>
+        call((): never => {
+          throw new SpecialError(kind, "failure", "x", "outside domain");
+        }),
+      { name: code, message: /x.*outside domain/ },
+    );
   }
   const original = new Error("original");
-  assert.throws((): never => call((): never => { throw original; }),
-    (error: unknown): boolean => error === original);
-  assert.equal(call((): number => 42), 42);
+  assert.throws(
+    (): never =>
+      call((): never => {
+        throw original;
+      }),
+    (error: unknown): boolean => error === original,
+  );
+  assert.equal(
+    call((): number => 42),
+    42,
+  );
 });
 
 await test("error factory receives Excel code and input detail", (): void => {
@@ -53,7 +72,10 @@ await test("error factory receives Excel code and input detail", (): void => {
     return mapped;
   });
   try {
-    assert.throws((): number => erf(NaN), (error: unknown): boolean => error === mapped);
+    assert.throws(
+      (): number => erf(NaN),
+      (error: unknown): boolean => error === mapped,
+    );
   } finally {
     setErrorFactory((code, message): Error => Object.assign(new Error(message), { name: code }));
   }
