@@ -33,7 +33,7 @@ static int docs_block(FILE *input, unsigned *number, const char *const expected[
     for (unsigned i = 0; i < 6; ++i) {
         char line[1024] = "<EOF>";
         ++*number;
-        if (fgets(line, sizeof(line), input) != NULL) {
+        if (feof(input) == 0 && ferror(input) == 0 && fgets(line, sizeof(line), input) != NULL) {
             size_t end = strcspn(line, "\r\n");
             if (end < sizeof(line)) { line[end] = '\0'; }
         }

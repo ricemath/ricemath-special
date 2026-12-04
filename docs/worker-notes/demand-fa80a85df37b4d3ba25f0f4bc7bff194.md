@@ -15,3 +15,4 @@ Gate rerun continues with the writable target/cache environment; preserving the 
 Gate rerun continues with the writable target/cache environment; preserving the existing add-in implementation and the two bounded C lint corrections.
 Gate rerun continues with the writable target/cache environment; preserving the existing add-in implementation and the two bounded C lint corrections.
 Gate exited 0 with final line GATE GREEN using XDG_CACHE_HOME in target/cache; all 16 Excel tests passed, metadata/manifest/build and formatting passed. XLL gate steps were skipped because the Windows Rust target is absent, so directly rerun clang-tidy on the modified harness and check C compilation.
+Direct XLL clang-tidy cleared ArrayBound but exposed a stream-state warning for possible repeated reads after EOF in docs_block. Guarded its read with feof/ferror, preserving the existing <EOF> comparisons; rerun direct lint before final gate.
