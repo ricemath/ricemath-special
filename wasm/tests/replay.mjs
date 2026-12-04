@@ -25,10 +25,25 @@ try {
     return scratch.getBigUint64(0, true).toString(16).padStart(16, '0');
   };
   async function* rows() {
-    yield* createInterface({ input: process.stdin, crlfDelay: Infinity });
+    let base = 0;
+    let ended = false;
+    for await (const line of createInterface({ input: process.stdin, crlfDelay: Infinity })) {
+      assert.equal(ended, false, 'base row after END');
+      if (line.startsWith('END ')) {
+        assert.equal(line, `END ${base}`, 'base R count versus END');
+        assert.equal(base, 7196, 'base fixture count');
+        ended = true;
+      } else {
+        base++;
+        yield line;
+      }
+    }
+    assert.ok(ended, 'base END present');
     const extra = execFileSync('target/debug/examples/fixture_results', ['--excel'], { encoding: 'utf8' }).trim().split('\n');
     assert.equal(extra.pop(), 'END 412', 'added fixture count');
+    assert.equal(extra.length, 412, 'added R count');
     yield* extra;
+    yield `END ${base + extra.length}`;
   }
   for await (const line of rows()) {
     if (line.startsWith('END ')) {
@@ -37,7 +52,7 @@ try {
       end = Number(line.slice(4));
       continue;
     }
-    // Supplemental fixtures follow the unchanged base stream and its END count.
+    assert.equal(end, undefined, 'row after END');
     const fields = line.split('\t');
     assert.equal(fields.length, 8, 'R field count');
     const [tag, type, name, row, input, status, result, field] = fields;
@@ -70,7 +85,7 @@ try {
       failures.push(`${type} ${name} ${row}: ${error.message}`);
     }
   }
-  assert.equal(end, 7196, 'base R count versus END');
+  assert.equal(count, end, 'R count versus END');
   assert.equal(count, 7608, 'total fixture count');
   assert.deepEqual(counts, { f64: 4263, f32: 3345 }, 'precision counts');
   assert.equal(m.functionNames.length, 31, 'function count');
