@@ -164,8 +164,7 @@ static void coverage(void) {
         if (found != 1) { (void)printf("XLL missing or duplicate row: rm_special_%s\n", required[i]); ++failures; }
     }
 }
-/* The gate compiles this translation unit; include the replay implementation. */
-#include <../tests/replay.c>
+#include "replay.c" // NOLINT(bugprone-suspicious-include): The fixed gate compiles only harness.c.
 static void check_replay_format(void) {
     char valid[] = "R\tf64\terf\tformat\t-\t0\t-\t-\r\n";
     char extra[] = "R\tf64\terf\tformat\t-\t0\t-\t-\t\n";
