@@ -1,5 +1,9 @@
-#include <windows.h>
 #include "xll_abi.h"
+#include <minwindef.h>
+#include <winnt.h>
+#include <libloaderapi.h>
+#include <winnls.h>
+#include <stringapiset.h>
 #include "ricemath_special.h"
 #include <stddef.h>
 #include <stdint.h>
