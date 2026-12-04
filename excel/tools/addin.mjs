@@ -1,18 +1,11 @@
-import {
-  copyFileSync,
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  readdirSync,
-  writeFileSync,
-} from "node:fs";
+import * as fs from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 
 const excel = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const repo = resolve(excel, "..");
-const read = (path) => readFileSync(resolve(excel, path), "utf8");
+const read = (path) => fs.readFileSync(resolve(excel, path), "utf8");
 const fail = (message) => {
   throw new Error(message);
 };
@@ -22,7 +15,8 @@ function shape(type) {
 }
 function metadata() {
   const functions = [];
-  for (const file of readdirSync(resolve(excel, "src"))
+  for (const file of fs
+    .readdirSync(resolve(excel, "src"))
     .filter((f) => f.endsWith(".ts"))
     .sort()) {
     const source = read(`src/${file}`);
@@ -66,7 +60,7 @@ function functionsJson(check) {
   const generated = JSON.stringify(metadata(), null, 2) + "\n";
   const path = resolve(excel, "generated/functions.json");
   if (check) {
-    const actual = existsSync(path) ? readFileSync(path, "utf8") : "";
+    const actual = fs.existsSync(path) ? fs.readFileSync(path, "utf8") : "";
     if (actual === generated) return;
     const wanted = generated.split("\n"),
       found = actual.split("\n");
@@ -80,8 +74,8 @@ function functionsJson(check) {
       `functions.json line ${index + 1} (${id ?? "metadata"}): expected ${wanted[index] ?? "EOF"}; found ${found[index] ?? "EOF"}`,
     );
   }
-  mkdirSync(dirname(path), { recursive: true });
-  writeFileSync(path, generated);
+  fs.mkdirSync(dirname(path), { recursive: true });
+  fs.writeFileSync(path, generated);
 }
 // A deliberately restricted XML reader: no DTD, processing instructions or custom entities.
 function xmlTags(xml) {
@@ -150,7 +144,7 @@ function checkManifest() {
       parsed.search ||
       parsed.hash ||
       !resources[path] ||
-      !existsSync(resolve(excel, resources[path]))
+      !fs.existsSync(resolve(excel, resources[path]))
     )
       fail(`Missing manifest resource: ${url}`);
   }
@@ -168,18 +162,18 @@ function build(out) {
   if (result.error || result.status !== 0) fail("TypeScript build failed");
   const copy = (source, target) => {
     const path = resolve(destination, target);
-    mkdirSync(dirname(path), { recursive: true });
-    copyFileSync(source, path);
+    fs.mkdirSync(dirname(path), { recursive: true });
+    fs.copyFileSync(source, path);
   };
   copy(resolve(repo, "wasm/js/special.js"), "wasm/js/special.js");
-  copy(resolve(excel, "src/functions.html"), "excel/src/functions.html");
-  copy(resolve(excel, "generated/functions.json"), "excel/generated/functions.json");
+  for (const file of ["src/functions.html", "generated/functions.json"])
+    copy(resolve(excel, file), `excel/${file}`);
   copy(resolve(excel, "manifest.xml"), "manifest.xml");
   const module = resolve(repo, "target/wasm/ricemath_special_wasm.wasm");
-  if (existsSync(module)) copy(module, "excel/src/ricemath_special_wasm.wasm");
+  if (fs.existsSync(module)) copy(module, "excel/src/ricemath_special_wasm.wasm");
   else console.log("SKIPPED: wasm module is not built; build the wasm target before sideloading");
   for (const path of Object.keys(resources))
-    if (!existsSync(resolve(destination, path))) fail(`Missing built resource: ${path}`);
+    if (!fs.existsSync(resolve(destination, path))) fail(`Missing built resource: ${path}`);
 }
 try {
   const [command, argument, ...extra] = process.argv.slice(2);
