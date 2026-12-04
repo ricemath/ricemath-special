@@ -89,7 +89,7 @@ fn emit<T: Float>(
     out: &mut impl Write,
 ) -> Result<(), Failure> {
     let cells: Vec<_> = line.split('\t').collect();
-    if cells.len() != columns.len() {
+    if cells.len() > columns.len() {
         return Err(io::Error::other("wrong column count").into());
     }
     let cell = |name| {
