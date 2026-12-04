@@ -40,8 +40,8 @@ try {
     }
     assert.ok(ended, 'base END present');
     const extra = execFileSync('target/debug/examples/fixture_results', ['--excel'], { encoding: 'utf8' }).trim().split('\n');
-    assert.equal(extra.pop(), 'END 412', 'added fixture count');
-    assert.equal(extra.length, 412, 'added R count');
+    assert.equal(extra.pop(), 'END 859', 'added fixture count');
+    assert.equal(extra.length, 859, 'added R count');
     yield* extra;
     yield `END ${base + extra.length}`;
   }
@@ -86,9 +86,9 @@ try {
     }
   }
   assert.equal(count, end, 'R count versus END');
-  assert.equal(count, 7608, 'total fixture count');
-  assert.deepEqual(counts, { f64: 4263, f32: 3345 }, 'precision counts');
-  assert.equal(m.functionNames.length, 31, 'function count');
+  assert.equal(count, 8055, 'total fixture count');
+  assert.deepEqual(counts, { f64: 4491, f32: 3564 }, 'precision counts');
+  assert.equal(m.functionNames.length, 44, 'function count');
   assert.deepEqual([...seen].sort(), [...m.functionNames].sort(), 'fixture function coverage');
   if (failures.length) throw new Error(`${failures.length} replay differences:\n${failures.slice(0, 20).join('\n')}`);
   let checks = 0;
