@@ -32,6 +32,7 @@ enum {
     xlretSuccess = 0, xlSpecial = 0x4000, xlFree = xlSpecial,
     xlCoerce = xlSpecial | 2, xlGetName = xlSpecial | 9, xlfRegister = 149
 };
+typedef XLOPER12 *xll_result;
 typedef int (WINAPI *excel_callback)(int, int, XLOPER12 **, XLOPER12 *);
 __declspec(dllexport) int WINAPI xlAutoOpen(void);
 __declspec(dllexport) int WINAPI xlAutoClose(void);

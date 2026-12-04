@@ -1,3 +1,4 @@
+#include <windows.h>
 #include "xll_abi.h"
 #include "ricemath_special.h"
 #include <math.h>
@@ -5,7 +6,6 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
-#include <windows.h>
 
 typedef XLOPER12 * (WINAPI *unary_udf)(double);
 typedef int (WINAPI *auto_fn)(void);
