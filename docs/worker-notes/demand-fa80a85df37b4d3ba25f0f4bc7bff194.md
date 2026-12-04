@@ -10,3 +10,4 @@ C, JavaScript, Python and shell lint checks passed; the gate is compiling and ru
 Full gate continues through the project validation suites; no additional source edits. Waiting for final Excel and XLL lint/runtime results.
 Gate passed Rust/no_std, C smoke, WebAssembly replay (8055 equal-bit rows), and 66 Python tests, then staticcheck failed writing its default cache on the read-only filesystem. Rerun with XDG_CACHE_HOME inside target/; this changes only the command environment.
 Gate rerun continues with the writable target/cache environment; preserving the existing add-in implementation and the two bounded C lint corrections.
+Gate rerun continues with the writable target/cache environment; preserving the existing add-in implementation and the two bounded C lint corrections.
