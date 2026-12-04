@@ -119,7 +119,7 @@ functions! {
     (41, c"dirichlet_eta", polygamma, dirichlet_eta, s);
 }
 fn checked_order(n: f64) -> Result<u32, ricemath_special::Error> {
-    if !n.is_finite() || n < 0.0 || n > f64::from(u32::MAX) || n != Float::floor(n) {
+    if !n.is_finite() || n < 0.0 || n > f64::from(u32::MAX) || n - Float::floor(n) > 0.0 {
         return Err(ricemath_special::Error::InvalidInput {
             name: "n",
             reason: "must be a whole order in range",
