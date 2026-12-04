@@ -1,3 +1,4 @@
+#include <stddef.h>
 #include "xll_abi.h"
 #include <minwindef.h>
 #include <winnt.h>
@@ -7,7 +8,6 @@
 #include <stringapiset.h>
 #include "ricemath_special.h"
 #include <math.h>
-#include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
