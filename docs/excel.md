@@ -35,30 +35,30 @@ Rust function names refer to the core crate's public API.
 | `SPECIAL.GAMMA` | `x`: finite real number excluding zero and negative integers. | `gamma` |
 | `SPECIAL.LN_GAMMA` | `x`: finite real number excluding zero and negative integers. | `ln_gamma` |
 | `SPECIAL.GAMMA_SIGN` | `x`: finite real number excluding zero and negative integers. | `gamma_sign` |
-| `SPECIAL.BETA` | `a`: finite shape > 0.; `b`: finite shape > 0. | `beta` |
-| `SPECIAL.LN_BETA` | `a`: finite shape > 0.; `b`: finite shape > 0. | `ln_beta` |
-| `SPECIAL.GAMMA_RATIO` | `a`: finite real number > 0.; `b`: finite real number > 0. | `gamma_ratio` |
-| `SPECIAL.POCHHAMMER` | `x`: finite real number > 0.; `n`: finite real increment >= 0. | `pochhammer` |
-| `SPECIAL.BINOMIAL` | `n`: finite real number > -1; n - k > -1.; `k`: finite real number > -1; n - k > -1. | `binomial` |
-| `SPECIAL.LN_BINOMIAL` | `n`: finite real number > -1; n - k > -1.; `k`: finite real number > -1; n - k > -1. | `ln_binomial` |
-| `SPECIAL.LN_POCHHAMMER` | `x`: finite real number > 0.; `n`: finite real increment >= 0. | `ln_pochhammer` |
-| `SPECIAL.BETA_INC` | `a`: finite shape > 0.; `b`: finite shape > 0.; `x`: finite coordinate in [0, 1]. | `beta_inc` |
-| `SPECIAL.BETA_INC_C` | `a`: finite shape > 0.; `b`: finite shape > 0.; `x`: finite coordinate in [0, 1]. | `beta_inc_c` |
-| `SPECIAL.STUDENT_T_CDF` | `df`: finite degrees of freedom > 0.; `t`: finite real coordinate. | `student_t_cdf` |
-| `SPECIAL.F_CDF` | `d1`: finite numerator degrees > 0.; `d2`: finite denominator degrees > 0.; `x`: finite coordinate >= 0. | `f_cdf` |
-| `SPECIAL.F_SF` | `d1`: finite numerator degrees > 0.; `d2`: finite denominator degrees > 0.; `x`: finite coordinate >= 0. | `f_sf` |
-| `SPECIAL.BINOMIAL_CDF` | `k`: finite whole threshold.; `n`: finite whole trial count >= 0.; `p`: finite probability in [0, 1]. | `binomial_cdf` |
-| `SPECIAL.BETA_INC_INV` | `a`: finite shape > 0.; `b`: finite shape > 0.; `p`: finite probability in [0, 1]. | `beta_inc_inv` |
-| `SPECIAL.EXPINT_EN` | `n`: whole order in [0, 1000].; `x`: finite coordinate >= 0; zero is a pole for n <= 1. | `expint_en` |
+| `SPECIAL.BETA` | `a`: finite shape > 0; `b`: finite shape > 0. | `beta` |
+| `SPECIAL.LN_BETA` | `a`: finite shape > 0; `b`: finite shape > 0. | `ln_beta` |
+| `SPECIAL.GAMMA_RATIO` | `a`: finite real number > 0; `b`: finite real number > 0. | `gamma_ratio` |
+| `SPECIAL.POCHHAMMER` | `x`: finite real number > 0; `n`: finite real increment >= 0. | `pochhammer` |
+| `SPECIAL.BINOMIAL` | `n`: finite real number > -1; n - k > -1; `k`: finite real number > -1; n - k > -1. | `binomial` |
+| `SPECIAL.LN_BINOMIAL` | `n`: finite real number > -1; n - k > -1; `k`: finite real number > -1; n - k > -1. | `ln_binomial` |
+| `SPECIAL.LN_POCHHAMMER` | `x`: finite real number > 0; `n`: finite real increment >= 0. | `ln_pochhammer` |
+| `SPECIAL.BETA_INC` | `a`: finite shape > 0; `b`: finite shape > 0; `x`: finite coordinate in [0, 1]. | `beta_inc` |
+| `SPECIAL.BETA_INC_C` | `a`: finite shape > 0; `b`: finite shape > 0; `x`: finite coordinate in [0, 1]. | `beta_inc_c` |
+| `SPECIAL.STUDENT_T_CDF` | `df`: finite degrees of freedom > 0; `t`: finite real coordinate. | `student_t_cdf` |
+| `SPECIAL.F_CDF` | `d1`: finite numerator degrees > 0; `d2`: finite denominator degrees > 0; `x`: finite coordinate >= 0. | `f_cdf` |
+| `SPECIAL.F_SF` | `d1`: finite numerator degrees > 0; `d2`: finite denominator degrees > 0; `x`: finite coordinate >= 0. | `f_sf` |
+| `SPECIAL.BINOMIAL_CDF` | `k`: finite whole threshold; `n`: finite whole trial count >= 0; `p`: finite probability in [0, 1]. | `binomial_cdf` |
+| `SPECIAL.BETA_INC_INV` | `a`: finite shape > 0; `b`: finite shape > 0; `p`: finite probability in [0, 1]. | `beta_inc_inv` |
+| `SPECIAL.EXPINT_EN` | `n`: whole order in [0, 1000]; `x`: finite coordinate >= 0; zero is a pole for n <= 1. | `expint_en` |
 | `SPECIAL.EXPINT_E1` | `x`: finite coordinate >= 0; zero is a pole. | `expint_e1` |
-| `SPECIAL.GAMMA_P` | `a`: finite shape > 0.; `x`: finite coordinate >= 0; negative zero is invalid. | `gamma_p` |
-| `SPECIAL.GAMMA_Q` | `a`: finite shape > 0.; `x`: finite coordinate >= 0; negative zero is invalid. | `gamma_q` |
-| `SPECIAL.GAMMA_P_INV` | `a`: finite shape > 0.; `p`: finite probability in [0, 1]; one gives no value. | `gamma_p_inv` |
-| `SPECIAL.GAMMA_Q_INV` | `a`: finite shape > 0.; `q`: finite probability in [0, 1]; zero gives no value. | `gamma_q_inv` |
+| `SPECIAL.GAMMA_P` | `a`: finite shape > 0; `x`: finite coordinate >= 0; negative zero is invalid. | `gamma_p` |
+| `SPECIAL.GAMMA_Q` | `a`: finite shape > 0; `x`: finite coordinate >= 0; negative zero is invalid. | `gamma_q` |
+| `SPECIAL.GAMMA_P_INV` | `a`: finite shape > 0; `p`: finite probability in [0, 1]; one gives no value. | `gamma_p_inv` |
+| `SPECIAL.GAMMA_Q_INV` | `a`: finite shape > 0; `q`: finite probability in [0, 1]; zero gives no value. | `gamma_q_inv` |
 | `SPECIAL.DIGAMMA` | `x`: finite real coordinate excluding zero and negative integers. | `digamma` |
 | `SPECIAL.TRIGAMMA` | `x`: finite real coordinate excluding zero and negative integers. | `trigamma` |
-| `SPECIAL.POLYGAMMA` | `n`: whole order in [0, 64].; `x`: finite coordinate; x > 0 for n >= 2; no poles. | `polygamma` |
-| `SPECIAL.HURWITZ_ZETA` | `s`: finite exponent > 1.; `q`: finite shift > 0. | `hurwitz_zeta` |
+| `SPECIAL.POLYGAMMA` | `n`: whole order in [0, 64]; `x`: finite coordinate; x > 0 for n >= 2; no poles. | `polygamma` |
+| `SPECIAL.HURWITZ_ZETA` | `s`: finite exponent > 1; `q`: finite shift > 0. | `hurwitz_zeta` |
 | `SPECIAL.ZETA` | `s`: finite real exponent; one is a pole. | `zeta` |
 | `SPECIAL.ZETAC` | `s`: finite real exponent; one is a pole. | `zetac` |
 | `SPECIAL.DILOG` | `x`: finite coordinate <= 1. | `dilog` |
