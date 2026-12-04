@@ -17,6 +17,17 @@ export declare class SpecialError extends Error {
 export declare function load(source: BufferSource | WebAssembly.Module): Promise<Special>;
 
 export interface Functions {
+  erfi(x: number): number;
+  lnErfc(x: number): number;
+  normalCdf(x: number): number;
+  lnNormalCdf(x: number): number;
+  normalQuantile(p: number): number;
+  normalQuantileUpper(q: number): number;
+  lnNormalQuantile(ln_p: number): number;
+  binomial(n: number, k: number): number;
+  lnBinomial(n: number, k: number): number;
+  lnPochhammer(x: number, n: number): number;
+
   call(name: string, args: number[]): Float64Array;
   beta(a: number, b: number): number;
   betaInc(a: number, b: number, x: number): number;
