@@ -8,3 +8,4 @@ Focused C compile passes; runtime hit Wine runtime-directory permissions, and ga
 Also inlined the inventory scan and shortened redundant documentation to leave budget room for required worker notes; all checks remain.
 Lint rejected the initial inlining for cognitive complexity; restored scan helpers and kept the unified block comparator. Condensed build prose without dropping required content.
 Final C lint passes; six native comparator cases pass, including changed output, bad fences, truncation and EOF. Final Windows harness compile is running; full gate is progressing.
+Finished: C compile, clang-tidy, cppcheck, six comparator cases and 44-function inventory pass; full gate reaches Wine but fails on read-only /run/user/1001/wine, so no GATE GREEN.
