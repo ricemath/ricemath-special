@@ -34,7 +34,7 @@ ricemath.special.gamma(4.5)
 repository, and returns `ricemath-special-0.1.0.tar.gz` there. It removes its staging directory
 on exit. The archive contains the source helpers, generated namespace, MEX gateway, DESCRIPTION,
 an INDEX enumerated with `python3 -I tools/matlab/gen_mex.py --list`, and both licence files.
-Python 3 is needed at package build time. Installation uses only the local archive.
+Python 3 and a POSIX shell with `tar` are needed at package build time. Installation uses only the local archive.
 Use `pkg unload ricemath-special` and `pkg uninstall -local ricemath-special` to remove it.
 The tests use temporary prefixes and package registries in a separate Octave process.
 

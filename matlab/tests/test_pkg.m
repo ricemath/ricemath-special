@@ -18,7 +18,7 @@ function test_pkg(folder, archive)
     command = sprintf('addpath(''%s''); test_pkg(''%s'', ''%s'');', ...
                       strrep(fileparts(mfilename('fullpath')), '''', ''''''), ...
                       strrep(folder, '''', ''''''), strrep(archive, '''', ''''''));
-    command = ['''' strrep(command, '''', '''"''"''') ''''];
+    command = shell_quote(command);
     [status, output] = system(['octave --no-gui --no-window-system --norc --quiet --eval ' ...
                                command]);
     assert(status == 0, output);
@@ -26,7 +26,10 @@ end
 
 function check_archive(folder, archive, root)
     % Check metadata, bundled licences and generated INDEX without touching the checkout.
-    untar(archive, fullfile(folder, 'unpacked'));
+    unpacked = fullfile(folder, 'unpacked');
+    mkdir(unpacked);
+    [status, output] = system(['tar -xzf ' shell_quote(archive) ' -C ' shell_quote(unpacked)]);
+    assert(status == 0, output);
     cargo = fileread(fullfile(root, 'Cargo.toml'));
     version = regexp(cargo, 'version\s*=\s*"([^"]+)"', 'tokens', 'once');
     package = fullfile(folder, 'unpacked', ['ricemath-special-' version{1}]);
@@ -76,6 +79,11 @@ function restore(folder, previous_path)
     if exist(folder, 'dir')
         rmdir(folder, 's');
     end
+end
+
+function quoted = shell_quote(value)
+    % Keep temporary paths and commands intact as single shell arguments.
+function quoted = shell_quote(value)
 end
 
 %!test
