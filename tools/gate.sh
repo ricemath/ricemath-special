@@ -40,6 +40,49 @@ node --test .github/workflows/gate-prerequisites.mjs
 step "workflow actions are pinned by full commit hash"
 node .github/workflows/gate-prerequisites.mjs --check-workflows .github/workflows
 
+step "release files: CITATION.cff and .zenodo.json"
+python3 -I - <<'PY'
+import json
+import re
+from pathlib import Path
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+try:
+    zenodo = json.loads(Path(".zenodo.json").read_text(encoding="utf-8"))
+    citation = Path("CITATION.cff").read_text(encoding="utf-8")
+    fields = {}
+    for line in citation.splitlines():
+        match = re.fullmatch(
+            r'\s*(?:-\s*)?(cff-version|title|license|orcid|doi|date-released):\s*(.*?)\s*',
+            line,
+        )
+        if not match:
+            continue
+        key, value = match.groups()
+        if key in {"orcid", "doi", "date-released"}:
+            require(value == '\"\"', f"CITATION.cff {key} must be empty")
+        else:
+            require(key not in fields, f"CITATION.cff repeats {key}")
+            fields[key] = json.loads(value) if value.startswith('"') else value
+    require(fields.get("cff-version") == "1.2.0", "CITATION.cff cff-version must be 1.2.0")
+    require(bool(fields.get("title")), "CITATION.cff must have a title")
+    require(fields.get("license") == "MIT OR Apache-2.0", "CITATION.cff license mismatch")
+    require(zenodo["title"] == fields["title"], "release titles must match")
+    require(zenodo["license"] == "MIT OR Apache-2.0", "Zenodo license mismatch")
+    for key in ("doi", "publication_date"):
+        require(zenodo[key] == "", f"Zenodo {key} must be empty")
+    require(isinstance(zenodo["creators"], list) and zenodo["creators"], "Zenodo needs creators")
+    for creator in zenodo["creators"]:
+        require(creator["orcid"] == "", "Zenodo creator orcid must be empty")
+except (OSError, ValueError, KeyError, TypeError) as error:
+    raise SystemExit(f"release files: {error}") from error
+PY
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
