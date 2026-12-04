@@ -48,7 +48,7 @@ function [counts, seen, failures] = replay(text)
             check_row(cells, narrow);
         catch err
             failures{end + 1} = sprintf('line %d %s %s: %s', ...
-                                      k, cells{3}, cells{4}, err.message);
+                                        k, cells{3}, cells{4}, err.message);
         end
     end
     assert(ended, 'missing END');
