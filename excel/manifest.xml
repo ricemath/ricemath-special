@@ -11,27 +11,6 @@
   <Requirements><Sets DefaultMinVersion="1.1"><Set Name="CustomFunctionsRuntime" /><Set Name="SharedRuntime" /></Sets></Requirements>
   <DefaultSettings><SourceLocation DefaultValue="https://localhost:3000/excel/src/functions.html" /></DefaultSettings>
   <Permissions>ReadWriteDocument</Permissions>
-  <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0" xsi:type="VersionOverridesV1_0">
-    <Requirements><bt:Sets DefaultMinVersion="1.1"><bt:Set Name="CustomFunctionsRuntime" /><bt:Set Name="SharedRuntime" /></bt:Sets></Requirements>
-    <Hosts><Host xsi:type="Workbook">
-      <Runtimes><Runtime resid="Functions.Page" lifetime="long" /></Runtimes>
-      <AllFormFactors><ExtensionPoint xsi:type="CustomFunctions">
-        <Script><SourceLocation resid="Functions.Script" /></Script>
-        <Page><SourceLocation resid="Functions.Page" /></Page>
-        <Metadata><SourceLocation resid="Functions.Metadata" /></Metadata>
-        <Namespace resid="Functions.Namespace" />
-      </ExtensionPoint></AllFormFactors>
-      <DesktopFormFactor><GetStarted><Title resid="Addin.Title" /><Description resid="Addin.Description" /><LearnMoreUrl resid="Functions.Page" /></GetStarted><FunctionFile resid="Functions.Page" /></DesktopFormFactor>
-    </Host></Hosts>
-    <Resources>
-      <bt:Images />
-      <bt:Urls>
-        <bt:Url id="Functions.Script" DefaultValue="https://localhost:3000/excel/src/register.js" />
-        <bt:Url id="Functions.Page" DefaultValue="https://localhost:3000/excel/src/functions.html" />
-        <bt:Url id="Functions.Metadata" DefaultValue="https://localhost:3000/excel/generated/functions.json" />
-      </bt:Urls>
-      <bt:ShortStrings><bt:String id="Functions.Namespace" DefaultValue="SPECIAL" /><bt:String id="Addin.Title" DefaultValue="ricemath special" /></bt:ShortStrings>
-      <bt:LongStrings><bt:String id="Addin.Description" DefaultValue="Real special functions for Excel." /></bt:LongStrings>
-    </Resources>
+  <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0" xsi:type="VersionOverridesV1_0"><Requirements><bt:Sets DefaultMinVersion="1.1"><bt:Set Name="CustomFunctionsRuntime" /><bt:Set Name="SharedRuntime" /></bt:Sets></Requirements><Hosts><Host xsi:type="Workbook"><Runtimes><Runtime resid="Functions.Page" lifetime="long" /></Runtimes><AllFormFactors><ExtensionPoint xsi:type="CustomFunctions">  <Script><SourceLocation resid="Functions.Script" /></Script>  <Page><SourceLocation resid="Functions.Page" /></Page>  <Metadata><SourceLocation resid="Functions.Metadata" /></Metadata>  <Namespace resid="Functions.Namespace" /></ExtensionPoint></AllFormFactors><DesktopFormFactor><GetStarted><Title resid="Addin.Title" /><Description resid="Addin.Description" /><LearnMoreUrl resid="Functions.Page" /></GetStarted><FunctionFile resid="Functions.Page" /></DesktopFormFactor></Host></Hosts><Resources><bt:Images /><bt:Urls>  <bt:Url id="Functions.Script" DefaultValue="https://localhost:3000/excel/src/register.js" />  <bt:Url id="Functions.Page" DefaultValue="https://localhost:3000/excel/src/functions.html" />  <bt:Url id="Functions.Metadata" DefaultValue="https://localhost:3000/excel/generated/functions.json" /></bt:Urls><bt:ShortStrings><bt:String id="Functions.Namespace" DefaultValue="SPECIAL" /><bt:String id="Addin.Title" DefaultValue="ricemath special" /></bt:ShortStrings><bt:LongStrings><bt:String id="Addin.Description" DefaultValue="Real special functions for Excel." /></bt:LongStrings></Resources>
   </VersionOverrides>
 </OfficeApp>

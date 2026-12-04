@@ -33,7 +33,10 @@ function metadata() {
       const tag = lines.find((s) => s.startsWith("@customfunction "));
       if (!tag) continue;
       const id = tag.slice(16).trim();
-      const header = lines.slice(0, lines.findIndex((s) => s.startsWith("@")));
+      const header = lines.slice(
+        0,
+        lines.findIndex((s) => s.startsWith("@")),
+      );
       const description = header.join(" ").trim();
       if (!description) fail(`${id}: missing description`);
       const docs = new Map(
@@ -136,9 +139,7 @@ function checkManifest() {
     fail("Namespace must be SPECIAL");
   const urls = tags.flatMap((t) =>
     Object.entries(t.attributes)
-      .filter(
-        ([key, value]) => !key.startsWith("xmlns") && /^https?:/.test(value),
-      )
+      .filter(([key, value]) => !key.startsWith("xmlns") && /^https?:/.test(value))
       .map(([, value]) => value),
   );
   for (const url of urls) {
