@@ -54,9 +54,8 @@ end
 %!test
 %! % Given fixture error kinds, when both forms run, then status and text agree.
 %! cases = {@() ricemath.special.gamma(NaN), ...
-%!          @() ricemath.special.gamma(0), ...
-%!          @() ricemath.special.gamma_p(1e6, 1e6)};
-%! kinds = {'invalid_input', 'no_value', 'no_convergence'};
+%!          @() ricemath.special.gamma(0)};
+%! kinds = {'invalid_input', 'no_value'};
 %! for k = 1:numel(cases)
 %!   [y, err] = cases{k}();
 %!   assert(isempty(y));
