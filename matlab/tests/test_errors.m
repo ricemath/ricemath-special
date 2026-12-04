@@ -50,3 +50,25 @@ end
 %! assert(isempty(y));
 %! assert(err.status, 513);
 %! assert(err.field, 'b');
+
+%!test
+%! % Given fixture error kinds, when both forms run, then status and text agree.
+%! cases = {@() ricemath.special.gamma(NaN), ...
+%!          @() ricemath.special.gamma(0), ...
+%!          @() ricemath.special.gamma_p(1e6, 1e6)};
+%! kinds = {'invalid_input', 'no_value', 'no_convergence'};
+%! for k = 1:numel(cases)
+%!   [y, err] = cases{k}();
+%!   assert(isempty(y));
+%!   assert(err.kind_name, kinds{k});
+%!   assert(mod(err.status, 256), k);
+%!   assert(ischar(err.field));
+%!   assert(ischar(err.reason));
+%!   try
+%!     cases{k}();
+%!     assert(false);
+%!   catch thrown
+%!     assert(thrown.identifier, ['ricemath:special:' kinds{k}]);
+%!     assert(thrown.message, err.message);
+%!   end
+%! end
