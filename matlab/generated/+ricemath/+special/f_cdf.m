@@ -1,0 +1,20 @@
+function y = f_cdf(d1, d2, x)
+%F_CDF Special function f_cdf (group: inverse incomplete beta), element by element.
+%   Y = ricemath.special.f_cdf(d1, d2, x) calls the ricemath special C library.
+%
+%   Inputs (real arrays, dimensionless; scalars broadcast, other sizes must agree):
+%     d1  real numeric array
+%     d2  real numeric array
+%     x  real numeric array
+%
+%   Outputs:
+%     y  array of the input shape; double, or single when any input is single.
+%
+%   Errors:
+%     ricemath:special:<kind name>  with the error detail text of the C library
+%     (invalid_input, no_value, no_convergence, null_pointer, panic, unknown_error).
+%
+% Copyright (c) 2026 Kevin J. Rice
+
+    y = ricemath_special_call('f_cdf', d1, d2, x);
+end
