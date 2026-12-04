@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { cpSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -60,5 +60,53 @@ await test("Given a manifest, when checked, then invalid namespace, resource and
   ]) {
     writeFileSync(manifest, changed);
     assert.notEqual(run(path, "check-manifest").status, 0);
+  }
+});
+
+await test("Given sources, when built, then resources retain the wrapper layout", (): void => {
+  const path = fixture();
+  cpSync(new URL("wasm/js", root), join(path, "wasm/js"), { recursive: true });
+  mkdirSync(join(path, "target/wasm"), { recursive: true });
+  writeFileSync(join(path, "target/wasm/ricemath_special_wasm.wasm"), "module-copy-test");
+  const result = run(path, "build", join(path, "dist"));
+  assert.equal(result.status, 0, String(result.stderr));
+  for (const file of [
+    "excel/src/register.js",
+    "excel/src/engine.js",
+    "excel/src/functions.js",
+    "wasm/js/special.js",
+    "excel/src/ricemath_special_wasm.wasm",
+    "excel/src/functions.html",
+    "excel/generated/functions.json",
+    "manifest.xml",
+  ])
+    assert.ok(existsSync(join(path, "dist", file)), file);
+  assert.equal(
+    readFileSync(join(path, "dist/excel/src/ricemath_special_wasm.wasm"), "utf8"),
+    "module-copy-test",
+  );
+});
+await test("Given Office readiness, when module fetch fails, then no function is associated", async (): Promise<void> => {
+  let ready: (() => Promise<void>) | undefined;
+  const original = globalThis.fetch;
+  Object.assign(globalThis, {
+    Office: {
+      onReady: (callback: () => Promise<void>): void => {
+        ready = callback;
+      },
+    },
+    CustomFunctions: {
+      associate: (): never => {
+        throw new Error("Unexpected association");
+      },
+    },
+    fetch: (): Promise<Response> => Promise.resolve(new Response(null, { status: 404 })),
+  });
+  try {
+    await import("../src/register.ts");
+    assert.ok(ready);
+    await assert.rejects(ready(), /HTTP 404/);
+  } finally {
+    globalThis.fetch = original;
   }
 });
