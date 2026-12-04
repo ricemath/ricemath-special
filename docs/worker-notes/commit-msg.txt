@@ -1,0 +1,10 @@
+SPECIAL-MATLAB-1: MEX gateway generator, wrappers, miss_hit config and MATLAB gate steps
+
+Adds tools/matlab/gen_mex.py (parses the C header, writes matlab/generated), the MEX
+gateway matlab/src/mex_core.c, the call function, miss_hit.cfg, Octave tests and four
+MATLAB steps in tools/gate.sh; adds the AGENTS.md item 9.
+The header binds 44 functions at the base commit; none changed or gone.
+Not run on this host: Octave, mkoctfile, miss_hit, clang-tidy, cppcheck (no Octave installed
+or approval denied); gcc -Werror with a stub mex.h and the generator check passed.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
