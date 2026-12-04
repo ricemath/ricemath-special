@@ -8,12 +8,13 @@ function test_pkg(folder, archive)
     end
     root = fullfile(fileparts(mfilename('fullpath')), '..', '..');
     previous_path = path();
-    folder = tempname();
+    folder = [tempname() ' package files'];
     mkdir(folder);
     cleanup = onCleanup(@() restore(folder, previous_path));
     addpath(fullfile(root, 'matlab', 'pkg'));
     archive = build_pkg(fullfile(folder, 'build'), which('ricemath_special_mex'));
     assert(exist(archive, 'file'), 2);
+    check_archive(folder, archive, root);
     command = sprintf('addpath(''%s''); test_pkg(''%s'', ''%s'');', ...
                       strrep(fileparts(mfilename('fullpath')), '''', ''''''), ...
                       strrep(folder, '''', ''''''), strrep(archive, '''', ''''''));
@@ -21,6 +22,33 @@ function test_pkg(folder, archive)
     [status, output] = system(['octave --no-gui --no-window-system --norc --quiet --eval ' ...
                                command]);
     assert(status == 0, output);
+end
+
+function check_archive(folder, archive, root)
+    % Check metadata, bundled licences and generated INDEX without touching the checkout.
+    untar(archive, fullfile(folder, 'unpacked'));
+    cargo = fileread(fullfile(root, 'Cargo.toml'));
+    version = regexp(cargo, 'version\s*=\s*"([^"]+)"', 'tokens', 'once');
+    package = fullfile(folder, 'unpacked', ['ricemath-special-' version{1}]);
+    description = fileread(fullfile(package, 'DESCRIPTION'));
+    assert(~isempty(strfind(description, ['Version: ' version{1}])));
+    assert(~isempty(strfind(description, 'Name: ricemath-special')));
+    assert(~isempty(strfind(description, 'License: MIT OR Apache-2.0')));
+    assert(~isempty(strfind(description, 'Depends: octave (>= 8.0.0)')));
+    copyright = regexp(fileread(fullfile(root, 'LICENSE-MIT')), ...
+                       'Copyright[^\n]+', 'match', 'once');
+    assert(~isempty(strfind(description, ['Author: ' copyright])));
+    assert(~isempty(strfind(description, ['Maintainer: ' copyright])));
+    for licence = {'LICENSE-MIT', 'LICENSE-APACHE'}
+        assert(fileread(fullfile(package, licence{1})), fileread(fullfile(root, licence{1})));
+    end
+    index = fileread(fullfile(package, 'INDEX'));
+    names = ricemath_special_mex('functions');
+    for k = 1:numel(names)
+        assert(~isempty(strfind(index, [' ricemath.special.' names{k} sprintf('\n')])));
+    end
+    contents = dir(fullfile(folder, 'build'));
+    assert(sort({contents.name}), sort({'.', '..', ['ricemath-special-' version{1} '.tar.gz']}));
 end
 
 function install_package(folder, archive)
