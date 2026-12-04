@@ -43,7 +43,9 @@ export class SpecialError extends Error {
  * }} Abi
  * @typedef {'beta'|'betaInc'|'betaIncInv'|'dawson'|'digamma'|'erf'|'erfInv'|
  *   'erfc'|'erfcInv'|'erfcx'|'gamma'|'gammaP'|'gammaPInv'|'gammaQ'|'gammaQInv'|
- *   'erfi'|'lnErfc'|'normalCdf'|'lnNormalCdf'|'normalQuantile'|'normalQuantileUpper'|'lnNormalQuantile'|'binomial'|'lnBinomial'|'lnPochhammer'|'gammaRatio'|'gammaSign'|'lnBeta'|'lnGamma'|'pochhammer'|'trigamma'} Member
+ *   'erfi'|'lnErfc'|'normalCdf'|'lnNormalCdf'|'normalQuantile'|'normalQuantileUpper'|
+ *   'lnNormalQuantile'|'binomial'|'lnBinomial'|'lnPochhammer'|'gammaRatio'|'gammaSign'|
+ *   'lnBeta'|'lnGamma'|'pochhammer'|'trigamma'} Member
  * @typedef {Record<Member, (...args: number[]) => number> & {
  *   call: (name: string, args: number[]) => Float64Array
  * }} Functions
@@ -61,7 +63,6 @@ const methods = [
   ["binomial", "binomial", 2],
   ["lnBinomial", "ln_binomial", 2],
   ["lnPochhammer", "ln_pochhammer", 2],
-
   ["beta", "beta", 2],
   ["betaInc", "beta_inc", 3],
   ["betaIncInv", "beta_inc_inv", 3],
