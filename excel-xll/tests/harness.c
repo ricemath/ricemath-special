@@ -128,17 +128,18 @@ static void check_orders(HMODULE library) {
     for (size_t i = 0; i < sizeof(entries) / sizeof(entries[0]); ++i) {
         if (strcmp(entries[i].names, "n,x") != 0) { continue; }
         for (size_t j = 0; j < sizeof(invalid) / sizeof(invalid[0]); ++j) {
-            double args[] = {invalid[j], 0.5};
+            double args[] = {invalid[j], 0.5, 0.0};
             check_error(invoke(library, i, args));
         }
-        double args[] = {0.0, 0.5};
-        check(invoke(library, i, args)->xltype == xltypeNum);
+        double args[] = {0.0, 0.5, 0.0};
+        const XLOPER12 *zero = invoke(library, i, args);
+        check(zero != NULL && zero->xltype == xltypeNum);
         args[0] = 4294967295.0;
         double expected = 0.0;
         int32_t code = entries[i].core(args, &expected);
         const XLOPER12 *actual = invoke(library, i, args);
-        check(code == 0 ? actual->xltype == xltypeNum && actual->val.num == expected :
-              actual->xltype == xltypeErr);
+        check(actual != NULL && (code == 0 ? actual->xltype == xltypeNum && actual->val.num == expected :
+              actual->xltype == xltypeErr));
     }
 }
 static void coverage(void) {
