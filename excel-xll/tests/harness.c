@@ -72,7 +72,7 @@ __declspec(dllexport) int WINAPI MdCallBack12(int function, int count, XLOPER12 
     if (function == xlCoerce && count == 1) { *result = *args[0]; return xlretSuccess; }
     if (function != xlfRegister || count < 11 || count > 13) { ++failures; return 1; }
     unsigned matched = 0;
-    for (size_t i = 0; i < sizeof(entries) / sizeof(entries[0]); ++i) {
+    for (unsigned i = 0; i < sizeof(entries) / sizeof(entries[0]); ++i) {
         if (equals(args[1], entries[i].procedure) == 0) { continue; }
         ++entries[i].seen;
         ++matched;
@@ -92,7 +92,7 @@ __declspec(dllexport) int WINAPI MdCallBack12(int function, int count, XLOPER12 
 static void check_error(const XLOPER12 *actual) {
     check(actual != NULL && actual->xltype == xltypeErr && actual->val.err == xlerrNum);
 }
-static const XLOPER12 *invoke(HMODULE library, size_t index, const double *args) {
+static const XLOPER12 *invoke(HMODULE library, unsigned index, const double *args) {
     FARPROC address = GetProcAddress(library, entries[index].procedure);
     if (address == NULL) { return NULL; }
     switch (entries[index].arity) {
@@ -101,7 +101,7 @@ static const XLOPER12 *invoke(HMODULE library, size_t index, const double *args)
         default: return ((ternary_udf)(void (*)(void))address)(args[0], args[1], args[2]);
     }
 }
-static void exercise(HMODULE library, size_t index) {
+static void exercise(HMODULE library, unsigned index) {
     double args[] = {0.5, 0.5, 0.5};
     const char *name = entries[index].procedure + 4;
     if (strcmp(name, "binomial_cdf") == 0) { args[0] = 1.0; args[1] = 4.0; }
@@ -126,9 +126,9 @@ static void exercise(HMODULE library, size_t index) {
 }
 static void check_orders(HMODULE library) {
     const double invalid[] = {-1.0, 0.5, 4294967296.0, NAN, INFINITY, -INFINITY};
-    for (size_t i = 0; i < sizeof(entries) / sizeof(entries[0]); ++i) {
+    for (unsigned i = 0; i < sizeof(entries) / sizeof(entries[0]); ++i) {
         if (strcmp(entries[i].names, "n,x") != 0) { continue; }
-        for (size_t j = 0; j < sizeof(invalid) / sizeof(invalid[0]); ++j) {
+        for (unsigned j = 0; j < sizeof(invalid) / sizeof(invalid[0]); ++j) {
             const double args[] = {invalid[j], 0.5, 0.0};
             check_error(invoke(library, i, args));
         }
@@ -156,9 +156,9 @@ static void coverage(void) {
         "gamma_q", "gamma_p_inv", "gamma_q_inv", "digamma", "trigamma", "polygamma",
         "hurwitz_zeta", "zeta", "zetac", "dilog", "dirichlet_eta"
     };
-    for (size_t i = 0; i < sizeof(required) / sizeof(required[0]); ++i) {
+    for (unsigned i = 0; i < sizeof(required) / sizeof(required[0]); ++i) {
         unsigned found = 0;
-        for (size_t j = 0; j < sizeof(entries) / sizeof(entries[0]); ++j) {
+        for (unsigned j = 0; j < sizeof(entries) / sizeof(entries[0]); ++j) {
             if (strcmp(required[i], entries[j].procedure + 4) == 0) { ++found; }
         }
         if (found != 1) { (void)printf("XLL missing or duplicate row: rm_special_%s\n", required[i]); ++failures; }
@@ -195,7 +195,7 @@ int main(int argc, char **argv) {
     coverage();
     if (open_addin != NULL) {
         check(open_addin() == 1 && registrations == sizeof(entries) / sizeof(entries[0]) && frees == 1);
-        for (size_t i = 0; i < sizeof(entries) / sizeof(entries[0]); ++i) {
+        for (unsigned i = 0; i < sizeof(entries) / sizeof(entries[0]); ++i) {
             check(entries[i].seen == 1);
             exercise(library, i);
         }

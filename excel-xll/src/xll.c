@@ -60,8 +60,8 @@ static int register_udf(XLOPER12 *module, const char *procedure, const char *nam
                             "Dimensionless finite real number.", "Dimensionless finite real number."};
     XLOPER12 values[12];
     XLOPER12 *arguments[13] = {module};
-    size_t count = 7 + strlen(type);
-    for (size_t i = 0; i < count; ++i) {
+    unsigned count = 7 + (unsigned)strlen(type);
+    for (unsigned i = 0; i < count; ++i) {
         values[i] = text(strings[i], buffers[i]);
         if (i == 4) { values[i].xltype = xltypeNum; values[i].val.num = 1.0; }
         arguments[i + 1] = &values[i];
@@ -81,7 +81,7 @@ int WINAPI xlAutoOpen(void) {
 #include "udf_list.h"
 #undef UDF
     };
-    for (size_t i = 0; i < sizeof(rows) / sizeof(rows[0]) && ok != 0; ++i) {
+    for (unsigned i = 0; i < sizeof(rows) / sizeof(rows[0]) && ok != 0; ++i) {
         ok = register_udf(&module, rows[i].procedure, rows[i].name, rows[i].type, rows[i].names, rows[i].help);
     }
     XLOPER12 *argument = &module;
