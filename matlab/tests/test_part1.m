@@ -16,7 +16,7 @@ end
 %!  if endian == 'B'
 %!    w = fliplr(w);
 %!  end
-%!end
+%!endfunction
 
 %!test
 %! % Expected words come from one run of the Rust C library (f64 and f32 exports).
