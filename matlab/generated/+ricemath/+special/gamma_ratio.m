@@ -1,4 +1,4 @@
-function y = gamma_ratio(a, b)
+function [y, err] = gamma_ratio(a, b)
 %GAMMA_RATIO Special function gamma_ratio (group: gamma ratio), element by element.
 %   Y = ricemath.special.gamma_ratio(a, b) calls the ricemath special C library.
 %
@@ -8,6 +8,7 @@ function y = gamma_ratio(a, b)
 %
 %   Outputs:
 %     y  array of the input shape; double, or single when any input is single.
+%     err  empty on success; C status and detail on failure (y is empty).
 %
 %   Errors:
 %     ricemath:special:<kind name>  with the error detail text of the C library
@@ -15,5 +16,5 @@ function y = gamma_ratio(a, b)
 %
 % Copyright (c) 2026 Kevin J. Rice
 
-    y = ricemath_special_call('gamma_ratio', a, b);
+    [y, err] = ricemath_special_call('gamma_ratio', nargout, a, b);
 end
