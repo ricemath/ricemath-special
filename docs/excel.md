@@ -108,10 +108,14 @@ local checks only. Use an Excel host that supports custom functions and the shar
 
    ```sh
    cargo build --offline --locked -j 2 --release --target wasm32-unknown-unknown -p ricemath-special-wasm
+   mkdir -p target/wasm
+   cp target/wasm32-unknown-unknown/release/ricemath_special_wasm.wasm target/wasm/
    node excel/tools/addin.mjs build target/excel/dist
    ```
 
-   The add-in build accepts the module from `target/wasm/` when present, or the release target output.
+   The add-in build copies the module from `target/wasm/`. The gate prepares that copy automatically;
+   the commands above prepare it when building without the gate. Without it the build reports a
+   skipped module copy, and the resulting directory cannot load the functions in Excel.
    The output includes `manifest.xml`, `excel/src/functions.html`, generated metadata and JavaScript,
    `excel/src/ricemath_special_wasm.wasm`, and the wrapper under `wasm/js/`.
 2. Serve `target/excel/dist` over HTTPS on `localhost:3000` with a locally trusted certificate.
