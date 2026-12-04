@@ -1,6 +1,6 @@
 function [y, err] = ricemath_special_call(name, outputs, varargin)
     % RICEMATH_SPECIAL_CALL Call one function of the ricemath special MEX gateway.
-    %   Y = ricemath_special_call(NAME, X1, ...) checks the inputs, calls the gateway and
+    %   Y = ricemath_special_call(NAME, OUTPUTS, X1, ...) checks inputs, calls the gateway and
     %   gives Y in the shape of the inputs; Y is single when any input is single.
     %
     %   Inputs:
@@ -10,7 +10,7 @@ function [y, err] = ricemath_special_call(name, outputs, varargin)
     %
     %   Outputs:
     %     y  double or single array, empty on a C error
-    %     err  empty on success, otherwise the C status and detail
+    %     err  empty on success, otherwise the C status and detail; returned when OUTPUTS is 2
     %
     %   Errors:
     %     ricemath:special:usage  an input is not real numeric, or the sizes differ

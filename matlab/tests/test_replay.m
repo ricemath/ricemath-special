@@ -8,18 +8,24 @@ function test_replay()
     producer = fullfile(root, 'target', 'debug', 'examples', 'fixture_results');
     [status, extra] = system(['"' producer '" --extra']);
     assert(status, 0);
-    [counts, seen, failures] = replay([fileread(path) extra]);
+    [counts, seen, failures] = replay(fileread(path));
+    [extra_counts, extra_seen, extra_failures] = replay(extra);
+    counts = counts + extra_counts;
+    seen = [seen extra_seen];
+    failures = [failures extra_failures];
     fprintf('MATLAB replay: %d rows (f64 %d, f32 %d), %d differences\n', ...
             sum(counts), counts(1), counts(2), numel(failures));
     for k = 1:min(10, numel(failures))
         fprintf('%s\n', failures{k});
     end
     assert(isempty(failures), 'fixture replay differences');
-    assert(sort(unique(seen)), sort(ricemath_special_mex('functions')));
+    names = ricemath_special_mex('functions');
+    expected = [strcat('f64:', names) strcat('f32:', names)];
+    assert(sort(unique(seen)), sort(expected));
 end
 
 function [counts, seen, failures] = replay(text)
-    % Check each independent stream's END count and collect wrapper differences.
+    % Check one stream's END count and collect wrapper differences.
     lines = strsplit(strtrim(text), '\n');
     counts = [0 0];
     seen = {};
@@ -29,13 +35,13 @@ function [counts, seen, failures] = replay(text)
     for k = 1:numel(lines)
         line = lines{k};
         if strncmp(line, 'END ', 4)
-            assert(count, str2double(line(5:end)));
             assert(~ended, 'duplicate END');
-            count = 0;
+            assert(~isempty(regexp(line, '^END [0-9]+$', 'once')), 'bad END');
+            assert(count, str2double(line(5:end)));
             ended = true;
             continue
         end
-        ended = false;
+        assert(~ended, 'row after END');
         cells = strsplit(line, '\t');
         assert(numel(cells), 8);
         assert(cells{1}, 'R');
@@ -43,7 +49,7 @@ function [counts, seen, failures] = replay(text)
         narrow = strcmp(cells{2}, 'f32');
         counts(1 + narrow) = counts(1 + narrow) + 1;
         count = count + 1;
-        seen{end + 1} = cells{3};
+        seen{end + 1} = [cells{2} ':' cells{3}];
         try
             check_row(cells, narrow);
         catch err

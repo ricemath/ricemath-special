@@ -30,6 +30,7 @@ end
 %! assert(err.status, 2);
 %! assert(err.kind_name, 'no_value');
 %! assert(err.field, '');
+%! assert(err.reason, 'the argument is a pole of the function');
 %! assert(err.message, ['no value: ' err.reason]);
 %! try
 %!   ricemath.special.gamma(0);
