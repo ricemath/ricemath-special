@@ -165,7 +165,10 @@ static void coverage(void) {
     }
 }
 #include "replay.c" // NOLINT(bugprone-suspicious-include): The fixed gate compiles only harness.c.
-#include "docs.c"
+/* Select the documentation test fragment for this single-translation-unit build. */
+#define XLL_DOC_TESTS "docs.c"
+#include XLL_DOC_TESTS
+#undef XLL_DOC_TESTS
 static void check_replay_format(void) {
     char valid[] = "R\tf64\terf\tformat\t-\t0\t-\t-\r\n";
     char extra[] = "R\tf64\terf\tformat\t-\t0\t-\t-\t\n";
