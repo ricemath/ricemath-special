@@ -98,6 +98,7 @@ fn extra_names(name: &str) -> &'static [&'static str] {
         "ln_normal_quantile" => &["ln_p"],
         "binomial" | "ln_binomial" => &["n", "k"],
         "ln_pochhammer" => &["x", "n"],
+        "expint_e1" => &["x"],
         "beta_inc_c" => &["a", "b", "x"],
         "student_t_cdf" => &["df", "t"],
         "f_cdf" | "f_sf" => &["d1", "d2", "x"],
