@@ -1,8 +1,6 @@
 function archive = build_pkg(out_dir, mex_file)
     % BUILD_PKG Stage a binary Octave package outside the repository.
-    %   ARCHIVE = build_pkg(OUT_DIR, MEX_FILE) returns a tar.gz pathname.
     %   MEX_FILE must be built for the receiving Octave and platform.
-    %   Python 3 is needed to enumerate the public wrappers with --list.
     % Copyright (c) 2026 Kevin J. Rice
     root = canonicalize_file_name(fullfile(fileparts(mfilename('fullpath')), '..', '..'));
     out_dir = make_absolute_filename(out_dir);
@@ -62,6 +60,5 @@ function check_destination(destination, root)
 end
 
 function quoted = shell_quote(value)
-    % Quote a pathname as one POSIX shell argument.
     quoted = ['''' strrep(value, '''', '''"''"''') ''''];
 end
