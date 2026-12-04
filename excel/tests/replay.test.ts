@@ -11,25 +11,30 @@ const path = process.env.RICEMATH_SPECIAL_RESULTS;
 assert.ok(path, "RICEMATH_SPECIAL_RESULTS must name native fixture results");
 const wasm = process.env.RICEMATH_SPECIAL_WASM;
 assert.ok(wasm, "RICEMATH_SPECIAL_WASM must name the built module");
-setEngine(await load(readFileSync(wasm)));
+const special = await load(readFileSync(wasm));
+setEngine(special);
+const customName = (member: string): string =>
+  member.replace(/[A-Z]/g, (c): string => `_${c.toLowerCase()}`);
+function coverage(bindings: typeof bound): void {
+  for (const member of Object.keys(special.f64).filter((name): boolean => name !== "call")) {
+    assert.ok(bindings[customName(member)], `missing custom function for ${member}`);
+  }
+}
 const bound: Record<string, (...args: number[]) => number> = functions;
 
 await test("Given all fixtures, when bound functions replay, then bits and Excel errors match", (): void => {
-  assert.equal(Object.keys(bound).length, 24, "all part 2 functions exist");
+  coverage(bound);
+  assert.equal(Object.keys(bound).length, 44, "all wrapper functions have bindings");
   const native = results(readFileSync(path, "utf8"));
   const extra = results(
     execFileSync("target/debug/examples/fixture_results", ["--extra"], { encoding: "utf8" }),
   );
   let replayed = 0;
-  let unbound = 0;
   const seen = new Map<string, number>();
   for (const row of [...native, ...extra]) {
     if (row.precision !== "f64") continue;
     const fn = bound[row.name ?? ""];
-    if (!fn) {
-      unbound++;
-      continue;
-    }
+    assert.ok(fn, `missing custom function for ${row.name ?? "unknown"}`);
     const args = row.args === "-" ? [] : (row.args ?? "").split(",").map(fromBits);
     if (row.status === "0") {
       assert.notEqual(row.value, "-", row.row);
@@ -52,7 +57,7 @@ await test("Given all fixtures, when bound functions replay, then bits and Excel
     assert.ok(seen.get(name), `${name} has fixture coverage`);
   }
   console.log(
-    `Excel replay: ${String(replayed)} f64 R rows; ${String(unbound)} unbound R rows; ${String(rows.filter((row): boolean => !bound[row.function ?? ""]).length)} unbound fixture rows`,
+    `Excel replay: ${String(replayed)} f64 R rows; all 44 wrapper members covered`,
   );
 });
 
@@ -60,4 +65,12 @@ await test("Given absent result bits, when parsing an error, then dash stays abs
   assert.equal(results("R\tf64\tgamma\trow\t0000000000000000\t2\t-\t-\nEND 1")[0]?.value, "-");
   assert.ok(Object.is(fromBits("8000000000000000"), -0));
   assert.throws((): number => fromBits("-"));
+});
+
+await test("Given a missing binding, when coverage runs, then it names the wrapper member", (): void => {
+  for (const member of Object.keys(special.f64).filter((name): boolean => name !== "call")) {
+    const incomplete = { ...bound };
+    delete incomplete[customName(member)];
+    assert.throws((): void => coverage(incomplete), { message: `missing custom function for ${member}` });
+  }
 });

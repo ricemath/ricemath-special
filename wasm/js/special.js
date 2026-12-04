@@ -45,7 +45,8 @@ export class SpecialError extends Error {
  *   'erfc'|'erfcInv'|'erfcx'|'gamma'|'gammaP'|'gammaPInv'|'gammaQ'|'gammaQInv'|
  *   'erfi'|'lnErfc'|'normalCdf'|'lnNormalCdf'|'normalQuantile'|'normalQuantileUpper'|
  *   'lnNormalQuantile'|'binomial'|'lnBinomial'|'lnPochhammer'|'gammaRatio'|'gammaSign'|
- *   'lnBeta'|'lnGamma'|'pochhammer'|'trigamma'} Member
+ *   'lnBeta'|'lnGamma'|'pochhammer'|'trigamma'|
+ *   'betaIncC'|'studentTCdf'|'fCdf'|'fSf'|'binomialCdf'|'expintEn'|'expintE1'|'polygamma'|'hurwitzZeta'|'zeta'|'zetac'|'dilog'|'dirichletEta'} Member
  * @typedef {Record<Member, (...args: number[]) => number> & {
  *   call: (name: string, args: number[]) => Float64Array
  * }} Functions
@@ -53,6 +54,20 @@ export class SpecialError extends Error {
 
 /** @type {ReadonlyArray<readonly [Member, string, number]>} */
 const methods = [
+  ["betaIncC", "beta_inc_c", 3],
+  ["studentTCdf", "student_t_cdf", 2],
+  ["fCdf", "f_cdf", 3],
+  ["fSf", "f_sf", 3],
+  ["binomialCdf", "binomial_cdf", 3],
+  ["expintEn", "expint_en", 2],
+  ["expintE1", "expint_e1", 1],
+  ["polygamma", "polygamma", 2],
+  ["hurwitzZeta", "hurwitz_zeta", 2],
+  ["zeta", "zeta", 1],
+  ["zetac", "zetac", 1],
+  ["dilog", "dilog", 1],
+  ["dirichletEta", "dirichlet_eta", 1],
+
   ["erfi", "erfi", 1],
   ["lnErfc", "ln_erfc", 1],
   ["normalCdf", "normal_cdf", 1],
@@ -140,6 +155,13 @@ export async function load(source) {
     for (const [member, name, arity] of methods) {
       result[member] = (...args) => {
         if (args.length !== arity) throw failure(KIND.BAD_CALL, "", "wrong argument count");
+        if (member === "expintEn" || member === "polygamma") {
+          const n = args[0];
+          const limit = member === "expintEn" ? 1000 : 64;
+          if (!Number.isInteger(n) || n < 0 || n > limit) {
+            throw failure(257, "n", "must be a whole order in range");
+          }
+        }
         return call(name, args)[0];
       };
     }

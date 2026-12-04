@@ -36,7 +36,8 @@ await test("Given two valid inputs per function, when called, then wrapper bits 
   for (const [name, member, inputs] of cases) {
     const fn = bound[name];
     assert.ok(fn, `missing custom function ${name}`);
-    const wrapper = special.f64[member as keyof typeof special.f64];
+    const wrapper = (special.f64 as unknown as typeof bound)[member];
+    assert.ok(wrapper, member);
     for (const args of inputs) assert.ok(Object.is(fn(...args), wrapper(...args)), name);
   }
 });
