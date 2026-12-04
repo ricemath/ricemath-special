@@ -3,3 +3,5 @@ Read repository rules and existing XLL interfaces before edits.
 Write the failing documentation check first, then the guide and single README bullet.
 Run focused harness checks and tools/gate.sh; leave changes on disk for the launcher.
 Read XLL registration, ABI, replay and gate: 44 UDFs; gate includes C checks through harness.c. CodeGraph has no matching indexed source, so read the named files directly. Windows compiler, Rust target and wine are installed.
+Wrote docs.c first and included it in harness.c; building focused Windows harness before the guide exists to prove the missing-document failure.
+Initial manual link omitted Rust native synchronization libraries; switched to the gate native-static-libs discovery. No protected files changed.
