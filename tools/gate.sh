@@ -204,7 +204,6 @@ for t in mh_style mh_lint mh_metric; do
   # Only mh_metric accepts --ci; style and lint already fail on findings.
   if [ "$t" = mh_metric ]; then "$t" --ci matlab
   else "$t" matlab; fi
-fi
 done
 
 step "MATLAB: MEX gateway C lint"
@@ -224,17 +223,17 @@ RICEMATH_SPECIAL_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gu
 
 step "Excel: functions.json matches the JSDoc"
 if [ ! -f excel/tools/addin.mjs ]; then
-echo "SKIPPED: excel/tools/addin.mjs is not present; functions.json check"
+  echo "SKIPPED: excel/tools/addin.mjs is not present; functions.json check"
 else
-node excel/tools/addin.mjs functions-json --check
+  node excel/tools/addin.mjs functions-json --check
 fi
 
 step "Excel: tsc --strict --noEmit"
 tsc -p excel/tsconfig.json --noEmit
 if [ -d "$JS_TOOLS/node_modules/@types/node" ]; then
-tsc --noEmit --strict --target ES2022 --module NodeNext --erasableSyntaxOnly --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
+  tsc --noEmit --strict --target ES2022 --module NodeNext --erasableSyntaxOnly --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
 else
-echo "SKIPPED: @types/node is not installed; Excel test types"
+  fail "required Office.js package @types/node is not installed"
 fi
 
 step "Excel: eslint (typescript-eslint strict) and prettier --check"
@@ -242,20 +241,20 @@ require_tool eslint
 require_tool prettier
 # Require a named rule and a reason.
 while IFS= read -r -d '' f; do
-awk '/eslint-disable/ && !/\/\/ eslint-disable-next-line [@a-zA-Z0-9_\/-]+(, *[@a-zA-Z0-9_\/-]+)* -- [^[:space:]].*$/ { print FILENAME ":" FNR ": lint exception needs a named rule and a reason"; bad=1 } END { exit bad }' "$f"
+  awk '/eslint-disable/ && !/\/\/ eslint-disable-next-line [@a-zA-Z0-9_\/-]+(, *[@a-zA-Z0-9_\/-]+)* -- [^[:space:]].*$/ { print FILENAME ":" FNR ": lint exception needs a named rule and a reason"; bad=1 } END { exit bad }' "$f"
 done < <(find excel -type f -print0)
 if [ ! -d "$JS_TOOLS/node_modules/typescript-eslint" ]; then
-echo "SKIPPED: typescript-eslint is not installed; Excel eslint"
-elif have eslint; then
-eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+  fail "required Office.js package typescript-eslint is not installed"
+else
+  eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
 fi
 prettier --config excel/package.json --check excel
 
 step "Excel: manifest check"
 if [ ! -f excel/manifest.xml ]; then
-echo "SKIPPED: excel/manifest.xml is not present; manifest check"
+  echo "SKIPPED: excel/manifest.xml is not present; manifest check"
 else
-node excel/tools/addin.mjs check-manifest
+  node excel/tools/addin.mjs check-manifest
 fi
 
 step "Excel: custom functions under Node over the wasm module"
@@ -263,9 +262,9 @@ RICEMATH_SPECIAL_WASM="$PWD/target/wasm/ricemath_special_wasm.wasm" RICEMATH_SPE
 
 step "Excel: add-in build"
 if [ ! -f excel/tools/addin.mjs ]; then
-echo "SKIPPED: excel/tools/addin.mjs is not present; add-in build"
+  echo "SKIPPED: excel/tools/addin.mjs is not present; add-in build"
 else
-node excel/tools/addin.mjs build target/excel/dist
+  node excel/tools/addin.mjs build target/excel/dist
 fi
 
 XLL_CC=x86_64-w64-mingw32-gcc
