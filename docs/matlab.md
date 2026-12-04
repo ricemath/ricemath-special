@@ -183,5 +183,10 @@ fprintf('gamma(NaN): empty = %d, status = %d, field = %s\n', ...
 
 <!-- expected output of matlab/examples/example.m -->
 ```text
-PLACEHOLDER
+gamma(4.5) = 11.6317283966
+erf(0.5) = 0.520499877813
+gamma_p(2.5, 1.5) = 0.300014164121
+beta_inc(2.5, 3.5, 0.4) = 0.486904191526
+gamma(single(4.5)) = 11.6317281723
+gamma(NaN): empty = 1, status = 257, field = x
 ```
