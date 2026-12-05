@@ -109,15 +109,14 @@ def check_validation(text: str, where: pathlib.Path, errors: list[str]) -> list[
 
 
 def check_status(
-    status: str,
-    mod: str,
+    top: dict[str, str],
+    where: pathlib.Path,
     listed: list[str],
     fns: dict[str, str],
-    tests: list[str],
-    where: pathlib.Path,
     errors: list[str],
-) -> None:
-    """Check that status agrees with functions and test files on disk."""
+) -> bool:
+    """Check function status; return whether test files must exist."""
+    status, mod = top["status"], top["module"]
     exist = [fns.get(f) == mod for f in listed]
     if status not in ("planned", "implemented"):
         errors.append(f"{where}: status must be planned or implemented")
@@ -128,9 +127,24 @@ def check_status(
             f"{where}: status {status}, but the functions in src/{mod}.rs exist: {all(exist)}"
         )
     elif status == "implemented":
-        errors += [
-            f"{where}: test file {t} missing" for t in set(tests) if not (ROOT / t).is_file()
-        ]
+        return True
+    return False
+
+
+def check_ownership(
+    listed: list[str],
+    where: pathlib.Path,
+    text: str,
+    owner: dict[str, pathlib.Path],
+    errors: list[str],
+) -> None:
+    """Check unique spec ownership and the presence of function signatures."""
+    for f in listed:
+        if f in owner:
+            errors.append(f"{where}: {f} is also in {owner[f]}")
+        owner[f] = where
+        if f"pub fn {f}<" not in text:
+            errors.append(f"{where}: signatures do not name pub fn {f}")
 
 
 def main() -> None:
@@ -148,7 +162,7 @@ def main() -> None:
         if missing:
             errors.append(f"{where}: missing keys {missing}")
             continue
-        name, mod, status = top["name"], top["module"], top["status"]
+        name, mod = top["name"], top["module"]
         if spec.stem != name:
             errors.append(f"{where}: file name differs from name {name}")
         if mod not in MODULES:
@@ -156,15 +170,13 @@ def main() -> None:
         listed = [f.strip() for f in top["functions"].strip("[]").split(",") if f.strip()]
         if not listed:
             errors.append(f"{where}: functions list is empty")
-        for f in listed:
-            if f in owner:
-                errors.append(f"{where}: {f} is also in {owner[f]}")
-            owner[f] = where
-            if f"pub fn {f}<" not in text:
-                errors.append(f"{where}: signatures do not name pub fn {f}")
+        check_ownership(listed, where, text, owner, errors)
         check_fixture(top, where, listed, fixture_functions, errors)
         tests = check_validation(text, where, errors)
-        check_status(status, mod, listed, fns, tests, where, errors)
+        if check_status(top, where, listed, fns, errors):
+            errors += [
+                f"{where}: test file {t} missing" for t in set(tests) if not (ROOT / t).is_file()
+            ]
     errors += [
         f"src/{mod}.rs: pub fn {n} is in no spec" for n, mod in fns.items() if n not in owner
     ]
