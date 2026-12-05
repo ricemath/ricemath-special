@@ -153,6 +153,23 @@ mod tests {
     use super::{solve, solve_coordinate};
     use crate::float::Float;
 
+    // Given power-law CDFs with exact dyadic roots, both coordinate solvers recover those roots.
+    #[test]
+    fn power_coordinates() {
+        for p in [0.125_f64, 0.25, 0.5, 0.75, 0.875] {
+            for (a, root) in [(0.5, p * p), (0.25, p * p * p * p), (1.0, p)] {
+                for reflected in [false, true] {
+                    let target = if reflected { 1.0 - p } else { p };
+                    let x = solve_coordinate(a, 1.0, target, reflected).unwrap();
+                    assert!(
+                        Float::abs(x - root) <= 32.0 * f64::EPSILON * root,
+                        "a={a} p={p} reflected={reflected} x={x} root={root}"
+                    );
+                }
+            }
+        }
+    }
+
     // Given either coordinate of a uniform CDF, when solved, then the exact dyadic root is recovered.
     #[test]
     fn uniform_coordinates() {
