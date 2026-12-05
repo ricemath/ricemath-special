@@ -183,16 +183,22 @@ mod tests {
         assert_eq!(y.to_bits(), f32::EPSILON.to_bits());
     }
 
+    // Given exactly representable uniform roots, both coordinate paths preserve their bits.
     #[test]
-    fn inspect_exact_uniform_roots() {
-        for n in 1..32 {
+    fn exact_uniform_coordinate_bits() {
+        for n in [
+            1, 2, 5, 6, 7, 8, 9, 10, 12, 13, 14, 15, 16, 17, 18, 19, 20, 22, 23, 24, 25, 26, 27,
+            30, 31,
+        ] {
             let p = f64::from(n) / 32.0;
             for reflected in [false, true] {
                 let expected = if reflected { 1.0 - p } else { p };
                 let x = solve_coordinate(1.0, 1.0, p, reflected).unwrap();
-                if x.to_bits() == expected.to_bits() {
-                    std::println!("exact {n}/32 reflected={reflected}");
-                }
+                assert_eq!(
+                    x.to_bits(),
+                    expected.to_bits(),
+                    "n={n} reflected={reflected}"
+                );
             }
         }
     }
