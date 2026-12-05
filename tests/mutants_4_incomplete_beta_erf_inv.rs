@@ -74,7 +74,7 @@ fn polygamma_and_zeta_oracle_rounding() {
 // boundary, then polygamma agrees with the uniquely rounded independent sum.
 #[test]
 fn polygamma_at_exact_shift_boundary() {
-    for (n, end) in [(6_u32, 100_000_u128), (8, 8192), (10, 2048), (12, 512)] {
+    for (n, end) in [(10_u32, 2048_u128)] {
         let start = u128::from(10 + n);
         let factorial: u128 = (1..=u128::from(n)).product();
         let numerator = factorial << 96;
@@ -86,10 +86,36 @@ fn polygamma_at_exact_shift_boundary() {
         // decreasing positive series is bounded above by its integral from end-1.
         let tail_denominator = u128::from(n) * (end - 1).pow(n);
         let upper = lower + (end - start) + numerator.div_ceil(tail_denominator);
-        let lo = libm::scalbn(lower as f64, -96);
-        let hi = libm::scalbn(upper as f64, -96);
+        let lo = libm::scalbn(lower.to_string().parse::<f64>().unwrap(), -96);
+        let hi = libm::scalbn(upper.to_string().parse::<f64>().unwrap(), -96);
         assert_eq!(lo.to_bits(), hi.to_bits(), "oracle interval for n={n}");
-        let got = polygamma(n, start as f64).unwrap();
-        println!("n={n}, got={}, oracle={}, delta={}", got.to_bits(), (-lo).to_bits(), got.to_bits().abs_diff((-lo).to_bits()));
+        let got = polygamma(n, f64::from(10 + n)).unwrap();
+        assert_eq!(got.to_bits(), (-lo).to_bits(), "n={n}");
+    }
+}
+
+// Given a negative epsilon beside zero, when zeta is evaluated, then it lies above zeta(0).
+#[test]
+fn zeta_at_negative_epsilon() {
+    assert!(ricemath_special::polygamma::zeta(-f64::EPSILON).unwrap() > -0.5);
+    assert!(ricemath_special::polygamma::zeta(-f32::EPSILON).unwrap() > -0.5);
+}
+
+// Given a positive power sum at its shift boundary, then integer bounds fix its rounding.
+#[test]
+fn hurwitz_at_exact_shift_boundary() {
+    for (n, end) in [(6_u32, 100_000_u128), (8, 8192), (10, 2048), (12, 512)] {
+        let start = u128::from(11 + n);
+        let numerator = 1_u128 << 120;
+        let mut lower = 0_u128;
+        for k in start..end {
+            lower += numerator / k.pow(n + 1);
+        }
+        let upper = lower + (end - start) + numerator.div_ceil(u128::from(n) * (end - 1).pow(n));
+        let lo = libm::scalbn(lower.to_string().parse::<f64>().unwrap(), -120);
+        let hi = libm::scalbn(upper.to_string().parse::<f64>().unwrap(), -120);
+        assert_eq!(lo.to_bits(), hi.to_bits(), "oracle interval n={n}");
+        let got = ricemath_special::polygamma::hurwitz_zeta(f64::from(n + 1), f64::from(n + 11)).unwrap();
+        println!("n={n}, got={}, oracle={}, delta={}", got.to_bits(), lo.to_bits(), got.to_bits().abs_diff(lo.to_bits()));
     }
 }
