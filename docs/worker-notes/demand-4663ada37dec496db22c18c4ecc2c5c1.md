@@ -10,3 +10,5 @@ Gate validates the embedded lint configurations and passed fixture hashes, Clipp
 Portable parser test passes native gcc and Windows cross-gcc with v1 warnings and -fanalyzer; focused Rust lint_standard test passed in 1.78 seconds.
 Gate passed Rust standard/no_std tests, C replay, all 8055 JavaScript replay rows with equal bits, and 66 Python package tests. API and fixture files are outside the cumulative diff.
 Final source review confirms only the two assigned sources, the checker Ruff baseline entry, and required notes changed. No arithmetic or library API implementation changed.
+Full gate stopped at Go staticcheck because its default cache is read-only. Rerunning unchanged gate with XDG and golangci caches under target/.
+Second gate run repeats passing Rust and language replay checks with writable caches; waiting for Go and remaining bindings. No source changes since the focused checks passed.
