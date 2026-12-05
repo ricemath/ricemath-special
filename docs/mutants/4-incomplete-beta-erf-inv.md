@@ -59,7 +59,7 @@ code is unchanged.
 ## Validation
 
 The final focused cargo-mutants 27.1.0 run tested all 76 mutations generated at the historical
-sites: **59 caught, 13 missed, 2 unviable, 2 timeouts** in 83 seconds. Every missed mutation is
+sites: **60 caught, 12 missed, 2 unviable, 2 timeouts** in 92 seconds. Every missed mutation is
 in the equivalent table above; the two observed timeouts are the subtraction mutations at
 lines 231 and 290. Restricting this result to the original list gives **23 caught, 12 equivalent**.
 
