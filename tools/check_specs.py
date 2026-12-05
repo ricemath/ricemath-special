@@ -1,4 +1,4 @@
-"""Gate check of spec/*.yaml (standard library only): python3 -I tools/check_specs.py
+"""Gate check of spec/*.yaml (standard library only): python3 -I tools/check_specs.py.
 
 Each spec names a function module declared in src/lib.rs, has the keys below, a `read:` value
 for each citation, the routes O, X and P with a test file, and a fixture `<file> <key>` whose
@@ -13,23 +13,51 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-MODULES = ["gamma", "polygamma", "beta", "gamma_ratio", "erf", "erfcx", "erf_inv",
-           "incomplete_gamma", "gamma_inv", "incomplete_beta", "beta_inc_inv"]
-KEYS = ["name", "module", "status", "row", "functions", "signatures", "summary", "fixture", "formula",
-        "range_note", "citations", "validation", "types"]
+MODULES = [
+    "gamma",
+    "polygamma",
+    "beta",
+    "gamma_ratio",
+    "erf",
+    "erfcx",
+    "erf_inv",
+    "incomplete_gamma",
+    "gamma_inv",
+    "incomplete_beta",
+    "beta_inc_inv",
+]
+KEYS = [
+    "name",
+    "module",
+    "status",
+    "row",
+    "functions",
+    "signatures",
+    "summary",
+    "fixture",
+    "formula",
+    "range_note",
+    "citations",
+    "validation",
+    "types",
+]
 READ = {"direct", "via", "none"}
 
 
-def keys_of(fixture_file):
+def keys_of(fixture_file: str) -> set[str] | None:
+    """Return fixture function keys, or None if the file is missing."""
     path = ROOT / "tests" / "fixtures" / fixture_file
     if not path.is_file():
         return None
-    return {line.split("\t", 1)[0] for line in path.read_text(encoding="utf-8").splitlines()
-            if not line.startswith("#")}
+    return {
+        line.split("\t", 1)[0]
+        for line in path.read_text(encoding="utf-8").splitlines()
+        if not line.startswith("#")
+    }
 
 
-def main():
-    errors = []
+def module_functions(errors: list[str]) -> dict[str, str]:
+    """Collect public functions of the declared function modules."""
     lib = (ROOT / "src" / "lib.rs").read_text(encoding="utf-8")
     fns = {}
     for mod in MODULES:
@@ -39,6 +67,76 @@ def main():
             continue
         for name in re.findall(r"^pub fn (\w+)", path.read_text(encoding="utf-8"), re.MULTILINE):
             fns[name] = mod
+    return fns
+
+
+def check_fixture(
+    top: dict[str, str],
+    where: pathlib.Path,
+    listed: list[str],
+    fixture_functions: set[str],
+    errors: list[str],
+) -> None:
+    """Check fixture membership and accumulate its function keys."""
+    parts = top["fixture"].split()
+    if len(parts) != 2:
+        errors.append(f"{where}: fixture must be '<file> <key>'")
+    else:
+        ks = keys_of(parts[0])
+        if ks is None:
+            errors.append(f"{where}: fixture file {parts[0]} missing")
+        elif parts[1] != "all" and parts[1] not in ks:
+            errors.append(f"{where}: fixture key {parts[1]} has no rows in {parts[0]}")
+        else:
+            fixture_functions.update(ks)
+            errors += [f"{where}: {f} has no rows in {parts[0]}" for f in listed if f not in ks]
+
+
+def check_validation(text: str, where: pathlib.Path, errors: list[str]) -> list[str]:
+    """Check citations and routes, returning the named test files."""
+    reads = re.findall(r"^\s+read:\s*(\S+)", text, re.MULTILINE)
+    if not reads or any(r not in READ for r in reads):
+        errors.append(f"{where}: each citation needs read: direct, via or none")
+    via_reads = re.findall(r"^\s+read:\s*via\b", text, re.MULTILINE)
+    via_lines = re.findall(r"^\s+via:", text, re.MULTILINE)
+    if len(via_reads) != len(via_lines):
+        errors.append(f"{where}: each citation with read: via needs a via: line")
+    routes = re.findall(r"^\s+- route:\s*(\S+)", text, re.MULTILINE)
+    tests = re.findall(r"^\s+test:\s*(\S+)", text, re.MULTILINE)
+    if sorted(routes) != ["O", "P", "X"] or len(tests) != 3:
+        errors.append(f"{where}: needs the routes O, X and P, each with a test")
+    return tests
+
+
+def check_status(
+    status: str,
+    mod: str,
+    listed: list[str],
+    fns: dict[str, str],
+    tests: list[str],
+    where: pathlib.Path,
+    errors: list[str],
+) -> None:
+    """Check that status agrees with functions and test files on disk."""
+    exist = [fns.get(f) == mod for f in listed]
+    if status not in ("planned", "implemented"):
+        errors.append(f"{where}: status must be planned or implemented")
+    elif any(exist) and not all(exist):
+        errors.append(f"{where}: only some of {listed} exist in src/{mod}.rs")
+    elif all(exist) != (status == "implemented"):
+        errors.append(
+            f"{where}: status {status}, but the functions in src/{mod}.rs exist: {all(exist)}"
+        )
+    elif status == "implemented":
+        errors += [
+            f"{where}: test file {t} missing" for t in set(tests) if not (ROOT / t).is_file()
+        ]
+
+
+def main() -> None:
+    """Check spec ownership, validation routes, and implementation status."""
+    errors = []
+    fns = module_functions(errors)
     owner = {}
     fixture_functions = set()
     specs = sorted((ROOT / "spec").glob("*.yaml"))
@@ -64,44 +162,25 @@ def main():
             owner[f] = where
             if f"pub fn {f}<" not in text:
                 errors.append(f"{where}: signatures do not name pub fn {f}")
-        parts = top["fixture"].split()
-        if len(parts) != 2:
-            errors.append(f"{where}: fixture must be '<file> <key>'")
-        else:
-            ks = keys_of(parts[0])
-            if ks is None:
-                errors.append(f"{where}: fixture file {parts[0]} missing")
-            elif parts[1] != "all" and parts[1] not in ks:
-                errors.append(f"{where}: fixture key {parts[1]} has no rows in {parts[0]}")
-            else:
-                fixture_functions.update(ks)
-                errors += [f"{where}: {f} has no rows in {parts[0]}" for f in listed if f not in ks]
-        reads = re.findall(r"^\s+read:\s*(\S+)", text, re.MULTILINE)
-        if not reads or any(r not in READ for r in reads):
-            errors.append(f"{where}: each citation needs read: direct, via or none")
-        if len(re.findall(r"^\s+read:\s*via\b", text, re.MULTILINE)) != len(re.findall(r"^\s+via:", text, re.MULTILINE)):
-            errors.append(f"{where}: each citation with read: via needs a via: line")
-        routes = re.findall(r"^\s+- route:\s*(\S+)", text, re.MULTILINE)
-        tests = re.findall(r"^\s+test:\s*(\S+)", text, re.MULTILINE)
-        if sorted(routes) != ["O", "P", "X"] or len(tests) != 3:
-            errors.append(f"{where}: needs the routes O, X and P, each with a test")
-        exist = [fns.get(f) == mod for f in listed]
-        if status not in ("planned", "implemented"):
-            errors.append(f"{where}: status must be planned or implemented")
-        elif any(exist) and not all(exist):
-            errors.append(f"{where}: only some of {listed} exist in src/{mod}.rs")
-        elif all(exist) != (status == "implemented"):
-            errors.append(f"{where}: status {status}, but the functions in src/{mod}.rs exist: {all(exist)}")
-        elif status == "implemented":
-            errors += [f"{where}: test file {t} missing" for t in set(tests) if not (ROOT / t).is_file()]
-    errors += [f"src/{mod}.rs: pub fn {n} is in no spec" for n, mod in fns.items() if n not in owner]
-    errors += [f"tests/fixtures: function {n} is in no spec" for n in sorted(fixture_functions - {"function"})
-               if n not in owner]
+        check_fixture(top, where, listed, fixture_functions, errors)
+        tests = check_validation(text, where, errors)
+        check_status(status, mod, listed, fns, tests, where, errors)
+    errors += [
+        f"src/{mod}.rs: pub fn {n} is in no spec" for n, mod in fns.items() if n not in owner
+    ]
+    errors += [
+        f"tests/fixtures: function {n} is in no spec"
+        for n in sorted(fixture_functions - {"function"})
+        if n not in owner
+    ]
     for e in errors:
         print(f"check_specs: {e}", file=sys.stderr)
     if errors:
         sys.exit(1)
-    print(f"check_specs: {len(specs)} specs, {len(owner)} functions, {len(fns)} implemented, all consistent")
+    print(
+        f"check_specs: {len(specs)} specs, {len(owner)} functions, "
+        f"{len(fns)} implemented, all consistent"
+    )
 
 
 if __name__ == "__main__":
