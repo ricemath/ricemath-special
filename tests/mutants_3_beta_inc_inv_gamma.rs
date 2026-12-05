@@ -199,3 +199,14 @@ fn reflected_quantiles_stay_in_domain() {
         assert!(x <= 1.0 && x > 0.0, "a={a} x={x}");
     }
 }
+
+// Given sqrt(x) CDFs with subnormal dyadic roots, inversion must not stop at a normal clamp.
+#[test]
+fn square_root_cdf_subnormal_roots() {
+    let p = libm::ldexp(1.0, -530);
+    let root = libm::ldexp(1.0, -1060);
+    assert!((beta_inc_inv(0.5, 1.0, p).unwrap() - root).abs() <= f64::from_bits(1));
+    let p = libm::ldexpf(1.0, -70);
+    let root = libm::ldexpf(1.0, -140);
+    assert!((beta_inc_inv(0.5, 1.0, p).unwrap() - root).abs() <= f32::from_bits(1));
+}
