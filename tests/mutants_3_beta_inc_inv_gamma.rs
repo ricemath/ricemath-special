@@ -37,6 +37,8 @@ fn reflected_subnormal_gamma_recurrence() {
     for x in [-170.5_f64, -171.5, -172.5, -173.5, -172.25, -172.75] {
         let g = gamma(x).unwrap();
         let previous = gamma(x + 1.0).unwrap();
+        let from_log = libm::exp(ln_gamma(x).unwrap()) * gamma_sign(x).unwrap();
+        assert!((g - from_log).abs() <= 2048.0 * f64::EPSILON * g.abs() + f64::from_bits(1));
         assert_eq!(gamma_sign(x).unwrap(), if g < 0.0 { -1.0 } else { 1.0 });
         assert!(
             (x * g - previous).abs()
@@ -47,6 +49,8 @@ fn reflected_subnormal_gamma_recurrence() {
     for x in [-36.5_f32, -37.5, -36.25, -36.75] {
         let g = gamma(x).unwrap();
         let previous = gamma(x + 1.0).unwrap();
+        let from_log = libm::expf(ln_gamma(x).unwrap()) * gamma_sign(x).unwrap();
+        assert!((g - from_log).abs() <= 128.0 * f32::EPSILON * g.abs() + f32::from_bits(1));
         assert!(
             (x * g - previous).abs()
                 <= 128.0 * f32::EPSILON * previous.abs() + x.abs() * f32::from_bits(1),
