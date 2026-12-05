@@ -88,17 +88,92 @@ fn uniform_subnormal_quantiles() {
     }
 }
 
-#[test]
-fn inspect_polynomial_bits() {
-    for (a, b) in [(2.0, 1.0), (1.0, 2.0), (2.0, 2.0), (0.5, 1.0)] {
-        let mut exact64 = Vec::new();
-        let mut exact32 = Vec::new();
-        for n in 1..32 {
-            let x = f64::from(n) / 32.0;
-            let (p, root) = if a == 0.5 { (x, x*x) } else if b == 1.0 { (x*x, x) } else if a == 1.0 { (x*(2.0-x), x) } else { (x*x*(3.0-2.0*x), x) };
-            if beta_inc_inv(a,b,p).unwrap().to_bits() == root.to_bits() { exact64.push(n); }
-            if beta_inc_inv(f32::from_f64(a),f32::from_f64(b),f32::from_f64(p)).unwrap().to_bits() == f32::from_f64(root).to_bits() { exact32.push(n); }
-        }
-        println!("a={a} b={b} f64={exact64:?} f32={exact32:?}");
+fn exact_polynomial_roots<T: Float>(a: f64, b: f64, numerators: &[i32]) {
+    for &n in numerators {
+        let x = f64::from(n) / 32.0;
+        // These CDFs are polynomials (or sqrt(x)); all displayed arithmetic is exact.
+        let (p, root) = if a == 0.5 {
+            (x, x * x)
+        } else if b == 1.0 {
+            (x * x, x)
+        } else if a == 1.0 {
+            (x * (2.0 - x), x)
+        } else {
+            (x * x * (3.0 - 2.0 * x), x)
+        };
+        let result = beta_inc_inv(T::from_f64(a), T::from_f64(b), T::from_f64(p)).unwrap();
+        assert_eq!(
+            result.to_f64().to_bits(),
+            root.to_bits(),
+            "a={a} b={b} n={n}"
+        );
     }
+}
+
+// Given exact polynomial CDF probabilities, inversion returns correctly rounded dyadic roots.
+#[test]
+fn polynomial_quantile_bits_f64() {
+    exact_polynomial_roots::<f64>(
+        2.0,
+        1.0,
+        &[
+            1, 2, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25,
+            26, 27, 28, 29, 30, 31,
+        ],
+    );
+    exact_polynomial_roots::<f64>(
+        1.0,
+        2.0,
+        &[
+            2, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29,
+            30, 31,
+        ],
+    );
+    exact_polynomial_roots::<f64>(
+        2.0,
+        2.0,
+        &[
+            2, 3, 7, 9, 11, 12, 14, 18, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31,
+        ],
+    );
+    exact_polynomial_roots::<f64>(
+        0.5,
+        1.0,
+        &[1, 6, 12, 13, 15, 17, 18, 20, 21, 23, 24, 27, 28, 29, 30, 31],
+    );
+}
+
+// Given the same exact CDFs in f32, inversion preserves the specified root bits.
+#[test]
+fn polynomial_quantile_bits_f32() {
+    exact_polynomial_roots::<f32>(
+        2.0,
+        1.0,
+        &[
+            1, 2, 3, 4, 5, 6, 8, 9, 10, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 24, 26, 27, 28,
+            29, 30, 31,
+        ],
+    );
+    exact_polynomial_roots::<f32>(
+        1.0,
+        2.0,
+        &[
+            2, 4, 5, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28,
+            29, 30, 31,
+        ],
+    );
+    exact_polynomial_roots::<f32>(
+        2.0,
+        2.0,
+        &[
+            2, 3, 7, 9, 14, 17, 18, 20, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31,
+        ],
+    );
+    exact_polynomial_roots::<f32>(
+        0.5,
+        1.0,
+        &[
+            1, 2, 3, 4, 5, 6, 8, 10, 12, 13, 16, 17, 20, 22, 26, 27, 29, 30, 31,
+        ],
+    );
 }
