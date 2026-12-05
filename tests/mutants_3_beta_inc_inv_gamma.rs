@@ -186,3 +186,16 @@ fn log_gamma_zero_bits() {
     assert_eq!(ln_gamma(1.0_f32).unwrap().to_bits(), (-0.0_f32).to_bits());
     assert_eq!(ln_gamma(2.0_f32).unwrap().to_bits(), 0.0_f32.to_bits());
 }
+
+// Given reflected roots near one, quantiles must remain in the probability interval.
+#[test]
+fn reflected_quantiles_stay_in_domain() {
+    for a in [1e12_f64, 1e14, 1e16] {
+        let x = beta_inc_inv(a, 1.0, 0.5).unwrap();
+        assert!(x <= 1.0 && x > 0.0, "a={a} x={x}");
+    }
+    for a in [1e6_f32, 1e7, 1e8] {
+        let x = beta_inc_inv(a, 1.0, 0.5).unwrap();
+        assert!(x <= 1.0 && x > 0.0, "a={a} x={x}");
+    }
+}
