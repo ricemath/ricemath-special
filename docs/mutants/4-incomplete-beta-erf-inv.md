@@ -1,0 +1,56 @@
+Previously not caught: 35; killed: pending validation; equivalent: pending validation.
+
+The locations below use the production line numbers from the work packet; production code is unchanged.
+The regression tests are in `tests/mutants_4_incomplete_beta_erf_inv.rs` and the test module of
+`src/incomplete_beta.rs`; earlier inverse regressions remain in `tests/mutants_1_erf_inv.rs`.
+
+## Equivalent mutations
+
+| Location | Mutation | Code fact establishing equivalence |
+|---|---|---|
+| `erf_inv.rs:108`, `newton_solve` | `>` → `>=` | A zero residual returns before the sign comparison, so equality cannot reach it. |
+| `erf_inv.rs:153`, `solve_erfc` | `*` → `+` | Both `2+s+1` and `2*s+1` exceed the initial `s`; the first negative residual replaces the upper bracket by `s`. |
+| `erf_inv.rs:153`, `solve_erfc` | `+` → `*` | Both `2*s*1` and `2*s+1` exceed the initial positive `s`; the first negative residual replaces the upper bracket by `s`. |
+| `erf_inv.rs:190`, `erf_inv` | `||` → `&&` | The positive endpoint reaches `erfc_inv(0)` and the negative endpoint reflects to it, preserving the same infinite-inverse error. |
+| `erf_inv.rs:190`, `erf_inv` | delete unary `-` | The omitted negative-endpoint check is recovered by reflection to the positive endpoint, returning the identical error. |
+| `erf_inv.rs:196`, `erf_inv` | `<` → `<=` | Both signed zeros return before the sign branch. |
+| `erf_inv.rs:247`, `erfc_inv` | `>` → `==` | The median already returned, and for `q>1` the subsequent `erf_inv(1-q)` uses the same reflection and exact complementary subtraction to reach the same solver. |
+| `erf_inv.rs:247`, `erfc_inv` | `>` → `>=` | The only added case is the median, which already returned positive zero. |
+| `erf_inv.rs:271`, `normal_quantile` | `||` → `&&` | Zero reaches `erfc_inv(0)` and one reaches `erf_inv(1)`, both returning the identical infinite-inverse error. |
+| `incomplete_beta.rs:242`, `f_coordinate` | `>` → `>=` | At either signed zero the ratio is zero and the additional log fallback evaluates `exp(-infinity)` to the same positive zero coordinate. |
+| `polygamma.rs:94`, `digamma_core` | `<` → `<=` | The public caller rejects both signed zeros as poles before entering the core. |
+| `polygamma.rs:157`, `trigamma_core` | `<` → `<=` | The public caller rejects both signed zeros as poles before entering the core. |
+| `polygamma.rs:222`, `polygamma` | `<` → `<=` | The pole check returns before either signed zero reaches the domain comparison. |
+
+The erfc bracket argument uses `q<1/2`, hence `s=sqrt(-ln(q))>sqrt(ln(2))`;
+its first scaled residual is `erfcx(s)-q*exp(s*s)<0`, with a wide margin from zero.
+After that first update, both the bracket and all following solver samples agree.
+
+## Timeout audit
+
+Neither summation `while` loop has an explicit iteration limit; integer overflow in a debug build
+is not an iteration-limit contract. The finite eight-term asymptotic loops follow the shifts and
+cannot stop a shift that does not terminate. The inverse Newton solver separately has 100 steps.
+
+| Location | Historical TIMEOUT mutation | Iteration limit and termination consequence |
+|---|---|---|
+| `polygamma.rs:231`, `polygamma` | `+` → `*` | No cap: the initial zero step keeps `x*steps` at zero; tiny `x` can keep the mutated condition true through counter overflow. |
+| `polygamma.rs:231`, `polygamma` | `+` → `-` | No cap: increasing steps decreases the left side, so a true condition does not approach the target. |
+| `polygamma.rs:231`, `polygamma` | `<` → `>` | No cap: starting above the target makes every increment increase the already excessive left side. |
+| `polygamma.rs:234`, `polygamma` | `+=` → `*=` | No cap: multiplying the initial zero counter leaves it zero forever when a shift is required. |
+| `polygamma.rs:234`, `polygamma` | `+=` → `-=` | No cap: the first decrement underflows the counter, panicking in checked builds or wrapping in unchecked builds. |
+| `polygamma.rs:290`, `zeta_sum` | `+` → `-` | No cap: the decreasing coordinate does not approach the upper threshold, and a NaN term does not satisfy either early-return condition. |
+| `polygamma.rs:294`, `zeta_sum` | `||` → `&&` | No cap: overflowing sums and zero terms can no longer return separately, removing the only early exits for very large shifts. |
+| `polygamma.rs:297`, `zeta_sum` | `+=` → `*=` | No cap: the counter stays zero, so ordinary finite nonzero terms keep the shift running indefinitely. |
+
+## Existing behavior exposed
+
+At `incomplete_beta.rs:189-193`, the positive degree `f64::from_bits(1)` is halved to zero.
+At `t=sqrt(df)` the current branch reports `InvalidInput` for the internal beta argument `a`;
+the inclusive-switch mutant reports `b` instead. The regression records this observable argument
+identity. The distribution accepts positive degrees, so reporting an internal zero shape for a
+valid degree is an existing underflow limitation; this tests-only row does not change it.
+
+## Validation
+
+Validation results are recorded after the focused mutation check and project gate finish.
