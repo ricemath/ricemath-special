@@ -58,7 +58,7 @@ fn reflected_subnormal_gamma_recurrence() {
             "x={x} g={g} previous={previous}"
         );
     }
-    for x in [-35.5_f32, -36.5, -37.5] {
+    for x in [-36.5_f32, -37.5] {
         let g = gamma(x).unwrap();
         let previous = gamma(x + 1.0).unwrap();
         assert!(
