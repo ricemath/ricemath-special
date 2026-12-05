@@ -2,14 +2,6 @@
 
 use std::process::Command;
 
-fn baseline_has_no_exemptions(baseline: &str) -> bool {
-    baseline
-        .lines()
-        .map(|line| line.split('#').next().unwrap_or_default().trim())
-        .filter(|line| !line.is_empty())
-        .eq(["extend = \"ruff.toml\"", "[lint.extend-per-file-ignores]"])
-}
-
 fn python(script: &str) {
     let output = Command::new("python3")
         .args(["-I", "-c", script])
@@ -26,31 +18,51 @@ fn python(script: &str) {
 
 #[test]
 fn given_gate_checkers_when_linted_then_no_baseline_exemptions_are_needed() {
-    // The gate runs Ruff and checks its exact baseline. Cargo tests also run in
-    // cross-target environments without that host tool, so check the baseline
-    // contract here without launching a platform-specific lint executable.
-    assert!(baseline_has_no_exemptions(include_str!(
-        "../tools/lint/ruff-baseline.toml"
-    )));
+    // Check the production configuration contract without launching host Ruff.
+    python(
+        r"
+import pathlib
+import runpy
+from unittest.mock import patch
+check = runpy.run_path('tools/lint/check_lints.py')['check_configuration']
+errors = []
+with patch('subprocess.run', side_effect=AssertionError('must not launch Ruff')):
+    check(lambda path: pathlib.Path(path).read_text(encoding='utf-8'),
+          lambda path, message: errors.append((path, message)))
+assert not errors, errors
+",
+    );
 }
 
 #[test]
 fn given_lint_baseline_when_exemptions_are_added_then_regression_rejects_them() {
-    let baseline = include_str!("../tools/lint/ruff-baseline.toml");
-    for exemption in [
-        "\"tools/check_specs.py\" = [\"ALL\"]",
-        "\"tools/check_fixtures.py\" = [\"D103\"]",
-        "\"tools/*.py\" = [\"ALL\"]",
-        "\n[lint]\nignore = [\"ALL\"]",
-    ] {
-        assert!(
-            !baseline_has_no_exemptions(&format!("{baseline}\n{exemption}\n")),
-            "accepted exemption: {exemption}"
-        );
-    }
-    assert!(baseline_has_no_exemptions(&format!(
-        "# baseline\n{baseline}\n# no exemptions\n"
-    )));
+    python(
+        r#"
+import pathlib
+import runpy
+from unittest.mock import patch
+check = runpy.run_path("tools/lint/check_lints.py")["check_configuration"]
+where = "tools/lint/ruff-baseline.toml"
+baseline = pathlib.Path(where).read_text(encoding="utf-8")
+for addition in (
+    '"tools/check_specs.py" = ["ALL"]',
+    '"tools/check_fixtures.py" = ["D103"]',
+    '"tools/*.py" = ["ALL"]',
+    '\n[lint]\nignore = ["ALL"]',
+):
+    errors = []
+    def read(path):
+        return baseline + "\n" + addition if path == where else pathlib.Path(path).read_text()
+    with patch("subprocess.run", side_effect=AssertionError("must not launch Ruff")):
+        check(read, lambda path, message: errors.append((path, message)))
+    assert errors == [(where, "configuration differs from lint standard v1")], errors
+errors = []
+check(lambda path: "# baseline\n" + baseline + "\n# no exemptions\n"
+      if path == where else pathlib.Path(path).read_text(),
+      lambda path, message: errors.append((path, message)))
+assert not errors, errors
+"#,
+    );
 }
 
 #[test]
