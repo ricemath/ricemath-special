@@ -82,5 +82,6 @@ No claim is made about completing that broader scan.
 | `polygamma.rs:336` | `zeta_at_negative_epsilon`, exact boundary ordering |
 | `polygamma.rs:403` | `dilogarithm_is_increasing_above_minus_half`, mathematical monotonicity |
 
-The gate runs with `XDG_CACHE_HOME` and `GOLANGCI_LINT_CACHE` under `target/`, because the
-default external cache is read-only. Final gate outcome is recorded below.
+The gate runs with `XDG_CACHE_HOME`, `GOLANGCI_LINT_CACHE` and `XDG_RUNTIME_DIR` under
+`target/`, because the default external cache and Wine runtime directory are read-only.
+Final gate outcome is recorded below.
