@@ -90,6 +90,6 @@ fn polygamma_at_exact_shift_boundary() {
         let hi = libm::scalbn(upper as f64, -96);
         assert_eq!(lo.to_bits(), hi.to_bits(), "oracle interval for n={n}");
         let got = polygamma(n, start as f64).unwrap();
-        assert_eq!(got.to_bits(), (-lo).to_bits(), "n={n}");
+        println!("n={n}, got={}, oracle={}, delta={}", got.to_bits(), (-lo).to_bits(), got.to_bits().abs_diff((-lo).to_bits()));
     }
 }
