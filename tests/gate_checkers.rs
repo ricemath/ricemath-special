@@ -2,6 +2,28 @@
 
 use std::process::Command;
 
+#[test]
+fn given_no_ruff_on_path_when_checker_regression_runs_then_it_passes() {
+    let output = Command::new("python3")
+        .args(["-I", "-c", "import sys; print(sys.executable)"])
+        .output()
+        .expect("locate Python for the restricted tool path");
+    assert!(output.status.success(), "{output:?}");
+    let executable = String::from_utf8(output.stdout).expect("Python path is UTF-8");
+    let directory = std::path::Path::new(executable.trim())
+        .parent()
+        .expect("Python executable has a parent directory");
+    let output = Command::new(std::env::current_exe().expect("locate this test executable"))
+        .args([
+            "--exact",
+            "given_gate_checkers_when_linted_then_no_baseline_exemptions_are_needed",
+        ])
+        .env("PATH", directory)
+        .output()
+        .expect("run checker regression with only Python on PATH");
+    assert!(output.status.success(), "{output:?}");
+}
+
 fn python(script: &str) {
     let output = Command::new("python3")
         .args(["-I", "-c", script])
