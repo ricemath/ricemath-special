@@ -203,6 +203,18 @@ mod tests {
         }
     }
 
+    #[test]
+    fn inspect_reflected_bits() {
+        for b in [1.0_f64, 2.0] {
+            for n in 1..32 {
+                let x = f64::from(n) / 32.0;
+                let p = if b.to_bits() == 1.0_f64.to_bits() { 1.0 - x * x } else { 1.0 - x * x * (3.0 - 2.0 * x) };
+                let got = solve_coordinate(2.0, b, p, true).unwrap();
+                if got.to_bits() == x.to_bits() { std::println!("b={b} n={n}"); }
+            }
+        }
+    }
+
     // Given the complement of the quadratic CDF, reflected Newton steps recover dyadic roots.
     #[test]
     fn reflected_quadratic_coordinates() {
