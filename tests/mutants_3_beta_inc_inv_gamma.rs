@@ -87,3 +87,18 @@ fn uniform_subnormal_quantiles() {
         );
     }
 }
+
+#[test]
+fn inspect_polynomial_bits() {
+    for (a, b) in [(2.0, 1.0), (1.0, 2.0), (2.0, 2.0), (0.5, 1.0)] {
+        let mut exact64 = Vec::new();
+        let mut exact32 = Vec::new();
+        for n in 1..32 {
+            let x = f64::from(n) / 32.0;
+            let (p, root) = if a == 0.5 { (x, x*x) } else if b == 1.0 { (x*x, x) } else if a == 1.0 { (x*(2.0-x), x) } else { (x*x*(3.0-2.0*x), x) };
+            if beta_inc_inv(a,b,p).unwrap().to_bits() == root.to_bits() { exact64.push(n); }
+            if beta_inc_inv(f32::from_f64(a),f32::from_f64(b),f32::from_f64(p)).unwrap().to_bits() == f32::from_f64(root).to_bits() { exact32.push(n); }
+        }
+        println!("a={a} b={b} f64={exact64:?} f32={exact32:?}");
+    }
+}
