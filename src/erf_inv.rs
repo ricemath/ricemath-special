@@ -322,7 +322,7 @@ pub fn ln_normal_quantile<T: Float>(ln_p: T) -> Result<T, Error> {
     // Split the square root to avoid overflowing -2 ln_p.
     let s = (-ln_p).sqrt();
     newton_solve(
-        -T::TWO * s / T::ONE,
+        -T::TWO * s - T::ONE,
         T::ZERO,
         -T::TWO.sqrt() * s,
         true,
