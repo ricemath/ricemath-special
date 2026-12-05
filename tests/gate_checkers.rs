@@ -35,7 +35,7 @@ fn given_gate_checkers_when_linted_then_no_baseline_exemptions_are_needed() {
 #[test]
 fn given_fixture_headers_and_counts_when_checked_then_diagnostics_preserve_order() {
     python(
-        r#"
+        r"
 import runpy
 check = runpy.run_path('tools/check_fixtures.py')['check_fixture']
 errors = []
@@ -52,14 +52,14 @@ assert errors == [
     'probe: first line is not the generator header',
     'probe: 1 data rows, MANIFEST says 2',
 ], errors
-"#,
+",
     );
 }
 
 #[test]
 fn given_spec_citations_and_routes_when_checked_then_each_failure_is_reported() {
     python(
-        r#"
+        r"
 import pathlib
 import runpy
 check = runpy.run_path('tools/check_specs.py')['check_validation']
@@ -79,7 +79,7 @@ for route in ('O', 'X', 'P'):
     text += f'  - route: {route}\n    test: tests/probe.rs\n'
 assert check(text, where, errors) == ['tests/probe.rs'] * 3
 assert not errors, errors
-"#,
+",
     );
 }
 
