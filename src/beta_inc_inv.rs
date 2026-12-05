@@ -183,6 +183,20 @@ mod tests {
         assert_eq!(y.to_bits(), f32::EPSILON.to_bits());
     }
 
+    #[test]
+    fn inspect_exact_uniform_roots() {
+        for n in 1..32 {
+            let p = f64::from(n) / 32.0;
+            for reflected in [false, true] {
+                let expected = if reflected { 1.0 - p } else { p };
+                let x = solve_coordinate(1.0, 1.0, p, reflected).unwrap();
+                if x.to_bits() == expected.to_bits() {
+                    std::println!("exact {n}/32 reflected={reflected}");
+                }
+            }
+        }
+    }
+
     // Given either coordinate of a uniform CDF, when solved, then the exact dyadic root is recovered.
     #[test]
     fn uniform_coordinates() {
