@@ -2,26 +2,12 @@
 
 use std::process::Command;
 
-#[test]
-fn given_no_ruff_on_path_when_checker_regression_runs_then_it_passes() {
-    let output = Command::new("python3")
-        .args(["-I", "-c", "import sys; print(sys.executable)"])
-        .output()
-        .expect("locate Python for the restricted tool path");
-    assert!(output.status.success(), "{output:?}");
-    let executable = String::from_utf8(output.stdout).expect("Python path is UTF-8");
-    let directory = std::path::Path::new(executable.trim())
-        .parent()
-        .expect("Python executable has a parent directory");
-    let output = Command::new(std::env::current_exe().expect("locate this test executable"))
-        .args([
-            "--exact",
-            "given_gate_checkers_when_linted_then_no_baseline_exemptions_are_needed",
-        ])
-        .env("PATH", directory)
-        .output()
-        .expect("run checker regression with only Python on PATH");
-    assert!(output.status.success(), "{output:?}");
+fn baseline_has_no_exemptions(baseline: &str) -> bool {
+    baseline
+        .lines()
+        .map(|line| line.split('#').next().unwrap_or_default().trim())
+        .filter(|line| !line.is_empty())
+        .eq(["extend = \"ruff.toml\"", "[lint.extend-per-file-ignores]"])
 }
 
 fn python(script: &str) {
@@ -40,18 +26,31 @@ fn python(script: &str) {
 
 #[test]
 fn given_gate_checkers_when_linted_then_no_baseline_exemptions_are_needed() {
-    let output = Command::new("ruff")
-        .args([
-            "check",
-            "--config",
-            "tools/lint/ruff.toml",
-            "tools/check_specs.py",
-            "tools/check_fixtures.py",
-        ])
-        .current_dir(env!("CARGO_MANIFEST_DIR"))
-        .output()
-        .expect("run checker lint regression");
-    assert!(output.status.success(), "{output:?}");
+    // The gate runs Ruff and checks its exact baseline. Cargo tests also run in
+    // cross-target environments without that host tool, so check the baseline
+    // contract here without launching a platform-specific lint executable.
+    assert!(baseline_has_no_exemptions(include_str!(
+        "../tools/lint/ruff-baseline.toml"
+    )));
+}
+
+#[test]
+fn given_lint_baseline_when_exemptions_are_added_then_regression_rejects_them() {
+    let baseline = include_str!("../tools/lint/ruff-baseline.toml");
+    for exemption in [
+        "\"tools/check_specs.py\" = [\"ALL\"]",
+        "\"tools/check_fixtures.py\" = [\"D103\"]",
+        "\"tools/*.py\" = [\"ALL\"]",
+        "\n[lint]\nignore = [\"ALL\"]",
+    ] {
+        assert!(
+            !baseline_has_no_exemptions(&format!("{baseline}\n{exemption}\n")),
+            "accepted exemption: {exemption}"
+        );
+    }
+    assert!(baseline_has_no_exemptions(&format!(
+        "# baseline\n{baseline}\n# no exemptions\n"
+    )));
 }
 
 #[test]
