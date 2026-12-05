@@ -1,0 +1,59 @@
+//! Exact distributions and recurrence checks for inverse-beta and gamma mutations.
+use ricemath_special::{beta_inc_inv, gamma, gamma_sign, ln_gamma, Float};
+
+// Given exact uniform and polynomial CDFs, when inverted, then their dyadic roots agree.
+#[test]
+fn polynomial_quantiles_at_dyadic_roots() {
+    for x in [0.125_f64, 0.25, 0.5, 0.75, 0.875] {
+        for (a, b, p) in [
+            (1.0, 1.0, x),
+            (2.0, 1.0, x * x),
+            (1.0, 2.0, x * (2.0 - x)),
+            (2.0, 2.0, x * x * (3.0 - 2.0 * x)),
+        ] {
+            let actual = beta_inc_inv(a, b, p).unwrap();
+            assert!((actual - x).abs() <= 8.0 * f64::EPSILON * x,
+                "a={a} b={b} p={p}: {actual} != {x}");
+            let actual = beta_inc_inv(f32::from_f64(a), f32::from_f64(b), f32::from_f64(p)).unwrap();
+            assert!((f64::from(actual) - x).abs() <= 8.0 * f64::from(f32::EPSILON) * x);
+        }
+    }
+}
+
+// Given endpoint probabilities including signed zero, when inverted, then bits are preserved.
+#[test]
+fn endpoint_bits() {
+    for p in [-0.0_f64, 0.0, 1.0] {
+        assert_eq!(beta_inc_inv(2.0, 3.0, p).unwrap().to_bits(), p.to_bits());
+    }
+    for p in [-0.0_f32, 0.0, 1.0] {
+        assert_eq!(beta_inc_inv(2.0, 3.0, p).unwrap().to_bits(), p.to_bits());
+    }
+}
+
+// Given subnormal positive inputs, when taking log gamma, then -ln(x) is finite and accurate.
+#[test]
+fn log_gamma_of_subnormal_inputs() {
+    for x in [f64::from_bits(1), f64::MIN_POSITIVE * 0.5] {
+        assert!((ln_gamma(x).unwrap() + libm::log(x)).abs() <= f64::EPSILON * libm::log(x).abs());
+    }
+    for x in [f32::from_bits(1), f32::MIN_POSITIVE * 0.5] {
+        assert!((ln_gamma(x).unwrap() + libm::logf(x)).abs() <= f32::EPSILON * libm::logf(x).abs());
+    }
+}
+
+// Given negative half-integers whose gamma is subnormal, recurrence still fixes its sign and magnitude.
+#[test]
+fn reflected_subnormal_gamma_recurrence() {
+    for x in [-170.5_f64, -171.5, -172.5, -173.5] {
+        let g = gamma(x).unwrap();
+        let previous = gamma(x + 1.0).unwrap();
+        assert_eq!(gamma_sign(x).unwrap(), if g < 0.0 { -1.0 } else { 1.0 });
+        assert!((x * g - previous).abs() <= 2048.0 * f64::EPSILON * previous.abs() + x.abs() * f64::from_bits(1), "x={x} g={g} previous={previous}");
+    }
+    for x in [-35.5_f32, -36.5, -37.5] {
+        let g = gamma(x).unwrap();
+        let previous = gamma(x + 1.0).unwrap();
+        assert!((x * g - previous).abs() <= 128.0 * f32::EPSILON * previous.abs() + x.abs() * f32::from_bits(1), "x={x} g={g} previous={previous}");
+    }
+}
