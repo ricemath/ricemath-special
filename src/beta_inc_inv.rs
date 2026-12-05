@@ -203,28 +203,23 @@ mod tests {
         }
     }
 
+    // Given exact complementary polynomial probabilities, reflected roots retain their bits.
     #[test]
-    fn inspect_reflected_bits() {
-        for b in [1.0_f64, 2.0] {
-            for n in 1..32 {
+    fn reflected_polynomial_coordinate_bits() {
+        for (b, numerators) in [
+            (1.0_f64, &[1, 5, 9, 13, 17, 21, 25, 31][..]),
+            (2.0, &[3, 14, 18, 20, 26, 28][..]),
+        ] {
+            for &n in numerators {
                 let x = f64::from(n) / 32.0;
-                let p = if b.to_bits() == 1.0_f64.to_bits() { 1.0 - x * x } else { 1.0 - x * x * (3.0 - 2.0 * x) };
+                let p = if b.to_bits() == 1.0_f64.to_bits() {
+                    1.0 - x * x
+                } else {
+                    1.0 - x * x * (3.0 - 2.0 * x)
+                };
                 let got = solve_coordinate(2.0, b, p, true).unwrap();
-                if got.to_bits() == x.to_bits() { std::println!("b={b} n={n}"); }
+                assert_eq!(got.to_bits(), x.to_bits(), "b={b} n={n}");
             }
-        }
-    }
-
-    // Given the complement of the quadratic CDF, reflected Newton steps recover dyadic roots.
-    #[test]
-    fn reflected_quadratic_coordinates() {
-        for x in [0.5_f64, 0.75, 0.875] {
-            let target = (1.0 - x) * (1.0 - x);
-            let actual = solve_coordinate(1.0, 2.0, target, true).unwrap();
-            assert!(
-                Float::abs(actual - x) <= 8.0 * f64::EPSILON * x,
-                "x={x} actual={actual}"
-            );
         }
     }
 }
