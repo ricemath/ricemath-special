@@ -15,6 +15,14 @@ fn endpoint_bits() {
 // Given subnormal positive inputs, when taking log gamma, then -ln(x) is finite and accurate.
 #[test]
 fn log_gamma_of_subnormal_inputs() {
+    assert_eq!(
+        ln_gamma(f64::EPSILON).unwrap().to_bits(),
+        (-libm::log(f64::EPSILON)).to_bits()
+    );
+    assert_eq!(
+        ln_gamma(f32::EPSILON).unwrap().to_bits(),
+        (-libm::logf(f32::EPSILON)).to_bits()
+    );
     for x in [f64::from_bits(1), f64::MIN_POSITIVE * 0.5] {
         assert!((ln_gamma(x).unwrap() + libm::log(x)).abs() <= f64::EPSILON * libm::log(x).abs());
     }
