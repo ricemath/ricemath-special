@@ -34,3 +34,29 @@ fn dilogarithm_at_minus_one() {
     let got = dilog(-1.0_f64).unwrap();
     assert!((got - expected).abs() <= 2.0 * f64::EPSILON);
 }
+
+// Given independent oracle rows, when evaluated, then recurrence and summation retain ulp accuracy.
+#[test]
+fn polygamma_and_zeta_oracle_rounding() {
+    for line in include_str!("data/polygamma_n.tsv").lines() {
+        let row: Vec<_> = line.split_whitespace().collect();
+        if row.first() != Some(&"polygamma") || row[7] != "-" {
+            continue;
+        }
+        let n = row[1].parse().unwrap();
+        let x: f64 = row[2].parse().unwrap();
+        let expected: f64 = row[3].parse().unwrap();
+        let got = polygamma(n, x).unwrap();
+        assert!(got.to_bits().abs_diff(expected.to_bits()) <= 4, "n={n}, x={x}: {got} vs {expected}");
+    }
+    for line in include_str!("data/zeta.tsv").lines() {
+        let row: Vec<_> = line.split_whitespace().collect();
+        if row.first() != Some(&"zeta") || row[3] != "-" {
+            continue;
+        }
+        let s: f64 = row[1].parse().unwrap();
+        let expected: f64 = row[4].parse().unwrap();
+        let got = ricemath_special::polygamma::zeta(s).unwrap();
+        assert!(got.to_bits().abs_diff(expected.to_bits()) <= 8, "s={s}: {got} vs {expected}");
+    }
+}
