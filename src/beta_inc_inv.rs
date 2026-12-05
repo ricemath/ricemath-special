@@ -147,3 +147,61 @@ fn solve_coordinate<T: Float>(a: T, b: T, target: T, reflected: bool) -> Result<
         reason: "the inverse incomplete beta root solver exceeded 300 steps",
     })
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{solve, solve_coordinate};
+
+    // Given an exact upper-tail boundary, solving retains the exactly representable complement.
+    #[test]
+    fn uniform_upper_boundary_bits() {
+        let p = 1.0_f64 - f64::EPSILON;
+        let (x, y) = solve(1.0, 1.0, p).unwrap();
+        assert_eq!(x.to_bits(), p.to_bits());
+        assert_eq!(y.to_bits(), f64::EPSILON.to_bits());
+        let p = 1.0_f32 - f32::EPSILON;
+        let (x, y) = solve(1.0, 1.0, p).unwrap();
+        assert_eq!(x.to_bits(), p.to_bits());
+        assert_eq!(y.to_bits(), f32::EPSILON.to_bits());
+    }
+
+    // Given exactly representable uniform roots, both coordinate paths preserve their bits.
+    #[test]
+    fn exact_uniform_coordinate_bits() {
+        for n in [
+            1, 2, 5, 6, 7, 8, 9, 10, 12, 13, 14, 15, 16, 17, 18, 19, 20, 22, 23, 24, 25, 26, 27,
+            30, 31,
+        ] {
+            let p = f64::from(n) / 32.0;
+            for reflected in [false, true] {
+                let expected = if reflected { 1.0 - p } else { p };
+                let x = solve_coordinate(1.0, 1.0, p, reflected).unwrap();
+                assert_eq!(
+                    x.to_bits(),
+                    expected.to_bits(),
+                    "n={n} reflected={reflected}"
+                );
+            }
+        }
+    }
+
+    // Given exact complementary polynomial probabilities, reflected roots retain their bits.
+    #[test]
+    fn reflected_polynomial_coordinate_bits() {
+        for (b, numerators) in [
+            (1.0_f64, &[1, 5, 9, 13, 17, 21, 25, 31][..]),
+            (2.0, &[3, 14, 18, 20, 26, 28][..]),
+        ] {
+            for &n in numerators {
+                let x = f64::from(n) / 32.0;
+                let p = if b.to_bits() == 1.0_f64.to_bits() {
+                    1.0 - x * x
+                } else {
+                    1.0 - x * x * (3.0 - 2.0 * x)
+                };
+                let got = solve_coordinate(2.0, b, p, true).unwrap();
+                assert_eq!(got.to_bits(), x.to_bits(), "b={b} n={n}");
+            }
+        }
+    }
+}
