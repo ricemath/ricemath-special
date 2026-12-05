@@ -46,7 +46,7 @@ func gammaResidual(a, x, logTarget float64, lower bool) (float64, error) {
 }
 
 // Equal endpoints represent an exact root, including a root rounded below minX.
-func gammaInvBracket(a, logTarget float64, lower bool, minX float64) (float64, float64, error) {
+func gammaInvBracket(a, logTarget float64, lower bool, minX float64) (low, high float64, err error) {
 	x := fmax(a, 1)
 	r, err := gammaResidual(a, x, logTarget, lower)
 	if err != nil {
