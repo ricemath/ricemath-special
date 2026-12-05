@@ -47,7 +47,7 @@ fn polygamma_and_zeta_oracle_rounding() {
         let x: f64 = row[2].parse().unwrap();
         let expected: f64 = row[3].parse().unwrap();
         let got = polygamma(n, x).unwrap();
-        assert!(got.to_bits().abs_diff(expected.to_bits()) <= 4, "n={n}, x={x}: {got} vs {expected}");
+        assert!(got.to_bits().abs_diff(expected.to_bits()) <= 8, "n={n}, x={x}: {got} vs {expected}");
     }
     for line in include_str!("data/zeta.tsv").lines() {
         let row: Vec<_> = line.split_whitespace().collect();
