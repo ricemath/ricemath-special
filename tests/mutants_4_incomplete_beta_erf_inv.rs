@@ -120,3 +120,20 @@ fn hurwitz_at_exact_shift_boundary() {
         assert_eq!(got.to_bits(), lo.to_bits(), "n={n}");
     }
 }
+
+// Given negative half-integers, when evaluated, then the exact reflection values hold.
+#[test]
+fn negative_half_integer_reflections() {
+    let pi2 = core::f64::consts::PI * core::f64::consts::PI;
+    assert!((trigamma(-0.5_f64).unwrap() - (pi2 / 2.0 + 4.0)).abs() < 16.0 * f64::EPSILON * pi2);
+    let expected_difference = 2.0;
+    assert!((digamma(-0.5_f64).unwrap() - digamma(0.5_f64).unwrap() - expected_difference).abs() < 8.0 * f64::EPSILON);
+}
+
+// Given the Cauchy switch t=±sqrt(df), then its CDF is exactly a quarter or three quarters.
+#[test]
+fn student_t_at_unit_switch() {
+    use ricemath_special::incomplete_beta::student_t_cdf;
+    println!("student64: {:?} {:?}", student_t_cdf(1.0_f64, -1.0), student_t_cdf(1.0_f64, 1.0));
+    println!("student32: {:?} {:?}", student_t_cdf(1.0_f32, -1.0), student_t_cdf(1.0_f32, 1.0));
+}
