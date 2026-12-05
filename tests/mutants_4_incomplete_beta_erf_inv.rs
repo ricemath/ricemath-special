@@ -181,17 +181,3 @@ fn distribution_limits_and_polygamma_domain() {
     let pi2 = core::f64::consts::PI * core::f64::consts::PI;
     assert!((trigamma(0.5_f64).unwrap() - pi2 / 2.0).abs() < 8.0 * f64::EPSILON * pi2);
 }
-
-#[test]
-fn dilog_diagnostic() {
- let mut sum=0_i128;
- for n in 1_u32..=100 {
-  let denominator=(1_u128<<n)*u128::from(n*n);
-  let term=i128::try_from((1_u128<<120)/denominator).unwrap();
-  sum+= if n%2==0 {term} else {-term};
- }
- let lo=libm::scalbn((sum-200).to_string().parse::<f64>().unwrap(),-120);
- let hi=libm::scalbn((sum+200).to_string().parse::<f64>().unwrap(),-120);
- assert_eq!(lo.to_bits(),hi.to_bits());
- let got=dilog(-0.5_f64).unwrap();println!("dilog: got={}, oracle={}, diff={}",got.to_bits(),lo.to_bits(),got.to_bits().abs_diff(lo.to_bits()));
-}
