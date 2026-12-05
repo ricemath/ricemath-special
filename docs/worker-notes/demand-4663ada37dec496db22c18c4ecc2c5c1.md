@@ -19,3 +19,5 @@ Go cross builds and 778 Perl tests passed. MATLAB replay reports 8055 rows and z
 Second gate passed through Excel replay and Windows cross-build/lints, then Wine failed on read-only /run/user/1000. Redirecting XDG_RUNTIME_DIR to a writable temporary directory and rerunning gate.
 Third unchanged gate run uses writable cache and runtime directories; Rust, Go, and Perl checks passed again, and MATLAB/Excel/XLL checks are next.
 Third gate passed MATLAB and Excel replay again and is finishing XLL analysis and Wine execution with the temporary runtime directory.
+Wine ignores the runtime override and still requires read-only /run/user/1000/wine. All source checks, cross-builds, and other replays passed; only the XLL UDF harness under Wine cannot run in this sandbox.
+Finished: assigned lint fixes and parser edge-case tests are written; 12 Ruff baseline pairs removed, numeric baseline unchanged because neither target had entries. No fixture, API, or arithmetic changes; GATE GREEN remains unverified solely because Wine cannot create its server directory.
