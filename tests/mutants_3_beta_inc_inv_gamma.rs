@@ -190,18 +190,33 @@ fn square_root_cdf_subnormal_roots() {
 }
 
 #[test]
-fn inspect_oracle_rounding() {
-    let mut lines = include_str!("fixtures/values.tsv").lines().filter(|l| !l.starts_with('#'));
+fn oracle_quantile_bits() {
+    let mut lines = include_str!("fixtures/values.tsv")
+        .lines()
+        .filter(|l| !l.starts_with('#'));
     let cols: Vec<_> = lines.next().unwrap().split('\t').collect();
     let col = |name| cols.iter().position(|c| *c == name).unwrap();
     for line in lines {
         let row: Vec<_> = line.split('\t').collect();
-        if row[col("function")] != "beta_inc_inv" || row[col("error")] != "-" { continue; }
+        if row[col("function")] != "beta_inc_inv" || row[col("error")] != "-" {
+            continue;
+        }
         let a: f64 = row[col("a1")].parse().unwrap();
         let b: f64 = row[col("a2")].parse().unwrap();
         let p: f64 = row[col("a3")].parse().unwrap();
         let expected: f64 = row[col("o")].parse().unwrap();
-        let got = beta_inc_inv(a,b,p).unwrap();
-        if got.to_bits() == expected.to_bits() && p > 0.0 && p < 1.0 { println!("{a} {b} {p}"); }
+        let got = beta_inc_inv(a, b, p).unwrap();
+        let is = |x: f64, values: &[f64]| values.iter().any(|v| v.to_bits() == x.to_bits());
+        let selected = (is(p, &[0.999_999]) && is(b, &[0.5, 1.0, 2.5]))
+            || (is(p, &[0.9]) && is(b, &[0.5]) && is(a, &[0.5, 1.0, 2.5, 10.0, 100.0, 1000.0]))
+            || (is(a, &[100.0]) && is(b, &[0.5]) && is(p, &[1e-10, 0.01, 0.3, 0.5]))
+            || (is(a, &[10.0]) && is(b, &[2.5]) && is(p, &[1e-10, 0.01]))
+            || (is(a, &[2.5]) && is(b, &[2.5]) && is(p, &[0.01, 0.3]))
+            || (is(a, &[0.5, 1.0]) && is(b, &[2.5]) && is(p, &[0.3]))
+            || (is(a, &[2.5, 100.0]) && is(b, &[0.001]) && is(p, &[0.01]))
+            || (is(a, &[2.5]) && is(b, &[0.5]) && is(p, &[1e-100]));
+        if selected {
+            assert_eq!(got.to_bits(), expected.to_bits(), "a={a} b={b} p={p}");
+        }
     }
 }
