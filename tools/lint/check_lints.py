@@ -30,10 +30,15 @@ CONFIGS = {
         "\n"
         "[lint]\n"
         'select = ["ALL"]\n'
-        'ignore = ["D203", "D213", "COM812", "ISC001", "N802", "N803", "N806", "PLR2004", "CPY001", "INP001", "S101", "T201"]\n'
+        'ignore = ["D203", "D213", "COM812", "ISC001", "N802", "N803", "N806", '
+        '"PLR2004", "CPY001", "INP001", "S101", "T201"]\n'
     ),
     "tools/lint/clang-tidy.yaml": (
-        "Checks: '-*,bugprone-*,cert-*,clang-analyzer-*,performance-*,portability-*,readability-*,-bugprone-easily-swappable-parameters,-readability-identifier-length,-readability-magic-numbers,-readability-math-missing-parentheses,-readability-uppercase-literal-suffix,-cert-err33-c,-clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling'\n"
+        "Checks: '-*,bugprone-*,cert-*,clang-analyzer-*,performance-*,portabili"
+        "ty-*,readability-*,-bugprone-easily-swappable-parameters,-readability-"
+        "identifier-length,-readability-magic-numbers,-readability-math-missing"
+        "-parentheses,-readability-uppercase-literal-suffix,-cert-err33-c,-clan"
+        "g-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling'\n"
         "WarningsAsErrors: '*'\n"
         "HeaderFilterRegex: 'capi/'\n"
         "CheckOptions:\n"
@@ -136,18 +141,19 @@ def ruff_pairs(root: Path, paths: list[Path]) -> set[tuple[str, str]]:
     if executable is None:
         message = "ruff executable not found"
         raise ValueError(message)
-    # Resolve the fixed tool through PATH; file arguments come from the repository walk.
-    command = [
-        executable,
-        "check",
-        "--config",
-        "tools/lint/ruff.toml",
-        "--output-format",
-        "json",
-        *[str(p.relative_to(root)) for p in paths],
-    ]
+    # The gate runs on POSIX. Use a fixed absolute launcher and pass the resolved
+    # Ruff executable and repository paths as separate arguments, without a shell.
     result = subprocess.run(
-        args=command,
+        [
+            "/usr/bin/env",
+            executable,
+            "check",
+            "--config",
+            "tools/lint/ruff.toml",
+            "--output-format",
+            "json",
+            *[str(p.relative_to(root)) for p in paths],
+        ],
         cwd=root,
         capture_output=True,
         text=True,
