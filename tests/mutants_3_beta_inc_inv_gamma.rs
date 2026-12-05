@@ -68,3 +68,22 @@ fn reflected_subnormal_gamma_recurrence() {
         );
     }
 }
+
+// Given a uniform CDF at subnormal probabilities, inversion must retain the tiny coordinate.
+#[test]
+fn uniform_subnormal_quantiles() {
+    for p in [f64::from_bits(1), f64::from_bits(16), f64::MIN_POSITIVE] {
+        let x = beta_inc_inv(1.0, 1.0, p).unwrap();
+        assert!(
+            (x - p).abs() <= 8.0 * f64::EPSILON * p + f64::from_bits(1),
+            "p={p} x={x}"
+        );
+    }
+    for p in [f32::from_bits(1), f32::from_bits(16), f32::MIN_POSITIVE] {
+        let x = beta_inc_inv(1.0, 1.0, p).unwrap();
+        assert!(
+            (x - p).abs() <= 8.0 * f32::EPSILON * p + f32::from_bits(1),
+            "p={p} x={x}"
+        );
+    }
+}
