@@ -26,10 +26,6 @@ Unresolved survivors are not claimed equivalent:
 | Location | Mutation | Remaining issue |
 |---|---|---|
 | `beta_inc_inv.rs:109:32` | `*` to `/` | Changes the initial floor; the bracket solver can still recover the tested roots. |
-| `beta_inc_inv.rs:111:46` | `-` to `+` | Changes the reflected initial tail, with no demonstrated output counterexample. |
-| `beta_inc_inv.rs:111:46` | `-` to `/` | Changes the reflected initial tail, with no demonstrated output counterexample. |
-| `beta_inc_inv.rs:130:39` | `+` to `*` | Changes a reflected Newton trial while bracket fallback still converges in the tested cases. |
-| `beta_inc_inv.rs:130:39` | `+` to `-` | Changes a reflected Newton trial while bracket fallback still converges in the tested cases. |
 | `beta_inc_inv.rs:134:52` | `>` to `>=` | Acceptance at the lower bracket endpoint lacks an independent counterexample or equality proof. |
 | `beta_inc_inv.rs:134:67` | `<` to `<=` | Acceptance at the upper bracket endpoint lacks an independent counterexample or equality proof. |
 | `beta_inc_inv.rs:136:22` | `>` to `==` | Changes geometric versus arithmetic bisection selection; output bit equivalence is unproved. |
@@ -39,9 +35,8 @@ Unresolved survivors are not claimed equivalent:
 
 The broad scan was interrupted after disk-quota failures made later builds
 unviable; such failures are not counted as kills. Focused replays use only the
-unit tests and this row's integration test. The original inverse-beta survivor
-replay confirmed all eleven open entries; the full requested scan remains
-incomplete.
+unit tests and this row's integration test. A later reflected-polynomial bit test killed both initial-tail mutations
+and both reflected Newton mutations; seven inverse-beta entries remain open.
 
 The timeout mutation `gamma.rs:91`, `shift`, changes subtraction to division.
 There is no unbounded loop: the float-to-`u32` conversion saturates at `u32::MAX`,
