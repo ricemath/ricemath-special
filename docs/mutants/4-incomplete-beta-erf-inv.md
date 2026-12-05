@@ -1,4 +1,4 @@
-Previously not caught: 35; killed: 22; equivalent: 13.
+Previously not caught: 35; killed: 23; equivalent: 12.
 
 The locations below use the production line numbers from the work packet; production code is unchanged.
 The regression tests are in `tests/mutants_4_incomplete_beta_erf_inv.rs` and the test module of
@@ -17,7 +17,6 @@ The regression tests are in `tests/mutants_4_incomplete_beta_erf_inv.rs` and the
 | `erf_inv.rs:247`, `erfc_inv` | `>` → `==` | The median already returned, and for `q>1` the subsequent `erf_inv(1-q)` uses the same reflection and exact complementary subtraction to reach the same solver. |
 | `erf_inv.rs:247`, `erfc_inv` | `>` → `>=` | The only added case is the median, which already returned positive zero. |
 | `erf_inv.rs:271`, `normal_quantile` | `||` → `&&` | Zero reaches `erfc_inv(0)` and one reaches `erf_inv(1)`, both returning the identical infinite-inverse error. |
-| `incomplete_beta.rs:242`, `f_coordinate` | `>` → `>=` | At either signed zero the ratio is zero and the additional log fallback evaluates `exp(-infinity)` to the same positive zero coordinate. |
 | `polygamma.rs:94`, `digamma_core` | `<` → `<=` | The public caller rejects both signed zeros as poles before entering the core. |
 | `polygamma.rs:157`, `trigamma_core` | `<` → `<=` | The public caller rejects both signed zeros as poles before entering the core. |
 | `polygamma.rs:222`, `polygamma` | `<` → `<=` | The pole check returns before either signed zero reaches the domain comparison. |
@@ -62,7 +61,7 @@ code is unchanged.
 The final focused cargo-mutants 27.1.0 run tested all 76 mutations generated at the historical
 sites: **59 caught, 13 missed, 2 unviable, 2 timeouts** in 83 seconds. Every missed mutation is
 in the equivalent table above; the two observed timeouts are the subtraction mutations at
-lines 231 and 290. Restricting this result to the original list gives **22 caught, 13 equivalent**.
+lines 231 and 290. Restricting this result to the original list gives **23 caught, 12 equivalent**.
 
 The focused run used the three requested source filters, a regex selecting the historical
 lines, `-j 2 --jobserver-tasks 2 --timeout 5`, and cargo arguments `--lib`,
@@ -76,7 +75,7 @@ No claim is made about completing that broader scan.
 |---|---|
 | `erf_inv.rs:325`, both arithmetic mutations | `logarithmic_bracket_rounding`, independent large-tail square-root bound |
 | `incomplete_beta.rs:187` | `student_t_at_subnormal_switch`, exact internal argument identity |
-| `incomplete_beta.rs:237,242,243,245`, excluding the equivalent zero comparison | `ordinary_coordinates_and_swap_boundary`, `recover_intermediate_underflow` |
+| `incomplete_beta.rs:237,242,243,245`, including the signed-zero comparison | `ordinary_coordinates_and_swap_boundary`, `recover_intermediate_underflow` |
 | `polygamma.rs:94,157`, equality mutations | `reflection_oracle_bits`, existing independently generated fixture values |
 | `polygamma.rs:230,231` | `polygamma_at_exact_shift_boundary`, bounded integer power sum |
 | `polygamma.rs:290` | `hurwitz_at_exact_shift_boundary`, bounded integer power sum |
