@@ -190,6 +190,15 @@ fn log_gamma_zero_bits() {
 // Given reflected roots near one, quantiles must remain in the probability interval.
 #[test]
 fn reflected_quantiles_stay_in_domain() {
+    // -ln(2)/a lies between the rounding midpoints of this predecessor of one.
+    assert_eq!(
+        beta_inc_inv(1e16_f64, 1.0, 0.5).unwrap().to_bits(),
+        (1.0 - f64::EPSILON * 0.5).to_bits()
+    );
+    assert_eq!(
+        beta_inc_inv(1e7_f32, 1.0, 0.5).unwrap().to_bits(),
+        (1.0 - f32::EPSILON * 0.5).to_bits()
+    );
     for a in [1e12_f64, 1e14, 1e16] {
         let x = beta_inc_inv(a, 1.0, 0.5).unwrap();
         assert!(x <= 1.0 && x > 0.0, "a={a} x={x}");
