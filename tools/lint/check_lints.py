@@ -137,22 +137,24 @@ def exceptions(text: str, *, rust: bool = False) -> int:
 
 def ruff_pairs(root: Path, paths: list[Path]) -> set[tuple[str, str]]:
     """Read Ruff diagnostics without executing project Python modules."""
-    executable = shutil.which("ruff")
-    if executable is None:
-        message = "ruff executable not found"
-        raise ValueError(message)
-    # The gate runs on POSIX. Use a fixed absolute launcher and pass the resolved
-    # Ruff executable and repository paths as separate arguments, without a shell.
+    # The POSIX gate uses a fixed command without a shell. Match the repository
+    # walk's Python extension and directory exclusions, ignoring VCS ignore rules.
     result = subprocess.run(
         [
             "/usr/bin/env",
-            executable,
+            "ruff",
             "check",
             "--config",
             "tools/lint/ruff.toml",
             "--output-format",
             "json",
-            *[str(p.relative_to(root)) for p in paths],
+            "--no-respect-gitignore",
+            "--config",
+            'include = ["*.py"]',
+            "--exclude",
+            "target,.git,node_modules,__pycache__",
+            "tools",
+            "tests",
         ],
         cwd=root,
         capture_output=True,
@@ -162,9 +164,11 @@ def ruff_pairs(root: Path, paths: list[Path]) -> set[tuple[str, str]]:
     if result.returncode not in (0, 1):
         message = f"ruff failed: {result.stderr.strip()}"
         raise ValueError(message)
+    selected = set(paths)
     return {
         (Path(d["filename"]).relative_to(root).as_posix(), d["code"])
         for d in json.loads(result.stdout)
+        if Path(d["filename"]) in selected
     }
 
 
