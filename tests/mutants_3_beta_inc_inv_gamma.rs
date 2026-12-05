@@ -177,3 +177,12 @@ fn polynomial_quantile_bits_f32() {
         ],
     );
 }
+
+// Given the zeros of log gamma, the near-one and near-two series retain exact zero bits.
+#[test]
+fn log_gamma_zero_bits() {
+    assert_eq!(ln_gamma(1.0_f64).unwrap().to_bits(), (-0.0_f64).to_bits());
+    assert_eq!(ln_gamma(2.0_f64).unwrap().to_bits(), 0.0_f64.to_bits());
+    assert_eq!(ln_gamma(1.0_f32).unwrap().to_bits(), (-0.0_f32).to_bits());
+    assert_eq!(ln_gamma(2.0_f32).unwrap().to_bits(), 0.0_f32.to_bits());
+}
