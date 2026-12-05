@@ -39,10 +39,11 @@ Unresolved survivors are not claimed equivalent:
 | `beta_inc_inv.rs:136:29` | `*` to `+` | Changes bisection selection while the tested brackets still converge. |
 | `beta_inc_inv.rs:136:29` | `*` to `/` | Changes bisection selection while the tested brackets still converge. |
 
-The broad scan was interrupted after disk-quota failures made later builds
-unviable; such failures are not counted as kills. Focused replays use only the
-unit tests and this row's integration test. A later reflected-polynomial bit test killed both initial-tail mutations
-and both reflected Newton mutations; seven inverse-beta entries remain open.
+The completed focused audit tested all 287 mutants: 246 caught, 18 missed and
+23 unviable. One extra survivor, `gamma.rs:102:30`, `+` to `*`, changes the
+fallback argument of `ln_gamma_1p`; the added Gamma(3/2) unit check kills it.
+The full-suite survivor replay failed its unmutated baseline on disk quota in
+the lint regression test, so no full-suite mutation result is claimed.
 
 The timeout mutation `gamma.rs:91`, `shift`, changes subtraction to division.
 There is no unbounded loop: the float-to-`u32` conversion saturates at `u32::MAX`,
