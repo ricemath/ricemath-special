@@ -69,3 +69,27 @@ fn polygamma_and_zeta_oracle_rounding() {
         );
     }
 }
+
+// Given integer power sums bounded with integer arithmetic, when evaluated at the shift
+// boundary, then polygamma agrees with the uniquely rounded independent sum.
+#[test]
+fn polygamma_at_exact_shift_boundary() {
+    for (n, end) in [(6_u32, 100_000_u128), (8, 8192), (10, 2048), (12, 512)] {
+        let start = u128::from(10 + n);
+        let factorial: u128 = (1..=u128::from(n)).product();
+        let numerator = factorial << 96;
+        let mut lower = 0_u128;
+        for k in start..end {
+            lower += numerator / k.pow(n + 1);
+        }
+        // Each integer division loses less than one scaled unit; the remaining
+        // decreasing positive series is bounded above by its integral from end-1.
+        let tail_denominator = u128::from(n) * (end - 1).pow(n);
+        let upper = lower + (end - start) + numerator.div_ceil(tail_denominator);
+        let lo = libm::scalbn(lower as f64, -96);
+        let hi = libm::scalbn(upper as f64, -96);
+        assert_eq!(lo.to_bits(), hi.to_bits(), "oracle interval for n={n}");
+        let got = polygamma(n, start as f64).unwrap();
+        assert_eq!(got.to_bits(), (-lo).to_bits(), "n={n}");
+    }
+}
