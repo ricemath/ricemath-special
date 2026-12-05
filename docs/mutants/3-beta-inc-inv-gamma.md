@@ -1,4 +1,10 @@
-38 previously missed; killed count pending final mutation run; equivalent count pending final mutation run.
+38 previously missed; 21 killed by this row; 10 equivalent; 7 unresolved.
+
+The killed inverse-beta locations are 79, 92, 99, 106, 111 (both), 112
+(all five), 129 and 130 (both); exact endpoint, coordinate and polynomial bits
+cover these. The seven killed gamma changes are 138 (all four), 153 (`==`),
+156 and 159; subnormal log values, reflection/log identities and oracle rows
+near two cover these.
 
 Production code is unchanged. The integration tests use exact polynomial CDFs,
 uniform quantiles, signed endpoint bits, and the gamma recurrence. Private tests
@@ -49,3 +55,9 @@ An existing production defect was observed at `gamma.rs:135-136`:
 `gamma(-34.5_f32)` returns negative zero because `gamma_core(35.5_f32)`
 overflows in the direct reflection denominator, although the negative gamma
 value is representable. This tests-only row does not change that code.
+
+Validation: default and no_std focused tests and clippy pass. Full gate attempts
+passed every stage through XLL static checks but failed in the Wine harness:
+`wineserver` cannot create its server directory below read-only `/run/user/1000`.
+Cache, temporary and runtime environment overrides did not resolve this; no
+`GATE GREEN` is claimed.
