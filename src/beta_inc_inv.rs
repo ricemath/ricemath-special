@@ -203,6 +203,16 @@ mod tests {
         }
     }
 
+    // Given the complement of the quadratic CDF, reflected Newton steps recover dyadic roots.
+    #[test]
+    fn reflected_quadratic_coordinates() {
+        for x in [0.125_f64, 0.25, 0.5, 0.75, 0.875] {
+            let target = (1.0 - x) * (1.0 - x);
+            let actual = solve_coordinate(1.0, 2.0, target, true).unwrap();
+            assert_eq!(actual.to_bits(), x.to_bits(), "x={x}");
+        }
+    }
+
     // Given either coordinate of a uniform CDF, when solved, then the exact dyadic root is recovered.
     #[test]
     fn uniform_coordinates() {
