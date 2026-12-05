@@ -147,3 +147,24 @@ fn solve_coordinate<T: Float>(a: T, b: T, target: T, reflected: bool) -> Result<
         reason: "the inverse incomplete beta root solver exceeded 300 steps",
     })
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{solve, solve_coordinate};
+    use crate::float::Float;
+
+    // Given either coordinate of a uniform CDF, when solved, then the exact dyadic root is recovered.
+    #[test]
+    fn uniform_coordinates() {
+        for p in [0.125_f64, 0.25, 0.5, 0.75, 0.875] {
+            for reflected in [false, true] {
+                let expected = if reflected { 1.0 - p } else { p };
+                let x = solve_coordinate(1.0, 1.0, p, reflected).unwrap();
+                assert!((x - expected).abs() <= 4.0 * f64::EPSILON * expected);
+            }
+            let (x, y) = solve(1.0, 1.0, p).unwrap();
+            assert!((x - p).abs() <= 4.0 * f64::EPSILON * p);
+            assert!((y - (1.0 - p)).abs() <= 4.0 * f64::EPSILON);
+        }
+    }
+}
