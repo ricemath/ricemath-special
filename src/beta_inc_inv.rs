@@ -170,6 +170,19 @@ mod tests {
         }
     }
 
+    // Given an exact upper-tail boundary, solving retains the exactly representable complement.
+    #[test]
+    fn uniform_upper_boundary_bits() {
+        let p = 1.0_f64 - f64::EPSILON;
+        let (x, y) = solve(1.0, 1.0, p).unwrap();
+        assert_eq!(x.to_bits(), p.to_bits());
+        assert_eq!(y.to_bits(), f64::EPSILON.to_bits());
+        let p = 1.0_f32 - f32::EPSILON;
+        let (x, y) = solve(1.0, 1.0, p).unwrap();
+        assert_eq!(x.to_bits(), p.to_bits());
+        assert_eq!(y.to_bits(), f32::EPSILON.to_bits());
+    }
+
     // Given either coordinate of a uniform CDF, when solved, then the exact dyadic root is recovered.
     #[test]
     fn uniform_coordinates() {
