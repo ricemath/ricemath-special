@@ -84,4 +84,8 @@ No claim is made about completing that broader scan.
 
 The gate runs with `XDG_CACHE_HOME`, `GOLANGCI_LINT_CACHE` and `XDG_RUNTIME_DIR` under
 `target/`, because the default external cache and Wine runtime directory are read-only.
-Final gate outcome is recorded below.
+The full gate passed all stages through XLL cross-build and lint, then exited 1 at
+`XLL: UDF harness under wine`: `wineserver` could not create its socket directory under
+`/run/user/1000/wine` because that path is read-only. The installed Wine ignores the runtime
+override; a direct harness retry has the same failure. The gate did **not** print `GATE GREEN`.
+This tests-only row does not modify the gate or external runtime permissions.
