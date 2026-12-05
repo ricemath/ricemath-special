@@ -1,4 +1,4 @@
-Previously not caught: 35; killed: pending validation; equivalent: pending validation.
+Previously not caught: 35; killed: 22; equivalent: 13.
 
 The locations below use the production line numbers from the work packet; production code is unchanged.
 The regression tests are in `tests/mutants_4_incomplete_beta_erf_inv.rs` and the test module of
@@ -50,6 +50,12 @@ At `t=sqrt(df)` the current branch reports `InvalidInput` for the internal beta 
 the inclusive-switch mutant reports `b` instead. The regression records this observable argument
 identity. The distribution accepts positive degrees, so reporting an internal zero shape for a
 valid degree is an existing underflow limitation; this tests-only row does not change it.
+
+At `erf_inv.rs:338`, the logarithmic-quantile slope subtracts large nearly equal logarithms.
+For `ln_p = f64::from_bits(14_105_064_158_347_380_729)`, the existing result differs from
+`-sqrt(-2*ln_p)` by over seven trillion ulps, although the logarithmic Mills correction is
+less than one root ulp at this magnitude. This is an existing accuracy defect; production
+code is unchanged.
 
 ## Validation
 
