@@ -143,15 +143,3 @@ fn student_t_at_subnormal_switch() {
         Err(Error::InvalidInput { name: "a", .. })
     ));
 }
-
-#[test]
-fn reflection_diagnostic() {
- for line in include_str!("fixtures/values.tsv").lines() {
-  let r: Vec<_> = line.split_whitespace().collect();
-  if r.len()!=12 || !["digamma","trigamma"].contains(&r[0]) || r[4]!="-" { continue; }
-  let x:f64=r[1].parse().unwrap(); if !(-40.0..0.0).contains(&x) {continue;}
-  let expected:f64=r[5].parse().unwrap();
-  let got=if r[0]=="digamma" {digamma(x)} else {trigamma(x)}.unwrap();
-  println!("{} {} {}",r[0],x,got.to_bits().abs_diff(expected.to_bits()));
- }
-}
