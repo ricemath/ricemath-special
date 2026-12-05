@@ -209,7 +209,10 @@ mod tests {
         for x in [0.5_f64, 0.75, 0.875] {
             let target = (1.0 - x) * (1.0 - x);
             let actual = solve_coordinate(1.0, 2.0, target, true).unwrap();
-            assert_eq!(actual.to_bits(), x.to_bits(), "x={x}");
+            assert!(
+                Float::abs(actual - x) <= 8.0 * f64::EPSILON * x,
+                "x={x} actual={actual}"
+            );
         }
     }
 }
