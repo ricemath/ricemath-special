@@ -6,4 +6,5 @@ Checker now has no Ruff findings; standalone C parser passes v1 gcc with -fanaly
 Removed all 12 checker Ruff baseline pairs. Focused parser and checker mutation tests pass; numeric baseline has no entries for either assigned file, so it stays unchanged.
 Fixed Ruff CLI compatibility: include is a configuration override, not a check flag. Rechecking exact baseline pairs and Rust integration test.
 Checker self-test now passes with 19 unchanged numeric exceptions; full project gate is running. Earlier focused Rust run caught the now-fixed unsupported Ruff flag.
-Compared all embedded lint configuration constants with base: identical. Gate has passed fixture hashes, Clippy, lint checker/self-test, and reached language checks.
+Gate validates the embedded lint configurations and passed fixture hashes, Clippy, and checker/self-test. Historical AST comparison was inconclusive because captured historical source was truncated.
+Portable parser test passes native gcc and Windows cross-gcc with v1 warnings and -fanalyzer; focused Rust lint_standard test passed in 1.78 seconds.
