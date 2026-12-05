@@ -332,6 +332,12 @@ mod tests {
         let euler = 0.577_215_664_901_532_9;
         let pi2_12 = 0.822_467_033_424_113_2;
         assert!(close(v, a * (-euler + pi2_12 * a), 4.0));
+        // Gamma(3/2) = sqrt(pi)/2 also exercises the series helper's fallback.
+        assert!(close(
+            ln_gamma_1p(0.5_f64),
+            libm::log(0.5 * libm::sqrt(core::f64::consts::PI)),
+            32.0
+        ));
         assert_eq!(ln_gamma_1p(0.0_f64), 0.0);
         assert!(close(ln_gamma_1p(1.0_f64) + 1.0, 1.0, 2.0)); // ln Gamma(2) = 0
     }
