@@ -92,11 +92,11 @@ fn exact_polynomial_roots<T: Float>(a: f64, b: f64, numerators: &[i32]) {
     for &n in numerators {
         let x = f64::from(n) / 32.0;
         // These CDFs are polynomials (or sqrt(x)); all displayed arithmetic is exact.
-        let (p, root) = if a == 0.5 {
+        let (p, root) = if a.to_bits() == 0.5_f64.to_bits() {
             (x, x * x)
-        } else if b == 1.0 {
+        } else if b.to_bits() == 1.0_f64.to_bits() {
             (x * x, x)
-        } else if a == 1.0 {
+        } else if a.to_bits() == 1.0_f64.to_bits() {
             (x * (2.0 - x), x)
         } else {
             (x * x * (3.0 - 2.0 * x), x)
