@@ -181,3 +181,19 @@ fn distribution_limits_and_polygamma_domain() {
     let pi2 = core::f64::consts::PI * core::f64::consts::PI;
     assert!((trigamma(0.5_f64).unwrap() - pi2 / 2.0).abs() < 8.0 * f64::EPSILON * pi2);
 }
+
+#[test]
+fn tail_diagnostic() {
+ println!("dilog {:?} {:?} {:?}",dilog(f64::from_bits((-0.5_f64).to_bits()+1)),dilog(-0.5_f64),dilog(f64::from_bits((-0.5_f64).to_bits()-1)));
+ let mut state=1_u64;
+ for exponent in [48,52,56,60,64,72,80,88,96,104] {
+  for index in 0..2000 {
+   state=state.wrapping_mul(6364136223846793005).wrapping_add(1);
+   let mantissa=state>>12;
+   let p=-libm::scalbn(f64::from_bits(1.0_f64.to_bits()+mantissa),exponent);
+   let expected=-libm::sqrt(-2.0*p);
+   let got=ricemath_special::erf_inv::ln_normal_quantile(p).unwrap();
+   println!("{exponent} {index} {} {} {}",p.to_bits(),got.to_bits(),expected.to_bits());
+  }
+ }
+}
