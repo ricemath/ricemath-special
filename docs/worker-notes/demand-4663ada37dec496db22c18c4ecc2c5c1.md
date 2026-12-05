@@ -2,9 +2,11 @@ Will clear the listed Python and C lint findings while preserving behavior and a
 Will inspect the repository plan, provenance, lint configuration, and focused replay checks.
 Will shrink only the relevant lint baselines and run focused checks followed by tools/gate.sh.
 Reproduced 31 Ruff diagnostics and standalone C compile errors; split checker validation and removed its baseline pairs.
-Checker now has no Ruff findings; standalone C parser passes v1 gcc with -fanalyzer and edge-case checks. Running checker mutation coverage next.
-Removed all 12 checker Ruff baseline pairs. Focused parser and checker mutation tests pass; numeric baseline has no entries for either assigned file, so it stays unchanged.
+Initial checker refactor left S603 and long-string diagnostics; standalone C parser passes v1 gcc with -fanalyzer and edge-case checks. Continuing checker fixes.
+Removed all 12 checker Ruff baseline pairs. The next focused run exposed an unsupported Ruff CLI flag; numeric baseline has no entries for either assigned file, so it stays unchanged.
 Fixed Ruff CLI compatibility: include is a configuration override, not a check flag. Rechecking exact baseline pairs and Rust integration test.
 Checker self-test now passes with 19 unchanged numeric exceptions; full project gate is running. Earlier focused Rust run caught the now-fixed unsupported Ruff flag.
 Gate validates the embedded lint configurations and passed fixture hashes, Clippy, and checker/self-test. Historical AST comparison was inconclusive because captured historical source was truncated.
 Portable parser test passes native gcc and Windows cross-gcc with v1 warnings and -fanalyzer; focused Rust lint_standard test passed in 1.78 seconds.
+Gate passed Rust standard/no_std tests, C replay, all 8055 JavaScript replay rows with equal bits, and 66 Python package tests. API and fixture files are outside the cumulative diff.
+Final source review confirms only the two assigned sources, the checker Ruff baseline entry, and required notes changed. No arithmetic or library API implementation changed.
