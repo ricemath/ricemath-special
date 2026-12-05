@@ -181,16 +181,3 @@ fn distribution_limits_and_polygamma_domain() {
     let pi2 = core::f64::consts::PI * core::f64::consts::PI;
     assert!((trigamma(0.5_f64).unwrap() - pi2 / 2.0).abs() < 8.0 * f64::EPSILON * pi2);
 }
-
-#[test]
-fn logarithmic_diagnostic() {
- for exponent in [32,36,40,44,48,52] {
-  let base=libm::scalbn(1.0,exponent);
-  for offset in (1..1_000_000_u64).step_by(271) {
-   let expected=-f64::from_bits(base.to_bits()+offset);
-   let p=-(expected*expected)*0.5;
-   let got=ricemath_special::erf_inv::ln_normal_quantile(p).unwrap();
-   println!("{exponent} {offset} {} {}",got.to_bits(),expected.to_bits());
-  }
- }
-}
