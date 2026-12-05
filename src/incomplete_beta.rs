@@ -282,10 +282,10 @@ mod mutation_tests {
     #[test]
     fn ordinary_coordinates_and_swap_boundary() {
         for (d1, d2, x, z, swap) in [
-            (2.0_f64, 2.0, 0.5, 1.0 / 3.0, false),
+            (2.0_f64, 2.0, 0.5, 1.0_f64 / 3.0, false),
             (2.0, 2.0, 1.0, 0.5, false),
             (2.0, 2.0, 2.0, 1.0 / 3.0, true),
-            (f64::MAX, f64::MAX, 0.5, 1.0 / 3.0, false),
+            (f64::MAX, f64::MAX, 0.5, 1.0_f64 / 3.0, false),
             (f64::MAX, f64::MAX, 2.0, 1.0 / 3.0, true),
         ] {
             let (a, b, coordinate, reflected) = f_coordinate(d1, d2, x).unwrap();
