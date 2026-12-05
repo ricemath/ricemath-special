@@ -14,3 +14,4 @@ Full gate stopped at Go staticcheck because its default cache is read-only. Reru
 Second gate run repeats passing Rust and language replay checks with writable caches; waiting for Go and remaining bindings. No source changes since the focused checks passed.
 - 2026-12-05T12:53:46Z launcher: no commit for 60 s; 393 s elapsed. Files changed so far: docs/worker-notes/demand-4663ada37dec496db22c18c4ecc2c5c1.md, excel-xll/tests/replay.c, tools/lint/check_lints.py, tools/lint/ruff-baseline.toml.
 Writable caches resolved the gate failure: Go static analysis reports 0 issues, race tests pass, and cross-build checks are running.
+Go cross-platform builds are still running; no new failure output. Remaining gate checks are the language bindings and Windows XLL replay.
