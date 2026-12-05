@@ -1,4 +1,4 @@
-"""Gate check of the fixtures (standard library only): python3 -I tools/check_fixtures.py
+"""Gate check of the fixtures (standard library only): python3 -I tools/check_fixtures.py.
 
 tests/fixtures/MANIFEST lists the sha256 of each fixture file, of the generated method constants
 (src/generated/consts.rs) and of the generator sources (tools/oracle/formulas.py,
@@ -16,12 +16,27 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FIX = ROOT / "tests" / "fixtures"
 GENERATED = ROOT / "src" / "generated"
-NEEDED = ["src/generated/consts.rs", "tools/oracle/formulas.py", "tools/oracle/mirror.py",
-          "tools/oracle/gen_fixtures.py"]
+NEEDED = [
+    "src/generated/consts.rs",
+    "tools/oracle/formulas.py",
+    "tools/oracle/mirror.py",
+    "tools/oracle/gen_fixtures.py",
+]
 HEADER = "# generator: tools/oracle/gen_fixtures.py "
 
 
-def main():
+def check_fixture(data: bytes, rows: str, rel: str, errors: list[str]) -> None:
+    """Check the generator header and the recorded data row count."""
+    text = data.decode("utf-8").splitlines()
+    if not text or not text[0].startswith(HEADER):
+        errors.append(f"{rel}: first line is not the generator header")
+    body = [t for t in text if not t.startswith("#")]
+    if len(body) - 1 != int(rows):
+        errors.append(f"{rel}: {len(body) - 1} data rows, MANIFEST says {rows}")
+
+
+def main() -> None:
+    """Verify manifest digests, row counts, and complete file coverage."""
     errors, listed = [], set()
     lines = (FIX / "MANIFEST").read_text(encoding="utf-8").splitlines()
     for line in lines:
@@ -37,18 +52,17 @@ def main():
         if hashlib.sha256(data).hexdigest() != digest:
             errors.append(f"{rel}: sha256 differs from MANIFEST (hand edit, or generator not run)")
         if path.parent == FIX:
-            text = data.decode("utf-8").splitlines()
-            if not text or not text[0].startswith(HEADER):
-                errors.append(f"{rel}: first line is not the generator header")
-            body = [t for t in text if not t.startswith("#")]
-            if len(body) - 1 != int(rows):
-                errors.append(f"{rel}: {len(body) - 1} data rows, MANIFEST says {rows}")
-    for path in sorted(FIX.iterdir()) + sorted(GENERATED.iterdir()):
-        if path.name != "MANIFEST" and path not in listed:
-            errors.append(f"{path.relative_to(ROOT)}: not listed in tests/fixtures/MANIFEST")
-    for rel in NEEDED:
-        if ROOT / rel not in listed:
-            errors.append(f"{rel}: must be listed in tests/fixtures/MANIFEST")
+            check_fixture(data, rows, rel, errors)
+    errors.extend(
+        f"{path.relative_to(ROOT)}: not listed in tests/fixtures/MANIFEST"
+        for path in sorted(FIX.iterdir()) + sorted(GENERATED.iterdir())
+        if path.name != "MANIFEST" and path not in listed
+    )
+    errors.extend(
+        f"{rel}: must be listed in tests/fixtures/MANIFEST"
+        for rel in NEEDED
+        if ROOT / rel not in listed
+    )
     for e in errors:
         print(f"check_fixtures: {e}", file=sys.stderr)
     if errors:
