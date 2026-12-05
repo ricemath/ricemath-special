@@ -156,7 +156,8 @@ fn reflection_oracle_bits() {
             ("digamma", "-9.5" | "-33.5") => digamma(row[1].parse::<f64>().unwrap()),
             ("trigamma", "-0.25") => trigamma(-0.25_f64),
             _ => continue,
-        }.unwrap();
+        }
+        .unwrap();
         let expected: f64 = row[5].parse().unwrap();
         assert_eq!(got.to_bits(), expected.to_bits(), "{} {}", row[0], row[1]);
     }
@@ -177,7 +178,32 @@ fn distribution_limits_and_polygamma_domain() {
     use ricemath_special::incomplete_beta::student_t_cdf;
     assert_eq!(student_t_cdf(1.0_f64, f64::MAX), Ok(1.0));
     assert_eq!(student_t_cdf(1.0_f64, -f64::MAX), Ok(0.0));
-    assert!(matches!(polygamma(2, -0.5_f64), Err(Error::InvalidInput { name: "x", .. })));
+    assert!(matches!(
+        polygamma(2, -0.5_f64),
+        Err(Error::InvalidInput { name: "x", .. })
+    ));
     let pi2 = core::f64::consts::PI * core::f64::consts::PI;
     assert!((trigamma(0.5_f64).unwrap() - pi2 / 2.0).abs() < 8.0 * f64::EPSILON * pi2);
+}
+
+// Given neighboring inputs at the dilog series boundary, then the increasing function stays ordered.
+#[test]
+fn dilogarithm_is_increasing_above_minus_half() {
+    let x = -0.5_f64;
+    let next = f64::from_bits(x.to_bits() - 1);
+    assert!(dilog(x).unwrap() <= dilog(next).unwrap());
+    assert_eq!(dilog(0.0_f64).unwrap(), 0.0);
+    assert_eq!(ricemath_special::polygamma::zeta(-2.0_f64).unwrap(), 0.0);
+}
+
+// Given huge logarithmic tails, the Mills correction is smaller than one root ulp.
+// When inverted, then the root remains within eight ulps of sqrt(-2 ln p).
+#[test]
+fn logarithmic_bracket_rounding() {
+    for bits in [14_103_476_070_529_634_957_u64, 14_103_423_330_185_365_924] {
+        let p = f64::from_bits(bits);
+        let expected = -libm::sqrt(-2.0 * p);
+        let got = ricemath_special::erf_inv::ln_normal_quantile(p).unwrap();
+        assert!(got.to_bits().abs_diff(expected.to_bits()) <= 8);
+    }
 }
