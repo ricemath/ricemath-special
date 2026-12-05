@@ -33,6 +33,10 @@ CONFIGS = {
         'ignore = ["D203", "D213", "COM812", "ISC001", "N802", "N803", "N806", '
         '"PLR2004", "CPY001", "INP001", "S101", "T201"]\n'
     ),
+    # Keep the empty baseline enforceable without launching the host Ruff binary.
+    "tools/lint/ruff-baseline.toml": (
+        'extend = "ruff.toml"\n\n[lint.extend-per-file-ignores]\n'
+    ),
     "tools/lint/clang-tidy.yaml": (
         "Checks: '-*,bugprone-*,cert-*,clang-analyzer-*,performance-*,portabili"
         "ty-*,readability-*,-bugprone-easily-swappable-parameters,-readability-"

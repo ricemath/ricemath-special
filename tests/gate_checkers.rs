@@ -37,7 +37,7 @@ assert not errors, errors
 #[test]
 fn given_lint_baseline_when_exemptions_are_added_then_regression_rejects_them() {
     python(
-        r#"
+        r##"
 import pathlib
 import runpy
 from unittest.mock import patch
@@ -61,7 +61,7 @@ check(lambda path: "# baseline\n" + baseline + "\n# no exemptions\n"
       if path == where else pathlib.Path(path).read_text(),
       lambda path, message: errors.append((path, message)))
 assert not errors, errors
-"#,
+"##,
     );
 }
 
