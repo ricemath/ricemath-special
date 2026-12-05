@@ -18,18 +18,51 @@ fn python(script: &str) {
 
 #[test]
 fn given_gate_checkers_when_linted_then_no_baseline_exemptions_are_needed() {
-    let output = Command::new("ruff")
-        .args([
-            "check",
-            "--config",
-            "tools/lint/ruff.toml",
-            "tools/check_specs.py",
-            "tools/check_fixtures.py",
-        ])
-        .current_dir(env!("CARGO_MANIFEST_DIR"))
-        .output()
-        .expect("run checker lint regression");
-    assert!(output.status.success(), "{output:?}");
+    // Check the production configuration contract without launching host Ruff.
+    python(
+        r"
+import pathlib
+import runpy
+from unittest.mock import patch
+check = runpy.run_path('tools/lint/check_lints.py')['check_configuration']
+errors = []
+with patch('subprocess.run', side_effect=AssertionError('must not launch Ruff')):
+    check(lambda path: pathlib.Path(path).read_text(encoding='utf-8'),
+          lambda path, message: errors.append((path, message)))
+assert not errors, errors
+",
+    );
+}
+
+#[test]
+fn given_lint_baseline_when_exemptions_are_added_then_regression_rejects_them() {
+    python(
+        r##"
+import pathlib
+import runpy
+from unittest.mock import patch
+check = runpy.run_path("tools/lint/check_lints.py")["check_configuration"]
+where = "tools/lint/ruff-baseline.toml"
+baseline = pathlib.Path(where).read_text(encoding="utf-8")
+for addition in (
+    '"tools/check_specs.py" = ["ALL"]',
+    '"tools/check_fixtures.py" = ["D103"]',
+    '"tools/*.py" = ["ALL"]',
+    '\n[lint]\nignore = ["ALL"]',
+):
+    errors = []
+    def read(path):
+        return baseline + "\n" + addition if path == where else pathlib.Path(path).read_text()
+    with patch("subprocess.run", side_effect=AssertionError("must not launch Ruff")):
+        check(read, lambda path, message: errors.append((path, message)))
+    assert errors == [(where, "configuration differs from lint standard v1")], errors
+errors = []
+check(lambda path: "# baseline\n" + baseline + "\n# no exemptions\n"
+      if path == where else pathlib.Path(path).read_text(),
+      lambda path, message: errors.append((path, message)))
+assert not errors, errors
+"##,
+    );
 }
 
 #[test]
