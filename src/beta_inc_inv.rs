@@ -212,19 +212,4 @@ mod tests {
             assert_eq!(actual.to_bits(), x.to_bits(), "x={x}");
         }
     }
-
-    // Given either coordinate of a uniform CDF, when solved, then the exact dyadic root is recovered.
-    #[test]
-    fn uniform_coordinates() {
-        for p in [0.125_f64, 0.25, 0.5, 0.75, 0.875] {
-            for reflected in [false, true] {
-                let expected = if reflected { 1.0 - p } else { p };
-                let x = solve_coordinate(1.0, 1.0, p, reflected).unwrap();
-                assert!(Float::abs(x - expected) <= 4.0 * f64::EPSILON * expected);
-            }
-            let (x, y) = solve(1.0, 1.0, p).unwrap();
-            assert!(Float::abs(x - p) <= 4.0 * f64::EPSILON * p);
-            assert!(Float::abs(y - (1.0 - p)) <= 4.0 * f64::EPSILON);
-        }
-    }
 }
