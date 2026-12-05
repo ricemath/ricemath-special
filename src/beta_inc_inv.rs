@@ -151,7 +151,6 @@ fn solve_coordinate<T: Float>(a: T, b: T, target: T, reflected: bool) -> Result<
 #[cfg(test)]
 mod tests {
     use super::{solve, solve_coordinate};
-    use crate::float::Float;
 
     // Given an exact upper-tail boundary, solving retains the exactly representable complement.
     #[test]
