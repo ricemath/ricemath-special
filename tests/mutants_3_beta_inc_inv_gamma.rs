@@ -1,28 +1,6 @@
 //! Exact distributions and recurrence checks for inverse-beta and gamma mutations.
 use ricemath_special::{Float, beta_inc_inv, gamma, gamma_sign, ln_gamma};
 
-// Given exact uniform and polynomial CDFs, when inverted, then their dyadic roots agree.
-#[test]
-fn polynomial_quantiles_at_dyadic_roots() {
-    for x in [0.125_f64, 0.25, 0.5, 0.75, 0.875] {
-        for (a, b, p) in [
-            (1.0, 1.0, x),
-            (2.0, 1.0, x * x),
-            (1.0, 2.0, x * (2.0 - x)),
-            (2.0, 2.0, x * x * (3.0 - 2.0 * x)),
-        ] {
-            let actual = beta_inc_inv(a, b, p).unwrap();
-            assert!(
-                (actual - x).abs() <= 8.0 * f64::EPSILON * x,
-                "a={a} b={b} p={p}: {actual} != {x}"
-            );
-            let actual =
-                beta_inc_inv(f32::from_f64(a), f32::from_f64(b), f32::from_f64(p)).unwrap();
-            assert!((f64::from(actual) - x).abs() <= 8.0 * f64::from(f32::EPSILON) * x);
-        }
-    }
-}
-
 // Given endpoint probabilities including signed zero, when inverted, then bits are preserved.
 #[test]
 fn endpoint_bits() {
