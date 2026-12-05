@@ -16,3 +16,4 @@ Second gate run repeats passing Rust and language replay checks with writable ca
 Writable caches resolved the gate failure: Go static analysis reports 0 issues, race tests pass, and cross-build checks are running.
 Go cross-platform builds are still running; no new failure output. Remaining gate checks are the language bindings and Windows XLL replay.
 Go cross builds and 778 Perl tests passed. MATLAB replay reports 8055 rows and zero differences; gate has reached Excel checks.
+Second gate passed through Excel replay and Windows cross-build/lints, then Wine failed on read-only /run/user/1000. Redirecting XDG_RUNTIME_DIR to a writable temporary directory and rerunning gate.
