@@ -59,4 +59,29 @@ code is unchanged.
 
 ## Validation
 
-Validation results are recorded after the focused mutation check and project gate finish.
+The final focused cargo-mutants 27.1.0 run tested all 76 mutations generated at the historical
+sites: **59 caught, 13 missed, 2 unviable, 2 timeouts** in 83 seconds. Every missed mutation is
+in the equivalent table above; the two observed timeouts are the subtraction mutations at
+lines 231 and 290. Restricting this result to the original list gives **22 caught, 13 equivalent**.
+
+The focused run used the three requested source filters, a regex selecting the historical
+lines, `-j 2 --jobserver-tasks 2 --timeout 5`, and cargo arguments `--lib`,
+`--test=mutants_4_incomplete_beta_erf_inv`, `--test=mutants_1_erf_inv` applied to both build
+and test phases with `-C`. All new tests passed in under 0.1 seconds per suite.
+The complete unfiltered 683-mutation command was started twice but interrupted because
+its default build phase rebuilt every integration test for each mutation; it did not finish.
+No claim is made about completing that broader scan.
+
+| Original non-equivalent sites | Regression coverage |
+|---|---|
+| `erf_inv.rs:325`, both arithmetic mutations | `logarithmic_bracket_rounding`, independent large-tail square-root bound |
+| `incomplete_beta.rs:187` | `student_t_at_subnormal_switch`, exact internal argument identity |
+| `incomplete_beta.rs:237,242,243,245`, excluding the equivalent zero comparison | `ordinary_coordinates_and_swap_boundary`, `recover_intermediate_underflow` |
+| `polygamma.rs:94,157`, equality mutations | `reflection_oracle_bits`, existing independently generated fixture values |
+| `polygamma.rs:230,231` | `polygamma_at_exact_shift_boundary`, bounded integer power sum |
+| `polygamma.rs:290` | `hurwitz_at_exact_shift_boundary`, bounded integer power sum |
+| `polygamma.rs:336` | `zeta_at_negative_epsilon`, exact boundary ordering |
+| `polygamma.rs:403` | `dilogarithm_is_increasing_above_minus_half`, mathematical monotonicity |
+
+The gate runs with `XDG_CACHE_HOME` and `GOLANGCI_LINT_CACHE` under `target/`, because the
+default external cache is read-only. Final gate outcome is recorded below.
