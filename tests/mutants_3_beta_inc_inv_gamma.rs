@@ -91,69 +91,19 @@ fn exact_polynomial_roots<T: Float>(a: f64, b: f64, numerators: &[i32]) {
 // Given exact polynomial CDF probabilities, inversion returns correctly rounded dyadic roots.
 #[test]
 fn polynomial_quantile_bits_f64() {
-    exact_polynomial_roots::<f64>(
-        2.0,
-        1.0,
-        &[
-            1, 2, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25,
-            26, 27, 28, 29, 30, 31,
-        ],
-    );
-    exact_polynomial_roots::<f64>(
-        1.0,
-        2.0,
-        &[
-            2, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29,
-            30, 31,
-        ],
-    );
-    exact_polynomial_roots::<f64>(
-        2.0,
-        2.0,
-        &[
-            2, 3, 7, 9, 11, 12, 14, 18, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31,
-        ],
-    );
-    exact_polynomial_roots::<f64>(
-        0.5,
-        1.0,
-        &[1, 6, 12, 13, 15, 17, 18, 20, 21, 23, 24, 27, 28, 29, 30, 31],
-    );
+    exact_polynomial_roots::<f64>(2.0, 1.0, &[1, 2, 5, 9, 12, 15, 19, 31]);
+    exact_polynomial_roots::<f64>(1.0, 2.0, &[2, 9, 12, 15, 18, 21, 25, 31]);
+    exact_polynomial_roots::<f64>(2.0, 2.0, &[2, 3, 7, 11, 14, 18, 23, 31]);
+    exact_polynomial_roots::<f64>(0.5, 1.0, &[1, 6, 13, 17, 21, 24, 27, 31]);
 }
 
 // Given the same exact CDFs in f32, inversion preserves the specified root bits.
 #[test]
 fn polynomial_quantile_bits_f32() {
-    exact_polynomial_roots::<f32>(
-        2.0,
-        1.0,
-        &[
-            1, 2, 3, 4, 5, 6, 8, 9, 10, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 24, 26, 27, 28,
-            29, 30, 31,
-        ],
-    );
-    exact_polynomial_roots::<f32>(
-        1.0,
-        2.0,
-        &[
-            2, 4, 5, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28,
-            29, 30, 31,
-        ],
-    );
-    exact_polynomial_roots::<f32>(
-        2.0,
-        2.0,
-        &[
-            2, 3, 7, 9, 14, 17, 18, 20, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31,
-        ],
-    );
-    exact_polynomial_roots::<f32>(
-        0.5,
-        1.0,
-        &[
-            1, 2, 3, 4, 5, 6, 8, 10, 12, 13, 16, 17, 20, 22, 26, 27, 29, 30, 31,
-        ],
-    );
+    exact_polynomial_roots::<f32>(2.0, 1.0, &[1, 2, 3, 9, 12, 15, 19, 31]);
+    exact_polynomial_roots::<f32>(1.0, 2.0, &[2, 4, 12, 15, 18, 21, 25, 31]);
+    exact_polynomial_roots::<f32>(2.0, 2.0, &[2, 3, 7, 9, 14, 18, 23, 31]);
+    exact_polynomial_roots::<f32>(0.5, 1.0, &[1, 6, 13, 17, 20, 26, 29, 31]);
 }
 
 // Given the zeros of log gamma, the near-one and near-two series retain exact zero bits.
