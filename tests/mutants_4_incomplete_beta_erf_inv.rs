@@ -143,3 +143,54 @@ fn student_t_at_subnormal_switch() {
         Err(Error::InvalidInput { name: "a", .. })
     ));
 }
+
+// Given oracle rows at negative arguments, then reflection preserves their rounded bits.
+#[test]
+fn reflection_oracle_bits() {
+    for line in include_str!("fixtures/values.tsv").lines() {
+        let row: Vec<_> = line.split_whitespace().collect();
+        if row.len() != 12 || row[4] != "-" {
+            continue;
+        }
+        let got = match (row[0], row[1]) {
+            ("digamma", "-9.5" | "-33.5") => digamma(row[1].parse::<f64>().unwrap()),
+            ("trigamma", "-0.25") => trigamma(-0.25_f64),
+            _ => continue,
+        }.unwrap();
+        let expected: f64 = row[5].parse().unwrap();
+        assert_eq!(got.to_bits(), expected.to_bits(), "{} {}", row[0], row[1]);
+    }
+}
+
+// Given central erfc tails, then inversion round trips through the forward function.
+#[test]
+fn central_erfc_round_trip() {
+    for q in [0.375_f64, 0.4, 0.49] {
+        let x = erfc_inv(q).unwrap();
+        assert!((ricemath_special::erfc(x).unwrap() - q).abs() < 8.0 * f64::EPSILON);
+    }
+}
+
+// Given finite distribution extremes and invalid higher-order inputs, then limits and domains hold.
+#[test]
+fn distribution_limits_and_polygamma_domain() {
+    use ricemath_special::incomplete_beta::student_t_cdf;
+    assert_eq!(student_t_cdf(1.0_f64, f64::MAX), Ok(1.0));
+    assert_eq!(student_t_cdf(1.0_f64, -f64::MAX), Ok(0.0));
+    assert!(matches!(polygamma(2, -0.5_f64), Err(Error::InvalidInput { name: "x", .. })));
+    let pi2 = core::f64::consts::PI * core::f64::consts::PI;
+    assert!((trigamma(0.5_f64).unwrap() - pi2 / 2.0).abs() < 8.0 * f64::EPSILON * pi2);
+}
+
+#[test]
+fn logarithmic_diagnostic() {
+ for exponent in [32,36,40,44,48,52] {
+  let base=libm::scalbn(1.0,exponent);
+  for offset in (1..1_000_000_u64).step_by(271) {
+   let expected=-f64::from_bits(base.to_bits()+offset);
+   let p=-(expected*expected)*0.5;
+   let got=ricemath_special::erf_inv::ln_normal_quantile(p).unwrap();
+   println!("{exponent} {offset} {} {}",got.to_bits(),expected.to_bits());
+  }
+ }
+}
