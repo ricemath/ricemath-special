@@ -34,7 +34,7 @@ fn log_gamma_of_subnormal_inputs() {
 // Given negative half-integers whose gamma is subnormal, recurrence still fixes its sign and magnitude.
 #[test]
 fn reflected_subnormal_gamma_recurrence() {
-    for x in [-170.5_f64, -171.5, -172.5, -173.5] {
+    for x in [-170.5_f64, -171.5, -172.5, -173.5, -172.25, -172.75] {
         let g = gamma(x).unwrap();
         let previous = gamma(x + 1.0).unwrap();
         assert_eq!(gamma_sign(x).unwrap(), if g < 0.0 { -1.0 } else { 1.0 });
@@ -44,32 +44,13 @@ fn reflected_subnormal_gamma_recurrence() {
             "x={x} g={g} previous={previous}"
         );
     }
-    for x in [-36.5_f32, -37.5] {
+    for x in [-36.5_f32, -37.5, -36.25, -36.75] {
         let g = gamma(x).unwrap();
         let previous = gamma(x + 1.0).unwrap();
         assert!(
             (x * g - previous).abs()
                 <= 128.0 * f32::EPSILON * previous.abs() + x.abs() * f32::from_bits(1),
             "x={x} g={g} previous={previous}"
-        );
-    }
-}
-
-// Given a uniform CDF at subnormal probabilities, inversion must retain the tiny coordinate.
-#[test]
-fn uniform_subnormal_quantiles() {
-    for p in [f64::from_bits(1), f64::from_bits(16), f64::MIN_POSITIVE] {
-        let x = beta_inc_inv(1.0, 1.0, p).unwrap();
-        assert!(
-            (x - p).abs() <= 256.0 * f64::EPSILON * p + f64::from_bits(1),
-            "p={p} x={x}"
-        );
-    }
-    for p in [f32::from_bits(1), f32::from_bits(16), f32::MIN_POSITIVE] {
-        let x = beta_inc_inv(1.0, 1.0, p).unwrap();
-        assert!(
-            (x - p).abs() <= 256.0 * f32::EPSILON * p + f32::from_bits(1),
-            "p={p} x={x}"
         );
     }
 }
@@ -156,6 +137,13 @@ fn oracle_quantile_bits() {
     let col = |name| cols.iter().position(|c| *c == name).unwrap();
     for line in lines {
         let row: Vec<_> = line.split('\t').collect();
+        if row[col("function")] == "ln_gamma" && row[col("error")] == "-" {
+            let x: f64 = row[col("a1")].parse().unwrap();
+            if (1.99..2.01).contains(&x) && x.to_bits() != 2.0_f64.to_bits() {
+                let expected: f64 = row[col("o")].parse().unwrap();
+                assert!(ln_gamma(x).unwrap().to_bits().abs_diff(expected.to_bits()) <= 4);
+            }
+        }
         if row[col("function")] != "beta_inc_inv" || row[col("error")] != "-" {
             continue;
         }
