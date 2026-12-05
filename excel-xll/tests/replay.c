@@ -1,4 +1,9 @@
-/* Included by harness.c so the existing gate builds and lints the replay. */
+/* Standalone parser regression test. The Windows replay is in harness.c. */
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
 static int decode_bits(const char *field, double *value) {
     if (strlen(field) != 16 || strspn(field, "0123456789abcdef") != 16) { return 0; }
     char *end = NULL;
@@ -6,39 +11,6 @@ static int decode_bits(const char *field, double *value) {
     if (end == NULL || *end != '\0') { return 0; }
     (void)memcpy(value, &bits, sizeof(bits));
     return 1;
-}
-static int replay_row(HMODULE library, char **fields, unsigned *skipped) {
-    unsigned index = 0;
-    while (index < sizeof(entries) / sizeof(entries[0]) &&
-           strcmp(entries[index].procedure + 4, fields[2]) != 0) { ++index; }
-    if (index == sizeof(entries) / sizeof(entries[0])) { ++*skipped; return 1; }
-    double args[3] = {0};
-    char *context = NULL;
-    const char *arg = strtok_s(fields[4], ",", &context);
-    unsigned count = 0;
-    while (arg != NULL && count < 3) {
-        if (decode_bits(arg, &args[count]) == 0) { return 0; }
-        ++count;
-        arg = strtok_s(NULL, ",", &context);
-    }
-    if (arg != NULL || count != entries[index].arity) { return 0; }
-    char *end = NULL;
-    unsigned long long status = strtoull(fields[5], &end, 10);
-    if (end == NULL || *end != '\0' || status > INT32_MAX) { return 0; }
-    const XLOPER12 *actual = invoke(library, index, args);
-    if (actual == NULL) { return 0; }
-    if (status != 0) {
-        int32_t kind = rm_special_error_kind((int32_t)status);
-        int32_t error = kind == RM_SPECIAL_INVALID_INPUT || kind == RM_SPECIAL_NO_VALUE ? xlerrNum : xlerrValue;
-        return strcmp(fields[6], "-") == 0 && actual->xltype == xltypeErr && actual->val.err == error;
-    }
-    double expected = 0.0;
-    if (decode_bits(fields[6], &expected) == 0 || actual->xltype != xltypeNum) { return 0; }
-    uint64_t actual_bits = 0;
-    uint64_t expected_bits = 0;
-    (void)memcpy(&actual_bits, &actual->val.num, sizeof(actual_bits));
-    (void)memcpy(&expected_bits, &expected, sizeof(expected_bits));
-    return actual_bits == expected_bits;
 }
 static int parse_fields(char *line, char **fields) {
     line[strcspn(line, "\r\n")] = '\0';
@@ -58,38 +30,37 @@ static int valid_end(const char *line, unsigned rows, unsigned ended) {
     return ended == 0 && line[4] >= '0' && line[4] <= '9' && total == rows && end != NULL && end != line + 4 &&
            strspn(end, "\r\n") == strlen(end);
 }
-static void report_difference(char **fields, unsigned differences) {
-    if (differences < 10) { (void)printf("XLL difference: %s %s\n", fields[2], fields[3]); }
-}
-static unsigned replay(HMODULE library, const char *path) {
-    FILE *input = fopen(path, "r");
-    if (input == NULL) { (void)printf("XLL replay: missing results file %s\n", path); return 1; }
-    char line[4096];
-    unsigned rows = 0;
-    unsigned replayed = 0;
-    unsigned skipped = 0;
-    unsigned differences = 0;
-    unsigned ended = 0;
-    while (fgets(line, sizeof(line), input) != NULL) {
-        if (strncmp(line, "END ", 4) == 0) {
-            if (valid_end(line, rows, ended) == 0) { ++differences; }
-            ended = 1;
-            continue;
-        }
-        char *fields[8] = {0};
-        if (ended != 0 || parse_fields(line, fields) == 0) { ++differences; continue; }
-        ++rows;
-        if (strcmp(fields[1], "f32") == 0) { continue; }
-        unsigned before = skipped;
-        if (replay_row(library, fields, &skipped) == 0) {
-            report_difference(fields, differences);
-            ++differences;
-        }
-        if (before == skipped) { ++replayed; }
-    }
-    if (ended == 0 || rows == 0 || ferror(input) != 0) { ++differences; }
-    if (fclose(input) != 0) { ++differences; }
-    (void)printf("XLL replay: %u f64 rows, %u unregistered, %u total R lines, %u differences\n",
-                 replayed, skipped, rows, differences);
-    return differences;
+
+int main(void) {
+    /* Given replay records, parsing accepts the exact format and rejects malformed fields. */
+    char valid[] = "R\tf64\terf\tformat\t-\t0\t-\t-\r\n";
+    char single[] = "R\tf32\terf\tformat\t-\t0\t-\t-\n";
+    char extra[] = "R\tf64\terf\tformat\t-\t0\t-\t-\t\n";
+    char empty[] = "R\tf64\terf\tformat\t-\t\t-\t-\n";
+    char short_row[] = "R\tf64\terf\n";
+    char bad_type[] = "R\tf16\terf\tformat\t-\t0\t-\t-\n";
+    char *fields[8] = {0};
+    if (parse_fields(valid, fields) == 0 || strcmp(fields[2], "erf") != 0 ||
+        parse_fields(single, fields) == 0 || parse_fields(extra, fields) != 0 ||
+        parse_fields(empty, fields) != 0 || parse_fields(short_row, fields) != 0 ||
+        parse_fields(bad_type, fields) != 0) { return 1; }
+
+    /* Given encoded bits, decoding preserves every bit and rejects invalid encodings. */
+    const uint64_t expected = UINT64_C(0x8000000000000000);
+    uint64_t actual = 0;
+    double value = 0.0;
+    if (decode_bits("8000000000000000", &value) == 0) { return 1; }
+    (void)memcpy(&actual, &value, sizeof(actual));
+    if (actual != expected || decode_bits("-", &value) != 0 ||
+        decode_bits("000000000000000", &value) != 0 ||
+        decode_bits("00000000000000000", &value) != 0 ||
+        decode_bits("000000000000000g", &value) != 0) { return 1; }
+
+    /* Given the terminator, validation requires an exact count and a single END record. */
+    if (valid_end("END 1\r\n", 1, 0) == 0 || valid_end("END 0\n", 0, 0) == 0 ||
+        valid_end("END +1\n", 1, 0) != 0 || valid_end("END  1\n", 1, 0) != 0 ||
+        valid_end("END 1\n", 1, 1) != 0 || valid_end("END 2\n", 1, 0) != 0 ||
+        valid_end("END 1x\n", 1, 0) != 0) { return 1; }
+    (void)puts("XLL replay parser: ok");
+    return 0;
 }
