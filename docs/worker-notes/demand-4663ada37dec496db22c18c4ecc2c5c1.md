@@ -18,3 +18,4 @@ Go cross-platform builds are still running; no new failure output. Remaining gat
 Go cross builds and 778 Perl tests passed. MATLAB replay reports 8055 rows and zero differences; gate has reached Excel checks.
 Second gate passed through Excel replay and Windows cross-build/lints, then Wine failed on read-only /run/user/1000. Redirecting XDG_RUNTIME_DIR to a writable temporary directory and rerunning gate.
 Third unchanged gate run uses writable cache and runtime directories; Rust, Go, and Perl checks passed again, and MATLAB/Excel/XLL checks are next.
+Third gate passed MATLAB and Excel replay again and is finishing XLL analysis and Wine execution with the temporary runtime directory.
