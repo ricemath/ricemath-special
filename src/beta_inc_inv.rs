@@ -160,11 +160,11 @@ mod tests {
             for reflected in [false, true] {
                 let expected = if reflected { 1.0 - p } else { p };
                 let x = solve_coordinate(1.0, 1.0, p, reflected).unwrap();
-                assert!((x - expected).abs() <= 4.0 * f64::EPSILON * expected);
+                assert!(Float::abs(x - expected) <= 4.0 * f64::EPSILON * expected);
             }
             let (x, y) = solve(1.0, 1.0, p).unwrap();
-            assert!((x - p).abs() <= 4.0 * f64::EPSILON * p);
-            assert!((y - (1.0 - p)).abs() <= 4.0 * f64::EPSILON);
+            assert!(Float::abs(x - p) <= 4.0 * f64::EPSILON * p);
+            assert!(Float::abs(y - (1.0 - p)) <= 4.0 * f64::EPSILON);
         }
     }
 }

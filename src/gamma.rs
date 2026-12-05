@@ -292,6 +292,21 @@ mod tests {
         (a - b).abs() <= ulps * f64::EPSILON * b.abs()
     }
 
+    // Given the recurrence threshold and tiny positive inputs, shift has its exact bounded count.
+    #[test]
+    fn recurrence_shift_boundaries() {
+        for (x, expected) in [
+            (10.0_f64, 0),
+            (9.5, 1),
+            (1.0, 9),
+            (0.5, 10),
+            (f64::from_bits(1), 10),
+        ] {
+            assert_eq!(super::shift(x), expected);
+        }
+        assert_eq!(super::shift(f32::from_bits(1)), 10);
+    }
+
     #[test]
     fn sin_pi_and_cos_pi_are_exact_at_their_zeros() {
         for n in [-7.0_f64, -2.0, -1.0, 0.0, 1.0, 3.0, 1e15] {

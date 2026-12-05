@@ -1,5 +1,5 @@
 //! Exact distributions and recurrence checks for inverse-beta and gamma mutations.
-use ricemath_special::{beta_inc_inv, gamma, gamma_sign, ln_gamma, Float};
+use ricemath_special::{Float, beta_inc_inv, gamma, gamma_sign, ln_gamma};
 
 // Given exact uniform and polynomial CDFs, when inverted, then their dyadic roots agree.
 #[test]
@@ -12,9 +12,12 @@ fn polynomial_quantiles_at_dyadic_roots() {
             (2.0, 2.0, x * x * (3.0 - 2.0 * x)),
         ] {
             let actual = beta_inc_inv(a, b, p).unwrap();
-            assert!((actual - x).abs() <= 8.0 * f64::EPSILON * x,
-                "a={a} b={b} p={p}: {actual} != {x}");
-            let actual = beta_inc_inv(f32::from_f64(a), f32::from_f64(b), f32::from_f64(p)).unwrap();
+            assert!(
+                (actual - x).abs() <= 8.0 * f64::EPSILON * x,
+                "a={a} b={b} p={p}: {actual} != {x}"
+            );
+            let actual =
+                beta_inc_inv(f32::from_f64(a), f32::from_f64(b), f32::from_f64(p)).unwrap();
             assert!((f64::from(actual) - x).abs() <= 8.0 * f64::from(f32::EPSILON) * x);
         }
     }
@@ -49,11 +52,19 @@ fn reflected_subnormal_gamma_recurrence() {
         let g = gamma(x).unwrap();
         let previous = gamma(x + 1.0).unwrap();
         assert_eq!(gamma_sign(x).unwrap(), if g < 0.0 { -1.0 } else { 1.0 });
-        assert!((x * g - previous).abs() <= 2048.0 * f64::EPSILON * previous.abs() + x.abs() * f64::from_bits(1), "x={x} g={g} previous={previous}");
+        assert!(
+            (x * g - previous).abs()
+                <= 2048.0 * f64::EPSILON * previous.abs() + x.abs() * f64::from_bits(1),
+            "x={x} g={g} previous={previous}"
+        );
     }
     for x in [-35.5_f32, -36.5, -37.5] {
         let g = gamma(x).unwrap();
         let previous = gamma(x + 1.0).unwrap();
-        assert!((x * g - previous).abs() <= 128.0 * f32::EPSILON * previous.abs() + x.abs() * f32::from_bits(1), "x={x} g={g} previous={previous}");
+        assert!(
+            (x * g - previous).abs()
+                <= 128.0 * f32::EPSILON * previous.abs() + x.abs() * f32::from_bits(1),
+            "x={x} g={g} previous={previous}"
+        );
     }
 }
