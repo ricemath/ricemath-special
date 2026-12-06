@@ -130,6 +130,8 @@ The helper module is used through fixture replay and the recurrence tolerance he
 
 Validation: `cargo test --offline --locked -j 2 --test sverif` passes 8 tests (0.06 s); `cargo clippy --offline --locked -j 2 --test sverif -- -D warnings` passes; `python3 -I tools/lint/check_lints.py` reports `lint standard v1: ok, 3 baseline exceptions`. All 110 checklist IDs have report rows. Partial evidence above is explicitly SKIPPED. The 79 retained fresh input tuples are absent from both fixture files after rounding to either float type; seeded input sampling remains identical across all generator regions.
 
+The prescribed in-repository `TMPDIR` caused the unchanged MATLAB packaging test to fail with `package output directory must be outside the repository`; replay itself matched all 8,055 rows. The gate is rerun with a unique temporary directory under `/tmp` and the run-local `target/sverif-cache` cache, preserving the packaging isolation rule.
+
 ## Ignored tests
 
 None. `cargo test --offline --test sverif -- --ignored` runs 0 tests.
