@@ -22,7 +22,10 @@ ORACLE = ROOT / "tools" / "oracle"
 
 
 def f32(v):
-    return struct.unpack("f", struct.pack("f", v))[0]
+    try:
+        return struct.unpack("f", struct.pack("f", v))[0]
+    except OverflowError:
+        return float("inf") if v > 0 else float("-inf")
 
 
 # Regions: one point is drawn in each region. (lo, hi) per argument; a 3-tuple (lo, hi, "log")
@@ -106,7 +109,7 @@ def fixture_k(name):
     for f in ("values.tsv", "values_f32.tsv"):
         for line in (ROOT / "tests" / "fixtures" / f).read_text().splitlines():
             c = line.split("\t")
-            if c[0] == name and not line.startswith("#"):
+            if c[0] == name and not line.startswith("#") and c[8] != "-":
                 ks.append(int(c[8]))
     return max(ks)
 
