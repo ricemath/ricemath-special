@@ -1,9 +1,9 @@
 //! Writes the validation report (JSON) of every public function to the path in the first argument.
 //!
-//! Each function is replayed over its fixture rows for `f64` and `f32` with the helper of the
-//! tests, with checked fields and an error on a failed row: a written report means every row
-//! passed. `worst`
-//! is the largest route O error in units of `eps * scale`. The output is deterministic.
+//! Each function is replayed over its fixture rows for `f64` and `f32`, using the same route
+//! calculations as the test helper with checked fields and error returns. A written report
+//! means every row passed. `worst` is the largest route O error in units of `eps * scale`.
+//! The output is deterministic.
 
 #[cfg(test)]
 #[path = "../tests/common/mod.rs"]
