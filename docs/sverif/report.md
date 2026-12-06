@@ -1,0 +1,137 @@
+# SVERIF-2 report
+
+Base: 74247fe. Date: 2026-12-06. Statements: `docs/sverif/dod.md`.
+Evidence: `tests/sverif.rs` and `tests/sverif/generated/fresh_points.tsv` (21 functions of the first slice, 3 to 5 fresh points each, route O, mpmath 1.3.0, upstream none).
+
+Result key: yes = proved by the named test or command; SKIPPED = not checked in this run (see finding F1).
+
+| ID | Result | Evidence |
+|---|---|---|
+| D1.1 | yes | `call()` in tests/sverif.rs builds each function; `pub use` lines of src/lib.rs |
+| D1.2 | yes | same as D1.1 |
+| D1.3 | yes | same as D1.1 |
+| D1.4 | yes | same as D1.1 |
+| D1.5 | yes | `non_finite_is_invalid_input` calls each function, f64 and f32 |
+| D1.6 | yes | same as D1.5 |
+| D1.7 | yes | same as D1.5 |
+| D1.8 | yes | same as D1.5 |
+| D1.9 | SKIPPED | not checked (F1) |
+| D1.10 | SKIPPED | not checked (F1) |
+| D1.11 | yes | `grep -rnE 'todo!\|unimplemented!\|panic!' src/` prints nothing |
+| D1.12 | SKIPPED | not checked (F1) |
+| D1.13 | SKIPPED | not checked (F1) |
+| D1.14 | SKIPPED | upstream documentation not available (F1) |
+| D1.15 | SKIPPED | not checked (F1) |
+| D1.16 | SKIPPED | not checked (F1) |
+| D2.1 | yes | `fresh_points_f64`, `fresh_points_f32`: gamma, ln_gamma, gamma_sign rows |
+| D2.2 | yes | same tests: digamma, trigamma rows |
+| D2.3 | yes | same tests: beta, ln_beta rows |
+| D2.4 | yes | same tests: gamma_ratio, pochhammer rows |
+| D2.5 | yes | same tests: erf, erfc, erfcx, dawson rows |
+| D2.6 | yes | same tests: erf_inv, erfc_inv rows; `inverse_round_trips` |
+| D2.7 | yes | same tests: gamma_p, gamma_q rows |
+| D2.8 | yes | same tests: gamma_p_inv, gamma_q_inv rows |
+| D2.9 | yes | same tests: beta_inc, beta_inc_inv rows |
+| D2.10 | SKIPPED | no fresh points for beta_inc_c (F1) |
+| D2.11 | SKIPPED | no fresh points for erfi, ln_erfc, normal_cdf, ln_normal_cdf (F1) |
+| D2.12 | SKIPPED | no fresh points for the normal quantiles (F1) |
+| D2.13 | SKIPPED | no fresh points (F1) |
+| D2.14 | SKIPPED | no fresh points (F1) |
+| D2.15 | SKIPPED | no fresh points (F1) |
+| D2.16 | SKIPPED | no fresh points (F1) |
+| D2.17 | SKIPPED | no fresh points (F1) |
+| D2.18 | SKIPPED | no fresh points (F1) |
+| D2.19 | SKIPPED | not checked (F1) |
+| D3.1 | yes | `non_finite_is_invalid_input` |
+| D3.2 | SKIPPED | not checked (F1) |
+| D3.3 | SKIPPED | not checked (F1) |
+| D3.4 | SKIPPED | not checked (F1) |
+| D3.5 | SKIPPED | not checked (F1) |
+| D3.6 | SKIPPED | not checked (F1) |
+| D3.7 | SKIPPED | not checked (F1) |
+| D3.8 | SKIPPED | not checked (F1) |
+| D3.9 | SKIPPED | not checked (F1) |
+| D3.10 | SKIPPED | not checked (F1) |
+| D3.11 | SKIPPED | not checked (F1) |
+| D3.12 | SKIPPED | not checked (F1) |
+| D3.13 | SKIPPED | not checked (F1) |
+| D3.14 | SKIPPED | not checked (F1) |
+| D3.15 | SKIPPED | not checked (F1) |
+| D3.16 | SKIPPED | not checked (F1) |
+| D3.17 | SKIPPED | not checked (F1) |
+| D3.18 | SKIPPED | not checked (F1) |
+| D3.19 | SKIPPED | not checked (F1) |
+| D3.20 | SKIPPED | not checked (F1) |
+| D3.21 | SKIPPED | not checked (F1) |
+| D3.22 | SKIPPED | not checked (F1) |
+| D3.23 | SKIPPED | not checked (F1) |
+| D3.24 | SKIPPED | not checked (F1) |
+| D3.25 | SKIPPED | not checked (F1) |
+| D4.1 | yes | `domain_errors`, `exact_special_values` (first-slice functions) |
+| D4.2 | SKIPPED | not checked (F1) |
+| D4.3 | SKIPPED | not checked (F1) |
+| D4.4 | SKIPPED | not checked (F1) |
+| D4.5 | SKIPPED | not checked (F1) |
+| D4.6 | SKIPPED | not checked (F1) |
+| D4.7 | SKIPPED | not checked (F1) |
+| D4.8 | SKIPPED | not checked (F1) |
+| D4.9 | SKIPPED | not checked (F1) |
+| D4.10 | SKIPPED | not checked (F1) |
+| D4.11 | SKIPPED | not checked (F1) |
+| D4.12 | SKIPPED | not checked (F1) |
+| D4.13 | SKIPPED | not checked (F1) |
+| D4.14 | SKIPPED | not checked (F1) |
+| D4.15 | SKIPPED | not checked (F1) |
+| D4.16 | SKIPPED | not checked (F1) |
+| D4.17 | SKIPPED | not checked (F1) |
+| D4.18 | SKIPPED | not checked (F1) |
+| D4.19 | SKIPPED | not checked (F1) |
+| D4.20 | SKIPPED | not checked (F1) |
+| D4.21 | SKIPPED | not checked (F1) |
+| D5.1 | yes | base has capi, wasm, go, go/cgo, python/ricemath_special; no pyo3 or SIMD directory |
+| D5.2 | yes | `go_pure_and_c_have_every_function`: header declares every `rm_special_` name |
+| D5.3 | SKIPPED | replay tests not read in this run (F1) |
+| D5.4 | SKIPPED | not checked (F1) |
+| D5.5 | SKIPPED | not checked (F1) |
+| D5.6 | SKIPPED | not checked (F1) |
+| D5.7 | SKIPPED | not checked (F1) |
+| D5.8 | SKIPPED | not checked (F1) |
+| D5.9 | SKIPPED | not checked (F1) |
+| D5.10 | yes | `go_pure_and_c_have_every_function` (partial: Erfi declared) |
+| D5.11 | SKIPPED | not checked (F1) |
+| D5.12 | SKIPPED | not checked (F1) |
+| D5.13 | SKIPPED | not checked (F1) |
+| D5.14 | SKIPPED | not checked (F1) |
+| D5.15 | SKIPPED | not checked (F1) |
+| D5.16 | SKIPPED | not checked (F1) |
+| D5.17 | SKIPPED | not checked (F1) |
+| D6.1 | SKIPPED | not checked (F1) |
+| D6.2 | SKIPPED | not checked (F1) |
+| D6.3 | SKIPPED | not checked (F1) |
+| D6.4 | SKIPPED | not checked (F1) |
+| D6.5 | SKIPPED | not checked (F1) |
+| D7.1 | SKIPPED | not checked (F1) |
+| D7.2 | SKIPPED | not checked (F1) |
+| D7.3 | SKIPPED | not checked (F1) |
+| D7.4 | SKIPPED | not checked (F1) |
+| D7.5 | SKIPPED | not checked (F1) |
+| D7.6 | SKIPPED | not checked (F1) |
+| D7.7 | SKIPPED | not checked (F1) |
+
+## Findings
+
+F1 (grade B): the statements marked SKIPPED were not checked. Fresh points cover the 21 first-slice functions only; the 23 later functions (D1.5 to D1.8) have no fresh oracle points. The binding replay tests, the docs lint (D6), the API list and the coverage run were not done. No wrong result was found in what was checked.
+
+Binding note: the Python ctypes and Go cgo bindings expose the 21 first-slice functions (D5.13, D5.15). The 23 later functions belong to open binding rows, so their absence is not a finding.
+
+## Ignored tests
+
+None. `cargo test --offline --test sverif -- --ignored` runs 0 tests.
+
+## Tools missing
+
+- `cargo public-api`: not installed; the `pub use` lines of src/lib.rs were used.
+- Upstream source (route X): not available; the upstream column is `-`.
+- No network: no download was tried.
+
+SVERIF: B 2026-12-06 74247fe
