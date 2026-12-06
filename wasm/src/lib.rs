@@ -1,9 +1,5 @@
 //! Numbered C ABI calls for all special functions, with no host callbacks.
 //! One instance is for one thread; a Rust panic is a trap. The module allocates its lists.
-#![expect(
-    clippy::cast_possible_truncation,
-    reason = "ABI addresses are wasm32 offsets; native tests do not dereference them"
-)]
 use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
 use ricemath_special::Float;
@@ -195,6 +191,12 @@ fn run<T: Float>(function: u32) -> i32 {
         detail.code
     })
 }
+// The ABI uses wasm32 offsets. Native callers keep the same low address bits
+// for metadata checks and must not dereference the returned offsets.
+fn wasm_address<T>(pointer: *const T) -> u32 {
+    let [a, b, c, d, ..] = (pointer as usize).to_le_bytes();
+    u32::from_le_bytes([a, b, c, d])
+}
 macro_rules! exports {
     ($($doc:literal, $name:ident($($arg:ident: $ty:ty),*) -> $ret:ty, $value:expr);+ $(;)?) => {
         $(#[doc = $doc]
@@ -204,25 +206,25 @@ macro_rules! exports {
 }
 exports! {
     "Allocates and zeros f64 arguments; returns their address.",
-    rm_special_wasm_args(count: u32) -> u32, args_ptr(count) as usize as u32;
+    rm_special_wasm_args(count: u32) -> u32, wasm_address(args_ptr(count));
     "Runs a numbered function in f64 precision.",
     rm_special_wasm_call(function: u32) -> i32, run::<f64>(function);
     "Runs in f32 precision, widening the result to f64.",
     rm_special_wasm_call_f32(function: u32) -> i32, run::<f32>(function);
     "Returns the address of the last call's f64 results.",
-    rm_special_wasm_result_ptr() -> u32, STATE.with(|s| s.borrow().results.as_ptr() as usize as u32);
+    rm_special_wasm_result_ptr() -> u32, STATE.with(|s| wasm_address(s.borrow().results.as_ptr()));
     "Returns one on success, zero after a failed call.",
     rm_special_wasm_result_len() -> u32, STATE.with(|s| u32::try_from(s.borrow().results.len()).unwrap_or(0));
     "Returns the address of the last call's 208-byte detail.",
-    rm_special_wasm_detail_ptr() -> u32, STATE.with(|s| core::ptr::from_ref(&s.borrow().detail) as usize as u32);
+    rm_special_wasm_detail_ptr() -> u32, STATE.with(|s| wasm_address(core::ptr::from_ref(&s.borrow().detail)));
     "Returns the number of callable functions.", rm_special_wasm_function_count() -> u32, 44;
     "Returns a nul-terminated function name, or zero for an unknown number.",
     rm_special_wasm_function_name(function: u32) -> u32,
-    FUNCTION_NAMES.get(function as usize).map_or(0, |n| n.as_ptr() as usize as u32);
+    FUNCTION_NAMES.get(function as usize).map_or(0, |n| wasm_address(n.as_ptr()));
     "Returns the nul-terminated error kind name, including `bad_call` for code 100.",
-    rm_special_wasm_kind_name(code: i32) -> u32, kind_name(code) as usize as u32;
+    rm_special_wasm_kind_name(code: i32) -> u32, wasm_address(kind_name(code));
     "Returns the nul-terminated core library version.",
-    rm_special_wasm_version() -> u32, ricemath_special_capi::rm_special_version() as usize as u32;
+    rm_special_wasm_version() -> u32, wasm_address(ricemath_special_capi::rm_special_version());
 }
 fn kind_name(code: i32) -> *const c_char {
     if code == RM_SPECIAL_WASM_BAD_CALL {
@@ -235,6 +237,19 @@ fn kind_name(code: i32) -> *const c_char {
 mod tests {
     use super::*;
     use ricemath_special as core_math;
+    #[test]
+    fn wasm_addresses_preserve_low_32_bits() {
+        for (address, expected) in [
+            (0, 0),
+            (1, 1),
+            (0x1234_5678, 0x1234_5678),
+            (0xffff_ffff, u32::MAX),
+            (usize::MAX, u32::MAX),
+        ] {
+            let pointer = core::ptr::without_provenance::<u8>(address);
+            assert_eq!(wasm_address(pointer), expected);
+        }
+    }
     fn set_args(values: &[f64]) {
         let ptr = args_ptr(u32::try_from(values.len()).unwrap_or(0));
         STATE.with(|s| {
@@ -335,7 +350,7 @@ mod tests {
         );
         assert_eq!(
             rm_special_wasm_version(),
-            ricemath_special_capi::rm_special_version() as usize as u32
+            wasm_address(ricemath_special_capi::rm_special_version())
         );
         assert_eq!(env!("CARGO_PKG_VERSION"), core_math::VERSION);
         assert_eq!(size_of::<RmSpecialErrorDetail>(), 208);
