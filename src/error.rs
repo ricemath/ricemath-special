@@ -119,7 +119,7 @@ mod tests {
     };
 
     #[test]
-    fn checks() {
+    fn positive_checks() {
         assert_eq!(check_positive("a", 2.5_f64), Ok(()));
         assert!(matches!(
             check_positive("a", 0.0_f64),
@@ -127,20 +127,36 @@ mod tests {
         ));
         assert!(check_positive("a", f32::NAN).is_err());
         assert!(check_positive("a", f64::INFINITY).is_err());
+    }
+
+    #[test]
+    fn non_negative_checks() {
         assert_eq!(check_non_negative("x", 0.0_f32), Ok(()));
         assert_eq!(check_non_negative("x", -0.0_f64), Ok(()));
         assert!(matches!(
             check_non_negative("x", -1e-300_f64),
             Err(Error::InvalidInput { name: "x", .. })
         ));
+    }
+
+    #[test]
+    fn finite_checks() {
         assert_eq!(check_finite("x", -1.5_f64), Ok(()));
         assert!(check_finite("x", f64::NEG_INFINITY).is_err());
+    }
+
+    #[test]
+    fn range_checks() {
         assert_eq!(check_range("p", 1.0_f64, -1.0, 1.0), Ok(()));
         assert!(matches!(
             check_range("p", 1.5_f32, -1.0, 1.0),
             Err(Error::InvalidInput { name: "p", .. })
         ));
         assert!(check_range("p", f64::NAN, -1.0, 1.0).is_err());
+    }
+
+    #[test]
+    fn value_checks() {
         assert_eq!(value(0.5_f64), Ok(0.5));
         assert_eq!(value(0.0_f64), Ok(0.0));
         assert!(matches!(value(f64::INFINITY), Err(Error::NoValue { .. })));
