@@ -1,6 +1,7 @@
 //! SVERIF-2 checks: fresh oracle points (tests/sverif/generated/fresh_points.tsv, route O,
 //! made by tools/sverif/fresh_points.py) and edge tests of statements of docs/sverif/dod.md.
 //! Ignored tests are the failing proofs of the findings of docs/sverif/report.md.
+#[allow(dead_code)] // the helper module serves every test file; this file uses a part of it
 mod common;
 
 use common::{eps, num, within};
