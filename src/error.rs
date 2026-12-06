@@ -119,10 +119,6 @@ mod tests {
     };
 
     #[test]
-    #[expect(
-        clippy::cognitive_complexity,
-        reason = "lint standard v1 baseline: refactory clears it"
-    )]
     fn checks() {
         assert_eq!(check_positive("a", 2.5_f64), Ok(()));
         assert!(matches!(
