@@ -283,6 +283,33 @@ mod tests {
     fn conversions_constants_and_flags() {
         assert_eq!(<f32 as Float>::from_f64(0.1), 0.1_f32);
         assert_eq!(Float::to_f64(0.5_f32), 0.5);
+        assert!(Float::is_nan(f64::NAN));
+        assert!(Float::is_nan(<f32 as Float>::NAN));
+        assert!(!Float::is_finite(<f32 as Float>::INFINITY));
+        assert_eq!(<f64 as Float>::MANTISSA_DIGITS, 53);
+        assert_eq!(
+            <f32 as Float>::MIN_POSITIVE.to_bits(),
+            f32::MIN_POSITIVE.to_bits()
+        );
+        assert_eq!(<f64 as Float>::MAX.to_bits(), f64::MAX.to_bits());
+        assert_eq!(
+            (<f64 as Float>::TWO * <f64 as Float>::HALF).to_bits(),
+            1.0_f64.to_bits()
+        );
+        assert_eq!(
+            <f64 as Float>::PI.to_bits(),
+            core::f64::consts::PI.to_bits()
+        );
+        assert_eq!(
+            <f32 as Float>::FRAC_2_SQRT_PI.to_bits(),
+            core::f32::consts::FRAC_2_SQRT_PI.to_bits()
+        );
+        assert_eq!(Float::min(1.0_f64, 2.0), 1.0);
+        assert_eq!(Float::max(1.0_f32, 2.0), 2.0);
+    }
+
+    #[test]
+    fn native_rounding_boundaries() {
         // Given rounding boundaries, conversions retain native ties, signs and limits.
         let midpoint = 1.0 + f64::from(f32::EPSILON) * 0.5;
         assert_eq!(
@@ -312,28 +339,5 @@ mod tests {
                 expected.to_bits()
             );
         }
-        assert!(Float::is_nan(f64::NAN));
-        assert!(Float::is_nan(<f32 as Float>::NAN));
-        assert!(!Float::is_finite(<f32 as Float>::INFINITY));
-        assert_eq!(<f64 as Float>::MANTISSA_DIGITS, 53);
-        assert_eq!(
-            <f32 as Float>::MIN_POSITIVE.to_bits(),
-            f32::MIN_POSITIVE.to_bits()
-        );
-        assert_eq!(<f64 as Float>::MAX.to_bits(), f64::MAX.to_bits());
-        assert_eq!(
-            (<f64 as Float>::TWO * <f64 as Float>::HALF).to_bits(),
-            1.0_f64.to_bits()
-        );
-        assert_eq!(
-            <f64 as Float>::PI.to_bits(),
-            core::f64::consts::PI.to_bits()
-        );
-        assert_eq!(
-            <f32 as Float>::FRAC_2_SQRT_PI.to_bits(),
-            core::f32::consts::FRAC_2_SQRT_PI.to_bits()
-        );
-        assert_eq!(Float::min(1.0_f64, 2.0), 1.0);
-        assert_eq!(Float::max(1.0_f32, 2.0), 2.0);
     }
 }
