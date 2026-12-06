@@ -126,7 +126,7 @@ Binding note: the Python ctypes and Go cgo bindings expose the 21 first-slice fu
 
 ## Retained review corrections
 
-The helper module is used through fixture replay and the recurrence tolerance helper; no new lint exception is needed. The fresh-point generator now passes the existing Ruff policy without a baseline change. Its optional upstream imports occur before fallback modules are installed, and the header reports the scipy version rather than the numpy version. The generated data is unchanged.
+The helper module is used through fixture replay and the recurrence tolerance helper; no new lint exception is needed. The fresh-point generator now passes the existing Ruff policy without a baseline change. Its optional upstream imports occur before fallback modules are installed, and the header reports the scipy version rather than the numpy version. The generated data is unchanged. The optional import stand-ins now inherit `types.ModuleType`, and dynamic module attributes are installed through module dictionaries. `pyright tools/sverif/fresh_points.py` reports `0 errors, 0 warnings, 0 informations`; Ruff also passes. A standard-library smoke check verifies module identity, attribute lookup, constructor calls and union aliases.
 
 Validation: `cargo test --offline --locked -j 2 --test sverif` passes 8 tests (0.06 s); `cargo clippy --offline --locked -j 2 --test sverif -- -D warnings` passes; `python3 -I tools/lint/check_lints.py` reports `lint standard v1: ok, 3 baseline exceptions`. All 110 checklist IDs have report rows. Partial evidence above is explicitly SKIPPED. The 79 retained fresh input tuples are absent from both fixture files after rounding to either float type; seeded input sampling remains identical across all generator regions.
 
