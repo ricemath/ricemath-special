@@ -9,8 +9,8 @@ use common::{Table, num, opt};
 use ricemath_special::Float;
 
 // This binary checks fixture structure; retain the shared replay and route P helpers.
-const _: fn(&str, fn(&[f64]) -> Result<f64, ricemath_special::Error>) -> common::Report =
-    common::replay::<f64, fn(&[f64]) -> Result<f64, ricemath_special::Error>>;
+type FixtureFunction = fn(&[f64]) -> Result<f64, ricemath_special::Error>;
+const _: fn(&str, FixtureFunction) -> common::Report = common::replay::<f64, FixtureFunction>;
 const _: fn(f64, f64, f64) -> bool = common::close::<f64>;
 
 const PLAN: [&str; 21] = [
@@ -99,8 +99,8 @@ fn has_error(t: &Table, function: &str, x: f64, what: &str) -> bool {
     t.rows.iter().any(|r| {
         r[f] == function
             && r[e] == what
-            // Pole arguments are exact integers; preserve equality of either zero sign.
-            && opt(&r[a1]).is_some_and(|v| v.total_cmp(&x).is_eq() || (v == 0.0 && x == 0.0))
+            // Preserve numeric equality, including either zero sign, without a tolerance.
+            && opt(&r[a1]).is_some_and(|v| v.partial_cmp(&x) == Some(core::cmp::Ordering::Equal))
     })
 }
 
