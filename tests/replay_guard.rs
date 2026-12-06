@@ -6,6 +6,9 @@
 
 mod common;
 
+// Keep the shared route P helper linked in this test binary.
+const _: fn(f64, f64, f64) -> bool = common::close::<f64>;
+
 use std::collections::HashMap;
 
 use common::{Table, args, num, opt};

@@ -2,6 +2,9 @@
 
 mod common;
 
+// Keep the shared route P helper linked in this test binary.
+const _: fn(f64, f64, f64) -> bool = common::close::<f64>;
+
 use ricemath_special::Error;
 use ricemath_special::erfcx::{dawson, erfcx};
 

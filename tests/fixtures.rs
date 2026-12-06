@@ -8,6 +8,11 @@ mod common;
 use common::{Table, num, opt};
 use ricemath_special::Float;
 
+// This binary checks fixture structure; retain the shared replay and route P helpers.
+const _: fn(&str, fn(&[f64]) -> Result<f64, ricemath_special::Error>) -> common::Report =
+    common::replay::<f64, fn(&[f64]) -> Result<f64, ricemath_special::Error>>;
+const _: fn(f64, f64, f64) -> bool = common::close::<f64>;
+
 const PLAN: [&str; 21] = [
     "beta",
     "beta_inc",
@@ -74,20 +79,34 @@ fn value_rows_have_a_bound_and_error_rows_have_none() {
 #[test]
 fn the_hard_cases_have_rows() {
     for t in [Table::read::<f64>(), Table::read::<f32>()] {
-        let (f, a1, a2, e) = (t.col("function"), t.col("a1"), t.col("a2"), t.col("error"));
-        let value = |function: &str, x: f64, y: Option<f64>| {
-            t.rows.iter().any(|r| {
-                r[f] == function
-                    && r[e] == "-"
-                    && opt(&r[a1]).is_some_and(|v| (v - x).abs() <= 1e-6 * x.abs())
-                    && y.is_none_or(|y| opt(&r[a2]).is_some_and(|v| (v - y).abs() <= 1e-6 * y))
-            })
-        };
-        let error = |function: &str, x: f64, what: &str| {
-            t.rows
-                .iter()
-                .any(|r| r[f] == function && r[e] == what && opt(&r[a1]).is_some_and(|v| v == x))
-        };
+        check_gamma_hard_cases(&t);
+        check_other_hard_cases(&t);
+    }
+}
+
+fn has_value(t: &Table, function: &str, x: f64, y: Option<f64>) -> bool {
+    let (f, a1, a2, e) = (t.col("function"), t.col("a1"), t.col("a2"), t.col("error"));
+    t.rows.iter().any(|r| {
+        r[f] == function
+            && r[e] == "-"
+            && opt(&r[a1]).is_some_and(|v| (v - x).abs() <= 1e-6 * x.abs())
+            && y.is_none_or(|y| opt(&r[a2]).is_some_and(|v| (v - y).abs() <= 1e-6 * y))
+    })
+}
+
+fn has_error(t: &Table, function: &str, x: f64, what: &str) -> bool {
+    let (f, a1, e) = (t.col("function"), t.col("a1"), t.col("error"));
+    t.rows.iter().any(|r| {
+        r[f] == function
+            && r[e] == what
+            // Pole arguments are exact integers; preserve equality of either zero sign.
+            && opt(&r[a1]).is_some_and(|v| v.total_cmp(&x).is_eq() || (v == 0.0 && x == 0.0))
+    })
+}
+
+fn check_gamma_hard_cases(t: &Table) {
+    let value = |function, x, y| has_value(t, function, x, y);
+    let error = |function, x, what| has_error(t, function, x, what);
         let name = &t.name;
         for function in ["gamma", "ln_gamma", "gamma_sign", "digamma", "trigamma"] {
             for pole in [0.0, -1.0, -2.0] {
@@ -112,6 +131,11 @@ fn the_hard_cases_have_rows() {
             };
             assert!(value(function, tiny, None), "{name}: {function}");
         }
+}
+
+fn check_other_hard_cases(t: &Table) {
+    let value = |function, x, y| has_value(t, function, x, y);
+    let name = &t.name;
         assert!(value("ln_gamma", 1.0, None) && value("ln_gamma", 2.0, None));
         assert!(value("ln_gamma", 1e15, None), "{name}");
         assert!(
@@ -129,5 +153,4 @@ fn the_hard_cases_have_rows() {
         assert!(value("gamma_q", 1e-10, Some(0.5)), "{name}");
         assert!(value("pochhammer", 1e5, Some(1e-10)), "{name}");
         assert!(value("beta_inc", 1e-3, Some(1e4)), "{name}");
-    }
 }
