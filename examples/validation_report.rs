@@ -5,12 +5,6 @@
 //! is the largest route O error in units of `eps * scale`. The output is deterministic.
 
 #[path = "../tests/common/mod.rs"]
-#[expect(
-    clippy::panic,
-    clippy::indexing_slicing,
-    clippy::print_stderr,
-    reason = "shared test helper reused by the validation report example"
-)]
 mod common;
 
 use ricemath_special::{
