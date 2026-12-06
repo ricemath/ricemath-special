@@ -89,14 +89,14 @@ def load() -> types.ModuleType:
     for n in ("numpy", "scipy", "scipy.special"):
         if n not in sys.modules:
             sys.modules[n] = Stub(n)
-    sys.modules["scipy"].special = sys.modules["scipy.special"]
+    vars(sys.modules["scipy"])["special"] = sys.modules["scipy.special"]
     gen = importlib.import_module("gen_fixtures")
     info = {"f64": types.SimpleNamespace(
                 eps=2.0**-52, max=1.7976931348623157e308, tiny=2.2250738585072014e-308),
             "f32": types.SimpleNamespace(
                 eps=2.0**-23, max=3.4028234663852886e38, tiny=1.1754943508222875e-38)}
-    gen.TYPES = {"f64": "f64", "f32": "f32"}
-    gen.np = types.SimpleNamespace(finfo=lambda t: info[t])
+    vars(gen)["TYPES"] = {"f64": "f64", "f32": "f32"}
+    vars(gen)["np"] = types.SimpleNamespace(finfo=lambda t: info[t])
     for n in ("gen_beta_distributions", "gen_beta_inc_c", "gen_binomial"):
         importlib.import_module(n)  # the oracle modules of the other specs must import
     return gen
