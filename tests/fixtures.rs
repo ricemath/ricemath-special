@@ -2,7 +2,6 @@
 //! value rows have a bound and the error rows have none, and the hard cases of `PLAN.md` have
 //! rows.
 
-
 mod common;
 
 use common::{Table, num, opt};
@@ -107,50 +106,50 @@ fn has_error(t: &Table, function: &str, x: f64, what: &str) -> bool {
 fn check_gamma_hard_cases(t: &Table) {
     let value = |function, x, y| has_value(t, function, x, y);
     let error = |function, x, what| has_error(t, function, x, what);
-        let name = &t.name;
-        for function in ["gamma", "ln_gamma", "gamma_sign", "digamma", "trigamma"] {
-            for pole in [0.0, -1.0, -2.0] {
-                assert!(
-                    error(function, pole, "NoValue"),
-                    "{name}: {function} pole {pole}"
-                );
-            }
-            // -1 + 2^-30 is -1 in f32: the near-pole row is in the f64 file only
-            if !name.contains("f32") {
-                assert!(
-                    value(function, -1.0 + 2f64.powi(-30), None),
-                    "{name}: {function}"
-                );
-            }
-            assert!(value(function, -1.5, None), "{name}: {function}");
-            // trigamma(1e-20) = 1e40 is above the f32 range: 1e-10 there
-            let tiny = if name.contains("f32") && function == "trigamma" {
-                1e-10
-            } else {
-                1e-20
-            };
-            assert!(value(function, tiny, None), "{name}: {function}");
+    let name = &t.name;
+    for function in ["gamma", "ln_gamma", "gamma_sign", "digamma", "trigamma"] {
+        for pole in [0.0, -1.0, -2.0] {
+            assert!(
+                error(function, pole, "NoValue"),
+                "{name}: {function} pole {pole}"
+            );
         }
+        // -1 + 2^-30 is -1 in f32: the near-pole row is in the f64 file only
+        if !name.contains("f32") {
+            assert!(
+                value(function, -1.0 + 2f64.powi(-30), None),
+                "{name}: {function}"
+            );
+        }
+        assert!(value(function, -1.5, None), "{name}: {function}");
+        // trigamma(1e-20) = 1e40 is above the f32 range: 1e-10 there
+        let tiny = if name.contains("f32") && function == "trigamma" {
+            1e-10
+        } else {
+            1e-20
+        };
+        assert!(value(function, tiny, None), "{name}: {function}");
+    }
 }
 
 fn check_other_hard_cases(t: &Table) {
     let value = |function, x, y| has_value(t, function, x, y);
     let name = &t.name;
-        assert!(value("ln_gamma", 1.0, None) && value("ln_gamma", 2.0, None));
-        assert!(value("ln_gamma", 1e15, None), "{name}");
-        assert!(
-            value("erfc", 9.0, None) && value("erfcx", 1e10, None),
-            "{name}"
-        );
-        for x in [1.0, 6.5] {
-            assert!(value("erf", x, None) && value("dawson", x, None), "{name}");
-        }
-        // the f32 rows of a large a near x = a are too wide to check (PLAN.md, C9)
-        let large = if name.contains("f32") { 100.0 } else { 1e4 };
-        for a in [1e-10, large] {
-            assert!(value("gamma_q", a, Some(a + 1.0)), "{name}: a={a}");
-        }
-        assert!(value("gamma_q", 1e-10, Some(0.5)), "{name}");
-        assert!(value("pochhammer", 1e5, Some(1e-10)), "{name}");
-        assert!(value("beta_inc", 1e-3, Some(1e4)), "{name}");
+    assert!(value("ln_gamma", 1.0, None) && value("ln_gamma", 2.0, None));
+    assert!(value("ln_gamma", 1e15, None), "{name}");
+    assert!(
+        value("erfc", 9.0, None) && value("erfcx", 1e10, None),
+        "{name}"
+    );
+    for x in [1.0, 6.5] {
+        assert!(value("erf", x, None) && value("dawson", x, None), "{name}");
+    }
+    // the f32 rows of a large a near x = a are too wide to check (PLAN.md, C9)
+    let large = if name.contains("f32") { 100.0 } else { 1e4 };
+    for a in [1e-10, large] {
+        assert!(value("gamma_q", a, Some(a + 1.0)), "{name}: a={a}");
+    }
+    assert!(value("gamma_q", 1e-10, Some(0.5)), "{name}");
+    assert!(value("pochhammer", 1e5, Some(1e-10)), "{name}");
+    assert!(value("beta_inc", 1e-3, Some(1e4)), "{name}");
 }
