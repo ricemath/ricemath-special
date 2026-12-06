@@ -120,7 +120,7 @@ Result key: yes = proved by the named test or command; SKIPPED = not checked in 
 
 ## Findings
 
-F1 (grade B): the statements marked SKIPPED were not checked. Fresh points cover the 21 first-slice functions only; the 23 later functions (D1.5 to D1.8) have no fresh oracle points. The binding replay tests, the docs lint (D6), the API list and the coverage run were not done. No wrong result was found in what was checked.
+F1 (grade B): the statements marked SKIPPED were not checked. The final Wine harness is blocked by the read-only runtime directory; the full gate cannot complete in this environment. Fresh points cover the 21 first-slice functions only; the 23 later functions (D1.5 to D1.8) have no fresh oracle points. The binding replay tests, the docs lint (D6), the API list and the coverage run were not done. No wrong result was found in what was checked.
 
 Binding note: the Python ctypes and Go cgo bindings expose the 21 first-slice functions (D5.13, D5.15). The 23 later functions belong to open binding rows, so their absence is not a finding.
 
@@ -130,7 +130,7 @@ The helper module is used through fixture replay and the recurrence tolerance he
 
 Validation: `cargo test --offline --locked -j 2 --test sverif` passes 8 tests (0.06 s); `cargo clippy --offline --locked -j 2 --test sverif -- -D warnings` passes; `python3 -I tools/lint/check_lints.py` reports `lint standard v1: ok, 3 baseline exceptions`. All 110 checklist IDs have report rows. Partial evidence above is explicitly SKIPPED. The 79 retained fresh input tuples are absent from both fixture files after rounding to either float type; seeded input sampling remains identical across all generator regions.
 
-The prescribed in-repository `TMPDIR` caused the unchanged MATLAB packaging test to fail with `package output directory must be outside the repository`; replay itself matched all 8,055 rows. The gate is rerun with a unique temporary directory under `/tmp` and the run-local `target/sverif-cache` cache, preserving the packaging isolation rule. The final Wine harness also requires a private `XDG_RUNTIME_DIR` under that temporary directory because the default runtime location is read-only in this environment. No binding source was changed for either environment constraint.
+The prescribed in-repository `TMPDIR` caused the unchanged MATLAB packaging test to fail with `package output directory must be outside the repository`; replay itself matched all 8,055 rows. The gate is rerun with a unique temporary directory under `/tmp` and the run-local `target/sverif-cache` cache, preserving the packaging isolation rule. The final Wine harness is SKIPPED for execution evidence: wineserver cannot create its server directory in the read-only default runtime location. Setting a private `XDG_RUNTIME_DIR` did not redirect it. The final full gate exits 1 there, after every earlier stage passes, including MATLAB (0 failures), Excel (21 tests), and XLL cross-build/static analysis. `GATE GREEN` was not reached. No binding source was changed for either environment constraint.
 
 ## Ignored tests
 
