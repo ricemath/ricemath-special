@@ -35,12 +35,22 @@ fn call<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
 
 /// Route O at the fresh points: |y - o| <= k * eps * scale of the type (route X is `-` here).
 fn fresh<T: Float>() -> usize {
-    let text = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/sverif/generated/fresh_points.tsv"))
-        .expect("fresh_points.tsv");
+    let text = std::fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/sverif/generated/fresh_points.tsv"
+    ))
+    .expect("fresh_points.tsv");
     let (mut n, mut bad) = (0, Vec::new());
-    for l in text.lines().filter(|l| !l.starts_with('#') && !l.starts_with("function")) {
+    for l in text
+        .lines()
+        .filter(|l| !l.starts_with('#') && !l.starts_with("function"))
+    {
         let c: Vec<&str> = l.split('\t').collect();
-        let a: Vec<T> = c[1..4].iter().filter(|v| **v != "-").map(|v| T::from_f64(num(v))).collect();
+        let a: Vec<T> = c[1..4]
+            .iter()
+            .filter(|v| **v != "-")
+            .map(|v| T::from_f64(num(v)))
+            .collect();
         let f32_type = T::MANTISSA_DIGITS != 53;
         let scale = num(c[if f32_type { 6 } else { 5 }]);
         let (o, k) = (num(c[4]), num(c[7]));
@@ -49,10 +59,20 @@ fn fresh<T: Float>() -> usize {
             Ok(y) => {
                 let err = (y.to_f64() - o).abs();
                 if !within(err, k * eps::<T>() * scale) {
-                    bad.push(format!("{}({:?}): got {:e}, oracle {o:e}, err {err:e}, bound {:e}", c[0], &c[1..4], y.to_f64(), k * eps::<T>() * scale));
+                    bad.push(format!(
+                        "{}({:?}): got {:e}, oracle {o:e}, err {err:e}, bound {:e}",
+                        c[0],
+                        &c[1..4],
+                        y.to_f64(),
+                        k * eps::<T>() * scale
+                    ));
                 }
             }
-            Err(e) => bad.push(format!("{}({:?}): error {e:?}, oracle {o:e}", c[0], &c[1..4])),
+            Err(e) => bad.push(format!(
+                "{}({:?}): error {e:?}, oracle {o:e}",
+                c[0],
+                &c[1..4]
+            )),
         }
     }
     common::finish("fresh_points.tsv", &bad);
@@ -75,15 +95,46 @@ fn invalid<T: Float>(r: Result<T, Error>) -> bool {
 
 /// D4 edges: NaN and infinite arguments are InvalidInput for every function, both types.
 fn non_finite<T: Float>() {
-    for bad in [T::from_f64(f64::NAN), T::from_f64(f64::INFINITY), T::from_f64(f64::NEG_INFINITY)] {
+    for bad in [
+        T::from_f64(f64::NAN),
+        T::from_f64(f64::INFINITY),
+        T::from_f64(f64::NEG_INFINITY),
+    ] {
         let one = T::from_f64(1.5);
         let half = T::from_f64(0.5);
-        for name in ["gamma", "ln_gamma", "gamma_sign", "digamma", "trigamma", "erf", "erfc", "erfcx", "dawson", "erf_inv", "erfc_inv"] {
+        for name in [
+            "gamma",
+            "ln_gamma",
+            "gamma_sign",
+            "digamma",
+            "trigamma",
+            "erf",
+            "erfc",
+            "erfcx",
+            "dawson",
+            "erf_inv",
+            "erfc_inv",
+        ] {
             assert!(invalid(call::<T>(name, &[bad])), "{name}({bad:?})");
         }
-        for name in ["beta", "ln_beta", "gamma_ratio", "pochhammer", "gamma_p", "gamma_q", "gamma_p_inv", "gamma_q_inv"] {
-            assert!(invalid(call::<T>(name, &[bad, half])), "{name}({bad:?}, 0.5)");
-            assert!(invalid(call::<T>(name, &[one, bad])), "{name}(1.5, {bad:?})");
+        for name in [
+            "beta",
+            "ln_beta",
+            "gamma_ratio",
+            "pochhammer",
+            "gamma_p",
+            "gamma_q",
+            "gamma_p_inv",
+            "gamma_q_inv",
+        ] {
+            assert!(
+                invalid(call::<T>(name, &[bad, half])),
+                "{name}({bad:?}, 0.5)"
+            );
+            assert!(
+                invalid(call::<T>(name, &[one, bad])),
+                "{name}(1.5, {bad:?})"
+            );
         }
         for name in ["beta_inc", "beta_inc_inv"] {
             assert!(invalid(call::<T>(name, &[bad, one, half])));
@@ -140,7 +191,10 @@ fn identities() {
         let p = gamma_p(2.5, x).unwrap() + gamma_q(2.5, x).unwrap();
         assert!((p - 1.0).abs() <= 8.0 * eps::<f64>(), "P+Q at {x}");
         let b = beta_inc(2.5, 1.5, x / 4.0).unwrap() + beta_inc(1.5, 2.5, 1.0 - x / 4.0).unwrap();
-        assert!((b - 1.0).abs() <= 16.0 * eps::<f64>(), "beta symmetry at {x}");
+        assert!(
+            (b - 1.0).abs() <= 16.0 * eps::<f64>(),
+            "beta symmetry at {x}"
+        );
         let g = gamma(x + 1.0).unwrap() / (x * gamma(x).unwrap());
         assert!((g - 1.0).abs() <= 16.0 * eps::<f64>(), "recurrence at {x}");
     }
@@ -151,9 +205,15 @@ fn identities() {
 fn inverse_round_trips() {
     for p in [0.01f64, 0.3, 0.77, 0.99] {
         let x = gamma_p_inv(3.5, p).unwrap();
-        assert!((gamma_p(3.5, x).unwrap() - p).abs() <= 1e-13, "gamma_p_inv {p}");
+        assert!(
+            (gamma_p(3.5, x).unwrap() - p).abs() <= 1e-13,
+            "gamma_p_inv {p}"
+        );
         let y = beta_inc_inv(2.5, 4.5, p).unwrap();
-        assert!((beta_inc(2.5, 4.5, y).unwrap() - p).abs() <= 1e-13, "beta_inc_inv {p}");
+        assert!(
+            (beta_inc(2.5, 4.5, y).unwrap() - p).abs() <= 1e-13,
+            "beta_inc_inv {p}"
+        );
         let z = erf_inv(p).unwrap();
         assert!((erf(z).unwrap() - p).abs() <= 1e-14, "erf_inv {p}");
     }
