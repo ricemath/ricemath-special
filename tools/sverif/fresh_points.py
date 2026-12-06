@@ -65,20 +65,20 @@ R = {
 }
 
 
-class Stub:
+class Stub(types.ModuleType):
     """Stand in for optional float-mirror imports during route O generation."""
 
     def __getattr__(self, _attr: str) -> "Stub":
         """Accept attributes needed while importing the oracle modules."""
-        return Stub()
+        return Stub(_attr)
 
     def __call__(self, *_args: object, **_kwargs: object) -> "Stub":
         """Accept unused float-mirror constructors."""
-        return Stub()
+        return Stub("unused_constructor")
 
     def __or__(self, _other: object) -> "Stub":
         """Accept oracle type aliases during import."""
-        return Stub()
+        return Stub("unused_alias")
 
     __ror__ = __or__
 
@@ -88,7 +88,7 @@ def load() -> types.ModuleType:
     sys.path.insert(0, str(ORACLE))
     for n in ("numpy", "scipy", "scipy.special"):
         if n not in sys.modules:
-            sys.modules[n] = Stub()
+            sys.modules[n] = Stub(n)
     sys.modules["scipy"].special = sys.modules["scipy.special"]
     gen = importlib.import_module("gen_fixtures")
     info = {"f64": types.SimpleNamespace(
