@@ -11,10 +11,10 @@ Result key: yes = proved by the named test or command; SKIPPED = not checked in 
 | D1.2 | yes | same as D1.1 |
 | D1.3 | yes | same as D1.1 |
 | D1.4 | yes | same as D1.1 |
-| D1.5 | yes | `non_finite_is_invalid_input` calls each function, f64 and f32 |
-| D1.6 | yes | same as D1.5 |
-| D1.7 | yes | same as D1.5 |
-| D1.8 | yes | same as D1.5 |
+| D1.5 | SKIPPED | first-slice dispatch does not check these additional signatures (F1) |
+| D1.6 | SKIPPED | first-slice dispatch does not check these additional signatures (F1) |
+| D1.7 | SKIPPED | first-slice dispatch does not check these additional signatures (F1) |
+| D1.8 | SKIPPED | first-slice dispatch does not check these additional signatures (F1) |
 | D1.9 | SKIPPED | not checked (F1) |
 | D1.10 | SKIPPED | not checked (F1) |
 | D1.11 | yes | `grep -rnE 'todo!\|unimplemented!\|panic!' src/` prints nothing |
@@ -42,7 +42,7 @@ Result key: yes = proved by the named test or command; SKIPPED = not checked in 
 | D2.17 | SKIPPED | no fresh points (F1) |
 | D2.18 | SKIPPED | no fresh points (F1) |
 | D2.19 | SKIPPED | not checked (F1) |
-| D3.1 | yes | `non_finite_is_invalid_input` |
+| D3.1 | SKIPPED | `non_finite_is_invalid_input` checks variants, but not argument names (F1) |
 | D3.2 | SKIPPED | not checked (F1) |
 | D3.3 | SKIPPED | not checked (F1) |
 | D3.4 | SKIPPED | not checked (F1) |
@@ -67,7 +67,7 @@ Result key: yes = proved by the named test or command; SKIPPED = not checked in 
 | D3.23 | SKIPPED | not checked (F1) |
 | D3.24 | SKIPPED | not checked (F1) |
 | D3.25 | SKIPPED | not checked (F1) |
-| D4.1 | yes | `domain_errors`, `exact_special_values` (first-slice functions) |
+| D4.1 | SKIPPED | `domain_errors`, `exact_special_values` cover only part of the statement (F1) |
 | D4.2 | SKIPPED | not checked (F1) |
 | D4.3 | SKIPPED | not checked (F1) |
 | D4.4 | SKIPPED | not checked (F1) |
@@ -97,7 +97,7 @@ Result key: yes = proved by the named test or command; SKIPPED = not checked in 
 | D5.7 | SKIPPED | not checked (F1) |
 | D5.8 | SKIPPED | not checked (F1) |
 | D5.9 | SKIPPED | not checked (F1) |
-| D5.10 | yes | `go_pure_and_c_have_every_function` (partial: Erfi declared) |
+| D5.10 | SKIPPED | `go_pure_and_c_have_every_function` checks only Erfi in Go (F1) |
 | D5.11 | SKIPPED | not checked (F1) |
 | D5.12 | SKIPPED | not checked (F1) |
 | D5.13 | SKIPPED | not checked (F1) |
@@ -124,6 +124,12 @@ F1 (grade B): the statements marked SKIPPED were not checked. Fresh points cover
 
 Binding note: the Python ctypes and Go cgo bindings expose the 21 first-slice functions (D5.13, D5.15). The 23 later functions belong to open binding rows, so their absence is not a finding.
 
+## Retained review corrections
+
+The helper module is used through fixture replay and the recurrence tolerance helper; no new lint exception is needed. The fresh-point generator now passes the existing Ruff policy without a baseline change. Its optional upstream imports occur before fallback modules are installed, and the header reports the scipy version rather than the numpy version. The generated data is unchanged.
+
+Validation: `cargo test --offline --locked -j 2 --test sverif` passes 8 tests (0.06 s); `cargo clippy --offline --locked -j 2 --test sverif -- -D warnings` passes; `python3 -I tools/lint/check_lints.py` reports `lint standard v1: ok, 3 baseline exceptions`. All 110 checklist IDs have report rows. Partial evidence above is explicitly SKIPPED.
+
 ## Ignored tests
 
 None. `cargo test --offline --test sverif -- --ignored` runs 0 tests.
@@ -132,6 +138,7 @@ None. `cargo test --offline --test sverif -- --ignored` runs 0 tests.
 
 - `cargo public-api`: not installed; the `pub use` lines of src/lib.rs were used.
 - Upstream source (route X): not available; the upstream column is `-`.
-- No network: no download was tried.
+- Generator rerun: SKIPPED; the current Python environment lacks mpmath (`ModuleNotFoundError`). Retained generated values were replayed unchanged. No network download was tried under the session restriction.
+- Coverage summary: SKIPPED; cargo llvm-cov is installed, but no coverage run was made. Coverage is not correctness evidence.
 
 SVERIF: B 2026-12-06 74247fe
