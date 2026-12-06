@@ -20,7 +20,6 @@
 //! - `sin_pi(x) = sin(pi x)` with the exact reduction `r = x - 2 round(x / 2)` to `[-1, 1]`
 //!   and then to `[-1/2, 1/2]`, so the zeros at the integers are exact.
 
-
 use crate::error::{Error, POLE, check_finite, value};
 use crate::float::Float;
 use crate::generated::consts as k;
@@ -83,7 +82,9 @@ pub(crate) fn shift<T: Float>(x: T) -> u32 {
     if x >= xs {
         0
     } else {
-        (xs - x).ceil().to_f64() as u32
+        let steps = (xs - x).ceil().to_f64();
+        // On the documented domain x > 0, steps is an exact integer in 1..=10.
+        (1_u32..=10).find(|&n| f64::from(n) == steps).unwrap_or(0)
     }
 }
 

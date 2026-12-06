@@ -63,7 +63,8 @@ mod tests {
     fn zero_start_and_golden_ratio() {
         // 0 + 1 / (1 + 1 / (1 + ...)) = 1 / phi
         let v = continued_fraction(0.0_f64, |_| (1.0, 1.0), 100).unwrap();
-        let phi = (1.0 + Float::sqrt(5.0_f64)) / 2.0;
+        let numerator = 1.0 + Float::sqrt(5.0_f64);
+        let phi = numerator / 2.0;
         assert!((v - 1.0 / phi).abs() <= 4.0 * f64::EPSILON);
     }
 
