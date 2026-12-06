@@ -1,0 +1,27 @@
+# Draft spec, not checked by tools/check_specs.py (outside spec/). Form of the spec/ files.
+name: student_t_ppf
+module: student_t_ppf
+status: proposed
+row: TBD
+functions: [student_t_ppf]
+signatures: |
+  pub fn student_t_ppf<T: Float>(p: T, nu: T) -> Result<T, Error>
+summary: "quantile (inverse CDF) of Student t with nu degrees of freedom"
+fixture: none (the generator row adds tests/data/student_t_ppf.tsv)
+formula: "solve p = student_t_cdf(t, nu) through beta_inc_inv on x = nu / (nu + t^2) with the smaller tail; sign from p - 1/2"
+range_note: "0 < p < 1 (p = 0 and 1 NoValue), nu > 0 finite; round-trip with student_t_cdf"
+citations:
+  - source: "Definitions and identities as the handbooks give them (Abramowitz and Stegun 1964, public domain; NIST DLMF, terms to check); no source text read for this draft"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits: mpmath findroot of the t CDF at 60 digits"
+    test: tests/student_t_ppf.rs
+  - route: X
+    what: "scipy.special (BSD-3-Clause) float64: stdtrit"
+    test: tests/student_t_ppf.rs
+  - route: P
+    what: "student_t_cdf(ppf(p)) = p; ppf(1 - p) = -ppf(p); nu = 1 gives tan(pi (p - 1/2))"
+    test: tests/student_t_ppf.rs
+types: [f32, f64]

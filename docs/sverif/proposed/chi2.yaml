@@ -1,0 +1,28 @@
+# Draft spec, not checked by tools/check_specs.py (outside spec/). Form of the spec/ files.
+name: chi2
+module: chi2
+status: proposed
+row: TBD
+functions: [chi2_cdf, chi2_sf]
+signatures: |
+  pub fn chi2_cdf<T: Float>(x: T, k: T) -> Result<T, Error>
+  pub fn chi2_sf<T: Float>(x: T, k: T) -> Result<T, Error>
+summary: "chi-square CDF and survival function with k degrees of freedom"
+fixture: none (the generator row adds tests/data/chi2.tsv)
+formula: "chi2_cdf(x, k) = gamma_p(k/2, x/2); chi2_sf = gamma_q(k/2, x/2)"
+range_note: "x >= 0, k > 0 finite (else InvalidInput x or k); no new method"
+citations:
+  - source: "Definitions and identities as the handbooks give them (Abramowitz and Stegun 1964, public domain; NIST DLMF, terms to check); no source text read for this draft"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits: gammainc(k/2, x/2) and its complement"
+    test: tests/chi2.rs
+  - route: X
+    what: "scipy.special (BSD-3-Clause) float64: chdtr, chdtrc"
+    test: tests/chi2.rs
+  - route: P
+    what: "cdf + sf = 1; k = 2 gives 1 - exp(-x/2); agreement with gamma_p and gamma_q"
+    test: tests/chi2.rs
+types: [f32, f64]

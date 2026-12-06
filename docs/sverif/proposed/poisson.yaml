@@ -1,0 +1,28 @@
+# Draft spec, not checked by tools/check_specs.py (outside spec/). Form of the spec/ files.
+name: poisson
+module: poisson
+status: proposed
+row: TBD
+functions: [poisson_cdf, poisson_sf]
+signatures: |
+  pub fn poisson_cdf<T: Float>(k: T, lambda: T) -> Result<T, Error>
+  pub fn poisson_sf<T: Float>(k: T, lambda: T) -> Result<T, Error>
+summary: "Poisson CDF P(X <= k) and survival P(X > k) for integer k >= 0"
+fixture: none (the generator row adds tests/data/poisson.tsv)
+formula: "poisson_cdf(k, l) = gamma_q(k + 1, l); poisson_sf = gamma_p(k + 1, l)"
+range_note: "k integer >= 0 as float (else InvalidInput k), l >= 0 finite; l = 0 gives cdf 1"
+citations:
+  - source: "Definitions and identities as the handbooks give them (Abramowitz and Stegun 1964, public domain; NIST DLMF, terms to check); no source text read for this draft"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits: sum of exp(-l) l^j / j! for j <= k, exact rational partial sums"
+    test: tests/poisson.rs
+  - route: X
+    what: "scipy.special (BSD-3-Clause) float64: pdtr, pdtrc"
+    test: tests/poisson.rs
+  - route: P
+    what: "cdf(k) - cdf(k-1) = pmf; cdf + sf = 1; l = 0 limit"
+    test: tests/poisson.rs
+types: [f32, f64]

@@ -1,0 +1,28 @@
+# Draft spec, not checked by tools/check_specs.py (outside spec/). Form of the spec/ files.
+name: binomial_sf
+module: binomial_sf
+status: proposed
+row: TBD
+functions: [binomial_sf, binomial_pmf]
+signatures: |
+  pub fn binomial_sf<T: Float>(k: T, n: T, p: T) -> Result<T, Error>
+  pub fn binomial_pmf<T: Float>(k: T, n: T, p: T) -> Result<T, Error>
+summary: "binomial upper tail P(X > k) and point probability, without 1 - cdf cancellation"
+fixture: none (the generator row adds tests/data/binomial_sf.tsv)
+formula: "binomial_sf = beta_inc(k + 1, n - k, p); pmf = exp(ln_binomial(n, k) + k ln p + (n - k) ln_1p(-p))"
+range_note: "integers 0 <= k <= n, 0 <= p <= 1; p = 0 and p = 1 exact"
+citations:
+  - source: "Definitions and identities as the handbooks give them (Abramowitz and Stegun 1964, public domain; NIST DLMF, terms to check); no source text read for this draft"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits: sum of exact binomial terms at 60 digits"
+    test: tests/binomial_sf.rs
+  - route: X
+    what: "scipy.special (BSD-3-Clause) float64: bdtrc, binom.pmf"
+    test: tests/binomial_sf.rs
+  - route: P
+    what: "cdf + sf = 1; sum of pmf over k = 1; p = 1/2 symmetry"
+    test: tests/binomial_sf.rs
+types: [f32, f64]
