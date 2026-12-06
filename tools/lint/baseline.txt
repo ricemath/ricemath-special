@@ -6,4 +6,3 @@ src/generated/consts.rs 1
 tests/erfcx.rs 1
 tests/fixtures.rs 3
 tests/replay_guard.rs 1
-wasm/src/lib.rs 1
