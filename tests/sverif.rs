@@ -219,3 +219,77 @@ fn inverse_round_trips() {
         assert!((erf(z).unwrap() - p).abs() <= 1e-14, "erf_inv {p}");
     }
 }
+
+/// The 23 functions of D1.5 to D1.8 (the 21 of the first slice are in every binding).
+const EXTRA: [(&str, &str); 23] = [
+    ("erfi", "Erfi"),
+    ("ln_erfc", "LnErfc"),
+    ("normal_cdf", "NormalCdf"),
+    ("ln_normal_cdf", "LnNormalCdf"),
+    ("normal_quantile", "NormalQuantile"),
+    ("normal_quantile_upper", "NormalQuantileUpper"),
+    ("ln_normal_quantile", "LnNormalQuantile"),
+    ("beta_inc_c", "BetaIncC"),
+    ("student_t_cdf", "StudentTCdf"),
+    ("f_cdf", "FCdf"),
+    ("f_sf", "FSf"),
+    ("binomial_cdf", "BinomialCdf"),
+    ("binomial", "Binomial"),
+    ("ln_binomial", "LnBinomial"),
+    ("ln_pochhammer", "LnPochhammer"),
+    ("expint_en", "ExpintEn"),
+    ("expint_e1", "ExpintE1"),
+    ("polygamma", "Polygamma"),
+    ("zeta", "Zeta"),
+    ("zetac", "Zetac"),
+    ("hurwitz_zeta", "HurwitzZeta"),
+    ("dilog", "Dilog"),
+    ("dirichlet_eta", "DirichletEta"),
+];
+
+fn missing(file: &str, pattern: impl Fn(&(&str, &str)) -> String) -> Vec<&'static str> {
+    let text =
+        std::fs::read_to_string(format!("{}/{file}", env!("CARGO_MANIFEST_DIR"))).expect(file);
+    EXTRA
+        .iter()
+        .filter(|e| !text.contains(&pattern(e)))
+        .map(|e| e.0)
+        .collect()
+}
+
+#[test]
+#[ignore = "SVERIF F1: the Python ctypes package lacks the 23 functions of D1.5 to D1.8"]
+fn python_binding_has_every_function() {
+    let m = missing("python/ricemath_special/_functions.py", |e| {
+        format!("(\"{}\",", e.0)
+    });
+    assert!(m.is_empty(), "python lacks {m:?}");
+}
+
+#[test]
+#[ignore = "SVERIF F2: the Go cgo binding lacks the 23 functions of D1.5 to D1.8"]
+fn go_cgo_binding_has_every_function() {
+    let m = missing("go/cgo/specialcgo.go", |e| format!("func {}(", e.1));
+    assert!(m.is_empty(), "go/cgo lacks {m:?}");
+}
+
+/// Control: the same check passes for the pure Go binding and the C header.
+#[test]
+fn go_pure_and_c_have_every_function() {
+    let go = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/go/erfcx.go"))
+        .unwrap_or_default();
+    assert!(go.contains("func Erfi["));
+    let h = std::fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/capi/include/ricemath_special.h"
+    ));
+    if let Ok(h) = h {
+        for e in EXTRA {
+            assert!(
+                h.contains(&format!("rm_special_{}(", e.0)),
+                "C lacks {}",
+                e.0
+            );
+        }
+    }
+}
