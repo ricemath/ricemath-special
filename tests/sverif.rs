@@ -1,7 +1,6 @@
 //! SVERIF-2 checks: fresh oracle points (tests/sverif/generated/fresh_points.tsv, route O,
 //! made by tools/sverif/fresh_points.py) and edge tests of statements of docs/sverif/dod.md.
 //! Ignored tests are the failing proofs of the findings of docs/sverif/report.md.
-#[allow(dead_code)] // the helper module serves every test file; this file uses a part of it
 mod common;
 
 use common::{eps, num, within};
@@ -183,7 +182,7 @@ fn exact_special_values() {
     assert_eq!(gamma_sign(-1.5f32).unwrap(), 1.0);
 }
 
-/// Properties: erf + erfc = 1, P + Q = 1, symmetry I_x(a,b) = 1 - I_(1-x)(b,a), gamma recurrence.
+/// Properties: erf + erfc = 1, P + Q = 1, symmetry `I_x(a,b)` = 1 - `I_(1-x)(b,a)`, gamma recurrence.
 #[test]
 fn identities() {
     for x in [0.1f64, 0.7, 1.9, 3.2] {
