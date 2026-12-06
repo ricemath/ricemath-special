@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Fresh oracle points for SVERIF: inputs that are not in tests/fixtures/, with route O values.
 
 Usage: python3 tools/sverif/fresh_points.py --date YYYY-MM-DD [--seed N] [--upstream-src PATH]
@@ -11,6 +10,7 @@ none is typed. The inputs are rounded to f32, so one row serves both types.
 """
 import argparse
 import importlib
+import math
 import pathlib
 import random
 import struct
@@ -21,7 +21,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 ORACLE = ROOT / "tools" / "oracle"
 
 
-def f32(v):
+def f32(v: float) -> float:
+    """Round an input to the caller's binary32 representation."""
     try:
         return struct.unpack("f", struct.pack("f", v))[0]
     except OverflowError:
@@ -57,34 +58,43 @@ R = {
     "gamma_q_inv": [[(0.5, 5), (0.05, 0.95)], [(20, 50), (1e-4, 1e-2, "log")],
                     [(0.05, 0.3), (0.9, 0.99)], [(200, 400), (0.4, 0.6)]],
     "beta_inc": [[(0.5, 5), (0.5, 5), (0.1, 0.9)], [(20, 50), (20, 50), (0.4, 0.6)],
-                 [(0.05, 0.5), (5, 10), (1e-3, 1e-1, "log")], [(100, 200), (100, 200), (0.45, 0.55)]],
+                 [(0.05, 0.5), (5, 10), (1e-3, 1e-1, "log")],
+                 [(100, 200), (100, 200), (0.45, 0.55)]],
     "beta_inc_inv": [[(0.5, 5), (0.5, 5), (0.1, 0.9)], [(20, 50), (20, 50), (0.01, 0.99)],
                      [(0.1, 0.5), (5, 10), (1e-3, 1e-1, "log")], [(1, 3), (1, 3), (0.999, 0.9999)]],
 }
 
 
-class Any:
-    def __getattr__(self, attr):
-        return Any()
+class Stub:
+    """Stand in for optional float-mirror imports during route O generation."""
 
-    def __call__(self, *a, **k):
-        return Any()
+    def __getattr__(self, _attr: str) -> "Stub":
+        """Accept attributes needed while importing the oracle modules."""
+        return Stub()
 
-    def __or__(self, other):
-        return Any()
+    def __call__(self, *_args: object, **_kwargs: object) -> "Stub":
+        """Accept unused float-mirror constructors."""
+        return Stub()
+
+    def __or__(self, _other: object) -> "Stub":
+        """Accept oracle type aliases during import."""
+        return Stub()
 
     __ror__ = __or__
 
 
-def load(upstream):
+def load() -> types.ModuleType:
+    """Load the independent oracle without requiring its float mirror packages."""
     sys.path.insert(0, str(ORACLE))
     for n in ("numpy", "scipy", "scipy.special"):
         if n not in sys.modules:
-            sys.modules[n] = Any()
+            sys.modules[n] = Stub()
     sys.modules["scipy"].special = sys.modules["scipy.special"]
     gen = importlib.import_module("gen_fixtures")
-    info = {"f64": types.SimpleNamespace(eps=2.0**-52, max=1.7976931348623157e308, tiny=2.2250738585072014e-308),
-            "f32": types.SimpleNamespace(eps=2.0**-23, max=3.4028234663852886e38, tiny=1.1754943508222875e-38)}
+    info = {"f64": types.SimpleNamespace(
+                eps=2.0**-52, max=1.7976931348623157e308, tiny=2.2250738585072014e-308),
+            "f32": types.SimpleNamespace(
+                eps=2.0**-23, max=3.4028234663852886e38, tiny=1.1754943508222875e-38)}
     gen.TYPES = {"f64": "f64", "f32": "f32"}
     gen.np = types.SimpleNamespace(finfo=lambda t: info[t])
     for n in ("gen_beta_distributions", "gen_beta_inc_c", "gen_binomial"):
@@ -92,7 +102,8 @@ def load(upstream):
     return gen
 
 
-def fixture_keys():
+def fixture_keys() -> set[tuple]:
+    """Index existing inputs in both float representations."""
     keys = set()
     for f in ("values.tsv", "values_f32.tsv"):
         for line in (ROOT / "tests" / "fixtures" / f).read_text().splitlines():
@@ -104,7 +115,8 @@ def fixture_keys():
     return keys
 
 
-def fixture_k(name):
+def fixture_k(name: str) -> int:
+    """Read the established tolerance factor without changing fixtures."""
     ks = []
     for f in ("values.tsv", "values_f32.tsv"):
         for line in (ROOT / "tests" / "fixtures" / f).read_text().splitlines():
@@ -114,71 +126,95 @@ def fixture_k(name):
     return max(ks)
 
 
-def draw(rng, regions):
+def draw(rng: types.ModuleType, regions: list[tuple]) -> tuple[float, ...]:
+    """Draw reproducible numerical probes, with binary32 input rounding."""
     out = []
     for spec in regions:
         if spec[0] == "rel":
             out.append(out[spec[1]] * rng.uniform(spec[2], spec[3]))
         elif len(spec) == 3:
-            import math
             out.append(math.exp(rng.uniform(math.log(spec[0]), math.log(spec[1]))))
         else:
             out.append(rng.uniform(spec[0], spec[1]))
     return tuple(f32(v) for v in out)
 
 
+def upstream_route(path: str | None) -> str:
+    """Import optional route X before route O installs fallback modules."""
+    if not path:
+        return "none"
+    sys.path.insert(0, path)
+    try:
+        scipy = importlib.import_module("scipy")
+        importlib.import_module("scipy.special")
+        importlib.import_module("numpy")
+    except ImportError:
+        print("SKIPPED: upstream code not importable", file=sys.stderr)
+        return "none"
+    return "scipy " + scipy.__version__
+
+
+def reference(gen: types.ModuleType, name: str, a: tuple[float, ...],
+              k: int, upstream: str) -> str | None:
+    """Compute an independent value and condition bound, rejecting unusable probes."""
+    fn, mp = gen.BY_NAME[name], gen.mp
+    try:
+        o = gen.inv_o(name, a, None) if fn.kind == "inv" and fn.o is None else fn.o(a)
+        if o is None:
+            return None
+        sc64, _ = gen.scale_and_s(fn, a, o, "f64")
+        sc32, _ = gen.scale_and_s(fn, a, o, "f32")
+    except gen.ORACLE_ERRORS:
+        return None
+    if not (mp.isfinite(o) and mp.isfinite(sc64)):
+        return None
+    if abs(o) > 3e38 or (o != 0 and abs(o) < 1e-37):
+        return None
+    x = "-"
+    if upstream != "none":
+        try:
+            x = repr(float(gen.F.X[name](*a)))
+        except (KeyError, TypeError, ValueError, ArithmeticError):
+            x = "-"
+    cols = [repr(v) for v in a] + ["-"] * (3 - len(a))
+    return "\t".join([name, *cols, mp.nstr(o, 17), f"{float(sc64):.17g}",
+                      f"{float(sc32):.17g}", str(k), x])
+
+
 def main() -> None:
+    """Write fresh probes using only the independent repository oracle."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", required=True)
     ap.add_argument("--seed", type=int, default=20261206)
     ap.add_argument("--upstream-src")
     args = ap.parse_args()
-    gen = load(args.upstream_src)
-    mp, _F = gen.mp, gen.F
-    upstream, x_of = "none", None
-    if args.upstream_src:
-        sys.path.insert(0, args.upstream_src)
-        try:
-            import numpy as np
-            import scipy.special as sc  # route X
-            upstream, x_of = sc.__name__ + " " + np.__version__, sc
-        except ImportError:
-            print("SKIPPED: upstream code not importable from " + args.upstream_src, file=sys.stderr)
+    upstream = upstream_route(args.upstream_src)
+    gen = load()
     seen = fixture_keys()
-    rng = random.Random(args.seed)
+    # A seeded stream reproduces numerical probes; no security decisions use it.
+    rng = random
+    rng.seed(args.seed)
     rows = []
     for name, regions in R.items():
-        fn = gen.BY_NAME[name]
         k = fixture_k(name)
         for reg in regions:
             for _try in range(50):
                 a = draw(rng, reg)
                 if (name, *a) in seen:
                     continue
-                try:
-                    o = gen.inv_o(name, a, None) if fn.kind == "inv" and fn.o is None else fn.o(a)
-                    if o is None:
-                        continue
-                    sc64, _ = gen.scale_and_s(fn, a, o, "f64")
-                    sc32, _ = gen.scale_and_s(fn, a, o, "f32")
-                except gen.ORACLE_ERRORS:
-                    continue
-                if not (mp.isfinite(o) and mp.isfinite(sc64)) or abs(o) > 3e38 or (o != 0 and abs(o) < 1e-37):
-                    continue
-                x = "-"
-                if x_of is not None:
-                    try:
-                        x = repr(float(gen.F.X[name](*a)))
-                    except Exception:
-                        x = "-"
-                cols = [repr(v) for v in a] + ["-"] * (3 - len(a))
-                rows.append("\t".join([name, *cols, mp.nstr(o, 17), f"{float(sc64):.17g}", f"{float(sc32):.17g}", str(k), x]))
-                break
+                row = reference(gen, name, a, k, upstream)
+                if row is not None:
+                    rows.append(row)
+                    break
     out = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
-    head = [f"# generator: tools/sverif/fresh_points.py {args.date} mpmath {mp.__version__} upstream {upstream}",
-            "# seed %d; inputs rounded to f32 (exact in f64); o: route O, 17 significant digits; "
-            "scale64, scale32: |o| + condition + method term; k: the largest k of the function in tests/fixtures/" % args.seed,
-            "function\ta1\ta2\ta3\to\tscale64\tscale32\tk\tx"]
+    head = [
+        (f"# generator: tools/sverif/fresh_points.py {args.date} "
+        f"mpmath {gen.mp.__version__} upstream {upstream}"),
+        (f"# seed {args.seed}; inputs rounded to f32 (exact in f64); "
+        "o: route O, 17 significant digits; scale64, scale32: |o| + condition + method term; "
+        "k: the largest k of the function in tests/fixtures/"),
+        "function\ta1\ta2\ta3\to\tscale64\tscale32\tk\tx",
+    ]
     out.write_text("\n".join(head + rows) + "\n")
     print(len(rows), "rows")
 
