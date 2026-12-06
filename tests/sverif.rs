@@ -1,6 +1,7 @@
-//! SVERIF-2 checks: fresh oracle points (tests/sverif/generated/fresh_points.tsv, route O,
-//! made by tools/sverif/fresh_points.py) and edge tests of statements of docs/sverif/dod.md.
-//! Ignored tests are the failing proofs of the findings of docs/sverif/report.md.
+//! SVERIF-2 checks: fresh oracle points (`tests/sverif/generated/fresh_points.tsv`, route O,
+//! made by `tools/sverif/fresh_points.py`) and edge tests of statements of `docs/sverif/dod.md`.
+//! Ignored tests are the failing proofs of the findings of `docs/sverif/report.md`.
+#[expect(dead_code, reason = "the helper module serves every test file; this file uses a part")]
 mod common;
 
 use common::{eps, num, within};
@@ -93,7 +94,7 @@ fn invalid<T: Float>(r: Result<T, Error>) -> bool {
     matches!(r, Err(Error::InvalidInput { .. }))
 }
 
-/// D4 edges: NaN and infinite arguments are InvalidInput for every function, both types.
+/// D4 edges: NaN and infinite arguments are `InvalidInput` for every function, both types.
 fn non_finite<T: Float>() {
     for bad in [
         T::from_f64(f64::NAN),
@@ -150,7 +151,7 @@ fn non_finite_is_invalid_input() {
     non_finite::<f32>();
 }
 
-/// D4 domain: out of range probabilities and non-positive shapes are InvalidInput.
+/// D4 domain: out of range probabilities and non-positive shapes are `InvalidInput`.
 #[test]
 fn domain_errors() {
     assert!(invalid(erf_inv(1.5f64)));
