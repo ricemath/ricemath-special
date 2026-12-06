@@ -84,7 +84,9 @@ pub(crate) fn shift<T: Float>(x: T) -> u32 {
     } else {
         let steps = (xs - x).ceil().to_f64();
         // On the documented domain x > 0, steps is an exact integer in 1..=10.
-        (1_u32..=10).find(|&n| f64::from(n) == steps).unwrap_or(0)
+        (1_u32..=10)
+            .find(|&n| f64::from(n).to_bits() == steps.to_bits())
+            .unwrap_or(0)
     }
 }
 
@@ -301,6 +303,13 @@ mod tests {
             assert_eq!(super::shift(x), expected);
         }
         assert_eq!(super::shift(f32::from_bits(1)), 10);
+        for n in 0_u32..10 {
+            let x = 10.0 - f64::from(n);
+            assert_eq!(super::shift(x), n);
+            assert_eq!(super::shift(x - 0.5), n + 1);
+            assert_eq!(super::shift(<f32 as Float>::from_f64(x)), n);
+            assert_eq!(super::shift(<f32 as Float>::from_f64(x - 0.5)), n + 1);
+        }
     }
 
     #[test]
