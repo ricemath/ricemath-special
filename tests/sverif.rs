@@ -1,7 +1,6 @@
 //! SVERIF-2 checks: fresh oracle points (`tests/sverif/generated/fresh_points.tsv`, route O,
 //! made by `tools/sverif/fresh_points.py`) and edge tests of statements of `docs/sverif/dod.md`.
 //! Ignored tests are the failing proofs of the findings of `docs/sverif/report.md`.
-#[expect(dead_code, reason = "the helper module serves every test file; this file uses a part")]
 mod common;
 
 use common::{eps, num, within};
@@ -83,11 +82,13 @@ fn fresh<T: Float>() -> usize {
 #[test]
 fn fresh_points_f64() {
     assert!(fresh::<f64>() >= 60);
+    assert!(common::replay::<f64, _>("gamma", |a| gamma(a[0])).rows > 0);
 }
 
 #[test]
 fn fresh_points_f32() {
     assert!(fresh::<f32>() >= 60);
+    assert!(common::replay::<f32, _>("gamma", |a| gamma(a[0])).rows > 0);
 }
 
 fn invalid<T: Float>(r: Result<T, Error>) -> bool {
@@ -197,7 +198,7 @@ fn identities() {
             "beta symmetry at {x}"
         );
         let g = gamma(x + 1.0).unwrap() / (x * gamma(x).unwrap());
-        assert!((g - 1.0).abs() <= 16.0 * eps::<f64>(), "recurrence at {x}");
+        assert!(common::close(g, 1.0, 16.0), "recurrence at {x}");
     }
 }
 

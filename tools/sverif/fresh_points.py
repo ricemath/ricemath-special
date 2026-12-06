@@ -96,11 +96,11 @@ def fixture_keys():
     keys = set()
     for f in ("values.tsv", "values_f32.tsv"):
         for line in (ROOT / "tests" / "fixtures" / f).read_text().splitlines():
-            if line.startswith("#") or line.startswith("function"):
+            if line.startswith(("#", "function")):
                 continue
             c = line.split("\t")
-            keys.add((c[0],) + tuple(f32(float(v)) for v in c[1:4] if v != "-"))
-            keys.add((c[0],) + tuple(float(v) for v in c[1:4] if v != "-"))
+            keys.add((c[0], *tuple(f32(float(v)) for v in c[1:4] if v != "-")))
+            keys.add((c[0], *tuple(float(v) for v in c[1:4] if v != "-")))
     return keys
 
 
@@ -127,21 +127,21 @@ def draw(rng, regions):
     return tuple(f32(v) for v in out)
 
 
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", required=True)
     ap.add_argument("--seed", type=int, default=20261206)
     ap.add_argument("--upstream-src")
     args = ap.parse_args()
     gen = load(args.upstream_src)
-    mp, F = gen.mp, gen.F
+    mp, _F = gen.mp, gen.F
     upstream, x_of = "none", None
     if args.upstream_src:
         sys.path.insert(0, args.upstream_src)
         try:
+            import numpy as np
             import scipy.special as sc  # route X
-            import numpy
-            upstream, x_of = sc.__name__ + " " + numpy.__version__, sc
+            upstream, x_of = sc.__name__ + " " + np.__version__, sc
         except ImportError:
             print("SKIPPED: upstream code not importable from " + args.upstream_src, file=sys.stderr)
     seen = fixture_keys()
@@ -153,7 +153,7 @@ def main():
         for reg in regions:
             for _try in range(50):
                 a = draw(rng, reg)
-                if (name,) + a in seen:
+                if (name, *a) in seen:
                     continue
                 try:
                     o = gen.inv_o(name, a, None) if fn.kind == "inv" and fn.o is None else fn.o(a)
@@ -172,11 +172,10 @@ def main():
                     except Exception:
                         x = "-"
                 cols = [repr(v) for v in a] + ["-"] * (3 - len(a))
-                rows.append("\t".join([name] + cols + [mp.nstr(o, 17), "%.17g" % float(sc64),
-                                                       "%.17g" % float(sc32), str(k), x]))
+                rows.append("\t".join([name, *cols, mp.nstr(o, 17), f"{float(sc64):.17g}", f"{float(sc32):.17g}", str(k), x]))
                 break
     out = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
-    head = ["# generator: tools/sverif/fresh_points.py %s mpmath %s upstream %s" % (args.date, mp.__version__, upstream),
+    head = [f"# generator: tools/sverif/fresh_points.py {args.date} mpmath {mp.__version__} upstream {upstream}",
             "# seed %d; inputs rounded to f32 (exact in f64); o: route O, 17 significant digits; "
             "scale64, scale32: |o| + condition + method term; k: the largest k of the function in tests/fixtures/" % args.seed,
             "function\ta1\ta2\ta3\to\tscale64\tscale32\tk\tx"]
