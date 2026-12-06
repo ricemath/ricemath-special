@@ -235,6 +235,19 @@ fn kind_name(code: i32) -> *const c_char {
 mod tests {
     use super::*;
     use ricemath_special as core_math;
+    #[test]
+    fn wasm_addresses_preserve_low_32_bits() {
+        for (address, expected) in [
+            (0, 0),
+            (1, 1),
+            (0x1234_5678, 0x1234_5678),
+            (0xffff_ffff, u32::MAX),
+            (usize::MAX, u32::MAX),
+        ] {
+            let pointer = core::ptr::without_provenance::<u8>(address);
+            assert_eq!(wasm_address(pointer), expected);
+        }
+    }
     fn set_args(values: &[f64]) {
         let ptr = args_ptr(u32::try_from(values.len()).unwrap_or(0));
         STATE.with(|s| {
