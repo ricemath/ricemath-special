@@ -20,11 +20,6 @@
 //! - `sin_pi(x) = sin(pi x)` with the exact reduction `r = x - 2 round(x / 2)` to `[-1, 1]`
 //!   and then to `[-1/2, 1/2]`, so the zeros at the integers are exact.
 
-#![expect(
-    clippy::cast_possible_truncation,
-    clippy::cast_sign_loss,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 
 use crate::error::{Error, POLE, check_finite, value};
 use crate::float::Float;

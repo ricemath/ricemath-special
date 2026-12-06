@@ -60,10 +60,6 @@ mod tests {
     }
 
     #[test]
-    #[expect(
-        clippy::manual_midpoint,
-        reason = "lint standard v1 baseline: refactory clears it"
-    )]
     fn zero_start_and_golden_ratio() {
         // 0 + 1 / (1 + 1 / (1 + ...)) = 1 / phi
         let v = continued_fraction(0.0_f64, |_| (1.0, 1.0), 100).unwrap();
