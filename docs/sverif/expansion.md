@@ -38,7 +38,7 @@ check of BSL-1.0 first and adds a source row to PROVENANCE.md; it is not a funct
 
 The files are in `docs/sverif/proposed/` (status `proposed`; outside `spec/` so `tools/check_specs.py`
 does not read them): `chi2.yaml` (1), `poisson.yaml` (2), `student_t_ppf.yaml` (3), `binomial_sf.yaml` (4),
-`logistic.yaml` (7), `lambert_w.yaml` (8).
+`logistic.yaml` (7).
 
 ## Ranked list (best ratio of use to size first)
 
@@ -47,7 +47,7 @@ does not read them): `chi2.yaml` (1), `poisson.yaml` (2), `student_t_ppf.yaml` (
 3. `student_t_ppf` (`proposed/student_t_ppf.yaml`): decide the accuracy bound for tiny `p` and large `nu`.
 4. `binomial_sf` (`proposed/binomial_sf.yaml`): decide whether the point probability stays in the same row.
 5. `logistic` (`proposed/logistic.yaml`): decide whether this crate or a stats crate owns it.
-6. `lambert_w` (`proposed/lambert_w.yaml`): decide the start values and the tolerance near `-1/e`.
+6. `lambert_w` (candidate 8, no draft file yet): decide the start values and the tolerance near `-1/e`.
 7. Candidates 5 and 6: decide after 1 to 4 are done; 6 needs a method decision.
 8. Candidates 10 to 14: decide the crate owner (Bessel, elliptic-modular) before any row; each needs a research row first.
 9. Candidate 9: decide the licence of the paper method before any work.
