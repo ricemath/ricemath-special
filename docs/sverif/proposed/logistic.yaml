@@ -1,0 +1,29 @@
+# Draft spec, not checked by tools/check_specs.py (outside spec/). Form of the spec/ files.
+name: logistic
+module: logistic
+status: proposed
+row: TBD
+functions: [expit, logit, log_expit]
+signatures: |
+  pub fn expit<T: Float>(x: T) -> Result<T, Error>
+  pub fn logit<T: Float>(p: T) -> Result<T, Error>
+  pub fn log_expit<T: Float>(x: T) -> Result<T, Error>
+summary: "logistic function, its inverse, and ln of the logistic function without overflow"
+fixture: none (the generator row adds tests/data/logistic.tsv)
+formula: "expit = 1 / (1 + exp(-x)) in two branches by sign of x; logit = ln(p / (1 - p)) with ln_1p near 0 and 1; log_expit = -ln_1p(exp(-x)) for x >= 0, else x - ln_1p(exp(x))"
+range_note: "x finite; 0 <= p <= 1 (p = 0 and 1 NoValue); no new constants"
+citations:
+  - source: "Definitions and identities as the handbooks give them (Abramowitz and Stegun 1964, public domain; NIST DLMF, terms to check); no source text read for this draft"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits: direct formula at 60 digits"
+    test: tests/logistic.rs
+  - route: X
+    what: "scipy.special (BSD-3-Clause) float64: expit, logit, log_expit"
+    test: tests/logistic.rs
+  - route: P
+    what: "logit(expit(x)) = x; expit(-x) = 1 - expit(x); log_expit(x) = ln expit(x) in the middle range"
+    test: tests/logistic.rs
+types: [f32, f64]
