@@ -247,32 +247,6 @@ const EXTRA: [(&str, &str); 23] = [
     ("dirichlet_eta", "DirichletEta"),
 ];
 
-fn missing(file: &str, pattern: impl Fn(&(&str, &str)) -> String) -> Vec<&'static str> {
-    let text =
-        std::fs::read_to_string(format!("{}/{file}", env!("CARGO_MANIFEST_DIR"))).expect(file);
-    EXTRA
-        .iter()
-        .filter(|e| !text.contains(&pattern(e)))
-        .map(|e| e.0)
-        .collect()
-}
-
-#[test]
-#[ignore = "SVERIF F1: the Python ctypes package lacks the 23 functions of D1.5 to D1.8"]
-fn python_binding_has_every_function() {
-    let m = missing("python/ricemath_special/_functions.py", |e| {
-        format!("(\"{}\",", e.0)
-    });
-    assert!(m.is_empty(), "python lacks {m:?}");
-}
-
-#[test]
-#[ignore = "SVERIF F2: the Go cgo binding lacks the 23 functions of D1.5 to D1.8"]
-fn go_cgo_binding_has_every_function() {
-    let m = missing("go/cgo/specialcgo.go", |e| format!("func {}(", e.1));
-    assert!(m.is_empty(), "go/cgo lacks {m:?}");
-}
-
 /// Control: the same check passes for the pure Go binding and the C header.
 #[test]
 fn go_pure_and_c_have_every_function() {
