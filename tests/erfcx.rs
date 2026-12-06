@@ -1,7 +1,9 @@
 //! Replay of the fixture rows of `erfcx` and `dawson`, and the route P properties.
 
-#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
+
+// Keep the shared route P helper linked in this test binary.
+const _: fn(f64, f64, f64) -> bool = common::close::<f64>;
 
 use ricemath_special::Error;
 use ricemath_special::erfcx::{dawson, erfcx};
