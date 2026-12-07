@@ -86,9 +86,7 @@ def test_public_api_and_stubs_match() -> None:
         )
     for name in _ERROR_NAMES:
         ours, theirs = getattr(native, name), getattr(_errors, name)
-        _equal(
-            [base.__name__ for base in ours.__mro__], [base.__name__ for base in theirs.__mro__]
-        )
+        _equal([base.__name__ for base in ours.__mro__], [base.__name__ for base in theirs.__mro__])
     stub = ast.parse((Path(_functions.__file__).parent / "__init__.pyi").read_text("utf-8"))
     stubbed = {node.name for node in stub.body if isinstance(node, ast.FunctionDef)}
     _equal(stubbed, set(_functions.NAMES))
