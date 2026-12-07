@@ -4,3 +4,4 @@ I will record observed results and any missing tools in the report, then run the
 Read D6/D7 criteria and existing replay guards; added the report regression test first to expose the unexplained skips.
 The report test failed on D6.1 as intended. Documentation inventory found missing per-item units and precision notes; added checklist, citation and inverse/tail mutation checks without production changes.
 Updated all 12 D6/D7 rows with evidence or explicit findings; historical D7.6 diff contains only the checklist and required notes. Started focused suite and the prescribed full gate.
+Focused sverif passed 34 tests with the existing F2 proof ignored; all five new tests pass and the complete focused run took 1.41 seconds. The gate prerequisite and fixture/spec/doc-section checks passed.
