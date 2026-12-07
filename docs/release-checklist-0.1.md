@@ -69,7 +69,7 @@ Owner steps for trusted publishing, after the first publish by hand:
 Result of the package proof, run once on 2026-12-07:
 
 - `cargo package --allow-dirty --offline`, last line:
-  `    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.93s`
+  `` Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.93s ``
 - The packed folder `package/ricemath-special-0.1.0/` (unpacked from the `.crate` file of the cargo target
   folder into a new temporary folder outside the repository), `cargo test --offline` there (all 31 test
   binaries `ok`, 0 failed), last line:
