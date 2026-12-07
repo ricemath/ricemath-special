@@ -167,7 +167,13 @@ pub fn pochhammer<T: Float>(x: T, n: T) -> Result<T, Error> {
 fn check_binomial<T: Float>(n: T, k: T) -> Result<(), Error> {
     crate::error::check_finite("n", n)?;
     crate::error::check_finite("k", k)?;
-    if n <= -T::ONE || k <= -T::ONE || n - k <= -T::ONE {
+    if n <= -T::ONE {
+        return Err(Error::InvalidInput {
+            name: "n",
+            reason: "requires n > -1, k > -1 and n - k > -1",
+        });
+    }
+    if k <= -T::ONE || n - k <= -T::ONE {
         return Err(Error::InvalidInput {
             name: "k",
             reason: "requires n > -1, k > -1 and n - k > -1",

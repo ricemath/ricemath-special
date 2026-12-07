@@ -160,6 +160,7 @@ At Recheck 1, D1/D5/D6/D7 checks were unchanged. The R2 recheck below supersedes
 
 SVERIF: B 2026-12-06 d1714f0
 
+F2 is fixed (grade B closed): `binomial(-1.0_f64, 0.0)` now returns `InvalidInput { name: "n", ... }`, and `binomial_invalid_n_names_n` no longer has an ignore.
 
 ## D6/D7 recheck
 
