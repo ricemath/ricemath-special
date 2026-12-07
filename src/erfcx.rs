@@ -62,7 +62,7 @@ fn series<T: Float>(x: T) -> T {
         t = -t * x2 / idx(n);
         let term = t / idx(2 * n + 1);
         s = s + term;
-        if term.abs() <= s.abs() * T::EPSILON * idx(4) {
+        if term.abs() <= s.abs() * T::EPSILON / idx(4) {
             break;
         }
     }
