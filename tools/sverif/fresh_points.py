@@ -16,6 +16,7 @@ import random
 import struct
 import sys
 import types
+from typing import SupportsAbs
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 ORACLE = ROOT / "tools" / "oracle"
@@ -64,6 +65,103 @@ R = {
                      [(0.1, 0.5), (5, 10), (1e-3, 1e-1, "log")], [(1, 3), (1, 3), (0.999, 0.9999)]],
 }
 
+# Later-function probes cover central, tail and method-transition regions.
+R.update({
+    "beta_inc_c": [[(0.3, 4), (0.5, 5), (0.1, 0.8)], [(2, 8), (2, 8), (0.9, 0.99)],
+                   [(10, 20), (1, 3), (0.7, 0.9)]],
+    **{n: [[(-2, -0.2)], [(0.1, 0.49)], [(0.51, 3)], [(4, 6)]]
+       for n in ("erfi", "ln_erfc", "normal_cdf", "ln_normal_cdf")},
+    **{n: [[(0.01, 0.1)], [(0.2, 0.4)], [(0.7, 0.9)], [(0.99, 0.9999)]]
+       for n in ("normal_quantile", "normal_quantile_upper")},
+    "ln_normal_quantile": [[(-0.6, -0.1)], [(-10, -2)], [(-100, -30)], [(-1000, -500)]],
+    **{n: [[(3, 8), (0.2, 0.8)], [(20, 30), (2, 3)], [(50, 60), (4, 5)]]
+       for n in ("binomial", "ln_binomial")},
+    "ln_pochhammer": [[(0.3, 2), (0.2, 1)], [(10, 20), (0.2, 3)], [(30, 60), (2, 5)]],
+    "student_t_cdf": [[(0.3, 2), (-5, -1)], [(2, 8), (0.1, 1)], [(20, 40), (2, 5)]],
+    **{n: [[(0.3, 2), (1, 4), (0.01, 0.1)], [(2, 8), (2, 8), (0.8, 1.2)],
+           [(10, 30), (2, 4), (10, 20)]] for n in ("f_cdf", "f_sf")},
+    "binomial_cdf": [[(1, 3, "int"), (10, 20, "int"), (0.1, 0.3)],
+                     [(4, 6, "int"), (15, 30, "int"), (0.4, 0.6)],
+                     [(7, 9, "int"), (20, 40, "int"), (0.7, 0.9)]],
+    "expint_en": [[(2, 5, "int"), (0.1, 0.9)], [(10, 20, "int"), (1.1, 3)],
+                  [(40, 60, "int"), (4, 8)]],
+    "expint_e1": [[(0.1, 0.9)], [(1.01, 2)], [(4, 10)]],
+    "polygamma": [[(2, 4, "int"), (0.3, 1)], [(5, 8, "int"), (3, 8)],
+                  [(20, 30, "int"), (40, 60)]],
+    **{n: [[(-5.8, -5.2)], [(1.05, 1.3)], [(3, 8)], [(15, 25)]] for n in ("zeta", "zetac")},
+    "hurwitz_zeta": [[(1.1, 2), (0.2, 0.8)], [(3, 6), (2, 5)], [(10, 15), (5, 10)]],
+    "dilog": [[(-20, -2)], [(-0.9, -0.1)], [(0.1, 0.49)], [(0.51, 0.99)]],
+    "dirichlet_eta": [[(-5.8, -5.2)], [(0.1, 0.8)], [(1.1, 4)], [(10, 20)]],
+})
+
+
+def extra_value(mp: types.ModuleType, name: str, a: tuple) -> SupportsAbs:
+    """Evaluate the later spec definitions independently at arbitrary precision."""
+    x = a[0]
+    functions = {
+        "beta_inc_c": lambda: mp.betainc(x, a[1], a[2], 1, regularized=True),
+        "erfi": lambda: mp.erfi(x),
+        "ln_erfc": lambda: mp.log(mp.erfc(x)),
+        "normal_cdf": lambda: mp.erfc(-x / mp.sqrt(2)) / 2,
+        "ln_normal_cdf": lambda: mp.log(mp.erfc(-x / mp.sqrt(2)) / 2),
+        "expint_en": lambda: mp.expint(int(x), a[1]),
+        "expint_e1": lambda: mp.expint(1, x),
+        "polygamma": lambda: mp.psi(int(x), a[1]),
+        "zeta": lambda: mp.zeta(x),
+        "zetac": lambda: mp.zeta(x)-1,
+        "hurwitz_zeta": lambda: mp.zeta(x, a[1]),
+        "dilog": lambda: mp.polylog(2, x),
+        "dirichlet_eta": lambda: mp.altzeta(x),
+        "binomial": lambda: mp.binomial(x, a[1]),
+        "ln_binomial": lambda: mp.log(mp.binomial(x, a[1])),
+        "ln_pochhammer": lambda: mp.log(mp.rf(x, a[1])),
+    }
+    if name in functions:
+        return functions[name]()
+    if name in {"normal_quantile", "normal_quantile_upper"}:
+        root = mp.sqrt(2) * mp.erfinv(2 * x - 1)
+        return -root if name == "normal_quantile_upper" else root
+    if name == "ln_normal_quantile":
+        return mp.findroot(lambda z: mp.log(mp.erfc(-z / mp.sqrt(2)) / 2) - x,
+                           (-mp.sqrt(-2*x), -mp.sqrt(-2*x) + 1))
+    if name == "student_t_cdf":
+        tail = mp.betainc(x/2, mp.mpf("0.5"), 0, x/(x+a[1]**2), regularized=True)/2
+        return tail if a[1] < 0 else 1-tail
+    if name in {"f_cdf", "f_sf"}:
+        y = x*a[2]/(x*a[2]+a[1])
+        return mp.betainc(x/2, a[1]/2, y if name == "f_sf" else 0,
+                          1 if name == "f_sf" else y, regularized=True)
+    if name == "binomial_cdf":
+        return mp.betainc(a[1]-x, x+1, 0, 1-a[2], regularized=True)
+    raise KeyError(name)
+
+
+def extra_reference(gen: types.ModuleType, name: str, a: tuple, k: int) -> str:
+    """Use spec condition scales, keeping integer arguments fixed during differentiation."""
+    mp = gen.mp
+    with mp.workdps(400 if name == "beta_inc_c" else 80):
+        exact = tuple(map(mp.mpf, a))
+        o = extra_value(mp, name, exact)
+        scale = abs(o)
+        for i, v in enumerate(exact):
+            if (name in {"expint_en", "polygamma"} and i == 0) or (
+                    name == "binomial_cdf" and i in (0, 1)):
+                continue
+            scale += abs(v * mp.diff(
+                lambda u, i=i: extra_value(mp, name, (*exact[:i], u, *exact[i+1:])), v))
+        if name in {"normal_quantile", "normal_quantile_upper", "ln_normal_quantile"}:
+            scale = max(1, abs(o))
+        if name in {"dilog", "dirichlet_eta"}:
+            scale = max(1, scale)
+        if name == "ln_binomial":
+            scale += abs(mp.log(exact[0]+1))
+        if name == "beta_inc_c":
+            lower = mp.fsub(1, o)
+            scale = abs(o) + gen.F.c_beta_inc(*a, lower) + gen.F.t_beta_inc(*a, lower)
+        cols = [repr(v) for v in a] + ["-"] * (3-len(a))
+        return "\t".join([name, *cols, mp.nstr(o, 17), str(float(scale)),
+                          str(float(scale)), str(k), "-"])
+
 
 class Stub(types.ModuleType):
     """Stand in for optional float-mirror imports during route O generation."""
@@ -97,7 +195,7 @@ def load() -> types.ModuleType:
                 eps=2.0**-23, max=3.4028234663852886e38, tiny=1.1754943508222875e-38)}
     vars(gen)["TYPES"] = {"f64": "f64", "f32": "f32"}
     vars(gen)["np"] = types.SimpleNamespace(finfo=lambda t: info[t])
-    for n in ("gen_beta_distributions", "gen_beta_inc_c", "gen_binomial"):
+    for n in ("gen_binomial",):
         importlib.import_module(n)  # the oracle modules of the other specs must import
     return gen
 
@@ -123,6 +221,19 @@ def fixture_k(name: str) -> int:
             c = line.split("\t")
             if c[0] == name and not line.startswith("#") and c[8] != "-":
                 ks.append(int(c[8]))
+    for path in (ROOT / "tests" / "data").glob("*.tsv"):
+        lines = [line.split("\t") for line in path.read_text().splitlines()
+                 if not line.startswith("#")]
+        header = lines[0]
+        if "k" not in header:
+            header = ["function", "a1", "a2", "o", "scale", "k", "x", "error"]
+            if path.stem in {"beta_inc_c", "beta_inc_c_f32",
+                             "beta_distributions", "beta_distributions_f32"}:
+                header = ["function", "a1", "a2", "a3", "o", "scale", "k", "x", "error"]
+            lines = [header, *lines]
+        ks.extend(int(cols[header.index("k")]) for cols in lines[1:]
+                  if cols[0] == name and len(cols) == len(header)
+                  and cols[header.index("k")].isdecimal())
     return max(ks)
 
 
@@ -132,6 +243,8 @@ def draw(rng: types.ModuleType, regions: list[tuple]) -> tuple[float, ...]:
     for spec in regions:
         if spec[0] == "rel":
             out.append(out[spec[1]] * rng.uniform(spec[2], spec[3]))
+        elif len(spec) == 3 and spec[2] == "int":
+            out.append(rng.randint(spec[0], spec[1]))
         elif len(spec) == 3:
             out.append(math.exp(rng.uniform(math.log(spec[0]), math.log(spec[1]))))
         else:
@@ -157,6 +270,8 @@ def upstream_route(path: str | None) -> str:
 def reference(gen: types.ModuleType, name: str, a: tuple[float, ...],
               k: int, upstream: str) -> str | None:
     """Compute an independent value and condition bound, rejecting unusable probes."""
+    if name not in gen.BY_NAME:
+        return extra_reference(gen, name, a, k)
     fn, mp = gen.BY_NAME[name], gen.mp
     try:
         o = gen.inv_o(name, a, None) if fn.kind == "inv" and fn.o is None else fn.o(a)
@@ -205,14 +320,21 @@ def main() -> None:
                 row = reference(gen, name, a, k, upstream)
                 if row is not None:
                     rows.append(row)
+                    seen.add((name, *a))
                     break
+            else:
+                if name not in gen.BY_NAME:
+                    msg = f"no usable probe for {name}: {reg}"
+                    raise RuntimeError(msg)
     out = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
     head = [
         (f"# generator: tools/sverif/fresh_points.py {args.date} "
-        f"mpmath {gen.mp.__version__} upstream {upstream}"),
+        f"mpmath {gen.mp.__version__} upstream {upstream}; "
+         "O precision >=60 digits, later >=80, beta_inc_c 400"),
         (f"# seed {args.seed}; inputs rounded to f32 (exact in f64); "
         "o: route O, 17 significant digits; scale64, scale32: |o| + condition + method term; "
-        "k: the largest k of the function in tests/fixtures/"),
+        "k: largest existing k in tests/fixtures/ or tests/data/; "
+        "later scales: spec condition, orders/counts fixed; X later unavailable"),
         "function\ta1\ta2\ta3\to\tscale64\tscale32\tk\tx",
     ]
     out.write_text("\n".join(head + rows) + "\n")

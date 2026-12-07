@@ -7,6 +7,7 @@ use common::{eps, num, within};
 use ricemath_special::*;
 
 fn call<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
+    let order = || a[0].to_f64().to_string().parse().expect("whole order");
     match name {
         "gamma" => gamma(a[0]),
         "ln_gamma" => ln_gamma(a[0]),
@@ -29,6 +30,29 @@ fn call<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
         "gamma_q_inv" => gamma_q_inv(a[0], a[1]),
         "beta_inc" => beta_inc(a[0], a[1], a[2]),
         "beta_inc_inv" => beta_inc_inv(a[0], a[1], a[2]),
+        "erfi" => erfcx::erfi(a[0]),
+        "ln_erfc" => erfcx::ln_erfc(a[0]),
+        "normal_cdf" => erfcx::normal_cdf(a[0]),
+        "ln_normal_cdf" => erfcx::ln_normal_cdf(a[0]),
+        "normal_quantile" => erf_inv::normal_quantile(a[0]),
+        "normal_quantile_upper" => erf_inv::normal_quantile_upper(a[0]),
+        "ln_normal_quantile" => erf_inv::ln_normal_quantile(a[0]),
+        "binomial" => gamma_ratio::binomial(a[0], a[1]),
+        "ln_binomial" => gamma_ratio::ln_binomial(a[0], a[1]),
+        "ln_pochhammer" => gamma_ratio::ln_pochhammer(a[0], a[1]),
+        "beta_inc_c" => incomplete_beta::beta_inc_c(a[0], a[1], a[2]),
+        "f_cdf" => incomplete_beta::f_cdf(a[0], a[1], a[2]),
+        "f_sf" => incomplete_beta::f_sf(a[0], a[1], a[2]),
+        "binomial_cdf" => incomplete_beta::binomial_cdf(a[0], a[1], a[2]),
+        "student_t_cdf" => incomplete_beta::student_t_cdf(a[0], a[1]),
+        "expint_en" => incomplete_gamma::expint_en(order(), a[1]),
+        "expint_e1" => incomplete_gamma::expint_e1(a[0]),
+        "polygamma" => polygamma::polygamma(order(), a[1]),
+        "hurwitz_zeta" => polygamma::hurwitz_zeta(a[0], a[1]),
+        "zeta" => polygamma::zeta(a[0]),
+        "zetac" => polygamma::zetac(a[0]),
+        "dilog" => polygamma::dilog(a[0]),
+        "dirichlet_eta" => polygamma::dirichlet_eta(a[0]),
         _ => panic!("no function {name}"),
     }
 }
@@ -95,53 +119,35 @@ fn invalid<T: Float>(r: Result<T, Error>) -> bool {
     matches!(r, Err(Error::InvalidInput { .. }))
 }
 
-/// D4 edges: NaN and infinite arguments are `InvalidInput` for every function, both types.
 fn non_finite<T: Float>() {
-    for bad in [
-        T::from_f64(f64::NAN),
-        T::from_f64(f64::INFINITY),
-        T::from_f64(f64::NEG_INFINITY),
-    ] {
-        let one = T::from_f64(1.5);
-        let half = T::from_f64(0.5);
-        for name in [
-            "gamma",
-            "ln_gamma",
-            "gamma_sign",
-            "digamma",
-            "trigamma",
-            "erf",
-            "erfc",
-            "erfcx",
-            "dawson",
-            "erf_inv",
-            "erfc_inv",
-        ] {
-            assert!(invalid(call::<T>(name, &[bad])), "{name}({bad:?})");
-        }
-        for name in [
-            "beta",
-            "ln_beta",
-            "gamma_ratio",
-            "pochhammer",
-            "gamma_p",
-            "gamma_q",
-            "gamma_p_inv",
-            "gamma_q_inv",
-        ] {
-            assert!(
-                invalid(call::<T>(name, &[bad, half])),
-                "{name}({bad:?}, 0.5)"
-            );
-            assert!(
-                invalid(call::<T>(name, &[one, bad])),
-                "{name}(1.5, {bad:?})"
-            );
-        }
-        for name in ["beta_inc", "beta_inc_inv"] {
-            assert!(invalid(call::<T>(name, &[bad, one, half])));
-            assert!(invalid(call::<T>(name, &[one, bad, half])));
-            assert!(invalid(call::<T>(name, &[one, one, bad])));
+    let names: std::collections::BTreeSet<_> = include_str!("sverif/generated/fresh_points.tsv")
+        .lines()
+        .filter(|line| !line.starts_with('#') && !line.starts_with("function"))
+        .map(|line| line.split('\t').next().unwrap())
+        .collect();
+    assert_eq!(names.len(), 44);
+    for name in names {
+        let (defaults, fields) = arguments(name);
+        for (i, field) in fields.iter().enumerate().filter(|(_, f)| **f != "order") {
+            for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+                let mut a: Vec<T> = defaults.iter().copied().map(T::from_f64).collect();
+                a[i] = T::from_f64(bad);
+                for _ in 0..2 {
+                    let got = call(name, &a);
+                    if name == "ln_erfc" && bad == f64::INFINITY {
+                        assert!(matches!(got, Err(Error::NoValue { .. })), "{name}");
+                    } else {
+                        assert!(
+                            matches!(got, Err(Error::InvalidInput { name: n, .. }) if n == *field),
+                            "{name} {field}: {got:?}"
+                        );
+                    }
+                    // Repeat with later invalid arguments to check validation order.
+                    for item in a.iter_mut().skip(i + 1) {
+                        *item = T::from_f64(f64::NAN);
+                    }
+                }
+            }
         }
     }
 }
@@ -155,6 +161,14 @@ fn non_finite_is_invalid_input() {
 /// D4 domain: out of range probabilities and non-positive shapes are `InvalidInput`.
 #[test]
 fn domain_errors() {
+    boundary_errors::<f64>();
+    boundary_errors::<f32>();
+    assert!(invalid(gamma(f64::NAN)));
+    assert!(matches!(gamma(0.0_f64), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        gamma_p(1e12_f64, 1e12),
+        Err(Error::NoConvergence { .. })
+    ));
     assert!(invalid(erf_inv(1.5f64)));
     assert!(invalid(erfc_inv(2.5f64)));
     assert!(invalid(gamma_p(0.0f64, 1.0)));
@@ -248,6 +262,46 @@ const EXTRA: [(&str, &str); 23] = [
     ("dirichlet_eta", "DirichletEta"),
 ];
 
+#[test]
+fn later_points_are_fresh_and_complete() {
+    let data = include_str!("sverif/generated/fresh_points.tsv");
+    let fixture_rows: Vec<Vec<&str>> = [
+        include_str!("fixtures/values.tsv"),
+        include_str!("fixtures/values_f32.tsv"),
+    ]
+    .iter()
+    .flat_map(|text| text.lines())
+    .filter(|l| !l.starts_with('#') && !l.starts_with("function"))
+    .map(|l| l.split('\t').collect())
+    .collect();
+    for (name, _) in EXTRA {
+        let rows: Vec<_> = data
+            .lines()
+            .filter(|l| l.starts_with(&format!("{name}\t")))
+            .collect();
+        assert!((3..=6).contains(&rows.len()), "{name}: {} rows", rows.len());
+        for row in &rows {
+            let cols: Vec<_> = row.split('\t').collect();
+            for fixture in &fixture_rows {
+                assert!(
+                    fixture[0] != name
+                        || (1..4).any(|i| match (cols[i], fixture[i]) {
+                            ("-", "-") => false,
+                            ("-", _) | (_, "-") => true,
+                            (a, b) =>
+                                num(a).to_bits() != num(b).to_bits()
+                                    && <f32 as Float>::from_f64(num(a)).to_bits()
+                                        != <f32 as Float>::from_f64(num(b)).to_bits(),
+                        }),
+                    "existing fixture: {row}"
+                );
+            }
+        }
+        let unique: std::collections::HashSet<_> = rows.iter().copied().collect();
+        assert_eq!(unique.len(), rows.len(), "duplicate {name} probe");
+    }
+}
+
 /// Control: the same check passes for the pure Go binding and the C header.
 #[test]
 fn go_pure_and_c_have_every_function() {
@@ -264,6 +318,179 @@ fn go_pure_and_c_have_every_function() {
                 h.contains(&format!("rm_special_{}(", e.0)),
                 "C lacks {}",
                 e.0
+            );
+        }
+    }
+}
+
+#[test]
+fn binding_replay_inventory() {
+    for (path, assertions) in [
+        (
+            "capi/tests/replay.rs",
+            "out.bits() != expected_out.bits()|counts.len(), FUNCTIONS.len()",
+        ),
+        (
+            "wasm/tests/replay.mjs",
+            "result bits|fixture function coverage|8055",
+        ),
+        ("go/replay_test.go", "r.rows > 0|route O|expectedError"),
+        (
+            "go/cgo/specialcgo_test.go",
+            "math.Float64bits(g)|invalidInputs",
+        ),
+        (
+            "python/tests/test_replay.py",
+            "test_every_function_covered|result bits|_FUNCTION_COUNT",
+        ),
+    ] {
+        for assertion in assertions.split('|') {
+            let source = std::fs::read_to_string(
+                std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(path),
+            )
+            .expect(path);
+            assert!(source.contains(assertion), "{path}: {assertion}");
+        }
+    }
+}
+
+#[path = "binomial.rs"]
+mod checked_binomial;
+#[path = "beta_distributions.rs"]
+mod checked_distributions;
+#[path = "expint.rs"]
+mod checked_expint;
+#[path = "erfi_normal.rs"]
+mod checked_normal;
+#[path = "normal_quantile.rs"]
+mod checked_quantile;
+
+#[path = "dilog.rs"]
+mod checked_dilog;
+#[path = "zeta.rs"]
+mod checked_zeta;
+
+fn arguments(name: &str) -> (&'static [f64], &'static [&'static str]) {
+    match name {
+        "beta" | "ln_beta" | "gamma_ratio" => (&[1.5, 2.5], &["a", "b"]),
+        "pochhammer" | "ln_pochhammer" => (&[1.5, 2.5], &["x", "n"]),
+        "gamma_p" | "gamma_q" => (&[1.5, 0.5], &["a", "x"]),
+        "gamma_p_inv" => (&[1.5, 0.5], &["a", "p"]),
+        "gamma_q_inv" => (&[1.5, 0.5], &["a", "q"]),
+        "beta_inc" | "beta_inc_c" => (&[1.5, 2.5, 0.5], &["a", "b", "x"]),
+        "beta_inc_inv" => (&[1.5, 2.5, 0.5], &["a", "b", "p"]),
+        "erf_inv" | "normal_quantile" => (&[0.5], &["p"]),
+        "erfc_inv" | "normal_quantile_upper" => (&[0.5], &["q"]),
+        "ln_normal_quantile" => (&[-1.5], &["ln_p"]),
+        "binomial" | "ln_binomial" => (&[5.5, 2.5], &["n", "k"]),
+        "student_t_cdf" => (&[2.5, 0.5], &["df", "t"]),
+        "f_cdf" | "f_sf" => (&[2.5, 3.5, 0.5], &["d1", "d2", "x"]),
+        "binomial_cdf" => (&[2.0, 5.0, 0.5], &["k", "n", "p"]),
+        "expint_en" | "polygamma" => (&[2.0, 1.5], &["order", "x"]),
+        "hurwitz_zeta" => (&[2.5, 1.5], &["s", "q"]),
+        "zeta" | "zetac" | "dirichlet_eta" => (&[2.5], &["s"]),
+        _ => (&[0.5], &["x"]),
+    }
+}
+
+fn boundary_errors<T: Float>() {
+    let t = T::from_f64;
+    for (name, values, field) in [
+        ("beta", vec![0.0, 1.0], "a"),
+        ("ln_beta", vec![1.0, 0.0], "b"),
+        ("gamma_ratio", vec![0.0, 1.0], "a"),
+        ("pochhammer", vec![0.0, 0.0], "x"),
+        ("ln_pochhammer", vec![0.0, 0.0], "x"),
+        ("beta_inc", vec![0.0, 1.0, 0.0], "a"),
+        ("beta_inc_c", vec![1.0, 0.0, 1.0], "b"),
+        ("beta_inc_inv", vec![0.0, 1.0, 0.0], "a"),
+        ("gamma_p", vec![0.0, 0.0], "a"),
+        ("gamma_q", vec![0.0, 0.0], "a"),
+        ("gamma_p_inv", vec![0.0, 0.0], "a"),
+        ("gamma_q_inv", vec![0.0, 1.0], "a"),
+        ("erf_inv", vec![1.1], "p"),
+        ("erfc_inv", vec![-0.1], "q"),
+        ("normal_quantile", vec![-0.1], "p"),
+        ("normal_quantile_upper", vec![1.1], "q"),
+        ("ln_normal_quantile", vec![0.1], "ln_p"),
+        ("ln_binomial", vec![1.0, -1.0], "k"),
+        ("student_t_cdf", vec![0.0, 0.0], "df"),
+        ("f_cdf", vec![0.0, 1.0, 0.0], "d1"),
+        ("f_sf", vec![1.0, 0.0, 0.0], "d2"),
+        ("binomial_cdf", vec![-1.0, 1.5, 0.0], "n"),
+        ("binomial_cdf", vec![0.5, 2.0, 1.0], "k"),
+        ("binomial_cdf", vec![-1.0, 2.0, -0.1], "p"),
+        ("expint_en", vec![1001.0, 0.0], "n"),
+        ("polygamma", vec![65.0, 0.0], "n"),
+        ("polygamma", vec![2.0, -0.5], "x"),
+        ("hurwitz_zeta", vec![1.0, 0.0], "s"),
+        ("hurwitz_zeta", vec![2.0, 0.0], "q"),
+        ("dilog", vec![1.1], "x"),
+    ] {
+        let a: Vec<T> = values.into_iter().map(t).collect();
+        let got = call(name, &a);
+        assert!(
+            matches!(got, Err(Error::InvalidInput { name: n, .. }) if n == field),
+            "{name} {a:?}: {got:?}"
+        );
+    }
+    for (name, values) in [
+        ("erf_inv", vec![-1.0]),
+        ("erf_inv", vec![1.0]),
+        ("erfc_inv", vec![0.0]),
+        ("erfc_inv", vec![2.0]),
+        ("gamma_p_inv", vec![2.0, 1.0]),
+        ("gamma_q_inv", vec![2.0, 0.0]),
+        ("normal_quantile", vec![0.0]),
+        ("normal_quantile", vec![1.0]),
+        ("normal_quantile_upper", vec![0.0]),
+        ("normal_quantile_upper", vec![1.0]),
+        ("ln_normal_quantile", vec![0.0]),
+        ("expint_en", vec![0.0, 0.0]),
+        ("expint_en", vec![1.0, 0.0]),
+        ("zeta", vec![1.0]),
+        ("zetac", vec![1.0]),
+    ] {
+        let a: Vec<T> = values.into_iter().map(t).collect();
+        assert!(
+            matches!(call(name, &a), Err(Error::NoValue { .. })),
+            "{name} {a:?}"
+        );
+    }
+    for name in ["gamma", "ln_gamma", "gamma_sign", "digamma", "trigamma"] {
+        for x in [0.0, -0.0, -1.0, -2.0, -1024.0] {
+            assert!(
+                matches!(call(name, &[t(x)]), Err(Error::NoValue { .. })),
+                "{name} {x}"
+            );
+        }
+    }
+}
+
+/// F2: a finite invalid n must retain its own argument name.
+#[test]
+#[ignore = "F2: binomial reports k for a finite invalid n; production fix outside tests-only scope"]
+fn binomial_invalid_n_names_n() {
+    assert!(matches!(
+        gamma_ratio::binomial(-1.0_f64, 0.0),
+        Err(Error::InvalidInput { name: "n", .. })
+    ));
+}
+
+#[test]
+fn report_has_no_unexplained_numerical_skips() {
+    let report = include_str!("../docs/sverif/report.md");
+    let rows = report.lines().filter(|line| {
+        line.starts_with("| D2.") || line.starts_with("| D3.") || line.starts_with("| D4.")
+    });
+    assert_eq!(rows.clone().count(), 19 + 25 + 21);
+    for row in rows {
+        let columns: Vec<_> = row.split('|').collect();
+        assert!(!columns[3].trim().is_empty(), "missing evidence: {row}");
+        if columns[2].contains("SKIPPED") {
+            assert!(
+                columns[3].contains("missing tool"),
+                "unexplained skip: {row}"
             );
         }
     }
