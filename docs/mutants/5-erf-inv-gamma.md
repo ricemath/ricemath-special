@@ -1,4 +1,4 @@
-Not caught before this row: 35; killed by this row: KILLED; listed as equivalent: EQUIV.
+Not caught before this row: 35; killed by this row: 4; listed as equivalent: 31.
 
 # Mutants of `erf_inv`, `gamma`, `gamma_ratio` and `beta_inc_inv`
 
@@ -9,7 +9,10 @@ mutants are in `tests/mutants_5_erf_inv_gamma.rs`.
 
 | Location | Mutation | Test |
 | --- | --- | --- |
-KILLEDROWS
+| src/gamma_ratio.rs:103:36 (`gamma_ratio`) | `-` to `+` | `ratio_across_the_direct_limit` (`gamma_ratio(169, 173)`: `Gamma(173)` overflows on the direct path) |
+| src/gamma_ratio.rs:103:36 (`gamma_ratio`) | `-` to `/` | `ratio_small_over_large_is_accurate` (`Gamma(0.5) / Gamma(120)` within 8 units) |
+| src/gamma_ratio.rs:104:26 (`gamma_ratio`) | `&&` to `\|\|` | `ratio_across_the_direct_limit` |
+| src/gamma_ratio.rs:210:23 (`binomial`) | `==` to `!=` | `binomial_with_underflowing_beta` (`binomial(1e18, 18)`, where `B` underflows to 0) |
 
 ## Equivalent
 
@@ -41,4 +44,8 @@ KILLEDROWS
 | src/gamma.rs:152:28 (`ln_gamma_core`) | `-` to `+` | For `x < EPSILON`, `gamma_E x` is below half a unit of `-ln x >= 15.9` in `f32` and `f64`, so the sign of that term does not change the rounded result. |
 | src/gamma.rs:277:10 (`gamma_sign`) | `>` to `>=` | `x == 0` is a pole and returns an error on line 275 first. |
 | src/gamma.rs:277:33 (`gamma_sign`) | `>` to `>=` | `sin_pi(x)` is 0 only at integers, and for `x <= 0` those are poles rejected on line 275. |
-EQUIVROWS
+| src/gamma_ratio.rs:58:10 (`exp_ln_gamma_ratio`) | `<` to `<=` | Only `a == 10` with `b >= 170` changes path, and both paths then lose the same `|ln ratio| EPSILON` (about 700 units) in the final `exp`, so the change is below the accuracy of any reference in the repository. |
+| src/gamma_ratio.rs:58:20 (`exp_ln_gamma_ratio`) | `<` to `<=` | Same as above with `b == 10`. |
+| src/gamma_ratio.rs:61:18 (`exp_ln_gamma_ratio`) | `>=` to `<` | `ln_gamma_difference(y, n)` is valid for negative `n > -y` (see its unit test with `n = -10.25`), so `-L(a, b - a)` equals `L(b, a - b)` up to rounding, and `a == b` gives `exp(-0) = 1`. |
+| src/gamma_ratio.rs:104:18 (`gamma_ratio`) | `<` to `<=` | Only `a == 170` changes path; `Gamma(170)` is finite and both the direct quotient and the Stirling difference are within a few units, so no exact reference separates them. |
+| src/gamma_ratio.rs:104:31 (`gamma_ratio`) | `<` to `<=` | Same as above with `b == 170`. |
