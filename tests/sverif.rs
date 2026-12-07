@@ -513,7 +513,7 @@ fn adjacent_sweeps_are_fresh() {
         let bits = c[1..4]
             .iter()
             .filter(|v| **v != "-")
-            .map(|v| (num(v) as f32).to_bits())
+            .map(|v| <f32 as Float>::from_f64(num(v)).to_bits())
             .collect();
         (c[0].to_string(), bits)
     })
@@ -549,7 +549,7 @@ fn adjacent_sweeps_are_fresh() {
                 l.split('\t').collect::<Vec<_>>()[1..4]
                     .iter()
                     .filter(|v| **v != "-")
-                    .map(|v| (num(v) as f32).to_bits())
+                    .map(|v| <f32 as Float>::from_f64(num(v)).to_bits())
                     .collect()
             })
             .collect();
