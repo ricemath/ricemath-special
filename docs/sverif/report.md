@@ -367,7 +367,7 @@ Command: `cargo test --offline --test sverif` ran 42 tests: 42 passed, 0 failed,
 F1: closed (yes). Its residual gaps are the separate findings F3 and F5 to F9 below; D1 to D7 each have a result row.
 F2: closed (yes), as in Recheck 2.
 F3: still open (grade B). R3-1 widened the sample (`adjacent_sweeps_are_fresh` needs at least 20 fresh rows per function and passes), but the sweeps stay sampled around poles, roots and switch values, not exhaustive; A23 per-symbol C replay (D5.5) is still not proved. D3.4 to D3.20, D4.6, D4.7 and D5.5 stay partial.
-F4 (environment): see the gate run of this row below.
+F4 (environment): closed (yes). `bash tools/gate.sh` ran on the base of this row to the end, through the Wine XLL harness ("XLL replay: 4057 f64 rows, 0 unregistered, 7196 total R lines, 0 differences"; "XLL: 45 registrations, 0 failures"), and its last line is `GATE GREEN`.
 F5: still open (grade B). `grep -rn 'computes in f32' src` finds 0 lines: item docs in src/ state no f32 computation rule, and `grep -rl dimensionless src` finds 11 files for 62 `pub fn` lines. R3-2 changed README.md only.
 F6: still open (grade B). The doc block of `pub const VERSION` in src/lib.rs has no Examples section or code block; Float operations have no dedicated example.
 F7: still open (grade B, narrowed). README.md now lists beta_inc_c and the ln_erfc(+infinity) NoValue case (`readme_states_scope_and_f32_rule`). docs/c-api.md line 47 still says "Every numeric argument must be finite"; docs/python.md, docs/wasm.md and docs/excel.md also keep the finite-input rule without the ln_erfc exception.
