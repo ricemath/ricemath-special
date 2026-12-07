@@ -32,7 +32,7 @@ class BuildWithLibrary(build_py):
         if cargo is None:
             message = "cargo is required to build the pyrmspecial wheel"
             raise RuntimeError(message)
-        subprocess.run(  # noqa: S603 (fixed arguments, cargo from PATH)
+        subprocess.run(
             [cargo, "build", "--release", "--locked", "-p", "ricemath-special-capi"],
             cwd=_ROOT,
             check=True,
