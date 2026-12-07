@@ -219,7 +219,7 @@ const module = await WebAssembly.compile(await readFile('target/wasm32-unknown-u
 const m = await load(module);
 const other = await load(module);
 const source = await readFile('tests/sverif.rs', 'utf8');
-const names = [...source.matchAll(/\("([a-z_]+)", "([A-Z][A-Za-z0-9]+)"\)/g)]
+const names = [...source.matchAll(/\(\s*"([a-z_0-9]+)",\s*"([A-Z][A-Za-z0-9]+)"\s*,?\s*\)/g)]
   .map(([, name, go]) => [name, go[0].toLowerCase() + go.slice(1)]);
 assert.equal(names.length, 44);
 const fresh = (await readFile('tests/sverif/generated/fresh_points.tsv', 'utf8')).split('\n');
