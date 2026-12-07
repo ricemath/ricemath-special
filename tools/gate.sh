@@ -197,10 +197,10 @@ if python3 -c 'import setuptools, wheel' 2>/dev/null; then
   target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "$WHEELS"
   mkdir -p target/wheel-run
   (cd target/wheel-run && env -u RICEMATH_SPECIAL_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
-    ../wheel-venv/bin/python -c 'import pyrmspecial, sys; sys.exit(0 if "/wheel-venv/" in pyrmspecial.__file__ else pyrmspecial.__file__)')
+    "$WHEEL_ROOT/target/wheel-venv/bin/python" -c 'import pyrmspecial, sys; sys.exit(0 if "/wheel-venv/" in pyrmspecial.__file__ else pyrmspecial.__file__)')
   (cd target/wheel-run && env -u RICEMATH_SPECIAL_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
     RICEMATH_SPECIAL_RESULTS="$WHEEL_ROOT/target/python/fixture_results.tsv" \
-    ../wheel-venv/bin/python -m pytest -q -p no:cacheprovider --rootdir . "$WHEEL_ROOT/python/tests/test_replay.py")
+    "$WHEEL_ROOT/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --rootdir . "$WHEEL_ROOT/python/tests/test_replay.py")
 else
   echo "SKIPPED: setuptools or wheel is not installed"
 fi
