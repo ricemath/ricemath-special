@@ -305,19 +305,24 @@ fn later_points_are_fresh_and_complete() {
 /// Control: the same check passes for the pure Go binding and the C header.
 #[test]
 fn go_pure_and_c_have_every_function() {
-    let go = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/go/erfcx.go"))
-        .unwrap_or_default();
-    assert!(go.contains("func Erfi["));
-    let h = std::fs::read_to_string(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/capi/include/ricemath_special.h"
-    ));
-    if let Ok(h) = h {
-        for e in EXTRA {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let go: String = std::fs::read_dir(root.join("go"))
+        .unwrap()
+        .map(|entry| entry.unwrap().path())
+        .filter(|path| path.extension().is_some_and(|ext| ext == "go"))
+        .filter(|path| !path.to_string_lossy().ends_with("_test.go"))
+        .map(|path| std::fs::read_to_string(path).unwrap())
+        .collect();
+    let h = std::fs::read_to_string(root.join("capi/include/ricemath_special.h")).unwrap();
+    for (name, go_name) in EXTRA.into_iter().chain(BASE) {
+        assert!(
+            go.contains(&format!("func {go_name}[T Float](")),
+            "Go lacks {name}"
+        );
+        for suffix in ["", "_f32"] {
             assert!(
-                h.contains(&format!("rm_special_{}(", e.0)),
-                "C lacks {}",
-                e.0
+                h.contains(&format!("rm_special_{name}{suffix}(")),
+                "C lacks {name}{suffix}"
             );
         }
     }
@@ -493,5 +498,99 @@ fn report_has_no_unexplained_numerical_skips() {
                 "unexplained skip: {row}"
             );
         }
+    }
+}
+
+/// Given D1/D5 report rows, when checked, then skips name the missing tool.
+#[test]
+fn report_has_no_unexplained_api_or_binding_skips() {
+    let report = include_str!("../docs/sverif/report.md");
+    let rows: Vec<_> = report
+        .lines()
+        .filter(|line| line.starts_with("| D1.") || line.starts_with("| D5."))
+        .collect();
+    assert_eq!(rows.len(), 16 + 17);
+    for row in rows {
+        let columns: Vec<_> = row.split('|').collect();
+        assert!(!columns[3].trim().is_empty(), "missing evidence: {row}");
+        if columns[2].contains("SKIPPED") {
+            assert!(
+                columns[3].contains("missing tool"),
+                "unexplained skip: {row}"
+            );
+        }
+    }
+}
+
+/// First-slice names independently tie the binding inventory to the public scope.
+const BASE: [(&str, &str); 21] = [
+    ("gamma", "Gamma"),
+    ("ln_gamma", "LnGamma"),
+    ("gamma_sign", "GammaSign"),
+    ("digamma", "Digamma"),
+    ("trigamma", "Trigamma"),
+    ("beta", "Beta"),
+    ("ln_beta", "LnBeta"),
+    ("gamma_ratio", "GammaRatio"),
+    ("pochhammer", "Pochhammer"),
+    ("erf", "Erf"),
+    ("erfc", "Erfc"),
+    ("erfcx", "Erfcx"),
+    ("dawson", "Dawson"),
+    ("erf_inv", "ErfInv"),
+    ("erfc_inv", "ErfcInv"),
+    ("gamma_p", "GammaP"),
+    ("gamma_q", "GammaQ"),
+    ("gamma_p_inv", "GammaPInv"),
+    ("gamma_q_inv", "GammaQInv"),
+    ("beta_inc", "BetaInc"),
+    ("beta_inc_inv", "BetaIncInv"),
+];
+
+/// Given both Float types, calls retain Result<T, Error> and standard error traits.
+#[test]
+fn shared_api_and_version() {
+    fn check<T: Float>() {
+        let result: Result<T, Error> = gamma(T::ONE);
+        assert_eq!(result.unwrap(), T::ONE);
+    }
+    check::<f32>();
+    check::<f64>();
+    let error = gamma(0.0_f64).unwrap_err();
+    let standard: &dyn core::error::Error = &error;
+    assert!(standard.source().is_none());
+    assert_eq!(
+        standard.to_string(),
+        "no value: the argument is a pole of the function"
+    );
+    assert_eq!(VERSION, env!("CARGO_PKG_VERSION"));
+    let float = include_str!("../src/float.rs");
+    assert!(float.contains("mod private {"));
+    assert!(float.contains("+ private::Sealed"));
+    assert_eq!(float.matches("impl Sealed for ").count(), 2);
+    assert!(include_str!("../src/error.rs").contains("#[non_exhaustive]"));
+}
+
+/// Given binding declarations, every scalar mapping has the right argument count.
+#[test]
+fn wasm_scalar_mapping_inventory() {
+    let js = include_str!("../wasm/js/special.js");
+    let ts = include_str!("../wasm/js/special.d.ts");
+    for (rust, go) in BASE.into_iter().chain(EXTRA) {
+        let member = format!("{}{}", go[..1].to_ascii_lowercase(), &go[1..]);
+        let (args, _) = arguments(rust);
+        assert!(
+            js.contains(&format!("[\"{member}\", \"{rust}\", {}]", args.len())),
+            "{rust}"
+        );
+        let declaration = ts
+            .lines()
+            .find(|line| line.trim_start().starts_with(&format!("{member}(")))
+            .unwrap();
+        assert_eq!(
+            declaration.matches(": number").count(),
+            args.len() + 1,
+            "{rust}"
+        );
     }
 }
