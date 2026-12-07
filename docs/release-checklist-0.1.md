@@ -37,6 +37,42 @@ refused it. Run it in step 3 and compare. Files:
 the package holds them; to leave them out, add an `exclude` list to `Cargo.toml` (the tests that read the
 fixtures then do not build from the package).
 
+## crates.io package
+
+`Cargo.toml` now has an `include` key, so the "Package file list" above is replaced by that key. The gate
+step `crates.io package: file list and size` checks the output of `cargo package --list`. Its output line
+on this repository:
+
+    crates.io package: 117 files, archive 378245 bytes
+
+Extra paths in `include` (the tuple `EXTRA` of the gate step), each with the code that reads it:
+
+- `docs/validation-report.json`: `include_str!` in `examples/validation_report.rs` (the example builds in
+  `cargo test`).
+- `docs/metadata.toml`, `docs/guide/**`: `tests/doc_examples.rs`.
+- `docs/sverif/report.md`, `docs/sverif/dod.md`, `spec/**`: `tests/sverif.rs`.
+
+Not in the package, although a test reads them (open point for the owner, see the result below):
+`tools/gate.sh`, `tools/lint/*` and `tools/oracle/README.md` (`tests/fn_docs.rs`, `tests/gate_checkers.rs`,
+`tests/lint_standard.rs`, `tests/oracle_density.rs`), `go/` (`tests/sverif.rs`), and
+`capi/include/ricemath_special.h` and `wasm/js/special.js`, `wasm/js/special.d.ts` (`tests/sverif.rs`).
+`capi/` and `wasm/` hold their own `Cargo.toml`, so cargo does not pack files from them.
+
+Owner steps for trusted publishing, after the first publish by hand:
+
+1. crates.io, crate `ricemath-special`, Settings, Trusted Publishing: add a GitHub publisher with
+   repository `ricemath/ricemath-special-rust`, workflow `release.yml`, environment `crates-io`.
+2. GitHub, repository Settings, Environments: make the environment `crates-io` with required reviewers.
+3. Later versions: set the version in `Cargo.toml`, merge, and push the tag `v<version>`. The workflow
+   `.github/workflows/release.yml` runs the gate, checks the tag against the version, and publishes only a
+   version that is not on crates.io.
+
+Result of the package proof (`cargo package --allow-dirty --offline`, then `cargo test --offline` in a
+copy of the packed folder outside the repository): NOT RUN in this session. The tool environment refused
+the command `cargo package --allow-dirty --offline`, so there are no last lines to write here. Expected
+result from the code: `tests/sverif.rs` does not compile in the copy (`include_str!("../wasm/js/special.js")`),
+and the tests that run `tools/` scripts fail. The tests can change only in another row.
+
 ## Open points of PLAN.md ("Not measured or not done in the seed") that are still open
 
 - The tolerance factor of the inverse functions (`k = 256`) is not measured by a float mirror.
