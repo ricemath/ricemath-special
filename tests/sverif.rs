@@ -344,34 +344,24 @@ fn binding_replay_inventory() {
     for (path, assertions) in [
         (
             "capi/tests/replay.rs",
-            vec![
-                "out.bits() != expected_out.bits()",
-                "counts.len(), FUNCTIONS.len()",
-            ],
+            "out.bits() != expected_out.bits()|counts.len(), FUNCTIONS.len()",
         ),
         (
             "wasm/tests/replay.mjs",
-            vec!["result bits", "fixture function coverage", "8055"],
+            "result bits|fixture function coverage|8055",
         ),
-        (
-            "go/replay_test.go",
-            vec!["r.rows > 0", "route O", "expectedError"],
-        ),
+        ("go/replay_test.go", "r.rows > 0|route O|expectedError"),
         (
             "go/cgo/specialcgo_test.go",
-            vec!["math.Float64bits(g)", "invalidInputs"],
+            "math.Float64bits(g)|invalidInputs",
         ),
         (
             "python/tests/test_replay.py",
-            vec![
-                "test_every_function_covered",
-                "result bits",
-                "_FUNCTION_COUNT",
-            ],
+            "test_every_function_covered|result bits|_FUNCTION_COUNT",
         ),
     ] {
         let source = read(path);
-        for assertion in assertions {
+        for assertion in assertions.split('|') {
             assert!(source.contains(assertion), "{path}: {assertion}");
         }
     }
@@ -419,31 +409,13 @@ fn arguments(name: &str) -> (&'static [f64], &'static [&'static str]) {
     }
 }
 
-fn all_names() -> Vec<&'static str> {
-    let mut names = vec![
-        "gamma",
-        "ln_gamma",
-        "gamma_sign",
-        "digamma",
-        "trigamma",
-        "beta",
-        "ln_beta",
-        "gamma_ratio",
-        "pochhammer",
-        "erf",
-        "erfc",
-        "erfcx",
-        "dawson",
-        "erf_inv",
-        "erfc_inv",
-        "gamma_p",
-        "gamma_q",
-        "gamma_p_inv",
-        "gamma_q_inv",
-        "beta_inc",
-        "beta_inc_inv",
-    ];
-    names.extend(EXTRA.map(|e| e.0));
+fn all_names() -> std::collections::BTreeSet<&'static str> {
+    let names: std::collections::BTreeSet<_> = include_str!("sverif/generated/fresh_points.tsv")
+        .lines()
+        .filter(|line| !line.starts_with('#') && !line.starts_with("function"))
+        .map(|line| line.split('\t').next().unwrap())
+        .collect();
+    assert_eq!(names.len(), 44);
     names
 }
 

@@ -94,24 +94,29 @@ R.update({
 })
 
 
-def extra_value(mp: types.ModuleType, name: str, a: tuple) -> object:
+def extra_value(mp: types.ModuleType, name: str, a: tuple):
     """Evaluate the later spec definitions independently at arbitrary precision."""
     x = a[0]
-    simple = {
+    functions = {
         "beta_inc_c": lambda: mp.betainc(x, a[1], a[2], 1, regularized=True),
         "erfi": lambda: mp.erfi(x),
         "ln_erfc": lambda: mp.log(mp.erfc(x)),
         "normal_cdf": lambda: mp.erfc(-x / mp.sqrt(2)) / 2,
         "ln_normal_cdf": lambda: mp.log(mp.erfc(-x / mp.sqrt(2)) / 2),
+        "expint_en": lambda: mp.expint(int(x), a[1]),
+        "expint_e1": lambda: mp.expint(1, x),
+        "polygamma": lambda: mp.psi(int(x), a[1]),
+        "zeta": lambda: mp.zeta(x),
+        "zetac": lambda: mp.zeta(x)-1,
+        "hurwitz_zeta": lambda: mp.zeta(x, a[1]),
+        "dilog": lambda: mp.polylog(2, x),
+        "dirichlet_eta": lambda: mp.altzeta(x),
+        "binomial": lambda: mp.binomial(x, a[1]),
+        "ln_binomial": lambda: mp.log(mp.binomial(x, a[1])),
+        "ln_pochhammer": lambda: mp.log(mp.rf(x, a[1])),
     }
-    if name in simple:
-        return simple[name]()
-    return extra_inverse_or_distribution(mp, name, a)
-
-
-def extra_inverse_or_distribution(mp: types.ModuleType, name: str, a: tuple) -> object:
-    """Evaluate inverse and distribution definitions using independent beta integrals."""
-    x = a[0]
+    if name in functions:
+        return functions[name]()
     if name in {"normal_quantile", "normal_quantile_upper"}:
         root = mp.sqrt(2) * mp.erfinv(2 * x - 1)
         return -root if name == "normal_quantile_upper" else root
@@ -127,28 +132,7 @@ def extra_inverse_or_distribution(mp: types.ModuleType, name: str, a: tuple) -> 
                           1 if name == "f_sf" else y, regularized=True)
     if name == "binomial_cdf":
         return mp.betainc(a[1]-x, x+1, 0, 1-a[2], regularized=True)
-    return extra_special(mp, name, a)
-
-
-def extra_special(mp: types.ModuleType, name: str, a: tuple) -> object:
-    """Evaluate integral, derivative, zeta and polylog definitions."""
-    x = a[0]
-    if name in {"binomial", "ln_binomial"}:
-        coefficient = mp.binomial(x, a[1])
-        return mp.log(coefficient) if name == "ln_binomial" else coefficient
-    if name == "ln_pochhammer":
-        return mp.log(mp.rf(x, a[1]))
-    functions = {
-        "expint_en": lambda: mp.expint(int(x), a[1]),
-        "expint_e1": lambda: mp.expint(1, x),
-        "polygamma": lambda: mp.psi(int(x), a[1]),
-        "zeta": lambda: mp.zeta(x),
-        "zetac": lambda: mp.zeta(x)-1,
-        "hurwitz_zeta": lambda: mp.zeta(x, a[1]),
-        "dilog": lambda: mp.polylog(2, x),
-        "dirichlet_eta": lambda: mp.altzeta(x),
-    }
-    return functions[name]()
+    raise KeyError(name)
 
 
 def extra_reference(gen: types.ModuleType, name: str, a: tuple, k: int) -> str:
