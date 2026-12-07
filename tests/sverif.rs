@@ -44,9 +44,15 @@ fn call<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
         "f_sf" => incomplete_beta::f_sf(a[0], a[1], a[2]),
         "binomial_cdf" => incomplete_beta::binomial_cdf(a[0], a[1], a[2]),
         "student_t_cdf" => incomplete_beta::student_t_cdf(a[0], a[1]),
-        "expint_en" => incomplete_gamma::expint_en(a[0].to_f64() as u32, a[1]),
+        "expint_en" => incomplete_gamma::expint_en(
+            a[0].to_f64().to_string().parse().expect("whole order"),
+            a[1],
+        ),
         "expint_e1" => incomplete_gamma::expint_e1(a[0]),
-        "polygamma" => polygamma::polygamma(a[0].to_f64() as u32, a[1]),
+        "polygamma" => polygamma::polygamma(
+            a[0].to_f64().to_string().parse().expect("whole order"),
+            a[1],
+        ),
         "hurwitz_zeta" => polygamma::hurwitz_zeta(a[0], a[1]),
         "zeta" => polygamma::zeta(a[0]),
         "zetac" => polygamma::zetac(a[0]),
@@ -275,20 +281,36 @@ const EXTRA: [(&str, &str); 23] = [
 #[test]
 fn later_points_are_fresh_and_complete() {
     let data = include_str!("sverif/generated/fresh_points.tsv");
-    let fixture_rows: Vec<Vec<&str>> = [include_str!("fixtures/values.tsv"), include_str!("fixtures/values_f32.tsv")]
-        .iter().flat_map(|text| text.lines()).filter(|l| !l.starts_with('#') && !l.starts_with("function"))
-        .map(|l| l.split('\t').collect()).collect();
+    let fixture_rows: Vec<Vec<&str>> = [
+        include_str!("fixtures/values.tsv"),
+        include_str!("fixtures/values_f32.tsv"),
+    ]
+    .iter()
+    .flat_map(|text| text.lines())
+    .filter(|l| !l.starts_with('#') && !l.starts_with("function"))
+    .map(|l| l.split('\t').collect())
+    .collect();
     for (name, _) in EXTRA {
-        let rows: Vec<_> = data.lines().filter(|l| l.starts_with(&format!("{name}\t"))).collect();
+        let rows: Vec<_> = data
+            .lines()
+            .filter(|l| l.starts_with(&format!("{name}\t")))
+            .collect();
         assert!((3..=6).contains(&rows.len()), "{name}: {} rows", rows.len());
         for row in &rows {
             let cols: Vec<_> = row.split('\t').collect();
             for fixture in &fixture_rows {
-                assert!(fixture[0] != name || (1..4).any(|i| match (cols[i], fixture[i]) {
-                    ("-", "-") => false,
-                    ("-", _) | (_, "-") => true,
-                    (a, b) => num(a) != num(b) && (num(a) as f32) != (num(b) as f32),
-                }), "existing fixture: {row}");
+                assert!(
+                    fixture[0] != name
+                        || (1..4).any(|i| match (cols[i], fixture[i]) {
+                            ("-", "-") => false,
+                            ("-", _) | (_, "-") => true,
+                            (a, b) =>
+                                num(a).to_bits() != num(b).to_bits()
+                                    && <f32 as Float>::from_f64(num(a)).to_bits()
+                                        != <f32 as Float>::from_f64(num(b)).to_bits(),
+                        }),
+                    "existing fixture: {row}"
+                );
             }
         }
         let unique: std::collections::HashSet<_> = rows.iter().copied().collect();
@@ -318,46 +340,22 @@ fn go_pure_and_c_have_every_function() {
 }
 
 // Replay the existing independent O/X/error and P suites in the SVERIF command as well.
-#[path = "gamma.rs"]
-mod checked_gamma;
-#[path = "polygamma.rs"]
-mod checked_polygamma;
-#[path = "beta.rs"]
-mod checked_beta;
-#[path = "gamma_ratio.rs"]
-mod checked_ratio;
-#[path = "erf.rs"]
-mod checked_erf;
-#[path = "erfcx.rs"]
-mod checked_erfcx;
-#[path = "erf_inv.rs"]
-mod checked_erf_inv;
-#[path = "incomplete_gamma.rs"]
-mod checked_gamma_pq;
-#[path = "gamma_inv.rs"]
-mod checked_gamma_inv;
-#[path = "incomplete_beta.rs"]
-mod checked_beta_inc;
-#[path = "beta_inc_inv.rs"]
-mod checked_beta_inv;
-#[path = "beta_inc_c.rs"]
-mod checked_beta_c;
-#[path = "erfi_normal.rs"]
-mod checked_normal;
-#[path = "normal_quantile.rs"]
-mod checked_quantile;
+
 #[path = "binomial.rs"]
 mod checked_binomial;
 #[path = "beta_distributions.rs"]
 mod checked_distributions;
 #[path = "expint.rs"]
 mod checked_expint;
-#[path = "polygamma_n.rs"]
-mod checked_orders;
-#[path = "zeta.rs"]
-mod checked_zeta;
+#[path = "erfi_normal.rs"]
+mod checked_normal;
+#[path = "normal_quantile.rs"]
+mod checked_quantile;
+
 #[path = "dilog.rs"]
 mod checked_dilog;
+#[path = "zeta.rs"]
+mod checked_zeta;
 
 /// Valid inputs and argument names, including integer orders held fixed for float sweeps.
 fn arguments(name: &str) -> (&'static [f64], &'static [&'static str]) {
@@ -369,8 +367,8 @@ fn arguments(name: &str) -> (&'static [f64], &'static [&'static str]) {
         "gamma_q_inv" => (&[1.5, 0.5], &["a", "q"]),
         "beta_inc" | "beta_inc_c" => (&[1.5, 2.5, 0.5], &["a", "b", "x"]),
         "beta_inc_inv" => (&[1.5, 2.5, 0.5], &["a", "b", "p"]),
-        "erf_inv" | "normal_quantile" | "normal_quantile_upper" => (&[0.5], &["p"]),
-        "erfc_inv" => (&[0.5], &["q"]),
+        "erf_inv" | "normal_quantile" => (&[0.5], &["p"]),
+        "erfc_inv" | "normal_quantile_upper" => (&[0.5], &["q"]),
         "ln_normal_quantile" => (&[-1.5], &["ln_p"]),
         "binomial" | "ln_binomial" => (&[5.5, 2.5], &["n", "k"]),
         "student_t_cdf" => (&[2.5, 0.5], &["df", "t"]),
@@ -384,9 +382,29 @@ fn arguments(name: &str) -> (&'static [f64], &'static [&'static str]) {
 }
 
 fn all_names() -> Vec<&'static str> {
-    let mut names = vec!["gamma", "ln_gamma", "gamma_sign", "digamma", "trigamma", "beta",
-        "ln_beta", "gamma_ratio", "pochhammer", "erf", "erfc", "erfcx", "dawson", "erf_inv",
-        "erfc_inv", "gamma_p", "gamma_q", "gamma_p_inv", "gamma_q_inv", "beta_inc", "beta_inc_inv"];
+    let mut names = vec![
+        "gamma",
+        "ln_gamma",
+        "gamma_sign",
+        "digamma",
+        "trigamma",
+        "beta",
+        "ln_beta",
+        "gamma_ratio",
+        "pochhammer",
+        "erf",
+        "erfc",
+        "erfcx",
+        "dawson",
+        "erf_inv",
+        "erfc_inv",
+        "gamma_p",
+        "gamma_q",
+        "gamma_p_inv",
+        "gamma_q_inv",
+        "beta_inc",
+        "beta_inc_inv",
+    ];
     names.extend(EXTRA.map(|e| e.0));
     names
 }
@@ -403,14 +421,20 @@ fn named_inputs<T: Float>() {
                 if name == "ln_erfc" && bad == f64::INFINITY {
                     assert!(matches!(got, Err(Error::NoValue { .. })), "{name}");
                 } else {
-                    assert!(matches!(got, Err(Error::InvalidInput { name: n, .. }) if n == *field),
-                        "{name} {field}: {got:?}");
+                    assert!(
+                        matches!(got, Err(Error::InvalidInput { name: n, .. }) if n == *field),
+                        "{name} {field}: {got:?}"
+                    );
                 }
-                for item in a.iter_mut().skip(i + 1) { *item = T::from_f64(f64::NAN); }
+                for item in a.iter_mut().skip(i + 1) {
+                    *item = T::from_f64(f64::NAN);
+                }
                 let got = call(name, &a);
                 if name != "ln_erfc" {
-                    assert!(matches!(got, Err(Error::InvalidInput { name: n, .. }) if n == *field),
-                        "first argument of {name}: {got:?}");
+                    assert!(
+                        matches!(got, Err(Error::InvalidInput { name: n, .. }) if n == *field),
+                        "first argument of {name}: {got:?}"
+                    );
                 }
             }
         }
