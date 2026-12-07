@@ -159,3 +159,5 @@ F4 (environment) is not rechecked here; it needs a box where Wine can create its
 Statements still SKIPPED (D1.9 to D1.16, D5.3 to D5.17 listed rows, D6.1 to D6.5, D7.1 to D7.7): no new check was done in this row, so they stay SKIPPED and open.
 
 SVERIF: B 2026-12-06 d1714f0
+
+F2 is fixed (grade B closed): `binomial(-1.0_f64, 0.0)` now returns `InvalidInput { name: "n", ... }`, and `binomial_invalid_n_names_n` no longer has an ignore.
