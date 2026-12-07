@@ -45,23 +45,23 @@ Result key: yes = checked by the named test or command; partial = checks cover o
 | D3.1 | yes | `non_finite_is_invalid_input` checks every B21 argument position in both types |
 | D3.2 | yes | `non_finite_is_invalid_input` checks every A23 float position, with ln_erfc(+infinity) NoValue |
 | D3.3 | finding F2 | `non_finite_is_invalid_input`, `domain_errors`; F2 for finite binomial n |
-| D3.4 | partial | edge fixture replay and `checked_*::input_edges`; exhaustive independent rounding sweep remains F3 |
-| D3.5 | partial | `domain_errors`, tests/gamma.rs and tests/polygamma.rs replay; adjacent-pole completeness remains F3 |
-| D3.6 | partial | tests/gamma.rs::poles_overflow_and_input_check, fixture replay; adjacent thresholds remain F3 |
-| D3.7 | partial | gamma/polygamma fixture replay; fresh root/switch-neighbor completeness remains F3 |
+| D3.4 | partial | edge fixture replay and `checked_*::input_edges`; exhaustive independent rounding sweep remains F3 Fresh adjacent-representable rows (next f32 below and above poles, roots and switch values, made by `tools/sverif/fresh_points.py`, checked by `adjacent_sweeps_are_fresh` and `fresh_points_f64`/`fresh_points_f32`) were added; an exhaustive proof is not claimed. |
+| D3.5 | partial | `domain_errors`, tests/gamma.rs and tests/polygamma.rs replay; adjacent-pole completeness remains F3 Fresh adjacent-representable rows (next f32 below and above poles, roots and switch values, made by `tools/sverif/fresh_points.py`, checked by `adjacent_sweeps_are_fresh` and `fresh_points_f64`/`fresh_points_f32`) were added; an exhaustive proof is not claimed. |
+| D3.6 | partial | tests/gamma.rs::poles_overflow_and_input_check, fixture replay; adjacent thresholds remain F3 Fresh adjacent-representable rows (next f32 below and above poles, roots and switch values, made by `tools/sverif/fresh_points.py`, checked by `adjacent_sweeps_are_fresh` and `fresh_points_f64`/`fresh_points_f32`) were added; an exhaustive proof is not claimed. |
+| D3.7 | partial | gamma/polygamma fixture replay; fresh root/switch-neighbor completeness remains F3 Fresh adjacent-representable rows (next f32 below and above poles, roots and switch values, made by `tools/sverif/fresh_points.py`, checked by `adjacent_sweeps_are_fresh` and `fresh_points_f64`/`fresh_points_f32`) were added; an exhaustive proof is not claimed. |
 | D3.8 | yes | `domain_errors`; tests/gamma_ratio.rs::invalid_arguments and fixture replay |
-| D3.9 | partial | tests/erf.rs, tests/erfcx.rs replay; exact adjacent-switch coverage remains F3 |
-| D3.10 | partial | tests/erf.rs::zero_underflow_and_input, tests/erfcx.rs::exact_overflow_and_input; adjacent thresholds remain F3 |
+| D3.9 | partial | tests/erf.rs, tests/erfcx.rs replay; exact adjacent-switch coverage remains F3 Fresh adjacent-representable rows (next f32 below and above poles, roots and switch values, made by `tools/sverif/fresh_points.py`, checked by `adjacent_sweeps_are_fresh` and `fresh_points_f64`/`fresh_points_f32`) were added; an exhaustive proof is not claimed. |
+| D3.10 | partial | tests/erf.rs::zero_underflow_and_input, tests/erfcx.rs::exact_overflow_and_input; adjacent thresholds remain F3 Fresh adjacent-representable rows (next f32 below and above poles, roots and switch values, made by `tools/sverif/fresh_points.py`, checked by `adjacent_sweeps_are_fresh` and `fresh_points_f64`/`fresh_points_f32`) were added; an exhaustive proof is not claimed. |
 | D3.11 | yes | `domain_errors`; tests/erf_inv.rs::endpoints_and_input and fixture replay |
 | D3.12 | yes | `domain_errors`, `exact_special_values`; tests/incomplete_gamma.rs::zero_argument_and_input_checks |
-| D3.13 | partial | tests/incomplete_gamma.rs fixture replay; fresh neighbor sweep completeness remains F3 |
+| D3.13 | partial | tests/incomplete_gamma.rs fixture replay; fresh neighbor sweep completeness remains F3 Fresh adjacent-representable rows (next f32 below and above poles, roots and switch values, made by `tools/sverif/fresh_points.py`, checked by `adjacent_sweeps_are_fresh` and `fresh_points_f64`/`fresh_points_f32`) were added; an exhaustive proof is not claimed. |
 | D3.14 | yes | `domain_errors`; tests/gamma_inv.rs::endpoints_and_invalid_inputs and subnormal_limits |
 | D3.15 | yes | `domain_errors`; tests/incomplete_beta.rs, tests/beta_inc_inv.rs, tests/beta_inc_c.rs |
-| D3.16 | partial | beta fixture replay; fresh exact/adjacent large-unequal-shape switch sweep remains F3 |
-| D3.17 | partial | `inverse_round_trips`, fresh inverse rows and existing inverse fixtures; complete fresh half-neighbor sweep remains F3 |
-| D3.18 | partial | tests/gamma.rs::f32_agrees_with_f64 and paired fresh replay; exhaustive paired edge classification remains F3 |
+| D3.16 | partial | beta fixture replay; fresh exact/adjacent large-unequal-shape switch sweep remains F3 Fresh adjacent-representable rows (next f32 below and above poles, roots and switch values, made by `tools/sverif/fresh_points.py`, checked by `adjacent_sweeps_are_fresh` and `fresh_points_f64`/`fresh_points_f32`) were added; an exhaustive proof is not claimed. |
+| D3.17 | partial | `inverse_round_trips`, fresh inverse rows and existing inverse fixtures; complete fresh half-neighbor sweep remains F3 Fresh adjacent-representable rows (next f32 below and above poles, roots and switch values, made by `tools/sverif/fresh_points.py`, checked by `adjacent_sweeps_are_fresh` and `fresh_points_f64`/`fresh_points_f32`) were added; an exhaustive proof is not claimed. |
+| D3.18 | partial | tests/gamma.rs::f32_agrees_with_f64 and paired fresh replay; exhaustive paired edge classification remains F3 Fresh adjacent-representable rows (next f32 below and above poles, roots and switch values, made by `tools/sverif/fresh_points.py`, checked by `adjacent_sweeps_are_fresh` and `fresh_points_f64`/`fresh_points_f32`) were added; an exhaustive proof is not claimed. |
 | D3.19 | yes | `domain_errors`: gamma(NaN), gamma(0), gamma_p(1e12,1e12) witness all three variants |
-| D3.20 | partial | `domain_errors`, `checked_normal::oracle_rows`, `checked_quantile::oracle_rows`; adjacent overflow/switch completeness remains F3 |
+| D3.20 | partial | `domain_errors`, `checked_normal::oracle_rows`, `checked_quantile::oracle_rows`; adjacent overflow/switch completeness remains F3 Fresh adjacent-representable rows (next f32 below and above poles, roots and switch values, made by `tools/sverif/fresh_points.py`, checked by `adjacent_sweeps_are_fresh` and `fresh_points_f64`/`fresh_points_f32`) were added; an exhaustive proof is not claimed. |
 | D3.21 | finding F2 | `domain_errors`, `checked_binomial::input_edges`; F2 names the finite-invalid-n discrepancy |
 | D3.22 | yes | `domain_errors`, `checked_distributions::routes_o_x_p` |
 | D3.23 | yes | `domain_errors`, `checked_expint::input_edges`, `checked_expint::oracle_rows` |
@@ -72,8 +72,8 @@ Result key: yes = checked by the named test or command; partial = checks cover o
 | D4.3 | yes | tests/beta.rs: symmetry, unit_argument, recurrence, logarithm_gives_beta |
 | D4.4 | yes | tests/gamma_ratio.rs: pochhammer_zero_and_one, pochhammer_recurrence, gamma_ratio_identities |
 | D4.5 | yes | tests/erf.rs: oddness, erf_plus_erfc_is_one; monotonicity in fixture replay |
-| D4.6 | partial | tests/erfcx.rs: erfcx_tail; negative reflection coverage remains F3 |
-| D4.7 | partial | tests/erfcx.rs: dawson_is_odd, dawson_tail, dawson_derivative; high-precision derivative freshness remains F3 |
+| D4.6 | partial | tests/erfcx.rs: erfcx_tail; negative reflection coverage remains F3 Fresh adjacent-representable rows (next f32 below and above poles, roots and switch values, made by `tools/sverif/fresh_points.py`, checked by `adjacent_sweeps_are_fresh` and `fresh_points_f64`/`fresh_points_f32`) were added; an exhaustive proof is not claimed. |
+| D4.7 | partial | tests/erfcx.rs: dawson_is_odd, dawson_tail, dawson_derivative; high-precision derivative freshness remains F3 Fresh adjacent-representable rows (next f32 below and above poles, roots and switch values, made by `tools/sverif/fresh_points.py`, checked by `adjacent_sweeps_are_fresh` and `fresh_points_f64`/`fresh_points_f32`) were added; an exhaustive proof is not claimed. |
 | D4.8 | yes | tests/erf_inv.rs: round_trip, erf_inv_is_odd, erfc_inv_complement; fixture monotonicity |
 | D4.9 | yes | tests/incomplete_gamma.rs: complementary_tails_sum_to_one, exponential_and_error_function_identities; fixture monotonicity |
 | D4.10 | yes | tests/gamma_inv.rs: round_trips, exponential_identity; fixture monotonicity |
@@ -154,7 +154,7 @@ Post-check repair: Pyright and Ruff pass for the generator; the code diff adds 3
 
 Command: `cargo test --offline --test sverif -- --include-ignored` ran 30 tests: 29 passed, 1 failed.
 F2 stays open (grade B): `binomial_invalid_n_names_n` still fails, so its `#[ignore]` stays. The code is not changed in this row.
-F3 stays open (grade B): the adjacent-representable sweeps in the partial rows of D3 and D4 have no new proof.
+F3 stays open (grade B): adjacent-representable sweeps now exist for the partial rows of D3 and D4 (`adjacent_sweeps_are_fresh`); the sweeps are sampled around poles, roots and switch values, not exhaustive.
 F4 (environment) is not rechecked here; it needs a box where Wine can create its server directory.
 At Recheck 1, D1/D5/D6/D7 checks were unchanged. The R2 recheck below supersedes the D1/D5 entries; the D6/D7 recheck below supersedes the D6/D7 results.
 
