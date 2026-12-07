@@ -97,15 +97,21 @@ R.update({
 def extra_value(mp: types.ModuleType, name: str, a: tuple) -> object:
     """Evaluate the later spec definitions independently at arbitrary precision."""
     x = a[0]
-    if name == "beta_inc_c":
-        return mp.betainc(x, a[1], a[2], 1, regularized=True)
-    if name == "erfi":
-        return mp.erfi(x)
-    if name == "ln_erfc":
-        return mp.log(mp.erfc(x))
-    if name in {"normal_cdf", "ln_normal_cdf"}:
-        cdf = mp.erfc(-x / mp.sqrt(2)) / 2
-        return mp.log(cdf) if name == "ln_normal_cdf" else cdf
+    simple = {
+        "beta_inc_c": lambda: mp.betainc(x, a[1], a[2], 1, regularized=True),
+        "erfi": lambda: mp.erfi(x),
+        "ln_erfc": lambda: mp.log(mp.erfc(x)),
+        "normal_cdf": lambda: mp.erfc(-x / mp.sqrt(2)) / 2,
+        "ln_normal_cdf": lambda: mp.log(mp.erfc(-x / mp.sqrt(2)) / 2),
+    }
+    if name in simple:
+        return simple[name]()
+    return extra_inverse_or_distribution(mp, name, a)
+
+
+def extra_inverse_or_distribution(mp: types.ModuleType, name: str, a: tuple) -> object:
+    """Evaluate inverse and distribution definitions using independent beta integrals."""
+    x = a[0]
     if name in {"normal_quantile", "normal_quantile_upper"}:
         root = mp.sqrt(2) * mp.erfinv(2 * x - 1)
         return -root if name == "normal_quantile_upper" else root
@@ -126,21 +132,23 @@ def extra_value(mp: types.ModuleType, name: str, a: tuple) -> object:
                           1 if name == "f_sf" else y, regularized=True)
     if name == "binomial_cdf":
         return mp.betainc(a[1]-x, x+1, 0, 1-a[2], regularized=True)
-    if name == "expint_en":
-        return mp.expint(int(x), a[1])
-    if name == "expint_e1":
-        return mp.expint(1, x)
-    if name == "polygamma":
-        return mp.psi(int(x), a[1])
-    if name == "zeta":
-        return mp.zeta(x)
-    if name == "zetac":
-        return mp.zeta(x)-1
-    if name == "hurwitz_zeta":
-        return mp.zeta(x, a[1])
-    if name == "dilog":
-        return mp.polylog(2, x)
-    return mp.altzeta(x)
+    return extra_special(mp, name, a)
+
+
+def extra_special(mp: types.ModuleType, name: str, a: tuple) -> object:
+    """Evaluate integral, derivative, zeta and polylog definitions."""
+    x = a[0]
+    functions = {
+        "expint_en": lambda: mp.expint(int(x), a[1]),
+        "expint_e1": lambda: mp.expint(1, x),
+        "polygamma": lambda: mp.psi(int(x), a[1]),
+        "zeta": lambda: mp.zeta(x),
+        "zetac": lambda: mp.zeta(x)-1,
+        "hurwitz_zeta": lambda: mp.zeta(x, a[1]),
+        "dilog": lambda: mp.polylog(2, x),
+        "dirichlet_eta": lambda: mp.altzeta(x),
+    }
+    return functions[name]()
 
 
 def extra_reference(gen: types.ModuleType, name: str, a: tuple, k: int) -> str:
@@ -167,7 +175,8 @@ def extra_reference(gen: types.ModuleType, name: str, a: tuple, k: int) -> str:
             lower = 1-o
             scale = abs(o) + gen.F.c_beta_inc(*a, lower) + gen.F.t_beta_inc(*a, lower)
         cols = [repr(v) for v in a] + ["-"] * (3-len(a))
-        return "\t".join([name, *cols, mp.nstr(o, 17), str(float(scale)), str(float(scale)), str(k), "-"])
+        return "\t".join([name, *cols, mp.nstr(o, 17), str(float(scale)),
+                          str(float(scale)), str(k), "-"])
 
 
 class Stub(types.ModuleType):
@@ -229,11 +238,16 @@ def fixture_k(name: str) -> int:
             if c[0] == name and not line.startswith("#") and c[8] != "-":
                 ks.append(int(c[8]))
     for path in (ROOT / "tests" / "data").glob("*.tsv"):
-        lines = [line.split("\t") for line in path.read_text().splitlines() if not line.startswith("#")]
+        lines = [line.split("\t") for line in path.read_text().splitlines()
+                 if not line.startswith("#")]
         header = lines[0]
-        for cols in lines[1:]:
-            if cols[0] == name and cols[header.index("k")] != "-":
-                ks.append(int(cols[header.index("k")]))
+        if "k" not in header:
+            header = ["function", "a1", "a2", "o", "scale", "k", "x", "error"]
+            if name == "beta_inc_c":
+                header = ["function", "a1", "a2", "a3", "o", "scale", "k", "x", "error"]
+            lines = [header, *lines]
+        ks.extend(int(cols[header.index("k")]) for cols in lines[1:]
+                  if cols[0] == name and cols[header.index("k")] != "-")
     return max(ks)
 
 
@@ -329,10 +343,12 @@ def main() -> None:
     out = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
     head = [
         (f"# generator: tools/sverif/fresh_points.py {args.date} "
-        f"mpmath {gen.mp.__version__} upstream {upstream}; O precision >=60 digits, later >=80, beta_inc_c 400"),
+        f"mpmath {gen.mp.__version__} upstream {upstream}; "
+         "O precision >=60 digits, later >=80, beta_inc_c 400"),
         (f"# seed {args.seed}; inputs rounded to f32 (exact in f64); "
         "o: route O, 17 significant digits; scale64, scale32: |o| + condition + method term; "
-        "k: largest existing k in tests/fixtures/ or tests/data/; later scales: spec condition, orders/counts fixed; X later unavailable"),
+        "k: largest existing k in tests/fixtures/ or tests/data/; "
+        "later scales: spec condition, orders/counts fixed; X later unavailable"),
         "function\ta1\ta2\ta3\to\tscale64\tscale32\tk\tx",
     ]
     out.write_text("\n".join(head + rows) + "\n")
