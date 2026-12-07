@@ -58,7 +58,7 @@ fn ordered<T: Float>(a: T, b: T) -> (T, T) {
 // Arguments are positive and ordered, a <= b.
 fn ln_beta_core<T: Float>(a: T, b: T) -> T {
     let c = a + b;
-    if c < gamma_limit::<T>() - T::TWO {
+    if c <= gamma_limit::<T>() - T::TWO {
         (gamma_core(a) * (gamma_core(b) / gamma_core(c))).ln()
     } else if a >= T::from_f64(XS) {
         (a - T::HALF) * -(b / a).ln_1p() + (b - T::HALF) * -(a / b).ln_1p() - T::HALF * c.ln()
