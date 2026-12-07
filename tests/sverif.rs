@@ -581,6 +581,8 @@ fn public_error_witnesses() {
 #[test]
 #[ignore = "F2: binomial reports k for a finite invalid n; production fix outside tests-only scope"]
 fn binomial_invalid_n_names_n() {
-    assert!(matches!(gamma_ratio::binomial(-1.0_f64, 0.0),
-        Err(Error::InvalidInput { name: "n", .. })));
+    assert!(matches!(
+        gamma_ratio::binomial(-1.0_f64, 0.0),
+        Err(Error::InvalidInput { name: "n", .. })
+    ));
 }
