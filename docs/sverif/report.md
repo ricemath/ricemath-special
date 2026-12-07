@@ -138,6 +138,8 @@ Focused validation: `cargo test --offline --locked -j 2 --test sverif` passed 29
 
 F4 (environment): the final Wine harness cannot run with the available filesystem permissions. Rerun `tools/gate.sh` where Wine can create its server runtime directory. This is separate from the unfinished verification work in F3.
 
+Post-check repair: Pyright and Ruff pass for the generator; the code diff adds 398 lines against the task base. The focused Rust suite passes 29 tests with one F2 ignore; Clippy and formatting pass. The gate retry used temporary XDG/static-analysis caches and passed through XLL cross-build/static analysis, then failed at the Wine UDF harness: `wineserver: mkdir /run/user/1000/wine/server-fc02-140b090b: Read-only file system`. It did not reach `GATE GREEN` (F4).
+
 ## Ignored tests
 
 `binomial_invalid_n_names_n`: finding F2. Run with `cargo test --offline --locked -j 2 --test sverif binomial_invalid_n_names_n -- --ignored` to reproduce.
