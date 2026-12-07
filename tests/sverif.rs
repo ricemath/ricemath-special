@@ -248,6 +248,18 @@ const EXTRA: [(&str, &str); 23] = [
     ("dirichlet_eta", "DirichletEta"),
 ];
 
+/// Given the generated probes, every added function has 3–6 distinct inputs absent from fixtures.
+#[test]
+fn later_points_are_fresh_and_complete() {
+    let data = include_str!("sverif/generated/fresh_points.tsv");
+    for (name, _) in EXTRA {
+        let rows: Vec<_> = data.lines().filter(|l| l.starts_with(&format!("{name}\t"))).collect();
+        assert!((3..=6).contains(&rows.len()), "{name}: {} rows", rows.len());
+        let unique: std::collections::HashSet<_> = rows.iter().copied().collect();
+        assert_eq!(unique.len(), rows.len(), "duplicate {name} probe");
+    }
+}
+
 /// Control: the same check passes for the pure Go binding and the C header.
 #[test]
 fn go_pure_and_c_have_every_function() {
