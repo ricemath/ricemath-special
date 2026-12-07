@@ -55,13 +55,16 @@ func checkBinomial[T Float](n, k T) error {
 	if err := checkFinite("k", k); err != nil {
 		return err
 	}
-	if n <= -1 || k <= -1 || n-k <= -1 {
+	if n <= -1 {
+		return &InvalidInputError{Name: "n", Reason: "requires n > -1, k > -1 and n - k > -1"}
+	}
+	if k <= -1 || n-k <= -1 {
 		return &InvalidInputError{Name: "k", Reason: "requires n > -1, k > -1 and n - k > -1"}
 	}
 	return nil
 }
 
-// Binomial returns C(n,k) = 1/((n+1) B(n-k+1,k+1)), dimensionless, for real arguments. Errors: InvalidInputError for nonfinite n then k, or k when n <= -1, k <= -1 or n-k <= -1; NoValueError for overflow.
+// Binomial returns C(n,k) = 1/((n+1) B(n-k+1,k+1)), dimensionless, for real arguments. Errors: InvalidInputError for nonfinite n then k, or n when n <= -1, then k when k <= -1 or n-k <= -1; NoValueError for overflow.
 func Binomial[T Float](n, k T) (T, error) {
 	if err := checkBinomial(n, k); err != nil {
 		return 0, err
@@ -87,7 +90,7 @@ func Binomial[T Float](n, k T) (T, error) {
 	return value(result)
 }
 
-// LnBinomial returns ln C(n,k) = -ln(n+1)-ln B(n-k+1,k+1), dimensionless. Errors: InvalidInputError for nonfinite n then k, or k when n <= -1, k <= -1 or n-k <= -1; NoValueError for a nonfinite result; endpoints return exactly zero.
+// LnBinomial returns ln C(n,k) = -ln(n+1)-ln B(n-k+1,k+1), dimensionless. Errors: InvalidInputError for nonfinite n then k, or n when n <= -1, then k when k <= -1 or n-k <= -1; NoValueError for a nonfinite result; endpoints return exactly zero.
 func LnBinomial[T Float](n, k T) (T, error) {
 	if err := checkBinomial(n, k); err != nil {
 		return 0, err
