@@ -219,7 +219,7 @@ const module = await WebAssembly.compile(await readFile('target/wasm32-unknown-u
 const m = await load(module);
 const other = await load(module);
 const source = await readFile('tests/sverif.rs', 'utf8');
-const names = [...source.matchAll(/\("([a-z_]+)", "([A-Z][A-Za-z]+)"\)/g)]
+const names = [...source.matchAll(/\("([a-z_]+)", "([A-Z][A-Za-z0-9]+)"\)/g)]
   .map(([, name, go]) => [name, go[0].toLowerCase() + go.slice(1)]);
 assert.equal(names.length, 44);
 const fresh = (await readFile('tests/sverif/generated/fresh_points.tsv', 'utf8')).split('\n');
@@ -238,7 +238,7 @@ for (const type of ['f64', 'f32']) {
   for (const [run, code, field] of [
     [() => f.gamma(NaN), 257, 'x'],
     [() => f.gamma(0), 2, ''],
-    [() => f.gammaP(1e12, 1e12), 3, ''],
+    [() => f.gammaP(1e12, 1e12), type === 'f64' ? 3 : 2, ''],
     [() => f.gammaP(0, 0), 257, 'a'],
     [() => f.betaInc(NaN, 1, 0), 257, 'a'],
     [() => f.gammaP(1, NaN), 513, 'x'],
@@ -302,7 +302,7 @@ for suffix in ('', '_f32'):
     for name, args, cls, code, field in (
         ('gamma', (float('nan'),), s.InvalidInputError, 257, 'x'),
         ('gamma', (0,), s.NoValueError, 2, ''),
-        ('gamma_p', (1e12, 1e12), s.NoConvergenceError, 3, ''),
+        ('gamma_p', (1e12, 1e12), s.NoValueError if suffix else s.NoConvergenceError, 2 if suffix else 3, ''),
         ('gamma_p', (0, 0), s.InvalidInputError, 257, 'a'),
         ('beta_inc', (float('nan'), 1, 0), s.InvalidInputError, 257, 'a'),
     ):
