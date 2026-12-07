@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Given pyrmspecial._native_pyo3, verify its exception classes against the ctypes layer."""
 
@@ -18,7 +19,12 @@ _KNOWN = (1, 2, 3, 1 + 256, 1 + 2 * 256)
 _UNKNOWN = (4, 5, 6, 7, 99, 255)
 
 
-def _ctypes_error(code: int, field: str, reason: str) -> _errors.SpecialError:
+def _equal(actual: object, expected: object) -> None:
+    if actual != expected:
+        pytest.fail(f"{actual!r} != {expected!r}")
+
+
+def _ctypes_error(code: int, field: str, reason: str) -> BaseException:
     detail = ErrorDetail()
     detail.code = code
     detail.field = field.encode()
@@ -35,10 +41,10 @@ def _pyo3_error(code: int, field: str, reason: str) -> BaseException:
 
 
 def _same(actual: BaseException, expected: BaseException) -> None:
-    assert type(actual).__name__ == type(expected).__name__
-    assert type(actual) is getattr(native, type(expected).__name__)
-    assert str(actual) == str(expected)
-    assert vars(actual) == vars(expected)
+    _equal(type(actual).__name__, type(expected).__name__)
+    _equal(type(actual), getattr(native, type(expected).__name__))
+    _equal(str(actual), str(expected))
+    _equal(vars(actual), vars(expected))
 
 
 def test_excluded_from_root_workspace() -> None:
@@ -52,29 +58,32 @@ def test_excluded_from_root_workspace() -> None:
     )
     data = json.loads(metadata.stdout)
     manifests = [package["manifest_path"] for package in data["packages"]]
-    assert manifests
-    assert not [path for path in manifests if "/python/pyo3/" in path]
-    assert data["workspace_root"] == str(_ROOT)
+    if not manifests:
+        pytest.fail("cargo metadata lists no package")
+    _equal([path for path in manifests if "/python/pyo3/" in path], [])
+    _equal(data["workspace_root"], str(_ROOT))
 
 
 def test_compiled_module_imports() -> None:
     """Scenario: compiled module imports."""
-    assert native.__name__ == "pyrmspecial._native_pyo3"
-    assert Path(native.__file__).suffix in {".so", ".pyd"}
+    _equal(native.__name__, "pyrmspecial._native_pyo3")
+    _equal(Path(native.__file__).suffix, ".so")
 
 
 @pytest.mark.parametrize("name", _NAMES)
 def test_classes_match(name: str) -> None:
-    """Scenario: error classes match the ctypes layer (name, bases, module of each base)."""
+    """Scenario: error classes match the ctypes layer (name, bases and docs)."""
     ours = getattr(native, name)
     theirs = getattr(_errors, name)
-    assert ours.__name__ == theirs.__name__
-    assert ours.__module__ == "pyrmspecial._native_pyo3"
-    assert [base.__name__ for base in ours.__bases__] == [b.__name__ for b in theirs.__bases__]
+    _equal(ours.__name__, theirs.__name__)
+    _equal(ours.__module__, "pyrmspecial._native_pyo3")
+    _equal([base.__name__ for base in ours.__bases__], [b.__name__ for b in theirs.__bases__])
     for base, other in zip(ours.__bases__, theirs.__bases__, strict=True):
         if other.__module__ == "builtins":
-            assert base is other
-    assert ours.__doc__ == theirs.__doc__
+            _equal(base, other)
+        else:
+            _equal(base, getattr(native, other.__name__))
+    _equal(ours.__doc__, theirs.__doc__)
 
 
 @pytest.mark.parametrize("code", _KNOWN)
@@ -115,4 +124,4 @@ def test_unknown_status_fallback(code: int) -> None:
     """Scenario: unknown status maps to the same fallback."""
     actual = _pyo3_error(code, "", "")
     _same(actual, _ctypes_error(code, "", ""))
-    assert type(actual) is native.SpecialError
+    _equal(type(actual), native.SpecialError)
