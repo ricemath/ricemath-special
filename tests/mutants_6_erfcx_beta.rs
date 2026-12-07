@@ -7,7 +7,11 @@ use ricemath_special::{beta, dawson, erf, erfc, erfcx, gamma_p, gamma_q, ln_beta
 type Row = (String, f64, f64, f64);
 
 fn rows() -> Vec<Row> {
-    let mut lines = include_str!("fixtures/values.tsv")
+    rows_of(include_str!("fixtures/values.tsv"))
+}
+
+fn rows_of(text: &str) -> Vec<Row> {
+    let mut lines = text
         .lines()
         .filter(|l| !l.starts_with('#'));
     let cols: Vec<_> = lines.next().unwrap().split('\t').collect();
@@ -104,14 +108,34 @@ fn incomplete_gamma_series_ulps() {
     bound("gamma_q", 21, small, |a, x| gamma_q(a, x).unwrap());
 }
 
+// Given the f32 oracle row of Dawson at x = 6.5, the first point of the asymptotic series,
+// when dawson is computed in f32, then it is within 1 ulp: the Taylor series at 6.5 is 6 ulps off.
 #[test]
-fn zz_probe() {
-    // ln B(k, n) with k small integer: B(1,n)=1/n, B(2,n)=1/(n(n+1)), B(3,n)=2/(n(n+1)(n+2))
-    let mut s = String::new();
-    for (a, b, d) in [(2.0_f64, 168.0_f64, 168.0_f64*169.0), (1.0, 169.0, 169.0), (1.0, 99.0, 99.0), (2.0, 98.0, 98.0*99.0), (1.0, 120.0, 120.0), (2.0, 130.0, 130.0*131.0), (3.0, 167.0, 167.0*168.0*169.0/2.0), (1.0, 150.0, 150.0)] {
-        let r: f64 = -d.ln();
-        let v: f64 = ln_beta(a, b).unwrap();
-        s += &format!(" [{a},{b}] {}", v.to_bits() as i64 - r.to_bits() as i64);
+fn dawson_f32_switch_point() {
+    let rows = rows_of(include_str!("fixtures/values_f32.tsv"));
+    let mut n = 0;
+    for (g, x, _, o) in rows {
+        if g == "dawson" && x.abs() == 6.5 {
+            n += 1;
+            let v = dawson(x as f32).unwrap();
+            assert!(v.to_bits().abs_diff((o as f32).to_bits()) <= 1, "dawson({x}) = {v}");
+        }
     }
-    println!("PROBE{s}");
+    assert!(n > 0, "no f32 oracle row for dawson at 6.5");
+}
+
+// Given a = 1 and b = 169 (a + b = 170, the first sum that leaves the gamma product), when
+// beta is computed, then it is exactly 1/169, because B(1, b) = 1/b.
+#[test]
+fn beta_exact_at_sum_170() {
+    assert_eq!(beta(1.0_f64, 169.0).unwrap(), 1.0 / 169.0);
+    assert_eq!(ln_beta(1.0_f64, 169.0).unwrap(), -(169.0_f64).ln());
+}
+
+// Given a = 2 and b = 130 (a + b inside the gamma product range), when ln_beta is computed,
+// then it is -ln(130 * 131), because B(2, b) = 1/(b (b + 1)).
+#[test]
+fn ln_beta_exact_middle_sum() {
+    assert_eq!(ln_beta(2.0_f64, 130.0).unwrap(), -(130.0_f64 * 131.0).ln());
+    assert_eq!(ln_beta(2.0_f64, 98.0).unwrap(), -(98.0_f64 * 99.0).ln());
 }
