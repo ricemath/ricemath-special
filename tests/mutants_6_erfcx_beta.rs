@@ -19,14 +19,23 @@ fn rows() -> Vec<Row> {
             continue;
         }
         let p = |s: &str| s.parse::<f64>().unwrap_or(f64::NAN);
-        out.push((r[c("function")].to_string(), p(r[c("a1")]), p(r[c("a2")]), p(r[c("o")])));
+        out.push((
+            r[c("function")].to_string(),
+            p(r[c("a1")]),
+            p(r[c("a2")]),
+            p(r[c("o")]),
+        ));
     }
     out
 }
 
 /// Largest distance in units in the last place between `f(a, b)` and the oracle, over the
 /// rows of `name` that `keep` accepts, and the number of such rows.
-fn max_ulps(name: &str, keep: impl Fn(f64, f64) -> bool, f: impl Fn(f64, f64) -> f64) -> (u64, usize) {
+fn max_ulps(
+    name: &str,
+    keep: impl Fn(f64, f64) -> bool,
+    f: impl Fn(f64, f64) -> f64,
+) -> (u64, usize) {
     let mut worst = 0;
     let mut n = 0;
     for (g, a, b, o) in rows() {
@@ -66,7 +75,12 @@ fn erfcx_region_ulps() {
 #[test]
 fn dawson_region_ulps() {
     bound("dawson", 5, |x, _| x.abs() < 6.5, |x, _| dawson(x).unwrap());
-    bound("dawson", 3, |x, _| x.abs() >= 6.5, |x, _| dawson(x).unwrap());
+    bound(
+        "dawson",
+        3,
+        |x, _| x.abs() >= 6.5,
+        |x, _| dawson(x).unwrap(),
+    );
 }
 
 // Given shapes with 86 <= a + b < 170 and both shapes at least 1, when beta and ln_beta
