@@ -118,11 +118,6 @@ def extra_inverse_or_distribution(mp: types.ModuleType, name: str, a: tuple) -> 
     if name == "ln_normal_quantile":
         return mp.findroot(lambda z: mp.log(mp.erfc(-z / mp.sqrt(2)) / 2) - x,
                            (-mp.sqrt(-2*x), -mp.sqrt(-2*x) + 1))
-    if name in {"binomial", "ln_binomial"}:
-        value = mp.binomial(x, a[1])
-        return mp.log(value) if name == "ln_binomial" else value
-    if name == "ln_pochhammer":
-        return mp.log(mp.rf(x, a[1]))
     if name == "student_t_cdf":
         tail = mp.betainc(x/2, mp.mpf("0.5"), 0, x/(x+a[1]**2), regularized=True)/2
         return tail if a[1] < 0 else 1-tail
@@ -138,6 +133,11 @@ def extra_inverse_or_distribution(mp: types.ModuleType, name: str, a: tuple) -> 
 def extra_special(mp: types.ModuleType, name: str, a: tuple) -> object:
     """Evaluate integral, derivative, zeta and polylog definitions."""
     x = a[0]
+    if name in {"binomial", "ln_binomial"}:
+        coefficient = mp.binomial(x, a[1])
+        return mp.log(coefficient) if name == "ln_binomial" else coefficient
+    if name == "ln_pochhammer":
+        return mp.log(mp.rf(x, a[1]))
     functions = {
         "expint_en": lambda: mp.expint(int(x), a[1]),
         "expint_e1": lambda: mp.expint(1, x),
@@ -243,7 +243,7 @@ def fixture_k(name: str) -> int:
         header = lines[0]
         if "k" not in header:
             header = ["function", "a1", "a2", "o", "scale", "k", "x", "error"]
-            if name == "beta_inc_c":
+            if len(lines[0]) == 9:
                 header = ["function", "a1", "a2", "a3", "o", "scale", "k", "x", "error"]
             lines = [header, *lines]
         ks.extend(int(cols[header.index("k")]) for cols in lines[1:]
