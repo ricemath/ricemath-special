@@ -13,6 +13,9 @@ include = [
     "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml",
+    # Extra paths read by a test or the build (docs/release-checklist-0.1.md names each reader).
+    "/docs/validation-report.json", "/docs/metadata.toml", "/docs/guide/**",
+    "/docs/sverif/report.md", "/docs/sverif/dod.md", "/spec/**",
 ]
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 publish = false
