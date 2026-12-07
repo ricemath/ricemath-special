@@ -368,10 +368,12 @@ def reference(gen: types.ModuleType, name: str, a: tuple[float, ...],
 
 def adjacent_rows(gen: types.ModuleType, seen: set, upstream: str, rows: list[str]) -> None:
     """Append the adjacent-representable sweep rows that are not yet known."""
-    for name, centers in ADJ.items():
+    plan = [(ADJ, (1,)), (ADJ_MORE, (1, 2, 3)), (ADJ, (2, 3))]
+    for table, steps in plan:
+      for name, centers in table.items():
         k = fixture_k(name)
         for center in centers:
-            for a in neighbors(center):
+            for a in neighbors(center, steps):
                 if (name, *a) in seen:
                     continue
                 row = reference(gen, name, a, k, upstream)
@@ -386,6 +388,8 @@ def main() -> None:
     ap.add_argument("--date", required=True)
     ap.add_argument("--seed", type=int, default=20261206)
     ap.add_argument("--upstream-src")
+    ap.add_argument("--append", action="store_true",
+                    help="keep the rows of the file; add only new adjacent rows")
     args = ap.parse_args()
     upstream = upstream_route(args.upstream_src)
     gen = load()
@@ -394,6 +398,17 @@ def main() -> None:
     rng = random
     rng.seed(args.seed)
     rows = []
+    out = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
+    if args.append:
+        old = out.read_text()
+        for line in old.splitlines():
+            c = line.split("\t")
+            if not line.startswith(("#", "function")):
+                seen.add((c[0], *(float(v) for v in c[1:4] if v != "-")))
+        adjacent_rows(gen, seen, upstream, rows)
+        out.write_text(old + "\n".join(rows) + "\n")
+        print(len(rows), "rows added")
+        return
     for name, regions in R.items():
         k = fixture_k(name)
         for reg in regions:
