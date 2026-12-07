@@ -119,7 +119,6 @@ fn invalid<T: Float>(r: Result<T, Error>) -> bool {
     matches!(r, Err(Error::InvalidInput { .. }))
 }
 
-/// D3.1–3: Given nonfinite arguments, validation names each position and the first failure.
 fn non_finite<T: Float>() {
     let names: std::collections::BTreeSet<_> = include_str!("sverif/generated/fresh_points.tsv")
         .lines()
@@ -263,7 +262,6 @@ const EXTRA: [(&str, &str); 23] = [
     ("dirichlet_eta", "DirichletEta"),
 ];
 
-/// Given the generated probes, every added function has 3–6 distinct inputs absent from fixtures.
 #[test]
 fn later_points_are_fresh_and_complete() {
     let data = include_str!("sverif/generated/fresh_points.tsv");
@@ -325,7 +323,6 @@ fn go_pure_and_c_have_every_function() {
     }
 }
 
-/// D5: retain the count, bits and error assertions in each binding replay.
 #[test]
 fn binding_replay_inventory() {
     for (path, assertions) in [
@@ -357,8 +354,6 @@ fn binding_replay_inventory() {
     }
 }
 
-// Replay the existing independent O/X/error and P suites in the SVERIF command as well.
-
 #[path = "binomial.rs"]
 mod checked_binomial;
 #[path = "beta_distributions.rs"]
@@ -375,7 +370,6 @@ mod checked_dilog;
 #[path = "zeta.rs"]
 mod checked_zeta;
 
-/// Valid inputs and argument names, including integer orders held fixed for float sweeps.
 fn arguments(name: &str) -> (&'static [f64], &'static [&'static str]) {
     match name {
         "beta" | "ln_beta" | "gamma_ratio" => (&[1.5, 2.5], &["a", "b"]),
@@ -399,7 +393,6 @@ fn arguments(name: &str) -> (&'static [f64], &'static [&'static str]) {
     }
 }
 
-/// D3.8,11–15,20–25: endpoint shortcuts must not hide invalid earlier parameters.
 fn boundary_errors<T: Float>() {
     let t = T::from_f64;
     for (name, values, field) in [
@@ -484,7 +477,6 @@ fn binomial_invalid_n_names_n() {
     ));
 }
 
-/// Given the report, D2–D4 must state evidence/findings or identify a missing tool.
 #[test]
 fn report_has_no_unexplained_numerical_skips() {
     let report = include_str!("../docs/sverif/report.md");
