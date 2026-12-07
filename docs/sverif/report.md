@@ -3,7 +3,7 @@
 Base: 74247fe. Date: 2026-12-06. Statements: `docs/sverif/dod.md`.
 Evidence: `tests/sverif.rs` and `tests/sverif/generated/fresh_points.tsv` (159 rows across all 44 functions; each A23 function has 3–4 fresh points; route O, mpmath 1.4.1, upstream none).
 
-Result key: yes = checked by the named test or command; partial = sampled checks pass but the full statement is not proved (F3); finding = a retained failing proof; SKIPPED = outside this fix or a missing tool. Evidence below names tests in tests/sverif.rs unless another file is given.
+Result key: yes = checked by the named test or command; partial = checks cover only part of the statement (F3/F8); finding = an observed discrepancy or retained failing proof; SKIPPED = outside this fix or a missing tool. Evidence below names tests in tests/sverif.rs unless another file is given.
 
 | ID | Result | Evidence |
 |---|---|---|
@@ -170,3 +170,6 @@ F6 (examples): every public numeric Rust function has an Examples section. Works
 F7 (scope documentation): PLAN.md cut 7 and the release-0.1 crate overview predate implemented zeta, higher polygamma and dilog specs. README.md retains the original 21-function table and does not describe beta_inc_c, while spec/beta_inc_c.yaml and docs/c-api.md do. README.md and several binding documents say every input must be finite; spec/erfi_normal.yaml explicitly permits ln_erfc(+infinity) to produce NoValue. Positive-domain cuts and the ln_gamma/gamma_sign pairing are present in PLAN.md/README.md. Older later-language sentences describe documentation drift, not missing implementations or unknown task status.
 
 F8 (validation limits): the shared replay helper uses the fixture's k*eps*scale bound and compensates route X by its oracle discrepancy. The normal-quantile replay has a separate generated kx bound; dilog and several later suites use a coarse X allowance. These must not be described as identical precision guarantees. The new targeted mutation test rejects gross value/sign/NaN/name errors for eight inverse/tail functions in both types; existing replay_guard tests reject subtle factors and incorrect error kinds. No exhaustive per-assertion tolerance/nonvacuity proof or support-type O/X/P mapping was established, and F2 remains the named ignored error-order proof. D7.2-D7.4 retain explicit partial results rather than claiming a complete verification.
+
+
+D6/D7 focused validation: `nice -n 10 cargo test --offline --locked -j 2 --test sverif` passed 35 tests with the pre-existing F2 proof ignored; the complete run took 1.23 s. Six new tests cover the report, checklist structure, explicit citation records, caller-type rounding, inline documentation examples and 64 inverse/tail replay mutations. `nice -n 10 cargo test --offline --locked -j 2 --doc --workspace` passed all 42 core doctests (C/wasm crates have none). The first gate attempt stopped at Clippy's cast_possible_truncation lint in the new rounding witness; the test now uses Float::from_f64, and the gate was restarted.
