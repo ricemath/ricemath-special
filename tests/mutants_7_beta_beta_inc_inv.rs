@@ -24,7 +24,10 @@ fn ln_beta_at_exact_product_limit_avoids_gamma_overflow() {
     let expected = -a.ln();
     assert!(ulps_f64(y, expected) <= 4, "f64: {y:e} vs {expected:e}");
     let y = ln_beta(170.0, a).expect("finite ln B at c == 170, swapped");
-    assert!(ulps_f64(y, expected) <= 4, "f64 swapped: {y:e} vs {expected:e}");
+    assert!(
+        ulps_f64(y, expected) <= 4,
+        "f64 swapped: {y:e} vs {expected:e}"
+    );
 
     let a = f32::from_bits(1 << 19); // 2^-130, subnormal: 1/a overflows f32.
     assert_eq!((a + 34.0).to_bits(), 34.0_f32.to_bits());
