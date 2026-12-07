@@ -56,17 +56,20 @@ def test_fallback_to_the_ctypes_layer() -> None:
         [
             sys.executable,
             "-c",
-            "import sys\n"
-            "sys.modules['pyrmspecial._native_pyo3'] = None\n"
-            "import pyrmspecial\n"
-            "from pyrmspecial import _errors, _functions\n"
-            "assert vars(pyrmspecial)['_BACKEND_NAME'] == 'ctypes'\n"
-            "assert vars(pyrmspecial)['_NATIVE_PYO3'] is None\n"
-            "missing = [n for n in pyrmspecial.__all__ if not hasattr(pyrmspecial, n)]\n"
-            "assert not missing, missing\n"
-            "assert all(getattr(pyrmspecial, n) is getattr(_functions, n) for n in _functions.NAMES)\n"
-            "assert pyrmspecial.SpecialError is _errors.SpecialError\n"
-            "assert pyrmspecial.gamma(5.0) == 24.0\n",
+            (
+                "import sys\n"
+                "sys.modules['pyrmspecial._native_pyo3'] = None\n"
+                "import pyrmspecial\n"
+                "from pyrmspecial import _errors, _functions\n"
+                "assert vars(pyrmspecial)['_BACKEND_NAME'] == 'ctypes'\n"
+                "assert vars(pyrmspecial)['_NATIVE_PYO3'] is None\n"
+                "missing = [n for n in pyrmspecial.__all__ if not hasattr(pyrmspecial, n)]\n"
+                "assert not missing, missing\n"
+                "names = _functions.NAMES\n"
+                "assert all(getattr(pyrmspecial, n) is getattr(_functions, n) for n in names)\n"
+                "assert pyrmspecial.SpecialError is _errors.SpecialError\n"
+                "assert pyrmspecial.gamma(5.0) == 24.0\n"
+            ),
         ],
         capture_output=True,
         text=True,
