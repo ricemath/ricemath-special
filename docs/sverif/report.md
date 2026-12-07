@@ -350,6 +350,7 @@ staticcheck cache outside the checkout. Retried with
 Command: `cargo test --offline --test sverif` ran 40 tests: 40 passed, 0 failed, 0 ignored (1.34 s). No test carries an `#[ignore]`.
 F2: closed (yes). `binomial_invalid_n_names_n` passes without an ignore; it was closed by the fix row R2-1.
 F3: still open (grade B). `adjacent_sweeps_are_fresh` passes, but the sweeps are sampled around poles, roots and switch values; D3.4 to D3.20, D4.6, D4.7 and D5.5 stay partial.
+F3 (R3-1 sweep widening): `tools/sverif/fresh_points.py --append` added the 2nd and 3rd f32 neighbour on each side of the old centers, and new centers, for D3.4 to D3.20, D4.6 (negative erfcx), D4.7 and the D5.5 replay (`fresh_points_f64`/`fresh_points_f32`). `adjacent_sweeps_are_fresh` now needs at least 20 rows per function. This is a wider sample, not an exhaustive proof; the rows stay partial.
 F5, F6, F7, F8: still open (grade B). They are documentation and validation-limit findings; no fix row has changed them.
 F4 (environment): not rechecked; it needs a box where Wine can create its server directory.
 D1.14: still SKIPPED. mpmath 1.4.1 is present in the check environment, but the pinned upstream documentation inventories (mpmath 1.3.0, scipy 1.16.3, numpy 2.3.5) are not available offline, so no exhaustive upstream claim is made.

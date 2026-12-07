@@ -125,16 +125,43 @@ ADJ = {
 }
 
 
-def neighbors(center: tuple) -> list[tuple]:
-    """Return the next f32 below and above each argument of a center, one at a time."""
+# Wider ring (F3 round 3): more centers, and the 2nd and 3rd f32 neighbour on each side.
+ADJ_MORE = {
+    "gamma": [(-3,), (3,), (0.5,), (-0.5,), (20,)],
+    "ln_gamma": [(0.5,), (10,), (-1.5,)],
+    "gamma_sign": [(-2,), (-0.5,)],
+    "digamma": [(-2,), (2,), (0.5,)],
+    "trigamma": [(-2,), (2,), (0.5,)],
+    "beta": [(2, 2), (0.5, 0.5)],
+    "ln_beta": [(2, 2), (1, 1)],
+    "gamma_ratio": [(2, 2), (100, 100)],
+    "pochhammer": [(2, 2), (0.5, 2)],
+    "erf": [(2,), (3,), (-1,), (0.1,)],
+    "erfc": [(2,), (3,), (5,), (-2,), (-3,)],
+    "erfcx": [(-2,), (-3,), (-4.5,), (-5.5,), (2,), (10,)],
+    "dawson": [(2,), (10,), (-2,), (0.1,)],
+    "erf_inv": [(0.1,), (0.99,), (-0.9,)],
+    "erfc_inv": [(0.01,), (1.99,), (0.9,)],
+    "gamma_p": [(10, 10), (50, 50), (2, 2)],
+    "gamma_q": [(10, 10), (50, 50), (2, 2)],
+    "gamma_p_inv": [(10, 0.5), (50, 0.5), (2, 0.5)],
+    "gamma_q_inv": [(10, 0.5), (50, 0.5), (2, 0.5)],
+    "beta_inc": [(10, 10, 0.5), (2, 2, 0.5), (5, 3, 0.25)],
+    "beta_inc_inv": [(10, 10, 0.5), (5, 3, 0.25)],
+}
+
+
+def neighbors(center: tuple, steps: tuple = (1,)) -> list[tuple]:
+    """Return the f32 values 1.. n steps below and above each argument, one at a time."""
     out = []
     for i, v in enumerate(center):
         base = f32(v)
         bits = struct.unpack("i", struct.pack("f", base))[0]
         for sign in (-1, 1):
-            step = 1 if (base > 0) == (sign > 0) else -1
-            n = struct.unpack("f", struct.pack("i", bits + step))[0]
-            out.append((*[f32(c) for c in center[:i]], n, *[f32(c) for c in center[i+1:]]))
+            for s in steps:
+                step = s if (base > 0) == (sign > 0) else -s
+                n = struct.unpack("f", struct.pack("i", bits + step))[0]
+                out.append((*[f32(c) for c in center[:i]], n, *[f32(c) for c in center[i+1:]]))
     return out
 
 
@@ -341,10 +368,14 @@ def reference(gen: types.ModuleType, name: str, a: tuple[float, ...],
 
 def adjacent_rows(gen: types.ModuleType, seen: set, upstream: str, rows: list[str]) -> None:
     """Append the adjacent-representable sweep rows that are not yet known."""
-    for name, centers in ADJ.items():
+    plan = [(ADJ, (1,)), (ADJ_MORE, (1, 2, 3)), (ADJ, (2, 3))]
+    for table, steps in plan:
+      for name, centers in table.items():
+        if steps != (1,) and name not in gen.BY_NAME:
+            continue  # later functions keep their 3 to 6 row cap
         k = fixture_k(name)
         for center in centers:
-            for a in neighbors(center):
+            for a in neighbors(center, steps):
                 if (name, *a) in seen:
                     continue
                 row = reference(gen, name, a, k, upstream)
@@ -359,6 +390,8 @@ def main() -> None:
     ap.add_argument("--date", required=True)
     ap.add_argument("--seed", type=int, default=20261206)
     ap.add_argument("--upstream-src")
+    ap.add_argument("--append", action="store_true",
+                    help="keep the rows of the file; add only new adjacent rows")
     args = ap.parse_args()
     upstream = upstream_route(args.upstream_src)
     gen = load()
@@ -367,6 +400,17 @@ def main() -> None:
     rng = random
     rng.seed(args.seed)
     rows = []
+    out = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
+    if args.append:
+        old = out.read_text()
+        for line in old.splitlines():
+            c = line.split("\t")
+            if not line.startswith(("#", "function")):
+                seen.add((c[0], *(float(v) for v in c[1:4] if v != "-")))
+        adjacent_rows(gen, seen, upstream, rows)
+        out.write_text(old + "\n".join(rows) + "\n")
+        print(len(rows), "rows added")
+        return
     for name, regions in R.items():
         k = fixture_k(name)
         for reg in regions:
