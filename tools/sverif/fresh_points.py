@@ -248,7 +248,8 @@ def fixture_k(name: str) -> int:
                 header = ["function", "a1", "a2", "a3", "o", "scale", "k", "x", "error"]
             lines = [header, *lines]
         ks.extend(int(cols[header.index("k")]) for cols in lines[1:]
-                  if cols[0] == name and cols[header.index("k")] != "-")
+                  if cols[0] == name and len(cols) == len(header)
+                  and cols[header.index("k")].isdecimal())
     return max(ks)
 
 
