@@ -110,16 +110,20 @@ fn incomplete_gamma_series_ulps() {
 // when dawson is computed in f32, then it is within 1 ulp: the Taylor series at 6.5 is 6 ulps off.
 #[test]
 fn dawson_f32_switch_point() {
-    let rows = rows_of(include_str!("fixtures/values_f32.tsv"));
+    let mut lines = include_str!("fixtures/values_f32.tsv")
+        .lines()
+        .filter(|l| !l.starts_with('#'));
+    let cols: Vec<_> = lines.next().unwrap().split('\t').collect();
+    let c = |n| cols.iter().position(|x| *x == n).unwrap();
     let mut n = 0;
-    for (g, x, _, o) in rows {
-        if g == "dawson" && x.abs() == 6.5 {
+    for l in lines {
+        let r: Vec<_> = l.split('\t').collect();
+        if r[c("function")] == "dawson" && matches!(r[c("a1")], "6.5" | "-6.5") {
             n += 1;
-            let v = dawson(x as f32).unwrap();
-            assert!(
-                v.to_bits().abs_diff((o as f32).to_bits()) <= 1,
-                "dawson({x}) = {v}"
-            );
+            let x: f32 = r[c("a1")].parse().unwrap();
+            let o: f32 = r[c("o")].parse().unwrap();
+            let v = dawson(x).unwrap();
+            assert!(v.to_bits().abs_diff(o.to_bits()) <= 1, "dawson({x}) = {v}");
         }
     }
     assert!(n > 0, "no f32 oracle row for dawson at 6.5");
