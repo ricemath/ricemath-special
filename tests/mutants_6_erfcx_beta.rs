@@ -1,3 +1,4 @@
+//! Probe.
 use ricemath_special::*;
 
 fn ulps(a: f64, b: f64) -> u64 { a.to_bits().abs_diff(b.to_bits()) }
