@@ -101,13 +101,38 @@ const methods = [
   ["trigamma", "trigamma", 1],
 ];
 
+/** File name of the module that the npm package holds next to this file. */
+export const WASM_FILE = "ricemath_special_wasm.wasm";
+
 /**
- * Instantiate caller-supplied bytes or a compiled module without imports.
- * @param {BufferSource | WebAssembly.Module} source Module bytes or compiled module.
+ * Read the packaged module: node:fs in Node, fetch in a browser.
+ * @returns {Promise<BufferSource>} The module bytes.
+ */
+async function packagedBytes() {
+  const url = new URL(WASM_FILE, import.meta.url);
+  const runtime = /** @type {{process?: {versions?: {node?: string}}}} */ (
+    /** @type {unknown} */ (globalThis));
+  if (url.protocol === "file:" && runtime.process?.versions?.node !== undefined) {
+    // Specifiers in variables: the browser build and the type check do not resolve node: modules.
+    const fsModule = "node:fs/promises";
+    const urlModule = "node:url";
+    const [{ readFile }, { fileURLToPath }] = await Promise.all([import(fsModule), import(urlModule)]);
+    return /** @type {BufferSource} */ (await readFile(fileURLToPath(url)));
+  }
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`cannot fetch ${url.href}: HTTP ${response.status}`);
+  return response.arrayBuffer();
+}
+
+/**
+ * Instantiate the packaged module, caller-supplied bytes or a compiled module without imports.
+ * @param {BufferSource | WebAssembly.Module} [source] Module bytes or compiled module; when
+ *   absent, the .wasm file next to this file is loaded.
  * @returns {Promise<{version: string, exports: Abi, functionNames: readonly string[],
  *   f64: Functions, f32: Functions}>} A separate module instance and its functions.
  */
 export async function load(source) {
+  if (source === undefined) source = await packagedBytes();
   const instance = source instanceof WebAssembly.Module
     ? await WebAssembly.instantiate(source, {})
     : (await WebAssembly.instantiate(source, {})).instance;

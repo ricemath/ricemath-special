@@ -25,7 +25,7 @@ try {
   same(functions, Object.keys(m.f32), 'Functions members (f32)');
   const special = members('Special');
   same(special, Object.keys(m), 'Special members');
-  assert.equal(pkg.private, true, 'package private');
+  assert.equal(Object.hasOwn(pkg, 'private'), false, 'package is public (npm package @ricemath/special)');
   assert.equal(pkg.name, '@ricemath/special', 'package name');
   assert.equal(pkg.type, 'module', 'package type');
   assert.equal(Object.hasOwn(pkg, 'dependencies'), false, 'package must have no dependencies');
