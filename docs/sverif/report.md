@@ -20,7 +20,7 @@ Result key: yes = checked by the named test or command; partial = checks cover o
 | D1.11 | yes | `python3 -I tools/check_specs.py`; source search finds no todo!/unimplemented!/panic! in src; legitimate NoValue checks remain covered by domain_errors. |
 | D1.12 | yes | PLAN.md scope cuts 1/7 compared with src/lib.rs exports and all spec function lists: Bessel, Airy, elliptic, general polylog, hypergeometric and complex arguments stay excluded; dilog is order two only. |
 | D1.13 | yes | Scope reconciliation table in R2 recheck explicitly distinguishes the later polygamma/zeta/expint specs from older PLAN.md exclusions. |
-| D1.14 | yes | Upstream public-function completeness remains SKIPPED: pinned mpmath 1.3.0/scipy 1.16.3/numpy 2.3.5 documentation inventories are unavailable offline; no exhaustive upstream claim. This row checks that limitation is recorded. |
+| D1.14 | finding F9 | Recheck 3: the pinned mpmath 1.3.0, scipy 1.16.3 and numpy 2.3.5 packages now import offline (`python3 -I`), so the inventories are available: scipy.special exports 363 public callables and mpmath 367. The classification of each as scoped, excluded with a PLAN reason, or neither is not done yet (F9); no exhaustive upstream claim. |
 | D1.15 | yes | Named, non-exhaustive reference-to-local mapping table in R2 recheck; general polylog beyond order two explicitly excluded. |
 | D1.16 | yes | Gate runs locked offline std, host no_std and thumb no_std builds; Cargo.toml dependency section has libm only; src/lib.rs forbids unsafe; src/float.rs routes transcendentals to libm; allocation/source inspection found no core allocation path. |
 | D2.1 | yes | `fresh_points_f64`, `fresh_points_f32`: gamma, ln_gamma, gamma_sign rows |
@@ -359,3 +359,20 @@ No code was changed in this row.
 Recheck R3-2 (documentation): README.md now lists beta_inc_c and ln_erfc, states the ln_erfc(+infinity) NoValue case, and states that values are dimensionless and that f32 computes in f32. Test readme_states_scope_and_f32_rule in tests/sverif.rs checks this. Item-level doc comments in src/ were not changed (outside the allowed paths of this row); F5 item-level citations and F6 Float and VERSION examples stay open.
 
 SVERIF: B 2026-12-06 1856c27
+
+## Recheck 3
+
+Base: 2a51169 (after the fix rows R3-1, R3-2 and R3-3). Date: 2026-12-06.
+Command: `cargo test --offline --test sverif` ran 42 tests: 42 passed, 0 failed, 0 ignored (1.51 s). No test carries an `#[ignore]`, so no ignore had to be removed.
+F1: closed (yes). Its residual gaps are the separate findings F3 and F5 to F9 below; D1 to D7 each have a result row.
+F2: closed (yes), as in Recheck 2.
+F3: still open (grade B). R3-1 widened the sample (`adjacent_sweeps_are_fresh` needs at least 20 fresh rows per function and passes), but the sweeps stay sampled around poles, roots and switch values, not exhaustive; A23 per-symbol C replay (D5.5) is still not proved. D3.4 to D3.20, D4.6, D4.7 and D5.5 stay partial.
+F4 (environment): see the gate run of this row below.
+F5: still open (grade B). `grep -rn 'computes in f32' src` finds 0 lines: item docs in src/ state no f32 computation rule, and `grep -rl dimensionless src` finds 11 files for 62 `pub fn` lines. R3-2 changed README.md only.
+F6: still open (grade B). The doc block of `pub const VERSION` in src/lib.rs has no Examples section or code block; Float operations have no dedicated example.
+F7: still open (grade B, narrowed). README.md now lists beta_inc_c and the ln_erfc(+infinity) NoValue case (`readme_states_scope_and_f32_rule`). docs/c-api.md line 47 still says "Every numeric argument must be finite"; docs/python.md, docs/wasm.md and docs/excel.md also keep the finite-input rule without the ln_erfc exception.
+F8: still open (grade B, narrowed). `replay_rejects_subtle_factor_mutations_in_both_types` passes and rejects a 1e-6 (f64) and 1e-3 (f32) factor on eight inverse and tail functions; no per-assertion nonvacuity proof exists for the other replay suites, and the support-type O/X/P mapping is not written. D7.2 to D7.4 stay partial.
+F9 (new, grade B): D1.14 is no longer blocked by a missing tool. The pinned upstream packages import offline (mpmath 1.3.0: 367 public callables; scipy.special 1.16.3: 363), but no row has classified them. This is work to add, not a skip.
+No code was changed in this row.
+
+SVERIF: B 2026-12-06 2a51169
