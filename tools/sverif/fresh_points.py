@@ -16,6 +16,7 @@ import random
 import struct
 import sys
 import types
+from typing import SupportsAbs
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 ORACLE = ROOT / "tools" / "oracle"
@@ -94,7 +95,7 @@ R.update({
 })
 
 
-def extra_value(mp: types.ModuleType, name: str, a: tuple):
+def extra_value(mp: types.ModuleType, name: str, a: tuple) -> SupportsAbs:
     """Evaluate the later spec definitions independently at arbitrary precision."""
     x = a[0]
     functions = {
@@ -156,7 +157,7 @@ def extra_reference(gen: types.ModuleType, name: str, a: tuple, k: int) -> str:
         if name == "ln_binomial":
             scale += abs(mp.log(exact[0]+1))
         if name == "beta_inc_c":
-            lower = 1-o
+            lower = mp.fsub(1, o)
             scale = abs(o) + gen.F.c_beta_inc(*a, lower) + gen.F.t_beta_inc(*a, lower)
         cols = [repr(v) for v in a] + ["-"] * (3-len(a))
         return "\t".join([name, *cols, mp.nstr(o, 17), str(float(scale)),
