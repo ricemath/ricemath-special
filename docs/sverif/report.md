@@ -1,9 +1,9 @@
 # SVERIF-2 report
 
 Base: 74247fe. Date: 2026-12-06. Statements: `docs/sverif/dod.md`.
-Evidence: `tests/sverif.rs` and `tests/sverif/generated/fresh_points.tsv` (21 functions of the first slice, 3 to 5 fresh points each, route O, mpmath 1.3.0, upstream none).
+Evidence: `tests/sverif.rs` and `tests/sverif/generated/fresh_points.tsv` (159 rows across all 44 functions; each A23 function has 3–4 fresh points; route O, mpmath 1.4.1, upstream none).
 
-Result key: yes = proved by the named test or command; SKIPPED = not checked in this run (see finding F1).
+Result key: yes = checked by the named test or command; partial = sampled checks pass but the full statement is not proved (F3); finding = a retained failing proof; SKIPPED = outside this fix or a missing tool. Evidence below names tests in tests/sverif.rs unless another file is given.
 
 | ID | Result | Evidence |
 |---|---|---|
@@ -11,10 +11,10 @@ Result key: yes = proved by the named test or command; SKIPPED = not checked in 
 | D1.2 | yes | same as D1.1 |
 | D1.3 | yes | same as D1.1 |
 | D1.4 | yes | same as D1.1 |
-| D1.5 | SKIPPED | first-slice dispatch does not check these additional signatures (F1) |
-| D1.6 | SKIPPED | first-slice dispatch does not check these additional signatures (F1) |
-| D1.7 | SKIPPED | first-slice dispatch does not check these additional signatures (F1) |
-| D1.8 | SKIPPED | first-slice dispatch does not check these additional signatures (F1) |
+| D1.5 | yes | generic `call()` dispatch compiles and executes both float types |
+| D1.6 | yes | generic `call()` dispatch compiles and executes both float types |
+| D1.7 | yes | generic `call()` dispatch compiles and executes both float types |
+| D1.8 | yes | generic `call()` dispatch compiles and executes both float types |
 | D1.9 | SKIPPED | not checked (F1) |
 | D1.10 | SKIPPED | not checked (F1) |
 | D1.11 | yes | `grep -rnE 'todo!\|unimplemented!\|panic!' src/` prints nothing |
@@ -32,77 +32,77 @@ Result key: yes = proved by the named test or command; SKIPPED = not checked in 
 | D2.7 | yes | same tests: gamma_p, gamma_q rows |
 | D2.8 | yes | same tests: gamma_p_inv, gamma_q_inv rows |
 | D2.9 | yes | same tests: beta_inc, beta_inc_inv rows |
-| D2.10 | SKIPPED | no fresh points for beta_inc_c (F1) |
-| D2.11 | SKIPPED | no fresh points for erfi, ln_erfc, normal_cdf, ln_normal_cdf (F1) |
-| D2.12 | SKIPPED | no fresh points for the normal quantiles (F1) |
-| D2.13 | SKIPPED | no fresh points (F1) |
-| D2.14 | SKIPPED | no fresh points (F1) |
-| D2.15 | SKIPPED | no fresh points (F1) |
-| D2.16 | SKIPPED | no fresh points (F1) |
-| D2.17 | SKIPPED | no fresh points (F1) |
-| D2.18 | SKIPPED | no fresh points (F1) |
-| D2.19 | SKIPPED | not checked (F1) |
-| D3.1 | SKIPPED | `non_finite_is_invalid_input` checks variants, but not argument names (F1) |
-| D3.2 | SKIPPED | not checked (F1) |
-| D3.3 | SKIPPED | not checked (F1) |
-| D3.4 | SKIPPED | not checked (F1) |
-| D3.5 | SKIPPED | not checked (F1) |
-| D3.6 | SKIPPED | not checked (F1) |
-| D3.7 | SKIPPED | not checked (F1) |
-| D3.8 | SKIPPED | not checked (F1) |
-| D3.9 | SKIPPED | not checked (F1) |
-| D3.10 | SKIPPED | not checked (F1) |
-| D3.11 | SKIPPED | not checked (F1) |
-| D3.12 | SKIPPED | not checked (F1) |
-| D3.13 | SKIPPED | not checked (F1) |
-| D3.14 | SKIPPED | not checked (F1) |
-| D3.15 | SKIPPED | not checked (F1) |
-| D3.16 | SKIPPED | not checked (F1) |
-| D3.17 | SKIPPED | not checked (F1) |
-| D3.18 | SKIPPED | not checked (F1) |
-| D3.19 | SKIPPED | not checked (F1) |
-| D3.20 | SKIPPED | not checked (F1) |
-| D3.21 | SKIPPED | not checked (F1) |
-| D3.22 | SKIPPED | not checked (F1) |
-| D3.23 | SKIPPED | not checked (F1) |
-| D3.24 | SKIPPED | not checked (F1) |
-| D3.25 | SKIPPED | not checked (F1) |
-| D4.1 | SKIPPED | `domain_errors`, `exact_special_values` cover only part of the statement (F1) |
-| D4.2 | SKIPPED | not checked (F1) |
-| D4.3 | SKIPPED | not checked (F1) |
-| D4.4 | SKIPPED | not checked (F1) |
-| D4.5 | SKIPPED | not checked (F1) |
-| D4.6 | SKIPPED | not checked (F1) |
-| D4.7 | SKIPPED | not checked (F1) |
-| D4.8 | SKIPPED | not checked (F1) |
-| D4.9 | SKIPPED | not checked (F1) |
-| D4.10 | SKIPPED | not checked (F1) |
-| D4.11 | SKIPPED | not checked (F1) |
-| D4.12 | SKIPPED | not checked (F1) |
-| D4.13 | SKIPPED | not checked (F1) |
-| D4.14 | SKIPPED | not checked (F1) |
-| D4.15 | SKIPPED | not checked (F1) |
-| D4.16 | SKIPPED | not checked (F1) |
-| D4.17 | SKIPPED | not checked (F1) |
-| D4.18 | SKIPPED | not checked (F1) |
-| D4.19 | SKIPPED | not checked (F1) |
-| D4.20 | SKIPPED | not checked (F1) |
-| D4.21 | SKIPPED | not checked (F1) |
+| D2.10 | yes | `fresh_points_f64`, `fresh_points_f32`; `later_points_are_fresh_and_complete` requires 3–6 distinct rows per A23 function absent from fixtures |
+| D2.11 | yes | `fresh_points_f64`, `fresh_points_f32`; `later_points_are_fresh_and_complete` requires 3–6 distinct rows per A23 function absent from fixtures |
+| D2.12 | yes | `fresh_points_f64`, `fresh_points_f32`; `later_points_are_fresh_and_complete` requires 3–6 distinct rows per A23 function absent from fixtures |
+| D2.13 | yes | `fresh_points_f64`, `fresh_points_f32`; `later_points_are_fresh_and_complete` requires 3–6 distinct rows per A23 function absent from fixtures |
+| D2.14 | yes | `fresh_points_f64`, `fresh_points_f32`; `later_points_are_fresh_and_complete` requires 3–6 distinct rows per A23 function absent from fixtures |
+| D2.15 | yes | `fresh_points_f64`, `fresh_points_f32`; `later_points_are_fresh_and_complete` requires 3–6 distinct rows per A23 function absent from fixtures |
+| D2.16 | yes | `fresh_points_f64`, `fresh_points_f32`; `later_points_are_fresh_and_complete` requires 3–6 distinct rows per A23 function absent from fixtures |
+| D2.17 | yes | `fresh_points_f64`, `fresh_points_f32`; `later_points_are_fresh_and_complete` requires 3–6 distinct rows per A23 function absent from fixtures |
+| D2.18 | yes | `fresh_points_f64`, `fresh_points_f32`; `later_points_are_fresh_and_complete` requires 3–6 distinct rows per A23 function absent from fixtures |
+| D2.19 | yes | generator header records seed, mpmath version, precisions and scales; references never call the crate; k comes from existing tables. X unavailable (`-`), no X points rejected. |
+| D3.1 | yes | `non_finite_is_invalid_input` checks every B21 argument position in both types |
+| D3.2 | yes | `non_finite_is_invalid_input` checks every A23 float position, with ln_erfc(+infinity) NoValue |
+| D3.3 | finding F2 | `non_finite_is_invalid_input`, `domain_errors`; F2 for finite binomial n |
+| D3.4 | partial | edge fixture replay and `checked_*::input_edges`; exhaustive independent rounding sweep remains F3 |
+| D3.5 | partial | `domain_errors`, tests/gamma.rs and tests/polygamma.rs replay; adjacent-pole completeness remains F3 |
+| D3.6 | partial | tests/gamma.rs::poles_overflow_and_input_check, fixture replay; adjacent thresholds remain F3 |
+| D3.7 | partial | gamma/polygamma fixture replay; fresh root/switch-neighbor completeness remains F3 |
+| D3.8 | yes | `domain_errors`; tests/gamma_ratio.rs::invalid_arguments and fixture replay |
+| D3.9 | partial | tests/erf.rs, tests/erfcx.rs replay; exact adjacent-switch coverage remains F3 |
+| D3.10 | partial | tests/erf.rs::zero_underflow_and_input, tests/erfcx.rs::exact_overflow_and_input; adjacent thresholds remain F3 |
+| D3.11 | yes | `domain_errors`; tests/erf_inv.rs::endpoints_and_input and fixture replay |
+| D3.12 | yes | `domain_errors`, `exact_special_values`; tests/incomplete_gamma.rs::zero_argument_and_input_checks |
+| D3.13 | partial | tests/incomplete_gamma.rs fixture replay; fresh neighbor sweep completeness remains F3 |
+| D3.14 | yes | `domain_errors`; tests/gamma_inv.rs::endpoints_and_invalid_inputs and subnormal_limits |
+| D3.15 | yes | `domain_errors`; tests/incomplete_beta.rs, tests/beta_inc_inv.rs, tests/beta_inc_c.rs |
+| D3.16 | partial | beta fixture replay; fresh exact/adjacent large-unequal-shape switch sweep remains F3 |
+| D3.17 | partial | `inverse_round_trips`, fresh inverse rows and existing inverse fixtures; complete fresh half-neighbor sweep remains F3 |
+| D3.18 | partial | tests/gamma.rs::f32_agrees_with_f64 and paired fresh replay; exhaustive paired edge classification remains F3 |
+| D3.19 | yes | `domain_errors`: gamma(NaN), gamma(0), gamma_p(1e12,1e12) witness all three variants |
+| D3.20 | partial | `domain_errors`, `checked_normal::oracle_rows`, `checked_quantile::oracle_rows`; adjacent overflow/switch completeness remains F3 |
+| D3.21 | finding F2 | `domain_errors`, `checked_binomial::input_edges`; F2 names the finite-invalid-n discrepancy |
+| D3.22 | yes | `domain_errors`, `checked_distributions::routes_o_x_p` |
+| D3.23 | yes | `domain_errors`, `checked_expint::input_edges`, `checked_expint::oracle_rows` |
+| D3.24 | yes | tests/polygamma_n.rs::boundaries_and_error_precedence, replay_f64, replay_f32, identities |
+| D3.25 | yes | `checked_zeta::input_edges`, `checked_dilog::input_edges` and oracle replay |
+| D4.1 | yes | tests/gamma.rs: recurrence, reflection, duplication, ln_gamma_and_sign_give_gamma |
+| D4.2 | yes | tests/polygamma.rs: digamma_recurrence, trigamma_recurrence, digamma_reflection, values_at_one; monotonicity in fixture replay |
+| D4.3 | yes | tests/beta.rs: symmetry, unit_argument, recurrence, logarithm_gives_beta |
+| D4.4 | yes | tests/gamma_ratio.rs: pochhammer_zero_and_one, pochhammer_recurrence, gamma_ratio_identities |
+| D4.5 | yes | tests/erf.rs: oddness, erf_plus_erfc_is_one; monotonicity in fixture replay |
+| D4.6 | partial | tests/erfcx.rs: erfcx_tail; negative reflection coverage remains F3 |
+| D4.7 | partial | tests/erfcx.rs: dawson_is_odd, dawson_tail, dawson_derivative; high-precision derivative freshness remains F3 |
+| D4.8 | yes | tests/erf_inv.rs: round_trip, erf_inv_is_odd, erfc_inv_complement; fixture monotonicity |
+| D4.9 | yes | tests/incomplete_gamma.rs: complementary_tails_sum_to_one, exponential_and_error_function_identities; fixture monotonicity |
+| D4.10 | yes | tests/gamma_inv.rs: round_trips, exponential_identity; fixture monotonicity |
+| D4.11 | yes | tests/incomplete_beta.rs: symmetry, uniform_and_power_distribution; fixture monotonicity |
+| D4.12 | yes | tests/beta_inc_inv.rs: round_trip, symmetry, uniform; fixture monotonicity |
+| D4.13 | yes | tests/beta_inc_c.rs::route_p, replay_f32, replay_f64 |
+| D4.14 | yes | checked_normal::route_p, checked_normal::oracle_rows |
+| D4.15 | yes | checked_quantile::route_p, checked_quantile::oracle_rows |
+| D4.16 | yes | checked_binomial::route_p, checked_binomial::pascal_integer_values |
+| D4.17 | yes | checked_distributions::routes_o_x_p |
+| D4.18 | yes | checked_expint::route_p |
+| D4.19 | yes | tests/polygamma_n.rs::identities, replay_f32, replay_f64 |
+| D4.20 | yes | checked_zeta::route_p, checked_zeta::oracle_rows |
+| D4.21 | yes | checked_dilog::route_p, checked_dilog::oracle_rows |
 | D5.1 | yes | base has capi, wasm, go, go/cgo, python/ricemath_special; no pyo3 or SIMD directory |
 | D5.2 | yes | `go_pure_and_c_have_every_function`: header declares every `rm_special_` name |
 | D5.3 | SKIPPED | replay tests not read in this run (F1) |
 | D5.4 | SKIPPED | not checked (F1) |
-| D5.5 | SKIPPED | not checked (F1) |
+| D5.5 | partial | C replay checks all 21 B21 functions, both precisions, bits/codes/details; binding_replay_inventory requires its count assertions. A23 per-symbol C replay completeness is not established here (F3). |
 | D5.6 | SKIPPED | not checked (F1) |
 | D5.7 | SKIPPED | not checked (F1) |
 | D5.8 | SKIPPED | not checked (F1) |
-| D5.9 | SKIPPED | not checked (F1) |
+| D5.9 | yes | wasm/tests/replay.mjs requires 8,055 rows, 44 functions, both precisions and equal bits; binding_replay_inventory guards these assertions; gate executes Node replay. |
 | D5.10 | SKIPPED | `go_pure_and_c_have_every_function` checks only Erfi in Go (F1) |
-| D5.11 | SKIPPED | not checked (F1) |
+| D5.11 | yes | Go per-function replay tests execute in the gate with route bounds; binding_replay_inventory guards their row, oracle and error assertions. |
 | D5.12 | SKIPPED | not checked (F1) |
-| D5.13 | SKIPPED | not checked (F1) |
+| D5.13 | yes | go/cgo/specialcgo_test.go replays the 21-function table in both precisions, compares core bits and exercises invalidInputs; gate runs it. |
 | D5.14 | SKIPPED | not checked (F1) |
-| D5.15 | SKIPPED | not checked (F1) |
+| D5.15 | yes | python/tests/test_replay.py::test_fixture_rows_replay and test_every_function_covered require bits/errors and all B21 functions/types; gate runs them. |
 | D5.16 | SKIPPED | not checked (F1) |
 | D5.17 | SKIPPED | not checked (F1) |
 | D6.1 | SKIPPED | not checked (F1) |
@@ -120,27 +120,33 @@ Result key: yes = proved by the named test or command; SKIPPED = not checked in 
 
 ## Findings
 
-F1 (grade B): the statements marked SKIPPED were not checked. The final Wine harness is blocked by the read-only runtime directory; the full gate cannot complete in this environment. Fresh points cover the 21 first-slice functions only; the 23 later functions (D1.5 to D1.8) have no fresh oracle points. The binding replay tests, the docs lint (D6), the API list and the coverage run were not done. No wrong result was found in what was checked.
+F1 (grade B, narrowed): A23 fresh-point coverage is now present, and D2–D4 have explicit evidence or residual findings below. D1/D6/D7 checks outside this fix remain as previously recorded.
+
+F2 (grade B): `binomial(-1.0_f64, 0.0)` returns `InvalidInput { name: "k", ... }`; D3.3/D3.21 expect the first invalid finite argument `n`. `binomial_invalid_n_names_n` retains the failing proof, ignored with this finding identifier. No production change is permitted by this tests-only task.
+
+F3 (verification gap): the broad adjacent-representable threshold/rounding sweeps in D3.4–7, D3.9–10, D3.13, D3.16–18 and D3.20 are still only sampled, as the rows explicitly state. D4.6 lacks a new negative-erfcx reflection proof; D4.7 retains the existing finite-difference derivative test rather than a fresh high-precision derivative proof. C replay covers B21; A23 per-symbol C replay completeness is not proved. These are partial checks, not missing-tool skips and not full proofs. Existing passing fixtures alone do not close them.
 
 Binding note: the Python ctypes and Go cgo bindings expose the 21 first-slice functions (D5.13, D5.15). The 23 later functions belong to open binding rows, so their absence is not a finding.
 
-## Retained review corrections
+## Validation of this fix
 
-The helper module is used through fixture replay and the recurrence tolerance helper; no new lint exception is needed. The fresh-point generator now passes the existing Ruff policy without a baseline change. Its optional upstream imports occur before fallback modules are installed, and the header reports the scipy version rather than the numpy version. The generated data is unchanged. The optional import stand-ins now inherit `types.ModuleType`, and dynamic module attributes are installed through module dictionaries. `pyright tools/sverif/fresh_points.py` reports `0 errors, 0 warnings, 0 informations`; Ruff also passes. A standard-library smoke check verifies module identity, attribute lookup, constructor calls and union aliases.
+Fresh references were regenerated offline using cached mpmath 1.4.1. The generator uses the repository oracle for B21 and independent spec definitions for A23, with at least 80 digits (400 for beta_inc_c), exact f32-rounded inputs and existing tolerance factors. No fixture or production module changed. Every later function has 3–4 generated probes absent from the original fixtures; the Rust coverage test enforces the 3–6 row limit and checks freshness in both representations. The generator now fails if it cannot produce a later-function probe rather than silently omitting it.
 
-Validation: `cargo test --offline --locked -j 2 --test sverif` passes 8 tests (0.06 s); `cargo clippy --offline --locked -j 2 --test sverif -- -D warnings` passes; `python3 -I tools/lint/check_lints.py` reports `lint standard v1: ok, 3 baseline exceptions`. All 110 checklist IDs have report rows. Partial evidence above is explicitly SKIPPED. The 79 retained fresh input tuples are absent from both fixture files after rounding to either float type; seeded input sampling remains identical across all generator regions.
+The Rust focused command includes later standalone O/X/P suites and adds nonfinite name/order checks, named finite domain/endpoint checks, all-error witnesses and binding replay inventory checks. Original family identity/edge suites execute separately in the project gate.
 
-The prescribed in-repository `TMPDIR` caused the unchanged MATLAB packaging test to fail with `package output directory must be outside the repository`; replay itself matched all 8,055 rows. The gate is rerun with a unique temporary directory under `/tmp` and the run-local `target/sverif-cache` cache, preserving the packaging isolation rule. The final Wine harness is SKIPPED for execution evidence: wineserver cannot create its server directory in the read-only default runtime location. Setting a private `XDG_RUNTIME_DIR` did not redirect it. The final full gate exits 1 there, after every earlier stage passes, including MATLAB (0 failures), Excel (21 tests), and XLL cross-build/static analysis. `GATE GREEN` was not reached. No binding source was changed for either environment constraint. The type-check correction was validated by rerunning both gate configurations: the prescribed local temporary directory again exits 1 in MATLAB; the private external temporary directory passes MATLAB, Excel and XLL static analysis, then exits 1 with the Wine server error `Read-only file system`. `GATE GREEN` remains unverified.
+Focused validation: `cargo test --offline --locked -j 2 --test sverif` passed 29 tests with one ignored F2 proof. `cargo clippy --offline --locked -j 2 --test sverif -- -D warnings` and `python3 -I tools/lint/check_lints.py` passed. Explicit execution of the ignored F2 proof failed as documented. The full gate passed std/no_std tests, doctests, lint, cross-target C/Go builds, C smoke/replay, wasm replay (8,055 rows with equal bits), Python (66 tests), Go/cgo race tests, Perl (778 tests), MATLAB replay (8,055 rows, zero differences), and Excel (21 tests, 4,491 f64 replay rows across all 44 functions). It exited 1 at the final Wine harness: `wineserver: mkdir /run/user/1000/wine/server-fc02-140b090b: Read-only file system`. `XDG_RUNTIME_DIR`, `XDG_CACHE_HOME` and `TMPDIR` were supplied as writable locations; Wine still chose its fixed server path. A private mount namespace was unavailable (`bwrap: No permissions to create a new namespace`). The gate did **not** reach `GATE GREEN`. No gate check was disabled or bypassed.
+
+F4 (environment): the final Wine harness cannot run with the available filesystem permissions. Rerun `tools/gate.sh` where Wine can create its server runtime directory. This is separate from the unfinished verification work in F3.
+
+Post-check repair: Pyright and Ruff pass for the generator; the code diff adds 398 lines against the task base. The focused Rust suite passes 29 tests with one F2 ignore; Clippy and formatting pass. The gate retry used temporary XDG/static-analysis caches and passed through XLL cross-build/static analysis, then failed at the Wine UDF harness: `wineserver: mkdir /run/user/1000/wine/server-fc02-140b090b: Read-only file system`. It did not reach `GATE GREEN` (F4).
 
 ## Ignored tests
 
-None. `cargo test --offline --test sverif -- --ignored` runs 0 tests.
+`binomial_invalid_n_names_n`: finding F2. Run with `cargo test --offline --locked -j 2 --test sverif binomial_invalid_n_names_n -- --ignored` to reproduce.
 
 ## Tools missing
 
-- `cargo public-api`: not installed; the `pub use` lines of src/lib.rs were used.
-- Upstream source (route X): not available; the upstream column is `-`.
-- Generator rerun: SKIPPED; the current Python environment lacks mpmath (`ModuleNotFoundError`). Retained generated values were replayed unchanged. No network download was tried under the session restriction.
-- Coverage summary: SKIPPED; cargo llvm-cov is installed, but no coverage run was made. Coverage is not correctness evidence.
+- Upstream route X is unavailable for new probes; the column remains `-`. Existing independent route X fixture checks still run.
+- `cargo public-api` is not installed; generic dispatch and binding declarations are checked directly.
 
 SVERIF: B 2026-12-06 74247fe
