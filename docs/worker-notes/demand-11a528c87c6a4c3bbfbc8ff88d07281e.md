@@ -1,0 +1,4 @@
+# Worker notes demand-11a528c8
+
+Plan: make pyrmspecial/__init__ prefer _native_pyo3, build wheel with maturin (pyo3, abi3) holding pyo3 module + ctypes layer + C lib, gate wheel step installs/imports/replays via pyo3, replay test param over pyo3, wheels.yml to maturin-action, docs note.
+Why: task SPECIAL-PYTHON-PYO3-PYRMSPECIAL-3; plain pytest tests (project already uses pytest under python/tests).
