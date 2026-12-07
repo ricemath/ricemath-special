@@ -207,3 +207,113 @@ and every reference lies strictly between the adjacent-f64 midpoints. The native
 f32 cast in src/float.rs supplies the documented conversion; fixtures retain their
 original hashes. Pinned upstream documentation inventories remain unavailable;
 upstream completeness is SKIPPED, rather than inferred from these local mappings.
+
+Runtime probe commands used for D5 (run after the gate builds the C/wasm artifacts):
+
+```javascript
+// node --input-type=module (stdin), from repository root
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { load, KIND, SpecialError } from './wasm/js/special.js';
+const module = await WebAssembly.compile(await readFile('target/wasm32-unknown-unknown/release/ricemath_special_wasm.wasm'));
+const m = await load(module);
+const other = await load(module);
+const source = await readFile('tests/sverif.rs', 'utf8');
+const names = [...source.matchAll(/\("([a-z_]+)", "([A-Z][A-Za-z]+)"\)/g)]
+  .map(([, name, go]) => [name, go[0].toLowerCase() + go.slice(1)]);
+assert.equal(names.length, 44);
+const fresh = (await readFile('tests/sverif/generated/fresh_points.tsv', 'utf8')).split('\n');
+assert.deepEqual(KIND, { OK: 0, INVALID_INPUT: 1, NO_VALUE: 2, NO_CONVERGENCE: 3,
+  NULL_POINTER: 4, PANIC: 5, UNKNOWN_ERROR: 6, BAD_CALL: 100 });
+assert.deepEqual([...m.functionNames].sort(), names.map(([name]) => name).sort());
+const cargo = await readFile('Cargo.toml', 'utf8');
+assert.equal(m.version, cargo.match(/^version = "([^"]+)"/m)[1]);
+for (const type of ['f64', 'f32']) {
+  const f = m[type];
+  for (const [name, member] of names) {
+    const row = fresh.find(line => line.startsWith(name + '\t')).split('\t');
+    const args = row.slice(1, 4).filter(v => v !== '-').map(Number);
+    assert.equal(f[member](...args), f.call(name, args)[0], `${type}.${member}`);
+  }
+  for (const [run, code, field] of [
+    [() => f.gamma(NaN), 257, 'x'],
+    [() => f.gamma(0), 2, ''],
+    [() => f.gammaP(1e12, 1e12), 3, ''],
+    [() => f.gammaP(0, 0), 257, 'a'],
+    [() => f.betaInc(NaN, 1, 0), 257, 'a'],
+    [() => f.gammaP(1, NaN), 513, 'x'],
+    [() => f.call('absent', []), 100, ''],
+    [() => f.gamma(), 100, ''],
+    [() => f.call('gamma', []), 100, ''],
+  ]) {
+    assert.throws(run, error => error instanceof SpecialError && error.name === 'SpecialError'
+      && error.code === code && error.kind === (code & 255)
+      && error.position === (code >> 8) - 1 && error.field === field
+      && typeof error.kindName === 'string' && error.kindName.length > 0
+      && typeof error.reason === 'string' && error.reason.length > 0);
+    assert.equal(f.gamma(1), 1);
+    assert.equal(other[type].gamma(1), 1);
+  }
+  for (const member of ['expintEn', 'polygamma']) {
+    for (const order of [-1, 0.5, Infinity, 1001]) {
+      assert.throws(() => f[member](order, 1), error => error.code === 257 && error.field === 'n');
+    }
+  }
+}
+const x = 0.5 + 2 ** -26;
+assert.equal(m.f32.gamma(x), m.f32.gamma(Math.fround(x)));
+assert.equal(m.f32.gamma(x), Math.fround(m.f32.gamma(x)));
+console.log('D5 wasm: 88 scalar calls plus metadata/error/order/instance/rounding checks passed');
+```
+
+```go
+// From go/: GOTOOLCHAIN=local GOPROXY=off go run ../target/sverif_probe.go
+package main
+import (
+  "errors"
+  "fmt"
+  s "github.com/ricemath/ricemath-special-rust/go"
+  c "github.com/ricemath/ricemath-special-rust/go/cgo"
+)
+func main() {
+  for _, gamma := range []func(float64)(float64,error){s.Gamma[float64], c.Gamma} {
+    _, invalid := gamma(-0.0 / 1.0)
+    var noValue *s.NoValueError
+    if !errors.Is(invalid, s.ErrNoValue) || !errors.As(invalid, &noValue) { panic(invalid) }
+    value, err := gamma(1)
+    if err != nil || value != 1 { panic("success after failure") }
+  }
+  for _, gp := range []func(float64,float64)(float64,error){s.GammaP[float64], c.GammaP} {
+    _, err := gp(0,0)
+    var invalid *s.InvalidInputError
+    if !errors.Is(err,s.ErrInvalidInput) || !errors.As(err,&invalid) || invalid.Name != "a" { panic(err) }
+    _, err = gp(1e12,1e12)
+    var exhausted *s.NoConvergenceError
+    if !errors.Is(err,s.ErrNoConvergence) || !errors.As(err,&exhausted) || exhausted.Reason == "" { panic(err) }
+  }
+  fmt.Println("D5 Go pure/cgo: typed/sentinel/domain/NoConvergence probes passed")
+}
+```
+
+```python
+# PYTHONPATH=python RICEMATH_SPECIAL_LIB=$PWD/target/release/libricemath_special_capi.so python3 (stdin)
+import ricemath_special as s
+for suffix in ('', '_f32'):
+    for name, args, cls, code, field in (
+        ('gamma', (float('nan'),), s.InvalidInputError, 257, 'x'),
+        ('gamma', (0,), s.NoValueError, 2, ''),
+        ('gamma_p', (1e12, 1e12), s.NoConvergenceError, 3, ''),
+        ('gamma_p', (0, 0), s.InvalidInputError, 257, 'a'),
+        ('beta_inc', (float('nan'), 1, 0), s.InvalidInputError, 257, 'a'),
+    ):
+        try:
+            getattr(s, name + suffix)(*args)
+        except cls as error:
+            assert isinstance(error, s.SpecialError)
+            assert (error.code, error.kind, error.position, error.name) == (code, code & 255, (code >> 8) - 1, field)
+            assert error.reason and error.kind_name
+        else:
+            raise AssertionError((name, suffix))
+        assert getattr(s, 'gamma' + suffix)(1) == 1
+print('D5 Python: all core errors, details, precedence and success-after-error passed')
+```
