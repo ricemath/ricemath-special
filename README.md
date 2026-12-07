@@ -44,6 +44,8 @@ Ok::<(), Error>(())
 This table follows the function re-exports in [src/lib.rs](src/lib.rs).
 All inputs and outputs are dimensionless; convert physical quantities to dimensionless arguments before calling.
 Every function returns `Result<T, Error>` for `T: Float`.
+The table lists the original root functions, `beta_inc_c` and `ln_erfc`; the later functions in [spec/](spec/) are likewise dimensionless.
+The f32 rule: in `f32` every function computes in `f32` arithmetic with constants converted by `from_f64`; it does not compute in `f64` and round.
 
 | Function | Returns (dimensionless) | Main inputs (dimensionless) | Note |
 |---|---|---|---|
@@ -64,6 +66,8 @@ Every function returns `Result<T, Error>` for `T: Float`.
 | `gamma_ratio` | Gamma(a) / Gamma(b) | a > 0, b > 0 | Avoids overflow of the separate gamma values. |
 | `pochhammer` | Rising factorial (x)_n = Gamma(x+n) / Gamma(x) | x > 0, real n >= 0 | Uses gamma ratios; n need not be an integer. |
 | `beta_inc` | Regularized incomplete beta I_x(a, b) | a > 0, b > 0, x in [0, 1] | Continued fraction with symmetry. |
+| `beta_inc_c` | Complementary regularized incomplete beta 1 - I_x(a, b) | a > 0, b > 0, x in [0, 1] | Upper tail computed directly; see `beta_inc`. |
+| `ln_erfc` | Natural logarithm ln erfc(x) | Finite real x; `+infinity` is accepted | `NoValue` at `+infinity`; other non-finite inputs are `InvalidInput`. |
 | `gamma_p` | Lower regularized incomplete gamma P(a, x) | a > 0, x >= 0 | Power series or complement of Q. |
 | `gamma_q` | Upper regularized incomplete gamma Q(a, x) | a > 0, x >= 0 | Legendre continued fraction or small-a series. |
 | `digamma` | psi(x), derivative of ln(abs(Gamma(x))) | Real x except poles | Shifted asymptotic series and reflection. |
@@ -71,7 +75,7 @@ Every function returns `Result<T, Error>` for `T: Float`.
 
 ## Handle errors and choose a float type
 
-All arguments must be finite, including those whose infinite limits exist.
+All arguments must be finite, with one exception: `ln_erfc(+infinity)` returns `NoValue` (the logarithm is minus infinity), and other non-finite inputs return `InvalidInput`.
 The public, non-exhaustive `Error` enum implements `Display` and `core::error::Error`:
 
 - `InvalidInput { name, reason }`: NaN, infinity or an argument outside the table's domain. Checks run in signature order.
