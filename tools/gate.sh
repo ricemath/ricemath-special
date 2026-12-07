@@ -259,6 +259,20 @@ mkdir -p target/wheel-run
   RICEMATH_SPECIAL_RESULTS="$WHEEL_ROOT/target/python/fixture_results.tsv" \
   "$WHEEL_ROOT/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --rootdir . "$WHEEL_ROOT/python/tests/test_replay.py")
 
+step "Python: pyo3 module pyrmspecial._native_pyo3 (python/pyo3): fmt, clippy, build, import, error classes"
+# Its own Cargo.lock; the root workspace excludes python/pyo3. Build output stays under target/.
+(cd python/pyo3 && cargo fmt --check)
+(cd python/pyo3 && cargo clippy --offline --locked $J --target-dir "$WHEEL_ROOT/target/pyo3" --all-targets -- -D warnings)
+(cd python/pyo3 && cargo build --offline --locked $J --release --target-dir "$WHEEL_ROOT/target/pyo3")
+rm -rf target/pyo3-run target/pyo3-venv
+mkdir -p target/pyo3-run/site
+cp -R python/pyrmspecial target/pyo3-run/site/pyrmspecial
+cp target/pyo3/release/lib_native_pyo3.so target/pyo3-run/site/pyrmspecial/_native_pyo3.abi3.so
+python3 -m venv --system-site-packages target/pyo3-venv
+(cd target/pyo3-run && env -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$WHEEL_ROOT/target/pyo3-run/site" \
+  RICEMATH_SPECIAL_LIB="$WHEEL_ROOT/target/release/libricemath_special_capi.so" \
+  "$WHEEL_ROOT/target/pyo3-venv/bin/python" -m pytest -q -p no:cacheprovider --rootdir . "$WHEEL_ROOT/python/pyo3/tests")
+
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
