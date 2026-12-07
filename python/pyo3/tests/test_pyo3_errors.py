@@ -111,7 +111,7 @@ def test_rust_errors_map(kind: str, code: int, field: str, reason: str) -> None:
 def test_real_call_maps_like_ctypes(x: float) -> None:
     """Scenario: Rust errors map to the ctypes error classes (a real gamma call)."""
     with pytest.raises(_errors.SpecialError) as expected:
-        _functions.gamma(x)
+        vars(_functions)["gamma"](x)
     with pytest.raises(native.SpecialError) as actual:
         _HOOKS["_gamma"](x)
     _same(actual.value, expected.value)
