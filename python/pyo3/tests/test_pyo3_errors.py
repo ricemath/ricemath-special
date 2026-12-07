@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Given pyrmspecial._native_pyo3, verify its exception classes against the ctypes layer."""
 
