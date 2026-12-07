@@ -6,8 +6,8 @@ import ctypes
 import struct
 from pathlib import Path
 
-import pytest
 import pyrmspecial as special
+import pytest
 from pyrmspecial._native import ErrorDetail
 
 

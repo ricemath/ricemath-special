@@ -9,8 +9,8 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import NamedTuple
 
-import pytest
 import pyrmspecial as special
+import pytest
 
 _FUNCTION_COUNT = 21
 

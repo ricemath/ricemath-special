@@ -184,6 +184,7 @@ cargo run --offline --locked $J --quiet -p ricemath-special-wasm --example fixtu
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_SPECIAL_LIB="$PWD/target/release/libricemath_special_capi.so" RICEMATH_SPECIAL_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 step "Python: wheel build, install and replay"
 if python3 -c 'import setuptools, wheel' 2>/dev/null; then
+  WHEEL_ROOT=$PWD
   rm -rf target/wheels target/wheel-venv target/wheel-run python/build python/pyrmspecial.egg-info
   # "./python", not "python": pip reads a bare word as a package name, not a folder.
   python3 -m pip wheel --quiet --no-deps --no-build-isolation --no-index -w target/wheels ./python
@@ -198,8 +199,8 @@ if python3 -c 'import setuptools, wheel' 2>/dev/null; then
   (cd target/wheel-run && env -u RICEMATH_SPECIAL_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
     ../wheel-venv/bin/python -c 'import pyrmspecial, sys; sys.exit(0 if "/wheel-venv/" in pyrmspecial.__file__ else pyrmspecial.__file__)')
   (cd target/wheel-run && env -u RICEMATH_SPECIAL_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
-    RICEMATH_SPECIAL_RESULTS="$PWD/../python/fixture_results.tsv" \
-    ../wheel-venv/bin/python -m pytest -q -p no:cacheprovider --rootdir . "$OLDPWD/python/tests/test_replay.py")
+    RICEMATH_SPECIAL_RESULTS="$WHEEL_ROOT/target/python/fixture_results.tsv" \
+    ../wheel-venv/bin/python -m pytest -q -p no:cacheprovider --rootdir . "$WHEEL_ROOT/python/tests/test_replay.py")
 else
   echo "SKIPPED: setuptools or wheel is not installed"
 fi
