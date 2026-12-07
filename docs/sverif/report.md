@@ -134,7 +134,7 @@ Fresh references were regenerated offline using cached mpmath 1.4.1. The generat
 
 The Rust focused command includes later standalone O/X/P suites and adds nonfinite name/order checks, named finite domain/endpoint checks, all-error witnesses and binding replay inventory checks. Original family identity/edge suites execute separately in the project gate.
 
-Validation commands and final gate outcome are recorded below after completion.
+Focused validation: `cargo test --offline --locked -j 2 --test sverif` passed 30 tests with one ignored F2 proof (0.31 s). `cargo clippy --offline --locked -j 2 --test sverif -- -D warnings` and `python3 -I tools/lint/check_lints.py` passed. Explicit execution of the ignored F2 proof failed as documented. The full gate is in progress; its outcome is recorded below after completion.
 
 ## Ignored tests
 
