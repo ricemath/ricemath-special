@@ -100,7 +100,8 @@ def test_slice_inputs_and_edge_cases(value: object) -> None:
     """Scenarios: slice inputs through the buffer protocol, and slice edge cases.
 
     The ctypes layer has no slice function: every parameter is a float. So a buffer (empty,
-    wrong item type or non-contiguous) is rejected by both layers: ctypes.ArgumentError (wrapping a TypeError) and TypeError.
+    wrong item type or non-contiguous) is rejected by both layers: ctypes.ArgumentError
+    (wrapping a TypeError) and TypeError.
     """
     annotations = {
         p.annotation

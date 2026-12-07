@@ -58,7 +58,7 @@ def test_excluded_from_root_workspace() -> None:
     cargo = shutil.which("cargo")
     if cargo is None:
         pytest.fail("cargo is not on PATH")
-    metadata = subprocess.run(
+    metadata = subprocess.run(  # noqa: S603 - cargo from PATH, fixed arguments
         [cargo, "metadata", "--no-deps", "--offline", "--format-version", "1"],
         cwd=_ROOT,
         capture_output=True,

@@ -1,4 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
+# ruff: noqa: INP001 - pytest test module in python/tests/, like the other files there
 """Given the package with and without pyrmspecial._native_pyo3, verify the backend choice.
 
 Plain pytest (this project has no pytest-bdd). Each test names its Given / When / Then criterion.
