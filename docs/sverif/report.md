@@ -355,4 +355,6 @@ F4 (environment): not rechecked; it needs a box where Wine can create its server
 D1.14: still SKIPPED. mpmath 1.4.1 is present in the check environment, but the pinned upstream documentation inventories (mpmath 1.3.0, scipy 1.16.3, numpy 2.3.5) are not available offline, so no exhaustive upstream claim is made.
 No code was changed in this row.
 
+Recheck R3-2 (documentation): README.md now lists beta_inc_c and ln_erfc, states the ln_erfc(+infinity) NoValue case, and states that values are dimensionless and that f32 computes in f32. Test readme_states_scope_and_f32_rule in tests/sverif.rs checks this. Item-level doc comments in src/ were not changed (outside the allowed paths of this row); F5 item-level citations and F6 Float and VERSION examples stay open.
+
 SVERIF: B 2026-12-06 1856c27
