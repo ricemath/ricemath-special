@@ -44,7 +44,7 @@ Ok::<(), Error>(())
 This table follows the function re-exports in [src/lib.rs](src/lib.rs).
 All inputs and outputs are dimensionless; convert physical quantities to dimensionless arguments before calling.
 Every function returns `Result<T, Error>` for `T: Float`.
-The table lists the original root functions, `beta_inc_c` and `ln_erfc`; the later functions in [spec/](spec/) are likewise dimensionless.
+The table lists the root functions; the later functions in [spec/](spec/) are likewise dimensionless.
 The f32 rule: in `f32` every function computes in `f32` arithmetic with constants converted by `from_f64`; it does not compute in `f64` and round.
 
 | Function | Returns (dimensionless) | Main inputs (dimensionless) | Note |
@@ -66,12 +66,15 @@ The f32 rule: in `f32` every function computes in `f32` arithmetic with constant
 | `gamma_ratio` | Gamma(a) / Gamma(b) | a > 0, b > 0 | Avoids overflow of the separate gamma values. |
 | `pochhammer` | Rising factorial (x)_n = Gamma(x+n) / Gamma(x) | x > 0, real n >= 0 | Uses gamma ratios; n need not be an integer. |
 | `beta_inc` | Regularized incomplete beta I_x(a, b) | a > 0, b > 0, x in [0, 1] | Continued fraction with symmetry. |
-| `beta_inc_c` | Complementary regularized incomplete beta 1 - I_x(a, b) | a > 0, b > 0, x in [0, 1] | Upper tail computed directly; see `beta_inc`. |
-| `ln_erfc` | Natural logarithm ln erfc(x) | Finite real x; `+infinity` is accepted | `NoValue` at `+infinity`; other non-finite inputs are `InvalidInput`. |
 | `gamma_p` | Lower regularized incomplete gamma P(a, x) | a > 0, x >= 0 | Power series or complement of Q. |
 | `gamma_q` | Upper regularized incomplete gamma Q(a, x) | a > 0, x >= 0 | Legendre continued fraction or small-a series. |
 | `digamma` | psi(x), derivative of ln(abs(Gamma(x))) | Real x except poles | Shifted asymptotic series and reflection. |
 | `trigamma` | psi'(x), derivative of digamma | Real x except poles | Shifted asymptotic series and reflection. |
+
+Two functions in submodules are not in the table, which follows the root re-exports:
+
+- `incomplete_beta::beta_inc_c(a, b, x)`: complementary regularized incomplete beta 1 - I_x(a, b), dimensionless, for a > 0, b > 0 and x in [0, 1]; it computes the upper tail directly.
+- `ln_erfc(x)`: natural logarithm of erfc(x), dimensionless, for finite real x. `ln_erfc(+infinity)` returns `NoValue`; other non-finite inputs return `InvalidInput`.
 
 ## Handle errors and choose a float type
 
