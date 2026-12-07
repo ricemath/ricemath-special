@@ -61,3 +61,18 @@ fn binomial_with_underflowing_beta() {
     let got = binomial(n, 18.0).unwrap();
     assert!(rel(got, want) <= 1e-12, "{got} {want}");
 }
+
+// Given I_x(a, 1) = x^a, when the inverse is asked for a root below 2^-1000, then it is the exact
+// power of two p^(1/a) and the iteration does not stop early.
+#[test]
+fn beta_inc_inv_root_below_the_normal_range() {
+    let x = f64::from_bits(1 << 22); // 2^-1052, a subnormal value
+    // p = x^(1/2) = 2^-526 and p = x^(1/10) is not a power of two; use exact squares only.
+    let p = f64::from_bits(((1023 - 526) as u64) << 52);
+    let got = ricemath_special::beta_inc_inv(0.5_f64, 1.0, p).unwrap();
+    assert_eq!(got.to_bits(), x.to_bits(), "{got:e}");
+    let x = f64::from_bits(1); // 2^-1074
+    let p = f64::from_bits(((1023 - 537) as u64) << 52);
+    let got = ricemath_special::beta_inc_inv(0.5_f64, 1.0, p).unwrap();
+    assert_eq!(got.to_bits(), x.to_bits(), "{got:e}");
+}
