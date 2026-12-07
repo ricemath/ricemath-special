@@ -28,7 +28,7 @@ class BuildWithLibrary(build_py):
     def run(self) -> None:
         """Build the Python files, then the C library."""
         super().run()
-        cargo = shutil.which("cargo")
+        cargo = shutil.which("cargo") or shutil.which("cargo", path=Path.home() / ".cargo" / "bin")
         if cargo is None:
             message = "cargo is required to build the pyrmspecial wheel"
             raise RuntimeError(message)
