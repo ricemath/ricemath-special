@@ -9,8 +9,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pyrmspecial as special
 import pytest
-import ricemath_special as special
 
 _ROOT = Path(__file__).resolve().parents[2]
 
@@ -22,7 +22,7 @@ def _equal(actual: object, expected: object) -> None:
 
 def test_public_stubs() -> None:
     """Given each export, its stub declares the same parameter names."""
-    tree = ast.parse((_ROOT / "python/ricemath_special/__init__.pyi").read_text())
+    tree = ast.parse((_ROOT / "python/pyrmspecial/__init__.pyi").read_text())
     declarations = {}
     for node in tree.body:
         if isinstance(node, ast.FunctionDef):
@@ -31,7 +31,7 @@ def test_public_stubs() -> None:
             declarations.update((alias.asname or alias.name, None) for alias in node.names)
         elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
             declarations[node.target.id] = None
-    _equal(set(special.__all__), set(declarations))
+    _equal(set(vars(special)["__all__"]), set(declarations))
     for name, arguments in declarations.items():
         if arguments is not None:
             function = getattr(special, name)
@@ -53,9 +53,10 @@ def test_version() -> None:
 def test_missing_library(tmp_path: Path) -> None:
     """Given a missing explicit library, import raises LibraryNotFoundError."""
     missing = str(tmp_path / "missing-library")
-    environment = dict(os.environ, RICEMATH_SPECIAL_LIB=missing, PYTHONPATH=str(_ROOT / "python"))
+    python_path = str(_ROOT / "python")
+    environment = os.environ | {"RICEMATH_SPECIAL_LIB": missing, "PYTHONPATH": python_path}
     result = subprocess.run(
-        [sys.executable, "-c", "import ricemath_special"],
+        [sys.executable, "-c", "import pyrmspecial"],
         env=environment,
         capture_output=True,
         text=True,
@@ -66,3 +67,4 @@ def test_missing_library(tmp_path: Path) -> None:
     _equal("LibraryNotFoundError" in result.stderr, expected=True)
     _equal(missing in result.stderr, expected=True)
     _equal("target/release" in result.stderr, expected=True)
+    _equal("_lib" in result.stderr, expected=True)

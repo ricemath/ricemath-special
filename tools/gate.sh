@@ -32,6 +32,7 @@ done
 perl -MFFI::Platypus -e1 2>/dev/null || fail "required Perl module FFI::Platypus is missing"
 perl -MTest2::V0 -e1 2>/dev/null || fail "required Perl module Test2::V0 is missing"
 python3 -c 'import pytest' 2>/dev/null || fail "required Python module pytest is missing"
+python3 -c 'import setuptools, wheel' 2>/dev/null || fail "required Python modules setuptools and wheel are missing (wheel step)"
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
 
@@ -238,6 +239,25 @@ step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-special-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_SPECIAL_LIB="$PWD/target/release/libricemath_special_capi.so" RICEMATH_SPECIAL_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+step "Python: wheel build, install and replay"
+# setuptools and wheel are required at the top (gate-prerequisites.mjs allows no tool skip).
+WHEEL_ROOT=$PWD
+rm -rf target/wheels target/wheel-venv target/wheel-run target/python-build python/build python/pyrmspecial.egg-info
+# "./python", not "python": pip reads a bare word as a package name, not a folder.
+python3 -m pip wheel --quiet --no-deps --no-build-isolation --no-index -w target/wheels ./python
+WHEELS=$(find target/wheels -name 'pyrmspecial-0.1.0-py3-none-*.whl')
+[ "$(printf '%s\n' "$WHEELS" | grep -c .)" = 1 ] || fail "expected exactly one pyrmspecial wheel, found: $WHEELS"
+[ "$(find target/wheels -name '*.whl' | wc -l)" = 1 ] || fail "unexpected extra wheel in target/wheels"
+case "$WHEELS" in *-any.whl) fail "pyrmspecial wheel is pure (-any): $WHEELS" ;; esac
+python3 -m zipfile -l "$WHEELS" | grep -q '^pyrmspecial/_lib/libricemath_special_capi' || fail "wheel has no pyrmspecial/_lib/ C library"
+python3 -m venv --system-site-packages target/wheel-venv
+target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "$WHEELS"
+mkdir -p target/wheel-run
+(cd target/wheel-run && env -u RICEMATH_SPECIAL_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
+  "$WHEEL_ROOT/target/wheel-venv/bin/python" -c 'import pyrmspecial, sys; sys.exit(0 if "/wheel-venv/" in pyrmspecial.__file__ else pyrmspecial.__file__)')
+(cd target/wheel-run && env -u RICEMATH_SPECIAL_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
+  RICEMATH_SPECIAL_RESULTS="$WHEEL_ROOT/target/python/fixture_results.tsv" \
+  "$WHEEL_ROOT/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --rootdir . "$WHEEL_ROOT/python/tests/test_replay.py")
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
 step "Go: build, vet, standard library only (go/)"

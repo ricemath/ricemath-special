@@ -9,8 +9,8 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import NamedTuple
 
+import pyrmspecial as special
 import pytest
-import ricemath_special as special
 
 _FUNCTION_COUNT = 21
 

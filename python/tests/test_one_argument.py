@@ -6,9 +6,9 @@ import ctypes
 import struct
 from pathlib import Path
 
+import pyrmspecial as special
 import pytest
-import ricemath_special as special
-from ricemath_special._native import ErrorDetail
+from pyrmspecial._native import ErrorDetail
 
 
 def _equal(actual: object, expected: object) -> None:
