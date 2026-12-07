@@ -66,3 +66,4 @@ def test_missing_library(tmp_path: Path) -> None:
     _equal("LibraryNotFoundError" in result.stderr, expected=True)
     _equal(missing in result.stderr, expected=True)
     _equal("target/release" in result.stderr, expected=True)
+    _equal("_lib" in result.stderr, expected=True)
