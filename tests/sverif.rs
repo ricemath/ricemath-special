@@ -656,6 +656,32 @@ fn inverse_and_tail_replay_rejects_broken_results() {
     check::<f32>();
 }
 
+/// Given each replay helper name, when a subtle factor is applied to the value, then the replay rejects it in both types.
+#[test]
+fn replay_rejects_subtle_factor_mutations_in_both_types() {
+    fn check<T: Float>(factor: f64) {
+        for name in [
+            "erfc",
+            "erfcx",
+            "gamma_q",
+            "erf_inv",
+            "erfc_inv",
+            "gamma_p_inv",
+            "gamma_q_inv",
+            "beta_inc_inv",
+        ] {
+            let caught = std::panic::catch_unwind(|| {
+                common::replay::<T, _>(name, |a| {
+                    call::<T>(name, a).map(|v| v * T::from_f64(1.0 + factor))
+                });
+            });
+            assert!(caught.is_err(), "{name}: factor {factor} accepted");
+        }
+    }
+    check::<f64>(1e-6);
+    check::<f32>(1e-3);
+}
+
 /// Given spec citation records, no absent locator or unsupported read claim is concealed.
 #[test]
 fn citation_records_keep_unread_sources_explicit() {
