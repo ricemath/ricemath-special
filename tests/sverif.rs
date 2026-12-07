@@ -7,6 +7,7 @@ use common::{eps, num, within};
 use ricemath_special::*;
 
 fn call<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
+    let order = || a[0].to_f64().to_string().parse().expect("whole order");
     match name {
         "gamma" => gamma(a[0]),
         "ln_gamma" => ln_gamma(a[0]),
@@ -44,15 +45,9 @@ fn call<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
         "f_sf" => incomplete_beta::f_sf(a[0], a[1], a[2]),
         "binomial_cdf" => incomplete_beta::binomial_cdf(a[0], a[1], a[2]),
         "student_t_cdf" => incomplete_beta::student_t_cdf(a[0], a[1]),
-        "expint_en" => incomplete_gamma::expint_en(
-            a[0].to_f64().to_string().parse().expect("whole order"),
-            a[1],
-        ),
+        "expint_en" => incomplete_gamma::expint_en(order(), a[1]),
         "expint_e1" => incomplete_gamma::expint_e1(a[0]),
-        "polygamma" => polygamma::polygamma(
-            a[0].to_f64().to_string().parse().expect("whole order"),
-            a[1],
-        ),
+        "polygamma" => polygamma::polygamma(order(), a[1]),
         "hurwitz_zeta" => polygamma::hurwitz_zeta(a[0], a[1]),
         "zeta" => polygamma::zeta(a[0]),
         "zetac" => polygamma::zetac(a[0]),
@@ -493,13 +488,10 @@ fn binomial_invalid_n_names_n() {
 #[test]
 fn report_has_no_unexplained_numerical_skips() {
     let report = include_str!("../docs/sverif/report.md");
-    let rows: Vec<_> = report
-        .lines()
-        .filter(|line| {
-            line.starts_with("| D2.") || line.starts_with("| D3.") || line.starts_with("| D4.")
-        })
-        .collect();
-    assert_eq!(rows.len(), 19 + 25 + 21);
+    let rows = report.lines().filter(|line| {
+        line.starts_with("| D2.") || line.starts_with("| D3.") || line.starts_with("| D4.")
+    });
+    assert_eq!(rows.clone().count(), 19 + 25 + 21);
     for row in rows {
         let columns: Vec<_> = row.split('|').collect();
         assert!(!columns[3].trim().is_empty(), "missing evidence: {row}");

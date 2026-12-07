@@ -147,9 +147,8 @@ def extra_reference(gen: types.ModuleType, name: str, a: tuple, k: int) -> str:
             if (name in {"expint_en", "polygamma"} and i == 0) or (
                     name == "binomial_cdf" and i in (0, 1)):
                 continue
-            def varying(u: object, i: int = i) -> object:
-                return extra_value(mp, name, (*exact[:i], u, *exact[i+1:]))
-            scale += abs(v * mp.diff(varying, v))
+            scale += abs(v * mp.diff(
+                lambda u, i=i: extra_value(mp, name, (*exact[:i], u, *exact[i+1:])), v))
         if name in {"normal_quantile", "normal_quantile_upper", "ln_normal_quantile"}:
             scale = max(1, abs(o))
         if name in {"dilog", "dirichlet_eta"}:
