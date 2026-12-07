@@ -124,6 +124,46 @@ fn invalid<T: Float>(r: Result<T, Error>) -> bool {
     matches!(r, Err(Error::InvalidInput { .. }))
 }
 
+/// D3.1–3: Given nonfinite arguments, validation names each position and the first failure.
+fn non_finite<T: Float>() {
+    let names: std::collections::BTreeSet<_> = include_str!("sverif/generated/fresh_points.tsv")
+        .lines()
+        .filter(|line| !line.starts_with('#') && !line.starts_with("function"))
+        .map(|line| line.split('\t').next().unwrap())
+        .collect();
+    assert_eq!(names.len(), 44);
+    for name in names {
+        let (defaults, fields) = arguments(name);
+        for (i, field) in fields.iter().enumerate().filter(|(_, f)| **f != "order") {
+            for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+                let mut a: Vec<T> = defaults.iter().copied().map(T::from_f64).collect();
+                a[i] = T::from_f64(bad);
+                for _ in 0..2 {
+                    let got = call(name, &a);
+                    if name == "ln_erfc" && bad == f64::INFINITY {
+                        assert!(matches!(got, Err(Error::NoValue { .. })), "{name}");
+                    } else {
+                        assert!(
+                            matches!(got, Err(Error::InvalidInput { name: n, .. }) if n == *field),
+                            "{name} {field}: {got:?}"
+                        );
+                    }
+                    // Repeat with later invalid arguments to check validation order.
+                    for item in a.iter_mut().skip(i + 1) {
+                        *item = T::from_f64(f64::NAN);
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn non_finite_is_invalid_input() {
+    non_finite::<f64>();
+    non_finite::<f32>();
+}
+
 /// D4 domain: out of range probabilities and non-positive shapes are `InvalidInput`.
 #[test]
 fn domain_errors() {
@@ -362,46 +402,6 @@ fn arguments(name: &str) -> (&'static [f64], &'static [&'static str]) {
         "zeta" | "zetac" | "dirichlet_eta" => (&[2.5], &["s"]),
         _ => (&[0.5], &["x"]),
     }
-}
-
-/// D3.1–3: Given nonfinite arguments, validation names each position and the first failure.
-fn non_finite<T: Float>() {
-    let names: std::collections::BTreeSet<_> = include_str!("sverif/generated/fresh_points.tsv")
-        .lines()
-        .filter(|line| !line.starts_with('#') && !line.starts_with("function"))
-        .map(|line| line.split('\t').next().unwrap())
-        .collect();
-    assert_eq!(names.len(), 44);
-    for name in names {
-        let (defaults, fields) = arguments(name);
-        for (i, field) in fields.iter().enumerate().filter(|(_, f)| **f != "order") {
-            for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
-                let mut a: Vec<T> = defaults.iter().copied().map(T::from_f64).collect();
-                a[i] = T::from_f64(bad);
-                for _ in 0..2 {
-                    let got = call(name, &a);
-                    if name == "ln_erfc" && bad == f64::INFINITY {
-                        assert!(matches!(got, Err(Error::NoValue { .. })), "{name}");
-                    } else {
-                        assert!(
-                            matches!(got, Err(Error::InvalidInput { name: n, .. }) if n == *field),
-                            "{name} {field}: {got:?}"
-                        );
-                    }
-                    // Repeat with later invalid arguments to check validation order.
-                    for item in a.iter_mut().skip(i + 1) {
-                        *item = T::from_f64(f64::NAN);
-                    }
-                }
-            }
-        }
-    }
-}
-
-#[test]
-fn nonfinite_names_and_precedence() {
-    non_finite::<f64>();
-    non_finite::<f32>();
 }
 
 /// D3.8,11–15,20–25: endpoint shortcuts must not hide invalid earlier parameters.
