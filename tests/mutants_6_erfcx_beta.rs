@@ -103,3 +103,13 @@ fn incomplete_gamma_series_ulps() {
     bound("gamma_p", 4, small, |a, x| gamma_p(a, x).unwrap());
     bound("gamma_q", 21, small, |a, x| gamma_q(a, x).unwrap());
 }
+
+#[test]
+fn zz_probe() {
+    use ricemath_special::erfcx::ln_erfc;
+    println!("PROBE beta {:e} lnb {:e} daw {:e} dawf {:e} le {:e}",
+        beta(1e-300_f64, 170.0).unwrap(), ln_beta(1e-300_f64, 170.0).unwrap(),
+        dawson(6.5_f64).unwrap(), dawson(6.5_f32).unwrap(), ln_erfc(0.5_f64).unwrap());
+    println!("PROBE bits {} {} {} {} {}", beta(1e-300_f64, 170.0).unwrap().to_bits(), ln_beta(1e-300_f64, 170.0).unwrap().to_bits(), dawson(6.5_f64).unwrap().to_bits(), dawson(6.5_f32).unwrap().to_bits(), ln_erfc(0.5_f64).unwrap().to_bits());
+    println!("PROBE b34 {} {}", beta(1e-30_f32, 34.0).unwrap().to_bits(), ln_beta(2.0_f32, 32.0).unwrap().to_bits());
+}
