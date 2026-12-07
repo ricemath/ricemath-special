@@ -29,13 +29,9 @@ def test_public_stubs() -> None:
             declarations[node.name] = tuple(arg.arg for arg in node.args.args)
         elif isinstance(node, ast.ImportFrom):
             declarations.update((alias.asname or alias.name, None) for alias in node.names)
-        elif (
-            isinstance(node, ast.AnnAssign)
-            and isinstance(node.target, ast.Name)
-            and node.target.id != "__all__"
-        ):
+        elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
             declarations[node.target.id] = None
-    _equal(set(special.__all__), set(declarations))
+    _equal(set(vars(special)["__all__"]), set(declarations))
     for name, arguments in declarations.items():
         if arguments is not None:
             function = getattr(special, name)

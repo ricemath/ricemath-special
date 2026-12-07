@@ -6,7 +6,6 @@ from ._errors import SpecialError as SpecialError
 from ._native import LibraryNotFoundError as LibraryNotFoundError
 
 __version__: str
-__all__: list[str]
 
 def gamma(x: float) -> float: ...
 def gamma_f32(x: float) -> float: ...
