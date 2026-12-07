@@ -339,6 +339,20 @@ def reference(gen: types.ModuleType, name: str, a: tuple[float, ...],
                       f"{float(sc32):.17g}", str(k), x])
 
 
+def adjacent_rows(gen: types.ModuleType, seen: set, upstream: str, rows: list[str]) -> None:
+    """Append the adjacent-representable sweep rows that are not yet known."""
+    for name, centers in ADJ.items():
+        k = fixture_k(name)
+        for center in centers:
+            for a in neighbors(center):
+                if (name, *a) in seen:
+                    continue
+                row = reference(gen, name, a, k, upstream)
+                if row is not None:
+                    rows.append(row)
+                    seen.add((name, *a))
+
+
 def main() -> None:
     """Write fresh probes using only the independent repository oracle."""
     ap = argparse.ArgumentParser()
@@ -369,16 +383,7 @@ def main() -> None:
                 if name not in gen.BY_NAME:
                     msg = f"no usable probe for {name}: {reg}"
                     raise RuntimeError(msg)
-    for name, centers in ADJ.items():
-        k = fixture_k(name)
-        for center in centers:
-            for a in neighbors(center):
-                if (name, *a) in seen:
-                    continue
-                row = reference(gen, name, a, k, upstream)
-                if row is not None:
-                    rows.append(row)
-                    seen.add((name, *a))
+    adjacent_rows(gen, seen, upstream, rows)
     out = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
     head = [
         (f"# generator: tools/sverif/fresh_points.py {args.date} "
