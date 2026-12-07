@@ -181,7 +181,8 @@ exit 73
     assert.ok(patterns.includes('src/**') && patterns.includes('Cargo.toml'), 'Cargo.toml include list must exist');
     const tracked = spawnSync('git', ['-C', root, 'ls-files'], { encoding: 'utf8', timeout: 5000 });
     assert.equal(tracked.status, 0, tracked.stderr);
-    const files = tracked.stdout.split('\n').filter((path) => path && patterns.some((pattern) =>
+    const excluded = [...block.matchAll(/"!\/([^"]+)"/g)].map((match) => match[1]);
+    const files = tracked.stdout.split('\n').filter((path) => path && !excluded.includes(path) && patterns.some((pattern) =>
       pattern.endsWith('/**') ? path.startsWith(pattern.slice(0, -2)) : path === pattern));
     return [...files, 'Cargo.toml.orig', 'Cargo.lock', '.cargo_vcs_info.json'];
   }
