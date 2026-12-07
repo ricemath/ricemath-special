@@ -92,7 +92,8 @@ def test_public_api_and_stubs_match() -> None:
     """Given both backends, when names are compared, then names, signatures and errors match."""
     native = backend("pyo3")
     for name in _functions.NAMES:
-        _equal((name, _parameters(getattr(native, name))), (name, _parameters(getattr(_functions, name))))
+        ours = _parameters(getattr(native, name))
+        _equal((name, ours), (name, _parameters(getattr(_functions, name))))
     for name in _ERROR_NAMES:
         ours, theirs = getattr(native, name), getattr(_errors, name)
         _equal([base.__name__ for base in ours.__mro__], [base.__name__ for base in theirs.__mro__])
