@@ -14,7 +14,11 @@ export declare class SpecialError extends Error {
   constructor(code: number, kindName: string, field?: string, reason?: string);
 }
 
-export declare function load(source: BufferSource | WebAssembly.Module): Promise<Special>;
+/** File name of the module that the npm package holds next to special.js. */
+export declare const WASM_FILE: "ricemath_special_wasm.wasm";
+
+/** With no argument, load the .wasm file packaged next to special.js. */
+export declare function load(source?: BufferSource | WebAssembly.Module): Promise<Special>;
 
 export interface Functions {
   betaIncC(a: number, b: number, x: number): number;

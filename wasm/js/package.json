@@ -1,11 +1,26 @@
 {
   "name": "@ricemath/special",
   "version": "0.1.0",
-  "private": true,
-  "description": "JavaScript wrapper of the ricemath-special WebAssembly module. Not published.",
+  "description": "Real special functions (gamma, beta, erf, incomplete gamma and beta, and inverses) as a WebAssembly module with a JavaScript wrapper.",
   "license": "MIT OR Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ricemath/ricemath-special-rust.git",
+    "directory": "wasm/js"
+  },
   "type": "module",
   "main": "./special.js",
   "types": "./special.d.ts",
-  "exports": { ".": { "types": "./special.d.ts", "default": "./special.js" } }
+  "exports": { ".": { "types": "./special.d.ts", "default": "./special.js" } },
+  "files": [
+    "special.js",
+    "special.d.ts",
+    "ricemath_special_wasm.wasm",
+    "README.md",
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
+    "NOTICE"
+  ],
+  "engines": { "node": ">=22" },
+  "publishConfig": { "access": "public" }
 }
