@@ -58,7 +58,7 @@ fn erf_series_region_ulps() {
 #[test]
 fn erfcx_region_ulps() {
     bound("erfcx", 5, |x, _| x.abs() <= 1.0, |x, _| erfcx(x).unwrap());
-    bound("erfcx", 8, |x, _| x > 1.0, |x, _| erfcx(x).unwrap());
+    bound("erfcx", 5, |x, _| x > 1.0, |x, _| erfcx(x).unwrap());
 }
 
 // Given Dawson rows below and above |x| = 6.5, when dawson is computed, then the series and
@@ -84,8 +84,8 @@ fn beta_middle_sum_ulps() {
 fn incomplete_gamma_series_ulps() {
     let ps = |a: f64, x: f64| x < a + 1.0 && (1.0..=20.0).contains(&a);
     let small = |a: f64, x: f64| x < a + 1.0 && a < 1.0 && x > 1e-300;
-    bound("gamma_p", 9999, ps, |a, x| gamma_p(a, x).unwrap());
-    bound("gamma_q", 9999, ps, |a, x| gamma_q(a, x).unwrap());
-    bound("gamma_p", 9999, small, |a, x| gamma_p(a, x).unwrap());
-    bound("gamma_q", 9999, small, |a, x| gamma_q(a, x).unwrap());
+    bound("gamma_p", 143, ps, |a, x| gamma_p(a, x).unwrap());
+    bound("gamma_q", 7, ps, |a, x| gamma_q(a, x).unwrap());
+    bound("gamma_p", 4, small, |a, x| gamma_p(a, x).unwrap());
+    bound("gamma_q", 21, small, |a, x| gamma_q(a, x).unwrap());
 }
