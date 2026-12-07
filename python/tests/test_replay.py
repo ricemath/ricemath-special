@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 import pytest
-import ricemath_special as special
+import pyrmspecial as special
 
 _FUNCTION_COUNT = 21
 

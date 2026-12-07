@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 import pytest
-import ricemath_special as special
+import pyrmspecial as special
 
 _ROOT = Path(__file__).resolve().parents[2]
 

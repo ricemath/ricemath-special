@@ -7,7 +7,7 @@ import struct
 from pathlib import Path
 
 import pytest
-import ricemath_special as special
+import pyrmspecial as special
 from test_one_argument import _equal
 
 _INPUTS = {
