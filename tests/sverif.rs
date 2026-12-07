@@ -514,3 +514,115 @@ fn documentation_and_validation_have_no_unexplained_skips() {
         );
     }
 }
+
+/// Given the fixed checklist, its IDs, inputs and executable checks stay well formed.
+#[test]
+fn verification_checklist_structure() {
+    let text = include_str!("../docs/sverif/dod.md");
+    let first = text.lines().next().unwrap();
+    assert!(first.contains("2026-12-06, base "));
+    assert!(text.lines().count() < 400);
+    let mut ids = std::collections::BTreeSet::new();
+    let mut groups = [0; 7];
+    for row in text.lines().filter(|line| line.starts_with("| D")) {
+        let c: Vec<_> = row.split('|').map(str::trim).collect();
+        assert_eq!(c.len(), 6, "{row}");
+        let (group, number) = c[1].strip_prefix('D').unwrap().split_once('.').unwrap();
+        let group: usize = group.parse().unwrap();
+        let number: usize = number.parse().unwrap();
+        assert!((1..=7).contains(&group) && number > 0, "{row}");
+        assert!(ids.insert(c[1]), "duplicate {}", c[1]);
+        groups[group - 1] += 1;
+        assert!(
+            c[2].starts_with("Given ") && c[2].contains("then "),
+            "{row}"
+        );
+        assert!(!c[3].is_empty() && !c[4].is_empty(), "{row}");
+    }
+    assert!((40..=150).contains(&ids.len()));
+    assert!(groups.into_iter().all(|count| count > 0));
+}
+
+/// Given inverse and tail replays, gross numerical, sign and error mutations must fail.
+#[test]
+fn inverse_and_tail_replay_rejects_broken_results() {
+    fn check<T: Float>() {
+        for name in [
+            "erfc",
+            "erfcx",
+            "gamma_q",
+            "erf_inv",
+            "erfc_inv",
+            "gamma_p_inv",
+            "gamma_q_inv",
+            "beta_inc_inv",
+        ] {
+            for mutation in 0..4 {
+                let caught = std::panic::catch_unwind(|| {
+                    common::replay::<T, _>(name, |a| {
+                        let result = call::<T>(name, a);
+                        match mutation {
+                            0 => result.map(|_| T::ZERO),
+                            1 => result.map(|v| -v),
+                            2 => result.map(|_| T::NAN),
+                            _ => result.map_err(|error| match error {
+                                Error::InvalidInput { .. } => Error::InvalidInput {
+                                    name: "wrong_argument",
+                                    reason: "verification mutation",
+                                },
+                                other => other,
+                            }),
+                        }
+                    });
+                });
+                assert!(caught.is_err(), "{name}: mutation {mutation} accepted");
+            }
+        }
+    }
+    check::<f64>();
+    check::<f32>();
+}
+
+/// Given spec citation records, no absent locator or unsupported read claim is concealed.
+#[test]
+fn citation_records_keep_unread_sources_explicit() {
+    let mut count = 0;
+    for entry in std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/spec")).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_none_or(|ext| ext != "yaml") {
+            continue;
+        }
+        let text = std::fs::read_to_string(&path).unwrap();
+        let citations = text
+            .split_once("citations:\n")
+            .unwrap()
+            .1
+            .split_once("validation:\n")
+            .unwrap()
+            .0;
+        for record in citations.split("  - source:").skip(1) {
+            assert!(
+                !record.lines().next().unwrap().trim().is_empty(),
+                "{path:?}"
+            );
+            let field = |key: &str| {
+                record
+                    .lines()
+                    .find_map(|line| line.trim().strip_prefix(key))
+                    .unwrap_or_else(|| panic!("{path:?}: missing {key}"))
+                    .trim()
+                    .trim_matches('"')
+            };
+            assert_eq!(field("read:"), "none", "{path:?}");
+            assert!(
+                matches!(
+                    field("locator:"),
+                    "missing" | "route X values only; source not read"
+                ),
+                "{path:?}"
+            );
+            count += 1;
+        }
+    }
+    assert!(count >= 21);
+}
