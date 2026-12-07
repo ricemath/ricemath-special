@@ -37,7 +37,7 @@ Each kill was checked by changing the line by hand and running the new tests.
 | src/erfcx.rs:65 col 47 (series) | `/` to `*` | As above. |
 | src/erfcx.rs:92 col 35 (dawson_series) | `/` to `*` | As above. |
 | src/erfcx.rs:116 col 32 (dawson_asymptotic) | `/` to `*` | As above. |
-| src/erfcx.rs:240 col 16 (ln_erfc) | `<` to `<=` | Differs only at x = 0.5. |
+| src/erfcx.rs:240 col 16 (ln_erfc) | `<` to `<=` | Differs only at x = 0.5; there both methods give the same f64 bits (checked by hand). |
 | src/gamma_inv.rs:153 col 34 (solve) | `>` to `>=` | Differs only when the Newton step lands exactly on `ht`. |
 | src/incomplete_gamma.rs:198 col 36 (gamma_pq) | `/` to `*` | Stop rule; fixture rows stay inside the bound. |
 | src/incomplete_gamma.rs:221 col 51 (gamma_pq) | `/` to `*` | Stop rule; confirmed MISSED by cargo-mutants. |
