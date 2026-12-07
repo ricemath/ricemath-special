@@ -626,3 +626,19 @@ fn citation_records_keep_unread_sources_explicit() {
     }
     assert!(count >= 21);
 }
+
+/// Given generic algorithms, f32 results must not all be f64 results rounded at the end.
+#[test]
+fn generic_computation_uses_the_callers_type() {
+    for name in ["gamma", "erf", "erfc", "dawson"] {
+        let differences = [0.125_f32, 0.75, 1.25, 2.5, 4.5, 8.25]
+            .into_iter()
+            .filter(|&x| {
+                let single = call::<f32>(name, &[x]).unwrap();
+                let double = call::<f64>(name, &[f64::from(x)]).unwrap() as f32;
+                single.to_bits() != double.to_bits()
+            })
+            .count();
+        assert!(differences > 0, "{name}: no caller-type rounding witness");
+    }
+}
