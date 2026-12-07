@@ -1,6 +1,7 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Given pyrmspecial._native_pyo3, verify its exception classes against the ctypes layer."""
 
+import importlib
 import json
 import math
 import shutil
@@ -10,8 +11,10 @@ from pathlib import Path
 import pyrmspecial
 import pytest
 from pyrmspecial import _errors
-from pyrmspecial import _native_pyo3 as native
 from pyrmspecial._native import ErrorDetail
+
+# The compiled module has no type stub: import it by name, so its attributes are dynamic.
+native = importlib.import_module("pyrmspecial._native_pyo3")
 
 _ROOT = Path(__file__).resolve().parents[3]
 _NAMES = ("SpecialError", "InvalidInputError", "NoValueError", "NoConvergenceError")
