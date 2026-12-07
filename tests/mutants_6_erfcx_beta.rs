@@ -106,8 +106,12 @@ fn incomplete_gamma_series_ulps() {
 
 #[test]
 fn zz_probe() {
-    println!("PROBE f64 b {} lb {} ref {} {}", beta(1.0_f64, 169.0).unwrap().to_bits(), ln_beta(1.0_f64, 169.0).unwrap().to_bits(), (1.0_f64/169.0).to_bits(), (-(169.0_f64).ln()).to_bits());
-    println!("PROBE f64 lb85 {} lb2 {} b2 {}", ln_beta(85.0_f64, 85.0).unwrap().to_bits(), ln_beta(2.0_f64, 168.0).unwrap().to_bits(), beta(2.0_f64,168.0).unwrap().to_bits());
-    println!("PROBE f32 b {} lb {} ref {} {}", beta(1.0_f32, 33.0).unwrap().to_bits(), ln_beta(1.0_f32, 33.0).unwrap().to_bits(), (1.0_f32/33.0).to_bits(), (-(33.0_f32).ln()).to_bits());
-    println!("PROBE f32 lb17 {} b17 {} b2 {} ref2 {}", ln_beta(17.0_f32, 17.0).unwrap().to_bits(), beta(17.0_f32,17.0).unwrap().to_bits(), beta(2.0_f32,32.0).unwrap().to_bits(), ((1.0_f64/(32.0*33.0)) as f32).to_bits());
+    // ln B(k, n) with k small integer: B(1,n)=1/n, B(2,n)=1/(n(n+1)), B(3,n)=2/(n(n+1)(n+2))
+    let mut s = String::new();
+    for (a, b, d) in [(2.0_f64, 168.0_f64, 168.0_f64*169.0), (1.0, 169.0, 169.0), (1.0, 99.0, 99.0), (2.0, 98.0, 98.0*99.0), (1.0, 120.0, 120.0), (2.0, 130.0, 130.0*131.0), (3.0, 167.0, 167.0*168.0*169.0/2.0), (1.0, 150.0, 150.0)] {
+        let r: f64 = -d.ln();
+        let v: f64 = ln_beta(a, b).unwrap();
+        s += &format!(" [{a},{b}] {}", v.to_bits() as i64 - r.to_bits() as i64);
+    }
+    println!("PROBE{s}");
 }
