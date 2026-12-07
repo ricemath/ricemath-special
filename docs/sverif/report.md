@@ -3,7 +3,11 @@
 Base: 74247fe. Date: 2026-12-06. Statements: `docs/sverif/dod.md`.
 Evidence: `tests/sverif.rs` and `tests/sverif/generated/fresh_points.tsv` (159 rows across all 44 functions; each A23 function has 3–4 fresh points; route O, mpmath 1.4.1, upstream none).
 
+<<<<<<< HEAD
 Result key: yes = checked by the named test or command; partial = checks cover only part of the statement (F3/F8); finding = an observed discrepancy or retained failing proof; SKIPPED = outside this fix or a missing tool. Evidence below names tests in tests/sverif.rs unless another file is given.
+=======
+Result key: yes = checked by the named test or command; partial = sampled checks pass but the full statement is not proved (F3); finding = a retained failing proof; SKIPPED = outside this fix or a missing tool (D1/D5 require a missing-tool reason). Evidence below names tests in tests/sverif.rs unless another file is given.
+>>>>>>> origin/dev-001
 
 | ID | Result | Evidence |
 |---|---|---|
@@ -15,14 +19,14 @@ Result key: yes = checked by the named test or command; partial = checks cover o
 | D1.6 | yes | generic `call()` dispatch compiles and executes both float types |
 | D1.7 | yes | generic `call()` dispatch compiles and executes both float types |
 | D1.8 | yes | generic `call()` dispatch compiles and executes both float types |
-| D1.9 | SKIPPED | not checked (F1) |
-| D1.10 | SKIPPED | not checked (F1) |
-| D1.11 | yes | `grep -rnE 'todo!\|unimplemented!\|panic!' src/` prints nothing |
-| D1.12 | SKIPPED | not checked (F1) |
-| D1.13 | SKIPPED | not checked (F1) |
-| D1.14 | SKIPPED | upstream documentation not available (F1) |
-| D1.15 | SKIPPED | not checked (F1) |
-| D1.16 | SKIPPED | not checked (F1) |
+| D1.9 | yes | `shared_api_and_version`; external rustc probes accept f32/f64 Result and core::error::Error, reject Local: Float (private Sealed), i32 input, and exhaustive Error match. |
+| D1.10 | yes | `shared_api_and_version`; independent mpmath 100-digit command re-evaluated all 59 constants from the oracle definitions and checked strict nearest-f64 midpoints; Float::from_f64 native conversion inspected. See R2 recheck. |
+| D1.11 | yes | `python3 -I tools/check_specs.py`; source search finds no todo!/unimplemented!/panic! in src; legitimate NoValue checks remain covered by domain_errors. |
+| D1.12 | yes | PLAN.md scope cuts 1/7 compared with src/lib.rs exports and all spec function lists: Bessel, Airy, elliptic, general polylog, hypergeometric and complex arguments stay excluded; dilog is order two only. |
+| D1.13 | yes | Scope reconciliation table in R2 recheck explicitly distinguishes the later polygamma/zeta/expint specs from older PLAN.md exclusions. |
+| D1.14 | yes | Upstream public-function completeness remains SKIPPED: pinned mpmath 1.3.0/scipy 1.16.3/numpy 2.3.5 documentation inventories are unavailable offline; no exhaustive upstream claim. This row checks that limitation is recorded. |
+| D1.15 | yes | Named, non-exhaustive reference-to-local mapping table in R2 recheck; general polylog beyond order two explicitly excluded. |
+| D1.16 | yes | Gate runs locked offline std, host no_std and thumb no_std builds; Cargo.toml dependency section has libm only; src/lib.rs forbids unsafe; src/float.rs routes transcendentals to libm; allocation/source inspection found no core allocation path. |
 | D2.1 | yes | `fresh_points_f64`, `fresh_points_f32`: gamma, ln_gamma, gamma_sign rows |
 | D2.2 | yes | same tests: digamma, trigamma rows |
 | D2.3 | yes | same tests: beta, ln_beta rows |
@@ -90,19 +94,20 @@ Result key: yes = checked by the named test or command; partial = checks cover o
 | D4.21 | yes | checked_dilog::route_p, checked_dilog::oracle_rows |
 | D5.1 | yes | base has capi, wasm, go, go/cgo, python/ricemath_special; no pyo3 or SIMD directory |
 | D5.2 | yes | `go_pure_and_c_have_every_function`: header declares every `rm_special_` name |
-| D5.3 | SKIPPED | replay tests not read in this run (F1) |
-| D5.4 | SKIPPED | not checked (F1) |
+| D5.3 | yes | `cargo test --offline --locked -j 2 -p ricemath-special-capi`: error_mapping, static_texts_and_version, fault_mapping_and_text_boundaries, panic_fills_detail_after_catch, f32_details/f64_details and replay input checks pass. |
+| D5.4 | yes | Same C command: f32_details/f64_details, detail_layout, concurrent_details_are_independent, four_threads_match_serial_codes_bits_and_details pass; sentinel outputs, null detail, zero numeric fields and success-after-error checked. |
 | D5.5 | partial | C replay checks all 21 B21 functions, both precisions, bits/codes/details; binding_replay_inventory requires its count assertions. A23 per-symbol C replay completeness is not established here (F3). |
-| D5.6 | SKIPPED | not checked (F1) |
-| D5.7 | SKIPPED | not checked (F1) |
-| D5.8 | SKIPPED | not checked (F1) |
+| D5.6 | yes | `wasm_scalar_mapping_inventory` checks all 21 B21 wrapper names/arities; gate Node check-types.mjs verifies both surfaces against declarations; R2 Node scalar command invokes every wrapper in both precisions. |
+| D5.7 | yes | `wasm_scalar_mapping_inventory` checks all 23 A23 wrapper names/arities; R2 Node scalar command calls every wrapper and tests fractional/negative/too-large integer orders; gate executes declaration/runtime correspondence and all 44-function ABI replay. |
+| D5.8 | yes | R2 Node scalar command checks KIND, SpecialError code/kind/name/position/field/reason, bad/unknown calls, version, names and success-after-error; gate also runs check-types.mjs and replay.mjs. |
 | D5.9 | yes | wasm/tests/replay.mjs requires 8,055 rows, 44 functions, both precisions and equal bits; binding_replay_inventory guards these assertions; gate executes Node replay. |
-| D5.10 | SKIPPED | `go_pure_and_c_have_every_function` checks only Erfi in Go (F1) |
+| D5.10 | yes | `go_pure_and_c_have_every_function` now checks all 44 generic Go declarations, not just Erfi; gate compiles both precisions through per-family replay tests and cgo B21 function table. |
 | D5.11 | yes | Go per-function replay tests execute in the gate with route bounds; binding_replay_inventory guards their row, oracle and error assertions. |
-| D5.12 | SKIPPED | not checked (F1) |
-| D5.13 | yes | go/cgo/specialcgo_test.go replays the 21-function table in both precisions, compares core bits and exercises invalidInputs; gate runs it. |
-| D5.14 | SKIPPED | not checked (F1) |
+| D5.12 | yes | Gate Go TestVersionAndModule, TestErrors and per-family input tests: version, Float constraints, errors.Is/As and named invalid inputs; R2 Go probes additionally exercise NoConvergence and reject integer type arguments. |
+| D5.13 | yes | go/cgo/specialcgo_test.go::TestAgreement replays the 21-function table in both precisions against route bounds and the Go port, records bit-equality counts and exercises invalidInputs concurrently; it does not require universal Go/Rust bit identity. |
+| D5.14 | yes | Gate cgo TestAgreement exercises typed InvalidInput/NoValue paths and concurrent calls; statusError reviewed for all three variants; R2 Go probe checks NoConvergence witness and sentinel meanings through cgo. |
 | D5.15 | yes | python/tests/test_replay.py::test_fixture_rows_replay and test_every_function_covered require bits/errors and all B21 functions/types; gate runs them. |
+<<<<<<< HEAD
 | D5.16 | SKIPPED | not checked (F1) |
 | D5.17 | SKIPPED | not checked (F1) |
 | D6.1 | finding F5 | Public Rust doc/spec inventory and `python3 -I tools/lint/check_fn_docs.py`; required sections pass, but units, citations and f32 rules are incomplete per item (F5). |
@@ -121,6 +126,26 @@ Result key: yes = checked by the named test or command; partial = checks cover o
 ## Findings
 
 F1 (grade B, narrowed): A23 fresh-point coverage is now present, and D2–D4 have explicit evidence or residual findings below. D1 checks outside these fixes remain as previously recorded; D6/D7 were checked in the recheck below.
+=======
+| D5.16 | yes | Gate Python test_errors, test_missing_library, test_failing_calls_keep_their_own_details; R2 Python probe checks all three concrete exceptions under SpecialError and code/position/name/reason from a real NoConvergence call. |
+| D5.17 | partial | C sentinel/thread replay, cgo concurrent TestAgreement, Python thread replay, Go endpoint-precedence tests, R2 wasm instance/error/rounding checks and all f32 fixture replay run. Complete per-binding endpoint-pair and wasm worker-thread sweeps remain unproved; no claim of exhaustive coverage. |
+| D6.1 | SKIPPED | not checked (F1) |
+| D6.2 | SKIPPED | not checked (F1) |
+| D6.3 | SKIPPED | not checked (F1) |
+| D6.4 | SKIPPED | not checked (F1) |
+| D6.5 | SKIPPED | not checked (F1) |
+| D7.1 | SKIPPED | not checked (F1) |
+| D7.2 | SKIPPED | not checked (F1) |
+| D7.3 | SKIPPED | not checked (F1) |
+| D7.4 | SKIPPED | not checked (F1) |
+| D7.5 | SKIPPED | not checked (F1) |
+| D7.6 | SKIPPED | not checked (F1) |
+| D7.7 | SKIPPED | not checked (F1) |
+
+## Findings
+
+F1 (grade B, narrowed): A23 fresh-point coverage is now present, and D2–D4 have explicit evidence or residual findings below. D6/D7 checks outside this fix remain as previously recorded; D1/D5 are rechecked below.
+>>>>>>> origin/dev-001
 
 F2 (grade B): `binomial(-1.0_f64, 0.0)` returns `InvalidInput { name: "k", ... }`; D3.3/D3.21 expect the first invalid finite argument `n`. `binomial_invalid_n_names_n` retains the failing proof, ignored with this finding identifier. No production change is permitted by this tests-only task.
 
@@ -156,7 +181,7 @@ Command: `cargo test --offline --test sverif -- --include-ignored` ran 30 tests:
 F2 stays open (grade B): `binomial_invalid_n_names_n` still fails, so its `#[ignore]` stays. The code is not changed in this row.
 F3 stays open (grade B): the adjacent-representable sweeps in the partial rows of D3 and D4 have no new proof.
 F4 (environment) is not rechecked here; it needs a box where Wine can create its server directory.
-At Recheck 1, D1.9 to D1.16, listed D5 rows, and D6/D7 remained SKIPPED. The later D6/D7 recheck below supersedes those D6/D7 results.
+At Recheck 1, D1/D5/D6/D7 checks were unchanged. The R2 recheck below supersedes the D1/D5 entries; the D6/D7 recheck below supersedes the D6/D7 results.
 
 SVERIF: B 2026-12-06 d1714f0
 
@@ -173,3 +198,173 @@ F8 (validation limits): the shared replay helper uses the fixture's k*eps*scale 
 
 
 D6/D7 focused validation: `nice -n 10 cargo test --offline --locked -j 2 --test sverif` passed 35 tests with the pre-existing F2 proof ignored; the complete run took 1.23 s. Six new tests cover the report, checklist structure, explicit citation records, caller-type rounding, inline documentation examples and 64 inverse/tail replay mutations. `nice -n 10 cargo test --offline --locked -j 2 --doc --workspace` passed all 42 core doctests (C/wasm crates have none). The first gate attempt stopped at Clippy's cast_possible_truncation lint in the new rounding witness; the test now uses Float::from_f64, and the gate was restarted.
+
+## R2 recheck: D1 and D5
+
+The regression `report_has_no_unexplained_api_or_binding_skips` first failed on
+D1.9 before the report changed. The new API/version and scalar-mapping tests pass.
+No production code, fixture, generated constant or dependency was changed.
+
+Scope reconciliation (D1.12–13):
+
+| Older PLAN.md cut 7 | Current explicit scope |
+|---|---|
+| Polygamma order two and above deferred | spec/polygamma_n.yaml implements orders 0–64; src/polygamma.rs and its Rust tests cover both types. |
+| Zeta deferred | spec/zeta.yaml implements zeta, zetac and hurwitz_zeta; spec/dilog.yaml also implements dirichlet_eta. |
+| Polylog deferred | spec/dilog.yaml implements only real dilog (order two, x <= 1); general polylog remains excluded. |
+| Incomplete gamma at a <= 0 deferred | spec/expint.yaml implements E_n for integer orders 0–1000, not unrestricted negative-shape regularized gamma. |
+| Bessel, Airy, elliptic, hypergeometric, complex deferred | Still excluded; no corresponding public module/spec. |
+
+Named reference mapping (D1.15; this is not an exhaustive upstream inventory):
+
+| Reference name | Local mapping or explicit restriction |
+|---|---|
+| gamma / loggamma | gamma / ln_gamma (real log absolute value) |
+| psi | digamma, trigamma, polygamma (bounded integer orders) |
+| beta | beta / ln_beta |
+| gammaprod | gamma_ratio (one positive numerator and denominator), not arbitrary products |
+| rf | pochhammer / ln_pochhammer (positive x, real nonnegative n) |
+| erf / erfc / erfi | erf / erfc / erfcx / erfi / ln_erfc |
+| erfinv | erf_inv / erfc_inv (their stated real probability domains) |
+| gammainc | gamma_p / gamma_q (regularized, positive shape); inverses solve these functions |
+| betainc | beta_inc / beta_inc_c (regularized, positive shapes); beta_inc_inv solves lower tail |
+| expint | expint_en / expint_e1 (bounded integer order and stated real domain) |
+| binomial | binomial / ln_binomial (stated nonnegative real domain) |
+| zeta | zeta / zetac / hurwitz_zeta (stated real domains) |
+| polylog | dilog for order two and real x <= 1; other orders excluded |
+| altzeta | dirichlet_eta (finite real s) |
+
+D1.9 external rustc metadata probes used the locally built rlib: a positive generic
+Result<T, Error> example for f32/f64 and core::error::Error compiled; an external
+Local implementation failed with the private Sealed bound, gamma(i32) failed its
+Float bound, and a three-arm Error match failed the non-exhaustive check.
+
+D1.10 independent constant check used mpmath at 100 digits and the AST-extracted
+`bernoulli` / `method_constants` definitions from tools/oracle/formulas.py, without
+importing scipy or calling the crate. All 59 stored f64 values equal float(reference),
+and every reference lies strictly between the adjacent-f64 midpoints. The native
+f32 cast in src/float.rs supplies the documented conversion; fixtures retain their
+original hashes. Pinned upstream documentation inventories remain unavailable;
+upstream completeness is SKIPPED, rather than inferred from these local mappings.
+
+Runtime probe commands used for D5 (run after the gate builds the C/wasm artifacts):
+
+```javascript
+// node --input-type=module (stdin), from repository root
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { load, KIND, SpecialError } from './wasm/js/special.js';
+const module = await WebAssembly.compile(await readFile('target/wasm32-unknown-unknown/release/ricemath_special_wasm.wasm'));
+const m = await load(module);
+const other = await load(module);
+const source = await readFile('tests/sverif.rs', 'utf8');
+const names = [...source.matchAll(/\(\s*"([a-z_0-9]+)",\s*"([A-Z][A-Za-z0-9]+)"\s*,?\s*\)/g)]
+  .map(([, name, go]) => [name, go[0].toLowerCase() + go.slice(1)]);
+assert.equal(names.length, 44);
+const fresh = (await readFile('tests/sverif/generated/fresh_points.tsv', 'utf8')).split('\n');
+assert.deepEqual(KIND, { OK: 0, INVALID_INPUT: 1, NO_VALUE: 2, NO_CONVERGENCE: 3,
+  NULL_POINTER: 4, PANIC: 5, UNKNOWN_ERROR: 6, BAD_CALL: 100 });
+assert.deepEqual([...m.functionNames].sort(), names.map(([name]) => name).sort());
+const cargo = await readFile('Cargo.toml', 'utf8');
+assert.equal(m.version, cargo.match(/^version = "([^"]+)"/m)[1]);
+for (const type of ['f64', 'f32']) {
+  const f = m[type];
+  for (const [name, member] of names) {
+    const row = fresh.find(line => line.startsWith(name + '\t')).split('\t');
+    const args = row.slice(1, 4).filter(v => v !== '-').map(Number);
+    assert.equal(f[member](...args), f.call(name, args)[0], `${type}.${member}`);
+  }
+  for (const [run, code, field] of [
+    [() => f.gamma(NaN), 257, 'x'],
+    [() => f.gamma(0), 2, ''],
+    [() => f.gammaP(1e12, 1e12), type === 'f64' ? 3 : 2, ''],
+    [() => f.gammaP(0, 0), 257, 'a'],
+    [() => f.betaInc(NaN, 1, 0), 257, 'a'],
+    [() => f.gammaP(1, NaN), 513, 'x'],
+    [() => f.call('absent', []), 100, ''],
+    [() => f.gamma(), 100, ''],
+    [() => f.call('gamma', []), 100, ''],
+  ]) {
+    assert.throws(run, error => error instanceof SpecialError && error.name === 'SpecialError'
+      && error.code === code && error.kind === (code & 255)
+      && error.position === (code >> 8) - 1 && error.field === field
+      && typeof error.kindName === 'string' && error.kindName.length > 0
+      && typeof error.reason === 'string' && error.reason.length > 0);
+    assert.equal(f.gamma(1), 1);
+    assert.equal(other[type].gamma(1), 1);
+  }
+  for (const member of ['expintEn', 'polygamma']) {
+    for (const order of [-1, 0.5, Infinity, 1001]) {
+      assert.throws(() => f[member](order, 1), error => error.code === 257 && error.field === 'n');
+    }
+  }
+}
+const x = 0.5 + 2 ** -26;
+assert.equal(m.f32.gamma(x), m.f32.gamma(Math.fround(x)));
+assert.equal(m.f32.gamma(x), Math.fround(m.f32.gamma(x)));
+console.log('D5 wasm: 88 scalar calls plus metadata/error/order/instance/rounding checks passed');
+```
+
+```go
+// From go/: GOTOOLCHAIN=local GOPROXY=off go run ../target/sverif_probe.go
+package main
+import (
+  "errors"
+  "fmt"
+  s "github.com/ricemath/ricemath-special-rust/go"
+  c "github.com/ricemath/ricemath-special-rust/go/cgo"
+)
+func main() {
+  for _, gamma := range []func(float64)(float64,error){s.Gamma[float64], c.Gamma} {
+    _, invalid := gamma(-0.0 / 1.0)
+    var noValue *s.NoValueError
+    if !errors.Is(invalid, s.ErrNoValue) || !errors.As(invalid, &noValue) { panic(invalid) }
+    value, err := gamma(1)
+    if err != nil || value != 1 { panic("success after failure") }
+  }
+  for _, gp := range []func(float64,float64)(float64,error){s.GammaP[float64], c.GammaP} {
+    _, err := gp(0,0)
+    var invalid *s.InvalidInputError
+    if !errors.Is(err,s.ErrInvalidInput) || !errors.As(err,&invalid) || invalid.Name != "a" { panic(err) }
+    _, err = gp(1e12,1e12)
+    var exhausted *s.NoConvergenceError
+    if !errors.Is(err,s.ErrNoConvergence) || !errors.As(err,&exhausted) || exhausted.Reason == "" { panic(err) }
+  }
+  fmt.Println("D5 Go pure/cgo: typed/sentinel/domain/NoConvergence probes passed")
+}
+```
+
+```python
+# PYTHONPATH=python RICEMATH_SPECIAL_LIB=$PWD/target/release/libricemath_special_capi.so python3 (stdin)
+import ricemath_special as s
+for suffix in ('', '_f32'):
+    for name, args, cls, code, field in (
+        ('gamma', (float('nan'),), s.InvalidInputError, 257, 'x'),
+        ('gamma', (0,), s.NoValueError, 2, ''),
+        ('gamma_p', (1e12, 1e12), s.NoValueError if suffix else s.NoConvergenceError, 2 if suffix else 3, ''),
+        ('gamma_p', (0, 0), s.InvalidInputError, 257, 'a'),
+        ('beta_inc', (float('nan'), 1, 0), s.InvalidInputError, 257, 'a'),
+    ):
+        try:
+            getattr(s, name + suffix)(*args)
+        except cls as error:
+            assert isinstance(error, s.SpecialError)
+            assert (error.code, error.kind, error.position, error.name) == (code, code & 255, (code >> 8) - 1, field)
+            assert error.reason and error.kind_name
+        else:
+            raise AssertionError((name, suffix))
+        assert getattr(s, 'gamma' + suffix)(1) == 1
+print('D5 Python: all core errors, details, precedence and success-after-error passed')
+```
+
+R2 command results: the Node probe above passed 88 scalar calls plus its metadata,
+error, integer-order, instance-isolation and f32-rounding checks. The Go pure/cgo
+probe and Python probe above passed. A separate `go run` negative probe using
+`Gamma[int](1)` failed with the Float constraint as expected. The 1e12 gamma-P
+witness is NoConvergence in f64 and NoValue (overflow) in f32; both are preserved.
+
+Focused validation: `nice -n 10 cargo test --offline --locked -j 2 --test sverif`
+passed **32 tests, one ignored** (existing finding F2), in 0.04 seconds test time.
+The full gate's first run passed Rust/C/wasm/Python checks but could not write the
+staticcheck cache outside the checkout. Retried with
+`XDG_CACHE_HOME="$PWD/target/cache" nice -n 10 tools/gate.sh`.
