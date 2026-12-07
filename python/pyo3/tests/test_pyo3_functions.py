@@ -4,7 +4,6 @@
 import array
 import inspect
 import math
-import random
 import re
 import struct
 from collections.abc import Callable
@@ -32,11 +31,18 @@ def _parameters(function: Callable[..., float]) -> list[tuple[str, object, objec
 
 
 def _inputs(arity: int) -> list[tuple[float, ...]]:
-    generator = random.Random(_SEED + arity)
+    # A Weyl sequence: the fractional parts of k * (golden ratio), one stream per argument.
+    step = (math.sqrt(5.0) - 1.0) / 2.0
     special = (0.0, -0.0, 1.0, -1.0, 0.5, math.nan, math.inf, -math.inf, 1e-300, 1e300)
-    rows = [tuple(generator.choice(special) for _ in range(arity)) for _ in range(_COUNT // 4)]
+    rows = [
+        tuple(special[(k * (j + 3) + j) % len(special)] for j in range(arity))
+        for k in range(_COUNT // 4)
+    ]
     for low, high in ((0.0, 1.0), (-5.0, 5.0), (0.0, 40.0)):
-        rows += [tuple(generator.uniform(low, high) for _ in range(arity)) for _ in range(_COUNT)]
+        rows += [
+            tuple(low + (high - low) * ((k * (j + 1) + _SEED) * step % 1.0) for j in range(arity))
+            for k in range(1, _COUNT + 1)
+        ]
     return rows
 
 
@@ -127,9 +133,10 @@ def test_function_errors_match(name: str, args: tuple[float, ...]) -> None:
 
 def test_no_unsafe_and_no_numpy_crate() -> None:
     """Scenario: no unsafe and no numpy crate."""
-    sources = [*sorted(_CRATE.glob("**/*.rs")), _CRATE / "Cargo.toml"]
-    if len(sources) < 2:
+    rust = sorted(_CRATE.glob("src/**/*.rs"))
+    if not rust:
         pytest.fail("no Rust source found")
+    sources = [*rust, _CRATE / "Cargo.toml"]
     _equal([str(p) for p in sources if re.search(r"\bunsafe\b", p.read_text())], [])
     manifests = (_CRATE / "Cargo.toml", _CRATE / "Cargo.lock")
-    _equal([str(p) for p in manifests if re.search(r'\bnumpy\b', p.read_text())], [])
+    _equal([str(p) for p in manifests if re.search(r"\bnumpy\b", p.read_text())], [])

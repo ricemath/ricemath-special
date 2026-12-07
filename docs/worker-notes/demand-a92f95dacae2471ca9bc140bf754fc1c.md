@@ -5,3 +5,5 @@ same parameter names (text signature), GIL released with py.detach, panics caugh
 to_pyerr. Tests: plain pytest in python/pyo3/tests/test_pyo3_functions.py (the project has pytest, no
 pytest-bdd). The ctypes layer has no slice function, so the slice scenarios check that no slice function exists.
 - started: read lib.rs, _functions.py, capi macros.
+- lib.rs: function! macro, run() with py.detach + catch_unwind; clippy and fmt clean. Committed.
+- test_pyo3_functions.py written (seeded inputs, bit compare, errors, signatures, no unsafe). Running tools/gate.sh.
