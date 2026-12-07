@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -53,8 +53,10 @@ test('tarball lists the .wasm file and no file outside the "files" list', () => 
 });
 
 test('installed package: load() with no argument and load(bytes) match a recorded fixture result', async () => {
+  // The rustup folder is a fallback, as in tools/gate.sh.
+  const env = { ...process.env, PATH: `${process.env.PATH}:${join(homedir(), '.cargo/bin')}` };
   const rows = execFileSync('cargo', ['run', '--locked', '--quiet', '-p', 'ricemath-special-wasm', '--example', 'fixture_results'],
-    { cwd: root, encoding: 'utf8', maxBuffer: 64 << 20 }).split('\n');
+    { cwd: root, env, encoding: 'utf8', maxBuffer: 64 << 20 }).split('\n');
   const row = rows.map((line) => line.split('\t')).find((f) => f[0] === 'R' && f[1] === 'f64' && f[5] === '0');
   assert.ok(row, 'a recorded f64 result');
   const [, , name, , input, , result] = row;

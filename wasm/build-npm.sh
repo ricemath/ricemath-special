@@ -3,6 +3,7 @@
 # Extra arguments go to cargo build (for example --offline). The copied files are git-ignored.
 set -euo pipefail
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+command -v cargo >/dev/null || PATH="$HOME/.cargo/bin:$PATH"
 target_dir=${CARGO_TARGET_DIR:-$root/target}
 cargo build --locked --release --target wasm32-unknown-unknown \
   --manifest-path "$root/wasm/Cargo.toml" "$@"
