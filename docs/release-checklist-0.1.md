@@ -43,20 +43,19 @@ fixtures then do not build from the package).
 step `crates.io package: file list and size` checks the output of `cargo package --list`. Its output line
 on this repository:
 
-    crates.io package: 117 files, archive 378245 bytes
+    crates.io package: 79 files, archive 317924 bytes
 
-Extra paths in `include` (the tuple `EXTRA` of the gate step), each with the code that reads it:
+Extra paths in `include` (the tuple `EXTRA` of the gate step): none.
 
-- `docs/validation-report.json`: `include_str!` in `examples/validation_report.rs` (the example builds in
-  `cargo test`).
-- `docs/metadata.toml`, `docs/guide/**`: `tests/doc_examples.rs`.
-- `docs/sverif/report.md`, `docs/sverif/dod.md`, `spec/**`: `tests/sverif.rs`.
+Left out of the package (owner answer 2026-12-07: the package holds the crate and the tests of its
+functions, not the tests of the repository), each by an entry `"!/<file>"` at the end of `include`:
 
-Not in the package, although a test reads them (open point for the owner, see the result below):
-`tools/gate.sh`, `tools/lint/*` and `tools/oracle/README.md` (`tests/fn_docs.rs`, `tests/gate_checkers.rs`,
-`tests/lint_standard.rs`, `tests/oracle_density.rs`), `go/` (`tests/sverif.rs`), and
-`capi/include/ricemath_special.h` and `wasm/js/special.js`, `wasm/js/special.d.ts` (`tests/sverif.rs`).
-`capi/` and `wasm/` hold their own `Cargo.toml`, so cargo does not pack files from them.
+- `examples/validation_report.rs`: `include_str!` of `docs/validation-report.json`.
+- `tests/doc_examples.rs`: reads `docs/metadata.toml` and `docs/guide/`.
+- `tests/sverif.rs`: reads `docs/sverif/`, `spec/`, `go/`, `capi/include/` and `wasm/js/` (`capi/` and
+  `wasm/` hold their own `Cargo.toml`, so cargo never packs them).
+- `tests/fn_docs.rs`, `tests/gate_checkers.rs`, `tests/lint_standard.rs`, `tests/oracle_density.rs`: read
+  or run files under `tools/`.
 
 Owner steps for trusted publishing, after the first publish by hand:
 
@@ -67,11 +66,14 @@ Owner steps for trusted publishing, after the first publish by hand:
    `.github/workflows/release.yml` runs the gate, checks the tag against the version, and publishes only a
    version that is not on crates.io.
 
-Result of the package proof (`cargo package --allow-dirty --offline`, then `cargo test --offline` in a
-copy of the packed folder outside the repository): NOT RUN in this session. The tool environment refused
-the command `cargo package --allow-dirty --offline`, so there are no last lines to write here. Expected
-result from the code: `tests/sverif.rs` does not compile in the copy (`include_str!("../wasm/js/special.js")`),
-and the tests that run `tools/` scripts fail. The tests can change only in another row.
+Result of the package proof, run once on 2026-12-07:
+
+- `cargo package --allow-dirty --offline`, last line:
+  `    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.93s`
+- The packed folder `package/ricemath-special-0.1.0/` (unpacked from the `.crate` file of the cargo target
+  folder into a new temporary folder outside the repository), `cargo test --offline` there (all 31 test
+  binaries `ok`, 0 failed), last line:
+  `all doctests ran in 0.55s; merged doctests compilation took 0.51s`
 
 ## Open points of PLAN.md ("Not measured or not done in the seed") that are still open
 
