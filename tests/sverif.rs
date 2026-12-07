@@ -495,3 +495,22 @@ fn report_has_no_unexplained_numerical_skips() {
         }
     }
 }
+
+/// Given the D6/D7 report, each checked statement names evidence or a missing tool.
+#[test]
+fn documentation_and_validation_have_no_unexplained_skips() {
+    let report = include_str!("../docs/sverif/report.md");
+    let rows: Vec<_> = report
+        .lines()
+        .filter(|line| line.starts_with("| D6.") || line.starts_with("| D7."))
+        .collect();
+    assert_eq!(rows.len(), 12);
+    for row in rows {
+        let columns: Vec<_> = row.split('|').map(str::trim).collect();
+        assert!(!columns[3].is_empty(), "missing evidence: {row}");
+        assert!(
+            !columns[2].contains("SKIPPED") || columns[3].contains("missing tool"),
+            "unexplained skip: {row}"
+        );
+    }
+}
