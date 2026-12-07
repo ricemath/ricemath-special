@@ -160,7 +160,7 @@ def extra_reference(gen: types.ModuleType, name: str, a: tuple, k: int) -> str:
         scale = abs(o)
         for i, v in enumerate(exact):
             if (name in {"expint_en", "polygamma"} and i == 0) or (
-                    name == "binomial_cdf" and i < 2):
+                    name == "binomial_cdf" and i in (0, 1)):
                 continue
             def varying(u: object, i: int = i) -> object:
                 return extra_value(mp, name, (*exact[:i], u, *exact[i+1:]))
@@ -243,7 +243,8 @@ def fixture_k(name: str) -> int:
         header = lines[0]
         if "k" not in header:
             header = ["function", "a1", "a2", "o", "scale", "k", "x", "error"]
-            if len(lines[0]) == 9:
+            if path.stem in {"beta_inc_c", "beta_inc_c_f32",
+                             "beta_distributions", "beta_distributions_f32"}:
                 header = ["function", "a1", "a2", "a3", "o", "scale", "k", "x", "error"]
             lines = [header, *lines]
         ks.extend(int(cols[header.index("k")]) for cols in lines[1:]
