@@ -485,25 +485,40 @@ fn boundary_errors<T: Float>() {
     ] {
         let a: Vec<T> = values.into_iter().map(t).collect();
         let got = call(name, &a);
-        assert!(matches!(got, Err(Error::InvalidInput { name: n, .. }) if n == field),
-            "{name} {a:?}: {got:?}");
+        assert!(
+            matches!(got, Err(Error::InvalidInput { name: n, .. }) if n == field),
+            "{name} {a:?}: {got:?}"
+        );
     }
     for (name, values) in [
-        ("erf_inv", vec![-1.0]), ("erf_inv", vec![1.0]),
-        ("erfc_inv", vec![0.0]), ("erfc_inv", vec![2.0]),
-        ("gamma_p_inv", vec![2.0, 1.0]), ("gamma_q_inv", vec![2.0, 0.0]),
-        ("normal_quantile", vec![0.0]), ("normal_quantile", vec![1.0]),
-        ("normal_quantile_upper", vec![0.0]), ("normal_quantile_upper", vec![1.0]),
+        ("erf_inv", vec![-1.0]),
+        ("erf_inv", vec![1.0]),
+        ("erfc_inv", vec![0.0]),
+        ("erfc_inv", vec![2.0]),
+        ("gamma_p_inv", vec![2.0, 1.0]),
+        ("gamma_q_inv", vec![2.0, 0.0]),
+        ("normal_quantile", vec![0.0]),
+        ("normal_quantile", vec![1.0]),
+        ("normal_quantile_upper", vec![0.0]),
+        ("normal_quantile_upper", vec![1.0]),
         ("ln_normal_quantile", vec![0.0]),
-        ("expint_en", vec![0.0, 0.0]), ("expint_en", vec![1.0, 0.0]),
-        ("zeta", vec![1.0]), ("zetac", vec![1.0]),
+        ("expint_en", vec![0.0, 0.0]),
+        ("expint_en", vec![1.0, 0.0]),
+        ("zeta", vec![1.0]),
+        ("zetac", vec![1.0]),
     ] {
         let a: Vec<T> = values.into_iter().map(t).collect();
-        assert!(matches!(call(name, &a), Err(Error::NoValue { .. })), "{name} {a:?}");
+        assert!(
+            matches!(call(name, &a), Err(Error::NoValue { .. })),
+            "{name} {a:?}"
+        );
     }
     for name in ["gamma", "ln_gamma", "gamma_sign", "digamma", "trigamma"] {
         for x in [0.0, -0.0, -1.0, -2.0, -1024.0] {
-            assert!(matches!(call(name, &[t(x)]), Err(Error::NoValue { .. })), "{name} {x}");
+            assert!(
+                matches!(call(name, &[t(x)]), Err(Error::NoValue { .. })),
+                "{name} {x}"
+            );
         }
     }
 }
@@ -519,5 +534,8 @@ fn named_boundaries_and_endpoints() {
 fn public_error_witnesses() {
     assert!(invalid(gamma(f64::NAN)));
     assert!(matches!(gamma(0.0_f64), Err(Error::NoValue { .. })));
-    assert!(matches!(gamma_p(1e12_f64, 1e12), Err(Error::NoConvergence { .. })));
+    assert!(matches!(
+        gamma_p(1e12_f64, 1e12),
+        Err(Error::NoConvergence { .. })
+    ));
 }
