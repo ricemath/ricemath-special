@@ -323,8 +323,9 @@ def main() -> None:
                     seen.add((name, *a))
                     break
             else:
-                msg = f"no usable probe for {name}: {reg}"
-                raise RuntimeError(msg)
+                if name not in gen.BY_NAME:
+                    msg = f"no usable probe for {name}: {reg}"
+                    raise RuntimeError(msg)
     out = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
     head = [
         (f"# generator: tools/sverif/fresh_points.py {args.date} "
