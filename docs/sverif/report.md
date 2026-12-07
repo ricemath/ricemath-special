@@ -3,7 +3,7 @@
 Base: 74247fe. Date: 2026-12-06. Statements: `docs/sverif/dod.md`.
 Evidence: `tests/sverif.rs` and `tests/sverif/generated/fresh_points.tsv` (159 rows across all 44 functions; each A23 function has 3–4 fresh points; route O, mpmath 1.4.1, upstream none).
 
-Result key: yes = checked by the named test or command; partial = sampled checks pass but the full statement is not proved (F3); finding = a retained failing proof; SKIPPED = outside this fix or a missing tool (D1/D5 require a missing-tool reason). Evidence below names tests in tests/sverif.rs unless another file is given.
+Result key: yes = checked by the named test or command; partial = checks cover only part of the statement (F3/F8); finding = an observed discrepancy or retained failing proof; SKIPPED = outside this fix or a missing tool (D1/D5 require a missing-tool reason). Evidence below names tests in tests/sverif.rs unless another file is given.
 
 | ID | Result | Evidence |
 |---|---|---|
@@ -105,22 +105,22 @@ Result key: yes = checked by the named test or command; partial = sampled checks
 | D5.15 | yes | python/tests/test_replay.py::test_fixture_rows_replay and test_every_function_covered require bits/errors and all B21 functions/types; gate runs them. |
 | D5.16 | yes | Gate Python test_errors, test_missing_library, test_failing_calls_keep_their_own_details; R2 Python probe checks all three concrete exceptions under SpecialError and code/position/name/reason from a real NoConvergence call. |
 | D5.17 | partial | C sentinel/thread replay, cgo concurrent TestAgreement, Python thread replay, Go endpoint-precedence tests, R2 wasm instance/error/rounding checks and all f32 fixture replay run. Complete per-binding endpoint-pair and wasm worker-thread sweeps remain unproved; no claim of exhaustive coverage. |
-| D6.1 | SKIPPED | not checked (F1) |
-| D6.2 | SKIPPED | not checked (F1) |
-| D6.3 | SKIPPED | not checked (F1) |
-| D6.4 | SKIPPED | not checked (F1) |
-| D6.5 | SKIPPED | not checked (F1) |
-| D7.1 | SKIPPED | not checked (F1) |
-| D7.2 | SKIPPED | not checked (F1) |
-| D7.3 | SKIPPED | not checked (F1) |
-| D7.4 | SKIPPED | not checked (F1) |
-| D7.5 | SKIPPED | not checked (F1) |
-| D7.6 | SKIPPED | not checked (F1) |
-| D7.7 | SKIPPED | not checked (F1) |
+| D6.1 | finding F5 | Public Rust doc/spec inventory and `python3 -I tools/lint/check_fn_docs.py`; required sections pass, but units, citations and f32 rules are incomplete per item (F5). |
+| D6.2 | finding F5 | PLAN.md C1/C4 and generic Rust method bodies use T with from_f64 constants; `generic_computation_uses_the_callers_type` checks rounding witnesses in both types. No published-f64-formula classification is documented (F5). |
+| D6.3 | finding F6 | `cargo test --offline --locked -j 2 --doc --workspace` and gate binding example commands; numeric examples exist, but Float, VERSION and binding support items are not all mapped (F6). |
+| D6.4 | yes | `citation_records_keep_unread_sources_explicit` checks every spec citation source/locator/read field; compared with PROVENANCE.md. All records say read: none and explicitly missing or reference-values-only locators; historical reading cannot be independently established. |
+| D6.5 | finding F7 | Read PLAN.md cuts, README.md scope/domain/error tables, spec/beta_inc_c.yaml and binding docs. Older scope and finite-input statements conflict with later specs (F7); no missing binding implementation is inferred. |
+| D7.1 | yes | `python3 -I tools/check_fixtures.py` verifies all 6 manifest entries; inspected tools/oracle generator imports and O/S/X call paths, tests/data headers and tools/sverif/fresh_points.py. References come from mpmath/scipy definitions, not crate/binding outputs; mirror values calibrate bounds only. |
+| D7.2 | partial | Read tests/common/mod.rs replay/close, tests/replay_guard.rs and later replay bounds. `inverse_and_tail_replay_rejects_broken_results` rejects zero/sign/NaN/name mutations in both types. Full tolerance audit and nonvacuity remain F8. |
+| D7.3 | partial | `python3 -I tools/check_specs.py`: 21 specs, 44 implemented functions; spec validation files and both-type replay assertions inspected, focused/gate suites execute O/X/P and named input checks. Sole ignored Rust proof names F2; support-type route mapping remains F8. |
+| D7.4 | partial | Read family route-P assertions and replay guards; `inverse_and_tail_replay_rejects_broken_results` executes 64 rejecting replay mutations, covering inverse/tail values and argument names in both types. This is targeted mutation evidence, not exhaustive proof of every regime claim (F8). |
+| D7.5 | yes | `verification_checklist_structure` checks unique numbered D1-D7 IDs, 40-150 statements, input/check columns, date/base first line and fewer than 400 lines. Read dod.md: inputs are declarations/specs, with no crate-derived oracle values. |
+| D7.6 | yes | Historical `git diff --name-status cea5dd04d8d97eee511ca15c3dbe620e7572bb65 f54bcc0d9ed62aa32f092d4c2a32237df0f4bfee`: only docs/sverif/dod.md and mandated docs/worker-notes/demand-14e6de6224e84123b8b9a94f42d7b240.md were added. This criterion concerns the original documentation task, not later verifier fixes. |
+| D7.7 | partial | Prescribed TMPDIR/XDG_CACHE_HOME gate run is being checked below; tests are fixed before execution. New targeted mutation test completed in 1.37 s; all new tests must remain under one minute. |
 
 ## Findings
 
-F1 (grade B, narrowed): A23 fresh-point coverage is now present, and D2–D4 have explicit evidence or residual findings below. D6/D7 checks outside this fix remain as previously recorded; D1/D5 are rechecked below.
+F1 (grade B, narrowed): A23 fresh-point coverage is now present, and D2–D4 have explicit evidence or residual findings below. D1/D5 are rechecked in the R2 recheck below; D6/D7 were checked in the D6/D7 recheck below.
 
 F2 (grade B): `binomial(-1.0_f64, 0.0)` returns `InvalidInput { name: "k", ... }`; D3.3/D3.21 expect the first invalid finite argument `n`. `binomial_invalid_n_names_n` retains the failing proof, ignored with this finding identifier. No production change is permitted by this tests-only task.
 
@@ -156,9 +156,23 @@ Command: `cargo test --offline --test sverif -- --include-ignored` ran 30 tests:
 F2 stays open (grade B): `binomial_invalid_n_names_n` still fails, so its `#[ignore]` stays. The code is not changed in this row.
 F3 stays open (grade B): the adjacent-representable sweeps in the partial rows of D3 and D4 have no new proof.
 F4 (environment) is not rechecked here; it needs a box where Wine can create its server directory.
-At Recheck 1, D1/D5/D6/D7 checks were unchanged. The R2 recheck below supersedes the D1/D5 entries; D6/D7 remain open.
+At Recheck 1, D1/D5/D6/D7 checks were unchanged. The R2 recheck below supersedes the D1/D5 entries; the D6/D7 recheck below supersedes the D6/D7 results.
 
 SVERIF: B 2026-12-06 d1714f0
+
+
+## D6/D7 recheck
+
+F5 (documentation): the public-function heading check passes, but headings do not prove the D6.1 fields. The later erfi/normal and distribution functions omit explicit dimensionless units, as do zetac and dirichlet_eta. Most items omit an explicit f32 computation rule; even erfcx only discusses f32 range, not computation. See-also links name related APIs rather than mathematical citations. The 21 specs provide source records with honest missing locators, but the public item docs do not consistently link them. Binding docs share domains and precision rules globally rather than documenting every support item. D6.2's distinction for published-f64-coefficient formulas has no documented classification on this base; the algorithms inspected use generic T arithmetic and constants converted with from_f64. The rounding witness test prevents misreporting these as blanket f64 computation. These are documentation findings; no production changes were made.
+
+F6 (examples): every public numeric Rust function has an Examples section. Workspace doctests pass 42 examples (40 numeric items and two crate examples); the four distribution items have inline examples rather than doctest blocks. `inline_distribution_documentation_examples` executes those four documented endpoint examples in both types. The gate compiles/runs C static/shared and wasm examples, runs Python/Go/Perl examples, and checks their documented output. This does not map every public support item to a documented example: Float's associated operations/constants and VERSION have no dedicated documented example; Error variants and binding KIND/SpecialError/error-detail support surfaces are not all exercised by documented examples. D6.3 therefore remains a finding even when the commands pass.
+
+F7 (scope documentation): PLAN.md cut 7 and the release-0.1 crate overview predate implemented zeta, higher polygamma and dilog specs. README.md retains the original 21-function table and does not describe beta_inc_c, while spec/beta_inc_c.yaml and docs/c-api.md do. README.md and several binding documents say every input must be finite; spec/erfi_normal.yaml explicitly permits ln_erfc(+infinity) to produce NoValue. Positive-domain cuts and the ln_gamma/gamma_sign pairing are present in PLAN.md/README.md. Older later-language sentences describe documentation drift, not missing implementations or unknown task status.
+
+F8 (validation limits): the shared replay helper uses the fixture's k*eps*scale bound and compensates route X by its oracle discrepancy. The normal-quantile replay has a separate generated kx bound; dilog and several later suites use a coarse X allowance. These must not be described as identical precision guarantees. The new targeted mutation test rejects gross value/sign/NaN/name errors for eight inverse/tail functions in both types; existing replay_guard tests reject subtle factors and incorrect error kinds. No exhaustive per-assertion tolerance/nonvacuity proof or support-type O/X/P mapping was established, and F2 remains the named ignored error-order proof. D7.2-D7.4 retain explicit partial results rather than claiming a complete verification.
+
+
+D6/D7 focused validation: `nice -n 10 cargo test --offline --locked -j 2 --test sverif` passed 35 tests with the pre-existing F2 proof ignored; the complete run took 1.23 s. Six new tests cover the report, checklist structure, explicit citation records, caller-type rounding, inline documentation examples and 64 inverse/tail replay mutations. `nice -n 10 cargo test --offline --locked -j 2 --doc --workspace` passed all 42 core doctests (C/wasm crates have none). The first gate attempt stopped at Clippy's cast_possible_truncation lint in the new rounding witness; the test now uses Float::from_f64, and the gate was restarted.
 
 ## R2 recheck: D1 and D5
 
