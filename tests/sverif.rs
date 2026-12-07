@@ -495,3 +495,21 @@ fn report_has_no_unexplained_numerical_skips() {
         }
     }
 }
+
+/// Given D1/D5 report rows, when checked, then skips name the missing tool.
+#[test]
+fn report_has_no_unexplained_api_or_binding_skips() {
+    let report = include_str!("../docs/sverif/report.md");
+    let rows: Vec<_> = report
+        .lines()
+        .filter(|line| line.starts_with("| D1.") || line.starts_with("| D5."))
+        .collect();
+    assert_eq!(rows.len(), 16 + 17);
+    for row in rows {
+        let columns: Vec<_> = row.split('|').collect();
+        assert!(!columns[3].trim().is_empty(), "missing evidence: {row}");
+        if columns[2].contains("SKIPPED") {
+            assert!(columns[3].contains("missing tool"), "unexplained skip: {row}");
+        }
+    }
+}
