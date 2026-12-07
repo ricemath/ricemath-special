@@ -7,7 +7,6 @@ platform shared library, so it is never a pure `-any` wheel.
 
 import os
 import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -32,10 +31,18 @@ class BuildWithLibrary(build_py):
         if cargo is None:
             message = "cargo is required to build the pyrmspecial wheel"
             raise RuntimeError(message)
-        subprocess.run(
-            [cargo, "build", "--release", "--locked", "-p", "ricemath-special-capi"],
-            cwd=_ROOT,
-            check=True,
+        # setuptools' own spawn (no shell); --manifest-path makes cargo work in the repository root.
+        self.spawn(
+            [
+                cargo,
+                "build",
+                "--release",
+                "--locked",
+                "--manifest-path",
+                str(_ROOT / "Cargo.toml"),
+                "-p",
+                "ricemath-special-capi",
+            ],
         )
         triple = os.environ.get("CARGO_BUILD_TARGET")
         release = _ROOT / "target" / triple / "release" if triple else _ROOT / "target" / "release"
