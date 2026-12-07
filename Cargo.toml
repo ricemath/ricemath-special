@@ -9,6 +9,15 @@ readme = "README.md"
 keywords = ["gamma", "erf", "special-functions", "incomplete-beta", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-special-rust"
+include = [
+    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
+    "/CITATION.cff", "/Cargo.toml",
+    # Tests of the repository, not of the crate (docs/release-checklist-0.1.md names each reason).
+    "!/examples/validation_report.rs", "!/tests/doc_examples.rs", "!/tests/sverif.rs",
+    "!/tests/fn_docs.rs", "!/tests/gate_checkers.rs", "!/tests/lint_standard.rs",
+    "!/tests/oracle_density.rs",
+]
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 publish = false
 
