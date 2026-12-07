@@ -157,7 +157,8 @@ fn to_pyerr(py: Python<'_>, e: &Error, inputs: &[&str]) -> PyErr {
 
 /// Raises the exception for a C status (test hook of the status mapping).
 #[pyfunction]
-fn _raise_status(py: Python<'_>, code: i32, field: &str, reason: &str) -> PyResult<()> {
+#[pyo3(name = "_raise_status")]
+fn py_raise_status(py: Python<'_>, code: i32, field: &str, reason: &str) -> PyResult<()> {
     Err(status_error(py, code, field, reason))
 }
 
@@ -166,7 +167,8 @@ fn _raise_status(py: Python<'_>, code: i32, field: &str, reason: &str) -> PyResu
 /// `kind` is `invalid_input`, `no_value` or `no_convergence`; the error is made for a
 /// function with the arguments `a` and `x`, and an invalid input names `x`.
 #[pyfunction]
-fn _raise_error(py: Python<'_>, kind: &str) -> PyResult<()> {
+#[pyo3(name = "_raise_error")]
+fn py_raise_error(py: Python<'_>, kind: &str) -> PyResult<()> {
     let error = match kind {
         "invalid_input" => Error::InvalidInput {
             name: "x",
@@ -185,21 +187,22 @@ fn _raise_error(py: Python<'_>, kind: &str) -> PyResult<()> {
 
 /// Calls the core `gamma` and maps its error (test hook of the error mapping on a real call).
 #[pyfunction]
-fn _gamma(py: Python<'_>, x: f64) -> PyResult<f64> {
+#[pyo3(name = "_gamma")]
+fn py_gamma(py: Python<'_>, x: f64) -> PyResult<f64> {
     ricemath_special::gamma::gamma(x).map_err(|e| to_pyerr(py, &e, &["x"]))
 }
 
 /// The module `pyrmspecial._native_pyo3`.
-#[pymodule]
-fn _native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
+#[pymodule(name = "_native_pyo3")]
+fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = module.py();
     let all = classes(py)?;
     module.add("SpecialError", all.special.bind(py))?;
     module.add("InvalidInputError", all.invalid_input.bind(py))?;
     module.add("NoValueError", all.no_value.bind(py))?;
     module.add("NoConvergenceError", all.no_convergence.bind(py))?;
-    module.add_function(wrap_pyfunction!(_raise_status, module)?)?;
-    module.add_function(wrap_pyfunction!(_raise_error, module)?)?;
-    module.add_function(wrap_pyfunction!(_gamma, module)?)?;
+    module.add_function(wrap_pyfunction!(py_raise_status, module)?)?;
+    module.add_function(wrap_pyfunction!(py_raise_error, module)?)?;
+    module.add_function(wrap_pyfunction!(py_gamma, module)?)?;
     Ok(())
 }
