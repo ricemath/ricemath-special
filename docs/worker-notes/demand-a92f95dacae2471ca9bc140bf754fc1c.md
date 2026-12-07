@@ -7,3 +7,4 @@ pytest-bdd). The ctypes layer has no slice function, so the slice scenarios chec
 - started: read lib.rs, _functions.py, capi macros.
 - lib.rs: function! macro, run() with py.detach + catch_unwind; clippy and fmt clean. Committed.
 - test_pyo3_functions.py written (seeded inputs, bit compare, errors, signatures, no unsafe). Running tools/gate.sh.
+- gate run 1: 159 passed, 5 failed (ctypes raises ctypes.ArgumentError for a buffer, not TypeError); fixed the test, gate run 2 started.
