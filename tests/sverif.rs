@@ -281,40 +281,47 @@ const EXTRA: [(&str, &str); 23] = [
 #[test]
 fn later_points_are_fresh_and_complete() {
     let data = include_str!("sverif/generated/fresh_points.tsv");
-    let fixture_rows: Vec<Vec<&str>> = [
+    let keys = |text: &str, f32_type: bool| -> std::collections::HashSet<String> {
+        text.lines()
+            .filter(|l| !l.starts_with('#') && !l.starts_with("function"))
+            .map(|l| {
+                l.split('\t')
+                    .take(4)
+                    .enumerate()
+                    .map(|(i, v)| {
+                        if i == 0 || v == "-" {
+                            v.to_owned()
+                        } else if f32_type {
+                            format!("{:?}", <f32 as Float>::from_f64(num(v)))
+                        } else {
+                            format!("{:?}", num(v))
+                        }
+                    })
+                    .collect::<Vec<_>>()
+                    .join("\t")
+            })
+            .collect()
+    };
+    let fixtures = concat!(
         include_str!("fixtures/values.tsv"),
-        include_str!("fixtures/values_f32.tsv"),
-    ]
-    .iter()
-    .flat_map(|text| text.lines())
-    .filter(|l| !l.starts_with('#') && !l.starts_with("function"))
-    .map(|l| l.split('\t').collect())
-    .collect();
+        "\n",
+        include_str!("fixtures/values_f32.tsv")
+    );
     for (name, _) in EXTRA {
         let rows: Vec<_> = data
             .lines()
             .filter(|l| l.starts_with(&format!("{name}\t")))
             .collect();
         assert!((3..=6).contains(&rows.len()), "{name}: {} rows", rows.len());
-        for row in &rows {
-            let cols: Vec<_> = row.split('\t').collect();
-            for fixture in &fixture_rows {
-                assert!(
-                    fixture[0] != name
-                        || (1..4).any(|i| match (cols[i], fixture[i]) {
-                            ("-", "-") => false,
-                            ("-", _) | (_, "-") => true,
-                            (a, b) =>
-                                num(a).to_bits() != num(b).to_bits()
-                                    && <f32 as Float>::from_f64(num(a)).to_bits()
-                                        != <f32 as Float>::from_f64(num(b)).to_bits(),
-                        }),
-                    "existing fixture: {row}"
-                );
-            }
+        let text = rows.join("\n");
+        for f32_type in [false, true] {
+            let fresh = keys(&text, f32_type);
+            assert_eq!(fresh.len(), rows.len(), "duplicate {name} input");
+            assert!(
+                fresh.is_disjoint(&keys(fixtures, f32_type)),
+                "existing fixture for {name}"
+            );
         }
-        let unique: std::collections::HashSet<_> = rows.iter().copied().collect();
-        assert_eq!(unique.len(), rows.len(), "duplicate {name} probe");
     }
 }
 
@@ -409,42 +416,34 @@ fn arguments(name: &str) -> (&'static [f64], &'static [&'static str]) {
     }
 }
 
-fn all_names() -> std::collections::BTreeSet<&'static str> {
+/// D3.1–3: Given nonfinite arguments, validation names each position and the first failure.
+fn named_inputs<T: Float>() {
     let names: std::collections::BTreeSet<_> = include_str!("sverif/generated/fresh_points.tsv")
         .lines()
         .filter(|line| !line.starts_with('#') && !line.starts_with("function"))
         .map(|line| line.split('\t').next().unwrap())
         .collect();
     assert_eq!(names.len(), 44);
-    names
-}
-
-/// D3.1–3: Given nonfinite arguments, validation names each position and the first failure.
-fn named_inputs<T: Float>() {
-    for name in all_names() {
+    for name in names {
         let (defaults, fields) = arguments(name);
         for (i, field) in fields.iter().enumerate().filter(|(_, f)| **f != "order") {
             for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
                 let mut a: Vec<T> = defaults.iter().copied().map(T::from_f64).collect();
                 a[i] = T::from_f64(bad);
-                let got = call(name, &a);
-                if name == "ln_erfc" && bad == f64::INFINITY {
-                    assert!(matches!(got, Err(Error::NoValue { .. })), "{name}");
-                } else {
-                    assert!(
-                        matches!(got, Err(Error::InvalidInput { name: n, .. }) if n == *field),
-                        "{name} {field}: {got:?}"
-                    );
-                }
-                for item in a.iter_mut().skip(i + 1) {
-                    *item = T::from_f64(f64::NAN);
-                }
-                let got = call(name, &a);
-                if name != "ln_erfc" {
-                    assert!(
-                        matches!(got, Err(Error::InvalidInput { name: n, .. }) if n == *field),
-                        "first argument of {name}: {got:?}"
-                    );
+                for _ in 0..2 {
+                    let got = call(name, &a);
+                    if name == "ln_erfc" && bad == f64::INFINITY {
+                        assert!(matches!(got, Err(Error::NoValue { .. })), "{name}");
+                    } else {
+                        assert!(
+                            matches!(got, Err(Error::InvalidInput { name: n, .. }) if n == *field),
+                            "{name} {field}: {got:?}"
+                        );
+                    }
+                    // Repeat with later invalid arguments to check validation order.
+                    for item in a.iter_mut().skip(i + 1) {
+                        *item = T::from_f64(f64::NAN);
+                    }
                 }
             }
         }
