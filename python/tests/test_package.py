@@ -53,7 +53,8 @@ def test_version() -> None:
 def test_missing_library(tmp_path: Path) -> None:
     """Given a missing explicit library, import raises LibraryNotFoundError."""
     missing = str(tmp_path / "missing-library")
-    environment = os.environ | {"RICEMATH_SPECIAL_LIB": missing, "PYTHONPATH": str(_ROOT / "python")}
+    python_path = str(_ROOT / "python")
+    environment = os.environ | {"RICEMATH_SPECIAL_LIB": missing, "PYTHONPATH": python_path}
     result = subprocess.run(
         [sys.executable, "-c", "import pyrmspecial"],
         env=environment,
