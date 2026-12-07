@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pyrmspecial
 import pytest
-from pyrmspecial import _functions
+from pyrmspecial import _errors, _functions
 
 # The compiled module has no type stub: import it by name, so its attributes are dynamic.
 native = importlib.import_module("pyrmspecial._native_pyo3")
@@ -54,7 +54,7 @@ def _outcome(function: Callable[..., float], args: tuple[float, ...]) -> tuple[o
     """Bits of the result, or the class name, message and fields of the error."""
     try:
         value = function(*args)
-    except pyrmspecial.SpecialError as error:
+    except _errors.SpecialError as error:
         return (type(error).__name__, str(error), vars(error))
     except native.SpecialError as error:
         return (type(error).__name__, str(error), vars(error))
@@ -71,13 +71,13 @@ def test_every_ctypes_function_exists() -> None:
 @pytest.mark.parametrize("name", _NAMES)
 def test_signatures_match(name: str) -> None:
     """Scenario: signatures match (names, order, kinds and defaults)."""
-    _equal(_parameters(getattr(native, name)), _parameters(getattr(pyrmspecial, name)))
+    _equal(_parameters(getattr(native, name)), _parameters(getattr(_functions, name)))
 
 
 @pytest.mark.parametrize("name", _NAMES)
 def test_scalar_results_match_in_bits(name: str) -> None:
     """Scenario: scalar results match in bits (f64 and f32 forms, errors included)."""
-    ours, theirs = getattr(native, name), getattr(pyrmspecial, name)
+    ours, theirs = getattr(native, name), getattr(_functions, name)
     arity = len(inspect.signature(theirs).parameters)
     for args in _inputs(arity):
         _equal((args, _outcome(ours, args)), (args, _outcome(theirs, args)))
@@ -86,7 +86,7 @@ def test_scalar_results_match_in_bits(name: str) -> None:
 @pytest.mark.parametrize("name", _NAMES)
 def test_keyword_calls_match(name: str) -> None:
     """Scenario: signatures match (a keyword call gives the same result)."""
-    ours, theirs = getattr(native, name), getattr(pyrmspecial, name)
+    ours, theirs = getattr(native, name), getattr(_functions, name)
     names = list(inspect.signature(theirs).parameters)
     keywords = dict(zip(names, (0.75, 2.5, 0.25), strict=False))
     _equal(_outcome(lambda: ours(**keywords), ()), _outcome(lambda: theirs(**keywords), ()))
@@ -100,17 +100,18 @@ def test_slice_inputs_and_edge_cases(value: object) -> None:
     """Scenarios: slice inputs through the buffer protocol, and slice edge cases.
 
     The ctypes layer has no slice function: every parameter is a float. So a buffer (empty,
-    wrong item type or non-contiguous) is rejected by both layers: ctypes.ArgumentError (wrapping a TypeError) and TypeError.
+    wrong item type or non-contiguous) is rejected by both layers: ctypes.ArgumentError
+    (wrapping a TypeError) and TypeError.
     """
     annotations = {
         p.annotation
         for name in _NAMES
-        for p in inspect.signature(getattr(pyrmspecial, name)).parameters.values()
+        for p in inspect.signature(getattr(_functions, name)).parameters.values()
     }
     _equal(annotations, {float})
     for name in ("gamma", "gamma_f32"):
         with pytest.raises(ctypes.ArgumentError):
-            getattr(pyrmspecial, name)(value)
+            getattr(_functions, name)(value)
         with pytest.raises(TypeError):
             getattr(native, name)(value)
 
@@ -129,7 +130,7 @@ def test_slice_inputs_and_edge_cases(value: object) -> None:
 )
 def test_function_errors_match(name: str, args: tuple[float, ...]) -> None:
     """Scenario: function errors match (class, message and fields)."""
-    expected = _outcome(getattr(pyrmspecial, name), args)
+    expected = _outcome(getattr(_functions, name), args)
     if expected[0] == "value":
         pytest.fail(f"{name}{args} did not fail in the ctypes layer")
     _equal(_outcome(getattr(native, name), args), expected)

@@ -1,9 +1,10 @@
 # Copyright (c) 2026 Kevin J. Rice
-# Platform wheel of the pyrmspecial package: setup.py builds the C library of capi/ and puts it in
-# pyrmspecial/_lib/. setuptools 77 is the first release that accepts an SPDX license expression.
+# Platform wheel of the pyrmspecial package, built by maturin: the compiled pyo3 module
+# pyrmspecial._native_pyo3 (abi3, CPython 3.11+) of python/pyo3/ and the ctypes layer with the C library
+# of capi/ in pyrmspecial/_lib/ (copied there by tools/gate.sh or wheels.yml before the build).
 [build-system]
-requires = ["setuptools>=77", "wheel"]
-build-backend = "setuptools.build_meta"
+requires = ["maturin>=1.9,<2"]
+build-backend = "maturin"
 
 [project]
 name = "pyrmspecial"
@@ -12,7 +13,7 @@ description = "Gamma, beta and error special functions in f64 and f32 over the r
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = []
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -30,9 +31,11 @@ classifiers = [
 [project.urls]
 Repository = "https://github.com/ricemath/ricemath-special-rust"
 
-[tool.setuptools]
-packages = ["pyrmspecial"]
-include-package-data = false
-
-[tool.setuptools.package-data]
-pyrmspecial = ["_lib/*", "py.typed", "*.pyi"]
+[tool.maturin]
+bindings = "pyo3"
+module-name = "pyrmspecial._native_pyo3"
+manifest-path = "pyo3/Cargo.toml"
+python-source = "."
+python-packages = ["pyrmspecial"]
+features = ["pyo3/abi3-py311", "pyo3/extension-module"]
+include = [{ path = "pyrmspecial/_lib/*", format = "wheel" }]
