@@ -1,15 +1,36 @@
-# Python (`python/ricemath_special`)
+# Python (`python/pyrmspecial`)
 
 ## Status
 
 Parts 1 to 4 are done: the ctypes package, public functions and type stubs, fixture replay,
-thread tests, and this checked example. The package is not published and there is no wheel.
+thread tests, and this checked example. The package builds as a platform wheel named `pyrmspecial`
+(`python/pyproject.toml`, `python/setup.py`, `.github/workflows/wheels.yml`).
 
 ## Why ctypes
 
 This is pure Python over the Rust C library, using only the Python standard library at runtime.
 It has no numerical implementation of its own. Users need a built shared library but no compiler
 when that library is supplied. Building the library from this checkout requires the Rust toolchain.
+
+## Install
+
+```sh
+pip install pyrmspecial
+```
+
+```python
+import pyrmspecial
+
+pyrmspecial.gamma(5.0)
+```
+
+The wheel is `pyrmspecial-<version>-py3-none-<platform>.whl`: Python code plus the C library of `capi/` in
+`pyrmspecial/_lib/`, so an installed package needs no Rust toolchain. To build the wheel from this checkout
+(needs `setuptools`, `wheel` and the Rust toolchain):
+
+```sh
+python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels ./python
+```
 
 ## Setup
 
@@ -20,8 +41,9 @@ cargo build --release -p ricemath-special-capi
 PYTHONPATH=python python3 python/examples/example.py
 ```
 
-Set `PYTHONPATH=python` to import the package from this checkout. By default it loads the shared
-library from the repository's `target/release/` directory: `libricemath_special_capi.so` on Linux,
+Set `PYTHONPATH=python` to import the package from this checkout. The package looks for the shared
+library in this order: `RICEMATH_SPECIAL_LIB`, then `_lib/` next to `_native.py` (an installed wheel),
+then the repository's `target/release/` directory: `libricemath_special_capi.so` on Linux,
 `libricemath_special_capi.dylib` on macOS, or `ricemath_special_capi.dll` on Windows.
 To choose another library location, set `RICEMATH_SPECIAL_LIB` before importing:
 
