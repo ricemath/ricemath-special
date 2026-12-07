@@ -6,3 +6,4 @@ Why: task SPECIAL-PYTHON-PYO3-PYRMSPECIAL-3; plain pytest tests (project already
 - replay parametrized (package/ctypes/pyo3), test_pyo3_wheel.py written, wheels.yml on maturin-action; next: docs + run tests/ruff
 - source-tree tests run; next: full wheel-step check in fresh venv, then gate
 - gate run1: prerequisites test broke on maturin in tool list; moved maturin check into wheel step; rerun gate
+- 2026-12-07T22:29:42Z launcher: no commit for 60 s; 431 s elapsed. Files changed so far: .github/workflows/wheels.yml, docs/python.md, docs/worker-notes/demand-11a528c87c6a4c3bbfbc8ff88d07281e.md, python/.gitignore, python/README.md, python/pyo3/tests/test_pyo3_errors.py, python/pyo3/tests/test_pyo3_functions.py, python/pyproject.toml, python/pyrmspecial/__init__.py, python/pyrmspecial/__init__.pyi, python/setup.py, python/tests/test_pyo3_wheel.py.
