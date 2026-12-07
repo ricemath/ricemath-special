@@ -635,10 +635,25 @@ fn generic_computation_uses_the_callers_type() {
             .into_iter()
             .filter(|&x| {
                 let single = call::<f32>(name, &[x]).unwrap();
-                let double = call::<f64>(name, &[f64::from(x)]).unwrap() as f32;
+                let double = <f32 as Float>::from_f64(call::<f64>(name, &[f64::from(x)]).unwrap());
                 single.to_bits() != double.to_bits()
             })
             .count();
         assert!(differences > 0, "{name}: no caller-type rounding witness");
     }
+}
+
+/// Given inline distribution examples omitted by rustdoc, execute their stated outcomes.
+#[test]
+fn inline_distribution_documentation_examples() {
+    fn examples<T: Float>() {
+        use ricemath_special::incomplete_beta::{binomial_cdf, f_cdf, f_sf, student_t_cdf};
+        let t = T::from_f64;
+        assert_eq!(student_t_cdf(t(2.0), T::ZERO).unwrap(), T::HALF);
+        assert_eq!(f_cdf(t(2.0), t(3.0), T::ZERO).unwrap(), T::ZERO);
+        assert_eq!(f_sf(t(2.0), t(3.0), T::ZERO).unwrap(), T::ONE);
+        assert_eq!(binomial_cdf(t(10.0), t(10.0), T::HALF).unwrap(), T::ONE);
+    }
+    examples::<f64>();
+    examples::<f32>();
 }
