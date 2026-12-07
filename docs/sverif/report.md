@@ -44,27 +44,27 @@ Result key: yes = checked by the named test or command; partial = sampled checks
 | D2.19 | yes | generator header records seed, mpmath version, precisions and scales; references never call the crate; k comes from existing tables. X unavailable (`-`), no X points rejected. |
 | D3.1 | yes | `nonfinite_names_and_precedence` checks every B21 argument position in both types |
 | D3.2 | yes | `nonfinite_names_and_precedence` checks every A23 float position, with ln_erfc(+infinity) NoValue |
-| D3.3 | finding F2 | `nonfinite_names_and_precedence`, `named_boundaries_and_endpoints`; F2 for finite binomial n |
+| D3.3 | finding F2 | `nonfinite_names_and_precedence`, `domain_errors`; F2 for finite binomial n |
 | D3.4 | partial | edge fixture replay and `checked_*::input_edges`; exhaustive independent rounding sweep remains F3 |
-| D3.5 | partial | `named_boundaries_and_endpoints`, tests/gamma.rs and tests/polygamma.rs replay; adjacent-pole completeness remains F3 |
+| D3.5 | partial | `domain_errors`, tests/gamma.rs and tests/polygamma.rs replay; adjacent-pole completeness remains F3 |
 | D3.6 | partial | tests/gamma.rs::poles_overflow_and_input_check, fixture replay; adjacent thresholds remain F3 |
 | D3.7 | partial | gamma/polygamma fixture replay; fresh root/switch-neighbor completeness remains F3 |
-| D3.8 | yes | `named_boundaries_and_endpoints`; tests/gamma_ratio.rs::invalid_arguments and fixture replay |
+| D3.8 | yes | `domain_errors`; tests/gamma_ratio.rs::invalid_arguments and fixture replay |
 | D3.9 | partial | tests/erf.rs, tests/erfcx.rs replay; exact adjacent-switch coverage remains F3 |
 | D3.10 | partial | tests/erf.rs::zero_underflow_and_input, tests/erfcx.rs::exact_overflow_and_input; adjacent thresholds remain F3 |
-| D3.11 | yes | `named_boundaries_and_endpoints`; tests/erf_inv.rs::endpoints_and_input and fixture replay |
-| D3.12 | yes | `named_boundaries_and_endpoints`, `exact_special_values`; tests/incomplete_gamma.rs::zero_argument_and_input_checks |
+| D3.11 | yes | `domain_errors`; tests/erf_inv.rs::endpoints_and_input and fixture replay |
+| D3.12 | yes | `domain_errors`, `exact_special_values`; tests/incomplete_gamma.rs::zero_argument_and_input_checks |
 | D3.13 | partial | tests/incomplete_gamma.rs fixture replay; fresh neighbor sweep completeness remains F3 |
-| D3.14 | yes | `named_boundaries_and_endpoints`; tests/gamma_inv.rs::endpoints_and_invalid_inputs and subnormal_limits |
-| D3.15 | yes | `named_boundaries_and_endpoints`; tests/incomplete_beta.rs, tests/beta_inc_inv.rs, tests/beta_inc_c.rs |
+| D3.14 | yes | `domain_errors`; tests/gamma_inv.rs::endpoints_and_invalid_inputs and subnormal_limits |
+| D3.15 | yes | `domain_errors`; tests/incomplete_beta.rs, tests/beta_inc_inv.rs, tests/beta_inc_c.rs |
 | D3.16 | partial | beta fixture replay; fresh exact/adjacent large-unequal-shape switch sweep remains F3 |
 | D3.17 | partial | `inverse_round_trips`, fresh inverse rows and existing inverse fixtures; complete fresh half-neighbor sweep remains F3 |
 | D3.18 | partial | tests/gamma.rs::f32_agrees_with_f64 and paired fresh replay; exhaustive paired edge classification remains F3 |
-| D3.19 | yes | `public_error_witnesses`: gamma(NaN), gamma(0), gamma_p(1e12,1e12) witness all three variants |
-| D3.20 | partial | `named_boundaries_and_endpoints`, `checked_normal::oracle_rows`, `checked_quantile::oracle_rows`; adjacent overflow/switch completeness remains F3 |
-| D3.21 | finding F2 | `named_boundaries_and_endpoints`, `checked_binomial::input_edges`; F2 names the finite-invalid-n discrepancy |
-| D3.22 | yes | `named_boundaries_and_endpoints`, `checked_distributions::routes_o_x_p` |
-| D3.23 | yes | `named_boundaries_and_endpoints`, `checked_expint::input_edges`, `checked_expint::oracle_rows` |
+| D3.19 | yes | `domain_errors`: gamma(NaN), gamma(0), gamma_p(1e12,1e12) witness all three variants |
+| D3.20 | partial | `domain_errors`, `checked_normal::oracle_rows`, `checked_quantile::oracle_rows`; adjacent overflow/switch completeness remains F3 |
+| D3.21 | finding F2 | `domain_errors`, `checked_binomial::input_edges`; F2 names the finite-invalid-n discrepancy |
+| D3.22 | yes | `domain_errors`, `checked_distributions::routes_o_x_p` |
+| D3.23 | yes | `domain_errors`, `checked_expint::input_edges`, `checked_expint::oracle_rows` |
 | D3.24 | yes | tests/polygamma_n.rs::boundaries_and_error_precedence, replay_f64, replay_f32, identities |
 | D3.25 | yes | `checked_zeta::input_edges`, `checked_dilog::input_edges` and oracle replay |
 | D4.1 | yes | tests/gamma.rs: recurrence, reflection, duplication, ln_gamma_and_sign_give_gamma |
@@ -134,7 +134,7 @@ Fresh references were regenerated offline using cached mpmath 1.4.1. The generat
 
 The Rust focused command includes later standalone O/X/P suites and adds nonfinite name/order checks, named finite domain/endpoint checks, all-error witnesses and binding replay inventory checks. Original family identity/edge suites execute separately in the project gate.
 
-Focused validation: `cargo test --offline --locked -j 2 --test sverif` passed 31 tests with one ignored F2 proof (0.13 s). `cargo clippy --offline --locked -j 2 --test sverif -- -D warnings` and `python3 -I tools/lint/check_lints.py` passed. Explicit execution of the ignored F2 proof failed as documented. The full gate passed std/no_std tests, doctests, lint, cross-target C/Go builds, C smoke/replay, wasm replay (8,055 rows with equal bits), Python (66 tests), Go/cgo race tests, Perl (778 tests), MATLAB replay (8,055 rows, zero differences), and Excel (21 tests, 4,491 f64 replay rows across all 44 functions). It exited 1 at the final Wine harness: `wineserver: mkdir /run/user/1000/wine/server-fc02-140b090b: Read-only file system`. `XDG_RUNTIME_DIR`, `XDG_CACHE_HOME` and `TMPDIR` were supplied as writable locations; Wine still chose its fixed server path. A private mount namespace was unavailable (`bwrap: No permissions to create a new namespace`). The gate did **not** reach `GATE GREEN`. No gate check was disabled or bypassed.
+Focused validation: `cargo test --offline --locked -j 2 --test sverif` passed 28 tests with one ignored F2 proof. `cargo clippy --offline --locked -j 2 --test sverif -- -D warnings` and `python3 -I tools/lint/check_lints.py` passed. Explicit execution of the ignored F2 proof failed as documented. The full gate passed std/no_std tests, doctests, lint, cross-target C/Go builds, C smoke/replay, wasm replay (8,055 rows with equal bits), Python (66 tests), Go/cgo race tests, Perl (778 tests), MATLAB replay (8,055 rows, zero differences), and Excel (21 tests, 4,491 f64 replay rows across all 44 functions). It exited 1 at the final Wine harness: `wineserver: mkdir /run/user/1000/wine/server-fc02-140b090b: Read-only file system`. `XDG_RUNTIME_DIR`, `XDG_CACHE_HOME` and `TMPDIR` were supplied as writable locations; Wine still chose its fixed server path. A private mount namespace was unavailable (`bwrap: No permissions to create a new namespace`). The gate did **not** reach `GATE GREEN`. No gate check was disabled or bypassed.
 
 F4 (environment): the final Wine harness cannot run with the available filesystem permissions. Rerun `tools/gate.sh` where Wine can create its server runtime directory. This is separate from the unfinished verification work in F3.
 
