@@ -1,0 +1,3 @@
+wip: crates.io include list, target/ ignore, gate step for the package list
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
