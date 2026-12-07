@@ -344,3 +344,15 @@ passed **32 tests, one ignored** (existing finding F2), in 0.04 seconds test tim
 The full gate's first run passed Rust/C/wasm/Python checks but could not write the
 staticcheck cache outside the checkout. Retried with
 `XDG_CACHE_HOME="$PWD/target/cache" nice -n 10 tools/gate.sh`.
+
+## Recheck 2
+
+Command: `cargo test --offline --test sverif` ran 40 tests: 40 passed, 0 failed, 0 ignored (1.34 s). No test carries an `#[ignore]`.
+F2: closed (yes). `binomial_invalid_n_names_n` passes without an ignore; it was closed by the fix row R2-1.
+F3: still open (grade B). `adjacent_sweeps_are_fresh` passes, but the sweeps are sampled around poles, roots and switch values; D3.4 to D3.20, D4.6, D4.7 and D5.5 stay partial.
+F5, F6, F7, F8: still open (grade B). They are documentation and validation-limit findings; no fix row has changed them.
+F4 (environment): not rechecked; it needs a box where Wine can create its server directory.
+D1.14: still SKIPPED. mpmath 1.4.1 is present in the check environment, but the pinned upstream documentation inventories (mpmath 1.3.0, scipy 1.16.3, numpy 2.3.5) are not available offline, so no exhaustive upstream claim is made.
+No code was changed in this row.
+
+SVERIF: B 2026-12-06 1856c27
