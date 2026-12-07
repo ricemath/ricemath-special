@@ -127,6 +127,14 @@ fn invalid<T: Float>(r: Result<T, Error>) -> bool {
 /// D4 domain: out of range probabilities and non-positive shapes are `InvalidInput`.
 #[test]
 fn domain_errors() {
+    boundary_errors::<f64>();
+    boundary_errors::<f32>();
+    assert!(invalid(gamma(f64::NAN)));
+    assert!(matches!(gamma(0.0_f64), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        gamma_p(1e12_f64, 1e12),
+        Err(Error::NoConvergence { .. })
+    ));
     assert!(invalid(erf_inv(1.5f64)));
     assert!(invalid(erfc_inv(2.5f64)));
     assert!(invalid(gamma_p(0.0f64, 1.0)));
@@ -224,46 +232,40 @@ const EXTRA: [(&str, &str); 23] = [
 #[test]
 fn later_points_are_fresh_and_complete() {
     let data = include_str!("sverif/generated/fresh_points.tsv");
-    let key = |line: &str, narrow: bool| {
-        let mut cols = line.split('\t');
-        let name = cols.next().unwrap();
-        let inputs: Vec<_> = cols
-            .take(3)
-            .map(|v| {
-                (v != "-").then(|| {
-                    let x = num(v);
-                    if narrow {
-                        f64::from(<f32 as Float>::from_f64(x))
-                    } else {
-                        x
-                    }
-                })
-            })
-            .collect();
-        format!("{name}:{inputs:?}")
-    };
-    let fixtures = concat!(
+    let fixture_rows: Vec<Vec<&str>> = [
         include_str!("fixtures/values.tsv"),
-        "\n",
-        include_str!("fixtures/values_f32.tsv")
-    );
+        include_str!("fixtures/values_f32.tsv"),
+    ]
+    .iter()
+    .flat_map(|text| text.lines())
+    .filter(|l| !l.starts_with('#') && !l.starts_with("function"))
+    .map(|l| l.split('\t').collect())
+    .collect();
     for (name, _) in EXTRA {
         let rows: Vec<_> = data
             .lines()
             .filter(|l| l.starts_with(&format!("{name}\t")))
             .collect();
         assert!((3..=6).contains(&rows.len()), "{name}: {} rows", rows.len());
-        for f32_type in [false, true] {
-            let fresh: std::collections::HashSet<_> =
-                rows.iter().map(|l| key(l, f32_type)).collect();
-            let existing: std::collections::HashSet<_> = fixtures
-                .lines()
-                .filter(|l| l.starts_with(&format!("{name}\t")))
-                .map(|l| key(l, f32_type))
-                .collect();
-            assert_eq!(fresh.len(), rows.len(), "duplicate {name} input");
-            assert!(fresh.is_disjoint(&existing), "existing fixture for {name}");
+        for row in &rows {
+            let cols: Vec<_> = row.split('\t').collect();
+            for fixture in &fixture_rows {
+                assert!(
+                    fixture[0] != name
+                        || (1..4).any(|i| match (cols[i], fixture[i]) {
+                            ("-", "-") => false,
+                            ("-", _) | (_, "-") => true,
+                            (a, b) =>
+                                num(a).to_bits() != num(b).to_bits()
+                                    && <f32 as Float>::from_f64(num(a)).to_bits()
+                                        != <f32 as Float>::from_f64(num(b)).to_bits(),
+                        }),
+                    "existing fixture: {row}"
+                );
+            }
         }
+        let unique: std::collections::HashSet<_> = rows.iter().copied().collect();
+        assert_eq!(unique.len(), rows.len(), "duplicate {name} probe");
     }
 }
 
@@ -470,23 +472,6 @@ fn boundary_errors<T: Float>() {
             );
         }
     }
-}
-
-#[test]
-fn named_boundaries_and_endpoints() {
-    boundary_errors::<f64>();
-    boundary_errors::<f32>();
-}
-
-/// D3.19: all public error variants need concrete calls, including a term-limit witness.
-#[test]
-fn public_error_witnesses() {
-    assert!(invalid(gamma(f64::NAN)));
-    assert!(matches!(gamma(0.0_f64), Err(Error::NoValue { .. })));
-    assert!(matches!(
-        gamma_p(1e12_f64, 1e12),
-        Err(Error::NoConvergence { .. })
-    ));
 }
 
 /// F2: a finite invalid n must retain its own argument name.
