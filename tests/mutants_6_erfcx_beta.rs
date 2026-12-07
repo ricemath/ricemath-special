@@ -11,9 +11,7 @@ fn rows() -> Vec<Row> {
 }
 
 fn rows_of(text: &str) -> Vec<Row> {
-    let mut lines = text
-        .lines()
-        .filter(|l| !l.starts_with('#'));
+    let mut lines = text.lines().filter(|l| !l.starts_with('#'));
     let cols: Vec<_> = lines.next().unwrap().split('\t').collect();
     let c = |n| cols.iter().position(|x| *x == n).unwrap();
     let mut out = vec![];
@@ -118,7 +116,10 @@ fn dawson_f32_switch_point() {
         if g == "dawson" && x.abs() == 6.5 {
             n += 1;
             let v = dawson(x as f32).unwrap();
-            assert!(v.to_bits().abs_diff((o as f32).to_bits()) <= 1, "dawson({x}) = {v}");
+            assert!(
+                v.to_bits().abs_diff((o as f32).to_bits()) <= 1,
+                "dawson({x}) = {v}"
+            );
         }
     }
     assert!(n > 0, "no f32 oracle row for dawson at 6.5");
