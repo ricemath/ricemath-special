@@ -182,6 +182,27 @@ step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-special-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_SPECIAL_LIB="$PWD/target/release/libricemath_special_capi.so" RICEMATH_SPECIAL_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+step "Python: wheel build, install and replay"
+if python3 -c 'import setuptools, wheel' 2>/dev/null; then
+  rm -rf target/wheels target/wheel-venv target/wheel-run python/build python/pyrmspecial.egg-info
+  # "./python", not "python": pip reads a bare word as a package name, not a folder.
+  python3 -m pip wheel --quiet --no-deps --no-build-isolation --no-index -w target/wheels ./python
+  WHEELS=$(find target/wheels -name 'pyrmspecial-0.1.0-py3-none-*.whl')
+  [ "$(printf '%s\n' "$WHEELS" | grep -c .)" = 1 ] || fail "expected exactly one pyrmspecial wheel, found: $WHEELS"
+  [ "$(find target/wheels -name '*.whl' | wc -l)" = 1 ] || fail "unexpected extra wheel in target/wheels"
+  case "$WHEELS" in *-any.whl) fail "pyrmspecial wheel is pure (-any): $WHEELS" ;; esac
+  python3 -m zipfile -l "$WHEELS" | grep -q '^pyrmspecial/_lib/libricemath_special_capi' || fail "wheel has no pyrmspecial/_lib/ C library"
+  python3 -m venv --system-site-packages target/wheel-venv
+  target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "$WHEELS"
+  mkdir -p target/wheel-run
+  (cd target/wheel-run && env -u RICEMATH_SPECIAL_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
+    ../wheel-venv/bin/python -c 'import pyrmspecial, sys; sys.exit(0 if "/wheel-venv/" in pyrmspecial.__file__ else pyrmspecial.__file__)')
+  (cd target/wheel-run && env -u RICEMATH_SPECIAL_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
+    RICEMATH_SPECIAL_RESULTS="$PWD/../python/fixture_results.tsv" \
+    ../wheel-venv/bin/python -m pytest -q -p no:cacheprovider --rootdir . "$OLDPWD/python/tests/test_replay.py")
+else
+  echo "SKIPPED: setuptools or wheel is not installed"
+fi
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
 step "Go: build, vet, standard library only (go/)"
