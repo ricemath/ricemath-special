@@ -257,16 +257,47 @@ mod functions {
     // beta, gamma_ratio
     function!(beta, beta_f32, ricemath_special::beta, a, b);
     function!(ln_beta, ln_beta_f32, ricemath_special::ln_beta, a, b);
-    function!(gamma_ratio, gamma_ratio_f32, ricemath_special::gamma_ratio, a, b);
-    function!(pochhammer, pochhammer_f32, ricemath_special::pochhammer, x, n);
+    function!(
+        gamma_ratio,
+        gamma_ratio_f32,
+        ricemath_special::gamma_ratio,
+        a,
+        b
+    );
+    function!(
+        pochhammer,
+        pochhammer_f32,
+        ricemath_special::pochhammer,
+        x,
+        n
+    );
     // incomplete gamma
     function!(gamma_p, gamma_p_f32, ricemath_special::gamma_p, a, x);
     function!(gamma_q, gamma_q_f32, ricemath_special::gamma_q, a, x);
-    function!(gamma_p_inv, gamma_p_inv_f32, ricemath_special::gamma_p_inv, a, p);
-    function!(gamma_q_inv, gamma_q_inv_f32, ricemath_special::gamma_q_inv, a, q);
+    function!(
+        gamma_p_inv,
+        gamma_p_inv_f32,
+        ricemath_special::gamma_p_inv,
+        a,
+        p
+    );
+    function!(
+        gamma_q_inv,
+        gamma_q_inv_f32,
+        ricemath_special::gamma_q_inv,
+        a,
+        q
+    );
     // incomplete beta
     function!(beta_inc, beta_inc_f32, ricemath_special::beta_inc, a, b, x);
-    function!(beta_inc_inv, beta_inc_inv_f32, ricemath_special::beta_inc_inv, a, b, p);
+    function!(
+        beta_inc_inv,
+        beta_inc_inv_f32,
+        ricemath_special::beta_inc_inv,
+        a,
+        b,
+        p
+    );
 
     /// Adds every function to the module, in the order of the ctypes table.
     pub(super) fn add(module: &pyo3::Bound<'_, pyo3::types::PyModule>) -> PyResult<()> {
@@ -277,12 +308,48 @@ mod functions {
             };
         }
         add!(
-            gamma, gamma_f32, ln_gamma, ln_gamma_f32, gamma_sign, gamma_sign_f32, digamma,
-            digamma_f32, trigamma, trigamma_f32, erf, erf_f32, erfc, erfc_f32, erfcx, erfcx_f32,
-            dawson, dawson_f32, erf_inv, erf_inv_f32, erfc_inv, erfc_inv_f32, beta, beta_f32,
-            ln_beta, ln_beta_f32, gamma_ratio, gamma_ratio_f32, pochhammer, pochhammer_f32,
-            gamma_p, gamma_p_f32, gamma_q, gamma_q_f32, gamma_p_inv, gamma_p_inv_f32, gamma_q_inv,
-            gamma_q_inv_f32, beta_inc, beta_inc_f32, beta_inc_inv, beta_inc_inv_f32
+            gamma,
+            gamma_f32,
+            ln_gamma,
+            ln_gamma_f32,
+            gamma_sign,
+            gamma_sign_f32,
+            digamma,
+            digamma_f32,
+            trigamma,
+            trigamma_f32,
+            erf,
+            erf_f32,
+            erfc,
+            erfc_f32,
+            erfcx,
+            erfcx_f32,
+            dawson,
+            dawson_f32,
+            erf_inv,
+            erf_inv_f32,
+            erfc_inv,
+            erfc_inv_f32,
+            beta,
+            beta_f32,
+            ln_beta,
+            ln_beta_f32,
+            gamma_ratio,
+            gamma_ratio_f32,
+            pochhammer,
+            pochhammer_f32,
+            gamma_p,
+            gamma_p_f32,
+            gamma_q,
+            gamma_q_f32,
+            gamma_p_inv,
+            gamma_p_inv_f32,
+            gamma_q_inv,
+            gamma_q_inv_f32,
+            beta_inc,
+            beta_inc_f32,
+            beta_inc_inv,
+            beta_inc_inv_f32
         );
         Ok(())
     }
