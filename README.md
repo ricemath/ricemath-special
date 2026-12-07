@@ -44,6 +44,8 @@ Ok::<(), Error>(())
 This table follows the function re-exports in [src/lib.rs](src/lib.rs).
 All inputs and outputs are dimensionless; convert physical quantities to dimensionless arguments before calling.
 Every function returns `Result<T, Error>` for `T: Float`.
+The table lists the root functions; the later functions in [spec/](spec/) are likewise dimensionless.
+The f32 rule: in `f32` every function computes in `f32` arithmetic with constants converted by `from_f64`; it does not compute in `f64` and round.
 
 | Function | Returns (dimensionless) | Main inputs (dimensionless) | Note |
 |---|---|---|---|
@@ -69,9 +71,14 @@ Every function returns `Result<T, Error>` for `T: Float`.
 | `digamma` | psi(x), derivative of ln(abs(Gamma(x))) | Real x except poles | Shifted asymptotic series and reflection. |
 | `trigamma` | psi'(x), derivative of digamma | Real x except poles | Shifted asymptotic series and reflection. |
 
+Two functions in submodules are not in the table, which follows the root re-exports:
+
+- `incomplete_beta::beta_inc_c(a, b, x)`: complementary regularized incomplete beta 1 - I_x(a, b), dimensionless, for a > 0, b > 0 and x in [0, 1]; it computes the upper tail directly.
+- `ln_erfc(x)`: natural logarithm of erfc(x), dimensionless, for finite real x. `ln_erfc(+infinity)` returns `NoValue`; other non-finite inputs return `InvalidInput`.
+
 ## Handle errors and choose a float type
 
-All arguments must be finite, including those whose infinite limits exist.
+All arguments must be finite, with one exception: `ln_erfc(+infinity)` returns `NoValue` (the logarithm is minus infinity), and other non-finite inputs return `InvalidInput`.
 The public, non-exhaustive `Error` enum implements `Display` and `core::error::Error`:
 
 - `InvalidInput { name, reason }`: NaN, infinity or an argument outside the table's domain. Checks run in signature order.
