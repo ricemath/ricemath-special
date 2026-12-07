@@ -48,7 +48,7 @@ def backend(name: str) -> ModuleType:
     """Return the module with the functions and error classes of one backend.
 
     "ctypes" is the ctypes layer; "pyo3" is pyrmspecial._native_pyo3, which is skipped when it is
-    not importable unless RICEMATH_SPECIAL_REQUIRE_PYO3=1 (the gate's wheel step) makes it a failure.
+    not importable unless RICEMATH_SPECIAL_REQUIRE_PYO3=1 (the gate's wheel step) makes it fail.
     """
     if name == "ctypes":
         merged = ModuleType("ctypes_backend")

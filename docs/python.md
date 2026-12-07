@@ -7,11 +7,13 @@ thread tests, and this checked example. The package also has a compiled pyo3 mod
 `pyrmspecial._native_pyo3` (`python/pyo3/`). The package builds as a platform wheel named `pyrmspecial`
 with maturin (`python/pyproject.toml`, `.github/workflows/wheels.yml`).
 
-## Why ctypes, and the compiled pyo3 module
+## Why ctypes
 
 The ctypes layer is pure Python over the Rust C library, using only the Python standard library at
 runtime. It has no numerical implementation of its own. Users need a built shared library but no compiler
 when that library is supplied. Building the library from this checkout requires the Rust toolchain.
+
+## Compiled pyo3 module
 
 The wheel uses the compiled pyo3 module `pyrmspecial._native_pyo3`: `import pyrmspecial` imports it when it
 is present, and otherwise uses the ctypes layer. Both give the same names, signatures, results and error

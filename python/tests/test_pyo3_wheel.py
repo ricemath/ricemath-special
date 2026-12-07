@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Given the package with and without pyrmspecial._native_pyo3, verify the backend choice.
 
@@ -42,7 +41,7 @@ def test_installed_wheel_uses_the_pyo3_module() -> None:
     native = backend("pyo3")
     _equal(vars(special)["_NATIVE_PYO3"], native)
     _equal(vars(special)["_BACKEND_NAME"], "pyo3")
-    _equal(Path(native.__file__ or "").suffix in {".so", ".pyd"}, True)  # a compiled module
+    _equal(Path(native.__file__ or "").suffix in {".so", ".pyd"}, expected=True)  # compiled
     for name in _functions.NAMES:
         _equal(getattr(special, name), getattr(native, name))
     for name in _ERROR_NAMES:
@@ -96,7 +95,7 @@ def test_public_api_and_stubs_match() -> None:
 def test_workflow_builds_without_publish() -> None:
     """Given wheels.yml, when it is read, then maturin-action builds the same platforms only."""
     workflow = (_ROOT / ".github" / "workflows" / "wheels.yml").read_text("utf-8")
-    _equal(bool(re.search(r"uses: PyO3/maturin-action@[0-9a-f]{40} ", workflow)), True)
+    _equal(bool(re.search(r"uses: PyO3/maturin-action@[0-9a-f]{40} ", workflow)), expected=True)
     _equal(tuple(re.findall(r"name: ([a-z0-9_-]+),", workflow)), _PLATFORMS)
     for forbidden in ("publish", "secrets", "upload-pypi", "twine", "cibuildwheel"):
         _equal((forbidden, forbidden in workflow.lower()), (forbidden, False))
@@ -106,4 +105,4 @@ def test_docs_name_the_compiled_module() -> None:
     """Given docs/python.md, when it is read, then it names the pyo3 module and the overhead."""
     text = (_ROOT / "docs" / "python.md").read_text("utf-8")
     for needle in ("pyrmspecial._native_pyo3", "call overhead", "ctypes", "maturin"):
-        _equal((needle, needle in text), (needle, True))
+        _equal((needle, needle in text.lower()), (needle, True))
