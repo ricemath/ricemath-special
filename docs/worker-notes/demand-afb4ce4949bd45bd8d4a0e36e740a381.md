@@ -11,3 +11,4 @@ wasm/tests/package.mjs that packs, installs offline and calls load(). Nothing is
 - node --test wasm/tests/package.mjs: 3 pass in 7.6 s (cold release build included). Copied files show as ignored.
 - gate run 1 failed at wasm/tests/check-types.mjs: it asserted "private": true. Changed it to assert no "private" key (the task requires that); types check passes. Rerunning the gate.
 - running tools/gate.sh; .gitignore and special.d.ts edited although not in the scope list: the task text requires both.
+- 2026-12-07T23:29:41Z launcher: no commit for 60 s; 331 s elapsed. Files changed so far: .github/workflows/npm.yml, .gitignore, docs/worker-notes/demand-afb4ce4949bd45bd8d4a0e36e740a381.md, wasm/build-npm.sh, wasm/js/README.md, wasm/js/package.json, wasm/js/special.d.ts, wasm/js/special.js, wasm/tests/check-types.mjs, wasm/tests/package.mjs.
