@@ -76,7 +76,10 @@ def test_excluded_from_root_workspace() -> None:
 def test_compiled_module_imports() -> None:
     """Scenario: compiled module imports."""
     _equal(native.__name__, "pyrmspecial._native_pyo3")
-    _equal(Path(native.__file__).suffix, ".so")
+    module_file = native.__file__
+    if module_file is None:
+        pytest.fail("pyrmspecial._native_pyo3 has no __file__")
+    _equal(Path(module_file).suffix, ".so")
 
 
 @pytest.mark.parametrize("name", _NAMES)
