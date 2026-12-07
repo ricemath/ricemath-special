@@ -1,0 +1,118 @@
+# Copyright (c) 2026 Kevin J. Rice
+"""Given pyrmspecial._native_pyo3, verify its exception classes against the ctypes layer."""
+
+import json
+import math
+import subprocess
+from pathlib import Path
+
+import pytest
+from pyrmspecial import _errors
+from pyrmspecial import _native_pyo3 as native
+from pyrmspecial._native import ErrorDetail
+
+_ROOT = Path(__file__).resolve().parents[3]
+_NAMES = ("SpecialError", "InvalidInputError", "NoValueError", "NoConvergenceError")
+# Statuses of each kind the ctypes layer maps, with an argument position, and unknown kinds.
+_KNOWN = (1, 2, 3, 1 + 256, 1 + 2 * 256)
+_UNKNOWN = (4, 5, 6, 7, 99, 255)
+
+
+def _ctypes_error(code: int, field: str, reason: str) -> _errors.SpecialError:
+    detail = ErrorDetail()
+    detail.code = code
+    detail.field = field.encode()
+    detail.reason = reason.encode()
+    with pytest.raises(_errors.SpecialError) as caught:
+        _errors.check(code, detail)
+    return caught.value
+
+
+def _pyo3_error(code: int, field: str, reason: str) -> BaseException:
+    with pytest.raises(native.SpecialError) as caught:
+        native._raise_status(code, field, reason)  # noqa: SLF001
+    return caught.value
+
+
+def _same(actual: BaseException, expected: BaseException) -> None:
+    assert type(actual).__name__ == type(expected).__name__
+    assert type(actual) is getattr(native, type(expected).__name__)
+    assert str(actual) == str(expected)
+    assert vars(actual) == vars(expected)
+
+
+def test_excluded_from_root_workspace() -> None:
+    """Scenario: pyo3 crate is excluded from the root workspace."""
+    metadata = subprocess.run(
+        ["cargo", "metadata", "--no-deps", "--offline", "--format-version", "1"],  # noqa: S607
+        cwd=_ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    data = json.loads(metadata.stdout)
+    manifests = [package["manifest_path"] for package in data["packages"]]
+    assert manifests
+    assert not [path for path in manifests if "/python/pyo3/" in path]
+    assert data["workspace_root"] == str(_ROOT)
+
+
+def test_compiled_module_imports() -> None:
+    """Scenario: compiled module imports."""
+    assert native.__name__ == "pyrmspecial._native_pyo3"
+    assert Path(native.__file__).suffix in {".so", ".pyd"}
+
+
+@pytest.mark.parametrize("name", _NAMES)
+def test_classes_match(name: str) -> None:
+    """Scenario: error classes match the ctypes layer (name, bases, module of each base)."""
+    ours = getattr(native, name)
+    theirs = getattr(_errors, name)
+    assert ours.__name__ == theirs.__name__
+    assert ours.__module__ == "pyrmspecial._native_pyo3"
+    assert [base.__name__ for base in ours.__bases__] == [b.__name__ for b in theirs.__bases__]
+    for base, other in zip(ours.__bases__, theirs.__bases__, strict=True):
+        if other.__module__ == "builtins":
+            assert base is other
+    assert ours.__doc__ == theirs.__doc__
+
+
+@pytest.mark.parametrize("code", _KNOWN)
+def test_status_fields_match(code: int) -> None:
+    """Scenario: error classes match the ctypes layer (fields and status number)."""
+    _same(_pyo3_error(code, "x", "must be finite"), _ctypes_error(code, "x", "must be finite"))
+
+
+@pytest.mark.parametrize(
+    ("kind", "code", "field", "reason"),
+    [
+        ("invalid_input", 1 + 2 * 256, "x", "must be finite"),
+        ("no_value", 2, "", "pole of the function"),
+        ("no_convergence", 3, "", "series step limit"),
+    ],
+)
+def test_rust_errors_map(kind: str, code: int, field: str, reason: str) -> None:
+    """Scenario: Rust errors map to the ctypes error classes."""
+    with pytest.raises(native.SpecialError) as caught:
+        native._raise_error(kind)  # noqa: SLF001
+    _same(caught.value, _ctypes_error(code, field, reason))
+
+
+@pytest.mark.parametrize("x", [0.0, -3.0, math.nan, math.inf])
+def test_real_call_maps_like_ctypes(x: float) -> None:
+    """Scenario: Rust errors map to the ctypes error classes (a real gamma call)."""
+    import pyrmspecial  # noqa: PLC0415
+
+    with pytest.raises(_errors.SpecialError) as expected:
+        pyrmspecial.gamma(x)
+    with pytest.raises(native.SpecialError) as actual:
+        native._gamma(x)  # noqa: SLF001
+    _same(actual.value, expected.value)
+
+
+@pytest.mark.parametrize("code", _UNKNOWN)
+def test_unknown_status_fallback(code: int) -> None:
+    """Scenario: unknown status maps to the same fallback."""
+    actual = _pyo3_error(code, "", "")
+    _same(actual, _ctypes_error(code, "", ""))
+    assert type(actual) is native.SpecialError
