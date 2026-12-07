@@ -1,0 +1,35 @@
+Metadata-Version: 2.4
+Name: pyrmspecial
+Version: 0.1.0
+Summary: Gamma, beta and error special functions in f64 and f32 over the ricemath-special C library.
+License-Expression: MIT OR Apache-2.0
+Project-URL: Repository, https://github.com/ricemath/ricemath-special-rust
+Classifier: Development Status :: 3 - Alpha
+Classifier: Intended Audience :: Science/Research
+Classifier: Operating System :: MacOS
+Classifier: Operating System :: Microsoft :: Windows
+Classifier: Operating System :: POSIX :: Linux
+Classifier: Programming Language :: Python :: 3
+Classifier: Programming Language :: Python :: 3 :: Only
+Classifier: Programming Language :: Rust
+Classifier: Topic :: Scientific/Engineering :: Mathematics
+Classifier: Typing :: Typed
+Requires-Python: >=3.10
+Description-Content-Type: text/markdown
+License-File: LICENSE-MIT
+License-File: LICENSE-APACHE
+Dynamic: license-file
+
+# pyrmspecial
+
+Python bindings for the `ricemath-special` Rust crate: gamma, beta, error functions and their
+incomplete and inverse forms in f64 and f32. The wheel holds the crate's C library and calls it
+with ctypes (standard library only); there is no runtime dependency.
+
+```python
+import pyrmspecial
+
+pyrmspecial.gamma(5.0)
+```
+
+Licence: MIT OR Apache-2.0. Source: https://github.com/ricemath/ricemath-special-rust

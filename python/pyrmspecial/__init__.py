@@ -9,8 +9,11 @@ from ._errors import SpecialError as SpecialError
 from ._native import LIB as _LIB
 from ._native import LibraryNotFoundError as LibraryNotFoundError
 
-globals().update({name: getattr(_functions, name) for name in _functions.__all__})
-
 __version__: str = _LIB.rm_special_version().decode()
 
-__all__ = [name for name in globals() if not name.startswith("_")] + ["__version__"]
+# The function names come from the table in _functions; __init__.pyi declares every name statically.
+_PUBLIC = [name for name in globals() if not name.startswith("_")]
+globals().update(
+    {name: getattr(_functions, name) for name in _functions.NAMES},
+    __all__=[*_PUBLIC, *_functions.NAMES, "__version__"],
+)

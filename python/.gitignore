@@ -1,4 +1,0 @@
-# Build output of `pip wheel python` (setup.py copies the C library into the build copy only).
-/build/
-/*.egg-info/
-/pyrmspecial/_lib/

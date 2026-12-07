@@ -186,7 +186,7 @@ PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_SPECIAL_LIB="$PWD/target/re
 step "Python: wheel build, install and replay"
 # setuptools and wheel are required at the top (gate-prerequisites.mjs allows no tool skip).
 WHEEL_ROOT=$PWD
-rm -rf target/wheels target/wheel-venv target/wheel-run python/build python/pyrmspecial.egg-info
+rm -rf target/wheels target/wheel-venv target/wheel-run target/python-build python/build python/pyrmspecial.egg-info
 # "./python", not "python": pip reads a bare word as a package name, not a folder.
 python3 -m pip wheel --quiet --no-deps --no-build-isolation --no-index -w target/wheels ./python
 WHEELS=$(find target/wheels -name 'pyrmspecial-0.1.0-py3-none-*.whl')

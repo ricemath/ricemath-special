@@ -68,7 +68,12 @@ class PlatformDistribution(Distribution):
         return True
 
 
+# Build output goes under target/ (ignored by git), not into python/.
+_BUILD = _ROOT / "target" / "python-build"
+_BUILD.mkdir(parents=True, exist_ok=True)
+
 setup(
     distclass=PlatformDistribution,
+    options={"build": {"build_base": str(_BUILD)}, "egg_info": {"egg_base": str(_BUILD)}},
     cmdclass={"build_py": BuildWithLibrary, "bdist_wheel": PlatformWheel},
 )

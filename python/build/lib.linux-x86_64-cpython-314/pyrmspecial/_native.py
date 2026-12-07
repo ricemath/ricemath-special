@@ -1,0 +1,86 @@
+# Copyright (c) 2026 Kevin J. Rice
+"""Load the C library and declare its ABI."""
+
+import ctypes
+import os
+import sys
+from pathlib import Path
+
+
+class LibraryNotFoundError(OSError):
+    """The configured or repository C library could not be found."""
+
+
+class ErrorDetail(ctypes.Structure):
+    """Caller-owned mirror of rm_special_error_detail."""
+
+    _fields_ = (
+        ("code", ctypes.c_int32),
+        ("set", ctypes.c_uint32),
+        ("expected", ctypes.c_uint64),
+        ("found", ctypes.c_uint64),
+        ("index", ctypes.c_uint64),
+        ("expected_value", ctypes.c_double),
+        ("found_value", ctypes.c_double),
+        ("field", ctypes.c_char * 32),
+        ("reason", ctypes.c_char * 128),
+    )
+
+
+_COUNTS = (
+    (1, ("gamma", "ln_gamma", "gamma_sign", "digamma", "trigamma")),
+    (1, ("erf", "erfc", "erfcx", "dawson", "erf_inv", "erfc_inv")),
+    (2, ("beta", "ln_beta", "gamma_ratio", "pochhammer")),
+    (2, ("gamma_p", "gamma_q", "gamma_p_inv", "gamma_q_inv")),
+    (3, ("beta_inc", "beta_inc_inv")),
+)
+
+
+def load() -> ctypes.CDLL:
+    """Find the shared library and register all function prototypes.
+
+    The search order is RICEMATH_SPECIAL_LIB, then ``_lib/`` next to this file
+    (an installed wheel), then the repository's ``target/release/``.
+
+    Raises:
+        LibraryNotFoundError: The selected path does not exist.
+
+    """
+    filename = {
+        "darwin": "libricemath_special_capi.dylib",
+        "win32": "ricemath_special_capi.dll",
+    }.get(sys.platform, "libricemath_special_capi.so")
+    bundled = Path(__file__).resolve().parent / "_lib" / filename
+    fallback = Path(__file__).resolve().parents[2] / "target" / "release" / filename
+    configured = os.environ.get("RICEMATH_SPECIAL_LIB")
+    if configured is not None:
+        selected = Path(configured)
+    elif bundled.is_file():
+        selected = bundled
+    else:
+        selected = fallback
+    if not selected.is_file():
+        message = (
+            f"C library missing: RICEMATH_SPECIAL_LIB={configured!r}; "
+            f"installed={bundled}; default={fallback}"
+        )
+        raise LibraryNotFoundError(message)
+    library = ctypes.CDLL(str(selected))
+    for name, count in ((name, count) for count, names in _COUNTS for name in names):
+        for suffix, scalar in (("", ctypes.c_double), ("_f32", ctypes.c_float)):
+            function = getattr(library, f"rm_special_{name}{suffix}")
+            function.argtypes = [scalar] * count + [
+                ctypes.POINTER(scalar),
+                ctypes.POINTER(ErrorDetail),
+            ]
+            function.restype = ctypes.c_int32
+    library.rm_special_error_kind.argtypes = [ctypes.c_int32]
+    library.rm_special_error_kind.restype = ctypes.c_int32
+    library.rm_special_error_kind_name.argtypes = [ctypes.c_int32]
+    library.rm_special_error_kind_name.restype = ctypes.c_char_p
+    library.rm_special_version.argtypes = []
+    library.rm_special_version.restype = ctypes.c_char_p
+    return library
+
+
+LIB = load()
