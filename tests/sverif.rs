@@ -446,3 +446,78 @@ fn nonfinite_names_and_precedence() {
     named_inputs::<f64>();
     named_inputs::<f32>();
 }
+
+/// D3.8,11–15,20–25: endpoint shortcuts must not hide invalid earlier parameters.
+fn boundary_errors<T: Float>() {
+    let t = T::from_f64;
+    for (name, values, field) in [
+        ("beta", vec![0.0, 1.0], "a"),
+        ("ln_beta", vec![1.0, 0.0], "b"),
+        ("gamma_ratio", vec![0.0, 1.0], "a"),
+        ("pochhammer", vec![0.0, 0.0], "x"),
+        ("ln_pochhammer", vec![0.0, 0.0], "x"),
+        ("beta_inc", vec![0.0, 1.0, 0.0], "a"),
+        ("beta_inc_c", vec![1.0, 0.0, 1.0], "b"),
+        ("beta_inc_inv", vec![0.0, 1.0, 0.0], "a"),
+        ("gamma_p", vec![0.0, 0.0], "a"),
+        ("gamma_q", vec![0.0, 0.0], "a"),
+        ("gamma_p_inv", vec![0.0, 0.0], "a"),
+        ("gamma_q_inv", vec![0.0, 1.0], "a"),
+        ("erf_inv", vec![1.1], "p"),
+        ("erfc_inv", vec![-0.1], "q"),
+        ("normal_quantile", vec![-0.1], "p"),
+        ("normal_quantile_upper", vec![1.1], "q"),
+        ("ln_normal_quantile", vec![0.1], "ln_p"),
+        ("binomial", vec![-1.0, 0.0], "n"),
+        ("ln_binomial", vec![1.0, -1.0], "k"),
+        ("student_t_cdf", vec![0.0, 0.0], "df"),
+        ("f_cdf", vec![0.0, 1.0, 0.0], "d1"),
+        ("f_sf", vec![1.0, 0.0, 0.0], "d2"),
+        ("binomial_cdf", vec![-1.0, 1.5, 0.0], "n"),
+        ("binomial_cdf", vec![0.5, 2.0, 1.0], "k"),
+        ("binomial_cdf", vec![-1.0, 2.0, -0.1], "p"),
+        ("expint_en", vec![1001.0, 0.0], "n"),
+        ("polygamma", vec![65.0, 0.0], "n"),
+        ("polygamma", vec![2.0, -0.5], "x"),
+        ("hurwitz_zeta", vec![1.0, 0.0], "s"),
+        ("hurwitz_zeta", vec![2.0, 0.0], "q"),
+        ("dilog", vec![1.1], "x"),
+    ] {
+        let a: Vec<T> = values.into_iter().map(t).collect();
+        let got = call(name, &a);
+        assert!(matches!(got, Err(Error::InvalidInput { name: n, .. }) if n == field),
+            "{name} {a:?}: {got:?}");
+    }
+    for (name, values) in [
+        ("erf_inv", vec![-1.0]), ("erf_inv", vec![1.0]),
+        ("erfc_inv", vec![0.0]), ("erfc_inv", vec![2.0]),
+        ("gamma_p_inv", vec![2.0, 1.0]), ("gamma_q_inv", vec![2.0, 0.0]),
+        ("normal_quantile", vec![0.0]), ("normal_quantile", vec![1.0]),
+        ("normal_quantile_upper", vec![0.0]), ("normal_quantile_upper", vec![1.0]),
+        ("ln_normal_quantile", vec![0.0]),
+        ("expint_en", vec![0.0, 0.0]), ("expint_en", vec![1.0, 0.0]),
+        ("zeta", vec![1.0]), ("zetac", vec![1.0]),
+    ] {
+        let a: Vec<T> = values.into_iter().map(t).collect();
+        assert!(matches!(call(name, &a), Err(Error::NoValue { .. })), "{name} {a:?}");
+    }
+    for name in ["gamma", "ln_gamma", "gamma_sign", "digamma", "trigamma"] {
+        for x in [0.0, -0.0, -1.0, -2.0, -1024.0] {
+            assert!(matches!(call(name, &[t(x)]), Err(Error::NoValue { .. })), "{name} {x}");
+        }
+    }
+}
+
+#[test]
+fn named_boundaries_and_endpoints() {
+    boundary_errors::<f64>();
+    boundary_errors::<f32>();
+}
+
+/// D3.19: all public error variants need concrete calls, including a term-limit witness.
+#[test]
+fn public_error_witnesses() {
+    assert!(invalid(gamma(f64::NAN)));
+    assert!(matches!(gamma(0.0_f64), Err(Error::NoValue { .. })));
+    assert!(matches!(gamma_p(1e12_f64, 1e12), Err(Error::NoConvergence { .. })));
+}
