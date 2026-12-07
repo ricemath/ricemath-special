@@ -98,7 +98,7 @@ Result key: yes = checked by the named test or command; partial = sampled checks
 | D5.8 | SKIPPED | not checked (F1) |
 | D5.9 | yes | wasm/tests/replay.mjs requires 8,055 rows, 44 functions, both precisions and equal bits; binding_replay_inventory guards these assertions; gate executes Node replay. |
 | D5.10 | SKIPPED | `go_pure_and_c_have_every_function` checks only Erfi in Go (F1) |
-| D5.11 | yes | binding_replay_inventory checks all A23 generic Go declarations; Go per-function replay tests execute in the gate with route bounds. |
+| D5.11 | yes | Go per-function replay tests execute in the gate with route bounds; binding_replay_inventory guards their row, oracle and error assertions. |
 | D5.12 | SKIPPED | not checked (F1) |
 | D5.13 | yes | go/cgo/specialcgo_test.go replays the 21-function table in both precisions, compares core bits and exercises invalidInputs; gate runs it. |
 | D5.14 | SKIPPED | not checked (F1) |
