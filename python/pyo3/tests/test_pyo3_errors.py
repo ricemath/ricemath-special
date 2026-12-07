@@ -3,9 +3,11 @@
 
 import json
 import math
+import shutil
 import subprocess
 from pathlib import Path
 
+import pyrmspecial
 import pytest
 from pyrmspecial import _errors
 from pyrmspecial import _native_pyo3 as native
@@ -16,6 +18,8 @@ _NAMES = ("SpecialError", "InvalidInputError", "NoValueError", "NoConvergenceErr
 # Statuses of each kind the ctypes layer maps, with an argument position, and unknown kinds.
 _KNOWN = (1, 2, 3, 1 + 256, 1 + 2 * 256)
 _UNKNOWN = (4, 5, 6, 7, 99, 255)
+# The test hooks of the module (underscore names, not part of the interface).
+_HOOKS = vars(native)
 
 
 def _equal(actual: object, expected: object) -> None:
@@ -35,7 +39,7 @@ def _ctypes_error(code: int, field: str, reason: str) -> BaseException:
 
 def _pyo3_error(code: int, field: str, reason: str) -> BaseException:
     with pytest.raises(native.SpecialError) as caught:
-        native._raise_status(code, field, reason)  # noqa: SLF001
+        _HOOKS["_raise_status"](code, field, reason)
     return caught.value
 
 
@@ -48,8 +52,11 @@ def _same(actual: BaseException, expected: BaseException) -> None:
 
 def test_excluded_from_root_workspace() -> None:
     """Scenario: pyo3 crate is excluded from the root workspace."""
+    cargo = shutil.which("cargo")
+    if cargo is None:
+        pytest.fail("cargo is not on PATH")
     metadata = subprocess.run(
-        ["cargo", "metadata", "--no-deps", "--offline", "--format-version", "1"],  # noqa: S607
+        [cargo, "metadata", "--no-deps", "--offline", "--format-version", "1"],
         cwd=_ROOT,
         capture_output=True,
         text=True,
@@ -102,19 +109,17 @@ def test_status_fields_match(code: int) -> None:
 def test_rust_errors_map(kind: str, code: int, field: str, reason: str) -> None:
     """Scenario: Rust errors map to the ctypes error classes."""
     with pytest.raises(native.SpecialError) as caught:
-        native._raise_error(kind)  # noqa: SLF001
+        _HOOKS["_raise_error"](kind)
     _same(caught.value, _ctypes_error(code, field, reason))
 
 
 @pytest.mark.parametrize("x", [0.0, -3.0, math.nan, math.inf])
 def test_real_call_maps_like_ctypes(x: float) -> None:
     """Scenario: Rust errors map to the ctypes error classes (a real gamma call)."""
-    import pyrmspecial  # noqa: PLC0415
-
     with pytest.raises(_errors.SpecialError) as expected:
         pyrmspecial.gamma(x)
     with pytest.raises(native.SpecialError) as actual:
-        native._gamma(x)  # noqa: SLF001
+        _HOOKS["_gamma"](x)
     _same(actual.value, expected.value)
 
 

@@ -7,9 +7,6 @@ license = "MIT OR Apache-2.0"
 publish = false
 description = "pyo3 extension module pyrmspecial._native_pyo3 over ricemath-special."
 
-# Not a member of the root workspace (the root Cargo.toml excludes python/pyo3); own Cargo.lock.
-[workspace]
-
 [lib]
 name = "_native_pyo3"
 crate-type = ["cdylib"]
@@ -18,8 +15,11 @@ crate-type = ["cdylib"]
 ricemath-special = { path = "../.." }
 pyo3 = { version = "=0.30.1", features = ["abi3-py311", "extension-module"] }
 
-# Copied from [workspace.lints.*] of the root Cargo.toml.
-[lints.rust]
+# Not a member of the root workspace (the root Cargo.toml excludes python/pyo3); own Cargo.lock.
+# The lint tables are copied from [workspace.lints.*] of the root Cargo.toml.
+[workspace]
+
+[workspace.lints.rust]
 rust_2018_idioms = { level = "deny", priority = -1 }
 missing_docs = "deny"
 missing_debug_implementations = "deny"
@@ -29,7 +29,7 @@ trivial_numeric_casts = "deny"
 unused_qualifications = "deny"
 unsafe_op_in_unsafe_fn = "deny"
 
-[lints.clippy]
+[workspace.lints.clippy]
 all = { level = "deny", priority = -1 }
 pedantic = { level = "deny", priority = -1 }
 many_single_char_names = "allow"
@@ -51,3 +51,6 @@ undocumented_unsafe_blocks = "deny"
 unimplemented = "deny"
 unreachable = "deny"
 unwrap_used = "deny"
+
+[lints]
+workspace = true
