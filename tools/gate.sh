@@ -249,7 +249,9 @@ WHEELS=$(find target/wheels -name 'pyrmspecial-0.1.0-py3-none-*.whl')
 [ "$(printf '%s\n' "$WHEELS" | grep -c .)" = 1 ] || fail "expected exactly one pyrmspecial wheel, found: $WHEELS"
 [ "$(find target/wheels -name '*.whl' | wc -l)" = 1 ] || fail "unexpected extra wheel in target/wheels"
 case "$WHEELS" in *-any.whl) fail "pyrmspecial wheel is pure (-any): $WHEELS" ;; esac
-python3 -m zipfile -l "$WHEELS" | grep -q '^pyrmspecial/_lib/libricemath_special_capi' || fail "wheel has no pyrmspecial/_lib/ C library"
+# List first, then search: "zipfile -l | grep -q" fails under pipefail (BrokenPipeError when grep exits early).
+WHEEL_LIST=$(python3 -m zipfile -l "$WHEELS")
+printf '%s\n' "$WHEEL_LIST" | grep '^pyrmspecial/_lib/libricemath_special_capi' >/dev/null || fail "wheel has no pyrmspecial/_lib/ C library"
 python3 -m venv --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "$WHEELS"
 mkdir -p target/wheel-run
