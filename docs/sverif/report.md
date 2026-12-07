@@ -317,3 +317,15 @@ for suffix in ('', '_f32'):
         assert getattr(s, 'gamma' + suffix)(1) == 1
 print('D5 Python: all core errors, details, precedence and success-after-error passed')
 ```
+
+R2 command results: the Node probe above passed 88 scalar calls plus its metadata,
+error, integer-order, instance-isolation and f32-rounding checks. The Go pure/cgo
+probe and Python probe above passed. A separate `go run` negative probe using
+`Gamma[int](1)` failed with the Float constraint as expected. The 1e12 gamma-P
+witness is NoConvergence in f64 and NoValue (overflow) in f32; both are preserved.
+
+Focused validation: `nice -n 10 cargo test --offline --locked -j 2 --test sverif`
+passed **32 tests, one ignored** (existing finding F2), in 0.04 seconds test time.
+The full gate's first run passed Rust/C/wasm/Python checks but could not write the
+staticcheck cache outside the checkout. Retried with
+`XDG_CACHE_HOME="$PWD/target/cache" nice -n 10 tools/gate.sh`.
