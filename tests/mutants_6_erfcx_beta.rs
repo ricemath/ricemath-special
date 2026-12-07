@@ -106,10 +106,8 @@ fn incomplete_gamma_series_ulps() {
 
 #[test]
 fn zz_probe() {
-    use ricemath_special::erfcx::ln_erfc;
-    println!("PROBE beta {:e} lnb {:e} daw {:e} dawf {:e} le {:e}",
-        beta(1e-300_f64, 170.0).unwrap(), ln_beta(1e-300_f64, 170.0).unwrap(),
-        dawson(6.5_f64).unwrap(), dawson(6.5_f32).unwrap(), ln_erfc(0.5_f64).unwrap());
-    println!("PROBE bits {} {} {} {} {}", beta(1e-300_f64, 170.0).unwrap().to_bits(), ln_beta(1e-300_f64, 170.0).unwrap().to_bits(), dawson(6.5_f64).unwrap().to_bits(), dawson(6.5_f32).unwrap().to_bits(), ln_erfc(0.5_f64).unwrap().to_bits());
-    println!("PROBE b34 {} {}", beta(1e-30_f32, 34.0).unwrap().to_bits(), ln_beta(2.0_f32, 32.0).unwrap().to_bits());
+    println!("PROBE f64 b {} lb {} ref {} {}", beta(1.0_f64, 169.0).unwrap().to_bits(), ln_beta(1.0_f64, 169.0).unwrap().to_bits(), (1.0_f64/169.0).to_bits(), (-(169.0_f64).ln()).to_bits());
+    println!("PROBE f64 lb85 {} lb2 {} b2 {}", ln_beta(85.0_f64, 85.0).unwrap().to_bits(), ln_beta(2.0_f64, 168.0).unwrap().to_bits(), beta(2.0_f64,168.0).unwrap().to_bits());
+    println!("PROBE f32 b {} lb {} ref {} {}", beta(1.0_f32, 33.0).unwrap().to_bits(), ln_beta(1.0_f32, 33.0).unwrap().to_bits(), (1.0_f32/33.0).to_bits(), (-(33.0_f32).ln()).to_bits());
+    println!("PROBE f32 lb17 {} b17 {} b2 {} ref2 {}", ln_beta(17.0_f32, 17.0).unwrap().to_bits(), beta(17.0_f32,17.0).unwrap().to_bits(), beta(2.0_f32,32.0).unwrap().to_bits(), ((1.0_f64/(32.0*33.0)) as f32).to_bits());
 }
