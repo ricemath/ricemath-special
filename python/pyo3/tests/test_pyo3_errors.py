@@ -2,10 +2,8 @@
 """Given pyrmspecial._native_pyo3, verify its exception classes against the ctypes layer."""
 
 import importlib
-import json
 import math
-import shutil
-import subprocess
+import tomllib
 from pathlib import Path
 
 import pyrmspecial
@@ -55,22 +53,13 @@ def _same(actual: BaseException, expected: BaseException) -> None:
 
 def test_excluded_from_root_workspace() -> None:
     """Scenario: pyo3 crate is excluded from the root workspace."""
-    cargo = shutil.which("cargo")
-    if cargo is None:
-        pytest.fail("cargo is not on PATH")
-    metadata = subprocess.run(
-        [cargo, "metadata", "--no-deps", "--offline", "--format-version", "1"],
-        cwd=_ROOT,
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-    data = json.loads(metadata.stdout)
-    manifests = [package["manifest_path"] for package in data["packages"]]
-    if not manifests:
-        pytest.fail("cargo metadata lists no package")
-    _equal([path for path in manifests if "/python/pyo3/" in path], [])
-    _equal(data["workspace_root"], str(_ROOT))
+    workspace = tomllib.loads((_ROOT / "Cargo.toml").read_text())["workspace"]
+    members = workspace.get("members", [])
+    if not members:
+        pytest.fail("the root workspace lists no member")
+    _equal([member for member in members if member.startswith("python")], [])
+    _equal("python/pyo3" in workspace.get("exclude", []), expected=True)
+    _equal((_ROOT / "python/pyo3/Cargo.toml").is_file(), expected=True)
 
 
 def test_compiled_module_imports() -> None:

@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Given the package with and without pyrmspecial._native_pyo3, verify the backend choice.
 
@@ -50,22 +51,23 @@ def test_installed_wheel_uses_the_pyo3_module() -> None:
 
 def test_fallback_to_the_ctypes_layer() -> None:
     """Given _native_pyo3 is not importable, when pyrmspecial is imported, then ctypes is used."""
-    script = (
-        "import sys\n"
-        "sys.modules['pyrmspecial._native_pyo3'] = None\n"
-        "import pyrmspecial\n"
-        "from pyrmspecial import _errors, _functions\n"
-        "assert vars(pyrmspecial)['_BACKEND_NAME'] == 'ctypes'\n"
-        "assert vars(pyrmspecial)['_NATIVE_PYO3'] is None\n"
-        "missing = [n for n in pyrmspecial.__all__ if not hasattr(pyrmspecial, n)]\n"
-        "assert not missing, missing\n"
-        "assert all(getattr(pyrmspecial, n) is getattr(_functions, n) for n in _functions.NAMES)\n"
-        "assert pyrmspecial.SpecialError is _errors.SpecialError\n"
-        "assert pyrmspecial.gamma(5.0) == 24.0\n"
-    )
     environment = dict(os.environ, PYTHONPATH=str(Path(special.__file__).resolve().parents[1]))
     result = subprocess.run(
-        [sys.executable, "-c", script],
+        [
+            sys.executable,
+            "-c",
+            "import sys\n"
+            "sys.modules['pyrmspecial._native_pyo3'] = None\n"
+            "import pyrmspecial\n"
+            "from pyrmspecial import _errors, _functions\n"
+            "assert vars(pyrmspecial)['_BACKEND_NAME'] == 'ctypes'\n"
+            "assert vars(pyrmspecial)['_NATIVE_PYO3'] is None\n"
+            "missing = [n for n in pyrmspecial.__all__ if not hasattr(pyrmspecial, n)]\n"
+            "assert not missing, missing\n"
+            "assert all(getattr(pyrmspecial, n) is getattr(_functions, n) for n in _functions.NAMES)\n"
+            "assert pyrmspecial.SpecialError is _errors.SpecialError\n"
+            "assert pyrmspecial.gamma(5.0) == 24.0\n",
+        ],
         capture_output=True,
         text=True,
         check=False,
