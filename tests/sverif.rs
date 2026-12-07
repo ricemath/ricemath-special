@@ -557,7 +557,7 @@ fn adjacent_sweeps_are_fresh() {
                     .collect()
             })
             .collect();
-        assert!(rows.len() >= 6, "{name}: {} rows", rows.len());
+        assert!(rows.len() >= 20, "{name}: {} rows", rows.len());
         let unique: std::collections::HashSet<_> = rows.iter().collect();
         assert_eq!(unique.len(), rows.len(), "{name}: repeated row");
         for r in rows {

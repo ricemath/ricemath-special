@@ -371,6 +371,8 @@ def adjacent_rows(gen: types.ModuleType, seen: set, upstream: str, rows: list[st
     plan = [(ADJ, (1,)), (ADJ_MORE, (1, 2, 3)), (ADJ, (2, 3))]
     for table, steps in plan:
       for name, centers in table.items():
+        if steps != (1,) and name not in gen.BY_NAME:
+            continue  # later functions keep their 3 to 6 row cap
         k = fixture_k(name)
         for center in centers:
             for a in neighbors(center, steps):
