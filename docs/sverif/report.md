@@ -100,7 +100,7 @@ Result key: yes = checked by the named test or command; partial = sampled checks
 | D5.10 | yes | `go_pure_and_c_have_every_function` now checks all 44 generic Go declarations, not just Erfi; gate compiles both precisions through per-family replay tests and cgo B21 function table. |
 | D5.11 | yes | Go per-function replay tests execute in the gate with route bounds; binding_replay_inventory guards their row, oracle and error assertions. |
 | D5.12 | yes | Gate Go TestVersionAndModule, TestErrors and per-family input tests: version, Float constraints, errors.Is/As and named invalid inputs; R2 Go probes additionally exercise NoConvergence and reject integer type arguments. |
-| D5.13 | yes | go/cgo/specialcgo_test.go replays the 21-function table in both precisions, compares core bits and exercises invalidInputs; gate runs it. |
+| D5.13 | yes | go/cgo/specialcgo_test.go::TestAgreement replays the 21-function table in both precisions against route bounds and the Go port, records bit-equality counts and exercises invalidInputs concurrently; it does not require universal Go/Rust bit identity. |
 | D5.14 | yes | Gate cgo TestAgreement exercises typed InvalidInput/NoValue paths and concurrent calls; statusError reviewed for all three variants; R2 Go probe checks NoConvergence witness and sentinel meanings through cgo. |
 | D5.15 | yes | python/tests/test_replay.py::test_fixture_rows_replay and test_every_function_covered require bits/errors and all B21 functions/types; gate runs them. |
 | D5.16 | yes | Gate Python test_errors, test_missing_library, test_failing_calls_keep_their_own_details; R2 Python probe checks all three concrete exceptions under SpecialError and code/position/name/reason from a real NoConvergence call. |
