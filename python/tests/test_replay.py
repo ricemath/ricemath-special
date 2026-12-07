@@ -2,11 +2,13 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Replay every Rust fixture result through the public Python functions."""
 
+import importlib
 import os
 import struct
 from collections import Counter
 from collections.abc import Callable
 from pathlib import Path
+from types import ModuleType
 from typing import NamedTuple
 
 import pyrmspecial as special
@@ -14,9 +16,7 @@ import pytest
 
 _FUNCTION_COUNT = 21
 
-FUNCTIONS: dict[str, tuple[Callable[..., float], Callable[..., float]]] = {
-    name: (getattr(special, name), getattr(special, name + "_f32"))
-    for name in (
+_NAMES = (
         "gamma",
         "ln_gamma",
         "gamma_sign",
@@ -37,9 +37,30 @@ FUNCTIONS: dict[str, tuple[Callable[..., float], Callable[..., float]]] = {
         "gamma_p_inv",
         "gamma_q_inv",
         "beta_inc",
-        "beta_inc_inv",
-    )
+    "beta_inc_inv",
+)
+FUNCTIONS: dict[str, tuple[Callable[..., float], Callable[..., float]]] = {
+    name: (getattr(special, name), getattr(special, name + "_f32")) for name in _NAMES
 }
+
+
+def backend(name: str) -> ModuleType:
+    """Return the module with the functions and error classes of one backend.
+
+    "ctypes" is the ctypes layer; "pyo3" is pyrmspecial._native_pyo3, which is skipped when it is
+    not importable unless RICEMATH_SPECIAL_REQUIRE_PYO3=1 (the gate's wheel step) makes it a failure.
+    """
+    if name == "ctypes":
+        merged = ModuleType("ctypes_backend")
+        for part in ("_errors", "_functions"):
+            vars(merged).update(vars(importlib.import_module("pyrmspecial." + part)))
+        return merged
+    try:
+        return importlib.import_module("pyrmspecial._native_pyo3")
+    except ImportError as error:
+        if os.environ.get("RICEMATH_SPECIAL_REQUIRE_PYO3") == "1":
+            pytest.fail(f"pyrmspecial._native_pyo3 is required: {error}")
+        pytest.skip("pyrmspecial._native_pyo3 is not importable")
 
 
 class FixtureRow(NamedTuple):
