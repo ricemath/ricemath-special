@@ -501,6 +501,75 @@ fn report_has_no_unexplained_numerical_skips() {
     }
 }
 
+/// F3: the adjacent-representable sweeps. Each function of the partial rows of D3.4 to D3.20,
+/// D4.6 and D4.7 has fresh rows next to its poles, roots and switch values, none in tests/fixtures/.
+#[test]
+fn adjacent_sweeps_are_fresh() {
+    let data = include_str!("sverif/generated/fresh_points.tsv");
+    let fixtures: std::collections::HashSet<(String, Vec<u32>)> = [
+        include_str!("fixtures/values.tsv"),
+        include_str!("fixtures/values_f32.tsv"),
+    ]
+    .iter()
+    .flat_map(|t| t.lines())
+    .filter(|l| !l.starts_with('#') && !l.starts_with("function"))
+    .map(|l| {
+        let c: Vec<&str> = l.split('\t').collect();
+        let bits = c[1..4]
+            .iter()
+            .filter(|v| **v != "-")
+            .map(|v| <f32 as Float>::from_f64(num(v)).to_bits())
+            .collect();
+        (c[0].to_string(), bits)
+    })
+    .collect();
+    let names = [
+        "gamma",
+        "ln_gamma",
+        "gamma_sign",
+        "digamma",
+        "trigamma",
+        "beta",
+        "ln_beta",
+        "gamma_ratio",
+        "pochhammer",
+        "erf",
+        "erfc",
+        "erfcx",
+        "dawson",
+        "erf_inv",
+        "erfc_inv",
+        "gamma_p",
+        "gamma_q",
+        "gamma_p_inv",
+        "gamma_q_inv",
+        "beta_inc",
+        "beta_inc_inv",
+    ];
+    for name in names {
+        let rows: Vec<Vec<u32>> = data
+            .lines()
+            .filter(|l| l.starts_with(&format!("{name}\t")))
+            .map(|l| {
+                l.split('\t').collect::<Vec<_>>()[1..4]
+                    .iter()
+                    .filter(|v| **v != "-")
+                    .map(|v| <f32 as Float>::from_f64(num(v)).to_bits())
+                    .collect()
+            })
+            .collect();
+        assert!(rows.len() >= 6, "{name}: {} rows", rows.len());
+        let unique: std::collections::HashSet<_> = rows.iter().collect();
+        assert_eq!(unique.len(), rows.len(), "{name}: repeated row");
+        for r in rows {
+            assert!(
+                !fixtures.contains(&(name.to_string(), r)),
+                "{name}: in fixtures"
+            );
+        }
+    }
+}
+
 /// Given the D6/D7 report, each checked statement names evidence or a missing tool.
 #[test]
 fn documentation_and_validation_have_no_unexplained_skips() {

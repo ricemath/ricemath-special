@@ -95,6 +95,49 @@ R.update({
 })
 
 
+# Adjacent sweeps (F3): centers at poles, roots, overflow and method-switch values of D3.4-D3.20,
+# D4.6 and D4.7. Each center gives the next f32 below and above it, one argument at a time.
+# A center is only a place to look; every value still comes from the oracle.
+ADJ = {
+    "gamma": [(-1,), (-2,), (-5,), (1,), (2,), (35.0,)],
+    "ln_gamma": [(1,), (2,), (-3,), (3,)],
+    "gamma_sign": [(-1,), (-4,)],
+    "digamma": [(-1,), (-3,), (1.4616321449683623,), (1,)],
+    "trigamma": [(-1,), (-3,), (1,)],
+    "beta": [(16, 16), (18, 18), (1, 1)],
+    "ln_beta": [(16, 16), (18, 18), (100, 1000)],
+    "gamma_ratio": [(30, 30), (1, 1)],
+    "pochhammer": [(30, 3), (1, 1)],
+    "erf": [(0.5,), (1,), (6,), (-0.5,)],
+    "erfc": [(0.5,), (1,), (9,), (-0.5,), (-4,)],
+    "erfcx": [(0.5,), (1,), (-1,), (-4,), (-5,), (-6,), (25,)],
+    "dawson": [(0.5,), (1,), (5,), (-1,), (-5,)],
+    "erf_inv": [(0.5,), (-0.5,), (0.9,)],
+    "erfc_inv": [(0.5,), (1,), (1.5,), (0.1,)],
+    "gamma_p": [(20, 20), (100, 100), (1, 1)],
+    "gamma_q": [(20, 20), (100, 100), (1, 1)],
+    "gamma_p_inv": [(20, 0.5), (100, 0.5), (1, 0.5)],
+    "gamma_q_inv": [(20, 0.5), (100, 0.5), (1, 0.5)],
+    "beta_inc": [(20, 20, 0.5), (100, 100, 0.5), (1, 1, 0.5)],
+    "beta_inc_inv": [(20, 20, 0.5), (1, 1, 0.5), (2, 3, 0.75)],
+    "normal_cdf": [(0.5,)],
+    "normal_quantile": [(0.5,)],
+}
+
+
+def neighbors(center: tuple) -> list[tuple]:
+    """Return the next f32 below and above each argument of a center, one at a time."""
+    out = []
+    for i, v in enumerate(center):
+        base = f32(v)
+        bits = struct.unpack("i", struct.pack("f", base))[0]
+        for sign in (-1, 1):
+            step = 1 if (base > 0) == (sign > 0) else -1
+            n = struct.unpack("f", struct.pack("i", bits + step))[0]
+            out.append((*[f32(c) for c in center[:i]], n, *[f32(c) for c in center[i+1:]]))
+    return out
+
+
 def extra_value(mp: types.ModuleType, name: str, a: tuple) -> SupportsAbs:
     """Evaluate the later spec definitions independently at arbitrary precision."""
     x = a[0]
@@ -296,6 +339,20 @@ def reference(gen: types.ModuleType, name: str, a: tuple[float, ...],
                       f"{float(sc32):.17g}", str(k), x])
 
 
+def adjacent_rows(gen: types.ModuleType, seen: set, upstream: str, rows: list[str]) -> None:
+    """Append the adjacent-representable sweep rows that are not yet known."""
+    for name, centers in ADJ.items():
+        k = fixture_k(name)
+        for center in centers:
+            for a in neighbors(center):
+                if (name, *a) in seen:
+                    continue
+                row = reference(gen, name, a, k, upstream)
+                if row is not None:
+                    rows.append(row)
+                    seen.add((name, *a))
+
+
 def main() -> None:
     """Write fresh probes using only the independent repository oracle."""
     ap = argparse.ArgumentParser()
@@ -326,6 +383,7 @@ def main() -> None:
                 if name not in gen.BY_NAME:
                     msg = f"no usable probe for {name}: {reg}"
                     raise RuntimeError(msg)
+    adjacent_rows(gen, seen, upstream, rows)
     out = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
     head = [
         (f"# generator: tools/sverif/fresh_points.py {args.date} "
