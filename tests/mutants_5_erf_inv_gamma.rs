@@ -22,7 +22,10 @@ fn ratio_across_the_direct_limit() {
     let got = gamma_ratio(172.0_f64, 173.0).unwrap();
     assert!(rel(got, 1.0 / 172.0) <= 8.0 * f64::EPSILON, "{got}");
     let got = gamma_ratio(36.0_f32, 34.0).unwrap();
-    assert!(((got - 35.0 * 34.0) / (35.0 * 34.0)).abs() <= 8.0 * f32::EPSILON, "{got}");
+    assert!(
+        ((got - 35.0 * 34.0) / (35.0 * 34.0)).abs() <= 8.0 * f32::EPSILON,
+        "{got}"
+    );
 }
 
 // Given a small and a large argument below the direct limit, when the ratio is computed, then it
