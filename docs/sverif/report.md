@@ -149,4 +149,13 @@ Post-check repair: Pyright and Ruff pass for the generator; the code diff adds 3
 - Upstream route X is unavailable for new probes; the column remains `-`. Existing independent route X fixture checks still run.
 - `cargo public-api` is not installed; generic dispatch and binding declarations are checked directly.
 
-SVERIF: B 2026-12-06 74247fe
+
+## Recheck 1
+
+Command: `cargo test --offline --test sverif -- --include-ignored` ran 30 tests: 29 passed, 1 failed.
+F2 stays open (grade B): `binomial_invalid_n_names_n` still fails, so its `#[ignore]` stays. The code is not changed in this row.
+F3 stays open (grade B): the adjacent-representable sweeps in the partial rows of D3 and D4 have no new proof.
+F4 (environment) is not rechecked here; it needs a box where Wine can create its server directory.
+Statements still SKIPPED (D1.9 to D1.16, D5.3 to D5.17 listed rows, D6.1 to D6.5, D7.1 to D7.7): no new check was done in this row, so they stay SKIPPED and open.
+
+SVERIF: B 2026-12-06 d1714f0
