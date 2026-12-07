@@ -3,11 +3,7 @@
 Base: 74247fe. Date: 2026-12-06. Statements: `docs/sverif/dod.md`.
 Evidence: `tests/sverif.rs` and `tests/sverif/generated/fresh_points.tsv` (159 rows across all 44 functions; each A23 function has 3–4 fresh points; route O, mpmath 1.4.1, upstream none).
 
-<<<<<<< HEAD
-Result key: yes = checked by the named test or command; partial = checks cover only part of the statement (F3/F8); finding = an observed discrepancy or retained failing proof; SKIPPED = outside this fix or a missing tool. Evidence below names tests in tests/sverif.rs unless another file is given.
-=======
-Result key: yes = checked by the named test or command; partial = sampled checks pass but the full statement is not proved (F3); finding = a retained failing proof; SKIPPED = outside this fix or a missing tool (D1/D5 require a missing-tool reason). Evidence below names tests in tests/sverif.rs unless another file is given.
->>>>>>> origin/dev-001
+Result key: yes = checked by the named test or command; partial = checks cover only part of the statement (F3/F8); finding = an observed discrepancy or retained failing proof; SKIPPED = outside this fix or a missing tool (D1/D5 require a missing-tool reason). Evidence below names tests in tests/sverif.rs unless another file is given.
 
 | ID | Result | Evidence |
 |---|---|---|
@@ -107,9 +103,8 @@ Result key: yes = checked by the named test or command; partial = sampled checks
 | D5.13 | yes | go/cgo/specialcgo_test.go::TestAgreement replays the 21-function table in both precisions against route bounds and the Go port, records bit-equality counts and exercises invalidInputs concurrently; it does not require universal Go/Rust bit identity. |
 | D5.14 | yes | Gate cgo TestAgreement exercises typed InvalidInput/NoValue paths and concurrent calls; statusError reviewed for all three variants; R2 Go probe checks NoConvergence witness and sentinel meanings through cgo. |
 | D5.15 | yes | python/tests/test_replay.py::test_fixture_rows_replay and test_every_function_covered require bits/errors and all B21 functions/types; gate runs them. |
-<<<<<<< HEAD
-| D5.16 | SKIPPED | not checked (F1) |
-| D5.17 | SKIPPED | not checked (F1) |
+| D5.16 | yes | Gate Python test_errors, test_missing_library, test_failing_calls_keep_their_own_details; R2 Python probe checks all three concrete exceptions under SpecialError and code/position/name/reason from a real NoConvergence call. |
+| D5.17 | partial | C sentinel/thread replay, cgo concurrent TestAgreement, Python thread replay, Go endpoint-precedence tests, R2 wasm instance/error/rounding checks and all f32 fixture replay run. Complete per-binding endpoint-pair and wasm worker-thread sweeps remain unproved; no claim of exhaustive coverage. |
 | D6.1 | finding F5 | Public Rust doc/spec inventory and `python3 -I tools/lint/check_fn_docs.py`; required sections pass, but units, citations and f32 rules are incomplete per item (F5). |
 | D6.2 | finding F5 | PLAN.md C1/C4 and generic Rust method bodies use T with from_f64 constants; `generic_computation_uses_the_callers_type` checks rounding witnesses in both types. No published-f64-formula classification is documented (F5). |
 | D6.3 | finding F6 | `cargo test --offline --locked -j 2 --doc --workspace` and gate binding example commands; numeric examples exist, but Float, VERSION and binding support items are not all mapped (F6). |
@@ -125,27 +120,7 @@ Result key: yes = checked by the named test or command; partial = sampled checks
 
 ## Findings
 
-F1 (grade B, narrowed): A23 fresh-point coverage is now present, and D2–D4 have explicit evidence or residual findings below. D1 checks outside these fixes remain as previously recorded; D6/D7 were checked in the recheck below.
-=======
-| D5.16 | yes | Gate Python test_errors, test_missing_library, test_failing_calls_keep_their_own_details; R2 Python probe checks all three concrete exceptions under SpecialError and code/position/name/reason from a real NoConvergence call. |
-| D5.17 | partial | C sentinel/thread replay, cgo concurrent TestAgreement, Python thread replay, Go endpoint-precedence tests, R2 wasm instance/error/rounding checks and all f32 fixture replay run. Complete per-binding endpoint-pair and wasm worker-thread sweeps remain unproved; no claim of exhaustive coverage. |
-| D6.1 | SKIPPED | not checked (F1) |
-| D6.2 | SKIPPED | not checked (F1) |
-| D6.3 | SKIPPED | not checked (F1) |
-| D6.4 | SKIPPED | not checked (F1) |
-| D6.5 | SKIPPED | not checked (F1) |
-| D7.1 | SKIPPED | not checked (F1) |
-| D7.2 | SKIPPED | not checked (F1) |
-| D7.3 | SKIPPED | not checked (F1) |
-| D7.4 | SKIPPED | not checked (F1) |
-| D7.5 | SKIPPED | not checked (F1) |
-| D7.6 | SKIPPED | not checked (F1) |
-| D7.7 | SKIPPED | not checked (F1) |
-
-## Findings
-
-F1 (grade B, narrowed): A23 fresh-point coverage is now present, and D2–D4 have explicit evidence or residual findings below. D6/D7 checks outside this fix remain as previously recorded; D1/D5 are rechecked below.
->>>>>>> origin/dev-001
+F1 (grade B, narrowed): A23 fresh-point coverage is now present, and D2–D4 have explicit evidence or residual findings below. D1/D5 are rechecked in the R2 recheck below; D6/D7 were checked in the D6/D7 recheck below.
 
 F2 (grade B): `binomial(-1.0_f64, 0.0)` returns `InvalidInput { name: "k", ... }`; D3.3/D3.21 expect the first invalid finite argument `n`. `binomial_invalid_n_names_n` retains the failing proof, ignored with this finding identifier. No production change is permitted by this tests-only task.
 
