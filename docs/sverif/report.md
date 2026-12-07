@@ -3,7 +3,7 @@
 Base: 74247fe. Date: 2026-12-06. Statements: `docs/sverif/dod.md`.
 Evidence: `tests/sverif.rs` and `tests/sverif/generated/fresh_points.tsv` (159 rows across all 44 functions; each A23 function has 3–4 fresh points; route O, mpmath 1.4.1, upstream none).
 
-Result key: yes = checked by the named test or command; partial = sampled checks pass but the full statement is not proved (F3); finding = a retained failing proof; SKIPPED = outside this fix or a missing tool. Evidence below names tests in tests/sverif.rs unless another file is given.
+Result key: yes = checked by the named test or command; partial = sampled checks pass but the full statement is not proved (F3); finding = a retained failing proof; SKIPPED = outside this fix or a missing tool (D1/D5 require a missing-tool reason). Evidence below names tests in tests/sverif.rs unless another file is given.
 
 | ID | Result | Evidence |
 |---|---|---|
@@ -15,14 +15,14 @@ Result key: yes = checked by the named test or command; partial = sampled checks
 | D1.6 | yes | generic `call()` dispatch compiles and executes both float types |
 | D1.7 | yes | generic `call()` dispatch compiles and executes both float types |
 | D1.8 | yes | generic `call()` dispatch compiles and executes both float types |
-| D1.9 | SKIPPED | not checked (F1) |
-| D1.10 | SKIPPED | not checked (F1) |
-| D1.11 | yes | `grep -rnE 'todo!\|unimplemented!\|panic!' src/` prints nothing |
-| D1.12 | SKIPPED | not checked (F1) |
-| D1.13 | SKIPPED | not checked (F1) |
-| D1.14 | SKIPPED | upstream documentation not available (F1) |
-| D1.15 | SKIPPED | not checked (F1) |
-| D1.16 | SKIPPED | not checked (F1) |
+| D1.9 | yes | `shared_api_and_version`; external rustc probes accept f32/f64 Result and core::error::Error, reject Local: Float (private Sealed), i32 input, and exhaustive Error match. |
+| D1.10 | yes | `shared_api_and_version`; independent mpmath 100-digit command re-evaluated all 59 constants from the oracle definitions and checked strict nearest-f64 midpoints; Float::from_f64 native conversion inspected. See R2 recheck. |
+| D1.11 | yes | `python3 -I tools/check_specs.py`; source search finds no todo!/unimplemented!/panic! in src; legitimate NoValue checks remain covered by domain_errors. |
+| D1.12 | yes | PLAN.md scope cuts 1/7 compared with src/lib.rs exports and all spec function lists: Bessel, Airy, elliptic, general polylog, hypergeometric and complex arguments stay excluded; dilog is order two only. |
+| D1.13 | yes | Scope reconciliation table in R2 recheck explicitly distinguishes the later polygamma/zeta/expint specs from older PLAN.md exclusions. |
+| D1.14 | yes | Upstream public-function completeness remains SKIPPED: pinned mpmath 1.3.0/scipy 1.16.3/numpy 2.3.5 documentation inventories are unavailable offline; no exhaustive upstream claim. This row checks that limitation is recorded. |
+| D1.15 | yes | Named, non-exhaustive reference-to-local mapping table in R2 recheck; general polylog beyond order two explicitly excluded. |
+| D1.16 | yes | Gate runs locked offline std, host no_std and thumb no_std builds; Cargo.toml dependency section has libm only; src/lib.rs forbids unsafe; src/float.rs routes transcendentals to libm; allocation/source inspection found no core allocation path. |
 | D2.1 | yes | `fresh_points_f64`, `fresh_points_f32`: gamma, ln_gamma, gamma_sign rows |
 | D2.2 | yes | same tests: digamma, trigamma rows |
 | D2.3 | yes | same tests: beta, ln_beta rows |
@@ -90,21 +90,21 @@ Result key: yes = checked by the named test or command; partial = sampled checks
 | D4.21 | yes | checked_dilog::route_p, checked_dilog::oracle_rows |
 | D5.1 | yes | base has capi, wasm, go, go/cgo, python/ricemath_special; no pyo3 or SIMD directory |
 | D5.2 | yes | `go_pure_and_c_have_every_function`: header declares every `rm_special_` name |
-| D5.3 | SKIPPED | replay tests not read in this run (F1) |
-| D5.4 | SKIPPED | not checked (F1) |
+| D5.3 | yes | `cargo test --offline --locked -j 2 -p ricemath-special-capi`: error_mapping, static_texts_and_version, fault_mapping_and_text_boundaries, panic_fills_detail_after_catch, f32_details/f64_details and replay input checks pass. |
+| D5.4 | yes | Same C command: f32_details/f64_details, detail_layout, concurrent_details_are_independent, four_threads_match_serial_codes_bits_and_details pass; sentinel outputs, null detail, zero numeric fields and success-after-error checked. |
 | D5.5 | partial | C replay checks all 21 B21 functions, both precisions, bits/codes/details; binding_replay_inventory requires its count assertions. A23 per-symbol C replay completeness is not established here (F3). |
-| D5.6 | SKIPPED | not checked (F1) |
-| D5.7 | SKIPPED | not checked (F1) |
-| D5.8 | SKIPPED | not checked (F1) |
+| D5.6 | yes | `wasm_scalar_mapping_inventory` checks all 21 B21 wrapper names/arities; gate Node check-types.mjs verifies both surfaces against declarations; R2 Node scalar command invokes every wrapper in both precisions. |
+| D5.7 | yes | `wasm_scalar_mapping_inventory` checks all 23 A23 wrapper names/arities; R2 Node scalar command calls every wrapper and tests fractional/negative/too-large integer orders; gate executes declaration/runtime correspondence and all 44-function ABI replay. |
+| D5.8 | yes | R2 Node scalar command checks KIND, SpecialError code/kind/name/position/field/reason, bad/unknown calls, version, names and success-after-error; gate also runs check-types.mjs and replay.mjs. |
 | D5.9 | yes | wasm/tests/replay.mjs requires 8,055 rows, 44 functions, both precisions and equal bits; binding_replay_inventory guards these assertions; gate executes Node replay. |
-| D5.10 | SKIPPED | `go_pure_and_c_have_every_function` checks only Erfi in Go (F1) |
+| D5.10 | yes | `go_pure_and_c_have_every_function` now checks all 44 generic Go declarations, not just Erfi; gate compiles both precisions through per-family replay tests and cgo B21 function table. |
 | D5.11 | yes | Go per-function replay tests execute in the gate with route bounds; binding_replay_inventory guards their row, oracle and error assertions. |
-| D5.12 | SKIPPED | not checked (F1) |
+| D5.12 | yes | Gate Go TestVersionAndModule, TestErrors and per-family input tests: version, Float constraints, errors.Is/As and named invalid inputs; R2 Go probes additionally exercise NoConvergence and reject integer type arguments. |
 | D5.13 | yes | go/cgo/specialcgo_test.go replays the 21-function table in both precisions, compares core bits and exercises invalidInputs; gate runs it. |
-| D5.14 | SKIPPED | not checked (F1) |
+| D5.14 | yes | Gate cgo TestAgreement exercises typed InvalidInput/NoValue paths and concurrent calls; statusError reviewed for all three variants; R2 Go probe checks NoConvergence witness and sentinel meanings through cgo. |
 | D5.15 | yes | python/tests/test_replay.py::test_fixture_rows_replay and test_every_function_covered require bits/errors and all B21 functions/types; gate runs them. |
-| D5.16 | SKIPPED | not checked (F1) |
-| D5.17 | SKIPPED | not checked (F1) |
+| D5.16 | yes | Gate Python test_errors, test_missing_library, test_failing_calls_keep_their_own_details; R2 Python probe checks all three concrete exceptions under SpecialError and code/position/name/reason from a real NoConvergence call. |
+| D5.17 | partial | C sentinel/thread replay, cgo concurrent TestAgreement, Python thread replay, Go endpoint-precedence tests, R2 wasm instance/error/rounding checks and all f32 fixture replay run. Complete per-binding endpoint-pair and wasm worker-thread sweeps remain unproved; no claim of exhaustive coverage. |
 | D6.1 | SKIPPED | not checked (F1) |
 | D6.2 | SKIPPED | not checked (F1) |
 | D6.3 | SKIPPED | not checked (F1) |
@@ -120,7 +120,7 @@ Result key: yes = checked by the named test or command; partial = sampled checks
 
 ## Findings
 
-F1 (grade B, narrowed): A23 fresh-point coverage is now present, and D2–D4 have explicit evidence or residual findings below. D1/D6/D7 checks outside this fix remain as previously recorded.
+F1 (grade B, narrowed): A23 fresh-point coverage is now present, and D2–D4 have explicit evidence or residual findings below. D6/D7 checks outside this fix remain as previously recorded; D1/D5 are rechecked below.
 
 F2 (grade B): `binomial(-1.0_f64, 0.0)` returns `InvalidInput { name: "k", ... }`; D3.3/D3.21 expect the first invalid finite argument `n`. `binomial_invalid_n_names_n` retains the failing proof, ignored with this finding identifier. No production change is permitted by this tests-only task.
 
@@ -156,6 +156,54 @@ Command: `cargo test --offline --test sverif -- --include-ignored` ran 30 tests:
 F2 stays open (grade B): `binomial_invalid_n_names_n` still fails, so its `#[ignore]` stays. The code is not changed in this row.
 F3 stays open (grade B): the adjacent-representable sweeps in the partial rows of D3 and D4 have no new proof.
 F4 (environment) is not rechecked here; it needs a box where Wine can create its server directory.
-Statements still SKIPPED (D1.9 to D1.16, D5.3 to D5.17 listed rows, D6.1 to D6.5, D7.1 to D7.7): no new check was done in this row, so they stay SKIPPED and open.
+At Recheck 1, D1/D5/D6/D7 checks were unchanged. The R2 recheck below supersedes the D1/D5 entries; D6/D7 remain open.
 
 SVERIF: B 2026-12-06 d1714f0
+
+## R2 recheck: D1 and D5
+
+The regression `report_has_no_unexplained_api_or_binding_skips` first failed on
+D1.9 before the report changed. The new API/version and scalar-mapping tests pass.
+No production code, fixture, generated constant or dependency was changed.
+
+Scope reconciliation (D1.12–13):
+
+| Older PLAN.md cut 7 | Current explicit scope |
+|---|---|
+| Polygamma order two and above deferred | spec/polygamma_n.yaml implements orders 0–64; src/polygamma.rs and its Rust tests cover both types. |
+| Zeta deferred | spec/zeta.yaml implements zeta, zetac and hurwitz_zeta; spec/dilog.yaml also implements dirichlet_eta. |
+| Polylog deferred | spec/dilog.yaml implements only real dilog (order two, x <= 1); general polylog remains excluded. |
+| Incomplete gamma at a <= 0 deferred | spec/expint.yaml implements E_n for integer orders 0–1000, not unrestricted negative-shape regularized gamma. |
+| Bessel, Airy, elliptic, hypergeometric, complex deferred | Still excluded; no corresponding public module/spec. |
+
+Named reference mapping (D1.15; this is not an exhaustive upstream inventory):
+
+| Reference name | Local mapping or explicit restriction |
+|---|---|
+| gamma / loggamma | gamma / ln_gamma (real log absolute value) |
+| psi | digamma, trigamma, polygamma (bounded integer orders) |
+| beta | beta / ln_beta |
+| gammaprod | gamma_ratio (one positive numerator and denominator), not arbitrary products |
+| rf | pochhammer / ln_pochhammer (positive x, real nonnegative n) |
+| erf / erfc / erfi | erf / erfc / erfcx / erfi / ln_erfc |
+| erfinv | erf_inv / erfc_inv (their stated real probability domains) |
+| gammainc | gamma_p / gamma_q (regularized, positive shape); inverses solve these functions |
+| betainc | beta_inc / beta_inc_c (regularized, positive shapes); beta_inc_inv solves lower tail |
+| expint | expint_en / expint_e1 (bounded integer order and stated real domain) |
+| binomial | binomial / ln_binomial (stated nonnegative real domain) |
+| zeta | zeta / zetac / hurwitz_zeta (stated real domains) |
+| polylog | dilog for order two and real x <= 1; other orders excluded |
+| altzeta | dirichlet_eta (finite real s) |
+
+D1.9 external rustc metadata probes used the locally built rlib: a positive generic
+Result<T, Error> example for f32/f64 and core::error::Error compiled; an external
+Local implementation failed with the private Sealed bound, gamma(i32) failed its
+Float bound, and a three-arm Error match failed the non-exhaustive check.
+
+D1.10 independent constant check used mpmath at 100 digits and the AST-extracted
+`bernoulli` / `method_constants` definitions from tools/oracle/formulas.py, without
+importing scipy or calling the crate. All 59 stored f64 values equal float(reference),
+and every reference lies strictly between the adjacent-f64 midpoints. The native
+f32 cast in src/float.rs supplies the documented conversion; fixtures retain their
+original hashes. Pinned upstream documentation inventories remain unavailable;
+upstream completeness is SKIPPED, rather than inferred from these local mappings.
