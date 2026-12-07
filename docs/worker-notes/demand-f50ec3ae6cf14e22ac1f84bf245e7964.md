@@ -7,3 +7,4 @@ Updated all 12 D6/D7 rows with evidence or explicit findings; historical D7.6 di
 Focused sverif passed 34 tests with the existing F2 proof ignored; all five new tests pass and the complete focused run took 1.41 seconds. The gate prerequisite and fixture/spec/doc-section checks passed.
 Gate caught an explicit narrowing cast in the new rounding witness; replaced it with Float::from_f64. All 42 workspace doctests passed; added execution of the four inline distribution examples that rustdoc does not run.
 Final focused suite passes 35 tests with one existing F2 ignore in 1.23 seconds. Six new tests are complete; waiting for the restarted gate, with no production, fixture or plan changes.
+Confirmed all 12 D6/D7 rows have results and evidence, with zero remaining SKIPPED rows. The restarted gate has reached workspace Clippy; no further code changes are planned.
