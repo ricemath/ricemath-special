@@ -474,7 +474,6 @@ fn boundary_errors<T: Float>() {
 
 /// F2: a finite invalid n must retain its own argument name.
 #[test]
-#[ignore = "F2: binomial reports k for a finite invalid n; production fix outside tests-only scope"]
 fn binomial_invalid_n_names_n() {
     assert!(matches!(
         gamma_ratio::binomial(-1.0_f64, 0.0),
