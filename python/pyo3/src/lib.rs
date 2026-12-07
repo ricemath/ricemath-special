@@ -192,6 +192,102 @@ fn py_gamma(py: Python<'_>, x: f64) -> PyResult<f64> {
     ricemath_special::gamma::gamma(x).map_err(|e| to_pyerr(py, &e, &["x"]))
 }
 
+/// Runs one core call with the GIL released and maps its outcome as `capi/` does.
+///
+/// A panic becomes the C `panic` status with the reason of `call` in `capi/src/lib.rs`, and a
+/// core error becomes the class of its C status; `inputs` are the argument names in order.
+fn run<T: Send>(
+    py: Python<'_>,
+    inputs: &[&str],
+    f: impl FnOnce() -> Result<T, Error> + Send,
+) -> PyResult<T> {
+    let outcome = py.detach(|| std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)));
+    match outcome {
+        Ok(Ok(value)) => Ok(value),
+        Ok(Err(e)) => Err(to_pyerr(py, &e, inputs)),
+        Err(_) => Err(status_error(
+            py,
+            PANIC,
+            "",
+            "the library had an internal error",
+        )),
+    }
+}
+
+/// C status kind of a caught panic (`capi/src/lib.rs`).
+const PANIC: i32 = 5;
+
+/// Defines the f64 and f32 forms of one function of the ctypes table in
+/// `python/pyrmspecial/_functions.py`, with the same Python names and parameter names.
+macro_rules! function {
+    ($name:ident, $name_f32:ident, $core:path, $($arg:ident),+) => {
+        #[doc = concat!("Call the Rust function `", stringify!($name), "` in f64.")]
+        #[pyfunction]
+        #[pyo3(signature = ($($arg),+))]
+        fn $name(py: Python<'_>, $($arg: f64),+) -> PyResult<f64> {
+            run(py, &[$(stringify!($arg)),+], move || $core($($arg),+))
+        }
+
+        #[doc = concat!("Call the Rust function `", stringify!($name), "` in f32.")]
+        #[pyfunction]
+        #[pyo3(signature = ($($arg),+))]
+        fn $name_f32(py: Python<'_>, $($arg: f32),+) -> PyResult<f32> {
+            run(py, &[$(stringify!($arg)),+], move || $core($($arg),+))
+        }
+    };
+}
+
+/// The public functions, grouped by the source module of the core crate.
+mod functions {
+    use super::{PyResult, Python, pyfunction, run};
+
+    // gamma, ln_gamma, digamma
+    function!(gamma, gamma_f32, ricemath_special::gamma, x);
+    function!(ln_gamma, ln_gamma_f32, ricemath_special::ln_gamma, x);
+    function!(gamma_sign, gamma_sign_f32, ricemath_special::gamma_sign, x);
+    function!(digamma, digamma_f32, ricemath_special::digamma, x);
+    function!(trigamma, trigamma_f32, ricemath_special::trigamma, x);
+    // erf, erfcx, erf_inv
+    function!(erf, erf_f32, ricemath_special::erf, x);
+    function!(erfc, erfc_f32, ricemath_special::erfc, x);
+    function!(erfcx, erfcx_f32, ricemath_special::erfcx, x);
+    function!(dawson, dawson_f32, ricemath_special::dawson, x);
+    function!(erf_inv, erf_inv_f32, ricemath_special::erf_inv, p);
+    function!(erfc_inv, erfc_inv_f32, ricemath_special::erfc_inv, q);
+    // beta, gamma_ratio
+    function!(beta, beta_f32, ricemath_special::beta, a, b);
+    function!(ln_beta, ln_beta_f32, ricemath_special::ln_beta, a, b);
+    function!(gamma_ratio, gamma_ratio_f32, ricemath_special::gamma_ratio, a, b);
+    function!(pochhammer, pochhammer_f32, ricemath_special::pochhammer, x, n);
+    // incomplete gamma
+    function!(gamma_p, gamma_p_f32, ricemath_special::gamma_p, a, x);
+    function!(gamma_q, gamma_q_f32, ricemath_special::gamma_q, a, x);
+    function!(gamma_p_inv, gamma_p_inv_f32, ricemath_special::gamma_p_inv, a, p);
+    function!(gamma_q_inv, gamma_q_inv_f32, ricemath_special::gamma_q_inv, a, q);
+    // incomplete beta
+    function!(beta_inc, beta_inc_f32, ricemath_special::beta_inc, a, b, x);
+    function!(beta_inc_inv, beta_inc_inv_f32, ricemath_special::beta_inc_inv, a, b, p);
+
+    /// Adds every function to the module, in the order of the ctypes table.
+    pub(super) fn add(module: &pyo3::Bound<'_, pyo3::types::PyModule>) -> PyResult<()> {
+        use pyo3::types::PyModuleMethods;
+        macro_rules! add {
+            ($($f:ident),+) => {
+                $(module.add_function(pyo3::wrap_pyfunction!($f, module)?)?;)+
+            };
+        }
+        add!(
+            gamma, gamma_f32, ln_gamma, ln_gamma_f32, gamma_sign, gamma_sign_f32, digamma,
+            digamma_f32, trigamma, trigamma_f32, erf, erf_f32, erfc, erfc_f32, erfcx, erfcx_f32,
+            dawson, dawson_f32, erf_inv, erf_inv_f32, erfc_inv, erfc_inv_f32, beta, beta_f32,
+            ln_beta, ln_beta_f32, gamma_ratio, gamma_ratio_f32, pochhammer, pochhammer_f32,
+            gamma_p, gamma_p_f32, gamma_q, gamma_q_f32, gamma_p_inv, gamma_p_inv_f32, gamma_q_inv,
+            gamma_q_inv_f32, beta_inc, beta_inc_f32, beta_inc_inv, beta_inc_inv_f32
+        );
+        Ok(())
+    }
+}
+
 /// The module `pyrmspecial._native_pyo3`.
 #[pymodule(name = "_native_pyo3")]
 fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
@@ -204,5 +300,6 @@ fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(py_raise_status, module)?)?;
     module.add_function(wrap_pyfunction!(py_raise_error, module)?)?;
     module.add_function(wrap_pyfunction!(py_gamma, module)?)?;
+    functions::add(module)?;
     Ok(())
 }

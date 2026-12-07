@@ -1,0 +1,7 @@
+# Worker notes: SPECIAL-PYTHON-PYO3-PYRMSPECIAL-2
+
+Plan: add the 21 ctypes functions (f64 and f32 forms, 42 names) to python/pyo3/src/lib.rs with a macro,
+same parameter names (text signature), GIL released with py.detach, panics caught as in capi, errors via
+to_pyerr. Tests: plain pytest in python/pyo3/tests/test_pyo3_functions.py (the project has pytest, no
+pytest-bdd). The ctypes layer has no slice function, so the slice scenarios check that no slice function exists.
+- started: read lib.rs, _functions.py, capi macros.
