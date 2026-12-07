@@ -329,6 +329,21 @@ fn go_pure_and_c_have_every_function() {
 }
 
 #[test]
+fn readme_states_scope_and_f32_rule() {
+    let readme = std::fs::read_to_string("README.md").expect("README.md");
+    assert!(
+        readme.contains("`incomplete_beta::beta_inc_c(a, b, x)`"),
+        "beta_inc_c item"
+    );
+    assert!(
+        readme.contains("`ln_erfc(+infinity)` returns `NoValue`"),
+        "ln_erfc case"
+    );
+    assert!(readme.contains("dimensionless"), "units");
+    assert!(readme.contains("computes in `f32` arithmetic"), "f32 rule");
+}
+
+#[test]
 fn binding_replay_inventory() {
     for (path, assertions) in [
         (
