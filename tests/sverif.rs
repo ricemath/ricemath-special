@@ -124,63 +124,6 @@ fn invalid<T: Float>(r: Result<T, Error>) -> bool {
     matches!(r, Err(Error::InvalidInput { .. }))
 }
 
-/// D4 edges: NaN and infinite arguments are `InvalidInput` for every function, both types.
-fn non_finite<T: Float>() {
-    for bad in [
-        T::from_f64(f64::NAN),
-        T::from_f64(f64::INFINITY),
-        T::from_f64(f64::NEG_INFINITY),
-    ] {
-        let one = T::from_f64(1.5);
-        let half = T::from_f64(0.5);
-        for name in [
-            "gamma",
-            "ln_gamma",
-            "gamma_sign",
-            "digamma",
-            "trigamma",
-            "erf",
-            "erfc",
-            "erfcx",
-            "dawson",
-            "erf_inv",
-            "erfc_inv",
-        ] {
-            assert!(invalid(call::<T>(name, &[bad])), "{name}({bad:?})");
-        }
-        for name in [
-            "beta",
-            "ln_beta",
-            "gamma_ratio",
-            "pochhammer",
-            "gamma_p",
-            "gamma_q",
-            "gamma_p_inv",
-            "gamma_q_inv",
-        ] {
-            assert!(
-                invalid(call::<T>(name, &[bad, half])),
-                "{name}({bad:?}, 0.5)"
-            );
-            assert!(
-                invalid(call::<T>(name, &[one, bad])),
-                "{name}(1.5, {bad:?})"
-            );
-        }
-        for name in ["beta_inc", "beta_inc_inv"] {
-            assert!(invalid(call::<T>(name, &[bad, one, half])));
-            assert!(invalid(call::<T>(name, &[one, bad, half])));
-            assert!(invalid(call::<T>(name, &[one, one, bad])));
-        }
-    }
-}
-
-#[test]
-fn non_finite_is_invalid_input() {
-    non_finite::<f64>();
-    non_finite::<f32>();
-}
-
 /// D4 domain: out of range probabilities and non-positive shapes are `InvalidInput`.
 #[test]
 fn domain_errors() {
@@ -281,26 +224,23 @@ const EXTRA: [(&str, &str); 23] = [
 #[test]
 fn later_points_are_fresh_and_complete() {
     let data = include_str!("sverif/generated/fresh_points.tsv");
-    let keys = |text: &str, f32_type: bool| -> std::collections::HashSet<String> {
-        text.lines()
-            .filter(|l| !l.starts_with('#') && !l.starts_with("function"))
-            .map(|l| {
-                l.split('\t')
-                    .take(4)
-                    .enumerate()
-                    .map(|(i, v)| {
-                        if i == 0 || v == "-" {
-                            v.to_owned()
-                        } else if f32_type {
-                            format!("{:?}", <f32 as Float>::from_f64(num(v)))
-                        } else {
-                            format!("{:?}", num(v))
-                        }
-                    })
-                    .collect::<Vec<_>>()
-                    .join("\t")
+    let key = |line: &str, narrow: bool| {
+        let mut cols = line.split('\t');
+        let name = cols.next().unwrap();
+        let inputs: Vec<_> = cols
+            .take(3)
+            .map(|v| {
+                (v != "-").then(|| {
+                    let x = num(v);
+                    if narrow {
+                        f64::from(<f32 as Float>::from_f64(x))
+                    } else {
+                        x
+                    }
+                })
             })
-            .collect()
+            .collect();
+        format!("{name}:{inputs:?}")
     };
     let fixtures = concat!(
         include_str!("fixtures/values.tsv"),
@@ -313,14 +253,16 @@ fn later_points_are_fresh_and_complete() {
             .filter(|l| l.starts_with(&format!("{name}\t")))
             .collect();
         assert!((3..=6).contains(&rows.len()), "{name}: {} rows", rows.len());
-        let text = rows.join("\n");
         for f32_type in [false, true] {
-            let fresh = keys(&text, f32_type);
+            let fresh: std::collections::HashSet<_> =
+                rows.iter().map(|l| key(l, f32_type)).collect();
+            let existing: std::collections::HashSet<_> = fixtures
+                .lines()
+                .filter(|l| l.starts_with(&format!("{name}\t")))
+                .map(|l| key(l, f32_type))
+                .collect();
             assert_eq!(fresh.len(), rows.len(), "duplicate {name} input");
-            assert!(
-                fresh.is_disjoint(&keys(fixtures, f32_type)),
-                "existing fixture for {name}"
-            );
+            assert!(fresh.is_disjoint(&existing), "existing fixture for {name}");
         }
     }
 }
@@ -367,9 +309,8 @@ fn binding_replay_inventory() {
             "test_every_function_covered|result bits|_FUNCTION_COUNT",
         ),
     ] {
-        let source = read(path);
         for assertion in assertions.split('|') {
-            assert!(source.contains(assertion), "{path}: {assertion}");
+            assert!(read(path).contains(assertion), "{path}: {assertion}");
         }
     }
 }
@@ -417,7 +358,7 @@ fn arguments(name: &str) -> (&'static [f64], &'static [&'static str]) {
 }
 
 /// D3.1–3: Given nonfinite arguments, validation names each position and the first failure.
-fn named_inputs<T: Float>() {
+fn non_finite<T: Float>() {
     let names: std::collections::BTreeSet<_> = include_str!("sverif/generated/fresh_points.tsv")
         .lines()
         .filter(|line| !line.starts_with('#') && !line.starts_with("function"))
@@ -452,8 +393,8 @@ fn named_inputs<T: Float>() {
 
 #[test]
 fn nonfinite_names_and_precedence() {
-    named_inputs::<f64>();
-    named_inputs::<f32>();
+    non_finite::<f64>();
+    non_finite::<f32>();
 }
 
 /// D3.8,11–15,20–25: endpoint shortcuts must not hide invalid earlier parameters.
