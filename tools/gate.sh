@@ -97,10 +97,7 @@ FIXED = (
 )
 FOLDERS = ("src/", "tests/", "examples/")
 # Paths outside the fixed list that a test or the build reads (the include key of Cargo.toml).
-EXTRA = (
-    "docs/validation-report.json", "docs/metadata.toml", "docs/guide/",
-    "docs/sverif/report.md", "docs/sverif/dod.md", "spec/",
-)
+EXTRA = ()
 REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
 LIMIT = 5_000_000
 
