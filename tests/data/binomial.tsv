@@ -90,14 +90,14 @@ binomial	nan	0	InvalidInput:n	-	-	-	-
 binomial	inf	0	InvalidInput:n	-	-	-	-
 binomial	1	nan	InvalidInput:k	-	-	-	-
 binomial	1	inf	InvalidInput:k	-	-	-	-
-binomial	-1	0	InvalidInput:k	-	-	-	-
+binomial	-1	0	InvalidInput:n	-	-	-	-
 binomial	3	4	InvalidInput:k	-	-	-	-
 binomial	3	-1	InvalidInput:k	-	-	-	-
 ln_binomial	nan	0	InvalidInput:n	-	-	-	-
 ln_binomial	inf	0	InvalidInput:n	-	-	-	-
 ln_binomial	1	nan	InvalidInput:k	-	-	-	-
 ln_binomial	1	inf	InvalidInput:k	-	-	-	-
-ln_binomial	-1	0	InvalidInput:k	-	-	-	-
+ln_binomial	-1	0	InvalidInput:n	-	-	-	-
 ln_binomial	3	4	InvalidInput:k	-	-	-	-
 ln_binomial	3	-1	InvalidInput:k	-	-	-	-
 ln_pochhammer	nan	0	InvalidInput:x	-	-	-	-
