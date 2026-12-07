@@ -1,5 +1,4 @@
 # Copyright (c) 2026 Kevin J. Rice
-# ruff: noqa: INP001 - pytest test module in python/tests/, like the other files there
 """Given the package with and without pyrmspecial._native_pyo3, verify the backend choice.
 
 Plain pytest (this project has no pytest-bdd). Each test names its Given / When / Then criterion.
@@ -65,7 +64,7 @@ def test_fallback_to_the_ctypes_layer() -> None:
         "assert pyrmspecial.gamma(5.0) == 24.0\n"
     )
     environment = dict(os.environ, PYTHONPATH=str(Path(special.__file__).resolve().parents[1]))
-    result = subprocess.run(  # noqa: S603 - fixed script, this interpreter
+    result = subprocess.run(
         [sys.executable, "-c", script],
         capture_output=True,
         text=True,
