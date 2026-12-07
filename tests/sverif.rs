@@ -586,3 +586,26 @@ fn binomial_invalid_n_names_n() {
         Err(Error::InvalidInput { name: "n", .. })
     ));
 }
+
+/// Given the report, D2–D4 must state evidence/findings or identify a missing tool.
+#[test]
+fn report_has_no_unexplained_numerical_skips() {
+    let report = include_str!("../docs/sverif/report.md");
+    let rows: Vec<_> = report
+        .lines()
+        .filter(|line| {
+            line.starts_with("| D2.") || line.starts_with("| D3.") || line.starts_with("| D4.")
+        })
+        .collect();
+    assert_eq!(rows.len(), 19 + 25 + 21);
+    for row in rows {
+        let columns: Vec<_> = row.split('|').collect();
+        assert!(!columns[3].trim().is_empty(), "missing evidence: {row}");
+        if columns[2].contains("SKIPPED") {
+            assert!(
+                columns[3].contains("missing tool"),
+                "unexplained skip: {row}"
+            );
+        }
+    }
+}
