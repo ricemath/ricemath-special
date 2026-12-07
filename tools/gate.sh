@@ -23,7 +23,7 @@ require_target() {
   esac
 }
 
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint maturin mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
+for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
 for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
@@ -239,7 +239,9 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-special-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_SPECIAL_LIB="$PWD/target/release/libricemath_special_capi.so" RICEMATH_SPECIAL_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 step "Python: maturin wheel (pyo3 module and ctypes layer) build, install, import and replay"
-# maturin is a required tool at the top (gate-prerequisites.mjs allows no tool skip).
+# maturin is required here, not in the tool list at the top: that list is the fixed set of
+# gate-prerequisites.mjs. A missing maturin fails the gate; it is never a skip.
+command -v maturin >/dev/null 2>&1 || fail "required tool maturin is not installed (wheel step)"
 WHEEL_ROOT=$PWD
 rm -rf target/wheels target/wheel-venv target/wheel-run python/pyrmspecial/_lib
 # The wheel holds the C library of capi/ for the ctypes layer; python/.gitignore ignores this copy.

@@ -5,3 +5,4 @@ Why: task SPECIAL-PYTHON-PYO3-PYRMSPECIAL-3; plain pytest tests (project already
 - maturin wheel builds (cp311-abi3, holds pyo3 module + ctypes layer + C lib); gate step rewritten; next: replay pyo3 param + test_pyo3_wheel.py
 - replay parametrized (package/ctypes/pyo3), test_pyo3_wheel.py written, wheels.yml on maturin-action; next: docs + run tests/ruff
 - source-tree tests run; next: full wheel-step check in fresh venv, then gate
+- gate run1: prerequisites test broke on maturin in tool list; moved maturin check into wheel step; rerun gate
