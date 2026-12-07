@@ -37,6 +37,14 @@ def _equal(actual: object, expected: object) -> None:
         pytest.fail(f"{actual!r} != {expected!r}")
 
 
+def _parameters(function: object) -> list[tuple[str, str, object]]:
+    """Return name, kind and default of each parameter; compiled functions carry no annotations."""
+    return [
+        (parameter.name, parameter.kind.name, parameter.default)
+        for parameter in inspect.signature(function).parameters.values()  # type: ignore[arg-type]
+    ]
+
+
 def test_installed_wheel_uses_the_pyo3_module() -> None:
     """Given the installed wheel, when pyrmspecial is imported, then _native_pyo3 is in use."""
     native = backend("pyo3")
@@ -84,10 +92,7 @@ def test_public_api_and_stubs_match() -> None:
     """Given both backends, when names are compared, then names, signatures and errors match."""
     native = backend("pyo3")
     for name in _functions.NAMES:
-        _equal(
-            (name, str(inspect.signature(getattr(native, name)))),
-            (name, str(inspect.signature(getattr(_functions, name)))),
-        )
+        _equal((name, _parameters(getattr(native, name))), (name, _parameters(getattr(_functions, name))))
     for name in _ERROR_NAMES:
         ours, theirs = getattr(native, name), getattr(_errors, name)
         _equal([base.__name__ for base in ours.__mro__], [base.__name__ for base in theirs.__mro__])
