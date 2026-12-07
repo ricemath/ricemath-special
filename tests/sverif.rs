@@ -500,6 +500,168 @@ fn report_has_no_unexplained_numerical_skips() {
     }
 }
 
+/// Given the D6/D7 report, each checked statement names evidence or a missing tool.
+#[test]
+fn documentation_and_validation_have_no_unexplained_skips() {
+    let report = include_str!("../docs/sverif/report.md");
+    let rows: Vec<_> = report
+        .lines()
+        .filter(|line| line.starts_with("| D6.") || line.starts_with("| D7."))
+        .collect();
+    assert_eq!(rows.len(), 12);
+    for row in rows {
+        let columns: Vec<_> = row.split('|').map(str::trim).collect();
+        assert!(!columns[3].is_empty(), "missing evidence: {row}");
+        assert!(
+            !columns[2].contains("SKIPPED") || columns[3].contains("missing tool"),
+            "unexplained skip: {row}"
+        );
+    }
+}
+
+/// Given the fixed checklist, its IDs, inputs and executable checks stay well formed.
+#[test]
+fn verification_checklist_structure() {
+    let text = include_str!("../docs/sverif/dod.md");
+    let first = text.lines().next().unwrap();
+    assert!(first.contains("2026-12-06, base "));
+    assert!(text.lines().count() < 400);
+    let mut ids = std::collections::BTreeSet::new();
+    let mut groups = [0; 7];
+    for row in text.lines().filter(|line| line.starts_with("| D")) {
+        let c: Vec<_> = row.split('|').map(str::trim).collect();
+        assert_eq!(c.len(), 6, "{row}");
+        let (group, number) = c[1].strip_prefix('D').unwrap().split_once('.').unwrap();
+        let group: usize = group.parse().unwrap();
+        let number: usize = number.parse().unwrap();
+        assert!((1..=7).contains(&group) && number > 0, "{row}");
+        assert!(ids.insert(c[1]), "duplicate {}", c[1]);
+        groups[group - 1] += 1;
+        assert!(
+            c[2].starts_with("Given ") && c[2].contains("then "),
+            "{row}"
+        );
+        assert!(!c[3].is_empty() && !c[4].is_empty(), "{row}");
+    }
+    assert!((40..=150).contains(&ids.len()));
+    assert!(groups.into_iter().all(|count| count > 0));
+}
+
+/// Given inverse and tail replays, gross numerical, sign and error mutations must fail.
+#[test]
+fn inverse_and_tail_replay_rejects_broken_results() {
+    fn check<T: Float>() {
+        for name in [
+            "erfc",
+            "erfcx",
+            "gamma_q",
+            "erf_inv",
+            "erfc_inv",
+            "gamma_p_inv",
+            "gamma_q_inv",
+            "beta_inc_inv",
+        ] {
+            for mutation in 0..4 {
+                let caught = std::panic::catch_unwind(|| {
+                    common::replay::<T, _>(name, |a| {
+                        let result = call::<T>(name, a);
+                        match mutation {
+                            0 => result.map(|_| T::ZERO),
+                            1 => result.map(|v| -v),
+                            2 => result.map(|_| T::NAN),
+                            _ => result.map_err(|error| match error {
+                                Error::InvalidInput { .. } => Error::InvalidInput {
+                                    name: "wrong_argument",
+                                    reason: "verification mutation",
+                                },
+                                other => other,
+                            }),
+                        }
+                    });
+                });
+                assert!(caught.is_err(), "{name}: mutation {mutation} accepted");
+            }
+        }
+    }
+    check::<f64>();
+    check::<f32>();
+}
+
+/// Given spec citation records, no absent locator or unsupported read claim is concealed.
+#[test]
+fn citation_records_keep_unread_sources_explicit() {
+    let mut count = 0;
+    for entry in std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/spec")).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_none_or(|ext| ext != "yaml") {
+            continue;
+        }
+        let text = std::fs::read_to_string(&path).unwrap();
+        let citations = text
+            .split_once("citations:\n")
+            .unwrap()
+            .1
+            .split_once("validation:\n")
+            .unwrap()
+            .0;
+        for record in citations.split("  - source:").skip(1) {
+            assert!(
+                !record.lines().next().unwrap().trim().is_empty(),
+                "{path:?}"
+            );
+            let field = |key: &str| {
+                record
+                    .lines()
+                    .find_map(|line| line.trim().strip_prefix(key))
+                    .unwrap_or_else(|| panic!("{path:?}: missing {key}"))
+                    .trim()
+                    .trim_matches('"')
+            };
+            assert_eq!(field("read:"), "none", "{path:?}");
+            assert!(
+                matches!(
+                    field("locator:"),
+                    "missing" | "route X values only; source not read"
+                ),
+                "{path:?}"
+            );
+            count += 1;
+        }
+    }
+    assert!(count >= 21);
+}
+
+/// Given generic algorithms, f32 results must not all be f64 results rounded at the end.
+#[test]
+fn generic_computation_uses_the_callers_type() {
+    for name in ["gamma", "erf", "erfc", "dawson"] {
+        let differences = [0.125_f32, 0.75, 1.25, 2.5, 4.5, 8.25]
+            .into_iter()
+            .filter(|&x| {
+                let single = call::<f32>(name, &[x]).unwrap();
+                let double = <f32 as Float>::from_f64(call::<f64>(name, &[f64::from(x)]).unwrap());
+                single.to_bits() != double.to_bits()
+            })
+            .count();
+        assert!(differences > 0, "{name}: no caller-type rounding witness");
+    }
+}
+
+/// Given inline distribution examples omitted by rustdoc, execute their stated outcomes.
+#[test]
+fn inline_distribution_documentation_examples() {
+    fn examples<T: Float>() {
+        use ricemath_special::incomplete_beta::{binomial_cdf, f_cdf, f_sf, student_t_cdf};
+        let t = T::from_f64;
+        assert_eq!(student_t_cdf(t(2.0), T::ZERO).unwrap(), T::HALF);
+        assert_eq!(f_cdf(t(2.0), t(3.0), T::ZERO).unwrap(), T::ZERO);
+        assert_eq!(f_sf(t(2.0), t(3.0), T::ZERO).unwrap(), T::ONE);
+        assert_eq!(binomial_cdf(t(10.0), t(10.0), T::HALF).unwrap(), T::ONE);
+    }
+    examples::<f64>();
+    examples::<f32>();
+}
+
 /// Given D1/D5 report rows, when checked, then skips name the missing tool.
 #[test]
 fn report_has_no_unexplained_api_or_binding_skips() {

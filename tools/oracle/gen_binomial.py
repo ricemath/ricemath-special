@@ -86,7 +86,7 @@ def table(t: type, date: str) -> str:
     factors = {f: str(2 ** math.ceil(math.log2(max(16, 4 * e)))) for f, e in worst.items()}
     rows = [[*r, factors[r[0]] if r[3] == "-" else "-"] for r in rows]
     errors = [(math.nan, 0, "n"), (math.inf, 0, "n"), (1, math.nan, "k"),
-              (1, math.inf, "k"), (-1, 0, "k"), (3, 4, "k"), (3, -1, "k")]
+              (1, math.inf, "k"), (-1, 0, "n"), (3, 4, "k"), (3, -1, "k")]
     for function in ("binomial", "ln_binomial"):
         rows.extend([function, repr(a), repr(b), f"InvalidInput:{e}", "-", "-", "-", "-"]
                     for a, b, e in errors)
