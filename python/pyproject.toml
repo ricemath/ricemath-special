@@ -9,7 +9,7 @@ build-backend = "maturin"
 [project]
 name = "pyrmathspecial"
 version = "0.1.0"
-description = "Gamma, beta and error special functions in f64 and f32 over the ricemath-special C library."
+description = "Gamma, beta and error functions with their incomplete and inverse forms in f64 and f32 for Python."
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
@@ -29,7 +29,10 @@ classifiers = [
 ]
 
 [project.urls]
-Repository = "https://github.com/ricemath/ricemath-special-rust"
+Homepage = "https://github.com/ricemath/ricemath-special"
+Documentation = "https://github.com/ricemath/ricemath-special/blob/main/docs/python.md"
+Repository = "https://github.com/ricemath/ricemath-special"
+Issues = "https://github.com/ricemath/ricemath-special/issues"
 
 [tool.maturin]
 bindings = "pyo3"
