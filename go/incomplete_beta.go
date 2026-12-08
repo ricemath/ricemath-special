@@ -19,11 +19,11 @@ func BetaIncC[T Float](a, b, x T) (T, error) {
 }
 
 func betaIncParts[T Float](a, b, x T) (value T, swapped bool, err error) {
-	if err = checkPairPositive(a, b); err != nil {
-		return 0, false, err
+	if checkErr := checkPairPositive(a, b); checkErr != nil {
+		return 0, false, checkErr
 	}
-	if err = checkRange("x", x, 0, 1); err != nil {
-		return 0, false, err
+	if checkErr := checkRange("x", x, 0, 1); checkErr != nil {
+		return 0, false, checkErr
 	}
 	if x == 0 {
 		return 0, false, nil
@@ -108,14 +108,14 @@ func FSf[T Float](d1, d2, x T) (T, error) {
 }
 
 func fCoordinate[T Float](d1, d2, x T) (a, b, y T, ok bool, err error) {
-	if err = checkPositive("d1", d1); err != nil {
-		return 0, 0, 0, false, err
+	if checkErr := checkPositive("d1", d1); checkErr != nil {
+		return 0, 0, 0, false, checkErr
 	}
-	if err = checkPositive("d2", d2); err != nil {
-		return 0, 0, 0, false, err
+	if checkErr := checkPositive("d2", d2); checkErr != nil {
+		return 0, 0, 0, false, checkErr
 	}
-	if err = checkNonNegative("x", x); err != nil {
-		return 0, 0, 0, false, err
+	if checkErr := checkNonNegative("x", x); checkErr != nil {
+		return 0, 0, 0, false, checkErr
 	}
 	var r T
 	if x <= 1 {

@@ -76,14 +76,14 @@ func GammaP[T Float](a, x T) (T, error) { return gammaTail(a, x, true) }
 func GammaQ[T Float](a, x T) (T, error) { return gammaTail(a, x, false) }
 
 func gammaPQ[T Float](a, x T) (p, q T, err error) {
-	if err = checkPositive("a", a); err != nil {
-		return 0, 0, err
+	if checkErr := checkPositive("a", a); checkErr != nil {
+		return 0, 0, checkErr
 	}
-	if err = checkNonNegative("x", x); err != nil {
-		return 0, 0, err
+	if checkErr := checkNonNegative("x", x); checkErr != nil {
+		return 0, 0, checkErr
 	}
-	if err = check("x", copysign(T(1), x) >= 0, rNonneg); err != nil {
-		return 0, 0, err
+	if checkErr := check("x", copysign(T(1), x) >= 0, rNonneg); checkErr != nil {
+		return 0, 0, checkErr
 	}
 	if x == 0 {
 		return 0, 1, nil

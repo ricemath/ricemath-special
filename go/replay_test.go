@@ -39,9 +39,9 @@ func closeTo[T Float](a, b T, k float64) bool {
 	return within(math.Abs(float64(a)-float64(b)), k*eps[T]()*math.Abs(float64(b)))
 }
 
-func finish(t reporter, file string, failed failures) {
-	if len(failed) != 0 {
-		t.Errorf("failed rows: %s: %d\n%s", file, len(failed), strings.Join(failed, "\n"))
+func finish(t reporter, file string, failures failures) {
+	if len(failures) != 0 {
+		t.Errorf("failed rows: %s: %d\n%s", file, len(failures), strings.Join(failures, "\n"))
 	}
 }
 
@@ -82,7 +82,7 @@ func replay[T Float](t reporter, name string, f func([]T) (T, error)) report {
 	if err != nil {
 		panic(err)
 	}
-	r, failures := report{}, failures{}
+	r, failed := report{}, failures{}
 	last := make(map[string][2]float64)
 	for _, row := range table.Rows {
 		if row[table.Col("function")] != name {
@@ -94,34 +94,34 @@ func replay[T Float](t reporter, name string, f func([]T) (T, error)) report {
 		got, err := f(args[T](table, row))
 		if want := col("error"); want != "-" {
 			r.errorRows++
-			failures.check(expectedError(want, err), "%s: expected %s, got %g, %v", at, want, got, err)
+			failed.check(expectedError(want, err), "%s: expected %s, got %g, %v", at, want, got, err)
 			continue
 		}
 		if err != nil {
-			failures = append(failures, fmt.Sprintf("%s: unexpected error %v", at, err))
+			failed = append(failed, fmt.Sprintf("%s: unexpected error %v", at, err))
 			continue
 		}
 		y := float64(got)
 		o, unit := num(col("o")), eps[T]()*num(col("scale"))
 		bound := num(col("k")) * unit
 		r.worst = fmax(r.worst, choose(unit > 0, math.Abs(y-o)/unit, 0))
-		failures.check(within(math.Abs(y-o), bound), "%s: route O: got %g, oracle %g, bound %g", at, y, o, bound)
+		failed.check(within(math.Abs(y-o), bound), "%s: route O: got %g, oracle %g, bound %g", at, y, o, bound)
 		if x, ok := opt(col("x")); ok {
 			r.xRows++
-			failures.check(within(math.Abs(y-x), bound+math.Abs(x-o)), "%s: route X", at)
+			failed.check(within(math.Abs(y-x), bound+math.Abs(x-o)), "%s: route X", at)
 		}
 		if direction := col("mono"); direction != "-" {
 			if previous, ok := last[col("group")]; ok {
 				r.monoSteps++
 				step := choose(direction == "up", y-previous[0], previous[0]-y)
-				failures.check(within(-step, 2*math.Max(bound, previous[1])), "%s: route P: not %s", at, direction)
+				failed.check(within(-step, 2*math.Max(bound, previous[1])), "%s: route P: not %s", at, direction)
 			}
 			last[col("group")] = [2]float64{y, bound}
 		}
 
 	}
-	failures.check(r.rows > 0, "no rows of %s", name)
-	finish(t, file, failures)
+	failed.check(r.rows > 0, "no rows of %s", name)
+	finish(t, file, failed)
 	return r
 }
 
