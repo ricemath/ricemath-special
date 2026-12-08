@@ -58,8 +58,8 @@ All inputs and outputs are dimensionless.
 Convert physical quantities to dimensionless arguments before you call a function.
 Each function returns `Result<T, Error>` for `T: Float`.
 The later functions in [spec/](spec/) are also dimensionless.
-In `f32`, each function calculates in `f32` arithmetic. It converts its constants with `from_f64`.
-It does not calculate in `f64` and then round.
+In `f32`, each function computes in `f32` arithmetic. It converts its constants with `from_f64`.
+It does not compute in `f64` and then round.
 
 | Function | Returns (dimensionless) | Main inputs (dimensionless) | Note |
 |---|---|---|---|
