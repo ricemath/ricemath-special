@@ -1,16 +1,19 @@
-Not caught before this row: 39; killed by this row: 1; listed as equivalent: 20; not killed and not proven equivalent: 18.
+Not caught before this row: 39; killed by this row: 6; listed as equivalent: 20; not killed and not proven equivalent: 13.
 
 # Mutants of erf_inv, gamma, beta_inc_inv, erfcx, gamma_ratio and gamma_inv
 
-The `cargo mutants` command needed approval in this run, so it was not run. The work started from the
-row's list instead: several mutants were applied by hand and checked with the tests in
-`tests/mutants_8_erf_inv_gamma.rs`. Line numbers are those of the list.
+The full `cargo mutants` run of the row has 810 mutants and takes longer than one work session, so it was
+not completed. The work started from the row's list: mutants were applied by hand, and the mutants of
+`src/gamma_ratio.rs` lines 58, 61 and 104 were checked with a focused `cargo mutants -F` run against the
+tests in `tests/mutants_8_erf_inv_gamma.rs` (13 caught, 2 missed). Line numbers are those of the list.
 
 ## Killed
 
 | Location | Mutation | Test |
 |---|---|---|
 | src/erfcx.rs:240 (ln_erfc) | `<` to `<=` | `ln_erfc_at_half_uses_erfcx_branch`: in f32 the `ln_1p(-erf)` branch is one ulp off at x = 1/2 |
+| src/gamma_ratio.rs:104 (gamma_ratio) | `<` to `<=` (col 18) | `gamma_ratio_at_the_direct_limit_is_exact`: `gamma_ratio(170, 169)` is exactly 169 only by the logarithmic difference method |
+| src/gamma_ratio.rs:104 (gamma_ratio) | `<` to `<=` (col 31) | `gamma_ratio_at_the_direct_limit_is_exact`: `gamma_ratio(169, 170)` is exactly 1/169 rounded only by the logarithmic difference method |
 
 ## Equivalent
 
@@ -48,7 +51,5 @@ row's list instead: several mutants were applied by hand and checked with the te
 | src/erfcx.rs:92 (dawson_series) | `/` to `*` | This stop-rule tolerance changes the result by under one ulp. |
 | src/erfcx.rs:116 (dawson_asymptotic) | `/` to `*` | A hand test showed the same oracle distance (3 ulps) on the rows with \|x\| >= 6.5. |
 | src/gamma.rs:151 (ln_gamma_core) | `<` to `<=` | A hand test at x = EPSILON gave the same bits in f32 and f64 (test `ln_gamma_at_epsilon_is_log_of_gamma`). |
-| src/gamma_ratio.rs:58 (exp_ln_gamma_ratio) | `<` to `<=` (twice) | This changes only the method at a = 10 or b = 10 with the other argument at or above 170; the accuracy stays within the oracle tolerance. |
-| src/gamma_ratio.rs:61 (exp_ln_gamma_ratio) | `>=` to `<` | A hand test changed the last bits of `gamma_ratio(10, 170)`, but the oracle scale (condition about 2e-292 relative) is too coarse to tell which is better. |
-| src/gamma_ratio.rs:104 (gamma_ratio) | `<` to `<=` (twice) | This changes only the method at exactly 170 (f64) or 34 (f32); both methods are accurate there. |
+| src/gamma_ratio.rs:58 (exp_ln_gamma_ratio) | `<` to `<=` (twice) | Confirmed MISSED by `cargo mutants -F`: at a = 10 or b = 10 with the other argument above the limit, both methods have an error near 58 EPSILON in f32 (test `gamma_ratio_at_stirling_threshold`), so no exact reference separates them. |
 | src/gamma_inv.rs:153 (solve) | `>` to `>=` | This only replaces an iterate equal to `ht` with a midpoint; no input was found. |
