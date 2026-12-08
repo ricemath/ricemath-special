@@ -72,7 +72,7 @@ build_jobs = [name for name in jobs if name != "publish"]
 require(build_jobs, "build jobs are missing")
 for name in jobs:
     if name != "publish":
-        require("id-token" not in jobs[name], f"job {name} must not have id-token")
+        require("id-token" not in jobs[name], f"job {name} must not use id-token")
 require(re.search(r"^    needs: wheels$", publish, re.M), "publish must need the build job wheels")
 require("if: startsWith(github.ref, 'refs/tags/py-v')" in publish, "publish must run only on refs/tags/py-v")
 require("    environment:\n      name: pypi\n      url: https://pypi.org/p/pyrmathspecial\n" in publish,
