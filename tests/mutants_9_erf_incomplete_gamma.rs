@@ -38,8 +38,16 @@ fn gamma_power_series_f32_total_ulps() {
     for a in [1.0_f32, 1.5, 2.0, 3.25, 5.0, 10.0] {
         let xs = grid_below(a + 1.0);
         let a64 = f64::from(a);
-        wp = wp.max(total_ulps(&xs, |x| gamma_p(a, x).unwrap(), |x| gamma_p(a64, x).unwrap()));
-        wq = wq.max(total_ulps(&xs, |x| gamma_q(a, x).unwrap(), |x| gamma_q(a64, x).unwrap()));
+        wp = wp.max(total_ulps(
+            &xs,
+            |x| gamma_p(a, x).unwrap(),
+            |x| gamma_p(a64, x).unwrap(),
+        ));
+        wq = wq.max(total_ulps(
+            &xs,
+            |x| gamma_q(a, x).unwrap(),
+            |x| gamma_q(a64, x).unwrap(),
+        ));
     }
     println!("power series P total {wp} Q total {wq}");
     assert!(wp <= 1812, "gamma_p f32 power series: {wp} units");
@@ -72,6 +80,10 @@ fn gamma_small_a_series_f32_bits() {
             (gamma_q(a, x).unwrap(), gamma_q(a64, x64).unwrap())
         };
         let want: f32 = format!("{want64:.30e}").parse().unwrap();
-        assert_eq!(got.to_bits(), want.to_bits(), "a = {i}/64, x = {k}/512, P = {lower}");
+        assert_eq!(
+            got.to_bits(),
+            want.to_bits(),
+            "a = {i}/64, x = {k}/512, P = {lower}"
+        );
     }
 }
