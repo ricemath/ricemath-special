@@ -58,7 +58,7 @@ fn exp_ln_gamma_ratio<T: Float>(a: T, b: T) -> T {
     if a < xs || b < xs {
         return (ln_gamma_core(a) - ln_gamma_core(b)).exp();
     }
-    let d = if a < b {
+    let d = if a >= b {
         ln_gamma_difference(b, a - b)
     } else {
         -ln_gamma_difference(a, b - a)

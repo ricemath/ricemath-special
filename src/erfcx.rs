@@ -113,7 +113,7 @@ fn dawson_asymptotic<T: Float>(x: T) -> T {
         }
         t = tn;
         s = s + t;
-        if t <= s * T::EPSILON * idx(4) {
+        if t <= s * T::EPSILON / idx(4) {
             break;
         }
     }
@@ -237,7 +237,7 @@ pub fn ln_erfc<T: Float>(x: T) -> Result<T, Error> {
         return value(-T::INFINITY);
     }
     check_finite("x", x)?;
-    value(if x <= T::HALF {
+    value(if x < T::HALF {
         (-crate::erf::erf(x)?).ln_1p()
     } else {
         erfcx(x)?.ln() - x * x

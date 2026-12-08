@@ -55,39 +55,15 @@ fn ln_erfc_of_positive_infinity_is_no_value() {
     ));
 }
 
+// Given x = 1/2, the first argument of the erfcx branch, when ln_erfc runs in f32, then the
+// result is ln(erfc(1/2)) rounded to f32 (libm in f64 as reference): the ln_1p(-erf) branch is
+// one ulp off there.
 #[test]
-fn probe_hashes() {
-    use ricemath_special::{beta_inc_inv, erfc, erfc_inv, gamma_p_inv, gamma_q_inv, gamma_ratio};
-    let h = |acc: &mut u64, v: u64| *acc = acc.rotate_left(7) ^ v;
-    eprintln!("PROBE lnerfc {:x} {:x}", ln_erfc(0.5f64).unwrap().to_bits(), erfc(0.5f64).unwrap().ln().to_bits());
-    eprintln!("PROBE lnerfc32 {:x} {:x}", ln_erfc(0.5f32).unwrap().to_bits(), erfc(0.5f32).unwrap().ln().to_bits());
-    for (a, b) in [(10.0, 200.0), (200.0, 10.0), (10.0, 170.0), (170.0, 10.0), (170.0, 170.5), (200.0, 201.0), (201.0, 200.0), (9.5, 180.0)] {
-        eprintln!("PROBE gr {a} {b} {:x}", gamma_ratio(a, b).map(f64::to_bits).unwrap_or(0));
-    }
-    for (a, b) in [(10.0f32, 34.0f32), (34.0, 10.0), (30.0, 34.5), (34.5, 30.0), (40.0, 41.0)] {
-        eprintln!("PROBE gr32 {a} {b} {:x}", gamma_ratio(a, b).map(f32::to_bits).unwrap_or(0));
-    }
-    let mut hb = 0u64;
-    let mut he = 0u64;
-    let mut hg = 0u64;
-    let ps = [1e-300, 1e-100, 1e-20, 1e-8, 1e-3, 0.01, 0.1, 0.25, 0.4, 0.5, 0.6, 0.9, 0.99, 1.0 - 1e-9];
-    for a in [0.01, 0.1, 0.5, 1.0, 2.5, 10.0, 100.0] {
-        for b in [0.01, 0.1, 0.5, 1.0, 3.0, 30.0] {
-            for p in ps {
-                h(&mut hb, beta_inc_inv(a, b, p).map(f64::to_bits).unwrap_or(1));
-            }
-        }
-        for p in ps {
-            h(&mut hg, gamma_p_inv(a, p).map(f64::to_bits).unwrap_or(1));
-            h(&mut hg, gamma_q_inv(a, p).map(f64::to_bits).unwrap_or(1));
-        }
-    }
-    for i in 1..2000 {
-        let q = f64::from(i) / 4000.0;
-        h(&mut he, erfc_inv(q).map(f64::to_bits).unwrap_or(1));
-        h(&mut he, erfc_inv(q * 1e-30).map(f64::to_bits).unwrap_or(1));
-    }
-    eprintln!("PROBE hb {hb:x} he {he:x} hg {hg:x}");
+fn ln_erfc_at_half_uses_erfcx_branch() {
+    let reference = libm::log(libm::erfc(0.5)) as f32;
+    assert_eq!(ln_erfc(0.5_f32).unwrap().to_bits(), reference.to_bits());
+    let reference = libm::log(libm::erfc(0.5));
+    assert_eq!(ln_erfc(0.5_f64).unwrap().to_bits(), reference.to_bits());
 }
 
 // Given x = EPSILON, the first argument that is not tiny, when ln_gamma runs, then it is the
@@ -114,7 +90,6 @@ fn series_values_near_the_oracle() {
     assert!(n > 0);
     let (d, m) = max_ulps("dawson", |x| x.abs() > 0.0, |x| dawson(x).unwrap());
     assert!(m > 0);
-    eprintln!("PROBE erfcx {e} dawson {d}");
-    let (da, _) = max_ulps("dawson", |x| x.abs() >= 6.5, |x| dawson(x).unwrap());
-    eprintln!("PROBE dawson_asym {da}");
+    assert!(e <= 8, "erfcx {e} ulps");
+    assert!(d <= 8, "dawson {d} ulps");
 }
