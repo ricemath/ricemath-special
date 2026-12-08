@@ -73,14 +73,13 @@ fn readme_sections_and_example_stay_in_sync() {
     assert_eq!(
         headings,
         [
-            "## What you can compute",
-            "## Install and compute the gamma function",
-            "## Function index",
-            "## Handle errors and choose a float type",
+            "## Install",
+            "## Example",
+            "## What you can calculate",
+            "## Functions",
+            "## Errors and number types",
             "## Accuracy and validation",
-            "## C library",
-            "## JavaScript and WebAssembly",
-            "## Python",
+            "## Other languages",
             "## Citations and licence",
         ]
     );
