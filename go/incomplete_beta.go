@@ -18,11 +18,11 @@ func BetaIncC[T Float](a, b, x T) (T, error) {
 	return value(choose(swap, v, 1-v))
 }
 
-func betaIncParts[T Float](a, b, x T) (T, bool, error) {
-	if err := checkPairPositive(a, b); err != nil {
+func betaIncParts[T Float](a, b, x T) (value T, swapped bool, err error) {
+	if err = checkPairPositive(a, b); err != nil {
 		return 0, false, err
 	}
-	if err := checkRange("x", x, 0, 1); err != nil {
+	if err = checkRange("x", x, 0, 1); err != nil {
 		return 0, false, err
 	}
 	if x == 0 {
@@ -107,14 +107,14 @@ func FSf[T Float](d1, d2, x T) (T, error) {
 	return BetaIncC(a, b, z)
 }
 
-func fCoordinate[T Float](d1, d2, x T) (T, T, T, bool, error) {
-	if err := checkPositive("d1", d1); err != nil {
+func fCoordinate[T Float](d1, d2, x T) (a, b, y T, ok bool, err error) {
+	if err = checkPositive("d1", d1); err != nil {
 		return 0, 0, 0, false, err
 	}
-	if err := checkPositive("d2", d2); err != nil {
+	if err = checkPositive("d2", d2); err != nil {
 		return 0, 0, 0, false, err
 	}
-	if err := checkNonNegative("x", x); err != nil {
+	if err = checkNonNegative("x", x); err != nil {
 		return 0, 0, 0, false, err
 	}
 	var r T

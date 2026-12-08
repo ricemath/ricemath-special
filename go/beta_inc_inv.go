@@ -23,7 +23,7 @@ func BetaIncInv[T Float](a, b, p T) (T, error) {
 }
 
 // Keep both coordinates when a root near one has a tiny representable complement.
-func betaInvSolve[T Float](a, b, target T) (T, T, error) {
+func betaInvSolve[T Float](a, b, target T) (x, complement T, err error) {
 	nearOne, err := BetaInc(a, b, 1-epsilon[T]())
 	if err != nil {
 		return 0, 0, err
@@ -32,7 +32,7 @@ func betaInvSolve[T Float](a, b, target T) (T, T, error) {
 	if reflected {
 		a, b = b, a
 	}
-	x, err := betaInvCoordinate(a, b, target, reflected)
+	x, err = betaInvCoordinate(a, b, target, reflected)
 	if err != nil {
 		return 0, 0, err
 	}
