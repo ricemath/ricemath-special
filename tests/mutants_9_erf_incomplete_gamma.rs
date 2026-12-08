@@ -12,8 +12,9 @@ use ricemath_special::{gamma_p, gamma_q};
 fn total_ulps(xs: &[f32], f: impl Fn(f32) -> f32, g: impl Fn(f64) -> f64) -> u32 {
     let mut w = 0;
     for &x in xs {
-        #[allow(clippy::cast_possible_truncation)]
-        let want = g(f64::from(x)) as f32;
+        // Round to f32 through 31 significant digits: no cast, and no double-rounding at
+        // this scale.
+        let want: f32 = format!("{:.30e}", g(f64::from(x))).parse().unwrap();
         w += f(x).to_bits().abs_diff(want.to_bits());
     }
     w
