@@ -1,0 +1,3 @@
+SPECIAL-PYTHON-README-FOR-PYPI: remove unused noqa INP001 from test_readme.py
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
