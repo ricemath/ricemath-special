@@ -1,5 +1,5 @@
-//! Boundary regressions for mutations of erf_inv, gamma, beta_inc_inv, erfcx, gamma_ratio and
-//! gamma_inv. Reference values come from exact mathematics or from `tests/fixtures/values.tsv`.
+//! Boundary regressions for mutations of `erf_inv`, `gamma`, `beta_inc_inv`, `erfcx`, `gamma_ratio`
+//! and `gamma_inv`. Reference values come from exact mathematics or from `tests/fixtures/values.tsv`.
 
 use ricemath_special::erfcx::ln_erfc;
 use ricemath_special::{dawson, erfcx, gamma, ln_gamma};
@@ -60,9 +60,10 @@ fn ln_erfc_of_positive_infinity_is_no_value() {
 // one ulp off there.
 #[test]
 fn ln_erfc_at_half_uses_erfcx_branch() {
-    let reference = libm::log(libm::erfc(0.5)) as f32;
-    assert_eq!(ln_erfc(0.5_f32).unwrap().to_bits(), reference.to_bits());
+    // The f32 ulp near 0.74 is EPSILON / 2: a correctly rounded value is within EPSILON / 4.
     let reference = libm::log(libm::erfc(0.5));
+    let y = f64::from(ln_erfc(0.5_f32).unwrap());
+    assert!((y - reference).abs() <= f64::from(f32::EPSILON) / 4.0);
     assert_eq!(ln_erfc(0.5_f64).unwrap().to_bits(), reference.to_bits());
 }
 
