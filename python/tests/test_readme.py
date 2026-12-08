@@ -1,4 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
+# ruff: noqa: INP001  (pytest collects python/tests/ as a folder of test files, not a package)
 """Check the PyPI readme: its example output, its links and the pyproject readme key."""
 
 import os
