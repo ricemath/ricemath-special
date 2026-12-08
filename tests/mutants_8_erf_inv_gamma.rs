@@ -103,24 +103,33 @@ fn int_ratio(a: u32, b: u32) -> f64 {
     if a >= b { p } else { 1.0 / p }
 }
 
+/// Error of `gamma_ratio(a, b)` in f32 in units of f32 EPSILON relative to the exact quotient.
+fn f32_ratio_error(a: u32, b: u32) -> f64 {
+    let r = int_ratio(a, b);
+    let y = ricemath_special::gamma_ratio(a as f32, b as f32).unwrap();
+    (f64::from(y) - r).abs() / (r * f64::from(f32::EPSILON))
+}
+
+// Given integer arguments at the direct-gamma limit (170 in f64, 34 in f32), when gamma_ratio
+// runs, then the result is the exact quotient rounded: the logarithmic difference method is used
+// from the limit on, and it keeps one-apart quotients exact.
 #[test]
-fn scratch_gamma_ratio_f32() {
+fn gamma_ratio_at_the_direct_limit_is_exact() {
     use ricemath_special::gamma_ratio;
-    for a in 1..=40u32 {
-        for b in 1..=40u32 {
-            let r = int_ratio(a, b);
-            if !(r.is_finite() && r < f64::from(f32::MAX) && r > 1e-37) { continue; }
-            let y = gamma_ratio(a as f32, b as f32).unwrap();
-            let e = (f64::from(y) - r).abs() / (r * f64::from(f32::EPSILON));
-            if e > 0.5 { println!("f32 {a} {b} err {e:.3}"); }
-        }
-    }
-    for a in 160..=171u32 {
-        for b in [1u32, 2, 9, 10, 11, 20, 160, 165, 168, 169, 170, 171] {
-            let r = int_ratio(a, b);
-            let y = gamma_ratio(f64::from(a), f64::from(b)).unwrap();
-            let e = (y - r).abs() / (r * f64::EPSILON);
-            println!("f64 {a} {b} err {e:.3}");
-        }
+    assert_eq!(gamma_ratio(170.0_f64, 169.0).unwrap(), 169.0);
+    assert_eq!(gamma_ratio(169.0_f64, 170.0).unwrap(), 1.0 / 169.0);
+    assert!(f32_ratio_error(34, 33) <= 0.5);
+    assert!(f32_ratio_error(33, 34) <= 0.5);
+    assert!(f32_ratio_error(35, 34) <= 0.5);
+    assert!(f32_ratio_error(34, 35) <= 0.5);
+}
+
+// Given one argument at XS = 10 or 11 and the other above the f32 limit, when gamma_ratio runs,
+// then the error stays inside the bound of the logarithmic difference method.
+#[test]
+fn gamma_ratio_at_stirling_threshold() {
+    for (a, b, bound) in [(35, 10, 64.0), (36, 10, 48.0), (35, 11, 48.0), (35, 20, 6.0), (36, 30, 24.0)] {
+        assert!(f32_ratio_error(a, b) <= bound, "{a} {b}");
+        assert!(f32_ratio_error(b, a) <= bound, "{b} {a}");
     }
 }
