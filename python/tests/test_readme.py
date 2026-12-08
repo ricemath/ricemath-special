@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Check the PyPI readme: its example output, its links and the pyproject readme key."""
 
