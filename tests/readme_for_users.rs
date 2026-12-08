@@ -35,7 +35,9 @@ fn required_headings_are_in_order() {
     assert!(install < example && example < citations);
     assert!(README.contains("cargo add ricemath-special"));
     assert!(README.contains("ricemath-special = \"0.1\""));
-    let add = README.find("cargo add ricemath-special").unwrap_or(usize::MAX);
+    let add = README
+        .find("cargo add ricemath-special")
+        .unwrap_or(usize::MAX);
     assert!(add < README.find("## Example").unwrap_or(0));
     if let Some(other) = heading_line("## Other languages") {
         assert!(example < other);
@@ -78,7 +80,10 @@ fn each_language_has_header_status_and_link() {
         ("### Excel (XLL add-in)", "docs/excel-xll.md"),
         ("### MATLAB and Octave", "docs/matlab.md"),
     ];
-    let headers: Vec<_> = section.lines().filter(|line| line.starts_with("### ")).collect();
+    let headers: Vec<_> = section
+        .lines()
+        .filter(|line| line.starts_with("### "))
+        .collect();
     let expected: Vec<_> = languages.iter().map(|(header, _)| *header).collect();
     assert_eq!(headers, expected);
     for (index, (header, document)) in languages.iter().enumerate() {
