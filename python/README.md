@@ -87,8 +87,12 @@ An underflow can round to zero. An underflow is not an error.
 ## Accuracy
 
 The results of the package have the same bits as the results of the Rust crate.
-A test replays all 7,196 fixture rows: 4,057 rows in f64 and 3,139 rows in f32.
-The fixtures compare the Rust results with mpmath at 60 or more digits, with other identities, and with scipy.special.
+The validation report covers 21 root functions with 7,196 fixture rows: 4,057 rows in f64 and 3,139 rows in f32.
+The fixtures compare the Rust results with mpmath at 60 or more digits.
+They also use other identities and scipy.special.
+The `worst` value in the report is the largest error divided by `eps * scale`.
+The scale includes input sensitivity, so this value is not an ulp bound.
+The largest `worst` value is 6.312 in f64 (`beta`) and 18.44 in f32 (`beta_inc_inv`).
 These are fixture results, not guarantees over the full domain.
 See the [validation report](https://github.com/ricemath/ricemath-special/blob/main/docs/validation-report.json)
 and the [Python guide](https://github.com/ricemath/ricemath-special/blob/main/docs/python.md).
