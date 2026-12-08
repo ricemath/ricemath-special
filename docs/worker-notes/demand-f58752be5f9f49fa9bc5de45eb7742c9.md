@@ -3,3 +3,4 @@ Prior run left tests/mutants_9_erf_incomplete_gamma.rs and the doc: 1 killed, 6 
 Plan: try to kill erf.rs:56 and incomplete_gamma.rs:221 (step count via test module or f64 bits), else
 document them precisely; then rerun cargo mutants on the files and tools/gate.sh.
 - f64 scan: erf:56 no bit change in 20000 pts; ig:221 one 1-ulp change; now f32 dense scan vs f64 rounded
+- killed ig:221 with gamma_small_a_series_f32_bits (verified fails on mutant); erf:56 documented equivalent; now cargo mutants rerun
