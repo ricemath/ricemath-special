@@ -1,8 +1,0 @@
-SPECIAL-README-FOR-RUST-USERS: README for Rust users on crates.io
-
-Rewrite README.md: crate name, introduction, Install, Example, guides,
-functions, errors, accuracy, Other languages, citations. Remove publish
-state and repository-work text. Add tests/readme_for_users.rs and update
-the README heading list in tests/doc_examples.rs.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
