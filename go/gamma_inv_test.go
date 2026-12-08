@@ -51,7 +51,7 @@ func gammaRoundTripClose(t *testing.T, a, x, target float64, lower bool) bool {
 func TestGammaPInvExponentialIdentity(t *testing.T) {
 	for _, p := range []float64{1e-8, 0.3, 0.9} {
 		x, err := GammaPInv(1, p)
-		require(t, err == nil && close(x, -math.Log1p(-p), 256), p, x, err)
+		require(t, err == nil && closeTo(x, -math.Log1p(-p), 256), p, x, err)
 	}
 }
 

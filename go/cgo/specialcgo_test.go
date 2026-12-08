@@ -52,7 +52,10 @@ func evaluate(f any, a []float64) (float64, error) {
 		args[i] = reflect.ValueOf(x).Convert(call.Type().In(i))
 	}
 	out := call.Call(args)
-	err, _ := out[1].Interface().(error)
+	err, ok := out[1].Interface().(error)
+	if !ok && !out[1].IsNil() {
+		panic("the second result is not an error")
+	}
 	return out[0].Convert(reflect.TypeFor[float64]()).Float(), err
 }
 
@@ -88,7 +91,7 @@ func agreement(t *testing.T, file string, precision int, eps float64, worker int
 	// Rotate the functions so callers start with different valid and invalid inputs.
 	for offset := range functions {
 		f := functions[(worker+offset)%len(functions)]
-		invalidInputs(t, precision, f)
+		invalidInputs(t, precision, &f)
 		rows := 0
 		for _, row := range tab.Rows {
 			col := func(key string) string { return row[tab.Col(key)] }
@@ -120,7 +123,7 @@ func agreement(t *testing.T, file string, precision int, eps float64, worker int
 }
 
 // Check all invalid positions in both precisions, also from concurrent callers.
-func invalidInputs(t *testing.T, precision int, f function) {
+func invalidInputs(t *testing.T, precision int, f *function) {
 	t.Helper()
 	for i, name := range f.names {
 		for _, bad := range []float64{math.NaN(), math.Inf(1), math.Inf(-1)} {
