@@ -28,8 +28,8 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	examples := regexp.MustCompile(`(?ms)^func (Example\w*)\(\) \{\n(.*?)^\}`).FindAllStringSubmatch(string(data), -1)
-	blocks := regexp.MustCompile("(?ms)^```go\n(.*?)^```$").FindAllStringSubmatch(doc, -1)
+	examples := regexp.MustCompile(`(?ms)^func (Example\w*)\(\) \{\n(|.*?\n)\}`).FindAllStringSubmatch(string(data), -1)
+	blocks := regexp.MustCompile("(?ms)^```go\n(|.*?\n)```$").FindAllStringSubmatch(doc, -1)
 	var output strings.Builder
 	marked := 0
 	for _, example := range examples {

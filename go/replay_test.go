@@ -35,14 +35,13 @@ func opt(field string) (float64, bool) {
 func within(err, bound float64) bool { return err <= bound }
 func eps[T Float]() float64          { return float64(epsilon[T]()) }
 
-//nolint:revive // Match the Rust replay helper name; this helper does not use channels.
-func close[T Float](a, b T, k float64) bool {
+func closeTo[T Float](a, b T, k float64) bool {
 	return within(math.Abs(float64(a)-float64(b)), k*eps[T]()*math.Abs(float64(b)))
 }
 
-func finish(t reporter, file string, failures failures) {
-	if len(failures) != 0 {
-		t.Errorf("failed rows: %s: %d\n%s", file, len(failures), strings.Join(failures, "\n"))
+func finish(t reporter, file string, failed failures) {
+	if len(failed) != 0 {
+		t.Errorf("failed rows: %s: %d\n%s", file, len(failed), strings.Join(failed, "\n"))
 	}
 }
 

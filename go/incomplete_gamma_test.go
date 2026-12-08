@@ -116,16 +116,16 @@ func TestGammaPAndGammaQIdentities(t *testing.T) {
 			p, err := GammaP(a, x)
 			require(t, err == nil, err)
 			q, err := GammaQ(a, x)
-			require(t, err == nil && close(p+q, 1, 32), a, x, p, q, err)
+			require(t, err == nil && closeTo(p+q, 1, 32), a, x, p, q, err)
 		}
 	}
 	for _, x := range []float64{1e-5, 0.5, 4} {
 		p, err := GammaP(1, x)
-		require(t, err == nil && close(p, -math.Expm1(-x), 64), x, p, err)
+		require(t, err == nil && closeTo(p, -math.Expm1(-x), 64), x, p, err)
 	}
 	for _, x := range []float64{0.01, 0.7, 2} {
 		p, err := GammaP(0.5, x)
-		require(t, err == nil && close(p, math.Erf(math.Sqrt(x)), 64), x, p, err)
+		require(t, err == nil && closeTo(p, math.Erf(math.Sqrt(x)), 64), x, p, err)
 	}
 }
 
