@@ -37,6 +37,44 @@ refused it. Run it in step 3 and compare. Files:
 the package holds them; to leave them out, add an `exclude` list to `Cargo.toml` (the tests that read the
 fixtures then do not build from the package).
 
+## crates.io package
+
+`Cargo.toml` now has an `include` key, so the "Package file list" above is replaced by that key. The gate
+step `crates.io package: file list and size` checks the output of `cargo package --list`. Its output line
+on this repository:
+
+    crates.io package: 79 files, archive 317924 bytes
+
+Extra paths in `include` (the tuple `EXTRA` of the gate step): none.
+
+Left out of the package (owner answer 2026-12-07: the package holds the crate and the tests of its
+functions, not the tests of the repository), each by an entry `"!/<file>"` at the end of `include`:
+
+- `examples/validation_report.rs`: `include_str!` of `docs/validation-report.json`.
+- `tests/doc_examples.rs`: reads `docs/metadata.toml` and `docs/guide/`.
+- `tests/sverif.rs`: reads `docs/sverif/`, `spec/`, `go/`, `capi/include/` and `wasm/js/` (`capi/` and
+  `wasm/` hold their own `Cargo.toml`, so cargo never packs them).
+- `tests/fn_docs.rs`, `tests/gate_checkers.rs`, `tests/lint_standard.rs`, `tests/oracle_density.rs`: read
+  or run files under `tools/`.
+
+Owner steps for trusted publishing, after the first publish by hand:
+
+1. crates.io, crate `ricemath-special`, Settings, Trusted Publishing: add a GitHub publisher with
+   repository `ricemath/ricemath-special-rust`, workflow `release.yml`, environment `crates-io`.
+2. GitHub, repository Settings, Environments: make the environment `crates-io` with required reviewers.
+3. Later versions: set the version in `Cargo.toml`, merge, and push the tag `v<version>`. The workflow
+   `.github/workflows/release.yml` runs the gate, checks the tag against the version, and publishes only a
+   version that is not on crates.io.
+
+Result of the package proof, run once on 2026-12-07:
+
+- `cargo package --allow-dirty --offline`, last line:
+  `` Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.93s ``
+- The packed folder `package/ricemath-special-0.1.0/` (unpacked from the `.crate` file of the cargo target
+  folder into a new temporary folder outside the repository), `cargo test --offline` there (all 31 test
+  binaries `ok`, 0 failed), last line:
+  `all doctests ran in 0.55s; merged doctests compilation took 0.51s`
+
 ## Open points of PLAN.md ("Not measured or not done in the seed") that are still open
 
 - The tolerance factor of the inverse functions (`k = 256`) is not measured by a float mirror.

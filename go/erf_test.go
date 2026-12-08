@@ -21,13 +21,13 @@ func checkReplay(t *testing.T, r report, rows int) {
 func TestErfOddness(t *testing.T) {
 	for _, x := range []float64{1e-10, .3, 1, 2.5, 5} {
 		require(t, evaluated(t, Erf[float64], -x) == -evaluated(t, Erf[float64], x), "oddness at ", x)
-		require(t, close(evaluated(t, Erfc[float64], -x), 2-evaluated(t, Erfc[float64], x), 16), "reflection at ", x)
+		require(t, closeTo(evaluated(t, Erfc[float64], -x), 2-evaluated(t, Erfc[float64], x), 16), "reflection at ", x)
 	}
 }
 
 func TestErfPlusErfcIsOne(t *testing.T) {
 	for _, x := range []float64{-3, -.5, 0, .5, 1, 1.5, 3} {
-		require(t, close(evaluated(t, Erf[float64], x)+evaluated(t, Erfc[float64], x), 1, 16), "complement at ", x)
+		require(t, closeTo(evaluated(t, Erf[float64], x)+evaluated(t, Erfc[float64], x), 1, 16), "complement at ", x)
 	}
 }
 

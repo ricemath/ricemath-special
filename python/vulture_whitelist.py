@@ -23,4 +23,8 @@ FUNCTIONS = (
     w.beta_inc_f32,
     w.beta_inc_inv,
     w.beta_inc_inv_f32,
+    # Read by Python and setuptools: help(), inspect.signature() and setup.py has_ext_modules.
+    w.__doc__,
+    w.__signature__,
+    w.has_ext_modules,
 )

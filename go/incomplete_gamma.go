@@ -75,23 +75,22 @@ func GammaP[T Float](a, x T) (T, error) { return gammaTail(a, x, true) }
 // Errors: InvalidInputError for nonfinite inputs, a <= 0 or x < 0 (including -0); NoValueError for nonfinite results; NoConvergenceError at iteration limits.
 func GammaQ[T Float](a, x T) (T, error) { return gammaTail(a, x, false) }
 
-func gammaPQ[T Float](a, x T) (T, T, error) {
-	if err := checkPositive("a", a); err != nil {
-		return 0, 0, err
+func gammaPQ[T Float](a, x T) (p, q T, err error) {
+	if checkErr := checkPositive("a", a); checkErr != nil {
+		return 0, 0, checkErr
 	}
-	if err := checkNonNegative("x", x); err != nil {
-		return 0, 0, err
+	if checkErr := checkNonNegative("x", x); checkErr != nil {
+		return 0, 0, checkErr
 	}
-	if err := check("x", copysign(T(1), x) >= 0, rNonneg); err != nil {
-		return 0, 0, err
+	if checkErr := check("x", copysign(T(1), x) >= 0, rNonneg); checkErr != nil {
+		return 0, 0, checkErr
 	}
 	if x == 0 {
 		return 0, 1, nil
 	}
-	var p, q T
-	var err error
+	large := a + 1
 	switch {
-	case x >= a+1:
+	case x >= large:
 		pre := exp(T(a*gammaLog(x)) - x - lnGammaCore(a))
 		var f T
 		f, err = continuedFraction(x+1-a, func(j uint32) (T, T) {
@@ -133,7 +132,7 @@ func gammaPowerSeries[T Float](a, x T) (T, error) {
 	return 0, &NoConvergenceError{Reason: "the incomplete gamma power series reached its term limit"}
 }
 
-func gammaSmallSeries[T Float](a, x T) (T, T, error) {
+func gammaSmallSeries[T Float](a, x T) (p, q T, err error) {
 	e := T(a*gammaLog(x)) - lnGamma1p(a)
 	u := exp(e)
 	r, term := T(0), T(1)

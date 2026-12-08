@@ -39,6 +39,9 @@ _COUNTS = (
 def load() -> ctypes.CDLL:
     """Find the shared library and register all function prototypes.
 
+    The search order is RICEMATH_SPECIAL_LIB, then ``_lib/`` next to this file
+    (an installed wheel), then the repository's ``target/release/``.
+
     Raises:
         LibraryNotFoundError: The selected path does not exist.
 
@@ -47,11 +50,20 @@ def load() -> ctypes.CDLL:
         "darwin": "libricemath_special_capi.dylib",
         "win32": "ricemath_special_capi.dll",
     }.get(sys.platform, "libricemath_special_capi.so")
+    bundled = Path(__file__).resolve().parent / "_lib" / filename
     fallback = Path(__file__).resolve().parents[2] / "target" / "release" / filename
     configured = os.environ.get("RICEMATH_SPECIAL_LIB")
-    selected = Path(configured) if configured is not None else fallback
+    if configured is not None:
+        selected = Path(configured)
+    elif bundled.is_file():
+        selected = bundled
+    else:
+        selected = fallback
     if not selected.is_file():
-        message = f"C library missing: RICEMATH_SPECIAL_LIB={configured!r}; default={fallback}"
+        message = (
+            f"C library missing: RICEMATH_SPECIAL_LIB={configured!r}; "
+            f"installed={bundled}; default={fallback}"
+        )
         raise LibraryNotFoundError(message)
     library = ctypes.CDLL(str(selected))
     for name, count in ((name, count) for count, names in _COUNTS for name in names):

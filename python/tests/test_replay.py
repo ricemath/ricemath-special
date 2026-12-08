@@ -2,44 +2,65 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Replay every Rust fixture result through the public Python functions."""
 
+import importlib
 import os
 import struct
 from collections import Counter
 from collections.abc import Callable
 from pathlib import Path
+from types import ModuleType
 from typing import NamedTuple
 
+import pyrmspecial as special
 import pytest
-import ricemath_special as special
 
 _FUNCTION_COUNT = 21
 
+_NAMES = (
+    "gamma",
+    "ln_gamma",
+    "gamma_sign",
+    "digamma",
+    "trigamma",
+    "beta",
+    "ln_beta",
+    "gamma_ratio",
+    "pochhammer",
+    "erf",
+    "erfc",
+    "erfcx",
+    "erf_inv",
+    "erfc_inv",
+    "dawson",
+    "gamma_p",
+    "gamma_q",
+    "gamma_p_inv",
+    "gamma_q_inv",
+    "beta_inc",
+    "beta_inc_inv",
+)
 FUNCTIONS: dict[str, tuple[Callable[..., float], Callable[..., float]]] = {
-    name: (getattr(special, name), getattr(special, name + "_f32"))
-    for name in (
-        "gamma",
-        "ln_gamma",
-        "gamma_sign",
-        "digamma",
-        "trigamma",
-        "beta",
-        "ln_beta",
-        "gamma_ratio",
-        "pochhammer",
-        "erf",
-        "erfc",
-        "erfcx",
-        "erf_inv",
-        "erfc_inv",
-        "dawson",
-        "gamma_p",
-        "gamma_q",
-        "gamma_p_inv",
-        "gamma_q_inv",
-        "beta_inc",
-        "beta_inc_inv",
-    )
+    name: (getattr(special, name), getattr(special, name + "_f32")) for name in _NAMES
 }
+
+
+def backend(name: str) -> ModuleType:
+    """Return the module with the functions and error classes of one backend.
+
+    "ctypes" is the ctypes layer; "pyo3" is pyrmspecial._native_pyo3, which is skipped when it is
+    not importable unless RICEMATH_SPECIAL_REQUIRE_PYO3=1 (the gate's wheel step) makes it fail.
+    """
+    if name == "ctypes":
+        merged = ModuleType("ctypes_backend")
+        for part in ("_errors", "_functions"):
+            vars(merged).update(vars(importlib.import_module("pyrmspecial." + part)))
+        return merged
+    try:
+        return importlib.import_module("pyrmspecial._native_pyo3")
+    except ImportError as error:
+        if os.environ.get("RICEMATH_SPECIAL_REQUIRE_PYO3") == "1":
+            pytest.fail(f"pyrmspecial._native_pyo3 is required: {error}")
+        pytest.skip("pyrmspecial._native_pyo3 is not importable")
 
 
 class FixtureRow(NamedTuple):
@@ -84,12 +105,13 @@ def _equal(actual: object, expected: object, label: str) -> None:
         pytest.fail(f"{label}: {actual!r} != {expected!r}")
 
 
-def compare_row(row: FixtureRow) -> None:
+def compare_row(row: FixtureRow, module: ModuleType = special) -> None:
     """Require equal bits or equal error code, class, and invalid-input field.
 
-    This helper is also available to the threaded replay tests.
+    The functions and error classes come from ``module``: the public package by default, or one
+    backend. This helper is also available to the threaded replay tests.
     """
-    function = FUNCTIONS[row.name][row.precision == "f32"]
+    function = getattr(module, row.name + ("_f32" if row.precision == "f32" else ""))
     arguments = [
         struct.unpack("<d", int(bits, 16).to_bytes(8, "little"))[0]
         for bits in row.arguments.split(",")
@@ -97,9 +119,9 @@ def compare_row(row: FixtureRow) -> None:
     code = int(row.code)
     if code:
         error_class = {
-            1: special.InvalidInputError,
-            2: special.NoValueError,
-            3: special.NoConvergenceError,
+            1: module.InvalidInputError,
+            2: module.NoValueError,
+            3: module.NoConvergenceError,
         }[code & 0xFF]
         with pytest.raises(error_class) as raised:
             function(*arguments)
@@ -116,16 +138,18 @@ def compare_row(row: FixtureRow) -> None:
         _equal(f"{actual:016x}", f"{expected:016x}", "result bits")
 
 
-def test_fixture_rows_replay() -> None:
-    """Given every Rust result, Python returns equal bits or the same error."""
+@pytest.mark.parametrize("backend_name", ["package", "ctypes", "pyo3"])
+def test_fixture_rows_replay(backend_name: str) -> None:
+    """Given every Rust result, each backend returns equal bits or the same error (f64 and f32)."""
+    module = special if backend_name == "package" else backend(backend_name)
     rows, _ = read_fixture_rows()
     differences = []
     for row in rows:
         try:
-            compare_row(row)
+            compare_row(row, module)
         except (
             pytest.fail.Exception,
-            special.SpecialError,
+            module.SpecialError,
             KeyError,
             ValueError,
             TypeError,

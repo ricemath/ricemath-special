@@ -1,0 +1,119 @@
+#!/usr/bin/env python3
+# Copyright (c) 2026 Kevin J. Rice
+"""Given the package with and without pyrmspecial._native_pyo3, verify the backend choice.
+
+Plain pytest (this project has no pytest-bdd). Each test names its Given / When / Then criterion.
+"""
+
+import ast
+import inspect
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+import pyrmspecial as special
+import pytest
+from pyrmspecial import _errors, _functions
+from test_replay import backend
+
+_ROOT = Path(__file__).resolve().parents[2]
+_ERROR_NAMES = ("SpecialError", "InvalidInputError", "NoValueError", "NoConvergenceError")
+# The platforms of wheels.yml before the move to maturin-action: the same names are required.
+_PLATFORMS = (
+    "linux-x86_64-manylinux",
+    "linux-x86_64-musllinux",
+    "linux-aarch64-manylinux",
+    "linux-aarch64-musllinux",
+    "macos-x86_64",
+    "macos-arm64",
+    "windows-amd64",
+)
+
+
+def _equal(actual: object, expected: object) -> None:
+    if actual != expected:
+        pytest.fail(f"{actual!r} != {expected!r}")
+
+
+def _parameters(function: object) -> list[tuple[str, str, object]]:
+    """Return name, kind and default of each parameter; compiled functions carry no annotations."""
+    return [
+        (parameter.name, parameter.kind.name, parameter.default)
+        for parameter in inspect.signature(function).parameters.values()  # type: ignore[arg-type]
+    ]
+
+
+def test_installed_wheel_uses_the_pyo3_module() -> None:
+    """Given the installed wheel, when pyrmspecial is imported, then _native_pyo3 is in use."""
+    native = backend("pyo3")
+    _equal(vars(special)["_NATIVE_PYO3"], native)
+    _equal(vars(special)["_BACKEND_NAME"], "pyo3")
+    _equal(Path(native.__file__ or "").suffix in {".so", ".pyd"}, expected=True)  # compiled
+    for name in _functions.NAMES:
+        _equal(getattr(special, name), getattr(native, name))
+    for name in _ERROR_NAMES:
+        _equal(getattr(special, name), getattr(native, name))
+
+
+def test_fallback_to_the_ctypes_layer() -> None:
+    """Given _native_pyo3 is not importable, when pyrmspecial is imported, then ctypes is used."""
+    environment = dict(os.environ, PYTHONPATH=str(Path(special.__file__).resolve().parents[1]))
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            (
+                "import sys\n"
+                "sys.modules['pyrmspecial._native_pyo3'] = None\n"
+                "import pyrmspecial\n"
+                "from pyrmspecial import _errors, _functions\n"
+                "assert vars(pyrmspecial)['_BACKEND_NAME'] == 'ctypes'\n"
+                "assert vars(pyrmspecial)['_NATIVE_PYO3'] is None\n"
+                "missing = [n for n in pyrmspecial.__all__ if not hasattr(pyrmspecial, n)]\n"
+                "assert not missing, missing\n"
+                "names = _functions.NAMES\n"
+                "assert all(getattr(pyrmspecial, n) is getattr(_functions, n) for n in names)\n"
+                "assert pyrmspecial.SpecialError is _errors.SpecialError\n"
+                "assert pyrmspecial.gamma(5.0) == 24.0\n"
+            ),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+        env=environment,
+        timeout=60,
+    )
+    _equal((result.returncode, result.stderr), (0, ""))
+
+
+def test_public_api_and_stubs_match() -> None:
+    """Given both backends, when names are compared, then names, signatures and errors match."""
+    native = backend("pyo3")
+    for name in _functions.NAMES:
+        ours = _parameters(getattr(native, name))
+        _equal((name, ours), (name, _parameters(getattr(_functions, name))))
+    for name in _ERROR_NAMES:
+        ours, theirs = getattr(native, name), getattr(_errors, name)
+        _equal([base.__name__ for base in ours.__mro__], [base.__name__ for base in theirs.__mro__])
+    stub = ast.parse((Path(_functions.__file__).parent / "__init__.pyi").read_text("utf-8"))
+    stubbed = {node.name for node in stub.body if isinstance(node, ast.FunctionDef)}
+    _equal(stubbed, set(_functions.NAMES))
+    _equal({name for name in stubbed if not hasattr(native, name)}, set())
+
+
+def test_workflow_builds_without_publish() -> None:
+    """Given wheels.yml, when it is read, then maturin-action builds the same platforms only."""
+    workflow = (_ROOT / ".github" / "workflows" / "wheels.yml").read_text("utf-8")
+    _equal(bool(re.search(r"uses: PyO3/maturin-action@[0-9a-f]{40} ", workflow)), expected=True)
+    _equal(tuple(re.findall(r"name: ([a-z0-9_-]+),", workflow)), _PLATFORMS)
+    for forbidden in ("publish", "secrets", "upload-pypi", "twine", "cibuildwheel"):
+        _equal((forbidden, forbidden in workflow.lower()), (forbidden, False))
+
+
+def test_docs_name_the_compiled_module() -> None:
+    """Given docs/python.md, when it is read, then it names the pyo3 module and the overhead."""
+    text = (_ROOT / "docs" / "python.md").read_text("utf-8")
+    for needle in ("pyrmspecial._native_pyo3", "call overhead", "ctypes", "maturin"):
+        _equal((needle, needle in text.lower()), (needle, True))

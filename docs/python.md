@@ -1,15 +1,51 @@
-# Python (`python/ricemath_special`)
+# Python (`python/pyrmspecial`)
 
 ## Status
 
 Parts 1 to 4 are done: the ctypes package, public functions and type stubs, fixture replay,
-thread tests, and this checked example. The package is not published and there is no wheel.
+thread tests, and this checked example. The package also has a compiled pyo3 module,
+`pyrmspecial._native_pyo3` (`python/pyo3/`). The package builds as a platform wheel named `pyrmspecial`
+with maturin (`python/pyproject.toml`, `.github/workflows/wheels.yml`).
 
 ## Why ctypes
 
-This is pure Python over the Rust C library, using only the Python standard library at runtime.
-It has no numerical implementation of its own. Users need a built shared library but no compiler
+The ctypes layer is pure Python over the Rust C library, using only the Python standard library at
+runtime. It has no numerical implementation of its own. Users need a built shared library but no compiler
 when that library is supplied. Building the library from this checkout requires the Rust toolchain.
+
+## Compiled pyo3 module
+
+The wheel uses the compiled pyo3 module `pyrmspecial._native_pyo3`: `import pyrmspecial` imports it when it
+is present, and otherwise uses the ctypes layer. Both give the same names, signatures, results and error
+classes; `pyrmspecial._BACKEND_NAME` is `"pyo3"` or `"ctypes"`.
+
+Call overhead, ctypes vs pyo3: one scalar call costs about 9 µs through ctypes and about 0.6 µs through
+pyo3 (`gamma(2.5)`, best of 5 runs of 200000 calls, CPython 3.14, x86_64 Linux); `beta_inc(2, 3, 0.4)`
+costs about 11 µs and 1.3 µs. Most of the ctypes time is argument conversion and the error-detail
+structure, not the computation.
+
+## Install
+
+```sh
+pip install pyrmspecial
+```
+
+```python
+import pyrmspecial
+
+pyrmspecial.gamma(5.0)
+```
+
+The wheel is `pyrmspecial-<version>-cp311-abi3-<platform>.whl` (CPython 3.11 or later): the compiled
+pyo3 module, the Python code of the ctypes layer, and the C library of `capi/` in `pyrmspecial/_lib/`, so an
+installed package needs no Rust toolchain. To build the wheel from this checkout (needs `maturin` and the Rust
+toolchain), put the C library in `python/pyrmspecial/_lib/` (ignored by git), then run maturin:
+
+```sh
+cargo build --release -p ricemath-special-capi
+mkdir -p python/pyrmspecial/_lib && cp target/release/libricemath_special_capi.so python/pyrmspecial/_lib/
+(cd python && maturin build --release --out ../target/wheels)
+```
 
 ## Setup
 
@@ -20,8 +56,9 @@ cargo build --release -p ricemath-special-capi
 PYTHONPATH=python python3 python/examples/example.py
 ```
 
-Set `PYTHONPATH=python` to import the package from this checkout. By default it loads the shared
-library from the repository's `target/release/` directory: `libricemath_special_capi.so` on Linux,
+Set `PYTHONPATH=python` to import the package from this checkout. The package looks for the shared
+library in this order: `RICEMATH_SPECIAL_LIB`, then `_lib/` next to `_native.py` (an installed wheel),
+then the repository's `target/release/` directory: `libricemath_special_capi.so` on Linux,
 `libricemath_special_capi.dylib` on macOS, or `ricemath_special_capi.dll` on Windows.
 To choose another library location, set `RICEMATH_SPECIAL_LIB` before importing:
 

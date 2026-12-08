@@ -5,6 +5,7 @@ import (
 	"bufio"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"strconv"
 	"strings"
@@ -22,9 +23,17 @@ func Read(path string) (*Table, error) {
 	if err != nil {
 		return nil, fmt.Errorf("open fixture: %w", err)
 	}
-	defer func() { _ = f.Close() }()
+	table, err := parse(f)
+	if closeErr := f.Close(); closeErr != nil && err == nil {
+		return nil, fmt.Errorf("close fixture: %w", closeErr)
+	}
+	return table, err
+}
+
+// Parse a fixture stream: skip comment lines and reject rows with a different field count.
+func parse(r io.Reader) (*Table, error) {
 	table := &Table{}
-	scanner := bufio.NewScanner(f)
+	scanner := bufio.NewScanner(r)
 	for line := 1; scanner.Scan(); line++ {
 		if strings.HasPrefix(scanner.Text(), "#") {
 			continue

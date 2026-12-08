@@ -1,6 +1,6 @@
 package special
 
-func ordered[T Float](a, b T) (T, T) { return fmin(a, b), fmax(a, b) }
+func ordered[T Float](a, b T) (lo, hi T) { return fmin(a, b), fmax(a, b) }
 
 func lnBetaCore[T Float](a, b T) T {
 	c := a + b
