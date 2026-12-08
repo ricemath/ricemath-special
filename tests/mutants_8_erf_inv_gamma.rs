@@ -118,10 +118,10 @@ fn gamma_ratio_at_the_direct_limit_is_exact() {
     use ricemath_special::gamma_ratio;
     assert_eq!(gamma_ratio(170.0_f64, 169.0).unwrap(), 169.0);
     assert_eq!(gamma_ratio(169.0_f64, 170.0).unwrap(), 1.0 / 169.0);
-    assert!(f32_ratio_error(34, 33) <= 0.5);
-    assert!(f32_ratio_error(33, 34) <= 0.5);
-    assert!(f32_ratio_error(35, 34) <= 0.5);
-    assert!(f32_ratio_error(34, 35) <= 0.5);
+    assert!(f32_ratio_error(34, 33) <= 0.5, "{}", f32_ratio_error(34, 33));
+    assert!(f32_ratio_error(33, 34) <= 0.5, "{}", f32_ratio_error(33, 34));
+    assert!(f32_ratio_error(35, 34) <= 0.5, "{}", f32_ratio_error(35, 34));
+    assert!(f32_ratio_error(34, 35) <= 0.5, "{}", f32_ratio_error(34, 35));
 }
 
 // Given one argument at XS = 10 or 11 and the other above the f32 limit, when gamma_ratio runs,
