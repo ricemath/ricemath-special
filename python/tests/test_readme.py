@@ -1,5 +1,4 @@
 # Copyright (c) 2026 Kevin J. Rice
-# ruff: noqa: INP001  # pytest collects this file from python/tests, which has no __init__.py.
 """Check the PyPI readme: its example output, its links and the pyproject readme key."""
 
 import contextlib
