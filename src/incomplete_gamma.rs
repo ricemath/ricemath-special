@@ -195,7 +195,7 @@ pub(crate) fn gamma_pq<T: Float>(a: T, x: T) -> Result<(T, T), Error> {
         for n in 1..=200_000 {
             t = t * x / (a + T::from_f64(f64::from(n)));
             s = s + t;
-            if t <= s * T::EPSILON * T::from_f64(4.0) {
+            if t <= s * T::EPSILON / T::from_f64(4.0) {
                 converged = true;
                 break;
             }
@@ -218,7 +218,7 @@ pub(crate) fn gamma_pq<T: Float>(a: T, x: T) -> Result<(T, T), Error> {
             t = -t * x / n;
             let term = t / (a + n);
             r = r + term;
-            if term.abs() <= r.abs() * T::EPSILON * T::from_f64(4.0) {
+            if term.abs() <= r.abs() * T::EPSILON / T::from_f64(4.0) {
                 converged = true;
                 break;
             }
