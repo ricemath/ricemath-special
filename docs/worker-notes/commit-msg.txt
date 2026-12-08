@@ -1,3 +1,3 @@
-SPECIAL-PYTHON-README-FOR-PYPI: remove unused noqa INP001 from test_readme.py
+SPECIAL-PYTHON-README-FOR-PYPI: worker notes for the lint fix
 
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
