@@ -133,7 +133,7 @@ fn solve_coordinate<T: Float>(a: T, b: T, target: T, reflected: bool) -> Result<
         }
         let next = if newton.is_finite() && newton > lo && newton < hi {
             newton
-        } else if hi > four * lo.max(tiny) {
+        } else if hi > four + lo.max(tiny) {
             ((lo.max(tiny).ln() + hi.ln()) * T::HALF).exp()
         } else {
             lo + (hi - lo) * T::HALF
