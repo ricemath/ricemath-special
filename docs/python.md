@@ -1,10 +1,42 @@
-# Python (`python/pyrmspecial`)
+# Python (`python/pyrmathspecial`)
+
+## Install
+
+```sh
+pip install pyrmathspecial
+```
+
+```python
+import pyrmathspecial
+
+pyrmathspecial.gamma(5.0)
+```
+
+The package supports CPython 3.11 and later versions (`requires-python = ">=3.11"`).
+The wheel is `pyrmathspecial-<version>-cp311-abi3-<platform>.whl`.
+`.github/workflows/wheels.yml` builds wheels for these platforms:
+
+- Linux x86_64 and aarch64, manylinux and musllinux.
+- macOS x86_64 and arm64, macOS 11.0 and later.
+- Windows amd64.
+
+A wheel holds the compiled pyo3 module, the Python code of the ctypes layer, and the C library of `capi/`
+in `pyrmathspecial/_lib/`. A wheel has no runtime dependency, and an installed package needs no Rust toolchain.
+
+To build the wheel from source, you need `maturin` and the Rust toolchain.
+Put the C library in `python/pyrmathspecial/_lib/` (git ignores this folder), then run maturin:
+
+```sh
+cargo build --release -p ricemath-special-capi
+mkdir -p python/pyrmathspecial/_lib && cp target/release/libricemath_special_capi.so python/pyrmathspecial/_lib/
+(cd python && maturin build --release --out ../target/wheels)
+```
 
 ## Status
 
 Parts 1 to 4 are done: the ctypes package, public functions and type stubs, fixture replay,
 thread tests, and this checked example. The package also has a compiled pyo3 module,
-`pyrmspecial._native_pyo3` (`python/pyo3/`). The package builds as a platform wheel named `pyrmspecial`
+`pyrmathspecial._native_pyo3` (`python/pyo3/`). The package builds as a platform wheel named `pyrmathspecial`
 with maturin (`python/pyproject.toml`, `.github/workflows/wheels.yml`).
 
 ## Why ctypes
@@ -15,37 +47,14 @@ when that library is supplied. Building the library from this checkout requires 
 
 ## Compiled pyo3 module
 
-The wheel uses the compiled pyo3 module `pyrmspecial._native_pyo3`: `import pyrmspecial` imports it when it
+The wheel uses the compiled pyo3 module `pyrmathspecial._native_pyo3`: `import pyrmathspecial` imports it when it
 is present, and otherwise uses the ctypes layer. Both give the same names, signatures, results and error
-classes; `pyrmspecial._BACKEND_NAME` is `"pyo3"` or `"ctypes"`.
+classes; `pyrmathspecial._BACKEND_NAME` is `"pyo3"` or `"ctypes"`.
 
 Call overhead, ctypes vs pyo3: one scalar call costs about 9 µs through ctypes and about 0.6 µs through
 pyo3 (`gamma(2.5)`, best of 5 runs of 200000 calls, CPython 3.14, x86_64 Linux); `beta_inc(2, 3, 0.4)`
 costs about 11 µs and 1.3 µs. Most of the ctypes time is argument conversion and the error-detail
 structure, not the computation.
-
-## Install
-
-```sh
-pip install pyrmspecial
-```
-
-```python
-import pyrmspecial
-
-pyrmspecial.gamma(5.0)
-```
-
-The wheel is `pyrmspecial-<version>-cp311-abi3-<platform>.whl` (CPython 3.11 or later): the compiled
-pyo3 module, the Python code of the ctypes layer, and the C library of `capi/` in `pyrmspecial/_lib/`, so an
-installed package needs no Rust toolchain. To build the wheel from this checkout (needs `maturin` and the Rust
-toolchain), put the C library in `python/pyrmspecial/_lib/` (ignored by git), then run maturin:
-
-```sh
-cargo build --release -p ricemath-special-capi
-mkdir -p python/pyrmspecial/_lib && cp target/release/libricemath_special_capi.so python/pyrmspecial/_lib/
-(cd python && maturin build --release --out ../target/wheels)
-```
 
 ## Setup
 

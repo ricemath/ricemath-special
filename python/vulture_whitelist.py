@@ -25,6 +25,8 @@ FUNCTIONS = (
     w.beta_inc_inv_f32,
     # Read by Python and setuptools: help(), inspect.signature() and setup.py has_ext_modules.
     w.__doc__,
+    # Read by the package tests (test_package.py) through function.__qualname__.
+    w.__qualname__,
     w.__signature__,
     w.has_ext_modules,
 )

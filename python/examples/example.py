@@ -5,7 +5,7 @@
 import math
 import sys
 
-import pyrmspecial as special
+import pyrmathspecial as special
 
 sys.stdout.write(f"gamma(4.5) = {special.gamma(4.5):.17g}\n")
 sys.stdout.write(f"ln_gamma(100) = {special.ln_gamma(100):.17g}\n")

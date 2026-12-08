@@ -5,7 +5,7 @@ edition = "2024"
 rust-version = "1.85"
 license = "MIT OR Apache-2.0"
 publish = false
-description = "pyo3 extension module pyrmspecial._native_pyo3 over ricemath-special."
+description = "pyo3 extension module pyrmathspecial._native_pyo3 over ricemath-special."
 
 [lib]
 name = "_native_pyo3"

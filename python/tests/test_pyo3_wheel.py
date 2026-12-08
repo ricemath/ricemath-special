@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
-"""Given the package with and without pyrmspecial._native_pyo3, verify the backend choice.
+"""Given the package with and without pyrmathspecial._native_pyo3, verify the backend choice.
 
 Plain pytest (this project has no pytest-bdd). Each test names its Given / When / Then criterion.
 """
@@ -13,9 +13,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pyrmspecial as special
+import pyrmathspecial as special
 import pytest
-from pyrmspecial import _errors, _functions
+from pyrmathspecial import _errors, _functions
 from test_replay import backend
 
 _ROOT = Path(__file__).resolve().parents[2]
@@ -46,7 +46,7 @@ def _parameters(function: object) -> list[tuple[str, str, object]]:
 
 
 def test_installed_wheel_uses_the_pyo3_module() -> None:
-    """Given the installed wheel, when pyrmspecial is imported, then _native_pyo3 is in use."""
+    """Given the installed wheel, when pyrmathspecial is imported, then _native_pyo3 is in use."""
     native = backend("pyo3")
     _equal(vars(special)["_NATIVE_PYO3"], native)
     _equal(vars(special)["_BACKEND_NAME"], "pyo3")
@@ -58,25 +58,25 @@ def test_installed_wheel_uses_the_pyo3_module() -> None:
 
 
 def test_fallback_to_the_ctypes_layer() -> None:
-    """Given _native_pyo3 is not importable, when pyrmspecial is imported, then ctypes is used."""
-    environment = dict(os.environ, PYTHONPATH=str(Path(special.__file__).resolve().parents[1]))
+    """Given _native_pyo3 is missing, when pyrmathspecial is imported, then ctypes is used."""
+    environment = os.environ | {"PYTHONPATH": str(Path(special.__file__).resolve().parents[1])}
     result = subprocess.run(
         [
             sys.executable,
             "-c",
             (
                 "import sys\n"
-                "sys.modules['pyrmspecial._native_pyo3'] = None\n"
-                "import pyrmspecial\n"
-                "from pyrmspecial import _errors, _functions\n"
-                "assert vars(pyrmspecial)['_BACKEND_NAME'] == 'ctypes'\n"
-                "assert vars(pyrmspecial)['_NATIVE_PYO3'] is None\n"
-                "missing = [n for n in pyrmspecial.__all__ if not hasattr(pyrmspecial, n)]\n"
+                "sys.modules['pyrmathspecial._native_pyo3'] = None\n"
+                "import pyrmathspecial\n"
+                "from pyrmathspecial import _errors, _functions\n"
+                "assert vars(pyrmathspecial)['_BACKEND_NAME'] == 'ctypes'\n"
+                "assert vars(pyrmathspecial)['_NATIVE_PYO3'] is None\n"
+                "missing = [n for n in pyrmathspecial.__all__ if not hasattr(pyrmathspecial, n)]\n"
                 "assert not missing, missing\n"
                 "names = _functions.NAMES\n"
-                "assert all(getattr(pyrmspecial, n) is getattr(_functions, n) for n in names)\n"
-                "assert pyrmspecial.SpecialError is _errors.SpecialError\n"
-                "assert pyrmspecial.gamma(5.0) == 24.0\n"
+                "assert all(getattr(pyrmathspecial, n) is getattr(_functions, n) for n in names)\n"
+                "assert pyrmathspecial.SpecialError is _errors.SpecialError\n"
+                "assert pyrmathspecial.gamma(5.0) == 24.0\n"
             ),
         ],
         capture_output=True,
@@ -103,17 +103,22 @@ def test_public_api_and_stubs_match() -> None:
     _equal({name for name in stubbed if not hasattr(native, name)}, set())
 
 
-def test_workflow_builds_without_publish() -> None:
-    """Given wheels.yml, when it is read, then maturin-action builds the same platforms only."""
+def test_workflow_builds_the_same_platforms_and_publishes_by_trusted_publishing() -> None:
+    """Given wheels.yml, when read, then the same platforms build and only publish has id-token."""
     workflow = (_ROOT / ".github" / "workflows" / "wheels.yml").read_text("utf-8")
     _equal(bool(re.search(r"uses: PyO3/maturin-action@[0-9a-f]{40} ", workflow)), expected=True)
     _equal(tuple(re.findall(r"name: ([a-z0-9_-]+),", workflow)), _PLATFORMS)
-    for forbidden in ("publish", "secrets", "upload-pypi", "twine", "cibuildwheel"):
+    # The publish job (trusted publishing, pinned pypa action) replaces the old no-publish rule.
+    _equal(bool(re.search(r"^  publish:\n", workflow, re.MULTILINE)), expected=True)
+    pypi_pin = r"uses: pypa/gh-action-pypi-publish@[0-9a-f]{40} # v"
+    _equal(bool(re.search(pypi_pin, workflow)), expected=True)
+    _equal(workflow.count("id-token: write"), 1)
+    for forbidden in ("secrets", "upload-pypi", "twine", "cibuildwheel"):
         _equal((forbidden, forbidden in workflow.lower()), (forbidden, False))
 
 
 def test_docs_name_the_compiled_module() -> None:
     """Given docs/python.md, when it is read, then it names the pyo3 module and the overhead."""
     text = (_ROOT / "docs" / "python.md").read_text("utf-8")
-    for needle in ("pyrmspecial._native_pyo3", "call overhead", "ctypes", "maturin"):
+    for needle in ("pyrmathspecial._native_pyo3", "call overhead", "ctypes", "maturin"):
         _equal((needle, needle in text.lower()), (needle, True))

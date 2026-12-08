@@ -1,2 +1,2 @@
 # The C library that tools/gate.sh and wheels.yml copy in before maturin builds the wheel.
-/pyrmspecial/_lib/
+/pyrmathspecial/_lib/

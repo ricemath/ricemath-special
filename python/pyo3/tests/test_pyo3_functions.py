@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""Given pyrmspecial._native_pyo3, verify its functions against the ctypes layer."""
+"""Given pyrmathspecial._native_pyo3, verify its functions against the ctypes layer."""
 
 import array
 import ctypes
@@ -11,12 +11,12 @@ import struct
 from collections.abc import Callable
 from pathlib import Path
 
-import pyrmspecial
+import pyrmathspecial
 import pytest
-from pyrmspecial import _errors, _functions
+from pyrmathspecial import _errors, _functions
 
 # The compiled module has no type stub: import it by name, so its attributes are dynamic.
-native = importlib.import_module("pyrmspecial._native_pyo3")
+native = importlib.import_module("pyrmathspecial._native_pyo3")
 
 _CRATE = Path(__file__).resolve().parents[1]
 _NAMES = _functions.NAMES
@@ -65,7 +65,8 @@ def test_every_ctypes_function_exists() -> None:
     """Scenario: every ctypes function exists in the pyo3 module."""
     _equal(len(_NAMES), 42)
     _equal([name for name in _NAMES if not callable(getattr(native, name, None))], [])
-    _equal(sorted(name for name in vars(pyrmspecial)["__all__"] if name in _NAMES), sorted(_NAMES))
+    exported = vars(pyrmathspecial)["__all__"]
+    _equal(sorted(name for name in exported if name in _NAMES), sorted(_NAMES))
 
 
 @pytest.mark.parametrize("name", _NAMES)
