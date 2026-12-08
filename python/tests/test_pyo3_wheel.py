@@ -58,8 +58,7 @@ def test_installed_wheel_uses_the_pyo3_module() -> None:
 
 
 def test_fallback_to_the_ctypes_layer() -> None:
-    """Given _native_pyo3 is not importable,
-    when pyrmathspecial is imported, then ctypes is used."""
+    """Given _native_pyo3 is missing, when pyrmathspecial is imported, then ctypes is used."""
     environment = dict(os.environ, PYTHONPATH=str(Path(special.__file__).resolve().parents[1]))
     result = subprocess.run(
         [
