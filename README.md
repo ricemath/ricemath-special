@@ -129,7 +129,8 @@ See [PLAN.md](PLAN.md) for tolerances and cases that have no measurement.
 ### Python
 
 The repository of this crate also contains a binding over the C library for Python.
-The package `pyrmspecial` uses ctypes and gives each function in f64 and f32. Status: complete, not yet published.
+The package `pyrmathspecial` in `python/` uses ctypes (standard library only) and gives each function in f64 and f32,
+replayed bit for bit against the fixtures. Its PyPI name is `pyrmathspecial`. Status: complete, not yet published.
 See [docs/python.md](docs/python.md).
 
 ### C

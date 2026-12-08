@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Real special functions over the Rust library, in f64 and f32.
 
-The compiled pyo3 module ``pyrmspecial._native_pyo3`` is used when it is present (the wheel holds
+The compiled pyo3 module ``pyrmathspecial._native_pyo3`` is used when it is present (the wheel holds
 it); otherwise the ctypes layer over the C library of capi/ is used. Both give the same names,
 signatures and error classes.
 """

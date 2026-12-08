@@ -1,13 +1,13 @@
 # Copyright (c) 2026 Kevin J. Rice
-# Platform wheel of the pyrmspecial package, built by maturin: the compiled pyo3 module
-# pyrmspecial._native_pyo3 (abi3, CPython 3.11+) of python/pyo3/ and the ctypes layer with the C library
-# of capi/ in pyrmspecial/_lib/ (copied there by tools/gate.sh or wheels.yml before the build).
+# Platform wheel of the pyrmathspecial package, built by maturin: the compiled pyo3 module
+# pyrmathspecial._native_pyo3 (abi3, CPython 3.11+) of python/pyo3/ and the ctypes layer with the C library
+# of capi/ in pyrmathspecial/_lib/ (copied there by tools/gate.sh or wheels.yml before the build).
 [build-system]
 requires = ["maturin>=1.9,<2"]
 build-backend = "maturin"
 
 [project]
-name = "pyrmspecial"
+name = "pyrmathspecial"
 version = "0.1.0"
 description = "Gamma, beta and error special functions in f64 and f32 over the ricemath-special C library."
 readme = "README.md"
@@ -33,9 +33,9 @@ Repository = "https://github.com/ricemath/ricemath-special-rust"
 
 [tool.maturin]
 bindings = "pyo3"
-module-name = "pyrmspecial._native_pyo3"
+module-name = "pyrmathspecial._native_pyo3"
 manifest-path = "pyo3/Cargo.toml"
 python-source = "."
-python-packages = ["pyrmspecial"]
+python-packages = ["pyrmathspecial"]
 features = ["pyo3/abi3-py311", "pyo3/extension-module"]
-include = [{ path = "pyrmspecial/_lib/*", format = "wheel" }]
+include = [{ path = "pyrmathspecial/_lib/*", format = "wheel" }]

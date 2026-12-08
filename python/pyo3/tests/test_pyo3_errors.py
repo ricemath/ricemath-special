@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""Given pyrmspecial._native_pyo3, verify its exception classes against the ctypes layer."""
+"""Given pyrmathspecial._native_pyo3, verify its exception classes against the ctypes layer."""
 
 import importlib
 import math
@@ -7,11 +7,11 @@ import tomllib
 from pathlib import Path
 
 import pytest
-from pyrmspecial import _errors, _functions
-from pyrmspecial._native import ErrorDetail
+from pyrmathspecial import _errors, _functions
+from pyrmathspecial._native import ErrorDetail
 
 # The compiled module has no type stub: import it by name, so its attributes are dynamic.
-native = importlib.import_module("pyrmspecial._native_pyo3")
+native = importlib.import_module("pyrmathspecial._native_pyo3")
 
 _ROOT = Path(__file__).resolve().parents[3]
 _NAMES = ("SpecialError", "InvalidInputError", "NoValueError", "NoConvergenceError")
@@ -63,10 +63,10 @@ def test_excluded_from_root_workspace() -> None:
 
 def test_compiled_module_imports() -> None:
     """Scenario: compiled module imports."""
-    _equal(native.__name__, "pyrmspecial._native_pyo3")
+    _equal(native.__name__, "pyrmathspecial._native_pyo3")
     module_file = native.__file__
     if module_file is None:
-        pytest.fail("pyrmspecial._native_pyo3 has no __file__")
+        pytest.fail("pyrmathspecial._native_pyo3 has no __file__")
     _equal(Path(module_file).suffix, ".so")
 
 
@@ -76,7 +76,7 @@ def test_classes_match(name: str) -> None:
     ours = getattr(native, name)
     theirs = getattr(_errors, name)
     _equal(ours.__name__, theirs.__name__)
-    _equal(ours.__module__, "pyrmspecial._native_pyo3")
+    _equal(ours.__module__, "pyrmathspecial._native_pyo3")
     _equal([base.__name__ for base in ours.__bases__], [b.__name__ for b in theirs.__bases__])
     for base, other in zip(ours.__bases__, theirs.__bases__, strict=True):
         if other.__module__ == "builtins":
