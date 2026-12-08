@@ -94,3 +94,33 @@ fn series_values_near_the_oracle() {
     assert!(e <= 8, "erfcx {e} ulps");
     assert!(d <= 8, "dawson {d} ulps");
 }
+
+/// Gamma(a) / Gamma(b) for integers a, b as an f64 product of integers (relative error below
+/// 40 f64 roundings, far below one f32 ulp).
+fn int_ratio(a: u32, b: u32) -> f64 {
+    let (lo, hi) = if a >= b { (b, a) } else { (a, b) };
+    let p: f64 = (lo..hi).map(f64::from).product();
+    if a >= b { p } else { 1.0 / p }
+}
+
+#[test]
+fn scratch_gamma_ratio_f32() {
+    use ricemath_special::gamma_ratio;
+    for a in 1..=40u32 {
+        for b in 1..=40u32 {
+            let r = int_ratio(a, b);
+            if !(r.is_finite() && r < f64::from(f32::MAX) && r > 1e-37) { continue; }
+            let y = gamma_ratio(a as f32, b as f32).unwrap();
+            let e = (f64::from(y) - r).abs() / (r * f64::from(f32::EPSILON));
+            if e > 0.5 { println!("f32 {a} {b} err {e:.3}"); }
+        }
+    }
+    for a in 160..=171u32 {
+        for b in [1u32, 2, 9, 10, 11, 20, 160, 165, 168, 169, 170, 171] {
+            let r = int_ratio(a, b);
+            let y = gamma_ratio(f64::from(a), f64::from(b)).unwrap();
+            let e = (y - r).abs() / (r * f64::EPSILON);
+            println!("f64 {a} {b} err {e:.3}");
+        }
+    }
+}
