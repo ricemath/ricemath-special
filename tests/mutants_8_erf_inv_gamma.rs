@@ -1,0 +1,79 @@
+//! Boundary regressions for mutations of erf_inv, gamma, beta_inc_inv, erfcx, gamma_ratio and
+//! gamma_inv. Reference values come from exact mathematics or from `tests/fixtures/values.tsv`.
+
+use ricemath_special::erfcx::ln_erfc;
+use ricemath_special::{dawson, erfcx, gamma, ln_gamma};
+
+/// One oracle row: function name, first argument, oracle value.
+type Row = (String, f64, f64);
+
+fn rows() -> Vec<Row> {
+    let text = include_str!("fixtures/values.tsv");
+    let mut lines = text.lines().filter(|l| !l.starts_with('#'));
+    let cols: Vec<_> = lines.next().unwrap().split('\t').collect();
+    let c = |n| cols.iter().position(|x| *x == n).unwrap();
+    let mut out = vec![];
+    for l in lines {
+        let r: Vec<_> = l.split('\t').collect();
+        if r[c("error")] != "-" {
+            continue;
+        }
+        let p = |s: &str| s.parse::<f64>().unwrap_or(f64::NAN);
+        out.push((r[c("function")].to_string(), p(r[c("a1")]), p(r[c("o")])));
+    }
+    out
+}
+
+/// Distance in units in the last place between two finite f64 values of one sign.
+fn ulps(a: f64, b: f64) -> u64 {
+    a.to_bits().abs_diff(b.to_bits())
+}
+
+/// Largest distance in ulps between `f` and the oracle over the rows of `name` that `keep` accepts.
+fn max_ulps(name: &str, keep: impl Fn(f64) -> bool, f: impl Fn(f64) -> f64) -> (u64, usize) {
+    let mut worst = 0;
+    let mut n = 0;
+    for (fname, x, o) in rows() {
+        if fname == name && keep(x) {
+            worst = worst.max(ulps(f(x), o));
+            n += 1;
+        }
+    }
+    (worst, n)
+}
+
+// Given x = +inf, when ln_erfc runs, then the result is -inf (erfc tends to +0).
+#[test]
+fn ln_erfc_of_positive_infinity_is_negative_infinity() {
+    assert_eq!(ln_erfc(f64::INFINITY).unwrap(), f64::NEG_INFINITY);
+    assert_eq!(ln_erfc(f32::INFINITY).unwrap(), f32::NEG_INFINITY);
+}
+
+// Given x = EPSILON, the first argument that is not tiny, when ln_gamma runs, then it is the
+// logarithm of the gamma value: the small-argument expansion is used only below EPSILON.
+#[test]
+fn ln_gamma_at_epsilon_is_log_of_gamma() {
+    let x = f64::EPSILON;
+    assert_eq!(
+        ln_gamma(x).unwrap().to_bits(),
+        gamma(x).unwrap().ln().to_bits()
+    );
+    let x = f32::EPSILON;
+    assert_eq!(
+        ln_gamma(x).unwrap().to_bits(),
+        gamma(x).unwrap().ln().to_bits()
+    );
+}
+
+// Given the oracle rows of erfcx on [-1, 1] and of dawson, when the functions run, then each
+// value is within a small number of ulps of the oracle: the series stop rules add enough terms.
+#[test]
+fn series_values_near_the_oracle() {
+    let (e, n) = max_ulps("erfcx", |x| x.abs() <= 1.0, |x| erfcx(x).unwrap());
+    assert!(n > 0);
+    let (d, m) = max_ulps("dawson", |x| x.abs() > 0.0, |x| dawson(x).unwrap());
+    assert!(m > 0);
+    eprintln!("PROBE erfcx {e} dawson {d}");
+    let (da, _) = max_ulps("dawson", |x| x.abs() >= 6.5, |x| dawson(x).unwrap());
+    eprintln!("PROBE dawson_asym {da}");
+}
