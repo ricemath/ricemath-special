@@ -104,13 +104,14 @@ def test_public_api_and_stubs_match() -> None:
 
 
 def test_workflow_builds_the_same_platforms_and_publishes_by_trusted_publishing() -> None:
-    """Given wheels.yml, when it is read, then maturin-action builds the same platforms and only the publish job uploads, with id-token."""
+    """Given wheels.yml, when it is read, then the same platforms build and only publish has id-token."""
     workflow = (_ROOT / ".github" / "workflows" / "wheels.yml").read_text("utf-8")
     _equal(bool(re.search(r"uses: PyO3/maturin-action@[0-9a-f]{40} ", workflow)), expected=True)
     _equal(tuple(re.findall(r"name: ([a-z0-9_-]+),", workflow)), _PLATFORMS)
     # The publish job (trusted publishing, pinned pypa action) replaces the old no-publish rule.
-    _equal(bool(re.search(r"^  publish:\n", workflow, re.M)), expected=True)
-    _equal(bool(re.search(r"uses: pypa/gh-action-pypi-publish@[0-9a-f]{40} # v", workflow)), expected=True)
+    _equal(bool(re.search(r"^  publish:\n", workflow, re.MULTILINE)), expected=True)
+    pypi_pin = r"uses: pypa/gh-action-pypi-publish@[0-9a-f]{40} # v"
+    _equal(bool(re.search(pypi_pin, workflow)), expected=True)
     _equal(workflow.count("id-token: write"), 1)
     for forbidden in ("secrets", "upload-pypi", "twine", "cibuildwheel"):
         _equal((forbidden, forbidden in workflow.lower()), (forbidden, False))
