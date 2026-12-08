@@ -104,9 +104,9 @@ fn int_ratio(a: u32, b: u32) -> f64 {
 }
 
 /// Error of `gamma_ratio(a, b)` in f32 in units of f32 EPSILON relative to the exact quotient.
-fn f32_ratio_error(a: u32, b: u32) -> f64 {
-    let r = int_ratio(a, b);
-    let y = ricemath_special::gamma_ratio(a as f32, b as f32).unwrap();
+fn f32_ratio_error(a: u16, b: u16) -> f64 {
+    let r = int_ratio(u32::from(a), u32::from(b));
+    let y = ricemath_special::gamma_ratio(f32::from(a), f32::from(b)).unwrap();
     (f64::from(y) - r).abs() / (r * f64::from(f32::EPSILON))
 }
 
@@ -118,17 +118,39 @@ fn gamma_ratio_at_the_direct_limit_is_exact() {
     use ricemath_special::gamma_ratio;
     assert_eq!(gamma_ratio(170.0_f64, 169.0).unwrap(), 169.0);
     assert_eq!(gamma_ratio(169.0_f64, 170.0).unwrap(), 1.0 / 169.0);
-    assert!(f32_ratio_error(34, 33) <= 1.0, "{}", f32_ratio_error(34, 33));
-    assert!(f32_ratio_error(33, 34) <= 1.0, "{}", f32_ratio_error(33, 34));
-    assert!(f32_ratio_error(35, 34) <= 1.0, "{}", f32_ratio_error(35, 34));
-    assert!(f32_ratio_error(34, 35) <= 1.0, "{}", f32_ratio_error(34, 35));
+    assert!(
+        f32_ratio_error(34, 33) <= 1.0,
+        "{}",
+        f32_ratio_error(34, 33)
+    );
+    assert!(
+        f32_ratio_error(33, 34) <= 1.0,
+        "{}",
+        f32_ratio_error(33, 34)
+    );
+    assert!(
+        f32_ratio_error(35, 34) <= 1.0,
+        "{}",
+        f32_ratio_error(35, 34)
+    );
+    assert!(
+        f32_ratio_error(34, 35) <= 1.0,
+        "{}",
+        f32_ratio_error(34, 35)
+    );
 }
 
 // Given one argument at XS = 10 or 11 and the other above the f32 limit, when gamma_ratio runs,
 // then the error stays inside the bound of the logarithmic difference method.
 #[test]
 fn gamma_ratio_at_stirling_threshold() {
-    for (a, b, bound) in [(35, 10, 64.0), (36, 10, 48.0), (35, 11, 48.0), (35, 20, 6.0), (36, 30, 24.0)] {
+    for (a, b, bound) in [
+        (35, 10, 64.0),
+        (36, 10, 48.0),
+        (35, 11, 48.0),
+        (35, 20, 6.0),
+        (36, 30, 24.0),
+    ] {
         assert!(f32_ratio_error(a, b) <= bound, "{a} {b}");
         assert!(f32_ratio_error(b, a) <= bound, "{b} {a}");
     }
