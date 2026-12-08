@@ -1,11 +1,11 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
-# ruff: noqa: INP001  (pytest collects python/tests/ as a folder of test files, not a package)
 """Check the PyPI readme: its example output, its links and the pyproject readme key."""
 
-import os
+import contextlib
+import io
 import re
-import subprocess
-import sys
+import runpy
 import tomllib
 from pathlib import Path
 
@@ -13,6 +13,7 @@ import pytest
 
 _PYTHON = Path(__file__).resolve().parents[1]
 _README = _PYTHON / "README.md"
+_DESCRIPTION_LIMIT = 120
 _FORBIDDEN = ("factory-progress", "dev-0", "owner", "path/to/")
 _SECTIONS = (
     "## Install",
@@ -32,23 +33,18 @@ def _block(lines: list[str], fence: str, start: int) -> tuple[str, int]:
     return "\n".join(lines[first:end]) + "\n", end
 
 
-def test_readme_example_prints_its_documented_output() -> None:
+def test_readme_example_prints_its_documented_output(tmp_path: Path) -> None:
     """Given the readme, the first python block prints the text block after it."""
     lines = _README.read_text().splitlines()
     code, end = _block(lines, "```python", 0)
     expected, _ = _block(lines, "```text", end)
-    # The code is the readme of this repository, not outside input.
-    result = subprocess.run(  # noqa: S603
-        [sys.executable, "-c", code],
-        cwd=_PYTHON.parent,
-        env=os.environ.copy(),
-        capture_output=True,
-        text=True,
-        check=True,
-        timeout=10,
-    )
-    if result.stdout != expected:
-        pytest.fail(f"readme example output differs: {result.stdout!r} != {expected!r}")
+    script = tmp_path / "readme_example.py"
+    script.write_text(code)
+    output = io.StringIO()
+    with contextlib.redirect_stdout(output):
+        runpy.run_path(str(script), run_name="__main__")
+    if output.getvalue() != expected:
+        pytest.fail(f"readme example output differs: {output.getvalue()!r} != {expected!r}")
 
 
 def test_readme_has_sections_absolute_links_and_no_work_text() -> None:
@@ -77,7 +73,7 @@ def test_pyproject_uses_readme_file_and_project_urls() -> None:
     project = tomllib.loads(source)["project"]
     if project["readme"] != "README.md":
         pytest.fail("readme must be the file name, not inline text")
-    if len(project["description"]) > 120:  # noqa: PLR2004 - the PyPI summary limit of the task
+    if len(project["description"]) > _DESCRIPTION_LIMIT:
         pytest.fail("description is longer than 120 characters")
     for key in ("Homepage", "Documentation", "Repository", "Issues"):
         if not project["urls"].get(key, "").startswith("https://"):
