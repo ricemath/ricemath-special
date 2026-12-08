@@ -11,3 +11,4 @@ document them precisely; then rerun cargo mutants on the files and tools/gate.sh
 - 2026-12-08T04:29:39Z launcher: no commit for 60 s; 452 s elapsed. Files changed so far: docs/mutants/9-erf-incomplete-gamma.md, docs/worker-notes/demand-f58752be5f9f49fa9bc5de45eb7742c9.md, tests/mutants_9_erf_incomplete_gamma.rs.
 - 2026-12-08T04:30:39Z launcher: no commit for 60 s; 513 s elapsed. Files changed so far: docs/mutants/9-erf-incomplete-gamma.md, docs/worker-notes/demand-f58752be5f9f49fa9bc5de45eb7742c9.md, tests/mutants_9_erf_incomplete_gamma.rs.
 - 2026-12-08T04:31:39Z launcher: no commit for 60 s; 573 s elapsed. Files changed so far: docs/mutants/9-erf-incomplete-gamma.md, docs/worker-notes/demand-f58752be5f9f49fa9bc5de45eb7742c9.md, tests/mutants_9_erf_incomplete_gamma.rs.
+- rustfmt fix; tools/gate.sh GATE GREEN; cargo mutants rerun started
