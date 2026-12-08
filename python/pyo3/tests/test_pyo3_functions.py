@@ -65,7 +65,8 @@ def test_every_ctypes_function_exists() -> None:
     """Scenario: every ctypes function exists in the pyo3 module."""
     _equal(len(_NAMES), 42)
     _equal([name for name in _NAMES if not callable(getattr(native, name, None))], [])
-    _equal(sorted(name for name in vars(pyrmathspecial)["__all__"] if name in _NAMES), sorted(_NAMES))
+    exported = vars(pyrmathspecial)["__all__"]
+    _equal(sorted(name for name in exported if name in _NAMES), sorted(_NAMES))
 
 
 @pytest.mark.parametrize("name", _NAMES)

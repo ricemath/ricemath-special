@@ -1,5 +1,6 @@
 # Copyright (c) 2026 Kevin J. Rice
-# At runtime the error classes and functions come from pyrmathspecial._native_pyo3 when it is present,
+# At runtime the error classes and functions come from pyrmathspecial._native_pyo3
+# when it is present,
 # else from the ctypes layer (_errors, _functions); both have these names and signatures.
 from ._errors import InvalidInputError as InvalidInputError
 from ._errors import NoConvergenceError as NoConvergenceError
