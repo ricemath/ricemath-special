@@ -118,9 +118,9 @@ A pure Go port of every function is in `go/` (package `special`, standard librar
 
 ## Python
 
-The package `pyrmspecial` in `python/` binds the C library with ctypes (standard library only),
+The package `pyrmathspecial` in `python/` binds the C library with ctypes (standard library only),
 with every function in f64 and f32, replayed bit for bit against the fixtures.
-The PyPI package is `pyrmspecial` (`pip install pyrmspecial`), a platform wheel with the C library inside.
+The PyPI package is `pyrmathspecial` (`pip install pyrmathspecial`), a platform wheel with the C library inside.
 See [docs/python.md](docs/python.md).
 
 The Perl module `Math::RiceMath::Special` in `perl/` binds the C library with FFI::Platypus and is not on CPAN; see [docs/perl.md](docs/perl.md).

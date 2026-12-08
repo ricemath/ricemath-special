@@ -174,6 +174,11 @@ JS_FILES=$({ find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null 
 if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"
 else for f in $JS_FILES; do node --check "$f"; done; fi
 if [ -n "$(find wasm/js -name '*.js' 2>/dev/null)" ]; then tsc -p tools/lint/tsconfig.lint.json; fi
+step "Python: package name prefix is pyrmath"
+# Each old-prefix literal is split in two so this file does not name it; case-sensitive.
+a='py''rm'
+b='PY''RM'
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then fail "old Python name prefix: rename to pyrmath"; fi
 step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 step "shell lint v1"
@@ -244,40 +249,40 @@ step "Python: maturin wheel (pyo3 module and ctypes layer) build, install, impor
 # gate-prerequisites.mjs. A missing maturin fails the gate; it is never a skip.
 command -v maturin >/dev/null 2>&1 || fail "required tool maturin is not installed (wheel step)"
 WHEEL_ROOT=$PWD
-rm -rf target/wheels target/wheel-venv target/wheel-run python/pyrmspecial/_lib
+rm -rf target/wheels target/wheel-venv target/wheel-run python/pyrmathspecial/_lib
 # The wheel holds the C library of capi/ for the ctypes layer; python/.gitignore ignores this copy.
 cargo build --offline --locked $J --quiet --release -p ricemath-special-capi
-mkdir -p python/pyrmspecial/_lib
-cp target/release/libricemath_special_capi.so python/pyrmspecial/_lib/
+mkdir -p python/pyrmathspecial/_lib
+cp target/release/libricemath_special_capi.so python/pyrmathspecial/_lib/
 (cd python && maturin build --quiet --release --offline --locked $J --target-dir "$WHEEL_ROOT/target/pyo3" --out "$WHEEL_ROOT/target/wheels")
-rm -rf python/pyrmspecial/_lib
-WHEELS=$(find target/wheels -name 'pyrmspecial-0.1.0-cp311-abi3-*.whl')
-[ "$(printf '%s\n' "$WHEELS" | grep -c .)" = 1 ] || fail "expected exactly one pyrmspecial abi3 wheel, found: $WHEELS"
+rm -rf python/pyrmathspecial/_lib
+WHEELS=$(find target/wheels -name 'pyrmathspecial-0.1.0-cp311-abi3-*.whl')
+[ "$(printf '%s\n' "$WHEELS" | grep -c .)" = 1 ] || fail "expected exactly one pyrmathspecial abi3 wheel, found: $WHEELS"
 [ "$(find target/wheels -name '*.whl' | wc -l)" = 1 ] || fail "unexpected extra wheel in target/wheels"
 WHEEL_LIST=$(python3 -m zipfile -l "$WHEELS")
-printf '%s\n' "$WHEEL_LIST" | grep '^pyrmspecial/_lib/libricemath_special_capi' >/dev/null || fail "wheel has no pyrmspecial/_lib/ C library"
-printf '%s\n' "$WHEEL_LIST" | grep '^pyrmspecial/_native_pyo3\.abi3\.so ' >/dev/null || fail "wheel has no pyo3 module"
-printf '%s\n' "$WHEEL_LIST" | grep '^pyrmspecial/_functions\.py ' >/dev/null || fail "wheel has no ctypes layer"
+printf '%s\n' "$WHEEL_LIST" | grep '^pyrmathspecial/_lib/libricemath_special_capi' >/dev/null || fail "wheel has no pyrmathspecial/_lib/ C library"
+printf '%s\n' "$WHEEL_LIST" | grep '^pyrmathspecial/_native_pyo3\.abi3\.so ' >/dev/null || fail "wheel has no pyo3 module"
+printf '%s\n' "$WHEEL_LIST" | grep '^pyrmathspecial/_functions\.py ' >/dev/null || fail "wheel has no ctypes layer"
 python3 -m venv --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "$WHEELS"
 mkdir -p target/wheel-run
 (cd target/wheel-run && env -u RICEMATH_SPECIAL_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
-  "$WHEEL_ROOT/target/wheel-venv/bin/python" -c 'import pyrmspecial, sys; sys.exit(0 if "/wheel-venv/" in pyrmspecial.__file__ and pyrmspecial._NATIVE_PYO3 is not None and "/wheel-venv/" in pyrmspecial._NATIVE_PYO3.__file__ else pyrmspecial.__file__)')
+  "$WHEEL_ROOT/target/wheel-venv/bin/python" -c 'import pyrmathspecial, sys; sys.exit(0 if "/wheel-venv/" in pyrmathspecial.__file__ and pyrmathspecial._NATIVE_PYO3 is not None and "/wheel-venv/" in pyrmathspecial._NATIVE_PYO3.__file__ else pyrmathspecial.__file__)')
 # RICEMATH_SPECIAL_REQUIRE_PYO3=1: the pyo3 tests fail, not skip, when the compiled module is missing.
 (cd target/wheel-run && env -u RICEMATH_SPECIAL_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 RICEMATH_SPECIAL_REQUIRE_PYO3=1 \
   RICEMATH_SPECIAL_RESULTS="$WHEEL_ROOT/target/python/fixture_results.tsv" \
   "$WHEEL_ROOT/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --rootdir . \
   "$WHEEL_ROOT/python/tests/test_replay.py" "$WHEEL_ROOT/python/tests/test_pyo3_wheel.py")
 
-step "Python: pyo3 module pyrmspecial._native_pyo3 (python/pyo3): fmt, clippy, build, import, error classes"
+step "Python: pyo3 module pyrmathspecial._native_pyo3 (python/pyo3): fmt, clippy, build, import, error classes"
 # Its own Cargo.lock; the root workspace excludes python/pyo3. Build output stays under target/.
 (cd python/pyo3 && cargo fmt --check)
 (cd python/pyo3 && cargo clippy --offline --locked $J --target-dir "$WHEEL_ROOT/target/pyo3" --all-targets -- -D warnings)
 (cd python/pyo3 && cargo build --offline --locked $J --release --target-dir "$WHEEL_ROOT/target/pyo3")
 rm -rf target/pyo3-run target/pyo3-venv
 mkdir -p target/pyo3-run/site
-cp -R python/pyrmspecial target/pyo3-run/site/pyrmspecial
-cp target/pyo3/release/lib_native_pyo3.so target/pyo3-run/site/pyrmspecial/_native_pyo3.abi3.so
+cp -R python/pyrmathspecial target/pyo3-run/site/pyrmathspecial
+cp target/pyo3/release/lib_native_pyo3.so target/pyo3-run/site/pyrmathspecial/_native_pyo3.abi3.so
 python3 -m venv --system-site-packages target/pyo3-venv
 (cd target/pyo3-run && env -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$WHEEL_ROOT/target/pyo3-run/site" \
   RICEMATH_SPECIAL_LIB="$WHEEL_ROOT/target/release/libricemath_special_capi.so" \

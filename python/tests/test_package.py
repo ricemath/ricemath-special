@@ -9,7 +9,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pyrmspecial as special
+import pyrmathspecial as special
 import pytest
 
 _ROOT = Path(__file__).resolve().parents[2]
@@ -22,7 +22,7 @@ def _equal(actual: object, expected: object) -> None:
 
 def test_public_stubs() -> None:
     """Given each export, its stub declares the same parameter names."""
-    tree = ast.parse((_ROOT / "python/pyrmspecial/__init__.pyi").read_text())
+    tree = ast.parse((_ROOT / "python/pyrmathspecial/__init__.pyi").read_text())
     declarations = {}
     for node in tree.body:
         if isinstance(node, ast.FunctionDef):
@@ -56,7 +56,7 @@ def test_missing_library(tmp_path: Path) -> None:
     python_path = str(_ROOT / "python")
     environment = os.environ | {"RICEMATH_SPECIAL_LIB": missing, "PYTHONPATH": python_path}
     result = subprocess.run(
-        [sys.executable, "-c", "import pyrmspecial"],
+        [sys.executable, "-c", "import pyrmathspecial"],
         env=environment,
         capture_output=True,
         text=True,

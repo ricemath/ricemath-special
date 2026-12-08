@@ -6,7 +6,7 @@ import math
 import struct
 from pathlib import Path
 
-import pyrmspecial as special
+import pyrmathspecial as special
 import pytest
 from test_one_argument import _equal
 

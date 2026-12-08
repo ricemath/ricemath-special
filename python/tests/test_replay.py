@@ -11,7 +11,7 @@ from pathlib import Path
 from types import ModuleType
 from typing import NamedTuple
 
-import pyrmspecial as special
+import pyrmathspecial as special
 import pytest
 
 _FUNCTION_COUNT = 21
@@ -47,20 +47,20 @@ FUNCTIONS: dict[str, tuple[Callable[..., float], Callable[..., float]]] = {
 def backend(name: str) -> ModuleType:
     """Return the module with the functions and error classes of one backend.
 
-    "ctypes" is the ctypes layer; "pyo3" is pyrmspecial._native_pyo3, which is skipped when it is
+    "ctypes" is the ctypes layer; "pyo3" is pyrmathspecial._native_pyo3, which is skipped when it is
     not importable unless RICEMATH_SPECIAL_REQUIRE_PYO3=1 (the gate's wheel step) makes it fail.
     """
     if name == "ctypes":
         merged = ModuleType("ctypes_backend")
         for part in ("_errors", "_functions"):
-            vars(merged).update(vars(importlib.import_module("pyrmspecial." + part)))
+            vars(merged).update(vars(importlib.import_module("pyrmathspecial." + part)))
         return merged
     try:
-        return importlib.import_module("pyrmspecial._native_pyo3")
+        return importlib.import_module("pyrmathspecial._native_pyo3")
     except ImportError as error:
         if os.environ.get("RICEMATH_SPECIAL_REQUIRE_PYO3") == "1":
-            pytest.fail(f"pyrmspecial._native_pyo3 is required: {error}")
-        pytest.skip("pyrmspecial._native_pyo3 is not importable")
+            pytest.fail(f"pyrmathspecial._native_pyo3 is required: {error}")
+        pytest.skip("pyrmathspecial._native_pyo3 is not importable")
 
 
 class FixtureRow(NamedTuple):

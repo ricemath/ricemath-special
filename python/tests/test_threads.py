@@ -7,7 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
 from time import monotonic
 
-import pyrmspecial as special
+import pyrmathspecial as special
 import pytest
 from test_replay import FUNCTIONS, FixtureRow, compare_row, read_fixture_rows
 

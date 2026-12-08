@@ -1,9 +1,9 @@
 // Copyright (c) 2026 Kevin J. Rice
-//! The pyo3 extension module `pyrmspecial._native_pyo3`.
+//! The pyo3 extension module `pyrmathspecial._native_pyo3`.
 //!
 //! This part holds the exception classes of the package and the mapping from a core
 //! [`Error`] to them. The classes have the names, bases and fields of the classes in
-//! `python/pyrmspecial/_errors.py`, and a core error raises the class that the ctypes layer
+//! `python/pyrmathspecial/_errors.py`, and a core error raises the class that the ctypes layer
 //! raises for the C status that `capi/` returns for the same error.
 
 use pyo3::exceptions::{PyArithmeticError, PyException, PyValueError};
@@ -13,7 +13,7 @@ use pyo3::types::{PyDict, PyTuple, PyType};
 use ricemath_special::Error;
 
 /// The import path of this module, written into `__module__` of each class.
-const MODULE: &str = "pyrmspecial._native_pyo3";
+const MODULE: &str = "pyrmathspecial._native_pyo3";
 
 /// C status kinds, as `capi/src/lib.rs` defines them (low byte of a status).
 const INVALID_INPUT: i32 = 1;
@@ -116,7 +116,7 @@ fn status(e: &Error, inputs: &[&str]) -> i32 {
     kind + offset
 }
 
-/// Builds the exception for a C status, as `check` of `pyrmspecial._errors` does: the class
+/// Builds the exception for a C status, as `check` of `pyrmathspecial._errors` does: the class
 /// comes from the kind, with `SpecialError` as the fallback for every other kind.
 fn build_status_error(py: Python<'_>, code: i32, field: &str, reason: &str) -> PyResult<PyErr> {
     let all = classes(py)?;
@@ -218,7 +218,7 @@ fn run<T: Send>(
 const PANIC: i32 = 5;
 
 /// Defines the f64 and f32 forms of one function of the ctypes table in
-/// `python/pyrmspecial/_functions.py`, with the same Python names and parameter names.
+/// `python/pyrmathspecial/_functions.py`, with the same Python names and parameter names.
 macro_rules! function {
     ($name:ident, $name_f32:ident, $core:path, $($arg:ident),+) => {
         #[doc = concat!("Call the Rust function `", stringify!($name), "` in f64.")]
@@ -355,7 +355,7 @@ mod functions {
     }
 }
 
-/// The module `pyrmspecial._native_pyo3`.
+/// The module `pyrmathspecial._native_pyo3`.
 #[pymodule(name = "_native_pyo3")]
 fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = module.py();
