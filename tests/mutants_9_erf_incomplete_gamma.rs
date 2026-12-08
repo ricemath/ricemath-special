@@ -20,7 +20,7 @@ fn worst(xs: &[f64], f: impl Fn(f32) -> f32, g: impl Fn(f64) -> f64) -> u32 {
         let xf = x as f32;
         #[allow(clippy::cast_possible_truncation)]
         let want = g(f64::from(xf)) as f32;
-        w = w.max(ulps(f(xf), want));
+        w += ulps(f(xf), want);
     }
     w
 }
