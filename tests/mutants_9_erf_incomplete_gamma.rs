@@ -45,3 +45,33 @@ fn gamma_power_series_f32_total_ulps() {
     assert!(wp <= 1812, "gamma_p f32 power series: {wp} units");
     assert!(wq <= 295, "gamma_q f32 power series: {wq} units");
 }
+
+// Given a < 1 and 0 < x < a + 1 (the small-a series of P and Q), when gamma_p or gamma_q runs
+// in f32 at one of these grid points (a = i / 64, x = k / 512, all exact in f32), then the
+// result has the same bits as the f64 value rounded to f32. The looser stop rule
+// `r * EPSILON * 4` (in place of `/ 4`) stops one term early and moves each result by one unit.
+#[test]
+fn gamma_small_a_series_f32_bits() {
+    // (i, k, true for P or false for Q)
+    let points = [
+        (1_u8, 518_u16, false),
+        (3, 517, false),
+        (13, 367, false),
+        (13, 368, false),
+        (13, 370, true),
+        (13, 370, false),
+        (14, 371, false),
+    ];
+    for (i, k, lower) in points {
+        let a = f32::from(i) / 64.0;
+        let x = f32::from(k) / 512.0;
+        let (a64, x64) = (f64::from(a), f64::from(x));
+        let (got, want64) = if lower {
+            (gamma_p(a, x).unwrap(), gamma_p(a64, x64).unwrap())
+        } else {
+            (gamma_q(a, x).unwrap(), gamma_q(a64, x64).unwrap())
+        };
+        let want: f32 = format!("{want64:.30e}").parse().unwrap();
+        assert_eq!(got.to_bits(), want.to_bits(), "a = {i}/64, x = {k}/512, P = {lower}");
+    }
+}
