@@ -30,6 +30,32 @@ fn grid(m: u32, d: f64) -> Vec<f64> {
     (1..=m).map(|k| f64::from(k) / d).collect()
 }
 
+#[test]
+fn probe() {
+    for k in 1..=65536_u32 {
+        let x = k as f32 / 65536.0;
+        if erf(x).unwrap() != erf(f64::from(x)).unwrap() as f32 {
+            println!("P erf {x:e}");
+        }
+    }
+    for a in [1.0_f32, 1.5, 2.0, 3.25, 5.0, 10.0, 0.125, 0.25, 0.5, 0.75, 0.875] {
+        for k in 1..=4096_u32 {
+            let x = k as f32 / 1024.0;
+            if x >= a + 1.0 {
+                break;
+            }
+            let a6 = f64::from(a);
+            let x6 = f64::from(x);
+            if gamma_p(a, x).unwrap() != gamma_p(a6, x6).unwrap() as f32 {
+                println!("P gp {a:e} {x:e}");
+            }
+            if gamma_q(a, x).unwrap() != gamma_q(a6, x6).unwrap() as f32 {
+                println!("P gq {a:e} {x:e}");
+            }
+        }
+    }
+}
+
 // Given f32 arguments 1/256 .. 1 (the Taylor series of erf), when erf and erfc run in f32,
 // then each result is within 1 unit of the f64 value rounded to f32.
 #[test]

@@ -53,7 +53,7 @@ fn series<T: Float>(x: T) -> T {
         t = -t * x2 / n_f;
         let term = t / T::from_f64(f64::from(2 * n + 1));
         sum = sum + term;
-        if term.abs() <= sum.abs() * T::EPSILON / four {
+        if term.abs() <= sum.abs() * T::EPSILON * four {
             break;
         }
     }
