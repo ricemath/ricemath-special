@@ -170,13 +170,27 @@ fn given_repository_when_version_check_runs_then_pyproject_and_cargo_agree() {
             .expect("read version file")
     };
     let cargo = read("Cargo.toml");
-    assert!(cargo.contains("\npublish = false"), "root Cargo.toml keeps publish = false");
+    assert!(
+        cargo.contains("\npublish = false"),
+        "root Cargo.toml keeps publish = false"
+    );
     let version = format!("\nversion = \"{}\"\n", env!("CARGO_PKG_VERSION"));
-    for path in ["capi/Cargo.toml", "wasm/Cargo.toml", "python/pyo3/Cargo.toml", "python/pyproject.toml"] {
-        assert!(read(path).contains(&version), "{path} states the crate version");
+    for path in [
+        "capi/Cargo.toml",
+        "wasm/Cargo.toml",
+        "python/pyo3/Cargo.toml",
+        "python/pyproject.toml",
+    ] {
+        assert!(
+            read(path).contains(&version),
+            "{path} states the crate version"
+        );
     }
     let citation = format!("\nversion: {}\n", env!("CARGO_PKG_VERSION"));
-    assert!(read("CITATION.cff").contains(&citation), "CITATION.cff states the crate version");
+    assert!(
+        read("CITATION.cff").contains(&citation),
+        "CITATION.cff states the crate version"
+    );
 }
 
 #[test]
