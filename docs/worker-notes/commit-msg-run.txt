@@ -1,8 +1,0 @@
-SPECIAL-PYPI-MACOS-RUNNERS-THAT-EXIST: move scratch file out of repository root
-
-wheels.yml, the gate retired-runner check and its node tests already name
-macos-15-intel and macos-15. The only remaining fix is the scratch
-commit-message file that sat untracked in the repository root; it now lives
-in docs/worker-notes/. Node test gate-prerequisites.mjs: 66 pass.
-
-Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>

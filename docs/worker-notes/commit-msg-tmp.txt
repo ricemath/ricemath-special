@@ -1,7 +1,0 @@
-SPECIAL-PYPI-MACOS-RUNNERS-THAT-EXIST: test the retired-runner check in the gate
-
-wheels.yml already names macos-15-intel and macos-15, and tools/gate.sh already
-fails on macos-13 or macos-14. Add node tests in gate-prerequisites.mjs that run
-the same runner pattern over a sandbox folder.
-
-Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
