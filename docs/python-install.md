@@ -39,14 +39,6 @@ python -c "import pyrmathspecial as special; print(special.gamma(4.5))"
 ```
 
 The command prints `11.63172839656745`.
-The same check in a script:
-
-```python
-import pyrmathspecial as special
-
-print(f"{special.gamma(4.5):.17g}")
-```
-
 ## Build from source
 
 Build from source when no wheel matches your platform.
@@ -74,14 +66,8 @@ python -m pip install --no-deps --no-index --find-links wheelhouse pyrmathspecia
 
 The project gate uses the same `maturin build` command. It adds `--offline` and its own build options.
 
-The name of the C library file depends on the operating system:
-
-| Operating system | File in `target/release/` |
-|---|---|
-| Linux | `libricemath_special_capi.so` |
-| macOS | `libricemath_special_capi.dylib` |
-| Windows | `ricemath_special_capi.dll` |
-
+The C library file is `libricemath_special_capi.so` on Linux and `libricemath_special_capi.dylib` on macOS.
+On Windows, the file is `ricemath_special_capi.dll`.
 Copy the file for your system into `python/pyrmathspecial/_lib/`.
 
 ## Use a C library that you built

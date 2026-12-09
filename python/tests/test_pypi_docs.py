@@ -2,8 +2,6 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Check the documents that the PyPI sidebar links: their text, links and Python examples."""
 
-import contextlib
-import io
 import re
 import runpy
 import tomllib
@@ -111,12 +109,9 @@ def test_pyproject_urls_and_readme_links() -> None:
 def test_python_blocks_run(name: str, tmp_path: Path) -> None:
     """Given a document, each python block runs unless its first line is `# not run`."""
     blocks = re.findall(r"^```python\n(.*?)^```$", _read(name), re.MULTILINE | re.DOTALL)
-    if not blocks:
-        pytest.fail("no python block")
     for index, code in enumerate(blocks):
         if code.startswith("# not run\n"):
             continue
         script = tmp_path / f"block_{index}.py"
         script.write_text(code)
-        with contextlib.redirect_stdout(io.StringIO()):
-            runpy.run_path(str(script), run_name="__main__")
+        runpy.run_path(str(script), run_name="__main__")

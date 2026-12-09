@@ -30,16 +30,7 @@ assert special.erf_f32(0.5) != special.erf(0.5)
 
 Each argument is one number, and each result is one number.
 The functions do not take a `list`, a `tuple`, an `array.array` or a `memoryview`.
-Use a comprehension to calculate many values.
-
-```python
-import array
-
-import pyrmathspecial as special
-
-values = array.array("d", (special.erf(x) for x in (0.0, 0.5, 1.0)))
-assert len(values) == 3
-```
+Use a comprehension to calculate many values, for example `[special.erf(x) for x in values]`.
 
 ## NaN and infinity
 
@@ -127,8 +118,3 @@ print(pyrmathspecial._BACKEND_NAME)  # pyo3 or ctypes
 
 The package contains `py.typed` and a `.pyi` stub, so type checkers see the signatures.
 The stub declares `float` for each argument and result.
-
-## Same bits as Rust
-
-The package tests compare the Python results with the Rust results bit for bit.
-See the [Python guide](python.md) for more information.
