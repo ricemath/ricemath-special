@@ -12,6 +12,15 @@ Each module instance serves one thread, allocates its argument and result lists,
 | 3 | Gate step: build, types check, fixture replay under Node with equal bits | done |
 | 4 | Document, Node example, README | done |
 
+## Install from npm
+
+```sh
+npm install @ricemath/special
+```
+
+Use Node 22 or later. The npm page is https://www.npmjs.com/package/@ricemath/special.
+The source repository is https://github.com/ricemath/ricemath-special.
+
 ## Build
 
 The owner installs the target once; the gate does not install it:
@@ -82,7 +91,7 @@ A bad call has an empty field and its explanation in reason; core errors preserv
 
 `wasm/js/special.js` is an ES module for Node 22 and browsers, with declarations in `special.d.ts`.
 Its exports are `KIND` (the frozen error kind constants), `SpecialError`, and `load`.
-The private package has no dependencies and contains no `.wasm` file.
+The package has no dependencies and holds the `.wasm` file next to `special.js`.
 
 `await load(source)` accepts an `ArrayBuffer`, a typed array, or a compiled `WebAssembly.Module`.
 It instantiates with no imports and returns exactly `version`, `exports` (the raw module exports),
@@ -152,7 +161,7 @@ console.log(m.f32.gammaP(2.5, 1.5));
   the wrapper copies the detail into the thrown error.
 - All input and output values are dimensionless. Every numeric argument must be finite.
 - A Rust panic traps as a `WebAssembly.RuntimeError`.
-- `@ricemath/special` in `wasm/js/package.json` is private and not published.
+- `@ricemath/special` is the public npm package of `wasm/js/package.json`.
 - A browser example page is not made yet.
 
 ## Tests and proof of equal bits

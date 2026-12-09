@@ -143,6 +143,12 @@ See [docs/c-api.md](docs/c-api.md).
 
 The repository of this crate also contains a WebAssembly build of this crate for WebAssembly and JavaScript.
 The `wasm/` module and the `wasm/js/` wrapper give all 21 functions in `f64` and `f32`. Status: complete, not yet published.
+Install the JavaScript package from npm:
+
+```sh
+npm install @ricemath/special
+```
+
 See [docs/wasm.md](docs/wasm.md).
 
 ### Go
