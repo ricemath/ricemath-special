@@ -18,7 +18,7 @@ USES = re.compile(r"^\s*(?:-\s+)?uses:\s*([^\s#]+)@([^\s#]+)")
 FULL_SHA = re.compile(r"^[0-9a-f]{40}$")
 
 
-def check_text(name, text):
+def check_text(name: str, text: str) -> list[str]:
     """Return a list of error strings for one workflow file's text."""
     errors = []
     for number, line in enumerate(text.splitlines(), start=1):
@@ -37,7 +37,8 @@ def check_text(name, text):
     return errors
 
 
-def check_dirs(dirs):
+def check_dirs(dirs: list[str]) -> list[str]:
+    """Return the errors of every workflow file under the given directories."""
     errors = []
     for directory in dirs:
         for path in sorted(pathlib.Path(directory).glob("*.y*ml")):
@@ -45,7 +46,8 @@ def check_dirs(dirs):
     return errors
 
 
-def self_test():
+def self_test() -> int:
+    """Check the bad publish pin, a short sha and a correct file; return 0 when all hold."""
     good = (
         "steps:\n"
         "  - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3\n"
@@ -75,7 +77,8 @@ def self_test():
     return 0
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Run the self-test or check the given workflow directories; return the exit status."""
     if argv == ["--self-test"]:
         return self_test()
     dirs = argv or [".github/workflows"]
