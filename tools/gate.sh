@@ -45,6 +45,10 @@ if grep -rnE 'macos-1[34]([^0-9]|$)' .github/workflows; then
   fail "a workflow under .github/workflows names a retired macOS runner (macos-13 or macos-14); use macos-15-intel or macos-15"
 fi
 
+step "action pins: full commit hashes, no nonexistent publish pin (standard-library check)"
+python3 -I tools/check_action_pins.py --self-test
+python3 -I tools/check_action_pins.py .github/workflows
+
 step "wheels.yml: py-v tag trigger, PyPI publish job with trusted publishing (standard-library check)"
 python3 -I - <<'PY'
 import re

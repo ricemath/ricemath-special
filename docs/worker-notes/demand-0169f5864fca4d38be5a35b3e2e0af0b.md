@@ -1,0 +1,2 @@
+- Plan: pin publish action to 7245906f in wheels.yml; add tools/check_action_pins.py with --self-test; call from tools/gate.sh; run gate.
+- Keep notes short; commit at end.
