@@ -48,6 +48,30 @@ test('package.json: public, version of the root Cargo.toml, files list', async (
   assert.equal(pkg.repository.directory, 'wasm/js');
 });
 
+test('package.json: repository, homepage, bugs and keywords name the root Cargo.toml repository', async () => {
+  const pkg = JSON.parse(await readFile(join(pkgDir, 'package.json'), 'utf8'));
+  const cargo = await readFile(join(root, 'Cargo.toml'), 'utf8');
+  const repo = cargo.match(/^repository\s*=\s*"([^"]+)"/m)?.[1];
+  assert.ok(repo, 'the root Cargo.toml names a repository');
+  assert.equal(pkg.repository?.url, `git+${repo}.git`, 'field "repository.url" must be "git+" + Cargo.toml repository + ".git"');
+  assert.ok(pkg.homepage?.startsWith(repo), 'field "homepage" must start with the Cargo.toml repository');
+  assert.ok(pkg.bugs?.url?.startsWith(repo), 'field "bugs.url" must start with the Cargo.toml repository');
+  assert.ok(Array.isArray(pkg.keywords) && pkg.keywords.length > 0, 'field "keywords" must be a non-empty list');
+});
+
+test('package.json: version equals the root Cargo.toml version', async () => {
+  const pkg = JSON.parse(await readFile(join(pkgDir, 'package.json'), 'utf8'));
+  const cargo = await readFile(join(root, 'Cargo.toml'), 'utf8');
+  assert.equal(pkg.version, cargo.match(/^version\s*=\s*"([^"]+)"/m)?.[1], 'field "version" must equal the Cargo.toml version');
+});
+
+test('packed tarball: no file contains the text "ricemath-special-rust"', async () => {
+  for (const f of packed.files) {
+    const text = await readFile(join(pkgDir, f.path), 'utf8').catch(() => '');
+    assert.ok(!text.includes('ricemath-special-rust'), `file "${f.path}" in the tarball names ricemath-special-rust`);
+  }
+});
+
 test('tarball lists the .wasm file and no file outside the "files" list', () => {
   assert.deepEqual(packed.files.map((f) => f.path).sort(), [...expectedFiles].sort());
 });
