@@ -22,6 +22,7 @@ Wheels are built for these platforms:
 
 A wheel has no runtime dependency.
 You do not need a Rust toolchain or a compiler to install a wheel.
+See the [install guide](https://github.com/ricemath/ricemath-special/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-special/blob/main/docs/python-wheels.md) and the [Python notes](https://github.com/ricemath/ricemath-special/blob/main/docs/python-notes.md).
 
 ## Example
 
