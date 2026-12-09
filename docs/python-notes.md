@@ -119,7 +119,7 @@ print(pyrmathspecial._BACKEND_NAME)  # pyo3 or ctypes
 - The function names and argument names are the same. Python has all functions in one namespace.
 - Rust functions are generic over `f64` and `f32`. Python uses the suffix `_f32` for `f32`.
 - Rust returns a `Result`. Python returns a `float` or raises an exception.
-- `gamma_sign` returns a number, not an integer type, as in Rust.
+- `gamma_sign` returns a `float`, not an `int`. The Rust function also returns a float type.
 - The Rust constant `VERSION` is `__version__` in Python. The package reads it from the C library.
 - All arguments and results are dimensionless. No function returns a tuple.
 
