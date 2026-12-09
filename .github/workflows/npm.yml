@@ -35,7 +35,8 @@ jobs:
           mkdir -p target/wasm
           cargo build --locked -p ricemath-special-wasm --example fixture_results
           target/debug/examples/fixture_results > target/wasm/fixture_results.tsv
-          node wasm/tests/replay.mjs wasm/js/ricemath_special_wasm.wasm < target/wasm/fixture_results.tsv
+          node wasm/tests/replay.mjs wasm/js/ricemath_special_wasm.wasm \
+            < target/wasm/fixture_results.tsv
       - run: node --test wasm/tests/package.mjs
       - name: dry run of the publish (manual run only)
         if: github.event_name == 'workflow_dispatch'
