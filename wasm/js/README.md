@@ -31,7 +31,7 @@ Node, `fetch` in a browser). `load(bytes)` and `load(module)` take module bytes 
 `WebAssembly.Module` that you supply.
 
 The functions, error codes and the module ABI are in
-[docs/wasm.md](https://github.com/ricemath/ricemath-special-rust/blob/HEAD/docs/wasm.md).
+[docs/wasm.md](https://github.com/ricemath/ricemath-special/blob/HEAD/docs/wasm.md).
 
 ## Licence
 
