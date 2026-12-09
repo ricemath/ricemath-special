@@ -142,7 +142,7 @@ def version_wrapper(copyright_line: str) -> str:
         "%   V = ricemath.special.version() returns the version as a character vector.\n"
         "%\n"
         "%   Outputs:\n"
-        "%     v  character vector, for example 0.1.0.\n"
+        "%     v  character vector, for example 0.1.1.\n"
         "%\n"
         "%   Errors: none.\n"
         "%\n"

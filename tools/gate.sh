@@ -203,6 +203,9 @@ python3 -I tools/check_fixtures.py
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "python/pyproject.toml version equals the root Cargo.toml version (standard-library check)"
+python3 -I tools/check_version.py
+
 step "public function rustdoc sections (standard-library check)"
 python3 -I tools/lint/check_fn_docs.py
 
@@ -314,7 +317,7 @@ mkdir -p python/pyrmathspecial/_lib
 cp target/release/libricemath_special_capi.so python/pyrmathspecial/_lib/
 (cd python && maturin build --quiet --release --offline --locked $J --target-dir "$WHEEL_ROOT/target/pyo3" --out "$WHEEL_ROOT/target/wheels")
 rm -rf python/pyrmathspecial/_lib
-WHEELS=$(find target/wheels -name 'pyrmathspecial-0.1.0-cp311-abi3-*.whl')
+WHEELS=$(find target/wheels -name 'pyrmathspecial-0.1.1-cp311-abi3-*.whl')
 [ "$(printf '%s\n' "$WHEELS" | grep -c .)" = 1 ] || fail "expected exactly one pyrmathspecial abi3 wheel, found: $WHEELS"
 [ "$(find target/wheels -name '*.whl' | wc -l)" = 1 ] || fail "unexpected extra wheel in target/wheels"
 WHEEL_LIST=$(python3 -m zipfile -l "$WHEELS")

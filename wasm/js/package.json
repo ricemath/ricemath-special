@@ -1,6 +1,6 @@
 {
   "name": "@ricemath/special",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Real special functions (gamma, beta, erf, incomplete gamma and beta, and inverses) as a WebAssembly module with a JavaScript wrapper.",
   "license": "MIT OR Apache-2.0",
   "repository": {

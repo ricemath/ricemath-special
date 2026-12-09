@@ -145,6 +145,55 @@ for status, functions, expected, diagnostic in (
 }
 
 #[test]
+fn given_pyproject_version_differs_from_cargo_when_checked_then_version_check_fails() {
+    python(
+        r#"
+import runpy
+check = runpy.run_path('tools/check_version.py')['check_versions']
+cargo = '[package]\nname = "probe"\nversion = "1.2.3"\n'
+assert check(cargo, '[project]\nname = "probe"\nversion = "1.2.3"\n') == []
+errors = check(cargo, '[project]\nname = "probe"\nversion = "1.2.4"\n')
+assert errors == ['version: python/pyproject.toml has 1.2.4, the root Cargo.toml has 1.2.3'], errors
+assert len(check(cargo, '[project]\nname = "probe"\n')) == 1
+assert len(check('[workspace]\n', '[project]\nversion = "1.2.3"\n')) == 1
+assert len(check('not toml = = 1', '[project]\nversion = "1.2.3"\n')) == 1
+"#,
+    );
+}
+
+#[test]
+fn given_repository_when_version_check_runs_then_pyproject_and_cargo_agree() {
+    // The head must state one version: the Python package follows the crate.
+    python("import runpy; runpy.run_path('tools/check_version.py', run_name='__main__')");
+    let read = |path: &str| {
+        std::fs::read_to_string(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(path))
+            .expect("read version file")
+    };
+    let cargo = read("Cargo.toml");
+    assert!(
+        cargo.contains("\npublish = false"),
+        "root Cargo.toml keeps publish = false"
+    );
+    let version = format!("\nversion = \"{}\"\n", env!("CARGO_PKG_VERSION"));
+    for path in [
+        "capi/Cargo.toml",
+        "wasm/Cargo.toml",
+        "python/pyo3/Cargo.toml",
+        "python/pyproject.toml",
+    ] {
+        assert!(
+            read(path).contains(&version),
+            "{path} states the crate version"
+        );
+    }
+    let citation = format!("\nversion: {}\n", env!("CARGO_PKG_VERSION"));
+    assert!(
+        read("CITATION.cff").contains(&citation),
+        "CITATION.cff states the crate version"
+    );
+}
+
+#[test]
 fn given_repository_when_checkers_run_then_specs_and_fixture_digests_pass() {
     python(
         "import runpy; runpy.run_path('tools/check_specs.py', run_name='__main__'); \
