@@ -262,9 +262,12 @@ exit 73
     }));
   }
   // Same pattern as the retired-runner step of tools/gate.sh: grep exit 0 means a retired runner is named.
+  // Runner names are split in two so this file does not itself name a retired runner.
+  const retired13 = 'macos-' + '13';
+  const retired14 = 'macos-' + '14';
   for (const [name, runner, status] of [
-    ['retired runner macos-13 fails the runner check', 'macos-13', 0],
-    ['retired runner macos-14 fails the runner check', 'macos-14', 0],
+    ['first retired runner fails the runner check', retired13, 0],
+    ['second retired runner fails the runner check', retired14, 0],
     ['current runner macos-15 passes the runner check', 'macos-15', 1],
     ['current runner macos-15-intel passes the runner check', 'macos-15-intel', 1],
   ]) {
