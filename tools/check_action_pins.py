@@ -37,15 +37,6 @@ def check_text(name: str, text: str) -> list[str]:
     return errors
 
 
-def check_dirs(dirs: list[str]) -> list[str]:
-    """Return the errors of every workflow file under the given directories."""
-    errors = []
-    for directory in dirs:
-        for path in sorted(pathlib.Path(directory).glob("*.y*ml")):
-            errors.extend(check_text(str(path), path.read_text(encoding="utf-8")))
-    return errors
-
-
 def self_test() -> int:
     """Check the bad publish pin, a short sha and a correct file; return 0 when all hold."""
     good = (
@@ -81,8 +72,10 @@ def main(argv: list[str]) -> int:
     """Run the self-test or check the given workflow directories; return the exit status."""
     if argv == ["--self-test"]:
         return self_test()
-    dirs = argv or [".github/workflows"]
-    errors = check_dirs(dirs)
+    errors = []
+    for directory in argv or [".github/workflows"]:
+        for path in sorted(pathlib.Path(directory).glob("*.y*ml")):
+            errors.extend(check_text(str(path), path.read_text(encoding="utf-8")))
     for e in errors:
         print(e, file=sys.stderr)
     if errors:

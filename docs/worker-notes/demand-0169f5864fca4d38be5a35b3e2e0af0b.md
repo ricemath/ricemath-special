@@ -1,0 +1,1 @@
+- Bloat finding: check_action_pins.py had 4 functions (limit 3); folding check_dirs into main. Pins already fixed in wheels.yml.
