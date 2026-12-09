@@ -1,0 +1,2 @@
+- Task: replace macos-13/macos-14 with macos-15-intel/macos-15 in wheels.yml; add gate check that rejects retired runners.
+- Only wheels.yml names them (git grep). Adding a grep check to tools/gate.sh before GATE GREEN.

@@ -40,6 +40,11 @@ node --test .github/workflows/gate-prerequisites.mjs
 step "workflow actions are pinned by full commit hash"
 node .github/workflows/gate-prerequisites.mjs --check-workflows .github/workflows
 
+step "workflows name no retired macOS runner (macos-13, macos-14)"
+if grep -rnE 'macos-1[34]([^0-9]|$)' .github/workflows; then
+  fail "a workflow under .github/workflows names a retired macOS runner (macos-13 or macos-14); use macos-15-intel or macos-15"
+fi
+
 step "wheels.yml: py-v tag trigger, PyPI publish job with trusted publishing (standard-library check)"
 python3 -I - <<'PY'
 import re
