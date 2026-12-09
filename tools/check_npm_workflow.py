@@ -172,8 +172,9 @@ def publish_errors(lines: list[str]) -> tuple[list[tuple[int, str]], bool]:
                 dispatch_dry_run = dispatch_dry_run or DISPATCH in step_if
                 continue
             if TAG_CONDITION not in f"{job_if} {step_if}":
-                errors.append((number, f"job {name}: npm publish without --dry-run can run "
-                                       f"on workflow_dispatch; add {TAG_CONDITION} to its if"))
+                message = (f"job {name}: npm publish without --dry-run can run "
+                           f"on workflow_dispatch; add {TAG_CONDITION} to its if")
+                errors.append((number, message))
             if not environment_is_npm(body):
                 errors.append((number, f"job {name}: the npm publish has no environment: npm"))
     return errors, dispatch_dry_run
@@ -189,30 +190,33 @@ def check_text(text: str) -> list[tuple[int, str]]:
     errors.extend((number, "tag pattern is not npm-v*: the tag trigger must be ['npm-v*']")
                   for number in tags if lines[number - 1].strip() != TAG_PATTERN)
     if not any(TAG_CHECK.search(line) for line in lines):
-        errors.append((0, "tag/version check is missing: the tag must equal npm-v + "
-                          "the wasm/js/package.json version"))
+        message = ("tag/version check is missing: the tag must equal npm-v + "
+                   "the wasm/js/package.json version")
+        errors.append((0, message))
     if "publish" not in job_spans(lines):
         errors.append((0, "job publish is missing"))
     job_errors, dispatch_dry_run = publish_errors(lines)
     errors.extend(job_errors)
     if not dispatch_dry_run:
-        errors.append((0, "a manual run must run npm publish --dry-run --access public "
-                          "when github.event_name == 'workflow_dispatch'"))
+        message = ("a manual run must run npm publish --dry-run --access public "
+                   "when github.event_name == 'workflow_dispatch'")
+        errors.append((0, message))
     errors.extend((number, "action is not pinned by a 40-character commit sha")
                   for number, line in enumerate(lines, 1)
                   if USES.match(line) and not PIN.search(line))
     return sorted(errors)
 
 
-def expect(condition: bool, message: str) -> None:
+def expect(*, condition: bool, message: str) -> None:
     """Stop the self-test with message when condition is false."""
     if not condition:
-        raise SystemExit(f"check_npm_workflow: self-test failed: {message}")
+        print(f"check_npm_workflow: self-test failed: {message}", file=sys.stderr)
+        raise SystemExit(1)
 
 
 def self_test() -> None:
     """Prove each failure rule on a mutated copy of GOOD, and the good file passes."""
-    expect(check_text(GOOD) == [], "the good workflow must pass")
+    expect(condition=check_text(GOOD) == [], message="the good workflow must pass")
     cases = [
         ("npm publish without --dry-run on workflow_dispatch",
          "run: npm publish --dry-run --access public", "run: npm publish --access public",
@@ -229,9 +233,12 @@ def self_test() -> None:
     ]
     for label, old, new, expected in cases:
         mutated = GOOD.replace(old, new)
-        expect(mutated != GOOD, f"case did not change the text: {label}")
+        expect(condition=mutated != GOOD, message=f"case did not change the text: {label}")
         messages = [message for _, message in check_text(mutated)]
-        expect(any(expected in message for message in messages), f"{label}: {messages}")
+        expect(
+            condition=any(expected in message for message in messages),
+            message=f"{label}: {messages}",
+        )
     print(f"check_npm_workflow: self-test ok ({len(cases)} failure cases and one good file)")
 
 
