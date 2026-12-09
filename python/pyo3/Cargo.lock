@@ -109,14 +109,14 @@ dependencies = [
 
 [[package]]
 name = "ricemath-special"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "libm",
 ]
 
 [[package]]
 name = "ricemath-special-pyo3"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "pyo3",
  "ricemath-special",

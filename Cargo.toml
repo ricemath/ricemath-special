@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-special"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.85"
 description = "Real special functions for f32 and f64: gamma, beta, erf, Dawson, regularized incomplete gamma and beta, and inverses. Rust no_std with no allocation."
