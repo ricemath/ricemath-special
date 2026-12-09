@@ -31,7 +31,7 @@ ricemath.special.gamma(4.5)
 ```
 
 `build_pkg(out_dir, mex_file)` stages everything under `out_dir`, which must be outside the
-repository, and returns `ricemath-special-0.1.0.tar.gz` there. It removes its staging directory
+repository, and returns `ricemath-special-0.1.1.tar.gz` there. It removes its staging directory
 on exit. The archive contains the source helpers, generated namespace, MEX gateway, DESCRIPTION,
 an INDEX enumerated with `python3 -I tools/matlab/gen_mex.py --list`, and both licence files.
 Python 3 and a POSIX shell with `tar` are needed at package build time. Installation uses only the local archive.

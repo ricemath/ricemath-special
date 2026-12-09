@@ -56,7 +56,7 @@ await test("Given a manifest, when checked, then invalid namespace, resource and
     original.replace('DefaultValue="SPECIAL"', 'DefaultValue="WRONG"'),
     original.replace("/functions.json", "/missing.json"),
     original.replace("</OfficeApp>", "</Wrong>"),
-    original.replace("0.1.0.0", "0.2.0.0"),
+    original.replace("0.1.1.0", "0.2.0.0"),
   ]) {
     writeFileSync(manifest, changed);
     assert.notEqual(run(path, "check-manifest").status, 0);

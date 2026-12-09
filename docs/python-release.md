@@ -3,11 +3,17 @@
 The package is built and published by `.github/workflows/wheels.yml`. Nothing is uploaded by a
 merge; the publish job runs only when a `py-v*` tag is pushed.
 
+## Version
+
+The Python version follows the crate version: `version` in `python/pyproject.toml` is always equal
+to `version` in the root `Cargo.toml`. `tools/gate.sh` fails when the two differ. The first PyPI
+release is 0.1.1, and its tag is `py-v0.1.1`.
+
 ## Release steps
 
-1. Bump `version` in `python/pyproject.toml` (the version is the tag without `py-v`).
+1. Bump `version` in `python/pyproject.toml` to the crate version (the version is the tag without `py-v`).
 2. Merge the change to `main`.
-3. Push the tag `py-v<version>` on `main`, for example `git tag py-v0.1.0` then `git push origin py-v0.1.0`.
+3. Push the tag `py-v<version>` on `main`, for example `git tag py-v0.1.1` then `git push origin py-v0.1.1`.
 4. The `wheels` jobs build and test the wheels; the `publish` job checks that the tag matches the
    version and uploads the wheels to PyPI.
 

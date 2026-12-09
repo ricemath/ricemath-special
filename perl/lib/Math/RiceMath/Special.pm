@@ -5,7 +5,7 @@ use strict;
 use warnings;
 use Exporter qw(import);
 use Math::RiceMath::Special::FFI;
-our $VERSION = '0.1.0';
+our $VERSION = '0.1.1';
 our @EXPORT_OK;
 my @functions = (
     [ 'erf',                   'rm_special_erf',                   [qw(x)] ],
