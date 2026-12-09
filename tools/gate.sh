@@ -49,6 +49,10 @@ step "action pins: full commit hashes, no nonexistent publish pin (standard-libr
 python3 -I tools/check_action_pins.py --self-test
 python3 -I tools/check_action_pins.py .github/workflows
 
+step "npm.yml: tag-only publish with environment npm, manual run is a dry run (standard-library check)"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "wheels.yml: py-v tag trigger, PyPI publish job with trusted publishing (standard-library check)"
 python3 -I - <<'PY'
 import re
