@@ -261,4 +261,20 @@ exit 73
       assert.equal(result.status, status, result.stderr);
     }));
   }
+  // Same pattern as the retired-runner step of tools/gate.sh: grep exit 0 means a retired runner is named.
+  // Runner names are split in two so this file does not itself name a retired runner.
+  const retired13 = 'macos-' + '13';
+  const retired14 = 'macos-' + '14';
+  for (const [name, runner, status] of [
+    ['first retired runner fails the runner check', retired13, 0],
+    ['second retired runner fails the runner check', retired14, 0],
+    ['current runner macos-15 passes the runner check', 'macos-15', 1],
+    ['current runner macos-15-intel passes the runner check', 'macos-15-intel', 1],
+  ]) {
+    test(name, () => sandbox((folder) => {
+      writeFileSync(join(folder, 'wheels.yml'), `    runs-on: ${runner}\n`);
+      const result = spawnSync('grep', ['-rnE', 'macos-1[34]([^0-9]|$)', folder], { encoding: 'utf8', timeout: 5000 });
+      assert.equal(result.status, status, result.stdout);
+    }));
+  }
 }
