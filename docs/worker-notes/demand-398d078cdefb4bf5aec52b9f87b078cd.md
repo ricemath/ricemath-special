@@ -1,1 +1,2 @@
 - Start: gate fails at check_lints ruff-baseline diagnostic pairs differ. Investigating.
+- 2026-12-09T04:11:55Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-398d078cdefb4bf5aec52b9f87b078cd.md, tools/check_npm_workflow.py.
