@@ -3,9 +3,12 @@
   "version": "0.1.1",
   "description": "Real special functions (gamma, beta, erf, incomplete gamma and beta, and inverses) as a WebAssembly module with a JavaScript wrapper.",
   "license": "MIT OR Apache-2.0",
+  "keywords": ["gamma", "erf", "special-functions", "incomplete-beta", "no-std", "webassembly", "wasm"],
+  "homepage": "https://github.com/ricemath/ricemath-special/blob/HEAD/docs/wasm.md",
+  "bugs": { "url": "https://github.com/ricemath/ricemath-special/issues" },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ricemath/ricemath-special-rust.git",
+    "url": "git+https://github.com/ricemath/ricemath-special.git",
     "directory": "wasm/js"
   },
   "type": "module",
