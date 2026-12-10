@@ -1,6 +1,7 @@
-// Package special helpers match libm exactly for Abs, Copysign, Floor, Ceil and Round; Sqrt is correctly rounded.
+// The float helpers match libm exactly for Abs, Copysign, Floor, Ceil and Round; Sqrt is correctly rounded.
 // Other wrappers use Go math, evaluating float32 inputs in float64 before rounding.
 // Their results agree with Rust within the shared fixture tolerances.
+
 package special
 
 import "math"

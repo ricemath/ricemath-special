@@ -1,7 +1,7 @@
 # Pure Go package `special`
 
 The module `go/` ports all 44 public Rust functions to pure Go. It uses only the standard library.
-It is not published. The Go package is `special`; its version constant is `Version`.
+The Go package is `special`; its version constant is `Version`.
 
 ## Status
 
@@ -20,14 +20,13 @@ It is not published. The Go package is `special`; its version constant is `Versi
 ## Use
 
 Use Go 1.24 or newer. The module path is `ricemath.com/special`.
-The package needs no C compiler or third-party module. Publication is pending; use a clone and add
-these lines to your application's `go.mod`, adjusting the local path:
+The package needs no C compiler or third-party module. Install it from the module proxy:
 
-```go.mod
-require ricemath.com/special v0.0.0
-
-replace ricemath.com/special => ../ricemath-special-rust/go
+```sh
+go get ricemath.com/special@latest
 ```
+
+See [go/README.md](../go/README.md) for the package files.
 
 Import it as follows:
 
