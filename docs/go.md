@@ -19,20 +19,20 @@ It is not published. The Go package is `special`; its version constant is `Versi
 
 ## Use
 
-Use Go 1.24 or newer. The module path is `github.com/ricemath/ricemath-special-rust/go`.
+Use Go 1.24 or newer. The module path is `ricemath.com/special`.
 The package needs no C compiler or third-party module. Publication is pending; use a clone and add
 these lines to your application's `go.mod`, adjusting the local path:
 
 ```go.mod
-require github.com/ricemath/ricemath-special-rust/go v0.0.0
+require ricemath.com/special v0.0.0
 
-replace github.com/ricemath/ricemath-special-rust/go => ../ricemath-special-rust/go
+replace ricemath.com/special => ../ricemath-special-rust/go
 ```
 
 Import it as follows:
 
 ```go
-import special "github.com/ricemath/ricemath-special-rust/go"
+import special "ricemath.com/special"
 ```
 
 Call `special.Erf(0.5)` for `float64`, or `special.Erf(float32(0.5))` for `float32`.
@@ -227,7 +227,7 @@ error: no value: the result is not a finite value of the type
 
 ## cgo package
 
-Import `github.com/ricemath/ricemath-special-rust/go/cgo`; first run `cargo build --release -p ricemath-special-capi`.
+Import `ricemath.com/special/cgo`; first run `cargo build --release -p ricemath-special-capi`.
 With cgo and a C compiler, its 21 numeric functions return Rust results through the C library; `F32` variants compute in float32. Errors use `special` types with per-call storage. Without cgo, only documentation builds.
 Choose pure Go for portability and all 44 functions; choose cgo for exact Rust results. One `go test -run '^$' -bench . -benchtime 1x ./cgo/` run on Intel(R) Xeon(R) CPU @ 2.80GHz:
 
