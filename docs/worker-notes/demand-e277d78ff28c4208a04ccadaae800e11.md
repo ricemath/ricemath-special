@@ -9,3 +9,4 @@
 - 2026-12-10T06:29:33Z launcher: no commit for 60 s; 484 s elapsed. Files changed so far: docs/worker-notes/demand-e277d78ff28c4208a04ccadaae800e11.md, go/LICENSE-APACHE, go/LICENSE-MIT, go/NOTICE, go/licence_test.go.
 - 2026-12-10T06:30:34Z launcher: no commit for 60 s; 545 s elapsed. Files changed so far: docs/worker-notes/demand-e277d78ff28c4208a04ccadaae800e11.md, go/LICENSE-APACHE, go/LICENSE-MIT, go/NOTICE, go/licence_test.go.
 - 2026-12-10T06:31:35Z launcher: no commit for 60 s; 606 s elapsed. Files changed so far: docs/worker-notes/demand-e277d78ff28c4208a04ccadaae800e11.md, go/LICENSE-APACHE, go/LICENSE-MIT, go/NOTICE, go/licence_test.go.
+Gate green after nolint fix; done.
