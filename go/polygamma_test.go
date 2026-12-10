@@ -6,7 +6,6 @@ import (
 	"regexp"
 	"strings"
 	"testing"
-
 )
 
 func polyUnary[T Float]() map[string]func(T) (T, error) {

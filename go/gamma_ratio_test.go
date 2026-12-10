@@ -3,7 +3,6 @@ package special
 import (
 	"math"
 	"testing"
-
 )
 
 func TestBinomialOracleRows(t *testing.T) {

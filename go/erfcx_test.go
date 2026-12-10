@@ -4,7 +4,6 @@ import (
 	"errors"
 	"math"
 	"testing"
-
 )
 
 func TestErfcxDawsonErfiOracle(t *testing.T) { testScaled[float64](t); testScaled[float32](t) }
