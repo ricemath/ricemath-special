@@ -1,6 +1,3 @@
-// Package special provides special functions of real float32 and float64 arguments.
-// It ports this repository's Rust crate ricemath-special: the gamma family, error
-// functions, regularized incomplete gamma and beta functions, and their inverses.
 package special
 
 // Version is the version of the corresponding Rust crate.
