@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package specialcgo
 
@@ -44,7 +44,7 @@ import "C"
 import (
 	"fmt"
 
-	special "github.com/ricemath/ricemath-special-rust/go"
+	special "ricemath.com/special"
 )
 
 // call keeps output and error storage private to this call; C retains no pointers.

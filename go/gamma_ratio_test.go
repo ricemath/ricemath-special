@@ -3,8 +3,6 @@ package special
 import (
 	"math"
 	"testing"
-
-	"github.com/ricemath/ricemath-special-rust/go/internal/fixture"
 )
 
 func TestBinomialOracleRows(t *testing.T) {
@@ -15,7 +13,7 @@ func TestBinomialOracleRows(t *testing.T) {
 func binomialReplay[T Float](t *testing.T) {
 	t.Helper()
 	file := choose(is32[T](), "binomial_f32.tsv", "binomial.tsv")
-	table, err := fixture.Read("../tests/data/" + file)
+	table, err := repoTable(t, "tests/data/"+file)
 	require(t, err == nil, err)
 	r := report{}
 	for _, row := range table.Rows {

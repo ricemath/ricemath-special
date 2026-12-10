@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	special "github.com/ricemath/ricemath-special-rust/go"
+	special "ricemath.com/special"
 )
 
 func ExampleErf() {

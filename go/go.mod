@@ -1,3 +1,3 @@
-module github.com/ricemath/ricemath-special-rust/go
+module ricemath.com/special
 
 go 1.24

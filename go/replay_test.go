@@ -6,7 +6,7 @@ import (
 	"math"
 	"strings"
 
-	"github.com/ricemath/ricemath-special-rust/go/internal/fixture"
+	"ricemath.com/special/internal/fixture"
 )
 
 type (
@@ -78,7 +78,7 @@ func expectedError(want string, err error) bool {
 // replay preserves all route O, X and P bounds from tests/common/mod.rs.
 func replay[T Float](t reporter, name string, f func([]T) (T, error)) report {
 	file := choose(is32[T](), "values_f32.tsv", "values.tsv")
-	table, err := fixture.Read("../tests/fixtures/" + file)
+	table, err := fixture.Read("testdata/fixtures/" + file)
 	if err != nil {
 		panic(err)
 	}
