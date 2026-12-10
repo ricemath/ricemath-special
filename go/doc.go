@@ -25,7 +25,6 @@
 //
 // # Examples
 //
-// The examples of this package show a call and its error check. Run
-// "go doc -all ricemath.com/special" to see them, or read the file
-// example_test.go in the module.
+// The examples of this package show a call and its error check. See them on
+// pkg.go.dev, or read the file example_test.go in the module.
 package special
