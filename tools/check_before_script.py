@@ -8,13 +8,14 @@ Usage: check_before_script.py --self-test | check_before_script.py FILE_OR_FOLDE
 
 import re
 import sys
+from collections.abc import Iterator
 from pathlib import Path
 
 KEY = re.compile(r"^(\s*)before-script-linux:\s*[|>][-+]?\s*$")
 CD = re.compile(r"(?:^|[;&|(]|\bthen\b|\bdo\b|\belse\b)\s*cd(?:\s|$)")
 
 
-def scripts(text):
+def scripts(text: str) -> Iterator[tuple[int, list[str]]]:
     """Yield (first line number, lines) of each block value of before-script-linux."""
     lines = text.splitlines()
     index = 0
@@ -35,7 +36,7 @@ def scripts(text):
         yield start + 1, block
 
 
-def bad_cd(text):
+def bad_cd(text: str) -> list[int]:
     """Return the line numbers of a `cd` outside a subshell in each before-script-linux value."""
     found = []
     for first, block in scripts(text):
@@ -75,17 +76,22 @@ HEAD = """    steps:
 """
 
 
-def self_test():
+def self_test() -> None:
+    """Check the check: base fails, head passes, other scripts are ignored."""
+    problems = []
     if bad_cd(BASE) != [5]:
-        raise SystemExit("self-test: a cd outside a subshell is not found")
+        problems.append("a cd outside a subshell is not found")
     if bad_cd(HEAD):
-        raise SystemExit("self-test: a cd inside a subshell is reported")
+        problems.append("a cd inside a subshell is reported")
     if bad_cd("run: |\n  cd ..\n"):
-        raise SystemExit("self-test: a script that is not before-script-linux is checked")
+        problems.append("a script that is not before-script-linux is checked")
+    if problems:
+        sys.exit("self-test: " + "; ".join(problems))
     print("check_before_script: self-test passed")
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Run the self-test or check the given files and folders."""
     if argv == ["--self-test"]:
         self_test()
         return 0
@@ -95,11 +101,14 @@ def main(argv):
     files = []
     for name in argv:
         path = Path(name)
-        files += sorted(p for p in path.rglob("*") if p.suffix in (".yml", ".yaml")) if path.is_dir() else [path]
+        if path.is_dir():
+            files += sorted(p for p in path.rglob("*") if p.suffix in (".yml", ".yaml"))
+        else:
+            files.append(path)
     status = 0
     for path in files:
         for number in bad_cd(path.read_text(encoding="utf-8")):
-            print(f"{path}:{number}: before-script-linux changes the directory with cd outside a subshell", file=sys.stderr)
+            print(f"{path}:{number}: before-script-linux: cd outside a subshell", file=sys.stderr)
             status = 1
     if status == 0:
         print("check_before_script: no cd outside a subshell")
