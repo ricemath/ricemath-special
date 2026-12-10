@@ -154,7 +154,7 @@ See [docs/wasm.md](docs/wasm.md).
 ### Go
 
 The repository of this crate also contains a complete port for Go.
-The `go/` package `special` uses only the standard library, in `float32` and `float64`. Status: complete.
+The `go/` package `special` uses only the standard library, in `float32` and `float64`. Status: complete, not yet published.
 Install: `go get ricemath.com/special@latest`. Documentation: https://pkg.go.dev/ricemath.com/special.
 See [docs/go.md](docs/go.md).
 
