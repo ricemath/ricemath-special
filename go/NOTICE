@@ -1,0 +1,28 @@
+ricemath-special
+Copyright (c) 2026 Kevin J. Rice
+Licensed under MIT OR Apache-2.0 (see LICENSE-MIT and LICENSE-APACHE).
+
+Third-party material used to design and check this crate. No third-party code is in this
+repository: the Rust code is written new from the mathematical definitions.
+
+1. The formulas are the definitions, power series, asymptotic series, continued fractions,
+   recurrences and reflection formulas of the special functions as the handbooks give them.
+   No text source was read for the seed. The plan of the crate names scipy's xsf code
+   (BSD-3-Clause) and the Boost.Math test tables (BSL-1.0) as sources; neither was read or
+   copied.
+
+2. mpmath (Python package), version 1.3.0, BSD-3-Clause
+   Used only to compute the oracle values of the fixtures (routes O and S) and the method
+   constants (Bernoulli and zeta values). No code of it is in this repository; the generator
+   imports it.
+
+3. scipy (Python package), version 1.16.3, BSD-3-Clause
+   Used only to compute the reference values of route X (scipy.special in float64). No code
+   of it is in this repository; its source was not read.
+
+4. numpy (Python package), version 2.3.5, BSD-3-Clause
+   Used only by the generator, for the float64 and float32 mirror of the methods that sets the
+   tolerance factors of the fixtures. No code of it is in this repository.
+
+5. libm (Rust crate), the only dependency, MIT OR Apache-2.0 (its own licence files ship with
+   the crate).
