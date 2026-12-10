@@ -5,7 +5,6 @@ import (
 	"math"
 	"testing"
 
-	"ricemath.com/special/internal/fixture"
 )
 
 func TestErfcxDawsonErfiOracle(t *testing.T) { testScaled[float64](t); testScaled[float32](t) }

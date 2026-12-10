@@ -5,7 +5,6 @@ import (
 	"math"
 	"testing"
 
-	"ricemath.com/special/internal/fixture"
 )
 
 // Given oracle rows, when both types are replayed, then O, X, P and error checks pass.

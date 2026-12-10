@@ -3,12 +3,10 @@ package special
 import (
 	"io/fs"
 	"math"
-	"os"
 	"regexp"
 	"strings"
 	"testing"
 
-	"ricemath.com/special/internal/fixture"
 )
 
 func polyUnary[T Float]() map[string]func(T) (T, error) {

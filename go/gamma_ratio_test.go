@@ -4,7 +4,6 @@ import (
 	"math"
 	"testing"
 
-	"ricemath.com/special/internal/fixture"
 )
 
 func TestBinomialOracleRows(t *testing.T) {

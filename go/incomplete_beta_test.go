@@ -3,7 +3,6 @@ package special
 import (
 	"io/fs"
 	"math"
-	"os"
 	"strings"
 	"testing"
 )
