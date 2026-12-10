@@ -60,8 +60,21 @@ jobs:
               curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
               export PATH="$HOME/.cargo/bin:$PATH"
             fi
-            cd .. && cargo build --release --locked -p ricemath-special-capi
-            mkdir -p python/pyrmathspecial/_lib && cp target/release/libricemath_special_capi.so python/pyrmathspecial/_lib/
+            # A subshell: the directory change and the RUSTFLAGS do not reach `maturin build`,
+            # which runs in python/ after this script. musl: build a cdylib (no static C runtime).
+            (
+              set -eu
+              cd ..
+              if [ -n "${CARGO_BUILD_TARGET:-}" ]; then
+                rustup target add "$CARGO_BUILD_TARGET"
+              fi
+              case "${CARGO_BUILD_TARGET:-}" in
+                *musl*) export RUSTFLAGS="${RUSTFLAGS:-} -C target-feature=-crt-static" ;;
+              esac
+              cargo build --release --locked -p ricemath-special-capi
+              mkdir -p python/pyrmathspecial/_lib
+              cp "target/${CARGO_BUILD_TARGET:+$CARGO_BUILD_TARGET/}release/libricemath_special_capi.so" python/pyrmathspecial/_lib/
+            ) || exit 1
       # Install the wheel outside the checkout and replay the Rust fixture results through the
       # pyo3 module (RICEMATH_SPECIAL_REQUIRE_PYO3=1) and the ctypes layer. musllinux wheels do not
       # install on the glibc runner, so they are built only.
