@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package specialcgo
 
@@ -9,8 +9,8 @@ import (
 	"reflect"
 	"testing"
 
-	special "github.com/ricemath/ricemath-special-rust/go"
-	"github.com/ricemath/ricemath-special-rust/go/internal/fixture"
+	special "ricemath.com/special"
+	"ricemath.com/special/internal/fixture"
 )
 
 // Each row covers both concrete C entry points and both pure Go precisions.
@@ -68,7 +68,7 @@ func number(t testing.TB, s string) float64 {
 
 func table(t testing.TB, file string) *fixture.Table {
 	t.Helper()
-	v, err := fixture.Read("../../tests/fixtures/" + file)
+	v, err := fixture.Read("../testdata/fixtures/" + file)
 	check(t, err == nil, err)
 	return v
 }

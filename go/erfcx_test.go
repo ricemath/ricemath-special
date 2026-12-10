@@ -5,7 +5,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/ricemath/ricemath-special-rust/go/internal/fixture"
+	"ricemath.com/special/internal/fixture"
 )
 
 func TestErfcxDawsonErfiOracle(t *testing.T) { testScaled[float64](t); testScaled[float32](t) }
@@ -61,8 +61,8 @@ func testScaled[T Float](t *testing.T) {
 
 func replayExtra[T Float](t *testing.T, name string, rows int, functions map[string]func(T) (T, error)) {
 	t.Helper()
-	file := "../tests/data/" + name + choose(is32[T](), "_f32", "") + ".tsv"
-	table, err := fixture.Read(file)
+	file := "tests/data/" + name + choose(is32[T](), "_f32", "") + ".tsv"
+	table, err := repoTable(t, file)
 	require(t, err == nil, err)
 	require(t, len(table.Rows) == rows, "row count", file)
 	r := report{rows: rows}

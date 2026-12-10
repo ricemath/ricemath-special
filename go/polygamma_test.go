@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-special-rust/go/internal/fixture"
+	"ricemath.com/special/internal/fixture"
 )
 
 func polyUnary[T Float]() map[string]func(T) (T, error) {
@@ -37,7 +37,7 @@ func polyReplay[T Float](t *testing.T) {
 func polyDataReplay[T Float](t *testing.T, name string, count int) {
 	t.Helper()
 	file := name + choose(is32[T](), "_f32.tsv", ".tsv")
-	table, err := fixture.Read("../tests/data/" + file)
+	table, err := repoTable(t, "tests/data/"+file)
 	require(t, err == nil, err)
 	if name == "polygamma_n" {
 		table.Rows = append([][]string{table.Columns}, table.Rows...)
@@ -120,7 +120,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	names := map[string]bool{}
 	declaration := regexp.MustCompile(`(?m)^pub fn ([a-z_0-9]+)`)
 	for _, file := range files {
-		source, err := fs.ReadFile(os.DirFS("../src"), file+".rs")
+		source, err := fs.ReadFile(repoDir(t, "src"), file+".rs")
 		require(t, err == nil, err)
 		source = []byte(strings.SplitN(string(source), "#[cfg(test)]", 2)[0])
 		for _, match := range declaration.FindAllSubmatch(source, -1) {

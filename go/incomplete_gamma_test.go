@@ -5,7 +5,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/ricemath/ricemath-special-rust/go/internal/fixture"
+	"ricemath.com/special/internal/fixture"
 )
 
 // Given oracle rows, when both types are replayed, then O, X, P and error checks pass.
@@ -34,7 +34,7 @@ func TestExpintEnAndExpintE1OracleRows(t *testing.T) {
 
 func expintReplay[T Float](t *testing.T, file string, count int) {
 	t.Helper()
-	table, err := fixture.Read("../tests/data/" + file)
+	table, err := repoTable(t, "tests/data/"+file)
 	require(t, err == nil, err)
 	r := report{}
 	for _, row := range table.Rows {
