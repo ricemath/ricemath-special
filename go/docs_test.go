@@ -201,7 +201,7 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 
 func readModuleFile(t *testing.T, name string) string {
 	t.Helper()
-	data, err := os.ReadFile(name)
+	data, err := os.ReadFile(name) //nolint:gosec // Names come only from fixed lists in the tests.
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -260,7 +260,7 @@ func TestReadmeHoldsTheExample(t *testing.T) {
 	if textBlock == nil {
 		t.Fatal("README.md: missing text block")
 	}
-	line := strings.Count(readme[:strings.Index(readme, textBlock[0])], "\n") + 2
+	line := strings.Count(readme[:max(strings.Index(readme, textBlock[0]), 0)], "\n") + 2
 	compareReadmeOutput(t, textBlock[1], wantOutput, line)
 }
 
@@ -335,7 +335,7 @@ func TestNoReplaceLineInGoFiles(t *testing.T) {
 		if err != nil || d.IsDir() || filepath.Base(path) == "docs_test.go" {
 			return err
 		}
-		data, err := os.ReadFile(path)
+		data, err := os.ReadFile(path) //nolint:gosec // Paths come from walking the module folder.
 		if err != nil {
 			return err
 		}
