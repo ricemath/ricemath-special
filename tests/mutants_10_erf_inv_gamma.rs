@@ -3,8 +3,7 @@
 
 use ricemath_special::erf_inv::normal_quantile;
 use ricemath_special::{
-    beta_inc_inv, dawson, erf, erf_inv, erfc, erfc_inv, erfcx, gamma_p_inv, gamma_q_inv,
-    Error,
+    Error, beta_inc_inv, dawson, erf, erf_inv, erfc, erfc_inv, erfcx, gamma_p_inv, gamma_q_inv,
 };
 
 /// One oracle row: function name, the three arguments and the oracle value.
