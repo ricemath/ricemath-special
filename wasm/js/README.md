@@ -33,7 +33,9 @@ console.log(special.f32.gamma(4.5).toPrecision(9));
 ```
 
 ```text
-OUTPUT_PENDING
+11.63172839656745
+0.5204998778130465
+11.6317282
 ```
 
 This complete program shows a pole error:
@@ -50,7 +52,7 @@ try {
 ```
 
 ```text
-OUTPUT_PENDING
+no_value 2
 ```
 
 Browser: a bundler must resolve the package import. Copy the packaged `.wasm` file to
@@ -64,7 +66,7 @@ console.log(special.f64.gamma(4.5));
 ```
 
 ```text
-OUTPUT_PENDING
+11.63172839656745
 ```
 
 With no argument, `load()` finds the `.wasm` file next to `special.js`.
@@ -163,7 +165,8 @@ console.log(special.f32.gamma(4.5).toPrecision(9));
 ```
 
 ```text
-OUTPUT_PENDING
+11.63172839656745
+11.6317282
 ```
 
 **Method:** Stirling series for large `x`, a reflection formula for negative `x`, and a recurrence to move small `x` up.
@@ -194,7 +197,8 @@ console.log(special.f32.lnGamma(100).toPrecision(9));
 ```
 
 ```text
-OUTPUT_PENDING
+359.1342053695754
+359.134216
 ```
 
 **Method:** Stirling series for large `x`, and a reflection formula and a recurrence for the other values.
@@ -225,7 +229,8 @@ console.log(special.f32.gammaSign(-0.5).toPrecision(9));
 ```
 
 ```text
-OUTPUT_PENDING
+-1
+-1.00000000
 ```
 
 **Method:** It looks at the sign of `x` and at the integer part of `x`, because gamma changes sign between each pair of negative whole numbers.
@@ -256,7 +261,8 @@ console.log(special.f32.digamma(2.5).toPrecision(9));
 ```
 
 ```text
-OUTPUT_PENDING
+0.7031566406452434
+0.703156829
 ```
 
 **Method:** A recurrence moves `x` up to 10 or more, then an asymptotic series gives the value; a reflection formula handles negative `x`.
@@ -287,7 +293,8 @@ console.log(special.f32.trigamma(2.5).toPrecision(9));
 ```
 
 ```text
-OUTPUT_PENDING
+0.49035775610023485
+0.490357786
 ```
 
 **Method:** A recurrence moves `x` up to 10 or more, then an asymptotic series gives the value; a reflection formula handles negative `x`.
@@ -319,7 +326,8 @@ console.log(special.f32.beta(2.5, 3.5).toPrecision(9));
 ```
 
 ```text
-OUTPUT_PENDING
+0.03681553890925539
+0.0368155353
 ```
 
 **Method:** It uses the gamma method, in a form that does not overflow for large `a` and `b`.
@@ -351,7 +359,8 @@ console.log(special.f32.lnBeta(2.5, 3.5).toPrecision(9));
 ```
 
 ```text
-OUTPUT_PENDING
+-3.301835269962053
+-3.30183530
 ```
 
 **Method:** It uses the log-gamma method, in a form that keeps its accuracy for large `a` and `b`.
@@ -383,7 +392,8 @@ console.log(special.f32.gammaRatio(101, 100).toPrecision(9));
 ```
 
 ```text
-OUTPUT_PENDING
+99.99999999999999
+99.9999542
 ```
 
 **Method:** It takes the difference of two log-gamma values in a way that loses few digits.
@@ -415,7 +425,8 @@ console.log(special.f32.pochhammer(2.5, 3).toPrecision(9));
 ```
 
 ```text
-OUTPUT_PENDING
+39.37499999999998
+39.3750267
 ```
 
 **Method:** It uses the gamma ratio method.
@@ -446,7 +457,8 @@ console.log(special.f32.erf(0.5).toPrecision(9));
 ```
 
 ```text
-OUTPUT_PENDING
+0.5204998778130465
+0.520499885
 ```
 
 **Method:** A power series for small `|x|` and a continued fraction for large `|x|`.
@@ -477,7 +489,8 @@ console.log(special.f32.erfc(0.5).toPrecision(9));
 ```
 
 ```text
-OUTPUT_PENDING
+0.4795001221869535
+0.479500115
 ```
 
 **Method:** A power series for small `|x|` and a continued fraction for large `|x|`.
@@ -508,7 +521,8 @@ console.log(special.f32.erfcx(8).toPrecision(9));
 ```
 
 ```text
-OUTPUT_PENDING
+0.06998516620088095
+0.0699851736
 ```
 
 **Method:** A power series for small `|x|` and a continued fraction for large `|x|`.
@@ -539,7 +553,8 @@ console.log(special.f32.dawson(0.5).toPrecision(9));
 ```
 
 ```text
-OUTPUT_PENDING
+0.4244363835020223
+0.424436420
 ```
 
 **Method:** A power series for small `|x|` and an asymptotic series for large `|x|`.
@@ -570,7 +585,8 @@ console.log(special.f32.erfInv(0.9).toPrecision(9));
 ```
 
 ```text
-OUTPUT_PENDING
+1.1630871536766736
+1.16308689
 ```
 
 **Method:** A bracketed Newton solver on `erf` or `erfc`, with a symmetry rule for negative `p`.
@@ -601,7 +617,8 @@ console.log(special.f32.erfcInv(0.05).toPrecision(9));
 ```
 
 ```text
-OUTPUT_PENDING
+1.3859038243496782
+1.38590395
 ```
 
 **Method:** A bracketed Newton solver on `erfc`, with a symmetry rule for `q` above 1.
@@ -633,7 +650,8 @@ console.log(special.f32.gammaP(2.5, 1.5).toPrecision(9));
 ```
 
 ```text
-OUTPUT_PENDING
+0.30001416412137244
+0.300014108
 ```
 
 **Method:** A power series for small `x` and a continued fraction for large `x`.
@@ -665,7 +683,8 @@ console.log(special.f32.gammaQ(2.5, 1.5).toPrecision(9));
 ```
 
 ```text
-OUTPUT_PENDING
+0.6999858358786275
+0.699985862
 ```
 
 **Method:** A power series for small `x` and a continued fraction for large `x`.
@@ -697,7 +716,8 @@ console.log(special.f32.gammaPInv(2.5, 0.95).toPrecision(9));
 ```
 
 ```text
-OUTPUT_PENDING
+5.535248846758175
+5.53524876
 ```
 
 **Method:** A bracketed Newton solver that works with the smaller of the two tails.
@@ -729,7 +749,8 @@ console.log(special.f32.gammaQInv(2.5, 0.05).toPrecision(9));
 ```
 
 ```text
-OUTPUT_PENDING
+5.535248846758177
+5.53524876
 ```
 
 **Method:** A bracketed Newton solver that works with the smaller of the two tails.
@@ -762,7 +783,8 @@ console.log(special.f32.betaInc(2.5, 3.5, 0.4).toPrecision(9));
 ```
 
 ```text
-OUTPUT_PENDING
+0.48690419152611697
+0.486904502
 ```
 
 **Method:** A continued fraction, with a swap of the two shapes when `x` is large.
@@ -795,7 +817,8 @@ console.log(special.f32.betaIncInv(2.5, 3.5, 0.95).toPrecision(9));
 ```
 
 ```text
-OUTPUT_PENDING
+0.7393662913208028
+0.739366293
 ```
 
 **Method:** A bracketed Newton solver that works with the smaller of the two tails.
@@ -826,7 +849,8 @@ console.log(special.f32.erfi(0.5).toPrecision(9));
 ```
 
 ```text
-OUTPUT_PENDING
+0.614952094696511
+0.614952147
 ```
 
 **Method:** A scaled Dawson integral.
@@ -857,7 +881,8 @@ console.log(special.f32.lnErfc(40).toPrecision(9));
 ```
 
 ```text
-OUTPUT_PENDING
+-1604.2615566532736
+-1604.26160
 ```
 
 **Method:** The logarithm of the scaled complementary error function, minus x².
@@ -888,7 +913,8 @@ console.log(special.f32.normalCdf(1.96).toPrecision(9));
 ```
 
 ```text
-OUTPUT_PENDING
+0.9750021048517796
+0.975002110
 ```
 
 **Method:** The complementary error function at -x / sqrt(2), divided by 2.
@@ -919,7 +945,8 @@ console.log(special.f32.lnNormalCdf(-40).toPrecision(9));
 ```
 
 ```text
-OUTPUT_PENDING
+-804.6084420137536
+-804.608459
 ```
 
 **Method:** The log complementary error function at -x / sqrt(2), minus ln(2).
@@ -950,7 +977,8 @@ console.log(special.f32.normalQuantile(0.975).toPrecision(9));
 ```
 
 ```text
-OUTPUT_PENDING
+1.9599639845400538
+1.95996451
 ```
 
 **Method:** The inverse error functions with a scale change.
@@ -981,7 +1009,8 @@ console.log(special.f32.normalQuantileUpper(0.025).toPrecision(9));
 ```
 
 ```text
-OUTPUT_PENDING
+1.9599639845400547
+1.95996416
 ```
 
 **Method:** Symmetry of the lower normal quantile.
@@ -1012,7 +1041,8 @@ console.log(special.f32.lnNormalQuantile(-1000).toPrecision(9));
 ```
 
 ```text
-OUTPUT_PENDING
+-44.61574773196941
+-44.6157455
 ```
 
 **Method:** An inverse error function or a bracketed Newton solver in the log tail.
@@ -1044,7 +1074,8 @@ console.log(special.f32.binomial(20, 6).toPrecision(9));
 ```
 
 ```text
-OUTPUT_PENDING
+38760
+38760.0000
 ```
 
 **Method:** The reciprocal of (n + 1) beta(n - k + 1, k + 1).
@@ -1076,7 +1107,8 @@ console.log(special.f32.lnBinomial(1000, 500).toPrecision(9));
 ```
 
 ```text
-OUTPUT_PENDING
+689.467261567851
+689.467224
 ```
 
 **Method:** A log-beta formula.
@@ -1108,7 +1140,8 @@ console.log(special.f32.lnPochhammer(100, 20).toPrecision(9));
 ```
 
 ```text
-OUTPUT_PENDING
+93.89069086892071
+93.8906860
 ```
 
 **Method:** A recurrence and a difference of log-gamma values.
@@ -1141,7 +1174,8 @@ console.log(special.f32.betaIncC(2.5, 3.5, 0.9).toPrecision(9));
 ```
 
 ```text
-OUTPUT_PENDING
+0.002173772842727076
+0.00217377557
 ```
 
 **Method:** The incomplete beta continued fraction with the shapes swapped.
@@ -1173,7 +1207,8 @@ console.log(special.f32.studentTCdf(10, 2).toPrecision(9));
 ```
 
 ```text
-OUTPUT_PENDING
+0.9633059826146299
+0.963305950
 ```
 
 **Method:** The regularized incomplete beta function.
@@ -1206,7 +1241,8 @@ console.log(special.f32.fCdf(5, 10, 2).toPrecision(9));
 ```
 
 ```text
-OUTPUT_PENDING
+0.8358050491002613
+0.835804999
 ```
 
 **Method:** The regularized incomplete beta function with a scaled coordinate.
@@ -1239,7 +1275,8 @@ console.log(special.f32.fSf(5, 10, 2).toPrecision(9));
 ```
 
 ```text
-OUTPUT_PENDING
+0.16419495089973865
+0.164195001
 ```
 
 **Method:** The complementary incomplete beta function with a scaled coordinate.
@@ -1272,7 +1309,8 @@ console.log(special.f32.binomialCdf(3, 10, 0.2).toPrecision(9));
 ```
 
 ```text
-OUTPUT_PENDING
+0.8791261183999995
+0.879126132
 ```
 
 **Method:** The complementary incomplete beta function.
@@ -1304,7 +1342,8 @@ console.log(special.f32.expintEn(3, 2).toPrecision(9));
 ```
 
 ```text
-OUTPUT_PENDING
+0.03013337979781586
+0.0301333796
 ```
 
 **Method:** A power series for x <= 1 and a continued fraction otherwise.
@@ -1335,7 +1374,8 @@ console.log(special.f32.expintE1(2).toPrecision(9));
 ```
 
 ```text
-OUTPUT_PENDING
+0.04890051070806105
+0.0489004888
 ```
 
 **Method:** The order-one case of expint_en.
@@ -1367,7 +1407,8 @@ console.log(special.f32.polygamma(2, 1.5).toPrecision(9));
 ```
 
 ```text
-OUTPUT_PENDING
+-0.82879664423432
+-0.828796804
 ```
 
 **Method:** A recurrence and an asymptotic series, with digamma and trigamma for orders 0 and 1.
@@ -1399,7 +1440,8 @@ console.log(special.f32.hurwitzZeta(2, 1.5).toPrecision(9));
 ```
 
 ```text
-OUTPUT_PENDING
+0.9348022005446791
+0.934802234
 ```
 
 **Method:** Euler-Maclaurin summation, which corrects a finite sum with a tail estimate.
@@ -1430,7 +1472,8 @@ console.log(special.f32.zeta(2).toPrecision(9));
 ```
 
 ```text
-OUTPUT_PENDING
+1.6449340668482264
+1.64493406
 ```
 
 **Method:** Euler-Maclaurin summation and a reflection formula for negative s.
@@ -1461,7 +1504,8 @@ console.log(special.f32.zetac(20).toPrecision(9));
 ```
 
 ```text
-OUTPUT_PENDING
+9.53962033872796e-7
+9.53962058e-7
 ```
 
 **Method:** A power sum starting at 2, with zeta continuation for smaller s.
@@ -1492,7 +1536,8 @@ console.log(special.f32.dilog(0.5).toPrecision(9));
 ```
 
 ```text
-OUTPUT_PENDING
+0.5822405264650125
+0.582240522
 ```
 
 **Method:** Functional equations and a power series for small arguments.
@@ -1523,7 +1568,8 @@ console.log(special.f32.dirichletEta(1).toPrecision(9));
 ```
 
 ```text
-OUTPUT_PENDING
+0.6931471805599453
+0.693147182
 ```
 
 **Method:** A scaled zeta value with a limit at s = 1.
@@ -1553,7 +1599,7 @@ console.log(special.version);
 ```
 
 ```text
-OUTPUT_PENDING
+0.1.1
 ```
 
 **Method:** WebAssembly instantiation with no imports.
@@ -1584,7 +1630,7 @@ console.log(special.f64.call('gamma_p', [2.5, 1.5])[0]);
 ```
 
 ```text
-OUTPUT_PENDING
+0.30001416412137244
 ```
 
 **Method:** Dispatch to the named WebAssembly function.
