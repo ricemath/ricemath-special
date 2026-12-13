@@ -148,7 +148,7 @@ pub(crate) fn ln_gamma_core<T: Float>(x: T) -> T {
     if x > T::ZERO {
         let quarter = T::from_f64(0.25);
         let two = T::TWO;
-        if x <= T::EPSILON {
+        if x < T::EPSILON {
             return -x.ln() - T::from_f64(k::EULER_GAMMA) * x;
         }
         if (x - T::ONE).abs() <= quarter {
@@ -274,7 +274,7 @@ pub fn gamma_sign<T: Float>(x: T) -> Result<T, Error> {
     if is_pole(x) {
         return Err(POLE);
     }
-    if x > T::ZERO || sin_pi(x) > T::ZERO {
+    if x >= T::ZERO || sin_pi(x) > T::ZERO {
         Ok(T::ONE)
     } else {
         Ok(-T::ONE)
