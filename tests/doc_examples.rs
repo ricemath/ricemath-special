@@ -1,7 +1,7 @@
 //! Runnable README examples and checks of the public function index and search metadata.
 
+use core::fmt::Write;
 use ricemath_special::Error;
-use std::fmt::Write;
 
 const README: &str = include_str!("../README.md");
 const GUIDE_PREFIX: &str = "](https://github.com/ricemath/ricemath-special/blob/main/docs/guide/";
@@ -28,9 +28,10 @@ fn readme_examples_print_the_documented_output() -> Result<(), Box<dyn core::err
             "mod example_{index} {{\n{}\n}}",
             body.replace("fn main()", "pub fn main()")
         )?;
-        calls.push_str(&format!(
-            "println!(\"Example {index}\"); example_{index}::main().expect(\"example succeeds\");\n"
-        ));
+        writeln!(
+            calls,
+            "println!(\"Example {index}\"); example_{index}::main().expect(\"example succeeds\");"
+        )?;
         writeln!(expected, "Example {index}")?;
         expected.push_str(output);
         count += 1;
