@@ -193,7 +193,7 @@ pub fn erf_inv<T: Float>(p: T) -> Result<T, Error> {
     if p == T::ZERO {
         return value(T::ZERO);
     }
-    if p < T::ZERO {
+    if p <= T::ZERO {
         return value(-erf_inv(-p)?);
     }
     if p <= T::HALF {
