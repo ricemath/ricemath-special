@@ -34,8 +34,8 @@ test('C declarations have complete user sections and shared plain words', () => 
 });
 
 test('all C examples compile and print their documented output', async () => {
-  const examples = [...page.matchAll(/```c\n([\s\S]*?)\n```\n\n```text\n([\s\S]*?)\n```/g)];
-  const programs = [...page.matchAll(/```c\n([\s\S]*?)\n```/g)].filter((m) => m[1].includes('int main(void)'));
+  const examples = [...page.matchAll(/```c\n([^`]*?)\n```\n\n```text\n([^`]*?)\n```/g)];
+  const programs = [...page.matchAll(/```c\n([^`]*?)\n```/g)].filter((m) => m[1].includes('int main(void)'));
   assert.equal(examples.length, programs.length);
   assert.ok(examples.length >= 49, 'quick starts and all public functions');
   const tmp = await mkdtemp(join(tmpdir(), 'ricemath-c-page-'));

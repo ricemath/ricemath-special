@@ -58,7 +58,7 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+11.63172839656745
 ```
 
 This program reads an error detail that it owns:
@@ -78,7 +78,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+no_value 2
+the argument is a pole of the function
 ```
 
 ## Functions
@@ -192,7 +193,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+11.63172839656745
+11.6317282
 ```
 
 **Method:** Stirling series for large `x`, a reflection formula for negative `x`, and a recurrence to move small `x` up.
@@ -237,7 +239,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+359.1342053695754
+359.134216
 ```
 
 **Method:** Stirling series for large `x`, and a reflection formula and a recurrence for the other values.
@@ -282,7 +285,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+-1
+-1
 ```
 
 **Method:** It looks at the sign of `x` and at the integer part of `x`, because gamma changes sign between each pair of negative whole numbers.
@@ -327,7 +331,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+0.70315664064524341
+0.703156829
 ```
 
 **Method:** A recurrence moves `x` up to 10 or more, then an asymptotic series gives the value; a reflection formula handles negative `x`.
@@ -372,7 +377,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+0.49035775610023485
+0.490357786
 ```
 
 **Method:** A recurrence moves `x` up to 10 or more, then an asymptotic series gives the value; a reflection formula handles negative `x`.
@@ -418,7 +424,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+0.036815538909255388
+0.0368155353
 ```
 
 **Method:** It uses the gamma method, in a form that does not overflow for large `a` and `b`.
@@ -464,7 +471,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+-3.3018352699620528
+-3.3018353
 ```
 
 **Method:** It uses the log-gamma method, in a form that keeps its accuracy for large `a` and `b`.
@@ -510,7 +518,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+99.999999999999986
+99.9999542
 ```
 
 **Method:** It takes the difference of two log-gamma values in a way that loses few digits.
@@ -556,7 +565,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+39.374999999999979
+39.3750267
 ```
 
 **Method:** It uses the gamma ratio method.
@@ -601,7 +611,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+0.52049987781304652
+0.520499885
 ```
 
 **Method:** A power series for small `|x|` and a continued fraction for large `|x|`.
@@ -646,7 +657,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+0.47950012218695348
+0.479500115
 ```
 
 **Method:** A power series for small `|x|` and a continued fraction for large `|x|`.
@@ -691,7 +703,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+0.069985166200880952
+0.0699851736
 ```
 
 **Method:** A power series for small `|x|` and a continued fraction for large `|x|`.
@@ -736,7 +749,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+0.42443638350202229
+0.42443642
 ```
 
 **Method:** A power series for small `|x|` and an asymptotic series for large `|x|`.
@@ -781,7 +795,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+1.1630871536766736
+1.16308689
 ```
 
 **Method:** A bracketed Newton solver on `erf` or `erfc`, with a symmetry rule for negative `p`.
@@ -826,7 +841,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+1.3859038243496782
+1.38590395
 ```
 
 **Method:** A bracketed Newton solver on `erfc`, with a symmetry rule for `q` above 1.
@@ -872,7 +888,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+0.30001416412137244
+0.300014108
 ```
 
 **Method:** A power series for small `x` and a continued fraction for large `x`.
@@ -918,7 +935,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+0.6999858358786275
+0.699985862
 ```
 
 **Method:** A power series for small `x` and a continued fraction for large `x`.
@@ -964,7 +982,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+5.5352488467581749
+5.53524876
 ```
 
 **Method:** A bracketed Newton solver that works with the smaller of the two tails.
@@ -1010,7 +1029,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+5.5352488467581766
+5.53524876
 ```
 
 **Method:** A bracketed Newton solver that works with the smaller of the two tails.
@@ -1057,7 +1077,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+0.48690419152611697
+0.486904502
 ```
 
 **Method:** A continued fraction, with a swap of the two shapes when `x` is large.
@@ -1104,7 +1125,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+0.73936629132080278
+0.739366293
 ```
 
 **Method:** A bracketed Newton solver that works with the smaller of the two tails.
@@ -1149,7 +1171,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+0.61495209469651102
+0.614952147
 ```
 
 **Method:** A scaled Dawson integral.
@@ -1194,7 +1217,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+-1604.2615566532736
+-1604.2616
 ```
 
 **Method:** The logarithm of the scaled complementary error function, minus x².
@@ -1239,7 +1263,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+0.97500210485177963
+0.97500211
 ```
 
 **Method:** The complementary error function at -x / sqrt(2), divided by 2.
@@ -1284,7 +1309,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+-804.60844201375357
+-804.608459
 ```
 
 **Method:** The log complementary error function at -x / sqrt(2), minus ln(2).
@@ -1329,7 +1355,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+1.9599639845400538
+1.95996451
 ```
 
 **Method:** The inverse error functions with a scale change.
@@ -1374,7 +1401,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+1.9599639845400547
+1.95996416
 ```
 
 **Method:** Symmetry of the lower normal quantile.
@@ -1419,7 +1447,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+-44.615747731969407
+-44.6157455
 ```
 
 **Method:** An inverse error function or a bracketed Newton solver in the log tail.
@@ -1465,7 +1494,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+38760
+38760
 ```
 
 **Method:** The reciprocal of (n + 1) beta(n - k + 1, k + 1).
@@ -1511,7 +1541,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+689.46726156785098
+689.467224
 ```
 
 **Method:** A log-beta formula.
@@ -1557,7 +1588,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+93.890690868920714
+93.890686
 ```
 
 **Method:** A recurrence and a difference of log-gamma values.
@@ -1604,7 +1636,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+0.0021737728427270761
+0.00217377557
 ```
 
 **Method:** The incomplete beta continued fraction with the shapes swapped.
@@ -1650,7 +1683,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+0.96330598261462985
+0.96330595
 ```
 
 **Method:** The regularized incomplete beta function.
@@ -1697,7 +1731,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+0.83580504910026132
+0.835804999
 ```
 
 **Method:** The regularized incomplete beta function with a scaled coordinate.
@@ -1744,7 +1779,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+0.16419495089973865
+0.164195001
 ```
 
 **Method:** The complementary incomplete beta function with a scaled coordinate.
@@ -1791,7 +1827,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+0.87912611839999955
+0.879126132
 ```
 
 **Method:** The complementary incomplete beta function.
@@ -1837,7 +1874,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+0.03013337979781586
+0.0301333796
 ```
 
 **Method:** A power series for x <= 1 and a continued fraction otherwise.
@@ -1882,7 +1920,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+0.048900510708061048
+0.0489004888
 ```
 
 **Method:** The order-one case of expint_en.
@@ -1928,7 +1967,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+-0.82879664423431998
+-0.828796804
 ```
 
 **Method:** A recurrence and an asymptotic series, with digamma and trigamma for orders 0 and 1.
@@ -1974,7 +2014,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+0.93480220054467911
+0.934802234
 ```
 
 **Method:** Euler-Maclaurin summation, which corrects a finite sum with a tail estimate.
@@ -2019,7 +2060,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+1.6449340668482264
+1.64493406
 ```
 
 **Method:** Euler-Maclaurin summation and a reflection formula for negative s.
@@ -2064,7 +2106,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+9.53962033872796e-07
+9.53962058e-07
 ```
 
 **Method:** A power sum starting at 2, with zeta continuation for smaller s.
@@ -2109,7 +2152,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+0.58224052646501245
+0.582240522
 ```
 
 **Method:** Functional equations and a power series for small arguments.
@@ -2154,7 +2198,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+0.69314718055994529
+0.693147182
 ```
 
 **Method:** A scaled zeta value with a limit at s = 1.
@@ -2192,7 +2237,7 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+1
 ```
 
 **Method:** Decode the low eight bits of the status code.
@@ -2230,7 +2275,7 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+invalid_input
 ```
 
 **Method:** Decode the low eight bits of the status code.
@@ -2268,7 +2313,7 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+0.1.1
 ```
 
 **Method:** Read the constant version string.

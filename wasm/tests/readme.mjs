@@ -59,8 +59,14 @@ test('all JavaScript examples print their documented output', async () => {
     await mkdir(pkg, { recursive: true });
     for (const f of ['special.js', 'special.d.ts', 'package.json']) await copyFile(join(root, 'wasm/js', f), join(pkg, f));
     await copyFile(wasm, join(pkg, 'ricemath_special_wasm.wasm'));
-    const bytes = await readFile(wasm);
-    const browser = `globalThis.fetch = async (url) => { if (url !== '/assets/ricemath_special_wasm.wasm') throw Error(url); return { arrayBuffer: async () => new Uint8Array(${JSON.stringify([...bytes])}).buffer }; };\n`;
+    const browser = `import { readFile } from 'node:fs/promises';
+globalThis.fetch = async (url) => {
+  if (url !== '/assets/ricemath_special_wasm.wasm') throw Error(url);
+  return { arrayBuffer: async () => {
+    const bytes = await readFile(${JSON.stringify(wasm)});
+    return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+  } };
+};\n`;
     const programs = examples.map((m) => `{\n${m[1].replaceAll("import { load, SpecialError } from '@ricemath/special';", '')}\n}`);
     await writeFile(join(tmp, 'examples.mjs'), `import { load, SpecialError } from '@ricemath/special';\n${browser}${programs.join('\n')}`);
     const actual = execFileSync('node', [join(tmp, 'examples.mjs')], { encoding: 'utf8', timeout: 30000 });
