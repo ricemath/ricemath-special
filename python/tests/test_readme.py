@@ -17,13 +17,15 @@ _DESCRIPTION_LIMIT = 120
 _FORBIDDEN = ("factory-progress", "dev-0", "owner", "path/to/")
 _SECTIONS = (
     "## Install",
-    "## Example",
-    "## What you can calculate",
-    "## Errors and number types",
+    "## Quick start",
+    "## Functions",
+    "## Errors",
+    "## Number types",
     "## Accuracy",
-    "## Rust core",
-    "## Licence",
+    "## Release notes",
+    "## Help",
 )
+_FENCE = re.compile(r"^```python\n(.*?)^```\n\n[^\n]*\n\n```text\n(.*?)^```$", re.MULTILINE | re.DOTALL)
 
 
 def _block(lines: list[str], fence: str, start: int) -> tuple[str, int]:
@@ -33,18 +35,38 @@ def _block(lines: list[str], fence: str, start: int) -> tuple[str, int]:
     return "\n".join(lines[first:end]) + "\n", end
 
 
-def test_readme_example_prints_its_documented_output(tmp_path: Path) -> None:
-    """Given the readme, the first python block prints the text block after it."""
-    lines = _README.read_text().splitlines()
-    code, end = _block(lines, "```python", 0)
-    expected, _ = _block(lines, "```text", end)
-    script = tmp_path / "readme_example.py"
-    script.write_text(code)
-    output = io.StringIO()
-    with contextlib.redirect_stdout(output):
-        runpy.run_path(str(script), run_name="__main__")
-    if output.getvalue() != expected:
-        pytest.fail(f"readme example output differs: {output.getvalue()!r} != {expected!r}")
+def test_every_readme_example_prints_its_documented_output(tmp_path: Path) -> None:
+    """Given the readme, each python block prints the text block after it."""
+    examples = _FENCE.findall(_README.read_text())
+    if len(examples) < 25:
+        pytest.fail(f"too few examples: {len(examples)}")
+    for index, (code, expected) in enumerate(examples):
+        script = tmp_path / f"readme_example_{index}.py"
+        script.write_text(code)
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            runpy.run_path(str(script), run_name="__main__")
+        if output.getvalue() != expected:
+            pytest.fail(f"example {index} output differs: {output.getvalue()!r} != {expected!r}")
+
+
+def test_every_public_function_has_a_section() -> None:
+    """Given the type stubs, each function has a section with its parts and its _f32 form."""
+    text = _README.read_text()
+    stub = (_PYTHON / "pyrmathspecial" / "__init__.pyi").read_text()
+    names = [n for n in re.findall(r"^def (\w+)\(", stub, re.MULTILINE) if not n.endswith("_f32")]
+    if len(names) != 21:
+        pytest.fail(f"expected 21 functions, found {len(names)}")
+    for name in names:
+        start = text.find(f"\n### `{name}`\n")
+        if start == -1:
+            pytest.fail(f"no section for {name}")
+        body = text[start + 1 :].split("\n### ", 1)[-1]XX
+        for part in ("In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method"):
+            if f"**{part}:**" not in body:
+                pytest.fail(f"{name}: no {part}")
+        if f"{name}_f32" not in body:
+            pytest.fail(f"{name}: no _f32 form")
 
 
 def test_readme_has_sections_absolute_links_and_no_work_text() -> None:
@@ -52,13 +74,15 @@ def test_readme_has_sections_absolute_links_and_no_work_text() -> None:
     text = _README.read_text()
     if not text.startswith("# pyrmathspecial\n"):
         pytest.fail("first line must be # pyrmathspecial")
+    if "<!-- user-page -->" not in text or "justanyone.com" not in text:
+        pytest.fail("missing footer")
     if "pip install pyrmathspecial" not in text:
         pytest.fail("missing pip install command")
     positions = [text.find(f"\n{section}\n") for section in _SECTIONS]
     if -1 in positions or positions != sorted(positions):
         pytest.fail(f"sections missing or out of order: {positions}")
     for link in re.findall(r"\]\(([^)]*)\)", text):
-        if not link.startswith("https://"):
+        if not (link.startswith("https://") or link.startswith("#")):
             pytest.fail(f"link is not absolute: {link}")
     for word in _FORBIDDEN:
         if word in text:
