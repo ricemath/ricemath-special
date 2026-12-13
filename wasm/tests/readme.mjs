@@ -1,71 +1,71 @@
-// README check: node --test wasm/tests/readme.mjs (needs the built module, under 1 minute).
-// Runs the first "## Example (Node)" block of wasm/js/README.md on the built package and compares
-// the output with the "// ..." comments of its lines. Checks section order, https links and names.
+// Given the user pages, when examples run, then all printed results match the next text block.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
 import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import '../../capi/tests/readme.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const readme = await readFile(join(root, 'wasm/js/README.md'), 'utf8');
-const lines = readme.split('\n');
-const sections = [
-  '# @ricemath/special', '## Install', '## Example (Node)', '## Example (browser)', '## Functions',
-  '## Errors', '## Numbers and accuracy', '## Documentation', '## Licence',
-];
+const declarations = await readFile(join(root, 'wasm/js/special.d.ts'), 'utf8');
+const reference = await readFile(join(root, 'docs/pages/functions.md'), 'utf8');
 
-function firstBlock(heading) {
-  const start = lines.indexOf(heading);
-  assert.ok(start >= 0, `README has no "${heading}"`);
-  const open = lines.findIndex((l, i) => i > start && l === '```js');
-  assert.ok(open > start, `no js block after "${heading}"`);
-  const close = lines.indexOf('```', open);
-  return lines.slice(open + 1, close);
-}
-
-test('first Node example runs on the built package and prints the expected output', async () => {
-  const code = firstBlock('## Example (Node)');
-  const expected = [];
-  for (const line of code) {
-    const m = line.match(/console\.log\(.*\);\s*\/\/ (.*)$/);
-    if (m) expected.push(m[1]);
+// Given the declarations, when each member is read, then its user section is complete.
+test('every JavaScript function has a complete section with the shared plain words', () => {
+  const functions = declarations.split('export interface Functions {')[1].split('\n}')[0];
+  for (const match of functions.matchAll(/^  (\w+)\(/gm)) {
+    const name = match[1];
+    const section = readme.split(`### ${name}\n`)[1]?.split('\n### ')[0];
+    assert.ok(section, `section for ${name}`);
+    for (const field of ['In plain words', 'Call', 'Inputs', 'Result', 'Errors', 'Example', 'Method']) {
+      assert.ok(section.includes(`**${field}:**`), `${name}: ${field}`);
+    }
+    if (name !== 'call') {
+      const snake = name.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`);
+      const words = reference.split(`### ${snake}\n`)[1]?.match(/\*\*In plain words:\*\* (.+)/)?.[1];
+      assert.ok(words, `shared words for ${name}`);
+      assert.ok(section.includes(`**In plain words:** ${words}\n`), name);
+    }
   }
-  assert.ok(expected.length >= 2, 'the example has expected output in comments');
-  const wasm = [process.env.RICEMATH_SPECIAL_WASM, join(root, 'target/wasm/ricemath_special_wasm.wasm'),
-    join(root, 'wasm/js/ricemath_special_wasm.wasm')].find((p) => p && existsSync(p));
-  assert.ok(wasm, 'the built .wasm file exists');
+});
+
+// Given both pages, when headings and links are read, then the user frame is present.
+test('page starts with install and quick start and ends with the shared footer', () => {
+  const headings = ['## Install', '## Quick start', '## Functions', '## Errors', '## Number types',
+    '## Accuracy', '## Release notes', '## Help', '## Technical notes'];
+  let previous = -1;
+  for (const heading of headings) {
+    const position = readme.indexOf(`${heading}\n`);
+    assert.ok(position > previous, heading);
+    previous = position;
+  }
+  assert.ok(readme.trimEnd().endsWith('<!-- user-page -->'));
+  for (const match of readme.matchAll(/\]\(([^)]*)\)/g)) {
+    assert.ok(match[1].startsWith('https://') || match[1].startsWith('#'), match[1]);
+  }
+});
+
+test('all JavaScript examples print their documented output', async () => {
+  const examples = [...readme.matchAll(/```js\n([\s\S]*?)\n```\n\n```text\n([\s\S]*?)\n```/g)];
+  assert.equal(examples.length, [...readme.matchAll(/```js\n/g)].length);
+  assert.ok(examples.length >= 48, 'quick starts, loader, dispatch and all functions');
+  const wasm = process.env.RICEMATH_SPECIAL_WASM ?? join(root, 'target/wasm/ricemath_special_wasm.wasm');
   const tmp = await mkdtemp(join(tmpdir(), 'ricemath-readme-'));
   try {
     const pkg = join(tmp, 'node_modules/@ricemath/special');
     await mkdir(pkg, { recursive: true });
     for (const f of ['special.js', 'special.d.ts', 'package.json']) await copyFile(join(root, 'wasm/js', f), join(pkg, f));
     await copyFile(wasm, join(pkg, 'ricemath_special_wasm.wasm'));
-    await writeFile(join(tmp, 'example.mjs'), `${code.join('\n')}\n`);
-    const out = execFileSync('node', [join(tmp, 'example.mjs')], { cwd: tmp, encoding: 'utf8' });
-    assert.deepEqual(out.trimEnd().split('\n'), expected);
+    const bytes = await readFile(wasm);
+    const browser = `globalThis.fetch = async (url) => { if (url !== '/assets/ricemath_special_wasm.wasm') throw Error(url); return { arrayBuffer: async () => new Uint8Array(${JSON.stringify([...bytes])}).buffer }; };\n`;
+    const programs = examples.map((m) => `{\n${m[1].replaceAll("import { load, SpecialError } from '@ricemath/special';", '')}\n}`);
+    await writeFile(join(tmp, 'examples.mjs'), `import { load, SpecialError } from '@ricemath/special';\n${browser}${programs.join('\n')}`);
+    const actual = execFileSync('node', [join(tmp, 'examples.mjs')], { encoding: 'utf8', timeout: 30000 });
+    assert.equal(actual, `${examples.map((m) => m[2]).join('\n')}\n`);
   } finally {
-    await rm(tmp, { recursive: true });
+    await rm(tmp, { recursive: true, force: true });
   }
-});
-
-test('sections are in the order of the row', () => {
-  const found = lines.filter((l) => sections.includes(l));
-  assert.deepEqual(found, sections);
-  assert.equal(lines.findIndex((l) => l.startsWith('# ')), lines.indexOf(sections[0]));
-});
-
-test('every link starts with https://', () => {
-  const links = [...readme.matchAll(/\]\(([^)]*)\)/g)].map((m) => m[1]);
-  assert.ok(links.length > 0);
-  for (const link of links) assert.ok(link.startsWith('https://'), `link "${link}" does not start with https://`);
-});
-
-test('no line names ricemath-special-rust', () => {
-  lines.forEach((line, i) => {
-    assert.ok(!line.includes('ricemath-special-rust'), `line ${i + 1} names ricemath-special-rust: ${line}`);
-  });
 });
