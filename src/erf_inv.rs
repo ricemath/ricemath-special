@@ -244,7 +244,7 @@ pub fn erfc_inv<T: Float>(q: T) -> Result<T, Error> {
     if q == T::ONE {
         return value(T::ZERO);
     }
-    if q > T::ONE {
+    if q >= T::ONE {
         return value(-erfc_inv(T::TWO - q)?);
     }
     if q >= T::HALF {
