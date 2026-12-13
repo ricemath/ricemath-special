@@ -65,6 +65,7 @@ This program reads an error detail that it owns:
 
 ```c
 #include <stdio.h>
+#include <math.h>
 #include "ricemath_special.h"
 
 int main(void) {
@@ -73,6 +74,8 @@ int main(void) {
     int32_t code = rm_special_gamma(-3, &out, &detail);
     printf("%s %d\n", rm_special_error_kind_name(code), (int)code);
     printf("%s\n", detail.reason);
+    code = rm_special_gamma_p(2.5, NAN, &out, &detail);
+    printf("%d %s\n", (int)code, detail.field);
     return 0;
 }
 ```
@@ -80,6 +83,7 @@ int main(void) {
 ```text
 no_value 2
 the argument is a pole of the function
+513 x
 ```
 
 ## Functions

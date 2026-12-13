@@ -38,7 +38,7 @@ console.log(special.f32.gamma(4.5).toPrecision(9));
 11.6317282
 ```
 
-This complete program shows a pole error:
+This complete program shows a pole, an invalid input and an unknown function:
 
 ```js
 import { load, SpecialError } from '@ricemath/special';
@@ -49,10 +49,24 @@ try {
   if (!(error instanceof SpecialError)) throw error;
   console.log(error.kindName, error.code);
 }
+try {
+  special.f64.gammaP(2.5, NaN);
+} catch (error) {
+  if (!(error instanceof SpecialError)) throw error;
+  console.log(error.code, error.position, error.field);
+}
+try {
+  special.f64.call('unknown', []);
+} catch (error) {
+  if (!(error instanceof SpecialError)) throw error;
+  console.log(error.kindName, error.code);
+}
 ```
 
 ```text
 no_value 2
+513 1 x
+bad_call 100
 ```
 
 Browser: a bundler must resolve the package import. Copy the packaged `.wasm` file to
