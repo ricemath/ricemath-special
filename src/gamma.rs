@@ -46,7 +46,7 @@ pub(crate) fn sin_pi<T: Float>(x: T) -> T {
     let mut r = x - T::TWO * (x * T::HALF).round();
     if r > T::HALF {
         r = T::ONE - r;
-    } else if r < -T::HALF {
+    } else if r <= -T::HALF {
         r = -T::ONE - r;
     }
     (T::PI * r).sin()
