@@ -105,7 +105,7 @@ where
         }
         let mut next = T::NAN;
         if y.is_finite() {
-            if (y >= T::ZERO) == rising {
+            if (y > T::ZERO) == rising {
                 hi = x;
             } else {
                 lo = x;
@@ -150,7 +150,7 @@ fn solve_erf<T: Float>(p: T) -> Result<T, Error> {
 fn solve_erfc<T: Float>(q: T) -> Result<T, Error> {
     let ln_q = q.ln();
     let s = (-ln_q).sqrt();
-    let hi = T::TWO * s * T::ONE;
+    let hi = T::TWO * s + T::ONE;
     newton_solve(T::ZERO, hi, s, false, |x| erfc_tail(q, ln_q, x))
 }
 
@@ -193,7 +193,7 @@ pub fn erf_inv<T: Float>(p: T) -> Result<T, Error> {
     if p == T::ZERO {
         return value(T::ZERO);
     }
-    if p <= T::ZERO {
+    if p < T::ZERO {
         return value(-erf_inv(-p)?);
     }
     if p <= T::HALF {
@@ -244,7 +244,7 @@ pub fn erfc_inv<T: Float>(q: T) -> Result<T, Error> {
     if q == T::ONE {
         return value(T::ZERO);
     }
-    if q >= T::ONE {
+    if q > T::ONE {
         return value(-erfc_inv(T::TWO - q)?);
     }
     if q >= T::HALF {

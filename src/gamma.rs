@@ -46,7 +46,7 @@ pub(crate) fn sin_pi<T: Float>(x: T) -> T {
     let mut r = x - T::TWO * (x * T::HALF).round();
     if r > T::HALF {
         r = T::ONE - r;
-    } else if r <= -T::HALF {
+    } else if r < -T::HALF {
         r = -T::ONE - r;
     }
     (T::PI * r).sin()
@@ -130,7 +130,7 @@ pub(crate) fn gamma_core<T: Float>(x: T) -> T {
     }
     let y = T::ONE - x;
     let s = sin_pi(x);
-    if y <= limit {
+    if y < limit {
         T::PI / (s * gamma_core(y))
     } else {
         (T::from_f64(k::LN_PI) - s.abs().ln() - ln_gamma_core(y))
@@ -149,7 +149,7 @@ pub(crate) fn ln_gamma_core<T: Float>(x: T) -> T {
         let quarter = T::from_f64(0.25);
         let two = T::TWO;
         if x < T::EPSILON {
-            return -x.ln() + T::from_f64(k::EULER_GAMMA) * x;
+            return -x.ln() - T::from_f64(k::EULER_GAMMA) * x;
         }
         if (x - T::ONE).abs() <= quarter {
             return ln_gamma_1p(x - T::ONE);
@@ -274,7 +274,7 @@ pub fn gamma_sign<T: Float>(x: T) -> Result<T, Error> {
     if is_pole(x) {
         return Err(POLE);
     }
-    if x > T::ZERO || sin_pi(x) >= T::ZERO {
+    if x > T::ZERO || sin_pi(x) > T::ZERO {
         Ok(T::ONE)
     } else {
         Ok(-T::ONE)
