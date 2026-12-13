@@ -25,3 +25,15 @@ GPL or LGPL code. Their existence may be named; their text and code may not be r
 Statement: the authors did not read, translate or run the source or tests of any LGPL or GPL library, of
 Numerical Recipes, of scipy's `xsf`, of Cephes or of Boost.Math while writing this repository. Nothing was
 downloaded.
+
+## Citation record
+
+The function specifications record the following citations. `none` means that no source text was read.
+A missing locator is recorded as `missing`.
+
+| Source | Locator | Read | Use |
+|---|---|---|---|
+| Mathematical definitions, series, continued fractions, recurrences and reflection formulas | missing | none | Original mathematical methods |
+| M. Abramowitz and I. A. Stegun (1964), Handbook of Mathematical Functions | missing | none | Named formula reference; text not read |
+| NIST Digital Library of Mathematical Functions | missing | none | Named formula reference; text not read |
+| scipy.special 1.16.3 | Reference values only | none | Numerical comparison; source not read or ported |
