@@ -8,3 +8,4 @@ All four new tests passed in 0.01 seconds per focused binary. The mutation tool 
 The first gate stopped in a prerequisite regression test with ENOSPC. The focused mutation regex matched no entries, so I am correcting it using the tool's enumerated names and checking filesystem capacity before rerunning validation.
 The no_std unit tests also pass. The temporary filesystem is nearly full, but the checkout disk has ample room; rerunning the gate and exact threshold mutation checks with TMPDIR under target avoids unrelated temporary-space failures.
 Stopped the broad sweep after eight outcomes because its observed runtime exceeds the session budget; a sandbox launch also failed with temporary-space exhaustion. Waiting for the focused mutation checks and the gate rerun.
+The gate rerun passed all 66 prerequisite tests after moving temporary files to target. The full sweep is stopped; focused threshold mutation builds and the full Rust test suite are still running.
