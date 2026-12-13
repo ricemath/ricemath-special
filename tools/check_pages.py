@@ -97,19 +97,12 @@ def check_frame(name: str, text: str) -> list[str]:
     return errs
 
 
-def strip_new(secs: dict[str, str], names: set[str]) -> dict[str, str]:
-    """Drop a Go New prefix from the section names."""
-    out = {}
-    for key, value in secs.items():
-        short = key[3:] if key.startswith("new") and key[3:] in names else key
-        out[short] = value
-    return out
-
-
 def check_functions(name: str, text: str, funcs: list[str], ref: dict[str, str]) -> list[str]:
     """Check the function sections of one page against functions.md."""
     errs = []
-    secs = strip_new(sections(text), {norm(f) for f in funcs})
+    names = {norm(f) for f in funcs}
+    secs = {k[3:] if k[3:] in names and k.startswith("new") else k: v
+            for k, v in sections(text).items()}
     left = set()
     for match in re.finditer(r"^Not in this language:(.*)$", text, FLAGS):
         left |= {norm(n) for n in re.findall(NAME, match.group(1))}
@@ -128,8 +121,7 @@ def check_page(name: str, text: str, funcs: list[str], ref: dict[str, str]) -> l
     if MARK not in text:
         return []
     errs = check_frame(name, text)
-    base = Path(name).name
-    if base not in SKIP_NOTES:
+    if Path(name).name not in SKIP_NOTES:
         errs += check_functions(name, text, funcs, ref)
     return errs
 
