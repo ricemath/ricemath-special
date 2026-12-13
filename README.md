@@ -51,7 +51,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-GENERATE
+gamma=11.63172839656745, ln|gamma|=2.4537365708424423, sign=1
 ```
 
 This program handles a pole, a point with no finite value.
@@ -67,7 +67,7 @@ fn main() {
 ```
 
 ```output
-GENERATE
+Cannot calculate gamma: the argument is a pole of the function
 ```
 
 ## Functions
@@ -168,7 +168,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-GENERATE
+11.63172839656745
 ```
 
 **Method:** Stirling series for large `x`, a reflection formula for negative `x`, and a recurrence to move small `x` up.
@@ -207,7 +207,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-GENERATE
+5905.220423209181
 ```
 
 **Method:** Stirling series for large `x`, and a reflection formula and a recurrence for the other values.
@@ -246,7 +246,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-GENERATE
+-1
 ```
 
 **Method:** It looks at the sign of `x` and at the integer part of `x`, because gamma changes sign between each pair of negative whole numbers.
@@ -285,7 +285,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-GENERATE
+1.388870926359529
 ```
 
 **Method:** A recurrence moves `x` up to 10 or more, then an asymptotic series gives the value; a reflection formula handles negative `x`.
@@ -324,7 +324,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-GENERATE
+0.24872510303901035
 ```
 
 **Method:** A recurrence moves `x` up to 10 or more, then an asymptotic series gives the value; a reflection formula handles negative `x`.
@@ -364,7 +364,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-GENERATE
+0.03333333333333333
 ```
 
 **Method:** It uses the gamma method, in a form that does not overflow for large `a` and `b`.
@@ -404,7 +404,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-GENERATE
+-192.13419227497894
 ```
 
 **Method:** It uses the log-gamma method, in a form that keeps its accuracy for large `a` and `b`.
@@ -444,7 +444,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-GENERATE
+14.133299559727927
 ```
 
 **Method:** It takes the difference of two log-gamma values in a way that loses few digits.
@@ -484,7 +484,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-GENERATE
+2.06332190554608
 ```
 
 **Method:** It uses the gamma ratio method.
@@ -524,7 +524,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-GENERATE
+0.5204998778130465
 ```
 
 **Method:** A power series for small `|x|` and a continued fraction for large `|x|`.
@@ -564,7 +564,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-GENERATE
+0.0000000000015374597944280345
 ```
 
 **Method:** A power series for small `|x|` and a continued fraction for large `|x|`.
@@ -604,7 +604,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-GENERATE
+0.01879588886141675
 ```
 
 **Method:** A power series for small `|x|` and a continued fraction for large `|x|`.
@@ -642,7 +642,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-GENERATE
+0.4244363835020223
 ```
 
 **Method:** A power series for small `|x|` and an asymptotic series for large `|x|`.
@@ -682,7 +682,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-GENERATE
+1.3859038243496775
 ```
 
 **Method:** A bracketed Newton solver on `erf` or `erfc`, with a symmetry rule for negative `p`.
@@ -722,7 +722,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-GENERATE
+1.8213863677184499
 ```
 
 **Method:** A bracketed Newton solver on `erfc`, with a symmetry rule for `q` above 1.
@@ -763,7 +763,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-GENERATE
+0.8008517265285443
 ```
 
 **Method:** A power series for small `x` and a continued fraction for large `x`.
@@ -804,7 +804,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-GENERATE
+0.1991482734714557
 ```
 
 **Method:** A power series for small `x` and a continued fraction for large `x`.
@@ -845,7 +845,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-GENERATE
+4.743864518390577
 ```
 
 **Method:** A bracketed Newton solver that works with the smaller of the two tails.
@@ -886,7 +886,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-GENERATE
+4.743864518390578
 ```
 
 **Method:** A bracketed Newton solver that works with the smaller of the two tails.
@@ -928,7 +928,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-GENERATE
+0.76672
 ```
 
 **Method:** A continued fraction, with a swap of the two shapes when `x` is large.
@@ -970,7 +970,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-GENERATE
+0.5818034092520259
 ```
 
 **Method:** A bracketed Newton solver that works with the smaller of the two tails.
@@ -1011,7 +1011,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-GENERATE
+0.614952094696511
 ```
 
 **Method:** Dawson’s integral and a split exponential calculate the value.
@@ -1053,7 +1053,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-GENERATE
+-1604.2615566532736
 ```
 
 **Method:** Logarithms of erf or erfcx avoid tail underflow.
@@ -1094,7 +1094,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-GENERATE
+0.9750021048517796
 ```
 
 **Method:** The formula erfc(-x / sqrt(2)) / 2 calculates the lower tail.
@@ -1136,7 +1136,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-GENERATE
+-804.6084420137536
 ```
 
 **Method:** The formula ln_erfc(-x / sqrt(2)) - ln(2) avoids tail underflow.
@@ -1178,7 +1178,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-GENERATE
+15504
 ```
 
 **Method:** The beta function calculates 1 / ((n + 1) B(n - k + 1, k + 1)).
@@ -1220,7 +1220,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-GENERATE
+321.9132874332646
 ```
 
 **Method:** Log beta calculates -ln(n + 1) - ln B(n - k + 1, k + 1).
@@ -1262,7 +1262,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-GENERATE
+93.89069086892071
 ```
 
 **Method:** A recurrence and a log-gamma difference preserve the increment n.
@@ -1306,7 +1306,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-GENERATE
+0.00005500000000000001
 ```
 
 **Method:** A continued fraction and symmetry calculate the upper tail directly.
@@ -1349,7 +1349,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-GENERATE
+0.9633059826146299
 ```
 
 **Method:** The incomplete beta function calculates the smaller tail.
@@ -1393,7 +1393,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-GENERATE
+0.8358050491002613
 ```
 
 **Method:** The incomplete beta function uses a coordinate away from 1.
@@ -1437,7 +1437,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-GENERATE
+0.16419495089973865
 ```
 
 **Method:** The incomplete beta function calculates the upper tail directly.
@@ -1481,7 +1481,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-GENERATE
+0.17187500000000056
 ```
 
 **Method:** The complementary incomplete beta function calculates the cumulative chance.
@@ -1523,7 +1523,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-GENERATE
+-2.404113806319188
 ```
 
 **Method:** A recurrence and an asymptotic series calculate the derivative.
@@ -1565,7 +1565,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-GENERATE
+0.9348022005446791
 ```
 
 **Method:** Euler-Maclaurin summation adds correction terms to a finite sum.
@@ -1606,7 +1606,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-GENERATE
+1.6449340668482264
 ```
 
 **Method:** Euler-Maclaurin summation and reflection calculate the value.
@@ -1647,7 +1647,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-GENERATE
+0.000000953962033872796
 ```
 
 **Method:** The power sum starts at 2 for s at least 2, to avoid subtraction.
@@ -1688,7 +1688,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-GENERATE
+0.5822405264650125
 ```
 
 **Method:** Functional identities reduce x to a range where a power series converges.
@@ -1729,7 +1729,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-GENERATE
+0.8224670334241132
 ```
 
 **Method:** The zeta function and exp_m1 preserve the factor near s = 1.
@@ -1772,7 +1772,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-GENERATE
+0.03013337979781586
 ```
 
 **Method:** A series for x at most 1 and a continued fraction otherwise calculate the integral.
@@ -1814,7 +1814,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-GENERATE
+0.04890051070806105
 ```
 
 **Method:** The exponential integral method uses order n = 1.
@@ -1856,7 +1856,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-GENERATE
+1.9599639845400538
 ```
 
 **Method:** Inverse error functions calculate the limit.
@@ -1898,7 +1898,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-GENERATE
+1.9599639845400547
 ```
 
 **Method:** Symmetry and the normal lower-tail inverse calculate the limit.
@@ -1940,7 +1940,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```output
-GENERATE
+-44.61574773196941
 ```
 
 **Method:** Inverse error functions or a bracketed Newton solver use the logarithmic tail.
