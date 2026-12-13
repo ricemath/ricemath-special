@@ -130,7 +130,7 @@ pub(crate) fn gamma_core<T: Float>(x: T) -> T {
     }
     let y = T::ONE - x;
     let s = sin_pi(x);
-    if y <= limit {
+    if y < limit {
         T::PI / (s * gamma_core(y))
     } else {
         (T::from_f64(k::LN_PI) - s.abs().ln() - ln_gamma_core(y))
@@ -148,7 +148,7 @@ pub(crate) fn ln_gamma_core<T: Float>(x: T) -> T {
     if x > T::ZERO {
         let quarter = T::from_f64(0.25);
         let two = T::TWO;
-        if x < T::EPSILON {
+        if x <= T::EPSILON {
             return -x.ln() - T::from_f64(k::EULER_GAMMA) * x;
         }
         if (x - T::ONE).abs() <= quarter {
