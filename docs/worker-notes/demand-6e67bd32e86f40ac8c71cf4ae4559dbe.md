@@ -3,3 +3,4 @@ I will add tests only where observable behavior differs, and document equivalent
 I will use the repository fixtures or exact mathematics and leave production code unchanged.
 I will run focused Rust tests and the declared project gate.
 Inspected all listed locations; four boundary mutations are unreachable equalities, and the ratio test combined both operand directions. Split it into independent exact recurrence checks; focused tests and the first mutation sweep are running.
+Both independent gamma-ratio recurrence tests pass on the real code. Added public signed-zero contracts and documented four equivalent mutations plus the six loops without explicit iteration caps; the full mutation sweep and gate are running.
