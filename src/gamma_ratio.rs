@@ -293,22 +293,20 @@ pub fn ln_pochhammer<T: Float>(x: T, n: T) -> Result<T, Error> {
 mod mutant_tests {
     use super::*;
 
-    // At exactly the Stirling threshold the difference path is used, not the two-core path.
+    // Given adjacent integers at XS, when the numerator is XS, then Gamma(x)/Gamma(x+1)=1/x.
     #[test]
-    fn threshold_uses_difference_path() {
+    fn numerator_at_stirling_threshold() {
         let xs = gamma::XS;
-        let mut differs = 0;
-        for i in 0..60 {
-            let big = 60.0_f64 + 1.37 * f64::from(i);
-            let c1 = (ln_gamma_core(xs) - ln_gamma_core(big)).exp();
-            let c2 = (ln_gamma_core(big) - ln_gamma_core(xs)).exp();
-            if exp_ln_gamma_ratio(xs, big).to_bits() != c1.to_bits() {
-                differs += 1;
-            }
-            if exp_ln_gamma_ratio(big, xs).to_bits() != c2.to_bits() {
-                differs += 1;
-            }
-        }
-        assert!(differs > 0);
+        let expected = 1.0 / xs;
+        let got = exp_ln_gamma_ratio(xs, xs + 1.0);
+        assert!((got - expected).abs() <= f64::EPSILON * expected);
+    }
+
+    // Given adjacent integers at XS, when the denominator is XS, then Gamma(x+1)/Gamma(x)=x.
+    #[test]
+    fn denominator_at_stirling_threshold() {
+        let xs = gamma::XS;
+        let got = exp_ln_gamma_ratio(xs + 1.0, xs);
+        assert!((got - xs).abs() <= f64::EPSILON * xs);
     }
 }
