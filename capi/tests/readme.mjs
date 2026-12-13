@@ -13,9 +13,10 @@ const header = await readFile(join(root, 'capi/include/ricemath_special.h'), 'ut
 const reference = await readFile(join(root, 'docs/pages/functions.md'), 'utf8');
 
 test('C declarations have complete user sections and shared plain words', () => {
-  for (const match of header.matchAll(/^(?:int32_t|const char \*) (rm_special_\w+)\([^;]+;/gm)) {
+  for (const match of header.matchAll(/^(?:int32_t|const char \*)\s*(rm_special_\w+)\([^;]+;/gm)) {
     const name = match[1].replace(/_f32$/, '');
-    const section = page.split(`### ${name}\n`)[1]?.split('\n### ')[0];
+    const coreName = name.replace('rm_special_', '');
+    const section = page.split(`### ${coreName} (\`${name}\`)\n`)[1]?.split('\n### ')[0];
     assert.ok(section, name);
     assert.ok(section.includes(match[0]), `exact declaration: ${match[0]}`);
     for (const field of ['In plain words', 'Call', 'Inputs', 'Result', 'Errors', 'Example', 'Method']) {

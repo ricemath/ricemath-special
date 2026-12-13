@@ -330,6 +330,322 @@ Chances for the beta distribution, and their inverse.
 
 **Method:** A bracketed Newton solver that works with the smaller of the two tails.
 
+## More functions
+
+### erfi
+
+**In plain words:** Gives the imaginary error function for a real input. Use it for growth integrals and in wave models.
+
+**Inputs:**
+- `x`: real input, no unit; finite.
+
+**Result:** The value of 2 exp(x²) dawson(x) / sqrt(pi).
+
+**It fails when:** An input is not finite or outside the limits (invalid input). The result is not finite in the selected type (no value).
+
+**Method:** A scaled Dawson integral.
+
+### ln_erfc
+
+**In plain words:** Gives the natural logarithm of the complementary error function. Use it when the upper tail is too small to store.
+
+**Inputs:**
+- `x`: real input, no unit; finite.
+
+**Result:** The natural logarithm of erfc(x).
+
+**It fails when:** An input is not finite or outside the limits (invalid input). The result is not finite in the selected type (no value). The series, fraction or solver reaches its step limit (no convergence). Positive infinity gives no value.
+
+**Method:** The logarithm of the scaled complementary error function, minus x².
+
+### normal_cdf
+
+**In plain words:** Gives the chance that a standard normal random value is at most `x`. A standard normal value has mean 0 and variance 1.
+
+**Inputs:**
+- `x`: real input, no unit; finite.
+
+**Result:** A chance from 0 to 1.
+
+**It fails when:** An input is not finite or outside the limits (invalid input). The series, fraction or solver reaches its step limit (no convergence).
+
+**Method:** The complementary error function at -x / sqrt(2), divided by 2.
+
+### ln_normal_cdf
+
+**In plain words:** Gives the natural logarithm of the chance that a standard normal random value is at most `x`. Use it for very small lower tails.
+
+**Inputs:**
+- `x`: real input, no unit; finite.
+
+**Result:** The natural logarithm of the lower normal tail.
+
+**It fails when:** An input is not finite or outside the limits (invalid input). The result is not finite in the selected type (no value). The series, fraction or solver reaches its step limit (no convergence).
+
+**Method:** The log complementary error function at -x / sqrt(2), minus ln(2).
+
+### normal_quantile
+
+**In plain words:** Gives the standard normal limit with lower tail chance `p`. Use it to turn a chance into a distance from the mean.
+
+**Inputs:**
+- `p`: tail chance, no unit; finite, 0 < p < 1.
+
+**Result:** The x with normal_cdf(x) = p.
+
+**It fails when:** An input is not finite or outside the limits (invalid input). The series, fraction or solver reaches its step limit (no convergence). An intermediate result is not finite (no value). p = 0 or 1 gives an infinite limit (no value).
+
+**Method:** The inverse error functions with a scale change.
+
+### normal_quantile_upper
+
+**In plain words:** Gives the standard normal limit with upper tail chance `q`. Use it to keep a small upper tail accurate.
+
+**Inputs:**
+- `q`: tail chance, no unit; finite, 0 < q < 1.
+
+**Result:** The x with 1 - normal_cdf(x) = q.
+
+**It fails when:** An input is not finite or outside the limits (invalid input). The series, fraction or solver reaches its step limit (no convergence). An intermediate result is not finite (no value). q = 0 or 1 gives an infinite limit (no value).
+
+**Method:** Symmetry of the lower normal quantile.
+
+### ln_normal_quantile
+
+**In plain words:** Gives a standard normal limit from the natural logarithm of its lower tail chance. Use it when the chance itself is too small to store.
+
+**Inputs:**
+- `ln_p`: natural logarithm of the lower tail chance, no unit; finite and < 0.
+
+**Result:** The x with ln_normal_cdf(x) = ln_p.
+
+**It fails when:** An input is not finite or outside the limits (invalid input). The series, fraction or solver reaches its step limit (no convergence). An intermediate result is not finite (no value). ln_p = 0 gives an infinite limit (no value).
+
+**Method:** An inverse error function or a bracketed Newton solver in the log tail.
+
+### binomial
+
+**In plain words:** Gives the binomial coefficient. For whole numbers, it counts the ways to choose `k` items from `n` items. It also accepts real numbers in its domain.
+
+**Inputs:**
+- `n`: total, no unit; finite; n > -1, k > -1, n - k > -1.
+- `k`: selected count, no unit; finite; n > -1, k > -1, n - k > -1.
+
+**Result:** The value of gamma(n + 1) / (gamma(k + 1) gamma(n - k + 1)).
+
+**It fails when:** An input is not finite or outside the limits (invalid input). The result is not finite in the selected type (no value).
+
+**Method:** The reciprocal of (n + 1) beta(n - k + 1, k + 1).
+
+### ln_binomial
+
+**In plain words:** Gives the natural logarithm of the binomial coefficient. Use it when the coefficient is too big to store.
+
+**Inputs:**
+- `n`: total, no unit; finite; n > -1, k > -1, n - k > -1.
+- `k`: selected count, no unit; finite; n > -1, k > -1, n - k > -1.
+
+**Result:** The natural logarithm of the binomial coefficient.
+
+**It fails when:** An input is not finite or outside the limits (invalid input). The result is not finite in the selected type (no value).
+
+**Method:** A log-beta formula.
+
+### ln_pochhammer
+
+**In plain words:** Gives the natural logarithm of the rising product. Use it when the product is too big to store. The count may be real.
+
+**Inputs:**
+- `x`: start of the product, no unit; finite and > 0.
+- `n`: real count of factors, no unit; finite and >= 0.
+
+**Result:** The natural logarithm of gamma(x + n) / gamma(x).
+
+**It fails when:** An input is not finite or outside the limits (invalid input). The result is not finite in the selected type (no value).
+
+**Method:** A recurrence and a difference of log-gamma values.
+
+### beta_inc_c
+
+**In plain words:** Gives the chance that a beta-distributed random value is more than `x`. Use it to keep a small upper tail accurate.
+
+**Inputs:**
+- `a`: shape, no unit; finite and > 0.
+- `b`: shape, no unit; finite and > 0.
+- `x`: lower limit, no unit; finite, 0 <= x <= 1.
+
+**Result:** A chance from 0 to 1; the complement of beta_inc(a, b, x).
+
+**It fails when:** An input is not finite or outside the limits (invalid input). The series, fraction or solver reaches its step limit (no convergence). An intermediate result is not finite (no value).
+
+**Method:** The incomplete beta continued fraction with the shapes swapped.
+
+### student_t_cdf
+
+**In plain words:** Gives the chance that a Student t random value is at most `t`. Use it in tests for a mean when the variance is estimated.
+
+**Inputs:**
+- `df`: degrees of freedom (shape count), no unit; finite and > 0.
+- `t`: standardized test value, no unit; finite.
+
+**Result:** A chance from 0 to 1.
+
+**It fails when:** An input is not finite or outside the limits (invalid input). The series, fraction or solver reaches its step limit (no convergence). An intermediate result is not finite (no value).
+
+**Method:** The regularized incomplete beta function.
+
+### f_cdf
+
+**In plain words:** Gives the chance that an F random value is at most `x`. Use it in tests that compare variances.
+
+**Inputs:**
+- `d1`: numerator degrees of freedom, no unit; finite and > 0.
+- `d2`: denominator degrees of freedom, no unit; finite and > 0.
+- `x`: ratio of scaled variances, no unit; finite and >= 0.
+
+**Result:** A chance from 0 to 1.
+
+**It fails when:** An input is not finite or outside the limits (invalid input). The series, fraction or solver reaches its step limit (no convergence). An intermediate result is not finite (no value).
+
+**Method:** The regularized incomplete beta function with a scaled coordinate.
+
+### f_sf
+
+**In plain words:** Gives the chance that an F random value is more than `x`. Use it for a small upper tail in a variance test.
+
+**Inputs:**
+- `d1`: numerator degrees of freedom, no unit; finite and > 0.
+- `d2`: denominator degrees of freedom, no unit; finite and > 0.
+- `x`: ratio of scaled variances, no unit; finite and >= 0.
+
+**Result:** A chance from 0 to 1.
+
+**It fails when:** An input is not finite or outside the limits (invalid input). The series, fraction or solver reaches its step limit (no convergence). An intermediate result is not finite (no value).
+
+**Method:** The complementary incomplete beta function with a scaled coordinate.
+
+### binomial_cdf
+
+**In plain words:** Gives the chance of at most `k` successes in `n` independent trials. Each trial has success chance `p`.
+
+**Inputs:**
+- `k`: maximum success count, no unit; finite whole number; tails outside 0..n are allowed.
+- `n`: trial count, no unit; finite whole number >= 0.
+- `p`: success chance, not percent, no unit; finite, 0 <= p <= 1.
+
+**Result:** A chance from 0 to 1; zero below k = 0 and one at or above k = n.
+
+**It fails when:** An input is not finite or outside the limits (invalid input). The series, fraction or solver reaches its step limit (no convergence). An intermediate result is not finite (no value).
+
+**Method:** The complementary incomplete beta function.
+
+### expint_en
+
+**In plain words:** Gives the exponential integral of whole order `n`. Use it for models of transport and decay.
+
+**Inputs:**
+- `n`: integral order, no unit; whole number, 0 <= n <= 1000.
+- `x`: decay input, no unit; finite and >= 0.
+
+**Result:** The integral from 1 to infinity of exp(-x t) / t^n.
+
+**It fails when:** An input is not finite or outside the limits (invalid input). The result is not finite in the selected type (no value). The series, fraction or solver reaches its step limit (no convergence). x = 0 with n <= 1 is a pole (no value).
+
+**Method:** A power series for x <= 1 and a continued fraction otherwise.
+
+### expint_e1
+
+**In plain words:** Gives the exponential integral of order 1. Use it for decay integrals with a factor of 1 / t.
+
+**Inputs:**
+- `x`: decay input, no unit; finite and > 0.
+
+**Result:** The integral from x to infinity of exp(-t) / t.
+
+**It fails when:** An input is not finite or outside the limits (invalid input). The series, fraction or solver reaches its step limit (no convergence). x = 0 is a pole (no value).
+
+**Method:** The order-one case of expint_en.
+
+### polygamma
+
+**In plain words:** Gives a derivative of digamma. The whole order `n` selects the derivative; order 0 gives digamma and order 1 gives trigamma.
+
+**Inputs:**
+- `n`: derivative order, no unit; whole number, 0 <= n <= 64.
+- `x`: evaluation point, no unit; finite; x > 0 for n >= 2; poles at nonpositive whole x.
+
+**Result:** The order n derivative of digamma at x.
+
+**It fails when:** An input is not finite or outside the limits (invalid input). The result is not finite in the selected type (no value). Nonpositive whole x is a pole (no value).
+
+**Method:** A recurrence and an asymptotic series, with digamma and trigamma for orders 0 and 1.
+
+### hurwitz_zeta
+
+**In plain words:** Gives a sum of reciprocal powers starting at `q`. Use it for power sums with a shifted starting point.
+
+**Inputs:**
+- `s`: power, no unit; finite and > 1.
+- `q`: starting point, no unit; finite and > 0.
+
+**Result:** The sum of (q + k)^(-s) for whole k from 0 to infinity.
+
+**It fails when:** An input is not finite or outside the limits (invalid input). The result is not finite in the selected type (no value).
+
+**Method:** Euler-Maclaurin summation, which corrects a finite sum with a tail estimate.
+
+### zeta
+
+**In plain words:** Gives the Riemann zeta function. For `s` above 1, it sums 1 / n^s over the positive whole numbers. It extends this formula to other real inputs except 1.
+
+**Inputs:**
+- `s`: real input, no unit; finite.
+
+**Result:** The real Riemann zeta value at s.
+
+**It fails when:** An input is not finite or outside the limits (invalid input). The result is not finite in the selected type (no value). s = 1 is a pole (no value).
+
+**Method:** Euler-Maclaurin summation and a reflection formula for negative s.
+
+### zetac
+
+**In plain words:** Gives the Riemann zeta function minus 1. Use it to keep a small tail accurate when zeta itself rounds to 1.
+
+**Inputs:**
+- `s`: real input, no unit; finite.
+
+**Result:** The value of zeta(s) - 1.
+
+**It fails when:** An input is not finite or outside the limits (invalid input). The result is not finite in the selected type (no value). s = 1 is a pole (no value).
+
+**Method:** A power sum starting at 2, with zeta continuation for smaller s.
+
+### dilog
+
+**In plain words:** Gives the real dilogarithm. It is the integral of -ln(1 - t) / t from 0 to `x`. Use it in integral formulas.
+
+**Inputs:**
+- `x`: integration limit, no unit; finite and <= 1.
+
+**Result:** The real value of Li_2(x).
+
+**It fails when:** An input is not finite or outside the limits (invalid input).
+
+**Method:** Functional equations and a power series for small arguments.
+
+### dirichlet_eta
+
+**In plain words:** Gives the alternating version of the zeta power sum. It extends the alternating sum to all finite real inputs.
+
+**Inputs:**
+- `s`: real input, no unit; finite.
+
+**Result:** The value of (1 - 2^(1-s)) zeta(s), with ln(2) at s = 1.
+
+**It fails when:** An input is not finite or outside the limits (invalid input). The result is not finite in the selected type (no value).
+
+**Method:** A scaled zeta value with a limit at s = 1.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
