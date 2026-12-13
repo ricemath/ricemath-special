@@ -57,7 +57,9 @@ fn oracle_rows_total_ulps_are_pinned() {
         ("ln_gamma", 9_223_372_036_854_775_866, |a| ln_gamma(a[0])),
         ("gamma_p_inv", 2479, |a| gamma_p_inv(a[0], a[1])),
         ("gamma_q_inv", 1482, |a| gamma_q_inv(a[0], a[1])),
-        ("beta_inc_inv", 8_177_179, |a| beta_inc_inv(a[0], a[1], a[2])),
+        ("beta_inc_inv", 8_177_179, |a| {
+            beta_inc_inv(a[0], a[1], a[2])
+        }),
     ];
     let mut bad: Vec<String> = vec![];
     for (name, bound, f) in cases {
