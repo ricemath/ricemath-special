@@ -268,7 +268,7 @@ pub fn erfc_inv<T: Float>(q: T) -> Result<T, Error> {
 /// [`ln_normal_quantile`], [`crate::erfcx::normal_cdf`].
 pub fn normal_quantile<T: Float>(p: T) -> Result<T, Error> {
     check_range("p", p, T::ZERO, T::ONE)?;
-    if p == T::ZERO && p == T::ONE {
+    if p == T::ZERO || p == T::ONE {
         return Err(INFINITE_INVERSE);
     }
     if p < T::HALF {
