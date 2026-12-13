@@ -215,6 +215,10 @@ python3 -I tools/check_fixtures.py
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "user pages: plain words, footer, banned text (standard-library check)"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
+
 step "python/pyproject.toml version equals the root Cargo.toml version (standard-library check)"
 python3 -I tools/check_version.py
 
