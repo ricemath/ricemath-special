@@ -105,7 +105,7 @@ where
         }
         let mut next = T::NAN;
         if y.is_finite() {
-            if (y > T::ZERO) == rising {
+            if (y >= T::ZERO) == rising {
                 hi = x;
             } else {
                 lo = x;
