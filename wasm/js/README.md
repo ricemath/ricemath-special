@@ -88,6 +88,10 @@ A chance is a fraction from 0 to 1, not a percent.
 - **Logarithm (ln):** the power to which you raise the number e (about 2.718) to get the value. It turns huge numbers into small ones.
 - **Series:** a sum of many terms. **Continued fraction:** a fraction that holds a fraction in its denominator, and so on. Both are ways to calculate a function.
 - **Newton solver:** a method that finds an input by repeated better guesses.
+- **Recurrence:** a formula that connects a value to a value at another input.
+- **Reflection formula:** a formula that connects positive and negative inputs.
+- **Asymptotic series:** a sum that estimates a function when the input is large.
+- **Degrees of freedom:** a shape count for a statistical distribution.
 - **Invalid input:** an input that the function does not accept, for example NaN (not a number) or a value out of range.
 
 | Function | Meaning |
@@ -153,7 +157,7 @@ A chance is a fraction from 0 to 1, not a percent.
 
 **Result:** `number`, no unit. The value of gamma at `x`. It is negative for some negative `x`. Single precision rounds inputs to f32 and widens the f32 result to `number`.
 
-**Errors:** `SpecialError`: `x` is not finite (invalid input). `x` is 0 or a negative whole number (no value). The result is larger than the biggest number of the type (no value); for double precision this starts at about `x = 171.62`. Use finite inputs within the table limits. For no value, avoid poles and infinite endpoints or use a logarithmic form for overflow. For no convergence, try less extreme inputs. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
+**Errors:** `SpecialError`: `x` is not finite (invalid input). `x` is 0 or a negative whole number (no value). The result is larger than the biggest number of the type (no value); for double precision this starts at about `x = 171.62`. Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
 
 **Example:** Prints double precision, then single precision.
 
@@ -185,7 +189,7 @@ console.log(special.f32.gamma(4.5).toPrecision(9));
 
 **Result:** `number`, no unit. The value of ln(|gamma(x)|). Use `gamma_sign` to get the sign. Single precision rounds inputs to f32 and widens the f32 result to `number`.
 
-**Errors:** `SpecialError`: `x` is not finite (invalid input). `x` is 0 or a negative whole number (no value). Use finite inputs within the table limits. For no value, avoid poles and infinite endpoints or use a logarithmic form for overflow. For no convergence, try less extreme inputs. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
+**Errors:** `SpecialError`: `x` is not finite (invalid input). `x` is 0 or a negative whole number (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
 
 **Example:** Prints double precision, then single precision.
 
@@ -217,7 +221,7 @@ console.log(special.f32.lnGamma(100).toPrecision(9));
 
 **Result:** `number`, no unit. `1` if gamma(x) is positive, `-1` if it is negative. Single precision rounds inputs to f32 and widens the f32 result to `number`.
 
-**Errors:** `SpecialError`: `x` is not finite (invalid input). `x` is 0 or a negative whole number (no value). Use finite inputs within the table limits. For no value, avoid poles and infinite endpoints or use a logarithmic form for overflow. For no convergence, try less extreme inputs. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
+**Errors:** `SpecialError`: `x` is not finite (invalid input). `x` is 0 or a negative whole number (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
 
 **Example:** Prints double precision, then single precision.
 
@@ -249,7 +253,7 @@ console.log(special.f32.gammaSign(-0.5).toPrecision(9));
 
 **Result:** `number`, no unit. The value of digamma at `x`. Single precision rounds inputs to f32 and widens the f32 result to `number`.
 
-**Errors:** `SpecialError`: `x` is not finite (invalid input). `x` is 0 or a negative whole number (no value). Use finite inputs within the table limits. For no value, avoid poles and infinite endpoints or use a logarithmic form for overflow. For no convergence, try less extreme inputs. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
+**Errors:** `SpecialError`: `x` is not finite (invalid input). `x` is 0 or a negative whole number (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
 
 **Example:** Prints double precision, then single precision.
 
@@ -281,7 +285,7 @@ console.log(special.f32.digamma(2.5).toPrecision(9));
 
 **Result:** `number`, no unit. The value of trigamma at `x`. It is positive for `x > 0`. Single precision rounds inputs to f32 and widens the f32 result to `number`.
 
-**Errors:** `SpecialError`: `x` is not finite (invalid input). `x` is 0 or a negative whole number (no value). Use finite inputs within the table limits. For no value, avoid poles and infinite endpoints or use a logarithmic form for overflow. For no convergence, try less extreme inputs. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
+**Errors:** `SpecialError`: `x` is not finite (invalid input). `x` is 0 or a negative whole number (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
 
 **Example:** Prints double precision, then single precision.
 
@@ -314,7 +318,7 @@ console.log(special.f32.trigamma(2.5).toPrecision(9));
 
 **Result:** `number`, no unit. The value of beta(a, b), which is gamma(a) times gamma(b) divided by gamma(a + b). Single precision rounds inputs to f32 and widens the f32 result to `number`.
 
-**Errors:** `SpecialError`: `a` or `b` is not finite or not above 0 (invalid input). The result is larger than the biggest number of the type (no value). Use finite inputs within the table limits. For no value, avoid poles and infinite endpoints or use a logarithmic form for overflow. For no convergence, try less extreme inputs. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
+**Errors:** `SpecialError`: `a` or `b` is not finite or not above 0 (invalid input). The result is larger than the biggest number of the type (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
 
 **Example:** Prints double precision, then single precision.
 
@@ -347,7 +351,7 @@ console.log(special.f32.beta(2.5, 3.5).toPrecision(9));
 
 **Result:** `number`, no unit. The value of ln(beta(a, b)). Single precision rounds inputs to f32 and widens the f32 result to `number`.
 
-**Errors:** `SpecialError`: `a` or `b` is not finite or not above 0 (invalid input). The result is not finite in the type (no value). Use finite inputs within the table limits. For no value, avoid poles and infinite endpoints or use a logarithmic form for overflow. For no convergence, try less extreme inputs. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
+**Errors:** `SpecialError`: `a` or `b` is not finite or not above 0 (invalid input). The result is not finite in the type (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
 
 **Example:** Prints double precision, then single precision.
 
@@ -380,7 +384,7 @@ console.log(special.f32.lnBeta(2.5, 3.5).toPrecision(9));
 
 **Result:** `number`, no unit. The value of gamma(a) / gamma(b). Single precision rounds inputs to f32 and widens the f32 result to `number`.
 
-**Errors:** `SpecialError`: `a` or `b` is not finite or not above 0 (invalid input). The result is larger than the biggest number of the type (no value). Use finite inputs within the table limits. For no value, avoid poles and infinite endpoints or use a logarithmic form for overflow. For no convergence, try less extreme inputs. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
+**Errors:** `SpecialError`: `a` or `b` is not finite or not above 0 (invalid input). The result is larger than the biggest number of the type (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
 
 **Example:** Prints double precision, then single precision.
 
@@ -413,7 +417,7 @@ console.log(special.f32.gammaRatio(101, 100).toPrecision(9));
 
 **Result:** `number`, no unit. The value of gamma(x + n) / gamma(x). Single precision rounds inputs to f32 and widens the f32 result to `number`.
 
-**Errors:** `SpecialError`: `x` is not finite or not above 0 (invalid input). `n` is not finite or below 0 (invalid input). The result is larger than the biggest number of the type (no value). Use finite inputs within the table limits. For no value, avoid poles and infinite endpoints or use a logarithmic form for overflow. For no convergence, try less extreme inputs. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
+**Errors:** `SpecialError`: `x` is not finite or not above 0 (invalid input). `n` is not finite or below 0 (invalid input). The result is larger than the biggest number of the type (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
 
 **Example:** Prints double precision, then single precision.
 
@@ -445,7 +449,7 @@ console.log(special.f32.pochhammer(2.5, 3).toPrecision(9));
 
 **Result:** `number`, no unit. A value from -1 to 1. It is 0 at `x = 0`. Single precision rounds inputs to f32 and widens the f32 result to `number`.
 
-**Errors:** `SpecialError`: `x` is not finite (invalid input). The continued fraction does not converge (no convergence); this is rare. Use finite inputs within the table limits. For no value, avoid poles and infinite endpoints or use a logarithmic form for overflow. For no convergence, try less extreme inputs. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
+**Errors:** `SpecialError`: `x` is not finite (invalid input). The continued fraction does not converge (no convergence); this is rare. Correct invalid inputs to the table limits. Try less extreme inputs for no convergence. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
 
 **Example:** Prints double precision, then single precision.
 
@@ -477,7 +481,7 @@ console.log(special.f32.erf(0.5).toPrecision(9));
 
 **Result:** `number`, no unit. A value from 0 to 2. Single precision rounds inputs to f32 and widens the f32 result to `number`.
 
-**Errors:** `SpecialError`: `x` is not finite (invalid input). The continued fraction does not converge (no convergence); this is rare. Use finite inputs within the table limits. For no value, avoid poles and infinite endpoints or use a logarithmic form for overflow. For no convergence, try less extreme inputs. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
+**Errors:** `SpecialError`: `x` is not finite (invalid input). The continued fraction does not converge (no convergence); this is rare. Correct invalid inputs to the table limits. Try less extreme inputs for no convergence. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
 
 **Example:** Prints double precision, then single precision.
 
@@ -509,7 +513,7 @@ console.log(special.f32.erfc(0.5).toPrecision(9));
 
 **Result:** `number`, no unit. A positive value. It is 1 at `x = 0`. Single precision rounds inputs to f32 and widens the f32 result to `number`.
 
-**Errors:** `SpecialError`: `x` is not finite (invalid input). The result is larger than the biggest number of the type, for a very negative `x` (no value). The continued fraction does not converge (no convergence). Use finite inputs within the table limits. For no value, avoid poles and infinite endpoints or use a logarithmic form for overflow. For no convergence, try less extreme inputs. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
+**Errors:** `SpecialError`: `x` is not finite (invalid input). The result is larger than the biggest number of the type, for a very negative `x` (no value). The continued fraction does not converge (no convergence). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. Try less extreme inputs for no convergence. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
 
 **Example:** Prints double precision, then single precision.
 
@@ -541,7 +545,7 @@ console.log(special.f32.erfcx(8).toPrecision(9));
 
 **Result:** `number`, no unit. The value of Dawson's integral. It is odd: the result for `-x` is the negative of the result for `x`. Single precision rounds inputs to f32 and widens the f32 result to `number`.
 
-**Errors:** `SpecialError`: `x` is not finite (invalid input). Use finite inputs within the table limits. For no value, avoid poles and infinite endpoints or use a logarithmic form for overflow. For no convergence, try less extreme inputs. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
+**Errors:** `SpecialError`: `x` is not finite (invalid input). Correct invalid inputs to the table limits. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
 
 **Example:** Prints double precision, then single precision.
 
@@ -573,7 +577,7 @@ console.log(special.f32.dawson(0.5).toPrecision(9));
 
 **Result:** `number`, no unit. The `x` with `erf(x) = p`. Single precision rounds inputs to f32 and widens the f32 result to `number`.
 
-**Errors:** `SpecialError`: `p` is not finite or is outside -1 to 1 (invalid input). `p` is exactly -1 or 1 (no value, because the answer is infinite). The solver does not stop within 100 steps (no convergence). Use finite inputs within the table limits. For no value, avoid poles and infinite endpoints or use a logarithmic form for overflow. For no convergence, try less extreme inputs. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
+**Errors:** `SpecialError`: `p` is not finite or is outside -1 to 1 (invalid input). `p` is exactly -1 or 1 (no value, because the answer is infinite). The solver does not stop within 100 steps (no convergence). Correct invalid inputs to the table limits. Try less extreme inputs for no convergence. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
 
 **Example:** Prints double precision, then single precision.
 
@@ -605,7 +609,7 @@ console.log(special.f32.erfInv(0.9).toPrecision(9));
 
 **Result:** `number`, no unit. The `x` with `erfc(x) = q`. Single precision rounds inputs to f32 and widens the f32 result to `number`.
 
-**Errors:** `SpecialError`: `q` is not finite or is outside 0 to 2 (invalid input). `q` is exactly 0 or 2 (no value, because the answer is infinite). The solver does not stop within 100 steps (no convergence). Use finite inputs within the table limits. For no value, avoid poles and infinite endpoints or use a logarithmic form for overflow. For no convergence, try less extreme inputs. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
+**Errors:** `SpecialError`: `q` is not finite or is outside 0 to 2 (invalid input). `q` is exactly 0 or 2 (no value, because the answer is infinite). The solver does not stop within 100 steps (no convergence). Correct invalid inputs to the table limits. Try less extreme inputs for no convergence. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
 
 **Example:** Prints double precision, then single precision.
 
@@ -638,7 +642,7 @@ console.log(special.f32.erfcInv(0.05).toPrecision(9));
 
 **Result:** `number`, no unit. A value from 0 to 1 (the regularized lower incomplete gamma function). Single precision rounds inputs to f32 and widens the f32 result to `number`.
 
-**Errors:** `SpecialError`: `a` is not finite or not above 0 (invalid input). `x` is not finite or is negative (invalid input). A series or fraction does not converge (no convergence). The tail is not finite (no value). Use finite inputs within the table limits. For no value, avoid poles and infinite endpoints or use a logarithmic form for overflow. For no convergence, try less extreme inputs. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
+**Errors:** `SpecialError`: `a` is not finite or not above 0 (invalid input). `x` is not finite or is negative (invalid input). A series or fraction does not converge (no convergence). The tail is not finite (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. Try less extreme inputs for no convergence. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
 
 **Example:** Prints double precision, then single precision.
 
@@ -671,7 +675,7 @@ console.log(special.f32.gammaP(2.5, 1.5).toPrecision(9));
 
 **Result:** `number`, no unit. A value from 0 to 1. It is `1 - gamma_p(a, x)`. Single precision rounds inputs to f32 and widens the f32 result to `number`.
 
-**Errors:** `SpecialError`: `a` is not finite or not above 0 (invalid input). `x` is not finite or is negative (invalid input). A series or fraction does not converge (no convergence). The tail is not finite (no value). Use finite inputs within the table limits. For no value, avoid poles and infinite endpoints or use a logarithmic form for overflow. For no convergence, try less extreme inputs. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
+**Errors:** `SpecialError`: `a` is not finite or not above 0 (invalid input). `x` is not finite or is negative (invalid input). A series or fraction does not converge (no convergence). The tail is not finite (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. Try less extreme inputs for no convergence. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
 
 **Example:** Prints double precision, then single precision.
 
@@ -704,7 +708,7 @@ console.log(special.f32.gammaQ(2.5, 1.5).toPrecision(9));
 
 **Result:** `number`, no unit. The `x` with `gamma_p(a, x) = p`. It is 0 when `p` is 0. Single precision rounds inputs to f32 and widens the f32 result to `number`.
 
-**Errors:** `SpecialError`: `a` or `p` is not valid (invalid input). `p` is exactly 1 (no value, because the answer is infinite). The solver does not converge (no convergence). Use finite inputs within the table limits. For no value, avoid poles and infinite endpoints or use a logarithmic form for overflow. For no convergence, try less extreme inputs. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
+**Errors:** `SpecialError`: `a` or `p` is not valid (invalid input). `p` is exactly 1 (no value, because the answer is infinite). The solver does not converge (no convergence). Correct invalid inputs to the table limits. Try less extreme inputs for no convergence. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
 
 **Example:** Prints double precision, then single precision.
 
@@ -737,7 +741,7 @@ console.log(special.f32.gammaPInv(2.5, 0.95).toPrecision(9));
 
 **Result:** `number`, no unit. The `x` with `gamma_q(a, x) = q`. It is 0 when `q` is 1. Single precision rounds inputs to f32 and widens the f32 result to `number`.
 
-**Errors:** `SpecialError`: `a` or `q` is not valid (invalid input). `q` is exactly 0 (no value, because the answer is infinite). The solver does not converge (no convergence). Use finite inputs within the table limits. For no value, avoid poles and infinite endpoints or use a logarithmic form for overflow. For no convergence, try less extreme inputs. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
+**Errors:** `SpecialError`: `a` or `q` is not valid (invalid input). `q` is exactly 0 (no value, because the answer is infinite). The solver does not converge (no convergence). Correct invalid inputs to the table limits. Try less extreme inputs for no convergence. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
 
 **Example:** Prints double precision, then single precision.
 
@@ -771,7 +775,7 @@ console.log(special.f32.gammaQInv(2.5, 0.05).toPrecision(9));
 
 **Result:** `number`, no unit. A value from 0 to 1 (the regularized incomplete beta function). It is 0 at `x = 0` and 1 at `x = 1`. Single precision rounds inputs to f32 and widens the f32 result to `number`.
 
-**Errors:** `SpecialError`: `a`, `b` or `x` is not valid (invalid input). The continued fraction does not converge (no convergence). The result is not finite (no value). Use finite inputs within the table limits. For no value, avoid poles and infinite endpoints or use a logarithmic form for overflow. For no convergence, try less extreme inputs. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
+**Errors:** `SpecialError`: `a`, `b` or `x` is not valid (invalid input). The continued fraction does not converge (no convergence). The result is not finite (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. Try less extreme inputs for no convergence. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
 
 **Example:** Prints double precision, then single precision.
 
@@ -805,7 +809,7 @@ console.log(special.f32.betaInc(2.5, 3.5, 0.4).toPrecision(9));
 
 **Result:** `number`, no unit. The `x` from 0 to 1 with `beta_inc(a, b, x) = p`. It is 0 for `p = 0` and 1 for `p = 1`. Single precision rounds inputs to f32 and widens the f32 result to `number`.
 
-**Errors:** `SpecialError`: `a`, `b` or `p` is not valid (invalid input). The solver does not converge (no convergence). A step has no finite value (no value). Use finite inputs within the table limits. For no value, avoid poles and infinite endpoints or use a logarithmic form for overflow. For no convergence, try less extreme inputs. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
+**Errors:** `SpecialError`: `a`, `b` or `p` is not valid (invalid input). The solver does not converge (no convergence). A step has no finite value (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. Try less extreme inputs for no convergence. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
 
 **Example:** Prints double precision, then single precision.
 
@@ -837,7 +841,7 @@ console.log(special.f32.betaIncInv(2.5, 3.5, 0.95).toPrecision(9));
 
 **Result:** `number`, no unit. The value of 2 exp(x²) dawson(x) / sqrt(pi). Single precision rounds inputs to f32 and widens the f32 result to `number`.
 
-**Errors:** `SpecialError`: An input is not finite or outside the limits (invalid input). The result is not finite in the selected type (no value). Use finite inputs within the table limits. For no value, avoid poles and infinite endpoints or use a logarithmic form for overflow. For no convergence, try less extreme inputs. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
+**Errors:** `SpecialError`: An input is not finite or outside the limits (invalid input). The result is not finite in the selected type (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
 
 **Example:** Prints double precision, then single precision.
 
@@ -869,7 +873,7 @@ console.log(special.f32.erfi(0.5).toPrecision(9));
 
 **Result:** `number`, no unit. The natural logarithm of erfc(x). Single precision rounds inputs to f32 and widens the f32 result to `number`.
 
-**Errors:** `SpecialError`: An input is not finite or outside the limits (invalid input). The result is not finite in the selected type (no value). The series, fraction or solver reaches its step limit (no convergence). Positive infinity gives no value. Use finite inputs within the table limits. For no value, avoid poles and infinite endpoints or use a logarithmic form for overflow. For no convergence, try less extreme inputs. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
+**Errors:** `SpecialError`: An input is not finite or outside the limits (invalid input). The result is not finite in the selected type (no value). The series, fraction or solver reaches its step limit (no convergence). Positive infinity gives no value. Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. Try less extreme inputs for no convergence. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
 
 **Example:** Prints double precision, then single precision.
 
@@ -901,7 +905,7 @@ console.log(special.f32.lnErfc(40).toPrecision(9));
 
 **Result:** `number`, no unit. A chance from 0 to 1. Single precision rounds inputs to f32 and widens the f32 result to `number`.
 
-**Errors:** `SpecialError`: An input is not finite or outside the limits (invalid input). The series, fraction or solver reaches its step limit (no convergence). Use finite inputs within the table limits. For no value, avoid poles and infinite endpoints or use a logarithmic form for overflow. For no convergence, try less extreme inputs. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
+**Errors:** `SpecialError`: An input is not finite or outside the limits (invalid input). The series, fraction or solver reaches its step limit (no convergence). Correct invalid inputs to the table limits. Try less extreme inputs for no convergence. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
 
 **Example:** Prints double precision, then single precision.
 
@@ -933,7 +937,7 @@ console.log(special.f32.normalCdf(1.96).toPrecision(9));
 
 **Result:** `number`, no unit. The natural logarithm of the lower normal tail. Single precision rounds inputs to f32 and widens the f32 result to `number`.
 
-**Errors:** `SpecialError`: An input is not finite or outside the limits (invalid input). The result is not finite in the selected type (no value). The series, fraction or solver reaches its step limit (no convergence). Use finite inputs within the table limits. For no value, avoid poles and infinite endpoints or use a logarithmic form for overflow. For no convergence, try less extreme inputs. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
+**Errors:** `SpecialError`: An input is not finite or outside the limits (invalid input). The result is not finite in the selected type (no value). The series, fraction or solver reaches its step limit (no convergence). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. Try less extreme inputs for no convergence. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
 
 **Example:** Prints double precision, then single precision.
 
@@ -965,7 +969,7 @@ console.log(special.f32.lnNormalCdf(-40).toPrecision(9));
 
 **Result:** `number`, no unit. The x with normal_cdf(x) = p. Single precision rounds inputs to f32 and widens the f32 result to `number`.
 
-**Errors:** `SpecialError`: An input is not finite or outside the limits (invalid input). The series, fraction or solver reaches its step limit (no convergence). An intermediate result is not finite (no value). p = 0 or 1 gives an infinite limit (no value). Use finite inputs within the table limits. For no value, avoid poles and infinite endpoints or use a logarithmic form for overflow. For no convergence, try less extreme inputs. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
+**Errors:** `SpecialError`: An input is not finite or outside the limits (invalid input). The series, fraction or solver reaches its step limit (no convergence). An intermediate result is not finite (no value). p = 0 or 1 gives an infinite limit (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. Try less extreme inputs for no convergence. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
 
 **Example:** Prints double precision, then single precision.
 
@@ -997,7 +1001,7 @@ console.log(special.f32.normalQuantile(0.975).toPrecision(9));
 
 **Result:** `number`, no unit. The x with 1 - normal_cdf(x) = q. Single precision rounds inputs to f32 and widens the f32 result to `number`.
 
-**Errors:** `SpecialError`: An input is not finite or outside the limits (invalid input). The series, fraction or solver reaches its step limit (no convergence). An intermediate result is not finite (no value). q = 0 or 1 gives an infinite limit (no value). Use finite inputs within the table limits. For no value, avoid poles and infinite endpoints or use a logarithmic form for overflow. For no convergence, try less extreme inputs. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
+**Errors:** `SpecialError`: An input is not finite or outside the limits (invalid input). The series, fraction or solver reaches its step limit (no convergence). An intermediate result is not finite (no value). q = 0 or 1 gives an infinite limit (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. Try less extreme inputs for no convergence. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
 
 **Example:** Prints double precision, then single precision.
 
@@ -1029,7 +1033,7 @@ console.log(special.f32.normalQuantileUpper(0.025).toPrecision(9));
 
 **Result:** `number`, no unit. The x with ln_normal_cdf(x) = ln_p. Single precision rounds inputs to f32 and widens the f32 result to `number`.
 
-**Errors:** `SpecialError`: An input is not finite or outside the limits (invalid input). The series, fraction or solver reaches its step limit (no convergence). An intermediate result is not finite (no value). ln_p = 0 gives an infinite limit (no value). Use finite inputs within the table limits. For no value, avoid poles and infinite endpoints or use a logarithmic form for overflow. For no convergence, try less extreme inputs. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
+**Errors:** `SpecialError`: An input is not finite or outside the limits (invalid input). The series, fraction or solver reaches its step limit (no convergence). An intermediate result is not finite (no value). ln_p = 0 gives an infinite limit (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. Try less extreme inputs for no convergence. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
 
 **Example:** Prints double precision, then single precision.
 
@@ -1062,7 +1066,7 @@ console.log(special.f32.lnNormalQuantile(-1000).toPrecision(9));
 
 **Result:** `number`, no unit. The value of gamma(n + 1) / (gamma(k + 1) gamma(n - k + 1)). Single precision rounds inputs to f32 and widens the f32 result to `number`.
 
-**Errors:** `SpecialError`: An input is not finite or outside the limits (invalid input). The result is not finite in the selected type (no value). Use finite inputs within the table limits. For no value, avoid poles and infinite endpoints or use a logarithmic form for overflow. For no convergence, try less extreme inputs. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
+**Errors:** `SpecialError`: An input is not finite or outside the limits (invalid input). The result is not finite in the selected type (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
 
 **Example:** Prints double precision, then single precision.
 
@@ -1095,7 +1099,7 @@ console.log(special.f32.binomial(20, 6).toPrecision(9));
 
 **Result:** `number`, no unit. The natural logarithm of the binomial coefficient. Single precision rounds inputs to f32 and widens the f32 result to `number`.
 
-**Errors:** `SpecialError`: An input is not finite or outside the limits (invalid input). The result is not finite in the selected type (no value). Use finite inputs within the table limits. For no value, avoid poles and infinite endpoints or use a logarithmic form for overflow. For no convergence, try less extreme inputs. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
+**Errors:** `SpecialError`: An input is not finite or outside the limits (invalid input). The result is not finite in the selected type (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
 
 **Example:** Prints double precision, then single precision.
 
@@ -1128,7 +1132,7 @@ console.log(special.f32.lnBinomial(1000, 500).toPrecision(9));
 
 **Result:** `number`, no unit. The natural logarithm of gamma(x + n) / gamma(x). Single precision rounds inputs to f32 and widens the f32 result to `number`.
 
-**Errors:** `SpecialError`: An input is not finite or outside the limits (invalid input). The result is not finite in the selected type (no value). Use finite inputs within the table limits. For no value, avoid poles and infinite endpoints or use a logarithmic form for overflow. For no convergence, try less extreme inputs. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
+**Errors:** `SpecialError`: An input is not finite or outside the limits (invalid input). The result is not finite in the selected type (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
 
 **Example:** Prints double precision, then single precision.
 
@@ -1162,7 +1166,7 @@ console.log(special.f32.lnPochhammer(100, 20).toPrecision(9));
 
 **Result:** `number`, no unit. A chance from 0 to 1; the complement of beta_inc(a, b, x). Single precision rounds inputs to f32 and widens the f32 result to `number`.
 
-**Errors:** `SpecialError`: An input is not finite or outside the limits (invalid input). The series, fraction or solver reaches its step limit (no convergence). An intermediate result is not finite (no value). Use finite inputs within the table limits. For no value, avoid poles and infinite endpoints or use a logarithmic form for overflow. For no convergence, try less extreme inputs. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
+**Errors:** `SpecialError`: An input is not finite or outside the limits (invalid input). The series, fraction or solver reaches its step limit (no convergence). An intermediate result is not finite (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. Try less extreme inputs for no convergence. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
 
 **Example:** Prints double precision, then single precision.
 
@@ -1195,7 +1199,7 @@ console.log(special.f32.betaIncC(2.5, 3.5, 0.9).toPrecision(9));
 
 **Result:** `number`, no unit. A chance from 0 to 1. Single precision rounds inputs to f32 and widens the f32 result to `number`.
 
-**Errors:** `SpecialError`: An input is not finite or outside the limits (invalid input). The series, fraction or solver reaches its step limit (no convergence). An intermediate result is not finite (no value). Use finite inputs within the table limits. For no value, avoid poles and infinite endpoints or use a logarithmic form for overflow. For no convergence, try less extreme inputs. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
+**Errors:** `SpecialError`: An input is not finite or outside the limits (invalid input). The series, fraction or solver reaches its step limit (no convergence). An intermediate result is not finite (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. Try less extreme inputs for no convergence. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
 
 **Example:** Prints double precision, then single precision.
 
@@ -1229,7 +1233,7 @@ console.log(special.f32.studentTCdf(10, 2).toPrecision(9));
 
 **Result:** `number`, no unit. A chance from 0 to 1. Single precision rounds inputs to f32 and widens the f32 result to `number`.
 
-**Errors:** `SpecialError`: An input is not finite or outside the limits (invalid input). The series, fraction or solver reaches its step limit (no convergence). An intermediate result is not finite (no value). Use finite inputs within the table limits. For no value, avoid poles and infinite endpoints or use a logarithmic form for overflow. For no convergence, try less extreme inputs. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
+**Errors:** `SpecialError`: An input is not finite or outside the limits (invalid input). The series, fraction or solver reaches its step limit (no convergence). An intermediate result is not finite (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. Try less extreme inputs for no convergence. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
 
 **Example:** Prints double precision, then single precision.
 
@@ -1263,7 +1267,7 @@ console.log(special.f32.fCdf(5, 10, 2).toPrecision(9));
 
 **Result:** `number`, no unit. A chance from 0 to 1. Single precision rounds inputs to f32 and widens the f32 result to `number`.
 
-**Errors:** `SpecialError`: An input is not finite or outside the limits (invalid input). The series, fraction or solver reaches its step limit (no convergence). An intermediate result is not finite (no value). Use finite inputs within the table limits. For no value, avoid poles and infinite endpoints or use a logarithmic form for overflow. For no convergence, try less extreme inputs. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
+**Errors:** `SpecialError`: An input is not finite or outside the limits (invalid input). The series, fraction or solver reaches its step limit (no convergence). An intermediate result is not finite (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. Try less extreme inputs for no convergence. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
 
 **Example:** Prints double precision, then single precision.
 
@@ -1297,7 +1301,7 @@ console.log(special.f32.fSf(5, 10, 2).toPrecision(9));
 
 **Result:** `number`, no unit. A chance from 0 to 1; zero below k = 0 and one at or above k = n. Single precision rounds inputs to f32 and widens the f32 result to `number`.
 
-**Errors:** `SpecialError`: An input is not finite or outside the limits (invalid input). The series, fraction or solver reaches its step limit (no convergence). An intermediate result is not finite (no value). Use finite inputs within the table limits. For no value, avoid poles and infinite endpoints or use a logarithmic form for overflow. For no convergence, try less extreme inputs. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
+**Errors:** `SpecialError`: An input is not finite or outside the limits (invalid input). The series, fraction or solver reaches its step limit (no convergence). An intermediate result is not finite (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. Try less extreme inputs for no convergence. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
 
 **Example:** Prints double precision, then single precision.
 
@@ -1330,7 +1334,7 @@ console.log(special.f32.binomialCdf(3, 10, 0.2).toPrecision(9));
 
 **Result:** `number`, no unit. The integral from 1 to infinity of exp(-x t) / t^n. Single precision rounds inputs to f32 and widens the f32 result to `number`.
 
-**Errors:** `SpecialError`: An input is not finite or outside the limits (invalid input). The result is not finite in the selected type (no value). The series, fraction or solver reaches its step limit (no convergence). x = 0 with n <= 1 is a pole (no value). Use finite inputs within the table limits. For no value, avoid poles and infinite endpoints or use a logarithmic form for overflow. For no convergence, try less extreme inputs. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
+**Errors:** `SpecialError`: An input is not finite or outside the limits (invalid input). The result is not finite in the selected type (no value). The series, fraction or solver reaches its step limit (no convergence). x = 0 with n <= 1 is a pole (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. Try less extreme inputs for no convergence. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
 
 **Example:** Prints double precision, then single precision.
 
@@ -1362,7 +1366,7 @@ console.log(special.f32.expintEn(3, 2).toPrecision(9));
 
 **Result:** `number`, no unit. The integral from x to infinity of exp(-t) / t. Single precision rounds inputs to f32 and widens the f32 result to `number`.
 
-**Errors:** `SpecialError`: An input is not finite or outside the limits (invalid input). The series, fraction or solver reaches its step limit (no convergence). x = 0 is a pole (no value). Use finite inputs within the table limits. For no value, avoid poles and infinite endpoints or use a logarithmic form for overflow. For no convergence, try less extreme inputs. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
+**Errors:** `SpecialError`: An input is not finite or outside the limits (invalid input). The series, fraction or solver reaches its step limit (no convergence). x = 0 is a pole (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. Try less extreme inputs for no convergence. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
 
 **Example:** Prints double precision, then single precision.
 
@@ -1395,7 +1399,7 @@ console.log(special.f32.expintE1(2).toPrecision(9));
 
 **Result:** `number`, no unit. The order n derivative of digamma at x. Single precision rounds inputs to f32 and widens the f32 result to `number`.
 
-**Errors:** `SpecialError`: An input is not finite or outside the limits (invalid input). The result is not finite in the selected type (no value). Nonpositive whole x is a pole (no value). Use finite inputs within the table limits. For no value, avoid poles and infinite endpoints or use a logarithmic form for overflow. For no convergence, try less extreme inputs. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
+**Errors:** `SpecialError`: An input is not finite or outside the limits (invalid input). The result is not finite in the selected type (no value). Nonpositive whole x is a pole (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
 
 **Example:** Prints double precision, then single precision.
 
@@ -1428,7 +1432,7 @@ console.log(special.f32.polygamma(2, 1.5).toPrecision(9));
 
 **Result:** `number`, no unit. The sum of (q + k)^(-s) for whole k from 0 to infinity. Single precision rounds inputs to f32 and widens the f32 result to `number`.
 
-**Errors:** `SpecialError`: An input is not finite or outside the limits (invalid input). The result is not finite in the selected type (no value). Use finite inputs within the table limits. For no value, avoid poles and infinite endpoints or use a logarithmic form for overflow. For no convergence, try less extreme inputs. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
+**Errors:** `SpecialError`: An input is not finite or outside the limits (invalid input). The result is not finite in the selected type (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
 
 **Example:** Prints double precision, then single precision.
 
@@ -1460,7 +1464,7 @@ console.log(special.f32.hurwitzZeta(2, 1.5).toPrecision(9));
 
 **Result:** `number`, no unit. The real Riemann zeta value at s. Single precision rounds inputs to f32 and widens the f32 result to `number`.
 
-**Errors:** `SpecialError`: An input is not finite or outside the limits (invalid input). The result is not finite in the selected type (no value). s = 1 is a pole (no value). Use finite inputs within the table limits. For no value, avoid poles and infinite endpoints or use a logarithmic form for overflow. For no convergence, try less extreme inputs. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
+**Errors:** `SpecialError`: An input is not finite or outside the limits (invalid input). The result is not finite in the selected type (no value). s = 1 is a pole (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
 
 **Example:** Prints double precision, then single precision.
 
@@ -1492,7 +1496,7 @@ console.log(special.f32.zeta(2).toPrecision(9));
 
 **Result:** `number`, no unit. The value of zeta(s) - 1. Single precision rounds inputs to f32 and widens the f32 result to `number`.
 
-**Errors:** `SpecialError`: An input is not finite or outside the limits (invalid input). The result is not finite in the selected type (no value). s = 1 is a pole (no value). Use finite inputs within the table limits. For no value, avoid poles and infinite endpoints or use a logarithmic form for overflow. For no convergence, try less extreme inputs. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
+**Errors:** `SpecialError`: An input is not finite or outside the limits (invalid input). The result is not finite in the selected type (no value). s = 1 is a pole (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
 
 **Example:** Prints double precision, then single precision.
 
@@ -1524,7 +1528,7 @@ console.log(special.f32.zetac(20).toPrecision(9));
 
 **Result:** `number`, no unit. The real value of Li_2(x). Single precision rounds inputs to f32 and widens the f32 result to `number`.
 
-**Errors:** `SpecialError`: An input is not finite or outside the limits (invalid input). Use finite inputs within the table limits. For no value, avoid poles and infinite endpoints or use a logarithmic form for overflow. For no convergence, try less extreme inputs. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
+**Errors:** `SpecialError`: An input is not finite or outside the limits (invalid input). Correct invalid inputs to the table limits. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
 
 **Example:** Prints double precision, then single precision.
 
@@ -1556,7 +1560,7 @@ console.log(special.f32.dilog(0.5).toPrecision(9));
 
 **Result:** `number`, no unit. The value of (1 - 2^(1-s)) zeta(s), with ln(2) at s = 1. Single precision rounds inputs to f32 and widens the f32 result to `number`.
 
-**Errors:** `SpecialError`: An input is not finite or outside the limits (invalid input). The result is not finite in the selected type (no value). Use finite inputs within the table limits. For no value, avoid poles and infinite endpoints or use a logarithmic form for overflow. For no convergence, try less extreme inputs. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
+**Errors:** `SpecialError`: An input is not finite or outside the limits (invalid input). The result is not finite in the selected type (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
 
 **Example:** Prints double precision, then single precision.
 

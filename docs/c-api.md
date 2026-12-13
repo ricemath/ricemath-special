@@ -101,6 +101,10 @@ Each call in progress needs separate storage.
 - **Logarithm (ln):** the power to which you raise the number e (about 2.718) to get the value. It turns huge numbers into small ones.
 - **Series:** a sum of many terms. **Continued fraction:** a fraction that holds a fraction in its denominator, and so on. Both are ways to calculate a function.
 - **Newton solver:** a method that finds an input by repeated better guesses.
+- **Recurrence:** a formula that connects a value to a value at another input.
+- **Reflection formula:** a formula that connects positive and negative inputs.
+- **Asymptotic series:** a sum that estimates a function when the input is large.
+- **Degrees of freedom:** a shape count for a statistical distribution.
 - **Invalid input:** an input that the function does not accept, for example NaN (not a number) or a value out of range.
 
 | Function | Meaning |
@@ -174,7 +178,7 @@ int32_t rm_special_gamma_f32(float x, float *out, rm_special_error_detail *detai
 
 **Result:** `int32_t` status, no unit. Zero means success; then `*out` holds a `double` (or `float`), no unit. The value of gamma at `x`. It is negative for some negative `x`. Failure leaves `*out` unchanged.
 
-**Errors:** `x` is not finite (invalid input). `x` is 0 or a negative whole number (no value). The result is larger than the biggest number of the type (no value); for double precision this starts at about `x = 171.62`. Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a logarithmic form for overflow. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
+**Errors:** `x` is not finite (invalid input). `x` is 0 or a negative whole number (no value). The result is larger than the biggest number of the type (no value); for double precision this starts at about `x = 171.62`. Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
 
 **Example:** Prints double precision, then single precision.
 
@@ -220,7 +224,7 @@ int32_t rm_special_ln_gamma_f32(float x, float *out, rm_special_error_detail *de
 
 **Result:** `int32_t` status, no unit. Zero means success; then `*out` holds a `double` (or `float`), no unit. The value of ln(|gamma(x)|). Use `gamma_sign` to get the sign. Failure leaves `*out` unchanged.
 
-**Errors:** `x` is not finite (invalid input). `x` is 0 or a negative whole number (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a logarithmic form for overflow. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
+**Errors:** `x` is not finite (invalid input). `x` is 0 or a negative whole number (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
 
 **Example:** Prints double precision, then single precision.
 
@@ -266,7 +270,7 @@ int32_t rm_special_gamma_sign_f32(float x, float *out, rm_special_error_detail *
 
 **Result:** `int32_t` status, no unit. Zero means success; then `*out` holds a `double` (or `float`), no unit. `1` if gamma(x) is positive, `-1` if it is negative. Failure leaves `*out` unchanged.
 
-**Errors:** `x` is not finite (invalid input). `x` is 0 or a negative whole number (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a logarithmic form for overflow. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
+**Errors:** `x` is not finite (invalid input). `x` is 0 or a negative whole number (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
 
 **Example:** Prints double precision, then single precision.
 
@@ -312,7 +316,7 @@ int32_t rm_special_digamma_f32(float x, float *out, rm_special_error_detail *det
 
 **Result:** `int32_t` status, no unit. Zero means success; then `*out` holds a `double` (or `float`), no unit. The value of digamma at `x`. Failure leaves `*out` unchanged.
 
-**Errors:** `x` is not finite (invalid input). `x` is 0 or a negative whole number (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a logarithmic form for overflow. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
+**Errors:** `x` is not finite (invalid input). `x` is 0 or a negative whole number (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
 
 **Example:** Prints double precision, then single precision.
 
@@ -358,7 +362,7 @@ int32_t rm_special_trigamma_f32(float x, float *out, rm_special_error_detail *de
 
 **Result:** `int32_t` status, no unit. Zero means success; then `*out` holds a `double` (or `float`), no unit. The value of trigamma at `x`. It is positive for `x > 0`. Failure leaves `*out` unchanged.
 
-**Errors:** `x` is not finite (invalid input). `x` is 0 or a negative whole number (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a logarithmic form for overflow. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
+**Errors:** `x` is not finite (invalid input). `x` is 0 or a negative whole number (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
 
 **Example:** Prints double precision, then single precision.
 
@@ -405,7 +409,7 @@ int32_t rm_special_beta_f32(float a, float b, float *out, rm_special_error_detai
 
 **Result:** `int32_t` status, no unit. Zero means success; then `*out` holds a `double` (or `float`), no unit. The value of beta(a, b), which is gamma(a) times gamma(b) divided by gamma(a + b). Failure leaves `*out` unchanged.
 
-**Errors:** `a` or `b` is not finite or not above 0 (invalid input). The result is larger than the biggest number of the type (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a logarithmic form for overflow. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
+**Errors:** `a` or `b` is not finite or not above 0 (invalid input). The result is larger than the biggest number of the type (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
 
 **Example:** Prints double precision, then single precision.
 
@@ -452,7 +456,7 @@ int32_t rm_special_ln_beta_f32(float a, float b, float *out, rm_special_error_de
 
 **Result:** `int32_t` status, no unit. Zero means success; then `*out` holds a `double` (or `float`), no unit. The value of ln(beta(a, b)). Failure leaves `*out` unchanged.
 
-**Errors:** `a` or `b` is not finite or not above 0 (invalid input). The result is not finite in the type (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a logarithmic form for overflow. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
+**Errors:** `a` or `b` is not finite or not above 0 (invalid input). The result is not finite in the type (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
 
 **Example:** Prints double precision, then single precision.
 
@@ -499,7 +503,7 @@ int32_t rm_special_gamma_ratio_f32(float a, float b, float *out, rm_special_erro
 
 **Result:** `int32_t` status, no unit. Zero means success; then `*out` holds a `double` (or `float`), no unit. The value of gamma(a) / gamma(b). Failure leaves `*out` unchanged.
 
-**Errors:** `a` or `b` is not finite or not above 0 (invalid input). The result is larger than the biggest number of the type (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a logarithmic form for overflow. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
+**Errors:** `a` or `b` is not finite or not above 0 (invalid input). The result is larger than the biggest number of the type (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
 
 **Example:** Prints double precision, then single precision.
 
@@ -546,7 +550,7 @@ int32_t rm_special_pochhammer_f32(float x, float n, float *out, rm_special_error
 
 **Result:** `int32_t` status, no unit. Zero means success; then `*out` holds a `double` (or `float`), no unit. The value of gamma(x + n) / gamma(x). Failure leaves `*out` unchanged.
 
-**Errors:** `x` is not finite or not above 0 (invalid input). `n` is not finite or below 0 (invalid input). The result is larger than the biggest number of the type (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a logarithmic form for overflow. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
+**Errors:** `x` is not finite or not above 0 (invalid input). `n` is not finite or below 0 (invalid input). The result is larger than the biggest number of the type (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
 
 **Example:** Prints double precision, then single precision.
 
@@ -592,7 +596,7 @@ int32_t rm_special_erf_f32(float x, float *out, rm_special_error_detail *detail)
 
 **Result:** `int32_t` status, no unit. Zero means success; then `*out` holds a `double` (or `float`), no unit. A value from -1 to 1. It is 0 at `x = 0`. Failure leaves `*out` unchanged.
 
-**Errors:** `x` is not finite (invalid input). The continued fraction does not converge (no convergence); this is rare. Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a logarithmic form for overflow. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
+**Errors:** `x` is not finite (invalid input). The continued fraction does not converge (no convergence); this is rare. Correct invalid inputs to the table limits. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
 
 **Example:** Prints double precision, then single precision.
 
@@ -638,7 +642,7 @@ int32_t rm_special_erfc_f32(float x, float *out, rm_special_error_detail *detail
 
 **Result:** `int32_t` status, no unit. Zero means success; then `*out` holds a `double` (or `float`), no unit. A value from 0 to 2. Failure leaves `*out` unchanged.
 
-**Errors:** `x` is not finite (invalid input). The continued fraction does not converge (no convergence); this is rare. Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a logarithmic form for overflow. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
+**Errors:** `x` is not finite (invalid input). The continued fraction does not converge (no convergence); this is rare. Correct invalid inputs to the table limits. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
 
 **Example:** Prints double precision, then single precision.
 
@@ -684,7 +688,7 @@ int32_t rm_special_erfcx_f32(float x, float *out, rm_special_error_detail *detai
 
 **Result:** `int32_t` status, no unit. Zero means success; then `*out` holds a `double` (or `float`), no unit. A positive value. It is 1 at `x = 0`. Failure leaves `*out` unchanged.
 
-**Errors:** `x` is not finite (invalid input). The result is larger than the biggest number of the type, for a very negative `x` (no value). The continued fraction does not converge (no convergence). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a logarithmic form for overflow. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
+**Errors:** `x` is not finite (invalid input). The result is larger than the biggest number of the type, for a very negative `x` (no value). The continued fraction does not converge (no convergence). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
 
 **Example:** Prints double precision, then single precision.
 
@@ -730,7 +734,7 @@ int32_t rm_special_dawson_f32(float x, float *out, rm_special_error_detail *deta
 
 **Result:** `int32_t` status, no unit. Zero means success; then `*out` holds a `double` (or `float`), no unit. The value of Dawson's integral. It is odd: the result for `-x` is the negative of the result for `x`. Failure leaves `*out` unchanged.
 
-**Errors:** `x` is not finite (invalid input). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a logarithmic form for overflow. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
+**Errors:** `x` is not finite (invalid input). Correct invalid inputs to the table limits. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
 
 **Example:** Prints double precision, then single precision.
 
@@ -776,7 +780,7 @@ int32_t rm_special_erf_inv_f32(float p, float *out, rm_special_error_detail *det
 
 **Result:** `int32_t` status, no unit. Zero means success; then `*out` holds a `double` (or `float`), no unit. The `x` with `erf(x) = p`. Failure leaves `*out` unchanged.
 
-**Errors:** `p` is not finite or is outside -1 to 1 (invalid input). `p` is exactly -1 or 1 (no value, because the answer is infinite). The solver does not stop within 100 steps (no convergence). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a logarithmic form for overflow. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
+**Errors:** `p` is not finite or is outside -1 to 1 (invalid input). `p` is exactly -1 or 1 (no value, because the answer is infinite). The solver does not stop within 100 steps (no convergence). Correct invalid inputs to the table limits. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
 
 **Example:** Prints double precision, then single precision.
 
@@ -822,7 +826,7 @@ int32_t rm_special_erfc_inv_f32(float q, float *out, rm_special_error_detail *de
 
 **Result:** `int32_t` status, no unit. Zero means success; then `*out` holds a `double` (or `float`), no unit. The `x` with `erfc(x) = q`. Failure leaves `*out` unchanged.
 
-**Errors:** `q` is not finite or is outside 0 to 2 (invalid input). `q` is exactly 0 or 2 (no value, because the answer is infinite). The solver does not stop within 100 steps (no convergence). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a logarithmic form for overflow. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
+**Errors:** `q` is not finite or is outside 0 to 2 (invalid input). `q` is exactly 0 or 2 (no value, because the answer is infinite). The solver does not stop within 100 steps (no convergence). Correct invalid inputs to the table limits. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
 
 **Example:** Prints double precision, then single precision.
 
@@ -869,7 +873,7 @@ int32_t rm_special_gamma_p_f32(float a, float x, float *out, rm_special_error_de
 
 **Result:** `int32_t` status, no unit. Zero means success; then `*out` holds a `double` (or `float`), no unit. A value from 0 to 1 (the regularized lower incomplete gamma function). Failure leaves `*out` unchanged.
 
-**Errors:** `a` is not finite or not above 0 (invalid input). `x` is not finite or is negative (invalid input). A series or fraction does not converge (no convergence). The tail is not finite (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a logarithmic form for overflow. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
+**Errors:** `a` is not finite or not above 0 (invalid input). `x` is not finite or is negative (invalid input). A series or fraction does not converge (no convergence). The tail is not finite (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
 
 **Example:** Prints double precision, then single precision.
 
@@ -916,7 +920,7 @@ int32_t rm_special_gamma_q_f32(float a, float x, float *out, rm_special_error_de
 
 **Result:** `int32_t` status, no unit. Zero means success; then `*out` holds a `double` (or `float`), no unit. A value from 0 to 1. It is `1 - gamma_p(a, x)`. Failure leaves `*out` unchanged.
 
-**Errors:** `a` is not finite or not above 0 (invalid input). `x` is not finite or is negative (invalid input). A series or fraction does not converge (no convergence). The tail is not finite (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a logarithmic form for overflow. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
+**Errors:** `a` is not finite or not above 0 (invalid input). `x` is not finite or is negative (invalid input). A series or fraction does not converge (no convergence). The tail is not finite (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
 
 **Example:** Prints double precision, then single precision.
 
@@ -963,7 +967,7 @@ int32_t rm_special_gamma_p_inv_f32(float a, float p, float *out, rm_special_erro
 
 **Result:** `int32_t` status, no unit. Zero means success; then `*out` holds a `double` (or `float`), no unit. The `x` with `gamma_p(a, x) = p`. It is 0 when `p` is 0. Failure leaves `*out` unchanged.
 
-**Errors:** `a` or `p` is not valid (invalid input). `p` is exactly 1 (no value, because the answer is infinite). The solver does not converge (no convergence). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a logarithmic form for overflow. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
+**Errors:** `a` or `p` is not valid (invalid input). `p` is exactly 1 (no value, because the answer is infinite). The solver does not converge (no convergence). Correct invalid inputs to the table limits. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
 
 **Example:** Prints double precision, then single precision.
 
@@ -1010,7 +1014,7 @@ int32_t rm_special_gamma_q_inv_f32(float a, float q, float *out, rm_special_erro
 
 **Result:** `int32_t` status, no unit. Zero means success; then `*out` holds a `double` (or `float`), no unit. The `x` with `gamma_q(a, x) = q`. It is 0 when `q` is 1. Failure leaves `*out` unchanged.
 
-**Errors:** `a` or `q` is not valid (invalid input). `q` is exactly 0 (no value, because the answer is infinite). The solver does not converge (no convergence). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a logarithmic form for overflow. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
+**Errors:** `a` or `q` is not valid (invalid input). `q` is exactly 0 (no value, because the answer is infinite). The solver does not converge (no convergence). Correct invalid inputs to the table limits. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
 
 **Example:** Prints double precision, then single precision.
 
@@ -1058,7 +1062,7 @@ int32_t rm_special_beta_inc_f32(float a, float b, float x, float *out, rm_specia
 
 **Result:** `int32_t` status, no unit. Zero means success; then `*out` holds a `double` (or `float`), no unit. A value from 0 to 1 (the regularized incomplete beta function). It is 0 at `x = 0` and 1 at `x = 1`. Failure leaves `*out` unchanged.
 
-**Errors:** `a`, `b` or `x` is not valid (invalid input). The continued fraction does not converge (no convergence). The result is not finite (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a logarithmic form for overflow. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
+**Errors:** `a`, `b` or `x` is not valid (invalid input). The continued fraction does not converge (no convergence). The result is not finite (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
 
 **Example:** Prints double precision, then single precision.
 
@@ -1106,7 +1110,7 @@ int32_t rm_special_beta_inc_inv_f32(float a, float b, float p, float *out, rm_sp
 
 **Result:** `int32_t` status, no unit. Zero means success; then `*out` holds a `double` (or `float`), no unit. The `x` from 0 to 1 with `beta_inc(a, b, x) = p`. It is 0 for `p = 0` and 1 for `p = 1`. Failure leaves `*out` unchanged.
 
-**Errors:** `a`, `b` or `p` is not valid (invalid input). The solver does not converge (no convergence). A step has no finite value (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a logarithmic form for overflow. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
+**Errors:** `a`, `b` or `p` is not valid (invalid input). The solver does not converge (no convergence). A step has no finite value (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
 
 **Example:** Prints double precision, then single precision.
 
@@ -1152,7 +1156,7 @@ int32_t rm_special_erfi_f32(float x, float *out, rm_special_error_detail *detail
 
 **Result:** `int32_t` status, no unit. Zero means success; then `*out` holds a `double` (or `float`), no unit. The value of 2 exp(x²) dawson(x) / sqrt(pi). Failure leaves `*out` unchanged.
 
-**Errors:** An input is not finite or outside the limits (invalid input). The result is not finite in the selected type (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a logarithmic form for overflow. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
+**Errors:** An input is not finite or outside the limits (invalid input). The result is not finite in the selected type (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
 
 **Example:** Prints double precision, then single precision.
 
@@ -1198,7 +1202,7 @@ int32_t rm_special_ln_erfc_f32(float x, float *out, rm_special_error_detail *det
 
 **Result:** `int32_t` status, no unit. Zero means success; then `*out` holds a `double` (or `float`), no unit. The natural logarithm of erfc(x). Failure leaves `*out` unchanged.
 
-**Errors:** An input is not finite or outside the limits (invalid input). The result is not finite in the selected type (no value). The series, fraction or solver reaches its step limit (no convergence). Positive infinity gives no value. Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a logarithmic form for overflow. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
+**Errors:** An input is not finite or outside the limits (invalid input). The result is not finite in the selected type (no value). The series, fraction or solver reaches its step limit (no convergence). Positive infinity gives no value. Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
 
 **Example:** Prints double precision, then single precision.
 
@@ -1244,7 +1248,7 @@ int32_t rm_special_normal_cdf_f32(float x, float *out, rm_special_error_detail *
 
 **Result:** `int32_t` status, no unit. Zero means success; then `*out` holds a `double` (or `float`), no unit. A chance from 0 to 1. Failure leaves `*out` unchanged.
 
-**Errors:** An input is not finite or outside the limits (invalid input). The series, fraction or solver reaches its step limit (no convergence). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a logarithmic form for overflow. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
+**Errors:** An input is not finite or outside the limits (invalid input). The series, fraction or solver reaches its step limit (no convergence). Correct invalid inputs to the table limits. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
 
 **Example:** Prints double precision, then single precision.
 
@@ -1290,7 +1294,7 @@ int32_t rm_special_ln_normal_cdf_f32(float x, float *out, rm_special_error_detai
 
 **Result:** `int32_t` status, no unit. Zero means success; then `*out` holds a `double` (or `float`), no unit. The natural logarithm of the lower normal tail. Failure leaves `*out` unchanged.
 
-**Errors:** An input is not finite or outside the limits (invalid input). The result is not finite in the selected type (no value). The series, fraction or solver reaches its step limit (no convergence). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a logarithmic form for overflow. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
+**Errors:** An input is not finite or outside the limits (invalid input). The result is not finite in the selected type (no value). The series, fraction or solver reaches its step limit (no convergence). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
 
 **Example:** Prints double precision, then single precision.
 
@@ -1336,7 +1340,7 @@ int32_t rm_special_normal_quantile_f32(float p, float *out, rm_special_error_det
 
 **Result:** `int32_t` status, no unit. Zero means success; then `*out` holds a `double` (or `float`), no unit. The x with normal_cdf(x) = p. Failure leaves `*out` unchanged.
 
-**Errors:** An input is not finite or outside the limits (invalid input). The series, fraction or solver reaches its step limit (no convergence). An intermediate result is not finite (no value). p = 0 or 1 gives an infinite limit (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a logarithmic form for overflow. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
+**Errors:** An input is not finite or outside the limits (invalid input). The series, fraction or solver reaches its step limit (no convergence). An intermediate result is not finite (no value). p = 0 or 1 gives an infinite limit (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
 
 **Example:** Prints double precision, then single precision.
 
@@ -1382,7 +1386,7 @@ int32_t rm_special_normal_quantile_upper_f32(float q, float *out, rm_special_err
 
 **Result:** `int32_t` status, no unit. Zero means success; then `*out` holds a `double` (or `float`), no unit. The x with 1 - normal_cdf(x) = q. Failure leaves `*out` unchanged.
 
-**Errors:** An input is not finite or outside the limits (invalid input). The series, fraction or solver reaches its step limit (no convergence). An intermediate result is not finite (no value). q = 0 or 1 gives an infinite limit (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a logarithmic form for overflow. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
+**Errors:** An input is not finite or outside the limits (invalid input). The series, fraction or solver reaches its step limit (no convergence). An intermediate result is not finite (no value). q = 0 or 1 gives an infinite limit (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
 
 **Example:** Prints double precision, then single precision.
 
@@ -1428,7 +1432,7 @@ int32_t rm_special_ln_normal_quantile_f32(float ln_p, float *out, rm_special_err
 
 **Result:** `int32_t` status, no unit. Zero means success; then `*out` holds a `double` (or `float`), no unit. The x with ln_normal_cdf(x) = ln_p. Failure leaves `*out` unchanged.
 
-**Errors:** An input is not finite or outside the limits (invalid input). The series, fraction or solver reaches its step limit (no convergence). An intermediate result is not finite (no value). ln_p = 0 gives an infinite limit (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a logarithmic form for overflow. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
+**Errors:** An input is not finite or outside the limits (invalid input). The series, fraction or solver reaches its step limit (no convergence). An intermediate result is not finite (no value). ln_p = 0 gives an infinite limit (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
 
 **Example:** Prints double precision, then single precision.
 
@@ -1475,7 +1479,7 @@ int32_t rm_special_binomial_f32(float n, float k, float *out, rm_special_error_d
 
 **Result:** `int32_t` status, no unit. Zero means success; then `*out` holds a `double` (or `float`), no unit. The value of gamma(n + 1) / (gamma(k + 1) gamma(n - k + 1)). Failure leaves `*out` unchanged.
 
-**Errors:** An input is not finite or outside the limits (invalid input). The result is not finite in the selected type (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a logarithmic form for overflow. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
+**Errors:** An input is not finite or outside the limits (invalid input). The result is not finite in the selected type (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
 
 **Example:** Prints double precision, then single precision.
 
@@ -1522,7 +1526,7 @@ int32_t rm_special_ln_binomial_f32(float n, float k, float *out, rm_special_erro
 
 **Result:** `int32_t` status, no unit. Zero means success; then `*out` holds a `double` (or `float`), no unit. The natural logarithm of the binomial coefficient. Failure leaves `*out` unchanged.
 
-**Errors:** An input is not finite or outside the limits (invalid input). The result is not finite in the selected type (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a logarithmic form for overflow. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
+**Errors:** An input is not finite or outside the limits (invalid input). The result is not finite in the selected type (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
 
 **Example:** Prints double precision, then single precision.
 
@@ -1569,7 +1573,7 @@ int32_t rm_special_ln_pochhammer_f32(float x, float n, float *out, rm_special_er
 
 **Result:** `int32_t` status, no unit. Zero means success; then `*out` holds a `double` (or `float`), no unit. The natural logarithm of gamma(x + n) / gamma(x). Failure leaves `*out` unchanged.
 
-**Errors:** An input is not finite or outside the limits (invalid input). The result is not finite in the selected type (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a logarithmic form for overflow. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
+**Errors:** An input is not finite or outside the limits (invalid input). The result is not finite in the selected type (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
 
 **Example:** Prints double precision, then single precision.
 
@@ -1617,7 +1621,7 @@ int32_t rm_special_beta_inc_c_f32(float a, float b, float x, float *out, rm_spec
 
 **Result:** `int32_t` status, no unit. Zero means success; then `*out` holds a `double` (or `float`), no unit. A chance from 0 to 1; the complement of beta_inc(a, b, x). Failure leaves `*out` unchanged.
 
-**Errors:** An input is not finite or outside the limits (invalid input). The series, fraction or solver reaches its step limit (no convergence). An intermediate result is not finite (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a logarithmic form for overflow. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
+**Errors:** An input is not finite or outside the limits (invalid input). The series, fraction or solver reaches its step limit (no convergence). An intermediate result is not finite (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
 
 **Example:** Prints double precision, then single precision.
 
@@ -1664,7 +1668,7 @@ int32_t rm_special_student_t_cdf_f32(float df, float t, float *out, rm_special_e
 
 **Result:** `int32_t` status, no unit. Zero means success; then `*out` holds a `double` (or `float`), no unit. A chance from 0 to 1. Failure leaves `*out` unchanged.
 
-**Errors:** An input is not finite or outside the limits (invalid input). The series, fraction or solver reaches its step limit (no convergence). An intermediate result is not finite (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a logarithmic form for overflow. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
+**Errors:** An input is not finite or outside the limits (invalid input). The series, fraction or solver reaches its step limit (no convergence). An intermediate result is not finite (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
 
 **Example:** Prints double precision, then single precision.
 
@@ -1712,7 +1716,7 @@ int32_t rm_special_f_cdf_f32(float d1, float d2, float x, float *out, rm_special
 
 **Result:** `int32_t` status, no unit. Zero means success; then `*out` holds a `double` (or `float`), no unit. A chance from 0 to 1. Failure leaves `*out` unchanged.
 
-**Errors:** An input is not finite or outside the limits (invalid input). The series, fraction or solver reaches its step limit (no convergence). An intermediate result is not finite (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a logarithmic form for overflow. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
+**Errors:** An input is not finite or outside the limits (invalid input). The series, fraction or solver reaches its step limit (no convergence). An intermediate result is not finite (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
 
 **Example:** Prints double precision, then single precision.
 
@@ -1760,7 +1764,7 @@ int32_t rm_special_f_sf_f32(float d1, float d2, float x, float *out, rm_special_
 
 **Result:** `int32_t` status, no unit. Zero means success; then `*out` holds a `double` (or `float`), no unit. A chance from 0 to 1. Failure leaves `*out` unchanged.
 
-**Errors:** An input is not finite or outside the limits (invalid input). The series, fraction or solver reaches its step limit (no convergence). An intermediate result is not finite (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a logarithmic form for overflow. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
+**Errors:** An input is not finite or outside the limits (invalid input). The series, fraction or solver reaches its step limit (no convergence). An intermediate result is not finite (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
 
 **Example:** Prints double precision, then single precision.
 
@@ -1808,7 +1812,7 @@ int32_t rm_special_binomial_cdf_f32(float k, float n, float p, float *out, rm_sp
 
 **Result:** `int32_t` status, no unit. Zero means success; then `*out` holds a `double` (or `float`), no unit. A chance from 0 to 1; zero below k = 0 and one at or above k = n. Failure leaves `*out` unchanged.
 
-**Errors:** An input is not finite or outside the limits (invalid input). The series, fraction or solver reaches its step limit (no convergence). An intermediate result is not finite (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a logarithmic form for overflow. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
+**Errors:** An input is not finite or outside the limits (invalid input). The series, fraction or solver reaches its step limit (no convergence). An intermediate result is not finite (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
 
 **Example:** Prints double precision, then single precision.
 
@@ -1855,7 +1859,7 @@ int32_t rm_special_expint_en_f32(uint32_t n, float x, float *out, rm_special_err
 
 **Result:** `int32_t` status, no unit. Zero means success; then `*out` holds a `double` (or `float`), no unit. The integral from 1 to infinity of exp(-x t) / t^n. Failure leaves `*out` unchanged.
 
-**Errors:** An input is not finite or outside the limits (invalid input). The result is not finite in the selected type (no value). The series, fraction or solver reaches its step limit (no convergence). x = 0 with n <= 1 is a pole (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a logarithmic form for overflow. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
+**Errors:** An input is not finite or outside the limits (invalid input). The result is not finite in the selected type (no value). The series, fraction or solver reaches its step limit (no convergence). x = 0 with n <= 1 is a pole (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
 
 **Example:** Prints double precision, then single precision.
 
@@ -1901,7 +1905,7 @@ int32_t rm_special_expint_e1_f32(float x, float *out, rm_special_error_detail *d
 
 **Result:** `int32_t` status, no unit. Zero means success; then `*out` holds a `double` (or `float`), no unit. The integral from x to infinity of exp(-t) / t. Failure leaves `*out` unchanged.
 
-**Errors:** An input is not finite or outside the limits (invalid input). The series, fraction or solver reaches its step limit (no convergence). x = 0 is a pole (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a logarithmic form for overflow. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
+**Errors:** An input is not finite or outside the limits (invalid input). The series, fraction or solver reaches its step limit (no convergence). x = 0 is a pole (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
 
 **Example:** Prints double precision, then single precision.
 
@@ -1948,7 +1952,7 @@ int32_t rm_special_polygamma_f32(uint32_t n, float x, float *out, rm_special_err
 
 **Result:** `int32_t` status, no unit. Zero means success; then `*out` holds a `double` (or `float`), no unit. The order n derivative of digamma at x. Failure leaves `*out` unchanged.
 
-**Errors:** An input is not finite or outside the limits (invalid input). The result is not finite in the selected type (no value). Nonpositive whole x is a pole (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a logarithmic form for overflow. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
+**Errors:** An input is not finite or outside the limits (invalid input). The result is not finite in the selected type (no value). Nonpositive whole x is a pole (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
 
 **Example:** Prints double precision, then single precision.
 
@@ -1995,7 +1999,7 @@ int32_t rm_special_hurwitz_zeta_f32(float s, float q, float *out, rm_special_err
 
 **Result:** `int32_t` status, no unit. Zero means success; then `*out` holds a `double` (or `float`), no unit. The sum of (q + k)^(-s) for whole k from 0 to infinity. Failure leaves `*out` unchanged.
 
-**Errors:** An input is not finite or outside the limits (invalid input). The result is not finite in the selected type (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a logarithmic form for overflow. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
+**Errors:** An input is not finite or outside the limits (invalid input). The result is not finite in the selected type (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
 
 **Example:** Prints double precision, then single precision.
 
@@ -2041,7 +2045,7 @@ int32_t rm_special_zeta_f32(float s, float *out, rm_special_error_detail *detail
 
 **Result:** `int32_t` status, no unit. Zero means success; then `*out` holds a `double` (or `float`), no unit. The real Riemann zeta value at s. Failure leaves `*out` unchanged.
 
-**Errors:** An input is not finite or outside the limits (invalid input). The result is not finite in the selected type (no value). s = 1 is a pole (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a logarithmic form for overflow. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
+**Errors:** An input is not finite or outside the limits (invalid input). The result is not finite in the selected type (no value). s = 1 is a pole (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
 
 **Example:** Prints double precision, then single precision.
 
@@ -2087,7 +2091,7 @@ int32_t rm_special_zetac_f32(float s, float *out, rm_special_error_detail *detai
 
 **Result:** `int32_t` status, no unit. Zero means success; then `*out` holds a `double` (or `float`), no unit. The value of zeta(s) - 1. Failure leaves `*out` unchanged.
 
-**Errors:** An input is not finite or outside the limits (invalid input). The result is not finite in the selected type (no value). s = 1 is a pole (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a logarithmic form for overflow. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
+**Errors:** An input is not finite or outside the limits (invalid input). The result is not finite in the selected type (no value). s = 1 is a pole (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
 
 **Example:** Prints double precision, then single precision.
 
@@ -2133,7 +2137,7 @@ int32_t rm_special_dilog_f32(float x, float *out, rm_special_error_detail *detai
 
 **Result:** `int32_t` status, no unit. Zero means success; then `*out` holds a `double` (or `float`), no unit. The real value of Li_2(x). Failure leaves `*out` unchanged.
 
-**Errors:** An input is not finite or outside the limits (invalid input). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a logarithmic form for overflow. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
+**Errors:** An input is not finite or outside the limits (invalid input). Correct invalid inputs to the table limits. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
 
 **Example:** Prints double precision, then single precision.
 
@@ -2179,7 +2183,7 @@ int32_t rm_special_dirichlet_eta_f32(float s, float *out, rm_special_error_detai
 
 **Result:** `int32_t` status, no unit. Zero means success; then `*out` holds a `double` (or `float`), no unit. The value of (1 - 2^(1-s)) zeta(s), with ln(2) at s = 1. Failure leaves `*out` unchanged.
 
-**Errors:** An input is not finite or outside the limits (invalid input). The result is not finite in the selected type (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a logarithmic form for overflow. Try less extreme inputs for no convergence. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
+**Errors:** An input is not finite or outside the limits (invalid input). The result is not finite in the selected type (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. Null output gives kind 4; supply result storage. Panic gives kind 5 in the default build. See [Errors](#errors) to decode the status and detail.
 
 **Example:** Prints double precision, then single precision.
 

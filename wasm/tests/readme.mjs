@@ -12,6 +12,7 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 const readme = await readFile(join(root, 'wasm/js/README.md'), 'utf8');
 const declarations = await readFile(join(root, 'wasm/js/special.d.ts'), 'utf8');
 const reference = await readFile(join(root, 'docs/pages/functions.md'), 'utf8');
+const cPage = await readFile(join(root, 'docs/c-api.md'), 'utf8');
 
 // Given the declarations, when each member is read, then its user section is complete.
 test('every JavaScript function has a complete section with the shared plain words', () => {
@@ -36,15 +37,18 @@ test('every JavaScript function has a complete section with the shared plain wor
 test('page starts with install and quick start and ends with the shared footer', () => {
   const headings = ['## Install', '## Quick start', '## Functions', '## Errors', '## Number types',
     '## Accuracy', '## Release notes', '## Help', '## Technical notes'];
-  let previous = -1;
-  for (const heading of headings) {
-    const position = readme.indexOf(`${heading}\n`);
-    assert.ok(position > previous, heading);
-    previous = position;
-  }
-  assert.ok(readme.trimEnd().endsWith('<!-- user-page -->'));
-  for (const match of readme.matchAll(/\]\(([^)]*)\)/g)) {
-    assert.ok(match[1].startsWith('https://') || match[1].startsWith('#'), match[1]);
+  for (const page of [readme, cPage]) {
+    let previous = -1;
+    for (const heading of headings) {
+      const position = page.indexOf(`${heading}\n`);
+      assert.ok(position > previous, heading);
+      previous = position;
+    }
+    assert.ok(page.trimEnd().endsWith(reference.slice(reference.lastIndexOf('\n---\n')).trimEnd()));
+    assert.ok(page.includes(reference.split('\n').find((line) => line.startsWith('**Languages:**'))));
+    for (const match of page.matchAll(/\]\(([^)]*)\)/g)) {
+      assert.ok(match[1].startsWith('https://') || match[1].startsWith('#'), match[1]);
+    }
   }
 });
 
