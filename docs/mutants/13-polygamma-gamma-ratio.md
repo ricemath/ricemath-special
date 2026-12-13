@@ -69,5 +69,5 @@ prerequisite checks and workspace Clippy. The requested full mutation inventory
 must be supplied by a longer run before this report can claim completeness.
 
 The gate subsequently passed the default-feature Rust suite and validation
-report replay; it was stopped during no_std compilation before handoff, so
+report replay; it was stopped during the no_std suite before handoff, so
 `GATE GREEN` has not been observed. Focused no_std helper tests passed separately.
