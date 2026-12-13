@@ -159,9 +159,9 @@ def self_test() -> None:
         f"## Release notes\n\nNone.\n\n{FOOTER}\n"
     )
     ref = sections(good)
-    assert check_reference(good, funcs) == []
-    assert check_page("a.md", good, funcs, ref) == []
-    assert check_page("a.md", "plain page", funcs, ref) == []
+    assert not check_reference(good, funcs)
+    assert not check_page("a.md", good, funcs, ref)
+    assert not check_page("a.md", "plain page", funcs, ref)
     cases = {
         "missing section": good.replace("### slope", "### other"),
         "changed words": good.replace("Tells the slope.", "Tells more."),
@@ -173,11 +173,11 @@ def self_test() -> None:
     for label, text in cases.items():
         assert check_page("a.md", text, funcs, ref), label
     assert check_reference(cases["missing section"], funcs)
-    assert check_page("go.md", good.replace("### slope", "### NewSlope"), funcs, ref) == []
+    assert not check_page("go.md", good.replace("### slope", "### NewSlope"), funcs, ref)
     left = good.replace("### slope", "### x").replace("**In plain words:** Tells the slope.", "")
-    assert check_page("a.md", left + "\nNot in this language: slope\n", funcs, ref) == []
+    assert not check_page("a.md", left + "\nNot in this language: slope\n", funcs, ref)
     tech = good.replace(FOOTER, f"## Technical notes\n\nSee PLAN.md.\n\n{FOOTER}")
-    assert check_page("a.md", tech, funcs, ref) == []
+    assert not check_page("a.md", tech, funcs, ref)
     print("check_pages: self-test ok")
 
 
