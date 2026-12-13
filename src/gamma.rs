@@ -130,7 +130,7 @@ pub(crate) fn gamma_core<T: Float>(x: T) -> T {
     }
     let y = T::ONE - x;
     let s = sin_pi(x);
-    if y < limit {
+    if y <= limit {
         T::PI / (s * gamma_core(y))
     } else {
         (T::from_f64(k::LN_PI) - s.abs().ln() - ln_gamma_core(y))
