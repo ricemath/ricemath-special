@@ -64,7 +64,9 @@ fn oracle_rows_total_ulps_are_pinned() {
         let (w, n) = total_ulps(name, f);
         assert!(n > 0, "{name}: no rows");
         eprintln!("MEAS {name} {w} {n}");
-        if w != bound { bad.push(format!("{name} {w} != {bound}")); }
+        if w != bound {
+            bad.push(format!("{name} {w} != {bound}"));
+        }
     }
     assert!(bad.is_empty(), "{bad:?}");
 }
@@ -73,7 +75,14 @@ fn oracle_rows_total_ulps_are_pinned() {
 // sign of Gamma(x).
 #[test]
 fn gamma_sign_matches_exact_signs() {
-    for (x, s) in [(0.5, 1.0), (1.0, 1.0), (-0.5, -1.0), (-1.5, 1.0), (-2.5, -1.0), (-3.5, 1.0)] {
+    for (x, s) in [
+        (0.5, 1.0),
+        (1.0, 1.0),
+        (-0.5, -1.0),
+        (-1.5, 1.0),
+        (-2.5, -1.0),
+        (-3.5, 1.0),
+    ] {
         assert_eq!(gamma_sign(x).unwrap(), s, "x={x}");
     }
     assert!(gamma_sign(0.0_f64).is_err());
