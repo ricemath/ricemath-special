@@ -13,6 +13,13 @@ These are private-helper tests because the public function normally uses direct
 gamma division for these small arguments. The previous combined test allowed
 one unchanged operand direction to satisfy the assertion for both directions.
 
+## Pending mutation checks
+
+| Location | Mutation | Check |
+|---|---|---|
+| `src/gamma_ratio.rs:58:10`, `exp_ln_gamma_ratio` | numerator `<` to `<=` | `numerator_at_stirling_threshold` independently checks the exact reciprocal recurrence; mutant execution is pending because its build timed out. |
+| `src/gamma_ratio.rs:58:20`, `exp_ln_gamma_ratio` | denominator `<` to `<=` | `denominator_at_stirling_threshold` independently checks the exact recurrence; mutant execution is pending because its build timed out. |
+
 ## Equivalent comparison mutations
 
 Locations below refer to the production lines, which this row leaves unchanged.
