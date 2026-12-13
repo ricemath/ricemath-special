@@ -150,7 +150,7 @@ fn solve<T: Float>(a: T, target: T, lower: bool, min_x: T) -> Result<T, Error> {
             let corrected = x * (-step).exp();
             return value(
                 if corrected.is_finite()
-                    && corrected >= T::ZERO
+                    && corrected > T::ZERO
                     && residual(corrected)?.abs() < best_error
                 {
                     corrected
