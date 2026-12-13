@@ -187,7 +187,7 @@ fn solve_erfc<T: Float>(q: T) -> Result<T, Error> {
 /// - [`erfc_inv`]: inverse from the complementary tail.
 pub fn erf_inv<T: Float>(p: T) -> Result<T, Error> {
     check_range("p", p, -T::ONE, T::ONE)?;
-    if p == T::ONE || p == T::ONE {
+    if p == T::ONE || p == -T::ONE {
         return Err(INFINITE_INVERSE);
     }
     if p == T::ZERO {
@@ -244,7 +244,7 @@ pub fn erfc_inv<T: Float>(q: T) -> Result<T, Error> {
     if q == T::ONE {
         return value(T::ZERO);
     }
-    if q > T::ONE {
+    if q == T::ONE {
         return value(-erfc_inv(T::TWO - q)?);
     }
     if q >= T::HALF {
