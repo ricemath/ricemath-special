@@ -3,9 +3,9 @@
 **Languages:** [Rust](https://github.com/ricemath/ricemath-special/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-special/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-special/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-special/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-special/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-special/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-special/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-special/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#vb)
 
 This library calculates special functions. A special function is a named formula that many sciences need and that has no simple form. The library works on real numbers, for `f32` and `f64`.
-Many tests in statistics use these functions. For example, a p-value of a chi-squared test is one call to `gamma_q`.
-An engineer can use the library to turn a chance into a limit. For example: a part fails with a gamma-distributed life. Which life do 99 of 100 parts reach? Call `gamma_q_inv(a, 0.99)` and scale the result.
-A scientist can use it to scale a very large factorial, for example `ln_gamma(1000.0)`.
+Many tests in statistics use these functions. For example, a p-value of a chi-squared test is one call to `gammaQ`.
+An engineer can use the library to turn a chance into a limit. For example: a part fails with a gamma-distributed life. Which life do 99 of 100 parts reach? Call `gammaQInv(a, 0.99)` and scale the result.
+A scientist can use it to scale a very large factorial, for example `lnGamma(1000.0)`.
 Each function checks its inputs. When an input is not valid, the function returns an error and not a wrong number.
 
 
@@ -97,7 +97,7 @@ A chance is a fraction from 0 to 1, not a percent.
 | Function | Meaning |
 |---|---|
 | [gamma](#gamma) | The value of gamma at `x`. It is negative for some negative `x`. |
-| [lnGamma](#lngamma) | The value of ln(|gamma(x)|). Use `gamma_sign` to get the sign. |
+| [lnGamma](#lngamma) | The value of ln(|gamma(x)|). Use `gammaSign` to get the sign. |
 | [gammaSign](#gammasign) | `1` if gamma(x) is positive, `-1` if it is negative. |
 | [digamma](#digamma) | The value of digamma at `x`. |
 | [trigamma](#trigamma) | The value of trigamma at `x`. It is positive for `x > 0`. |
@@ -112,22 +112,22 @@ A chance is a fraction from 0 to 1, not a percent.
 | [erfInv](#erfinv) | The `x` with `erf(x) = p`. |
 | [erfcInv](#erfcinv) | The `x` with `erfc(x) = q`. |
 | [gammaP](#gammap) | A value from 0 to 1 (the regularized lower incomplete gamma function). |
-| [gammaQ](#gammaq) | A value from 0 to 1. It is `1 - gamma_p(a, x)`. |
-| [gammaPInv](#gammapinv) | The `x` with `gamma_p(a, x) = p`. It is 0 when `p` is 0. |
-| [gammaQInv](#gammaqinv) | The `x` with `gamma_q(a, x) = q`. It is 0 when `q` is 1. |
+| [gammaQ](#gammaq) | A value from 0 to 1. It is `1 - gammaP(a, x)`. |
+| [gammaPInv](#gammapinv) | The `x` with `gammaP(a, x) = p`. It is 0 when `p` is 0. |
+| [gammaQInv](#gammaqinv) | The `x` with `gammaQ(a, x) = q`. It is 0 when `q` is 1. |
 | [betaInc](#betainc) | A value from 0 to 1 (the regularized incomplete beta function). It is 0 at `x = 0` and 1 at `x = 1`. |
-| [betaIncInv](#betaincinv) | The `x` from 0 to 1 with `beta_inc(a, b, x) = p`. It is 0 for `p = 0` and 1 for `p = 1`. |
+| [betaIncInv](#betaincinv) | The `x` from 0 to 1 with `betaInc(a, b, x) = p`. It is 0 for `p = 0` and 1 for `p = 1`. |
 | [erfi](#erfi) | The value of 2 exp(x²) dawson(x) / sqrt(pi). |
 | [lnErfc](#lnerfc) | The natural logarithm of erfc(x). |
 | [normalCdf](#normalcdf) | A chance from 0 to 1. |
 | [lnNormalCdf](#lnnormalcdf) | The natural logarithm of the lower normal tail. |
-| [normalQuantile](#normalquantile) | The x with normal_cdf(x) = p. |
-| [normalQuantileUpper](#normalquantileupper) | The x with 1 - normal_cdf(x) = q. |
-| [lnNormalQuantile](#lnnormalquantile) | The x with ln_normal_cdf(x) = ln_p. |
+| [normalQuantile](#normalquantile) | The x with normalCdf(x) = p. |
+| [normalQuantileUpper](#normalquantileupper) | The x with 1 - normalCdf(x) = q. |
+| [lnNormalQuantile](#lnnormalquantile) | The x with lnNormalCdf(x) = ln_p. |
 | [binomial](#binomial) | The value of gamma(n + 1) / (gamma(k + 1) gamma(n - k + 1)). |
 | [lnBinomial](#lnbinomial) | The natural logarithm of the binomial coefficient. |
 | [lnPochhammer](#lnpochhammer) | The natural logarithm of gamma(x + n) / gamma(x). |
-| [betaIncC](#betaincc) | A chance from 0 to 1; the complement of beta_inc(a, b, x). |
+| [betaIncC](#betaincc) | A chance from 0 to 1; the complement of betaInc(a, b, x). |
 | [studentTCdf](#studenttcdf) | A chance from 0 to 1. |
 | [fCdf](#fcdf) | A chance from 0 to 1. |
 | [fSf](#fsf) | A chance from 0 to 1. |
@@ -187,7 +187,7 @@ console.log(special.f32.gamma(4.5).toPrecision(9));
 |---|---|---|---|---|
 | `x` | `number` | none | a real number | finite |
 
-**Result:** `number`, no unit. The value of ln(|gamma(x)|). Use `gamma_sign` to get the sign. Single precision rounds inputs to f32 and widens the f32 result to `number`.
+**Result:** `number`, no unit. The value of ln(|gamma(x)|). Use `gammaSign` to get the sign. Single precision rounds inputs to f32 and widens the f32 result to `number`.
 
 **Errors:** `SpecialError`: `x` is not finite (invalid input). `x` is 0 or a negative whole number (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
 
@@ -673,7 +673,7 @@ console.log(special.f32.gammaP(2.5, 1.5).toPrecision(9));
 | `a` | `number` | none | shape | finite and greater than 0 |
 | `x` | `number` | none | lower limit | finite and at least 0; negative zero is invalid |
 
-**Result:** `number`, no unit. A value from 0 to 1. It is `1 - gamma_p(a, x)`. Single precision rounds inputs to f32 and widens the f32 result to `number`.
+**Result:** `number`, no unit. A value from 0 to 1. It is `1 - gammaP(a, x)`. Single precision rounds inputs to f32 and widens the f32 result to `number`.
 
 **Errors:** `SpecialError`: `a` is not finite or not above 0 (invalid input). `x` is not finite or is negative (invalid input). A series or fraction does not converge (no convergence). The tail is not finite (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. Try less extreme inputs for no convergence. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
 
@@ -706,7 +706,7 @@ console.log(special.f32.gammaQ(2.5, 1.5).toPrecision(9));
 | `a` | `number` | none | shape | finite and greater than 0 |
 | `p` | `number` | none | a chance | finite and from 0 to 1 |
 
-**Result:** `number`, no unit. The `x` with `gamma_p(a, x) = p`. It is 0 when `p` is 0. Single precision rounds inputs to f32 and widens the f32 result to `number`.
+**Result:** `number`, no unit. The `x` with `gammaP(a, x) = p`. It is 0 when `p` is 0. Single precision rounds inputs to f32 and widens the f32 result to `number`.
 
 **Errors:** `SpecialError`: `a` or `p` is not valid (invalid input). `p` is exactly 1 (no value, because the answer is infinite). The solver does not converge (no convergence). Correct invalid inputs to the table limits. Try less extreme inputs for no convergence. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
 
@@ -739,7 +739,7 @@ console.log(special.f32.gammaPInv(2.5, 0.95).toPrecision(9));
 | `a` | `number` | none | shape | finite and greater than 0 |
 | `q` | `number` | none | a chance | finite and from 0 to 1 |
 
-**Result:** `number`, no unit. The `x` with `gamma_q(a, x) = q`. It is 0 when `q` is 1. Single precision rounds inputs to f32 and widens the f32 result to `number`.
+**Result:** `number`, no unit. The `x` with `gammaQ(a, x) = q`. It is 0 when `q` is 1. Single precision rounds inputs to f32 and widens the f32 result to `number`.
 
 **Errors:** `SpecialError`: `a` or `q` is not valid (invalid input). `q` is exactly 0 (no value, because the answer is infinite). The solver does not converge (no convergence). Correct invalid inputs to the table limits. Try less extreme inputs for no convergence. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
 
@@ -807,7 +807,7 @@ console.log(special.f32.betaInc(2.5, 3.5, 0.4).toPrecision(9));
 | `b` | `number` | none | shape | finite and greater than 0 |
 | `p` | `number` | none | a chance | finite and from 0 to 1. Do not use percent |
 
-**Result:** `number`, no unit. The `x` from 0 to 1 with `beta_inc(a, b, x) = p`. It is 0 for `p = 0` and 1 for `p = 1`. Single precision rounds inputs to f32 and widens the f32 result to `number`.
+**Result:** `number`, no unit. The `x` from 0 to 1 with `betaInc(a, b, x) = p`. It is 0 for `p = 0` and 1 for `p = 1`. Single precision rounds inputs to f32 and widens the f32 result to `number`.
 
 **Errors:** `SpecialError`: `a`, `b` or `p` is not valid (invalid input). The solver does not converge (no convergence). A step has no finite value (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. Try less extreme inputs for no convergence. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
 
@@ -967,7 +967,7 @@ console.log(special.f32.lnNormalCdf(-40).toPrecision(9));
 |---|---|---|---|---|
 | `p` | `number` | none | tail chance | finite, 0 < p < 1 |
 
-**Result:** `number`, no unit. The x with normal_cdf(x) = p. Single precision rounds inputs to f32 and widens the f32 result to `number`.
+**Result:** `number`, no unit. The x with normalCdf(x) = p. Single precision rounds inputs to f32 and widens the f32 result to `number`.
 
 **Errors:** `SpecialError`: An input is not finite or outside the limits (invalid input). The series, fraction or solver reaches its step limit (no convergence). An intermediate result is not finite (no value). p = 0 or 1 gives an infinite limit (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. Try less extreme inputs for no convergence. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
 
@@ -999,7 +999,7 @@ console.log(special.f32.normalQuantile(0.975).toPrecision(9));
 |---|---|---|---|---|
 | `q` | `number` | none | tail chance | finite, 0 < q < 1 |
 
-**Result:** `number`, no unit. The x with 1 - normal_cdf(x) = q. Single precision rounds inputs to f32 and widens the f32 result to `number`.
+**Result:** `number`, no unit. The x with 1 - normalCdf(x) = q. Single precision rounds inputs to f32 and widens the f32 result to `number`.
 
 **Errors:** `SpecialError`: An input is not finite or outside the limits (invalid input). The series, fraction or solver reaches its step limit (no convergence). An intermediate result is not finite (no value). q = 0 or 1 gives an infinite limit (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. Try less extreme inputs for no convergence. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
 
@@ -1031,7 +1031,7 @@ console.log(special.f32.normalQuantileUpper(0.025).toPrecision(9));
 |---|---|---|---|---|
 | `ln_p` | `number` | none | natural logarithm of the lower tail chance | finite and < 0 |
 
-**Result:** `number`, no unit. The x with ln_normal_cdf(x) = ln_p. Single precision rounds inputs to f32 and widens the f32 result to `number`.
+**Result:** `number`, no unit. The x with lnNormalCdf(x) = ln_p. Single precision rounds inputs to f32 and widens the f32 result to `number`.
 
 **Errors:** `SpecialError`: An input is not finite or outside the limits (invalid input). The series, fraction or solver reaches its step limit (no convergence). An intermediate result is not finite (no value). ln_p = 0 gives an infinite limit (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. Try less extreme inputs for no convergence. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
 
@@ -1164,7 +1164,7 @@ console.log(special.f32.lnPochhammer(100, 20).toPrecision(9));
 | `b` | `number` | none | shape | finite and > 0 |
 | `x` | `number` | none | lower limit | finite, 0 <= x <= 1 |
 
-**Result:** `number`, no unit. A chance from 0 to 1; the complement of beta_inc(a, b, x). Single precision rounds inputs to f32 and widens the f32 result to `number`.
+**Result:** `number`, no unit. A chance from 0 to 1; the complement of betaInc(a, b, x). Single precision rounds inputs to f32 and widens the f32 result to `number`.
 
 **Errors:** `SpecialError`: An input is not finite or outside the limits (invalid input). The series, fraction or solver reaches its step limit (no convergence). An intermediate result is not finite (no value). Correct invalid inputs to the table limits. Avoid poles or infinite endpoints; use a log form for overflow. Try less extreme inputs for no convergence. A wrong argument count gives `bad_call` (100); pass the listed arguments. See [Errors](#errors) for `code`.
 
@@ -1382,7 +1382,7 @@ console.log(special.f32.expintE1(2).toPrecision(9));
 0.0489004888
 ```
 
-**Method:** The order-one case of expint_en.
+**Method:** The order-one case of expintEn.
 
 ### polygamma
 
