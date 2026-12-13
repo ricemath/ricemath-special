@@ -234,7 +234,7 @@ pub fn erfi<T: Float>(x: T) -> Result<T, Error> {
 /// [`erfcx`], [`crate::erf::erfc`].
 pub fn ln_erfc<T: Float>(x: T) -> Result<T, Error> {
     if x == T::INFINITY {
-        return value(T::INFINITY);
+        return value(-T::INFINITY);
     }
     check_finite("x", x)?;
     value(if x < T::HALF {
