@@ -89,6 +89,7 @@ Use one type for all floating-point arguments of a call.
 - **Logarithm (ln):** the power to which you raise the number e (about 2.718) to get the value. It turns huge numbers into small ones.
 - **Series:** a sum of many terms. **Continued fraction:** a fraction that holds a fraction in its denominator, and so on. Both are ways to calculate a function.
 - **Newton solver:** a method that finds an input by repeated better guesses.
+- **Degrees of freedom:** a shape number for the Student t or F distribution. It often counts independent pieces of data.
 - **Asymptotic series:** a sum that approximates a function for large inputs.
 - **Recurrence:** a formula that relates values at nearby inputs.
 - **Reflection formula:** a formula that relates positive and negative inputs.
@@ -129,7 +130,14 @@ For complete workflows:
 | [`digamma`](#digamma) | psi(x), derivative of ln(abs(Gamma(x))) | Real x except poles | Shifted asymptotic series and reflection. |
 | [`trigamma`](#trigamma) | psi'(x), derivative of digamma | Real x except poles | Shifted asymptotic series and reflection. |
 
-Additional public functions use module paths. Their calls appear in the sections below.
+Additional public functions use module paths:
+
+- [`polygamma`](#polygamma) | [`hurwitz_zeta`](#hurwitz_zeta) | [`zeta`](#zeta) | [`zetac`](#zetac) | [`dilog`](#dilog) | [`dirichlet_eta`](#dirichlet_eta)
+- [`binomial`](#binomial) | [`ln_binomial`](#ln_binomial) | [`ln_pochhammer`](#ln_pochhammer)
+- [`erfi`](#erfi) | [`ln_erfc`](#ln_erfc) | [`normal_cdf`](#normal_cdf) | [`ln_normal_cdf`](#ln_normal_cdf)
+- [`normal_quantile`](#normal_quantile) | [`normal_quantile_upper`](#normal_quantile_upper) | [`ln_normal_quantile`](#ln_normal_quantile)
+- [`beta_inc_c`](#beta_inc_c) | [`student_t_cdf`](#student_t_cdf) | [`f_cdf`](#f_cdf) | [`f_sf`](#f_sf) | [`binomial_cdf`](#binomial_cdf)
+- [`expint_en`](#expint_en) | [`expint_e1`](#expint_e1)
 
 ### gamma
 
@@ -470,7 +478,7 @@ pub fn pochhammer<T: Float>(x: T, n: T) -> Result<T, Error>
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `x` | `T` | None | Function argument | Finite; x > 0 |
-| `n` | `T` | None | Order or number of factors | Finite; n >= 0 (need not be whole) |
+| `n` | `T` | None | Number of factors, extended to real values | Finite; n >= 0 (need not be whole) |
 
 **Result:** `Result<T, Error>`. On success, `T` has no unit. The value of gamma(x + n) / gamma(x).
 
@@ -667,7 +675,7 @@ pub fn erf_inv<T: Float>(p: T) -> Result<T, Error>
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `p` | `T` | None | Lower-tail chance | Finite; -1 <= p <= 1 |
+| `p` | `T` | None | Value of erf to invert | Finite; -1 <= p <= 1 |
 
 **Result:** `Result<T, Error>`. On success, `T` has no unit. The `x` with `erf(x) = p`.
 
@@ -707,7 +715,7 @@ pub fn erfc_inv<T: Float>(q: T) -> Result<T, Error>
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `q` | `T` | None | Upper-tail chance | Finite; 0 <= q <= 2 |
+| `q` | `T` | None | Value of erfc to invert | Finite; 0 <= q <= 2 |
 
 **Result:** `Result<T, Error>`. On success, `T` has no unit. The `x` with `erfc(x) = q`.
 
@@ -748,7 +756,7 @@ pub fn gamma_p<T: Float>(a: T, x: T) -> Result<T, Error>
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `a` | `T` | None | First shape or gamma argument | Finite; a > 0 |
-| `x` | `T` | None | Function argument | Finite; x >= 0 |
+| `x` | `T` | None | Upper integration limit; unit-scale gamma coordinate | Finite; x >= 0 |
 
 **Result:** `Result<T, Error>`. On success, `T` has no unit. A value from 0 to 1 (the regularized lower incomplete gamma function).
 
@@ -789,7 +797,7 @@ pub fn gamma_q<T: Float>(a: T, x: T) -> Result<T, Error>
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `a` | `T` | None | First shape or gamma argument | Finite; a > 0 |
-| `x` | `T` | None | Function argument | Finite; x >= 0 |
+| `x` | `T` | None | Lower integration limit; unit-scale gamma coordinate | Finite; x >= 0 |
 
 **Result:** `Result<T, Error>`. On success, `T` has no unit. A value from 0 to 1. It is `1 - gamma_p(a, x)`.
 
@@ -913,7 +921,7 @@ pub fn beta_inc<T: Float>(a: T, b: T, x: T) -> Result<T, Error>
 |---|---|---|---|---|
 | `a` | `T` | None | First shape or gamma argument | Finite; a > 0 |
 | `b` | `T` | None | Second shape or gamma argument | Finite; b > 0 |
-| `x` | `T` | None | Function argument | Finite; 0 <= x <= 1 |
+| `x` | `T` | None | Upper limit in the beta distribution | Finite; 0 <= x <= 1 |
 
 **Result:** `Result<T, Error>`. On success, `T` has no unit. A value from 0 to 1 (the regularized incomplete beta function). It is 0 at `x = 0` and 1 at `x = 1`.
 
@@ -1163,7 +1171,7 @@ Import: `use ricemath_special::gamma_ratio::binomial;`.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `T` | None | Order or number of factors | Finite; n > -1, k > -1, n - k > -1 |
+| `n` | `T` | None | Total number of items, extended to real values | Finite; n > -1, k > -1, n - k > -1 |
 | `k` | `T` | None | Number selected | Finite; n > -1, k > -1, n - k > -1 |
 
 **Result:** `Result<T, Error>`. On success, `T` has no unit. The real coefficient C(n, k); k = 0 or k = n gives 1.
@@ -1205,7 +1213,7 @@ Import: `use ricemath_special::gamma_ratio::ln_binomial;`.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `T` | None | Order or number of factors | Finite; n > -1, k > -1, n - k > -1 |
+| `n` | `T` | None | Total number of items, extended to real values | Finite; n > -1, k > -1, n - k > -1 |
 | `k` | `T` | None | Number selected | Finite; n > -1, k > -1, n - k > -1 |
 
 **Result:** `Result<T, Error>`. On success, `T` has no unit. ln(C(n, k)); k = 0 or k = n gives 0.
@@ -1248,7 +1256,7 @@ Import: `use ricemath_special::gamma_ratio::ln_pochhammer;`.
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `x` | `T` | None | Function argument | Finite; x > 0 |
-| `n` | `T` | None | Order or number of factors | Finite; n >= 0 (need not be whole) |
+| `n` | `T` | None | Number of factors, extended to real values | Finite; n >= 0 (need not be whole) |
 
 **Result:** `Result<T, Error>`. On success, `T` has no unit. ln(Gamma(x + n) / Gamma(x)); n = 0 gives 0.
 
@@ -1291,7 +1299,7 @@ Import: `use ricemath_special::incomplete_beta::beta_inc_c;`.
 |---|---|---|---|---|
 | `a` | `T` | None | First shape or gamma argument | Finite; a > 0 |
 | `b` | `T` | None | Second shape or gamma argument | Finite; b > 0 |
-| `x` | `T` | None | Function argument | Finite; 0 <= x <= 1 |
+| `x` | `T` | None | Lower limit in the beta distribution | Finite; 0 <= x <= 1 |
 
 **Result:** `Result<T, Error>`. On success, `T` has no unit. 1 - I_x(a, b), from 0 to 1; x = 0 gives 1 and x = 1 gives 0.
 
@@ -1465,7 +1473,7 @@ Import: `use ricemath_special::incomplete_beta::binomial_cdf;`.
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `k` | `T` | None | Number selected | Finite whole number |
-| `n` | `T` | None | Order or number of factors | Finite whole number >= 0 |
+| `n` | `T` | None | Number of independent trials | Finite whole number >= 0 |
 | `p` | `T` | None | Lower-tail chance | Finite; 0 <= p <= 1 |
 
 **Result:** `Result<T, Error>`. On success, `T` has no unit. P(X <= k), from 0 to 1; k below 0 gives 0 and k at least n gives 1.
@@ -1508,7 +1516,7 @@ Import: `use ricemath_special::polygamma::polygamma;`.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `u32` | None | Derivative or integral order | 0 to 64 |
+| `n` | `u32` | None | Derivative order | 0 to 64 |
 | `x` | `T` | None | Function argument | Finite; exclude 0 and negative whole numbers; x > 0 for n >= 2 |
 
 **Result:** `Result<T, Error>`. On success, `T` has no unit. The order n derivative of digamma.
@@ -1756,7 +1764,7 @@ Import: `use ricemath_special::incomplete_gamma::expint_en;`.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `u32` | None | Derivative or integral order | 0 to 1000 |
+| `n` | `u32` | None | Integral order | 0 to 1000 |
 | `x` | `T` | None | Function argument | Finite; x >= 0 |
 
 **Result:** `Result<T, Error>`. On success, `T` has no unit. E_n(x) = integral from 1 to infinity of exp(-x t) / t^n dt; at x = 0 and n >= 2 it is 1/(n - 1).

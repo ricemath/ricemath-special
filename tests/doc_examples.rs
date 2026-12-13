@@ -296,11 +296,11 @@ fn readme_and_guide_links_resolve() -> Result<(), Box<dyn core::error::Error>> {
             }
             let repository = "https://github.com/ricemath/ricemath-special/blob/main/";
             let (base, path) = if let Some(local) = target.strip_prefix(repository) {
-                (&root, local)
+                (root, local)
             } else if target.starts_with("http") {
                 continue;
             } else {
-                (base, target)
+                (base.as_path(), target)
             };
             let path = path.split('#').next().unwrap_or(path);
             assert!(base.join(path).exists(), "{}: {target}", file.display());
