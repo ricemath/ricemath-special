@@ -1,6 +1,7 @@
 //! Runnable README examples and checks of the public function index and search metadata.
 
 use ricemath_special::Error;
+use std::fmt::Write;
 
 const README: &str = include_str!("../README.md");
 const GUIDE_PREFIX: &str = "](https://github.com/ricemath/ricemath-special/blob/main/docs/guide/";
@@ -22,29 +23,33 @@ fn readme_examples_print_the_documented_output() -> Result<(), Box<dyn core::err
             body.contains("fn main()"),
             "example {index} must be a complete program"
         );
-        source.push_str(&format!(
-            "mod example_{index} {{\n{}\n}}\n",
+        writeln!(
+            source,
+            "mod example_{index} {{\n{}\n}}",
             body.replace("fn main()", "pub fn main()")
+        )?;
+        calls.push_str(&format!(
+            "println!(\"Example {index}\"); example_{index}::main().expect(\"example succeeds\");\n"
         ));
-        calls.push_str(&format!("let _ = example_{index}::main();\n"));
+        writeln!(expected, "Example {index}")?;
         expected.push_str(output);
         count += 1;
     }
     assert!(count >= 23, "quick starts and all function examples");
-    source.push_str(&format!("fn main() {{\n{calls}}}\n"));
+    writeln!(source, "fn main() {{\n{calls}}}")?;
     let executable = std::env::current_exe()?;
     let profile = executable
         .ancestors()
-        .find(|p| p.join("incremental").is_dir())
+        .find(|p| p.join("build").is_dir())
         .ok_or("cannot find Cargo profile directory")?;
     let mut libraries = Vec::new();
     collect_libraries(profile, &mut libraries)?;
     let library = libraries
         .iter()
         .filter(|p| {
-            p.file_name()
-                .and_then(|n| n.to_str())
-                .is_some_and(|n| n.starts_with("libricemath_special"))
+            p.file_name().and_then(|n| n.to_str()).is_some_and(|n| {
+                n.starts_with("libricemath_special-") || n == "libricemath_special.rlib"
+            })
         })
         .max_by_key(|p| p.metadata().and_then(|m| m.modified()).ok())
         .ok_or("cannot find the compiled crate")?;
@@ -286,10 +291,18 @@ fn readme_and_guide_links_resolve() -> Result<(), Box<dyn core::error::Error>> {
         let text = std::fs::read_to_string(file)?;
         for part in text.split("](").skip(1) {
             let (target, _) = part.split_once(')').ok_or("missing link end")?;
-            if target.starts_with("http") || target.starts_with('#') {
+            if target.starts_with('#') {
                 continue;
             }
-            let path = target.split('#').next().unwrap_or(target);
+            let repository = "https://github.com/ricemath/ricemath-special/blob/main/";
+            let (base, path) = if let Some(local) = target.strip_prefix(repository) {
+                (&root, local)
+            } else if target.starts_with("http") {
+                continue;
+            } else {
+                (base, target)
+            };
+            let path = path.split('#').next().unwrap_or(path);
             assert!(base.join(path).exists(), "{}: {target}", file.display());
             checked += 1;
         }

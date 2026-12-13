@@ -28,9 +28,9 @@ The default feature is `std`. For `no_std`, set `default-features = false` on th
 
 Requires Rust 1.85 or later (edition 2024).
 The minimum version is declared; a Rust 1.85 build has not been measured.
-The gate checks the host, a build without the standard library for `thumbv7em-none-eabihf`,
-and the WebAssembly and Windows C targets.
-This is build coverage, not a promise that every platform has been tested.
+Build checks cover the host, `thumbv7em-none-eabihf` without the standard library,
+WebAssembly, and the Windows C target `x86_64-pc-windows-gnu`.
+Other platforms have not all been tested.
 Import a function with `use ricemath_special::gamma;`.
 
 ## Quick start
@@ -58,11 +58,12 @@ This program handles a pole, a point with no finite value.
 
 ```rust
 use ricemath_special::{Error, gamma};
-fn main() {
+fn main() -> Result<(), Error> {
     match gamma(0.0_f64) {
         Err(Error::NoValue { reason }) => println!("Cannot calculate gamma: {reason}"),
         other => panic!("expected a pole error, got {other:?}"),
     }
+    Ok(())
 }
 ```
 
@@ -88,6 +89,12 @@ Use one type for all floating-point arguments of a call.
 - **Logarithm (ln):** the power to which you raise the number e (about 2.718) to get the value. It turns huge numbers into small ones.
 - **Series:** a sum of many terms. **Continued fraction:** a fraction that holds a fraction in its denominator, and so on. Both are ways to calculate a function.
 - **Newton solver:** a method that finds an input by repeated better guesses.
+- **Asymptotic series:** a sum that approximates a function for large inputs.
+- **Recurrence:** a formula that relates values at nearby inputs.
+- **Reflection formula:** a formula that relates positive and negative inputs.
+- **Derivative:** the rate of change of a function.
+- **Bracket:** two limits that hold an answer between them. Bisection halves this interval.
+- **Stirling series:** a series for the gamma function at large inputs.
 - **Invalid input:** an input that the function does not accept, for example NaN (not a number) or a value out of range.
 
 For complete workflows:
@@ -97,7 +104,6 @@ For complete workflows:
 - [Compute error functions, their inverses and Dawson's integral](https://github.com/ricemath/ricemath-special/blob/main/docs/guide/compute-error-functions-and-inverses.md).
 - [Compute regularized incomplete gamma functions and their inverses](https://github.com/ricemath/ricemath-special/blob/main/docs/guide/compute-incomplete-gamma-and-inverses.md).
 - [Compute regularized incomplete beta and its inverse](https://github.com/ricemath/ricemath-special/blob/main/docs/guide/compute-incomplete-beta-and-inverse.md).
-
 
 | Function | Returns (dimensionless) | Main inputs (dimensionless) | Note |
 |---|---|---|---|
@@ -154,7 +160,7 @@ It implements `Display` and `core::error::Error`. Its fields have no unit:
 
 **Errors:**
 
-- `InvalidInput`: `x` fails an input limit above. Supply finite values in the stated ranges. Checks follow signature order.
+- `InvalidInput`: `x` is not finite. Supply a finite value. Checks follow signature order.
 - `NoValue`: The argument is a pole or the result exceeds the finite range of the type. Move x away from zero and negative whole numbers. Use `f64` or a logarithmic form for a large result.
 
 **Example:**
@@ -193,7 +199,7 @@ pub fn ln_gamma<T: Float>(x: T) -> Result<T, Error>
 
 **Errors:**
 
-- `InvalidInput`: `x` fails an input limit above. Supply finite values in the stated ranges. Checks follow signature order.
+- `InvalidInput`: `x` is not finite. Supply a finite value. Checks follow signature order.
 - `NoValue`: The argument is a pole or the result exceeds the finite range of the type. Move x away from zero and negative whole numbers. Use `f64` or a logarithmic form for a large result.
 
 **Example:**
@@ -232,7 +238,7 @@ pub fn gamma_sign<T: Float>(x: T) -> Result<T, Error>
 
 **Errors:**
 
-- `InvalidInput`: `x` fails an input limit above. Supply finite values in the stated ranges. Checks follow signature order.
+- `InvalidInput`: `x` is not finite. Supply a finite value. Checks follow signature order.
 - `NoValue`: The argument is a pole. Move x away from zero and negative whole numbers.
 
 **Example:**
@@ -271,7 +277,7 @@ pub fn digamma<T: Float>(x: T) -> Result<T, Error>
 
 **Errors:**
 
-- `InvalidInput`: `x` fails an input limit above. Supply finite values in the stated ranges. Checks follow signature order.
+- `InvalidInput`: `x` is not finite. Supply a finite value. Checks follow signature order.
 - `NoValue`: The argument is a pole or the result exceeds the finite range of the type. Move x away from zero and negative whole numbers. Use `f64` or a logarithmic form for a large result.
 
 **Example:**
@@ -310,7 +316,7 @@ pub fn trigamma<T: Float>(x: T) -> Result<T, Error>
 
 **Errors:**
 
-- `InvalidInput`: `x` fails an input limit above. Supply finite values in the stated ranges. Checks follow signature order.
+- `InvalidInput`: `x` is not finite. Supply a finite value. Checks follow signature order.
 - `NoValue`: The argument is a pole or the result exceeds the finite range of the type. Move x away from zero and negative whole numbers. Use `f64` or a logarithmic form for a large result.
 
 **Example:**
@@ -1502,14 +1508,14 @@ Import: `use ricemath_special::polygamma::polygamma;`.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `u32` | None | Order or number of factors | 0 to 64 |
+| `n` | `u32` | None | Derivative or integral order | 0 to 64 |
 | `x` | `T` | None | Function argument | Finite; exclude 0 and negative whole numbers; x > 0 for n >= 2 |
 
 **Result:** `Result<T, Error>`. On success, `T` has no unit. The order n derivative of digamma.
 
 **Errors:**
 
-- `InvalidInput`: `n`, `x` fails an input limit above. Supply finite values in the stated ranges. Checks follow signature order.
+- `InvalidInput`: `n`, `x` has an invalid order (n > 64), non-finite x, or a negative non-whole x for n >= 2. Use n <= 64 and x > 0 for higher orders. Checks follow signature order.
 - `NoValue`: The argument is a pole or the result exceeds the finite range of the type. Move x away from zero and negative whole numbers. Use `f64` or a logarithmic form for a large result.
 
 **Example:**
@@ -1545,7 +1551,7 @@ Import: `use ricemath_special::polygamma::hurwitz_zeta;`.
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `s` | `T` | None | Power exponent | Finite; s > 1 |
-| `q` | `T` | None | Upper-tail chance | Finite; q > 0 |
+| `q` | `T` | None | Start of the power sum | Finite; q > 0 |
 
 **Result:** `Result<T, Error>`. On success, `T` has no unit. The sum of (q + k)^(-s) for whole k from zero onward.
 
@@ -1750,7 +1756,7 @@ Import: `use ricemath_special::incomplete_gamma::expint_en;`.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `u32` | None | Order or number of factors | 0 to 1000 |
+| `n` | `u32` | None | Derivative or integral order | 0 to 1000 |
 | `x` | `T` | None | Function argument | Finite; x >= 0 |
 
 **Result:** `Result<T, Error>`. On success, `T` has no unit. E_n(x) = integral from 1 to infinity of exp(-x t) / t^n dt; at x = 0 and n >= 2 it is 1/(n - 1).
