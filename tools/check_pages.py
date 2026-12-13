@@ -1,7 +1,4 @@
-"""Check the user pages of ricemath-special (standard library only).
-
-Usage: python3 -I tools/check_pages.py [--self-test]
-"""
+"""Check the user pages of ricemath-special: python3 -I tools/check_pages.py [--self-test]."""
 
 import re
 import sys
@@ -11,21 +8,17 @@ ROOT = Path(__file__).resolve().parent.parent
 BASE = "https://github.com/ricemath/ricemath-special/blob/main/"
 UNDER = BASE + "docs/pages/under-construction.md#"
 _LANGS = [
-    ("Rust", BASE + "README.md"),
-    ("Go", BASE + "go/README.md"),
+    ("Rust", BASE + "README.md"), ("Go", BASE + "go/README.md"),
     ("Python", BASE + "python/README.md"),
     ("JavaScript and TypeScript", BASE + "wasm/js/README.md"),
-    ("C", BASE + "docs/c-api.md"),
-    ("R (under construction)", UNDER + "r"),
+    ("C", BASE + "docs/c-api.md"), ("R (under construction)", UNDER + "r"),
     ("Perl", BASE + "docs/perl.md"),
-    ("Java (under construction)", UNDER + "java"),
-    ("Ada (under construction)", UNDER + "ada"),
+    ("Java (under construction)", UNDER + "java"), ("Ada (under construction)", UNDER + "ada"),
     ("Kotlin (under construction)", UNDER + "kotlin"),
     ("Fortran (under construction)", UNDER + "fortran"),
     ("MATLAB and Octave", BASE + "docs/matlab.md"),
     ("C# and .NET (under construction)", UNDER + "csharp"),
-    ("Excel", BASE + "docs/excel.md"),
-    ("PHP (under construction)", UNDER + "php"),
+    ("Excel", BASE + "docs/excel.md"), ("PHP (under construction)", UNDER + "php"),
     ("Swift (under construction)", UNDER + "swift"),
     ("Visual Basic (under construction)", UNDER + "vb"),
 ]
@@ -40,16 +33,8 @@ FOOTER = (
 )
 MARK = "<!-- user-page -->"
 BANNED = [
-    "factory-progress",
-    "dev-0",
-    "PLAN.md",
-    "mutants",
-    "lint standard",
-    "fixture",
-    "route O",
-    "route X",
-    "not yet published",
-    "names no overlap",
+    "factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
+    "route O", "route X", "not yet published", "names no overlap",
 ]
 REF = "docs/pages/functions.md"
 SKIP_NOTES = ("functions.md", "under-construction.md")
