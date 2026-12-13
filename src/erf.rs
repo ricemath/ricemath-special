@@ -149,7 +149,7 @@ pub fn erfc<T: Float>(x: T) -> Result<T, Error> {
         return value(T::ONE - series(x));
     }
     let e = (-(x * x)).exp() * cfx(x.abs())?;
-    if x >= T::ZERO {
+    if x > T::ZERO {
         value(e)
     } else {
         value(T::TWO - e)
