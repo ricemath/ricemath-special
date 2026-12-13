@@ -61,7 +61,7 @@ def test_every_public_function_has_a_section() -> None:
         start = text.find(f"\n### `{name}`\n")
         if start == -1:
             pytest.fail(f"no section for {name}")
-        body = text[start + 1 :].split("\n### ", 1)[-1]XX
+        body = re.split(r"\n#{2,3} ", text[start + 1 :], maxsplit=1)[0]
         for part in ("In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method"):
             if f"**{part}:**" not in body:
                 pytest.fail(f"{name}: no {part}")
