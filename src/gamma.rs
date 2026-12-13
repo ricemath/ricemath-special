@@ -149,7 +149,7 @@ pub(crate) fn ln_gamma_core<T: Float>(x: T) -> T {
         let quarter = T::from_f64(0.25);
         let two = T::TWO;
         if x < T::EPSILON {
-            return -x.ln() - T::from_f64(k::EULER_GAMMA) * x;
+            return -x.ln() + T::from_f64(k::EULER_GAMMA) * x;
         }
         if (x - T::ONE).abs() <= quarter {
             return ln_gamma_1p(x - T::ONE);
