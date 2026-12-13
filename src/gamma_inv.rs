@@ -86,7 +86,7 @@ fn bracket<T: Float>(a: T, log_target: T, lower: bool, min_x: T) -> Result<Brack
             if r_lo == T::ZERO {
                 return Ok(Bracket::Root(lo));
             }
-            if r_lo < T::ZERO {
+            if r_lo <= T::ZERO {
                 return Ok(Bracket::Span(lo, hi));
             }
             hi = lo;
