@@ -113,7 +113,7 @@ fn dawson_asymptotic<T: Float>(x: T) -> T {
         }
         t = tn;
         s = s + t;
-        if t <= s * T::EPSILON / idx(4) {
+        if t <= s * T::EPSILON * idx(4) {
             break;
         }
     }
