@@ -2,95 +2,166 @@
 
 use ricemath_special::Error;
 
-// Given the README quick start, when called through the root API, then values and errors work.
+const README: &str = include_str!("../README.md");
+const GUIDE_PREFIX: &str = "](https://github.com/ricemath/ricemath-special/blob/main/docs/guide/";
+
+// Given the README, when each complete Rust example runs, then its printed output matches the next block.
 #[test]
-fn readme_block_1() -> Result<(), Error> {
-    use ricemath_special::{Error, gamma, gamma_sign, ln_gamma};
-    let value = gamma(4.5_f64)?;
-    let log_magnitude = ln_gamma(4.5_f64)?;
-    let sign = gamma_sign(4.5_f64)?;
-    assert!(value > 0.0);
-    assert!((value.ln() - log_magnitude).abs() <= 32.0 * f64::EPSILON);
-    assert_eq!(sign, 1.0);
-    assert!(matches!(gamma(0.0_f64), Err(Error::NoValue { .. })));
-    assert!(gamma(4.5_f32)?.is_finite());
-    Ok::<(), Error>(())
+fn readme_examples_print_the_documented_output() -> Result<(), Box<dyn core::error::Error>> {
+    let mut source = String::new();
+    let mut expected = String::new();
+    let mut calls = String::new();
+    let mut count = 0;
+    for (index, block) in README.split("```rust\n").skip(1).enumerate() {
+        let (body, after) = block.split_once("```").ok_or("unclosed Rust example")?;
+        let output = after
+            .strip_prefix("\n\n```output\n")
+            .ok_or("missing output block")?;
+        let (output, _) = output.split_once("```").ok_or("unclosed output block")?;
+        assert!(
+            body.contains("fn main()"),
+            "example {index} must be a complete program"
+        );
+        source.push_str(&format!(
+            "mod example_{index} {{\n{}\n}}\n",
+            body.replace("fn main()", "pub fn main()")
+        ));
+        calls.push_str(&format!("let _ = example_{index}::main();\n"));
+        expected.push_str(output);
+        count += 1;
+    }
+    assert!(count >= 23, "quick starts and all function examples");
+    source.push_str(&format!("fn main() {{\n{calls}}}\n"));
+    let executable = std::env::current_exe()?;
+    let profile = executable
+        .ancestors()
+        .find(|p| p.join("incremental").is_dir())
+        .ok_or("cannot find Cargo profile directory")?;
+    let mut libraries = Vec::new();
+    collect_libraries(profile, &mut libraries)?;
+    let library = libraries
+        .iter()
+        .filter(|p| {
+            p.file_name()
+                .and_then(|n| n.to_str())
+                .is_some_and(|n| n.starts_with("libricemath_special"))
+        })
+        .max_by_key(|p| p.metadata().and_then(|m| m.modified()).ok())
+        .ok_or("cannot find the compiled crate")?;
+    let directory = std::env::temp_dir().join(format!("ricemath-readme-{}", std::process::id()));
+    std::fs::create_dir_all(&directory)?;
+    let input = directory.join("examples.rs");
+    let binary = directory.join(format!("examples{}", std::env::consts::EXE_SUFFIX));
+    std::fs::write(&input, source)?;
+    let mut command = std::process::Command::new("rustc");
+    command
+        .arg("--edition=2024")
+        .arg(&input)
+        .arg("--extern")
+        .arg(format!("ricemath_special={}", library.display()))
+        .arg("-o")
+        .arg(&binary);
+    let directories: std::collections::BTreeSet<_> =
+        libraries.iter().filter_map(|p| p.parent()).collect();
+    for path in directories {
+        command
+            .arg("-L")
+            .arg(format!("dependency={}", path.display()));
+    }
+    let compiled = command.output()?;
+    assert!(
+        compiled.status.success(),
+        "{}",
+        String::from_utf8_lossy(&compiled.stderr)
+    );
+    let actual = std::process::Command::new(&binary).output()?;
+    assert!(
+        actual.status.success(),
+        "{}",
+        String::from_utf8_lossy(&actual.stderr)
+    );
+    assert_eq!(String::from_utf8(actual.stdout)?, expected);
+    Ok(())
 }
 
-// Given root re-exports, when reading the index, then every function has one row with units.
+fn collect_libraries(
+    directory: &std::path::Path,
+    paths: &mut Vec<std::path::PathBuf>,
+) -> std::io::Result<()> {
+    for entry in std::fs::read_dir(directory)? {
+        let entry = entry?;
+        let path = entry.path();
+        if path.extension().is_some_and(|e| e == "rlib") {
+            paths.push(path);
+        } else if entry.file_type()?.is_dir() && entry.file_name() != "incremental" {
+            collect_libraries(&path, paths)?;
+        }
+    }
+    Ok(())
+}
+
+// Given public functions, when the README is scanned, then each has a complete section and the root index links to it.
 #[test]
-fn readme_indexes_every_root_function() {
-    let readme = include_str!("../README.md");
-    let root = include_str!("../src/lib.rs");
-    let exports = root
-        .lines()
-        .filter_map(|line| line.strip_prefix("pub use "));
-    let mut names = Vec::new();
-    for export in exports {
-        if export.starts_with("error::") || export.starts_with("float::") {
+fn readme_documents_every_public_function() -> Result<(), Box<dyn core::error::Error>> {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let reference = std::fs::read_to_string(root.join("docs/pages/functions.md"))?;
+    let mut functions = 0;
+    for file in std::fs::read_dir(root.join("src"))? {
+        let path = file?.path();
+        if path.extension().is_none_or(|e| e != "rs") {
             continue;
         }
-        let (_, functions) = export.split_once("::").unwrap_or_default();
-        names.extend(
-            functions
-                .trim_end_matches(';')
-                .trim_matches(['{', '}'])
-                .split(',')
-                .map(str::trim),
-        );
+        let text = std::fs::read_to_string(path)?;
+        for line in text.lines().filter_map(|line| line.strip_prefix("pub fn ")) {
+            let (name, _) = line.split_once('<').ok_or("missing generic signature")?;
+            let header = format!("### {name}\n");
+            assert_eq!(README.matches(&header).count(), 1, "section for {name}");
+            let (_, section) = README.split_once(&header).ok_or("missing section")?;
+            let section = section
+                .split("\n### ")
+                .next()
+                .unwrap_or(section)
+                .split("\n## ")
+                .next()
+                .unwrap_or(section);
+            for label in [
+                "In plain words",
+                "Call",
+                "Inputs",
+                "Result",
+                "Errors",
+                "Example",
+                "Method",
+            ] {
+                assert!(
+                    section.contains(&format!("**{label}:**")),
+                    "{name}: {label}"
+                );
+            }
+            assert!(
+                section.contains("| Name | Type | Unit | Meaning | Limits |"),
+                "{name}: inputs"
+            );
+            assert!(section.contains("```output\n"), "{name}: printed result");
+            if let Some((_, shared)) = reference.split_once(&header) {
+                let plain = shared
+                    .split_once("**In plain words:** ")
+                    .ok_or("reference paragraph")?
+                    .1
+                    .split("\n\n")
+                    .next()
+                    .ok_or("reference paragraph end")?;
+                assert!(section.contains(plain), "{name}: shared words changed");
+                assert!(
+                    README.contains(&format!("| [`{name}`](#{name}) |")),
+                    "{name}: linked index"
+                );
+            }
+            functions += 1;
+        }
     }
-    let rows: Vec<_> = readme
-        .lines()
-        .filter(|line| line.starts_with("| `"))
-        .collect();
-    assert!(
-        readme.contains(
-            "| Function | Returns (dimensionless) | Main inputs (dimensionless) | Note |"
-        )
-    );
-    assert_eq!(rows.len(), names.len());
-    for name in names {
-        let prefix = format!("| `{name}` |");
-        let matching: Vec<_> = rows.iter().filter(|row| row.starts_with(&prefix)).collect();
-        assert_eq!(matching.len(), 1, "index entry: {name}");
-        assert!(matching.iter().all(|row| {
-            row.split('|')
-                .filter(|cell| !cell.trim().is_empty())
-                .count()
-                == 4
-        }));
-    }
-}
-
-// Given a README landing page, when scanned in order, then all applicable sections appear.
-#[test]
-fn readme_sections_and_example_stay_in_sync() {
-    let readme = include_str!("../README.md");
-    let headings: Vec<_> = readme
-        .lines()
-        .filter(|line| line.starts_with("## "))
-        .collect();
-    assert_eq!(
-        headings,
-        [
-            "## Install",
-            "## Example",
-            "## What you can calculate",
-            "## Functions",
-            "## Errors and number types",
-            "## Accuracy and validation",
-            "## Other languages",
-            "## Citations and licence",
-        ]
-    );
-    let blocks: Vec<_> = readme.split("```rust\n").skip(1).collect();
-    assert_eq!(blocks.len(), 1);
-    for block in blocks {
-        let (body, _) = block.split_once("```").unwrap_or_default();
-        let indented = indent_example(body);
-        assert!(include_str!("doc_examples.rs").contains(&indented));
-        assert_eq!(body.lines().count(), 10);
-    }
+    assert!(functions >= 23);
+    Ok(())
 }
 
 fn quoted_values<'a>(text: &'a str, key: &str) -> Vec<&'a str> {
@@ -154,7 +225,7 @@ fn indent_example(body: &str) -> String {
 #[test]
 fn guides_have_runnable_examples() -> Result<(), Box<dyn core::error::Error>> {
     let mut pages = 0;
-    for link in include_str!("../README.md").split("](docs/guide/").skip(1) {
+    for link in include_str!("../README.md").split(GUIDE_PREFIX).skip(1) {
         let (name, _) = link.split_once(')').ok_or("missing link end")?;
         let page = std::fs::read_to_string(
             std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -225,7 +296,7 @@ fn readme_and_guide_links_resolve() -> Result<(), Box<dyn core::error::Error>> {
     }
     assert!(checked > 20);
     let index = std::fs::read_to_string(root.join("docs/guide/index.md"))?;
-    for link in include_str!("../README.md").split("](docs/guide/").skip(1) {
+    for link in include_str!("../README.md").split(GUIDE_PREFIX).skip(1) {
         let (name, _) = link.split_once(')').ok_or("missing link end")?;
         assert!(index.contains(&format!("]({name})")), "index lacks {name}");
     }
