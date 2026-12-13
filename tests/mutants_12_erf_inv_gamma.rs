@@ -59,12 +59,14 @@ fn oracle_rows_total_ulps_are_pinned() {
         ("gamma_q_inv", 0, |a| gamma_q_inv(a[0], a[1])),
         ("beta_inc_inv", 0, |a| beta_inc_inv(a[0], a[1], a[2])),
     ];
+    let mut bad: Vec<String> = vec![];
     for (name, bound, f) in cases {
         let (w, n) = total_ulps(name, f);
         assert!(n > 0, "{name}: no rows");
         eprintln!("MEAS {name} {w} {n}");
-        assert_eq!(w, bound, "{name}");
+        if w != bound { bad.push(format!("{name} {w} != {bound}")); }
     }
+    assert!(bad.is_empty(), "{bad:?}");
 }
 
 // Given the poles and the sign changes of Gamma, when `gamma_sign` runs, then it gives the exact
