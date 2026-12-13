@@ -29,13 +29,25 @@ fn gamma_tails_preserve_signed_zero_contract() {
     for a in [0.5_f64, 1.0, 10.0] {
         assert_eq!(gamma_p(a, 0.0).unwrap().to_bits(), 0.0_f64.to_bits());
         assert_eq!(gamma_q(a, 0.0).unwrap().to_bits(), 1.0_f64.to_bits());
-        assert!(matches!(gamma_p(a, -0.0), Err(Error::InvalidInput { name: "x", .. })));
-        assert!(matches!(gamma_q(a, -0.0), Err(Error::InvalidInput { name: "x", .. })));
+        assert!(matches!(
+            gamma_p(a, -0.0),
+            Err(Error::InvalidInput { name: "x", .. })
+        ));
+        assert!(matches!(
+            gamma_q(a, -0.0),
+            Err(Error::InvalidInput { name: "x", .. })
+        ));
     }
     for a in [0.5_f32, 1.0, 10.0] {
         assert_eq!(gamma_p(a, 0.0).unwrap().to_bits(), 0.0_f32.to_bits());
         assert_eq!(gamma_q(a, 0.0).unwrap().to_bits(), 1.0_f32.to_bits());
-        assert!(matches!(gamma_p(a, -0.0), Err(Error::InvalidInput { name: "x", .. })));
-        assert!(matches!(gamma_q(a, -0.0), Err(Error::InvalidInput { name: "x", .. })));
+        assert!(matches!(
+            gamma_p(a, -0.0),
+            Err(Error::InvalidInput { name: "x", .. })
+        ));
+        assert!(matches!(
+            gamma_q(a, -0.0),
+            Err(Error::InvalidInput { name: "x", .. })
+        ));
     }
 }
