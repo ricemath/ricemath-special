@@ -150,7 +150,7 @@ fn solve_erf<T: Float>(p: T) -> Result<T, Error> {
 fn solve_erfc<T: Float>(q: T) -> Result<T, Error> {
     let ln_q = q.ln();
     let s = (-ln_q).sqrt();
-    let hi = T::TWO + s + T::ONE;
+    let hi = T::TWO * s + T::ONE;
     newton_solve(T::ZERO, hi, s, false, |x| erfc_tail(q, ln_q, x))
 }
 
@@ -187,7 +187,7 @@ fn solve_erfc<T: Float>(q: T) -> Result<T, Error> {
 /// - [`erfc_inv`]: inverse from the complementary tail.
 pub fn erf_inv<T: Float>(p: T) -> Result<T, Error> {
     check_range("p", p, -T::ONE, T::ONE)?;
-    if p == T::ONE || p == -T::ONE {
+    if p == T::ONE || p == T::ONE {
         return Err(INFINITE_INVERSE);
     }
     if p == T::ZERO {
