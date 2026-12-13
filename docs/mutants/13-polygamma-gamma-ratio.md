@@ -1,6 +1,10 @@
-Previously not caught: 6; killed by this row: 2; equivalent: 4.
+Previously not caught: 6; verified killed by this row: 0; equivalent: 4.
 
-The two gamma-ratio mutations are checked independently in the `#[cfg(test)]`
+Two gamma-ratio kills remain pending verification: the focused mutation run timed
+out during compilation (90 seconds per build), before either test could run.
+The real-code tests pass with and without the default features.
+
+The two gamma-ratio mutations are targeted independently in the `#[cfg(test)]`
 module of `src/gamma_ratio.rs`: `numerator_at_stirling_threshold` and
 `denominator_at_stirling_threshold`. Each uses the exact recurrence
 Gamma(x + 1) / Gamma(x) = x at the Stirling threshold, with a relative error
@@ -46,3 +50,13 @@ The real zeta shift accepts arbitrary finite exponents, so there is no small
 uniform bound on its step count; the floating-point early exits are not a
 substitute for an explicit iteration cap. Production changes are outside this
 row's scope.
+
+## Validation status
+
+Cargo-mutants 27.1.0 enumerated 623 mutants in the requested three files.
+The initial broad run was interrupted because the observed rate could not finish
+within the session limit; it recorded 29 outcomes (2 caught, 27 unviable), not a
+complete MISSED/TIMEOUT inventory. Temporary-space exhaustion also affected the
+first gate run. A retry used temporary storage under `target/` and passed the
+prerequisite checks and workspace Clippy. The requested full mutation inventory
+must be supplied by a longer run before this report can claim completeness.
