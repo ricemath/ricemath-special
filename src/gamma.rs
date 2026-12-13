@@ -274,7 +274,7 @@ pub fn gamma_sign<T: Float>(x: T) -> Result<T, Error> {
     if is_pole(x) {
         return Err(POLE);
     }
-    if x >= T::ZERO || sin_pi(x) > T::ZERO {
+    if x > T::ZERO || sin_pi(x) > T::ZERO {
         Ok(T::ONE)
     } else {
         Ok(-T::ONE)
