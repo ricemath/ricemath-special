@@ -23,3 +23,4 @@ The final gate rerun passed workflow contracts, Rust tests, C checks, and WebAss
 The final revision passed Python ctypes and wheel tests again. Waiting for the remaining language-binding gate checks; no files need further changes.
 Go staticcheck and golangci-lint passed with zero issues using the writable caches. All 164 pyo3 tests passed on the final revision; Go race tests are now running.
 Go race tests and one-pass benchmarks passed. The gate is checking cross builds before the remaining Perl, MATLAB, Excel, and XLL stages.
+The second gate run passed Go cross builds but stopped at standalone-module extraction: the launcher git shim emitted an invalid archive. Verified /usr/bin/git emits a valid 60-entry archive for the same HEAD. Select system Git via a task-local PATH entry and rerun the unchanged gate.
