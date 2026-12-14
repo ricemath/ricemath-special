@@ -29,3 +29,4 @@ The third gate run uses system Git for valid read-only archives and keeps both l
 The system-Git rerun passed the cached Rust, C, and WebAssembly stages. Waiting for it to reach the standalone Go archive check and the remaining bindings.
 Python ctypes and wheel checks passed in the system-Git rerun. No changes were made while waiting for the full gate.
 - 2026-12-14T18:51:28Z launcher: no commit for 60 s; 1281 s elapsed. Files changed so far: .github/workflows/c-release.yml, capi/tests/c_release_workflow.rs, docs/c-api.md, docs/worker-notes/demand-5196eddad5e44d1eb55ee5de8eb6493a.md.
+The third run passed pyo3, Go lint, Go race tests, and cross builds. It reached standalone-module testing with system Git selected.
