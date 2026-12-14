@@ -314,3 +314,20 @@ mod mutant_tests {
         assert!(denominator_differs > 0);
     }
 }
+
+#[cfg(test)]
+mod threshold_exact_tests {
+    use super::exp_ln_gamma_ratio;
+
+    #[test]
+    fn threshold_ratio_obeys_integer_recurrence() {
+        // Gamma(11) / Gamma(10) = 10, and the reverse ratio is 1/10.
+        for (a, b, expected) in [(11.0_f64, 10.0, 10.0), (10.0, 11.0, 1.0 / 10.0)] {
+            let actual = exp_ln_gamma_ratio(a, b);
+            assert!(
+                (actual - expected).abs() <= 4.0 * f64::EPSILON * expected,
+                "a={a}, b={b}, actual={actual}, expected={expected}"
+            );
+        }
+    }
+}
