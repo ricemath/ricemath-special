@@ -14,3 +14,4 @@ The offline Python wheel built and its 16 tests passed. PyO3 formatting and Clip
 PyO3 tests passed (164). The gate stopped at staticcheck because its default cache directory is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME directed to target/gate-cache.
 The gate rerun is using a writable cache. The candidate review remains complete; no product code or gate configuration was changed to address the environment error.
 The gate rerun passed the Rust test and documentation stages again. Waiting for completion of the remaining cross-language checks with the writable cache.
+The rerun passed C, wasm replay, Python package tests, and wheel tests. Continuing through Go and the remaining bindings; only documentation files were added by this task.
