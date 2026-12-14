@@ -24,3 +24,4 @@ Gate validation continues after the archive transport repair; the same committed
 Gate validation continues after the archive transport repair; the same committed Go module is checked through an on-disk tar archive. Waiting for the full result.
 Gate validation continues after the archive transport repair; the same committed Go module is checked through an on-disk tar archive. Waiting for the full result.
 All checks through Excel and XLL static analysis pass. Wine could not create its server directory under read-only /run/user/1000; rerunning the gate with XDG_RUNTIME_DIR under target as well as the writable cache.
+The remaining blocker is Wine: its launcher still selects read-only /run/user/1000/wine despite XDG_RUNTIME_DIR, TMPDIR, and WINE_SERVER_DIR overrides. All earlier gate checks pass; checking the installed launcher route without changing protected paths.
