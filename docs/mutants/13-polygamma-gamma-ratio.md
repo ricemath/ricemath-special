@@ -56,7 +56,8 @@ A complete broad rerun is still needed to establish whether there are additional
 missed mutations outside the supplied six. No full-sweep success is claimed.
 
 The final filtered cargo-mutants run confirms the two threshold mutations are
-caught. Each was also tested manually in an isolated copy: the reciprocal case
+caught, with four misses matching the four equivalence entries and no timeouts.
+Each was also tested manually in an isolated copy: the reciprocal case
 failed with `0.0999999999999999` and the forward case with
 `10.00000000000001`. These are observed failing results, not reference values;
 the references are the exact recurrence identities above.
