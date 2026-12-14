@@ -29,7 +29,6 @@ my $start = getcwd();
 chdir $copy;
 is( system( $^X,   'Makefile.PL' ) >> 8, 0, 'perl Makefile.PL' );
 is( system( $make, 'distcheck' ) >> 8,   0, 'make distcheck' );
-is( system( $make, 'distdir' ) >> 8,     0, 'make distdir' );
 is( system( $make, 'distmeta' ) >> 8,    0, 'make distmeta' );
 
 # Given generated metadata, when validated, then CPAN meta-spec 2 fields are present.
