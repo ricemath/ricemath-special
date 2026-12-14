@@ -69,10 +69,8 @@ sub _library_path {
     my @variables   = $platform eq 'MSWin32' ? ('PATH') : qw(LD_LIBRARY_PATH DYLD_LIBRARY_PATH);
     my $separator   = $platform eq 'MSWin32' ? qr/;/xms : qr/:/xms;
     my @directories = map { split $separator, $ENV{$_} // q{} } @variables;
-    $path = _in_directories( \@names, @directories, @{$standard} );
-    return $path if defined $path;
-
-    $path = _in_directories( \@names, File::Spec->catdir( $root, qw(target release) ) );
+    $path = _in_directories( \@names, @directories, @{$standard},
+        File::Spec->catdir( $root, qw(target release) ) );
     return $path if defined $path;
     _library_missing( '(unset)', @names );
     return;
