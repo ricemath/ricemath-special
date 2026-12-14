@@ -6,7 +6,7 @@ with Ricemath_Special.Long_Float_Results;
 
 package body Ricemath_Tests is
 
-   use AUnit.Test_Cases;
+   use AUnit.Test_Cases.Registration;
    use Ricemath_Special;
 
    Cargo_Path : constant String := "Cargo.toml";
