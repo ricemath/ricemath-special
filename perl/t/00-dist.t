@@ -59,18 +59,19 @@ my $workflow_has = sub {
     my ($pattern) = @_;
     return scalar grep { /$pattern/xms } @workflow_lines;
 };
-ok( $workflow_has->(qr/^on:/), 'workflow declares triggers' );
-ok( $workflow_has->(qr/'v\*'/), 'workflow accepts v tags' );
-ok( $workflow_has->(qr/'perl-v\*'/), 'workflow accepts perl-v tags' );
-ok( $workflow_has->(qr/^\s+workflow_dispatch:/), 'workflow accepts manual dispatch' );
-ok( $workflow_has->(qr/environment: cpan), 'publish job uses cpan environment' );
-ok( $workflow_has->(qr/fastapi[.]metacpan[.]org/), 'workflow checks MetaCPAN' );
-ok( $workflow_has->(qr/Math-RiceMath-Special-/), 'workflow checks the release name' );
-ok( $workflow_has->(qr/github[.]event_name == 'push'), 'publish requires a tag push' );
-ok( $workflow_has->(qr/startsWith[(]github[.]ref,/), 'publish requires a tag ref' );
-ok( $workflow_has->(qr/refs\/tags\/v/), 'publish accepts v tags' );
-ok( $workflow_has->(qr/refs\/tags\/perl-v/), 'publish accepts perl-v tags' );
-ok( $workflow_has->(qr/cpan-upload/), 'workflow uploads with cpan-upload' );
+ok( $workflow_has->(qr/^on:/xms), 'workflow declares triggers' );
+ok( $workflow_has->(qr/'v\*'/xms), 'workflow accepts v tags' );
+ok( $workflow_has->(qr/'perl-v\*'/xms), 'workflow accepts perl-v tags' );
+ok( $workflow_has->(qr/^\s+workflow_dispatch:/xms), 'workflow accepts manual dispatch' );
+ok( $workflow_has->(qr{environment: cpan}xms), 'publish job uses cpan environment' );
+ok( $workflow_has->(qr{if: github[.]event_name == 'push'}xms), 'publish job condition requires push' );
+ok( $workflow_has->(qr{fastapi[.]metacpan[.]org}xms), 'workflow checks MetaCPAN' );
+ok( $workflow_has->(qr{Math-RiceMath-Special-}xms), 'workflow checks the release name' );
+ok( $workflow_has->(qr{github[.]event_name == 'push'}xms), 'publish requires a tag push' );
+ok( $workflow_has->(qr{startsWith[(]github[.]ref,}xms), 'publish requires a tag ref' );
+ok( $workflow_has->(qr{refs/tags/v}xms), 'publish accepts v tags' );
+ok( $workflow_has->(qr{refs/tags/perl-v}xms), 'publish accepts perl-v tags' );
+ok( $workflow_has->(qr{cpan-upload}xms), 'workflow uploads with cpan-upload' );
 
 # Given Cargo metadata, when compared, then the Perl version matches the crate.
 ok( version::is_strict($Math::RiceMath::Special::VERSION), 'strict CPAN version' );
