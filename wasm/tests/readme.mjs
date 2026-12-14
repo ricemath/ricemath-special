@@ -30,7 +30,7 @@ function firstBlock(heading) {
 
 function wasmPath() {
   const wasm = [process.env.RICEMATH_SPECIAL_WASM, join(root, 'target/wasm/ricemath_special_wasm.wasm'),
-    join(root, 'wasm/js/ricemath_special_wasm.wasm')].find((p) => p && existsSync(p));
+    join(root, 'target/wasm32-unknown-unknown/release/ricemath_special_wasm.wasm'), join(root, 'wasm/js/ricemath_special_wasm.wasm')].find((p) => p && existsSync(p));
   assert.ok(wasm, 'the built .wasm file exists');
   return wasm;
 }
