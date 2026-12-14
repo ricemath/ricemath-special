@@ -23,7 +23,7 @@ for my $case (
 }
 
 # Given controlled search locations, when discovered, then the first existing file wins.
-sub check_discovery {
+{
     my $tmp     = tempdir( CLEANUP => 1 );
     my $name    = 'libricemath_special_capi.so';
     my $share   = File::Spec->catdir( $tmp, qw(auto share dist Math-RiceMath-Special) );
@@ -80,10 +80,7 @@ sub check_discovery {
                 $path, "$platform core path scan" );
         }
     }
-    return;
 }
-
-check_discovery();
 
 # Given a native library, when public functions run, then simple identities hold.
 my $error = dies { Math::RiceMath::Special::_library_path(); };
