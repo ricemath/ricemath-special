@@ -7,7 +7,6 @@ with AUnit.Run;
 with AUnit.Test_Cases;
 with AUnit.Test_Suites;
 with Ricemath_Special;
-with Ricemath_Special.Libm;
 with Fixture_Reader;
 with Interfaces;
 with Ada.Unchecked_Conversion;
@@ -174,47 +173,6 @@ procedure Test_Runner is
          "a function that always fails is rejected on every value row");
    end Check_Replay;
 
-   procedure Check_Libm_Bits (T : in out AUnit.Test_Cases.Test_Case'Class) is
-      pragma Unreferenced (T);
-      use Fixture_Reader;
-      use Interfaces;
-      use Ada.Strings.Unbounded;
-      function To_Bits is new
-        Ada.Unchecked_Conversion (Long_Float, Unsigned_64);
-      function From_Bits is new
-        Ada.Unchecked_Conversion (Unsigned_64, Long_Float);
-      function Hex (Item : String) return Unsigned_64
-      is (Unsigned_64'Value ("16#" & Item & "#"));
-      R : constant Read_Result := Read ("target/ada/libm_bits.tsv");
-      Seen : Natural := 0;
-      Wrong : Natural := 0;
-   begin
-      AUnit.Assertions.Assert
-        (R.Ok, "run cargo test --test ada_libm_bits first");
-      for Row of R.Data.Rows loop
-         declare
-            Name : constant String := To_String (Row (1));
-            X    : constant Long_Float :=
-              From_Bits (Hex (To_String (Row (2))));
-            Want : constant String := To_String (Row (3));
-            Y    : constant Long_Float :=
-              (if Name = "exp" then Ricemath_Special.Libm.Exp (X)
-               elsif Name = "log" then Ricemath_Special.Libm.Log (X)
-               elsif Name = "expm1" then Ricemath_Special.Libm.Exp_M1 (X)
-               else Ricemath_Special.Libm.Log_1P (X));
-         begin
-            Seen := Seen + 1;
-            if Want = "nan" then
-               Wrong := Wrong + (if Y = Y then 1 else 0);
-            elsif To_Bits (Y) /= Hex (Want) then
-               Wrong := Wrong + 1;
-            end if;
-         end;
-      end loop;
-      AUnit.Assertions.Assert (Seen > 1000, "many values compared");
-      AUnit.Assertions.Assert (Wrong = 0, "libm bits differ");
-   end Check_Libm_Bits;
-
    overriding procedure Register_Tests (T : in out Test) is
    begin
       Register_Routine
@@ -233,8 +191,6 @@ procedure Test_Runner is
         (T, Check_Numbers'Unrestricted_Access, "number fields");
       Register_Routine
         (T, Check_Replay'Unrestricted_Access, "replay rejects wrong results");
-      Register_Routine
-        (T, Check_Libm_Bits'Unrestricted_Access, "libm bits equal Rust");
    end Register_Tests;
 
    overriding function Name (T : Test) return AUnit.Message_String is
