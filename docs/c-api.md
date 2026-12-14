@@ -13,7 +13,7 @@ The crate `capi/` (`ricemath-special-capi`) gives these functions to C, in `f64`
 
 ## Install
 
-The C library is in this repository only. It is in no package registry. Build it from a checkout. You need git and a Rust toolchain.
+The C library is in no package registry. To build it from a checkout, you need git and a Rust toolchain.
 
 ```sh
 git clone https://github.com/ricemath/ricemath-special.git
@@ -41,6 +41,48 @@ In the program, include the header:
 ```c
 #include "ricemath_special.h"
 ```
+
+## Prebuilt archives
+
+Get the archives from [GitHub Releases](https://github.com/ricemath/ricemath-special/releases).
+Each release has an archive for each target below.
+
+| Target | System | Archive type |
+|---|---|---|
+| `x86_64-unknown-linux-gnu` | Linux, x86-64, glibc | `.tar.gz` |
+| `aarch64-unknown-linux-gnu` | Linux, ARM64, glibc | `.tar.gz` |
+| `x86_64-apple-darwin` | macOS, Intel | `.tar.gz` |
+| `aarch64-apple-darwin` | macOS, Apple silicon | `.tar.gz` |
+| `x86_64-pc-windows-msvc` | Windows, x86-64, MSVC | `.zip` |
+
+The archive name is `ricemath-special-capi-<version>-<target>.tar.gz`.
+Windows uses `ricemath-special-capi-<version>-<target>.zip`.
+Each archive has one folder with the same name, without the archive suffix.
+The folder has the C99 header in `include/` and the libraries in `lib/`.
+It also has `LICENSE-MIT`, `LICENSE-APACHE`, and `NOTICE`.
+Linux and macOS include shared and static libraries.
+Windows includes the DLL and its `.dll.lib` import library.
+It also includes the static `.lib` library when the build produces it.
+The Linux builds use Ubuntu 24.04 and need a compatible glibc system.
+The macOS builds set the minimum macOS version to 11.0.
+
+Download `SHA256SUMS.txt` and all five archives to the same folder.
+Run this command in that folder before you extract an archive:
+
+```sh
+sha256sum -c SHA256SUMS.txt
+```
+
+Each line must show `OK`.
+The checksums detect a changed or incomplete download.
+Extract the archive for your target.
+Use its `include/` and `lib/` paths in your compiler and linker commands.
+Set the library search path for your system when you use a shared library.
+
+The C archive workflow builds on `v*` and `c-v*` tag pushes.
+The tag version must match both Cargo manifests.
+A manual workflow run builds artifacts for inspection.
+Only a tag push can attach archives and checksums to a GitHub Release.
 
 ## Quick start
 
