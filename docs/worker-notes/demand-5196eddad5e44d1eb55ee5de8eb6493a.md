@@ -33,3 +33,4 @@ The third run passed pyo3, Go lint, Go race tests, and cross builds. It reached 
 System Git resolved the standalone Go archive failure. Standalone Go and all 867 Perl tests passed; MATLAB lint passed and Octave tests are running.
 Octave package tests continue without new output. The gate is still active; no source edits or gate changes were made.
 Octave passed 8055 replay rows with zero differences and no test failures. All 22 Excel tests passed; the XLL cross build and final checks are running.
+The gate reached its final Wine harness after passing XLL compilation and lint, then Wine failed on read-only /run/user/1000. Set XDG_RUNTIME_DIR to a private directory under target/ and test the existing harness directly before the final full rerun.
