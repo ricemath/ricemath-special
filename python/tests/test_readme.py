@@ -65,7 +65,8 @@ def test_readme_examples_print_their_documented_output(tmp_path: Path) -> None:
             pairs += 1
             if output.getvalue() != blocks[index + 1][1]:
                 expected = blocks[index + 1][1]
-                pytest.fail(f"example {index} output differs: {output.getvalue()!r} != {expected!r}")
+                got = output.getvalue()
+                pytest.fail(f"example {index} output differs: {got!r} != {expected!r}")
     if pairs < len(_stub_functions()) // 2 + 3:
         pytest.fail(f"too few examples with output: {pairs}")
 
