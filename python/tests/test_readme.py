@@ -102,6 +102,7 @@ def test_readme_has_one_complete_section_for_each_function() -> None:
     stubs = _stub_functions()
     functions = {n: a for n, a in stubs.items() if not n.endswith("_f32")}
     for name, args in functions.items():
+        match = re.search(
             rf"^### `{name}`\n(.*?)(?=^### |^## )",
             text,
             re.MULTILINE | re.DOTALL,
