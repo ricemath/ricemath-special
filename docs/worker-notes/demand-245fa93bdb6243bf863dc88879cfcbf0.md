@@ -5,3 +5,4 @@ I will keep generated fixtures and unrelated implementation files unchanged.
 Reproduced gate failure: the prerequisite regression rejects Ada skip lines in the main gate. Moved the Ada checks into ada/gate.sh, called after Go; next run focused Node and Ada checks.
 Focused prerequisite tests now pass (67/67). The Ada build passes; its formatter found pre-existing layout differences, which I applied. Checking the remaining Ada tools and test dependency next.
 SPARK proof passed all 30 checks. Seven new Ada gate regression tests pass in under one second. AUnit is installed outside the default project search path; testing with its standard GPR path before final gate validation.
+AUnit built and passed all four tests with GPR_PROJECT_PATH=/usr/share/gpr, including both result types and all Rust error variants. Added the seven regression tests to the full gate and limited Ada builds to two jobs.

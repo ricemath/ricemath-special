@@ -13,7 +13,7 @@ ada_have() {
 }
 step "Ada: build with warnings as errors (ada/)"
 if ada_have gprbuild; then
-  gprbuild -P ada/ricemath_special.gpr -q
+  gprbuild -j2 -P ada/ricemath_special.gpr -q
 fi
 step "Ada: gnatformat --check"
 if ada_have gnatformat; then
@@ -29,7 +29,7 @@ if ada_have gnatprove; then
 fi
 step "Ada: AUnit tests for Float and Long_Float"
 if ada_have gprbuild && { gprls -P aunit >/dev/null 2>&1 || { printf 'SKIPPED: aunit\n'; false; }; }; then
-  gprbuild -P ada/tests/ricemath_special_tests.gpr -q
+  gprbuild -j2 -P ada/tests/ricemath_special_tests.gpr -q
   "$RICEMATH_ADA_OBJ/bin/test_runner"
 fi
 

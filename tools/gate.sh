@@ -399,6 +399,8 @@ git archive --format=tar HEAD go | tar -xf - -C "$go_alone"
 rm -rf "$go_alone"
 
 # Ada tools are optional. The Ada gate reports each missing tool.
+step "Ada: gate regression tests"
+node --test ada/tests/gate.test.mjs
 bash ada/gate.sh
 
 step "Perl: perl -c and podchecker (perl/)"
