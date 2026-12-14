@@ -22,3 +22,4 @@ The final gate rerun uses writable workspace caches. No repository configuration
 The final gate rerun passed workflow contracts, Rust tests, C checks, and WebAssembly checks. It continues with writable caches and no changed gate rules.
 The final revision passed Python ctypes and wheel tests again. Waiting for the remaining language-binding gate checks; no files need further changes.
 Go staticcheck and golangci-lint passed with zero issues using the writable caches. All 164 pyo3 tests passed on the final revision; Go race tests are now running.
+Go race tests and one-pass benchmarks passed. The gate is checking cross builds before the remaining Perl, MATLAB, Excel, and XLL stages.
