@@ -1,7 +1,7 @@
 //! Runnable README examples and checks of the public function index and search metadata.
 
-use ricemath_special::Error;
 use core::cell::RefCell;
+use ricemath_special::Error;
 
 thread_local! {
     static OUT: RefCell<String> = const { RefCell::new(String::new()) };
@@ -31,7 +31,10 @@ fn readme_block_1() -> Result<(), Error> {
     main()
 }
 
-#[expect(clippy::unnecessary_wraps, reason = "all tested copies share one signature")]
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "all tested copies share one signature"
+)]
 fn readme_block_2() -> Result<(), Error> {
     use ricemath_special::{Error, gamma};
     fn main() {
