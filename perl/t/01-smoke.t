@@ -101,6 +101,7 @@ sub check_discovery {
                 $path, "$platform core path scan" );
         }
     }
+    return;
 }
 
 check_discovery();
