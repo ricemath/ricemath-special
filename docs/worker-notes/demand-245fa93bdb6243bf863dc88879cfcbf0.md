@@ -16,3 +16,5 @@ The full gate reached Go after passing Rust, C, wasm, and Python checks, then st
 Final gate run continues with the cache in target and AUnit project path set. Monitoring the required gate for completion.
 Final gate run continues with the cache in target and AUnit project path set. Monitoring the required gate for completion.
 Final gate run continues with the cache in target and AUnit project path set. Monitoring the required gate for completion.
+Final gate run continues with the cache in target and AUnit project path set. Monitoring the required gate for completion.
+The cache fix cleared Go lint and race tests. The next gate failure is the isolated Go copy: git archive output is not a valid tar stream in this environment. Inspecting the archive command output to identify the smallest permitted correction.
