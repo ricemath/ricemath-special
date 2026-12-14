@@ -1968,3 +1968,16 @@ All checks passed!
 83 passed, 3 skipped in 3.93s
 
 == Python: maturin wheel (pyo3 module and ctypes layer) build, install, import and replay
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features, bindings from pyproject.toml
+📦 Including files matching "pyrmathspecial/_lib/*"
+📦 Built wheel for abi3 Python ≥ 3.11 to /home/kevin/.cache/skybuild-keeper-runs/run-127381-39d65bbdae704d8e8c985886bc09230a/demand-d08bda40d8484682998ab83ab6af10d7-20261214-172736/work/target/wheels/pyrmathspecial-0.1.1-cp311-abi3-manylinux_2_34_x86_64.whl
+................                                                         [100%]
+16 passed in 0.82s
+
+== Python: pyo3 module pyrmathspecial._native_pyo3 (python/pyo3): fmt, clippy, build, import, error classes
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.14s
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
