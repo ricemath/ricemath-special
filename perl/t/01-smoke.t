@@ -49,11 +49,8 @@ sub check_discovery {
     my $error = dies { $found->(); };
     isa_ok( $error, ['Math::RiceMath::Special::Error::LibraryNotFound'] );
     my $archives = 'https://github.com/ricemath/ricemath-special/releases';
-    like(
-        "$error",
-        qr/RICEMATH_SPECIAL_LIB=.*missing.*\Q$name\E.*\Q$archives\E/xms,
-        'missing override names path, library, and archives'
-    );
+    my $missing  = qr/RICEMATH_SPECIAL_LIB=.*missing.*\Q$name\E.*\Q$archives\E/xms;
+    like( "$error", $missing, 'missing override names path, library, and archives' );
     local $ENV{RICEMATH_SPECIAL_LIB} = q{};
     is( $found->(), $paths[0], 'Alien before share' );
     {
