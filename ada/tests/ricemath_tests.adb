@@ -1,4 +1,3 @@
-with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with AUnit.Assertions;
 with AUnit.Test_Cases.Registration;
@@ -26,7 +25,8 @@ package body Ricemath_Tests is
               and then Line (Line'First .. Line'First + Prefix'Length - 1)
                 = Prefix
             then
-               Ada.ext_IO_Close_Placeholder;
+               Ada.Text_IO.Close (File);
+               return Line (Line'First + Prefix'Length .. Line'Last - 1);
             end if;
          end;
       end loop;

@@ -5,7 +5,8 @@ with AUnit.Run;
 with Ricemath_Suite;
 
 procedure Test_Runner is
-   function Run is new AUnit.Run.Test_Runner_With_Status (Ricemath_Suite.Suite);
+   function Run is new AUnit.Run.Test_Runner_With_Status
+     (Ricemath_Suite.Suite);
    Reporter : AUnit.Reporter.Text.Text_Reporter;
    Status   : AUnit.Status;
    use type AUnit.Status;

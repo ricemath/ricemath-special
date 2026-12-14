@@ -15,7 +15,7 @@ is
 
    type Text is record
       Length : Text_Length := 0;
-      Data   : String (1 .. Max_Text) := (others => ' ');
+      Data   : String (1 .. Max_Text) := [others => ' '];
    end record;
    --  A short text of fixed capacity. No heap is used.
 
