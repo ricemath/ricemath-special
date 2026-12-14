@@ -27,3 +27,4 @@ All checks through Excel and XLL static analysis pass. Wine could not create its
 The remaining blocker is Wine: its launcher still selects read-only /run/user/1000/wine despite XDG_RUNTIME_DIR, TMPDIR, and WINE_SERVER_DIR overrides. All earlier gate checks pass; checking the installed launcher route without changing protected paths.
 - 2026-12-14T23:25:13Z launcher: no commit for 60 s; 1006 s elapsed. Files changed so far: ada/gate.sh, ada/ricemath_special.adb, ada/ricemath_special.ads, ada/tests/gate.test.mjs, docs/worker-notes/demand-245fa93bdb6243bf863dc88879cfcbf0.md, tools/gate.sh.
 The final gate run is still in progress. Wine ignores the writable runtime overrides and requires a protected runtime path; no protected path or service was changed.
+The final gate run is still in progress. Wine ignores the writable runtime overrides and requires a protected runtime path; no protected path or service was changed.
