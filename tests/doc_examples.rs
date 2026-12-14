@@ -31,10 +31,6 @@ fn readme_block_1() -> Result<(), Error> {
     main()
 }
 
-#[expect(
-    clippy::unnecessary_wraps,
-    reason = "all tested copies share one signature"
-)]
 fn readme_block_2() -> Result<(), Error> {
     use ricemath_special::{Error, gamma};
     fn main() {
@@ -45,6 +41,7 @@ fn readme_block_2() -> Result<(), Error> {
         }
     }
     main();
+    gamma(1.0_f64)?;
     Ok::<(), Error>(())
 }
 
