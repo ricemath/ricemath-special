@@ -294,10 +294,11 @@ func TestReadmeOutputDriftNamesTheLine(t *testing.T) {
 // Given the package documents, when links are checked, then each is relative to an existing file or starts with https://.
 func TestPackageDocumentLinks(t *testing.T) {
 	link := regexp.MustCompile(`\]\(([^)]*)\)`)
+	codeSpan := regexp.MustCompile("(?s)```.*?```|`[^`\n]*`")
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
-		for _, m := range link.FindAllStringSubmatch(readModuleFile(t, name), -1) {
+		for _, m := range link.FindAllStringSubmatch(codeSpan.ReplaceAllString(readModuleFile(t, name), ""), -1) {
 			target := m[1]
-			if strings.HasPrefix(target, "https://") {
+			if strings.HasPrefix(target, "https://") || strings.HasPrefix(target, "#") {
 				continue
 			}
 			if strings.Contains(target, "://") || strings.HasPrefix(target, "/") || strings.HasPrefix(target, "..") {
