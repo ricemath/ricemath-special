@@ -52,7 +52,9 @@ for my $entry (@manifest) {
 
 # Given the repository workflow, when inspected, then CPAN uploads are tag-only.
 my $workflow_path = File::Spec->catfile( $root, '.github', 'workflows', 'cpan.yml' );
-ok( -f $workflow_path, 'CPAN workflow exists' );
+if ( !-f $workflow_path ) {
+    skip_all('repository workflow checks require a repository checkout');
+}
 my $workflow = read_file($workflow_path);
 my @workflow_lines = split /\n/xms, $workflow;
 my $workflow_has = sub {
