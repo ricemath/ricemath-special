@@ -53,7 +53,7 @@ is( \@missing, [], 'document names every EXPORT_OK name' );
 
 # Given each function example of the document, when its code runs, then its output equals the text block after it.
 Math::RiceMath::Special->import(@Math::RiceMath::Special::EXPORT_OK);
-my $examples = 0;
+my $examples   = 0;
 my $call_block = qr/```perl\n(printf\ "%[.]10g\\n",\ (\w+)\([^\n]*\);)\n```\n\n/xms;
 my $text_block = qr/```text\n(.*?)```/xms;
 while ( $text =~ /$call_block$text_block/gxms ) {
