@@ -1,107 +1,41 @@
-# Perl (`perl/`, `Math::RiceMath::Special`)
+# Math::RiceMath::Special, for Perl
 
-## Status
+**Languages:** [Rust](https://github.com/ricemath/ricemath-special/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-special/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-special/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-special/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-special/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-special/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-special/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-special/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#vb)
 
-Parts 1 to 5 are done: the module, errors, fixture replay, and this document with a checked example.
-The dist is not on CPAN and is not published. It builds with `make dist` only.
+`Math::RiceMath::Special` is the Perl module of `ricemath-special`. It has 44 functions. Each has a `f64` form and a `f32` form.
 
-## Why this route
+This library calculates special functions. A special function is a named formula that many sciences need and that has no simple form. The library works on real numbers, for `f32` and `f64`.
+Many tests in statistics use these functions. For example, a p-value of a chi-squared test is one call to `gamma_q`.
+An engineer can use the library to turn a chance into a limit. For example: a part fails with a gamma-distributed life. Which life do 99 of 100 parts reach? Call `gamma_q_inv(a, 0.99)` and scale the result.
+A scientist can use it to scale a very large factorial, for example `ln_gamma(1000.0)`.
+Each function checks its inputs. When an input is not valid, the function returns an error and not a wrong number.
+The library needs no other package. It allocates no memory and it works without the standard library.
 
-The module uses FFI::Platypus over the Rust C library. It has no numerical code of its own, so every
-result has the same bits as the Rust core. Users need a built shared library but no C compiler when
-that library is supplied.
+## Install
 
-## Setup
-
-Build the shared library from the repository root, then run Perl with the module path:
+The module is not in CPAN. Build it from a checkout of the repository. Build the shared library from the repository root, then run Perl with the module path:
 
 ```sh
+git clone https://github.com/ricemath/ricemath-special.git
+cd ricemath-special
 cargo build --release -p ricemath-special-capi
 perl -Iperl/lib perl/examples/example.pl
 ```
 
-The module needs Perl 5.20 and FFI::Platypus 2.00. By default it loads the library from `target/release/`.
-To choose another file, set `RICEMATH_SPECIAL_LIB` before loading the module.
-
-## API
-
-Import the names you need: `use Math::RiceMath::Special qw(erf gamma);`. Each function takes plain
-numbers and returns one number. Every function has an `f64` form (the name) and an `f32` form
-(the name with the suffix `_f32`). A call with a wrong argument count throws `InvalidInput`.
-
-| Function | f32 form | Arguments |
-| --- | --- | --- |
-| `erf` | `erf_f32` | `x` |
-| `erfc` | `erfc_f32` | `x` |
-| `erfcx` | `erfcx_f32` | `x` |
-| `dawson` | `dawson_f32` | `x` |
-| `erfi` | `erfi_f32` | `x` |
-| `ln_erfc` | `ln_erfc_f32` | `x` |
-| `normal_cdf` | `normal_cdf_f32` | `x` |
-| `ln_normal_cdf` | `ln_normal_cdf_f32` | `x` |
-| `erf_inv` | `erf_inv_f32` | `p` |
-| `erfc_inv` | `erfc_inv_f32` | `q` |
-| `normal_quantile` | `normal_quantile_f32` | `p` |
-| `normal_quantile_upper` | `normal_quantile_upper_f32` | `q` |
-| `ln_normal_quantile` | `ln_normal_quantile_f32` | `ln_p` |
-| `gamma` | `gamma_f32` | `x` |
-| `ln_gamma` | `ln_gamma_f32` | `x` |
-| `gamma_sign` | `gamma_sign_f32` | `x` |
-| `beta` | `beta_f32` | `a`, `b` |
-| `ln_beta` | `ln_beta_f32` | `a`, `b` |
-| `gamma_ratio` | `gamma_ratio_f32` | `a`, `b` |
-| `pochhammer` | `pochhammer_f32` | `x`, `n` |
-| `binomial` | `binomial_f32` | `n`, `k` |
-| `ln_binomial` | `ln_binomial_f32` | `n`, `k` |
-| `ln_pochhammer` | `ln_pochhammer_f32` | `x`, `n` |
-| `beta_inc` | `beta_inc_f32` | `a`, `b`, `x` |
-| `beta_inc_c` | `beta_inc_c_f32` | `a`, `b`, `x` |
-| `student_t_cdf` | `student_t_cdf_f32` | `df`, `t` |
-| `f_cdf` | `f_cdf_f32` | `d1`, `d2`, `x` |
-| `f_sf` | `f_sf_f32` | `d1`, `d2`, `x` |
-| `binomial_cdf` | `binomial_cdf_f32` | `k`, `n`, `p` |
-| `beta_inc_inv` | `beta_inc_inv_f32` | `a`, `b`, `p` |
-| `expint_en` | `expint_en_f32` | `n` (unsigned integer), `x` |
-| `expint_e1` | `expint_e1_f32` | `x` |
-| `gamma_p` | `gamma_p_f32` | `a`, `x` |
-| `gamma_q` | `gamma_q_f32` | `a`, `x` |
-| `gamma_p_inv` | `gamma_p_inv_f32` | `a`, `p` |
-| `gamma_q_inv` | `gamma_q_inv_f32` | `a`, `q` |
-| `digamma` | `digamma_f32` | `x` |
-| `trigamma` | `trigamma_f32` | `x` |
-| `polygamma` | `polygamma_f32` | `n` (unsigned integer), `x` |
-| `hurwitz_zeta` | `hurwitz_zeta_f32` | `s`, `q` |
-| `zeta` | `zeta_f32` | `s` |
-| `zetac` | `zetac_f32` | `s` |
-| `dilog` | `dilog_f32` | `x` |
-| `dirichlet_eta` | `dirichlet_eta_f32` | `s` |
-
-The domain of each function is in [c-api.md](c-api.md).
-
-## Errors
-
-A failed call throws an object of a subclass of `Math::RiceMath::Special::Error`: `InvalidInput` for a
-nonfinite or out-of-domain input, `NoValue` for a pole or overflow, `NoConvergence` for an iteration
-limit, and `NullPointer`, `Panic` or `UnknownError` for a failure at the C boundary. `LibraryNotFound`
-is thrown when the shared library cannot be loaded. Test the class with `->isa`. The object has the
-methods `status`, `kind`, `kind_name`, `field`, `reason`, `position` and the numeric fields that C
-marked present. In string context it gives the message.
-
-## Lint and tests
-
-The gate runs these steps on `perl/`: `perl -c` on every file, `podchecker` on every module,
-`perlcritic` at severity 3 with `perl/.perlcriticrc`, `perltidy` with `perl/.perltidyrc` (no change
-allowed), and `prove -r perl/t`. A lint exception needs a named policy and a reason:
+- Perl 5.20 or later is needed. The module needs FFI::Platypus 2.00 or later.
+- A Rust toolchain (`cargo`) builds the shared library. After that, the module needs no C compiler.
+- It runs on each platform where `cargo` builds the library and FFI::Platypus works.
+- By default the module loads the library from `target/release/`. To choose another file, set `RICEMATH_SPECIAL_LIB` before you load the module.
+- Import the names that you need:
 
 ```perl
-## no critic (Policy::Name) -- reason
+use Math::RiceMath::Special qw(erf gamma);
 ```
 
-`perl/t/20-docs.t` runs the example and compares its output with this document.
-`perl/t/21-dist.t` builds the dist in a temporary copy with `perl Makefile.PL`, `make distcheck` and
-`make dist`.
+## Quick start
 
-## Example
+The first program gets results. It ends with an error. The text after it is its output.
+
 
 ```perl
 #!/usr/bin/perl
@@ -138,3 +72,1411 @@ zeta(2) = 1.6449340668
 caught: Math::RiceMath::Special::Error::InvalidInput
 kind_name: invalid_input
 ```
+
+## Functions
+
+Each function takes plain numbers and returns one number. Each function has a `f64` form (the name) and a `f32` form (the name with the suffix `_f32`). A call with a wrong number of arguments throws `InvalidInput`.
+
+| Function | f32 form |
+|---|---|
+| [`beta`](#beta) | `beta_f32` |
+| [`ln_beta`](#ln_beta) | `ln_beta_f32` |
+| [`beta_inc_inv`](#beta_inc_inv) | `beta_inc_inv_f32` |
+| [`erf`](#erf) | `erf_f32` |
+| [`erfc`](#erfc) | `erfc_f32` |
+| [`erf_inv`](#erf_inv) | `erf_inv_f32` |
+| [`erfc_inv`](#erfc_inv) | `erfc_inv_f32` |
+| [`normal_quantile`](#normal_quantile) | `normal_quantile_f32` |
+| [`normal_quantile_upper`](#normal_quantile_upper) | `normal_quantile_upper_f32` |
+| [`ln_normal_quantile`](#ln_normal_quantile) | `ln_normal_quantile_f32` |
+| [`erfcx`](#erfcx) | `erfcx_f32` |
+| [`dawson`](#dawson) | `dawson_f32` |
+| [`erfi`](#erfi) | `erfi_f32` |
+| [`ln_erfc`](#ln_erfc) | `ln_erfc_f32` |
+| [`normal_cdf`](#normal_cdf) | `normal_cdf_f32` |
+| [`ln_normal_cdf`](#ln_normal_cdf) | `ln_normal_cdf_f32` |
+| [`gamma`](#gamma) | `gamma_f32` |
+| [`ln_gamma`](#ln_gamma) | `ln_gamma_f32` |
+| [`gamma_sign`](#gamma_sign) | `gamma_sign_f32` |
+| [`gamma_p_inv`](#gamma_p_inv) | `gamma_p_inv_f32` |
+| [`gamma_q_inv`](#gamma_q_inv) | `gamma_q_inv_f32` |
+| [`gamma_ratio`](#gamma_ratio) | `gamma_ratio_f32` |
+| [`pochhammer`](#pochhammer) | `pochhammer_f32` |
+| [`binomial`](#binomial) | `binomial_f32` |
+| [`ln_binomial`](#ln_binomial) | `ln_binomial_f32` |
+| [`ln_pochhammer`](#ln_pochhammer) | `ln_pochhammer_f32` |
+| [`beta_inc`](#beta_inc) | `beta_inc_f32` |
+| [`beta_inc_c`](#beta_inc_c) | `beta_inc_c_f32` |
+| [`student_t_cdf`](#student_t_cdf) | `student_t_cdf_f32` |
+| [`f_cdf`](#f_cdf) | `f_cdf_f32` |
+| [`f_sf`](#f_sf) | `f_sf_f32` |
+| [`binomial_cdf`](#binomial_cdf) | `binomial_cdf_f32` |
+| [`expint_en`](#expint_en) | `expint_en_f32` |
+| [`expint_e1`](#expint_e1) | `expint_e1_f32` |
+| [`gamma_p`](#gamma_p) | `gamma_p_f32` |
+| [`gamma_q`](#gamma_q) | `gamma_q_f32` |
+| [`digamma`](#digamma) | `digamma_f32` |
+| [`trigamma`](#trigamma) | `trigamma_f32` |
+| [`polygamma`](#polygamma) | `polygamma_f32` |
+| [`hurwitz_zeta`](#hurwitz_zeta) | `hurwitz_zeta_f32` |
+| [`zeta`](#zeta) | `zeta_f32` |
+| [`zetac`](#zetac) | `zetac_f32` |
+| [`dilog`](#dilog) | `dilog_f32` |
+| [`dirichlet_eta`](#dirichlet_eta) | `dirichlet_eta_f32` |
+
+### `beta`
+
+- **In plain words:** Gives the beta function. It tells you how two shapes `a` and `b` combine. Use it as the scale factor of the beta distribution.
+
+- **Call:** `my $result = beta($a, $b);`, after `use Math::RiceMath::Special qw(beta);`. Call `beta_f32($a, $b)` for `f32`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | number | no unit | Shape | It must be finite and greater than 0. |
+| `b` | number | no unit | Shape | It must be finite and greater than 0. |
+
+- **Result:** One number. It has no unit. The value of beta(a, b), which is gamma(a) times gamma(b) divided by gamma(a + b).
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: `a` or `b` is not finite or not above 0. Give a finite input inside the limits above.
+  - `Math::RiceMath::Special::Error::NoValue`: The result is larger than the biggest number of the type. Use an input where the result exists: not at a pole, and not so large that the result overflows.
+  - `Math::RiceMath::Special::Error::InvalidInput`: The call has the wrong number of arguments. Give each argument of the table above.
+- **Example:**
+
+```perl
+printf "%.10g\n", beta(2, 3);
+```
+
+```text
+0.08333333333
+```
+
+- **Method:** It uses the gamma method, in a form that does not overflow for large `a` and `b`.
+
+### `ln_beta`
+
+- **In plain words:** Gives the natural logarithm of the beta function. Use it when beta itself is too big or too small to store.
+
+- **Call:** `my $result = ln_beta($a, $b);`, after `use Math::RiceMath::Special qw(ln_beta);`. Call `ln_beta_f32($a, $b)` for `f32`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | number | no unit | Shape | It must be finite and greater than 0. |
+| `b` | number | no unit | Shape | It must be finite and greater than 0. |
+
+- **Result:** One number. It has no unit. The value of ln(beta(a, b)).
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: `a` or `b` is not finite or not above 0. Give a finite input inside the limits above.
+  - `Math::RiceMath::Special::Error::NoValue`: The result is not finite in the type. Use an input where the result exists: not at a pole, and not so large that the result overflows.
+  - `Math::RiceMath::Special::Error::InvalidInput`: The call has the wrong number of arguments. Give each argument of the table above.
+- **Example:**
+
+```perl
+printf "%.10g\n", ln_beta(2, 3);
+```
+
+```text
+-2.48490665
+```
+
+- **Method:** It uses the log-gamma method, in a form that keeps its accuracy for large `a` and `b`.
+
+### `beta_inc_inv`
+
+- **In plain words:** Answers this question: which `x` gives `beta_inc(a, b, x) = p`? Use it to find a limit for a given chance.
+
+- **Call:** `my $result = beta_inc_inv($a, $b, $p);`, after `use Math::RiceMath::Special qw(beta_inc_inv);`. Call `beta_inc_inv_f32($a, $b, $p)` for `f32`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | number | no unit | Shape | It must be finite and greater than 0. |
+| `b` | number | no unit | Shape | It must be finite and greater than 0. |
+| `p` | number | no unit | A chance | It must be finite and from 0 to 1. Do not use percent. |
+
+- **Result:** One number. It has no unit. The `x` from 0 to 1 with `beta_inc(a, b, x) = p`. It is 0 for `p = 0` and 1 for `p = 1`.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: `a`, `b` or `p` is not valid. Give a finite input inside the limits above.
+  - `Math::RiceMath::Special::Error::NoConvergence`: The solver does not converge. Try a less extreme input. If the input is valid, report the case on the issues page.
+  - `Math::RiceMath::Special::Error::NoValue`: A step has no finite value. Use an input where the result exists: not at a pole, and not so large that the result overflows.
+  - `Math::RiceMath::Special::Error::InvalidInput`: The call has the wrong number of arguments. Give each argument of the table above.
+- **Example:**
+
+```perl
+printf "%.10g\n", beta_inc_inv(2, 3, 0.5248);
+```
+
+```text
+0.4
+```
+
+- **Method:** A bracketed Newton solver that works with the smaller of the two tails.
+
+### `erf`
+
+- **In plain words:** Gives the error function. It tells you the chance that a normal random value falls within a set distance of its mean, after a scale change. Use it in statistics and in heat flow problems.
+
+- **Call:** `my $result = erf($x);`, after `use Math::RiceMath::Special qw(erf);`. Call `erf_f32($x)` for `f32`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number | no unit | A real number | It must be finite. |
+
+- **Result:** One number. It has no unit. A value from -1 to 1. It is 0 at `x = 0`.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: `x` is not finite. Give a finite input inside the limits above.
+  - `Math::RiceMath::Special::Error::InvalidInput`: The call has the wrong number of arguments. Give each argument of the table above.
+- **Example:**
+
+```perl
+printf "%.10g\n", erf(0.5);
+```
+
+```text
+0.5204998778
+```
+
+- **Method:** A power series for small `|x|` and a continued fraction for large `|x|`.
+
+### `erfc`
+
+- **In plain words:** Gives 1 minus the error function. Use it when `x` is large and you need the small tail value with full accuracy. A direct `1 - erf(x)` would lose all digits.
+
+- **Call:** `my $result = erfc($x);`, after `use Math::RiceMath::Special qw(erfc);`. Call `erfc_f32($x)` for `f32`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number | no unit | A real number | It must be finite. |
+
+- **Result:** One number. It has no unit. A value from 0 to 2.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: `x` is not finite. Give a finite input inside the limits above.
+  - `Math::RiceMath::Special::Error::InvalidInput`: The call has the wrong number of arguments. Give each argument of the table above.
+- **Example:**
+
+```perl
+printf "%.10g\n", erfc(0.5);
+```
+
+```text
+0.4795001222
+```
+
+- **Method:** A power series for small `|x|` and a continued fraction for large `|x|`.
+
+### `erf_inv`
+
+- **In plain words:** Answers this question: which `x` gives `erf(x) = p`? Use it to turn a chance into a distance from the mean.
+
+- **Call:** `my $result = erf_inv($p);`, after `use Math::RiceMath::Special qw(erf_inv);`. Call `erf_inv_f32($p)` for `f32`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | number | no unit | A value of the error function | It must be finite and from -1 to 1. |
+
+- **Result:** One number. It has no unit. The `x` with `erf(x) = p`.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: `p` is not finite or is outside -1 to 1. Give a finite input inside the limits above.
+  - `Math::RiceMath::Special::Error::NoConvergence`: `p` is exactly -1 or 1 (no value, because the answer is infinite). The solver does not stop within 100 steps. Try a less extreme input. If the input is valid, report the case on the issues page.
+  - `Math::RiceMath::Special::Error::InvalidInput`: The call has the wrong number of arguments. Give each argument of the table above.
+- **Example:**
+
+```perl
+printf "%.10g\n", erf_inv(0.5);
+```
+
+```text
+0.4769362762
+```
+
+- **Method:** A bracketed Newton solver on `erf` or `erfc`, with a symmetry rule for negative `p`.
+
+### `erfc_inv`
+
+- **In plain words:** Answers this question: which `x` gives `erfc(x) = q`? Use it when `q` is a small tail chance that you know with full accuracy.
+
+- **Call:** `my $result = erfc_inv($q);`, after `use Math::RiceMath::Special qw(erfc_inv);`. Call `erfc_inv_f32($q)` for `f32`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `q` | number | no unit | A value of the complementary error function | It must be finite and from 0 to 2. |
+
+- **Result:** One number. It has no unit. The `x` with `erfc(x) = q`.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: `q` is not finite or is outside 0 to 2. Give a finite input inside the limits above.
+  - `Math::RiceMath::Special::Error::NoConvergence`: `q` is exactly 0 or 2 (no value, because the answer is infinite). The solver does not stop within 100 steps. Try a less extreme input. If the input is valid, report the case on the issues page.
+  - `Math::RiceMath::Special::Error::InvalidInput`: The call has the wrong number of arguments. Give each argument of the table above.
+- **Example:**
+
+```perl
+printf "%.10g\n", erfc_inv(0.5);
+```
+
+```text
+0.4769362762
+```
+
+- **Method:** A bracketed Newton solver on `erfc`, with a symmetry rule for `q` above 1.
+
+### `normal_quantile`
+
+- **In plain words:** Gives the value `x` where the standard normal curve has a lower tail of `p`. Use it to turn a chance into a z-score.
+
+- **Call:** `my $result = normal_quantile($p);`, after `use Math::RiceMath::Special qw(normal_quantile);`. Call `normal_quantile_f32($p)` for `f32`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | number | no unit | A chance | It must be finite and from 0 to 1. |
+
+- **Result:** One number. It has no unit. The `x` with Phi(x) = p. Phi is the standard normal distribution function.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: `p` is not finite or is outside 0 to 1. Give a finite input inside the limits above.
+  - `Math::RiceMath::Special::Error::NoValue`: `p` is 0 or 1 (the answer is infinite). Use an input where the result exists: not at a pole, and not so large that the result overflows.
+  - `Math::RiceMath::Special::Error::NoConvergence`: The iteration does not converge. Try a less extreme input. If the input is valid, report the case on the issues page.
+  - `Math::RiceMath::Special::Error::InvalidInput`: The call has the wrong number of arguments. Give each argument of the table above.
+- **Example:**
+
+```perl
+printf "%.10g\n", normal_quantile(0.975);
+```
+
+```text
+1.959963985
+```
+
+- **Method:** The inverse of the error function, scaled by the square root of 2.
+
+### `normal_quantile_upper`
+
+- **In plain words:** Gives the value `x` where the standard normal curve has an upper tail of `q`. Use it for one-sided limits from a small chance.
+
+- **Call:** `my $result = normal_quantile_upper($q);`, after `use Math::RiceMath::Special qw(normal_quantile_upper);`. Call `normal_quantile_upper_f32($q)` for `f32`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `q` | number | no unit | An upper-tail chance | It must be finite and from 0 to 1. |
+
+- **Result:** One number. It has no unit. The `x` with 1 - Phi(x) = q.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: `q` is not finite or is outside 0 to 1. Give a finite input inside the limits above.
+  - `Math::RiceMath::Special::Error::NoValue`: `q` is 0 or 1. Use an input where the result exists: not at a pole, and not so large that the result overflows.
+  - `Math::RiceMath::Special::Error::NoConvergence`: The iteration does not converge. Try a less extreme input. If the input is valid, report the case on the issues page.
+  - `Math::RiceMath::Special::Error::InvalidInput`: The call has the wrong number of arguments. Give each argument of the table above.
+- **Example:**
+
+```perl
+printf "%.10g\n", normal_quantile_upper(0.025);
+```
+
+```text
+1.959963985
+```
+
+- **Method:** The inverse of the complementary error function, scaled by the square root of 2.
+
+### `ln_normal_quantile`
+
+- **In plain words:** Gives the value `x` where the natural logarithm of the lower tail of the standard normal curve is `ln_p`. Use it when the chance is too small to store.
+
+- **Call:** `my $result = ln_normal_quantile($ln_p);`, after `use Math::RiceMath::Special qw(ln_normal_quantile);`. Call `ln_normal_quantile_f32($ln_p)` for `f32`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `ln_p` | number | no unit | The natural logarithm of a chance | It must be finite and not positive. |
+
+- **Result:** One number. It has no unit. The `x` with ln(Phi(x)) = ln_p.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: `ln_p` is not finite or is positive. Give a finite input inside the limits above.
+  - `Math::RiceMath::Special::Error::NoValue`: `ln_p` is 0. Use an input where the result exists: not at a pole, and not so large that the result overflows.
+  - `Math::RiceMath::Special::Error::NoConvergence`: The iteration does not converge. Try a less extreme input. If the input is valid, report the case on the issues page.
+  - `Math::RiceMath::Special::Error::InvalidInput`: The call has the wrong number of arguments. Give each argument of the table above.
+- **Example:**
+
+```perl
+printf "%.10g\n", ln_normal_quantile(-0.05);
+```
+
+```text
+1.656892797
+```
+
+- **Method:** An inverse of the logarithm of the normal distribution function.
+
+### `erfcx`
+
+- **In plain words:** Gives the complementary error function, multiplied by a growth factor that cancels its fast fall. Use it when `erfc(x)` is too small to store but you still need a number.
+
+- **Call:** `my $result = erfcx($x);`, after `use Math::RiceMath::Special qw(erfcx);`. Call `erfcx_f32($x)` for `f32`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number | no unit | A real number | It must be finite. |
+
+- **Result:** One number. It has no unit. A positive value. It is 1 at `x = 0`.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: `x` is not finite. Give a finite input inside the limits above.
+  - `Math::RiceMath::Special::Error::NoValue`: The result is larger than the biggest number of the type, for a very negative `x`. Use an input where the result exists: not at a pole, and not so large that the result overflows.
+  - `Math::RiceMath::Special::Error::NoConvergence`: The continued fraction does not converge. Try a less extreme input. If the input is valid, report the case on the issues page.
+  - `Math::RiceMath::Special::Error::InvalidInput`: The call has the wrong number of arguments. Give each argument of the table above.
+- **Example:**
+
+```perl
+printf "%.10g\n", erfcx(2);
+```
+
+```text
+0.2553956763
+```
+
+- **Method:** A power series for small `|x|` and a continued fraction for large `|x|`.
+
+### `dawson`
+
+- **In plain words:** Gives Dawson's integral. Use it in plasma physics, in spectral line shapes and in the study of the imaginary error function.
+
+- **Call:** `my $result = dawson($x);`, after `use Math::RiceMath::Special qw(dawson);`. Call `dawson_f32($x)` for `f32`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number | no unit | A real number | It must be finite. |
+
+- **Result:** One number. It has no unit. The value of Dawson's integral. It is odd: the result for `-x` is the negative of the result for `x`.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: `x` is not finite. Give a finite input inside the limits above.
+  - `Math::RiceMath::Special::Error::InvalidInput`: The call has the wrong number of arguments. Give each argument of the table above.
+- **Example:**
+
+```perl
+printf "%.10g\n", dawson(1);
+```
+
+```text
+0.5380795069
+```
+
+- **Method:** A power series for small `|x|` and an asymptotic series for large `|x|`.
+
+### `erfi`
+
+- **In plain words:** Gives the imaginary error function, erfi(x) = 2 exp(x^2) Dawson(x) / sqrt(pi). It grows fast with `x`.
+
+- **Call:** `my $result = erfi($x);`, after `use Math::RiceMath::Special qw(erfi);`. Call `erfi_f32($x)` for `f32`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number | no unit | A real number | It must be finite. |
+
+- **Result:** One number. It has no unit. The value of erfi at `x`.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: `x` is not finite. Give a finite input inside the limits above.
+  - `Math::RiceMath::Special::Error::NoValue`: The result is larger than the biggest number of the type. Use an input where the result exists: not at a pole, and not so large that the result overflows.
+  - `Math::RiceMath::Special::Error::InvalidInput`: The call has the wrong number of arguments. Give each argument of the table above.
+- **Example:**
+
+```perl
+printf "%.10g\n", erfi(1);
+```
+
+```text
+1.650425759
+```
+
+- **Method:** The relation to the Dawson function.
+
+### `ln_erfc`
+
+- **In plain words:** Gives the natural logarithm of erfc(x). It keeps the answer exact for large `x`, where erfc is too small to store.
+
+- **Call:** `my $result = ln_erfc($x);`, after `use Math::RiceMath::Special qw(ln_erfc);`. Call `ln_erfc_f32($x)` for `f32`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number | no unit | A real number | It must not be NaN and not minus infinity. |
+
+- **Result:** One number. It has no unit. The value of ln(erfc(x)).
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: `x` is NaN or minus infinity. Give a finite input inside the limits above.
+  - `Math::RiceMath::Special::Error::NoValue`: `x` is plus infinity or the result overflows. Use an input where the result exists: not at a pole, and not so large that the result overflows.
+  - `Math::RiceMath::Special::Error::NoConvergence`: The iteration does not converge. Try a less extreme input. If the input is valid, report the case on the issues page.
+  - `Math::RiceMath::Special::Error::InvalidInput`: The call has the wrong number of arguments. Give each argument of the table above.
+- **Example:**
+
+```perl
+printf "%.10g\n", ln_erfc(3);
+```
+
+```text
+-10.72036304
+```
+
+- **Method:** A direct calculation for small `x` and the scaled function erfcx for large `x`.
+
+### `normal_cdf`
+
+- **In plain words:** Gives the chance that a standard normal random value is at most `x`. Use it for z-score tests.
+
+- **Call:** `my $result = normal_cdf($x);`, after `use Math::RiceMath::Special qw(normal_cdf);`. Call `normal_cdf_f32($x)` for `f32`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number | no unit | A real number | It must be finite. |
+
+- **Result:** One number. It has no unit. A value from 0 to 1: Phi(x) = erfc(-x / sqrt(2)) / 2.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: `x` is not finite. Give a finite input inside the limits above.
+  - `Math::RiceMath::Special::Error::NoConvergence`: The iteration does not converge. Try a less extreme input. If the input is valid, report the case on the issues page.
+  - `Math::RiceMath::Special::Error::InvalidInput`: The call has the wrong number of arguments. Give each argument of the table above.
+- **Example:**
+
+```perl
+printf "%.10g\n", normal_cdf(1.96);
+```
+
+```text
+0.9750021049
+```
+
+- **Method:** The relation Phi(x) = erfc(-x / sqrt(2)) / 2.
+
+### `ln_normal_cdf`
+
+- **In plain words:** Gives the natural logarithm of the standard normal distribution function. Use it when the chance is too small to store.
+
+- **Call:** `my $result = ln_normal_cdf($x);`, after `use Math::RiceMath::Special qw(ln_normal_cdf);`. Call `ln_normal_cdf_f32($x)` for `f32`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number | no unit | A real number | It must be finite. |
+
+- **Result:** One number. It has no unit. The value of ln(Phi(x)).
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: `x` is not finite. Give a finite input inside the limits above.
+  - `Math::RiceMath::Special::Error::NoValue`: The result overflows. Use an input where the result exists: not at a pole, and not so large that the result overflows.
+  - `Math::RiceMath::Special::Error::NoConvergence`: The iteration does not converge. Try a less extreme input. If the input is valid, report the case on the issues page.
+  - `Math::RiceMath::Special::Error::InvalidInput`: The call has the wrong number of arguments. Give each argument of the table above.
+- **Example:**
+
+```perl
+printf "%.10g\n", ln_normal_cdf(-10);
+```
+
+```text
+-53.23128515
+```
+
+- **Method:** The relation ln(Phi(x)) = ln(erfc(-x / sqrt(2))) - ln(2).
+
+### `gamma`
+
+- **In plain words:** Gives the gamma function. It is the smooth version of the factorial: gamma(5) is 24, which is 4 factorial. Use it when you need a factorial of a number that is not a whole number.
+
+- **Call:** `my $result = gamma($x);`, after `use Math::RiceMath::Special qw(gamma);`. Call `gamma_f32($x)` for `f32`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number | no unit | A real number | It must be finite (not NaN and not infinite). |
+
+- **Result:** One number. It has no unit. The value of gamma at `x`. It is negative for some negative `x`.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: `x` is not finite. Give a finite input inside the limits above.
+  - `Math::RiceMath::Special::Error::NoValue`: `x` is 0 or a negative whole number. Use an input where the result exists: not at a pole, and not so large that the result overflows.
+  - `Math::RiceMath::Special::Error::InvalidInput`: The call has the wrong number of arguments. Give each argument of the table above.
+- **Example:**
+
+```perl
+printf "%.10g\n", gamma(5);
+```
+
+```text
+24
+```
+
+- **Method:** Stirling series for large `x`, a reflection formula for negative `x`, and a recurrence to move small `x` up.
+
+### `ln_gamma`
+
+- **In plain words:** Gives the natural logarithm of the absolute value of gamma. Use it when gamma itself is too big to store, for example for `x` of 1000.
+
+- **Call:** `my $result = ln_gamma($x);`, after `use Math::RiceMath::Special qw(ln_gamma);`. Call `ln_gamma_f32($x)` for `f32`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number | no unit | A real number | It must be finite. |
+
+- **Result:** One number. It has no unit. The value of ln(|gamma(x)|). Use `gamma_sign` to get the sign.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: `x` is not finite. Give a finite input inside the limits above.
+  - `Math::RiceMath::Special::Error::NoValue`: `x` is 0 or a negative whole number. Use an input where the result exists: not at a pole, and not so large that the result overflows.
+  - `Math::RiceMath::Special::Error::InvalidInput`: The call has the wrong number of arguments. Give each argument of the table above.
+- **Example:**
+
+```perl
+printf "%.10g\n", ln_gamma(1000);
+```
+
+```text
+5905.220423
+```
+
+- **Method:** Stirling series for large `x`, and a reflection formula and a recurrence for the other values.
+
+### `gamma_sign`
+
+- **In plain words:** Tells you if gamma is positive or negative at a point. Use it with `ln_gamma` when you need the full signed value.
+
+- **Call:** `my $result = gamma_sign($x);`, after `use Math::RiceMath::Special qw(gamma_sign);`. Call `gamma_sign_f32($x)` for `f32`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number | no unit | A real number | It must be finite. |
+
+- **Result:** One number. It has no unit. `1` if gamma(x) is positive, `-1` if it is negative.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: `x` is not finite. Give a finite input inside the limits above.
+  - `Math::RiceMath::Special::Error::NoValue`: `x` is 0 or a negative whole number. Use an input where the result exists: not at a pole, and not so large that the result overflows.
+  - `Math::RiceMath::Special::Error::InvalidInput`: The call has the wrong number of arguments. Give each argument of the table above.
+- **Example:**
+
+```perl
+printf "%.10g\n", gamma_sign(-1.5);
+```
+
+```text
+1
+```
+
+- **Method:** It looks at the sign of `x` and at the integer part of `x`, because gamma changes sign between each pair of negative whole numbers.
+
+### `gamma_p_inv`
+
+- **In plain words:** Answers this question: which `x` gives `gamma_p(a, x) = p`? Use it to find a limit for a given chance.
+
+- **Call:** `my $result = gamma_p_inv($a, $p);`, after `use Math::RiceMath::Special qw(gamma_p_inv);`. Call `gamma_p_inv_f32($a, $p)` for `f32`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | number | no unit | Shape | It must be finite and greater than 0. |
+| `p` | number | no unit | A chance | It must be finite and from 0 to 1. |
+
+- **Result:** One number. It has no unit. The `x` with `gamma_p(a, x) = p`. It is 0 when `p` is 0.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: `a` or `p` is not valid. Give a finite input inside the limits above.
+  - `Math::RiceMath::Special::Error::NoConvergence`: `p` is exactly 1 (no value, because the answer is infinite). The solver does not converge. Try a less extreme input. If the input is valid, report the case on the issues page.
+  - `Math::RiceMath::Special::Error::InvalidInput`: The call has the wrong number of arguments. Give each argument of the table above.
+- **Example:**
+
+```perl
+printf "%.10g\n", gamma_p_inv(2, 0.5);
+```
+
+```text
+1.67834699
+```
+
+- **Method:** A bracketed Newton solver that works with the smaller of the two tails.
+
+### `gamma_q_inv`
+
+- **In plain words:** Answers this question: which `x` gives `gamma_q(a, x) = q`? Use it when you know the small upper tail chance, for example a p-value, and need the limit.
+
+- **Call:** `my $result = gamma_q_inv($a, $q);`, after `use Math::RiceMath::Special qw(gamma_q_inv);`. Call `gamma_q_inv_f32($a, $q)` for `f32`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | number | no unit | Shape | It must be finite and greater than 0. |
+| `q` | number | no unit | A chance | It must be finite and from 0 to 1. |
+
+- **Result:** One number. It has no unit. The `x` with `gamma_q(a, x) = q`. It is 0 when `q` is 1.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: `a` or `q` is not valid. Give a finite input inside the limits above.
+  - `Math::RiceMath::Special::Error::NoConvergence`: `q` is exactly 0 (no value, because the answer is infinite). The solver does not converge. Try a less extreme input. If the input is valid, report the case on the issues page.
+  - `Math::RiceMath::Special::Error::InvalidInput`: The call has the wrong number of arguments. Give each argument of the table above.
+- **Example:**
+
+```perl
+printf "%.10g\n", gamma_q_inv(2, 0.99);
+```
+
+```text
+0.1485547403
+```
+
+- **Method:** A bracketed Newton solver that works with the smaller of the two tails.
+
+### `gamma_ratio`
+
+- **In plain words:** Gives gamma(a) divided by gamma(b) without storing the two big numbers. Use it when `a` and `b` are large and close to each other.
+
+- **Call:** `my $result = gamma_ratio($a, $b);`, after `use Math::RiceMath::Special qw(gamma_ratio);`. Call `gamma_ratio_f32($a, $b)` for `f32`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | number | no unit | No unit | It must be finite and greater than 0. |
+| `b` | number | no unit | No unit | It must be finite and greater than 0. |
+
+- **Result:** One number. It has no unit. The value of gamma(a) / gamma(b).
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: `a` or `b` is not finite or not above 0. Give a finite input inside the limits above.
+  - `Math::RiceMath::Special::Error::NoValue`: The result is larger than the biggest number of the type. Use an input where the result exists: not at a pole, and not so large that the result overflows.
+  - `Math::RiceMath::Special::Error::InvalidInput`: The call has the wrong number of arguments. Give each argument of the table above.
+- **Example:**
+
+```perl
+printf "%.10g\n", gamma_ratio(10.5, 10);
+```
+
+```text
+3.123011433
+```
+
+- **Method:** It takes the difference of two log-gamma values in a way that loses few digits.
+
+### `pochhammer`
+
+- **In plain words:** Gives the rising product x times (x + 1) times (x + 2) and so on, for `n` factors. Use it in series and in counting formulas. The count `n` does not need to be a whole number.
+
+- **Call:** `my $result = pochhammer($x, $n);`, after `use Math::RiceMath::Special qw(pochhammer);`. Call `pochhammer_f32($x, $n)` for `f32`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number | no unit | Start of the product | It must be finite and greater than 0. |
+| `n` | number | no unit | Count of factors | It must be finite and at least 0. |
+
+- **Result:** One number. It has no unit. The value of gamma(x + n) / gamma(x).
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: `x` is not finite or not above 0. Give a finite input inside the limits above.
+  - `Math::RiceMath::Special::Error::InvalidInput`: `n` is not finite or below 0. Give a finite input inside the limits above.
+  - `Math::RiceMath::Special::Error::NoValue`: The result is larger than the biggest number of the type. Use an input where the result exists: not at a pole, and not so large that the result overflows.
+  - `Math::RiceMath::Special::Error::InvalidInput`: The call has the wrong number of arguments. Give each argument of the table above.
+- **Example:**
+
+```perl
+printf "%.10g\n", pochhammer(3, 4);
+```
+
+```text
+360
+```
+
+- **Method:** It uses the gamma ratio method.
+
+### `binomial`
+
+- **In plain words:** Gives the binomial coefficient: the number of ways to choose `k` items from `n`. It also works for numbers that are not whole.
+
+- **Call:** `my $result = binomial($n, $k);`, after `use Math::RiceMath::Special qw(binomial);`. Call `binomial_f32($n, $k)` for `f32`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | number | no unit | The number of items | It must be finite and greater than -1. |
+| `k` | number | no unit | The number chosen | It must be finite and greater than -1, and n - k must be greater than -1. |
+
+- **Result:** One number. It has no unit. The value of C(n, k).
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: `n` or `k` is not finite or is out of range. Give a finite input inside the limits above.
+  - `Math::RiceMath::Special::Error::NoValue`: The result is larger than the biggest number of the type. Use an input where the result exists: not at a pole, and not so large that the result overflows.
+  - `Math::RiceMath::Special::Error::InvalidInput`: The call has the wrong number of arguments. Give each argument of the table above.
+- **Example:**
+
+```perl
+printf "%.10g\n", binomial(5, 2);
+```
+
+```text
+10
+```
+
+- **Method:** The relation C(n, k) = 1 / ((n + 1) B(n - k + 1, k + 1)).
+
+### `ln_binomial`
+
+- **In plain words:** Gives the natural logarithm of the binomial coefficient. Use it when the coefficient is too big to store.
+
+- **Call:** `my $result = ln_binomial($n, $k);`, after `use Math::RiceMath::Special qw(ln_binomial);`. Call `ln_binomial_f32($n, $k)` for `f32`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | number | no unit | The number of items | It must be finite and greater than -1. |
+| `k` | number | no unit | The number chosen | It must be finite and greater than -1, and n - k must be greater than -1. |
+
+- **Result:** One number. It has no unit. The value of ln C(n, k). It is exactly 0 at the ends.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: `n` or `k` is not finite or is out of range. Give a finite input inside the limits above.
+  - `Math::RiceMath::Special::Error::NoValue`: The result is not finite. Use an input where the result exists: not at a pole, and not so large that the result overflows.
+  - `Math::RiceMath::Special::Error::InvalidInput`: The call has the wrong number of arguments. Give each argument of the table above.
+- **Example:**
+
+```perl
+printf "%.10g\n", ln_binomial(50, 25);
+```
+
+```text
+32.47055651
+```
+
+- **Method:** The relation ln C(n, k) = -ln(n + 1) - ln B(n - k + 1, k + 1).
+
+### `ln_pochhammer`
+
+- **In plain words:** Gives the natural logarithm of the rising factorial (x)_n. Use it when (x)_n is too big to store.
+
+- **Call:** `my $result = ln_pochhammer($x, $n);`, after `use Math::RiceMath::Special qw(ln_pochhammer);`. Call `ln_pochhammer_f32($x, $n)` for `f32`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number | no unit | The start | It must be finite and greater than 0. |
+| `n` | number | no unit | The number of steps | It must be finite and not negative. It need not be whole. |
+
+- **Result:** One number. It has no unit. The value of ln Gamma(x + n) - ln Gamma(x). It is 0 for `n` = 0.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: `x` or `n` is not valid. Give a finite input inside the limits above.
+  - `Math::RiceMath::Special::Error::NoValue`: The result is not finite. Use an input where the result exists: not at a pole, and not so large that the result overflows.
+  - `Math::RiceMath::Special::Error::InvalidInput`: The call has the wrong number of arguments. Give each argument of the table above.
+- **Example:**
+
+```perl
+printf "%.10g\n", ln_pochhammer(3, 4);
+```
+
+```text
+5.886104031
+```
+
+- **Method:** The difference of two log-gamma values.
+
+### `beta_inc`
+
+- **In plain words:** Gives the chance that a beta-distributed random value is at most `x`. Use it for rates and fractions, and for the t, F and binomial tests.
+
+- **Call:** `my $result = beta_inc($a, $b, $x);`, after `use Math::RiceMath::Special qw(beta_inc);`. Call `beta_inc_f32($a, $b, $x)` for `f32`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | number | no unit | Shape | It must be finite and greater than 0. |
+| `b` | number | no unit | Shape | It must be finite and greater than 0. |
+| `x` | number | no unit | Upper limit | It must be finite and from 0 to 1. |
+
+- **Result:** One number. It has no unit. A value from 0 to 1 (the regularized incomplete beta function). It is 0 at `x = 0` and 1 at `x = 1`.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: `a`, `b` or `x` is not valid. Give a finite input inside the limits above.
+  - `Math::RiceMath::Special::Error::NoConvergence`: The continued fraction does not converge. Try a less extreme input. If the input is valid, report the case on the issues page.
+  - `Math::RiceMath::Special::Error::NoValue`: The result is not finite. Use an input where the result exists: not at a pole, and not so large that the result overflows.
+  - `Math::RiceMath::Special::Error::InvalidInput`: The call has the wrong number of arguments. Give each argument of the table above.
+- **Example:**
+
+```perl
+printf "%.10g\n", beta_inc(2, 3, 0.4);
+```
+
+```text
+0.5248
+```
+
+- **Method:** A continued fraction, with a swap of the two shapes when `x` is large.
+
+### `beta_inc_c`
+
+- **In plain words:** Gives the upper tail of the beta distribution: the chance that a beta-distributed value is above `x`. It keeps small tails exact.
+
+- **Call:** `my $result = beta_inc_c($a, $b, $x);`, after `use Math::RiceMath::Special qw(beta_inc_c);`. Call `beta_inc_c_f32($a, $b, $x)` for `f32`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | number | no unit | Shape | It must be finite and greater than 0. |
+| `b` | number | no unit | Shape | It must be finite and greater than 0. |
+| `x` | number | no unit | Limit | It must be finite and from 0 to 1. |
+
+- **Result:** One number. It has no unit. A value from 0 to 1: 1 - beta_inc(a, b, x).
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: `a`, `b` or `x` is not valid. Give a finite input inside the limits above.
+  - `Math::RiceMath::Special::Error::NoConvergence`: The continued fraction does not converge. Try a less extreme input. If the input is valid, report the case on the issues page.
+  - `Math::RiceMath::Special::Error::NoValue`: The result is not finite. Use an input where the result exists: not at a pole, and not so large that the result overflows.
+  - `Math::RiceMath::Special::Error::InvalidInput`: The call has the wrong number of arguments. Give each argument of the table above.
+- **Example:**
+
+```perl
+printf "%.10g\n", beta_inc_c(2, 3, 0.4);
+```
+
+```text
+0.4752
+```
+
+- **Method:** The same continued fraction as `beta_inc`, taken on the upper side.
+
+### `student_t_cdf`
+
+- **In plain words:** Gives the chance that a Student t random value is at most `t`. Use it for t-tests.
+
+- **Call:** `my $result = student_t_cdf($df, $t);`, after `use Math::RiceMath::Special qw(student_t_cdf);`. Call `student_t_cdf_f32($df, $t)` for `f32`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `df` | number | no unit | Degrees of freedom | It must be finite and greater than 0. |
+| `t` | number | no unit | The limit | It must be finite. |
+
+- **Result:** One number. It has no unit. A value from 0 to 1.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: `df` or `t` is not valid. Give a finite input inside the limits above.
+  - `Math::RiceMath::Special::Error::NoConvergence`: The beta function does not converge. Try a less extreme input. If the input is valid, report the case on the issues page.
+  - `Math::RiceMath::Special::Error::NoValue`: The result is not finite. Use an input where the result exists: not at a pole, and not so large that the result overflows.
+  - `Math::RiceMath::Special::Error::InvalidInput`: The call has the wrong number of arguments. Give each argument of the table above.
+- **Example:**
+
+```perl
+printf "%.10g\n", student_t_cdf(10, 2.228);
+```
+
+```text
+0.9749941141
+```
+
+- **Method:** The incomplete beta function I(df / (df + t^2); df / 2, 1/2), on the smaller tail.
+
+### `f_cdf`
+
+- **In plain words:** Gives the chance that an F random value is at most `x`. Use it for F-tests (analysis of variance).
+
+- **Call:** `my $result = f_cdf($d1, $d2, $x);`, after `use Math::RiceMath::Special qw(f_cdf);`. Call `f_cdf_f32($d1, $d2, $x)` for `f32`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `d1` | number | no unit | Degrees of freedom of the numerator | It must be finite and greater than 0. |
+| `d2` | number | no unit | Degrees of freedom of the denominator | It must be finite and greater than 0. |
+| `x` | number | no unit | The limit | It must be finite and not negative. |
+
+- **Result:** One number. It has no unit. A value from 0 to 1.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: `d1`, `d2` or `x` is not valid. Give a finite input inside the limits above.
+  - `Math::RiceMath::Special::Error::NoConvergence`: The beta function does not converge. Try a less extreme input. If the input is valid, report the case on the issues page.
+  - `Math::RiceMath::Special::Error::NoValue`: The result is not finite. Use an input where the result exists: not at a pole, and not so large that the result overflows.
+  - `Math::RiceMath::Special::Error::InvalidInput`: The call has the wrong number of arguments. Give each argument of the table above.
+- **Example:**
+
+```perl
+printf "%.10g\n", f_cdf(3, 10, 3.71);
+```
+
+```text
+0.9500574946
+```
+
+- **Method:** The incomplete beta function I(d1 x / (d2 + d1 x); d1 / 2, d2 / 2).
+
+### `f_sf`
+
+- **In plain words:** Gives the chance that an F random value is above `x`. It is the p-value of an F-test and it keeps small tails exact.
+
+- **Call:** `my $result = f_sf($d1, $d2, $x);`, after `use Math::RiceMath::Special qw(f_sf);`. Call `f_sf_f32($d1, $d2, $x)` for `f32`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `d1` | number | no unit | Degrees of freedom of the numerator | It must be finite and greater than 0. |
+| `d2` | number | no unit | Degrees of freedom of the denominator | It must be finite and greater than 0. |
+| `x` | number | no unit | The limit | It must be finite and not negative. |
+
+- **Result:** One number. It has no unit. A value from 0 to 1: 1 - f_cdf(d1, d2, x).
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: `d1`, `d2` or `x` is not valid. Give a finite input inside the limits above.
+  - `Math::RiceMath::Special::Error::NoConvergence`: The beta function does not converge. Try a less extreme input. If the input is valid, report the case on the issues page.
+  - `Math::RiceMath::Special::Error::NoValue`: The result is not finite. Use an input where the result exists: not at a pole, and not so large that the result overflows.
+  - `Math::RiceMath::Special::Error::InvalidInput`: The call has the wrong number of arguments. Give each argument of the table above.
+- **Example:**
+
+```perl
+printf "%.10g\n", f_sf(3, 10, 3.71);
+```
+
+```text
+0.04994250539
+```
+
+- **Method:** The upper tail of the incomplete beta function.
+
+### `binomial_cdf`
+
+- **In plain words:** Gives the chance of at most `k` successes in `n` tries, when each try succeeds with chance `p`.
+
+- **Call:** `my $result = binomial_cdf($k, $n, $p);`, after `use Math::RiceMath::Special qw(binomial_cdf);`. Call `binomial_cdf_f32($k, $n, $p)` for `f32`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `k` | number | no unit | The number of successes | It must be a finite whole number. |
+| `n` | number | no unit | The number of tries | It must be a finite whole number, not negative. |
+| `p` | number | no unit | The chance of one success | It must be from 0 to 1. |
+
+- **Result:** One number. It has no unit. A value from 0 to 1. It is 0 below the support and 1 at or above `n`.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: `k`, `n` or `p` is not valid. Give a finite input inside the limits above.
+  - `Math::RiceMath::Special::Error::NoConvergence`: The beta function does not converge. Try a less extreme input. If the input is valid, report the case on the issues page.
+  - `Math::RiceMath::Special::Error::NoValue`: The result is not finite. Use an input where the result exists: not at a pole, and not so large that the result overflows.
+  - `Math::RiceMath::Special::Error::InvalidInput`: The call has the wrong number of arguments. Give each argument of the table above.
+- **Example:**
+
+```perl
+printf "%.10g\n", binomial_cdf(3, 10, 0.5);
+```
+
+```text
+0.171875
+```
+
+- **Method:** The relation P(X <= k) = 1 - I(p; k + 1, n - k) with the incomplete beta function.
+
+### `expint_en`
+
+- **In plain words:** Gives the exponential integral E_n(x): the integral from 1 to infinity of exp(-x t) / t^n. It appears in heat flow and radiation transport.
+
+- **Call:** `my $result = expint_en($n, $x);`, after `use Math::RiceMath::Special qw(expint_en);`. Call `expint_en_f32($n, $x)` for `f32`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | unsigned integer | no unit | The order | a whole number, the order, a whole number from 0 to 1000. It has no unit. |
+| `x` | number | no unit | The argument | It must be finite and not negative. |
+
+- **Result:** One number. It has no unit. The value of E_n(x).
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: `n` is more than 1000, or `x` is not finite or is negative. Give a finite input inside the limits above.
+  - `Math::RiceMath::Special::Error::NoValue`: The value has a pole, or the result overflows. Use an input where the result exists: not at a pole, and not so large that the result overflows.
+  - `Math::RiceMath::Special::Error::NoConvergence`: The iteration does not converge. Try a less extreme input. If the input is valid, report the case on the issues page.
+  - `Math::RiceMath::Special::Error::InvalidInput`: The call has the wrong number of arguments. Give each argument of the table above.
+- **Example:**
+
+```perl
+printf "%.10g\n", expint_en(2, 1.5);
+```
+
+```text
+0.07310078654
+```
+
+- **Method:** A series for small `x` and a continued fraction for large `x`.
+
+### `expint_e1`
+
+- **In plain words:** Gives the exponential integral E_1(x): the integral from `x` to infinity of exp(-t) / t.
+
+- **Call:** `my $result = expint_e1($x);`, after `use Math::RiceMath::Special qw(expint_e1);`. Call `expint_e1_f32($x)` for `f32`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number | no unit | The argument | It must be finite and not negative. |
+
+- **Result:** One number. It has no unit. The value of E_1(x). It is the same as `expint_en` with `n` = 1.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: `x` is not finite or is negative. Give a finite input inside the limits above.
+  - `Math::RiceMath::Special::Error::NoValue`: `x` is 0 (a pole) or the result overflows. Use an input where the result exists: not at a pole, and not so large that the result overflows.
+  - `Math::RiceMath::Special::Error::NoConvergence`: The iteration does not converge. Try a less extreme input. If the input is valid, report the case on the issues page.
+  - `Math::RiceMath::Special::Error::InvalidInput`: The call has the wrong number of arguments. Give each argument of the table above.
+- **Example:**
+
+```perl
+printf "%.10g\n", expint_e1(1);
+```
+
+```text
+0.2193839344
+```
+
+- **Method:** The method of `expint_en` with `n` = 1.
+
+### `gamma_p`
+
+- **In plain words:** Gives the chance that a gamma-distributed random value is at most `x`. Use it for waiting times and for the chi-squared test.
+
+- **Call:** `my $result = gamma_p($a, $x);`, after `use Math::RiceMath::Special qw(gamma_p);`. Call `gamma_p_f32($a, $x)` for `f32`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | number | no unit | Shape | It must be finite and greater than 0. |
+| `x` | number | no unit | Upper limit | It must be finite and at least 0. |
+
+- **Result:** One number. It has no unit. A value from 0 to 1 (the regularized lower incomplete gamma function).
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: `a` is not finite or not above 0. Give a finite input inside the limits above.
+  - `Math::RiceMath::Special::Error::InvalidInput`: `x` is not finite or is negative. Give a finite input inside the limits above.
+  - `Math::RiceMath::Special::Error::NoConvergence`: A series or fraction does not converge. Try a less extreme input. If the input is valid, report the case on the issues page.
+  - `Math::RiceMath::Special::Error::NoValue`: The tail is not finite. Use an input where the result exists: not at a pole, and not so large that the result overflows.
+  - `Math::RiceMath::Special::Error::InvalidInput`: The call has the wrong number of arguments. Give each argument of the table above.
+- **Example:**
+
+```perl
+printf "%.10g\n", gamma_p(2, 1.5);
+```
+
+```text
+0.4421745996
+```
+
+- **Method:** A power series for small `x` and a continued fraction for large `x`.
+
+### `gamma_q`
+
+- **In plain words:** Gives the chance that a gamma-distributed random value is more than `x`. Use it when you need the small upper tail with full accuracy, for example a p-value.
+
+- **Call:** `my $result = gamma_q($a, $x);`, after `use Math::RiceMath::Special qw(gamma_q);`. Call `gamma_q_f32($a, $x)` for `f32`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | number | no unit | Shape | It must be finite and greater than 0. |
+| `x` | number | no unit | Lower limit | It must be finite and at least 0. |
+
+- **Result:** One number. It has no unit. A value from 0 to 1. It is `1 - gamma_p(a, x)`.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: `a` is not finite or not above 0. Give a finite input inside the limits above.
+  - `Math::RiceMath::Special::Error::InvalidInput`: `x` is not finite or is negative. Give a finite input inside the limits above.
+  - `Math::RiceMath::Special::Error::NoConvergence`: A series or fraction does not converge. Try a less extreme input. If the input is valid, report the case on the issues page.
+  - `Math::RiceMath::Special::Error::NoValue`: The tail is not finite. Use an input where the result exists: not at a pole, and not so large that the result overflows.
+  - `Math::RiceMath::Special::Error::InvalidInput`: The call has the wrong number of arguments. Give each argument of the table above.
+- **Example:**
+
+```perl
+printf "%.10g\n", gamma_q(2, 1.5);
+```
+
+```text
+0.5578254004
+```
+
+- **Method:** A power series for small `x` and a continued fraction for large `x`.
+
+### `digamma`
+
+- **In plain words:** Gives the rate of change of ln(gamma) at a point. Use it in statistics, for example to fit a gamma or beta distribution.
+
+- **Call:** `my $result = digamma($x);`, after `use Math::RiceMath::Special qw(digamma);`. Call `digamma_f32($x)` for `f32`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number | no unit | A real number | It must be finite. |
+
+- **Result:** One number. It has no unit. The value of digamma at `x`.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: `x` is not finite. Give a finite input inside the limits above.
+  - `Math::RiceMath::Special::Error::NoValue`: `x` is 0 or a negative whole number. Use an input where the result exists: not at a pole, and not so large that the result overflows.
+  - `Math::RiceMath::Special::Error::InvalidInput`: The call has the wrong number of arguments. Give each argument of the table above.
+- **Example:**
+
+```perl
+printf "%.10g\n", digamma(1);
+```
+
+```text
+-0.5772156649
+```
+
+- **Method:** A recurrence moves `x` up to 10 or more, then an asymptotic series gives the value; a reflection formula handles negative `x`.
+
+### `trigamma`
+
+- **In plain words:** Gives the rate of change of digamma at a point. Use it when you need the variance of an estimate in a gamma or beta model.
+
+- **Call:** `my $result = trigamma($x);`, after `use Math::RiceMath::Special qw(trigamma);`. Call `trigamma_f32($x)` for `f32`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number | no unit | A real number | It must be finite. |
+
+- **Result:** One number. It has no unit. The value of trigamma at `x`. It is positive for `x > 0`.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: `x` is not finite. Give a finite input inside the limits above.
+  - `Math::RiceMath::Special::Error::NoValue`: `x` is 0 or a negative whole number. Use an input where the result exists: not at a pole, and not so large that the result overflows.
+  - `Math::RiceMath::Special::Error::InvalidInput`: The call has the wrong number of arguments. Give each argument of the table above.
+- **Example:**
+
+```perl
+printf "%.10g\n", trigamma(1);
+```
+
+```text
+1.644934067
+```
+
+- **Method:** A recurrence moves `x` up to 10 or more, then an asymptotic series gives the value; a reflection formula handles negative `x`.
+
+### `polygamma`
+
+- **In plain words:** Gives the derivative of digamma of order `n`. Order 0 is digamma and order 1 is trigamma.
+
+- **Call:** `my $result = polygamma($n, $x);`, after `use Math::RiceMath::Special qw(polygamma);`. Call `polygamma_f32($n, $x)` for `f32`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | unsigned integer | no unit | The order | a whole number, the order, a whole number from 0 to 64. It has no unit. |
+| `x` | number | no unit | The argument | It must be finite. For `n` above 1 it must be greater than 0. |
+
+- **Result:** One number. It has no unit. The value of the `n`-th derivative of digamma at `x`.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: `n` is more than 64, or `x` is not valid. Give a finite input inside the limits above.
+  - `Math::RiceMath::Special::Error::NoValue`: `x` is a pole, or the result overflows. Use an input where the result exists: not at a pole, and not so large that the result overflows.
+  - `Math::RiceMath::Special::Error::InvalidInput`: The call has the wrong number of arguments. Give each argument of the table above.
+- **Example:**
+
+```perl
+printf "%.10g\n", polygamma(2, 1.5);
+```
+
+```text
+-0.8287966442
+```
+
+- **Method:** A recurrence and an asymptotic series.
+
+### `hurwitz_zeta`
+
+- **In plain words:** Gives the Hurwitz zeta function: the sum of (q + k) to the power -s, for k = 0, 1, 2 and so on.
+
+- **Call:** `my $result = hurwitz_zeta($s, $q);`, after `use Math::RiceMath::Special qw(hurwitz_zeta);`. Call `hurwitz_zeta_f32($s, $q)` for `f32`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `s` | number | no unit | The exponent | It must be finite and greater than 1. |
+| `q` | number | no unit | The offset | It must be finite and greater than 0. |
+
+- **Result:** One number. It has no unit. The value of the sum.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: `s` or `q` is not valid. Give a finite input inside the limits above.
+  - `Math::RiceMath::Special::Error::NoValue`: The result overflows. Use an input where the result exists: not at a pole, and not so large that the result overflows.
+  - `Math::RiceMath::Special::Error::InvalidInput`: The call has the wrong number of arguments. Give each argument of the table above.
+- **Example:**
+
+```perl
+printf "%.10g\n", hurwitz_zeta(2, 1.5);
+```
+
+```text
+0.9348022005
+```
+
+- **Method:** The Euler-Maclaurin summation.
+
+### `zeta`
+
+- **In plain words:** Gives the Riemann zeta function: the sum of k to the power -s for k = 1, 2, 3 and so on, continued to all real `s`.
+
+- **Call:** `my $result = zeta($s);`, after `use Math::RiceMath::Special qw(zeta);`. Call `zeta_f32($s)` for `f32`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `s` | number | no unit | The exponent | It must be finite and not equal to 1. |
+
+- **Result:** One number. It has no unit. The value of zeta at `s`.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: `s` is not finite. Give a finite input inside the limits above.
+  - `Math::RiceMath::Special::Error::NoValue`: `s` is 1 (a pole) or the result overflows. Use an input where the result exists: not at a pole, and not so large that the result overflows.
+  - `Math::RiceMath::Special::Error::InvalidInput`: The call has the wrong number of arguments. Give each argument of the table above.
+- **Example:**
+
+```perl
+printf "%.10g\n", zeta(2);
+```
+
+```text
+1.644934067
+```
+
+- **Method:** A direct sum, the Euler-Maclaurin summation, and a reflection formula for negative `s`.
+
+### `zetac`
+
+- **In plain words:** Gives zeta(s) - 1. It keeps small values exact for large `s`.
+
+- **Call:** `my $result = zetac($s);`, after `use Math::RiceMath::Special qw(zetac);`. Call `zetac_f32($s)` for `f32`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `s` | number | no unit | The exponent | It must be finite and not equal to 1. |
+
+- **Result:** One number. It has no unit. The value of zeta(s) - 1.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: `s` is not finite. Give a finite input inside the limits above.
+  - `Math::RiceMath::Special::Error::NoValue`: `s` is 1 (a pole) or the result overflows. Use an input where the result exists: not at a pole, and not so large that the result overflows.
+  - `Math::RiceMath::Special::Error::InvalidInput`: The call has the wrong number of arguments. Give each argument of the table above.
+- **Example:**
+
+```perl
+printf "%.10g\n", zetac(2);
+```
+
+```text
+0.6449340668
+```
+
+- **Method:** The method of `zeta`, with the 1 left out.
+
+### `dilog`
+
+- **In plain words:** Gives the dilogarithm Li_2(x): the integral of -ln(1 - t) / t from 0 to `x`.
+
+- **Call:** `my $result = dilog($x);`, after `use Math::RiceMath::Special qw(dilog);`. Call `dilog_f32($x)` for `f32`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number | no unit | The argument | It must be finite and not greater than 1. |
+
+- **Result:** One number. It has no unit. The value of Li_2(x).
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: `x` is not finite or is greater than 1. Give a finite input inside the limits above.
+  - `Math::RiceMath::Special::Error::NoValue`: The result overflows. Use an input where the result exists: not at a pole, and not so large that the result overflows.
+  - `Math::RiceMath::Special::Error::InvalidInput`: The call has the wrong number of arguments. Give each argument of the table above.
+- **Example:**
+
+```perl
+printf "%.10g\n", dilog(0.5);
+```
+
+```text
+0.5822405265
+```
+
+- **Method:** A series with inversion and reflection formulas.
+
+### `dirichlet_eta`
+
+- **In plain words:** Gives the Dirichlet eta function: the alternating sum of k to the power -s. It equals (1 - 2^(1 - s)) zeta(s).
+
+- **Call:** `my $result = dirichlet_eta($s);`, after `use Math::RiceMath::Special qw(dirichlet_eta);`. Call `dirichlet_eta_f32($s)` for `f32`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `s` | number | no unit | The exponent | It must be finite. |
+
+- **Result:** One number. It has no unit. The value of eta at `s`. At `s` = 1 it is ln(2).
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: `s` is not finite. Give a finite input inside the limits above.
+  - `Math::RiceMath::Special::Error::NoValue`: The factor or the result overflows. Use an input where the result exists: not at a pole, and not so large that the result overflows.
+  - `Math::RiceMath::Special::Error::InvalidInput`: The call has the wrong number of arguments. Give each argument of the table above.
+- **Example:**
+
+```perl
+printf "%.10g\n", dirichlet_eta(2);
+```
+
+```text
+0.8224670334
+```
+
+- **Method:** The relation eta(s) = (1 - 2^(1 - s)) zeta(s).
+
+## Errors
+
+A failed call throws an object. Its class is a subclass of `Math::RiceMath::Special::Error`:
+
+- `InvalidInput`: an input is not finite or is out of range, or the argument count is wrong.
+- `NoValue`: a pole or an overflow.
+- `NoConvergence`: an iteration reached its limit.
+- `NullPointer`, `Panic` and `UnknownError`: a failure at the C boundary.
+- `LibraryNotFound`: the shared library cannot be loaded.
+
+The object has the methods `status`, `kind`, `kind_name`, `field`, `reason` and `position`, and the numeric fields that the C library marked present (`expected`, `found`, `index`, `expected_value`, `found_value`). A field that is not set is `undef`. In string context the object gives its message.
+
+Catch it with `eval`, and test the class with `->isa`:
+
+```perl
+my $ok = eval { erf_inv(2); 1 };
+if ( !$ok && ref $@ && $@->isa('Math::RiceMath::Special::Error::InvalidInput') ) {
+    print 'bad input: ', $@->field, "\n";
+}
+```
+
+## Number types
+
+- Each argument is a Perl number. The `f64` form reads it as a double-precision number.
+- The `f32` form works in single precision (about 7 digits).
+- The order `n` of `expint_en` and `polygamma` is an unsigned integer.
+- All inputs and results have no unit. All logarithms are natural logarithms.
+
+## Accuracy
+
+The module has no numerical code of its own. It calls the Rust library, so each result has the same bits as the Rust result. The Rust results were compared with high-precision reference values. The largest error of each function is in the [validation report](https://github.com/ricemath/ricemath-special/blob/main/docs/validation-report.json). The tests of the module replay the reference rows through the module and compare every result.
+
+## Release notes
+
+Newest first. Only changes that a Perl user can see are here.
+
+- **Unreleased:** plain-language descriptions for the library and for each function, in this page.
+- **0.1.1 (2026-12-08):** the C library that the module calls has every function in `f64` and `f32`, with error details. The module is not in CPAN.
+
+See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-special/blob/main/CHANGELOG.md).
+
+## Help
+
+Report a problem or ask a question on the [issues page](https://github.com/ricemath/ricemath-special/issues).
+
+## Technical notes
+
+### Status
+
+Parts 1 to 5 are done: the module, errors, fixture replay, and this document with a checked example.
+The dist is not on CPAN and is not published. It builds with `make dist` only.
+
+### Why this route
+
+The module uses FFI::Platypus over the Rust C library. It has no numerical code of its own, so every
+result has the same bits as the Rust core. Users need a built shared library but no C compiler when
+that library is supplied.
+
+The domain of each function is also in [c-api.md](https://github.com/ricemath/ricemath-special/blob/main/docs/c-api.md).
+
+## Lint and tests
+
+The gate runs these steps on `perl/`: `perl -c` on every file, `podchecker` on every module,
+`perlcritic` at severity 3 with `perl/.perlcriticrc`, `perltidy` with `perl/.perltidyrc` (no change
+allowed), and `prove -r perl/t`. A lint exception needs a named policy and a reason:
+
+```perl
+## no critic (Policy::Name) -- reason
+```
+
+`perl/t/20-docs.t` runs the example and compares its output with this document.
+`perl/t/21-dist.t` builds the dist in a temporary copy with `perl Makefile.PL`, `make distcheck` and
+`make dist`.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-special/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-special/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
