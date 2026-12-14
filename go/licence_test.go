@@ -8,7 +8,7 @@ import (
 
 var licenseNames = []string{"LICENSE-MIT", "LICENSE-APACHE", "NOTICE"}
 
-// TestLicenceFilesPresent checks that the module folder holds each licence file and that it is not empty.
+// TestLicenceFilesPresent checks that the module folder holds each license file and that it is not empty.
 func TestLicenceFilesPresent(t *testing.T) {
 	for _, name := range licenseNames {
 		data, err := os.ReadFile(name) //nolint:gosec // Names come only from the fixed list above.

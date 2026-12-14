@@ -168,7 +168,7 @@ func TestReadmeFunctionExamplesReplay(t *testing.T) {
 			in[i] = readmeArgument(t, arg, fn.Type().In(i))
 		}
 		out := fn.Call(in)
-		if err, _ := out[1].Interface().(error); err != nil {
+		if err, isErr := out[1].Interface().(error); isErr && err != nil {
 			t.Errorf("README.md: %q returned %v", match[1], err)
 		}
 		if got := fmt.Sprintf("%.10g\n", out[0].Interface()); got != match[2] {
