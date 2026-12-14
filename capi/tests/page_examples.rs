@@ -2,7 +2,7 @@
 //! text block after it. Function examples are snippets that run inside `main`; the quick-start
 //! programs are complete files.
 
-use std::fmt::Write as _;
+use core::fmt::Write as _;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
