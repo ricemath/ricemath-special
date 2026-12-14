@@ -1996,3 +1996,91 @@ All checks passed!
 0 issues.
 
 == Go: tests with the race detector, benchmarks once
+ok  	ricemath.com/special	4.745s
+ok  	ricemath.com/special/cgo	3.802s
+?   	ricemath.com/special/internal/fixture	[no test files]
+PASS
+ok  	ricemath.com/special	0.020s
+goos: linux
+goarch: amd64
+pkg: ricemath.com/special/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkErfGo-88         	       1	      5041 ns/op
+BenchmarkErfCgo-88        	       1	     32330 ns/op
+BenchmarkDigammaGo-88     	       1	      5073 ns/op
+BenchmarkDigammaCgo-88    	       1	     24152 ns/op
+PASS
+ok  	ricemath.com/special/cgo	0.115s
+?   	ricemath.com/special/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Go: the module alone (a copy of go/ outside the repository)
+ok  	ricemath.com/special	0.632s
+?   	ricemath.com/special/cgo	[no test files]
+?   	ricemath.com/special/internal/fixture	[no test files]
+
+== Perl: perl -c and podchecker (perl/)
+perl/Makefile.PL syntax OK
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/Special/Error.pm syntax OK
+perl/lib/Math/RiceMath/Special/FFI.pm syntax OK
+perl/lib/Math/RiceMath/Special.pm syntax OK
+perl/t/21-dist.t syntax OK
+perl/t/01-smoke.t syntax OK
+perl/t/lib/Replay.pm syntax OK
+perl/t/10-replay.t syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/02-part2.t syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/03-part3.t syntax OK
+perl/lib/Math/RiceMath/Special/Error.pm pod syntax OK.
+perl/lib/Math/RiceMath/Special/FFI.pm pod syntax OK.
+perl/lib/Math/RiceMath/Special.pm pod syntax OK.
+perl/t/lib/Replay.pm pod syntax OK.
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+
+== Perl: perltidy -st shows no change
+--- perl/t/00-dist.t	2026-12-14 17:27:37.088038226 -0600
++++ -	2026-12-14 17:35:42.700843580 -0600
+@@ -55,25 +55,25 @@
+ if ( !-f $workflow_path ) {
+     skip_all('repository workflow checks require a repository checkout');
+ }
+-my $workflow = read_file($workflow_path);
++my $workflow       = read_file($workflow_path);
+ my @workflow_lines = split /\n/xms, $workflow;
+-my $workflow_has = sub {
++my $workflow_has   = sub {
+     my ($pattern) = @_;
+-    return scalar grep { scalar($_ =~ $pattern) } @workflow_lines;
++    return scalar grep { scalar( $_ =~ $pattern ) } @workflow_lines;
+ };
+-ok( $workflow_has->(qr/^on:/xms), 'workflow declares triggers' );
+-ok( $workflow_has->(qr/'v\*'/xms), 'workflow accepts v tags' );
+-ok( $workflow_has->(qr/'perl-v\*'/xms), 'workflow accepts perl-v tags' );
++ok( $workflow_has->(qr/^on:/xms),                   'workflow declares triggers' );
++ok( $workflow_has->(qr/'v\*'/xms),                  'workflow accepts v tags' );
++ok( $workflow_has->(qr/'perl-v\*'/xms),             'workflow accepts perl-v tags' );
+ ok( $workflow_has->(qr/^\s+workflow_dispatch:/xms), 'workflow accepts manual dispatch' );
+-ok( $workflow_has->(qr{environment:\s+cpan}xms), 'publish job uses cpan environment' );
+-ok( $workflow_has->(qr{event_name.*push}xms), 'publish job condition requires a push event' );
+-ok( $workflow_has->(qr{fastapi[.]metacpan[.]org}xms), 'workflow checks MetaCPAN' );
+-ok( $workflow_has->(qr{Math-RiceMath-Special-}xms), 'workflow checks the release name' );
+-ok( $workflow_has->(qr{refs/tags}xms), 'publish requires a tag push' );
++ok( $workflow_has->(qr{environment:\s+cpan}xms),    'publish job uses cpan environment' );
++ok( $workflow_has->(qr{event_name.*push}xms),       'publish job condition requires a push event' );
++ok( $workflow_has->(qr{fastapi[.]metacpan[.]org}xms),   'workflow checks MetaCPAN' );
++ok( $workflow_has->(qr{Math-RiceMath-Special-}xms),     'workflow checks the release name' );
++ok( $workflow_has->(qr{refs/tags}xms),                  'publish requires a tag push' );
+ ok( $workflow_has->(qr{startsWith[(]github[.]ref,}xms), 'publish requires a tag ref' );
+-ok( $workflow_has->(qr{refs/tags/v}xms), 'publish accepts v tags' );
+-ok( $workflow_has->(qr{refs/tags/perl-v}xms), 'publish accepts perl-v tags' );
+-ok( $workflow_has->(qr{cpan-upload}xms), 'workflow uploads with cpan-upload' );
++ok( $workflow_has->(qr{refs/tags/v}xms),                'publish accepts v tags' );
++ok( $workflow_has->(qr{refs/tags/perl-v}xms),           'publish accepts perl-v tags' );
++ok( $workflow_has->(qr{cpan-upload}xms),                'workflow uploads with cpan-upload' );
+ 
+ # Given Cargo metadata, when compared, then the Perl version matches the crate.
+ ok( version::is_strict($Math::RiceMath::Special::VERSION), 'strict CPAN version' );
