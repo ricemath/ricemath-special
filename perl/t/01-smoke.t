@@ -48,9 +48,10 @@ sub check_discovery {
     local $ENV{RICEMATH_SPECIAL_LIB} = "$tmp/missing";
     my $error = dies { $found->(); };
     isa_ok( $error, ['Math::RiceMath::Special::Error::LibraryNotFound'] );
+    my $archives = 'https://github.com/ricemath/ricemath-special/releases';
     like(
         "$error",
-        qr{RICEMATH_SPECIAL_LIB=.*missing.*\Q$name\E.*https://github[.]com/ricemath/ricemath-special/releases}xms,
+        qr/RICEMATH_SPECIAL_LIB=.*missing.*\Q$name\E.*\Q$archives\E/xms,
         'missing override names path, library, and archives'
     );
     local $ENV{RICEMATH_SPECIAL_LIB} = q{};

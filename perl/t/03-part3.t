@@ -1,6 +1,5 @@
 package main;
 ## no critic (Subroutines::ProtectPrivateSubs) -- Test the internal discovery without loading a native library.
-## no critic (ErrorHandling::RequireCarping) -- Preserve structured loader exception objects.
 use 5.020;
 use strict;
 use warnings;
@@ -10,11 +9,10 @@ use FindBin                 qw($Bin);
 use Math::RiceMath::Special ();
 
 # Given no installed library outside a checkout, skip the native comparisons.
-my $library_error = dies { Math::RiceMath::Special::_library_path(); };
-if ($library_error) {
-    die $library_error if $ENV{RICEMATH_SPECIAL_LIB} || -e "$Bin/../../.git";
-    skip_all("native library not installed: $library_error");
-}
+skip_all('native library not installed')
+    if !$ENV{RICEMATH_SPECIAL_LIB}
+    && !-e "$Bin/../../.git"
+    && dies { Math::RiceMath::Special::_library_path(); };
 
 # Given two direct Rust results per function, when Perl calls C, then both precisions keep the bits.
 # DATA was emitted by one run of the Rust core functions, without the C ABI.
