@@ -31,3 +31,4 @@ Python ctypes and wheel checks passed in the system-Git rerun. No changes were m
 - 2026-12-14T18:51:28Z launcher: no commit for 60 s; 1281 s elapsed. Files changed so far: .github/workflows/c-release.yml, capi/tests/c_release_workflow.rs, docs/c-api.md, docs/worker-notes/demand-5196eddad5e44d1eb55ee5de8eb6493a.md.
 The third run passed pyo3, Go lint, Go race tests, and cross builds. It reached standalone-module testing with system Git selected.
 System Git resolved the standalone Go archive failure. Standalone Go and all 867 Perl tests passed; MATLAB lint passed and Octave tests are running.
+Octave package tests continue without new output. The gate is still active; no source edits or gate changes were made.
