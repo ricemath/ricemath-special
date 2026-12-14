@@ -51,9 +51,9 @@ sub check_discovery {
     local $INC{'FFI/CheckLib.pm'}        = __FILE__;
     local *Alien::RiceMath::dynamic_libs = sub { return $paths[0]; };
     local *FFI::CheckLib::find_lib       = sub { return $paths[2]; };
-    is( Math::RiceMath::Special::_library_path( 'linux', $tmp ), $paths[0], 'override first' );
+    is( Math::RiceMath::Special::_library_path( 'linux', $tmp, [] ), $paths[0], 'override first' );
     local $ENV{RICEMATH_SPECIAL_LIB} = "$tmp/missing";
-    my $error = dies { Math::RiceMath::Special::_library_path( 'linux', $tmp ); };
+    my $error = dies { Math::RiceMath::Special::_library_path( 'linux', $tmp, [] ); };
     isa_ok( $error, ['Math::RiceMath::Special::Error::LibraryNotFound'] );
     like( "$error", qr/RICEMATH_SPECIAL_LIB=.*missing/xms, 'missing override is immediate' );
     like(
@@ -63,26 +63,27 @@ sub check_discovery {
     );
     like( "$error", qr/\Q$name\E/xms, 'diagnostic names platform library' );
     local $ENV{RICEMATH_SPECIAL_LIB} = q{};
-    is( Math::RiceMath::Special::_library_path( 'linux', $tmp ), $paths[0], 'Alien before share' );
+    is( Math::RiceMath::Special::_library_path( 'linux', $tmp, [] ),
+        $paths[0], 'Alien before share' );
     {
         local *Alien::RiceMath::dynamic_libs = sub { return "$tmp/absent"; };
-        is( Math::RiceMath::Special::_library_path( 'linux', $tmp ),
+        is( Math::RiceMath::Special::_library_path( 'linux', $tmp, [] ),
             $paths[1], 'share before CheckLib' );
         unlink $paths[1];
-        is( Math::RiceMath::Special::_library_path( 'linux', $tmp ),
+        is( Math::RiceMath::Special::_library_path( 'linux', $tmp, [] ),
             $paths[2], 'CheckLib before system scan' );
         local *FFI::CheckLib::find_lib = sub { die "optional helper failed\n"; };
-        is( Math::RiceMath::Special::_library_path( 'linux', $tmp ),
+        is( Math::RiceMath::Special::_library_path( 'linux', $tmp, [] ),
             $paths[2], 'core system scan tolerates optional failure' );
         local $ENV{LD_LIBRARY_PATH}   = q{};
         local $ENV{DYLD_LIBRARY_PATH} = $system;
-        is( Math::RiceMath::Special::_library_path( 'linux', $tmp ),
+        is( Math::RiceMath::Special::_library_path( 'linux', $tmp, [] ),
             $paths[2], 'DYLD_LIBRARY_PATH is scanned' );
         local $ENV{DYLD_LIBRARY_PATH} = q{};
-        is( Math::RiceMath::Special::_library_path( 'linux', $tmp ),
+        is( Math::RiceMath::Special::_library_path( 'linux', $tmp, [] ),
             $paths[3], 'repository release fallback' );
         unlink $paths[3];
-        $error = dies { Math::RiceMath::Special::_library_path( 'linux', $tmp ); };
+        $error = dies { Math::RiceMath::Special::_library_path( 'linux', $tmp, [] ); };
         isa_ok( $error, ['Math::RiceMath::Special::Error::LibraryNotFound'] );
         like(
             "$error",
@@ -97,7 +98,7 @@ sub check_discovery {
             close $handle;
             local $ENV{PATH}              = "$tmp/missing;$system";
             local $ENV{DYLD_LIBRARY_PATH} = $system;
-            is( Math::RiceMath::Special::_library_path( $platform, $tmp ),
+            is( Math::RiceMath::Special::_library_path( $platform, $tmp, [] ),
                 $path, "$platform core path scan" );
         }
     }

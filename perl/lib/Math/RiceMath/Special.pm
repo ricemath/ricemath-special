@@ -39,8 +39,9 @@ sub _in_directories {
 
 ## no critic (Subroutines::ProhibitUnusedPrivateSubroutines) -- The FFI loader calls this internal discovery entry point.
 sub _library_path {
-    my ( $platform, $root ) = @_;
+    my ( $platform, $root, $standard ) = @_;
     $platform //= $^O;
+    $standard //= [qw(/usr/local/lib /usr/lib /opt/homebrew/lib)];
     $root     //= File::Spec->rel2abs( File::Spec->catdir( dirname(__FILE__), qw(.. .. .. ..) ) );
     my @names    = _library_names($platform);
     my $override = $ENV{RICEMATH_SPECIAL_LIB};
@@ -68,7 +69,7 @@ sub _library_path {
     my @variables   = $platform eq 'MSWin32' ? ('PATH') : qw(LD_LIBRARY_PATH DYLD_LIBRARY_PATH);
     my $separator   = $platform eq 'MSWin32' ? qr/;/xms : qr/:/xms;
     my @directories = map { split $separator, $ENV{$_} // q{} } @variables;
-    $path = _in_directories( \@names, @directories, qw(/usr/local/lib /usr/lib /opt/homebrew/lib) );
+    $path = _in_directories( \@names, @directories, @{$standard} );
     return $path if defined $path;
 
     $path = _in_directories( \@names, File::Spec->catdir( $root, qw(target release) ) );
