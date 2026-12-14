@@ -17,3 +17,4 @@ The packaged wheel passed its 16 import and replay tests. The gate is checking t
 The separate pyo3 clippy check passed; its build and tests continue. Focused release tests and the archive scripts remain green, with no further implementation changes.
 The pyo3 package passed all 164 tests. The gate has moved to Go and its lint, replay, and race checks.
 The gate stopped at staticcheck because its default cache is read-only in this sandbox. Rerun the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE inside target/; this also checks the final four-test version through the full gate.
+The final gate rerun uses writable workspace caches. No repository configuration or gate checks were weakened.
