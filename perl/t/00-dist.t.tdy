@@ -63,8 +63,8 @@ ok( $workflow_has->(qr/^on:/xms),                   'workflow declares triggers'
 ok( $workflow_has->(qr/'v\*'/xms),                  'workflow accepts v tags' );
 ok( $workflow_has->(qr/'perl-v\*'/xms),             'workflow accepts perl-v tags' );
 ok( $workflow_has->(qr/^\s+workflow_dispatch:/xms), 'workflow accepts manual dispatch' );
-ok( $workflow_has->(qr{environment: cpan}xms),      'publish job uses cpan environment' );
-ok( $workflow_has->(qr{if: github[.]event_name == 'push'}xms),
+ok( $workflow_has->(qr{environment:\s+cpan}xms),    'publish job uses cpan environment' );
+ok( $workflow_has->(qr{if:.*github[.]event_name == 'push'}xms),
     'publish job condition requires push' );
 ok( $workflow_has->(qr{fastapi[.]metacpan[.]org}xms),      'workflow checks MetaCPAN' );
 ok( $workflow_has->(qr{Math-RiceMath-Special-}xms),        'workflow checks the release name' );
