@@ -4,9 +4,88 @@ use 5.020;
 use strict;
 use warnings;
 use Exporter qw(import);
+use File::Basename qw(dirname);
+use File::Spec;
 use Math::RiceMath::Special::FFI;
-our $VERSION = '0.1.1';
+our $VERSION = 'v0.1.1';
 our @EXPORT_OK;
+# Discovery is separate from loading so it needs no installed native library.
+sub _library_names {
+    my ($platform) = @_;
+    return qw(ricemath_special_capi.dll libricemath_special_capi.dll)
+        if $platform eq 'MSWin32';
+    return ('libricemath_special_capi.dylib') if $platform eq 'darwin';
+    return ('libricemath_special_capi.so');
+}
+
+sub _first_file {
+    for my $path (@_) {
+        return $path if defined $path && -f $path;
+    }
+    return;
+}
+
+sub _in_directories {
+    my ( $names, @directories ) = @_;
+    for my $directory (@directories) {
+        next if !defined $directory || ref $directory || $directory eq q{};
+        my $path = _first_file( map { File::Spec->catfile( $directory, $_ ) } @{$names} );
+        return $path if defined $path;
+    }
+    return;
+}
+
+sub _library_path {
+    my ( $platform, $root ) = @_;
+    $platform //= $^O;
+    $root //= File::Spec->rel2abs( File::Spec->catdir( dirname(__FILE__), qw(.. .. .. ..) ) );
+    my @names = _library_names($platform);
+    my $override = $ENV{RICEMATH_SPECIAL_LIB};
+    if ( defined $override && $override ne q{} ) {
+        return $override if -f $override;
+        _library_missing( $override, @names );
+    }
+
+    my @alien = eval { require Alien::RiceMath; Alien::RiceMath->dynamic_libs; };
+    my $path = _first_file(@alien);
+    return $path if defined $path;
+
+    $path = _in_directories(
+        \@names,
+        map { File::Spec->catdir( $_, qw(auto share dist Math-RiceMath-Special) ) }
+            grep { !ref $_ } @INC
+    );
+    return $path if defined $path;
+
+    my @checked = eval {
+        require FFI::CheckLib;
+        FFI::CheckLib::find_lib( lib => 'ricemath_special_capi' );
+    };
+    $path = _first_file(@checked);
+    return $path if defined $path;
+
+    my @variables = $platform eq 'MSWin32' ? ('PATH') : qw(LD_LIBRARY_PATH DYLD_LIBRARY_PATH);
+    my $separator = $platform eq 'MSWin32' ? qr/;/xms : qr/:/xms;
+    my @directories = map { split $separator, $ENV{$_} // q{} } @variables;
+    $path = _in_directories( \@names, @directories, qw(/usr/local/lib /usr/lib /opt/homebrew/lib) );
+    return $path if defined $path;
+
+    $path = _in_directories( \@names, File::Spec->catdir( $root, qw(target release) ) );
+    return $path if defined $path;
+    _library_missing( '(unset)', @names );
+    return;
+}
+
+sub _library_missing {
+    my ( $override, @names ) = @_;
+    Math::RiceMath::Special::Error::LibraryNotFound->throw(
+        message => "C library not found: RICEMATH_SPECIAL_LIB=$override; tried "
+            . join( ', ', @names )
+            . '; get prebuilt archives at https://github.com/ricemath/ricemath-special/releases'
+    );
+    return;
+}
+
 my @functions = (
     [ 'erf',                   'rm_special_erf',                   [qw(x)] ],
     [ 'erfc',                  'rm_special_erfc',                  [qw(x)] ],
@@ -96,7 +175,14 @@ Math::RiceMath::Special - Real special functions through the RiceMath C library
 =head1 DESCRIPTION
 
 Functions return scalars. C<_f32> uses float inputs and results. Each call owns
-its detail. Set C<RICEMATH_SPECIAL_LIB> or build the repository release library.
+its detail. Set C<RICEMATH_SPECIAL_LIB> to the shared library file.
+Discovery checks this override first, then optional Alien::RiceMath, installed
+C<auto/share/dist/Math-RiceMath-Special> directories, optional FFI::CheckLib,
+system library paths, and the repository C<target/release> directory.
+Linux uses C<.so>, macOS uses C<.dylib>, and Windows uses C<.dll>.
+An empty override permits discovery. A missing explicit override throws immediately.
+Get prebuilt C archives from
+L<https://github.com/ricemath/ricemath-special/releases>.
 Nothing is exported by default.
 
 =head1 FUNCTIONS

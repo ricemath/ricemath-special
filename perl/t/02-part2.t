@@ -8,6 +8,13 @@ use POSIX                   qw(HUGE_VAL);
 use FindBin                 qw($Bin);
 use Math::RiceMath::Special ();
 
+# Given no installed library outside a checkout, skip the native comparisons.
+my $library_error = dies { Math::RiceMath::Special::_library_path(); };
+if ($library_error) {
+    die $library_error if $ENV{RICEMATH_SPECIAL_LIB} || -e "$Bin/../../.git";
+    skip_all("native library not installed: $library_error");
+}
+
 # Given direct Rust core results, when bound through Perl, then both precisions keep the bits.
 # Expected bits below were written by one run of the Rust functions, without the C ABI.
 while ( my $line = <DATA> ) {
@@ -88,7 +95,7 @@ for my $name (@Math::RiceMath::Special::EXPORT_OK) {
 }
 
 # Given a fresh process, when loading a missing override or fallback, then lookup is observable.
-for my $missing ( 0, 1 ) {
+for my $missing ( -e "$Bin/../../.git" ? ( 0, 1 ) : (1) ) {
     local $ENV{RICEMATH_SPECIAL_LIB} = $missing ? "$Bin/missing-library" : undef;
     delete $ENV{RICEMATH_SPECIAL_LIB} if !$missing;
     open my $child, '-|', $^X, "-I$Bin/../lib", '-e',

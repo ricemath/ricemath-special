@@ -7,6 +7,13 @@ use Test2::V0;
 use FindBin                 qw($Bin);
 use Math::RiceMath::Special ();
 
+# Given no installed library outside a checkout, skip the native comparisons.
+my $library_error = dies { Math::RiceMath::Special::_library_path(); };
+if ($library_error) {
+    die $library_error if $ENV{RICEMATH_SPECIAL_LIB} || -e "$Bin/../../.git";
+    skip_all("native library not installed: $library_error");
+}
+
 # Given two direct Rust results per function, when Perl calls C, then both precisions keep the bits.
 # DATA was emitted by one run of the Rust core functions, without the C ABI.
 while ( my $line = <DATA> ) {

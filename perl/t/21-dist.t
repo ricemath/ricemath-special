@@ -15,6 +15,9 @@ my $make = $ENV{MAKE} // 'make';
 my $have = system("$make --version >/dev/null 2>&1") == 0;
 skip_all('make is missing') if !$have;
 
+skip_all('repository checkout required')
+    if !-e File::Spec->catfile( $Bin, '..', '..', '.git' );
+
 my $dist = File::Spec->catdir( $Bin, '..' );
 my $tmp  = tempdir( CLEANUP => 1 );
 my $copy = File::Spec->catdir( $tmp, 'perl' );
@@ -27,7 +30,7 @@ is( system( $^X,   'Makefile.PL' ) >> 8, 0, 'perl Makefile.PL' );
 is( system( $make, 'distcheck' ) >> 8,   0, 'make distcheck' );
 is( system( $make, 'dist' ) >> 8,        0, 'make dist' );
 my @tarballs = glob 'Math-RiceMath-Special-*.tar.gz';
-is( scalar @tarballs, 1, 'one tarball made' );
+is( \@tarballs, ['Math-RiceMath-Special-v0.1.1.tar.gz'], 'release tarball made' );
 chdir $start;
 
 done_testing;
