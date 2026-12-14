@@ -18,3 +18,4 @@ The separate pyo3 clippy check passed; its build and tests continue. Focused rel
 The pyo3 package passed all 164 tests. The gate has moved to Go and its lint, replay, and race checks.
 The gate stopped at staticcheck because its default cache is read-only in this sandbox. Rerun the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE inside target/; this also checks the final four-test version through the full gate.
 The final gate rerun uses writable workspace caches. No repository configuration or gate checks were weakened.
+- 2026-12-14T18:43:19Z launcher: no commit for 60 s; 792 s elapsed. Files changed so far: .github/workflows/c-release.yml, capi/tests/c_release_workflow.rs, docs/c-api.md, docs/worker-notes/demand-5196eddad5e44d1eb55ee5de8eb6493a.md.
