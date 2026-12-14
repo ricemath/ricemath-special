@@ -50,7 +50,7 @@ def _stub_functions() -> dict[str, list[str]]:
 
 
 def test_readme_examples_print_their_documented_output(tmp_path: Path) -> None:
-    """Given the readme, each python block runs and prints the text block after it, when there is one."""
+    """Given the readme, each python block runs and prints the text block after it."""
     blocks = _blocks(_README.read_text())
     pairs = 0
     for index, (language, code) in enumerate(blocks):
@@ -64,13 +64,14 @@ def test_readme_examples_print_their_documented_output(tmp_path: Path) -> None:
         if index + 1 < len(blocks) and blocks[index + 1][0] == "text":
             pairs += 1
             if output.getvalue() != blocks[index + 1][1]:
-                pytest.fail(f"example {index} output differs: {output.getvalue()!r} != {blocks[index + 1][1]!r}")
+                expected = blocks[index + 1][1]
+                pytest.fail(f"example {index} output differs: {output.getvalue()!r} != {expected!r}")
     if pairs < len(_stub_functions()) // 2 + 3:
         pytest.fail(f"too few examples with output: {pairs}")
 
 
 def test_readme_has_sections_absolute_links_and_no_work_text() -> None:
-    """Given the readme, it has the sections in order, absolute or in-page links and no forbidden text."""
+    """Given the readme, it has the sections in order, good links and no forbidden text."""
     text = _README.read_text()
     if not text.startswith("# pyrmathspecial\n"):
         pytest.fail("first line must be # pyrmathspecial")
@@ -79,7 +80,8 @@ def test_readme_has_sections_absolute_links_and_no_work_text() -> None:
     positions = [text.find(f"\n{section}\n") for section in _SECTIONS]
     if -1 in positions or positions != sorted(positions):
         pytest.fail(f"sections missing or out of order: {positions}")
-    anchors = {re.sub(r"[^\w -]", "", h.lower()).replace(" ", "-") for h in re.findall(r"^#+ (.*)$", text, re.MULTILINE)}
+    heads = re.findall(r"^#+ (.*)$", text, re.MULTILINE)
+    anchors = {re.sub(r"[^\w -]", "", h.lower()).replace(" ", "-") for h in heads}
     for link in re.findall(r"\]\(([^)]*)\)", text):
         if link.startswith("#"):
             if link[1:] not in anchors:
@@ -94,7 +96,8 @@ def test_readme_has_sections_absolute_links_and_no_work_text() -> None:
 def test_readme_has_one_complete_section_for_each_function() -> None:
     """Given the type stubs, each public function has a section with all fields and its f32 form."""
     text = _README.read_text()
-    functions = {name: args for name, args in _stub_functions().items() if not name.endswith("_f32")}
+    stubs = _stub_functions()
+    functions = {n: a for n, a in stubs.items() if not n.endswith("_f32")}
     for name, args in functions.items():
         match = re.search(rf"^### `{name}`\n(.*?)(?=^### |^## )", text, re.MULTILINE | re.DOTALL)
         if match is None:
