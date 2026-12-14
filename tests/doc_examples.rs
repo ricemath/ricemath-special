@@ -1,21 +1,220 @@
 //! Runnable README examples and checks of the public function index and search metadata.
 
 use ricemath_special::Error;
+use std::cell::RefCell;
+use std::fmt::Write as _;
 
-// Given the README quick start, when called through the root API, then values and errors work.
-#[test]
+thread_local! {
+    static OUT: RefCell<String> = const { RefCell::new(String::new()) };
+}
+
+// The README examples print with `println!`. This macro keeps the text, so a test can compare it.
+macro_rules! println {
+    ($($arg:tt)*) => {{
+        OUT.with(|out| {
+            let _ = writeln!(out.borrow_mut(), $($arg)*);
+        });
+    }};
+}
+
 fn readme_block_1() -> Result<(), Error> {
-    use ricemath_special::{Error, gamma, gamma_sign, ln_gamma};
-    let value = gamma(4.5_f64)?;
-    let log_magnitude = ln_gamma(4.5_f64)?;
-    let sign = gamma_sign(4.5_f64)?;
-    assert!(value > 0.0);
-    assert!((value.ln() - log_magnitude).abs() <= 32.0 * f64::EPSILON);
-    assert_eq!(sign, 1.0);
-    assert!(matches!(gamma(0.0_f64), Err(Error::NoValue { .. })));
-    assert!(gamma(4.5_f32)?.is_finite());
+    use ricemath_special::{Error, gamma, ln_gamma};
+    fn main() -> Result<(), Error> {
+        let value = gamma(4.5_f64)?;
+        let log_value = ln_gamma(4.5_f64)?;
+        println!("gamma(4.5) = {value}");
+        println!("ln gamma(4.5) = {log_value}");
+        Ok(())
+    }
+    main()
+}
+
+fn readme_block_2() -> Result<(), Error> {
+    use ricemath_special::{Error, gamma};
+    fn main() {
+        match gamma(0.0_f64) {
+            Ok(value) => println!("gamma(0) = {value}"),
+            Err(Error::NoValue { reason }) => println!("no value: {reason}"),
+            Err(error) => println!("other error: {error}"),
+        }
+    }
+    main();
     Ok::<(), Error>(())
 }
+
+fn readme_block_3() -> Result<(), Error> {
+    use ricemath_special::gamma;
+    let value = gamma(5.0_f64)?;
+    println!("gamma(5.0) = {value}");
+    Ok::<(), Error>(())
+}
+
+fn readme_block_4() -> Result<(), Error> {
+    use ricemath_special::ln_gamma;
+    let value = ln_gamma(1000.0_f64)?;
+    println!("ln_gamma(1000.0) = {value}");
+    Ok::<(), Error>(())
+}
+
+fn readme_block_5() -> Result<(), Error> {
+    use ricemath_special::gamma_sign;
+    let value = gamma_sign(-0.5_f64)?;
+    println!("gamma_sign(-0.5) = {value}");
+    Ok::<(), Error>(())
+}
+
+fn readme_block_6() -> Result<(), Error> {
+    use ricemath_special::digamma;
+    let value = digamma(1.0_f64)?;
+    println!("digamma(1.0) = {value}");
+    Ok::<(), Error>(())
+}
+
+fn readme_block_7() -> Result<(), Error> {
+    use ricemath_special::trigamma;
+    let value = trigamma(1.0_f64)?;
+    println!("trigamma(1.0) = {value}");
+    Ok::<(), Error>(())
+}
+
+fn readme_block_8() -> Result<(), Error> {
+    use ricemath_special::beta;
+    let value = beta(2.0_f64, 3.0_f64)?;
+    println!("beta(2.0, 3.0) = {value}");
+    Ok::<(), Error>(())
+}
+
+fn readme_block_9() -> Result<(), Error> {
+    use ricemath_special::ln_beta;
+    let value = ln_beta(100.0_f64, 200.0_f64)?;
+    println!("ln_beta(100.0, 200.0) = {value}");
+    Ok::<(), Error>(())
+}
+
+fn readme_block_10() -> Result<(), Error> {
+    use ricemath_special::gamma_ratio;
+    let value = gamma_ratio(100.5_f64, 100.0_f64)?;
+    println!("gamma_ratio(100.5, 100.0) = {value}");
+    Ok::<(), Error>(())
+}
+
+fn readme_block_11() -> Result<(), Error> {
+    use ricemath_special::pochhammer;
+    let value = pochhammer(3.0_f64, 2.0_f64)?;
+    println!("pochhammer(3.0, 2.0) = {value}");
+    Ok::<(), Error>(())
+}
+
+fn readme_block_12() -> Result<(), Error> {
+    use ricemath_special::erf;
+    let value = erf(0.5_f64)?;
+    println!("erf(0.5) = {value}");
+    Ok::<(), Error>(())
+}
+
+fn readme_block_13() -> Result<(), Error> {
+    use ricemath_special::erfc;
+    let value = erfc(3.0_f64)?;
+    println!("erfc(3.0) = {value}");
+    Ok::<(), Error>(())
+}
+
+fn readme_block_14() -> Result<(), Error> {
+    use ricemath_special::erfcx;
+    let value = erfcx(10.0_f64)?;
+    println!("erfcx(10.0) = {value}");
+    Ok::<(), Error>(())
+}
+
+fn readme_block_15() -> Result<(), Error> {
+    use ricemath_special::dawson;
+    let value = dawson(1.0_f64)?;
+    println!("dawson(1.0) = {value}");
+    Ok::<(), Error>(())
+}
+
+fn readme_block_16() -> Result<(), Error> {
+    use ricemath_special::erf_inv;
+    let value = erf_inv(0.5_f64)?;
+    println!("erf_inv(0.5) = {value}");
+    Ok::<(), Error>(())
+}
+
+fn readme_block_17() -> Result<(), Error> {
+    use ricemath_special::erfc_inv;
+    let value = erfc_inv(0.5_f64)?;
+    println!("erfc_inv(0.5) = {value}");
+    Ok::<(), Error>(())
+}
+
+fn readme_block_18() -> Result<(), Error> {
+    use ricemath_special::gamma_p;
+    let value = gamma_p(2.0_f64, 3.0_f64)?;
+    println!("gamma_p(2.0, 3.0) = {value}");
+    Ok::<(), Error>(())
+}
+
+fn readme_block_19() -> Result<(), Error> {
+    use ricemath_special::gamma_q;
+    let value = gamma_q(2.5_f64, 4.0_f64)?;
+    println!("gamma_q(2.5, 4.0) = {value}");
+    Ok::<(), Error>(())
+}
+
+fn readme_block_20() -> Result<(), Error> {
+    use ricemath_special::gamma_p_inv;
+    let value = gamma_p_inv(2.0_f64, 0.5_f64)?;
+    println!("gamma_p_inv(2.0, 0.5) = {value}");
+    Ok::<(), Error>(())
+}
+
+fn readme_block_21() -> Result<(), Error> {
+    use ricemath_special::gamma_q_inv;
+    let value = gamma_q_inv(3.0_f64, 0.99_f64)?;
+    println!("gamma_q_inv(3.0, 0.99) = {value}");
+    Ok::<(), Error>(())
+}
+
+fn readme_block_22() -> Result<(), Error> {
+    use ricemath_special::beta_inc;
+    let value = beta_inc(2.0_f64, 3.0_f64, 0.4_f64)?;
+    println!("beta_inc(2.0, 3.0, 0.4) = {value}");
+    Ok::<(), Error>(())
+}
+
+fn readme_block_23() -> Result<(), Error> {
+    use ricemath_special::beta_inc_inv;
+    let value = beta_inc_inv(2.0_f64, 3.0_f64, 0.5_f64)?;
+    println!("beta_inc_inv(2.0, 3.0, 0.5) = {value}");
+    Ok::<(), Error>(())
+}
+
+const EXAMPLES: [fn() -> Result<(), Error>; 23] = [
+    readme_block_1,
+    readme_block_2,
+    readme_block_3,
+    readme_block_4,
+    readme_block_5,
+    readme_block_6,
+    readme_block_7,
+    readme_block_8,
+    readme_block_9,
+    readme_block_10,
+    readme_block_11,
+    readme_block_12,
+    readme_block_13,
+    readme_block_14,
+    readme_block_15,
+    readme_block_16,
+    readme_block_17,
+    readme_block_18,
+    readme_block_19,
+    readme_block_20,
+    readme_block_21,
+    readme_block_22,
+    readme_block_23,
+];
+
 
 // Given root re-exports, when reading the index, then every function has one row with units.
 #[test]
@@ -39,9 +238,13 @@ fn readme_indexes_every_root_function() {
                 .map(str::trim),
         );
     }
-    let rows: Vec<_> = readme
+    let index = readme
+        .split_once("## Functions\n")
+        .and_then(|(_, rest)| rest.split_once("\n### "))
+        .map_or("", |(index, _)| index);
+    let rows: Vec<_> = index
         .lines()
-        .filter(|line| line.starts_with("| `"))
+        .filter(|line| line.starts_with("| [`"))
         .collect();
     assert!(
         readme.contains(
@@ -50,7 +253,7 @@ fn readme_indexes_every_root_function() {
     );
     assert_eq!(rows.len(), names.len());
     for name in names {
-        let prefix = format!("| `{name}` |");
+        let prefix = format!("| [`{name}`](#{name}) |");
         let matching: Vec<_> = rows.iter().filter(|row| row.starts_with(&prefix)).collect();
         assert_eq!(matching.len(), 1, "index entry: {name}");
         assert!(matching.iter().all(|row| {
@@ -74,22 +277,51 @@ fn readme_sections_and_example_stay_in_sync() {
         headings,
         [
             "## Install",
-            "## Example",
-            "## What you can calculate",
+            "## Quick start",
             "## Functions",
-            "## Errors and number types",
-            "## Accuracy and validation",
-            "## Other languages",
-            "## Citations and licence",
+            "## Errors",
+            "## Number types",
+            "## Accuracy",
+            "## Sources",
+            "## Release notes",
+            "## Help",
         ]
     );
     let blocks: Vec<_> = readme.split("```rust\n").skip(1).collect();
-    assert_eq!(blocks.len(), 1);
-    for block in blocks {
-        let (body, _) = block.split_once("```").unwrap_or_default();
-        let indented = indent_example(body);
-        assert!(include_str!("doc_examples.rs").contains(&indented));
-        assert_eq!(body.lines().count(), 10);
+    assert_eq!(blocks.len(), EXAMPLES.len());
+    for (index, block) in blocks.iter().enumerate() {
+        let number = index + 1;
+        let (body, after) = block.split_once("```\n").expect("end of example");
+        let (_, output) = after
+            .strip_prefix('\n')
+            .and_then(|rest| rest.strip_prefix("```text\n"))
+            .map(|rest| ((), rest))
+            .expect("printed result after the example");
+        let (expected, _) = output.split_once("```").expect("end of printed result");
+        let name = format!("fn readme_block_{number}()");
+        let (_, tested) = include_str!("doc_examples.rs")
+            .split_once(&name)
+            .expect("tested copy");
+        assert!(
+            tested.starts_with(&format!(
+                " -> Result<(), Error> {{\n{}",
+                indent_example(body)
+            )),
+            "example {number} differs from its tested copy"
+        );
+        OUT.with(|out| out.borrow_mut().clear());
+        EXAMPLES[index]().expect("example runs");
+        let got = OUT.with(|out| out.borrow().clone());
+        if std::env::var_os("RMSP2_DUMP").is_some() {
+            use std::io::Write as _;
+            let mut file = std::fs::OpenOptions::new()
+                .create(true)
+                .append(true)
+                .open(concat!(env!("CARGO_MANIFEST_DIR"), "/target/rmsp2/dump.txt"))
+                .expect("dump");
+            writeln!(file, "{number}\t{got:?}").expect("write");
+        }
+        assert_eq!(got, expected, "printed result of example {number}");
     }
 }
 
@@ -154,7 +386,7 @@ fn indent_example(body: &str) -> String {
 #[test]
 fn guides_have_runnable_examples() -> Result<(), Box<dyn core::error::Error>> {
     let mut pages = 0;
-    for link in include_str!("../README.md").split("](docs/guide/").skip(1) {
+    for link in include_str!("../README.md").split("](https://github.com/ricemath/ricemath-special/blob/main/docs/guide/").skip(1) {
         let (name, _) = link.split_once(')').ok_or("missing link end")?;
         let page = std::fs::read_to_string(
             std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -225,7 +457,7 @@ fn readme_and_guide_links_resolve() -> Result<(), Box<dyn core::error::Error>> {
     }
     assert!(checked > 20);
     let index = std::fs::read_to_string(root.join("docs/guide/index.md"))?;
-    for link in include_str!("../README.md").split("](docs/guide/").skip(1) {
+    for link in include_str!("../README.md").split("](https://github.com/ricemath/ricemath-special/blob/main/docs/guide/").skip(1) {
         let (name, _) = link.split_once(')').ok_or("missing link end")?;
         assert!(index.contains(&format!("]({name})")), "index lacks {name}");
     }
