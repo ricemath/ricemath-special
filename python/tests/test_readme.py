@@ -35,9 +35,7 @@ def _blocks(text: str) -> list[tuple[str, str]]:
     found = []
     for match in _BLOCK.finditer(text):
         indent = match.group(1)
-        code = "".join(
-            line.removeprefix(indent) + "\n" for line in match.group(3).splitlines()
-        )
+        code = "".join(line.removeprefix(indent) + "\n" for line in match.group(3).splitlines())
         found.append((match.group(2), code))
     return found
 
