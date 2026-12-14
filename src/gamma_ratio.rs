@@ -325,7 +325,7 @@ mod threshold_exact_tests {
         for (a, b, expected) in [(11.0_f64, 10.0, 10.0), (10.0, 11.0, 1.0 / 10.0)] {
             let actual = exp_ln_gamma_ratio(a, b);
             assert!(
-                (actual - expected).abs() <= 4.0 * f64::EPSILON * expected,
+                libm::fabs(actual - expected) <= 4.0 * f64::EPSILON * expected,
                 "a={a}, b={b}, actual={actual}, expected={expected}"
             );
         }
