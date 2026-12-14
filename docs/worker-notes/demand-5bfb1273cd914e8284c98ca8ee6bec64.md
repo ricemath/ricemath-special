@@ -1,0 +1,4 @@
+I will inspect the plan and public scalar functions for fixed arithmetic batch candidates.
+I will write failing batch tests before implementing scalar lane kernels.
+I will preserve scalar result bits, length error atomicity, and no_std support.
+I will run focused checks and the declared project gate, and record candidate decisions.
