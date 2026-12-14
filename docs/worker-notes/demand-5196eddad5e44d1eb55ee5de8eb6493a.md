@@ -32,3 +32,4 @@ Python ctypes and wheel checks passed in the system-Git rerun. No changes were m
 The third run passed pyo3, Go lint, Go race tests, and cross builds. It reached standalone-module testing with system Git selected.
 System Git resolved the standalone Go archive failure. Standalone Go and all 867 Perl tests passed; MATLAB lint passed and Octave tests are running.
 Octave package tests continue without new output. The gate is still active; no source edits or gate changes were made.
+Octave passed 8055 replay rows with zero differences and no test failures. All 22 Excel tests passed; the XLL cross build and final checks are running.
