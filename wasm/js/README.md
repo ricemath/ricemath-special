@@ -111,7 +111,7 @@ A chance is a fraction from 0 to 1, not a percent.
 | Function | Meaning |
 |---|---|
 | [gamma](#gamma) | The value of gamma at `x`. It is negative for some negative `x`. |
-| [lnGamma](#lngamma) | The value of ln(|gamma(x)|). Use `gammaSign` to get the sign. |
+| [lnGamma](#lngamma) | The value of ln(abs(gamma(x))). Use `gammaSign` to get the sign. |
 | [gammaSign](#gammasign) | `1` if gamma(x) is positive, `-1` if it is negative. |
 | [digamma](#digamma) | The value of digamma at `x`. |
 | [trigamma](#trigamma) | The value of trigamma at `x`. It is positive for `x > 0`. |

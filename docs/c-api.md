@@ -114,7 +114,7 @@ Each call in progress needs separate storage.
 | Function | Meaning |
 |---|---|
 | [rm_special_gamma](#gamma-rm_special_gamma) | The value of gamma at `x`. It is negative for some negative `x`. |
-| [rm_special_ln_gamma](#ln_gamma-rm_special_ln_gamma) | The value of ln(|gamma(x)|). Use `gamma_sign` to get the sign. |
+| [rm_special_ln_gamma](#ln_gamma-rm_special_ln_gamma) | The value of ln(abs(gamma(x))). Use `gamma_sign` to get the sign. |
 | [rm_special_gamma_sign](#gamma_sign-rm_special_gamma_sign) | `1` if gamma(x) is positive, `-1` if it is negative. |
 | [rm_special_digamma](#digamma-rm_special_digamma) | The value of digamma at `x`. |
 | [rm_special_trigamma](#trigamma-rm_special_trigamma) | The value of trigamma at `x`. It is positive for `x > 0`. |
