@@ -21,3 +21,4 @@ The cache fix cleared Go lint and race tests. The next gate failure is the isola
 Confirmed that git archive piped to tar fails here, while the same archive written to a file is valid (60 entries). Changed the existing gate copy step to use git archive --output and tar -xf, preserving the same committed Go source and isolation test.
 Gate validation continues after the archive transport repair; the same committed Go module is checked through an on-disk tar archive. Waiting for the full result.
 Gate validation continues after the archive transport repair; the same committed Go module is checked through an on-disk tar archive. Waiting for the full result.
+Gate validation continues after the archive transport repair; the same committed Go module is checked through an on-disk tar archive. Waiting for the full result.
