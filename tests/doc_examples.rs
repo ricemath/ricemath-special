@@ -1,7 +1,7 @@
 //! Runnable README examples and checks of the public function index and search metadata.
 
 use ricemath_special::Error;
-use std::cell::RefCell;
+use core::cell::RefCell;
 
 thread_local! {
     static OUT: RefCell<String> = const { RefCell::new(String::new()) };
@@ -31,6 +31,7 @@ fn readme_block_1() -> Result<(), Error> {
     main()
 }
 
+#[expect(clippy::unnecessary_wraps, reason = "all tested copies share one signature")]
 fn readme_block_2() -> Result<(), Error> {
     use ricemath_special::{Error, gamma};
     fn main() {
@@ -293,7 +294,7 @@ fn readme_sections_and_example_stay_in_sync() {
     for (index, block) in blocks.iter().enumerate() {
         let number = index + 1;
         let (body, after) = block.split_once("```\n").expect("end of example");
-        let (_, output) = after
+        let ((), output) = after
             .strip_prefix('\n')
             .and_then(|rest| rest.strip_prefix("```text\n"))
             .map(|rest| ((), rest))
