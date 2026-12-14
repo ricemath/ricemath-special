@@ -100,19 +100,24 @@ for my $name (@Math::RiceMath::Special::EXPORT_OK) {
     like( $pod, qr/\b\Q$name\E\(/xms, "$name POD" );
 }
 
-# Given a fresh process, when loading a missing override or fallback, then lookup is observable.
-for my $missing ( -e "$Bin/../../.git" ? ( 0, 1 ) : (1) ) {
-    local $ENV{RICEMATH_SPECIAL_LIB} = $missing ? "$Bin/missing-library" : undef;
-    delete $ENV{RICEMATH_SPECIAL_LIB} if !$missing;
-    open my $child, '-|', $^X, "-I$Bin/../lib", '-e',
-        'eval { require Math::RiceMath::Special; Math::RiceMath::Special::erf(0) }; print $@ ? ref($@) . ":" . $@ : 0;';
-    my $message = do { local $/ = undef; <$child> };
-    close $child;
-    if ($missing) {
-        like( $message, qr/LibraryNotFound:.*missing-library/xms, 'missing library exception' );
+sub check_fresh_loader {
+
+    # Given a fresh process, when loading a missing override or fallback, then lookup is observable.
+    for my $missing ( -e "$Bin/../../.git" ? ( 0, 1 ) : (1) ) {
+        local $ENV{RICEMATH_SPECIAL_LIB} = $missing ? "$Bin/missing-library" : undef;
+        delete $ENV{RICEMATH_SPECIAL_LIB} if !$missing;
+        open my $child, '-|', $^X, "-I$Bin/../lib", '-e',
+            'eval { require Math::RiceMath::Special; Math::RiceMath::Special::erf(0) }; print $@ ? ref($@) . ":" . $@ : 0;';
+        my $message = do { local $/ = undef; <$child> };
+        close $child;
+        if ($missing) {
+            like( $message, qr/LibraryNotFound:.*missing-library/xms, 'missing library exception' );
+        }
+        else { is( $message, '0', 'repository fallback loads' ); }
     }
-    else { is( $message, '0', 'repository fallback loads' ); }
+    return;
 }
+check_fresh_loader();
 done_testing;
 1;
 __DATA__
