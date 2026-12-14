@@ -8,8 +8,9 @@ use autodie;
 use Test2::V0;
 use File::Find qw(find);
 use File::Spec;
-use FindBin qw($Bin);
-use version ();
+use FindBin            qw($Bin);
+use version            ();
+use ExtUtils::Manifest qw(maniread);
 
 # Given the dist, when loaded, then its module and metadata are available.
 ok( lives { require Math::RiceMath::Special; }, 'module loads' );
@@ -27,8 +28,8 @@ sub read_file {
 }
 
 # Given MANIFEST, when compared with the dist, then both list the same files.
-my @manifest = grep { !/\AMETA[.](?:yml|json)\z/xms } split /\n/xms,
-    read_file( File::Spec->catfile( $dist, 'MANIFEST' ) );
+my @manifest = grep { !/\AMETA[.](?:yml|json)\z/xms }
+    keys %{ maniread( File::Spec->catfile( $dist, 'MANIFEST' ) ) };
 my @files;
 find(
     {   no_chdir => 1,
