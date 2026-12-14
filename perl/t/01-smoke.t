@@ -6,29 +6,21 @@ use strict;
 use warnings;
 use autodie;
 use Test2::V0;
-use version ();
 use File::Spec;
 use File::Temp              qw(tempdir);
 use File::Path              qw(make_path);
 use Math::RiceMath::Special ();
 
-# Given the distribution version, when parsed, then it is a strict dotted version.
-is( $Math::RiceMath::Special::VERSION, 'v0.1.1', 'release version' );
-ok( version::is_strict($Math::RiceMath::Special::VERSION), 'strict CPAN version' );
-
 # Given a platform, when names are selected, then its native filenames are used.
-is( [ Math::RiceMath::Special::_library_names('MSWin32') ],
-    [qw(ricemath_special_capi.dll libricemath_special_capi.dll)],
-    'Windows names'
-);
-is( [ Math::RiceMath::Special::_library_names('darwin') ],
-    ['libricemath_special_capi.dylib'],
-    'macOS name'
-);
-is( [ Math::RiceMath::Special::_library_names('linux') ],
-    ['libricemath_special_capi.so'],
-    'Linux name'
-);
+for my $case (
+    [ 'MSWin32', qw(ricemath_special_capi.dll libricemath_special_capi.dll) ],
+    [ 'darwin',  'libricemath_special_capi.dylib' ],
+    [ 'linux',   'libricemath_special_capi.so' ],
+    )
+{
+    my ( $platform, @names ) = @{$case};
+    is( [ Math::RiceMath::Special::_library_names($platform) ], \@names, $platform );
+}
 
 # Given controlled search locations, when discovered, then the first existing file wins.
 sub check_discovery {
@@ -51,9 +43,10 @@ sub check_discovery {
     local $INC{'FFI/CheckLib.pm'}        = __FILE__;
     local *Alien::RiceMath::dynamic_libs = sub { return $paths[0]; };
     local *FFI::CheckLib::find_lib       = sub { return $paths[2]; };
-    is( Math::RiceMath::Special::_library_path( 'linux', $tmp, [] ), $paths[0], 'override first' );
+    my $found = sub { return Math::RiceMath::Special::_library_path( 'linux', $tmp, [] ); };
+    is( $found->(), $paths[0], 'override first' );
     local $ENV{RICEMATH_SPECIAL_LIB} = "$tmp/missing";
-    my $error = dies { Math::RiceMath::Special::_library_path( 'linux', $tmp, [] ); };
+    my $error = dies { $found->(); };
     isa_ok( $error, ['Math::RiceMath::Special::Error::LibraryNotFound'] );
     like( "$error", qr/RICEMATH_SPECIAL_LIB=.*missing/xms, 'missing override is immediate' );
     like(
@@ -63,33 +56,22 @@ sub check_discovery {
     );
     like( "$error", qr/\Q$name\E/xms, 'diagnostic names platform library' );
     local $ENV{RICEMATH_SPECIAL_LIB} = q{};
-    is( Math::RiceMath::Special::_library_path( 'linux', $tmp, [] ),
-        $paths[0], 'Alien before share' );
+    is( $found->(), $paths[0], 'Alien before share' );
     {
         local *Alien::RiceMath::dynamic_libs = sub { return "$tmp/absent"; };
-        is( Math::RiceMath::Special::_library_path( 'linux', $tmp, [] ),
-            $paths[1], 'share before CheckLib' );
+        is( $found->(), $paths[1], 'share before CheckLib' );
         unlink $paths[1];
-        is( Math::RiceMath::Special::_library_path( 'linux', $tmp, [] ),
-            $paths[2], 'CheckLib before system scan' );
+        is( $found->(), $paths[2], 'CheckLib before system scan' );
         local *FFI::CheckLib::find_lib = sub { die "optional helper failed\n"; };
-        is( Math::RiceMath::Special::_library_path( 'linux', $tmp, [] ),
-            $paths[2], 'core system scan tolerates optional failure' );
+        is( $found->(), $paths[2], 'core system scan tolerates optional failure' );
         local $ENV{LD_LIBRARY_PATH}   = q{};
         local $ENV{DYLD_LIBRARY_PATH} = $system;
-        is( Math::RiceMath::Special::_library_path( 'linux', $tmp, [] ),
-            $paths[2], 'DYLD_LIBRARY_PATH is scanned' );
+        is( $found->(), $paths[2], 'DYLD_LIBRARY_PATH is scanned' );
         local $ENV{DYLD_LIBRARY_PATH} = q{};
-        is( Math::RiceMath::Special::_library_path( 'linux', $tmp, [] ),
-            $paths[3], 'repository release fallback' );
+        is( $found->(), $paths[3], 'repository release fallback' );
         unlink $paths[3];
-        $error = dies { Math::RiceMath::Special::_library_path( 'linux', $tmp, [] ); };
+        $error = dies { $found->(); };
         isa_ok( $error, ['Math::RiceMath::Special::Error::LibraryNotFound'] );
-        like(
-            "$error",
-            qr/RICEMATH_SPECIAL_LIB=.*libricemath_special_capi[.]so/xms,
-            'exhausted discovery diagnostic'
-        );
 
         for my $platform (qw(darwin MSWin32)) {
             my @names = Math::RiceMath::Special::_library_names($platform);

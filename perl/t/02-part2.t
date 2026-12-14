@@ -11,15 +11,11 @@ use FindBin                 qw($Bin);
 use Math::RiceMath::Special ();
 
 # Given no installed library outside a checkout, skip the native comparisons.
-sub require_native_library {
-    my $library_error = dies { Math::RiceMath::Special::_library_path(); };
-    if ($library_error) {
-        die $library_error if $ENV{RICEMATH_SPECIAL_LIB} || -e "$Bin/../../.git";
-        skip_all("native library not installed: $library_error");
-    }
-    return;
+my $library_error = dies { Math::RiceMath::Special::_library_path(); };
+if ($library_error) {
+    die $library_error if $ENV{RICEMATH_SPECIAL_LIB} || -e "$Bin/../../.git";
+    skip_all("native library not installed: $library_error");
 }
-require_native_library();
 
 # Given direct Rust core results, when bound through Perl, then both precisions keep the bits.
 # Expected bits below were written by one run of the Rust functions, without the C ABI.
