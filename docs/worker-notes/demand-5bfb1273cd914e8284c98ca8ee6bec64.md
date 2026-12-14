@@ -4,3 +4,4 @@ I will preserve scalar result bits, length error atomicity, and no_std support.
 I will run focused checks and the declared project gate, and record candidate decisions.
 Reviewed all public special-function methods. The closest arithmetic candidates have variable recurrence lengths; selected the explicit no-candidate outcome and wrote docs/benchmarks.md with a decision for each function. Next: verify inventory and run the project gate.
 Inventory check passed: the report names each of the 44 public special functions exactly once. Gate prerequisite, fixture, specification, page, and rustdoc checks passed; the full gate is now running compiler checks.
+- 2026-12-14T21:08:34Z launcher: no commit for 60 s; 185 s elapsed. Files changed so far: .ruff_cache/CACHEDIR.TAG, docs/benchmarks.md, docs/worker-notes/demand-5bfb1273cd914e8284c98ca8ee6bec64.md.
