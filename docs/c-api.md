@@ -77,7 +77,7 @@ int main(void)
 {
     double v;
     rm_special_error_detail detail;
-    int32_t code = rm_special_gamma(-3.0, &v, &detail);
+    int32_t code = rm_special_gamma_p(-1.0, 1.0, &v, &detail);
     if (code != 0) {
         printf("code %d, kind %s, field %s\n", (int)code,
                rm_special_error_kind_name(code), detail.field);
@@ -89,7 +89,7 @@ int main(void)
 Output:
 
 ```text
-code 2, kind no_value, field x
+code 257, kind invalid_input, field a
 ```
 
 ### Larger program
