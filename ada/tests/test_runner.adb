@@ -165,7 +165,8 @@ procedure Test_Runner is
       pragma Unreferenced (T);
       use Fixture_Reader;
       F64 : constant Read_Result := Read (Fixture_Path ("values.tsv"));
-      R   : constant Report := Replay (F64.Data, "gamma", Never'Access);
+      R   : constant Report :=
+        Replay (F64.Data, "gamma", Never'Unrestricted_Access);
    begin
       AUnit.Assertions.Assert (R.Rows > 0, "gamma rows found");
       AUnit.Assertions.Assert
@@ -193,7 +194,8 @@ procedure Test_Runner is
       for Row of R.Data.Rows loop
          declare
             Name : constant String := To_String (Row (1));
-            X    : constant Long_Float := From_Bits (Hex (To_String (Row (2))));
+            X    : constant Long_Float :=
+              From_Bits (Hex (To_String (Row (2))));
             Want : constant String := To_String (Row (3));
             Y    : constant Long_Float :=
               (if Name = "exp" then Ricemath_Special.Libm.Exp (X)

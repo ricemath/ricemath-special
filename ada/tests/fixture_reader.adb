@@ -1,4 +1,6 @@
 with Ada.Text_IO;
+with Ada.Unchecked_Conversion;
+with Interfaces;
 with Ada.Strings.Fixed;
 
 package body Fixture_Reader is
@@ -81,12 +83,13 @@ package body Fixture_Reader is
    end Col;
 
    function Num (Field : String) return Long_Float is
-      Zero : constant Long_Float := 0.0;
-      Inf  : constant Long_Float := Long_Float'Last * 2.0 + Zero;
-      --  Run-time overflow gives infinity (no check for the float type).
+      function From_Bits is new
+        Ada.Unchecked_Conversion (Interfaces.Unsigned_64, Long_Float);
+      Inf  : constant Long_Float := From_Bits (16#7FF0_0000_0000_0000#);
+      NaN  : constant Long_Float := From_Bits (16#7FF8_0000_0000_0000#);
    begin
       if Field = "nan" then
-         return Inf - Inf;
+         return NaN;
       elsif Field = "inf" then
          return Inf;
       elsif Field = "-inf" then
@@ -97,7 +100,8 @@ package body Fixture_Reader is
       begin
          if Mark > 0 and then Ada.Strings.Fixed.Index (Field, ".") = 0 then
             return Long_Float'Value
-              (Field (Field'First .. Mark - 1) & ".0" & Field (Mark .. Field'Last));
+              (Field (Field'First .. Mark - 1) & ".0"
+               & Field (Mark .. Field'Last));
          end if;
          return Long_Float'Value (Field);
       end;
@@ -154,7 +158,8 @@ package body Fixture_Reader is
                      Fail (Name & ": unexpected error");
                   else
                      declare
-                        O     : constant Long_Float := Num (To_String (Row (CO)));
+                        O     : constant Long_Float :=
+                          Num (To_String (Row (CO)));
                         Bound : constant Long_Float :=
                           Num (To_String (Row (CK))) * Eps
                           * Num (To_String (Row (CS)));
