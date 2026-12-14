@@ -35,7 +35,9 @@ def _blocks(text: str) -> list[tuple[str, str]]:
     found = []
     for match in _BLOCK.finditer(text):
         indent = match.group(1)
-        code = "".join(line.removeprefix(indent) + "\n" for line in match.group(3).splitlines())
+        code = "".join(
+            line.removeprefix(indent) + "\n" for line in match.group(3).splitlines()
+        )
         found.append((match.group(2), code))
     return found
 
@@ -100,7 +102,9 @@ def test_readme_has_one_complete_section_for_each_function() -> None:
     stubs = _stub_functions()
     functions = {n: a for n, a in stubs.items() if not n.endswith("_f32")}
     for name, args in functions.items():
-        match = re.search(rf"^### `{name}`\n(.*?)(?=^### |^## )", text, re.MULTILINE | re.DOTALL)
+        match = re.search(
+            rf"^### `{name}`\n(.*?)(?=^### |^## )", text, re.MULTILINE | re.DOTALL
+        )
         if match is None:
             pytest.fail(f"no section for {name}")
         body = match.group(1)
@@ -128,5 +132,9 @@ def test_pyproject_uses_readme_file_and_project_urls() -> None:
     if any(item.startswith("License ::") for item in project["classifiers"]):
         pytest.fail("a licence classifier must not be used with a licence expression")
     for key in ("Homepage", "Documentation", "Repository", "Issues", "Changelog"):
-        if not project["urls"].get(key, "").startswith("https://github.com/ricemath/ricemath-special"):
+        if (
+            not project["urls"]
+            .get(key, "")
+            .startswith("https://github.com/ricemath/ricemath-special")
+        ):
             pytest.fail(f"missing project url: {key}")
