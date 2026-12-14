@@ -1,104 +1,32 @@
-# Excel Office.js add-in
+# Excel Office.js add-in (`SPECIAL`)
 
-The add-in exposes real special functions as Excel custom functions in the `SPECIAL` namespace.
-It uses the Rust WebAssembly module through the JavaScript wrapper, with no runtime npm dependency.
+**Languages:** [Rust](https://github.com/ricemath/ricemath-special/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-special/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-special/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-special/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-special/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-special/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-special/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-special/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#vb)
 
-## Status
+## In plain words
+
+This library calculates special functions. A special function is a named formula that many sciences need and that has no simple form. The library works on real numbers, for `f32` and `f64`.
+Many tests in statistics use these functions. For example, a p-value of a chi-squared test is one call to `gamma_q`.
+An engineer can use the library to turn a chance into a limit. For example: a part fails with a gamma-distributed life. Which life do 99 of 100 parts reach? Call `gamma_q_inv(a, 0.99)` and scale the result.
+A scientist can use it to scale a very large factorial, for example `ln_gamma(1000.0)`.
+Each function checks its inputs. When an input is not valid, the function returns an error and not a wrong number.
+The library needs no other package. It allocates no memory and it works without the standard library.
+
+In Excel you call each function in a cell, for example `=SPECIAL.GAMMA(4.5)`.
+
+## Install
+
+Two add-ins give the same `SPECIAL.<NAME>` functions. Choose one and load only one.
+
+- **Office add-in (this page):** a web add-in that runs the library as WebAssembly. Use it for Excel on the web, Mac and Windows. It needs a small local web server for sideloading.
+- **XLL add-in:** a native file for 64-bit Excel on Windows only. It needs no web server. Read [the XLL page](https://github.com/ricemath/ricemath-special/blob/main/docs/excel-xll.md) for its install steps.
+
+Neither add-in is in a store or a registry. Build from a checkout of the repository.
 
 Nothing is published: no AppSource listing and no npm release. The package is private.
 The Office.js function, metadata, manifest, runtime and build rows are present; this document completes
 the Office.js chain. The native Excel XLL chain follows as a separate binding.
 
-## Functions
-
-Use `=SPECIAL.<ID>(arguments)` in a cell. All inputs and outputs are dimensionless; convert physical
-quantities before calling. Every numeric argument must be finite. Calculations use double precision
-only (`f64`), including integer orders represented as Excel numbers. There is no `f32` worksheet API.
-The table uses comma separators; use the formula separator required by your Excel locale.
-Rust function names refer to the core crate's public API.
-
-| Excel name | Arguments (dimensionless, finite) | Rust function |
-| --- | --- | --- |
-| `SPECIAL.ERF` | `x`: finite real number. | `erf` |
-| `SPECIAL.ERFC` | `x`: finite real number. | `erfc` |
-| `SPECIAL.ERFCX` | `x`: finite real number; negative inputs can overflow. | `erfcx` |
-| `SPECIAL.DAWSON` | `x`: finite real number. | `dawson` |
-| `SPECIAL.ERFI` | `x`: finite real number. | `erfi` |
-| `SPECIAL.LN_ERFC` | `x`: finite real number; positive infinity gives no value. | `ln_erfc` |
-| `SPECIAL.NORMAL_CDF` | `x`: finite real number. | `normal_cdf` |
-| `SPECIAL.LN_NORMAL_CDF` | `x`: finite real number. | `ln_normal_cdf` |
-| `SPECIAL.ERF_INV` | `p`: finite probability in [-1, 1]; endpoints give no value. | `erf_inv` |
-| `SPECIAL.ERFC_INV` | `q`: finite probability in [0, 2]; endpoints give no value. | `erfc_inv` |
-| `SPECIAL.NORMAL_QUANTILE` | `p`: finite probability in [0, 1]; endpoints give no value. | `normal_quantile` |
-| `SPECIAL.NORMAL_QUANTILE_UPPER` | `q`: finite probability in [0, 1]; endpoints give no value. | `normal_quantile_upper` |
-| `SPECIAL.LN_NORMAL_QUANTILE` | `ln_p`: finite natural log probability <= 0; zero gives no value. | `ln_normal_quantile` |
-| `SPECIAL.GAMMA` | `x`: finite real number excluding zero and negative integers. | `gamma` |
-| `SPECIAL.LN_GAMMA` | `x`: finite real number excluding zero and negative integers. | `ln_gamma` |
-| `SPECIAL.GAMMA_SIGN` | `x`: finite real number excluding zero and negative integers. | `gamma_sign` |
-| `SPECIAL.BETA` | `a`: finite shape > 0; `b`: finite shape > 0. | `beta` |
-| `SPECIAL.LN_BETA` | `a`: finite shape > 0; `b`: finite shape > 0. | `ln_beta` |
-| `SPECIAL.GAMMA_RATIO` | `a`: finite real number > 0; `b`: finite real number > 0. | `gamma_ratio` |
-| `SPECIAL.POCHHAMMER` | `x`: finite real number > 0; `n`: finite real increment >= 0. | `pochhammer` |
-| `SPECIAL.BINOMIAL` | `n`: finite real number > -1; n - k > -1; `k`: finite real number > -1; n - k > -1. | `binomial` |
-| `SPECIAL.LN_BINOMIAL` | `n`: finite real number > -1; n - k > -1; `k`: finite real number > -1; n - k > -1. | `ln_binomial` |
-| `SPECIAL.LN_POCHHAMMER` | `x`: finite real number > 0; `n`: finite real increment >= 0. | `ln_pochhammer` |
-| `SPECIAL.BETA_INC` | `a`: finite shape > 0; `b`: finite shape > 0; `x`: finite coordinate in [0, 1]. | `beta_inc` |
-| `SPECIAL.BETA_INC_C` | `a`: finite shape > 0; `b`: finite shape > 0; `x`: finite coordinate in [0, 1]. | `beta_inc_c` |
-| `SPECIAL.STUDENT_T_CDF` | `df`: finite degrees of freedom > 0; `t`: finite real coordinate. | `student_t_cdf` |
-| `SPECIAL.F_CDF` | `d1`: finite numerator degrees > 0; `d2`: finite denominator degrees > 0; `x`: finite coordinate >= 0. | `f_cdf` |
-| `SPECIAL.F_SF` | `d1`: finite numerator degrees > 0; `d2`: finite denominator degrees > 0; `x`: finite coordinate >= 0. | `f_sf` |
-| `SPECIAL.BINOMIAL_CDF` | `k`: finite whole threshold; `n`: finite whole trial count >= 0; `p`: finite probability in [0, 1]. | `binomial_cdf` |
-| `SPECIAL.BETA_INC_INV` | `a`: finite shape > 0; `b`: finite shape > 0; `p`: finite probability in [0, 1]. | `beta_inc_inv` |
-| `SPECIAL.EXPINT_EN` | `n`: whole order in [0, 1000]; `x`: finite coordinate >= 0; zero is a pole for n <= 1. | `expint_en` |
-| `SPECIAL.EXPINT_E1` | `x`: finite coordinate >= 0; zero is a pole. | `expint_e1` |
-| `SPECIAL.GAMMA_P` | `a`: finite shape > 0; `x`: finite coordinate >= 0; negative zero is invalid. | `gamma_p` |
-| `SPECIAL.GAMMA_Q` | `a`: finite shape > 0; `x`: finite coordinate >= 0; negative zero is invalid. | `gamma_q` |
-| `SPECIAL.GAMMA_P_INV` | `a`: finite shape > 0; `p`: finite probability in [0, 1]; one gives no value. | `gamma_p_inv` |
-| `SPECIAL.GAMMA_Q_INV` | `a`: finite shape > 0; `q`: finite probability in [0, 1]; zero gives no value. | `gamma_q_inv` |
-| `SPECIAL.DIGAMMA` | `x`: finite real coordinate excluding zero and negative integers. | `digamma` |
-| `SPECIAL.TRIGAMMA` | `x`: finite real coordinate excluding zero and negative integers. | `trigamma` |
-| `SPECIAL.POLYGAMMA` | `n`: whole order in [0, 64]; `x`: finite coordinate; x > 0 for n >= 2; no poles. | `polygamma` |
-| `SPECIAL.HURWITZ_ZETA` | `s`: finite exponent > 1; `q`: finite shift > 0. | `hurwitz_zeta` |
-| `SPECIAL.ZETA` | `s`: finite real exponent; one is a pole. | `zeta` |
-| `SPECIAL.ZETAC` | `s`: finite real exponent; one is a pole. | `zetac` |
-| `SPECIAL.DILOG` | `x`: finite coordinate <= 1. | `dilog` |
-| `SPECIAL.DIRICHLET_ETA` | `s`: finite real exponent. | `dirichlet_eta` |
-
-Ranges describe accepted inputs; poles and results that cannot be represented can still return errors.
-Inverse error and normal quantile endpoints have no finite result as indicated above.
-
-## Errors
-
-| Engine kind | Excel cell | Meaning |
-| --- | --- | --- |
-| `invalid_input` | `#NUM!` | An argument is outside its domain, nonfinite or an invalid integer order. |
-| `no_value` | `#NUM!` | A pole, an unrepresentable result or an endpoint without a finite value. |
-| `no_convergence` | `#VALUE!` | The iteration limit was reached. |
-| `null_pointer`, `panic`, `unknown_error`, `bad_call` | `#VALUE!` | An engine or dispatch failure reported as `SpecialError`. |
-
-The adapter passes the wrapper's full error message to `CustomFunctions.Error`; Excel can show it in
-the cell's hover message. It includes the kind, status code, and available argument name and reason.
-For example, `=SPECIAL.GAMMA(-3)` produces `#NUM!` with a pole explanation.
-`#N/A` is available in the runtime's error factory but no current engine kind maps to it.
-Exceptions other than `SpecialError` pass through the adapter; a raw WebAssembly trap is not converted
-by this mapping. The adapter does not replace an error with a numeric result.
-
-## How it works
-
-`excel/src/functions.html` is the shared runtime page. It loads Office.js and `register.js`.
-After Office readiness, registration fetches the adjacent `ricemath_special_wasm.wasm`, loads it with
-`wasm/js/special.js`, calls `setEngine`, installs the Office error factory and associates every id.
-A failed module fetch prevents association. The worksheet functions call the wrapper's `f64` methods;
-the wrapper calls the Rust bits in `wasm/`, which dispatch to the core crate. TypeScript performs no
-special-function calculation.
-
-`excel/generated/functions.json` comes from the JSDoc in `excel/src/functions.ts`, via
-`excel/tools/addin.mjs functions-json`. It supplies names, descriptions, parameters and result types.
-The manifest connects that metadata and the runtime resources to namespace `SPECIAL`.
-The build checks metadata and the manifest, emits JavaScript and copies the wrapper, module and page
-while preserving their relative layout. It does not bundle Office.js or publish an add-in.
-
-## Build and sideload
+### Build and sideload
 
 Owner steps below are not run by the gate as a sideload workflow. The gate runs the offline build and
 local checks only. Use an Excel host that supports custom functions and the shared runtime.
@@ -129,44 +57,9 @@ local checks only. Use an Excel host that supports custom functions and the shar
 
 The gate does not install packages, start an HTTPS server, upload a manifest or validate it online.
 
-## Lint and tests
+## Quick start
 
-Install host tooling outside the repository (owner setup):
-
-```sh
-npm install --prefix ~/.local/share/ricemath-js-tools typescript eslint typescript-eslint prettier @types/node
-```
-
-The gate adds that directory's `node_modules/.bin` to `PATH`; `RICEMATH_JS_TOOLS` can select another
-host tool prefix. Node 22 with type stripping runs the erasable TypeScript tests without Excel.
-No runtime npm dependency is installed by the gate.
-
-Run `nice -n 10 tools/gate.sh` from the checkout. Its Excel steps are:
-
-- `Excel: functions.json matches the JSDoc`: checks generated metadata against source comments.
-- `Excel: tsc --strict --noEmit`: checks the functions and Node test types.
-- `Excel: eslint (typescript-eslint strict) and prettier --check`: checks source and test lint,
-  exception syntax throughout `excel/`, and formatting throughout `excel/`.
-- `Excel: manifest check`: checks local manifest resources, namespace and version.
-- `Excel: custom functions under Node over the wasm module`: runs every `excel/tests/*.test.ts`,
-  including fixture replay, dispatch and error mapping, build checks, and this document's example.
-- `Excel: add-in build`: writes the offline build to `target/excel/dist`.
-
-Unavailable host tools or a missing WebAssembly target produce explicit `SKIPPED:` lines.
-The full successful gate ends with `GATE GREEN`. An ESLint exception must name the rule and reason:
-`// eslint-disable-next-line <rule> -- <reason>`.
-
-After the gate has built the module, run the documentation tests alone:
-
-```sh
-RICEMATH_SPECIAL_WASM="$PWD/target/wasm/ricemath_special_wasm.wasm" node --experimental-strip-types --test excel/tests/docs.test.ts
-```
-
-`docs.test.ts` checks the output line by line, reports the differing line, compares the TypeScript block
-with the example source, and requires a function table row for every id in `functions.json`.
-It also checks the document sections and exercises a changed output line as a negative test.
-
-## Example
+Type the formulas in cells. The program below calls the same functions with Node, and prints the cell values, one error cell and one deliberate engine error.
 
 From the repository root, run:
 
@@ -232,3 +125,1152 @@ for (const [formula, evaluate] of rows) {
   }
 }
 ```
+
+## Functions
+
+Use `=SPECIAL.<NAME>(arguments)` in a cell. All inputs and results are dimensionless numbers. Every argument must be finite. The functions use `double` precision only; there is no single-precision worksheet function. The table uses comma separators; use the separator of your Excel locale.
+
+| Excel name | Arguments (dimensionless, finite) | Section |
+|---|---|---|
+| `SPECIAL.ERF` | `x`: finite real number. | [`ERF`](#erf) |
+| `SPECIAL.ERFC` | `x`: finite real number. | [`ERFC`](#erfc) |
+| `SPECIAL.ERFCX` | `x`: finite real number; negative inputs can overflow. | [`ERFCX`](#erfcx) |
+| `SPECIAL.DAWSON` | `x`: finite real number. | [`DAWSON`](#dawson) |
+| `SPECIAL.ERFI` | `x`: finite real number. | [`ERFI`](#erfi) |
+| `SPECIAL.LN_ERFC` | `x`: finite real number; positive infinity gives no value. | [`LN_ERFC`](#ln_erfc) |
+| `SPECIAL.NORMAL_CDF` | `x`: finite real number. | [`NORMAL_CDF`](#normal_cdf) |
+| `SPECIAL.LN_NORMAL_CDF` | `x`: finite real number. | [`LN_NORMAL_CDF`](#ln_normal_cdf) |
+| `SPECIAL.ERF_INV` | `p`: finite probability in [-1, 1]; endpoints give no value. | [`ERF_INV`](#erf_inv) |
+| `SPECIAL.ERFC_INV` | `q`: finite probability in [0, 2]; endpoints give no value. | [`ERFC_INV`](#erfc_inv) |
+| `SPECIAL.NORMAL_QUANTILE` | `p`: finite probability in [0, 1]; endpoints give no value. | [`NORMAL_QUANTILE`](#normal_quantile) |
+| `SPECIAL.NORMAL_QUANTILE_UPPER` | `q`: finite probability in [0, 1]; endpoints give no value. | [`NORMAL_QUANTILE_UPPER`](#normal_quantile_upper) |
+| `SPECIAL.LN_NORMAL_QUANTILE` | `ln_p`: finite natural log probability <= 0; zero gives no value. | [`LN_NORMAL_QUANTILE`](#ln_normal_quantile) |
+| `SPECIAL.GAMMA` | `x`: finite real number excluding zero and negative integers. | [`GAMMA`](#gamma) |
+| `SPECIAL.LN_GAMMA` | `x`: finite real number excluding zero and negative integers. | [`LN_GAMMA`](#ln_gamma) |
+| `SPECIAL.GAMMA_SIGN` | `x`: finite real number excluding zero and negative integers. | [`GAMMA_SIGN`](#gamma_sign) |
+| `SPECIAL.BETA` | `a`: finite shape > 0; `b`: finite shape > 0. | [`BETA`](#beta) |
+| `SPECIAL.LN_BETA` | `a`: finite shape > 0; `b`: finite shape > 0. | [`LN_BETA`](#ln_beta) |
+| `SPECIAL.GAMMA_RATIO` | `a`: finite real number > 0; `b`: finite real number > 0. | [`GAMMA_RATIO`](#gamma_ratio) |
+| `SPECIAL.POCHHAMMER` | `x`: finite real number > 0; `n`: finite real increment >= 0. | [`POCHHAMMER`](#pochhammer) |
+| `SPECIAL.BINOMIAL` | `n`: finite real number > -1; n - k > -1; `k`: finite real number > -1; n - k > -1. | [`BINOMIAL`](#binomial) |
+| `SPECIAL.LN_BINOMIAL` | `n`: finite real number > -1; n - k > -1; `k`: finite real number > -1; n - k > -1. | [`LN_BINOMIAL`](#ln_binomial) |
+| `SPECIAL.LN_POCHHAMMER` | `x`: finite real number > 0; `n`: finite real increment >= 0. | [`LN_POCHHAMMER`](#ln_pochhammer) |
+| `SPECIAL.BETA_INC` | `a`: finite shape > 0; `b`: finite shape > 0; `x`: finite coordinate in [0, 1]. | [`BETA_INC`](#beta_inc) |
+| `SPECIAL.BETA_INC_C` | `a`: finite shape > 0; `b`: finite shape > 0; `x`: finite coordinate in [0, 1]. | [`BETA_INC_C`](#beta_inc_c) |
+| `SPECIAL.STUDENT_T_CDF` | `df`: finite degrees of freedom > 0; `t`: finite real coordinate. | [`STUDENT_T_CDF`](#student_t_cdf) |
+| `SPECIAL.F_CDF` | `d1`: finite numerator degrees > 0; `d2`: finite denominator degrees > 0; `x`: finite coordinate >= 0. | [`F_CDF`](#f_cdf) |
+| `SPECIAL.F_SF` | `d1`: finite numerator degrees > 0; `d2`: finite denominator degrees > 0; `x`: finite coordinate >= 0. | [`F_SF`](#f_sf) |
+| `SPECIAL.BINOMIAL_CDF` | `k`: finite whole threshold; `n`: finite whole trial count >= 0; `p`: finite probability in [0, 1]. | [`BINOMIAL_CDF`](#binomial_cdf) |
+| `SPECIAL.BETA_INC_INV` | `a`: finite shape > 0; `b`: finite shape > 0; `p`: finite probability in [0, 1]. | [`BETA_INC_INV`](#beta_inc_inv) |
+| `SPECIAL.EXPINT_EN` | `n`: whole order in [0, 1000]; `x`: finite coordinate >= 0; zero is a pole for n <= 1. | [`EXPINT_EN`](#expint_en) |
+| `SPECIAL.EXPINT_E1` | `x`: finite coordinate >= 0; zero is a pole. | [`EXPINT_E1`](#expint_e1) |
+| `SPECIAL.GAMMA_P` | `a`: finite shape > 0; `x`: finite coordinate >= 0; negative zero is invalid. | [`GAMMA_P`](#gamma_p) |
+| `SPECIAL.GAMMA_Q` | `a`: finite shape > 0; `x`: finite coordinate >= 0; negative zero is invalid. | [`GAMMA_Q`](#gamma_q) |
+| `SPECIAL.GAMMA_P_INV` | `a`: finite shape > 0; `p`: finite probability in [0, 1]; one gives no value. | [`GAMMA_P_INV`](#gamma_p_inv) |
+| `SPECIAL.GAMMA_Q_INV` | `a`: finite shape > 0; `q`: finite probability in [0, 1]; zero gives no value. | [`GAMMA_Q_INV`](#gamma_q_inv) |
+| `SPECIAL.DIGAMMA` | `x`: finite real coordinate excluding zero and negative integers. | [`DIGAMMA`](#digamma) |
+| `SPECIAL.TRIGAMMA` | `x`: finite real coordinate excluding zero and negative integers. | [`TRIGAMMA`](#trigamma) |
+| `SPECIAL.POLYGAMMA` | `n`: whole order in [0, 64]; `x`: finite coordinate; x > 0 for n >= 2; no poles. | [`POLYGAMMA`](#polygamma) |
+| `SPECIAL.HURWITZ_ZETA` | `s`: finite exponent > 1; `q`: finite shift > 0. | [`HURWITZ_ZETA`](#hurwitz_zeta) |
+| `SPECIAL.ZETA` | `s`: finite real exponent; one is a pole. | [`ZETA`](#zeta) |
+| `SPECIAL.ZETAC` | `s`: finite real exponent; one is a pole. | [`ZETAC`](#zetac) |
+| `SPECIAL.DILOG` | `x`: finite coordinate <= 1. | [`DILOG`](#dilog) |
+| `SPECIAL.DIRICHLET_ETA` | `s`: finite real exponent. | [`DIRICHLET_ETA`](#dirichlet_eta) |
+
+### `ERF`
+
+- **In plain words:** Gives the error function. It tells you the chance that a normal random value falls within a set distance of its mean, after a scale change. Use it in statistics and in heat flow problems.
+
+- **Call:** `=SPECIAL.ERF(x)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number (cell or typed value) | none | finite real number | finite real number. |
+
+- **Result:** one number in the cell, no unit. A value from -1 to 1. It is 0 at `x = 0`.
+- **Errors:** `x` is not finite (invalid input). The continued fraction does not converge (no convergence); this is rare. Excel shows `#NUM!` for an invalid input, a pole or a result that is too large, and `#VALUE!` if the iteration limit is reached. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.ERF(0.5) | 0.520499877813
+```
+
+- **Method:** A power series for small `|x|` and a continued fraction for large `|x|`.
+
+### `ERFC`
+
+- **In plain words:** Gives 1 minus the error function. Use it when `x` is large and you need the small tail value with full accuracy. A direct `1 - erf(x)` would lose all digits.
+
+- **Call:** `=SPECIAL.ERFC(x)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number (cell or typed value) | none | finite real number | finite real number. |
+
+- **Result:** one number in the cell, no unit. A value from 0 to 2.
+- **Errors:** `x` is not finite (invalid input). The continued fraction does not converge (no convergence); this is rare. Excel shows `#NUM!` for an invalid input, a pole or a result that is too large, and `#VALUE!` if the iteration limit is reached. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.ERFC(0.5) | 0.479500122187
+```
+
+- **Method:** A power series for small `|x|` and a continued fraction for large `|x|`.
+
+### `ERFCX`
+
+- **In plain words:** Gives the complementary error function, multiplied by a growth factor that cancels its fast fall. Use it when `erfc(x)` is too small to store but you still need a number.
+
+- **Call:** `=SPECIAL.ERFCX(x)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number (cell or typed value) | none | finite real number | finite real number; negative inputs can overflow. |
+
+- **Result:** one number in the cell, no unit. A positive value. It is 1 at `x = 0`.
+- **Errors:** `x` is not finite (invalid input). The result is larger than the biggest number of the type, for a very negative `x` (no value). The continued fraction does not converge (no convergence). Excel shows `#NUM!` for an invalid input, a pole or a result that is too large, and `#VALUE!` if the iteration limit is reached. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.ERFCX(2) | 0.255395676311
+```
+
+- **Method:** A power series for small `|x|` and a continued fraction for large `|x|`.
+
+### `DAWSON`
+
+- **In plain words:** Gives Dawson's integral. Use it in plasma physics, in spectral line shapes and in the study of the imaginary error function.
+
+- **Call:** `=SPECIAL.DAWSON(x)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number (cell or typed value) | none | finite real number | finite real number. |
+
+- **Result:** one number in the cell, no unit. The value of Dawson's integral. It is odd: the result for `-x` is the negative of the result for `x`.
+- **Errors:** `x` is not finite (invalid input). Excel shows `#NUM!` for an invalid input, a pole or a result that is too large, and `#VALUE!` if the iteration limit is reached. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.DAWSON(1.5) | 0.428249071085
+```
+
+- **Method:** A power series for small `|x|` and an asymptotic series for large `|x|`.
+
+### `ERFI`
+
+- **In plain words:** Gives the imaginary error function. It is the error function for an imaginary input, divided by the imaginary unit. Use it in some diffusion and plasma formulas.
+
+- **Call:** `=SPECIAL.ERFI(x)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number (cell or typed value) | none | finite real number | finite real number. |
+
+- **Result:** one number in the cell, no unit. The value of the function, no unit.
+- **Errors:** An input is NaN, infinite or outside the limits in the table (invalid input). The input is a pole of the function, or the result is too large to store (no value). Excel shows `#NUM!` for an invalid input, a pole or a result that is too large, and `#VALUE!` if the iteration limit is reached. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.ERFI(0.5) | 0.614952094697
+```
+
+- **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
+
+### `LN_ERFC`
+
+- **In plain words:** Gives the natural logarithm of the complementary error function. Use it when erfc is too small to store.
+
+- **Call:** `=SPECIAL.LN_ERFC(x)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number (cell or typed value) | none | finite real number | finite real number; positive infinity gives no value. |
+
+- **Result:** one number in the cell, no unit. The value of the function, no unit.
+- **Errors:** An input is NaN, infinite or outside the limits in the table (invalid input). The input is a pole of the function, or the result is too large to store (no value). Excel shows `#NUM!` for an invalid input, a pole or a result that is too large, and `#VALUE!` if the iteration limit is reached. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.LN_ERFC(2) | -5.36494126462
+```
+
+- **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
+
+### `NORMAL_CDF`
+
+- **In plain words:** Gives the chance that a standard normal variable is below `x`. Use it to turn a z-score into a chance.
+
+- **Call:** `=SPECIAL.NORMAL_CDF(x)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number (cell or typed value) | none | finite real number | finite real number. |
+
+- **Result:** one number in the cell, no unit. The value of the function, no unit.
+- **Errors:** An input is NaN, infinite or outside the limits in the table (invalid input). The input is a pole of the function, or the result is too large to store (no value). Excel shows `#NUM!` for an invalid input, a pole or a result that is too large, and `#VALUE!` if the iteration limit is reached. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.NORMAL_CDF(1.5) | 0.933192798731
+```
+
+- **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
+
+### `LN_NORMAL_CDF`
+
+- **In plain words:** Gives the natural logarithm of the normal chance below `x`. Use it for very small chances.
+
+- **Call:** `=SPECIAL.LN_NORMAL_CDF(x)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number (cell or typed value) | none | finite real number | finite real number. |
+
+- **Result:** one number in the cell, no unit. The value of the function, no unit.
+- **Errors:** An input is NaN, infinite or outside the limits in the table (invalid input). The input is a pole of the function, or the result is too large to store (no value). Excel shows `#NUM!` for an invalid input, a pole or a result that is too large, and `#VALUE!` if the iteration limit is reached. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.LN_NORMAL_CDF(-2) | -3.78318433368
+```
+
+- **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
+
+### `ERF_INV`
+
+- **In plain words:** Answers this question: which `x` gives `erf(x) = p`? Use it to turn a chance into a distance from the mean.
+
+- **Call:** `=SPECIAL.ERF_INV(p)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | number (cell or typed value) | none | finite probability | finite probability in [-1, 1]; endpoints give no value. |
+
+- **Result:** one number in the cell, no unit. The `x` with `erf(x) = p`.
+- **Errors:** `p` is not finite or is outside -1 to 1 (invalid input). `p` is exactly -1 or 1 (no value, because the answer is infinite). The solver does not stop within 100 steps (no convergence). Excel shows `#NUM!` for an invalid input, a pole or a result that is too large, and `#VALUE!` if the iteration limit is reached. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.ERF_INV(0.5) | 0.476936276204
+```
+
+- **Method:** A bracketed Newton solver on `erf` or `erfc`, with a symmetry rule for negative `p`.
+
+### `ERFC_INV`
+
+- **In plain words:** Answers this question: which `x` gives `erfc(x) = q`? Use it when `q` is a small tail chance that you know with full accuracy.
+
+- **Call:** `=SPECIAL.ERFC_INV(q)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `q` | number (cell or typed value) | none | finite probability | finite probability in [0, 2]; endpoints give no value. |
+
+- **Result:** one number in the cell, no unit. The `x` with `erfc(x) = q`.
+- **Errors:** `q` is not finite or is outside 0 to 2 (invalid input). `q` is exactly 0 or 2 (no value, because the answer is infinite). The solver does not stop within 100 steps (no convergence). Excel shows `#NUM!` for an invalid input, a pole or a result that is too large, and `#VALUE!` if the iteration limit is reached. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.ERFC_INV(0.5) | 0.476936276204
+```
+
+- **Method:** A bracketed Newton solver on `erfc`, with a symmetry rule for `q` above 1.
+
+### `NORMAL_QUANTILE`
+
+- **In plain words:** Gives the z-score for a lower-tail chance `p`. It is the inverse of the normal chance.
+
+- **Call:** `=SPECIAL.NORMAL_QUANTILE(p)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | number (cell or typed value) | none | finite probability | finite probability in [0, 1]; endpoints give no value. |
+
+- **Result:** one number in the cell, no unit. The value of the function, no unit.
+- **Errors:** An input is NaN, infinite or outside the limits in the table (invalid input). The input is a pole of the function, or the result is too large to store (no value). Excel shows `#NUM!` for an invalid input, a pole or a result that is too large, and `#VALUE!` if the iteration limit is reached. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.NORMAL_QUANTILE(0.975) | 1.95996398454
+```
+
+- **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
+
+### `NORMAL_QUANTILE_UPPER`
+
+- **In plain words:** Gives the z-score for an upper-tail chance `q`. Use it for small upper tails.
+
+- **Call:** `=SPECIAL.NORMAL_QUANTILE_UPPER(q)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `q` | number (cell or typed value) | none | finite probability | finite probability in [0, 1]; endpoints give no value. |
+
+- **Result:** one number in the cell, no unit. The value of the function, no unit.
+- **Errors:** An input is NaN, infinite or outside the limits in the table (invalid input). The input is a pole of the function, or the result is too large to store (no value). Excel shows `#NUM!` for an invalid input, a pole or a result that is too large, and `#VALUE!` if the iteration limit is reached. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.NORMAL_QUANTILE_UPPER(0.025) | 1.95996398454
+```
+
+- **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
+
+### `LN_NORMAL_QUANTILE`
+
+- **In plain words:** Gives the z-score for a chance that you give as a natural logarithm `ln_p`.
+
+- **Call:** `=SPECIAL.LN_NORMAL_QUANTILE(ln_p)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `ln_p` | number (cell or typed value) | none | finite natural log probability | finite natural log probability <= 0; zero gives no value. |
+
+- **Result:** one number in the cell, no unit. The value of the function, no unit.
+- **Errors:** An input is NaN, infinite or outside the limits in the table (invalid input). The input is a pole of the function, or the result is too large to store (no value). Excel shows `#NUM!` for an invalid input, a pole or a result that is too large, and `#VALUE!` if the iteration limit is reached. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.LN_NORMAL_QUANTILE(-1.5) | -0.761664412639
+```
+
+- **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
+
+### `GAMMA`
+
+- **In plain words:** Gives the gamma function. It is the smooth version of the factorial: gamma(5) is 24, which is 4 factorial. Use it when you need a factorial of a number that is not a whole number.
+
+- **Call:** `=SPECIAL.GAMMA(x)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number (cell or typed value) | none | finite real number | finite real number excluding zero and negative integers. |
+
+- **Result:** one number in the cell, no unit. The value of gamma at `x`. It is negative for some negative `x`.
+- **Errors:** `x` is not finite (invalid input). `x` is 0 or a negative whole number (no value). The result is larger than the biggest number of the type (no value); for `f64` this starts at about `x = 171.62`. Excel shows `#NUM!` for an invalid input, a pole or a result that is too large, and `#VALUE!` if the iteration limit is reached. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.GAMMA(4.5) | 11.6317283966
+```
+
+- **Method:** Stirling series for large `x`, a reflection formula for negative `x`, and a recurrence to move small `x` up.
+
+### `LN_GAMMA`
+
+- **In plain words:** Gives the natural logarithm of the absolute value of gamma. Use it when gamma itself is too big to store, for example for `x` of 1000.
+
+- **Call:** `=SPECIAL.LN_GAMMA(x)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number (cell or typed value) | none | finite real number | finite real number excluding zero and negative integers. |
+
+- **Result:** one number in the cell, no unit. The value of ln(|gamma(x)|). Use `gamma_sign` to get the sign.
+- **Errors:** `x` is not finite (invalid input). `x` is 0 or a negative whole number (no value). Excel shows `#NUM!` for an invalid input, a pole or a result that is too large, and `#VALUE!` if the iteration limit is reached. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.LN_GAMMA(10.5) | 13.9406252194
+```
+
+- **Method:** Stirling series for large `x`, and a reflection formula and a recurrence for the other values.
+
+### `GAMMA_SIGN`
+
+- **In plain words:** Tells you if gamma is positive or negative at a point. Use it with `ln_gamma` when you need the full signed value.
+
+- **Call:** `=SPECIAL.GAMMA_SIGN(x)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number (cell or typed value) | none | finite real number | finite real number excluding zero and negative integers. |
+
+- **Result:** one number in the cell, no unit. `1` if gamma(x) is positive, `-1` if it is negative.
+- **Errors:** `x` is not finite (invalid input). `x` is 0 or a negative whole number (no value). Excel shows `#NUM!` for an invalid input, a pole or a result that is too large, and `#VALUE!` if the iteration limit is reached. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.GAMMA_SIGN(-1.5) | 1
+```
+
+- **Method:** It looks at the sign of `x` and at the integer part of `x`, because gamma changes sign between each pair of negative whole numbers.
+
+### `BETA`
+
+- **In plain words:** Gives the beta function. It tells you how two shapes `a` and `b` combine. Use it as the scale factor of the beta distribution.
+
+- **Call:** `=SPECIAL.BETA(a, b)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | number (cell or typed value) | none | finite shape | finite shape > 0. |
+| `b` | number (cell or typed value) | none | finite shape | finite shape > 0. |
+
+- **Result:** one number in the cell, no unit. The value of beta(a, b), which is gamma(a) times gamma(b) divided by gamma(a + b).
+- **Errors:** `a` or `b` is not finite or not above 0 (invalid input). The result is larger than the biggest number of the type (no value). Excel shows `#NUM!` for an invalid input, a pole or a result that is too large, and `#VALUE!` if the iteration limit is reached. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.BETA(2.5,3.5) | 0.0368155389093
+```
+
+- **Method:** It uses the gamma method, in a form that does not overflow for large `a` and `b`.
+
+### `LN_BETA`
+
+- **In plain words:** Gives the natural logarithm of the beta function. Use it when beta itself is too big or too small to store.
+
+- **Call:** `=SPECIAL.LN_BETA(a, b)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | number (cell or typed value) | none | finite shape | finite shape > 0. |
+| `b` | number (cell or typed value) | none | finite shape | finite shape > 0. |
+
+- **Result:** one number in the cell, no unit. The value of ln(beta(a, b)).
+- **Errors:** `a` or `b` is not finite or not above 0 (invalid input). The result is not finite in the type (no value). Excel shows `#NUM!` for an invalid input, a pole or a result that is too large, and `#VALUE!` if the iteration limit is reached. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.LN_BETA(2.5,3.5) | -3.30183526996
+```
+
+- **Method:** It uses the log-gamma method, in a form that keeps its accuracy for large `a` and `b`.
+
+### `GAMMA_RATIO`
+
+- **In plain words:** Gives gamma(a) divided by gamma(b) without storing the two big numbers. Use it when `a` and `b` are large and close to each other.
+
+- **Call:** `=SPECIAL.GAMMA_RATIO(a, b)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | number (cell or typed value) | none | finite real number | finite real number > 0. |
+| `b` | number (cell or typed value) | none | finite real number | finite real number > 0. |
+
+- **Result:** one number in the cell, no unit. The value of gamma(a) / gamma(b).
+- **Errors:** `a` or `b` is not finite or not above 0 (invalid input). The result is larger than the biggest number of the type (no value). Excel shows `#NUM!` for an invalid input, a pole or a result that is too large, and `#VALUE!` if the iteration limit is reached. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.GAMMA_RATIO(4.5,3.5) | 3.5
+```
+
+- **Method:** It takes the difference of two log-gamma values in a way that loses few digits.
+
+### `POCHHAMMER`
+
+- **In plain words:** Gives the rising product x times (x + 1) times (x + 2) and so on, for `n` factors. Use it in series and in counting formulas. The count `n` does not need to be a whole number.
+
+- **Call:** `=SPECIAL.POCHHAMMER(x, n)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number (cell or typed value) | none | finite real number | finite real number > 0. |
+| `n` | number (cell or typed value) | none | finite real increment | finite real increment >= 0. |
+
+- **Result:** one number in the cell, no unit. The value of gamma(x + n) / gamma(x).
+- **Errors:** `x` is not finite or not above 0 (invalid input). `n` is not finite or below 0 (invalid input). The result is larger than the biggest number of the type (no value). Excel shows `#NUM!` for an invalid input, a pole or a result that is too large, and `#VALUE!` if the iteration limit is reached. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.POCHHAMMER(2.5,3) | 39.375
+```
+
+- **Method:** It uses the gamma ratio method.
+
+### `BINOMIAL`
+
+- **In plain words:** Gives the binomial coefficient: the number of ways to choose `k` items from `n`.
+
+- **Call:** `=SPECIAL.BINOMIAL(n, k)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | number (cell or typed value) | none | finite real number | finite real number > -1; n - k > -1. |
+| `k` | number (cell or typed value) | none | finite real number | finite real number > -1; n - k > -1. |
+
+- **Result:** one number in the cell, no unit. The value of the function, no unit.
+- **Errors:** An input is NaN, infinite or outside the limits in the table (invalid input). The input is a pole of the function, or the result is too large to store (no value). Excel shows `#NUM!` for an invalid input, a pole or a result that is too large, and `#VALUE!` if the iteration limit is reached. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.BINOMIAL(10,3) | 120
+```
+
+- **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
+
+### `LN_BINOMIAL`
+
+- **In plain words:** Gives the natural logarithm of the binomial coefficient. Use it when the coefficient is too big to store.
+
+- **Call:** `=SPECIAL.LN_BINOMIAL(n, k)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | number (cell or typed value) | none | finite real number | finite real number > -1; n - k > -1. |
+| `k` | number (cell or typed value) | none | finite real number | finite real number > -1; n - k > -1. |
+
+- **Result:** one number in the cell, no unit. The value of the function, no unit.
+- **Errors:** An input is NaN, infinite or outside the limits in the table (invalid input). The input is a pole of the function, or the result is too large to store (no value). Excel shows `#NUM!` for an invalid input, a pole or a result that is too large, and `#VALUE!` if the iteration limit is reached. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.LN_BINOMIAL(10,3) | 4.78749174278
+```
+
+- **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
+
+### `LN_POCHHAMMER`
+
+- **In plain words:** Gives the natural logarithm of the Pochhammer symbol. Use it when the symbol is too big to store.
+
+- **Call:** `=SPECIAL.LN_POCHHAMMER(x, n)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number (cell or typed value) | none | finite real number | finite real number > 0. |
+| `n` | number (cell or typed value) | none | finite real increment | finite real increment >= 0. |
+
+- **Result:** one number in the cell, no unit. The value of the function, no unit.
+- **Errors:** An input is NaN, infinite or outside the limits in the table (invalid input). The input is a pole of the function, or the result is too large to store (no value). Excel shows `#NUM!` for an invalid input, a pole or a result that is too large, and `#VALUE!` if the iteration limit is reached. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.LN_POCHHAMMER(2.5,3) | 3.67313109715
+```
+
+- **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
+
+### `BETA_INC`
+
+- **In plain words:** Gives the chance that a beta-distributed random value is at most `x`. Use it for rates and fractions, and for the t, F and binomial tests.
+
+- **Call:** `=SPECIAL.BETA_INC(a, b, x)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | number (cell or typed value) | none | finite shape | finite shape > 0. |
+| `b` | number (cell or typed value) | none | finite shape | finite shape > 0. |
+| `x` | number (cell or typed value) | none | finite coordinate | finite coordinate in [0, 1]. |
+
+- **Result:** one number in the cell, no unit. A value from 0 to 1 (the regularized incomplete beta function). It is 0 at `x = 0` and 1 at `x = 1`.
+- **Errors:** `a`, `b` or `x` is not valid (invalid input). The continued fraction does not converge (no convergence). The result is not finite (no value). Excel shows `#NUM!` for an invalid input, a pole or a result that is too large, and `#VALUE!` if the iteration limit is reached. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.BETA_INC(2.5,3.5,0.4) | 0.486904191526
+```
+
+- **Method:** A continued fraction, with a swap of the two shapes when `x` is large.
+
+### `BETA_INC_C`
+
+- **In plain words:** Gives the upper tail of the regularized incomplete beta function: 1 minus `beta_inc`, without loss of accuracy.
+
+- **Call:** `=SPECIAL.BETA_INC_C(a, b, x)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | number (cell or typed value) | none | finite shape | finite shape > 0. |
+| `b` | number (cell or typed value) | none | finite shape | finite shape > 0. |
+| `x` | number (cell or typed value) | none | finite coordinate | finite coordinate in [0, 1]. |
+
+- **Result:** one number in the cell, no unit. The value of the function, no unit.
+- **Errors:** An input is NaN, infinite or outside the limits in the table (invalid input). The input is a pole of the function, or the result is too large to store (no value). Excel shows `#NUM!` for an invalid input, a pole or a result that is too large, and `#VALUE!` if the iteration limit is reached. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.BETA_INC_C(2.5,3.5,0.4) | 0.513095808474
+```
+
+- **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
+
+### `STUDENT_T_CDF`
+
+- **In plain words:** Gives the chance that a Student t variable with `df` degrees of freedom is below `t`.
+
+- **Call:** `=SPECIAL.STUDENT_T_CDF(df, t)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `df` | number (cell or typed value) | none | finite degrees of freedom | finite degrees of freedom > 0. |
+| `t` | number (cell or typed value) | none | finite real coordinate | finite real coordinate. |
+
+- **Result:** one number in the cell, no unit. The value of the function, no unit.
+- **Errors:** An input is NaN, infinite or outside the limits in the table (invalid input). The input is a pole of the function, or the result is too large to store (no value). Excel shows `#NUM!` for an invalid input, a pole or a result that is too large, and `#VALUE!` if the iteration limit is reached. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.STUDENT_T_CDF(5,2) | 0.949030260585
+```
+
+- **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
+
+### `F_CDF`
+
+- **In plain words:** Gives the chance that an F variable with `d1` and `d2` degrees of freedom is below `x`.
+
+- **Call:** `=SPECIAL.F_CDF(d1, d2, x)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `d1` | number (cell or typed value) | none | finite numerator degrees | finite numerator degrees > 0. |
+| `d2` | number (cell or typed value) | none | finite denominator degrees | finite denominator degrees > 0. |
+| `x` | number (cell or typed value) | none | finite coordinate | finite coordinate >= 0. |
+
+- **Result:** one number in the cell, no unit. The value of the function, no unit.
+- **Errors:** An input is NaN, infinite or outside the limits in the table (invalid input). The input is a pole of the function, or the result is too large to store (no value). Excel shows `#NUM!` for an invalid input, a pole or a result that is too large, and `#VALUE!` if the iteration limit is reached. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.F_CDF(5,10,2) | 0.8358050491
+```
+
+- **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
+
+### `F_SF`
+
+- **In plain words:** Gives the chance that an F variable with `d1` and `d2` degrees of freedom is above `x`. This is the p-value of an F test.
+
+- **Call:** `=SPECIAL.F_SF(d1, d2, x)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `d1` | number (cell or typed value) | none | finite numerator degrees | finite numerator degrees > 0. |
+| `d2` | number (cell or typed value) | none | finite denominator degrees | finite denominator degrees > 0. |
+| `x` | number (cell or typed value) | none | finite coordinate | finite coordinate >= 0. |
+
+- **Result:** one number in the cell, no unit. The value of the function, no unit.
+- **Errors:** An input is NaN, infinite or outside the limits in the table (invalid input). The input is a pole of the function, or the result is too large to store (no value). Excel shows `#NUM!` for an invalid input, a pole or a result that is too large, and `#VALUE!` if the iteration limit is reached. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.F_SF(5,10,2) | 0.1641949509
+```
+
+- **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
+
+### `BINOMIAL_CDF`
+
+- **In plain words:** Gives the chance of `k` successes or fewer in `n` trials, when each trial succeeds with chance `p`.
+
+- **Call:** `=SPECIAL.BINOMIAL_CDF(k, n, p)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `k` | number (cell or typed value) | none | finite whole threshold | finite whole threshold. |
+| `n` | number (cell or typed value) | none | finite whole trial count | finite whole trial count >= 0. |
+| `p` | number (cell or typed value) | none | finite probability | finite probability in [0, 1]. |
+
+- **Result:** one number in the cell, no unit. The value of the function, no unit.
+- **Errors:** An input is NaN, infinite or outside the limits in the table (invalid input). The input is a pole of the function, or the result is too large to store (no value). Excel shows `#NUM!` for an invalid input, a pole or a result that is too large, and `#VALUE!` if the iteration limit is reached. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.BINOMIAL_CDF(3,10,0.5) | 0.171875
+```
+
+- **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
+
+### `BETA_INC_INV`
+
+- **In plain words:** Answers this question: which `x` gives `beta_inc(a, b, x) = p`? Use it to find a limit for a given chance.
+
+- **Call:** `=SPECIAL.BETA_INC_INV(a, b, p)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | number (cell or typed value) | none | finite shape | finite shape > 0. |
+| `b` | number (cell or typed value) | none | finite shape | finite shape > 0. |
+| `p` | number (cell or typed value) | none | finite probability | finite probability in [0, 1]. |
+
+- **Result:** one number in the cell, no unit. The `x` from 0 to 1 with `beta_inc(a, b, x) = p`. It is 0 for `p = 0` and 1 for `p = 1`.
+- **Errors:** `a`, `b` or `p` is not valid (invalid input). The solver does not converge (no convergence). A step has no finite value (no value). Excel shows `#NUM!` for an invalid input, a pole or a result that is too large, and `#VALUE!` if the iteration limit is reached. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.BETA_INC_INV(2.5,3.5,0.5) | 0.406844940893
+```
+
+- **Method:** A bracketed Newton solver that works with the smaller of the two tails.
+
+### `EXPINT_EN`
+
+- **In plain words:** Gives the generalized exponential integral of order `n` at `x`.
+
+- **Call:** `=SPECIAL.EXPINT_EN(n, x)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | number (cell or typed value) | none | whole order | whole order in [0, 1000]. |
+| `x` | number (cell or typed value) | none | finite coordinate | finite coordinate >= 0; zero is a pole for n <= 1. |
+
+- **Result:** one number in the cell, no unit. The value of the function, no unit.
+- **Errors:** An input is NaN, infinite or outside the limits in the table (invalid input). The input is a pole of the function, or the result is too large to store (no value). Excel shows `#NUM!` for an invalid input, a pole or a result that is too large, and `#VALUE!` if the iteration limit is reached. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.EXPINT_EN(2,1.5) | 0.0731007865385
+```
+
+- **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
+
+### `EXPINT_E1`
+
+- **In plain words:** Gives the exponential integral E1 at `x`.
+
+- **Call:** `=SPECIAL.EXPINT_E1(x)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number (cell or typed value) | none | finite coordinate | finite coordinate >= 0; zero is a pole. |
+
+- **Result:** one number in the cell, no unit. The value of the function, no unit.
+- **Errors:** An input is NaN, infinite or outside the limits in the table (invalid input). The input is a pole of the function, or the result is too large to store (no value). Excel shows `#NUM!` for an invalid input, a pole or a result that is too large, and `#VALUE!` if the iteration limit is reached. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.EXPINT_E1(1.5) | 0.100019582407
+```
+
+- **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
+
+### `GAMMA_P`
+
+- **In plain words:** Gives the chance that a gamma-distributed random value is at most `x`. Use it for waiting times and for the chi-squared test.
+
+- **Call:** `=SPECIAL.GAMMA_P(a, x)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | number (cell or typed value) | none | finite shape | finite shape > 0. |
+| `x` | number (cell or typed value) | none | finite coordinate | finite coordinate >= 0; negative zero is invalid. |
+
+- **Result:** one number in the cell, no unit. A value from 0 to 1 (the regularized lower incomplete gamma function).
+- **Errors:** `a` is not finite or not above 0 (invalid input). `x` is not finite or is negative (invalid input). A series or fraction does not converge (no convergence). The tail is not finite (no value). Excel shows `#NUM!` for an invalid input, a pole or a result that is too large, and `#VALUE!` if the iteration limit is reached. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.GAMMA_P(2.5,1.5) | 0.300014164121
+```
+
+- **Method:** A power series for small `x` and a continued fraction for large `x`.
+
+### `GAMMA_Q`
+
+- **In plain words:** Gives the chance that a gamma-distributed random value is more than `x`. Use it when you need the small upper tail with full accuracy, for example a p-value.
+
+- **Call:** `=SPECIAL.GAMMA_Q(a, x)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | number (cell or typed value) | none | finite shape | finite shape > 0. |
+| `x` | number (cell or typed value) | none | finite coordinate | finite coordinate >= 0; negative zero is invalid. |
+
+- **Result:** one number in the cell, no unit. A value from 0 to 1. It is `1 - gamma_p(a, x)`.
+- **Errors:** `a` is not finite or not above 0 (invalid input). `x` is not finite or is negative (invalid input). A series or fraction does not converge (no convergence). The tail is not finite (no value). Excel shows `#NUM!` for an invalid input, a pole or a result that is too large, and `#VALUE!` if the iteration limit is reached. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.GAMMA_Q(2.5,1.5) | 0.699985835879
+```
+
+- **Method:** A power series for small `x` and a continued fraction for large `x`.
+
+### `GAMMA_P_INV`
+
+- **In plain words:** Answers this question: which `x` gives `gamma_p(a, x) = p`? Use it to find a limit for a given chance.
+
+- **Call:** `=SPECIAL.GAMMA_P_INV(a, p)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | number (cell or typed value) | none | finite shape | finite shape > 0. |
+| `p` | number (cell or typed value) | none | finite probability | finite probability in [0, 1]; one gives no value. |
+
+- **Result:** one number in the cell, no unit. The `x` with `gamma_p(a, x) = p`. It is 0 when `p` is 0.
+- **Errors:** `a` or `p` is not valid (invalid input). `p` is exactly 1 (no value, because the answer is infinite). The solver does not converge (no convergence). Excel shows `#NUM!` for an invalid input, a pole or a result that is too large, and `#VALUE!` if the iteration limit is reached. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.GAMMA_P_INV(2.5,0.5) | 2.17573009555
+```
+
+- **Method:** A bracketed Newton solver that works with the smaller of the two tails.
+
+### `GAMMA_Q_INV`
+
+- **In plain words:** Answers this question: which `x` gives `gamma_q(a, x) = q`? Use it when you know the small upper tail chance, for example a p-value, and need the limit.
+
+- **Call:** `=SPECIAL.GAMMA_Q_INV(a, q)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | number (cell or typed value) | none | finite shape | finite shape > 0. |
+| `q` | number (cell or typed value) | none | finite probability | finite probability in [0, 1]; zero gives no value. |
+
+- **Result:** one number in the cell, no unit. The `x` with `gamma_q(a, x) = q`. It is 0 when `q` is 1.
+- **Errors:** `a` or `q` is not valid (invalid input). `q` is exactly 0 (no value, because the answer is infinite). The solver does not converge (no convergence). Excel shows `#NUM!` for an invalid input, a pole or a result that is too large, and `#VALUE!` if the iteration limit is reached. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.GAMMA_Q_INV(2.5,0.5) | 2.17573009555
+```
+
+- **Method:** A bracketed Newton solver that works with the smaller of the two tails.
+
+### `DIGAMMA`
+
+- **In plain words:** Gives the rate of change of ln(gamma) at a point. Use it in statistics, for example to fit a gamma or beta distribution.
+
+- **Call:** `=SPECIAL.DIGAMMA(x)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number (cell or typed value) | none | finite real coordinate | finite real coordinate excluding zero and negative integers. |
+
+- **Result:** one number in the cell, no unit. The value of digamma at `x`.
+- **Errors:** `x` is not finite (invalid input). `x` is 0 or a negative whole number (no value). Excel shows `#NUM!` for an invalid input, a pole or a result that is too large, and `#VALUE!` if the iteration limit is reached. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.DIGAMMA(2.5) | 0.703156640645
+```
+
+- **Method:** A recurrence moves `x` up to 10 or more, then an asymptotic series gives the value; a reflection formula handles negative `x`.
+
+### `TRIGAMMA`
+
+- **In plain words:** Gives the rate of change of digamma at a point. Use it when you need the variance of an estimate in a gamma or beta model.
+
+- **Call:** `=SPECIAL.TRIGAMMA(x)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number (cell or typed value) | none | finite real coordinate | finite real coordinate excluding zero and negative integers. |
+
+- **Result:** one number in the cell, no unit. The value of trigamma at `x`. It is positive for `x > 0`.
+- **Errors:** `x` is not finite (invalid input). `x` is 0 or a negative whole number (no value). Excel shows `#NUM!` for an invalid input, a pole or a result that is too large, and `#VALUE!` if the iteration limit is reached. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.TRIGAMMA(2.5) | 0.4903577561
+```
+
+- **Method:** A recurrence moves `x` up to 10 or more, then an asymptotic series gives the value; a reflection formula handles negative `x`.
+
+### `POLYGAMMA`
+
+- **In plain words:** Gives the `n`-th derivative of digamma at `x`. Order 0 is digamma and order 1 is trigamma.
+
+- **Call:** `=SPECIAL.POLYGAMMA(n, x)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | number (cell or typed value) | none | whole order | whole order in [0, 64]. |
+| `x` | number (cell or typed value) | none | finite coordinate; x | finite coordinate; x > 0 for n >= 2; no poles. |
+
+- **Result:** one number in the cell, no unit. The value of the function, no unit.
+- **Errors:** An input is NaN, infinite or outside the limits in the table (invalid input). The input is a pole of the function, or the result is too large to store (no value). Excel shows `#NUM!` for an invalid input, a pole or a result that is too large, and `#VALUE!` if the iteration limit is reached. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.POLYGAMMA(2,3.5) | -0.108204051642
+```
+
+- **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
+
+### `HURWITZ_ZETA`
+
+- **In plain words:** Gives the Hurwitz zeta function: the sum of 1 / (k + q) to the power `s`, for k from 0 up.
+
+- **Call:** `=SPECIAL.HURWITZ_ZETA(s, q)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `s` | number (cell or typed value) | none | finite exponent | finite exponent > 1. |
+| `q` | number (cell or typed value) | none | finite shift | finite shift > 0. |
+
+- **Result:** one number in the cell, no unit. The value of the function, no unit.
+- **Errors:** An input is NaN, infinite or outside the limits in the table (invalid input). The input is a pole of the function, or the result is too large to store (no value). Excel shows `#NUM!` for an invalid input, a pole or a result that is too large, and `#VALUE!` if the iteration limit is reached. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.HURWITZ_ZETA(2,1.5) | 0.934802200545
+```
+
+- **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
+
+### `ZETA`
+
+- **In plain words:** Gives the Riemann zeta function at `s`.
+
+- **Call:** `=SPECIAL.ZETA(s)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `s` | number (cell or typed value) | none | finite real exponent | finite real exponent; one is a pole. |
+
+- **Result:** one number in the cell, no unit. The value of the function, no unit.
+- **Errors:** An input is NaN, infinite or outside the limits in the table (invalid input). The input is a pole of the function, or the result is too large to store (no value). Excel shows `#NUM!` for an invalid input, a pole or a result that is too large, and `#VALUE!` if the iteration limit is reached. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.ZETA(3) | 1.20205690316
+```
+
+- **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
+
+### `ZETAC`
+
+- **In plain words:** Gives zeta(s) minus 1. Use it for large `s`, where zeta is close to 1.
+
+- **Call:** `=SPECIAL.ZETAC(s)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `s` | number (cell or typed value) | none | finite real exponent | finite real exponent; one is a pole. |
+
+- **Result:** one number in the cell, no unit. The value of the function, no unit.
+- **Errors:** An input is NaN, infinite or outside the limits in the table (invalid input). The input is a pole of the function, or the result is too large to store (no value). Excel shows `#NUM!` for an invalid input, a pole or a result that is too large, and `#VALUE!` if the iteration limit is reached. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.ZETAC(3) | 0.20205690316
+```
+
+- **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
+
+### `DILOG`
+
+- **In plain words:** Gives the dilogarithm (Spence function) at `x`.
+
+- **Call:** `=SPECIAL.DILOG(x)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number (cell or typed value) | none | finite coordinate | finite coordinate <= 1. |
+
+- **Result:** one number in the cell, no unit. The value of the function, no unit.
+- **Errors:** An input is NaN, infinite or outside the limits in the table (invalid input). The input is a pole of the function, or the result is too large to store (no value). Excel shows `#NUM!` for an invalid input, a pole or a result that is too large, and `#VALUE!` if the iteration limit is reached. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.DILOG(0.5) | 0.582240526465
+```
+
+- **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
+
+### `DIRICHLET_ETA`
+
+- **In plain words:** Gives the Dirichlet eta function at `s`, the alternating form of zeta.
+
+- **Call:** `=SPECIAL.DIRICHLET_ETA(s)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `s` | number (cell or typed value) | none | finite real exponent | finite real exponent. |
+
+- **Result:** one number in the cell, no unit. The value of the function, no unit.
+- **Errors:** An input is NaN, infinite or outside the limits in the table (invalid input). The input is a pole of the function, or the result is too large to store (no value). Excel shows `#NUM!` for an invalid input, a pole or a result that is too large, and `#VALUE!` if the iteration limit is reached. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.DIRICHLET_ETA(2) | 0.822467033424
+```
+
+- **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
+
+## Errors
+
+| Engine kind | Excel cell | Meaning |
+| --- | --- | --- |
+| `invalid_input` | `#NUM!` | An argument is outside its domain, nonfinite or an invalid integer order. |
+| `no_value` | `#NUM!` | A pole, an unrepresentable result or an endpoint without a finite value. |
+| `no_convergence` | `#VALUE!` | The iteration limit was reached. |
+| `null_pointer`, `panic`, `unknown_error`, `bad_call` | `#VALUE!` | An engine or dispatch failure reported as `SpecialError`. |
+
+The adapter passes the wrapper's full error message to `CustomFunctions.Error`; Excel can show it in
+the cell's hover message. It includes the kind, status code, and available argument name and reason.
+For example, `=SPECIAL.GAMMA(-3)` produces `#NUM!` with a pole explanation.
+`#N/A` is available in the runtime's error factory but no current engine kind maps to it.
+Exceptions other than `SpecialError` pass through the adapter; a raw WebAssembly trap is not converted
+by this mapping. The adapter does not replace an error with a numeric result.
+
+## Number types
+
+Every argument and result is a `double` (a 64-bit floating point number). Whole-number arguments, such as an order `n`, are also Excel numbers. The XLL and the Office add-in use `double` only.
+
+## Accuracy
+
+The worksheet results have the same bits as the Rust `f64` results, because the add-in calls the same WebAssembly module. Excel shows fewer digits than it stores; the examples print 12 significant digits. The [validation report](https://github.com/ricemath/ricemath-special/blob/main/docs/validation-report.json) gives the largest error of each function against high-precision references.
+
+## Release notes
+
+Newest first.
+
+- **Unreleased:** this page has a plain section for each function. The Excel add-ins are in the repository only, not in a store.
+- **0.1.1 (2026-12-08):** the WebAssembly module and the JavaScript wrapper that the Office add-in uses were released with the C library.
+
+The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-special/blob/main/CHANGELOG.md).
+
+## Help
+
+To report a problem or ask a question, open an issue at [the issues page](https://github.com/ricemath/ricemath-special/issues).
+
+
+## Technical notes
+
+These notes are for maintainers.
+
+### How it works
+
+`excel/src/functions.html` is the shared runtime page. It loads Office.js and `register.js`.
+After Office readiness, registration fetches the adjacent `ricemath_special_wasm.wasm`, loads it with
+`wasm/js/special.js`, calls `setEngine`, installs the Office error factory and associates every id.
+A failed module fetch prevents association. The worksheet functions call the wrapper's `f64` methods;
+the wrapper calls the Rust bits in `wasm/`, which dispatch to the core crate. TypeScript performs no
+special-function calculation.
+
+`excel/generated/functions.json` comes from the JSDoc in `excel/src/functions.ts`, via
+`excel/tools/addin.mjs functions-json`. It supplies names, descriptions, parameters and result types.
+The manifest connects that metadata and the runtime resources to namespace `SPECIAL`.
+The build checks metadata and the manifest, emits JavaScript and copies the wrapper, module and page
+while preserving their relative layout. It does not bundle Office.js or publish an add-in.
+
+### Lint and tests
+
+Install host tooling outside the repository (owner setup):
+
+```sh
+npm install --prefix ~/.local/share/ricemath-js-tools typescript eslint typescript-eslint prettier @types/node
+```
+
+The gate adds that directory's `node_modules/.bin` to `PATH`; `RICEMATH_JS_TOOLS` can select another
+host tool prefix. Node 22 with type stripping runs the erasable TypeScript tests without Excel.
+No runtime npm dependency is installed by the gate.
+
+Run `nice -n 10 tools/gate.sh` from the checkout. Its Excel steps are:
+
+- `Excel: functions.json matches the JSDoc`: checks generated metadata against source comments.
+- `Excel: tsc --strict --noEmit`: checks the functions and Node test types.
+- `Excel: eslint (typescript-eslint strict) and prettier --check`: checks source and test lint,
+  exception syntax throughout `excel/`, and formatting throughout `excel/`.
+- `Excel: manifest check`: checks local manifest resources, namespace and version.
+- `Excel: custom functions under Node over the wasm module`: runs every `excel/tests/*.test.ts`,
+  including fixture replay, dispatch and error mapping, build checks, and this document's example.
+- `Excel: add-in build`: writes the offline build to `target/excel/dist`.
+
+Unavailable host tools or a missing WebAssembly target produce explicit `SKIPPED:` lines.
+The full successful gate ends with `GATE GREEN`. An ESLint exception must name the rule and reason:
+`// eslint-disable-next-line <rule> -- <reason>`.
+
+After the gate has built the module, run the documentation tests alone:
+
+```sh
+RICEMATH_SPECIAL_WASM="$PWD/target/wasm/ricemath_special_wasm.wasm" node --experimental-strip-types --test excel/tests/docs.test.ts
+```
+
+`docs.test.ts` checks the output line by line, reports the differing line, compares the TypeScript block
+with the example source, and requires a function table row for every id in `functions.json`.
+It also checks the document sections and exercises a changed output line as a negative test.
+
+`docs.test.ts` also replays every function example of this page through the add-in code and compares the printed value.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-special/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-special/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
