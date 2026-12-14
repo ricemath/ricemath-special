@@ -1,0 +1,55 @@
+6 mutants not caught before this row, 2 killed by this row, 4 listed as equivalent.
+
+The two threshold mutations are independent: the old
+`gamma_ratio::mutant_tests::threshold_uses_difference_path` counted differences
+from both argument orders together, so either surviving order could satisfy it.
+The test now requires a bit difference for each order separately. It exercises
+the private helper because the public function takes the direct-gamma path for
+these arguments. No production expression was changed.
+
+| Location | Mutation | Reason for equivalence |
+|---|---|---|
+| `src/incomplete_gamma.rs:169`, `gamma_pq`, `ONE.copysign(x) < ZERO` | `<` to `<=` | For the sealed `f32` and `f64` implementations, `ONE.copysign(x)` is exactly +1 or -1, so equality with zero is impossible. |
+| `src/polygamma.rs:94`, `digamma_core`, `x < ZERO` | `<` to `<=` | The public caller rejects both signed zeros through `is_pole`, and the recursive reflection argument `1 - x` is positive, so zero cannot reach this comparison. |
+| `src/polygamma.rs:157`, `trigamma_core`, `x < ZERO` | `<` to `<=` | The public caller rejects both signed zeros through `is_pole`, and the recursive reflection argument `1 - x` is positive, so zero cannot reach this comparison. |
+| `src/polygamma.rs:222`, `polygamma`, `x < ZERO` | `<` to `<=` | Orders 0 and 1 delegate before this check, and all other accepted orders reject both signed zeros through `is_pole` before this comparison. |
+
+| Location | Mutation | Killing check |
+|---|---|---|
+| `src/gamma_ratio.rs:58:10`, `exp_ln_gamma_ratio`, `a < xs` | `<` to `<=` | The numerator counter must find a result whose bits differ from the two-core path when `a == XS` and `b > XS`. |
+| `src/gamma_ratio.rs:58:20`, `exp_ln_gamma_ratio`, `b < xs` | `<` to `<=` | The denominator counter must independently find a result whose bits differ from the two-core path when `b == XS` and `a > XS`. |
+
+`tests/mutants_13_polygamma_gamma_ratio.rs` checks the observable signed-zero
+contracts for both floating types: the polygamma functions report `NoValue`
+at either zero; incomplete gamma rejects negative zero as `InvalidInput` for
+`x`, while positive zero returns the exact tail endpoints. These checks support
+the equivalence arguments; they do not claim to distinguish equivalent code.
+
+## Timeout review
+
+Locations below refer to the production lines, which this row leaves unchanged.
+An integer overflow panic in a debug build is not an iteration limit.
+
+| Location | Mutation | Explicit iteration limit and termination |
+|---|---|---|
+| `src/polygamma.rs:231`, `polygamma`, `x + steps < target` | `+` to `-` | None: for an input below the target, subtracting an increasing counter keeps the loop condition true until counter overflow. |
+| `src/polygamma.rs:234`, `polygamma`, `steps += 1` | `+=` to `*=` | None: the counter stays zero, so an initially true condition remains true forever. |
+| `src/polygamma.rs:234`, `polygamma`, `steps += 1` | `+=` to `-=` | None: decrementing the counter cannot progress toward the target and instead reaches integer overflow. |
+| `src/polygamma.rs:290`, `zeta_sum`, `q + n < 10 + s` | `+` to `-` | None: subtracting the counter prevents progress toward the target unless the independent nonfinite-sum or zero-term return fires. |
+| `src/polygamma.rs:294`, `zeta_sum`, nonfinite-sum or zero-term return | `\|\|` to `&&` | None: the conjunction suppresses either early exit by itself, leaving a counter that may overflow or stagnate after floating-point rounding for a very large target. |
+| `src/polygamma.rs:297`, `zeta_sum`, `n += 1` | `+=` to `*=` | None: the counter stays zero and a nonzero finite first term prevents the early return until sum overflow, which can take impractically many iterations or never occur after rounding stagnation. |
+
+The real polygamma recurrence has `n <= 64` and a target at most 74, so its
+increasing counter crosses the target promptly. The real `zeta_sum` also has no
+explicit iteration cap; its loop condition and independent early returns govern
+termination. These observations are code inspection, not a claim that all six
+timeout mutations ran to completion.
+
+## Validation
+
+The initial broad sweep confirmed both threshold mutations as `MISSED` before
+the strengthened assertion. The broad command enumerates 623 mutations and
+cannot complete twice within this task's session budget. Its initial pass was
+interrupted; the six supplied comparison mutations are checked separately.
+A complete broad rerun is still needed to establish whether there are additional
+missed mutations outside the supplied six. No full-sweep success is claimed.
