@@ -61,3 +61,16 @@ Each was also tested manually in an isolated copy: the reciprocal case
 failed with `0.0999999999999999` and the forward case with
 `10.00000000000001`. These are observed failing results, not reference values;
 the references are the exact recurrence identities above.
+
+Reproduce the six-case verification with cargo-mutants 27.1.0:
+
+```sh
+CARGO_NET_OFFLINE=true nice -n 10 cargo mutants -p ricemath-special \
+  -f src/polygamma.rs -f src/gamma_ratio.rs -f src/incomplete_gamma.rs \
+  --no-shuffle -j 2 \
+  -F '(:58:(10|20):|:169:27:|:94:10:|:157:10:|:222:10:).*replace < with <=' \
+  -o target/mutants-polygamma-gamma-ratio-final
+```
+
+Two jobs honor the repository CPU limit. The four equivalent misses make this
+command exit 2; its result is six tested, two caught, four missed, zero timeouts.
