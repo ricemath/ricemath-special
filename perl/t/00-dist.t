@@ -39,6 +39,7 @@ find(
             my $metadata = qr/(?:META[.](?:yml|json)|MYMETA[.].*)/xms;
             my $build    = qr/(?:Makefile|pm_to_blib|blib[\\\/].*)/xms;
             return if $relative =~ /\A(?:$metadata|$build)\z/xms;
+            return if $relative eq 't/00-dist.t.tdy';
             push @files, $relative;
         },
     },
@@ -56,7 +57,7 @@ my $workflow = read_file($workflow_path);
 like( $workflow, qr/^on:/xms, 'workflow declares triggers' );
 like( $workflow, qr/'v\*'/xms, 'workflow accepts v tags' );
 like( $workflow, qr/'perl-v\*'/xms, 'workflow accepts perl-v tags' );
-like( $workflow, qr/^  workflow_dispatch:/xms, 'workflow accepts manual dispatch' );
+like( $workflow, qr/^\s+workflow_dispatch:/xms, 'workflow accepts manual dispatch' );
 like( $workflow, qr/^    environment: cpan$/xms, 'publish job uses cpan environment' );
 like( $workflow, qr/fastapi[.]metacpan[.]org/xms, 'workflow checks MetaCPAN' );
 like( $workflow, qr/Math-RiceMath-Special-/xms, 'workflow checks the release name' );
