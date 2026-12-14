@@ -224,9 +224,9 @@ func TestReadmeSectionsInOrder(t *testing.T) {
 	readme := readModuleFile(t, "README.md")
 	pos := 0
 	for _, heading := range []string{
-		"# special\n", "[![Go Reference](https://pkg.go.dev/badge/ricemath.com/special.svg)](https://pkg.go.dev/ricemath.com/special)",
-		"\n## Install\n", "\n## Example\n", "\n## Functions\n", "\n## Errors\n", "\n## Accuracy\n",
-		"\n## Versions\n", "\n## Documentation\n", "\n## Licence\n",
+		"# special, for Go\n", "**Languages:**", "[![Go Reference](https://pkg.go.dev/badge/ricemath.com/special.svg)](https://pkg.go.dev/ricemath.com/special)",
+		"\n## Install\n", "\n## Quick start\n", "\n## Functions\n", "\n## Errors\n", "\n## Number types\n", "\n## Accuracy\n",
+		"\n## Release notes\n", "\n## Help\n", "\n## Technical notes\n", "<!-- user-page -->",
 	} {
 		i := strings.Index(readme[pos:], heading)
 		if i < 0 {

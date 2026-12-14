@@ -27,11 +27,7 @@ go mod edit -require=ricemath.com/special@v0.1.1 -replace=ricemath.com/special=.
 - The package is pure Go. It needs no cgo, no C compiler and no other module.
 - It runs on every platform that Go supports.
 
-Import it with this line:
-
-```go
-import special "ricemath.com/special"
-```
+Import it with the line `import special "ricemath.com/special"`.
 
 ## Quick start
 
