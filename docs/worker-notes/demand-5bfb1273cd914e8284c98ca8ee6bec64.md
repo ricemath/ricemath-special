@@ -11,3 +11,4 @@ Default-feature Rust tests and doctests passed. The generated validation report 
 The no_std host tests, rustdoc, thumbv7em build, generated C header check, and C99 smoke checks passed. The gate continues through binding builds and tests.
 C documentation examples and WebAssembly checks passed, including 8,055 fixture rows with equal bits. Python package tests passed (83 passed, 3 skipped). The wheel build is running.
 The offline Python wheel built and its 16 tests passed. PyO3 formatting and Clippy passed; its build and import checks are in progress.
+PyO3 tests passed (164). The gate stopped at staticcheck because its default cache directory is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME directed to target/gate-cache.
