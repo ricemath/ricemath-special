@@ -57,7 +57,7 @@ my $workflow       = read_file($workflow_path);
 my @workflow_lines = split /\n/xms, $workflow;
 my $workflow_has   = sub {
     my ($pattern) = @_;
-    return scalar grep {/$pattern/xms} @workflow_lines;
+    return scalar grep { $_ =~ $pattern } @workflow_lines;
 };
 ok( $workflow_has->(qr/^on:/xms),                   'workflow declares triggers' );
 ok( $workflow_has->(qr/'v\*'/xms),                  'workflow accepts v tags' );
