@@ -1,13 +1,12 @@
 with Ada.Text_IO;
 with AUnit.Assertions;
-with AUnit.Test_Cases.Registration;
 with Ricemath_Special;
 with Ricemath_Special.Float_Results;
 with Ricemath_Special.Long_Float_Results;
 
 package body Ricemath_Tests is
 
-   use AUnit.Test_Cases.Registration;
+   use AUnit.Test_Cases;
    use Ricemath_Special;
 
    Cargo_Path : constant String := "Cargo.toml";
