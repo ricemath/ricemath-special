@@ -2,9 +2,12 @@
 //! The inputs are the argument columns of the fixture file plus a few edge values.
 //! The file is `target/ada/libm_bits.tsv`; nothing is typed by hand but the edge inputs.
 
+use core::fmt::Write as _;
 use std::collections::BTreeSet;
-use std::fmt::Write as _;
 use std::fs;
+
+/// A libm function of one argument.
+type LibmFn = fn(f64) -> f64;
 
 #[test]
 fn write_libm_bits_for_ada() {
@@ -44,7 +47,7 @@ fn write_libm_bits_for_ada() {
         inputs.insert(f64::to_bits(v));
     }
     let mut out = String::from("function\tx\ty\n");
-    let fns: [(&str, fn(f64) -> f64); 4] = [
+    let fns: [(&str, LibmFn); 4] = [
         ("exp", libm::exp),
         ("log", libm::log),
         ("expm1", libm::expm1),
