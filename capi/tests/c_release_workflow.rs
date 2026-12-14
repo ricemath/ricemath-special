@@ -201,6 +201,7 @@ targets = [
     ('aarch64-apple-darwin', 'libricemath_special_capi.dylib', 'libricemath_special_capi.a'),
     ('x86_64-pc-windows-msvc', 'ricemath_special_capi.dll', 'ricemath_special_capi.dll.lib'),
 ]
+previous_directory = Path.cwd()
 with tempfile.TemporaryDirectory(prefix='c-archives-') as folder:
     os.chdir(folder)
     Path('capi/include').mkdir(parents=True)
@@ -247,6 +248,7 @@ with tempfile.TemporaryDirectory(prefix='c-archives-') as folder:
                 assert found == {root.name + '/' + name: data for name, data in expected.items()}
                 shutil.rmtree('dist')
             shutil.rmtree(root)
+    os.chdir(previous_directory)
 ";
 
 #[test]
