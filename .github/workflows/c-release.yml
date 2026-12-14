@@ -1,0 +1,232 @@
+name: C archives
+
+on:
+  push:
+    tags: ['v*', 'c-v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  RUSTUP_TOOLCHAIN: 1.100.1
+  CARGO_BUILD_JOBS: 2
+  MACOSX_DEPLOYMENT_TARGET: '11.0'
+
+concurrency:
+  group: c-release-${{ github.ref }}
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-gnu
+            runner: ubuntu-24.04
+            shared: libricemath_special_capi.so
+            static: libricemath_special_capi.a
+          - target: aarch64-unknown-linux-gnu
+            runner: ubuntu-24.04-arm
+            shared: libricemath_special_capi.so
+            static: libricemath_special_capi.a
+          - target: x86_64-apple-darwin
+            runner: macos-15-intel
+            shared: libricemath_special_capi.dylib
+            static: libricemath_special_capi.a
+          - target: aarch64-apple-darwin
+            runner: macos-15
+            shared: libricemath_special_capi.dylib
+            static: libricemath_special_capi.a
+          - target: x86_64-pc-windows-msvc
+            runner: windows-latest
+            shared: ricemath_special_capi.dll
+            static: ricemath_special_capi.dll.lib
+    runs-on: ${{ matrix.runner }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      ARCHIVE_TARGET: ${{ matrix.target }}
+      SHARED_LIBRARY: ${{ matrix.shared }}
+      STATIC_LIBRARY: ${{ matrix.static }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install the fixed Rust toolchain and target
+        run: |
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --no-self-update
+          rustup target add "$ARCHIVE_TARGET"
+      - name: Build the C libraries
+        run: |
+          set -euo pipefail
+          if [[ "$ARCHIVE_TARGET" == *apple-darwin ]]; then
+            export RUSTFLAGS='-C link-arg=-Wl,-install_name,@rpath/libricemath_special_capi.dylib'
+          fi
+          cargo build --locked --release --target "$ARCHIVE_TARGET" -p ricemath-special-capi
+      - name: Stage the header, libraries, and licences
+        id: stage
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          import shutil
+          import subprocess
+
+          metadata = json.loads(subprocess.check_output([
+              'cargo', 'metadata', '--locked', '--offline', '--no-deps', '--format-version', '1'
+          ]))
+          package = next(p for p in metadata['packages'] if p['name'] == 'ricemath-special-capi')
+          version = package['version']
+          target = os.environ['ARCHIVE_TARGET']
+          root = Path('target') / f'ricemath-special-capi-{version}-{target}'
+          (root / 'include').mkdir(parents=True)
+          (root / 'lib').mkdir()
+          shutil.copy2('capi/include/ricemath_special.h', root / 'include/ricemath_special.h')
+          for name in ['LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE']:
+              shutil.copy2(name, root / name)
+          built = Path('target') / target / 'release'
+          for name in [os.environ['SHARED_LIBRARY'], os.environ['STATIC_LIBRARY']]:
+              shutil.copy2(built / name, root / 'lib' / name)
+          if target.endswith('windows-msvc'):
+              static = built / 'ricemath_special_capi.lib'
+              if static.is_file():
+                  shutil.copy2(static, root / 'lib' / static.name)
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as output:
+              output.write(f'STAGE_ROOT={root.as_posix()}\n')
+          PY
+      - name: Compile and run C99 with the static and shared libraries
+        if: runner.os != 'Windows'
+        run: |
+          set -euo pipefail
+          libs=(-lm)
+          if [ "$RUNNER_OS" = Linux ]; then
+            libs+=(-ldl -lpthread)
+          fi
+          cc -std=c99 -Wall -Wextra -Werror -pedantic -I "$STAGE_ROOT/include" \
+            capi/tests/smoke.c "$STAGE_ROOT/lib/libricemath_special_capi.a" "${libs[@]}" -o target/capi-smoke-static
+          target/capi-smoke-static
+          cc -std=c99 -Wall -Wextra -Werror -pedantic -I "$STAGE_ROOT/include" \
+            capi/tests/smoke.c "$STAGE_ROOT/lib/$SHARED_LIBRARY" "${libs[@]}" \
+            -Wl,-rpath,"$PWD/$STAGE_ROOT/lib" -o target/capi-smoke-shared
+          LD_LIBRARY_PATH="$PWD/$STAGE_ROOT/lib" DYLD_LIBRARY_PATH="$PWD/$STAGE_ROOT/lib" target/capi-smoke-shared
+      - name: Set up MSVC
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1
+      - name: Compile and run C99 with the Windows DLL
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          cl /nologo /std:c11 /W3 /I "$env:STAGE_ROOT/include" capi/tests/smoke.c "$env:STAGE_ROOT/lib/ricemath_special_capi.dll.lib" /Fe:target/capi-smoke.exe
+          if ($LASTEXITCODE -ne 0) { throw "C smoke compilation failed" }
+          $env:PATH = "$PWD/$env:STAGE_ROOT/lib;$env:PATH"
+          & ./target/capi-smoke.exe
+          if ($LASTEXITCODE -ne 0) { throw "C smoke test failed" }
+      - name: Pack the archive with fixed timestamps and sorted paths
+        id: pack
+        run: |
+          python - <<'PY'
+          import gzip
+          import os
+          from pathlib import Path
+          import subprocess
+          import tarfile
+          import time
+          import zipfile
+
+          root = Path(os.environ['STAGE_ROOT'])
+          epoch = int(subprocess.check_output(['git', 'show', '-s', '--format=%ct', 'HEAD']))
+          paths = sorted(root.rglob('*'))
+          Path('dist').mkdir()
+          if os.environ['ARCHIVE_TARGET'].endswith('windows-msvc'):
+              archive = Path('dist') / f'{root.name}.zip'
+              stamp = time.gmtime(max(epoch, 315532800))[:6]
+              with zipfile.ZipFile(archive, 'w', compression=zipfile.ZIP_DEFLATED) as output:
+                  for path in paths:
+                      if path.is_file():
+                          info = zipfile.ZipInfo(path.relative_to(root.parent).as_posix(), stamp)
+                          info.create_system = 3
+                          info.external_attr = 0o100644 << 16
+                          output.writestr(info, path.read_bytes(), compress_type=zipfile.ZIP_DEFLATED)
+              with zipfile.ZipFile(archive) as check:
+                  assert check.testzip() is None, 'ZIP checksum failure'
+          else:
+              archive = Path('dist') / f'{root.name}.tar.gz'
+              with archive.open('wb') as raw:
+                  with gzip.GzipFile(filename='', mode='wb', fileobj=raw, mtime=epoch) as compressed:
+                      with tarfile.open(fileobj=compressed, mode='w') as output:
+                          for path in [root, *paths]:
+                              info = output.gettarinfo(str(path), path.relative_to(root.parent).as_posix())
+                              info.uid = info.gid = 0
+                              info.uname = info.gname = ''
+                              info.mtime = epoch
+                              info.mode = 0o755 if path.is_dir() else 0o644
+                              if path.is_file():
+                                  with path.open('rb') as source:
+                                      output.addfile(info, source)
+                              else:
+                                  output.addfile(info)
+              with tarfile.open(archive, 'r:gz') as check:
+                  for member in check:
+                      if member.isfile():
+                          assert check.extractfile(member).read() == (root.parent / member.name).read_bytes()
+          with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
+              output.write(f'archive={archive.as_posix()}\n')
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: c-archive-${{ matrix.target }}
+          path: ${{ steps.pack.outputs.archive }}
+          if-no-files-found: error
+
+  release:
+    needs: build
+    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/c-v'))
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check the tag against both Cargo versions
+        run: |
+          set -euo pipefail
+          tag="${GITHUB_REF_NAME#c-}"
+          tag="${tag#v}"
+          version=$(python3 -c 'import tomllib; print(tomllib.load(open("capi/Cargo.toml", "rb"))["package"]["version"])')
+          core_version=$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml", "rb"))["package"]["version"])')
+          test "$tag" = "$version"
+          test "$tag" = "$core_version"
+          echo "ARCHIVE_VERSION=$version" >> "$GITHUB_ENV"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: c-archive-*
+          merge-multiple: true
+          path: dist
+      - name: Verify the archive set and generate checksums
+        working-directory: dist
+        run: |
+          set -euo pipefail
+          archives=()
+          for target in x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu x86_64-apple-darwin aarch64-apple-darwin x86_64-pc-windows-msvc; do
+            suffix=tar.gz
+            if [ "$target" = x86_64-pc-windows-msvc ]; then suffix=zip; fi
+            file="ricemath-special-capi-$ARCHIVE_VERSION-$target.$suffix"
+            test -s "$file"
+            archives+=("$file")
+          done
+          test "$(find . -maxdepth 1 -type f | wc -l)" -eq 5
+          sha256sum "${archives[@]}" > SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+      - name: Attach the archives and checksums to the tag release
+        working-directory: dist
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          if ! gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY"; then
+            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --title "$GITHUB_REF_NAME" --generate-notes
+          fi
+          gh release upload "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --clobber ./*.tar.gz ./*.zip SHA256SUMS.txt
