@@ -51,6 +51,25 @@ require Math::RiceMath::Special;
 my @missing = grep { index( $text, "`$_`" ) < 0 } @Math::RiceMath::Special::EXPORT_OK;
 is( \@missing, [], 'document names every EXPORT_OK name' );
 
+# Given each function example of the document, when its code runs, then its output equals the text block after it.
+Math::RiceMath::Special->import(@Math::RiceMath::Special::EXPORT_OK);
+my $examples = 0;
+while ( $text =~ /```perl\n(printf\ "%[.]10g\\n",\ (\w+)\([^\n]*\);)\n```\n\n```text\n(.*?)```/gxms ) {
+    my ( $code, $name, $want ) = ( $1, $2, $3 );
+    my $got = q{};
+    {
+        open my $out, '>', \$got;
+        my $old = select $out;
+        my $okay = eval "$code; 1";    ## no critic (BuiltinFunctions::ProhibitStringyEval) -- Replay a document example.
+        select $old;
+        close $out;
+        ok( $okay, "example of $name runs" );
+    }
+    is( $got, $want, "example of $name matches the document" );
+    $examples++;
+}
+is( $examples, scalar @Math::RiceMath::Special::EXPORT_OK / 2, 'every function has one example' );
+
 done_testing;
 
 1;
