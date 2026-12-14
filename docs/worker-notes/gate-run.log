@@ -1981,3 +1981,18 @@ All checks passed!
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.14s
    Compiling pyo3-ffi v0.30.1
    Compiling pyo3 v0.30.1
+   Compiling ricemath-special-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-127381-39d65bbdae704d8e8c985886bc09230a/demand-d08bda40d8484682998ab83ab6af10d7-20261214-172736/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 16.52s
+........................................................................ [ 43%]
+........................................................................ [ 87%]
+....................                                                     [100%]
+164 passed in 0.57s
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
+0 issues.
+
+== Go: tests with the race detector, benchmarks once
