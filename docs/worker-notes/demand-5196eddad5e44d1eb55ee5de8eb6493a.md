@@ -8,3 +8,4 @@ The final Rust check is 111 lines, reducing the task from 553 to 385 lines befor
 The gate passed workspace and no_std Rust tests, WebAssembly checks, and Python package tests; remaining binding checks continue without network access.
 The gate stopped at a read-only staticcheck cache; rerun with XDG_CACHE_HOME and TMPDIR under target/ to keep runtime writes inside the checkout.
 The rerun passed Rust, WebAssembly, and Python checks again; cache and temporary paths now point inside the checkout.
+Finished: 386 task lines plus 11 note lines meet the 400-line budget; focused tests and Clippy pass, but the full gate stops at the standalone-Go git-archive extraction check.
