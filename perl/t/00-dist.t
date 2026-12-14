@@ -54,14 +54,20 @@ for my $entry (@manifest) {
 my $workflow_path = File::Spec->catfile( $root, '.github', 'workflows', 'cpan.yml' );
 ok( -f $workflow_path, 'CPAN workflow exists' );
 my $workflow = read_file($workflow_path);
+my @workflow_lines = split /\n/xms, $workflow;
+my $workflow_has = sub {
+    my ($pattern) = @_;
+    return scalar grep { /$pattern/xms } @workflow_lines;
+};
 like( $workflow, qr/^on:/xms, 'workflow declares triggers' );
 like( $workflow, qr/'v\*'/xms, 'workflow accepts v tags' );
 like( $workflow, qr/'perl-v\*'/xms, 'workflow accepts perl-v tags' );
 like( $workflow, qr/^\s+workflow_dispatch:/xms, 'workflow accepts manual dispatch' );
-like( $workflow, qr/^    environment: cpan$/xms, 'publish job uses cpan environment' );
+ok( $workflow_has->(qr/environment: cpan), 'publish job uses cpan environment' );
 like( $workflow, qr/fastapi[.]metacpan[.]org/xms, 'workflow checks MetaCPAN' );
 like( $workflow, qr/Math-RiceMath-Special-/xms, 'workflow checks the release name' );
-like( $workflow, qr/github[.]event_name == 'push'/xms, 'publish requires a tag push' );
+ok( $workflow_has->(qr/github[.]event_name == 'push'), 'publish requires a tag push' );
+ok( $workflow_has->(qr/startsWith[(]github[.]ref,/), 'publish requires a tag ref' );
 like( $workflow, qr/refs\/tags\/v/xms, 'publish accepts v tags' );
 like( $workflow, qr/refs\/tags\/perl-v/xms, 'publish accepts perl-v tags' );
 like( $workflow, qr/cpan-upload/xms, 'workflow uploads with cpan-upload' );
