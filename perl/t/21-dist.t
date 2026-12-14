@@ -29,7 +29,8 @@ my $start = getcwd();
 chdir $copy;
 is( system( $^X,   'Makefile.PL' ) >> 8, 0, 'perl Makefile.PL' );
 is( system( $make, 'distcheck' ) >> 8,   0, 'make distcheck' );
-is( system( $make, 'dist' ) >> 8,        0, 'make dist' );
+is( system( $make, 'distdir' ) >> 8,     0, 'make distdir' );
+is( system( $make, 'distmeta' ) >> 8,    0, 'make distmeta' );
 
 # Given generated metadata, when validated, then CPAN meta-spec 2 fields are present.
 my $meta = CPAN::Meta->load_file('Math-RiceMath-Special-v0.1.1/META.json');
@@ -54,6 +55,7 @@ is( [ sort keys %{ $data->{prereqs}{runtime}{requires} } ],
     [ 'FFI::Platypus', 'perl' ],
     'no extra runtime prerequisites'
 );
+is( system( $make, 'dist' ) >> 8, 0, 'make dist' );
 my @tarballs = glob 'Math-RiceMath-Special-*.tar.gz';
 is( \@tarballs, ['Math-RiceMath-Special-v0.1.1.tar.gz'], 'release tarball made' );
 chdir $start;

@@ -35,9 +35,9 @@ find(
         wanted   => sub {
             return if !-f $_;
             my $relative = File::Spec->abs2rel( $_, $dist );
-            return
-                if $relative
-                =~ /\A(?:META[.](?:yml|json)|MYMETA[.].*|Makefile|pm_to_blib|blib[\\\/].*)\z/xms;
+            my $metadata = qr/(?:META[.](?:yml|json)|MYMETA[.].*)/xms;
+            my $build    = qr/(?:Makefile|pm_to_blib|blib[\\\/].*)/xms;
+            return if $relative =~ /\A(?:$metadata|$build)\z/xms;
             push @files, $relative;
         },
     },
