@@ -173,17 +173,7 @@ fn embedded_python(text: &str, step: &str) -> Result<String, Box<dyn core::error
         .map_err(Into::into)
 }
 
-#[test]
-fn given_library_files_when_workflow_scripts_run_then_archives_are_complete_and_repeatable()
--> TestResult {
-    let text = workflow()?;
-    let stage = embedded_python(&text, "- name: Stage the header, libraries, and licences")?;
-    let pack = embedded_python(
-        &text,
-        "- name: Pack the archive with fixed timestamps and sorted paths",
-    )?;
-    // Exercise the workflow's own scripts with synthetic build outputs; no compiler or network call.
-    let driver = r"
+const ARCHIVE_DRIVER: &str = r"
 import gzip
 import io
 import json
@@ -258,8 +248,20 @@ with tempfile.TemporaryDirectory(prefix='c-archives-') as folder:
                 shutil.rmtree('dist')
             shutil.rmtree(root)
 ";
+
+#[test]
+fn given_library_files_when_workflow_scripts_run_then_archives_are_complete_and_repeatable()
+-> TestResult {
+    let text = workflow()?;
+    let stage = embedded_python(&text, "- name: Stage the header, libraries, and licences")?;
+    let pack = embedded_python(
+        &text,
+        "- name: Pack the archive with fixed timestamps and sorted paths",
+    )?;
+    // Exercise the workflow's own scripts with synthetic build outputs; no compiler or network call.
+
     let output = std::process::Command::new(if cfg!(windows) { "python" } else { "python3" })
-        .args(["-I", "-c", driver])
+        .args(["-I", "-c", ARCHIVE_DRIVER])
         .env("STAGE_SCRIPT", stage)
         .env("PACK_SCRIPT", pack)
         .output()?;
