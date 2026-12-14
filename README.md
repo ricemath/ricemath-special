@@ -71,6 +71,8 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
+gamma(4.5) = 11.63172839656745
+ln gamma(4.5) = 2.4537365708424423
 ```
 
 This program shows an error. Gamma has a pole at 0, so the call returns `Error::NoValue`.
@@ -87,6 +89,7 @@ fn main() {
 ```
 
 ```text
+no value: the argument is a pole of the function
 ```
 
 ## Functions
@@ -167,6 +170,7 @@ println!("gamma(5.0) = {value}");
 ```
 
 ```text
+gamma(5.0) = 24
 ```
 
 - **Method:** Stirling series for large `x`, a reflection formula for negative `x`, and a recurrence to move small `x` up.
@@ -207,6 +211,7 @@ println!("ln_gamma(1000.0) = {value}");
 ```
 
 ```text
+ln_gamma(1000.0) = 5905.220423209181
 ```
 
 - **Method:** Stirling series for large `x`, and a reflection formula and a recurrence for the other values.
@@ -243,6 +248,7 @@ println!("gamma_sign(-0.5) = {value}");
 ```
 
 ```text
+gamma_sign(-0.5) = -1
 ```
 
 - **Method:** It looks at the sign of `x` and at the integer part of `x`, because gamma changes sign between each pair of negative whole numbers.
@@ -279,6 +285,7 @@ println!("digamma(1.0) = {value}");
 ```
 
 ```text
+digamma(1.0) = -0.5772156649015323
 ```
 
 - **Method:** A recurrence moves `x` up to 10 or more, then an asymptotic series gives the value; a reflection formula handles negative `x`.
@@ -315,6 +322,7 @@ println!("trigamma(1.0) = {value}");
 ```
 
 ```text
+trigamma(1.0) = 1.6449340668482264
 ```
 
 - **Method:** A recurrence moves `x` up to 10 or more, then an asymptotic series gives the value; a reflection formula handles negative `x`.
@@ -352,6 +360,7 @@ println!("beta(2.0, 3.0) = {value}");
 ```
 
 ```text
+beta(2.0, 3.0) = 0.08333333333333333
 ```
 
 - **Method:** It uses the gamma method, in a form that does not overflow for large `a` and `b`.
@@ -389,6 +398,7 @@ println!("ln_beta(100.0, 200.0) = {value}");
 ```
 
 ```text
+ln_beta(100.0, 200.0) = -192.13419227497894
 ```
 
 - **Method:** It uses the log-gamma method, in a form that keeps its accuracy for large `a` and `b`.
@@ -426,6 +436,7 @@ println!("gamma_ratio(100.5, 100.0) = {value}");
 ```
 
 ```text
+gamma_ratio(100.5, 100.0) = 9.987507861262516
 ```
 
 - **Method:** It takes the difference of two log-gamma values in a way that loses few digits.
@@ -464,6 +475,7 @@ println!("pochhammer(3.0, 2.0) = {value}");
 ```
 
 ```text
+pochhammer(3.0, 2.0) = 11.999999999999993
 ```
 
 - **Method:** It uses the gamma ratio method.
@@ -500,6 +512,7 @@ println!("erf(0.5) = {value}");
 ```
 
 ```text
+erf(0.5) = 0.5204998778130465
 ```
 
 - **Method:** A power series for small `|x|` and a continued fraction for large `|x|`.
@@ -536,6 +549,7 @@ println!("erfc(3.0) = {value}");
 ```
 
 ```text
+erfc(3.0) = 0.000022090496998585448
 ```
 
 - **Method:** A power series for small `|x|` and a continued fraction for large `|x|`.
@@ -573,6 +587,7 @@ println!("erfcx(10.0) = {value}");
 ```
 
 ```text
+erfcx(10.0) = 0.056140992743822574
 ```
 
 - **Method:** A power series for small `|x|` and a continued fraction for large `|x|`.
@@ -608,6 +623,7 @@ println!("dawson(1.0) = {value}");
 ```
 
 ```text
+dawson(1.0) = 0.5380795069127683
 ```
 
 - **Method:** A power series for small `|x|` and an asymptotic series for large `|x|`.
@@ -645,6 +661,7 @@ println!("erf_inv(0.5) = {value}");
 ```
 
 ```text
+erf_inv(0.5) = 0.4769362762044699
 ```
 
 - **Method:** A bracketed Newton solver on `erf` or `erfc`, with a symmetry rule for negative `p`.
@@ -682,6 +699,7 @@ println!("erfc_inv(0.5) = {value}");
 ```
 
 ```text
+erfc_inv(0.5) = 0.4769362762044699
 ```
 
 - **Method:** A bracketed Newton solver on `erfc`, with a symmetry rule for `q` above 1.
@@ -721,6 +739,7 @@ println!("gamma_p(2.0, 3.0) = {value}");
 ```
 
 ```text
+gamma_p(2.0, 3.0) = 0.8008517265285443
 ```
 
 - **Method:** A power series for small `x` and a continued fraction for large `x`.
@@ -760,6 +779,7 @@ println!("gamma_q(2.5, 4.0) = {value}");
 ```
 
 ```text
+gamma_q(2.5, 4.0) = 0.15623562757772244
 ```
 
 - **Method:** A power series for small `x` and a continued fraction for large `x`.
@@ -798,6 +818,7 @@ println!("gamma_p_inv(2.0, 0.5) = {value}");
 ```
 
 ```text
+gamma_p_inv(2.0, 0.5) = 1.678346990016661
 ```
 
 - **Method:** A bracketed Newton solver that works with the smaller of the two tails.
@@ -836,6 +857,7 @@ println!("gamma_q_inv(3.0, 0.99) = {value}");
 ```
 
 ```text
+gamma_q_inv(3.0, 0.99) = 0.4360451650782934
 ```
 
 - **Method:** A bracketed Newton solver that works with the smaller of the two tails.
@@ -875,6 +897,7 @@ println!("beta_inc(2.0, 3.0, 0.4) = {value}");
 ```
 
 ```text
+beta_inc(2.0, 3.0, 0.4) = 0.5248
 ```
 
 - **Method:** A continued fraction, with a swap of the two shapes when `x` is large.
@@ -914,6 +937,7 @@ println!("beta_inc_inv(2.0, 3.0, 0.5) = {value}");
 ```
 
 ```text
+beta_inc_inv(2.0, 3.0, 0.5) = 0.38572756813238956
 ```
 
 - **Method:** A bracketed Newton solver that works with the smaller of the two tails.

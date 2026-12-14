@@ -2,7 +2,6 @@
 
 use ricemath_special::Error;
 use std::cell::RefCell;
-use std::fmt::Write as _;
 
 thread_local! {
     static OUT: RefCell<String> = const { RefCell::new(String::new()) };
@@ -11,8 +10,11 @@ thread_local! {
 // The README examples print with `println!`. This macro keeps the text, so a test can compare it.
 macro_rules! println {
     ($($arg:tt)*) => {{
+        let text = format!($($arg)*);
         OUT.with(|out| {
-            let _ = writeln!(out.borrow_mut(), $($arg)*);
+            let mut out = out.borrow_mut();
+            out.push_str(&text);
+            out.push('\n');
         });
     }};
 }
@@ -215,7 +217,6 @@ const EXAMPLES: [fn() -> Result<(), Error>; 23] = [
     readme_block_23,
 ];
 
-
 // Given root re-exports, when reading the index, then every function has one row with units.
 #[test]
 fn readme_indexes_every_root_function() {
@@ -312,15 +313,6 @@ fn readme_sections_and_example_stay_in_sync() {
         OUT.with(|out| out.borrow_mut().clear());
         EXAMPLES[index]().expect("example runs");
         let got = OUT.with(|out| out.borrow().clone());
-        if std::env::var_os("RMSP2_DUMP").is_some() {
-            use std::io::Write as _;
-            let mut file = std::fs::OpenOptions::new()
-                .create(true)
-                .append(true)
-                .open(concat!(env!("CARGO_MANIFEST_DIR"), "/target/rmsp2/dump.txt"))
-                .expect("dump");
-            writeln!(file, "{number}\t{got:?}").expect("write");
-        }
         assert_eq!(got, expected, "printed result of example {number}");
     }
 }
@@ -386,7 +378,10 @@ fn indent_example(body: &str) -> String {
 #[test]
 fn guides_have_runnable_examples() -> Result<(), Box<dyn core::error::Error>> {
     let mut pages = 0;
-    for link in include_str!("../README.md").split("](https://github.com/ricemath/ricemath-special/blob/main/docs/guide/").skip(1) {
+    for link in include_str!("../README.md")
+        .split("](https://github.com/ricemath/ricemath-special/blob/main/docs/guide/")
+        .skip(1)
+    {
         let (name, _) = link.split_once(')').ok_or("missing link end")?;
         let page = std::fs::read_to_string(
             std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -457,7 +452,10 @@ fn readme_and_guide_links_resolve() -> Result<(), Box<dyn core::error::Error>> {
     }
     assert!(checked > 20);
     let index = std::fs::read_to_string(root.join("docs/guide/index.md"))?;
-    for link in include_str!("../README.md").split("](https://github.com/ricemath/ricemath-special/blob/main/docs/guide/").skip(1) {
+    for link in include_str!("../README.md")
+        .split("](https://github.com/ricemath/ricemath-special/blob/main/docs/guide/")
+        .skip(1)
+    {
         let (name, _) = link.split_once(')').ok_or("missing link end")?;
         assert!(index.contains(&format!("]({name})")), "index lacks {name}");
     }
