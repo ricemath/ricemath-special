@@ -15,6 +15,7 @@ import pytest
 _PYTHON = Path(__file__).resolve().parents[1]
 _README = _PYTHON / "README.md"
 _DESCRIPTION_LIMIT = 120
+_REPO = "https://github.com/ricemath/ricemath-special"
 _FORBIDDEN = ("factory-progress", "dev-0", "owner", "path/to/", "ctypes", "pyo3")
 _SECTIONS = (
     "## Install",
@@ -64,9 +65,7 @@ def test_readme_examples_print_their_documented_output(tmp_path: Path) -> None:
         if index + 1 < len(blocks) and blocks[index + 1][0] == "text":
             pairs += 1
             if output.getvalue() != blocks[index + 1][1]:
-                expected = blocks[index + 1][1]
-                got = output.getvalue()
-                pytest.fail(f"example {index} output differs: {got!r} != {expected!r}")
+                pytest.fail(f"example {index} output differs: {output.getvalue()!r}")
     if pairs < len(_stub_functions()) // 2 + 3:
         pytest.fail(f"too few examples with output: {pairs}")
 
@@ -132,9 +131,5 @@ def test_pyproject_uses_readme_file_and_project_urls() -> None:
     if any(item.startswith("License ::") for item in project["classifiers"]):
         pytest.fail("a licence classifier must not be used with a licence expression")
     for key in ("Homepage", "Documentation", "Repository", "Issues", "Changelog"):
-        if (
-            not project["urls"]
-            .get(key, "")
-            .startswith("https://github.com/ricemath/ricemath-special")
-        ):
+        if not project["urls"].get(key, "").startswith(_REPO):
             pytest.fail(f"missing project url: {key}")
