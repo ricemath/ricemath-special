@@ -74,3 +74,13 @@ CARGO_NET_OFFLINE=true nice -n 10 cargo mutants -p ricemath-special \
 
 Two jobs honor the repository CPU limit. The four equivalent misses make this
 command exit 2; its result is six tested, two caught, four missed, zero timeouts.
+
+The new tests pass in ordinary and no_std Rust runs (0.00 seconds each).
+The gate passed every check through XLL compilation and lint, then failed at
+its final Wine harness because wineserver cannot create its socket directory
+under read-only `/run/user/1000/wine`. Redirecting `XDG_RUNTIME_DIR` and `TMPDIR`
+did not change that path. `GATE GREEN` was not reached.
+Earlier environment failures were resolved by writable caches under `target/`
+and routing the read-only `git archive` call to `/usr/bin/git`, whose piped
+archive is valid; the Git shim's piped archive was invalid. The gate script
+and protected files were not changed.
