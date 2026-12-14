@@ -9,10 +9,6 @@ Install the Perl distribution when it is available on CPAN:
 
 ```sh
 cpanm Math::RiceMath::Special
-```
-
-
-```sh
 export RICEMATH_SPECIAL_LIB=/absolute/path/libricemath_special_capi.so
 perl -MMath::RiceMath::Special=erf,gamma -E 'say erf(0); say gamma(1)'
 ```
