@@ -26,14 +26,20 @@ fn incomplete_gamma_distinguishes_signed_zero() {
         assert_eq!(gamma_p(a, 0.0).unwrap().to_bits(), 0.0_f64.to_bits());
         assert_eq!(gamma_q(a, 0.0).unwrap().to_bits(), 1.0_f64.to_bits());
         for tail in [gamma_p, gamma_q] {
-            assert!(matches!(tail(a, -0.0), Err(Error::InvalidInput { name: "x", .. })));
+            assert!(matches!(
+                tail(a, -0.0),
+                Err(Error::InvalidInput { name: "x", .. })
+            ));
         }
     }
     for a in [0.5_f32, 1.0, 10.0] {
         assert_eq!(gamma_p(a, 0.0).unwrap().to_bits(), 0.0_f32.to_bits());
         assert_eq!(gamma_q(a, 0.0).unwrap().to_bits(), 1.0_f32.to_bits());
         for tail in [gamma_p, gamma_q] {
-            assert!(matches!(tail(a, -0.0), Err(Error::InvalidInput { name: "x", .. })));
+            assert!(matches!(
+                tail(a, -0.0),
+                Err(Error::InvalidInput { name: "x", .. })
+            ));
         }
     }
 }
