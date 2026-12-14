@@ -1,4 +1,6 @@
 package main;
+## no critic (Subroutines::ProtectPrivateSubs) -- Test the internal discovery without loading a native library.
+## no critic (ErrorHandling::RequireCarping) -- Preserve structured loader exception objects.
 use 5.020;
 use strict;
 use warnings;

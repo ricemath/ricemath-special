@@ -1,4 +1,6 @@
 package main;
+## no critic (Subroutines::ProtectPrivateSubs) -- Test the internal discovery without loading a native library.
+## no critic (ErrorHandling::RequireCarping) -- Preserve structured loader exception objects.
 use 5.020;
 use strict;
 use warnings;
@@ -29,7 +31,7 @@ is( [ Math::RiceMath::Special::_library_names('linux') ],
 );
 
 # Given controlled search locations, when discovered, then the first existing file wins.
-{
+sub check_discovery {
     my $tmp     = tempdir( CLEANUP => 1 );
     my $name    = 'libricemath_special_capi.so';
     my $share   = File::Spec->catdir( $tmp, qw(auto share dist Math-RiceMath-Special) );
@@ -50,7 +52,7 @@ is( [ Math::RiceMath::Special::_library_names('linux') ],
     local *Alien::RiceMath::dynamic_libs = sub { return $paths[0]; };
     local *FFI::CheckLib::find_lib       = sub { return $paths[2]; };
     is( Math::RiceMath::Special::_library_path( 'linux', $tmp ), $paths[0], 'override first' );
-    $ENV{RICEMATH_SPECIAL_LIB} = "$tmp/missing";
+    local $ENV{RICEMATH_SPECIAL_LIB} = "$tmp/missing";
     my $error = dies { Math::RiceMath::Special::_library_path( 'linux', $tmp ); };
     isa_ok( $error, ['Math::RiceMath::Special::Error::LibraryNotFound'] );
     like( "$error", qr/RICEMATH_SPECIAL_LIB=.*missing/xms, 'missing override is immediate' );
@@ -60,7 +62,7 @@ is( [ Math::RiceMath::Special::_library_names('linux') ],
         'missing override names archives'
     );
     like( "$error", qr/\Q$name\E/xms, 'diagnostic names platform library' );
-    $ENV{RICEMATH_SPECIAL_LIB} = q{};
+    local $ENV{RICEMATH_SPECIAL_LIB} = q{};
     is( Math::RiceMath::Special::_library_path( 'linux', $tmp ), $paths[0], 'Alien before share' );
     {
         local *Alien::RiceMath::dynamic_libs = sub { return "$tmp/absent"; };
@@ -72,11 +74,11 @@ is( [ Math::RiceMath::Special::_library_names('linux') ],
         local *FFI::CheckLib::find_lib = sub { die "optional helper failed\n"; };
         is( Math::RiceMath::Special::_library_path( 'linux', $tmp ),
             $paths[2], 'core system scan tolerates optional failure' );
-        $ENV{LD_LIBRARY_PATH}   = q{};
-        $ENV{DYLD_LIBRARY_PATH} = $system;
+        local $ENV{LD_LIBRARY_PATH}   = q{};
+        local $ENV{DYLD_LIBRARY_PATH} = $system;
         is( Math::RiceMath::Special::_library_path( 'linux', $tmp ),
             $paths[2], 'DYLD_LIBRARY_PATH is scanned' );
-        $ENV{DYLD_LIBRARY_PATH} = q{};
+        local $ENV{DYLD_LIBRARY_PATH} = q{};
         is( Math::RiceMath::Special::_library_path( 'linux', $tmp ),
             $paths[3], 'repository release fallback' );
         unlink $paths[3];
@@ -100,6 +102,8 @@ is( [ Math::RiceMath::Special::_library_names('linux') ],
         }
     }
 }
+
+check_discovery();
 
 # Given a native library, when public functions run, then simple identities hold.
 my $error = dies { Math::RiceMath::Special::_library_path(); };

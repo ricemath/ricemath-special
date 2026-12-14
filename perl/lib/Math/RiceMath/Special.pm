@@ -20,7 +20,8 @@ sub _library_names {
 }
 
 sub _first_file {
-    for my $path (@_) {
+    my @paths = @_;
+    for my $path (@paths) {
         return $path if defined $path && -f $path;
     }
     return;
@@ -36,6 +37,7 @@ sub _in_directories {
     return;
 }
 
+## no critic (Subroutines::ProhibitUnusedPrivateSubroutines) -- The FFI loader calls this internal discovery entry point.
 sub _library_path {
     my ( $platform, $root ) = @_;
     $platform //= $^O;
