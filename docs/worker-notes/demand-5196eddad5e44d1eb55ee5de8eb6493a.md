@@ -12,3 +12,4 @@ Corrected the extractor with a direct patch after a formatting-sensitive replace
 All four focused Rust tests pass in 0.35 seconds and clippy passes. The real Linux libraries also passed static and shared C99 smoke checks after staging, packing, and extraction through the workflow scripts.
 The gate has passed WebAssembly fixture replay and Python ctypes tests. The remaining checks cover the packaged Python module and the Go, Perl, MATLAB, Excel, and XLL bindings.
 Implementation is complete. Real archive extraction passed 128 checks for each Linux link mode; full gate is still checking the packaged bindings. No tags or releases were created, and no network commands were run.
+- 2026-12-14T18:39:45Z launcher: no commit for 60 s; 578 s elapsed. Files changed so far: .github/workflows/c-release.yml, capi/tests/c_release_workflow.rs, docs/c-api.md, docs/worker-notes/demand-5196eddad5e44d1eb55ee5de8eb6493a.md.
