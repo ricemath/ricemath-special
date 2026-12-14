@@ -10,6 +10,7 @@ use File::Spec;
 use File::Temp qw(tempdir);
 use FindBin    qw($Bin);
 use Cwd        qw(getcwd);
+use CPAN::Meta;
 
 my $make = $ENV{MAKE} // 'make';
 my $have = system("$make --version >/dev/null 2>&1") == 0;
@@ -29,6 +30,30 @@ chdir $copy;
 is( system( $^X,   'Makefile.PL' ) >> 8, 0, 'perl Makefile.PL' );
 is( system( $make, 'distcheck' ) >> 8,   0, 'make distcheck' );
 is( system( $make, 'dist' ) >> 8,        0, 'make dist' );
+
+# Given generated metadata, when validated, then CPAN meta-spec 2 fields are present.
+my $meta = CPAN::Meta->load_file('Math-RiceMath-Special-v0.1.1/META.json');
+ok( $meta, 'metadata validates' );
+my $data = $meta->as_struct;
+is( $data->{'meta-spec'}{version}, 2,                                     'meta-spec 2' );
+is( $data->{author},               ['Kevin J. Rice <info@ricemath.com>'], 'author' );
+is( $data->{license},              [qw(mit apache_2_0)],                  'dual license' );
+is( $data->{resources},
+    {   homepage   => 'https://github.com/ricemath/ricemath-special/blob/HEAD/docs/perl.md',
+        repository => {
+            type => 'git',
+            url  => 'https://github.com/ricemath/ricemath-special.git',
+            web  => 'https://github.com/ricemath/ricemath-special',
+        },
+        bugtracker => { web => 'https://github.com/ricemath/ricemath-special/issues' },
+    },
+    'CPAN resources'
+);
+is( $data->{prereqs}{runtime}{requires}{'FFI::Platypus'}, '2.00', 'FFI prerequisite' );
+is( [ sort keys %{ $data->{prereqs}{runtime}{requires} } ],
+    [ 'FFI::Platypus', 'perl' ],
+    'no extra runtime prerequisites'
+);
 my @tarballs = glob 'Math-RiceMath-Special-*.tar.gz';
 is( \@tarballs, ['Math-RiceMath-Special-v0.1.1.tar.gz'], 'release tarball made' );
 chdir $start;

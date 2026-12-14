@@ -3,12 +3,13 @@ package Math::RiceMath::Special;
 use 5.020;
 use strict;
 use warnings;
-use Exporter qw(import);
+use Exporter       qw(import);
 use File::Basename qw(dirname);
 use File::Spec;
 use Math::RiceMath::Special::FFI;
 our $VERSION = 'v0.1.1';
 our @EXPORT_OK;
+
 # Discovery is separate from loading so it needs no installed native library.
 sub _library_names {
     my ($platform) = @_;
@@ -38,8 +39,8 @@ sub _in_directories {
 sub _library_path {
     my ( $platform, $root ) = @_;
     $platform //= $^O;
-    $root //= File::Spec->rel2abs( File::Spec->catdir( dirname(__FILE__), qw(.. .. .. ..) ) );
-    my @names = _library_names($platform);
+    $root     //= File::Spec->rel2abs( File::Spec->catdir( dirname(__FILE__), qw(.. .. .. ..) ) );
+    my @names    = _library_names($platform);
     my $override = $ENV{RICEMATH_SPECIAL_LIB};
     if ( defined $override && $override ne q{} ) {
         return $override if -f $override;
@@ -47,14 +48,12 @@ sub _library_path {
     }
 
     my @alien = eval { require Alien::RiceMath; Alien::RiceMath->dynamic_libs; };
-    my $path = _first_file(@alien);
+    my $path  = _first_file(@alien);
     return $path if defined $path;
 
-    $path = _in_directories(
-        \@names,
+    $path = _in_directories( \@names,
         map { File::Spec->catdir( $_, qw(auto share dist Math-RiceMath-Special) ) }
-            grep { !ref $_ } @INC
-    );
+        grep { !ref $_ } @INC );
     return $path if defined $path;
 
     my @checked = eval {
@@ -64,8 +63,8 @@ sub _library_path {
     $path = _first_file(@checked);
     return $path if defined $path;
 
-    my @variables = $platform eq 'MSWin32' ? ('PATH') : qw(LD_LIBRARY_PATH DYLD_LIBRARY_PATH);
-    my $separator = $platform eq 'MSWin32' ? qr/;/xms : qr/:/xms;
+    my @variables   = $platform eq 'MSWin32' ? ('PATH') : qw(LD_LIBRARY_PATH DYLD_LIBRARY_PATH);
+    my $separator   = $platform eq 'MSWin32' ? qr/;/xms : qr/:/xms;
     my @directories = map { split $separator, $ENV{$_} // q{} } @variables;
     $path = _in_directories( \@names, @directories, qw(/usr/local/lib /usr/lib /opt/homebrew/lib) );
     return $path if defined $path;
@@ -79,10 +78,9 @@ sub _library_path {
 sub _library_missing {
     my ( $override, @names ) = @_;
     Math::RiceMath::Special::Error::LibraryNotFound->throw(
-        message => "C library not found: RICEMATH_SPECIAL_LIB=$override; tried "
+              message => "C library not found: RICEMATH_SPECIAL_LIB=$override; tried "
             . join( ', ', @names )
-            . '; get prebuilt archives at https://github.com/ricemath/ricemath-special/releases'
-    );
+            . '; get prebuilt archives at https://github.com/ricemath/ricemath-special/releases' );
     return;
 }
 

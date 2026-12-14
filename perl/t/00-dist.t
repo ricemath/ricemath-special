@@ -27,14 +27,17 @@ sub read_file {
 }
 
 # Given MANIFEST, when compared with the dist, then both list the same files.
-my @manifest = grep { !/\AMETA[.](?:yml|json)\z/xms } split /\n/xms, read_file( File::Spec->catfile( $dist, 'MANIFEST' ) );
+my @manifest = grep { !/\AMETA[.](?:yml|json)\z/xms } split /\n/xms,
+    read_file( File::Spec->catfile( $dist, 'MANIFEST' ) );
 my @files;
 find(
     {   no_chdir => 1,
         wanted   => sub {
             return if !-f $_;
             my $relative = File::Spec->abs2rel( $_, $dist );
-            return if $relative =~ /\A(?:META[.](?:yml|json)|MYMETA[.].*|Makefile|pm_to_blib|blib[\\\/].*)\z/xms;
+            return
+                if $relative
+                =~ /\A(?:META[.](?:yml|json)|MYMETA[.].*|Makefile|pm_to_blib|blib[\\\/].*)\z/xms;
             push @files, $relative;
         },
     },
@@ -49,8 +52,8 @@ for my $entry (@manifest) {
 ok( version::is_strict($Math::RiceMath::Special::VERSION), 'strict CPAN version' );
 my $cargo_path = File::Spec->catfile( $root, 'Cargo.toml' );
 if ( -f $cargo_path ) {
-    my $cargo = read_file($cargo_path);
-    my ($package) = $cargo =~ /\[package\]\s* (.*?) (?:\n\[|\z)/xms;
+    my $cargo     = read_file($cargo_path);
+    my ($package) = $cargo   =~ /\[package\]\s* (.*?) (?:\n\[|\z)/xms;
     my ($version) = $package =~ /^version\s*=\s*"([^"]+)"/xms;
     ok( defined $version, 'Cargo package version is present' );
     my $perl_version = $Math::RiceMath::Special::VERSION;
