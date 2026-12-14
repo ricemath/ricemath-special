@@ -9,3 +9,4 @@ Compiler and cross-language lint checks passed. The full gate reached cargo test
 The gate continues to compile Rust tests with two build jobs; no failure has been reported. Waiting for the declared gate rather than starting another build.
 Default-feature Rust tests and doctests passed. The generated validation report matches the checked-in report. The gate is now building and testing no_std mode on the host.
 The no_std host tests, rustdoc, thumbv7em build, generated C header check, and C99 smoke checks passed. The gate continues through binding builds and tests.
+C documentation examples and WebAssembly checks passed, including 8,055 fixture rows with equal bits. Python package tests passed (83 passed, 3 skipped). The wheel build is running.
