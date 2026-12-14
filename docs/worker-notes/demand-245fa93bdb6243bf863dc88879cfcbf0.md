@@ -9,3 +9,4 @@ AUnit built and passed all four tests with GPR_PROJECT_PATH=/usr/share/gpr, incl
 The full gate has passed prerequisites, formatting, Clippy, fixture checks, and C lint; it is compiling the Rust test targets. Focused Ada checks and the AUnit harness are green, with only unavailable gnatcheck skipped.
 The full gate is still compiling Rust tests; no new failure has been reported. Ada output remains confined to target/ada, and bash syntax checks pass for both gate scripts.
 Full gate validation continues; the focused Ada tests and proof checks pass. Waiting for the remaining project gate steps before handoff.
+Full gate validation continues; the focused Ada tests and proof checks pass. Waiting for the remaining project gate steps before handoff.
