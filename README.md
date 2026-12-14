@@ -1,9 +1,13 @@
 # ricemath-special
 
-This Rust crate calculates real special functions: gamma, beta, error functions and regularized incomplete functions.
-It is for engineers and scientists who need these functions in Rust code.
-It uses Stirling series, reflection formulas, recurrences and continued fractions.
-Each function checks its inputs and returns a `Result`.
+**Languages:** [Rust](https://github.com/ricemath/ricemath-special/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-special/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-special/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-special/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-special/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-special/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-special/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-special/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#vb)
+
+This library calculates special functions. A special function is a named formula that many sciences need and that has no simple form. The library works on real numbers, for `f32` and `f64`.
+Many tests in statistics use these functions. For example, a p-value of a chi-squared test is one call to `gamma_q`.
+An engineer can use the library to turn a chance into a limit. For example: a part fails with a gamma-distributed life. Which life do 99 of 100 parts reach? Call `gamma_q_inv(a, 0.99)` and scale the result.
+A scientist can use it to scale a very large factorial, for example `ln_gamma(1000.0)`.
+Each function checks its inputs. When an input is not valid, the function returns an error and not a wrong number.
+The library needs no other package. It allocates no memory and it works without the standard library.
 
 - `no_std`: the crate works without the standard library.
 - No allocation: the crate allocates no memory.
@@ -11,7 +15,23 @@ Each function checks its inputs and returns a `Result`.
 - `f32` and `f64`: each function accepts both float types.
 - Same bits on every platform: transcendental operations use `libm`.
 
+**Words to know:**
+
+- **Gamma function:** the smooth version of the factorial. Gamma(n + 1) is n factorial for whole numbers n.
+- **Pole:** a point where a function has no finite value, for example gamma at 0.
+- **Regularized:** divided by a total, so that the result runs from 0 to 1 and you can read it as a chance.
+- **Incomplete:** summed or integrated over part of the range only, up to a limit `x`.
+- **Tail:** the chance of a value beyond a limit. The lower tail is the chance below the limit. The upper tail is the chance above it.
+- **Inverse:** the function that runs backward. It takes a result and gives the input that made it.
+- **Shape:** a number that sets the form of a distribution. The letters `a` and `b` name shapes.
+- **Logarithm (ln):** the power to which you raise the number e (about 2.718) to get the value. It turns huge numbers into small ones.
+- **Series:** a sum of many terms. **Continued fraction:** a fraction that holds a fraction in its denominator, and so on. Both are ways to calculate a function.
+- **Newton solver:** a method that finds an input by repeated better guesses.
+- **Invalid input:** an input that the function does not accept, for example NaN (not a number) or a value out of range.
+
 ## Install
+
+Run this command in your project:
 
 ```sh
 cargo add ricemath-special
@@ -23,172 +43,973 @@ Or add this line to the `[dependencies]` section of `Cargo.toml`:
 ricemath-special = "0.1"
 ```
 
-The default feature is `std`. For `no_std`, set `default-features = false` on the dependency.
+- Versions: the crate needs Rust 1.85 or newer (edition 2024). The newest release is 0.1.1 on crates.io.
+- Platforms: the crate has no code that depends on the platform. It uses `libm` for all transcendental math, so results are the same on every platform.
+- Features: the default feature is `std`. For `no_std`, set `default-features = false` on the dependency.
+- Import: `use ricemath_special::{gamma, erf};` (the crate name has an underscore in code).
 
-## Example
+The same library is also available in other languages. Use the Languages line at the top of this page.
 
-This example calculates gamma and log gamma, checks the sign and handles a pole.
-Put the body in a function that returns `Result<(), ricemath_special::Error>`.
+- Python: `pip install pyrmathspecial` (PyPI, release 0.1.1).
+- JavaScript: `npm install @ricemath/special` (npm, release 0.1.1).
+- Go: not released yet, so `go get` does not work. Build it from a checkout of the repository; the steps are in [docs/go.md](https://github.com/ricemath/ricemath-special/blob/main/docs/go.md).
+- C, Perl, MATLAB and Octave, Excel: they are in the repository and in no package registry. Build them from a checkout; see [C](https://github.com/ricemath/ricemath-special/blob/main/docs/c-api.md), [Perl](https://github.com/ricemath/ricemath-special/blob/main/docs/perl.md), [MATLAB and Octave](https://github.com/ricemath/ricemath-special/blob/main/docs/matlab.md), [Excel](https://github.com/ricemath/ricemath-special/blob/main/docs/excel.md) and [Excel XLL](https://github.com/ricemath/ricemath-special/blob/main/docs/excel-xll.md).
+
+## Quick start
+
+This program gets a result. Run it in a new binary crate that depends on `ricemath-special`.
 
 ```rust
-use ricemath_special::{Error, gamma, gamma_sign, ln_gamma};
-let value = gamma(4.5_f64)?;
-let log_magnitude = ln_gamma(4.5_f64)?;
-let sign = gamma_sign(4.5_f64)?;
-assert!(value > 0.0);
-assert!((value.ln() - log_magnitude).abs() <= 32.0 * f64::EPSILON);
-assert_eq!(sign, 1.0);
-assert!(matches!(gamma(0.0_f64), Err(Error::NoValue { .. })));
-assert!(gamma(4.5_f32)?.is_finite());
-Ok::<(), Error>(())
+use ricemath_special::{Error, gamma, ln_gamma};
+fn main() -> Result<(), Error> {
+    let value = gamma(4.5_f64)?;
+    let log_value = ln_gamma(4.5_f64)?;
+    println!("gamma(4.5) = {value}");
+    println!("ln gamma(4.5) = {log_value}");
+    Ok(())
+}
 ```
 
-## What you can calculate
+```text
+gamma(4.5) = 11.63172839656745
+ln gamma(4.5) = 2.4537365708424423
+```
 
-- [Compute gamma, log gamma, digamma and trigamma](docs/guide/compute-gamma-and-derivatives.md).
-- [Compute beta, gamma ratios and rising factorials (Pochhammer symbols)](docs/guide/compute-beta-and-gamma-ratios.md).
-- [Compute error functions, their inverses and Dawson's integral](docs/guide/compute-error-functions-and-inverses.md).
-- [Compute regularized incomplete gamma functions and their inverses](docs/guide/compute-incomplete-gamma-and-inverses.md).
-- [Compute regularized incomplete beta and its inverse](docs/guide/compute-incomplete-beta-and-inverse.md).
+This program shows an error. Gamma has a pole at 0, so the call returns `Error::NoValue`.
+
+```rust
+use ricemath_special::{Error, gamma};
+fn main() {
+    match gamma(0.0_f64) {
+        Ok(value) => println!("gamma(0) = {value}"),
+        Err(Error::NoValue { reason }) => println!("no value: {reason}"),
+        Err(error) => println!("other error: {error}"),
+    }
+}
+```
+
+```text
+no value: the argument is a pole of the function
+```
 
 ## Functions
 
-The table lists the root functions of [src/lib.rs](src/lib.rs).
-All inputs and outputs are dimensionless.
-Convert physical quantities to dimensionless arguments before you call a function.
-Each function returns `Result<T, Error>` for `T: Float`.
-The later functions in [spec/](spec/) are also dimensionless.
-In `f32`, each function computes in `f32` arithmetic. It converts its constants with `from_f64`.
-It does not compute in `f64` and then round.
+All inputs and outputs are dimensionless. Convert physical quantities to dimensionless arguments before you call a function.
+Each function returns `Result<T, Error>` for `T: Float`, where `T` is `f32` or `f64`.
+In `f32`, each function computes in `f32` arithmetic. It converts its constants with `from_f64`. It does not compute in `f64` and then round.
+Use a suffix such as `4.5_f64` or `4.5_f32` to select the type.
+Each example below is a function body. Put it in a function that returns `Result<(), ricemath_special::Error>`, as the Quick start shows.
+
+Guides with more examples:
+
+- [Compute gamma, log gamma, digamma and trigamma](https://github.com/ricemath/ricemath-special/blob/main/docs/guide/compute-gamma-and-derivatives.md).
+- [Compute beta, gamma ratios and rising factorials (Pochhammer symbols)](https://github.com/ricemath/ricemath-special/blob/main/docs/guide/compute-beta-and-gamma-ratios.md).
+- [Compute error functions, their inverses and Dawson's integral](https://github.com/ricemath/ricemath-special/blob/main/docs/guide/compute-error-functions-and-inverses.md).
+- [Compute regularized incomplete gamma functions and their inverses](https://github.com/ricemath/ricemath-special/blob/main/docs/guide/compute-incomplete-gamma-and-inverses.md).
+- [Compute regularized incomplete beta and its inverse](https://github.com/ricemath/ricemath-special/blob/main/docs/guide/compute-incomplete-beta-and-inverse.md).
 
 | Function | Returns (dimensionless) | Main inputs (dimensionless) | Note |
 |---|---|---|---|
-| `beta` | Beta function B(a, b) | a > 0, b > 0 | Gamma products and Stirling series. |
-| `ln_beta` | Natural logarithm ln B(a, b) | a > 0, b > 0 | Gamma differences avoid forming B. |
-| `beta_inc_inv` | x such that I_x(a, b) = p | a > 0, b > 0, p in [0, 1] | Bracketed Newton steps on the smaller tail. |
-| `erf` | Error function erf(x) | Real x | Taylor series and continued fraction. |
-| `erfc` | Complementary error function 1 - erf(x) | Real x | Calculates the positive tail directly. |
-| `erf_inv` | x such that erf(x) = p | p in [-1, 1] | No finite value at either endpoint. |
-| `erfc_inv` | x such that erfc(x) = q | q in [0, 2] | No finite value at either endpoint. |
-| `erfcx` | Scaled complement exp(x²) erfc(x) | Real x | Continued fraction; negative x can overflow. |
-| `dawson` | Dawson's integral exp(-x²) integral_0^x exp(t²) dt | Real x | Positive-term series and asymptotic expansion. |
-| `gamma` | Gamma function Gamma(x) | Real x except poles | Stirling series, recurrence and reflection. |
-| `gamma_sign` | Sign of Gamma(x), +1 or -1 | Real x except poles | Returns the sign in the input float type. |
-| `ln_gamma` | Natural logarithm ln(abs(Gamma(x))) | Real x except poles | Use with gamma_sign for negative Gamma. |
-| `gamma_p_inv` | x such that P(a, x) = p | a > 0, p in [0, 1] | p = 0 gives 0; p = 1 has no finite value. |
-| `gamma_q_inv` | x such that Q(a, x) = q | a > 0, q in [0, 1] | q = 1 gives 0; q = 0 has no finite value. |
-| `gamma_ratio` | Gamma(a) / Gamma(b) | a > 0, b > 0 | Avoids overflow of the separate gamma values. |
-| `pochhammer` | Rising factorial (x)_n = Gamma(x+n) / Gamma(x) | x > 0, real n >= 0 | Uses gamma ratios; n can be a non-integer. |
-| `beta_inc` | Regularized incomplete beta I_x(a, b) | a > 0, b > 0, x in [0, 1] | Continued fraction with symmetry. |
-| `gamma_p` | Lower regularized incomplete gamma P(a, x) | a > 0, x >= 0 | Power series or complement of Q. |
-| `gamma_q` | Upper regularized incomplete gamma Q(a, x) | a > 0, x >= 0 | Legendre continued fraction or small-a series. |
-| `digamma` | psi(x), derivative of ln(abs(Gamma(x))) | Real x except poles | Shifted asymptotic series and reflection. |
-| `trigamma` | psi'(x), derivative of digamma | Real x except poles | Shifted asymptotic series and reflection. |
+| [`beta`](#beta) | Beta function B(a, b) | a > 0, b > 0 | Gamma products and Stirling series. |
+| [`ln_beta`](#ln_beta) | Natural logarithm ln B(a, b) | a > 0, b > 0 | Gamma differences avoid forming B. |
+| [`beta_inc_inv`](#beta_inc_inv) | x such that I_x(a, b) = p | a > 0, b > 0, p in [0, 1] | Bracketed Newton steps on the smaller tail. |
+| [`erf`](#erf) | Error function erf(x) | Real x | Taylor series and continued fraction. |
+| [`erfc`](#erfc) | Complementary error function 1 - erf(x) | Real x | Calculates the positive tail directly. |
+| [`erf_inv`](#erf_inv) | x such that erf(x) = p | p in [-1, 1] | No finite value at either endpoint. |
+| [`erfc_inv`](#erfc_inv) | x such that erfc(x) = q | q in [0, 2] | No finite value at either endpoint. |
+| [`erfcx`](#erfcx) | Scaled complement exp(x²) erfc(x) | Real x | Continued fraction; negative x can overflow. |
+| [`dawson`](#dawson) | Dawson's integral exp(-x²) integral_0^x exp(t²) dt | Real x | Positive-term series and asymptotic expansion. |
+| [`gamma`](#gamma) | Gamma function Gamma(x) | Real x except poles | Stirling series, recurrence and reflection. |
+| [`gamma_sign`](#gamma_sign) | Sign of Gamma(x), +1 or -1 | Real x except poles | Returns the sign in the input float type. |
+| [`ln_gamma`](#ln_gamma) | Natural logarithm ln(abs(Gamma(x))) | Real x except poles | Use with gamma_sign for negative Gamma. |
+| [`gamma_p_inv`](#gamma_p_inv) | x such that P(a, x) = p | a > 0, p in [0, 1] | p = 0 gives 0; p = 1 has no finite value. |
+| [`gamma_q_inv`](#gamma_q_inv) | x such that Q(a, x) = q | a > 0, q in [0, 1] | q = 1 gives 0; q = 0 has no finite value. |
+| [`gamma_ratio`](#gamma_ratio) | Gamma(a) / Gamma(b) | a > 0, b > 0 | Avoids overflow of the separate gamma values. |
+| [`pochhammer`](#pochhammer) | Rising factorial (x)_n = Gamma(x+n) / Gamma(x) | x > 0, real n >= 0 | Uses gamma ratios; n can be a non-integer. |
+| [`beta_inc`](#beta_inc) | Regularized incomplete beta I_x(a, b) | a > 0, b > 0, x in [0, 1] | Continued fraction with symmetry. |
+| [`gamma_p`](#gamma_p) | Lower regularized incomplete gamma P(a, x) | a > 0, x >= 0 | Power series or complement of Q. |
+| [`gamma_q`](#gamma_q) | Upper regularized incomplete gamma Q(a, x) | a > 0, x >= 0 | Legendre continued fraction or small-a series. |
+| [`digamma`](#digamma) | psi(x), derivative of ln(abs(Gamma(x))) | Real x except poles | Shifted asymptotic series and reflection. |
+| [`trigamma`](#trigamma) | psi'(x), derivative of digamma | Real x except poles | Shifted asymptotic series and reflection. |
 
-Two functions are in submodules and not in the table:
+Two more functions are in submodules and not in the table:
 
-- `incomplete_beta::beta_inc_c(a, b, x)`: the complementary regularized incomplete beta 1 - I_x(a, b).
-  It is dimensionless, for a > 0, b > 0 and x in [0, 1]. It calculates the upper tail directly.
-- `ln_erfc(x)`: the natural logarithm of erfc(x). It is dimensionless, for finite real x.
+- `incomplete_beta::beta_inc_c(a, b, x)`: the complementary regularized incomplete beta 1 - I_x(a, b). It is for a > 0, b > 0 and x in [0, 1]. It calculates the upper tail directly.
+- `erfcx::ln_erfc(x)`: the natural logarithm of erfc(x), for finite real x.
 
-## Errors and number types
+### `gamma`
+
+- **In plain words:** Gives the gamma function. It is the smooth version of the factorial: gamma(5) is 24, which is 4 factorial. Use it when you need a factorial of a number that is not a whole number.
+
+- **Call:**
+
+```rust,ignore
+pub fn gamma<T: Float>(x: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `T` (`f32` or `f64`) | none | a real number | Finite (not NaN and not infinite) |
+
+- **Result:** `Result<T, Error>`, with `T` equal to the input type (`f32` or `f64`). Unit: none. The value of gamma at `x`. It is negative for some negative `x`.
+
+- **Errors:**
+
+- `x` is not finite (invalid input). **To correct:** Pass a finite value that is inside the limits in **Inputs**.
+- `x` is 0 or a negative whole number (no value). **To correct:** Do not call the function at this point. A pole has no finite value.
+- The result is larger than the biggest number of the type (no value); for `f64` this starts at about `x = 171.62`. **To correct:** Use a smaller input, or the log form of the function, so that the result fits the type.
+
+- **Example:**
+
+```rust
+use ricemath_special::gamma;
+let value = gamma(5.0_f64)?;
+println!("gamma(5.0) = {value}");
+```
+
+```text
+gamma(5.0) = 24
+```
+
+- **Method:** Stirling series for large `x`, a reflection formula for negative `x`, and a recurrence to move small `x` up.
+
+- **Types:** every function uses these public types.
+  - `Float`: a sealed trait. Only `f32` and `f64` implement it. It has no field that you set.
+  - `Error`: a non-exhaustive enum. It implements `Display` and `core::error::Error`. Its variants are `InvalidInput { name, reason }` (`name` is the argument name, `reason` says what is wrong), `NoValue { reason }` and `NoConvergence { reason }`. See the Errors section.
+
+### `ln_gamma`
+
+- **In plain words:** Gives the natural logarithm of the absolute value of gamma. Use it when gamma itself is too big to store, for example for `x` of 1000.
+
+- **Call:**
+
+```rust,ignore
+pub fn ln_gamma<T: Float>(x: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `T` (`f32` or `f64`) | none | a real number | Finite |
+
+- **Result:** `Result<T, Error>`, with `T` equal to the input type (`f32` or `f64`). Unit: none. The value of ln(|gamma(x)|). Use `gamma_sign` to get the sign.
+
+- **Errors:**
+
+- `x` is not finite (invalid input). **To correct:** Pass a finite value that is inside the limits in **Inputs**.
+- `x` is 0 or a negative whole number (no value). **To correct:** Do not call the function at this point. A pole has no finite value.
+
+- **Example:**
+
+```rust
+use ricemath_special::ln_gamma;
+let value = ln_gamma(1000.0_f64)?;
+println!("ln_gamma(1000.0) = {value}");
+```
+
+```text
+ln_gamma(1000.0) = 5905.220423209181
+```
+
+- **Method:** Stirling series for large `x`, and a reflection formula and a recurrence for the other values.
+
+### `gamma_sign`
+
+- **In plain words:** Tells you if gamma is positive or negative at a point. Use it with `ln_gamma` when you need the full signed value.
+
+- **Call:**
+
+```rust,ignore
+pub fn gamma_sign<T: Float>(x: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `T` (`f32` or `f64`) | none | a real number | Finite |
+
+- **Result:** `Result<T, Error>`, with `T` equal to the input type (`f32` or `f64`). Unit: none. `1` if gamma(x) is positive, `-1` if it is negative.
+
+- **Errors:**
+
+- `x` is not finite (invalid input). **To correct:** Pass a finite value that is inside the limits in **Inputs**.
+- `x` is 0 or a negative whole number (no value). **To correct:** Do not call the function at this point. A pole has no finite value.
+
+- **Example:**
+
+```rust
+use ricemath_special::gamma_sign;
+let value = gamma_sign(-0.5_f64)?;
+println!("gamma_sign(-0.5) = {value}");
+```
+
+```text
+gamma_sign(-0.5) = -1
+```
+
+- **Method:** It looks at the sign of `x` and at the integer part of `x`, because gamma changes sign between each pair of negative whole numbers.
+
+### `digamma`
+
+- **In plain words:** Gives the rate of change of ln(gamma) at a point. Use it in statistics, for example to fit a gamma or beta distribution.
+
+- **Call:**
+
+```rust,ignore
+pub fn digamma<T: Float>(x: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `T` (`f32` or `f64`) | none | a real number | Finite |
+
+- **Result:** `Result<T, Error>`, with `T` equal to the input type (`f32` or `f64`). Unit: none. The value of digamma at `x`.
+
+- **Errors:**
+
+- `x` is not finite (invalid input). **To correct:** Pass a finite value that is inside the limits in **Inputs**.
+- `x` is 0 or a negative whole number (no value). **To correct:** Do not call the function at this point. A pole has no finite value.
+
+- **Example:**
+
+```rust
+use ricemath_special::digamma;
+let value = digamma(1.0_f64)?;
+println!("digamma(1.0) = {value}");
+```
+
+```text
+digamma(1.0) = -0.5772156649015323
+```
+
+- **Method:** A recurrence moves `x` up to 10 or more, then an asymptotic series gives the value; a reflection formula handles negative `x`.
+
+### `trigamma`
+
+- **In plain words:** Gives the rate of change of digamma at a point. Use it when you need the variance of an estimate in a gamma or beta model.
+
+- **Call:**
+
+```rust,ignore
+pub fn trigamma<T: Float>(x: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `T` (`f32` or `f64`) | none | a real number | Finite |
+
+- **Result:** `Result<T, Error>`, with `T` equal to the input type (`f32` or `f64`). Unit: none. The value of trigamma at `x`. It is positive for `x > 0`.
+
+- **Errors:**
+
+- `x` is not finite (invalid input). **To correct:** Pass a finite value that is inside the limits in **Inputs**.
+- `x` is 0 or a negative whole number (no value). **To correct:** Do not call the function at this point. A pole has no finite value.
+
+- **Example:**
+
+```rust
+use ricemath_special::trigamma;
+let value = trigamma(1.0_f64)?;
+println!("trigamma(1.0) = {value}");
+```
+
+```text
+trigamma(1.0) = 1.6449340668482264
+```
+
+- **Method:** A recurrence moves `x` up to 10 or more, then an asymptotic series gives the value; a reflection formula handles negative `x`.
+
+### `beta`
+
+- **In plain words:** Gives the beta function. It tells you how two shapes `a` and `b` combine. Use it as the scale factor of the beta distribution.
+
+- **Call:**
+
+```rust,ignore
+pub fn beta<T: Float>(a: T, b: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `T` (`f32` or `f64`) | none | shape | Finite and greater than 0 |
+| `b` | `T` (`f32` or `f64`) | none | shape | Finite and greater than 0 |
+
+- **Result:** `Result<T, Error>`, with `T` equal to the input type (`f32` or `f64`). Unit: none. The value of beta(a, b), which is gamma(a) times gamma(b) divided by gamma(a + b).
+
+- **Errors:**
+
+- `a` or `b` is not finite or not above 0 (invalid input). **To correct:** Pass a finite value that is inside the limits in **Inputs**.
+- The result is larger than the biggest number of the type (no value). **To correct:** Use a smaller input, or the log form of the function, so that the result fits the type.
+
+- **Example:**
+
+```rust
+use ricemath_special::beta;
+let value = beta(2.0_f64, 3.0_f64)?;
+println!("beta(2.0, 3.0) = {value}");
+```
+
+```text
+beta(2.0, 3.0) = 0.08333333333333333
+```
+
+- **Method:** It uses the gamma method, in a form that does not overflow for large `a` and `b`.
+
+### `ln_beta`
+
+- **In plain words:** Gives the natural logarithm of the beta function. Use it when beta itself is too big or too small to store.
+
+- **Call:**
+
+```rust,ignore
+pub fn ln_beta<T: Float>(a: T, b: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `T` (`f32` or `f64`) | none | shape | Finite and greater than 0 |
+| `b` | `T` (`f32` or `f64`) | none | shape | Finite and greater than 0 |
+
+- **Result:** `Result<T, Error>`, with `T` equal to the input type (`f32` or `f64`). Unit: none. The value of ln(beta(a, b)).
+
+- **Errors:**
+
+- `a` or `b` is not finite or not above 0 (invalid input). **To correct:** Pass a finite value that is inside the limits in **Inputs**.
+- The result is not finite in the type (no value). **To correct:** Use a smaller input, or the log form of the function, so that the result fits the type.
+
+- **Example:**
+
+```rust
+use ricemath_special::ln_beta;
+let value = ln_beta(100.0_f64, 200.0_f64)?;
+println!("ln_beta(100.0, 200.0) = {value}");
+```
+
+```text
+ln_beta(100.0, 200.0) = -192.13419227497894
+```
+
+- **Method:** It uses the log-gamma method, in a form that keeps its accuracy for large `a` and `b`.
+
+### `gamma_ratio`
+
+- **In plain words:** Gives gamma(a) divided by gamma(b) without storing the two big numbers. Use it when `a` and `b` are large and close to each other.
+
+- **Call:**
+
+```rust,ignore
+pub fn gamma_ratio<T: Float>(a: T, b: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `T` (`f32` or `f64`) | none | a real number | Finite and greater than 0 |
+| `b` | `T` (`f32` or `f64`) | none | a real number | Finite and greater than 0 |
+
+- **Result:** `Result<T, Error>`, with `T` equal to the input type (`f32` or `f64`). Unit: none. The value of gamma(a) / gamma(b).
+
+- **Errors:**
+
+- `a` or `b` is not finite or not above 0 (invalid input). **To correct:** Pass a finite value that is inside the limits in **Inputs**.
+- The result is larger than the biggest number of the type (no value). **To correct:** Use a smaller input, or the log form of the function, so that the result fits the type.
+
+- **Example:**
+
+```rust
+use ricemath_special::gamma_ratio;
+let value = gamma_ratio(100.5_f64, 100.0_f64)?;
+println!("gamma_ratio(100.5, 100.0) = {value}");
+```
+
+```text
+gamma_ratio(100.5, 100.0) = 9.987507861262516
+```
+
+- **Method:** It takes the difference of two log-gamma values in a way that loses few digits.
+
+### `pochhammer`
+
+- **In plain words:** Gives the rising product x times (x + 1) times (x + 2) and so on, for `n` factors. Use it in series and in counting formulas. The count `n` does not need to be a whole number.
+
+- **Call:**
+
+```rust,ignore
+pub fn pochhammer<T: Float>(x: T, n: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `T` (`f32` or `f64`) | none | start of the product | Finite and greater than 0 |
+| `n` | `T` (`f32` or `f64`) | none | count of factors | Finite and at least 0 |
+
+- **Result:** `Result<T, Error>`, with `T` equal to the input type (`f32` or `f64`). Unit: none. The value of gamma(x + n) / gamma(x).
+
+- **Errors:**
+
+- `x` is not finite or not above 0 (invalid input). **To correct:** Pass a finite value that is inside the limits in **Inputs**.
+- `n` is not finite or below 0 (invalid input). **To correct:** Pass a finite value that is inside the limits in **Inputs**.
+- The result is larger than the biggest number of the type (no value). **To correct:** Use a smaller input, or the log form of the function, so that the result fits the type.
+
+- **Example:**
+
+```rust
+use ricemath_special::pochhammer;
+let value = pochhammer(3.0_f64, 2.0_f64)?;
+println!("pochhammer(3.0, 2.0) = {value}");
+```
+
+```text
+pochhammer(3.0, 2.0) = 11.999999999999993
+```
+
+- **Method:** It uses the gamma ratio method.
+
+### `erf`
+
+- **In plain words:** Gives the error function. It tells you the chance that a normal random value falls within a set distance of its mean, after a scale change. Use it in statistics and in heat flow problems.
+
+- **Call:**
+
+```rust,ignore
+pub fn erf<T: Float>(x: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `T` (`f32` or `f64`) | none | a real number | Finite |
+
+- **Result:** `Result<T, Error>`, with `T` equal to the input type (`f32` or `f64`). Unit: none. A value from -1 to 1. It is 0 at `x = 0`.
+
+- **Errors:**
+
+- `x` is not finite (invalid input). **To correct:** Pass a finite value that is inside the limits in **Inputs**.
+- The continued fraction does not converge (no convergence); this is rare. **To correct:** Try a nearby input. This error is rare.
+
+- **Example:**
+
+```rust
+use ricemath_special::erf;
+let value = erf(0.5_f64)?;
+println!("erf(0.5) = {value}");
+```
+
+```text
+erf(0.5) = 0.5204998778130465
+```
+
+- **Method:** A power series for small `|x|` and a continued fraction for large `|x|`.
+
+### `erfc`
+
+- **In plain words:** Gives 1 minus the error function. Use it when `x` is large and you need the small tail value with full accuracy. A direct `1 - erf(x)` would lose all digits.
+
+- **Call:**
+
+```rust,ignore
+pub fn erfc<T: Float>(x: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `T` (`f32` or `f64`) | none | a real number | Finite |
+
+- **Result:** `Result<T, Error>`, with `T` equal to the input type (`f32` or `f64`). Unit: none. A value from 0 to 2.
+
+- **Errors:**
+
+- `x` is not finite (invalid input). **To correct:** Pass a finite value that is inside the limits in **Inputs**.
+- The continued fraction does not converge (no convergence); this is rare. **To correct:** Try a nearby input. This error is rare.
+
+- **Example:**
+
+```rust
+use ricemath_special::erfc;
+let value = erfc(3.0_f64)?;
+println!("erfc(3.0) = {value}");
+```
+
+```text
+erfc(3.0) = 0.000022090496998585448
+```
+
+- **Method:** A power series for small `|x|` and a continued fraction for large `|x|`.
+
+### `erfcx`
+
+- **In plain words:** Gives the complementary error function, multiplied by a growth factor that cancels its fast fall. Use it when `erfc(x)` is too small to store but you still need a number.
+
+- **Call:**
+
+```rust,ignore
+pub fn erfcx<T: Float>(x: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `T` (`f32` or `f64`) | none | a real number | Finite |
+
+- **Result:** `Result<T, Error>`, with `T` equal to the input type (`f32` or `f64`). Unit: none. A positive value. It is 1 at `x = 0`.
+
+- **Errors:**
+
+- `x` is not finite (invalid input). **To correct:** Pass a finite value that is inside the limits in **Inputs**.
+- The result is larger than the biggest number of the type, for a very negative `x` (no value). **To correct:** Use a smaller input, or the log form of the function, so that the result fits the type.
+- The continued fraction does not converge (no convergence). **To correct:** Try a nearby input. This error is rare.
+
+- **Example:**
+
+```rust
+use ricemath_special::erfcx;
+let value = erfcx(10.0_f64)?;
+println!("erfcx(10.0) = {value}");
+```
+
+```text
+erfcx(10.0) = 0.056140992743822574
+```
+
+- **Method:** A power series for small `|x|` and a continued fraction for large `|x|`.
+
+### `dawson`
+
+- **In plain words:** Gives Dawson's integral. Use it in plasma physics, in spectral line shapes and in the study of the imaginary error function.
+
+- **Call:**
+
+```rust,ignore
+pub fn dawson<T: Float>(x: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `T` (`f32` or `f64`) | none | a real number | Finite |
+
+- **Result:** `Result<T, Error>`, with `T` equal to the input type (`f32` or `f64`). Unit: none. The value of Dawson's integral. It is odd: the result for `-x` is the negative of the result for `x`.
+
+- **Errors:**
+
+- `x` is not finite (invalid input). **To correct:** Pass a finite value that is inside the limits in **Inputs**.
+
+- **Example:**
+
+```rust
+use ricemath_special::dawson;
+let value = dawson(1.0_f64)?;
+println!("dawson(1.0) = {value}");
+```
+
+```text
+dawson(1.0) = 0.5380795069127683
+```
+
+- **Method:** A power series for small `|x|` and an asymptotic series for large `|x|`.
+
+### `erf_inv`
+
+- **In plain words:** Answers this question: which `x` gives `erf(x) = p`? Use it to turn a chance into a distance from the mean.
+
+- **Call:**
+
+```rust,ignore
+pub fn erf_inv<T: Float>(p: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `T` (`f32` or `f64`) | none | a value of the error function | Finite and from -1 to 1 |
+
+- **Result:** `Result<T, Error>`, with `T` equal to the input type (`f32` or `f64`). Unit: none. The `x` with `erf(x) = p`.
+
+- **Errors:**
+
+- `p` is not finite or is outside -1 to 1 (invalid input). **To correct:** Pass a finite value that is inside the limits in **Inputs**.
+- `p` is exactly -1 or 1 (no value, because the answer is infinite). **To correct:** Use a smaller input, or the log form of the function, so that the result fits the type.
+- The solver does not stop within 100 steps (no convergence). **To correct:** Try a nearby input. This error is rare.
+
+- **Example:**
+
+```rust
+use ricemath_special::erf_inv;
+let value = erf_inv(0.5_f64)?;
+println!("erf_inv(0.5) = {value}");
+```
+
+```text
+erf_inv(0.5) = 0.4769362762044699
+```
+
+- **Method:** A bracketed Newton solver on `erf` or `erfc`, with a symmetry rule for negative `p`.
+
+### `erfc_inv`
+
+- **In plain words:** Answers this question: which `x` gives `erfc(x) = q`? Use it when `q` is a small tail chance that you know with full accuracy.
+
+- **Call:**
+
+```rust,ignore
+pub fn erfc_inv<T: Float>(q: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `q` | `T` (`f32` or `f64`) | none | a value of the complementary error function | Finite and from 0 to 2 |
+
+- **Result:** `Result<T, Error>`, with `T` equal to the input type (`f32` or `f64`). Unit: none. The `x` with `erfc(x) = q`.
+
+- **Errors:**
+
+- `q` is not finite or is outside 0 to 2 (invalid input). **To correct:** Pass a finite value that is inside the limits in **Inputs**.
+- `q` is exactly 0 or 2 (no value, because the answer is infinite). **To correct:** Use a smaller input, or the log form of the function, so that the result fits the type.
+- The solver does not stop within 100 steps (no convergence). **To correct:** Try a nearby input. This error is rare.
+
+- **Example:**
+
+```rust
+use ricemath_special::erfc_inv;
+let value = erfc_inv(0.5_f64)?;
+println!("erfc_inv(0.5) = {value}");
+```
+
+```text
+erfc_inv(0.5) = 0.4769362762044699
+```
+
+- **Method:** A bracketed Newton solver on `erfc`, with a symmetry rule for `q` above 1.
+
+### `gamma_p`
+
+- **In plain words:** Gives the chance that a gamma-distributed random value is at most `x`. Use it for waiting times and for the chi-squared test.
+
+- **Call:**
+
+```rust,ignore
+pub fn gamma_p<T: Float>(a: T, x: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `T` (`f32` or `f64`) | none | shape | Finite and greater than 0 |
+| `x` | `T` (`f32` or `f64`) | none | upper limit | Finite and at least 0 |
+
+- **Result:** `Result<T, Error>`, with `T` equal to the input type (`f32` or `f64`). Unit: none. A value from 0 to 1 (the regularized lower incomplete gamma function).
+
+- **Errors:**
+
+- `a` is not finite or not above 0 (invalid input). **To correct:** Pass a finite value that is inside the limits in **Inputs**.
+- `x` is not finite or is negative (invalid input). **To correct:** Pass a finite value that is inside the limits in **Inputs**.
+- A series or fraction does not converge (no convergence). **To correct:** Try a nearby input. This error is rare.
+- The tail is not finite (no value). **To correct:** Use a smaller input, or the log form of the function, so that the result fits the type.
+
+- **Example:**
+
+```rust
+use ricemath_special::gamma_p;
+let value = gamma_p(2.0_f64, 3.0_f64)?;
+println!("gamma_p(2.0, 3.0) = {value}");
+```
+
+```text
+gamma_p(2.0, 3.0) = 0.8008517265285443
+```
+
+- **Method:** A power series for small `x` and a continued fraction for large `x`.
+
+### `gamma_q`
+
+- **In plain words:** Gives the chance that a gamma-distributed random value is more than `x`. Use it when you need the small upper tail with full accuracy, for example a p-value.
+
+- **Call:**
+
+```rust,ignore
+pub fn gamma_q<T: Float>(a: T, x: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `T` (`f32` or `f64`) | none | shape | Finite and greater than 0 |
+| `x` | `T` (`f32` or `f64`) | none | lower limit | Finite and at least 0 |
+
+- **Result:** `Result<T, Error>`, with `T` equal to the input type (`f32` or `f64`). Unit: none. A value from 0 to 1. It is `1 - gamma_p(a, x)`.
+
+- **Errors:**
+
+- `a` is not finite or not above 0 (invalid input). **To correct:** Pass a finite value that is inside the limits in **Inputs**.
+- `x` is not finite or is negative (invalid input). **To correct:** Pass a finite value that is inside the limits in **Inputs**.
+- A series or fraction does not converge (no convergence). **To correct:** Try a nearby input. This error is rare.
+- The tail is not finite (no value). **To correct:** Use a smaller input, or the log form of the function, so that the result fits the type.
+
+- **Example:**
+
+```rust
+use ricemath_special::gamma_q;
+let value = gamma_q(2.5_f64, 4.0_f64)?;
+println!("gamma_q(2.5, 4.0) = {value}");
+```
+
+```text
+gamma_q(2.5, 4.0) = 0.15623562757772244
+```
+
+- **Method:** A power series for small `x` and a continued fraction for large `x`.
+
+### `gamma_p_inv`
+
+- **In plain words:** Answers this question: which `x` gives `gamma_p(a, x) = p`? Use it to find a limit for a given chance.
+
+- **Call:**
+
+```rust,ignore
+pub fn gamma_p_inv<T: Float>(a: T, p: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `T` (`f32` or `f64`) | none | shape | Finite and greater than 0 |
+| `p` | `T` (`f32` or `f64`) | none | a chance | Finite and from 0 to 1 |
+
+- **Result:** `Result<T, Error>`, with `T` equal to the input type (`f32` or `f64`). Unit: none. The `x` with `gamma_p(a, x) = p`. It is 0 when `p` is 0.
+
+- **Errors:**
+
+- `a` or `p` is not valid (invalid input). **To correct:** Pass a finite value that is inside the limits in **Inputs**.
+- `p` is exactly 1 (no value, because the answer is infinite). **To correct:** Use a smaller input, or the log form of the function, so that the result fits the type.
+- The solver does not converge (no convergence). **To correct:** Try a nearby input. This error is rare.
+
+- **Example:**
+
+```rust
+use ricemath_special::gamma_p_inv;
+let value = gamma_p_inv(2.0_f64, 0.5_f64)?;
+println!("gamma_p_inv(2.0, 0.5) = {value}");
+```
+
+```text
+gamma_p_inv(2.0, 0.5) = 1.678346990016661
+```
+
+- **Method:** A bracketed Newton solver that works with the smaller of the two tails.
+
+### `gamma_q_inv`
+
+- **In plain words:** Answers this question: which `x` gives `gamma_q(a, x) = q`? Use it when you know the small upper tail chance, for example a p-value, and need the limit.
+
+- **Call:**
+
+```rust,ignore
+pub fn gamma_q_inv<T: Float>(a: T, q: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `T` (`f32` or `f64`) | none | shape | Finite and greater than 0 |
+| `q` | `T` (`f32` or `f64`) | none | a chance | Finite and from 0 to 1 |
+
+- **Result:** `Result<T, Error>`, with `T` equal to the input type (`f32` or `f64`). Unit: none. The `x` with `gamma_q(a, x) = q`. It is 0 when `q` is 1.
+
+- **Errors:**
+
+- `a` or `q` is not valid (invalid input). **To correct:** Pass a finite value that is inside the limits in **Inputs**.
+- `q` is exactly 0 (no value, because the answer is infinite). **To correct:** Use a smaller input, or the log form of the function, so that the result fits the type.
+- The solver does not converge (no convergence). **To correct:** Try a nearby input. This error is rare.
+
+- **Example:**
+
+```rust
+use ricemath_special::gamma_q_inv;
+let value = gamma_q_inv(3.0_f64, 0.99_f64)?;
+println!("gamma_q_inv(3.0, 0.99) = {value}");
+```
+
+```text
+gamma_q_inv(3.0, 0.99) = 0.4360451650782934
+```
+
+- **Method:** A bracketed Newton solver that works with the smaller of the two tails.
+
+### `beta_inc`
+
+- **In plain words:** Gives the chance that a beta-distributed random value is at most `x`. Use it for rates and fractions, and for the t, F and binomial tests.
+
+- **Call:**
+
+```rust,ignore
+pub fn beta_inc<T: Float>(a: T, b: T, x: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `T` (`f32` or `f64`) | none | shape | Finite and greater than 0 |
+| `b` | `T` (`f32` or `f64`) | none | shape | Finite and greater than 0 |
+| `x` | `T` (`f32` or `f64`) | none | upper limit | Finite and from 0 to 1 |
+
+- **Result:** `Result<T, Error>`, with `T` equal to the input type (`f32` or `f64`). Unit: none. A value from 0 to 1 (the regularized incomplete beta function). It is 0 at `x = 0` and 1 at `x = 1`.
+
+- **Errors:**
+
+- `a`, `b` or `x` is not valid (invalid input). **To correct:** Pass a finite value that is inside the limits in **Inputs**.
+- The continued fraction does not converge (no convergence). **To correct:** Try a nearby input. This error is rare.
+- The result is not finite (no value). **To correct:** Use a smaller input, or the log form of the function, so that the result fits the type.
+
+- **Example:**
+
+```rust
+use ricemath_special::beta_inc;
+let value = beta_inc(2.0_f64, 3.0_f64, 0.4_f64)?;
+println!("beta_inc(2.0, 3.0, 0.4) = {value}");
+```
+
+```text
+beta_inc(2.0, 3.0, 0.4) = 0.5248
+```
+
+- **Method:** A continued fraction, with a swap of the two shapes when `x` is large.
+
+### `beta_inc_inv`
+
+- **In plain words:** Answers this question: which `x` gives `beta_inc(a, b, x) = p`? Use it to find a limit for a given chance.
+
+- **Call:**
+
+```rust,ignore
+pub fn beta_inc_inv<T: Float>(a: T, b: T, p: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `T` (`f32` or `f64`) | none | shape | Finite and greater than 0 |
+| `b` | `T` (`f32` or `f64`) | none | shape | Finite and greater than 0 |
+| `p` | `T` (`f32` or `f64`) | none | a chance | Finite and from 0 to 1. Do not use percent |
+
+- **Result:** `Result<T, Error>`, with `T` equal to the input type (`f32` or `f64`). Unit: none. The `x` from 0 to 1 with `beta_inc(a, b, x) = p`. It is 0 for `p = 0` and 1 for `p = 1`.
+
+- **Errors:**
+
+- `a`, `b` or `p` is not valid (invalid input). **To correct:** Pass a finite value that is inside the limits in **Inputs**.
+- The solver does not converge (no convergence). **To correct:** Try a nearby input. This error is rare.
+- A step has no finite value (no value). **To correct:** Use a smaller input, or the log form of the function, so that the result fits the type.
+
+- **Example:**
+
+```rust
+use ricemath_special::beta_inc_inv;
+let value = beta_inc_inv(2.0_f64, 3.0_f64, 0.5_f64)?;
+println!("beta_inc_inv(2.0, 3.0, 0.5) = {value}");
+```
+
+```text
+beta_inc_inv(2.0, 3.0, 0.5) = 0.38572756813238956
+```
+
+- **Method:** A bracketed Newton solver that works with the smaller of the two tails.
+
+## Errors
 
 All arguments must be finite. There is one exception: `ln_erfc(+infinity)` returns `NoValue`, because the logarithm is minus infinity.
 Other non-finite inputs to `ln_erfc` return `InvalidInput`.
 The public `Error` enum is non-exhaustive. It implements `Display` and `core::error::Error`.
 
 - `InvalidInput { name, reason }`: NaN, infinity or an argument outside the domain in the table. The checks run in signature order.
-- `NoValue { reason }`: a pole, an infinite endpoint value or an overflow of the result type.
-  Gamma, log gamma, gamma sign, digamma and trigamma have poles at zero and at negative integers.
+- `NoValue { reason }`: a pole, an infinite endpoint value or an overflow of the result type. Gamma, log gamma, gamma sign, digamma and trigamma have poles at zero and at negative integers.
 - `NoConvergence { reason }`: a series, continued fraction or root solver reaches its iteration limit.
 
 The inverse error functions return `NoValue` at the endpoints in the table.
 The incomplete gamma inverses return `NoValue` at `gamma_p_inv(a, 1)` and `gamma_q_inv(a, 0)`.
 The incomplete beta and its inverse return the applicable endpoint, zero or one.
 Underflow rounds, possibly to zero. Underflow is not an error.
-See [the error contract](src/error.rs) and [the function specs](spec/) for more data.
+See [the error contract](https://github.com/ricemath/ricemath-special/blob/main/src/error.rs) and [the function specs](https://github.com/ricemath/ricemath-special/blob/main/spec/) for more data.
+
+## Number types
 
 The sealed `Float` trait supports `f32` and `f64`.
 Use a suffix such as `4.5_f64` or `4.5_f32` to select the type.
+Both types give results with the same bits on every platform.
 
-## Accuracy and validation
+## Accuracy
 
-The [validation report](docs/validation-report.json) covers 21 root functions.
-It has 4,057 rows for `f64` (319 expected errors) and 3,139 rows for `f32` (350 expected errors).
-Route O compares with mpmath at 60 or more digits.
-Route S cross-checks the oracle with a different formula or identity.
-Route X compares with scipy.special in float64 where the rows are kept.
-Route P checks identities and monotonicity.
-The `worst` value of the report is the largest route O error divided by `eps * scale`.
-The scale includes input sensitivity, so this value is not an ulp bound.
-These are fixture results, not guarantees over the full domain.
-See [PLAN.md](PLAN.md) for tolerances and cases that have no measurement.
+The [validation report](https://github.com/ricemath/ricemath-special/blob/main/docs/validation-report.json) covers 21 root functions.
+It has 4,057 test rows for `f64` (319 expected errors) and 3,139 test rows for `f32` (350 expected errors).
 
-## Other languages
+- Each result was compared with a high-precision value from the mpmath library (60 or more digits).
+- A second formula or identity cross-checked those high-precision values.
+- Results in `f64` were also compared with `scipy.special` where the report keeps rows.
+- Identity and monotonic checks ran on the results.
 
-### Python
+The report gives, for each function, a `worst` value. It is the largest error, divided by the machine epsilon of the type and by a scale for the input sensitivity.
+The largest `worst` value is 18.44, for `beta_inc_inv` in `f32`.
+This value is not a bound in ulps (units in the last place). These are results on test rows, not guarantees over the full domain.
 
-The repository of this crate also contains a binding over the C library for Python.
-The package `pyrmathspecial` in `python/` uses ctypes (standard library only) and gives each function in f64 and f32,
-replayed bit for bit against the fixtures. Its PyPI name is `pyrmathspecial`. Status: complete, not yet published.
-See [docs/python.md](docs/python.md).
+## Sources
 
-### C
+The code is written new, from the mathematical definitions. No code of another library was copied or ported.
 
-The repository of this crate also contains the C library for C.
-The `capi/` crate gives each function in `f64` and `f32`, with the bits of the Rust result. Status: complete, not yet published.
-See [docs/c-api.md](docs/c-api.md).
+- Methods: Stirling series, reflection formulas, recurrences, Taylor series, continued fractions and bracketed Newton steps.
+- Reference values for tests come from the mpmath, numpy and scipy libraries (documentation only).
+- The book of Abramowitz and Stegun (1964) and the NIST Digital Library of Mathematical Functions give the same formulas. No source text of them was read for this crate, so no locator is given.
 
-### WebAssembly and JavaScript
+[PROVENANCE.md](https://github.com/ricemath/ricemath-special/blob/main/PROVENANCE.md) has the full list of sources, their licences and the citation table.
 
-The repository of this crate also contains a WebAssembly build of this crate for WebAssembly and JavaScript.
-The `wasm/` module and the `wasm/js/` wrapper give all 21 functions in `f64` and `f32`. Status: complete, not yet published.
-Install the JavaScript package from npm:
+## Release notes
 
-```sh
-npm install @ricemath/special
-```
+Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-special/blob/main/CHANGELOG.md).
 
-See [docs/wasm.md](docs/wasm.md).
+- **Unreleased:** plain-language pages for the library and for each function.
+- **0.1.1 (2026-12-08):** release on crates.io. The Rust API is the same as in 0.1.0.
+- **0.1.0 (2026-12-08):** first release, with 21 functions for `f32` and `f64`.
+  - Gamma family: `gamma`, `ln_gamma`, `gamma_sign`, `digamma`, `trigamma`.
+  - Beta function and ratios: `beta`, `ln_beta`, `gamma_ratio`, `pochhammer`.
+  - Error functions: `erf`, `erfc`, `erfcx`, `dawson`, `erf_inv`, `erfc_inv`.
+  - Incomplete gamma: `gamma_p`, `gamma_q`, `gamma_p_inv`, `gamma_q_inv`.
+  - Incomplete beta: `beta_inc`, `beta_inc_inv`.
+  - Every function checks its inputs and returns a `Result` with an `Error`.
+  - The crate works without the standard library, allocates no memory and has no `unsafe` code.
 
-### Go
+## Help
 
-The repository of this crate also contains a complete port for Go.
-The `go/` package `special` uses only the standard library, in `float32` and `float64`. Status: complete, not yet published.
-Install: `go get ricemath.com/special@latest`. Documentation: https://pkg.go.dev/ricemath.com/special.
-See [docs/go.md](docs/go.md).
+To report a problem or ask a question, open an issue: https://github.com/ricemath/ricemath-special/issues
 
-### Perl
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
-The repository of this crate also contains a binding over the C library for Perl.
-The module `Math::RiceMath::Special` uses FFI::Platypus. Status: complete, not yet published.
-See [docs/perl.md](docs/perl.md).
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-special/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-special/blob/main/LICENSE-APACHE), at your option.
 
-### Excel (Office add-in)
-
-The repository of this crate also contains a binding over the C library for Excel (Office add-in). Status: complete, not yet published.
-See [docs/excel.md](docs/excel.md).
-
-### Excel (XLL add-in)
-
-The repository of this crate also contains a binding over the C library for Excel (XLL add-in), for 64-bit Excel for Windows. Status: complete, not yet published.
-See [docs/excel-xll.md](docs/excel-xll.md).
-
-### MATLAB and Octave
-
-The repository of this crate also contains a binding over the C library for MATLAB and Octave, in `ricemath.special`. Status: complete, not yet published.
-See [docs/matlab.md](docs/matlab.md).
-
-## Citations and licence
-
-The [specs](spec/) record these citations with `read: none`:
-
-- Mathematical definitions, series, continued fractions, recurrences and reflection formulas; locator: `missing`.
-- M. Abramowitz and I. A. Stegun (1964), *Handbook of Mathematical Functions*, and the NIST *Digital Library of Mathematical Functions*; locator: `missing`. No source text was read.
-- scipy.special 1.16.3 (BSD-3-Clause); locator: route X values only; source not read or ported.
-
-[PROVENANCE.md](PROVENANCE.md) records mpmath 1.3.0, numpy 2.3.5 and scipy 1.16.3 as oracle and generator dependencies.
-Their documentation is permitted.
-It also records the `xsf` code of scipy and the Boost.Math test tables as unread sources for later consideration.
-Neither supplies code or test tables here.
-See [NOTICE](NOTICE) for the provenance statement. Licence: **MIT OR Apache-2.0**, as declared in `Cargo.toml`.
+<!-- user-page -->
