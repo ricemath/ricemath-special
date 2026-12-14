@@ -11,3 +11,5 @@ The full gate is still compiling Rust tests; no new failure has been reported. A
 Full gate validation continues; the focused Ada tests and proof checks pass. Waiting for the remaining project gate steps before handoff.
 Full gate validation continues; the focused Ada tests and proof checks pass. Waiting for the remaining project gate steps before handoff.
 Full gate validation continues; the focused Ada tests and proof checks pass. Waiting for the remaining project gate steps before handoff.
+Full gate validation continues; the focused Ada tests and proof checks pass. Waiting for the remaining project gate steps before handoff.
+The full gate reached Go after passing Rust, C, wasm, and Python checks, then staticcheck failed because its home cache is read-only. Rerunning with XDG_CACHE_HOME under target and the installed AUnit GPR path; no source repair is needed for the sandbox cache restriction.
