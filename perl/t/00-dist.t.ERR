@@ -2,46 +2,29 @@ Perltidy version is 20260826
 
 perl/t/00-dist.t: Begin Error Output Stream
 
-67: like( $workflow, qr/fastapi[.]metacpan[.]org/xms, 'workflow chec ...
-                        ^
+67: ok( $workflow_has->(qr/fastapi[.]metacpan[.]org/), 'workflow che ...
+                           ^
 found bareword where operator expected
 
-67: like( $workflow, qr/fastapi[.]metacpan[.]org/xms, 'workflow chec ...
-                               -^
+67: ok( $workflow_has->(qr/fastapi[.]metacpan[.]org/), 'workflow che ...
+                                  -^
 found . where term expected (previous token underlined)
 
-67: like( $workflow, qr/fastapi[.]metacpan[.]org/xms, 'workflow chec ...
-                                -^
+67: ok( $workflow_has->(qr/fastapi[.]metacpan[.]org/), 'workflow che ...
+                                   -^
 found ] where term expected (previous token underlined)
 
-67: like( $workflow, qr/fastapi[.]metacpan[.]org/xms, 'workflow chec ...
-                                 -^
+67: ok( $workflow_has->(qr/fastapi[.]metacpan[.]org/), 'workflow che ...
+                                    -^
 found bareword where operator expected (previous token underlined)
 
-67: like( $workflow, qr/fastapi[.]metacpan[.]org/xms, 'workflow chec ...
-                                          -^
+67: ok( $workflow_has->(qr/fastapi[.]metacpan[.]org/), 'workflow che ...
+                                             -^
 found . where term expected (previous token underlined)
 
-67: like( $workflow, qr/fastapi[.]metacpan[.]org/xms, 'workflow chec ...
-                                           -^
+67: ok( $workflow_has->(qr/fastapi[.]metacpan[.]org/), 'workflow che ...
+                                              -^
 found ] where term expected (previous token underlined)
-70: 
-70: Partial match to quote modifier [msixpodualn] at word: 'startsWith'
-70: Please put a space between quote modifiers and trailing keywords.
-
-70: ok( $workflow_has->(qr/startsWith[(]github[.]ref,/), 'publish re ...
-                                     ^
-70: ok( $workflow_has->(qr/startsWith[(]github[.]ref,/), 'publish re ...
-                                      ^
-70: ok( $workflow_has->(qr/startsWith[(]github[.]ref,/), 'publish re ...
-                                       ^
-Found 1 extra '(' between '[' on line 70 and ']' on line 70
-    The most recent un-matched '(' is on line 70
-90: final indentation level: 3
-90: Formatting will be skipped because level error '3' exceeds -maxle=1; use -maxle=-1 to force formatting
-
-Final nesting depth of '('s is 3
-The most recent un-matched '(' is on line 69
-69: ok( $workflow_has->(qr/github[.]event_name == 'push'), 'publish  ...
-                       ^
-90: To save a full .LOG file rerun with -g
+69: 
+69: Partial match to quote modifier [msixpodualngc] at word: 'github'
+69: Please put a space between quote modifiers and trailing keywords.
