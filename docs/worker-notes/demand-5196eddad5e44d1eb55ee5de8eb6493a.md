@@ -5,3 +5,4 @@ Run focused Rust tests and the declared project gate without network access.
 Replaced the embedded archive simulator with Rust contract checks; all three focused tests pass, including unsafe-condition and missing-pin mutations.
 The gate caught expect_used in the smaller test; compile-time repository text now avoids that I/O helper, and focused tests plus Clippy pass.
 The final Rust check is 111 lines, reducing the task from 553 to 385 lines before notes; the full gate has passed workflow checks, formatting, and Clippy.
+The gate passed workspace and no_std Rust tests, WebAssembly checks, and Python package tests; remaining binding checks continue without network access.
