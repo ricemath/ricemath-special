@@ -165,8 +165,12 @@ fn embedded_python(text: &str, step: &str) -> Result<String, Box<dyn core::error
     script
         .lines()
         .map(|line| {
-            line.strip_prefix("          ")
-                .ok_or("invalid block indent")
+            if line.is_empty() {
+                Ok("")
+            } else {
+                line.strip_prefix("          ")
+                    .ok_or("invalid block indent")
+            }
         })
         .collect::<Result<Vec<_>, _>>()
         .map(|lines| lines.join("\n"))
@@ -261,7 +265,6 @@ fn given_library_files_when_workflow_scripts_run_then_archives_are_complete_and_
         "- name: Pack the archive with fixed timestamps and sorted paths",
     )?;
     // Exercise the workflow's own scripts with synthetic build outputs; no compiler or network call.
-
     let output = std::process::Command::new(if cfg!(windows) { "python" } else { "python3" })
         .args(["-I", "-c", ARCHIVE_DRIVER])
         .env("STAGE_SCRIPT", stage)
