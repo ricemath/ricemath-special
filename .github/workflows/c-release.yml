@@ -57,7 +57,12 @@ jobs:
           rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --no-self-update
           rustup target add "$ARCHIVE_TARGET"
       - name: Build the C libraries
-        run: cargo build --locked --release --target "$ARCHIVE_TARGET" -p ricemath-special-capi
+        run: |
+          set -euo pipefail
+          if [[ "$ARCHIVE_TARGET" == *apple-darwin ]]; then
+            export RUSTFLAGS='-C link-arg=-Wl,-install_name,@rpath/libricemath_special_capi.dylib'
+          fi
+          cargo build --locked --release --target "$ARCHIVE_TARGET" -p ricemath-special-capi
       - name: Stage the header, libraries, and licences
         id: stage
         run: |

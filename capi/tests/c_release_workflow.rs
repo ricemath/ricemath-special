@@ -152,3 +152,121 @@ fn given_c_page_when_read_then_explains_archives_targets_and_checksum_verificati
     }
     Ok(())
 }
+
+fn embedded_python(text: &str, step: &str) -> Result<String, Box<dyn core::error::Error>> {
+    let rest = text.split_once(step).ok_or("missing archive step")?.1;
+    let script = rest
+        .split_once("          python - <<'PY'\n")
+        .ok_or("missing Python block")?
+        .1
+        .split_once("          PY\n")
+        .ok_or("missing Python block end")?
+        .0;
+    script
+        .lines()
+        .map(|line| {
+            line.strip_prefix("          ")
+                .ok_or("invalid block indent")
+        })
+        .collect::<Result<Vec<_>, _>>()
+        .map(|lines| lines.join("\n"))
+        .map_err(Into::into)
+}
+
+#[test]
+fn given_library_files_when_workflow_scripts_run_then_archives_are_complete_and_repeatable()
+-> TestResult {
+    let text = workflow()?;
+    let stage = embedded_python(&text, "- name: Stage the header, libraries, and licences")?;
+    let pack = embedded_python(
+        &text,
+        "- name: Pack the archive with fixed timestamps and sorted paths",
+    )?;
+    // Exercise the workflow's own scripts with synthetic build outputs; no compiler or network call.
+    let driver = r"
+import gzip
+import io
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tarfile
+import tempfile
+import zipfile
+
+stage = compile(os.environ['STAGE_SCRIPT'], 'workflow-stage', 'exec')
+pack = compile(os.environ['PACK_SCRIPT'], 'workflow-pack', 'exec')
+def metadata_or_epoch(args):
+    if args[0] == 'cargo':
+        return json.dumps({'packages': [{'name': 'ricemath-special-capi', 'version': '0.1.1'}]}).encode()
+    assert args == ['git', 'show', '-s', '--format=%ct', 'HEAD']
+    return b'1790000000'
+subprocess.check_output = metadata_or_epoch
+
+targets = [
+    ('x86_64-unknown-linux-gnu', 'libricemath_special_capi.so', 'libricemath_special_capi.a'),
+    ('aarch64-unknown-linux-gnu', 'libricemath_special_capi.so', 'libricemath_special_capi.a'),
+    ('x86_64-apple-darwin', 'libricemath_special_capi.dylib', 'libricemath_special_capi.a'),
+    ('aarch64-apple-darwin', 'libricemath_special_capi.dylib', 'libricemath_special_capi.a'),
+    ('x86_64-pc-windows-msvc', 'ricemath_special_capi.dll', 'ricemath_special_capi.dll.lib'),
+]
+with tempfile.TemporaryDirectory(prefix='c-archives-') as folder:
+    os.chdir(folder)
+    Path('capi/include').mkdir(parents=True)
+    Path('capi/include/ricemath_special.h').write_bytes(b'header\n')
+    for name in ['LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE']:
+        Path(name).write_bytes(name.encode())
+    os.environ['GITHUB_ENV'] = str(Path('environment').resolve())
+    os.environ['GITHUB_OUTPUT'] = str(Path('outputs').resolve())
+    for target, shared, static in targets:
+        # Cover the Windows archive with and without the optional static library.
+        for optional in ([False, True] if target.endswith('msvc') else [False]):
+            built = Path('target') / target / 'release'
+            built.mkdir(parents=True, exist_ok=True)
+            names = [shared, static] + (['ricemath_special_capi.lib'] if optional else [])
+            for name in names:
+                (built / name).write_bytes(name.encode())
+            os.environ.update(ARCHIVE_TARGET=target, SHARED_LIBRARY=shared, STATIC_LIBRARY=static)
+            exec(stage, {})
+            root = Path('target') / f'ricemath-special-capi-0.1.1-{target}'
+            os.environ['STAGE_ROOT'] = str(root)
+            expected = {f'lib/{name}': name.encode() for name in names}
+            expected['include/ricemath_special.h'] = b'header\n'
+            expected.update({name: name.encode() for name in ['LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE']})
+            previous = None
+            for mtime in [1700000000, 1800000000]:
+                for path in root.rglob('*'):
+                    os.utime(path, (mtime, mtime))
+                exec(pack, {})
+                archives = list(Path('dist').iterdir())
+                assert len(archives) == 1
+                archive = archives[0]
+                data = archive.read_bytes()
+                if previous is not None:
+                    assert data == previous, 'archive bytes depend on file timestamps'
+                previous = data
+                if target.endswith('msvc'):
+                    assert archive.name == root.name + '.zip'
+                    with zipfile.ZipFile(io.BytesIO(data)) as packed:
+                        found = {name: packed.read(name) for name in packed.namelist()}
+                else:
+                    assert archive.name == root.name + '.tar.gz'
+                    with tarfile.open(fileobj=io.BytesIO(gzip.decompress(data))) as packed:
+                        found = {m.name: packed.extractfile(m).read() for m in packed if m.isfile()}
+                assert found == {root.name + '/' + name: data for name, data in expected.items()}
+                shutil.rmtree('dist')
+            shutil.rmtree(root)
+";
+    let output = std::process::Command::new(if cfg!(windows) { "python" } else { "python3" })
+        .args(["-I", "-c", driver])
+        .env("STAGE_SCRIPT", stage)
+        .env("PACK_SCRIPT", pack)
+        .output()?;
+    assert!(
+        output.status.success(),
+        "archive scripts: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    Ok(())
+}
