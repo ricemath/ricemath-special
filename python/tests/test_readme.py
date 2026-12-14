@@ -103,7 +103,7 @@ def test_readme_has_one_complete_section_for_each_function() -> None:
     functions = {n: a for n, a in stubs.items() if not n.endswith("_f32")}
     for name, args in functions.items():
         match = re.search(
-            rf"^### `{name}`\n(.*?)(?=^### |^## )", text, re.MULTILINE | re.DOTALL
+            rf"^### `{name}`\n(.*?)(?=^### |^## )", text, re.MULTILINE | re.DOTALL,
         )
         if match is None:
             pytest.fail(f"no section for {name}")
