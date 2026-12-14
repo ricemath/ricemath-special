@@ -49,6 +49,21 @@ for my $entry (@manifest) {
     ok( -f File::Spec->catfile( $dist, $entry ), "MANIFEST entry exists: $entry" );
 }
 
+# Given the repository workflow, when inspected, then CPAN uploads are tag-only.
+my $workflow_path = File::Spec->catfile( $root, '.github', 'workflows', 'cpan.yml' );
+ok( -f $workflow_path, 'CPAN workflow exists' );
+my $workflow = read_file($workflow_path);
+like( $workflow, qr/^on:\n  push:\n    tags: \['v\*', 'perl-v\*'\]\n  workflow_dispatch:/m,
+    'workflow runs for v and perl-v tags and manual dispatch' );
+like( $workflow, qr/^  publish:\n(?:(?!^  [A-Za-z][\w-]*:\n).)*?^    environment: cpan$/ms,
+    'publish job uses the cpan environment' );
+like( $workflow, qr/fastapi[.]metacpan[.]org\/v1\/release\/Math-RiceMath-Special-/,
+    'publish checks MetaCPAN for an existing release' );
+like( $workflow, qr/^    if: github[.]event_name == 'push' && \(startsWith\(github[.]ref, 'refs\/tags\/v'\) \|\| startsWith\(github[.]ref, 'refs\/tags\/perl-v'\)\)/m,
+    'publish is gated on tag pushes' );
+like( $workflow, qr/cpan-upload -u "\$PAUSE_USER" -p "\$PAUSE_PASSWORD"/,
+    'publish uploads with cpan-upload' );
+
 # Given Cargo metadata, when compared, then the Perl version matches the crate.
 ok( version::is_strict($Math::RiceMath::Special::VERSION), 'strict CPAN version' );
 my $cargo_path = File::Spec->catfile( $root, 'Cargo.toml' );
