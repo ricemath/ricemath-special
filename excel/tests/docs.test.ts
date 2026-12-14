@@ -3,6 +3,9 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { load } from "../../wasm/js/special.js";
+import { setEngine } from "../src/engine.ts";
+import * as worksheet from "../src/functions.ts";
 
 const documentUrl = new URL("../../docs/excel.md", import.meta.url);
 const marker = "<!-- expected output of excel/examples/example.ts -->";
@@ -75,16 +78,40 @@ await test("Given function metadata, when documented, then every Excel name has 
 await test("Given the user document, when read, then required sections and owner steps are present", (): void => {
   const document = readFileSync(documentUrl, "utf8");
   for (const heading of [
-    "Status",
+    "In plain words",
+    "Install",
+    "Quick start",
     "Functions",
     "Errors",
-    "How it works",
-    "Build and sideload",
-    "Lint and tests",
-    "Example",
+    "Number types",
+    "Accuracy",
+    "Release notes",
+    "Help",
+    "Technical notes",
   ])
     assert.ok(document.includes(`## ${heading}\n`), `Missing section: ${heading}`);
+  for (const heading of ["Build and sideload", "How it works", "Lint and tests"])
+    assert.ok(document.includes(`### ${heading}\n`), `Missing section: ${heading}`);
   assert.match(document, /Owner steps/u);
   assert.match(document, /not run by the gate/u);
   assert.doesNotMatch(document, /TODO/u);
+});
+
+await test("Given each function example on the page, when replayed through the add-in code, then the cell value matches", async (): Promise<void> => {
+  const document = readFileSync(documentUrl, "utf8");
+  const path = process.env.RICEMATH_SPECIAL_WASM;
+  assert.ok(path, "RICEMATH_SPECIAL_WASM must name the built module");
+  setEngine(await load(readFileSync(path)));
+  const functions = worksheet as unknown as Record<string, (...values: number[]) => number>;
+  const pattern = /<!-- function example -->\n```text\n=SPECIAL\.(\w+)\(([^)]*)\) \| (.+)\n```/gu;
+  let count = 0;
+  for (const match of document.matchAll(pattern)) {
+    const [, name = "", values = "", shown = ""] = match;
+    const run = functions[name.toLowerCase()];
+    assert.ok(run, `No function ${name}`);
+    const result = run(...values.split(",").map(Number));
+    assert.equal(result.toPrecision(12).replace(/\.?0+$/u, ""), shown, `Example of ${name}`);
+    count += 1;
+  }
+  assert.equal(count, 43);
 });
