@@ -1,5 +1,5 @@
 //! Offline contract checks for C archives and the tag-only release boundary.
-use std::{fs, path::Path};
+const WORKFLOW: &str = include_str!("../../.github/workflows/c-release.yml");
 
 const RELEASE_IF: &str = "    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/c-v'))";
 const TARGETS: [&str; 5] = [
@@ -9,10 +9,6 @@ const TARGETS: [&str; 5] = [
     "aarch64-apple-darwin",
     "x86_64-pc-windows-msvc",
 ];
-
-fn read(path: &str) -> std::io::Result<String> {
-    fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join(path))
-}
 
 fn require(text: &str, fragments: &[&str]) {
     for fragment in fragments {
@@ -61,16 +57,15 @@ fn tag_only_release(text: &str) -> bool {
 }
 
 #[test]
-fn given_workflow_when_checked_then_builds_five_targets_and_releases_only_tag_pushes()
--> std::io::Result<()> {
-    let text = read(".github/workflows/c-release.yml")?;
-    assert!(pinned_actions(&text));
-    assert!(tag_only_release(&text));
+fn given_workflow_when_checked_then_builds_five_targets_and_releases_only_tag_pushes() {
+    let text = WORKFLOW;
+    assert!(pinned_actions(text));
+    assert!(tag_only_release(text));
     for target in TARGETS {
-        require(&text, &[&format!("target: {target}\n")]);
+        require(text, &[&format!("target: {target}\n")]);
     }
     require(
-        &text,
+        text,
         &[
             "on:\n  push:\n    tags: ['v*', 'c-v*']\n  workflow_dispatch:\n",
             "permissions:\n  contents: read\n",
@@ -79,14 +74,12 @@ fn given_workflow_when_checked_then_builds_five_targets_and_releases_only_tag_pu
             "sha256sum -c SHA256SUMS.txt",
         ],
     );
-    Ok(())
 }
 
 #[test]
-fn given_unsafe_mutations_when_checked_then_manual_release_and_unpinned_actions_fail()
--> std::io::Result<()> {
-    let text = read(".github/workflows/c-release.yml")?;
-    assert!(tag_only_release(&text) && pinned_actions(&text));
+fn given_unsafe_mutations_when_checked_then_manual_release_and_unpinned_actions_fail() {
+    let text = WORKFLOW;
+    assert!(tag_only_release(text) && pinned_actions(text));
     for condition in [
         "    if: github.event_name == 'workflow_dispatch'",
         "    if: startsWith(github.ref, 'refs/tags/v')",
@@ -100,16 +93,14 @@ fn given_unsafe_mutations_when_checked_then_manual_release_and_unpinned_actions_
             &text.replace("3d3c42e5aac5ba805825da76410c181273ba90b1", pin)
         ));
     }
-    Ok(())
 }
 
 #[test]
-fn given_c_page_when_read_then_explains_archives_targets_and_checksum_verification()
--> std::io::Result<()> {
-    let page = read("docs/c-api.md")?;
-    require(&page, &TARGETS);
+fn given_c_page_when_read_then_explains_archives_targets_and_checksum_verification() {
+    let page = include_str!("../../docs/c-api.md");
+    require(page, &TARGETS);
     require(
-        &page,
+        page,
         &[
             "## Prebuilt archives",
             "https://github.com/ricemath/ricemath-special/releases",
@@ -117,5 +108,4 @@ fn given_c_page_when_read_then_explains_archives_targets_and_checksum_verificati
             "sha256sum -c SHA256SUMS.txt",
         ],
     );
-    Ok(())
 }
