@@ -41,10 +41,12 @@ my %licenses = map { $_ => 1 } @{ $data->{license} };
 is( [ sort keys %licenses ], [qw(apache_2_0 mit)], 'dual license' );
 my $url = 'https://github.com/ricemath/ricemath-special';
 is( $data->{resources},
-    { homepage => "$url/blob/HEAD/docs/perl.md",
-      repository => { type => 'git', url => "$url.git", web => $url },
-      bugtracker => { web => "$url/issues" } },
-    'CPAN resources' );
+    {   homepage   => "$url/blob/HEAD/docs/perl.md",
+        repository => { type => 'git', url => "$url.git", web => $url },
+        bugtracker => { web  => "$url/issues" }
+    },
+    'CPAN resources'
+);
 is( $data->{prereqs}{runtime}{requires}{'FFI::Platypus'}, '2.00', 'FFI prerequisite' );
 is( [ sort keys %{ $data->{prereqs}{runtime}{requires} } ],
     [ 'FFI::Platypus', 'perl' ],
