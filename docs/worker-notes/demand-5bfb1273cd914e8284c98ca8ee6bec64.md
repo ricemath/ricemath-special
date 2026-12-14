@@ -15,3 +15,4 @@ PyO3 tests passed (164). The gate stopped at staticcheck because its default cac
 The gate rerun is using a writable cache. The candidate review remains complete; no product code or gate configuration was changed to address the environment error.
 The gate rerun passed the Rust test and documentation stages again. Waiting for completion of the remaining cross-language checks with the writable cache.
 The rerun passed C, wasm replay, Python package tests, and wheel tests. Continuing through Go and the remaining bindings; only documentation files were added by this task.
+The writable cache fixed staticcheck. Go lint reports zero issues, and race tests and benchmark smoke runs passed. Go cross builds are running.
