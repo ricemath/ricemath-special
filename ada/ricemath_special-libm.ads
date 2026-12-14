@@ -3,8 +3,9 @@
 --  as the crate for Long_Float. The other functions are in a later row.
 
 package Ricemath_Special.Libm
-  with SPARK_Mode => Off
-  --  SPARK_Mode Off: the code is float arithmetic and bit conversion.
+  with
+    SPARK_Mode => Off
+    --  SPARK_Mode Off: the code is float arithmetic and bit conversion.
 is
 
    function Scalbn (X : Long_Float; N : Integer) return Long_Float;

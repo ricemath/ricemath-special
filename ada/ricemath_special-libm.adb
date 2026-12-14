@@ -13,8 +13,7 @@ is
 
    use Interfaces;
 
-   function To_Bits is new
-     Ada.Unchecked_Conversion (Long_Float, Unsigned_64);
+   function To_Bits is new Ada.Unchecked_Conversion (Long_Float, Unsigned_64);
    function From_Bits is new
      Ada.Unchecked_Conversion (Unsigned_64, Long_Float);
 
@@ -24,15 +23,15 @@ is
    function Is_NaN (X : Long_Float) return Boolean
    is (X /= X);
 
-   Inf : constant Long_Float := From_Bits (16#7FF0_0000_0000_0000#);
-   NaN : constant Long_Float := From_Bits (16#FFF8_0000_0000_0000#);
+   Inf         : constant Long_Float := From_Bits (16#7FF0_0000_0000_0000#);
+   NaN         : constant Long_Float := From_Bits (16#FFF8_0000_0000_0000#);
    --  The default NaN of the x86 SSE unit, as the Rust code gives it.
-   X1p1023 : constant Long_Float := From_Bits (16#7FE0_0000_0000_0000#);
+   X1p1023     : constant Long_Float := From_Bits (16#7FE0_0000_0000_0000#);
    X1p_1022_53 : constant Long_Float := From_Bits (16#0360_0000_0000_0000#);
    --  2 ** (-1022 + 53)
 
-   Ln2_Hi : constant Long_Float := 6.93147180369123816490e-01;
-   Ln2_Lo : constant Long_Float := 1.90821492927058770002e-10;
+   Ln2_Hi  : constant Long_Float := 6.93147180369123816490e-01;
+   Ln2_Lo  : constant Long_Float := 1.90821492927058770002e-10;
    Inv_Ln2 : constant Long_Float := 1.44269504088896338700e+00;
 
    Lg1 : constant Long_Float := 6.666666666666735130e-01;
@@ -74,16 +73,16 @@ is
    end Scalbn;
 
    function Exp (X : Long_Float) return Long_Float is
-      P1 : constant Long_Float := 1.66666666666666019037e-01;
-      P2 : constant Long_Float := -2.77777777770155933842e-03;
-      P3 : constant Long_Float := 6.61375632143793436117e-05;
-      P4 : constant Long_Float := -1.65339022054652515390e-06;
-      P5 : constant Long_Float := 4.13813679705723846039e-08;
-      V    : Long_Float := X;
+      P1               : constant Long_Float := 1.66666666666666019037e-01;
+      P2               : constant Long_Float := -2.77777777770155933842e-03;
+      P3               : constant Long_Float := 6.61375632143793436117e-05;
+      P4               : constant Long_Float := -1.65339022054652515390e-06;
+      P5               : constant Long_Float := 4.13813679705723846039e-08;
+      V                : Long_Float := X;
       Hi, Lo, C, Y, XX : Long_Float;
-      K    : Integer;
-      Neg  : constant Boolean := (To_Bits (X) / 2 ** 63) = 1;
-      HX   : constant Unsigned_32 := High (X) and 16#7FFF_FFFF#;
+      K                : Integer;
+      Neg              : constant Boolean := (To_Bits (X) / 2**63) = 1;
+      HX               : constant Unsigned_32 := High (X) and 16#7FFF_FFFF#;
    begin
       if HX >= 16#4086_232B# then
          if Is_NaN (X) then
@@ -116,8 +115,7 @@ is
       return (if K = 0 then Y else Scalbn (Y, K));
    end Exp;
 
-   procedure Reduce_Log
-     (F : Long_Float; S, Hfsq, R : out Long_Float) is
+   procedure Reduce_Log (F : Long_Float; S, Hfsq, R : out Long_Float) is
       Z, W, T1, T2 : Long_Float;
    begin
       Hfsq := 0.5 * F * F;
@@ -130,10 +128,10 @@ is
    end Reduce_Log;
 
    function Log (X : Long_Float) return Long_Float is
-      V    : Long_Float := X;
-      UI   : Unsigned_64 := To_Bits (X);
-      HX   : Unsigned_32 := Unsigned_32 (Shift_Right (UI, 32));
-      K    : Integer := 0;
+      V                 : Long_Float := X;
+      UI                : Unsigned_64 := To_Bits (X);
+      HX                : Unsigned_32 := Unsigned_32 (Shift_Right (UI, 32));
+      K                 : Integer := 0;
       F, S, Hfsq, R, DK : Long_Float;
    begin
       if HX < 16#0010_0000# or else Shift_Right (HX, 31) /= 0 then
@@ -163,17 +161,25 @@ is
    end Log;
 
    function Exp_M1 (X : Long_Float) return Long_Float is
-      O_Threshold : constant Long_Float := 7.09782712893383973096e+02;
-      Q1 : constant Long_Float := -3.33333333333331316428e-02;
-      Q2 : constant Long_Float := 1.58730158725481460165e-03;
-      Q3 : constant Long_Float := -7.93650757867487942473e-05;
-      Q4 : constant Long_Float := 4.00821782732936239552e-06;
-      Q5 : constant Long_Float := -2.01099218183624371326e-07;
-      V    : Long_Float := X;
-      HX   : constant Unsigned_32 := High (X) and 16#7FFF_FFFF#;
-      Neg  : constant Boolean := (To_Bits (X) / 2 ** 63) = 1;
+      O_Threshold                             : constant Long_Float :=
+        7.09782712893383973096e+02;
+      Q1                                      : constant Long_Float :=
+        -3.33333333333331316428e-02;
+      Q2                                      : constant Long_Float :=
+        1.58730158725481460165e-03;
+      Q3                                      : constant Long_Float :=
+        -7.93650757867487942473e-05;
+      Q4                                      : constant Long_Float :=
+        4.00821782732936239552e-06;
+      Q5                                      : constant Long_Float :=
+        -2.01099218183624371326e-07;
+      V                                       : Long_Float := X;
+      HX                                      : constant Unsigned_32 :=
+        High (X) and 16#7FFF_FFFF#;
+      Neg                                     : constant Boolean :=
+        (To_Bits (X) / 2**63) = 1;
       Hi, Lo, C, T, Y, E, Hfx, Hxs, R1, Twopk : Long_Float;
-      K    : Integer;
+      K                                       : Integer;
    begin
       if HX >= 16#4043_687A# then
          if Is_NaN (X) then
@@ -251,12 +257,13 @@ is
    end Exp_M1;
 
    function Log_1P (X : Long_Float) return Long_Float is
-      UI   : Unsigned_64 := To_Bits (X);
-      HX   : constant Unsigned_32 := Unsigned_32 (Shift_Right (UI, 32));
-      HU   : Unsigned_32;
-      K    : Integer := 1;
-      F    : Long_Float := 0.0;
-      C    : Long_Float := 0.0;
+      UI             : Unsigned_64 := To_Bits (X);
+      HX             : constant Unsigned_32 :=
+        Unsigned_32 (Shift_Right (UI, 32));
+      HU             : Unsigned_32;
+      K              : Integer := 1;
+      F              : Long_Float := 0.0;
+      C              : Long_Float := 0.0;
       S, Hfsq, R, DK : Long_Float;
    begin
       if HX < 16#3FDA_827A# or else Shift_Right (HX, 31) > 0 then

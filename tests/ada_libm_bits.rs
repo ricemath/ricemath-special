@@ -48,7 +48,11 @@ fn write_libm_bits_for_ada() {
         let x = f64::from_bits(*bits);
         for (name, f) in fns {
             let y = f(x);
-            let yb = if y.is_nan() { "nan".to_string() } else { format!("{:016x}", y.to_bits()) };
+            let yb = if y.is_nan() {
+                "nan".to_string()
+            } else {
+                format!("{:016x}", y.to_bits())
+            };
             writeln!(out, "{name}\t{bits:016x}\t{yb}").unwrap();
         }
     }
