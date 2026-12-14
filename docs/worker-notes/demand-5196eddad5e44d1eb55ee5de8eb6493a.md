@@ -24,3 +24,4 @@ The final revision passed Python ctypes and wheel tests again. Waiting for the r
 Go staticcheck and golangci-lint passed with zero issues using the writable caches. All 164 pyo3 tests passed on the final revision; Go race tests are now running.
 Go race tests and one-pass benchmarks passed. The gate is checking cross builds before the remaining Perl, MATLAB, Excel, and XLL stages.
 The second gate run passed Go cross builds but stopped at standalone-module extraction: the launcher git shim emitted an invalid archive. Verified /usr/bin/git emits a valid 60-entry archive for the same HEAD. Select system Git via a task-local PATH entry and rerun the unchanged gate.
+- 2026-12-14T18:47:54Z launcher: no commit for 61 s; 1067 s elapsed. Files changed so far: .github/workflows/c-release.yml, capi/tests/c_release_workflow.rs, docs/c-api.md, docs/worker-notes/demand-5196eddad5e44d1eb55ee5de8eb6493a.md.
