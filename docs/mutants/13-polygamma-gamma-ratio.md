@@ -1,11 +1,12 @@
 6 mutants not caught before this row, 2 killed by this row, 4 listed as equivalent.
 
-The two threshold mutations are independent: the old
-`gamma_ratio::mutant_tests::threshold_uses_difference_path` counted differences
-from both argument orders together, so either surviving order could satisfy it.
-The test now requires a bit difference for each order separately. It exercises
-the private helper because the public function takes the direct-gamma path for
-these arguments. No production expression was changed.
+The private-helper test
+`gamma_ratio::threshold_exact_tests::threshold_ratio_obeys_integer_recurrence`
+uses the exact identities `Gamma(11) / Gamma(10) = 10` and
+`Gamma(10) / Gamma(11) = 1/10`, with a four-epsilon relative bound.
+Both argument orders put one argument exactly at the Stirling threshold.
+The public function uses its direct-gamma path for these arguments, so this
+check belongs in the module's test section. No production expression was changed.
 
 | Location | Mutation | Reason for equivalence |
 |---|---|---|
@@ -16,8 +17,8 @@ these arguments. No production expression was changed.
 
 | Location | Mutation | Killing check |
 |---|---|---|
-| `src/gamma_ratio.rs:58:10`, `exp_ln_gamma_ratio`, `a < xs` | `<` to `<=` | The numerator counter must find a result whose bits differ from the two-core path when `a == XS` and `b > XS`. |
-| `src/gamma_ratio.rs:58:20`, `exp_ln_gamma_ratio`, `b < xs` | `<` to `<=` | The denominator counter must independently find a result whose bits differ from the two-core path when `b == XS` and `a > XS`. |
+| `src/gamma_ratio.rs:58:10`, `exp_ln_gamma_ratio`, `a < xs` | `<` to `<=` | The exact reciprocal recurrence checks the helper at `(10, 11)` against `1/10`. |
+| `src/gamma_ratio.rs:58:20`, `exp_ln_gamma_ratio`, `b < xs` | `<` to `<=` | The exact forward recurrence checks the helper at `(11, 10)` against `10`. |
 
 `tests/mutants_13_polygamma_gamma_ratio.rs` checks the observable signed-zero
 contracts for both floating types: the polygamma functions report `NoValue`
