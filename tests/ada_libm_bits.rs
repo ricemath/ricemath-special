@@ -1,8 +1,6 @@
 //! Writes the bits of the `libm` crate for the Ada test `test_runner` to compare.
-//! The inputs are the first three columns of the fixture file plus a few edge values.
+//! The inputs are the argument columns of the fixture file plus a few edge values.
 //! The file is `target/ada/libm_bits.tsv`; nothing is typed by hand but the edge inputs.
-
-mod common;
 
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
@@ -10,12 +8,20 @@ use std::fs;
 
 #[test]
 fn write_libm_bits_for_ada() {
-    let t = common::Table::read_file("values.tsv");
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/values.tsv");
+    let text = fs::read_to_string(path).unwrap();
+    let mut lines = text.lines().filter(|l| !l.starts_with('#'));
+    let header: Vec<&str> = lines.next().unwrap().split('\t').collect();
+    let cols: Vec<usize> = ["a1", "a2", "a3"]
+        .iter()
+        .map(|c| header.iter().position(|h| h == c).unwrap())
+        .collect();
     let mut inputs: BTreeSet<u64> = BTreeSet::new();
-    for r in &t.rows {
-        for c in ["a1", "a2", "a3"] {
-            if let Some(v) = common::opt(&r[t.col(c)]) {
-                inputs.insert(v.to_bits());
+    for line in lines {
+        let f: Vec<&str> = line.split('\t').collect();
+        for &c in &cols {
+            if f[c] != "-" {
+                inputs.insert(f[c].parse::<f64>().unwrap().to_bits());
             }
         }
     }
