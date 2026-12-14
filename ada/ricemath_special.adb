@@ -17,9 +17,10 @@ is
 
    function Invalid_Input_Error (Name, Reason : String) return Error is
    begin
-      return (Kind   => Invalid_Input,
-              Reason => To_Text (Reason),
-              Name   => To_Text (Name));
+      return
+        (Kind   => Invalid_Input,
+         Reason => To_Text (Reason),
+         Name   => To_Text (Name));
    end Invalid_Input_Error;
 
    function No_Value_Error (Reason : String) return Error is
@@ -35,11 +36,16 @@ is
    function Display (Item : Error) return String is
    begin
       case Item.Kind is
-         when Invalid_Input =>
-            return "invalid input " & To_String (Item.Name) & ": "
+         when Invalid_Input  =>
+            return
+              "invalid input "
+              & To_String (Item.Name)
+              & ": "
               & To_String (Item.Reason);
-         when No_Value =>
+
+         when No_Value       =>
             return "no value: " & To_String (Item.Reason);
+
          when No_Convergence =>
             return "no convergence: " & To_String (Item.Reason);
       end case;

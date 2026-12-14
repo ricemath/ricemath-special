@@ -20,10 +20,10 @@ is
    --  A short text of fixed capacity. No heap is used.
 
    function To_Text (Item : String) return Text
-     with Pre => Item'Length <= Max_Text;
+   with Pre => Item'Length <= Max_Text;
 
    function To_String (Item : Text) return String
-     with Post => To_String'Result'Length = Item.Length;
+   with Post => To_String'Result'Length = Item.Length;
 
    type Error_Kind is (Invalid_Input, No_Value, No_Convergence);
    --  One kind for each variant of the Rust Error enum.
@@ -33,37 +33,39 @@ is
       case Kind is
          when Invalid_Input =>
             Name : Text;
+
          when No_Value | No_Convergence =>
             null;
       end case;
    end record;
 
    function Invalid_Input_Error (Name, Reason : String) return Error
-     with Pre => Name'Length <= Max_Text and then Reason'Length <= Max_Text;
+   with Pre => Name'Length <= Max_Text and then Reason'Length <= Max_Text;
 
    function No_Value_Error (Reason : String) return Error
-     with Pre => Reason'Length <= Max_Text;
+   with Pre => Reason'Length <= Max_Text;
 
    function No_Convergence_Error (Reason : String) return Error
-     with Pre => Reason'Length <= Max_Text;
+   with Pre => Reason'Length <= Max_Text;
 
    Max_Display : constant := 2 * Max_Text + 32;
 
    function Display (Item : Error) return String
-     with Post => Display'Result'Length <= Max_Display;
+   with Post => Display'Result'Length <= Max_Display;
    --  The text of the Rust Display of the same error.
 
    generic
       type Real is digits <>;
-   package Results
-     with SPARK_Mode => Off
-     --  SPARK_Mode Off: the generic float type is not proved here.
+   package Results with
+       SPARK_Mode => Off
+       --  SPARK_Mode Off: the generic float type is not proved here.
    is
 
       type Result (Ok : Boolean := False) is record
          case Ok is
             when True =>
                Value : Real := 0.0;
+
             when False =>
                Failure : Error;
          end case;
