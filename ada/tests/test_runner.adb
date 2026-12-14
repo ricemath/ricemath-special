@@ -2,11 +2,11 @@ with Ada.Command_Line;
 with AUnit;
 with AUnit.Reporter.Text;
 with AUnit.Run;
-with Ricemath_Suite;
+with Ricemath_Tests;
 
 procedure Test_Runner is
    function Run is new AUnit.Run.Test_Runner_With_Status
-     (Ricemath_Suite.Suite);
+     (Ricemath_Tests.Suite);
    Reporter : AUnit.Reporter.Text.Text_Reporter;
    Status   : AUnit.Status;
    use type AUnit.Status;

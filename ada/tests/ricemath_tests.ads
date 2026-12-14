@@ -1,5 +1,6 @@
 with AUnit;
 with AUnit.Test_Cases;
+with AUnit.Test_Suites;
 
 package Ricemath_Tests is
 
@@ -8,5 +9,7 @@ package Ricemath_Tests is
    overriding procedure Register_Tests (T : in out Test);
 
    overriding function Name (T : Test) return AUnit.Message_String;
+
+   function Suite return AUnit.Test_Suites.Access_Test_Suite;
 
 end Ricemath_Tests;

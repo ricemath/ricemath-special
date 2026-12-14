@@ -1,8 +1,6 @@
 with Ada.Text_IO;
 with AUnit.Assertions;
 with Ricemath_Special;
-with Ricemath_Special.Float_Results;
-with Ricemath_Special.Long_Float_Results;
 
 package body Ricemath_Tests is
 
@@ -96,5 +94,13 @@ package body Ricemath_Tests is
    begin
       return AUnit.Format ("Ricemath_Special");
    end Name;
+
+   function Suite return AUnit.Test_Suites.Access_Test_Suite is
+      Result : constant AUnit.Test_Suites.Access_Test_Suite :=
+        new AUnit.Test_Suites.Test_Suite;
+   begin
+      Result.Add_Test (new Test);
+      return Result;
+   end Suite;
 
 end Ricemath_Tests;

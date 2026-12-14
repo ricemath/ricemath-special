@@ -53,4 +53,33 @@ is
      with Post => Display'Result'Length <= Max_Display;
    --  The text of the Rust Display of the same error.
 
+   generic
+      type Real is digits <>;
+   package Results
+     with SPARK_Mode => Off
+     --  SPARK_Mode Off: the generic float type is not proved here.
+   is
+
+      type Result (Ok : Boolean := False) is record
+         case Ok is
+            when True =>
+               Value : Real := 0.0;
+            when False =>
+               Failure : Error;
+         end case;
+      end record;
+      --  The result of a function: a value or an error.
+
+      function Success (Item : Real) return Result
+      is ((Ok => True, Value => Item));
+
+      function Fail (Item : Error) return Result
+      is ((Ok => False, Failure => Item));
+
+   end Results;
+
+   package Float_Results is new Results (Float);
+
+   package Long_Float_Results is new Results (Long_Float);
+
 end Ricemath_Special;
