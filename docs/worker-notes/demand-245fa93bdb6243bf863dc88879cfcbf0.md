@@ -3,3 +3,4 @@ I will check the repository plan, provenance rules, and existing Ada gate integr
 I will make the smallest authorized repair, run focused checks, and run the complete gate.
 I will keep generated fixtures and unrelated implementation files unchanged.
 Reproduced gate failure: the prerequisite regression rejects Ada skip lines in the main gate. Moved the Ada checks into ada/gate.sh, called after Go; next run focused Node and Ada checks.
+Focused prerequisite tests now pass (67/67). The Ada build passes; its formatter found pre-existing layout differences, which I applied. Checking the remaining Ada tools and test dependency next.
