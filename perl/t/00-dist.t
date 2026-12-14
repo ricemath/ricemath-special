@@ -8,7 +8,9 @@ use autodie;
 use Test2::V0;
 use File::Find qw(find);
 use File::Spec;
-use FindBin qw($Bin);
+use FindBin            qw($Bin);
+use version            ();
+use ExtUtils::Manifest qw(maniread);
 
 # Given the dist, when loaded, then its module and metadata are available.
 ok( lives { require Math::RiceMath::Special; }, 'module loads' );
@@ -26,13 +28,18 @@ sub read_file {
 }
 
 # Given MANIFEST, when compared with the dist, then both list the same files.
-my @manifest = split /\n/xms, read_file( File::Spec->catfile( $dist, 'MANIFEST' ) );
+my @manifest = grep { !/\AMETA[.](?:yml|json)\z/xms }
+    keys %{ maniread( File::Spec->catfile( $dist, 'MANIFEST' ) ) };
 my @files;
 find(
     {   no_chdir => 1,
         wanted   => sub {
             return if !-f $_;
-            push @files, File::Spec->abs2rel( $_, $dist );
+            my $relative = File::Spec->abs2rel( $_, $dist );
+            my $metadata = qr/(?:META[.](?:yml|json)|MYMETA[.].*)/xms;
+            my $build    = qr/(?:Makefile|pm_to_blib|blib[\\\/].*)/xms;
+            return if $relative =~ /\A(?:$metadata|$build)\z/xms;
+            push @files, $relative;
         },
     },
     $dist
@@ -43,11 +50,17 @@ for my $entry (@manifest) {
 }
 
 # Given Cargo metadata, when compared, then the Perl version matches the crate.
-my $cargo     = read_file( File::Spec->catfile( $root, 'Cargo.toml' ) );
-my ($package) = $cargo   =~ /\[package\]\s* (.*?) (?:\n\[|\z)/xms;
-my ($version) = $package =~ /^version\s*=\s*"([^"]+)"/xms;
-ok( defined $version, 'Cargo package version is present' );
-is( Math::RiceMath::Special->VERSION, $version, 'Perl version equals Cargo version' );
+ok( version::is_strict($Math::RiceMath::Special::VERSION), 'strict CPAN version' );
+my $cargo_path = File::Spec->catfile( $root, 'Cargo.toml' );
+if ( -f $cargo_path ) {
+    my $cargo     = read_file($cargo_path);
+    my ($package) = $cargo   =~ /\[package\]\s* (.*?) (?:\n\[|\z)/xms;
+    my ($version) = $package =~ /^version\s*=\s*"([^"]+)"/xms;
+    ok( defined $version, 'Cargo package version is present' );
+    my $perl_version = $Math::RiceMath::Special::VERSION;
+    $perl_version =~ s/\Av//xms;
+    is( $perl_version, $version, 'Perl version equals Cargo version' );
+}
 
 done_testing;
 

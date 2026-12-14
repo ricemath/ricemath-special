@@ -9,6 +9,9 @@ use Test2::V0;
 use File::Spec;
 use FindBin qw($Bin);
 
+skip_all('repository checkout required')
+    if !-e File::Spec->catfile( $Bin, '..', '..', '.git' );
+
 my $dist   = File::Spec->catdir( $Bin,  '..' );
 my $root   = File::Spec->catdir( $dist, '..' );
 my $script = File::Spec->catfile( $dist, 'examples', 'example.pl' );
