@@ -13,3 +13,4 @@ C documentation examples and WebAssembly checks passed, including 8,055 fixture 
 The offline Python wheel built and its 16 tests passed. PyO3 formatting and Clippy passed; its build and import checks are in progress.
 PyO3 tests passed (164). The gate stopped at staticcheck because its default cache directory is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME directed to target/gate-cache.
 The gate rerun is using a writable cache. The candidate review remains complete; no product code or gate configuration was changed to address the environment error.
+The gate rerun passed the Rust test and documentation stages again. Waiting for completion of the remaining cross-language checks with the writable cache.
