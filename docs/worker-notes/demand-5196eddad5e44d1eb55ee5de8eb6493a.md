@@ -20,3 +20,4 @@ The gate stopped at staticcheck because its default cache is read-only in this s
 The final gate rerun uses writable workspace caches. No repository configuration or gate checks were weakened.
 - 2026-12-14T18:43:19Z launcher: no commit for 60 s; 792 s elapsed. Files changed so far: .github/workflows/c-release.yml, capi/tests/c_release_workflow.rs, docs/c-api.md, docs/worker-notes/demand-5196eddad5e44d1eb55ee5de8eb6493a.md.
 The final gate rerun passed workflow contracts, Rust tests, C checks, and WebAssembly checks. It continues with writable caches and no changed gate rules.
+The final revision passed Python ctypes and wheel tests again. Waiting for the remaining language-binding gate checks; no files need further changes.
