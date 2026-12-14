@@ -8,3 +8,4 @@ Inventory check passed: the report names each of the 44 public special functions
 Compiler and cross-language lint checks passed. The full gate reached cargo test. No scalar implementation, fixtures, dependencies, or task plan were changed.
 The gate continues to compile Rust tests with two build jobs; no failure has been reported. Waiting for the declared gate rather than starting another build.
 Default-feature Rust tests and doctests passed. The generated validation report matches the checked-in report. The gate is now building and testing no_std mode on the host.
+The no_std host tests, rustdoc, thumbv7em build, generated C header check, and C99 smoke checks passed. The gate continues through binding builds and tests.
