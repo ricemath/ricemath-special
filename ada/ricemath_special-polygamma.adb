@@ -5,6 +5,8 @@ package body Ricemath_Special.Polygamma
   with SPARK_Mode => Off
 is
 
+   use type Real;
+
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
 
    Pi : constant Real := Real (Ada.Numerics.Pi);
@@ -32,6 +34,15 @@ is
       -0.253_113_553_113_553_1,
       1.166_666_666_666_666_7,
       -7.092_156_862_745_098];
+
+   function Finite (X : Real) return Boolean;
+   function Bad (Name : String) return R.Result;
+   function Pole return R.Result;
+   function Exp_M1 (X : Real) return Real;
+   function Digamma_Core (X : Real) return Real;
+   function Trigamma_Core (X : Real) return Real;
+   function Factorial_Power (N : Natural; U : Real) return Real;
+   function Zeta_Sum (S, Q, Pole_Distance : Real) return Real;
 
    function Finite (X : Real) return Boolean is (abs X <= Real'Last);
 
@@ -190,7 +201,7 @@ is
    begin
       while Q + Real (N) < 10.0 + S loop
          declare
-            Term : constant Real := (Q + Real (N)) ** (-S);
+            Term : constant Real := Math."**" (Q + Real (N), -S);
          begin
             Sum := Sum + Term;
             --  Large exponents can exhaust the tail before the shift.
@@ -202,10 +213,10 @@ is
       end loop;
       declare
          Z     : constant Real := Q + Real (N);
-         Power : constant Real := Z ** (-S);
+         Power : constant Real := Math."**" (Z, -S);
          Term  : Real := Power * (S / Z / 2.0);
       begin
-         Sum := Sum + (Z ** (1.0 - S) / Pole_Distance + 0.5 * Power);
+         Sum := Sum + (Math."**" (Z, 1.0 - S) / Pole_Distance + 0.5 * Power);
          for J in 1 .. 8 loop
             declare
                M : constant Real := Real (2 * J);
