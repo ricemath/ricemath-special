@@ -13,3 +13,4 @@ The wheel built offline and all 16 installed-wheel tests passed; the gate is now
 Python native-module checks and all 164 tests passed; the full gate is now running Go validation.
 The gate stopped at Go staticcheck because its default cache is read-only; rerunning the same gate with XDG_CACHE_HOME under target so caches stay writable inside the checkout.
 The full gate rerun is progressing with the writable target cache; workflow checks and Rust test suites have passed again so far.
+The rerun passed Rust, C, WebAssembly and installed-wheel tests again; it is rebuilding the Python native module before Go validation.
