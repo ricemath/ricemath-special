@@ -20,6 +20,11 @@ is
       0.023_809_523_809_523_808, -0.033_333_333_333_333_33,
       0.075_757_575_757_575_76, -0.253_113_553_113_553_1,
       1.166_666_666_666_666_7, -7.092_156_862_745_098];
+   function Exp_M1 (X : Real) return Real;
+   function Digamma_Core (X : Real) return Real;
+   function Trigamma_Core (X : Real) return Real;
+   function Factorial_Power (N : Natural; U : Real) return Real;
+   function Zeta_Sum (S, Q, Pole_Distance : Real) return Real;
    function Finite (X : Real) return Boolean is (abs X <= Real'Last);
    function Bad (Name : String) return R.Result
    is (R.Fail (Invalid_Input_Error (Name, "must be finite")));
@@ -212,23 +217,17 @@ is
       elsif X < -1.0 then
          D := Dilog (1.0 / X);
          Log := Math.Log (-X);
-         if D.Ok then
-            D := G.Value (-Sixth - 0.5 * Log * Log - D.Value);
-         end if;
-         return D;
+         return (if D.Ok then G.Value (-Sixth - 0.5 * Log * Log - D.Value)
+                 else D);
       elsif X < -0.5 then
          D := Dilog (X / (X - 1.0));
          Log := G.Ln_1p (-X);
-         if D.Ok then
-            D := G.Value (-D.Value - 0.5 * Log * Log);
-         end if;
-         return D;
+         return (if D.Ok then G.Value (-D.Value - 0.5 * Log * Log) else D);
       elsif X > 0.5 then
          D := Dilog (1.0 - X);
-         if D.Ok then
-            D := G.Value (Sixth - Math.Log (X) * G.Ln_1p (-X) - D.Value);
-         end if;
-         return D;
+         return (if D.Ok then
+                 G.Value (Sixth - Math.Log (X) * G.Ln_1p (-X) - D.Value)
+                 else D);
       end if;
       for N in 2 .. 128 loop
          Power := Power * X;
@@ -250,7 +249,7 @@ is
       elsif S = 1.0 then
          return R.Success (Log_Two);
       elsif not Z.Ok or else Z.Value = 0.0 then
-         return (if Z.Ok then R.Success (0.0) else Z);
+         return Z;
       end if;
       return G.Value (-Exp_M1 ((1.0 - S) * Log_Two) * Z.Value);
    end Dirichlet_Eta;
