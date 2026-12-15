@@ -2118,3 +2118,18 @@ ok  	ricemath.com/special/cgo	0.037s
 == Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
 
 == Go: the module alone (a copy of go/ outside the repository)
+ok  	ricemath.com/special	0.349s
+?   	ricemath.com/special/cgo	[no test files]
+?   	ricemath.com/special/internal/fixture	[no test files]
+
+== Ada: build with warnings as errors (ada/)
+
+== Ada: gnatformat --check
+
+== Ada: gnatcheck
+Units remaining: 14     Units remaining: 13     Units remaining: 12     Units remaining: 11     Units remaining: 10     Units remaining: 9     Units remaining: 8     Units remaining: 7     Units remaining: 6     Units remaining: 5     Units remaining: 4     Units remaining: 3     Units remaining: 2     Units remaining: 1     ricemath_special-gamma.ads:49:13: recursive subprogram [instance at ricemath_special-beta.ads:6]
+ricemath_special-gamma.ads:49:13: recursive subprogram [instance at ricemath_special-gamma_ratio.ads:8]
+ricemath_special-gamma.ads:55:13: recursive subprogram [instance at ricemath_special-beta.ads:6]
+ricemath_special-gamma.ads:55:13: recursive subprogram [instance at ricemath_special-gamma_ratio.ads:8]
+ricemath_special-gamma.ads:58:13: recursive subprogram [instance at ricemath_special-beta.ads:6]
+ricemath_special-gamma.ads:58:13: recursive subprogram [instance at ricemath_special-gamma_ratio.ads:8]
