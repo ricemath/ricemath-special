@@ -1,24 +1,33 @@
 with Ada.Numerics;
 with Ada.Numerics.Generic_Elementary_Functions;
+
 package body Ricemath_Special.Polygamma
   with SPARK_Mode => Off
 is
    use type Real;
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
-   Pi : constant Real := Real (Ada.Numerics.Pi);
+   Pi                  : constant Real := Real (Ada.Numerics.Pi);
    --  The method constants of src/generated/consts.rs, each as a Long_Float.
-   Pi_Squared : constant Long_Float := 9.869_604_401_089_358;
-   Ln_Pi_C    : constant Long_Float := 1.144_729_885_849_400_2;
-   Digamma_Asymptotic : constant G.Coefficients :=
-     [0.083_333_333_333_333_33, -0.008_333_333_333_333_333,
-      0.003_968_253_968_253_968, -0.004_166_666_666_666_667,
-      0.007_575_757_575_757_576, -0.021_092_796_092_796_094,
-      0.083_333_333_333_333_33, -0.443_259_803_921_568_6];
+   Pi_Squared          : constant Long_Float := 9.869_604_401_089_358;
+   Ln_Pi_C             : constant Long_Float := 1.144_729_885_849_400_2;
+   Digamma_Asymptotic  : constant G.Coefficients :=
+     [0.083_333_333_333_333_33,
+      -0.008_333_333_333_333_333,
+      0.003_968_253_968_253_968,
+      -0.004_166_666_666_666_667,
+      0.007_575_757_575_757_576,
+      -0.021_092_796_092_796_094,
+      0.083_333_333_333_333_33,
+      -0.443_259_803_921_568_6];
    Trigamma_Asymptotic : constant G.Coefficients :=
-     [0.166_666_666_666_666_66, -0.033_333_333_333_333_33,
-      0.023_809_523_809_523_808, -0.033_333_333_333_333_33,
-      0.075_757_575_757_575_76, -0.253_113_553_113_553_1,
-      1.166_666_666_666_666_7, -7.092_156_862_745_098];
+     [0.166_666_666_666_666_66,
+      -0.033_333_333_333_333_33,
+      0.023_809_523_809_523_808,
+      -0.033_333_333_333_333_33,
+      0.075_757_575_757_575_76,
+      -0.253_113_553_113_553_1,
+      1.166_666_666_666_666_7,
+      -7.092_156_862_745_098];
    function Finite (X : Real) return Boolean
    is (abs X <= Real'Last);
    function Bad (Name : String) return R.Result
@@ -29,36 +38,43 @@ is
       --  exp(x) - 1 without cancellation (Kahan's form).
       U : constant Real := Math.Exp (X);
    begin
-      if U = 1.0 then return X; end if;
-      if U - 1.0 = -1.0 then return -1.0; end if;
-      if not Finite (U) then return U; end if;
+      if U = 1.0 then
+         return X;
+      end if;
+      if U - 1.0 = -1.0 then
+         return -1.0;
+      end if;
+      if not Finite (U) then
+         return U;
+      end if;
       return (U - 1.0) * X / Math.Log (U);
    end Exp_M1;
    --  Digamma at a finite argument that is not a pole; may be infinite.
    function Digamma_Core (X : Real) return Real is
-      N : constant Natural := (if X < 0.0 then 0 else G.Shift (X));
-      S : Real := 0.0;
-      Z : constant Real := X + Real (N);
+      N  : constant Natural := (if X < 0.0 then 0 else G.Shift (X));
+      S  : Real := 0.0;
+      Z  : constant Real := X + Real (N);
       Rr : constant Real := 1.0 / (Z * Z);
    begin
       if X < 0.0 then
          return Digamma_Core (1.0 - X) - Pi * G.Cos_Pi (X) / G.Sin_Pi (X);
       end if;
-      for I in 0 .. N - 1 loop S := S + 1.0 / (X + Real (I)); end loop;
+      for I in 0 .. N - 1 loop
+         S := S + 1.0 / (X + Real (I));
+      end loop;
       return Math.Log (Z) - 0.5 / Z - Rr * G.Poly (Digamma_Asymptotic, Rr) - S;
    end Digamma_Core;
 
    --  Trigamma at a finite argument that is not a pole; may be infinite.
    function Trigamma_Core (X : Real) return Real is
-      N : constant Natural := (if X < 0.0 then 0 else G.Shift (X));
-      S : Real := 0.0;
-      Z : constant Real := X + Real (N);
+      N  : constant Natural := (if X < 0.0 then 0 else G.Shift (X));
+      S  : Real := 0.0;
+      Z  : constant Real := X + Real (N);
       Rr : constant Real := 1.0 / (Z * Z);
-      U : constant Real := 1.0 / Z;
+      U  : constant Real := 1.0 / Z;
    begin
       if X < 0.0 then
-         return -Trigamma_Core (1.0 - X)
-           + Real (Pi_Squared) / G.Sin_Pi (X) ** 2;
+         return -Trigamma_Core (1.0 - X) + Real (Pi_Squared) / G.Sin_Pi (X)**2;
       end if;
       for I in 0 .. N - 1 loop
          --  u * u, not a power: a tiny x overflows to No_Value.
@@ -69,14 +85,20 @@ is
 
    function Digamma (X : Real) return R.Result is
    begin
-      if not Finite (X) then return Bad ("x");
-      elsif G.Is_Pole (X) then return Pole; end if;
+      if not Finite (X) then
+         return Bad ("x");
+      elsif G.Is_Pole (X) then
+         return Pole;
+      end if;
       return G.Value (Digamma_Core (X));
    end Digamma;
    function Trigamma (X : Real) return R.Result is
    begin
-      if not Finite (X) then return Bad ("x");
-      elsif G.Is_Pole (X) then return Pole; end if;
+      if not Finite (X) then
+         return Bad ("x");
+      elsif G.Is_Pole (X) then
+         return Pole;
+      end if;
       return G.Value (Trigamma_Core (X));
    end Trigamma;
    --  n! u^(n+1), multiplying scaled factors to avoid factorial overflow.
@@ -134,7 +156,9 @@ is
          Term := Math."**" (Q + Real (N), -S);
          Sum := Sum + Term;
          --  Large exponents can exhaust the tail before the shift.
-         if not Finite (Sum) or else Term = 0.0 then return Sum; end if;
+         if not Finite (Sum) or else Term = 0.0 then
+            return Sum;
+         end if;
          N := N + 1;
       end loop;
       declare
@@ -145,8 +169,9 @@ is
          Sum := Sum + (Math."**" (Z, 1.0 - S) / Pole_Distance + 0.5 * Power);
          for J in 1 .. 8 loop
             Sum := Sum + Real (Trigamma_Asymptotic (J)) * Term;
-            Term := Term * ((S + Real (2 * J - 1)) / Z / Real (2 * J + 1));
-            Term := Term * ((S + Real (2 * J)) / Z / Real (2 * J + 2));
+            Term :=
+              Term * ((S + Real (2 * J) - 1.0) / Z / (Real (2 * J) + 1.0));
+            Term := Term * ((S + Real (2 * J)) / Z / (Real (2 * J) + 2.0));
          end loop;
          return Sum;
       end;
@@ -178,7 +203,9 @@ is
       declare
          Half : constant Real := S * 0.5;
       begin
-         if Half = Real'Floor (Half) then return R.Success (0.0); end if;
+         if Half = Real'Floor (Half) then
+            return R.Success (0.0);
+         end if;
          declare
             Sine : constant Real := G.Sin_Pi (Half);
             Log  : constant Real :=
@@ -214,10 +241,12 @@ is
       Log   : Real;
       Next  : Real;
    begin
-      if not Finite (X) then return Bad ("x");
+      if not Finite (X) then
+         return Bad ("x");
       elsif X > 1.0 then
          return R.Fail (Invalid_Input_Error ("x", "must be at most 1"));
-      elsif X = 1.0 then return R.Success (Sixth);
+      elsif X = 1.0 then
+         return R.Success (Sixth);
       elsif X < -1.0 then
          D := Dilog (1.0 / X);
          Log := Math.Log (-X);
@@ -228,7 +257,9 @@ is
       elsif X < -0.5 then
          D := Dilog (X / (X - 1.0));
          Log := G.Ln_1p (-X);
-         if D.Ok then D := G.Value (-D.Value - 0.5 * Log * Log); end if;
+         if D.Ok then
+            D := G.Value (-D.Value - 0.5 * Log * Log);
+         end if;
          return D;
       elsif X > 0.5 then
          D := Dilog (1.0 - X);
@@ -240,7 +271,9 @@ is
       for N in 2 .. 128 loop
          Power := Power * X;
          Next := Sum + Power / Real (N * N);
-         if Next = Sum then return R.Success (Sum); end if;
+         if Next = Sum then
+            return R.Success (Sum);
+         end if;
          Sum := Next;
       end loop;
       return G.Value (Sum);
