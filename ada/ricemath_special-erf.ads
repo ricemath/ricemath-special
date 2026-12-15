@@ -4,8 +4,8 @@ with Ricemath_Special.Cf;
 
 generic
    type Real is digits <>;
-package Ricemath_Special.Erf
-  with SPARK_Mode => Off
+package Ricemath_Special.Erf with
+  SPARK_Mode => Off
   --  SPARK_Mode Off: float arithmetic and math functions on a generic type.
 is
 

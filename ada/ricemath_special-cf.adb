@@ -1,5 +1,5 @@
-package body Ricemath_Special.Cf
-  with SPARK_Mode => Off
+package body Ricemath_Special.Cf with
+  SPARK_Mode => Off
 is
 
    function Continued_Fraction

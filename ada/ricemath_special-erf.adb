@@ -1,8 +1,8 @@
 with Ada.Numerics;
 with Ada.Numerics.Generic_Elementary_Functions;
 
-package body Ricemath_Special.Erf
-  with SPARK_Mode => Off
+package body Ricemath_Special.Erf with
+  SPARK_Mode => Off
 is
 
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
@@ -38,7 +38,8 @@ is
    is ((A => Real (J) * 0.5, B => X));
 
    function Cfx (X : Real) return R.Result is
-      function Term (J : Positive) return C.Pair is (Terms (J, X));
+      function Term (J : Positive) return C.Pair
+      is (Terms (J, X));
       F : constant R.Result :=
         C.Continued_Fraction (X, Term'Access, 5000);
    begin

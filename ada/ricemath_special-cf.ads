@@ -2,8 +2,8 @@
 
 generic
    type Real is digits <>;
-package Ricemath_Special.Cf
-  with SPARK_Mode => Off
+package Ricemath_Special.Cf with
+  SPARK_Mode => Off
   --  SPARK_Mode Off: float arithmetic on a generic type.
 is
 
