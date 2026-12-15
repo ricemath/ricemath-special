@@ -1,9 +1,13 @@
 with Ada.Numerics.Generic_Elementary_Functions;
 with Ada.Numerics.Long_Elementary_Functions;
 
-package body Ricemath_Special.Erfcx with SPARK_Mode => Off is
+package body Ricemath_Special.Erfcx
+  with SPARK_Mode => Off
+is
    --  Float arithmetic and elementary functions use the generic real type.
+
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
+
    Sqrt_Pi : constant Long_Float :=
      Ada.Numerics.Long_Elementary_Functions.Sqrt (Ada.Numerics.Pi);
    C64     : constant Long_Float := 2.0 / Sqrt_Pi;
@@ -82,8 +86,9 @@ package body Ricemath_Special.Erfcx with SPARK_Mode => Off is
          Sum := Sum + Added;
          exit when Added <= Sum * Real'Epsilon / 4.0;
       end loop;
-      return R.Success (Real'Copy_Sign
-        ((if Small then Math.Exp (-X2) * Sum else Sum / (2.0 * Ax)), X));
+      return R.Success
+          (Real'Copy_Sign
+             ((if Small then Math.Exp (-X2) * Sum else Sum / (2.0 * Ax)), X));
    end Dawson;
 
    function Erfi (X : Real) return R.Result is
@@ -98,11 +103,11 @@ package body Ricemath_Special.Erfcx with SPARK_Mode => Off is
       if not D.Ok then
          return D;
       end if;
-      return Value (((Factor * D.Value)
-                     * H) * H);
+      return Value (((Factor * D.Value) * H) * H);
    end Erfi;
 
    function Log_One_Plus (X : Real) return Real;
+
    function Log_One_Plus (X : Real) return Real is
       Y : constant Real := 1.0 + X;
    begin
