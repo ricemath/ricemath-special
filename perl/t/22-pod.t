@@ -13,7 +13,7 @@ use lib "$Bin/../lib";
 use Pod::Checker;
 use Math::RiceMath::Special ();
 
-my $dist = File::Spec->catdir( $Bin, '..' );
+my $dist = File::Spec->catdir( $Bin,  '..' );
 my $lib  = File::Spec->catdir( $dist, 'lib' );
 
 sub read_file {
@@ -51,9 +51,10 @@ $pod //= q{};
 # Given the public POD, when headings are read, then all CPAN sections are in order.
 my @headings = $pod =~ /^=head1\s+([^\n]+)$/gxms;
 is( \@headings,
-    [   'NAME', 'VERSION', 'SYNOPSIS', 'DESCRIPTION', 'INSTALLATION', 'EXPORTS',
-        'FUNCTIONS', 'ERRORS', 'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT',
-        'AUTHOR', 'COPYRIGHT AND LICENSE'
+    [   'NAME',                      'VERSION',  'SYNOPSIS',  'DESCRIPTION',
+        'INSTALLATION',              'EXPORTS',  'FUNCTIONS', 'ERRORS',
+        'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT',   'AUTHOR',
+        'COPYRIGHT AND LICENSE'
     ],
     '13 CPAN sections in order'
 );
@@ -69,10 +70,10 @@ for my $name (@Math::RiceMath::Special::EXPORT_OK) {
 
 # Given the synopsis, when extracted, then it is a complete program with function calls.
 my ($synopsis) = $pod =~ /^=head1\s+SYNOPSIS\s*\n(.*?)(?=^=head1\b|\z)/xms;
-my @code = ( $synopsis // q{} ) =~ /^[ ]{4}([^\n]*)$/gxms;
-my $code = join "\n", @code;
-like( $code, qr/use\s+strict\s*;/xms,   'synopsis uses strict' );
-like( $code, qr/use\s+warnings\s*;/xms, 'synopsis uses warnings' );
+my @code       = ( $synopsis // q{} ) =~ /^[ ]{4}([^\n]*)$/gxms;
+my $code       = join "\n", @code;
+like( $code, qr/use\s+strict\s*;/xms,                      'synopsis uses strict' );
+like( $code, qr/use\s+warnings\s*;/xms,                    'synopsis uses warnings' );
 like( $code, qr/use\s+Math::RiceMath::Special\s+qw[(]/xms, 'synopsis imports functions' );
 my @calls = grep { $code =~ /\b\Q$_\E\s*[(]/xms } @Math::RiceMath::Special::EXPORT_OK;
 ok( @calls >= 2, 'synopsis calls representative functions, beyond VERSION' );
@@ -81,7 +82,8 @@ ok( @calls >= 2, 'synopsis calls representative functions, beyond VERSION' );
 my $missing = dies { Math::RiceMath::Special::_library_path(); };
 SKIP: {
     if ($missing) {
-        die $missing if $ENV{RICEMATH_SPECIAL_LIB}
+        die $missing
+            if $ENV{RICEMATH_SPECIAL_LIB}
             || !$missing->isa('Math::RiceMath::Special::Error::LibraryNotFound');
         skip 'native library not installed', 2;
     }
