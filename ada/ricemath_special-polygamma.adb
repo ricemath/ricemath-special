@@ -1,10 +1,12 @@
 with Ada.Numerics;
+with Ricemath_Special.Incomplete_Gamma;
 with Ada.Numerics.Generic_Elementary_Functions;
 
 package body Ricemath_Special.Polygamma
   with SPARK_Mode => Off
 is
    use type Real;
+   package IG is new Ricemath_Special.Incomplete_Gamma (G);
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
    Pi                  : constant Real := Real (Ada.Numerics.Pi);
    Pi_Squared          : constant Long_Float := 9.869_604_401_089_358;
@@ -27,7 +29,6 @@ is
       -0.253_113_553_113_553_1,
       1.166_666_666_666_666_7,
       -7.092_156_862_745_098];
-   function Exp_M1 (X : Real) return Real;
    function Digamma_Core (X : Real) return Real;
    function Trigamma_Core (X : Real) return Real;
    function Factorial_Power (N : Natural; U : Real) return Real;
@@ -38,21 +39,6 @@ is
    is (R.Fail (Invalid_Input_Error (Name, "must be finite")));
    function Pole return R.Result
    is (R.Fail (No_Value_Error ("the argument is a pole of the function")));
-   function Exp_M1 (X : Real) return Real is
-      --  exp(x) - 1 without cancellation (Kahan's form).
-      U : constant Real := Math.Exp (X);
-   begin
-      if U = 1.0 then
-         return X;
-      end if;
-      if U - 1.0 = -1.0 then
-         return -1.0;
-      end if;
-      if not Finite (U) then
-         return U;
-      end if;
-      return (U - 1.0) * X / Math.Log (U);
-   end Exp_M1;
    function Digamma_Core (X : Real) return Real is
       N  : constant Natural := (if X < 0.0 then 0 else G.Shift (X));
       S  : Real := 0.0;
@@ -270,7 +256,7 @@ is
       elsif not Z.Ok or else Z.Value = 0.0 then
          return Z;
       end if;
-      return G.Value (-Exp_M1 ((1.0 - S) * Log_Two) * Z.Value);
+      return G.Value (-IG.Exp_M1 ((1.0 - S) * Log_Two) * Z.Value);
    end Dirichlet_Eta;
 
 end Ricemath_Special.Polygamma;
