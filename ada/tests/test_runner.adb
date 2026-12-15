@@ -172,8 +172,124 @@ procedure Test_Runner is
          "a function that always fails is rejected on every value row");
    end Check_Replay;
 
+   package E64 is new Ricemath_Special.Erf (Long_Float);
+   package E32 is new Ricemath_Special.Erf (Float);
+
+   function Erf64 (A : Fixture_Reader.Args) return Fixture_Reader.Outcome is
+      R : constant E64.R.Result := E64.Erf (A (A'First));
+   begin
+      return (Ok => R.Ok, Value => (if R.Ok then R.Value else 0.0));
+   end Erf64;
+
+   function Erfc64 (A : Fixture_Reader.Args) return Fixture_Reader.Outcome is
+      R : constant E64.R.Result := E64.Erfc (A (A'First));
+   begin
+      return (Ok => R.Ok, Value => (if R.Ok then R.Value else 0.0));
+   end Erfc64;
+
+   function Erf32 (A : Fixture_Reader.Args) return Fixture_Reader.Outcome is
+      R : constant E32.R.Result := E32.Erf (Float (A (A'First)));
+   begin
+      return (Ok => R.Ok, Value => (if R.Ok then Long_Float (R.Value) else 0.0));
+   end Erf32;
+
+   function Erfc32 (A : Fixture_Reader.Args) return Fixture_Reader.Outcome is
+      R : constant E32.R.Result := E32.Erfc (Float (A (A'First)));
+   begin
+      return (Ok => R.Ok, Value => (if R.Ok then Long_Float (R.Value) else 0.0));
+   end Erfc32;
+
+   procedure Replay_One
+     (Table : Fixture_Reader.Table; Name : String;
+      F     : Fixture_Reader.Fixture_Function; Unit : Long_Float;
+      Rows, Errors : Natural)
+   is
+      R : constant Fixture_Reader.Report :=
+        Fixture_Reader.Replay (Table, Name, F, Unit);
+   begin
+      AUnit.Assertions.Assert
+        (R.Failures = 0,
+         Name & " replay: "
+         & Ada.Strings.Unbounded.To_String (R.First_Failure));
+      AUnit.Assertions.Assert
+        (R.Rows = Rows and then R.Error_Rows = Errors,
+         Name & " row counts" & R.Rows'Image & R.Error_Rows'Image);
+   end Replay_One;
+
+   procedure Check_Erf_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      F64 : constant Fixture_Reader.Read_Result :=
+        Fixture_Reader.Read (Fixture_Path ("values.tsv"));
+      F32 : constant Fixture_Reader.Read_Result :=
+        Fixture_Reader.Read (Fixture_Path ("values_f32.tsv"));
+   begin
+      Replay_One (F64.Data, "erf", Erf64'Unrestricted_Access, 2.0 ** (-52),
+                  74, 3);
+      Replay_One (F64.Data, "erfc", Erfc64'Unrestricted_Access, 2.0 ** (-52),
+                  67, 3);
+      Replay_One (F32.Data, "erf", Erf32'Unrestricted_Access, 2.0 ** (-23),
+                  Rows32_Erf, 0);
+      Replay_One (F32.Data, "erfc", Erfc32'Unrestricted_Access, 2.0 ** (-23),
+                  58, 3);
+   end Check_Erf_Replay;
+
+   procedure Check_Erf_Rust_Tests
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      use E64;
+      use type R.Result;
+      Xs : constant array (1 .. 5) of Long_Float :=
+        [1.0e-10, 0.3, 1.0, 2.5, 5.0];
+   begin
+      for X of Xs loop
+         AUnit.Assertions.Assert
+           (Erf (-X).Value = -Erf (X).Value, "erf is odd");
+         AUnit.Assertions.Assert
+           (abs (Erfc (-X).Value - (2.0 - Erfc (X).Value)) <= 1.0e-14,
+            "erfc(-x) = 2 - erfc(x)");
+      end loop;
+      for X of Long_Float'[-3.0, -0.5, 0.0, 0.5, 1.0, 1.5, 3.0] loop
+         AUnit.Assertions.Assert
+           (abs (Erf (X).Value + Erfc (X).Value - 1.0) <= 1.0e-14,
+            "erf + erfc = 1");
+      end loop;
+      AUnit.Assertions.Assert
+        (Erf (0.0).Value = 0.0 and then Erfc (0.0).Value = 1.0,
+         "values at 0");
+      AUnit.Assertions.Assert
+        (Erfc (30.0).Ok and then Erfc (30.0).Value = 0.0, "underflow");
+      for X of Long_Float'[Long_Float'Last * 2.0, -Long_Float'Last * 2.0,
+                           Long_Float'Last * 2.0 - Long_Float'Last * 2.0]
+      loop
+         AUnit.Assertions.Assert
+           (not Erf (X).Ok and then not Erfc (X).Ok
+            and then Erf (X).Failure.Kind = Invalid_Input
+            and then To_String (Erf (X).Failure.Name) = "x",
+            "input check");
+      end loop;
+      --  Series and cfx (the Rust unit tests).
+      AUnit.Assertions.Assert
+        (Series (0.0) = 0.0 and then Series (-0.5) = -Series (0.5),
+         "series odd");
+      AUnit.Assertions.Assert
+        (Series (1.0) > 0.0 and then Series (1.0) < C64_Bound,
+         "series at one");
+      AUnit.Assertions.Assert
+        (Cfx (1.0).Ok and then Cfx (1.0).Value > 0.0
+         and then Cfx (1.0).Value < 0.5641895835477563,
+         "cfx at one");
+      AUnit.Assertions.Assert
+        (E32.Cfx (5.0).Ok and then E32.Cfx (5.0).Value < 0.1128379,
+         "cfx f32");
+   end Check_Erf_Rust_Tests;
+
    overriding procedure Register_Tests (T : in out Test) is
    begin
+      Register_Routine
+        (T, Check_Erf_Replay'Unrestricted_Access, "erf and erfc replay");
+      Register_Routine
+        (T, Check_Erf_Rust_Tests'Unrestricted_Access, "erf Rust tests");
       Register_Routine
         (T, Check_Version'Unrestricted_Access, "Version equals Cargo.toml");
       Register_Routine

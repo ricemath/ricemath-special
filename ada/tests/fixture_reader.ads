@@ -58,9 +58,11 @@ package Fixture_Reader is
    end record;
 
    function Replay
-     (T : Table; Name : String; F : Fixture_Function) return Report;
+     (T    : Table; Name : String; F : Fixture_Function;
+      Unit : Long_Float := 2.0 ** (-52)) return Report;
    --  Runs F on every row of function Name. A value row needs
    --  |y - o| <= k * eps * scale (exact when scale is 0) and the route X
-   --  check; an error row needs Ok = False. Eps is 2 ** (-52).
+   --  check; an error row needs Ok = False. Eps is Unit: 2 ** (-52) for
+   --  f64 and 2 ** (-23) for f32.
 
 end Fixture_Reader;
