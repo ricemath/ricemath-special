@@ -2048,4 +2048,14 @@ All checks passed!
 21 files already formatted
 
 == Python: package tests under pytest (ctypes over the C library)
-...............................s.s................
+...............................s.s.................s.................... [ 83%]
+..............                                                           [100%]
+83 passed, 3 skipped in 3.55s
+
+== Python: maturin wheel (pyo3 module and ctypes layer) build, install, import and replay
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features, bindings from pyproject.toml
+📦 Including files matching "pyrmathspecial/_lib/*"
+📦 Built wheel for abi3 Python ≥ 3.11 to /home/kevin/.cache/skybuild-keeper-runs/run-132040-699e7dcb3f454a7f8baa58e0d38f00e1/demand-0418585b3c874baf97770c5ecfc1622d-20261215-075608/work/target/wheels/pyrmathspecial-0.1.1-cp311-abi3-manylinux_2_34_x86_64.whl
