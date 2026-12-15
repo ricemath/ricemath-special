@@ -30,7 +30,7 @@ is
          Sum := Sum + Term;
          exit when abs Term <= abs Sum * Real'Epsilon / Four;
       end loop;
-      return Sum * Frac_2_Sqrt_Pi * 0.5;
+      return Sum * Frac_2_Sqrt_Pi;
    end Series;
 
    function Cfx (X : Real) return R.Result is
@@ -64,13 +64,25 @@ is
       return R.Fail (Invalid_Input_Error ("x", "must be finite"));
    end Bad_X;
 
+   function Value (Y : Real) return R.Result;
+   --  Match Rust error::value after the calculation.
+
+   function Value (Y : Real) return R.Result is
+   begin
+      if abs Y <= Real'Last then
+         return R.Success (Y);
+      end if;
+      return R.Fail
+        (No_Value_Error ("the result is not a finite value of the type"));
+   end Value;
+
    function Erf (X : Real) return R.Result is
    begin
       if not Check_Finite (X) then
          return Bad_X;
       end if;
       if abs X <= 1.0 then
-         return R.Success (Series (X));
+         return Value (Series (X));
       end if;
       declare
          F : constant R.Result := Cfx (abs X);
@@ -81,7 +93,7 @@ is
          declare
             E : constant Real := Math.Exp (-(X * X)) * F.Value;
          begin
-            return R.Success (Real'Copy_Sign (1.0 - E, X));
+            return Value (Real'Copy_Sign (1.0 - E, X));
          end;
       end;
    end Erf;
@@ -92,7 +104,7 @@ is
          return Bad_X;
       end if;
       if abs X <= 1.0 then
-         return R.Success (1.0 - Series (X));
+         return Value (1.0 - Series (X));
       end if;
       declare
          F : constant R.Result := Cfx (abs X);
@@ -103,7 +115,7 @@ is
          declare
             E : constant Real := Math.Exp (-(X * X)) * F.Value;
          begin
-            return R.Success (if X > 0.0 then E else 2.0 - E);
+            return Value (if X > 0.0 then E else 2.0 - E);
          end;
       end;
    end Erfc;
