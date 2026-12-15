@@ -3,8 +3,8 @@
 generic
    type Real is digits <>;
 package Ricemath_Special.Cf with
-  SPARK_Mode => Off
-  --  SPARK_Mode Off: float arithmetic on a generic type.
+    SPARK_Mode => Off
+    --  SPARK_Mode Off: float arithmetic on a generic type.
 is
 
    package R is new Results (Real);

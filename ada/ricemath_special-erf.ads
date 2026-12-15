@@ -5,8 +5,8 @@ with Ricemath_Special.Cf;
 generic
    type Real is digits <>;
 package Ricemath_Special.Erf with
-  SPARK_Mode => Off
-  --  SPARK_Mode Off: float arithmetic and math functions on a generic type.
+    SPARK_Mode => Off
+    --  SPARK_Mode Off: float arithmetic and math functions on a generic type.
 is
 
    package C is new Ricemath_Special.Cf (Real);

@@ -1,8 +1,8 @@
 with Ada.Numerics;
 with Ada.Numerics.Generic_Elementary_Functions;
 
-package body Ricemath_Special.Erf with
-  SPARK_Mode => Off
+package body Ricemath_Special.Erf
+  with SPARK_Mode => Off
 is
 
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
