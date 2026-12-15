@@ -10,9 +10,12 @@ is
 
    Sqrt_Pi : constant Long_Float :=
      Ada.Numerics.Long_Elementary_Functions.Sqrt (Ada.Numerics.Pi);
-   C64     : constant Long_Float := 2.0 / Sqrt_Pi;
-   Factor  : constant Real := Real (C64);
-   Msg     : constant String := "the result is not a finite value of the type";
+
+   C64 : constant Long_Float := 2.0 / Sqrt_Pi;
+
+   Factor : constant Real := Real (C64);
+
+   Msg : constant String := "the result is not a finite value of the type";
 
    function Finite (X : Real) return Boolean;
 
@@ -61,8 +64,15 @@ is
    end Erfcx;
 
    function Dawson (X : Real) return R.Result is
-      Ax, X2, T, Sum, U, Added, Next : Real;
+      Ax    : Real;
+      X2    : Real;
+      T     : Real;
+      Sum   : Real;
+      U     : Real;
+      Added : Real;
+      Next  : Real;
       Small : Boolean;
+      Res   : Real;
    begin
       if not Finite (X) then
          return Bad_X;
@@ -86,9 +96,8 @@ is
          Sum := Sum + Added;
          exit when Added <= Sum * Real'Epsilon / 4.0;
       end loop;
-      return R.Success
-          (Real'Copy_Sign
-             ((if Small then Math.Exp (-X2) * Sum else Sum / (2.0 * Ax)), X));
+      Res := (if Small then Math.Exp (-X2) * Sum else Sum / (2.0 * Ax));
+      return R.Success (Real'Copy_Sign (Res, X));
    end Dawson;
 
    function Erfi (X : Real) return R.Result is
