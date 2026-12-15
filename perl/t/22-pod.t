@@ -19,7 +19,6 @@ sub read_file {
     return $text;
 }
 
-# Given every module, when parsed, then POD has no errors or warnings.
 find(
     sub {
         return if !/[.]pm\z/xms || !-f $_;

@@ -571,4 +571,3 @@ Kevin J. Rice E<lt>info@ricemath.comE<gt>
 =head1 COPYRIGHT AND LICENSE
 
 Copyright (c) 2026 Kevin J. Rice. Licensed under MIT OR Apache-2.0, at your option. See L<https://justanyone.com>.
-
