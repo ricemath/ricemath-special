@@ -8,7 +8,6 @@ with AUnit.Test_Cases;
 with AUnit.Test_Suites;
 with Ricemath_Special;
 with Fixture_Reader;
-with Ada.Unchecked_Conversion;
 with Ada.Strings.Unbounded;
 
 --  The tests and the runner share this one unit, to keep the file count low.
