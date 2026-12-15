@@ -10,6 +10,7 @@ with Ricemath_Special;
 with Ricemath_Special.Erf;
 with Erfcx_Tests;
 with Gamma_Tests;
+with Beta_Tests;
 with Fixture_Reader;
 with Ada.Strings.Unbounded;
 
