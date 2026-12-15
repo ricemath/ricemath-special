@@ -28,6 +28,12 @@ is
       -0.253_113_553_113_553_1,
       1.166_666_666_666_666_7,
       -7.092_156_862_745_098];
+   function Exp_M1 (X : Real) return Real;
+   function Digamma_Core (X : Real) return Real;
+   function Trigamma_Core (X : Real) return Real;
+   function Factorial_Power (N : Natural; U : Real) return Real;
+   function Zeta_Sum (S, Q, Pole_Distance : Real) return Real;
+
    function Finite (X : Real) return Boolean
    is (abs X <= Real'Last);
    function Bad (Name : String) return R.Result
