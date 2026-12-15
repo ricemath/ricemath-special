@@ -1,58 +1,32 @@
 with Ada.Numerics;
 with Ada.Numerics.Generic_Elementary_Functions;
-
 package body Ricemath_Special.Polygamma
   with SPARK_Mode => Off
 is
-
    use type Real;
-
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
-
    Pi : constant Real := Real (Ada.Numerics.Pi);
-
    --  The method constants of src/generated/consts.rs, each as a Long_Float.
    Pi_Squared : constant Long_Float := 9.869_604_401_089_358;
    Ln_Pi_C    : constant Long_Float := 1.144_729_885_849_400_2;
-
    Digamma_Asymptotic : constant G.Coefficients :=
-     [0.083_333_333_333_333_33,
-      -0.008_333_333_333_333_333,
-      0.003_968_253_968_253_968,
-      -0.004_166_666_666_666_667,
-      0.007_575_757_575_757_576,
-      -0.021_092_796_092_796_094,
-      0.083_333_333_333_333_33,
-      -0.443_259_803_921_568_6];
-
+     [
+      0.083_333_333_333_333_33, -0.008_333_333_333_333_333,
+      0.003_968_253_968_253_968, -0.004_166_666_666_666_667,
+      0.007_575_757_575_757_576, -0.021_092_796_092_796_094,
+      0.083_333_333_333_333_33, -0.443_259_803_921_568_6];
    Trigamma_Asymptotic : constant G.Coefficients :=
-     [0.166_666_666_666_666_66,
-      -0.033_333_333_333_333_33,
-      0.023_809_523_809_523_808,
-      -0.033_333_333_333_333_33,
-      0.075_757_575_757_575_76,
-      -0.253_113_553_113_553_1,
-      1.166_666_666_666_666_7,
-      -7.092_156_862_745_098];
-
-   function Finite (X : Real) return Boolean;
-   function Bad (Name : String) return R.Result;
-   function Pole return R.Result;
-   function Exp_M1 (X : Real) return Real;
-   function Digamma_Core (X : Real) return Real;
-   function Trigamma_Core (X : Real) return Real;
-   function Factorial_Power (N : Natural; U : Real) return Real;
-   function Zeta_Sum (S, Q, Pole_Distance : Real) return Real;
-
+     [
+      0.166_666_666_666_666_66, -0.033_333_333_333_333_33,
+      0.023_809_523_809_523_808, -0.033_333_333_333_333_33,
+      0.075_757_575_757_575_76, -0.253_113_553_113_553_1,
+      1.166_666_666_666_666_7, -7.092_156_862_745_098];
    function Finite (X : Real) return Boolean
    is (abs X <= Real'Last);
-
    function Bad (Name : String) return R.Result
    is (R.Fail (Invalid_Input_Error (Name, "must be finite")));
-
    function Pole return R.Result
    is (R.Fail (No_Value_Error ("the argument is a pole of the function")));
-
    function Exp_M1 (X : Real) return Real is
       --  exp(x) - 1 without cancellation (Kahan's form).
       U : constant Real := Math.Exp (X);
@@ -68,7 +42,6 @@ is
       end if;
       return (U - 1.0) * X / Math.Log (U);
    end Exp_M1;
-
    --  Digamma at a finite argument that is not a pole; may be infinite.
    function Digamma_Core (X : Real) return Real is
    begin
@@ -92,7 +65,6 @@ is
          end;
       end;
    end Digamma_Core;
-
    --  Trigamma at a finite argument that is not a pole; may be infinite.
    function Trigamma_Core (X : Real) return Real is
    begin
@@ -127,7 +99,6 @@ is
          end;
       end;
    end Trigamma_Core;
-
    function Digamma (X : Real) return R.Result is
    begin
       if not Finite (X) then
@@ -137,7 +108,6 @@ is
       end if;
       return G.Value (Digamma_Core (X));
    end Digamma;
-
    function Trigamma (X : Real) return R.Result is
    begin
       if not Finite (X) then
@@ -147,7 +117,6 @@ is
       end if;
       return G.Value (Trigamma_Core (X));
    end Trigamma;
-
    --  n! u^(n+1), multiplying scaled factors to avoid factorial overflow.
    function Factorial_Power (N : Natural; U : Real) return Real is
       Product : Real := U;
@@ -157,7 +126,6 @@ is
       end loop;
       return Product;
    end Factorial_Power;
-
    function Polygamma (N : Natural; X : Real) return R.Result is
       Steps  : Natural := 0;
       Sum    : Real := 0.0;
@@ -194,7 +162,6 @@ is
          return G.Value (if N mod 2 = 0 then -(Asym + Sum) else Asym + Sum);
       end;
    end Polygamma;
-
    --  Euler-Maclaurin continuation for s /= 1, including 0 <= s < 1.
    function Zeta_Sum (S, Q, Pole_Distance : Real) return Real is
       Sum : Real := 0.0;
@@ -230,7 +197,6 @@ is
          return Sum;
       end;
    end Zeta_Sum;
-
    function Hurwitz_Zeta (S, Q : Real) return R.Result is
    begin
       if not Finite (S) then
@@ -242,7 +208,6 @@ is
       end if;
       return G.Value (Zeta_Sum (S, Q, S - 1.0));
    end Hurwitz_Zeta;
-
    function Zeta (S : Real) return R.Result is
    begin
       if not Finite (S) then
@@ -275,7 +240,6 @@ is
          end;
       end;
    end Zeta;
-
    function Zetac (S : Real) return R.Result is
    begin
       if not Finite (S) then
@@ -289,7 +253,6 @@ is
          return (if Z.Ok then G.Value (Z.Value - 1.0) else Z);
       end;
    end Zetac;
-
    function Dilog (X : Real) return R.Result is
       Sixth : constant Real := Real (Pi_Squared) / 6.0;
       Sum   : Real := X;
@@ -343,7 +306,6 @@ is
       end loop;
       return G.Value (Sum);
    end Dilog;
-
    function Dirichlet_Eta (S : Real) return R.Result is
       Log_Two : constant Real := Math.Log (2.0);
    begin
@@ -363,5 +325,4 @@ is
          return G.Value (-Exp_M1 ((1.0 - S) * Log_Two) * Z.Value);
       end;
    end Dirichlet_Eta;
-
 end Ricemath_Special.Polygamma;
