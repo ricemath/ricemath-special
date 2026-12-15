@@ -69,7 +69,7 @@ for my $name (@Math::RiceMath::Special::EXPORT_OK) {
 
 # Given the synopsis, when extracted, then it is a complete program with function calls.
 my ($synopsis) = $pod =~ /^=head1\s+SYNOPSIS\s*\n(.*?)(?=^=head1\b|\z)/xms;
-my @code = ( $synopsis // q{} ) =~ /^    (.*)$/gxms;
+my @code = ( $synopsis // q{} ) =~ /^[ ]{4}([^\n]*)$/gxms;
 my $code = join "\n", @code;
 like( $code, qr/use\s+strict\s*;/xms,   'synopsis uses strict' );
 like( $code, qr/use\s+warnings\s*;/xms, 'synopsis uses warnings' );
