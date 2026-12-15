@@ -83,24 +83,18 @@ is
       return U + 0.5 * U * U + U * Rr * G.Poly (Trigamma_Asymptotic, Rr) + S;
    end Trigamma_Core;
 
-   function Digamma (X : Real) return R.Result is
-   begin
-      if not Finite (X) then
-         return Bad ("x");
-      elsif G.Is_Pole (X) then
-         return Pole;
-      end if;
-      return G.Value (Digamma_Core (X));
-   end Digamma;
-   function Trigamma (X : Real) return R.Result is
-   begin
-      if not Finite (X) then
-         return Bad ("x");
-      elsif G.Is_Pole (X) then
-         return Pole;
-      end if;
-      return G.Value (Trigamma_Core (X));
-   end Trigamma;
+   function Digamma (X : Real) return R.Result
+   is (if not Finite (X)
+       then Bad ("x")
+       elsif G.Is_Pole (X)
+       then Pole
+       else G.Value (Digamma_Core (X)));
+   function Trigamma (X : Real) return R.Result
+   is (if not Finite (X)
+       then Bad ("x")
+       elsif G.Is_Pole (X)
+       then Pole
+       else G.Value (Trigamma_Core (X)));
    --  n! u^(n+1), multiplying scaled factors to avoid factorial overflow.
    function Factorial_Power (N : Natural; U : Real) return Real is
       Product : Real := U;
@@ -189,6 +183,8 @@ is
       return G.Value (Zeta_Sum (S, Q, S - 1.0));
    end Hurwitz_Zeta;
    function Zeta (S : Real) return R.Result is
+      Half : constant Real := S * 0.5;
+      Sine : constant Real := G.Sin_Pi (Half);
    begin
       if not Finite (S) then
          return Bad ("s");
@@ -199,26 +195,20 @@ is
       elsif abs S < Real'Epsilon then
          --  The pole distance stays exact when 1 - s rounds to 1.
          return R.Success (-0.5);
+      elsif Half = Real'Floor (Half) then
+         return R.Success (0.0);
       end if;
-      declare
-         Half : constant Real := S * 0.5;
-      begin
-         if Half = Real'Floor (Half) then
-            return R.Success (0.0);
-         end if;
-         declare
-            Sine : constant Real := G.Sin_Pi (Half);
-            Log  : constant Real :=
-              S
-              * Math.Log (2.0)
-              + (S - 1.0) * Real (Ln_Pi_C)
-              + Math.Log (abs Sine)
-              + G.Ln_Gamma_Core (1.0 - S)
-              + Math.Log (Zeta_Sum (1.0 - S, 1.0, -S));
-         begin
-            return G.Value (Real'Copy_Sign (Math.Exp (Log), Sine));
-         end;
-      end;
+      return
+        G.Value
+          (Real'Copy_Sign
+             (Math.Exp
+                (S
+                 * Math.Log (2.0)
+                 + (S - 1.0) * Real (Ln_Pi_C)
+                 + Math.Log (abs Sine)
+                 + G.Ln_Gamma_Core (1.0 - S)
+                 + Math.Log (Zeta_Sum (1.0 - S, 1.0, -S))),
+              Sine));
    end Zeta;
    function Zetac (S : Real) return R.Result is
    begin
