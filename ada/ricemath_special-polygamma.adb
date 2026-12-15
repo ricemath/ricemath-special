@@ -271,21 +271,17 @@ is
 
    function Dirichlet_Eta (S : Real) return R.Result is
       Log_Two : constant Real := Math.Log (2.0);
+      Z       : constant R.Result :=
+        (if S = 1.0 then R.Success (1.0) else Zeta (S));
    begin
       if not Finite (S) then
          return Bad ("s");
       elsif S = 1.0 then
          return R.Success (Log_Two);
+      elsif not Z.Ok or else Z.Value = 0.0 then
+         return (if Z.Ok then R.Success (0.0) else Z);
       end if;
-      declare
-         Z : constant R.Result := Zeta (S);
-      begin
-         if not Z.Ok then
-            return Z;
-         elsif Z.Value = 0.0 then
-            return R.Success (0.0);
-         end if;
-         return G.Value (-Exp_M1 ((1.0 - S) * Log_Two) * Z.Value);
-      end;
+      return G.Value (-Exp_M1 ((1.0 - S) * Log_Two) * Z.Value);
    end Dirichlet_Eta;
+
 end Ricemath_Special.Polygamma;

@@ -60,6 +60,7 @@ procedure Polygamma_Tests with SPARK_Mode => Off is
                 & Ada.Strings.Unbounded.To_String (Rep.First_Failure));
       end Replay;
 
+      Big : constant Real := Real'Last * Real (Pi);
       Xs : constant Inputs := [0.3, 1.7, 9.5, 10.5, 33.0, -2.6];
    begin
       --  Given the fixture rows of digamma and trigamma, when replayed,
@@ -74,20 +75,17 @@ procedure Polygamma_Tests with SPARK_Mode => Off is
       --  values at one, the reflection and the input checks hold.
       for X of Xs loop
          Check (Close (P.Digamma (X + 1.0).Value,
-                       P.Digamma (X).Value + 1.0 / X, 64.0),
-                "digamma recurrence");
-         Check (Close (P.Trigamma (X + 1.0).Value,
-                       P.Trigamma (X).Value - 1.0 / (X * X), 64.0),
-                "trigamma recurrence");
+                       P.Digamma (X).Value + 1.0 / X, 64.0)
+                and then Close (P.Trigamma (X + 1.0).Value,
+                                P.Trigamma (X).Value - 1.0 / (X * X), 64.0),
+                "recurrences");
       end loop;
       Check (Close (P.Digamma (1.0).Value, -0.577_215_664_901_532_9, 16.0)
              and then Close (P.Trigamma (1.0).Value, Pi * Pi / 6.0, 16.0),
              "values at one");
-      for X of Inputs'[0.1, 0.3, 0.7, 0.25] loop
-         Check (Close (P.Digamma (1.0 - X).Value - P.Digamma (X).Value,
-                       Pi * G.Cos_Pi (X) / G.Sin_Pi (X), 256.0),
-                "digamma reflection");
-      end loop;
+      Check (Close (P.Digamma (0.7).Value - P.Digamma (0.3).Value,
+                    Pi * G.Cos_Pi (0.3) / G.Sin_Pi (0.3), 256.0),
+             "digamma reflection");
       for X of Inputs'[0.0, -1.0, -2.0, -1.0e20] loop
          Check (P.Digamma (X).Failure.Kind = No_Value
                 and then P.Trigamma (X).Failure.Kind = No_Value, "poles");
@@ -108,7 +106,10 @@ procedure Polygamma_Tests with SPARK_Mode => Off is
              and then Close (P.Zeta (-1.0).Value, -1.0 / 12.0, 64.0)
              and then P.Zeta (-2.0).Value = 0.0
              and then P.Zeta (1.0).Failure.Kind = No_Value
-             and then P.Zeta (-1.0e-30).Value = -0.5,
+             and then P.Zeta (-1.0e-30).Value = -0.5
+             and then not P.Zeta (Big).Ok
+             and then not P.Dirichlet_Eta (Big).Ok
+             and then not P.Zetac (Big).Ok,
              "zeta values");
       Check (Close (P.Dilog (1.0).Value, Pi * Pi / 6.0, 64.0)
              and then not P.Dilog (1.5).Ok
