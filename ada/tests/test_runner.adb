@@ -178,18 +178,39 @@ procedure Test_Runner is
    function Erf64 (A : Fixture_Reader.Args) return Fixture_Reader.Outcome is
       R : constant E64.R.Result := E64.Erf (A (A'First));
    begin
+      if not R.Ok then
+         AUnit.Assertions.Assert
+           (R.Failure.Kind = Invalid_Input and then
+            To_String (R.Failure.Name) = "x" and then
+            To_String (R.Failure.Reason) = "must be finite",
+            "fixture error kind, input name and reason");
+      end if;
       return (Ok => R.Ok, Value => (if R.Ok then R.Value else 0.0));
    end Erf64;
 
    function Erfc64 (A : Fixture_Reader.Args) return Fixture_Reader.Outcome is
       R : constant E64.R.Result := E64.Erfc (A (A'First));
    begin
+      if not R.Ok then
+         AUnit.Assertions.Assert
+           (R.Failure.Kind = Invalid_Input and then
+            To_String (R.Failure.Name) = "x" and then
+            To_String (R.Failure.Reason) = "must be finite",
+            "fixture error kind, input name and reason");
+      end if;
       return (Ok => R.Ok, Value => (if R.Ok then R.Value else 0.0));
    end Erfc64;
 
    function Erf32 (A : Fixture_Reader.Args) return Fixture_Reader.Outcome is
       R : constant E32.R.Result := E32.Erf (Float (A (A'First)));
    begin
+      if not R.Ok then
+         AUnit.Assertions.Assert
+           (R.Failure.Kind = Invalid_Input and then
+            To_String (R.Failure.Name) = "x" and then
+            To_String (R.Failure.Reason) = "must be finite",
+            "fixture error kind, input name and reason");
+      end if;
       return
         (Ok => R.Ok, Value => (if R.Ok then Long_Float (R.Value) else 0.0));
    end Erf32;
@@ -197,6 +218,13 @@ procedure Test_Runner is
    function Erfc32 (A : Fixture_Reader.Args) return Fixture_Reader.Outcome is
       R : constant E32.R.Result := E32.Erfc (Float (A (A'First)));
    begin
+      if not R.Ok then
+         AUnit.Assertions.Assert
+           (R.Failure.Kind = Invalid_Input and then
+            To_String (R.Failure.Name) = "x" and then
+            To_String (R.Failure.Reason) = "must be finite",
+            "fixture error kind, input name and reason");
+      end if;
       return
         (Ok => R.Ok, Value => (if R.Ok then Long_Float (R.Value) else 0.0));
    end Erfc32;
@@ -235,59 +263,65 @@ procedure Test_Runner is
                   58, 3);
    end Check_Erf_Replay;
 
+   generic
+      type Real is digits <>;
+   procedure Erf_Properties;
+
+   --  Given either precision, when erf runs, then Rust identities and
+   --  limits hold. Scenario: Erf_Properties, ada/tests/test_runner.adb.
+   procedure Erf_Properties is
+      package E is new Ricemath_Special.Erf (Real);
+      Eps : constant Real := Real'Model_Epsilon;
+      Factor : constant Real := E.Series (Real'Succ (0.0)) /
+        Real'Succ (0.0);
+      type Inputs is array (Positive range <>) of Real;
+
+      procedure Check (Condition : Boolean; Message : String) is
+      begin
+         AUnit.Assertions.Assert (Condition, Real'Digits'Image & Message);
+      end Check;
+   begin
+      Check (E.Erf (0.0).Value = 0.0 and E.Erfc (0.0).Value = 1.0,
+             " zero values");
+      for X of Inputs'[1.0e-10, 0.3, 1.0, 2.5, 5.0] loop
+         Check (E.Erf (-X).Value = -E.Erf (X).Value, " erf odd");
+         Check (abs (E.Erfc (-X).Value - (2.0 - E.Erfc (X).Value))
+                <= 32.0 * Eps, " erfc reflection");
+      end loop;
+      for X of Inputs'[-3.0, -0.5, 0.0, 0.5, 1.0, 1.5, 3.0] loop
+         Check (abs (E.Erf (X).Value + E.Erfc (X).Value - 1.0)
+                <= 32.0 * Eps, " erf + erfc");
+      end loop;
+      Check (E.Series (0.0) = 0.0, " series at zero");
+      for X of Inputs'[1.0e-8, 0.2, 0.5, 1.0] loop
+         Check (E.Series (-X) = -E.Series (X), " series odd");
+      end loop;
+      Check (E.Series (1.0) > 0.0 and E.Series (1.0) < Factor,
+             " series at one");
+      Check (E.Cfx (1.0).Value > 0.0 and
+             E.Cfx (1.0).Value < Factor * 0.5, " cfx at one");
+      Check (abs (Factor * 0.5 / 6.0 - E.Cfx (6.0).Value)
+             <= (Factor * 0.5 / 6.0) / 36.0, " cfx asymptotic");
+      Check (E.Cfx (5.0).Value > 0.0 and
+             E.Cfx (5.0).Value < Factor * 0.5 / 5.0, " cfx at five");
+      Check (E.Erfc (30.0).Value = 0.0, " erfc underflow");
+      for X of Inputs'[Real'Last, -Real'Last] loop
+         Check (E.Erf (X).Value = Real'Copy_Sign (1.0, X), " erf limit");
+         Check (E.Erfc (X).Value = (if X > 0.0 then 0.0 else 2.0),
+                " erfc limit");
+      end loop;
+   end Erf_Properties;
+
+   procedure Properties64 is new Erf_Properties (Long_Float);
+   procedure Properties32 is new Erf_Properties (Float);
+
    procedure Check_Erf_Rust_Tests
      (T : in out AUnit.Test_Cases.Test_Case'Class)
    is
       pragma Unreferenced (T);
-      function Erf (X : Long_Float) return E64.R.Result renames E64.Erf;
-      function Erfc (X : Long_Float) return E64.R.Result renames E64.Erfc;
-      function Series (X : Long_Float) return Long_Float renames E64.Series;
-      function Cfx (X : Long_Float) return E64.R.Result renames E64.Cfx;
-      Xs : constant array (1 .. 5) of Long_Float :=
-        [1.0e-10, 0.3, 1.0, 2.5, 5.0];
-      Inf : Long_Float := Long_Float'Last;
-      Nan : Long_Float;
    begin
-      for X of Xs loop
-         AUnit.Assertions.Assert
-           (Erf (-X).Value = -Erf (X).Value, "erf is odd");
-         AUnit.Assertions.Assert
-           (abs (Erfc (-X).Value - (2.0 - Erfc (X).Value)) <= 1.0e-14,
-            "erfc(-x) = 2 - erfc(x)");
-      end loop;
-      for X of Fixture_Reader.Args'[-3.0, -0.5, 0.0, 0.5, 1.0, 1.5, 3.0] loop
-         AUnit.Assertions.Assert
-           (abs (Erf (X).Value + Erfc (X).Value - 1.0) <= 1.0e-14,
-            "erf + erfc = 1");
-      end loop;
-      AUnit.Assertions.Assert
-        (Erf (0.0).Value = 0.0 and then Erfc (0.0).Value = 1.0,
-         "values at 0");
-      AUnit.Assertions.Assert
-        (Erfc (30.0).Ok and then Erfc (30.0).Value = 0.0, "underflow");
-      Inf := Inf * 2.0;
-      Nan := Inf - Inf;
-      for X of Fixture_Reader.Args'[Inf, -Inf, Nan] loop
-         AUnit.Assertions.Assert
-           (not Erf (X).Ok and then not Erfc (X).Ok
-            and then Erf (X).Failure.Kind = Invalid_Input
-            and then To_String (Erf (X).Failure.Name) = "x",
-            "input check");
-      end loop;
-      --  Series and cfx (the Rust unit tests).
-      AUnit.Assertions.Assert
-        (Series (0.0) = 0.0 and then Series (-0.5) = -Series (0.5),
-         "series odd");
-      AUnit.Assertions.Assert
-        (Series (1.0) > 0.0 and then Series (1.0) < 1.2,
-         "series at one");
-      AUnit.Assertions.Assert
-        (Cfx (1.0).Ok and then Cfx (1.0).Value > 0.0
-         and then Cfx (1.0).Value < 0.57,
-         "cfx at one");
-      AUnit.Assertions.Assert
-        (E32.Cfx (5.0).Ok and then E32.Cfx (5.0).Value < 0.1128379,
-         "cfx f32");
+      Properties64;
+      Properties32;
    end Check_Erf_Rust_Tests;
 
    overriding procedure Register_Tests (T : in out Test) is
