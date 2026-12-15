@@ -13,7 +13,8 @@ is
    package Math is new Ada.Numerics.Generic_Elementary_Functions (F64);
 
    Four : constant F64 := 4.0;
-   Big : constant F64 := F64'Last;
+   Big : F64 := F64'Last;
+   pragma Volatile (Big);
    --  Not static, so that Infinity is not folded at compile time.
 
    function Infinity return F64
