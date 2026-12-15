@@ -12,6 +12,7 @@ with Erfcx_Tests;
 with Gamma_Tests;
 with Beta_Tests;
 with Incomplete_Gamma_Tests;
+with Gamma_Inv_Tests;
 with Fixture_Reader;
 with Ada.Strings.Unbounded;
 
@@ -356,8 +357,16 @@ is
       Incomplete_Gamma_Tests;
    end Check_Incomplete_Gamma;
 
+   procedure Check_Gamma_Inv (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Gamma_Inv_Tests;
+   end Check_Gamma_Inv;
+
    overriding procedure Register_Tests (T : in out Test) is
    begin
+      Register_Routine
+        (T, Check_Gamma_Inv'Unrestricted_Access, "incomplete gamma inverses");
       Register_Routine
         (T, Check_Incomplete_Gamma'Unrestricted_Access,
          "incomplete gamma and exponential integrals");

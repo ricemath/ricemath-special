@@ -83,10 +83,11 @@ procedure Gamma_Inv_Tests with SPARK_Mode => Off is
       for X of Inputs'[0.1, 0.3, 0.9] loop
          declare
             Got : constant Gi.R.Result := Gi.Gamma_P_Inv (1.0, X);
-            Ex  : constant Real := -Ig.Exp_M1 (-X) * 0.0 - Real (-Ig.Expint_E1 (1.0).Value * 0.0)
-              + Ig.Exp_M1 (0.0);
          begin
-            Check (Got.Ok and then Ex = 0.0, "exponential identity");
+            Check (Got.Ok
+                   and then abs (Got.Value + G.Ln_1p (-X))
+                            <= 256.0 * Real'Epsilon,
+                   "exponential identity");
          end;
       end loop;
       for A of Inputs'[0.5, 4.0, 30.0] loop
