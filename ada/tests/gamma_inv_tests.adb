@@ -2,7 +2,6 @@ with AUnit.Assertions;
 with Ada.Strings.Unbounded;
 with Fixture_Reader;
 with Ricemath_Special.Gamma;
-with Ricemath_Special.Gamma;
 with Ricemath_Special.Incomplete_Gamma;
 with Ricemath_Special.Gamma_Inv;
 
@@ -62,7 +61,8 @@ procedure Gamma_Inv_Tests with SPARK_Mode => Off is
    begin
       --  Given the fixture rows of gamma_p_inv and gamma_q_inv, when
       --  replayed, then every value is within its tolerance and every error
-      --  row has its error kind and input name. Scenario: Run, gamma_inv_tests.
+      --  row has its error kind and input name.
+      --  Scenario: Run, gamma_inv_tests.
       Check (Data.Ok, "fixture read");
       Replay ("gamma_p_inv", P'Unrestricted_Access);
       Replay ("gamma_q_inv", Q'Unrestricted_Access);
@@ -78,7 +78,8 @@ procedure Gamma_Inv_Tests with SPARK_Mode => Off is
       end loop;
       Check (To_String (Gi.Gamma_P_Inv (0.0, Real'Last).Failure.Name) = "a"
              and then To_String (Gi.Gamma_P_Inv (1.0, 1.5).Failure.Name) = "p"
-             and then To_String (Gi.Gamma_Q_Inv (1.0, -0.1).Failure.Name) = "q",
+             and then To_String (Gi.Gamma_Q_Inv (1.0, -0.1).Failure.Name)
+                      = "q",
              "input checks in signature order");
       for X of Inputs'[0.1, 0.3, 0.9] loop
          declare

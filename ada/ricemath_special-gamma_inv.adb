@@ -13,8 +13,8 @@ is
    package Math is new Ada.Numerics.Generic_Elementary_Functions (F64);
 
    Four : constant F64 := 4.0;
-   Big  : F64 := F64'Last;
-   --  A variable, so that Infinity is not folded at compile time.
+X
+   --  Not static, so that Infinity is not folded at compile time.
 
    function Infinity return F64
    is (Big * 2.0);
@@ -239,12 +239,14 @@ is
          return
            R.Fail
              (Invalid_Input_Error
-                (Name, "must be finite and inside the domain of the function"));
+                (Name,
+                 "must be finite and inside the domain of the function"));
       elsif Prob = Edge then
          return R.Success (0.0);
       elsif Prob = 1.0 - Edge then
          return
-           R.Fail (No_Value_Error ("the inverse is infinite at this endpoint"));
+           R.Fail
+             (No_Value_Error ("the inverse is infinite at this endpoint"));
       end if;
       declare
          Half   : constant Boolean := Prob <= 0.5;
