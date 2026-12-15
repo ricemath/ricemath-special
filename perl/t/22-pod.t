@@ -78,6 +78,8 @@ like( $code, qr/use\s+warnings\s*;/xms,                    'synopsis uses warnin
 like( $code, qr/use\s+Math::RiceMath::Special\s+qw[(]/xms, 'synopsis imports functions' );
 my @calls = grep { $code =~ /\b\Q$_\E\s*[(]/xms } @Math::RiceMath::Special::EXPORT_OK;
 ok( @calls >= 2, 'synopsis calls representative functions, beyond VERSION' );
+unlike( $code, qr/\$(?:Math::RiceMath::Special::)?VERSION\b/xms,
+    'synopsis shows function results' );
 
 # Given a native library, when the extracted synopsis runs, then it prints results.
 my $missing = dies { Math::RiceMath::Special::_library_path(); };
