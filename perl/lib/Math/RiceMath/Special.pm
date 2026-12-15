@@ -176,10 +176,9 @@ Version v0.1.1.
 
     use strict;
     use warnings;
-    use Math::RiceMath::Special qw(gamma erf beta);
+    use Math::RiceMath::Special qw(gamma erf);
     printf "gamma(4.5) = %.10g\n", gamma(4.5);
     printf "erf(0.5) = %.10g\n", erf(0.5);
-    printf "beta(2, 3) = %.10g\n", beta(2, 3);
 
 =head1 DESCRIPTION
 
@@ -572,6 +571,4 @@ Kevin J. Rice E<lt>info@ricemath.comE<gt>
 =head1 COPYRIGHT AND LICENSE
 
 Copyright (c) 2026 Kevin J. Rice. Licensed under MIT OR Apache-2.0, at your option. See L<https://justanyone.com>.
-
-=cut
 
