@@ -21,8 +21,8 @@ fn gamma_ratio_at_the_stirling_threshold() {
     let r = gamma_ratio(10.0_f64, 11.0).unwrap();
     assert!((r - 0.1).abs() <= 1e-13 * 0.1);
     // A large argument sends the call to the logarithm path with the other at the threshold.
-    let r = gamma_ratio(10.0_f64, 200.0).unwrap();
-    assert!(r > 0.0 && r < 1e-300);
+    let r = gamma_ratio(175.0_f64, 174.0).unwrap();
+    assert!((r - 174.0).abs() <= 1e-12 * 174.0);
 }
 
 #[test]
