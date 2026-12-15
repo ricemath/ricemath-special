@@ -215,6 +215,10 @@ python3 -I tools/check_fixtures.py
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "user pages: plain words, footer, banned text (standard-library check)"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
+
 step "python/pyproject.toml version equals the root Cargo.toml version (standard-library check)"
 python3 -I tools/check_version.py
 
@@ -330,7 +334,7 @@ mkdir -p python/pyrmathspecial/_lib
 cp target/release/libricemath_special_capi.so python/pyrmathspecial/_lib/
 (cd python && maturin build --quiet --release --offline --locked $J --target-dir "$WHEEL_ROOT/target/pyo3" --out "$WHEEL_ROOT/target/wheels")
 rm -rf python/pyrmathspecial/_lib
-WHEELS=$(find target/wheels -name 'pyrmathspecial-0.1.1-cp311-abi3-*.whl')
+WHEELS=$(find target/wheels -name 'pyrmathspecial-0.1.2-cp311-abi3-*.whl')
 [ "$(printf '%s\n' "$WHEELS" | grep -c .)" = 1 ] || fail "expected exactly one pyrmathspecial abi3 wheel, found: $WHEELS"
 [ "$(find target/wheels -name '*.whl' | wc -l)" = 1 ] || fail "unexpected extra wheel in target/wheels"
 WHEEL_LIST=$(python3 -m zipfile -l "$WHEELS")
@@ -425,6 +429,35 @@ cargo build --offline --locked $J --release -p ricemath-special-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-special-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_SPECIAL_LIB="$PWD/target/release/libricemath_special_capi.so" RICEMATH_SPECIAL_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+
+step "Perl: standalone CPAN tarball outside the repository"
+python3 -I - <<'PY_PERL_DIST'
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+
+root = Path.cwd()
+libraries = [root / "target/release" / name for name in (
+    "libricemath_special_capi.so", "libricemath_special_capi.dylib",
+    "ricemath_special_capi.dll", "libricemath_special_capi.dll")]
+library = next(path for path in libraries if path.is_file())
+env = {key: value for key, value in os.environ.items()
+       if not (key.startswith("RICEMATH_") and key.endswith("_RESULTS"))}
+env["RICEMATH_SPECIAL_LIB"] = str(library)
+with tempfile.TemporaryDirectory(prefix="ricemath-cpan-build-") as build:
+    source = Path(build) / "perl"
+    shutil.copytree(root / "perl", source)
+    for command in (["perl", "Makefile.PL"], ["make", "distcheck"], ["make", "dist"]):
+        subprocess.run(command, cwd=source, env=env, check=True)
+    archive = source / "Math-RiceMath-Special-v0.1.2.tar.gz"
+    with tempfile.TemporaryDirectory(prefix="ricemath-cpan-test-") as unpack:
+        shutil.unpack_archive(str(archive), unpack)
+        dist = Path(unpack) / "Math-RiceMath-Special-v0.1.2"
+        for command in (["perl", "Makefile.PL"], ["make", "test"]):
+            subprocess.run(command, cwd=dist, env=env, check=True)
+PY_PERL_DIST
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check

@@ -8,6 +8,10 @@ use File::Temp qw(tempfile);
 use FindBin    qw($Bin);
 use lib "$Bin/lib";
 use Replay;
+use File::Spec;
+skip_all('repository checkout and RICEMATH_SPECIAL_RESULTS required')
+    if !-e File::Spec->catfile( $Bin, '..', '..', '.git' )
+    && !$ENV{RICEMATH_SPECIAL_RESULTS};
 
 # Given no result path, when replay starts, then the diagnostic names the variable.
 {

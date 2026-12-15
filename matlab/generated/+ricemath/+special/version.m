@@ -3,7 +3,7 @@ function v = version()
 %   V = ricemath.special.version() returns the version as a character vector.
 %
 %   Outputs:
-%     v  character vector, for example 0.1.1.
+%     v  character vector, for example 0.1.2.
 %
 %   Errors: none.
 %

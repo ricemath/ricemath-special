@@ -169,11 +169,6 @@ fn given_repository_when_version_check_runs_then_pyproject_and_cargo_agree() {
         std::fs::read_to_string(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(path))
             .expect("read version file")
     };
-    let cargo = read("Cargo.toml");
-    assert!(
-        cargo.contains("\npublish = false"),
-        "root Cargo.toml keeps publish = false"
-    );
     let version = format!("\nversion = \"{}\"\n", env!("CARGO_PKG_VERSION"));
     for path in [
         "capi/Cargo.toml",

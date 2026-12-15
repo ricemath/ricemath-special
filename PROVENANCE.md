@@ -25,3 +25,17 @@ GPL or LGPL code. Their existence may be named; their text and code may not be r
 Statement: the authors did not read, translate or run the source or tests of any LGPL or GPL library, of
 Numerical Recipes, of scipy's `xsf`, of Cephes or of Boost.Math while writing this repository. Nothing was
 downloaded.
+
+## Citations
+
+The [specs](spec/) record these citations. The `Read` column says how the author of the spec got the text:
+`direct` (read), `via` (taken from another source) or `none` (no source text was read).
+
+| Source | Locator | Read | Use |
+|---|---|---|---|
+| Mathematical definitions, series, continued fractions, recurrences and reflection formulas | missing | none | the methods of every function |
+| M. Abramowitz and I. A. Stegun (1964), *Handbook of Mathematical Functions* | missing | none | the formulas; no source text was read |
+| NIST *Digital Library of Mathematical Functions* | missing | none | the formulas; no source text was read |
+| scipy.special 1.16.3 (BSD-3-Clause) | route X values only | none | reference values; source not read or ported |
+
+See [NOTICE](NOTICE) for the provenance statement. Licence of the crate: **MIT OR Apache-2.0**, as declared in `Cargo.toml`.

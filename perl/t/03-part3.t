@@ -1,4 +1,5 @@
 package main;
+## no critic (Subroutines::ProtectPrivateSubs) -- Test the internal discovery without loading a native library.
 use 5.020;
 use strict;
 use warnings;
@@ -6,6 +7,12 @@ use autodie;
 use Test2::V0;
 use FindBin                 qw($Bin);
 use Math::RiceMath::Special ();
+
+# Given no installed library outside a checkout, skip the native comparisons.
+skip_all('native library not installed')
+    if !$ENV{RICEMATH_SPECIAL_LIB}
+    && !-e "$Bin/../../.git"
+    && dies { Math::RiceMath::Special::_library_path(); };
 
 # Given two direct Rust results per function, when Perl calls C, then both precisions keep the bits.
 # DATA was emitted by one run of the Rust core functions, without the C ABI.

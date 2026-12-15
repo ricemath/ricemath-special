@@ -16,11 +16,7 @@ import (
 
 func readGoDocument(t *testing.T) string {
 	t.Helper()
-	data, err := repoFile(t, "docs/go.md"), error(nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return string(data)
+	return string(repoFile(t, "docs/go.md"))
 }
 
 // Given marked examples, when the document is checked, then code and output match exactly.
@@ -228,9 +224,9 @@ func TestReadmeSectionsInOrder(t *testing.T) {
 	readme := readModuleFile(t, "README.md")
 	pos := 0
 	for _, heading := range []string{
-		"# special\n", "[![Go Reference](https://pkg.go.dev/badge/ricemath.com/special.svg)](https://pkg.go.dev/ricemath.com/special)",
-		"\n## Install\n", "\n## Example\n", "\n## Functions\n", "\n## Errors\n", "\n## Accuracy\n",
-		"\n## Versions\n", "\n## Documentation\n", "\n## Licence\n",
+		"# special, for Go\n", "**Languages:**", "[![Go Reference](https://pkg.go.dev/badge/ricemath.com/special.svg)](https://pkg.go.dev/ricemath.com/special)",
+		"\n## Install\n", "\n## Quick start\n", "\n## Functions\n", "\n## Errors\n", "\n## Number types\n", "\n## Accuracy\n",
+		"\n## Release notes\n", "\n## Help\n", "\n## Technical notes\n", "<!-- user-page -->",
 	} {
 		i := strings.Index(readme[pos:], heading)
 		if i < 0 {
@@ -244,7 +240,7 @@ func TestReadmeSectionsInOrder(t *testing.T) {
 func TestReadmeHoldsTheExample(t *testing.T) {
 	readme := readModuleFile(t, "README.md")
 	wantCode, wantOutput := firstMarkedExample(t)
-	goBlock := regexp.MustCompile("(?ms)^```go\n(.*?)^```$").FindStringSubmatch(readme)
+	goBlock := regexp.MustCompile("(?ms)^```go\n((?:.*?\n)?)```$").FindStringSubmatch(readme)
 	if goBlock == nil {
 		t.Fatal("README.md: missing go block")
 	}
@@ -256,7 +252,7 @@ func TestReadmeHoldsTheExample(t *testing.T) {
 	if got := unindentExample(body); got != wantCode {
 		t.Errorf("README.md: go block differs from example_test.go\ngot:\n%s\nwant:\n%s", got, wantCode)
 	}
-	textBlock := regexp.MustCompile("(?ms)^```text\n(.*?)^```$").FindStringSubmatch(readme)
+	textBlock := regexp.MustCompile("(?ms)^```text\n((?:.*?\n)?)```$").FindStringSubmatch(readme)
 	if textBlock == nil {
 		t.Fatal("README.md: missing text block")
 	}
@@ -298,10 +294,11 @@ func TestReadmeOutputDriftNamesTheLine(t *testing.T) {
 // Given the package documents, when links are checked, then each is relative to an existing file or starts with https://.
 func TestPackageDocumentLinks(t *testing.T) {
 	link := regexp.MustCompile(`\]\(([^)]*)\)`)
+	codeSpan := regexp.MustCompile("(?s)```.*?```|`[^`\n]*`")
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
-		for _, m := range link.FindAllStringSubmatch(readModuleFile(t, name), -1) {
+		for _, m := range link.FindAllStringSubmatch(codeSpan.ReplaceAllString(readModuleFile(t, name), ""), -1) {
 			target := m[1]
-			if strings.HasPrefix(target, "https://") {
+			if strings.HasPrefix(target, "https://") || strings.HasPrefix(target, "#") {
 				continue
 			}
 			if strings.Contains(target, "://") || strings.HasPrefix(target, "/") || strings.HasPrefix(target, "..") {
@@ -320,7 +317,7 @@ func TestPackageDocumentLinks(t *testing.T) {
 func TestChangelogTopVersion(t *testing.T) {
 	log := readModuleFile(t, "CHANGELOG.md")
 	m := regexp.MustCompile(`(?m)^## \[([^\]]+)\]`).FindStringSubmatch(log)
-	if m == nil || m[1] != Version {
+	if len(m) < 2 || m[1] != Version {
 		t.Fatalf("CHANGELOG.md: top version %v, want %q", m, Version)
 	}
 	if !strings.Contains(log, "go/v<version>") {

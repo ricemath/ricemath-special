@@ -91,6 +91,36 @@ exit 73
   for (const missingComponent of ['fmt', 'clippy']) {
     test(`missing component: ${missingComponent}`, () => gateCase({ missingComponent }));
   }
+  // Each tool of the gate comes from the setup script or from the runner image.
+  const fromSetup = {
+    'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', gofumpt: 'mvdan.cc/gofumpt@', goimports: 'cmd/goimports@',
+    'golangci-lint': 'cmd/golangci-lint@', mh_lint: 'miss_hit==', mh_metric: 'miss_hit==', mh_style: 'miss_hit==',
+    mkoctfile: 'octave-dev', octave: ' octave ', perlcritic: 'libperl-critic-perl', perltidy: 'perltidy',
+    prove: 'libtest2-suite-perl', ruff: 'ruff==', staticcheck: 'staticcheck@', tsc: 'typescript@', wine: ' wine ',
+    'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64', maturin: 'maturin==', pytest: 'pytest==',
+    'FFI::Platypus': 'libffi-platypus-perl', 'Test2::V0': 'libtest2-suite-perl', eslint: ' eslint ', prettier: ' prettier ',
+    'thumbv7em-none-eabihf': 'thumbv7em-none-eabihf', 'wasm32-unknown-unknown': 'wasm32-unknown-unknown',
+    'x86_64-pc-windows-gnu': 'x86_64-pc-windows-gnu', 'python/pyo3/Cargo.lock': '--manifest-path python/pyo3/Cargo.toml',
+    'Cargo.lock': 'cargo fetch --locked\n',
+  };
+  const image = new Set('c++ cargo cc g++ gcc go node perl python3 rustup'.split(' '));
+  test('the setup script installs every tool that the gate needs', () => {
+    const setup = readFileSync(join(here, 'gate-setup.sh'), 'utf8');
+    const gate = readFileSync(join(root, 'tools/gate.sh'), 'utf8');
+    assert.deepEqual(gate.match(/^for tool in (.*); do$/m)[1].split(' '), tools);
+    assert.match(gate, /command -v maturin/);
+    assert.match(gate, /require_tool eslint\nrequire_tool prettier/);
+    const needed = [...tools, 'maturin', 'pytest', 'eslint', 'prettier', 'FFI::Platypus', 'Test2::V0', ...targets,
+      'Cargo.lock', 'python/pyo3/Cargo.lock'];
+    for (const name of needed) {
+      if (image.has(name)) continue;
+      assert.ok(fromSetup[name], `no setup rule for ${name}`);
+      assert.ok(` ${setup}`.includes(fromSetup[name]), `gate-setup.sh does not install ${name}`);
+    }
+    for (const name of ['maturin', 'ruff', 'pytest', 'miss_hit']) {
+      assert.match(setup, new RegExp(`${name}==\\d+\\.\\d+\\.\\d+`), `${name} needs a fixed version`);
+    }
+  });
   test('gate and setup have valid shell syntax', () => {
     for (const name of ['tools/gate.sh', '.github/workflows/gate-setup.sh']) {
       const result = spawnSync('/bin/bash', ['-n', join(root, name)], { encoding: 'utf8', timeout: 5000 });
@@ -227,21 +257,21 @@ exit 73
     assert.notEqual(result.status, 0, result.stdout);
     assert.match(result.stderr, /crates\.io package: cargo package --list failed/);
   });
-  test('release workflow: tag trigger, trusted publishing in one job, no secrets', () => {
+  test('release workflow: tag trigger, organization token in one job, one secret', () => {
     const workflow = readFileSync(join(here, 'release.yml'), 'utf8');
-    assert.match(workflow, /^# This file has never run\./);
+    assert.match(workflow, /^# Publishes to crates\.io when a v\* tag is pushed\./);
     assert.match(workflow, /\nname: release\non:\n  push:\n    tags: \["v\*"\]\npermissions:\n  contents: read\njobs:\n/);
-    assert.doesNotMatch(workflow, /pull_request|workflow_dispatch|schedule|secrets\./);
+    assert.doesNotMatch(workflow, /pull_request|workflow_dispatch|schedule/);
+    assert.deepEqual(workflow.match(/secrets\.\w+/g), ['secrets.CARGO_REGISTRY_TOKEN']);
+    assert.doesNotMatch(workflow, /id-token|crates-io-auth-action|has never run/);
     const check = workflow.slice(workflow.indexOf('\n  check:\n'), workflow.indexOf('\n  publish-crate:\n'));
     const publish = workflow.slice(workflow.indexOf('\n  publish-crate:\n'));
     assert.ok(check.length > 0 && publish.length > 0);
     assert.match(check, /run: bash \.github\/workflows\/gate-setup\.sh[\s\S]*run: nice -n 10 tools\/gate\.sh[\s\S]*test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"[\s\S]*run: cargo publish --dry-run --locked$/);
-    assert.doesNotMatch(check, /id-token/);
-    assert.equal(workflow.split('id-token: write').length, 2);
-    assert.match(publish, /needs: check\n[\s\S]*environment: crates-io\n[\s\S]*permissions:\n      contents: read\n      id-token: write\n/);
+    assert.doesNotMatch(check, /secrets\./);
+    assert.match(publish, /needs: check\n[\s\S]*environment: crates-io\n[\s\S]*permissions:\n      contents: read\n    steps:\n/);
     assert.match(publish, /id: exists[\s\S]*curl -sf https:\/\/index\.crates\.io\/ri\/ce\/ricemath-special/);
-    assert.match(publish, /uses: rust-lang\/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1\.0\.6\n        id: auth\n        if: steps\.exists\.outputs\.found == 'false'\n/);
-    assert.match(publish, /run: cargo publish --locked\n        if: steps\.exists\.outputs\.found == 'false'\n        env:\n          CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}\n/);
+    assert.match(publish, /run: cargo publish --locked\n        if: steps\.exists\.outputs\.found == 'false'\n        env:\n          CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}\n/);
     const ci = readFileSync(join(here, 'ci.yml'), 'utf8');
     for (const line of ci.split('\n').filter((text) => /^\s*-?\s*uses:/.test(text))) {
       assert.ok(check.includes(line), `release check job must use ${line.trim()}`);

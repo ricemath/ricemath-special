@@ -1,6 +1,7 @@
 //! Checks that README.md is a crate page for Rust users, without text about the repository work.
 
 const README: &str = include_str!("../README.md");
+const FUNCTIONS: &str = include_str!("../docs/pages/functions.md");
 
 fn heading_line(heading: &str) -> Option<usize> {
     README.lines().position(|line| line == heading)
@@ -12,39 +13,49 @@ fn first_line_is_the_crate_name() {
     assert_eq!(README.lines().next(), Some("# ricemath-special"));
 }
 
-// Given the README, when the paragraph after the title is read, then it describes the calculations.
+// Given the README, when its start is read, then the Languages line and the plain description come before Install.
 #[test]
-fn introduction_comes_before_install() {
-    let intro: Vec<_> = README
-        .lines()
-        .skip(1)
-        .skip_while(|line| line.is_empty())
-        .take_while(|line| !line.is_empty())
-        .collect();
-    assert!((2..=5).contains(&intro.len()), "introduction sentences");
-    assert!(intro[0].contains("calculates"));
-    assert!(intro.iter().all(|line| !line.starts_with('#')));
+fn languages_and_description_come_before_install() {
+    let install = README.find("\n## Install\n").expect("## Install");
+    let languages = README.find("**Languages:** ").expect("Languages line");
+    let description = README
+        .find("This library calculates special functions.")
+        .expect("plain description");
+    assert!(languages < description && description < install);
+    assert!(
+        README
+            .lines()
+            .nth(2)
+            .is_some_and(|line| line.starts_with("**Languages:**"))
+    );
 }
 
-// Given the README, when the headings are scanned, then Install, Example and Citations are in order.
+// Given the README, when the headings are scanned, then the sections are in the agreed order.
 #[test]
 fn required_headings_are_in_order() {
-    let install = heading_line("## Install").expect("## Install");
-    let example = heading_line("## Example").expect("## Example");
-    let citations = heading_line("## Citations and licence").expect("## Citations and licence");
-    assert!(install < example && example < citations);
+    let names = [
+        "## Install",
+        "## Quick start",
+        "## Functions",
+        "## Errors",
+        "## Number types",
+        "## Accuracy",
+        "## Sources",
+        "## Release notes",
+        "## Help",
+    ];
+    let mut last = 0;
+    for name in names {
+        let line = heading_line(name).unwrap_or_else(|| panic!("missing {name}"));
+        assert!(line > last, "{name} is out of order");
+        last = line;
+    }
     assert!(README.contains("cargo add ricemath-special"));
     assert!(README.contains("ricemath-special = \"0.1\""));
-    let add = README
-        .find("cargo add ricemath-special")
-        .unwrap_or(usize::MAX);
-    assert!(add < README.find("## Example").unwrap_or(0));
-    if let Some(other) = heading_line("## Other languages") {
-        assert!(example < other);
-    }
+    assert!(heading_line("## Other languages").is_none());
 }
 
-// Given the README, when searched, then no repository-work or publish-state text remains.
+// Given the README, when searched, then no repository-work text and no progress table remain.
 #[test]
 fn no_repository_work_text() {
     for text in [
@@ -54,6 +65,7 @@ fn no_repository_work_text() {
         "Commits main..",
         "owner",
         "Nothing is published",
+        "not yet published",
         "publish = false",
         "path/to/",
         "ready for the",
@@ -62,45 +74,75 @@ fn no_repository_work_text() {
     }
 }
 
-// Given the README, when Other languages is read, then each language has a header, a status and a link.
+// Given the README, when the release notes are read, then they have dates, and the footer is present.
 #[test]
-fn each_language_has_header_status_and_link() {
-    let other = README
-        .split_once("## Other languages\n")
+fn release_notes_and_footer() {
+    let notes = README
+        .split_once("## Release notes\n")
         .map(|(_, rest)| rest)
-        .expect("## Other languages");
-    let (section, _) = other.split_once("\n## ").expect("next section");
-    let languages = [
-        ("### Python", "docs/python.md"),
-        ("### C", "docs/c-api.md"),
-        ("### WebAssembly and JavaScript", "docs/wasm.md"),
-        ("### Go", "docs/go.md"),
-        ("### Perl", "docs/perl.md"),
-        ("### Excel (Office add-in)", "docs/excel.md"),
-        ("### Excel (XLL add-in)", "docs/excel-xll.md"),
-        ("### MATLAB and Octave", "docs/matlab.md"),
-    ];
-    let headers: Vec<_> = section
-        .lines()
-        .filter(|line| line.starts_with("### "))
-        .collect();
-    let expected: Vec<_> = languages.iter().map(|(header, _)| *header).collect();
-    assert_eq!(headers, expected);
-    for (index, (header, document)) in languages.iter().enumerate() {
-        let start = section.find(&format!("{header}\n")).expect("header");
-        let body = &section[start + header.len()..];
-        let end = languages
-            .get(index + 1)
-            .and_then(|(next, _)| body.find(&format!("{next}\n")))
-            .unwrap_or(body.len());
-        let body = &body[..end];
+        .expect("release notes");
+    assert!(notes.contains("0.1.2 (2026-12-14)"));
+    assert!(notes.contains("0.1.1 (2026-12-08)"));
+    assert!(notes.contains("0.1.0 (2026-12-08)"));
+    assert!(notes.find("0.1.2").unwrap_or(0) < notes.find("0.1.1").unwrap_or(0));
+    assert!(notes.find("0.1.1").unwrap_or(0) < notes.find("0.1.0").unwrap_or(0));
+    assert!(README.contains("[justanyone.com](https://justanyone.com)"));
+    assert!(README.contains("Copyright (c) 2026 Kevin J. Rice."));
+    assert!(README.contains("LICENSE-MIT") && README.contains("LICENSE-APACHE"));
+    assert!(README.trim_end().ends_with("<!-- user-page -->"));
+}
+
+// Given the README, when its links are read, then each link is absolute or inside the page.
+#[test]
+fn links_are_absolute_or_inside_the_page() {
+    for part in README.split("](").skip(1) {
+        let (target, _) = part.split_once(')').expect("end of link");
         assert!(
-            body.contains("Status: complete, not yet published.")
-                || body.contains("Status: partial."),
-            "{header}: status"
+            target.starts_with("https://") || target.starts_with('#'),
+            "link {target:?}"
         );
-        assert!(body.contains(&format!("]({document})")), "{header}: link");
-        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(document);
-        assert!(path.is_file(), "{document} exists");
     }
+}
+
+// Given the README, when each function is compared with functions.md, then its section has every field.
+#[test]
+fn each_function_has_a_full_section() {
+    let mut count = 0;
+    for part in FUNCTIONS.split("\n### ").skip(1) {
+        let name = part.lines().next().expect("heading");
+        let paragraph = part
+            .split_once("**In plain words:** ")
+            .and_then(|(_, rest)| rest.split_once("\n\n"))
+            .map(|(text, _)| text)
+            .expect("plain words");
+        let header = format!("\n### `{name}`\n");
+        let (_, section) = README.split_once(&header).expect("section");
+        let section = section.split("\n### ").next().unwrap_or(section);
+        let section = section.split("\n## ").next().unwrap_or(section);
+        assert!(
+            section.contains(&format!("- **In plain words:** {paragraph}\n")),
+            "{name}"
+        );
+        for field in [
+            "- **Call:**",
+            "- **Inputs:**",
+            "| Name | Type | Unit | Meaning | Limits |",
+            "- **Result:**",
+            "- **Errors:**",
+            "- **Example:**",
+            "- **Method:**",
+        ] {
+            assert!(section.contains(field), "{name}: {field}");
+        }
+        assert!(
+            section.contains(&format!("pub fn {name}<T: Float>(")),
+            "{name}: call"
+        );
+        assert!(
+            README.contains(&format!("[`{name}`](#{name})")),
+            "{name}: index link"
+        );
+        count += 1;
+    }
+    assert_eq!(count, 21);
 }

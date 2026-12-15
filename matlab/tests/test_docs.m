@@ -30,6 +30,14 @@ function test_docs(document)
     for k = 1:numel(names)
         assert(~isempty(strfind(document, ['ricemath.special.' names{k} '('])), names{k});
     end
+    pattern = '<!-- function example -->\n```matlab\n([^`]+)```\n```text\n([^`]+)```';
+    blocks = regexp(document, pattern, 'tokens');
+    assert(numel(blocks) >= numel(names) - 1, 'missing function examples');
+    for k = 1:numel(blocks)
+        code = blocks{k}{1};
+        assert(strcmp(evalc('eval(code)'), blocks{k}{2}), ...
+               sprintf('function example %d differs: %s', k, strtrim(code)));
+    end
 end
 
 %!test

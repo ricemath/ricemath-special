@@ -1,23 +1,32 @@
 # Changelog
 
-## Unreleased
+Release notes for users of ricemath-special.
 
-- C library `capi/` (static and shared library, generated header `capi/include/ricemath_special.h`, every function in f64 and f32, caller-owned error details, no_std, not published).
-- WebAssembly module `wasm/` and JavaScript wrapper `wasm/js/` (`@ricemath/special`, private, not published); every fixture row replays under Node with the bits of the native build.
-- Python package `python/ricemath_special` (ctypes over the C library, standard library only, not published); every fixture row replays with the bits of the Rust core.
+## 0.1.2 (2026-12-14)
 
-## 0.1.0 (not yet published)
+- Rust crate `ricemath-special` and Python package `pyrmathspecial`.
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- A page for each language that has no package yet.
+- No change to the functions or their results.
 
-- Repository seeded from the ricemath-fluid-compressible seed (gate, rules, licences).
-- Shared API: the sealed `Float` trait (f32, f64, libm), `Error` with the input checks, the crate-internal
-  continued fraction rule (modified Lentz), and the method constants generated with mpmath.
-- `gamma`, `ln_gamma` and `gamma_sign` with the crate-internal helpers of the gamma family, unit tests
-  and the replay of every fixture row (f64 and f32).
-- Stub modules and specs for the other 18 functions; fixtures for all of them with an mpmath oracle and
-  scipy values; fixture and spec checks in the gate.
-- Release 0.1 functions (21): `gamma`, `ln_gamma`, `gamma_sign`, `digamma`, `trigamma`, `beta`, `ln_beta`,
-  `gamma_ratio`, `pochhammer`, `erf`, `erfc`, `erfcx`, `erf_inv`, `erfc_inv`, `dawson`, `gamma_p`, `gamma_q`,
-  `gamma_p_inv`, `gamma_q_inv`, `beta_inc`, `beta_inc_inv`, re-exported at the crate root.
-- Validation report: `examples/validation_report.rs` and `docs/validation-report.json` (largest route O
-  error per function and type; the gate compares it). README table and PLAN accuracy table use it.
-- Release checklist for the owner: `docs/release-checklist-0.1.md`. Version 0.1.0; `publish = false` stays.
+## 0.1.1 (2026-12-08)
+
+- Rust crate `ricemath-special` on crates.io.
+- Python package `pyrmathspecial` on PyPI (2026-12-11) and JavaScript package `@ricemath/special` on npm (2026-12-11), both with version 0.1.1.
+- C library `capi/`: static and shared library with a header, every function in `f64` and `f32`, and error details that the caller owns.
+- WebAssembly module `wasm/` and JavaScript wrapper `wasm/js/`; the results match the Rust results bit for bit.
+- Python package `python/ricemath_special`; it uses only the standard library and the results match the Rust results bit for bit.
+
+## 0.1.0 (2026-12-08)
+
+First release of the Rust crate `ricemath-special`, with 21 functions for `f32` and `f64`:
+
+- Gamma family: `gamma`, `ln_gamma`, `gamma_sign`, `digamma`, `trigamma`.
+- Beta function and ratios: `beta`, `ln_beta`, `gamma_ratio`, `pochhammer`.
+- Error functions: `erf`, `erfc`, `erfcx`, `dawson`, `erf_inv`, `erfc_inv`.
+- Incomplete gamma: `gamma_p`, `gamma_q`, `gamma_p_inv`, `gamma_q_inv`.
+- Incomplete beta: `beta_inc`, `beta_inc_inv`.
+- Every function checks its inputs and returns a `Result` with an `Error`.
+- The crate works without the standard library, allocates no memory and has no `unsafe` code.
+- Results are the same on every platform, because the crate uses `libm`.
+- A validation report, `docs/validation-report.json`, gives the largest error of each function.

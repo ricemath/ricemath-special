@@ -288,3 +288,27 @@ pub fn ln_pochhammer<T: Float>(x: T, n: T) -> Result<T, Error> {
     }
     value(result)
 }
+
+#[cfg(test)]
+mod mutant_tests {
+    use super::*;
+
+    // At exactly the Stirling threshold the difference path is used, not the two-core path.
+    #[test]
+    fn threshold_uses_difference_path() {
+        let xs = gamma::XS;
+        let mut differs = 0;
+        for i in 0..60 {
+            let big = 60.0_f64 + 1.37 * f64::from(i);
+            let c1 = (ln_gamma_core(xs) - ln_gamma_core(big)).exp();
+            let c2 = (ln_gamma_core(big) - ln_gamma_core(xs)).exp();
+            if exp_ln_gamma_ratio(xs, big).to_bits() != c1.to_bits() {
+                differs += 1;
+            }
+            if exp_ln_gamma_ratio(big, xs).to_bits() != c2.to_bits() {
+                differs += 1;
+            }
+        }
+        assert!(differs > 0);
+    }
+}
