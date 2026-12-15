@@ -177,8 +177,7 @@ Version v0.1.1.
     use strict;
     use warnings;
     use Math::RiceMath::Special qw(gamma erf);
-    printf "gamma(4.5) = %.10g\n", gamma(4.5);
-    printf "erf(0.5) = %.10g\n", erf(0.5);
+    printf "gamma(4.5) = %.10g; erf(0.5) = %.10g\n", gamma(4.5), erf(0.5);
 
 =head1 DESCRIPTION
 
