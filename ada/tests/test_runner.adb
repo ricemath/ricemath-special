@@ -12,7 +12,10 @@ with Fixture_Reader;
 with Ada.Strings.Unbounded;
 
 --  The tests and the runner share this one unit, to keep the file count low.
-procedure Test_Runner is
+procedure Test_Runner
+  with SPARK_Mode => Off
+  --  Float arithmetic and math properties are tested, not proved.
+is
 
    use AUnit.Test_Cases.Registration;
    use Ricemath_Special;
