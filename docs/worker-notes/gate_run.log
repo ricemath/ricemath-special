@@ -2098,3 +2098,21 @@ All checks passed!
 0 issues.
 
 == Go: tests with the race detector, benchmarks once
+ok  	ricemath.com/special	2.987s
+ok  	ricemath.com/special/cgo	1.922s
+?   	ricemath.com/special/internal/fixture	[no test files]
+PASS
+ok  	ricemath.com/special	0.008s
+goos: linux
+goarch: amd64
+pkg: ricemath.com/special/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkErfGo-88         	       1	      4128 ns/op
+BenchmarkErfCgo-88        	       1	     26059 ns/op
+BenchmarkDigammaGo-88     	       1	      6759 ns/op
+BenchmarkDigammaCgo-88    	       1	     34277 ns/op
+PASS
+ok  	ricemath.com/special/cgo	0.037s
+?   	ricemath.com/special/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
