@@ -151,12 +151,20 @@ is
       return Natural (Real'Ceiling (XS - X));
    end Shift;
 
+   function Ln_Gamma_1p_Small (A : Real) return Real is
+     (A * (-Real (Euler_Gamma) + A * Poly (Ln_Gamma_1p_Series, A)));
+
+   function Gamma_Pos (X : Real) return Real;
+   function Ln_Gamma_Pos (X : Real) return Real;
+   --  The parts of Gamma_Core and Ln_Gamma_Core for x > 0.
+   --  They break the reflection recursion of the Rust code.
+
    function Ln_Gamma_1p (A : Real) return Real is
    begin
       if abs A <= 0.25 then
-         return A * (-Real (Euler_Gamma) + A * Poly (Ln_Gamma_1p_Series, A));
+         return Ln_Gamma_1p_Small (A);
       end if;
-      return Ln_Gamma_Core (1.0 + A);
+      return Ln_Gamma_Pos (1.0 + A);
    end Ln_Gamma_1p;
 
    function Ln_Gamma_Difference (Y, N : Real) return Real is
@@ -170,7 +178,7 @@ is
         - Stirling_Series (Y);
    end Ln_Gamma_Difference;
 
-   function Gamma_Core (X : Real) return Real is
+   function Gamma_Pos (X : Real) return Real is
       Limit : constant Real := Gamma_Limit;
    begin
       if X >= Limit then
@@ -179,32 +187,38 @@ is
       if X >= XS then
          return Stirling_Gamma (X);
       end if;
+      declare
+         N : constant Natural := Shift (X);
+         P : Real := X;
+      begin
+         for I in 1 .. N - 1 loop
+            P := P * (X + Real (I));
+         end loop;
+         return Stirling_Gamma (X + Real (N)) / P;
+      end;
+   end Gamma_Pos;
+
+   function Gamma_Core (X : Real) return Real is
+      Limit : constant Real := Gamma_Limit;
+   begin
       if X > 0.0 then
-         declare
-            N : constant Natural := Shift (X);
-            P : Real := X;
-         begin
-            for I in 1 .. N - 1 loop
-               P := P * (X + Real (I));
-            end loop;
-            return Stirling_Gamma (X + Real (N)) / P;
-         end;
+         return Gamma_Pos (X);
       end if;
       declare
          Y : constant Real := 1.0 - X;
          S : constant Real := Sin_Pi (X);
       begin
          if Y < Limit then
-            return Pi / (S * Gamma_Core (Y));
+            return Pi / (S * Gamma_Pos (Y));
          end if;
          return
            Real'Copy_Sign
-             (Math.Exp (Real (Ln_Pi) - Math.Log (abs S) - Ln_Gamma_Core (Y)),
+             (Math.Exp (Real (Ln_Pi) - Math.Log (abs S) - Ln_Gamma_Pos (Y)),
               S);
       end;
    end Gamma_Core;
 
-   function Ln_Gamma_Core (X : Real) return Real is
+   function Ln_Gamma_Pos (X : Real) return Real is
    begin
       if X >= XS then
          declare
@@ -218,18 +232,23 @@ is
               + Stirling_Series (X);
          end;
       end if;
+      if X < Real'Epsilon then
+         return -Math.Log (X) - Real (Euler_Gamma) * X;
+      elsif abs (X - 1.0) <= 0.25 then
+         return Ln_Gamma_1p_Small (X - 1.0);
+      elsif abs (X - 2.0) <= 0.25 then
+         return Ln_1p (X - 2.0) + Ln_Gamma_1p_Small (X - 2.0);
+      end if;
+      return Math.Log (Gamma_Pos (X));
+   end Ln_Gamma_Pos;
+
+   function Ln_Gamma_Core (X : Real) return Real is
+   begin
       if X > 0.0 then
-         if X < Real'Epsilon then
-            return -Math.Log (X) - Real (Euler_Gamma) * X;
-         elsif abs (X - 1.0) <= 0.25 then
-            return Ln_Gamma_1p (X - 1.0);
-         elsif abs (X - 2.0) <= 0.25 then
-            return Ln_1p (X - 2.0) + Ln_Gamma_1p (X - 2.0);
-         end if;
-         return Math.Log (Gamma_Core (X));
+         return Ln_Gamma_Pos (X);
       end if;
       return
-        Real (Ln_Pi) - Math.Log (abs Sin_Pi (X)) - Ln_Gamma_Core (1.0 - X);
+        Real (Ln_Pi) - Math.Log (abs Sin_Pi (X)) - Ln_Gamma_Pos (1.0 - X);
    end Ln_Gamma_Core;
 
    function Bad_X return R.Result
