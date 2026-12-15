@@ -1,0 +1,900 @@
+# Ada package `ricemath_special`
+
+**Languages:** [Rust](https://github.com/ricemath/ricemath-special/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-special/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-special/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-special/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-special/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-special/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-special/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-special/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-special/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#vb)
+
+## In plain words
+
+This library calculates special functions. A special function is a named formula that many sciences need and that has no simple form. The Ada package works on real numbers, for `Float` and `Long_Float`.
+Many tests in statistics use these functions. For example, a p-value of a chi-squared test is one call to `Gamma_Q`.
+Each function checks its inputs. When an input is not valid, the function returns an error value and not a wrong number. No function raises an exception for a bad input.
+The package needs no other package. It allocates no memory on the heap. It is written in Ada 2022.
+
+## Install
+
+With Alire, add the crate to your project:
+
+```sh
+alr with ricemath_special
+```
+
+From a clone of the repository, add the project file to your own project file:
+
+```ada
+with "ricemath_special/ada/ricemath_special.gpr";
+```
+
+Use GNAT with Ada 2022 (`-gnat2022`). The package version is the constant `Ricemath_Special.Version`.
+
+## How to call a function
+
+Each function group is a generic package. Make an instance for the float type that you use. Some groups need the instance of another group, so instantiate them in this order:
+
+```ada
+package G  is new Ricemath_Special.Gamma (Long_Float);
+package B  is new Ricemath_Special.Beta (G);
+package GR is new Ricemath_Special.Gamma_Ratio (G, B);
+package E  is new Ricemath_Special.Erf (Long_Float);
+package X  is new Ricemath_Special.Erfcx (Long_Float);
+package IG is new Ricemath_Special.Incomplete_Gamma (G);
+package GI is new Ricemath_Special.Gamma_Inv (Long_Float);
+package IB is new Ricemath_Special.Incomplete_Beta (G);
+package BI is new Ricemath_Special.Beta_Inc_Inv (G, IB);
+package PG is new Ricemath_Special.Polygamma (G);
+```
+
+The sections below use these names. Every function returns the type `R.Result` of its instance. It has a Boolean `Ok`. When `Ok` is True, read `Value`. When `Ok` is False, read `Failure`, an `Error` with a `Kind` (`Invalid_Input`, `No_Value` or `No_Convergence`) and a `Reason`. `Ricemath_Special.Display (Failure)` gives the text of the error:
+
+| Kind | Text |
+|---|---|
+| `Invalid_Input` | `invalid input {name}: {reason}` |
+| `No_Value` | `no value: {reason}` |
+| `No_Convergence` | `no convergence: {reason}` |
+
+All inputs and results have no unit: convert physical quantities to plain numbers before the call. Logarithms are natural logarithms. Do not use `Value` when `Ok` is False.
+
+## Example
+
+This program uses two main functions and one error case. The code is the marked body of `ada/examples/example_output.adb`. The unit test `Docs_Tests` keeps the code and the output equal to this page.
+
+```ada
+package G is new Ricemath_Special.Gamma (Long_Float);
+package E is new Ricemath_Special.Erf (Long_Float);
+
+Erf_Half   : constant E.R.Result := E.Erf (0.5);
+Gamma_Half : constant G.R.Result := G.Gamma (5.5);
+Too_Big    : constant G.R.Result := G.Gamma (171.625);
+Output     : String (1 .. 400);
+Last       : Natural := 0;
+
+procedure Line (Item : String) is
+begin
+   Output (Last + 1 .. Last + Item'Length + 1) := Item & LF;
+   Last := Last + Item'Length + 1;
+end Line;
+   begin
+if Erf_Half.Ok then
+   Line ("erf(0.5) = " & Image (Erf_Half.Value));
+end if;
+if Gamma_Half.Ok then
+   Line ("gamma(5.5) = " & Image (Gamma_Half.Value));
+end if;
+if not Too_Big.Ok then
+   Line ("gamma(171.625): " & Ricemath_Special.Display (Too_Big.Failure));
+end if;
+```
+
+<!-- expected output of ada/examples/example_output.adb -->
+```text
+erf(0.5) = 0.520499878
+gamma(5.5) = 52.342777785
+gamma(171.625): no value: the result is not a finite value of the type
+```
+
+## Functions
+
+### Gamma
+
+**In plain words:** Gives the gamma function. It is the smooth version of the factorial: gamma(5) is 24, which is 4 factorial. Use it when you need a factorial of a number that is not a whole number.
+
+**Ada call:** `function Gamma (X : Real) return R.Result` in `Ricemath_Special.Gamma`, used as `G.Gamma (5.5)`.
+
+**Parameter types:** `Real` is the float type of the instance (`Float` or `Long_Float`).
+
+**Units:** none. All inputs and the result are plain numbers.
+
+**Result:** `Ok` is True and `Value` holds the number.
+
+**It fails when:** `X` is not finite (Invalid_Input `x`). `X` is 0 or a negative whole number, or the result is too large (No_Value).
+
+**Example:**
+
+```ada
+R1 : constant G.R.Result := G.Gamma (5.5);
+```
+
+### Ln_Gamma
+
+**In plain words:** Gives the natural logarithm of the absolute value of gamma. Use it when gamma itself is too big to store, for example for `x` of 1000.
+
+**Ada call:** `function Ln_Gamma (X : Real) return R.Result` in `Ricemath_Special.Gamma`, used as `G.Ln_Gamma (100.0)`.
+
+**Parameter types:** `Real` is the float type of the instance (`Float` or `Long_Float`).
+
+**Units:** none. All inputs and the result are plain numbers.
+
+**Result:** `Ok` is True and `Value` holds the number.
+
+**It fails when:** As `Gamma`.
+
+**Example:**
+
+```ada
+R1 : constant G.R.Result := G.Ln_Gamma (100.0);
+```
+
+### Gamma_Sign
+
+**In plain words:** Tells you if gamma is positive or negative at a point. Use it with `ln_gamma` when you need the full signed value.
+
+**Ada call:** `function Gamma_Sign (X : Real) return R.Result` in `Ricemath_Special.Gamma`, used as `G.Gamma_Sign ((-1.5))`.
+
+**Parameter types:** `Real` is the float type of the instance (`Float` or `Long_Float`).
+
+**Units:** none. All inputs and the result are plain numbers.
+
+**Result:** `Ok` is True and `Value` holds the number.
+
+**It fails when:** `X` is not finite (Invalid_Input `x`). `X` is a pole (No_Value).
+
+**Example:**
+
+```ada
+R1 : constant G.R.Result := G.Gamma_Sign ((-1.5));
+```
+
+### Beta
+
+**In plain words:** Gives the beta function. It tells you how two shapes `a` and `b` combine. Use it as the scale factor of the beta distribution.
+
+**Ada call:** `function Beta (A, B : Real) return R.Result` in `Ricemath_Special.Beta`, used as `B.Beta (2.0, 3.0)`.
+
+**Parameter types:** `Real` is the float type of the instance (`Float` or `Long_Float`).
+
+**Units:** none. All inputs and the result are plain numbers.
+
+**Result:** `Ok` is True and `Value` holds the number.
+
+**It fails when:** `A` or `B` is not finite or not above 0 (Invalid_Input `a`, then `b`). The result is too large (No_Value).
+
+**Example:**
+
+```ada
+R1 : constant B.R.Result := B.Beta (2.0, 3.0);
+```
+
+### Ln_Beta
+
+**In plain words:** Gives the natural logarithm of the beta function. Use it when beta itself is too big or too small to store.
+
+**Ada call:** `function Ln_Beta (A, B : Real) return R.Result` in `Ricemath_Special.Beta`, used as `B.Ln_Beta (2.0, 3.0)`.
+
+**Parameter types:** `Real` is the float type of the instance (`Float` or `Long_Float`).
+
+**Units:** none. All inputs and the result are plain numbers.
+
+**Result:** `Ok` is True and `Value` holds the number.
+
+**It fails when:** As `Beta`.
+
+**Example:**
+
+```ada
+R1 : constant B.R.Result := B.Ln_Beta (2.0, 3.0);
+```
+
+### Gamma_Ratio
+
+**In plain words:** Gives gamma(a) divided by gamma(b) without storing the two big numbers. Use it when `a` and `b` are large and close to each other.
+
+**Ada call:** `function Gamma_Ratio (A, B : Real) return R.Result` in `Ricemath_Special.Gamma_Ratio`, used as `GR.Gamma_Ratio (7.0, 5.0)`.
+
+**Parameter types:** `Real` is the float type of the instance (`Float` or `Long_Float`).
+
+**Units:** none. All inputs and the result are plain numbers.
+
+**Result:** `Ok` is True and `Value` holds the number.
+
+**It fails when:** `A` or `B` is not finite or not above 0 (Invalid_Input `a`, then `b`). The result is too large (No_Value).
+
+**Example:**
+
+```ada
+R1 : constant GR.R.Result := GR.Gamma_Ratio (7.0, 5.0);
+```
+
+### Pochhammer
+
+**In plain words:** Gives the rising product x times (x + 1) times (x + 2) and so on, for `n` factors. Use it in series and in counting formulas. The count `n` does not need to be a whole number.
+
+**Ada call:** `function Pochhammer (X, N : Real) return R.Result` in `Ricemath_Special.Gamma_Ratio`, used as `GR.Pochhammer (3.0, 4.0)`.
+
+**Parameter types:** `Real` is the float type of the instance (`Float` or `Long_Float`).
+
+**Units:** none. All inputs and the result are plain numbers.
+
+**Result:** `Ok` is True and `Value` holds the number.
+
+**It fails when:** `X` is not finite or not above 0 (Invalid_Input `x`). `N` is not finite or below 0 (Invalid_Input `n`). The result is too large (No_Value).
+
+**Example:**
+
+```ada
+R1 : constant GR.R.Result := GR.Pochhammer (3.0, 4.0);
+```
+
+### Ln_Pochhammer
+
+**In plain words:** Gives the natural logarithm of the Pochhammer symbol. Use it when the symbol itself is too large for the type.
+
+**Ada call:** `function Ln_Pochhammer (X, N : Real) return R.Result` in `Ricemath_Special.Gamma_Ratio`, used as `GR.Ln_Pochhammer (3.0, 4.0)`.
+
+**Parameter types:** `Real` is the float type of the instance (`Float` or `Long_Float`).
+
+**Units:** none. All inputs and the result are plain numbers.
+
+**Result:** `Ok` is True and `Value` holds the number.
+
+**It fails when:** As `Pochhammer`.
+
+**Example:**
+
+```ada
+R1 : constant GR.R.Result := GR.Ln_Pochhammer (3.0, 4.0);
+```
+
+### Binomial
+
+**In plain words:** Gives the binomial coefficient for real `n` and `k`. For whole numbers it is the number of ways to pick `k` items from `n`.
+
+**Ada call:** `function Binomial (N, K : Real) return R.Result` in `Ricemath_Special.Gamma_Ratio`, used as `GR.Binomial (5.0, 2.0)`.
+
+**Parameter types:** `Real` is the float type of the instance (`Float` or `Long_Float`).
+
+**Units:** none. All inputs and the result are plain numbers.
+
+**Result:** `Ok` is True and `Value` holds the number.
+
+**It fails when:** `N` or `K` is not finite, or `N`, `K` or `N - K` is not above -1 (Invalid_Input `n` or `k`). The result is too large (No_Value).
+
+**Example:**
+
+```ada
+R1 : constant GR.R.Result := GR.Binomial (5.0, 2.0);
+```
+
+### Ln_Binomial
+
+**In plain words:** Gives the natural logarithm of the binomial coefficient. Use it when the coefficient is too large for the type.
+
+**Ada call:** `function Ln_Binomial (N, K : Real) return R.Result` in `Ricemath_Special.Gamma_Ratio`, used as `GR.Ln_Binomial (5.0, 2.0)`.
+
+**Parameter types:** `Real` is the float type of the instance (`Float` or `Long_Float`).
+
+**Units:** none. All inputs and the result are plain numbers.
+
+**Result:** `Ok` is True and `Value` holds the number.
+
+**It fails when:** As `Binomial`.
+
+**Example:**
+
+```ada
+R1 : constant GR.R.Result := GR.Ln_Binomial (5.0, 2.0);
+```
+
+### Erf
+
+**In plain words:** Gives the error function. It tells you the chance that a normal random value falls within a set distance of its mean, after a scale change. Use it in statistics and in heat flow problems.
+
+**Ada call:** `function Erf (X : Real) return R.Result` in `Ricemath_Special.Erf`, used as `E.Erf (0.5)`.
+
+**Parameter types:** `Real` is the float type of the instance (`Float` or `Long_Float`).
+
+**Units:** none. All inputs and the result are plain numbers.
+
+**Result:** `Ok` is True and `Value` holds the number.
+
+**It fails when:** `X` is not finite (Invalid_Input `x`). The continued fraction needs more than 5000 terms (No_Convergence). The result is not finite (No_Value).
+
+**Example:**
+
+```ada
+R1 : constant E.R.Result := E.Erf (0.5);
+```
+
+### Erfc
+
+**In plain words:** Gives 1 minus the error function. Use it when `x` is large and you need the small tail value with full accuracy. A direct `1 - erf(x)` would lose all digits.
+
+**Ada call:** `function Erfc (X : Real) return R.Result` in `Ricemath_Special.Erf`, used as `E.Erfc (0.5)`.
+
+**Parameter types:** `Real` is the float type of the instance (`Float` or `Long_Float`).
+
+**Units:** none. All inputs and the result are plain numbers.
+
+**Result:** `Ok` is True and `Value` holds the number.
+
+**It fails when:** As `Erf`.
+
+**Example:**
+
+```ada
+R1 : constant E.R.Result := E.Erfc (0.5);
+```
+
+### Erfcx
+
+**In plain words:** Gives the complementary error function, multiplied by a growth factor that cancels its fast fall. Use it when `erfc(x)` is too small to store but you still need a number.
+
+**Ada call:** `function Erfcx (X : Real) return R.Result` in `Ricemath_Special.Erfcx`, used as `X.Erfcx (3.0)`.
+
+**Parameter types:** `Real` is the float type of the instance (`Float` or `Long_Float`).
+
+**Units:** none. All inputs and the result are plain numbers.
+
+**Result:** `Ok` is True and `Value` holds the number.
+
+**It fails when:** `X` is not finite (Invalid_Input `x`). The result is too large (No_Value). The continued fraction needs more than 5000 terms (No_Convergence).
+
+**Example:**
+
+```ada
+R1 : constant X.R.Result := X.Erfcx (3.0);
+```
+
+### Dawson
+
+**In plain words:** Gives Dawson's integral. Use it in plasma physics, in spectral line shapes and in the study of the imaginary error function.
+
+**Ada call:** `function Dawson (X : Real) return R.Result` in `Ricemath_Special.Erfcx`, used as `X.Dawson (1.0)`.
+
+**Parameter types:** `Real` is the float type of the instance (`Float` or `Long_Float`).
+
+**Units:** none. All inputs and the result are plain numbers.
+
+**Result:** `Ok` is True and `Value` holds the number.
+
+**It fails when:** `X` is not finite (Invalid_Input `x`).
+
+**Example:**
+
+```ada
+R1 : constant X.R.Result := X.Dawson (1.0);
+```
+
+### Erfi
+
+**In plain words:** Gives the imaginary error function, 2 exp(x*x) Dawson(x) / sqrt(pi). It grows fast for large `x`.
+
+**Ada call:** `function Erfi (X : Real) return R.Result` in `Ricemath_Special.Erfcx`, used as `X.Erfi (1.0)`.
+
+**Parameter types:** `Real` is the float type of the instance (`Float` or `Long_Float`).
+
+**Units:** none. All inputs and the result are plain numbers.
+
+**Result:** `Ok` is True and `Value` holds the number.
+
+**It fails when:** `X` is not finite (Invalid_Input `x`). The result is too large (No_Value).
+
+**Example:**
+
+```ada
+R1 : constant X.R.Result := X.Erfi (1.0);
+```
+
+### Ln_Erfc
+
+**In plain words:** Gives the natural logarithm of `erfc(x)`. It stays exact for large `x`, where `erfc(x)` is too small for the type.
+
+**Ada call:** `function Ln_Erfc (X : Real) return R.Result` in `Ricemath_Special.Erfcx`, used as `X.Ln_Erfc (10.0)`.
+
+**Parameter types:** `Real` is the float type of the instance (`Float` or `Long_Float`).
+
+**Units:** none. All inputs and the result are plain numbers.
+
+**Result:** `Ok` is True and `Value` holds the number.
+
+**It fails when:** `X` is NaN or minus infinity (Invalid_Input `x`). `X` is plus infinity, or the result is too large (No_Value). The continued fraction does not converge (No_Convergence).
+
+**Example:**
+
+```ada
+R1 : constant X.R.Result := X.Ln_Erfc (10.0);
+```
+
+### Normal_Cdf
+
+**In plain words:** Gives the standard normal cumulative probability, the chance that a normal variable is at most `x`.
+
+**Ada call:** `function Normal_Cdf (X : Real) return R.Result` in `Ricemath_Special.Erfcx`, used as `X.Normal_Cdf (1.96)`.
+
+**Parameter types:** `Real` is the float type of the instance (`Float` or `Long_Float`).
+
+**Units:** none. All inputs and the result are plain numbers.
+
+**Result:** `Ok` is True and `Value` holds the number.
+
+**It fails when:** `X` is not finite (Invalid_Input `x`). The continued fraction does not converge (No_Convergence).
+
+**Example:**
+
+```ada
+R1 : constant X.R.Result := X.Normal_Cdf (1.96);
+```
+
+### Ln_Normal_Cdf
+
+**In plain words:** Gives the natural logarithm of the standard normal cumulative probability. It stays exact far in the lower tail.
+
+**Ada call:** `function Ln_Normal_Cdf (X : Real) return R.Result` in `Ricemath_Special.Erfcx`, used as `X.Ln_Normal_Cdf ((-10.0))`.
+
+**Parameter types:** `Real` is the float type of the instance (`Float` or `Long_Float`).
+
+**Units:** none. All inputs and the result are plain numbers.
+
+**Result:** `Ok` is True and `Value` holds the number.
+
+**It fails when:** `X` is not finite (Invalid_Input `x`). The result is too large (No_Value). The continued fraction does not converge (No_Convergence).
+
+**Example:**
+
+```ada
+R1 : constant X.R.Result := X.Ln_Normal_Cdf ((-10.0));
+```
+
+### Gamma_P
+
+**In plain words:** Gives the chance that a gamma-distributed random value is at most `x`. Use it for waiting times and for the chi-squared test.
+
+**Ada call:** `function Gamma_P (A, X : Real) return R.Result` in `Ricemath_Special.Incomplete_Gamma`, used as `IG.Gamma_P (2.0, 1.5)`.
+
+**Parameter types:** `Real` is the float type of the instance (`Float` or `Long_Float`).
+
+**Units:** none. All inputs and the result are plain numbers.
+
+**Result:** `Ok` is True and `Value` holds the number.
+
+**It fails when:** `A` is not finite or not above 0 (Invalid_Input `a`). `X` is not finite or below 0 (Invalid_Input `x`). The series needs more than 200000 terms (No_Convergence). A tail is not finite (No_Value).
+
+**Example:**
+
+```ada
+R1 : constant IG.R.Result := IG.Gamma_P (2.0, 1.5);
+```
+
+### Gamma_Q
+
+**In plain words:** Gives the chance that a gamma-distributed random value is more than `x`. Use it when you need the small upper tail with full accuracy, for example a p-value.
+
+**Ada call:** `function Gamma_Q (A, X : Real) return R.Result` in `Ricemath_Special.Incomplete_Gamma`, used as `IG.Gamma_Q (2.0, 1.5)`.
+
+**Parameter types:** `Real` is the float type of the instance (`Float` or `Long_Float`).
+
+**Units:** none. All inputs and the result are plain numbers.
+
+**Result:** `Ok` is True and `Value` holds the number.
+
+**It fails when:** As `Gamma_P`.
+
+**Example:**
+
+```ada
+R1 : constant IG.R.Result := IG.Gamma_Q (2.0, 1.5);
+```
+
+### Expint_En
+
+**In plain words:** Gives the exponential integral E_n(x), the integral from 1 to infinity of exp(-x t) / t^n.
+
+**Ada call:** `function Expint_En (N : Natural; X : Real) return R.Result` in `Ricemath_Special.Incomplete_Gamma`, used as `IG.Expint_En (2, 1.0)`.
+
+**Parameter types:** `Real` is the float type of the instance (`Float` or `Long_Float`), and `N` is a `Natural`.
+
+**Units:** none. All inputs and the result are plain numbers.
+
+**Result:** `Ok` is True and `Value` holds the number.
+
+**It fails when:** `N` is above 1000 (Invalid_Input `n`). `X` is not finite or below 0 (Invalid_Input `x`). `X` is 0 with `N` at most 1, or the result is not finite (No_Value). The term limit is reached (No_Convergence).
+
+**Example:**
+
+```ada
+R1 : constant IG.R.Result := IG.Expint_En (2, 1.0);
+```
+
+### Expint_E1
+
+**In plain words:** Gives the exponential integral E_1(x), the integral from x to infinity of exp(-t) / t.
+
+**Ada call:** `function Expint_E1 (X : Real) return R.Result` in `Ricemath_Special.Incomplete_Gamma`, used as `IG.Expint_E1 (1.0)`.
+
+**Parameter types:** `Real` is the float type of the instance (`Float` or `Long_Float`).
+
+**Units:** none. All inputs and the result are plain numbers.
+
+**Result:** `Ok` is True and `Value` holds the number.
+
+**It fails when:** As `Expint_En` with `N` = 1.
+
+**Example:**
+
+```ada
+R1 : constant IG.R.Result := IG.Expint_E1 (1.0);
+```
+
+### Gamma_P_Inv
+
+**In plain words:** Answers this question: which `x` gives `gamma_p(a, x) = p`? Use it to find a limit for a given chance.
+
+**Ada call:** `function Gamma_P_Inv (A, P : Real) return R.Result` in `Ricemath_Special.Gamma_Inv`, used as `GI.Gamma_P_Inv (2.0, 0.5)`.
+
+**Parameter types:** `Real` is the float type of the instance (`Float` or `Long_Float`).
+
+**Units:** none. All inputs and the result are plain numbers.
+
+**Result:** `Ok` is True and `Value` holds the number.
+
+**It fails when:** `A` is not finite or not above 0 (Invalid_Input `a`). `P` is not finite or outside 0 to 1 (Invalid_Input `p`). `P` is 1, or the root is too large (No_Value). A step limit is reached (No_Convergence). `P` = 0 gives 0.
+
+**Example:**
+
+```ada
+R1 : constant GI.R.Result := GI.Gamma_P_Inv (2.0, 0.5);
+```
+
+### Gamma_Q_Inv
+
+**In plain words:** Answers this question: which `x` gives `gamma_q(a, x) = q`? Use it when you know the small upper tail chance, for example a p-value, and need the limit.
+
+**Ada call:** `function Gamma_Q_Inv (A, Q : Real) return R.Result` in `Ricemath_Special.Gamma_Inv`, used as `GI.Gamma_Q_Inv (2.0, 0.5)`.
+
+**Parameter types:** `Real` is the float type of the instance (`Float` or `Long_Float`).
+
+**Units:** none. All inputs and the result are plain numbers.
+
+**Result:** `Ok` is True and `Value` holds the number.
+
+**It fails when:** As `Gamma_P_Inv` with `Q`. `Q` = 0 gives No_Value. `Q` = 1 gives 0.
+
+**Example:**
+
+```ada
+R1 : constant GI.R.Result := GI.Gamma_Q_Inv (2.0, 0.5);
+```
+
+### Beta_Inc
+
+**In plain words:** Gives the chance that a beta-distributed random value is at most `x`. Use it for rates and fractions, and for the t, F and binomial tests.
+
+**Ada call:** `function Beta_Inc (A, B, X : Real) return R.Result` in `Ricemath_Special.Incomplete_Beta`, used as `IB.Beta_Inc (2.0, 3.0, 0.4)`.
+
+**Parameter types:** `Real` is the float type of the instance (`Float` or `Long_Float`).
+
+**Units:** none. All inputs and the result are plain numbers.
+
+**Result:** `Ok` is True and `Value` holds the number.
+
+**It fails when:** `A` or `B` is not finite or not above 0, or `X` is outside 0 to 1 (Invalid_Input `a`, `b`, `x`, in this order). The fraction needs too many terms (No_Convergence). The result is not finite (No_Value).
+
+**Example:**
+
+```ada
+R1 : constant IB.R.Result := IB.Beta_Inc (2.0, 3.0, 0.4);
+```
+
+### Beta_Inc_C
+
+**In plain words:** Gives one minus the regularized incomplete beta function, computed directly so that the upper tail stays exact.
+
+**Ada call:** `function Beta_Inc_C (A, B, X : Real) return R.Result` in `Ricemath_Special.Incomplete_Beta`, used as `IB.Beta_Inc_C (2.0, 3.0, 0.4)`.
+
+**Parameter types:** `Real` is the float type of the instance (`Float` or `Long_Float`).
+
+**Units:** none. All inputs and the result are plain numbers.
+
+**Result:** `Ok` is True and `Value` holds the number.
+
+**It fails when:** As `Beta_Inc`.
+
+**Example:**
+
+```ada
+R1 : constant IB.R.Result := IB.Beta_Inc_C (2.0, 3.0, 0.4);
+```
+
+### Student_T_Cdf
+
+**In plain words:** Gives the cumulative probability of Student's t distribution with `df` degrees of freedom.
+
+**Ada call:** `function Student_T_Cdf (Df, T : Real) return R.Result` in `Ricemath_Special.Incomplete_Beta`, used as `IB.Student_T_Cdf (5.0, 2.0)`.
+
+**Parameter types:** `Real` is the float type of the instance (`Float` or `Long_Float`).
+
+**Units:** none. All inputs and the result are plain numbers.
+
+**Result:** `Ok` is True and `Value` holds the number.
+
+**It fails when:** `Df` is not finite or not above 0 (Invalid_Input `df`). `T` is not finite (Invalid_Input `t`). The errors of `Beta_Inc` pass through.
+
+**Example:**
+
+```ada
+R1 : constant IB.R.Result := IB.Student_T_Cdf (5.0, 2.0);
+```
+
+### F_Cdf
+
+**In plain words:** Gives the cumulative probability of the F distribution with `d1` and `d2` degrees of freedom.
+
+**Ada call:** `function F_Cdf (D1, D2, X : Real) return R.Result` in `Ricemath_Special.Incomplete_Beta`, used as `IB.F_Cdf (4.0, 6.0, 2.5)`.
+
+**Parameter types:** `Real` is the float type of the instance (`Float` or `Long_Float`).
+
+**Units:** none. All inputs and the result are plain numbers.
+
+**Result:** `Ok` is True and `Value` holds the number.
+
+**It fails when:** `D1` or `D2` is not finite or not above 0 (Invalid_Input `d1`, `d2`). `X` is not finite or below 0 (Invalid_Input `x`). The errors of `Beta_Inc` pass through.
+
+**Example:**
+
+```ada
+R1 : constant IB.R.Result := IB.F_Cdf (4.0, 6.0, 2.5);
+```
+
+### F_Sf
+
+**In plain words:** Gives the upper tail of the F distribution, kept exact for large `x`.
+
+**Ada call:** `function F_Sf (D1, D2, X : Real) return R.Result` in `Ricemath_Special.Incomplete_Beta`, used as `IB.F_Sf (4.0, 6.0, 2.5)`.
+
+**Parameter types:** `Real` is the float type of the instance (`Float` or `Long_Float`).
+
+**Units:** none. All inputs and the result are plain numbers.
+
+**Result:** `Ok` is True and `Value` holds the number.
+
+**It fails when:** As `F_Cdf`.
+
+**Example:**
+
+```ada
+R1 : constant IB.R.Result := IB.F_Sf (4.0, 6.0, 2.5);
+```
+
+### Binomial_Cdf
+
+**In plain words:** Gives the chance of at most `k` successes in `n` trials with success chance `p`.
+
+**Ada call:** `function Binomial_Cdf (K, N, P : Real) return R.Result` in `Ricemath_Special.Incomplete_Beta`, used as `IB.Binomial_Cdf (3.0, 10.0, 0.5)`.
+
+**Parameter types:** `Real` is the float type of the instance (`Float` or `Long_Float`).
+
+**Units:** none. All inputs and the result are plain numbers.
+
+**Result:** `Ok` is True and `Value` holds the number.
+
+**It fails when:** `K` or `N` is not a whole number at least 0, or `P` is outside 0 to 1 (Invalid_Input `k`, `n`, `p`). The errors of `Beta_Inc` pass through.
+
+**Example:**
+
+```ada
+R1 : constant IB.R.Result := IB.Binomial_Cdf (3.0, 10.0, 0.5);
+```
+
+### Beta_Inc_Inv
+
+**In plain words:** Answers this question: which `x` gives `beta_inc(a, b, x) = p`? Use it to find a limit for a given chance.
+
+**Ada call:** `function Beta_Inc_Inv (A, B, P : Real) return R.Result` in `Ricemath_Special.Beta_Inc_Inv`, used as `BI.Beta_Inc_Inv (2.0, 3.0, 0.5)`.
+
+**Parameter types:** `Real` is the float type of the instance (`Float` or `Long_Float`).
+
+**Units:** none. All inputs and the result are plain numbers.
+
+**Result:** `Ok` is True and `Value` holds the number.
+
+**It fails when:** `A` or `B` is not finite or not above 0, or `P` is outside 0 to 1 (Invalid_Input `a`, `b`, `p`). The solver needs more than 300 steps (No_Convergence). A value is not finite (No_Value). `P` = 0 and `P` = 1 give `P`.
+
+**Example:**
+
+```ada
+R1 : constant BI.R.Result := BI.Beta_Inc_Inv (2.0, 3.0, 0.5);
+```
+
+### Digamma
+
+**In plain words:** Gives the rate of change of ln(gamma) at a point. Use it in statistics, for example to fit a gamma or beta distribution.
+
+**Ada call:** `function Digamma (X : Real) return R.Result` in `Ricemath_Special.Polygamma`, used as `PG.Digamma (1.0)`.
+
+**Parameter types:** `Real` is the float type of the instance (`Float` or `Long_Float`).
+
+**Units:** none. All inputs and the result are plain numbers.
+
+**Result:** `Ok` is True and `Value` holds the number.
+
+**It fails when:** `X` is not finite (Invalid_Input `x`). `X` is a pole (No_Value).
+
+**Example:**
+
+```ada
+R1 : constant PG.R.Result := PG.Digamma (1.0);
+```
+
+### Trigamma
+
+**In plain words:** Gives the rate of change of digamma at a point. Use it when you need the variance of an estimate in a gamma or beta model.
+
+**Ada call:** `function Trigamma (X : Real) return R.Result` in `Ricemath_Special.Polygamma`, used as `PG.Trigamma (1.0)`.
+
+**Parameter types:** `Real` is the float type of the instance (`Float` or `Long_Float`).
+
+**Units:** none. All inputs and the result are plain numbers.
+
+**Result:** `Ok` is True and `Value` holds the number.
+
+**It fails when:** As `Digamma`. A tiny `X` can give No_Value by overflow.
+
+**Example:**
+
+```ada
+R1 : constant PG.R.Result := PG.Trigamma (1.0);
+```
+
+### Polygamma
+
+**In plain words:** Gives the derivative of order `n` of the digamma function. `N` = 0 is digamma and `N` = 1 is trigamma.
+
+**Ada call:** `function Polygamma (N : Natural; X : Real) return R.Result` in `Ricemath_Special.Polygamma`, used as `PG.Polygamma (2, 1.5)`.
+
+**Parameter types:** `Real` is the float type of the instance (`Float` or `Long_Float`), and `N` is a `Natural`.
+
+**Units:** none. All inputs and the result are plain numbers.
+
+**Result:** `Ok` is True and `Value` holds the number.
+
+**It fails when:** `N` is above 64 (Invalid_Input `n`). `X` is not finite, or is negative with `N` at least 2 (Invalid_Input `x`). `X` is a pole, or the result is too large (No_Value).
+
+**Example:**
+
+```ada
+R1 : constant PG.R.Result := PG.Polygamma (2, 1.5);
+```
+
+### Hurwitz_Zeta
+
+**In plain words:** Gives the Hurwitz zeta function, the sum of (q + k)^(-s) for k = 0, 1, 2, and so on.
+
+**Ada call:** `function Hurwitz_Zeta (S, Q : Real) return R.Result` in `Ricemath_Special.Polygamma`, used as `PG.Hurwitz_Zeta (2.0, 1.0)`.
+
+**Parameter types:** `Real` is the float type of the instance (`Float` or `Long_Float`).
+
+**Units:** none. All inputs and the result are plain numbers.
+
+**Result:** `Ok` is True and `Value` holds the number.
+
+**It fails when:** `S` is not finite or not above 1 (Invalid_Input `s`). `Q` is not finite or not above 0 (Invalid_Input `q`).
+
+**Example:**
+
+```ada
+R1 : constant PG.R.Result := PG.Hurwitz_Zeta (2.0, 1.0);
+```
+
+### Zeta
+
+**In plain words:** Gives the Riemann zeta function.
+
+**Ada call:** `function Zeta (S : Real) return R.Result` in `Ricemath_Special.Polygamma`, used as `PG.Zeta (2.0)`.
+
+**Parameter types:** `Real` is the float type of the instance (`Float` or `Long_Float`).
+
+**Units:** none. All inputs and the result are plain numbers.
+
+**Result:** `Ok` is True and `Value` holds the number.
+
+**It fails when:** `S` is NaN or infinite (Invalid_Input `s`). `S` is 1 (No_Value).
+
+**Example:**
+
+```ada
+R1 : constant PG.R.Result := PG.Zeta (2.0);
+```
+
+### Zetac
+
+**In plain words:** Gives zeta(s) minus 1. It stays exact for large `s`, where zeta(s) is close to 1.
+
+**Ada call:** `function Zetac (S : Real) return R.Result` in `Ricemath_Special.Polygamma`, used as `PG.Zetac (10.0)`.
+
+**Parameter types:** `Real` is the float type of the instance (`Float` or `Long_Float`).
+
+**Units:** none. All inputs and the result are plain numbers.
+
+**Result:** `Ok` is True and `Value` holds the number.
+
+**It fails when:** As `Zeta`.
+
+**Example:**
+
+```ada
+R1 : constant PG.R.Result := PG.Zetac (10.0);
+```
+
+### Dilog
+
+**In plain words:** Gives the real dilogarithm Li_2(x).
+
+**Ada call:** `function Dilog (X : Real) return R.Result` in `Ricemath_Special.Polygamma`, used as `PG.Dilog (0.5)`.
+
+**Parameter types:** `Real` is the float type of the instance (`Float` or `Long_Float`).
+
+**Units:** none. All inputs and the result are plain numbers.
+
+**Result:** `Ok` is True and `Value` holds the number.
+
+**It fails when:** `X` is NaN, infinite or above 1 (Invalid_Input `x`).
+
+**Example:**
+
+```ada
+R1 : constant PG.R.Result := PG.Dilog (0.5);
+```
+
+### Dirichlet_Eta
+
+**In plain words:** Gives the Dirichlet eta function, (1 - 2^(1 - s)) zeta(s).
+
+**Ada call:** `function Dirichlet_Eta (S : Real) return R.Result` in `Ricemath_Special.Polygamma`, used as `PG.Dirichlet_Eta (2.0)`.
+
+**Parameter types:** `Real` is the float type of the instance (`Float` or `Long_Float`).
+
+**Units:** none. All inputs and the result are plain numbers.
+
+**Result:** `Ok` is True and `Value` holds the number.
+
+**It fails when:** `S` is NaN or infinite (Invalid_Input `s`). The result is too large (No_Value).
+
+**Example:**
+
+```ada
+R1 : constant PG.R.Result := PG.Dirichlet_Eta (2.0);
+```
+
+Not in this language: erf_inv, erfc_inv
+
+## Limits
+
+The inverse error functions are not in the Ada package. Results can differ from the Rust crate in the last bits, because the Ada runtime has its own math functions. The tests hold each result within the same bounds as the Rust tests.
+
+## Tests
+
+From the repository root, `tools/gate.sh` runs all checks and ends with `GATE GREEN`. The Ada steps build with warnings as errors, check the format, run `gnatcheck` and `gnatprove`, and run the AUnit tests for `Float` and `Long_Float`. `Docs_Tests` checks this page: the example code, the example output, and a section for each public function.
+
+## Release notes
+
+Newest first.
+
+- **Unreleased:** the Ada package with this page, a checked example and the Alire description.
+
+## Licence
+
+MIT or Apache-2.0, at your option.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-special/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-special/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
