@@ -7,6 +7,8 @@ with AUnit.Run;
 with AUnit.Test_Cases;
 with AUnit.Test_Suites;
 with Ricemath_Special;
+with Fixture_Reader;
+with Ada.Strings.Unbounded;
 
 --  The tests and the runner share this one unit, to keep the file count low.
 procedure Test_Runner is
@@ -94,6 +96,81 @@ procedure Test_Runner is
          "error value");
    end Check_Long_Float;
 
+   function Fixture_Path (Name : String) return String
+   is ("tests/fixtures/" & Name);
+
+   procedure Check_Row_Counts (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      use Fixture_Reader;
+      F64 : constant Read_Result := Read (Fixture_Path ("values.tsv"));
+      F32 : constant Read_Result := Read (Fixture_Path ("values_f32.tsv"));
+   begin
+      AUnit.Assertions.Assert (F64.Ok and then F32.Ok, "fixture files read");
+      --  The row counts of the Go reader (go/internal/fixture), as the file
+      --  headers state them.
+      AUnit.Assertions.Assert
+        (Natural (F64.Data.Rows.Length) = 4057, "values.tsv rows");
+      AUnit.Assertions.Assert
+        (Natural (F32.Data.Rows.Length) = 3139, "values_f32.tsv rows");
+      AUnit.Assertions.Assert
+        (Col (F64.Data, "scale") > 0 and then Col (F64.Data, "zzz") = 0,
+         "column index");
+   end Check_Row_Counts;
+
+   procedure Check_Bad_Row (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      use Fixture_Reader;
+      File : Ada.Text_IO.File_Type;
+      Path : constant String := "target/ada/bad_fixture.tsv";
+   begin
+      Ada.Text_IO.Create (File, Ada.Text_IO.Out_File, Path);
+      Ada.Text_IO.Put_Line (File, "# comment");
+      Ada.Text_IO.Put_Line (File, "a" & ASCII.HT & "b");
+      Ada.Text_IO.Put_Line (File, "1" & ASCII.HT & "2");
+      Ada.Text_IO.Put_Line (File, "3");
+      Ada.Text_IO.Close (File);
+      declare
+         R : constant Read_Result := Read (Path);
+      begin
+         AUnit.Assertions.Assert (not R.Ok, "bad row is an error");
+         AUnit.Assertions.Assert
+           (R.Line = 4, "the error names line 4");
+         AUnit.Assertions.Assert
+           (Ada.Strings.Unbounded.Index
+              (R.Message, "line 4") > 0, "the text names line 4");
+      end;
+   end Check_Bad_Row;
+
+   procedure Check_Numbers (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      use Fixture_Reader;
+   begin
+      AUnit.Assertions.Assert (Num ("1e-05") = 1.0e-05, "exponent only");
+      AUnit.Assertions.Assert (Num ("0.25") = 0.25, "decimal");
+      AUnit.Assertions.Assert (Num ("nan") /= Num ("nan"), "nan");
+      AUnit.Assertions.Assert (Num ("inf") > Long_Float'Last, "inf");
+      AUnit.Assertions.Assert (Num ("-inf") < -Long_Float'Last, "-inf");
+   end Check_Numbers;
+
+   function Never (A : Fixture_Reader.Args) return Fixture_Reader.Outcome is
+      pragma Unreferenced (A);
+   begin
+      return (Ok => False, Value => 0.0);
+   end Never;
+
+   procedure Check_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      use Fixture_Reader;
+      F64 : constant Read_Result := Read (Fixture_Path ("values.tsv"));
+      R   : constant Report :=
+        Replay (F64.Data, "gamma", Never'Unrestricted_Access);
+   begin
+      AUnit.Assertions.Assert (R.Rows > 0, "gamma rows found");
+      AUnit.Assertions.Assert
+        (R.Failures = R.Rows - R.Error_Rows,
+         "a function that always fails is rejected on every value row");
+   end Check_Replay;
+
    overriding procedure Register_Tests (T : in out Test) is
    begin
       Register_Routine
@@ -104,6 +181,14 @@ procedure Test_Runner is
         (T, Check_Float'Unrestricted_Access, "Float result");
       Register_Routine
         (T, Check_Long_Float'Unrestricted_Access, "Long_Float result");
+      Register_Routine
+        (T, Check_Row_Counts'Unrestricted_Access, "row counts equal Go");
+      Register_Routine
+        (T, Check_Bad_Row'Unrestricted_Access, "bad row names the line");
+      Register_Routine
+        (T, Check_Numbers'Unrestricted_Access, "number fields");
+      Register_Routine
+        (T, Check_Replay'Unrestricted_Access, "replay rejects wrong results");
    end Register_Tests;
 
    overriding function Name (T : Test) return AUnit.Message_String is
