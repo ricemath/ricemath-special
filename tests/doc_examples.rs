@@ -36,7 +36,9 @@ fn readme_block_2() -> Result<(), Error> {
     fn main() {
         match gamma(0.0_f64) {
             Ok(value) => println!("gamma(0) = {value}"),
-            Err(Error::NoValue { reason }) => println!("no value: {reason}"),
+            Err(Error::NoValue { reason }) => {
+                println!("no value: {reason}")
+            }
             Err(error) => println!("other error: {error}"),
         }
     }
