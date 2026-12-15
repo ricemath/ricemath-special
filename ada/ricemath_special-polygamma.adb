@@ -44,7 +44,8 @@ is
    function Factorial_Power (N : Natural; U : Real) return Real;
    function Zeta_Sum (S, Q, Pole_Distance : Real) return Real;
 
-   function Finite (X : Real) return Boolean is (abs X <= Real'Last);
+   function Finite (X : Real) return Boolean
+   is (abs X <= Real'Last);
 
    function Bad (Name : String) return R.Result
    is (R.Fail (Invalid_Input_Error (Name, "must be finite")));
@@ -263,7 +264,8 @@ is
          declare
             Sine : constant Real := G.Sin_Pi (Half);
             Log  : constant Real :=
-              S * Math.Log (2.0)
+              S
+              * Math.Log (2.0)
               + (S - 1.0) * Real (Ln_Pi_C)
               + Math.Log (abs Sine)
               + G.Ln_Gamma_Core (1.0 - S)
