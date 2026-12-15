@@ -11,3 +11,4 @@ The no_std tests, documentation checks, microcontroller build and C smoke test p
 WebAssembly replay passed all 8055 rows with equal bits; Python package tests passed (83 passed, 3 skipped), and the offline Python wheel build is underway.
 The wheel built offline and all 16 installed-wheel tests passed; the gate is now checking the Python native module.
 Python native-module checks and all 164 tests passed; the full gate is now running Go validation.
+The gate stopped at Go staticcheck because its default cache is read-only; rerunning the same gate with XDG_CACHE_HOME under target so caches stay writable inside the checkout.
