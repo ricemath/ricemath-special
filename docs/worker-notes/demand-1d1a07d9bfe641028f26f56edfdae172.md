@@ -9,3 +9,4 @@ The gate passed clippy and C/JavaScript/Python/shell lint; Rust test compilation
 Standard Rust tests and the validation-report check passed; the gate is compiling the no_std host tests next.
 The no_std tests, documentation checks, microcontroller build and C smoke test passed; continuing the gate through bindings and packaging checks.
 WebAssembly replay passed all 8055 rows with equal bits; Python package tests passed (83 passed, 3 skipped), and the offline Python wheel build is underway.
+The wheel built offline and all 16 installed-wheel tests passed; the gate is now checking the Python native module.
