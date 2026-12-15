@@ -72,8 +72,9 @@ is
       if abs Y <= Real'Last then
          return R.Success (Y);
       end if;
-      return R.Fail
-        (No_Value_Error ("the result is not a finite value of the type"));
+      return
+        R.Fail
+          (No_Value_Error ("the result is not a finite value of the type"));
    end Value;
 
    function Erf (X : Real) return R.Result is
