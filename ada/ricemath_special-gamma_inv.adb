@@ -13,12 +13,12 @@ is
    package Math is new Ada.Numerics.Generic_Elementary_Functions (F64);
 
    Four : constant F64 := 4.0;
-   Big : F64 := F64'Last;
-   pragma Volatile (Big);
+   function Big (X : F64) return F64 is (X);
+   pragma No_Inline (Big);
    --  Not static, so that Infinity is not folded at compile time.
 
    function Infinity return F64
-   is (Big * 2.0);
+   is (Big (F64'Last) * 2.0);
 
    function Exp (X : F64) return F64
    is (if X > 709.78 then Infinity else Math.Exp (X));
