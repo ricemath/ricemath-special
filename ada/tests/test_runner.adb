@@ -9,7 +9,6 @@ with AUnit.Test_Suites;
 with Ricemath_Special;
 with Ricemath_Special.Erf;
 with Fixture_Reader;
-with Ada.Unchecked_Conversion;
 with Ada.Strings.Unbounded;
 
 --  The tests and the runner share this one unit, to keep the file count low.
@@ -191,13 +190,15 @@ procedure Test_Runner is
    function Erf32 (A : Fixture_Reader.Args) return Fixture_Reader.Outcome is
       R : constant E32.R.Result := E32.Erf (Float (A (A'First)));
    begin
-      return (Ok => R.Ok, Value => (if R.Ok then Long_Float (R.Value) else 0.0));
+      return
+        (Ok => R.Ok, Value => (if R.Ok then Long_Float (R.Value) else 0.0));
    end Erf32;
 
    function Erfc32 (A : Fixture_Reader.Args) return Fixture_Reader.Outcome is
       R : constant E32.R.Result := E32.Erfc (Float (A (A'First)));
    begin
-      return (Ok => R.Ok, Value => (if R.Ok then Long_Float (R.Value) else 0.0));
+      return
+        (Ok => R.Ok, Value => (if R.Ok then Long_Float (R.Value) else 0.0));
    end Erfc32;
 
    procedure Replay_One
@@ -254,7 +255,7 @@ procedure Test_Runner is
            (abs (Erfc (-X).Value - (2.0 - Erfc (X).Value)) <= 1.0e-14,
             "erfc(-x) = 2 - erfc(x)");
       end loop;
-      for X of Long_Float'[-3.0, -0.5, 0.0, 0.5, 1.0, 1.5, 3.0] loop
+      for X of Fixture_Reader.Args'[-3.0, -0.5, 0.0, 0.5, 1.0, 1.5, 3.0] loop
          AUnit.Assertions.Assert
            (abs (Erf (X).Value + Erfc (X).Value - 1.0) <= 1.0e-14,
             "erf + erfc = 1");
@@ -266,7 +267,7 @@ procedure Test_Runner is
         (Erfc (30.0).Ok and then Erfc (30.0).Value = 0.0, "underflow");
       Inf := Inf * 2.0;
       Nan := Inf - Inf;
-      for X of Long_Float'[Inf, -Inf, Nan] loop
+      for X of Fixture_Reader.Args'[Inf, -Inf, Nan] loop
          AUnit.Assertions.Assert
            (not Erf (X).Ok and then not Erfc (X).Ok
             and then Erf (X).Failure.Kind = Invalid_Input

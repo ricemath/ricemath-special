@@ -11,7 +11,7 @@ is
       F     : Real := (if B0 = 0.0 then Tiny else B0);
       C     : Real := F;
       D     : Real := 0.0;
-      Delta : Real;
+      Ratio : Real;
    begin
       for J in 1 .. Max_Terms loop
          declare
@@ -26,9 +26,9 @@ is
                C := Tiny;
             end if;
             D := 1.0 / D;
-            Delta := C * D;
-            F := F * Delta;
-            if abs (Delta - 1.0) <= Real'Epsilon then
+            Ratio := C * D;
+            F := F * Ratio;
+            if abs (Ratio - 1.0) <= Real'Epsilon then
                return R.Success (F);
             end if;
          end;
