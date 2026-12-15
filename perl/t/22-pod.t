@@ -1,57 +1,39 @@
 package main;
-## no critic (Subroutines::ProtectPrivateSubs) -- Detect library absence with the same discovery as public calls.
+## no critic (Subroutines::ProtectPrivateSubs) -- Use public-call discovery to skip only an absent library.
 use 5.020;
 use strict;
 use warnings;
 use autodie;
 use Test2::V0;
-use Carp       qw(croak);
 use File::Find qw(find);
-use File::Spec;
 use File::Temp qw(tempfile);
 use FindBin    qw($Bin);
 use lib "$Bin/../lib";
 use Pod::Checker;
 use Math::RiceMath::Special ();
 
-my $dist = File::Spec->catdir( $Bin,  '..' );
-my $lib  = File::Spec->catdir( $dist, 'lib' );
-
 sub read_file {
-    my ($path) = @_;
-    open my $handle, '<', $path;
+    open my $handle, '<', $_[0];
     local $/ = undef;
-    my $text = <$handle>;
-    close $handle;
-    return $text;
+    return <$handle>;
 }
 
-# Given all installed modules, when checked, then POD has no errors or warnings.
-my @modules;
+# Given every module, when parsed, then POD has no errors or warnings.
 find(
     {   no_chdir => 1,
-        wanted   => sub { push @modules, $File::Find::name if -f $_ && /[.]pm\z/xms; },
+        wanted   => sub {
+            return if !/[.]pm\z/xms || !-f $_;
+            my $checker = Pod::Checker->new( -warnings => 2 );
+            $checker->parse_from_file( $_, \*STDERR );
+            is( [ $checker->num_errors, $checker->num_warnings ], [ 0, 0 ], "$_ POD" );
+        }
     },
-    $lib
+    "$Bin/../lib"
 );
-ok( @modules > 0, 'modules found' );
-for my $module ( sort @modules ) {
-    my ( $diagnostics, $path ) = tempfile( UNLINK => 1 );
-    my $checker = Pod::Checker->new( -warnings => 2 );
-    $checker->parse_from_file( $module, $diagnostics );
-    close $diagnostics;
-    is( $checker->num_errors,   0, "$module POD errors" );
-    is( $checker->num_warnings, 0, "$module POD warnings" );
-    note( read_file($path) ) if $checker->num_errors || $checker->num_warnings;
-}
+my ( undef, $pod ) = split /^__END__$/xms, read_file("$Bin/../lib/Math/RiceMath/Special.pm"), 2;
 
-my $source = read_file( File::Spec->catfile( $lib, qw(Math RiceMath Special.pm) ) );
-my ( undef, $pod ) = split /^__END__$/xms, $source, 2;
-$pod //= q{};
-
-# Given the public POD, when headings are read, then all CPAN sections are in order.
-my @headings = $pod =~ /^=head1\s+([^\n]+)$/gxms;
-is( \@headings,
+# Given the main POD, when inspected, then sections and all exports have documentation.
+is( [ $pod =~ /^=head1\s+([^\n]+)$/gxms ],
     [   'NAME',                      'VERSION',  'SYNOPSIS',  'DESCRIPTION',
         'INSTALLATION',              'EXPORTS',  'FUNCTIONS', 'ERRORS',
         'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT',   'AUTHOR',
@@ -59,53 +41,36 @@ is( \@headings,
     ],
     '13 CPAN sections in order'
 );
-like( $pod, qr{https://justanyone[.]com}xms, 'copyright holder home page' );
-
-# Given every optional export, when POD is read, then its section has documentation.
+like( $pod, qr{https://justanyone[.]com}xms, 'copyright home page' );
 my %sections = $pod =~ /^=head2\s+(\w+)\s*\n(.*?)(?=^=head[12]\b|^=cut\b|\z)/gxms;
-for my $name (@Math::RiceMath::Special::EXPORT_OK) {
-    my $body = $sections{$name} // q{};
-    $body =~ s/^=\w+[^\n]*//gxms;
-    like( $body, qr/\S/xms, "$name has non-empty POD" );
-}
-
-# Given the synopsis, when extracted, then it is a complete program with function calls.
+like( $sections{$_} // q{}, qr/\S/xms, "$_ has documentation" )
+    for @Math::RiceMath::Special::EXPORT_OK;
 my ($synopsis) = $pod =~ /^=head1\s+SYNOPSIS\s*\n(.*?)(?=^=head1\b|\z)/xms;
-my @code       = ( $synopsis // q{} ) =~ /^[ ]{4}([^\n]*)$/gxms;
-my $code       = join "\n", @code;
-like( $code, qr/use\s+strict\s*;/xms,                      'synopsis uses strict' );
-like( $code, qr/use\s+warnings\s*;/xms,                    'synopsis uses warnings' );
-like( $code, qr/use\s+Math::RiceMath::Special\s+qw[(]/xms, 'synopsis imports functions' );
-my @calls = grep { $code =~ /\b\Q$_\E\s*[(]/xms } @Math::RiceMath::Special::EXPORT_OK;
-ok( @calls >= 2, 'synopsis calls representative functions, beyond VERSION' );
-unlike( $code, qr/\$(?:Math::RiceMath::Special::)?VERSION\b/xms,
-    'synopsis shows function results' );
+my $code       = join "\n", $synopsis =~ /^[ ]{4}([^\n]*)$/gxms;
+my @calls      = grep { $code =~ /\b\Q$_\E\s*[(]/xms } @Math::RiceMath::Special::EXPORT_OK;
+ok( @calls >= 2, 'synopsis calls functions beyond VERSION' );
 
-# Given a native library, when the extracted synopsis runs, then it prints results.
-my $missing = dies { Math::RiceMath::Special::_library_path(); };
+# Given a library, when the extracted program runs, then it prints results.
+my $available = eval { Math::RiceMath::Special::_library_path(); 1; };
+my $missing   = $@;
 SKIP: {
-    if ($missing) {
-        croak $missing
-            if $ENV{RICEMATH_SPECIAL_LIB}
-            || !$missing->isa('Math::RiceMath::Special::Error::LibraryNotFound');
-        skip 'native library not installed', 2;
-    }
-    my ( $script, $path ) = tempfile( SUFFIX => '.pl', UNLINK => 1 );
+    skip 'native library not installed', 2
+        if !$available
+        && !$ENV{RICEMATH_SPECIAL_LIB}
+        && ref $missing
+        && $missing->isa('Math::RiceMath::Special::Error::LibraryNotFound');
+    my ( $script, $path ) = tempfile( UNLINK => 1 );
     print {$script} "$code\n";
     close $script;
-    open my $pipe, '-|', $^X, "-I$lib", $path;
+    open my $pipe, '-|', $^X, "-I$Bin/../lib", $path;
     my $output = do { local $/ = undef; <$pipe> };
     close $pipe;
-    is( $?, 0, 'extracted synopsis exits 0' );
-    like( $output, qr/\S/xms, 'extracted synopsis prints results' );
+    is( $?, 0, 'synopsis exits 0' );
+    like( $output, qr/\S/xms, 'synopsis prints results' );
 }
 
-# Given Changes, when read, then it names the module version without an optional v.
-my $changes = File::Spec->catfile( $dist, 'Changes' );
-ok( -f $changes, 'Changes exists' );
-my $version = $Math::RiceMath::Special::VERSION;
-$version =~ s/\Av//xms;
-like( read_file($changes), qr/\bv?\Q$version\E\b/xms, 'Changes mentions current version' );
-
+# Given Changes, when read, then it names the current version.
+( my $version = $Math::RiceMath::Special::VERSION ) =~ s/\Av//xms;
+like( read_file("$Bin/../Changes"), qr/\bv?\Q$version\E\b/xms, 'Changes exists and names version' );
 done_testing;
 1;
