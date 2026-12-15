@@ -6,41 +6,35 @@ use warnings;
 use autodie;
 use Test2::V0;
 use File::Find qw(find);
-use File::Temp qw(tempfile);
 use FindBin    qw($Bin);
 use lib "$Bin/../lib";
 use Pod::Checker;
 use Math::RiceMath::Special ();
 
 sub read_file {
-    open my $handle, '<', $_[0];
-    local $/ = undef;
-    return <$handle>;
+    my ($path) = @_;
+    open my $handle, '<', $path;
+    my $text = do { local $/ = undef; <$handle> };
+    close $handle;
+    return $text;
 }
 
 # Given every module, when parsed, then POD has no errors or warnings.
 find(
-    {   no_chdir => 1,
-        wanted   => sub {
-            return if !/[.]pm\z/xms || !-f $_;
-            my $checker = Pod::Checker->new( -warnings => 2 );
-            $checker->parse_from_file( $_, \*STDERR );
-            is( [ $checker->num_errors, $checker->num_warnings ], [ 0, 0 ], "$_ POD" );
-        }
+    sub {
+        return if !/[.]pm\z/xms || !-f $_;
+        my $checker = Pod::Checker->new( -warnings => 2 );
+        $checker->parse_from_file( $File::Find::name, \*STDERR );
+        is( [ $checker->num_errors, $checker->num_warnings ], [ 0, 0 ], "$_ POD" );
     },
     "$Bin/../lib"
 );
 my ( undef, $pod ) = split /^__END__$/xms, read_file("$Bin/../lib/Math/RiceMath/Special.pm"), 2;
 
 # Given the main POD, when inspected, then sections and all exports have documentation.
-is( [ $pod =~ /^=head1\s+([^\n]+)$/gxms ],
-    [   'NAME',                      'VERSION',  'SYNOPSIS',  'DESCRIPTION',
-        'INSTALLATION',              'EXPORTS',  'FUNCTIONS', 'ERRORS',
-        'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT',   'AUTHOR',
-        'COPYRIGHT AND LICENSE'
-    ],
-    '13 CPAN sections in order'
-);
+my @required = map {s/_/ /grxms} qw(NAME VERSION SYNOPSIS DESCRIPTION INSTALLATION EXPORTS
+    FUNCTIONS ERRORS NUMBER_TYPES_AND_ACCURACY SEE_ALSO SUPPORT AUTHOR COPYRIGHT_AND_LICENSE);
+is( [ $pod =~ /^=head1\s+([^\n]+)$/gxms ], \@required, '13 CPAN sections in order' );
 like( $pod, qr{https://justanyone[.]com}xms, 'copyright home page' );
 my %sections = $pod =~ /^=head2\s+(\w+)\s*\n(.*?)(?=^=head[12]\b|^=cut\b|\z)/gxms;
 like( $sections{$_} // q{}, qr/\S/xms, "$_ has documentation" )
@@ -51,18 +45,13 @@ my @calls      = grep { $code =~ /\b\Q$_\E\s*[(]/xms } @Math::RiceMath::Special:
 ok( @calls >= 2, 'synopsis calls functions beyond VERSION' );
 
 # Given a library, when the extracted program runs, then it prints results.
-my $available = eval { Math::RiceMath::Special::_library_path(); 1; };
-my $missing   = $@;
+my $missing = dies { Math::RiceMath::Special::_library_path(); };
 SKIP: {
     skip 'native library not installed', 2
-        if !$available
-        && !$ENV{RICEMATH_SPECIAL_LIB}
+        if !$ENV{RICEMATH_SPECIAL_LIB}
         && ref $missing
         && $missing->isa('Math::RiceMath::Special::Error::LibraryNotFound');
-    my ( $script, $path ) = tempfile( UNLINK => 1 );
-    print {$script} "$code\n";
-    close $script;
-    open my $pipe, '-|', $^X, "-I$Bin/../lib", $path;
+    open my $pipe, '-|', $^X, "-I$Bin/../lib", '-e', $code;
     my $output = do { local $/ = undef; <$pipe> };
     close $pipe;
     is( $?, 0, 'synopsis exits 0' );
