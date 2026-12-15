@@ -191,6 +191,8 @@ is
    function Expint_Fraction (N : Positive; X : Real) return R.Result is
       Order : constant Real := Real (N);
 
+      function Term (J : Positive) return C.Pair;
+
       function Term (J : Positive) return C.Pair is
          Jr : constant Real := Real (J);
       begin
