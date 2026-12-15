@@ -13,7 +13,7 @@ _LANGS = [
     ("JavaScript and TypeScript", BASE + "wasm/js/README.md"),
     ("C", BASE + "docs/c-api.md"), ("R (under construction)", UNDER + "r"),
     ("Perl", BASE + "docs/perl.md"),
-    ("Java (under construction)", UNDER + "java"), ("Ada (under construction)", UNDER + "ada"),
+    ("Java (under construction)", UNDER + "java"), ("Ada", BASE + "docs/ada.md"),
     ("Kotlin (under construction)", UNDER + "kotlin"),
     ("Fortran (under construction)", UNDER + "fortran"),
     ("MATLAB and Octave", BASE + "docs/matlab.md"),
