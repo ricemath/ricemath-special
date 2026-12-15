@@ -10,6 +10,7 @@ with Ricemath_Special;
 with Ricemath_Special.Erf;
 with Erfcx_Tests;
 with Gamma_Tests;
+with Beta_Tests;
 with Fixture_Reader;
 with Ada.Strings.Unbounded;
 
@@ -340,8 +341,16 @@ is
       Gamma_Tests;
    end Check_Gamma;
 
+   procedure Check_Beta (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Beta_Tests;
+   end Check_Beta;
+
    overriding procedure Register_Tests (T : in out Test) is
    begin
+      Register_Routine
+        (T, Check_Beta'Unrestricted_Access, "incomplete beta and inverse");
       Register_Routine
         (T, Check_Gamma'Unrestricted_Access, "gamma, beta, gamma_ratio");
       Register_Routine
