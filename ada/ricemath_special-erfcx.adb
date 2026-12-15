@@ -4,16 +4,31 @@ with Ada.Numerics.Long_Elementary_Functions;
 package body Ricemath_Special.Erfcx with SPARK_Mode => Off is
    --  Float arithmetic and elementary functions use the generic real type.
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
-   C64 : constant Long_Float := 2.0 /
+   Sqrt_Pi : constant Long_Float :=
      Ada.Numerics.Long_Elementary_Functions.Sqrt (Ada.Numerics.Pi);
-   Factor : constant Real := Real (C64);
-   function Finite (X : Real) return Boolean is (abs X <= Real'Last);
+   C64     : constant Long_Float := 2.0 / Sqrt_Pi;
+   Factor  : constant Real := Real (C64);
+   Msg     : constant String := "the result is not a finite value of the type";
+
+   function Finite (X : Real) return Boolean is
+   begin
+      return abs X <= Real'Last;
+   end Finite;
+
    function Bad_X return R.Result is
-     (R.Fail (Invalid_Input_Error ("x", "must be finite")));
-   Msg : constant String := "the result is not a finite value of the type";
-   function Overflow return R.Result is (R.Fail (No_Value_Error (Msg)));
+   begin
+      return R.Fail (Invalid_Input_Error ("x", "must be finite"));
+   end Bad_X;
+
+   function Overflow return R.Result is
+   begin
+      return R.Fail (No_Value_Error (Msg));
+   end Overflow;
+
    function Value (Y : Real) return R.Result is
-     (if Finite (Y) then R.Success (Y) else Overflow);
+   begin
+      return (if Finite (Y) then R.Success (Y) else Overflow);
+   end Value;
 
    function Erfcx (X : Real) return R.Result is
       F : R.Result;
