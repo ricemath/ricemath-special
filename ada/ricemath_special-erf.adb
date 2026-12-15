@@ -70,8 +70,9 @@ is
          if not F.Ok then
             return F;
          end if;
-         return R.Success
-           (Real'Copy_Sign (1.0 - Math.Exp (-(X * X)) * F.Value, X));
+         return
+           R.Success
+             (Real'Copy_Sign (1.0 - Math.Exp (-(X * X)) * F.Value, X));
       end;
    end Erf;
 

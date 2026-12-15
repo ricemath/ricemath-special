@@ -33,10 +33,11 @@ is
             end if;
          end;
       end loop;
-      return R.Fail
-        (No_Convergence_Error
-           ("a continued fraction did not meet its stop rule within its"
-            & " term limit"));
+      return
+        R.Fail
+          (No_Convergence_Error
+             ("a continued fraction did not meet its stop rule within its"
+              & " term limit"));
    end Continued_Fraction;
 
 end Ricemath_Special.Cf;
