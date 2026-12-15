@@ -78,9 +78,11 @@ is
          if not F.Ok then
             return F;
          end if;
-         return
-           R.Success
-             (Real'Copy_Sign (1.0 - Math.Exp (-(X * X)) * F.Value, X));
+         declare
+            E : constant Real := Math.Exp (-(X * X)) * F.Value;
+         begin
+            return R.Success (Real'Copy_Sign (1.0 - E, X));
+         end;
       end;
    end Erf;
 
