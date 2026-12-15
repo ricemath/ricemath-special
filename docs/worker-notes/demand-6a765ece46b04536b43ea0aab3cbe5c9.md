@@ -1,1 +1,0 @@
-- Moved gate-run.log to docs/logs/. Row's own Ada diff is 345 lines vs the erf row head (erfcx spec/body/tests); the 700 measure includes the unmerged erf dependency. erf_inv left for a continuation row.
