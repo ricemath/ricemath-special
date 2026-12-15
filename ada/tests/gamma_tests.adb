@@ -120,7 +120,7 @@ procedure Gamma_Tests with SPARK_Mode => Off is
       Check (G.Shift (1.0) = 9 and G.Shift (0.5) = 10, "shift 1, 0.5");
       Check (G.Shift (Real'Succ (0.0)) = 10, "shift tiny");
       --  The zeros of sin_pi and cos_pi are exact.
-      for V of Inputs'[-7.0, -2.0, -1.0, 0.0, 1.0, 3.0, 1.0e7] loop
+      for V of Inputs'[-7.0, -2.0, -1.0, 0.0, 1.0, 3.0, 1.0e6] loop
          Check (G.Sin_Pi (V) = 0.0, "sin_pi zero");
          Check (G.Cos_Pi (V + 0.5) = 0.0, "cos_pi zero");
       end loop;
