@@ -2431,3 +2431,12 @@ ok 22 - Given a missing binding, when coverage runs, then it names the wrapper m
 == XLL: capi static library (windows-gnu)
    Compiling libm v0.2.16
    Compiling ricemath-special v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-132040-699e7dcb3f454a7f8baa58e0d38f00e1/demand-0418585b3c874baf97770c5ecfc1622d-20261215-075608/work)
+   Compiling ricemath-special-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-132040-699e7dcb3f454a7f8baa58e0d38f00e1/demand-0418585b3c874baf97770c5ecfc1622d-20261215-075608/work/capi)
+    Finished `release` profile [optimized] target(s) in 4.71s
+
+== XLL: cross build with -Werror
+
+== XLL: clang-tidy and cppcheck
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-132040-699e7dcb3f454a7f8baa58e0d38f00e1/demand-0418585b3c874baf97770c5ecfc1622d-20261215-075608/work/excel-xll/src/xll.c.
+77884 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-132040-699e7dcb3f454a7f8baa58e0d38f00e1/demand-0418585b3c874baf97770c5ecfc1622d-20261215-075608/work/excel-xll/tests/harness.c.
