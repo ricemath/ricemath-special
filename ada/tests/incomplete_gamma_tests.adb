@@ -16,6 +16,7 @@ procedure Incomplete_Gamma_Tests with SPARK_Mode => Off is
       package G is new Ricemath_Special.Gamma (Real);
       package Ig is new Ricemath_Special.Incomplete_Gamma (G);
       Unit : constant Long_Float := Long_Float (Real'Epsilon);
+      type Inputs is array (Positive range <>) of Real;
       Data : constant Fixture_Reader.Read_Result := Fixture_Reader.Read (Path);
 
       procedure Check (Good : Boolean; Why : String) is
@@ -62,10 +63,10 @@ procedure Incomplete_Gamma_Tests with SPARK_Mode => Off is
 
       --  Given the Rust tests of incomplete_gamma, then the tails sum to one
       --  and the zero and domain rules hold.
-      for A of [0.001, 0.5, 2.5, 30.0] loop
-         for X of [0.1, 1.0, 3.0, 50.0] loop
+      for A of Inputs'[0.001, 0.5, 2.5, 30.0] loop
+         for X of Inputs'[0.1, 1.0, 3.0, 50.0] loop
             declare
-               T : constant Ig.Tails := Ig.Gamma_Pq (Real (A), Real (X));
+               T : constant Ig.Tails := Ig.Gamma_Pq (A, X);
             begin
                Check (T.Ok and then abs (T.P + T.Q - 1.0) <= 32.0 * Real'Epsilon,
                       "tails sum to one");
@@ -77,7 +78,9 @@ procedure Incomplete_Gamma_Tests with SPARK_Mode => Off is
       Check (Ig.Gamma_P (0.0, 1.0).Failure.Kind = Invalid_Input
              and then To_String (Ig.Gamma_P (0.0, 1.0).Failure.Name) = "a"
              and then To_String (Ig.Gamma_P (1.0, -1.0).Failure.Name) = "x"
-             and then To_String (Ig.Gamma_P (1.0, -0.0).Failure.Name) = "x",
+             and then To_String
+                        (Ig.Gamma_P (1.0, Real'Copy_Sign (0.0, -1.0))
+                           .Failure.Name) = "x",
              "input checks in signature order");
       Check (abs (Ig.Gamma_P (1.0, 1.0).Value - (1.0 - 0.36787944117144233))
              <= 64.0 * Real'Epsilon, "a = 1 is the exponential tail");
@@ -90,13 +93,13 @@ procedure Incomplete_Gamma_Tests with SPARK_Mode => Off is
              and then not Ig.Expint_En (1001, 1.0).Ok
              and then Ig.Expint_E1 (2.0).Value = Ig.Expint_En (1, 2.0).Value,
              "expint domain");
-      for X of [0.3, 1.0, 2.5] loop
+      for X of Inputs'[0.3, 1.0, 2.5] loop
          declare
-            E1 : constant Real := Ig.Expint_En (1, Real (X)).Value;
-            E2 : constant Real := Ig.Expint_En (2, Real (X)).Value;
-            Ex : constant Real := Real (Long_Float'Exp (-X));
+            E1 : constant Real := Ig.Expint_En (1, X).Value;
+            E2 : constant Real := Ig.Expint_En (2, X).Value;
+            Ex : constant Real := 1.0 + Ig.Exp_M1 (-X);
          begin
-            Check (abs (E2 - (Ex - Real (X) * E1)) <= 256.0 * Real'Epsilon,
+            Check (abs (E2 - (Ex - X * E1)) <= 256.0 * Real'Epsilon,
                    "E_2 recurrence");
          end;
       end loop;
