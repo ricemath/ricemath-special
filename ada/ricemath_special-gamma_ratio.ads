@@ -16,9 +16,9 @@ is
 
    package R renames G.R;
 
-   function Gamma_Ratio (A, X : Real) return R.Result;
-   --  Gamma(a) / Gamma(x) without overflow of the parts. Units: none.
-   --  Errors: Invalid_Input "a" then "x" unless finite and above 0;
+   function Gamma_Ratio (A, B : Real) return R.Result;
+   --  Gamma(a) / Gamma(b) without overflow of the parts. Units: none.
+   --  Errors: Invalid_Input "a" then "b" unless finite and above 0;
    --  No_Value on overflow.
 
    function Pochhammer (X, N : Real) return R.Result;
