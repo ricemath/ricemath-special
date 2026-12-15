@@ -35,6 +35,8 @@ is
    end Series;
 
    function Cfx (X : Real) return R.Result is
+      function Term (J : Positive) return C.Pair;
+
       function Term (J : Positive) return C.Pair is
       begin
          return (A => Real (J) * 0.5, B => X);
@@ -48,11 +50,15 @@ is
       return R.Success ((Frac_2_Sqrt_Pi * 0.5) / F.Value);
    end Cfx;
 
+   function Check_Finite (X : Real) return Boolean;
+   --  False for NaN and for infinity.
+
    function Check_Finite (X : Real) return Boolean is
    begin
       return abs X <= Real'Last;
    end Check_Finite;
-   --  False for NaN and for infinity.
+
+   function Bad_X return R.Result;
 
    function Bad_X return R.Result is
    begin
