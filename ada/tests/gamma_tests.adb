@@ -1,5 +1,6 @@
 with AUnit.Assertions;
 with Ada.Strings.Unbounded;
+with Ada.Numerics.Generic_Elementary_Functions;
 with Fixture_Reader;
 with Ricemath_Special.Beta;
 with Ricemath_Special.Gamma;
@@ -19,8 +20,10 @@ procedure Gamma_Tests with SPARK_Mode => Off is
       package G is new Ricemath_Special.Gamma (Real);
       package B is new Ricemath_Special.Beta (G);
       package Q is new Ricemath_Special.Gamma_Ratio (G, B);
+      package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
       Data  : constant Read_Result := Read (Path);
       Count : Natural := 0;
+      type Inputs is array (Positive range <>) of Real;
 
       procedure Check (Good : Boolean; Why : String) is
       begin
@@ -117,7 +120,7 @@ procedure Gamma_Tests with SPARK_Mode => Off is
       Check (G.Shift (1.0) = 9 and G.Shift (0.5) = 10, "shift 1, 0.5");
       Check (G.Shift (Real'Succ (0.0)) = 10, "shift tiny");
       --  The zeros of sin_pi and cos_pi are exact.
-      for V of [-7.0, -2.0, -1.0, 0.0, 1.0, 3.0, 1.0e7] loop
+      for V of Inputs'[-7.0, -2.0, -1.0, 0.0, 1.0, 3.0, 1.0e7] loop
          Check (G.Sin_Pi (V) = 0.0, "sin_pi zero");
          Check (G.Cos_Pi (V + 0.5) = 0.0, "cos_pi zero");
       end loop;
@@ -150,11 +153,11 @@ procedure Gamma_Tests with SPARK_Mode => Off is
       Check (Close (Q.Pochhammer (3.0, 2.0).Value, 12.0, 16.0), "poch 3 2");
       Check (Q.Binomial (5.0, 2.0).Value = 10.0, "binomial 5 2");
       Check
-        (Close (Q.Ln_Binomial (5.0, 2.0).Value, 2.302_585_092_994_046, 16.0),
+        (Close (Q.Ln_Binomial (5.0, 2.0).Value, Math.Log (10.0), 16.0),
          "ln binomial 5 2");
       Check
-        (Close (Q.Ln_Pochhammer (3.0, 2.0).Value, 2.484_906_649_788_000_4,
-                16.0), "ln poch 3 2");
+        (Close (Q.Ln_Pochhammer (3.0, 2.0).Value, Math.Log (12.0), 16.0),
+         "ln poch 3 2");
    end Run;
 
    procedure Run64 is new Run (Long_Float);
