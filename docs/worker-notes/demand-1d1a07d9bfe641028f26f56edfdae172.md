@@ -5,3 +5,4 @@ I will run the focused Node checks and the declared project gate without publish
 The updated release check failed against the original OIDC workflow as expected; added job-scope and second-step token rejection cases, then applied the requested workflow change.
 All 69 prerequisite Node tests passed, including both misplaced-token cases; the full offline gate passed workflow and static checks and is now running build validation.
 - 2026-12-15T01:38:41Z launcher: no commit for 60 s; 152 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, docs/worker-notes/demand-1d1a07d9bfe641028f26f56edfdae172.md.
+The gate passed clippy and C/JavaScript/Python/shell lint; Rust test compilation is still in progress with no reported failure.
