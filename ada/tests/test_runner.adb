@@ -8,6 +8,7 @@ with AUnit.Test_Cases;
 with AUnit.Test_Suites;
 with Ricemath_Special;
 with Ricemath_Special.Erf;
+with Erfcx_Tests;
 with Fixture_Reader;
 with Ada.Strings.Unbounded;
 
@@ -326,8 +327,16 @@ is
       Properties32;
    end Check_Erf_Rust_Tests;
 
+   procedure Check_Erfcx (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Erfcx_Tests;
+   end Check_Erfcx;
+
    overriding procedure Register_Tests (T : in out Test) is
    begin
+      Register_Routine
+        (T, Check_Erfcx'Unrestricted_Access, "scaled error functions");
       Register_Routine
         (T, Check_Erf_Replay'Unrestricted_Access, "erf and erfc replay");
       Register_Routine
