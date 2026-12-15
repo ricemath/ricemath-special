@@ -30,7 +30,7 @@ is
          Sum := Sum + Term;
          exit when abs Term <= abs Sum * Real'Epsilon / Four;
       end loop;
-      return Sum * Frac_2_Sqrt_Pi;
+      return Sum * Frac_2_Sqrt_Pi * 0.5;
    end Series;
 
    function Cfx (X : Real) return R.Result is
