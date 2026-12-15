@@ -4,3 +4,4 @@ I will make only the necessary task-scoped correction, preserve the authorized b
 The supplied fact shows only Wine initialization; the full gate is running, and I am checking the Ada build and gate regression tests independently before choosing a correction.
 All seven Ada gate regression tests passed; the Ada build and formatting passed, and GNATprove proved all 30 checks. GNATcheck is absent and is explicitly skipped by the existing gate. The full gate has reached the Rust tests.
 The standalone Ada gate completed successfully; AUnit is also unavailable and was skipped as designed. I am waiting for the full gate to expose a reproducible failure before changing source code.
+- 2026-12-15T00:44:10Z launcher: no commit for 60 s; 216 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-df581e1e9de84dcaba1f6fd22f0b849d.md, perl/t/00-dist.t.
