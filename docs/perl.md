@@ -13,7 +13,15 @@ The library needs no other package. It allocates no memory and it works without 
 
 ## Install
 
-The module is not in CPAN. Build it from a checkout of the repository. Build the shared library from the repository root, then run Perl with the module path:
+Install the C library before you install the Perl module. Download a prebuilt library from [the release page](https://github.com/ricemath/ricemath-special/releases). Set `RICEMATH_SPECIAL_LIB` to its file path. You can also install the C library on your system and let the loader find it.
+
+Install the Perl module from CPAN with [cpanm](https://metacpan.org/pod/Math::RiceMath::Special):
+
+```sh
+cpanm Math::RiceMath::Special
+```
+
+You can also build the shared library and module from a repository checkout:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-special.git
