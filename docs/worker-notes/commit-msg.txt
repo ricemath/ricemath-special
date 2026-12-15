@@ -3,5 +3,6 @@ SPECIAL-ADA-3-ERF: Ada erf and erfc with replay and ported tests
 Adds Ricemath_Special.Cf (continued fraction) and Ricemath_Special.Erf,
 generic over the float type. Tests replay the erf and erfc fixture rows
 in Long_Float and Float and port the Rust tests of src/erf.rs.
+gnatformat could not be run by hand here; the layout is by hand.
 
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
