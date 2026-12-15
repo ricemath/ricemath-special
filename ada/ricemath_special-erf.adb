@@ -1,5 +1,6 @@
 with Ada.Numerics;
 with Ada.Numerics.Generic_Elementary_Functions;
+with Ada.Numerics.Long_Elementary_Functions;
 
 package body Ricemath_Special.Erf
   with SPARK_Mode => Off
@@ -7,14 +8,12 @@ is
 
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
 
-   package Long_Math is new
-     Ada.Numerics.Generic_Elementary_Functions (Long_Float);
+   package Long_Math renames Ada.Numerics.Long_Elementary_Functions;
 
-   C64_2_Sqrt_Pi : constant Long_Float :=
-     2.0 / Long_Math.Sqrt (Ada.Numerics.Pi);
+   C64 : constant Long_Float := 2.0 / Long_Math.Sqrt (Ada.Numerics.Pi);
    --  2 / sqrt(pi), the Rust FRAC_2_SQRT_PI, built in Long_Float.
 
-   Frac_2_Sqrt_Pi : constant Real := Real (C64_2_Sqrt_Pi);
+   Frac_2_Sqrt_Pi : constant Real := Real (C64);
 
    function Series (X : Real) return Real is
       X2   : constant Real := X * X;
