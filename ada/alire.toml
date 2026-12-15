@@ -1,0 +1,5 @@
+name = "ricemath_special"
+description = "Special functions with the same checks and error texts as the ricemath-special Rust crate"
+version = "0.1.1"
+licenses = "MIT OR Apache-2.0"
+project-files = ["ricemath_special.gpr"]

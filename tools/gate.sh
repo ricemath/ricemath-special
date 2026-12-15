@@ -6,6 +6,7 @@ set -euo pipefail
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then export PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"; fi
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
 J="-j 2"
@@ -23,7 +24,7 @@ require_target() {
   esac
 }
 
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
+for tool in c++ cargo cc clang-tidy cppcheck g++ gcc gnat gnatcheck gnatformat gnatprove go gofumpt goimports golangci-lint gprbuild mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
 for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
@@ -392,12 +393,28 @@ done
 (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 step "Go: the module alone (a copy of go/ outside the repository)"
 go_alone=$(mktemp -d)
-git archive --format=tar HEAD go | tar -xf - -C "$go_alone"
+git archive --format=tar --output="$go_alone/source.tar" HEAD go
+tar -xf "$go_alone/source.tar" -C "$go_alone"
 (cd "$go_alone/go" && unset RICEMATH_REPO_TESTS && export CGO_ENABLED=0 &&
   test "$(go list -m)" = ricemath.com/special &&
   go build ./... && go vet ./... && go test -count=1 ./... && go mod tidy -diff)
 rm -rf "$go_alone"
 
+# Ada tools are required (see the require_tool loop at the top).
+export RICEMATH_ADA_OBJ="$PWD/target/ada"
+step "Ada: build with warnings as errors (ada/)"
+gprbuild -j2 -P ada/ricemath_special.gpr -q
+step "Ada: gnatformat --check"
+gnatformat --check -P ada/ricemath_special.gpr
+step "Ada: gnatcheck"
+gnatcheck -P ada/ricemath_special.gpr -rules -from="$PWD/ada/gnatcheck.rules"
+step "Ada: gnatprove level 2 (silver) on the SPARK units"
+gnatprove -P ada/ricemath_special.gpr --level=2 --report=fail -j2
+step "Ada: AUnit tests for Float and Long_Float"
+# Resolve AUnit through the harness project: gprls uses a different search path.
+# A missing AUnit dependency fails this build with the project name.
+gprbuild -j2 -P ada/tests/ricemath_special_tests.gpr -q
+"$RICEMATH_ADA_OBJ/bin/test_runner"
 
 step "Perl: perl -c and podchecker (perl/)"
 while IFS= read -r -d '' f; do
