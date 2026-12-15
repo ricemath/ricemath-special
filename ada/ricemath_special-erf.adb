@@ -34,14 +34,13 @@ is
       return Sum * Frac_2_Sqrt_Pi;
    end Series;
 
-   function Terms (J : Positive; X : Real) return C.Pair
-   is ((A => Real (J) * 0.5, B => X));
-
    function Cfx (X : Real) return R.Result is
-      function Term (J : Positive) return C.Pair
-      is (Terms (J, X));
-      F : constant R.Result :=
-        C.Continued_Fraction (X, Term'Access, 5000);
+      function Term (J : Positive) return C.Pair is
+      begin
+         return (A => Real (J) * 0.5, B => X);
+      end Term;
+
+      F : constant R.Result := C.Continued_Fraction (X, Term'Access, 5000);
    begin
       if not F.Ok then
          return F;
@@ -49,12 +48,16 @@ is
       return R.Success ((Frac_2_Sqrt_Pi * 0.5) / F.Value);
    end Cfx;
 
-   function Check_Finite (X : Real) return Boolean
-   is (abs X <= Real'Last);
+   function Check_Finite (X : Real) return Boolean is
+   begin
+      return abs X <= Real'Last;
+   end Check_Finite;
    --  False for NaN and for infinity.
 
-   function Bad_X return R.Result
-   is (R.Fail (Invalid_Input_Error ("x", "must be finite")));
+   function Bad_X return R.Result is
+   begin
+      return R.Fail (Invalid_Input_Error ("x", "must be finite"));
+   end Bad_X;
 
    function Erf (X : Real) return R.Result is
    begin
