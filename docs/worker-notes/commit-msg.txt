@@ -1,0 +1,3 @@
+SPECIAL-ADA-1: require Ada tools in the gate (R9), no SKIPPED steps
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
