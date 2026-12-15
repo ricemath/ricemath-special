@@ -17,3 +17,4 @@ The full gate stopped at Go staticcheck because its default cache is read-only i
 00:50 UTC: Continued full-gate rerun with writable caches; inspecting live test output for the reported failure.
 00:51 UTC: Continued full-gate rerun with writable caches; inspecting live test output for the reported failure.
 00:52 UTC: Continued full-gate rerun with writable caches; inspecting live test output for the reported failure.
+The reported Wine failure reproduced exactly after all other gate checks passed: wineserver cannot create its server directory under read-only /run/user/1000. I will set XDG_RUNTIME_DIR to a private target/ directory for the focused harness and final full gate; this is a sandbox runtime issue, not an Ada or XLL source failure.
