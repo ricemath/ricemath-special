@@ -13,7 +13,10 @@ is
    function Finite (X : Real) return Boolean
    is (abs X <= Real'Last);
 
-   function Next_Point (X, Lo, Hi, Newton : Real) return Real is
+   function Next_Point (Lo, Hi, Newton : Real) return Real;
+   --  The next point: the Newton step inside the bracket, else a bisection.
+
+   function Next_Point (Lo, Hi, Newton : Real) return Real is
       Floor_Lo : constant Real :=
         Real'Max (Lo, Real'Model_Small * Real'Epsilon);
    begin
@@ -28,13 +31,13 @@ is
    function Solve_Coordinate
      (A, B, Target : Real; Reflected : Boolean) return R.Result
    is
-      Lnb  : constant Real :=
+      Lnb   : constant Real :=
         G.Ln_Gamma_Core (A) + G.Ln_Gamma_Core (B) - G.Ln_Gamma_Core (A + B);
-      Tiny : constant Real := Real'Model_Small * Real'Epsilon;
-      Tail : constant Real := (if Reflected then 1.0 - Target else Target);
-      X    : Real;
-      Lo   : Real := 0.0;
-      Hi   : Real := 1.0;
+      Tiny  : constant Real := Real'Model_Small * Real'Epsilon;
+      Tail  : constant Real := (if Reflected then 1.0 - Target else Target);
+      X     : Real;
+      Lo    : Real := 0.0;
+      Hi    : Real := 1.0;
       Count : Natural := 0;
    begin
       if not Finite (Lnb) then
@@ -43,8 +46,8 @@ is
       --  I_x ~ x^a / (a B(a, b)) as x tends to zero.
       X :=
         Real'Min
-          (Real'Max (Math.Exp ((Math.Log (Tail) + Math.Log (A) + Lnb) / A),
-                     Tiny),
+          (Real'Max
+             (Math.Exp ((Math.Log (Tail) + Math.Log (A) + Lnb) / A), Tiny),
            1.0 - Real'Epsilon);
       while Count < 300 loop
          Count := Count + 1;
@@ -55,16 +58,16 @@ is
                return Forward;
             end if;
             declare
-               Prob     : constant Real :=
+               Prob        : constant Real :=
                  (if Reflected then 1.0 - Forward.Value else Forward.Value);
-               Residual : constant Real := Prob / Target - 1.0;
+               Residual    : constant Real := Prob / Target - 1.0;
                Log_Density : constant Real :=
                  (A - 1.0) * Math.Log (X) + (B - 1.0) * G.Ln_1p (-X) - Lnb;
-               Step     : constant Real :=
+               Step        : constant Real :=
                  Residual * Math.Exp (Math.Log (Target) - Log_Density);
-               Newton   : constant Real :=
+               Newton      : constant Real :=
                  (if Reflected then X + Step else X - Step);
-               Next     : Real;
+               Next        : Real;
             begin
                if Residual = 0.0 then
                   return R.Success (X);
@@ -77,7 +80,7 @@ is
                then
                   return R.Success (X);
                end if;
-               Next := Next_Point (X, Lo, Hi, Newton);
+               Next := Next_Point (Lo, Hi, Newton);
                if abs (Next - X) <= Four * Real'Epsilon * X then
                   return R.Success (Next);
                end if;
@@ -92,8 +95,7 @@ is
    end Solve_Coordinate;
 
    function Solve (A, B, Target : Real) return Solved is
-      Edge      : constant R.Result :=
-        Ib.Beta_Inc (A, B, 1.0 - Real'Epsilon);
+      Edge      : constant R.Result := Ib.Beta_Inc (A, B, 1.0 - Real'Epsilon);
       Reflected : Boolean;
    begin
       if not Edge.Ok then
@@ -102,15 +104,16 @@ is
       Reflected := Edge.Value < Target;
       declare
          Root : constant R.Result :=
-           (if Reflected then Solve_Coordinate (B, A, Target, True)
+           (if Reflected
+            then Solve_Coordinate (B, A, Target, True)
             else Solve_Coordinate (A, B, Target, False));
       begin
          if not Root.Ok then
             return (Ok => False, Failure => Root.Failure);
          end if;
          return
-           (if Reflected then (Ok => True, X => 1.0 - Root.Value,
-                               Y => Root.Value)
+           (if Reflected
+            then (Ok => True, X => 1.0 - Root.Value, Y => Root.Value)
             else (Ok => True, X => Root.Value, Y => 1.0 - Root.Value));
       end;
    end Solve;

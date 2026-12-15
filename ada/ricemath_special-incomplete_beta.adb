@@ -36,8 +36,17 @@ is
 
    function Non_Negative (X : Real) return Boolean
    is (Finite (X) and then X >= 0.0);
+   function Cf_Value (P, Q, Y : Real) return C.R.Result;
+   --  The continued fraction of the Rust function with its term rule.
+
+   function Check_Inputs (A, B, X : Real) return R.Result;
+   --  Invalid_Input "a", "b", "x" in that order, else a success.
+
+   function Beta_Inc_Parts (A, B, X : Real) return Parts;
+   --  The prefactor over the fraction and the swap flag.
 
    function Cf_Value (P, Q, Y : Real) return C.R.Result is
+      function Term (J : Positive) return C.Pair is
       function Term (J : Positive) return C.Pair is
          M       : constant Real := Real (J / 2);
          Twice_M : constant Real := 2.0 * M;
@@ -45,7 +54,9 @@ is
          if J mod 2 = 1 then
             return
               (A =>
-                 -(P + M) * (P + Q + M) * Y
+                 -(P + M)
+                 * (P + Q + M)
+                 * Y
                  / ((P + Twice_M) * (P + Twice_M + 1.0)),
                B => 1.0);
          end if;
@@ -188,7 +199,8 @@ is
          return R.Fail (K.Failure);
       end if;
       return
-        (if K.Swap then Beta_Inc_C (K.B, K.A, K.Z)
+        (if K.Swap
+         then Beta_Inc_C (K.B, K.A, K.Z)
          else Beta_Inc (K.A, K.B, K.Z));
    end F_Cdf;
 
@@ -199,7 +211,8 @@ is
          return R.Fail (K.Failure);
       end if;
       return
-        (if K.Swap then Beta_Inc (K.B, K.A, K.Z)
+        (if K.Swap
+         then Beta_Inc (K.B, K.A, K.Z)
          else Beta_Inc_C (K.A, K.B, K.Z));
    end F_Sf;
 
