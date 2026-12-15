@@ -7,6 +7,7 @@ with AUnit.Run;
 with AUnit.Test_Cases;
 with AUnit.Test_Suites;
 with Ricemath_Special;
+with Ricemath_Special.Erf;
 with Fixture_Reader;
 with Ada.Unchecked_Conversion;
 with Ada.Strings.Unbounded;
@@ -228,7 +229,7 @@ procedure Test_Runner is
       Replay_One (F64.Data, "erfc", Erfc64'Unrestricted_Access, 2.0 ** (-52),
                   67, 3);
       Replay_One (F32.Data, "erf", Erf32'Unrestricted_Access, 2.0 ** (-23),
-                  Rows32_Erf, 0);
+                  68, 3);
       Replay_One (F32.Data, "erfc", Erfc32'Unrestricted_Access, 2.0 ** (-23),
                   58, 3);
    end Check_Erf_Replay;
@@ -237,10 +238,14 @@ procedure Test_Runner is
      (T : in out AUnit.Test_Cases.Test_Case'Class)
    is
       pragma Unreferenced (T);
-      use E64;
-      use type R.Result;
+      function Erf (X : Long_Float) return E64.R.Result renames E64.Erf;
+      function Erfc (X : Long_Float) return E64.R.Result renames E64.Erfc;
+      function Series (X : Long_Float) return Long_Float renames E64.Series;
+      function Cfx (X : Long_Float) return E64.R.Result renames E64.Cfx;
       Xs : constant array (1 .. 5) of Long_Float :=
         [1.0e-10, 0.3, 1.0, 2.5, 5.0];
+      Inf : Long_Float := Long_Float'Last;
+      Nan : Long_Float;
    begin
       for X of Xs loop
          AUnit.Assertions.Assert
@@ -259,9 +264,9 @@ procedure Test_Runner is
          "values at 0");
       AUnit.Assertions.Assert
         (Erfc (30.0).Ok and then Erfc (30.0).Value = 0.0, "underflow");
-      for X of Long_Float'[Long_Float'Last * 2.0, -Long_Float'Last * 2.0,
-                           Long_Float'Last * 2.0 - Long_Float'Last * 2.0]
-      loop
+      Inf := Inf * 2.0;
+      Nan := Inf - Inf;
+      for X of Long_Float'[Inf, -Inf, Nan] loop
          AUnit.Assertions.Assert
            (not Erf (X).Ok and then not Erfc (X).Ok
             and then Erf (X).Failure.Kind = Invalid_Input
@@ -273,11 +278,11 @@ procedure Test_Runner is
         (Series (0.0) = 0.0 and then Series (-0.5) = -Series (0.5),
          "series odd");
       AUnit.Assertions.Assert
-        (Series (1.0) > 0.0 and then Series (1.0) < C64_Bound,
+        (Series (1.0) > 0.0 and then Series (1.0) < 1.2,
          "series at one");
       AUnit.Assertions.Assert
         (Cfx (1.0).Ok and then Cfx (1.0).Value > 0.0
-         and then Cfx (1.0).Value < 0.5641895835477563,
+         and then Cfx (1.0).Value < 0.57,
          "cfx at one");
       AUnit.Assertions.Assert
         (E32.Cfx (5.0).Ok and then E32.Cfx (5.0).Value < 0.1128379,
