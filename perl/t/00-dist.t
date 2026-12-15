@@ -66,7 +66,7 @@ SKIP: {
     ok( $workflow_has->(qr/'perl-v\*'/xms),             'workflow accepts perl-v tags' );
     ok( $workflow_has->(qr/^\s+workflow_dispatch:/xms), 'workflow accepts manual dispatch' );
     ok( $workflow_has->(qr{environment:\s+cpan}xms),    'publish job uses cpan environment' );
-    ok( $workflow_has->(qr{event_name.*push}xms),       'publish job condition requires a push event' );
+    ok( $workflow_has->(qr{event_name.*push}xms), 'publish job condition requires a push event' );
     ok( $workflow_has->(qr{fastapi[.]metacpan[.]org}xms),   'workflow checks MetaCPAN' );
     ok( $workflow_has->(qr{Math-RiceMath-Special-}xms),     'workflow checks the release name' );
     ok( $workflow_has->(qr{refs/tags}xms),                  'publish requires a tag push' );
