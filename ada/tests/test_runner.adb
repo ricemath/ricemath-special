@@ -272,8 +272,7 @@ procedure Test_Runner is
    procedure Erf_Properties is
       package E is new Ricemath_Special.Erf (Real);
       Eps : constant Real := Real'Model_Epsilon;
-      Factor : constant Real := E.Series (Real'Succ (0.0)) /
-        Real'Succ (0.0);
+      Factor : constant Real := E.Series (Eps) / Eps;
       type Inputs is array (Positive range <>) of Real;
 
       procedure Check (Condition : Boolean; Message : String) is
