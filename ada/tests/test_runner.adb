@@ -7,11 +7,15 @@ with AUnit.Run;
 with AUnit.Test_Cases;
 with AUnit.Test_Suites;
 with Ricemath_Special;
+with Ricemath_Special.Erf;
 with Fixture_Reader;
 with Ada.Strings.Unbounded;
 
 --  The tests and the runner share this one unit, to keep the file count low.
-procedure Test_Runner is
+procedure Test_Runner
+  with SPARK_Mode => Off
+  --  Float arithmetic and math properties are tested, not proved.
+is
 
    use AUnit.Test_Cases.Registration;
    use Ricemath_Special;
@@ -171,8 +175,163 @@ procedure Test_Runner is
          "a function that always fails is rejected on every value row");
    end Check_Replay;
 
+   package E64 is new Ricemath_Special.Erf (Long_Float);
+   package E32 is new Ricemath_Special.Erf (Float);
+
+   function Erf64 (A : Fixture_Reader.Args) return Fixture_Reader.Outcome is
+      R : constant E64.R.Result := E64.Erf (A (A'First));
+   begin
+      if not R.Ok then
+         AUnit.Assertions.Assert
+           (R.Failure.Kind = Invalid_Input and then
+            To_String (R.Failure.Name) = "x" and then
+            To_String (R.Failure.Reason) = "must be finite",
+            "fixture error kind, input name and reason");
+      end if;
+      return (Ok => R.Ok, Value => (if R.Ok then R.Value else 0.0));
+   end Erf64;
+
+   function Erfc64 (A : Fixture_Reader.Args) return Fixture_Reader.Outcome is
+      R : constant E64.R.Result := E64.Erfc (A (A'First));
+   begin
+      if not R.Ok then
+         AUnit.Assertions.Assert
+           (R.Failure.Kind = Invalid_Input and then
+            To_String (R.Failure.Name) = "x" and then
+            To_String (R.Failure.Reason) = "must be finite",
+            "fixture error kind, input name and reason");
+      end if;
+      return (Ok => R.Ok, Value => (if R.Ok then R.Value else 0.0));
+   end Erfc64;
+
+   function Erf32 (A : Fixture_Reader.Args) return Fixture_Reader.Outcome is
+      R : constant E32.R.Result := E32.Erf (Float (A (A'First)));
+   begin
+      if not R.Ok then
+         AUnit.Assertions.Assert
+           (R.Failure.Kind = Invalid_Input and then
+            To_String (R.Failure.Name) = "x" and then
+            To_String (R.Failure.Reason) = "must be finite",
+            "fixture error kind, input name and reason");
+      end if;
+      return
+        (Ok => R.Ok, Value => (if R.Ok then Long_Float (R.Value) else 0.0));
+   end Erf32;
+
+   function Erfc32 (A : Fixture_Reader.Args) return Fixture_Reader.Outcome is
+      R : constant E32.R.Result := E32.Erfc (Float (A (A'First)));
+   begin
+      if not R.Ok then
+         AUnit.Assertions.Assert
+           (R.Failure.Kind = Invalid_Input and then
+            To_String (R.Failure.Name) = "x" and then
+            To_String (R.Failure.Reason) = "must be finite",
+            "fixture error kind, input name and reason");
+      end if;
+      return
+        (Ok => R.Ok, Value => (if R.Ok then Long_Float (R.Value) else 0.0));
+   end Erfc32;
+
+   procedure Replay_One
+     (Table : Fixture_Reader.Table; Name : String;
+      F     : Fixture_Reader.Fixture_Function; Unit : Long_Float;
+      Rows, Errors : Natural)
+   is
+      R : constant Fixture_Reader.Report :=
+        Fixture_Reader.Replay (Table, Name, F, Unit);
+   begin
+      AUnit.Assertions.Assert
+        (R.Failures = 0,
+         Name & " replay: "
+         & Ada.Strings.Unbounded.To_String (R.First_Failure));
+      AUnit.Assertions.Assert
+        (R.Rows = Rows and then R.Error_Rows = Errors,
+         Name & " row counts" & R.Rows'Image & R.Error_Rows'Image);
+   end Replay_One;
+
+   procedure Check_Erf_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      F64 : constant Fixture_Reader.Read_Result :=
+        Fixture_Reader.Read (Fixture_Path ("values.tsv"));
+      F32 : constant Fixture_Reader.Read_Result :=
+        Fixture_Reader.Read (Fixture_Path ("values_f32.tsv"));
+   begin
+      Replay_One (F64.Data, "erf", Erf64'Unrestricted_Access, 2.0 ** (-52),
+                  74, 3);
+      Replay_One (F64.Data, "erfc", Erfc64'Unrestricted_Access, 2.0 ** (-52),
+                  67, 3);
+      Replay_One (F32.Data, "erf", Erf32'Unrestricted_Access, 2.0 ** (-23),
+                  68, 3);
+      Replay_One (F32.Data, "erfc", Erfc32'Unrestricted_Access, 2.0 ** (-23),
+                  58, 3);
+   end Check_Erf_Replay;
+
+   generic
+      type Real is digits <>;
+   procedure Erf_Properties;
+
+   --  Given either precision, when erf runs, then Rust identities and
+   --  limits hold. Scenario: Erf_Properties, ada/tests/test_runner.adb.
+   procedure Erf_Properties is
+      package E is new Ricemath_Special.Erf (Real);
+      Eps : constant Real := Real'Model_Epsilon;
+      Factor : constant Real := E.Series (Eps) / Eps;
+      type Inputs is array (Positive range <>) of Real;
+
+      procedure Check (Condition : Boolean; Message : String) is
+      begin
+         AUnit.Assertions.Assert (Condition, Real'Digits'Image & Message);
+      end Check;
+   begin
+      Check (E.Erf (0.0).Value = 0.0 and E.Erfc (0.0).Value = 1.0,
+             " zero values");
+      for X of Inputs'[1.0e-10, 0.3, 1.0, 2.5, 5.0] loop
+         Check (E.Erf (-X).Value = -E.Erf (X).Value, " erf odd");
+         Check (abs (E.Erfc (-X).Value - (2.0 - E.Erfc (X).Value))
+                <= 32.0 * Eps, " erfc reflection");
+      end loop;
+      for X of Inputs'[-3.0, -0.5, 0.0, 0.5, 1.0, 1.5, 3.0] loop
+         Check (abs (E.Erf (X).Value + E.Erfc (X).Value - 1.0)
+                <= 32.0 * Eps, " erf + erfc");
+      end loop;
+      Check (E.Series (0.0) = 0.0, " series at zero");
+      for X of Inputs'[1.0e-8, 0.2, 0.5, 1.0] loop
+         Check (E.Series (-X) = -E.Series (X), " series odd");
+      end loop;
+      Check (E.Series (1.0) > 0.0 and E.Series (1.0) < Factor,
+             " series at one");
+      Check (E.Cfx (1.0).Value > 0.0 and
+             E.Cfx (1.0).Value < Factor * 0.5, " cfx at one");
+      Check (abs (Factor * 0.5 / 6.0 - E.Cfx (6.0).Value)
+             <= (Factor * 0.5 / 6.0) / 36.0, " cfx asymptotic");
+      Check (E.Cfx (5.0).Value > 0.0 and
+             E.Cfx (5.0).Value < Factor * 0.5 / 5.0, " cfx at five");
+      Check (E.Erfc (30.0).Value = 0.0, " erfc underflow");
+      for X of Inputs'[Real'Last, -Real'Last] loop
+         Check (E.Erf (X).Value = Real'Copy_Sign (1.0, X), " erf limit");
+         Check (E.Erfc (X).Value = (if X > 0.0 then 0.0 else 2.0),
+                " erfc limit");
+      end loop;
+   end Erf_Properties;
+
+   procedure Properties64 is new Erf_Properties (Long_Float);
+   procedure Properties32 is new Erf_Properties (Float);
+
+   procedure Check_Erf_Rust_Tests
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+   begin
+      Properties64;
+      Properties32;
+   end Check_Erf_Rust_Tests;
+
    overriding procedure Register_Tests (T : in out Test) is
    begin
+      Register_Routine
+        (T, Check_Erf_Replay'Unrestricted_Access, "erf and erfc replay");
+      Register_Routine
+        (T, Check_Erf_Rust_Tests'Unrestricted_Access, "erf Rust tests");
       Register_Routine
         (T, Check_Version'Unrestricted_Access, "Version equals Cargo.toml");
       Register_Routine

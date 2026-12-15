@@ -108,9 +108,10 @@ package body Fixture_Reader is
    end Num;
 
    function Replay
-     (T : Table; Name : String; F : Fixture_Function) return Report
+     (T    : Table; Name : String; F : Fixture_Function;
+      Unit : Long_Float := 2.0 ** (-52)) return Report
    is
-      Eps : constant Long_Float := 2.0 ** (-52);
+      Eps : constant Long_Float := Unit;
       CF  : constant Natural := Col (T, "function");
       CE  : constant Natural := Col (T, "error");
       CO  : constant Natural := Col (T, "o");
