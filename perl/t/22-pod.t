@@ -5,6 +5,7 @@ use strict;
 use warnings;
 use autodie;
 use Test2::V0;
+use Carp       qw(croak);
 use File::Find qw(find);
 use File::Spec;
 use File::Temp qw(tempfile);
@@ -82,7 +83,7 @@ ok( @calls >= 2, 'synopsis calls representative functions, beyond VERSION' );
 my $missing = dies { Math::RiceMath::Special::_library_path(); };
 SKIP: {
     if ($missing) {
-        die $missing
+        croak $missing
             if $ENV{RICEMATH_SPECIAL_LIB}
             || !$missing->isa('Math::RiceMath::Special::Error::LibraryNotFound');
         skip 'native library not installed', 2;

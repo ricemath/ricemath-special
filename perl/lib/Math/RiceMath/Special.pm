@@ -226,8 +226,7 @@ L<Math::RiceMath::Special::Error>. See L</ERRORS> for library and C boundary fai
 =head2 beta
 
 Gives the beta function. It tells you how two shapes C<a> and C<b> combine. Use it as the scale factor of the beta distribution. Call: C<my $result = beta($a, $b);>
-Inputs: C<a>: It must be finite and greater than 0. C<b>: It must be finite and greater than 0.
-Result: One number. It has no unit. The value of beta(a, b), which is gamma(a) times gamma(b) divided by gamma(a + b).
+Inputs: C<a>: It must be finite and greater than 0. C<b>: It must be finite and greater than 0. Result: One number. It has no unit. The value of beta(a, b), which is gamma(a) times gamma(b) divided by gamma(a + b).
 Errors: C<InvalidInput>: C<a> or C<b> is not finite or not above 0. C<NoValue>: The result is larger than the biggest number of the type.
 
     printf "%.10g\n", beta(2, 3);
@@ -239,8 +238,7 @@ Single precision form of L</beta>. It has the same inputs, limits, result meanin
 =head2 ln_beta
 
 Gives the natural logarithm of the beta function. Use it when beta itself is too big or too small to store. Call: C<my $result = ln_beta($a, $b);>
-Inputs: C<a>: It must be finite and greater than 0. C<b>: It must be finite and greater than 0.
-Result: One number. It has no unit. The value of ln(beta(a, b)).
+Inputs: C<a>: It must be finite and greater than 0. C<b>: It must be finite and greater than 0. Result: One number. It has no unit. The value of ln(beta(a, b)).
 Errors: C<InvalidInput>: C<a> or C<b> is not finite or not above 0. C<NoValue>: The result is not finite in the type.
 
     printf "%.10g\n", ln_beta(2, 3);
@@ -252,8 +250,7 @@ Single precision form of L</ln_beta>. It has the same inputs, limits, result mea
 =head2 beta_inc_inv
 
 Answers this question: which C<x> gives C<beta_inc(a, b, x) = p>? Use it to find a limit for a given chance. Call: C<my $result = beta_inc_inv($a, $b, $p);>
-Inputs: C<a>: It must be finite and greater than 0. C<b>: It must be finite and greater than 0. C<p>: It must be finite and from 0 to 1. Do not use percent.
-Result: One number. It has no unit. The C<x> from 0 to 1 with C<beta_inc(a, b, x) = p>. It is 0 for C<p = 0> and 1 for C<p = 1>.
+Inputs: C<a>: It must be finite and greater than 0. C<b>: It must be finite and greater than 0. C<p>: It must be finite and from 0 to 1. Do not use percent. Result: One number. It has no unit. The C<x> from 0 to 1 with C<beta_inc(a, b, x) = p>. It is 0 for C<p = 0> and 1 for C<p = 1>.
 Errors: C<InvalidInput>: C<a>, C<b> or C<p> is not valid. C<NoConvergence>: The solver does not converge. C<NoValue>: A step has no finite value.
 
     printf "%.10g\n", beta_inc_inv(2, 3, 0.5248);
@@ -265,8 +262,7 @@ Single precision form of L</beta_inc_inv>. It has the same inputs, limits, resul
 =head2 erf
 
 Gives the error function. It tells you the chance that a normal random value falls within a set distance of its mean, after a scale change. Use it in statistics and in heat flow problems. Call: C<my $result = erf($x);>
-Inputs: C<x>: It must be finite.
-Result: One number. It has no unit. A value from -1 to 1. It is 0 at C<x = 0>.
+Inputs: C<x>: It must be finite. Result: One number. It has no unit. A value from -1 to 1. It is 0 at C<x = 0>.
 Errors: C<InvalidInput>: C<x> is not finite.
 
     printf "%.10g\n", erf(0.5);
@@ -278,8 +274,7 @@ Single precision form of L</erf>. It has the same inputs, limits, result meaning
 =head2 erfc
 
 Gives 1 minus the error function. Use it when C<x> is large and you need the small tail value with full accuracy. A direct C<1 - erf(x)> would lose all digits. Call: C<my $result = erfc($x);>
-Inputs: C<x>: It must be finite.
-Result: One number. It has no unit. A value from 0 to 2.
+Inputs: C<x>: It must be finite. Result: One number. It has no unit. A value from 0 to 2.
 Errors: C<InvalidInput>: C<x> is not finite.
 
     printf "%.10g\n", erfc(0.5);
@@ -291,8 +286,7 @@ Single precision form of L</erfc>. It has the same inputs, limits, result meanin
 =head2 erf_inv
 
 Answers this question: which C<x> gives C<erf(x) = p>? Use it to turn a chance into a distance from the mean. Call: C<my $result = erf_inv($p);>
-Inputs: C<p>: It must be finite and from -1 to 1.
-Result: One number. It has no unit. The C<x> with C<erf(x) = p>.
+Inputs: C<p>: It must be finite and from -1 to 1. Result: One number. It has no unit. The C<x> with C<erf(x) = p>.
 Errors: C<InvalidInput>: C<p> is not finite or is outside -1 to 1. C<NoValue>: C<p> is -1 or 1. C<NoConvergence>: The solver does not stop within 100 steps.
 
     printf "%.10g\n", erf_inv(0.5);
@@ -304,8 +298,7 @@ Single precision form of L</erf_inv>. It has the same inputs, limits, result mea
 =head2 erfc_inv
 
 Answers this question: which C<x> gives C<erfc(x) = q>? Use it when C<q> is a small tail chance that you know with full accuracy. Call: C<my $result = erfc_inv($q);>
-Inputs: C<q>: It must be finite and from 0 to 2.
-Result: One number. It has no unit. The C<x> with C<erfc(x) = q>.
+Inputs: C<q>: It must be finite and from 0 to 2. Result: One number. It has no unit. The C<x> with C<erfc(x) = q>.
 Errors: C<InvalidInput>: C<q> is not finite or is outside 0 to 2. C<NoValue>: C<q> is 0 or 2. C<NoConvergence>: The solver does not stop within 100 steps.
 
     printf "%.10g\n", erfc_inv(0.5);
@@ -317,8 +310,7 @@ Single precision form of L</erfc_inv>. It has the same inputs, limits, result me
 =head2 normal_quantile
 
 Gives the value C<x> where the standard normal curve has a lower tail of C<p>. Use it to turn a chance into a z-score. Call: C<my $result = normal_quantile($p);>
-Inputs: C<p>: It must be finite and from 0 to 1.
-Result: One number. It has no unit. The C<x> with Phi(x) = p. Phi is the standard normal distribution function.
+Inputs: C<p>: It must be finite and from 0 to 1. Result: One number. It has no unit. The C<x> with Phi(x) = p. Phi is the standard normal distribution function.
 Errors: C<InvalidInput>: C<p> is not finite or is outside 0 to 1. C<NoValue>: C<p> is 0 or 1 (the answer is infinite). C<NoConvergence>: The iteration does not converge.
 
     printf "%.10g\n", normal_quantile(0.975);
@@ -330,8 +322,7 @@ Single precision form of L</normal_quantile>. It has the same inputs, limits, re
 =head2 normal_quantile_upper
 
 Gives the value C<x> where the standard normal curve has an upper tail of C<q>. Use it for one-sided limits from a small chance. Call: C<my $result = normal_quantile_upper($q);>
-Inputs: C<q>: It must be finite and from 0 to 1.
-Result: One number. It has no unit. The C<x> with 1 - Phi(x) = q.
+Inputs: C<q>: It must be finite and from 0 to 1. Result: One number. It has no unit. The C<x> with 1 - Phi(x) = q.
 Errors: C<InvalidInput>: C<q> is not finite or is outside 0 to 1. C<NoValue>: C<q> is 0 or 1. C<NoConvergence>: The iteration does not converge.
 
     printf "%.10g\n", normal_quantile_upper(0.025);
@@ -343,8 +334,7 @@ Single precision form of L</normal_quantile_upper>. It has the same inputs, limi
 =head2 ln_normal_quantile
 
 Gives the value C<x> where the natural logarithm of the lower tail of the standard normal curve is C<ln_p>. Use it when the chance is too small to store. Call: C<my $result = ln_normal_quantile($ln_p);>
-Inputs: C<ln_p>: It must be finite and not positive.
-Result: One number. It has no unit. The C<x> with ln(Phi(x)) = ln_p.
+Inputs: C<ln_p>: It must be finite and not positive. Result: One number. It has no unit. The C<x> with ln(Phi(x)) = ln_p.
 Errors: C<InvalidInput>: C<ln_p> is not finite or is positive. C<NoValue>: C<ln_p> is 0. C<NoConvergence>: The iteration does not converge.
 
     printf "%.10g\n", ln_normal_quantile(-0.05);
@@ -356,8 +346,7 @@ Single precision form of L</ln_normal_quantile>. It has the same inputs, limits,
 =head2 erfcx
 
 Gives the complementary error function, multiplied by a growth factor that cancels its fast fall. Use it when C<erfc(x)> is too small to store but you still need a number. Call: C<my $result = erfcx($x);>
-Inputs: C<x>: It must be finite.
-Result: One number. It has no unit. A positive value. It is 1 at C<x = 0>.
+Inputs: C<x>: It must be finite. Result: One number. It has no unit. A positive value. It is 1 at C<x = 0>.
 Errors: C<InvalidInput>: C<x> is not finite. C<NoValue>: The result is larger than the biggest number of the type, for a very negative C<x>. C<NoConvergence>: The continued fraction does not converge.
 
     printf "%.10g\n", erfcx(2);
@@ -369,8 +358,7 @@ Single precision form of L</erfcx>. It has the same inputs, limits, result meani
 =head2 dawson
 
 Gives Dawson's integral. Use it in plasma physics, in spectral line shapes and in the study of the imaginary error function. Call: C<my $result = dawson($x);>
-Inputs: C<x>: It must be finite.
-Result: One number. It has no unit. The value of Dawson's integral. It is odd: the result for C<-x> is the negative of the result for C<x>.
+Inputs: C<x>: It must be finite. Result: One number. It has no unit. The value of Dawson's integral. It is odd: the result for C<-x> is the negative of the result for C<x>.
 Errors: C<InvalidInput>: C<x> is not finite.
 
     printf "%.10g\n", dawson(1);
@@ -382,8 +370,7 @@ Single precision form of L</dawson>. It has the same inputs, limits, result mean
 =head2 erfi
 
 Gives the imaginary error function, erfi(x) = 2 exp(x^2) Dawson(x) / sqrt(pi). It grows fast with C<x>. Call: C<my $result = erfi($x);>
-Inputs: C<x>: It must be finite.
-Result: One number. It has no unit. The value of erfi at C<x>.
+Inputs: C<x>: It must be finite. Result: One number. It has no unit. The value of erfi at C<x>.
 Errors: C<InvalidInput>: C<x> is not finite. C<NoValue>: The result is larger than the biggest number of the type.
 
     printf "%.10g\n", erfi(1);
@@ -395,8 +382,7 @@ Single precision form of L</erfi>. It has the same inputs, limits, result meanin
 =head2 ln_erfc
 
 Gives the natural logarithm of erfc(x). It keeps the answer exact for large C<x>, where erfc is too small to store. Call: C<my $result = ln_erfc($x);>
-Inputs: C<x>: It must not be NaN and not minus infinity.
-Result: One number. It has no unit. The value of ln(erfc(x)).
+Inputs: C<x>: It must not be NaN and not minus infinity. Result: One number. It has no unit. The value of ln(erfc(x)).
 Errors: C<InvalidInput>: C<x> is NaN or minus infinity. C<NoValue>: C<x> is plus infinity or the result overflows. C<NoConvergence>: The iteration does not converge.
 
     printf "%.10g\n", ln_erfc(3);
@@ -408,8 +394,7 @@ Single precision form of L</ln_erfc>. It has the same inputs, limits, result mea
 =head2 normal_cdf
 
 Gives the chance that a standard normal random value is at most C<x>. Use it for z-score tests. Call: C<my $result = normal_cdf($x);>
-Inputs: C<x>: It must be finite.
-Result: One number. It has no unit. A value from 0 to 1: Phi(x) = erfc(-x / sqrt(2)) / 2.
+Inputs: C<x>: It must be finite. Result: One number. It has no unit. A value from 0 to 1: Phi(x) = erfc(-x / sqrt(2)) / 2.
 Errors: C<InvalidInput>: C<x> is not finite. C<NoConvergence>: The iteration does not converge.
 
     printf "%.10g\n", normal_cdf(1.96);
@@ -421,8 +406,7 @@ Single precision form of L</normal_cdf>. It has the same inputs, limits, result 
 =head2 ln_normal_cdf
 
 Gives the natural logarithm of the standard normal distribution function. Use it when the chance is too small to store. Call: C<my $result = ln_normal_cdf($x);>
-Inputs: C<x>: It must be finite.
-Result: One number. It has no unit. The value of ln(Phi(x)).
+Inputs: C<x>: It must be finite. Result: One number. It has no unit. The value of ln(Phi(x)).
 Errors: C<InvalidInput>: C<x> is not finite. C<NoValue>: The result overflows. C<NoConvergence>: The iteration does not converge.
 
     printf "%.10g\n", ln_normal_cdf(-10);
@@ -434,8 +418,7 @@ Single precision form of L</ln_normal_cdf>. It has the same inputs, limits, resu
 =head2 gamma
 
 Gives the gamma function. It is the smooth version of the factorial: gamma(5) is 24, which is 4 factorial. Use it when you need a factorial of a number that is not a whole number. Call: C<my $result = gamma($x);>
-Inputs: C<x>: It must be finite (not NaN and not infinite).
-Result: One number. It has no unit. The value of gamma at C<x>. It is negative for some negative C<x>.
+Inputs: C<x>: It must be finite (not NaN and not infinite). Result: One number. It has no unit. The value of gamma at C<x>. It is negative for some negative C<x>.
 Errors: C<InvalidInput>: C<x> is not finite. C<NoValue>: C<x> is 0 or a negative whole number.
 
     printf "%.10g\n", gamma(5);
@@ -447,8 +430,7 @@ Single precision form of L</gamma>. It has the same inputs, limits, result meani
 =head2 ln_gamma
 
 Gives the natural logarithm of the absolute value of gamma. Use it when gamma itself is too big to store, for example for C<x> of 1000. Call: C<my $result = ln_gamma($x);>
-Inputs: C<x>: It must be finite.
-Result: One number. It has no unit. The value of ln(|gamma(x)|). Use C<gamma_sign> to get the sign.
+Inputs: C<x>: It must be finite. Result: One number. It has no unit. The value of ln(|gamma(x)|). Use C<gamma_sign> to get the sign.
 Errors: C<InvalidInput>: C<x> is not finite. C<NoValue>: C<x> is 0 or a negative whole number.
 
     printf "%.10g\n", ln_gamma(1000);
@@ -460,8 +442,7 @@ Single precision form of L</ln_gamma>. It has the same inputs, limits, result me
 =head2 gamma_sign
 
 Tells you if gamma is positive or negative at a point. Use it with C<ln_gamma> when you need the full signed value. Call: C<my $result = gamma_sign($x);>
-Inputs: C<x>: It must be finite.
-Result: One number. It has no unit. C<1> if gamma(x) is positive, C<-1> if it is negative.
+Inputs: C<x>: It must be finite. Result: One number. It has no unit. C<1> if gamma(x) is positive, C<-1> if it is negative.
 Errors: C<InvalidInput>: C<x> is not finite. C<NoValue>: C<x> is 0 or a negative whole number.
 
     printf "%.10g\n", gamma_sign(-1.5);
@@ -473,8 +454,7 @@ Single precision form of L</gamma_sign>. It has the same inputs, limits, result 
 =head2 gamma_p_inv
 
 Answers this question: which C<x> gives C<gamma_p(a, x) = p>? Use it to find a limit for a given chance. Call: C<my $result = gamma_p_inv($a, $p);>
-Inputs: C<a>: It must be finite and greater than 0. C<p>: It must be finite and from 0 to 1.
-Result: One number. It has no unit. The C<x> with C<gamma_p(a, x) = p>. It is 0 when C<p> is 0.
+Inputs: C<a>: It must be finite and greater than 0. C<p>: It must be finite and from 0 to 1. Result: One number. It has no unit. The C<x> with C<gamma_p(a, x) = p>. It is 0 when C<p> is 0.
 Errors: C<InvalidInput>: C<a> or C<p> is not valid. C<NoConvergence>: C<p> is exactly 1 (no value, because the answer is infinite). The solver does not converge.
 
     printf "%.10g\n", gamma_p_inv(2, 0.5);
@@ -486,8 +466,7 @@ Single precision form of L</gamma_p_inv>. It has the same inputs, limits, result
 =head2 gamma_q_inv
 
 Answers this question: which C<x> gives C<gamma_q(a, x) = q>? Use it when you know the small upper tail chance, for example a p-value, and need the limit. Call: C<my $result = gamma_q_inv($a, $q);>
-Inputs: C<a>: It must be finite and greater than 0. C<q>: It must be finite and from 0 to 1.
-Result: One number. It has no unit. The C<x> with C<gamma_q(a, x) = q>. It is 0 when C<q> is 1.
+Inputs: C<a>: It must be finite and greater than 0. C<q>: It must be finite and from 0 to 1. Result: One number. It has no unit. The C<x> with C<gamma_q(a, x) = q>. It is 0 when C<q> is 1.
 Errors: C<InvalidInput>: C<a> or C<q> is not valid. C<NoConvergence>: C<q> is exactly 0 (no value, because the answer is infinite). The solver does not converge.
 
     printf "%.10g\n", gamma_q_inv(2, 0.99);
@@ -499,8 +478,7 @@ Single precision form of L</gamma_q_inv>. It has the same inputs, limits, result
 =head2 gamma_ratio
 
 Gives gamma(a) divided by gamma(b) without storing the two big numbers. Use it when C<a> and C<b> are large and close to each other. Call: C<my $result = gamma_ratio($a, $b);>
-Inputs: C<a>: It must be finite and greater than 0. C<b>: It must be finite and greater than 0.
-Result: One number. It has no unit. The value of gamma(a) / gamma(b).
+Inputs: C<a>: It must be finite and greater than 0. C<b>: It must be finite and greater than 0. Result: One number. It has no unit. The value of gamma(a) / gamma(b).
 Errors: C<InvalidInput>: C<a> or C<b> is not finite or not above 0. C<NoValue>: The result is larger than the biggest number of the type.
 
     printf "%.10g\n", gamma_ratio(10.5, 10);
@@ -512,8 +490,7 @@ Single precision form of L</gamma_ratio>. It has the same inputs, limits, result
 =head2 pochhammer
 
 Gives the rising product x times (x + 1) times (x + 2) and so on, for C<n> factors. Use it in series and in counting formulas. The count C<n> does not need to be a whole number. Call: C<my $result = pochhammer($x, $n);>
-Inputs: C<x>: It must be finite and greater than 0. C<n>: It must be finite and at least 0.
-Result: One number. It has no unit. The value of gamma(x + n) / gamma(x).
+Inputs: C<x>: It must be finite and greater than 0. C<n>: It must be finite and at least 0. Result: One number. It has no unit. The value of gamma(x + n) / gamma(x).
 Errors: C<InvalidInput>: C<x> is not finite or not above 0. C<InvalidInput>: C<n> is not finite or below 0. C<NoValue>: The result is larger than the biggest number of the type.
 
     printf "%.10g\n", pochhammer(3, 4);
@@ -525,8 +502,7 @@ Single precision form of L</pochhammer>. It has the same inputs, limits, result 
 =head2 binomial
 
 Gives the binomial coefficient: the number of ways to choose C<k> items from C<n>. It also works for numbers that are not whole. Call: C<my $result = binomial($n, $k);>
-Inputs: C<n>: It must be finite and greater than -1. C<k>: It must be finite and greater than -1, and n - k must be greater than -1.
-Result: One number. It has no unit. The value of C(n, k).
+Inputs: C<n>: It must be finite and greater than -1. C<k>: It must be finite and greater than -1, and n - k must be greater than -1. Result: One number. It has no unit. The value of C(n, k).
 Errors: C<InvalidInput>: C<n> or C<k> is not finite or is out of range. C<NoValue>: The result is larger than the biggest number of the type.
 
     printf "%.10g\n", binomial(5, 2);
@@ -538,8 +514,7 @@ Single precision form of L</binomial>. It has the same inputs, limits, result me
 =head2 ln_binomial
 
 Gives the natural logarithm of the binomial coefficient. Use it when the coefficient is too big to store. Call: C<my $result = ln_binomial($n, $k);>
-Inputs: C<n>: It must be finite and greater than -1. C<k>: It must be finite and greater than -1, and n - k must be greater than -1.
-Result: One number. It has no unit. The value of ln C(n, k). It is exactly 0 at the ends.
+Inputs: C<n>: It must be finite and greater than -1. C<k>: It must be finite and greater than -1, and n - k must be greater than -1. Result: One number. It has no unit. The value of ln C(n, k). It is exactly 0 at the ends.
 Errors: C<InvalidInput>: C<n> or C<k> is not finite or is out of range. C<NoValue>: The result is not finite.
 
     printf "%.10g\n", ln_binomial(50, 25);
@@ -551,8 +526,7 @@ Single precision form of L</ln_binomial>. It has the same inputs, limits, result
 =head2 ln_pochhammer
 
 Gives the natural logarithm of the rising factorial (x)_n. Use it when (x)_n is too big to store. Call: C<my $result = ln_pochhammer($x, $n);>
-Inputs: C<x>: It must be finite and greater than 0. C<n>: It must be finite and not negative. It need not be whole.
-Result: One number. It has no unit. The value of ln Gamma(x + n) - ln Gamma(x). It is 0 for C<n> = 0.
+Inputs: C<x>: It must be finite and greater than 0. C<n>: It must be finite and not negative. It need not be whole. Result: One number. It has no unit. The value of ln Gamma(x + n) - ln Gamma(x). It is 0 for C<n> = 0.
 Errors: C<InvalidInput>: C<x> or C<n> is not valid. C<NoValue>: The result is not finite.
 
     printf "%.10g\n", ln_pochhammer(3, 4);
@@ -564,8 +538,7 @@ Single precision form of L</ln_pochhammer>. It has the same inputs, limits, resu
 =head2 beta_inc
 
 Gives the chance that a beta-distributed random value is at most C<x>. Use it for rates and fractions, and for the t, F and binomial tests. Call: C<my $result = beta_inc($a, $b, $x);>
-Inputs: C<a>: It must be finite and greater than 0. C<b>: It must be finite and greater than 0. C<x>: It must be finite and from 0 to 1.
-Result: One number. It has no unit. A value from 0 to 1 (the regularized incomplete beta function). It is 0 at C<x = 0> and 1 at C<x = 1>.
+Inputs: C<a>: It must be finite and greater than 0. C<b>: It must be finite and greater than 0. C<x>: It must be finite and from 0 to 1. Result: One number. It has no unit. A value from 0 to 1 (the regularized incomplete beta function). It is 0 at C<x = 0> and 1 at C<x = 1>.
 Errors: C<InvalidInput>: C<a>, C<b> or C<x> is not valid. C<NoConvergence>: The continued fraction does not converge. C<NoValue>: The result is not finite.
 
     printf "%.10g\n", beta_inc(2, 3, 0.4);
@@ -576,9 +549,8 @@ Single precision form of L</beta_inc>. It has the same inputs, limits, result me
 
 =head2 beta_inc_c
 
-Gives the upper tail of the beta distribution: the chance that a beta-distributed value is above C<x>. It keeps small tails exact. Call: C<my $result = beta_inc_c($a, $b, $x);>
-Inputs: C<a>: It must be finite and greater than 0. C<b>: It must be finite and greater than 0. C<x>: It must be finite and from 0 to 1.
-Result: One number. It has no unit. A value from 0 to 1: 1 - beta_inc(a, b, x).
+Gives the upper tail of the beta distribution: the chance that a beta-distributed value is above C<x>. It preserves small tail values. Call: C<my $result = beta_inc_c($a, $b, $x);>
+Inputs: C<a>: It must be finite and greater than 0. C<b>: It must be finite and greater than 0. C<x>: It must be finite and from 0 to 1. Result: One number. It has no unit. A value from 0 to 1: 1 - beta_inc(a, b, x).
 Errors: C<InvalidInput>: C<a>, C<b> or C<x> is not valid. C<NoConvergence>: The continued fraction does not converge. C<NoValue>: The result is not finite.
 
     printf "%.10g\n", beta_inc_c(2, 3, 0.4);
@@ -590,8 +562,7 @@ Single precision form of L</beta_inc_c>. It has the same inputs, limits, result 
 =head2 student_t_cdf
 
 Gives the chance that a Student t random value is at most C<t>. Use it for t-tests. Call: C<my $result = student_t_cdf($df, $t);>
-Inputs: C<df>: It must be finite and greater than 0. C<t>: It must be finite.
-Result: One number. It has no unit. A value from 0 to 1.
+Inputs: C<df>: It must be finite and greater than 0. C<t>: It must be finite. Result: One number. It has no unit. A value from 0 to 1.
 Errors: C<InvalidInput>: C<df> or C<t> is not valid. C<NoConvergence>: The beta function does not converge. C<NoValue>: The result is not finite.
 
     printf "%.10g\n", student_t_cdf(10, 2.228);
@@ -603,8 +574,7 @@ Single precision form of L</student_t_cdf>. It has the same inputs, limits, resu
 =head2 f_cdf
 
 Gives the chance that an F random value is at most C<x>. Use it for F-tests (analysis of variance). Call: C<my $result = f_cdf($d1, $d2, $x);>
-Inputs: C<d1>: It must be finite and greater than 0. C<d2>: It must be finite and greater than 0. C<x>: It must be finite and not negative.
-Result: One number. It has no unit. A value from 0 to 1.
+Inputs: C<d1>: It must be finite and greater than 0. C<d2>: It must be finite and greater than 0. C<x>: It must be finite and not negative. Result: One number. It has no unit. A value from 0 to 1.
 Errors: C<InvalidInput>: C<d1>, C<d2> or C<x> is not valid. C<NoConvergence>: The beta function does not converge. C<NoValue>: The result is not finite.
 
     printf "%.10g\n", f_cdf(3, 10, 3.71);
@@ -615,9 +585,8 @@ Single precision form of L</f_cdf>. It has the same inputs, limits, result meani
 
 =head2 f_sf
 
-Gives the chance that an F random value is above C<x>. It is the p-value of an F-test and it keeps small tails exact. Call: C<my $result = f_sf($d1, $d2, $x);>
-Inputs: C<d1>: It must be finite and greater than 0. C<d2>: It must be finite and greater than 0. C<x>: It must be finite and not negative.
-Result: One number. It has no unit. A value from 0 to 1: 1 - f_cdf(d1, d2, x).
+Gives the chance that an F random value is above C<x>. It is the p-value of an F-test and it preserves small tail values. Call: C<my $result = f_sf($d1, $d2, $x);>
+Inputs: C<d1>: It must be finite and greater than 0. C<d2>: It must be finite and greater than 0. C<x>: It must be finite and not negative. Result: One number. It has no unit. A value from 0 to 1: 1 - f_cdf(d1, d2, x).
 Errors: C<InvalidInput>: C<d1>, C<d2> or C<x> is not valid. C<NoConvergence>: The beta function does not converge. C<NoValue>: The result is not finite.
 
     printf "%.10g\n", f_sf(3, 10, 3.71);
@@ -629,8 +598,7 @@ Single precision form of L</f_sf>. It has the same inputs, limits, result meanin
 =head2 binomial_cdf
 
 Gives the chance of at most C<k> successes in C<n> tries, when each try succeeds with chance C<p>. Call: C<my $result = binomial_cdf($k, $n, $p);>
-Inputs: C<k>: It must be a finite whole number. C<n>: It must be a finite whole number, not negative. C<p>: It must be from 0 to 1.
-Result: One number. It has no unit. A value from 0 to 1. It is 0 below the support and 1 at or above C<n>.
+Inputs: C<k>: It must be a finite whole number. C<n>: It must be a finite whole number, not negative. C<p>: It must be from 0 to 1. Result: One number. It has no unit. A value from 0 to 1. It is 0 below the support and 1 at or above C<n>.
 Errors: C<InvalidInput>: C<k>, C<n> or C<p> is not valid. C<NoConvergence>: The beta function does not converge. C<NoValue>: The result is not finite.
 
     printf "%.10g\n", binomial_cdf(3, 10, 0.5);
@@ -642,8 +610,7 @@ Single precision form of L</binomial_cdf>. It has the same inputs, limits, resul
 =head2 expint_en
 
 Gives the exponential integral E_n(x): the integral from 1 to infinity of exp(-x t) / t^n. It appears in heat flow and radiation transport. Call: C<my $result = expint_en($n, $x);>
-Inputs: C<n>: A whole number from 0 to 1000. C<x>: It must be finite and not negative.
-Result: One number. It has no unit. The value of E_n(x).
+Inputs: C<n>: A whole number from 0 to 1000. C<x>: It must be finite and not negative. Result: One number. It has no unit. The value of E_n(x).
 Errors: C<InvalidInput>: C<n> is more than 1000, or C<x> is not finite or is negative. C<NoValue>: The value has a pole, or the result overflows. C<NoConvergence>: The iteration does not converge.
 
     printf "%.10g\n", expint_en(2, 1.5);
@@ -655,8 +622,7 @@ Single precision form of L</expint_en>. It has the same inputs, limits, result m
 =head2 expint_e1
 
 Gives the exponential integral E_1(x): the integral from C<x> to infinity of exp(-t) / t. Call: C<my $result = expint_e1($x);>
-Inputs: C<x>: It must be finite and not negative.
-Result: One number. It has no unit. The value of E_1(x). It is the same as C<expint_en> with C<n> = 1.
+Inputs: C<x>: It must be finite and not negative. Result: One number. It has no unit. The value of E_1(x). It is the same as C<expint_en> with C<n> = 1.
 Errors: C<InvalidInput>: C<x> is not finite or is negative. C<NoValue>: C<x> is 0 (a pole) or the result overflows. C<NoConvergence>: The iteration does not converge.
 
     printf "%.10g\n", expint_e1(1);
@@ -668,8 +634,7 @@ Single precision form of L</expint_e1>. It has the same inputs, limits, result m
 =head2 gamma_p
 
 Gives the chance that a gamma-distributed random value is at most C<x>. Use it for waiting times and for the chi-squared test. Call: C<my $result = gamma_p($a, $x);>
-Inputs: C<a>: It must be finite and greater than 0. C<x>: It must be finite and at least 0.
-Result: One number. It has no unit. A value from 0 to 1 (the regularized lower incomplete gamma function).
+Inputs: C<a>: It must be finite and greater than 0. C<x>: It must be finite and at least 0. Result: One number. It has no unit. A value from 0 to 1 (the regularized lower incomplete gamma function).
 Errors: C<InvalidInput>: C<a> is not finite or not above 0. C<InvalidInput>: C<x> is not finite or is negative. C<NoConvergence>: A series or fraction does not converge. C<NoValue>: The tail is not finite.
 
     printf "%.10g\n", gamma_p(2, 1.5);
@@ -681,8 +646,7 @@ Single precision form of L</gamma_p>. It has the same inputs, limits, result mea
 =head2 gamma_q
 
 Gives the chance that a gamma-distributed random value is more than C<x>. Use it when you need the small upper tail with full accuracy, for example a p-value. Call: C<my $result = gamma_q($a, $x);>
-Inputs: C<a>: It must be finite and greater than 0. C<x>: It must be finite and at least 0.
-Result: One number. It has no unit. A value from 0 to 1. It is C<1 - gamma_p(a, x)>.
+Inputs: C<a>: It must be finite and greater than 0. C<x>: It must be finite and at least 0. Result: One number. It has no unit. A value from 0 to 1. It is C<1 - gamma_p(a, x)>.
 Errors: C<InvalidInput>: C<a> is not finite or not above 0. C<InvalidInput>: C<x> is not finite or is negative. C<NoConvergence>: A series or fraction does not converge. C<NoValue>: The tail is not finite.
 
     printf "%.10g\n", gamma_q(2, 1.5);
@@ -694,8 +658,7 @@ Single precision form of L</gamma_q>. It has the same inputs, limits, result mea
 =head2 digamma
 
 Gives the rate of change of ln(gamma) at a point. Use it in statistics, for example to fit a gamma or beta distribution. Call: C<my $result = digamma($x);>
-Inputs: C<x>: It must be finite.
-Result: One number. It has no unit. The value of digamma at C<x>.
+Inputs: C<x>: It must be finite. Result: One number. It has no unit. The value of digamma at C<x>.
 Errors: C<InvalidInput>: C<x> is not finite. C<NoValue>: C<x> is 0 or a negative whole number.
 
     printf "%.10g\n", digamma(1);
@@ -707,8 +670,7 @@ Single precision form of L</digamma>. It has the same inputs, limits, result mea
 =head2 trigamma
 
 Gives the rate of change of digamma at a point. Use it when you need the variance of an estimate in a gamma or beta model. Call: C<my $result = trigamma($x);>
-Inputs: C<x>: It must be finite.
-Result: One number. It has no unit. The value of trigamma at C<x>. It is positive for C<x EE<lt>gt> 0>.
+Inputs: C<x>: It must be finite. Result: One number. It has no unit. The value of trigamma at C<x>. It is positive for C<x E<gt> 0>.
 Errors: C<InvalidInput>: C<x> is not finite. C<NoValue>: C<x> is 0 or a negative whole number.
 
     printf "%.10g\n", trigamma(1);
@@ -720,8 +682,7 @@ Single precision form of L</trigamma>. It has the same inputs, limits, result me
 =head2 polygamma
 
 Gives the derivative of digamma of order C<n>. Order 0 is digamma and order 1 is trigamma. Call: C<my $result = polygamma($n, $x);>
-Inputs: C<n>: A whole number from 0 to 64. C<x>: It must be finite. For C<n> above 1 it must be greater than 0.
-Result: One number. It has no unit. The value of the C<n>-th derivative of digamma at C<x>.
+Inputs: C<n>: A whole number from 0 to 64. C<x>: It must be finite. For C<n> above 1 it must be greater than 0. Result: One number. It has no unit. The value of the C<n>-th derivative of digamma at C<x>.
 Errors: C<InvalidInput>: C<n> is more than 64, or C<x> is not valid. C<NoValue>: C<x> is a pole, or the result overflows.
 
     printf "%.10g\n", polygamma(2, 1.5);
@@ -733,8 +694,7 @@ Single precision form of L</polygamma>. It has the same inputs, limits, result m
 =head2 hurwitz_zeta
 
 Gives the Hurwitz zeta function: the sum of (q + k) to the power -s, for k = 0, 1, 2 and so on. Call: C<my $result = hurwitz_zeta($s, $q);>
-Inputs: C<s>: It must be finite and greater than 1. C<q>: It must be finite and greater than 0.
-Result: One number. It has no unit. The value of the sum.
+Inputs: C<s>: It must be finite and greater than 1. C<q>: It must be finite and greater than 0. Result: One number. It has no unit. The value of the sum.
 Errors: C<InvalidInput>: C<s> or C<q> is not valid. C<NoValue>: The result overflows.
 
     printf "%.10g\n", hurwitz_zeta(2, 1.5);
@@ -746,8 +706,7 @@ Single precision form of L</hurwitz_zeta>. It has the same inputs, limits, resul
 =head2 zeta
 
 Gives the Riemann zeta function: the sum of k to the power -s for k = 1, 2, 3 and so on, continued to all real C<s>. Call: C<my $result = zeta($s);>
-Inputs: C<s>: It must be finite and not equal to 1.
-Result: One number. It has no unit. The value of zeta at C<s>.
+Inputs: C<s>: It must be finite and not equal to 1. Result: One number. It has no unit. The value of zeta at C<s>.
 Errors: C<InvalidInput>: C<s> is not finite. C<NoValue>: C<s> is 1 (a pole) or the result overflows.
 
     printf "%.10g\n", zeta(2);
@@ -758,9 +717,8 @@ Single precision form of L</zeta>. It has the same inputs, limits, result meanin
 
 =head2 zetac
 
-Gives zeta(s) - 1. It keeps small values exact for large C<s>. Call: C<my $result = zetac($s);>
-Inputs: C<s>: It must be finite and not equal to 1.
-Result: One number. It has no unit. The value of zeta(s) - 1.
+Gives zeta(s) - 1. It preserves small values for large C<s>. Call: C<my $result = zetac($s);>
+Inputs: C<s>: It must be finite and not equal to 1. Result: One number. It has no unit. The value of zeta(s) - 1.
 Errors: C<InvalidInput>: C<s> is not finite. C<NoValue>: C<s> is 1 (a pole) or the result overflows.
 
     printf "%.10g\n", zetac(2);
@@ -772,8 +730,7 @@ Single precision form of L</zetac>. It has the same inputs, limits, result meani
 =head2 dilog
 
 Gives the dilogarithm Li_2(x): the integral of -ln(1 - t) / t from 0 to C<x>. Call: C<my $result = dilog($x);>
-Inputs: C<x>: It must be finite and not greater than 1.
-Result: One number. It has no unit. The value of Li_2(x).
+Inputs: C<x>: It must be finite and not greater than 1. Result: One number. It has no unit. The value of Li_2(x).
 Errors: C<InvalidInput>: C<x> is not finite or is greater than 1. C<NoValue>: The result overflows.
 
     printf "%.10g\n", dilog(0.5);
@@ -785,8 +742,7 @@ Single precision form of L</dilog>. It has the same inputs, limits, result meani
 =head2 dirichlet_eta
 
 Gives the Dirichlet eta function: the alternating sum of k to the power -s. It equals (1 - 2^(1 - s)) zeta(s). Call: C<my $result = dirichlet_eta($s);>
-Inputs: C<s>: It must be finite.
-Result: One number. It has no unit. The value of eta at C<s>. At C<s> = 1 it is ln(2).
+Inputs: C<s>: It must be finite. Result: One number. It has no unit. The value of eta at C<s>. At C<s> = 1 it is ln(2).
 Errors: C<InvalidInput>: C<s> is not finite. C<NoValue>: The factor or the result overflows.
 
     printf "%.10g\n", dirichlet_eta(2);
