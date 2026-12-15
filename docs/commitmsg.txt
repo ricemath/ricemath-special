@@ -1,6 +1,0 @@
-SPECIAL-ADA-1: cut Ada file count to meet the bloat budget
-
-Fold the generic Results package and its two instances into
-Ricemath_Special. Fold the AUnit suite function into Ricemath_Tests.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

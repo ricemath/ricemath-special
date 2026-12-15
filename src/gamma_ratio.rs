@@ -297,18 +297,20 @@ mod mutant_tests {
     #[test]
     fn threshold_uses_difference_path() {
         let xs = gamma::XS;
-        let mut differs = 0;
+        let mut first = 0;
+        let mut second = 0;
         for i in 0..60 {
             let big = 60.0_f64 + 1.37 * f64::from(i);
             let c1 = (ln_gamma_core(xs) - ln_gamma_core(big)).exp();
             let c2 = (ln_gamma_core(big) - ln_gamma_core(xs)).exp();
             if exp_ln_gamma_ratio(xs, big).to_bits() != c1.to_bits() {
-                differs += 1;
+                first += 1;
             }
             if exp_ln_gamma_ratio(big, xs).to_bits() != c2.to_bits() {
-                differs += 1;
+                second += 1;
             }
         }
-        assert!(differs > 0);
+        assert!(first > 0, "a at the threshold takes the difference path");
+        assert!(second > 0, "b at the threshold takes the difference path");
     }
 }

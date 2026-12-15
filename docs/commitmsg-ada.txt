@@ -1,5 +1,0 @@
-SPECIAL-ADA-1: merge the Ada test package into the runner
-
-This cuts the Ada file count to the bloat budget (6).
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

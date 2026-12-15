@@ -28,7 +28,7 @@ sub read_file {
 }
 
 # Given MANIFEST, when compared with the dist, then both list the same files.
-my @manifest = grep { !/\AMETA[.](?:yml|json)\z/xms }
+my @manifest = grep { !/\A(?:META[.](?:yml|json)|t\/00-dist[.]t[.]tdy)\z/xms }
     keys %{ maniread( File::Spec->catfile( $dist, 'MANIFEST' ) ) };
 my @files;
 find(
@@ -39,6 +39,7 @@ find(
             my $metadata = qr/(?:META[.](?:yml|json)|MYMETA[.].*)/xms;
             my $build    = qr/(?:Makefile|pm_to_blib|blib[\\\/].*)/xms;
             return if $relative =~ /\A(?:$metadata|$build)\z/xms;
+            return if $relative eq 't/00-dist.t.tdy';
             push @files, $relative;
         },
     },
@@ -47,6 +48,32 @@ find(
 is( [ sort @manifest ], [ sort @files ], 'MANIFEST lists every dist file exactly once' );
 for my $entry (@manifest) {
     ok( -f File::Spec->catfile( $dist, $entry ), "MANIFEST entry exists: $entry" );
+}
+
+# Given the repository workflow, when inspected, then CPAN uploads are tag-only.
+my $workflow_path = File::Spec->catfile( $root, '.github', 'workflows', 'cpan.yml' );
+SKIP: {
+    skip( 'repository workflow checks require a repository checkout', 13 )
+        if !-f $workflow_path;
+    my $workflow       = read_file($workflow_path);
+    my @workflow_lines = split /\n/xms, $workflow;
+    my $workflow_has   = sub {
+        my ($pattern) = @_;
+        return scalar grep { scalar( $_ =~ $pattern ) } @workflow_lines;
+    };
+    ok( $workflow_has->(qr/^on:/xms),                   'workflow declares triggers' );
+    ok( $workflow_has->(qr/'v\*'/xms),                  'workflow accepts v tags' );
+    ok( $workflow_has->(qr/'perl-v\*'/xms),             'workflow accepts perl-v tags' );
+    ok( $workflow_has->(qr/^\s+workflow_dispatch:/xms), 'workflow accepts manual dispatch' );
+    ok( $workflow_has->(qr{environment:\s+cpan}xms),    'publish job uses cpan environment' );
+    ok( $workflow_has->(qr{event_name.*push}xms), 'publish job condition requires a push event' );
+    ok( $workflow_has->(qr{fastapi[.]metacpan[.]org}xms),   'workflow checks MetaCPAN' );
+    ok( $workflow_has->(qr{Math-RiceMath-Special-}xms),     'workflow checks the release name' );
+    ok( $workflow_has->(qr{refs/tags}xms),                  'publish requires a tag push' );
+    ok( $workflow_has->(qr{startsWith[(]github[.]ref,}xms), 'publish requires a tag ref' );
+    ok( $workflow_has->(qr{refs/tags/v}xms),                'publish accepts v tags' );
+    ok( $workflow_has->(qr{refs/tags/perl-v}xms),           'publish accepts perl-v tags' );
+    ok( $workflow_has->(qr{cpan-upload}xms),                'workflow uploads with cpan-upload' );
 }
 
 # Given Cargo metadata, when compared, then the Perl version matches the crate.
