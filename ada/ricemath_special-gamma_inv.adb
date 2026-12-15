@@ -13,7 +13,8 @@ is
    package Math is new Ada.Numerics.Generic_Elementary_Functions (F64);
 
    Four : constant F64 := 4.0;
-   function Big (X : F64) return F64 is (X);
+   function Big (X : F64) return F64
+   is (X);
    pragma No_Inline (Big);
    --  Not static, so that Infinity is not folded at compile time.
 
@@ -140,8 +141,7 @@ is
             return Res;
          end if;
          return
-           W.Value
-             (if abs Res.Value < Best_Error then Corrected else Best_X);
+           W.Value (if abs Res.Value < Best_Error then Corrected else Best_X);
       end;
    end Correct;
 
@@ -199,7 +199,13 @@ is
                   if Finite (Step) and then abs Step <= Four * F64'Epsilon then
                      return
                        Correct
-                         (A, X, Step, Log_Target, Lower, Best_X, Best_Error,
+                         (A,
+                          X,
+                          Step,
+                          Log_Target,
+                          Lower,
+                          Best_X,
+                          Best_Error,
                           False);
                   end if;
                   Next := T - Step;
@@ -210,7 +216,13 @@ is
                   if abs (Next - T) <= Four * F64'Epsilon then
                      return
                        Correct
-                         (A, X, Step, Log_Target, Lower, Best_X, Best_Error,
+                         (A,
+                          X,
+                          Step,
+                          Log_Target,
+                          Lower,
+                          Best_X,
+                          Best_Error,
                           True);
                   end if;
                   T := Next;
