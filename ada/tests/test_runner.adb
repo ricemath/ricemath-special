@@ -13,6 +13,7 @@ with Gamma_Tests;
 with Beta_Tests;
 with Incomplete_Gamma_Tests;
 with Gamma_Inv_Tests;
+with Polygamma_Tests;
 with Fixture_Reader;
 with Ada.Strings.Unbounded;
 
