@@ -2083,3 +2083,18 @@ All checks passed!
     Blocking waiting for file lock on package cache
    Compiling pyo3-ffi v0.30.1
    Compiling pyo3 v0.30.1
+   Compiling ricemath-special-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-132040-699e7dcb3f454a7f8baa58e0d38f00e1/demand-0418585b3c874baf97770c5ecfc1622d-20261215-075608/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 13.55s
+........................................................................ [ 43%]
+........................................................................ [ 87%]
+....................                                                     [100%]
+164 passed in 0.37s
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
+0 issues.
+
+== Go: tests with the race detector, benchmarks once
