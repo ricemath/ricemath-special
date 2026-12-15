@@ -46,7 +46,8 @@ is
    --  The prefactor over the fraction and the swap flag.
 
    function Cf_Value (P, Q, Y : Real) return C.R.Result is
-      function Term (J : Positive) return C.Pair is
+      function Term (J : Positive) return C.Pair;
+
       function Term (J : Positive) return C.Pair is
          M       : constant Real := Real (J / 2);
          Twice_M : constant Real := 2.0 * M;
