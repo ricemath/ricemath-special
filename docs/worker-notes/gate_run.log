@@ -1792,3 +1792,244 @@ test digamma_reflection ... ok
 test trigamma_recurrence ... ok
 test values_at_one ... ok
 test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/polygamma_n.rs (target/debug/build/ricemath-special/3db0aacfae94c1aa/out/polygamma_n-3db0aacfae94c1aa)
+
+running 4 tests
+test boundaries_and_error_precedence ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+test identities ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/readme_for_users.rs (target/debug/build/ricemath-special/6e57bd5f70359af2/out/readme_for_users-6e57bd5f70359af2)
+
+running 7 tests
+test first_line_is_the_crate_name ... ok
+test languages_and_description_come_before_install ... ok
+test links_are_absolute_or_inside_the_page ... ok
+test release_notes_and_footer ... ok
+test no_repository_work_text ... ok
+test each_function_has_a_full_section ... ok
+test required_headings_are_in_order ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-special/7898b62d0126ca4b/out/replay_guard-7898b62d0126ca4b)
+
+running 10 tests
+test replay_rejects_a_value_where_there_is_none - should panic ... ok
+test replay_rejects_an_error_where_there_is_a_value - should panic ... ok
+test replay_rejects_a_value_off_by_a_small_factor - should panic ... ok
+test replay_rejects_a_wrong_sign - should panic ... ok
+test replay_rejects_a_wrong_error_name - should panic ... ok
+test replay_rejects_a_missing_input_check - should panic ... ok
+test replay_rejects_the_log_of_gamma - should panic ... ok
+test replay_rejects_an_f32_value_off_by_a_small_factor - should panic ... ok
+test helper_accepts_the_f32_oracle ... ok
+test helper_accepts_the_f64_oracle ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.70s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-special/63ce9739b2ba95ab/out/sverif-63ce9739b2ba95ab)
+
+running 42 tests
+test binomial_invalid_n_names_n ... ok
+test checked_dilog::input_edges ... ok
+test checked_binomial::input_edges ... ok
+test checked_binomial::route_p ... ok
+test checked_dilog::route_p ... ok
+test checked_expint::input_edges ... ok
+test checked_dilog::oracle_rows ... ok
+test binding_replay_inventory ... ok
+test checked_expint::route_p ... ok
+test checked_expint::oracle_rows ... ok
+test checked_normal::route_p ... ok
+test checked_binomial::oracle_rows ... ok
+test checked_zeta::input_edges ... ok
+test checked_normal::oracle_rows ... ok
+test checked_quantile::oracle_rows ... ok
+test checked_quantile::route_p ... ok
+test documentation_and_validation_have_no_unexplained_skips ... ok
+test checked_zeta::oracle_rows ... ok
+test exact_special_values ... ok
+test checked_zeta::route_p ... ok
+test generic_computation_uses_the_callers_type ... ok
+test citation_records_keep_unread_sources_explicit ... ok
+test checked_distributions::routes_o_x_p ... ok
+test identities ... ok
+test checked_binomial::pascal_integer_values ... ok
+test inline_distribution_documentation_examples ... ok
+test inverse_round_trips ... ok
+test domain_errors ... ok
+test go_pure_and_c_have_every_function ... ok
+test readme_states_scope_and_f32_rule ... ok
+test report_has_no_unexplained_api_or_binding_skips ... ok
+test report_has_no_unexplained_numerical_skips ... ok
+test shared_api_and_version ... ok
+test verification_checklist_structure ... ok
+test non_finite_is_invalid_input ... ok
+test wasm_scalar_mapping_inventory ... ok
+test fresh_points_f32 ... ok
+test fresh_points_f64 ... ok
+test adjacent_sweeps_are_fresh ... ok
+test later_points_are_fresh_and_complete ... ok
+test replay_rejects_subtle_factor_mutations_in_both_types ... ok
+test inverse_and_tail_replay_rejects_broken_results ... ok
+
+test result: ok. 42 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.67s
+
+     Running tests/zeta.rs (target/debug/build/ricemath-special/473a5cfd881c925b/out/zeta-473a5cfd881c925b)
+
+running 3 tests
+test input_edges ... ok
+test oracle_rows ... ok
+test route_p ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ricemath_special
+
+running 42 tests
+test src/beta.rs - beta::beta (line 92) ... ok
+test src/beta.rs - beta::ln_beta (line 132) ... ok
+test src/beta_inc_inv.rs - beta_inc_inv::beta_inc_inv (line 62) ... ok
+test src/erf_inv.rs - erf_inv::erf_inv (line 175) ... ok
+test src/erf.rs - erf::erfc (line 134) ... ok
+test src/erf.rs - erf::erf (line 94) ... ok
+test src/erf_inv.rs - erf_inv::erfc_inv (line 225) ... ok
+test src/erf_inv.rs - erf_inv::ln_normal_quantile (line 305) ... ok
+test src/erf_inv.rs - erf_inv::normal_quantile_upper (line 288) ... ok
+test src/erfcx.rs - erfcx::erfi (line 212) ... ok
+test src/erfcx.rs - erfcx::erfcx (line 144) ... ok
+test src/erf_inv.rs - erf_inv::normal_quantile (line 264) ... ok
+test src/erfcx.rs - erfcx::ln_normal_cdf (line 269) ... ok
+test src/erfcx.rs - erfcx::dawson (line 185) ... ok
+test src/erfcx.rs - erfcx::ln_erfc (line 230) ... ok
+test src/gamma.rs - gamma::gamma (line 184) ... ok
+test src/erfcx.rs - erfcx::normal_cdf (line 253) ... ok
+test src/gamma_ratio.rs - gamma_ratio::binomial (line 197) ... ok
+test src/gamma.rs - gamma::gamma_sign (line 262) ... ok
+test src/gamma.rs - gamma::ln_gamma (line 224) ... ok
+test src/gamma_inv.rs - gamma_inv::gamma_q_inv (line 245) ... ok
+test src/gamma_ratio.rs - gamma_ratio::gamma_ratio (line 88) ... ok
+test src/gamma_inv.rs - gamma_inv::gamma_p_inv (line 213) ... ok
+test src/gamma_ratio.rs - gamma_ratio::ln_binomial (line 237) ... ok
+test src/gamma_ratio.rs - gamma_ratio::ln_pochhammer (line 264) ... ok
+test src/incomplete_beta.rs - incomplete_beta::beta_inc_c (line 106) ... ok
+test src/gamma_ratio.rs - gamma_ratio::pochhammer (line 131) ... ok
+test src/incomplete_beta.rs - incomplete_beta::beta_inc (line 68) ... ok
+test src/incomplete_gamma.rs - incomplete_gamma::expint_e1 (line 151) ... ok
+test src/incomplete_gamma.rs - incomplete_gamma::expint_en (line 102) ... ok
+test src/incomplete_gamma.rs - incomplete_gamma::gamma_q (line 299) ... ok
+test src/lib.rs - (line 17) ... ok
+test src/incomplete_gamma.rs - incomplete_gamma::gamma_p (line 260) ... ok
+test src/polygamma.rs - polygamma::digamma (line 69) ... ok
+test src/lib.rs - (line 27) ... ok
+test src/polygamma.rs - polygamma::dilog (line 382) ... ok
+test src/polygamma.rs - polygamma::polygamma (line 197) ... ok
+test src/polygamma.rs - polygamma::dirichlet_eta (line 434) ... ok
+test src/polygamma.rs - polygamma::hurwitz_zeta (line 268) ... ok
+test src/polygamma.rs - polygamma::trigamma (line 132) ... ok
+test src/polygamma.rs - polygamma::zeta (line 322) ... ok
+test src/polygamma.rs - polygamma::zetac (line 360) ... ok
+
+test result: ok. 42 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+all doctests ran in 0.64s; merged doctests compilation took 0.62s
+
+== cargo doc, warnings are errors
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
+   Generated /home/kevin/.cache/skybuild-keeper-runs/run-132040-699e7dcb3f454a7f8baa58e0d38f00e1/demand-0418585b3c874baf97770c5ecfc1622d-20261215-075608/work/target/doc/ricemath_special/index.html and 2 other files
+
+== no_std build for a microcontroller target (thumbv7em-none-eabihf)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.06s
+
+== C library: header is generated
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.01s
+
+== C library: C99 smoke test
+128 checks
+
+== C library: no_std static library for thumbv7em-none-eabihf
+    Finished `release` profile [optimized] target(s) in 0.02s
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build (f64 and f32)
+    Finished `release` profile [optimized] target(s) in 0.04s
+types check: 4 exports, 6 declarations, 50 members match
+wasm replay: 8055 fixture rows with equal bits (f64 4491, f32 3564), 35 wrapper checks
+TAP version 13
+# Subtest: Node quick start: the result example runs on the built package and prints the expected output
+ok 1 - Node quick start: the result example runs on the built package and prints the expected output
+  ---
+  duration_ms: 81.935274
+  type: 'test'
+  ...
+# Subtest: Node quick start: the error example prints the error name and code
+ok 2 - Node quick start: the error example prints the error name and code
+  ---
+  duration_ms: 69.294102
+  type: 'test'
+  ...
+# Subtest: every function example runs and prints the text block after it
+ok 3 - every function example runs and prints the text block after it
+  ---
+  duration_ms: 30.695223
+  type: 'test'
+  ...
+# Subtest: sections are in the order of the row
+ok 4 - sections are in the order of the row
+  ---
+  duration_ms: 1.057779
+  type: 'test'
+  ...
+# Subtest: every link is absolute or a \# link in the page
+ok 5 - every link is absolute or a \# link in the page
+  ---
+  duration_ms: 2.464939
+  type: 'test'
+  ...
+# Subtest: no line names ricemath-special-rust
+ok 6 - no line names ricemath-special-rust
+  ---
+  duration_ms: 1.438872
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 301.17888
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Python: ruff check and ruff format --check (python/)
+warning: `incorrect-blank-line-before-class` (D203) and `blank-line-before-class` (D211) are incompatible. Ignoring `incorrect-blank-line-before-class`.
+warning: `multi-line-summary-first-line` (D212) and `multi-line-summary-second-line` (D213) are incompatible. Ignoring `multi-line-summary-second-line`.
+All checks passed!
+21 files already formatted
+
+== Python: package tests under pytest (ctypes over the C library)
+...............................s.s.................s.................... [ 83%]
+..............                                                           [100%]
+83 passed, 3 skipped in 3.58s
+
+== Python: maturin wheel (pyo3 module and ctypes layer) build, install, import and replay
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features, bindings from pyproject.toml
+📦 Including files matching "pyrmathspecial/_lib/*"
+📦 Built wheel for abi3 Python ≥ 3.11 to /home/kevin/.cache/skybuild-keeper-runs/run-132040-699e7dcb3f454a7f8baa58e0d38f00e1/demand-0418585b3c874baf97770c5ecfc1622d-20261215-075608/work/target/wheels/pyrmathspecial-0.1.1-cp311-abi3-manylinux_2_34_x86_64.whl
