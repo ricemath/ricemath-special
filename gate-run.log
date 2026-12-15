@@ -2042,3 +2042,54 @@ All checks passed!
    Compiling pyo3 v0.30.1
    Compiling ricemath-special-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-130803-01bb99e607f443b5b28d73b6551053ae/demand-6a765ece46b04536b43ea0aab3cbe5c9-20261215-044901/work/python/pyo3)
     Finished `release` profile [optimized] target(s) in 14.40s
+........................................................................ [ 43%]
+........................................................................ [ 87%]
+....................                                                     [100%]
+164 passed in 0.43s
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
+0 issues.
+
+== Go: tests with the race detector, benchmarks once
+ok  	ricemath.com/special	3.086s
+ok  	ricemath.com/special/cgo	1.901s
+?   	ricemath.com/special/internal/fixture	[no test files]
+PASS
+ok  	ricemath.com/special	0.008s
+goos: linux
+goarch: amd64
+pkg: ricemath.com/special/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkErfGo-88         	       1	      6938 ns/op
+BenchmarkErfCgo-88        	       1	     28769 ns/op
+BenchmarkDigammaGo-88     	       1	      5177 ns/op
+BenchmarkDigammaCgo-88    	       1	     23537 ns/op
+PASS
+ok  	ricemath.com/special/cgo	0.032s
+?   	ricemath.com/special/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Go: the module alone (a copy of go/ outside the repository)
+ok  	ricemath.com/special	0.339s
+?   	ricemath.com/special/cgo	[no test files]
+?   	ricemath.com/special/internal/fixture	[no test files]
+
+== Ada: build with warnings as errors (ada/)
+
+== Ada: gnatformat --check
+
+== Ada: gnatcheck
+Units remaining: 8     Units remaining: 7     Units remaining: 6     Units remaining: 5     Units remaining: 4     Units remaining: 3     Units remaining: 2     Units remaining: 1     
+== Ada: gnatprove level 2 (silver) on the SPARK units
+Phase 1 of 3: generation of data representation information ...
+Phase 2 of 3: generation of Global contracts ...
+Phase 3 of 3: flow analysis and proof ...
+Success: all checks proved (30 checks).
+Summary logged in /home/kevin/.cache/skybuild-keeper-runs/run-130803-01bb99e607f443b5b28d73b6551053ae/demand-6a765ece46b04536b43ea0aab3cbe5c9-20261215-044901/work/target/ada/obj/gnatprove/gnatprove.out
+
+== Ada: AUnit tests for Float and Long_Float
