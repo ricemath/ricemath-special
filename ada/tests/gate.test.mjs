@@ -32,13 +32,10 @@ exit ${tool === failing || (tool === 'gprls' && !aunit) ? 1 : 0}
   }
 }
 
-test('missing Ada tools skip each step and succeed', () => {
+test('a missing Ada tool fails the gate and nothing prints SKIPPED', () => {
   const result = run();
-  assert.equal(result.status, 0, result.stderr);
-  assert.equal((result.stdout.match(/SKIPPED: gprbuild/g) ?? []).length, 2);
-  for (const tool of ['gnatformat', 'gnatcheck', 'gnatprove']) {
-    assert.equal((result.stdout.match(new RegExp(`SKIPPED: ${tool}`, 'g')) ?? []).length, 1);
-  }
+  assert.notEqual(result.status, 0);
+  assert.doesNotMatch(result.stdout, /SKIPPED/);
 });
 
 test('available Ada tools run the Float and Long_Float harness', () => {
@@ -48,10 +45,11 @@ test('available Ada tools run the Float and Long_Float harness', () => {
   assert.match(result.stdout, /AUNIT-PASS/);
 });
 
-test('missing AUnit skips only its harness', () => {
+test('missing AUnit fails the gate', () => {
   const result = run({ available: tools, aunit: false });
-  assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /SKIPPED: aunit/);
+  assert.equal(result.status, 1, result.stderr);
+  assert.match(result.stderr, /aunit/);
+  assert.doesNotMatch(result.stdout, /SKIPPED/);
   assert.doesNotMatch(result.stdout, /AUNIT-PASS/);
 });
 
