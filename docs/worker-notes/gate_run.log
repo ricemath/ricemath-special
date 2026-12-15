@@ -2135,3 +2135,136 @@ perl/t/lib/Replay.pm pod syntax OK.
 == Perl: perlcritic severity 3 with perl/.perlcriticrc
 
 == Perl: perltidy -st shows no change
+
+== Perl: tests under prove
+    Finished `release` profile [optimized] target(s) in 0.01s
+perl/t/00-dist.t .... ok
+perl/t/01-smoke.t ... ok
+perl/t/02-part2.t ... ok
+perl/t/03-part3.t ... ok
+perl/t/10-replay.t .. ok
+perl/t/20-docs.t .... ok
+perl/t/21-dist.t .... ok
+perl/t/22-pod.t ..... ok
+All tests successful.
+Files=8, Tests=1009,  4 wallclock secs ( 0.15 usr  0.03 sys +  2.84 cusr  0.64 csys =  3.66 CPU)
+Result: PASS
+
+== Perl: standalone CPAN tarball outside the repository
+Checking if your kit is complete...
+Looks good
+Generating a Unix-style Makefile
+Writing Makefile for Math::RiceMath::Special
+Writing MYMETA.yml and MYMETA.json
+"/usr/bin/perl" "-MExtUtils::Manifest=fullcheck" -e fullcheck
+rm -rf Math-RiceMath-Special-v0.1.1
+"/usr/bin/perl" "-MExtUtils::Manifest=manicopy,maniread" \
+	-e "manicopy(maniread(),'Math-RiceMath-Special-v0.1.1', 'best');"
+mkdir Math-RiceMath-Special-v0.1.1
+mkdir Math-RiceMath-Special-v0.1.1/examples
+mkdir Math-RiceMath-Special-v0.1.1/lib
+mkdir Math-RiceMath-Special-v0.1.1/lib/Math
+mkdir Math-RiceMath-Special-v0.1.1/lib/Math/RiceMath
+mkdir Math-RiceMath-Special-v0.1.1/lib/Math/RiceMath/Special
+mkdir Math-RiceMath-Special-v0.1.1/t
+mkdir Math-RiceMath-Special-v0.1.1/t/lib
+Generating META.yml
+Generating META.json
+tar cvf Math-RiceMath-Special-v0.1.1.tar Math-RiceMath-Special-v0.1.1
+Math-RiceMath-Special-v0.1.1/
+Math-RiceMath-Special-v0.1.1/META.json
+Math-RiceMath-Special-v0.1.1/META.yml
+Math-RiceMath-Special-v0.1.1/README.md
+Math-RiceMath-Special-v0.1.1/LICENSE
+Math-RiceMath-Special-v0.1.1/Makefile.PL
+Math-RiceMath-Special-v0.1.1/MANIFEST
+Math-RiceMath-Special-v0.1.1/t/
+Math-RiceMath-Special-v0.1.1/t/00-dist.t
+Math-RiceMath-Special-v0.1.1/t/10-replay.t
+Math-RiceMath-Special-v0.1.1/t/21-dist.t
+Math-RiceMath-Special-v0.1.1/t/lib/
+Math-RiceMath-Special-v0.1.1/t/lib/Replay.pm
+Math-RiceMath-Special-v0.1.1/t/03-part3.t
+Math-RiceMath-Special-v0.1.1/t/20-docs.t
+Math-RiceMath-Special-v0.1.1/t/01-smoke.t
+Math-RiceMath-Special-v0.1.1/t/02-part2.t
+Math-RiceMath-Special-v0.1.1/t/22-pod.t
+Math-RiceMath-Special-v0.1.1/.perlcriticrc
+Math-RiceMath-Special-v0.1.1/.perltidyrc
+Math-RiceMath-Special-v0.1.1/Changes
+Math-RiceMath-Special-v0.1.1/lib/
+Math-RiceMath-Special-v0.1.1/lib/Math/
+Math-RiceMath-Special-v0.1.1/lib/Math/RiceMath/
+Math-RiceMath-Special-v0.1.1/lib/Math/RiceMath/Special.pm
+Math-RiceMath-Special-v0.1.1/lib/Math/RiceMath/Special/
+Math-RiceMath-Special-v0.1.1/lib/Math/RiceMath/Special/FFI.pm
+Math-RiceMath-Special-v0.1.1/lib/Math/RiceMath/Special/Error.pm
+Math-RiceMath-Special-v0.1.1/examples/
+Math-RiceMath-Special-v0.1.1/examples/example.pl
+rm -rf Math-RiceMath-Special-v0.1.1
+gzip --best Math-RiceMath-Special-v0.1.1.tar
+Created Math-RiceMath-Special-v0.1.1.tar.gz
+Checking if your kit is complete...
+Looks good
+Generating a Unix-style Makefile
+Writing Makefile for Math::RiceMath::Special
+Writing MYMETA.yml and MYMETA.json
+cp lib/Math/RiceMath/Special.pm blib/lib/Math/RiceMath/Special.pm
+cp lib/Math/RiceMath/Special/FFI.pm blib/lib/Math/RiceMath/Special/FFI.pm
+cp lib/Math/RiceMath/Special/Error.pm blib/lib/Math/RiceMath/Special/Error.pm
+PERL_DL_NONLAZY=1 "/usr/bin/perl" "-MExtUtils::Command::MM" "-MTest::Harness" "-e" "undef *Test::Harness::Switches; test_harness(0, 'blib/lib', 'blib/arch')" t/*.t
+t/00-dist.t .... ok
+t/01-smoke.t ... ok
+t/02-part2.t ... ok
+t/03-part3.t ... ok
+t/10-replay.t .. skipped: repository checkout and RICEMATH_SPECIAL_RESULTS required
+t/20-docs.t .... skipped: repository checkout required
+t/21-dist.t .... skipped: repository checkout required
+t/22-pod.t ..... ok
+All tests successful.
+Files=8, Tests=876,  2 wallclock secs ( 0.14 usr  0.02 sys +  1.59 cusr  0.23 csys =  1.98 CPU)
+Result: PASS
+
+== MATLAB: generated files match the C header
+
+== MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)
+MISS_HIT Style Summary: 9 file(s) analysed, everything seems fine; 45 file(s) excluded from analysis
+MISS_HIT Lint Summary: 9 file(s) analysed, everything seems fine; 45 file(s) excluded from analysis
+MISS_HIT Metric Summary: 9 file(s) analysed, everything seems fine; 45 file(s) excluded from analysis
+
+== MATLAB: MEX gateway C lint
+2020 warnings generated.
+
+== MATLAB: mkoctfile --mex build and Octave tests
+    Finished `release` profile [optimized] target(s) in 0.01s
+warning: colon arguments should be scalars
+warning: called from
+    __test__ at line 10 column 2
+    test at line 685 column 11
+    run_tests at line 17 column 10
+
+warning: colon arguments should be scalars
+warning: called from
+    __test__ at line 11 column 2
+    test at line 685 column 11
+    run_tests at line 17 column 10
+
+warning: colon arguments should be scalars
+warning: called from
+    __test__ at line 11 column 2
+    test at line 685 column 11
+    run_tests at line 17 column 10
+
+warning: doc_cache_create: unusable help text found in file 'ricemath_special_mex'
+warning: called from
+    doc_cache_create>handle_function at line 98 column 5
+    doc_cache_create>create_cache at line 118 column 6
+    gen_doc_cache_in_dir>@<anonymous> at line 150 column 20
+    doc_cache_create>gen_doc_cache_in_dir at line 151 column 3
+    doc_cache_create at line 62 column 6
+    install>generate_lookfor_cache at line 846 column 5
+    install at line 241 column 7
+    pkg at line 692 column 9
+    test_pkg>install_package at line 60 column 5
+    test_pkg at line 5 column 9
+
