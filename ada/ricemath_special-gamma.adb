@@ -26,9 +26,7 @@ is
       -0.029_550_653_594_771_242];
 
    Ln_Gamma_1p_Series : constant Coefficients :=
-     [0.0,
-      0.0,
-      0.822_467_033_424_113_2,
+     [0.822_467_033_424_113_2,
       -0.400_685_634_386_531_43,
       0.270_580_808_427_784_54,
       -0.207_385_551_028_673_98,
@@ -57,7 +55,17 @@ is
       0.035_714_285_847_333_355,
       -0.034_482_758_684_919_304,
       0.033_333_333_364_377_58];
-   --  Entries 1 and 2 are not used: the series starts at a**2 (index 3).
+   --  Entry k is the coefficient of a**(k+1).
+
+   function Infinity return Real;
+   --  Positive infinity, made at run time.
+
+   function Infinity return Real is
+      Big : Real := Real'Last;
+   begin
+      Big := Big * 2.0;
+      return Big;
+   end Infinity;
 
    function Value (Y : Real) return R.Result is
    begin
@@ -158,7 +166,7 @@ is
       Limit : constant Real := Gamma_Limit;
    begin
       if X >= Limit then
-         return Real'Machine_Overflows'Image'Length * 0.0 + Real'Last * 2.0;
+         return Infinity;
       end if;
       if X >= XS then
          return Stirling_Gamma (X);
