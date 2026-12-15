@@ -10,9 +10,8 @@ package body Ricemath_Special.Erfcx with SPARK_Mode => Off is
    function Finite (X : Real) return Boolean is (abs X <= Real'Last);
    function Bad_X return R.Result is
      (R.Fail (Invalid_Input_Error ("x", "must be finite")));
-   function Overflow return R.Result is
-     (R.Fail (No_Value_Error
-       ("the result is not a finite value of the type")));
+   Msg : constant String := "the result is not a finite value of the type";
+   function Overflow return R.Result is (R.Fail (No_Value_Error (Msg)));
    function Value (Y : Real) return R.Result is
      (if Finite (Y) then R.Success (Y) else Overflow);
 
