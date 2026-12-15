@@ -17,3 +17,4 @@ The rerun passed Rust, C, WebAssembly and installed-wheel tests again; it is reb
 The cache adjustment resolved the environment failure: Go staticcheck and golangci-lint passed with zero issues; race-detector tests and benchmarks are next.
 Go race-detector tests and benchmarks passed; the gate is checking the platform cross builds next.
 Go cross builds passed. The rerun then stopped at the existing standalone-module gate step because git archive produced no usable tar archive; checking the launcher restriction before final reporting.
+Final: workflow and tests are complete; all 69 focused tests pass and git diff --check is clean. Full gate remains blocked at the standalone Go check: git archive exits zero but emits an archive with a bad header checksum (also rejected by Python tarfile). No out-of-scope gate change was made and nothing was published.
