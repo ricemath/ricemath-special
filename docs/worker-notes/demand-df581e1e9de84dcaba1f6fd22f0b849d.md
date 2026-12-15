@@ -10,3 +10,4 @@ The standalone Ada gate completed successfully; AUnit is also unavailable and wa
 00:46 UTC: Continued full-gate verification; no source failure has been reproduced yet.
 00:47 UTC: Continued full-gate verification; no source failure has been reproduced yet.
 The full gate stopped at Go staticcheck because its default cache is read-only in this sandbox. Rust, C, WebAssembly, Python, and Go build/format checks passed. I will rerun with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE directed under target/; no gate or source edit is needed for this environment issue.
+- 2026-12-15T00:48:16Z launcher: no commit for 60 s; 463 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-df581e1e9de84dcaba1f6fd22f0b849d.md, perl/t/00-dist.t.
