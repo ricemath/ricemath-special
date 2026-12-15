@@ -34,7 +34,8 @@ procedure Incomplete_Gamma_Tests with SPARK_Mode => Off is
                "error kind and input name");
          end if;
          return
-           (Ok => Got.Ok, Value => (if Got.Ok then Long_Float (Got.Value) else 0.0));
+           (Ok    => Got.Ok,
+            Value => (if Got.Ok then Long_Float (Got.Value) else 0.0));
       end Outcome;
 
       function P (A : Fixture_Reader.Args) return Fixture_Reader.Outcome
@@ -56,7 +57,7 @@ procedure Incomplete_Gamma_Tests with SPARK_Mode => Off is
    begin
       --  Given the fixture rows of gamma_p and gamma_q, when replayed, then
       --  every value is within k * eps * scale and every error row has its
-      --  error kind and input name. Scenario: Run in incomplete_gamma_tests.adb.
+      --  error kind and input name. Scenario: Run, incomplete_gamma_tests.
       Check (Data.Ok, "fixture read");
       Replay ("gamma_p", P'Unrestricted_Access);
       Replay ("gamma_q", Q'Unrestricted_Access);
@@ -68,8 +69,10 @@ procedure Incomplete_Gamma_Tests with SPARK_Mode => Off is
             declare
                T : constant Ig.Tails := Ig.Gamma_Pq (A, X);
             begin
-               Check (T.Ok and then abs (T.P + T.Q - 1.0) <= 32.0 * Real'Epsilon,
-                      "tails sum to one");
+               Check
+                 (T.Ok
+                  and then abs (T.P + T.Q - 1.0) <= 32.0 * Real'Epsilon,
+                  "tails sum to one");
             end;
          end loop;
       end loop;
