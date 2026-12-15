@@ -10,20 +10,28 @@ package body Ricemath_Special.Erfcx with SPARK_Mode => Off is
    Factor  : constant Real := Real (C64);
    Msg     : constant String := "the result is not a finite value of the type";
 
+   function Finite (X : Real) return Boolean;
+
    function Finite (X : Real) return Boolean is
    begin
       return abs X <= Real'Last;
    end Finite;
+
+   function Bad_X return R.Result;
 
    function Bad_X return R.Result is
    begin
       return R.Fail (Invalid_Input_Error ("x", "must be finite"));
    end Bad_X;
 
+   function Overflow return R.Result;
+
    function Overflow return R.Result is
    begin
       return R.Fail (No_Value_Error (Msg));
    end Overflow;
+
+   function Value (Y : Real) return R.Result;
 
    function Value (Y : Real) return R.Result is
    begin
