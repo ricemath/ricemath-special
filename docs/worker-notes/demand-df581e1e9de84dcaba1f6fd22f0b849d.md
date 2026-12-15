@@ -15,3 +15,4 @@ The full gate stopped at Go staticcheck because its default cache is read-only i
 00:49 UTC: Continued full-gate rerun with writable caches; inspecting live test output for the reported failure.
 00:49 UTC: Continued full-gate rerun with writable caches; inspecting live test output for the reported failure.
 00:50 UTC: Continued full-gate rerun with writable caches; inspecting live test output for the reported failure.
+00:51 UTC: Continued full-gate rerun with writable caches; inspecting live test output for the reported failure.
