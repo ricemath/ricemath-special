@@ -16,3 +16,4 @@ The full gate rerun is progressing with the writable target cache; workflow chec
 The rerun passed Rust, C, WebAssembly and installed-wheel tests again; it is rebuilding the Python native module before Go validation.
 The cache adjustment resolved the environment failure: Go staticcheck and golangci-lint passed with zero issues; race-detector tests and benchmarks are next.
 Go race-detector tests and benchmarks passed; the gate is checking the platform cross builds next.
+Go cross builds passed. The rerun then stopped at the existing standalone-module gate step because git archive produced no usable tar archive; checking the launcher restriction before final reporting.
