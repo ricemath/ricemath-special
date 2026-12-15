@@ -46,8 +46,7 @@ is
          return G.Bad_Positive ("x");
       elsif not (abs N <= Real'Last and then N >= 0.0) then
          return
-           R.Fail
-             (Invalid_Input_Error ("n", "must be finite and at least 0"));
+           R.Fail (Invalid_Input_Error ("n", "must be finite and at least 0"));
       end if;
       return R.Success (0.0);
    end Check_Pochhammer;

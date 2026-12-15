@@ -136,7 +136,10 @@ is
       H : constant Real := Math."**" (X, (X - 0.5) * 0.5);
    begin
       return
-        H * Math.Exp (-X) * H * Real (Sqrt_2pi)
+        H
+        * Math.Exp (-X)
+        * H
+        * Real (Sqrt_2pi)
         * Math.Exp (Stirling_Series (X));
    end Stirling_Gamma;
 
@@ -151,8 +154,7 @@ is
    function Ln_Gamma_1p (A : Real) return Real is
    begin
       if abs A <= 0.25 then
-         return
-           A * (-Real (Euler_Gamma) + A * Poly (Ln_Gamma_1p_Series, A));
+         return A * (-Real (Euler_Gamma) + A * Poly (Ln_Gamma_1p_Series, A));
       end if;
       return Ln_Gamma_Core (1.0 + A);
    end Ln_Gamma_1p;
@@ -161,8 +163,11 @@ is
       W : constant Real := Y + N;
    begin
       return
-        (Y - 0.5) * Ln_1p (N / Y) + N * (Math.Log (W) - 1.0)
-        + Stirling_Series (W) - Stirling_Series (Y);
+        (Y - 0.5)
+        * Ln_1p (N / Y)
+        + N * (Math.Log (W) - 1.0)
+        + Stirling_Series (W)
+        - Stirling_Series (Y);
    end Ln_Gamma_Difference;
 
    function Gamma_Core (X : Real) return Real is
@@ -206,7 +211,10 @@ is
             Lx : constant Real := Math.Log (X);
          begin
             return
-              X * (Lx - 1.0) - 0.5 * Lx + Real (Ln_Sqrt_2pi)
+              X
+              * (Lx - 1.0)
+              - 0.5 * Lx
+              + Real (Ln_Sqrt_2pi)
               + Stirling_Series (X);
          end;
       end if;
