@@ -1,4 +1,4 @@
-//! Boundary tests for polygamma, gamma_ratio and incomplete gamma inputs.
+//! Boundary tests for polygamma, `gamma_ratio` and incomplete gamma inputs.
 
 use ricemath_special::polygamma::polygamma;
 use ricemath_special::{digamma, gamma_p, gamma_q, gamma_ratio, trigamma};
