@@ -2080,3 +2080,58 @@ ok  	ricemath.com/special	0.300s
 ?   	ricemath.com/special/internal/fixture	[no test files]
 
 == Ada: build with warnings as errors (ada/)
+
+== Ada: gnatformat --check
+
+== Ada: gnatcheck
+Units remaining: 14     Units remaining: 13     Units remaining: 12     Units remaining: 11     Units remaining: 10     Units remaining: 9     Units remaining: 8     Units remaining: 7     Units remaining: 6     Units remaining: 5     Units remaining: 4     Units remaining: 3     Units remaining: 2     Units remaining: 1     
+== Ada: gnatprove level 2 (silver) on the SPARK units
+Phase 1 of 3: generation of data representation information ...
+Phase 2 of 3: generation of Global contracts ...
+Phase 3 of 3: flow analysis and proof ...
+Success: all checks proved (30 checks).
+Summary logged in /home/kevin/.cache/skybuild-keeper-runs/run-132040-699e7dcb3f454a7f8baa58e0d38f00e1/demand-0418585b3c874baf97770c5ecfc1622d-20261215-075608/work/target/ada/obj/gnatprove/gnatprove.out
+
+== Ada: AUnit tests for Float and Long_Float
+
+OK Ricemath_Special : gamma, beta, gamma_ratio
+OK Ricemath_Special : scaled error functions
+OK Ricemath_Special : erf and erfc replay
+OK Ricemath_Special : erf Rust tests
+OK Ricemath_Special : Version equals Cargo.toml
+OK Ricemath_Special : error texts equal Rust
+OK Ricemath_Special : Float result
+OK Ricemath_Special : Long_Float result
+OK Ricemath_Special : row counts equal Go
+OK Ricemath_Special : bad row names the line
+OK Ricemath_Special : number fields
+OK Ricemath_Special : replay rejects wrong results
+
+Total Tests Run:   12
+Successful Tests:  12
+Failed Assertions: 0
+Unexpected Errors: 0
+
+== Perl: perl -c and podchecker (perl/)
+perl/Makefile.PL syntax OK
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/Special/Error.pm syntax OK
+perl/lib/Math/RiceMath/Special/FFI.pm syntax OK
+perl/lib/Math/RiceMath/Special.pm syntax OK
+perl/t/21-dist.t syntax OK
+perl/t/01-smoke.t syntax OK
+perl/t/lib/Replay.pm syntax OK
+perl/t/10-replay.t syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/22-pod.t syntax OK
+perl/t/02-part2.t syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/03-part3.t syntax OK
+perl/lib/Math/RiceMath/Special/Error.pm pod syntax OK.
+perl/lib/Math/RiceMath/Special/FFI.pm pod syntax OK.
+perl/lib/Math/RiceMath/Special.pm pod syntax OK.
+perl/t/lib/Replay.pm pod syntax OK.
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+
+== Perl: perltidy -st shows no change
