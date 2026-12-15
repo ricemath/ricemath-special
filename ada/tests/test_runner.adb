@@ -364,8 +364,16 @@ is
       Gamma_Inv_Tests;
    end Check_Gamma_Inv;
 
+   procedure Check_Polygamma (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Polygamma_Tests;
+   end Check_Polygamma;
+
    overriding procedure Register_Tests (T : in out Test) is
    begin
+      Register_Routine
+        (T, Check_Polygamma'Unrestricted_Access, "polygamma and zeta");
       Register_Routine
         (T, Check_Gamma_Inv'Unrestricted_Access, "incomplete gamma inverses");
       Register_Routine
