@@ -407,7 +407,7 @@ gprbuild -j2 -P ada/ricemath_special.gpr -q
 step "Ada: gnatformat --check"
 gnatformat --check -P ada/ricemath_special.gpr
 step "Ada: gnatcheck"
-gnatcheck -P ada/ricemath_special.gpr -rules -from=ada/gnatcheck.rules
+gnatcheck -P ada/ricemath_special.gpr -rules -from="$PWD/ada/gnatcheck.rules"
 step "Ada: gnatprove level 2 (silver) on the SPARK units"
 gnatprove -P ada/ricemath_special.gpr --level=2 --report=fail -j2
 step "Ada: AUnit tests for Float and Long_Float"
