@@ -4,7 +4,18 @@ package body Ricemath_Special.Gamma_Ratio
   with SPARK_Mode => Off
 is
 
+   use type Real;
+
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
+
+   function Exp_Ln_Gamma_Ratio (A, B : Real) return Real;
+   --  Gamma(a) / Gamma(b) through logarithms.
+
+   function Check_Pochhammer (X, N : Real) return R.Result;
+   --  A success when x > 0 and n >= 0, both finite.
+
+   function Check_Binomial (N, K : Real) return R.Result;
+   --  A success inside the domain n > -1, k > -1, n - k > -1.
 
    function Exp_Ln_Gamma_Ratio (A, B : Real) return Real is
    begin

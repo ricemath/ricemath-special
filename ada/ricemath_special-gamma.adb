@@ -129,6 +129,9 @@ is
    function Stirling_Series (X : Real) return Real
    is (Poly (Stirling, 1.0 / (X * X)) / X);
 
+   function Stirling_Gamma (X : Real) return Real;
+   --  Gamma(x) for x >= XS, in parts that stay in range.
+
    function Stirling_Gamma (X : Real) return Real is
       H : constant Real := Math."**" (X, (X - 0.5) * 0.5);
    begin
@@ -254,7 +257,8 @@ is
       elsif Is_Pole (X) then
          return Pole;
       end if;
-      return R.Success (if X > 0.0 or else Sin_Pi (X) > 0.0 then 1.0 else -1.0);
+      return
+        R.Success (if X > 0.0 or else Sin_Pi (X) > 0.0 then 1.0 else -1.0);
    end Gamma_Sign;
 
 end Ricemath_Special.Gamma;
