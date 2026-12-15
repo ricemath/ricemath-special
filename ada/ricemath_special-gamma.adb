@@ -151,8 +151,8 @@ is
       return Natural (Real'Ceiling (XS - X));
    end Shift;
 
-   function Ln_Gamma_1p_Small (A : Real) return Real is
-     (A * (-Real (Euler_Gamma) + A * Poly (Ln_Gamma_1p_Series, A)));
+   function Ln_Gamma_1p_Small (A : Real) return Real
+   is (A * (-Real (Euler_Gamma) + A * Poly (Ln_Gamma_1p_Series, A)));
 
    function Gamma_Pos (X : Real) return Real;
    function Ln_Gamma_Pos (X : Real) return Real;
@@ -247,8 +247,7 @@ is
       if X > 0.0 then
          return Ln_Gamma_Pos (X);
       end if;
-      return
-        Real (Ln_Pi) - Math.Log (abs Sin_Pi (X)) - Ln_Gamma_Pos (1.0 - X);
+      return Real (Ln_Pi) - Math.Log (abs Sin_Pi (X)) - Ln_Gamma_Pos (1.0 - X);
    end Ln_Gamma_Core;
 
    function Bad_X return R.Result
