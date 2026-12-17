@@ -136,13 +136,19 @@ package body Fixture_Reader is
                Count : Natural := 0;
             begin
                for C in 1 .. 3 loop
+                  --  Struve tables name only a1. A missing column is absent.
                   declare
-                     Field : constant String :=
-                       To_String (Row (Col (T, "a" & Image (C))));
+                     Index : constant Natural := Col (T, "a" & Image (C));
                   begin
-                     if not Is_Absent (Field) then
-                        Count := Count + 1;
-                        Given (Count) := Num (Field);
+                     if Index > 0 then
+                        declare
+                           Field : constant String := To_String (Row (Index));
+                        begin
+                           if not Is_Absent (Field) then
+                              Count := Count + 1;
+                              Given (Count) := Num (Field);
+                           end if;
+                        end;
                      end if;
                   end;
                end loop;
