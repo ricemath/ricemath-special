@@ -137,10 +137,10 @@ exit 73
     }
     assert.doesNotMatch(gate, /\bhave(?:_go)?\b|xll_ready|if .*command -v|if .*rustup target/);
   });
-  test('release CI sets up and tests prerequisites before running the plain gate', () => {
+  test('release CI calls the shared platform test workflow at a full commit id', () => {
     const workflow = readFileSync(join(here, 'release-ci.yml'), 'utf8');
-    const gateJob = workflow.slice(workflow.indexOf('  gate:'), workflow.indexOf('  native:'));
-    assert.match(gateJob, /run: bash \.github\/workflows\/gate-setup\.sh[\s\S]*run: node --test \.github\/workflows\/gate-prerequisites\.mjs[\s\S]*run: nice -n 10 tools\/gate\.sh\n/);
+    assert.match(workflow, /tags: \['v\*'\]\n  workflow_dispatch:\n/);
+    assert.match(workflow, /uses: ricemath\/ricemath-beams\/\.github\/workflows\/platform-tests\.yml@[0-9a-f]{40}\b/);
     assert.equal(checkWorkflows(here), 0);
   });
   test('push and pull request CI runs the configured gate', () => {
