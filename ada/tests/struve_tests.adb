@@ -27,8 +27,7 @@ procedure Struve_Tests with SPARK_Mode => Off is
          R : constant S.R.Result := F (Real (A (A'First)));
       begin
          return
-           (Ok    => R.Ok,
-            Value => (if R.Ok then Long_Float (R.Value) else 0.0));
+           (Ok => R.Ok, Value => (if R.Ok then Long_Float (R.Value) else 0.0));
       end Adapt;
 
       function H0 is new Adapt (S.Struve_H0);
@@ -42,7 +41,8 @@ procedure Struve_Tests with SPARK_Mode => Off is
          AUnit.Assertions.Assert (R.Rows > 0, Name & " rows found");
          AUnit.Assertions.Assert
            (R.Failures = 0,
-            Name & " replay: "
+            Name
+            & " replay: "
             & Ada.Strings.Unbounded.To_String (R.First_Failure));
       end One;
    begin
@@ -57,8 +57,8 @@ procedure Struve_Tests with SPARK_Mode => Off is
    procedure Run32 is new Run (Float, S32);
 
 begin
-   Run64 ("tests/data/struve/struve.tsv", 2.0 ** (-52));
-   Run32 ("tests/data/struve/struve_f32.tsv", 2.0 ** (-23));
+   Run64 ("tests/data/struve/struve.tsv", 2.0**(-52));
+   Run32 ("tests/data/struve/struve_f32.tsv", 2.0**(-23));
    --  Given an argument past the range, when evaluated, then it fails.
    AUnit.Assertions.Assert (not S64.Struve_L0 (800.0).Ok, "L0 overflow");
    AUnit.Assertions.Assert (not S32.Struve_L1 (200.0).Ok, "L1 f32 overflow");
