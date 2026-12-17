@@ -909,6 +909,74 @@
         "type": "number",
         "dimensionality": "scalar"
       }
+    },
+    {
+      "id": "STRUVE_H0",
+      "name": "STRUVE_H0",
+      "description": "Computes the Struve function H0, an odd function of x.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite coordinate.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "STRUVE_H1",
+      "name": "STRUVE_H1",
+      "description": "Computes the Struve function H1, an even function of x.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite coordinate.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "STRUVE_L0",
+      "name": "STRUVE_L0",
+      "description": "Computes the modified Struve function L0, an odd function of x.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite coordinate.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "STRUVE_L1",
+      "name": "STRUVE_L1",
+      "description": "Computes the modified Struve function L1, an even function of x.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite coordinate.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
     }
   ]
 }

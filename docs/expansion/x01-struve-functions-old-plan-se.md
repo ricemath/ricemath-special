@@ -35,3 +35,10 @@ binding in those languages.
 `capi/` exports `rm_special_struve_h0`, `_h1`, `_l0`, `_l1` and their `_f32` forms. `wasm/` exports function
 numbers 44 to 47 (`struve_h0`, `struve_h1`, `struve_l0`, `struve_l1`) and the JavaScript members `struveH0`,
 `struveH1`, `struveL0`, `struveL1`. Rust tests in both crates compare results bit for bit with the core.
+
+## MATLAB/Octave and Excel
+
+The four functions are `ricemath.special.struve_*` in MATLAB/Octave and `SPECIAL.STRUVE_*` in the Office.js
+add-in and the XLL. `fixture_results --struve` writes the Rust results for the Struve fixtures; the MATLAB and
+Office.js replay tests compare them bit for bit (the Office.js test uses the `f64` rows). The XLL harness
+compares each UDF with the C library bit for bit at points in each method range.
