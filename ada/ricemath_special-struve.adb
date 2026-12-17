@@ -74,11 +74,11 @@ is
       return Quick (Q1, (((A.Hi - P.Hi) - P.Lo) + A.Lo) / D);
    end Div;
 
-   function Series (X : Long_Float; Order : Natural; Alt : Boolean)
-     return Long_Float;
+   function Series
+     (X : Long_Float; Order : Natural; Alt : Boolean) return Long_Float;
    --  Sum with ratio -+x^2 / ((2j+3)(2j+3+2 order)); Alt selects the sign.
-   function Series (X : Long_Float; Order : Natural; Alt : Boolean)
-     return Long_Float
+   function Series
+     (X : Long_Float; Order : Natural; Alt : Boolean) return Long_Float
    is
       X2   : constant Dd := Two_Prod (X, X);
       Term : Dd := (1.0, 0.0);
@@ -129,10 +129,17 @@ is
             exit when abs T > Last;
             Last := abs T;
             case K mod 4 is
-               when 0 => P := P + T;
-               when 1 => Q := Q + T;
-               when 2 => P := P - T;
-               when others => Q := Q - T;
+               when 0      =>
+                  P := P + T;
+
+               when 1      =>
+                  Q := Q + T;
+
+               when 2      =>
+                  P := P - T;
+
+               when others =>
+                  Q := Q - T;
             end case;
             exit when Last < 1.0e-18;
          end;
@@ -146,8 +153,8 @@ is
       begin
          for K in 0 .. 79 loop
             declare
-               T : Long_Float := (if Order = 0 then G * G * Pw
-                                  else -G * H * Pw);
+               T : Long_Float :=
+                 (if Order = 0 then G * G * Pw else -G * H * Pw);
             begin
                if K mod 2 = 1 then
                   T := -T;
@@ -174,8 +181,9 @@ is
    function Overflow return R.Result;
    function Overflow return R.Result is
    begin
-      return R.Fail
-        (No_Value_Error ("the result is not a finite value of the type"));
+      return
+        R.Fail
+          (No_Value_Error ("the result is not a finite value of the type"));
    end Overflow;
 
    function Finish (V : Long_Float; Negate : Boolean) return R.Result;
@@ -199,8 +207,10 @@ is
          Xd : constant Long_Float := Long_Float (X);
          Ax : constant Long_Float := abs Xd;
          V  : constant Long_Float :=
-           (if Ax > Series_Limit then H_Large (Ax, Order)
-            elsif Order = 0 then 2.0 * Ax / Pi * Series (Ax, 0, True)
+           (if Ax > Series_Limit
+            then H_Large (Ax, Order)
+            elsif Order = 0
+            then 2.0 * Ax / Pi * Series (Ax, 0, True)
             else 2.0 * Ax * Ax / (3.0 * Pi) * Series (Ax, 1, True));
       begin
          return Finish (V, Order = 0 and then Xd < 0.0);
@@ -220,16 +230,22 @@ is
          if Ax > L_Limit then
             return Overflow;
          end if;
-         return Finish
-           ((if Order = 0 then 2.0 * Ax / Pi * Series (Ax, 0, False)
-             else 2.0 * Ax * Ax / (3.0 * Pi) * Series (Ax, 1, False)),
-            Order = 0 and then Xd < 0.0);
+         return
+           Finish
+             ((if Order = 0
+               then 2.0 * Ax / Pi * Series (Ax, 0, False)
+               else 2.0 * Ax * Ax / (3.0 * Pi) * Series (Ax, 1, False)),
+              Order = 0 and then Xd < 0.0);
       end;
    end L;
 
-   function Struve_H0 (X : Real) return R.Result is (H (X, 0));
-   function Struve_H1 (X : Real) return R.Result is (H (X, 1));
-   function Struve_L0 (X : Real) return R.Result is (L (X, 0));
-   function Struve_L1 (X : Real) return R.Result is (L (X, 1));
+   function Struve_H0 (X : Real) return R.Result
+   is (H (X, 0));
+   function Struve_H1 (X : Real) return R.Result
+   is (H (X, 1));
+   function Struve_L0 (X : Real) return R.Result
+   is (L (X, 0));
+   function Struve_L1 (X : Real) return R.Result
+   is (L (X, 1));
 
 end Ricemath_Special.Struve;
