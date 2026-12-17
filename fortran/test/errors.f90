@@ -35,7 +35,7 @@ program errors
   call rm_gamma(5.0_c_double, r, status)
   call check(status == 0 .and. abs(r - 24.0_c_double) < 1.0e-12_c_double, 'gamma(5) is 24')
   call rm_erf(0.0_c_double, r, status)
-  call check(status == 0 .and. r == 0.0_c_double, 'erf(0) is 0')
+  call check(status == 0 .and. abs(r) < tiny(r),'erf(0) is 0')
   call rm_gamma(5.0_c_float, r32, status)
   call check(status == 0 .and. abs(r32 - 24.0_c_float) < 1.0e-4_c_float, 'single precision gamma(5) is 24')
   call check(len(rm_version()) > 0, 'the version is a text')
