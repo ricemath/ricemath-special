@@ -43,7 +43,8 @@ def lint_format_constants(text: str) -> str:
     text = text.replace("B_2k are", "`B_2k` are")
     text = text.replace(
         "#![allow(dead_code)]",
-        '#![expect(dead_code, reason = "some constants are used only by modules that later rows write, so dead code cannot be removed")]',
+        "#![expect(\n    dead_code,\n"
+        '    reason = "later rows use some constants, so dead code stays"\n)]',
     )
     # Only literal spellings change; exponent and sign remain intact.
     return re.sub(r"\b[0-9]+\.[0-9]{5,}", separate, text)

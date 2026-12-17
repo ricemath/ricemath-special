@@ -5,7 +5,10 @@
 //!
 //! Some constants are used only by modules that later rows write, so the dead-code lint
 //! is off for this module.
-#![expect(dead_code, reason = "some constants are used only by modules that later rows write, so dead code cannot be removed")]
+#![expect(
+    dead_code,
+    reason = "later rows use some constants, so dead code stays"
+)]
 
 /// ln(sqrt(2 pi)).
 pub(crate) const LN_SQRT_2PI: f64 = 0.918_938_533_204_672_8;
