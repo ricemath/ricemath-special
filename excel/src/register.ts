@@ -53,6 +53,10 @@ export const registrations = {
   ZETAC: functions.zetac,
   DILOG: functions.dilog,
   DIRICHLET_ETA: functions.dirichlet_eta,
+  STRUVE_H0: functions.struve_h0,
+  STRUVE_H1: functions.struve_h1,
+  STRUVE_L0: functions.struve_l0,
+  STRUVE_L1: functions.struve_l1,
 };
 Office.onReady(async (): Promise<void> => {
   const response = await fetch(new URL("./ricemath_special_wasm.wasm", import.meta.url));

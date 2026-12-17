@@ -16,9 +16,8 @@ setEngine(special);
 const customName = (member: string): string =>
   member.replace(/[A-Z]/g, (c): string => `_${c.toLowerCase()}`);
 const registrations = readFileSync(new URL("../src/functions.ts", import.meta.url), "utf8");
-// The Struve functions have no Excel binding yet; the wasm tests cover them.
 const wrapperMembers = (): string[] =>
-  Object.keys(special.f64).filter((name): boolean => name !== "call" && !name.startsWith("struve"));
+  Object.keys(special.f64).filter((name): boolean => name !== "call");
 function coverage(bindings: typeof bound): void {
   for (const member of wrapperMembers()) {
     assert.ok(bindings[customName(member)], `missing custom function for ${member}`);
@@ -30,14 +29,17 @@ const bound: Record<string, (...args: number[]) => number> = functions;
 
 await test("Given all fixtures, when bound functions replay, then bits and Excel errors match", (): void => {
   coverage(bound);
-  assert.equal(Object.keys(bound).length, 44, "all wrapper functions have bindings");
+  assert.equal(Object.keys(bound).length, 48, "all wrapper functions have bindings");
   const native = results(readFileSync(path, "utf8"));
   const extra = results(
     execFileSync("target/debug/examples/fixture_results", ["--extra"], { encoding: "utf8" }),
   );
+  const struve = results(
+    execFileSync("target/debug/examples/fixture_results", ["--struve"], { encoding: "utf8" }),
+  );
   let replayed = 0;
   const seen = new Map<string, number>();
-  for (const row of [...native, ...extra]) {
+  for (const row of [...native, ...extra, ...struve]) {
     if (row.precision !== "f64") continue;
     const fn = bound[row.name ?? ""];
     assert.ok(fn, `missing custom function for ${row.name ?? "unknown"}`);
@@ -62,7 +64,7 @@ await test("Given all fixtures, when bound functions replay, then bits and Excel
     assert.equal(seen.get(name), rows.filter((row): boolean => row.function === name).length, name);
     assert.ok(seen.get(name), `${name} has fixture coverage`);
   }
-  console.log(`Excel replay: ${String(replayed)} f64 R rows; all 44 wrapper members covered`);
+  console.log(`Excel replay: ${String(replayed)} f64 R rows; all 48 wrapper members covered`);
 });
 
 await test("Given absent result bits, when parsing an error, then dash stays absent", (): void => {

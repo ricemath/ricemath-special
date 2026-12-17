@@ -64,6 +64,10 @@ for domains. Function Wizard labels are generic; the table gives their meanings.
 | `SPECIAL.ZETAC` | `s` | `rm_special_zetac` |
 | `SPECIAL.DILOG` | `x` | `rm_special_dilog` |
 | `SPECIAL.DIRICHLET_ETA` | `s` | `rm_special_dirichlet_eta` |
+| `SPECIAL.STRUVE_H0` | `x` | `rm_special_struve_h0` |
+| `SPECIAL.STRUVE_H1` | `x` | `rm_special_struve_h1` |
+| `SPECIAL.STRUVE_L0` | `x` | `rm_special_struve_l0` |
+| `SPECIAL.STRUVE_L1` | `x` | `rm_special_struve_l1` |
 
 `p` and `q` are probabilities, except `ERF_INV` accepts `p` in [-1, 1] and
 `ERFC_INV` accepts `q` in [0, 2]. `ln_p` is a natural log probability. `df`, `d1`

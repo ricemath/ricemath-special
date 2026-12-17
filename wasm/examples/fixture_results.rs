@@ -298,8 +298,10 @@ fn extra(out: &mut impl Write, data: &str, bound_only: bool) -> Result<(), Failu
 fn main() -> Result<(), Failure> {
     let mut out = io::stdout().lock();
     match std::env::args().nth(1).as_deref() {
-        Some("--extra") => return extra(&mut out, false),
-        Some("--excel") => return extra(&mut out, true),
+        Some("--extra") => return extra(&mut out, "../tests/data", false),
+        Some("--excel") => return extra(&mut out, "../tests/data", true),
+        // A separate stream: not every language replay has the Struve functions.
+        Some("--struve") => return extra(&mut out, "../tests/data/struve", false),
         _ => {}
     }
     let f64 = replay::<f64>(
