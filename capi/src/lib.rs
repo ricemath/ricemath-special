@@ -522,6 +522,43 @@ mod tests {
         };
     }
 
+    type Export<T> = unsafe extern "C" fn(T, *mut T, *mut RmSpecialErrorDetail) -> i32;
+
+    fn check_one<T: ricemath_special::Float>(export: Export<T>, core: fn(T) -> Result<T, ricemath_special::Error>) {
+        for x in [-40.0, -2.5, 0.0, 0.25, 1.5, 800.0] {
+            let x = T::from_f64(x);
+            let mut out = T::from_f64(42.0);
+            // SAFETY: out is aligned and writable for one value.
+            let status = unsafe { export(x, &raw mut out, core::ptr::null_mut()) };
+            match core(x) {
+                Ok(value) => {
+                    assert_eq!(status, 0);
+                    assert_eq!(out.to_f64().to_bits(), value.to_f64().to_bits());
+                }
+                Err(error) => {
+                    assert_eq!(status, error_code(&error, &["x", "out"]));
+                    assert_eq!(out.to_f64().to_bits(), 42.0_f64.to_bits());
+                }
+            }
+        }
+        // SAFETY: null is explicitly accepted by the interface.
+        let status = unsafe { export(T::from_f64(0.5), core::ptr::null_mut(), core::ptr::null_mut()) };
+        assert_eq!(status, 516);
+    }
+
+    #[test]
+    fn struve_exports_agree_with_core() {
+        use ricemath_special::struve;
+        check_one::<f64>(rm_special_struve_h0, struve::struve_h0);
+        check_one::<f64>(rm_special_struve_h1, struve::struve_h1);
+        check_one::<f64>(rm_special_struve_l0, struve::struve_l0);
+        check_one::<f64>(rm_special_struve_l1, struve::struve_l1);
+        check_one::<f32>(rm_special_struve_h0_f32, struve::struve_h0);
+        check_one::<f32>(rm_special_struve_h1_f32, struve::struve_h1);
+        check_one::<f32>(rm_special_struve_l0_f32, struve::struve_l0);
+        check_one::<f32>(rm_special_struve_l1_f32, struve::struve_l1);
+    }
+
     precision_tests!(
         f64_exports,
         f64,
