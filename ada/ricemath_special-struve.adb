@@ -16,23 +16,17 @@ is
    --  Double-double arithmetic, as in src/struve.rs.
    function Quick (A, B : Long_Float) return Dd
    is (A + B, B - ((A + B) - A));
-
    function Sum_Error (A, B, S, V : Long_Float) return Dd
    is (S, (A - (S - V)) + (B - V));
-
    function Two_Sum (A, B : Long_Float) return Dd
    is (Sum_Error (A, B, A + B, (A + B) - A));
-
    function Hi_Part (X : Long_Float) return Long_Float
    is (134_217_729.0 * X - (134_217_729.0 * X - X));
-
    function Prod_Error (P, Ah, Al, Bh, Bl : Long_Float) return Dd
    is (P, ((Ah * Bh - P) + Ah * Bl + Al * Bh) + Al * Bl);
-
    function Two_Prod (A, B : Long_Float) return Dd
    is (Prod_Error
          (A * B, Hi_Part (A), A - Hi_Part (A), Hi_Part (B), B - Hi_Part (B)));
-
    function Add (A, B : Dd) return Dd
    is (declare
          S : constant Dd := Two_Sum (A.Hi, B.Hi);
@@ -40,13 +34,11 @@ is
          U : constant Dd := Quick (S.Hi, S.Lo + T.Hi);
        begin
          Quick (U.Hi, U.Lo + T.Lo));
-
    function Mul (A, B : Dd) return Dd
    is (declare
          P : constant Dd := Two_Prod (A.Hi, B.Hi);
        begin
          Quick (P.Hi, P.Lo + (A.Hi * B.Lo + A.Lo * B.Hi)));
-
    function Div (A : Dd; D : Long_Float) return Dd
    is (declare
          Q : constant Long_Float := A.Hi / D;

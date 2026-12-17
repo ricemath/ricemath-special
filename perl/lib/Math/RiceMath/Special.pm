@@ -551,13 +551,37 @@ Gives the Dirichlet eta function: the alternating sum of k to the power -s. It e
 
 Single precision form of L</dirichlet_eta>. C<my $result = dirichlet_eta_f32($s);> Same domains and errors. C<printf "%.10g\n", dirichlet_eta_f32(2);>
 
-=head2 struve_h0, struve_h1, struve_l0, struve_l1
+=head2 struve_h0
 
-The Struve functions H0 and H1 and the modified Struve functions L0 and L1. H0 and L0 are odd in C<x>; H1 and L1 are even. Calls: C<struve_h0($x)>, C<struve_h1($x)>, C<struve_l0($x)>, C<struve_l1($x)>. Inputs: C<x>: It must be finite. Result: One number. It has no unit. Errors: C<InvalidInput>: C<x> is not finite. C<NoValue> (L0 and L1): the result is larger than the biggest number of the type (C<|x|> above about 713 for double precision). Example: C<printf "%.10g\n", struve_h0(0);>
+The Struve function H0, odd in C<x>. Call: C<my $result = struve_h0($x);> C<x> must be finite, else C<InvalidInput>. Example: C<printf "%.10g\n", struve_h0(0);>
 
-=head2 struve_h0_f32, struve_h1_f32, struve_l0_f32, struve_l1_f32
+=head2 struve_h0_f32
 
-Single precision forms, with the same domains and errors: C<struve_h0_f32($x)>, C<struve_h1_f32($x)>, C<struve_l0_f32($x)>, C<struve_l1_f32($x)>.
+Single precision form of L</struve_h0>. C<my $result = struve_h0_f32($x);> Same domains and errors.
+
+=head2 struve_h1
+
+The Struve function H1, even in C<x>. Call: C<my $result = struve_h1($x);> C<x> must be finite, else C<InvalidInput>. Example: C<printf "%.10g\n", struve_h1(0);>
+
+=head2 struve_h1_f32
+
+Single precision form of L</struve_h1>. C<my $result = struve_h1_f32($x);> Same domains and errors.
+
+=head2 struve_l0
+
+The modified Struve function L0, odd in C<x>. Overflow is C<NoValue>. Call: C<my $result = struve_l0($x);> C<x> must be finite, else C<InvalidInput>. Example: C<printf "%.10g\n", struve_l0(0);>
+
+=head2 struve_l0_f32
+
+Single precision form of L</struve_l0>. C<my $result = struve_l0_f32($x);> Same domains and errors.
+
+=head2 struve_l1
+
+The modified Struve function L1, even in C<x>. Overflow is C<NoValue>. Call: C<my $result = struve_l1($x);> C<x> must be finite, else C<InvalidInput>. Example: C<printf "%.10g\n", struve_l1(0);>
+
+=head2 struve_l1_f32
+
+Single precision form of L</struve_l1>. C<my $result = struve_l1_f32($x);> Same domains and errors.
 
 =head1 ERRORS
 
