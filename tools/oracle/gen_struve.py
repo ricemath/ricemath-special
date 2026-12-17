@@ -1,0 +1,52 @@
+"""Generate Struve H0, H1, L0, L1 tables: O = mpmath at 60 digits, X = scipy.special struve/modstruve."""
+import argparse
+import importlib
+import math
+import pathlib
+import platform
+
+import numpy as np
+
+mp, scipy, sp = map(importlib.import_module, ("mpmath", "scipy", "scipy.special"))
+HERE = pathlib.Path(__file__).resolve().parent
+POINTS = (0, 1e-6, 0.1, 0.5, 1, 2.5, 5, 8, 12, 19.9, 20, 20.1, 25, 40, 100, 300, 700)
+ORDER = {"h0": (0, mp.struveh), "h1": (1, mp.struveh), "l0": (0, mp.struvel), "l1": (1, mp.struvel)}
+PEER = {"h0": lambda x: sp.struve(0, x), "h1": lambda x: sp.struve(1, x),
+        "l0": lambda x: sp.modstruve(0, x), "l1": lambda x: sp.modstruve(1, x)}
+
+
+def main() -> None:
+    """Write the f64 and f32 tables; bound |y-o| <= k eps scale, scale = |o| + |x do/dx|, k = 32."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--date", required=True)
+    date = parser.parse_args().date
+    header = ["# generator: gen_struve.py version 1; date " + date,
+              "# Python %s; mpmath %s; numpy %s; scipy %s; precision 60 digits"
+              % (platform.python_version(), mp.__version__, np.__version__, scipy.__version__),
+              "# O: mpmath struveh, struvel; X: scipy.special struve, modstruve",
+              "# bound: |y-o| <= k eps scale; scale = |o| + |x do/dx|; k = 32",
+              "function\ta1\terror\to\tx\tscale\tk"]
+    for suffix, t in (("", np.float64), ("_f32", np.float32)):
+        rows = []
+        for name, (order, fn) in ORDER.items():
+            for point in (*POINTS, *(-p for p in POINTS if p), math.nan, math.inf, -math.inf):
+                x = float(t(point))
+                if not math.isfinite(x):
+                    rows.append([name, repr(x), "InvalidInput:x", "-", "-", "-", "32"])
+                    continue
+                v = mp.mpf(x)
+                o = fn(order, v)
+                if abs(o) > float(np.finfo(t).max):
+                    rows.append([name, repr(x), "NoValue", "-", "-", "-", "32"])
+                    continue
+                scale = abs(o) + abs(v * mp.diff(lambda z: fn(order, z), v))
+                peer = float(PEER[name](x))
+                rows.append([name, repr(x), "-", repr(float(o)), repr(peer), repr(float(scale)), "32"])
+        lines = header + ["\t".join(r) for r in rows]
+        path = HERE.parents[1] / "tests/data" / ("struve%s.tsv" % suffix)
+        path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    with mp.workdps(60), np.errstate(over="ignore", under="ignore", divide="ignore"):
+        main()
