@@ -136,7 +136,7 @@ package body Fixture_Reader is
                Count : Natural := 0;
             begin
                for C in 1 .. 3 loop
-                  --  Struve tables name only a1. A missing column is absent.
+                  --  A missing aN column is an absent argument.
                   declare
                      Index : constant Natural := Col (T, "a" & Image (C));
                   begin
