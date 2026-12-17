@@ -1,0 +1,11 @@
+*> struct rm_special_error_detail (208 bytes). Pass it BY REFERENCE.
+       01 RM-DETAIL.
+          05 RM-DETAIL-CODE            BINARY-LONG.
+          05 RM-DETAIL-SET             BINARY-LONG UNSIGNED.
+          05 RM-DETAIL-EXPECTED-N      BINARY-DOUBLE UNSIGNED.
+          05 RM-DETAIL-FOUND-N         BINARY-DOUBLE UNSIGNED.
+          05 RM-DETAIL-INDEX-N         BINARY-DOUBLE UNSIGNED.
+          05 RM-DETAIL-EXPECTED-VALUE-N COMP-2.
+          05 RM-DETAIL-FOUND-VALUE-N   COMP-2.
+          05 RM-DETAIL-FIELD           PIC X(32).
+          05 RM-DETAIL-REASON          PIC X(128).
