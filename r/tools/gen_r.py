@@ -28,8 +28,10 @@ struct entry { const char *name; enum shape shape; any_fn f64; any_fn f32; };
 static const struct entry TABLE[] = {
 """
 
-C_INVOKE = """static int32_t invoke_@S@(const struct entry *e, const double *a, double *value, detail_t *d)
-{
+C_INVOKE = (
+    "static int32_t invoke_@S@(const struct entry *e, const double *a, double *value, "
+    "detail_t *d)\n"
+    """{
     @T@ out = 0;
     int32_t code = RM_SPECIAL_UNKNOWN_ERROR;
     switch (e->shape) {
@@ -52,7 +54,7 @@ C_INVOKE = """static int32_t invoke_@S@(const struct entry *e, const double *a, 
     return code;
 }
 
-"""
+""")
 
 C_TAIL = r"""/* R/functions.R checks the values: args is a real vector. */
 static SEXP rmr_call(SEXP name, SEXP single, SEXP args)
@@ -188,7 +190,8 @@ def main() -> None:
     functions = read_functions()
     table = "".join(f"    E({n}, {shape(t)}),\n" for n, t, _ in functions)
     invoke = "".join(
-        C_INVOKE.replace("@S@", s).replace("@T@", t) for s, t in (("f64", "double"), ("f32", "float"))
+        C_INVOKE.replace("@S@", s).replace("@T@", t)
+        for s, t in (("f64", "double"), ("f32", "float"))
     )
     write("src/ricemath.c", C_HEAD + table + "};\n\n" + invoke + C_TAIL)
 
