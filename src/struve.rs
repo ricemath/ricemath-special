@@ -108,8 +108,8 @@ fn h_large(x: f64, order: u32) -> f64 {
         }
     }
     let chi = x - f64::from(order) * core::f64::consts::FRAC_PI_2 - core::f64::consts::FRAC_PI_4;
-    let y = libm::sqrt(2.0 / (core::f64::consts::PI * x))
-        * (p * libm::sin(chi) + q * libm::cos(chi));
+    let y =
+        libm::sqrt(2.0 / (core::f64::consts::PI * x)) * (p * libm::sin(chi) + q * libm::cos(chi));
     // g = Gamma(k+1/2)/sqrt(pi), h = Gamma(k-1/2)/sqrt(pi)
     let inv = 2.0 / x;
     let (mut g, mut h) = (1.0_f64, -2.0_f64);
@@ -145,7 +145,11 @@ fn h<T: Float>(x: T, order: u32) -> Result<T, Error> {
     } else {
         2.0 * ax * ax / (3.0 * pi) * series(ax, 1, true)
     };
-    value(T::from_f64(if order == 0 && x.to_f64() < 0.0 { -v } else { v }))
+    value(T::from_f64(if order == 0 && x.to_f64() < 0.0 {
+        -v
+    } else {
+        v
+    }))
 }
 
 fn l<T: Float>(x: T, order: u32) -> Result<T, Error> {
@@ -160,7 +164,11 @@ fn l<T: Float>(x: T, order: u32) -> Result<T, Error> {
     } else {
         2.0 * ax * ax / (3.0 * pi) * series(ax, 1, false)
     };
-    value(T::from_f64(if order == 0 && x.to_f64() < 0.0 { -v } else { v }))
+    value(T::from_f64(if order == 0 && x.to_f64() < 0.0 {
+        -v
+    } else {
+        v
+    }))
 }
 
 /// The Struve function `H0(x) = (2/pi) * integral from 0 to pi/2 of sin(x sin t) dt`.

@@ -54,7 +54,10 @@ fn route_p() {
         assert!((d - want).abs() < 1e-8, "x = {x}");
     }
     // Continuity across the method switch at 36.
-    let (a, b) = (struve_h0(36.0_f64).unwrap(), struve_h0(36.0_f64 + 1e-9).unwrap());
+    let (a, b) = (
+        struve_h0(36.0_f64).unwrap(),
+        struve_h0(36.0_f64 + 1e-9).unwrap(),
+    );
     assert!((a - b).abs() < 1e-8);
     assert!(struve_l0(800.0_f64).is_err());
     assert!(struve_l1(f64::NAN).is_err());
