@@ -1,0 +1,4 @@
+# RICEMATH_SPECIAL_INCLUDE: the folder of ricemath_special.h (capi/include).
+# RICEMATH_SPECIAL_LIBRARY: the file libricemath_special_capi.a.
+PKG_CPPFLAGS = -I"$(RICEMATH_SPECIAL_INCLUDE)"
+PKG_LIBS = "$(RICEMATH_SPECIAL_LIBRARY)" -ldl -lpthread -lm
