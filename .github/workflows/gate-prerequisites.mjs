@@ -8,7 +8,7 @@ import test from 'node:test';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../..');
-const tools = 'c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc'.split(' ');
+const tools = 'c++ cargo cc clang-tidy cppcheck g++ gcc gnat gnatcheck gnatformat gnatprove go gofumpt goimports golangci-lint gprbuild mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc'.split(' ');
 const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 
 function checkWorkflows(folder) {
@@ -93,6 +93,7 @@ exit 73
   }
   // Each tool of the gate comes from the setup script or from the runner image.
   const fromSetup = {
+    gnat: 'gnat', gprbuild: 'gprbuild', gnatformat: 'gnatformat', gnatcheck: 'gnatcheck', gnatprove: 'gnatprove',
     'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', gofumpt: 'mvdan.cc/gofumpt@', goimports: 'cmd/goimports@',
     'golangci-lint': 'cmd/golangci-lint@', mh_lint: 'miss_hit==', mh_metric: 'miss_hit==', mh_style: 'miss_hit==',
     mkoctfile: 'octave-dev', octave: ' octave ', perlcritic: 'libperl-critic-perl', perltidy: 'perltidy',
@@ -257,21 +258,20 @@ exit 73
     assert.notEqual(result.status, 0, result.stdout);
     assert.match(result.stderr, /crates\.io package: cargo package --list failed/);
   });
-  test('release workflow: tag trigger, organization token in one job, one secret', () => {
-    const workflow = readFileSync(join(here, 'release.yml'), 'utf8');
-    assert.match(workflow, /^# Publishes to crates\.io when a v\* tag is pushed\./);
+  function checkReleaseWorkflow(workflow) {
     assert.match(workflow, /\nname: release\non:\n  push:\n    tags: \["v\*"\]\npermissions:\n  contents: read\njobs:\n/);
-    assert.doesNotMatch(workflow, /pull_request|workflow_dispatch|schedule/);
-    assert.deepEqual(workflow.match(/secrets\.\w+/g), ['secrets.CARGO_REGISTRY_TOKEN']);
-    assert.doesNotMatch(workflow, /id-token|crates-io-auth-action|has never run/);
+    assert.doesNotMatch(workflow, /pull_request|workflow_dispatch|schedule|id-token|crates-io-auth-action/);
+    assert.equal([...workflow.matchAll(/secrets\./g)].length, 1);
     const check = workflow.slice(workflow.indexOf('\n  check:\n'), workflow.indexOf('\n  publish-crate:\n'));
     const publish = workflow.slice(workflow.indexOf('\n  publish-crate:\n'));
     assert.ok(check.length > 0 && publish.length > 0);
     assert.match(check, /run: bash \.github\/workflows\/gate-setup\.sh[\s\S]*run: nice -n 10 tools\/gate\.sh[\s\S]*test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"[\s\S]*run: cargo publish --dry-run --locked$/);
-    assert.doesNotMatch(check, /secrets\./);
-    assert.match(publish, /needs: check\n[\s\S]*environment: crates-io\n[\s\S]*permissions:\n      contents: read\n    steps:\n/);
+    assert.match(publish, /needs: check\n[\s\S]*environment: crates-io\n[\s\S]*permissions:\n      contents: read\n/);
     assert.match(publish, /id: exists[\s\S]*curl -sf https:\/\/index\.crates\.io\/ri\/ce\/ricemath-special/);
-    assert.match(publish, /run: cargo publish --locked\n        if: steps\.exists\.outputs\.found == 'false'\n        env:\n          CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}\n/);
+    const publishSteps = publish.split(/^      - /m).slice(1)
+      .filter((step) => /^run: cargo publish --locked\n/.test(step));
+    assert.equal(publishSteps.length, 1);
+    assert.match(publishSteps[0], /^run: cargo publish --locked\n        if: steps\.exists\.outputs\.found == 'false'\n        env:\n          CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}\n$/);
     const ci = readFileSync(join(here, 'ci.yml'), 'utf8');
     for (const line of ci.split('\n').filter((text) => /^\s*-?\s*uses:/.test(text))) {
       assert.ok(check.includes(line), `release check job must use ${line.trim()}`);
@@ -279,7 +279,22 @@ exit 73
     for (const line of workflow.split('\n').filter((text) => /^\s*-?\s*uses:/.test(text))) {
       assert.match(line, /@[a-f0-9]{40} # \S+$/);
     }
+  }
+  test('release workflow: tag trigger, organisation token only in the publish step', () => {
+    checkReleaseWorkflow(readFileSync(join(here, 'release.yml'), 'utf8'));
   });
+  for (const location of ['job', 'second step']) {
+    test(`release workflow rejects the token at ${location} level`, () => {
+      const workflow = readFileSync(join(here, 'release.yml'), 'utf8');
+      const tokenEnv = '        env:\n          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n';
+      assert.ok(workflow.includes(tokenEnv));
+      const misplaced = location === 'job'
+        ? workflow.replace(tokenEnv, '').replace('    environment: crates-io\n',
+          '    environment: crates-io\n    env:\n      CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n')
+        : workflow.replace(tokenEnv, '') + `      - run: echo ready\n${tokenEnv}`;
+      assert.throws(() => checkReleaseWorkflow(misplaced), assert.AssertionError);
+    });
+  }
   for (const [name, contents, status] of [
     ['unpinned action', '      - uses: actions/checkout@v4\n', 1],
     ['pinned action', '      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2\n', 0],

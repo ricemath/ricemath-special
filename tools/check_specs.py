@@ -25,6 +25,7 @@ MODULES = [
     "gamma_inv",
     "incomplete_beta",
     "beta_inc_inv",
+    "struve",
 ]
 KEYS = [
     "name",

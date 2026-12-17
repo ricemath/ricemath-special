@@ -36,7 +36,9 @@ fn readme_block_2() -> Result<(), Error> {
     fn main() {
         match gamma(0.0_f64) {
             Ok(value) => println!("gamma(0) = {value}"),
-            Err(Error::NoValue { reason }) => println!("no value: {reason}"),
+            Err(Error::NoValue { reason }) => {
+                println!("no value: {reason}");
+            }
             Err(error) => println!("other error: {error}"),
         }
     }
@@ -246,24 +248,15 @@ fn readme_indexes_every_root_function() {
         .map_or("", |(index, _)| index);
     let rows: Vec<_> = index
         .lines()
-        .filter(|line| line.starts_with("| [`"))
+        .filter(|line| line.starts_with("- [`"))
         .collect();
-    assert!(
-        readme.contains(
-            "| Function | Returns (dimensionless) | Main inputs (dimensionless) | Note |"
-        )
-    );
+    assert!(!index.contains("| Function |"));
     assert_eq!(rows.len(), names.len());
     for name in names {
-        let prefix = format!("| [`{name}`](#{name}) |");
+        let prefix = format!("- [`{name}`](#{name}): returns ");
         let matching: Vec<_> = rows.iter().filter(|row| row.starts_with(&prefix)).collect();
         assert_eq!(matching.len(), 1, "index entry: {name}");
-        assert!(matching.iter().all(|row| {
-            row.split('|')
-                .filter(|cell| !cell.trim().is_empty())
-                .count()
-                == 4
-        }));
+        assert!(matching.iter().all(|row| row.contains("; inputs ")));
     }
 }
 

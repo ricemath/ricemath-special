@@ -149,6 +149,14 @@ int32_t rm_special_dilog(double x, double *out, rm_special_error_detail *detail)
 int32_t rm_special_dilog_f32(float x, float *out, rm_special_error_detail *detail);
 int32_t rm_special_dirichlet_eta(double s, double *out, rm_special_error_detail *detail);
 int32_t rm_special_dirichlet_eta_f32(float s, float *out, rm_special_error_detail *detail);
+int32_t rm_special_struve_h0(double x, double *out, rm_special_error_detail *detail);
+int32_t rm_special_struve_h0_f32(float x, float *out, rm_special_error_detail *detail);
+int32_t rm_special_struve_h1(double x, double *out, rm_special_error_detail *detail);
+int32_t rm_special_struve_h1_f32(float x, float *out, rm_special_error_detail *detail);
+int32_t rm_special_struve_l0(double x, double *out, rm_special_error_detail *detail);
+int32_t rm_special_struve_l0_f32(float x, float *out, rm_special_error_detail *detail);
+int32_t rm_special_struve_l1(double x, double *out, rm_special_error_detail *detail);
+int32_t rm_special_struve_l1_f32(float x, float *out, rm_special_error_detail *detail);
 
 #ifdef __cplusplus
 }

@@ -1,6 +1,6 @@
 # MATLAB and Octave (`ricemath.special`)
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-special/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-special/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-special/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-special/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-special/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-special/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-special/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-special/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-special/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-special/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-special/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-special/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-special/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-special/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-special/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-special/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-special/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#vb)
 
 ## In plain words
 
@@ -143,6 +143,10 @@ The table lists each function. Each name links to its section. Every function wo
 | [`normal_quantile_upper`](#normal_quantile_upper) | `ricemath.special.normal_quantile_upper(q)` |
 | [`pochhammer`](#pochhammer) | `ricemath.special.pochhammer(x, n)` |
 | [`polygamma`](#polygamma) | `ricemath.special.polygamma(n, x)` |
+| [`struve_h0`](#struve_h0) | `ricemath.special.struve_h0(x)` |
+| [`struve_h1`](#struve_h1) | `ricemath.special.struve_h1(x)` |
+| [`struve_l0`](#struve_l0) | `ricemath.special.struve_l0(x)` |
+| [`struve_l1`](#struve_l1) | `ricemath.special.struve_l1(x)` |
 | [`student_t_cdf`](#student_t_cdf) | `ricemath.special.student_t_cdf(df, t)` |
 | [`trigamma`](#trigamma) | `ricemath.special.trigamma(x)` |
 | [`zeta`](#zeta) | `ricemath.special.zeta(s)` |
@@ -1175,6 +1179,106 @@ fprintf('%.12g\n', ricemath.special.polygamma(2, 3.5));
 
 - **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
 
+### `struve_h0`
+
+- **In plain words:** Gives the Struve function H0, an odd function of `x` that appears with Bessel functions.
+
+- **Call:** `y = ricemath.special.struve_h0(x)`, or `[y, err] = ricemath.special.struve_h0(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | finite real argument | finite real argument. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of the function, no unit.
+- **Errors:** An input is NaN or infinite (invalid input). The result is too large to store (no value). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for an overflow. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.struve_h0(1.5));
+```
+```text
+0.736723465604
+```
+
+- **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
+
+### `struve_h1`
+
+- **In plain words:** Gives the Struve function H1, an even function of `x`.
+
+- **Call:** `y = ricemath.special.struve_h1(x)`, or `[y, err] = ricemath.special.struve_h1(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | finite real argument | finite real argument. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of the function, no unit.
+- **Errors:** An input is NaN or infinite (invalid input). The result is too large to store (no value). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for an overflow. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.struve_h1(1.5));
+```
+```text
+0.410288475969
+```
+
+- **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
+
+### `struve_l0`
+
+- **In plain words:** Gives the modified Struve function L0, an odd function of `x`.
+
+- **Call:** `y = ricemath.special.struve_l0(x)`, or `[y, err] = ricemath.special.struve_l0(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | finite real argument | finite real argument. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of the function, no unit.
+- **Errors:** An input is NaN or infinite (invalid input). The result is too large to store (no value). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for an overflow. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.struve_l0(1.5));
+```
+```text
+1.21616251072
+```
+
+- **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
+
+### `struve_l1`
+
+- **In plain words:** Gives the modified Struve function L1, an even function of `x`.
+
+- **Call:** `y = ricemath.special.struve_l1(x)`, or `[y, err] = ricemath.special.struve_l1(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | finite real argument | finite real argument. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of the function, no unit.
+- **Errors:** An input is NaN or infinite (invalid input). The result is too large to store (no value). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for an overflow. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.struve_l1(1.5));
+```
+```text
+0.553856908447
+```
+
+- **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
+
 ### `student_t_cdf`
 
 - **In plain words:** Gives the chance that a Student t variable with `df` degrees of freedom is below `t`.
@@ -1374,6 +1478,10 @@ These notes are for maintainers.
 | `rm_special_normal_quantile_upper` / `rm_special_normal_quantile_upper_f32` | `ricemath.special.normal_quantile_upper(q)` | `q` | `y`, `err` |
 | `rm_special_pochhammer` / `rm_special_pochhammer_f32` | `ricemath.special.pochhammer(x, n)` | `x, n` | `y`, `err` |
 | `rm_special_polygamma` / `rm_special_polygamma_f32` | `ricemath.special.polygamma(n, x)` | `n, x` | `y`, `err` |
+| `rm_special_struve_h0` / `rm_special_struve_h0_f32` | `ricemath.special.struve_h0(x)` | `x` | `y`, `err` |
+| `rm_special_struve_h1` / `rm_special_struve_h1_f32` | `ricemath.special.struve_h1(x)` | `x` | `y`, `err` |
+| `rm_special_struve_l0` / `rm_special_struve_l0_f32` | `ricemath.special.struve_l0(x)` | `x` | `y`, `err` |
+| `rm_special_struve_l1` / `rm_special_struve_l1_f32` | `ricemath.special.struve_l1(x)` | `x` | `y`, `err` |
 | `rm_special_student_t_cdf` / `rm_special_student_t_cdf_f32` | `ricemath.special.student_t_cdf(df, t)` | `df, t` | `y`, `err` |
 | `rm_special_trigamma` / `rm_special_trigamma_f32` | `ricemath.special.trigamma(x)` | `x` | `y`, `err` |
 | `rm_special_zeta` / `rm_special_zeta_f32` | `ricemath.special.zeta(s)` | `s` | `y`, `err` |

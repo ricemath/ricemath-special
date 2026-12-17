@@ -1,6 +1,6 @@
 # ricemath-special
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-special/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-special/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-special/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-special/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-special/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-special/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-special/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-special/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-special/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-special/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-special/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-special/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-special/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-special/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-special/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-special/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-special/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#vb)
 
 This library calculates special functions. A special function is a named formula that many sciences need and that has no simple form. The library works on real numbers, for `f32` and `f64`.
 Many tests in statistics use these functions. For example, a p-value of a chi-squared test is one call to `gamma_q`.
@@ -53,6 +53,7 @@ The same library is also available in other languages. Use the Languages line at
 - Python: `pip install pyrmathspecial` (PyPI, release 0.1.1).
 - JavaScript: `npm install @ricemath/special` (npm, release 0.1.1).
 - Go: not released yet, so `go get` does not work. Build it from a checkout of the repository; the steps are in [docs/go.md](https://github.com/ricemath/ricemath-special/blob/main/docs/go.md).
+- Ada: `alr with ricemath_special` (Alire, when the crate is in the index). Or build it from a checkout; the steps are in [docs/ada.md](https://github.com/ricemath/ricemath-special/blob/main/docs/ada.md).
 - C, MATLAB and Octave, Excel: they are in the repository and in no package registry. Build them from a checkout; see [C](https://github.com/ricemath/ricemath-special/blob/main/docs/c-api.md).
 - Perl: install with `cpanm Math::RiceMath::Special`. See [Perl install details](https://github.com/ricemath/ricemath-special/blob/main/docs/perl.md). For source builds, [MATLAB and Octave](https://github.com/ricemath/ricemath-special/blob/main/docs/matlab.md), [Excel](https://github.com/ricemath/ricemath-special/blob/main/docs/excel.md) and [Excel XLL](https://github.com/ricemath/ricemath-special/blob/main/docs/excel-xll.md).
 
@@ -83,7 +84,9 @@ use ricemath_special::{Error, gamma};
 fn main() {
     match gamma(0.0_f64) {
         Ok(value) => println!("gamma(0) = {value}"),
-        Err(Error::NoValue { reason }) => println!("no value: {reason}"),
+        Err(Error::NoValue { reason }) => {
+            println!("no value: {reason}");
+        }
         Err(error) => println!("other error: {error}"),
     }
 }
@@ -109,29 +112,27 @@ Guides with more examples:
 - [Compute regularized incomplete gamma functions and their inverses](https://github.com/ricemath/ricemath-special/blob/main/docs/guide/compute-incomplete-gamma-and-inverses.md).
 - [Compute regularized incomplete beta and its inverse](https://github.com/ricemath/ricemath-special/blob/main/docs/guide/compute-incomplete-beta-and-inverse.md).
 
-| Function | Returns (dimensionless) | Main inputs (dimensionless) | Note |
-|---|---|---|---|
-| [`beta`](#beta) | Beta function B(a, b) | a > 0, b > 0 | Gamma products and Stirling series. |
-| [`ln_beta`](#ln_beta) | Natural logarithm ln B(a, b) | a > 0, b > 0 | Gamma differences avoid forming B. |
-| [`beta_inc_inv`](#beta_inc_inv) | x such that I_x(a, b) = p | a > 0, b > 0, p in [0, 1] | Bracketed Newton steps on the smaller tail. |
-| [`erf`](#erf) | Error function erf(x) | Real x | Taylor series and continued fraction. |
-| [`erfc`](#erfc) | Complementary error function 1 - erf(x) | Real x | Calculates the positive tail directly. |
-| [`erf_inv`](#erf_inv) | x such that erf(x) = p | p in [-1, 1] | No finite value at either endpoint. |
-| [`erfc_inv`](#erfc_inv) | x such that erfc(x) = q | q in [0, 2] | No finite value at either endpoint. |
-| [`erfcx`](#erfcx) | Scaled complement exp(x²) erfc(x) | Real x | Continued fraction; negative x can overflow. |
-| [`dawson`](#dawson) | Dawson's integral exp(-x²) integral_0^x exp(t²) dt | Real x | Positive-term series and asymptotic expansion. |
-| [`gamma`](#gamma) | Gamma function Gamma(x) | Real x except poles | Stirling series, recurrence and reflection. |
-| [`gamma_sign`](#gamma_sign) | Sign of Gamma(x), +1 or -1 | Real x except poles | Returns the sign in the input float type. |
-| [`ln_gamma`](#ln_gamma) | Natural logarithm ln(abs(Gamma(x))) | Real x except poles | Use with gamma_sign for negative Gamma. |
-| [`gamma_p_inv`](#gamma_p_inv) | x such that P(a, x) = p | a > 0, p in [0, 1] | p = 0 gives 0; p = 1 has no finite value. |
-| [`gamma_q_inv`](#gamma_q_inv) | x such that Q(a, x) = q | a > 0, q in [0, 1] | q = 1 gives 0; q = 0 has no finite value. |
-| [`gamma_ratio`](#gamma_ratio) | Gamma(a) / Gamma(b) | a > 0, b > 0 | Avoids overflow of the separate gamma values. |
-| [`pochhammer`](#pochhammer) | Rising factorial (x)_n = Gamma(x+n) / Gamma(x) | x > 0, real n >= 0 | Uses gamma ratios; n can be a non-integer. |
-| [`beta_inc`](#beta_inc) | Regularized incomplete beta I_x(a, b) | a > 0, b > 0, x in [0, 1] | Continued fraction with symmetry. |
-| [`gamma_p`](#gamma_p) | Lower regularized incomplete gamma P(a, x) | a > 0, x >= 0 | Power series or complement of Q. |
-| [`gamma_q`](#gamma_q) | Upper regularized incomplete gamma Q(a, x) | a > 0, x >= 0 | Legendre continued fraction or small-a series. |
-| [`digamma`](#digamma) | psi(x), derivative of ln(abs(Gamma(x))) | Real x except poles | Shifted asymptotic series and reflection. |
-| [`trigamma`](#trigamma) | psi'(x), derivative of digamma | Real x except poles | Shifted asymptotic series and reflection. |
+- [`beta`](#beta): returns Beta function B(a, b); inputs a > 0, b > 0. Gamma products and Stirling series.
+- [`ln_beta`](#ln_beta): returns Natural logarithm ln B(a, b); inputs a > 0, b > 0. Gamma differences avoid forming B.
+- [`beta_inc_inv`](#beta_inc_inv): returns x such that I_x(a, b) = p; inputs a > 0, b > 0, p in [0, 1]. Bracketed Newton steps on the smaller tail.
+- [`erf`](#erf): returns Error function erf(x); inputs Real x. Taylor series and continued fraction.
+- [`erfc`](#erfc): returns Complementary error function 1 - erf(x); inputs Real x. Calculates the positive tail directly.
+- [`erf_inv`](#erf_inv): returns x such that erf(x) = p; inputs p in [-1, 1]. No finite value at either endpoint.
+- [`erfc_inv`](#erfc_inv): returns x such that erfc(x) = q; inputs q in [0, 2]. No finite value at either endpoint.
+- [`erfcx`](#erfcx): returns Scaled complement exp(x²) erfc(x); inputs Real x. Continued fraction; negative x can overflow.
+- [`dawson`](#dawson): returns Dawson's integral exp(-x²) integral_0^x exp(t²) dt; inputs Real x. Positive-term series and asymptotic expansion.
+- [`gamma`](#gamma): returns Gamma function Gamma(x); inputs Real x except poles. Stirling series, recurrence and reflection.
+- [`gamma_sign`](#gamma_sign): returns Sign of Gamma(x), +1 or -1; inputs Real x except poles. Returns the sign in the input float type.
+- [`ln_gamma`](#ln_gamma): returns Natural logarithm ln(abs(Gamma(x))); inputs Real x except poles. Use with gamma_sign for negative Gamma.
+- [`gamma_p_inv`](#gamma_p_inv): returns x such that P(a, x) = p; inputs a > 0, p in [0, 1]. p = 0 gives 0; p = 1 has no finite value.
+- [`gamma_q_inv`](#gamma_q_inv): returns x such that Q(a, x) = q; inputs a > 0, q in [0, 1]. q = 1 gives 0; q = 0 has no finite value.
+- [`gamma_ratio`](#gamma_ratio): returns Gamma(a) / Gamma(b); inputs a > 0, b > 0. Avoids overflow of the separate gamma values.
+- [`pochhammer`](#pochhammer): returns Rising factorial (x)_n = Gamma(x+n) / Gamma(x); inputs x > 0, real n >= 0. Uses gamma ratios; n can be a non-integer.
+- [`beta_inc`](#beta_inc): returns Regularized incomplete beta I_x(a, b); inputs a > 0, b > 0, x in [0, 1]. Continued fraction with symmetry.
+- [`gamma_p`](#gamma_p): returns Lower regularized incomplete gamma P(a, x); inputs a > 0, x >= 0. Power series or complement of Q.
+- [`gamma_q`](#gamma_q): returns Upper regularized incomplete gamma Q(a, x); inputs a > 0, x >= 0. Legendre continued fraction or small-a series.
+- [`digamma`](#digamma): returns psi(x), derivative of ln(abs(Gamma(x))); inputs Real x except poles. Shifted asymptotic series and reflection.
+- [`trigamma`](#trigamma): returns psi'(x), derivative of digamma; inputs Real x except poles. Shifted asymptotic series and reflection.
 
 Two more functions are in submodules and not in the table:
 
