@@ -4,7 +4,7 @@ use strict;
 use warnings;
 use autodie;
 use Test2::V0;
-use FindBin                 qw($Bin);
+use FindBin qw($Bin);
 use File::Spec;
 use Math::RiceMath::Special ();
 
@@ -34,10 +34,12 @@ for my $case ( [ q{}, 'struve.tsv', 2**-52 ], [ '_f32', 'struve_f32.tsv', 2**-23
         my $x = $row{a1} =~ /\Anan\z/xmsi ? 9**9**9 / 9**9**9 : 0 + $row{a1};
         $x = $row{a1} eq 'inf' ? 9**9**9 : $row{a1} eq '-inf' ? -9**9**9 : $x;
         $rows++;
+
         if ( $row{error} ne q{-} ) {
             my ($kind) = split /:/xms, $row{error};
-            my $error = dies { $call->($x); };
-            ok( $error && $error->isa("Math::RiceMath::Special::Error::$kind"), "$row{function}$suffix($row{a1}) throws $kind" );
+            my $error  = dies { $call->($x); };
+            ok( $error && $error->isa("Math::RiceMath::Special::Error::$kind"),
+                "$row{function}$suffix($row{a1}) throws $kind" );
             next;
         }
         my $y     = $call->($x);
@@ -49,8 +51,8 @@ for my $case ( [ q{}, 'struve.tsv', 2**-52 ], [ '_f32', 'struve_f32.tsv', 2**-23
 }
 
 # Given zero and the parity rules, when called, then the Rust identities hold.
-is( Math::RiceMath::Special::struve_h0(0), 0, 'H0 zero' );
-is( Math::RiceMath::Special::struve_l1(0), 0, 'L1 zero' );
+is( Math::RiceMath::Special::struve_h0(0),    0,                                        'H0 zero' );
+is( Math::RiceMath::Special::struve_l1(0),    0,                                        'L1 zero' );
 is( Math::RiceMath::Special::struve_h0(-2.5), -Math::RiceMath::Special::struve_h0(2.5), 'H0 odd' );
 is( Math::RiceMath::Special::struve_h1(-2.5), Math::RiceMath::Special::struve_h1(2.5),  'H1 even' );
 ok( dies { Math::RiceMath::Special::struve_l0(800) }, 'L0 overflow throws' );
