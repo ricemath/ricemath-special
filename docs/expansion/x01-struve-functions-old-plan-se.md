@@ -29,3 +29,9 @@ binding in those languages.
   functions that the crate does not have. Orders 0 and 1 are the usual use.
 - Integrals of the Struve functions: not named by the plan text.
 - Citation locators: no source text was read; every citation has `read: none`.
+
+## C and wasm bindings
+
+`capi/` exports `rm_special_struve_h0`, `_h1`, `_l0`, `_l1` and their `_f32` forms. `wasm/` exports function
+numbers 44 to 47 (`struve_h0`, `struve_h1`, `struve_l0`, `struve_l1`) and the JavaScript members `struveH0`,
+`struveH1`, `struveL0`, `struveL1`. Rust tests in both crates compare results bit for bit with the core.
