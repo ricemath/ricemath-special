@@ -2,3 +2,4 @@
 
 - 2026-12-17T22:07:27Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: none.
 Fix ruff gate errors: remove stray probe, shebang.
+- 2026-12-17T22:13:29Z launcher: no commit for 60 s; 452 s elapsed. Files changed so far: docs/python.md, docs/worker-notes/demand-4f9fc3f2e7774d1aaab502c7ae2c5219.md, python/examples/struve_probe.py, python/pyo3/src/lib.rs, python/tests/test_struve.py.
