@@ -31,7 +31,7 @@ func testStruve[T Float](t *testing.T) {
 		bound := num(col("k")) * eps[T]() * num(col("scale"))
 		require(t, math.Abs(float64(y)-num(col("o"))) <= bound, row, y)
 	}
-	require(t, errorRows == choose(is32[T](), 12, 24), "error rows", errorRows)
+	require(t, errorRows == choose(is32[T](), 24, 12), "error rows", errorRows)
 	for name, f := range funcs {
 		_, err := f(T(math.Inf(1)))
 		require(t, expectedError("InvalidInput:x", err), name)
