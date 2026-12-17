@@ -26,7 +26,7 @@ export function results(text: string): Record<string, string>[] {
 
 export function fixtures(): Record<string, string>[] {
   const root = new URL("../../../tests/", import.meta.url);
-  return ["fixtures", "data"].flatMap((dir) =>
+  return ["fixtures", "data", "data/struve"].flatMap((dir) =>
     readdirSync(new URL(`${dir}/`, root))
       .filter((file): boolean => file.endsWith(".tsv"))
       .flatMap((file) => {

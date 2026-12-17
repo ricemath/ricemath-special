@@ -176,6 +176,10 @@ Use `=SPECIAL.<NAME>(arguments)` in a cell. All inputs and results are dimension
 | `SPECIAL.ZETAC` | `s`: finite real exponent; one is a pole. | [`ZETAC`](#zetac) |
 | `SPECIAL.DILOG` | `x`: finite coordinate <= 1. | [`DILOG`](#dilog) |
 | `SPECIAL.DIRICHLET_ETA` | `s`: finite real exponent. | [`DIRICHLET_ETA`](#dirichlet_eta) |
+| `SPECIAL.STRUVE_H0` | `x`: finite coordinate. | [`STRUVE_H0`](#struve_h0) |
+| `SPECIAL.STRUVE_H1` | `x`: finite coordinate. | [`STRUVE_H1`](#struve_h1) |
+| `SPECIAL.STRUVE_L0` | `x`: finite coordinate. | [`STRUVE_L0`](#struve_l0) |
+| `SPECIAL.STRUVE_L1` | `x`: finite coordinate. | [`STRUVE_L1`](#struve_l1) |
 
 ### `ERF`
 
@@ -1171,6 +1175,94 @@ Use `=SPECIAL.<NAME>(arguments)` in a cell. All inputs and results are dimension
 ```
 
 - **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
+
+### `STRUVE_H0`
+
+- **In plain words:** Gives the Struve function H0 at `x`, an odd function that appears with Bessel functions.
+
+- **Call:** `=SPECIAL.STRUVE_H0(x)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number (cell or typed value) | none | finite coordinate | finite real number. |
+
+- **Result:** one number in the cell, no unit. The value of the function, no unit.
+- **Errors:** An input is NaN or infinite (invalid input). Excel shows `#NUM!` for an invalid input or a result that is too large. Hover over the cell to read the cause.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.STRUVE_H0(1.5) | 0.736723465604
+```
+
+- **Method:** It uses power series and, for large `x` in H, asymptotic expansions, calculated by the same Rust core for every language.
+
+### `STRUVE_H1`
+
+- **In plain words:** Gives the Struve function H1 at `x`, an even function.
+
+- **Call:** `=SPECIAL.STRUVE_H1(x)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number (cell or typed value) | none | finite coordinate | finite real number. |
+
+- **Result:** one number in the cell, no unit. The value of the function, no unit.
+- **Errors:** An input is NaN or infinite (invalid input). Excel shows `#NUM!` for an invalid input or a result that is too large. Hover over the cell to read the cause.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.STRUVE_H1(1.5) | 0.410288475969
+```
+
+- **Method:** It uses power series and, for large `x` in H, asymptotic expansions, calculated by the same Rust core for every language.
+
+### `STRUVE_L0`
+
+- **In plain words:** Gives the modified Struve function L0 at `x`, an odd function.
+
+- **Call:** `=SPECIAL.STRUVE_L0(x)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number (cell or typed value) | none | finite coordinate | finite real number. |
+
+- **Result:** one number in the cell, no unit. The value of the function, no unit.
+- **Errors:** An input is NaN or infinite (invalid input). The result of L grows fast: it is too large to store for `|x|` above about 713 (no value). Excel shows `#NUM!` for an invalid input or a result that is too large. Hover over the cell to read the cause.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.STRUVE_L0(1.5) | 1.21616251072
+```
+
+- **Method:** It uses power series and, for large `x` in H, asymptotic expansions, calculated by the same Rust core for every language.
+
+### `STRUVE_L1`
+
+- **In plain words:** Gives the modified Struve function L1 at `x`, an even function.
+
+- **Call:** `=SPECIAL.STRUVE_L1(x)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number (cell or typed value) | none | finite coordinate | finite real number. |
+
+- **Result:** one number in the cell, no unit. The value of the function, no unit.
+- **Errors:** An input is NaN or infinite (invalid input). The result of L grows fast: it is too large to store for `|x|` above about 713 (no value). Excel shows `#NUM!` for an invalid input or a result that is too large. Hover over the cell to read the cause.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.STRUVE_L1(1.5) | 0.553856908447
+```
+
+- **Method:** It uses power series and, for large `x` in H, asymptotic expansions, calculated by the same Rust core for every language.
 
 ## Errors
 

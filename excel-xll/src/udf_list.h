@@ -65,3 +65,7 @@ UDF(zeta, ZETA, unary, "Riemann zeta function. Dimensionless arguments and resul
 UDF(zetac, ZETAC, unary, "Riemann zeta minus one. Dimensionless arguments and result.")
 UDF(dilog, DILOG, unary, "Real dilogarithm. Dimensionless arguments and result.")
 UDF(dirichlet_eta, DIRICHLET_ETA, unary, "Dirichlet eta function. Dimensionless arguments and result.")
+UDF(struve_h0, STRUVE_H0, unary, "Struve function H0. Dimensionless arguments and result.")
+UDF(struve_h1, STRUVE_H1, unary, "Struve function H1. Dimensionless arguments and result.")
+UDF(struve_l0, STRUVE_L0, unary, "Modified Struve function L0. Dimensionless arguments and result.")
+UDF(struve_l1, STRUVE_L1, unary, "Modified Struve function L1. Dimensionless arguments and result.")

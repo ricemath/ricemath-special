@@ -17,7 +17,7 @@ function run(path: string, ...args: string[]): ReturnType<typeof spawnSync> {
     timeout: 10000,
   });
 }
-await test("Given JSDoc, when checked, then 44 functions and the registration map agree", (): void => {
+await test("Given JSDoc, when checked, then 48 functions and the registration map agree", (): void => {
   const path = fixture();
   assert.equal(run(path, "functions-json", "--check").status, 0);
   const metadata = JSON.parse(
@@ -27,7 +27,7 @@ await test("Given JSDoc, when checked, then 44 functions and the registration ma
   };
   const register = readFileSync(join(path, "excel/src/register.ts"), "utf8");
   const ids = [...register.matchAll(/^  ([A-Z_0-9]+): functions\.(\w+),$/gm)];
-  assert.equal(metadata.functions.length, 44);
+  assert.equal(metadata.functions.length, 48);
   assert.deepEqual(ids.map((m) => m[1]).sort(), metadata.functions.map((f) => f.id).sort());
   for (const match of ids) assert.equal(match[1], match[2]?.toUpperCase());
 });
