@@ -1,0 +1,18 @@
+name = "ricemath_special"
+description = "Special functions (gamma, beta, erf, polygamma) with checked errors"
+long-description = """Ricemath_special calculates special functions on real numbers, for Float and Long_Float. A special function is a named formula that statistics, physics and engineering need, and that has no simple form.
+
+The main functions are Gamma, Ln_Gamma, Beta, Erf, Erfc, Gamma_P, Gamma_Q, Beta_Inc, the inverse of the incomplete gamma and beta functions, Digamma, Polygamma and the zeta functions.
+
+Each function checks its inputs. A bad input gives an error value with a name and a reason, not a wrong number and not an exception. The package allocates no memory on the heap.
+
+User page and function list: https://ricemath.com/special
+"""
+version = "0.1.1"
+website = "https://ricemath.com/special"
+authors = ["Kevin J. Rice"]
+maintainers = ["Kevin J. Rice <info@ricemath.com>"]
+maintainers-logins = ["justanyone"]
+licenses = "MIT OR Apache-2.0"
+tags = ["math", "special-functions", "gamma", "statistics", "spark"]
+project-files = ["ricemath_special.gpr"]
