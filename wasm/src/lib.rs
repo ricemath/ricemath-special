@@ -16,11 +16,12 @@ pub enum CallError {
 }
 // One registry keeps names, arities, dispatch and bit-equivalence tests together.
 macro_rules! functions {
-    ($(($id:literal, $name:literal, $module:ident, $f:ident, $($arg:ident),+));+ $(;)?) => {
+    ($(($id:literal, $name:literal, $module:ident, $f:ident, $($arg:ident),+));+ ;
+     after_order: $(($tid:literal, $tname:literal, $tmodule:ident, $tf:ident, $($targ:ident),+));+ $(;)?) => {
         /// Function names in fixture plan order, each nul-terminated.
-        pub const FUNCTION_NAMES: [&CStr; 44] = [$($name),+, c"expint_en", c"polygamma"];
+        pub const FUNCTION_NAMES: [&CStr; 48] = [$($name),+, c"expint_en", c"polygamma", $($tname),+];
         /// Core argument names in C signature order for each number.
-        pub const ARGUMENT_NAMES: [&[&str]; 44] = [$(&[$(stringify!($arg)),+]),+, &["n", "x"], &["n", "x"]];
+        pub const ARGUMENT_NAMES: [&[&str]; 48] = [$(&[$(stringify!($arg)),+]),+, &["n", "x"], &["n", "x"], $(&[$(stringify!($targ)),+]),+];
         /// Calls a numbered function, rounding arguments to `T` and replacing `out` on success.
         ///
         /// # Errors
@@ -41,6 +42,7 @@ macro_rules! functions {
                     }
                 }
                 $(($id, [$($arg),+]) => ricemath_special::$module::$f($(T::from_f64(*$arg)),+),)+
+                $(($tid, [$($targ),+]) => ricemath_special::$tmodule::$tf($(T::from_f64(*$targ)),+),)+
                 _ => return Err(CallError::BadCall("wrong argument count")),
             }.map_err(CallError::Core)?;
             out.clear();
@@ -113,6 +115,11 @@ functions! {
     (39, c"zetac", polygamma, zetac, s);
     (40, c"dilog", polygamma, dilog, x);
     (41, c"dirichlet_eta", polygamma, dirichlet_eta, s);
+    after_order:
+    (44, c"struve_h0", struve, struve_h0, x);
+    (45, c"struve_h1", struve, struve_h1, x);
+    (46, c"struve_l0", struve, struve_l0, x);
+    (47, c"struve_l1", struve, struve_l1, x);
 }
 fn checked_order(n: f64) -> Result<u32, ricemath_special::Error> {
     if !n.is_finite() || n < 0.0 || n > f64::from(u32::MAX) || n - Float::floor(n) > 0.0 {
@@ -217,7 +224,7 @@ exports! {
     rm_special_wasm_result_len() -> u32, STATE.with(|s| u32::try_from(s.borrow().results.len()).unwrap_or(0));
     "Returns the address of the last call's 208-byte detail.",
     rm_special_wasm_detail_ptr() -> u32, STATE.with(|s| wasm_address(core::ptr::from_ref(&s.borrow().detail)));
-    "Returns the number of callable functions.", rm_special_wasm_function_count() -> u32, 44;
+    "Returns the number of callable functions.", rm_special_wasm_function_count() -> u32, 48;
     "Returns a nul-terminated function name, or zero for an unknown number.",
     rm_special_wasm_function_name(function: u32) -> u32,
     FUNCTION_NAMES.get(function as usize).map_or(0, |n| wasm_address(n.as_ptr()));
@@ -294,7 +301,7 @@ mod tests {
     #[test]
     fn bad_calls_clear_results_and_record_reason() {
         for (id, args, reason) in [
-            (44, vec![0.5], "unknown function number"),
+            (48, vec![0.5], "unknown function number"),
             (10, vec![0.5, 0.5], "wrong argument count"),
             (1, vec![0.5, 0.5], "wrong argument count"),
         ] {
@@ -341,8 +348,8 @@ mod tests {
                 .collect::<Vec<_>>(),
             names.as_slice()
         );
-        assert_eq!(rm_special_wasm_function_count(), 44);
-        assert_eq!(rm_special_wasm_function_name(44), 0);
+        assert_eq!(rm_special_wasm_function_count(), 48);
+        assert_eq!(rm_special_wasm_function_name(48), 0);
         assert_eq!(kind_name(100), c"bad_call".as_ptr());
         assert_eq!(
             kind_name(513),
