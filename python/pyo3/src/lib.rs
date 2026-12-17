@@ -300,10 +300,30 @@ mod functions {
     );
 
     // Struve functions
-    function!(struve_h0, struve_h0_f32, ricemath_special::struve::struve_h0, x);
-    function!(struve_h1, struve_h1_f32, ricemath_special::struve::struve_h1, x);
-    function!(struve_l0, struve_l0_f32, ricemath_special::struve::struve_l0, x);
-    function!(struve_l1, struve_l1_f32, ricemath_special::struve::struve_l1, x);
+    function!(
+        struve_h0,
+        struve_h0_f32,
+        ricemath_special::struve::struve_h0,
+        x
+    );
+    function!(
+        struve_h1,
+        struve_h1_f32,
+        ricemath_special::struve::struve_h1,
+        x
+    );
+    function!(
+        struve_l0,
+        struve_l0_f32,
+        ricemath_special::struve::struve_l0,
+        x
+    );
+    function!(
+        struve_l1,
+        struve_l1_f32,
+        ricemath_special::struve::struve_l1,
+        x
+    );
 
     /// Adds every function to the module, in the order of the ctypes table.
     pub(super) fn add(module: &pyo3::Bound<'_, pyo3::types::PyModule>) -> PyResult<()> {
