@@ -11,7 +11,7 @@ _LANGS = [
     ("Rust", BASE + "README.md"), ("Go", BASE + "go/README.md"),
     ("Python", BASE + "python/README.md"),
     ("JavaScript and TypeScript", BASE + "wasm/js/README.md"),
-    ("C", BASE + "docs/c-api.md"), ("R (under construction)", UNDER + "r"),
+    ("C", BASE + "docs/c-api.md"), ("R", BASE + "r/README.md"),
     ("Perl", BASE + "docs/perl.md"),
     ("Java (under construction)", UNDER + "java"), ("Ada", BASE + "docs/ada.md"),
     ("Kotlin (under construction)", UNDER + "kotlin"),
@@ -132,7 +132,7 @@ def run(root: Path) -> list[str]:
     ftext = (root / REF).read_text(encoding="utf-8")
     errs = check_reference(ftext, funcs)
     ref = sections(ftext)
-    pages = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md"]
+    pages = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md"]
     for pattern in ("docs/*.md", "docs/pages/*.md"):
         pages += sorted(str(p.relative_to(root)) for p in root.glob(pattern))
     for page in dict.fromkeys(pages):
