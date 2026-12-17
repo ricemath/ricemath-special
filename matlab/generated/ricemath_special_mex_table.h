@@ -720,6 +720,70 @@ static int32_t rm_adapt_dirichlet_eta(const double *a, int single, double *out,
     return code;
 }
 
+static int32_t rm_adapt_struve_h0(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_struve_h0_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_struve_h0(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_struve_h1(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_struve_h1_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_struve_h1(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_struve_l0(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_struve_l0_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_struve_l0(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_struve_l1(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_struve_l1_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_struve_l1(a[0], out, detail);
+    }
+    return code;
+}
+
 static const rm_entry rm_table[] = {
 
     {"gamma", 1, 0u, rm_adapt_gamma},
@@ -810,7 +874,15 @@ static const rm_entry rm_table[] = {
 
     {"dirichlet_eta", 1, 0u, rm_adapt_dirichlet_eta},
 
+    {"struve_h0", 1, 0u, rm_adapt_struve_h0},
+
+    {"struve_h1", 1, 0u, rm_adapt_struve_h1},
+
+    {"struve_l0", 1, 0u, rm_adapt_struve_l0},
+
+    {"struve_l1", 1, 0u, rm_adapt_struve_l1},
+
 };
 
-enum { RM_TABLE_SIZE = 44 };
+enum { RM_TABLE_SIZE = 48 };
 #endif

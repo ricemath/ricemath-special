@@ -34,6 +34,10 @@ export interface Functions {
   zetac(s: number): number;
   dilog(x: number): number;
   dirichletEta(s: number): number;
+  struveH0(x: number): number;
+  struveH1(x: number): number;
+  struveL0(x: number): number;
+  struveL1(x: number): number;
 
   erfi(x: number): number;
   lnErfc(x: number): number;
