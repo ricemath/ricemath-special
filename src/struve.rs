@@ -188,7 +188,7 @@ fn l<T: Float>(x: T, order: u32) -> Result<T, Error> {
 /// ```
 /// use ricemath_special::struve::struve_h0;
 /// assert_eq!(struve_h0(0.0_f64).unwrap(), 0.0);
-/// assert!((struve_h0(1.0_f64).unwrap() - 0.568_656_627_048_262_9).abs() < 1e-14);
+/// assert!((struve_h0(1.0_f64).unwrap() - 0.568_656_627_048_288).abs() < 1e-14);
 /// ```
 ///
 /// # See also
