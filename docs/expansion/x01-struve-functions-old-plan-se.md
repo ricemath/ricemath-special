@@ -20,8 +20,8 @@ series with positive terms. All work is in `f64` and the result is rounded to th
 
 Tests: `tests/struve.rs`; fixtures `tests/data/struve/struve.tsv` and `tests/data/struve/struve_f32.tsv` come
 from `tools/oracle/gen_struve.py` (mpmath at 60 digits, and scipy.special as a second source). The tables are
-in a subfolder because the replays of the other languages read `tests/data/*.tsv`, and these functions have no
-binding in those languages.
+in a subfolder because the replays of the other languages read `tests/data/*.tsv`, and the languages that replay
+`tests/data/*.tsv` do not all bind these functions.
 
 ## Left out
 
@@ -42,3 +42,8 @@ The four functions are `ricemath.special.struve_*` in MATLAB/Octave and `SPECIAL
 add-in and the XLL. `fixture_results --struve` writes the Rust results for the Struve fixtures; the MATLAB and
 Office.js replay tests compare them bit for bit (the Office.js test uses the `f64` rows). The XLL harness
 compares each UDF with the C library bit for bit at points in each method range.
+
+## Ada and Perl
+
+Ada: the generic `Ricemath_Special.Struve`, tested by `ada/tests/struve_tests.adb`. Perl:
+`Math::RiceMath::Special` exports the four names and their `_f32` forms; `perl/t/04-struve.t` tests them.

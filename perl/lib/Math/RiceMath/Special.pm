@@ -130,6 +130,10 @@ my @functions = (
     [ 'zetac',                 'rm_special_zetac',                 [qw(s)] ],
     [ 'dilog',                 'rm_special_dilog',                 [qw(x)] ],
     [ 'dirichlet_eta',         'rm_special_dirichlet_eta',         [qw(s)] ],
+    [ 'struve_h0',             'rm_special_struve_h0',             [qw(x)] ],
+    [ 'struve_h1',             'rm_special_struve_h1',             [qw(x)] ],
+    [ 'struve_l0',             'rm_special_struve_l0',             [qw(x)] ],
+    [ 'struve_l1',             'rm_special_struve_l1',             [qw(x)] ],
 );
 
 for my $row (@functions) {
@@ -546,6 +550,38 @@ Gives the Dirichlet eta function: the alternating sum of k to the power -s. It e
 =head2 dirichlet_eta_f32
 
 Single precision form of L</dirichlet_eta>. C<my $result = dirichlet_eta_f32($s);> Same domains and errors. C<printf "%.10g\n", dirichlet_eta_f32(2);>
+
+=head2 struve_h0
+
+The Struve function H0, odd in C<x>. Call: C<my $result = struve_h0($x);> C<x> must be finite, else C<InvalidInput>. Example: C<printf "%.10g\n", struve_h0(0);>
+
+=head2 struve_h0_f32
+
+Single precision form of L</struve_h0>. C<my $result = struve_h0_f32($x);> Same domains and errors.
+
+=head2 struve_h1
+
+The Struve function H1, even in C<x>. Call: C<my $result = struve_h1($x);> C<x> must be finite, else C<InvalidInput>. Example: C<printf "%.10g\n", struve_h1(0);>
+
+=head2 struve_h1_f32
+
+Single precision form of L</struve_h1>. C<my $result = struve_h1_f32($x);> Same domains and errors.
+
+=head2 struve_l0
+
+The modified Struve function L0, odd in C<x>. Overflow is C<NoValue>. Call: C<my $result = struve_l0($x);> C<x> must be finite, else C<InvalidInput>. Example: C<printf "%.10g\n", struve_l0(0);>
+
+=head2 struve_l0_f32
+
+Single precision form of L</struve_l0>. C<my $result = struve_l0_f32($x);> Same domains and errors.
+
+=head2 struve_l1
+
+The modified Struve function L1, even in C<x>. Overflow is C<NoValue>. Call: C<my $result = struve_l1($x);> C<x> must be finite, else C<InvalidInput>. Example: C<printf "%.10g\n", struve_l1(0);>
+
+=head2 struve_l1_f32
+
+Single precision form of L</struve_l1>. C<my $result = struve_l1_f32($x);> Same domains and errors.
 
 =head1 ERRORS
 

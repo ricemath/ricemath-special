@@ -1,0 +1,51 @@
+package main;
+use 5.020;
+use strict;
+use warnings;
+use autodie;
+use Test2::V0;
+use FindBin qw($Bin);
+use File::Spec;
+use Math::RiceMath::Special ();
+
+my $root = File::Spec->catdir( $Bin, '..', '..' );
+skip_all('repository checkout required') if !-e File::Spec->catfile( $root, '.git' );
+skip_all('native library not installed')
+    if !$ENV{RICEMATH_SPECIAL_LIB}
+    && dies { Math::RiceMath::Special::_library_path(); };    ## no critic (Subroutines::ProtectPrivateSubs) -- Test the internal discovery.
+
+# Given the Struve fixtures made by the oracle, when Perl calls C, then each row meets |y-o| <= k eps scale.
+for my $case ( [ q{}, 'struve.tsv', 2**-52 ], [ '_f32', 'struve_f32.tsv', 2**-23 ] ) {
+    my ( $suffix, $file, $eps ) = @{$case};
+    my $path = File::Spec->catfile( $root, 'tests', 'data', 'struve', $file );
+    open my $handle, '<', $path;
+    chomp( my @lines = grep { !/\A\#/xms } <$handle> );
+    close $handle;
+    my @columns = split /\t/xms, shift @lines;
+    my $rows    = 0;
+    for my $line (@lines) {
+        my %row;
+        @row{@columns} = split /\t/xms, $line;
+        my $call = Math::RiceMath::Special->can( $row{function} . $suffix );
+        my $x    = 0 + $row{a1};
+        $rows++;
+
+        if ( $row{error} ne q{-} ) {
+            my ($kind) = split /:/xms, $row{error};
+            my $error  = dies { $call->($x); };
+            ok( $error && $error->isa("Math::RiceMath::Special::Error::$kind"),
+                "$row{function}$suffix($row{a1}) throws $kind" );
+            next;
+        }
+        ok( abs( $call->($x) - $row{o} ) <= $row{k} * $eps * $row{scale},
+            "$row{function}$suffix($row{a1}) within the bound"
+        );
+    }
+    ok( $rows > 0, "$file has rows" );
+}
+
+# Given a bad call, when made, then it throws.
+ok( dies { Math::RiceMath::Special::struve_l0(800) }, 'L0 overflow throws' );
+
+done_testing;
+1;

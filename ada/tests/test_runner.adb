@@ -9,6 +9,7 @@ with AUnit.Test_Suites;
 with Ricemath_Special;
 with Ricemath_Special.Erf;
 with Erfcx_Tests;
+with Struve_Tests;
 with Gamma_Tests;
 with Beta_Tests;
 with Incomplete_Gamma_Tests;
@@ -338,6 +339,12 @@ is
       Erfcx_Tests;
    end Check_Erfcx;
 
+   procedure Check_Struve (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Struve_Tests;
+   end Check_Struve;
+
    procedure Check_Gamma (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
@@ -385,6 +392,8 @@ is
         (T, Check_Gamma'Unrestricted_Access, "gamma, beta, gamma_ratio");
       Register_Routine
         (T, Check_Erfcx'Unrestricted_Access, "scaled error functions");
+      Register_Routine
+        (T, Check_Struve'Unrestricted_Access, "Struve functions");
       Register_Routine
         (T, Check_Erf_Replay'Unrestricted_Access, "erf and erfc replay");
       Register_Routine

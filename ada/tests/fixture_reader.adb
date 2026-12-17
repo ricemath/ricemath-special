@@ -136,15 +136,15 @@ package body Fixture_Reader is
                Count : Natural := 0;
             begin
                for C in 1 .. 3 loop
-                  declare
-                     Field : constant String :=
-                       To_String (Row (Col (T, "a" & Image (C))));
-                  begin
-                     if not Is_Absent (Field) then
-                        Count := Count + 1;
-                        Given (Count) := Num (Field);
-                     end if;
-                  end;
+                  --  A missing aN column is an absent argument.
+                  if Col (T, "a" & Image (C)) > 0
+                    and then not Is_Absent
+                                   (To_String (Row (Col (T, "a" & Image (C)))))
+                  then
+                     Count := Count + 1;
+                     Given (Count) :=
+                       Num (To_String (Row (Col (T, "a" & Image (C)))));
+                  end if;
                end loop;
                declare
                   Got : constant Outcome := F (Given (1 .. Count));
