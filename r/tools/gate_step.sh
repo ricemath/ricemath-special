@@ -3,11 +3,6 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
-# Checked here, not in the tool list of tools/gate.sh: that list is the fixed set of
-# gate-prerequisites.mjs.
-command -v R >/dev/null 2>&1 || fail "required tool R is not installed"
-command -v Rscript >/dev/null 2>&1 || fail "required tool Rscript is not installed"
-Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
 J="-j 2"
 mkdir -p target
 # A new folder for each run, so that no old object or library is used.
@@ -17,6 +12,14 @@ cp -R r/. "$WORK/pkg/"
 cargo build --offline --locked $J --quiet --release -p ricemath-special-capi
 cargo run --offline --locked $J --quiet -p ricemath-special-wasm --example fixture_results > "$WORK/results.tsv"
 cargo run --offline --locked $J --quiet -p ricemath-special-wasm --example fixture_results -- --extra > "$WORK/extra.tsv"
+# The R tools. Their folder goes first in PATH only after the cargo commands, because it also holds a
+# C compiler, and a system R can be a different installation.
+if [ -x "$HOME/.local/rlang/bin/Rscript" ]; then export PATH="$HOME/.local/rlang/bin:$PATH"; fi
+# Checked here, not in the tool list of tools/gate.sh: that list is the fixed set of
+# gate-prerequisites.mjs.
+command -v R >/dev/null 2>&1 || fail "required tool R is not installed"
+command -v Rscript >/dev/null 2>&1 || fail "required tool Rscript is not installed"
+Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
 RICEMATH_SPECIAL_INCLUDE="$PWD/capi/include" RICEMATH_SPECIAL_LIBRARY="$PWD/target/release/libricemath_special_capi.a" \
   R CMD INSTALL --preclean --library="$WORK/lib" "$WORK/pkg" > "$WORK/install.out" 2>&1 \
   || { cat "$WORK/install.out"; fail "R CMD INSTALL failed"; }
