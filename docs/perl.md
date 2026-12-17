@@ -1417,12 +1417,11 @@ printf "%.10g\n", dirichlet_eta(2);
 - **In plain words:** `struve_h0` and `struve_h1` are the Struve functions H0 and H1. `struve_l0` and `struve_l1` are the modified functions L0 and L1. H0 and L0 are odd in `x`; H1 and L1 are even.
 - **Call:** `my $result = struve_h0($x);`, after `use Math::RiceMath::Special qw(struve_h0);`. The other three are the same. Add `_f32` to a name for `f32`.
 - **Inputs:** `x`, a number with no unit. It must be finite.
-- **Result:** One number. It has no unit.
+- **Result:** One number with no unit.
 - **Errors:** The call throws an exception object. Catch it with `eval`.
   - `Math::RiceMath::Special::Error::InvalidInput`: `x` is not finite, or the number of arguments is wrong.
   - `Math::RiceMath::Special::Error::NoValue`: L0 or L1 is larger than the biggest number of the type (`|x|` above about 713 for `f64`). Use a smaller `|x|`.
 - **Method:** A power series; for H above 36 the Hankel and asymptotic expansions.
-- **Examples:**
 
 ```perl
 printf "%.10g\n", struve_h0(0);
@@ -1431,7 +1430,6 @@ printf "%.10g\n", struve_h0(0);
 ```text
 0
 ```
-
 ```perl
 printf "%.10g\n", struve_h1(0);
 ```
@@ -1439,7 +1437,6 @@ printf "%.10g\n", struve_h1(0);
 ```text
 0
 ```
-
 ```perl
 printf "%.10g\n", struve_l0(0);
 ```
@@ -1447,7 +1444,6 @@ printf "%.10g\n", struve_l0(0);
 ```text
 0
 ```
-
 ```perl
 printf "%.10g\n", struve_l1(0);
 ```

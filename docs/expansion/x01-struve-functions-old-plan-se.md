@@ -45,7 +45,5 @@ compares each UDF with the C library bit for bit at points in each method range.
 
 ## Ada and Perl
 
-Ada has a native port, the generic `Ricemath_Special.Struve` (`Struve_H0`, `Struve_H1`, `Struve_L0`,
-`Struve_L1`). `ada/tests/struve_tests.adb` replays both Struve fixtures with the fixture bounds and checks
-parity and overflow. `Math::RiceMath::Special` in Perl exports `struve_h0`, `struve_h1`, `struve_l0`,
-`struve_l1` and their `_f32` forms through the C library. `perl/t/04-struve.t` replays both fixtures.
+Ada: the generic `Ricemath_Special.Struve`, tested by `ada/tests/struve_tests.adb`. Perl:
+`Math::RiceMath::Special` exports the four names and their `_f32` forms; `perl/t/04-struve.t` tests them.
