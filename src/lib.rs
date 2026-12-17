@@ -76,6 +76,7 @@ pub mod gamma_ratio;
 pub mod incomplete_beta;
 pub mod incomplete_gamma;
 pub mod polygamma;
+pub mod struve;
 
 pub use error::Error;
 pub use float::Float;
