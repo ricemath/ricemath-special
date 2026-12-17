@@ -80,6 +80,11 @@ func struveSeries(x float64, order int, alt bool) float64 {
 
 // struveHLarge returns H_order(x) for x > 36.
 func struveHLarge(x float64, order int) float64 {
+	return struveHLargeY(x, order) + struveHLargeR(x, order)/math.Pi
+}
+
+// struveHLargeY returns the Bessel Y part of the large-x expansion.
+func struveHLargeY(x float64, order int) float64 {
 	mu := 4.0 * float64(order*order)
 	p, q, a := 1.0, 0.0, 1.0
 	last := math.Inf(1)
@@ -108,7 +113,11 @@ func struveHLarge(x float64, order int) float64 {
 		}
 	}
 	chi := x - float64(order)*(math.Pi/2) - math.Pi/4
-	y := math.Sqrt(2/(math.Pi*x)) * (p*math.Sin(chi) + q*math.Cos(chi))
+	return math.Sqrt(2/(math.Pi*x)) * (p*math.Sin(chi) + q*math.Cos(chi))
+}
+
+// struveHLargeR returns the asymptotic remainder series (before the 1/pi factor).
+func struveHLargeR(x float64, order int) float64 {
 	inv := 2 / x
 	g, h := 1.0, -2.0
 	pw := 1.0
@@ -137,7 +146,7 @@ func struveHLarge(x float64, order int) float64 {
 		g *= float64(k) + 0.5
 		pw *= inv * inv
 	}
-	return y + r/math.Pi
+	return r
 }
 
 func struveH[T Float](x T, order int) (T, error) {
