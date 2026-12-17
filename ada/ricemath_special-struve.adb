@@ -46,7 +46,6 @@ is
 
    function Series
      (X : Long_Float; Order : Natural; Alt : Boolean) return Long_Float;
-   --  Sum with ratio -+x^2 / ((2j+3)(2j+3+2 order)); Alt selects the sign.
    function Series
      (X : Long_Float; Order : Natural; Alt : Boolean) return Long_Float
    is
@@ -70,7 +69,6 @@ is
    end Series;
 
    function H_Large (X : Long_Float; Order : Natural) return Long_Float;
-   --  H_order(x) for x > 36 and Order 0 or 1.
    function H_Large (X : Long_Float; Order : Natural) return Long_Float is
       Mu       : constant Long_Float := 4.0 * Long_Float (Order * Order);
       Inv      : constant Long_Float := 2.0 / X;
@@ -114,7 +112,6 @@ is
 
    function Eval
      (X : Real; Order : Natural; Modified : Boolean) return R.Result;
-   --  H or L of order 0 or 1; L overflows the Long_Float series above 720.
    function Eval
      (X : Real; Order : Natural; Modified : Boolean) return R.Result
    is
