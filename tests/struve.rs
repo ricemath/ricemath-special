@@ -33,8 +33,8 @@ fn replay<T: Float>(data: &str) {
 
 #[test]
 fn oracle_rows() {
-    replay::<f64>(include_str!("data/struve.tsv"));
-    replay::<f32>(include_str!("data/struve_f32.tsv"));
+    replay::<f64>(include_str!("data/struve/struve.tsv"));
+    replay::<f32>(include_str!("data/struve/struve_f32.tsv"));
 }
 
 #[test]

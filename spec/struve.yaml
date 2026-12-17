@@ -5,9 +5,9 @@ row: SPECIAL-X01-STRUVE-FUNCTIONS-OLD-PLAN-SE-RS
 functions: [struve_h0, struve_h1, struve_l0, struve_l1]
 signatures: "pub fn struve_h0<T: Float>(x: T) -> Result<T, Error>; pub fn struve_h1<T: Float>(x: T) -> Result<T, Error>; pub fn struve_l0<T: Float>(x: T) -> Result<T, Error>; pub fn struve_l1<T: Float>(x: T) -> Result<T, Error>"
 summary: "Struve functions H0, H1 and modified Struve functions L0, L1"
-fixture: ../data/struve.tsv struve_h0
+fixture: ../data/struve/struve.tsv struve_h0
 formula: "H_v(x) = sum (-1)^k (x/2)^(2k+v+1) / (Gamma(k+3/2) Gamma(k+v+3/2)); L_v with all terms positive; H_v = Y_v + R_v for |x| > 36; method in the module doc of src/struve.rs"
-range_note: "x finite (else InvalidInput x); L overflows above about 713 (NoValue); fixtures: tests/data/struve.tsv and struve_f32.tsv"
+range_note: "x finite (else InvalidInput x); L overflows above about 713 (NoValue); fixtures: tests/data/struve/struve.tsv and struve_f32.tsv"
 citations:
   - source: "Definitions, power series and large-argument expansions of the Struve functions as the handbooks give them; mpmath and scipy.special reference values only; no source text read or code ported"
     locator: missing

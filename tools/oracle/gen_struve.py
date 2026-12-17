@@ -56,7 +56,8 @@ def main() -> None:
                     [name, repr(x), "-", repr(float(o)), repr(peer), repr(float(scale)), "32"],
                 )
         lines = header + ["\t".join(r) for r in rows]
-        path = HERE.parents[1] / "tests/data" / f"struve{suffix}.tsv"
+        # A subfolder: the cross-language replays read tests/data/*.tsv, and these rows are Rust only.
+        path = HERE.parents[1] / "tests/data/struve" / f"struve{suffix}.tsv"
         path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 

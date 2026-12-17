@@ -18,8 +18,10 @@ Method: power series. `H` is summed in double-double arithmetic for `|x| <= 36`,
 `H = Y + R` with the Hankel expansion of `Y` and the asymptotic series of `R = H - Y`. `L` uses the
 series with positive terms. All work is in `f64` and the result is rounded to the type.
 
-Tests: `tests/struve.rs`; fixtures `tests/data/struve.tsv` and `tests/data/struve_f32.tsv` come from
-`tools/oracle/gen_struve.py` (mpmath at 60 digits, and scipy.special as a second source).
+Tests: `tests/struve.rs`; fixtures `tests/data/struve/struve.tsv` and `tests/data/struve/struve_f32.tsv` come
+from `tools/oracle/gen_struve.py` (mpmath at 60 digits, and scipy.special as a second source). The tables are
+in a subfolder because the replays of the other languages read `tests/data/*.tsv`, and these functions have no
+binding in those languages.
 
 ## Left out
 
