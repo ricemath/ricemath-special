@@ -900,3 +900,15 @@ f1!("The `dilog` function; see the core module for its domain.", rm_special_dilo
 
 #[rustfmt::skip]
 f1!("The `dirichlet_eta` function; see the core module for its domain.", rm_special_dirichlet_eta, rm_special_dirichlet_eta_f32, ricemath_special::polygamma::dirichlet_eta, s);
+
+#[rustfmt::skip]
+f1!("The Struve function `H0`; see the core module for its domain.", rm_special_struve_h0, rm_special_struve_h0_f32, ricemath_special::struve::struve_h0, x);
+
+#[rustfmt::skip]
+f1!("The Struve function `H1`; see the core module for its domain.", rm_special_struve_h1, rm_special_struve_h1_f32, ricemath_special::struve::struve_h1, x);
+
+#[rustfmt::skip]
+f1!("The Struve function `L0`; see the core module for its domain.", rm_special_struve_l0, rm_special_struve_l0_f32, ricemath_special::struve::struve_l0, x);
+
+#[rustfmt::skip]
+f1!("The Struve function `L1`; see the core module for its domain.", rm_special_struve_l1, rm_special_struve_l1_f32, ricemath_special::struve::struve_l1, x);

@@ -107,6 +107,10 @@ static void part3_exercise##S(void) \
     VALUE(S, zetac, -1.5, inverse_tolerance, (T)0); \
     VALUE(S, dilog, 0.0, inverse_tolerance, (T)0); \
     VALUE(S, dirichlet_eta, 0.5, inverse_tolerance, (T)0); \
+    VALUE(S, struve_h0, 0.0, inverse_tolerance, (T)0); \
+    VALUE(S, struve_h1, 0.0, inverse_tolerance, (T)0); \
+    VALUE(S, struve_l0, 0.0, inverse_tolerance, (T)0); \
+    VALUE(S, struve_l1, 0.0, inverse_tolerance, (T)0); \
     check("expint_e1 status" #S, rm_special_expint_e1##S((T)1, &out, NULL) == 0 && out > (T)0 && out < (T)1); \
 }
 

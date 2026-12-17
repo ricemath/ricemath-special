@@ -46,7 +46,8 @@ export class SpecialError extends Error {
  *   'erfi'|'lnErfc'|'normalCdf'|'lnNormalCdf'|'normalQuantile'|'normalQuantileUpper'|
  *   'lnNormalQuantile'|'binomial'|'lnBinomial'|'lnPochhammer'|'gammaRatio'|'gammaSign'|
  *   'lnBeta'|'lnGamma'|'pochhammer'|'trigamma'|
- *   'betaIncC'|'studentTCdf'|'fCdf'|'fSf'|'binomialCdf'|'expintEn'|'expintE1'|'polygamma'|'hurwitzZeta'|'zeta'|'zetac'|'dilog'|'dirichletEta'} Member
+ *   'betaIncC'|'studentTCdf'|'fCdf'|'fSf'|'binomialCdf'|'expintEn'|'expintE1'|'polygamma'|'hurwitzZeta'|'zeta'|'zetac'|'dilog'|'dirichletEta'|
+ *   'struveH0'|'struveH1'|'struveL0'|'struveL1'} Member
  * @typedef {Record<Member, (...args: number[]) => number> & {
  *   call: (name: string, args: number[]) => Float64Array
  * }} Functions
@@ -67,6 +68,10 @@ const methods = [
   ["zetac", "zetac", 1],
   ["dilog", "dilog", 1],
   ["dirichletEta", "dirichlet_eta", 1],
+  ["struveH0", "struve_h0", 1],
+  ["struveH1", "struve_h1", 1],
+  ["struveL0", "struve_l0", 1],
+  ["struveL1", "struve_l1", 1],
 
   ["erfi", "erfi", 1],
   ["lnErfc", "ln_erfc", 1],
