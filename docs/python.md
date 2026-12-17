@@ -107,6 +107,10 @@ Every argument must be finite. Domains and endpoint errors follow the
 | `gamma_q_inv` | `rm_special_gamma_q_inv` | `gamma_q_inv_f32` | `rm_special_gamma_q_inv_f32` |
 | `beta_inc` | `rm_special_beta_inc` | `beta_inc_f32` | `rm_special_beta_inc_f32` |
 | `beta_inc_inv` | `rm_special_beta_inc_inv` | `beta_inc_inv_f32` | `rm_special_beta_inc_inv_f32` |
+| `struve_h0` | `rm_special_struve_h0` | `struve_h0_f32` | `rm_special_struve_h0_f32` |
+| `struve_h1` | `rm_special_struve_h1` | `struve_h1_f32` | `rm_special_struve_h1_f32` |
+| `struve_l0` | `rm_special_struve_l0` | `struve_l0_f32` | `rm_special_struve_l0_f32` |
+| `struve_l1` | `rm_special_struve_l1` | `struve_l1_f32` | `rm_special_struve_l1_f32` |
 
 | Other public name | Meaning |
 |---|---|
