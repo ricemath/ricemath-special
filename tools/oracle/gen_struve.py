@@ -10,9 +10,9 @@ import numpy as np
 mp, scipy, sp = map(importlib.import_module, ("mpmath", "scipy", "scipy.special"))
 HERE = pathlib.Path(__file__).resolve().parent
 POINTS = (0, 1e-6, 0.1, 0.5, 1, 2.5, 5, 8, 12, 20, 25, 35.9, 36, 36.1, 40, 100, 300, 700)
-ORDER = {"h0": (0, mp.struveh), "h1": (1, mp.struveh), "l0": (0, mp.struvel), "l1": (1, mp.struvel)}
-PEER = {"h0": lambda x: sp.struve(0, x), "h1": lambda x: sp.struve(1, x),
-        "l0": lambda x: sp.modstruve(0, x), "l1": lambda x: sp.modstruve(1, x)}
+ORDER = {"struve_h0": (0, mp.struveh), "struve_h1": (1, mp.struveh), "struve_l0": (0, mp.struvel), "struve_l1": (1, mp.struvel)}
+PEER = {"struve_h0": lambda x: sp.struve(0, x), "struve_h1": lambda x: sp.struve(1, x),
+        "struve_l0": lambda x: sp.modstruve(0, x), "struve_l1": lambda x: sp.modstruve(1, x)}
 
 
 def main() -> None:

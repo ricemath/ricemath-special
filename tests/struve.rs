@@ -10,10 +10,10 @@ fn replay<T: Float>(data: &str) {
         let n = |i: usize| f[i].parse::<f64>().unwrap();
         let x = T::from_f64(n(1));
         let got = match f[0] {
-            "h0" => struve_h0(x),
-            "h1" => struve_h1(x),
-            "l0" => struve_l0(x),
-            "l1" => struve_l1(x),
+            "struve_h0" => struve_h0(x),
+            "struve_h1" => struve_h1(x),
+            "struve_l0" => struve_l0(x),
+            "struve_l1" => struve_l1(x),
             _ => panic!("unknown function"),
         };
         match (f[2], got) {
