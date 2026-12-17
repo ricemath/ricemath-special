@@ -427,3 +427,39 @@ export function dilog(x: number): number {
 export function dirichlet_eta(s: number): number {
   return call((): number => engine().f64.dirichletEta(s));
 }
+/**
+ * Computes the Struve function H0, an odd function of x.
+ * @customfunction STRUVE_H0
+ * @param x Dimensionless finite coordinate.
+ * @returns Dimensionless value.
+ */
+export function struve_h0(x: number): number {
+  return call((): number => engine().f64.struveH0(x));
+}
+/**
+ * Computes the Struve function H1, an even function of x.
+ * @customfunction STRUVE_H1
+ * @param x Dimensionless finite coordinate.
+ * @returns Dimensionless value.
+ */
+export function struve_h1(x: number): number {
+  return call((): number => engine().f64.struveH1(x));
+}
+/**
+ * Computes the modified Struve function L0, an odd function of x.
+ * @customfunction STRUVE_L0
+ * @param x Dimensionless finite coordinate.
+ * @returns Dimensionless value.
+ */
+export function struve_l0(x: number): number {
+  return call((): number => engine().f64.struveL0(x));
+}
+/**
+ * Computes the modified Struve function L1, an even function of x.
+ * @customfunction STRUVE_L1
+ * @param x Dimensionless finite coordinate.
+ * @returns Dimensionless value.
+ */
+export function struve_l1(x: number): number {
+  return call((): number => engine().f64.struveL1(x));
+}

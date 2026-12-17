@@ -124,6 +124,30 @@ static void exercise(HMODULE library, unsigned index) {
     args[0] = INFINITY;
     check_error(invoke(library, index, args));
 }
+/* Given Struve arguments in each method range, the UDF bits and errors match the C library. */
+static void check_struve(HMODULE library) {
+    const double points[] = {0.0, -0.0, 1e-06, 1.5, -2.5, 20.0, 36.0, 36.5, -100.0, 700.0, 800.0, 1e300};
+    for (unsigned i = 0; i < sizeof(entries) / sizeof(entries[0]); ++i) {
+        if (strncmp(entries[i].procedure, "xll_struve_", 11) != 0) { continue; }
+        for (unsigned j = 0; j < sizeof(points) / sizeof(points[0]); ++j) {
+            const double args[] = {points[j], 0.0, 0.0};
+            double expected = 0.0;
+            const int32_t code = entries[i].core(args, &expected);
+            const XLOPER12 *actual = invoke(library, i, args);
+            check(actual != NULL);
+            if (actual == NULL) { continue; }
+            if (code != 0) {
+                check_error(actual);
+                continue;
+            }
+            uint64_t actual_bits = 0;
+            uint64_t expected_bits = 0;
+            (void)memcpy(&actual_bits, &actual->val.num, sizeof(actual_bits));
+            (void)memcpy(&expected_bits, &expected, sizeof(expected_bits));
+            check(actual->xltype == xltypeNum && actual_bits == expected_bits);
+        }
+    }
+}
 static void check_orders(HMODULE library) {
     const double invalid[] = {-1.0, 0.5, 4294967296.0, NAN, INFINITY, -INFINITY};
     for (unsigned i = 0; i < sizeof(entries) / sizeof(entries[0]); ++i) {
@@ -154,7 +178,8 @@ static void coverage(void) {
         "binomial", "ln_binomial", "ln_pochhammer", "beta_inc", "beta_inc_c", "student_t_cdf",
         "f_cdf", "f_sf", "binomial_cdf", "beta_inc_inv", "expint_en", "expint_e1", "gamma_p",
         "gamma_q", "gamma_p_inv", "gamma_q_inv", "digamma", "trigamma", "polygamma",
-        "hurwitz_zeta", "zeta", "zetac", "dilog", "dirichlet_eta"
+        "hurwitz_zeta", "zeta", "zetac", "dilog", "dirichlet_eta",
+        "struve_h0", "struve_h1", "struve_l0", "struve_l1"
     };
     for (unsigned i = 0; i < sizeof(required) / sizeof(required[0]); ++i) {
         unsigned found = 0;
@@ -298,6 +323,7 @@ int main(int argc, char **argv) {
         check(open_addin() == 0 && frees == 2);
     }
     check_orders(library);
+    check_struve(library);
     failures += check_docs(library, "docs/excel-xll.md");
     if (strcmp(argv[2], "--docs-only") != 0) { failures += replay(library, argv[2]); }
     if (info != NULL) {

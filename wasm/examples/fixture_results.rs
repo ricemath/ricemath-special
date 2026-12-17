@@ -33,6 +33,10 @@ fn direct<T: Float>(name: &str, args: &[f64]) -> Option<Result<T, Error>> {
         _ => {}
     }
     dispatch! {
+        ("struve_h0", struve, struve_h0, x);
+        ("struve_h1", struve, struve_h1, x);
+        ("struve_l0", struve, struve_l0, x);
+        ("struve_l1", struve, struve_l1, x);
         ("erfi", erfcx, erfi, x);
         ("ln_erfc", erfcx, ln_erfc, x);
         ("normal_cdf", erfcx, normal_cdf, x);
@@ -238,8 +242,8 @@ fn replay<T: Float>(
     Ok(count)
 }
 
-fn extra(out: &mut impl Write, bound_only: bool) -> Result<(), Failure> {
-    let folder = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../tests/data");
+fn extra(out: &mut impl Write, data: &str, bound_only: bool) -> Result<(), Failure> {
+    let folder = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(data);
     let mut files = std::fs::read_dir(folder)?.collect::<Result<Vec<_>, _>>()?;
     files.sort_by_key(std::fs::DirEntry::path);
     let mut count = 0;
@@ -294,8 +298,10 @@ fn extra(out: &mut impl Write, bound_only: bool) -> Result<(), Failure> {
 fn main() -> Result<(), Failure> {
     let mut out = io::stdout().lock();
     match std::env::args().nth(1).as_deref() {
-        Some("--extra") => return extra(&mut out, false),
-        Some("--excel") => return extra(&mut out, true),
+        Some("--extra") => return extra(&mut out, "../tests/data", false),
+        Some("--excel") => return extra(&mut out, "../tests/data", true),
+        // A separate stream: not every language replay has the Struve functions.
+        Some("--struve") => return extra(&mut out, "../tests/data/struve", false),
         _ => {}
     }
     let f64 = replay::<f64>(

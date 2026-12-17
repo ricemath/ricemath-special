@@ -10,9 +10,12 @@ function test_replay()
     assert(status, 0);
     [counts, seen, failures] = replay(fileread(path));
     [extra_counts, extra_seen, extra_failures] = replay(extra);
-    counts = counts + extra_counts;
-    seen = [seen extra_seen];
-    failures = [failures extra_failures];
+    [status, struve] = system(['"' producer '" --struve']);
+    assert(status, 0);
+    [struve_counts, struve_seen, struve_failures] = replay(struve);
+    counts = counts + extra_counts + struve_counts;
+    seen = [seen extra_seen struve_seen];
+    failures = [failures extra_failures struve_failures];
     fprintf('MATLAB replay: %d rows (f64 %d, f32 %d), %d differences\n', ...
             sum(counts), counts(1), counts(2), numel(failures));
     for k = 1:min(10, numel(failures))
@@ -20,8 +23,6 @@ function test_replay()
     end
     assert(isempty(failures), 'fixture replay differences');
     names = ricemath_special_mex('functions');
-    % The Struve fixtures are in tests/data/struve and are not replayed here.
-    names = names(cellfun(@isempty, regexp(names, '^struve_', 'once')));
     expected = [strcat('f64:', names) strcat('f32:', names)];
     assert(sort(unique(seen)), sort(expected));
 end
