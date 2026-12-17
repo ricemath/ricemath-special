@@ -29,6 +29,7 @@ class ErrorDetail(ctypes.Structure):
 
 _COUNTS = (
     (1, ("gamma", "ln_gamma", "gamma_sign", "digamma", "trigamma")),
+    (1, ("struve_h0", "struve_h1", "struve_l0", "struve_l1")),
     (1, ("erf", "erfc", "erfcx", "dawson", "erf_inv", "erfc_inv")),
     (2, ("beta", "ln_beta", "gamma_ratio", "pochhammer")),
     (2, ("gamma_p", "gamma_q", "gamma_p_inv", "gamma_q_inv")),

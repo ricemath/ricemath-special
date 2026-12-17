@@ -30,6 +30,10 @@ _FUNCTIONS = (
     ("gamma_q_inv", "a", "q"),
     ("beta_inc", "a", "b", "x"),
     ("beta_inc_inv", "a", "b", "p"),
+    ("struve_h0", "x"),
+    ("struve_h1", "x"),
+    ("struve_l0", "x"),
+    ("struve_l1", "x"),
 )
 
 
