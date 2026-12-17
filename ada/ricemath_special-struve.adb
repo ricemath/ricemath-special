@@ -17,25 +17,21 @@ is
    function Quick (A, B : Long_Float) return Dd
    is (A + B, B - ((A + B) - A));
 
+   function Sum_Error (A, B, S, V : Long_Float) return Dd
+   is (S, (A - (S - V)) + (B - V));
+
    function Two_Sum (A, B : Long_Float) return Dd
-   is (declare
-         S : constant Long_Float := A + B;
-         V : constant Long_Float := S - A;
-       begin
-         (S, (A - (S - V)) + (B - V)));
+   is (Sum_Error (A, B, A + B, (A + B) - A));
 
    function Hi_Part (X : Long_Float) return Long_Float
    is (134_217_729.0 * X - (134_217_729.0 * X - X));
 
+   function Prod_Error (P, Ah, Al, Bh, Bl : Long_Float) return Dd
+   is (P, ((Ah * Bh - P) + Ah * Bl + Al * Bh) + Al * Bl);
+
    function Two_Prod (A, B : Long_Float) return Dd
-   is (declare
-         P  : constant Long_Float := A * B;
-         Ah : constant Long_Float := Hi_Part (A);
-         Bh : constant Long_Float := Hi_Part (B);
-         Al : constant Long_Float := A - Ah;
-         Bl : constant Long_Float := B - Bh;
-       begin
-         (P, ((Ah * Bh - P) + Ah * Bl + Al * Bh) + Al * Bl));
+   is (Prod_Error
+         (A * B, Hi_Part (A), A - Hi_Part (A), Hi_Part (B), B - Hi_Part (B)));
 
    function Add (A, B : Dd) return Dd
    is (declare

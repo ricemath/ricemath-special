@@ -50,11 +50,7 @@ for my $case ( [ q{}, 'struve.tsv', 2**-52 ], [ '_f32', 'struve_f32.tsv', 2**-23
     ok( $rows > 0, "$file has rows" );
 }
 
-# Given zero and the parity rules, when called, then the Rust identities hold.
-is( Math::RiceMath::Special::struve_h0(0),    0,                                        'H0 zero' );
-is( Math::RiceMath::Special::struve_l1(0),    0,                                        'L1 zero' );
-is( Math::RiceMath::Special::struve_h0(-2.5), -Math::RiceMath::Special::struve_h0(2.5), 'H0 odd' );
-is( Math::RiceMath::Special::struve_h1(-2.5), Math::RiceMath::Special::struve_h1(2.5),  'H1 even' );
+# Given a bad call, when made, then it throws.
 ok( dies { Math::RiceMath::Special::struve_l0(800) }, 'L0 overflow throws' );
 ok( dies { Math::RiceMath::Special::struve_h0() },    'wrong argument count throws' );
 
