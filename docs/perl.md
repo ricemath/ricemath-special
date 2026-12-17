@@ -131,10 +131,10 @@ Each function takes plain numbers and returns one number. Each function has a `f
 | [`zetac`](#zetac) | `zetac_f32` |
 | [`dilog`](#dilog) | `dilog_f32` |
 | [`dirichlet_eta`](#dirichlet_eta) | `dirichlet_eta_f32` |
-| [`struve_h0`](#struve_h0) | `struve_h0_f32` |
-| [`struve_h1`](#struve_h1) | `struve_h1_f32` |
-| [`struve_l0`](#struve_l0) | `struve_l0_f32` |
-| [`struve_l1`](#struve_l1) | `struve_l1_f32` |
+| [`struve_h0`](#struve-functions) | `struve_h0_f32` |
+| [`struve_h1`](#struve-functions) | `struve_h1_f32` |
+| [`struve_l0`](#struve-functions) | `struve_l0_f32` |
+| [`struve_l1`](#struve-functions) | `struve_l1_f32` |
 
 ### `beta`
 
@@ -1412,22 +1412,17 @@ printf "%.10g\n", dirichlet_eta(2);
 
 - **Method:** The relation eta(s) = (1 - 2^(1 - s)) zeta(s).
 
-### `struve_h0`
+### Struve functions
 
-- **In plain words:** Gives the Struve function H0, an odd function of `x`.
-
-- **Call:** `my $result = struve_h0($x);`, after `use Math::RiceMath::Special qw(struve_h0);`. Call `struve_h0_f32($x)` for `f32`.
-- **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | number | no unit | The argument | It must be finite. |
-
-- **Result:** One number. It has no unit. The value of H0(x). It is 0 at `x` = 0.
+- **In plain words:** `struve_h0` and `struve_h1` are the Struve functions H0 and H1. `struve_l0` and `struve_l1` are the modified functions L0 and L1. H0 and L0 are odd in `x`; H1 and L1 are even.
+- **Call:** `my $result = struve_h0($x);`, after `use Math::RiceMath::Special qw(struve_h0);`. The other three are the same. Add `_f32` to a name for `f32`.
+- **Inputs:** `x`, a number with no unit. It must be finite.
+- **Result:** One number. It has no unit.
 - **Errors:** The call throws an exception object. Catch it with `eval`.
-  - `Math::RiceMath::Special::Error::InvalidInput`: `x` is not finite. Give a finite input inside the limits above.
-  - `Math::RiceMath::Special::Error::InvalidInput`: The call has the wrong number of arguments. Give each argument of the table above.
-- **Example:**
+  - `Math::RiceMath::Special::Error::InvalidInput`: `x` is not finite, or the number of arguments is wrong.
+  - `Math::RiceMath::Special::Error::NoValue`: L0 or L1 is larger than the biggest number of the type (`|x|` above about 713 for `f64`). Use a smaller `|x|`.
+- **Method:** A power series; for H above 36 the Hankel and asymptotic expansions.
+- **Examples:**
 
 ```perl
 printf "%.10g\n", struve_h0(0);
@@ -1437,25 +1432,6 @@ printf "%.10g\n", struve_h0(0);
 0
 ```
 
-- **Method:** A power series; for `H` above 36 the Hankel and asymptotic expansions.
-
-### `struve_h1`
-
-- **In plain words:** Gives the Struve function H1, an even function of `x`.
-
-- **Call:** `my $result = struve_h1($x);`, after `use Math::RiceMath::Special qw(struve_h1);`. Call `struve_h1_f32($x)` for `f32`.
-- **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | number | no unit | The argument | It must be finite. |
-
-- **Result:** One number. It has no unit. The value of H1(x). It is 0 at `x` = 0.
-- **Errors:** The call throws an exception object. Catch it with `eval`.
-  - `Math::RiceMath::Special::Error::InvalidInput`: `x` is not finite. Give a finite input inside the limits above.
-  - `Math::RiceMath::Special::Error::InvalidInput`: The call has the wrong number of arguments. Give each argument of the table above.
-- **Example:**
-
 ```perl
 printf "%.10g\n", struve_h1(0);
 ```
@@ -1463,26 +1439,6 @@ printf "%.10g\n", struve_h1(0);
 ```text
 0
 ```
-
-- **Method:** A power series; for `H` above 36 the Hankel and asymptotic expansions.
-
-### `struve_l0`
-
-- **In plain words:** Gives the modified Struve function L0, an odd function of `x`. It grows like exp(x).
-
-- **Call:** `my $result = struve_l0($x);`, after `use Math::RiceMath::Special qw(struve_l0);`. Call `struve_l0_f32($x)` for `f32`.
-- **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | number | no unit | The argument | It must be finite. |
-
-- **Result:** One number. It has no unit. The value of L0(x). It is 0 at `x` = 0.
-- **Errors:** The call throws an exception object. Catch it with `eval`.
-  - `Math::RiceMath::Special::Error::InvalidInput`: `x` is not finite. Give a finite input inside the limits above.
-  - `Math::RiceMath::Special::Error::NoValue`: The result is larger than the biggest number of the type (`|x|` above about 713 for `f64`). Use a smaller `|x|`.
-  - `Math::RiceMath::Special::Error::InvalidInput`: The call has the wrong number of arguments. Give each argument of the table above.
-- **Example:**
 
 ```perl
 printf "%.10g\n", struve_l0(0);
@@ -1492,26 +1448,6 @@ printf "%.10g\n", struve_l0(0);
 0
 ```
 
-- **Method:** A power series; for `H` above 36 the Hankel and asymptotic expansions.
-
-### `struve_l1`
-
-- **In plain words:** Gives the modified Struve function L1, an even function of `x`. It grows like exp(x).
-
-- **Call:** `my $result = struve_l1($x);`, after `use Math::RiceMath::Special qw(struve_l1);`. Call `struve_l1_f32($x)` for `f32`.
-- **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | number | no unit | The argument | It must be finite. |
-
-- **Result:** One number. It has no unit. The value of L1(x). It is 0 at `x` = 0.
-- **Errors:** The call throws an exception object. Catch it with `eval`.
-  - `Math::RiceMath::Special::Error::InvalidInput`: `x` is not finite. Give a finite input inside the limits above.
-  - `Math::RiceMath::Special::Error::NoValue`: The result is larger than the biggest number of the type (`|x|` above about 713 for `f64`). Use a smaller `|x|`.
-  - `Math::RiceMath::Special::Error::InvalidInput`: The call has the wrong number of arguments. Give each argument of the table above.
-- **Example:**
-
 ```perl
 printf "%.10g\n", struve_l1(0);
 ```
@@ -1519,8 +1455,6 @@ printf "%.10g\n", struve_l1(0);
 ```text
 0
 ```
-
-- **Method:** A power series; for `H` above 36 the Hankel and asymptotic expansions.
 
 ## Errors
 

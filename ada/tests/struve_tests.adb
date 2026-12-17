@@ -10,67 +10,59 @@ procedure Struve_Tests with SPARK_Mode => Off is
    package S64 is new Ricemath_Special.Struve (Long_Float);
    package S32 is new Ricemath_Special.Struve (Float);
 
-   function Out64 (R : S64.R.Result) return Outcome;
-   function Out64 (R : S64.R.Result) return Outcome is
+   generic
+      type Real is digits <>;
+      with package S is new Ricemath_Special.Struve (Real);
+   procedure Run (Path : String; Unit : Long_Float);
+   --  Given a fixture table, when replayed, then every row agrees.
+
+   procedure Run (Path : String; Unit : Long_Float) is
+      Data : constant Read_Result := Read (Path);
+
+      generic
+         with function F (X : Real) return S.R.Result;
+      function Adapt (A : Args) return Outcome;
+
+      function Adapt (A : Args) return Outcome is
+         R : constant S.R.Result := F (Real (A (A'First)));
+      begin
+         return
+           (Ok    => R.Ok,
+            Value => (if R.Ok then Long_Float (R.Value) else 0.0));
+      end Adapt;
+
+      function H0 is new Adapt (S.Struve_H0);
+      function H1 is new Adapt (S.Struve_H1);
+      function L0 is new Adapt (S.Struve_L0);
+      function L1 is new Adapt (S.Struve_L1);
+
+      procedure One (Name : String; F : Fixture_Function) is
+         R : constant Report := Replay (Data.Data, Name, F, Unit);
+      begin
+         AUnit.Assertions.Assert (R.Rows > 0, Name & " rows found");
+         AUnit.Assertions.Assert
+           (R.Failures = 0,
+            Name & " replay: "
+            & Ada.Strings.Unbounded.To_String (R.First_Failure));
+      end One;
    begin
-      return (Ok => R.Ok, Value => (if R.Ok then R.Value else 0.0));
-   end Out64;
+      AUnit.Assertions.Assert (Data.Ok, "fixtures read");
+      One ("struve_h0", H0'Unrestricted_Access);
+      One ("struve_h1", H1'Unrestricted_Access);
+      One ("struve_l0", L0'Unrestricted_Access);
+      One ("struve_l1", L1'Unrestricted_Access);
+   end Run;
 
-   function Out32 (R : S32.R.Result) return Outcome;
-   function Out32 (R : S32.R.Result) return Outcome is
-   begin
-      return
-        (Ok    => R.Ok,
-         Value => (if R.Ok then Long_Float (R.Value) else 0.0));
-   end Out32;
-
-   function H0_64 (A : Args) return Outcome is
-     (Out64 (S64.Struve_H0 (A (A'First))));
-   function H1_64 (A : Args) return Outcome is
-     (Out64 (S64.Struve_H1 (A (A'First))));
-   function L0_64 (A : Args) return Outcome is
-     (Out64 (S64.Struve_L0 (A (A'First))));
-   function L1_64 (A : Args) return Outcome is
-     (Out64 (S64.Struve_L1 (A (A'First))));
-   function H0_32 (A : Args) return Outcome is
-     (Out32 (S32.Struve_H0 (Float (A (A'First)))));
-   function H1_32 (A : Args) return Outcome is
-     (Out32 (S32.Struve_H1 (Float (A (A'First)))));
-   function L0_32 (A : Args) return Outcome is
-     (Out32 (S32.Struve_L0 (Float (A (A'First)))));
-   function L1_32 (A : Args) return Outcome is
-     (Out32 (S32.Struve_L1 (Float (A (A'First)))));
-
-   procedure One
-     (T : Table; Name : String; F : Fixture_Function; Unit : Long_Float)
-   is
-      R : constant Report := Replay (T, Name, F, Unit);
-   begin
-      --  Given a fixture table, when replayed, then every row agrees.
-      AUnit.Assertions.Assert (R.Rows > 0, Name & " rows found");
-      AUnit.Assertions.Assert
-        (R.Failures = 0,
-         Name & " replay: "
-         & Ada.Strings.Unbounded.To_String (R.First_Failure));
-   end One;
-
-   F64 : constant Read_Result := Read ("tests/data/struve/struve.tsv");
-   F32 : constant Read_Result := Read ("tests/data/struve/struve_f32.tsv");
+   procedure Run64 is new Run (Long_Float, S64);
+   procedure Run32 is new Run (Float, S32);
 
    procedure Check (Good : Boolean; Why : String) is
    begin
       AUnit.Assertions.Assert (Good, Why);
    end Check;
 begin
-   Check (F64.Ok and then F32.Ok, "fixtures read");
-   One (F64.Data, "struve_h0", H0_64'Unrestricted_Access, 2.0 ** (-52));
-   One (F64.Data, "struve_h1", H1_64'Unrestricted_Access, 2.0 ** (-52));
-   One (F64.Data, "struve_l0", L0_64'Unrestricted_Access, 2.0 ** (-52));
-   One (F64.Data, "struve_l1", L1_64'Unrestricted_Access, 2.0 ** (-52));
-   One (F32.Data, "struve_h0", H0_32'Unrestricted_Access, 2.0 ** (-23));
-   One (F32.Data, "struve_h1", H1_32'Unrestricted_Access, 2.0 ** (-23));
-   One (F32.Data, "struve_l0", L0_32'Unrestricted_Access, 2.0 ** (-23));
-   One (F32.Data, "struve_l1", L1_32'Unrestricted_Access, 2.0 ** (-23));
+   Run64 ("tests/data/struve/struve.tsv", 2.0 ** (-52));
+   Run32 ("tests/data/struve/struve_f32.tsv", 2.0 ** (-23));
    --  Given parity and zero, when evaluated, then the Rust identities hold.
    Check (S64.Struve_H0 (0.0).Value = 0.0, "H0 zero");
    Check (S64.Struve_L1 (0.0).Value = 0.0, "L1 zero");

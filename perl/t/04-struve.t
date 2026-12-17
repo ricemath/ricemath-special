@@ -33,8 +33,7 @@ for my $case ( [ q{}, 'struve.tsv', 2**-52 ], [ '_f32', 'struve_f32.tsv', 2**-23
         my $call = Math::RiceMath::Special->can( $row{function} . $suffix );
         ok( $call, "$row{function}$suffix exists" );
         next if !$call;
-        my $x = $row{a1} =~ /\Anan\z/xmsi ? 9**9**9 / 9**9**9 : 0 + $row{a1};
-        $x = $row{a1} eq 'inf' ? 9**9**9 : $row{a1} eq '-inf' ? -9**9**9 : $x;
+        my $x = 0 + $row{a1};    # Perl reads the texts nan, inf and -inf.
         $rows++;
 
         if ( $row{error} ne q{-} ) {
