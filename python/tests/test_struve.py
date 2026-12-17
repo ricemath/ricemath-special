@@ -1,6 +1,5 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
-"""Replay the Rust results for the Struve fixtures through the Python functions."""
+"""Replay the Rust results for the Struve fixtures through the Python functions."""  # noqa: INP001
 
 import os
 from collections import Counter
