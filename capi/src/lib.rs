@@ -524,7 +524,7 @@ mod tests {
 
     type Export<T> = unsafe extern "C" fn(T, *mut T, *mut RmSpecialErrorDetail) -> i32;
 
-    fn check_one<T: ricemath_special::Float>(export: Export<T>, core: fn(T) -> Result<T, ricemath_special::Error>) {
+    fn check_one<T: ricemath_special::Float>(export: Export<T>, core: fn(T) -> Result<T, Error>) {
         for x in [-40.0, -2.5, 0.0, 0.25, 1.5, 800.0] {
             let x = T::from_f64(x);
             let mut out = T::from_f64(42.0);
@@ -542,7 +542,13 @@ mod tests {
             }
         }
         // SAFETY: null is explicitly accepted by the interface.
-        let status = unsafe { export(T::from_f64(0.5), core::ptr::null_mut(), core::ptr::null_mut()) };
+        let status = unsafe {
+            export(
+                T::from_f64(0.5),
+                core::ptr::null_mut(),
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(status, 516);
     }
 
