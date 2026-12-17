@@ -6,8 +6,8 @@
 //! H0(x) = (2x/pi) * S0,  S0 = sum (-1)^k prod_{j<k} x^2 / ((2j+3)^2)
 //! H1(x) = (2x^2/(3 pi)) * S1,  S1 = sum (-1)^k prod_{j<k} x^2 / ((2j+3)(2j+5))
 //! L0, L1: the same series with all terms positive (no cancellation)
-//! |x| <= 20: S0 and S1 are summed in double-double arithmetic (the terms reach about e^x)
-//! |x| > 20:  H_v = Y_v + R_v; Y_v from the Hankel expansion, R_v from the
+//! |x| <= 36: S0 and S1 are summed in double-double arithmetic (the terms reach about e^x)
+//! |x| > 36:  H_v = Y_v + R_v; Y_v from the Hankel expansion, R_v from the
 //!            non-oscillating asymptotic series
 //!            R_v ~ (1/pi) sum Gamma(k+1/2) (x/2)^(v-2k-1) / Gamma(v+1/2-k)
 //! ```
@@ -18,7 +18,7 @@ use crate::error::{Error, check_finite, value};
 use crate::float::Float;
 
 /// Largest `|x|` for the double-double series of `H`.
-const SERIES_LIMIT: f64 = 20.0;
+const SERIES_LIMIT: f64 = 36.0;
 /// Above this `|x|` the series of `L` overflows `f64`.
 const L_LIMIT: f64 = 720.0;
 
@@ -81,7 +81,7 @@ fn series(x: f64, order: u32, alt: bool) -> f64 {
     sum.0 + sum.1
 }
 
-/// `H_order(x)` for `x > 20` and `order` 0 or 1.
+/// `H_order(x)` for `x > 36` and `order` 0 or 1.
 fn h_large(x: f64, order: u32) -> f64 {
     let mu = 4.0 * f64::from(order * order);
     let (mut p, mut q) = (1.0_f64, 0.0_f64);
