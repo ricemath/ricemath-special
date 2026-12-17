@@ -1,2 +1,3 @@
 Plan: new src/struve.rs (H0,H1,L0,L1; dd series for H x<=20, Hankel+asymptotic H-Y beyond; positive series for L), generator tools/oracle/gen_struve.py -> tests/data/struve*.tsv, test tests/struve.rs, spec, docs/expansion note.
 wrote src/struve.rs + lib.rs mod; next generator/tests/spec/doc
+- 2026-12-17T04:06:41Z launcher: no commit for 60 s; 362 s elapsed. Files changed so far: docs/expansion/x01-struve-functions-old-plan-se.md, docs/worker-notes/demand-b6dd24a98e5e48ddb5a39b5c87aa7393.md, spec/struve.yaml, src/lib.rs, src/struve.rs, tests/data/struve.tsv, tests/data/struve_f32.tsv, tests/struve.rs, tools/check_specs.py, tools/oracle/gen_struve.py.
