@@ -47,3 +47,10 @@ compares each UDF with the C library bit for bit at points in each method range.
 
 Ada: the generic `Ricemath_Special.Struve`, tested by `ada/tests/struve_tests.adb`. Perl:
 `Math::RiceMath::Special` exports the four names and their `_f32` forms; `perl/t/04-struve.t` tests them.
+
+## Python
+
+`pyrmathspecial` exports `struve_h0`, `struve_h1`, `struve_l0`, `struve_l1` and their `_f32` forms, in the ctypes
+layer (over the C functions above) and in the pyo3 module (`python/pyo3/src/lib.rs`). The README has a section for
+each. `python/tests/test_struve.py` replays the output of `fixture_results --struve` through the package, the
+ctypes layer and the pyo3 module: equal bits, or the same error class.

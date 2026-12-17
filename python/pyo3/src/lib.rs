@@ -299,6 +299,32 @@ mod functions {
         p
     );
 
+    // Struve functions
+    function!(
+        struve_h0,
+        struve_h0_f32,
+        ricemath_special::struve::struve_h0,
+        x
+    );
+    function!(
+        struve_h1,
+        struve_h1_f32,
+        ricemath_special::struve::struve_h1,
+        x
+    );
+    function!(
+        struve_l0,
+        struve_l0_f32,
+        ricemath_special::struve::struve_l0,
+        x
+    );
+    function!(
+        struve_l1,
+        struve_l1_f32,
+        ricemath_special::struve::struve_l1,
+        x
+    );
+
     /// Adds every function to the module, in the order of the ctypes table.
     pub(super) fn add(module: &pyo3::Bound<'_, pyo3::types::PyModule>) -> PyResult<()> {
         use pyo3::types::PyModuleMethods;
@@ -349,7 +375,15 @@ mod functions {
             beta_inc,
             beta_inc_f32,
             beta_inc_inv,
-            beta_inc_inv_f32
+            beta_inc_inv_f32,
+            struve_h0,
+            struve_h0_f32,
+            struve_h1,
+            struve_h1_f32,
+            struve_l0,
+            struve_l0_f32,
+            struve_l1,
+            struve_l1_f32
         );
         Ok(())
     }

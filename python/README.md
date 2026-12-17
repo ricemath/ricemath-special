@@ -103,6 +103,10 @@ Each section ends with a method line that names the formula. The words used ther
 | [`gamma_q_inv`](#gamma_q_inv) | `gamma_q_inv_f32` | Answers this question: which `x` gives `gamma_q(a, x) = q`? Use it when you know the small upper tail chance, for example a p-value, and need the limit. |
 | [`beta_inc`](#beta_inc) | `beta_inc_f32` | Gives the chance that a beta-distributed random value is at most `x`. |
 | [`beta_inc_inv`](#beta_inc_inv) | `beta_inc_inv_f32` | Answers this question: which `x` gives `beta_inc(a, b, x) = p`? Use it to find a limit for a given chance. |
+| [`struve_h0`](#struve_h0) | `struve_h0_f32` | Gives the Struve function H0 of `x`. It is odd. |
+| [`struve_h1`](#struve_h1) | `struve_h1_f32` | Gives the Struve function H1 of `x`. It is even. |
+| [`struve_l0`](#struve_l0) | `struve_l0_f32` | Gives the modified Struve function L0 of `x`. It is odd. |
+| [`struve_l1`](#struve_l1) | `struve_l1_f32` | Gives the modified Struve function L1 of `x`. It is even. |
 
 ### `gamma`
 
@@ -732,6 +736,122 @@ Each section ends with a method line that names the formula. The words used ther
   ```
 
 - **Method:** A bracketed Newton solver that works with the smaller of the two tails.
+
+### `struve_h0`
+
+- **In plain words:** Gives the Struve function H0 of `x`. It is odd. Use it for problems with waves and fluid flow.
+
+- **Call:** `def struve_h0(x: float) -> float`. The f32 form is `struve_h0_f32` with the same argument.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | The point. | Finite. |
+
+- **Result:** `float`, no unit. The value of H0 at `x`.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): `x` is not finite. Pass a finite value.
+  - `NoValueError` (also `ArithmeticError`): A step has no finite value. Change the input: the result has no finite value there.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.struve_h0(1.0))
+  ```
+
+  ```text
+  0.568656627048288
+  ```
+
+- **Method:** A power series for small `abs(x)`. A Hankel expansion and an asymptotic series for large `abs(x)`.
+
+### `struve_h1`
+
+- **In plain words:** Gives the Struve function H1 of `x`. It is even. Use it for problems with waves and fluid flow.
+
+- **Call:** `def struve_h1(x: float) -> float`. The f32 form is `struve_h1_f32` with the same argument.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | The point. | Finite. |
+
+- **Result:** `float`, no unit. The value of H1 at `x`.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): `x` is not finite. Pass a finite value.
+  - `NoValueError` (also `ArithmeticError`): A step has no finite value. Change the input: the result has no finite value there.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.struve_h1(1.0))
+  ```
+
+  ```text
+  0.19845733620194442
+  ```
+
+- **Method:** A power series for small `abs(x)`. A Hankel expansion and an asymptotic series for large `abs(x)`.
+
+### `struve_l0`
+
+- **In plain words:** Gives the modified Struve function L0 of `x`. It is odd. Use it for problems with waves and fluid flow.
+
+- **Call:** `def struve_l0(x: float) -> float`. The f32 form is `struve_l0_f32` with the same argument.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | The point. | Finite. |
+
+- **Result:** `float`, no unit. The value of L0 at `x`.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): `x` is not finite. Pass a finite value.
+  - `NoValueError` (also `ArithmeticError`): The result overflows. This happens when `abs(x)` is above about 713 in f64. Use a smaller `x`.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.struve_l0(1.0))
+  ```
+
+  ```text
+  0.7102431859378909
+  ```
+
+- **Method:** A power series with positive terms.
+
+### `struve_l1`
+
+- **In plain words:** Gives the modified Struve function L1 of `x`. It is even. Use it for problems with waves and fluid flow.
+
+- **Call:** `def struve_l1(x: float) -> float`. The f32 form is `struve_l1_f32` with the same argument.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | The point. | Finite. |
+
+- **Result:** `float`, no unit. The value of L1 at `x`.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): `x` is not finite. Pass a finite value.
+  - `NoValueError` (also `ArithmeticError`): The result overflows. This happens when `abs(x)` is above about 713 in f64. Use a smaller `x`.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.struve_l1(1.0))
+  ```
+
+  ```text
+  0.22676438105580865
+  ```
+
+- **Method:** A power series with positive terms.
 
 The package also gives `__version__`, the version of the library, as a `str`.
 
