@@ -13,3 +13,6 @@ __pycache__/
 /wasm/js/LICENSE-APACHE
 /wasm/js/NOTICE
 /wasm/js/*.tgz
+# run logs and build output
+/docs/logs/*
+!/docs/logs/*.md
