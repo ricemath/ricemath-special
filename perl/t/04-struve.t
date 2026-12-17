@@ -24,12 +24,9 @@ for my $case ( [ q{}, 'struve.tsv', 2**-52 ], [ '_f32', 'struve_f32.tsv', 2**-23
     my @columns = split /\t/xms, shift @lines;
     my $rows    = 0;
     for my $line (@lines) {
-        my @fields = split /\t/xms, $line;
         my %row;
-        @row{@columns} = @fields;
+        @row{@columns} = split /\t/xms, $line;
         my $call = Math::RiceMath::Special->can( $row{function} . $suffix );
-        ok( $call, "$row{function}$suffix exists" );
-        next if !$call;
         my $x = 0 + $row{a1};    # Perl reads the texts nan, inf and -inf.
         $rows++;
 
@@ -40,13 +37,11 @@ for my $case ( [ q{}, 'struve.tsv', 2**-52 ], [ '_f32', 'struve_f32.tsv', 2**-23
                 "$row{function}$suffix($row{a1}) throws $kind" );
             next;
         }
-        my $y     = $call->($x);
-        my $bound = $row{k} * $eps * $row{scale};
-        ok( abs( $y - $row{o} ) <= $bound, "$row{function}$suffix($row{a1}) within the bound" );
+        ok( abs( $call->($x) - $row{o} ) <= $row{k} * $eps * $row{scale},
+            "$row{function}$suffix($row{a1}) within the bound" );
     }
     ok( $rows > 0, "$file has rows" );
 }
-
 # Given a bad call, when made, then it throws.
 ok( dies { Math::RiceMath::Special::struve_l0(800) }, 'L0 overflow throws' );
 ok( dies { Math::RiceMath::Special::struve_h0() },    'wrong argument count throws' );

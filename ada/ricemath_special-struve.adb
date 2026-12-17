@@ -4,7 +4,6 @@ package body Ricemath_Special.Struve
   with SPARK_Mode => Off
 is
    --  Float arithmetic is done in Long_Float, as the Rust module does.
-
    use Ada.Numerics.Long_Elementary_Functions;
 
    Pi : constant Long_Float := Ada.Numerics.Pi;
@@ -13,7 +12,6 @@ is
       Hi, Lo : Long_Float;
    end record;
 
-   --  Double-double arithmetic, as in src/struve.rs.
    function Quick (A, B : Long_Float) return Dd
    is (A + B, B - ((A + B) - A));
    function Sum_Error (A, B, S, V : Long_Float) return Dd

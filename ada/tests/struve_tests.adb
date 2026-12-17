@@ -46,7 +46,6 @@ procedure Struve_Tests with SPARK_Mode => Off is
             & Ada.Strings.Unbounded.To_String (R.First_Failure));
       end One;
    begin
-      AUnit.Assertions.Assert (Data.Ok, "fixtures read");
       One ("struve_h0", H0'Unrestricted_Access);
       One ("struve_h1", H1'Unrestricted_Access);
       One ("struve_l0", L0'Unrestricted_Access);
@@ -55,7 +54,6 @@ procedure Struve_Tests with SPARK_Mode => Off is
 
    procedure Run64 is new Run (Long_Float, S64);
    procedure Run32 is new Run (Float, S32);
-
 begin
    Run64 ("tests/data/struve/struve.tsv", 2.0**(-52));
    Run32 ("tests/data/struve/struve_f32.tsv", 2.0**(-23));

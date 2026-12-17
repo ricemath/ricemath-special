@@ -137,20 +137,14 @@ package body Fixture_Reader is
             begin
                for C in 1 .. 3 loop
                   --  A missing aN column is an absent argument.
-                  declare
-                     Index : constant Natural := Col (T, "a" & Image (C));
-                  begin
-                     if Index > 0 then
-                        declare
-                           Field : constant String := To_String (Row (Index));
-                        begin
-                           if not Is_Absent (Field) then
-                              Count := Count + 1;
-                              Given (Count) := Num (Field);
-                           end if;
-                        end;
-                     end if;
-                  end;
+                  if Col (T, "a" & Image (C)) > 0
+                    and then not Is_Absent
+                                   (To_String (Row (Col (T, "a" & Image (C)))))
+                  then
+                     Count := Count + 1;
+                     Given (Count) :=
+                       Num (To_String (Row (Col (T, "a" & Image (C)))));
+                  end if;
                end loop;
                declare
                   Got : constant Outcome := F (Given (1 .. Count));
