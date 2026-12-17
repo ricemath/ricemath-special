@@ -19,9 +19,11 @@ for my $case ( [ q{}, 'struve.tsv', 2**-52 ], [ '_f32', 'struve_f32.tsv', 2**-23
     my ( $suffix, $file, $eps ) = @{$case};
     my $path = File::Spec->catfile( $root, 'tests', 'data', 'struve', $file );
     open my $handle, '<', $path;
+    my @lines = <$handle>;
+    close $handle;
     my @columns;
     my $rows = 0;
-    while ( my $line = <$handle> ) {
+    for my $line (@lines) {
         chomp $line;
         next if $line =~ /\A\#/xms;
         my @fields = split /\t/xms, $line;
@@ -46,7 +48,6 @@ for my $case ( [ q{}, 'struve.tsv', 2**-52 ], [ '_f32', 'struve_f32.tsv', 2**-23
         my $bound = $row{k} * $eps * $row{scale};
         ok( abs( $y - $row{o} ) <= $bound, "$row{function}$suffix($row{a1}) within the bound" );
     }
-    close $handle;
     ok( $rows > 0, "$file has rows" );
 }
 
