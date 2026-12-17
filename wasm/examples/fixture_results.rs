@@ -33,6 +33,10 @@ fn direct<T: Float>(name: &str, args: &[f64]) -> Option<Result<T, Error>> {
         _ => {}
     }
     dispatch! {
+        ("struve_h0", struve, struve_h0, x);
+        ("struve_h1", struve, struve_h1, x);
+        ("struve_l0", struve, struve_l0, x);
+        ("struve_l1", struve, struve_l1, x);
         ("erfi", erfcx, erfi, x);
         ("ln_erfc", erfcx, ln_erfc, x);
         ("normal_cdf", erfcx, normal_cdf, x);
@@ -238,8 +242,8 @@ fn replay<T: Float>(
     Ok(count)
 }
 
-fn extra(out: &mut impl Write, bound_only: bool) -> Result<(), Failure> {
-    let folder = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../tests/data");
+fn extra(out: &mut impl Write, data: &str, bound_only: bool) -> Result<(), Failure> {
+    let folder = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(data);
     let mut files = std::fs::read_dir(folder)?.collect::<Result<Vec<_>, _>>()?;
     files.sort_by_key(std::fs::DirEntry::path);
     let mut count = 0;
