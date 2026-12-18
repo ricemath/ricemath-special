@@ -6,10 +6,11 @@ import re
 import sys
 from pathlib import Path
 
-PAT = re.compile(r"^int32_t rm_special_(\w+)\(([^)]*)\);$", re.M)
+PAT = re.compile(r"^int32_t rm_special_(\w+)\(([^)]*)\);$", re.MULTILINE)
 
 
 def main() -> None:
+    """Generate the shim and the copybook from the header."""
     header, out = Path(sys.argv[1]), Path(sys.argv[2])
     funcs = []
     for name, params in PAT.findall(header.read_text()):
@@ -24,7 +25,9 @@ def main() -> None:
     for name, types in funcs:
         decl = ", ".join(("uint32_t" if t == "uint32_t" else "double") + f" a{i}"
                          for i, t in enumerate(types))
-        call = ", ".join(f"a{i}" if t == "uint32_t" else f"(float)a{i}" for i, t in enumerate(types))
+        call = ", ".join(
+            f"a{i}" if t == "uint32_t" else f"(float)a{i}" for i, t in enumerate(types)
+        )
         shim.append(f"int32_t rmcob_{name}_f32({decl}, float *out, rm_special_error_detail *detail)"
                     f" {{ return rm_special_{name}_f32({call}, out, detail); }}")
         args = " ".join(("BY VALUE WS-N" if t == "uint32_t" else f"BY VALUE WS-A({i + 1})")
