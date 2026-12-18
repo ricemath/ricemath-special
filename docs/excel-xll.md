@@ -173,7 +173,7 @@ WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all \
 
 The private prefix is `target/xll/wine`; DLL overrides disable mscoree and mshtml.
 The harness checks all 48 registrations, f64 fixture results bit for bit, errors
-and integer orders. Included `excel-xll/tests/docs.c` checks each registered name
+and integer orders. Included `excel-xll/tests/docs.inc` checks each registered name
 against exactly one table row and reports the first differing example line.
 For a focused check, replace the reference-results argument with `--docs-only`
 to skip fixture replay. The document path is relative to the repository root.

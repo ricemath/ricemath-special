@@ -284,7 +284,7 @@ static unsigned replay(HMODULE library, const char *path) {
                  replayed, skipped, rows, differences);
     return differences;
 }
-#include "docs.c" // NOLINT(bugprone-suspicious-include): The fixed gate compiles only harness.c.
+#include "docs.inc" /* Included source: the fixed gate compiles only harness.c. */
 static void check_replay_format(void) {
     char valid[] = "R\tf64\terf\tformat\t-\t0\t-\t-\r\n";
     char extra[] = "R\tf64\terf\tformat\t-\t0\t-\t-\t\n";
