@@ -32,7 +32,7 @@ is( system( $make, 'distcheck' ) >> 8,   0, 'make distcheck' );
 is( system( $make, 'distmeta' ) >> 8,    0, 'make distmeta' );
 
 # Given generated metadata, when validated, then CPAN meta-spec 2 fields are present.
-my $meta = CPAN::Meta->load_file('Math-RiceMath-Special-v0.1.1/META.json');
+my $meta = CPAN::Meta->load_file('Math-RiceMath-Special-v0.1.2/META.json');
 ok( $meta, 'metadata validates' );
 my $data = $meta->as_struct;
 is( $data->{'meta-spec'}{version}, 2,                                     'meta-spec 2' );
@@ -54,7 +54,7 @@ is( [ sort keys %{ $data->{prereqs}{runtime}{requires} } ],
 );
 is( system( $make, 'dist' ) >> 8, 0, 'make dist' );
 my @tarballs = glob 'Math-RiceMath-Special-*.tar.gz';
-is( \@tarballs, ['Math-RiceMath-Special-v0.1.1.tar.gz'], 'release tarball made' );
+is( \@tarballs, ['Math-RiceMath-Special-v0.1.2.tar.gz'], 'release tarball made' );
 chdir $start;
 
 done_testing;

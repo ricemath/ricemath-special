@@ -43,7 +43,7 @@ Or add this line to the `[dependencies]` section of `Cargo.toml`:
 ricemath-special = "0.1"
 ```
 
-- Versions: the crate needs Rust 1.85 or newer (edition 2024). The newest release is 0.1.1 on crates.io.
+- Versions: the crate needs Rust 1.85 or newer (edition 2024). The newest release is 0.1.2 on crates.io.
 - Platforms: the crate has no code that depends on the platform. It uses `libm` for all transcendental math, so results are the same on every platform.
 - Features: the default feature is `std`. For `no_std`, set `default-features = false` on the dependency.
 - Import: `use ricemath_special::{gamma, erf};` (the crate name has an underscore in code).
@@ -994,7 +994,7 @@ The code is written new, from the mathematical definitions. No code of another l
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-special/blob/main/CHANGELOG.md).
 
-- **Unreleased:** plain-language pages for the library and for each function.
+- **0.1.2 (2026-12-14):** New pages. Each function has a section in plain words with its inputs, its result, its errors and an example. No change to the functions or their results.
 - **0.1.1 (2026-12-08):** release on crates.io. The Rust API is the same as in 0.1.0.
 - **0.1.0 (2026-12-08):** first release, with 21 functions for `f32` and `f64`.
   - Gamma family: `gamma`, `ln_gamma`, `gamma_sign`, `digamma`, `trigamma`.

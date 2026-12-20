@@ -8,7 +8,7 @@ Each function checks its inputs. A bad input gives an error value with a name an
 
 User page and function list: https://ricemath.com/special
 """
-version = "0.1.1"
+version = "0.1.2"
 website = "https://ricemath.com/special"
 authors = ["Kevin J. Rice"]
 maintainers = ["Kevin J. Rice <info@ricemath.com>"]

@@ -2,7 +2,7 @@
 
 Release notes for users of ricemath-special.
 
-## Unreleased
+## 0.1.2 (2026-12-14)
 
 - Plain-language pages for the library and for each function, in `docs/pages/`.
 - A page for each language that has no package yet.

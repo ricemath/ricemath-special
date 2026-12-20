@@ -20,7 +20,7 @@ The Go module is not released today. `go get` does not work yet. Build it from a
 ```sh
 git clone https://github.com/ricemath/ricemath-special.git
 cd your-project
-go mod edit -require=ricemath.com/special@v0.1.1 -replace=ricemath.com/special=../ricemath-special/go
+go mod edit -require=ricemath.com/special@v0.1.2 -replace=ricemath.com/special=../ricemath-special/go
 ```
 
 - Go 1.24 or later is needed.
@@ -1457,7 +1457,7 @@ Report a problem or ask a question on the [issues page](https://github.com/ricem
 
 ## Technical notes
 
-- Releases will be git tags of the form `go/vX.Y.Z`, for example `go/v0.1.1`. The version is the version of the Rust crate. Version v0 makes no stability promise.
+- Releases will be git tags of the form `go/vX.Y.Z`, for example `go/v0.1.2`. The version is the version of the Rust crate. Version v0 makes no stability promise.
 - The package is a port of the Rust crate. It uses only the Go standard library.
 - The folder `go/cgo` holds tests that call the Rust C library through cgo. They need the build tag `ricemath_capi` and a built C library. They are for a clone of the repository only.
 - More notes for maintainers are in [docs/go.md](https://github.com/ricemath/ricemath-special/blob/main/docs/go.md). The package documentation is at https://pkg.go.dev/ricemath.com/special.

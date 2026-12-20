@@ -8,7 +8,7 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathspecial"
-version = "0.1.1"
+version = "0.1.2"
 description = "Special math functions for Python: gamma, beta and error functions, with f64 and f32 forms."
 keywords = ["special functions", "gamma function", "beta function", "error function", "incomplete gamma", "incomplete beta", "statistics", "mathematics", "scientific computing"]
 readme = "README.md"

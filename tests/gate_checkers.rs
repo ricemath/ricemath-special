@@ -171,8 +171,8 @@ fn given_repository_when_version_check_runs_then_pyproject_and_cargo_agree() {
     };
     let cargo = read("Cargo.toml");
     assert!(
-        cargo.contains("\npublish = false"),
-        "root Cargo.toml keeps publish = false"
+        !cargo.contains("\npublish = false"),
+        "root Cargo.toml has no publish = false guard after the release"
     );
     let version = format!("\nversion = \"{}\"\n", env!("CARGO_PKG_VERSION"));
     for path in [
