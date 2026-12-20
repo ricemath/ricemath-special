@@ -336,7 +336,7 @@ mkdir -p python/pyrmathspecial/_lib
 cp target/release/libricemath_special_capi.so python/pyrmathspecial/_lib/
 (cd python && maturin build --quiet --release --offline --locked $J --target-dir "$WHEEL_ROOT/target/pyo3" --out "$WHEEL_ROOT/target/wheels")
 rm -rf python/pyrmathspecial/_lib
-WHEELS=$(find target/wheels -name 'pyrmathspecial-0.1.1-cp311-abi3-*.whl')
+WHEELS=$(find target/wheels -name 'pyrmathspecial-0.1.2-cp311-abi3-*.whl')
 [ "$(printf '%s\n' "$WHEELS" | grep -c .)" = 1 ] || fail "expected exactly one pyrmathspecial abi3 wheel, found: $WHEELS"
 [ "$(find target/wheels -name '*.whl' | wc -l)" = 1 ] || fail "unexpected extra wheel in target/wheels"
 WHEEL_LIST=$(python3 -m zipfile -l "$WHEELS")
@@ -472,10 +472,10 @@ with tempfile.TemporaryDirectory(prefix="ricemath-cpan-build-") as build:
     shutil.copytree(root / "perl", source)
     for command in (["perl", "Makefile.PL"], ["make", "distcheck"], ["make", "dist"]):
         subprocess.run(command, cwd=source, env=env, check=True)
-    archive = source / "Math-RiceMath-Special-v0.1.1.tar.gz"
+    archive = source / "Math-RiceMath-Special-v0.1.2.tar.gz"
     with tempfile.TemporaryDirectory(prefix="ricemath-cpan-test-") as unpack:
         shutil.unpack_archive(str(archive), unpack)
-        dist = Path(unpack) / "Math-RiceMath-Special-v0.1.1"
+        dist = Path(unpack) / "Math-RiceMath-Special-v0.1.2"
         for command in (["perl", "Makefile.PL"], ["make", "test"]):
             subprocess.run(command, cwd=dist, env=env, check=True)
 PY_PERL_DIST

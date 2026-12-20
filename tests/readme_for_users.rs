@@ -81,8 +81,10 @@ fn release_notes_and_footer() {
         .split_once("## Release notes\n")
         .map(|(_, rest)| rest)
         .expect("release notes");
+    assert!(notes.contains("0.1.2 (2026-12-14)"));
     assert!(notes.contains("0.1.1 (2026-12-08)"));
     assert!(notes.contains("0.1.0 (2026-12-08)"));
+    assert!(notes.find("0.1.2").unwrap_or(0) < notes.find("0.1.1").unwrap_or(0));
     assert!(notes.find("0.1.1").unwrap_or(0) < notes.find("0.1.0").unwrap_or(0));
     assert!(README.contains("[justanyone.com](https://justanyone.com)"));
     assert!(README.contains("Copyright (c) 2026 Kevin J. Rice."));

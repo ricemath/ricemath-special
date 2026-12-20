@@ -945,6 +945,7 @@ and the [Python guide](https://github.com/ricemath/ricemath-special/blob/main/do
 
 Newest first. The [full changelog](https://github.com/ricemath/ricemath-special/blob/main/CHANGELOG.md) has all notes.
 
+- **0.1.2 (2026-12-14):** New pages. Each function has a section in plain words with its inputs, its result, its errors and an example. No change to the functions or their results.
 - **0.1.1 (2026-12-11):** first release of `pyrmathspecial` on PyPI. It has the 21 functions below, each in f64 and in f32, with the error classes and the type stubs. Wheels contain a compiled module and need no dependency.
 - **0.1.0 (2026-12-08):** first release of the library that the package uses. It has the 21 functions, input checks and a validation report. The package was not on PyPI in this version.
 

@@ -7,7 +7,7 @@ use Exporter       qw(import);
 use File::Basename qw(dirname);
 use File::Spec;
 use Math::RiceMath::Special::FFI;
-our $VERSION = 'v0.1.1';
+our $VERSION = 'v0.1.2';
 our @EXPORT_OK;
 
 # Discovery is separate from loading so it needs no installed native library.
@@ -174,7 +174,7 @@ Math::RiceMath::Special - Real special functions for science and statistics
 
 =head1 VERSION
 
-Version v0.1.1.
+Version v0.1.2.
 
 =head1 SYNOPSIS
 
