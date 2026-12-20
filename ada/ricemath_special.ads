@@ -5,7 +5,7 @@ package Ricemath_Special
   with SPARK_Mode => On
 is
 
-   Version : constant String := "0.1.1";
+   Version : constant String := "0.1.2";
    --  The crate version. It equals the version in Cargo.toml.
 
    Max_Text : constant := 96;
