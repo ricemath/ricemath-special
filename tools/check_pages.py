@@ -132,7 +132,10 @@ def run(root: Path) -> list[str]:
     ftext = (root / REF).read_text(encoding="utf-8")
     errs = check_reference(ftext, funcs)
     ref = sections(ftext)
-    pages = ["java/README.md", "README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md"]
+    pages = [
+        "java/README.md", "README.md", "python/README.md", "wasm/js/README.md",
+        "go/README.md", "r/README.md",
+    ]
     for pattern in ("docs/*.md", "docs/pages/*.md"):
         pages += sorted(str(p.relative_to(root)) for p in root.glob(pattern))
     for page in dict.fromkeys(pages):
