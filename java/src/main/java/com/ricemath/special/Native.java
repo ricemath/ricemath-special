@@ -1,0 +1,107 @@
+package com.ricemath.special;
+
+import java.io.IOException;
+import java.lang.foreign.Arena;
+import java.lang.foreign.FunctionDescriptor;
+import java.lang.foreign.Linker;
+import java.lang.foreign.MemoryLayout;
+import java.lang.foreign.MemorySegment;
+import java.lang.foreign.SymbolLookup;
+import java.lang.foreign.ValueLayout;
+import java.lang.invoke.MethodHandle;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.Arrays;
+import java.util.concurrent.ConcurrentHashMap;
+
+/** Internal FFM implementation. Only the library mapping and handles have global lifetime. */
+final class Native {
+    private static final Linker LINKER = Linker.nativeLinker();
+    private static final SymbolLookup LIBRARY = load();
+    private static final ConcurrentHashMap<String, MethodHandle> HANDLES = new ConcurrentHashMap<>();
+    private Native() {}
+
+    private static SymbolLookup load() {
+        String file = System.mapLibraryName("ricemath_special_capi");
+        String explicit = System.getProperty("ricemath.special.lib");
+        if (explicit == null || explicit.isBlank()) explicit = System.getenv("RICEMATH_SPECIAL_LIB");
+        try {
+            if (explicit != null && !explicit.isBlank()) {
+                return SymbolLookup.libraryLookup(Path.of(explicit).toAbsolutePath(), Arena.global());
+            }
+            String resource = "/com/ricemath/special/native/" + file;
+            try (var input = Native.class.getResourceAsStream(resource)) {
+                if (input != null) {
+                    Path extracted = Files.createTempFile("ricemath-special-", "-" + file);
+                    extracted.toFile().deleteOnExit();
+                    Files.copy(input, extracted, StandardCopyOption.REPLACE_EXISTING);
+                    return SymbolLookup.libraryLookup(extracted, Arena.global());
+                }
+            }
+            return SymbolLookup.libraryLookup(file, Arena.global());
+        } catch (IOException | IllegalArgumentException | UnsatisfiedLinkError error) {
+            var failure = new UnsatisfiedLinkError("Cannot load " + file
+                    + "; set -Dricemath.special.lib=/path/to/" + file
+                    + " or RICEMATH_SPECIAL_LIB, supply a packed native library, or use the system library path.");
+            failure.initCause(error);
+            throw failure;
+        }
+    }
+
+    private static MethodHandle handle(String name, FunctionDescriptor descriptor) {
+        return HANDLES.computeIfAbsent(name, key -> LINKER.downcallHandle(
+                LIBRARY.find(key).orElseThrow(() -> new UnsatisfiedLinkError("Missing C symbol " + key)), descriptor));
+    }
+
+    static int unsigned(long n) {
+        if (n < 0 || n > 0xffff_ffffL) throw SpecialException.unsignedRange();
+        return (int) n;
+    }
+
+    static Number call(String name, boolean single, Object... inputs) {
+        ValueLayout value = single ? ValueLayout.JAVA_FLOAT : ValueLayout.JAVA_DOUBLE;
+        MemoryLayout[] layouts = new MemoryLayout[inputs.length + 2];
+        for (int i = 0; i < inputs.length; i++) {
+            layouts[i] = inputs[i] instanceof Integer ? ValueLayout.JAVA_INT : value;
+        }
+        layouts[inputs.length] = ValueLayout.ADDRESS;
+        layouts[inputs.length + 1] = ValueLayout.ADDRESS;
+        MethodHandle function = handle(name, FunctionDescriptor.of(ValueLayout.JAVA_INT, layouts));
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(value);
+            MemorySegment detail = arena.allocate(208, 8);
+            Object[] arguments = Arrays.copyOf(inputs, inputs.length + 2);
+            arguments[inputs.length] = out;
+            arguments[inputs.length + 1] = detail;
+            int code = (int) invoke(function, arguments);
+            if (code != 0) throw SpecialException.read(detail);
+            if (single) return out.get(ValueLayout.JAVA_FLOAT, 0);
+            return out.get(ValueLayout.JAVA_DOUBLE, 0);
+        }
+    }
+
+    static int kind(int code) {
+        return (int) invoke(handle("rm_special_error_kind",
+                FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT)), code);
+    }
+
+    static String string(String name, Object... args) {
+        MemoryLayout[] layouts = new MemoryLayout[args.length];
+        Arrays.fill(layouts, ValueLayout.JAVA_INT);
+        MemorySegment address = (MemorySegment) invoke(handle(name,
+                FunctionDescriptor.of(ValueLayout.ADDRESS, layouts)), args);
+        // The C ABI guarantees a static, NUL-terminated string. Copy it before returning.
+        return address.reinterpret(name.equals("rm_special_version") ? 128 : 32).getString(0);
+    }
+
+    private static Object invoke(MethodHandle function, Object... args) {
+        try {
+            return function.invokeWithArguments(args);
+        } catch (RuntimeException | Error error) {
+            throw error;
+        } catch (Throwable error) {
+            throw new AssertionError("Unexpected FFM invocation failure", error);
+        }
+    }
+}
