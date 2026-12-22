@@ -85,6 +85,8 @@
 12. The Ada crate `ada/` (Alire crate `ricemath_special`, Ada 2022) ports the public API with an error as a value, not an exception; Ada rows edit only `ada/` (the document row also `docs/ada.md` and `README.md`), never edit the Ada steps of `tools/gate.sh` (the first Ada row added them all), keep them green, and write a lint exception only as `pragma Warnings (Off, "<text>", Reason => "<reason>");` or `pragma Annotate (GNATcheck, Exempt_On, "<rule>", "<reason>");`, with a reason in every case. A unit with float arithmetic uses `SPARK_Mode => Off` with a one-line reason comment.
 13. The R package `r/` calls the C library of `capi/` through `.Call`; `r/tools/gen_r.py` writes `r/src/ricemath.c`, `r/R/functions.R` and the help page from the C header (never edit them by hand; a change of the header reruns it). The gate step is `r/tools/gate_step.sh`.
 
+14. Java binding rows edit `java/`, `tools/gate.sh`, the page checker and the user pages named by the task. They use Java 22 FFM over the C ABI, no JNI or third-party dependency. Tests are plain Java main programs. Compile with `--release 22 -Xlint:all -Werror` and run with `--enable-native-access=ALL-UNNAMED`.
+
 ## 6. Where things are
 
 | Path | Content |

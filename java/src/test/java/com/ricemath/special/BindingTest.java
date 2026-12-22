@@ -1,0 +1,202 @@
+package com.ricemath.special;
+
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.concurrent.Callable;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import java.util.regex.Pattern;
+
+/** Offline coverage, numerical replay, error, documentation and thread checks. */
+public final class BindingTest {
+    private BindingTest() {}
+
+    private static void require(boolean ok, String message) {
+        if (!ok) throw new AssertionError(message);
+    }
+
+    private static String camel(String text) {
+        var out = new StringBuilder();
+        boolean upper = false;
+        for (char ch : text.toCharArray()) {
+            if (ch == '_') upper = true;
+            else { out.append(upper ? Character.toUpperCase(ch) : ch); upper = false; }
+        }
+        return out.toString();
+    }
+
+    private static Number invoke(String name, boolean single, String[] values) throws Exception {
+        var types = new Class<?>[values.length];
+        var args = new Object[values.length];
+        for (int i = 0; i < values.length; i++) {
+            if (i == 0 && (name.equals("expint_en") || name.equals("polygamma"))) {
+                types[i] = long.class;
+                args[i] = Long.parseLong(values[i]);
+            } else if (single) {
+                types[i] = float.class;
+                args[i] = (float) number(values[i]);
+            } else {
+                types[i] = double.class;
+                args[i] = number(values[i]);
+            }
+        }
+        try {
+            return (Number) Special.class.getMethod(camel(name), types).invoke(null, args);
+        } catch (InvocationTargetException error) {
+            if (error.getCause() instanceof SpecialException nativeError) throw nativeError;
+            throw error;
+        }
+    }
+
+    private static double number(String value) {
+        return switch (value) {
+            case "nan" -> Double.NaN;
+            case "inf" -> Double.POSITIVE_INFINITY;
+            case "-inf" -> Double.NEGATIVE_INFINITY;
+            default -> Double.parseDouble(value);
+        };
+    }
+
+    private static void coverage() throws Exception {
+        String header = Files.readString(Path.of("capi/include/ricemath_special.h"));
+        String page = Files.readString(Path.of("java/README.md"));
+        var functions = Pattern.compile("(?:int32_t|const char \\*)\\s*(rm_special_\\w+)\\(([^;]*)\\);").matcher(header);
+        int count = 0;
+        while (functions.find()) {
+            String name = functions.group(1).substring("rm_special_".length());
+            boolean single = name.endsWith("_f32");
+            String base = single ? name.substring(0, name.length() - 4) : name;
+            String declaration = functions.group(2);
+            var parameters = new ArrayList<Class<?>>();
+            if (base.equals("error_kind") || base.equals("error_kind_name")) parameters.add(int.class);
+            else if (!base.equals("version")) {
+                for (String param : declaration.split(",")) {
+                    if (param.contains("*")) continue;
+                    parameters.add(param.strip().startsWith("uint32_t") ? long.class
+                            : single ? float.class : double.class);
+                }
+            }
+            Method method = Special.class.getMethod(camel(base), parameters.toArray(Class<?>[]::new));
+            require(method.getReturnType() == (base.equals("error_kind") ? SpecialException.Kind.class
+                    : base.equals("error_kind_name") || base.equals("version") ? String.class
+                    : single ? float.class : double.class), "return type " + name);
+            require(page.contains("### " + camel(base)), "missing documentation " + base);
+            count++;
+        }
+        require(count >= 99, "coverage parser missed declarations: " + count);
+        require(page.contains("No C functions are excluded"), "exception list");
+        System.out.println("coverage: " + count + " C functions");
+    }
+
+    private static void fixtures(boolean single) throws Exception {
+        Path path = Path.of("tests/fixtures/values" + (single ? "_f32" : "") + ".tsv");
+        int count = 0;
+        Set<String> names = new HashSet<>();
+        for (String line : Files.readAllLines(path)) {
+            if (line.startsWith("#") || line.startsWith("function") || line.isBlank()) continue;
+            String[] row = line.split("\\t");
+            var arguments = new ArrayList<String>();
+            for (int i = 1; i <= 3 && !row[i].equals("-"); i++) arguments.add(row[i]);
+            names.add(row[0]);
+            try {
+                double actual = invoke(row[0], single, arguments.toArray(String[]::new)).doubleValue();
+                require(row[4].equals("-"), "expected error " + line);
+                double expected = number(row[5]);
+                double bound = number(row[8]) * (single ? Math.scalb(1.0, -23) : Math.scalb(1.0, -52)) * number(row[7]);
+                require(Math.abs(actual - expected) <= bound, "oracle " + line + " actual=" + actual);
+                if (!row[9].equals("-")) {
+                    double other = number(row[9]);
+                    require(Math.abs(actual - other) <= bound + Math.abs(other - expected), "scipy " + line);
+                }
+            } catch (SpecialException error) {
+                require(!row[4].equals("-"), "unexpected " + error + " for " + line);
+                require(error.kind == (row[4].startsWith("InvalidInput:")
+                        ? SpecialException.Kind.INVALID_INPUT : SpecialException.Kind.NO_VALUE), "error kind " + line);
+                if (row[4].startsWith("InvalidInput:")) require(error.field.equals(row[4].substring(13)), "field " + line);
+            }
+            count++;
+        }
+        require(names.size() == 21 && count > 3000, "incomplete replay");
+        System.out.println("replay " + (single ? "float" : "double") + ": " + count + " rows");
+    }
+
+    private static void reference(Path path) throws Exception {
+        int count = 0;
+        for (String line : Files.readAllLines(path)) {
+            String[] row = line.split("\\t");
+            boolean single = row[1].equals("f32");
+            try {
+                Number result = invoke(row[0], single, row[2].split(","));
+                require(Integer.parseInt(row[3]) == 0, "expected C error: " + line);
+                long actual = single ? Integer.toUnsignedLong(Float.floatToRawIntBits(result.floatValue()))
+                        : Double.doubleToRawLongBits(result.doubleValue());
+                require(actual == Long.parseUnsignedLong(row[4], 16), "C bits: " + line);
+            } catch (SpecialException error) {
+                require(error.code == Integer.parseInt(row[3]), "C code: " + line);
+                require(error.field.equals(row[5]) && error.reason.equals(row[6]), "C detail: " + line);
+            }
+            count++;
+        }
+        require(count >= 192, "incomplete C reference");
+        System.out.println("C reference: " + count + " calls");
+    }
+
+    private static void errors() {
+        try { Special.beta(2.0, -1.0); throw new AssertionError("no exception"); }
+        catch (SpecialException error) {
+            require(error.kind == SpecialException.Kind.INVALID_INPUT && error.argumentPosition == 1, "position/kind");
+            require(error.field.equals("b") && !error.reason.isEmpty(), "strings");
+            require(error.set == 0 && error.expected == 0 && error.found == 0 && error.index == 0
+                    && error.expectedValue == 0 && error.foundValue == 0, "numeric fields");
+            require(error.getMessage().contains("INVALID_INPUT") && error.getMessage().contains("field=b"), "message");
+            require(Special.errorKind(error.code) == error.kind, "decode kind");
+            require(Special.errorKindName(error.code).equals("invalid_input"), "kind name");
+        }
+        require(Special.gamma(5.0) == 24.0, "process survives");
+        require(Special.errorKind(0) == SpecialException.Kind.OK, "success kind");
+        require(!Special.version().isEmpty(), "version");
+        for (long n : new long[] {-1L, 0x1_0000_0000L}) {
+            try { Special.expintEn(n, 1.0); throw new AssertionError("unsigned range"); }
+            catch (SpecialException error) { require(error.field.equals("n"), "unsigned field"); }
+        }
+        System.out.println("errors: kind, position, all detail fields and recovery");
+    }
+
+    private static void threads() throws Exception {
+        try (var pool = Executors.newFixedThreadPool(4)) {
+            var work = new ArrayList<Callable<Void>>();
+            for (int thread = 0; thread < 4; thread++) work.add(() -> {
+                for (int i = 0; i < 100; i++) {
+                    require(Special.gamma(5.0) == 24.0 && Special.gamma(5.0f) == 24.0f, "thread result");
+                    errorsQuietly();
+                }
+                return null;
+            });
+            for (var future : pool.invokeAll(work, 20, TimeUnit.SECONDS)) future.get();
+        }
+        System.out.println("threads: 4 concurrent callers");
+    }
+
+    private static void errorsQuietly() {
+        try { Special.beta(1.0, -1.0); throw new AssertionError("thread error"); }
+        catch (SpecialException error) { require(error.field.equals("b"), "thread detail"); }
+    }
+
+    /** Run all checks from the repository root.
+     * @param args C reference result path
+     * @throws Exception if a check fails
+     */
+    public static void main(String[] args) throws Exception {
+        coverage();
+        fixtures(false);
+        fixtures(true);
+        reference(Path.of(args[0]));
+        errors();
+        threads();
+    }
+}
