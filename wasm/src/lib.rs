@@ -351,7 +351,7 @@ mod tests {
         assert_eq!(rm_special_wasm_function_count(), 48);
         assert_eq!(rm_special_wasm_function_name(48), 0);
         // SAFETY: kind_name returns a static, null-terminated C string.
-        let name = unsafe { core::ffi::CStr::from_ptr(kind_name(100)) };
+        let name = unsafe { CStr::from_ptr(kind_name(100)) };
         assert_eq!(name.to_bytes(), b"bad_call");
         assert_eq!(
             kind_name(513),

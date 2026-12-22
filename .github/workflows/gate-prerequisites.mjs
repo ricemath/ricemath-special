@@ -143,6 +143,14 @@ exit 73
     assert.match(release, /tags: \['v\*'\]/);
     assert.match(release, /workflow_dispatch:/);
     assert.match(release, /windows-11-arm/);
+    for (const name of ['release-ci.yml', 'c-release.yml']) {
+      const template = readFileSync(join(root, 'docs/sources/ci-template', name), 'utf8')
+        .replaceAll('ricemath-roots', 'ricemath-special')
+        .replaceAll('ricemath_roots', 'ricemath_special')
+        .replaceAll('pyrmathroots', 'pyrmathspecial')
+        .replaceAll('catalog_results', 'fixture_results');
+      assert.equal(readFileSync(join(here, name), 'utf8'), template);
+    }
     const wheels = readFileSync(join(here, 'wheels.yml'), 'utf8');
     assert.match(wheels, /manylinux2014_i686/);
     assert.match(wheels, /windows-arm64/);

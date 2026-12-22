@@ -3,3 +3,4 @@ I will preserve the wheel replay and publish job, and resolve platform test issu
 I will run focused tests and the declared project gate, without changing the plan.
 The new workflow contract failed on the missing musl job. Copied the pinned templates and retained the existing wheel publish job and replay tests; included the ctypes libraries before wheel builds.
 The workflow contract now passes. Updated old layout assertions, added Python launch SKIP handling, and replaced the wasm string-address check with a byte comparison. Focused Rust and Node checks are running.
+All 74 Node checks and the 16 Python-checker Rust tests passed. The wasm test exposed an unnecessary qualification; fixed it and started the full gate.
