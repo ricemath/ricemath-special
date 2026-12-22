@@ -5,3 +5,4 @@ The new workflow contract failed on the missing musl job. Copied the pinned temp
 The workflow contract now passes. Updated old layout assertions, added Python launch SKIP handling, and replaced the wasm string-address check with a byte comparison. Focused Rust and Node checks are running.
 All 74 Node checks and the 16 Python-checker Rust tests passed. The wasm test exposed an unnecessary qualification; fixed it and started the full gate.
 The wasm tests pass, and all three checker test binaries pass with python3 absent while printing SKIP. The full gate found a quote-sensitive PyPI trigger check; adjusting the template trigger spelling to match the repository contract.
+The gate now passes workflow, PyPI, fixture, spec, formatting and clippy checks. Verified the wheel publish job is byte-for-byte unchanged from 51cdac296402; corrected the copied documentation to describe the existing crate release job.
