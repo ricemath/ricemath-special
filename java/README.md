@@ -476,7 +476,7 @@ The library may reject orders within that representation if the mathematical met
 
 **In plain words:** Gives the number of ways to choose k objects from n objects.
 
-**Inputs:** n and k are finite whole numbers with 0 <= k <= n. All values have no unit.
+**Inputs:** n and k are finite real numbers with n > -1, k > -1 and n - k > -1. Whole numbers with 0 <= k <= n give the usual count. All values have no unit.
 
 **Result:** The binomial coefficient n choose k.
 
@@ -488,7 +488,7 @@ The library may reject orders within that representation if the mathematical met
 
 **In plain words:** Gives the natural logarithm of the number of ways to choose k objects from n objects.
 
-**Inputs:** n and k are finite whole numbers with 0 <= k <= n. All values have no unit.
+**Inputs:** n and k are finite real numbers with n > -1, k > -1 and n - k > -1. Whole numbers with 0 <= k <= n give the usual count. All values have no unit.
 
 **Result:** ln(n choose k).
 
