@@ -95,10 +95,12 @@ final class Native {
     static String string(String name, Object... args) {
         MemoryLayout[] layouts = new MemoryLayout[args.length];
         Arrays.fill(layouts, ValueLayout.JAVA_INT);
-        MemorySegment address = (MemorySegment) invoke(handle(name,
-                FunctionDescriptor.of(ValueLayout.ADDRESS, layouts)), args);
-        // The C ABI guarantees a static, NUL-terminated string. Copy it before returning.
-        return address.reinterpret(name.equals("rm_special_version") ? 128 : 32).getString(0);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment address = (MemorySegment) invoke(handle(name,
+                    FunctionDescriptor.of(ValueLayout.ADDRESS, layouts)), args);
+            // The C ABI guarantees a static, NUL-terminated string. Copy it before returning.
+            return address.reinterpret(name.equals("rm_special_version") ? 128 : 32, arena, null).getString(0);
+        }
     }
 
     private static Object invoke(MethodHandle function, Object... args) {

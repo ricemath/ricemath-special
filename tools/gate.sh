@@ -27,9 +27,6 @@ require_target() {
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc gnat gnatcheck gnatformat gnatprove go gofumpt goimports golangci-lint gprbuild mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
-for tool in javac java javadoc; do
-  require_tool "$tool"
-done
 for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
   require_target "$target"
 done
@@ -304,6 +301,10 @@ diff -u target/capi/example.expected target/capi/example.out
 LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example-shared.out
 diff -u target/capi/example.expected target/capi/example-shared.out
 
+# Java tools are required at the binding step, as with the other language-specific tools.
+for tool in javac java javadoc; do
+  require_tool "$tool"
+done
 step "Java: release 22, all compiler warnings as errors"
 mkdir -p target/java/classes target/java/javadoc
 javac --release 22 -Xlint:all -Werror -d target/java/classes java/src/main/java/com/ricemath/special/*.java java/src/test/java/com/ricemath/special/*.java
