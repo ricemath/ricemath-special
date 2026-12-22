@@ -20,15 +20,17 @@ from test_replay import backend
 
 _ROOT = Path(__file__).resolve().parents[2]
 _ERROR_NAMES = ("SpecialError", "InvalidInputError", "NoValueError", "NoConvergenceError")
-# The platforms of wheels.yml before the move to maturin-action: the same names are required.
+# The pinned template supplies the platform matrix and direct maturin builds.
 _PLATFORMS = (
-    "linux-x86_64-manylinux",
-    "linux-x86_64-musllinux",
-    "linux-aarch64-manylinux",
-    "linux-aarch64-musllinux",
+    "linux-x86_64",
+    "linux-aarch64",
+    "linux-i686",
+    "musllinux-x86_64",
+    "musllinux-aarch64",
     "macos-x86_64",
     "macos-arm64",
-    "windows-amd64",
+    "windows-x64",
+    "windows-arm64",
 )
 
 
@@ -106,7 +108,7 @@ def test_public_api_and_stubs_match() -> None:
 def test_workflow_builds_the_same_platforms_and_publishes_by_trusted_publishing() -> None:
     """Given wheels.yml, when read, then the same platforms build and only publish has id-token."""
     workflow = (_ROOT / ".github" / "workflows" / "wheels.yml").read_text("utf-8")
-    _equal(bool(re.search(r"uses: PyO3/maturin-action@[0-9a-f]{40} ", workflow)), expected=True)
+    _equal("python -m maturin build --release --locked" in workflow, expected=True)
     _equal(tuple(re.findall(r"name: ([a-z0-9_-]+),", workflow)), _PLATFORMS)
     # The publish job (trusted publishing, pinned pypa action) replaces the old no-publish rule.
     _equal(bool(re.search(r"^  publish:\n", workflow, re.MULTILINE)), expected=True)
