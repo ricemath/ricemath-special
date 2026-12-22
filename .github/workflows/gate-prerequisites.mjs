@@ -137,11 +137,25 @@ exit 73
     }
     assert.doesNotMatch(gate, /\bhave(?:_go)?\b|xll_ready|if .*command -v|if .*rustup target/);
   });
-  test('release CI sets up and tests prerequisites before running the plain gate', () => {
-    const workflow = readFileSync(join(here, 'release-ci.yml'), 'utf8');
-    const gateJob = workflow.slice(workflow.indexOf('  gate:'), workflow.indexOf('  native:'));
-    assert.match(gateJob, /run: bash \.github\/workflows\/gate-setup\.sh[\s\S]*run: node --test \.github\/workflows\/gate-prerequisites\.mjs[\s\S]*run: nice -n 10 tools\/gate\.sh\n/);
+  test('Given platform workflows, when checked, then templates and local replay are present', () => {
+    const release = readFileSync(join(here, 'release-ci.yml'), 'utf8');
+    for (const job of ['native', 'musl', 'emulated']) assert.ok(release.includes(`\n  ${job}:`));
+    assert.match(release, /tags: \['v\*'\]/);
+    assert.match(release, /workflow_dispatch:/);
+    assert.match(release, /windows-11-arm/);
+    const wheels = readFileSync(join(here, 'wheels.yml'), 'utf8');
+    assert.match(wheels, /manylinux2014_i686/);
+    assert.match(wheels, /windows-arm64/);
+    assert.match(wheels, /python -m maturin build --release --locked/);
+    assert.match(wheels, /test_replay\.py/);
+    assert.match(wheels, /test_pyo3_wheel\.py/);
+    assert.doesNotMatch(wheels, /catalog|wheel_replay\.py|pyrmathroots/);
     assert.equal(checkWorkflows(here), 0);
+    for (const name of readdirSync(here).filter((name) => name.endsWith('.yml'))) {
+      const workflow = readFileSync(join(here, name), 'utf8');
+      assert.doesNotMatch(workflow, /uses:.*\.github\/workflows\//);
+      assert.doesNotMatch(workflow, /macos-1[34](?![0-9])|-march=native|target-cpu=native/);
+    }
   });
   test('push and pull request CI runs the configured gate', () => {
     const workflow = readFileSync(join(here, 'ci.yml'), 'utf8');
