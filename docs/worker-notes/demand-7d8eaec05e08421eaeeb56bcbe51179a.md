@@ -7,3 +7,4 @@ All 74 Node checks and the 16 Python-checker Rust tests passed. The wasm test ex
 The wasm tests pass, and all three checker test binaries pass with python3 absent while printing SKIP. The full gate found a quote-sensitive PyPI trigger check; adjusting the template trigger spelling to match the repository contract.
 The gate now passes workflow, PyPI, fixture, spec, formatting and clippy checks. Verified the wheel publish job is byte-for-byte unchanged from 51cdac296402; corrected the copied documentation to describe the existing crate release job.
 The full gate has reached workspace tests after passing the C, JavaScript, Python and shell lint steps. Template copies retain the supplied SHA-256 hashes; no remote runner jobs are executed in this offline run.
+Workspace tests, C archive workflow tests, and all wasm tests passed. The gate is checking no_std mode and then the remaining language bindings; waiting for its final status.
