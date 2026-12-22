@@ -8,3 +8,4 @@ The wasm tests pass, and all three checker test binaries pass with python3 absen
 The gate now passes workflow, PyPI, fixture, spec, formatting and clippy checks. Verified the wheel publish job is byte-for-byte unchanged from 51cdac296402; corrected the copied documentation to describe the existing crate release job.
 The full gate has reached workspace tests after passing the C, JavaScript, Python and shell lint steps. Template copies retain the supplied SHA-256 hashes; no remote runner jobs are executed in this offline run.
 Workspace tests, C archive workflow tests, and all wasm tests passed. The gate is checking no_std mode and then the remaining language bindings; waiting for its final status.
+The full gate reached Python tests and found one old wheel-matrix assertion: its user-page table lists seven platforms, while the template has nine. Reviewing the test-only adaptation permitted by step 3; the new workflow matrix remains unchanged.
