@@ -22,6 +22,8 @@ final class Native {
     private static final ConcurrentHashMap<String, MethodHandle> HANDLES = new ConcurrentHashMap<>();
     private Native() {}
 
+    // FFM requires native access; paths, descriptors and static strings follow the C ABI.
+    @SuppressWarnings("restricted")
     private static SymbolLookup load() {
         String file = System.mapLibraryName("ricemath_special_capi");
         String explicit = System.getProperty("ricemath.special.lib");
@@ -49,6 +51,8 @@ final class Native {
         }
     }
 
+    // FFM requires native access; paths, descriptors and static strings follow the C ABI.
+    @SuppressWarnings("restricted")
     private static MethodHandle handle(String name, FunctionDescriptor descriptor) {
         return HANDLES.computeIfAbsent(name, key -> LINKER.downcallHandle(
                 LIBRARY.find(key).orElseThrow(() -> new UnsatisfiedLinkError("Missing C symbol " + key)), descriptor));
@@ -86,6 +90,8 @@ final class Native {
                 FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT)), code);
     }
 
+    // FFM requires native access; paths, descriptors and static strings follow the C ABI.
+    @SuppressWarnings("restricted")
     static String string(String name, Object... args) {
         MemoryLayout[] layouts = new MemoryLayout[args.length];
         Arrays.fill(layouts, ValueLayout.JAVA_INT);

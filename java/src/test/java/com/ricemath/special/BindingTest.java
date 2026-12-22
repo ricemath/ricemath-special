@@ -6,7 +6,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 import java.util.concurrent.Callable;
 import java.util.concurrent.Executors;
@@ -108,9 +107,7 @@ public final class BindingTest {
                 double actual = invoke(row[0], single, arguments.toArray(String[]::new)).doubleValue();
                 require(row[4].equals("-"), "expected error " + line);
                 double expected = number(row[5]);
-                double bound = number(row[8]) * Math.ulp(single ? 1.0f : 1.0) * number(row[7]);
-                // The conditional above promotes float to double; choose the precision explicitly.
-                bound = number(row[8]) * (single ? Math.scalb(1.0, -23) : Math.scalb(1.0, -52)) * number(row[7]);
+                double bound = number(row[8]) * (single ? Math.scalb(1.0, -23) : Math.scalb(1.0, -52)) * number(row[7]);
                 require(Math.abs(actual - expected) <= bound, "oracle " + line + " actual=" + actual);
                 if (!row[9].equals("-")) {
                     double other = number(row[9]);
