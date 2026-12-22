@@ -15,3 +15,4 @@ The final Python package tests passed (87 passed, 4 existing backend skips), and
 The installed wheel replay passed all 16 tests; pyo3 passed 188 tests and R passed 31. Go staticcheck stopped on a read-only default cache directory. Rerunning the unchanged gate with XDG_CACHE_HOME under target/.
 All implementation changes are complete. The remaining work is the gate rerun with a writable cache; git diff --check passes.
 The cache-adjusted gate rerun again passed the workflow, Rust/no_std, ctypes and installed-wheel checks. It is progressing toward the Go check that previously hit the read-only cache.
+The writable cache resolved staticcheck. Go static analysis reports zero issues, and the race-detector tests passed. The gate continues with cross builds and remaining binding checks.
