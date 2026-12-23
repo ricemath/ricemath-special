@@ -252,6 +252,10 @@ fn extra(out: &mut impl Write, data: &str, bound_only: bool) -> Result<(), Failu
         if path.extension().is_none_or(|ext| ext != "tsv") {
             continue;
         }
+        // tests/uncertain_u.rs replays uncertain_reference.tsv (derivative rows, not core calls).
+        if path.file_name().is_some_and(|n| n == "uncertain_reference.tsv") {
+            continue;
+        }
         let text = std::fs::read_to_string(&path)?;
         let mut lines = text
             .lines()

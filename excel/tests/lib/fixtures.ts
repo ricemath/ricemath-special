@@ -28,7 +28,8 @@ export function fixtures(): Record<string, string>[] {
   const root = new URL("../../../tests/", import.meta.url);
   return ["fixtures", "data", "data/struve"].flatMap((dir) =>
     readdirSync(new URL(`${dir}/`, root))
-      .filter((file): boolean => file.endsWith(".tsv"))
+      // tests/uncertain_u.rs replays uncertain_reference.tsv; it holds derivative rows, not core calls.
+      .filter((file): boolean => file.endsWith(".tsv") && file !== "uncertain_reference.tsv")
       .flatMap((file) => {
         const lines = readFileSync(new URL(`${dir}/${file}`, root), "utf8")
           .trim()
