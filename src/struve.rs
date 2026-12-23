@@ -309,7 +309,7 @@ pub fn struve_l1<T: Float>(x: T) -> Result<T, Error> {
     l(x, 1)
 }
 
-// Uncertain forms. H0' = 2/pi - H1, H1' = H0 - H1/x, L0' = L1, L1' = L0 - L1/x. The slope of the
+// Uncertain forms. H0' = 2/pi - H1, H1' = H0 - H1/x, L0' = L1 + 2/pi, L1' = L0 - L1/x. The slope of the
 // order 1 functions at 0 is the limit 0.
 
 const TWO_OVER_PI: f64 = core::f64::consts::FRAC_2_PI;
@@ -336,7 +336,7 @@ const STRUVE_H1_RULE: Rule = Rule {
 
 const STRUVE_L0_RULE: Rule = Rule {
     plain64: struve_l0::<f64>,
-    deriv: |x, _y| struve_l1::<f64>(x).unwrap_or(f64::NAN),
+    deriv: |x, _y| TWO_OVER_PI + struve_l1::<f64>(x).unwrap_or(f64::NAN),
     range: None,
     poles: false,
 };
