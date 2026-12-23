@@ -519,4 +519,3 @@ pub fn expint_e1_propagate<T: Float>(
 ) -> Result<Propagated<T, 1>, UncertainError> {
     nary(value, std_dev, correlation, |v| expint_e1(v[0]), &E1_RULE)
 }
-

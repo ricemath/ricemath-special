@@ -25,7 +25,11 @@ fn run(name: &str, x: &[f64]) -> Option<(f64, f64, Vec<f64>)> {
         }
         ("beta_inc_c", &[a, b, c]) => {
             let p = beta_inc_c_propagate([a, b, c], z3, None).ok()?;
-            Some((p.output.value, beta_inc_c(a, b, c).ok()?, p.gradient.to_vec()))
+            Some((
+                p.output.value,
+                beta_inc_c(a, b, c).ok()?,
+                p.gradient.to_vec(),
+            ))
         }
         ("f_cdf", &[a, b, c]) => {
             let p = f_cdf_propagate([a, b, c], z3, None).ok()?;
@@ -37,20 +41,36 @@ fn run(name: &str, x: &[f64]) -> Option<(f64, f64, Vec<f64>)> {
         }
         ("beta_inc_inv", &[a, b, c]) => {
             let p = beta_inc_inv_propagate([a, b, c], z3, None).ok()?;
-            Some((p.output.value, beta_inc_inv(a, b, c).ok()?, p.gradient.to_vec()))
+            Some((
+                p.output.value,
+                beta_inc_inv(a, b, c).ok()?,
+                p.gradient.to_vec(),
+            ))
         }
         ("student_t_cdf", &[a, b]) => {
             let p = student_t_cdf_propagate([a, b], z2, None).ok()?;
-            Some((p.output.value, student_t_cdf(a, b).ok()?, p.gradient.to_vec()))
+            Some((
+                p.output.value,
+                student_t_cdf(a, b).ok()?,
+                p.gradient.to_vec(),
+            ))
         }
         ("binomial_cdf", &[k, n, p]) => {
             let r = binomial_cdf_propagate(k, n, [p], [0.0], None).ok()?;
-            Some((r.output.value, binomial_cdf(k, n, p).ok()?, vec![0.0, 0.0, r.gradient[0]]))
+            Some((
+                r.output.value,
+                binomial_cdf(k, n, p).ok()?,
+                vec![0.0, 0.0, r.gradient[0]],
+            ))
         }
         ("expint_en", &[n, x]) => {
-            let order = n as u32;
+            let order = (0..=20_u32).find(|&i| f64::from(i).to_bits() == n.to_bits())?;
             let r = expint_en_propagate(order, [x], [0.0], None).ok()?;
-            Some((r.output.value, expint_en(order, x).ok()?, vec![0.0, r.gradient[0]]))
+            Some((
+                r.output.value,
+                expint_en(order, x).ok()?,
+                vec![0.0, r.gradient[0]],
+            ))
         }
         _ => None,
     }
@@ -64,17 +84,24 @@ fn nums(s: &str) -> Vec<Option<f64>> {
 // agrees with mpmath at 1e-9 relative.
 #[test]
 fn reference_replay_part2() {
-    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/uncertain_reference.tsv");
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/data/uncertain_reference.tsv"
+    );
     let text = std::fs::read_to_string(path).unwrap();
     let mut n = 0;
     for l in text.lines().filter(|l| !l.starts_with('#')) {
         let c: Vec<&str> = l.split('\t').collect();
-        let (Some(&name), Some(&xs), Some(&vs), Some(&ds)) = (c.first(), c.get(1), c.get(2), c.get(3)) else {
+        let (Some(&name), Some(&xs), Some(&vs), Some(&ds)) =
+            (c.first(), c.get(1), c.get(2), c.get(3))
+        else {
             continue;
         };
         let base = name.trim_end_matches("_propagate").trim_end_matches("_u");
         let x: Vec<f64> = nums(xs).into_iter().flatten().collect();
-        let Some((value, plain, grad)) = run(base, &x) else { continue };
+        let Some((value, plain, grad)) = run(base, &x) else {
+            continue;
+        };
         let want: f64 = vs.parse().unwrap();
         assert!((value - want).abs() <= 1e-9 * want.abs() + 1e-300, "{l}");
         assert_eq!(value.to_bits(), plain.to_bits(), "{l}");
@@ -94,7 +121,10 @@ fn exact_inputs_give_zero_std_dev() {
     let m = Measured::exact;
     let r = beta_inc_u(m(2.0_f64), m(3.0), m(0.4)).unwrap();
     assert_eq!(r.std_dev, 0.0);
-    assert_eq!(r.value.to_bits(), beta_inc(2.0_f64, 3.0, 0.4).unwrap().to_bits());
+    assert_eq!(
+        r.value.to_bits(),
+        beta_inc(2.0_f64, 3.0, 0.4).unwrap().to_bits()
+    );
     let r = beta_inc_c_u(m(2.0_f64), m(3.0), m(0.4)).unwrap();
     assert_eq!(r.std_dev, 0.0);
     let r = student_t_cdf_u(m(5.0_f64), m(1.0)).unwrap();
@@ -120,7 +150,10 @@ fn f32_value_bits() {
         Measured::new(0.4, 0.01).unwrap(),
     )
     .unwrap();
-    assert_eq!(r.value.to_bits(), beta_inc(2.0_f32, 3.0, 0.4).unwrap().to_bits());
+    assert_eq!(
+        r.value.to_bits(),
+        beta_inc(2.0_f32, 3.0, 0.4).unwrap().to_bits()
+    );
 }
 
 // Given x within 2 standard deviations of 1 (or p of 0), when the _u form runs, then the full
@@ -158,18 +191,22 @@ struct Rng(u64);
 
 impl Rng {
     fn unit(&mut self) -> f64 {
-        self.0 = self.0.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1_442_695_040_888_963_407);
-        ((self.0 >> 11) as f64 + 0.5) / (1_u64 << 53) as f64
+        self.0 = self
+            .0
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1_442_695_040_888_963_407);
+        (f64::from(u32::try_from(self.0 >> 32).unwrap_or(0)) + 0.5) / 4_294_967_296.0
     }
     fn normal(&mut self) -> f64 {
         let (u, v) = (self.unit(), self.unit());
-        (-2.0 * u.ln()).sqrt() * (2.0 * std::f64::consts::PI * v).cos()
+        (-2.0 * u.ln()).sqrt() * (2.0 * core::f64::consts::PI * v).cos()
     }
 }
 
 fn sd(v: &[f64]) -> f64 {
-    let m = v.iter().sum::<f64>() / v.len() as f64;
-    (v.iter().map(|x| (x - m) * (x - m)).sum::<f64>() / (v.len() as f64 - 1.0)).sqrt()
+    let len = f64::from(u32::try_from(v.len()).unwrap_or(1));
+    let m = v.iter().sum::<f64>() / len;
+    (v.iter().map(|x| (x - m) * (x - m)).sum::<f64>() / (len - 1.0)).sqrt()
 }
 
 // Given a fixed seed, when five functions run 20000 times with sampled inputs, then the

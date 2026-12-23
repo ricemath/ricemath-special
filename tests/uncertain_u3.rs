@@ -45,7 +45,9 @@ fn reference_replay_two_inputs() {
         let Some((da, db)) = pair(c[3]) else { continue };
         let value: f64 = c[2].parse().unwrap();
         let base = c[0].trim_end_matches("_propagate").trim_end_matches("_u");
-        let Some((plain, prop)) = find(base) else { continue };
+        let Some((plain, prop)) = find(base) else {
+            continue;
+        };
         let p = prop([a, b], [0.01, 0.02], None).unwrap();
         let tol = |x: f64| 1e-9 * x.abs() + 1e-300;
         assert!((p.output.value - value).abs() <= tol(value), "{l}");
