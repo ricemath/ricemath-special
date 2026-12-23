@@ -49,6 +49,8 @@ use crate::gamma::{
     XS, gamma_core, gamma_limit, ln_gamma_core, ln_gamma_difference, stirling_series,
 };
 use crate::generated::consts as k;
+use crate::polygamma::digamma;
+use crate::uncertain::{Measured, NRule, Propagated, Uncertain, UncertainError, nary, nary_u};
 
 // Both arguments have been checked; sort before choosing a method for exact symmetry.
 fn ordered<T: Float>(a: T, b: T) -> (T, T) {
@@ -160,4 +162,171 @@ pub fn ln_beta<T: Float>(a: T, b: T) -> Result<T, Error> {
     check_positive("b", b)?;
     let (a, b) = ordered(a, b);
     value(ln_beta_core(a, b))
+}
+
+// Uncertain forms: `_u` takes `Measured` numbers; `_propagate` takes arrays and gives the gradient.
+
+fn psi(x: f64) -> f64 {
+    digamma::<f64>(x).unwrap_or(f64::NAN)
+}
+
+fn beta_grad(v: &[f64; 2], y: f64) -> [f64; 2] {
+    let dab = psi(v[0] + v[1]);
+    [y * (psi(v[0]) - dab), y * (psi(v[1]) - dab)]
+}
+
+fn ln_beta_grad(v: &[f64; 2], _y: f64) -> [f64; 2] {
+    let dab = psi(v[0] + v[1]);
+    [psi(v[0]) - dab, psi(v[1]) - dab]
+}
+
+const BETA_RULE: NRule<2> = NRule {
+    names: ["a", "b"],
+    lo: [0.0, 0.0],
+    hi: [f64::INFINITY, f64::INFINITY],
+    plain64: |v| beta::<f64>(v[0], v[1]),
+    grad: beta_grad,
+};
+
+const LN_BETA_RULE: NRule<2> = NRule {
+    names: ["a", "b"],
+    lo: [0.0, 0.0],
+    hi: [f64::INFINITY, f64::INFINITY],
+    plain64: |v| ln_beta::<f64>(v[0], v[1]),
+    grad: ln_beta_grad,
+};
+
+/// [`beta`] for measured inputs: the same value and its standard deviation.
+///
+/// # Usage
+///
+/// One [`Measured`] number for `a` and one for `b`. The value has the bits of the plain result.
+/// The warning `near_limit` names the input when its value plus or minus 2 standard deviations
+/// reaches 0.
+///
+/// # Errors
+///
+/// The plain error of [`beta`], `BadStdDev`, or `Unavailable` when a slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::uncertain::Measured;
+/// use ricemath_special::beta::{beta, beta_u};
+/// let a = Measured::new(2.0_f64, 0.01).unwrap();
+/// let b = Measured::new(3.0_f64, 0.02).unwrap();
+/// let r = beta_u(a, b).unwrap();
+/// assert_eq!(r.value.to_bits(), beta(2.0_f64, 3.0).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`beta`]: the plain call.
+/// - [`beta_propagate`]: arrays, correlation and gradient.
+pub fn beta_u<T: Float>(a: Measured<T>, b: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    nary_u([a, b], |v| beta(v[0], v[1]), &BETA_RULE)
+}
+
+/// [`beta`] with arrays of value and standard deviation, an optional correlation matrix and the
+/// gradient.
+///
+/// # Usage
+///
+/// The gradient holds the full derivative, also for an exact input. A matrix that is not
+/// symmetric, has a diagonal other than 1 or is not positive semidefinite is refused.
+///
+/// # Errors
+///
+/// As [`beta_u`], and `BadCorrelation` for a bad matrix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::beta::beta_propagate;
+/// let p = beta_propagate([2.0_f64, 3.0], [0.0, 0.0], None).unwrap();
+/// assert_eq!(p.output.std_dev, 0.0);
+/// assert!(p.gradient[0] < 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`beta_u`]: the form with `Measured` arguments.
+pub fn beta_propagate<T: Float>(
+    value: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    nary(
+        value,
+        std_dev,
+        correlation,
+        |v| beta(v[0], v[1]),
+        &BETA_RULE,
+    )
+}
+
+/// [`ln_beta`] for measured inputs: the same value and its standard deviation.
+///
+/// # Usage
+///
+/// As [`beta_u`], for the logarithm.
+///
+/// # Errors
+///
+/// The plain error of [`ln_beta`], `BadStdDev`, or `Unavailable` when a slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::uncertain::Measured;
+/// use ricemath_special::beta::{ln_beta, ln_beta_u};
+/// let a = Measured::new(2.0_f64, 0.01).unwrap();
+/// let b = Measured::new(3.0_f64, 0.02).unwrap();
+/// let r = ln_beta_u(a, b).unwrap();
+/// assert_eq!(r.value.to_bits(), ln_beta(2.0_f64, 3.0).unwrap().to_bits());
+/// ```
+///
+/// # See also
+///
+/// - [`ln_beta`]: the plain call.
+/// - [`ln_beta_propagate`]: arrays, correlation and gradient.
+pub fn ln_beta_u<T: Float>(a: Measured<T>, b: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    nary_u([a, b], |v| ln_beta(v[0], v[1]), &LN_BETA_RULE)
+}
+
+/// [`ln_beta`] with arrays of value and standard deviation, an optional correlation matrix and
+/// the gradient.
+///
+/// # Usage
+///
+/// As [`beta_propagate`].
+///
+/// # Errors
+///
+/// As [`ln_beta_u`], and `BadCorrelation` for a bad matrix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::beta::ln_beta_propagate;
+/// let p = ln_beta_propagate([2.0_f64, 3.0], [0.1, 0.1], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`ln_beta_u`]: the form with `Measured` arguments.
+pub fn ln_beta_propagate<T: Float>(
+    value: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    nary(
+        value,
+        std_dev,
+        correlation,
+        |v| ln_beta(v[0], v[1]),
+        &LN_BETA_RULE,
+    )
 }

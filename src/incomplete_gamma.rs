@@ -53,6 +53,7 @@ use crate::error::{Error, POLE, check_non_negative, check_positive, value};
 use crate::float::Float;
 use crate::gamma::{ln_gamma_1p, ln_gamma_core};
 use crate::generated::consts::EULER_GAMMA;
+use crate::uncertain::{Measured, NRule, Propagated, Uncertain, UncertainError, nary, nary_u};
 
 /// Series for `0 < x <= 1`, `n >= 1`; see `spec/expint.yaml`.
 fn expint_series<T: Float>(n: u32, x: T) -> Result<T, Error> {
@@ -336,4 +337,185 @@ pub fn gamma_p<T: Float>(a: T, x: T) -> Result<T, Error> {
 /// - [`crate::gamma()`]: the complete gamma function used for normalization.
 pub fn gamma_q<T: Float>(a: T, x: T) -> Result<T, Error> {
     gamma_pq(a, x).map(|(_, q)| q)
+}
+// Uncertain forms. The order `n` is a whole number and stays exact; the slope in `x` is
+// `-E_(n-1)(x)` for `n >= 1` and `-e^(-x) (1/x + 1/x^2)` for `n = 0`.
+
+/// The order of a whole `f64` value from 0 to 1000; 1001 when it is none (the plain call refuses it).
+fn order(v: f64) -> u32 {
+    (0..=1000_u32)
+        .find(|&i| f64::from(i).to_bits() == v.to_bits())
+        .unwrap_or(1001)
+}
+
+const EXPINT_RULE: NRule<2> = NRule {
+    names: ["n", "x"],
+    lo: [f64::NEG_INFINITY, 0.0],
+    hi: [f64::INFINITY, f64::INFINITY],
+    plain64: |v| expint_en::<f64>(order(v[0]), v[1]),
+    grad: |v, _y| {
+        let [n, x] = *v;
+        let k = order(n);
+        let slope = if k == 0 {
+            -(-x).exp() * (1.0 / x + 1.0 / (x * x))
+        } else {
+            -expint_en::<f64>(k - 1, x).unwrap_or(f64::INFINITY)
+        };
+        [0.0, slope]
+    },
+};
+
+const E1_RULE: NRule<1> = NRule {
+    names: ["x"],
+    lo: [0.0],
+    hi: [f64::INFINITY],
+    plain64: |v| expint_e1::<f64>(v[0]),
+    grad: |v, _y| {
+        let [x] = *v;
+        [-(-x).exp() / x]
+    },
+};
+
+/// [`expint_en`] for a measured `x`; the order `n` is a whole number and stays exact.
+///
+/// # Usage
+///
+/// `n` is plain. One [`Measured`] number for `x`. The value has the bits of the plain result.
+///
+/// # Errors
+///
+/// The plain error, `BadStdDev`, or `Unavailable` when a slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::uncertain::Measured;
+/// use ricemath_special::incomplete_gamma::{expint_en, expint_en_u};
+/// let x = Measured::new(2.0_f64, 0.01).unwrap();
+/// let r = expint_en_u(3, x).unwrap();
+/// assert_eq!(r.value.to_bits(), expint_en(3, 2.0_f64).unwrap().to_bits());
+/// ```
+///
+/// # See also
+///
+/// - [`expint_en`]: the plain call.
+/// - [`expint_en_propagate`]: arrays, correlation and gradient.
+pub fn expint_en_u<T: Float>(n: u32, x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    nary_u(
+        [Measured::exact(T::from_f64(f64::from(n))), x],
+        |v| expint_en(order(v[0].to_f64()), v[1]),
+        &EXPINT_RULE,
+    )
+}
+
+/// [`expint_en`] with one-element arrays for `x`, an optional correlation matrix and the gradient.
+///
+/// # Usage
+///
+/// `n` is plain. The gradient holds the full derivative in `x`, also when `x` is exact.
+///
+/// # Errors
+///
+/// As [`expint_en_u`], and `BadCorrelation` for a bad matrix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::incomplete_gamma::expint_en_propagate;
+/// let r = expint_en_propagate(1, [1.0_f64], [0.0], None).unwrap();
+/// assert!(r.gradient[0] < 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`expint_en_u`]: the form with a `Measured` argument.
+pub fn expint_en_propagate<T: Float>(
+    n: u32,
+    value: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let [x] = value;
+    let [s] = std_dev;
+    let mut c = [[T::ZERO, T::ZERO], [T::ZERO, T::ONE]];
+    if let Some(row) = c.first_mut() {
+        if let Some(e) = row.first_mut() {
+            *e = T::ONE;
+        }
+    }
+    if let Some([[r]]) = correlation {
+        if let Some(e) = c.get_mut(1).and_then(|row| row.get_mut(1)) {
+            *e = r;
+        }
+    }
+    let r = nary(
+        [T::from_f64(f64::from(n)), x],
+        [T::ZERO, s],
+        Some(c),
+        |v| expint_en(order(v[0].to_f64()), v[1]),
+        &EXPINT_RULE,
+    )?;
+    let [_, g] = r.gradient;
+    Ok(Propagated {
+        output: r.output,
+        gradient: [g],
+    })
+}
+
+/// [`expint_e1`] for a measured `x`: the same value and its standard deviation.
+///
+/// # Usage
+///
+/// One [`Measured`] number for `x`. The value has the bits of the plain result.
+///
+/// # Errors
+///
+/// The plain error, `BadStdDev`, or `Unavailable` when a slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::uncertain::Measured;
+/// use ricemath_special::incomplete_gamma::{expint_e1, expint_e1_u};
+/// let x = Measured::new(2.0_f64, 0.01).unwrap();
+/// let r = expint_e1_u(x).unwrap();
+/// assert_eq!(r.value.to_bits(), expint_e1(2.0_f64).unwrap().to_bits());
+/// ```
+///
+/// # See also
+///
+/// - [`expint_e1`]: the plain call.
+/// - [`expint_e1_propagate`]: arrays, correlation and gradient.
+pub fn expint_e1_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    nary_u([x], |v| expint_e1(v[0]), &E1_RULE)
+}
+
+/// [`expint_e1`] with arrays of value and standard deviation, an optional correlation matrix
+/// and the gradient.
+///
+/// # Usage
+///
+/// The gradient holds the full derivative, also for an exact input.
+///
+/// # Errors
+///
+/// As [`expint_e1_u`], and `BadCorrelation` for a bad matrix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::incomplete_gamma::expint_e1_propagate;
+/// let r = expint_e1_propagate([1.0_f64], [0.0], None).unwrap();
+/// assert!(r.gradient[0] < 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`expint_e1_u`]: the form with a `Measured` argument.
+pub fn expint_e1_propagate<T: Float>(
+    value: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    nary(value, std_dev, correlation, |v| expint_e1(v[0]), &E1_RULE)
 }

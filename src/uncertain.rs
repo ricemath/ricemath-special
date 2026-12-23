@@ -414,3 +414,124 @@ pub(crate) fn unary_propagate<T: Float>(
         gradient: [T::from_f64(g)],
     })
 }
+
+/// How an N-input function is differentiated and limited.
+pub(crate) struct NRule<const N: usize> {
+    /// The names of the inputs.
+    pub names: [&'static str; N],
+    /// The open lower limit of each input (`-inf` for none).
+    pub lo: [f64; N],
+    /// The open upper limit of each input (`inf` for none).
+    pub hi: [f64; N],
+    /// The plain function in `f64`: an `f32` call calculates the slope from the `f64` result.
+    pub plain64: fn([f64; N]) -> Result<f64, Error>,
+    /// The partial derivatives from the inputs and the plain result, as `f64`.
+    pub grad: fn(&[f64; N], f64) -> [f64; N],
+}
+
+const NO_SLOPE_N: Unavailable = Unavailable {
+    reason: "slope of the output with respect to an input with std_dev > 0 is not finite",
+};
+
+fn get<T: Copy, const N: usize>(a: &[T; N], i: usize) -> Option<T> {
+    a.get(i).copied()
+}
+
+/// Run an N-input `_propagate` function. `_u` calls it with `corr = None` and drops the gradient.
+pub(crate) fn nary<T: Float, const N: usize>(
+    value: [T; N],
+    std_dev: [T; N],
+    corr: Option<[[T; N]; N]>,
+    plain: fn([T; N]) -> Result<T, Error>,
+    rule: &NRule<N>,
+) -> Result<Propagated<T, N>, UncertainError> {
+    for i in 0..N {
+        if let (Some(s), Some(&name)) = (get(&std_dev, i), rule.names.get(i)) {
+            check_sd(name, s)?;
+        }
+    }
+    let mut r = [[0.0_f64; N]; N];
+    for i in 0..N {
+        put(&mut r, i, i, 1.0);
+    }
+    if let Some(c) = corr {
+        for i in 0..N {
+            for j in 0..N {
+                let v = c
+                    .get(i)
+                    .and_then(|row| row.get(j))
+                    .map_or(f64::NAN, |x| x.to_f64());
+                put(&mut r, i, j, v);
+            }
+        }
+        check_correlation(&r)?;
+    }
+    let y = plain(value)?;
+    let mut v64 = [0.0_f64; N];
+    let mut s64 = [0.0_f64; N];
+    for (i, (v, s)) in v64.iter_mut().zip(s64.iter_mut()).enumerate() {
+        *v = get(&value, i).map_or(f64::NAN, Float::to_f64);
+        *s = get(&std_dev, i).map_or(f64::NAN, Float::to_f64);
+    }
+    let y64 = if T::MANTISSA_DIGITS > 24 {
+        y.to_f64()
+    } else {
+        (rule.plain64)(v64)?
+    };
+    let g = (rule.grad)(&v64, y64);
+    let mut gradient = [T::ZERO; N];
+    let mut var = 0.0_f64;
+    let mut warning = None;
+    for i in 0..N {
+        let (gi, si) = (get(&g, i).unwrap_or(f64::NAN), get(&s64, i).unwrap_or(0.0));
+        if si > 0.0 && !gi.is_finite() {
+            return Err(UncertainError::Unavailable(NO_SLOPE_N));
+        }
+        if let Some(c) = gradient.get_mut(i) {
+            *c = T::from_f64(gi);
+        }
+        if warning.is_none() {
+            let vi = get(&v64, i).unwrap_or(0.0);
+            let lo = get(&rule.lo, i).unwrap_or(f64::NEG_INFINITY);
+            let hi = get(&rule.hi, i).unwrap_or(f64::INFINITY);
+            if si > 0.0 && (vi - 2.0 * si <= lo || vi + 2.0 * si >= hi) {
+                warning = Some(Warning {
+                    kind: WarningKind::NearLimit,
+                    input: get(&rule.names, i).unwrap_or(""),
+                });
+            }
+        }
+    }
+    for i in 0..N {
+        for j in 0..N {
+            let (si, sj) = (get(&s64, i).unwrap_or(0.0), get(&s64, j).unwrap_or(0.0));
+            if si > 0.0 && sj > 0.0 {
+                var +=
+                    get(&g, i).unwrap_or(0.0) * get(&g, j).unwrap_or(0.0) * si * sj * at(&r, i, j);
+            }
+        }
+    }
+    let sd = T::from_f64(var.max(0.0)).sqrt();
+    if !sd.is_finite() {
+        return Err(UncertainError::Unavailable(NO_SLOPE_N));
+    }
+    Ok(Propagated {
+        output: Uncertain {
+            value: y,
+            std_dev: sd,
+            warning,
+        },
+        gradient,
+    })
+}
+
+/// Run an N-input `_u` function (inputs not correlated).
+pub(crate) fn nary_u<T: Float, const N: usize>(
+    x: [Measured<T>; N],
+    plain: fn([T; N]) -> Result<T, Error>,
+    rule: &NRule<N>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let value = x.map(|m| m.value());
+    let std_dev = x.map(|m| m.std_dev());
+    Ok(nary(value, std_dev, None, plain, rule)?.output)
+}
