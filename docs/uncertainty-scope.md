@@ -12,6 +12,10 @@ finite; errors and representability limits are boundaries, not numeric jumps.
 |---|---|---|---|
 | `beta::beta` | In scope | finite a > 0, b > 0; finite result required | B: a=b ordering; a+b=170/34 direct ratio versus log; min(a,b)=10 Stirling versus difference; inherits G |
 | `beta::ln_beta` | In scope | finite a > 0, b > 0; finite result required | B; inherits G and local ln_gamma seams |
+| `beta::beta_u` | In scope | finite a > 0, b > 0; finite result required | B: a=b ordering; a+b=170/34 direct ratio versus log; min(a,b)=10 Stirling versus difference; inherits G |
+| `beta::beta_propagate` | In scope | finite a > 0, b > 0; finite result required | B: a=b ordering; a+b=170/34 direct ratio versus log; min(a,b)=10 Stirling versus difference; inherits G |
+| `beta::ln_beta_u` | In scope | finite a > 0, b > 0; finite result required | B; inherits G and local ln_gamma seams |
+| `beta::ln_beta_propagate` | In scope | finite a > 0, b > 0; finite result required | B; inherits G and local ln_gamma seams |
 | `beta_inc_inv::beta_inc_inv` | In scope | finite a > 0, b > 0, 0 <= p <= 1 | p=0,1 endpoints; p=0.5 tail choice; target=I_(1-epsilon)(a,b) coordinate reflection; Newton/bisection (hi=4 max(lo,tiny)); inherits J |
 | `erf::erf` | In scope | finite x | E: x=-1,1 Taylor versus continued fraction; abs/sign at 0; tail underflow/saturation |
 | `erf::erfc` | In scope | finite x | E; tail subtraction at negative x |
@@ -66,6 +70,16 @@ finite; errors and representability limits are boundaries, not numeric jumps.
 | `gamma_ratio::binomial` | In scope | finite n > -1, k > -1, n-k > -1 (real arguments) | k=0,k=n exact 1; beta underflow switches log formula; integer n,k with 0<=n<=30 round result; inherits B |
 | `gamma_ratio::ln_binomial` | In scope | finite n > -1, k > -1, n-k > -1 (real arguments) | k=0,k=n exact 0; inherits B at transformed a=n-k+1,b=k+1 |
 | `gamma_ratio::ln_pochhammer` | In scope | finite x > 0, real n >= 0; finite result required | n=0 exact 0; x integers 1..10; n/base ratio overflow switches log formula |
+| `gamma_ratio::gamma_ratio_u` | In scope | finite a > 0, b > 0; finite result required | a or b=170/34; min(a,b)=10; a=b difference ordering; inherits G |
+| `gamma_ratio::gamma_ratio_propagate` | In scope | finite a > 0, b > 0; finite result required | a or b=170/34; min(a,b)=10; a=b difference ordering; inherits G |
+| `gamma_ratio::pochhammer_u` | In scope | finite x > 0, real n >= 0; finite result required | n=0 exact 1; x integers 1..10 recurrence; inherits G difference formula |
+| `gamma_ratio::pochhammer_propagate` | In scope | finite x > 0, real n >= 0; finite result required | n=0 exact 1; x integers 1..10 recurrence; inherits G difference formula |
+| `gamma_ratio::ln_pochhammer_u` | In scope | finite x > 0, real n >= 0; finite result required | n=0 exact 0; x integers 1..10; n/base ratio overflow switches log formula |
+| `gamma_ratio::ln_pochhammer_propagate` | In scope | finite x > 0, real n >= 0; finite result required | n=0 exact 0; x integers 1..10; n/base ratio overflow switches log formula |
+| `gamma_ratio::binomial_u` | In scope | finite n > -1, k > -1, n-k > -1 (real arguments) | k=0,k=n exact 1; beta underflow switches log formula; integer n,k with 0<=n<=30 round result; inherits B |
+| `gamma_ratio::binomial_propagate` | In scope | finite n > -1, k > -1, n-k > -1 (real arguments) | k=0,k=n exact 1; beta underflow switches log formula; integer n,k with 0<=n<=30 round result; inherits B |
+| `gamma_ratio::ln_binomial_u` | In scope | finite n > -1, k > -1, n-k > -1 (real arguments) | k=0,k=n exact 0; inherits B at transformed a=n-k+1,b=k+1 |
+| `gamma_ratio::ln_binomial_propagate` | In scope | finite n > -1, k > -1, n-k > -1 (real arguments) | k=0,k=n exact 0; inherits B at transformed a=n-k+1,b=k+1 |
 | `incomplete_beta::beta_inc` | In scope | finite a > 0, b > 0, 0 <= x <= 1 | J: x=0,1 endpoints; a=b,x=0.5 exact symmetry; x=(a+1)/(a+b+2) tail choice; inherits G/local log-gamma |
 | `incomplete_beta::beta_inc_c` | In scope | finite a > 0, b > 0, 0 <= x <= 1 | J; complement chooses other direct tail |
 | `incomplete_beta::student_t_cdf` | In scope | finite df > 0, finite t | t=0 exact 0.5; t=+-sqrt(df) coordinate formula; squared ratio overflow fallback; J under coordinate transform |
