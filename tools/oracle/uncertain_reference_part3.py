@@ -1,5 +1,6 @@
-"""Reference derivatives for the part 3 uncertain forms (incomplete gamma, gamma inverses,
-polygamma family, Struve).
+"""Reference derivatives for the part 3 uncertain forms.
+
+Covers incomplete gamma, gamma inverses, the polygamma family and Struve.
 
 Imported by tools/oracle/uncertain_reference.py. Every function here is written from its
 defining formula with mpmath; none uses the Rust code. A row holds `a|b|...` for the inputs and
@@ -24,7 +25,11 @@ def gamma_q(a: mpf, x: mpf) -> mpf:
 
 def _root(f: Callable[[mpf], mpf], guess: mpf) -> mpf:
     return mp.findroot(
-        f, (mpf(10) ** (-30), 10 * guess + 200), solver="illinois", tol=mpf(10) ** (-55), maxsteps=500
+        f,
+        (mpf(10) ** (-30), 10 * guess + 200),
+        solver="illinois",
+        tol=mpf(10) ** (-55),
+        maxsteps=500,
     )
 
 
@@ -54,7 +59,7 @@ def struve_h(order: int) -> Callable[[mpf], mpf]:
 
 
 def struve_l(order: int) -> Callable[[mpf], mpf]:
-    """Modified Struve L of the given order."""
+    """Return the modified Struve L function of the given order."""
     return lambda x: mp.struvel(order, x)
 
 
