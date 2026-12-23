@@ -768,8 +768,17 @@ def family_mismatches(out: list[str]) -> None:
             out,
             "beta b=3 direct/log",
             x,
-            lambda a: mp.gamma(a) * mp.gamma(3) / mp.exp(log_stirling(a + 3)),
-            lambda a: mp.exp(log_stirling(a) + mp.loggamma(3) - log_stirling(a + 3)),
+            lambda a: (
+                mp.exp(log_stirling(a))
+                * (mp.exp(log_stirling(mp.mpf(10))) / mp.rf(3, 7))
+                / mp.exp(log_stirling(a + 3))
+            ),
+            lambda a: mp.exp(
+                log_stirling(a)
+                + log_stirling(mp.mpf(10))
+                - mp.log(mp.rf(3, 7))
+                - log_stirling(a + 3)
+            ),
         )
     append_mismatch(
         out,
@@ -779,10 +788,10 @@ def family_mismatches(out: list[str]) -> None:
         lambda z: shifted_zeta(z, mp.mpf(2), 10),
     )
     append_mismatch(
-        out, "zeta tiny negative f64", -mp.power(2, -52), mp.zeta, lambda z: mp.mpf("-0.5")
+        out, "zeta tiny negative f64", -mp.power(2, -52), mp.zeta, lambda _z: mp.mpf("-0.5")
     )
     append_mismatch(
-        out, "zeta tiny negative f32", -mp.power(2, -23), mp.zeta, lambda z: mp.mpf("-0.5")
+        out, "zeta tiny negative f32", -mp.power(2, -23), mp.zeta, lambda _z: mp.mpf("-0.5")
     )
 
 
