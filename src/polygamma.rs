@@ -699,7 +699,7 @@ const DILOG_RULE: Rule = Rule {
     deriv: |x, _y| {
         if x == 0.0 {
             1.0
-        } else if x == 1.0 {
+        } else if x - 1.0 == 0.0 {
             f64::INFINITY
         } else {
             -(-x).ln_1p() / x
@@ -719,7 +719,7 @@ const ETA_RULE: Rule = Rule {
 /// Zeta has a pole at 1: an output within 2 standard deviations of it has no valid deviation.
 fn zeta_pole<T: Float>(s: T, sd: T) -> Result<(), UncertainError> {
     let (s, sd) = (s.to_f64(), sd.to_f64());
-    if sd > 0.0 && s != 1.0 && (s - 1.0).abs() <= 2.0 * sd {
+    if sd > 0.0 && s - 1.0 != 0.0 && (s - 1.0).abs() <= 2.0 * sd {
         return Err(UncertainError::Unavailable(Unavailable {
             reason: "s is within 2 std_dev of the pole at 1",
         }));

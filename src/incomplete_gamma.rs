@@ -551,7 +551,7 @@ pub(crate) fn gamma_density(a: f64, x: f64) -> f64 {
     if x == 0.0 {
         return if a < 1.0 {
             f64::INFINITY
-        } else if a == 1.0 {
+        } else if a - 1.0 == 0.0 {
             1.0
         } else {
             0.0
