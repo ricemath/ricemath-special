@@ -1,5 +1,12 @@
-//! Uncertain forms of erf, erfcx, erf_inv and gamma (part 1): reference replay, bits, warnings,
+//! Uncertain forms of `erf`, `erfcx`, `erf_inv` and `gamma` (part 1): reference replay, bits, warnings,
 //! unavailable outputs, correlation checks and a fixed-seed Monte Carlo run.
+
+#![allow(
+    clippy::cast_possible_truncation,
+    clippy::cast_precision_loss,
+    clippy::cast_lossless,
+    clippy::unreadable_literal
+)]
 
 use ricemath_special::uncertain::{Measured, Propagated, UncertainError, WarningKind};
 use ricemath_special::{erf, erf_inv, erfcx, gamma};

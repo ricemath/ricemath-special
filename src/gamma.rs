@@ -387,10 +387,7 @@ pub fn gamma_propagate<T: Float>(
 
 const LN_GAMMA_RULE: Rule = Rule {
     plain64: ln_gamma::<f64>,
-    deriv: |x, _y| match crate::polygamma::digamma::<f64>(x) {
-        Ok(d) => d,
-        Err(_) => f64::NAN,
-    },
+    deriv: |x, _y| crate::polygamma::digamma::<f64>(x).unwrap_or(f64::NAN),
     range: None,
     poles: true,
 };

@@ -214,7 +214,7 @@ pub enum UncertainError {
 impl fmt::Display for UncertainError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::BadStdDev { input } if input.is_empty() => {
+            Self::BadStdDev { input: "" } => {
                 write!(f, "std_dev is negative, infinite or NaN")
             }
             Self::BadStdDev { input } => {
@@ -245,43 +245,55 @@ pub struct Propagated<T, const N: usize> {
     pub gradient: [T; N],
 }
 
+fn at<const N: usize>(m: &[[f64; N]; N], i: usize, j: usize) -> f64 {
+    m.get(i)
+        .and_then(|row| row.get(j))
+        .copied()
+        .unwrap_or(f64::NAN)
+}
+
+fn put<const N: usize>(m: &mut [[f64; N]; N], i: usize, j: usize, v: f64) {
+    if let Some(c) = m.get_mut(i).and_then(|row| row.get_mut(j)) {
+        *c = v;
+    }
+}
+
 /// Check a correlation matrix: symmetric, unit diagonal, positive semidefinite.
 pub(crate) fn check_correlation<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainError> {
     let bad = |reason| Err(UncertainError::BadCorrelation { reason });
     for i in 0..N {
-        if r[i][i] != 1.0 {
+        if (at(r, i, i) - 1.0).abs() > 1e-12 {
             return bad("has a diagonal other than 1");
         }
         for j in 0..i {
-            if !(r[i][j] == r[j][i] && r[i][j].abs() <= 1.0) {
+            if !((at(r, i, j) - at(r, j, i)).abs() <= 1e-12 && at(r, i, j).abs() <= 1.0 + 1e-12) {
                 return bad("is not symmetric or has an entry outside [-1, 1]");
             }
         }
     }
-    // LDL^T without pivoting; a pivot below -1e-12 means a negative eigenvalue.
+    // LDL^T without pivoting: `l` holds the unit lower factor below the diagonal and D on it.
     let mut l = [[0.0_f64; N]; N];
-    let mut d = [0.0_f64; N];
     for j in 0..N {
-        let mut dj = r[j][j];
+        let mut dj = at(r, j, j);
         for k in 0..j {
-            dj -= l[j][k] * l[j][k] * d[k];
+            dj -= at(&l, j, k) * at(&l, j, k) * at(&l, k, k);
         }
         if dj < -1e-12 {
             return bad("is not positive semidefinite");
         }
-        d[j] = if dj < 1e-12 { 0.0 } else { dj };
+        let dj = if dj < 1e-12 { 0.0 } else { dj };
+        put(&mut l, j, j, dj);
         for i in (j + 1)..N {
-            let mut s = r[i][j];
+            let mut s = at(r, i, j);
             for k in 0..j {
-                s -= l[i][k] * l[j][k] * d[k];
+                s -= at(&l, i, k) * at(&l, j, k) * at(&l, k, k);
             }
-            if d[j] == 0.0 {
+            if dj == 0.0 {
                 if s.abs() > 1e-9 {
                     return bad("is not positive semidefinite");
                 }
-                l[i][j] = 0.0;
             } else {
-                l[i][j] = s / d[j];
+                put(&mut l, i, j, s / dj);
             }
         }
     }
