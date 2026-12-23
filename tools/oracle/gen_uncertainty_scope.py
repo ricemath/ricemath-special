@@ -10,6 +10,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 import mpmath as mp
+from mpmath.ctx_mp_python import mpf
 
 ROOT = Path(__file__).resolve().parents[2]
 # These are domain and method annotations, not persisted application settings.
@@ -159,7 +160,7 @@ SEAMS = {
 }
 
 
-def inverse(function: Callable, probability: mp.mpf) -> mp.mpf:
+def inverse(function: Callable, probability: mpf) -> mpf:
     """Invert a monotone CDF independently with a wide bracket and bisection."""
     lo, hi = mp.mpf(0), mp.mpf(1)
     while function(hi) < probability:
@@ -176,10 +177,10 @@ def inverse(function: Callable, probability: mp.mpf) -> mp.mpf:
 def references() -> dict[str, Callable]:
     """Give one-dimensional slices; other arguments are stated in the report."""
 
-    def gp(x: mp.mpf) -> mp.mpf:
+    def gp(x: mpf) -> mpf:
         return mp.gammainc(2, 0, x, regularized=True)
 
-    def bi(x: mp.mpf) -> mp.mpf:
+    def bi(x: mpf) -> mpf:
         return mp.betainc(2, 3, 0, x, regularized=True)
 
     return {
@@ -296,7 +297,7 @@ def seam_points() -> dict[str, list]:
     }
 
 
-def slope(name: str, function: Callable, x: mp.mpf) -> mp.mpf:
+def slope(name: str, function: Callable, x: mpf) -> mpf:
     """Use analytic inverse derivatives where differentiating bisection is unsuitable."""
     y = function(x)
     if name in ("gamma_p_inv", "gamma_q_inv"):
@@ -306,19 +307,19 @@ def slope(name: str, function: Callable, x: mp.mpf) -> mp.mpf:
     return mp.diff(function, x)
 
 
-def finite_stirling(x: mp.mpf) -> mp.mpf:
+def finite_stirling(x: mpf) -> mpf:
     """Evaluate the eight Bernoulli terms in src/gamma.rs at 50 digits."""
     return mp.fsum(
         mp.bernoulli(2 * k) / (2 * k * (2 * k - 1) * x ** (2 * k - 1)) for k in range(1, 9)
     )
 
 
-def log_stirling(x: mp.mpf) -> mp.mpf:
+def log_stirling(x: mpf) -> mpf:
     """Logarithm of the gamma approximation, before type rounding."""
     return (x - mp.mpf("0.5")) * mp.log(x) - x + mp.log(2 * mp.pi) / 2 + finite_stirling(x)
 
 
-def dawson_asymptotic(x: mp.mpf, epsilon: mp.mpf) -> mp.mpf:
+def dawson_asymptotic(x: mpf, epsilon: mpf) -> mpf:
     """Source asymptotic truncation with a selected float type's stop rule."""
     term = total = mp.mpf(1)
     for n in range(1, 512):
@@ -332,9 +333,9 @@ def dawson_asymptotic(x: mp.mpf, epsilon: mp.mpf) -> mp.mpf:
     return total / (2 * x)
 
 
-def fmt(x: mp.mpf) -> str:
+def fmt(x: mpf) -> str:
     """Format calculated values without inventing reference digits."""
-    return mp.nstr(x, 9, min_fixed=0, max_fixed=0)
+    return str(mp.nstr(x, 9, min_fixed=0, max_fixed=0))
 
 
 def helper_rows() -> list[str]:
@@ -474,10 +475,10 @@ def main() -> None:
     ]
     for x in range(1, 11):
         # Left count is 11-x, right count is 10-x at an integer x.
-        def left(z: mp.mpf, n: int = 11 - x) -> mp.mpf:
+        def left(z: mpf, n: int = 11 - x) -> mpf:
             return mp.exp(log_stirling(z + n)) / mp.rf(z, n)
 
-        def right(z: mp.mpf, n: int = 10 - x) -> mp.mpf:
+        def right(z: mpf, n: int = 10 - x) -> mpf:
             return mp.exp(log_stirling(z + n)) / mp.rf(z, n)
 
         append_mismatch(out, "gamma recurrence", mp.mpf(x), left, right)
@@ -520,7 +521,7 @@ def main() -> None:
     (ROOT / "docs/uncertainty-scope.md").write_text("\n".join(out), encoding="utf-8")
 
 
-def finite_erf(x: mp.mpf, epsilon: mp.mpf) -> mp.mpf:
+def finite_erf(x: mpf, epsilon: mpf) -> mpf:
     """Evaluate the Taylor series with the source's type-dependent term stop."""
     term = total = x
     for n in range(1, 512):
@@ -532,7 +533,7 @@ def finite_erf(x: mp.mpf, epsilon: mp.mpf) -> mp.mpf:
     return total * 2 / mp.sqrt(mp.pi)
 
 
-def fraction(b0: mp.mpf, terms: Callable, epsilon: mp.mpf) -> mp.mpf:
+def fraction(b0: mpf, terms: Callable, epsilon: mpf) -> mpf:
     """Evaluate the source continued-fraction rule before target-type rounding."""
     tiny = mp.power(2, -1022 if epsilon == mp.power(2, -52) else -126)
     f = c = b0 or tiny
@@ -550,12 +551,12 @@ def fraction(b0: mp.mpf, terms: Callable, epsilon: mp.mpf) -> mp.mpf:
     raise ArithmeticError(message)
 
 
-def finite_erfcx(x: mp.mpf, epsilon: mp.mpf) -> mp.mpf:
+def finite_erfcx(x: mpf, epsilon: mpf) -> mpf:
     """Evaluate the positive scaled continued-fraction branch at its seam."""
     return 1 / (mp.sqrt(mp.pi) * fraction(x, lambda j: (mp.mpf(j) / 2, x), epsilon))
 
 
-def finite_hankel(x: mp.mpf, order: int) -> mp.mpf:
+def finite_hankel(x: mpf, order: int) -> mpf:
     """Evaluate both finite asymptotic sums of src/struve.rs at 50 digits."""
     mu = 4 * order * order
     p, q, a, last, xk = mp.mpf(1), mp.mpf(0), mp.mpf(1), mp.inf, mp.mpf(1)
@@ -651,7 +652,7 @@ def additional_mismatches(out: list[str]) -> None:
     for x in (mp.mpf("0.75"), mp.mpf("1.25"), mp.mpf("1.75"), mp.mpf("2.25")):
         n = 10 - int(mp.floor(x))
 
-        def ordinary(z: mp.mpf, shift: int = n) -> mp.mpf:
+        def ordinary(z: mpf, shift: int = n) -> mpf:
             return log_stirling(z + shift) - mp.log(mp.rf(z, shift))
 
         local = (
@@ -679,7 +680,7 @@ def additional_mismatches(out: list[str]) -> None:
     )
 
 
-def finite_gamma_p(x: mp.mpf, epsilon: mp.mpf) -> mp.mpf:
+def finite_gamma_p(x: mpf, epsilon: mpf) -> mpf:
     """Evaluate the a=2 power-series side of the incomplete-gamma join."""
     term = total = mp.mpf(1)
     for n in range(1, 5000):
@@ -690,10 +691,10 @@ def finite_gamma_p(x: mp.mpf, epsilon: mp.mpf) -> mp.mpf:
     return mp.exp(2 * mp.log(x) - x - mp.loggamma(3)) * total
 
 
-def finite_beta(x: mp.mpf, a: int, b: int, epsilon: mp.mpf) -> mp.mpf:
+def finite_beta(x: mpf, a: int, b: int, epsilon: mpf) -> mpf:
     """Evaluate one direct incomplete-beta tail from its source fraction."""
 
-    def terms(j: int) -> tuple[mp.mpf, int]:
+    def terms(j: int) -> tuple[mpf, int]:
         m = j // 2
         if j % 2:
             d = -(a + m) * (a + b + m) * x / ((a + 2 * m) * (a + 2 * m + 1))
@@ -705,13 +706,13 @@ def finite_beta(x: mp.mpf, a: int, b: int, epsilon: mp.mpf) -> mp.mpf:
     return pre / fraction(mp.mpf(1), terms, epsilon)
 
 
-def local_log_gamma(x: mp.mpf) -> mp.mpf:
+def local_log_gamma(x: mpf) -> mpf:
     """Evaluate the generated log-gamma series from its zeta definition."""
     a = x - 1
     return -mp.euler * a + mp.fsum((-1) ** k * mp.zeta(k) * a**k / k for k in range(2, 31))
 
 
-def shifted_polygamma(n: int, x: mp.mpf, steps: int) -> mp.mpf:
+def shifted_polygamma(n: int, x: mpf, steps: int) -> mpf:
     """Evaluate each finite Bernoulli expansion with a forced recurrence count."""
     z = x + steps
     if n == 0:
@@ -730,7 +731,7 @@ def shifted_polygamma(n: int, x: mp.mpf, steps: int) -> mp.mpf:
     return (-1) ** (n + 1) * (asym + recurrence)
 
 
-def shifted_zeta(s: mp.mpf, q: mp.mpf, steps: int) -> mp.mpf:
+def shifted_zeta(s: mpf, q: mpf, steps: int) -> mpf:
     """Evaluate the eight-correction Euler-Maclaurin expression with a fixed shift."""
     z = q + steps
     total = mp.fsum((q + j) ** (-s) for j in range(steps))
@@ -798,7 +799,7 @@ def family_mismatches(out: list[str]) -> None:
 def append_mismatch(
     out: list[str],
     name: str,
-    x: mp.mpf,
+    x: mpf,
     left: Callable,
     right: Callable,
 ) -> None:
