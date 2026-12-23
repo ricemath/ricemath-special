@@ -284,7 +284,7 @@ fn inv_grad(sign: f64, v: &[f64; 2], x: f64) -> [f64; 2] {
     if dens <= 0.0 || dens.is_nan() {
         return [f64::INFINITY; 2];
     }
-    [-sign * gamma_p_da(a, x) / dens, sign / dens]
+    [-gamma_p_da(a, x) / dens, sign / dens]
 }
 
 const GAMMA_P_INV_RULE: NRule<2> = NRule {
