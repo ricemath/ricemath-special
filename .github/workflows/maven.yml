@@ -1,0 +1,218 @@
+name: Maven Central
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_BUILD_JOBS: '2'
+  GIT_CONFIG_COUNT: '2'
+  GIT_CONFIG_KEY_0: core.autocrlf
+  GIT_CONFIG_VALUE_0: 'false'
+  GIT_CONFIG_KEY_1: core.eol
+  GIT_CONFIG_VALUE_1: lf
+
+concurrency:
+  group: maven-${{ github.ref }}
+
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix: &platforms
+        include:
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-24.04
+            platform: linux-x86_64
+            file: libricemath_special_capi.so
+          - target: aarch64-unknown-linux-gnu
+            os: ubuntu-24.04-arm
+            platform: linux-aarch64
+            file: libricemath_special_capi.so
+          - target: x86_64-apple-darwin
+            os: macos-15-intel
+            platform: macos-x86_64
+            file: libricemath_special_capi.dylib
+          - target: aarch64-apple-darwin
+            os: macos-15
+            platform: macos-aarch64
+            file: libricemath_special_capi.dylib
+          - target: x86_64-pc-windows-msvc
+            os: windows-2025
+            platform: windows-x86_64
+            file: ricemath_special_capi.dll
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
+        with:
+          toolchain: 1.100.1
+          targets: ${{ matrix.target }}
+      - name: Build the native library on its own platform
+        run: |
+          cargo fetch --locked --target '${{ matrix.target }}'
+          nice -n 10 cargo build --offline --locked --release -j 2 -p ricemath-special-capi --target '${{ matrix.target }}'
+          mkdir -p 'dist/native/${{ matrix.platform }}' dist/reference target/java
+          cp 'target/${{ matrix.target }}/release/${{ matrix.file }}' 'dist/native/${{ matrix.platform }}/'
+      - name: Generate the Unix C reference
+        if: runner.os != 'Windows'
+        run: |
+          cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include java/src/test/c/reference.c \
+            -L 'target/${{ matrix.target }}/release' -lricemath_special_capi -lm -o target/java/reference
+          LD_LIBRARY_PATH="$PWD/target/${{ matrix.target }}/release" \
+            DYLD_LIBRARY_PATH="$PWD/target/${{ matrix.target }}/release" \
+            target/java/reference > 'dist/reference/${{ matrix.platform }}.tsv'
+      - name: Generate the Windows C reference
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vs = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (-not $vs) { throw 'MSVC was not found' }
+          Copy-Item 'target/${{ matrix.target }}/release/${{ matrix.file }}' target/java/
+          & cmd.exe /c "`"$vs\Common7\Tools\VsDevCmd.bat`" -arch=x64 && cl /nologo /W3 /I capi\include java\src\test\c\reference.c target\${{ matrix.target }}\release\ricemath_special_capi.dll.lib /Fe:target\java\reference.exe && target\java\reference.exe > dist\reference\${{ matrix.platform }}.tsv"
+          if ($LASTEXITCODE -ne 0) { throw 'C reference failed' }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: java-native-${{ matrix.platform }}
+          path: dist/
+          if-no-files-found: error
+
+  jar:
+    needs: native
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: java-native-*
+          merge-multiple: true
+          path: target/java/resources
+      - name: Select the runner JDK
+        id: jdk
+        run: &jdk |
+          # Hosted runners supply JDK 25 for the runner's own architecture.
+          jdk="${JAVA_HOME_25_X64:-${JAVA_HOME_25_ARM64:-}}"
+          test -n "$jdk" || { echo 'Runner must provide JDK 25' >&2; exit 1; }
+          if [[ "$RUNNER_OS" == Windows ]]; then jdk=$(cygpath -u "$jdk"); fi
+          echo "$jdk/bin" >> "$GITHUB_PATH"
+          echo "JAVA_HOME=$jdk" >> "$GITHUB_ENV"
+      - name: Build one jar with all five native libraries
+        run: |
+          bash java/package.sh
+          mkdir -p java/src/main/resources
+          cp -R target/java/resources/native java/src/main/resources/
+          cp LICENSE-MIT LICENSE-APACHE NOTICE java/src/main/resources/
+          mvn --batch-mode --no-transfer-progress -f java/pom.xml package
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: java-jar
+          path: |
+            java/target/*.jar
+            target/java/resources/native/
+            target/java/resources/reference/
+          if-no-files-found: error
+
+  replay:
+    needs: jar
+    strategy:
+      fail-fast: false
+      matrix: *platforms
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: java-jar
+          path: staged
+      - name: Select the runner JDK
+        run: *jdk
+      - name: Replay the assembled jar without loader overrides
+        run: |
+          version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml)
+          library="staged/java/target/ricemath-special-$version.jar"
+          mkdir -p target/java/tests
+          javac --release 22 -Xlint:all -Werror -cp "$library" -d target/java/tests java/src/test/java/com/ricemath/special/*.java
+          separator=:
+          if [[ "$RUNNER_OS" == Windows ]]; then separator=';'; fi
+          unset RICEMATH_SPECIAL_LIB LD_LIBRARY_PATH DYLD_LIBRARY_PATH JAVA_TOOL_OPTIONS JDK_JAVA_OPTIONS
+          java --enable-native-access=ALL-UNNAMED -Djava.library.path= \
+            -cp "$library${separator}target/java/tests" com.ricemath.special.BindingTest \
+            'staged/target/java/resources/reference/${{ matrix.platform }}.tsv'
+
+  publish:
+    needs: replay
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    environment: maven-central
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: java-jar
+          path: staged
+      - name: Select the runner JDK
+        run: *jdk
+      - name: Check the tag and skip an existing Central version
+        id: central
+        run: |
+          python3 - <<'PY'
+          import os
+          import tomllib
+          import urllib.error
+          import urllib.request
+          version = tomllib.load(open('Cargo.toml', 'rb'))['package']['version']
+          if os.environ['GITHUB_REF_NAME'] != 'v' + version:
+              raise SystemExit('Tag must equal v' + version)
+          url = f'https://repo.maven.apache.org/maven2/com/ricemath/ricemath-special/{version}/ricemath-special-{version}.pom'
+          try:
+              with urllib.request.urlopen(url, timeout=30) as response:
+                  response.read(1)
+          except urllib.error.HTTPError as error:
+              if error.code != 404:
+                  raise
+              exists = False
+          else:
+              exists = True
+              print('This version already exists on Maven Central; no publication needed.')
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              output.write('exists=' + str(exists).lower() + '\n')
+          PY
+      - name: Sign and publish the tested libraries to Maven Central
+        if: steps.central.outputs.exists == 'false'
+        env:
+          MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          MAVEN_GPG_KEY: ${{ secrets.MAVEN_GPG_KEY }}
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
+        run: |
+          for key in MAVEN_CENTRAL_USERNAME MAVEN_CENTRAL_PASSWORD MAVEN_GPG_KEY MAVEN_GPG_PASSPHRASE; do
+            test -n "${!key}" || { echo "Missing Maven Central secret: $key" >&2; exit 1; }
+          done
+          mkdir -p java/src/main/resources
+          cp -R staged/target/java/resources/native java/src/main/resources/
+          cp LICENSE-MIT LICENSE-APACHE NOTICE java/src/main/resources/
+          cat > "$RUNNER_TEMP/maven-settings.xml" <<'XML'
+          <settings><servers><server><id>central</id>
+          <username>${env.MAVEN_CENTRAL_USERNAME}</username>
+          <password>${env.MAVEN_CENTRAL_PASSWORD}</password>
+          </server></servers></settings>
+          XML
+          mvn --batch-mode --no-transfer-progress --settings "$RUNNER_TEMP/maven-settings.xml" \
+            -f java/pom.xml -Pcentral deploy
