@@ -378,7 +378,7 @@ with zipfile.ZipFile(package) as z:
     names = z.namelist()
     spec = z.read(next(n for n in names if n.endswith(".nuspec"))).decode()
 for field, want in [("id", "RiceMath.Special"), ("version", version), ("license", "MIT OR Apache-2.0"),
-                    ("readme", "README.md"), ("projectUrl", "https://ricemath.com")]:
+                    ("readme", "README.md"), ("projectUrl", "https://ricemath.com/")]:
     if not re.search(r"<%s[^>]*>%s</%s>" % (field, re.escape(want), field), spec):
         sys.exit("nuspec field %s is not %s" % (field, want))
 if not re.search(r"<repository [^>]*url=\"https://github.com/ricemath/ricemath-special\"", spec):
