@@ -1,7 +1,9 @@
 //! Optional C interface for numbers with an uncertainty: the `_propagate` exports.
 //! Outputs are written only on status 0, all together. Returned strings are static.
 
-use super::{Fault, RM_SPECIAL_INVALID_INPUT, RM_SPECIAL_NULL_POINTER, RM_SPECIAL_PANIC};
+#[cfg(feature = "std")]
+use super::RM_SPECIAL_PANIC;
+use super::{Fault, RM_SPECIAL_INVALID_INPUT, RM_SPECIAL_NULL_POINTER};
 use super::{RmSpecialErrorDetail, fault_of, finish};
 use core::ffi::c_char;
 use ricemath_special::Float;
