@@ -67,3 +67,22 @@ The result of this review is the task's permitted no-candidate outcome. There is
 no batch API or kernel to validate. Batch lane comparisons and length-error tests
 therefore do not apply. Selecting a restricted domain or changing a scalar method
 would need a separate task. Neither is part of this review.
+
+## Plain call baseline
+
+Measured at source head `4425903bc43c4f61e6a27a2127ca60a19de8e7de` with
+`nice -n 10 cargo bench --offline --locked -j 2 --bench plain_calls`.
+These three representative scalar entry points cover the gamma, error-function,
+and beta families. The repository has no usage telemetry to rank call frequency.
+The benchmark has no extra dependency and uses the release profile. It warms up
+1,000 calls, then times five repeats of 100,000 calls with `Instant`. Inputs cycle
+through 32 exactly representable values from 0.5 through 2.4375; beta's second
+argument is 2.5. Inputs and returned `Result` values pass through `black_box`.
+Timing includes the loop, input selection, and result handling. Times depend on
+load and toolchain; they are a baseline, not a performance guarantee.
+
+| f64 function | Median ns/call | Minimum ns/call | Maximum ns/call |
+|---|---:|---:|---:|
+| `gamma` | 186.39 | 184.23 | 208.37 |
+| `erf` | 554.10 | 535.85 | 676.22 |
+| `beta` | 454.57 | 448.54 | 457.88 |
