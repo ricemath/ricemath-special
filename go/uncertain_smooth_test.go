@@ -166,8 +166,10 @@ func TestSmoothDiagnostics(t *testing.T) {
 }
 
 func TestSmoothMatchesGradientFormula(t *testing.T) {
-	pts := map[string]float64{"gamma": 2.3, "ln_gamma": 2.3, "digamma": 2.3, "trigamma": 2.3,
-		"erfc_inv": 0.7, "ln_normal_quantile": -0.9, "erf_inv": 0.4}
+	pts := map[string]float64{
+		"gamma": 2.3, "ln_gamma": 2.3, "digamma": 2.3, "trigamma": 2.3,
+		"erfc_inv": 0.7, "ln_normal_quantile": -0.9, "erf_inv": 0.4,
+	}
 	for _, c := range smoothTable() {
 		x, ok := pts[c.name]
 		if !ok {

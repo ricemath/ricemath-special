@@ -107,22 +107,32 @@ var (
 	erfRule  = unaryRule{plain: lift(Erf[float64]), deriv: func(x, _ float64) float64 { return frac2SqrtPi * math.Exp(-x*x) }}
 	erfcRule = unaryRule{plain: lift(Erfc[float64]), deriv: func(x, _ float64) float64 { return -frac2SqrtPi * math.Exp(-x*x) }}
 
-	erfInvRule = unaryRule{plain: lift(ErfInv[float64]), name: "p", lo: -1, hi: 1, hasRange: true,
-		deriv: func(_, y float64) float64 { return math.Exp(y*y) / frac2SqrtPi }}
-	erfcInvRule = unaryRule{plain: lift(ErfcInv[float64]), name: "q", lo: 0, hi: 2, hasRange: true,
-		deriv: func(_, y float64) float64 { return -math.Exp(y*y) / frac2SqrtPi }}
-	normalQuantileRule = unaryRule{plain: lift(NormalQuantile[float64]), name: "p", lo: 0, hi: 1, hasRange: true,
-		deriv: func(_, y float64) float64 { return math.Sqrt(2*math.Pi) * math.Exp(y*y/2) }}
-	normalQuantileUpperRule = unaryRule{plain: lift(NormalQuantileUpper[float64]), name: "q", lo: 0, hi: 1, hasRange: true,
-		deriv: func(_, y float64) float64 { return -math.Sqrt(2*math.Pi) * math.Exp(y*y/2) }}
-	lnNormalQuantileRule = unaryRule{plain: lift(LnNormalQuantile[float64]), name: "ln_p", lo: -math.MaxFloat64, hi: 0, hasRange: true,
+	erfInvRule = unaryRule{
+		plain: lift(ErfInv[float64]), name: "p", lo: -1, hi: 1, hasRange: true,
+		deriv: func(_, y float64) float64 { return math.Exp(y*y) / frac2SqrtPi },
+	}
+	erfcInvRule = unaryRule{
+		plain: lift(ErfcInv[float64]), name: "q", lo: 0, hi: 2, hasRange: true,
+		deriv: func(_, y float64) float64 { return -math.Exp(y*y) / frac2SqrtPi },
+	}
+	normalQuantileRule = unaryRule{
+		plain: lift(NormalQuantile[float64]), name: "p", lo: 0, hi: 1, hasRange: true,
+		deriv: func(_, y float64) float64 { return math.Sqrt(2*math.Pi) * math.Exp(y*y/2) },
+	}
+	normalQuantileUpperRule = unaryRule{
+		plain: lift(NormalQuantileUpper[float64]), name: "q", lo: 0, hi: 1, hasRange: true,
+		deriv: func(_, y float64) float64 { return -math.Sqrt(2*math.Pi) * math.Exp(y*y/2) },
+	}
+	lnNormalQuantileRule = unaryRule{
+		plain: lift(LnNormalQuantile[float64]), name: "ln_p", lo: -math.MaxFloat64, hi: 0, hasRange: true,
 		deriv: func(_, y float64) float64 {
 			e, err := Erfcx(-y * frac1Sqrt2)
 			if err != nil {
 				return math.NaN()
 			}
 			return math.Sqrt(math.Pi/2) * e
-		}}
+		},
+	}
 
 	erfcxRule  = unaryRule{plain: lift(Erfcx[float64]), deriv: func(x, y float64) float64 { return 2*x*y - frac2SqrtPi }}
 	dawsonRule = unaryRule{plain: lift(Dawson[float64]), deriv: func(x, y float64) float64 { return 1 - 2*x*y }}
@@ -155,7 +165,8 @@ var (
 	lnGammaRule  = unaryRule{plain: lift(LnGamma[float64]), poles: true, deriv: func(x, _ float64) float64 { return nan0(Digamma(x)) }}
 	digammaRule  = unaryRule{plain: lift(Digamma[float64]), poles: true, deriv: func(x, _ float64) float64 { return nan0(Trigamma(x)) }}
 	trigammaRule = unaryRule{plain: lift(Trigamma[float64]), poles: true, deriv: func(x, _ float64) float64 { return psi2(x) }}
-	dilogRule    = unaryRule{plain: lift(Dilog[float64]), name: "x", lo: math.Inf(-1), hi: 1, hasRange: true,
+	dilogRule    = unaryRule{
+		plain: lift(Dilog[float64]), name: "x", lo: math.Inf(-1), hi: 1, hasRange: true,
 		deriv: func(x, _ float64) float64 {
 			switch {
 			case x == 0:
@@ -164,7 +175,8 @@ var (
 				return math.Inf(1)
 			}
 			return -math.Log1p(-x) / x
-		}}
+		},
+	}
 
 	struveH0Rule = unaryRule{plain: lift(StruveH0[float64]), deriv: func(x, _ float64) float64 { return frac2Pi - nan0(StruveH1(x)) }}
 	struveH1Rule = unaryRule{plain: lift(StruveH1[float64]), deriv: func(x, y float64) float64 {
