@@ -94,6 +94,22 @@ fn null(names: &[&str], extra: i32, field: &'static str) -> Fault {
     }
 }
 
+// SAFETY contract: p is valid for reads of at least i + 1 values.
+unsafe fn read_at<T: Copy>(p: *const T, i: usize) -> T {
+    // SAFETY: the caller guarantees the pointer covers index i.
+    let q = unsafe { p.add(i) };
+    // SAFETY: q is in bounds, aligned and readable.
+    unsafe { q.read() }
+}
+
+// SAFETY contract: p is valid for writes of at least i + 1 values.
+unsafe fn write_at<T: Copy>(p: *mut T, i: usize, v: T) {
+    // SAFETY: the caller guarantees the pointer covers index i.
+    let q = unsafe { p.add(i) };
+    // SAFETY: q is in bounds, aligned and writable.
+    unsafe { q.write(v) }
+}
+
 type Core<T, const N: usize> =
     fn([T; N], [T; N], Option<[[T; N]; N]>) -> Result<Propagated<T, N>, UncertainError>;
 
@@ -114,7 +130,10 @@ unsafe fn run<T: Float, const N: usize>(
         return Err(null(names, 2, "in"));
     }
     // SAFETY: input is nonnull and the caller guarantees N readable values.
-    let m: [RmMeasured<T>; N] = core::array::from_fn(|i| unsafe { input.add(i).read() });
+    let m: [RmMeasured<T>; N] = core::array::from_fn(|i| {
+        // SAFETY: input is nonnull and the caller guarantees N readable values.
+        unsafe { read_at(input, i) }
+    });
     let value = m.map(|e| e.value);
     let sd = m.map(|e| e.std_dev);
     let corr = if correlation.is_null() {
@@ -122,7 +141,10 @@ unsafe fn run<T: Float, const N: usize>(
     } else {
         // SAFETY: the caller guarantees N*N readable values.
         Some(core::array::from_fn(|i| {
-            core::array::from_fn(|j| unsafe { correlation.add(i * N + j).read() })
+            core::array::from_fn(|j| {
+                // SAFETY: the caller guarantees N*N readable values.
+                unsafe { read_at(correlation, i * N + j) }
+            })
         }))
     };
     #[cfg(feature = "std")]
@@ -148,10 +170,11 @@ unsafe fn run<T: Float, const N: usize>(
             std_dev: p.output.std_dev,
             note,
         });
-        if !gradient.is_null() {
-            for (i, g) in p.gradient.iter().enumerate() {
-                gradient.add(i).write(*g);
-            }
+    }
+    if !gradient.is_null() {
+        for (i, g) in p.gradient.iter().enumerate() {
+            // SAFETY: gradient is nonnull and the caller guarantees N writable values.
+            unsafe { write_at(gradient, i, *g) };
         }
     }
     Ok(())
@@ -189,15 +212,14 @@ macro_rules! prop {
     };
 }
 
-use ricemath_special::{
-    beta, beta_inc_inv as bii, erf, erf_inv, erfcx, gamma, gamma_inv, gamma_ratio,
-    incomplete_beta as ib, incomplete_gamma as ig, polygamma,
-};
-
 #[rustfmt::skip]
 /// The `_propagate` exports.
 pub mod exports {
-    use super::*;
+    use super::{RmMeasured, RmMeasuredOut, RmSpecialErrorDetail, finish, run};
+    use ricemath_special::{
+        beta, beta_inc_inv as bii, erf, erf_inv, erfcx, gamma, gamma_inv, gamma_ratio,
+        incomplete_beta as ib, incomplete_gamma as ig, polygamma,
+    };
     prop!("Propagation for `gamma`.", rm_special_gamma_propagate, rm_special_gamma_propagate_f32, gamma::gamma_propagate, ["x"]);
     prop!("Propagation for `ln_gamma`.", rm_special_ln_gamma_propagate, rm_special_ln_gamma_propagate_f32, gamma::ln_gamma_propagate, ["x"]);
     prop!("Propagation for `digamma`.", rm_special_digamma_propagate, rm_special_digamma_propagate_f32, polygamma::digamma_propagate, ["x"]);
