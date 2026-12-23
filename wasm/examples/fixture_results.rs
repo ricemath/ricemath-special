@@ -2,7 +2,7 @@
 use core::error::Error as StdError;
 use ricemath_special::{Error, Float};
 use ricemath_special_capi::{error_code, fault_of};
-use ricemath_special_wasm::{call, CallError, ARGUMENT_NAMES, FUNCTION_NAMES};
+use ricemath_special_wasm::{ARGUMENT_NAMES, CallError, FUNCTION_NAMES, call};
 use std::io::{self, Write};
 
 type Failure = Box<dyn StdError>;
