@@ -1,6 +1,6 @@
 /* C99 test of the propagation exports. Usage: propagate <uncertain_reference.tsv>.
  * Prints "propagate ok" and returns 0 when every check holds. */
-#define _POSIX_C_SOURCE 200112L
+#define _POSIX_C_SOURCE 200112L /* NOLINT(bugprone-reserved-identifier,cert-dcl37-c,cert-dcl51-cpp) */
 #include <math.h>
 #include <pthread.h>
 #include <stddef.h>
@@ -8,16 +8,27 @@
 #include <stdlib.h>
 #include <string.h>
 #include "ricemath_special_uncertain.h"
-#include "ricemath_special_uncertain.h"
 
 static int failures;
 
+static int same_bytes(const void *a, const void *b, size_t n)
+{
+    return memcmp(a, b, n) == 0;
+}
+
 static int same_out(const rm_measured_out *a, const rm_measured_out *b)
 {
-    return memcmp(&a->value, &b->value, sizeof a->value) == 0
-        && memcmp(&a->std_dev, &b->std_dev, sizeof a->std_dev) == 0 && a->note == b->note;
+    return same_bytes(&a->value, &b->value, sizeof a->value)
+        && same_bytes(&a->std_dev, &b->std_dev, sizeof a->std_dev) && a->note == b->note;
 }
-#define CHECK(c) do { if (!(c)) { printf("FAIL line %d: %s\n", __LINE__, #c); failures++; } } while (0)
+static void check(int ok, int line, const char *text)
+{
+    if (!ok) {
+        printf("FAIL line %d: %s\n", line, text);
+        failures++;
+    }
+}
+#define CHECK(c) check((c) != 0, __LINE__, #c)
 
 /* Layouts: sizes and offsets are frozen. */
 typedef char size_m[sizeof(rm_measured) == 16 ? 1 : -1];
@@ -55,39 +66,80 @@ static int close_to(double got, double want)
     return fabs(got - want) <= 1e-9 * fabs(want) + 1e-300;
 }
 
+static int is_zero(double x)
+{
+    return fabs(x) <= 0.0;
+}
+
+static void check_row(size_t k, const char *x, const char *deriv)
+{
+    rm_measured in;
+    rm_measured_out out;
+    double g = 0;
+    double plain = 0;
+    double d = strtod(deriv, NULL);
+    in.value = strtod(x, NULL);
+    in.std_dev = 0.001;
+    CHECK(UNARY[k].prop(&in, NULL, &out, &g, NULL) == 0);
+    CHECK(UNARY[k].plain(in.value, &plain, NULL) == 0);
+    CHECK(same_bytes(&plain, &out.value, sizeof plain));
+    CHECK(close_to(g, d));
+    if (out.note == 0) {
+        CHECK(close_to(out.std_dev, fabs(d) * 0.001));
+    }
+    in.std_dev = 0.0; /* exact input: gradient is still the derivative */
+    CHECK(UNARY[k].prop(&in, NULL, &out, &g, NULL) == 0);
+    CHECK(close_to(g, d) && is_zero(out.std_dev));
+}
+
+static int find_unary(const char *name, size_t len)
+{
+    size_t k;
+    for (k = 0; k < sizeof UNARY / sizeof UNARY[0]; k++) {
+        if (strlen(UNARY[k].name) + 10 == len && strncmp(name, UNARY[k].name, len - 10) == 0) {
+            return (int)k;
+        }
+    }
+    return -1;
+}
+
+/* Replay one reference line; returns 1 when it was a one-input row. */
+static int replay_line(char *line)
+{
+    char *name = strtok(line, "\t");
+    char *x = strtok(NULL, "\t");
+    char *value = strtok(NULL, "\t");
+    char *deriv = strtok(NULL, "\t\n");
+    size_t len;
+    int k;
+    if (!name || name[0] == '#' || !x || !value || !deriv || strchr(x, '|')) {
+        return 0;
+    }
+    len = strlen(name);
+    if (len < 10 || strcmp(name + len - 10, "_propagate") != 0) {
+        return 0;
+    }
+    k = find_unary(name, len);
+    if (k < 0) {
+        return 0;
+    }
+    check_row((size_t)k, x, deriv);
+    return 1;
+}
+
 /* Replay the one-input _propagate rows of the reference. */
 static void replay(const char *path)
 {
     char line[1024];
     int rows = 0;
     FILE *f = fopen(path, "r");
-    if (!f) { printf("cannot open %s\n", path); failures++; return; }
+    if (!f) {
+        printf("cannot open %s\n", path);
+        failures++;
+        return;
+    }
     while (fgets(line, sizeof line, f)) {
-        char *name = strtok(line, "\t");
-        char *x = strtok(NULL, "\t");
-        char *value = strtok(NULL, "\t");
-        char *deriv = strtok(NULL, "\t\n");
-        size_t k, len;
-        if (!name || name[0] == '#' || !x || !value || !deriv || strchr(x, '|')) continue;
-        len = strlen(name);
-        if (len < 10 || strcmp(name + len - 10, "_propagate") != 0) continue;
-        for (k = 0; k < sizeof UNARY / sizeof UNARY[0]; k++) {
-            if (strlen(UNARY[k].name) + 10 != len || strncmp(name, UNARY[k].name, len - 10)) continue;
-            {
-                rm_measured in; rm_measured_out out; double g = 0, plain = 0, d = strtod(deriv, NULL);
-                in.value = strtod(x, NULL);
-                in.std_dev = 0.001;
-                CHECK(UNARY[k].prop(&in, NULL, &out, &g, NULL) == 0);
-                CHECK(UNARY[k].plain(in.value, &plain, NULL) == 0);
-                CHECK(memcmp(&plain, &out.value, sizeof plain) == 0);
-                CHECK(close_to(g, d));
-                if (out.note == 0) CHECK(close_to(out.std_dev, fabs(d) * 0.001));
-                in.std_dev = 0.0; /* exact input: gradient is still the derivative */
-                CHECK(UNARY[k].prop(&in, NULL, &out, &g, NULL) == 0);
-                CHECK(close_to(g, d) && out.std_dev == 0.0);
-                rows++;
-            }
-        }
+        rows += replay_line(line);
     }
     fclose(f);
     CHECK(rows >= 40);
@@ -101,17 +153,17 @@ static void correlation(void)
     rm_measured_out a, b, e;
     CHECK(rm_special_beta_propagate(in, NULL, &a, g0, NULL) == 0);
     CHECK(rm_special_beta_propagate(in, id, &b, g1, NULL) == 0);
-    CHECK(same_out(&a, &b) && memcmp(g0, g1, sizeof g0) == 0);
+    CHECK(same_out(&a, &b) && same_bytes(g0, g1, sizeof g0));
     var = g0[0] * g0[0] * 0.01 + g0[1] * g0[1] * 0.04;
     CHECK(fabs(a.std_dev * a.std_dev - var) <= 1e-12 * var);
     CHECK(rm_special_beta_propagate(in, c, &b, g2, NULL) == 0);
     var += 2 * 0.5 * g2[0] * g2[1] * 0.1 * 0.2;
     CHECK(fabs(b.std_dev * b.std_dev - var) <= 1e-12 * var);
-    CHECK(memcmp(&a.value, &b.value, sizeof a.value) == 0);
+    CHECK(same_bytes(&a.value, &b.value, sizeof a.value));
     CHECK(rm_special_beta_propagate(in, c, &e, NULL, NULL) == 0); /* no gradient */
     CHECK(same_out(&e, &b));
     in[0].std_dev = 0; in[1].std_dev = 0;
-    CHECK(rm_special_beta_propagate(in, c, &e, g2, NULL) == 0 && e.std_dev == 0.0);
+    CHECK(rm_special_beta_propagate(in, c, &e, g2, NULL) == 0 && is_zero(e.std_dev));
 }
 
 static void fill(void *p, size_t n) { memset(p, 0xA5, n); }
@@ -130,7 +182,7 @@ static void errors(void)
         in[1].std_dev = sds[i];
         CHECK(rm_special_beta_propagate(in, NULL, &out, g, &d) == 1 + 256 * 2);
         CHECK(strcmp(d.field, "std_dev") == 0);
-        CHECK(memcmp(&out, &saved, sizeof out) == 0 && memcmp(g, gs, sizeof g) == 0);
+        CHECK(same_bytes(&out, &saved, sizeof out) && same_bytes(g, gs, sizeof g));
     }
     in[1].std_dev = 0.2;
     in[0].value = nan;
@@ -141,13 +193,13 @@ static void errors(void)
     CHECK(rm_special_beta_propagate(in, bad, &out, g, &d) == RM_SPECIAL_INVALID_CORRELATION);
     CHECK(rm_special_beta_propagate(NULL, NULL, &out, g, &d) == RM_SPECIAL_NULL_POINTER + 256 * 4);
     CHECK(rm_special_beta_propagate(in, NULL, NULL, g, &d) == RM_SPECIAL_NULL_POINTER + 256 * 3);
-    CHECK(memcmp(&out, &saved, sizeof out) == 0 && memcmp(g, gs, sizeof g) == 0);
+    CHECK(same_bytes(&out, &saved, sizeof out) && same_bytes(g, gs, sizeof g));
     {
         /* A jump leaves no usable output: the slope of gamma overflows. */
         rm_measured big = {171.6, 0.01};
         int32_t s = rm_special_gamma_propagate(&big, NULL, &out, g, &d);
         CHECK(s == RM_SPECIAL_UNAVAILABLE || s == RM_SPECIAL_NO_VALUE);
-        CHECK(memcmp(&out, &saved, sizeof out) == 0 && memcmp(g, gs, sizeof g) == 0);
+        CHECK(same_bytes(&out, &saved, sizeof out) && same_bytes(g, gs, sizeof g));
     }
 }
 
@@ -174,9 +226,15 @@ static void *worker(void *arg)
         rm_measured in = {0.5 + 0.0001 * (i % 100), 0.01};
         rm_measured_out out;
         double g;
-        if (rm_special_erf_propagate(&in, NULL, &out, &g, NULL) != 0 || out.note != 0) *bad += 1;
-        if (strcmp(rm_special_note_text(1 + 256), rm_special_note_text(1)) != 0) *bad += 1;
-        if (rm_special_note_text(2) != rm_special_note_text(2 + 256)) *bad += 1;
+        if (rm_special_erf_propagate(&in, NULL, &out, &g, NULL) != 0 || out.note != 0) {
+            *bad += 1;
+        }
+        if (strcmp(rm_special_note_text(1 + 256), rm_special_note_text(1)) != 0) {
+            *bad += 1;
+        }
+        if (rm_special_note_text(2) != rm_special_note_text(2 + 256)) {
+            *bad += 1;
+        }
     }
     return NULL;
 }
@@ -185,7 +243,9 @@ static void threads(void)
 {
     pthread_t t[4];
     int bad[4] = {0, 0, 0, 0}, i;
-    for (i = 0; i < 4; i++) CHECK(pthread_create(&t[i], NULL, worker, &bad[i]) == 0);
+    for (i = 0; i < 4; i++) {
+        CHECK(pthread_create(&t[i], NULL, worker, &bad[i]) == 0);
+    }
     for (i = 0; i < 4; i++) { pthread_join(t[i], NULL); CHECK(bad[i] == 0); }
 }
 
@@ -197,7 +257,9 @@ int main(int argc, char **argv)
     errors();
     notes();
     threads();
-    if (failures) return 1;
+    if (failures) {
+        return 1;
+    }
     puts("propagate ok");
     return 0;
 }
