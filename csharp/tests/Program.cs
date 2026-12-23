@@ -1,0 +1,305 @@
+using System.Diagnostics;
+using System.Globalization;
+using System.Reflection;
+using System.Text.RegularExpressions;
+using RiceMath.Special;
+
+namespace RiceMath.Special.Tests;
+
+/// <summary>Offline coverage, replay, error, loader and thread checks. Run from the repository root.</summary>
+internal static class Program
+{
+    private static readonly string[] SpecialNames = ["error_kind", "error_kind_name", "version"];
+
+    private static int Main(string[] args)
+    {
+        if (args.Length == 1 && args[0] == "--probe-missing")
+        {
+            return ProbeMissing();
+        }
+
+        try
+        {
+            Coverage();
+            Fixtures(false);
+            Fixtures(true);
+            Errors();
+            Threads();
+            LoaderMessage();
+            Console.WriteLine("csharp tests: all passed");
+            return 0;
+        }
+        catch (Exception error)
+        {
+            Console.Error.WriteLine("csharp tests: FAILED: " + error);
+            return 1;
+        }
+    }
+
+    private static void Require(bool ok, string message)
+    {
+        if (!ok)
+        {
+            throw new InvalidOperationException(message);
+        }
+    }
+
+    private static string Pascal(string text)
+    {
+        return string.Concat(text.Split('_').Select(part => part.Length == 0 ? part : char.ToUpperInvariant(part[0]) + part[1..]));
+    }
+
+    private static double Number(string value)
+    {
+        return value switch
+        {
+            "nan" => double.NaN,
+            "inf" => double.PositiveInfinity,
+            "-inf" => double.NegativeInfinity,
+            _ => double.Parse(value, CultureInfo.InvariantCulture),
+        };
+    }
+
+    private static MethodInfo Method(string name, Type[] types)
+    {
+        MethodInfo? method = typeof(SpecialFunctions).GetMethod(Pascal(name), types);
+        Require(method is not null, "no method for " + name);
+        return method!;
+    }
+
+    private static void Coverage()
+    {
+        string header = File.ReadAllText("capi/include/ricemath_special.h");
+        string page = File.ReadAllText("csharp/README.md");
+        int count = 0;
+        foreach (Match match in Regex.Matches(header, @"(?:int32_t|const char \*)\s*rm_special_(\w+)\(([^;]*)\);"))
+        {
+            string name = match.Groups[1].Value;
+            bool single = name.EndsWith("_f32", StringComparison.Ordinal);
+            string baseName = single ? name[..^4] : name;
+            var types = new List<Type>();
+            if (baseName is "error_kind" or "error_kind_name")
+            {
+                types.Add(typeof(int));
+            }
+            else if (baseName != "version")
+            {
+                foreach (string param in match.Groups[2].Value.Split(','))
+                {
+                    if (param.Contains('*'))
+                    {
+                        continue;
+                    }
+
+                    types.Add(param.Trim().StartsWith("uint32_t", StringComparison.Ordinal) ? typeof(uint)
+                        : single ? typeof(float) : typeof(double));
+                }
+            }
+
+            MethodInfo method = Method(baseName, types.ToArray());
+            Type expected = baseName == "error_kind" ? typeof(SpecialErrorKind)
+                : baseName is "error_kind_name" or "version" ? typeof(string)
+                : single ? typeof(float) : typeof(double);
+            Require(method.ReturnType == expected, "return type of " + name);
+            Require(page.Contains("### " + Pascal(baseName), StringComparison.Ordinal), "README lacks " + baseName);
+            count++;
+        }
+
+        Require(count >= 99, "header parser found too few functions: " + count);
+        Require(page.Contains("No C functions are excluded", StringComparison.Ordinal), "README exception list");
+        Require(SpecialNames.Length == 3, "special names");
+        Console.WriteLine($"coverage: {count} C functions");
+    }
+
+    private static object Invoke(string name, bool single, List<string> values)
+    {
+        var types = new Type[values.Count];
+        var args = new object[values.Count];
+        for (int i = 0; i < values.Count; i++)
+        {
+            if (i == 0 && name is "expint_en" or "polygamma")
+            {
+                types[i] = typeof(uint);
+                args[i] = uint.Parse(values[i], CultureInfo.InvariantCulture);
+            }
+            else if (single)
+            {
+                types[i] = typeof(float);
+                args[i] = (float)Number(values[i]);
+            }
+            else
+            {
+                types[i] = typeof(double);
+                args[i] = Number(values[i]);
+            }
+        }
+
+        try
+        {
+            return Method(name, types).Invoke(null, args)!;
+        }
+        catch (TargetInvocationException error) when (error.InnerException is SpecialException inner)
+        {
+            throw inner;
+        }
+    }
+
+    private static void Fixtures(bool single)
+    {
+        string path = "tests/fixtures/values" + (single ? "_f32" : string.Empty) + ".tsv";
+        int count = 0;
+        var names = new HashSet<string>();
+        foreach (string line in File.ReadLines(path))
+        {
+            if (line.StartsWith('#') || line.StartsWith("function", StringComparison.Ordinal) || line.Length == 0)
+            {
+                continue;
+            }
+
+            string[] row = line.Split('\t');
+            var arguments = new List<string>();
+            for (int i = 1; i <= 3 && row[i] != "-"; i++)
+            {
+                arguments.Add(row[i]);
+            }
+
+            names.Add(row[0]);
+            try
+            {
+                double actual = Convert.ToDouble(Invoke(row[0], single, arguments), CultureInfo.InvariantCulture);
+                Require(row[4] == "-", "expected an error: " + line);
+                double expected = Number(row[5]);
+                double bound = Number(row[8]) * Math.ScaleB(1.0, single ? -23 : -52) * Number(row[7]);
+                Require(Math.Abs(actual - expected) <= bound, $"oracle {line} actual={actual:R}");
+                if (row[9] != "-")
+                {
+                    double other = Number(row[9]);
+                    Require(Math.Abs(actual - other) <= bound + Math.Abs(other - expected), "scipy " + line);
+                }
+            }
+            catch (SpecialException error)
+            {
+                Require(row[4] != "-", $"unexpected {error.Message} for {line}");
+                bool invalid = row[4].StartsWith("InvalidInput:", StringComparison.Ordinal);
+                Require(error.Kind == (invalid ? SpecialErrorKind.InvalidInput : SpecialErrorKind.NoValue), "error kind " + line);
+                if (invalid)
+                {
+                    Require(error.Field == row[4][13..], "field " + line);
+                }
+            }
+
+            count++;
+        }
+
+        Require(names.Count >= 21 && count > 3000, "incomplete replay");
+        Console.WriteLine($"replay {(single ? "float" : "double")}: {count} rows");
+    }
+
+    private static void Errors()
+    {
+        try
+        {
+            SpecialFunctions.Beta(2.0, -1.0);
+            throw new InvalidOperationException("no exception");
+        }
+        catch (SpecialException error)
+        {
+            Require(error.Kind == SpecialErrorKind.InvalidInput && error.ArgumentPosition == 1, "position and kind");
+            Require(error.Field == "b" && error.Reason.Length > 0, "strings");
+            Require(error.Set == 0 && error.Expected == 0 && error.Found == 0 && error.Index == 0
+                && error.ExpectedValue == 0 && error.FoundValue == 0, "numeric fields");
+            Require(error.Message.Contains("InvalidInput", StringComparison.Ordinal) && error.Message.Contains("field=b", StringComparison.Ordinal), "message");
+            Require(SpecialFunctions.ErrorKind(error.Code) == error.Kind, "decode kind");
+            Require(SpecialFunctions.ErrorKindName(error.Code) == "invalid_input", "kind name");
+        }
+
+        Require(SpecialFunctions.Gamma(5.0) == 24.0, "process survives");
+        Require(SpecialFunctions.ErrorKind(0) == SpecialErrorKind.Ok, "success kind");
+        Require(SpecialFunctions.Version().Length > 0, "version");
+        Console.WriteLine("errors: kind, position, detail fields and recovery");
+    }
+
+    private static void Threads()
+    {
+        var failures = new List<Exception>();
+        var threads = new List<Thread>();
+        for (int t = 0; t < 4; t++)
+        {
+            var thread = new Thread(() =>
+            {
+                try
+                {
+                    for (int i = 0; i < 100; i++)
+                    {
+                        Require(SpecialFunctions.Gamma(5.0) == 24.0 && SpecialFunctions.Gamma(5.0f) == 24.0f, "thread result");
+                        try
+                        {
+                            SpecialFunctions.Beta(1.0, -1.0);
+                            throw new InvalidOperationException("thread error missing");
+                        }
+                        catch (SpecialException error)
+                        {
+                            Require(error.Field == "b", "thread detail");
+                        }
+                    }
+                }
+                catch (Exception error)
+                {
+                    lock (failures)
+                    {
+                        failures.Add(error);
+                    }
+                }
+            });
+            threads.Add(thread);
+            thread.Start();
+        }
+
+        foreach (Thread thread in threads)
+        {
+            Require(thread.Join(TimeSpan.FromSeconds(30)), "thread timeout");
+        }
+
+        Require(failures.Count == 0, "thread failure: " + (failures.Count > 0 ? failures[0] : string.Empty));
+        Console.WriteLine("threads: 4 concurrent callers");
+    }
+
+    private static int ProbeMissing()
+    {
+        try
+        {
+            SpecialFunctions.Gamma(1.0);
+            return 2;
+        }
+        catch (DllNotFoundException error)
+        {
+            Console.WriteLine(error.Message);
+            return 0;
+        }
+    }
+
+    private static void LoaderMessage()
+    {
+        string? self = Environment.ProcessPath;
+        Require(self is not null, "process path");
+        var info = new ProcessStartInfo(self!)
+        {
+            RedirectStandardOutput = true,
+            UseShellExecute = false,
+        };
+        if (Path.GetFileNameWithoutExtension(self) == "dotnet")
+        {
+            info.ArgumentList.Add(typeof(Program).Assembly.Location);
+        }
+
+        info.ArgumentList.Add("--probe-missing");
+        info.Environment["RICEMATH_SPECIAL_LIB"] = "/nonexistent/ricemath-special-missing.so";
+        using Process child = Process.Start(info)!;
+        string output = child.StandardOutput.ReadToEnd();
+        child.WaitForExit();
+        Require(child.ExitCode == 0, "probe exit code " + child.ExitCode);
+        Require(output.Contains("RICEMATH_SPECIAL_LIB", StringComparison.Ordinal), "message names the variable: " + output);
+        Require(output.Contains("ricemath_special_capi", StringComparison.Ordinal), "message names the file: " + output);
+        Console.WriteLine("loader: bad explicit path names the variable and the file");
+    }
+}

@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>RiceMath.Special</AssemblyName>
+    <RootNamespace>RiceMath.Special</RootNamespace>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <Version>0.1.2</Version>
+    <Description>Real special functions over the ricemath_special_capi C library.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="*.cs" />
+    <InternalsVisibleTo Include="RiceMath.Special.Tests" />
+  </ItemGroup>
+</Project>
