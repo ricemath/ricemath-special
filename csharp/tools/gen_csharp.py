@@ -27,7 +27,7 @@ def declarations() -> list[tuple[str, str, list[tuple[str, str]]]]:
     text = HEADER.read_text(encoding="utf-8")
     found = []
     for match in DECL.finditer(text):
-        name = match.group(2)[len("rm_special_"):]
+        name = match.group(2)[len("rm_special_") :]
         if name in SPECIAL:
             continue
         single = name.endswith("_f32")
@@ -52,28 +52,44 @@ def ctype(kind: str, single: bool) -> str:
 
 def native_file(decls: list) -> str:
     """Text of Native.g.cs."""
-    out = [NOTE, "using System.Runtime.InteropServices;\n\nnamespace RiceMath.Special;\n\n",
-           "internal static partial class Native\n{\n"]
+    out = [
+        NOTE,
+        "using System.Runtime.InteropServices;\n\nnamespace RiceMath.Special;\n\n",
+        "internal static partial class Native\n{\n",
+    ]
     for base, prec, params in decls:
         single = prec == "f32"
         args = ", ".join(f"{ctype(k, single)} {n}" for k, n in params)
         entry = "rm_special_" + base + ("_f32" if single else "")
         name = pascal(base) + ("F32" if single else "")
         res = "float" if single else "double"
-        out.append(f'    [LibraryImport("ricemath_special_capi", EntryPoint = "{entry}")]\n')
-        out.append(f"    internal static partial int {name}({args}, out {res} result, ref ErrorDetail detail);\n\n")
-    out.append('    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_error_kind")]\n')
+        out.append(
+            f'    [LibraryImport("ricemath_special_capi", EntryPoint = "{entry}")]\n'
+        )
+        out.append(
+            f"    internal static partial int {name}({args}, out {res} result, ref ErrorDetail detail);\n\n"
+        )
+    out.append(
+        '    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_error_kind")]\n'
+    )
     out.append("    internal static partial int ErrorKind(int code);\n\n")
-    out.append('    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_error_kind_name")]\n')
+    out.append(
+        '    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_error_kind_name")]\n'
+    )
     out.append("    internal static partial IntPtr ErrorKindName(int code);\n\n")
-    out.append('    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_version")]\n')
+    out.append(
+        '    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_version")]\n'
+    )
     out.append("    internal static partial IntPtr Version();\n}\n")
     return "".join(out)
 
 
 def special_file(decls: list) -> str:
     """Text of SpecialFunctions.g.cs."""
-    out = [NOTE, "namespace RiceMath.Special;\n\npublic static partial class SpecialFunctions\n{\n"]
+    out = [
+        NOTE,
+        "namespace RiceMath.Special;\n\npublic static partial class SpecialFunctions\n{\n",
+    ]
     first = True
     for base, prec, params in decls:
         single = prec == "f32"
@@ -85,15 +101,23 @@ def special_file(decls: list) -> str:
         if not first:
             out.append("\n")
         first = False
-        out.append(f"    /// <summary>The C function <c>rm_special_{base}{'_f32' if single else ''}</c>.</summary>\n")
+        out.append(
+            f"    /// <summary>The C function <c>rm_special_{base}{'_f32' if single else ''}</c>.</summary>\n"
+        )
         for _, n in params:
             out.append(f'    /// <param name="{n}">An input of the function.</param>\n')
         out.append("    /// <returns>The value of the function.</returns>\n")
-        out.append("    /// <exception cref=\"SpecialException\">The library rejects the input or cannot give a value.</exception>\n")
+        out.append(
+            '    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>\n'
+        )
         out.append(f"    public static {res} {name}({args})\n    {{\n")
         out.append("        ErrorDetail detail = default;\n")
-        out.append(f"        int code = Native.{nat}({call}, out {res} result, ref detail);\n")
-        out.append("        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);\n    }\n")
+        out.append(
+            f"        int code = Native.{nat}({call}, out {res} result, ref detail);\n"
+        )
+        out.append(
+            "        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);\n    }\n"
+        )
     out.append("}\n")
     return "".join(out)
 
@@ -121,14 +145,26 @@ def readme_functions(decls: list) -> str:
         lines = part.split("\n")
         lines[0] = name
         sig_args = ", ".join(f"{ctype(k, False)} {n}" for k, n in params)
-        lines[2] = f"`double {name}({sig_args})` and an overload with `float` arguments and a `float` result."
-        text = "\n".join(lines).replace("passed as a Java long", "passed as a C# `uint`").strip("\n")
+        lines[2] = (
+            f"`double {name}({sig_args})` and an overload with `float` arguments and a `float` result."
+        )
+        text = (
+            "\n".join(lines)
+            .replace("passed as a Java long", "passed as a C# `uint`")
+            .strip("\n")
+        )
         out.append("### " + text + "\n")
-    out.append("### Version\n\n`string Version()` gives the version of the loaded C library. It has no input or unit.\n")
-    out.append("### ErrorKind\n\n`SpecialErrorKind ErrorKind(int code)` decodes a C error code. It returns `Ok` for success.\n"
-               "The input is an encoded C code, with no unit. Calculation methods throw an exception instead of returning a code.\n")
-    out.append("### ErrorKindName\n\n`string ErrorKindName(int code)` gives the C name, such as `invalid_input`, for an encoded C code.\n"
-               "The input and output have no unit.\n")
+    out.append(
+        "### Version\n\n`string Version()` gives the version of the loaded C library. It has no input or unit.\n"
+    )
+    out.append(
+        "### ErrorKind\n\n`SpecialErrorKind ErrorKind(int code)` decodes a C error code. It returns `Ok` for success.\n"
+        "The input is an encoded C code, with no unit. Calculation methods throw an exception instead of returning a code.\n"
+    )
+    out.append(
+        "### ErrorKindName\n\n`string ErrorKindName(int code)` gives the C name, such as `invalid_input`, for an encoded C code.\n"
+        "The input and output have no unit.\n"
+    )
     return "\n".join(out)
 
 
@@ -136,15 +172,19 @@ def main() -> int:
     """Write the files."""
     decls = declarations()
     (ROOT / "csharp/src/Native.g.cs").write_text(native_file(decls), encoding="utf-8")
-    (ROOT / "csharp/src/SpecialFunctions.g.cs").write_text(special_file(decls), encoding="utf-8")
+    (ROOT / "csharp/src/SpecialFunctions.g.cs").write_text(
+        special_file(decls), encoding="utf-8"
+    )
     head = (ROOT / "csharp/tools/readme_head.md").read_text(encoding="utf-8")
     tail = (ROOT / "csharp/tools/readme_tail.md").read_text(encoding="utf-8")
     sys.path.insert(0, str(ROOT / "tools"))
-    import check_pages  # pylint: disable=import-outside-toplevel
+    import check_pages
 
     head = head.replace("{{LANGUAGES}}", check_pages.LANGUAGES)
     tail = tail.replace("{{FOOTER}}", check_pages.FOOTER)
-    (ROOT / "csharp/README.md").write_text(head + readme_functions(decls) + "\n" + tail, encoding="utf-8")
+    (ROOT / "csharp/README.md").write_text(
+        head + readme_functions(decls) + "\n" + tail, encoding="utf-8"
+    )
     print(f"gen_csharp: {len(decls)} C functions")
     return 0
 

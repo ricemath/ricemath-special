@@ -10,19 +10,29 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
-import check_pages  # noqa: E402  pylint: disable=wrong-import-position
+import check_pages
 
 
 def main() -> int:
     """Rewrite the Languages line of each user page."""
     changed = 0
     for path in sorted(ROOT.rglob("*.md")):
-        if "target" in path.parts or "node_modules" in path.parts or ".git" in path.parts:
+        if (
+            "target" in path.parts
+            or "node_modules" in path.parts
+            or ".git" in path.parts
+        ):
             continue
         text = path.read_text(encoding="utf-8")
         if check_pages.MARK not in text:
             continue
-        new = re.sub(r"^\*\*Languages:\*\*.*$", lambda _: check_pages.LANGUAGES, text, count=1, flags=re.MULTILINE)
+        new = re.sub(
+            r"^\*\*Languages:\*\*.*$",
+            lambda _: check_pages.LANGUAGES,
+            text,
+            count=1,
+            flags=re.MULTILINE,
+        )
         if new != text:
             path.write_text(new, encoding="utf-8")
             changed += 1
