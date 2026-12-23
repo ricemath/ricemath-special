@@ -94,6 +94,25 @@ func TestDigammaPolygammaZetaInputEdges(t *testing.T) {
 	}
 }
 
+// pendingGo lists each Rust uncertain form (`_u`, `_propagate`) that Go does not have yet.
+// The Go row for uncertain numbers empties this list.
+var pendingGo = []string{
+	"beta_u", "beta_propagate", "ln_beta_u", "ln_beta_propagate", "beta_inc_inv_u",
+	"beta_inc_inv_propagate", "erf_u", "erf_propagate", "erfc_u", "erfc_propagate", "erf_inv_u",
+	"erf_inv_propagate", "erfc_inv_u", "erfc_inv_propagate", "normal_quantile_u",
+	"normal_quantile_propagate", "normal_quantile_upper_u", "normal_quantile_upper_propagate",
+	"ln_normal_quantile_u", "ln_normal_quantile_propagate", "erfcx_u", "erfcx_propagate", "dawson_u",
+	"dawson_propagate", "erfi_u", "erfi_propagate", "ln_erfc_u", "ln_erfc_propagate", "normal_cdf_u",
+	"normal_cdf_propagate", "ln_normal_cdf_u", "ln_normal_cdf_propagate", "gamma_u",
+	"gamma_propagate", "ln_gamma_u", "ln_gamma_propagate", "gamma_ratio_u", "gamma_ratio_propagate",
+	"pochhammer_u", "pochhammer_propagate", "ln_pochhammer_u", "ln_pochhammer_propagate",
+	"binomial_u", "binomial_propagate", "ln_binomial_u", "ln_binomial_propagate", "beta_inc_u",
+	"beta_inc_propagate", "beta_inc_c_u", "beta_inc_c_propagate", "student_t_cdf_u",
+	"student_t_cdf_propagate", "f_cdf_u", "f_cdf_propagate", "f_sf_u", "f_sf_propagate",
+	"binomial_cdf_u", "binomial_cdf_propagate", "expint_en_u", "expint_en_propagate", "expint_e1_u",
+	"expint_e1_propagate",
+}
+
 // Given Rust public modules, when their function names change, then missing or extra Go ports fail.
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	ports := map[string]any{
@@ -115,6 +134,13 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	}
 	files := []string{"beta", "beta_inc_inv", "erf", "erf_inv", "erfcx", "gamma", "gamma_inv", "gamma_ratio", "incomplete_beta", "incomplete_gamma", "polygamma"}
 	names := map[string]bool{}
+	pending := map[string]bool{}
+	seenPending := map[string]bool{}
+	for _, name := range pendingGo {
+		require(t, !pending[name], "duplicate pendingGo name", name)
+		require(t, ports[name] == nil, "pendingGo name has a Go function", name)
+		pending[name] = true
+	}
 	declaration := regexp.MustCompile(`(?m)^pub fn ([a-z_0-9]+)`)
 	for _, file := range files {
 		source, err := fs.ReadFile(repoDir(t, "src"), file+".rs")
@@ -122,7 +148,8 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		source = []byte(strings.SplitN(string(source), "#[cfg(test)]", 2)[0])
 		for _, match := range declaration.FindAllSubmatch(source, -1) {
 			name := string(match[1])
-			if strings.HasSuffix(name, "_u") || strings.HasSuffix(name, "_propagate") {
+			if pending[name] {
+				seenPending[name] = true
 				continue // uncertain forms: a later row ports them to Go
 			}
 			require(t, !names[name], "duplicate Rust function", name)
@@ -131,6 +158,9 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		}
 	}
 	require(t, len(names) == 44 && len(ports) == len(names), len(names), len(ports))
+	for name := range pending {
+		require(t, seenPending[name], "pendingGo name is not in Rust", name)
+	}
 	for name := range ports {
 		require(t, names[name], "extra Go function", name)
 	}
