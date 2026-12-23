@@ -292,6 +292,8 @@ def fixture_k(name: str) -> int:
             if c[0] == name and not line.startswith("#") and c[8] != "-":
                 ks.append(int(c[8]))
     for path in (ROOT / "tests" / "data").glob("*.tsv"):
+        if path.name == "uncertain_reference.tsv":
+            continue  # tests/uncertain_u4.rs and its siblings replay this file
         lines = [line.split("\t") for line in path.read_text().splitlines()
                  if not line.startswith("#")]
         header = lines[0]
