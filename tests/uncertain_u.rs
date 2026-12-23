@@ -1,13 +1,6 @@
 //! Uncertain forms of `erf`, `erfcx`, `erf_inv` and `gamma` (part 1): reference replay, bits, warnings,
 //! unavailable outputs, correlation checks and a fixed-seed Monte Carlo run.
 
-#![allow(
-    clippy::cast_possible_truncation,
-    clippy::cast_precision_loss,
-    clippy::cast_lossless,
-    clippy::unreadable_literal
-)]
-
 use ricemath_special::uncertain::{Measured, Propagated, UncertainError, WarningKind};
 use ricemath_special::{erf, erf_inv, erfcx, gamma};
 
@@ -108,7 +101,7 @@ fn given_exact_inputs_when_u_runs_then_value_bits_equal_plain_and_std_dev_is_zer
     assert_eq!(c.value.to_bits(), erf_inv(0.3_f32).unwrap().to_bits());
     assert_eq!(c.std_dev, 0.0);
     // The derivative of an exact input is not used by `_u`, even at a pole of the slope.
-    let e = erf_inv::erf_inv_u(Measured::exact(0.999999_f64)).unwrap();
+    let e = erf_inv::erf_inv_u(Measured::exact(0.999_999_f64)).unwrap();
     assert_eq!(e.std_dev, 0.0);
 }
 
@@ -118,7 +111,10 @@ fn given_f32_input_when_u_runs_then_value_has_plain_bits_and_std_dev_is_rounded_
     let r = erfcx::dawson_u(m).unwrap();
     assert_eq!(r.value.to_bits(), erfcx::dawson(0.5_f32).unwrap().to_bits());
     let g = 1.0 - 2.0 * 0.5 * erfcx::dawson(0.5_f64).unwrap();
-    assert_eq!(r.std_dev, (g.abs() * f64::from(0.01_f32)) as f32);
+    assert_eq!(
+        r.std_dev,
+        <f32 as ricemath_special::Float>::from_f64(g.abs() * f64::from(0.01_f32))
+    );
 }
 
 #[test]
@@ -187,7 +183,7 @@ impl Rng {
         self.0 ^= self.0 << 13;
         self.0 ^= self.0 >> 7;
         self.0 ^= self.0 << 17;
-        ((self.0 >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+        (f64::from(u32::try_from(self.0 >> 32).unwrap()) + 0.5) / 4_294_967_296.0
     }
     fn normal(&mut self) -> f64 {
         (-2.0 * self.unit().ln()).sqrt() * (2.0 * core::f64::consts::PI * self.unit()).cos()
@@ -208,12 +204,12 @@ fn given_fixed_seed_when_monte_carlo_runs_then_std_dev_agrees_within_five_percen
     for (name, x0) in cases {
         let (_, _, plain) = t.iter().find(|e| e.0 == name).unwrap();
         let mut rng = Rng(0x9E37_79B9_7F4A_7C15);
-        let n = 20_000;
+        let n: u32 = 20_000;
         let ys: Vec<f64> = (0..n)
             .map(|_| plain(x0 + s * rng.normal()).unwrap())
             .collect();
-        let mean = ys.iter().sum::<f64>() / n as f64;
-        let var = ys.iter().map(|y| (y - mean).powi(2)).sum::<f64>() / (n - 1) as f64;
+        let mean = ys.iter().sum::<f64>() / f64::from(n);
+        let var = ys.iter().map(|y| (y - mean).powi(2)).sum::<f64>() / f64::from(n - 1);
         let (_, prop, _) = t.iter().find(|e| e.0 == name).unwrap();
         let sd = prop(x0).unwrap().output.std_dev * (s / 0.01);
         assert!(
