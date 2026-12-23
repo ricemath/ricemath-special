@@ -3,36 +3,78 @@ use ricemath_special::{Error, Float};
 use std::collections::BTreeMap;
 use std::path::Path;
 
-pub fn signatures(root: &Path) -> BTreeMap<String, String> {
+pub(crate) fn signatures(root: &Path) -> BTreeMap<String, String> {
     let mut found = BTreeMap::new();
     for entry in std::fs::read_dir(root.join("src")).expect("read src") {
         let path = entry.expect("source entry").path();
-        if path.extension().is_none_or(|ext| ext != "rs") { continue; }
+        if path.extension().is_none_or(|ext| ext != "rs") {
+            continue;
+        }
         let module = path.file_stem().expect("module").to_string_lossy();
         let source = std::fs::read_to_string(&path).expect("source");
         for line in source.lines().filter(|line| line.starts_with("pub fn ")) {
             let signature = line.split('{').next().expect("signature").trim();
-            let name = signature.trim_start_matches("pub fn ").split(['<', '(']).next().expect("name");
-            found.insert(format!("rust:{module}::{name}"), signature.split_whitespace().collect::<Vec<_>>().join(" "));
+            let name = signature
+                .trim_start_matches("pub fn ")
+                .split(['<', '('])
+                .next()
+                .expect("name");
+            found.insert(
+                format!("rust:{module}::{name}"),
+                signature.split_whitespace().collect::<Vec<_>>().join(" "),
+            );
         }
         if module == "lib" {
             for declaration in source.split("pub use ").skip(1) {
-                let signature = declaration.split(';').next().expect("re-export").split_whitespace().collect::<Vec<_>>().join(" ");
+                let signature = declaration
+                    .split(';')
+                    .next()
+                    .expect("re-export")
+                    .split_whitespace()
+                    .collect::<Vec<_>>()
+                    .join(" ");
                 found.insert(format!("export:{signature}"), signature.clone());
             }
         }
         if module == "float" {
-            let trait_body = source.split("pub trait Float").nth(1).expect("Float trait").split("impl Float").next().expect("trait body");
-            for line in trait_body.lines().map(str::trim).filter(|line| line.starts_with("fn ")) {
-                let name = line.trim_start_matches("fn ").split('(').next().expect("method");
+            let trait_body = source
+                .split("pub trait Float")
+                .nth(1)
+                .expect("Float trait")
+                .split("\n}\n")
+                .next()
+                .expect("trait body");
+            for line in trait_body
+                .lines()
+                .map(str::trim)
+                .filter(|line| line.starts_with("fn "))
+            {
+                let name = line
+                    .trim_start_matches("fn ")
+                    .split('(')
+                    .next()
+                    .expect("method");
                 found.insert(format!("helper:Float::{name}"), line.to_owned());
             }
         }
     }
-    let header = std::fs::read_to_string(root.join("capi/include/ricemath_special.h")).expect("C header");
-    for line in header.lines().filter(|line| line.contains("rm_special_") && line.ends_with(';') && line.contains('(')) {
-        let name = line.split("rm_special_").nth(1).expect("C name").split('(').next().expect("name");
-        found.insert(format!("c:rm_special_{name}"), line.split_whitespace().collect::<Vec<_>>().join(" "));
+    let header =
+        std::fs::read_to_string(root.join("capi/include/ricemath_special.h")).expect("C header");
+    for line in header
+        .lines()
+        .filter(|line| line.contains("rm_special_") && line.ends_with(';') && line.contains('('))
+    {
+        let name = line
+            .split("rm_special_")
+            .nth(1)
+            .expect("C name")
+            .split('(')
+            .next()
+            .expect("name");
+        found.insert(
+            format!("c:rm_special_{name}"),
+            line.split_whitespace().collect::<Vec<_>>().join(" "),
+        );
     }
     found
 }
@@ -184,11 +226,11 @@ const SAMPLES: &[(&str, &[f64])] = &[
     ("struve::struve_l1", &[0.75]),
 ];
 
-pub fn samples() -> impl Iterator<Item = (&'static str, &'static [f64])> {
+pub(crate) fn samples() -> impl Iterator<Item = (&'static str, &'static [f64])> {
     SAMPLES.iter().copied()
 }
 
-pub fn evaluate<T: Float>(name: &str, args: &[f64]) -> Result<T, Error> {
+pub(crate) fn evaluate<T: Float>(name: &str, args: &[f64]) -> Result<T, Error> {
     let mut values = args.iter().copied();
     let a = T::from_f64(values.next().unwrap_or(0.0));
     let b = T::from_f64(values.next().unwrap_or(0.0));
@@ -226,13 +268,23 @@ pub fn evaluate<T: Float>(name: &str, args: &[f64]) -> Result<T, Error> {
         "incomplete_beta::f_cdf" => ricemath_special::incomplete_beta::f_cdf(a, b, c),
         "incomplete_beta::f_sf" => ricemath_special::incomplete_beta::f_sf(a, b, c),
         "incomplete_beta::binomial_cdf" => ricemath_special::incomplete_beta::binomial_cdf(a, b, c),
-        "incomplete_gamma::expint_en" => ricemath_special::incomplete_gamma::expint_en(args.first().and_then(|n| n.to_string().parse::<u32>().ok()).unwrap_or(2), b),
+        "incomplete_gamma::expint_en" => ricemath_special::incomplete_gamma::expint_en(
+            args.first()
+                .and_then(|n| n.to_string().parse::<u32>().ok())
+                .unwrap_or(2),
+            b,
+        ),
         "incomplete_gamma::expint_e1" => ricemath_special::incomplete_gamma::expint_e1(a),
         "incomplete_gamma::gamma_p" => ricemath_special::incomplete_gamma::gamma_p(a, b),
         "incomplete_gamma::gamma_q" => ricemath_special::incomplete_gamma::gamma_q(a, b),
         "polygamma::digamma" => ricemath_special::polygamma::digamma(a),
         "polygamma::trigamma" => ricemath_special::polygamma::trigamma(a),
-        "polygamma::polygamma" => ricemath_special::polygamma::polygamma(args.first().and_then(|n| n.to_string().parse::<u32>().ok()).unwrap_or(2), b),
+        "polygamma::polygamma" => ricemath_special::polygamma::polygamma(
+            args.first()
+                .and_then(|n| n.to_string().parse::<u32>().ok())
+                .unwrap_or(2),
+            b,
+        ),
         "polygamma::hurwitz_zeta" => ricemath_special::polygamma::hurwitz_zeta(a, b),
         "polygamma::zeta" => ricemath_special::polygamma::zeta(a),
         "polygamma::zetac" => ricemath_special::polygamma::zetac(a),
@@ -242,6 +294,9 @@ pub fn evaluate<T: Float>(name: &str, args: &[f64]) -> Result<T, Error> {
         "struve::struve_h1" => ricemath_special::struve::struve_h1(a),
         "struve::struve_l0" => ricemath_special::struve::struve_l0(a),
         "struve::struve_l1" => ricemath_special::struve::struve_l1(a),
-        _ => Err(Error::InvalidInput { name: "function", reason: "unknown plain call" }),
+        _ => Err(Error::InvalidInput {
+            name: "function",
+            reason: "unknown plain call",
+        }),
     }
 }
