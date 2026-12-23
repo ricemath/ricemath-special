@@ -4,10 +4,25 @@
     <RootNamespace>RiceMath.Special</RootNamespace>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <Version>0.1.2</Version>
-    <Description>Real special functions over the ricemath_special_capi C library.</Description>
+    <Description>Real special functions for double and float: gamma, beta, error functions and probability tails. The package carries the C library for each platform.</Description>
+    <PackageId>RiceMath.Special</PackageId>
+    <Authors>RiceMath</Authors>
+    <Copyright>Copyright the RiceMath authors</Copyright>
+    <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
+    <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>special-functions;gamma;beta;erf;statistics;math</PackageTags>
+    <RepositoryUrl>https://github.com/ricemath/ricemath-special</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <IncludeSymbols>false</IncludeSymbols>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="*.cs" />
     <InternalsVisibleTo Include="RiceMath.Special.Tests" />
+    <None Include="../README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+  <!-- RiceMathNativeDir holds one folder per runtime id: <rid>/native/<library file>. -->
+  <ItemGroup Condition="'$(RiceMathNativeDir)' != ''">
+    <None Include="$(RiceMathNativeDir)/**/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)" Visible="false" />
   </ItemGroup>
 </Project>
