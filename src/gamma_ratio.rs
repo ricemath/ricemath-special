@@ -327,32 +327,6 @@ pub fn ln_pochhammer<T: Float>(x: T, n: T) -> Result<T, Error> {
     value(result)
 }
 
-#[cfg(test)]
-mod mutant_tests {
-    use super::*;
-
-    // At exactly the Stirling threshold the difference path is used, not the two-core path.
-    #[test]
-    fn threshold_uses_difference_path() {
-        let xs = gamma::XS;
-        let mut first = 0;
-        let mut second = 0;
-        for i in 0..60 {
-            let big = 60.0_f64 + 1.37 * f64::from(i);
-            let c1 = (ln_gamma_core(xs) - ln_gamma_core(big)).exp();
-            let c2 = (ln_gamma_core(big) - ln_gamma_core(xs)).exp();
-            if exp_ln_gamma_ratio(xs, big).to_bits() != c1.to_bits() {
-                first += 1;
-            }
-            if exp_ln_gamma_ratio(big, xs).to_bits() != c2.to_bits() {
-                second += 1;
-            }
-        }
-        assert!(first > 0, "a at the threshold takes the difference path");
-        assert!(second > 0, "b at the threshold takes the difference path");
-    }
-}
-
 // Uncertain forms: `_u` takes `Measured` numbers; `_propagate` takes arrays and gives the gradient.
 
 fn psi(x: f64) -> f64 {
@@ -755,4 +729,30 @@ pub fn ln_binomial_propagate<T: Float>(
         |v| ln_binomial(v[0], v[1]),
         &LN_BINOMIAL_RULE,
     )
+}
+
+#[cfg(test)]
+mod mutant_tests {
+    use super::*;
+
+    // At exactly the Stirling threshold the difference path is used, not the two-core path.
+    #[test]
+    fn threshold_uses_difference_path() {
+        let xs = gamma::XS;
+        let mut first = 0;
+        let mut second = 0;
+        for i in 0..60 {
+            let big = 60.0_f64 + 1.37 * f64::from(i);
+            let c1 = (ln_gamma_core(xs) - ln_gamma_core(big)).exp();
+            let c2 = (ln_gamma_core(big) - ln_gamma_core(xs)).exp();
+            if exp_ln_gamma_ratio(xs, big).to_bits() != c1.to_bits() {
+                first += 1;
+            }
+            if exp_ln_gamma_ratio(big, xs).to_bits() != c2.to_bits() {
+                second += 1;
+            }
+        }
+        assert!(first > 0, "a at the threshold takes the difference path");
+        assert!(second > 0, "b at the threshold takes the difference path");
+    }
 }

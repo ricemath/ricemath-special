@@ -469,9 +469,9 @@ pub(crate) fn nary<T: Float, const N: usize>(
     let y = plain(value)?;
     let mut v64 = [0.0_f64; N];
     let mut s64 = [0.0_f64; N];
-    for i in 0..N {
-        v64[i] = get(&value, i).map_or(f64::NAN, |x| x.to_f64());
-        s64[i] = get(&std_dev, i).map_or(f64::NAN, |x| x.to_f64());
+    for (i, (v, s)) in v64.iter_mut().zip(s64.iter_mut()).enumerate() {
+        *v = get(&value, i).map_or(f64::NAN, Float::to_f64);
+        *s = get(&std_dev, i).map_or(f64::NAN, Float::to_f64);
     }
     let y64 = if T::MANTISSA_DIGITS > 24 {
         y.to_f64()
