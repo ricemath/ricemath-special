@@ -5,21 +5,26 @@
 This library calculates real special functions for science, engineering and statistics.
 It includes gamma and beta functions, error functions, probability tails and their inverses.
 Each function has a `double` form and a `float` overload. The float form calculates in float precision.
-It needs .NET 10 or later. The assembly is `RiceMath.Special` and has no NuGet dependency.
+It needs .NET 10 or later. The package is `RiceMath.Special` and has no NuGet dependency.
 You can call it from C#, F# and Visual Basic.
 
 ## Install
 
-Build the assembly and reference it from your project:
+Add the package. It carries the C library, so you install nothing else:
+
+```sh
+dotnet add package RiceMath.Special
+```
+
+The package holds the C library in `runtimes/<rid>/native/` for these platforms:
+linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64.
+win-arm64 is not in the package: no release workflow of this repository builds that platform.
+On win-arm64, build the C library yourself and set `RICEMATH_SPECIAL_LIB`.
+
+To build the assembly from source instead:
 
 ```sh
 dotnet build csharp/src/RiceMath.Special.csproj -c Release
-```
-
-```xml
-<ItemGroup>
-  <Reference Include="RiceMath.Special" HintPath="RiceMath.Special.dll" />
-</ItemGroup>
 ```
 
 The assembly calls the C library `ricemath_special_capi` (`libricemath_special_capi.so` on Linux,
