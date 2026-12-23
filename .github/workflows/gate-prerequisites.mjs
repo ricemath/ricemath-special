@@ -165,6 +165,31 @@ exit 73
       assert.doesNotMatch(workflow, /macos-1[34](?![0-9])|-march=native|target-cpu=native/);
     }
   });
+  test('Given Maven workflow, when checked, then tags alone publish and every native platform is replayed', () => {
+    const workflow = readFileSync(join(here, 'maven.yml'), 'utf8');
+    assert.match(workflow, /tags: \['v\*'\]/);
+    assert.match(workflow, /workflow_dispatch:/);
+    assert.match(workflow, /if: github.event_name == 'push' && startsWith\(github.ref, 'refs\/tags\/v'\)/);
+    assert.match(workflow, /environment: maven-central/);
+    assert.match(workflow, /needs: replay/);
+    assert.match(workflow, /MAVEN_CENTRAL_USERNAME/);
+    assert.match(workflow, /MAVEN_CENTRAL_PASSWORD/);
+    assert.match(workflow, /MAVEN_GPG_KEY/);
+    assert.match(workflow, /MAVEN_GPG_PASSPHRASE/);
+    assert.match(workflow, /Missing Maven Central secret/);
+    assert.match(workflow, /already exists on Maven Central/);
+    assert.match(workflow, /-Pcentral/);
+    assert.match(workflow, /-Djava.library.path=/);
+    assert.match(workflow, /com.ricemath.special.BindingTest/);
+    const cRelease = readFileSync(join(here, 'c-release.yml'), 'utf8');
+    const targets = [...cRelease.matchAll(/- target: (\S+)\n\s+os: (\S+)/g)];
+    for (const [, target, os] of targets) {
+      assert.ok(workflow.includes(`target: ${target}\n            os: ${os}`));
+    }
+    assert.equal(targets.length, 5);
+    assert.equal(checkWorkflows(here), 0);
+    assert.doesNotMatch(workflow, /uses:.*(?:ricemath\/|\.github\/workflows\/)/);
+  });
   test('push and pull request CI runs the configured gate', () => {
     const workflow = readFileSync(join(here, 'ci.yml'), 'utf8');
     assert.match(workflow, /^name: gate\non: \[push, pull_request\]\n/);
