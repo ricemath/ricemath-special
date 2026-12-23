@@ -11,6 +11,12 @@
 #include "ricemath_special_uncertain.h"
 
 static int failures;
+
+static int same_out(const rm_measured_out *a, const rm_measured_out *b)
+{
+    return memcmp(&a->value, &b->value, sizeof a->value) == 0
+        && memcmp(&a->std_dev, &b->std_dev, sizeof a->std_dev) == 0 && a->note == b->note;
+}
 #define CHECK(c) do { if (!(c)) { printf("FAIL line %d: %s\n", __LINE__, #c); failures++; } } while (0)
 
 /* Layouts: sizes and offsets are frozen. */
@@ -95,7 +101,7 @@ static void correlation(void)
     rm_measured_out a, b, e;
     CHECK(rm_special_beta_propagate(in, NULL, &a, g0, NULL) == 0);
     CHECK(rm_special_beta_propagate(in, id, &b, g1, NULL) == 0);
-    CHECK(memcmp(&a, &b, sizeof a) == 0 && memcmp(g0, g1, sizeof g0) == 0);
+    CHECK(same_out(&a, &b) && memcmp(g0, g1, sizeof g0) == 0);
     var = g0[0] * g0[0] * 0.01 + g0[1] * g0[1] * 0.04;
     CHECK(fabs(a.std_dev * a.std_dev - var) <= 1e-12 * var);
     CHECK(rm_special_beta_propagate(in, c, &b, g2, NULL) == 0);
@@ -103,7 +109,7 @@ static void correlation(void)
     CHECK(fabs(b.std_dev * b.std_dev - var) <= 1e-12 * var);
     CHECK(memcmp(&a.value, &b.value, sizeof a.value) == 0);
     CHECK(rm_special_beta_propagate(in, c, &e, NULL, NULL) == 0); /* no gradient */
-    CHECK(memcmp(&e, &b, sizeof e) == 0);
+    CHECK(same_out(&e, &b));
     in[0].std_dev = 0; in[1].std_dev = 0;
     CHECK(rm_special_beta_propagate(in, c, &e, g2, NULL) == 0 && e.std_dev == 0.0);
 }
@@ -118,7 +124,7 @@ static void errors(void)
     rm_special_error_detail d;
     double sds[3];
     int i;
-    fill(&out, sizeof out); fill(g, sizeof g); saved = out; memcpy(gs, g, sizeof g);
+    fill(&out, sizeof out); fill(g, sizeof g); memcpy(&saved, &out, sizeof out); memcpy(gs, g, sizeof g);
     sds[0] = -1.0; sds[1] = inf; sds[2] = nan;
     for (i = 0; i < 3; i++) {
         in[1].std_dev = sds[i];
