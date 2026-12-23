@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The same replay as ../RiceMath.Special.Tests.csproj, run against the packed NuGet package. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>RiceMath.Special.PackageTests</AssemblyName>
+    <RootNamespace>RiceMath.Special.Tests</RootNamespace>
+    <RestorePackagesPath>$(MSBuildThisFileDirectory)../../../target/csharp/packages/</RestorePackagesPath>
+    <RestoreSources>$(RiceMathPackageSource)</RestoreSources>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Program.cs" />
+    <PackageReference Include="RiceMath.Special" Version="$(RiceMathPackageVersion)" />
+  </ItemGroup>
+</Project>
