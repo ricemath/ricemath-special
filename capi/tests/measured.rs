@@ -58,7 +58,10 @@ fn every_scoped_function_has_both_measured_forms() -> TestResult {
     let plain = fs::read_to_string(root.join("capi/include/ricemath_special.h"))?;
     let header = fs::read_to_string(root.join("capi/include/ricemath_special_uncertain.h"))?;
     let mut count = 0;
-    for line in plain.lines().filter(|l| l.starts_with("int32_t rm_special_") && l.contains("*out,")) {
+    for line in plain
+        .lines()
+        .filter(|l| l.starts_with("int32_t rm_special_") && l.contains("*out,"))
+    {
         let name = line["int32_t rm_special_".len()..]
             .split('(')
             .next()
@@ -72,7 +75,10 @@ fn every_scoped_function_has_both_measured_forms() -> TestResult {
                 .lines()
                 .find(|l| l.starts_with(&want))
                 .unwrap_or_else(|| panic!("missing {want}"));
-            assert!(found.ends_with("rm_special_error_detail *detail);"), "{found}");
+            assert!(
+                found.ends_with("rm_special_error_detail *detail);"),
+                "{found}"
+            );
             assert!(found.contains("_out"), "{found}");
         }
         count += 1;
