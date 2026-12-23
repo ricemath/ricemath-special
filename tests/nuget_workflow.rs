@@ -19,13 +19,19 @@ fn only_a_v_tag_publishes() {
 fn every_action_is_pinned_to_a_full_commit_id() {
     let text = workflow();
     let mut count = 0;
-    for line in text.lines().filter(|l| l.trim_start().starts_with("- uses:")) {
+    for line in text
+        .lines()
+        .filter(|l| l.trim_start().starts_with("- uses:"))
+    {
         let spec = line.trim_start().trim_start_matches("- uses:").trim();
         let spec = spec.split_whitespace().next().unwrap();
         let (name, rev) = spec.split_once('@').expect("uses has a revision");
         assert!(!name.starts_with("ricemath/"), "{line}");
         assert!(!name.contains(".github/workflows"), "{line}");
-        assert!(rev.len() == 40 && rev.bytes().all(|b| b.is_ascii_hexdigit()), "{line}");
+        assert!(
+            rev.len() == 40 && rev.bytes().all(|b| b.is_ascii_hexdigit()),
+            "{line}"
+        );
         count += 1;
     }
     assert!(count > 0);
