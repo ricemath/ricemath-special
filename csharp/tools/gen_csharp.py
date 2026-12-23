@@ -6,11 +6,25 @@ It writes csharp/src/Native.g.cs, csharp/src/SpecialFunctions.g.cs and the funct
 Run `dotnet format` afterwards is not needed: the text is already in the formatted layout.
 """
 
+import importlib.util
 import re
 import sys
 from pathlib import Path
+from types import ModuleType
 
 ROOT = Path(__file__).resolve().parent.parent.parent
+
+
+def load_check_pages() -> ModuleType:
+    """Load tools/check_pages.py by path."""
+    spec = importlib.util.spec_from_file_location(
+        "check_pages", ROOT / "tools" / "check_pages.py"
+    )
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
 HEADER = ROOT / "capi/include/ricemath_special.h"
 DECL = re.compile(r"(int32_t|const char \*)\s*(rm_special_\w+)\(([^;]*)\);")
 SPECIAL = {"error_kind", "error_kind_name", "version"}
@@ -63,24 +77,22 @@ def native_file(decls: list) -> str:
         entry = "rm_special_" + base + ("_f32" if single else "")
         name = pascal(base) + ("F32" if single else "")
         res = "float" if single else "double"
-        out.append(
-            f'    [LibraryImport("ricemath_special_capi", EntryPoint = "{entry}")]\n'
+        out.extend(
+            (
+                f'    [LibraryImport("ricemath_special_capi", EntryPoint = "{entry}")]\n',
+                f"    internal static partial int {name}({args}, out {res} result, ref ErrorDetail detail);\n\n",
+            )
         )
-        out.append(
-            f"    internal static partial int {name}({args}, out {res} result, ref ErrorDetail detail);\n\n"
+    out.extend(
+        (
+            '    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_error_kind")]\n',
+            "    internal static partial int ErrorKind(int code);\n\n",
+            '    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_error_kind_name")]\n',
+            "    internal static partial IntPtr ErrorKindName(int code);\n\n",
+            '    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_version")]\n',
+            "    internal static partial IntPtr Version();\n}\n",
         )
-    out.append(
-        '    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_error_kind")]\n'
     )
-    out.append("    internal static partial int ErrorKind(int code);\n\n")
-    out.append(
-        '    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_error_kind_name")]\n'
-    )
-    out.append("    internal static partial IntPtr ErrorKindName(int code);\n\n")
-    out.append(
-        '    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_version")]\n'
-    )
-    out.append("    internal static partial IntPtr Version();\n}\n")
     return "".join(out)
 
 
@@ -104,19 +116,19 @@ def special_file(decls: list) -> str:
         out.append(
             f"    /// <summary>The C function <c>rm_special_{base}{'_f32' if single else ''}</c>.</summary>\n"
         )
-        for _, n in params:
-            out.append(f'    /// <param name="{n}">An input of the function.</param>\n')
-        out.append("    /// <returns>The value of the function.</returns>\n")
-        out.append(
-            '    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>\n'
+        out.extend(
+            f'    /// <param name="{n}">An input of the function.</param>\n'
+            for _, n in params
         )
-        out.append(f"    public static {res} {name}({args})\n    {{\n")
-        out.append("        ErrorDetail detail = default;\n")
-        out.append(
-            f"        int code = Native.{nat}({call}, out {res} result, ref detail);\n"
-        )
-        out.append(
-            "        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);\n    }\n"
+        out.extend(
+            (
+                "    /// <returns>The value of the function.</returns>\n",
+                '    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>\n',
+                f"    public static {res} {name}({args})\n    {{\n",
+                "        ErrorDetail detail = default;\n",
+                f"        int code = Native.{nat}({call}, out {res} result, ref detail);\n",
+                "        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);\n    }\n",
+            )
         )
     out.append("}\n")
     return "".join(out)
@@ -154,16 +166,14 @@ def readme_functions(decls: list) -> str:
             .strip("\n")
         )
         out.append("### " + text + "\n")
-    out.append(
-        "### Version\n\n`string Version()` gives the version of the loaded C library. It has no input or unit.\n"
-    )
-    out.append(
-        "### ErrorKind\n\n`SpecialErrorKind ErrorKind(int code)` decodes a C error code. It returns `Ok` for success.\n"
-        "The input is an encoded C code, with no unit. Calculation methods throw an exception instead of returning a code.\n"
-    )
-    out.append(
-        "### ErrorKindName\n\n`string ErrorKindName(int code)` gives the C name, such as `invalid_input`, for an encoded C code.\n"
-        "The input and output have no unit.\n"
+    out.extend(
+        (
+            "### Version\n\n`string Version()` gives the version of the loaded C library. It has no input or unit.\n",
+            "### ErrorKind\n\n`SpecialErrorKind ErrorKind(int code)` decodes a C error code. It returns `Ok` for success.\n"
+            "The input is an encoded C code, with no unit. Calculation methods throw an exception instead of returning a code.\n",
+            "### ErrorKindName\n\n`string ErrorKindName(int code)` gives the C name, such as `invalid_input`, for an encoded C code.\n"
+            "The input and output have no unit.\n",
+        )
     )
     return "\n".join(out)
 
@@ -177,8 +187,7 @@ def main() -> int:
     )
     head = (ROOT / "csharp/tools/readme_head.md").read_text(encoding="utf-8")
     tail = (ROOT / "csharp/tools/readme_tail.md").read_text(encoding="utf-8")
-    sys.path.insert(0, str(ROOT / "tools"))
-    import check_pages
+    check_pages = load_check_pages()
 
     head = head.replace("{{LANGUAGES}}", check_pages.LANGUAGES)
     tail = tail.replace("{{FOOTER}}", check_pages.FOOTER)
