@@ -1,4 +1,4 @@
-//! Tests of the `_u` and `_propagate` forms of beta and gamma_ratio functions (part 2).
+//! Tests of the `_u` and `_propagate` forms of beta and `gamma_ratio` functions (part 2).
 //! Derivatives are checked against central differences of the plain function (route P).
 
 use ricemath_special::beta::{beta, beta_propagate, beta_u, ln_beta, ln_beta_propagate, ln_beta_u};
@@ -169,19 +169,19 @@ fn monte_carlo_beta_correlated() {
     let mut s: u64 = 0x2545_F491_4F6C_DD1D;
     let mut next = move || {
         s = s
-            .wrapping_mul(6364136223846793005)
-            .wrapping_add(1442695040888963407);
-        ((s >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1_442_695_040_888_963_407);
+        (f64::from(u32::try_from(s >> 32).unwrap_or(0)) + 0.5) / 4_294_967_296.0
     };
     let (a0, b0, sa, sb, rho) = (4.0_f64, 5.0_f64, 0.05_f64, 0.08_f64, 0.7_f64);
-    let n = 20000;
+    let n = 20000_i32;
     let (mut sum, mut sum2) = (0.0, 0.0);
     for _ in 0..n {
         let (u1, u2) = (next(), next());
         let r = (-2.0 * u1.ln()).sqrt();
         let (z1, z2) = (
-            r * (6.283185307179586 * u2).cos(),
-            r * (6.283185307179586 * u2).sin(),
+            r * (core::f64::consts::TAU * u2).cos(),
+            r * (core::f64::consts::TAU * u2).sin(),
         );
         let a = a0 + sa * z1;
         let b = b0 + sb * (rho * z1 + (1.0 - rho * rho).sqrt() * z2);
@@ -189,8 +189,8 @@ fn monte_carlo_beta_correlated() {
         sum += y;
         sum2 += y * y;
     }
-    let mean = sum / n as f64;
-    let mc = (sum2 / n as f64 - mean * mean).sqrt();
+    let mean = sum / f64::from(n);
+    let mc = (sum2 / f64::from(n) - mean * mean).sqrt();
     let p = beta_propagate([a0, b0], [sa, sb], Some([[1.0, rho], [rho, 1.0]])).unwrap();
     assert!(
         (p.output.std_dev / mc - 1.0).abs() < 0.03,
