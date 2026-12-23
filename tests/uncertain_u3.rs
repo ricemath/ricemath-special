@@ -1,5 +1,5 @@
-//! Replay of the two-input rows of tests/data/uncertain_reference.tsv (mpmath derivatives at 60
-//! digits) against the `_propagate` forms of beta and gamma_ratio functions.
+//! Replay of the two-input rows of `tests/data/uncertain_reference.tsv` (mpmath derivatives at 60
+//! digits) against the `_propagate` forms of beta and `gamma_ratio` functions.
 
 use ricemath_special::beta::{beta, beta_propagate, ln_beta, ln_beta_propagate};
 use ricemath_special::gamma_ratio::{
