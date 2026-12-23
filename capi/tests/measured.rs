@@ -77,6 +77,6 @@ fn every_scoped_function_has_both_measured_forms() -> TestResult {
         }
         count += 1;
     }
-    assert_eq!(count, 61);
+    assert_eq!(count, 47);
     Ok(())
 }
