@@ -17,6 +17,7 @@ from mpmath import mp, mpf
 mp.dps = 60
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 part2 = importlib.import_module("uncertain_reference_part2")
+part3 = importlib.import_module("uncertain_reference_part3")
 
 SQRT2 = mp.sqrt(2)
 
@@ -150,6 +151,7 @@ def main() -> int:
                 for form in (name, name + "_u", name + "_propagate")
             )
     lines.extend(part2.rows())
+    lines.extend(part3.rows())
     out.write_text("\n".join(lines) + "\n")
     sys.stdout.write(f"wrote {out} {len(lines) - 2} rows\n")
     return 0
