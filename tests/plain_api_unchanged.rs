@@ -56,3 +56,18 @@ fn given_public_functions_when_scope_is_checked_then_each_has_a_decision() {
         assert!(row.contains("| In scope |") || row.contains("| Out of scope:"), "{name}: no scope decision");
     }
 }
+
+// This explicit exporter prints the snapshot for the generator; it never writes a file.
+#[test]
+#[ignore = "run only through the snapshot generator"]
+fn export_plain_snapshot() {
+    for (key, signature) in plain_api::signatures(Path::new(env!("CARGO_MANIFEST_DIR"))) {
+        println!("signature\t{key}\t{signature}");
+    }
+    for (name, args) in plain_api::samples() {
+        let inputs = args.iter().map(ToString::to_string).collect::<Vec<_>>().join(",");
+        let y64 = plain_api::evaluate::<f64>(name, args).unwrap_or_else(|e| panic!("{name}: {e}"));
+        let y32 = plain_api::evaluate::<f32>(name, args).unwrap_or_else(|e| panic!("{name}: {e}"));
+        println!("bits\t{name}\t{inputs}\t{:016x}\t{:08x}", y64.to_bits(), y32.to_bits());
+    }
+}

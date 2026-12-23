@@ -37,153 +37,155 @@ pub fn signatures(root: &Path) -> BTreeMap<String, String> {
     found
 }
 
-pub fn samples() -> Vec<(&'static str, Vec<f64>)> {
-    let mut points = Vec::new();
-    points.push(("beta::beta", vec![2.0, 0.25]));
-    points.push(("beta::beta", vec![2.5, 0.5]));
-    points.push(("beta::beta", vec![3.0, 0.75]));
-    points.push(("beta::ln_beta", vec![2.0, 0.25]));
-    points.push(("beta::ln_beta", vec![2.5, 0.5]));
-    points.push(("beta::ln_beta", vec![3.0, 0.75]));
-    points.push(("beta_inc_inv::beta_inc_inv", vec![2.0, 3.0, 0.25]));
-    points.push(("beta_inc_inv::beta_inc_inv", vec![2.5, 3.5, 0.5]));
-    points.push(("beta_inc_inv::beta_inc_inv", vec![3.0, 4.0, 0.75]));
-    points.push(("erf::erf", vec![0.25]));
-    points.push(("erf::erf", vec![0.5]));
-    points.push(("erf::erf", vec![0.75]));
-    points.push(("erf::erfc", vec![0.25]));
-    points.push(("erf::erfc", vec![0.5]));
-    points.push(("erf::erfc", vec![0.75]));
-    points.push(("erf_inv::erf_inv", vec![0.25]));
-    points.push(("erf_inv::erf_inv", vec![0.5]));
-    points.push(("erf_inv::erf_inv", vec![0.75]));
-    points.push(("erf_inv::erfc_inv", vec![0.25]));
-    points.push(("erf_inv::erfc_inv", vec![0.5]));
-    points.push(("erf_inv::erfc_inv", vec![0.75]));
-    points.push(("erf_inv::normal_quantile", vec![0.25]));
-    points.push(("erf_inv::normal_quantile", vec![0.5]));
-    points.push(("erf_inv::normal_quantile", vec![0.75]));
-    points.push(("erf_inv::normal_quantile_upper", vec![0.25]));
-    points.push(("erf_inv::normal_quantile_upper", vec![0.5]));
-    points.push(("erf_inv::normal_quantile_upper", vec![0.75]));
-    points.push(("erf_inv::ln_normal_quantile", vec![-0.25]));
-    points.push(("erf_inv::ln_normal_quantile", vec![-0.5]));
-    points.push(("erf_inv::ln_normal_quantile", vec![-0.75]));
-    points.push(("erfcx::erfcx", vec![0.25]));
-    points.push(("erfcx::erfcx", vec![0.5]));
-    points.push(("erfcx::erfcx", vec![0.75]));
-    points.push(("erfcx::dawson", vec![0.25]));
-    points.push(("erfcx::dawson", vec![0.5]));
-    points.push(("erfcx::dawson", vec![0.75]));
-    points.push(("erfcx::erfi", vec![0.25]));
-    points.push(("erfcx::erfi", vec![0.5]));
-    points.push(("erfcx::erfi", vec![0.75]));
-    points.push(("erfcx::ln_erfc", vec![0.25]));
-    points.push(("erfcx::ln_erfc", vec![0.5]));
-    points.push(("erfcx::ln_erfc", vec![0.75]));
-    points.push(("erfcx::normal_cdf", vec![0.25]));
-    points.push(("erfcx::normal_cdf", vec![0.5]));
-    points.push(("erfcx::normal_cdf", vec![0.75]));
-    points.push(("erfcx::ln_normal_cdf", vec![0.25]));
-    points.push(("erfcx::ln_normal_cdf", vec![0.5]));
-    points.push(("erfcx::ln_normal_cdf", vec![0.75]));
-    points.push(("gamma::gamma", vec![0.25]));
-    points.push(("gamma::gamma", vec![0.5]));
-    points.push(("gamma::gamma", vec![0.75]));
-    points.push(("gamma::ln_gamma", vec![0.25]));
-    points.push(("gamma::ln_gamma", vec![0.5]));
-    points.push(("gamma::ln_gamma", vec![0.75]));
-    points.push(("gamma::gamma_sign", vec![0.25]));
-    points.push(("gamma::gamma_sign", vec![0.5]));
-    points.push(("gamma::gamma_sign", vec![0.75]));
-    points.push(("gamma_inv::gamma_p_inv", vec![2.0, 0.25]));
-    points.push(("gamma_inv::gamma_p_inv", vec![2.5, 0.5]));
-    points.push(("gamma_inv::gamma_p_inv", vec![3.0, 0.75]));
-    points.push(("gamma_inv::gamma_q_inv", vec![2.0, 0.25]));
-    points.push(("gamma_inv::gamma_q_inv", vec![2.5, 0.5]));
-    points.push(("gamma_inv::gamma_q_inv", vec![3.0, 0.75]));
-    points.push(("gamma_ratio::gamma_ratio", vec![2.0, 0.25]));
-    points.push(("gamma_ratio::gamma_ratio", vec![2.5, 0.5]));
-    points.push(("gamma_ratio::gamma_ratio", vec![3.0, 0.75]));
-    points.push(("gamma_ratio::pochhammer", vec![2.0, 0.25]));
-    points.push(("gamma_ratio::pochhammer", vec![2.5, 0.5]));
-    points.push(("gamma_ratio::pochhammer", vec![3.0, 0.75]));
-    points.push(("gamma_ratio::binomial", vec![4.5, 0.5]));
-    points.push(("gamma_ratio::binomial", vec![6.5, 1.5]));
-    points.push(("gamma_ratio::binomial", vec![8.5, 2.5]));
-    points.push(("gamma_ratio::ln_binomial", vec![4.5, 0.5]));
-    points.push(("gamma_ratio::ln_binomial", vec![6.5, 1.5]));
-    points.push(("gamma_ratio::ln_binomial", vec![8.5, 2.5]));
-    points.push(("gamma_ratio::ln_pochhammer", vec![2.0, 0.25]));
-    points.push(("gamma_ratio::ln_pochhammer", vec![2.5, 0.5]));
-    points.push(("gamma_ratio::ln_pochhammer", vec![3.0, 0.75]));
-    points.push(("incomplete_beta::beta_inc", vec![2.0, 3.0, 0.25]));
-    points.push(("incomplete_beta::beta_inc", vec![2.5, 3.5, 0.5]));
-    points.push(("incomplete_beta::beta_inc", vec![3.0, 4.0, 0.75]));
-    points.push(("incomplete_beta::beta_inc_c", vec![2.0, 3.0, 0.25]));
-    points.push(("incomplete_beta::beta_inc_c", vec![2.5, 3.5, 0.5]));
-    points.push(("incomplete_beta::beta_inc_c", vec![3.0, 4.0, 0.75]));
-    points.push(("incomplete_beta::student_t_cdf", vec![2.0, 0.25]));
-    points.push(("incomplete_beta::student_t_cdf", vec![2.5, 0.5]));
-    points.push(("incomplete_beta::student_t_cdf", vec![3.0, 0.75]));
-    points.push(("incomplete_beta::f_cdf", vec![2.0, 3.0, 0.25]));
-    points.push(("incomplete_beta::f_cdf", vec![2.5, 3.5, 0.5]));
-    points.push(("incomplete_beta::f_cdf", vec![3.0, 4.0, 0.75]));
-    points.push(("incomplete_beta::f_sf", vec![2.0, 3.0, 0.25]));
-    points.push(("incomplete_beta::f_sf", vec![2.5, 3.5, 0.5]));
-    points.push(("incomplete_beta::f_sf", vec![3.0, 4.0, 0.75]));
-    points.push(("incomplete_beta::binomial_cdf", vec![1.0, 5.0, 0.25]));
-    points.push(("incomplete_beta::binomial_cdf", vec![2.0, 6.0, 0.5]));
-    points.push(("incomplete_beta::binomial_cdf", vec![3.0, 7.0, 0.75]));
-    points.push(("incomplete_gamma::expint_en", vec![2.0, 0.25]));
-    points.push(("incomplete_gamma::expint_en", vec![3.0, 0.5]));
-    points.push(("incomplete_gamma::expint_en", vec![4.0, 0.75]));
-    points.push(("incomplete_gamma::expint_e1", vec![0.25]));
-    points.push(("incomplete_gamma::expint_e1", vec![0.5]));
-    points.push(("incomplete_gamma::expint_e1", vec![0.75]));
-    points.push(("incomplete_gamma::gamma_p", vec![2.0, 0.25]));
-    points.push(("incomplete_gamma::gamma_p", vec![2.5, 0.5]));
-    points.push(("incomplete_gamma::gamma_p", vec![3.0, 0.75]));
-    points.push(("incomplete_gamma::gamma_q", vec![2.0, 0.25]));
-    points.push(("incomplete_gamma::gamma_q", vec![2.5, 0.5]));
-    points.push(("incomplete_gamma::gamma_q", vec![3.0, 0.75]));
-    points.push(("polygamma::digamma", vec![0.25]));
-    points.push(("polygamma::digamma", vec![0.5]));
-    points.push(("polygamma::digamma", vec![0.75]));
-    points.push(("polygamma::trigamma", vec![0.25]));
-    points.push(("polygamma::trigamma", vec![0.5]));
-    points.push(("polygamma::trigamma", vec![0.75]));
-    points.push(("polygamma::polygamma", vec![2.0, 0.25]));
-    points.push(("polygamma::polygamma", vec![3.0, 0.5]));
-    points.push(("polygamma::polygamma", vec![4.0, 0.75]));
-    points.push(("polygamma::hurwitz_zeta", vec![2.0, 0.25]));
-    points.push(("polygamma::hurwitz_zeta", vec![2.5, 0.5]));
-    points.push(("polygamma::hurwitz_zeta", vec![3.0, 0.75]));
-    points.push(("polygamma::zeta", vec![2.0]));
-    points.push(("polygamma::zeta", vec![2.5]));
-    points.push(("polygamma::zeta", vec![3.0]));
-    points.push(("polygamma::zetac", vec![2.0]));
-    points.push(("polygamma::zetac", vec![2.5]));
-    points.push(("polygamma::zetac", vec![3.0]));
-    points.push(("polygamma::dilog", vec![0.25]));
-    points.push(("polygamma::dilog", vec![0.5]));
-    points.push(("polygamma::dilog", vec![0.75]));
-    points.push(("polygamma::dirichlet_eta", vec![2.0]));
-    points.push(("polygamma::dirichlet_eta", vec![2.5]));
-    points.push(("polygamma::dirichlet_eta", vec![3.0]));
-    points.push(("struve::struve_h0", vec![0.25]));
-    points.push(("struve::struve_h0", vec![0.5]));
-    points.push(("struve::struve_h0", vec![0.75]));
-    points.push(("struve::struve_h1", vec![0.25]));
-    points.push(("struve::struve_h1", vec![0.5]));
-    points.push(("struve::struve_h1", vec![0.75]));
-    points.push(("struve::struve_l0", vec![0.25]));
-    points.push(("struve::struve_l0", vec![0.5]));
-    points.push(("struve::struve_l0", vec![0.75]));
-    points.push(("struve::struve_l1", vec![0.25]));
-    points.push(("struve::struve_l1", vec![0.5]));
-    points.push(("struve::struve_l1", vec![0.75]));
-    points
+const SAMPLES: &[(&str, &[f64])] = &[
+    ("beta::beta", &[2.0, 0.25]),
+    ("beta::beta", &[2.5, 0.5]),
+    ("beta::beta", &[3.0, 0.75]),
+    ("beta::ln_beta", &[2.0, 0.25]),
+    ("beta::ln_beta", &[2.5, 0.5]),
+    ("beta::ln_beta", &[3.0, 0.75]),
+    ("beta_inc_inv::beta_inc_inv", &[2.0, 3.0, 0.25]),
+    ("beta_inc_inv::beta_inc_inv", &[2.5, 3.5, 0.5]),
+    ("beta_inc_inv::beta_inc_inv", &[3.0, 4.0, 0.75]),
+    ("erf::erf", &[0.25]),
+    ("erf::erf", &[0.5]),
+    ("erf::erf", &[0.75]),
+    ("erf::erfc", &[0.25]),
+    ("erf::erfc", &[0.5]),
+    ("erf::erfc", &[0.75]),
+    ("erf_inv::erf_inv", &[0.25]),
+    ("erf_inv::erf_inv", &[0.5]),
+    ("erf_inv::erf_inv", &[0.75]),
+    ("erf_inv::erfc_inv", &[0.25]),
+    ("erf_inv::erfc_inv", &[0.5]),
+    ("erf_inv::erfc_inv", &[0.75]),
+    ("erf_inv::normal_quantile", &[0.25]),
+    ("erf_inv::normal_quantile", &[0.5]),
+    ("erf_inv::normal_quantile", &[0.75]),
+    ("erf_inv::normal_quantile_upper", &[0.25]),
+    ("erf_inv::normal_quantile_upper", &[0.5]),
+    ("erf_inv::normal_quantile_upper", &[0.75]),
+    ("erf_inv::ln_normal_quantile", &[-0.25]),
+    ("erf_inv::ln_normal_quantile", &[-0.5]),
+    ("erf_inv::ln_normal_quantile", &[-0.75]),
+    ("erfcx::erfcx", &[0.25]),
+    ("erfcx::erfcx", &[0.5]),
+    ("erfcx::erfcx", &[0.75]),
+    ("erfcx::dawson", &[0.25]),
+    ("erfcx::dawson", &[0.5]),
+    ("erfcx::dawson", &[0.75]),
+    ("erfcx::erfi", &[0.25]),
+    ("erfcx::erfi", &[0.5]),
+    ("erfcx::erfi", &[0.75]),
+    ("erfcx::ln_erfc", &[0.25]),
+    ("erfcx::ln_erfc", &[0.5]),
+    ("erfcx::ln_erfc", &[0.75]),
+    ("erfcx::normal_cdf", &[0.25]),
+    ("erfcx::normal_cdf", &[0.5]),
+    ("erfcx::normal_cdf", &[0.75]),
+    ("erfcx::ln_normal_cdf", &[0.25]),
+    ("erfcx::ln_normal_cdf", &[0.5]),
+    ("erfcx::ln_normal_cdf", &[0.75]),
+    ("gamma::gamma", &[0.25]),
+    ("gamma::gamma", &[0.5]),
+    ("gamma::gamma", &[0.75]),
+    ("gamma::ln_gamma", &[0.25]),
+    ("gamma::ln_gamma", &[0.5]),
+    ("gamma::ln_gamma", &[0.75]),
+    ("gamma::gamma_sign", &[0.25]),
+    ("gamma::gamma_sign", &[0.5]),
+    ("gamma::gamma_sign", &[0.75]),
+    ("gamma_inv::gamma_p_inv", &[2.0, 0.25]),
+    ("gamma_inv::gamma_p_inv", &[2.5, 0.5]),
+    ("gamma_inv::gamma_p_inv", &[3.0, 0.75]),
+    ("gamma_inv::gamma_q_inv", &[2.0, 0.25]),
+    ("gamma_inv::gamma_q_inv", &[2.5, 0.5]),
+    ("gamma_inv::gamma_q_inv", &[3.0, 0.75]),
+    ("gamma_ratio::gamma_ratio", &[2.0, 0.25]),
+    ("gamma_ratio::gamma_ratio", &[2.5, 0.5]),
+    ("gamma_ratio::gamma_ratio", &[3.0, 0.75]),
+    ("gamma_ratio::pochhammer", &[2.0, 0.25]),
+    ("gamma_ratio::pochhammer", &[2.5, 0.5]),
+    ("gamma_ratio::pochhammer", &[3.0, 0.75]),
+    ("gamma_ratio::binomial", &[4.5, 0.5]),
+    ("gamma_ratio::binomial", &[6.5, 1.5]),
+    ("gamma_ratio::binomial", &[8.5, 2.5]),
+    ("gamma_ratio::ln_binomial", &[4.5, 0.5]),
+    ("gamma_ratio::ln_binomial", &[6.5, 1.5]),
+    ("gamma_ratio::ln_binomial", &[8.5, 2.5]),
+    ("gamma_ratio::ln_pochhammer", &[2.0, 0.25]),
+    ("gamma_ratio::ln_pochhammer", &[2.5, 0.5]),
+    ("gamma_ratio::ln_pochhammer", &[3.0, 0.75]),
+    ("incomplete_beta::beta_inc", &[2.0, 3.0, 0.25]),
+    ("incomplete_beta::beta_inc", &[2.5, 3.5, 0.5]),
+    ("incomplete_beta::beta_inc", &[3.0, 4.0, 0.75]),
+    ("incomplete_beta::beta_inc_c", &[2.0, 3.0, 0.25]),
+    ("incomplete_beta::beta_inc_c", &[2.5, 3.5, 0.5]),
+    ("incomplete_beta::beta_inc_c", &[3.0, 4.0, 0.75]),
+    ("incomplete_beta::student_t_cdf", &[2.0, 0.25]),
+    ("incomplete_beta::student_t_cdf", &[2.5, 0.5]),
+    ("incomplete_beta::student_t_cdf", &[3.0, 0.75]),
+    ("incomplete_beta::f_cdf", &[2.0, 3.0, 0.25]),
+    ("incomplete_beta::f_cdf", &[2.5, 3.5, 0.5]),
+    ("incomplete_beta::f_cdf", &[3.0, 4.0, 0.75]),
+    ("incomplete_beta::f_sf", &[2.0, 3.0, 0.25]),
+    ("incomplete_beta::f_sf", &[2.5, 3.5, 0.5]),
+    ("incomplete_beta::f_sf", &[3.0, 4.0, 0.75]),
+    ("incomplete_beta::binomial_cdf", &[1.0, 5.0, 0.25]),
+    ("incomplete_beta::binomial_cdf", &[2.0, 6.0, 0.5]),
+    ("incomplete_beta::binomial_cdf", &[3.0, 7.0, 0.75]),
+    ("incomplete_gamma::expint_en", &[2.0, 0.25]),
+    ("incomplete_gamma::expint_en", &[3.0, 0.5]),
+    ("incomplete_gamma::expint_en", &[4.0, 0.75]),
+    ("incomplete_gamma::expint_e1", &[0.25]),
+    ("incomplete_gamma::expint_e1", &[0.5]),
+    ("incomplete_gamma::expint_e1", &[0.75]),
+    ("incomplete_gamma::gamma_p", &[2.0, 0.25]),
+    ("incomplete_gamma::gamma_p", &[2.5, 0.5]),
+    ("incomplete_gamma::gamma_p", &[3.0, 0.75]),
+    ("incomplete_gamma::gamma_q", &[2.0, 0.25]),
+    ("incomplete_gamma::gamma_q", &[2.5, 0.5]),
+    ("incomplete_gamma::gamma_q", &[3.0, 0.75]),
+    ("polygamma::digamma", &[0.25]),
+    ("polygamma::digamma", &[0.5]),
+    ("polygamma::digamma", &[0.75]),
+    ("polygamma::trigamma", &[0.25]),
+    ("polygamma::trigamma", &[0.5]),
+    ("polygamma::trigamma", &[0.75]),
+    ("polygamma::polygamma", &[2.0, 0.25]),
+    ("polygamma::polygamma", &[3.0, 0.5]),
+    ("polygamma::polygamma", &[4.0, 0.75]),
+    ("polygamma::hurwitz_zeta", &[2.0, 0.25]),
+    ("polygamma::hurwitz_zeta", &[2.5, 0.5]),
+    ("polygamma::hurwitz_zeta", &[3.0, 0.75]),
+    ("polygamma::zeta", &[2.0]),
+    ("polygamma::zeta", &[2.5]),
+    ("polygamma::zeta", &[3.0]),
+    ("polygamma::zetac", &[2.0]),
+    ("polygamma::zetac", &[2.5]),
+    ("polygamma::zetac", &[3.0]),
+    ("polygamma::dilog", &[0.25]),
+    ("polygamma::dilog", &[0.5]),
+    ("polygamma::dilog", &[0.75]),
+    ("polygamma::dirichlet_eta", &[2.0]),
+    ("polygamma::dirichlet_eta", &[2.5]),
+    ("polygamma::dirichlet_eta", &[3.0]),
+    ("struve::struve_h0", &[0.25]),
+    ("struve::struve_h0", &[0.5]),
+    ("struve::struve_h0", &[0.75]),
+    ("struve::struve_h1", &[0.25]),
+    ("struve::struve_h1", &[0.5]),
+    ("struve::struve_h1", &[0.75]),
+    ("struve::struve_l0", &[0.25]),
+    ("struve::struve_l0", &[0.5]),
+    ("struve::struve_l0", &[0.75]),
+    ("struve::struve_l1", &[0.25]),
+    ("struve::struve_l1", &[0.5]),
+    ("struve::struve_l1", &[0.75]),
+];
+
+pub fn samples() -> impl Iterator<Item = (&'static str, &'static [f64])> {
+    SAMPLES.iter().copied()
 }
 
 pub fn evaluate<T: Float>(name: &str, args: &[f64]) -> Result<T, Error> {
