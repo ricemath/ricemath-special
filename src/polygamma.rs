@@ -586,13 +586,16 @@ fn eta_h(u: f64) -> (f64, f64) {
     if u.abs() < 0.1 {
         let (mut h, mut dh) = (0.0_f64, 0.0_f64);
         let mut c = l; // (-1)^k L^(k+1) / (k+1)!
+        let (mut pw, mut pw_prev) = (1.0_f64, 0.0_f64); // u^k and u^(k-1)
         for i in 0..24_u32 {
             let kf = f64::from(i);
-            h += c * u.powi(i32::try_from(i).unwrap_or(0));
+            h += c * pw;
             if i >= 1 {
-                dh += c * kf * u.powi(i32::try_from(i - 1).unwrap_or(0));
+                dh += c * kf * pw_prev;
             }
             c *= -l / (kf + 2.0);
+            pw_prev = pw;
+            pw *= u;
         }
         (h, dh)
     } else {
