@@ -130,7 +130,6 @@ signature	helper:Float::max	fn max(self, other: Self) -> Self;
 signature	helper:Float::min	fn min(self, other: Self) -> Self;
 signature	helper:Float::powf	fn powf(self, e: Self) -> Self;
 signature	helper:Float::round	fn round(self) -> Self;
-signature	helper:Float::round_to_f32	fn round_to_f32(v: f64) -> f32 {
 signature	helper:Float::sin	fn sin(self) -> Self;
 signature	helper:Float::sqrt	fn sqrt(self) -> Self;
 signature	helper:Float::to_f64	fn to_f64(self) -> f64;

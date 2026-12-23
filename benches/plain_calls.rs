@@ -1,5 +1,5 @@
 //! Dependency-free plain-call timing. Run `cargo bench --bench plain_calls`.
-use std::hint::black_box;
+use core::hint::black_box;
 use std::io::{self, Write};
 use std::time::Instant;
 
