@@ -7,6 +7,8 @@ use ricemath_special::Error;
 
 mod uncertain;
 pub use uncertain::exports::*;
+mod measured;
+pub use measured::exports::*;
 pub use uncertain::*;
 
 // The core functions return errors and do not panic. A no_std static library
