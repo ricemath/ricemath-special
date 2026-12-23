@@ -66,7 +66,7 @@ public final class LoaderTest {
                     throw new AssertionError("loader diagnostic: " + message);
                 }
             }
-                        System.out.println("loader probe ok");
+            System.out.println("loader probe ok");
             return;
         }
         String library = Path.of(args[0]).toAbsolutePath().toString();
