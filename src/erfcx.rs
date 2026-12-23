@@ -43,6 +43,9 @@
 use crate::cf::continued_fraction;
 use crate::error::{Error, check_finite, value};
 use crate::float::Float;
+use crate::uncertain::{
+    Measured, Propagated, Rule, Uncertain, UncertainError, unary, unary_propagate,
+};
 
 /// A term index as a float. Every index used here is far below `2^53`.
 fn idx<T: Float>(n: u32) -> T {
@@ -319,6 +322,449 @@ pub fn ln_normal_cdf<T: Float>(x: T) -> Result<T, Error> {
     check_finite("x", x)?;
     value(ln_erfc(-x / T::TWO.sqrt())? - T::TWO.ln())
 }
+// Uncertain forms: `_u` takes a `Measured` number; `_propagate` takes arrays and gives the gradient.
+
+const ERFCX_RULE: Rule = Rule {
+    plain64: erfcx::<f64>,
+    deriv: |x, y| 2.0 * x * y - core::f64::consts::FRAC_2_SQRT_PI,
+    range: None,
+    poles: false,
+};
+
+/// [`erfcx`] for a measured input: the same value and its standard deviation.
+///
+/// # Usage
+///
+/// Pass one [`Measured`] number. The value has the bits of the plain result. The standard deviation
+/// is `|g| * std_dev` with `g` the exact derivative. A warning `near_limit` names the input when
+/// the value plus or minus 2 standard deviations leaves its range. An output with no finite slope
+/// is an `Unavailable` error with the reason.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::uncertain::Measured;
+/// use ricemath_special::erfcx::{erfcx, erfcx_u};
+/// let x = Measured::new(0.5_f64, 0.01).unwrap();
+/// let r = erfcx_u(x).unwrap();
+/// assert_eq!(r.value.to_bits(), erfcx(0.5_f64).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`erfcx`]: the plain call.
+/// - [`erfcx_propagate`]: arrays, correlation and gradient.
+///
+/// # Errors
+///
+/// The plain error of [`erfcx`], or `Unavailable` when the slope is not finite.
+pub fn erfcx_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    unary(x, erfcx::<T>, &ERFCX_RULE)
+}
+
+/// [`erfcx`] with arrays of value and standard deviation, an optional correlation matrix and the
+/// gradient.
+///
+/// # Usage
+///
+/// The gradient holds the full derivative, also for an exact input. A matrix that is not
+/// symmetric, has a diagonal other than 1 or is not positive semidefinite is refused.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::erfcx::erfcx_propagate;
+/// let p = erfcx_propagate([0.5_f64], [0.01], None).unwrap();
+/// assert!(p.gradient[0].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`erfcx_u`]: the form with one `Measured` argument.
+///
+/// # Errors
+///
+/// `BadStdDev`, `BadCorrelation`, the plain error, or `Unavailable` when the slope is not finite.
+pub fn erfcx_propagate<T: Float>(
+    value: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    unary_propagate(value, std_dev, correlation, erfcx::<T>, &ERFCX_RULE)
+}
+
+const DAWSON_RULE: Rule = Rule {
+    plain64: dawson::<f64>,
+    deriv: |x, y| 1.0 - 2.0 * x * y,
+    range: None,
+    poles: false,
+};
+
+/// [`dawson`] for a measured input: the same value and its standard deviation.
+///
+/// # Usage
+///
+/// Pass one [`Measured`] number. The value has the bits of the plain result. The standard deviation
+/// is `|g| * std_dev` with `g` the exact derivative. A warning `near_limit` names the input when
+/// the value plus or minus 2 standard deviations leaves its range. An output with no finite slope
+/// is an `Unavailable` error with the reason.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::uncertain::Measured;
+/// use ricemath_special::erfcx::{dawson, dawson_u};
+/// let x = Measured::new(0.5_f64, 0.01).unwrap();
+/// let r = dawson_u(x).unwrap();
+/// assert_eq!(r.value.to_bits(), dawson(0.5_f64).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`dawson`]: the plain call.
+/// - [`dawson_propagate`]: arrays, correlation and gradient.
+///
+/// # Errors
+///
+/// The plain error of [`dawson`], or `Unavailable` when the slope is not finite.
+pub fn dawson_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    unary(x, dawson::<T>, &DAWSON_RULE)
+}
+
+/// [`dawson`] with arrays of value and standard deviation, an optional correlation matrix and the
+/// gradient.
+///
+/// # Usage
+///
+/// The gradient holds the full derivative, also for an exact input. A matrix that is not
+/// symmetric, has a diagonal other than 1 or is not positive semidefinite is refused.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::erfcx::dawson_propagate;
+/// let p = dawson_propagate([0.5_f64], [0.01], None).unwrap();
+/// assert!(p.gradient[0].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`dawson_u`]: the form with one `Measured` argument.
+///
+/// # Errors
+///
+/// `BadStdDev`, `BadCorrelation`, the plain error, or `Unavailable` when the slope is not finite.
+pub fn dawson_propagate<T: Float>(
+    value: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    unary_propagate(value, std_dev, correlation, dawson::<T>, &DAWSON_RULE)
+}
+
+const ERFI_RULE: Rule = Rule {
+    plain64: erfi::<f64>,
+    deriv: |x, _y| core::f64::consts::FRAC_2_SQRT_PI * (x * x).exp(),
+    range: None,
+    poles: false,
+};
+
+/// [`erfi`] for a measured input: the same value and its standard deviation.
+///
+/// # Usage
+///
+/// Pass one [`Measured`] number. The value has the bits of the plain result. The standard deviation
+/// is `|g| * std_dev` with `g` the exact derivative. A warning `near_limit` names the input when
+/// the value plus or minus 2 standard deviations leaves its range. An output with no finite slope
+/// is an `Unavailable` error with the reason.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::uncertain::Measured;
+/// use ricemath_special::erfcx::{erfi, erfi_u};
+/// let x = Measured::new(0.5_f64, 0.01).unwrap();
+/// let r = erfi_u(x).unwrap();
+/// assert_eq!(r.value.to_bits(), erfi(0.5_f64).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`erfi`]: the plain call.
+/// - [`erfi_propagate`]: arrays, correlation and gradient.
+///
+/// # Errors
+///
+/// The plain error of [`erfi`], or `Unavailable` when the slope is not finite.
+pub fn erfi_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    unary(x, erfi::<T>, &ERFI_RULE)
+}
+
+/// [`erfi`] with arrays of value and standard deviation, an optional correlation matrix and the
+/// gradient.
+///
+/// # Usage
+///
+/// The gradient holds the full derivative, also for an exact input. A matrix that is not
+/// symmetric, has a diagonal other than 1 or is not positive semidefinite is refused.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::erfcx::erfi_propagate;
+/// let p = erfi_propagate([0.5_f64], [0.01], None).unwrap();
+/// assert!(p.gradient[0].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`erfi_u`]: the form with one `Measured` argument.
+///
+/// # Errors
+///
+/// `BadStdDev`, `BadCorrelation`, the plain error, or `Unavailable` when the slope is not finite.
+pub fn erfi_propagate<T: Float>(
+    value: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    unary_propagate(value, std_dev, correlation, erfi::<T>, &ERFI_RULE)
+}
+
+const LN_ERFC_RULE: Rule = Rule {
+    plain64: ln_erfc::<f64>,
+    deriv: |x, _y| match erfcx::<f64>(x) {
+        Ok(e) => -core::f64::consts::FRAC_2_SQRT_PI / e,
+        Err(_) => f64::NAN,
+    },
+    range: None,
+    poles: false,
+};
+
+/// [`ln_erfc`] for a measured input: the same value and its standard deviation.
+///
+/// # Usage
+///
+/// Pass one [`Measured`] number. The value has the bits of the plain result. The standard deviation
+/// is `|g| * std_dev` with `g` the exact derivative. A warning `near_limit` names the input when
+/// the value plus or minus 2 standard deviations leaves its range. An output with no finite slope
+/// is an `Unavailable` error with the reason.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::uncertain::Measured;
+/// use ricemath_special::erfcx::{ln_erfc, ln_erfc_u};
+/// let x = Measured::new(0.5_f64, 0.01).unwrap();
+/// let r = ln_erfc_u(x).unwrap();
+/// assert_eq!(r.value.to_bits(), ln_erfc(0.5_f64).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`ln_erfc`]: the plain call.
+/// - [`ln_erfc_propagate`]: arrays, correlation and gradient.
+///
+/// # Errors
+///
+/// The plain error of [`ln_erfc`], or `Unavailable` when the slope is not finite.
+pub fn ln_erfc_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    unary(x, ln_erfc::<T>, &LN_ERFC_RULE)
+}
+
+/// [`ln_erfc`] with arrays of value and standard deviation, an optional correlation matrix and the
+/// gradient.
+///
+/// # Usage
+///
+/// The gradient holds the full derivative, also for an exact input. A matrix that is not
+/// symmetric, has a diagonal other than 1 or is not positive semidefinite is refused.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::erfcx::ln_erfc_propagate;
+/// let p = ln_erfc_propagate([0.5_f64], [0.01], None).unwrap();
+/// assert!(p.gradient[0].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`ln_erfc_u`]: the form with one `Measured` argument.
+///
+/// # Errors
+///
+/// `BadStdDev`, `BadCorrelation`, the plain error, or `Unavailable` when the slope is not finite.
+pub fn ln_erfc_propagate<T: Float>(
+    value: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    unary_propagate(value, std_dev, correlation, ln_erfc::<T>, &LN_ERFC_RULE)
+}
+
+const NORMAL_CDF_RULE: Rule = Rule {
+    plain64: normal_cdf::<f64>,
+    deriv: |x, _y| {
+        core::f64::consts::FRAC_1_SQRT_2 * core::f64::consts::FRAC_2_SQRT_PI / 2.0
+            * (-x * x / 2.0).exp()
+    },
+    range: None,
+    poles: false,
+};
+
+/// [`normal_cdf`] for a measured input: the same value and its standard deviation.
+///
+/// # Usage
+///
+/// Pass one [`Measured`] number. The value has the bits of the plain result. The standard deviation
+/// is `|g| * std_dev` with `g` the exact derivative. A warning `near_limit` names the input when
+/// the value plus or minus 2 standard deviations leaves its range. An output with no finite slope
+/// is an `Unavailable` error with the reason.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::uncertain::Measured;
+/// use ricemath_special::erfcx::{normal_cdf, normal_cdf_u};
+/// let x = Measured::new(0.5_f64, 0.01).unwrap();
+/// let r = normal_cdf_u(x).unwrap();
+/// assert_eq!(r.value.to_bits(), normal_cdf(0.5_f64).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`normal_cdf`]: the plain call.
+/// - [`normal_cdf_propagate`]: arrays, correlation and gradient.
+///
+/// # Errors
+///
+/// The plain error of [`normal_cdf`], or `Unavailable` when the slope is not finite.
+pub fn normal_cdf_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    unary(x, normal_cdf::<T>, &NORMAL_CDF_RULE)
+}
+
+/// [`normal_cdf`] with arrays of value and standard deviation, an optional correlation matrix and the
+/// gradient.
+///
+/// # Usage
+///
+/// The gradient holds the full derivative, also for an exact input. A matrix that is not
+/// symmetric, has a diagonal other than 1 or is not positive semidefinite is refused.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::erfcx::normal_cdf_propagate;
+/// let p = normal_cdf_propagate([0.5_f64], [0.01], None).unwrap();
+/// assert!(p.gradient[0].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`normal_cdf_u`]: the form with one `Measured` argument.
+///
+/// # Errors
+///
+/// `BadStdDev`, `BadCorrelation`, the plain error, or `Unavailable` when the slope is not finite.
+pub fn normal_cdf_propagate<T: Float>(
+    value: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    unary_propagate(
+        value,
+        std_dev,
+        correlation,
+        normal_cdf::<T>,
+        &NORMAL_CDF_RULE,
+    )
+}
+
+const LN_NORMAL_CDF_RULE: Rule = Rule {
+    plain64: ln_normal_cdf::<f64>,
+    deriv: |x, _y| match erfcx::<f64>(-x * core::f64::consts::FRAC_1_SQRT_2) {
+        Ok(e) => core::f64::consts::FRAC_2_SQRT_PI * core::f64::consts::FRAC_1_SQRT_2 / e,
+        Err(_) => f64::NAN,
+    },
+    range: None,
+    poles: false,
+};
+
+/// [`ln_normal_cdf`] for a measured input: the same value and its standard deviation.
+///
+/// # Usage
+///
+/// Pass one [`Measured`] number. The value has the bits of the plain result. The standard deviation
+/// is `|g| * std_dev` with `g` the exact derivative. A warning `near_limit` names the input when
+/// the value plus or minus 2 standard deviations leaves its range. An output with no finite slope
+/// is an `Unavailable` error with the reason.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::uncertain::Measured;
+/// use ricemath_special::erfcx::{ln_normal_cdf, ln_normal_cdf_u};
+/// let x = Measured::new(0.5_f64, 0.01).unwrap();
+/// let r = ln_normal_cdf_u(x).unwrap();
+/// assert_eq!(r.value.to_bits(), ln_normal_cdf(0.5_f64).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`ln_normal_cdf`]: the plain call.
+/// - [`ln_normal_cdf_propagate`]: arrays, correlation and gradient.
+///
+/// # Errors
+///
+/// The plain error of [`ln_normal_cdf`], or `Unavailable` when the slope is not finite.
+pub fn ln_normal_cdf_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    unary(x, ln_normal_cdf::<T>, &LN_NORMAL_CDF_RULE)
+}
+
+/// [`ln_normal_cdf`] with arrays of value and standard deviation, an optional correlation matrix and the
+/// gradient.
+///
+/// # Usage
+///
+/// The gradient holds the full derivative, also for an exact input. A matrix that is not
+/// symmetric, has a diagonal other than 1 or is not positive semidefinite is refused.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::erfcx::ln_normal_cdf_propagate;
+/// let p = ln_normal_cdf_propagate([0.5_f64], [0.01], None).unwrap();
+/// assert!(p.gradient[0].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`ln_normal_cdf_u`]: the form with one `Measured` argument.
+///
+/// # Errors
+///
+/// `BadStdDev`, `BadCorrelation`, the plain error, or `Unavailable` when the slope is not finite.
+pub fn ln_normal_cdf_propagate<T: Float>(
+    value: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    unary_propagate(
+        value,
+        std_dev,
+        correlation,
+        ln_normal_cdf::<T>,
+        &LN_NORMAL_CDF_RULE,
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::{cfx, series};

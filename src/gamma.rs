@@ -23,6 +23,9 @@
 use crate::error::{Error, POLE, check_finite, value};
 use crate::float::Float;
 use crate::generated::consts as k;
+use crate::uncertain::{
+    Measured, Propagated, Rule, Uncertain, UncertainError, unary, unary_propagate,
+};
 
 /// From here up the Stirling series and the asymptotic series of the crate are used.
 pub(crate) const XS: f64 = 10.0;
@@ -305,6 +308,151 @@ pub fn gamma_sign<T: Float>(x: T) -> Result<T, Error> {
     } else {
         Ok(-T::ONE)
     }
+}
+
+// Uncertain forms: `_u` takes a `Measured` number; `_propagate` takes arrays and gives the gradient.
+
+const GAMMA_RULE: Rule = Rule {
+    plain64: gamma::<f64>,
+    deriv: |x, y| match crate::polygamma::digamma::<f64>(x) {
+        Ok(d) => y * d,
+        Err(_) => f64::NAN,
+    },
+    range: None,
+    poles: true,
+};
+
+/// [`gamma`] for a measured input: the same value and its standard deviation.
+///
+/// # Usage
+///
+/// Pass one [`Measured`] number. The value has the bits of the plain result. The standard deviation
+/// is `|g| * std_dev` with `g` the exact derivative. A warning `near_limit` names the input when
+/// the value plus or minus 2 standard deviations leaves its range. An output with no finite slope
+/// is an `Unavailable` error with the reason.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::uncertain::Measured;
+/// use ricemath_special::gamma::{gamma, gamma_u};
+/// let x = Measured::new(2.5_f64, 0.01).unwrap();
+/// let r = gamma_u(x).unwrap();
+/// assert_eq!(r.value.to_bits(), gamma(2.5_f64).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`gamma`]: the plain call.
+/// - [`gamma_propagate`]: arrays, correlation and gradient.
+///
+/// # Errors
+///
+/// The plain error of [`gamma`], or `Unavailable` when the slope is not finite.
+pub fn gamma_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    unary(x, gamma::<T>, &GAMMA_RULE)
+}
+
+/// [`gamma`] with arrays of value and standard deviation, an optional correlation matrix and the
+/// gradient.
+///
+/// # Usage
+///
+/// The gradient holds the full derivative, also for an exact input. A matrix that is not
+/// symmetric, has a diagonal other than 1 or is not positive semidefinite is refused.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::gamma::gamma_propagate;
+/// let p = gamma_propagate([2.5_f64], [0.01], None).unwrap();
+/// assert!(p.gradient[0].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`gamma_u`]: the form with one `Measured` argument.
+///
+/// # Errors
+///
+/// `BadStdDev`, `BadCorrelation`, the plain error, or `Unavailable` when the slope is not finite.
+pub fn gamma_propagate<T: Float>(
+    value: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    unary_propagate(value, std_dev, correlation, gamma::<T>, &GAMMA_RULE)
+}
+
+const LN_GAMMA_RULE: Rule = Rule {
+    plain64: ln_gamma::<f64>,
+    deriv: |x, _y| crate::polygamma::digamma::<f64>(x).unwrap_or(f64::NAN),
+    range: None,
+    poles: true,
+};
+
+/// [`ln_gamma`] for a measured input: the same value and its standard deviation.
+///
+/// # Usage
+///
+/// Pass one [`Measured`] number. The value has the bits of the plain result. The standard deviation
+/// is `|g| * std_dev` with `g` the exact derivative. A warning `near_limit` names the input when
+/// the value plus or minus 2 standard deviations leaves its range. An output with no finite slope
+/// is an `Unavailable` error with the reason.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::uncertain::Measured;
+/// use ricemath_special::gamma::{ln_gamma, ln_gamma_u};
+/// let x = Measured::new(2.5_f64, 0.01).unwrap();
+/// let r = ln_gamma_u(x).unwrap();
+/// assert_eq!(r.value.to_bits(), ln_gamma(2.5_f64).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`ln_gamma`]: the plain call.
+/// - [`ln_gamma_propagate`]: arrays, correlation and gradient.
+///
+/// # Errors
+///
+/// The plain error of [`ln_gamma`], or `Unavailable` when the slope is not finite.
+pub fn ln_gamma_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    unary(x, ln_gamma::<T>, &LN_GAMMA_RULE)
+}
+
+/// [`ln_gamma`] with arrays of value and standard deviation, an optional correlation matrix and the
+/// gradient.
+///
+/// # Usage
+///
+/// The gradient holds the full derivative, also for an exact input. A matrix that is not
+/// symmetric, has a diagonal other than 1 or is not positive semidefinite is refused.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::gamma::ln_gamma_propagate;
+/// let p = ln_gamma_propagate([2.5_f64], [0.01], None).unwrap();
+/// assert!(p.gradient[0].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`ln_gamma_u`]: the form with one `Measured` argument.
+///
+/// # Errors
+///
+/// `BadStdDev`, `BadCorrelation`, the plain error, or `Unavailable` when the slope is not finite.
+pub fn ln_gamma_propagate<T: Float>(
+    value: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    unary_propagate(value, std_dev, correlation, ln_gamma::<T>, &LN_GAMMA_RULE)
 }
 
 #[cfg(test)]

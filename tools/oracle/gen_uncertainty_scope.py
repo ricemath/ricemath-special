@@ -378,7 +378,10 @@ def main() -> None:
             (path.stem, name)
             for name in re.findall(r"^pub fn (\w+)", path.read_text(encoding="utf-8"), re.MULTILINE)
         ]
-    if {name for _, name in public} != DOMAINS.keys() or DOMAINS.keys() != SEAMS.keys():
+    plain_names = {
+        name.removesuffix("_propagate").removesuffix("_u") for _, name in public
+    }
+    if plain_names != DOMAINS.keys() or DOMAINS.keys() != SEAMS.keys():
         message = "Public function set changed: review DOMAINS and SEAMS"
         raise ValueError(message)
     out = [
@@ -399,11 +402,13 @@ def main() -> None:
         decision = "In scope"
         if name == "gamma_sign":
             decision = "Out of scope: exact sign function"
-        out.append(f"| `{module}::{name}` | {decision} | {DOMAINS[name]} | {SEAMS[name]} |")
+        base = name.removesuffix("_propagate").removesuffix("_u")
+        out.append(f"| `{module}::{name}` | {decision} | {DOMAINS[base]} | {SEAMS[base]} |")
     out.extend(helper_rows())
     out += [
         "",
-        "No public array, callback, batch, or SIMD function exists in src/ at this head.",
+        "The `_propagate` forms take one-element arrays of values and standard deviations,",
+        "with an optional one-input correlation matrix. No callback, batch, or SIMD API exists.",
         "Internal helpers are not API entries. VERSION is a constant. Float methods",
         "are listed individually as helpers. C functions mirror the Rust entries;",
         "their f32 variants have the same decision. The three C metadata helpers",
