@@ -139,6 +139,11 @@ def main() -> int:
     (ROOT / "csharp/src/SpecialFunctions.g.cs").write_text(special_file(decls), encoding="utf-8")
     head = (ROOT / "csharp/tools/readme_head.md").read_text(encoding="utf-8")
     tail = (ROOT / "csharp/tools/readme_tail.md").read_text(encoding="utf-8")
+    sys.path.insert(0, str(ROOT / "tools"))
+    import check_pages  # pylint: disable=import-outside-toplevel
+
+    head = head.replace("{{LANGUAGES}}", check_pages.LANGUAGES)
+    tail = tail.replace("{{FOOTER}}", check_pages.FOOTER)
     (ROOT / "csharp/README.md").write_text(head + readme_functions(decls) + "\n" + tail, encoding="utf-8")
     print(f"gen_csharp: {len(decls)} C functions")
     return 0
