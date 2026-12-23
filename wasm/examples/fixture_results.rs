@@ -2,7 +2,7 @@
 use core::error::Error as StdError;
 use ricemath_special::{Error, Float};
 use ricemath_special_capi::{error_code, fault_of};
-use ricemath_special_wasm::{ARGUMENT_NAMES, CallError, FUNCTION_NAMES, call};
+use ricemath_special_wasm::{call, CallError, ARGUMENT_NAMES, FUNCTION_NAMES};
 use std::io::{self, Write};
 
 type Failure = Box<dyn StdError>;
@@ -253,7 +253,10 @@ fn extra(out: &mut impl Write, data: &str, bound_only: bool) -> Result<(), Failu
             continue;
         }
         // tests/uncertain_u.rs replays uncertain_reference.tsv (derivative rows, not core calls).
-        if path.file_name().is_some_and(|n| n == "uncertain_reference.tsv") {
+        if path
+            .file_name()
+            .is_some_and(|n| n == "uncertain_reference.tsv")
+        {
             continue;
         }
         let text = std::fs::read_to_string(&path)?;
