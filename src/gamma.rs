@@ -313,6 +313,7 @@ pub fn gamma_sign<T: Float>(x: T) -> Result<T, Error> {
 // Uncertain forms: `_u` takes a `Measured` number; `_propagate` takes arrays and gives the gradient.
 
 const GAMMA_RULE: Rule = Rule {
+    plain64: gamma::<f64>,
     deriv: |x, y| match crate::polygamma::digamma::<f64>(x) {
         Ok(d) => y * d,
         Err(_) => f64::NAN,
@@ -385,6 +386,7 @@ pub fn gamma_propagate<T: Float>(
 }
 
 const LN_GAMMA_RULE: Rule = Rule {
+    plain64: ln_gamma::<f64>,
     deriv: |x, _y| match crate::polygamma::digamma::<f64>(x) {
         Ok(d) => d,
         Err(_) => f64::NAN,

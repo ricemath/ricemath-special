@@ -382,6 +382,7 @@ pub fn ln_normal_quantile<T: Float>(ln_p: T) -> Result<T, Error> {
 // Uncertain forms: `_u` takes a `Measured` number; `_propagate` takes arrays and gives the gradient.
 
 const ERF_INV_RULE: Rule = Rule {
+    plain64: erf_inv::<f64>,
     deriv: |_x, y| (y * y).exp() / core::f64::consts::FRAC_2_SQRT_PI,
     range: Some(("p", -1.0, 1.0)),
     poles: false,
@@ -451,6 +452,7 @@ pub fn erf_inv_propagate<T: Float>(
 }
 
 const ERFC_INV_RULE: Rule = Rule {
+    plain64: erfc_inv::<f64>,
     deriv: |_x, y| -(y * y).exp() / core::f64::consts::FRAC_2_SQRT_PI,
     range: Some(("q", 0.0, 2.0)),
     poles: false,
@@ -520,6 +522,7 @@ pub fn erfc_inv_propagate<T: Float>(
 }
 
 const NORMAL_QUANTILE_RULE: Rule = Rule {
+    plain64: normal_quantile::<f64>,
     deriv: |_x, y| (2.0 * core::f64::consts::PI).sqrt() * (y * y / 2.0).exp(),
     range: Some(("p", 0.0, 1.0)),
     poles: false,
@@ -595,6 +598,7 @@ pub fn normal_quantile_propagate<T: Float>(
 }
 
 const NORMAL_QUANTILE_UPPER_RULE: Rule = Rule {
+    plain64: normal_quantile_upper::<f64>,
     deriv: |_x, y| -(2.0 * core::f64::consts::PI).sqrt() * (y * y / 2.0).exp(),
     range: Some(("q", 0.0, 1.0)),
     poles: false,
@@ -670,6 +674,7 @@ pub fn normal_quantile_upper_propagate<T: Float>(
 }
 
 const LN_NORMAL_QUANTILE_RULE: Rule = Rule {
+    plain64: ln_normal_quantile::<f64>,
     deriv: |_x, y| match erfcx::<f64>(-y * core::f64::consts::FRAC_1_SQRT_2) {
         Ok(e) => core::f64::consts::FRAC_PI_2.sqrt() * e,
         Err(_) => f64::NAN,

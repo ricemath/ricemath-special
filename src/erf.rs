@@ -179,6 +179,7 @@ pub fn erfc<T: Float>(x: T) -> Result<T, Error> {
 // Uncertain forms: `_u` takes a `Measured` number; `_propagate` takes arrays and gives the gradient.
 
 const ERF_RULE: Rule = Rule {
+    plain64: erf::<f64>,
     deriv: |x, _y| core::f64::consts::FRAC_2_SQRT_PI * (-x * x).exp(),
     range: None,
     poles: false,
@@ -248,6 +249,7 @@ pub fn erf_propagate<T: Float>(
 }
 
 const ERFC_RULE: Rule = Rule {
+    plain64: erfc::<f64>,
     deriv: |x, _y| -core::f64::consts::FRAC_2_SQRT_PI * (-x * x).exp(),
     range: None,
     poles: false,

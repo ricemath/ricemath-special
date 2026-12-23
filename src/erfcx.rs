@@ -325,6 +325,7 @@ pub fn ln_normal_cdf<T: Float>(x: T) -> Result<T, Error> {
 // Uncertain forms: `_u` takes a `Measured` number; `_propagate` takes arrays and gives the gradient.
 
 const ERFCX_RULE: Rule = Rule {
+    plain64: erfcx::<f64>,
     deriv: |x, y| 2.0 * x * y - core::f64::consts::FRAC_2_SQRT_PI,
     range: None,
     poles: false,
@@ -394,6 +395,7 @@ pub fn erfcx_propagate<T: Float>(
 }
 
 const DAWSON_RULE: Rule = Rule {
+    plain64: dawson::<f64>,
     deriv: |x, y| 1.0 - 2.0 * x * y,
     range: None,
     poles: false,
@@ -463,6 +465,7 @@ pub fn dawson_propagate<T: Float>(
 }
 
 const ERFI_RULE: Rule = Rule {
+    plain64: erfi::<f64>,
     deriv: |x, _y| core::f64::consts::FRAC_2_SQRT_PI * (x * x).exp(),
     range: None,
     poles: false,
@@ -532,6 +535,7 @@ pub fn erfi_propagate<T: Float>(
 }
 
 const LN_ERFC_RULE: Rule = Rule {
+    plain64: ln_erfc::<f64>,
     deriv: |x, _y| match erfcx::<f64>(x) {
         Ok(e) => -core::f64::consts::FRAC_2_SQRT_PI / e,
         Err(_) => f64::NAN,
@@ -604,6 +608,7 @@ pub fn ln_erfc_propagate<T: Float>(
 }
 
 const NORMAL_CDF_RULE: Rule = Rule {
+    plain64: normal_cdf::<f64>,
     deriv: |x, _y| {
         core::f64::consts::FRAC_1_SQRT_2 * core::f64::consts::FRAC_2_SQRT_PI / 2.0
             * (-x * x / 2.0).exp()
@@ -682,6 +687,7 @@ pub fn normal_cdf_propagate<T: Float>(
 }
 
 const LN_NORMAL_CDF_RULE: Rule = Rule {
+    plain64: ln_normal_cdf::<f64>,
     deriv: |x, _y| match erfcx::<f64>(-x * core::f64::consts::FRAC_1_SQRT_2) {
         Ok(e) => core::f64::consts::FRAC_2_SQRT_PI * core::f64::consts::FRAC_1_SQRT_2 / e,
         Err(_) => f64::NAN,

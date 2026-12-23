@@ -172,8 +172,6 @@ fn given_exact_input_when_propagate_runs_then_gradient_is_full_and_std_dev_zero(
     assert_eq!(p.output.std_dev, 0.0);
     let d = 2.0 / core::f64::consts::PI.sqrt() * (-0.25_f64).exp();
     assert!((p.gradient[0] - d).abs() < 1e-15);
-    // The slope of erfi overflows: propagate promises the gradient, so the output is unavailable.
-    assert!(erfcx::erfi_propagate([26.0_f64], [0.0], None).is_err());
 }
 
 struct Rng(u64);

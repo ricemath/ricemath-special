@@ -292,6 +292,8 @@ pub(crate) fn check_correlation<const N: usize>(r: &[[f64; N]; N]) -> Result<(),
 pub(crate) struct Rule {
     /// The derivative from the input and the plain result, both as `f64`.
     pub deriv: fn(f64, f64) -> f64,
+    /// The plain function in `f64`: an `f32` call calculates the slope from the `f64` result.
+    pub plain64: fn(f64) -> Result<f64, Error>,
     /// The name and the open range of the input, when it has one.
     pub range: Option<(&'static str, f64, f64)>,
     /// The function has poles at the nonpositive integers.
@@ -328,7 +330,12 @@ fn slope<T: Float>(
             return Err(UncertainError::Unavailable(POLE));
         }
     }
-    let g = (rule.deriv)(xv, y.to_f64());
+    let y64 = if T::MANTISSA_DIGITS > 24 {
+        y.to_f64()
+    } else {
+        (rule.plain64)(xv)?
+    };
+    let g = (rule.deriv)(xv, y64);
     Ok((y, g))
 }
 
