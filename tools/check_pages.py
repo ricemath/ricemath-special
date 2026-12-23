@@ -17,7 +17,7 @@ _LANGS = [
     ("Kotlin (under construction)", UNDER + "kotlin"),
     ("Fortran (under construction)", UNDER + "fortran"),
     ("MATLAB and Octave", BASE + "docs/matlab.md"),
-    ("C# and .NET (under construction)", UNDER + "csharp"),
+    ("C# and .NET", BASE + "csharp/README.md"),
     ("Excel", BASE + "docs/excel.md"), ("PHP (under construction)", UNDER + "php"),
     ("Swift (under construction)", UNDER + "swift"),
     ("Visual Basic (under construction)", UNDER + "vb"),
@@ -134,7 +134,7 @@ def run(root: Path) -> list[str]:
     ref = sections(ftext)
     pages = [
         "java/README.md", "README.md", "python/README.md", "wasm/js/README.md",
-        "go/README.md", "r/README.md",
+        "go/README.md", "r/README.md", "csharp/README.md",
     ]
     for pattern in ("docs/*.md", "docs/pages/*.md"):
         pages += sorted(str(p.relative_to(root)) for p in root.glob(pattern))

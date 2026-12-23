@@ -336,6 +336,31 @@ awk '/^```text$/ {f=1; next} f && /^```$/ {exit} f {print}' java/README.md > tar
 java --enable-native-access=ALL-UNNAMED -Dricemath.special.lib="$PWD/target/release/libricemath_special_capi.so" -cp target/java/classes Example > target/java/example.actual
 diff -u target/java/example.expected target/java/example.actual
 
+# The .NET SDK is required at the C# binding step. The gate installs nothing and uses no package source.
+require_tool dotnet
+export DOTNET_NOLOGO=1 DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
+step "C#: restore without a package source, build with warnings as errors (output under target/csharp)"
+mkdir -p target/csharp
+awk '/^```csharp$/ {f=1; next} f && /^```$/ {exit} f {print}' csharp/README.md > target/csharp/Program.cs
+for project in csharp/src/RiceMath.Special.csproj csharp/tests/RiceMath.Special.Tests.csproj csharp/example/Example.csproj; do
+  dotnet restore "$project" --nologo -v q
+  dotnet build "$project" -c Release --no-restore --nologo -v q
+done
+step "C#: dotnet format finds no change"
+for project in csharp/src/RiceMath.Special.csproj csharp/tests/RiceMath.Special.Tests.csproj csharp/example/Example.csproj; do
+  dotnet format "$project" --verify-no-changes --no-restore
+done
+step "C#: header coverage, fixture replay, errors, loader message and four threads"
+RICEMATH_SPECIAL_LIB="$PWD/target/release/libricemath_special_capi.so" \
+  dotnet target/csharp/RiceMath.Special.Tests/bin/Release/net10.0/RiceMath.Special.Tests.dll
+step "C#: complete user-page example, exact output"
+awk '/^```text$/ {f=1; next} f && /^```$/ {exit} f {print}' csharp/README.md > target/csharp/example.expected
+RICEMATH_SPECIAL_LIB="$PWD/target/release/libricemath_special_capi.so" \
+  dotnet target/csharp/Example/bin/Release/net10.0/Example.dll > target/csharp/example.actual
+diff -u target/csharp/example.expected target/csharp/example.actual
+step "C#: no build output is tracked"
+if git ls-files csharp | grep -E '(^|/)(obj|bin)/' ; then fail "a file of an obj or bin folder is tracked"; fi
+
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build (f64 and f32)"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-special-wasm
 mkdir -p target/wasm

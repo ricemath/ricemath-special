@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>Example</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The gate extracts the example of csharp/README.md to this file. -->
+    <Compile Include="../../target/csharp/Program.cs" />
+    <ProjectReference Include="../src/RiceMath.Special.csproj" />
+  </ItemGroup>
+</Project>

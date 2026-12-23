@@ -1,0 +1,738 @@
+# ricemath-special for C# and .NET
+
+**Languages:** [Rust](https://github.com/ricemath/ricemath-special/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-special/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-special/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-special/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-special/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-special/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-special/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-special/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-special/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-special/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-special/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-special/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#vb)
+
+This library calculates real special functions for science, engineering and statistics.
+It includes gamma and beta functions, error functions, probability tails and their inverses.
+Each function has a `double` form and a `float` overload. The float form calculates in float precision.
+It needs .NET 10 or later. The assembly is `RiceMath.Special` and has no NuGet dependency.
+You can call it from C#, F# and Visual Basic.
+
+## Install
+
+Build the assembly and reference it from your project:
+
+```sh
+dotnet build csharp/src/RiceMath.Special.csproj -c Release
+```
+
+```xml
+<ItemGroup>
+  <Reference Include="RiceMath.Special" HintPath="RiceMath.Special.dll" />
+</ItemGroup>
+```
+
+The assembly calls the C library `ricemath_special_capi` (`libricemath_special_capi.so` on Linux,
+`libricemath_special_capi.dylib` on macOS, `ricemath_special_capi.dll` on Windows).
+The loader looks for the library in this order:
+
+1. The file named by the environment variable `RICEMATH_SPECIAL_LIB`. A bad path is an error.
+2. The library next to the assembly, or in its `runtimes/<rid>/native` folder.
+3. The system library search path.
+
+When none works, the error names `RICEMATH_SPECIAL_LIB` and the expected file name.
+
+## Complete example
+
+Save this as `Program.cs`:
+
+```csharp
+using RiceMath.Special;
+
+Console.WriteLine($"gamma(5) = {SpecialFunctions.Gamma(5.0)}");
+try
+{
+    SpecialFunctions.Beta(2.0, -1.0);
+}
+catch (SpecialException error)
+{
+    Console.WriteLine($"{error.Kind}: {error.Field}");
+}
+```
+
+Output:
+
+```text
+gamma(5) = 24
+InvalidInput: b
+```
+
+## Read an error
+
+A failed calculation throws `SpecialException`. Its `Kind` is `InvalidInput`, `NoValue`, `NoConvergence`,
+`NullPointer`, `Panic` or `UnknownError`.
+Read `Field` for the core argument name and `Reason` for its explanation.
+`ArgumentPosition` is the zero-based position in the C signature, or -1 if absent.
+The exception also has `Code`, `Set`, `Expected`, `Found`, `Index`, `ExpectedValue` and `FoundValue`.
+These copy every field of the C error detail. This library leaves `Set` and the numeric detail fields at zero.
+A successful call returns only the value. The example above catches an invalid second beta argument and goes on.
+
+## F# and Visual Basic
+
+F#:
+
+```fsharp
+open RiceMath.Special
+
+printfn "gamma(5) = %g" (SpecialFunctions.Gamma 5.0)
+```
+
+Visual Basic:
+
+```vb
+Imports RiceMath.Special
+
+Module Program
+    Sub Main()
+        Console.WriteLine("gamma(5) = " & SpecialFunctions.Gamma(5.0).ToString())
+    End Sub
+End Module
+```
+
+## Functions
+
+All inputs and results are dimensionless, except that a normal standard score measures standard deviations.
+Every floating input must be finite. Each call uses its own storage for the error detail.
+Calls can run at the same time on different threads.
+All methods are static methods of `RiceMath.Special.SpecialFunctions`.
+No C functions are excluded. The header has no slice arguments, callbacks or returned result structs,
+so no method needs a span, a delegate or a record struct.
+For `ExpintEn` and `Polygamma`, the order `n` is a C# `uint`.
+The library may reject orders within that range if the mathematical method does not support them.
+
+### Gamma
+
+`double Gamma(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the gamma function. It is the smooth version of the factorial: gamma(5) is 24, which is 4 factorial. Use it when you need a factorial of a number that is not a whole number.
+
+**Inputs:**
+- `x`: a real number, no unit. It must be finite (not NaN and not infinite).
+
+**Result:** The value of gamma at `x`. It is negative for some negative `x`.
+
+**It fails when:** `x` is not finite (invalid input). `x` is 0 or a negative whole number (no value). The result is larger than the biggest number of the type (no value); for `f64` this starts at about `x = 171.62`.
+
+### LnGamma
+
+`double LnGamma(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the natural logarithm of the absolute value of gamma. Use it when gamma itself is too big to store, for example for `x` of 1000.
+
+**Inputs:**
+- `x`: a real number, no unit. It must be finite.
+
+**Result:** The value of ln(|gamma(x)|). Use `gamma_sign` to get the sign.
+
+**It fails when:** `x` is not finite (invalid input). `x` is 0 or a negative whole number (no value).
+
+### GammaSign
+
+`double GammaSign(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Tells you if gamma is positive or negative at a point. Use it with `ln_gamma` when you need the full signed value.
+
+**Inputs:**
+- `x`: a real number, no unit. It must be finite.
+
+**Result:** `1` if gamma(x) is positive, `-1` if it is negative.
+
+**It fails when:** `x` is not finite (invalid input). `x` is 0 or a negative whole number (no value).
+
+### Digamma
+
+`double Digamma(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the rate of change of ln(gamma) at a point. Use it in statistics, for example to fit a gamma or beta distribution.
+
+**Inputs:**
+- `x`: a real number, no unit. It must be finite.
+
+**Result:** The value of digamma at `x`.
+
+**It fails when:** `x` is not finite (invalid input). `x` is 0 or a negative whole number (no value).
+
+### Trigamma
+
+`double Trigamma(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the rate of change of digamma at a point. Use it when you need the variance of an estimate in a gamma or beta model.
+
+**Inputs:**
+- `x`: a real number, no unit. It must be finite.
+
+**Result:** The value of trigamma at `x`. It is positive for `x > 0`.
+
+**It fails when:** `x` is not finite (invalid input). `x` is 0 or a negative whole number (no value).
+
+### Erf
+
+`double Erf(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the error function. It tells you the chance that a normal random value falls within a set distance of its mean, after a scale change. Use it in statistics and in heat flow problems.
+
+**Inputs:**
+- `x`: a real number, no unit. It must be finite.
+
+**Result:** A value from -1 to 1. It is 0 at `x = 0`.
+
+**It fails when:** `x` is not finite (invalid input). The continued fraction does not converge (no convergence); this is rare.
+
+### Erfc
+
+`double Erfc(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives 1 minus the error function. Use it when `x` is large and you need the small tail value with full accuracy. A direct `1 - erf(x)` would lose all digits.
+
+**Inputs:**
+- `x`: a real number, no unit. It must be finite.
+
+**Result:** A value from 0 to 2.
+
+**It fails when:** `x` is not finite (invalid input). The continued fraction does not converge (no convergence); this is rare.
+
+### Erfcx
+
+`double Erfcx(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the complementary error function, multiplied by a growth factor that cancels its fast fall. Use it when `erfc(x)` is too small to store but you still need a number.
+
+**Inputs:**
+- `x`: a real number, no unit. It must be finite.
+
+**Result:** A positive value. It is 1 at `x = 0`.
+
+**It fails when:** `x` is not finite (invalid input). The result is larger than the biggest number of the type, for a very negative `x` (no value). The continued fraction does not converge (no convergence).
+
+### Dawson
+
+`double Dawson(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives Dawson's integral. Use it in plasma physics, in spectral line shapes and in the study of the imaginary error function.
+
+**Inputs:**
+- `x`: a real number, no unit. It must be finite.
+
+**Result:** The value of Dawson's integral. It is odd: the result for `-x` is the negative of the result for `x`.
+
+**It fails when:** `x` is not finite (invalid input).
+
+### ErfInv
+
+`double ErfInv(double p)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Answers this question: which `x` gives `erf(x) = p`? Use it to turn a chance into a distance from the mean.
+
+**Inputs:**
+- `p`: a value of the error function, no unit. It must be finite and from -1 to 1.
+
+**Result:** The `x` with `erf(x) = p`.
+
+**It fails when:** `p` is not finite or is outside -1 to 1 (invalid input). `p` is exactly -1 or 1 (no value, because the answer is infinite). The solver does not stop within 100 steps (no convergence).
+
+### ErfcInv
+
+`double ErfcInv(double q)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Answers this question: which `x` gives `erfc(x) = q`? Use it when `q` is a small tail chance that you know with full accuracy.
+
+**Inputs:**
+- `q`: a value of the complementary error function, no unit. It must be finite and from 0 to 2.
+
+**Result:** The `x` with `erfc(x) = q`.
+
+**It fails when:** `q` is not finite or is outside 0 to 2 (invalid input). `q` is exactly 0 or 2 (no value, because the answer is infinite). The solver does not stop within 100 steps (no convergence).
+
+### Beta
+
+`double Beta(double a, double b)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the beta function. It tells you how two shapes `a` and `b` combine. Use it as the scale factor of the beta distribution.
+
+**Inputs:**
+- `a`: shape, no unit. It must be finite and greater than 0.
+- `b`: shape, no unit. It must be finite and greater than 0.
+
+**Result:** The value of beta(a, b), which is gamma(a) times gamma(b) divided by gamma(a + b).
+
+**It fails when:** `a` or `b` is not finite or not above 0 (invalid input). The result is larger than the biggest number of the type (no value).
+
+### LnBeta
+
+`double LnBeta(double a, double b)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the natural logarithm of the beta function. Use it when beta itself is too big or too small to store.
+
+**Inputs:**
+- `a`: shape, no unit. It must be finite and greater than 0.
+- `b`: shape, no unit. It must be finite and greater than 0.
+
+**Result:** The value of ln(beta(a, b)).
+
+**It fails when:** `a` or `b` is not finite or not above 0 (invalid input). The result is not finite in the type (no value).
+
+### GammaRatio
+
+`double GammaRatio(double a, double b)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives gamma(a) divided by gamma(b) without storing the two big numbers. Use it when `a` and `b` are large and close to each other.
+
+**Inputs:**
+- `a`: no unit. It must be finite and greater than 0.
+- `b`: no unit. It must be finite and greater than 0.
+
+**Result:** The value of gamma(a) / gamma(b).
+
+**It fails when:** `a` or `b` is not finite or not above 0 (invalid input). The result is larger than the biggest number of the type (no value).
+
+### Pochhammer
+
+`double Pochhammer(double x, double n)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the rising product x times (x + 1) times (x + 2) and so on, for `n` factors. Use it in series and in counting formulas. The count `n` does not need to be a whole number.
+
+**Inputs:**
+- `x`: start of the product, no unit. It must be finite and greater than 0.
+- `n`: count of factors, no unit. It must be finite and at least 0.
+
+**Result:** The value of gamma(x + n) / gamma(x).
+
+**It fails when:** `x` is not finite or not above 0 (invalid input). `n` is not finite or below 0 (invalid input). The result is larger than the biggest number of the type (no value).
+
+### GammaP
+
+`double GammaP(double a, double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the chance that a gamma-distributed random value is at most `x`. Use it for waiting times and for the chi-squared test.
+
+**Inputs:**
+- `a`: shape, no unit. It must be finite and greater than 0.
+- `x`: upper limit, no unit. It must be finite and at least 0.
+
+**Result:** A value from 0 to 1 (the regularized lower incomplete gamma function).
+
+**It fails when:** `a` is not finite or not above 0 (invalid input). `x` is not finite or is negative (invalid input). A series or fraction does not converge (no convergence). The tail is not finite (no value).
+
+### GammaQ
+
+`double GammaQ(double a, double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the chance that a gamma-distributed random value is more than `x`. Use it when you need the small upper tail with full accuracy, for example a p-value.
+
+**Inputs:**
+- `a`: shape, no unit. It must be finite and greater than 0.
+- `x`: lower limit, no unit. It must be finite and at least 0.
+
+**Result:** A value from 0 to 1. It is `1 - gamma_p(a, x)`.
+
+**It fails when:** `a` is not finite or not above 0 (invalid input). `x` is not finite or is negative (invalid input). A series or fraction does not converge (no convergence). The tail is not finite (no value).
+
+### GammaPInv
+
+`double GammaPInv(double a, double p)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Answers this question: which `x` gives `gamma_p(a, x) = p`? Use it to find a limit for a given chance.
+
+**Inputs:**
+- `a`: shape, no unit. It must be finite and greater than 0.
+- `p`: a chance, no unit. It must be finite and from 0 to 1.
+
+**Result:** The `x` with `gamma_p(a, x) = p`. It is 0 when `p` is 0.
+
+**It fails when:** `a` or `p` is not valid (invalid input). `p` is exactly 1 (no value, because the answer is infinite). The solver does not converge (no convergence).
+
+### GammaQInv
+
+`double GammaQInv(double a, double q)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Answers this question: which `x` gives `gamma_q(a, x) = q`? Use it when you know the small upper tail chance, for example a p-value, and need the limit.
+
+**Inputs:**
+- `a`: shape, no unit. It must be finite and greater than 0.
+- `q`: a chance, no unit. It must be finite and from 0 to 1.
+
+**Result:** The `x` with `gamma_q(a, x) = q`. It is 0 when `q` is 1.
+
+**It fails when:** `a` or `q` is not valid (invalid input). `q` is exactly 0 (no value, because the answer is infinite). The solver does not converge (no convergence).
+
+### BetaInc
+
+`double BetaInc(double a, double b, double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the chance that a beta-distributed random value is at most `x`. Use it for rates and fractions, and for the t, F and binomial tests.
+
+**Inputs:**
+- `a`: shape, no unit. It must be finite and greater than 0.
+- `b`: shape, no unit. It must be finite and greater than 0.
+- `x`: upper limit, no unit. It must be finite and from 0 to 1.
+
+**Result:** A value from 0 to 1 (the regularized incomplete beta function). It is 0 at `x = 0` and 1 at `x = 1`.
+
+**It fails when:** `a`, `b` or `x` is not valid (invalid input). The continued fraction does not converge (no convergence). The result is not finite (no value).
+
+### BetaIncInv
+
+`double BetaIncInv(double a, double b, double p)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Answers this question: which `x` gives `beta_inc(a, b, x) = p`? Use it to find a limit for a given chance.
+
+**Inputs:**
+- `a`: shape, no unit. It must be finite and greater than 0.
+- `b`: shape, no unit. It must be finite and greater than 0.
+- `p`: a chance, no unit. It must be finite and from 0 to 1. Do not use percent.
+
+**Result:** The `x` from 0 to 1 with `beta_inc(a, b, x) = p`. It is 0 for `p = 0` and 1 for `p = 1`.
+
+**It fails when:** `a`, `b` or `p` is not valid (invalid input). The solver does not converge (no convergence). A step has no finite value (no value).
+
+### Erfi
+
+`double Erfi(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the imaginary error function as a real value. Use it for integrals of exp(t squared).
+
+**Inputs:** x is any finite real number. All values have no unit.
+
+**Result:** The real integral 2/sqrt(pi) times the integral from 0 to x of exp(t squared).
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### LnErfc
+
+`double LnErfc(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the natural logarithm of the complementary error function. Use it for small tails that would round to zero.
+
+**Inputs:** x is any finite real number. All values have no unit.
+
+**Result:** ln(erfc(x)).
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### NormalCdf
+
+`double NormalCdf(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the chance that a standard normal value is at or below x.
+
+**Inputs:** x is a finite standard score, measured in standard deviations from the mean. All values have no unit.
+
+**Result:** A probability between 0 and 1.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### LnNormalCdf
+
+`double LnNormalCdf(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the natural logarithm of the standard normal lower-tail chance.
+
+**Inputs:** x is a finite standard score, measured in standard deviations from the mean. All values have no unit.
+
+**Result:** ln(P(Z <= x)) for a standard normal Z.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### NormalQuantile
+
+`double NormalQuantile(double p)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the standard normal value at a lower-tail chance.
+
+**Inputs:** p is a finite probability strictly between 0 and 1. All values have no unit.
+
+**Result:** The standard score x with P(Z <= x) = p.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### NormalQuantileUpper
+
+`double NormalQuantileUpper(double q)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the standard normal value at an upper-tail chance.
+
+**Inputs:** q is a finite probability strictly between 0 and 1. All values have no unit.
+
+**Result:** The standard score x with P(Z > x) = q.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### LnNormalQuantile
+
+`double LnNormalQuantile(double ln_p)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the standard normal value from the logarithm of a lower-tail chance.
+
+**Inputs:** ln_p is finite and strictly negative. All values have no unit.
+
+**Result:** The standard score x with ln(P(Z <= x)) = ln_p.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### Binomial
+
+`double Binomial(double n, double k)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the number of ways to choose k objects from n objects.
+
+**Inputs:** n and k are finite real numbers with n > -1, k > -1 and n - k > -1. Whole numbers with 0 <= k <= n give the usual count. All values have no unit.
+
+**Result:** The binomial coefficient n choose k.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### LnBinomial
+
+`double LnBinomial(double n, double k)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the natural logarithm of the number of ways to choose k objects from n objects.
+
+**Inputs:** n and k are finite real numbers with n > -1, k > -1 and n - k > -1. Whole numbers with 0 <= k <= n give the usual count. All values have no unit.
+
+**Result:** ln(n choose k).
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### LnPochhammer
+
+`double LnPochhammer(double x, double n)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the natural logarithm of the rising factorial.
+
+**Inputs:** x is finite and positive; n is finite and nonnegative. All values have no unit.
+
+**Result:** ln(Gamma(x + n) / Gamma(x)).
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### BetaIncC
+
+`double BetaIncC(double a, double b, double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the upper-tail chance of a beta distribution directly. Use it to keep a small tail accurate.
+
+**Inputs:** a and b are finite positive shapes; x is finite and between 0 and 1. All values have no unit.
+
+**Result:** 1 - I_x(a, b), without subtracting the lower tail from 1.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### StudentTCdf
+
+`double StudentTCdf(double df, double t)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the chance that a Student t value is at or below t.
+
+**Inputs:** df is finite and positive, the degrees of freedom; t is any finite standard score. All values have no unit.
+
+**Result:** P(T <= t), a probability between 0 and 1.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### FCdf
+
+`double FCdf(double d1, double d2, double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the chance that an F value is at or below x.
+
+**Inputs:** d1 and d2 are finite positive degrees of freedom; x is finite and nonnegative. All values have no unit.
+
+**Result:** P(F <= x), a probability between 0 and 1.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### FSf
+
+`double FSf(double d1, double d2, double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the chance that an F value is above x. Use it for a small upper tail.
+
+**Inputs:** d1 and d2 are finite positive degrees of freedom; x is finite and nonnegative. All values have no unit.
+
+**Result:** P(F > x), a probability between 0 and 1.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### BinomialCdf
+
+`double BinomialCdf(double k, double n, double p)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the chance of at most k successes in n trials.
+
+**Inputs:** k is a finite whole number; n is a finite nonnegative whole number; p is a finite success probability from 0 to 1. All values have no unit.
+
+**Result:** P(X <= k), including 0 below the support and 1 at or above n.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### ExpintEn
+
+`double ExpintEn(uint n, double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the generalized exponential integral of order n.
+
+**Inputs:** n is an integer from 0 to 4294967295, passed as a C# `uint`; x is finite and nonnegative. All values have no unit.
+
+**Result:** The integral from 1 to infinity of exp(-x t) / t^n. At x = 0 it needs n > 1.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### ExpintE1
+
+`double ExpintE1(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the exponential integral of order 1.
+
+**Inputs:** x is finite and strictly positive. All values have no unit.
+
+**Result:** The integral from x to infinity of exp(-t) / t.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### Polygamma
+
+`double Polygamma(uint n, double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives a derivative of digamma of order n.
+
+**Inputs:** n is an integer from 0 to 64, passed as a C# `uint`; x is finite. Orders 0 and 1 accept negative nonintegers; higher orders need x > 0. All values have no unit.
+
+**Result:** The order n derivative of digamma. Poles and overflow have no value.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### HurwitzZeta
+
+`double HurwitzZeta(double s, double q)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the sum of inverse powers starting at q.
+
+**Inputs:** s is finite and greater than 1; q is finite and positive. All values have no unit.
+
+**Result:** The sum of (q + k)^(-s) for whole k from 0 to infinity.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### Zeta
+
+`double Zeta(double s)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the Riemann zeta function and its real continuation.
+
+**Inputs:** s is finite and different from 1. All values have no unit.
+
+**Result:** The sum of k^(-s) from k = 1 to infinity when s > 1, and its real continuation elsewhere.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### Zetac
+
+`double Zetac(double s)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives zeta minus 1 while retaining small positive tails.
+
+**Inputs:** s is finite and different from 1. All values have no unit.
+
+**Result:** zeta(s) - 1.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### Dilog
+
+`double Dilog(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the real dilogarithm.
+
+**Inputs:** x is finite and no greater than 1. All values have no unit.
+
+**Result:** Li_2(x), the integral from 0 to x of -ln(1 - t) / t.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### DirichletEta
+
+`double DirichletEta(double s)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the alternating power sum and its real continuation.
+
+**Inputs:** s is any finite real number. All values have no unit.
+
+**Result:** (1 - 2^(1-s)) times zeta(s), with ln(2) at s = 1.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### StruveH0
+
+`double StruveH0(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the Struve function of order 0.
+
+**Inputs:** x is any finite real number. All values have no unit.
+
+**Result:** H0(x), an odd function.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### StruveH1
+
+`double StruveH1(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the Struve function of order 1.
+
+**Inputs:** x is any finite real number. All values have no unit.
+
+**Result:** H1(x), an even function.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### StruveL0
+
+`double StruveL0(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the modified Struve function of order 0.
+
+**Inputs:** x is any finite real number. All values have no unit.
+
+**Result:** L0(x), an odd function that grows exponentially.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### StruveL1
+
+`double StruveL1(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the modified Struve function of order 1.
+
+**Inputs:** x is any finite real number. All values have no unit.
+
+**Result:** L1(x), an even function that grows exponentially.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### Version
+
+`string Version()` gives the version of the loaded C library. It has no input or unit.
+
+### ErrorKind
+
+`SpecialErrorKind ErrorKind(int code)` decodes a C error code. It returns `Ok` for success.
+The input is an encoded C code, with no unit. Calculation methods throw an exception instead of returning a code.
+
+### ErrorKindName
+
+`string ErrorKindName(int code)` gives the C name, such as `invalid_input`, for an encoded C code.
+The input and output have no unit.
+
+## Release notes
+
+The C# binding provides the C library's real functions in float and double precision.
+It requires .NET 10 and uses source-generated P/Invoke.
+
+Source and issues: https://github.com/ricemath/ricemath-special/tree/main/csharp
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-special/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-special/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
