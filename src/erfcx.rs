@@ -121,6 +121,8 @@ fn dawson_asymptotic<T: Float>(x: T) -> T {
 }
 
 /// The scaled complementary error function `erfcx(x) = exp(x^2) erfc(x)`.
+/// It gives the complementary error function times a growth factor that cancels its fast fall: use
+/// it when `erfc(x)` is too small to store.
 ///
 /// # Usage
 ///
@@ -149,6 +151,13 @@ fn dawson_asymptotic<T: Float>(x: T) -> T {
 /// assert!((tail - 1.0).abs() < 1e-8);
 /// ```
 ///
+/// # How it fits
+///
+/// It extends the range of [`erfc`](crate::erf::erfc). [`erfc_inv`](crate::erf_inv::erfc_inv) calls
+/// it inside its solver, and [`ln_erfc`] gives the logarithm.
+/// [`dawson`] is a relative. See the [error
+/// function](https://en.wikipedia.org/wiki/Error_function).
+///
 /// # See also
 ///
 /// - [`erfc`](crate::erfc()): unscaled complementary tail.
@@ -167,6 +176,7 @@ pub fn erfcx<T: Float>(x: T) -> Result<T, Error> {
 }
 
 /// The Dawson function `F(x) = exp(-x^2) * integral from 0 to x of exp(t^2) dt`.
+/// It gives Dawson's integral: use it in plasma physics and in spectral line shapes.
 ///
 /// # Usage
 ///
@@ -190,6 +200,11 @@ pub fn erfcx<T: Float>(x: T) -> Result<T, Error> {
 /// assert!((tail - 1.0).abs() < 1e-7);
 /// ```
 ///
+/// # How it fits
+///
+/// It is a relative of [`erfcx`], and [`erfi`] is built
+/// from it. See the [Dawson function](https://en.wikipedia.org/wiki/Dawson_function).
+///
 /// # See also
 ///
 /// - [`erf`](crate::erf()): integral with a negative squared exponent.
@@ -212,6 +227,13 @@ pub fn dawson<T: Float>(x: T) -> Result<T, Error> {
 /// ```
 /// assert_eq!(ricemath_special::erfcx::erfi(0.0_f64).unwrap(), 0.0);
 /// ```
+///
+/// # How it fits
+///
+/// It is built from [`dawson`]. [`erf`](crate::erf::erf) is the real
+/// counterpart. See the [error
+/// function](https://en.wikipedia.org/wiki/Error_function).
+///
 /// # See also
 /// [`dawson`], [`crate::erf::erf`].
 pub fn erfi<T: Float>(x: T) -> Result<T, Error> {
@@ -230,6 +252,12 @@ pub fn erfi<T: Float>(x: T) -> Result<T, Error> {
 /// ```
 /// assert!(ricemath_special::erfcx::ln_erfc(40.0_f64).unwrap().is_finite());
 /// ```
+///
+/// # How it fits
+///
+/// It is the logarithm of [`erfc`](crate::erf::erfc) without tail underflow. It uses
+/// [`erfcx`] for `x` of 0.5 or more.
+///
 /// # See also
 /// [`erfcx`], [`crate::erf::erfc`].
 pub fn ln_erfc<T: Float>(x: T) -> Result<T, Error> {
@@ -253,6 +281,14 @@ pub fn ln_erfc<T: Float>(x: T) -> Result<T, Error> {
 /// ```
 /// assert_eq!(ricemath_special::erfcx::normal_cdf(0.0_f64).unwrap(), 0.5);
 /// ```
+///
+/// # How it fits
+///
+/// It is [`erfc`](crate::erf::erfc) rescaled to the standard normal curve.
+/// [`ln_normal_cdf`] gives the logarithm.
+/// [`normal_quantile`](crate::erf_inv::normal_quantile) is its inverse. See the [normal
+/// distribution](https://en.wikipedia.org/wiki/Normal_distribution).
+///
 /// # See also
 /// [`ln_normal_cdf`], [`crate::erf::erfc`].
 pub fn normal_cdf<T: Float>(x: T) -> Result<T, Error> {
@@ -269,6 +305,14 @@ pub fn normal_cdf<T: Float>(x: T) -> Result<T, Error> {
 /// ```
 /// assert!(ricemath_special::erfcx::ln_normal_cdf(-40.0_f64).unwrap() < -800.0);
 /// ```
+///
+/// # How it fits
+///
+/// It is the logarithm of [`normal_cdf`] and it uses
+/// [`ln_erfc`]. [`ln_normal_quantile`](crate::erf_inv::ln_normal_quantile)
+/// is its inverse. See the [normal
+/// distribution](https://en.wikipedia.org/wiki/Normal_distribution).
+///
 /// # See also
 /// [`normal_cdf`], [`ln_erfc`].
 pub fn ln_normal_cdf<T: Float>(x: T) -> Result<T, Error> {

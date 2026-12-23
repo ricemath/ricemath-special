@@ -155,6 +155,7 @@ fn solve_erfc<T: Float>(q: T) -> Result<T, Error> {
 }
 
 /// The inverse error function `erf_inv(p)`, the `x` with `erf(x) = p`.
+/// It answers: which `x` gives `erf(x) = p`? Use it to turn a chance into a distance from the mean.
 ///
 /// # Usage
 ///
@@ -181,6 +182,13 @@ fn solve_erfc<T: Float>(q: T) -> Result<T, Error> {
 /// assert!((back - p).abs() <= 64.0 * f64::EPSILON);
 /// ```
 ///
+/// # How it fits
+///
+/// It is the inverse of [`erf`]. For a tail chance known with full accuracy, call
+/// [`erfc_inv`]. [`normal_quantile`]
+/// works with the normal curve directly. The solver is [Newton's
+/// method](https://en.wikipedia.org/wiki/Newton%27s_method) in a bracket.
+///
 /// # See also
 ///
 /// - [`erf`]: forward error function.
@@ -204,6 +212,8 @@ pub fn erf_inv<T: Float>(p: T) -> Result<T, Error> {
 }
 
 /// The inverse complementary error function `erfc_inv(q)`, the `x` with `erfc(x) = q`.
+/// It answers: which `x` gives `erfc(x) = q`? Use it when `q` is a small tail chance known with
+/// full accuracy.
 ///
 /// # Usage
 ///
@@ -231,6 +241,13 @@ pub fn erf_inv<T: Float>(p: T) -> Result<T, Error> {
 /// let back = ricemath_special::erfc(x).unwrap();
 /// assert!((back - q).abs() <= 64.0 * f64::EPSILON);
 /// ```
+///
+/// # How it fits
+///
+/// It is the inverse of [`erfc`](crate::erf::erfc). [`erf_inv`] calls it
+/// for `p` near 1. [`normal_quantile_upper`] works with the
+/// normal curve directly. The solver is [Newton's
+/// method](https://en.wikipedia.org/wiki/Newton%27s_method) in a bracket.
 ///
 /// # See also
 ///
@@ -264,6 +281,13 @@ pub fn erfc_inv<T: Float>(q: T) -> Result<T, Error> {
 /// ```
 /// assert_eq!(ricemath_special::erf_inv::normal_quantile(0.5_f64).unwrap(), 0.0);
 /// ```
+///
+/// # How it fits
+///
+/// It is the inverse of [`normal_cdf`](crate::erfcx::normal_cdf) and it uses
+/// [`erf_inv`] and [`erfc_inv`]. See the
+/// [quantile function](https://en.wikipedia.org/wiki/Quantile_function).
+///
 /// # See also
 /// [`ln_normal_quantile`], [`crate::erfcx::normal_cdf`].
 pub fn normal_quantile<T: Float>(p: T) -> Result<T, Error> {
@@ -288,6 +312,13 @@ pub fn normal_quantile<T: Float>(p: T) -> Result<T, Error> {
 /// ```
 /// assert!(ricemath_special::erf_inv::normal_quantile_upper(0.1_f64).unwrap() > 0.0);
 /// ```
+///
+/// # How it fits
+///
+/// Use it with a small upper tail. For a lower tail call
+/// [`normal_quantile`]. It is the inverse of the upper tail of
+/// [`normal_cdf`](crate::erfcx::normal_cdf).
+///
 /// # See also
 /// [`normal_quantile`], [`ln_normal_quantile`].
 pub fn normal_quantile_upper<T: Float>(q: T) -> Result<T, Error> {
@@ -305,6 +336,12 @@ pub fn normal_quantile_upper<T: Float>(q: T) -> Result<T, Error> {
 /// ```
 /// assert!(ricemath_special::erf_inv::ln_normal_quantile(-1000.0_f64).unwrap() < -40.0);
 /// ```
+///
+/// # How it fits
+///
+/// It is the inverse of [`ln_normal_cdf`]. Use it when the chance is
+/// too small to store and you hold its logarithm.
+///
 /// # See also
 /// [`normal_quantile`], [`ln_normal_cdf`].
 pub fn ln_normal_quantile<T: Float>(ln_p: T) -> Result<T, Error> {

@@ -193,6 +193,7 @@ fn inverse<T: Float>(a: T, probability: T, lower: bool) -> Result<T, Error> {
 }
 
 /// The inverse in `x` of `P(a, x)`: `P(a, gamma_p_inv(a, p)) = p`.
+/// It answers: which `x` gives `gamma_p(a, x) = p`? Use it to find a limit for a given chance.
 ///
 /// # Usage
 ///
@@ -216,6 +217,12 @@ fn inverse<T: Float>(a: T, probability: T, lower: bool) -> Result<T, Error> {
 /// assert!((gamma_p_inv(1.0_f64, 0.5).unwrap() - libm::log(2.0)).abs() < 1e-14);
 /// ```
 ///
+/// # How it fits
+///
+/// It is the inverse of [`gamma_p`](crate::incomplete_gamma::gamma_p). Use
+/// [`gamma_q_inv`] when you know the upper tail. The solver is
+/// [Newton's method](https://en.wikipedia.org/wiki/Newton%27s_method) in a bracket.
+///
 /// # See also
 ///
 /// - [`gamma_p`](crate::gamma_p()): forward lower-tail probability.
@@ -225,6 +232,8 @@ pub fn gamma_p_inv<T: Float>(a: T, p: T) -> Result<T, Error> {
 }
 
 /// The inverse in `x` of `Q(a, x)`: `Q(a, gamma_q_inv(a, q)) = q`.
+/// It answers: which `x` gives `gamma_q(a, x) = q`? Use it when you know a small upper tail, for
+/// example a p-value, and need the limit.
 ///
 /// # Usage
 ///
@@ -247,6 +256,12 @@ pub fn gamma_p_inv<T: Float>(a: T, p: T) -> Result<T, Error> {
 /// assert_eq!(gamma_q_inv(2.0_f32, 1.0).unwrap(), 0.0);
 /// assert!((gamma_q_inv(1.0_f64, 0.5).unwrap() - libm::log(2.0)).abs() < 1e-14);
 /// ```
+///
+/// # How it fits
+///
+/// It is the inverse of [`gamma_q`](crate::incomplete_gamma::gamma_q).
+/// [`gamma_p_inv`] takes the lower tail. The solver is [Newton's
+/// method](https://en.wikipedia.org/wiki/Newton%27s_method) in a bracket.
 ///
 /// # See also
 ///

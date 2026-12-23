@@ -46,6 +46,8 @@ use crate::gamma::ln_gamma_core;
 
 /// The regularized incomplete beta function
 /// `I_x(a, b) = integral_0^x t^(a-1) (1-t)^(b-1) dt / B(a, b)`.
+/// It gives the chance that a beta-distributed random value is at most `x`: use it for rates and
+/// fractions, and for t, F and binomial tests.
 ///
 /// # Usage
 ///
@@ -73,6 +75,15 @@ use crate::gamma::ln_gamma_core;
 /// assert!((beta_inc(1.0_f64, 1.0, 0.25).unwrap() - 0.25).abs()
 ///     <= 16.0 * f64::EPSILON * 0.25);
 /// ```
+///
+/// # How it fits
+///
+/// [`beta_inc_c`] gives the upper tail, and
+/// [`beta_inc_inv`](crate::beta_inc_inv::beta_inc_inv) runs it backward.
+/// [`student_t_cdf`],
+/// [`f_cdf`] and
+/// [`binomial_cdf`] build on it. See the [incomplete beta
+/// function](https://en.wikipedia.org/wiki/Beta_function#Incomplete_beta_function).
 ///
 /// # See also
 ///
@@ -110,6 +121,12 @@ pub fn beta_inc<T: Float>(a: T, b: T, x: T) -> Result<T, Error> {
 /// assert!((beta_inc_c(1.0_f64, 3.0, 0.9).unwrap() - 0.001).abs()
 ///     <= 64.0 * f64::EPSILON * 0.001);
 /// ```
+///
+/// # How it fits
+///
+/// It is the upper tail that goes with [`beta_inc`].
+/// [`beta_inc_inv`](crate::beta_inc_inv::beta_inc_inv) inverts the lower tail. See the [incomplete
+/// beta function](https://en.wikipedia.org/wiki/Beta_function#Incomplete_beta_function).
 ///
 /// # See also
 ///
@@ -178,6 +195,13 @@ fn beta_inc_parts<T: Float>(a: T, b: T, x: T) -> Result<(T, bool), Error> {
 /// Invalid inputs are checked in signature order; beta evaluation errors propagate.
 /// # Examples
 /// `ricemath_special::incomplete_beta::student_t_cdf(2.0, 0.0)` returns `Ok(0.5)`.
+///
+/// # How it fits
+///
+/// It is built on [`beta_inc`] and
+/// [`beta_inc_c`]. See the [Student's
+/// t-distribution](https://en.wikipedia.org/wiki/Student%27s_t-distribution).
+///
 /// # See also
 /// [`beta_inc`], [`beta_inc_c`].
 pub fn student_t_cdf<T: Float>(df: T, t: T) -> Result<T, Error> {
@@ -201,6 +225,13 @@ pub fn student_t_cdf<T: Float>(df: T, t: T) -> Result<T, Error> {
 /// Invalid inputs are checked in signature order; beta evaluation errors propagate.
 /// # Examples
 /// `ricemath_special::incomplete_beta::f_cdf(2.0, 3.0, 0.0)` returns `Ok(0.0)`.
+///
+/// # How it fits
+///
+/// It is built on [`beta_inc`] and
+/// [`beta_inc_c`]. [`f_sf`] gives the upper tail. See the
+/// [F-distribution](https://en.wikipedia.org/wiki/F-distribution).
+///
 /// # See also
 /// [`f_sf`].
 pub fn f_cdf<T: Float>(d1: T, d2: T, x: T) -> Result<T, Error> {
@@ -219,6 +250,13 @@ pub fn f_cdf<T: Float>(d1: T, d2: T, x: T) -> Result<T, Error> {
 /// Invalid inputs are checked in signature order; beta evaluation errors propagate.
 /// # Examples
 /// `ricemath_special::incomplete_beta::f_sf(2.0, 3.0, 0.0)` returns `Ok(1.0)`.
+///
+/// # How it fits
+///
+/// It is built on [`beta_inc`] and
+/// [`beta_inc_c`]. [`f_cdf`] gives the lower tail. See the
+/// [F-distribution](https://en.wikipedia.org/wiki/F-distribution).
+///
 /// # See also
 /// [`f_cdf`].
 pub fn f_sf<T: Float>(d1: T, d2: T, x: T) -> Result<T, Error> {
@@ -256,6 +294,12 @@ fn f_coordinate<T: Float>(d1: T, d2: T, x: T) -> Result<(T, T, T, bool), Error> 
 /// Invalid inputs are checked in signature order; beta evaluation errors propagate.
 /// # Examples
 /// `ricemath_special::incomplete_beta::binomial_cdf(10.0, 10.0, 0.5)` returns `Ok(1.0)`.
+///
+/// # How it fits
+///
+/// It is built on [`beta_inc_c`]. See the [binomial
+/// distribution](https://en.wikipedia.org/wiki/Binomial_distribution).
+///
 /// # See also
 /// [`beta_inc_c`].
 pub fn binomial_cdf<T: Float>(k: T, n: T, p: T) -> Result<T, Error> {

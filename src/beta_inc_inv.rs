@@ -40,6 +40,7 @@ use crate::gamma::ln_gamma_core;
 use crate::incomplete_beta::beta_inc;
 
 /// The quantile `x` in `[0, 1]` satisfying `I_x(a, b) = p`.
+/// It answers: which `x` gives `beta_inc(a, b, x) = p`? Use it to find a limit for a given chance.
 ///
 /// # Usage
 ///
@@ -67,6 +68,11 @@ use crate::incomplete_beta::beta_inc;
 /// assert!((beta_inc_inv(1.0_f64, 1.0, 0.25).unwrap() - 0.25).abs()
 ///     <= 64.0 * f64::EPSILON * 0.25);
 /// ```
+///
+/// # How it fits
+///
+/// It is the inverse of [`beta_inc`]. The solver is [Newton's
+/// method](https://en.wikipedia.org/wiki/Newton%27s_method) in a bracket.
 ///
 /// # See also
 ///

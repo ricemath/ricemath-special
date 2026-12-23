@@ -44,6 +44,8 @@ use crate::gamma::{cos_pi, is_pole, poly, shift, sin_pi};
 use crate::generated::consts as k;
 
 /// The digamma function `psi(x) = d ln Gamma(x) / dx`.
+/// It is the rate of change of the logarithm of gamma: use it to fit gamma or beta models in
+/// statistics.
 ///
 /// For `x > 0`, `psi(x + 1) = psi(x) + 1 / x`, and for `z >= 10`
 /// `psi(z) = ln z - 1 / (2 z) - sum B_2k / (2 k z^(2 k))`. For `x < 0`,
@@ -76,6 +78,13 @@ use crate::generated::consts as k;
 /// assert!(digamma(0.0_f64).is_err());
 /// ```
 ///
+/// # How it fits
+///
+/// [`trigamma`] is the next rate of change.
+/// [`polygamma`] gives higher orders. Both use the recurrence of
+/// [`gamma`](crate::gamma::gamma). See the [digamma
+/// function](https://en.wikipedia.org/wiki/Digamma_function).
+///
 /// # See also
 ///
 /// - [`trigamma`]: the derivative of digamma.
@@ -107,6 +116,8 @@ fn digamma_core<T: Float>(x: T) -> T {
 }
 
 /// The trigamma function `psi'(x)`, the derivative of [`digamma`].
+/// It is the rate of change of digamma: use it for the variance of an estimate in a gamma or beta
+/// model.
 ///
 /// For `x > 0`, `psi'(x + 1) = psi'(x) - 1 / x^2`, and for `z >= 10`
 /// `psi'(z) = 1 / z + 1 / (2 z^2) + sum B_2k / z^(2 k + 1)`. For `x < 0`,
@@ -138,6 +149,12 @@ fn digamma_core<T: Float>(x: T) -> T {
 /// assert!((v - pi2_6).abs() <= 16.0 * f64::EPSILON * pi2_6);
 /// assert!(trigamma(-1.0_f64).is_err());
 /// ```
+///
+/// # How it fits
+///
+/// Call it with [`digamma`]. [`polygamma`]
+/// covers higher orders. See the [trigamma
+/// function](https://en.wikipedia.org/wiki/Trigamma_function).
 ///
 /// # See also
 ///
@@ -198,6 +215,12 @@ fn trigamma_core<T: Float>(x: T) -> T {
 /// let p = ricemath_special::polygamma::polygamma(2, 1.0_f64).unwrap();
 /// assert!((p + 2.404_113_806_319_188_5).abs() < 1e-14);
 /// ```
+///
+/// # How it fits
+///
+/// Orders 0 and 1 are [`digamma`] and
+/// [`trigamma`]. [`hurwitz_zeta`] is a
+/// related sum. See the [polygamma function](https://en.wikipedia.org/wiki/Polygamma_function).
 ///
 /// # See also
 ///
@@ -269,6 +292,13 @@ fn factorial_power<T: Float>(n: u32, u: T) -> T {
 /// let z = ricemath_special::polygamma::hurwitz_zeta(2.0_f64, 1.0).unwrap();
 /// assert!((z - core::f64::consts::PI.powi(2) / 6.0).abs() < 1e-14);
 /// ```
+///
+/// # How it fits
+///
+/// [`zeta`] is the case `q = 1`. [`zetac`] and
+/// [`polygamma`] are related. See the [Hurwitz zeta
+/// function](https://en.wikipedia.org/wiki/Hurwitz_zeta_function).
+///
 /// # See also
 /// [`zeta`], [`zetac`] and [`polygamma`].
 pub fn hurwitz_zeta<T: Float>(s: T, q: T) -> Result<T, Error> {
@@ -322,6 +352,14 @@ fn zeta_sum<T: Float>(s: T, q: T, pole_distance: T) -> T {
 /// ```
 /// assert_eq!(ricemath_special::polygamma::zeta(-2.0_f64).unwrap(), 0.0);
 /// ```
+///
+/// # How it fits
+///
+/// [`hurwitz_zeta`] is the general form.
+/// [`zetac`] gives zeta minus 1, and
+/// [`dirichlet_eta`] is an alternating form. See the [Riemann zeta
+/// function](https://en.wikipedia.org/wiki/Riemann_zeta_function).
+///
 /// # See also
 /// [`hurwitz_zeta`] and [`zetac`].
 pub fn zeta<T: Float>(s: T) -> Result<T, Error> {
@@ -360,6 +398,13 @@ pub fn zeta<T: Float>(s: T) -> Result<T, Error> {
 /// ```
 /// assert!(ricemath_special::polygamma::zetac(100.0_f32).unwrap() > 0.0);
 /// ```
+///
+/// # How it fits
+///
+/// It is [`zeta`] minus 1. [`hurwitz_zeta`]
+/// is the general form. See the [Riemann zeta
+/// function](https://en.wikipedia.org/wiki/Riemann_zeta_function).
+///
 /// # See also
 /// [`zeta`] and [`hurwitz_zeta`].
 pub fn zetac<T: Float>(s: T) -> Result<T, Error> {
@@ -382,6 +427,12 @@ pub fn zetac<T: Float>(s: T) -> Result<T, Error> {
 /// ```
 /// assert_eq!(ricemath_special::polygamma::dilog(0.0_f64).unwrap(), 0.0);
 /// ```
+///
+/// # How it fits
+///
+/// [`dirichlet_eta`] and [`zeta`] are
+/// related. See the [dilogarithm](https://en.wikipedia.org/wiki/Spence%27s_function).
+///
 /// # See also
 /// [`dirichlet_eta`] and [`zeta`].
 pub fn dilog<T: Float>(x: T) -> Result<T, Error> {
@@ -434,6 +485,13 @@ pub fn dilog<T: Float>(x: T) -> Result<T, Error> {
 /// ```
 /// assert_eq!(ricemath_special::polygamma::dirichlet_eta(0.0_f64).unwrap(), 0.5);
 /// ```
+///
+/// # How it fits
+///
+/// It is [`zeta`] times a factor. [`zetac`] and
+/// [`dilog`] are related. See the [Dirichlet eta
+/// function](https://en.wikipedia.org/wiki/Dirichlet_eta_function).
+///
 /// # See also
 /// [`zeta`], [`zetac`] and [`dilog`].
 pub fn dirichlet_eta<T: Float>(s: T) -> Result<T, Error> {

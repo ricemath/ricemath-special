@@ -163,6 +163,8 @@ pub(crate) fn ln_gamma_core<T: Float>(x: T) -> T {
 }
 
 /// The gamma function `Gamma(x)`.
+/// It is the smooth version of the factorial: use it when you need a factorial of a number that is
+/// not whole.
 ///
 /// # Usage
 ///
@@ -189,6 +191,15 @@ pub(crate) fn ln_gamma_core<T: Float>(x: T) -> T {
 /// assert!(gamma(-2.0_f64).is_err());
 /// ```
 ///
+/// # How it fits
+///
+/// Call [`ln_gamma`] and [`gamma_sign`] when the
+/// value is too big to store. [`beta`](crate::beta::beta),
+/// [`gamma_ratio`](crate::gamma_ratio::gamma_ratio) and
+/// [`pochhammer`](crate::gamma_ratio::pochhammer) build on it. The method is the [Stirling
+/// series](https://en.wikipedia.org/wiki/Stirling%27s_approximation) with a recurrence for small
+/// `x` and a reflection formula for negative `x`.
+///
 /// # See also
 ///
 /// - [`ln_gamma`]: natural logarithm of the absolute value.
@@ -203,6 +214,7 @@ pub fn gamma<T: Float>(x: T) -> Result<T, Error> {
 }
 
 /// The natural logarithm of the absolute value of the gamma function, `ln |Gamma(x)|`.
+/// It gives the size of gamma as a logarithm: use it when gamma itself is too big to store.
 ///
 /// # Usage
 ///
@@ -228,6 +240,13 @@ pub fn gamma<T: Float>(x: T) -> Result<T, Error> {
 /// assert!((v - 359.134_205_369_575_4).abs() < 1e-12);
 /// ```
 ///
+/// # How it fits
+///
+/// Pair it with [`gamma_sign`] to get the signed value that
+/// [`gamma`] would give. [`ln_beta`](crate::beta::ln_beta) is the same idea
+/// for two shapes. The method is the [Stirling
+/// series](https://en.wikipedia.org/wiki/Stirling%27s_approximation) for large `x`.
+///
 /// # See also
 ///
 /// - [`gamma`]: unlogged signed value.
@@ -242,6 +261,7 @@ pub fn ln_gamma<T: Float>(x: T) -> Result<T, Error> {
 }
 
 /// The sign of the gamma function: `1` or `-1`.
+/// It tells you whether gamma is positive or negative at a point.
 ///
 /// # Usage
 ///
@@ -264,6 +284,12 @@ pub fn ln_gamma<T: Float>(x: T) -> Result<T, Error> {
 /// assert_eq!(gamma_sign(-0.5_f64).unwrap(), -1.0);
 /// assert_eq!(gamma_sign(-1.5_f32).unwrap(), 1.0);
 /// ```
+///
+/// # How it fits
+///
+/// Use it with [`ln_gamma`] to rebuild the signed value without overflow.
+/// [`gamma`] gives the value itself when it fits the type. See [Gamma
+/// function](https://en.wikipedia.org/wiki/Gamma_function) for the sign pattern between the poles.
 ///
 /// # See also
 ///
