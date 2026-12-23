@@ -86,7 +86,7 @@ def measured_lines(source: str) -> list[str]:
         if not match:
             continue
         shape = match[3]
-        for name, kind, suffix in ((match[1], "", ""), (match[2], "", "_f32")):
+        for name, suffix in ((match[1], ""), (match[2], "_f32")):
             mtype, otype = f"rm_measured{suffix}", f"rm_measured_out{suffix}"
             if shape.startswith("u32"):
                 names = re.findall(r"\w+", shape[3:])
