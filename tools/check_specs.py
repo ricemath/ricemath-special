@@ -149,7 +149,7 @@ def check_ownership(
 
 
 def covered(name: str, owner: dict[str, pathlib.Path]) -> bool:
-    """A name is covered when it has a spec, or it is the uncertain form of a plain function that has one."""
+    """Tell whether a name has a spec, or is the uncertain form of a function that has one."""
     if name in owner:
         return True
     for suffix in ("_u_f32", "_propagate", "_u"):

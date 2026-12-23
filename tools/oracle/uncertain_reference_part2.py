@@ -60,16 +60,31 @@ def expint_en(n: mpf, x: mpf) -> mpf:
 # name: (function, points, indexes of the inputs that carry a derivative)
 Spec = tuple[Callable[..., mpf], list[tuple[float, ...]], tuple[int, ...]]
 
-SHAPES = [(2.5, 3.5, 0.3), (2.5, 3.5, 0.8), (0.5, 0.5, 0.2), (10.0, 3.0, 0.7), (1.5, 20.0, 0.1), (30.0, 40.0, 0.4)]
+SHAPES = [
+    (2.5, 3.5, 0.3),
+    (2.5, 3.5, 0.8),
+    (0.5, 0.5, 0.2),
+    (10.0, 3.0, 0.7),
+    (1.5, 20.0, 0.1),
+    (30.0, 40.0, 0.4),
+]
 FPTS = [(4.0, 6.0, 2.0), (3.0, 7.0, 0.5), (10.0, 3.0, 1.7), (2.5, 20.0, 4.0), (8.0, 8.0, 0.6)]
 
 SPECS: dict[str, Spec] = {
     "beta_inc": (beta_inc, SHAPES, (0, 1, 2)),
     "beta_inc_c": (beta_inc_c, SHAPES, (0, 1, 2)),
-    "student_t_cdf": (student_t_cdf, [(5.0, 1.3), (2.5, -0.7), (10.0, 3.0), (1.5, -4.0), (30.0, 0.2)], (0, 1)),
+    "student_t_cdf": (
+        student_t_cdf,
+        [(5.0, 1.3), (2.5, -0.7), (10.0, 3.0), (1.5, -4.0), (30.0, 0.2)],
+        (0, 1),
+    ),
     "f_cdf": (f_cdf, FPTS, (0, 1, 2)),
     "f_sf": (f_sf, FPTS, (0, 1, 2)),
-    "binomial_cdf": (binomial_cdf, [(3.0, 10.0, 0.3), (0.0, 5.0, 0.5), (7.0, 20.0, 0.45), (2.0, 4.0, 0.8)], (2,)),
+    "binomial_cdf": (
+        binomial_cdf,
+        [(3.0, 10.0, 0.3), (0.0, 5.0, 0.5), (7.0, 20.0, 0.45), (2.0, 4.0, 0.8)],
+        (2,),
+    ),
     "beta_inc_inv": (
         beta_inc_inv,
         [(2.5, 3.5, 0.3), (0.5, 0.5, 0.7), (10.0, 3.0, 0.2), (1.5, 20.0, 0.9), (30.0, 40.0, 0.5)],
@@ -95,5 +110,6 @@ def rows() -> list[str]:
                 derivs.append(mp.nstr(mp.diff(f, tuple(args), order), 40))
             x = "|".join(repr(v) for v in pt)
             d = "|".join(derivs)
-            out.extend(f"{form}\t{x}\t{value}\t{d}" for form in (name, name + "_u", name + "_propagate"))
+            forms = (name, name + "_u", name + "_propagate")
+            out.extend(f"{form}\t{x}\t{value}\t{d}" for form in forms)
     return out

@@ -6,6 +6,7 @@ code with the Rust crate. Output: tests/data/uncertain_reference.tsv with the co
 function, x, value, derivative. Run: python3 -I tools/oracle/uncertain_reference.py
 """
 
+import importlib
 import sys
 from collections.abc import Callable
 from pathlib import Path
@@ -15,7 +16,7 @@ from mpmath import mp, mpf
 
 mp.dps = 60
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import uncertain_reference_part2 as part2  # noqa: E402
+part2 = importlib.import_module("uncertain_reference_part2")
 
 SQRT2 = mp.sqrt(2)
 
