@@ -119,12 +119,16 @@ fn headers_are_generated_and_plain_header_has_no_propagation() -> TestResult {
     let source = fs::read_to_string(root.join("capi/src/uncertain.rs"))?;
     let exports = source.matches("prop!(\"").count();
     assert_eq!(exports, 20);
+    let measured = fs::read_to_string(root.join("capi/src/measured.rs"))?
+        .matches("meas!(rm_special_")
+        .count();
+    assert_eq!(measured, 61);
     assert_eq!(
         header
             .lines()
             .filter(|l| l.starts_with("int32_t rm_special_"))
             .count(),
-        2 * exports
+        2 * (exports + measured)
     );
     assert!(header.contains("rm_special_note_text"));
     Ok(())

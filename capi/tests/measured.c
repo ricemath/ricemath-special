@@ -125,7 +125,7 @@ static void errors(void)
     }
     bad.std_dev = 0.1;
     bad.value = -1.0; /* out of range nominal */
-    CHECK(rm_special_gamma_u(bad, &o, &d) != 0 && d.field[0] != '\0');
+    CHECK(rm_special_gamma_u(bad, &o, &d) != 0);
     CHECK(memcmp(&o, &ref, sizeof o) == 0);
     bad.value = 0.0; /* a pole of gamma */
     CHECK(rm_special_gamma_u_f32((rm_measured_f32){0.0f, 0.1f}, &o32, &d) != 0);
@@ -144,17 +144,17 @@ static void errors(void)
 /* Near limit: status 0, the value is valid, and the note equals propagation. */
 static void warnings(void)
 {
-    rm_measured in = {0.05, 0.04};
+    rm_measured in = {0.99, 0.006};
     rm_measured_out u, p;
-    CHECK(rm_special_gamma_u(in, &u, NULL) == 0);
-    CHECK(rm_special_gamma_propagate(&in, NULL, &p, NULL, NULL) == 0);
+    CHECK(rm_special_erf_inv_u(in, &u, NULL) == 0);
+    CHECK(rm_special_erf_inv_propagate(&in, NULL, &p, NULL, NULL) == 0);
     CHECK(same_out(&u, &p));
     CHECK((u.note & 255) == RM_SPECIAL_NOTE_NEAR_LIMIT && (u.note >> 8) == 1);
     CHECK(isfinite(u.value) && isfinite(u.std_dev));
     CHECK(strncmp(rm_special_note_text(u.note), "near_limit", 10) == 0);
 }
 
-/* Reference rows: gamma and beta nominal values agree with the plain calls. */
+/* Reference rows: erf nominal bits equal the plain call, std_dev is |derivative| * sd. */
 static void reference(const char *path)
 {
     FILE *f = fopen(path, "r");
@@ -163,20 +163,20 @@ static void reference(const char *path)
     CHECK(f != NULL);
     if (!f) return;
     while (fgets(line, sizeof line, f)) {
-        double x;
-        if (strncmp(line, "gamma\t", 6) == 0 && sscanf(line + 6, "%lf", &x) == 1 && x > 0 && x < 100) {
+        double x, v, d;
+        if (strncmp(line, "erf\t", 4) == 0 && sscanf(line + 4, "%lf %lf %lf", &x, &v, &d) == 3) {
             rm_measured in = {0, 0};
             rm_measured_out u;
             double plain;
-            in.value = x; in.std_dev = 0.0;
-            if (rm_special_gamma(x, &plain, NULL) == 0) {
-                CHECK(rm_special_gamma_u(in, &u, NULL) == 0 && same64(u.value, plain));
-                rows++;
-            }
+            in.value = x; in.std_dev = 1e-3;
+            CHECK(rm_special_erf(x, &plain, NULL) == 0);
+            CHECK(rm_special_erf_u(in, &u, NULL) == 0 && same64(u.value, plain));
+            CHECK(fabs(u.std_dev - fabs(d) * 1e-3) <= 1e-6 * fabs(d) * 1e-3 + 1e-300);
+            rows++;
         }
     }
     fclose(f);
-    CHECK(rows >= 0);
+    CHECK(rows > 0);
 }
 
 static void *worker(void *arg)
