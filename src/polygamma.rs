@@ -619,6 +619,16 @@ fn d_eta(s: f64) -> f64 {
     }
 }
 
+/// The second derivative of digamma, also for `x < 0` (from the reflection formula).
+fn psi2(x: f64) -> f64 {
+    if x >= 0.0 {
+        return polygamma::<f64>(2, x).unwrap_or(f64::NAN);
+    }
+    let (sn, cs) = (sin_pi(x), cos_pi(x));
+    let pi = core::f64::consts::PI;
+    polygamma::<f64>(2, 1.0 - x).unwrap_or(f64::NAN) - 2.0 * pi * pi * pi * cs / (sn * sn * sn)
+}
+
 /// The order of a whole `f64` value from 0 to 64; 65 when it is none (the plain call refuses it).
 fn order(v: f64) -> u32 {
     (0..=64_u32)
@@ -635,7 +645,7 @@ const DIGAMMA_RULE: Rule = Rule {
 
 const TRIGAMMA_RULE: Rule = Rule {
     plain64: trigamma::<f64>,
-    deriv: |x, _y| polygamma::<f64>(2, x).unwrap_or(f64::NAN),
+    deriv: |x, _y| psi2(x),
     range: None,
     poles: true,
 };
