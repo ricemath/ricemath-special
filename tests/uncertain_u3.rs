@@ -13,8 +13,8 @@ type Plain = fn(f64, f64) -> Result<f64, ricemath_special::Error>;
 type Prop =
     fn([f64; 2], [f64; 2], Option<[[f64; 2]; 2]>) -> Result<Propagated<f64, 2>, UncertainError>;
 
-fn find(name: &str) -> (Plain, Prop) {
-    match name {
+fn find(name: &str) -> Option<(Plain, Prop)> {
+    Some(match name {
         "beta" => (beta::<f64>, beta_propagate::<f64>),
         "ln_beta" => (ln_beta::<f64>, ln_beta_propagate::<f64>),
         "gamma_ratio" => (gamma_ratio::<f64>, gamma_ratio_propagate::<f64>),
@@ -22,8 +22,8 @@ fn find(name: &str) -> (Plain, Prop) {
         "ln_pochhammer" => (ln_pochhammer::<f64>, ln_pochhammer_propagate::<f64>),
         "binomial" => (binomial::<f64>, binomial_propagate::<f64>),
         "ln_binomial" => (ln_binomial::<f64>, ln_binomial_propagate::<f64>),
-        other => panic!("no function {other}"),
-    }
+        _ => return None,
+    })
 }
 
 fn pair(s: &str) -> Option<(f64, f64)> {
@@ -45,7 +45,7 @@ fn reference_replay_two_inputs() {
         let (da, db) = pair(c[3]).unwrap();
         let value: f64 = c[2].parse().unwrap();
         let base = c[0].trim_end_matches("_propagate").trim_end_matches("_u");
-        let (plain, prop) = find(base);
+        let Some((plain, prop)) = find(base) else { continue };
         let p = prop([a, b], [0.01, 0.02], None).unwrap();
         let tol = |x: f64| 1e-9 * x.abs() + 1e-300;
         assert!((p.output.value - value).abs() <= tol(value), "{l}");

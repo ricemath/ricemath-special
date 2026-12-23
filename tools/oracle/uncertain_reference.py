@@ -14,6 +14,8 @@ import mpmath
 from mpmath import mp, mpf
 
 mp.dps = 60
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import uncertain_reference_part2 as part2  # noqa: E402
 
 SQRT2 = mp.sqrt(2)
 
@@ -146,6 +148,7 @@ def main() -> int:
                 f"{form}\t{pa!r}|{pb!r}\t{value}\t{da}|{db}"
                 for form in (name, name + "_u", name + "_propagate")
             )
+    lines.extend(part2.rows())
     out.write_text("\n".join(lines) + "\n")
     sys.stdout.write(f"wrote {out} {len(lines) - 2} rows\n")
     return 0
