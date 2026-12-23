@@ -9,21 +9,25 @@ exact (the order n of polygamma).
 """
 
 from collections.abc import Callable
+from typing import Any
 
 from mpmath import mp, mpf
+from uncertain_reference_part2 import rows_for
+
+Num = Any
 
 
-def gamma_p(a: mpf, x: mpf) -> mpf:
+def gamma_p(a: Num, x: Num) -> Num:
     """Regularized lower incomplete gamma."""
     return mp.gammainc(a, 0, x, regularized=True)
 
 
-def gamma_q(a: mpf, x: mpf) -> mpf:
+def gamma_q(a: Num, x: Num) -> Num:
     """Regularized upper incomplete gamma."""
     return mp.gammainc(a, x, mp.inf, regularized=True)
 
 
-def _root(f: Callable[[mpf], mpf], guess: mpf) -> mpf:
+def _root(f: Callable[[Num], Num], guess: Num) -> Num:
     return mp.findroot(
         f,
         (mpf(10) ** (-30), 10 * guess + 200),
@@ -33,38 +37,38 @@ def _root(f: Callable[[mpf], mpf], guess: mpf) -> mpf:
     )
 
 
-def gamma_p_inv(a: mpf, p: mpf) -> mpf:
+def gamma_p_inv(a: Num, p: Num) -> Num:
     """Solve P(a, x) = p for x."""
     return _root(lambda x: gamma_p(a, x) - p, a)
 
 
-def gamma_q_inv(a: mpf, q: mpf) -> mpf:
+def gamma_q_inv(a: Num, q: Num) -> Num:
     """Solve Q(a, x) = q for x."""
     return _root(lambda x: gamma_q(a, x) - q, a)
 
 
-def polygamma(n: mpf, x: mpf) -> mpf:
+def polygamma(n: Num, x: Num) -> Num:
     """Polygamma function of whole order n."""
     return mp.polygamma(int(n), x)
 
 
-def dilog(x: mpf) -> mpf:
+def dilog(x: Num) -> Num:
     """Real dilogarithm."""
     return mp.polylog(2, x)
 
 
-def struve_h(order: int) -> Callable[[mpf], mpf]:
+def struve_h(order: int) -> Callable[[Num], Num]:
     """Struve H of the given order."""
     return lambda x: mp.struveh(order, x)
 
 
-def struve_l(order: int) -> Callable[[mpf], mpf]:
+def struve_l(order: int) -> Callable[[Num], Num]:
     """Return the modified Struve L function of the given order."""
     return lambda x: mp.struvel(order, x)
 
 
 # name: (function, points, indexes of the inputs that carry a derivative)
-Spec = tuple[Callable[..., mpf], list[tuple[float, ...]], tuple[int, ...]]
+Spec = tuple[Callable[..., Num], list[tuple[float, ...]], tuple[int, ...]]
 
 GAMMA_PTS = [(2.5, 1.5), (0.5, 0.2), (10.0, 14.0), (1.0, 3.0), (30.0, 25.0), (0.3, 6.0)]
 INV_PTS = [(2.5, 0.3), (0.5, 0.7), (10.0, 0.2), (1.5, 0.9), (30.0, 0.5)]
@@ -101,20 +105,4 @@ SPECS: dict[str, Spec] = {
 
 def rows() -> list[str]:
     """Return the tsv rows of part 3."""
-    out = []
-    for name, (f, points, live) in SPECS.items():
-        for pt in points:
-            args = [mpf(repr(v)) for v in pt]
-            value = mp.nstr(f(*args), 40)
-            derivs = []
-            for i in range(len(pt)):
-                if i not in live:
-                    derivs.append("-")
-                    continue
-                order = tuple(1 if j == i else 0 for j in range(len(pt)))
-                derivs.append(mp.nstr(mp.diff(f, tuple(args), order), 40))
-            x = "|".join(repr(v) for v in pt)
-            d = "|".join(derivs)
-            forms = (name, name + "_u", name + "_propagate")
-            out.extend(f"{form}\t{x}\t{value}\t{d}" for form in forms)
-    return out
+    return rows_for(SPECS)
