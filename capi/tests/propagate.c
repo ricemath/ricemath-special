@@ -107,9 +107,9 @@ static int find_unary(const char *name, size_t len)
 static int replay_line(char *line)
 {
     char *name = strtok(line, "\t");
-    char *x = strtok(NULL, "\t");
-    char *value = strtok(NULL, "\t");
-    char *deriv = strtok(NULL, "\t\n");
+    const char *x = strtok(NULL, "\t");
+    const char *value = strtok(NULL, "\t");
+    const char *deriv = strtok(NULL, "\t\n");
     size_t len;
     int k;
     if (!name || name[0] == '#' || !x || !value || !deriv || strchr(x, '|')) {
@@ -148,8 +148,8 @@ static void replay(const char *path)
 static void correlation(void)
 {
     rm_measured in[2] = {{2.5, 0.1}, {3.5, 0.2}};
-    double id[4] = {1, 0, 0, 1};
-    double c[4] = {1, 0.5, 0.5, 1};
+    const double id[4] = {1, 0, 0, 1};
+    const double c[4] = {1, 0.5, 0.5, 1};
     double g0[2];
     double g1[2];
     double g2[2];
@@ -181,7 +181,7 @@ static void errors(void)
     rm_measured_out saved;
     double g[2];
     double gs[2];
-    double bad[4] = {1, 2, 2, 1};
+    const double bad[4] = {1, 2, 2, 1};
     double inf = 1.0 / 0.0;
     double nan = inf - inf;
     rm_special_error_detail d;
@@ -269,7 +269,9 @@ static void threads(void)
 int main(int argc, char **argv)
 {
     layouts();
-    if (argc > 1) replay(argv[1]);
+    if (argc > 1) {
+        replay(argv[1]);
+    }
     correlation();
     errors();
     notes();
