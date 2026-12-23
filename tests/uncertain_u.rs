@@ -1,7 +1,7 @@
 //! Uncertain forms of `erf`, `erfcx`, `erf_inv` and `gamma` (part 1): reference replay, bits, warnings,
 //! unavailable outputs, correlation checks and a fixed-seed Monte Carlo run.
 
-use ricemath_special::uncertain::{Measured, Propagated, UncertainError, WarningKind};
+use ricemath_special::uncertain::{Measured, Propagated, Uncertain, UncertainError, WarningKind};
 use ricemath_special::{erf, erf_inv, erfcx, gamma};
 
 type Prop = fn(f64) -> Result<Propagated<f64, 1>, UncertainError>;
@@ -37,6 +37,29 @@ fn table() -> Vec<(&'static str, Prop, Plain)> {
     ]
 }
 
+fn measured(name: &str, x: f64, std_dev: f64) -> Uncertain<f64> {
+    let input = Measured::new(x, std_dev).unwrap();
+    match name {
+        "erf" => erf::erf_u(input),
+        "erfc" => erf::erfc_u(input),
+        "erfcx" => erfcx::erfcx_u(input),
+        "dawson" => erfcx::dawson_u(input),
+        "erfi" => erfcx::erfi_u(input),
+        "ln_erfc" => erfcx::ln_erfc_u(input),
+        "normal_cdf" => erfcx::normal_cdf_u(input),
+        "ln_normal_cdf" => erfcx::ln_normal_cdf_u(input),
+        "erf_inv" => erf_inv::erf_inv_u(input),
+        "erfc_inv" => erf_inv::erfc_inv_u(input),
+        "normal_quantile" => erf_inv::normal_quantile_u(input),
+        "normal_quantile_upper" => erf_inv::normal_quantile_upper_u(input),
+        "ln_normal_quantile" => erf_inv::ln_normal_quantile_u(input),
+        "gamma" => gamma::gamma_u(input),
+        "ln_gamma" => gamma::ln_gamma_u(input),
+        _ => panic!("unknown uncertain function {name}"),
+    }
+    .unwrap()
+}
+
 fn reference() -> Vec<(String, f64, f64, f64)> {
     let path = concat!(
         env!("CARGO_MANIFEST_DIR"),
@@ -64,8 +87,17 @@ fn given_reference_rows_when_replayed_then_gradient_and_std_dev_agree() {
     let rows = reference();
     assert!(rows.len() >= 80);
     for (name, x, value, d) in rows {
-        let (_, prop, plain) = t.iter().find(|e| e.0 == name).expect(&name);
+        let base = name
+            .strip_suffix("_propagate")
+            .or_else(|| name.strip_suffix("_u"))
+            .unwrap_or(&name);
+        let (_, prop, plain) = t.iter().find(|e| e.0 == base).expect(&name);
         let p = prop(x).unwrap_or_else(|e| panic!("{name}({x}): {e}"));
+        let output = measured(base, x, 0.01);
+        assert_eq!(output, p.output, "{name}({x}) measured and array forms");
+        let exact = measured(base, x, 0.0);
+        assert_eq!(exact.value.to_bits(), plain(x).unwrap().to_bits());
+        assert_eq!(exact.std_dev, 0.0, "{name}({x}) exact input");
         let tol = 1e-9 * d.abs() + 1e-300;
         assert!(
             (p.gradient[0] - d).abs() <= tol,

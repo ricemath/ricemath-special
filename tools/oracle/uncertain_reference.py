@@ -101,7 +101,8 @@ def main() -> int:
         for xf in xs:
             x = mp.mpf(repr(xf))
             value, deriv = mp.nstr(f(x), 40), mp.nstr(mp.diff(f, x), 40)
-            lines.append(f"{name}\t{xf!r}\t{value}\t{deriv}")
+            for form in (name, name + "_u", name + "_propagate"):
+                lines.append(f"{form}\t{xf!r}\t{value}\t{deriv}")
     out.write_text("\n".join(lines) + "\n")
     sys.stdout.write(f"wrote {out} {len(lines) - 2} rows\n")
     return 0
