@@ -91,6 +91,31 @@ FUNCTIONS = {
 }
 
 
+def ln_of(f):
+    """The natural logarithm of a two-input function."""
+    return lambda a, b: mp.log(f(a, b))
+
+
+def gamma_ratio(a: mpf, b: mpf) -> mpf:
+    """Evaluate gamma_ratio at 60 digits."""
+    return mp.gamma(a) / mp.gamma(b)
+
+
+PAIRS_AB = [(2.5, 3.5), (0.5, 0.5), (10.0, 3.0), (1.5, 20.0), (30.0, 40.0)]
+PAIRS_XN = [(2.5, 1.5), (0.5, 0.0), (10.0, 3.0), (1.5, 0.25), (7.0, 12.5)]
+PAIRS_NK = [(7.5, 2.5), (5.0, 2.0), (10.5, 0.5), (4.25, 3.0), (20.0, 7.5)]
+
+TWO_INPUT = {
+    "beta": (mp.beta, PAIRS_AB),
+    "ln_beta": (ln_of(mp.beta), PAIRS_AB),
+    "gamma_ratio": (gamma_ratio, PAIRS_AB),
+    "pochhammer": (mp.rf, PAIRS_XN),
+    "ln_pochhammer": (ln_of(mp.rf), PAIRS_XN),
+    "binomial": (mp.binomial, PAIRS_NK),
+    "ln_binomial": (ln_of(mp.binomial), PAIRS_NK),
+}
+
+
 def main() -> int:
     """Write the reference table."""
     out = (
@@ -112,6 +137,17 @@ def main() -> int:
             value, deriv = mp.nstr(f(x), 40), mp.nstr(mp.diff(f, x), 40)
             lines.extend(
                 f"{form}\t{xf!r}\t{value}\t{deriv}"
+                for form in (name, name + "_u", name + "_propagate")
+            )
+    # Two-input rows (part 2): x is "a|b" and the derivative is "d/da|d/db".
+    for name, (f, pairs) in TWO_INPUT.items():
+        for pa, pb in pairs:
+            a, b = mp.mpf(repr(pa)), mp.mpf(repr(pb))
+            value = mp.nstr(f(a, b), 40)
+            da = mp.nstr(mp.diff(f, (a, b), (1, 0)), 40)
+            db = mp.nstr(mp.diff(f, (a, b), (0, 1)), 40)
+            lines.extend(
+                f"{form}\t{pa!r}|{pb!r}\t{value}\t{da}|{db}"
                 for form in (name, name + "_u", name + "_propagate")
             )
     out.write_text("\n".join(lines) + "\n")

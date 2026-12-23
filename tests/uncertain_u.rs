@@ -69,6 +69,8 @@ fn reference() -> Vec<(String, f64, f64, f64)> {
         .expect("generate with tools/oracle/uncertain_reference.py")
         .lines()
         .filter(|l| !l.starts_with('#'))
+        // Two-input rows hold `a|b` in the second column; tests/uncertain_u2.rs replays them.
+        .filter(|l| !l.split('\t').nth(1).is_some_and(|x| x.contains('|')))
         .map(|l| {
             let c: Vec<&str> = l.split('\t').collect();
             (
