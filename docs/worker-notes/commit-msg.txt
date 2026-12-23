@@ -1,0 +1,8 @@
+SPECIAL-CSHARP-1: C# binding RiceMath.Special over the C library, tests, gate steps and user page
+
+Source-generated P/Invoke for all 96 calculation functions (double and float forms),
+SpecialException with the C error detail, loader with RICEMATH_SPECIAL_LIB,
+console test program (coverage, fixture replay, errors, loader message, 4 threads),
+gate steps, csharp/README.md and the Languages line of every user page.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
