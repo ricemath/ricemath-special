@@ -94,7 +94,7 @@ fn exact_inputs_give_zero_std_dev() {
     let m = Measured::exact;
     let r = beta_inc_u(m(2.0_f64), m(3.0), m(0.4)).unwrap();
     assert_eq!(r.std_dev, 0.0);
-    assert_eq!(r.value.to_bits(), beta_inc(2.0, 3.0, 0.4).unwrap().to_bits());
+    assert_eq!(r.value.to_bits(), beta_inc(2.0_f64, 3.0, 0.4).unwrap().to_bits());
     let r = beta_inc_c_u(m(2.0_f64), m(3.0), m(0.4)).unwrap();
     assert_eq!(r.std_dev, 0.0);
     let r = student_t_cdf_u(m(5.0_f64), m(1.0)).unwrap();
@@ -148,7 +148,7 @@ fn bad_std_dev_and_correlation() {
     assert!(Measured::new(1.0_f64, -1.0).is_err());
     let bad = [[1.0, 2.0, 0.0], [2.0, 1.0, 0.0], [0.0, 0.0, 1.0]];
     let e = beta_inc_propagate([2.0_f64, 3.0, 0.4], [0.1; 3], Some(bad));
-    assert!(matches!(e, Err(UncertainError::BadCorrelation(_)) | Err(_)));
+    assert!(matches!(e, Err(UncertainError::BadCorrelation { .. })));
     assert!(e.is_err());
     assert!(binomial_cdf_propagate(3.0_f64, 10.0, [0.3], [0.1], Some([[2.0]])).is_err());
     assert!(expint_e1_propagate([1.0_f64], [0.1], Some([[0.5]])).is_err());

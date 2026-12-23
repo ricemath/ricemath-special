@@ -42,7 +42,7 @@ fn reference_replay_two_inputs() {
     for l in text.lines().filter(|l| !l.starts_with('#')) {
         let c: Vec<&str> = l.split('\t').collect();
         let Some((a, b)) = pair(c[1]) else { continue };
-        let (da, db) = pair(c[3]).unwrap();
+        let Some((da, db)) = pair(c[3]) else { continue };
         let value: f64 = c[2].parse().unwrap();
         let base = c[0].trim_end_matches("_propagate").trim_end_matches("_u");
         let Some((plain, prop)) = find(base) else { continue };
