@@ -7,3 +7,4 @@ The focused Node platform scenario passed. Gate checks through the standard Rust
 The gate passed no_std and C checks, plus Java coverage, replay, errors, threads, and loader tests. It has reached WebAssembly validation.
 The first gate reached Go staticcheck and failed because its default cache is read-only. Python wheel replay and bindings passed. I will rerun with XDG_CACHE_HOME under /tmp.
 The gate rerun uses a writable temporary cache; no repository configuration or implementation was changed for the environment issue.
+The writable cache resolved the staticcheck failure; Go lint reports zero issues. I am waiting for the remaining gate checks.
