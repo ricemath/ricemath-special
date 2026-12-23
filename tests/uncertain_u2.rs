@@ -42,7 +42,7 @@ fn gradient_matches_central_difference() {
 
 #[test]
 fn value_bits_equal_and_exact_gives_zero() {
-    let m = |v| Measured::new(v, 0.0).unwrap();
+    let m = |v: f64| Measured::new(v, 0.0).unwrap();
     let (a, b) = (m(2.5), m(3.5));
     let r = beta_u(a, b).unwrap();
     assert_eq!(r.value.to_bits(), beta(2.5_f64, 3.5).unwrap().to_bits());
