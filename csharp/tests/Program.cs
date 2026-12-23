@@ -282,11 +282,17 @@ internal static class Program
     {
         string? self = Environment.ProcessPath;
         Require(self is not null, "process path");
-        var info = new ProcessStartInfo(self!, "--probe-missing")
+        var info = new ProcessStartInfo(self!)
         {
             RedirectStandardOutput = true,
             UseShellExecute = false,
         };
+        if (Path.GetFileNameWithoutExtension(self) == "dotnet")
+        {
+            info.ArgumentList.Add(typeof(Program).Assembly.Location);
+        }
+
+        info.ArgumentList.Add("--probe-missing");
         info.Environment["RICEMATH_SPECIAL_LIB"] = "/nonexistent/ricemath-special-missing.so";
         using Process child = Process.Start(info)!;
         string output = child.StandardOutput.ReadToEnd();
