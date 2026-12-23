@@ -94,10 +94,10 @@ SPECS: dict[str, Spec] = {
 }
 
 
-def rows() -> list[str]:
-    """Return the tsv rows of part 2."""
+def rows_for(specs: dict[str, Spec]) -> list[str]:
+    """Return the tsv rows of the given specs."""
     out = []
-    for name, (f, points, live) in SPECS.items():
+    for name, (f, points, live) in specs.items():
         for pt in points:
             args = [mpf(repr(v)) for v in pt]
             value = mp.nstr(f(*args), 40)
@@ -113,3 +113,8 @@ def rows() -> list[str]:
             forms = (name, name + "_u", name + "_propagate")
             out.extend(f"{form}\t{x}\t{value}\t{d}" for form in forms)
     return out
+
+
+def rows() -> list[str]:
+    """Return the tsv rows of part 2."""
+    return rows_for(SPECS)

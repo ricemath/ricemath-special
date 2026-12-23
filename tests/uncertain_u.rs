@@ -93,7 +93,10 @@ fn given_reference_rows_when_replayed_then_gradient_and_std_dev_agree() {
             .strip_suffix("_propagate")
             .or_else(|| name.strip_suffix("_u"))
             .unwrap_or(&name);
-        let (_, prop, plain) = t.iter().find(|e| e.0 == base).expect(&name);
+        // Rows of the part 3 functions are replayed by tests/uncertain_u5.rs.
+        let Some((_, prop, plain)) = t.iter().find(|e| e.0 == base) else {
+            continue;
+        };
         let p = prop(x).unwrap_or_else(|e| panic!("{name}({x}): {e}"));
         let output = measured(base, x, 0.01);
         assert_eq!(output, p.output, "{name}({x}) measured and array forms");
