@@ -519,3 +519,252 @@ pub fn expint_e1_propagate<T: Float>(
 ) -> Result<Propagated<T, 1>, UncertainError> {
     nary(value, std_dev, correlation, |v| expint_e1(v[0]), &E1_RULE)
 }
+
+// Uncertain forms of `gamma_p` and `gamma_q`. The slope in `x` is the density
+// `x^(a-1) e^(-x) / Gamma(a)`. The slope in `a` comes from the exact derivative of the same
+// series (for `x < a + 1`) or continued fraction (otherwise), carried with a dual number.
+
+/// A number with its derivative with respect to `a`.
+#[derive(Clone, Copy)]
+struct Dual {
+    v: f64,
+    d: f64,
+}
+
+impl Dual {
+    fn new(v: f64, d: f64) -> Self {
+        Self { v, d }
+    }
+    fn add(self, o: Self) -> Self {
+        Self::new(self.v + o.v, self.d + o.d)
+    }
+    fn mul(self, o: Self) -> Self {
+        Self::new(self.v * o.v, self.d * o.v + self.v * o.d)
+    }
+    fn scale(self, k: f64) -> Self {
+        Self::new(self.v * k, self.d * k)
+    }
+}
+
+/// The density `x^(a-1) e^(-x) / Gamma(a)` of the gamma distribution, in `f64`.
+pub(crate) fn gamma_density(a: f64, x: f64) -> f64 {
+    if x == 0.0 {
+        return if a < 1.0 {
+            f64::INFINITY
+        } else if a == 1.0 {
+            1.0
+        } else {
+            0.0
+        };
+    }
+    ((a - 1.0) * x.ln() - x - ln_gamma_core::<f64>(a)).exp()
+}
+
+/// The exact derivative of `P(a, x)` with respect to `a`, in `f64`.
+pub(crate) fn gamma_p_da(a: f64, x: f64) -> f64 {
+    if x == 0.0 {
+        return 0.0;
+    }
+    let lx = x.ln();
+    if x >= a + 1.0 {
+        let pre = (a * lx - x - ln_gamma_core::<f64>(a)).exp();
+        let dpre = pre * (lx - crate::polygamma::digamma::<f64>(a).unwrap_or(f64::NAN));
+        // Forward recurrence of the continued fraction with its derivative.
+        let b0 = Dual::new(x + 1.0 - a, -1.0);
+        let (mut a_prev, mut a_cur) = (Dual::new(1.0, 0.0), b0);
+        let (mut b_prev, mut b_cur) = (Dual::new(0.0, 0.0), Dual::new(1.0, 0.0));
+        let mut f = a_cur.v / b_cur.v;
+        let mut df = a_cur.d / b_cur.v;
+        for j in 1..200_000_u32 {
+            let jf = f64::from(j);
+            let num = Dual::new(-jf * (jf - a), jf);
+            let den = Dual::new(x + 2.0 * jf + 1.0 - a, -1.0);
+            let a_next = den.mul(a_cur).add(num.mul(a_prev));
+            let b_next = den.mul(b_cur).add(num.mul(b_prev));
+            a_prev = a_cur;
+            b_prev = b_cur;
+            a_cur = a_next;
+            b_cur = b_next;
+            let scale = 1.0 / b_cur.v.abs().max(f64::MIN_POSITIVE);
+            if !scale.is_finite() {
+                return f64::NAN;
+            }
+            if b_cur.v.abs() > 1e150 || b_cur.v.abs() < 1e-150 {
+                a_prev = a_prev.scale(scale);
+                b_prev = b_prev.scale(scale);
+                a_cur = a_cur.scale(scale);
+                b_cur = b_cur.scale(scale);
+            }
+            let f_new = a_cur.v / b_cur.v;
+            let df_new = (a_cur.d - f_new * b_cur.d) / b_cur.v;
+            let done = (f_new - f).abs() <= 1e-17 * f_new.abs()
+                && (df_new - df).abs() <= 1e-15 * df_new.abs().max(f_new.abs());
+            f = f_new;
+            df = df_new;
+            if done {
+                break;
+            }
+        }
+        let dq = dpre / f - pre * df / (f * f);
+        -dq
+    } else {
+        let pre = (a * lx - x - ln_gamma_core::<f64>(a + 1.0)).exp();
+        let dpre = pre * (lx - crate::polygamma::digamma::<f64>(a + 1.0).unwrap_or(f64::NAN));
+        let mut t = Dual::new(1.0, 0.0);
+        let mut s = t;
+        for n in 1..=200_000_u32 {
+            let den = a + f64::from(n);
+            t = Dual::new(t.v * x / den, t.d * x / den - t.v * x / (den * den));
+            s = s.add(t);
+            if t.v <= s.v * 1e-17 && t.d.abs() <= s.v * 1e-16 {
+                break;
+            }
+        }
+        dpre * s.v + pre * s.d
+    }
+}
+
+const GAMMA_P_RULE: NRule<2> = NRule {
+    names: ["a", "x"],
+    lo: [0.0, 0.0],
+    hi: [f64::INFINITY, f64::INFINITY],
+    plain64: |v| gamma_p::<f64>(v[0], v[1]),
+    grad: |v, _y| [gamma_p_da(v[0], v[1]), gamma_density(v[0], v[1])],
+};
+
+const GAMMA_Q_RULE: NRule<2> = NRule {
+    names: ["a", "x"],
+    lo: [0.0, 0.0],
+    hi: [f64::INFINITY, f64::INFINITY],
+    plain64: |v| gamma_q::<f64>(v[0], v[1]),
+    grad: |v, _y| [-gamma_p_da(v[0], v[1]), -gamma_density(v[0], v[1])],
+};
+
+/// [`gamma_p`] for measured inputs: the same value and its standard deviation.
+///
+/// # Usage
+///
+/// One [`Measured`] number for each real input, in the order of [`gamma_p`]. The value has the bits of
+/// the plain result. The standard deviation comes from the exact derivative. A warning `near_limit`
+/// names an input when its value plus or minus 2 standard deviations leaves its range.
+///
+/// # Errors
+///
+/// The plain error of [`gamma_p`], `BadStdDev`, or `Unavailable` when a slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::uncertain::Measured;
+/// use ricemath_special::incomplete_gamma::{gamma_p, gamma_p_u};
+/// let a = Measured::new(2.0_f64, 0.01).unwrap();
+/// let x = Measured::new(1.5_f64, 0.01).unwrap();
+/// let r = gamma_p_u(a, x).unwrap();
+/// assert_eq!(r.value.to_bits(), gamma_p(2.0_f64, 1.5_f64).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`gamma_p`]: the plain call.
+/// - [`gamma_p_propagate`]: arrays, correlation and gradient.
+pub fn gamma_p_u<T: Float>(a: Measured<T>, x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    nary_u([a, x], |v| gamma_p(v[0], v[1]), &GAMMA_P_RULE)
+}
+
+/// [`gamma_p`] with arrays of value and standard deviation, an optional correlation matrix and the
+/// gradient.
+///
+/// # Usage
+///
+/// The gradient holds the full derivative of every input, also of an exact input. A matrix that is
+/// not symmetric, has a diagonal other than 1 or is not positive semidefinite is refused.
+///
+/// # Errors
+///
+/// As [`gamma_p_u`], and `BadCorrelation` for a bad matrix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::incomplete_gamma::gamma_p_propagate;
+/// let p = gamma_p_propagate([2.0_f64, 1.5], [0.0; 2], None).unwrap();
+/// assert_eq!(p.output.std_dev, 0.0);
+/// assert!(p.gradient[0].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`gamma_p_u`]: the form with `Measured` arguments.
+pub fn gamma_p_propagate<T: Float>(
+    value: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    nary(value, std_dev, correlation, |v| gamma_p(v[0], v[1]), &GAMMA_P_RULE)
+}
+
+/// [`gamma_q`] for measured inputs: the same value and its standard deviation.
+///
+/// # Usage
+///
+/// One [`Measured`] number for each real input, in the order of [`gamma_q`]. The value has the bits of
+/// the plain result. The standard deviation comes from the exact derivative. A warning `near_limit`
+/// names an input when its value plus or minus 2 standard deviations leaves its range.
+///
+/// # Errors
+///
+/// The plain error of [`gamma_q`], `BadStdDev`, or `Unavailable` when a slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::uncertain::Measured;
+/// use ricemath_special::incomplete_gamma::{gamma_q, gamma_q_u};
+/// let a = Measured::new(2.0_f64, 0.01).unwrap();
+/// let x = Measured::new(1.5_f64, 0.01).unwrap();
+/// let r = gamma_q_u(a, x).unwrap();
+/// assert_eq!(r.value.to_bits(), gamma_q(2.0_f64, 1.5_f64).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`gamma_q`]: the plain call.
+/// - [`gamma_q_propagate`]: arrays, correlation and gradient.
+pub fn gamma_q_u<T: Float>(a: Measured<T>, x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    nary_u([a, x], |v| gamma_q(v[0], v[1]), &GAMMA_Q_RULE)
+}
+
+/// [`gamma_q`] with arrays of value and standard deviation, an optional correlation matrix and the
+/// gradient.
+///
+/// # Usage
+///
+/// The gradient holds the full derivative of every input, also of an exact input. A matrix that is
+/// not symmetric, has a diagonal other than 1 or is not positive semidefinite is refused.
+///
+/// # Errors
+///
+/// As [`gamma_q_u`], and `BadCorrelation` for a bad matrix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::incomplete_gamma::gamma_q_propagate;
+/// let p = gamma_q_propagate([2.0_f64, 1.5], [0.0; 2], None).unwrap();
+/// assert_eq!(p.output.std_dev, 0.0);
+/// assert!(p.gradient[0].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`gamma_q_u`]: the form with `Measured` arguments.
+pub fn gamma_q_propagate<T: Float>(
+    value: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    nary(value, std_dev, correlation, |v| gamma_q(v[0], v[1]), &GAMMA_Q_RULE)
+}
+

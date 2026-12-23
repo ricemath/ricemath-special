@@ -16,6 +16,7 @@
 
 use crate::error::{Error, check_finite, value};
 use crate::float::Float;
+use crate::uncertain::{Measured, Propagated, Rule, Uncertain, UncertainError, unary, unary_propagate};
 
 /// Largest `|x|` for the double-double series of `H`.
 const SERIES_LIMIT: f64 = 36.0;
@@ -307,3 +308,304 @@ pub fn struve_l0<T: Float>(x: T) -> Result<T, Error> {
 pub fn struve_l1<T: Float>(x: T) -> Result<T, Error> {
     l(x, 1)
 }
+
+// Uncertain forms. H0' = 2/pi - H1, H1' = H0 - H1/x, L0' = L1, L1' = L0 - L1/x. The slope of the
+// order 1 functions at 0 is the limit 0.
+
+const TWO_OVER_PI: f64 = core::f64::consts::FRAC_2_PI;
+
+const STRUVE_H0_RULE: Rule = Rule {
+    plain64: struve_h0::<f64>,
+    deriv: |x, y| {
+        let _ = (x, y);
+        TWO_OVER_PI - struve_h1::<f64>(x).unwrap_or(f64::NAN)
+    },
+    range: None,
+    poles: false,
+};
+
+const STRUVE_H1_RULE: Rule = Rule {
+    plain64: struve_h1::<f64>,
+    deriv: |x, y| {
+        if x == 0.0 {
+            0.0
+        } else {
+            struve_h0::<f64>(x).unwrap_or(f64::NAN) - y / x
+        }
+    },
+    range: None,
+    poles: false,
+};
+
+const STRUVE_L0_RULE: Rule = Rule {
+    plain64: struve_l0::<f64>,
+    deriv: |x, _y| struve_l1::<f64>(x).unwrap_or(f64::NAN),
+    range: None,
+    poles: false,
+};
+
+const STRUVE_L1_RULE: Rule = Rule {
+    plain64: struve_l1::<f64>,
+    deriv: |x, y| {
+        if x == 0.0 {
+            0.0
+        } else {
+            struve_l0::<f64>(x).unwrap_or(f64::NAN) - y / x
+        }
+    },
+    range: None,
+    poles: false,
+};
+
+/// [`struve_h0`] for measured inputs: the same value and its standard deviation.
+///
+/// # Usage
+///
+/// One [`Measured`] number for each real input, in the order of [`struve_h0`]. The value has the bits of
+/// the plain result. The standard deviation comes from the exact derivative. A warning `near_limit`
+/// names an input when its value plus or minus 2 standard deviations leaves its range.
+///
+/// # Errors
+///
+/// The plain error of [`struve_h0`], `BadStdDev`, or `Unavailable` when a slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::uncertain::Measured;
+/// use ricemath_special::struve::{struve_h0, struve_h0_u};
+/// let x = Measured::new(1.5_f64, 0.01).unwrap();
+/// let r = struve_h0_u(x).unwrap();
+/// assert_eq!(r.value.to_bits(), struve_h0(1.5_f64).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`struve_h0`]: the plain call.
+/// - [`struve_h0_propagate`]: arrays, correlation and gradient.
+pub fn struve_h0_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    unary(x, struve_h0::<T>, &STRUVE_H0_RULE)
+}
+
+/// [`struve_h0`] with arrays of value and standard deviation, an optional correlation matrix and the
+/// gradient.
+///
+/// # Usage
+///
+/// The gradient holds the full derivative of every input, also of an exact input. A matrix that is
+/// not symmetric, has a diagonal other than 1 or is not positive semidefinite is refused.
+///
+/// # Errors
+///
+/// As [`struve_h0_u`], and `BadCorrelation` for a bad matrix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::struve::struve_h0_propagate;
+/// let p = struve_h0_propagate([1.5_f64], [0.0; 1], None).unwrap();
+/// assert_eq!(p.output.std_dev, 0.0);
+/// assert!(p.gradient[0].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`struve_h0_u`]: the form with `Measured` arguments.
+pub fn struve_h0_propagate<T: Float>(
+    value: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    unary_propagate(value, std_dev, correlation, struve_h0::<T>, &STRUVE_H0_RULE)
+}
+
+/// [`struve_h1`] for measured inputs: the same value and its standard deviation.
+///
+/// # Usage
+///
+/// One [`Measured`] number for each real input, in the order of [`struve_h1`]. The value has the bits of
+/// the plain result. The standard deviation comes from the exact derivative. A warning `near_limit`
+/// names an input when its value plus or minus 2 standard deviations leaves its range.
+///
+/// # Errors
+///
+/// The plain error of [`struve_h1`], `BadStdDev`, or `Unavailable` when a slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::uncertain::Measured;
+/// use ricemath_special::struve::{struve_h1, struve_h1_u};
+/// let x = Measured::new(1.5_f64, 0.01).unwrap();
+/// let r = struve_h1_u(x).unwrap();
+/// assert_eq!(r.value.to_bits(), struve_h1(1.5_f64).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`struve_h1`]: the plain call.
+/// - [`struve_h1_propagate`]: arrays, correlation and gradient.
+pub fn struve_h1_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    unary(x, struve_h1::<T>, &STRUVE_H1_RULE)
+}
+
+/// [`struve_h1`] with arrays of value and standard deviation, an optional correlation matrix and the
+/// gradient.
+///
+/// # Usage
+///
+/// The gradient holds the full derivative of every input, also of an exact input. A matrix that is
+/// not symmetric, has a diagonal other than 1 or is not positive semidefinite is refused.
+///
+/// # Errors
+///
+/// As [`struve_h1_u`], and `BadCorrelation` for a bad matrix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::struve::struve_h1_propagate;
+/// let p = struve_h1_propagate([1.5_f64], [0.0; 1], None).unwrap();
+/// assert_eq!(p.output.std_dev, 0.0);
+/// assert!(p.gradient[0].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`struve_h1_u`]: the form with `Measured` arguments.
+pub fn struve_h1_propagate<T: Float>(
+    value: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    unary_propagate(value, std_dev, correlation, struve_h1::<T>, &STRUVE_H1_RULE)
+}
+
+/// [`struve_l0`] for measured inputs: the same value and its standard deviation.
+///
+/// # Usage
+///
+/// One [`Measured`] number for each real input, in the order of [`struve_l0`]. The value has the bits of
+/// the plain result. The standard deviation comes from the exact derivative. A warning `near_limit`
+/// names an input when its value plus or minus 2 standard deviations leaves its range.
+///
+/// # Errors
+///
+/// The plain error of [`struve_l0`], `BadStdDev`, or `Unavailable` when a slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::uncertain::Measured;
+/// use ricemath_special::struve::{struve_l0, struve_l0_u};
+/// let x = Measured::new(1.5_f64, 0.01).unwrap();
+/// let r = struve_l0_u(x).unwrap();
+/// assert_eq!(r.value.to_bits(), struve_l0(1.5_f64).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`struve_l0`]: the plain call.
+/// - [`struve_l0_propagate`]: arrays, correlation and gradient.
+pub fn struve_l0_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    unary(x, struve_l0::<T>, &STRUVE_L0_RULE)
+}
+
+/// [`struve_l0`] with arrays of value and standard deviation, an optional correlation matrix and the
+/// gradient.
+///
+/// # Usage
+///
+/// The gradient holds the full derivative of every input, also of an exact input. A matrix that is
+/// not symmetric, has a diagonal other than 1 or is not positive semidefinite is refused.
+///
+/// # Errors
+///
+/// As [`struve_l0_u`], and `BadCorrelation` for a bad matrix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::struve::struve_l0_propagate;
+/// let p = struve_l0_propagate([1.5_f64], [0.0; 1], None).unwrap();
+/// assert_eq!(p.output.std_dev, 0.0);
+/// assert!(p.gradient[0].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`struve_l0_u`]: the form with `Measured` arguments.
+pub fn struve_l0_propagate<T: Float>(
+    value: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    unary_propagate(value, std_dev, correlation, struve_l0::<T>, &STRUVE_L0_RULE)
+}
+
+/// [`struve_l1`] for measured inputs: the same value and its standard deviation.
+///
+/// # Usage
+///
+/// One [`Measured`] number for each real input, in the order of [`struve_l1`]. The value has the bits of
+/// the plain result. The standard deviation comes from the exact derivative. A warning `near_limit`
+/// names an input when its value plus or minus 2 standard deviations leaves its range.
+///
+/// # Errors
+///
+/// The plain error of [`struve_l1`], `BadStdDev`, or `Unavailable` when a slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::uncertain::Measured;
+/// use ricemath_special::struve::{struve_l1, struve_l1_u};
+/// let x = Measured::new(1.5_f64, 0.01).unwrap();
+/// let r = struve_l1_u(x).unwrap();
+/// assert_eq!(r.value.to_bits(), struve_l1(1.5_f64).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`struve_l1`]: the plain call.
+/// - [`struve_l1_propagate`]: arrays, correlation and gradient.
+pub fn struve_l1_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    unary(x, struve_l1::<T>, &STRUVE_L1_RULE)
+}
+
+/// [`struve_l1`] with arrays of value and standard deviation, an optional correlation matrix and the
+/// gradient.
+///
+/// # Usage
+///
+/// The gradient holds the full derivative of every input, also of an exact input. A matrix that is
+/// not symmetric, has a diagonal other than 1 or is not positive semidefinite is refused.
+///
+/// # Errors
+///
+/// As [`struve_l1_u`], and `BadCorrelation` for a bad matrix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::struve::struve_l1_propagate;
+/// let p = struve_l1_propagate([1.5_f64], [0.0; 1], None).unwrap();
+/// assert_eq!(p.output.std_dev, 0.0);
+/// assert!(p.gradient[0].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`struve_l1_u`]: the form with `Measured` arguments.
+pub fn struve_l1_propagate<T: Float>(
+    value: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    unary_propagate(value, std_dev, correlation, struve_l1::<T>, &STRUVE_L1_RULE)
+}
+

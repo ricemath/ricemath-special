@@ -41,7 +41,8 @@
 use crate::error::{Error, check_positive, check_range, value};
 use crate::float::Float;
 use crate::gamma::ln_gamma_core;
-use crate::incomplete_gamma::gamma_pq;
+use crate::incomplete_gamma::{gamma_density, gamma_p_da, gamma_pq};
+use crate::uncertain::{Measured, NRule, Propagated, Uncertain, UncertainError, nary, nary_u};
 
 fn tail<T: Float>(a: T, x: T, lower: bool) -> Result<T, Error> {
     let (p, q) = gamma_pq(a, x)?;
@@ -270,6 +271,170 @@ pub fn gamma_p_inv<T: Float>(a: T, p: T) -> Result<T, Error> {
 pub fn gamma_q_inv<T: Float>(a: T, q: T) -> Result<T, Error> {
     inverse(a, q, false)
 }
+
+// Uncertain forms. The slopes come from the implicit equation `P(a, x) = p` (or `Q(a, x) = q`)
+// at the result: dx/dp = 1 / f(x), dx/da = -(dP/da) / f(x), with `f` the gamma density.
+
+fn inv_grad(sign: f64, v: &[f64; 2], x: f64) -> [f64; 2] {
+    let a = v[0];
+    let dens = gamma_density(a, x);
+    if dens.is_infinite() {
+        return [0.0, 0.0];
+    }
+    if dens <= 0.0 || dens.is_nan() {
+        return [f64::INFINITY; 2];
+    }
+    [-sign * gamma_p_da(a, x) / dens, sign / dens]
+}
+
+const GAMMA_P_INV_RULE: NRule<2> = NRule {
+    names: ["a", "p"],
+    lo: [0.0, 0.0],
+    hi: [f64::INFINITY, 1.0],
+    plain64: |v| gamma_p_inv::<f64>(v[0], v[1]),
+    grad: |v, x| inv_grad(1.0, v, x),
+};
+
+const GAMMA_Q_INV_RULE: NRule<2> = NRule {
+    names: ["a", "q"],
+    lo: [0.0, 0.0],
+    hi: [f64::INFINITY, 1.0],
+    plain64: |v| gamma_q_inv::<f64>(v[0], v[1]),
+    grad: |v, x| inv_grad(-1.0, v, x),
+};
+
+/// [`gamma_p_inv`] for measured inputs: the same value and its standard deviation.
+///
+/// # Usage
+///
+/// One [`Measured`] number for each real input, in the order of [`gamma_p_inv`]. The value has the bits of
+/// the plain result. The standard deviation comes from the exact derivative. A warning `near_limit`
+/// names an input when its value plus or minus 2 standard deviations leaves its range.
+///
+/// The slopes come from the implicit equation, not from the root search.
+///
+/// # Errors
+///
+/// The plain error of [`gamma_p_inv`], `BadStdDev`, or `Unavailable` when a slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::uncertain::Measured;
+/// use ricemath_special::gamma_inv::{gamma_p_inv, gamma_p_inv_u};
+/// let a = Measured::new(2.0_f64, 0.01).unwrap();
+/// let p = Measured::new(0.4_f64, 0.01).unwrap();
+/// let r = gamma_p_inv_u(a, p).unwrap();
+/// assert_eq!(r.value.to_bits(), gamma_p_inv(2.0_f64, 0.4_f64).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`gamma_p_inv`]: the plain call.
+/// - [`gamma_p_inv_propagate`]: arrays, correlation and gradient.
+pub fn gamma_p_inv_u<T: Float>(a: Measured<T>, p: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    nary_u([a, p], |v| gamma_p_inv(v[0], v[1]), &GAMMA_P_INV_RULE)
+}
+
+/// [`gamma_p_inv`] with arrays of value and standard deviation, an optional correlation matrix and the
+/// gradient.
+///
+/// # Usage
+///
+/// The gradient holds the full derivative of every input, also of an exact input. A matrix that is
+/// not symmetric, has a diagonal other than 1 or is not positive semidefinite is refused.
+///
+/// # Errors
+///
+/// As [`gamma_p_inv_u`], and `BadCorrelation` for a bad matrix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::gamma_inv::gamma_p_inv_propagate;
+/// let p = gamma_p_inv_propagate([2.0_f64, 0.4], [0.0; 2], None).unwrap();
+/// assert_eq!(p.output.std_dev, 0.0);
+/// assert!(p.gradient[0].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`gamma_p_inv_u`]: the form with `Measured` arguments.
+pub fn gamma_p_inv_propagate<T: Float>(
+    value: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    nary(value, std_dev, correlation, |v| gamma_p_inv(v[0], v[1]), &GAMMA_P_INV_RULE)
+}
+
+/// [`gamma_q_inv`] for measured inputs: the same value and its standard deviation.
+///
+/// # Usage
+///
+/// One [`Measured`] number for each real input, in the order of [`gamma_q_inv`]. The value has the bits of
+/// the plain result. The standard deviation comes from the exact derivative. A warning `near_limit`
+/// names an input when its value plus or minus 2 standard deviations leaves its range.
+///
+/// The slopes come from the implicit equation, not from the root search.
+///
+/// # Errors
+///
+/// The plain error of [`gamma_q_inv`], `BadStdDev`, or `Unavailable` when a slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::uncertain::Measured;
+/// use ricemath_special::gamma_inv::{gamma_q_inv, gamma_q_inv_u};
+/// let a = Measured::new(2.0_f64, 0.01).unwrap();
+/// let q = Measured::new(0.4_f64, 0.01).unwrap();
+/// let r = gamma_q_inv_u(a, q).unwrap();
+/// assert_eq!(r.value.to_bits(), gamma_q_inv(2.0_f64, 0.4_f64).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`gamma_q_inv`]: the plain call.
+/// - [`gamma_q_inv_propagate`]: arrays, correlation and gradient.
+pub fn gamma_q_inv_u<T: Float>(a: Measured<T>, q: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    nary_u([a, q], |v| gamma_q_inv(v[0], v[1]), &GAMMA_Q_INV_RULE)
+}
+
+/// [`gamma_q_inv`] with arrays of value and standard deviation, an optional correlation matrix and the
+/// gradient.
+///
+/// # Usage
+///
+/// The gradient holds the full derivative of every input, also of an exact input. A matrix that is
+/// not symmetric, has a diagonal other than 1 or is not positive semidefinite is refused.
+///
+/// # Errors
+///
+/// As [`gamma_q_inv_u`], and `BadCorrelation` for a bad matrix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::gamma_inv::gamma_q_inv_propagate;
+/// let p = gamma_q_inv_propagate([2.0_f64, 0.4], [0.0; 2], None).unwrap();
+/// assert_eq!(p.output.std_dev, 0.0);
+/// assert!(p.gradient[0].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`gamma_q_inv_u`]: the form with `Measured` arguments.
+pub fn gamma_q_inv_propagate<T: Float>(
+    value: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    nary(value, std_dev, correlation, |v| gamma_q_inv(v[0], v[1]), &GAMMA_Q_INV_RULE)
+}
+
 
 #[cfg(test)]
 mod mutation_tests {
