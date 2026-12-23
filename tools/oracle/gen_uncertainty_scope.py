@@ -8,9 +8,12 @@ No external implementation is read, ported, or used as the method under test.
 import re
 from collections.abc import Callable
 from pathlib import Path
+from typing import Any, TypeAlias
 
 import mpmath as mp
-from mpmath.ctx_mp_python import _mpf as MPReal
+
+# mpmath builds its precision-context numeric class dynamically and has no static type.
+MPReal: TypeAlias = Any
 
 ROOT = Path(__file__).resolve().parents[2]
 # These are domain and method annotations, not persisted application settings.
