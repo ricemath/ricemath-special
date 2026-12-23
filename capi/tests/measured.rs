@@ -1,0 +1,88 @@
+//! Builds `capi/tests/measured.c` with `cc -std=c99` against the static library and runs it.
+
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+type TestResult = Result<(), Box<dyn core::error::Error>>;
+
+fn root() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("..")
+}
+
+// Given the reference rows, when the C99 program replays the measured calls in both precisions,
+// then nominal bits, deviations, notes, errors, unchanged outputs and four threads all hold.
+#[test]
+fn c99_measured_program_passes() -> TestResult {
+    let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".into());
+    let built = Command::new(cargo)
+        .args([
+            "build",
+            "--offline",
+            "--locked",
+            "-p",
+            "ricemath-special-capi",
+        ])
+        .status()?;
+    assert!(built.success(), "build of the static library");
+    let root = root();
+    let dir = std::env::temp_dir().join(format!("ricemath-measured-{}", std::process::id()));
+    fs::create_dir_all(&dir)?;
+    let exe = dir.join("measured");
+    let status = Command::new("cc")
+        .args(["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic", "-I"])
+        .arg(root.join("capi/include"))
+        .arg(root.join("capi/tests/measured.c"))
+        .arg(root.join("target/debug/libricemath_special_capi.a"))
+        .args(["-ldl", "-lpthread", "-lm", "-o"])
+        .arg(&exe)
+        .status()?;
+    assert!(status.success(), "compile of measured.c");
+    let out = Command::new(&exe)
+        .arg(root.join("tests/data/uncertain_reference.tsv"))
+        .output()?;
+    let text = String::from_utf8(out.stdout)?;
+    let _ = fs::remove_dir_all(&dir);
+    assert!(
+        out.status.success() && text.trim_end() == "measured ok",
+        "{text}"
+    );
+    Ok(())
+}
+
+// Given the header, when every scoped plain function is looked up, then both measured forms exist
+// with the plain parameter order and the error detail last.
+#[test]
+fn every_scoped_function_has_both_measured_forms() -> TestResult {
+    let root = root();
+    let plain = fs::read_to_string(root.join("capi/include/ricemath_special.h"))?;
+    let header = fs::read_to_string(root.join("capi/include/ricemath_special_uncertain.h"))?;
+    let mut count = 0;
+    for line in plain
+        .lines()
+        .filter(|l| l.starts_with("int32_t rm_special_") && l.contains("*out,"))
+    {
+        let name = line["int32_t rm_special_".len()..]
+            .split('(')
+            .next()
+            .unwrap_or("");
+        if name.ends_with("_f32") || name == "gamma_sign" {
+            continue;
+        }
+        for suffix in ["_u(", "_u_f32("] {
+            let want = format!("int32_t rm_special_{name}{suffix}");
+            let found = header
+                .lines()
+                .find(|l| l.starts_with(&want))
+                .unwrap_or_else(|| panic!("missing {want}"));
+            assert!(
+                found.ends_with("rm_special_error_detail *detail);"),
+                "{found}"
+            );
+            assert!(found.contains("_out"), "{found}");
+        }
+        count += 1;
+    }
+    assert_eq!(count, 47);
+    Ok(())
+}

@@ -52,7 +52,7 @@ pub extern "C" fn rm_special_note_text(note: i32) -> *const c_char {
     .as_ptr()
 }
 
-fn position(names: &[&str], name: &str) -> i32 {
+pub(crate) fn position(names: &[&str], name: &str) -> i32 {
     names
         .iter()
         .position(|n| *n == name)
@@ -61,7 +61,7 @@ fn position(names: &[&str], name: &str) -> i32 {
         .unwrap_or(0)
 }
 
-fn fault_u(e: &UncertainError, names: &[&str]) -> Fault {
+pub(crate) fn fault_u(e: &UncertainError, names: &[&str]) -> Fault {
     match e {
         UncertainError::BadStdDev { input } => Fault {
             code: RM_SPECIAL_INVALID_INPUT + position(names, input),
@@ -87,7 +87,7 @@ fn fault_u(e: &UncertainError, names: &[&str]) -> Fault {
     }
 }
 
-fn null(names: &[&str], extra: i32, field: &'static str) -> Fault {
+pub(crate) fn null(names: &[&str], extra: i32, field: &'static str) -> Fault {
     let k = i32::try_from(names.len()).unwrap_or(0) + extra;
     Fault {
         code: RM_SPECIAL_NULL_POINTER + 256 * k,
