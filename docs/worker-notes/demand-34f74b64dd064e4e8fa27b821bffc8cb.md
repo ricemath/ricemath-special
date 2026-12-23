@@ -6,3 +6,4 @@ The pinned source copies match; workflow adaptations and portability fixes are a
 The focused Node platform scenario passed. Gate checks through the standard Rust tests passed; no implementation changes are needed so far.
 The gate passed no_std and C checks, plus Java coverage, replay, errors, threads, and loader tests. It has reached WebAssembly validation.
 The first gate reached Go staticcheck and failed because its default cache is read-only. Python wheel replay and bindings passed. I will rerun with XDG_CACHE_HOME under /tmp.
+The gate rerun uses a writable temporary cache; no repository configuration or implementation was changed for the environment issue.
