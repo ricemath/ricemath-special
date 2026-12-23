@@ -301,6 +301,28 @@ diff -u target/capi/example.expected target/capi/example.out
 LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example-shared.out
 diff -u target/capi/example.expected target/capi/example-shared.out
 
+# Java tools are required at the binding step, as with the other language-specific tools.
+for tool in javac java javadoc; do
+  require_tool "$tool"
+done
+step "Java: release 22, all compiler warnings as errors"
+mkdir -p target/java/classes target/java/javadoc
+javac --release 22 -Xlint:all -Werror -d target/java/classes java/src/main/java/com/ricemath/special/*.java java/src/test/java/com/ricemath/special/*.java
+step "Java: Javadoc with all documentation warnings as errors"
+javadoc --release 22 -Xdoclint:all -Werror -quiet -d target/java/javadoc -sourcepath java/src/main/java com.ricemath.special
+step "Java: C reference, header coverage, fixture replay, errors and four threads"
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include java/src/test/c/reference.c -L target/release -lricemath_special_capi -lm -o target/java/reference
+LD_LIBRARY_PATH=target/release target/java/reference > target/java/reference.tsv
+java --enable-native-access=ALL-UNNAMED -Dricemath.special.lib="$PWD/target/release/libricemath_special_capi.so" -cp target/java/classes com.ricemath.special.BindingTest target/java/reference.tsv
+step "Java: loader precedence, packed jar, system path and missing-library diagnostics"
+java --enable-native-access=ALL-UNNAMED -cp target/java/classes com.ricemath.special.LoaderTest "$PWD/target/release/libricemath_special_capi.so"
+step "Java: complete user-page example, exact output"
+awk '/^```java$/ {f=1; next} f && /^```$/ {exit} f {print}' java/README.md > target/java/Example.java
+javac --release 22 -Xlint:all -Werror -cp target/java/classes -d target/java/classes target/java/Example.java
+awk '/^```text$/ {f=1; next} f && /^```$/ {exit} f {print}' java/README.md > target/java/example.expected
+java --enable-native-access=ALL-UNNAMED -Dricemath.special.lib="$PWD/target/release/libricemath_special_capi.so" -cp target/java/classes Example > target/java/example.actual
+diff -u target/java/example.expected target/java/example.actual
+
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build (f64 and f32)"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-special-wasm
 mkdir -p target/wasm
