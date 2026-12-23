@@ -14,14 +14,21 @@ fn root() -> PathBuf {
 fn static_library() -> Result<PathBuf, Box<dyn core::error::Error>> {
     let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".into());
     let status = Command::new(cargo)
-        .args(["build", "--offline", "--locked", "-p", "ricemath-special-capi"])
+        .args([
+            "build",
+            "--offline",
+            "--locked",
+            "-p",
+            "ricemath-special-capi",
+        ])
         .status()?;
     assert!(status.success(), "build of the static library");
     Ok(root().join("target/debug/libricemath_special_capi.a"))
 }
 
 fn temp(name: &str) -> Result<PathBuf, Box<dyn core::error::Error>> {
-    let dir = std::env::temp_dir().join(format!("ricemath-propagate-{}-{name}", std::process::id()));
+    let dir =
+        std::env::temp_dir().join(format!("ricemath-propagate-{}-{name}", std::process::id()));
     fs::create_dir_all(&dir)?;
     Ok(dir)
 }
@@ -47,7 +54,10 @@ fn c99_program_passes() -> TestResult {
         .output()?;
     let text = String::from_utf8(out.stdout)?;
     let _ = fs::remove_dir_all(&dir);
-    assert!(out.status.success() && text.trim_end() == "propagate ok", "{text}");
+    assert!(
+        out.status.success() && text.trim_end() == "propagate ok",
+        "{text}"
+    );
     Ok(())
 }
 
@@ -69,7 +79,16 @@ fn shared_guards_compile_in_either_order() -> TestResult {
             let file = dir.join(format!("t{i}.{}", if lang == "c" { "c" } else { "cpp" }));
             fs::write(&file, format!("{order}int main(void) {{ return 0; }}\n"))?;
             let status = Command::new("cc")
-                .args(["-x", lang, std, "-Wall", "-Wextra", "-Werror", "-fsyntax-only", "-I"])
+                .args([
+                    "-x",
+                    lang,
+                    std,
+                    "-Wall",
+                    "-Wextra",
+                    "-Werror",
+                    "-fsyntax-only",
+                    "-I",
+                ])
                 .arg(root.join("capi/include"))
                 .arg("-I")
                 .arg(&dir)
@@ -100,7 +119,13 @@ fn headers_are_generated_and_plain_header_has_no_propagation() -> TestResult {
     let source = fs::read_to_string(root.join("capi/src/uncertain.rs"))?;
     let exports = source.matches("prop!(\"").count();
     assert_eq!(exports, 20);
-    assert_eq!(header.lines().filter(|l| l.starts_with("int32_t rm_special_")).count(), 2 * exports);
+    assert_eq!(
+        header
+            .lines()
+            .filter(|l| l.starts_with("int32_t rm_special_"))
+            .count(),
+        2 * exports
+    );
     assert!(header.contains("rm_special_note_text"));
     Ok(())
 }
