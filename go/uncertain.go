@@ -152,48 +152,38 @@ func CheckCorrelation(r [][]float64) error {
 	return nil
 }
 
-// Propagate combines the plain result y and the exact gradient g of the output with
-// respect to the inputs x. A nil corr means independent inputs. Err is set for a bad
-// standard deviation, a bad correlation matrix, an out-of-range nominal input or a
-// slope that is not finite. The variance is the sum over i, j of
-// g[i] g[j] u[i] u[j] r[i][j]; inputs with StdDev zero contribute nothing.
-func Propagate(rule Rule, x []Measured, corr [][]float64, y float64, g []float64) Result {
-	n := len(x)
+// validate checks the standard deviations, the correlation matrix, the gradient length and the ranges.
+func validate(rule Rule, x []Measured, corr [][]float64, g []float64) error {
 	for i, m := range x {
 		if err := checkSD(rule.name(i), m.StdDev); err != nil {
-			return Result{Err: err}
+			return err
 		}
 	}
 	if corr != nil {
-		if len(corr) != n {
-			return Result{Err: &BadCorrelationError{Reason: "has the wrong size"}}
+		if len(corr) != len(x) {
+			return &BadCorrelationError{Reason: "has the wrong size"}
 		}
 		if err := CheckCorrelation(corr); err != nil {
-			return Result{Err: err}
+			return err
 		}
 	}
-	if len(g) != n {
-		return Result{Err: &UnavailableError{Reason: "gradient has the wrong length"}}
+	if len(g) != len(x) {
+		return &UnavailableError{Reason: "gradient has the wrong length"}
 	}
 	for i, m := range x {
 		lo, hi := rule.limits(i)
 		if !(m.Value > lo && m.Value < hi) {
-			return Result{Err: &InvalidInputError{Name: rule.name(i), Reason: "outside the range of the function"}}
+			return &InvalidInputError{Name: rule.name(i), Reason: "outside the range of the function"}
 		}
 	}
-	res := Result{Value: y, Gradient: append([]float64(nil), g...)}
-	for i, m := range x {
-		if m.StdDev > 0 && (math.IsNaN(g[i]) || math.IsInf(g[i], 0)) {
-			return Result{Err: &UnavailableError{Reason: noSlope}}
-		}
-		lo, hi := rule.limits(i)
-		if res.Warning == nil && m.StdDev > 0 && (m.Value-2*m.StdDev <= lo || m.Value+2*m.StdDev >= hi) {
-			res.Warning = &Warning{Kind: WarningNearLimit, Input: rule.name(i)}
-		}
-	}
+	return nil
+}
+
+// variance is the sum over i, j of g[i] g[j] u[i] u[j] r[i][j] for inputs with StdDev above zero.
+func variance(x []Measured, corr [][]float64, g []float64) float64 {
 	var v float64
-	for i := 0; i < n; i++ {
-		for j := 0; j < n; j++ {
+	for i := range x {
+		for j := range x {
 			si, sj := x[i].StdDev, x[j].StdDev
 			if si <= 0 || sj <= 0 {
 				continue
@@ -208,7 +198,28 @@ func Propagate(rule Rule, x []Measured, corr [][]float64, y float64, g []float64
 			v += g[i] * g[j] * si * sj * r
 		}
 	}
-	res.StdDev = math.Sqrt(math.Max(v, 0))
+	return v
+}
+
+// Propagate combines the plain result y and the exact gradient g of the output with
+// respect to the inputs x. A nil corr means independent inputs. Err is set for a bad
+// standard deviation, a bad correlation matrix, an out-of-range nominal input or a
+// slope that is not finite. Inputs with StdDev zero contribute nothing.
+func Propagate(rule Rule, x []Measured, corr [][]float64, y float64, g []float64) Result {
+	if err := validate(rule, x, corr, g); err != nil {
+		return Result{Err: err}
+	}
+	res := Result{Value: y, Gradient: append([]float64(nil), g...)}
+	for i, m := range x {
+		if m.StdDev > 0 && (math.IsNaN(g[i]) || math.IsInf(g[i], 0)) {
+			return Result{Err: &UnavailableError{Reason: noSlope}}
+		}
+		lo, hi := rule.limits(i)
+		if res.Warning == nil && m.StdDev > 0 && (m.Value-2*m.StdDev <= lo || m.Value+2*m.StdDev >= hi) {
+			res.Warning = &Warning{Kind: WarningNearLimit, Input: rule.name(i)}
+		}
+	}
+	res.StdDev = math.Sqrt(math.Max(variance(x, corr, g), 0))
 	if math.IsNaN(res.StdDev) || math.IsInf(res.StdDev, 0) {
 		return Result{Err: &UnavailableError{Reason: noSlope}}
 	}
