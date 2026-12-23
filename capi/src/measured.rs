@@ -116,7 +116,7 @@ macro_rules! meas {
 
 #[rustfmt::skip]
 /// The `_u` exports.
-pub mod exports {
+pub mod measured_exports {
     use super::{RmMeasured, RmMeasuredOut, RmSpecialErrorDetail, exact, fault_u, finish, measure, run_u};
     use ricemath_special::{
         beta, beta_inc_inv as bii, erf, erf_inv, erfcx, gamma, gamma_inv, gamma_ratio,

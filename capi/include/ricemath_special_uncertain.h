@@ -46,6 +46,19 @@ typedef struct { float value, std_dev; int32_t note; } rm_measured_out_f32;
 #define RM_SPECIAL_NOTE_NEAR_LIMIT 1
 #define RM_SPECIAL_NOTE_UNAVAILABLE 2
 const char *rm_special_note_text(int32_t note);
+
+/* Measured calls: int32_t rm_special_<name>_u(measured x, ..., rm_measured_out *out,
+ * rm_special_error_detail *detail), and the _u_f32 form with float types. Each real
+ * parameter of the plain function is a rm_measured value (value and std_dev) in the
+ * plain order; an integer order n stays uint32_t. out is one rm_measured_out. The
+ * error detail stays last. A deviation is in the unit of its value, and a temperature
+ * deviation is a difference. A negative, infinite or NaN std_dev gives kind 1 at the
+ * position of its input with the detail field std_dev. binomial_cdf takes k and n as
+ * counts: their std_dev must be 0. Null out gives kind 4 at position n + 1.
+ * The output is written only on status 0. INSPECT note EVEN ON STATUS 0: a nonzero
+ * note names a near_limit input (kind 1) or an unavailable output (kind 2); the value
+ * and std_dev are still valid for kind 1. A call whose only output is unavailable
+ * returns kind 8. */
 int32_t rm_special_gamma_propagate(const rm_measured *in, const double *correlation, rm_measured_out *out, double *gradient, rm_special_error_detail *detail);
 int32_t rm_special_gamma_propagate_f32(const rm_measured_f32 *in, const float *correlation, rm_measured_out_f32 *out, float *gradient, rm_special_error_detail *detail);
 int32_t rm_special_ln_gamma_propagate(const rm_measured *in, const double *correlation, rm_measured_out *out, double *gradient, rm_special_error_detail *detail);
@@ -86,6 +99,100 @@ int32_t rm_special_beta_inc_propagate(const rm_measured *in, const double *corre
 int32_t rm_special_beta_inc_propagate_f32(const rm_measured_f32 *in, const float *correlation, rm_measured_out_f32 *out, float *gradient, rm_special_error_detail *detail);
 int32_t rm_special_beta_inc_inv_propagate(const rm_measured *in, const double *correlation, rm_measured_out *out, double *gradient, rm_special_error_detail *detail);
 int32_t rm_special_beta_inc_inv_propagate_f32(const rm_measured_f32 *in, const float *correlation, rm_measured_out_f32 *out, float *gradient, rm_special_error_detail *detail);
+int32_t rm_special_gamma_u(rm_measured x, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_gamma_u_f32(rm_measured_f32 x, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_ln_gamma_u(rm_measured x, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_ln_gamma_u_f32(rm_measured_f32 x, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_digamma_u(rm_measured x, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_digamma_u_f32(rm_measured_f32 x, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_trigamma_u(rm_measured x, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_trigamma_u_f32(rm_measured_f32 x, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_erf_u(rm_measured x, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_erf_u_f32(rm_measured_f32 x, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_erfc_u(rm_measured x, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_erfc_u_f32(rm_measured_f32 x, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_erfcx_u(rm_measured x, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_erfcx_u_f32(rm_measured_f32 x, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_dawson_u(rm_measured x, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_dawson_u_f32(rm_measured_f32 x, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_erf_inv_u(rm_measured p, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_erf_inv_u_f32(rm_measured_f32 p, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_erfc_inv_u(rm_measured q, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_erfc_inv_u_f32(rm_measured_f32 q, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_beta_u(rm_measured a, rm_measured b, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_beta_u_f32(rm_measured_f32 a, rm_measured_f32 b, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_ln_beta_u(rm_measured a, rm_measured b, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_ln_beta_u_f32(rm_measured_f32 a, rm_measured_f32 b, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_gamma_ratio_u(rm_measured a, rm_measured b, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_gamma_ratio_u_f32(rm_measured_f32 a, rm_measured_f32 b, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_pochhammer_u(rm_measured x, rm_measured n, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_pochhammer_u_f32(rm_measured_f32 x, rm_measured_f32 n, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_gamma_p_u(rm_measured a, rm_measured x, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_gamma_p_u_f32(rm_measured_f32 a, rm_measured_f32 x, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_gamma_q_u(rm_measured a, rm_measured x, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_gamma_q_u_f32(rm_measured_f32 a, rm_measured_f32 x, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_gamma_p_inv_u(rm_measured a, rm_measured p, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_gamma_p_inv_u_f32(rm_measured_f32 a, rm_measured_f32 p, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_gamma_q_inv_u(rm_measured a, rm_measured q, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_gamma_q_inv_u_f32(rm_measured_f32 a, rm_measured_f32 q, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_beta_inc_u(rm_measured a, rm_measured b, rm_measured x, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_beta_inc_u_f32(rm_measured_f32 a, rm_measured_f32 b, rm_measured_f32 x, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_beta_inc_inv_u(rm_measured a, rm_measured b, rm_measured p, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_beta_inc_inv_u_f32(rm_measured_f32 a, rm_measured_f32 b, rm_measured_f32 p, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_erfi_u(rm_measured x, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_erfi_u_f32(rm_measured_f32 x, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_ln_erfc_u(rm_measured x, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_ln_erfc_u_f32(rm_measured_f32 x, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_normal_cdf_u(rm_measured x, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_normal_cdf_u_f32(rm_measured_f32 x, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_ln_normal_cdf_u(rm_measured x, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_ln_normal_cdf_u_f32(rm_measured_f32 x, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_normal_quantile_u(rm_measured p, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_normal_quantile_u_f32(rm_measured_f32 p, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_normal_quantile_upper_u(rm_measured q, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_normal_quantile_upper_u_f32(rm_measured_f32 q, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_ln_normal_quantile_u(rm_measured ln_p, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_ln_normal_quantile_u_f32(rm_measured_f32 ln_p, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_binomial_u(rm_measured n, rm_measured k, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_binomial_u_f32(rm_measured_f32 n, rm_measured_f32 k, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_ln_binomial_u(rm_measured n, rm_measured k, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_ln_binomial_u_f32(rm_measured_f32 n, rm_measured_f32 k, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_ln_pochhammer_u(rm_measured x, rm_measured n, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_ln_pochhammer_u_f32(rm_measured_f32 x, rm_measured_f32 n, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_beta_inc_c_u(rm_measured a, rm_measured b, rm_measured x, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_beta_inc_c_u_f32(rm_measured_f32 a, rm_measured_f32 b, rm_measured_f32 x, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_student_t_cdf_u(rm_measured df, rm_measured t, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_student_t_cdf_u_f32(rm_measured_f32 df, rm_measured_f32 t, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_f_cdf_u(rm_measured d1, rm_measured d2, rm_measured x, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_f_cdf_u_f32(rm_measured_f32 d1, rm_measured_f32 d2, rm_measured_f32 x, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_f_sf_u(rm_measured d1, rm_measured d2, rm_measured x, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_f_sf_u_f32(rm_measured_f32 d1, rm_measured_f32 d2, rm_measured_f32 x, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_binomial_cdf_u(rm_measured k, rm_measured n, rm_measured p, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_binomial_cdf_u_f32(rm_measured_f32 k, rm_measured_f32 n, rm_measured_f32 p, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_expint_en_u(uint32_t n, rm_measured x, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_expint_en_u_f32(uint32_t n, rm_measured_f32 x, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_expint_e1_u(rm_measured x, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_expint_e1_u_f32(rm_measured_f32 x, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_polygamma_u(uint32_t n, rm_measured x, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_polygamma_u_f32(uint32_t n, rm_measured_f32 x, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_hurwitz_zeta_u(rm_measured s, rm_measured q, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_hurwitz_zeta_u_f32(rm_measured_f32 s, rm_measured_f32 q, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_zeta_u(rm_measured s, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_zeta_u_f32(rm_measured_f32 s, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_zetac_u(rm_measured s, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_zetac_u_f32(rm_measured_f32 s, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_dilog_u(rm_measured x, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_dilog_u_f32(rm_measured_f32 x, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_dirichlet_eta_u(rm_measured s, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_dirichlet_eta_u_f32(rm_measured_f32 s, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_struve_h0_u(rm_measured x, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_struve_h0_u_f32(rm_measured_f32 x, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_struve_h1_u(rm_measured x, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_struve_h1_u_f32(rm_measured_f32 x, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_struve_l0_u(rm_measured x, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_struve_l0_u_f32(rm_measured_f32 x, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_struve_l1_u(rm_measured x, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_struve_l1_u_f32(rm_measured_f32 x, rm_measured_out_f32 *out, rm_special_error_detail *detail);
 
 #ifdef __cplusplus
 }
