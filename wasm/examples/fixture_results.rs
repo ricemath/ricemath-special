@@ -249,11 +249,7 @@ fn extra(out: &mut impl Write, data: &str, bound_only: bool) -> Result<(), Failu
     let mut count = 0;
     for file in files {
         let path = file.path();
-        if path.extension().is_none_or(|ext| ext != "tsv")
-            || path
-                .file_name()
-                .is_some_and(|n| n == "uncertain_reference.tsv")
-        {
+        if path.extension().is_none_or(|ext| ext != "tsv") {
             continue;
         }
         let text = std::fs::read_to_string(&path)?;
