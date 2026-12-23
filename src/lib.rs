@@ -77,6 +77,7 @@ pub mod incomplete_beta;
 pub mod incomplete_gamma;
 pub mod polygamma;
 pub mod struve;
+pub mod uncertain;
 
 pub use error::Error;
 pub use float::Float;
