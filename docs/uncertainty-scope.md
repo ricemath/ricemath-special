@@ -15,20 +15,50 @@ finite; errors and representability limits are boundaries, not numeric jumps.
 | `beta_inc_inv::beta_inc_inv` | In scope | finite a > 0, b > 0, 0 <= p <= 1 | p=0,1 endpoints; p=0.5 tail choice; target=I_(1-epsilon)(a,b) coordinate reflection; Newton/bisection (hi=4 max(lo,tiny)); inherits J |
 | `erf::erf` | In scope | finite x | E: x=-1,1 Taylor versus continued fraction; abs/sign at 0; tail underflow/saturation |
 | `erf::erfc` | In scope | finite x | E; tail subtraction at negative x |
+| `erf::erf_u` | In scope | finite x | E: x=-1,1 Taylor versus continued fraction; abs/sign at 0; tail underflow/saturation |
+| `erf::erf_propagate` | In scope | finite x | E: x=-1,1 Taylor versus continued fraction; abs/sign at 0; tail underflow/saturation |
+| `erf::erfc_u` | In scope | finite x | E; tail subtraction at negative x |
+| `erf::erfc_propagate` | In scope | finite x | E; tail subtraction at negative x |
 | `erf_inv::erf_inv` | In scope | finite -1 < p < 1; endpoints return NoValue | p=0 sign/exact zero; p=+-0.5 central versus tail; inherits E through solver samples |
 | `erf_inv::erfc_inv` | In scope | finite 0 < q < 2; endpoints return NoValue | q=0.5,1,1.5; reflection and central versus tail; inherits E through solver samples |
 | `erf_inv::normal_quantile` | In scope | finite 0 < p < 1; endpoints return NoValue | p=0.5 tail choice; inherits inverse-error seams at p=0.25,0.75 |
 | `erf_inv::normal_quantile_upper` | In scope | finite 0 < q < 1; endpoints return NoValue | q=0.5; inherited q=0.25,0.75 (reflected normal_quantile) |
 | `erf_inv::ln_normal_quantile` | In scope | finite ln_p < 0; zero returns NoValue | ln_p=-ln(2); ln_p=ln(MIN_POSITIVE) (-1022 ln2/-126 ln2); inherits quantile seams |
+| `erf_inv::erf_inv_u` | In scope | finite -1 < p < 1; endpoints return NoValue | p=0 sign/exact zero; p=+-0.5 central versus tail; inherits E through solver samples |
+| `erf_inv::erf_inv_propagate` | In scope | finite -1 < p < 1; endpoints return NoValue | p=0 sign/exact zero; p=+-0.5 central versus tail; inherits E through solver samples |
+| `erf_inv::erfc_inv_u` | In scope | finite 0 < q < 2; endpoints return NoValue | q=0.5,1,1.5; reflection and central versus tail; inherits E through solver samples |
+| `erf_inv::erfc_inv_propagate` | In scope | finite 0 < q < 2; endpoints return NoValue | q=0.5,1,1.5; reflection and central versus tail; inherits E through solver samples |
+| `erf_inv::normal_quantile_u` | In scope | finite 0 < p < 1; endpoints return NoValue | p=0.5 tail choice; inherits inverse-error seams at p=0.25,0.75 |
+| `erf_inv::normal_quantile_propagate` | In scope | finite 0 < p < 1; endpoints return NoValue | p=0.5 tail choice; inherits inverse-error seams at p=0.25,0.75 |
+| `erf_inv::normal_quantile_upper_u` | In scope | finite 0 < q < 1; endpoints return NoValue | q=0.5; inherited q=0.25,0.75 (reflected normal_quantile) |
+| `erf_inv::normal_quantile_upper_propagate` | In scope | finite 0 < q < 1; endpoints return NoValue | q=0.5; inherited q=0.25,0.75 (reflected normal_quantile) |
+| `erf_inv::ln_normal_quantile_u` | In scope | finite ln_p < 0; zero returns NoValue | ln_p=-ln(2); ln_p=ln(MIN_POSITIVE) (-1022 ln2/-126 ln2); inherits quantile seams |
+| `erf_inv::ln_normal_quantile_propagate` | In scope | finite ln_p < 0; zero returns NoValue | ln_p=-ln(2); ln_p=ln(MIN_POSITIVE) (-1022 ln2/-126 ln2); inherits quantile seams |
 | `erfcx::erfcx` | In scope | finite x; overflow below about -26.6 (f64), -9.4 (f32) | E; negative-tail exponential overflow |
 | `erfcx::dawson` | In scope | finite x | D: x=-6.5,6.5 series versus asymptotic; sign at 0 |
 | `erfcx::erfi` | In scope | finite x; finite result required (overflow in either tail) | D through Dawson; exponential half factors overflow |
 | `erfcx::ln_erfc` | In scope | finite x; positive infinity returns NoValue; finite log result required | x=0.5 log1p versus scaled tail; inherits E at -1,1 |
 | `erfcx::normal_cdf` | In scope | finite x | E transformed to x=+-sqrt(2); tail underflow/saturation |
 | `erfcx::ln_normal_cdf` | In scope | finite x; finite log result required | ln_erfc transformed to x=-sqrt(2)/2 and +-sqrt(2) |
+| `erfcx::erfcx_u` | In scope | finite x; overflow below about -26.6 (f64), -9.4 (f32) | E; negative-tail exponential overflow |
+| `erfcx::erfcx_propagate` | In scope | finite x; overflow below about -26.6 (f64), -9.4 (f32) | E; negative-tail exponential overflow |
+| `erfcx::dawson_u` | In scope | finite x | D: x=-6.5,6.5 series versus asymptotic; sign at 0 |
+| `erfcx::dawson_propagate` | In scope | finite x | D: x=-6.5,6.5 series versus asymptotic; sign at 0 |
+| `erfcx::erfi_u` | In scope | finite x; finite result required (overflow in either tail) | D through Dawson; exponential half factors overflow |
+| `erfcx::erfi_propagate` | In scope | finite x; finite result required (overflow in either tail) | D through Dawson; exponential half factors overflow |
+| `erfcx::ln_erfc_u` | In scope | finite x; positive infinity returns NoValue; finite log result required | x=0.5 log1p versus scaled tail; inherits E at -1,1 |
+| `erfcx::ln_erfc_propagate` | In scope | finite x; positive infinity returns NoValue; finite log result required | x=0.5 log1p versus scaled tail; inherits E at -1,1 |
+| `erfcx::normal_cdf_u` | In scope | finite x | E transformed to x=+-sqrt(2); tail underflow/saturation |
+| `erfcx::normal_cdf_propagate` | In scope | finite x | E transformed to x=+-sqrt(2); tail underflow/saturation |
+| `erfcx::ln_normal_cdf_u` | In scope | finite x; finite log result required | ln_erfc transformed to x=-sqrt(2)/2 and +-sqrt(2) |
+| `erfcx::ln_normal_cdf_propagate` | In scope | finite x; finite log result required | ln_erfc transformed to x=-sqrt(2)/2 and +-sqrt(2) |
 | `gamma::gamma` | In scope | finite x; exclude nonpositive integers; overflow near 171.62 (f64), 35.04 (f32) | G: positive recurrence integers 1..10; reflection x=0; reflected y=172/36; hard overflow x=172/36; sin_pi argument reduction at half-integers |
 | `gamma::ln_gamma` | In scope | finite x; exclude nonpositive integers; finite log result required | G; x=epsilon (2^-52/2^-23); x=0.75,1.25,1.75,2.25 (local log-gamma series) |
 | `gamma::gamma_sign` | Out of scope: exact sign function | finite x; exclude nonpositive integers | exact signs; changes across excluded poles |
+| `gamma::gamma_u` | In scope | finite x; exclude nonpositive integers; overflow near 171.62 (f64), 35.04 (f32) | G: positive recurrence integers 1..10; reflection x=0; reflected y=172/36; hard overflow x=172/36; sin_pi argument reduction at half-integers |
+| `gamma::gamma_propagate` | In scope | finite x; exclude nonpositive integers; overflow near 171.62 (f64), 35.04 (f32) | G: positive recurrence integers 1..10; reflection x=0; reflected y=172/36; hard overflow x=172/36; sin_pi argument reduction at half-integers |
+| `gamma::ln_gamma_u` | In scope | finite x; exclude nonpositive integers; finite log result required | G; x=epsilon (2^-52/2^-23); x=0.75,1.25,1.75,2.25 (local log-gamma series) |
+| `gamma::ln_gamma_propagate` | In scope | finite x; exclude nonpositive integers; finite log result required | G; x=epsilon (2^-52/2^-23); x=0.75,1.25,1.75,2.25 (local log-gamma series) |
 | `gamma_inv::gamma_p_inv` | In scope | finite a > 0, 0 <= p < 1; p=1 returns NoValue | p=0 endpoint; p=0.5 tail choice; inherits I through solver samples; bracket/Newton/bisection choices |
 | `gamma_inv::gamma_q_inv` | In scope | finite a > 0, 0 < q <= 1; q=0 returns NoValue | q=1 endpoint; q=0.5 tail choice; inherits I through solver samples; bracket/Newton/bisection choices |
 | `gamma_ratio::gamma_ratio` | In scope | finite a > 0, b > 0; finite result required | a or b=170/34; min(a,b)=10; a=b difference ordering; inherits G |
@@ -78,7 +108,8 @@ finite; errors and representability limits are boundaries, not numeric jumps.
 | `Float::is_nan` | Out of scope: primitive trait helper | Sealed f32/f64 operation | Not a special-function API |
 | `Float::is_finite` | Out of scope: primitive trait helper | Sealed f32/f64 operation | Not a special-function API |
 
-No public array, callback, batch, or SIMD function exists in src/ at this head.
+The `_propagate` forms take one-element arrays of values and standard deviations,
+with an optional one-input correlation matrix. No callback, batch, or SIMD API exists.
 Internal helpers are not API entries. VERSION is a constant. Float methods
 are listed individually as helpers. C functions mirror the Rust entries;
 their f32 variants have the same decision. The three C metadata helpers
