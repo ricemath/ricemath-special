@@ -195,7 +195,8 @@ use ricemath_special::{
 };
 
 #[rustfmt::skip]
-mod exports {
+/// The `_propagate` exports.
+pub mod exports {
     use super::*;
     prop!("Propagation for `gamma`.", rm_special_gamma_propagate, rm_special_gamma_propagate_f32, gamma::gamma_propagate, ["x"]);
     prop!("Propagation for `ln_gamma`.", rm_special_ln_gamma_propagate, rm_special_ln_gamma_propagate_f32, gamma::ln_gamma_propagate, ["x"]);
