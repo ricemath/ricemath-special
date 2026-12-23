@@ -23,6 +23,6 @@
   </ItemGroup>
   <!-- RiceMathNativeDir holds one folder per runtime id: <rid>/native/<library file>. -->
   <ItemGroup Condition="'$(RiceMathNativeDir)' != ''">
-    <None Include="$(RiceMathNativeDir)/**/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)" Visible="false" />
+    <None Include="$(RiceMathNativeDir)/**/*" Pack="true" PackagePath="runtimes" Visible="false" />
   </ItemGroup>
 </Project>
