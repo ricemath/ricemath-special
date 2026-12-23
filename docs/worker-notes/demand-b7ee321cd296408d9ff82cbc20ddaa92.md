@@ -9,3 +9,4 @@ Plan: add go/uncertain.go (Measured, Result, Propagate, typed errors) and go/unc
 - 2026-12-23T21:09:00Z launcher: no commit for 60 s; 603 s elapsed. Files changed so far: docs/worker-notes/demand-b7ee321cd296408d9ff82cbc20ddaa92.md, go/uncertain.go, go/uncertain_test.go.
 - 2026-12-23T21:10:00Z launcher: no commit for 60 s; 664 s elapsed. Files changed so far: docs/worker-notes/demand-b7ee321cd296408d9ff82cbc20ddaa92.md, go/uncertain.go, go/uncertain_test.go.
 - 2026-12-23T21:11:00Z launcher: no commit for 60 s; 724 s elapsed. Files changed so far: docs/worker-notes/demand-b7ee321cd296408d9ff82cbc20ddaa92.md, go/uncertain.go, go/uncertain_test.go.
+- 2026-12-23T21:12:01Z launcher: no commit for 60 s; 784 s elapsed. Files changed so far: docs/worker-notes/demand-b7ee321cd296408d9ff82cbc20ddaa92.md, go/uncertain.go, go/uncertain_test.go.
