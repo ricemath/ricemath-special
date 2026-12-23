@@ -75,6 +75,8 @@ fn cfx<T: Float>(x: T) -> Result<T, Error> {
 }
 
 /// The error function `erf(x)`.
+/// It gives the chance that a normal random value lies within a set distance of its mean, after a
+/// scale change: use it in statistics and heat flow.
 ///
 /// # Usage
 ///
@@ -98,6 +100,14 @@ fn cfx<T: Float>(x: T) -> Result<T, Error> {
 /// assert_eq!(erf(-0.5_f64).unwrap(), -v);
 /// ```
 ///
+/// # How it fits
+///
+/// [`erfc`] gives the tail, and [`erf_inv`](crate::erf_inv::erf_inv) runs it
+/// backward. [`normal_cdf`](crate::erfcx::normal_cdf) is the same curve for the standard normal
+/// distribution. The method is a power series for small `|x|` and a [continued
+/// fraction](https://en.wikipedia.org/wiki/Continued_fraction) for large `|x|`. See the [error
+/// function](https://en.wikipedia.org/wiki/Error_function).
+///
 /// # See also
 ///
 /// - [`erfc`]: complementary tail without subtraction.
@@ -113,6 +123,7 @@ pub fn erf<T: Float>(x: T) -> Result<T, Error> {
 }
 
 /// The complementary error function `erfc(x) = 1 - erf(x)`.
+/// It gives 1 minus the error function: use it for a small tail value that keeps all its digits.
 ///
 /// # Usage
 ///
@@ -137,6 +148,12 @@ pub fn erf<T: Float>(x: T) -> Result<T, Error> {
 /// // Above about x = 26.5 the value underflows; it is returned as 0.
 /// assert_eq!(erfc(30.0_f64).unwrap(), 0.0);
 /// ```
+///
+/// # How it fits
+///
+/// Call it in place of `1 - erf(x)` for large `x`. [`erfcx`](crate::erfcx::erfcx) goes further when
+/// even this value underflows. [`erfc_inv`](crate::erf_inv::erfc_inv) runs it backward. See the
+/// [error function](https://en.wikipedia.org/wiki/Error_function).
 ///
 /// # See also
 ///

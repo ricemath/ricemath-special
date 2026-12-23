@@ -191,6 +191,12 @@ fn l<T: Float>(x: T, order: u32) -> Result<T, Error> {
 /// assert!((struve_h0(1.0_f64).unwrap() - 0.568_656_627_048_288).abs() < 1e-14);
 /// ```
 ///
+/// # How it fits
+///
+/// [`struve_h1`] is the order 1 function, and
+/// [`struve_l0`] is the modified form. See the [Struve
+/// function](https://en.wikipedia.org/wiki/Struve_function).
+///
 /// # See also
 ///
 /// - [`struve_h1`]: order 1.
@@ -217,6 +223,12 @@ pub fn struve_h0<T: Float>(x: T) -> Result<T, Error> {
 /// assert_eq!(struve_h1(0.0_f64).unwrap(), 0.0);
 /// assert!(struve_h1(1.0_f64).unwrap() > 0.0);
 /// ```
+///
+/// # How it fits
+///
+/// [`struve_h0`] is the order 0 function, and
+/// [`struve_l1`] is the modified form. See the [Struve
+/// function](https://en.wikipedia.org/wiki/Struve_function).
 ///
 /// # See also
 ///
@@ -247,6 +259,12 @@ pub fn struve_h1<T: Float>(x: T) -> Result<T, Error> {
 /// assert!(struve_l0(1.0_f64).unwrap() > 0.0);
 /// ```
 ///
+/// # How it fits
+///
+/// It is the modified form of [`struve_h0`].
+/// [`struve_l1`] is the order 1 function. See the [Struve
+/// function](https://en.wikipedia.org/wiki/Struve_function).
+///
 /// # See also
 ///
 /// - [`struve_l1`]: order 1.
@@ -275,6 +293,12 @@ pub fn struve_l0<T: Float>(x: T) -> Result<T, Error> {
 /// assert_eq!(struve_l1(0.0_f64).unwrap(), 0.0);
 /// assert!(struve_l1(1.0_f64).unwrap() > 0.0);
 /// ```
+///
+/// # How it fits
+///
+/// It is the modified form of [`struve_h1`].
+/// [`struve_l0`] is the order 0 function. See the [Struve
+/// function](https://en.wikipedia.org/wiki/Struve_function).
 ///
 /// # See also
 ///

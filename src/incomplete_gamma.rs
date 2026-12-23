@@ -104,6 +104,11 @@ fn expint_series<T: Float>(n: u32, x: T) -> Result<T, Error> {
 /// assert_eq!(expint_en(3, 0.0_f64).unwrap(), 0.5);
 /// ```
 ///
+/// # How it fits
+///
+/// [`expint_e1`] is the case of order 1. See the [exponential
+/// integral](https://en.wikipedia.org/wiki/Exponential_integral).
+///
 /// # See also
 ///
 /// [`expint_e1`] is the order-one case.
@@ -152,6 +157,11 @@ pub fn expint_en<T: Float>(n: u32, x: T) -> Result<T, Error> {
 /// use ricemath_special::incomplete_gamma::{expint_e1, expint_en};
 /// assert_eq!(expint_e1(2.0_f32).unwrap(), expint_en(1, 2.0_f32).unwrap());
 /// ```
+///
+/// # How it fits
+///
+/// [`expint_en`] covers the other integer orders. See the
+/// [exponential integral](https://en.wikipedia.org/wiki/Exponential_integral).
 ///
 /// # See also
 ///
@@ -234,6 +244,8 @@ pub(crate) fn gamma_pq<T: Float>(a: T, x: T) -> Result<(T, T), Error> {
 }
 
 /// The regularized lower incomplete gamma function `P(a, x)`.
+/// It gives the chance that a gamma-distributed random value is at most `x`: use it for waiting
+/// times and the chi-squared test.
 ///
 /// `P(a, x) = integral from 0 to x of t^(a-1) exp(-t) dt / Gamma(a)`.
 ///
@@ -263,6 +275,12 @@ pub(crate) fn gamma_pq<T: Float>(a: T, x: T) -> Result<(T, T), Error> {
 /// assert!((gamma_p(1.0_f64, 1.0).unwrap() - (1.0 - libm::exp(-1.0))).abs() < 1e-14);
 /// ```
 ///
+/// # How it fits
+///
+/// [`gamma_q`] is the other tail, and the two add up to 1.
+/// [`gamma_p_inv`](crate::gamma_inv::gamma_p_inv) runs it backward. See the [incomplete gamma
+/// function](https://en.wikipedia.org/wiki/Incomplete_gamma_function).
+///
 /// # See also
 ///
 /// - [`gamma_q`]: the upper-tail probability.
@@ -273,6 +291,8 @@ pub fn gamma_p<T: Float>(a: T, x: T) -> Result<T, Error> {
 }
 
 /// The regularized upper incomplete gamma function `Q(a, x) = 1 - P(a, x)`.
+/// It gives the chance that a gamma-distributed random value is above `x`: use it for a small upper
+/// tail such as a p-value.
 ///
 /// `Q(a, x) = integral from x to infinity of t^(a-1) exp(-t) dt / Gamma(a)`.
 ///
@@ -301,6 +321,13 @@ pub fn gamma_p<T: Float>(a: T, x: T) -> Result<T, Error> {
 /// assert_eq!(gamma_q(2.0_f32, 0.0).unwrap(), 1.0);
 /// assert!((gamma_q(1.0_f64, 1.0).unwrap() - libm::exp(-1.0)).abs() < 1e-14);
 /// ```
+///
+/// # How it fits
+///
+/// [`gamma_p`] is the lower tail.
+/// [`gamma_q_inv`](crate::gamma_inv::gamma_q_inv) runs it backward. See the [chi-squared
+/// distribution](https://en.wikipedia.org/wiki/Chi-squared_distribution) for the link to the chi-
+/// squared test.
 ///
 /// # See also
 ///

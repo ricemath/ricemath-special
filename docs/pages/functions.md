@@ -4,26 +4,85 @@
 
 ## In plain words
 
-This library calculates special functions. A special function is a named formula that many sciences need and that has no simple form. The library works on real numbers, for `f32` and `f64`.
-Many tests in statistics use these functions. For example, a p-value of a chi-squared test is one call to `gamma_q`.
-An engineer can use the library to turn a chance into a limit. For example: a part fails with a gamma-distributed life. Which life do 99 of 100 parts reach? Call `gamma_q_inv(a, 0.99)` and scale the result.
-A scientist can use it to scale a very large factorial, for example `ln_gamma(1000.0)`.
-Each function checks its inputs. When an input is not valid, the function returns an error and not a wrong number.
-The library needs no other package. It allocates no memory and it works without the standard library.
+This library calculates special functions. A [special function](https://en.wikipedia.org/wiki/Special_functions) is a named formula that many sciences need and that has no simple form.
+
+**What you can do with it:**
+- Turn a test statistic into a p-value. A chi-squared test is one call to [gamma_q](#gamma_q).
+- Turn a chance into a limit. For a part with a gamma-distributed life, [gamma_q_inv](#gamma_q_inv) finds the life that 99 of 100 parts reach.
+- Work with huge factorials without overflow. [ln_gamma](#ln_gamma) gives the logarithm of the factorial of a big number, for example of 1000.
+- Find the chance that a normal random value lies within a set distance of its mean, with [erf](#erf) and [erfc](#erfc). Find the distance for a given chance with [erf_inv](#erf_inv).
+- Compute chances for fractions and rates with [beta_inc](#beta_inc), and find the limit for a chance with [beta_inc_inv](#beta_inc_inv).
+- Fit a gamma or beta model to data with [digamma](#digamma) and [trigamma](#trigamma).
+- Divide two huge gamma values, or build a rising product, with [gamma_ratio](#gamma_ratio) and [pochhammer](#pochhammer).
+
+**Who uses it:**
+- Statisticians: they get p-values and confidence limits from the chi-squared, t, F, binomial and normal distributions.
+- Reliability engineers: they turn a failure chance into a life limit for a gamma-distributed part life.
+- Physicists: they use the error function, [erfcx](#erfcx) and [dawson](#dawson) for heat flow, plasma physics and spectral line shapes.
+- Scientists who count things: they use ln_gamma, because the factorial of a large number is too big to store.
+
+**Main topics:**
+- [Gamma function](https://en.wikipedia.org/wiki/Gamma_function): the smooth version of the factorial, with its logarithm and its sign.
+- [Digamma function](https://en.wikipedia.org/wiki/Digamma_function) and [trigamma function](https://en.wikipedia.org/wiki/Trigamma_function): the first two rates of change of the logarithm of gamma.
+- [Beta function](https://en.wikipedia.org/wiki/Beta_function): the scale factor of the beta distribution, built from gamma.
+- [Rising factorial](https://en.wikipedia.org/wiki/Falling_and_rising_factorials) (Pochhammer symbol): a product of consecutive terms, with a real count.
+- [Error function](https://en.wikipedia.org/wiki/Error_function): the chance of a normal value near its mean, and its complement.
+- [Dawson function](https://en.wikipedia.org/wiki/Dawson_function): a close relative of the error function for imaginary arguments.
+- [Incomplete gamma function](https://en.wikipedia.org/wiki/Incomplete_gamma_function): the chance for the gamma distribution, which includes the chi-squared test.
+- [Incomplete beta function](https://en.wikipedia.org/wiki/Beta_function#Incomplete_beta_function): the chance for the beta distribution, which includes the t, F and binomial tests.
+- [Quantile function](https://en.wikipedia.org/wiki/Quantile_function) (inverse functions): the limit for a given chance. Each chance function has one.
+- Also in the library, by module path and not on this page: the exponential integral, the Riemann zeta and dilogarithm functions, the Struve functions, the binomial coefficient and the normal distribution. See the documentation of each module.
+
+**A small example.** A chi-squared test with 5 degrees of freedom and a statistic of 8 gives `gamma_q(2.5, 4.0)`. The result is `0.15623562757772244`. This is the p-value: about 16 in 100. In Rust:
+
+```rust
+use ricemath_special::gamma_q;
+let p_value = gamma_q(2.5_f64, 4.0)?; // 0.15623562757772244
+```
+
+Each function checks its inputs. When an input is not valid, the function returns an error and not a wrong number. The library works on real numbers, for `f32` and `f64`. It needs no other package. It allocates no memory and it works without the standard library (<abbr title="Rust code that runs without the standard library, for example on a small chip">no_std</abbr>).
 
 ## Words to know
 
-- **Gamma function:** the smooth version of the factorial. Gamma(n + 1) is n factorial for whole numbers n.
-- **Pole:** a point where a function has no finite value, for example gamma at 0.
-- **Regularized:** divided by a total, so that the result runs from 0 to 1 and you can read it as a chance.
-- **Incomplete:** summed or integrated over part of the range only, up to a limit `x`.
-- **Tail:** the chance of a value beyond a limit. The lower tail is the chance below the limit. The upper tail is the chance above it.
-- **Inverse:** the function that runs backward. It takes a result and gives the input that made it.
-- **Shape:** a number that sets the form of a distribution. The letters `a` and `b` name shapes.
-- **Logarithm (ln):** the power to which you raise the number e (about 2.718) to get the value. It turns huge numbers into small ones.
-- **Series:** a sum of many terms. **Continued fraction:** a fraction that holds a fraction in its denominator, and so on. Both are ways to calculate a function.
-- **Newton solver:** a method that finds an input by repeated better guesses.
-- **Invalid input:** an input that the function does not accept, for example NaN (not a number) or a value out of range.
+- **[Gamma function](https://en.wikipedia.org/wiki/Gamma_function):** the smooth version of the factorial. Gamma(n + 1) is n factorial for whole numbers n.
+- **[Pole](https://en.wikipedia.org/wiki/Zeros_and_poles):** a point where a function has no finite value, for example gamma at 0.
+- **[Regularized](https://en.wikipedia.org/wiki/Regularized_gamma_function):** divided by a total, so that the result runs from 0 to 1 and you can read it as a chance.
+- **[Incomplete](https://en.wikipedia.org/wiki/Incomplete_gamma_function):** summed or integrated over part of the range only, up to a limit `x`.
+- **[Tail](https://en.wikipedia.org/wiki/Survival_function):** the chance of a value beyond a limit. The lower tail is the chance below the limit. The upper tail is the chance above it.
+- **[Inverse](https://en.wikipedia.org/wiki/Inverse_function):** the function that runs backward. It takes a result and gives the input that made it.
+- **[Shape](https://en.wikipedia.org/wiki/Shape_parameter):** a number that sets the form of a distribution. The letters `a` and `b` name shapes.
+- **[Logarithm (ln)](https://en.wikipedia.org/wiki/Natural_logarithm):** the power to which you raise the number e (about 2.718) to get the value. It turns huge numbers into small ones.
+- **[Series](https://en.wikipedia.org/wiki/Series_(mathematics)):** a sum of many terms. **[Continued fraction](https://en.wikipedia.org/wiki/Continued_fraction):** a fraction that holds a fraction in its denominator, and so on. Both are ways to calculate a function.
+- **[Newton solver](https://en.wikipedia.org/wiki/Newton%27s_method):** a method that finds an input by repeated better guesses.
+- **[p-value](https://en.wikipedia.org/wiki/P-value):** the chance of a result at least as extreme as the one you saw, if the null hypothesis is true.
+- **[Derivative](https://en.wikipedia.org/wiki/Derivative) (rate of change):** how fast a function changes when its input changes.
+- **[Overflow](https://en.wikipedia.org/wiki/Arithmetic_overflow):** a result that is larger than the biggest number the type can hold.
+- **[NaN](https://en.wikipedia.org/wiki/NaN):** "not a number", the value of a failed calculation such as 0 divided by 0.
+- **Invalid input:** an input that the function does not accept, for example NaN or a value out of range.
+
+## How the parts fit together
+
+![Map of the function groups: the gamma family feeds the beta functions, the incomplete gamma functions and the incomplete beta functions; each incomplete function has an inverse; the error functions are a separate group.](../images/function-map.svg)
+
+- **Gamma family** ([gamma](#gamma), [ln_gamma](#ln_gamma), [gamma_sign](#gamma_sign), [digamma](#digamma), [trigamma](#trigamma)): the base of the library. The other groups use its code. Call [ln_gamma](#ln_gamma) with [gamma_sign](#gamma_sign) when [gamma](#gamma) is too big.
+- **Beta function and ratios** ([beta](#beta), [ln_beta](#ln_beta), [gamma_ratio](#gamma_ratio), [pochhammer](#pochhammer)): products and quotients of gamma values. Use these and not a quotient of two [gamma](#gamma) calls, which can overflow.
+- **Error functions** ([erf](#erf), [erfc](#erfc), [erfcx](#erfcx), [dawson](#dawson), [erf_inv](#erf_inv), [erfc_inv](#erfc_inv)): chances for the normal curve. Use [erfc](#erfc) for a small tail and [erfcx](#erfcx) when even [erfc](#erfc) is too small to store.
+- **Incomplete gamma** ([gamma_p](#gamma_p), [gamma_q](#gamma_q), [gamma_p_inv](#gamma_p_inv), [gamma_q_inv](#gamma_q_inv)): from a limit to a chance, and back. Use [gamma_q](#gamma_q) for a p-value.
+- **Incomplete beta** ([beta_inc](#beta_inc), [beta_inc_inv](#beta_inc_inv)): the same for the beta distribution.
+
+The usual order of calls: first check what your problem needs (a chance, a limit or a scale). Call the chance function to go from a limit to a chance. Call its inverse to go from a chance to a limit. Check each result for an error before you use it.
+
+The next drawing shows the gamma function. It passes through the factorials.
+
+![Curve of the gamma function from x = 0.2 to 5, with dots at 1, 1, 2, 6 and 24 for the factorials of 0 to 4.](../images/gamma-curve.svg)
+
+The next drawing shows the two chances of the incomplete gamma function for shape 2. They always add up to 1.
+
+![Two curves for shape 2: P rises from 0 to 1 and Q falls from 1 to 0, with a marked point at x = 3 where P is 0.8008517265285443.](../images/gamma-p-q.svg)
+
+The last drawing shows the error function and its complement.
+
+![The error function rises from -1 to 1. Its complement falls from 2 to 0. A dot marks erf(0.5) = 0.5205.](../images/erf-erfc.svg)
 
 ## Gamma family
 
@@ -42,6 +101,11 @@ Functions that extend the factorial.
 
 **Method:** Stirling series for large `x`, a reflection formula for negative `x`, and a recurrence to move small `x` up.
 
+**More detail:** Gamma(n) is (n - 1)! for whole numbers n, so gamma(5) is 24. The curve passes between those points, and gamma(0.5) is the square root of pi. The code uses the [Stirling series](https://en.wikipedia.org/wiki/Stirling%27s_approximation) with 8 correction terms for `x` of 10 or more. For `x` from 0 up to 10 it moves `x` up with the recurrence Gamma(x) = Gamma(x + n) / (x (x + 1) ... (x + n - 1)), in at most 10 steps. For negative `x` it uses the [reflection formula](https://en.wikipedia.org/wiki/Gamma_function) Gamma(x) = pi / (sin(pi x) Gamma(1 - x)). The result overflows above about 171.62 for `f64` and 35.04 for `f32`.
+
+**How it fits:** Call [ln_gamma](#ln_gamma) and [gamma_sign](#gamma_sign) instead when the value is too big to store. [beta](#beta), [gamma_ratio](#gamma_ratio) and [pochhammer](#pochhammer) build on it.
+
+
 ### ln_gamma
 
 **In plain words:** Gives the natural logarithm of the absolute value of gamma. Use it when gamma itself is too big to store, for example for `x` of 1000.
@@ -54,6 +118,11 @@ Functions that extend the factorial.
 **It fails when:** `x` is not finite (invalid input). `x` is 0 or a negative whole number (no value).
 
 **Method:** Stirling series for large `x`, and a reflection formula and a recurrence for the other values.
+
+**More detail:** The result is ln of the absolute value of gamma, so it stays small when gamma is huge. For example, `ln_gamma(100.0)` is 359.1342053695754, which is the logarithm of 99!. For `x` of 10 or more the code uses the [Stirling series](https://en.wikipedia.org/wiki/Stirling%27s_approximation). Near 1 and 2, where the logarithm is 0, it uses a special series so that the result keeps its relative accuracy. For negative `x` it uses the reflection formula. The `f64` result overflows only for `x` above about 2.5e305.
+
+**How it fits:** Use it with [gamma_sign](#gamma_sign) to rebuild the signed value that [gamma](#gamma) would give. [ln_beta](#ln_beta) is the same idea for the beta function.
+
 
 ### gamma_sign
 
@@ -68,6 +137,11 @@ Functions that extend the factorial.
 
 **Method:** It looks at the sign of `x` and at the integer part of `x`, because gamma changes sign between each pair of negative whole numbers.
 
+**More detail:** Gamma is positive for every positive `x`. For negative `x` that is not a whole number, gamma changes sign at each pole, so the sign alternates. For example `gamma_sign(-0.5)` is -1 and `gamma_sign(-1.5)` is 1. The code finds the sign from the sign of sin(pi x), which is exact at the whole numbers. It never computes the size of gamma, so it cannot overflow.
+
+**How it fits:** Pair it with [ln_gamma](#ln_gamma): the sign from this function times exp of the logarithm gives gamma. [gamma](#gamma) gives both in one value when that value fits the type.
+
+
 ### digamma
 
 **In plain words:** Gives the rate of change of ln(gamma) at a point. Use it in statistics, for example to fit a gamma or beta distribution.
@@ -81,6 +155,11 @@ Functions that extend the factorial.
 
 **Method:** A recurrence moves `x` up to 10 or more, then an asymptotic series gives the value; a reflection formula handles negative `x`.
 
+**More detail:** Digamma is the [derivative](https://en.wikipedia.org/wiki/Derivative) of ln(gamma). Its value at 1 is minus the [Euler-Mascheroni constant](https://en.wikipedia.org/wiki/Euler%E2%80%93Mascheroni_constant), -0.5772156649015323. The code adds the terms 1/x + 1/(x + 1) + ... to move `x` up to 10 or more. Then it uses an asymptotic series (a series that is accurate for large `x`). For negative `x` it uses a reflection formula with the cotangent. The name of the family is [polygamma function](https://en.wikipedia.org/wiki/Polygamma_function).
+
+**How it fits:** [trigamma](#trigamma) is the next rate of change. Both use the recurrence of [gamma](#gamma). `polygamma` (module `polygamma`) covers higher orders.
+
+
 ### trigamma
 
 **In plain words:** Gives the rate of change of digamma at a point. Use it when you need the variance of an estimate in a gamma or beta model.
@@ -93,6 +172,11 @@ Functions that extend the factorial.
 **It fails when:** `x` is not finite (invalid input). `x` is 0 or a negative whole number (no value).
 
 **Method:** A recurrence moves `x` up to 10 or more, then an asymptotic series gives the value; a reflection formula handles negative `x`.
+
+**More detail:** Trigamma is the derivative of [digamma](#digamma), so it is the second derivative of ln(gamma). Its value at 1 is pi squared over 6, 1.6449340668482264. It is positive for `x > 0`. The code uses the same plan as digamma: a recurrence up to 10 or more, then an asymptotic series, and a reflection formula for negative `x`. For a tiny `x` such as 1e-300 the value overflows and the function returns the no value error. See also the [polygamma function](https://en.wikipedia.org/wiki/Polygamma_function).
+
+**How it fits:** Use it with [digamma](#digamma) to get the variance of an estimate in a gamma or beta model. `polygamma` (module `polygamma`) gives the higher orders.
+
 
 ## Beta function and ratios
 
@@ -112,6 +196,11 @@ Functions that combine two gamma values.
 
 **Method:** It uses the gamma method, in a form that does not overflow for large `a` and `b`.
 
+**More detail:** Beta(a, b) is the number that scales the beta distribution so that its total chance is 1. It equals gamma(a) times gamma(b) over gamma(a + b). For example `beta(2.0, 3.0)` is 1/12, 0.08333333333333333. When a + b is below 170 for `f64` (34 for `f32`) the code uses the gamma values. For larger values it takes exp of [ln_beta](#ln_beta), so that no part overflows. Read more in the article on the [beta function](https://en.wikipedia.org/wiki/Beta_function).
+
+**How it fits:** It is built from [gamma](#gamma). Use [ln_beta](#ln_beta) when the value is very small or very large, and [beta_inc](#beta_inc) for the chance up to a limit.
+
+
 ### ln_beta
 
 **In plain words:** Gives the natural logarithm of the beta function. Use it when beta itself is too big or too small to store.
@@ -125,6 +214,11 @@ Functions that combine two gamma values.
 **It fails when:** `a` or `b` is not finite or not above 0 (invalid input). The result is not finite in the type (no value).
 
 **Method:** It uses the log-gamma method, in a form that keeps its accuracy for large `a` and `b`.
+
+**More detail:** This is ln of [beta](#beta). For example `ln_beta(100.0, 200.0)` is -192.13419227497894, while beta itself is a tiny number. For large shapes the code adds three Stirling series (see [Stirling's approximation](https://en.wikipedia.org/wiki/Stirling%27s_approximation)) in one formula. This way it never subtracts two huge logarithms. A sum of three ln_gamma calls would lose all digits for `a = 1` and `b = 1e10`.
+
+**How it fits:** [beta](#beta) gives the plain value. [ln_gamma](#ln_gamma) is the one-argument version of the same idea.
+
 
 ### gamma_ratio
 
@@ -140,6 +234,11 @@ Functions that combine two gamma values.
 
 **Method:** It takes the difference of two log-gamma values in a way that loses few digits.
 
+**More detail:** The result is gamma(a) over gamma(b). For example `gamma_ratio(100.5, 100.0)` is 9.987507861262516, close to the square root of 100. When both `a` and `b` are below 170 for `f64` (34 for `f32`) the code divides the two gamma values. Otherwise it takes exp of the difference of two log-gamma values. Do not use `gamma_ratio(x + n, x)` for a rising product when `n` is small: use [pochhammer](#pochhammer).
+
+**How it fits:** It uses the same code as [gamma](#gamma) and [ln_gamma](#ln_gamma). [pochhammer](#pochhammer) is the better choice for gamma(x + n) over gamma(x).
+
+
 ### pochhammer
 
 **In plain words:** Gives the rising product x times (x + 1) times (x + 2) and so on, for `n` factors. Use it in series and in counting formulas. The count `n` does not need to be a whole number.
@@ -153,6 +252,11 @@ Functions that combine two gamma values.
 **It fails when:** `x` is not finite or not above 0 (invalid input). `n` is not finite or below 0 (invalid input). The result is larger than the biggest number of the type (no value).
 
 **Method:** It uses the gamma ratio method.
+
+**More detail:** The [rising factorial](https://en.wikipedia.org/wiki/Falling_and_rising_factorials) (x)_n is x times (x + 1) and so on, for `n` factors. For example `pochhammer(3.0, 2.0)` is 3 times 4, which is 12 (the README shows 11.999999999999993, which is 12 up to rounding). The code allows a real `n`. It uses the identity with gamma(x + n) over gamma(x), and it keeps `n` as a number of its own in the difference of two log-gamma values, so the rounding of `x + n` costs no digits. For `n = 0` the result is exactly 1.
+
+**How it fits:** It is a safer form of [gamma_ratio](#gamma_ratio) when `n` is small next to `x`. It also uses [gamma](#gamma) code.
+
 
 ## Error functions
 
@@ -171,6 +275,11 @@ Functions about the normal curve.
 
 **Method:** A power series for small `|x|` and a continued fraction for large `|x|`.
 
+**More detail:** For a normal random value with mean 0 and standard deviation s, the chance of a value within distance `x s sqrt(2)` of 0 is erf(x). The function is odd: erf(-x) is minus erf(x). For example `erf(0.5)` is 0.5204998778130465. For `|x|` up to 1 the code sums a power series (the [Maclaurin series](https://en.wikipedia.org/wiki/Taylor_series) of the integral). Above 1 it uses a [continued fraction](https://en.wikipedia.org/wiki/Continued_fraction) for the tail and subtracts it from 1. See the article on the [error function](https://en.wikipedia.org/wiki/Error_function).
+
+**How it fits:** [erfc](#erfc) gives the tail. [erf_inv](#erf_inv) runs it backward. `normal_cdf` (module `erfcx`) is the same curve for the standard normal distribution.
+
+
 ### erfc
 
 **In plain words:** Gives 1 minus the error function. Use it when `x` is large and you need the small tail value with full accuracy. A direct `1 - erf(x)` would lose all digits.
@@ -183,6 +292,11 @@ Functions about the normal curve.
 **It fails when:** `x` is not finite (invalid input). The continued fraction does not converge (no convergence); this is rare.
 
 **Method:** A power series for small `|x|` and a continued fraction for large `|x|`.
+
+**More detail:** This is 1 - erf(x). For a normal random value it is the chance of a value farther from the mean than `x s sqrt(2)`, on both sides. For example `erfc(3.0)` is 0.000022090496998585448. For `x` above 1 the code computes the tail directly with a continued fraction, so a small value keeps all its digits. The value underflows to 0 above about 26.5 for `f64` and 10 for `f32`. For `x` below -1 it returns 2 minus the tail.
+
+**How it fits:** Use it in place of `1 - erf(x)` for large `x`. [erfcx](#erfcx) goes further when even [erfc](#erfc) underflows. [erfc_inv](#erfc_inv) runs it backward.
+
 
 ### erfcx
 
@@ -197,6 +311,11 @@ Functions about the normal curve.
 
 **Method:** A power series for small `|x|` and a continued fraction for large `|x|`.
 
+**More detail:** This is exp(x squared) times [erfc](#erfc)(x). The factor cancels the fast fall of erfc, so the result stays in range for large `x`. For example `erfcx(10.0)` is 0.056140992743822574. For large `x` it behaves like 1 over (x sqrt(pi)). For `x` above 1 the code uses a continued fraction. For very negative `x` the result overflows: below about -26.6 for `f64` and -9.4 for `f32`. See also the [Faddeeva function](https://en.wikipedia.org/wiki/Faddeeva_function), which extends it to complex numbers.
+
+**How it fits:** It extends [erfc](#erfc) to a wider range. [erfc_inv](#erfc_inv) calls it inside its solver. `ln_erfc` (module `erfcx`) gives the logarithm.
+
+
 ### dawson
 
 **In plain words:** Gives Dawson's integral. Use it in plasma physics, in spectral line shapes and in the study of the imaginary error function.
@@ -209,6 +328,11 @@ Functions about the normal curve.
 **It fails when:** `x` is not finite (invalid input).
 
 **Method:** A power series for small `|x|` and an asymptotic series for large `|x|`.
+
+**More detail:** Dawson's integral is F(x) = exp(-x squared) times the integral of exp(t squared) from 0 to x. For example `dawson(1.0)` is 0.5380795069127683. It is odd, and for large `x` it falls like 1 over (2x). For `|x|` below 6.5 the code sums a power series with positive terms. For larger `|x|` it sums an asymptotic series. The plain alternating series would lose all its digits above `|x| = 5`. See the article on the [Dawson function](https://en.wikipedia.org/wiki/Dawson_function).
+
+**How it fits:** It is a relative of [erfcx](#erfcx): `erfi` (module `erfcx`) is 2 exp(x squared) dawson(x) over sqrt(pi).
+
 
 ### erf_inv
 
@@ -223,6 +347,11 @@ Functions about the normal curve.
 
 **Method:** A bracketed Newton solver on `erf` or `erfc`, with a symmetry rule for negative `p`.
 
+**More detail:** The result is the `x` with erf(x) = p. For example `erf_inv(0.5)` is 0.4769362762044699. For `p` of -1 or 1 the answer is infinite, so the function returns the no value error. The code uses the symmetry erf_inv(-p) = -erf_inv(p). For `|p|` up to 1/2 it solves erf(x) = |p|, and above that it calls [erfc_inv](#erfc_inv) of 1 - |p|. The solver is [Newton's method](https://en.wikipedia.org/wiki/Newton%27s_method) inside a bracket, with bisection as a fall back. It stops when a step is below 4 times the machine epsilon times `|x|`, or after 100 steps.
+
+**How it fits:** It is the inverse of [erf](#erf). For a tail chance that you know with full accuracy, call [erfc_inv](#erfc_inv). `normal_quantile` (module `erf_inv`) works with the normal curve directly.
+
+
 ### erfc_inv
 
 **In plain words:** Answers this question: which `x` gives `erfc(x) = q`? Use it when `q` is a small tail chance that you know with full accuracy.
@@ -235,6 +364,11 @@ Functions about the normal curve.
 **It fails when:** `q` is not finite or is outside 0 to 2 (invalid input). `q` is exactly 0 or 2 (no value, because the answer is infinite). The solver does not stop within 100 steps (no convergence).
 
 **Method:** A bracketed Newton solver on `erfc`, with a symmetry rule for `q` above 1.
+
+**More detail:** The result is the `x` with erfc(x) = q. For example `erfc_inv(0.5)` is 0.4769362762044699, the same as `erf_inv(0.5)`. For `q` of 0 or 2 the answer is infinite and the function returns the no value error. For `q` above 1 it uses erfc_inv(q) = -erfc_inv(2 - q). For `q` below 1/2 it solves a scaled form with [erfcx](#erfcx), so that a tiny `q` does not underflow. The solver is [Newton's method](https://en.wikipedia.org/wiki/Newton%27s_method) inside a bracket, with at most 100 steps.
+
+**How it fits:** It is the inverse of [erfc](#erfc). [erf_inv](#erf_inv) calls it for `p` near 1. `normal_quantile_upper` (module `erf_inv`) works with the normal curve directly.
+
 
 ## Incomplete gamma functions
 
@@ -254,6 +388,11 @@ Chances for the gamma distribution, and their inverses.
 
 **Method:** A power series for small `x` and a continued fraction for large `x`.
 
+**More detail:** P(a, x) is the chance that a value of the [gamma distribution](https://en.wikipedia.org/wiki/Gamma_distribution) with shape `a` is at most `x`. For example `gamma_p(2.0, 3.0)` is 0.8008517265285443. For `x` of a + 1 or more the code finds the upper tail with a continued fraction and subtracts it from 1. For smaller `x` and `a` of 1 or more it sums a power series. For `a` below 1 it computes both tails without cancellation, also for a tiny `a`. See the article on the [incomplete gamma function](https://en.wikipedia.org/wiki/Incomplete_gamma_function).
+
+**How it fits:** [gamma_q](#gamma_q) is the other tail, and the two add up to 1. [gamma_p_inv](#gamma_p_inv) runs it backward. It builds on the code of [ln_gamma](#ln_gamma).
+
+
 ### gamma_q
 
 **In plain words:** Gives the chance that a gamma-distributed random value is more than `x`. Use it when you need the small upper tail with full accuracy, for example a p-value.
@@ -267,6 +406,11 @@ Chances for the gamma distribution, and their inverses.
 **It fails when:** `a` is not finite or not above 0 (invalid input). `x` is not finite or is negative (invalid input). A series or fraction does not converge (no convergence). The tail is not finite (no value).
 
 **Method:** A power series for small `x` and a continued fraction for large `x`.
+
+**More detail:** Q(a, x) is the chance that a gamma-distributed value is above `x`. A chi-squared test with k degrees of freedom and statistic s has the p-value Q(k/2, s/2). For example `gamma_q(2.5, 4.0)` is 0.15623562757772244, the p-value for 5 degrees of freedom and a statistic of 8. The code uses the same method as [gamma_p](#gamma_p), and it takes the complement only where the other value is at most about 1/2. A small tail therefore keeps its digits. See the [chi-squared distribution](https://en.wikipedia.org/wiki/Chi-squared_distribution).
+
+**How it fits:** Use it when you need the upper tail and [gamma_p](#gamma_p) when you need the lower tail. [gamma_q_inv](#gamma_q_inv) runs it backward.
+
 
 ### gamma_p_inv
 
@@ -282,6 +426,11 @@ Chances for the gamma distribution, and their inverses.
 
 **Method:** A bracketed Newton solver that works with the smaller of the two tails.
 
+**More detail:** The result is the `x` with P(a, x) = p. For example `gamma_p_inv(2.0, 0.5)` is 1.678346990016661, the median of the gamma distribution with shape 2. The code works with the smaller of the two tails and solves for ln(x), so that a tail value such as 1e-300 keeps its relative accuracy. It first finds a bracket: it starts at `x = a` (or 1 for `a` below 1) and multiplies or divides by 4, in at most 2000 steps. Then it runs [Newton's method](https://en.wikipedia.org/wiki/Newton%27s_method) with bisection as a fall back, in at most 200 steps.
+
+**How it fits:** It is the inverse of [gamma_p](#gamma_p). Use [gamma_q_inv](#gamma_q_inv) when you know the upper tail.
+
+
 ### gamma_q_inv
 
 **In plain words:** Answers this question: which `x` gives `gamma_q(a, x) = q`? Use it when you know the small upper tail chance, for example a p-value, and need the limit.
@@ -295,6 +444,11 @@ Chances for the gamma distribution, and their inverses.
 **It fails when:** `a` or `q` is not valid (invalid input). `q` is exactly 0 (no value, because the answer is infinite). The solver does not converge (no convergence).
 
 **Method:** A bracketed Newton solver that works with the smaller of the two tails.
+
+**More detail:** The result is the `x` with Q(a, x) = q. For example `gamma_q_inv(3.0, 0.99)` is 0.4360451650782934: only 1 value in 100 is below it. For the life example above, 99 in 100 parts last at least this long after you scale the result to the units of the life. The method is the same as for [gamma_p_inv](#gamma_p_inv): the smaller tail, a bracket, and [Newton's method](https://en.wikipedia.org/wiki/Newton%27s_method) in ln(x). For `q` of 0 the answer is infinite, so the function returns the no value error.
+
+**How it fits:** It is the inverse of [gamma_q](#gamma_q). [gamma_p_inv](#gamma_p_inv) takes the lower tail instead.
+
 
 ## Incomplete beta functions
 
@@ -315,6 +469,11 @@ Chances for the beta distribution, and their inverse.
 
 **Method:** A continued fraction, with a swap of the two shapes when `x` is large.
 
+**More detail:** I_x(a, b) is the chance that a value of the [beta distribution](https://en.wikipedia.org/wiki/Beta_distribution) with shapes `a` and `b` is at most `x`. For example `beta_inc(2.0, 3.0, 0.4)` is 0.5248. The code evaluates a continued fraction. When `x` is at or above (a + 1) / (a + b + 2) it swaps the two shapes, using I_x(a, b) = 1 - I_(1-x)(b, a), so that the fraction is always evaluated where it converges well. See the article on the [incomplete beta function](https://en.wikipedia.org/wiki/Beta_function#Incomplete_beta_function).
+
+**How it fits:** [beta_inc_inv](#beta_inc_inv) runs it backward. It uses the code of [ln_gamma](#ln_gamma) for the factor in front. `student_t_cdf`, `f_cdf` and `binomial_cdf` (module `incomplete_beta`) are built on it.
+
+
 ### beta_inc_inv
 
 **In plain words:** Answers this question: which `x` gives `beta_inc(a, b, x) = p`? Use it to find a limit for a given chance.
@@ -329,6 +488,11 @@ Chances for the beta distribution, and their inverse.
 **It fails when:** `a`, `b` or `p` is not valid (invalid input). The solver does not converge (no convergence). A step has no finite value (no value).
 
 **Method:** A bracketed Newton solver that works with the smaller of the two tails.
+
+**More detail:** The result is the `x` from 0 to 1 with I_x(a, b) = p. For example `beta_inc_inv(2.0, 3.0, 0.5)` is 0.38572756813238956, the median of the beta distribution with shapes 2 and 3. For `p` above 1/2 the code solves for the other tail and returns 1 minus the answer, so that `p` near 1 keeps its accuracy. The solver is [Newton's method](https://en.wikipedia.org/wiki/Newton%27s_method) on the interval from 0 to 1, with bisection as a fall back. It stops when a step is below 4 times the machine epsilon times `x`, or after 300 steps.
+
+**How it fits:** It is the inverse of [beta_inc](#beta_inc). There is no upper-tail inverse in this library. For a known upper tail `q`, swap the shapes: `1 - beta_inc_inv(b, a, q)` keeps a small `q` accurate.
+
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

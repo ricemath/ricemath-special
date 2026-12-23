@@ -67,6 +67,8 @@ fn exp_ln_gamma_ratio<T: Float>(a: T, b: T) -> T {
 }
 
 /// The ratio of two gamma values, `Gamma(a) / Gamma(b)`.
+/// It divides two gamma values without storing them: use it when `a` and `b` are large and close to
+/// each other.
 ///
 /// # Usage
 ///
@@ -93,6 +95,13 @@ fn exp_ln_gamma_ratio<T: Float>(a: T, b: T) -> T {
 /// assert!((v - 4.0).abs() <= 64.0 * f64::EPSILON * 4.0);
 /// ```
 ///
+/// # How it fits
+///
+/// For a rising product, call [`pochhammer`]. Do not use a gamma
+/// ratio of `x` plus `n` over `x` for it. The code is the same as that of
+/// [`gamma`](crate::gamma::gamma) and [`ln_gamma`](crate::gamma::ln_gamma). See the [gamma
+/// function](https://en.wikipedia.org/wiki/Gamma_function).
+///
 /// # See also
 ///
 /// - [`gamma`](crate::gamma()): single gamma value.
@@ -110,6 +119,8 @@ pub fn gamma_ratio<T: Float>(a: T, b: T) -> Result<T, Error> {
 }
 
 /// The rising factorial (Pochhammer symbol) `(x)_n`.
+/// It gives the product x (x + 1) (x + 2) ... for `n` factors, and `n` need not be a whole number:
+/// use it in series and counting formulas.
 ///
 /// # Usage
 ///
@@ -138,6 +149,12 @@ pub fn gamma_ratio<T: Float>(a: T, b: T) -> Result<T, Error> {
 /// // (3)_4 = 3 * 4 * 5 * 6 = 360, within 16 units of f64::EPSILON.
 /// assert!((v - 360.0).abs() <= 16.0 * f64::EPSILON * 360.0);
 /// ```
+///
+/// # How it fits
+///
+/// It is the safe form of [`gamma_ratio`] when `n` is small next
+/// to `x`. [`ln_pochhammer`] gives its logarithm. See the
+/// [rising factorial](https://en.wikipedia.org/wiki/Falling_and_rising_factorials).
 ///
 /// # See also
 ///
@@ -199,6 +216,12 @@ fn check_binomial<T: Float>(n: T, k: T) -> Result<(), Error> {
 /// assert!((binomial(5.0_f64, 2.0).unwrap() - 10.0).abs() < 1e-12);
 /// ```
 ///
+/// # How it fits
+///
+/// It is built from [`beta`](crate::beta::beta). [`ln_binomial`]
+/// gives the logarithm, and [`pochhammer`] is a related product.
+/// See the [binomial coefficient](https://en.wikipedia.org/wiki/Binomial_coefficient).
+///
 /// # See also
 /// [`ln_binomial`], [`crate::beta()`], [`pochhammer`].
 pub fn binomial<T: Float>(n: T, k: T) -> Result<T, Error> {
@@ -239,6 +262,12 @@ pub fn binomial<T: Float>(n: T, k: T) -> Result<T, Error> {
 /// assert_eq!(ln_binomial(1000000.0_f64, 0.0).unwrap(), 0.0);
 /// ```
 ///
+/// # How it fits
+///
+/// It is built from [`ln_beta`](crate::beta::ln_beta). [`binomial`]
+/// gives the plain value, and [`ln_pochhammer`] is a related
+/// logarithm.
+///
 /// # See also
 /// [`binomial`], [`crate::ln_beta()`], [`ln_pochhammer`].
 pub fn ln_binomial<T: Float>(n: T, k: T) -> Result<T, Error> {
@@ -265,6 +294,13 @@ pub fn ln_binomial<T: Float>(n: T, k: T) -> Result<T, Error> {
 /// use ricemath_special::gamma_ratio::ln_pochhammer;
 /// assert_eq!(ln_pochhammer(0.5_f64, 0.0).unwrap(), 0.0);
 /// ```
+///
+/// # How it fits
+///
+/// It is the logarithm of [`pochhammer`].
+/// [`gamma_ratio`] and
+/// [`ln_binomial`] are related. See the [rising
+/// factorial](https://en.wikipedia.org/wiki/Falling_and_rising_factorials).
 ///
 /// # See also
 /// [`pochhammer`], [`gamma_ratio`], [`ln_binomial`].

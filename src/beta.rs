@@ -72,6 +72,7 @@ fn ln_beta_core<T: Float>(a: T, b: T) -> T {
 }
 
 /// The beta function `B(a, b) = Gamma(a) Gamma(b) / Gamma(a + b)`.
+/// It is the scale factor of the beta distribution, built from three gamma values.
 ///
 /// # Usage
 ///
@@ -95,6 +96,13 @@ fn ln_beta_core<T: Float>(a: T, b: T) -> T {
 /// assert!((beta(2.0_f64, 3.0).unwrap() - 1.0 / 12.0).abs() < 1e-15);
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`ln_beta`] when the value is very small or very large, and
+/// [`beta_inc`](crate::incomplete_beta::beta_inc) for the chance up to a limit. The value comes
+/// from [`gamma`](crate::gamma::gamma). See the [beta
+/// function](https://en.wikipedia.org/wiki/Beta_function).
+///
 /// # See also
 ///
 /// - [`ln_beta`]: natural logarithm of the same quantity.
@@ -112,6 +120,8 @@ pub fn beta<T: Float>(a: T, b: T) -> Result<T, Error> {
 }
 
 /// The natural logarithm of beta, `ln B(a, b)`.
+/// It gives the logarithm of the beta function: use it when beta itself is too big or too small to
+/// store.
 ///
 /// # Usage
 ///
@@ -134,6 +144,12 @@ pub fn beta<T: Float>(a: T, b: T) -> Result<T, Error> {
 /// // B(1, b) = 1/b, even when b is large.
 /// assert!((ln_beta(1.0_f64, 1e10).unwrap() + 1e10_f64.ln()).abs() < 1e-13);
 /// ```
+///
+/// # How it fits
+///
+/// [`beta`] gives the plain value. [`ln_gamma`](crate::gamma::ln_gamma) is the
+/// one-argument version of the same idea. See the [beta
+/// function](https://en.wikipedia.org/wiki/Beta_function).
 ///
 /// # See also
 ///
