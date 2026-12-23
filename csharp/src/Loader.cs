@@ -74,6 +74,20 @@ internal static class Loader
         throw new DllNotFoundException(MissingMessage());
     }
 
+    private static string PortableIdentifier()
+    {
+        string system = OperatingSystem.IsWindows() ? "win" : OperatingSystem.IsMacOS() ? "osx" : "linux";
+        string arch = RuntimeInformation.ProcessArchitecture switch
+        {
+            Architecture.Arm64 => "arm64",
+            Architecture.X64 => "x64",
+            Architecture.X86 => "x86",
+            Architecture.Arm => "arm",
+            _ => RuntimeInformation.ProcessArchitecture.ToString().ToLowerInvariant(),
+        };
+        return system + "-" + arch;
+    }
+
     private static IEnumerable<string> PackagePaths(Assembly assembly)
     {
         string? folder = Path.GetDirectoryName(assembly.Location);
@@ -83,6 +97,6 @@ internal static class Loader
         }
 
         yield return Path.Combine(folder, FileName());
-        yield return Path.Combine(folder, "runtimes", RuntimeInformation.RuntimeIdentifier, "native", FileName());
+        yield return Path.Combine(folder, "runtimes", PortableIdentifier(), "native", FileName());
     }
 }
