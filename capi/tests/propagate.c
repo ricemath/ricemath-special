@@ -148,9 +148,15 @@ static void replay(const char *path)
 static void correlation(void)
 {
     rm_measured in[2] = {{2.5, 0.1}, {3.5, 0.2}};
-    double id[4] = {1, 0, 0, 1}, c[4] = {1, 0.5, 0.5, 1};
-    double g0[2], g1[2], g2[2], var;
-    rm_measured_out a, b, e;
+    double id[4] = {1, 0, 0, 1};
+    double c[4] = {1, 0.5, 0.5, 1};
+    double g0[2];
+    double g1[2];
+    double g2[2];
+    double var;
+    rm_measured_out a;
+    rm_measured_out b;
+    rm_measured_out e;
     CHECK(rm_special_beta_propagate(in, NULL, &a, g0, NULL) == 0);
     CHECK(rm_special_beta_propagate(in, id, &b, g1, NULL) == 0);
     CHECK(same_out(&a, &b) && same_bytes(g0, g1, sizeof g0));
@@ -171,8 +177,13 @@ static void fill(void *p, size_t n) { memset(p, 0xA5, n); }
 static void errors(void)
 {
     rm_measured in[2] = {{2.5, 0.1}, {3.5, 0.2}};
-    rm_measured_out out, saved;
-    double g[2], gs[2], bad[4] = {1, 2, 2, 1}, inf = 1.0 / 0.0, nan = inf - inf;
+    rm_measured_out out;
+    rm_measured_out saved;
+    double g[2];
+    double gs[2];
+    double bad[4] = {1, 2, 2, 1};
+    double inf = 1.0 / 0.0;
+    double nan = inf - inf;
     rm_special_error_detail d;
     double sds[3];
     int i;
@@ -205,7 +216,8 @@ static void errors(void)
 
 static void notes(void)
 {
-    rm_measured p = {0.999, 0.01}, ok = {0.5, 0.01};
+    rm_measured p = {0.999, 0.01};
+    rm_measured ok = {0.5, 0.01};
     rm_measured abx[3] = {{2.5, 0.01}, {3.5, 0.01}, {0.995, 0.01}};
     rm_measured_out out;
     double g;
@@ -221,7 +233,8 @@ static void notes(void)
 
 static void *worker(void *arg)
 {
-    int i, *bad = arg;
+    int i;
+    int *bad = arg;
     for (i = 0; i < 2000; i++) {
         rm_measured in = {0.5 + 0.0001 * (i % 100), 0.01};
         rm_measured_out out;
@@ -242,11 +255,15 @@ static void *worker(void *arg)
 static void threads(void)
 {
     pthread_t t[4];
-    int bad[4] = {0, 0, 0, 0}, i;
+    int bad[4] = {0, 0, 0, 0};
+    int i;
     for (i = 0; i < 4; i++) {
         CHECK(pthread_create(&t[i], NULL, worker, &bad[i]) == 0);
     }
-    for (i = 0; i < 4; i++) { pthread_join(t[i], NULL); CHECK(bad[i] == 0); }
+    for (i = 0; i < 4; i++) {
+        pthread_join(t[i], NULL);
+        CHECK(bad[i] == 0);
+    }
 }
 
 int main(int argc, char **argv)
