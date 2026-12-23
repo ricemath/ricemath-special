@@ -39,6 +39,7 @@ use crate::float::Float;
 use crate::gamma::ln_gamma_core;
 use crate::incomplete_beta::beta_inc;
 use crate::incomplete_beta::{beta_density, beta_inc_ab};
+use crate::uncertain::{Measured, NRule, Propagated, Uncertain, UncertainError, nary, nary_u};
 
 /// The quantile `x` in `[0, 1]` satisfying `I_x(a, b) = p`.
 /// It answers: which `x` gives `beta_inc(a, b, x) = p`? Use it to find a limit for a given chance.
