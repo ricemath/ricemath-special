@@ -1912,6 +1912,24 @@ The C function for the function `f` is `rm_special_f` for `f64` and `rm_special_
 
 The optional header `ricemath_special_uncertain.h` includes the plain header, which stays unchanged. It adds the types `rm_measured` (value, std_dev), `rm_measured_out` (value, std_dev, note) and the `_f32` forms, each in its own include guard, and one `rm_special_<name>_propagate` function (and `_propagate_f32`) for each function of the plain header except `gamma_sign`. The call takes an array of measured inputs in the order of the plain function, an optional row-major correlation matrix (NULL means independent inputs), one output, an optional gradient array and an optional error detail. A note of 0 means nothing to report; otherwise it is kind + 256 * (input position + 1), with kind 1 `near_limit` and kind 2 `unavailable`. A call with a note returns status 0. `rm_special_note_text(note)` returns a static text. New error kinds: 7 invalid correlation, 8 unavailable output. An invalid standard deviation gives kind 1 with the detail field `std_dev`. Outputs are written only on status 0.
 
+### Measured calls
+
+For every plain function in scope of `docs/uncertainty-scope.md` the optional header also declares
+`rm_special_<name>_u` and `rm_special_<name>_u_f32`. Each real parameter becomes an `rm_measured` value
+(value and std_dev, in the unit of the value; a temperature deviation is a difference), in the plain
+order. An integer order `n` stays `uint32_t`. The result is one `rm_measured_out *out`, and the error
+detail stays last. For `binomial_cdf`, `k` and `n` are counts: their `std_dev` must be 0.
+**Inspect `note` even when the status is 0.** A nonzero note names a `near_limit` input; the value and
+deviation are still valid. A negative, infinite or NaN `std_dev` gives kind 1 at the position of that
+input with the detail field `std_dev`; `out` is not written on an error.
+
+```c
+rm_measured_out r;
+rm_measured a = {2.5, 0.1}, b = {3.5, 0.2};
+if (rm_special_beta_u(a, b, &r, NULL) == 0 && r.note != 0)
+    puts(rm_special_note_text(r.note));
+```
+
 ## Errors
 
 A function returns 0 on success. Otherwise the code is `kind + 256 * (position + 1)`, where position 0 is
