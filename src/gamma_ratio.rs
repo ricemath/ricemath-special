@@ -44,6 +44,8 @@
 
 use crate::error::{Error, check_non_negative, check_positive, value};
 use crate::float::Float;
+use crate::polygamma::digamma;
+use crate::uncertain::{Measured, NRule, Propagated, Uncertain, UncertainError, nary, nary_u};
 use crate::gamma::{self, gamma_core, gamma_limit, ln_gamma_core, ln_gamma_difference, shift};
 
 /// `exp(ln Gamma(a) - ln Gamma(b))` for positive `a` and `b` of which at least one is at or
@@ -349,4 +351,375 @@ mod mutant_tests {
         assert!(first > 0, "a at the threshold takes the difference path");
         assert!(second > 0, "b at the threshold takes the difference path");
     }
+}
+
+// Uncertain forms: `_u` takes `Measured` numbers; `_propagate` takes arrays and gives the gradient.
+
+fn psi(x: f64) -> f64 {
+    digamma::<f64>(x).unwrap_or(f64::NAN)
+}
+
+const INF: f64 = f64::INFINITY;
+
+const GAMMA_RATIO_RULE: NRule<2> = NRule {
+    names: ["a", "b"],
+    lo: [0.0, 0.0],
+    hi: [INF, INF],
+    plain64: |v| gamma_ratio::<f64>(v[0], v[1]),
+    grad: |v, y| [y * psi(v[0]), -y * psi(v[1])],
+};
+
+const POCHHAMMER_RULE: NRule<2> = NRule {
+    names: ["x", "n"],
+    lo: [0.0, 0.0],
+    hi: [INF, INF],
+    plain64: |v| pochhammer::<f64>(v[0], v[1]),
+    grad: |v, y| {
+        let top = psi(v[0] + v[1]);
+        [y * (top - psi(v[0])), y * top]
+    },
+};
+
+const LN_POCHHAMMER_RULE: NRule<2> = NRule {
+    names: ["x", "n"],
+    lo: [0.0, 0.0],
+    hi: [INF, INF],
+    plain64: |v| ln_pochhammer::<f64>(v[0], v[1]),
+    grad: |v, _y| {
+        let top = psi(v[0] + v[1]);
+        [top - psi(v[0]), top]
+    },
+};
+
+const BINOMIAL_RULE: NRule<2> = NRule {
+    names: ["n", "k"],
+    lo: [-1.0, -1.0],
+    hi: [INF, INF],
+    plain64: |v| binomial::<f64>(v[0], v[1]),
+    grad: |v, y| {
+        let rest = psi(v[0] - v[1] + 1.0);
+        [y * (psi(v[0] + 1.0) - rest), y * (rest - psi(v[1] + 1.0))]
+    },
+};
+
+const LN_BINOMIAL_RULE: NRule<2> = NRule {
+    names: ["n", "k"],
+    lo: [-1.0, -1.0],
+    hi: [INF, INF],
+    plain64: |v| ln_binomial::<f64>(v[0], v[1]),
+    grad: |v, _y| {
+        let rest = psi(v[0] - v[1] + 1.0);
+        [psi(v[0] + 1.0) - rest, rest - psi(v[1] + 1.0)]
+    },
+};
+
+/// [`gamma_ratio`] for measured inputs: the same value and its standard deviation.
+///
+/// # Usage
+///
+/// One [`Measured`] number for `a` and one for `b`. The value has the bits of the plain result.
+/// The warning `near_limit` names the input when its value plus or minus 2 standard deviations
+/// reaches 0.
+///
+/// # Errors
+///
+/// The plain error, `BadStdDev`, or `Unavailable` when a slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::uncertain::Measured;
+/// use ricemath_special::gamma_ratio::{gamma_ratio, gamma_ratio_u};
+/// let a = Measured::new(5.0_f64, 0.01).unwrap();
+/// let b = Measured::new(4.0_f64, 0.02).unwrap();
+/// let r = gamma_ratio_u(a, b).unwrap();
+/// assert_eq!(r.value.to_bits(), gamma_ratio(5.0_f64, 4.0).unwrap().to_bits());
+/// ```
+///
+/// # See also
+///
+/// - [`gamma_ratio`]: the plain call.
+/// - [`gamma_ratio_propagate`]: arrays, correlation and gradient.
+pub fn gamma_ratio_u<T: Float>(
+    a: Measured<T>,
+    b: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    nary_u([a, b], |v| gamma_ratio(v[0], v[1]), &GAMMA_RATIO_RULE)
+}
+
+/// [`gamma_ratio`] with arrays of value and standard deviation, an optional correlation matrix
+/// and the gradient.
+///
+/// # Usage
+///
+/// The gradient holds the full derivative, also for an exact input. A matrix that is not
+/// symmetric, has a diagonal other than 1 or is not positive semidefinite is refused.
+///
+/// # Errors
+///
+/// As [`gamma_ratio_u`], and `BadCorrelation` for a bad matrix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::gamma_ratio::gamma_ratio_propagate;
+/// let p = gamma_ratio_propagate([5.0_f64, 4.0], [0.0, 0.0], None).unwrap();
+/// assert_eq!(p.output.std_dev, 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`gamma_ratio_u`]: the form with `Measured` arguments.
+pub fn gamma_ratio_propagate<T: Float>(
+    value: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    nary(value, std_dev, correlation, |v| gamma_ratio(v[0], v[1]), &GAMMA_RATIO_RULE)
+}
+
+/// [`pochhammer`] for measured inputs: the same value and its standard deviation.
+///
+/// # Usage
+///
+/// One [`Measured`] number for `x` and one for `n`. The value has the bits of the plain result.
+///
+/// # Errors
+///
+/// The plain error, `BadStdDev`, or `Unavailable` when a slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::uncertain::Measured;
+/// use ricemath_special::gamma_ratio::{pochhammer, pochhammer_u};
+/// let x = Measured::new(2.0_f64, 0.01).unwrap();
+/// let n = Measured::new(3.0_f64, 0.02).unwrap();
+/// let r = pochhammer_u(x, n).unwrap();
+/// assert_eq!(r.value.to_bits(), pochhammer(2.0_f64, 3.0).unwrap().to_bits());
+/// ```
+///
+/// # See also
+///
+/// - [`pochhammer`]: the plain call.
+/// - [`pochhammer_propagate`]: arrays, correlation and gradient.
+pub fn pochhammer_u<T: Float>(
+    x: Measured<T>,
+    n: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    nary_u([x, n], |v| pochhammer(v[0], v[1]), &POCHHAMMER_RULE)
+}
+
+/// [`pochhammer`] with arrays of value and standard deviation, an optional correlation matrix
+/// and the gradient.
+///
+/// # Usage
+///
+/// As [`gamma_ratio_propagate`].
+///
+/// # Errors
+///
+/// As [`pochhammer_u`], and `BadCorrelation` for a bad matrix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::gamma_ratio::pochhammer_propagate;
+/// let p = pochhammer_propagate([2.0_f64, 3.0], [0.1, 0.1], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`pochhammer_u`]: the form with `Measured` arguments.
+pub fn pochhammer_propagate<T: Float>(
+    value: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    nary(value, std_dev, correlation, |v| pochhammer(v[0], v[1]), &POCHHAMMER_RULE)
+}
+
+/// [`ln_pochhammer`] for measured inputs: the same value and its standard deviation.
+///
+/// # Usage
+///
+/// As [`pochhammer_u`], for the logarithm.
+///
+/// # Errors
+///
+/// The plain error, `BadStdDev`, or `Unavailable` when a slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::uncertain::Measured;
+/// use ricemath_special::gamma_ratio::{ln_pochhammer, ln_pochhammer_u};
+/// let x = Measured::new(2.0_f64, 0.01).unwrap();
+/// let n = Measured::new(3.0_f64, 0.02).unwrap();
+/// let r = ln_pochhammer_u(x, n).unwrap();
+/// assert_eq!(r.value.to_bits(), ln_pochhammer(2.0_f64, 3.0).unwrap().to_bits());
+/// ```
+///
+/// # See also
+///
+/// - [`ln_pochhammer`]: the plain call.
+/// - [`ln_pochhammer_propagate`]: arrays, correlation and gradient.
+pub fn ln_pochhammer_u<T: Float>(
+    x: Measured<T>,
+    n: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    nary_u([x, n], |v| ln_pochhammer(v[0], v[1]), &LN_POCHHAMMER_RULE)
+}
+
+/// [`ln_pochhammer`] with arrays of value and standard deviation, an optional correlation matrix
+/// and the gradient.
+///
+/// # Usage
+///
+/// As [`gamma_ratio_propagate`].
+///
+/// # Errors
+///
+/// As [`ln_pochhammer_u`], and `BadCorrelation` for a bad matrix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::gamma_ratio::ln_pochhammer_propagate;
+/// let p = ln_pochhammer_propagate([2.0_f64, 3.0], [0.1, 0.1], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`ln_pochhammer_u`]: the form with `Measured` arguments.
+pub fn ln_pochhammer_propagate<T: Float>(
+    value: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    nary(value, std_dev, correlation, |v| ln_pochhammer(v[0], v[1]), &LN_POCHHAMMER_RULE)
+}
+
+/// [`binomial`] for measured inputs: the same value and its standard deviation.
+///
+/// # Usage
+///
+/// One [`Measured`] number for `n` and one for `k`. The value has the bits of the plain result.
+/// The standard deviation uses the derivative of the real-argument formula.
+///
+/// # Errors
+///
+/// The plain error, `BadStdDev`, or `Unavailable` when a slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::uncertain::Measured;
+/// use ricemath_special::gamma_ratio::{binomial, binomial_u};
+/// let n = Measured::new(5.5_f64, 0.01).unwrap();
+/// let k = Measured::new(2.0_f64, 0.02).unwrap();
+/// let r = binomial_u(n, k).unwrap();
+/// assert_eq!(r.value.to_bits(), binomial(5.5_f64, 2.0).unwrap().to_bits());
+/// ```
+///
+/// # See also
+///
+/// - [`binomial`]: the plain call.
+/// - [`binomial_propagate`]: arrays, correlation and gradient.
+pub fn binomial_u<T: Float>(n: Measured<T>, k: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    nary_u([n, k], |v| binomial(v[0], v[1]), &BINOMIAL_RULE)
+}
+
+/// [`binomial`] with arrays of value and standard deviation, an optional correlation matrix and
+/// the gradient.
+///
+/// # Usage
+///
+/// As [`gamma_ratio_propagate`].
+///
+/// # Errors
+///
+/// As [`binomial_u`], and `BadCorrelation` for a bad matrix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::gamma_ratio::binomial_propagate;
+/// let p = binomial_propagate([5.5_f64, 2.0], [0.1, 0.1], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`binomial_u`]: the form with `Measured` arguments.
+pub fn binomial_propagate<T: Float>(
+    value: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    nary(value, std_dev, correlation, |v| binomial(v[0], v[1]), &BINOMIAL_RULE)
+}
+
+/// [`ln_binomial`] for measured inputs: the same value and its standard deviation.
+///
+/// # Usage
+///
+/// As [`binomial_u`], for the logarithm.
+///
+/// # Errors
+///
+/// The plain error, `BadStdDev`, or `Unavailable` when a slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::uncertain::Measured;
+/// use ricemath_special::gamma_ratio::{ln_binomial, ln_binomial_u};
+/// let n = Measured::new(5.5_f64, 0.01).unwrap();
+/// let k = Measured::new(2.0_f64, 0.02).unwrap();
+/// let r = ln_binomial_u(n, k).unwrap();
+/// assert_eq!(r.value.to_bits(), ln_binomial(5.5_f64, 2.0).unwrap().to_bits());
+/// ```
+///
+/// # See also
+///
+/// - [`ln_binomial`]: the plain call.
+/// - [`ln_binomial_propagate`]: arrays, correlation and gradient.
+pub fn ln_binomial_u<T: Float>(
+    n: Measured<T>,
+    k: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    nary_u([n, k], |v| ln_binomial(v[0], v[1]), &LN_BINOMIAL_RULE)
+}
+
+/// [`ln_binomial`] with arrays of value and standard deviation, an optional correlation matrix
+/// and the gradient.
+///
+/// # Usage
+///
+/// As [`gamma_ratio_propagate`].
+///
+/// # Errors
+///
+/// As [`ln_binomial_u`], and `BadCorrelation` for a bad matrix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::gamma_ratio::ln_binomial_propagate;
+/// let p = ln_binomial_propagate([5.5_f64, 2.0], [0.1, 0.1], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`ln_binomial_u`]: the form with `Measured` arguments.
+pub fn ln_binomial_propagate<T: Float>(
+    value: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    nary(value, std_dev, correlation, |v| ln_binomial(v[0], v[1]), &LN_BINOMIAL_RULE)
 }
