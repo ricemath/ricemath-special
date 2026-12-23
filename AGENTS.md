@@ -87,6 +87,8 @@
 
 14. Java binding rows edit `java/`, `tools/gate.sh`, the page checker and the user pages named by the task. They use Java 22 FFM over the C ABI, no JNI or third-party dependency. Tests are plain Java main programs. Compile with `--release 22 -Xlint:all -Werror` and run with `--enable-native-access=ALL-UNNAMED`.
 
+15. C# binding rows edit `csharp/`, `tools/gate.sh`, the page checker and the user pages named by the task. The assembly `RiceMath.Special` (net10.0, nullable, warnings as errors) uses source-generated P/Invoke over the C ABI and no NuGet package; `csharp/tools/gen_csharp.py` writes `csharp/src/*.g.cs` and `csharp/README.md` from the C header (never edit them by hand; a change of the header reruns it). Tests are a console program; the gate restores with no package source, checks `dotnet format --verify-no-changes`, writes build output under `target/csharp/` and tracks no `obj/` or `bin/` file.
+
 ## 6. Where things are
 
 | Path | Content |
