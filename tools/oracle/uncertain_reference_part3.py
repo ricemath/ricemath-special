@@ -23,7 +23,9 @@ def gamma_q(a: mpf, x: mpf) -> mpf:
 
 
 def _root(f: Callable[[mpf], mpf], guess: mpf) -> mpf:
-    return mp.findroot(f, (guess / 4, guess * 4), solver="anderson", tol=mpf(10) ** (-55))
+    return mp.findroot(
+        f, (mpf(10) ** (-30), 10 * guess + 200), solver="illinois", tol=mpf(10) ** (-55), maxsteps=500
+    )
 
 
 def gamma_p_inv(a: mpf, p: mpf) -> mpf:
