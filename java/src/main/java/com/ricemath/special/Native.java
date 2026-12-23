@@ -13,14 +13,33 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.Arrays;
+import java.util.Locale;
+import java.nio.file.attribute.PosixFilePermissions;
 import java.util.concurrent.ConcurrentHashMap;
 
 /** Internal FFM implementation. Only the library mapping and handles have global lifetime. */
 final class Native {
-    private static final Linker LINKER = Linker.nativeLinker();
+    private static final Arena LIBRARY_ARENA = Arena.ofShared();
+    static {
+        Runtime.getRuntime().addShutdownHook(new Thread(LIBRARY_ARENA::close, "ricemath-special-unload"));
+    }
     private static final SymbolLookup LIBRARY = load();
+    private static final Linker LINKER = Linker.nativeLinker();
     private static final ConcurrentHashMap<String, MethodHandle> HANDLES = new ConcurrentHashMap<>();
     private Native() {}
+
+    static String platform() {
+        String os = System.getProperty("os.name").toLowerCase(Locale.ROOT);
+        os = os.startsWith("windows") ? "windows" : os.startsWith("mac") ? "macos"
+                : os.equals("linux") ? "linux" : os.replaceAll("[^a-z0-9]", "_");
+        String arch = System.getProperty("os.arch").toLowerCase(Locale.ROOT);
+        arch = switch (arch) {
+            case "amd64", "x86_64" -> "x86_64";
+            case "arm64", "aarch64" -> "aarch64";
+            default -> arch.replaceAll("[^a-z0-9]", "_");
+        };
+        return os + "-" + arch;
+    }
 
     // FFM requires native access; paths, descriptors and static strings follow the C ABI.
     @SuppressWarnings("restricted")
@@ -30,20 +49,29 @@ final class Native {
         if (explicit == null || explicit.isBlank()) explicit = System.getenv("RICEMATH_SPECIAL_LIB");
         try {
             if (explicit != null && !explicit.isBlank()) {
-                return SymbolLookup.libraryLookup(Path.of(explicit).toAbsolutePath(), Arena.global());
+                return SymbolLookup.libraryLookup(Path.of(explicit).toAbsolutePath(), LIBRARY_ARENA);
             }
-            String resource = "/com/ricemath/special/native/" + file;
+            String resource = "/native/" + platform() + "/" + file;
             try (var input = Native.class.getResourceAsStream(resource)) {
                 if (input != null) {
-                    Path extracted = Files.createTempFile("ricemath-special-", "-" + file);
+                    Path directory = Files.createTempDirectory("ricemath-special-");
+                    if (Files.getFileStore(directory).supportsFileAttributeView("posix")) {
+                        Files.setPosixFilePermissions(directory, PosixFilePermissions.fromString("rwx------"));
+                    }
+                    Path extracted = directory.resolve(file);
+                    directory.toFile().deleteOnExit();
                     extracted.toFile().deleteOnExit();
                     Files.copy(input, extracted, StandardCopyOption.REPLACE_EXISTING);
-                    return SymbolLookup.libraryLookup(extracted, Arena.global());
+                    return SymbolLookup.libraryLookup(extracted, LIBRARY_ARENA);
                 }
             }
-            return SymbolLookup.libraryLookup(file, Arena.global());
+            if (Native.class.getResource("Native.class").getProtocol().equals("jar")
+                    || !platform().matches("(linux|macos|windows)-(x86_64|aarch64)")) {
+                throw new UnsatisfiedLinkError("No bundled library for " + platform());
+            }
+            return SymbolLookup.libraryLookup(file, LIBRARY_ARENA);
         } catch (IOException | IllegalArgumentException | UnsatisfiedLinkError error) {
-            var failure = new UnsatisfiedLinkError("Cannot load " + file
+            var failure = new UnsatisfiedLinkError("Cannot load " + platform() + "/" + file
                     + "; set -Dricemath.special.lib=/path/to/" + file
                     + " or RICEMATH_SPECIAL_LIB, supply a packed native library, or use the system library path.");
             failure.initCause(error);

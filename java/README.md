@@ -5,32 +5,46 @@
 This library calculates real special functions for science, engineering and statistics.
 It includes gamma and beta functions, error functions, probability tails and their inverses.
 Each function has a `double` form and a `float` overload. The float form calculates in float precision.
-It needs Java 22 or later and the native C library. It uses no third-party Java package.
+It needs Java 22 or later. The jar includes the native C library and has no Java dependency.
 
 ## Install
 
-Get the [Java sources](https://github.com/ricemath/ricemath-special/tree/main/java)
-and the C shared library for your operating system and processor.
-If you build the C library yourself, run `cargo build --release -p ricemath-special-capi`.
-The file is `libricemath_special_capi.so` on Linux, `libricemath_special_capi.dylib` on macOS,
-or `ricemath_special_capi.dll` on Windows.
+Maven:
 
-Compile the Java package, then compile your program with it on the class path:
-
-```sh
-mkdir -p classes
-javac --release 22 -d classes java/src/main/java/com/ricemath/special/*.java
-javac --release 22 -cp classes -d classes Example.java
-java --enable-native-access=ALL-UNNAMED -Dricemath.special.lib=/absolute/path/to/libricemath_special_capi.so -cp classes Example
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-special</artifactId>
+  <version>0.1.2</version>
+</dependency>
 ```
 
-Use your platform's file name in the command. Use `;` instead of `:` between class path entries on Windows.
+Gradle:
+
+```groovy
+implementation 'com.ricemath:ricemath-special:0.1.2'
+```
+
+The jar contains Linux (glibc) x86_64 and aarch64, macOS x86_64 and aarch64,
+and Windows x86_64. Windows aarch64 is not bundled.
+Run Java with `--enable-native-access=ALL-UNNAMED`.
+
 The loader uses the system property `ricemath.special.lib` first, then the environment variable
 `RICEMATH_SPECIAL_LIB`. A nonempty explicit path must load successfully; a bad explicit path reports an error.
-If neither is set, it looks for `/com/ricemath/special/native/<file-name>` in the jar,
-then for the file on the system library path. A packed library must match your operating system and processor.
-A packed file is extracted to a temporary file and removed when the JVM exits.
-If loading fails, the message gives the property and the expected file name.
+Otherwise it loads `native/<os>-<arch>/<file>` from the jar. It extracts the file into a private
+process temporary directory, unloads it at JVM shutdown, then removes the file and directory.
+For source builds without bundled resources, supported platforms can use the system library path.
+A missing platform error names the platform and the `ricemath.special.lib` override property.
+No C library installation is needed for the bundled platforms.
+
+To compile the example against the jar:
+
+```sh
+javac --release 22 -cp ricemath-special-0.1.2.jar Example.java
+java --enable-native-access=ALL-UNNAMED -cp ricemath-special-0.1.2.jar:. Example
+```
+
+Use `;` instead of `:` between class path entries on Windows.
 
 ## Complete example
 

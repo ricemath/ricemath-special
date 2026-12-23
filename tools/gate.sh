@@ -302,7 +302,7 @@ LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example-
 diff -u target/capi/example.expected target/capi/example-shared.out
 
 # Java tools are required at the binding step, as with the other language-specific tools.
-for tool in javac java javadoc; do
+for tool in javac java javadoc jar; do
   require_tool "$tool"
 done
 step "Java: release 22, all compiler warnings as errors"
@@ -316,6 +316,19 @@ LD_LIBRARY_PATH=target/release target/java/reference > target/java/reference.tsv
 java --enable-native-access=ALL-UNNAMED -Dricemath.special.lib="$PWD/target/release/libricemath_special_capi.so" -cp target/java/classes com.ricemath.special.BindingTest target/java/reference.tsv
 step "Java: loader precedence, packed jar, system path and missing-library diagnostics"
 java --enable-native-access=ALL-UNNAMED -cp target/java/classes com.ricemath.special.LoaderTest "$PWD/target/release/libricemath_special_capi.so"
+step "Java: Maven metadata and jar replay without loader overrides"
+case "$(uname -m)" in
+  x86_64|amd64) java_arch=x86_64 ;;
+  aarch64|arm64) java_arch=aarch64 ;;
+  *) fail "unsupported Java gate architecture" ;;
+esac
+mkdir -p "target/java/resources/native/linux-$java_arch"
+cp target/release/libricemath_special_capi.so "target/java/resources/native/linux-$java_arch/"
+bash java/package.sh
+java_version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml)
+env -u RICEMATH_SPECIAL_LIB -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS \
+  java --enable-native-access=ALL-UNNAMED -Djava.library.path= -cp "target/java/ricemath-special-$java_version.jar:target/java/tests" \
+  com.ricemath.special.BindingTest target/java/reference.tsv
 step "Java: complete user-page example, exact output"
 awk '/^```java$/ {f=1; next} f && /^```$/ {exit} f {print}' java/README.md > target/java/Example.java
 javac --release 22 -Xlint:all -Werror -cp target/java/classes -d target/java/classes target/java/Example.java

@@ -165,6 +165,74 @@ exit 73
       assert.doesNotMatch(workflow, /macos-1[34](?![0-9])|-march=native|target-cpu=native/);
     }
   });
+  test('Given Maven workflow, when checked, then tags alone publish and every native platform is replayed', () => {
+    const workflow = readFileSync(join(here, 'maven.yml'), 'utf8');
+    assert.match(workflow, /tags: \['v\*'\]/);
+    assert.match(workflow, /workflow_dispatch:/);
+    assert.match(workflow, /if: github.event_name == 'push' && startsWith\(github.ref, 'refs\/tags\/v'\)/);
+    assert.match(workflow, /environment: maven-central/);
+    assert.match(workflow, /needs: replay/);
+    assert.match(workflow, /MAVEN_CENTRAL_USERNAME/);
+    assert.match(workflow, /MAVEN_CENTRAL_PASSWORD/);
+    assert.match(workflow, /MAVEN_GPG_KEY/);
+    assert.match(workflow, /MAVEN_GPG_PASSPHRASE/);
+    assert.match(workflow, /Missing Maven Central secret/);
+    assert.match(workflow, /already exists on Maven Central/);
+    assert.match(workflow, /-Pcentral/);
+    assert.match(workflow, /-Djava.library.path=/);
+    assert.match(workflow, /com.ricemath.special.BindingTest/);
+    const cRelease = readFileSync(join(here, 'c-release.yml'), 'utf8');
+    const targets = [...cRelease.matchAll(/- target: (\S+)\n\s+os: (\S+)/g)];
+    for (const [, target, os] of targets) {
+      assert.ok(workflow.includes(`target: ${target}\n            os: ${os}`));
+    }
+    assert.equal(targets.length, 5);
+    assert.equal(checkWorkflows(here), 0);
+    assert.doesNotMatch(workflow, /uses:.*(?:ricemath\/|\.github\/workflows\/)/);
+  });
+  for (const mode of ['present', 'absent', 'server-error', 'tag-mismatch']) {
+    test(`Maven Central preflight: ${mode}`, () => {
+      const workflow = readFileSync(join(here, 'maven.yml'), 'utf8');
+      const block = workflow.split("          python3 - <<'PY'\n")[1].split('\n          PY')[0]
+        .split('\n').map((line) => line.slice(10)).join('\n');
+      sandbox((folder) => {
+        const output = join(folder, 'output');
+        const version = readFileSync(join(root, 'Cargo.toml'), 'utf8').match(/^version = "([^"]+)"/m)[1];
+        const harness = `
+import io, os, urllib.error, urllib.request
+from unittest.mock import patch
+os.environ['GITHUB_OUTPUT'] = ${JSON.stringify(output)}
+os.environ['GITHUB_REF_NAME'] = ${JSON.stringify(mode === 'tag-mismatch' ? 'vwrong' : `v${version}`)}
+def respond(*args, **kwargs):
+    if ${JSON.stringify(mode)} == 'absent':
+        raise urllib.error.HTTPError('url', 404, 'missing', {}, None)
+    if ${JSON.stringify(mode)} == 'server-error':
+        raise urllib.error.HTTPError('url', 503, 'unavailable', {}, None)
+    return io.BytesIO(b'present')
+with patch('urllib.request.urlopen', respond):
+    exec(${JSON.stringify(block)})
+`;
+        const result = spawnSync('python3', ['-I', '-c', harness], { cwd: root, encoding: 'utf8', timeout: 5000 });
+        if (mode === 'present' || mode === 'absent') {
+          assert.equal(result.status, 0, result.stderr);
+          assert.equal(readFileSync(output, 'utf8'), `exists=${mode === 'present'}\n`);
+          if (mode === 'present') assert.match(result.stdout, /already exists on Maven Central/);
+        } else {
+          assert.notEqual(result.status, 0);
+          assert.match(result.stderr, mode === 'tag-mismatch' ? /Tag must equal/ : /503/);
+        }
+      });
+    });
+  }
+  test('Maven publishing stops before invoking Maven when a secret is missing', () => {
+    const workflow = readFileSync(join(here, 'maven.yml'), 'utf8');
+    const check = workflow.split('          for key in MAVEN_CENTRAL_USERNAME')[1].split('          mkdir -p')[0];
+    const result = spawnSync('/bin/bash', ['--noprofile', '--norc', '-euc', `for key in MAVEN_CENTRAL_USERNAME${check}`], {
+      env: { PATH: process.env.PATH, HOME: root, BASH_ENV: '/dev/null' }, encoding: 'utf8', timeout: 5000,
+    });
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /Missing Maven Central secret: MAVEN_CENTRAL_USERNAME/);
+  });
   test('push and pull request CI runs the configured gate', () => {
     const workflow = readFileSync(join(here, 'ci.yml'), 'utf8');
     assert.match(workflow, /^name: gate\non: \[push, pull_request\]\n/);
