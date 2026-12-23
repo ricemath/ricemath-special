@@ -12,28 +12,35 @@ fn pins() -> String {
         .expect("generate plain_api.txt with tools/oracle/gen_plain_api.py")
 }
 
-#[test]
-fn given_plain_signatures_when_compared_then_existing_declarations_stay_pinned() {
-    let current = plain_api::signatures(Path::new(env!("CARGO_MANIFEST_DIR")));
-    let data = pins();
-    let mut count = 0;
+fn check_signatures(data: &str, current: &BTreeMap<String, String>) -> Result<(), String> {
+    let mut pinned = BTreeMap::new();
     for line in data.lines().filter(|line| line.starts_with("signature\t")) {
         let fields: Vec<_> = line.split('\t').collect();
         let key = fields[1];
-        assert_eq!(
-            current.get(key).map(String::as_str),
-            Some(fields[2]),
-            "{key}: signature changed or missing"
-        );
-        count += 1;
+        if current.get(key).map(String::as_str) != Some(fields[2]) {
+            return Err(format!("{key}: signature changed or missing"));
+        }
+        if pinned.insert(key.to_owned(), fields[2]).is_some() {
+            return Err(format!("{key}: duplicate signature pin"));
+        }
     }
-    assert!(count > 100, "signature pins missing");
+    for (name, _) in plain_api::samples() {
+        let bare = name.split("::").last().expect("function name");
+        for key in [
+            format!("rust:{name}"),
+            format!("c:rm_special_{bare}"),
+            format!("c:rm_special_{bare}_f32"),
+        ] {
+            if !pinned.contains_key(&key) {
+                return Err(format!("{key}: signature pin missing"));
+            }
+        }
+    }
+    Ok(())
 }
 
-#[test]
-fn given_plain_results_when_called_then_both_float_types_keep_their_bits() {
-    let data = pins();
-    let mut counts = BTreeMap::new();
+fn check_results(data: &str) -> Result<(), String> {
+    let mut counts: BTreeMap<&str, std::collections::BTreeSet<&str>> = BTreeMap::new();
     for line in data.lines().filter(|line| line.starts_with("bits\t")) {
         let fields: Vec<_> = line.split('\t').collect();
         let name = fields[1];
@@ -41,26 +48,96 @@ fn given_plain_results_when_called_then_both_float_types_keep_their_bits() {
             .split(',')
             .map(|v| v.parse().expect("input"))
             .collect();
-        let y64 = plain_api::evaluate::<f64>(name, &args).unwrap_or_else(|e| panic!("{name}: {e}"));
-        let y32 = plain_api::evaluate::<f32>(name, &args).unwrap_or_else(|e| panic!("{name}: {e}"));
-        assert_eq!(
-            format!("{:016x}", y64.to_bits()),
-            fields[3],
-            "{name}: f64 result changed"
-        );
-        assert_eq!(
-            format!("{:08x}", y32.to_bits()),
-            fields[4],
-            "{name}: f32 result changed"
-        );
-        *counts.entry(name).or_insert(0) += 1;
+        let y64 = plain_api::evaluate::<f64>(name, &args).map_err(|e| format!("{name}: {e}"))?;
+        let y32 = plain_api::evaluate::<f32>(name, &args).map_err(|e| format!("{name}: {e}"))?;
+        if format!("{:016x}", y64.to_bits()) != fields[3] {
+            return Err(format!("{name}: f64 result changed"));
+        }
+        if format!("{:08x}", y32.to_bits()) != fields[4] {
+            return Err(format!("{name}: f32 result changed"));
+        }
+        if !counts.entry(name).or_default().insert(fields[2]) {
+            return Err(format!("{name}: duplicate result pin"));
+        }
     }
     for (name, _) in plain_api::samples() {
+        if !counts.get(name).is_some_and(|points| points.len() >= 3) {
+            return Err(format!("{name}: needs three distinct pinned points"));
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn given_plain_signatures_when_compared_then_existing_declarations_stay_pinned() {
+    let current = plain_api::signatures(Path::new(env!("CARGO_MANIFEST_DIR")));
+    check_signatures(&pins(), &current).unwrap_or_else(|error| panic!("{error}"));
+}
+
+#[test]
+fn given_plain_results_when_called_then_both_float_types_keep_their_bits() {
+    check_results(&pins()).unwrap_or_else(|error| panic!("{error}"));
+}
+
+#[test]
+fn given_changed_or_missing_signatures_when_checked_then_the_function_is_named() {
+    let current = plain_api::signatures(Path::new(env!("CARGO_MANIFEST_DIR")));
+    let data = pins();
+    for key in [
+        "rust:gamma::gamma",
+        "c:rm_special_gamma",
+        "c:rm_special_gamma_f32",
+    ] {
+        let mut changed = current.clone();
+        changed.insert(key.to_owned(), "changed signature".to_owned());
+        assert!(check_signatures(&data, &changed).unwrap_err().contains(key));
+        changed.remove(key);
+        assert!(check_signatures(&data, &changed).unwrap_err().contains(key));
+        let missing_pin = data
+            .lines()
+            .filter(|line| !line.starts_with(&format!("signature\t{key}\t")))
+            .collect::<Vec<_>>()
+            .join("\n");
         assert!(
-            counts.get(name).is_some_and(|count| *count >= 3),
-            "{name}: needs three pinned points"
+            check_signatures(&missing_pin, &current)
+                .unwrap_err()
+                .contains(key)
         );
     }
+    let mut added = current;
+    added.insert(
+        "rust:future::new_function".to_owned(),
+        "pub fn new_function()".to_owned(),
+    );
+    assert!(
+        check_signatures(&data, &added).is_ok(),
+        "new functions are allowed"
+    );
+}
+
+#[test]
+fn given_changed_or_missing_result_bits_when_checked_then_the_function_is_named() {
+    let data = pins();
+    let row = data
+        .lines()
+        .find(|line| line.starts_with("bits\tgamma::gamma\t"))
+        .expect("gamma pin");
+    for field in [3, 4] {
+        let mut fields: Vec<_> = row.split('\t').collect();
+        fields[field] = "0000000000000000";
+        let changed = data.replacen(row, &fields.join("\t"), 1);
+        assert!(
+            check_results(&changed)
+                .unwrap_err()
+                .contains("gamma::gamma")
+        );
+    }
+    let missing = data.replacen(row, "", 1);
+    assert!(
+        check_results(&missing)
+            .unwrap_err()
+            .contains("gamma::gamma")
+    );
 }
 
 #[test]
