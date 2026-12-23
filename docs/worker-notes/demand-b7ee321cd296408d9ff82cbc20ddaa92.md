@@ -1,1 +1,2 @@
 Plan: add go/uncertain.go (Measured, Result, Propagate, typed errors) and go/uncertain_test.go mirroring src/uncertain.rs nary. Done when go test and gate pass.
+- 2026-12-23T21:00:57Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-b7ee321cd296408d9ff82cbc20ddaa92.md, go/uncertain.go, go/uncertain_test.go.
