@@ -38,6 +38,7 @@ use crate::error::{Error, check_positive, check_range, value};
 use crate::float::Float;
 use crate::gamma::ln_gamma_core;
 use crate::incomplete_beta::beta_inc;
+use crate::incomplete_beta::{beta_density, beta_inc_ab};
 
 /// The quantile `x` in `[0, 1]` satisfying `I_x(a, b) = p`.
 /// It answers: which `x` gives `beta_inc(a, b, x) = p`? Use it to find a limit for a given chance.
@@ -152,6 +153,101 @@ fn solve_coordinate<T: Float>(a: T, b: T, target: T, reflected: bool) -> Result<
     Err(Error::NoConvergence {
         reason: "the inverse incomplete beta root solver exceeded 300 steps",
     })
+}
+
+// Uncertain forms. The slopes come from the implicit equation `I_x(a, b) = p` at the result:
+// dx/dp = 1 / f(x), dx/da = -(dI/da) / f(x), dx/db = -(dI/db) / f(x), with `f` the beta density.
+
+const INV_RULE: NRule<3> = NRule {
+    names: ["a", "b", "p"],
+    lo: [0.0, 0.0, 0.0],
+    hi: [f64::INFINITY, f64::INFINITY, 1.0],
+    plain64: |v| beta_inc_inv::<f64>(v[0], v[1], v[2]),
+    grad: |v, x| {
+        let [a, b, _p] = *v;
+        let xc = 1.0 - x;
+        let dens = beta_density(a, b, x, xc);
+        if dens.is_infinite() {
+            return [0.0, 0.0, 0.0];
+        }
+        if dens <= 0.0 || dens.is_nan() {
+            return [f64::INFINITY; 3];
+        }
+        let [da, db] = beta_inc_ab(a, b, x, xc);
+        [-da / dens, -db / dens, 1.0 / dens]
+    },
+};
+
+/// [`beta_inc_inv`] for measured inputs: the same value and its standard deviation.
+///
+/// # Usage
+///
+/// One [`Measured`] number each for `a`, `b` and `p`. The value has the bits of the plain
+/// result. The slopes come from the implicit equation `I_x(a, b) = p`, not from the root search.
+///
+/// # Errors
+///
+/// The plain error, `BadStdDev`, or `Unavailable` when a slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::uncertain::Measured;
+/// use ricemath_special::beta_inc_inv::{beta_inc_inv, beta_inc_inv_u};
+/// let a = Measured::new(2.0_f64, 0.01).unwrap();
+/// let b = Measured::new(3.0_f64, 0.01).unwrap();
+/// let p = Measured::new(0.4_f64, 0.01).unwrap();
+/// let r = beta_inc_inv_u(a, b, p).unwrap();
+/// assert_eq!(r.value.to_bits(), beta_inc_inv(2.0_f64, 3.0, 0.4).unwrap().to_bits());
+/// ```
+///
+/// # See also
+///
+/// - [`beta_inc_inv`]: the plain call.
+/// - [`beta_inc_inv_propagate`]: arrays, correlation and gradient.
+pub fn beta_inc_inv_u<T: Float>(
+    a: Measured<T>,
+    b: Measured<T>,
+    p: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    nary_u([a, b, p], |v| beta_inc_inv(v[0], v[1], v[2]), &INV_RULE)
+}
+
+/// [`beta_inc_inv`] with arrays of value and standard deviation, an optional correlation matrix
+/// and the gradient.
+///
+/// # Usage
+///
+/// The gradient holds the full derivative, also for an exact input. A matrix that is not
+/// symmetric, has a diagonal other than 1 or is not positive semidefinite is refused.
+///
+/// # Errors
+///
+/// As [`beta_inc_inv_u`], and `BadCorrelation` for a bad matrix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::beta_inc_inv::beta_inc_inv_propagate;
+/// let r = beta_inc_inv_propagate([1.0_f64, 1.0, 0.25], [0.0; 3], None).unwrap();
+/// assert!((r.gradient[2] - 1.0).abs() < 1e-9);
+/// ```
+///
+/// # See also
+///
+/// - [`beta_inc_inv_u`]: the form with `Measured` arguments.
+pub fn beta_inc_inv_propagate<T: Float>(
+    value: [T; 3],
+    std_dev: [T; 3],
+    correlation: Option<[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    nary(
+        value,
+        std_dev,
+        correlation,
+        |v| beta_inc_inv(v[0], v[1], v[2]),
+        &INV_RULE,
+    )
 }
 
 #[cfg(test)]
