@@ -464,6 +464,7 @@ def main() -> None:
         "steps; they do not bound libm or floating-point rounding. Gamma recurrence",
         "rows compare a shifted Stirling expression on the left against the next",
         "recurrence count on the right. Dawson rows apply each type stop rule.",
+        "All rows use exact mathematical constants before type rounding.",
         "",
         (
             "| Method | Seam | Delta value | Left slope | Right slope | Typical output "
@@ -490,6 +491,7 @@ def main() -> None:
             lambda z, e=eps: dawson_asymptotic(z, e),
         )
     additional_mismatches(out)
+    family_mismatches(out)
     out += [
         "",
         "## Domain boundaries and nonnumeric outcomes",
@@ -646,10 +648,21 @@ def additional_mismatches(out: list[str]) -> None:
             lambda x, n=order: finite_hankel(x, n),
         )
     # Log-gamma local series has 29 zeta coefficients, as generated in consts.rs.
-    for x in (mp.mpf("0.75"), mp.mpf("1.25")):
-        append_mismatch(
-            out, "ln_gamma local series", x, lambda z: mp.log(mp.gamma(z)), local_log_gamma
+    for x in (mp.mpf("0.75"), mp.mpf("1.25"), mp.mpf("1.75"), mp.mpf("2.25")):
+        n = 10 - int(mp.floor(x))
+
+        def ordinary(z: mp.mpf, shift: int = n) -> mp.mpf:
+            return log_stirling(z + shift) - mp.log(mp.rf(z, shift))
+
+        local = (
+            local_log_gamma
+            if x < mp.mpf("1.5")
+            else lambda z: mp.log(z - 1) + local_log_gamma(z - 1)
         )
+        left, right = (
+            (ordinary, local) if x in (mp.mpf("0.75"), mp.mpf("1.75")) else (local, ordinary)
+        )
+        append_mismatch(out, "ln_gamma local series", x, left, right)
     append_mismatch(
         out,
         "ln_gamma tiny f64",
@@ -696,6 +709,81 @@ def local_log_gamma(x: mp.mpf) -> mp.mpf:
     """Evaluate the generated log-gamma series from its zeta definition."""
     a = x - 1
     return -mp.euler * a + mp.fsum((-1) ** k * mp.zeta(k) * a**k / k for k in range(2, 31))
+
+
+def shifted_polygamma(n: int, x: mp.mpf, steps: int) -> mp.mpf:
+    """Evaluate each finite Bernoulli expansion with a forced recurrence count."""
+    z = x + steps
+    if n == 0:
+        asym = (
+            mp.log(z)
+            - 1 / (2 * z)
+            - mp.fsum(mp.bernoulli(2 * k) / (2 * k * z ** (2 * k)) for k in range(1, 9))
+        )
+        return asym - mp.fsum(1 / (x + j) for j in range(steps))
+    asym = mp.factorial(n - 1) / z**n + mp.factorial(n) / (2 * z ** (n + 1))
+    asym += mp.fsum(
+        mp.bernoulli(2 * k) * mp.factorial(n + 2 * k - 1) / (mp.factorial(2 * k) * z ** (n + 2 * k))
+        for k in range(1, 9)
+    )
+    recurrence = mp.factorial(n) * mp.fsum(1 / (x + j) ** (n + 1) for j in range(steps))
+    return (-1) ** (n + 1) * (asym + recurrence)
+
+
+def shifted_zeta(s: mp.mpf, q: mp.mpf, steps: int) -> mp.mpf:
+    """Evaluate the eight-correction Euler-Maclaurin expression with a fixed shift."""
+    z = q + steps
+    total = mp.fsum((q + j) ** (-s) for j in range(steps))
+    total += z ** (1 - s) / (s - 1) + z ** (-s) / 2
+    total += mp.fsum(
+        mp.bernoulli(2 * k) * mp.rf(s, 2 * k - 1) / (mp.factorial(2 * k) * z ** (s + 2 * k - 1))
+        for k in range(1, 9)
+    )
+    return total
+
+
+def family_mismatches(out: list[str]) -> None:
+    """Measure recurrence changes and beta regime changes on typical slices."""
+    for n, name, limit in ((0, "digamma", 10), (1, "trigamma", 10), (2, "polygamma n=2", 12)):
+        for x in range(1, limit + 1):
+            append_mismatch(
+                out,
+                name,
+                mp.mpf(x),
+                lambda z, order=n, k=limit - x + 1: shifted_polygamma(order, z, k),
+                lambda z, order=n, k=limit - x: shifted_polygamma(order, z, k),
+            )
+    for x in range(1, 13):
+        append_mismatch(
+            out,
+            "Hurwitz q; s=2",
+            mp.mpf(x),
+            lambda z, n=13 - x: shifted_zeta(mp.mpf(2), z, n),
+            lambda z, n=12 - x: shifted_zeta(mp.mpf(2), z, n),
+        )
+    for limit in (34, 170):
+        # Fixed b=3, so a=limit-3 at the regime boundary.
+        x = mp.mpf(limit - 3)
+        append_mismatch(
+            out,
+            "beta b=3 direct/log",
+            x,
+            lambda a: mp.gamma(a) * mp.gamma(3) / mp.exp(log_stirling(a + 3)),
+            lambda a: mp.exp(log_stirling(a) + mp.loggamma(3) - log_stirling(a + 3)),
+        )
+    append_mismatch(
+        out,
+        "zetac s=2",
+        mp.mpf(2),
+        lambda z: shifted_zeta(z, mp.mpf(1), 11) - 1,
+        lambda z: shifted_zeta(z, mp.mpf(2), 10),
+    )
+    append_mismatch(
+        out, "zeta tiny negative f64", -mp.power(2, -52), mp.zeta, lambda z: mp.mpf("-0.5")
+    )
+    append_mismatch(
+        out, "zeta tiny negative f32", -mp.power(2, -23), mp.zeta, lambda z: mp.mpf("-0.5")
+    )
 
 
 def append_mismatch(

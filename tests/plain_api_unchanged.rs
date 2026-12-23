@@ -61,7 +61,7 @@ fn check_results(data: &str) -> Result<(), String> {
         }
     }
     for (name, _) in plain_api::samples() {
-        if !counts.get(name).is_some_and(|points| points.len() >= 3) {
+        if counts.get(name).is_none_or(|points| points.len() < 3) {
             return Err(format!("{name}: needs three distinct pinned points"));
         }
     }
