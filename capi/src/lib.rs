@@ -5,6 +5,10 @@
 use core::ffi::c_char;
 use ricemath_special::Error;
 
+mod uncertain;
+pub use uncertain::exports::*;
+pub use uncertain::*;
+
 // The core functions return errors and do not panic. A no_std static library
 // supplies the final panic handler and requires an aborting panic strategy.
 #[cfg(all(not(feature = "std"), not(test)))]
