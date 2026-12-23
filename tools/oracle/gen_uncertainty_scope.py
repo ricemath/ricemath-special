@@ -346,6 +346,24 @@ def helper_rows() -> list[str]:
     ]
 
 
+def reference_rows(refs: dict[str, Callable]) -> list[str]:
+    """Calculate the typical analytic slices independently of finite source formulas."""
+    rows = []
+    for name, points in seam_points().items():
+        for point in points:
+            x = mp.mpf(point)
+            fn = refs[name]
+            # Analytic branches share the same limit; compare independently evaluated limits.
+            delta = fn(x) - fn(x)
+            derivative = slope(name, fn, x)
+            typical = abs(derivative) * mp.mpf("0.001") or mp.mpf("0.001")
+            rows.append(
+                f"| `{name}` | {fmt(x)} | {fmt(delta)} | {fmt(derivative)} | "
+                f"{fmt(derivative)} | {fmt(typical)} | corner |"
+            )
+    return rows
+
+
 def main() -> None:
     """Write the inventory and numeric report; fail on an unreviewed public function."""
     public = []
@@ -434,17 +452,7 @@ def main() -> None:
         "|---|---:|---:|---:|---:|---:|---|",
     ]
     refs = references()
-    for name, points in seam_points().items():
-        for point in points:
-            x = mp.mpf(point)
-            fn = refs[name]
-            # Analytic branches share the same limit; compare independently evaluated limits.
-            delta = fn(x) - fn(x)
-            derivative = slope(name, fn, x)
-            typical = abs(derivative) * mp.mpf("0.001") or mp.mpf("0.001")
-            out.append(
-                f"| `{name}` | {fmt(x)} | {fmt(delta)} | {fmt(derivative)} | {fmt(derivative)} | {fmt(typical)} | corner |"
-            )
+    out.extend(reference_rows(refs))
     out += [
         "",
         "## Finite approximation mismatch at fixed seams",
@@ -479,6 +487,7 @@ def main() -> None:
             refs["dawson"],
             lambda z, e=eps: dawson_asymptotic(z, e),
         )
+    additional_mismatches(out, refs)
     out += [
         "",
         "## Domain boundaries and nonnumeric outcomes",
@@ -505,6 +514,186 @@ def main() -> None:
         "",
     ]
     (ROOT / "docs/uncertainty-scope.md").write_text("\n".join(out), encoding="utf-8")
+
+
+def finite_erf(x: mp.mpf, epsilon: mp.mpf) -> mp.mpf:
+    """Evaluate the Taylor series with the source's type-dependent term stop."""
+    term = total = x
+    for n in range(1, 512):
+        term *= -x * x / n
+        addition = term / (2 * n + 1)
+        total += addition
+        if abs(addition) <= abs(total) * epsilon / 4:
+            break
+    return total * 2 / mp.sqrt(mp.pi)
+
+
+def fraction(b0: mp.mpf, terms: Callable, epsilon: mp.mpf) -> mp.mpf:
+    """Evaluate the source continued-fraction rule before target-type rounding."""
+    tiny = mp.power(2, -1022 if epsilon == mp.power(2, -52) else -126)
+    f = c = b0 or tiny
+    d = mp.mpf(0)
+    for j in range(1, 5001):
+        a, b = terms(j)
+        d = b + a * d or tiny
+        c = b + a / c or tiny
+        d = 1 / d
+        delta = c * d
+        f *= delta
+        if abs(delta - 1) <= epsilon:
+            return f
+    message = "Continued fraction did not converge in the seam survey"
+    raise ArithmeticError(message)
+
+
+def finite_erfcx(x: mp.mpf, epsilon: mp.mpf) -> mp.mpf:
+    """Evaluate the positive scaled continued-fraction branch at its seam."""
+    return 1 / (mp.sqrt(mp.pi) * fraction(x, lambda j: (mp.mpf(j) / 2, x), epsilon))
+
+
+def finite_hankel(x: mp.mpf, order: int) -> mp.mpf:
+    """Evaluate both finite asymptotic sums of src/struve.rs at 50 digits."""
+    mu = 4 * order * order
+    p, q, a, last, xk = mp.mpf(1), mp.mpf(0), mp.mpf(1), mp.inf, mp.mpf(1)
+    for k in range(1, 80):
+        a *= mp.mpf(mu - (2 * k - 1) ** 2) / (k * 8)
+        xk *= x
+        term = a / xk
+        if abs(term) > last:
+            break
+        last = abs(term)
+        if k % 4 == 0:
+            p += term
+        elif k % 4 == 1:
+            q += term
+        elif k % 4 == 2:
+            p -= term
+        else:
+            q -= term
+        if last < mp.mpf("1e-18"):
+            break
+    chi = x - order * mp.pi / 2 - mp.pi / 4
+    y = mp.sqrt(2 / (mp.pi * x)) * (p * mp.sin(chi) + q * mp.cos(chi))
+    g, h, inv = mp.mpf(1), mp.mpf(-2), 2 / x
+    pw = inv if order == 0 else mp.mpf(1)
+    r, prev = mp.mpf(0), mp.inf
+    for k in range(80):
+        term = (g * g * pw if order == 0 else -g * h * pw) * (-1) ** k
+        if abs(term) > prev:
+            break
+        prev = abs(term)
+        r += term
+        if prev < mp.mpf("1e-18") * abs(r):
+            break
+        h *= k - mp.mpf("0.5")
+        g *= k + mp.mpf("0.5")
+        pw *= inv * inv
+    return y + r / mp.pi
+
+
+def additional_mismatches(out: list[str], refs: dict[str, Callable]) -> None:
+    """Measure finite error-function, incomplete and Struve formula joins."""
+    for bits in (52, 23):
+        eps = mp.power(2, -bits)
+        kind = f"f{64 if bits == 52 else 32}"
+        append_mismatch(
+            out,
+            f"erf {kind}",
+            mp.mpf(1),
+            lambda x, e=eps: finite_erf(x, e),
+            lambda x, e=eps: 1 - mp.exp(-x * x) * finite_erfcx(x, e),
+        )
+        append_mismatch(
+            out,
+            f"erfcx {kind}",
+            mp.mpf(1),
+            lambda x, e=eps: mp.exp(x * x) * (1 - finite_erf(x, e)),
+            lambda x, e=eps: finite_erfcx(x, e),
+        )
+        append_mismatch(
+            out,
+            f"ln_erfc {kind}",
+            mp.mpf("0.5"),
+            lambda x, e=eps: mp.log1p(-finite_erf(x, e)),
+            lambda x, e=eps: mp.log(mp.exp(x * x) * (1 - finite_erf(x, e))) - x * x,
+        )
+        append_mismatch(
+            out,
+            f"gamma P {kind}; a=2",
+            mp.mpf(3),
+            lambda x, e=eps: finite_gamma_p(x, e),
+            lambda x, e=eps: (
+                1
+                - mp.exp(2 * mp.log(x) - x)
+                / fraction(x - 1, lambda j: (-j * (j - 2), x + 2 * j - 1), e)
+            ),
+        )
+        append_mismatch(
+            out,
+            f"beta I {kind}; a=2,b=3",
+            mp.mpf(3) / 7,
+            lambda x, e=eps: finite_beta(x, 2, 3, e),
+            lambda x, e=eps: 1 - finite_beta(1 - x, 3, 2, e),
+        )
+    for order in (0, 1):
+        append_mismatch(
+            out,
+            f"Struve H{order}",
+            mp.mpf(36),
+            lambda x, n=order: mp.struveh(n, x),
+            lambda x, n=order: finite_hankel(x, n),
+        )
+    # Log-gamma local series has 32 zeta coefficients, as generated in consts.rs.
+    for x in (mp.mpf("0.75"), mp.mpf("1.25")):
+        append_mismatch(
+            out, "ln_gamma local series", x, lambda z: mp.log(mp.gamma(z)), local_log_gamma
+        )
+    append_mismatch(
+        out,
+        "ln_gamma tiny f64",
+        mp.power(2, -52),
+        lambda x: -mp.log(x) - mp.euler * x,
+        lambda x: mp.log(mp.gamma(x)),
+    )
+    append_mismatch(
+        out,
+        "ln_gamma tiny f32",
+        mp.power(2, -23),
+        lambda x: -mp.log(x) - mp.euler * x,
+        lambda x: mp.log(mp.gamma(x)),
+    )
+
+
+def finite_gamma_p(x: mp.mpf, epsilon: mp.mpf) -> mp.mpf:
+    """Evaluate the a=2 power-series side of the incomplete-gamma join."""
+    term = total = mp.mpf(1)
+    for n in range(1, 5000):
+        term *= x / (2 + n)
+        total += term
+        if term <= total * epsilon / 4:
+            break
+    return mp.exp(2 * mp.log(x) - x - mp.loggamma(3)) * total
+
+
+def finite_beta(x: mp.mpf, a: int, b: int, epsilon: mp.mpf) -> mp.mpf:
+    """Evaluate one direct incomplete-beta tail from its source fraction."""
+
+    def terms(j: int) -> tuple[mp.mpf, int]:
+        m = j // 2
+        if j % 2:
+            d = -(a + m) * (a + b + m) * x / ((a + 2 * m) * (a + 2 * m + 1))
+        else:
+            d = m * (b - m) * x / ((a + 2 * m - 1) * (a + 2 * m))
+        return d, 1
+
+    pre = mp.exp(a * mp.log(x) + b * mp.log1p(-x) - mp.log(mp.beta(a, b)) - mp.log(a))
+    return pre / fraction(mp.mpf(1), terms, epsilon)
+
+
+def local_log_gamma(x: mp.mpf) -> mp.mpf:
+    """Evaluate the generated log-gamma series from its zeta definition."""
+    a = x - 1
+    return -mp.euler * a + mp.fsum((-1) ** k * mp.zeta(k) * a**k / k for k in range(2, 34))
 
 
 def append_mismatch(

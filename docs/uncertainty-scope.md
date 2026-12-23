@@ -36,7 +36,7 @@ finite; errors and representability limits are boundaries, not numeric jumps.
 | `gamma_ratio::binomial` | In scope | finite n > -1, k > -1, n-k > -1 (real arguments) | k=0,k=n exact 1; beta underflow switches log formula; integer n,k with 0<=n<=30 round result; inherits B |
 | `gamma_ratio::ln_binomial` | In scope | finite n > -1, k > -1, n-k > -1 (real arguments) | k=0,k=n exact 0; inherits B at transformed a=n-k+1,b=k+1 |
 | `gamma_ratio::ln_pochhammer` | In scope | finite x > 0, real n >= 0; finite result required | n=0 exact 0; x integers 1..10; n/base ratio overflow switches log formula |
-| `incomplete_beta::beta_inc` | In scope | finite a > 0, b > 0, 0 <= x <= 1 | J: x=0,1 endpoints; x=(a+1)/(a+b+2) tail choice; inherits G/local log-gamma |
+| `incomplete_beta::beta_inc` | In scope | finite a > 0, b > 0, 0 <= x <= 1 | J: x=0,1 endpoints; a=b,x=0.5 exact symmetry; x=(a+1)/(a+b+2) tail choice; inherits G/local log-gamma |
 | `incomplete_beta::beta_inc_c` | In scope | finite a > 0, b > 0, 0 <= x <= 1 | J; complement chooses other direct tail |
 | `incomplete_beta::student_t_cdf` | In scope | finite df > 0, finite t | t=0 exact 0.5; t=+-sqrt(df) coordinate formula; squared ratio overflow fallback; J under coordinate transform |
 | `incomplete_beta::f_cdf` | In scope | finite d1 > 0, d2 > 0, x >= 0 | x=1 coordinate arithmetic; d1*x/d2=1 tail swap; ratio zero/overflow log fallback; J under coordinate transform |
@@ -327,6 +327,22 @@ recurrence count on the right. Dawson rows apply each type stop rule.
 | gamma recurrence | 1.0e+1 | -4.84415956e-13 | 8.1711598e+5 | 8.1711598e+5 | 8.1711598e+2 | corner |
 | Dawson f64 | 6.5 | -5.75968274e-18 | -1.22816468e-2 | -1.22816468e-2 | 1.22816468e-5 | corner |
 | Dawson f32 | 6.5 | -4.1363972e-10 | -1.22816468e-2 | -1.22816458e-2 | 1.22816468e-5 | corner |
+| erf f64 | 1.0 | -1.63145576e-17 | 4.15107497e-1 | 4.15107497e-1 | 4.15107497e-4 | corner |
+| erfcx f64 | 1.0 | 4.43475654e-17 | -2.73212015e-1 | -2.73212015e-1 | 2.73212015e-4 | corner |
+| ln_erfc f64 | 5.0e-1 | 1.33638236e-51 | -1.83270564 | -1.83270564 | 1.83270564e-3 | corner |
+| gamma P f64; a=2 | 3.0 | 4.16491149e-18 | 1.49361205e-1 | 1.49361205e-1 | 1.49361205e-4 | corner |
+| beta I f64; a=2,b=3 | 4.28571429e-1 | -9.35467649e-51 | 1.67930029 | 1.67930029 | 1.67930029e-3 | corner |
+| erf f32 | 1.0 | 6.97662653e-9 | 4.15107524e-1 | 4.1510734e-1 | 4.15107524e-4 | corner |
+| erfcx f32 | 1.0 | -1.89644371e-8 | -2.73212092e-1 | -2.73211631e-1 | 2.73212092e-4 | corner |
+| ln_erfc f32 | 5.0e-1 | 1.33638236e-51 | -1.83270567 | -1.83270567 | 1.83270567e-3 | corner |
+| gamma P f32; a=2 | 3.0 | 3.57155163e-9 | 1.49361187e-1 | 1.49361205e-1 | 1.49361205e-4 | corner |
+| beta I f32; a=2,b=3 | 4.28571429e-1 | -9.35467649e-51 | 1.67930029 | 1.67930029 | 1.67930029e-3 | corner |
+| Struve H0 | 3.6e+1 | 4.06379392e-18 | -1.04944861e-1 | -1.04944861e-1 | 1.04944861e-4 | corner |
+| Struve H1 | 3.6e+1 | 4.31812387e-18 | -8.37847757e-2 | -8.37847757e-2 | 8.37847757e-5 | corner |
+| ln_gamma local series | 7.5e-1 | -1.31625326e-22 | -1.08586088 | -1.08586088 | 1.08586088e-3 | corner |
+| ln_gamma local series | 1.25 | -8.01814406e-23 | -2.27453533e-1 | -2.27453533e-1 | 2.27453533e-4 | corner |
+| ln_gamma tiny f64 | 2.22044605e-16 | 4.05507555e-32 | -4.50359963e+15 | -4.50359963e+15 | 4.50359963e+12 | corner |
+| ln_gamma tiny f32 | 1.1920929e-7 | 1.16879588e-14 | -8.38860858e+6 | -8.38860858e+6 | 8.38860858e+3 | corner |
 
 ## Domain boundaries and nonnumeric outcomes
 

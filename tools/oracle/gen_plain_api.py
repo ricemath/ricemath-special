@@ -4,7 +4,6 @@ Run explicitly after reviewing an intentional plain API change. This is a bitwis
 regression snapshot, independent of the numerical oracle fixtures and MANIFEST.
 """
 
-import shutil
 import subprocess
 from pathlib import Path
 
@@ -13,13 +12,10 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def main() -> None:
     """Capture declarations and both scalar types using the read-only Rust exporter."""
-    nice = shutil.which("nice")
-    if nice is None:
-        message = "nice is required for CPU-limited generation"
-        raise RuntimeError(message)
     result = subprocess.run(
         [
-            nice,
+            "/usr/bin/env",
+            "nice",
             "-n",
             "10",
             "cargo",
