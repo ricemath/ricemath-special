@@ -16,7 +16,9 @@
 
 use crate::error::{Error, check_finite, value};
 use crate::float::Float;
-use crate::uncertain::{Measured, Propagated, Rule, Uncertain, UncertainError, unary, unary_propagate};
+use crate::uncertain::{
+    Measured, Propagated, Rule, Uncertain, UncertainError, unary, unary_propagate,
+};
 
 /// Largest `|x|` for the double-double series of `H`.
 const SERIES_LIMIT: f64 = 36.0;
@@ -605,4 +607,3 @@ pub fn struve_l1_propagate<T: Float>(
 ) -> Result<Propagated<T, 1>, UncertainError> {
     unary_propagate(value, std_dev, correlation, struve_l1::<T>, &STRUVE_L1_RULE)
 }
-

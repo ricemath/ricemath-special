@@ -333,7 +333,10 @@ const GAMMA_Q_INV_RULE: NRule<2> = NRule {
 ///
 /// - [`gamma_p_inv`]: the plain call.
 /// - [`gamma_p_inv_propagate`]: arrays, correlation and gradient.
-pub fn gamma_p_inv_u<T: Float>(a: Measured<T>, p: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+pub fn gamma_p_inv_u<T: Float>(
+    a: Measured<T>,
+    p: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
     nary_u([a, p], |v| gamma_p_inv(v[0], v[1]), &GAMMA_P_INV_RULE)
 }
 
@@ -366,7 +369,13 @@ pub fn gamma_p_inv_propagate<T: Float>(
     std_dev: [T; 2],
     correlation: Option<[[T; 2]; 2]>,
 ) -> Result<Propagated<T, 2>, UncertainError> {
-    nary(value, std_dev, correlation, |v| gamma_p_inv(v[0], v[1]), &GAMMA_P_INV_RULE)
+    nary(
+        value,
+        std_dev,
+        correlation,
+        |v| gamma_p_inv(v[0], v[1]),
+        &GAMMA_P_INV_RULE,
+    )
 }
 
 /// [`gamma_q_inv`] for measured inputs: the same value and its standard deviation.
@@ -399,7 +408,10 @@ pub fn gamma_p_inv_propagate<T: Float>(
 ///
 /// - [`gamma_q_inv`]: the plain call.
 /// - [`gamma_q_inv_propagate`]: arrays, correlation and gradient.
-pub fn gamma_q_inv_u<T: Float>(a: Measured<T>, q: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+pub fn gamma_q_inv_u<T: Float>(
+    a: Measured<T>,
+    q: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
     nary_u([a, q], |v| gamma_q_inv(v[0], v[1]), &GAMMA_Q_INV_RULE)
 }
 
@@ -432,9 +444,14 @@ pub fn gamma_q_inv_propagate<T: Float>(
     std_dev: [T; 2],
     correlation: Option<[[T; 2]; 2]>,
 ) -> Result<Propagated<T, 2>, UncertainError> {
-    nary(value, std_dev, correlation, |v| gamma_q_inv(v[0], v[1]), &GAMMA_Q_INV_RULE)
+    nary(
+        value,
+        std_dev,
+        correlation,
+        |v| gamma_q_inv(v[0], v[1]),
+        &GAMMA_Q_INV_RULE,
+    )
 }
-
 
 #[cfg(test)]
 mod mutation_tests {

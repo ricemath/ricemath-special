@@ -701,7 +701,13 @@ pub fn gamma_p_propagate<T: Float>(
     std_dev: [T; 2],
     correlation: Option<[[T; 2]; 2]>,
 ) -> Result<Propagated<T, 2>, UncertainError> {
-    nary(value, std_dev, correlation, |v| gamma_p(v[0], v[1]), &GAMMA_P_RULE)
+    nary(
+        value,
+        std_dev,
+        correlation,
+        |v| gamma_p(v[0], v[1]),
+        &GAMMA_P_RULE,
+    )
 }
 
 /// [`gamma_q`] for measured inputs: the same value and its standard deviation.
@@ -765,6 +771,11 @@ pub fn gamma_q_propagate<T: Float>(
     std_dev: [T; 2],
     correlation: Option<[[T; 2]; 2]>,
 ) -> Result<Propagated<T, 2>, UncertainError> {
-    nary(value, std_dev, correlation, |v| gamma_q(v[0], v[1]), &GAMMA_Q_RULE)
+    nary(
+        value,
+        std_dev,
+        correlation,
+        |v| gamma_q(v[0], v[1]),
+        &GAMMA_Q_RULE,
+    )
 }
-

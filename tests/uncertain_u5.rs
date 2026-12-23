@@ -11,9 +11,9 @@ use ricemath_special::incomplete_gamma::{
 };
 use ricemath_special::polygamma::{
     digamma, digamma_propagate, digamma_u, dilog, dilog_propagate, dilog_u, dirichlet_eta,
-    dirichlet_eta_propagate, dirichlet_eta_u, hurwitz_zeta, hurwitz_zeta_propagate,
-    hurwitz_zeta_u, polygamma, polygamma_propagate, polygamma_u, trigamma, trigamma_propagate,
-    trigamma_u, zeta, zeta_propagate, zeta_u, zetac, zetac_propagate, zetac_u,
+    dirichlet_eta_propagate, dirichlet_eta_u, hurwitz_zeta, hurwitz_zeta_propagate, hurwitz_zeta_u,
+    polygamma, polygamma_propagate, polygamma_u, trigamma, trigamma_propagate, trigamma_u, zeta,
+    zeta_propagate, zeta_u, zetac, zetac_propagate, zetac_u,
 };
 use ricemath_special::struve::{
     struve_h0, struve_h0_propagate, struve_h0_u, struve_h1, struve_h1_propagate, struve_h1_u,
@@ -93,9 +93,22 @@ fn reference_replay_part3() {
         let base = name.trim_end_matches("_propagate").trim_end_matches("_u");
         let x: Vec<f64> = nums(xs).into_iter().flatten().collect();
         let known = [
-            "gamma_p", "gamma_q", "gamma_p_inv", "gamma_q_inv", "hurwitz_zeta", "digamma",
-            "trigamma", "zeta", "zetac", "dilog", "dirichlet_eta", "struve_h0", "struve_h1",
-            "struve_l0", "struve_l1", "polygamma",
+            "gamma_p",
+            "gamma_q",
+            "gamma_p_inv",
+            "gamma_q_inv",
+            "hurwitz_zeta",
+            "digamma",
+            "trigamma",
+            "zeta",
+            "zetac",
+            "dilog",
+            "dirichlet_eta",
+            "struve_h0",
+            "struve_h1",
+            "struve_l0",
+            "struve_l1",
+            "polygamma",
         ];
         if !known.contains(&base) || name != format!("{base}_propagate") {
             continue;
@@ -124,7 +137,10 @@ fn exact_inputs_give_zero_std_dev() {
     assert_eq!(gamma_q_u(m(2.0_f64), m(1.5)).unwrap().std_dev, 0.0);
     let r = gamma_p_inv_u(m(2.0_f64), m(0.4)).unwrap();
     assert_eq!(r.std_dev, 0.0);
-    assert_eq!(r.value.to_bits(), gamma_p_inv(2.0_f64, 0.4).unwrap().to_bits());
+    assert_eq!(
+        r.value.to_bits(),
+        gamma_p_inv(2.0_f64, 0.4).unwrap().to_bits()
+    );
     assert_eq!(gamma_q_inv_u(m(2.0_f64), m(0.4)).unwrap().std_dev, 0.0);
     assert_eq!(digamma_u(m(1.5_f64)).unwrap().std_dev, 0.0);
     assert_eq!(trigamma_u(m(1.5_f64)).unwrap().std_dev, 0.0);
@@ -163,15 +179,60 @@ fn f32_value_bits() {
 #[test]
 fn near_limit_names_input() {
     let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
-    let w = gamma_p_u(m(2.0, 0.01), m(0.01, 0.01)).unwrap().warning.unwrap();
+    let w = gamma_p_u(m(2.0, 0.01), m(0.01, 0.01))
+        .unwrap()
+        .warning
+        .unwrap();
     assert_eq!((w.kind, w.input), (WarningKind::NearLimit, "x"));
-    assert_eq!(gamma_q_u(m(0.01, 0.01), m(1.0, 0.0)).unwrap().warning.unwrap().input, "a");
-    assert_eq!(gamma_p_inv_u(m(2.0, 0.0), m(0.99, 0.01)).unwrap().warning.unwrap().input, "p");
-    assert_eq!(gamma_q_inv_u(m(2.0, 0.0), m(0.01, 0.01)).unwrap().warning.unwrap().input, "q");
+    assert_eq!(
+        gamma_q_u(m(0.01, 0.01), m(1.0, 0.0))
+            .unwrap()
+            .warning
+            .unwrap()
+            .input,
+        "a"
+    );
+    assert_eq!(
+        gamma_p_inv_u(m(2.0, 0.0), m(0.99, 0.01))
+            .unwrap()
+            .warning
+            .unwrap()
+            .input,
+        "p"
+    );
+    assert_eq!(
+        gamma_q_inv_u(m(2.0, 0.0), m(0.01, 0.01))
+            .unwrap()
+            .warning
+            .unwrap()
+            .input,
+        "q"
+    );
     assert_eq!(dilog_u(m(0.99, 0.01)).unwrap().warning.unwrap().input, "x");
-    assert_eq!(hurwitz_zeta_u(m(1.02, 0.01), m(1.5, 0.0)).unwrap().warning.unwrap().input, "s");
-    assert_eq!(hurwitz_zeta_u(m(2.0, 0.0), m(0.01, 0.01)).unwrap().warning.unwrap().input, "q");
-    assert_eq!(polygamma_u(2, m(0.01, 0.01)).unwrap().warning.unwrap().input, "x");
+    assert_eq!(
+        hurwitz_zeta_u(m(1.02, 0.01), m(1.5, 0.0))
+            .unwrap()
+            .warning
+            .unwrap()
+            .input,
+        "s"
+    );
+    assert_eq!(
+        hurwitz_zeta_u(m(2.0, 0.0), m(0.01, 0.01))
+            .unwrap()
+            .warning
+            .unwrap()
+            .input,
+        "q"
+    );
+    assert_eq!(
+        polygamma_u(2, m(0.01, 0.01))
+            .unwrap()
+            .warning
+            .unwrap()
+            .input,
+        "x"
+    );
     assert!(struve_h0_u(m(0.01, 0.01)).unwrap().warning.is_none());
 }
 
@@ -180,11 +241,26 @@ fn near_limit_names_input() {
 #[test]
 fn poles_and_infinite_slopes_are_unavailable() {
     let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
-    assert!(matches!(digamma_u(m(-1.01, 0.01)), Err(UncertainError::Unavailable(_))));
-    assert!(matches!(trigamma_u(m(0.01, 0.01)), Err(UncertainError::Unavailable(_))));
-    assert!(matches!(zeta_u(m(1.01, 0.01)), Err(UncertainError::Unavailable(_))));
-    assert!(matches!(zetac_u(m(0.99, 0.01)), Err(UncertainError::Unavailable(_))));
-    assert!(matches!(dilog_u(m(1.0, 0.01)), Err(UncertainError::Unavailable(_))));
+    assert!(matches!(
+        digamma_u(m(-1.01, 0.01)),
+        Err(UncertainError::Unavailable(_))
+    ));
+    assert!(matches!(
+        trigamma_u(m(0.01, 0.01)),
+        Err(UncertainError::Unavailable(_))
+    ));
+    assert!(matches!(
+        zeta_u(m(1.01, 0.01)),
+        Err(UncertainError::Unavailable(_))
+    ));
+    assert!(matches!(
+        zetac_u(m(0.99, 0.01)),
+        Err(UncertainError::Unavailable(_))
+    ));
+    assert!(matches!(
+        dilog_u(m(1.0, 0.01)),
+        Err(UncertainError::Unavailable(_))
+    ));
     assert!(matches!(
         gamma_p_u(m(0.5, 0.01), m(0.0, 0.01)),
         Err(UncertainError::Unavailable(_))
@@ -192,7 +268,10 @@ fn poles_and_infinite_slopes_are_unavailable() {
     // Far from the pole the result is normal.
     assert!(zeta_u(m(1.5, 0.01)).unwrap().std_dev > 0.0);
     // The plain error is kept at the pole itself.
-    assert!(matches!(digamma_u(m(0.0, 0.01)), Err(UncertainError::Plain(_))));
+    assert!(matches!(
+        digamma_u(m(0.0, 0.01)),
+        Err(UncertainError::Plain(_))
+    ));
     // Exact inputs never use the slope.
     assert_eq!(gamma_p_u(m(0.5, 0.0), m(0.0, 0.0)).unwrap().std_dev, 0.0);
 }
@@ -204,7 +283,9 @@ fn bad_std_dev_and_correlation() {
     let bad = [[1.0, 2.0], [2.0, 1.0]];
     let e = gamma_p_propagate([2.0_f64, 1.5], [0.1; 2], Some(bad));
     assert!(matches!(e, Err(UncertainError::BadCorrelation { .. })));
-    assert!(hurwitz_zeta_propagate([2.0_f64, 1.5], [0.1; 2], Some([[1.0, 0.5], [0.4, 1.0]])).is_err());
+    assert!(
+        hurwitz_zeta_propagate([2.0_f64, 1.5], [0.1; 2], Some([[1.0, 0.5], [0.4, 1.0]])).is_err()
+    );
     assert!(digamma_propagate([1.5_f64], [0.1], Some([[0.5]])).is_err());
     assert!(polygamma_propagate(3, [1.5_f64], [0.1], Some([[2.0]])).is_err());
     assert!(struve_l0_propagate([1.5_f64], [-0.1], None).is_err());

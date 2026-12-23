@@ -515,7 +515,7 @@ pub fn dirichlet_eta<T: Float>(s: T) -> Result<T, Error> {
 // zeta at 1 does not cancel by subtraction.
 
 use crate::uncertain::{
-    Measured, NRule, Propagated, Rule, Uncertain, UncertainError, Unavailable, nary, nary_u, unary,
+    Measured, NRule, Propagated, Rule, Unavailable, Uncertain, UncertainError, nary, nary_u, unary,
     unary_propagate,
 };
 
@@ -975,7 +975,10 @@ pub fn trigamma_propagate<T: Float>(
 ///
 /// - [`hurwitz_zeta`]: the plain call.
 /// - [`hurwitz_zeta_propagate`]: arrays, correlation and gradient.
-pub fn hurwitz_zeta_u<T: Float>(s: Measured<T>, q: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+pub fn hurwitz_zeta_u<T: Float>(
+    s: Measured<T>,
+    q: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
     nary_u([s, q], |v| hurwitz_zeta(v[0], v[1]), &HURWITZ_RULE)
 }
 
@@ -1008,7 +1011,13 @@ pub fn hurwitz_zeta_propagate<T: Float>(
     std_dev: [T; 2],
     correlation: Option<[[T; 2]; 2]>,
 ) -> Result<Propagated<T, 2>, UncertainError> {
-    nary(value, std_dev, correlation, |v| hurwitz_zeta(v[0], v[1]), &HURWITZ_RULE)
+    nary(
+        value,
+        std_dev,
+        correlation,
+        |v| hurwitz_zeta(v[0], v[1]),
+        &HURWITZ_RULE,
+    )
 }
 
 /// [`dilog`] for measured inputs: the same value and its standard deviation.
@@ -1270,4 +1279,3 @@ pub fn zetac_propagate<T: Float>(
     zeta_pole(value[0], std_dev[0])?;
     unary_propagate(value, std_dev, correlation, zetac::<T>, &ZETAC_RULE)
 }
-
