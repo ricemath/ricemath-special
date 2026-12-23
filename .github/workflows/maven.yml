@@ -206,7 +206,7 @@ jobs:
           MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
         run: |
           for key in MAVEN_CENTRAL_USERNAME MAVEN_CENTRAL_PASSWORD MAVEN_GPG_KEY MAVEN_GPG_PASSPHRASE; do
-            test -n "${!key}" || { echo "Missing Maven Central secret: $key" >&2; exit 1; }
+            test -n "${!key:-}" || { echo "Missing Maven Central secret: $key" >&2; exit 1; }
           done
           mkdir -p java/src/main/resources
           cp -R staged/target/java/resources/native java/src/main/resources/
