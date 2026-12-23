@@ -26,6 +26,9 @@ public final class LoaderTest {
         var builder = new ProcessBuilder(command).redirectErrorStream(true);
         builder.environment().remove("RICEMATH_SPECIAL_LIB");
         if (environmentLibrary != null) builder.environment().put("RICEMATH_SPECIAL_LIB", environmentLibrary);
+        for (String key : new String[] {"LD_LIBRARY_PATH", "DYLD_LIBRARY_PATH", "JAVA_TOOL_OPTIONS", "JDK_JAVA_OPTIONS"}) {
+            builder.environment().remove(key);
+        }
         if (libraryDirectory.length != 0) builder.environment().put("LD_LIBRARY_PATH", libraryDirectory[0]);
         Process process = builder.start();
         if (!process.waitFor(10, TimeUnit.SECONDS)) {
@@ -52,15 +55,18 @@ public final class LoaderTest {
             System.out.println("loader probe ok");
             return;
         }
-        if (args[0].equals("missing")) {
+        if (args[0].equals("missing") || args[0].equals("platform")) {
             try { Special.version(); throw new AssertionError("missing library accepted"); }
             catch (UnsatisfiedLinkError error) {
                 String message = error.getMessage();
+                if (args[0].equals("platform") && !message.contains("linux-unsupported")) {
+                    throw new AssertionError("missing platform diagnostic: " + message);
+                }
                 if (!message.contains("ricemath.special.lib") || !message.contains(System.mapLibraryName("ricemath_special_capi"))) {
                     throw new AssertionError("loader diagnostic: " + message);
                 }
             }
-            System.out.println("loader probe ok");
+                        System.out.println("loader probe ok");
             return;
         }
         String library = Path.of(args[0]).toAbsolutePath().toString();
@@ -80,9 +86,10 @@ public final class LoaderTest {
             for (Path file : files.filter(Files::isRegularFile).filter(p -> p.toString().endsWith(".class")).toList()) {
                 add(jar, file, Path.of(classes).relativize(file).toString().replace('\\', '/'));
             }
-            add(jar, Path.of(library), "com/ricemath/special/native/" + System.mapLibraryName("ricemath_special_capi"));
+            add(jar, Path.of(library), "native/" + (System.getProperty("os.name").startsWith("Mac") ? "macos" : System.getProperty("os.name").startsWith("Windows") ? "windows" : "linux") + "-" + (System.getProperty("os.arch").equals("aarch64") ? "aarch64" : "x86_64") + "/" + System.mapLibraryName("ricemath_special_capi"));
         }
         child(jarPath.toString(), Map.of(), null, "probe");
+        child(jarPath.toString(), Map.of("os.name", "Linux", "os.arch", "unsupported"), null, "platform");
         child(jarPath.toString(), Map.of("ricemath.special.lib", missing), null, "missing");
         System.out.println("loader: property, environment, packed jar, system path and diagnostics");
     }
