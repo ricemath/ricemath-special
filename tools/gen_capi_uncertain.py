@@ -75,7 +75,7 @@ const char *rm_special_note_text(int32_t note);
 LINE = re.compile(r'^\s*prop!\("[^"]*", (\w+), (\w+), [\w:]+, \[([^\]]*)\]\);$')
 
 
-MEAS = re.compile(r'^\s*meas!\((\w+), (\w+), [\w:]+, (.*)\);$')
+MEAS = re.compile(r"^\s*meas!\((\w+), (\w+), [\w:]+, (.*)\);$")
 
 
 def measured_lines(source: str) -> list[str]:
