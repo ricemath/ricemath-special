@@ -358,6 +358,44 @@ awk '/^```text$/ {f=1; next} f && /^```$/ {exit} f {print}' csharp/README.md > t
 RICEMATH_SPECIAL_LIB="$PWD/target/release/libricemath_special_capi.so" \
   dotnet target/csharp/Example/bin/Release/net10.0/Example.dll > target/csharp/example.actual
 diff -u target/csharp/example.expected target/csharp/example.actual
+step "C#: NuGet package for this platform, version equal to Cargo.toml, replay from the local package folder only"
+cs_version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+cs_project_version=$(sed -n 's|.*<Version>\(.*\)</Version>.*|\1|p' csharp/src/RiceMath.Special.csproj)
+if [ "$cs_version" != "$cs_project_version" ]; then fail "csharp package version $cs_project_version differs from Cargo.toml $cs_version"; fi
+case "$(uname -m)" in aarch64|arm64) cs_rid=linux-arm64 ;; *) cs_rid=linux-x64 ;; esac
+rm -rf target/csharp/native target/nuget target/csharp/packages
+mkdir -p "target/csharp/native/$cs_rid/native" target/nuget
+cp target/release/libricemath_special_capi.so "target/csharp/native/$cs_rid/native/"
+dotnet restore csharp/src/RiceMath.Special.csproj --nologo -v q
+dotnet pack csharp/src/RiceMath.Special.csproj -c Release --no-restore --nologo -v q \
+  -p:RiceMathNativeDir="$PWD/target/csharp/native" -o target/nuget
+cs_package="target/nuget/RiceMath.Special.$cs_version.nupkg"
+test -f "$cs_package" || fail "$cs_package was not made"
+python3 - "$cs_package" "$cs_version" "$cs_rid" <<'PY'
+import re, sys, zipfile
+package, version, rid = sys.argv[1:4]
+with zipfile.ZipFile(package) as z:
+    names = z.namelist()
+    spec = z.read(next(n for n in names if n.endswith(".nuspec"))).decode()
+for field, want in [("id", "RiceMath.Special"), ("version", version), ("license", "MIT OR Apache-2.0"),
+                    ("readme", "README.md"), ("projectUrl", "https://ricemath.com")]:
+    if not re.search(r"<%s[^>]*>%s</%s>" % (field, re.escape(want), field), spec):
+        sys.exit("nuspec field %s is not %s" % (field, want))
+if not re.search(r"<repository [^>]*url=\"https://github.com/ricemath/ricemath-special\"", spec):
+    sys.exit("nuspec has no repository url")
+if "<dependency " in spec:
+    sys.exit("nuspec lists a dependency")
+for need in ["README.md", "lib/net10.0/RiceMath.Special.dll", "lib/net10.0/RiceMath.Special.xml",
+             "runtimes/%s/native/libricemath_special_capi.so" % rid]:
+    if need not in names:
+        sys.exit("package lacks " + need)
+PY
+export RiceMathPackageSource="$PWD/target/nuget" RiceMathPackageVersion="$cs_version"
+dotnet restore csharp/tests/package/RiceMath.Special.PackageTests.csproj --nologo -v q
+dotnet build csharp/tests/package/RiceMath.Special.PackageTests.csproj -c Release --no-restore --nologo -v q
+env -u RICEMATH_SPECIAL_LIB -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH \
+  dotnet target/csharp/RiceMath.Special.PackageTests/bin/Release/net10.0/RiceMath.Special.PackageTests.dll
+unset RiceMathPackageSource RiceMathPackageVersion
 step "C#: no build output is tracked"
 if git ls-files csharp | grep -E '(^|/)(obj|bin)/' ; then fail "a file of an obj or bin folder is tracked"; fi
 
