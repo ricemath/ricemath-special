@@ -4,13 +4,18 @@ Run from the repository root: python3 -I csharp/tools/set_languages.py
 A user page is a Markdown file with the `<!-- user-page -->` mark. The script is safe to run again.
 """
 
+import importlib.util
 import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-sys.path.insert(0, str(ROOT / "tools"))
-import check_pages
+_SPEC = importlib.util.spec_from_file_location(
+    "check_pages", ROOT / "tools" / "check_pages.py"
+)
+assert _SPEC is not None and _SPEC.loader is not None
+check_pages = importlib.util.module_from_spec(_SPEC)
+_SPEC.loader.exec_module(check_pages)
 
 
 def main() -> int:
