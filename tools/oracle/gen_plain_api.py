@@ -4,6 +4,7 @@ Run explicitly after reviewing an intentional plain API change. This is a bitwis
 regression snapshot, independent of the numerical oracle fixtures and MANIFEST.
 """
 
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -12,16 +13,36 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def main() -> None:
     """Capture declarations and both scalar types using the read-only Rust exporter."""
+    nice = shutil.which("nice")
+    if nice is None:
+        message = "nice is required for CPU-limited generation"
+        raise RuntimeError(message)
     result = subprocess.run(
         [
-            "nice", "-n", "10", "cargo", "test", "--offline", "--locked", "-j", "2",
-            "--test", "plain_api_unchanged", "export_plain_snapshot", "--",
-            "--ignored", "--nocapture",
+            nice,
+            "-n",
+            "10",
+            "cargo",
+            "test",
+            "--offline",
+            "--locked",
+            "-j",
+            "2",
+            "--test",
+            "plain_api_unchanged",
+            "export_plain_snapshot",
+            "--",
+            "--ignored",
+            "--nocapture",
         ],
-        cwd=ROOT, capture_output=True, text=True, check=True,
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
     )
-    rows = [line for line in result.stdout.splitlines()
-            if line.startswith(("signature\t", "bits\t"))]
+    rows = [
+        line for line in result.stdout.splitlines() if line.startswith(("signature\t", "bits\t"))
+    ]
     if not rows:
         message = "Rust exporter returned no pins"
         raise ValueError(message)
@@ -31,7 +52,9 @@ def main() -> None:
         "# Compatibility snapshot of libm-backed f64/f32 calls, not oracle reference values.\n"
         "# signature<TAB>qualified name<TAB>source declaration\n"
         "# bits<TAB>module::function<TAB>decimal inputs<TAB>f64 hex<TAB>f32 hex\n"
-        + "\n".join(rows) + "\n", encoding="utf-8",
+        + "\n".join(rows)
+        + "\n",
+        encoding="utf-8",
     )
 
 
