@@ -11,7 +11,7 @@ from pathlib import Path
 import mpmath
 from mpmath import mp
 
-mp.prec = 200
+mp.dps = 60
 
 SQRT2 = mp.sqrt(2)
 
