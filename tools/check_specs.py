@@ -148,6 +148,16 @@ def check_ownership(
             errors.append(f"{where}: signatures do not name pub fn {f}")
 
 
+def covered(name: str, owner: dict[str, pathlib.Path]) -> bool:
+    """A name is covered when it has a spec, or it is the uncertain form of a plain function that has one."""
+    if name in owner:
+        return True
+    for suffix in ("_u_f32", "_propagate", "_u"):
+        if name.endswith(suffix) and name[: -len(suffix)] in owner:
+            return True
+    return False
+
+
 def main() -> None:
     """Check spec ownership, validation routes, and implementation status."""
     errors = []
@@ -179,12 +189,12 @@ def main() -> None:
                 f"{where}: test file {t} missing" for t in set(tests) if not (ROOT / t).is_file()
             ]
     errors += [
-        f"src/{mod}.rs: pub fn {n} is in no spec" for n, mod in fns.items() if n not in owner
+        f"src/{mod}.rs: pub fn {n} is in no spec" for n, mod in fns.items() if not covered(n, owner)
     ]
     errors += [
         f"tests/fixtures: function {n} is in no spec"
         for n in sorted(fixture_functions - {"function"})
-        if n not in owner
+        if not covered(n, owner)
     ]
     for e in errors:
         print(f"check_specs: {e}", file=sys.stderr)
