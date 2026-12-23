@@ -9,64 +9,64 @@ import sys
 from pathlib import Path
 
 import mpmath
-from mpmath import mp, mpf
+from mpmath import mp
 
-mp.dps = 60
+mp.prec = 200
 
 SQRT2 = mp.sqrt(2)
 
 
-def erfcx(x: mpf) -> mpf:
+def erfcx(x):
     """Evaluate erfcx at 60 digits."""
     return mp.exp(x * x) * mp.erfc(x)
 
 
-def dawson(x: mpf) -> mpf:
+def dawson(x):
     """Evaluate dawson at 60 digits."""
     return mp.sqrt(mp.pi) / 2 * mp.exp(-x * x) * mp.erfi(x)
 
 
-def ln_erfc(x: mpf) -> mpf:
+def ln_erfc(x):
     """Evaluate ln_erfc at 60 digits."""
     return mp.log(mp.erfc(x))
 
 
-def normal_cdf(x: mpf) -> mpf:
+def normal_cdf(x):
     """Evaluate normal_cdf at 60 digits."""
     return mp.erfc(-x / SQRT2) / 2
 
 
-def ln_normal_cdf(x: mpf) -> mpf:
+def ln_normal_cdf(x):
     """Evaluate ln_normal_cdf at 60 digits."""
     return mp.log(normal_cdf(x))
 
 
-def erf_inv(p: mpf) -> mpf:
+def erf_inv(p):
     """Evaluate erf_inv at 60 digits."""
     return mp.erfinv(p)
 
 
-def erfc_inv(q: mpf) -> mpf:
+def erfc_inv(q):
     """Evaluate erfc_inv at 60 digits."""
     return mp.erfinv(1 - q)
 
 
-def normal_quantile(p: mpf) -> mpf:
+def normal_quantile(p):
     """Evaluate normal_quantile at 60 digits."""
     return SQRT2 * mp.erfinv(2 * p - 1)
 
 
-def normal_quantile_upper(q: mpf) -> mpf:
+def normal_quantile_upper(q):
     """Evaluate normal_quantile_upper at 60 digits."""
     return -SQRT2 * mp.erfinv(2 * q - 1)
 
 
-def ln_normal_quantile(lp: mpf) -> mpf:
+def ln_normal_quantile(lp):
     """Evaluate ln_normal_quantile at 60 digits."""
     return SQRT2 * mp.erfinv(2 * mp.exp(lp) - 1)
 
 
-def ln_gamma(x: mpf) -> mpf:
+def ln_gamma(x):
     """Evaluate ln_gamma at 60 digits."""
     return mp.log(abs(mp.gamma(x)))
 
