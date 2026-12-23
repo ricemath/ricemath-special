@@ -41,7 +41,7 @@ finite; errors and representability limits are boundaries, not numeric jumps.
 | `incomplete_beta::student_t_cdf` | In scope | finite df > 0, finite t | t=0 exact 0.5; t=+-sqrt(df) coordinate formula; squared ratio overflow fallback; J under coordinate transform |
 | `incomplete_beta::f_cdf` | In scope | finite d1 > 0, d2 > 0, x >= 0 | x=1 coordinate arithmetic; d1*x/d2=1 tail swap; ratio zero/overflow log fallback; J under coordinate transform |
 | `incomplete_beta::f_sf` | In scope | finite d1 > 0, d2 > 0, x >= 0 | same coordinate and tail seams as f_cdf; inherits J |
-| `incomplete_beta::binomial_cdf` | Out of scope: integer lattice function in k and n; p-only uncertainty would need a separate interface | whole finite k, whole finite n >= 0, finite 0 <= p <= 1 | exact lattice k,n; k<0 and k>=n support clamps; p=0,1; inherits J |
+| `incomplete_beta::binomial_cdf` | In scope | whole finite k, whole finite n >= 0, finite 0 <= p <= 1 | exact lattice k,n; k<0 and k>=n support clamps; p=0,1; inherits J |
 | `incomplete_gamma::expint_en` | In scope | integer order 0..1000; finite x >= 0; x=0 allowed only for n>1 | n=0 direct formula; x=0 endpoint for n>1; x=1 series/continued fraction; order is exact |
 | `incomplete_gamma::expint_e1` | In scope | finite x > 0 | x=1 (expint_en order 1) |
 | `incomplete_gamma::gamma_p` | In scope | finite a > 0, x >= 0; negative signed zero x is rejected | I: x=0 endpoint; x=a+1 series/continued fraction; a=1 small-shape method; clamp to [0,1]; inherits G/local log-gamma |
@@ -85,8 +85,9 @@ their f32 variants have the same decision. The three C metadata helpers
 (error kind, error kind name, version) are out of scope.
 
 Mixed signatures polygamma(n,x) and expint_en(n,x) are in scope only in
-the real coordinate x; the integer order stays exact. The real binomial
-and ln_binomial functions differ from the integer binomial CDF.
+the real coordinate x; the integer order stays exact. Binomial CDF is in
+scope only in p, with k,n fixed. The real binomial
+and ln_binomial functions also allow uncertainty in n and k.
 
 ## Reading the seam families
 
@@ -122,7 +123,8 @@ classified as corner by the requested rule, even when slopes agree.
 Slices: beta/ln_beta b=3; gamma_ratio b=3; rising factorial n=0.5;
 binomial/ln_binomial k=2; polygamma n=2; Hurwitz s=2 with q varying;
 gamma P/Q and inverses a=2; E_n n=2; beta integrals and inverse a=2,b=3;
-Student t df=6; F d1=4,d2=6. Other rows vary their sole real coordinate.
+Student t df=6; F d1=4,d2=6; binomial CDF k=2,n=5.
+Other rows vary their sole real coordinate.
 
 | Function | Seam coordinate | Delta value | Left slope | Right slope | Typical output std_dev | Result |
 |---|---:|---:|---:|---:|---:|---|
@@ -292,6 +294,7 @@ Student t df=6; F d1=4,d2=6. Other rows vary their sole real coordinate.
 | `student_t_cdf` | -2.44948974 | 0.0 | 3.38291173e-2 | 3.38291173e-2 | 3.38291173e-5 | corner |
 | `student_t_cdf` | 0.0 | 0.0 | 3.82733137e-1 | 3.82733137e-1 | 3.82733137e-4 | corner |
 | `student_t_cdf` | 2.44948974 | 0.0 | 3.38291173e-2 | 3.38291173e-2 | 3.38291173e-5 | corner |
+| `binomial_cdf` | 5.0e-1 | 0.0 | -1.875 | -1.875 | 1.875e-3 | corner |
 | `f_cdf` | 1.0 | 0.0 | 4.1472e-1 | 4.1472e-1 | 4.1472e-4 | corner |
 | `f_cdf` | 1.5 | 0.0 | 2.5e-1 | 2.5e-1 | 2.5e-4 | corner |
 | `f_sf` | 1.0 | 0.0 | -4.1472e-1 | -4.1472e-1 | 4.1472e-4 | corner |
@@ -339,8 +342,8 @@ recurrence count on the right. Dawson rows apply each type stop rule.
 | beta I f32; a=2,b=3 | 4.28571429e-1 | -9.35467649e-51 | 1.67930029 | 1.67930029 | 1.67930029e-3 | corner |
 | Struve H0 | 3.6e+1 | 4.06379392e-18 | -1.04944861e-1 | -1.04944861e-1 | 1.04944861e-4 | corner |
 | Struve H1 | 3.6e+1 | 4.31812387e-18 | -8.37847757e-2 | -8.37847757e-2 | 8.37847757e-5 | corner |
-| ln_gamma local series | 7.5e-1 | -1.31625326e-22 | -1.08586088 | -1.08586088 | 1.08586088e-3 | corner |
-| ln_gamma local series | 1.25 | -8.01814406e-23 | -2.27453533e-1 | -2.27453533e-1 | 2.27453533e-4 | corner |
+| ln_gamma local series | 7.5e-1 | -9.23122659e-21 | -1.08586088 | -1.08586088 | 1.08586088e-3 | corner |
+| ln_gamma local series | 1.25 | 5.63128803e-21 | -2.27453533e-1 | -2.27453533e-1 | 2.27453533e-4 | corner |
 | ln_gamma tiny f64 | 2.22044605e-16 | 4.05507555e-32 | -4.50359963e+15 | -4.50359963e+15 | 4.50359963e+12 | corner |
 | ln_gamma tiny f32 | 1.1920929e-7 | 1.16879588e-14 | -8.38860858e+6 | -8.38860858e+6 | 8.38860858e+3 | corner |
 

@@ -231,6 +231,7 @@ def references() -> dict[str, Callable]:
             / 2
         ),
         "f_cdf": lambda x: mp.betainc(2, 3, 0, 4 * x / (6 + 4 * x), regularized=True),
+        "binomial_cdf": lambda x: 1 - mp.betainc(3, 3, 0, x, regularized=True),
         "f_sf": lambda x: 1 - mp.betainc(2, 3, 0, 4 * x / (6 + 4 * x), regularized=True),
         **{
             f"struve_{kind}{n}": lambda x, k=kind, order=n: (
@@ -285,6 +286,7 @@ def seam_points() -> dict[str, list]:
         "beta_inc_c": [mp.mpf(3) / 7],
         "beta_inc_inv": [mp.mpf("0.5")],
         "student_t_cdf": [-mp.sqrt(6), 0, mp.sqrt(6)],
+        "binomial_cdf": [mp.mpf("0.5")],
         "f_cdf": [1, mp.mpf("1.5")],
         "f_sf": [1, mp.mpf("1.5")],
         "struve_h0": [-36, 0, 36],
@@ -393,8 +395,6 @@ def main() -> None:
         decision = "In scope"
         if name == "gamma_sign":
             decision = "Out of scope: exact sign function"
-        if name == "binomial_cdf":
-            decision = "Out of scope: integer lattice function in k and n; p-only uncertainty would need a separate interface"
         out.append(f"| `{module}::{name}` | {decision} | {DOMAINS[name]} | {SEAMS[name]} |")
     out.extend(helper_rows())
     out += [
@@ -406,8 +406,9 @@ def main() -> None:
         "(error kind, error kind name, version) are out of scope.",
         "",
         "Mixed signatures polygamma(n,x) and expint_en(n,x) are in scope only in",
-        "the real coordinate x; the integer order stays exact. The real binomial",
-        "and ln_binomial functions differ from the integer binomial CDF.",
+        "the real coordinate x; the integer order stays exact. Binomial CDF is in",
+        "scope only in p, with k,n fixed. The real binomial",
+        "and ln_binomial functions also allow uncertainty in n and k.",
         "",
         "## Reading the seam families",
         "",
@@ -443,7 +444,8 @@ def main() -> None:
         "Slices: beta/ln_beta b=3; gamma_ratio b=3; rising factorial n=0.5;",
         "binomial/ln_binomial k=2; polygamma n=2; Hurwitz s=2 with q varying;",
         "gamma P/Q and inverses a=2; E_n n=2; beta integrals and inverse a=2,b=3;",
-        "Student t df=6; F d1=4,d2=6. Other rows vary their sole real coordinate.",
+        "Student t df=6; F d1=4,d2=6; binomial CDF k=2,n=5.",
+        "Other rows vary their sole real coordinate.",
         "",
         (
             "| Function | Seam coordinate | Delta value | Left slope | Right slope | "
@@ -487,7 +489,7 @@ def main() -> None:
             refs["dawson"],
             lambda z, e=eps: dawson_asymptotic(z, e),
         )
-    additional_mismatches(out, refs)
+    additional_mismatches(out)
     out += [
         "",
         "## Domain boundaries and nonnumeric outcomes",
@@ -591,7 +593,7 @@ def finite_hankel(x: mp.mpf, order: int) -> mp.mpf:
     return y + r / mp.pi
 
 
-def additional_mismatches(out: list[str], refs: dict[str, Callable]) -> None:
+def additional_mismatches(out: list[str]) -> None:
     """Measure finite error-function, incomplete and Struve formula joins."""
     for bits in (52, 23):
         eps = mp.power(2, -bits)
@@ -643,7 +645,7 @@ def additional_mismatches(out: list[str], refs: dict[str, Callable]) -> None:
             lambda x, n=order: mp.struveh(n, x),
             lambda x, n=order: finite_hankel(x, n),
         )
-    # Log-gamma local series has 32 zeta coefficients, as generated in consts.rs.
+    # Log-gamma local series has 29 zeta coefficients, as generated in consts.rs.
     for x in (mp.mpf("0.75"), mp.mpf("1.25")):
         append_mismatch(
             out, "ln_gamma local series", x, lambda z: mp.log(mp.gamma(z)), local_log_gamma
@@ -693,7 +695,7 @@ def finite_beta(x: mp.mpf, a: int, b: int, epsilon: mp.mpf) -> mp.mpf:
 def local_log_gamma(x: mp.mpf) -> mp.mpf:
     """Evaluate the generated log-gamma series from its zeta definition."""
     a = x - 1
-    return -mp.euler * a + mp.fsum((-1) ** k * mp.zeta(k) * a**k / k for k in range(2, 34))
+    return -mp.euler * a + mp.fsum((-1) ** k * mp.zeta(k) * a**k / k for k in range(2, 31))
 
 
 def append_mismatch(
