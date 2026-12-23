@@ -63,42 +63,47 @@ func TestSmoothReferenceReplay(t *testing.T) {
 		if !ok || strings.Contains(f[1], "|") {
 			continue
 		}
-		x, e1 := strconv.ParseFloat(f[1], 64)
-		want, e2 := strconv.ParseFloat(f[2], 64)
-		d, e3 := strconv.ParseFloat(f[3], 64)
-		if e1 != nil || e2 != nil || e3 != nil {
-			t.Fatalf("bad row %q", line)
-		}
 		seen[base]++
-		plain, err := c.plain(x)
-		if err != nil {
-			t.Fatalf("%s(%v): %v", base, x, err)
-		}
-		u := c.u(Measured{x, 0.01})
-		p := c.prop([]float64{x}, []float64{0.01}, nil)
-		if u.Err != nil || p.Err != nil {
-			t.Fatalf("%s(%v): %v %v", base, x, u.Err, p.Err)
-		}
-		if math.Float64bits(u.Value) != math.Float64bits(plain) || math.Float64bits(p.Value) != math.Float64bits(plain) {
-			t.Errorf("%s(%v): nominal bits differ", base, x)
-		}
-		if !relOK(plain, want, 1e-12) {
-			t.Errorf("%s(%v): value %v vs %v", base, x, plain, want)
-		}
-		if !relOK(p.Gradient[0], d, 1e-9) {
-			t.Errorf("%s(%v): gradient %v vs %v", base, x, p.Gradient[0], d)
-		}
-		if !relOK(p.StdDev, math.Abs(d)*0.01, 1e-9) || u.StdDev != p.StdDev {
-			t.Errorf("%s(%v): std_dev %v %v vs %v", base, x, u.StdDev, p.StdDev, math.Abs(d)*0.01)
-		}
-		if ex := c.u(Exact(x)); ex.StdDev != 0 || ex.Err != nil || math.Float64bits(ex.Value) != math.Float64bits(plain) {
-			t.Errorf("%s(%v): exact input", base, x)
-		}
+		checkSmoothRow(t, base, line, f, c)
 	}
 	for _, c := range smoothTable() {
 		if seen[c.name] == 0 {
 			t.Errorf("no reference row for %s", c.name)
 		}
+	}
+}
+
+func checkSmoothRow(t *testing.T, base, line string, f []string, c smoothCase) {
+	t.Helper()
+	x, e1 := strconv.ParseFloat(f[1], 64)
+	want, e2 := strconv.ParseFloat(f[2], 64)
+	d, e3 := strconv.ParseFloat(f[3], 64)
+	if e1 != nil || e2 != nil || e3 != nil {
+		t.Fatalf("bad row %q", line)
+	}
+	plain, err := c.plain(x)
+	if err != nil {
+		t.Fatalf("%s(%v): %v", base, x, err)
+	}
+	u := c.u(Measured{x, 0.01})
+	p := c.prop([]float64{x}, []float64{0.01}, nil)
+	if u.Err != nil || p.Err != nil {
+		t.Fatalf("%s(%v): %v %v", base, x, u.Err, p.Err)
+	}
+	if math.Float64bits(u.Value) != math.Float64bits(plain) || math.Float64bits(p.Value) != math.Float64bits(plain) {
+		t.Errorf("%s(%v): nominal bits differ", base, x)
+	}
+	if !relOK(plain, want, 1e-12) {
+		t.Errorf("%s(%v): value %v vs %v", base, x, plain, want)
+	}
+	if !relOK(p.Gradient[0], d, 1e-9) {
+		t.Errorf("%s(%v): gradient %v vs %v", base, x, p.Gradient[0], d)
+	}
+	if !relOK(p.StdDev, math.Abs(d)*0.01, 1e-9) || u.StdDev != p.StdDev {
+		t.Errorf("%s(%v): std_dev %v %v vs %v", base, x, u.StdDev, p.StdDev, math.Abs(d)*0.01)
+	}
+	if ex := c.u(Exact(x)); ex.StdDev != 0 || ex.Err != nil || math.Float64bits(ex.Value) != math.Float64bits(plain) {
+		t.Errorf("%s(%v): exact input", base, x)
 	}
 }
 
