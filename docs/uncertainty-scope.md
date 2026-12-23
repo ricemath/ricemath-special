@@ -17,6 +17,8 @@ finite; errors and representability limits are boundaries, not numeric jumps.
 | `beta::ln_beta_u` | In scope | finite a > 0, b > 0; finite result required | B; inherits G and local ln_gamma seams |
 | `beta::ln_beta_propagate` | In scope | finite a > 0, b > 0; finite result required | B; inherits G and local ln_gamma seams |
 | `beta_inc_inv::beta_inc_inv` | In scope | finite a > 0, b > 0, 0 <= p <= 1 | p=0,1 endpoints; p=0.5 tail choice; target=I_(1-epsilon)(a,b) coordinate reflection; Newton/bisection (hi=4 max(lo,tiny)); inherits J |
+| `beta_inc_inv::beta_inc_inv_u` | In scope | finite a > 0, b > 0, 0 <= p <= 1 | p=0,1 endpoints; p=0.5 tail choice; target=I_(1-epsilon)(a,b) coordinate reflection; Newton/bisection (hi=4 max(lo,tiny)); inherits J |
+| `beta_inc_inv::beta_inc_inv_propagate` | In scope | finite a > 0, b > 0, 0 <= p <= 1 | p=0,1 endpoints; p=0.5 tail choice; target=I_(1-epsilon)(a,b) coordinate reflection; Newton/bisection (hi=4 max(lo,tiny)); inherits J |
 | `erf::erf` | In scope | finite x | E: x=-1,1 Taylor versus continued fraction; abs/sign at 0; tail underflow/saturation |
 | `erf::erfc` | In scope | finite x | E; tail subtraction at negative x |
 | `erf::erf_u` | In scope | finite x | E: x=-1,1 Taylor versus continued fraction; abs/sign at 0; tail underflow/saturation |
@@ -86,10 +88,26 @@ finite; errors and representability limits are boundaries, not numeric jumps.
 | `incomplete_beta::f_cdf` | In scope | finite d1 > 0, d2 > 0, x >= 0 | x=1 coordinate arithmetic; d1*x/d2=1 tail swap; ratio zero/overflow log fallback; J under coordinate transform |
 | `incomplete_beta::f_sf` | In scope | finite d1 > 0, d2 > 0, x >= 0 | same coordinate and tail seams as f_cdf; inherits J |
 | `incomplete_beta::binomial_cdf` | In scope | whole finite k, whole finite n >= 0, finite 0 <= p <= 1 | exact lattice k,n; k<0 and k>=n support clamps; p=0,1; inherits J |
+| `incomplete_beta::beta_inc_u` | In scope | finite a > 0, b > 0, 0 <= x <= 1 | J: x=0,1 endpoints; a=b,x=0.5 exact symmetry; x=(a+1)/(a+b+2) tail choice; inherits G/local log-gamma |
+| `incomplete_beta::beta_inc_propagate` | In scope | finite a > 0, b > 0, 0 <= x <= 1 | J: x=0,1 endpoints; a=b,x=0.5 exact symmetry; x=(a+1)/(a+b+2) tail choice; inherits G/local log-gamma |
+| `incomplete_beta::beta_inc_c_u` | In scope | finite a > 0, b > 0, 0 <= x <= 1 | J; complement chooses other direct tail |
+| `incomplete_beta::beta_inc_c_propagate` | In scope | finite a > 0, b > 0, 0 <= x <= 1 | J; complement chooses other direct tail |
+| `incomplete_beta::student_t_cdf_u` | In scope | finite df > 0, finite t | t=0 exact 0.5; t=+-sqrt(df) coordinate formula; squared ratio overflow fallback; J under coordinate transform |
+| `incomplete_beta::student_t_cdf_propagate` | In scope | finite df > 0, finite t | t=0 exact 0.5; t=+-sqrt(df) coordinate formula; squared ratio overflow fallback; J under coordinate transform |
+| `incomplete_beta::f_cdf_u` | In scope | finite d1 > 0, d2 > 0, x >= 0 | x=1 coordinate arithmetic; d1*x/d2=1 tail swap; ratio zero/overflow log fallback; J under coordinate transform |
+| `incomplete_beta::f_cdf_propagate` | In scope | finite d1 > 0, d2 > 0, x >= 0 | x=1 coordinate arithmetic; d1*x/d2=1 tail swap; ratio zero/overflow log fallback; J under coordinate transform |
+| `incomplete_beta::f_sf_u` | In scope | finite d1 > 0, d2 > 0, x >= 0 | same coordinate and tail seams as f_cdf; inherits J |
+| `incomplete_beta::f_sf_propagate` | In scope | finite d1 > 0, d2 > 0, x >= 0 | same coordinate and tail seams as f_cdf; inherits J |
+| `incomplete_beta::binomial_cdf_u` | In scope | whole finite k, whole finite n >= 0, finite 0 <= p <= 1 | exact lattice k,n; k<0 and k>=n support clamps; p=0,1; inherits J |
+| `incomplete_beta::binomial_cdf_propagate` | In scope | whole finite k, whole finite n >= 0, finite 0 <= p <= 1 | exact lattice k,n; k<0 and k>=n support clamps; p=0,1; inherits J |
 | `incomplete_gamma::expint_en` | In scope | integer order 0..1000; finite x >= 0; x=0 allowed only for n>1 | n=0 direct formula; x=0 endpoint for n>1; x=1 series/continued fraction; order is exact |
 | `incomplete_gamma::expint_e1` | In scope | finite x > 0 | x=1 (expint_en order 1) |
 | `incomplete_gamma::gamma_p` | In scope | finite a > 0, x >= 0; negative signed zero x is rejected | I: x=0 endpoint; x=a+1 series/continued fraction; a=1 small-shape method; clamp to [0,1]; inherits G/local log-gamma |
 | `incomplete_gamma::gamma_q` | In scope | finite a > 0, x >= 0; negative signed zero x is rejected | I (complement); signed zero rejection |
+| `incomplete_gamma::expint_en_u` | In scope | integer order 0..1000; finite x >= 0; x=0 allowed only for n>1 | n=0 direct formula; x=0 endpoint for n>1; x=1 series/continued fraction; order is exact |
+| `incomplete_gamma::expint_en_propagate` | In scope | integer order 0..1000; finite x >= 0; x=0 allowed only for n>1 | n=0 direct formula; x=0 endpoint for n>1; x=1 series/continued fraction; order is exact |
+| `incomplete_gamma::expint_e1_u` | In scope | finite x > 0 | x=1 (expint_en order 1) |
+| `incomplete_gamma::expint_e1_propagate` | In scope | finite x > 0 | x=1 (expint_en order 1) |
 | `polygamma::digamma` | In scope | finite x; exclude nonpositive integers; finite result required | G: recurrence integers 1..10; reflection x=0; sin_pi/cos_pi half-integer reduction |
 | `polygamma::trigamma` | In scope | finite x; exclude nonpositive integers; finite result required | G: recurrence integers 1..10; reflection x=0; sin_pi half-integer reduction |
 | `polygamma::polygamma` | In scope | integer order 0..64; orders 0,1 as above; higher orders x > 0 | orders 0,1 delegate; n>1 recurrence x+j=10+n; poles/domain at x=0 |
