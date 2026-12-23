@@ -316,10 +316,7 @@ const TWO_OVER_PI: f64 = core::f64::consts::FRAC_2_PI;
 
 const STRUVE_H0_RULE: Rule = Rule {
     plain64: struve_h0::<f64>,
-    deriv: |x, y| {
-        let _ = (x, y);
-        TWO_OVER_PI - struve_h1::<f64>(x).unwrap_or(f64::NAN)
-    },
+    deriv: |x, _y| TWO_OVER_PI - struve_h1::<f64>(x).unwrap_or(f64::NAN),
     range: None,
     poles: false,
 };
