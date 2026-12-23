@@ -169,10 +169,14 @@ def readme_functions(decls: list) -> str:
     out.extend(
         (
             "### Version\n\n`string Version()` gives the version of the loaded C library. It has no input or unit.\n",
-            "### ErrorKind\n\n`SpecialErrorKind ErrorKind(int code)` decodes a C error code. It returns `Ok` for success.\n"
-            "The input is an encoded C code, with no unit. Calculation methods throw an exception instead of returning a code.\n",
-            "### ErrorKindName\n\n`string ErrorKindName(int code)` gives the C name, such as `invalid_input`, for an encoded C code.\n"
-            "The input and output have no unit.\n",
+            (
+                "### ErrorKind\n\n`SpecialErrorKind ErrorKind(int code)` decodes a C error code. It returns `Ok` for success.\n"
+                "The input is an encoded C code, with no unit. Calculation methods throw an exception instead of returning a code.\n"
+            ),
+            (
+                "### ErrorKindName\n\n`string ErrorKindName(int code)` gives the C name, such as `invalid_input`, for an encoded C code.\n"
+                "The input and output have no unit.\n"
+            ),
         )
     )
     return "\n".join(out)
