@@ -49,6 +49,8 @@ use crate::gamma::{
     XS, gamma_core, gamma_limit, ln_gamma_core, ln_gamma_difference, stirling_series,
 };
 use crate::generated::consts as k;
+use crate::polygamma::digamma;
+use crate::uncertain::{Measured, NRule, Propagated, Uncertain, UncertainError, nary, nary_u};
 
 // Both arguments have been checked; sort before choosing a method for exact symmetry.
 fn ordered<T: Float>(a: T, b: T) -> (T, T) {
