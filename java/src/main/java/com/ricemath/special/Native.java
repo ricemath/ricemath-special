@@ -19,12 +19,12 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /** Internal FFM implementation. Only the library mapping and handles have global lifetime. */
 final class Native {
-    private static final Linker LINKER = Linker.nativeLinker();
     private static final Arena LIBRARY_ARENA = Arena.ofShared();
     static {
         Runtime.getRuntime().addShutdownHook(new Thread(LIBRARY_ARENA::close, "ricemath-special-unload"));
     }
     private static final SymbolLookup LIBRARY = load();
+    private static final Linker LINKER = Linker.nativeLinker();
     private static final ConcurrentHashMap<String, MethodHandle> HANDLES = new ConcurrentHashMap<>();
     private Native() {}
 
@@ -65,7 +65,8 @@ final class Native {
                     return SymbolLookup.libraryLookup(extracted, LIBRARY_ARENA);
                 }
             }
-            if (!platform().matches("(linux|macos|windows)-(x86_64|aarch64)")) {
+            if (Native.class.getResource("Native.class").getProtocol().equals("jar")
+                    || !platform().matches("(linux|macos|windows)-(x86_64|aarch64)")) {
                 throw new UnsatisfiedLinkError("No bundled library for " + platform());
             }
             return SymbolLookup.libraryLookup(file, LIBRARY_ARENA);

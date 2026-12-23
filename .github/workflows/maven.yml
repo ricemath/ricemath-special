@@ -102,9 +102,12 @@ jobs:
         id: jdk
         run: &jdk |
           # Hosted runners supply JDK 25 for the runner's own architecture.
-          jdk="${JAVA_HOME_25_X64:-${JAVA_HOME_25_ARM64:-}}"
+          if [[ "$RUNNER_ARCH" == ARM64 ]]; then
+            jdk="${JAVA_HOME_25_ARM64:-}"
+          else
+            jdk="${JAVA_HOME_25_X64:-}"
+          fi
           test -n "$jdk" || { echo 'Runner must provide JDK 25' >&2; exit 1; }
-          if [[ "$RUNNER_OS" == Windows ]]; then jdk=$(cygpath -u "$jdk"); fi
           echo "$jdk/bin" >> "$GITHUB_PATH"
           echo "JAVA_HOME=$jdk" >> "$GITHUB_ENV"
       - name: Build one jar with all five native libraries
