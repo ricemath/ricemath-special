@@ -1,6 +1,5 @@
 /* C99 test of the propagation exports. Usage: propagate <uncertain_reference.tsv>.
  * Prints "propagate ok" and returns 0 when every check holds. */
-#define _POSIX_C_SOURCE 200112L /* NOLINT(bugprone-reserved-identifier,cert-dcl37-c,cert-dcl51-cpp) */
 #include <math.h>
 #include <pthread.h>
 #include <stddef.h>
