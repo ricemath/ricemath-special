@@ -457,7 +457,10 @@ pub(crate) fn nary<T: Float, const N: usize>(
     if let Some(c) = corr {
         for i in 0..N {
             for j in 0..N {
-                let v = c.get(i).and_then(|row| row.get(j)).map_or(f64::NAN, |x| x.to_f64());
+                let v = c
+                    .get(i)
+                    .and_then(|row| row.get(j))
+                    .map_or(f64::NAN, |x| x.to_f64());
                 put(&mut r, i, j, v);
             }
         }
@@ -503,7 +506,8 @@ pub(crate) fn nary<T: Float, const N: usize>(
         for j in 0..N {
             let (si, sj) = (get(&s64, i).unwrap_or(0.0), get(&s64, j).unwrap_or(0.0));
             if si > 0.0 && sj > 0.0 {
-                var += get(&g, i).unwrap_or(0.0) * get(&g, j).unwrap_or(0.0) * si * sj * at(&r, i, j);
+                var +=
+                    get(&g, i).unwrap_or(0.0) * get(&g, j).unwrap_or(0.0) * si * sj * at(&r, i, j);
             }
         }
     }

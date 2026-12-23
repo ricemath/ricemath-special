@@ -257,7 +257,13 @@ pub fn beta_propagate<T: Float>(
     std_dev: [T; 2],
     correlation: Option<[[T; 2]; 2]>,
 ) -> Result<Propagated<T, 2>, UncertainError> {
-    nary(value, std_dev, correlation, |v| beta(v[0], v[1]), &BETA_RULE)
+    nary(
+        value,
+        std_dev,
+        correlation,
+        |v| beta(v[0], v[1]),
+        &BETA_RULE,
+    )
 }
 
 /// [`ln_beta`] for measured inputs: the same value and its standard deviation.
@@ -285,10 +291,7 @@ pub fn beta_propagate<T: Float>(
 ///
 /// - [`ln_beta`]: the plain call.
 /// - [`ln_beta_propagate`]: arrays, correlation and gradient.
-pub fn ln_beta_u<T: Float>(
-    a: Measured<T>,
-    b: Measured<T>,
-) -> Result<Uncertain<T>, UncertainError> {
+pub fn ln_beta_u<T: Float>(a: Measured<T>, b: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     nary_u([a, b], |v| ln_beta(v[0], v[1]), &LN_BETA_RULE)
 }
 
@@ -319,5 +322,11 @@ pub fn ln_beta_propagate<T: Float>(
     std_dev: [T; 2],
     correlation: Option<[[T; 2]; 2]>,
 ) -> Result<Propagated<T, 2>, UncertainError> {
-    nary(value, std_dev, correlation, |v| ln_beta(v[0], v[1]), &LN_BETA_RULE)
+    nary(
+        value,
+        std_dev,
+        correlation,
+        |v| ln_beta(v[0], v[1]),
+        &LN_BETA_RULE,
+    )
 }

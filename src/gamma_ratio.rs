@@ -44,9 +44,9 @@
 
 use crate::error::{Error, check_non_negative, check_positive, value};
 use crate::float::Float;
+use crate::gamma::{self, gamma_core, gamma_limit, ln_gamma_core, ln_gamma_difference, shift};
 use crate::polygamma::digamma;
 use crate::uncertain::{Measured, NRule, Propagated, Uncertain, UncertainError, nary, nary_u};
-use crate::gamma::{self, gamma_core, gamma_limit, ln_gamma_core, ln_gamma_difference, shift};
 
 /// `exp(ln Gamma(a) - ln Gamma(b))` for positive `a` and `b` of which at least one is at or
 /// above the direct-gamma limit.
@@ -475,7 +475,13 @@ pub fn gamma_ratio_propagate<T: Float>(
     std_dev: [T; 2],
     correlation: Option<[[T; 2]; 2]>,
 ) -> Result<Propagated<T, 2>, UncertainError> {
-    nary(value, std_dev, correlation, |v| gamma_ratio(v[0], v[1]), &GAMMA_RATIO_RULE)
+    nary(
+        value,
+        std_dev,
+        correlation,
+        |v| gamma_ratio(v[0], v[1]),
+        &GAMMA_RATIO_RULE,
+    )
 }
 
 /// [`pochhammer`] for measured inputs: the same value and its standard deviation.
@@ -537,7 +543,13 @@ pub fn pochhammer_propagate<T: Float>(
     std_dev: [T; 2],
     correlation: Option<[[T; 2]; 2]>,
 ) -> Result<Propagated<T, 2>, UncertainError> {
-    nary(value, std_dev, correlation, |v| pochhammer(v[0], v[1]), &POCHHAMMER_RULE)
+    nary(
+        value,
+        std_dev,
+        correlation,
+        |v| pochhammer(v[0], v[1]),
+        &POCHHAMMER_RULE,
+    )
 }
 
 /// [`ln_pochhammer`] for measured inputs: the same value and its standard deviation.
@@ -599,7 +611,13 @@ pub fn ln_pochhammer_propagate<T: Float>(
     std_dev: [T; 2],
     correlation: Option<[[T; 2]; 2]>,
 ) -> Result<Propagated<T, 2>, UncertainError> {
-    nary(value, std_dev, correlation, |v| ln_pochhammer(v[0], v[1]), &LN_POCHHAMMER_RULE)
+    nary(
+        value,
+        std_dev,
+        correlation,
+        |v| ln_pochhammer(v[0], v[1]),
+        &LN_POCHHAMMER_RULE,
+    )
 }
 
 /// [`binomial`] for measured inputs: the same value and its standard deviation.
@@ -628,7 +646,10 @@ pub fn ln_pochhammer_propagate<T: Float>(
 ///
 /// - [`binomial`]: the plain call.
 /// - [`binomial_propagate`]: arrays, correlation and gradient.
-pub fn binomial_u<T: Float>(n: Measured<T>, k: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+pub fn binomial_u<T: Float>(
+    n: Measured<T>,
+    k: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
     nary_u([n, k], |v| binomial(v[0], v[1]), &BINOMIAL_RULE)
 }
 
@@ -659,7 +680,13 @@ pub fn binomial_propagate<T: Float>(
     std_dev: [T; 2],
     correlation: Option<[[T; 2]; 2]>,
 ) -> Result<Propagated<T, 2>, UncertainError> {
-    nary(value, std_dev, correlation, |v| binomial(v[0], v[1]), &BINOMIAL_RULE)
+    nary(
+        value,
+        std_dev,
+        correlation,
+        |v| binomial(v[0], v[1]),
+        &BINOMIAL_RULE,
+    )
 }
 
 /// [`ln_binomial`] for measured inputs: the same value and its standard deviation.
@@ -721,5 +748,11 @@ pub fn ln_binomial_propagate<T: Float>(
     std_dev: [T; 2],
     correlation: Option<[[T; 2]; 2]>,
 ) -> Result<Propagated<T, 2>, UncertainError> {
-    nary(value, std_dev, correlation, |v| ln_binomial(v[0], v[1]), &LN_BINOMIAL_RULE)
+    nary(
+        value,
+        std_dev,
+        correlation,
+        |v| ln_binomial(v[0], v[1]),
+        &LN_BINOMIAL_RULE,
+    )
 }

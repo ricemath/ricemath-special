@@ -10,11 +10,8 @@ use ricemath_special::gamma_ratio::{
 use ricemath_special::uncertain::{Propagated, UncertainError};
 
 type Plain = fn(f64, f64) -> Result<f64, ricemath_special::Error>;
-type Prop = fn(
-    [f64; 2],
-    [f64; 2],
-    Option<[[f64; 2]; 2]>,
-) -> Result<Propagated<f64, 2>, UncertainError>;
+type Prop =
+    fn([f64; 2], [f64; 2], Option<[[f64; 2]; 2]>) -> Result<Propagated<f64, 2>, UncertainError>;
 
 fn find(name: &str) -> (Plain, Prop) {
     match name {
@@ -36,7 +33,10 @@ fn pair(s: &str) -> Option<(f64, f64)> {
 
 #[test]
 fn reference_replay_two_inputs() {
-    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/uncertain_reference.tsv");
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/data/uncertain_reference.tsv"
+    );
     let text = std::fs::read_to_string(path).unwrap();
     let mut n = 0;
     for l in text.lines().filter(|l| !l.starts_with('#')) {
@@ -50,8 +50,16 @@ fn reference_replay_two_inputs() {
         let tol = |x: f64| 1e-9 * x.abs() + 1e-300;
         assert!((p.output.value - value).abs() <= tol(value), "{l}");
         assert_eq!(p.output.value.to_bits(), plain(a, b).unwrap().to_bits());
-        assert!((p.gradient[0] - da).abs() <= tol(da), "{l}: {}", p.gradient[0]);
-        assert!((p.gradient[1] - db).abs() <= tol(db), "{l}: {}", p.gradient[1]);
+        assert!(
+            (p.gradient[0] - da).abs() <= tol(da),
+            "{l}: {}",
+            p.gradient[0]
+        );
+        assert!(
+            (p.gradient[1] - db).abs() <= tol(db),
+            "{l}: {}",
+            p.gradient[1]
+        );
         n += 1;
     }
     assert!(n >= 100, "{n} rows");
