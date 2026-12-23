@@ -146,8 +146,8 @@ def references():
         "dirichlet_eta": mp.altzeta, "beta": lambda x: mp.beta(x, 3),
         "ln_beta": lambda x: mp.log(mp.beta(x, 3)),
         "gamma_ratio": lambda x: mp.gamma(x)/mp.gamma(3),
-        "pochhammer": lambda x: mp.rf(x, mp.mpf('0.5')),
-        "ln_pochhammer": lambda x: mp.log(mp.rf(x, mp.mpf('0.5'))),
+        "pochhammer": lambda x: mp.rf(x, mp.mpf("0.5")),
+        "ln_pochhammer": lambda x: mp.log(mp.rf(x, mp.mpf("0.5"))),
         "binomial": lambda x: mp.binomial(x, 2),
         "ln_binomial": lambda x: mp.log(mp.binomial(x, 2)),
         "erf": mp.erf, "erfc": mp.erfc,
@@ -166,12 +166,12 @@ def references():
         "beta_inc": bi, "beta_inc_c": lambda x: 1-bi(x),
         "beta_inc_inv": lambda x: inverse(bi, x),
         "student_t_cdf": lambda x: (1 + mp.sign(x)*(1-mp.betainc(
-            3, mp.mpf('0.5'), 0, 6/(6+x*x), regularized=True)))/2,
+            3, mp.mpf("0.5"), 0, 6/(6+x*x), regularized=True)))/2,
         "f_cdf": lambda x: mp.betainc(2, 3, 0, 4*x/(6+4*x), regularized=True),
         "f_sf": lambda x: 1-mp.betainc(2, 3, 0, 4*x/(6+4*x), regularized=True),
         **{f"struve_{kind}{n}": lambda x, k=kind, order=n:
-           (mp.struveh if k == 'h' else mp.struvel)(order, x)
-           for kind in ('h', 'l') for n in (0, 1)},
+           (mp.struveh if k == "h" else mp.struvel)(order, x)
+           for kind in ("h", "l") for n in (0, 1)},
     }
 
 
@@ -179,33 +179,33 @@ def seam_points():
     """List reproducible typical slices of the symbolic seam families above."""
     points = {
         "gamma": list(range(1, 11)), "ln_gamma": list(range(1, 11))
-        + [mp.mpf(x) for x in ('0.75', '1.25', '1.75', '2.25')],
+        + [mp.mpf(x) for x in ("0.75", "1.25", "1.75", "2.25")],
         "digamma": list(range(1, 11)), "trigamma": list(range(1, 11)),
         "polygamma": list(range(1, 13)), "hurwitz_zeta": list(range(1, 13)),
         "zeta": [-2, 0, 2], "zetac": [2], "dirichlet_eta": [-2, 0, 1, 2],
-        "dilog": [-1, mp.mpf('-0.5'), mp.mpf('0.5')],
+        "dilog": [-1, mp.mpf("-0.5"), mp.mpf("0.5")],
         "beta": [3, 10, 31, 167], "ln_beta": [3, 10, 31, 167],
         "gamma_ratio": [3, 10, 34, 170], "pochhammer": list(range(1, 11)),
         "ln_pochhammer": list(range(1, 11)), "binomial": [5, 30],
         "ln_binomial": [5, 30], "erf": [-1, 0, 1], "erfc": [-1, 0, 1],
-        "erfcx": [-1, 0, 1], "dawson": [-mp.mpf('6.5'), 0, mp.mpf('6.5')],
-        "erfi": [-mp.mpf('6.5'), 0, mp.mpf('6.5')],
-        "ln_erfc": [-1, mp.mpf('0.5'), 1],
+        "erfcx": [-1, 0, 1], "dawson": [-mp.mpf("6.5"), 0, mp.mpf("6.5")],
+        "erfi": [-mp.mpf("6.5"), 0, mp.mpf("6.5")],
+        "ln_erfc": [-1, mp.mpf("0.5"), 1],
         "normal_cdf": [-mp.sqrt(2), 0, mp.sqrt(2)],
         "ln_normal_cdf": [-mp.sqrt(2), -mp.sqrt(2)/2, mp.sqrt(2)],
-        "erf_inv": [-mp.mpf('0.5'), 0, mp.mpf('0.5')],
-        "erfc_inv": [mp.mpf('0.5'), 1, mp.mpf('1.5')],
-        "normal_quantile": [mp.mpf(x) for x in ('0.25', '0.5', '0.75')],
-        "normal_quantile_upper": [mp.mpf(x) for x in ('0.25', '0.5', '0.75')],
-        "ln_normal_quantile": [-mp.log(2), mp.log(mp.mpf('0.25')),
-                               mp.log(mp.mpf('0.75'))],
+        "erf_inv": [-mp.mpf("0.5"), 0, mp.mpf("0.5")],
+        "erfc_inv": [mp.mpf("0.5"), 1, mp.mpf("1.5")],
+        "normal_quantile": [mp.mpf(x) for x in ("0.25", "0.5", "0.75")],
+        "normal_quantile_upper": [mp.mpf(x) for x in ("0.25", "0.5", "0.75")],
+        "ln_normal_quantile": [-mp.log(2), mp.log(mp.mpf("0.25")),
+                               mp.log(mp.mpf("0.75"))],
         "gamma_p": [3], "gamma_q": [3],
-        "gamma_p_inv": [mp.mpf('0.5')], "gamma_q_inv": [mp.mpf('0.5')],
+        "gamma_p_inv": [mp.mpf("0.5")], "gamma_q_inv": [mp.mpf("0.5")],
         "expint_en": [1], "expint_e1": [1],
         "beta_inc": [mp.mpf(3)/7], "beta_inc_c": [mp.mpf(3)/7],
-        "beta_inc_inv": [mp.mpf('0.5')],
+        "beta_inc_inv": [mp.mpf("0.5")],
         "student_t_cdf": [-mp.sqrt(6), 0, mp.sqrt(6)],
-        "f_cdf": [1, mp.mpf('1.5')], "f_sf": [1, mp.mpf('1.5')],
+        "f_cdf": [1, mp.mpf("1.5")], "f_sf": [1, mp.mpf("1.5")],
         "struve_h0": [-36, 0, 36], "struve_h1": [-36, 0, 36],
         "struve_l0": [0], "struve_l1": [0],
     }
@@ -229,7 +229,7 @@ def finite_stirling(x):
 
 def log_stirling(x):
     """Logarithm of the gamma approximation, before type rounding."""
-    return (x-mp.mpf('0.5'))*mp.log(x)-x+mp.log(2*mp.pi)/2+finite_stirling(x)
+    return (x-mp.mpf("0.5"))*mp.log(x)-x+mp.log(2*mp.pi)/2+finite_stirling(x)
 
 
 def dawson_asymptotic(x, epsilon):
@@ -254,74 +254,74 @@ def fmt(x):
 def main():
     """Write the inventory and numeric report; fail on an unreviewed public function."""
     public = []
-    for path in sorted((ROOT/'src').glob('*.rs')):
+    for path in sorted((ROOT/"src").glob("*.rs")):
         public += [(path.stem, name) for name in re.findall(
-            r'^pub fn (\w+)', path.read_text(encoding='utf-8'), re.M)]
+            r"^pub fn (\w+)", path.read_text(encoding="utf-8"), re.MULTILINE)]
     if {name for _, name in public} != DOMAINS.keys() or DOMAINS.keys() != SEAMS.keys():
         message = "Public function set changed: review DOMAINS and SEAMS"
         raise ValueError(message)
     out = [
-        '# Uncertainty scope for plain special functions', '',
-        'Generated by `python3 -I tools/oracle/gen_uncertainty_scope.py` (version 1).',
-        f'Reference calculations: mpmath {mp.__version__}, 50 decimal digits.', '',
-        'The existing plain signatures and result bits are pinned separately by',
-        '`tests/plain_api_unchanged.rs`. This survey changes no library method.',
-        'Every scalar entry below applies to both f64 and f32. All inputs must be',
-        'finite; errors and representability limits are boundaries, not numeric jumps.', '',
-        '| Public function | Decision | Input limits | Seams read from its source module |',
-        '|---|---|---|---|',
+        "# Uncertainty scope for plain special functions", "",
+        "Generated by `python3 -I tools/oracle/gen_uncertainty_scope.py` (version 1).",
+        f"Reference calculations: mpmath {mp.__version__}, 50 decimal digits.", "",
+        "The existing plain signatures and result bits are pinned separately by",
+        "`tests/plain_api_unchanged.rs`. This survey changes no library method.",
+        "Every scalar entry below applies to both f64 and f32. All inputs must be",
+        "finite; errors and representability limits are boundaries, not numeric jumps.", "",
+        "| Public function | Decision | Input limits | Seams read from its source module |",
+        "|---|---|---|---|",
     ]
     for module, name in public:
-        decision = 'In scope'
-        if name == 'gamma_sign':
-            decision = 'Out of scope: exact sign function'
-        if name == 'binomial_cdf':
-            decision = 'Out of scope: integer lattice function in k and n; p-only uncertainty would need a separate interface'
-        out.append(f'| `{module}::{name}` | {decision} | {DOMAINS[name]} | {SEAMS[name]} |')
-    trait = (ROOT/'src/float.rs').read_text(encoding='utf-8').split('pub trait Float')[1]
-    trait = trait.split('\n}\n')[0]
-    for name in re.findall(r'^\s+fn (\w+)', trait, re.M):
-        out.append(f'| `Float::{name}` | Out of scope: primitive trait helper | Sealed f32/f64 operation | Not a special-function API |')
+        decision = "In scope"
+        if name == "gamma_sign":
+            decision = "Out of scope: exact sign function"
+        if name == "binomial_cdf":
+            decision = "Out of scope: integer lattice function in k and n; p-only uncertainty would need a separate interface"
+        out.append(f"| `{module}::{name}` | {decision} | {DOMAINS[name]} | {SEAMS[name]} |")
+    trait = (ROOT/"src/float.rs").read_text(encoding="utf-8").split("pub trait Float")[1]
+    trait = trait.split("\n}\n")[0]
+    for name in re.findall(r"^\s+fn (\w+)", trait, re.MULTILINE):
+        out.append(f"| `Float::{name}` | Out of scope: primitive trait helper | Sealed f32/f64 operation | Not a special-function API |")
     out += [
-        '', 'No public array, callback, batch, or SIMD function exists in src/ at this head.',
-        'Internal helpers are not API entries. VERSION is a constant. Float methods',
-        'are listed individually as helpers. C functions mirror the Rust entries;',
-        'their f32 variants have the same decision. The three C metadata helpers',
-        '(error kind, error kind name, version) are out of scope.', '',
-        'Mixed signatures polygamma(n,x) and expint_en(n,x) are in scope only in',
-        'the real coordinate x; the integer order stays exact. The real binomial',
-        'and ln_binomial functions differ from the integer binomial CDF.', '',
-        '## Reading the seam families', '',
-        'G denotes the gamma recurrence and reflection helpers, B the beta methods,',
-        'E the error-function series and continued fraction, D the Dawson split,',
-        'I the incomplete gamma methods, J incomplete beta, Z Euler-Maclaurin sums,',
-        'and H the Struve split. A reference to a family includes its transitive',
-        'seams under the argument transform in the caller. Recurrence families',
-        'cover every integer indicated, not just the final Stirling threshold.', '',
-        'Iteration stops, Newton trial acceptance, bracket expansion, bisection,',
-        'continued-fraction tiny-denominator replacement, intermediate underflow,',
-        'and final rounding add input-dependent floating-point boundaries. These',
-        'are not finitely enumerable surfaces in the real mathematical function.',
-        'They require a type-aware uncertainty implementation and regression tests;',
-        'the analytic survey below does not claim to measure their individual steps.', '',
-        '## Calculated mathematical limits and slopes', '',
-        'The following typical slices evaluate the same independent mathematical',
-        'definition on both sides of each listed method seam. Delta is the',
-        'right-minus-left limiting value, not f(c+h)-f(c-h). Left and right slopes',
-        'are derivatives with respect to the displayed coordinate. Calculated',
-        'zeros here establish continuity of the definition, not bit continuity of',
-        'the Rust implementation. Finite method mismatches follow in a separate table.', '',
-        'For the classification, take typical input std_dev = 0.001 in that',
-        'coordinate and output std_dev = 0.001 times the larger absolute one-sided',
-        'slope (use 0.001 if both slopes vanish). A corner has abs(Delta) <= 1%',
-        'of that output std_dev; a jump exceeds it. Thus smooth method seams are',
-        'classified as corner by the requested rule, even when slopes agree.', '',
-        'Slices: beta/ln_beta b=3; gamma_ratio b=3; rising factorial n=0.5;',
-        'binomial/ln_binomial k=2; polygamma n=2; Hurwitz s=2 with q varying;',
-        'gamma P/Q and inverses a=2; E_n n=2; beta integrals and inverse a=2,b=3;',
-        'Student t df=6; F d1=4,d2=6. Other rows vary their sole real coordinate.', '',
-        '| Function | Seam coordinate | Delta value | Left slope | Right slope | Typical output std_dev | Result |',
-        '|---|---:|---:|---:|---:|---:|---|',
+        "", "No public array, callback, batch, or SIMD function exists in src/ at this head.",
+        "Internal helpers are not API entries. VERSION is a constant. Float methods",
+        "are listed individually as helpers. C functions mirror the Rust entries;",
+        "their f32 variants have the same decision. The three C metadata helpers",
+        "(error kind, error kind name, version) are out of scope.", "",
+        "Mixed signatures polygamma(n,x) and expint_en(n,x) are in scope only in",
+        "the real coordinate x; the integer order stays exact. The real binomial",
+        "and ln_binomial functions differ from the integer binomial CDF.", "",
+        "## Reading the seam families", "",
+        "G denotes the gamma recurrence and reflection helpers, B the beta methods,",
+        "E the error-function series and continued fraction, D the Dawson split,",
+        "I the incomplete gamma methods, J incomplete beta, Z Euler-Maclaurin sums,",
+        "and H the Struve split. A reference to a family includes its transitive",
+        "seams under the argument transform in the caller. Recurrence families",
+        "cover every integer indicated, not just the final Stirling threshold.", "",
+        "Iteration stops, Newton trial acceptance, bracket expansion, bisection,",
+        "continued-fraction tiny-denominator replacement, intermediate underflow,",
+        "and final rounding add input-dependent floating-point boundaries. These",
+        "are not finitely enumerable surfaces in the real mathematical function.",
+        "They require a type-aware uncertainty implementation and regression tests;",
+        "the analytic survey below does not claim to measure their individual steps.", "",
+        "## Calculated mathematical limits and slopes", "",
+        "The following typical slices evaluate the same independent mathematical",
+        "definition on both sides of each listed method seam. Delta is the",
+        "right-minus-left limiting value, not f(c+h)-f(c-h). Left and right slopes",
+        "are derivatives with respect to the displayed coordinate. Calculated",
+        "zeros here establish continuity of the definition, not bit continuity of",
+        "the Rust implementation. Finite method mismatches follow in a separate table.", "",
+        "For the classification, take typical input std_dev = 0.001 in that",
+        "coordinate and output std_dev = 0.001 times the larger absolute one-sided",
+        "slope (use 0.001 if both slopes vanish). A corner has abs(Delta) <= 1%",
+        "of that output std_dev; a jump exceeds it. Thus smooth method seams are",
+        "classified as corner by the requested rule, even when slopes agree.", "",
+        "Slices: beta/ln_beta b=3; gamma_ratio b=3; rising factorial n=0.5;",
+        "binomial/ln_binomial k=2; polygamma n=2; Hurwitz s=2 with q varying;",
+        "gamma P/Q and inverses a=2; E_n n=2; beta integrals and inverse a=2,b=3;",
+        "Student t df=6; F d1=4,d2=6. Other rows vary their sole real coordinate.", "",
+        "| Function | Seam coordinate | Delta value | Left slope | Right slope | Typical output std_dev | Result |",
+        "|---|---:|---:|---:|---:|---:|---|",
     ]
     refs = references()
     for name, points in seam_points().items():
@@ -331,55 +331,55 @@ def main():
             # Analytic branches share the same limit; compare independently evaluated limits.
             delta = fn(x)-fn(x)
             derivative = slope(name, fn, x)
-            typical = abs(derivative)*mp.mpf('0.001') or mp.mpf('0.001')
-            out.append(f'| `{name}` | {fmt(x)} | {fmt(delta)} | {fmt(derivative)} | {fmt(derivative)} | {fmt(typical)} | corner |')
-    out += ['', '## Finite approximation mismatch at fixed seams', '',
-            'These calculations evaluate the finite formulas in 50-digit arithmetic',
-            'before rounding constants or operations to f32/f64. They isolate truncation',
-            'steps; they do not bound libm or floating-point rounding. Gamma recurrence',
-            'rows compare a shifted Stirling expression on the left against the next',
-            'recurrence count on the right. Dawson rows apply each type stop rule.', '',
-            '| Method | Seam | Delta value | Left slope | Right slope | Typical output std_dev | Result |',
-            '|---|---:|---:|---:|---:|---:|---|']
+            typical = abs(derivative)*mp.mpf("0.001") or mp.mpf("0.001")
+            out.append(f"| `{name}` | {fmt(x)} | {fmt(delta)} | {fmt(derivative)} | {fmt(derivative)} | {fmt(typical)} | corner |")
+    out += ["", "## Finite approximation mismatch at fixed seams", "",
+            "These calculations evaluate the finite formulas in 50-digit arithmetic",
+            "before rounding constants or operations to f32/f64. They isolate truncation",
+            "steps; they do not bound libm or floating-point rounding. Gamma recurrence",
+            "rows compare a shifted Stirling expression on the left against the next",
+            "recurrence count on the right. Dawson rows apply each type stop rule.", "",
+            "| Method | Seam | Delta value | Left slope | Right slope | Typical output std_dev | Result |",
+            "|---|---:|---:|---:|---:|---:|---|"]
     for x in range(1, 11):
         # Left count is 11-x, right count is 10-x at an integer x.
         left = lambda z, n=11-x: mp.exp(log_stirling(z+n))/mp.rf(z, n)
         right = lambda z, n=10-x: mp.exp(log_stirling(z+n))/mp.rf(z, n)
-        append_mismatch(out, 'gamma recurrence', mp.mpf(x), left, right)
+        append_mismatch(out, "gamma recurrence", mp.mpf(x), left, right)
     for bits in (52, 23):
         eps = mp.power(2, -bits)
-        append_mismatch(out, f'Dawson f{64 if bits == 52 else 32}', mp.mpf('6.5'),
-                        refs['dawson'], lambda z, e=eps: dawson_asymptotic(z, e))
-    out += ['', '## Domain boundaries and nonnumeric outcomes', '',
-            'At a pole, outside a domain, or when a result overflows, one side has',
-            'an Error rather than a number. There is no numeric Delta or two-sided',
-            'slope and no corner/jump classification there. This includes the hard',
-            'gamma limits 172/36, Struve L at abs(x)=720, and inverse infinite endpoints.',
-            'At finite endpoints (beta x=0,1 and inverse p=0,1; gamma x=0 and inverse',
-            'zero endpoint; expint n>1 at x=0), only an interior derivative exists.',
-            'Beta endpoint slopes can be zero, finite, or infinite depending on shapes;',
-            'gamma P near zero behaves as x^a/Gamma(a+1). No fixed typical std_dev',
-            'makes an uncertainty interval valid if it crosses an excluded boundary.', '',
-            'The negative even zeta zeros are isolated exact-value branches, with the',
-            'same mathematical slopes as the continuation. The tiny negative-s zeta',
-            'shortcut returns -0.5; its mathematical slope is -ln(2*pi)/2.',
-            'The binomial rounding branch applies only at lattice points n,k with',
-            '0<=n<=30, not throughout a neighborhood. It creates isolated rounding',
-            'corrections rather than a different real binomial definition.', '',
-            'This table is a scope survey, not a derivative implementation or a promise',
-            'that all branch mismatches fit every possible caller uncertainty.', '']
-    (ROOT/'docs/uncertainty-scope.md').write_text('\n'.join(out), encoding='utf-8')
+        append_mismatch(out, f"Dawson f{64 if bits == 52 else 32}", mp.mpf("6.5"),
+                        refs["dawson"], lambda z, e=eps: dawson_asymptotic(z, e))
+    out += ["", "## Domain boundaries and nonnumeric outcomes", "",
+            "At a pole, outside a domain, or when a result overflows, one side has",
+            "an Error rather than a number. There is no numeric Delta or two-sided",
+            "slope and no corner/jump classification there. This includes the hard",
+            "gamma limits 172/36, Struve L at abs(x)=720, and inverse infinite endpoints.",
+            "At finite endpoints (beta x=0,1 and inverse p=0,1; gamma x=0 and inverse",
+            "zero endpoint; expint n>1 at x=0), only an interior derivative exists.",
+            "Beta endpoint slopes can be zero, finite, or infinite depending on shapes;",
+            "gamma P near zero behaves as x^a/Gamma(a+1). No fixed typical std_dev",
+            "makes an uncertainty interval valid if it crosses an excluded boundary.", "",
+            "The negative even zeta zeros are isolated exact-value branches, with the",
+            "same mathematical slopes as the continuation. The tiny negative-s zeta",
+            "shortcut returns -0.5; its mathematical slope is -ln(2*pi)/2.",
+            "The binomial rounding branch applies only at lattice points n,k with",
+            "0<=n<=30, not throughout a neighborhood. It creates isolated rounding",
+            "corrections rather than a different real binomial definition.", "",
+            "This table is a scope survey, not a derivative implementation or a promise",
+            "that all branch mismatches fit every possible caller uncertainty.", ""]
+    (ROOT/"docs/uncertainty-scope.md").write_text("\n".join(out), encoding="utf-8")
 
 
 def append_mismatch(out, name, x, left, right):
     """Calculate a finite formula step and both derivatives with the stated rule."""
     delta = right(x)-left(x)
     dl, dr = mp.diff(left, x), mp.diff(right, x)
-    typical = max(abs(dl), abs(dr))*mp.mpf('0.001') or mp.mpf('0.001')
-    result = 'corner' if abs(delta) <= typical/100 else 'jump'
-    out.append(f'| {name} | {fmt(x)} | {fmt(delta)} | {fmt(dl)} | {fmt(dr)} | {fmt(typical)} | {result} |')
+    typical = max(abs(dl), abs(dr))*mp.mpf("0.001") or mp.mpf("0.001")
+    result = "corner" if abs(delta) <= typical/100 else "jump"
+    out.append(f"| {name} | {fmt(x)} | {fmt(delta)} | {fmt(dl)} | {fmt(dr)} | {fmt(typical)} | {result} |")
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     with mp.workdps(50):
         main()
