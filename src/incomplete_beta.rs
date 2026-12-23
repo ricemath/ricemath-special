@@ -43,6 +43,7 @@ use crate::cf::continued_fraction;
 use crate::error::{Error, check_finite, check_non_negative, check_positive, check_range, value};
 use crate::float::Float;
 use crate::gamma::ln_gamma_core;
+use crate::uncertain::{Measured, NRule, Propagated, Uncertain, UncertainError, nary, nary_u};
 
 /// The regularized incomplete beta function
 /// `I_x(a, b) = integral_0^x t^(a-1) (1-t)^(b-1) dt / B(a, b)`.
@@ -315,6 +316,735 @@ pub fn binomial_cdf<T: Float>(k: T, n: T, p: T) -> Result<T, Error> {
         return Ok(T::ONE);
     }
     beta_inc_c(k + T::ONE, n - k, p)
+}
+
+// Uncertain forms: `_u` takes `Measured` numbers; `_propagate` takes arrays and gives the gradient.
+// The slopes in `a` and `b` come from forward-mode derivatives of the same continued fraction
+// that the plain call uses, evaluated from the tail. The slope in `x` is the beta density.
+
+const INF: f64 = f64::INFINITY;
+
+#[derive(Clone, Copy)]
+struct Dual {
+    v: f64,
+    d: [f64; 2],
+}
+
+impl Dual {
+    fn var(v: f64, i: usize) -> Self {
+        let mut d = [0.0; 2];
+        if let Some(s) = d.get_mut(i) {
+            *s = 1.0;
+        }
+        Self { v, d }
+    }
+    fn cst(v: f64) -> Self {
+        Self { v, d: [0.0; 2] }
+    }
+    fn lift(self, v: f64, slope: f64) -> Self {
+        let [a, b] = self.d;
+        Self {
+            v,
+            d: [slope * a, slope * b],
+        }
+    }
+    fn ln(self) -> Self {
+        self.lift(self.v.ln(), 1.0 / self.v)
+    }
+    fn exp(self) -> Self {
+        let e = self.v.exp();
+        self.lift(e, e)
+    }
+}
+
+impl core::ops::Add for Dual {
+    type Output = Self;
+    fn add(self, o: Self) -> Self {
+        let ([a, b], [c, d]) = (self.d, o.d);
+        Self {
+            v: self.v + o.v,
+            d: [a + c, b + d],
+        }
+    }
+}
+
+impl core::ops::Sub for Dual {
+    type Output = Self;
+    fn sub(self, o: Self) -> Self {
+        let ([a, b], [c, d]) = (self.d, o.d);
+        Self {
+            v: self.v - o.v,
+            d: [a - c, b - d],
+        }
+    }
+}
+
+impl core::ops::Mul for Dual {
+    type Output = Self;
+    fn mul(self, o: Self) -> Self {
+        let ([a, b], [c, d]) = (self.d, o.d);
+        Self {
+            v: self.v * o.v,
+            d: [a * o.v + self.v * c, b * o.v + self.v * d],
+        }
+    }
+}
+
+impl core::ops::Div for Dual {
+    type Output = Self;
+    fn div(self, o: Self) -> Self {
+        let q = self.v / o.v;
+        let ([a, b], [c, d]) = (self.d, o.d);
+        Self {
+            v: q,
+            d: [(a - q * c) / o.v, (b - q * d) / o.v],
+        }
+    }
+}
+
+fn lg(x: f64) -> f64 {
+    crate::gamma::ln_gamma::<f64>(x).unwrap_or(f64::NAN)
+}
+
+fn psi(x: f64) -> f64 {
+    crate::polygamma::digamma::<f64>(x).unwrap_or(f64::NAN)
+}
+
+fn same(a: f64, b: f64) -> bool {
+    a.to_bits() == b.to_bits()
+}
+
+/// `ln B(a, b)`.
+fn ln_b(a: f64, b: f64) -> f64 {
+    lg(a) + lg(b) - lg(a + b)
+}
+
+/// The beta density at `x` with `xc = 1 - x`, also at the two ends.
+pub(crate) fn beta_density(a: f64, b: f64, x: f64, xc: f64) -> f64 {
+    if x <= 0.0 {
+        return if a < 1.0 {
+            INF
+        } else if same(a, 1.0) {
+            b
+        } else {
+            0.0
+        };
+    }
+    if xc <= 0.0 {
+        return if b < 1.0 {
+            INF
+        } else if same(b, 1.0) {
+            a
+        } else {
+            0.0
+        };
+    }
+    ((a - 1.0) * x.ln() + (b - 1.0) * xc.ln() - ln_b(a, b)).exp()
+}
+
+/// The derivatives of `I_x(a, b)` with respect to `a` and `b` (`xc = 1 - x`).
+pub(crate) fn beta_inc_ab(a: f64, b: f64, x: f64, xc: f64) -> [f64; 2] {
+    if x <= 0.0 || xc <= 0.0 {
+        return [0.0, 0.0];
+    }
+    let (da, db) = (Dual::var(a, 0), Dual::var(b, 1));
+    let (pa, pb, pab) = (psi(a), psi(b), psi(a + b));
+    let lnb = Dual {
+        v: ln_b(a, b),
+        d: [pa - pab, pb - pab],
+    };
+    let swap = x >= (a + 1.0) / (a + b + 2.0);
+    let (p, q, y, pre) = if swap {
+        let pre = (db * Dual::cst(xc.ln()) + da * Dual::cst(x.ln()) - lnb - db.ln()).exp();
+        (db, da, Dual::cst(xc), pre)
+    } else {
+        let pre = (da * Dual::cst(x.ln()) + db * Dual::cst(xc.ln()) - lnb - da.ln()).exp();
+        (da, db, Dual::cst(x), pre)
+    };
+    let one = Dual::cst(1.0);
+    let zero = Dual::cst(0.0);
+    let mut terms = 64_u32;
+    let mut last = f64::NAN;
+    let mut f = one;
+    while terms <= 1 << 17 {
+        let mut g = one;
+        for j in (1..=terms).rev() {
+            let m = Dual::cst(f64::from(j / 2));
+            let two_m = m + m;
+            let t = if j % 2 == 1 {
+                (zero - (p + m) * (p + q + m)) * y / ((p + two_m) * (p + two_m + one))
+            } else {
+                m * (q - m) * y / ((p + two_m - one) * (p + two_m))
+            };
+            g = one + t / g;
+        }
+        f = g;
+        if (f.v - last).abs() <= 1e-16 * f.v.abs() {
+            break;
+        }
+        last = f.v;
+        terms *= 2;
+    }
+    let v = pre / f;
+    if swap { [-v.d[0], -v.d[1]] } else { v.d }
+}
+
+const BETA_INC_RULE: NRule<3> = NRule {
+    names: ["a", "b", "x"],
+    lo: [0.0, 0.0, 0.0],
+    hi: [INF, INF, 1.0],
+    plain64: |v| beta_inc::<f64>(v[0], v[1], v[2]),
+    grad: |v, _y| {
+        let [a, b, x] = *v;
+        let [da, db] = beta_inc_ab(a, b, x, 1.0 - x);
+        [da, db, beta_density(a, b, x, 1.0 - x)]
+    },
+};
+
+const BETA_INC_C_RULE: NRule<3> = NRule {
+    names: ["a", "b", "x"],
+    lo: [0.0, 0.0, 0.0],
+    hi: [INF, INF, 1.0],
+    plain64: |v| beta_inc_c::<f64>(v[0], v[1], v[2]),
+    grad: |v, _y| {
+        let [a, b, x] = *v;
+        let [da, db] = beta_inc_ab(a, b, x, 1.0 - x);
+        [-da, -db, -beta_density(a, b, x, 1.0 - x)]
+    },
+};
+
+const STUDENT_T_RULE: NRule<2> = NRule {
+    names: ["df", "t"],
+    lo: [0.0, -INF],
+    hi: [INF, INF],
+    plain64: |v| student_t_cdf::<f64>(v[0], v[1]),
+    grad: |v, _y| {
+        let [df, t] = *v;
+        let h = df.midpoint(1.0);
+        let pdf = (lg(h)
+            - lg(df / 2.0)
+            - 0.5 * (df * core::f64::consts::PI).ln()
+            - h * (t * t / df).ln_1p())
+        .exp();
+        if same(t.abs(), 0.0) {
+            return [0.0, pdf];
+        }
+        let den = df + t * t;
+        let (z, zc) = (df / den, t * t / den);
+        let [da, _] = beta_inc_ab(df / 2.0, 0.5, z, zc);
+        let dens = beta_density(df / 2.0, 0.5, z, zc);
+        let di = 0.5 * da + dens * (t * t) / (den * den);
+        let s = if t > 0.0 { -0.5 } else { 0.5 };
+        [s * di, pdf]
+    },
+};
+
+fn f_grad(v: &[f64; 3]) -> [f64; 3] {
+    let [d1, d2, x] = *v;
+    let (a, b) = (d1 / 2.0, d2 / 2.0);
+    let s = d1 * x + d2;
+    let (w, wc) = (d1 * x / s, d2 / s);
+    let dens = beta_density(a, b, w, wc);
+    if x <= 0.0 {
+        return [0.0, 0.0, dens * d1 / d2];
+    }
+    let [da, db] = beta_inc_ab(a, b, w, wc);
+    let s2 = s * s;
+    [
+        0.5 * da + dens * x * d2 / s2,
+        0.5 * db - dens * d1 * x / s2,
+        dens * d1 * d2 / s2,
+    ]
+}
+
+const F_CDF_RULE: NRule<3> = NRule {
+    names: ["d1", "d2", "x"],
+    lo: [0.0, 0.0, 0.0],
+    hi: [INF, INF, INF],
+    plain64: |v| f_cdf::<f64>(v[0], v[1], v[2]),
+    grad: |v, _y| f_grad(v),
+};
+
+const F_SF_RULE: NRule<3> = NRule {
+    names: ["d1", "d2", "x"],
+    lo: [0.0, 0.0, 0.0],
+    hi: [INF, INF, INF],
+    plain64: |v| f_sf::<f64>(v[0], v[1], v[2]),
+    grad: |v, _y| f_grad(v).map(|g| -g),
+};
+
+const BINOMIAL_CDF_RULE: NRule<3> = NRule {
+    names: ["k", "n", "p"],
+    lo: [-INF, -INF, 0.0],
+    hi: [INF, INF, 1.0],
+    plain64: |v| binomial_cdf::<f64>(v[0], v[1], v[2]),
+    grad: |v, _y| {
+        let [k, n, p] = *v;
+        if k < 0.0 || k >= n {
+            return [0.0, 0.0, 0.0];
+        }
+        [0.0, 0.0, -beta_density(k + 1.0, n - k, p, 1.0 - p)]
+    },
+};
+
+/// [`beta_inc`] for measured inputs: the same value and its standard deviation.
+///
+/// # Usage
+///
+/// One [`Measured`] number each for `a`, `b` and `x`. The value has the bits of the plain
+/// result. The slope in `x` is the beta density; the slopes in `a` and `b` are exact derivatives
+/// of the continued fraction of the plain call.
+///
+/// The warning `near_limit` names the input when its value plus or minus 2 standard deviations
+/// reaches a limit of its range.
+///
+/// # Errors
+///
+/// The plain error, `BadStdDev`, or `Unavailable` when a slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::uncertain::Measured;
+/// use ricemath_special::incomplete_beta::{beta_inc, beta_inc_u};
+/// let a = Measured::new(2.0_f64, 0.01).unwrap();
+/// let b = Measured::new(3.0_f64, 0.01).unwrap();
+/// let x = Measured::new(0.4_f64, 0.01).unwrap();
+/// let r = beta_inc_u(a, b, x).unwrap();
+/// assert_eq!(r.value.to_bits(), beta_inc(2.0_f64, 3.0, 0.4).unwrap().to_bits());
+/// ```
+///
+/// # See also
+///
+/// - [`beta_inc`]: the plain call.
+/// - [`beta_inc_propagate`]: arrays, correlation and gradient.
+pub fn beta_inc_u<T: Float>(
+    a: Measured<T>,
+    b: Measured<T>,
+    x: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    nary_u([a, b, x], |v| beta_inc(v[0], v[1], v[2]), &BETA_INC_RULE)
+}
+
+/// [`beta_inc`] with arrays of value and standard deviation, an optional correlation matrix
+/// and the gradient.
+///
+/// # Usage
+///
+/// The gradient holds the full derivative, also for an exact input. A matrix that is not
+/// symmetric, has a diagonal other than 1 or is not positive semidefinite is refused.
+///
+/// # Errors
+///
+/// As [`beta_inc_u`], and `BadCorrelation` for a bad matrix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::incomplete_beta::beta_inc_propagate;
+/// let p = beta_inc_propagate([1.0_f64, 1.0, 0.25], [0.0; 3], None).unwrap();
+/// assert_eq!(p.output.std_dev, 0.0);
+/// assert!((p.gradient[2] - 1.0).abs() < 1e-12);
+/// ```
+///
+/// # See also
+///
+/// - [`beta_inc_u`]: the form with `Measured` arguments.
+pub fn beta_inc_propagate<T: Float>(
+    value: [T; 3],
+    std_dev: [T; 3],
+    correlation: Option<[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    nary(
+        value,
+        std_dev,
+        correlation,
+        |v| beta_inc(v[0], v[1], v[2]),
+        &BETA_INC_RULE,
+    )
+}
+
+/// [`beta_inc_c`] for measured inputs: the same value and its standard deviation.
+///
+/// # Usage
+///
+/// One [`Measured`] number each for `a`, `b` and `x`. The value has the bits of the plain
+/// result.
+///
+/// # Errors
+///
+/// The plain error, `BadStdDev`, or `Unavailable` when a slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::uncertain::Measured;
+/// use ricemath_special::incomplete_beta::{beta_inc_c, beta_inc_c_u};
+/// let a = Measured::new(2.0_f64, 0.01).unwrap();
+/// let b = Measured::new(3.0_f64, 0.01).unwrap();
+/// let x = Measured::new(0.4_f64, 0.01).unwrap();
+/// let r = beta_inc_c_u(a, b, x).unwrap();
+/// assert_eq!(r.value.to_bits(), beta_inc_c(2.0_f64, 3.0, 0.4).unwrap().to_bits());
+/// ```
+///
+/// # See also
+///
+/// - [`beta_inc_c`]: the plain call.
+/// - [`beta_inc_c_propagate`]: arrays, correlation and gradient.
+pub fn beta_inc_c_u<T: Float>(
+    a: Measured<T>,
+    b: Measured<T>,
+    x: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    nary_u(
+        [a, b, x],
+        |v| beta_inc_c(v[0], v[1], v[2]),
+        &BETA_INC_C_RULE,
+    )
+}
+
+/// [`beta_inc_c`] with arrays of value and standard deviation, an optional correlation matrix
+/// and the gradient.
+///
+/// # Usage
+///
+/// The gradient holds the full derivative, also for an exact input. A matrix that is not
+/// symmetric, has a diagonal other than 1 or is not positive semidefinite is refused.
+///
+/// # Errors
+///
+/// As [`beta_inc_c_u`], and `BadCorrelation` for a bad matrix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::incomplete_beta::beta_inc_c_propagate;
+/// let p = beta_inc_c_propagate([1.0_f64, 1.0, 0.25], [0.0; 3], None).unwrap();
+/// assert!((p.gradient[2] + 1.0).abs() < 1e-12);
+/// ```
+///
+/// # See also
+///
+/// - [`beta_inc_c_u`]: the form with `Measured` arguments.
+pub fn beta_inc_c_propagate<T: Float>(
+    value: [T; 3],
+    std_dev: [T; 3],
+    correlation: Option<[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    nary(
+        value,
+        std_dev,
+        correlation,
+        |v| beta_inc_c(v[0], v[1], v[2]),
+        &BETA_INC_C_RULE,
+    )
+}
+
+/// [`student_t_cdf`] for measured inputs: the same value and its standard deviation.
+///
+/// # Usage
+///
+/// One [`Measured`] number each for `df` and `t`. The value has the bits of the plain result.
+///
+/// # Errors
+///
+/// The plain error, `BadStdDev`, or `Unavailable` when a slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::uncertain::Measured;
+/// use ricemath_special::incomplete_beta::{student_t_cdf, student_t_cdf_u};
+/// let df = Measured::new(5.0_f64, 0.1).unwrap();
+/// let t = Measured::new(1.0_f64, 0.05).unwrap();
+/// let r = student_t_cdf_u(df, t).unwrap();
+/// assert_eq!(r.value.to_bits(), student_t_cdf(5.0_f64, 1.0).unwrap().to_bits());
+/// ```
+///
+/// # See also
+///
+/// - [`student_t_cdf`]: the plain call.
+/// - [`student_t_cdf_propagate`]: arrays, correlation and gradient.
+pub fn student_t_cdf_u<T: Float>(
+    df: Measured<T>,
+    t: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    nary_u([df, t], |v| student_t_cdf(v[0], v[1]), &STUDENT_T_RULE)
+}
+
+/// [`student_t_cdf`] with arrays of value and standard deviation, an optional correlation matrix
+/// and the gradient.
+///
+/// # Usage
+///
+/// The gradient holds the full derivative, also for an exact input. A matrix that is not
+/// symmetric, has a diagonal other than 1 or is not positive semidefinite is refused.
+///
+/// # Errors
+///
+/// As [`student_t_cdf_u`], and `BadCorrelation` for a bad matrix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::incomplete_beta::student_t_cdf_propagate;
+/// let p = student_t_cdf_propagate([5.0_f64, 0.0], [0.0; 2], None).unwrap();
+/// assert_eq!(p.output.value, 0.5);
+/// ```
+///
+/// # See also
+///
+/// - [`student_t_cdf_u`]: the form with `Measured` arguments.
+pub fn student_t_cdf_propagate<T: Float>(
+    value: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    nary(
+        value,
+        std_dev,
+        correlation,
+        |v| student_t_cdf(v[0], v[1]),
+        &STUDENT_T_RULE,
+    )
+}
+
+/// [`f_cdf`] for measured inputs: the same value and its standard deviation.
+///
+/// # Usage
+///
+/// One [`Measured`] number each for `d1`, `d2` and `x`. The value has the bits of the plain
+/// result.
+///
+/// # Errors
+///
+/// The plain error, `BadStdDev`, or `Unavailable` when a slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::uncertain::Measured;
+/// use ricemath_special::incomplete_beta::{f_cdf, f_cdf_u};
+/// let d1 = Measured::new(4.0_f64, 0.1).unwrap();
+/// let d2 = Measured::new(6.0_f64, 0.1).unwrap();
+/// let x = Measured::new(2.0_f64, 0.05).unwrap();
+/// let r = f_cdf_u(d1, d2, x).unwrap();
+/// assert_eq!(r.value.to_bits(), f_cdf(4.0_f64, 6.0, 2.0).unwrap().to_bits());
+/// ```
+///
+/// # See also
+///
+/// - [`f_cdf`]: the plain call.
+/// - [`f_cdf_propagate`]: arrays, correlation and gradient.
+pub fn f_cdf_u<T: Float>(
+    d1: Measured<T>,
+    d2: Measured<T>,
+    x: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    nary_u([d1, d2, x], |v| f_cdf(v[0], v[1], v[2]), &F_CDF_RULE)
+}
+
+/// [`f_cdf`] with arrays of value and standard deviation, an optional correlation matrix
+/// and the gradient.
+///
+/// # Usage
+///
+/// The gradient holds the full derivative, also for an exact input. A matrix that is not
+/// symmetric, has a diagonal other than 1 or is not positive semidefinite is refused.
+///
+/// # Errors
+///
+/// As [`f_cdf_u`], and `BadCorrelation` for a bad matrix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::incomplete_beta::f_cdf_propagate;
+/// let p = f_cdf_propagate([4.0_f64, 6.0, 2.0], [0.0; 3], None).unwrap();
+/// assert_eq!(p.output.std_dev, 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`f_cdf_u`]: the form with `Measured` arguments.
+pub fn f_cdf_propagate<T: Float>(
+    value: [T; 3],
+    std_dev: [T; 3],
+    correlation: Option<[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    nary(
+        value,
+        std_dev,
+        correlation,
+        |v| f_cdf(v[0], v[1], v[2]),
+        &F_CDF_RULE,
+    )
+}
+
+/// [`f_sf`] for measured inputs: the same value and its standard deviation.
+///
+/// # Usage
+///
+/// One [`Measured`] number each for `d1`, `d2` and `x`. The value has the bits of the plain
+/// result.
+///
+/// # Errors
+///
+/// The plain error, `BadStdDev`, or `Unavailable` when a slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::uncertain::Measured;
+/// use ricemath_special::incomplete_beta::{f_sf, f_sf_u};
+/// let d1 = Measured::new(4.0_f64, 0.1).unwrap();
+/// let d2 = Measured::new(6.0_f64, 0.1).unwrap();
+/// let x = Measured::new(2.0_f64, 0.05).unwrap();
+/// let r = f_sf_u(d1, d2, x).unwrap();
+/// assert_eq!(r.value.to_bits(), f_sf(4.0_f64, 6.0, 2.0).unwrap().to_bits());
+/// ```
+///
+/// # See also
+///
+/// - [`f_sf`]: the plain call.
+/// - [`f_sf_propagate`]: arrays, correlation and gradient.
+pub fn f_sf_u<T: Float>(
+    d1: Measured<T>,
+    d2: Measured<T>,
+    x: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    nary_u([d1, d2, x], |v| f_sf(v[0], v[1], v[2]), &F_SF_RULE)
+}
+
+/// [`f_sf`] with arrays of value and standard deviation, an optional correlation matrix
+/// and the gradient.
+///
+/// # Usage
+///
+/// The gradient holds the full derivative, also for an exact input. A matrix that is not
+/// symmetric, has a diagonal other than 1 or is not positive semidefinite is refused.
+///
+/// # Errors
+///
+/// As [`f_sf_u`], and `BadCorrelation` for a bad matrix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::incomplete_beta::f_sf_propagate;
+/// let p = f_sf_propagate([4.0_f64, 6.0, 2.0], [0.0; 3], None).unwrap();
+/// assert_eq!(p.output.std_dev, 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`f_sf_u`]: the form with `Measured` arguments.
+pub fn f_sf_propagate<T: Float>(
+    value: [T; 3],
+    std_dev: [T; 3],
+    correlation: Option<[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    nary(
+        value,
+        std_dev,
+        correlation,
+        |v| f_sf(v[0], v[1], v[2]),
+        &F_SF_RULE,
+    )
+}
+
+/// [`binomial_cdf`] for a measured probability `p`; `k` and `n` are whole numbers and stay exact.
+///
+/// # Usage
+///
+/// `k` and `n` are plain. One [`Measured`] number for `p`. The value has the bits of the plain
+/// result. A `k` below 0 or at least `n` gives `std_dev` 0.
+///
+/// # Errors
+///
+/// The plain error, `BadStdDev`, or `Unavailable` when a slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::uncertain::Measured;
+/// use ricemath_special::incomplete_beta::{binomial_cdf, binomial_cdf_u};
+/// let p = Measured::new(0.3_f64, 0.01).unwrap();
+/// let r = binomial_cdf_u(3.0_f64, 10.0, p).unwrap();
+/// assert_eq!(r.value.to_bits(), binomial_cdf(3.0_f64, 10.0, 0.3).unwrap().to_bits());
+/// ```
+///
+/// # See also
+///
+/// - [`binomial_cdf`]: the plain call.
+/// - [`binomial_cdf_propagate`]: arrays, correlation and gradient.
+pub fn binomial_cdf_u<T: Float>(
+    k: T,
+    n: T,
+    p: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    nary_u(
+        [Measured::exact(k), Measured::exact(n), p],
+        |v| binomial_cdf(v[0], v[1], v[2]),
+        &BINOMIAL_CDF_RULE,
+    )
+}
+
+/// [`binomial_cdf`] with one-element arrays for `p`, an optional correlation matrix and the
+/// gradient.
+///
+/// # Usage
+///
+/// `k` and `n` are plain. The gradient holds the full derivative in `p`, also when `p` is exact.
+///
+/// # Errors
+///
+/// As [`binomial_cdf_u`], and `BadCorrelation` for a bad matrix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::incomplete_beta::binomial_cdf_propagate;
+/// let r = binomial_cdf_propagate(3.0_f64, 10.0, [0.3], [0.0], None).unwrap();
+/// assert_eq!(r.output.std_dev, 0.0);
+/// assert!(r.gradient[0] < 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`binomial_cdf_u`]: the form with a `Measured` argument.
+pub fn binomial_cdf_propagate<T: Float>(
+    k: T,
+    n: T,
+    value: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let [p] = value;
+    let [s] = std_dev;
+    let mut c = [[T::ZERO; 3]; 3];
+    for (i, row) in c.iter_mut().enumerate() {
+        if let Some(e) = row.get_mut(i) {
+            *e = T::ONE;
+        }
+    }
+    if let Some([[r]]) = correlation {
+        if let Some(e) = c.get_mut(2).and_then(|row| row.get_mut(2)) {
+            *e = r;
+        }
+    }
+    let r = nary(
+        [k, n, p],
+        [T::ZERO, T::ZERO, s],
+        Some(c),
+        |v| binomial_cdf(v[0], v[1], v[2]),
+        &BINOMIAL_CDF_RULE,
+    )?;
+    let [_, _, g] = r.gradient;
+    Ok(Propagated {
+        output: r.output,
+        gradient: [g],
+    })
 }
 
 #[cfg(test)]
