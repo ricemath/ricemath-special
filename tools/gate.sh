@@ -325,7 +325,7 @@ esac
 mkdir -p "target/java/resources/native/linux-$java_arch"
 cp target/release/libricemath_special_capi.so "target/java/resources/native/linux-$java_arch/"
 bash java/package.sh
-java_version=$(sed -n 's/^version = "\([^\"]*\)"/\1/p' Cargo.toml)
+java_version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml)
 env -u RICEMATH_SPECIAL_LIB -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS \
   java --enable-native-access=ALL-UNNAMED -Djava.library.path= -cp "target/java/ricemath-special-$java_version.jar:target/java/tests" \
   com.ricemath.special.BindingTest target/java/reference.tsv

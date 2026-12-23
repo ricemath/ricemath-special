@@ -81,14 +81,23 @@ public final class LoaderTest {
         child(classes, Map.of("java.library.path", directory), null, "probe", directory);
         Path jarPath = Path.of("target/java/loader-test.jar");
         Files.createDirectories(jarPath.getParent());
-        try (var jar = new JarOutputStream(Files.newOutputStream(jarPath));
-                var files = Files.walk(Path.of(classes))) {
-            for (Path file : files.filter(Files::isRegularFile).filter(p -> p.toString().endsWith(".class")).toList()) {
-                add(jar, file, Path.of(classes).relativize(file).toString().replace('\\', '/'));
+        try (var jar = new JarOutputStream(Files.newOutputStream(jarPath))) {
+            for (String entry : classes.split(java.util.regex.Pattern.quote(java.io.File.pathSeparator))) {
+                try (var files = Files.walk(Path.of(entry))) {
+                    for (Path file : files.filter(Files::isRegularFile).filter(p -> p.toString().endsWith(".class")).toList()) {
+                        add(jar, file, Path.of(entry).relativize(file).toString().replace('\\', '/'));
+                    }
+                }
             }
             add(jar, Path.of(library), "native/" + (System.getProperty("os.name").startsWith("Mac") ? "macos" : System.getProperty("os.name").startsWith("Windows") ? "windows" : "linux") + "-" + (System.getProperty("os.arch").equals("aarch64") ? "aarch64" : "x86_64") + "/" + System.mapLibraryName("ricemath_special_capi"));
         }
-        child(jarPath.toString(), Map.of(), null, "probe");
+        Path temporary = Files.createTempDirectory(Path.of("target/java"), "loader-cleanup-");
+        child(jarPath.toString(), Map.of("java.io.tmpdir", temporary.toAbsolutePath().toString(),
+                "java.library.path", ""), null, "probe");
+        try (var files = Files.list(temporary)) {
+            if (files.findAny().isPresent()) throw new AssertionError("extraction directory was not cleaned");
+        }
+        Files.delete(temporary);
         child(jarPath.toString(), Map.of("os.name", "Linux", "os.arch", "unsupported"), null, "platform");
         child(jarPath.toString(), Map.of("ricemath.special.lib", missing), null, "missing");
         System.out.println("loader: property, environment, packed jar, system path and diagnostics");
