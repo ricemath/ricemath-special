@@ -72,7 +72,7 @@ contains
     c = reshape([1.0_c_double, 0.5_c_double, 0.5_c_double, 1.0_c_double], [2, 2])
     call rm_beta(a, b, r0, st)
     call check(st == 0, 'correlation: status')
-    call rm_beta(a, b, r1, st, correlation=reshape([1.0_c_double, 0, 0, 1.0_c_double], [2, 2]))
+    call rm_beta(a, b, r1, st, correlation=reshape([1.0_c_double, 0.0_c_double, 0.0_c_double, 1.0_c_double], [2, 2]))
     call check(close(r0%std_dev, r1%std_dev, 1.0e-14_c_double), 'correlation: identity when left out')
     var = (r0%gradient(1)*a%std_dev)**2 + (r0%gradient(2)*b%std_dev)**2
     call check(close(r0%std_dev, sqrt(var), 1.0e-12_c_double), 'correlation: sum formula without r')
