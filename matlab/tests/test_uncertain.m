@@ -89,7 +89,7 @@ end
 %! names = cellfun(@(c) c{1}, names, 'UniformOutput', false);
 %! rows = reference_rows();
 %! covered = unique(cellfun(@(r) r{1}(1:end-10), rows, 'UniformOutput', false));
-%! assert(sort(names(:)), sort(covered(:)));
+%! assert(sort(names(:)), sort([covered(:); {'expint_e1'}]));
 
 %!test
 %! % Given invalid structs, when a function runs, then the error names the reason.
@@ -166,3 +166,13 @@ end
 %! r = ricemath.special.erf(measured(single(0.5), single(0.1)));
 %! assert(class(r.value), 'single');
 %! assert(class(r.gradient), 'single');
+
+%!test
+%! % Given expint_e1 has no reference rows, then it agrees with expint_en of order 1 (documented alias).
+%! for x = [0.3 1 2.5]
+%!   a = ricemath.special.expint_e1(measured(x, 0.01));
+%!   b = ricemath.special.expint_en(1, measured(x, 0.01));
+%!   assert(a.value, b.value);
+%!   assert(a.std_dev, b.std_dev);
+%!   assert(a.gradient, b.gradient(2));
+%! end
