@@ -214,8 +214,8 @@ def adaptor(func: dict) -> str:
     """Return the C adaptor of one function: arguments as doubles, f64 or f32 export."""
     name = func["name"]
     kinds = [t for t, _ in func["args"]]
-    cast = [f"(uint32_t)a[{i}]" if t == "uint32_t" else f"a[{i}]" for i, t in enumerate(kinds)]
-    cast32 = [c if c.startswith("(uint32_t)") else f"(float){c}" for c in cast]
+    cast = [f"({t})a[{i}]" if t in ("uint32_t", "int32_t") else f"a[{i}]" for i, t in enumerate(kinds)]
+    cast32 = [c if c.startswith(("(uint32_t)", "(int32_t)")) else f"(float){c}" for c in cast]
     return (
         f"static int32_t rm_adapt_{name}(const double *a, int single, double *out,\n"
         "                               rm_special_error_detail *detail)\n"
@@ -250,7 +250,7 @@ def table(funcs: list[dict]) -> str:
         ),
         (
             "typedef struct rm_entry {\n    const char *name;\n    int nargs;\n"
-            "    unsigned uint_mask;\n    rm_adaptor call;\n} rm_entry;\n"
+            "    unsigned uint_mask;\n    unsigned int_mask;\n    rm_adaptor call;\n} rm_entry;\n"
         ),
     ]
     out += [adaptor(f) for f in funcs]
