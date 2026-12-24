@@ -205,7 +205,9 @@ pub(crate) fn kummer_sum(a: f64, b: f64, x: f64, n: i32) -> Result<Sum, Error> {
     });
     if x < 0.0 {
         let a2 = Dd::new(b).add(Dd::new(a).neg());
-        if let Some((sum, loss)) = scaled_series(a2, b, -x, n, k).filter(|(m, l)| m.hi.is_finite() && l.is_finite()) {
+        if let Some((sum, loss)) =
+            scaled_series(a2, b, -x, n, k).filter(|(m, l)| m.hi.is_finite() && l.is_finite())
+        {
             if best.as_ref().is_none_or(|d| d.loss > loss) {
                 best = Some(Sum {
                     value: sum,
