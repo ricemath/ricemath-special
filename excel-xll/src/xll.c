@@ -5,6 +5,8 @@
 #include <winnls.h>
 #include <stringapiset.h>
 #include "ricemath_special.h"
+#include "ricemath_special_uncertain.h"
+#include "udf_list_shapes_u.h"
 #include <stdint.h>
 #include <string.h>
 
@@ -48,19 +50,62 @@ static XLOPER12 *order(int32_t (*function)(uint32_t, double, double *, rm_specia
     int32_t code = function((uint32_t)n, x, &value, NULL);
     return finish(code, value);
 }
+#include "xll_u.h"
+static XLOPER12 *unary_u(int32_t (*function)(rm_measured, rm_measured_out *, rm_special_error_detail *),
+                         const char *names, double a, double sa) {
+    rm_measured_out out = {0};
+    rm_special_error_detail detail = {0};
+    int32_t code = function((rm_measured){a, sa}, &out, &detail);
+    return finish_u(code, &out, &detail, names);
+}
+static XLOPER12 *binary_u(int32_t (*function)(rm_measured, rm_measured, rm_measured_out *, rm_special_error_detail *),
+                          const char *names, double a, double b, double sa, double sb) {
+    rm_measured_out out = {0};
+    rm_special_error_detail detail = {0};
+    int32_t code = function((rm_measured){a, sa}, (rm_measured){b, sb}, &out, &detail);
+    return finish_u(code, &out, &detail, names);
+}
+static XLOPER12 *ternary_u(int32_t (*function)(rm_measured, rm_measured, rm_measured, rm_measured_out *,
+                                               rm_special_error_detail *),
+                           const char *names, double a, double b, double c, double sa, double sb, double sc) {
+    rm_measured_out out = {0};
+    rm_special_error_detail detail = {0};
+    int32_t code = function((rm_measured){a, sa}, (rm_measured){b, sb}, (rm_measured){c, sc}, &out, &detail);
+    return finish_u(code, &out, &detail, names);
+}
+/* The order is a whole count: it has no deviation to propagate, so its deviation must be 0. */
+static XLOPER12 *order_u(int32_t (*function)(uint32_t, rm_measured, rm_measured_out *, rm_special_error_detail *),
+                         const char *names, double n, double x, double sn, double sx) {
+    if (!(n >= 0.0 && n <= (double)UINT32_MAX) || n != (double)(uint32_t)n) {
+        return error_row(xlerrNum, "n: must be a whole order in range", "");
+    }
+    if (!(sn == 0.0)) { return error_row(xlerrNum, "std_dev: must be 0 for this input", ""); }
+    rm_measured_out out = {0};
+    rm_special_error_detail detail = {0};
+    int32_t code = function((uint32_t)n, (rm_measured){x, sx}, &out, &detail);
+    return finish_u(code, &out, &detail, names);
+}
+#define UDFU(name, id, shape, help) \
+    xll_result WINAPI xll_##name##_u(PARAMS_##shape##_u) { \
+        return shape##_u(rm_special_##name##_u, NAMES_##shape##_u, PASS_##shape##_u); }
+#include "udf_list_u.h"
+#undef UDFU
 #define UDF(name, id, shape, help) \
     xll_result WINAPI xll_##name(PARAMS_##shape) { return shape(rm_special_##name, PASS_##shape); }
 #include "udf_list.h"
 #undef UDF
 static int register_udf(XLOPER12 *module, const char *procedure, const char *name,
-                        const char *type, const char *names, const char *help) {
-    XCHAR buffers[12][256] = {{0}};
-    const char *strings[] = {procedure, type, name, names, "", "ricemath special", "", "", help,
+                        const char *type, const char *names, const char *help, unsigned inputs) {
+    XCHAR buffers[16][256] = {{0}};
+    const char *strings[16] = {procedure, type, name, names, "", "ricemath special", "", "", help,
                             "Dimensionless finite real number; order n must be an unsigned 32-bit integer.",
-                            "Dimensionless finite real number.", "Dimensionless finite real number."};
-    XLOPER12 values[12];
-    XLOPER12 *arguments[13] = {module};
+                            "Dimensionless finite real number.", "Dimensionless finite real number.",
+                            SD_HELP, SD_HELP, SD_HELP, SD_HELP};
+    XLOPER12 values[16];
+    XLOPER12 *arguments[17] = {module};
     unsigned count = 7 + (unsigned)strlen(type);
+    /* A _U row has one deviation argument for each input: its help text is the deviation text. */
+    for (unsigned i = inputs; i + 2U < (unsigned)strlen(type); ++i) { strings[9 + i] = SD_HELP; }
     for (unsigned i = 0; i < count; ++i) {
         values[i] = text(strings[i], buffers[i]);
         if (i == 4) { values[i].xltype = xltypeNum; values[i].val.num = 1.0; }
@@ -82,7 +127,18 @@ int WINAPI xlAutoOpen(void) {
 #undef UDF
     };
     for (unsigned i = 0; i < sizeof(rows) / sizeof(rows[0]) && ok != 0; ++i) {
-        ok = register_udf(&module, rows[i].procedure, rows[i].name, rows[i].type, rows[i].names, rows[i].help);
+        ok = register_udf(&module, rows[i].procedure, rows[i].name, rows[i].type, rows[i].names, rows[i].help,
+                          (unsigned)strlen(rows[i].type) - 2U);
+    }
+    static const struct { const char *procedure, *name, *type, *names, *help; unsigned inputs; } measured_rows[] = {
+#define UDFU(name, id, shape, help) \
+    {"xll_" #name "_u", "SPECIAL." #id "_U", TYPE_##shape##_u, NAMES_##shape##_u, help U_HELP_TAIL, INPUTS_##shape##_u},
+#include "udf_list_u.h"
+#undef UDFU
+    };
+    for (unsigned i = 0; i < sizeof(measured_rows) / sizeof(measured_rows[0]) && ok != 0; ++i) {
+        ok = register_udf(&module, measured_rows[i].procedure, measured_rows[i].name, measured_rows[i].type,
+                          measured_rows[i].names, measured_rows[i].help, measured_rows[i].inputs);
     }
     XLOPER12 *argument = &module;
     if (excel12v(xlFree, 1, &argument, NULL) != xlretSuccess) { ok = 0; }
