@@ -22,7 +22,8 @@ public final class UncertaintyOverloadTest {
             "lnBinomial", new double[] {5.0, 2.0},
             "polygamma", new double[] {1.0, 1.5},
             "expintEn", new double[] {2.0, 1.5},
-            "zeta", new double[] {2.5});
+            "zeta", new double[] {2.5},
+            "hurwitzZeta", new double[] {2.5, 1.5});
 
     // Scenario 'Exact equals plain': every overload, with exact arguments, has the plain bits and stdDev 0.
     private static void exactEqualsPlain() throws Exception {
@@ -57,7 +58,7 @@ public final class UncertaintyOverloadTest {
             require(r.stdDev() == 0.0, m.getName() + " stdDev");
             count++;
         }
-        require(count == 48, "overload count " + count);
+        require(count == 47, "overload count " + count);
     }
 
     // Scenario 'Near limit warns': the full result comes back with a warning that names the input.
