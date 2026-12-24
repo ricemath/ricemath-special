@@ -22,22 +22,17 @@ def fmt(v) -> str:
 
 
 def brute(a, b, x, regularized: bool):
-    """Direct sum at 300 digits: the check of mpmath and the value at the poles of Gamma."""
+    """Direct sum at high precision: the check of mpmath and the value at the poles of Gamma."""
     with mp.workdps(200 + int(0.5 * abs(x)) + int(2 * abs(a))):
         a, b, x = mp.mpf(a), mp.mpf(b), mp.mpf(x)
-        s, t, k = mp.mpf(0), mp.mpf(1), 0
-        if regularized:
-            t = mp.rgamma(b)
+        s, p, k, top = mp.mpf(0), mp.mpf(1), 0, mp.mpf(0)
         while True:
+            t = p * (mp.rgamma(b + k) if regularized else 1 / mp.rf(b, k))
             s += t
-            t = t * (a + k) * x / (k + 1) / ((b + k) if not regularized else 1)
-            if regularized:
-                t = t * mp.rgamma(b + k + 1) / mp.rgamma(b + k) if mp.rgamma(b + k) != 0 else None
-                if t is None:
-                    # rgamma(b + k) = 0: rebuild the term from its definition.
-                    t = mp.rf(a, k + 1) * x ** (k + 1) / mp.factorial(k + 1) * mp.rgamma(b + k + 1)
+            top = max(top, abs(t))
+            p = p * (a + k) * x / (k + 1)
             k += 1
-            if k > 3 * abs(x) + 200 and abs(t) < mp.mpf(10) ** -300 * max(abs(s), mp.mpf(10) ** -400):
+            if k > 3 * abs(x) + 2 * abs(a) + 2 * abs(b) + 50 and abs(t) < mp.mpf(10) ** -70 * top:
                 return +s
             if k > 20000:
                 raise RuntimeError("no stop")
@@ -67,7 +62,8 @@ def points(rng: random.Random):
     for _ in range(200):
         pts.append((-float(rng.randint(0, 50)), round(rng.choice([1, -1]) * 10 ** rng.uniform(-3, 2), 5),
                     round(rng.uniform(-200, 200), 4)))
-    return [p for p in pts if abs(p[1] - round(p[1])) > 1e-6 or p[1] > 0]
+    pts = [p for p in pts if abs(p[1] - round(p[1])) > 1e-6 or p[1] > 0]
+    return [p for p in dict.fromkeys(pts) if abs(p[0]) <= 50 and 1e-3 <= abs(p[1]) <= 100 and abs(p[2]) <= 700]
 
 
 def rows(kind, items):
