@@ -163,14 +163,14 @@ fn w_upper(x: f64, y: f64) -> C {
 }
 
 fn trapezoid(x: f64, y: f64) -> C {
-    let n0 = libm::round(x / H) as i32;
-    let t0 = f64::from(n0) * H;
+    let n0 = libm::round(x / H);
+    let t0 = n0 * H;
     let delta = (x - t0, y);
     let s = (-2.0 * PI * delta.1 / H, 2.0 * PI * delta.0 / H);
     let near = s.0.hypot(s.1) < 0.5;
     let mut sum = (0.0, 0.0);
     for n in -NMAX..=NMAX {
-        if near && n == n0 {
+        if near && f64::from(n) == n0 {
             continue;
         }
         let t = f64::from(n) * H;
@@ -453,7 +453,7 @@ fn check_voigt<T: Float>(x: T, sigma: T, gamma: T) -> Result<(f64, f64, f64), Er
 }
 
 /// `[V, dV/dx, dV/dsigma, dV/dgamma]` in `f64`.
-fn voigt_all(x: f64, s: f64, g: f64) -> Result<[f64; 4], Error> {
+fn voigt_all(x: f64, s: f64, g: f64) -> [f64; 4] {
     if s == 0.0 || x.abs() + g >= 2.0 * FAR * s {
         let m = x.abs().max(g);
         let (xs, gs) = (x / m, g / m);
@@ -462,19 +462,19 @@ fn voigt_all(x: f64, s: f64, g: f64) -> Result<[f64; 4], Error> {
         let dx = -2.0 * xs * gs / (PI * m * m * d * d);
         let dg = (xs * xs - gs * gs) / (PI * m * m * d * d);
         let l2 = gs * (6.0 * xs * xs - 2.0 * gs * gs) / (PI * m * m * m * d * d * d);
-        return Ok([l, dx, s * l2, dg]);
+        return [l, dx, s * l2, dg];
     }
     let (zx, zy) = (x / (s * SQRT_2), g / (s * SQRT_2));
     let (w, wp) = w_and_prime(zx, zy);
     let v = w.0 / (s * (SQRT_2 * sqrt_pi()));
     let k = 2.0 * s * s * sqrt_pi();
     let dsigma = -(v + (zx * wp.0 - zy * wp.1) / (s * (SQRT_2 * sqrt_pi()))) / s;
-    Ok([v, wp.0 / k, dsigma, -wp.1 / k])
+    [v, wp.0 / k, dsigma, -wp.1 / k]
 }
 
 fn voigt_part<T: Float>(x: T, sigma: T, gamma: T, i: usize) -> Result<T, Error> {
     let (a, b, c) = check_voigt(x, sigma, gamma)?;
-    let r = voigt_all(a, b, c)?;
+    let r = voigt_all(a, b, c);
     value(T::from_f64(r.get(i).copied().unwrap_or(f64::NAN)))
 }
 
@@ -589,9 +589,9 @@ const VOIGT_RULE: NRule<3> = NRule {
     lo: [f64::NEG_INFINITY, f64::NEG_INFINITY, f64::NEG_INFINITY],
     hi: [f64::INFINITY; 3],
     plain64: |v| voigt_profile::<f64>(v[0], v[1], v[2]),
-    grad: |v, _| match voigt_all(v[0], v[1], v[2]) {
-        Ok([_, dx, ds, dg]) => [dx, ds, dg],
-        Err(_) => [f64::NAN; 3],
+    grad: |v, _| {
+        let [_, dx, ds, dg] = voigt_all(v[0], v[1], v[2]);
+        [dx, ds, dg]
     },
 };
 
