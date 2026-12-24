@@ -1,5 +1,5 @@
 //! COBOL uncertain (-U) calls: builds the C library, compiles `cobol/tests/uncertain.cob` and
-//! `cobol/examples/measured.cob` with GnuCOBOL, and runs them against
+//! `cobol/examples/measured.cob` with `GnuCOBOL`, and runs them against
 //! `tests/data/uncertain_reference.tsv`. The scenarios of the test program: plain call keeps its
 //! bits, reference table, bad `std_dev`, `near_limit` and jump unavailable. The tests are skipped
 //! when `cobc` is not installed.
