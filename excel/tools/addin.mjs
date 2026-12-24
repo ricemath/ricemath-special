@@ -10,6 +10,8 @@ const fail = (message) => {
   throw new Error(message);
 };
 function shape(type) {
+  // A result row mixes numbers and note text: Cell[][] is an Excel "any" matrix.
+  if (type === "Cell[][]") return { type: "any", dimensionality: "matrix" };
   if (!/^(number|string|boolean)(\[\]\[\])?$/.test(type)) fail(`Unsupported type ${type}`);
   return { type: type.split("[")[0], dimensionality: type.includes("[") ? "matrix" : "scalar" };
 }

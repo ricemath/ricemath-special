@@ -1,14 +1,15 @@
 import { load } from "../../wasm/js/special.js";
 import { setEngine, setErrorFactory } from "./engine.ts";
 import * as functions from "./functions.ts";
+import * as uncertain from "./uncertain.ts";
 
 declare const Office: { onReady(callback: () => Promise<void>): void };
 declare const CustomFunctions: {
-  associate(id: string, fn: (...args: number[]) => number): void;
+  associate(id: string, fn: (...args: number[]) => unknown): void;
   Error: new (code: string, message: string) => Error;
   ErrorCode: { invalidNumber: string; notAvailable: string; invalidValue: string };
 };
-export const registrations = {
+export const registrations: Record<string, (...args: number[]) => unknown> = {
   ERF: functions.erf,
   ERFC: functions.erfc,
   ERFCX: functions.erfcx,
@@ -57,6 +58,8 @@ export const registrations = {
   STRUVE_H1: functions.struve_h1,
   STRUVE_L0: functions.struve_l0,
   STRUVE_L1: functions.struve_l1,
+  // Each _U function is named after its plain function: ERF_U beside ERF.
+  ...Object.fromEntries(Object.entries(uncertain).map(([name, fn]) => [name.toUpperCase(), fn])),
 };
 Office.onReady(async (): Promise<void> => {
   const response = await fetch(new URL("./ricemath_special_wasm.wasm", import.meta.url));
