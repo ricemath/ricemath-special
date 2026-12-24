@@ -161,7 +161,7 @@ def write_consts(date: str) -> None:
         f"pub(crate) const PI_LOW: f64 = {pi_lo!r};",
         "",
     ]
-    (ROOT / "src/generated/airy_consts.rs").write_text("\n".join(lines), encoding="utf-8")
+    (ROOT / "src/airy_consts.rs").write_text("\n".join(lines), encoding="utf-8")
 
 
 def main() -> None:

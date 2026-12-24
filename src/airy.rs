@@ -14,7 +14,7 @@
 //!              (Ai'' = x Ai gives the derivative of each function that is solved)
 //! ```
 //!
-//! The constants `Ai(0)`, `-Ai'(0)` and the low part of pi are in `src/generated/airy_consts.rs`,
+//! The constants `Ai(0)`, `-Ai'(0)` and the low part of pi are in `src/airy_consts.rs`,
 //! written by `tools/oracle/gen_airy.py`. The work is done in `f64`; the result is rounded to the type.
 //! For `x < 0` the functions oscillate: near a zero only the absolute error is small (about
 //! `(64 + zeta) eps` times the amplitude `|x|^(-1/4) / sqrt(pi)`); elsewhere the relative error is small.
@@ -25,7 +25,7 @@
 
 use crate::error::{Error, check_finite, check_non_negative, value};
 use crate::float::Float;
-use crate::generated::airy_consts::{AI0, AIP0_NEG, PI_LOW};
+use crate::airy_consts::{AI0, AIP0_NEG, PI_LOW};
 
 
 /// Largest number of zeros of one call.

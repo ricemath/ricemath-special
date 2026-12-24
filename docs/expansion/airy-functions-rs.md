@@ -1,7 +1,7 @@
 # Airy functions (Rust): expansion note
 
 Row SPECIAL-AIRY-FUNCTIONS-RS. Module `src/airy.rs`, spec `spec/airy.yaml`, test `tests/airy.rs`, generator
-`tools/oracle/gen_airy.py` (tables in `tests/data/airy/`, method constants in `src/generated/airy_consts.rs`, written by
+`tools/oracle/gen_airy.py` (tables in `tests/data/airy/`, method constants in `src/airy_consts.rs`, written by
 the same generator). Later tasks for other languages read the signatures below. `capi/` and the other language folders
 are not changed.
 
