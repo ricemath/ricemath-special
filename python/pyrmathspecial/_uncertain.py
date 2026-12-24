@@ -150,6 +150,9 @@ def propagate(
         raise TypeError(message)
     lead = _PLAIN_LEADING.get(name, 0)
     split = [_split(name, v, a) for v, a in zip(values, arguments, strict=True)]
+    if name in {"expint_en", "polygamma"} and split[0][0] != int(split[0][0]):
+        message = f"{name}: argument 'n' must be a whole number"
+        raise TypeError(message)
     for index in range(lead):
         if split[index][2]:
             message = f"{name}: argument {arguments[index]!r} must be a plain number"
