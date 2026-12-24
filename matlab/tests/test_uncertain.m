@@ -7,7 +7,7 @@ end
 
 %!function m = measured(value, deviation)
 %!  m = struct('value', value, 'std_dev', deviation);
-%!end
+%!endfunction
 
 %!function call = reference_call(name, args, deviations, as_struct)
 %!  % Build the argument list: structs where as_struct is set, plain numbers elsewhere.
@@ -19,7 +19,7 @@ end
 %!      call{k} = args(k);
 %!    end
 %!  end
-%!end
+%!endfunction
 
 %!function rows = reference_rows()
 %!  root = fullfile(fileparts(which('test_uncertain')), '..', '..');
@@ -32,7 +32,7 @@ end
 %!      rows{end + 1} = fields; %#ok<AGROW>
 %!    end
 %!  end
-%!end
+%!endfunction
 
 %!test
 %! % Given plain numbers, when the wrappers run, then class and values are those of a plain call.
