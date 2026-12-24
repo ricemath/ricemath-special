@@ -170,7 +170,7 @@ fn trapezoid(x: f64, y: f64) -> C {
     let near = s.0.hypot(s.1) < 0.5;
     let mut sum = (0.0, 0.0);
     for n in -NMAX..=NMAX {
-        if near && f64::from(n) == n0 {
+        if near && (f64::from(n) - n0).abs() < 0.5 {
             continue;
         }
         let t = f64::from(n) * H;
