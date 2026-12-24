@@ -26,6 +26,9 @@ MODULES = [
     "incomplete_beta",
     "beta_inc_inv",
     "struve",
+    "bessel",
+    "airy",
+    "lambert_w",
 ]
 KEYS = [
     "name",

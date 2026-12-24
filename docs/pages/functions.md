@@ -493,6 +493,941 @@ Chances for the beta distribution, and their inverse.
 
 **How it fits:** It is the inverse of [beta_inc](#beta_inc). There is no upper-tail inverse in this library. For a known upper tail `q`, swap the shapes: `1 - beta_inc_inv(b, a, q)` keeps a small `q` accurate.
 
+## Bessel functions
+These functions solve the equations of round shapes: drums, pipes, wires, spheres. `J` and `Y` oscillate; `I` and `K` grow and fall. The order `n` is a whole number (real order is not in the library yet). Each function has a form for order 0 and a form for order 1 with the names `bessel_j0`, `bessel_j1` and so on; they give the same results as the call with `n = 0` or `n = 1`.
+### bessel_jn
+
+**In plain words:** Gives the Bessel function of the first kind J of integer order `n`. Use it for waves in a round drum, a round pipe or a round antenna.
+
+**Inputs:**
+- `n`: the order, a whole number with `-100000 <= n <= 100000`.
+- `x`: a real number, no unit, finite.
+
+**Result:** The value of J. It is even or odd by the order: `J(n, -x) = (-1)^n J(n, x)`. `J(0, 0) = 1`; for other orders it is 0 at 0.
+
+**It fails when:** `x` is not finite or `|n|` is above 100000 (invalid input).
+
+**Method:** A power series for `|x| <= 25`, the Hankel asymptotic series for large `x`, and a recurrence in the stable direction for large orders.
+
+**More detail:** Near a zero of J only the absolute error is small (about 1e-15 times the size of the wave); elsewhere the relative error is small. For example `bessel_jn(2, 1.0_f64)` is 0.11490348493190046.
+
+**How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
+
+### bessel_j0
+
+**In plain words:** Gives the Bessel function of the first kind J of integer order `n`. Use it for waves in a round drum, a round pipe or a round antenna. This is the fixed order 0 form of [bessel_jn](#bessel_jn) (no `n` argument).
+
+**Inputs:**
+- `x`: a real number, no unit. See [bessel_jn](#bessel_jn) for the limits.
+
+**Result:** The value of J. It is even or odd by the order: `J(n, -x) = (-1)^n J(n, x)`. `J(0, 0) = 1`; for other orders it is 0 at 0.
+
+**It fails when:** `x` is not finite or `|n|` is above 100000 (invalid input).
+
+**Method:** A power series for `|x| <= 25`, the Hankel asymptotic series for large `x`, and a recurrence in the stable direction for large orders.
+
+**More detail:** Near a zero of J only the absolute error is small (about 1e-15 times the size of the wave); elsewhere the relative error is small. For example `bessel_j0(1.0_f64)` is 0.7651976865579666.
+
+**How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
+
+### bessel_j1
+
+**In plain words:** Gives the Bessel function of the first kind J of integer order `n`. Use it for waves in a round drum, a round pipe or a round antenna. This is the fixed order 1 form of [bessel_jn](#bessel_jn) (no `n` argument).
+
+**Inputs:**
+- `x`: a real number, no unit. See [bessel_jn](#bessel_jn) for the limits.
+
+**Result:** The value of J. It is even or odd by the order: `J(n, -x) = (-1)^n J(n, x)`. `J(0, 0) = 1`; for other orders it is 0 at 0.
+
+**It fails when:** `x` is not finite or `|n|` is above 100000 (invalid input).
+
+**Method:** A power series for `|x| <= 25`, the Hankel asymptotic series for large `x`, and a recurrence in the stable direction for large orders.
+
+**More detail:** Near a zero of J only the absolute error is small (about 1e-15 times the size of the wave); elsewhere the relative error is small. For example `bessel_j1(1.0_f64)` is 0.4400505857449335.
+
+**How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
+
+### bessel_yn
+
+**In plain words:** Gives the Bessel function of the second kind Y of integer order `n`. It is the second solution of the Bessel equation, and it grows at 0.
+
+**Inputs:**
+- `n`: the order, a whole number.
+- `x`: a real number, no unit, greater than 0.
+
+**Result:** The value of Y.
+
+**It fails when:** `x` is negative or not finite, or `|n|` is above 100000 (invalid input). `x` is 0, or the result is too large for the type (no value).
+
+**Method:** The logarithmic series for `x <= 25`, the Hankel series for large `x`, and the forward recurrence for the order.
+
+**More detail:** Near a zero of Y only the absolute error is small. For example `bessel_yn(2, 1.0_f64)` is -1.650682606816254.
+
+**How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
+
+### bessel_y0
+
+**In plain words:** Gives the Bessel function of the second kind Y of integer order `n`. It is the second solution of the Bessel equation, and it grows at 0. This is the fixed order 0 form of [bessel_yn](#bessel_yn) (no `n` argument).
+
+**Inputs:**
+- `x`: a real number, no unit. See [bessel_yn](#bessel_yn) for the limits.
+
+**Result:** The value of Y.
+
+**It fails when:** `x` is negative or not finite, or `|n|` is above 100000 (invalid input). `x` is 0, or the result is too large for the type (no value).
+
+**Method:** The logarithmic series for `x <= 25`, the Hankel series for large `x`, and the forward recurrence for the order.
+
+**More detail:** Near a zero of Y only the absolute error is small. For example `bessel_y0(1.0_f64)` is 0.08825696421567696.
+
+**How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
+
+### bessel_y1
+
+**In plain words:** Gives the Bessel function of the second kind Y of integer order `n`. It is the second solution of the Bessel equation, and it grows at 0. This is the fixed order 1 form of [bessel_yn](#bessel_yn) (no `n` argument).
+
+**Inputs:**
+- `x`: a real number, no unit. See [bessel_yn](#bessel_yn) for the limits.
+
+**Result:** The value of Y.
+
+**It fails when:** `x` is negative or not finite, or `|n|` is above 100000 (invalid input). `x` is 0, or the result is too large for the type (no value).
+
+**Method:** The logarithmic series for `x <= 25`, the Hankel series for large `x`, and the forward recurrence for the order.
+
+**More detail:** Near a zero of Y only the absolute error is small. For example `bessel_y1(1.0_f64)` is -0.7812128213002887.
+
+**How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
+
+### bessel_in
+
+**In plain words:** Gives the modified Bessel function I of integer order `n`. Use it for heat flow and diffusion in a cylinder.
+
+**Inputs:**
+- `n`: the order, a whole number.
+- `x`: a real number, no unit, finite.
+
+**Result:** The value of I. `I(n, -x) = (-1)^n I(n, x)` and `I(-n, x) = I(n, x)`.
+
+**It fails when:** `x` is not finite or `|n|` is above 100000 (invalid input). The result is larger than the biggest number of the type, for `x` above about 713 (no value). Use the scaled form there.
+
+**Method:** A power series for `|x| <= 25`, the asymptotic series for large `x`, and the backward recurrence for large orders.
+
+**More detail:** The relative error is small everywhere (all terms have the same sign). For example `bessel_in(2, 1.0_f64)` is 0.1357476697670383.
+
+**How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
+
+### bessel_i0
+
+**In plain words:** Gives the modified Bessel function I of integer order `n`. Use it for heat flow and diffusion in a cylinder. This is the fixed order 0 form of [bessel_in](#bessel_in) (no `n` argument).
+
+**Inputs:**
+- `x`: a real number, no unit. See [bessel_in](#bessel_in) for the limits.
+
+**Result:** The value of I. `I(n, -x) = (-1)^n I(n, x)` and `I(-n, x) = I(n, x)`.
+
+**It fails when:** `x` is not finite or `|n|` is above 100000 (invalid input). The result is larger than the biggest number of the type, for `x` above about 713 (no value). Use the scaled form there.
+
+**Method:** A power series for `|x| <= 25`, the asymptotic series for large `x`, and the backward recurrence for large orders.
+
+**More detail:** The relative error is small everywhere (all terms have the same sign). For example `bessel_i0(1.0_f64)` is 1.2660658777520084.
+
+**How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
+
+### bessel_i1
+
+**In plain words:** Gives the modified Bessel function I of integer order `n`. Use it for heat flow and diffusion in a cylinder. This is the fixed order 1 form of [bessel_in](#bessel_in) (no `n` argument).
+
+**Inputs:**
+- `x`: a real number, no unit. See [bessel_in](#bessel_in) for the limits.
+
+**Result:** The value of I. `I(n, -x) = (-1)^n I(n, x)` and `I(-n, x) = I(n, x)`.
+
+**It fails when:** `x` is not finite or `|n|` is above 100000 (invalid input). The result is larger than the biggest number of the type, for `x` above about 713 (no value). Use the scaled form there.
+
+**Method:** A power series for `|x| <= 25`, the asymptotic series for large `x`, and the backward recurrence for large orders.
+
+**More detail:** The relative error is small everywhere (all terms have the same sign). For example `bessel_i1(1.0_f64)` is 0.565159103992485.
+
+**How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
+
+### bessel_ine
+
+**In plain words:** Gives `exp(-|x|)` times [bessel_in](#bessel_in). It never overflows, so use it for large `x`.
+
+**Inputs:**
+- `n`: the order, a whole number.
+- `x`: a real number, no unit, finite.
+
+**Result:** The scaled value of I.
+
+**It fails when:** `x` is not finite or `|n|` is above 100000 (invalid input).
+
+**Method:** The same methods as [bessel_in](#bessel_in), without the final factor.
+
+**More detail:** The relative error is small everywhere. For example `bessel_ine(0, 1000.0_f64)` is 0.01261724045589126.
+
+**How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
+
+### bessel_i0e
+
+**In plain words:** Gives `exp(-|x|)` times [bessel_in](#bessel_in). It never overflows, so use it for large `x`. This is the fixed order 0 form of [bessel_ine](#bessel_ine) (no `n` argument).
+
+**Inputs:**
+- `x`: a real number, no unit. See [bessel_ine](#bessel_ine) for the limits.
+
+**Result:** The scaled value of I.
+
+**It fails when:** `x` is not finite or `|n|` is above 100000 (invalid input).
+
+**Method:** The same methods as [bessel_in](#bessel_in), without the final factor.
+
+**More detail:** The relative error is small everywhere. For example `bessel_i0e(1.0_f64)` is 0.4657596075936404.
+
+**How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
+
+### bessel_i1e
+
+**In plain words:** Gives `exp(-|x|)` times [bessel_in](#bessel_in). It never overflows, so use it for large `x`. This is the fixed order 1 form of [bessel_ine](#bessel_ine) (no `n` argument).
+
+**Inputs:**
+- `x`: a real number, no unit. See [bessel_ine](#bessel_ine) for the limits.
+
+**Result:** The scaled value of I.
+
+**It fails when:** `x` is not finite or `|n|` is above 100000 (invalid input).
+
+**Method:** The same methods as [bessel_in](#bessel_in), without the final factor.
+
+**More detail:** The relative error is small everywhere. For example `bessel_i1e(1.0_f64)` is 0.20791041534970845.
+
+**How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
+
+### bessel_kn
+
+**In plain words:** Gives the modified Bessel function K of integer order `n`. It falls fast; use it for the field near a wire and for screened potentials.
+
+**Inputs:**
+- `n`: the order, a whole number.
+- `x`: a real number, no unit, greater than 0.
+
+**Result:** The value of K. `K(-n, x) = K(n, x)`. It is 0 when it falls below the smallest number of the type.
+
+**It fails when:** `x` is negative or not finite, or `|n|` is above 100000 (invalid input). `x` is 0, or the result is too large for the type (no value).
+
+**Method:** The trapezoid rule on the integral of exp(-x cosh t) cosh(n t) for the orders 0 and 1, then the forward recurrence.
+
+**More detail:** The relative error is small everywhere. For example `bessel_kn(2, 1.0_f64)` is 1.624838898635177.
+
+**How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
+
+### bessel_k0
+
+**In plain words:** Gives the modified Bessel function K of integer order `n`. It falls fast; use it for the field near a wire and for screened potentials. This is the fixed order 0 form of [bessel_kn](#bessel_kn) (no `n` argument).
+
+**Inputs:**
+- `x`: a real number, no unit. See [bessel_kn](#bessel_kn) for the limits.
+
+**Result:** The value of K. `K(-n, x) = K(n, x)`. It is 0 when it falls below the smallest number of the type.
+
+**It fails when:** `x` is negative or not finite, or `|n|` is above 100000 (invalid input). `x` is 0, or the result is too large for the type (no value).
+
+**Method:** The trapezoid rule on the integral of exp(-x cosh t) cosh(n t) for the orders 0 and 1, then the forward recurrence.
+
+**More detail:** The relative error is small everywhere. For example `bessel_k0(1.0_f64)` is 0.4210244382407083.
+
+**How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
+
+### bessel_k1
+
+**In plain words:** Gives the modified Bessel function K of integer order `n`. It falls fast; use it for the field near a wire and for screened potentials. This is the fixed order 1 form of [bessel_kn](#bessel_kn) (no `n` argument).
+
+**Inputs:**
+- `x`: a real number, no unit. See [bessel_kn](#bessel_kn) for the limits.
+
+**Result:** The value of K. `K(-n, x) = K(n, x)`. It is 0 when it falls below the smallest number of the type.
+
+**It fails when:** `x` is negative or not finite, or `|n|` is above 100000 (invalid input). `x` is 0, or the result is too large for the type (no value).
+
+**Method:** The trapezoid rule on the integral of exp(-x cosh t) cosh(n t) for the orders 0 and 1, then the forward recurrence.
+
+**More detail:** The relative error is small everywhere. For example `bessel_k1(1.0_f64)` is 0.6019072301972346.
+
+**How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
+
+### bessel_kne
+
+**In plain words:** Gives `exp(x)` times [bessel_kn](#bessel_kn). It does not fall to 0 for large `x`.
+
+**Inputs:**
+- `n`: the order, a whole number.
+- `x`: a real number, no unit, greater than 0.
+
+**Result:** The scaled value of K.
+
+**It fails when:** As [bessel_kn](#bessel_kn), but it does not fall to 0.
+
+**Method:** The same methods as [bessel_kn](#bessel_kn), without the final factor.
+
+**More detail:** The relative error is small everywhere. For example `bessel_kne(0, 1000.0_f64)` is 0.03962832160075422.
+
+**How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
+
+### bessel_k0e
+
+**In plain words:** Gives `exp(x)` times [bessel_kn](#bessel_kn). It does not fall to 0 for large `x`. This is the fixed order 0 form of [bessel_kne](#bessel_kne) (no `n` argument).
+
+**Inputs:**
+- `x`: a real number, no unit. See [bessel_kne](#bessel_kne) for the limits.
+
+**Result:** The scaled value of K.
+
+**It fails when:** As [bessel_kn](#bessel_kn), but it does not fall to 0.
+
+**Method:** The same methods as [bessel_kn](#bessel_kn), without the final factor.
+
+**More detail:** The relative error is small everywhere. For example `bessel_k0e(1.0_f64)` is 1.1444630798068948.
+
+**How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
+
+### bessel_k1e
+
+**In plain words:** Gives `exp(x)` times [bessel_kn](#bessel_kn). It does not fall to 0 for large `x`. This is the fixed order 1 form of [bessel_kne](#bessel_kne) (no `n` argument).
+
+**Inputs:**
+- `x`: a real number, no unit. See [bessel_kne](#bessel_kne) for the limits.
+
+**Result:** The scaled value of K.
+
+**It fails when:** As [bessel_kn](#bessel_kn), but it does not fall to 0.
+
+**Method:** The same methods as [bessel_kn](#bessel_kn), without the final factor.
+
+**More detail:** The relative error is small everywhere. For example `bessel_k1e(1.0_f64)` is 1.636153486263258.
+
+**How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
+
+### spherical_bessel_j
+
+**In plain words:** Gives the spherical Bessel function j of integer order `n`. Use it for waves in three dimensions and for scattering.
+
+**Inputs:**
+- `n`: the order, a whole number from 0 to 100000.
+- `x`: a real number, no unit, finite.
+
+**Result:** The value of j. `j(n, -x) = (-1)^n j(n, x)`.
+
+**It fails when:** `x` is not finite or `n` is above 100000 (invalid input).
+
+**Method:** Closed forms with sine and cosine for the orders 0 and 1, a power series for `|x| <= 2`, then a recurrence in the stable direction.
+
+**More detail:** Near a zero only the absolute error is small. For example `spherical_bessel_j(2, 1.0_f64)` is 0.06203505201137384.
+
+**How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
+
+### spherical_bessel_y
+
+**In plain words:** Gives the spherical Bessel function y of integer order `n`; the second solution, which grows at 0.
+
+**Inputs:**
+- `n`: the order, a whole number from 0 to 100000.
+- `x`: a real number, no unit, greater than 0.
+
+**Result:** The value of y.
+
+**It fails when:** `x` is negative or not finite, or `n` is above 100000 (invalid input). `x` is 0 or the result is too large (no value).
+
+**Method:** Closed forms for the orders 0 and 1, then the forward recurrence.
+
+**More detail:** Near a zero only the absolute error is small. For example `spherical_bessel_y(2, 1.0_f64)` is -3.605017566159969.
+
+**How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
+
+### bessel_j_fill
+
+**In plain words:** Fills a caller-owned slice `out` with J of every order from 0 to `out.len() - 1` in one call, at the same `x`. It is faster than one call per order.
+
+**Inputs:**
+- `x`: a real number, no unit (for the K forms it must be greater than 0).
+- `out`: a slice of the float type; the length is the number of orders (0 to 100001). The function allocates nothing.
+
+**Result:** `out[k]` holds the value of order `k`, the same as [bessel_jn](#bessel_jn) with `n = k`. The recurrence runs in the stable direction (stable direction: backward for large orders).
+
+**It fails when:** `x` is not valid or `out` is longer than 100001 (invalid input); a value is too large for the type (no value).
+
+**Method:** Series or asymptotic series for the start values, then the recurrence.
+
+**More detail:** An empty slice is allowed. For example `bessel_j_fill(1.0, &mut out)?; // out[3] is J(3, 1.0)=0.0195633539826684` with `out` of length 4 sets `out[0]` to `out[3]`.
+
+**How it fits:** Same values as [bessel_jn](#bessel_jn).
+
+### bessel_y_fill
+
+**In plain words:** Fills a caller-owned slice `out` with Y of every order from 0 to `out.len() - 1` in one call, at the same `x`. It is faster than one call per order.
+
+**Inputs:**
+- `x`: a real number, no unit (for the K forms it must be greater than 0).
+- `out`: a slice of the float type; the length is the number of orders (0 to 100001). The function allocates nothing.
+
+**Result:** `out[k]` holds the value of order `k`, the same as [bessel_yn](#bessel_yn) with `n = k`. The recurrence runs in the stable direction (forward).
+
+**It fails when:** `x` is not valid or `out` is longer than 100001 (invalid input); a value is too large for the type (no value).
+
+**Method:** Series or asymptotic series for the start values, then the recurrence.
+
+**More detail:** An empty slice is allowed. For example `bessel_y_fill(1.0, &mut out)?;` with `out` of length 4 sets `out[0]` to `out[3]`.
+
+**How it fits:** Same values as [bessel_yn](#bessel_yn).
+
+### bessel_i_fill
+
+**In plain words:** Fills a caller-owned slice `out` with I of every order from 0 to `out.len() - 1` in one call, at the same `x`. It is faster than one call per order.
+
+**Inputs:**
+- `x`: a real number, no unit (for the K forms it must be greater than 0).
+- `out`: a slice of the float type; the length is the number of orders (0 to 100001). The function allocates nothing.
+
+**Result:** `out[k]` holds the value of order `k`, the same as [bessel_in](#bessel_in) with `n = k`. The recurrence runs in the stable direction (backward).
+
+**It fails when:** `x` is not valid or `out` is longer than 100001 (invalid input); a value is too large for the type (no value).
+
+**Method:** Series or asymptotic series for the start values, then the recurrence.
+
+**More detail:** An empty slice is allowed. For example `bessel_i_fill(1.0, &mut out)?;` with `out` of length 4 sets `out[0]` to `out[3]`.
+
+**How it fits:** Same values as [bessel_in](#bessel_in).
+
+### bessel_ie_fill
+
+**In plain words:** Fills a caller-owned slice `out` with the scaled I of every order from 0 to `out.len() - 1` in one call, at the same `x`. It is faster than one call per order.
+
+**Inputs:**
+- `x`: a real number, no unit (for the K forms it must be greater than 0).
+- `out`: a slice of the float type; the length is the number of orders (0 to 100001). The function allocates nothing.
+
+**Result:** `out[k]` holds the value of order `k`, the same as [bessel_ine](#bessel_ine) with `n = k`. The recurrence runs in the stable direction (backward).
+
+**It fails when:** `x` is not valid or `out` is longer than 100001 (invalid input); a value is too large for the type (no value).
+
+**Method:** Series or asymptotic series for the start values, then the recurrence.
+
+**More detail:** An empty slice is allowed. For example `bessel_ie_fill(1000.0, &mut out)?;` with `out` of length 4 sets `out[0]` to `out[3]`.
+
+**How it fits:** Same values as [bessel_ine](#bessel_ine).
+
+### bessel_k_fill
+
+**In plain words:** Fills a caller-owned slice `out` with K of every order from 0 to `out.len() - 1` in one call, at the same `x`. It is faster than one call per order.
+
+**Inputs:**
+- `x`: a real number, no unit (for the K forms it must be greater than 0).
+- `out`: a slice of the float type; the length is the number of orders (0 to 100001). The function allocates nothing.
+
+**Result:** `out[k]` holds the value of order `k`, the same as [bessel_kn](#bessel_kn) with `n = k`. The recurrence runs in the stable direction (forward).
+
+**It fails when:** `x` is not valid or `out` is longer than 100001 (invalid input); a value is too large for the type (no value).
+
+**Method:** Series or asymptotic series for the start values, then the recurrence.
+
+**More detail:** An empty slice is allowed. For example `bessel_k_fill(1.0, &mut out)?;` with `out` of length 4 sets `out[0]` to `out[3]`.
+
+**How it fits:** Same values as [bessel_kn](#bessel_kn).
+
+### bessel_ke_fill
+
+**In plain words:** Fills a caller-owned slice `out` with the scaled K of every order from 0 to `out.len() - 1` in one call, at the same `x`. It is faster than one call per order.
+
+**Inputs:**
+- `x`: a real number, no unit (for the K forms it must be greater than 0).
+- `out`: a slice of the float type; the length is the number of orders (0 to 100001). The function allocates nothing.
+
+**Result:** `out[k]` holds the value of order `k`, the same as [bessel_kne](#bessel_kne) with `n = k`. The recurrence runs in the stable direction (forward).
+
+**It fails when:** `x` is not valid or `out` is longer than 100001 (invalid input); a value is too large for the type (no value).
+
+**Method:** Series or asymptotic series for the start values, then the recurrence.
+
+**More detail:** An empty slice is allowed. For example `bessel_ke_fill(1000.0, &mut out)?;` with `out` of length 4 sets `out[0]` to `out[3]`.
+
+**How it fits:** Same values as [bessel_kne](#bessel_kne).
+
+
+## Airy functions
+These functions solve `y'' = x y`. They describe a wave near a turning point: light near a rainbow, a quantum particle in a linear field. `Ai` falls for positive `x` and `Bi` grows; both oscillate for negative `x`. Each function has a scaled form for `x >= 0` that does not underflow or overflow, and a function that gives the first zeros.
+### airy_ai
+
+**In plain words:** Gives the Airy function `Ai(x)`, the solution that goes to 0 for large positive `x`.
+
+**Inputs:**
+- `x`: a real number, no unit, finite.
+
+**Result:** The value `Ai(x)`. It underflows to 0 above about `x = 105`; use [airy_aie](#airy_aie) there.
+
+**It fails when:** `x` is not finite (invalid input).
+
+**Method:** A power series in double-double for `|x| <= 9`, then asymptotic series in `2/3 |x|^(3/2)`.
+
+**More detail:** For `x < 0` only the absolute error is small near a zero. For example `airy_ai(1.0_f64)` is 0.13529241631288141.
+
+**How it fits:** Part of the Airy family; [airy](#airy) gives all four values in one call.
+
+### airy_aip
+
+**In plain words:** Gives the derivative `Ai'(x)` of the Airy function `Ai`.
+
+**Inputs:**
+- `x`: a real number, no unit, finite.
+
+**Result:** The value `Ai'(x)`.
+
+**It fails when:** `x` is not finite (invalid input).
+
+**Method:** A power series in double-double for `|x| <= 9`, then asymptotic series in `2/3 |x|^(3/2)`.
+
+**More detail:** For example `airy_aip(1.0_f64)` is -0.1591474412967932.
+
+**How it fits:** Part of the Airy family; [airy](#airy) gives all four values in one call.
+
+### airy_bi
+
+**In plain words:** Gives the Airy function `Bi(x)`, the solution that grows for large positive `x`.
+
+**Inputs:**
+- `x`: a real number, no unit, finite.
+
+**Result:** The value `Bi(x)`.
+
+**It fails when:** `x` is not finite (invalid input), or `Bi` does not fit in the type (above about `x = 104` for `f64`; no value).
+
+**Method:** A power series in double-double for `|x| <= 9`, then asymptotic series in `2/3 |x|^(3/2)`.
+
+**More detail:** For example `airy_bi(1.0_f64)` is 1.2074235949528713.
+
+**How it fits:** Part of the Airy family; [airy](#airy) gives all four values in one call.
+
+### airy_bip
+
+**In plain words:** Gives the derivative `Bi'(x)` of the Airy function `Bi`.
+
+**Inputs:**
+- `x`: a real number, no unit, finite.
+
+**Result:** The value `Bi'(x)`.
+
+**It fails when:** `x` is not finite (invalid input), or the result does not fit in the type (no value).
+
+**Method:** A power series in double-double for `|x| <= 9`, then asymptotic series in `2/3 |x|^(3/2)`.
+
+**More detail:** For example `airy_bip(1.0_f64)` is 0.9324359333927756.
+
+**How it fits:** Part of the Airy family; [airy](#airy) gives all four values in one call.
+
+### airy_aie
+
+**In plain words:** Gives `exp(2/3 x^(3/2)) Ai(x)`, the scaled `Ai`, so that it does not underflow.
+
+**Inputs:**
+- `x`: a real number, no unit, 0 or greater, finite.
+
+**Result:** The scaled value; it is near `1 / (2 sqrt(pi) x^(1/4))` for large `x`.
+
+**It fails when:** `x` is negative or not finite (invalid input).
+
+**Method:** A power series in double-double for `|x| <= 9`, then asymptotic series in `2/3 |x|^(3/2)`.
+
+**More detail:** For example `airy_aie(2.0_f64)` is 0.2301649186525116.
+
+**How it fits:** Part of the Airy family; [airy](#airy) gives all four values in one call.
+
+### airy_aipe
+
+**In plain words:** Gives `exp(2/3 x^(3/2)) Ai'(x)`, the scaled derivative of `Ai`.
+
+**Inputs:**
+- `x`: a real number, no unit, 0 or greater, finite.
+
+**Result:** The scaled value.
+
+**It fails when:** `x` is negative or not finite (invalid input).
+
+**Method:** A power series in double-double for `|x| <= 9`, then asymptotic series in `2/3 |x|^(3/2)`.
+
+**More detail:** For example `airy_aipe(0.0_f64)` is -0.2588194037928068.
+
+**How it fits:** Part of the Airy family; [airy](#airy) gives all four values in one call.
+
+### airy_bie
+
+**In plain words:** Gives `exp(-2/3 x^(3/2)) Bi(x)`, the scaled `Bi`, so that it does not overflow.
+
+**Inputs:**
+- `x`: a real number, no unit, 0 or greater, finite.
+
+**Result:** The scaled value; it is near `1 / (sqrt(pi) x^(1/4))` for large `x`.
+
+**It fails when:** `x` is negative or not finite (invalid input).
+
+**Method:** A power series in double-double for `|x| <= 9`, then asymptotic series in `2/3 |x|^(3/2)`.
+
+**More detail:** For example `airy_bie(2.0_f64)` is 0.5004372543040949.
+
+**How it fits:** Part of the Airy family; [airy](#airy) gives all four values in one call.
+
+### airy_bipe
+
+**In plain words:** Gives `exp(-2/3 x^(3/2)) Bi'(x)`, the scaled derivative of `Bi`.
+
+**Inputs:**
+- `x`: a real number, no unit, 0 or greater, finite.
+
+**Result:** The scaled value.
+
+**It fails when:** `x` is negative or not finite (invalid input).
+
+**Method:** A power series in double-double for `|x| <= 9`, then asymptotic series in `2/3 |x|^(3/2)`.
+
+**More detail:** For example `airy_bipe(0.0_f64)` is 0.4482883573538264.
+
+**How it fits:** Part of the Airy family; [airy](#airy) gives all four values in one call.
+
+### airy
+
+**In plain words:** Gives `Ai(x)`, `Ai'(x)`, `Bi(x)` and `Bi'(x)` in one call.
+
+**Inputs:**
+- `x`: a real number, no unit, finite.
+
+**Result:** A tuple `(Ai, Ai', Bi, Bi')`.
+
+**It fails when:** `x` is not finite (invalid input), or `Bi` or `Bi'` does not fit in the type (no value).
+
+**Method:** A power series in double-double for `|x| <= 9`, then asymptotic series in `2/3 |x|^(3/2)`.
+
+**More detail:** One call costs about the same as one single function. The values satisfy `Ai Bi' - Ai' Bi = 1/pi`. For example `airy(1.0_f64)` gives `(0.13529241631288141, -0.1591474412967932, 1.2074235949528713, 0.9324359333927756)`.
+
+**How it fits:** Part of the Airy family; [airy_scaled](#airy_scaled) gives the scaled values.
+
+### airy_scaled
+
+**In plain words:** Gives the four scaled values `(exp(z) Ai, exp(z) Ai', exp(-z) Bi, exp(-z) Bi')`, `z = 2/3 x^(3/2)`, in one call.
+
+**Inputs:**
+- `x`: a real number, no unit, 0 or greater, finite.
+
+**Result:** A tuple of the four scaled values.
+
+**It fails when:** `x` is negative or not finite (invalid input).
+
+**Method:** A power series in double-double for `|x| <= 9`, then asymptotic series in `2/3 |x|^(3/2)`.
+
+**More detail:** For example `airy_scaled(2.0_f64)` starts with 0.2301649186525116.
+
+**How it fits:** Part of the Airy family; [airy](#airy) gives the unscaled values.
+
+### airy_ai_zeros
+
+**In plain words:** Fills a slice with the first zeros of `Ai`, from the nearest to 0 downward. All are negative.
+
+**Inputs:**
+- `out`: a slice that you give; its length is the number of zeros, at most 100000.
+
+**Result:** The slice holds the zeros in order.
+
+**It fails when:** `out` is longer than 100000 (invalid input), or a refinement does not converge.
+
+**Method:** A first guess from the leading term of the oscillating series, then Newton's method.
+
+**More detail:** For example the first zero of `Ai` is -2.338107410459767. The zeros agree with mpmath to about 8 eps relative.
+
+**How it fits:** Part of the Airy family; [airy](#airy) gives the function values.
+
+### airy_aip_zeros
+
+**In plain words:** Fills a slice with the first zeros of `Ai'`, from the nearest to 0 downward. All are negative.
+
+**Inputs:**
+- `out`: a slice that you give; its length is the number of zeros, at most 100000.
+
+**Result:** The slice holds the zeros in order.
+
+**It fails when:** `out` is longer than 100000 (invalid input), or a refinement does not converge.
+
+**Method:** A first guess from the leading term of the oscillating series, then Newton's method.
+
+**More detail:** For example the first zero of `Ai'` is -1.018792971647471. The zeros agree with mpmath to about 8 eps relative.
+
+**How it fits:** Part of the Airy family; [airy](#airy) gives the function values.
+
+### airy_bi_zeros
+
+**In plain words:** Fills a slice with the first zeros of `Bi`, from the nearest to 0 downward. All are negative.
+
+**Inputs:**
+- `out`: a slice that you give; its length is the number of zeros, at most 100000.
+
+**Result:** The slice holds the zeros in order.
+
+**It fails when:** `out` is longer than 100000 (invalid input), or a refinement does not converge.
+
+**Method:** A first guess from the leading term of the oscillating series, then Newton's method.
+
+**More detail:** For example the first zero of `Bi` is -1.173713222709128. The zeros agree with mpmath to about 8 eps relative.
+
+**How it fits:** Part of the Airy family; [airy](#airy) gives the function values.
+
+### airy_bip_zeros
+
+**In plain words:** Fills a slice with the first zeros of `Bi'`, from the nearest to 0 downward. All are negative.
+
+**Inputs:**
+- `out`: a slice that you give; its length is the number of zeros, at most 100000.
+
+**Result:** The slice holds the zeros in order.
+
+**It fails when:** `out` is longer than 100000 (invalid input), or a refinement does not converge.
+
+**Method:** A first guess from the leading term of the oscillating series, then Newton's method.
+
+**More detail:** For example the first zero of `Bi'` is -2.294439682614123. The zeros agree with mpmath to about 8 eps relative.
+
+**How it fits:** Part of the Airy family; [airy](#airy) gives the function values.
+
+## Lambert W and Wright omega functions
+
+The Lambert W function `W(x)` is the inverse of `w exp(w)`: it solves `w exp(w) = x`. It appears where an unknown is both in an exponent and outside it (delay equations, the time of a decay with a drag term, the jump of a diode). A real `x` has two solutions between `-1/e` and 0: branch 0 (`W >= -1`) and branch -1 (`W <= -1`). The Wright omega function `omega(x) = W0(exp(x))` is the same function with an argument that can be very large. The point `x = -1/e` is the branch point where both branches meet and the slope is infinite; the `_branch` functions take the distance `p = x + 1/e` as the argument, which keeps all digits close to that point.
+
+### lambert_w0
+
+**In plain words:** Gives the Lambert W function of branch 0: the solution `w >= -1` of `w exp(w) = x`.
+
+**Inputs:**
+- `x`: a real number, no unit, finite, at least `-1/e` (about -0.3679)
+
+**Result:** The value `W0(x)`, no unit. `W0(0) = 0` and `W0(e) = 1`.
+
+**It fails when:** `x` is not finite, or `x < -1/e` (invalid input).
+
+**Method:** Halley's method on `w exp(w) = x`, or on `w + ln w = ln x` for `x > 3`; near `x = -1/e` a series in `u = 1 + W`.
+
+**More detail:** The relative error is below 3 eps in the tests. For example `lambert_w0(1.0_f64)` is 0.5671432904097838.
+
+**How it fits:** Part of the Lambert W family; [lambert_w0_branch](#lambert_w0_branch) takes the distance from `-1/e`, [lambert_w0_prime](#lambert_w0_prime) gives the slope.
+
+
+### lambert_wm1
+
+**In plain words:** Gives the Lambert W function of branch -1: the solution `w <= -1` of `w exp(w) = x`.
+
+**Inputs:**
+- `x`: a real number, no unit, finite, from `-1/e` up to but not including 0
+
+**Result:** The value `W-1(x)`, no unit. It falls from -1 at `x = -1/e` to minus infinity at `x = 0`.
+
+**It fails when:** `x` is not finite, below `-1/e` or above 0 (invalid input). `x` is 0 (no value).
+
+**Method:** Halley's method on `w + ln(-w) = ln(-x)`; near `x = -1/e` a series in `u = 1 + W`.
+
+**More detail:** For example `lambert_wm1(-0.25_f64)` is -2.15329236411035.
+
+**How it fits:** Part of the Lambert W family; [lambert_w0](#lambert_w0) is branch 0.
+
+
+### wright_omega
+
+**In plain words:** Gives the Wright omega function `omega(x) = W0(exp(x))`, with no overflow of `exp(x)`.
+
+**Inputs:**
+- `x`: a real number, no unit, finite
+
+**Result:** The positive value `omega(x)`. It solves `omega + ln omega = x`. It is 0 for `x` below about -745.
+
+**It fails when:** `x` is not finite (invalid input).
+
+**Method:** Halley's method on `w + ln w = x` for `x > 1`; else Newton's method on `w = exp(x - w)` with a double-double `x - w`.
+
+**More detail:** For example `wright_omega(1000.0_f64)` is 993.0991694723891 and `wright_omega(1.0_f64)` is 1.
+
+**How it fits:** Part of the Lambert W family; `wright_omega(ln x)` equals [lambert_w0](#lambert_w0)`(x)`.
+
+
+### lambert_w0_prime
+
+**In plain words:** Gives the slope `W0'(x) = 1 / (exp(W) (1 + W))` of branch 0.
+
+**Inputs:**
+- `x`: a real number, no unit, finite, at least `-1/e`
+
+**Result:** The slope, no unit. It is 1 at `x = 0`.
+
+**It fails when:** `x` is not finite or below `-1/e` (invalid input). `x` is `-1/e` (no value: the slope is infinite).
+
+**Method:** The same solver as [lambert_w0](#lambert_w0); near `-1/e` the slope is formed from `u = 1 + W`, not from the rounded `W`.
+
+**More detail:** For example `lambert_w0_prime(2.0_f64)` is 0.23010983749291725.
+
+**How it fits:** Part of the Lambert W family.
+
+
+### lambert_wm1_prime
+
+**In plain words:** Gives the slope `W-1'(x) = 1 / (exp(W) (1 + W))` of branch -1.
+
+**Inputs:**
+- `x`: a real number, no unit, finite, from `-1/e` up to but not including 0
+
+**Result:** The slope, no unit. It is negative.
+
+**It fails when:** `x` is not finite, below `-1/e` or above 0 (invalid input). `x` is `-1/e` or 0, or the slope is larger than the biggest number of the type (no value).
+
+**Method:** The same solver as [lambert_wm1](#lambert_wm1).
+
+**More detail:** For example `lambert_wm1_prime(-0.25_f64)` is -7.46833129610253.
+
+**How it fits:** Part of the Lambert W family.
+
+
+### wright_omega_prime
+
+**In plain words:** Gives the slope `omega'(x) = omega / (1 + omega)` of the Wright omega function.
+
+**Inputs:**
+- `x`: a real number, no unit, finite
+
+**Result:** The slope, between 0 and 1.
+
+**It fails when:** `x` is not finite (invalid input).
+
+**Method:** Computed from [wright_omega](#wright_omega).
+
+**More detail:** For example `wright_omega_prime(1.0_f64)` is 0.5.
+
+**How it fits:** Part of the Lambert W family.
+
+
+### lambert_w0_branch
+
+**In plain words:** Gives `W0(p - 1/e)` for the distance `p` from the branch point `-1/e`: all digits are kept for very small `p`.
+
+**Inputs:**
+- `p`: a real number, no unit, finite, at least 0. It is `x + 1/e`
+
+**Result:** The value `W0(p - 1/e)`. At `p = 0` it is -1.
+
+**It fails when:** `p` is not finite or negative (invalid input, named `p`).
+
+**Method:** A series in `u = 1 + W` for `p < 0.3`, else [lambert_w0](#lambert_w0).
+
+**More detail:** For `p = 1e-10`, `lambert_w0_branch(1e-10_f64)` is -0.9999766837414009. A float `x` near `-1/e` cannot say `p` this exactly.
+
+**How it fits:** Part of the Lambert W family; [lambert_w0](#lambert_w0) takes `x`.
+
+
+### lambert_wm1_branch
+
+**In plain words:** Gives `W-1(p - 1/e)` for the distance `p` from the branch point `-1/e`.
+
+**Inputs:**
+- `p`: a real number, no unit, finite, from 0 up to `1/e` (that is `x <= 0`)
+
+**Result:** The value `W-1(p - 1/e)`. At `p = 0` it is -1.
+
+**It fails when:** `p` is not finite, negative or above `1/e` (invalid input, named `p`). `p = 1/e` is the pole at `x = 0` (no value).
+
+**Method:** A series in `u = 1 + W` for `p < 0.1`, else [lambert_wm1](#lambert_wm1).
+
+**More detail:** For example `lambert_wm1_branch(1e-10_f64)` is -1.0000233166210366.
+
+**How it fits:** Part of the Lambert W family; [lambert_wm1](#lambert_wm1) takes `x`.
+
+
+### lambert_w0_prime_branch
+
+**In plain words:** Gives the slope of branch 0 at `x = p - 1/e`.
+
+**Inputs:**
+- `p`: a real number, no unit, finite, at least 0
+
+**Result:** The slope, no unit.
+
+**It fails when:** `p` is not finite or negative (invalid input). `p` is 0 (no value: the slope is infinite).
+
+**Method:** From `u = 1 + W`: `1 / (exp(W) u)`.
+
+**More detail:** For example `lambert_w0_prime_branch(1e-10_f64)` is 116580.38692101957.
+
+**How it fits:** Part of the Lambert W family.
+
+
+### lambert_wm1_prime_branch
+
+**In plain words:** Gives the slope of branch -1 at `x = p - 1/e`.
+
+**Inputs:**
+- `p`: a real number, no unit, finite, from 0 up to `1/e`
+
+**Result:** The slope, no unit. It is negative.
+
+**It fails when:** `p` is not finite, negative or above `1/e` (invalid input). `p` is 0 or `1/e`, or the slope overflows (no value).
+
+**Method:** From `u = 1 + W`: `1 / (exp(W) u)`.
+
+**More detail:** For example `lambert_wm1_prime_branch(1e-10_f64)` is -116584.01129679178.
+
+**How it fits:** Part of the Lambert W family.
+
+
+### lambert_w0_u
+
+**In plain words:** Gives `W0(x)` for a measured `x` (a value and a standard deviation) with the standard deviation of the result.
+
+**Inputs:**
+- `x`: a measured real number (value and standard deviation), the value at least `-1/e`
+
+**Result:** The same value as [lambert_w0](#lambert_w0) and the standard deviation `|W0'(x)| * std_dev`.
+
+**It fails when:** The plain errors of `lambert_w0`. The slope is infinite at `-1/e` (unavailable).
+
+**Method:** First-order propagation with the exact slope.
+
+**More detail:** For example the value 1.0 with standard deviation 0.01 gives a standard deviation of 0.00361896...
+
+**How it fits:** Part of the Lambert W family; the first-order rule is the one of the other `_u` functions.
+
+
+### lambert_wm1_u
+
+**In plain words:** Gives `W-1(x)` for a measured `x` with the standard deviation of the result.
+
+**Inputs:**
+- `x`: a measured real number, the value in `[-1/e, 0)`
+
+**Result:** The same value as [lambert_wm1](#lambert_wm1) and the standard deviation `|W-1'(x)| * std_dev`.
+
+**It fails when:** The plain errors of `lambert_wm1`. The slope is infinite at `-1/e` (unavailable).
+
+**Method:** First-order propagation with the exact slope.
+
+**More detail:** For example the value -0.25 with standard deviation 0.001 gives a standard deviation of about 0.00747.
+
+**How it fits:** Part of the Lambert W family.
+
+
+### wright_omega_u
+
+**In plain words:** Gives `omega(x)` for a measured `x` with the standard deviation of the result.
+
+**Inputs:**
+- `x`: a measured real number, finite
+
+**Result:** The same value as [wright_omega](#wright_omega) and the standard deviation `omega / (1 + omega) * std_dev`.
+
+**It fails when:** The plain errors of `wright_omega`.
+
+**Method:** First-order propagation with the exact slope.
+
+**More detail:** For example the value 1.0 with standard deviation 0.01 gives a standard deviation of 0.005.
+
+**How it fits:** Part of the Lambert W family.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

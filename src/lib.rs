@@ -58,13 +58,17 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 #![forbid(unsafe_code)]
 
+mod airy_consts;
 mod cf;
 mod error;
 mod float;
+mod lambert_w_consts;
 mod generated {
     pub(crate) mod consts;
 }
 
+pub mod airy;
+pub mod bessel;
 pub mod beta;
 pub mod beta_inc_inv;
 pub mod erf;
@@ -75,6 +79,7 @@ pub mod gamma_inv;
 pub mod gamma_ratio;
 pub mod incomplete_beta;
 pub mod incomplete_gamma;
+pub mod lambert_w;
 pub mod polygamma;
 pub mod struve;
 pub mod uncertain;

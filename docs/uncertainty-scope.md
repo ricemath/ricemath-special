@@ -152,6 +152,59 @@ finite; errors and representability limits are boundaries, not numeric jumps.
 | `struve::struve_l0_propagate` | In scope | finite x; abs(x)>720 rejected; finite result required before that limit | x=0 parity; abs(x)=720 hard limit; type rounding overflow sooner |
 | `struve::struve_l1_u` | In scope | finite x; abs(x)>720 rejected; finite result required before that limit | x=0 parity; abs(x)=720 hard limit; type rounding overflow sooner |
 | `struve::struve_l1_propagate` | In scope | finite x; abs(x)>720 rejected; finite result required before that limit | x=0 parity; abs(x)=720 hard limit; type rounding overflow sooner |
+| `bessel::bessel_jn` | Out of scope: the first-order `_u` form is a later row; the derivative follows from the recurrence | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
+| `bessel::bessel_j0` | Out of scope: the first-order `_u` form is a later row; the derivative follows from the recurrence | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
+| `bessel::bessel_j1` | Out of scope: the first-order `_u` form is a later row; the derivative follows from the recurrence | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
+| `bessel::bessel_yn` | Out of scope: the first-order `_u` form is a later row; the derivative follows from the recurrence | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
+| `bessel::bessel_y0` | Out of scope: the first-order `_u` form is a later row; the derivative follows from the recurrence | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
+| `bessel::bessel_y1` | Out of scope: the first-order `_u` form is a later row; the derivative follows from the recurrence | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
+| `bessel::bessel_in` | Out of scope: the first-order `_u` form is a later row; the derivative follows from the recurrence | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
+| `bessel::bessel_ine` | Out of scope: the first-order `_u` form is a later row; the derivative follows from the recurrence | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
+| `bessel::bessel_i0` | Out of scope: the first-order `_u` form is a later row; the derivative follows from the recurrence | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
+| `bessel::bessel_i1` | Out of scope: the first-order `_u` form is a later row; the derivative follows from the recurrence | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
+| `bessel::bessel_i0e` | Out of scope: the first-order `_u` form is a later row; the derivative follows from the recurrence | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
+| `bessel::bessel_i1e` | Out of scope: the first-order `_u` form is a later row; the derivative follows from the recurrence | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
+| `bessel::bessel_kn` | Out of scope: the first-order `_u` form is a later row; the derivative follows from the recurrence | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
+| `bessel::bessel_kne` | Out of scope: the first-order `_u` form is a later row; the derivative follows from the recurrence | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
+| `bessel::bessel_k0` | Out of scope: the first-order `_u` form is a later row; the derivative follows from the recurrence | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
+| `bessel::bessel_k1` | Out of scope: the first-order `_u` form is a later row; the derivative follows from the recurrence | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
+| `bessel::bessel_k0e` | Out of scope: the first-order `_u` form is a later row; the derivative follows from the recurrence | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
+| `bessel::bessel_k1e` | Out of scope: the first-order `_u` form is a later row; the derivative follows from the recurrence | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
+| `bessel::spherical_bessel_j` | Out of scope: the first-order `_u` form is a later row; the derivative follows from the recurrence | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
+| `bessel::spherical_bessel_y` | Out of scope: the first-order `_u` form is a later row; the derivative follows from the recurrence | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
+| `bessel::bessel_j_fill` | Out of scope: fills a slice of orders; no single output | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
+| `bessel::bessel_y_fill` | Out of scope: fills a slice of orders; no single output | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
+| `bessel::bessel_i_fill` | Out of scope: fills a slice of orders; no single output | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
+| `bessel::bessel_ie_fill` | Out of scope: fills a slice of orders; no single output | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
+| `bessel::bessel_k_fill` | Out of scope: fills a slice of orders; no single output | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
+| `bessel::bessel_ke_fill` | Out of scope: fills a slice of orders; no single output | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
+| `airy::airy_ai` | Out of scope: the first-order `_u` form is a later row; Ai'' = x Ai gives the rule | finite x | x=0; x=+-9 method switch; near zeros only absolute error |
+| `airy::airy_aip` | Out of scope: the first-order `_u` form is a later row; Ai'' = x Ai gives the rule | finite x | x=0; x=+-9 method switch; near zeros only absolute error |
+| `airy::airy_bi` | Out of scope: the first-order `_u` form is a later row; Bi'' = x Bi gives the rule | finite x; result must fit the type | x=0; x=+-9 method switch; near zeros only absolute error |
+| `airy::airy_bip` | Out of scope: the first-order `_u` form is a later row; Bi'' = x Bi gives the rule | finite x; result must fit the type | x=0; x=+-9 method switch; near zeros only absolute error |
+| `airy::airy_aie` | Out of scope: the first-order `_u` form is a later row | finite x >= 0 | x=0; x=9 method switch |
+| `airy::airy_aipe` | Out of scope: the first-order `_u` form is a later row | finite x >= 0 | x=0; x=9 method switch |
+| `airy::airy_bie` | Out of scope: the first-order `_u` form is a later row | finite x >= 0 | x=0; x=9 method switch |
+| `airy::airy_bipe` | Out of scope: the first-order `_u` form is a later row | finite x >= 0 | x=0; x=9 method switch |
+| `airy::airy` | Out of scope: returns four values; no single output | finite x; result must fit the type | x=0; x=+-9 method switch |
+| `airy::airy_scaled` | Out of scope: returns four values; no single output | finite x >= 0 | x=0; x=9 method switch |
+| `airy::airy_ai_zeros` | Out of scope: fills a slice of zeros; no single output | out length <= 100000 | first zero; large index |
+| `airy::airy_aip_zeros` | Out of scope: fills a slice of zeros; no single output | out length <= 100000 | first zero; large index |
+| `airy::airy_bi_zeros` | Out of scope: fills a slice of zeros; no single output | out length <= 100000 | first zero; large index |
+| `airy::airy_bip_zeros` | Out of scope: fills a slice of zeros; no single output | out length <= 100000 | first zero; large index |
+| `lambert_w::lambert_w0` | In scope | finite x >= -1/e | x=-1/e branch point (infinite slope); x=-0.0679 method switch to the branch-point solver; x=3 method switch |
+| `lambert_w::lambert_wm1` | In scope | finite x in [-1/e, 0) | x=-1/e branch point (infinite slope); x=-0.268 method switch; x=0 pole |
+| `lambert_w::wright_omega` | In scope | finite x; underflow to 0 below about -745 | x=1 method switch |
+| `lambert_w::lambert_w0_u` | In scope | finite x >= -1/e | as lambert_w0 |
+| `lambert_w::lambert_wm1_u` | In scope | finite x in [-1/e, 0) | as lambert_wm1 |
+| `lambert_w::wright_omega_u` | In scope | finite x | as wright_omega |
+| `lambert_w::lambert_w0_prime` | Out of scope: the slope of a slope needs the second derivative; a later row | as the function | as the function |
+| `lambert_w::lambert_wm1_prime` | Out of scope: the slope of a slope needs the second derivative; a later row | as the function | as the function |
+| `lambert_w::wright_omega_prime` | Out of scope: the slope of a slope needs the second derivative; a later row | as the function | as the function |
+| `lambert_w::lambert_w0_branch` | Out of scope: the argument p is the distance from the branch point; the slope is given by the function of x | finite p >= 0 (branch -1: p <= 1/e) | p=0 branch point |
+| `lambert_w::lambert_wm1_branch` | Out of scope: the argument p is the distance from the branch point; the slope is given by the function of x | finite p >= 0 (branch -1: p <= 1/e) | p=0 branch point |
+| `lambert_w::lambert_w0_prime_branch` | Out of scope: the argument p is the distance from the branch point; the slope is given by the function of x | finite p >= 0 (branch -1: p <= 1/e) | p=0 branch point |
+| `lambert_w::lambert_wm1_prime_branch` | Out of scope: the argument p is the distance from the branch point; the slope is given by the function of x | finite p >= 0 (branch -1: p <= 1/e) | p=0 branch point |
 | `Float::from_f64` | Out of scope: primitive trait helper | Sealed f32/f64 operation | Not a special-function API |
 | `Float::to_f64` | Out of scope: primitive trait helper | Sealed f32/f64 operation | Not a special-function API |
 | `Float::abs` | Out of scope: primitive trait helper | Sealed f32/f64 operation | Not a special-function API |

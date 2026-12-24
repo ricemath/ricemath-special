@@ -977,6 +977,1411 @@
         "type": "number",
         "dimensionality": "scalar"
       }
+    },
+    {
+      "id": "ERF_U",
+      "name": "ERF_U",
+      "description": "Computes the error function. Takes one standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_sd",
+          "description": "Standard deviation of x, in the unit of x; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ERFC_U",
+      "name": "ERFC_U",
+      "description": "Computes the complementary error function. Takes one standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_sd",
+          "description": "Standard deviation of x, in the unit of x; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ERFCX_U",
+      "name": "ERFCX_U",
+      "description": "Computes the scaled complementary error function exp(x²) erfc(x). Takes one standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number; negative inputs can overflow.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_sd",
+          "description": "Standard deviation of x, in the unit of x; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DAWSON_U",
+      "name": "DAWSON_U",
+      "description": "Computes the Dawson integral. Takes one standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_sd",
+          "description": "Standard deviation of x, in the unit of x; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ERFI_U",
+      "name": "ERFI_U",
+      "description": "Computes the imaginary error function. Takes one standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_sd",
+          "description": "Standard deviation of x, in the unit of x; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LN_ERFC_U",
+      "name": "LN_ERFC_U",
+      "description": "Computes the natural logarithm of the complementary error function. Takes one standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number; positive infinity gives no value.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_sd",
+          "description": "Standard deviation of x, in the unit of x; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NORMAL_CDF_U",
+      "name": "NORMAL_CDF_U",
+      "description": "Computes the standard normal cumulative probability. Takes one standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_sd",
+          "description": "Standard deviation of x, in the unit of x; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LN_NORMAL_CDF_U",
+      "name": "LN_NORMAL_CDF_U",
+      "description": "Computes the natural logarithm of the standard normal cumulative probability. Takes one standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_sd",
+          "description": "Standard deviation of x, in the unit of x; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ERF_INV_U",
+      "name": "ERF_INV_U",
+      "description": "Computes the inverse error function. Takes one standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Dimensionless finite probability in [-1, 1]; endpoints give no value.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_sd",
+          "description": "Standard deviation of p, in the unit of p; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ERFC_INV_U",
+      "name": "ERFC_INV_U",
+      "description": "Computes the inverse complementary error function. Takes one standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "q",
+          "description": "Dimensionless finite probability in [0, 2]; endpoints give no value.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q_sd",
+          "description": "Standard deviation of q, in the unit of q; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NORMAL_QUANTILE_U",
+      "name": "NORMAL_QUANTILE_U",
+      "description": "Computes the standard normal quantile. Takes one standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Dimensionless finite probability in [0, 1]; endpoints give no value.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_sd",
+          "description": "Standard deviation of p, in the unit of p; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NORMAL_QUANTILE_UPPER_U",
+      "name": "NORMAL_QUANTILE_UPPER_U",
+      "description": "Computes the standard normal upper-tail quantile. Takes one standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "q",
+          "description": "Dimensionless finite probability in [0, 1]; endpoints give no value.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q_sd",
+          "description": "Standard deviation of q, in the unit of q; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LN_NORMAL_QUANTILE_U",
+      "name": "LN_NORMAL_QUANTILE_U",
+      "description": "Computes the standard normal quantile from a log probability. Takes one standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "ln_p",
+          "description": "Dimensionless finite natural log probability <= 0; zero gives no value.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ln_p_sd",
+          "description": "Standard deviation of ln_p, in the unit of ln_p; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GAMMA_U",
+      "name": "GAMMA_U",
+      "description": "Computes the gamma function. Takes one standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number excluding zero and negative integers.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_sd",
+          "description": "Standard deviation of x, in the unit of x; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LN_GAMMA_U",
+      "name": "LN_GAMMA_U",
+      "description": "Computes the natural logarithm of the absolute gamma function. Takes one standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number excluding zero and negative integers.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_sd",
+          "description": "Standard deviation of x, in the unit of x; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BETA_U",
+      "name": "BETA_U",
+      "description": "Computes the beta function. Takes one standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Dimensionless finite shape > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Dimensionless finite shape > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a_sd",
+          "description": "Standard deviation of a, in the unit of a; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b_sd",
+          "description": "Standard deviation of b, in the unit of b; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LN_BETA_U",
+      "name": "LN_BETA_U",
+      "description": "Computes the natural logarithm of the beta function. Takes one standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Dimensionless finite shape > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Dimensionless finite shape > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a_sd",
+          "description": "Standard deviation of a, in the unit of a; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b_sd",
+          "description": "Standard deviation of b, in the unit of b; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GAMMA_RATIO_U",
+      "name": "GAMMA_RATIO_U",
+      "description": "Computes Gamma(a) divided by Gamma(b). Takes one standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Dimensionless finite real number > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Dimensionless finite real number > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a_sd",
+          "description": "Standard deviation of a, in the unit of a; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b_sd",
+          "description": "Standard deviation of b, in the unit of b; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "POCHHAMMER_U",
+      "name": "POCHHAMMER_U",
+      "description": "Computes the rising factorial. Takes one standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Dimensionless finite real increment >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_sd",
+          "description": "Standard deviation of x, in the unit of x; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n_sd",
+          "description": "Standard deviation of n, in the unit of n; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BINOMIAL_U",
+      "name": "BINOMIAL_U",
+      "description": "Computes the real binomial coefficient. Takes one standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Dimensionless finite real number > -1; n - k > -1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Dimensionless finite real number > -1; n - k > -1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n_sd",
+          "description": "Standard deviation of n, in the unit of n; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k_sd",
+          "description": "Standard deviation of k, in the unit of k; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LN_BINOMIAL_U",
+      "name": "LN_BINOMIAL_U",
+      "description": "Computes the natural logarithm of the real binomial coefficient. Takes one standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Dimensionless finite real number > -1; n - k > -1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Dimensionless finite real number > -1; n - k > -1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n_sd",
+          "description": "Standard deviation of n, in the unit of n; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k_sd",
+          "description": "Standard deviation of k, in the unit of k; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LN_POCHHAMMER_U",
+      "name": "LN_POCHHAMMER_U",
+      "description": "Computes the natural logarithm of the rising factorial. Takes one standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Dimensionless finite real increment >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_sd",
+          "description": "Standard deviation of x, in the unit of x; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n_sd",
+          "description": "Standard deviation of n, in the unit of n; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BETA_INC_U",
+      "name": "BETA_INC_U",
+      "description": "Computes the regularized incomplete beta cumulative probability. Takes one standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Dimensionless finite shape > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Dimensionless finite shape > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless finite coordinate in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a_sd",
+          "description": "Standard deviation of a, in the unit of a; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b_sd",
+          "description": "Standard deviation of b, in the unit of b; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_sd",
+          "description": "Standard deviation of x, in the unit of x; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BETA_INC_C_U",
+      "name": "BETA_INC_C_U",
+      "description": "Computes the regularized incomplete beta upper tail. Takes one standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Dimensionless finite shape > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Dimensionless finite shape > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless finite coordinate in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a_sd",
+          "description": "Standard deviation of a, in the unit of a; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b_sd",
+          "description": "Standard deviation of b, in the unit of b; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_sd",
+          "description": "Standard deviation of x, in the unit of x; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "STUDENT_T_CDF_U",
+      "name": "STUDENT_T_CDF_U",
+      "description": "Computes the Student t cumulative probability. Takes one standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "df",
+          "description": "Dimensionless finite degrees of freedom > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Dimensionless finite real coordinate.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "df_sd",
+          "description": "Standard deviation of df, in the unit of df; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_sd",
+          "description": "Standard deviation of t, in the unit of t; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "F_CDF_U",
+      "name": "F_CDF_U",
+      "description": "Computes the F distribution cumulative probability. Takes one standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "d1",
+          "description": "Dimensionless finite numerator degrees > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d2",
+          "description": "Dimensionless finite denominator degrees > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless finite coordinate >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d1_sd",
+          "description": "Standard deviation of d1, in the unit of d1; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d2_sd",
+          "description": "Standard deviation of d2, in the unit of d2; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_sd",
+          "description": "Standard deviation of x, in the unit of x; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "F_SF_U",
+      "name": "F_SF_U",
+      "description": "Computes the F distribution survival probability. Takes one standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "d1",
+          "description": "Dimensionless finite numerator degrees > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d2",
+          "description": "Dimensionless finite denominator degrees > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless finite coordinate >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d1_sd",
+          "description": "Standard deviation of d1, in the unit of d1; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d2_sd",
+          "description": "Standard deviation of d2, in the unit of d2; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_sd",
+          "description": "Standard deviation of x, in the unit of x; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BINOMIAL_CDF_U",
+      "name": "BINOMIAL_CDF_U",
+      "description": "Computes the binomial cumulative probability. Takes one standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "k",
+          "description": "Dimensionless finite whole threshold.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Dimensionless finite whole trial count >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Dimensionless finite probability in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k_sd",
+          "description": "Standard deviation of k, in the unit of k; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n_sd",
+          "description": "Standard deviation of n, in the unit of n; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_sd",
+          "description": "Standard deviation of p, in the unit of p; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BETA_INC_INV_U",
+      "name": "BETA_INC_INV_U",
+      "description": "Computes the inverse regularized incomplete beta. Takes one standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Dimensionless finite shape > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Dimensionless finite shape > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Dimensionless finite probability in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a_sd",
+          "description": "Standard deviation of a, in the unit of a; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b_sd",
+          "description": "Standard deviation of b, in the unit of b; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_sd",
+          "description": "Standard deviation of p, in the unit of p; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EXPINT_EN_U",
+      "name": "EXPINT_EN_U",
+      "description": "Computes the exponential integral of integer order. Takes one standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Dimensionless whole order in [0, 1000].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless finite coordinate >= 0; zero is a pole for n <= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n_sd",
+          "description": "Standard deviation of n, in the unit of n; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_sd",
+          "description": "Standard deviation of x, in the unit of x; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EXPINT_E1_U",
+      "name": "EXPINT_E1_U",
+      "description": "Computes the exponential integral of order one. Takes one standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite coordinate >= 0; zero is a pole.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_sd",
+          "description": "Standard deviation of x, in the unit of x; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GAMMA_P_U",
+      "name": "GAMMA_P_U",
+      "description": "Computes the regularized lower incomplete gamma probability. Takes one standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Dimensionless finite shape > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless finite coordinate >= 0; negative zero is invalid.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a_sd",
+          "description": "Standard deviation of a, in the unit of a; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_sd",
+          "description": "Standard deviation of x, in the unit of x; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GAMMA_Q_U",
+      "name": "GAMMA_Q_U",
+      "description": "Computes the regularized upper incomplete gamma probability. Takes one standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Dimensionless finite shape > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless finite coordinate >= 0; negative zero is invalid.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a_sd",
+          "description": "Standard deviation of a, in the unit of a; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_sd",
+          "description": "Standard deviation of x, in the unit of x; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GAMMA_P_INV_U",
+      "name": "GAMMA_P_INV_U",
+      "description": "Computes the inverse lower incomplete gamma probability. Takes one standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Dimensionless finite shape > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Dimensionless finite probability in [0, 1]; one gives no value.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a_sd",
+          "description": "Standard deviation of a, in the unit of a; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_sd",
+          "description": "Standard deviation of p, in the unit of p; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GAMMA_Q_INV_U",
+      "name": "GAMMA_Q_INV_U",
+      "description": "Computes the inverse upper incomplete gamma probability. Takes one standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Dimensionless finite shape > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q",
+          "description": "Dimensionless finite probability in [0, 1]; zero gives no value.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a_sd",
+          "description": "Standard deviation of a, in the unit of a; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q_sd",
+          "description": "Standard deviation of q, in the unit of q; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DIGAMMA_U",
+      "name": "DIGAMMA_U",
+      "description": "Computes the logarithmic derivative of gamma. Takes one standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real coordinate excluding zero and negative integers.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_sd",
+          "description": "Standard deviation of x, in the unit of x; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TRIGAMMA_U",
+      "name": "TRIGAMMA_U",
+      "description": "Computes the derivative of digamma. Takes one standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real coordinate excluding zero and negative integers.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_sd",
+          "description": "Standard deviation of x, in the unit of x; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "POLYGAMMA_U",
+      "name": "POLYGAMMA_U",
+      "description": "Computes the order n derivative of digamma. Takes one standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Dimensionless whole order in [0, 64].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless finite coordinate; x > 0 for n >= 2; no poles.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n_sd",
+          "description": "Standard deviation of n, in the unit of n; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_sd",
+          "description": "Standard deviation of x, in the unit of x; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HURWITZ_ZETA_U",
+      "name": "HURWITZ_ZETA_U",
+      "description": "Computes the Hurwitz zeta function. Takes one standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "s",
+          "description": "Dimensionless finite exponent > 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q",
+          "description": "Dimensionless finite shift > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s_sd",
+          "description": "Standard deviation of s, in the unit of s; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q_sd",
+          "description": "Standard deviation of q, in the unit of q; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ZETA_U",
+      "name": "ZETA_U",
+      "description": "Computes the Riemann zeta function. Takes one standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "s",
+          "description": "Dimensionless finite real exponent; one is a pole.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s_sd",
+          "description": "Standard deviation of s, in the unit of s; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ZETAC_U",
+      "name": "ZETAC_U",
+      "description": "Computes the Riemann zeta function minus one. Takes one standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "s",
+          "description": "Dimensionless finite real exponent; one is a pole.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s_sd",
+          "description": "Standard deviation of s, in the unit of s; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DILOG_U",
+      "name": "DILOG_U",
+      "description": "Computes the real dilogarithm. Takes one standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite coordinate <= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_sd",
+          "description": "Standard deviation of x, in the unit of x; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DIRICHLET_ETA_U",
+      "name": "DIRICHLET_ETA_U",
+      "description": "Computes the Dirichlet eta function. Takes one standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "s",
+          "description": "Dimensionless finite real exponent.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s_sd",
+          "description": "Standard deviation of s, in the unit of s; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "STRUVE_H0_U",
+      "name": "STRUVE_H0_U",
+      "description": "Computes the Struve function H0, an odd function of x. Takes one standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite coordinate.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_sd",
+          "description": "Standard deviation of x, in the unit of x; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "STRUVE_H1_U",
+      "name": "STRUVE_H1_U",
+      "description": "Computes the Struve function H1, an even function of x. Takes one standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite coordinate.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_sd",
+          "description": "Standard deviation of x, in the unit of x; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "STRUVE_L0_U",
+      "name": "STRUVE_L0_U",
+      "description": "Computes the modified Struve function L0, an odd function of x. Takes one standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite coordinate.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_sd",
+          "description": "Standard deviation of x, in the unit of x; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "STRUVE_L1_U",
+      "name": "STRUVE_L1_U",
+      "description": "Computes the modified Struve function L1, an even function of x. Takes one standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite coordinate.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_sd",
+          "description": "Standard deviation of x, in the unit of x; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
     }
   ]
 }
