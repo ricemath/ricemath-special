@@ -1,0 +1,3 @@
+gen_airy: remove unused noqa (RUF100)
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
