@@ -113,6 +113,71 @@ final class Native {
         }
     }
 
+    private static final System.Logger LOG = System.getLogger("com.ricemath.special");
+
+    // Calls rm_special_<name>_propagate with n inputs; correlation null means the identity.
+    static MeasuredResult propagate(String name, double[] values, double[] stdDevs, double[][] correlation) {
+        int n = values.length;
+        if (stdDevs.length != n) {
+            throw SpecialException.invalidArray("stdDevs", "must have one entry for each value");
+        }
+        for (double sd : stdDevs) {
+            if (!(sd >= 0.0) || Double.isInfinite(sd)) throw SpecialException.badStdDev(sd);
+        }
+        if (correlation != null) {
+            if (correlation.length != n) throw SpecialException.invalidArray("correlation", "must be n by n");
+            for (double[] row : correlation) {
+                if (row.length != n) throw SpecialException.invalidArray("correlation", "must be n by n");
+            }
+        }
+        ValueLayout.OfDouble d = ValueLayout.JAVA_DOUBLE;
+        MethodHandle function = handle(name, FunctionDescriptor.of(ValueLayout.JAVA_INT,
+                ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS,
+                ValueLayout.ADDRESS));
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment in = arena.allocate(16L * Math.max(n, 1), 8);
+            for (int i = 0; i < n; i++) {
+                in.setAtIndex(d, 2L * i, values[i]);
+                in.setAtIndex(d, 2L * i + 1, stdDevs[i]);
+            }
+            MemorySegment corr = MemorySegment.NULL;
+            if (correlation != null) {
+                corr = arena.allocate(8L * Math.max(n * n, 1), 8);
+                for (int i = 0; i < n; i++) {
+                    for (int j = 0; j < n; j++) corr.setAtIndex(d, (long) i * n + j, correlation[i][j]);
+                }
+            }
+            MemorySegment out = arena.allocate(24, 8);
+            MemorySegment gradient = arena.allocate(8L * Math.max(n, 1), 8);
+            MemorySegment detail = arena.allocate(208, 8);
+            int code = (int) invoke(function, in, corr, out, gradient, detail);
+            if (code != 0) throw SpecialException.read(detail);
+            int note = out.get(ValueLayout.JAVA_INT, 16);
+            double[] g = new double[n];
+            for (int i = 0; i < n; i++) g[i] = gradient.getAtIndex(d, i);
+            java.util.List<String> warnings = new java.util.ArrayList<>();
+            String reason = null;
+            if (note != 0) {
+                String text = noteText(note);
+                if ((note & 255) == 2) reason = text;
+                else warnings.add(text);
+            }
+            MeasuredResult result = new MeasuredResult(out.get(d, 0), out.get(d, 8), g, warnings, reason);
+            if (!warnings.isEmpty()) LOG.log(System.Logger.Level.WARNING, "near_limit: " + warnings.get(0));
+            return result;
+        }
+    }
+
+    // FFM requires native access; the note text is a static NUL-terminated C string.
+    @SuppressWarnings("restricted")
+    private static String noteText(int note) {
+        MemorySegment address = (MemorySegment) invoke(handle("rm_special_note_text",
+                FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.JAVA_INT)), note);
+        try (Arena arena = Arena.ofConfined()) {
+            return address.reinterpret(256, arena, null).getString(0);
+        }
+    }
+
     static int kind(int code) {
         return (int) invoke(handle("rm_special_error_kind",
                 FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT)), code);

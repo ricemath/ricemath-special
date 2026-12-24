@@ -20,58 +20,128 @@ export declare const WASM_FILE: "ricemath_special_wasm.wasm";
 /** With no argument, load the .wasm file packaged next to special.js. */
 export declare function load(source?: BufferSource | WebAssembly.Module): Promise<Special>;
 
+/** A measured input: a nominal value and its standard deviation, in the units of the input. */
+export interface Measured {
+  value: number;
+  stdDev: number;
+}
+
+/** A warning of a measured call. */
+export interface MeasuredWarning {
+  kind: "near_limit";
+  input: string;
+}
+
+/** Result of a call with a measured input: the value, its standard deviation and the gradient. */
+export interface MeasuredResult {
+  value: number;
+  stdDev: number;
+  /** Partial derivative of the value for each argument, in argument order. */
+  gradient: number[];
+  warnings: MeasuredWarning[];
+  unavailable: string[];
+}
+
 export interface Functions {
   betaIncC(a: number, b: number, x: number): number;
+  betaIncC(a: number | Measured, b: number | Measured, x: number | Measured): MeasuredResult;
   studentTCdf(df: number, t: number): number;
+  studentTCdf(df: number | Measured, t: number | Measured): MeasuredResult;
   fCdf(d1: number, d2: number, x: number): number;
+  fCdf(d1: number | Measured, d2: number | Measured, x: number | Measured): MeasuredResult;
   fSf(d1: number, d2: number, x: number): number;
+  fSf(d1: number | Measured, d2: number | Measured, x: number | Measured): MeasuredResult;
   binomialCdf(k: number, n: number, p: number): number;
+  binomialCdf(k: number | Measured, n: number | Measured, p: number | Measured): MeasuredResult;
   expintEn(n: number, x: number): number;
+  expintEn(n: number | Measured, x: number | Measured): MeasuredResult;
   expintE1(x: number): number;
+  expintE1(x: number | Measured): MeasuredResult;
   polygamma(n: number, x: number): number;
+  polygamma(n: number | Measured, x: number | Measured): MeasuredResult;
   hurwitzZeta(s: number, q: number): number;
+  hurwitzZeta(s: number | Measured, q: number | Measured): MeasuredResult;
   zeta(s: number): number;
+  zeta(s: number | Measured): MeasuredResult;
   zetac(s: number): number;
+  zetac(s: number | Measured): MeasuredResult;
   dilog(x: number): number;
+  dilog(x: number | Measured): MeasuredResult;
   dirichletEta(s: number): number;
+  dirichletEta(s: number | Measured): MeasuredResult;
   struveH0(x: number): number;
+  struveH0(x: number | Measured): MeasuredResult;
   struveH1(x: number): number;
+  struveH1(x: number | Measured): MeasuredResult;
   struveL0(x: number): number;
+  struveL0(x: number | Measured): MeasuredResult;
   struveL1(x: number): number;
+  struveL1(x: number | Measured): MeasuredResult;
 
   erfi(x: number): number;
+  erfi(x: number | Measured): MeasuredResult;
   lnErfc(x: number): number;
+  lnErfc(x: number | Measured): MeasuredResult;
   normalCdf(x: number): number;
+  normalCdf(x: number | Measured): MeasuredResult;
   lnNormalCdf(x: number): number;
+  lnNormalCdf(x: number | Measured): MeasuredResult;
   normalQuantile(p: number): number;
+  normalQuantile(p: number | Measured): MeasuredResult;
   normalQuantileUpper(q: number): number;
+  normalQuantileUpper(q: number | Measured): MeasuredResult;
   lnNormalQuantile(ln_p: number): number;
+  lnNormalQuantile(ln_p: number | Measured): MeasuredResult;
   binomial(n: number, k: number): number;
+  binomial(n: number | Measured, k: number | Measured): MeasuredResult;
   lnBinomial(n: number, k: number): number;
+  lnBinomial(n: number | Measured, k: number | Measured): MeasuredResult;
   lnPochhammer(x: number, n: number): number;
+  lnPochhammer(x: number | Measured, n: number | Measured): MeasuredResult;
 
   call(name: string, args: number[]): Float64Array;
   beta(a: number, b: number): number;
+  beta(a: number | Measured, b: number | Measured): MeasuredResult;
   betaInc(a: number, b: number, x: number): number;
+  betaInc(a: number | Measured, b: number | Measured, x: number | Measured): MeasuredResult;
   betaIncInv(a: number, b: number, p: number): number;
+  betaIncInv(a: number | Measured, b: number | Measured, p: number | Measured): MeasuredResult;
   dawson(x: number): number;
+  dawson(x: number | Measured): MeasuredResult;
   digamma(x: number): number;
+  digamma(x: number | Measured): MeasuredResult;
   erf(x: number): number;
+  erf(x: number | Measured): MeasuredResult;
   erfInv(p: number): number;
+  erfInv(p: number | Measured): MeasuredResult;
   erfc(x: number): number;
+  erfc(x: number | Measured): MeasuredResult;
   erfcInv(q: number): number;
+  erfcInv(q: number | Measured): MeasuredResult;
   erfcx(x: number): number;
+  erfcx(x: number | Measured): MeasuredResult;
   gamma(x: number): number;
+  gamma(x: number | Measured): MeasuredResult;
   gammaP(a: number, x: number): number;
+  gammaP(a: number | Measured, x: number | Measured): MeasuredResult;
   gammaPInv(a: number, p: number): number;
+  gammaPInv(a: number | Measured, p: number | Measured): MeasuredResult;
   gammaQ(a: number, x: number): number;
+  gammaQ(a: number | Measured, x: number | Measured): MeasuredResult;
   gammaQInv(a: number, q: number): number;
+  gammaQInv(a: number | Measured, q: number | Measured): MeasuredResult;
   gammaRatio(a: number, b: number): number;
+  gammaRatio(a: number | Measured, b: number | Measured): MeasuredResult;
   gammaSign(x: number): number;
+  gammaSign(x: number | Measured): MeasuredResult;
   lnBeta(a: number, b: number): number;
+  lnBeta(a: number | Measured, b: number | Measured): MeasuredResult;
   lnGamma(x: number): number;
+  lnGamma(x: number | Measured): MeasuredResult;
   pochhammer(x: number, n: number): number;
+  pochhammer(x: number | Measured, n: number | Measured): MeasuredResult;
   trigamma(x: number): number;
+  trigamma(x: number | Measured): MeasuredResult;
 }
 
 export interface Special {
@@ -81,6 +151,9 @@ export interface Special {
     rm_special_wasm_args(count: number): number;
     rm_special_wasm_call(id: number): number;
     rm_special_wasm_call_f32(id: number): number;
+    rm_special_wasm_call_u(id: number): number;
+    rm_special_wasm_call_u_f32(id: number): number;
+    rm_special_wasm_arg_name(id: number, index: number): number;
     rm_special_wasm_result_ptr(): number;
     rm_special_wasm_result_len(): number;
     rm_special_wasm_detail_ptr(): number;
