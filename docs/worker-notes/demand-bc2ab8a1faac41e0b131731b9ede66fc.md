@@ -5,3 +5,4 @@ Plan: add src/airy.rs (Ai,Bi,derivs,scaled,all-four,zeros), oracle gen_airy.py, 
 airy.rs, gen_airy.py written; now tests/airy.rs, wiring, run
 tests/airy.rs 7 pass; next spec, docs, gate
 spec, functions.md done; next expansion note, PLAN, CHANGELOG, gate
+gate rerun after moving consts to src/airy_consts.rs
