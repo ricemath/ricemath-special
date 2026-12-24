@@ -1,7 +1,7 @@
 //! Fortran uncertain calls: builds the C library and the Fortran module, then runs
 //! `fortran/test/uncertain.f90` against `tests/data/uncertain_reference.tsv`.
 //! The scenarios of that program: plain call resolves, reference table, correlation,
-//! bad std_dev, near_limit and jump. The test is skipped when gfortran is not installed.
+//! bad `std_dev`, `near_limit` and jump. The test is skipped when gfortran is not installed.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
