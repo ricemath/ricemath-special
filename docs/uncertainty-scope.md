@@ -178,6 +178,20 @@ finite; errors and representability limits are boundaries, not numeric jumps.
 | `bessel::bessel_ie_fill` | Out of scope: fills a slice of orders; no single output | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
 | `bessel::bessel_k_fill` | Out of scope: fills a slice of orders; no single output | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
 | `bessel::bessel_ke_fill` | Out of scope: fills a slice of orders; no single output | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
+| `airy::airy_ai` | Out of scope: the first-order `_u` form is a later row; Ai'' = x Ai gives the rule | finite x | x=0; x=+-9 method switch; near zeros only absolute error |
+| `airy::airy_aip` | Out of scope: the first-order `_u` form is a later row; Ai'' = x Ai gives the rule | finite x | x=0; x=+-9 method switch; near zeros only absolute error |
+| `airy::airy_bi` | Out of scope: the first-order `_u` form is a later row; Bi'' = x Bi gives the rule | finite x; result must fit the type | x=0; x=+-9 method switch; near zeros only absolute error |
+| `airy::airy_bip` | Out of scope: the first-order `_u` form is a later row; Bi'' = x Bi gives the rule | finite x; result must fit the type | x=0; x=+-9 method switch; near zeros only absolute error |
+| `airy::airy_aie` | Out of scope: the first-order `_u` form is a later row | finite x >= 0 | x=0; x=9 method switch |
+| `airy::airy_aipe` | Out of scope: the first-order `_u` form is a later row | finite x >= 0 | x=0; x=9 method switch |
+| `airy::airy_bie` | Out of scope: the first-order `_u` form is a later row | finite x >= 0 | x=0; x=9 method switch |
+| `airy::airy_bipe` | Out of scope: the first-order `_u` form is a later row | finite x >= 0 | x=0; x=9 method switch |
+| `airy::airy` | Out of scope: returns four values; no single output | finite x; result must fit the type | x=0; x=+-9 method switch |
+| `airy::airy_scaled` | Out of scope: returns four values; no single output | finite x >= 0 | x=0; x=9 method switch |
+| `airy::airy_ai_zeros` | Out of scope: fills a slice of zeros; no single output | out length <= 100000 | first zero; large index |
+| `airy::airy_aip_zeros` | Out of scope: fills a slice of zeros; no single output | out length <= 100000 | first zero; large index |
+| `airy::airy_bi_zeros` | Out of scope: fills a slice of zeros; no single output | out length <= 100000 | first zero; large index |
+| `airy::airy_bip_zeros` | Out of scope: fills a slice of zeros; no single output | out length <= 100000 | first zero; large index |
 | `Float::from_f64` | Out of scope: primitive trait helper | Sealed f32/f64 operation | Not a special-function API |
 | `Float::to_f64` | Out of scope: primitive trait helper | Sealed f32/f64 operation | Not a special-function API |
 | `Float::abs` | Out of scope: primitive trait helper | Sealed f32/f64 operation | Not a special-function API |
