@@ -41,7 +41,8 @@ fn replay<T: Float>(data: &str) {
             ("-", Ok(y)) => {
                 let bound = num(6) * T::EPSILON.to_f64() * num(5);
                 let ok_o = (y.to_f64() - num(3)).abs() <= bound;
-                let ok_x = num(4).is_nan() || (y.to_f64() - num(4)).abs() <= bound.max(1e-8 * num(5));
+                let ok_x =
+                    num(4).is_nan() || (y.to_f64() - num(4)).abs() <= bound.max(1e-8 * num(5));
                 if !(ok_o && ok_x) {
                     bad.push(format!("{line} -> {y} (bound {bound:e})"));
                 }
@@ -115,7 +116,11 @@ fn check_zeros(kind: &str, f: fn(&mut [f64]) -> Result<(), Error>) {
     let mut out = vec![0.0_f64; n];
     f(&mut out).unwrap();
     let mut expect = Vec::new();
-    for line in include_str!("data/airy/zeros.tsv").lines().filter(|l| !l.starts_with('#')).skip(1) {
+    for line in include_str!("data/airy/zeros.tsv")
+        .lines()
+        .filter(|l| !l.starts_with('#'))
+        .skip(1)
+    {
         let c: Vec<_> = line.split('\t').collect();
         if c[0] == kind {
             expect.push(c[2].parse::<f64>().unwrap());
@@ -123,7 +128,10 @@ fn check_zeros(kind: &str, f: fn(&mut [f64]) -> Result<(), Error>) {
     }
     assert_eq!(expect.len(), n);
     for (k, (got, want)) in out.iter().zip(&expect).enumerate() {
-        assert!((got - want).abs() <= 8.0 * f64::EPSILON * want.abs(), "{kind} {k}: {got} {want}");
+        assert!(
+            (got - want).abs() <= 8.0 * f64::EPSILON * want.abs(),
+            "{kind} {k}: {got} {want}"
+        );
     }
 }
 
@@ -154,13 +162,28 @@ fn zeros_are_zeros_of_the_function() {
 #[test]
 fn invalid_inputs_give_errors() {
     for x in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
-        assert!(matches!(airy_ai(x), Err(Error::InvalidInput { name: "x", .. })));
-        assert!(matches!(airy(x), Err(Error::InvalidInput { name: "x", .. })));
+        assert!(matches!(
+            airy_ai(x),
+            Err(Error::InvalidInput { name: "x", .. })
+        ));
+        assert!(matches!(
+            airy(x),
+            Err(Error::InvalidInput { name: "x", .. })
+        ));
     }
-    assert!(matches!(airy_bie(-0.5_f64), Err(Error::InvalidInput { name: "x", .. })));
-    assert!(matches!(airy_scaled(-1.0_f64), Err(Error::InvalidInput { name: "x", .. })));
+    assert!(matches!(
+        airy_bie(-0.5_f64),
+        Err(Error::InvalidInput { name: "x", .. })
+    ));
+    assert!(matches!(
+        airy_scaled(-1.0_f64),
+        Err(Error::InvalidInput { name: "x", .. })
+    ));
     let mut out = vec![0.0_f64; 100_001];
-    assert!(matches!(airy_ai_zeros(&mut out), Err(Error::InvalidInput { name: "out", .. })));
+    assert!(matches!(
+        airy_ai_zeros(&mut out),
+        Err(Error::InvalidInput { name: "out", .. })
+    ));
     let mut empty: [f64; 0] = [];
     assert_eq!(airy_bi_zeros(&mut empty), Ok(()));
 }

@@ -23,10 +23,9 @@
 //! Citation: the definition, the series and the asymptotic series as the handbooks give them
 //! (`read: none`, `locator: missing`).
 
+use crate::airy_consts::{AI0, AIP0_NEG, PI_LOW};
 use crate::error::{Error, check_finite, check_non_negative, value};
 use crate::float::Float;
-use crate::airy_consts::{AI0, AIP0_NEG, PI_LOW};
-
 
 /// Largest number of zeros of one call.
 pub const MAX_ZEROS: usize = 100_000;
