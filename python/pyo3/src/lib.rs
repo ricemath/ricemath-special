@@ -474,6 +474,7 @@ mod functions {
     function!(zetac, zetac_f32, ricemath_special::polygamma::zetac, s);
 
     /// Adds every function to the module, in the order of the ctypes table.
+    #[expect(clippy::too_many_lines, reason = "one add! line per exported function")]
     pub(super) fn add(module: &pyo3::Bound<'_, pyo3::types::PyModule>) -> PyResult<()> {
         use pyo3::types::PyModuleMethods;
         macro_rules! add {
