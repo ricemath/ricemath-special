@@ -69,6 +69,7 @@ mod generated {
 
 pub mod airy;
 pub mod bessel;
+pub mod bessel_real;
 pub mod beta;
 pub mod beta_inc_inv;
 pub mod erf;
