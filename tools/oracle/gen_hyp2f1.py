@@ -47,7 +47,11 @@ def region_points(rng: random.Random) -> list[tuple[float, float, float, float, 
         else:
             x = round(rng.uniform(-1.0, 0.9), 4)
         out.append((a, b, c, x, "region"))
-    for a, b, c, x in ((1.0, 1.0, 2.0, 0.5), (0.5, 0.5, 1.5, 0.25), (0.5, 0.5, 1.5, 0.81)):
+    for a, b, c, x in (
+        (1.0, 1.0, 2.0, 0.5),
+        (0.5, 0.5, 1.5, 0.25),
+        (0.5, 0.5, 1.5, 0.81),
+    ):
         out.append((a, b, c, x, "region"))
     return out
 
@@ -55,7 +59,7 @@ def region_points(rng: random.Random) -> list[tuple[float, float, float, float, 
 def poly_points(rng: random.Random) -> list[tuple[float, float, float, float, str]]:
     """Polynomial cases: a or b a whole number <= 0."""
     out = []
-    for n in range(0, 13):
+    for n in range(13):
         for x in POLY_X:
             other = round(rng.uniform(-30, 30), 4)
             c = pick_c(rng)
@@ -76,8 +80,10 @@ def main() -> None:
     points = region_points(rng) + poly_points(rng)
     lines = [
         "# hyp2f1 reference table: tools/oracle/gen_hyp2f1.py, version 1",
-        f"# date {args.date}; python {platform.python_version()}; mpmath {mp.__version__}; "
-        f"precision {DPS} digits; seed {SEED}",
+        (
+            f"# date {args.date}; python {platform.python_version()}; mpmath {mp.__version__}; "
+            f"precision {DPS} digits; seed {SEED}"
+        ),
         "# region: -1 <= x <= 0.9, |a| <= 30, |b| <= 30, 1e-3 <= |c| <= 60; poly: a or b whole <= 0",
         "function\ta\tb\tc\tx\tvalue\tkind",
     ]
