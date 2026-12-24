@@ -17,6 +17,12 @@ fn call<T: Float>(name: &str, a: [T; 3]) -> Pair<T> {
         "voigt_profile_dx" => one(voigt_profile_dx(a[0], a[1], a[2])),
         "voigt_profile_dsigma" => one(voigt_profile_dsigma(a[0], a[1], a[2])),
         "voigt_profile_dgamma" => one(voigt_profile_dgamma(a[0], a[1], a[2])),
+        "voigt_profile_u" => {
+            let m = |v: T, k: f64| Measured::new(v, T::from_f64(k * v.to_f64().abs())).unwrap();
+            let x = Measured::new(a[0], T::from_f64(0.01)).unwrap();
+            let r = voigt_profile_u(x, m(a[1], 0.01), m(a[2], 0.01)).expect("measured call");
+            Ok((r.std_dev, T::ZERO)) // the data column o1 is the std_dev
+        }
         _ => panic!("unknown function {name}"),
     }
 }

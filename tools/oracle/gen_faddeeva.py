@@ -129,6 +129,7 @@ def rows_for(t, tmax, tiny):
         cond = abs(v0) + abs(mx * ds["voigt_profile_dx"]) + abs(ms * ds["voigt_profile_dsigma"]) \
             + abs(mg * ds["voigt_profile_dgamma"])
         rho = max(abs(mx), ms, mg)
+        scales = {}
         for name in NAMES[4:]:
             if name == "voigt_profile":
                 o, scale = v0, cond
@@ -141,6 +142,15 @@ def rows_for(t, tmax, tiny):
             if abs(o) < tiny or abs(o) > big or scale == 0:
                 continue
             emit(name, [x, s, g], [o], scale)
+            scales[name] = scale
+        if all(n in scales for n in NAMES[5:]):
+            # voigt_profile_u: standard deviations 0.01, 0.01 sigma and 0.01 gamma, inputs not correlated
+            sd = [mp.mpf("0.01"), mp.mpf("0.01") * ms, mp.mpf("0.01") * mg]
+            names = NAMES[5:]
+            o = mp.sqrt(sum((ds[n] * d) ** 2 for n, d in zip(names, sd)))
+            sc = mp.sqrt(sum((scales[n] * d) ** 2 for n, d in zip(names, sd)))
+            if o > tiny and sc > 0:
+                emit("voigt_profile_u", [x, s, g], [o], sc)
     return out
 
 
