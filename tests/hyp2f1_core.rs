@@ -1,5 +1,5 @@
 //! Gauss hypergeometric function, stage 1 (direct series): oracle replay (mpmath), the polynomial
-//! case, special cases, spot values and errors. Scenarios: tests/features/hyp2f1_core.feature.
+//! case, special cases, spot values and errors. Scenarios: `tests/features/hyp2f1_core.feature`.
 use ricemath_special::Error;
 use ricemath_special::hyp2f1::{hyp2f1, hyp2f1_regularized};
 
