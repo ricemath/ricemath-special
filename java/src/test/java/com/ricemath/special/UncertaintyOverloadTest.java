@@ -66,8 +66,10 @@ public final class UncertaintyOverloadTest {
         MeasuredResult r = Special.erfInv(new Measured(0.99, 0.01));
         require(r.isAvailable() && r.stdDev() > 0.0, "full result");
         require(r.warnings().size() == 1 && r.warnings().get(0).contains("p"), "warning " + r.warnings());
-        MeasuredResult u = Special.erfi(new Measured(0.5, 0.1));
-        require(u.isAvailable() && u.stdDev() > 0.0, "erfi result");
+        require(r.warnings().get(0).endsWith(": p"), "names the input " + r.warnings());
+        MeasuredResult u = Special.expintE1(new Measured(0.1, 0.1));
+        require(u.isAvailable() && u.stdDev() > 0.0, "expintE1 result");
+        require(u.warnings().size() == 1 && u.warnings().get(0).endsWith(": x"), "warning " + u.warnings());
     }
 
     // Scenario 'Nominal outside range': the same kind of error as the plain call.
