@@ -727,8 +727,8 @@ fn citation_records_keep_unread_sources_explicit() {
                     .trim()
                     .trim_matches('"')
             };
+            // A record read through a task text names that task in `via:` and gives a locator.
             if field("read:") == "via" {
-                // A source known only through a task text must name that route and a locator.
                 assert!(!field("via:").is_empty(), "{path:?}");
                 assert!(!field("locator:").is_empty(), "{path:?}");
                 count += 1;

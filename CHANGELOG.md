@@ -44,3 +44,4 @@ First release of the Rust crate `ricemath-special`, with 21 functions for `f32` 
 - The crate works without the standard library, allocates no memory and has no `unsafe` code.
 - Results are the same on every platform, because the crate uses `libm`.
 - A validation report, `docs/validation-report.json`, gives the largest error of each function.
+- 2026-12-24 SPECIAL-BESSEL-REAL-ORDER-RS-1: new functions bessel_i_nu, bessel_k_nu, bessel_i_nu_scaled, bessel_k_nu_scaled, bessel_ik_nu in src/bessel_real.rs (I and K of real order).
