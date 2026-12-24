@@ -38,7 +38,8 @@ Cuts of this slice (2026-11-30), each a decision the owner can change:
 5. `ln_gamma` and `gamma_sign` are two functions, not one function that returns a pair.
 6. The plan row asks to check the crates `complex-bessel`, `special` and `puruspe` first. There was no
    network in the seed session: this check is open for the owner.
-7. Later, not in 0.1: Bessel functions, Airy functions, elliptic integrals (see the crate
+7. Later, not in 0.1: Bessel functions of real (fractional) order and the `_u` forms of the integer-order
+   Bessel functions (the integer-order functions are in `src/bessel.rs`), Airy functions, elliptic integrals (see the crate
    elliptic-modular), zeta and polylog, hypergeometric functions, complex arguments, polygamma of order 2
    and up, the incomplete gamma for `a <= 0`, a comparison with the Boost.Math test tables (licence
    check first), the Python package, other languages, the platform matrix.

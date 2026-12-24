@@ -1,0 +1,22 @@
+name: bessel
+module: bessel
+status: implemented
+row: SPECIAL-BESSEL-FUNCTIONS-RS
+functions: [bessel_jn, bessel_j0, bessel_j1, bessel_yn, bessel_y0, bessel_y1, bessel_in, bessel_ine, bessel_i0, bessel_i1, bessel_i0e, bessel_i1e, bessel_kn, bessel_kne, bessel_k0, bessel_k1, bessel_k0e, bessel_k1e, spherical_bessel_j, spherical_bessel_y, bessel_j_fill, bessel_y_fill, bessel_i_fill, bessel_ie_fill, bessel_k_fill, bessel_ke_fill]
+signatures: "pub fn bessel_jn<T: Float>(n: i32, x: T) -> Result<T, Error>; pub fn bessel_j0<T: Float>(x: T) -> Result<T, Error>; pub fn bessel_j1<T: Float>(x: T) -> Result<T, Error>; pub fn bessel_yn<T: Float>(n: i32, x: T) -> Result<T, Error>; pub fn bessel_y0<T: Float>(x: T) -> Result<T, Error>; pub fn bessel_y1<T: Float>(x: T) -> Result<T, Error>; pub fn bessel_in<T: Float>(n: i32, x: T) -> Result<T, Error>; pub fn bessel_ine<T: Float>(n: i32, x: T) -> Result<T, Error>; pub fn bessel_i0<T: Float>(x: T) -> Result<T, Error>; pub fn bessel_i1<T: Float>(x: T) -> Result<T, Error>; pub fn bessel_i0e<T: Float>(x: T) -> Result<T, Error>; pub fn bessel_i1e<T: Float>(x: T) -> Result<T, Error>; pub fn bessel_kn<T: Float>(n: i32, x: T) -> Result<T, Error>; pub fn bessel_kne<T: Float>(n: i32, x: T) -> Result<T, Error>; pub fn bessel_k0<T: Float>(x: T) -> Result<T, Error>; pub fn bessel_k1<T: Float>(x: T) -> Result<T, Error>; pub fn bessel_k0e<T: Float>(x: T) -> Result<T, Error>; pub fn bessel_k1e<T: Float>(x: T) -> Result<T, Error>; pub fn spherical_bessel_j<T: Float>(n: u32, x: T) -> Result<T, Error>; pub fn spherical_bessel_y<T: Float>(n: u32, x: T) -> Result<T, Error>; pub fn bessel_j_fill<T: Float>(x: T, out: &mut [T]) -> Result<(), Error>; pub fn bessel_y_fill<T: Float>(x: T, out: &mut [T]) -> Result<(), Error>; pub fn bessel_i_fill<T: Float>(x: T, out: &mut [T]) -> Result<(), Error>; pub fn bessel_ie_fill<T: Float>(x: T, out: &mut [T]) -> Result<(), Error>; pub fn bessel_k_fill<T: Float>(x: T, out: &mut [T]) -> Result<(), Error>; pub fn bessel_ke_fill<T: Float>(x: T, out: &mut [T]) -> Result<(), Error>"
+summary: "Bessel functions J, Y, I, K of integer order, scaled forms of I and K, spherical Bessel functions j and y, and fill functions for the orders 0 to n"
+fixture: ../data/bessel/bessel.tsv bessel_jn
+formula: "J_n, I_n: power series (double-double) for |x| <= 25, Hankel asymptotic series for n^2 <= 3|x|, recurrence otherwise (backward with normalisation where the stable direction is down); Y_0, Y_1: logarithmic series and Hankel series, Y_n and K_n by forward recurrence; K_0, K_1: trapezoid rule of K_v(x) = int exp(-x cosh t) cosh(v t) dt; method in the module doc of src/bessel.rs"
+range_note: "finite x; |n| <= 100000; Y and K need x > 0 (x = 0 gives NoValue); I overflows above about 713 (NoValue; use the scaled form); fixtures: tests/data/bessel/bessel.tsv and bessel_f32.tsv; absolute error near zeros of J, Y, j, y; real order is not in this module"
+citations:
+  - source: "Definitions, power series, recurrences, Hankel asymptotic series and the integral for K as the handbooks give them; mpmath and scipy.special reference values only; no source text read or code ported"
+    locator: missing
+    read: none
+validation:
+  - route: O # mpmath besselj, bessely, besseli, besselk at 60 digits; oracle_rows checks both precisions
+    test: tests/bessel.rs
+  - route: X # scipy.special jv, yv, iv, kv, ive, kve, spherical_jn, spherical_yn (loose bound 1e-9 of the scale: scipy loses digits for large n)
+    test: tests/bessel.rs
+  - route: P # route P checks the Wronskians, parity, negative order, fill against single calls and errors
+    test: tests/bessel.rs
+types: [f32, f64]
