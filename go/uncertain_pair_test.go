@@ -89,7 +89,7 @@ func TestPairCorrelationAndDiagnostics(t *testing.T) {
 	ind := BetaPropagate(v, s, nil)
 	rho := BetaPropagate(v, s, [][]float64{{1, 0.5}, {0.5, 1}})
 	g := ind.Gradient
-	want := math.Sqrt(math.Pow(g[0]*0.1, 2) + math.Pow(g[1]*0.2, 2) + 2*0.5*g[0]*g[1]*0.1*0.2)
+	want := math.Sqrt(g[0]*0.1*g[0]*0.1 + g[1]*0.2*g[1]*0.2 + 2*0.5*g[0]*g[1]*0.1*0.2)
 	if rho.Err != nil || !relOK(rho.StdDev, want, 1e-12) {
 		t.Errorf("correlated std_dev %v want %v", rho.StdDev, want)
 	}
