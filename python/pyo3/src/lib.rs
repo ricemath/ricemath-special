@@ -474,15 +474,22 @@ mod functions {
     function!(zetac, zetac_f32, ricemath_special::polygamma::zetac, s);
 
     /// Adds every function to the module, in the order of the ctypes table.
-    #[expect(clippy::too_many_lines, reason = "one add! line per exported function")]
     pub(super) fn add(module: &pyo3::Bound<'_, pyo3::types::PyModule>) -> PyResult<()> {
+        add_first(module)?;
+        add_second(module)
+    }
+
+    macro_rules! add {
+        ($module:ident; $($f:ident),+) => {
+            $($module.add_function(pyo3::wrap_pyfunction!($f, $module)?)?;)+
+        };
+    }
+
+    /// The first group of functions.
+    fn add_first(module: &pyo3::Bound<'_, pyo3::types::PyModule>) -> PyResult<()> {
         use pyo3::types::PyModuleMethods;
-        macro_rules! add {
-            ($($f:ident),+) => {
-                $(module.add_function(pyo3::wrap_pyfunction!($f, module)?)?;)+
-            };
-        }
         add!(
+            module;
             gamma,
             gamma_f32,
             ln_gamma,
@@ -532,7 +539,16 @@ mod functions {
             struve_l0,
             struve_l0_f32,
             struve_l1,
-            struve_l1_f32,
+            struve_l1_f32
+        );
+        Ok(())
+    }
+
+    /// The second group of functions.
+    fn add_second(module: &pyo3::Bound<'_, pyo3::types::PyModule>) -> PyResult<()> {
+        use pyo3::types::PyModuleMethods;
+        add!(
+            module;
             beta_inc_c,
             beta_inc_c_f32,
             binomial,
