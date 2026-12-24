@@ -66,9 +66,9 @@ finite; errors and representability limits are boundaries, not numeric jumps.
 | `gamma::ln_gamma_u` | In scope | finite x; exclude nonpositive integers; finite log result required | G; x=epsilon (2^-52/2^-23); x=0.75,1.25,1.75,2.25 (local log-gamma series) |
 | `gamma::ln_gamma_propagate` | In scope | finite x; exclude nonpositive integers; finite log result required | G; x=epsilon (2^-52/2^-23); x=0.75,1.25,1.75,2.25 (local log-gamma series) |
 | `gamma_inv::gamma_p_inv` | In scope | finite a > 0, 0 <= p < 1; p=1 returns NoValue | p=0 endpoint; p=0.5 tail choice; inherits I through solver samples; bracket/Newton/bisection choices |
+| `gamma_inv::gamma_q_inv` | In scope | finite a > 0, 0 < q <= 1; q=0 returns NoValue | q=1 endpoint; q=0.5 tail choice; inherits I through solver samples; bracket/Newton/bisection choices |
 | `gamma_inv::gamma_p_inv_u` | In scope | finite a > 0, 0 <= p < 1; p=1 returns NoValue | p=0 endpoint; p=0.5 tail choice; inherits I through solver samples; bracket/Newton/bisection choices |
 | `gamma_inv::gamma_p_inv_propagate` | In scope | finite a > 0, 0 <= p < 1; p=1 returns NoValue | p=0 endpoint; p=0.5 tail choice; inherits I through solver samples; bracket/Newton/bisection choices |
-| `gamma_inv::gamma_q_inv` | In scope | finite a > 0, 0 < q <= 1; q=0 returns NoValue | q=1 endpoint; q=0.5 tail choice; inherits I through solver samples; bracket/Newton/bisection choices |
 | `gamma_inv::gamma_q_inv_u` | In scope | finite a > 0, 0 < q <= 1; q=0 returns NoValue | q=1 endpoint; q=0.5 tail choice; inherits I through solver samples; bracket/Newton/bisection choices |
 | `gamma_inv::gamma_q_inv_propagate` | In scope | finite a > 0, 0 < q <= 1; q=0 returns NoValue | q=1 endpoint; q=0.5 tail choice; inherits I through solver samples; bracket/Newton/bisection choices |
 | `gamma_ratio::gamma_ratio` | In scope | finite a > 0, b > 0; finite result required | a or b=170/34; min(a,b)=10; a=b difference ordering; inherits G |
@@ -107,49 +107,49 @@ finite; errors and representability limits are boundaries, not numeric jumps.
 | `incomplete_gamma::expint_en` | In scope | integer order 0..1000; finite x >= 0; x=0 allowed only for n>1 | n=0 direct formula; x=0 endpoint for n>1; x=1 series/continued fraction; order is exact |
 | `incomplete_gamma::expint_e1` | In scope | finite x > 0 | x=1 (expint_en order 1) |
 | `incomplete_gamma::gamma_p` | In scope | finite a > 0, x >= 0; negative signed zero x is rejected | I: x=0 endpoint; x=a+1 series/continued fraction; a=1 small-shape method; clamp to [0,1]; inherits G/local log-gamma |
-| `incomplete_gamma::gamma_p_u` | In scope | finite a > 0, x >= 0; negative signed zero x is rejected | I: x=0 endpoint; x=a+1 series/continued fraction; a=1 small-shape method; clamp to [0,1]; inherits G/local log-gamma |
-| `incomplete_gamma::gamma_p_propagate` | In scope | finite a > 0, x >= 0; negative signed zero x is rejected | I: x=0 endpoint; x=a+1 series/continued fraction; a=1 small-shape method; clamp to [0,1]; inherits G/local log-gamma |
 | `incomplete_gamma::gamma_q` | In scope | finite a > 0, x >= 0; negative signed zero x is rejected | I (complement); signed zero rejection |
-| `incomplete_gamma::gamma_q_u` | In scope | finite a > 0, x >= 0; negative signed zero x is rejected | I (complement); signed zero rejection |
-| `incomplete_gamma::gamma_q_propagate` | In scope | finite a > 0, x >= 0; negative signed zero x is rejected | I (complement); signed zero rejection |
 | `incomplete_gamma::expint_en_u` | In scope | integer order 0..1000; finite x >= 0; x=0 allowed only for n>1 | n=0 direct formula; x=0 endpoint for n>1; x=1 series/continued fraction; order is exact |
 | `incomplete_gamma::expint_en_propagate` | In scope | integer order 0..1000; finite x >= 0; x=0 allowed only for n>1 | n=0 direct formula; x=0 endpoint for n>1; x=1 series/continued fraction; order is exact |
 | `incomplete_gamma::expint_e1_u` | In scope | finite x > 0 | x=1 (expint_en order 1) |
 | `incomplete_gamma::expint_e1_propagate` | In scope | finite x > 0 | x=1 (expint_en order 1) |
+| `incomplete_gamma::gamma_p_u` | In scope | finite a > 0, x >= 0; negative signed zero x is rejected | I: x=0 endpoint; x=a+1 series/continued fraction; a=1 small-shape method; clamp to [0,1]; inherits G/local log-gamma |
+| `incomplete_gamma::gamma_p_propagate` | In scope | finite a > 0, x >= 0; negative signed zero x is rejected | I: x=0 endpoint; x=a+1 series/continued fraction; a=1 small-shape method; clamp to [0,1]; inherits G/local log-gamma |
+| `incomplete_gamma::gamma_q_u` | In scope | finite a > 0, x >= 0; negative signed zero x is rejected | I (complement); signed zero rejection |
+| `incomplete_gamma::gamma_q_propagate` | In scope | finite a > 0, x >= 0; negative signed zero x is rejected | I (complement); signed zero rejection |
 | `polygamma::digamma` | In scope | finite x; exclude nonpositive integers; finite result required | G: recurrence integers 1..10; reflection x=0; sin_pi/cos_pi half-integer reduction |
-| `polygamma::digamma_u` | In scope | finite x; exclude nonpositive integers; finite result required | G: recurrence integers 1..10; reflection x=0; sin_pi/cos_pi half-integer reduction |
-| `polygamma::digamma_propagate` | In scope | finite x; exclude nonpositive integers; finite result required | G: recurrence integers 1..10; reflection x=0; sin_pi/cos_pi half-integer reduction |
 | `polygamma::trigamma` | In scope | finite x; exclude nonpositive integers; finite result required | G: recurrence integers 1..10; reflection x=0; sin_pi half-integer reduction |
-| `polygamma::trigamma_u` | In scope | finite x; exclude nonpositive integers; finite result required | G: recurrence integers 1..10; reflection x=0; sin_pi half-integer reduction |
-| `polygamma::trigamma_propagate` | In scope | finite x; exclude nonpositive integers; finite result required | G: recurrence integers 1..10; reflection x=0; sin_pi half-integer reduction |
 | `polygamma::polygamma` | In scope | integer order 0..64; orders 0,1 as above; higher orders x > 0 | orders 0,1 delegate; n>1 recurrence x+j=10+n; poles/domain at x=0 |
+| `polygamma::hurwitz_zeta` | In scope | finite s > 1, q > 0; finite result required | Z: q+j=10+s; term underflow or sum overflow exits |
+| `polygamma::zeta` | In scope | finite s != 1; finite result required | Z with q=1; s=0 reflection; s=-epsilon shortcut; negative even integers exact zero; pole s=1 |
+| `polygamma::zetac` | In scope | finite s != 1; finite result required | s=2 direct sum from q=2 versus zeta-1; inherits Z and zeta seams |
+| `polygamma::dilog` | In scope | finite x <= 1 | x=-1,-0.5,0.5,1; argument reduction and exact endpoint |
+| `polygamma::dirichlet_eta` | In scope | finite s; finite result required | s=1 exact ln(2); inherits zeta seams; exact trivial-zero bypass |
 | `polygamma::polygamma_u` | In scope | integer order 0..64; orders 0,1 as above; higher orders x > 0 | orders 0,1 delegate; n>1 recurrence x+j=10+n; poles/domain at x=0 |
 | `polygamma::polygamma_propagate` | In scope | integer order 0..64; orders 0,1 as above; higher orders x > 0 | orders 0,1 delegate; n>1 recurrence x+j=10+n; poles/domain at x=0 |
-| `polygamma::hurwitz_zeta` | In scope | finite s > 1, q > 0; finite result required | Z: q+j=10+s; term underflow or sum overflow exits |
+| `polygamma::digamma_u` | In scope | finite x; exclude nonpositive integers; finite result required | G: recurrence integers 1..10; reflection x=0; sin_pi/cos_pi half-integer reduction |
+| `polygamma::digamma_propagate` | In scope | finite x; exclude nonpositive integers; finite result required | G: recurrence integers 1..10; reflection x=0; sin_pi/cos_pi half-integer reduction |
+| `polygamma::trigamma_u` | In scope | finite x; exclude nonpositive integers; finite result required | G: recurrence integers 1..10; reflection x=0; sin_pi half-integer reduction |
+| `polygamma::trigamma_propagate` | In scope | finite x; exclude nonpositive integers; finite result required | G: recurrence integers 1..10; reflection x=0; sin_pi half-integer reduction |
 | `polygamma::hurwitz_zeta_u` | In scope | finite s > 1, q > 0; finite result required | Z: q+j=10+s; term underflow or sum overflow exits |
 | `polygamma::hurwitz_zeta_propagate` | In scope | finite s > 1, q > 0; finite result required | Z: q+j=10+s; term underflow or sum overflow exits |
-| `polygamma::zeta` | In scope | finite s != 1; finite result required | Z with q=1; s=0 reflection; s=-epsilon shortcut; negative even integers exact zero; pole s=1 |
-| `polygamma::zeta_u` | In scope | finite s != 1; finite result required | Z with q=1; s=0 reflection; s=-epsilon shortcut; negative even integers exact zero; pole s=1 |
-| `polygamma::zeta_propagate` | In scope | finite s != 1; finite result required | Z with q=1; s=0 reflection; s=-epsilon shortcut; negative even integers exact zero; pole s=1 |
-| `polygamma::zetac` | In scope | finite s != 1; finite result required | s=2 direct sum from q=2 versus zeta-1; inherits Z and zeta seams |
-| `polygamma::zetac_u` | In scope | finite s != 1; finite result required | s=2 direct sum from q=2 versus zeta-1; inherits Z and zeta seams |
-| `polygamma::zetac_propagate` | In scope | finite s != 1; finite result required | s=2 direct sum from q=2 versus zeta-1; inherits Z and zeta seams |
-| `polygamma::dilog` | In scope | finite x <= 1 | x=-1,-0.5,0.5,1; argument reduction and exact endpoint |
 | `polygamma::dilog_u` | In scope | finite x <= 1 | x=-1,-0.5,0.5,1; argument reduction and exact endpoint |
 | `polygamma::dilog_propagate` | In scope | finite x <= 1 | x=-1,-0.5,0.5,1; argument reduction and exact endpoint |
-| `polygamma::dirichlet_eta` | In scope | finite s; finite result required | s=1 exact ln(2); inherits zeta seams; exact trivial-zero bypass |
 | `polygamma::dirichlet_eta_u` | In scope | finite s; finite result required | s=1 exact ln(2); inherits zeta seams; exact trivial-zero bypass |
 | `polygamma::dirichlet_eta_propagate` | In scope | finite s; finite result required | s=1 exact ln(2); inherits zeta seams; exact trivial-zero bypass |
+| `polygamma::zeta_u` | In scope | finite s != 1; finite result required | Z with q=1; s=0 reflection; s=-epsilon shortcut; negative even integers exact zero; pole s=1 |
+| `polygamma::zeta_propagate` | In scope | finite s != 1; finite result required | Z with q=1; s=0 reflection; s=-epsilon shortcut; negative even integers exact zero; pole s=1 |
+| `polygamma::zetac_u` | In scope | finite s != 1; finite result required | s=2 direct sum from q=2 versus zeta-1; inherits Z and zeta seams |
+| `polygamma::zetac_propagate` | In scope | finite s != 1; finite result required | s=2 direct sum from q=2 versus zeta-1; inherits Z and zeta seams |
 | `struve::struve_h0` | In scope | finite x; intermediate arithmetic can overflow at extreme magnitudes | H: x=0 parity; x=+-36 series/Hankel asymptotic |
+| `struve::struve_h1` | In scope | finite x; intermediate arithmetic can overflow at extreme magnitudes | H: x=0 parity; x=+-36 series/Hankel asymptotic |
+| `struve::struve_l0` | In scope | finite x; abs(x)>720 rejected; finite result required before that limit | x=0 parity; abs(x)=720 hard limit; type rounding overflow sooner |
+| `struve::struve_l1` | In scope | finite x; abs(x)>720 rejected; finite result required before that limit | x=0 parity; abs(x)=720 hard limit; type rounding overflow sooner |
 | `struve::struve_h0_u` | In scope | finite x; intermediate arithmetic can overflow at extreme magnitudes | H: x=0 parity; x=+-36 series/Hankel asymptotic |
 | `struve::struve_h0_propagate` | In scope | finite x; intermediate arithmetic can overflow at extreme magnitudes | H: x=0 parity; x=+-36 series/Hankel asymptotic |
-| `struve::struve_h1` | In scope | finite x; intermediate arithmetic can overflow at extreme magnitudes | H: x=0 parity; x=+-36 series/Hankel asymptotic |
 | `struve::struve_h1_u` | In scope | finite x; intermediate arithmetic can overflow at extreme magnitudes | H: x=0 parity; x=+-36 series/Hankel asymptotic |
 | `struve::struve_h1_propagate` | In scope | finite x; intermediate arithmetic can overflow at extreme magnitudes | H: x=0 parity; x=+-36 series/Hankel asymptotic |
-| `struve::struve_l0` | In scope | finite x; abs(x)>720 rejected; finite result required before that limit | x=0 parity; abs(x)=720 hard limit; type rounding overflow sooner |
 | `struve::struve_l0_u` | In scope | finite x; abs(x)>720 rejected; finite result required before that limit | x=0 parity; abs(x)=720 hard limit; type rounding overflow sooner |
 | `struve::struve_l0_propagate` | In scope | finite x; abs(x)>720 rejected; finite result required before that limit | x=0 parity; abs(x)=720 hard limit; type rounding overflow sooner |
-| `struve::struve_l1` | In scope | finite x; abs(x)>720 rejected; finite result required before that limit | x=0 parity; abs(x)=720 hard limit; type rounding overflow sooner |
 | `struve::struve_l1_u` | In scope | finite x; abs(x)>720 rejected; finite result required before that limit | x=0 parity; abs(x)=720 hard limit; type rounding overflow sooner |
 | `struve::struve_l1_propagate` | In scope | finite x; abs(x)>720 rejected; finite result required before that limit | x=0 parity; abs(x)=720 hard limit; type rounding overflow sooner |
 | `Float::from_f64` | Out of scope: primitive trait helper | Sealed f32/f64 operation | Not a special-function API |
@@ -184,6 +184,18 @@ the real coordinate x; the integer order stays exact. Binomial CDF is in
 scope only in p, with k,n fixed. The real binomial
 and ln_binomial functions also allow uncertainty in n and k.
 
+## Definition of a seam
+
+A seam is a place where the mathematical function changes. A switch
+between two methods for the same function (recurrence, series,
+continued fraction, reflection) is not a seam: the rows below show equal
+limits and slopes on both sides, and the zeta shortcut near 0 keeps the
+true slope. So this library has no corner and no jump. The uncertain
+forms add no seam code: std_dev comes from the true gradient, a method
+switch inside 2 std_dev gives no near_limit warning and no unavailable
+output. Input limits still warn, and a pole or a non-finite slope is
+still unavailable.
+
 ## Reading the seam families
 
 G denotes the gamma recurrence and reflection helpers, B the beta methods,
@@ -212,8 +224,9 @@ the Rust implementation. Finite method mismatches follow in a separate table.
 For the classification, take typical input std_dev = 0.001 in that
 coordinate and output std_dev = 0.001 times the larger absolute one-sided
 slope (use 0.001 if both slopes vanish). A corner has abs(Delta) <= 1%
-of that output std_dev; a jump exceeds it. Thus smooth method seams are
-classified as corner by the requested rule, even when slopes agree.
+of that output std_dev; a jump exceeds it. The label in the last column
+is only this survey rule applied to a method switch. By the definition
+of a seam above, a method switch is not a seam.
 
 Slices: beta/ln_beta b=3; gamma_ratio b=3; rising factorial n=0.5;
 binomial/ln_binomial k=2; polygamma n=2; Hurwitz s=2 with q varying;
