@@ -58,6 +58,14 @@ def spec(name):
     return ms[name]
 
 
+ALIAS = {
+    "bessel_jn": ("bessel_j0", "bessel_j1"),
+    "bessel_yn": ("bessel_y0", "bessel_y1"),
+    "bessel_in": ("bessel_i0", "bessel_i1"),
+    "bessel_ine": ("bessel_i0e", "bessel_i1e"),
+    "bessel_kn": ("bessel_k0", "bessel_k1"),
+    "bessel_kne": ("bessel_k0e", "bessel_k1e"),
+}
 FILL = {
     "bessel_j_fill": "bessel_jn",
     "bessel_y_fill": "bessel_yn",
@@ -160,6 +168,9 @@ def main() -> None:
             rows += rows_for(name, t, tmax)
         for fill, name in FILL.items():
             rows += fill_rows(fill, name, t, tmax)
+        # Order 0 and 1 wrappers: the same rows under their own names.
+        for name, (zero, one) in ALIAS.items():
+            rows += [[zero if r[1] == "0" else one, *r[1:]] for r in rows if r[0] == name and r[1] in ("0", "1")]
         path = HERE.parents[1] / "tests/data/bessel" / f"bessel{suffix}.tsv"
         path.parent.mkdir(exist_ok=True)
         path.write_text("\n".join(header + ["\t".join(r) for r in rows]) + "\n", encoding="utf-8")

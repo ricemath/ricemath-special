@@ -10,6 +10,18 @@ fn call<T: Float>(name: &str, n: i32, x: T) -> Result<T, Error> {
         Ok(out[u as usize])
     };
     match name {
+        "bessel_j0" => bessel_j0(x),
+        "bessel_j1" => bessel_j1(x),
+        "bessel_y0" => bessel_y0(x),
+        "bessel_y1" => bessel_y1(x),
+        "bessel_i0" => bessel_i0(x),
+        "bessel_i1" => bessel_i1(x),
+        "bessel_i0e" => bessel_i0e(x),
+        "bessel_i1e" => bessel_i1e(x),
+        "bessel_k0" => bessel_k0(x),
+        "bessel_k1" => bessel_k1(x),
+        "bessel_k0e" => bessel_k0e(x),
+        "bessel_k1e" => bessel_k1e(x),
         "bessel_jn" => bessel_jn(n, x),
         "bessel_yn" => bessel_yn(n, x),
         "bessel_in" => bessel_in(n, x),
