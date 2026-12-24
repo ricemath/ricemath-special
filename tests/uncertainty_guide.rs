@@ -20,13 +20,13 @@ fn plain_example() -> Result<String, Error> {
     Ok(format!("{plain}\n"))
 }
 
-fn uncertain_example() -> Result<String, Box<dyn std::error::Error>> {
+fn uncertain_example() -> Result<String, Box<dyn core::error::Error>> {
     let x = Measured::new(0.5_f64, 0.01)?;
     let result = erf_u(x)?;
     Ok(format!("{} +/- {}\n", result.value, result.std_dev))
 }
 
-fn warning_example() -> Result<String, Box<dyn std::error::Error>> {
+fn warning_example() -> Result<String, Box<dyn core::error::Error>> {
     let p = Measured::new(0.995_f64, 0.01)?;
     let result = erf_inv_u(p)?;
     Ok(format!("{result}\n"))
