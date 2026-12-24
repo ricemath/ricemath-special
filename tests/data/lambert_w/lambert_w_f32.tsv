@@ -2,6 +2,7 @@
 # Python 3.14.4; mpmath 1.3.0; numpy 2.3.5; scipy 1.16.3; precision 60 digits
 # O: mpmath lambertw (omega: lambertw(exp(x)), or a root finder of w + ln w = x); X: scipy
 # branch rows: x is the distance p from the branch point -1/e (W taken at p - 1/e)
+# peer is nan where scipy differs from O by more than 1e-8 relative (its own error)
 # bound: |y-o| <= k eps scale; scale = |o|; k = 64
 function	x	error	o	peer	scale	k
 lambert_w0	-0.3678794503211975	InvalidInput:x	-	-	-	32

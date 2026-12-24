@@ -11,7 +11,7 @@
 //! near -1/e    write u = 1 + W and p = x + 1/e. Then S(u) = (u - 1) exp(u) + 1 = e p, with the series
 //!              S(u) = sum_{k>=2} (k - 1) u^k / k!. The start is u = q - q^2/3 + 11 q^3/72 with
 //!              q = +-sqrt(2 e p) (inversion of that series; minus sign for branch -1); Halley's method
-//!              on S (S' = u exp(u), S'' = (u + 1) exp(u)). W = -1 + u keeps the relative accuracy of u.
+//!              on S (S' = u exp(u), S'' = (u + 1) exp(u)). W = -1 + u is rounded once to the type.
 //! W0, x <= 3   Halley's method on w exp(w) - x; the start is the series x - x^2 + 3/2 x^3 for small |x|,
 //!              else ln(1 + x)
 //! W0, x > 3    Halley's method on w + ln w = ln x, start L1 - L2 + L2/L1 with L1 = ln x, L2 = ln L1

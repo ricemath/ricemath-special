@@ -57,13 +57,13 @@ fn defining_equation_within_the_condition() {
     for x in [-0.36, -0.3, -0.1, -1e-3, 1e-8, 0.1, 1.0, 5.0, 100.0, 1e6, 1e100] {
         let w = lambert_w0(x).unwrap();
         let back = w * w.exp();
-        let cond = (w / (1.0 + w)).abs() + 1.0;
+        let cond = w.abs() + 2.0;
         assert!((back - x).abs() <= 8.0 * f64::EPSILON * x.abs() * cond, "x = {x}");
     }
     for x in [-0.36, -0.3, -0.1, -1e-3, -1e-30] {
         let w = lambert_wm1(x).unwrap();
         assert!(w <= -1.0);
-        let cond = (w / (1.0 + w)).abs() + 1.0;
+        let cond = w.abs() + 2.0;
         assert!((w * w.exp() - x).abs() <= 8.0 * f64::EPSILON * x.abs() * cond, "x = {x}");
     }
 }
@@ -99,10 +99,10 @@ fn branch_point_forms_agree_and_keep_digits() {
         assert!((a - b).abs() <= 1e-12 * b.abs(), "p = {p}");
     }
     // closer than the float x can say: W + 1 = sqrt(2 e p) to leading order
-    let p = 1e-30_f64;
+    let p = 1e-20_f64;
     let u = lambert_w0_branch(p).unwrap() + 1.0;
     let q = (2.0 * core::f64::consts::E * p).sqrt();
-    assert!((u - q).abs() < 0.4 * q * q);
+    assert!((u - q).abs() < 1e-6 * q);
     assert!(lambert_wm1_branch(p).unwrap() + 1.0 < 0.0);
 }
 

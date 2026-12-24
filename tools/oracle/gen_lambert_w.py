@@ -121,7 +121,10 @@ def rows_for(name: str, t: type, tmax: float) -> list[list[str]]:
             continue
         if abs(o) > tmax or (o != 0 and abs(o) < float(np.finfo(t).tiny)):
             continue
-        fields = [name, repr(x), "-", repr(float(o)), repr(peer(name, x))]
+        other = peer(name, x)  # scipy is wrong near the branch point and for tiny x on branch -1
+        if abs(other - float(o)) > 1e-8 * abs(float(o)) or not math.isfinite(other):
+            other = math.nan
+        fields = [name, repr(x), "-", repr(float(o)), repr(other)]
         out.append([*fields, repr(abs(float(o))), "64"])
     bad_inputs = [math.nan, math.inf]
     if "branch" in name:
@@ -174,6 +177,7 @@ def main() -> None:
         "# Python {}; mpmath {}; numpy {}; scipy {}; precision 60 digits".format(*versions),
         "# O: mpmath lambertw (omega: lambertw(exp(x)), or a root finder of w + ln w = x); X: scipy",
         "# branch rows: x is the distance p from the branch point -1/e (W taken at p - 1/e)",
+        "# peer is nan where scipy differs from O by more than 1e-8 relative (its own error)",
         "# bound: |y-o| <= k eps scale; scale = |o|; k = 64",
         "function\tx\terror\to\tpeer\tscale\tk",
     ]
