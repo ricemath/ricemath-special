@@ -1,9 +1,11 @@
 """Generate Bessel J, Y, I, K, scaled and spherical tables (O: mpmath, X: scipy.special)."""
+
 import argparse
 import importlib
 import math
 import pathlib
 import platform
+from typing import Any
 
 import numpy as np
 
@@ -14,43 +16,45 @@ NS = (0, 1, 2, 3, 5, 10, 30, 100)
 NEG_NS = (-1, -2, -7)
 
 
-def jy_env(n, x):
+def jy_env(n: int, x: float) -> float:
     """Amplitude of the oscillation (absolute error scale near the zeros)."""
     return math.sqrt(2 / (math.pi * x)) if x > abs(n) + 1 else 0.0
 
 
-def sph_env(n, x):
+def sph_env(n: int, x: float) -> float:
+    """Amplitude of the spherical oscillation."""
     return 1 / x if x > n + 1 else 0.0
 
 
 # name: (mp function, scipy function, domain x>0 only, oscillating envelope, sign-symmetric)
-def spec(name):
+def spec(name: str) -> tuple[Any, ...]:
+    """Return the mpmath function, the scipy function, the domain flag and the envelope."""
     ms = {
-        "bessel_jn": (lambda n, x: mp.besselj(n, x), lambda n, x: sp.jv(n, x), False, jy_env),
-        "bessel_yn": (lambda n, x: mp.bessely(n, x), lambda n, x: sp.yv(n, x), True, jy_env),
-        "bessel_in": (lambda n, x: mp.besseli(n, x), lambda n, x: sp.iv(n, x), False, None),
+        "bessel_jn": (mp.besselj, sp.jv, False, jy_env),
+        "bessel_yn": (mp.bessely, sp.yv, True, jy_env),
+        "bessel_in": (mp.besseli, sp.iv, False, None),
         "bessel_ine": (
             lambda n, x: mp.exp(-abs(x)) * mp.besseli(n, x),
-            lambda n, x: sp.ive(n, x),
+            sp.ive,
             False,
             None,
         ),
-        "bessel_kn": (lambda n, x: mp.besselk(n, x), lambda n, x: sp.kv(n, x), True, None),
+        "bessel_kn": (mp.besselk, sp.kv, True, None),
         "bessel_kne": (
             lambda n, x: mp.exp(x) * mp.besselk(n, x),
-            lambda n, x: sp.kve(n, x),
+            sp.kve,
             True,
             None,
         ),
         "spherical_bessel_j": (
             lambda n, x: mp.sqrt(mp.pi / (2 * x)) * mp.besselj(n + mp.mpf(1) / 2, x),
-            lambda n, x: sp.spherical_jn(n, x),
+            sp.spherical_jn,
             False,
             sph_env,
         ),
         "spherical_bessel_y": (
             lambda n, x: mp.sqrt(mp.pi / (2 * x)) * mp.bessely(n + mp.mpf(1) / 2, x),
-            lambda n, x: sp.spherical_yn(n, x),
+            sp.spherical_yn,
             True,
             sph_env,
         ),
@@ -76,7 +80,7 @@ FILL = {
 }
 
 
-def zeros():
+def zeros() -> list[tuple[int, Any]]:
     """Points at zeros of J_0, J_1, J_5, Y_0, Y_1 (found by mpmath)."""
     return [
         (0, mp.besseljzero(0, 3)),
@@ -87,14 +91,15 @@ def zeros():
     ]
 
 
-def oracle(name, mpf, n, x):
-    """Reference value; the spherical functions of negative x use j_n(-x) = (-1)^n j_n(x)."""
+def oracle(name: str, mpf: object, n: int, x: float) -> object:
+    """Give the reference value; spherical j_n(-x) = (-1)^n j_n(x) for negative x."""
     if name.startswith("spherical") and x < 0:
         return (-1) ** n * mp.re(mpf(n, mp.mpf(-x)))
     return mp.re(mpf(n, mp.mpf(x)))
 
 
-def rows_for(name, t, tmax):
+def rows_for(name: str, t: type, tmax: float) -> list[list[str]]:
+    """Make the rows of one function."""
     tiny = float(np.finfo(t).tiny)
     mpf, spf, positive, env = spec(name)
     spherical = name.startswith("spherical")
@@ -106,10 +111,12 @@ def rows_for(name, t, tmax):
         if name == "bessel_yn":
             points += [(0, float(zs[3][1])), (1, float(zs[4][1]))]
     if not positive:
-        points += [(n, -x) for n, x in points if x in (0.5, 2.5, 40, 1000) and not name.endswith("ne")]
+        points += [
+            (n, -x) for n, x in points if x in (0.5, 2.5, 40, 1000) and not name.endswith("ne")
+        ]
     out = []
-    for n, x in points:
-        x = float(t(x))
+    for n, x0 in points:
+        x = float(t(x0))
         o = oracle(name, mpf, n, x)
         if o != 0 and abs(o) < tiny:
             continue  # below the normal range of the type: relative error is not defined
@@ -119,7 +126,9 @@ def rows_for(name, t, tmax):
         peer = float(spf(n, x))
         scale = max(abs(o), mp.mpf(env(n, abs(x)) if env else 0), mp.mpf("1e-300"))
         k = 64 + abs(n)
-        out.append([name, str(n), repr(x), "-", repr(float(o)), repr(peer), repr(float(scale)), str(k)])
+        out.append(
+            [name, str(n), repr(x), "-", repr(float(o)), repr(peer), repr(float(scale)), str(k)]
+        )
     # invalid rows
     for x in (math.nan, math.inf):
         out.append([name, "1", repr(x), "InvalidInput:x", "-", "-", "-", "32"])
@@ -129,23 +138,35 @@ def rows_for(name, t, tmax):
     return out
 
 
-def fill_rows(fill, name, t, tmax):
+def fill_rows(fill: str, name: str, t: type, tmax: float) -> list[list[str]]:
+    """Make the rows of one fill function."""
     tiny = float(np.finfo(t).tiny)
     mpf, spf, _positive, env = spec(name)
     out = []
     for n in (0, 1, 2, 5, 10, 60):
-        for x in (0.5, 5, 24.9, 25.1, 60, 1000):
-            x = float(t(x))
+        for x0 in (0.5, 5, 24.9, 25.1, 60, 1000):
+            x = float(t(x0))
             o = oracle(name, mpf, n, x)
             if abs(o) > tmax or (o != 0 and abs(o) < tiny):
                 continue
             scale = max(abs(o), mp.mpf(env(n, x) if env else 0), mp.mpf("1e-300"))
-            out.append([fill, str(n), repr(x), "-", repr(float(o)), repr(float(spf(n, x))),
-                        repr(float(scale)), str(64 + n)])
+            out.append(
+                [
+                    fill,
+                    str(n),
+                    repr(x),
+                    "-",
+                    repr(float(o)),
+                    repr(float(spf(n, x))),
+                    repr(float(scale)),
+                    str(64 + n),
+                ]
+            )
     return out
 
 
 def main() -> None:
+    """Write the f64 and f32 tables."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
@@ -153,13 +174,21 @@ def main() -> None:
     header = [
         f"# generator: gen_bessel.py version 1; date {date}",
         "# Python {}; mpmath {}; numpy {}; scipy {}; precision 60 digits".format(*versions),
-        "# O: mpmath besselj, bessely, besseli, besselk; X: scipy.special jv, yv, iv, kv, ive, kve, spherical_jn, spherical_yn",
-        "# bound: |y-o| <= k eps scale; scale = max(|o|, oscillation envelope) for J, Y, j, y; k = 64 + |n|",
+        "# O: mpmath besselj, bessely, besseli, besselk; X: scipy.special jv, yv, iv, kv, ive, kve,",
+        "# spherical_jn, spherical_yn",
+        "# bound: |y-o| <= k eps scale; scale = max(|o|, oscillation envelope) for J, Y, j, y;",
+        "# k = 64 + |n|",
         "function\tn\tx\terror\to\tpeer\tscale\tk",
     ]
     names = (
-        "bessel_jn", "bessel_yn", "bessel_in", "bessel_ine", "bessel_kn", "bessel_kne",
-        "spherical_bessel_j", "spherical_bessel_y",
+        "bessel_jn",
+        "bessel_yn",
+        "bessel_in",
+        "bessel_ine",
+        "bessel_kn",
+        "bessel_kne",
+        "spherical_bessel_j",
+        "spherical_bessel_y",
     )
     for suffix, t in (("", np.float64), ("_f32", np.float32)):
         tmax = float(np.finfo(t).max)
@@ -170,12 +199,19 @@ def main() -> None:
             rows += fill_rows(fill, name, t, tmax)
         # Order 0 and 1 wrappers: the same rows under their own names.
         for name, (zero, one) in ALIAS.items():
-            rows += [[zero if r[1] == "0" else one, *r[1:]] for r in rows if r[0] == name and r[1] in ("0", "1")]
+            rows += [
+                [zero if r[1] == "0" else one, *r[1:]]
+                for r in rows
+                if r[0] == name and r[1] in ("0", "1")
+            ]
         path = HERE.parents[1] / "tests/data/bessel" / f"bessel{suffix}.tsv"
         path.parent.mkdir(exist_ok=True)
         path.write_text("\n".join(header + ["\t".join(r) for r in rows]) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
-    with mp.workdps(60), np.errstate(over="ignore", under="ignore", divide="ignore", invalid="ignore"):
+    with (
+        mp.workdps(60),
+        np.errstate(over="ignore", under="ignore", divide="ignore", invalid="ignore"),
+    ):
         main()
