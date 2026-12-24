@@ -1429,6 +1429,20 @@ The Lambert W function `W(x)` is the inverse of `w exp(w)`: it solves `w exp(w) 
 
 **How it fits:** Part of the Lambert W family.
 
+## Python: functions added from the C library
+
+**What it is:** The Python package `pyrmathspecial` now has 22 more functions of the C library, each with an `_f32` form and a form for measured arguments (objects with `nominal` and `std_dev`): `beta_inc_c`, `binomial`, `binomial_cdf`, `dilog`, `dirichlet_eta`, `expint_e1`, `expint_en`, `f_cdf`, `f_sf`, `hurwitz_zeta`, `ln_binomial`, `ln_erfc`, `ln_normal_cdf`, `ln_normal_quantile`, `ln_pochhammer`, `normal_cdf`, `normal_quantile`, `normal_quantile_upper`, `polygamma`, `student_t_cdf`, `zeta`, `zetac`.
+
+**Inputs and result:** All inputs and the result are plain numbers without a unit. A chance is from 0 to 1, not in percent. The integer orders `n` of `expint_en` and `polygamma` are whole numbers.
+
+**Errors:** An input outside its limits raises `InvalidInputError` (also `ValueError`). A result that is not finite raises `NoValueError`. A solver that does not converge raises `NoConvergenceError`.
+
+**Example:** `pyrmathspecial.zetac(10.0)` gives `0.0009945751278180855`.
+
+**More detail:** Each function has its own section with the inputs table in the Python README.
+
+**How it fits:** These functions use the same C export as the other languages.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
