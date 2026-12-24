@@ -165,7 +165,9 @@ fn checked<T: Float>(a: T, b: T, c: T, x: T) -> Result<(f64, f64, f64, f64), Err
 
 /// The Gauss hypergeometric function `F(a, b; c; x)` for real `a`, `b`, `c`, `x` (no unit).
 ///
-/// Valid range: all arguments finite; `c` not within `1e-9` of `0, -1, -2, ...`. The direct series
+/// # Usage
+///
+/// The plain call is `hyp2f1(a, b, c, x)`; all four are dimensionless reals. Valid range: all arguments finite; `c` not within `1e-9` of `0, -1, -2, ...`. The direct series
 /// is used for `-1 < x <= 0.9`; when `a` or `b` is a whole number `<= 0` the finite sum is used for
 /// every `x`.
 ///
@@ -180,6 +182,10 @@ fn checked<T: Float>(a: T, b: T, c: T, x: T) -> Result<(f64, f64, f64, f64), Err
 /// let v = ricemath_special::hyp2f1::hyp2f1(1.0_f64, 1.0, 2.0, 0.5).unwrap();
 /// assert!((v - 2.0 * core::f64::consts::LN_2).abs() < 1e-13);
 /// ```
+///
+/// # See also
+///
+/// - [`hyp2f1_regularized`]: the same value divided by `Gamma(c)`.
 pub fn hyp2f1<T: Float>(a: T, b: T, c: T, x: T) -> Result<T, Error> {
     let (a, b, c, x) = checked(a, b, c, x)?;
     value(T::from_f64(core(a, b, c, x)?))
@@ -187,7 +193,9 @@ pub fn hyp2f1<T: Float>(a: T, b: T, c: T, x: T) -> Result<T, Error> {
 
 /// The regularized function `F(a, b; c; x) / Gamma(c)` for real `a`, `b`, `c`, `x` (no unit).
 ///
-/// Valid range and errors as for [`hyp2f1`]; `c` at `0, -1, -2, ...` is an invalid input in this
+/// # Usage
+///
+/// The plain call is `hyp2f1_regularized(a, b, c, x)`. Valid range and errors as for [`hyp2f1`]; `c` at `0, -1, -2, ...` is an invalid input in this
 /// stage. `NoValue` ("not supported") also where `Gamma(c)` has no finite value.
 ///
 /// # Errors
@@ -200,6 +208,10 @@ pub fn hyp2f1<T: Float>(a: T, b: T, c: T, x: T) -> Result<T, Error> {
 /// let v = ricemath_special::hyp2f1::hyp2f1_regularized(1.0_f64, 1.0, 2.0, 0.5).unwrap();
 /// assert!((v - 2.0 * core::f64::consts::LN_2).abs() < 1e-13); // Gamma(2) = 1
 /// ```
+///
+/// # See also
+///
+/// - [`hyp2f1`]: the function without the division by `Gamma(c)`.
 pub fn hyp2f1_regularized<T: Float>(a: T, b: T, c: T, x: T) -> Result<T, Error> {
     let (a, b, c, x) = checked(a, b, c, x)?;
     let f = core(a, b, c, x)?;
