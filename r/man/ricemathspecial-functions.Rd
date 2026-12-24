@@ -152,10 +152,30 @@
 \alias{rm_spherical_bessel_j_f32}
 \alias{rm_spherical_bessel_y}
 \alias{rm_spherical_bessel_y_f32}
+\alias{rm_bessel_j_fill}
+\alias{rm_bessel_j_fill_f32}
+\alias{rm_bessel_y_fill}
+\alias{rm_bessel_y_fill_f32}
+\alias{rm_bessel_i_fill}
+\alias{rm_bessel_i_fill_f32}
+\alias{rm_bessel_ie_fill}
+\alias{rm_bessel_ie_fill_f32}
+\alias{rm_bessel_k_fill}
+\alias{rm_bessel_k_fill_f32}
+\alias{rm_bessel_ke_fill}
+\alias{rm_bessel_ke_fill_f32}
 \alias{rm_airy}
 \alias{rm_airy_f32}
 \alias{rm_airy_scaled}
 \alias{rm_airy_scaled_f32}
+\alias{rm_airy_ai_zeros}
+\alias{rm_airy_ai_zeros_f32}
+\alias{rm_airy_aip_zeros}
+\alias{rm_airy_aip_zeros_f32}
+\alias{rm_airy_bi_zeros}
+\alias{rm_airy_bi_zeros_f32}
+\alias{rm_airy_bip_zeros}
+\alias{rm_airy_bip_zeros_f32}
 \alias{rm_version}
 \title{Special functions}
 \description{
@@ -315,10 +335,30 @@ rm_spherical_bessel_j(n, x)
 rm_spherical_bessel_j_f32(n, x)
 rm_spherical_bessel_y(n, x)
 rm_spherical_bessel_y_f32(n, x)
+rm_bessel_j_fill(x, len)
+rm_bessel_j_fill_f32(x, len)
+rm_bessel_y_fill(x, len)
+rm_bessel_y_fill_f32(x, len)
+rm_bessel_i_fill(x, len)
+rm_bessel_i_fill_f32(x, len)
+rm_bessel_ie_fill(x, len)
+rm_bessel_ie_fill_f32(x, len)
+rm_bessel_k_fill(x, len)
+rm_bessel_k_fill_f32(x, len)
+rm_bessel_ke_fill(x, len)
+rm_bessel_ke_fill_f32(x, len)
 rm_airy(x)
 rm_airy_f32(x)
 rm_airy_scaled(x)
 rm_airy_scaled_f32(x)
+rm_airy_ai_zeros(len)
+rm_airy_ai_zeros_f32(len)
+rm_airy_aip_zeros(len)
+rm_airy_aip_zeros_f32(len)
+rm_airy_bi_zeros(len)
+rm_airy_bi_zeros_f32(len)
+rm_airy_bip_zeros(len)
+rm_airy_bip_zeros_f32(len)
 rm_version()
 }
 \arguments{
@@ -328,6 +368,7 @@ rm_version()
 \item{d2}{One number with no unit.}
 \item{df}{One number with no unit.}
 \item{k}{One number with no unit.}
+\item{len}{One number with no unit.}
 \item{ln_p}{One number with no unit.}
 \item{n}{One number with no unit.}
 \item{p}{One number with no unit.}
@@ -337,7 +378,8 @@ rm_version()
 \item{x}{One number with no unit.}
 }
 \value{
-One number. \code{rm_version} gives the version text of the C library.
+One number, except for the Airy functions (four numbers) and the functions with a
+\code{len} argument (\code{len} numbers). \code{rm_version} gives the version text of the C library.
 }
 \section{Errors}{
 A rejected input raises a condition of class \code{ricemath_error}

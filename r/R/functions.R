@@ -79,9 +79,23 @@
   bessel_kne = c("n", "x"),
   spherical_bessel_j = c("n", "x"),
   spherical_bessel_y = c("n", "x"),
+  bessel_j_fill = c("x", "len"),
+  bessel_y_fill = c("x", "len"),
+  bessel_i_fill = c("x", "len"),
+  bessel_ie_fill = c("x", "len"),
+  bessel_k_fill = c("x", "len"),
+  bessel_ke_fill = c("x", "len"),
   airy = c("x"),
-  airy_scaled = c("x")
+  airy_scaled = c("x"),
+  airy_ai_zeros = c("len"),
+  airy_aip_zeros = c("len"),
+  airy_bi_zeros = c("len"),
+  airy_bip_zeros = c("len")
 )
+
+.uint_names <- c("expint_en", "polygamma", "spherical_bessel_j", "spherical_bessel_y")
+.int_names <- c("bessel_jn", "bessel_yn", "bessel_in", "bessel_ine", "bessel_kn", "bessel_kne")
+.len_names <- c("bessel_j_fill", "bessel_y_fill", "bessel_i_fill", "bessel_ie_fill", "bessel_k_fill", "bessel_ke_fill", "airy_ai_zeros", "airy_aip_zeros", "airy_bi_zeros", "airy_bip_zeros")
 
 .fail <- function(kind, message, code, field, reason) {
   stop(structure(
@@ -101,11 +115,27 @@
     }
     values[[i]] <- as.double(item)
   }
-  # The order of polygamma and expint_en is an unsigned 32-bit integer in the C library.
-  if (name %in% c("polygamma", "expint_en")) {
+  # The order of these functions is an unsigned 32-bit integer in the C library.
+  if (name %in% .uint_names) {
     n <- values[[1L]]
     if (!is.finite(n) || n < 0 || n > 4294967295 || n != floor(n)) {
       .fail("invalid_input", "n must be a whole number from 0 to 4294967295", NA_integer_, "n",
+            "not a whole number in range")
+    }
+  }
+  # The order of these functions is a signed 32-bit integer in the C library.
+  if (name %in% .int_names) {
+    n <- values[[1L]]
+    if (!is.finite(n) || n < -2147483648 || n > 2147483647 || n != floor(n)) {
+      .fail("invalid_input", "n must be a whole number from -2147483648 to 2147483647",
+            NA_integer_, "n", "not a whole number in range")
+    }
+  }
+  # The count of the values that these functions write into a buffer.
+  if (name %in% .len_names) {
+    len <- values[[length(values)]]
+    if (!is.finite(len) || len < 0 || len > 1e7 || len != floor(len)) {
+      .fail("invalid_input", "len must be a whole number from 0 to 10000000", NA_integer_, "len",
             "not a whole number in range")
     }
   }
@@ -426,6 +456,30 @@ rm_spherical_bessel_y <- function(n, x) .invoke("spherical_bessel_y", FALSE, lis
 
 rm_spherical_bessel_y_f32 <- function(n, x) .invoke("spherical_bessel_y", TRUE, list(n, x))
 
+rm_bessel_j_fill <- function(x, len) .invoke("bessel_j_fill", FALSE, list(x, len))
+
+rm_bessel_j_fill_f32 <- function(x, len) .invoke("bessel_j_fill", TRUE, list(x, len))
+
+rm_bessel_y_fill <- function(x, len) .invoke("bessel_y_fill", FALSE, list(x, len))
+
+rm_bessel_y_fill_f32 <- function(x, len) .invoke("bessel_y_fill", TRUE, list(x, len))
+
+rm_bessel_i_fill <- function(x, len) .invoke("bessel_i_fill", FALSE, list(x, len))
+
+rm_bessel_i_fill_f32 <- function(x, len) .invoke("bessel_i_fill", TRUE, list(x, len))
+
+rm_bessel_ie_fill <- function(x, len) .invoke("bessel_ie_fill", FALSE, list(x, len))
+
+rm_bessel_ie_fill_f32 <- function(x, len) .invoke("bessel_ie_fill", TRUE, list(x, len))
+
+rm_bessel_k_fill <- function(x, len) .invoke("bessel_k_fill", FALSE, list(x, len))
+
+rm_bessel_k_fill_f32 <- function(x, len) .invoke("bessel_k_fill", TRUE, list(x, len))
+
+rm_bessel_ke_fill <- function(x, len) .invoke("bessel_ke_fill", FALSE, list(x, len))
+
+rm_bessel_ke_fill_f32 <- function(x, len) .invoke("bessel_ke_fill", TRUE, list(x, len))
+
 rm_airy <- function(x) .invoke("airy", FALSE, list(x))
 
 rm_airy_f32 <- function(x) .invoke("airy", TRUE, list(x))
@@ -433,3 +487,19 @@ rm_airy_f32 <- function(x) .invoke("airy", TRUE, list(x))
 rm_airy_scaled <- function(x) .invoke("airy_scaled", FALSE, list(x))
 
 rm_airy_scaled_f32 <- function(x) .invoke("airy_scaled", TRUE, list(x))
+
+rm_airy_ai_zeros <- function(len) .invoke("airy_ai_zeros", FALSE, list(len))
+
+rm_airy_ai_zeros_f32 <- function(len) .invoke("airy_ai_zeros", TRUE, list(len))
+
+rm_airy_aip_zeros <- function(len) .invoke("airy_aip_zeros", FALSE, list(len))
+
+rm_airy_aip_zeros_f32 <- function(len) .invoke("airy_aip_zeros", TRUE, list(len))
+
+rm_airy_bi_zeros <- function(len) .invoke("airy_bi_zeros", FALSE, list(len))
+
+rm_airy_bi_zeros_f32 <- function(len) .invoke("airy_bi_zeros", TRUE, list(len))
+
+rm_airy_bip_zeros <- function(len) .invoke("airy_bip_zeros", FALSE, list(len))
+
+rm_airy_bip_zeros_f32 <- function(len) .invoke("airy_bip_zeros", TRUE, list(len))
