@@ -96,6 +96,66 @@
 \alias{rm_struve_l0_f32}
 \alias{rm_struve_l1}
 \alias{rm_struve_l1_f32}
+\alias{rm_bessel_j0}
+\alias{rm_bessel_j0_f32}
+\alias{rm_bessel_j1}
+\alias{rm_bessel_j1_f32}
+\alias{rm_bessel_y0}
+\alias{rm_bessel_y0_f32}
+\alias{rm_bessel_y1}
+\alias{rm_bessel_y1_f32}
+\alias{rm_bessel_i0}
+\alias{rm_bessel_i0_f32}
+\alias{rm_bessel_i1}
+\alias{rm_bessel_i1_f32}
+\alias{rm_bessel_i0e}
+\alias{rm_bessel_i0e_f32}
+\alias{rm_bessel_i1e}
+\alias{rm_bessel_i1e_f32}
+\alias{rm_bessel_k0}
+\alias{rm_bessel_k0_f32}
+\alias{rm_bessel_k1}
+\alias{rm_bessel_k1_f32}
+\alias{rm_bessel_k0e}
+\alias{rm_bessel_k0e_f32}
+\alias{rm_bessel_k1e}
+\alias{rm_bessel_k1e_f32}
+\alias{rm_airy_ai}
+\alias{rm_airy_ai_f32}
+\alias{rm_airy_aip}
+\alias{rm_airy_aip_f32}
+\alias{rm_airy_bi}
+\alias{rm_airy_bi_f32}
+\alias{rm_airy_bip}
+\alias{rm_airy_bip_f32}
+\alias{rm_airy_aie}
+\alias{rm_airy_aie_f32}
+\alias{rm_airy_aipe}
+\alias{rm_airy_aipe_f32}
+\alias{rm_airy_bie}
+\alias{rm_airy_bie_f32}
+\alias{rm_airy_bipe}
+\alias{rm_airy_bipe_f32}
+\alias{rm_bessel_jn}
+\alias{rm_bessel_jn_f32}
+\alias{rm_bessel_yn}
+\alias{rm_bessel_yn_f32}
+\alias{rm_bessel_in}
+\alias{rm_bessel_in_f32}
+\alias{rm_bessel_ine}
+\alias{rm_bessel_ine_f32}
+\alias{rm_bessel_kn}
+\alias{rm_bessel_kn_f32}
+\alias{rm_bessel_kne}
+\alias{rm_bessel_kne_f32}
+\alias{rm_spherical_bessel_j}
+\alias{rm_spherical_bessel_j_f32}
+\alias{rm_spherical_bessel_y}
+\alias{rm_spherical_bessel_y_f32}
+\alias{rm_airy}
+\alias{rm_airy_f32}
+\alias{rm_airy_scaled}
+\alias{rm_airy_scaled_f32}
 \alias{rm_version}
 \title{Special functions}
 \description{
@@ -199,6 +259,66 @@ rm_struve_l0(x)
 rm_struve_l0_f32(x)
 rm_struve_l1(x)
 rm_struve_l1_f32(x)
+rm_bessel_j0(x)
+rm_bessel_j0_f32(x)
+rm_bessel_j1(x)
+rm_bessel_j1_f32(x)
+rm_bessel_y0(x)
+rm_bessel_y0_f32(x)
+rm_bessel_y1(x)
+rm_bessel_y1_f32(x)
+rm_bessel_i0(x)
+rm_bessel_i0_f32(x)
+rm_bessel_i1(x)
+rm_bessel_i1_f32(x)
+rm_bessel_i0e(x)
+rm_bessel_i0e_f32(x)
+rm_bessel_i1e(x)
+rm_bessel_i1e_f32(x)
+rm_bessel_k0(x)
+rm_bessel_k0_f32(x)
+rm_bessel_k1(x)
+rm_bessel_k1_f32(x)
+rm_bessel_k0e(x)
+rm_bessel_k0e_f32(x)
+rm_bessel_k1e(x)
+rm_bessel_k1e_f32(x)
+rm_airy_ai(x)
+rm_airy_ai_f32(x)
+rm_airy_aip(x)
+rm_airy_aip_f32(x)
+rm_airy_bi(x)
+rm_airy_bi_f32(x)
+rm_airy_bip(x)
+rm_airy_bip_f32(x)
+rm_airy_aie(x)
+rm_airy_aie_f32(x)
+rm_airy_aipe(x)
+rm_airy_aipe_f32(x)
+rm_airy_bie(x)
+rm_airy_bie_f32(x)
+rm_airy_bipe(x)
+rm_airy_bipe_f32(x)
+rm_bessel_jn(n, x)
+rm_bessel_jn_f32(n, x)
+rm_bessel_yn(n, x)
+rm_bessel_yn_f32(n, x)
+rm_bessel_in(n, x)
+rm_bessel_in_f32(n, x)
+rm_bessel_ine(n, x)
+rm_bessel_ine_f32(n, x)
+rm_bessel_kn(n, x)
+rm_bessel_kn_f32(n, x)
+rm_bessel_kne(n, x)
+rm_bessel_kne_f32(n, x)
+rm_spherical_bessel_j(n, x)
+rm_spherical_bessel_j_f32(n, x)
+rm_spherical_bessel_y(n, x)
+rm_spherical_bessel_y_f32(n, x)
+rm_airy(x)
+rm_airy_f32(x)
+rm_airy_scaled(x)
+rm_airy_scaled_f32(x)
 rm_version()
 }
 \arguments{
