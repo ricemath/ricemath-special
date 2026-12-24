@@ -3,6 +3,12 @@
 *> then PERFORM RM-<NAME>-U (the paragraphs are in rmuncert-proc.cpy; COPY that file
 *> in the PROCEDURE DIVISION, and COPY RMUNCERT-NOTE there too).
 *> A standard deviation of 0 is an exact input.
+*> Kinds added by the -U calls (see ricemath_special_uncertain.h).
+       78 RM-INVALID-CORRELATION    VALUE 7.
+       78 RM-UNAVAILABLE            VALUE 8.
+*> Kinds of the note.
+       78 RM-NOTE-NEAR-LIMIT        VALUE 1.
+       78 RM-NOTE-UNAVAILABLE       VALUE 2.
        01 RM-U-IN.
           05 RM-U-INPUT OCCURS 3.
              10 RM-U-VALUE             COMP-2.
