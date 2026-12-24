@@ -26,7 +26,7 @@
 use crate::error::{Error, check_finite, check_non_negative, value};
 use crate::float::Float;
 use crate::generated::airy_consts::{AI0, AIP0_NEG, PI_LOW};
-use crate::generated::consts::SQRT_PI;
+
 
 /// Largest number of zeros of one call.
 pub const MAX_ZEROS: usize = 100_000;
@@ -221,7 +221,8 @@ fn quad(x: f64, scaled: bool) -> Quad {
     let zd = zeta_dd(z);
     let a = asym(zd.0);
     let q4 = libm::sqrt(libm::sqrt(z));
-    let (pref, dpref) = (1.0 / (SQRT_PI * q4), q4 / SQRT_PI);
+    let sqrt_pi = libm::sqrt(core::f64::consts::PI);
+    let (pref, dpref) = (1.0 / (sqrt_pi * q4), q4 / sqrt_pi);
     if x > 0.0 {
         let (ai, aip) = (0.5 * pref * a.alt_u, -0.5 * dpref * a.alt_v);
         let (bi, bip) = (pref * a.pos_u, dpref * a.pos_v);

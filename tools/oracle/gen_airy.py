@@ -106,7 +106,7 @@ def rows_for(name: str, t: type, tmax: float) -> list[list[str]]:
         if o != 0 and abs(o) < tiny:
             continue  # below the normal range of the type
         scale = max(abs(o), mp.mpf(envelope(name, x)), mp.mpf("1e-300"))
-        k = 64 + int(zeta(x))
+        k = 64
         out.append([name, repr(x), "-", repr(float(o)), repr(peer(name, x)), repr(float(scale)), str(k)])
     out.extend([name, repr(bad), "InvalidInput:x", "-", "-", "-", "32"] for bad in (math.nan, math.inf))
     if scaled:
@@ -163,7 +163,7 @@ def main() -> None:
         "# Python {}; mpmath {}; numpy {}; scipy {}; precision 60 digits".format(*versions),
         "# O: mpmath airyai, airybi (value and derivative); X: scipy.special airy, airye",
         "# bound: |y-o| <= k eps scale; scale = max(|o|, oscillation amplitude) for x < 0;",
-        "# k = 64 + int(2/3 |x|^(3/2))",
+        "# k = 64",
         "function\tx\terror\to\tpeer\tscale\tk",
     ]
     folder = ROOT / "tests/data/airy"
