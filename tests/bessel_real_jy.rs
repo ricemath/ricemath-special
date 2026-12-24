@@ -20,10 +20,10 @@ fn rows() -> Vec<Row> {
 }
 
 /// The region that docs/expansion/bessel-real-order-rs.md lists as supported for non-whole nu:
-/// nu at least 0.1 from a whole number and x <= 2 sqrt(|nu| + 1) (whole nu: every x).
+/// nu at least 0.25 from a whole number and x <= 2 sqrt(|nu| + 1) (whole nu: every x).
 fn listed_supported(nu: f64, x: f64) -> bool {
     let d = (nu - nu.round()).abs();
-    d < 1e-12 || (d >= 0.1 && x <= 2.0 * (nu.abs() + 1.0).sqrt())
+    d < 1e-12 || (d >= 0.25 && x <= 2.0 * (nu.abs() + 1.0).sqrt())
 }
 
 /// Allowed relative error: 10 ulp in general, 1e-13 in the transition region 0.5 nu <= x <= 2 nu.

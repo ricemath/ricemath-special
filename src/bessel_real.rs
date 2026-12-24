@@ -24,7 +24,7 @@
 
 use crate::error::Error;
 use crate::float::Float;
-use crate::gamma::{cos_pi, gamma_core, ln_gamma_1p, sin_pi};
+use crate::gamma::{cos_pi, gamma_core, ln_gamma_1p, ln_gamma_difference, sin_pi};
 
 /// Largest `|nu|` of this part.
 pub const MAX_NU: f64 = 200.0;
@@ -405,14 +405,21 @@ const JY_ZERO_NOT_SUPPORTED: Error = Error::NoValue {
     reason: "not supported: negative non-whole order at x = 0",
 };
 
-/// `Gamma(1 + a)` for `0 <= a < 1`, more accurate than `gamma_core` here: the exponential of
-/// `ln Gamma(1 + a)`, which is small, by the series near 1 and by `Gamma(1 + a) = a Gamma(a)` above.
+/// `Gamma(1 + a)` for `0 <= a < 1`, more accurate than `gamma_core` here. Near 1 the exponential of
+/// the series `ln Gamma(1 + a)`; otherwise `Gamma(1 + a) = Gamma(20 + a) / prod_{j=1}^{19} (a + j)`
+/// with `Gamma(20 + a) = 19! exp(L(20, a))` (the difference of the crate, no cancellation) and the
+/// factors `j / (a + j)` multiplied in double-double.
 fn gamma_1p(a: f64) -> f64 {
-    if a > 0.75 {
-        a * libm::exp(ln_gamma_1p(a - 1.0))
-    } else {
-        libm::exp(ln_gamma_1p(a))
+    if a <= 0.25 {
+        return libm::exp(ln_gamma_1p(a));
     }
+    let mut r = (1.0, 0.0);
+    let mut j = 1.0;
+    while j < 20.0 {
+        r = dd_mul(r, dd_mul((j, 0.0), dd_inv(two_sum(a, j))));
+        j += 1.0;
+    }
+    (r.0 + r.1) * libm::exp(ln_gamma_difference(20.0, a))
 }
 
 fn two_sum(a: f64, b: f64) -> (f64, f64) {
@@ -606,7 +613,7 @@ pub fn bessel_j_nu<T: Float>(nu: T, x: T) -> Result<T, Error> {
 ///
 /// As [`bessel_j_nu`]. At `x = 0` the result is `-infinity` for `nu >= 0` (and for negative whole
 /// `nu` the sign is `(-1)^nu` times that). Non-whole `nu` uses DLMF 10.2.3 on the two series; the
-/// call is refused where that loses digits (`nu` within about 0.1 of a whole number, or larger `x`).
+/// call is refused where that loses digits (`nu` within about 0.25 of a whole number, or larger `x`).
 ///
 /// # Errors
 ///
