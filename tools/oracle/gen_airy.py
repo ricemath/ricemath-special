@@ -116,7 +116,7 @@ def rows_for(name: str, t: type, tmax: float) -> list[list[str]]:
     out = []
     for x0 in xs:
         x = float(t(x0))
-        o = reference(name, x)
+        o = mp.mpf(reference(name, x))
         if abs(o) > tmax:
             out.append([label, repr(x), "NoValue", "-", "-", "-", "32"])
             continue
@@ -155,8 +155,9 @@ def lit(value: float) -> str:
 
 def split(value: float) -> tuple[float, float]:
     """Return the double-double pair of a high-precision value."""
-    hi = float(value)
-    return hi, float(value - mp.mpf(hi))
+    exact = mp.mpf(value)
+    hi = float(exact)
+    return hi, float(exact - hi)
 
 
 def write_consts(date: str) -> None:
