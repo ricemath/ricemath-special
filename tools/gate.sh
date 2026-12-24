@@ -315,6 +315,8 @@ step "Java: C reference, header coverage, fixture replay, errors and four thread
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include java/src/test/c/reference.c -L target/release -lricemath_special_capi -lm -o target/java/reference
 LD_LIBRARY_PATH=target/release target/java/reference > target/java/reference.tsv
 java --enable-native-access=ALL-UNNAMED -Dricemath.special.lib="$PWD/target/release/libricemath_special_capi.so" -cp target/java/classes com.ricemath.special.BindingTest target/java/reference.tsv
+step "Java: uncertainty core types and Propagate methods"
+java --enable-native-access=ALL-UNNAMED -Dricemath.special.lib="$PWD/target/release/libricemath_special_capi.so" -cp target/java/classes com.ricemath.special.UncertaintyCoreTest
 step "Java: loader precedence, packed jar, system path and missing-library diagnostics"
 java --enable-native-access=ALL-UNNAMED -cp target/java/classes com.ricemath.special.LoaderTest "$PWD/target/release/libricemath_special_capi.so"
 step "Java: Maven metadata and jar replay without loader overrides"
