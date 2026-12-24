@@ -6,8 +6,7 @@ import { setEngine } from "../src/engine.ts";
 import * as plain from "../src/functions.ts";
 import * as measured from "../src/uncertain.ts";
 
-const path = process.env.RICEMATH_SPECIAL_WASM;
-assert.ok(path, "RICEMATH_SPECIAL_WASM must name the built module");
+const path = process.env.RICEMATH_SPECIAL_WASM ?? "target/wasm/ricemath_special_wasm.wasm";
 setEngine(await load(await readFile(path)));
 
 type Row = (number | string)[][];
