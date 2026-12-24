@@ -22,6 +22,10 @@ function [y, err] = ricemath_special_call(name, outputs, varargin)
     for k = 1:numel(varargin)
         v = varargin{k};
         if ~((isnumeric(v) || islogical(v)) && isreal(v))
+            if isstruct(v)
+                [y, err] = measured_call(name, use_single, varargin, k);
+                return
+            end
             error('ricemath:special:usage', 'inputs must be real numeric arrays');
         end
         use_single = use_single || isa(v, 'single');

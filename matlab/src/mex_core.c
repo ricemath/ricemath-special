@@ -136,7 +136,12 @@ static mxArray *uncertain_result(const rm_uentry *entry, const rm_uresult *r)
     mxSetField(result, 0, "std_dev", mxCreateDoubleScalar(r->sd));
     mxSetField(result, 0, "gradient", gradient);
     mxSetField(result, 0, "note", mxCreateDoubleScalar((double)r->note));
-    mxSetField(result, 0, "names", mxCreateString(entry->names));
+    const char *names = entry->names;
+    for (int k = 0; k < entry->nlead && names != NULL; k++) {
+        names = strchr(names, ',');
+        names = (names == NULL) ? NULL : &names[1];
+    }
+    mxSetField(result, 0, "names", mxCreateString((names == NULL) ? "" : names));
     return result;
 }
 
@@ -159,6 +164,11 @@ static void run_uncertain(const mxArray *const *args, mxArray **result, mxArray 
     const double *values = mxGetPr(args[2]);
     const double *spread = mxGetPr(args[3]);
     for (int k = 0; k < entry->nlead; k++) {
+        if (spread[k] != 0.0) {
+            mexErrMsgIdAndTxt("ricemath:special:invalid_input", "%s",
+                              "invalid input std_dev: a count or integer order must be exact (std_dev 0)");
+            return;
+        }
         if ((((entry->uint_mask >> k) & 1U) != 0U) && !is_uint32_value(values[k])) {
             mexErrMsgIdAndTxt("ricemath:special:invalid_input", "%s",
                               "integer argument outside 0 to 4294967295");
