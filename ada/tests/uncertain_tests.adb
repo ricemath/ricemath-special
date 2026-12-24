@@ -30,7 +30,10 @@ procedure Uncertain_Tests with SPARK_Mode => Off is
    package Gr is new Ricemath_Special.Gamma_Ratio (G, Bf);
    package Pg is new Ricemath_Special.Polygamma (G);
 
-   Names : constant String := "beta,ln_beta,beta_inc_inv,erf,erfc,erfcx,dawson,gamma,ln_gamma,gamma_p_inv,gamma_q_inv,gamma_ratio,pochhammer,beta_inc,gamma_p,gamma_q,digamma,trigamma";
+   Names : constant String :=
+     "beta,ln_beta,beta_inc_inv,erf,erfc,erfcx,dawson,gamma,ln_gamma,"
+     & "gamma_p_inv,gamma_q_inv,gamma_ratio,pochhammer,beta_inc,gamma_p,"
+     & "gamma_q,digamma,trigamma";
    --  The functions of the Ada package, comma separated.
 
    function Name_At (Position : Positive) return String is
