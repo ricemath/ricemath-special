@@ -35,10 +35,17 @@ fn warning_example() -> Result<String, Box<dyn std::error::Error>> {
 // Given the example of the page, when it runs, then the output equals the page and the uncertain value has the bits of the plain call.
 #[test]
 fn example_matches_the_page() {
-    let both = format!("{}{}", plain_example().unwrap(), uncertain_example().unwrap());
+    let both = format!(
+        "{}{}",
+        plain_example().unwrap(),
+        uncertain_example().unwrap()
+    );
     assert_eq!(both, expected("example"));
     let x = Measured::new(0.5_f64, 0.01).unwrap();
-    assert_eq!(erf_u(x).unwrap().value.to_bits(), erf(0.5_f64).unwrap().to_bits());
+    assert_eq!(
+        erf_u(x).unwrap().value.to_bits(),
+        erf(0.5_f64).unwrap().to_bits()
+    );
 }
 
 // Given an input near its limit, when the uncertain call runs, then the full result carries a near_limit warning that names the input.
@@ -64,7 +71,8 @@ fn every_function_names_its_uncertain_form() {
             .unwrap_or_else(|| panic!("no uncertain form for {name}"));
         let in_scope = line.contains("**Limits that give a warning:**");
         assert!(
-            (in_scope && line.contains("**Corners and jumps:**")) || line.contains("plain numbers only"),
+            (in_scope && line.contains("**Corners and jumps:**"))
+                || line.contains("plain numbers only"),
             "{name}"
         );
     }
