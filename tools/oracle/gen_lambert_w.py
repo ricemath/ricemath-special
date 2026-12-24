@@ -102,11 +102,7 @@ NAMES = (
     "wright_omega_u",
 )
 SD = 0.01  # the standard deviation of the _u rows; o is |derivative| * SD
-
-
-def inv_e() -> Any:
-    """Return 1/e at working precision."""
-    return mp.exp(-1)
+INV_E = mp.exp(-1)  # 1/e at the working precision set by gen_airy
 
 
 def omega(x: float) -> float:
@@ -129,7 +125,7 @@ def reference_w(name: str, xm: float, branch: int) -> tuple[str, float | None]:
     """Return the reference of a lambert function (not omega) at the real x."""
     if branch and xm == 0:
         return "NoValue", None
-    if xm == -inv_e():
+    if xm == -INV_E:
         return at_branch_point(name)
     w = mp.lambertw(xm, branch).real
     if "prime" in name:
@@ -147,12 +143,12 @@ def reference(name: str, x: float) -> tuple[str, float | None]:
         w = omega(xm)
         return "-", (w / (1 + w) if name.endswith("prime") else w)
     if "branch" in name:
-        if not math.isfinite(x) or x < 0 or (branch and xm > inv_e()):
+        if not math.isfinite(x) or x < 0 or (branch and xm > INV_E):
             return "InvalidInput:p", None
-        xm -= inv_e()
+        xm -= INV_E
         if xm == 0:
             return at_branch_point(name)
-    elif not math.isfinite(x) or xm < -inv_e() or (branch and xm > 0):
+    elif not math.isfinite(x) or xm < -INV_E or (branch and xm > 0):
         return "InvalidInput:x", None
     return reference_w(name, xm, branch)
 
@@ -238,7 +234,7 @@ def rows_for(name: str, t: type, tmax: float) -> list[list[str]]:
 
 def write_consts(date: str) -> None:
     """Write the method constants of the Lambert W module."""
-    exact = inv_e()
+    exact = INV_E
     hi = float(exact)
     lo = float(exact - hi)
     lines = [
