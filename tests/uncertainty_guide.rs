@@ -46,3 +46,39 @@ fn example_matches_the_page() {
 fn warning_example_matches_the_page() {
     assert_eq!(warning_example().unwrap(), expected("warning"));
 }
+
+const FUNCTIONS: &str = include_str!("../docs/pages/functions.md");
+const README: &str = include_str!("../README.md");
+const INDEX: &str = include_str!("../docs/guide/index.md");
+
+// Given docs/pages/functions.md, when each function section is read, then it has the uncertain form line with limits, corners and jumps.
+#[test]
+fn every_function_names_its_uncertain_form() {
+    let sections: Vec<&str> = FUNCTIONS.split("\n### ").skip(1).collect();
+    assert!(sections.len() >= 74);
+    for section in sections {
+        let name = section.lines().next().unwrap();
+        let line = section
+            .lines()
+            .find(|l| l.starts_with("**Uncertain form:**"))
+            .unwrap_or_else(|| panic!("no uncertain form for {name}"));
+        let in_scope = line.contains("**Limits that give a warning:**");
+        assert!(
+            (in_scope && line.contains("**Corners and jumps:**")) || line.contains("plain numbers only"),
+            "{name}"
+        );
+    }
+}
+
+// Given README.md and the guide, when a reader looks for the plain call, then it comes before the uncertain call and the page says that nothing changes.
+#[test]
+fn plain_call_comes_first() {
+    let quick = README.find("## Quick start").unwrap();
+    let later = README.find("## Numbers with an uncertainty").unwrap();
+    assert!(quick < later);
+    assert!(!README[..later].to_lowercase().contains("uncertain"));
+    let plain = PAGE.find("## Without uncertainty nothing changes").unwrap();
+    let second = PAGE.match_indices("\n## ").nth(1).unwrap().0;
+    assert_eq!(second + 1, plain, "second section");
+    assert!(INDEX.contains("numbers-with-an-uncertainty.md"));
+}

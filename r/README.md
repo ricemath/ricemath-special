@@ -454,6 +454,8 @@ Each of these also has an `_f32` form. A function fails with an error when an in
 
 ## Uncertain inputs
 
+A guide for all languages: [numbers with an uncertainty](https://github.com/ricemath/ricemath-special/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 An uncertain number is an S3 object for which your session defines `nominal(x)` and `std_dev(x)` and the arithmetic operators. A function accepts it in place of a number, next to plain numbers. The result is built with your operators: `value + g * (x - nominal(x))`, where `value` is the plain result and `g` is the gradient from the C library.
 
 ```r
