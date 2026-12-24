@@ -79,6 +79,13 @@ def zeros():
     ]
 
 
+def oracle(name, mpf, n, x):
+    """Reference value; the spherical functions of negative x use j_n(-x) = (-1)^n j_n(x)."""
+    if name.startswith("spherical") and x < 0:
+        return (-1) ** n * mp.re(mpf(n, mp.mpf(-x)))
+    return mp.re(mpf(n, mp.mpf(x)))
+
+
 def rows_for(name, t, tmax):
     mpf, spf, positive, env = spec(name)
     spherical = name.startswith("spherical")
@@ -94,12 +101,12 @@ def rows_for(name, t, tmax):
     out = []
     for n, x in points:
         x = float(t(x))
-        o = mp.re(mpf(n, mp.mpf(x)))
+        o = oracle(name, mpf, n, x)
         if abs(o) > tmax:
             out.append([name, str(n), repr(x), "NoValue", "-", "-", "-", "32"])
             continue
         peer = float(spf(n, x))
-        scale = max(abs(o), mp.mpf(env(n, abs(x)) if env else 0))
+        scale = max(abs(o), mp.mpf(env(n, abs(x)) if env else 0), mp.mpf("1e-300"))
         k = 64 + abs(n)
         out.append([name, str(n), repr(x), "-", repr(float(o)), repr(peer), repr(float(scale)), str(k)])
     # invalid rows
@@ -117,10 +124,10 @@ def fill_rows(fill, name, t, tmax):
     for n in (0, 1, 2, 5, 10, 60):
         for x in (0.5, 5, 24.9, 25.1, 60, 1000):
             x = float(t(x))
-            o = mp.re(mpf(n, mp.mpf(x)))
+            o = oracle(name, mpf, n, x)
             if abs(o) > tmax:
                 continue
-            scale = max(abs(o), mp.mpf(env(n, x) if env else 0))
+            scale = max(abs(o), mp.mpf(env(n, x) if env else 0), mp.mpf("1e-300"))
             out.append([fill, str(n), repr(x), "-", repr(float(o)), repr(float(spf(n, x))),
                         repr(float(scale)), str(64 + n)])
     return out

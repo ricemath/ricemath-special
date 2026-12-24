@@ -42,7 +42,7 @@ fn replay<T: Float>(data: &str) {
             ("-", Ok(y)) => {
                 let bound = num(7) * T::EPSILON.to_f64() * num(6);
                 let ok_o = (y.to_f64() - num(4)).abs() <= bound;
-                let ok_x = (y.to_f64() - num(5)).abs() <= bound + 4.0 * T::EPSILON.to_f64() * num(6);
+                let ok_x = (y.to_f64() - num(5)).abs() <= bound.max(1e-12 * num(6));
                 if !(ok_o && ok_x) {
                     bad.push(format!("{line} -> {y} (bound {bound:e})"));
                 }

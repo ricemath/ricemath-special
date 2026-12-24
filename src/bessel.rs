@@ -84,8 +84,8 @@ fn first_term(n: u32, h: f64) -> Dd {
     let mut t: Dd = (1.0, 0.0);
     for j in 1..=n {
         t = div(mul(t, (h, 0.0)), f64::from(j));
-        if t.0.abs() < f64::MIN_POSITIVE {
-            break;
+        if t.0.abs() < 1e-300 {
+            return (0.0, 0.0);
         }
     }
     t
