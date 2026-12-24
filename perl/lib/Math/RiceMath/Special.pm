@@ -157,8 +157,14 @@ sub _record {
     my ($argument) = @_;
     return ( $argument, 0 ) if !ref $argument;
     my $class = blessed $argument;
-    if ( ( defined $class && $class =~ /Uncertain/xms ) || ( ref $argument eq 'HASH' && ( exists $argument->{gradient} || exists $argument->{correlation} ) ) ) {
-        _invalid( 'value', 'a RiceMath Uncertain object would lose its correlations; pass { value => ..., std_dev => ... }' );
+    if (( defined $class && $class =~ /Uncertain/xms )
+        || ( ref $argument eq 'HASH'
+            && ( exists $argument->{gradient} || exists $argument->{correlation} ) )
+        )
+    {
+        _invalid( 'value',
+            'a RiceMath Uncertain object would lose its correlations; pass { value => ..., std_dev => ... }'
+        );
     }
     if (   ref $argument ne 'HASH'
         || !looks_like_number( $argument->{value} // q{} )
@@ -172,41 +178,49 @@ sub _record {
 sub _measured {    ## no critic (Subroutines::ProhibitManyArgs) -- Internal call from the generated public function.
     my ( $public, $symbol, $suffix, $type, $arguments, $types, $given ) = @_;
     require FFI::Platypus::Buffer;
-    my $base   = $public;
+    my $base = $public;
     $base =~ s/_f32\z//xms;
-    my $exact  = $exact_count{$base} // 0;
-    my $code   = $type eq 'float' ? 'f' : 'd';
-    my @names  = @{$arguments};
+    my $exact = $exact_count{$base} // 0;
+    my $code  = $type eq 'float' ? 'f' : 'd';
+    my @names = @{$arguments};
     my ( @values, @deviations );
+
     for my $k ( 0 .. $#names ) {
         my ( $value, $deviation ) = _record( $given->[$k] );
-        if ( !looks_like_number($deviation) || $deviation != $deviation || $deviation < 0 || $deviation == 9**9**9 ) {
+        if (   !looks_like_number($deviation)
+            || $deviation != $deviation
+            || $deviation < 0
+            || $deviation == 9**9**9 )
+        {
             _invalid( 'std_dev', "$names[$k] must be finite and at least 0" );
         }
-        _invalid( 'std_dev', "$names[$k] must be 0 for this input" ) if $k < $exact && $deviation != 0;
+        _invalid( 'std_dev', "$names[$k] must be 0 for this input" )
+            if $k < $exact && $deviation != 0;
         push @values,     $value;
         push @deviations, $deviation;
     }
-    my @leading = @values[ 0 .. $exact - 1 ];
-    my @measured = $exact ? @values[ $exact .. $#values ] : @values;
-    my @spread   = $exact ? @deviations[ $exact .. $#values ] : @deviations;
-    my @mnames   = $exact ? @names[ $exact .. $#names ] : @names;
-    my $count    = scalar @measured;
-    my $input    = pack( "${code}*", map { ( $measured[$_], $spread[$_] ) } 0 .. $#measured );
-    my $out      = pack( "${code}${code}l", 0, 0, 0 );
-    my $gradient = pack( "${code}*", (0) x $count );
+    my @leading       = @values[ 0 .. $exact - 1 ];
+    my @measured      = $exact ? @values[ $exact .. $#values ]     : @values;
+    my @spread        = $exact ? @deviations[ $exact .. $#values ] : @deviations;
+    my @mnames        = $exact ? @names[ $exact .. $#names ]       : @names;
+    my $count         = scalar @measured;
+    my $input         = pack( "${code}*", map { ( $measured[$_], $spread[$_] ) } 0 .. $#measured );
+    my $out           = pack( "${code}${code}l", 0, 0, 0 );
+    my $gradient      = pack( "${code}*", (0) x $count );
     my @leading_types = map { $_ // $type } @{ $types // [] };
     @leading_types = ($type) x $exact if !@leading_types;
-    my $function = Math::RiceMath::Special::FFI::instance()->function(
-        $symbol . '_propagate' . $suffix,
+    my $function
+        = Math::RiceMath::Special::FFI::instance()->function( $symbol . '_propagate' . $suffix,
         [ @leading_types[ 0 .. $exact - 1 ], ('opaque') x 4, 'detail' ], 'sint32' );
-    my $detail = Math::RiceMath::Special::FFI::Detail->new;
+    my $detail             = Math::RiceMath::Special::FFI::Detail->new;
     my ($input_pointer)    = FFI::Platypus::Buffer::scalar_to_buffer($input);
     my ($out_pointer)      = FFI::Platypus::Buffer::scalar_to_buffer($out);
     my ($gradient_pointer) = FFI::Platypus::Buffer::scalar_to_buffer($gradient);
-    my $status = $function->call( @leading, $input_pointer, undef, $out_pointer, $gradient_pointer, $detail );
+    my $status = $function->call( @leading, $input_pointer, undef, $out_pointer, $gradient_pointer,
+        $detail );
     die Math::RiceMath::Special::Error->from_detail($detail) if $status;
     my ( $result, $std_dev, $note ) = unpack "${code}${code}l", $out;
+
     if ( ( $note & 255 ) == 1 ) {
         my $input_name = $mnames[ ( $note >> 8 ) - 1 ] // q{};
         carp "near_limit: $input_name ($public)";
@@ -234,7 +248,8 @@ for my $row (@functions) {
                     message => "$public requires " . scalar @{$arguments} . ' arguments' );
             }
             for my $argument (@_) {
-                return _measured( $public, $symbol, $suffix, $type, $arguments, $types, \@_ ) if ref $argument;
+                return _measured( $public, $symbol, $suffix, $type, $arguments, $types, \@_ )
+                    if ref $argument;
             }
             $function //= Math::RiceMath::Special::FFI::instance()->function(
                 $symbol . $suffix,
