@@ -80,72 +80,114 @@ def lead_cast(kind: str, index: int, single: bool) -> str:
     return f"(float)lead[{index}]" if single else f"lead[{index}]"
 
 
-def measured_body(row: dict, single: bool) -> str:
-    """Return the C text that calls one precision of a propagate export."""
-    count = row["count"]
-    flt = "float" if single else "double"
-    zero = "0.0F" if single else "0.0"
-    kinds = row["lead32"] if single else row["lead"]
-    casts = [lead_cast(k, i, single) for i, (k, _) in enumerate(kinds)]
-    call_args = ", ".join(casts + ["in", "NULL", "&o", "g", "detail"])
-    return (
-        f"        rm_measured{'_f32' if single else ''} in[{count}U];\n"
-        f"        rm_measured_out{'_f32' if single else ''} o = {{{zero}, {zero}, 0}};\n"
-        f"        {flt} g[{count}U] = {{{', '.join([zero] * count)}}};\n"
-        f"        for (size_t i = 0; i < {count}U; i++) {{\n"
-        f"            in[i].value = ({flt})v[i];\n"
-        f"            in[i].std_dev = ({flt})s[i];\n"
-        "        }\n"
-        f"        code = rm_special_{row['name']}_propagate{'_f32' if single else ''}"
-        f"({call_args}, detail);\n"
-        "        if (code == 0) {\n"
-        "            *value = (double)o.value;\n"
-        "            *sd = (double)o.std_dev;\n"
-        "            *note = o.note;\n"
-        f"            for (size_t i = 0; i < {count}U; i++) {{\n"
-        "                grad[i] = (double)g[i];\n"
-        "            }\n"
-        "        }\n"
-    )
-
-
 def measured_adaptor(row: dict) -> str:
     """Return the C adaptor of one measured call: f64 or f32 propagate export."""
+    name, count = row["name"], row["count"]
+    parts = []
+    for single in (True, False):
+        kinds = row["lead32"] if single else row["lead"]
+        casts = [lead_cast(k, i, single) for i, (k, _) in enumerate(kinds)]
+        tag = "32" if single else "64"
+        suffix = "_f32" if single else ""
+        flt = "float" if single else "double"
+        args = ", ".join(casts + ["b.in", "NULL", "&b.out", "b.grad", "detail"])
+        parts.append(
+            f"        rm_ubuf{tag} b;\n"
+            f"        rm_ufill{tag}(&b, v, s, {count}U);\n"
+            f"        code = rm_special_{name}_propagate{suffix}({args});\n"
+            f"        rm_ufinish{tag}(code, &b, {count}U, r);\n"
+        )
     return (
-        f"static int32_t rm_uadapt_{row['name']}(const double *lead, const double *v,\n"
-        "                                const double *s, int single, double *value,\n"
-        "                                double *sd, double *grad, int32_t *note,\n"
-        "                                rm_special_error_detail *detail)\n"
-        "{\n"
-        "    int32_t code;\n"
-        "    (void)lead;\n"
-        "    if (single != 0) {\n"
-        + measured_body(row, True)
+        f"static int32_t rm_uadapt_{name}(const double *lead, const double *v, const double *s,\n"
+        "                                int single, rm_uresult *r, rm_special_error_detail *detail)\n"
+        "{\n    int32_t code;\n    (void)lead;\n    if (single != 0) {\n"
+        + parts[0]
         + "    } else {\n"
-        + measured_body(row, False)
+        + parts[1]
         + "    }\n    return code;\n}\n"
     )
+
+
+MEASURED_HELPERS = """typedef struct rm_uresult {
+    double value, sd, grad[4];
+    int32_t note;
+} rm_uresult;
+
+typedef struct rm_ubuf64 {
+    rm_measured in[4];
+    rm_measured_out out;
+    double grad[4];
+} rm_ubuf64;
+
+typedef struct rm_ubuf32 {
+    rm_measured_f32 in[4];
+    rm_measured_out_f32 out;
+    float grad[4];
+} rm_ubuf32;
+
+static void rm_ufill64(rm_ubuf64 *b, const double *v, const double *s, size_t n)
+{
+    (void)memset(b, 0, sizeof(*b));
+    for (size_t i = 0; i < n; i++) {
+        b->in[i].value = v[i];
+        b->in[i].std_dev = s[i];
+    }
+}
+
+static void rm_ufill32(rm_ubuf32 *b, const double *v, const double *s, size_t n)
+{
+    (void)memset(b, 0, sizeof(*b));
+    for (size_t i = 0; i < n; i++) {
+        b->in[i].value = (float)v[i];
+        b->in[i].std_dev = (float)s[i];
+    }
+}
+
+static void rm_ufinish64(int32_t code, const rm_ubuf64 *b, size_t n, rm_uresult *r)
+{
+    if (code == 0) {
+        r->value = b->out.value;
+        r->sd = b->out.std_dev;
+        r->note = b->out.note;
+        for (size_t i = 0; i < n; i++) {
+            r->grad[i] = b->grad[i];
+        }
+    }
+}
+
+static void rm_ufinish32(int32_t code, const rm_ubuf32 *b, size_t n, rm_uresult *r)
+{
+    if (code == 0) {
+        r->value = (double)b->out.value;
+        r->sd = (double)b->out.std_dev;
+        r->note = b->out.note;
+        for (size_t i = 0; i < n; i++) {
+            r->grad[i] = (double)b->grad[i];
+        }
+    }
+}
+"""
 
 
 def measured_table(rows: list[dict]) -> str:
     """Return the table of measured calls."""
     out = [
+        MEASURED_HELPERS,
         "typedef int32_t (*rm_uadaptor)(const double *lead, const double *v, const double *s,\n"
-        "                               int single, double *value, double *sd, double *grad,\n"
-        "                               int32_t *note, rm_special_error_detail *detail);\n",
+        "                               int single, rm_uresult *r, rm_special_error_detail *detail);\n",
         "typedef struct rm_uentry {\n    const char *name;\n    int nlead;\n    int count;\n"
         "    unsigned uint_mask;\n    const char *names;\n    rm_uadaptor call;\n} rm_uentry;\n",
     ]
     out += [measured_adaptor(r) for r in rows]
-    out.append("static const rm_uentry rm_utable[] = {\n")
+    entries = []
     for r in rows:
         mask = sum(1 << i for i, (t, _) in enumerate(r["lead"]) if t == "uint32_t")
         names = ",".join(r["names"])
-        out.append(
+        entries.append(
             f'    {{"{r["name"]}", {len(r["lead"])}, {r["count"]}, {mask}u, '
             f'"{names}", rm_uadapt_{r["name"]}}},\n'
         )
-    out.append("};\n")
+    out.append("static const rm_uentry rm_utable[] = {\n" + "".join(entries) + "};\n")
     out.append(f"enum {{ RM_UTABLE_SIZE = {len(rows)} }};\n")
     return "\n".join(out)
 
@@ -188,7 +230,7 @@ def table(funcs: list[dict]) -> str:
     out = [
         "/* Generated by python3 -I tools/matlab/gen_mex.py. Do not edit by hand. */\n",
         "#ifndef RICEMATH_SPECIAL_MEX_TABLE_H\n#define RICEMATH_SPECIAL_MEX_TABLE_H\n",
-        '#include <stdint.h>\n#include "ricemath_special.h"\n#include "ricemath_special_uncertain.h"\n',
+        '#include <stddef.h>\n#include <stdint.h>\n#include <string.h>\n#include "ricemath_special.h"\n#include "ricemath_special_uncertain.h"\n',
         (
             "typedef int32_t (*rm_adaptor)(const double *a, int single, double *out,\n"
             "                              rm_special_error_detail *detail);\n"
