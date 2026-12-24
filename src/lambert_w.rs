@@ -577,14 +577,14 @@ pub fn wright_omega_prime<T: Float>(x: T) -> Result<T, Error> {
 
 const W0_RULE: Rule = Rule {
     plain64: lambert_w0::<f64>,
-    deriv: |x, y| if x == 0.0 { 1.0 } else { y / (x * (1.0 + y)) },
+    deriv: |x, _| slope(&sol0(x, distance(x)), x).unwrap_or(f64::INFINITY),
     range: None,
     poles: false,
 };
 
 const WM1_RULE: Rule = Rule {
     plain64: lambert_wm1::<f64>,
-    deriv: |x, y| y / (x * (1.0 + y)),
+    deriv: |x, _| slope(&solm1(x, distance(x)), x).unwrap_or(f64::INFINITY),
     range: None,
     poles: false,
 };
