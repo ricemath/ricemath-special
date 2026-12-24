@@ -1241,13 +1241,17 @@ static int32_t rm_adapt_airy(const double *a, int single, double *out,
 {
     int32_t code;
     if (single != 0) {
-        float r = 0.0F;
-        code = rm_special_airy_f32((float)a[0], &r, detail);
+        float r[4] = {0.0F, 0.0F, 0.0F, 0.0F};
+        code = rm_special_airy_f32((float)a[0], r, detail);
         if (code == 0) {
-            *out = (double)r;
+            *out = (double)r[0];
         }
     } else {
-        code = rm_special_airy(a[0], out, detail);
+        double r[4] = {0.0, 0.0, 0.0, 0.0};
+        code = rm_special_airy(a[0], r, detail);
+        if (code == 0) {
+            *out = r[0];
+        }
     }
     return code;
 }
@@ -1257,13 +1261,17 @@ static int32_t rm_adapt_airy_scaled(const double *a, int single, double *out,
 {
     int32_t code;
     if (single != 0) {
-        float r = 0.0F;
-        code = rm_special_airy_scaled_f32((float)a[0], &r, detail);
+        float r[4] = {0.0F, 0.0F, 0.0F, 0.0F};
+        code = rm_special_airy_scaled_f32((float)a[0], r, detail);
         if (code == 0) {
-            *out = (double)r;
+            *out = (double)r[0];
         }
     } else {
-        code = rm_special_airy_scaled(a[0], out, detail);
+        double r[4] = {0.0, 0.0, 0.0, 0.0};
+        code = rm_special_airy_scaled(a[0], r, detail);
+        if (code == 0) {
+            *out = r[0];
+        }
     }
     return code;
 }
