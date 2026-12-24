@@ -193,8 +193,12 @@ def measured_table(rows: list[dict]) -> str:
             f'    {{"{r["name"]}", {len(r["lead"])}, {r["count"]}, {mask}u, '
             f'"{names}", rm_uadapt_{r["name"]}}},\n'
         )
-    out.append("static const rm_uentry rm_utable[] = {\n" + "".join(entries) + "};\n")
-    out.append(f"enum {{ RM_UTABLE_SIZE = {len(rows)} }};\n")
+    out.extend(
+        (
+            "static const rm_uentry rm_utable[] = {\n" + "".join(entries) + "};\n",
+            f"enum {{ RM_UTABLE_SIZE = {len(rows)} }};\n",
+        )
+    )
     return "\n".join(out)
 
 
