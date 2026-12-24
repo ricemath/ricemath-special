@@ -174,6 +174,10 @@ fn invalid_inputs() {
         bessel_kn(300, 0.01_f64),
         Err(Error::NoValue { .. })
     ));
+}
+
+#[test]
+fn invalid_inputs_more() {
     assert!(matches!(
         spherical_bessel_j(100_001, 1.0_f64),
         Err(Error::InvalidInput { name: "n", .. })
@@ -191,6 +195,10 @@ fn invalid_inputs() {
         bessel_k_fill(0.0, &mut out[..3]),
         Err(Error::NoValue { .. })
     ));
+}
+
+#[test]
+fn limits_and_zero() {
     assert_eq!(bessel_j0(0.0_f64).unwrap(), 1.0);
     assert_eq!(bessel_jn(3, 0.0_f64).unwrap(), 0.0);
     assert!(bessel_ine(0, 1e300_f64).unwrap() > 0.0);
