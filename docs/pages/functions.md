@@ -952,9 +952,6 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 **How it fits:** Same values as [bessel_kne](#bessel_kne).
 
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
 ## Airy functions
 These functions solve `y'' = x y`. They describe a wave near a turning point: light near a rainbow, a quantum particle in a linear field. `Ai` falls for positive `x` and `Bi` grows; both oscillate for negative `x`. Each function has a scaled form for `x >= 0` that does not underflow or overflow, and a function that gives the first zeros.
 ### airy_ai
@@ -1194,6 +1191,9 @@ These functions solve `y'' = x y`. They describe a wave near a turning point: li
 **More detail:** For example the first zero of `Bi'` is -2.294439682614123. The zeros agree with mpmath to about 8 eps relative.
 
 **How it fits:** Part of the Airy family; [airy](#airy) gives the function values.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-special/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-special/blob/main/LICENSE-APACHE), at your option.
 
