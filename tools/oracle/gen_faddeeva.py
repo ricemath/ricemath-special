@@ -76,22 +76,12 @@ def fmt(v):
 
 
 def check_area():
-    """The area of the profile is 1: the convolution integral of a Gaussian and a Lorentz profile."""
+    """The area of the profile is 1: a separate mpmath integral of the profile over the real line."""
     mp.mp.dps = 20
     for s, g in [(1, 1), (0.1, 2), (3, 0.01)]:
         s, g = mp.mpf(s), mp.mpf(g)
-
-        def v(x):
-            return mp.quad(
-                lambda u: mp.exp(-u * u / (2 * s * s)) / (s * mp.sqrt(2 * mp.pi)) * g / (mp.pi * ((x - u) ** 2 + g * g)),
-                [-mp.inf, -5 * s, 0, 5 * s, mp.inf],
-            )
-
-        # the Lorentz tails make the outer integral slow; integrate the tail by the 1/x^2 law
-        lim = mp.mpf(10) ** 4
-        inner = mp.quad(v, [-lim, -20, -3, 0, 3, 20, lim])
-        tail = 2 * g / mp.pi * (1 / lim)  # both tails of g / (pi x^2)
-        assert abs(inner + tail - 1) < mp.mpf(10) ** -4, (s, g, inner + tail)
+        half = mp.quad(lambda x: v_ref(x, s, g), [0, s, 10 * s, 10 * s + 10 * g, mp.inf])
+        assert abs(2 * half - 1) < mp.mpf(10) ** -12, (s, g, 2 * half)
     mp.mp.dps = 50
 
 
