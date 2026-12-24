@@ -149,7 +149,13 @@ exit 73
         .replaceAll('ricemath_roots', 'ricemath_special')
         .replaceAll('pyrmathroots', 'pyrmathspecial')
         .replaceAll('catalog_results', 'fixture_results');
-      assert.equal(readFileSync(join(here, name), 'utf8'), template);
+      // This library also packs the optional uncertainty header; the shared template does not.
+      const uncertain = name !== 'c-release.yml' ? template : template
+        .replace('  LIB_HEADER: ricemath_special.h\n', '  LIB_HEADER: ricemath_special.h\n  LIB_HEADER_UNCERTAIN: ricemath_special_uncertain.h\n')
+        .replace('          cp capi/include/"$LIB_HEADER" "$package/include/"\n', '          cp capi/include/"$LIB_HEADER" "$package/include/"\n          cp capi/include/"$LIB_HEADER_UNCERTAIN" "$package/include/"\n')
+        .replace('          if [[ "$TARGET" != x86_64-apple-darwin ]]; then\n            target/capi-smoke-static\n', '          cc -std=c99 -Wall -Wextra -Werror -pedantic "${flags[@]}" -I "$PACKAGE/include" capi/examples/uncertain_note.c "$PACKAGE/lib/$STATIC" "${libs[@]}" -o target/capi-uncertain-static\n          if [[ "$TARGET" != x86_64-apple-darwin ]]; then\n            target/capi-uncertain-static\n            target/capi-smoke-static\n')
+        .replace('            grep -q "include/$LIB_HEADER" listing.txt\n', '            grep -q "include/$LIB_HEADER" listing.txt\n            grep -q "include/$LIB_HEADER_UNCERTAIN" listing.txt\n');
+      assert.equal(readFileSync(join(here, name), 'utf8'), uncertain);
     }
     const wheels = readFileSync(join(here, 'wheels.yml'), 'utf8');
     assert.match(wheels, /manylinux2014_i686/);

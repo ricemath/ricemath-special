@@ -24,7 +24,13 @@ fn library() -> Result<PathBuf, Box<dyn core::error::Error>> {
     }
     let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".into());
     let status = Command::new(cargo)
-        .args(["build", "--offline", "--locked", "-p", "ricemath-special-capi"])
+        .args([
+            "build",
+            "--offline",
+            "--locked",
+            "-p",
+            "ricemath-special-capi",
+        ])
         .status()?;
     assert!(status.success(), "build of the static library");
     Ok(target.join("debug").join("libricemath_special_capi.a"))
@@ -111,13 +117,43 @@ fn archive_holds_both_headers_and_both_consumers_build() -> TestResult {
         "#include \"ricemath_special.h\"\n#include \"ricemath_special_uncertain.h\"\n#include \"ricemath_special_uncertain.h\"\nint main(){rm_measured x={4.5,0.1};rm_measured_out r;return rm_special_gamma_u(x,&r,nullptr)==0&&r.std_dev>0?0:1;}\n",
     )?;
     let example = root().join("capi/examples/uncertain_note.c");
-    assert!(compile("cc", "-std=c99", &package, &plain_c, &dir.join("p99"))?);
+    assert!(compile(
+        "cc",
+        "-std=c99",
+        &package,
+        &plain_c,
+        &dir.join("p99")
+    )?);
     assert!(Command::new(dir.join("p99")).status()?.success());
-    assert!(!compile("cc", "-std=c99", &package, &plain_bad, &dir.join("bad"))?);
-    assert!(compile("cc", "-std=c99", &package, &example, &dir.join("u99"))?);
-    assert!(compile("c++", "-std=c++11", &package, &cpp, &dir.join("ucpp"))?);
+    assert!(!compile(
+        "cc",
+        "-std=c99",
+        &package,
+        &plain_bad,
+        &dir.join("bad")
+    )?);
+    assert!(compile(
+        "cc",
+        "-std=c99",
+        &package,
+        &example,
+        &dir.join("u99")
+    )?);
+    assert!(compile(
+        "c++",
+        "-std=c++11",
+        &package,
+        &cpp,
+        &dir.join("ucpp")
+    )?);
     assert!(Command::new(dir.join("ucpp")).status()?.success());
-    assert!(compile("c++", "-std=c++11", &package, &plain_c, &dir.join("pcpp"))?);
+    assert!(compile(
+        "c++",
+        "-std=c++11",
+        &package,
+        &plain_c,
+        &dir.join("pcpp")
+    )?);
     let _ = fs::remove_dir_all(dir);
     Ok(())
 }
@@ -140,7 +176,10 @@ fn note_example_handles_normal_warning_and_unavailable_results() -> TestResult {
         .lines()
         .find(|l| l.starts_with("unavailable output"))
         .ok_or("no unavailable line")?;
-    assert!(line.contains("no value") && line.contains("unavailable"), "{line}");
+    assert!(
+        line.contains("no value") && line.contains("unavailable"),
+        "{line}"
+    );
     assert!(!line.contains("+-"), "{line}");
     assert!(text.trim_end().ends_with("uncertain_note ok"), "{text}");
     let _ = fs::remove_dir_all(dir);
@@ -151,7 +190,10 @@ fn note_example_handles_normal_warning_and_unavailable_results() -> TestResult {
 // Numbers with an uncertainty follows, ending with the lower-level form.
 #[test]
 fn page_keeps_plain_guide_first_and_uncertainty_section_later() {
-    let at = |needle: &str| PAGE.find(needle).unwrap_or_else(|| panic!("missing {needle}"));
+    let at = |needle: &str| {
+        PAGE.find(needle)
+            .unwrap_or_else(|| panic!("missing {needle}"))
+    };
     assert!(!PAGE[..at("## Errors")].contains("ricemath_special_uncertain"));
     let errors = at("\n## Errors");
     let accuracy = at("\n## Accuracy");
