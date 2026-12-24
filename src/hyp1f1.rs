@@ -122,7 +122,7 @@ impl Dd {
 /// The result of a scaled sum.
 pub(crate) struct Sum {
     /// The sum of the scaled series.
-    pub(crate) sum: Dd,
+    pub(crate) value: Dd,
     /// The sum is multiplied by `2^k`.
     pub(crate) k: i32,
     /// The sum is also multiplied by `e^x` (Kummer's transformation was used).
@@ -188,13 +188,16 @@ pub(crate) fn scaled_series(a: Dd, b: f64, x: f64, n: i32, k: i32) -> Option<(Dd
 
 /// The scaled sum for `M(a, b, x)` (`n = -1`) or its regularized form (`n >= 0`).
 pub(crate) fn kummer_sum(a: f64, b: f64, x: f64, n: i32) -> Result<Sum, Error> {
-    let k = libm::trunc(x.abs() * core::f64::consts::LOG2_E) as i32;
+    let mut k = 0_i32;
+    while f64::from(k + 1) <= x.abs() * core::f64::consts::LOG2_E {
+        k += 1;
+    }
     // For x < 0 the direct sum is not scaled: its value may be far below e^|x|.
     let k0 = if x < 0.0 { 0 } else { k };
     let direct = scaled_series(Dd::new(a), b, x, n, k0)
         .filter(|(sum, loss)| sum.hi.is_finite() && loss.is_finite());
     let mut best = direct.map(|(sum, loss)| Sum {
-        sum,
+        value: sum,
         k: k0,
         kummer: false,
         loss,
@@ -202,10 +205,10 @@ pub(crate) fn kummer_sum(a: f64, b: f64, x: f64, n: i32) -> Result<Sum, Error> {
     });
     if x < 0.0 {
         let a2 = Dd::new(b).add(Dd::new(a).neg());
-        if let Some((sum, loss)) = scaled_series(a2, b, -x, n, k) {
-            if best.as_ref().is_none_or(|d| !(d.loss <= loss)) {
+        if let Some((sum, loss)) = scaled_series(a2, b, -x, n, k).filter(|(m, l)| m.hi.is_finite() && l.is_finite()) {
+            if best.as_ref().is_none_or(|d| d.loss > loss) {
                 best = Some(Sum {
-                    sum,
+                    value: sum,
                     k,
                     kummer: true,
                     loss,
@@ -223,13 +226,13 @@ pub(crate) fn kummer_sum(a: f64, b: f64, x: f64, n: i32) -> Result<Sum, Error> {
 }
 
 fn check_a_x(a: f64, x: f64) -> Result<(), Error> {
-    if !(a.abs() <= A_MAX) {
+    if a.is_nan() || a.abs() > A_MAX {
         return Err(Error::InvalidInput {
             name: "a",
             reason: "must be finite with |a| <= 50",
         });
     }
-    if !(x.abs() <= X_MAX) {
+    if x.is_nan() || x.abs() > X_MAX {
         return Err(Error::InvalidInput {
             name: "x",
             reason: "must be finite with |x| <= 700",
@@ -239,7 +242,7 @@ fn check_a_x(a: f64, x: f64) -> Result<(), Error> {
 }
 
 fn check_b(b: f64) -> Result<(), Error> {
-    if !(b.abs() >= 1e-3 && b.abs() <= B_MAX) {
+    if b.is_nan() || b.abs() < 1e-3 || b.abs() > B_MAX {
         return Err(Error::InvalidInput {
             name: "b",
             reason: "must be finite with 1e-3 <= |b| <= 100",
@@ -261,7 +264,7 @@ fn finish(s: &Sum, factor: f64) -> Result<f64, Error> {
     } else {
         libm::ldexp(1.0, s.k)
     };
-    let r = (s.sum.hi + s.sum.lo) * factor * scale;
+    let r = (s.value.hi + s.value.lo) * factor * scale;
     if r.is_finite() {
         Ok(r)
     } else {
@@ -328,7 +331,7 @@ pub fn hyp1f1(a: f64, b: f64, x: f64) -> Result<f64, Error> {
 /// - [`hyp1f1`]: `M` itself.
 pub fn hyp1f1_regularized(a: f64, b: f64, x: f64) -> Result<f64, Error> {
     check_a_x(a, x)?;
-    if !(b.abs() <= B_MAX) {
+    if b.is_nan() || b.abs() > B_MAX {
         return Err(Error::InvalidInput {
             name: "b",
             reason: "must be finite with |b| <= 100",
@@ -337,7 +340,10 @@ pub fn hyp1f1_regularized(a: f64, b: f64, x: f64) -> Result<f64, Error> {
     let (n, c) = if b > 0.0 {
         (-1, b)
     } else {
-        let n = libm::floor(-b) as i32;
+        let mut n = 0_i32;
+        while f64::from(n + 1) <= -b {
+            n += 1;
+        }
         (n, b + f64::from(n) + 1.0)
     };
     let sum = kummer_sum(a, b, x, n)?;
@@ -372,7 +378,7 @@ pub fn ln_hyp1f1(a: f64, b: f64, x: f64) -> Result<(f64, f64), Error> {
     check_a_x(a, x)?;
     check_b(b)?;
     let s = kummer_sum(a, b, x, -1)?;
-    let h = s.sum.hi + s.sum.lo;
+    let h = s.value.hi + s.value.lo;
     if h == 0.0 {
         return Ok((f64::NEG_INFINITY, 0.0));
     }
