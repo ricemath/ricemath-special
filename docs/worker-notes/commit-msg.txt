@@ -1,0 +1,3 @@
+SPECIAL-UNCERTAIN-09-JAVA-3: Java reference replay, plain-call ambiguity test, README, CHANGELOG, gate
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
