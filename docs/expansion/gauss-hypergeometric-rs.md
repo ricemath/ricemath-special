@@ -36,8 +36,8 @@ Table: 3333 points, 6666 rows (both functions), 3200 random points over `-1 <= x
 
 | Kind | Within 1e-13 | Not supported | Worst relative error |
 |---|---|---|---|
-| region | 5962 rows | 444 rows | 5.2e-15 |
-| polynomial | 260 rows | 0 rows | 2.0e-15 |
+| region | 5998 rows | 408 rows | 1.2e-14 |
+| polynomial | 260 rows | 0 rows | 2.5e-15 |
 
 The refused points are those with a large cancellation (the loss bound above 1e-15) or with `x` near -1 where the series does
 not converge in 20000 steps.
