@@ -1784,6 +1784,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **It fails when:** `nu` or `x` is NaN, infinite or outside the range; the result is above the largest `f64`; `x = 0` with a negative non-whole `nu` for `I` (not supported).
 
+**Uncertain form:** none. `bessel_i_nu` takes plain numbers only. Reason: the first-order `_u` form is not yet available for real-order Bessel functions.
+
 **Method:** Trapezoid rule for K and the recurrence in the order; series or continued fraction with the Wronskian for I. See `docs/expansion/bessel-real-order-rs.md`.
 
 **More detail:** The relative error is at most 5e-15 (1e-13 near `x` = `nu`). For example `bessel_i_nu(0.5_f64, 1.0)` is 0.9376748882454877.
@@ -1801,6 +1803,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **Result:** K_nu(x); for the pair, a tuple of two numbers.
 
 **It fails when:** `nu` or `x` is NaN, infinite or outside the range; the result is above the largest `f64`; `x = 0` with a negative non-whole `nu` for `I` (not supported).
+
+**Uncertain form:** none. `bessel_k_nu` takes plain numbers only. Reason: the first-order `_u` form is not yet available for real-order Bessel functions.
 
 **Method:** Trapezoid rule for K and the recurrence in the order; series or continued fraction with the Wronskian for I. See `docs/expansion/bessel-real-order-rs.md`.
 
@@ -1820,6 +1824,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **It fails when:** `nu` or `x` is NaN, infinite or outside the range; the result is above the largest `f64`; `x = 0` with a negative non-whole `nu` for `I` (not supported).
 
+**Uncertain form:** none. `bessel_i_nu_scaled` takes plain numbers only. Reason: the first-order `_u` form is not yet available for real-order Bessel functions.
+
 **Method:** Trapezoid rule for K and the recurrence in the order; series or continued fraction with the Wronskian for I. See `docs/expansion/bessel-real-order-rs.md`.
 
 **More detail:** The relative error is at most 5e-15 (1e-13 near `x` = `nu`). For example `bessel_i_nu_scaled(0.5_f64, 1.0)` is 0.3449513138882446.
@@ -1838,6 +1844,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **It fails when:** `nu` or `x` is NaN, infinite or outside the range; the result is above the largest `f64`; `x = 0` with a negative non-whole `nu` for `I` (not supported).
 
+**Uncertain form:** none. `bessel_k_nu_scaled` takes plain numbers only. Reason: the first-order `_u` form is not yet available for real-order Bessel functions.
+
 **Method:** Trapezoid rule for K and the recurrence in the order; series or continued fraction with the Wronskian for I. See `docs/expansion/bessel-real-order-rs.md`.
 
 **More detail:** The relative error is at most 5e-15 (1e-13 near `x` = `nu`). For example `bessel_k_nu_scaled(0.5_f64, 1.0)` is 1.2533141373155003.
@@ -1855,6 +1863,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **Result:** (I_nu(x), K_nu(x)); for the pair, a tuple of two numbers.
 
 **It fails when:** `nu` or `x` is NaN, infinite or outside the range; the result is above the largest `f64`; `x = 0` with a negative non-whole `nu` for `I` (not supported).
+
+**Uncertain form:** none. `bessel_ik_nu` takes plain numbers only. Reason: the first-order `_u` form is not yet available for real-order Bessel functions.
 
 **Method:** Trapezoid rule for K and the recurrence in the order; series or continued fraction with the Wronskian for I. See `docs/expansion/bessel-real-order-rs.md`.
 
