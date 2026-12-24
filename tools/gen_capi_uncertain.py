@@ -73,6 +73,7 @@ const char *rm_special_note_text(int32_t note);
 """
 
 LINE = re.compile(r'^\s*prop!\("[^"]*", (\w+), (\w+), [\w:]+, \[([^\]]*)\]\);$')
+LINEX = re.compile(r'^\s*propx!\("[^"]*", (\w+), (\w+), [\w:]+, \[([^\]]*)\], \[[^\]]*\]\);$')
 
 
 MEAS = re.compile(r"^\s*meas!\((\w+), (\w+), [\w:]+, (.*)\);$")
@@ -104,12 +105,19 @@ def generate(source: str, measured: str = "") -> str:
     out = [PREAMBLE.rstrip()]
     for raw in source.splitlines():
         match = LINE.match(raw)
-        if not match:
+        exact = LINEX.match(raw)
+        if not match and not exact:
             continue
+        match = match or exact
         for name, kind, suffix in ((match[1], "double", ""), (match[2], "float", "_f32")):
             types = f"rm_measured{suffix}", f"rm_measured_out{suffix}"
+            lead = ""
+            if exact:
+                for item in exact[3].split(","):
+                    label, _, ctype = item.strip().partition(":")
+                    lead += f"{'uint32_t' if ctype.strip() == 'u32' else kind} {label.strip()}, "
             out.append(
-                f"int32_t {name}(const {types[0]} *in, const {kind} *correlation, "
+                f"int32_t {name}({lead}const {types[0]} *in, const {kind} *correlation, "
                 f"{types[1]} *out, {kind} *gradient, rm_special_error_detail *detail);")
     out.extend(measured_lines(measured))
     out.append("\n#ifdef __cplusplus\n}\n#endif\n#endif\n")

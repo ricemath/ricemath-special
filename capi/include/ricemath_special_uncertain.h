@@ -147,6 +147,12 @@ int32_t rm_special_struve_l0_propagate(const rm_measured *in, const double *corr
 int32_t rm_special_struve_l0_propagate_f32(const rm_measured_f32 *in, const float *correlation, rm_measured_out_f32 *out, float *gradient, rm_special_error_detail *detail);
 int32_t rm_special_struve_l1_propagate(const rm_measured *in, const double *correlation, rm_measured_out *out, double *gradient, rm_special_error_detail *detail);
 int32_t rm_special_struve_l1_propagate_f32(const rm_measured_f32 *in, const float *correlation, rm_measured_out_f32 *out, float *gradient, rm_special_error_detail *detail);
+int32_t rm_special_binomial_cdf_propagate(double k, double n, const rm_measured *in, const double *correlation, rm_measured_out *out, double *gradient, rm_special_error_detail *detail);
+int32_t rm_special_binomial_cdf_propagate_f32(float k, float n, const rm_measured_f32 *in, const float *correlation, rm_measured_out_f32 *out, float *gradient, rm_special_error_detail *detail);
+int32_t rm_special_expint_en_propagate(uint32_t n, const rm_measured *in, const double *correlation, rm_measured_out *out, double *gradient, rm_special_error_detail *detail);
+int32_t rm_special_expint_en_propagate_f32(uint32_t n, const rm_measured_f32 *in, const float *correlation, rm_measured_out_f32 *out, float *gradient, rm_special_error_detail *detail);
+int32_t rm_special_polygamma_propagate(uint32_t n, const rm_measured *in, const double *correlation, rm_measured_out *out, double *gradient, rm_special_error_detail *detail);
+int32_t rm_special_polygamma_propagate_f32(uint32_t n, const rm_measured_f32 *in, const float *correlation, rm_measured_out_f32 *out, float *gradient, rm_special_error_detail *detail);
 int32_t rm_special_gamma_u(rm_measured x, rm_measured_out *out, rm_special_error_detail *detail);
 int32_t rm_special_gamma_u_f32(rm_measured_f32 x, rm_measured_out_f32 *out, rm_special_error_detail *detail);
 int32_t rm_special_ln_gamma_u(rm_measured x, rm_measured_out *out, rm_special_error_detail *detail);
