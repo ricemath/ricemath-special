@@ -177,3 +177,28 @@ fn given_an_invalid_argument_when_called_then_the_error_names_it() {
     assert!(matches!(erfc_complex(0.0, f64::NAN), Err(Error::InvalidInput { name: "im", .. })));
     assert!(matches!(erfi_complex(f64::NAN, 0.0), Err(Error::InvalidInput { name: "re", .. })));
 }
+
+#[test]
+fn given_the_f64_table_when_measured_then_the_documented_bound_holds() {
+    // The largest error in units of eps * scale per function; the documented bound is 40.
+    let data = include_str!("data/faddeeva/faddeeva.tsv");
+    let mut worst: Vec<(String, f64)> = Vec::new();
+    for line in data.lines().filter(|l| !l.starts_with('#')).skip(1) {
+        let f: Vec<_> = line.split('\t').collect();
+        let num = |i: usize| f[i].parse::<f64>().unwrap_or(0.0);
+        if f[4] != "-" {
+            continue;
+        }
+        let (a, b) = call(f[0], [num(1), num(2), num(3)]).unwrap();
+        let err = if f[6] == "-" { (a - num(5)).abs() } else { (a - num(5)).hypot(b - num(6)) };
+        let units = err / (f64::EPSILON * num(7));
+        match worst.iter_mut().find(|(n, _)| n == f[0]) {
+            Some(w) => w.1 = w.1.max(units),
+            None => worst.push((f[0].to_string(), units)),
+        }
+    }
+    for (name, units) in &worst {
+        eprintln!("{name}: {units:.2} eps");
+        assert!(*units <= 40.0, "{name}: {units}");
+    }
+}

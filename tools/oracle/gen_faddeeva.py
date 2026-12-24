@@ -149,7 +149,7 @@ def rows_for(t, tmax, tiny):
             names = NAMES[5:]
             o = mp.sqrt(sum((ds[n] * d) ** 2 for n, d in zip(names, sd)))
             sc = mp.sqrt(sum((scales[n] * d) ** 2 for n, d in zip(names, sd)))
-            if o > max(tiny, 1e-150) and sc > 0:  # the variance must not underflow
+            if o > 1e3 * tiny ** 0.5 and sc > 0:  # the variance must not underflow in the type
                 emit("voigt_profile_u", [x, s, g], [o], sc)
     return out
 
