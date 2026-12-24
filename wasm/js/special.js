@@ -162,8 +162,66 @@ export async function load(source) {
     return new SpecialError(code, text(exports.rm_special_wasm_kind_name(code)), field, reason);
   }
 
-  /** @param {(id: number) => number} run @returns {Functions} */
-  function functions(run) {
+  /** @param {number} id @param {number} index @returns {string} */
+  function argName(id, index) {
+    return text(exports.rm_special_wasm_arg_name(id, index));
+  }
+
+  /**
+   * A record is an object with a numeric `value` and `stdDev`. An object that carries a gradient or
+   * is named Uncertain is a RiceMath result: its correlations would be lost, so it is rejected.
+   * @param {unknown} a @returns {{value: number, stdDev: number}}
+   */
+  function asRecord(a) {
+    if (typeof a === "object" && a !== null) {
+      const o = /** @type {Record<string, unknown>} */ (a);
+      if ("gradient" in o || "correlation" in o || a.constructor?.name === "Uncertain") {
+        throw failure(KIND.INVALID_INPUT, "value",
+          "a RiceMath Uncertain object would lose its correlations; pass { value, stdDev }");
+      }
+      if (typeof o.value === "number" && typeof o.stdDev === "number") {
+        return { value: o.value, stdDev: o.stdDev };
+      }
+    }
+    throw failure(KIND.INVALID_INPUT, "value", "expected a number or a { value, stdDev } record");
+  }
+
+  /**
+   * Measured call, reached only after the plain path found a nonnumeric argument.
+   * @param {(id: number) => number} runU @param {string} member @param {string} name
+   * @param {unknown[]} args @param {number} arity
+   */
+  function measured(runU, member, name, arity, args) {
+    if (args.length !== arity) throw failure(KIND.BAD_CALL, "", "wrong argument count");
+    const id = functionNames.indexOf(name);
+    const records = args.map((a) => (typeof a === "number" ? { value: a, stdDev: 0 } : asRecord(a)));
+    const address = exports.rm_special_wasm_args(2 * arity);
+    new Float64Array(exports.memory.buffer, address >>> 0, 2 * arity)
+      .set([...records.map((r) => r.value), ...records.map((r) => r.stdDev)]);
+    const code = runU(id);
+    if (code !== KIND.OK) {
+      const detail = exports.rm_special_wasm_detail_ptr() >>> 0;
+      throw failure(code, text(detail + 48, 32), text(detail + 80, 128));
+    }
+    const length = exports.rm_special_wasm_result_len();
+    const r = new Float64Array(new Float64Array(exports.memory.buffer,
+      exports.rm_special_wasm_result_ptr() >>> 0, length));
+    const note = r[length - 1];
+    /** @type {{kind: string, input: string}[]} */
+    const warnings = [];
+    if ((note & 255) === 1) {
+      const input = argName(id, (note >> 8) - 1);
+      warnings.push({ kind: "near_limit", input });
+      console.warn(`near_limit: ${input} (${member})`);
+    }
+    return {
+      value: r[0], stdDev: r[1], gradient: Array.from(r.subarray(2, length - 1)),
+      warnings, unavailable: [],
+    };
+  }
+
+  /** @param {(id: number) => number} run @param {(id: number) => number} runU @returns {Functions} */
+  function functions(run, runU) {
     /** @param {string} name @param {number[]} args @returns {Float64Array} */
     function call(name, args) {
       const id = functionNames.indexOf(name);
@@ -185,6 +243,15 @@ export async function load(source) {
     for (const [member, name, arity] of methods) {
       result[member] = (...args) => {
         if (args.length !== arity) throw failure(KIND.BAD_CALL, "", "wrong argument count");
+        // Plain path first: a record is looked for only after a nonnumeric argument.
+        for (let i = 0; i < args.length; i++) {
+          if (typeof args[i] !== "number") {
+            if (typeof args[i] === "object" && args[i] !== null) {
+              return measured(runU, member, name, arity, args);
+            }
+            break;
+          }
+        }
         if (member === "expintEn" || member === "polygamma") {
           const n = args[0];
           const limit = member === "expintEn" ? 1000 : 64;

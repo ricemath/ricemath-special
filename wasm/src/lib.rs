@@ -439,6 +439,8 @@ exports! {
     rm_special_wasm_result_len() -> u32, STATE.with(|s| u32::try_from(s.borrow().results.len()).unwrap_or(0));
     "Returns the address of the last call's 208-byte detail.",
     rm_special_wasm_detail_ptr() -> u32, STATE.with(|s| wasm_address(core::ptr::from_ref(&s.borrow().detail)));
+    "Returns a nul-terminated core argument name, or zero for an unknown position.",
+    rm_special_wasm_arg_name(function: u32, index: u32) -> u32, arg_name_ptr(function, index);
     "Returns the number of callable functions.", rm_special_wasm_function_count() -> u32, 48;
     "Returns a nul-terminated function name, or zero for an unknown number.",
     rm_special_wasm_function_name(function: u32) -> u32,
@@ -447,6 +449,25 @@ exports! {
     rm_special_wasm_kind_name(code: i32) -> u32, wasm_address(kind_name(code));
     "Returns the nul-terminated core library version.",
     rm_special_wasm_version() -> u32, wasm_address(ricemath_special_capi::rm_special_version());
+}
+std::thread_local! {
+    static NAME: RefCell<[u8; 40]> = const { RefCell::new([0; 40]) };
+}
+fn arg_name_ptr(function: u32, index: u32) -> u32 {
+    let Some(name) = ARGUMENT_NAMES
+        .get(function as usize)
+        .and_then(|names| names.get(index as usize))
+    else {
+        return 0;
+    };
+    NAME.with(|buffer| {
+        let mut buffer = buffer.borrow_mut();
+        *buffer = [0; 40];
+        for (out, b) in buffer.iter_mut().take(39).zip(name.bytes()) {
+            *out = b;
+        }
+        wasm_address(buffer.as_ptr())
+    })
 }
 fn kind_name(code: i32) -> *const c_char {
     if code == RM_SPECIAL_WASM_BAD_CALL {
