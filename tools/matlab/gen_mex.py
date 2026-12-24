@@ -214,7 +214,8 @@ def adaptor(func: dict) -> str:
     """Return the C adaptor of one function: arguments as doubles, f64 or f32 export."""
     name = func["name"]
     kinds = [t for t, _ in func["args"]]
-    cast = [f"({t})a[{i}]" if t in ("uint32_t", "int32_t") else f"a[{i}]" for i, t in enumerate(kinds)]
+    exact = ("uint32_t", "int32_t")
+    cast = [f"({t})a[{i}]" if t in exact else f"a[{i}]" for i, t in enumerate(kinds)]
     cast32 = [c if c.startswith(("(uint32_t)", "(int32_t)")) else f"(float){c}" for c in cast]
     return (
         f"static int32_t rm_adapt_{name}(const double *a, int single, double *out,\n"
@@ -258,7 +259,8 @@ def table(funcs: list[dict]) -> str:
     for f in funcs:
         mask = sum(1 << i for i, (t, _) in enumerate(f["args"]) if t == "uint32_t")
         imask = sum(1 << i for i, (t, _) in enumerate(f["args"]) if t == "int32_t")
-        out.append(f'    {{"{f["name"]}", {len(f["args"])}, {mask}u, {imask}u, rm_adapt_{f["name"]}}},\n')
+        head = f'    {{"{f["name"]}", {len(f["args"])}, {mask}u, {imask}u, '
+        out.append(f'{head}rm_adapt_{f["name"]}}},\n')
     out.append("};\n")
     out.append(f"enum {{ RM_TABLE_SIZE = {len(funcs)} }};\n")
     out.append(measured_table(parse_propagate(funcs)))
