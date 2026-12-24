@@ -144,7 +144,7 @@ is
             Reason : constant String :=
               Clip (Interfaces.C.To_Ada (Detail.Reason));
          begin
-            case Status is
+            case Status mod 256 is
                when 1      =>
                   return
                     (Ok      => False,
