@@ -30,8 +30,24 @@ procedure Uncertain_Tests with SPARK_Mode => Off is
    package Gr is new Ricemath_Special.Gamma_Ratio (G, Bf);
    package Pg is new Ricemath_Special.Polygamma (G);
 
-   Names : constant array (1 .. 18) of access constant String :=
-     [new String'("beta"), new String'("ln_beta"), new String'("beta_inc_inv"), new String'("erf"), new String'("erfc"), new String'("erfcx"), new String'("dawson"), new String'("gamma"), new String'("ln_gamma"), new String'("gamma_p_inv"), new String'("gamma_q_inv"), new String'("gamma_ratio"), new String'("pochhammer"), new String'("beta_inc"), new String'("gamma_p"), new String'("gamma_q"), new String'("digamma"), new String'("trigamma")];
+   Names : constant String := "beta,ln_beta,beta_inc_inv,erf,erfc,erfcx,dawson,gamma,ln_gamma,gamma_p_inv,gamma_q_inv,gamma_ratio,pochhammer,beta_inc,gamma_p,gamma_q,digamma,trigamma";
+   --  The functions of the Ada package, comma separated.
+
+   function Name_At (Position : Positive) return String is
+      First : Positive := Names'First;
+      Count : Positive := 1;
+   begin
+      for Index in Names'Range loop
+         if Names (Index) = ',' then
+            if Count = Position then
+               return Names (First .. Index - 1);
+            end if;
+            Count := Count + 1;
+            First := Index + 1;
+         end if;
+      end loop;
+      return Names (First .. Names'Last);
+   end Name_At;
 
    type Vec is array (1 .. 3) of Long_Float;
 
@@ -203,14 +219,11 @@ procedure Uncertain_Tests with SPARK_Mode => Off is
       raise Program_Error with "unknown function " & Name;
    end Plain;
 
+   use type U.Note_Kind;
+
    function Known (Name : String) return Boolean is
    begin
-      for Item of Names loop
-         if Item.all = Name then
-            return True;
-         end if;
-      end loop;
-      return False;
+      return Ada.Strings.Fixed.Index (',' & Names & ',', ',' & Name & ',') > 0;
    end Known;
 
    function Has (Text, Part : String) return Boolean
@@ -329,32 +342,36 @@ procedure Uncertain_Tests with SPARK_Mode => Off is
       Points : constant array (1 .. 4) of Vec :=
         [[2.5, 3.5, 0.4], [1.5, 0.75, 0.6], [0.7, 2.0, 0.3], [6.0, 1.5, 0.5]];
    begin
-      for Name of Names loop
+      for Number in 1 .. 18 loop
          for V of Points loop
             declare
-               P : constant Plain_Result := Plain (Name.all, V);
-               R : constant U.Result := Call (Name.all, V, 0.0);
+               Name : constant String := Name_At (Number);
+               P : constant Plain_Result := Plain (Name, V);
+               R : constant U.Result := Call (Name, V, 0.0);
             begin
                if P.Ok then
-                  Check (R.Ok, Name.all & " exact call runs");
-                  Check (U.Std_Dev (R.Item) = 0.0, Name.all & " std_dev 0");
+                  Check (R.Ok, Name & " exact call runs");
+                  Check (U.Std_Dev (R.Item) = 0.0, Name & " std_dev 0");
                   Check
                     (U.Value (R.Item) = P.Item
                      and then
                        Long_Float'Copy_Sign (1.0, U.Value (R.Item))
                        = Long_Float'Copy_Sign (1.0, P.Item),
-                     Name.all & " value has the plain bits");
+                     Name & " value has the plain bits");
                end if;
             end;
          end loop;
       end loop;
    end Check_Exact;
 
+   function Divide (A, B : Long_Float) return Long_Float is (A / B);
+   pragma Inline_Always (Divide);
+
    procedure Check_Bad_Std_Dev is
       --  Scenario "bad std_dev".
-      Zero : Long_Float := 0.0 with Volatile;
+      Zero : constant Long_Float := Divide (0.0, 1.0);
       Bad  : constant array (1 .. 3) of Long_Float :=
-        [-1.0, 1.0 / Zero, Zero / Zero];
+        [-1.0, Divide (1.0, Zero), Divide (Zero, Zero)];
    begin
       for Value of Bad loop
          declare
