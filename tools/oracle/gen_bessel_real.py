@@ -13,7 +13,7 @@ import sys
 mp = importlib.import_module("mpmath")
 mp.mp.dps = 60
 
-XS = (1e-10, 1e-6, 1e-3, 0.01, 0.1, 0.5, 1, 1.5, 2, 2.5, 3.7, 5, 7.5, 10, 15, 20, 35, 50, 100,
+XS = (0.25, 4, 12, 70, 1e-10, 1e-6, 1e-3, 0.01, 0.1, 0.5, 1, 1.5, 2, 2.5, 3.7, 5, 7.5, 10, 15, 20, 35, 50, 100,
       200, 500, 1000, 1e4, 1e5)
 W = (0, 1, 2, 5, 10)
 NUS = sorted(
@@ -35,11 +35,9 @@ def cell(v: object, lo: float = F64_TINY) -> str:
 def ik(nu: float, x: float) -> list[str]:
     """Return I, K, e^-x I, e^x K at the float arguments."""
     n, y = mp.mpf(nu), mp.mpf(x)
-    try:
-        i, k = mp.besseli(n, y), mp.besselk(n, y)
-    except ValueError:
-        i = mp.besseli(n, y, maxprec=200000, maxterms=10**7)
-        k = mp.besselk(n, y, maxprec=200000, maxterms=10**7)
+    if n == int(n):
+        n = abs(n)  # I_{-n} = I_n for a whole order; mpmath fails at a negative whole order
+    i, k = mp.besseli(n, y), mp.besselk(n, y)
     return [cell(i), cell(k), cell(i * mp.exp(-y)), cell(k * mp.exp(y))]
 
 
