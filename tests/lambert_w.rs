@@ -172,6 +172,10 @@ fn invalid_input_for_each_limited_argument() {
         wright_omega(f64::INFINITY),
         Err(Error::InvalidInput { name: "x", .. })
     ));
+}
+
+#[test]
+fn invalid_input_for_each_branch_argument() {
     assert!(matches!(
         lambert_w0_branch(-1e-3_f64),
         Err(Error::InvalidInput { name: "p", .. })
@@ -185,7 +189,7 @@ fn invalid_input_for_each_limited_argument() {
         Err(Error::NoValue { .. })
     ));
     assert!(matches!(
-        lambert_w0_prime(-0.36787944117144233_f64),
+        lambert_w0_prime(-0.367_879_441_171_442_33_f64),
         Err(Error::InvalidInput { .. })
     ));
 }
