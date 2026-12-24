@@ -46,7 +46,9 @@ fn replay<T: Float>(data: &str) {
                     (a.to_f64() - num(5)).abs()
                 };
                 if err > bound {
-                    bad.push(format!("{line} -> {a} {b} (error {err:e}, bound {bound:e})"));
+                    bad.push(format!(
+                        "{line} -> {a} {b} (error {err:e}, bound {bound:e})"
+                    ));
                 }
                 checked += 1;
             }
@@ -54,7 +56,12 @@ fn replay<T: Float>(data: &str) {
         }
     }
     assert!(checked > 500 && novalue > 0, "{checked} {novalue}");
-    assert!(bad.is_empty(), "{} bad of {checked}:\n{}", bad.len(), bad.join("\n"));
+    assert!(
+        bad.is_empty(),
+        "{} bad of {checked}:\n{}",
+        bad.len(),
+        bad.join("\n")
+    );
 }
 
 #[test]
@@ -69,18 +76,34 @@ fn given_mpmath_table_when_f32_replayed_then_every_row_is_within_its_bound() {
 
 #[test]
 fn given_points_when_reflected_then_w_of_minus_conj_is_conj_of_w() {
-    for (x, y) in [(0.3_f64, 0.2), (2.5, 1e-9), (7.0, 0.5), (1.0, 3.0), (9.0, 2.0), (0.9, -0.4)] {
+    for (x, y) in [
+        (0.3_f64, 0.2),
+        (2.5, 1e-9),
+        (7.0, 0.5),
+        (1.0, 3.0),
+        (9.0, 2.0),
+        (0.9, -0.4),
+    ] {
         let (a, b) = faddeeva_w(x, y).unwrap();
         let (c, d) = faddeeva_w(-x, y).unwrap();
-        assert!((a - c).abs() <= 1e-14 * a.hypot(b) && (b + d).abs() <= 1e-14 * a.hypot(b), "{x} {y}");
+        assert!(
+            (a - c).abs() <= 1e-14 * a.hypot(b) && (b + d).abs() <= 1e-14 * a.hypot(b),
+            "{x} {y}"
+        );
     }
 }
 
 #[test]
 fn given_lower_half_plane_when_overflow_then_no_value() {
     assert!(faddeeva_w(0.0_f64, -26.0).is_ok());
-    assert!(matches!(faddeeva_w(0.0_f64, -30.0), Err(Error::NoValue { .. })));
-    assert!(matches!(erf_complex(0.0_f64, 30.0), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        faddeeva_w(0.0_f64, -30.0),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        erf_complex(0.0_f64, 30.0),
+        Err(Error::NoValue { .. })
+    ));
 }
 
 #[test]
@@ -153,7 +176,10 @@ fn given_the_profile_when_differentiated_numerically_then_the_derivatives_agree(
 fn given_measured_inputs_when_u_then_the_value_is_the_plain_value_and_the_sd_is_positive() {
     let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
     let r = voigt_profile_u(m(0.5, 0.01), m(1.0, 0.0), m(0.5, 0.0)).unwrap();
-    assert_eq!(r.value.to_bits(), voigt_profile(0.5_f64, 1.0, 0.5).unwrap().to_bits());
+    assert_eq!(
+        r.value.to_bits(),
+        voigt_profile(0.5_f64, 1.0, 0.5).unwrap().to_bits()
+    );
     let want = voigt_profile_dx(0.5_f64, 1.0, 0.5).unwrap().abs() * 0.01;
     assert!((r.std_dev - want).abs() < 1e-12);
 }
@@ -161,7 +187,10 @@ fn given_measured_inputs_when_u_then_the_value_is_the_plain_value_and_the_sd_is_
 #[test]
 fn given_an_invalid_argument_when_called_then_the_error_names_it() {
     let bad = |r: Result<f64, Error>, n: &str| {
-        assert!(matches!(r, Err(Error::InvalidInput { name, .. }) if name == n), "{n}: {r:?}");
+        assert!(
+            matches!(r, Err(Error::InvalidInput { name, .. }) if name == n),
+            "{n}: {r:?}"
+        );
     };
     bad(voigt_profile(f64::NAN, 1.0, 1.0), "x");
     bad(voigt_profile(0.0, -1.0, 1.0), "sigma");
@@ -170,12 +199,30 @@ fn given_an_invalid_argument_when_called_then_the_error_names_it() {
     bad(voigt_profile_dx(0.0, 1.0, f64::NAN), "gamma");
     bad(voigt_profile_dsigma(f64::INFINITY, 1.0, 1.0), "x");
     bad(voigt_profile_dgamma(0.0, -0.5, 1.0), "sigma");
-    assert!(matches!(voigt_profile(1.0_f64, 0.0, 0.0), Err(Error::NoValue { .. })));
-    assert!(matches!(faddeeva_w(f64::NAN, 0.0), Err(Error::InvalidInput { name: "re", .. })));
-    assert!(matches!(faddeeva_w(0.0, f64::INFINITY), Err(Error::InvalidInput { name: "im", .. })));
-    assert!(matches!(erf_complex(f64::NAN, 0.0), Err(Error::InvalidInput { name: "re", .. })));
-    assert!(matches!(erfc_complex(0.0, f64::NAN), Err(Error::InvalidInput { name: "im", .. })));
-    assert!(matches!(erfi_complex(f64::NAN, 0.0), Err(Error::InvalidInput { name: "re", .. })));
+    assert!(matches!(
+        voigt_profile(1.0_f64, 0.0, 0.0),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        faddeeva_w(f64::NAN, 0.0),
+        Err(Error::InvalidInput { name: "re", .. })
+    ));
+    assert!(matches!(
+        faddeeva_w(0.0, f64::INFINITY),
+        Err(Error::InvalidInput { name: "im", .. })
+    ));
+    assert!(matches!(
+        erf_complex(f64::NAN, 0.0),
+        Err(Error::InvalidInput { name: "re", .. })
+    ));
+    assert!(matches!(
+        erfc_complex(0.0, f64::NAN),
+        Err(Error::InvalidInput { name: "im", .. })
+    ));
+    assert!(matches!(
+        erfi_complex(f64::NAN, 0.0),
+        Err(Error::InvalidInput { name: "re", .. })
+    ));
 }
 
 #[test]
@@ -190,7 +237,11 @@ fn given_the_f64_table_when_measured_then_the_documented_bound_holds() {
             continue;
         }
         let (a, b) = call(f[0], [num(1), num(2), num(3)]).unwrap();
-        let err = if f[6] == "-" { (a - num(5)).abs() } else { (a - num(5)).hypot(b - num(6)) };
+        let err = if f[6] == "-" {
+            (a - num(5)).abs()
+        } else {
+            (a - num(5)).hypot(b - num(6))
+        };
         let units = err / (f64::EPSILON * num(7));
         match worst.iter_mut().find(|(n, _)| n == f[0]) {
             Some(w) => w.1 = w.1.max(units),

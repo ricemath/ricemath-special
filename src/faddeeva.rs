@@ -223,7 +223,10 @@ fn w_and_prime(x: f64, y: f64) -> (C, C) {
         let (mut pow, mut c, mut sum) = (cmul(u, u), 1.0, (0.0, 0.0));
         let mut last = f64::INFINITY;
         for k in 0..60_u32 {
-            let term = (pow.0 * c * f64::from(2 * k + 1), pow.1 * c * f64::from(2 * k + 1));
+            let term = (
+                pow.0 * c * f64::from(2 * k + 1),
+                pow.1 * c * f64::from(2 * k + 1),
+            );
             let size = term.0.hypot(term.1);
             if size > last {
                 break;
@@ -238,7 +241,13 @@ fn w_and_prime(x: f64, y: f64) -> (C, C) {
         }
         let e = exp_neg_sq((x, y));
         let p = cmul(i_sqrt_pi, sum);
-        return (w, (p.0 - 2.0 * (x * e.0 - y * e.1), p.1 - 2.0 * (x * e.1 + y * e.0)));
+        return (
+            w,
+            (
+                p.0 - 2.0 * (x * e.0 - y * e.1),
+                p.1 - 2.0 * (x * e.1 + y * e.0),
+            ),
+        );
     }
     let wp = (
         -2.0 * (x * w.0 - y * w.1),
