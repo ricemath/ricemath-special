@@ -9,12 +9,17 @@ import argparse
 import importlib
 import itertools
 import pathlib
-import random
 
+np = importlib.import_module("numpy")
 mp = importlib.import_module("mpmath")
 mp.mp.dps = 60
 PER_ROW = 40
 Point = tuple[float, float, float]
+
+
+def uni(rng: object, lo: float, hi: float) -> float:
+    """Draw a uniform float."""
+    return float(rng.uniform(lo, hi))
 
 
 def fmt(v: object) -> str:
@@ -40,7 +45,7 @@ def brute(point: Point, *, regularized: bool) -> object:
         raise RuntimeError(message)
 
 
-def points(rng: random.Random) -> list[Point]:
+def points(rng: object) -> list[Point]:
     """Grid, random and hard points inside the region of the crate."""
     pts = list(
         itertools.product(
@@ -50,38 +55,38 @@ def points(rng: random.Random) -> list[Point]:
         )
     )
     for _ in range(900):
-        sign = rng.choice([1, -1])
+        sign = 1 if rng.integers(2) else -1
         pts.append(
             (
-                round(rng.uniform(-50, 50), 6),
-                sign * round(10 ** rng.uniform(-3, 2), 6),
-                round(rng.uniform(-700, 700), 5),
+                round(uni(rng, -50, 50), 6),
+                sign * round(10 ** uni(rng, -3, 2), 6),
+                round(uni(rng, -700, 700), 5),
             )
         )
     # a < 0 and x > 0 large
     pts.extend(
         (
-            -round(rng.uniform(0.1, 50), 5),
-            round(10 ** rng.uniform(-3, 2), 5),
-            round(rng.uniform(50, 700), 4),
+            -round(uni(rng, 0.1, 50), 5),
+            round(10 ** uni(rng, -3, 2), 5),
+            round(uni(rng, 50, 700), 4),
         )
         for _ in range(150)
     )
     # b - a a whole number <= 0: e^x times a polynomial
     for _ in range(150):
-        b = round(rng.uniform(0.01, 9), 4)
-        pts.append((b + rng.randint(0, 40), b, round(rng.uniform(-100, 100), 4)))
+        b = round(uni(rng, 0.01, 9), 4)
+        pts.append((b + int(rng.integers(0, 41)), b, round(uni(rng, -100, 100), 4)))
     for _ in range(100):
-        b = float(rng.randint(1, 60))
-        pts.append((b + rng.randint(0, 40), b, round(rng.uniform(-300, 300), 4)))
+        b = float(int(rng.integers(1, 61)))
+        pts.append((b + int(rng.integers(0, 41)), b, round(uni(rng, -300, 300), 4)))
     # a a whole number <= 0: a polynomial
     for _ in range(200):
-        sign = rng.choice([1, -1])
+        sign = 1 if rng.integers(2) else -1
         pts.append(
             (
-                -float(rng.randint(0, 50)),
-                sign * round(10 ** rng.uniform(-3, 2), 5),
-                round(rng.uniform(-200, 200), 4),
+                -float(int(rng.integers(0, 51))),
+                sign * round(10 ** uni(rng, -3, 2), 5),
+                round(uni(rng, -200, 200), 4),
             )
         )
     pts = [p for p in pts if abs(p[1] - round(p[1])) > 1e-6 or p[1] > 0]
@@ -105,7 +110,7 @@ def main() -> None:
     ap.add_argument("--date", required=True)
     ap.add_argument("--out", default="tests/data/hyp1f1.tsv")
     args = ap.parse_args()
-    rng = random.Random(111)
+    rng = np.random.default_rng(111)
     pts = points(rng)
     m_items, checked, near_zero = [], 0, {}
     eps = mp.mpf("1e-3")
@@ -130,27 +135,29 @@ def main() -> None:
     ]
     r_pts.extend(
         (
-            round(rng.uniform(-30, 30), 4),
-            round(rng.uniform(-60, 60), 4),
-            round(rng.uniform(-200, 200), 3),
+            round(uni(rng, -30, 30), 4),
+            round(uni(rng, -60, 60), 4),
+            round(uni(rng, -200, 200), 3),
         )
         for _ in range(100)
     )
     r_items = [text(p, fmt(brute(p, regularized=True))) for p in r_pts]
     l_items = []
-    for p in rng.sample(pts, 400):
+    for p in (pts[int(i)] for i in rng.choice(len(pts), 400, replace=False)):
         v = mp.hyp1f1(*p)
         if v != 0 and not near_zero[p]:
             l_items.append(text(p, fmt(mp.log(abs(v))), "1" if v > 0 else "-1"))
     head = (
-        f"# generator tools/oracle/gen_hyp1f1.py v1; python mpmath {mp.__version__}; date {args.date};"
+        f"# generator tools/oracle/gen_hyp1f1.py v1; mpmath {mp.__version__}; date {args.date};"
         f" dps 60; {len(m_items)} M points, {len(r_items)} R points, {len(l_items)} L points;"
         f" {checked} M points rechecked by a high-precision direct sum"
     )
     out = [
         head,
-        "# kind<TAB>points separated by ';', fields a,b,x,value[,flag|sign];"
-        " hyp1f1 flag 1 = x within 1e-3 relative of a zero of M",
+        (
+            "# kind<TAB>points separated by ';', fields a,b,x,value[,flag|sign];"
+            " hyp1f1 flag 1 = x within 1e-3 relative of a zero of M"
+        ),
         *rows("hyp1f1", m_items),
         *rows("hyp1f1_regularized", r_items),
         *rows("ln_hyp1f1", l_items),
