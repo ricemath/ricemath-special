@@ -18,12 +18,10 @@ citations:
     read: via
     via: "the task text SPECIAL-GAUSS-HYPERGEOMETRIC-RS-2; the formulas euler, pfaff_a and pfaff_b are confirmed with the generator, source not read"
 validation:
-  - route: O # mpmath hyp2f1 at 60 digits (tools/oracle/gen_hyp2f1.py), 3333 points and both functions
+  - route: O # mpmath hyp2f1 at 60 digits (tools/oracle/gen_hyp2f1.py), 3333 points and both functions; stage 2 table and confirmations in tests/hyp2f1_transform.rs (3242 points, --stage2)
     test: tests/hyp2f1_core.rs
   - route: X # route X (scipy) is not used for this stage: the mpmath values are the reference; closed forms are checked in route P
     test: tests/hyp2f1_core.rs
   - route: P # special cases (x = 0, F(a,b;b;x), -ln(1-x)/x, asin(x)/x), the polynomial sum by hand, errors
     test: tests/hyp2f1_core.rs
-  - route: O # tests/data/hyp2f1/hyp2f1_confirm.tsv and hyp2f1_transform.tsv (tools/oracle/gen_hyp2f1.py --stage2), 3242 points
-    test: tests/hyp2f1_transform.rs
 types: [f32, f64]

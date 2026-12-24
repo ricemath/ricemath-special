@@ -99,18 +99,21 @@ fn full_region_agrees_or_is_refused() {
     assert!(points >= 3000, "{points} points");
     assert!(agree > 6000, "{agree} rows agree");
     for a in &refused {
-        assert!(sub_region(*a).is_some(), "refused point {a:?} is in no listed sub-region");
+        assert!(
+            sub_region(*a).is_some(),
+            "refused point {a:?} is in no listed sub-region"
+        );
     }
 }
 
 #[test]
 fn spot_value_at_x_minus_one() {
     let v = hyp2f1(1.0, 2.0, 3.0, -1.0).unwrap();
-    assert!(rel(v, 0.613_705_638_880_109_38) < TOL, "{v}");
+    assert!(rel(v, 0.613_705_638_880_109_4) < TOL, "{v}");
     let w = hyp2f1(1.0, 1.0, 2.0, -1.0).unwrap();
     assert!(rel(w, core::f64::consts::LN_2) < TOL, "{w}");
     let g = hyp2f1_regularized(1.0, 2.0, 3.0, -1.0).unwrap();
-    assert!(rel(g, 0.613_705_638_880_109_38 / 2.0) < TOL, "{g}"); // Gamma(3) = 2
+    assert!(rel(g, 0.613_705_638_880_109_4 / 2.0) < TOL, "{g}"); // Gamma(3) = 2
 }
 
 #[test]

@@ -150,7 +150,7 @@ fn pow_one_minus(x: Dd, e: f64) -> Option<(f64, f64)> {
 }
 
 /// One transformed evaluation: `(1-x)^p * F(a2, b2; c; z)`. Each identity is confirmed with the
-/// generator at 30 points or more (tests/hyp2f1_transform.rs), source not read.
+/// generator at 30 points or more (`tests/hyp2f1_transform.rs`), source not read.
 fn candidate(a: Dd, b: Dd, c: Dd, x: Dd, kind: u8) -> Option<(f64, f64)> {
     let neg1 = |v: Dd| add(v, (-1.0, 0.0));
     let (a2, b2, z, p) = match kind {
