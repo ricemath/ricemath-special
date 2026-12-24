@@ -167,10 +167,13 @@ def write_jy(path: str, date: str) -> None:
     lines = [
         f"# generator: gen_bessel_real.py version 2; date {date}",
         f"# Python {sys.version.split()[0]}; mpmath {mp.__version__}; precision {DPS} digits",
-        "# O: mpmath besselj, bessely. Columns: nu x j y; - = outside normal f64 range",
-        "nu\tx\tj\ty",
+        "# O: mpmath besselj, bessely. Columns: function nu x j y; - = outside normal f64 range",
+        "function\tnu\tx\tj\ty",
     ]
-    lines += ["\t".join([repr(nu), repr(x), *jy(nu, x)]) for nu, x in pts]
+    names = ("bessel_j_nu", "bessel_y_nu", "bessel_jy_nu")
+    lines += [
+        "\t".join([names[n % 3], repr(nu), repr(x), *jy(nu, x)]) for n, (nu, x) in enumerate(pts)
+    ]
     Path(path).write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"{len(pts)} rows")
 

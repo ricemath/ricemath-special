@@ -10,11 +10,11 @@ type Row = (f64, f64, [Option<f64>; 2]);
 fn rows() -> Vec<Row> {
     TABLE
         .lines()
-        .filter(|l| !l.starts_with('#') && !l.starts_with("nu\t"))
+        .filter(|l| !l.starts_with('#') && !l.starts_with("function\t"))
         .map(|l| {
             let c: Vec<&str> = l.split('\t').collect();
             let p = |s: &str| s.parse::<f64>().ok();
-            (c[0].parse().unwrap(), c[1].parse().unwrap(), [p(c[2]), p(c[3])])
+            (c[1].parse().unwrap(), c[2].parse().unwrap(), [p(c[3]), p(c[4])])
         })
         .collect()
 }
