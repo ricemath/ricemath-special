@@ -16,6 +16,7 @@ typedef struct rm_entry {
     const char *name;
     int nargs;
     unsigned uint_mask;
+    unsigned int_mask;
     rm_adaptor call;
 } rm_entry;
 
@@ -1113,12 +1114,12 @@ static int32_t rm_adapt_bessel_jn(const double *a, int single, double *out,
     int32_t code;
     if (single != 0) {
         float r = 0.0F;
-        code = rm_special_bessel_jn_f32((float)a[0], (float)a[1], &r, detail);
+        code = rm_special_bessel_jn_f32((int32_t)a[0], (float)a[1], &r, detail);
         if (code == 0) {
             *out = (double)r;
         }
     } else {
-        code = rm_special_bessel_jn(a[0], a[1], out, detail);
+        code = rm_special_bessel_jn((int32_t)a[0], a[1], out, detail);
     }
     return code;
 }
@@ -1129,12 +1130,12 @@ static int32_t rm_adapt_bessel_yn(const double *a, int single, double *out,
     int32_t code;
     if (single != 0) {
         float r = 0.0F;
-        code = rm_special_bessel_yn_f32((float)a[0], (float)a[1], &r, detail);
+        code = rm_special_bessel_yn_f32((int32_t)a[0], (float)a[1], &r, detail);
         if (code == 0) {
             *out = (double)r;
         }
     } else {
-        code = rm_special_bessel_yn(a[0], a[1], out, detail);
+        code = rm_special_bessel_yn((int32_t)a[0], a[1], out, detail);
     }
     return code;
 }
@@ -1145,12 +1146,12 @@ static int32_t rm_adapt_bessel_in(const double *a, int single, double *out,
     int32_t code;
     if (single != 0) {
         float r = 0.0F;
-        code = rm_special_bessel_in_f32((float)a[0], (float)a[1], &r, detail);
+        code = rm_special_bessel_in_f32((int32_t)a[0], (float)a[1], &r, detail);
         if (code == 0) {
             *out = (double)r;
         }
     } else {
-        code = rm_special_bessel_in(a[0], a[1], out, detail);
+        code = rm_special_bessel_in((int32_t)a[0], a[1], out, detail);
     }
     return code;
 }
@@ -1161,12 +1162,12 @@ static int32_t rm_adapt_bessel_ine(const double *a, int single, double *out,
     int32_t code;
     if (single != 0) {
         float r = 0.0F;
-        code = rm_special_bessel_ine_f32((float)a[0], (float)a[1], &r, detail);
+        code = rm_special_bessel_ine_f32((int32_t)a[0], (float)a[1], &r, detail);
         if (code == 0) {
             *out = (double)r;
         }
     } else {
-        code = rm_special_bessel_ine(a[0], a[1], out, detail);
+        code = rm_special_bessel_ine((int32_t)a[0], a[1], out, detail);
     }
     return code;
 }
@@ -1177,12 +1178,12 @@ static int32_t rm_adapt_bessel_kn(const double *a, int single, double *out,
     int32_t code;
     if (single != 0) {
         float r = 0.0F;
-        code = rm_special_bessel_kn_f32((float)a[0], (float)a[1], &r, detail);
+        code = rm_special_bessel_kn_f32((int32_t)a[0], (float)a[1], &r, detail);
         if (code == 0) {
             *out = (double)r;
         }
     } else {
-        code = rm_special_bessel_kn(a[0], a[1], out, detail);
+        code = rm_special_bessel_kn((int32_t)a[0], a[1], out, detail);
     }
     return code;
 }
@@ -1193,12 +1194,12 @@ static int32_t rm_adapt_bessel_kne(const double *a, int single, double *out,
     int32_t code;
     if (single != 0) {
         float r = 0.0F;
-        code = rm_special_bessel_kne_f32((float)a[0], (float)a[1], &r, detail);
+        code = rm_special_bessel_kne_f32((int32_t)a[0], (float)a[1], &r, detail);
         if (code == 0) {
             *out = (double)r;
         }
     } else {
-        code = rm_special_bessel_kne(a[0], a[1], out, detail);
+        code = rm_special_bessel_kne((int32_t)a[0], a[1], out, detail);
     }
     return code;
 }
@@ -1269,161 +1270,161 @@ static int32_t rm_adapt_airy_scaled(const double *a, int single, double *out,
 
 static const rm_entry rm_table[] = {
 
-    {"gamma", 1, 0u, rm_adapt_gamma},
+    {"gamma", 1, 0u, 0u, rm_adapt_gamma},
 
-    {"ln_gamma", 1, 0u, rm_adapt_ln_gamma},
+    {"ln_gamma", 1, 0u, 0u, rm_adapt_ln_gamma},
 
-    {"gamma_sign", 1, 0u, rm_adapt_gamma_sign},
+    {"gamma_sign", 1, 0u, 0u, rm_adapt_gamma_sign},
 
-    {"digamma", 1, 0u, rm_adapt_digamma},
+    {"digamma", 1, 0u, 0u, rm_adapt_digamma},
 
-    {"trigamma", 1, 0u, rm_adapt_trigamma},
+    {"trigamma", 1, 0u, 0u, rm_adapt_trigamma},
 
-    {"erf", 1, 0u, rm_adapt_erf},
+    {"erf", 1, 0u, 0u, rm_adapt_erf},
 
-    {"erfc", 1, 0u, rm_adapt_erfc},
+    {"erfc", 1, 0u, 0u, rm_adapt_erfc},
 
-    {"erfcx", 1, 0u, rm_adapt_erfcx},
+    {"erfcx", 1, 0u, 0u, rm_adapt_erfcx},
 
-    {"dawson", 1, 0u, rm_adapt_dawson},
+    {"dawson", 1, 0u, 0u, rm_adapt_dawson},
 
-    {"erf_inv", 1, 0u, rm_adapt_erf_inv},
+    {"erf_inv", 1, 0u, 0u, rm_adapt_erf_inv},
 
-    {"erfc_inv", 1, 0u, rm_adapt_erfc_inv},
+    {"erfc_inv", 1, 0u, 0u, rm_adapt_erfc_inv},
 
-    {"beta", 2, 0u, rm_adapt_beta},
+    {"beta", 2, 0u, 0u, rm_adapt_beta},
 
-    {"ln_beta", 2, 0u, rm_adapt_ln_beta},
+    {"ln_beta", 2, 0u, 0u, rm_adapt_ln_beta},
 
-    {"gamma_ratio", 2, 0u, rm_adapt_gamma_ratio},
+    {"gamma_ratio", 2, 0u, 0u, rm_adapt_gamma_ratio},
 
-    {"pochhammer", 2, 0u, rm_adapt_pochhammer},
+    {"pochhammer", 2, 0u, 0u, rm_adapt_pochhammer},
 
-    {"gamma_p", 2, 0u, rm_adapt_gamma_p},
+    {"gamma_p", 2, 0u, 0u, rm_adapt_gamma_p},
 
-    {"gamma_q", 2, 0u, rm_adapt_gamma_q},
+    {"gamma_q", 2, 0u, 0u, rm_adapt_gamma_q},
 
-    {"gamma_p_inv", 2, 0u, rm_adapt_gamma_p_inv},
+    {"gamma_p_inv", 2, 0u, 0u, rm_adapt_gamma_p_inv},
 
-    {"gamma_q_inv", 2, 0u, rm_adapt_gamma_q_inv},
+    {"gamma_q_inv", 2, 0u, 0u, rm_adapt_gamma_q_inv},
 
-    {"beta_inc", 3, 0u, rm_adapt_beta_inc},
+    {"beta_inc", 3, 0u, 0u, rm_adapt_beta_inc},
 
-    {"beta_inc_inv", 3, 0u, rm_adapt_beta_inc_inv},
+    {"beta_inc_inv", 3, 0u, 0u, rm_adapt_beta_inc_inv},
 
-    {"erfi", 1, 0u, rm_adapt_erfi},
+    {"erfi", 1, 0u, 0u, rm_adapt_erfi},
 
-    {"ln_erfc", 1, 0u, rm_adapt_ln_erfc},
+    {"ln_erfc", 1, 0u, 0u, rm_adapt_ln_erfc},
 
-    {"normal_cdf", 1, 0u, rm_adapt_normal_cdf},
+    {"normal_cdf", 1, 0u, 0u, rm_adapt_normal_cdf},
 
-    {"ln_normal_cdf", 1, 0u, rm_adapt_ln_normal_cdf},
+    {"ln_normal_cdf", 1, 0u, 0u, rm_adapt_ln_normal_cdf},
 
-    {"normal_quantile", 1, 0u, rm_adapt_normal_quantile},
+    {"normal_quantile", 1, 0u, 0u, rm_adapt_normal_quantile},
 
-    {"normal_quantile_upper", 1, 0u, rm_adapt_normal_quantile_upper},
+    {"normal_quantile_upper", 1, 0u, 0u, rm_adapt_normal_quantile_upper},
 
-    {"ln_normal_quantile", 1, 0u, rm_adapt_ln_normal_quantile},
+    {"ln_normal_quantile", 1, 0u, 0u, rm_adapt_ln_normal_quantile},
 
-    {"binomial", 2, 0u, rm_adapt_binomial},
+    {"binomial", 2, 0u, 0u, rm_adapt_binomial},
 
-    {"ln_binomial", 2, 0u, rm_adapt_ln_binomial},
+    {"ln_binomial", 2, 0u, 0u, rm_adapt_ln_binomial},
 
-    {"ln_pochhammer", 2, 0u, rm_adapt_ln_pochhammer},
+    {"ln_pochhammer", 2, 0u, 0u, rm_adapt_ln_pochhammer},
 
-    {"beta_inc_c", 3, 0u, rm_adapt_beta_inc_c},
+    {"beta_inc_c", 3, 0u, 0u, rm_adapt_beta_inc_c},
 
-    {"student_t_cdf", 2, 0u, rm_adapt_student_t_cdf},
+    {"student_t_cdf", 2, 0u, 0u, rm_adapt_student_t_cdf},
 
-    {"f_cdf", 3, 0u, rm_adapt_f_cdf},
+    {"f_cdf", 3, 0u, 0u, rm_adapt_f_cdf},
 
-    {"f_sf", 3, 0u, rm_adapt_f_sf},
+    {"f_sf", 3, 0u, 0u, rm_adapt_f_sf},
 
-    {"binomial_cdf", 3, 0u, rm_adapt_binomial_cdf},
+    {"binomial_cdf", 3, 0u, 0u, rm_adapt_binomial_cdf},
 
-    {"expint_en", 2, 1u, rm_adapt_expint_en},
+    {"expint_en", 2, 1u, 0u, rm_adapt_expint_en},
 
-    {"expint_e1", 1, 0u, rm_adapt_expint_e1},
+    {"expint_e1", 1, 0u, 0u, rm_adapt_expint_e1},
 
-    {"polygamma", 2, 1u, rm_adapt_polygamma},
+    {"polygamma", 2, 1u, 0u, rm_adapt_polygamma},
 
-    {"hurwitz_zeta", 2, 0u, rm_adapt_hurwitz_zeta},
+    {"hurwitz_zeta", 2, 0u, 0u, rm_adapt_hurwitz_zeta},
 
-    {"zeta", 1, 0u, rm_adapt_zeta},
+    {"zeta", 1, 0u, 0u, rm_adapt_zeta},
 
-    {"zetac", 1, 0u, rm_adapt_zetac},
+    {"zetac", 1, 0u, 0u, rm_adapt_zetac},
 
-    {"dilog", 1, 0u, rm_adapt_dilog},
+    {"dilog", 1, 0u, 0u, rm_adapt_dilog},
 
-    {"dirichlet_eta", 1, 0u, rm_adapt_dirichlet_eta},
+    {"dirichlet_eta", 1, 0u, 0u, rm_adapt_dirichlet_eta},
 
-    {"struve_h0", 1, 0u, rm_adapt_struve_h0},
+    {"struve_h0", 1, 0u, 0u, rm_adapt_struve_h0},
 
-    {"struve_h1", 1, 0u, rm_adapt_struve_h1},
+    {"struve_h1", 1, 0u, 0u, rm_adapt_struve_h1},
 
-    {"struve_l0", 1, 0u, rm_adapt_struve_l0},
+    {"struve_l0", 1, 0u, 0u, rm_adapt_struve_l0},
 
-    {"struve_l1", 1, 0u, rm_adapt_struve_l1},
+    {"struve_l1", 1, 0u, 0u, rm_adapt_struve_l1},
 
-    {"bessel_j0", 1, 0u, rm_adapt_bessel_j0},
+    {"bessel_j0", 1, 0u, 0u, rm_adapt_bessel_j0},
 
-    {"bessel_j1", 1, 0u, rm_adapt_bessel_j1},
+    {"bessel_j1", 1, 0u, 0u, rm_adapt_bessel_j1},
 
-    {"bessel_y0", 1, 0u, rm_adapt_bessel_y0},
+    {"bessel_y0", 1, 0u, 0u, rm_adapt_bessel_y0},
 
-    {"bessel_y1", 1, 0u, rm_adapt_bessel_y1},
+    {"bessel_y1", 1, 0u, 0u, rm_adapt_bessel_y1},
 
-    {"bessel_i0", 1, 0u, rm_adapt_bessel_i0},
+    {"bessel_i0", 1, 0u, 0u, rm_adapt_bessel_i0},
 
-    {"bessel_i1", 1, 0u, rm_adapt_bessel_i1},
+    {"bessel_i1", 1, 0u, 0u, rm_adapt_bessel_i1},
 
-    {"bessel_i0e", 1, 0u, rm_adapt_bessel_i0e},
+    {"bessel_i0e", 1, 0u, 0u, rm_adapt_bessel_i0e},
 
-    {"bessel_i1e", 1, 0u, rm_adapt_bessel_i1e},
+    {"bessel_i1e", 1, 0u, 0u, rm_adapt_bessel_i1e},
 
-    {"bessel_k0", 1, 0u, rm_adapt_bessel_k0},
+    {"bessel_k0", 1, 0u, 0u, rm_adapt_bessel_k0},
 
-    {"bessel_k1", 1, 0u, rm_adapt_bessel_k1},
+    {"bessel_k1", 1, 0u, 0u, rm_adapt_bessel_k1},
 
-    {"bessel_k0e", 1, 0u, rm_adapt_bessel_k0e},
+    {"bessel_k0e", 1, 0u, 0u, rm_adapt_bessel_k0e},
 
-    {"bessel_k1e", 1, 0u, rm_adapt_bessel_k1e},
+    {"bessel_k1e", 1, 0u, 0u, rm_adapt_bessel_k1e},
 
-    {"airy_ai", 1, 0u, rm_adapt_airy_ai},
+    {"airy_ai", 1, 0u, 0u, rm_adapt_airy_ai},
 
-    {"airy_aip", 1, 0u, rm_adapt_airy_aip},
+    {"airy_aip", 1, 0u, 0u, rm_adapt_airy_aip},
 
-    {"airy_bi", 1, 0u, rm_adapt_airy_bi},
+    {"airy_bi", 1, 0u, 0u, rm_adapt_airy_bi},
 
-    {"airy_bip", 1, 0u, rm_adapt_airy_bip},
+    {"airy_bip", 1, 0u, 0u, rm_adapt_airy_bip},
 
-    {"airy_aie", 1, 0u, rm_adapt_airy_aie},
+    {"airy_aie", 1, 0u, 0u, rm_adapt_airy_aie},
 
-    {"airy_aipe", 1, 0u, rm_adapt_airy_aipe},
+    {"airy_aipe", 1, 0u, 0u, rm_adapt_airy_aipe},
 
-    {"airy_bie", 1, 0u, rm_adapt_airy_bie},
+    {"airy_bie", 1, 0u, 0u, rm_adapt_airy_bie},
 
-    {"airy_bipe", 1, 0u, rm_adapt_airy_bipe},
+    {"airy_bipe", 1, 0u, 0u, rm_adapt_airy_bipe},
 
-    {"bessel_jn", 2, 0u, rm_adapt_bessel_jn},
+    {"bessel_jn", 2, 0u, 1u, rm_adapt_bessel_jn},
 
-    {"bessel_yn", 2, 0u, rm_adapt_bessel_yn},
+    {"bessel_yn", 2, 0u, 1u, rm_adapt_bessel_yn},
 
-    {"bessel_in", 2, 0u, rm_adapt_bessel_in},
+    {"bessel_in", 2, 0u, 1u, rm_adapt_bessel_in},
 
-    {"bessel_ine", 2, 0u, rm_adapt_bessel_ine},
+    {"bessel_ine", 2, 0u, 1u, rm_adapt_bessel_ine},
 
-    {"bessel_kn", 2, 0u, rm_adapt_bessel_kn},
+    {"bessel_kn", 2, 0u, 1u, rm_adapt_bessel_kn},
 
-    {"bessel_kne", 2, 0u, rm_adapt_bessel_kne},
+    {"bessel_kne", 2, 0u, 1u, rm_adapt_bessel_kne},
 
-    {"spherical_bessel_j", 2, 1u, rm_adapt_spherical_bessel_j},
+    {"spherical_bessel_j", 2, 1u, 0u, rm_adapt_spherical_bessel_j},
 
-    {"spherical_bessel_y", 2, 1u, rm_adapt_spherical_bessel_y},
+    {"spherical_bessel_y", 2, 1u, 0u, rm_adapt_spherical_bessel_y},
 
-    {"airy", 1, 0u, rm_adapt_airy},
+    {"airy", 1, 0u, 0u, rm_adapt_airy},
 
-    {"airy_scaled", 1, 0u, rm_adapt_airy_scaled},
+    {"airy_scaled", 1, 0u, 0u, rm_adapt_airy_scaled},
 
 };
 

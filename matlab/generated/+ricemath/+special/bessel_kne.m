@@ -3,7 +3,7 @@ function [y, err] = bessel_kne(n, x)
 %   Y = ricemath.special.bessel_kne(n, x) calls the ricemath special C library.
 %
 %   Inputs (real arrays, dimensionless; scalars broadcast, other sizes must agree):
-%     n  real numeric array
+%     n  real numeric array; integer-valued, -2147483648 to 2147483647
 %     x  real numeric array
 %
 %   Outputs:

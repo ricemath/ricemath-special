@@ -257,7 +257,8 @@ def table(funcs: list[dict]) -> str:
     out.append("static const rm_entry rm_table[] = {\n")
     for f in funcs:
         mask = sum(1 << i for i, (t, _) in enumerate(f["args"]) if t == "uint32_t")
-        out.append(f'    {{"{f["name"]}", {len(f["args"])}, {mask}u, rm_adapt_{f["name"]}}},\n')
+        imask = sum(1 << i for i, (t, _) in enumerate(f["args"]) if t == "int32_t")
+        out.append(f'    {{"{f["name"]}", {len(f["args"])}, {mask}u, {imask}u, rm_adapt_{f["name"]}}},\n')
     out.append("};\n")
     out.append(f"enum {{ RM_TABLE_SIZE = {len(funcs)} }};\n")
     out.append(measured_table(parse_propagate(funcs)))
@@ -278,7 +279,11 @@ def wrapper(func: dict, copyright_line: str) -> str:
         "%   Inputs (real arrays, dimensionless; scalars broadcast, other sizes must agree):",
     ]
     for kind, arg in func["args"]:
-        extra = "; integer-valued, 0 to 4294967295" if kind == "uint32_t" else ""
+        extra = ""
+        if kind == "uint32_t":
+            extra = "; integer-valued, 0 to 4294967295"
+        elif kind == "int32_t":
+            extra = "; integer-valued, -2147483648 to 2147483647"
         lines.append(f"%     {arg}  real numeric array{extra}")
     lines += [
         "%",
