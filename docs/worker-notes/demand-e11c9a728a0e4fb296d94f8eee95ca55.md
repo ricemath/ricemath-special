@@ -4,3 +4,4 @@ built src/hyp1f1.rs (dd series); next: generator tools/oracle/gen_hyp1f1.py, tes
 - 2026-12-24T22:32:02Z launcher: no commit for 60 s; 241 s elapsed. Files changed so far: docs/worker-notes/demand-e11c9a728a0e4fb296d94f8eee95ca55.md, src/hyp1f1.rs, src/lib.rs, tools/oracle/gen_hyp1f1.py.
 - 2026-12-24T22:33:02Z launcher: no commit for 60 s; 302 s elapsed. Files changed so far: docs/worker-notes/demand-e11c9a728a0e4fb296d94f8eee95ca55.md, src/hyp1f1.rs, src/lib.rs, tools/oracle/gen_hyp1f1.py.
 tests/hyp1f1.rs and generator written; generator running (slow mpmath); next: run tests, document unsupported table, docs+spec
+- 2026-12-24T22:35:03Z launcher: no commit for 60 s; 423 s elapsed. Files changed so far: docs/worker-notes/demand-e11c9a728a0e4fb296d94f8eee95ca55.md, src/hyp1f1.rs, src/lib.rs, tests/hyp1f1.rs, tools/oracle/gen_hyp1f1.py.
