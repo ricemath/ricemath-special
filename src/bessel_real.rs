@@ -534,13 +534,13 @@ fn jy_core(nu: f64, x: f64, want_y: bool) -> Result<(f64, f64), Error> {
     if !want_y {
         return Ok((j, 0.0));
     }
-    let (jm, jmbig) = j_series(-nu, x);
+    let (jneg, jnegbig) = j_series(-nu, x);
     let s = sin_pi(nu);
-    let y = (j * cos_pi(nu) - jm) / s;
+    let y = (j * cos_pi(nu) - jneg) / s;
     if !y.is_finite() {
         return Err(OVERFLOW);
     }
-    let yerr = SERIES_ERR * (jbig * libm::fabs(cos_pi(nu)) + jmbig) / libm::fabs(s);
+    let yerr = SERIES_ERR * (jbig * libm::fabs(cos_pi(nu)) + jnegbig) / libm::fabs(s);
     if !(yerr <= 2.0e-15 * libm::fabs(y) || yerr <= 2.0e-15) {
         return Err(JY_NOT_SUPPORTED);
     }
@@ -551,7 +551,7 @@ fn jy_core(nu: f64, x: f64, want_y: bool) -> Result<(f64, f64), Error> {
 fn y_at_zero(nu: f64) -> Result<f64, Error> {
     if is_whole(nu) {
         // Y_n -> -infinity for n >= 0; Y_{-n} = (-1)^n Y_n
-        let odd = libm::fabs(libm::fmod(libm::fabs(nu), 2.0)) == 1.0;
+        let odd = libm::fabs(libm::fmod(libm::fabs(nu), 2.0)) > 0.5;
         return Ok(if nu < 0.0 && odd {
             f64::INFINITY
         } else {
