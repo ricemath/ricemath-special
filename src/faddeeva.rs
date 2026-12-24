@@ -29,8 +29,8 @@
 //!              (i h / pi) exp(-t^2) (z + t) g(u) + exp(-z^2) B(s),  u = (z - t)(z + t),
 //!              g(u) = (1 - exp(-u)) / u,  s = 2 pi i (z - t) / h,  B(s) = -2 (1 / expm1(-s) + 1 / s),
 //!            both smooth (series for small u and s). The sum stops at |t| = 6.6.
-//! Laplace    Im z >= 1 and |z| >= 8: w(z) = (i / sqrt(pi)) / (z - (1/2) / (z - 1 / (z - (3/2) / ...))),
-//!            50 levels, evaluated from the inside.
+//! Laplace    Im z >= 1 and |z| >= 5: w(z) = (i / sqrt(pi)) / (z - (1/2) / (z - 1 / (z - (3/2) / ...))),
+//!            80 levels, evaluated from the inside.
 //! far        |z| >= 1e9: w(z) = i / (sqrt(pi) z), the error is about 1 / (2 |z|^2).
 //! real axis  Im z = 0: w(x) = exp(-x^2) + 2 i dawson(x) / sqrt(pi).
 //! lower      Im z < 0: w(z) = 2 exp(-z^2) - w(-z); the result is NoValue when exp(-z^2) overflows.
@@ -65,7 +65,9 @@ fn sqrt_pi() -> f64 {
 const H: f64 = 0.3;
 const NMAX: i32 = 22;
 const FAR: f64 = 1e9;
-const CF_LEVELS: u32 = 50;
+const CF_LEVELS: u32 = 80;
+const CF_RADIUS: f64 = 5.0;
+const ASYMPTOTIC_X: f64 = 7.0;
 
 fn cmul(a: C, b: C) -> C {
     (a.0 * b.0 - a.1 * b.1, a.0 * b.1 + a.1 * b.0)
@@ -118,7 +120,7 @@ fn g_fn(u: C) -> C {
 
 /// `B(s) = -2 (1 / expm1(-s) + 1 / s)`.
 fn b_fn(s: C) -> C {
-    if s.0.hypot(s.1) < 0.5 {
+    if s.0.hypot(s.1) < 0.05 {
         let s2 = cmul(s, s);
         let s3 = cmul(s2, s);
         let s5 = cmul(s3, s2);
@@ -148,7 +150,7 @@ fn w_upper(x: f64, y: f64) -> C {
         let d = (xs * xs + ys * ys) * s * sqrt_pi();
         return (ys / d, xs / d);
     }
-    if y >= 1.0 && r >= 8.0 {
+    if y >= 1.0 && r >= CF_RADIUS {
         let mut t = (x, y);
         for k in (1..=CF_LEVELS).rev() {
             let q = cdiv((0.5 * f64::from(k), 0.0), t);
@@ -195,11 +197,11 @@ fn trapezoid(x: f64, y: f64) -> C {
     w
 }
 
-/// `w(z)` and `w'(z)` for `y > 0`, without the cancellation of `-2 z w + 2 i / sqrt(pi)` at large `|z|`.
+/// `w(z)` and `w'(z)` for `y >= 0`, without the cancellation of `-2 z w + 2 i / sqrt(pi)` at large `|z|`.
 fn w_and_prime(x: f64, y: f64) -> (C, C) {
     let w = w_upper(x, y);
     let i_sqrt_pi = (0.0, 1.0 / sqrt_pi());
-    if y >= 1.0 && x.hypot(y) >= 8.0 {
+    if y >= 1.0 && x.hypot(y) >= CF_RADIUS {
         // derivative of the Laplace fraction: d_(k-1) = 1 + (k/2) d_k / t_k^2
         let (mut t, mut d) = ((x, y), (1.0, 0.0));
         for k in (1..=CF_LEVELS).rev() {
@@ -214,7 +216,7 @@ fn w_and_prime(x: f64, y: f64) -> (C, C) {
         let p = cmul(i_sqrt_pi, r);
         return (w, (-p.0, -p.1));
     }
-    if x.abs() >= 8.0 {
+    if x.abs() >= ASYMPTOTIC_X {
         // w = exp(-z^2) + (i / sqrt(pi)) Sum c_k / z^(2k+1), c_k = (2k - 1)!! / 2^k, near the real axis
         let u = cdiv((1.0, 0.0), (x, y));
         let u2 = cmul(u, u);
@@ -454,12 +456,7 @@ fn voigt_all(x: f64, s: f64, g: f64) -> Result<[f64; 4], Error> {
         return Ok([l, dx, s * l2, dg]);
     }
     let (zx, zy) = (x / (s * SQRT_2), g / (s * SQRT_2));
-    let (w, wp) = if zy > 0.0 {
-        w_and_prime(zx, zy)
-    } else {
-        let w = w_upper(zx, 0.0);
-        (w, (-2.0 * zx * w.0, -2.0 * zx * w.1 + 2.0 / sqrt_pi()))
-    };
+    let (w, wp) = w_and_prime(zx, zy);
     let v = w.0 / (s * (SQRT_2 * sqrt_pi()));
     let k = 2.0 * s * s * sqrt_pi();
     let dsigma = -(v + (zx * wp.0 - zy * wp.1) / (s * (SQRT_2 * sqrt_pi()))) / s;
