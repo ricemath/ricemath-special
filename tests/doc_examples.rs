@@ -283,7 +283,11 @@ fn readme_sections_and_example_stay_in_sync() {
             "## Help",
         ]
     );
-    let blocks: Vec<_> = readme.split("```rust\n").skip(1).collect();
+    // The uncertainty section comes last; tests/uncertainty_guide.rs runs its example.
+    let plain_part = readme
+        .split_once("## Numbers with an uncertainty")
+        .map_or(readme, |(before, _)| before);
+    let blocks: Vec<_> = plain_part.split("```rust\n").skip(1).collect();
     assert_eq!(blocks.len(), EXAMPLES.len());
     for (index, block) in blocks.iter().enumerate() {
         let number = index + 1;
