@@ -164,13 +164,13 @@ fn invalid_inputs() {
         Err(Error::InvalidInput { name: "x", .. })
     ));
     assert!(matches!(
+        bessel_kn(1, -1.0_f64),
+        Err(Error::InvalidInput { name: "x", .. })
+    ));
 }
 
 #[test]
 fn invalid_x_for_y_and_k() {
-        bessel_kn(1, -1.0_f64),
-        Err(Error::InvalidInput { name: "x", .. })
-    ));
     assert!(matches!(bessel_y0(0.0_f64), Err(Error::NoValue { .. })));
     assert!(matches!(bessel_k0(0.0_f64), Err(Error::NoValue { .. })));
     assert!(matches!(bessel_i0(800.0_f64), Err(Error::NoValue { .. })));
