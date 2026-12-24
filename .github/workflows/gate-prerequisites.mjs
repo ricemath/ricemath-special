@@ -357,7 +357,7 @@ with patch('urllib.request.urlopen', respond):
   // Release workflow contract: a pushed v* tag publishes through trusted publishing (OpenID Connect),
   // a manual start runs the check job only, and no stored secret reaches the publish step.
   function checkReleaseWorkflow(workflow) {
-    assert.match(workflow, /\nname: release\non:\n  push:\n    tags: \["v\*"\]\n  workflow_dispatch:\n\npermissions:\n  contents: read\n\nenv:\n/);
+    assert.match(workflow, /\nname: release\n\non:\n  push:\n    tags: \["v\*"\]\n  workflow_dispatch:\n\npermissions:\n  contents: read\n\nenv:\n/);
     assert.doesNotMatch(workflow, /secrets\./);
     assert.doesNotMatch(workflow, /pull_request|schedule/);
     const check = workflow.slice(workflow.indexOf('\n  check:\n'), workflow.indexOf('\n  publish-crate:\n'));
