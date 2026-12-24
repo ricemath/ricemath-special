@@ -54,7 +54,8 @@ def test_installed_wheel_uses_the_pyo3_module() -> None:
     _equal(vars(special)["_BACKEND_NAME"], "pyo3")
     _equal(Path(native.__file__ or "").suffix in {".so", ".pyd"}, expected=True)  # compiled
     for name in _functions.NAMES:
-        _equal(getattr(special, name), getattr(native, name))
+        # The uncertain wrapper keeps the compiled function as __wrapped__ and calls it first.
+        _equal(getattr(special, name).__wrapped__, getattr(native, name))
     for name in _ERROR_NAMES:
         _equal(getattr(special, name), getattr(native, name))
 

@@ -116,6 +116,7 @@ Every argument must be finite. Domains and endpoint errors follow the
 |---|---|
 | `SpecialError` | Base exception for a failed C call; carries all fields below. |
 | `InvalidInputError` | Also a `ValueError`; a nonfinite argument or an argument outside its domain. |
+| `NearLimitWarning` | A `UserWarning` for a measured input near a limit. |
 | `NoValueError` | Also an `ArithmeticError`; a pole, infinite endpoint value, or overflow. |
 | `NoConvergenceError` | Also an `ArithmeticError`; the iteration limit was reached. |
 | `LibraryNotFoundError` | An `OSError` raised when the shared library cannot be found at import time. |
@@ -183,3 +184,51 @@ gamma(-3): code 2, kind 2, position 0, name no_value
 gamma_p(2.5, NaN): code 513, kind 1, position 2, name invalid_input
 detail field x
 ```
+## Uncertain inputs
+
+A measurement is any object with numeric `nominal` and `std_dev` attributes. The same function
+accepts it in place of a number, next to plain numbers or other measurements. Plain calls do not
+change. This example compares the two calls side by side:
+
+```python
+import pyrmathspecial as special
+
+
+class Measurement:
+    """A first-order measurement: a nominal value and a standard deviation."""
+
+    def __init__(self, nominal: float, std_dev: float) -> None:
+        """Keep the two numbers."""
+        self.nominal = nominal
+        self.std_dev = std_dev
+
+    def __sub__(self, shift: float) -> "Measurement":
+        return Measurement(self.nominal - shift, self.std_dev)
+
+    def __rmul__(self, scale: float) -> "Measurement":
+        return Measurement(scale * self.nominal, abs(scale) * self.std_dev)
+
+    def __radd__(self, shift: float) -> "Measurement":
+        return Measurement(shift + self.nominal, self.std_dev)
+
+
+plain = special.erf(0.5)
+measured = special.erf(Measurement(0.5, 0.01))
+print(plain)
+print(measured.nominal, measured.std_dev)
+```
+
+```text
+0.5204998778130465
+0.5204998778130465 0.008787825789354447
+```
+
+The result is built with your operators as `value + sum(g[i] * (x[i] - x[i].nominal))`, where the
+gradient `g` comes from the C library. If a measurement has a `covariance(other)` method, the
+correlations go to the C library, and the same object in two arguments has correlation 1. A
+nominal value out of range, or a negative or non-finite `std_dev`, raises the usual error classes
+and the message names `std_dev` or the input. An input near a limit issues `special.NearLimitWarning`
+(a `UserWarning`) that names the input. An output without a valid deviation raises
+`special.SpecialError`. The Struve functions and `gamma_sign` take plain numbers only, and a list or
+an array of measurements raises `TypeError`.
+

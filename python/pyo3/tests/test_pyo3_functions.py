@@ -2,7 +2,6 @@
 """Given pyrmathspecial._native_pyo3, verify its functions against the ctypes layer."""
 
 import array
-import ctypes
 import importlib
 import inspect
 import math
@@ -101,8 +100,7 @@ def test_slice_inputs_and_edge_cases(value: object) -> None:
     """Scenarios: slice inputs through the buffer protocol, and slice edge cases.
 
     The ctypes layer has no slice function: every parameter is a float. So a buffer (empty,
-    wrong item type or non-contiguous) is rejected by both layers: ctypes.ArgumentError
-    (wrapping a TypeError) and TypeError.
+    wrong item type or non-contiguous) is rejected by both layers with TypeError.
     """
     annotations = {
         p.annotation
@@ -111,7 +109,8 @@ def test_slice_inputs_and_edge_cases(value: object) -> None:
     }
     _equal(annotations, {float})
     for name in ("gamma", "gamma_f32"):
-        with pytest.raises(ctypes.ArgumentError):
+        # A non-number reaches the uncertain dispatch, which names the type in a TypeError.
+        with pytest.raises(TypeError):
             getattr(_functions, name)(value)
         with pytest.raises(TypeError):
             getattr(native, name)(value)

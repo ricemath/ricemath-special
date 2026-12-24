@@ -5,6 +5,7 @@ Release notes for users of ricemath-special.
 ## Unreleased
 
 - Optional C header `ricemath_special_uncertain.h` with `_propagate` functions for numbers with an uncertainty.
+- Python: the existing functions accept objects with `nominal` and `std_dev`; plain calls do not change. New `NearLimitWarning`.
 - Ada: the package `Ricemath_Special.Uncertain` with a `Measured` type and a measured call for 18 functions. Plain Ada calls do not change.
 
 ## 0.1.2 (2026-12-14)
