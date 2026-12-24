@@ -19,8 +19,28 @@ from ._native import LIB, ErrorDetail
 
 # C exports with a _propagate form (the other functions take no measured input).
 PROPAGATED = frozenset(
-    "gamma ln_gamma digamma trigamma erf erfc erfcx dawson erf_inv erfc_inv beta ln_beta "
-    "gamma_ratio pochhammer gamma_p gamma_q gamma_p_inv gamma_q_inv beta_inc beta_inc_inv".split()
+    [
+        "gamma",
+        "ln_gamma",
+        "digamma",
+        "trigamma",
+        "erf",
+        "erfc",
+        "erfcx",
+        "dawson",
+        "erf_inv",
+        "erfc_inv",
+        "beta",
+        "ln_beta",
+        "gamma_ratio",
+        "pochhammer",
+        "gamma_p",
+        "gamma_q",
+        "gamma_p_inv",
+        "gamma_q_inv",
+        "beta_inc",
+        "beta_inc_inv",
+    ],
 )
 _NOTE_NEAR_LIMIT = 1
 
@@ -86,7 +106,7 @@ def correlation(items: list[Any], flags: list[bool], sds: list[float]) -> list[f
 
 
 def propagate(
-    name: str, suffix: str, arguments: tuple[str, ...], values: tuple[object, ...]
+    name: str, suffix: str, arguments: tuple[str, ...], values: tuple[object, ...],
 ) -> float:
     """Call ``rm_special_<name>_propagate`` and build the uncertain result.
 
@@ -140,4 +160,3 @@ def propagate(
         if flags[i]:
             result = result + gradient[i] * (values[i] - nominals[i])
     return result
-

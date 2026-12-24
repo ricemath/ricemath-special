@@ -1,5 +1,6 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
+# ruff: noqa: S101, S603, PLR2004, D105, INP001
+# The scenarios state their outcomes with assert; the test objects use short operator methods.
 """Given plain and measured arguments, verify the uncertain overload of the Python functions."""
 
 import ctypes

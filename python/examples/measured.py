@@ -1,4 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
+# ruff: noqa: D105, INP001, T201
 """Call a function with a plain number and with a measurement."""
 
 import pyrmathspecial as special
