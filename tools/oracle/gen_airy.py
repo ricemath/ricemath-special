@@ -52,12 +52,12 @@ NAMES = (
 )
 
 
-def zeta(x: object) -> Any:
+def zeta(x: object) -> object:
     """Return 2/3 |x|^(3/2)."""
     return 2 * abs(mp.mpf(x)) ** mp.mpf(1.5) / 3
 
 
-def reference(name: str, x: float) -> Any:
+def reference(name: str, x: float) -> object:
     """Return the mpmath value of one function."""
     xm = mp.mpf(x)
     ai, aip, bi, bip = (
@@ -153,7 +153,7 @@ def lit(value: float) -> str:
     return f"{whole}.{groups}" + (f"e{exp}" if exp else "")
 
 
-def split(value: Any) -> tuple[float, float]:
+def split(value: object) -> tuple[float, float]:
     """Return the double-double pair of a high-precision value."""
     hi = float(value)
     return hi, float(value - mp.mpf(hi))
