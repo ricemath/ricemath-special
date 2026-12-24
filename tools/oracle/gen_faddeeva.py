@@ -10,7 +10,6 @@ import argparse
 import itertools
 import pathlib
 import platform
-from typing import Any
 
 import mpmath as mp
 import numpy as np
@@ -69,12 +68,12 @@ OVERFLOW = 709.78
 SMALL = 1e-290
 
 
-def w_ref(z: Any) -> Any:
+def w_ref(z: mp.mpf | mp.mpc) -> mp.mpf | mp.mpc:
     """Return the Faddeeva function from its definition."""
     return mp.exp(-z * z) * mp.erfc(-1j * z)
 
 
-def erf_ref(z: Any, kind: str) -> Any:
+def erf_ref(z: mp.mpf | mp.mpc, kind: str) -> mp.mpf | mp.mpc:
     """Return erf, erfc or erfi of a complex argument."""
     if kind == "erf_complex":
         return mp.erf(z)
@@ -83,7 +82,7 @@ def erf_ref(z: Any, kind: str) -> Any:
     return -1j * mp.erf(1j * z)
 
 
-def v_ref(x: Any, s: Any, g: Any) -> Any:
+def v_ref(x: mp.mpf | mp.mpc, s: mp.mpf | mp.mpc, g: mp.mpf | mp.mpc) -> mp.mpf | mp.mpc:
     """Return the profile; sigma = 0 is the Lorentz profile and gamma = 0 the Gaussian."""
     if s == 0:
         return g / (mp.pi * (x * x + g * g))
@@ -93,7 +92,9 @@ def v_ref(x: Any, s: Any, g: Any) -> Any:
     return mp.re(w_ref(z)) / (s * mp.sqrt(2 * mp.pi))
 
 
-def v_deriv(name: str, x: Any, s: Any, g: Any) -> Any:
+def v_deriv(
+    name: str, x: mp.mpf | mp.mpc, s: mp.mpf | mp.mpc, g: mp.mpf | mp.mpc
+) -> mp.mpf | mp.mpc:
     """Return a derivative of the profile by numeric differentiation of v_ref."""
     if name == "voigt_profile_dx":
         return mp.diff(lambda t: v_ref(t, s, g), x)
@@ -106,12 +107,12 @@ def v_deriv(name: str, x: Any, s: Any, g: Any) -> Any:
     return mp.diff(lambda t: v_ref(x, s, t), g)
 
 
-def rnd(v: Any, t: type) -> float:
+def rnd(v: mp.mpf | mp.mpc, t: type) -> float:
     """Round v to the type t (float32 or float64)."""
     return float(t(float(v)))
 
 
-def fmt(v: Any) -> str:
+def fmt(v: mp.mpf | mp.mpc) -> str:
     """Write a number with all digits."""
     return repr(float(v))
 
