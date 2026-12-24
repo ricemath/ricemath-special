@@ -182,7 +182,13 @@
   result <- out$value
   for (i in tail) {
     if (parts[[i]]$measured) {
-      result <- result + out$gradient[[i - lead]] * (args[[i]] - nominals[[i]])
+      # Evaluated in the caller's frame, so that the caller's own operators are found.
+      scope <- new.env(parent = env)
+      scope$r <- result
+      scope$g <- out$gradient[[i - lead]]
+      scope$a <- args[[i]]
+      scope$b <- nominals[[i]]
+      result <- eval(quote(r + g * (a - b)), scope)
     }
   }
   result
