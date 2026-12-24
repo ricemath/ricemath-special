@@ -258,7 +258,7 @@ macro_rules! function_int {
 
 /// The public functions, grouped by the source module of the core crate.
 mod functions {
-    use super::{pyfunction, run, PyResult, Python};
+    use super::{PyResult, Python, pyfunction, run};
 
     // gamma, ln_gamma, digamma
     function!(gamma, gamma_f32, ricemath_special::gamma, x);
