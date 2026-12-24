@@ -52,3 +52,67 @@ function [y, err] = ricemath_special_call(name, outputs, varargin)
         y = single(y);
     end
 end
+
+function [y, err] = measured_call(name, use_single, args, first)
+    % MEASURED_CALL Call the measured form: scalar structs with value and std_dev.
+    %   Reached only after the numeric path found a struct; plain numbers are exact.
+    %   Y is a struct with value, std_dev, gradient (one slope per input) and unavailable.
+    count = numel(args);
+    values = zeros(1, count);
+    spread = zeros(1, count);
+    for k = 1:count
+        v = args{k};
+        if k < first || ((isnumeric(v) || islogical(v)) && isreal(v))
+            values(k) = double(v);
+            use_single = use_single || isa(v, 'single');
+        else
+            [values(k), spread(k), is_single] = measured_input(v);
+            use_single = use_single || is_single;
+        end
+    end
+    [r, err] = ricemath_special_mex('uncertain', name, double(use_single), values, spread);
+    y = [];
+    if ~isempty(err)
+        error(['ricemath:special:' err.kind_name], '%s', [err.kind_name ': ' err.reason]);
+    end
+    names = strsplit(r.names, ',');
+    kind = mod(r.note, 256);
+    if kind == 1
+        position = floor(r.note / 256);
+        label = '';
+        if position >= 1 && position <= numel(names)
+            label = names{position};
+        end
+        warning('ricemath:special:near_limit', 'near_limit: %s (%s)', label, name);
+    end
+    y = struct('value', r.value, 'std_dev', r.std_dev, 'gradient', r.gradient, ...
+               'unavailable', struct());
+    if use_single
+        y.value = single(y.value);
+        y.std_dev = single(y.std_dev);
+        y.gradient = single(y.gradient);
+    end
+end
+
+function [value, deviation, is_single] = measured_input(v)
+    % MEASURED_INPUT Read one scalar struct with the fields value and std_dev.
+    if ~isscalar(v)
+        error('ricemath:special:usage', 'struct arrays are not accepted; pass one scalar struct');
+    end
+    if ~isfield(v, 'value') || ~isfield(v, 'std_dev')
+        error('ricemath:special:usage', 'a measured input needs the fields value and std_dev');
+    end
+    value = v.value;
+    deviation = v.std_dev;
+    ok = isnumeric(value) && isreal(value) && isscalar(value) && ...
+         isnumeric(deviation) && isreal(deviation) && isscalar(deviation);
+    if ~ok
+        error('ricemath:special:usage', 'value and std_dev must be real numeric scalars');
+    end
+    is_single = isa(value, 'single') || isa(deviation, 'single');
+    value = double(value);
+    deviation = double(deviation);
+    if ~(deviation >= 0 && deviation < Inf)
+        error('ricemath:special:invalid_input', 'invalid input std_dev: must be finite and at least 0');
+    end
+end
