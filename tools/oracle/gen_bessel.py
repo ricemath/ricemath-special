@@ -94,7 +94,7 @@ def rows_for(name, t, tmax):
     out = []
     for n, x in points:
         x = float(t(x))
-        o = mpf(n, mp.mpf(x))
+        o = mp.re(mpf(n, mp.mpf(x)))
         if abs(o) > tmax:
             out.append([name, str(n), repr(x), "NoValue", "-", "-", "-", "32"])
             continue
@@ -117,7 +117,7 @@ def fill_rows(fill, name, t, tmax):
     for n in (0, 1, 2, 5, 10, 60):
         for x in (0.5, 5, 24.9, 25.1, 60, 1000):
             x = float(t(x))
-            o = mpf(n, mp.mpf(x))
+            o = mp.re(mpf(n, mp.mpf(x)))
             if abs(o) > tmax:
                 continue
             scale = max(abs(o), mp.mpf(env(n, x) if env else 0))
