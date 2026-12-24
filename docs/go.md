@@ -224,6 +224,35 @@ reason: the result is not a finite value of the type
 error: no value: the result is not a finite value of the type
 ```
 
+## Uncertainty
+
+Plain calls do not change. `special.Erf`, `special.Beta` and every other plain function keep their
+signature, error text and result bits. The uncertain forms are separate functions with a `U` or
+`Propagate` suffix. They use only the standard library and need no cgo.
+
+| Call | Plain | Uncertain |
+|---|---|---|
+| One input | `special.Erf(0.5)` returns `(T, error)` | `special.ErfU(special.Measured{Value: 0.5, StdDev: 0.01})` returns a `Result` |
+| Two inputs | `special.Beta(2.5, 3.5)` returns `(T, error)` | `special.BetaU(a, b)` for two `Measured` values |
+| Slices and correlation | not available | `special.BetaPropagate(values, stdDevs, corr)` returns the gradient |
+
+```go
+r := special.BetaU(special.Measured{Value: 2.5, StdDev: 0.1}, special.Measured{Value: 3.5, StdDev: 0.2})
+if r.Err != nil {
+	fmt.Println(r.Err)
+	return
+}
+fmt.Println(r.Value, r.StdDev, r.Warning)
+```
+
+`Result.Value` has the bits of the plain result. `Result.StdDev` comes from the exact gradient.
+`Result.Err` holds a typed error (use `errors.As`), and `Result.Warning` shows `near_limit` when an
+input is within two standard deviations of a limit. A nil correlation matrix means independent inputs.
+Uncertain forms exist today for the one-input functions of the error, gamma, polygamma and Struve
+families, and for `Beta`, `LnBeta`, `GammaRatio`, `Pochhammer`, `LnPochhammer`, `Binomial` and
+`LnBinomial`. The scope is in [uncertainty-scope.md](uncertainty-scope.md): it records that the
+library has no corner or jump seam, so no step output is needed.
+
 ## cgo package
 
 Import `ricemath.com/special/cgo`; first run `cargo build --release -p ricemath-special-capi`.
