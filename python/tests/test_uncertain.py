@@ -1,6 +1,4 @@
 # Copyright (c) 2026 Kevin J. Rice
-# ruff: noqa: S101, S603, PLR2004, D105, INP001
-# The scenarios state their outcomes with assert; the test objects use short operator methods.
 """Given plain and measured arguments, verify the uncertain overload of the Python functions."""
 
 import ctypes
@@ -10,6 +8,7 @@ import subprocess
 import sys
 import warnings
 from pathlib import Path
+from typing import Any
 
 import pyrmathspecial as special
 import pytest
@@ -23,7 +22,7 @@ SINGLE = ("gamma", "ln_gamma", "digamma", "trigamma", "erf", "erfc", "erfcx", "d
 class Meas:
     """A small offline measurement: a nominal value over independent sources with coefficients."""
 
-    def __init__(self, nominal: float, sd: float, terms: dict | None = None) -> None:
+    def __init__(self, nominal: float, sd: float, terms: dict[int, Any] | None = None) -> None:
         """Make an independent source, or a linear combination when terms is given."""
         self.nominal = nominal
         self.sd = sd
@@ -43,14 +42,14 @@ class Meas:
         )
 
     def _combine(self, other: object, sign: float) -> "Meas":
-        terms = dict(self.terms)
+        terms: dict[int, Any] = dict(self.terms)
         value = self.nominal
         if isinstance(other, Meas):
             for k, (s, c) in other.terms.items():
                 terms[k] = (s, (terms[k][1] if k in terms else 0.0) + sign * c)
             value += sign * other.nominal
         else:
-            value += sign * float(other)
+            value += sign * float(other)  # type: ignore[arg-type]
         return Meas(value, 0.0, terms)
 
     def __add__(self, other: object) -> "Meas":

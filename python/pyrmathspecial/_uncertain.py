@@ -65,17 +65,18 @@ class _Out64(ctypes.Structure):
     _fields_ = (("value", ctypes.c_double), ("std_dev", ctypes.c_double), ("note", ctypes.c_int32))
 
 
-def _is_number(item: object) -> bool:
-    return isinstance(item, Real) and not isinstance(item, bool)
-
-
 def _split(name: str, item: object, argument: str) -> tuple[float, float, bool]:
     """Return nominal, std_dev and whether the argument is a measurement."""
-    if _is_number(item):
+    if isinstance(item, Real) and not isinstance(item, bool):
         return float(item), 0.0, False
     nominal = getattr(item, "nominal", None)
     std_dev = getattr(item, "std_dev", None)
-    if _is_number(nominal) and _is_number(std_dev):
+    if (
+        isinstance(nominal, Real)
+        and not isinstance(nominal, bool)
+        and isinstance(std_dev, Real)
+        and not isinstance(std_dev, bool)
+    ):
         return float(nominal), float(std_dev), True
     message = (
         f"{name}: argument {argument!r} must be a number or an object with numeric "
@@ -96,7 +97,7 @@ def correlation(items: list[Any], flags: list[bool], sds: list[float]) -> list[f
             if items[i] is items[j]:
                 value = 1.0
             else:
-                cov = getattr(items[i], "covariance", None)
+                cov: Any = getattr(items[i], "covariance", None)
                 if not callable(cov) or not (sds[i] > 0.0 and sds[j] > 0.0):
                     continue
                 value = float(cov(items[j])) / (sds[i] * sds[j])
@@ -109,7 +110,7 @@ def propagate(
     name: str,
     suffix: str,
     arguments: tuple[str, ...],
-    values: tuple[object, ...],
+    values: tuple[Any, ...],
 ) -> float:
     """Call ``rm_special_<name>_propagate`` and build the uncertain result.
 
