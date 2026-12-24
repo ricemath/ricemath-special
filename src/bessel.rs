@@ -452,6 +452,10 @@ fn finish<T: Float>(v: f64) -> Result<T, Error> {
 /// Valid for finite `x` and `|n| <= 100000`; `J_n(-x) = (-1)^n J_n(x)`, `J_{-n} = (-1)^n J_n`.
 /// Near a zero only the absolute error is small.
 ///
+/// # Usage
+///
+/// The plain call is `bessel_jn(n, x)`: `n` is the integer order with `|n| <= 100000` and `x` is a dimensionless real. Valid range: finite `x` (`x > 0` for Y and K). Options: the scaled and fixed-order forms in the same module.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for non-finite `x` or `|n| > 100000`.
@@ -462,6 +466,12 @@ fn finish<T: Float>(v: f64) -> Result<T, Error> {
 /// let y = ricemath_special::bessel::bessel_jn(2, 1.0_f64).unwrap();
 /// assert!((y - 0.114_903_484_931_900_46).abs() < 1e-14);
 /// ```
+///
+/// # See also
+///
+/// - [`bessel_yn`]: `Y` of any integer order.
+/// - [`bessel_in`]: `I` of any integer order.
+/// - [`bessel_kn`]: `K` of any integer order.
 pub fn bessel_jn<T: Float>(n: i32, x: T) -> Result<T, Error> {
     let m = check_order(n)?;
     check_finite("x", x)?;
@@ -470,6 +480,10 @@ pub fn bessel_jn<T: Float>(n: i32, x: T) -> Result<T, Error> {
 }
 
 /// `J_0(x)`; see [`bessel_jn`].
+///
+/// # Usage
+///
+/// The plain call is `bessel_j0(x)` with a dimensionless real `x` (the order is fixed in the name). Valid range: finite `x` (`x > 0` for Y and K). The general order is in the function with the ending `n`.
 ///
 /// # Errors
 ///
@@ -481,11 +495,21 @@ pub fn bessel_jn<T: Float>(n: i32, x: T) -> Result<T, Error> {
 /// let y = ricemath_special::bessel::bessel_j0(1.0_f64).unwrap();
 /// assert!((y - 0.765_197_686_557_966_6).abs() < 1e-14);
 /// ```
+///
+/// # See also
+///
+/// - [`bessel_jn`]: `J` of any integer order.
+/// - [`bessel_yn`]: `Y` of any integer order.
+/// - [`bessel_in`]: `I` of any integer order.
 pub fn bessel_j0<T: Float>(x: T) -> Result<T, Error> {
     bessel_jn(0, x)
 }
 
 /// `J_1(x)`; see [`bessel_jn`].
+///
+/// # Usage
+///
+/// The plain call is `bessel_j1(x)` with a dimensionless real `x` (the order is fixed in the name). Valid range: finite `x` (`x > 0` for Y and K). The general order is in the function with the ending `n`.
 ///
 /// # Errors
 ///
@@ -497,6 +521,12 @@ pub fn bessel_j0<T: Float>(x: T) -> Result<T, Error> {
 /// let y = ricemath_special::bessel::bessel_j1(1.0_f64).unwrap();
 /// assert!((y - 0.440_050_585_744_933_5).abs() < 1e-14);
 /// ```
+///
+/// # See also
+///
+/// - [`bessel_jn`]: `J` of any integer order.
+/// - [`bessel_yn`]: `Y` of any integer order.
+/// - [`bessel_in`]: `I` of any integer order.
 pub fn bessel_j1<T: Float>(x: T) -> Result<T, Error> {
     bessel_jn(1, x)
 }
@@ -504,6 +534,10 @@ pub fn bessel_j1<T: Float>(x: T) -> Result<T, Error> {
 /// Bessel function of the second kind `Y_n(x)` for `x > 0`, integer order `n`.
 ///
 /// `Y_{-n} = (-1)^n Y_n`. Near a zero only the absolute error is small.
+///
+/// # Usage
+///
+/// The plain call is `bessel_yn(n, x)`: `n` is the integer order with `|n| <= 100000` and `x` is a dimensionless real. Valid range: finite `x` (`x > 0` for Y and K). Options: the scaled and fixed-order forms in the same module.
 ///
 /// # Errors
 ///
@@ -516,6 +550,12 @@ pub fn bessel_j1<T: Float>(x: T) -> Result<T, Error> {
 /// let y = ricemath_special::bessel::bessel_yn(2, 1.0_f64).unwrap();
 /// assert!((y + 1.650_682_606_816_254).abs() < 1e-13);
 /// ```
+///
+/// # See also
+///
+/// - [`bessel_jn`]: `J` of any integer order.
+/// - [`bessel_in`]: `I` of any integer order.
+/// - [`bessel_kn`]: `K` of any integer order.
 pub fn bessel_yn<T: Float>(n: i32, x: T) -> Result<T, Error> {
     let m = check_order(n)?;
     let xf = check_open_positive(x)?;
@@ -524,6 +564,10 @@ pub fn bessel_yn<T: Float>(n: i32, x: T) -> Result<T, Error> {
 }
 
 /// `Y_0(x)`; see [`bessel_yn`].
+///
+/// # Usage
+///
+/// The plain call is `bessel_y0(x)` with a dimensionless real `x` (the order is fixed in the name). Valid range: finite `x` (`x > 0` for Y and K). The general order is in the function with the ending `n`.
 ///
 /// # Errors
 ///
@@ -535,11 +579,21 @@ pub fn bessel_yn<T: Float>(n: i32, x: T) -> Result<T, Error> {
 /// let y = ricemath_special::bessel::bessel_y0(1.0_f64).unwrap();
 /// assert!((y - 0.088_256_964_215_676_96).abs() < 1e-14);
 /// ```
+///
+/// # See also
+///
+/// - [`bessel_jn`]: `J` of any integer order.
+/// - [`bessel_yn`]: `Y` of any integer order.
+/// - [`bessel_in`]: `I` of any integer order.
 pub fn bessel_y0<T: Float>(x: T) -> Result<T, Error> {
     bessel_yn(0, x)
 }
 
 /// `Y_1(x)`; see [`bessel_yn`].
+///
+/// # Usage
+///
+/// The plain call is `bessel_y1(x)` with a dimensionless real `x` (the order is fixed in the name). Valid range: finite `x` (`x > 0` for Y and K). The general order is in the function with the ending `n`.
 ///
 /// # Errors
 ///
@@ -551,6 +605,12 @@ pub fn bessel_y0<T: Float>(x: T) -> Result<T, Error> {
 /// let y = ricemath_special::bessel::bessel_y1(1.0_f64).unwrap();
 /// assert!((y + 0.781_212_821_300_288_7).abs() < 1e-13);
 /// ```
+///
+/// # See also
+///
+/// - [`bessel_jn`]: `J` of any integer order.
+/// - [`bessel_yn`]: `Y` of any integer order.
+/// - [`bessel_in`]: `I` of any integer order.
 pub fn bessel_y1<T: Float>(x: T) -> Result<T, Error> {
     bessel_yn(1, x)
 }
@@ -570,6 +630,10 @@ fn i_sign(m: u32, x: f64) -> f64 {
 /// Modified Bessel function of the first kind `I_n(x)`, integer order. `I_n(-x) = (-1)^n I_n(x)`,
 /// `I_{-n} = I_n`.
 ///
+/// # Usage
+///
+/// The plain call is `bessel_in(n, x)`: `n` is the integer order with `|n| <= 100000` and `x` is a dimensionless real. Valid range: finite `x` (`x > 0` for Y and K). Options: the scaled and fixed-order forms in the same module.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for non-finite `x` or `|n| > 100000`; [`Error::NoValue`] when the result
@@ -581,6 +645,12 @@ fn i_sign(m: u32, x: f64) -> f64 {
 /// let y = ricemath_special::bessel::bessel_in(2, 1.0_f64).unwrap();
 /// assert!((y - 0.135_747_669_767_038_3).abs() < 1e-14);
 /// ```
+///
+/// # See also
+///
+/// - [`bessel_jn`]: `J` of any integer order.
+/// - [`bessel_yn`]: `Y` of any integer order.
+/// - [`bessel_kn`]: `K` of any integer order.
 pub fn bessel_in<T: Float>(n: i32, x: T) -> Result<T, Error> {
     let m = check_order(n)?;
     check_finite("x", x)?;
@@ -589,6 +659,10 @@ pub fn bessel_in<T: Float>(n: i32, x: T) -> Result<T, Error> {
 }
 
 /// Scaled `e^{-|x|} I_n(x)`; see [`bessel_in`]. Never overflows.
+///
+/// # Usage
+///
+/// The plain call is `bessel_ine(n, x)`: `n` is the integer order with `|n| <= 100000` and `x` is a dimensionless real. Valid range: finite `x` (`x > 0` for Y and K). Options: the scaled and fixed-order forms in the same module.
 ///
 /// # Errors
 ///
@@ -600,6 +674,12 @@ pub fn bessel_in<T: Float>(n: i32, x: T) -> Result<T, Error> {
 /// let y = ricemath_special::bessel::bessel_ine(0, 1000.0_f64).unwrap();
 /// assert!((y - 0.012_617_240_455_891_26).abs() < 1e-14);
 /// ```
+///
+/// # See also
+///
+/// - [`bessel_jn`]: `J` of any integer order.
+/// - [`bessel_yn`]: `Y` of any integer order.
+/// - [`bessel_in`]: `I` of any integer order.
 pub fn bessel_ine<T: Float>(n: i32, x: T) -> Result<T, Error> {
     let m = check_order(n)?;
     check_finite("x", x)?;
@@ -608,6 +688,10 @@ pub fn bessel_ine<T: Float>(n: i32, x: T) -> Result<T, Error> {
 }
 
 /// `I_0(x)`; see [`bessel_in`].
+///
+/// # Usage
+///
+/// The plain call is `bessel_i0(x)` with a dimensionless real `x` (the order is fixed in the name). Valid range: finite `x` (`x > 0` for Y and K). The general order is in the function with the ending `n`.
 ///
 /// # Errors
 ///
@@ -619,11 +703,21 @@ pub fn bessel_ine<T: Float>(n: i32, x: T) -> Result<T, Error> {
 /// let y = ricemath_special::bessel::bessel_i0(1.0_f64).unwrap();
 /// assert!((y - 1.266_065_877_752_008_4).abs() < 1e-14);
 /// ```
+///
+/// # See also
+///
+/// - [`bessel_jn`]: `J` of any integer order.
+/// - [`bessel_yn`]: `Y` of any integer order.
+/// - [`bessel_in`]: `I` of any integer order.
 pub fn bessel_i0<T: Float>(x: T) -> Result<T, Error> {
     bessel_in(0, x)
 }
 
 /// `I_1(x)`; see [`bessel_in`].
+///
+/// # Usage
+///
+/// The plain call is `bessel_i1(x)` with a dimensionless real `x` (the order is fixed in the name). Valid range: finite `x` (`x > 0` for Y and K). The general order is in the function with the ending `n`.
 ///
 /// # Errors
 ///
@@ -635,11 +729,21 @@ pub fn bessel_i0<T: Float>(x: T) -> Result<T, Error> {
 /// let y = ricemath_special::bessel::bessel_i1(1.0_f64).unwrap();
 /// assert!((y - 0.565_159_103_992_485).abs() < 1e-14);
 /// ```
+///
+/// # See also
+///
+/// - [`bessel_jn`]: `J` of any integer order.
+/// - [`bessel_yn`]: `Y` of any integer order.
+/// - [`bessel_in`]: `I` of any integer order.
 pub fn bessel_i1<T: Float>(x: T) -> Result<T, Error> {
     bessel_in(1, x)
 }
 
 /// Scaled `e^{-|x|} I_0(x)`; see [`bessel_ine`].
+///
+/// # Usage
+///
+/// The plain call is `bessel_i0e(x)` with a dimensionless real `x` (the order is fixed in the name). Valid range: finite `x` (`x > 0` for Y and K). The general order is in the function with the ending `n`.
 ///
 /// # Errors
 ///
@@ -651,11 +755,21 @@ pub fn bessel_i1<T: Float>(x: T) -> Result<T, Error> {
 /// let y = ricemath_special::bessel::bessel_i0e(1.0_f64).unwrap();
 /// assert!((y - 0.465_759_607_593_640_4).abs() < 1e-14);
 /// ```
+///
+/// # See also
+///
+/// - [`bessel_jn`]: `J` of any integer order.
+/// - [`bessel_yn`]: `Y` of any integer order.
+/// - [`bessel_in`]: `I` of any integer order.
 pub fn bessel_i0e<T: Float>(x: T) -> Result<T, Error> {
     bessel_ine(0, x)
 }
 
 /// Scaled `e^{-|x|} I_1(x)`; see [`bessel_ine`].
+///
+/// # Usage
+///
+/// The plain call is `bessel_i1e(x)` with a dimensionless real `x` (the order is fixed in the name). Valid range: finite `x` (`x > 0` for Y and K). The general order is in the function with the ending `n`.
 ///
 /// # Errors
 ///
@@ -667,6 +781,12 @@ pub fn bessel_i0e<T: Float>(x: T) -> Result<T, Error> {
 /// let y = ricemath_special::bessel::bessel_i1e(1.0_f64).unwrap();
 /// assert!((y - 0.207_910_415_349_708_45).abs() < 1e-14);
 /// ```
+///
+/// # See also
+///
+/// - [`bessel_jn`]: `J` of any integer order.
+/// - [`bessel_yn`]: `Y` of any integer order.
+/// - [`bessel_in`]: `I` of any integer order.
 pub fn bessel_i1e<T: Float>(x: T) -> Result<T, Error> {
     bessel_ine(1, x)
 }
@@ -677,6 +797,10 @@ fn kn_value(m: u32, x: f64, scaled: bool) -> f64 {
 }
 
 /// Modified Bessel function of the second kind `K_n(x)` for `x > 0`. `K_{-n} = K_n`.
+///
+/// # Usage
+///
+/// The plain call is `bessel_kn(n, x)`: `n` is the integer order with `|n| <= 100000` and `x` is a dimensionless real. Valid range: finite `x` (`x > 0` for Y and K). Options: the scaled and fixed-order forms in the same module.
 ///
 /// # Errors
 ///
@@ -689,6 +813,12 @@ fn kn_value(m: u32, x: f64, scaled: bool) -> f64 {
 /// let y = ricemath_special::bessel::bessel_kn(2, 1.0_f64).unwrap();
 /// assert!((y - 1.624_838_898_635_177).abs() < 1e-14);
 /// ```
+///
+/// # See also
+///
+/// - [`bessel_jn`]: `J` of any integer order.
+/// - [`bessel_yn`]: `Y` of any integer order.
+/// - [`bessel_in`]: `I` of any integer order.
 pub fn bessel_kn<T: Float>(n: i32, x: T) -> Result<T, Error> {
     let m = check_order(n)?;
     let xf = check_open_positive(x)?;
@@ -696,6 +826,10 @@ pub fn bessel_kn<T: Float>(n: i32, x: T) -> Result<T, Error> {
 }
 
 /// Scaled `e^x K_n(x)` for `x > 0`; see [`bessel_kn`]. Does not underflow for large `x`.
+///
+/// # Usage
+///
+/// The plain call is `bessel_kne(n, x)`: `n` is the integer order with `|n| <= 100000` and `x` is a dimensionless real. Valid range: finite `x` (`x > 0` for Y and K). Options: the scaled and fixed-order forms in the same module.
 ///
 /// # Errors
 ///
@@ -707,6 +841,12 @@ pub fn bessel_kn<T: Float>(n: i32, x: T) -> Result<T, Error> {
 /// let y = ricemath_special::bessel::bessel_kne(0, 1000.0_f64).unwrap();
 /// assert!((y - 0.039_628_321_600_754_22).abs() < 1e-14);
 /// ```
+///
+/// # See also
+///
+/// - [`bessel_jn`]: `J` of any integer order.
+/// - [`bessel_yn`]: `Y` of any integer order.
+/// - [`bessel_in`]: `I` of any integer order.
 pub fn bessel_kne<T: Float>(n: i32, x: T) -> Result<T, Error> {
     let m = check_order(n)?;
     let xf = check_open_positive(x)?;
@@ -714,6 +854,10 @@ pub fn bessel_kne<T: Float>(n: i32, x: T) -> Result<T, Error> {
 }
 
 /// `K_0(x)`; see [`bessel_kn`].
+///
+/// # Usage
+///
+/// The plain call is `bessel_k0(x)` with a dimensionless real `x` (the order is fixed in the name). Valid range: finite `x` (`x > 0` for Y and K). The general order is in the function with the ending `n`.
 ///
 /// # Errors
 ///
@@ -725,11 +869,21 @@ pub fn bessel_kne<T: Float>(n: i32, x: T) -> Result<T, Error> {
 /// let y = ricemath_special::bessel::bessel_k0(1.0_f64).unwrap();
 /// assert!((y - 0.421_024_438_240_708_3).abs() < 1e-14);
 /// ```
+///
+/// # See also
+///
+/// - [`bessel_jn`]: `J` of any integer order.
+/// - [`bessel_yn`]: `Y` of any integer order.
+/// - [`bessel_in`]: `I` of any integer order.
 pub fn bessel_k0<T: Float>(x: T) -> Result<T, Error> {
     bessel_kn(0, x)
 }
 
 /// `K_1(x)`; see [`bessel_kn`].
+///
+/// # Usage
+///
+/// The plain call is `bessel_k1(x)` with a dimensionless real `x` (the order is fixed in the name). Valid range: finite `x` (`x > 0` for Y and K). The general order is in the function with the ending `n`.
 ///
 /// # Errors
 ///
@@ -741,11 +895,21 @@ pub fn bessel_k0<T: Float>(x: T) -> Result<T, Error> {
 /// let y = ricemath_special::bessel::bessel_k1(1.0_f64).unwrap();
 /// assert!((y - 0.601_907_230_197_234_6).abs() < 1e-14);
 /// ```
+///
+/// # See also
+///
+/// - [`bessel_jn`]: `J` of any integer order.
+/// - [`bessel_yn`]: `Y` of any integer order.
+/// - [`bessel_in`]: `I` of any integer order.
 pub fn bessel_k1<T: Float>(x: T) -> Result<T, Error> {
     bessel_kn(1, x)
 }
 
 /// Scaled `e^x K_0(x)`; see [`bessel_kne`].
+///
+/// # Usage
+///
+/// The plain call is `bessel_k0e(x)` with a dimensionless real `x` (the order is fixed in the name). Valid range: finite `x` (`x > 0` for Y and K). The general order is in the function with the ending `n`.
 ///
 /// # Errors
 ///
@@ -757,11 +921,21 @@ pub fn bessel_k1<T: Float>(x: T) -> Result<T, Error> {
 /// let y = ricemath_special::bessel::bessel_k0e(1.0_f64).unwrap();
 /// assert!((y - 1.144_463_079_806_894_8).abs() < 1e-14);
 /// ```
+///
+/// # See also
+///
+/// - [`bessel_jn`]: `J` of any integer order.
+/// - [`bessel_yn`]: `Y` of any integer order.
+/// - [`bessel_in`]: `I` of any integer order.
 pub fn bessel_k0e<T: Float>(x: T) -> Result<T, Error> {
     bessel_kne(0, x)
 }
 
 /// Scaled `e^x K_1(x)`; see [`bessel_kne`].
+///
+/// # Usage
+///
+/// The plain call is `bessel_k1e(x)` with a dimensionless real `x` (the order is fixed in the name). Valid range: finite `x` (`x > 0` for Y and K). The general order is in the function with the ending `n`.
 ///
 /// # Errors
 ///
@@ -773,6 +947,12 @@ pub fn bessel_k0e<T: Float>(x: T) -> Result<T, Error> {
 /// let y = ricemath_special::bessel::bessel_k1e(1.0_f64).unwrap();
 /// assert!((y - 1.636_153_486_263_258).abs() < 1e-14);
 /// ```
+///
+/// # See also
+///
+/// - [`bessel_jn`]: `J` of any integer order.
+/// - [`bessel_yn`]: `Y` of any integer order.
+/// - [`bessel_in`]: `I` of any integer order.
 pub fn bessel_k1e<T: Float>(x: T) -> Result<T, Error> {
     bessel_kne(1, x)
 }
@@ -829,6 +1009,10 @@ fn sph_y_pos(n: u32, x: f64) -> f64 {
 /// Spherical Bessel function of the first kind `j_n(x) = sqrt(pi/(2x)) J_{n+1/2}(x)`, integer
 /// `n >= 0`. `j_n(-x) = (-1)^n j_n(x)`. Near a zero only the absolute error is small.
 ///
+/// # Usage
+///
+/// The plain call is `spherical_bessel_j(n, x)`: `n` is the order from 0 to 100000 and `x` is a dimensionless real. Valid range: finite `x` (`x > 0` for `y`). Options: none.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for non-finite `x` or `n > 100000`.
@@ -839,6 +1023,12 @@ fn sph_y_pos(n: u32, x: f64) -> f64 {
 /// let y = ricemath_special::bessel::spherical_bessel_j(2, 1.0_f64).unwrap();
 /// assert!((y - 0.062_035_052_011_373_84).abs() < 1e-14);
 /// ```
+///
+/// # See also
+///
+/// - [`bessel_jn`]: `J` of any integer order.
+/// - [`bessel_yn`]: `Y` of any integer order.
+/// - [`bessel_in`]: `I` of any integer order.
 pub fn spherical_bessel_j<T: Float>(n: u32, x: T) -> Result<T, Error> {
     let m = check_order(i32::try_from(n).unwrap_or(i32::MAX))?;
     check_finite("x", x)?;
@@ -848,6 +1038,10 @@ pub fn spherical_bessel_j<T: Float>(n: u32, x: T) -> Result<T, Error> {
 
 /// Spherical Bessel function of the second kind `y_n(x) = sqrt(pi/(2x)) Y_{n+1/2}(x)` for
 /// `x > 0`, integer `n >= 0`.
+///
+/// # Usage
+///
+/// The plain call is `spherical_bessel_y(n, x)`: `n` is the order from 0 to 100000 and `x` is a dimensionless real. Valid range: finite `x` (`x > 0` for `y`). Options: none.
 ///
 /// # Errors
 ///
@@ -860,6 +1054,12 @@ pub fn spherical_bessel_j<T: Float>(n: u32, x: T) -> Result<T, Error> {
 /// let y = ricemath_special::bessel::spherical_bessel_y(2, 1.0_f64).unwrap();
 /// assert!((y + 3.605_017_566_159_969).abs() < 1e-13);
 /// ```
+///
+/// # See also
+///
+/// - [`bessel_jn`]: `J` of any integer order.
+/// - [`bessel_yn`]: `Y` of any integer order.
+/// - [`bessel_in`]: `I` of any integer order.
 pub fn spherical_bessel_y<T: Float>(n: u32, x: T) -> Result<T, Error> {
     let m = check_order(i32::try_from(n).unwrap_or(i32::MAX))?;
     let xf = check_open_positive(x)?;
@@ -932,6 +1132,10 @@ fn fill_backward<T: Float>(
 /// The plain call is `bessel_j_fill(x, &mut out)`; an empty `out` is allowed. The cost is
 /// proportional to `max(out.len(), x)` when `x > 25`.
 ///
+/// # Usage
+///
+/// The plain call is `bessel_j_fill(x, &mut out)`: `x` is dimensionless and `out` is the caller's slice, one value per order. Valid range: finite `x` (`x > 0` for the K forms) and at most 100001 orders. Options: none.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for non-finite `x` or `out.len() > 100001`; [`Error::NoValue`] when
@@ -944,6 +1148,12 @@ fn fill_backward<T: Float>(
 /// ricemath_special::bessel::bessel_j_fill(1.0, &mut out).unwrap();
 /// assert!((out[3] - 0.019_563_353_982_668_4).abs() < 1e-14);
 /// ```
+///
+/// # See also
+///
+/// - [`bessel_jn`]: `J` of any integer order.
+/// - [`bessel_yn`]: `Y` of any integer order.
+/// - [`bessel_in`]: `I` of any integer order.
 pub fn bessel_j_fill<T: Float>(x: T, out: &mut [T]) -> Result<(), Error> {
     check_fill(x, out.len())?;
     let xf = x.to_f64();
@@ -988,6 +1198,10 @@ pub fn bessel_j_fill<T: Float>(x: T, out: &mut [T]) -> Result<(), Error> {
 
 /// Fills `out[k] = Y_k(x)` for `k = 0..out.len()`, `x > 0`, by the forward recurrence.
 ///
+/// # Usage
+///
+/// The plain call is `bessel_y_fill(x, &mut out)`: `x` is dimensionless and `out` is the caller's slice, one value per order. Valid range: finite `x` (`x > 0` for the K forms) and at most 100001 orders. Options: none.
+///
 /// # Errors
 ///
 /// As [`bessel_yn`], plus [`Error::InvalidInput`] for `out.len() > 100001`.
@@ -999,6 +1213,12 @@ pub fn bessel_j_fill<T: Float>(x: T, out: &mut [T]) -> Result<(), Error> {
 /// ricemath_special::bessel::bessel_y_fill(1.0, &mut out).unwrap();
 /// assert!((out[2] + 1.650_682_606_816_254).abs() < 1e-13);
 /// ```
+///
+/// # See also
+///
+/// - [`bessel_jn`]: `J` of any integer order.
+/// - [`bessel_yn`]: `Y` of any integer order.
+/// - [`bessel_in`]: `I` of any integer order.
 pub fn bessel_y_fill<T: Float>(x: T, out: &mut [T]) -> Result<(), Error> {
     check_fill(x, out.len())?;
     let xf = check_open_positive(x)?;
@@ -1072,6 +1292,10 @@ fn i_fill<T: Float>(x: T, out: &mut [T], scaled: bool) -> Result<(), Error> {
 
 /// Fills `out[k] = I_k(x)` for `k = 0..out.len()` by the backward recurrence.
 ///
+/// # Usage
+///
+/// The plain call is `bessel_i_fill(x, &mut out)`: `x` is dimensionless and `out` is the caller's slice, one value per order. Valid range: finite `x` (`x > 0` for the K forms) and at most 100001 orders. Options: none.
+///
 /// # Errors
 ///
 /// As [`bessel_in`], plus [`Error::InvalidInput`] for `out.len() > 100001`.
@@ -1083,11 +1307,21 @@ fn i_fill<T: Float>(x: T, out: &mut [T], scaled: bool) -> Result<(), Error> {
 /// ricemath_special::bessel::bessel_i_fill(1.0, &mut out).unwrap();
 /// assert!((out[2] - 0.135_747_669_767_038_3).abs() < 1e-14);
 /// ```
+///
+/// # See also
+///
+/// - [`bessel_jn`]: `J` of any integer order.
+/// - [`bessel_yn`]: `Y` of any integer order.
+/// - [`bessel_in`]: `I` of any integer order.
 pub fn bessel_i_fill<T: Float>(x: T, out: &mut [T]) -> Result<(), Error> {
     i_fill(x, out, false)
 }
 
 /// Fills `out[k] = e^{-|x|} I_k(x)`; see [`bessel_i_fill`].
+///
+/// # Usage
+///
+/// The plain call is `bessel_ie_fill(x, &mut out)`: `x` is dimensionless and `out` is the caller's slice, one value per order. Valid range: finite `x` (`x > 0` for the K forms) and at most 100001 orders. Options: none.
 ///
 /// # Errors
 ///
@@ -1100,6 +1334,12 @@ pub fn bessel_i_fill<T: Float>(x: T, out: &mut [T]) -> Result<(), Error> {
 /// ricemath_special::bessel::bessel_ie_fill(1000.0, &mut out).unwrap();
 /// assert!((out[0] - 0.012_617_240_455_891_26).abs() < 1e-14);
 /// ```
+///
+/// # See also
+///
+/// - [`bessel_jn`]: `J` of any integer order.
+/// - [`bessel_yn`]: `Y` of any integer order.
+/// - [`bessel_in`]: `I` of any integer order.
 pub fn bessel_ie_fill<T: Float>(x: T, out: &mut [T]) -> Result<(), Error> {
     i_fill(x, out, true)
 }
@@ -1118,6 +1358,10 @@ fn k_fill<T: Float>(x: T, out: &mut [T], scaled: bool) -> Result<(), Error> {
 
 /// Fills `out[k] = K_k(x)` for `k = 0..out.len()`, `x > 0`, by the forward recurrence.
 ///
+/// # Usage
+///
+/// The plain call is `bessel_k_fill(x, &mut out)`: `x` is dimensionless and `out` is the caller's slice, one value per order. Valid range: finite `x` (`x > 0` for the K forms) and at most 100001 orders. Options: none.
+///
 /// # Errors
 ///
 /// As [`bessel_kn`], plus [`Error::InvalidInput`] for `out.len() > 100001`.
@@ -1129,11 +1373,21 @@ fn k_fill<T: Float>(x: T, out: &mut [T], scaled: bool) -> Result<(), Error> {
 /// ricemath_special::bessel::bessel_k_fill(1.0, &mut out).unwrap();
 /// assert!((out[2] - 1.624_838_898_635_177).abs() < 1e-14);
 /// ```
+///
+/// # See also
+///
+/// - [`bessel_jn`]: `J` of any integer order.
+/// - [`bessel_yn`]: `Y` of any integer order.
+/// - [`bessel_in`]: `I` of any integer order.
 pub fn bessel_k_fill<T: Float>(x: T, out: &mut [T]) -> Result<(), Error> {
     k_fill(x, out, false)
 }
 
 /// Fills `out[k] = e^x K_k(x)`; see [`bessel_k_fill`].
+///
+/// # Usage
+///
+/// The plain call is `bessel_ke_fill(x, &mut out)`: `x` is dimensionless and `out` is the caller's slice, one value per order. Valid range: finite `x` (`x > 0` for the K forms) and at most 100001 orders. Options: none.
 ///
 /// # Errors
 ///
@@ -1146,6 +1400,12 @@ pub fn bessel_k_fill<T: Float>(x: T, out: &mut [T]) -> Result<(), Error> {
 /// ricemath_special::bessel::bessel_ke_fill(1000.0, &mut out).unwrap();
 /// assert!((out[0] - 0.039_628_321_600_754_22).abs() < 1e-14);
 /// ```
+///
+/// # See also
+///
+/// - [`bessel_jn`]: `J` of any integer order.
+/// - [`bessel_yn`]: `Y` of any integer order.
+/// - [`bessel_in`]: `I` of any integer order.
 pub fn bessel_ke_fill<T: Float>(x: T, out: &mut [T]) -> Result<(), Error> {
     k_fill(x, out, true)
 }
