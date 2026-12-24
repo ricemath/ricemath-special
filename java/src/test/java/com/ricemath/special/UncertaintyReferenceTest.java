@@ -64,6 +64,16 @@ public final class UncertaintyReferenceTest {
                 if (!integer) measuredCount++;
             }
             Method m = find(camel(c[0]), types);
+            boolean allMeasured = false;
+            if (m == null) {
+                // The overload takes a Measured for every input; an integer input is exact.
+                allMeasured = true;
+                for (int i = 0; i < xs.length; i++) {
+                    types[i] = Measured.class;
+                    if (ds[i].equals("-")) args[i] = Measured.exact(Double.parseDouble(xs[i]));
+                }
+                m = find(camel(c[0]), types);
+            }
             require(m != null, "no overload for " + c[0] + " with " + xs.length + " inputs");
             MeasuredResult r;
             try {
@@ -77,12 +87,15 @@ public final class UncertaintyReferenceTest {
             double[] g = r.gradient();
             // A method without a propagate symbol in the C library returns an empty gradient.
             boolean hasGradient = g.length > 0;
-            require(!hasGradient || g.length == measuredCount, c[0] + " gradient length");
+            require(!hasGradient || g.length == (allMeasured ? xs.length : measuredCount), c[0] + " gradient length");
             double variance = 0.0;
             int k = 0;
-            for (String d : ds) {
-                if (d.equals("-")) continue;
-                double want = Double.parseDouble(d);
+            for (int i = 0; i < ds.length; i++) {
+                if (ds[i].equals("-")) {
+                    if (allMeasured) k++;
+                    continue;
+                }
+                double want = Double.parseDouble(ds[i]);
                 require(!hasGradient || Math.abs(g[k] - want) <= 1e-9 * Math.abs(want) + 1e-300,
                         c[0] + "(" + c[1] + ") gradient " + k + " vs " + want);
                 variance += (want * 0.01) * (want * 0.01);
