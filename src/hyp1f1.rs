@@ -160,6 +160,10 @@ pub(crate) fn scaled_series(a: Dd, b: f64, x: f64, n: i32, k: i32) -> Option<(Dd
             }
         }
     }
+    if n >= 0 && big == 0.0 && t.hi == 0.0 {
+        // Every term is exactly zero: the value is exactly 0.
+        return Some((Dd::new(0.0), 1.0));
+    }
     for _ in 0..MAX_TERMS {
         sum = sum.add(t);
         big = big.max(t.hi.abs());
@@ -182,10 +186,12 @@ pub(crate) fn scaled_series(a: Dd, b: f64, x: f64, n: i32, k: i32) -> Option<(Dd
 /// The scaled sum for `M(a, b, x)` (`n = -1`) or its regularized form (`n >= 0`).
 pub(crate) fn kummer_sum(a: f64, b: f64, x: f64, n: i32) -> Result<Sum, Error> {
     let k = libm::trunc(x.abs() * core::f64::consts::LOG2_E) as i32;
-    let direct = scaled_series(Dd::new(a), b, x, n, k);
+    // For x < 0 the direct sum is not scaled: its value may be far below e^|x|.
+    let k0 = if x < 0.0 { 0 } else { k };
+    let direct = scaled_series(Dd::new(a), b, x, n, k0).filter(|(sum, loss)| sum.hi.is_finite() && loss.is_finite());
     let mut best = direct.map(|(sum, loss)| Sum {
         sum,
-        k,
+        k: k0,
         kummer: false,
         loss,
         x,
@@ -245,11 +251,13 @@ fn check_b(b: f64) -> Result<(), Error> {
 }
 
 fn finish(s: &Sum, factor: f64) -> Result<f64, Error> {
-    let mut v = (s.sum.hi + s.sum.lo) * factor;
-    if s.kummer {
-        v *= libm::exp(s.x);
-    }
-    let r = libm::ldexp(v, s.k);
+    // e^x * 2^k is near 1 (x < 0 and k near |x| / ln 2), so the product does not underflow.
+    let scale = if s.kummer {
+        libm::ldexp(libm::exp(s.x), s.k)
+    } else {
+        libm::ldexp(1.0, s.k)
+    };
+    let r = (s.sum.hi + s.sum.lo) * factor * scale;
     if r.is_finite() {
         Ok(r)
     } else {
