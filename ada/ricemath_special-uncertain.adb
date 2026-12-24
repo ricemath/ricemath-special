@@ -155,7 +155,15 @@ is
                     (Ok => False, Failure => No_Convergence_Error (Reason));
 
                when others =>
-                  return (Ok => False, Failure => No_Value_Error (Reason));
+                  return
+                    (Ok      => False,
+                     Failure =>
+                       No_Value_Error
+                         (Clip
+                            ((if Status mod 256 = 8
+                              then "unavailable: "
+                              else "")
+                             & Reason)));
             end case;
          end;
       end if;
