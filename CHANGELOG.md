@@ -6,6 +6,7 @@ Release notes for users of ricemath-special.
 
 - Rust: the module `bessel` with the Bessel functions J, Y, I, K of integer order (also the scaled forms of I and K), the spherical Bessel functions j and y, and fill functions for the orders 0 to n. No other language has them yet.
 - Optional C header `ricemath_special_uncertain.h` with `_propagate` functions for numbers with an uncertainty.
+- Excel add-in and XLL: a `_U` function beside each function that has an uncertain form; it takes one standard deviation for each input and returns value, std_dev and note. Existing formulas do not change.
 - Python: the existing functions accept objects with `nominal` and `std_dev`; plain calls do not change. New `NearLimitWarning`.
 - Ada: the package `Ricemath_Special.Uncertain` with a `Measured` type and a measured call for 18 functions. Plain Ada calls do not change.
 - Fortran: the types `measured` and `measured_result`, and a measured call with the same generic name (for example `rm_beta`) for 18 functions, with `rm_note_text` for the note. Plain Fortran calls do not change.

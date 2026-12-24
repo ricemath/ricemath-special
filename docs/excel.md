@@ -1264,6 +1264,90 @@ Use `=SPECIAL.<NAME>(arguments)` in a cell. All inputs and results are dimension
 
 - **Method:** It uses power series and, for large `x` in H, asymptotic expansions, calculated by the same Rust core for every language.
 
+## Uncertainty
+
+This section is for readers who have measured inputs. If you do not need it, skip it: the plain
+formulas above do not change. Existing formulas keep the same name, the same arguments and the same results.
+
+A `_U` function takes the same inputs in the same order, then one standard deviation for each input in the
+same order. It returns one row of three cells: value, std_dev, note. The value has the same bits as the plain
+result. The std_dev is the propagated standard deviation of the result (it has the unit of its input; for a
+temperature it is a difference). An empty standard deviation cell counts as 0, an exact input. If all inputs
+are exact, std_dev is 0.
+
+The note cell is empty, or holds the text `near_limit` and the name of the input whose nominal value plus or
+minus 2 standard deviations leaves its range. The result is complete; it is a warning, not a failure. When a
+formula changes inside 2 standard deviations of the input and the output jumps, the output is unavailable:
+the first two cells show `#N/A` and the note cell gives the reason. A negative, infinite or NaN standard
+deviation gives the same error as a bad input (`#NUM!`), and the message names `std_dev`.
+
+The same name cannot work for both forms, because a cell holds one number. That is why the uncertain form has
+the suffix `_U`.
+
+Plain and uncertain call, side by side:
+
+```text
+=SPECIAL.ERF(0.5)              | 0.520499877813
+=SPECIAL.ERF_U(0.5, 0.01)      | value, std_dev, note in three cells
+```
+
+Enter the `_U` formula in one cell; Excel spills the three cells to the right. `GAMMA_SIGN` has no `_U` form,
+because its result is an exact sign.
+
+| Excel name | Arguments (inputs, then one standard deviation for each) | Plain section |
+|---|---|---|
+| `SPECIAL.ERF_U` | `x`, then `x_sd` | [`ERF`](#erf) |
+| `SPECIAL.ERFC_U` | `x`, then `x_sd` | [`ERFC`](#erfc) |
+| `SPECIAL.ERFCX_U` | `x`, then `x_sd` | [`ERFCX`](#erfcx) |
+| `SPECIAL.DAWSON_U` | `x`, then `x_sd` | [`DAWSON`](#dawson) |
+| `SPECIAL.ERFI_U` | `x`, then `x_sd` | [`ERFI`](#erfi) |
+| `SPECIAL.LN_ERFC_U` | `x`, then `x_sd` | [`LN_ERFC`](#ln_erfc) |
+| `SPECIAL.NORMAL_CDF_U` | `x`, then `x_sd` | [`NORMAL_CDF`](#normal_cdf) |
+| `SPECIAL.LN_NORMAL_CDF_U` | `x`, then `x_sd` | [`LN_NORMAL_CDF`](#ln_normal_cdf) |
+| `SPECIAL.ERF_INV_U` | `p`, then `p_sd` | [`ERF_INV`](#erf_inv) |
+| `SPECIAL.ERFC_INV_U` | `q`, then `q_sd` | [`ERFC_INV`](#erfc_inv) |
+| `SPECIAL.NORMAL_QUANTILE_U` | `p`, then `p_sd` | [`NORMAL_QUANTILE`](#normal_quantile) |
+| `SPECIAL.NORMAL_QUANTILE_UPPER_U` | `q`, then `q_sd` | [`NORMAL_QUANTILE_UPPER`](#normal_quantile_upper) |
+| `SPECIAL.LN_NORMAL_QUANTILE_U` | `ln_p`, then `ln_p_sd` | [`LN_NORMAL_QUANTILE`](#ln_normal_quantile) |
+| `SPECIAL.GAMMA_U` | `x`, then `x_sd` | [`GAMMA`](#gamma) |
+| `SPECIAL.LN_GAMMA_U` | `x`, then `x_sd` | [`LN_GAMMA`](#ln_gamma) |
+| `SPECIAL.BETA_U` | `a, b`, then `a_sd, b_sd` | [`BETA`](#beta) |
+| `SPECIAL.LN_BETA_U` | `a, b`, then `a_sd, b_sd` | [`LN_BETA`](#ln_beta) |
+| `SPECIAL.GAMMA_RATIO_U` | `a, b`, then `a_sd, b_sd` | [`GAMMA_RATIO`](#gamma_ratio) |
+| `SPECIAL.POCHHAMMER_U` | `x, n`, then `x_sd, n_sd` | [`POCHHAMMER`](#pochhammer) |
+| `SPECIAL.BINOMIAL_U` | `n, k`, then `n_sd, k_sd` | [`BINOMIAL`](#binomial) |
+| `SPECIAL.LN_BINOMIAL_U` | `n, k`, then `n_sd, k_sd` | [`LN_BINOMIAL`](#ln_binomial) |
+| `SPECIAL.LN_POCHHAMMER_U` | `x, n`, then `x_sd, n_sd` | [`LN_POCHHAMMER`](#ln_pochhammer) |
+| `SPECIAL.BETA_INC_U` | `a, b, x`, then `a_sd, b_sd, x_sd` | [`BETA_INC`](#beta_inc) |
+| `SPECIAL.BETA_INC_C_U` | `a, b, x`, then `a_sd, b_sd, x_sd` | [`BETA_INC_C`](#beta_inc_c) |
+| `SPECIAL.STUDENT_T_CDF_U` | `df, t`, then `df_sd, t_sd` | [`STUDENT_T_CDF`](#student_t_cdf) |
+| `SPECIAL.F_CDF_U` | `d1, d2, x`, then `d1_sd, d2_sd, x_sd` | [`F_CDF`](#f_cdf) |
+| `SPECIAL.F_SF_U` | `d1, d2, x`, then `d1_sd, d2_sd, x_sd` | [`F_SF`](#f_sf) |
+| `SPECIAL.BINOMIAL_CDF_U` | `k, n, p`, then `k_sd, n_sd, p_sd` | [`BINOMIAL_CDF`](#binomial_cdf) |
+| `SPECIAL.BETA_INC_INV_U` | `a, b, p`, then `a_sd, b_sd, p_sd` | [`BETA_INC_INV`](#beta_inc_inv) |
+| `SPECIAL.EXPINT_EN_U` | `n, x`, then `n_sd, x_sd` | [`EXPINT_EN`](#expint_en) |
+| `SPECIAL.EXPINT_E1_U` | `x`, then `x_sd` | [`EXPINT_E1`](#expint_e1) |
+| `SPECIAL.GAMMA_P_U` | `a, x`, then `a_sd, x_sd` | [`GAMMA_P`](#gamma_p) |
+| `SPECIAL.GAMMA_Q_U` | `a, x`, then `a_sd, x_sd` | [`GAMMA_Q`](#gamma_q) |
+| `SPECIAL.GAMMA_P_INV_U` | `a, p`, then `a_sd, p_sd` | [`GAMMA_P_INV`](#gamma_p_inv) |
+| `SPECIAL.GAMMA_Q_INV_U` | `a, q`, then `a_sd, q_sd` | [`GAMMA_Q_INV`](#gamma_q_inv) |
+| `SPECIAL.DIGAMMA_U` | `x`, then `x_sd` | [`DIGAMMA`](#digamma) |
+| `SPECIAL.TRIGAMMA_U` | `x`, then `x_sd` | [`TRIGAMMA`](#trigamma) |
+| `SPECIAL.POLYGAMMA_U` | `n, x`, then `n_sd, x_sd` | [`POLYGAMMA`](#polygamma) |
+| `SPECIAL.HURWITZ_ZETA_U` | `s, q`, then `s_sd, q_sd` | [`HURWITZ_ZETA`](#hurwitz_zeta) |
+| `SPECIAL.ZETA_U` | `s`, then `s_sd` | [`ZETA`](#zeta) |
+| `SPECIAL.ZETAC_U` | `s`, then `s_sd` | [`ZETAC`](#zetac) |
+| `SPECIAL.DILOG_U` | `x`, then `x_sd` | [`DILOG`](#dilog) |
+| `SPECIAL.DIRICHLET_ETA_U` | `s`, then `s_sd` | [`DIRICHLET_ETA`](#dirichlet_eta) |
+| `SPECIAL.STRUVE_H0_U` | `x`, then `x_sd` | [`STRUVE_H0`](#struve_h0) |
+| `SPECIAL.STRUVE_H1_U` | `x`, then `x_sd` | [`STRUVE_H1`](#struve_h1) |
+| `SPECIAL.STRUVE_L0_U` | `x`, then `x_sd` | [`STRUVE_L0`](#struve_l0) |
+| `SPECIAL.STRUVE_L1_U` | `x`, then `x_sd` | [`STRUVE_L1`](#struve_l1) |
+
+Functions that Excel does not have in this add-in are not in scope for `_U`: the Bessel family
+(`bessel_j0`, `bessel_j1`, `bessel_jn`, `bessel_y0`, `bessel_y1`, `bessel_yn`, `bessel_i0`, `bessel_i1`,
+`bessel_in`, `bessel_k0`, `bessel_k1`, `bessel_kn`, the scaled forms and the spherical forms).
+
 ## Errors
 
 | Engine kind | Excel cell | Meaning |
