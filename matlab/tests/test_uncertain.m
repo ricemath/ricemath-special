@@ -58,7 +58,8 @@ end
 %!   name = rows{k}{1}(1:end-10);
 %!   args = str2double(strsplit(rows{k}{2}, '|'));
 %!   slopes = str2double(strsplit(rows{k}{4}, '|'));
-%!   lead = numel(args) - numel(slopes);
+%!   lead = sum(isnan(slopes));
+%!   slopes = slopes(lead + 1:end);
 %!   seen{end + 1} = name; %#ok<AGROW>
 %!   fn = str2func(['ricemath.special.' name]);
 %!   plain = num2cell(args);

@@ -73,7 +73,14 @@ function [y, err] = measured_call(name, use_single, args, first)
     [r, err] = ricemath_special_mex('uncertain', name, double(use_single), values, spread);
     y = [];
     if ~isempty(err)
-        error(['ricemath:special:' err.kind_name], '%s', [err.kind_name ': ' err.reason]);
+        kind_name = err.kind_name;
+        switch mod(err.status, 256)
+            case 7
+                kind_name = 'invalid_correlation';
+            case 8
+                kind_name = 'unavailable';
+        end
+        error(['ricemath:special:' kind_name], '%s', [kind_name ': ' err.reason]);
     end
     names = regexp(r.names, '[^,]+', 'match');
     kind = mod(r.note, 256);
