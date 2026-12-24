@@ -167,7 +167,11 @@ fn ik_scaled(nu: f64, x: f64, want_i: bool) -> Result<(f64, f64), Error> {
         // whole order: the integer functions of `bessel` (same result by construction)
         let n = a as i32;
         let ks = crate::bessel::bessel_kne::<f64>(n, x).unwrap_or(f64::INFINITY);
-        let is = if want_i { crate::bessel::bessel_ine::<f64>(n, x)? } else { 0.0 };
+        let is = if want_i {
+            crate::bessel::bessel_ine::<f64>(n, x)?
+        } else {
+            0.0
+        };
         return Ok((is, ks));
     }
     let (ks, ks1) = k_pair_scaled(a, x);

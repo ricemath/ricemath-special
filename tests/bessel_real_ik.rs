@@ -134,7 +134,10 @@ fn limits_at_zero() {
     assert_eq!(bessel_k_nu(0.5_f64, 0.0).unwrap(), f64::INFINITY);
     assert_eq!(bessel_k_nu_scaled(2.0_f64, 0.0).unwrap(), f64::INFINITY);
     assert_eq!(bessel_ik_nu(0.0_f64, 0.0).unwrap(), (1.0, f64::INFINITY));
-    assert!(matches!(bessel_i_nu(-0.5_f64, 0.0), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        bessel_i_nu(-0.5_f64, 0.0),
+        Err(Error::NoValue { .. })
+    ));
     assert_eq!(bessel_i_nu(-2.0_f64, 0.0).unwrap(), 0.0);
 }
 
@@ -151,17 +154,38 @@ fn invalid_input_is_an_error() {
         (1.0, f64::INFINITY),
     ];
     for (nu, x) in bad {
-        assert!(matches!(bessel_i_nu(nu, x), Err(Error::InvalidInput { .. })), "{nu} {x}");
-        assert!(matches!(bessel_k_nu(nu, x), Err(Error::InvalidInput { .. })));
-        assert!(matches!(bessel_i_nu_scaled(nu, x), Err(Error::InvalidInput { .. })));
-        assert!(matches!(bessel_k_nu_scaled(nu, x), Err(Error::InvalidInput { .. })));
-        assert!(matches!(bessel_ik_nu(nu, x), Err(Error::InvalidInput { .. })));
+        assert!(
+            matches!(bessel_i_nu(nu, x), Err(Error::InvalidInput { .. })),
+            "{nu} {x}"
+        );
+        assert!(matches!(
+            bessel_k_nu(nu, x),
+            Err(Error::InvalidInput { .. })
+        ));
+        assert!(matches!(
+            bessel_i_nu_scaled(nu, x),
+            Err(Error::InvalidInput { .. })
+        ));
+        assert!(matches!(
+            bessel_k_nu_scaled(nu, x),
+            Err(Error::InvalidInput { .. })
+        ));
+        assert!(matches!(
+            bessel_ik_nu(nu, x),
+            Err(Error::InvalidInput { .. })
+        ));
     }
 }
 
 #[test]
 fn overflow_is_an_error_like_the_integer_functions() {
-    assert!(matches!(bessel_i_nu(0.5_f64, 1000.0), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        bessel_i_nu(0.5_f64, 1000.0),
+        Err(Error::NoValue { .. })
+    ));
     assert!(bessel_i_nu_scaled(0.5_f64, 1000.0).is_ok());
-    assert!(matches!(bessel_k_nu(150.5_f64, 1e-10), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        bessel_k_nu(150.5_f64, 1e-10),
+        Err(Error::NoValue { .. })
+    ));
 }
