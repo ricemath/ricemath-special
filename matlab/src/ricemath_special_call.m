@@ -75,7 +75,7 @@ function [y, err] = measured_call(name, use_single, args, first)
     if ~isempty(err)
         error(['ricemath:special:' err.kind_name], '%s', [err.kind_name ': ' err.reason]);
     end
-    names = strsplit(r.names, ',');
+    names = regexp(r.names, '[^,]+', 'match');
     kind = mod(r.note, 256);
     if kind == 1
         position = floor(r.note / 256);

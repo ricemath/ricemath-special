@@ -22,7 +22,7 @@ end
 %!end
 
 %!function rows = reference_rows()
-%!  root = fullfile(fileparts(mfilename('fullpath')), '..', '..');
+%!  root = fullfile(fileparts(which('test_uncertain')), '..', '..');
 %!  lines = strsplit(fileread(fullfile(root, 'tests', 'data', 'uncertain_reference.tsv')), "\n");
 %!  rows = {};
 %!  for k = 1:numel(lines)
@@ -82,7 +82,7 @@ end
 
 %!test
 %! % Given the generated gateway table, when its measured entries are listed, then each has reference rows.
-%! root = fullfile(fileparts(mfilename('fullpath')), '..', '..');
+%! root = fullfile(fileparts(which('test_uncertain')), '..', '..');
 %! table = fileread(fullfile(root, 'matlab', 'generated', 'ricemath_special_mex_table.h'));
 %! names = regexp(table, '\{"(\w+)", \d, \d, \du, "[\w,]+", rm_uadapt_', 'tokens');
 %! names = cellfun(@(c) c{1}, names, 'UniformOutput', false);
@@ -140,13 +140,20 @@ end
 %! assert(isfinite(r.value) && isfinite(r.std_dev) && numel(r.gradient) == 1);
 
 %!test
-%! % Given a seam within two deviations, when a call runs, then the result is complete with a warning.
+%! % Given a limit and a pole, when a call runs, then the limit warns by name and the pole errors.
 %! lastwarn('');
-%! r = ricemath.special.erf(measured(1, 0.001));
-%! [~, id] = lastwarn();
+%! r = ricemath.special.gamma_p(2, measured(0.01, 0.01));
+%! [message, id] = lastwarn();
 %! assert(id, 'ricemath:special:near_limit');
-%! assert(r.std_dev >= 0.001 * 0.4151074974205947);
-%! assert(r.std_dev <= 0.001 * 0.4151074974205947 * 1.011);
+%! assert(~isempty(strfind(message, 'x')));
+%! assert(isfinite(r.value) && r.std_dev > 0 && numel(r.gradient) == 2);
+%! try
+%!   ricemath.special.digamma(measured(-1.01, 0.01));
+%!   assert(false);
+%! catch thrown
+%!   assert(thrown.identifier, 'ricemath:special:unavailable');
+%! end
+%! % Given exact inputs near a seam, then no note is made and the deviation stays zero.
 %! lastwarn('');
 %! r = ricemath.special.erf(measured(1, 0));
 %! [~, id] = lastwarn();
