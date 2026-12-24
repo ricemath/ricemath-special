@@ -953,13 +953,39 @@ Newest first. The [full changelog](https://github.com/ricemath/ricemath-special/
 
 A measurement is any object with numeric `nominal` and `std_dev` attributes. The same function
 accepts it in place of a number, next to plain numbers or other measurements. Plain calls do not
-change. Compare the two calls side by side:
+change. This example compares the two calls side by side:
 
 ```python
 import pyrmathspecial as special
 
-plain = special.erf(0.5)                        # a float
-measured = special.erf(measurement(0.5, 0.01))  # your own type; same nominal bits as `plain`
+
+class Measurement:
+    """A first-order measurement: a nominal value and a standard deviation."""
+
+    def __init__(self, nominal: float, std_dev: float) -> None:
+        """Keep the two numbers."""
+        self.nominal = nominal
+        self.std_dev = std_dev
+
+    def __sub__(self, shift: float) -> "Measurement":
+        return Measurement(self.nominal - shift, self.std_dev)
+
+    def __rmul__(self, scale: float) -> "Measurement":
+        return Measurement(scale * self.nominal, abs(scale) * self.std_dev)
+
+    def __radd__(self, shift: float) -> "Measurement":
+        return Measurement(shift + self.nominal, self.std_dev)
+
+
+plain = special.erf(0.5)
+measured = special.erf(Measurement(0.5, 0.01))
+print(plain)
+print(measured.nominal, measured.std_dev)
+```
+
+```text
+0.5204998778130465
+0.5204998778130465 0.008787825789354447
 ```
 
 The result is built with your operators as `value + sum(g[i] * (x[i] - x[i].nominal))`, where the
