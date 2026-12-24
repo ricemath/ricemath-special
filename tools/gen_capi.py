@@ -22,7 +22,14 @@ GROUPS = {
     "gamma_p_inv": "inverse incomplete gamma", "beta_inc": "incomplete beta",
     "beta_inc_inv": "inverse incomplete beta",
 }
+ORDER_TYPES = {"_order": "uint32_t", "_int": "int32_t"}
+BESSEL = "j0 j1 y0 y1 i0 i1 i0e i1e k0 k1 k0e k1e jn yn in ine kn kne".split()
+AIRY = "ai aip bi bip aie aipe bie bipe ai_zeros aip_zeros bi_zeros bip_zeros".split()
 EXTRA_MODULES = (
+    dict.fromkeys(["bessel_" + n for n in BESSEL] + ["spherical_bessel_j", "spherical_bessel_y"]
+                  + ["bessel_" + n + "_fill" for n in "j y i ie k ke".split()], "bessel")
+    | dict.fromkeys(["airy_" + n for n in AIRY] + ["airy", "airy_scaled"], "airy")
+    | 
     dict.fromkeys(["erfi", "ln_erfc", "normal_cdf", "ln_normal_cdf"], "erfcx")
     | dict.fromkeys(["normal_quantile", "normal_quantile_upper", "ln_normal_quantile"], "erf_inv")
     | dict.fromkeys(["binomial", "ln_binomial", "ln_pochhammer"], "gamma_ratio")
@@ -94,6 +101,14 @@ def export(line: str, number: int) -> str:
                     "detail: *mut RmSpecialErrorDetail) -> i32")
         if signature == expected:
             return ""
+    extra = (
+        "$name(n: i32, x: $ty, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32",
+        "$name(x: $ty, out: *mut $ty, len: u64, detail: *mut RmSpecialErrorDetail) -> i32",
+        "$name(out: *mut $ty, len: u64, detail: *mut RmSpecialErrorDetail) -> i32",
+        "$name(x: $ty, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32",
+    )
+    if signature in extra:
+        return ""
     ordered = "$name(n: u32, x: $ty, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32"
     if signature == ordered:
         return ""
@@ -103,7 +118,7 @@ def export(line: str, number: int) -> str:
 
 def functions(line: str, number: int) -> list[str]:
     """Map a supported f1, f2 or f3 invocation in source order."""
-    pattern = r'f([123]|_order)!\("(?:[^"\\]|\\.)*", (\w+, \w+, [\w:]+, \w+(?:, \w+)*)\);'
+    pattern = r'f([123]|_order|_int|_fill|_zeros|_quad)!\("(?:[^"\\]|\\.)*", (\w+, \w+, [\w:]+, \w+(?:, \w+)*)\);'
     match = re.fullmatch(pattern, line)
     if not match:
         fail(number, line)
@@ -111,15 +126,26 @@ def functions(line: str, number: int) -> list[str]:
     short = name.removeprefix("rm_special_")
     module = EXTRA_MODULES.get(short)
     expected_core = "ricemath_special::" + (module + "::" if module else "") + short
-    if (len(args) != (2 if match[1] == "_order" else int(match[1])) or single != name + "_f32"
+    counts = {"_order": 2, "_int": 2, "_fill": 1, "_zeros": 1, "_quad": 1}
+    if (len(args) != (counts[match[1]] if match[1] in counts else int(match[1])) or single != name + "_f32"
             or core != expected_core
             or not all(re.fullmatch(r"[a-z][a-z0-9_]*", arg) for arg in args)
             or not name.startswith("rm_special_")):
         fail(number, line)
     result = [f"/* {GROUPS[short]} */"] if short in GROUPS else []
     for symbol, kind in ((name, "double"), (single, "float")):
+        if match[1] in ("_fill", "_zeros"):
+            lead = kind + " x, " if match[1] == "_fill" else ""
+            result.append("int32_t " + symbol + "(" + lead + kind + " *out, uint64_t len, "
+                          "rm_special_error_detail *detail);")
+            continue
+        if match[1] == "_quad":
+            result.append("/* out points to four values: Ai, Ai', Bi, Bi' */")
+            result.append("int32_t " + symbol + "(" + kind + " x, " + kind
+                          + " *out, rm_special_error_detail *detail);")
+            continue
         inputs = ", ".join(
-            f"{'uint32_t' if match[1] == '_order' and arg == 'n' else kind} {arg}"
+            (ORDER_TYPES.get(match[1], kind) if arg == 'n' else kind) + " " + arg
             for arg in args)
         result.append(f"int32_t {symbol}({inputs}, {kind} *out, rm_special_error_detail *detail);")
     return result
@@ -156,7 +182,7 @@ def generate(source: str) -> str:
         elif pending_export:
             output.extend(filter(None, [export(line, number)]))
             pending_export = False
-        elif re.match(r"f(?:\d+|_order)!\((?!@)", line):
+        elif re.match(r"f(?:\d+|_order|_int|_fill|_zeros|_quad)!\((?!@)", line):
             output.extend(functions(line, number))
     return "\n".join([*output, "\n#ifdef __cplusplus\n}\n#endif\n#endif\n"])
 

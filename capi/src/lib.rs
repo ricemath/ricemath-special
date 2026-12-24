@@ -1089,29 +1089,29 @@ macro_rules! f_quad {
 }
 
 #[rustfmt::skip]
-f1!("The Bessel function `J0` of integer order 0 or 1; see the core module for its domain.", rm_special_bessel_j0, rm_special_bessel_j0_f32, ricemath_special::bessel::bessel_j0, x);
+f1!("The Bessel function `J0` of order 0 or 1; see the core module for its domain.", rm_special_bessel_j0, rm_special_bessel_j0_f32, ricemath_special::bessel::bessel_j0, x);
 #[rustfmt::skip]
-f1!("The Bessel function `J1` of integer order 0 or 1; see the core module for its domain.", rm_special_bessel_j1, rm_special_bessel_j1_f32, ricemath_special::bessel::bessel_j1, x);
+f1!("The Bessel function `J1` of order 0 or 1; see the core module for its domain.", rm_special_bessel_j1, rm_special_bessel_j1_f32, ricemath_special::bessel::bessel_j1, x);
 #[rustfmt::skip]
-f1!("The Bessel function `Y0` of integer order 0 or 1; see the core module for its domain.", rm_special_bessel_y0, rm_special_bessel_y0_f32, ricemath_special::bessel::bessel_y0, x);
+f1!("The Bessel function `Y0` of order 0 or 1; see the core module for its domain.", rm_special_bessel_y0, rm_special_bessel_y0_f32, ricemath_special::bessel::bessel_y0, x);
 #[rustfmt::skip]
-f1!("The Bessel function `Y1` of integer order 0 or 1; see the core module for its domain.", rm_special_bessel_y1, rm_special_bessel_y1_f32, ricemath_special::bessel::bessel_y1, x);
+f1!("The Bessel function `Y1` of order 0 or 1; see the core module for its domain.", rm_special_bessel_y1, rm_special_bessel_y1_f32, ricemath_special::bessel::bessel_y1, x);
 #[rustfmt::skip]
-f1!("The Bessel function `I0` of integer order 0 or 1; see the core module for its domain.", rm_special_bessel_i0, rm_special_bessel_i0_f32, ricemath_special::bessel::bessel_i0, x);
+f1!("The Bessel function `I0` of order 0 or 1; see the core module for its domain.", rm_special_bessel_i0, rm_special_bessel_i0_f32, ricemath_special::bessel::bessel_i0, x);
 #[rustfmt::skip]
-f1!("The Bessel function `I1` of integer order 0 or 1; see the core module for its domain.", rm_special_bessel_i1, rm_special_bessel_i1_f32, ricemath_special::bessel::bessel_i1, x);
+f1!("The Bessel function `I1` of order 0 or 1; see the core module for its domain.", rm_special_bessel_i1, rm_special_bessel_i1_f32, ricemath_special::bessel::bessel_i1, x);
 #[rustfmt::skip]
-f1!("The Bessel function `I0E` of integer order 0 or 1; see the core module for its domain.", rm_special_bessel_i0e, rm_special_bessel_i0e_f32, ricemath_special::bessel::bessel_i0e, x);
+f1!("The Bessel function `I0E` of order 0 or 1; see the core module for its domain.", rm_special_bessel_i0e, rm_special_bessel_i0e_f32, ricemath_special::bessel::bessel_i0e, x);
 #[rustfmt::skip]
-f1!("The Bessel function `I1E` of integer order 0 or 1; see the core module for its domain.", rm_special_bessel_i1e, rm_special_bessel_i1e_f32, ricemath_special::bessel::bessel_i1e, x);
+f1!("The Bessel function `I1E` of order 0 or 1; see the core module for its domain.", rm_special_bessel_i1e, rm_special_bessel_i1e_f32, ricemath_special::bessel::bessel_i1e, x);
 #[rustfmt::skip]
-f1!("The Bessel function `K0` of integer order 0 or 1; see the core module for its domain.", rm_special_bessel_k0, rm_special_bessel_k0_f32, ricemath_special::bessel::bessel_k0, x);
+f1!("The Bessel function `K0` of order 0 or 1; see the core module for its domain.", rm_special_bessel_k0, rm_special_bessel_k0_f32, ricemath_special::bessel::bessel_k0, x);
 #[rustfmt::skip]
-f1!("The Bessel function `K1` of integer order 0 or 1; see the core module for its domain.", rm_special_bessel_k1, rm_special_bessel_k1_f32, ricemath_special::bessel::bessel_k1, x);
+f1!("The Bessel function `K1` of order 0 or 1; see the core module for its domain.", rm_special_bessel_k1, rm_special_bessel_k1_f32, ricemath_special::bessel::bessel_k1, x);
 #[rustfmt::skip]
-f1!("The Bessel function `K0E` of integer order 0 or 1; see the core module for its domain.", rm_special_bessel_k0e, rm_special_bessel_k0e_f32, ricemath_special::bessel::bessel_k0e, x);
+f1!("The Bessel function `K0E` of order 0 or 1; see the core module for its domain.", rm_special_bessel_k0e, rm_special_bessel_k0e_f32, ricemath_special::bessel::bessel_k0e, x);
 #[rustfmt::skip]
-f1!("The Bessel function `K1E` of integer order 0 or 1; see the core module for its domain.", rm_special_bessel_k1e, rm_special_bessel_k1e_f32, ricemath_special::bessel::bessel_k1e, x);
+f1!("The Bessel function `K1E` of order 0 or 1; see the core module for its domain.", rm_special_bessel_k1e, rm_special_bessel_k1e_f32, ricemath_special::bessel::bessel_k1e, x);
 #[rustfmt::skip]
 f1!("The Airy function `ai`; see the core module for its domain.", rm_special_airy_ai, rm_special_airy_ai_f32, ricemath_special::airy::airy_ai, x);
 #[rustfmt::skip]
