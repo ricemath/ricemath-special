@@ -90,7 +90,7 @@ fn fortran_uncertain_scenarios_pass() {
 // uncertainty, and a later own section has the side-by-side calls, the note and the unchanged sentence.
 #[test]
 fn fortran_page_orders_plain_before_uncertain() {
-    let page = std::fs::read_to_string(root().join("docs/fortran.md")).expect("page");
+    let page = std::fs::read_to_string(root().join("fortran/README.md")).expect("page");
     let plain = page.find("## Call a function").expect("plain section");
     let unc = page.find("## Numbers with an uncertainty").expect("uncertainty section");
     assert!(plain < unc);
