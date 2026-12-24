@@ -350,7 +350,7 @@ func besselParity(m uint32) float64 {
 
 func besselAbsOrder(n int32) uint32 {
 	if n < 0 {
-		return uint32(-int64(n))
+		return uint32(-int64(n)) //nolint:gosec // -int64(n) is between 1 and 2^31, which fits.
 	}
 	return uint32(n)
 }
@@ -630,7 +630,7 @@ func besselFillSeries[T Float](x float64, out []T, alt bool, scale float64) erro
 func besselFillBackward[T Float](x float64, out []T, from, kref uint32, sign float64, truth [2]float64, post float64) error {
 	last := uint32(0)
 	if len(out) > 0 {
-		last = uint32(len(out) - 1)
+		last = uint32(len(out) - 1) //nolint:gosec // len(out) is at most 100001, checked by the caller.
 	}
 	top := besselStart(last, x, sign > 0)
 	refs := besselMiller(x, top, kref, 0, sign, func(uint32, float64, int) {})

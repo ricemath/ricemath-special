@@ -268,7 +268,7 @@ func airyZero[T Float](kind airyKind, k int) (T, error) {
 			dx = q.aip / (x * q.ai)
 		case airyKindBi:
 			dx = q.bi / q.bip
-		default:
+		case airyKindBip:
 			dx = q.bip / (x * q.bi)
 		}
 		x -= dx
