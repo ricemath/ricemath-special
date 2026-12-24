@@ -35,7 +35,11 @@ def cell(v: object, lo: float = F64_TINY) -> str:
 def ik(nu: float, x: float) -> list[str]:
     """Return I, K, e^-x I, e^x K at the float arguments."""
     n, y = mp.mpf(nu), mp.mpf(x)
-    i, k = mp.besseli(n, y), mp.besselk(n, y)
+    try:
+        i, k = mp.besseli(n, y), mp.besselk(n, y)
+    except ValueError:
+        i = mp.besseli(n, y, maxprec=200000, maxterms=10**7)
+        k = mp.besselk(n, y, maxprec=200000, maxterms=10**7)
     return [cell(i), cell(k), cell(i * mp.exp(-y)), cell(k * mp.exp(y))]
 
 
