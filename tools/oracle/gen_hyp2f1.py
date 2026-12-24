@@ -93,7 +93,6 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
-    mp.mp.dps = DPS
     rng = Lcg(SEED)
     points = region_points(rng) + poly_points(rng)
     lines = [
@@ -105,12 +104,13 @@ def main() -> None:
         "# region: -1 <= x <= 0.9, |a|, |b| <= 30, 1e-3 <= |c| <= 60; poly: a or b whole <= 0",
         "function\ta\tb\tc\tx\tvalue\tkind",
     ]
-    for a, b, c, x, kind in points:
-        f = mp.hyp2f1(mp.mpf(a), mp.mpf(b), mp.mpf(c), mp.mpf(x))
-        r = f / mp.gamma(mp.mpf(c))
-        for name, v in (("hyp2f1", f), ("hyp2f1_regularized", r)):
-            text = mp.nstr(v, 30, min_fixed=1, max_fixed=0)
-            lines.append(f"{name}\t{a!r}\t{b!r}\t{c!r}\t{x!r}\t{text}\t{kind}")
+    with mp.workdps(DPS):
+        for a, b, c, x, kind in points:
+            f = mp.hyp2f1(mp.mpf(a), mp.mpf(b), mp.mpf(c), mp.mpf(x))
+            r = f / mp.gamma(mp.mpf(c))
+            for name, v in (("hyp2f1", f), ("hyp2f1_regularized", r)):
+                text = mp.nstr(v, 30, min_fixed=1, max_fixed=0)
+                lines.append(f"{name}\t{a!r}\t{b!r}\t{c!r}\t{x!r}\t{text}\t{kind}")
     out = ROOT / "tests" / "data" / "hyp2f1" / "hyp2f1_core.tsv"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")
