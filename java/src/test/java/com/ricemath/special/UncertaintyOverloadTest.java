@@ -94,7 +94,7 @@ public final class UncertaintyOverloadTest {
                 Special.gamma(new Measured(x, 0.01));
                 throw new AssertionError("no error at " + x);
             } catch (SpecialException e) {
-                require(e.getMessage().contains("unavailable"), e.getMessage());
+                require(e.getMessage().toLowerCase().contains("unavailable"), e.getMessage());
             }
         }
         require(Special.gamma(new Measured(-1.05, 0.01)).isAvailable(), "far from the pole");
@@ -102,7 +102,7 @@ public final class UncertaintyOverloadTest {
             Special.zeta(new Measured(1.01, 0.01));
             throw new AssertionError("no error");
         } catch (SpecialException e) {
-            require(e.getMessage().contains("unavailable"), e.getMessage());
+            require(e.getMessage().toLowerCase().contains("unavailable"), e.getMessage());
         }
     }
 

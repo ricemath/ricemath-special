@@ -1217,7 +1217,7 @@ public final class Special {
      * @throws SpecialException when an input is invalid or the only output is unavailable
      */
     public static MeasuredResult gamma(Measured x) {
-        return Native.propagateMeasured("rm_special_gamma_propagate", x);
+        return Native.propagateMeasured(new String[] {"x"}, "rm_special_gamma_propagate", x);
     }
 
     /**
@@ -1229,7 +1229,7 @@ public final class Special {
      * @throws SpecialException when an input is invalid or the only output is unavailable
      */
     public static MeasuredResult lnGamma(Measured x) {
-        return Native.propagateMeasured("rm_special_ln_gamma_propagate", x);
+        return Native.propagateMeasured(new String[] {"x"}, "rm_special_ln_gamma_propagate", x);
     }
 
     /**
@@ -1241,7 +1241,7 @@ public final class Special {
      * @throws SpecialException when an input is invalid or the only output is unavailable
      */
     public static MeasuredResult digamma(Measured x) {
-        return Native.propagateMeasured("rm_special_digamma_propagate", x);
+        return Native.propagateMeasured(new String[] {"x"}, "rm_special_digamma_propagate", x);
     }
 
     /**
@@ -1253,7 +1253,7 @@ public final class Special {
      * @throws SpecialException when an input is invalid or the only output is unavailable
      */
     public static MeasuredResult trigamma(Measured x) {
-        return Native.propagateMeasured("rm_special_trigamma_propagate", x);
+        return Native.propagateMeasured(new String[] {"x"}, "rm_special_trigamma_propagate", x);
     }
 
     /**
@@ -1265,7 +1265,7 @@ public final class Special {
      * @throws SpecialException when an input is invalid or the only output is unavailable
      */
     public static MeasuredResult erf(Measured x) {
-        return Native.propagateMeasured("rm_special_erf_propagate", x);
+        return Native.propagateMeasured(new String[] {"x"}, "rm_special_erf_propagate", x);
     }
 
     /**
@@ -1277,7 +1277,7 @@ public final class Special {
      * @throws SpecialException when an input is invalid or the only output is unavailable
      */
     public static MeasuredResult erfc(Measured x) {
-        return Native.propagateMeasured("rm_special_erfc_propagate", x);
+        return Native.propagateMeasured(new String[] {"x"}, "rm_special_erfc_propagate", x);
     }
 
     /**
@@ -1289,7 +1289,7 @@ public final class Special {
      * @throws SpecialException when an input is invalid or the only output is unavailable
      */
     public static MeasuredResult erfcx(Measured x) {
-        return Native.propagateMeasured("rm_special_erfcx_propagate", x);
+        return Native.propagateMeasured(new String[] {"x"}, "rm_special_erfcx_propagate", x);
     }
 
     /**
@@ -1301,7 +1301,7 @@ public final class Special {
      * @throws SpecialException when an input is invalid or the only output is unavailable
      */
     public static MeasuredResult dawson(Measured x) {
-        return Native.propagateMeasured("rm_special_dawson_propagate", x);
+        return Native.propagateMeasured(new String[] {"x"}, "rm_special_dawson_propagate", x);
     }
 
     /**
@@ -1313,7 +1313,7 @@ public final class Special {
      * @throws SpecialException when an input is invalid or the only output is unavailable
      */
     public static MeasuredResult erfInv(Measured p) {
-        return Native.propagateMeasured("rm_special_erf_inv_propagate", p);
+        return Native.propagateMeasured(new String[] {"p"}, "rm_special_erf_inv_propagate", p);
     }
 
     /**
@@ -1325,7 +1325,7 @@ public final class Special {
      * @throws SpecialException when an input is invalid or the only output is unavailable
      */
     public static MeasuredResult erfcInv(Measured q) {
-        return Native.propagateMeasured("rm_special_erfc_inv_propagate", q);
+        return Native.propagateMeasured(new String[] {"q"}, "rm_special_erfc_inv_propagate", q);
     }
 
     /**
@@ -1338,7 +1338,7 @@ public final class Special {
      * @throws SpecialException when an input is invalid or the only output is unavailable
      */
     public static MeasuredResult beta(Measured a, Measured b) {
-        return Native.propagateMeasured("rm_special_beta_propagate", a, b);
+        return Native.propagateMeasured(new String[] {"a", "b"}, "rm_special_beta_propagate", a, b);
     }
 
     /**
@@ -1351,7 +1351,7 @@ public final class Special {
      * @throws SpecialException when an input is invalid or the only output is unavailable
      */
     public static MeasuredResult lnBeta(Measured a, Measured b) {
-        return Native.propagateMeasured("rm_special_ln_beta_propagate", a, b);
+        return Native.propagateMeasured(new String[] {"a", "b"}, "rm_special_ln_beta_propagate", a, b);
     }
 
     /**
@@ -1364,7 +1364,7 @@ public final class Special {
      * @throws SpecialException when an input is invalid or the only output is unavailable
      */
     public static MeasuredResult gammaRatio(Measured a, Measured b) {
-        return Native.propagateMeasured("rm_special_gamma_ratio_propagate", a, b);
+        return Native.propagateMeasured(new String[] {"a", "b"}, "rm_special_gamma_ratio_propagate", a, b);
     }
 
     /**
@@ -1377,7 +1377,7 @@ public final class Special {
      * @throws SpecialException when an input is invalid or the only output is unavailable
      */
     public static MeasuredResult pochhammer(Measured x, Measured n) {
-        return Native.propagateMeasured("rm_special_pochhammer_propagate", x, n);
+        return Native.propagateMeasured(new String[] {"x", "n"}, "rm_special_pochhammer_propagate", x, n);
     }
 
     /**
@@ -1390,7 +1390,7 @@ public final class Special {
      * @throws SpecialException when an input is invalid or the only output is unavailable
      */
     public static MeasuredResult gammaP(Measured a, Measured x) {
-        return Native.propagateMeasured("rm_special_gamma_p_propagate", a, x);
+        return Native.propagateMeasured(new String[] {"a", "x"}, "rm_special_gamma_p_propagate", a, x);
     }
 
     /**
@@ -1403,7 +1403,7 @@ public final class Special {
      * @throws SpecialException when an input is invalid or the only output is unavailable
      */
     public static MeasuredResult gammaQ(Measured a, Measured x) {
-        return Native.propagateMeasured("rm_special_gamma_q_propagate", a, x);
+        return Native.propagateMeasured(new String[] {"a", "x"}, "rm_special_gamma_q_propagate", a, x);
     }
 
     /**
@@ -1416,7 +1416,7 @@ public final class Special {
      * @throws SpecialException when an input is invalid or the only output is unavailable
      */
     public static MeasuredResult gammaPInv(Measured a, Measured p) {
-        return Native.propagateMeasured("rm_special_gamma_p_inv_propagate", a, p);
+        return Native.propagateMeasured(new String[] {"a", "p"}, "rm_special_gamma_p_inv_propagate", a, p);
     }
 
     /**
@@ -1429,7 +1429,7 @@ public final class Special {
      * @throws SpecialException when an input is invalid or the only output is unavailable
      */
     public static MeasuredResult gammaQInv(Measured a, Measured q) {
-        return Native.propagateMeasured("rm_special_gamma_q_inv_propagate", a, q);
+        return Native.propagateMeasured(new String[] {"a", "q"}, "rm_special_gamma_q_inv_propagate", a, q);
     }
 
     /**
@@ -1443,7 +1443,7 @@ public final class Special {
      * @throws SpecialException when an input is invalid or the only output is unavailable
      */
     public static MeasuredResult betaInc(Measured a, Measured b, Measured x) {
-        return Native.propagateMeasured("rm_special_beta_inc_propagate", a, b, x);
+        return Native.propagateMeasured(new String[] {"a", "b", "x"}, "rm_special_beta_inc_propagate", a, b, x);
     }
 
     /**
@@ -1457,7 +1457,7 @@ public final class Special {
      * @throws SpecialException when an input is invalid or the only output is unavailable
      */
     public static MeasuredResult betaIncInv(Measured a, Measured b, Measured p) {
-        return Native.propagateMeasured("rm_special_beta_inc_inv_propagate", a, b, p);
+        return Native.propagateMeasured(new String[] {"a", "b", "p"}, "rm_special_beta_inc_inv_propagate", a, b, p);
     }
 
     /**
@@ -1469,7 +1469,7 @@ public final class Special {
      * @throws SpecialException when an input is invalid or the only output is unavailable
      */
     public static MeasuredResult erfi(Measured x) {
-        return Native.measuredCall("rm_special_erfi_u", null, x);
+        return Native.measuredCall(new String[] {"x"}, "rm_special_erfi_u", null, x);
     }
 
     /**
@@ -1481,7 +1481,7 @@ public final class Special {
      * @throws SpecialException when an input is invalid or the only output is unavailable
      */
     public static MeasuredResult lnErfc(Measured x) {
-        return Native.measuredCall("rm_special_ln_erfc_u", null, x);
+        return Native.measuredCall(new String[] {"x"}, "rm_special_ln_erfc_u", null, x);
     }
 
     /**
@@ -1493,7 +1493,7 @@ public final class Special {
      * @throws SpecialException when an input is invalid or the only output is unavailable
      */
     public static MeasuredResult normalCdf(Measured x) {
-        return Native.measuredCall("rm_special_normal_cdf_u", null, x);
+        return Native.measuredCall(new String[] {"x"}, "rm_special_normal_cdf_u", null, x);
     }
 
     /**
@@ -1505,7 +1505,7 @@ public final class Special {
      * @throws SpecialException when an input is invalid or the only output is unavailable
      */
     public static MeasuredResult lnNormalCdf(Measured x) {
-        return Native.measuredCall("rm_special_ln_normal_cdf_u", null, x);
+        return Native.measuredCall(new String[] {"x"}, "rm_special_ln_normal_cdf_u", null, x);
     }
 
     /**
@@ -1517,7 +1517,7 @@ public final class Special {
      * @throws SpecialException when an input is invalid or the only output is unavailable
      */
     public static MeasuredResult normalQuantile(Measured p) {
-        return Native.measuredCall("rm_special_normal_quantile_u", null, p);
+        return Native.measuredCall(new String[] {"p"}, "rm_special_normal_quantile_u", null, p);
     }
 
     /**
@@ -1529,7 +1529,7 @@ public final class Special {
      * @throws SpecialException when an input is invalid or the only output is unavailable
      */
     public static MeasuredResult normalQuantileUpper(Measured q) {
-        return Native.measuredCall("rm_special_normal_quantile_upper_u", null, q);
+        return Native.measuredCall(new String[] {"q"}, "rm_special_normal_quantile_upper_u", null, q);
     }
 
     /**
@@ -1541,7 +1541,7 @@ public final class Special {
      * @throws SpecialException when an input is invalid or the only output is unavailable
      */
     public static MeasuredResult lnNormalQuantile(Measured lnP) {
-        return Native.measuredCall("rm_special_ln_normal_quantile_u", null, lnP);
+        return Native.measuredCall(new String[] {"ln_p"}, "rm_special_ln_normal_quantile_u", null, lnP);
     }
 
     /**
@@ -1554,7 +1554,7 @@ public final class Special {
      * @throws SpecialException when an input is invalid or the only output is unavailable
      */
     public static MeasuredResult binomial(Measured n, Measured k) {
-        return Native.measuredCall("rm_special_binomial_u", null, n, k);
+        return Native.measuredCall(new String[] {"n", "k"}, "rm_special_binomial_u", null, n, k);
     }
 
     /**
@@ -1567,7 +1567,7 @@ public final class Special {
      * @throws SpecialException when an input is invalid or the only output is unavailable
      */
     public static MeasuredResult lnBinomial(Measured n, Measured k) {
-        return Native.measuredCall("rm_special_ln_binomial_u", null, n, k);
+        return Native.measuredCall(new String[] {"n", "k"}, "rm_special_ln_binomial_u", null, n, k);
     }
 
     /**
@@ -1580,7 +1580,7 @@ public final class Special {
      * @throws SpecialException when an input is invalid or the only output is unavailable
      */
     public static MeasuredResult lnPochhammer(Measured x, Measured n) {
-        return Native.measuredCall("rm_special_ln_pochhammer_u", null, x, n);
+        return Native.measuredCall(new String[] {"x", "n"}, "rm_special_ln_pochhammer_u", null, x, n);
     }
 
     /**
@@ -1594,7 +1594,7 @@ public final class Special {
      * @throws SpecialException when an input is invalid or the only output is unavailable
      */
     public static MeasuredResult betaIncC(Measured a, Measured b, Measured x) {
-        return Native.measuredCall("rm_special_beta_inc_c_u", null, a, b, x);
+        return Native.measuredCall(new String[] {"a", "b", "x"}, "rm_special_beta_inc_c_u", null, a, b, x);
     }
 
     /**
@@ -1607,7 +1607,7 @@ public final class Special {
      * @throws SpecialException when an input is invalid or the only output is unavailable
      */
     public static MeasuredResult studentTCdf(Measured df, Measured t) {
-        return Native.measuredCall("rm_special_student_t_cdf_u", null, df, t);
+        return Native.measuredCall(new String[] {"df", "t"}, "rm_special_student_t_cdf_u", null, df, t);
     }
 
     /**
@@ -1621,7 +1621,7 @@ public final class Special {
      * @throws SpecialException when an input is invalid or the only output is unavailable
      */
     public static MeasuredResult fCdf(Measured d1, Measured d2, Measured x) {
-        return Native.measuredCall("rm_special_f_cdf_u", null, d1, d2, x);
+        return Native.measuredCall(new String[] {"d1", "d2", "x"}, "rm_special_f_cdf_u", null, d1, d2, x);
     }
 
     /**
@@ -1635,7 +1635,7 @@ public final class Special {
      * @throws SpecialException when an input is invalid or the only output is unavailable
      */
     public static MeasuredResult fSf(Measured d1, Measured d2, Measured x) {
-        return Native.measuredCall("rm_special_f_sf_u", null, d1, d2, x);
+        return Native.measuredCall(new String[] {"d1", "d2", "x"}, "rm_special_f_sf_u", null, d1, d2, x);
     }
 
     /**
@@ -1649,7 +1649,7 @@ public final class Special {
      * @throws SpecialException when an input is invalid or the only output is unavailable
      */
     public static MeasuredResult binomialCdf(Measured k, Measured n, Measured p) {
-        return Native.measuredCall("rm_special_binomial_cdf_u", null, k, n, p);
+        return Native.measuredCall(new String[] {"k", "n", "p"}, "rm_special_binomial_cdf_u", null, k, n, p);
     }
 
     /**
@@ -1662,7 +1662,7 @@ public final class Special {
      * @throws SpecialException when an input is invalid or the only output is unavailable
      */
     public static MeasuredResult expintEn(long n, Measured x) {
-        return Native.measuredCall("rm_special_expint_en_u", n, x);
+        return Native.measuredCall(new String[] {"n", "x"}, "rm_special_expint_en_u", n, x);
     }
 
     /**
@@ -1674,7 +1674,7 @@ public final class Special {
      * @throws SpecialException when an input is invalid or the only output is unavailable
      */
     public static MeasuredResult expintE1(Measured x) {
-        return Native.measuredCall("rm_special_expint_e1_u", null, x);
+        return Native.measuredCall(new String[] {"x"}, "rm_special_expint_e1_u", null, x);
     }
 
     /**
@@ -1687,7 +1687,7 @@ public final class Special {
      * @throws SpecialException when an input is invalid or the only output is unavailable
      */
     public static MeasuredResult polygamma(long n, Measured x) {
-        return Native.measuredCall("rm_special_polygamma_u", n, x);
+        return Native.measuredCall(new String[] {"n", "x"}, "rm_special_polygamma_u", n, x);
     }
 
     /**
@@ -1700,7 +1700,7 @@ public final class Special {
      * @throws SpecialException when an input is invalid or the only output is unavailable
      */
     public static MeasuredResult hurwitzZeta(Measured s, Measured q) {
-        return Native.measuredCall("rm_special_hurwitz_zeta_u", null, s, q);
+        return Native.measuredCall(new String[] {"s", "q"}, "rm_special_hurwitz_zeta_u", null, s, q);
     }
 
     /**
@@ -1712,7 +1712,7 @@ public final class Special {
      * @throws SpecialException when an input is invalid or the only output is unavailable
      */
     public static MeasuredResult zeta(Measured s) {
-        return Native.measuredCall("rm_special_zeta_u", null, s);
+        return Native.measuredCall(new String[] {"s"}, "rm_special_zeta_u", null, s);
     }
 
     /**
@@ -1724,7 +1724,7 @@ public final class Special {
      * @throws SpecialException when an input is invalid or the only output is unavailable
      */
     public static MeasuredResult zetac(Measured s) {
-        return Native.measuredCall("rm_special_zetac_u", null, s);
+        return Native.measuredCall(new String[] {"s"}, "rm_special_zetac_u", null, s);
     }
 
     /**
@@ -1736,7 +1736,7 @@ public final class Special {
      * @throws SpecialException when an input is invalid or the only output is unavailable
      */
     public static MeasuredResult dilog(Measured x) {
-        return Native.measuredCall("rm_special_dilog_u", null, x);
+        return Native.measuredCall(new String[] {"x"}, "rm_special_dilog_u", null, x);
     }
 
     /**
@@ -1748,7 +1748,7 @@ public final class Special {
      * @throws SpecialException when an input is invalid or the only output is unavailable
      */
     public static MeasuredResult dirichletEta(Measured s) {
-        return Native.measuredCall("rm_special_dirichlet_eta_u", null, s);
+        return Native.measuredCall(new String[] {"s"}, "rm_special_dirichlet_eta_u", null, s);
     }
 
     /**
@@ -1760,7 +1760,7 @@ public final class Special {
      * @throws SpecialException when an input is invalid or the only output is unavailable
      */
     public static MeasuredResult struveH0(Measured x) {
-        return Native.measuredCall("rm_special_struve_h0_u", null, x);
+        return Native.measuredCall(new String[] {"x"}, "rm_special_struve_h0_u", null, x);
     }
 
     /**
@@ -1772,7 +1772,7 @@ public final class Special {
      * @throws SpecialException when an input is invalid or the only output is unavailable
      */
     public static MeasuredResult struveH1(Measured x) {
-        return Native.measuredCall("rm_special_struve_h1_u", null, x);
+        return Native.measuredCall(new String[] {"x"}, "rm_special_struve_h1_u", null, x);
     }
 
     /**
@@ -1784,7 +1784,7 @@ public final class Special {
      * @throws SpecialException when an input is invalid or the only output is unavailable
      */
     public static MeasuredResult struveL0(Measured x) {
-        return Native.measuredCall("rm_special_struve_l0_u", null, x);
+        return Native.measuredCall(new String[] {"x"}, "rm_special_struve_l0_u", null, x);
     }
 
     /**
@@ -1796,6 +1796,6 @@ public final class Special {
      * @throws SpecialException when an input is invalid or the only output is unavailable
      */
     public static MeasuredResult struveL1(Measured x) {
-        return Native.measuredCall("rm_special_struve_l1_u", null, x);
+        return Native.measuredCall(new String[] {"x"}, "rm_special_struve_l1_u", null, x);
     }
 }
