@@ -57,7 +57,7 @@ fn capi(dir: &Path) -> PathBuf {
 fn cobc(src: &str, exe: &Path, lib: &Path) {
     run(
         Command::new("cobc")
-            .arg("-x")
+            .args(["-x", "-fstatic-call"])
             .arg("-I")
             .arg(root().join("cobol/copy"))
             .arg("-o")
