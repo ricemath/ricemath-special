@@ -42,7 +42,8 @@ fn replay<T: Float>(data: &str) {
             ("-", Ok(y)) => {
                 let bound = num(6) * T::EPSILON.to_f64() * num(5);
                 let ok_o = (y.to_f64() - num(3)).abs() <= bound;
-                let ok_x = num(4).is_nan() || (y.to_f64() - num(4)).abs() <= bound.max(1e-8 * num(5));
+                let ok_x =
+                    num(4).is_nan() || (y.to_f64() - num(4)).abs() <= bound.max(1e-8 * num(5));
                 if !(ok_o && ok_x) {
                     bad.push(format!("{line} -> {y} (bound {bound:e})"));
                 }
@@ -52,7 +53,12 @@ fn replay<T: Float>(data: &str) {
         }
     }
     assert!(checked > 100, "{checked}");
-    assert!(bad.is_empty(), "{} bad of {checked}:\n{}", bad.len(), bad.join("\n"));
+    assert!(
+        bad.is_empty(),
+        "{} bad of {checked}:\n{}",
+        bad.len(),
+        bad.join("\n")
+    );
 }
 
 #[test]
@@ -63,17 +69,25 @@ fn oracle_rows() {
 
 #[test]
 fn defining_equation_within_the_condition() {
-    for x in [-0.36, -0.3, -0.1, -1e-3, 1e-8, 0.1, 1.0, 5.0, 100.0, 1e6, 1e100] {
+    for x in [
+        -0.36, -0.3, -0.1, -1e-3, 1e-8, 0.1, 1.0, 5.0, 100.0, 1e6, 1e100,
+    ] {
         let w = lambert_w0(x).unwrap();
         let back = w * w.exp();
         let cond = w.abs() + 2.0;
-        assert!((back - x).abs() <= 8.0 * f64::EPSILON * x.abs() * cond, "x = {x}");
+        assert!(
+            (back - x).abs() <= 8.0 * f64::EPSILON * x.abs() * cond,
+            "x = {x}"
+        );
     }
     for x in [-0.36, -0.3, -0.1, -1e-3, -1e-30] {
         let w = lambert_wm1(x).unwrap();
         assert!(w <= -1.0);
         let cond = w.abs() + 2.0;
-        assert!((w * w.exp() - x).abs() <= 8.0 * f64::EPSILON * x.abs() * cond, "x = {x}");
+        assert!(
+            (w * w.exp() - x).abs() <= 8.0 * f64::EPSILON * x.abs() * cond,
+            "x = {x}"
+        );
     }
 }
 
@@ -137,16 +151,43 @@ fn derivatives_match_difference_quotients() {
 
 #[test]
 fn invalid_input_for_each_limited_argument() {
-    assert!(matches!(lambert_w0(-0.4_f64), Err(Error::InvalidInput { name: "x", .. })));
-    assert!(matches!(lambert_w0(f64::NAN), Err(Error::InvalidInput { name: "x", .. })));
-    assert!(matches!(lambert_wm1(0.5_f64), Err(Error::InvalidInput { name: "x", .. })));
-    assert!(matches!(lambert_wm1(-0.5_f64), Err(Error::InvalidInput { name: "x", .. })));
+    assert!(matches!(
+        lambert_w0(-0.4_f64),
+        Err(Error::InvalidInput { name: "x", .. })
+    ));
+    assert!(matches!(
+        lambert_w0(f64::NAN),
+        Err(Error::InvalidInput { name: "x", .. })
+    ));
+    assert!(matches!(
+        lambert_wm1(0.5_f64),
+        Err(Error::InvalidInput { name: "x", .. })
+    ));
+    assert!(matches!(
+        lambert_wm1(-0.5_f64),
+        Err(Error::InvalidInput { name: "x", .. })
+    ));
     assert!(matches!(lambert_wm1(0.0_f64), Err(Error::NoValue { .. })));
-    assert!(matches!(wright_omega(f64::INFINITY), Err(Error::InvalidInput { name: "x", .. })));
-    assert!(matches!(lambert_w0_branch(-1e-3_f64), Err(Error::InvalidInput { name: "p", .. })));
-    assert!(matches!(lambert_wm1_branch(0.4_f64), Err(Error::InvalidInput { name: "p", .. })));
-    assert!(matches!(lambert_w0_prime_branch(0.0_f64), Err(Error::NoValue { .. })));
-    assert!(matches!(lambert_w0_prime(-0.36787944117144233_f64), Err(Error::InvalidInput { .. })));
+    assert!(matches!(
+        wright_omega(f64::INFINITY),
+        Err(Error::InvalidInput { name: "x", .. })
+    ));
+    assert!(matches!(
+        lambert_w0_branch(-1e-3_f64),
+        Err(Error::InvalidInput { name: "p", .. })
+    ));
+    assert!(matches!(
+        lambert_wm1_branch(0.4_f64),
+        Err(Error::InvalidInput { name: "p", .. })
+    ));
+    assert!(matches!(
+        lambert_w0_prime_branch(0.0_f64),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        lambert_w0_prime(-0.36787944117144233_f64),
+        Err(Error::InvalidInput { .. })
+    ));
 }
 
 #[test]
