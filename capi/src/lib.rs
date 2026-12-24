@@ -572,6 +572,60 @@ mod tests {
         check_one::<f32>(rm_special_struve_l1_f32, struve::struve_l1);
     }
 
+    #[test]
+    fn bessel_and_airy_exports_agree_with_core() {
+        use ricemath_special::{airy, bessel};
+        check_one::<f64>(rm_special_bessel_j0, bessel::bessel_j0);
+        check_one::<f64>(rm_special_bessel_k1e, bessel::bessel_k1e);
+        check_one::<f32>(rm_special_bessel_y1_f32, bessel::bessel_y1);
+        check_one::<f64>(rm_special_airy_ai, airy::airy_ai);
+        check_one::<f64>(rm_special_airy_bie, airy::airy_bie);
+        check_one::<f32>(rm_special_airy_aip_f32, airy::airy_aip);
+        let mut out = 0.0_f64;
+        // SAFETY: out is writable for one value; detail may be null.
+        let status = unsafe { rm_special_bessel_jn(3, 2.5, &raw mut out, core::ptr::null_mut()) };
+        assert_eq!(status, 0);
+        assert_eq!(
+            out.to_bits(),
+            bessel::bessel_jn(3, 2.5_f64).unwrap().to_bits()
+        );
+        // SAFETY: as above; an invalid x is reported.
+        let status =
+            unsafe { rm_special_bessel_jn(3, f64::NAN, &raw mut out, core::ptr::null_mut()) };
+        assert_eq!(status, 1 + 256 * 2);
+        let mut fill = [0.0_f64; 5];
+        // SAFETY: fill holds five values.
+        let status =
+            unsafe { rm_special_bessel_j_fill(1.5, fill.as_mut_ptr(), 5, core::ptr::null_mut()) };
+        assert_eq!(status, 0);
+        let mut want = [0.0_f64; 5];
+        bessel::bessel_j_fill(1.5, &mut want).unwrap();
+        assert_eq!(fill.map(f64::to_bits), want.map(f64::to_bits));
+        // SAFETY: a null buffer is accepted and reported.
+        let status = unsafe {
+            rm_special_bessel_j_fill(1.5, core::ptr::null_mut(), 5, core::ptr::null_mut())
+        };
+        assert_eq!(status, 4 + 256 * 2);
+        let mut quad = [0.0_f64; 4];
+        // SAFETY: quad holds four values.
+        let status = unsafe { rm_special_airy(0.5, quad.as_mut_ptr(), core::ptr::null_mut()) };
+        assert_eq!(status, 0);
+        let (a, b, c, d) = airy::airy(0.5_f64).unwrap();
+        assert_eq!(quad.map(f64::to_bits), [a, b, c, d].map(f64::to_bits));
+        let mut zeros = [0.0_f64; 3];
+        // SAFETY: zeros holds three values.
+        let status =
+            unsafe { rm_special_airy_ai_zeros(zeros.as_mut_ptr(), 3, core::ptr::null_mut()) };
+        assert_eq!(status, 0);
+        let mut want = [0.0_f64; 3];
+        airy::airy_ai_zeros(&mut want).unwrap();
+        assert_eq!(zeros.map(f64::to_bits), want.map(f64::to_bits));
+        // SAFETY: quad holds four values; scaled Airy rejects a negative x.
+        let status =
+            unsafe { rm_special_airy_scaled(-1.0, quad.as_mut_ptr(), core::ptr::null_mut()) };
+        assert_eq!(status, 1 + 256);
+    }
+
     precision_tests!(
         f64_exports,
         f64,
@@ -962,3 +1016,209 @@ f1!("The Struve function `L0`; see the core module for its domain.", rm_special_
 
 #[rustfmt::skip]
 f1!("The Struve function `L1`; see the core module for its domain.", rm_special_struve_l1, rm_special_struve_l1_f32, ricemath_special::struve::struve_l1, x);
+
+// SAFETY contract: out is null or aligned and writable for `len` values of T (len is not read when out is null).
+unsafe fn call_buffer<T: Copy>(
+    out: *mut T,
+    len: u64,
+    inputs: &[&str],
+    out_position: i32,
+    f: impl FnOnce(&mut [T]) -> Result<(), Error>,
+) -> Result<(), Fault> {
+    if out.is_null() {
+        return Err(Fault {
+            code: RM_SPECIAL_NULL_POINTER + 256 * (out_position + 1),
+            field: "out",
+            reason: "the pointer is null",
+        });
+    }
+    let Ok(len) = usize::try_from(len) else {
+        return Err(Fault {
+            code: RM_SPECIAL_INVALID_INPUT + 256 * (out_position + 2),
+            field: "out",
+            reason: "the length does not fit",
+        });
+    };
+    // SAFETY: the caller guarantees `len` writable, aligned values at `out`.
+    let slice = unsafe { core::slice::from_raw_parts_mut(out, len) };
+    #[cfg(feature = "std")]
+    let Ok(result) = std::panic::catch_unwind(core::panic::AssertUnwindSafe(|| f(slice))) else {
+        return Err(Fault {
+            code: RM_SPECIAL_PANIC,
+            field: "",
+            reason: "the library had an internal error",
+        });
+    };
+    #[cfg(not(feature = "std"))]
+    let result = f(slice);
+    result.map_err(|error| fault_of(&error, inputs))
+}
+
+macro_rules! f_int {
+    ($doc:literal, $name:ident, $f32:ident, $core:path, n, x) => {
+        f_int!(@emit $doc, $name, $core, f64);
+        f_int!(@emit $doc, $f32, $core, f32);
+    };
+    (@emit $doc:literal, $name:ident, $core:path, $ty:ty) => {
+        #[doc = $doc]
+        ///
+        /// # Safety
+        /// `out` is null or aligned and writable for one value.
+        /// `detail` is null or aligned and writable for one struct, disjoint from `out`.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(n: i32, x: $ty, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32 {
+            // SAFETY: the caller guarantees the output pointer contract.
+            let result = unsafe { call(out, &["n", "x"], || $core(n, x)) };
+            // SAFETY: the caller guarantees the detail pointer contract.
+            unsafe { finish(result, detail) }
+        }
+    };
+}
+
+macro_rules! f_fill {
+    ($doc:literal, $name:ident, $f32:ident, $core:path, x) => {
+        f_fill!(@emit $doc, $name, $core, f64);
+        f_fill!(@emit $doc, $f32, $core, f32);
+    };
+    (@emit $doc:literal, $name:ident, $core:path, $ty:ty) => {
+        #[doc = $doc]
+        ///
+        /// # Safety
+        /// `out` is null or aligned and writable for `len` values.
+        /// `detail` is null or aligned and writable for one struct, disjoint from `out`.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(x: $ty, out: *mut $ty, len: u64, detail: *mut RmSpecialErrorDetail) -> i32 {
+            // SAFETY: the caller guarantees the output pointer contract.
+            let result = unsafe { call_buffer(out, len, &["x", "out", "len"], 1, |slice| $core(x, slice)) };
+            // SAFETY: the caller guarantees the detail pointer contract.
+            unsafe { finish(result, detail) }
+        }
+    };
+}
+
+macro_rules! f_zeros {
+    ($doc:literal, $name:ident, $f32:ident, $core:path, out) => {
+        f_zeros!(@emit $doc, $name, $core, f64);
+        f_zeros!(@emit $doc, $f32, $core, f32);
+    };
+    (@emit $doc:literal, $name:ident, $core:path, $ty:ty) => {
+        #[doc = $doc]
+        ///
+        /// # Safety
+        /// `out` is null or aligned and writable for `len` values.
+        /// `detail` is null or aligned and writable for one struct, disjoint from `out`.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(out: *mut $ty, len: u64, detail: *mut RmSpecialErrorDetail) -> i32 {
+            // SAFETY: the caller guarantees the output pointer contract.
+            let result = unsafe { call_buffer(out, len, &["out", "len"], 0, |slice| $core(slice)) };
+            // SAFETY: the caller guarantees the detail pointer contract.
+            unsafe { finish(result, detail) }
+        }
+    };
+}
+
+macro_rules! f_quad {
+    ($doc:literal, $name:ident, $f32:ident, $core:path, x) => {
+        f_quad!(@emit $doc, $name, $core, f64);
+        f_quad!(@emit $doc, $f32, $core, f32);
+    };
+    (@emit $doc:literal, $name:ident, $core:path, $ty:ty) => {
+        #[doc = $doc]
+        ///
+        /// # Safety
+        /// `out` is null or aligned and writable for four values.
+        /// `detail` is null or aligned and writable for one struct, disjoint from `out`.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(x: $ty, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32 {
+            // SAFETY: the caller guarantees the output pointer contract.
+            let result = unsafe {
+                call_buffer(out, 4, &["x", "out"], 1, |slice| {
+                    $core(x).map(|(a, b, c, d)| slice.copy_from_slice(&[a, b, c, d]))
+                })
+            };
+            // SAFETY: the caller guarantees the detail pointer contract.
+            unsafe { finish(result, detail) }
+        }
+    };
+}
+
+#[rustfmt::skip]
+f1!("The Bessel function `J0` of order 0 or 1; see the core module for its domain.", rm_special_bessel_j0, rm_special_bessel_j0_f32, ricemath_special::bessel::bessel_j0, x);
+#[rustfmt::skip]
+f1!("The Bessel function `J1` of order 0 or 1; see the core module for its domain.", rm_special_bessel_j1, rm_special_bessel_j1_f32, ricemath_special::bessel::bessel_j1, x);
+#[rustfmt::skip]
+f1!("The Bessel function `Y0` of order 0 or 1; see the core module for its domain.", rm_special_bessel_y0, rm_special_bessel_y0_f32, ricemath_special::bessel::bessel_y0, x);
+#[rustfmt::skip]
+f1!("The Bessel function `Y1` of order 0 or 1; see the core module for its domain.", rm_special_bessel_y1, rm_special_bessel_y1_f32, ricemath_special::bessel::bessel_y1, x);
+#[rustfmt::skip]
+f1!("The Bessel function `I0` of order 0 or 1; see the core module for its domain.", rm_special_bessel_i0, rm_special_bessel_i0_f32, ricemath_special::bessel::bessel_i0, x);
+#[rustfmt::skip]
+f1!("The Bessel function `I1` of order 0 or 1; see the core module for its domain.", rm_special_bessel_i1, rm_special_bessel_i1_f32, ricemath_special::bessel::bessel_i1, x);
+#[rustfmt::skip]
+f1!("The Bessel function `I0E` of order 0 or 1; see the core module for its domain.", rm_special_bessel_i0e, rm_special_bessel_i0e_f32, ricemath_special::bessel::bessel_i0e, x);
+#[rustfmt::skip]
+f1!("The Bessel function `I1E` of order 0 or 1; see the core module for its domain.", rm_special_bessel_i1e, rm_special_bessel_i1e_f32, ricemath_special::bessel::bessel_i1e, x);
+#[rustfmt::skip]
+f1!("The Bessel function `K0` of order 0 or 1; see the core module for its domain.", rm_special_bessel_k0, rm_special_bessel_k0_f32, ricemath_special::bessel::bessel_k0, x);
+#[rustfmt::skip]
+f1!("The Bessel function `K1` of order 0 or 1; see the core module for its domain.", rm_special_bessel_k1, rm_special_bessel_k1_f32, ricemath_special::bessel::bessel_k1, x);
+#[rustfmt::skip]
+f1!("The Bessel function `K0E` of order 0 or 1; see the core module for its domain.", rm_special_bessel_k0e, rm_special_bessel_k0e_f32, ricemath_special::bessel::bessel_k0e, x);
+#[rustfmt::skip]
+f1!("The Bessel function `K1E` of order 0 or 1; see the core module for its domain.", rm_special_bessel_k1e, rm_special_bessel_k1e_f32, ricemath_special::bessel::bessel_k1e, x);
+#[rustfmt::skip]
+f1!("The Airy function `ai`; see the core module for its domain.", rm_special_airy_ai, rm_special_airy_ai_f32, ricemath_special::airy::airy_ai, x);
+#[rustfmt::skip]
+f1!("The Airy function `aip`; see the core module for its domain.", rm_special_airy_aip, rm_special_airy_aip_f32, ricemath_special::airy::airy_aip, x);
+#[rustfmt::skip]
+f1!("The Airy function `bi`; see the core module for its domain.", rm_special_airy_bi, rm_special_airy_bi_f32, ricemath_special::airy::airy_bi, x);
+#[rustfmt::skip]
+f1!("The Airy function `bip`; see the core module for its domain.", rm_special_airy_bip, rm_special_airy_bip_f32, ricemath_special::airy::airy_bip, x);
+#[rustfmt::skip]
+f1!("The Airy function `aie`; see the core module for its domain.", rm_special_airy_aie, rm_special_airy_aie_f32, ricemath_special::airy::airy_aie, x);
+#[rustfmt::skip]
+f1!("The Airy function `aipe`; see the core module for its domain.", rm_special_airy_aipe, rm_special_airy_aipe_f32, ricemath_special::airy::airy_aipe, x);
+#[rustfmt::skip]
+f1!("The Airy function `bie`; see the core module for its domain.", rm_special_airy_bie, rm_special_airy_bie_f32, ricemath_special::airy::airy_bie, x);
+#[rustfmt::skip]
+f1!("The Airy function `bipe`; see the core module for its domain.", rm_special_airy_bipe, rm_special_airy_bipe_f32, ricemath_special::airy::airy_bipe, x);
+#[rustfmt::skip]
+f_int!("The Bessel function `jn` of integer order `n`; see the core module for its domain.", rm_special_bessel_jn, rm_special_bessel_jn_f32, ricemath_special::bessel::bessel_jn, n, x);
+#[rustfmt::skip]
+f_int!("The Bessel function `yn` of integer order `n`; see the core module for its domain.", rm_special_bessel_yn, rm_special_bessel_yn_f32, ricemath_special::bessel::bessel_yn, n, x);
+#[rustfmt::skip]
+f_int!("The Bessel function `in` of integer order `n`; see the core module for its domain.", rm_special_bessel_in, rm_special_bessel_in_f32, ricemath_special::bessel::bessel_in, n, x);
+#[rustfmt::skip]
+f_int!("The Bessel function `ine` of integer order `n`; see the core module for its domain.", rm_special_bessel_ine, rm_special_bessel_ine_f32, ricemath_special::bessel::bessel_ine, n, x);
+#[rustfmt::skip]
+f_int!("The Bessel function `kn` of integer order `n`; see the core module for its domain.", rm_special_bessel_kn, rm_special_bessel_kn_f32, ricemath_special::bessel::bessel_kn, n, x);
+#[rustfmt::skip]
+f_int!("The Bessel function `kne` of integer order `n`; see the core module for its domain.", rm_special_bessel_kne, rm_special_bessel_kne_f32, ricemath_special::bessel::bessel_kne, n, x);
+#[rustfmt::skip]
+f_order!("The spherical Bessel function `j`; see the core module for its domain.", rm_special_spherical_bessel_j, rm_special_spherical_bessel_j_f32, ricemath_special::bessel::spherical_bessel_j, n, x);
+#[rustfmt::skip]
+f_order!("The spherical Bessel function `y`; see the core module for its domain.", rm_special_spherical_bessel_y, rm_special_spherical_bessel_y_f32, ricemath_special::bessel::spherical_bessel_y, n, x);
+#[rustfmt::skip]
+f_fill!("Fills `out[0..len]` with the orders 0 to len-1 of the Bessel family `j`; see the core module.", rm_special_bessel_j_fill, rm_special_bessel_j_fill_f32, ricemath_special::bessel::bessel_j_fill, x);
+#[rustfmt::skip]
+f_fill!("Fills `out[0..len]` with the orders 0 to len-1 of the Bessel family `y`; see the core module.", rm_special_bessel_y_fill, rm_special_bessel_y_fill_f32, ricemath_special::bessel::bessel_y_fill, x);
+#[rustfmt::skip]
+f_fill!("Fills `out[0..len]` with the orders 0 to len-1 of the Bessel family `i`; see the core module.", rm_special_bessel_i_fill, rm_special_bessel_i_fill_f32, ricemath_special::bessel::bessel_i_fill, x);
+#[rustfmt::skip]
+f_fill!("Fills `out[0..len]` with the orders 0 to len-1 of the Bessel family `ie`; see the core module.", rm_special_bessel_ie_fill, rm_special_bessel_ie_fill_f32, ricemath_special::bessel::bessel_ie_fill, x);
+#[rustfmt::skip]
+f_fill!("Fills `out[0..len]` with the orders 0 to len-1 of the Bessel family `k`; see the core module.", rm_special_bessel_k_fill, rm_special_bessel_k_fill_f32, ricemath_special::bessel::bessel_k_fill, x);
+#[rustfmt::skip]
+f_fill!("Fills `out[0..len]` with the orders 0 to len-1 of the Bessel family `ke`; see the core module.", rm_special_bessel_ke_fill, rm_special_bessel_ke_fill_f32, ricemath_special::bessel::bessel_ke_fill, x);
+#[rustfmt::skip]
+f_quad!("The Airy values `Ai, Ai', Bi, Bi'` (`airy`) written to four values at `out`; see the core module.", rm_special_airy, rm_special_airy_f32, ricemath_special::airy::airy, x);
+#[rustfmt::skip]
+f_quad!("The Airy values `Ai, Ai', Bi, Bi'` (`airy_scaled`) written to four values at `out`; see the core module.", rm_special_airy_scaled, rm_special_airy_scaled_f32, ricemath_special::airy::airy_scaled, x);
+#[rustfmt::skip]
+f_zeros!("Fills `out[0..len]` with the zeros `ai_zeros` nearest to 0 first; see the core module.", rm_special_airy_ai_zeros, rm_special_airy_ai_zeros_f32, ricemath_special::airy::airy_ai_zeros, out);
+#[rustfmt::skip]
+f_zeros!("Fills `out[0..len]` with the zeros `aip_zeros` nearest to 0 first; see the core module.", rm_special_airy_aip_zeros, rm_special_airy_aip_zeros_f32, ricemath_special::airy::airy_aip_zeros, out);
+#[rustfmt::skip]
+f_zeros!("Fills `out[0..len]` with the zeros `bi_zeros` nearest to 0 first; see the core module.", rm_special_airy_bi_zeros, rm_special_airy_bi_zeros_f32, ricemath_special::airy::airy_bi_zeros, out);
+#[rustfmt::skip]
+f_zeros!("Fills `out[0..len]` with the zeros `bip_zeros` nearest to 0 first; see the core module.", rm_special_airy_bip_zeros, rm_special_airy_bip_zeros_f32, ricemath_special::airy::airy_bip_zeros, out);

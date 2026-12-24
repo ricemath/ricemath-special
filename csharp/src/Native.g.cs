@@ -293,6 +293,246 @@ internal static partial class Native
     [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_struve_l1_f32")]
     internal static partial int StruveL1F32(float x, out float result, ref ErrorDetail detail);
 
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_j0")]
+    internal static partial int BesselJ0(double x, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_j0_f32")]
+    internal static partial int BesselJ0F32(float x, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_j1")]
+    internal static partial int BesselJ1(double x, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_j1_f32")]
+    internal static partial int BesselJ1F32(float x, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_y0")]
+    internal static partial int BesselY0(double x, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_y0_f32")]
+    internal static partial int BesselY0F32(float x, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_y1")]
+    internal static partial int BesselY1(double x, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_y1_f32")]
+    internal static partial int BesselY1F32(float x, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_i0")]
+    internal static partial int BesselI0(double x, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_i0_f32")]
+    internal static partial int BesselI0F32(float x, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_i1")]
+    internal static partial int BesselI1(double x, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_i1_f32")]
+    internal static partial int BesselI1F32(float x, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_i0e")]
+    internal static partial int BesselI0e(double x, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_i0e_f32")]
+    internal static partial int BesselI0eF32(float x, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_i1e")]
+    internal static partial int BesselI1e(double x, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_i1e_f32")]
+    internal static partial int BesselI1eF32(float x, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_k0")]
+    internal static partial int BesselK0(double x, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_k0_f32")]
+    internal static partial int BesselK0F32(float x, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_k1")]
+    internal static partial int BesselK1(double x, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_k1_f32")]
+    internal static partial int BesselK1F32(float x, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_k0e")]
+    internal static partial int BesselK0e(double x, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_k0e_f32")]
+    internal static partial int BesselK0eF32(float x, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_k1e")]
+    internal static partial int BesselK1e(double x, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_k1e_f32")]
+    internal static partial int BesselK1eF32(float x, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_airy_ai")]
+    internal static partial int AiryAi(double x, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_airy_ai_f32")]
+    internal static partial int AiryAiF32(float x, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_airy_aip")]
+    internal static partial int AiryAip(double x, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_airy_aip_f32")]
+    internal static partial int AiryAipF32(float x, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_airy_bi")]
+    internal static partial int AiryBi(double x, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_airy_bi_f32")]
+    internal static partial int AiryBiF32(float x, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_airy_bip")]
+    internal static partial int AiryBip(double x, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_airy_bip_f32")]
+    internal static partial int AiryBipF32(float x, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_airy_aie")]
+    internal static partial int AiryAie(double x, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_airy_aie_f32")]
+    internal static partial int AiryAieF32(float x, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_airy_aipe")]
+    internal static partial int AiryAipe(double x, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_airy_aipe_f32")]
+    internal static partial int AiryAipeF32(float x, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_airy_bie")]
+    internal static partial int AiryBie(double x, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_airy_bie_f32")]
+    internal static partial int AiryBieF32(float x, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_airy_bipe")]
+    internal static partial int AiryBipe(double x, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_airy_bipe_f32")]
+    internal static partial int AiryBipeF32(float x, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_jn")]
+    internal static partial int BesselJn(double n, double x, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_jn_f32")]
+    internal static partial int BesselJnF32(float n, float x, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_yn")]
+    internal static partial int BesselYn(double n, double x, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_yn_f32")]
+    internal static partial int BesselYnF32(float n, float x, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_in")]
+    internal static partial int BesselIn(double n, double x, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_in_f32")]
+    internal static partial int BesselInF32(float n, float x, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_ine")]
+    internal static partial int BesselIne(double n, double x, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_ine_f32")]
+    internal static partial int BesselIneF32(float n, float x, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_kn")]
+    internal static partial int BesselKn(double n, double x, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_kn_f32")]
+    internal static partial int BesselKnF32(float n, float x, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_kne")]
+    internal static partial int BesselKne(double n, double x, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_kne_f32")]
+    internal static partial int BesselKneF32(float n, float x, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_spherical_bessel_j")]
+    internal static partial int SphericalBesselJ(uint n, double x, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_spherical_bessel_j_f32")]
+    internal static partial int SphericalBesselJF32(uint n, float x, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_spherical_bessel_y")]
+    internal static partial int SphericalBesselY(uint n, double x, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_spherical_bessel_y_f32")]
+    internal static partial int SphericalBesselYF32(uint n, float x, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_j_fill")]
+    internal static partial int BesselJFill(double x, double len, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_j_fill_f32")]
+    internal static partial int BesselJFillF32(float x, float len, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_y_fill")]
+    internal static partial int BesselYFill(double x, double len, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_y_fill_f32")]
+    internal static partial int BesselYFillF32(float x, float len, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_i_fill")]
+    internal static partial int BesselIFill(double x, double len, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_i_fill_f32")]
+    internal static partial int BesselIFillF32(float x, float len, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_ie_fill")]
+    internal static partial int BesselIeFill(double x, double len, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_ie_fill_f32")]
+    internal static partial int BesselIeFillF32(float x, float len, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_k_fill")]
+    internal static partial int BesselKFill(double x, double len, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_k_fill_f32")]
+    internal static partial int BesselKFillF32(float x, float len, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_ke_fill")]
+    internal static partial int BesselKeFill(double x, double len, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_ke_fill_f32")]
+    internal static partial int BesselKeFillF32(float x, float len, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_airy")]
+    internal static partial int Airy(double x, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_airy_f32")]
+    internal static partial int AiryF32(float x, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_airy_scaled")]
+    internal static partial int AiryScaled(double x, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_airy_scaled_f32")]
+    internal static partial int AiryScaledF32(float x, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_airy_ai_zeros")]
+    internal static partial int AiryAiZeros(double len, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_airy_ai_zeros_f32")]
+    internal static partial int AiryAiZerosF32(float len, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_airy_aip_zeros")]
+    internal static partial int AiryAipZeros(double len, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_airy_aip_zeros_f32")]
+    internal static partial int AiryAipZerosF32(float len, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_airy_bi_zeros")]
+    internal static partial int AiryBiZeros(double len, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_airy_bi_zeros_f32")]
+    internal static partial int AiryBiZerosF32(float len, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_airy_bip_zeros")]
+    internal static partial int AiryBipZeros(double len, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_airy_bip_zeros_f32")]
+    internal static partial int AiryBipZerosF32(float len, out float result, ref ErrorDetail detail);
+
     [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_error_kind")]
     internal static partial int ErrorKind(int code);
 
