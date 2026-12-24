@@ -63,9 +63,11 @@ C_PROPAGATE = r"""
 typedef int32_t (*prop64_fn)(const rm_measured *, const double *, rm_measured_out *, double *, detail_t *);
 typedef int32_t (*prop32_fn)(const rm_measured_f32 *, const float *, rm_measured_out_f32 *, float *,
                              detail_t *);
-struct pentry { const char *name; prop64_fn f64; prop32_fn f32; };
+/* Leading plain arguments before the measured inputs: none, one uint32_t order, or two reals. */
+enum lead { L0, LU1, LD2 };
+struct pentry { const char *name; enum lead lead; any_fn f64; any_fn f32; };
 
-#define P(n) { #n, rm_special_##n##_propagate, rm_special_##n##_propagate_f32 }
+#define P(n, l) { #n, l, (any_fn)rm_special_##n##_propagate, (any_fn)rm_special_##n##_propagate_f32 }
 static const struct pentry PTABLE[] = {
 @ROWS@};
 
@@ -84,45 +86,67 @@ static SEXP rmr_propagate(SEXP name, SEXP single, SEXP nominal, SEXP sd, SEXP co
         Rf_error("unknown function");
     }
     int n = Rf_length(nominal);
+    int lead = e->lead == L0 ? 0 : e->lead == LU1 ? 1 : 2;
+    int tail = n - lead;
     int has_corr = corr != R_NilValue;
-    if (TYPEOF(nominal) != REALSXP || TYPEOF(sd) != REALSXP || Rf_length(sd) != n || n < 1 || n > 3 ||
-        (has_corr && (TYPEOF(corr) != REALSXP || Rf_length(corr) != n * n))) {
+    if (TYPEOF(nominal) != REALSXP || TYPEOF(sd) != REALSXP || Rf_length(sd) != n || tail < 1 || tail > 3 ||
+        (has_corr && (TYPEOF(corr) != REALSXP || Rf_length(corr) != tail * tail))) {
         Rf_error("wrong arguments");
     }
     detail_t d;
     memset(&d, 0, sizeof d);
     double value = 0, std_dev = 0, grad[3] = { 0, 0, 0 };
     int32_t note = 0, code;
+    const double *v = REAL(nominal);
     if (Rf_asLogical(single)) {
         rm_measured_f32 in[3];
         float c[9], g[3] = { 0, 0, 0 };
         rm_measured_out_f32 out = { 0, 0, 0 };
-        for (int i = 0; i < n; i++) {
-            in[i].value = (float)REAL(nominal)[i];
-            in[i].std_dev = (float)REAL(sd)[i];
+        for (int i = 0; i < tail; i++) {
+            in[i].value = (float)v[lead + i];
+            in[i].std_dev = (float)REAL(sd)[lead + i];
         }
-        for (int i = 0; has_corr && i < n * n; i++) {
+        for (int i = 0; has_corr && i < tail * tail; i++) {
             c[i] = (float)REAL(corr)[i];
         }
-        code = e->f32(in, has_corr ? c : NULL, &out, g, &d);
+        const float *cp = has_corr ? c : NULL;
+        if (e->lead == L0) {
+            code = ((prop32_fn)e->f32)(in, cp, &out, g, &d);
+        } else if (e->lead == LU1) {
+            code = ((int32_t (*)(uint32_t, const rm_measured_f32 *, const float *, rm_measured_out_f32 *,
+                                 float *, detail_t *))e->f32)((uint32_t)v[0], in, cp, &out, g, &d);
+        } else {
+            code = ((int32_t (*)(float, float, const rm_measured_f32 *, const float *,
+                                 rm_measured_out_f32 *, float *, detail_t *))e->f32)((float)v[0], (float)v[1],
+                                                                                    in, cp, &out, g, &d);
+        }
         value = out.value;
         std_dev = out.std_dev;
         note = out.note;
-        for (int i = 0; i < n; i++) {
+        for (int i = 0; i < tail; i++) {
             grad[i] = g[i];
         }
     } else {
         rm_measured in[3];
         double c[9];
         rm_measured_out out = { 0, 0, 0 };
-        for (int i = 0; i < n; i++) {
-            in[i].value = REAL(nominal)[i];
-            in[i].std_dev = REAL(sd)[i];
+        for (int i = 0; i < tail; i++) {
+            in[i].value = v[lead + i];
+            in[i].std_dev = REAL(sd)[lead + i];
         }
-        for (int i = 0; has_corr && i < n * n; i++) {
+        for (int i = 0; has_corr && i < tail * tail; i++) {
             c[i] = REAL(corr)[i];
         }
-        code = e->f64(in, has_corr ? c : NULL, &out, grad, &d);
+        const double *cp = has_corr ? c : NULL;
+        if (e->lead == L0) {
+            code = ((prop64_fn)e->f64)(in, cp, &out, grad, &d);
+        } else if (e->lead == LU1) {
+            code = ((int32_t (*)(uint32_t, const rm_measured *, const double *, rm_measured_out *,
+                                 double *, detail_t *))e->f64)((uint32_t)v[0], in, cp, &out, grad, &d);
+        } else {
+            code = ((int32_t (*)(double, double, const rm_measured *, const double *, rm_measured_out *,
+                                 double *, detail_t *))e->f64)(v[0], v[1], in, cp, &out, grad, &d);
+        }
         value = out.value;
         std_dev = out.std_dev;
         note = out.note;
@@ -136,8 +160,8 @@ static SEXP rmr_propagate(SEXP name, SEXP single, SEXP nominal, SEXP sd, SEXP co
     SET_VECTOR_ELT(result, 1, Rf_ScalarReal(value));
     SET_VECTOR_ELT(result, 2, Rf_ScalarReal(std_dev));
     SET_VECTOR_ELT(result, 3, Rf_ScalarInteger(note));
-    SEXP gradient = PROTECT(Rf_allocVector(REALSXP, n));
-    for (int i = 0; i < n; i++) {
+    SEXP gradient = PROTECT(Rf_allocVector(REALSXP, tail));
+    for (int i = 0; i < tail; i++) {
         REAL(gradient)[i] = grad[i];
     }
     SET_VECTOR_ELT(result, 4, gradient);
@@ -227,6 +251,9 @@ R_BODY = """
 # The names with a _propagate export in the C library.
 .propagated <- c(@PROPAGATED@)
 
+# The count of leading plain arguments (a count or an order) before the measured inputs.
+.lead <- c(@LEADS@)
+
 # The order of polygamma and expint_en is an unsigned 32-bit integer in the C library.
 .check_order <- function(name, n) {
   if (name %in% c("polygamma", "expint_en")) {
@@ -306,20 +333,29 @@ R_BODY = """
     .fail("type_error", paste0(name, ": uncertain inputs are not supported by this function"),
           NA_integer_, "", "no uncertain form")
   }
-  parts <- lapply(seq_along(args), function(i) .split(name, args[[i]], labels[[i]], env))
+  lead <- if (name %in% names(.lead)) .lead[[name]] else 0L
+  parts <- lapply(seq_along(args), function(i) {
+    if (i <= lead && !.plain(args[[i]])) {
+      .fail("invalid_input", paste0(labels[[i]], " must be a plain whole number"), NA_integer_,
+            labels[[i]], "a count or an order has no uncertainty")
+    }
+    .split(name, args[[i]], labels[[i]], env)
+  })
+  tail <- seq_along(args)[seq_along(args) > lead]
   nominals <- vapply(parts, function(p) p$nominal, numeric(1L))
   sds <- vapply(parts, function(p) p$std_dev, numeric(1L))
   .check_order(name, nominals[[1L]])
-  corr <- .correlation(args, parts, env)
+  corr <- .correlation(args[tail], parts[tail], env)
   out <- .Call(rmr_propagate, name, single, nominals, sds, corr)
-  if (out$code != 0L) .raise(name, single, out, labels)
+  tail_labels <- labels[tail]
+  if (out$code != 0L) .raise(name, single, out, tail_labels)
   kind <- bitwAnd(out$note, 255L)
   if (kind == 2L) {
     .fail("unavailable", paste0(name, ": unavailable (output)"), out$code, "output", "no usable value")
   }
   if (kind == 1L) {
     position <- bitwShiftR(out$note, 8L)
-    label <- if (position >= 1L && position <= length(labels)) labels[[position]] else "input"
+    label <- if (position >= 1L && position <= length(tail_labels)) tail_labels[[position]] else "input"
     warning(structure(
       class = c("ricemath_near_limit", "ricemath_warning", "warning", "condition"),
       list(message = paste0(name, ": input ", label, " is near a limit or a formula seam"),
@@ -327,9 +363,9 @@ R_BODY = """
     ))
   }
   result <- out$value
-  for (i in seq_along(args)) {
+  for (i in tail) {
     if (parts[[i]]$measured) {
-      result <- result + out$gradient[[i]] * (args[[i]] - nominals[[i]])
+      result <- result + out$gradient[[i - lead]] * (args[[i]] - nominals[[i]])
     }
   }
   result
@@ -378,11 +414,11 @@ def read_functions() -> list[tuple[str, list[str], list[str]]]:
     return found
 
 
-def read_propagated() -> list[str]:
-    """Return the names that have a _propagate export in the uncertain header."""
+def read_propagated() -> list[tuple[str, int]]:
+    """Return each name that has a _propagate export, and its count of leading plain arguments."""
     text = UNCERTAIN.read_text(encoding="utf-8")
-    names = re.findall(r"^int32_t rm_special_(\w+)_propagate\(", text, re.MULTILINE)
-    return sorted(set(names), key=names.index)
+    found = re.findall(r"^int32_t rm_special_(\w+)_propagate\(([^)]*?)const rm_measured \*in", text, re.MULTILINE)
+    return [(name, len([p for p in lead.split(",") if p.strip()])) for name, lead in found]
 
 
 def shape(types: list[str]) -> str:
@@ -404,7 +440,8 @@ def main() -> None:
         for s, t in (("f64", "double"), ("f32", "float"))
     )
     propagated = read_propagated()
-    rows = "".join(f"    P({n}),\n" for n in propagated)
+    kinds = ("L0", "LU1", "LD2")
+    rows = "".join(f"    P({n}, {kinds[lead]}),\n" for n, lead in propagated)
     write(
         "src/ricemath.c",
         C_HEAD + table + "};\n\n" + invoke + C_PROPAGATE.replace("@ROWS@", rows) + C_TAIL,
@@ -414,8 +451,9 @@ def main() -> None:
         f"  {n} = c({', '.join(repr(x).replace(chr(39), chr(34)) for x in a)})"
         for n, _, a in functions
     )
-    listed = ", ".join(f'"{n}"' for n in propagated)
-    code = R_HEAD + names + R_BODY.replace("@PROPAGATED@", listed)
+    listed = ", ".join(f'"{n}"' for n, _ in propagated)
+    leads = ", ".join(f"{n} = {lead}L" for n, lead in propagated if lead)
+    code = R_HEAD + names + R_BODY.replace("@PROPAGATED@", listed).replace("@LEADS@", leads)
     for n, _, a in functions:
         args = ", ".join(a)
         for suffix, single in (("", "FALSE"), ("_f32", "TRUE")):

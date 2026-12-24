@@ -63,6 +63,9 @@
 # The names with a _propagate export in the C library.
 .propagated <- c("gamma", "ln_gamma", "digamma", "trigamma", "erf", "erfc", "erfcx", "dawson", "erf_inv", "erfc_inv", "beta", "ln_beta", "gamma_ratio", "pochhammer", "gamma_p", "gamma_q", "gamma_p_inv", "gamma_q_inv", "beta_inc", "beta_inc_inv", "erfi", "ln_erfc", "normal_cdf", "ln_normal_cdf", "normal_quantile", "normal_quantile_upper", "ln_normal_quantile", "binomial", "ln_binomial", "ln_pochhammer", "beta_inc_c", "student_t_cdf", "f_cdf", "f_sf", "expint_e1", "hurwitz_zeta", "zeta", "zetac", "dilog", "dirichlet_eta", "struve_h0", "struve_h1", "struve_l0", "struve_l1", "binomial_cdf", "expint_en", "polygamma")
 
+# The count of leading plain arguments (a count or an order) before the measured inputs.
+.lead <- c(binomial_cdf = 2L, expint_en = 1L, polygamma = 1L)
+
 # The order of polygamma and expint_en is an unsigned 32-bit integer in the C library.
 .check_order <- function(name, n) {
   if (name %in% c("polygamma", "expint_en")) {
@@ -142,20 +145,29 @@
     .fail("type_error", paste0(name, ": uncertain inputs are not supported by this function"),
           NA_integer_, "", "no uncertain form")
   }
-  parts <- lapply(seq_along(args), function(i) .split(name, args[[i]], labels[[i]], env))
+  lead <- if (name %in% names(.lead)) .lead[[name]] else 0L
+  parts <- lapply(seq_along(args), function(i) {
+    if (i <= lead && !.plain(args[[i]])) {
+      .fail("invalid_input", paste0(labels[[i]], " must be a plain whole number"), NA_integer_,
+            labels[[i]], "a count or an order has no uncertainty")
+    }
+    .split(name, args[[i]], labels[[i]], env)
+  })
+  tail <- seq_along(args)[seq_along(args) > lead]
   nominals <- vapply(parts, function(p) p$nominal, numeric(1L))
   sds <- vapply(parts, function(p) p$std_dev, numeric(1L))
   .check_order(name, nominals[[1L]])
-  corr <- .correlation(args, parts, env)
+  corr <- .correlation(args[tail], parts[tail], env)
   out <- .Call(rmr_propagate, name, single, nominals, sds, corr)
-  if (out$code != 0L) .raise(name, single, out, labels)
+  tail_labels <- labels[tail]
+  if (out$code != 0L) .raise(name, single, out, tail_labels)
   kind <- bitwAnd(out$note, 255L)
   if (kind == 2L) {
     .fail("unavailable", paste0(name, ": unavailable (output)"), out$code, "output", "no usable value")
   }
   if (kind == 1L) {
     position <- bitwShiftR(out$note, 8L)
-    label <- if (position >= 1L && position <= length(labels)) labels[[position]] else "input"
+    label <- if (position >= 1L && position <= length(tail_labels)) tail_labels[[position]] else "input"
     warning(structure(
       class = c("ricemath_near_limit", "ricemath_warning", "warning", "condition"),
       list(message = paste0(name, ": input ", label, " is near a limit or a formula seam"),
@@ -163,9 +175,9 @@
     ))
   }
   result <- out$value
-  for (i in seq_along(args)) {
+  for (i in tail) {
     if (parts[[i]]$measured) {
-      result <- result + out$gradient[[i]] * (args[[i]] - nominals[[i]])
+      result <- result + out$gradient[[i - lead]] * (args[[i]] - nominals[[i]])
     }
   }
   result
