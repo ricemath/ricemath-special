@@ -493,6 +493,464 @@ Chances for the beta distribution, and their inverse.
 
 **How it fits:** It is the inverse of [beta_inc](#beta_inc). There is no upper-tail inverse in this library. For a known upper tail `q`, swap the shapes: `1 - beta_inc_inv(b, a, q)` keeps a small `q` accurate.
 
+## Bessel functions
+These functions solve the equations of round shapes: drums, pipes, wires, spheres. `J` and `Y` oscillate; `I` and `K` grow and fall. The order `n` is a whole number (real order is not in the library yet). Each function has a form for order 0 and a form for order 1 with the names `bessel_j0`, `bessel_j1` and so on; they give the same results as the call with `n = 0` or `n = 1`.
+### bessel_jn
+
+**In plain words:** Gives the Bessel function of the first kind J of integer order `n`. Use it for waves in a round drum, a round pipe or a round antenna.
+
+**Inputs:**
+- `n`: the order, a whole number with `-100000 <= n <= 100000`.
+- `x`: a real number, no unit, finite.
+
+**Result:** The value of J. It is even or odd by the order: `J(n, -x) = (-1)^n J(n, x)`. `J(0, 0) = 1`; for other orders it is 0 at 0.
+
+**It fails when:** `x` is not finite or `|n|` is above 100000 (invalid input).
+
+**Method:** A power series for `|x| <= 25`, the Hankel asymptotic series for large `x`, and a recurrence in the stable direction for large orders.
+
+**More detail:** Near a zero of J only the absolute error is small (about 1e-15 times the size of the wave); elsewhere the relative error is small. For example `bessel_jn(2, 1.0_f64)` is 0.11490348493190046.
+
+**How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
+
+### bessel_j0
+
+**In plain words:** Gives the Bessel function of the first kind J of integer order `n`. Use it for waves in a round drum, a round pipe or a round antenna. This is the fixed order 0 form of [bessel_jn](#bessel_jn) (no `n` argument).
+
+**Inputs:**
+- `x`: a real number, no unit. See [bessel_jn](#bessel_jn) for the limits.
+
+**Result:** The value of J. It is even or odd by the order: `J(n, -x) = (-1)^n J(n, x)`. `J(0, 0) = 1`; for other orders it is 0 at 0.
+
+**It fails when:** `x` is not finite or `|n|` is above 100000 (invalid input).
+
+**Method:** A power series for `|x| <= 25`, the Hankel asymptotic series for large `x`, and a recurrence in the stable direction for large orders.
+
+**More detail:** Near a zero of J only the absolute error is small (about 1e-15 times the size of the wave); elsewhere the relative error is small. For example `bessel_j0(1.0_f64)` is 0.7651976865579666.
+
+**How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
+
+### bessel_j1
+
+**In plain words:** Gives the Bessel function of the first kind J of integer order `n`. Use it for waves in a round drum, a round pipe or a round antenna. This is the fixed order 1 form of [bessel_jn](#bessel_jn) (no `n` argument).
+
+**Inputs:**
+- `x`: a real number, no unit. See [bessel_jn](#bessel_jn) for the limits.
+
+**Result:** The value of J. It is even or odd by the order: `J(n, -x) = (-1)^n J(n, x)`. `J(0, 0) = 1`; for other orders it is 0 at 0.
+
+**It fails when:** `x` is not finite or `|n|` is above 100000 (invalid input).
+
+**Method:** A power series for `|x| <= 25`, the Hankel asymptotic series for large `x`, and a recurrence in the stable direction for large orders.
+
+**More detail:** Near a zero of J only the absolute error is small (about 1e-15 times the size of the wave); elsewhere the relative error is small. For example `bessel_j1(1.0_f64)` is 0.4400505857449335.
+
+**How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
+
+### bessel_yn
+
+**In plain words:** Gives the Bessel function of the second kind Y of integer order `n`. It is the second solution of the Bessel equation, and it grows at 0.
+
+**Inputs:**
+- `n`: the order, a whole number.
+- `x`: a real number, no unit, greater than 0.
+
+**Result:** The value of Y.
+
+**It fails when:** `x` is negative or not finite, or `|n|` is above 100000 (invalid input). `x` is 0, or the result is too large for the type (no value).
+
+**Method:** The logarithmic series for `x <= 25`, the Hankel series for large `x`, and the forward recurrence for the order.
+
+**More detail:** Near a zero of Y only the absolute error is small. For example `bessel_yn(2, 1.0_f64)` is -1.650682606816254.
+
+**How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
+
+### bessel_y0
+
+**In plain words:** Gives the Bessel function of the second kind Y of integer order `n`. It is the second solution of the Bessel equation, and it grows at 0. This is the fixed order 0 form of [bessel_yn](#bessel_yn) (no `n` argument).
+
+**Inputs:**
+- `x`: a real number, no unit. See [bessel_yn](#bessel_yn) for the limits.
+
+**Result:** The value of Y.
+
+**It fails when:** `x` is negative or not finite, or `|n|` is above 100000 (invalid input). `x` is 0, or the result is too large for the type (no value).
+
+**Method:** The logarithmic series for `x <= 25`, the Hankel series for large `x`, and the forward recurrence for the order.
+
+**More detail:** Near a zero of Y only the absolute error is small. For example `bessel_y0(1.0_f64)` is 0.08825696421567696.
+
+**How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
+
+### bessel_y1
+
+**In plain words:** Gives the Bessel function of the second kind Y of integer order `n`. It is the second solution of the Bessel equation, and it grows at 0. This is the fixed order 1 form of [bessel_yn](#bessel_yn) (no `n` argument).
+
+**Inputs:**
+- `x`: a real number, no unit. See [bessel_yn](#bessel_yn) for the limits.
+
+**Result:** The value of Y.
+
+**It fails when:** `x` is negative or not finite, or `|n|` is above 100000 (invalid input). `x` is 0, or the result is too large for the type (no value).
+
+**Method:** The logarithmic series for `x <= 25`, the Hankel series for large `x`, and the forward recurrence for the order.
+
+**More detail:** Near a zero of Y only the absolute error is small. For example `bessel_y1(1.0_f64)` is -0.7812128213002887.
+
+**How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
+
+### bessel_in
+
+**In plain words:** Gives the modified Bessel function I of integer order `n`. Use it for heat flow and diffusion in a cylinder.
+
+**Inputs:**
+- `n`: the order, a whole number.
+- `x`: a real number, no unit, finite.
+
+**Result:** The value of I. `I(n, -x) = (-1)^n I(n, x)` and `I(-n, x) = I(n, x)`.
+
+**It fails when:** `x` is not finite or `|n|` is above 100000 (invalid input). The result is larger than the biggest number of the type, for `x` above about 713 (no value). Use the scaled form there.
+
+**Method:** A power series for `|x| <= 25`, the asymptotic series for large `x`, and the backward recurrence for large orders.
+
+**More detail:** The relative error is small everywhere (all terms have the same sign). For example `bessel_in(2, 1.0_f64)` is 0.1357476697670383.
+
+**How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
+
+### bessel_i0
+
+**In plain words:** Gives the modified Bessel function I of integer order `n`. Use it for heat flow and diffusion in a cylinder. This is the fixed order 0 form of [bessel_in](#bessel_in) (no `n` argument).
+
+**Inputs:**
+- `x`: a real number, no unit. See [bessel_in](#bessel_in) for the limits.
+
+**Result:** The value of I. `I(n, -x) = (-1)^n I(n, x)` and `I(-n, x) = I(n, x)`.
+
+**It fails when:** `x` is not finite or `|n|` is above 100000 (invalid input). The result is larger than the biggest number of the type, for `x` above about 713 (no value). Use the scaled form there.
+
+**Method:** A power series for `|x| <= 25`, the asymptotic series for large `x`, and the backward recurrence for large orders.
+
+**More detail:** The relative error is small everywhere (all terms have the same sign). For example `bessel_i0(1.0_f64)` is 1.2660658777520084.
+
+**How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
+
+### bessel_i1
+
+**In plain words:** Gives the modified Bessel function I of integer order `n`. Use it for heat flow and diffusion in a cylinder. This is the fixed order 1 form of [bessel_in](#bessel_in) (no `n` argument).
+
+**Inputs:**
+- `x`: a real number, no unit. See [bessel_in](#bessel_in) for the limits.
+
+**Result:** The value of I. `I(n, -x) = (-1)^n I(n, x)` and `I(-n, x) = I(n, x)`.
+
+**It fails when:** `x` is not finite or `|n|` is above 100000 (invalid input). The result is larger than the biggest number of the type, for `x` above about 713 (no value). Use the scaled form there.
+
+**Method:** A power series for `|x| <= 25`, the asymptotic series for large `x`, and the backward recurrence for large orders.
+
+**More detail:** The relative error is small everywhere (all terms have the same sign). For example `bessel_i1(1.0_f64)` is 0.565159103992485.
+
+**How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
+
+### bessel_ine
+
+**In plain words:** Gives `exp(-|x|)` times [bessel_in](#bessel_in). It never overflows, so use it for large `x`.
+
+**Inputs:**
+- `n`: the order, a whole number.
+- `x`: a real number, no unit, finite.
+
+**Result:** The scaled value of I.
+
+**It fails when:** `x` is not finite or `|n|` is above 100000 (invalid input).
+
+**Method:** The same methods as [bessel_in](#bessel_in), without the final factor.
+
+**More detail:** The relative error is small everywhere. For example `bessel_ine(0, 1000.0_f64)` is 0.01261724045589126.
+
+**How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
+
+### bessel_i0e
+
+**In plain words:** Gives `exp(-|x|)` times [bessel_in](#bessel_in). It never overflows, so use it for large `x`. This is the fixed order 0 form of [bessel_ine](#bessel_ine) (no `n` argument).
+
+**Inputs:**
+- `x`: a real number, no unit. See [bessel_ine](#bessel_ine) for the limits.
+
+**Result:** The scaled value of I.
+
+**It fails when:** `x` is not finite or `|n|` is above 100000 (invalid input).
+
+**Method:** The same methods as [bessel_in](#bessel_in), without the final factor.
+
+**More detail:** The relative error is small everywhere. For example `bessel_i0e(1.0_f64)` is 0.4657596075936404.
+
+**How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
+
+### bessel_i1e
+
+**In plain words:** Gives `exp(-|x|)` times [bessel_in](#bessel_in). It never overflows, so use it for large `x`. This is the fixed order 1 form of [bessel_ine](#bessel_ine) (no `n` argument).
+
+**Inputs:**
+- `x`: a real number, no unit. See [bessel_ine](#bessel_ine) for the limits.
+
+**Result:** The scaled value of I.
+
+**It fails when:** `x` is not finite or `|n|` is above 100000 (invalid input).
+
+**Method:** The same methods as [bessel_in](#bessel_in), without the final factor.
+
+**More detail:** The relative error is small everywhere. For example `bessel_i1e(1.0_f64)` is 0.20791041534970845.
+
+**How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
+
+### bessel_kn
+
+**In plain words:** Gives the modified Bessel function K of integer order `n`. It falls fast; use it for the field near a wire and for screened potentials.
+
+**Inputs:**
+- `n`: the order, a whole number.
+- `x`: a real number, no unit, greater than 0.
+
+**Result:** The value of K. `K(-n, x) = K(n, x)`. It is 0 when it falls below the smallest number of the type.
+
+**It fails when:** `x` is negative or not finite, or `|n|` is above 100000 (invalid input). `x` is 0, or the result is too large for the type (no value).
+
+**Method:** The trapezoid rule on the integral of exp(-x cosh t) cosh(n t) for the orders 0 and 1, then the forward recurrence.
+
+**More detail:** The relative error is small everywhere. For example `bessel_kn(2, 1.0_f64)` is 1.624838898635177.
+
+**How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
+
+### bessel_k0
+
+**In plain words:** Gives the modified Bessel function K of integer order `n`. It falls fast; use it for the field near a wire and for screened potentials. This is the fixed order 0 form of [bessel_kn](#bessel_kn) (no `n` argument).
+
+**Inputs:**
+- `x`: a real number, no unit. See [bessel_kn](#bessel_kn) for the limits.
+
+**Result:** The value of K. `K(-n, x) = K(n, x)`. It is 0 when it falls below the smallest number of the type.
+
+**It fails when:** `x` is negative or not finite, or `|n|` is above 100000 (invalid input). `x` is 0, or the result is too large for the type (no value).
+
+**Method:** The trapezoid rule on the integral of exp(-x cosh t) cosh(n t) for the orders 0 and 1, then the forward recurrence.
+
+**More detail:** The relative error is small everywhere. For example `bessel_k0(1.0_f64)` is 0.4210244382407083.
+
+**How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
+
+### bessel_k1
+
+**In plain words:** Gives the modified Bessel function K of integer order `n`. It falls fast; use it for the field near a wire and for screened potentials. This is the fixed order 1 form of [bessel_kn](#bessel_kn) (no `n` argument).
+
+**Inputs:**
+- `x`: a real number, no unit. See [bessel_kn](#bessel_kn) for the limits.
+
+**Result:** The value of K. `K(-n, x) = K(n, x)`. It is 0 when it falls below the smallest number of the type.
+
+**It fails when:** `x` is negative or not finite, or `|n|` is above 100000 (invalid input). `x` is 0, or the result is too large for the type (no value).
+
+**Method:** The trapezoid rule on the integral of exp(-x cosh t) cosh(n t) for the orders 0 and 1, then the forward recurrence.
+
+**More detail:** The relative error is small everywhere. For example `bessel_k1(1.0_f64)` is 0.6019072301972346.
+
+**How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
+
+### bessel_kne
+
+**In plain words:** Gives `exp(x)` times [bessel_kn](#bessel_kn). It does not fall to 0 for large `x`.
+
+**Inputs:**
+- `n`: the order, a whole number.
+- `x`: a real number, no unit, greater than 0.
+
+**Result:** The scaled value of K.
+
+**It fails when:** As [bessel_kn](#bessel_kn), but it does not fall to 0.
+
+**Method:** The same methods as [bessel_kn](#bessel_kn), without the final factor.
+
+**More detail:** The relative error is small everywhere. For example `bessel_kne(0, 1000.0_f64)` is 0.03962832160075422.
+
+**How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
+
+### bessel_k0e
+
+**In plain words:** Gives `exp(x)` times [bessel_kn](#bessel_kn). It does not fall to 0 for large `x`. This is the fixed order 0 form of [bessel_kne](#bessel_kne) (no `n` argument).
+
+**Inputs:**
+- `x`: a real number, no unit. See [bessel_kne](#bessel_kne) for the limits.
+
+**Result:** The scaled value of K.
+
+**It fails when:** As [bessel_kn](#bessel_kn), but it does not fall to 0.
+
+**Method:** The same methods as [bessel_kn](#bessel_kn), without the final factor.
+
+**More detail:** The relative error is small everywhere. For example `bessel_k0e(1.0_f64)` is 1.1444630798068948.
+
+**How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
+
+### bessel_k1e
+
+**In plain words:** Gives `exp(x)` times [bessel_kn](#bessel_kn). It does not fall to 0 for large `x`. This is the fixed order 1 form of [bessel_kne](#bessel_kne) (no `n` argument).
+
+**Inputs:**
+- `x`: a real number, no unit. See [bessel_kne](#bessel_kne) for the limits.
+
+**Result:** The scaled value of K.
+
+**It fails when:** As [bessel_kn](#bessel_kn), but it does not fall to 0.
+
+**Method:** The same methods as [bessel_kn](#bessel_kn), without the final factor.
+
+**More detail:** The relative error is small everywhere. For example `bessel_k1e(1.0_f64)` is 1.636153486263258.
+
+**How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
+
+### spherical_bessel_j
+
+**In plain words:** Gives the spherical Bessel function j of integer order `n`. Use it for waves in three dimensions and for scattering.
+
+**Inputs:**
+- `n`: the order, a whole number from 0 to 100000.
+- `x`: a real number, no unit, finite.
+
+**Result:** The value of j. `j(n, -x) = (-1)^n j(n, x)`.
+
+**It fails when:** `x` is not finite or `n` is above 100000 (invalid input).
+
+**Method:** Closed forms with sine and cosine for the orders 0 and 1, a power series for `|x| <= 2`, then a recurrence in the stable direction.
+
+**More detail:** Near a zero only the absolute error is small. For example `spherical_bessel_j(2, 1.0_f64)` is 0.06203505201137384.
+
+**How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
+
+### spherical_bessel_y
+
+**In plain words:** Gives the spherical Bessel function y of integer order `n`; the second solution, which grows at 0.
+
+**Inputs:**
+- `n`: the order, a whole number from 0 to 100000.
+- `x`: a real number, no unit, greater than 0.
+
+**Result:** The value of y.
+
+**It fails when:** `x` is negative or not finite, or `n` is above 100000 (invalid input). `x` is 0 or the result is too large (no value).
+
+**Method:** Closed forms for the orders 0 and 1, then the forward recurrence.
+
+**More detail:** Near a zero only the absolute error is small. For example `spherical_bessel_y(2, 1.0_f64)` is -3.605017566159969.
+
+**How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
+
+### bessel_j_fill
+
+**In plain words:** Fills a caller-owned slice `out` with J of every order from 0 to `out.len() - 1` in one call, at the same `x`. It is faster than one call per order.
+
+**Inputs:**
+- `x`: a real number, no unit (for the K forms it must be greater than 0).
+- `out`: a slice of the float type; the length is the number of orders (0 to 100001). The function allocates nothing.
+
+**Result:** `out[k]` holds the value of order `k`, the same as [bessel_jn](#bessel_jn) with `n = k`. The recurrence runs in the stable direction (stable direction: backward for large orders).
+
+**It fails when:** `x` is not valid or `out` is longer than 100001 (invalid input); a value is too large for the type (no value).
+
+**Method:** Series or asymptotic series for the start values, then the recurrence.
+
+**More detail:** An empty slice is allowed. For example `bessel_j_fill(1.0, &mut out)?; // out[3] is J(3, 1.0)=0.0195633539826684` with `out` of length 4 sets `out[0]` to `out[3]`.
+
+**How it fits:** Same values as [bessel_jn](#bessel_jn).
+
+### bessel_y_fill
+
+**In plain words:** Fills a caller-owned slice `out` with Y of every order from 0 to `out.len() - 1` in one call, at the same `x`. It is faster than one call per order.
+
+**Inputs:**
+- `x`: a real number, no unit (for the K forms it must be greater than 0).
+- `out`: a slice of the float type; the length is the number of orders (0 to 100001). The function allocates nothing.
+
+**Result:** `out[k]` holds the value of order `k`, the same as [bessel_yn](#bessel_yn) with `n = k`. The recurrence runs in the stable direction (forward).
+
+**It fails when:** `x` is not valid or `out` is longer than 100001 (invalid input); a value is too large for the type (no value).
+
+**Method:** Series or asymptotic series for the start values, then the recurrence.
+
+**More detail:** An empty slice is allowed. For example `bessel_y_fill(1.0, &mut out)?;` with `out` of length 4 sets `out[0]` to `out[3]`.
+
+**How it fits:** Same values as [bessel_yn](#bessel_yn).
+
+### bessel_i_fill
+
+**In plain words:** Fills a caller-owned slice `out` with I of every order from 0 to `out.len() - 1` in one call, at the same `x`. It is faster than one call per order.
+
+**Inputs:**
+- `x`: a real number, no unit (for the K forms it must be greater than 0).
+- `out`: a slice of the float type; the length is the number of orders (0 to 100001). The function allocates nothing.
+
+**Result:** `out[k]` holds the value of order `k`, the same as [bessel_in](#bessel_in) with `n = k`. The recurrence runs in the stable direction (backward).
+
+**It fails when:** `x` is not valid or `out` is longer than 100001 (invalid input); a value is too large for the type (no value).
+
+**Method:** Series or asymptotic series for the start values, then the recurrence.
+
+**More detail:** An empty slice is allowed. For example `bessel_i_fill(1.0, &mut out)?;` with `out` of length 4 sets `out[0]` to `out[3]`.
+
+**How it fits:** Same values as [bessel_in](#bessel_in).
+
+### bessel_ie_fill
+
+**In plain words:** Fills a caller-owned slice `out` with the scaled I of every order from 0 to `out.len() - 1` in one call, at the same `x`. It is faster than one call per order.
+
+**Inputs:**
+- `x`: a real number, no unit (for the K forms it must be greater than 0).
+- `out`: a slice of the float type; the length is the number of orders (0 to 100001). The function allocates nothing.
+
+**Result:** `out[k]` holds the value of order `k`, the same as [bessel_ine](#bessel_ine) with `n = k`. The recurrence runs in the stable direction (backward).
+
+**It fails when:** `x` is not valid or `out` is longer than 100001 (invalid input); a value is too large for the type (no value).
+
+**Method:** Series or asymptotic series for the start values, then the recurrence.
+
+**More detail:** An empty slice is allowed. For example `bessel_ie_fill(1000.0, &mut out)?;` with `out` of length 4 sets `out[0]` to `out[3]`.
+
+**How it fits:** Same values as [bessel_ine](#bessel_ine).
+
+### bessel_k_fill
+
+**In plain words:** Fills a caller-owned slice `out` with K of every order from 0 to `out.len() - 1` in one call, at the same `x`. It is faster than one call per order.
+
+**Inputs:**
+- `x`: a real number, no unit (for the K forms it must be greater than 0).
+- `out`: a slice of the float type; the length is the number of orders (0 to 100001). The function allocates nothing.
+
+**Result:** `out[k]` holds the value of order `k`, the same as [bessel_kn](#bessel_kn) with `n = k`. The recurrence runs in the stable direction (forward).
+
+**It fails when:** `x` is not valid or `out` is longer than 100001 (invalid input); a value is too large for the type (no value).
+
+**Method:** Series or asymptotic series for the start values, then the recurrence.
+
+**More detail:** An empty slice is allowed. For example `bessel_k_fill(1.0, &mut out)?;` with `out` of length 4 sets `out[0]` to `out[3]`.
+
+**How it fits:** Same values as [bessel_kn](#bessel_kn).
+
+### bessel_ke_fill
+
+**In plain words:** Fills a caller-owned slice `out` with the scaled K of every order from 0 to `out.len() - 1` in one call, at the same `x`. It is faster than one call per order.
+
+**Inputs:**
+- `x`: a real number, no unit (for the K forms it must be greater than 0).
+- `out`: a slice of the float type; the length is the number of orders (0 to 100001). The function allocates nothing.
+
+**Result:** `out[k]` holds the value of order `k`, the same as [bessel_kne](#bessel_kne) with `n = k`. The recurrence runs in the stable direction (forward).
+
+**It fails when:** `x` is not valid or `out` is longer than 100001 (invalid input); a value is too large for the type (no value).
+
+**Method:** Series or asymptotic series for the start values, then the recurrence.
+
+**More detail:** An empty slice is allowed. For example `bessel_ke_fill(1000.0, &mut out)?;` with `out` of length 4 sets `out[0]` to `out[3]`.
+
+**How it fits:** Same values as [bessel_kne](#bessel_kne).
+
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
