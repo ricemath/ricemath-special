@@ -50,7 +50,7 @@ def _inputs(arity: int) -> list[tuple[float, ...]]:
 
 
 def _adapt(name: str, args: tuple[float, ...]) -> tuple[float, ...]:
-    """The first argument `n` of the integer-order functions is an int, from -1 to 9."""
+    """Make the first argument `n` of the integer-order functions an int, from -1 to 9."""
     if name not in _functions.INTEGER_FIRST:
         return args
     head = args[0]
@@ -109,8 +109,9 @@ def test_keyword_calls_match(name: str) -> None:
 def test_slice_inputs_and_edge_cases(value: object) -> None:
     """Scenarios: slice inputs through the buffer protocol, and slice edge cases.
 
-    The ctypes layer has no slice function: every parameter is a float (or the int order `n`). So a buffer (empty,
-    wrong item type or non-contiguous) is rejected by both layers with TypeError.
+    The ctypes layer has no slice function: every parameter is a float (or the int order
+    `n`). So a buffer (empty, wrong item type or
+    non-contiguous) is rejected by both layers with TypeError.
     """
     annotations = {
         p.annotation
