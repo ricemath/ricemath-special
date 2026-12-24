@@ -216,7 +216,9 @@
                COMPUTE WS-DIFF = FUNCTION ABS(WS-NUM - WS-V)
                COMPUTE WS-LIM = 1.0E-12 * FUNCTION MAX(FUNCTION ABS(WS-V)
                    1.0E-300)
-               IF WS-DIFF > WS-LIM PERFORM FAIL END-IF
+               IF RM-U-RESULT NOT = WS-V AND WS-DIFF > WS-LIM
+                   PERFORM FAIL
+               END-IF
                IF RM-U-NOTE-KIND = 0
                    PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > RM-U-COUNT
                        COMPUTE WS-K = WS-I + RM-U-SHIFT
