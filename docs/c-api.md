@@ -1908,28 +1908,6 @@ The C function for the function `f` is `rm_special_f` for `f64` and `rm_special_
 
 - **Method:** The library calculates the function as the Result line defines it.
 
-## Uncertainty header
-
-The optional header `ricemath_special_uncertain.h` includes the plain header, which stays unchanged. It adds the types `rm_measured` (value, std_dev), `rm_measured_out` (value, std_dev, note) and the `_f32` forms, each in its own include guard, and one `rm_special_<name>_propagate` function (and `_propagate_f32`) for each function of the plain header except `gamma_sign`. The call takes an array of measured inputs in the order of the plain function, an optional row-major correlation matrix (NULL means independent inputs), one output, an optional gradient array and an optional error detail. A note of 0 means nothing to report; otherwise it is kind + 256 * (input position + 1), with kind 1 `near_limit` and kind 2 `unavailable`. A call with a note returns status 0. `rm_special_note_text(note)` returns a static text. New error kinds: 7 invalid correlation, 8 unavailable output. An invalid standard deviation gives kind 1 with the detail field `std_dev`. Outputs are written only on status 0.
-
-### Measured calls
-
-For every plain function in scope of `docs/uncertainty-scope.md` the optional header also declares
-`rm_special_<name>_u` and `rm_special_<name>_u_f32`. Each real parameter becomes an `rm_measured` value
-(value and std_dev, in the unit of the value; a temperature deviation is a difference), in the plain
-order. An integer order `n` stays `uint32_t`. The result is one `rm_measured_out *out`, and the error
-detail stays last. For `binomial_cdf`, `k` and `n` are counts: their `std_dev` must be 0.
-**Inspect `note` even when the status is 0.** A nonzero note names a `near_limit` input; the value and
-deviation are still valid. A negative, infinite or NaN `std_dev` gives kind 1 at the position of that
-input with the detail field `std_dev`; `out` is not written on an error.
-
-```c
-rm_measured_out r;
-rm_measured a = {2.5, 0.1}, b = {3.5, 0.2};
-if (rm_special_beta_u(a, b, &r, NULL) == 0 && r.note != 0)
-    puts(rm_special_note_text(r.note));
-```
-
 ## Errors
 
 A function returns 0 on success. Otherwise the code is `kind + 256 * (position + 1)`, where position 0 is
@@ -1975,6 +1953,72 @@ Newest first. [The full CHANGELOG.md](https://github.com/ricemath/ricemath-speci
 - Unreleased: this page, with a section for each function.
 - 0.1.1 (2026-12-08): the C library `capi/`, with a header, a static and a shared library, every function in `f64` and `f32`, and error details that the caller owns. The results match the Rust results bit for bit.
 - 0.1.0 (2026-12-08): first release of the Rust crate with 21 functions. The C library came with 0.1.1.
+
+## Numbers with an uncertainty
+
+The sections above describe the plain header `ricemath_special.h`. This section is for the optional header `ricemath_special_uncertain.h`. The C release archive holds both headers in `include/`. A program that includes only the plain header needs no uncertainty type. The optional header includes the plain header, which stays unchanged. Use it when an input is a measurement with a standard deviation and you want the standard deviation of the result.
+
+The header adds the types `rm_measured` (`value`, `std_dev`) and `rm_measured_out` (`value`, `std_dev`, `note`), and the `_f32` forms. Each type is in its own include guard.
+
+### Plain call and measured call side by side
+
+For every function in the scope of `docs/uncertainty-scope.md` the header declares `rm_special_<name>_u` and `rm_special_<name>_u_f32`. Each real parameter becomes an `rm_measured` value, in the plain order. An integer order `n` stays `uint32_t`. The result is one `rm_measured_out *out`, and the error detail stays last. For `binomial_cdf`, `k` and `n` are counts: their `std_dev` must be 0. The `value` of the measured result has the same bits as the plain result.
+
+```c
+/* Plain */
+double y;
+int32_t s = rm_special_gamma(4.5, &y, NULL);
+
+/* Measured */
+rm_measured_out r;
+rm_measured x = {4.5, 0.1};
+int32_t t = rm_special_gamma_u(x, &r, NULL);
+
+/* Plain, two arguments, then measured */
+double b;
+int32_t s2 = rm_special_beta(2.5, 3.5, &b, NULL);
+rm_measured a2 = {2.5, 0.1}, b2 = {3.5, 0.2};
+int32_t t2 = rm_special_beta_u(a2, b2, &r, NULL);
+```
+
+The file `capi/examples/uncertain_note.c` is a complete program with both forms.
+
+### Errors and notes
+
+A negative, infinite or NaN `std_dev` gives kind 1 at the position of that input with the detail field `std_dev`. On an error the function does not write `out`.
+
+**Check `note` even when the status is 0.** A note of 0 means nothing to report. Otherwise the note is `kind + 256 * (input position + 1)`:
+
+- Kind 1, `near_limit`: an input is within 2 standard deviations of a limit. The value and the deviation are still valid, but the linear estimate is less sure.
+- Kind 2, `unavailable`: this output has no usable value, for example when one of several outputs jumps. Do not show it as a measurement.
+
+`rm_special_note_text(note)` returns a static text for either kind. Do not free it.
+
+```c
+rm_measured_out r;
+rm_measured p = {0.999, 0.01};
+if (rm_special_erf_inv_u(p, &r, NULL) == 0) {
+    if ((r.note & 255) == RM_SPECIAL_NOTE_UNAVAILABLE) {
+        puts(rm_special_note_text(r.note));      /* no value to use */
+    } else {
+        printf("%g +- %g\n", r.value, r.std_dev);
+        if (r.note != 0)
+            puts(rm_special_note_text(r.note));  /* near_limit */
+    }
+}
+```
+
+### Lower-level form: propagation
+
+For each function of the plain header except `gamma_sign` there is also `rm_special_<name>_propagate` (and `_propagate_f32`). It takes an array of measured inputs in the plain order, an optional row-major correlation matrix (`NULL` means independent inputs), one output, an optional gradient array and an optional error detail. New error kinds: 7 invalid correlation and 8 unavailable output. Outputs are written only on status 0.
+
+```c
+rm_measured in[2] = {{2.5, 0.1}, {3.5, 0.2}};
+double corr[4] = {1.0, 0.5, 0.5, 1.0};
+double grad[2];
+rm_measured_out r;
+int32_t s = rm_special_beta_propagate(in, corr, &r, grad, NULL);
+```
 
 ## Help
 
