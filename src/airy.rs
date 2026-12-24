@@ -241,7 +241,8 @@ fn quad(x: f64, scaled: bool) -> Quad {
     let (th, te) = two_sum(zd.0, -core::f64::consts::FRAC_PI_4);
     let lo = te + zd.1 - 0.25 * PI_LOW;
     let (s0, c0) = (libm::sin(th), libm::cos(th));
-    let (s, c) = (s0 + lo * c0, c0 - lo * s0);
+    let h = 0.5 * lo * lo;
+    let (s, c) = (s0 + lo * c0 - h * s0, c0 - lo * s0 - h * c0);
     Quad {
         ai: pref * (c * a.pu + s * a.qu),
         aip: dpref * (s * a.pv - c * a.qv),
