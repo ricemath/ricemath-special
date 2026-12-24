@@ -1598,6 +1598,8 @@ The Faddeeva function `w(z) = exp(-z^2) erfc(-i z)` is the complex error functio
 
 **How it fits:** The real part is [voigt_profile](#voigt_profile); [erf_complex](#erf_complex) is built from it.
 
+**Uncertain form:** none. `faddeeva_w` takes plain numbers only. Reason: the result is a complex pair and the crate has no measured type for a pair.
+
 ### erf_complex
 
 **In plain words:** Gives the error function `erf(z)` for a complex `z`.
@@ -1614,6 +1616,8 @@ The Faddeeva function `w(z) = exp(-z^2) erfc(-i z)` is the complex error functio
 **More detail:** The absolute error is below 4 eps times `max(1, |erf z|)` in the tests. For example `erf_complex(1.0_f64, 0.0)` is `(0.8427007929497149, 0.0)`.
 
 **How it fits:** [erfc_complex](#erfc_complex) is the complement and [erfi_complex](#erfi_complex) the imaginary error function; [erf](#erf) takes a real argument.
+
+**Uncertain form:** none. `erf_complex` takes plain numbers only. Reason: the result is a complex pair and the crate has no measured type for a pair.
 
 ### erfc_complex
 
@@ -1632,6 +1636,8 @@ The Faddeeva function `w(z) = exp(-z^2) erfc(-i z)` is the complex error functio
 
 **How it fits:** See [erf_complex](#erf_complex).
 
+**Uncertain form:** none. `erfc_complex` takes plain numbers only. Reason: the result is a complex pair and the crate has no measured type for a pair.
+
 ### erfi_complex
 
 **In plain words:** Gives the imaginary error function `erfi(z) = -i erf(i z)` for a complex `z`.
@@ -1648,6 +1654,8 @@ The Faddeeva function `w(z) = exp(-z^2) erfc(-i z)` is the complex error functio
 **More detail:** For example `erfi_complex(0.0_f64, 0.0)` is `(0.0, 0.0)`.
 
 **How it fits:** [erfi](#erfi) takes a real argument.
+
+**Uncertain form:** none. `erfi_complex` takes plain numbers only. Reason: the result is a complex pair and the crate has no measured type for a pair.
 
 ### voigt_profile
 
@@ -1669,6 +1677,8 @@ The Faddeeva function `w(z) = exp(-z^2) erfc(-i z)` is the complex error functio
 
 **How it fits:** The derivatives are [voigt_profile_dx](#voigt_profile_dx), [voigt_profile_dsigma](#voigt_profile_dsigma) and [voigt_profile_dgamma](#voigt_profile_dgamma); [voigt_profile_u](#voigt_profile_u) takes measured inputs.
 
+**Uncertain form:** none. `voigt_profile` takes plain numbers only. Reason: use `voigt_profile_u` for measured inputs.
+
 ### voigt_profile_dx
 
 **In plain words:** Gives the derivative of the Voigt profile with respect to `x`.
@@ -1688,6 +1698,8 @@ The Faddeeva function `w(z) = exp(-z^2) erfc(-i z)` is the complex error functio
 **More detail:** For example `voigt_profile_dx(0.0_f64, 1.0, 1.0)` is 0.
 
 **How it fits:** See [voigt_profile](#voigt_profile).
+
+**Uncertain form:** none. `voigt_profile_dx` takes plain numbers only. Reason: the slope of a slope needs the second derivative of w.
 
 ### voigt_profile_dsigma
 
@@ -1709,6 +1721,8 @@ The Faddeeva function `w(z) = exp(-z^2) erfc(-i z)` is the complex error functio
 
 **How it fits:** See [voigt_profile](#voigt_profile).
 
+**Uncertain form:** none. `voigt_profile_dsigma` takes plain numbers only. Reason: the slope of a slope needs the second derivative of w.
+
 ### voigt_profile_dgamma
 
 **In plain words:** Gives the derivative of the Voigt profile with respect to `gamma`.
@@ -1729,6 +1743,8 @@ The Faddeeva function `w(z) = exp(-z^2) erfc(-i z)` is the complex error functio
 
 **How it fits:** See [voigt_profile](#voigt_profile).
 
+**Uncertain form:** none. `voigt_profile_dgamma` takes plain numbers only. Reason: the slope of a slope needs the second derivative of w.
+
 ### voigt_profile_u
 
 **In plain words:** Gives the Voigt profile for measured inputs, with its standard deviation.
@@ -1745,6 +1761,8 @@ The Faddeeva function `w(z) = exp(-z^2) erfc(-i z)` is the complex error functio
 **More detail:** For example `x = 0.5 +- 0.01`, `sigma = 1`, `gamma = 0.5` gives a positive standard deviation.
 
 **How it fits:** See [voigt_profile](#voigt_profile).
+
+**Uncertain form:** `voigt_profile_u` (Rust) takes one measured number (value, std_dev) for each input, in the order of the plain call `voigt_profile`. **Limits that give a warning:** x finite; sigma and gamma finite and at least 0, not both 0; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** corners (the result is given with a near_limit warning and the larger std_dev) at sigma=0 (Lorentz formula), gamma=0 (one-sided slope in gamma) and where the method of the Faddeeva function switches at |z|=5 and Im z=1; no jump is known inside the range. An output with no finite slope is unavailable and the reason is given; a function with one output then gives an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
