@@ -1429,6 +1429,175 @@ The Lambert W function `W(x)` is the inverse of `w exp(w)`: it solves `w exp(w) 
 
 **How it fits:** Part of the Lambert W family.
 
+## Faddeeva function, complex error functions and Voigt profile
+
+The Faddeeva function `w(z) = exp(-z^2) erfc(-i z)` is the complex error function in the scaled form that does not overflow in the upper half plane. The crate has no complex type: a complex number is a pair `(re, im)`. Its real part is the Voigt line profile, the shape of a spectral line that has both Gaussian (Doppler) and Lorentz (collision, natural) broadening. The profile has unit area; `sigma = 0` gives the Lorentz profile and `gamma = 0` the Gaussian profile. These functions are in the Rust module `ricemath_special::faddeeva`; no other language has them yet.
+
+### faddeeva_w
+
+**In plain words:** Gives the Faddeeva function `w(z) = exp(-z^2) erfc(-i z)` for a complex `z = re + i im`.
+
+**Inputs:**
+- `re`, `im`: the real and imaginary part of `z`, no unit, finite
+
+**Result:** The pair `(Re w, Im w)`, no unit. `w(0) = 1`, and `w(-conj(z)) = conj(w(z))`.
+
+**It fails when:** `re` or `im` is not finite (invalid input), or `exp(-z^2)` is above the largest finite value (no value; about `im^2 - re^2 > 709`).
+
+**Method:** For `im > 0` the trapezoidal rule with step 0.3 and the pole correction near the real axis; the Laplace continued fraction for `im >= 1` and `|z| >= 5`; `w(z) = 2 exp(-z^2) - w(-z)` for `im < 0`; `exp(-x^2) + 2 i dawson(x) / sqrt(pi)` on the real axis.
+
+**More detail:** The error is below 8 eps times `|w|` in the tests (f64 table). For example `faddeeva_w(0.0_f64, 0.0)` is `(1.0, 0.0)`.
+
+**How it fits:** The real part is [voigt_profile](#voigt_profile); [erf_complex](#erf_complex) is built from it.
+
+### erf_complex
+
+**In plain words:** Gives the error function `erf(z)` for a complex `z`.
+
+**Inputs:**
+- `re`, `im`: the real and imaginary part of `z`, no unit, finite
+
+**Result:** The pair `(Re, Im)`, no unit. `erf(-z) = -erf(z)`.
+
+**It fails when:** `re` or `im` is not finite (invalid input), or `exp(-z^2)` is above the largest finite value (no value; about `im^2 - re^2 > 709`).
+
+**Method:** The Maclaurin series for `|z| < 1`, else `1 - exp(-z^2) w(i z)` for `re >= 0` and the odd symmetry for `re < 0`.
+
+**More detail:** The absolute error is below 4 eps times `max(1, |erf z|)` in the tests. For example `erf_complex(1.0_f64, 0.0)` is `(0.8427007929497149, 0.0)`.
+
+**How it fits:** [erfc_complex](#erfc_complex) is the complement and [erfi_complex](#erfi_complex) the imaginary error function; [erf](#erf) takes a real argument.
+
+### erfc_complex
+
+**In plain words:** Gives the complementary error function `erfc(z) = 1 - erf(z)` for a complex `z`.
+
+**Inputs:**
+- `re`, `im`: the real and imaginary part of `z`, no unit, finite
+
+**Result:** The pair `(Re, Im)`, no unit.
+
+**It fails when:** `re` or `im` is not finite (invalid input), or `exp(-z^2)` is above the largest finite value (no value; about `im^2 - re^2 > 709`).
+
+**Method:** `exp(-z^2) w(i z)` for `re >= 0` and `|z| >= 1`, which keeps the relative accuracy where `erfc` is small; `2 - erfc(-z)` for `re < 0`.
+
+**More detail:** For example `erfc_complex(0.0_f64, 0.0)` is `(1.0, 0.0)`.
+
+**How it fits:** See [erf_complex](#erf_complex).
+
+### erfi_complex
+
+**In plain words:** Gives the imaginary error function `erfi(z) = -i erf(i z)` for a complex `z`.
+
+**Inputs:**
+- `re`, `im`: the real and imaginary part of `z`, no unit, finite
+
+**Result:** The pair `(Re, Im)`, no unit. `erfi(-z) = -erfi(z)`.
+
+**It fails when:** `re` or `im` is not finite (invalid input), or `exp(-z^2)` is above the largest finite value (no value; about `im^2 - re^2 > 709`). The overflow rule is the one of `erf(i z)`.
+
+**Method:** `-i erf(i z)` with the method of [erf_complex](#erf_complex).
+
+**More detail:** For example `erfi_complex(0.0_f64, 0.0)` is `(0.0, 0.0)`.
+
+**How it fits:** [erfi](#erfi) takes a real argument.
+
+### voigt_profile
+
+**In plain words:** Gives the Voigt line profile `V(x; sigma, gamma)`: a Gaussian of standard deviation `sigma` convolved with a Lorentz profile of half width `gamma`, with area 1.
+
+**Inputs:**
+- `x`: the distance from the line centre, finite
+- `sigma`: the Gaussian standard deviation, at least 0, finite
+- `gamma`: the Lorentz half width at half maximum, at least 0, finite
+- `x`, `sigma` and `gamma` share one unit
+
+**Result:** The value `V` in the inverse of the unit of `x`. At `sigma = 0` it is `gamma / (pi (x^2 + gamma^2))`; at `gamma = 0` it is the Gaussian density.
+
+**It fails when:** `x` is not finite, or `sigma` or `gamma` is negative or not finite (invalid input), or `sigma` and `gamma` are both 0 (no value: a delta function).
+
+**Method:** `V = Re w((x + i gamma) / (sigma sqrt 2)) / (sigma sqrt(2 pi))` with [faddeeva_w](#faddeeva_w); the Lorentz formula for `sigma = 0` and for `|z| >= 1e9`.
+
+**More detail:** The error is below 3 eps times the condition of the profile in the tests. For example `voigt_profile(0.0_f64, 0.0, 1.0)` is `1/pi`.
+
+**How it fits:** The derivatives are [voigt_profile_dx](#voigt_profile_dx), [voigt_profile_dsigma](#voigt_profile_dsigma) and [voigt_profile_dgamma](#voigt_profile_dgamma); [voigt_profile_u](#voigt_profile_u) takes measured inputs.
+
+### voigt_profile_dx
+
+**In plain words:** Gives the derivative of the Voigt profile with respect to `x`.
+
+**Inputs:**
+- `x`: the distance from the line centre, finite
+- `sigma`: the Gaussian standard deviation, at least 0, finite
+- `gamma`: the Lorentz half width at half maximum, at least 0, finite
+- `x`, `sigma` and `gamma` share one unit
+
+**Result:** The derivative, in the unit of `V` divided by the unit of `x`. At `sigma = 0` the profile is even in `sigma`, so its derivative in `sigma` is 0; at `gamma = 0` the derivative in `gamma` is one-sided.
+
+**It fails when:** `x` is not finite, or `sigma` or `gamma` is negative or not finite (invalid input), or `sigma` and `gamma` are both 0 (no value: a delta function).
+
+**Method:** From `w'(z) = -2 z w(z) + 2 i / sqrt(pi)`; far from the origin the derivative of the continued fraction, or of the asymptotic series near the real axis, so that no digits cancel.
+
+**More detail:** For example `voigt_profile_dx(0.0_f64, 1.0, 1.0)` is 0.
+
+**How it fits:** See [voigt_profile](#voigt_profile).
+
+### voigt_profile_dsigma
+
+**In plain words:** Gives the derivative of the Voigt profile with respect to `sigma`.
+
+**Inputs:**
+- `x`: the distance from the line centre, finite
+- `sigma`: the Gaussian standard deviation, at least 0, finite
+- `gamma`: the Lorentz half width at half maximum, at least 0, finite
+- `x`, `sigma` and `gamma` share one unit
+
+**Result:** The derivative, in the unit of `V` divided by the unit of `sigma`. At `sigma = 0` the profile is even in `sigma`, so its derivative in `sigma` is 0; at `gamma = 0` the derivative in `gamma` is one-sided.
+
+**It fails when:** `x` is not finite, or `sigma` or `gamma` is negative or not finite (invalid input), or `sigma` and `gamma` are both 0 (no value: a delta function).
+
+**Method:** From `w'(z) = -2 z w(z) + 2 i / sqrt(pi)`; far from the origin the derivative of the continued fraction, or of the asymptotic series near the real axis, so that no digits cancel.
+
+**More detail:** For example `voigt_profile_dsigma(0.0_f64, 0.0, 1.0)` is 0.
+
+**How it fits:** See [voigt_profile](#voigt_profile).
+
+### voigt_profile_dgamma
+
+**In plain words:** Gives the derivative of the Voigt profile with respect to `gamma`.
+
+**Inputs:**
+- `x`: the distance from the line centre, finite
+- `sigma`: the Gaussian standard deviation, at least 0, finite
+- `gamma`: the Lorentz half width at half maximum, at least 0, finite
+- `x`, `sigma` and `gamma` share one unit
+
+**Result:** The derivative, in the unit of `V` divided by the unit of `gamma`. At `sigma = 0` the profile is even in `sigma`, so its derivative in `sigma` is 0; at `gamma = 0` the derivative in `gamma` is one-sided.
+
+**It fails when:** `x` is not finite, or `sigma` or `gamma` is negative or not finite (invalid input), or `sigma` and `gamma` are both 0 (no value: a delta function).
+
+**Method:** From `w'(z) = -2 z w(z) + 2 i / sqrt(pi)`; far from the origin the derivative of the continued fraction, or of the asymptotic series near the real axis, so that no digits cancel.
+
+**More detail:** For example `voigt_profile_dgamma(0.0_f64, 0.0, 1.0)` is `-1/pi`.
+
+**How it fits:** See [voigt_profile](#voigt_profile).
+
+### voigt_profile_u
+
+**In plain words:** Gives the Voigt profile for measured inputs, with its standard deviation.
+
+**Inputs:**
+- `x`, `sigma`, `gamma`: measured numbers (a value and a standard deviation), not correlated
+
+**Result:** The value of [voigt_profile](#voigt_profile) and a standard deviation from the three derivatives.
+
+**It fails when:** As [voigt_profile](#voigt_profile), a bad standard deviation, or a slope that is not finite.
+
+**Method:** First-order propagation with the derivatives of the profile. The other new functions have no `_u` form: the complex-valued ones have no real standard deviation in this crate.
+
+**More detail:** For example `x = 0.5 +- 0.01`, `sigma = 1`, `gamma = 0.5` gives a positive standard deviation.
+
+**How it fits:** See [voigt_profile](#voigt_profile).
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
