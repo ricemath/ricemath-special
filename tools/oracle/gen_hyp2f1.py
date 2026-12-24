@@ -111,19 +111,19 @@ def stage2_points(rng: Lcg) -> list[tuple[float, float, float, float]]:
         out.append((a, b, pick_c(rng), x))
     out.append((1.0, 2.0, 3.0, -1.0))
     out.append((1.0, 1.0, 2.0, -1.0))
-    for i in range(40):
-        out.append(
-            (
-                round(rng.uniform(-30, 30), 4),
-                round(rng.uniform(-30, 30), 4),
-                pick_c(rng),
-                -1.0,
-            )
+    out.extend(
+        (
+            round(rng.uniform(-30, 30), 4),
+            round(rng.uniform(-30, 30), 4),
+            pick_c(rng),
+            -1.0,
         )
+        for _ in range(40)
+    )
     return out
 
 
-def transformed(name: str, a, b, c, x):
+def transformed(name: str, a: mp.mpf, b: mp.mpf, c: mp.mpf, x: mp.mpf) -> mp.mpf:
     """Return the transformed expression of an identity, evaluated by mpmath."""
     if name == "euler":
         return (1 - x) ** (c - a - b) * mp.hyp2f1(c - a, c - b, c, x)
@@ -143,8 +143,8 @@ def stage2(date: str) -> None:
             f"precision {DPS} digits; seed {SEED2}"
         ),
     ]
-    lines = head + ["function\ta\tb\tc\tx\tvalue"]
-    conf = head + ["transform\ta\tb\tc\tx\tdirect\ttransformed"]
+    lines = [*head, "function\ta\tb\tc\tx\tvalue"]
+    conf = [*head, "transform\ta\tb\tc\tx\tdirect\ttransformed"]
     with mp.workdps(DPS):
         for a, b, c, x in pts:
             f = mp.hyp2f1(mp.mpf(a), mp.mpf(b), mp.mpf(c), mp.mpf(x))
@@ -162,7 +162,8 @@ def stage2(date: str) -> None:
                 lhs = mp.hyp2f1(ma, mb, mc, mx)
                 rhs = transformed(name, ma, mb, mc, mx)
                 if abs(lhs - rhs) > mp.mpf(10) ** (-40) * abs(lhs):
-                    raise SystemExit(f"identity {name} fails at {a} {b} {c} {x}")
+                    message = f"identity {name} fails at {a} {b} {c} {x}"
+                    raise SystemExit(message)
                 t1 = mp.nstr(lhs, 30, min_fixed=1, max_fixed=0)
                 t2 = mp.nstr(rhs, 30, min_fixed=1, max_fixed=0)
                 conf.append(f"{name}\t{a!r}\t{b!r}\t{c!r}\t{x!r}\t{t1}\t{t2}")
