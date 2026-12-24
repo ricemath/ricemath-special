@@ -3,14 +3,32 @@
 --  is the user view; this unit holds only the foreign declarations.
 
 with Interfaces.C;
-with System;
 
-package Ricemath_Special.Uncertain_C with
+package Ricemath_Special.Uncertain_C
+  with
     SPARK_Mode => Off
     --  SPARK_Mode Off: foreign calls through the C boundary.
 is
 
-   type Function_Id is (F_Beta, F_Ln_Beta, F_Beta_Inc_Inv, F_Erf, F_Erfc, F_Erfcx, F_Dawson, F_Gamma, F_Ln_Gamma, F_Gamma_P_Inv, F_Gamma_Q_Inv, F_Gamma_Ratio, F_Pochhammer, F_Beta_Inc, F_Gamma_P, F_Gamma_Q, F_Digamma, F_Trigamma);
+   type Function_Id is
+     (F_Beta,
+      F_Ln_Beta,
+      F_Beta_Inc_Inv,
+      F_Erf,
+      F_Erfc,
+      F_Erfcx,
+      F_Dawson,
+      F_Gamma,
+      F_Ln_Gamma,
+      F_Gamma_P_Inv,
+      F_Gamma_Q_Inv,
+      F_Gamma_Ratio,
+      F_Pochhammer,
+      F_Beta_Inc,
+      F_Gamma_P,
+      F_Gamma_Q,
+      F_Digamma,
+      F_Trigamma);
 
    type C_Measured is record
       Value   : Interfaces.C.double;

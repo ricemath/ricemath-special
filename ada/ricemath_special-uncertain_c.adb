@@ -1,7 +1,8 @@
 with Interfaces.C.Strings;
+with System;
 
-package body Ricemath_Special.Uncertain_C with
-    SPARK_Mode => Off
+package body Ricemath_Special.Uncertain_C
+  with SPARK_Mode => Off
 is
 
    function P_Beta
@@ -18,7 +19,10 @@ is
       Output   : out C_Out;
       Gradient : out C_Gradient;
       Detail   : out C_Detail) return Interfaces.C.int
-   with Import, Convention => C, External_Name => "rm_special_ln_beta_propagate";
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_special_ln_beta_propagate";
 
    function P_Beta_Inc_Inv
      (Input    : System.Address;
@@ -26,7 +30,10 @@ is
       Output   : out C_Out;
       Gradient : out C_Gradient;
       Detail   : out C_Detail) return Interfaces.C.int
-   with Import, Convention => C, External_Name => "rm_special_beta_inc_inv_propagate";
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_special_beta_inc_inv_propagate";
 
    function P_Erf
      (Input    : System.Address;
@@ -58,7 +65,10 @@ is
       Output   : out C_Out;
       Gradient : out C_Gradient;
       Detail   : out C_Detail) return Interfaces.C.int
-   with Import, Convention => C, External_Name => "rm_special_dawson_propagate";
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_special_dawson_propagate";
 
    function P_Gamma
      (Input    : System.Address;
@@ -74,7 +84,10 @@ is
       Output   : out C_Out;
       Gradient : out C_Gradient;
       Detail   : out C_Detail) return Interfaces.C.int
-   with Import, Convention => C, External_Name => "rm_special_ln_gamma_propagate";
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_special_ln_gamma_propagate";
 
    function P_Gamma_P_Inv
      (Input    : System.Address;
@@ -82,7 +95,10 @@ is
       Output   : out C_Out;
       Gradient : out C_Gradient;
       Detail   : out C_Detail) return Interfaces.C.int
-   with Import, Convention => C, External_Name => "rm_special_gamma_p_inv_propagate";
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_special_gamma_p_inv_propagate";
 
    function P_Gamma_Q_Inv
      (Input    : System.Address;
@@ -90,7 +106,10 @@ is
       Output   : out C_Out;
       Gradient : out C_Gradient;
       Detail   : out C_Detail) return Interfaces.C.int
-   with Import, Convention => C, External_Name => "rm_special_gamma_q_inv_propagate";
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_special_gamma_q_inv_propagate";
 
    function P_Gamma_Ratio
      (Input    : System.Address;
@@ -98,7 +117,10 @@ is
       Output   : out C_Out;
       Gradient : out C_Gradient;
       Detail   : out C_Detail) return Interfaces.C.int
-   with Import, Convention => C, External_Name => "rm_special_gamma_ratio_propagate";
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_special_gamma_ratio_propagate";
 
    function P_Pochhammer
      (Input    : System.Address;
@@ -106,7 +128,10 @@ is
       Output   : out C_Out;
       Gradient : out C_Gradient;
       Detail   : out C_Detail) return Interfaces.C.int
-   with Import, Convention => C, External_Name => "rm_special_pochhammer_propagate";
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_special_pochhammer_propagate";
 
    function P_Beta_Inc
      (Input    : System.Address;
@@ -114,7 +139,10 @@ is
       Output   : out C_Out;
       Gradient : out C_Gradient;
       Detail   : out C_Detail) return Interfaces.C.int
-   with Import, Convention => C, External_Name => "rm_special_beta_inc_propagate";
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_special_beta_inc_propagate";
 
    function P_Gamma_P
      (Input    : System.Address;
@@ -122,7 +150,10 @@ is
       Output   : out C_Out;
       Gradient : out C_Gradient;
       Detail   : out C_Detail) return Interfaces.C.int
-   with Import, Convention => C, External_Name => "rm_special_gamma_p_propagate";
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_special_gamma_p_propagate";
 
    function P_Gamma_Q
      (Input    : System.Address;
@@ -130,7 +161,10 @@ is
       Output   : out C_Out;
       Gradient : out C_Gradient;
       Detail   : out C_Detail) return Interfaces.C.int
-   with Import, Convention => C, External_Name => "rm_special_gamma_q_propagate";
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_special_gamma_q_propagate";
 
    function P_Digamma
      (Input    : System.Address;
@@ -138,7 +172,10 @@ is
       Output   : out C_Out;
       Gradient : out C_Gradient;
       Detail   : out C_Detail) return Interfaces.C.int
-   with Import, Convention => C, External_Name => "rm_special_digamma_propagate";
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_special_digamma_propagate";
 
    function P_Trigamma
      (Input    : System.Address;
@@ -146,7 +183,10 @@ is
       Output   : out C_Out;
       Gradient : out C_Gradient;
       Detail   : out C_Detail) return Interfaces.C.int
-   with Import, Convention => C, External_Name => "rm_special_trigamma_propagate";
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_special_trigamma_propagate";
 
    function Call
      (Id       : Function_Id;
@@ -159,41 +199,58 @@ is
       N : constant System.Address := System.Null_Address;
    begin
       case Id is
-         when F_Beta =>
+         when F_Beta         =>
             return P_Beta (A, N, Output, Gradient, Detail);
-         when F_Ln_Beta =>
+
+         when F_Ln_Beta      =>
             return P_Ln_Beta (A, N, Output, Gradient, Detail);
+
          when F_Beta_Inc_Inv =>
             return P_Beta_Inc_Inv (A, N, Output, Gradient, Detail);
-         when F_Erf =>
+
+         when F_Erf          =>
             return P_Erf (A, N, Output, Gradient, Detail);
-         when F_Erfc =>
+
+         when F_Erfc         =>
             return P_Erfc (A, N, Output, Gradient, Detail);
-         when F_Erfcx =>
+
+         when F_Erfcx        =>
             return P_Erfcx (A, N, Output, Gradient, Detail);
-         when F_Dawson =>
+
+         when F_Dawson       =>
             return P_Dawson (A, N, Output, Gradient, Detail);
-         when F_Gamma =>
+
+         when F_Gamma        =>
             return P_Gamma (A, N, Output, Gradient, Detail);
-         when F_Ln_Gamma =>
+
+         when F_Ln_Gamma     =>
             return P_Ln_Gamma (A, N, Output, Gradient, Detail);
-         when F_Gamma_P_Inv =>
+
+         when F_Gamma_P_Inv  =>
             return P_Gamma_P_Inv (A, N, Output, Gradient, Detail);
-         when F_Gamma_Q_Inv =>
+
+         when F_Gamma_Q_Inv  =>
             return P_Gamma_Q_Inv (A, N, Output, Gradient, Detail);
-         when F_Gamma_Ratio =>
+
+         when F_Gamma_Ratio  =>
             return P_Gamma_Ratio (A, N, Output, Gradient, Detail);
-         when F_Pochhammer =>
+
+         when F_Pochhammer   =>
             return P_Pochhammer (A, N, Output, Gradient, Detail);
-         when F_Beta_Inc =>
+
+         when F_Beta_Inc     =>
             return P_Beta_Inc (A, N, Output, Gradient, Detail);
-         when F_Gamma_P =>
+
+         when F_Gamma_P      =>
             return P_Gamma_P (A, N, Output, Gradient, Detail);
-         when F_Gamma_Q =>
+
+         when F_Gamma_Q      =>
             return P_Gamma_Q (A, N, Output, Gradient, Detail);
-         when F_Digamma =>
+
+         when F_Digamma      =>
             return P_Digamma (A, N, Output, Gradient, Detail);
-         when F_Trigamma =>
+
+         when F_Trigamma     =>
             return P_Trigamma (A, N, Output, Gradient, Detail);
       end case;
    end Call;
