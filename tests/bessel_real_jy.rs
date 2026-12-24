@@ -14,7 +14,11 @@ fn rows() -> Vec<Row> {
         .map(|l| {
             let c: Vec<&str> = l.split('\t').collect();
             let p = |s: &str| s.parse::<f64>().ok();
-            (c[1].parse().unwrap(), c[2].parse().unwrap(), [p(c[3]), p(c[4])])
+            (
+                c[1].parse().unwrap(),
+                c[2].parse().unwrap(),
+                [p(c[3]), p(c[4])],
+            )
         })
         .collect()
 }
@@ -54,7 +58,8 @@ fn table_has_enough_rows() {
 
 #[test]
 fn reference_table_agrees() {
-    let (mut worst, mut worst_abs, mut ok, mut refused, mut bad) = (0.0_f64, 0.0_f64, 0, 0, Vec::new());
+    let (mut worst, mut worst_abs, mut ok, mut refused, mut bad) =
+        (0.0_f64, 0.0_f64, 0, 0, Vec::new());
     for (nu, x, o) in rows() {
         let b = bound(nu, x);
         let got = [bessel_j_nu(nu, x), bessel_y_nu(nu, x)];
@@ -80,7 +85,9 @@ fn reference_table_agrees() {
                 Err(Error::NoValue { reason }) => {
                     refused += 1;
                     if !reason.starts_with("not supported") || listed_supported(nu, x) {
-                        bad.push(format!("col {k} nu {nu} x {x}: refused ({reason}) in a listed region"));
+                        bad.push(format!(
+                            "col {k} nu {nu} x {x}: refused ({reason}) in a listed region"
+                        ));
                     }
                 }
                 Err(e) => bad.push(format!("col {k} nu {nu} x {x}: {e}")),
@@ -88,21 +95,44 @@ fn reference_table_agrees() {
         }
     }
     println!("ok {ok} refused {refused} worst relative {worst:e} worst absolute {worst_abs:e}");
-    assert!(bad.is_empty(), "{} bad, first: {:?}", bad.len(), &bad[..bad.len().min(8)]);
+    assert!(
+        bad.is_empty(),
+        "{} bad, first: {:?}",
+        bad.len(),
+        &bad[..bad.len().min(8)]
+    );
     assert!(ok > 800, "{ok}");
 }
 
 #[test]
 fn spot_values_and_closed_form() {
     // spot values of the task text (mpmath)
-    assert!(near(bessel_j_nu(0.5, 1.0).unwrap(), 0.671_396_707_141_803_09, 2.2e-15));
-    assert!(near(bessel_y_nu(0.5, 1.0).unwrap(), -0.431_098_868_018_376_08, 2.2e-15));
-    assert!(near(bessel_j_nu(1.0 / 3.0, 2.0).unwrap(), 0.442_939_818_148_576_21, 2.2e-15));
+    assert!(near(
+        bessel_j_nu(0.5, 1.0).unwrap(),
+        0.671_396_707_141_803_09,
+        2.2e-15
+    ));
+    assert!(near(
+        bessel_y_nu(0.5, 1.0).unwrap(),
+        -0.431_098_868_018_376_08,
+        2.2e-15
+    ));
+    assert!(near(
+        bessel_j_nu(1.0 / 3.0, 2.0).unwrap(),
+        0.442_939_818_148_576_21,
+        2.2e-15
+    ));
     // J_1/2(x) = sqrt(2/(pi x)) sin x
     for x in [0.1, 0.7, 1.3, 2.0, 2.7] {
         let c = (2.0 / (std::f64::consts::PI * x)).sqrt();
-        assert!(near(bessel_j_nu(0.5, x).unwrap(), c * x.sin(), 2.2e-15), "x {x}");
-        assert!(near(bessel_y_nu(0.5, x).unwrap(), -c * x.cos(), 2.2e-15), "x {x}");
+        assert!(
+            near(bessel_j_nu(0.5, x).unwrap(), c * x.sin(), 2.2e-15),
+            "x {x}"
+        );
+        assert!(
+            near(bessel_y_nu(0.5, x).unwrap(), -c * x.cos(), 2.2e-15),
+            "x {x}"
+        );
     }
 }
 
@@ -138,8 +168,12 @@ fn limits_at_zero() {
     assert_eq!((j, y), (1.0, f64::NEG_INFINITY));
     // no limit given: negative non-whole order
     for nu in [-0.5, -2.5] {
-        assert!(matches!(bessel_j_nu(nu, 0.0), Err(Error::NoValue { reason }) if reason.starts_with("not supported")));
-        assert!(matches!(bessel_y_nu(nu, 0.0), Err(Error::NoValue { reason }) if reason.starts_with("not supported")));
+        assert!(
+            matches!(bessel_j_nu(nu, 0.0), Err(Error::NoValue { reason }) if reason.starts_with("not supported"))
+        );
+        assert!(
+            matches!(bessel_y_nu(nu, 0.0), Err(Error::NoValue { reason }) if reason.starts_with("not supported"))
+        );
         assert!(bessel_jy_nu(nu, 0.0).is_err());
     }
 }
@@ -157,15 +191,30 @@ fn invalid_input_is_refused() {
         (1.5, f64::INFINITY),
     ];
     for (nu, x) in bad {
-        assert!(matches!(bessel_j_nu(nu, x), Err(Error::InvalidInput { .. })), "J {nu} {x}");
-        assert!(matches!(bessel_y_nu(nu, x), Err(Error::InvalidInput { .. })), "Y {nu} {x}");
-        assert!(matches!(bessel_jy_nu(nu, x), Err(Error::InvalidInput { .. })), "JY {nu} {x}");
+        assert!(
+            matches!(bessel_j_nu(nu, x), Err(Error::InvalidInput { .. })),
+            "J {nu} {x}"
+        );
+        assert!(
+            matches!(bessel_y_nu(nu, x), Err(Error::InvalidInput { .. })),
+            "Y {nu} {x}"
+        );
+        assert!(
+            matches!(bessel_jy_nu(nu, x), Err(Error::InvalidInput { .. })),
+            "JY {nu} {x}"
+        );
     }
 }
 
 #[test]
 fn unsupported_region_is_an_error_not_a_guess() {
     // non-whole nu with large x, and nu within 1e-8 of a whole number (Y only)
-    assert!(matches!(bessel_j_nu(0.5, 1.0e4), Err(Error::NoValue { .. })));
-    assert!(matches!(bessel_y_nu(2.0 + 1e-8, 1.0), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        bessel_j_nu(0.5, 1.0e4),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        bessel_y_nu(2.0 + 1e-8, 1.0),
+        Err(Error::NoValue { .. })
+    ));
 }

@@ -552,7 +552,11 @@ fn y_at_zero(nu: f64) -> Result<f64, Error> {
     if is_whole(nu) {
         // Y_n -> -infinity for n >= 0; Y_{-n} = (-1)^n Y_n
         let odd = libm::fabs(libm::fmod(libm::fabs(nu), 2.0)) == 1.0;
-        return Ok(if nu < 0.0 && odd { f64::INFINITY } else { f64::NEG_INFINITY });
+        return Ok(if nu < 0.0 && odd {
+            f64::INFINITY
+        } else {
+            f64::NEG_INFINITY
+        });
     }
     if nu > 0.0 {
         Ok(f64::NEG_INFINITY)
