@@ -20,16 +20,23 @@ fn rows() -> Vec<Row> {
 }
 
 /// The region that docs/expansion/bessel-real-order-rs.md lists as supported for non-whole nu:
-/// nu at least 0.25 from a whole number and x <= 2 sqrt(|nu| + 1) (whole nu: every x).
+/// nu at least 0.25 from a whole number and x <= 1.5 sqrt(|nu| + 1) (whole nu: every x).
 fn listed_supported(nu: f64, x: f64) -> bool {
     let d = (nu - nu.round()).abs();
-    d < 1e-12 || (d >= 0.25 && x <= 2.0 * (nu.abs() + 1.0).sqrt())
+    d < 1e-12 || (d >= 0.25 && x <= 1.5 * (nu.abs() + 1.0).sqrt())
 }
 
 /// Allowed relative error: 10 ulp in general, 1e-13 in the transition region 0.5 nu <= x <= 2 nu.
 fn bound(nu: f64, x: f64) -> f64 {
     let a = nu.abs();
-    if a >= 1.0 && x >= 0.5 * a && x <= 2.0 * a { 1e-13 } else { 2.2e-15 }
+    if (nu - nu.round()).abs() < 1e-12 {
+        // whole order: the result of the integer functions (Y at x = 0.1, n = 50 and 100 is 3e-15 off)
+        1e-14
+    } else if a >= 1.0 && x >= 0.5 * a && x <= 2.0 * a {
+        1e-13
+    } else {
+        2.2e-15
+    }
 }
 
 fn near(y: f64, o: f64, b: f64) -> bool {

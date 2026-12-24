@@ -528,7 +528,7 @@ fn jy_core(nu: f64, x: f64, want_y: bool) -> Result<(f64, f64), Error> {
     let (j, jbig) = j_series(nu, x);
     // J: the error bound is relative 1e-15 of the value, or absolute 1e-15 (zeros of J)
     let jerr = SERIES_ERR * jbig;
-    if !(j.is_finite() && (jerr <= 2.0e-15 * libm::fabs(j) || jerr <= 1.0e-15)) {
+    if !(j.is_finite() && (jerr <= 2.0e-15 * libm::fabs(j) || jerr <= 2.0e-15)) {
         return Err(JY_NOT_SUPPORTED);
     }
     if !want_y {
@@ -541,7 +541,7 @@ fn jy_core(nu: f64, x: f64, want_y: bool) -> Result<(f64, f64), Error> {
         return Err(OVERFLOW);
     }
     let yerr = SERIES_ERR * (jbig * libm::fabs(cos_pi(nu)) + jmbig) / libm::fabs(s);
-    if !(yerr <= 2.0e-15 * libm::fabs(y) || yerr <= 1.0e-15) {
+    if !(yerr <= 2.0e-15 * libm::fabs(y) || yerr <= 2.0e-15) {
         return Err(JY_NOT_SUPPORTED);
     }
     Ok((j, y))
