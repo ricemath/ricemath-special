@@ -12,7 +12,7 @@ correlation 1.
 import ctypes
 import warnings
 from numbers import Real
-from typing import Any
+from typing import Any, cast
 
 from ._errors import check
 from ._native import LIB, ErrorDetail
@@ -100,7 +100,7 @@ def correlation(items: list[Any], flags: list[bool], sds: list[float]) -> list[f
                 cov: Any = getattr(items[i], "covariance", None)
                 if not callable(cov) or not (sds[i] > 0.0 and sds[j] > 0.0):
                     continue
-                covariance = float(cov(items[j]))
+                covariance = float(cast("Any", cov(items[j])))
                 value = covariance / (sds[i] * sds[j])
             matrix[i][j] = matrix[j][i] = value
             found = found or value != 0.0
