@@ -86,7 +86,7 @@ def check_area():
     mp.mp.dps = 60
 
 
-def rows_for(t, tmax):
+def rows_for(t, tmax, tiny):
     out = []
     big = mp.mpf(tmax)
 
@@ -122,14 +122,20 @@ def rows_for(t, tmax):
         x, s, g = rnd(x, t), rnd(s, t), rnd(g, t)
         if s == 0 and g == 0:
             continue
-        v0 = v_ref(mp.mpf(x), mp.mpf(s), mp.mpf(g))
+        mx, ms, mg = mp.mpf(x), mp.mpf(s), mp.mpf(g)
+        v0 = v_ref(mx, ms, mg)
+        ds = {n: v_deriv(n, mx, ms, mg) for n in NAMES[5:]}
+        # the condition of the profile: |V| + |x V_x| + |sigma V_sigma| + |gamma V_gamma|
+        cond = abs(v0) + abs(mx * ds["voigt_profile_dx"]) + abs(ms * ds["voigt_profile_dsigma"]) \
+            + abs(mg * ds["voigt_profile_dgamma"])
+        rho = max(abs(mx), ms, mg)
         for name in NAMES[4:]:
             if name == "voigt_profile":
-                o, scale = v0, abs(v0)
+                o, scale = v0, cond
             else:
-                o = v_deriv(name, mp.mpf(x), mp.mpf(s), mp.mpf(g))
-                scale = abs(o) + (abs(v0) / s if s > 0 and name == "voigt_profile_dsigma" else 0)
-            if abs(o) < 1e-290 or abs(o) > big or scale == 0:
+                o = ds[name]
+                scale = abs(o) + cond / rho
+            if abs(o) < tiny or abs(o) > big or scale == 0:
                 continue
             emit(name, [x, s, g], [o], scale)
     return out
@@ -153,7 +159,7 @@ def main():
     folder = ROOT / "tests/data/faddeeva"
     folder.mkdir(parents=True, exist_ok=True)
     for suffix, t in (("", np.float64), ("_f32", np.float32)):
-        rows = rows_for(t, float(np.finfo(t).max))
+        rows = rows_for(t, float(np.finfo(t).max), float(np.finfo(t).tiny))
         text = "\n".join([*header, *("\t".join(r) for r in rows)]) + "\n"
         (folder / f"faddeeva{suffix}.tsv").write_text(text, encoding="utf-8")
 
