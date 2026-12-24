@@ -3,3 +3,4 @@
 - Note text function rm_note_text; correlation is an optional argument.
 - Test program fortran/test/uncertain.f90 (fpm test), Rust test tests/fortran_uncertain.rs reading tests/data/uncertain_reference.tsv, user page docs/fortran.md.
 - No pytest in this project: the BDD feature file is not written (project rule).
+- Done: module extension (18 generics, note text, correlation), fortran/test/uncertain.f90, tests/fortran_uncertain.rs (3 tests pass), docs/fortran.md, CHANGELOG. Next: gate. No Fortran page link added to the Languages line (would touch every page).

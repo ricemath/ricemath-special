@@ -86,6 +86,20 @@ fn fortran_uncertain_scenarios_pass() {
     assert!(text.contains("uncertain: ok"), "{text}");
 }
 
+// Given the Fortran user page, when it is read, then the plain call comes first with no word about
+// uncertainty, and a later own section has the side-by-side calls, the note and the unchanged sentence.
+#[test]
+fn fortran_page_orders_plain_before_uncertain() {
+    let page = std::fs::read_to_string(root().join("docs/fortran.md")).expect("page");
+    let plain = page.find("## Call a function").expect("plain section");
+    let unc = page.find("## Numbers with an uncertainty").expect("uncertainty section");
+    assert!(plain < unc);
+    assert!(!page[plain..unc].to_lowercase().contains("uncertain"));
+    assert!(page[unc..].contains("### How to read the note"));
+    assert!(page[unc..].contains("Plain calls do not change"));
+    assert!(page[unc..].contains("rm_note_text"));
+}
+
 // Given the old Fortran programs, when they compile against the changed module, then they
 // compile without a change.
 #[test]
