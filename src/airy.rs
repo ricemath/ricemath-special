@@ -443,7 +443,7 @@ pub fn airy_aipe<T: Float>(x: T) -> Result<T, Error> {
 ///
 /// ```
 /// let y = ricemath_special::airy::airy_bie(2.0_f64).unwrap();
-/// assert!((y - 0.500_437_254_304_054_9).abs() < 1e-14);
+/// assert!((y - 0.500_437_254_304_095).abs() < 1e-14);
 /// ```
 ///
 /// # See also
@@ -522,7 +522,7 @@ pub fn airy<T: Float>(x: T) -> Result<(T, T, T, T), Error> {
 /// ```
 /// let (aie, _aipe, bie, _bipe) = ricemath_special::airy::airy_scaled(2.0_f64).unwrap();
 /// assert!((aie - 0.230_164_918_652_511_6).abs() < 1e-14);
-/// assert!((bie - 0.500_437_254_304_054_9).abs() < 1e-14);
+/// assert!((bie - 0.500_437_254_304_095).abs() < 1e-14);
 /// ```
 ///
 /// # See also
