@@ -246,14 +246,7 @@ export function ln_pochhammer_u(x: number, n: number, x_sd: number, n_sd: number
  * @param x_sd Standard deviation of x, in the unit of x; an empty cell counts as 0.
  * @returns One row: value, std_dev, note. The note is empty or names a near_limit input.
  */
-export function beta_inc_u(
-  a: number,
-  b: number,
-  x: number,
-  a_sd: number,
-  b_sd: number,
-  x_sd: number,
-): Cell[][] {
+export function beta_inc_u(a: number, b: number, x: number, a_sd: number, b_sd: number, x_sd: number): Cell[][] {
   return measuredRow("betaInc", [a, b, x], [a_sd, b_sd, x_sd]);
 }
 /**
@@ -267,14 +260,7 @@ export function beta_inc_u(
  * @param x_sd Standard deviation of x, in the unit of x; an empty cell counts as 0.
  * @returns One row: value, std_dev, note. The note is empty or names a near_limit input.
  */
-export function beta_inc_c_u(
-  a: number,
-  b: number,
-  x: number,
-  a_sd: number,
-  b_sd: number,
-  x_sd: number,
-): Cell[][] {
+export function beta_inc_c_u(a: number, b: number, x: number, a_sd: number, b_sd: number, x_sd: number): Cell[][] {
   return measuredRow("betaIncC", [a, b, x], [a_sd, b_sd, x_sd]);
 }
 /**
@@ -300,14 +286,7 @@ export function student_t_cdf_u(df: number, t: number, df_sd: number, t_sd: numb
  * @param x_sd Standard deviation of x, in the unit of x; an empty cell counts as 0.
  * @returns One row: value, std_dev, note. The note is empty or names a near_limit input.
  */
-export function f_cdf_u(
-  d1: number,
-  d2: number,
-  x: number,
-  d1_sd: number,
-  d2_sd: number,
-  x_sd: number,
-): Cell[][] {
+export function f_cdf_u(d1: number, d2: number, x: number, d1_sd: number, d2_sd: number, x_sd: number): Cell[][] {
   return measuredRow("fCdf", [d1, d2, x], [d1_sd, d2_sd, x_sd]);
 }
 /**
@@ -321,14 +300,7 @@ export function f_cdf_u(
  * @param x_sd Standard deviation of x, in the unit of x; an empty cell counts as 0.
  * @returns One row: value, std_dev, note. The note is empty or names a near_limit input.
  */
-export function f_sf_u(
-  d1: number,
-  d2: number,
-  x: number,
-  d1_sd: number,
-  d2_sd: number,
-  x_sd: number,
-): Cell[][] {
+export function f_sf_u(d1: number, d2: number, x: number, d1_sd: number, d2_sd: number, x_sd: number): Cell[][] {
   return measuredRow("fSf", [d1, d2, x], [d1_sd, d2_sd, x_sd]);
 }
 /**
@@ -342,14 +314,7 @@ export function f_sf_u(
  * @param p_sd Standard deviation of p, in the unit of p; an empty cell counts as 0.
  * @returns One row: value, std_dev, note. The note is empty or names a near_limit input.
  */
-export function binomial_cdf_u(
-  k: number,
-  n: number,
-  p: number,
-  k_sd: number,
-  n_sd: number,
-  p_sd: number,
-): Cell[][] {
+export function binomial_cdf_u(k: number, n: number, p: number, k_sd: number, n_sd: number, p_sd: number): Cell[][] {
   return measuredRow("binomialCdf", [k, n, p], [k_sd, n_sd, p_sd]);
 }
 /**
@@ -363,14 +328,7 @@ export function binomial_cdf_u(
  * @param p_sd Standard deviation of p, in the unit of p; an empty cell counts as 0.
  * @returns One row: value, std_dev, note. The note is empty or names a near_limit input.
  */
-export function beta_inc_inv_u(
-  a: number,
-  b: number,
-  p: number,
-  a_sd: number,
-  b_sd: number,
-  p_sd: number,
-): Cell[][] {
+export function beta_inc_inv_u(a: number, b: number, p: number, a_sd: number, b_sd: number, p_sd: number): Cell[][] {
   return measuredRow("betaIncInv", [a, b, p], [a_sd, b_sd, p_sd]);
 }
 /**
