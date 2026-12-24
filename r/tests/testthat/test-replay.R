@@ -78,15 +78,96 @@ test_that("Given each Struve case, when called from R, then the result is within
   expect_identical(failures, character(0))
 })
 
+# The Bessel and Airy reference files are read in place, with the bound of the Rust tests.
+special_rows <- function(dir, file, single) {
+  path <- file.path(need("RICEMATH_SPECIAL_DATA"), dir, file)
+  table <- read.delim(path, comment.char = "#", colClasses = "character")
+  table$single <- rep(single, nrow(table))
+  table
+}
+
+# The R result of one reference row: a number, or the condition that was raised.
+special_call <- function(row, airy) {
+  name <- row[["function."]]
+  if (airy) {
+    x <- as.numeric(row[["x"]])
+    n <- NA
+  } else {
+    x <- as.numeric(row[["x"]])
+    n <- as.numeric(row[["n"]])
+  }
+  rname <- paste0("rm_", name, if (row[["single"]]) "_f32" else "")
+  f <- getExportedValue("ricemathspecial", rname)
+  tryCatch({
+    value <- if (airy && grepl("_zeros$", name)) {
+      f(x)[[x]]
+    } else if (airy && name %in% c("airy", "airy_scaled")) {
+      f(x)[[1L]]
+    } else if (airy) {
+      f(x)
+    } else if (grepl("_fill$", name)) {
+      f(x, n + 1)[[n + 1]]
+    } else if (name %in% c("bessel_jn", "bessel_yn", "bessel_in", "bessel_ine", "bessel_kn",
+                           "bessel_kne", "spherical_bessel_j", "spherical_bessel_y")) {
+      f(n, x)
+    } else {
+      f(x)
+    }
+    list(value = value, error = NULL, name = rname)
+  }, ricemath_error = function(e) list(value = NULL, error = e, name = rname))
+}
+
+special_failures <- function(table, airy) {
+  failures <- character(0)
+  seen <- character(0)
+  for (i in seq_len(nrow(table))) {
+    row <- table[i, ]
+    got <- special_call(row, airy)
+    seen <- c(seen, got$name)
+    col <- function(name) as.numeric(row[[name]])
+    eps <- if (row[["single"]]) 2^-23 else 2^-52
+    ok <- if (row[["error"]] == "-") {
+      bound <- col("k") * eps * col("scale")
+      peer <- col("peer")
+      is.null(got$error) && abs(got$value - col("o")) <= bound &&
+        (is.na(peer) || abs(got$value - peer) <= max(bound, (if (airy) 1e-8 else 1e-9) * col("scale")))
+    } else if (row[["error"]] == "NoValue") {
+      inherits(got$error, "ricemath_no_value")
+    } else {
+      inherits(got$error, "ricemath_invalid_input") && identical(got$error$field, "x")
+    }
+    if (!ok) failures <- c(failures, paste(row[["function."]], row[["x"]], row[["single"]]))
+  }
+  list(failures = failures, seen = unique(seen))
+}
+
+bessel_run <- special_failures(
+  rbind(special_rows("bessel", "bessel.tsv", FALSE), special_rows("bessel", "bessel_f32.tsv", TRUE)),
+  FALSE
+)
+airy_run <- special_failures(
+  rbind(special_rows("airy", "airy.tsv", FALSE), special_rows("airy", "airy_f32.tsv", TRUE)),
+  TRUE
+)
+
+test_that("Given each Bessel case, when called from R, then the result is within its bound", {
+  expect_identical(bessel_run$failures, character(0))
+})
+
+test_that("Given each Airy case, when called from R, then the result is within its bound", {
+  expect_identical(airy_run$failures, character(0))
+})
+
 test_that("Given the header, when the package is loaded, then each function is called by the cases", {
   header <- readLines(need("RICEMATH_SPECIAL_HEADER"))
-  pattern <- "^int32_t rm_special_(\\w+)\\(.*\\*out, rm_special_error_detail.*"
+  pattern <- "^int32_t rm_special_(\\w+)\\(.*\\*out, (uint64_t len, )?rm_special_error_detail.*"
   declared <- sub(pattern, "\\1", grep(pattern, header, value = TRUE))
   exported <- setdiff(getNamespaceExports("ricemathspecial"), "rm_version")
   expect_setequal(exported, paste0("rm_", declared))
   seen <- c(
     vapply(replayed, function(row) paste0("rm_", row[[3]], if (row[[2]] == "f32") "_f32" else ""), ""),
-    paste0("rm_", struve$function., ifelse(struve$single, "_f32", ""))
+    paste0("rm_", struve$function., ifelse(struve$single, "_f32", "")),
+    bessel_run$seen, airy_run$seen
   )
   expect_identical(setdiff(exported, seen), character(0))
 })
