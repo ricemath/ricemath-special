@@ -130,7 +130,7 @@ final class Native {
                 if (row.length != n) throw SpecialException.invalidArray("correlation", "must be n by n");
             }
         }
-        ValueLayout d = ValueLayout.JAVA_DOUBLE;
+        ValueLayout.OfDouble d = ValueLayout.JAVA_DOUBLE;
         MethodHandle function = handle(name, FunctionDescriptor.of(ValueLayout.JAVA_INT,
                 ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS,
                 ValueLayout.ADDRESS));
