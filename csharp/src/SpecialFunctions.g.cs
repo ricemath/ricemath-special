@@ -1112,4 +1112,912 @@ public static partial class SpecialFunctions
         int code = Native.StruveL1F32(x, out float result, ref detail);
         return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
     }
+
+    /// <summary>The C function <c>rm_special_bessel_j0</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double BesselJ0(double x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.BesselJ0(x, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_bessel_j0_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float BesselJ0(float x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.BesselJ0F32(x, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_bessel_j1</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double BesselJ1(double x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.BesselJ1(x, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_bessel_j1_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float BesselJ1(float x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.BesselJ1F32(x, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_bessel_y0</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double BesselY0(double x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.BesselY0(x, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_bessel_y0_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float BesselY0(float x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.BesselY0F32(x, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_bessel_y1</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double BesselY1(double x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.BesselY1(x, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_bessel_y1_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float BesselY1(float x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.BesselY1F32(x, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_bessel_i0</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double BesselI0(double x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.BesselI0(x, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_bessel_i0_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float BesselI0(float x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.BesselI0F32(x, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_bessel_i1</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double BesselI1(double x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.BesselI1(x, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_bessel_i1_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float BesselI1(float x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.BesselI1F32(x, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_bessel_i0e</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double BesselI0e(double x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.BesselI0e(x, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_bessel_i0e_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float BesselI0e(float x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.BesselI0eF32(x, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_bessel_i1e</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double BesselI1e(double x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.BesselI1e(x, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_bessel_i1e_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float BesselI1e(float x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.BesselI1eF32(x, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_bessel_k0</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double BesselK0(double x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.BesselK0(x, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_bessel_k0_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float BesselK0(float x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.BesselK0F32(x, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_bessel_k1</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double BesselK1(double x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.BesselK1(x, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_bessel_k1_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float BesselK1(float x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.BesselK1F32(x, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_bessel_k0e</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double BesselK0e(double x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.BesselK0e(x, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_bessel_k0e_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float BesselK0e(float x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.BesselK0eF32(x, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_bessel_k1e</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double BesselK1e(double x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.BesselK1e(x, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_bessel_k1e_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float BesselK1e(float x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.BesselK1eF32(x, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_airy_ai</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double AiryAi(double x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.AiryAi(x, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_airy_ai_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float AiryAi(float x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.AiryAiF32(x, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_airy_aip</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double AiryAip(double x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.AiryAip(x, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_airy_aip_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float AiryAip(float x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.AiryAipF32(x, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_airy_bi</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double AiryBi(double x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.AiryBi(x, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_airy_bi_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float AiryBi(float x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.AiryBiF32(x, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_airy_bip</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double AiryBip(double x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.AiryBip(x, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_airy_bip_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float AiryBip(float x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.AiryBipF32(x, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_airy_aie</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double AiryAie(double x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.AiryAie(x, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_airy_aie_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float AiryAie(float x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.AiryAieF32(x, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_airy_aipe</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double AiryAipe(double x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.AiryAipe(x, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_airy_aipe_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float AiryAipe(float x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.AiryAipeF32(x, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_airy_bie</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double AiryBie(double x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.AiryBie(x, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_airy_bie_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float AiryBie(float x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.AiryBieF32(x, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_airy_bipe</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double AiryBipe(double x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.AiryBipe(x, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_airy_bipe_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float AiryBipe(float x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.AiryBipeF32(x, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_bessel_jn</c>.</summary>
+    /// <param name="n">An input of the function.</param>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double BesselJn(double n, double x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.BesselJn(n, x, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_bessel_jn_f32</c>.</summary>
+    /// <param name="n">An input of the function.</param>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float BesselJn(float n, float x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.BesselJnF32(n, x, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_bessel_yn</c>.</summary>
+    /// <param name="n">An input of the function.</param>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double BesselYn(double n, double x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.BesselYn(n, x, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_bessel_yn_f32</c>.</summary>
+    /// <param name="n">An input of the function.</param>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float BesselYn(float n, float x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.BesselYnF32(n, x, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_bessel_in</c>.</summary>
+    /// <param name="n">An input of the function.</param>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double BesselIn(double n, double x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.BesselIn(n, x, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_bessel_in_f32</c>.</summary>
+    /// <param name="n">An input of the function.</param>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float BesselIn(float n, float x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.BesselInF32(n, x, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_bessel_ine</c>.</summary>
+    /// <param name="n">An input of the function.</param>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double BesselIne(double n, double x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.BesselIne(n, x, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_bessel_ine_f32</c>.</summary>
+    /// <param name="n">An input of the function.</param>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float BesselIne(float n, float x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.BesselIneF32(n, x, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_bessel_kn</c>.</summary>
+    /// <param name="n">An input of the function.</param>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double BesselKn(double n, double x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.BesselKn(n, x, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_bessel_kn_f32</c>.</summary>
+    /// <param name="n">An input of the function.</param>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float BesselKn(float n, float x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.BesselKnF32(n, x, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_bessel_kne</c>.</summary>
+    /// <param name="n">An input of the function.</param>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double BesselKne(double n, double x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.BesselKne(n, x, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_bessel_kne_f32</c>.</summary>
+    /// <param name="n">An input of the function.</param>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float BesselKne(float n, float x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.BesselKneF32(n, x, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_spherical_bessel_j</c>.</summary>
+    /// <param name="n">An input of the function.</param>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double SphericalBesselJ(uint n, double x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.SphericalBesselJ(n, x, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_spherical_bessel_j_f32</c>.</summary>
+    /// <param name="n">An input of the function.</param>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float SphericalBesselJ(uint n, float x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.SphericalBesselJF32(n, x, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_spherical_bessel_y</c>.</summary>
+    /// <param name="n">An input of the function.</param>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double SphericalBesselY(uint n, double x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.SphericalBesselY(n, x, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_spherical_bessel_y_f32</c>.</summary>
+    /// <param name="n">An input of the function.</param>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float SphericalBesselY(uint n, float x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.SphericalBesselYF32(n, x, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_bessel_j_fill</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <param name="len">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double BesselJFill(double x, double len)
+    {
+        ErrorDetail detail = default;
+        int code = Native.BesselJFill(x, len, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_bessel_j_fill_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <param name="len">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float BesselJFill(float x, float len)
+    {
+        ErrorDetail detail = default;
+        int code = Native.BesselJFillF32(x, len, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_bessel_y_fill</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <param name="len">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double BesselYFill(double x, double len)
+    {
+        ErrorDetail detail = default;
+        int code = Native.BesselYFill(x, len, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_bessel_y_fill_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <param name="len">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float BesselYFill(float x, float len)
+    {
+        ErrorDetail detail = default;
+        int code = Native.BesselYFillF32(x, len, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_bessel_i_fill</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <param name="len">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double BesselIFill(double x, double len)
+    {
+        ErrorDetail detail = default;
+        int code = Native.BesselIFill(x, len, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_bessel_i_fill_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <param name="len">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float BesselIFill(float x, float len)
+    {
+        ErrorDetail detail = default;
+        int code = Native.BesselIFillF32(x, len, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_bessel_ie_fill</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <param name="len">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double BesselIeFill(double x, double len)
+    {
+        ErrorDetail detail = default;
+        int code = Native.BesselIeFill(x, len, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_bessel_ie_fill_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <param name="len">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float BesselIeFill(float x, float len)
+    {
+        ErrorDetail detail = default;
+        int code = Native.BesselIeFillF32(x, len, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_bessel_k_fill</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <param name="len">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double BesselKFill(double x, double len)
+    {
+        ErrorDetail detail = default;
+        int code = Native.BesselKFill(x, len, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_bessel_k_fill_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <param name="len">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float BesselKFill(float x, float len)
+    {
+        ErrorDetail detail = default;
+        int code = Native.BesselKFillF32(x, len, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_bessel_ke_fill</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <param name="len">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double BesselKeFill(double x, double len)
+    {
+        ErrorDetail detail = default;
+        int code = Native.BesselKeFill(x, len, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_bessel_ke_fill_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <param name="len">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float BesselKeFill(float x, float len)
+    {
+        ErrorDetail detail = default;
+        int code = Native.BesselKeFillF32(x, len, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_airy</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double Airy(double x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.Airy(x, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_airy_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float Airy(float x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.AiryF32(x, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_airy_scaled</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double AiryScaled(double x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.AiryScaled(x, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_airy_scaled_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float AiryScaled(float x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.AiryScaledF32(x, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_airy_ai_zeros</c>.</summary>
+    /// <param name="len">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double AiryAiZeros(double len)
+    {
+        ErrorDetail detail = default;
+        int code = Native.AiryAiZeros(len, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_airy_ai_zeros_f32</c>.</summary>
+    /// <param name="len">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float AiryAiZeros(float len)
+    {
+        ErrorDetail detail = default;
+        int code = Native.AiryAiZerosF32(len, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_airy_aip_zeros</c>.</summary>
+    /// <param name="len">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double AiryAipZeros(double len)
+    {
+        ErrorDetail detail = default;
+        int code = Native.AiryAipZeros(len, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_airy_aip_zeros_f32</c>.</summary>
+    /// <param name="len">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float AiryAipZeros(float len)
+    {
+        ErrorDetail detail = default;
+        int code = Native.AiryAipZerosF32(len, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_airy_bi_zeros</c>.</summary>
+    /// <param name="len">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double AiryBiZeros(double len)
+    {
+        ErrorDetail detail = default;
+        int code = Native.AiryBiZeros(len, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_airy_bi_zeros_f32</c>.</summary>
+    /// <param name="len">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float AiryBiZeros(float len)
+    {
+        ErrorDetail detail = default;
+        int code = Native.AiryBiZerosF32(len, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_airy_bip_zeros</c>.</summary>
+    /// <param name="len">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double AiryBipZeros(double len)
+    {
+        ErrorDetail detail = default;
+        int code = Native.AiryBipZeros(len, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_airy_bip_zeros_f32</c>.</summary>
+    /// <param name="len">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float AiryBipZeros(float len)
+    {
+        ErrorDetail detail = default;
+        int code = Native.AiryBipZerosF32(len, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
 }
