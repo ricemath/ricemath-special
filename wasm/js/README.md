@@ -1422,6 +1422,41 @@ Call each function as `special.f64.<name>(...)` for `f64` or `special.f32.<name>
 
 - **Method:** The library calculates the function as the Result line defines it.
 
+## Measured inputs
+
+Every function above also accepts a measured input. A measured input is a record `{ value, stdDev }`, with
+`stdDev` in the units of the input. Pass records in the same positions as plain numbers. A call with plain
+numbers does not change: it has the same signature, errors, return type and result bits as before.
+
+| Plain call | Measured call |
+|---|---|
+| `special.f64.erf(0.5)` | `special.f64.erf({ value: 0.5, stdDev: 0.01 })` |
+| `special.f64.beta(2, 3)` | `special.f64.beta({ value: 2, stdDev: 0.1 }, 3)` |
+
+A measured call returns `{ value, stdDev, gradient, warnings, unavailable }`. `value` has the bits of the plain
+result. `gradient` holds the partial derivative for each argument, in argument order.
+
+```js
+const r = special.f64.erf({ value: 0.5, stdDev: 0.01 });
+console.log(r.value, r.stdDev); // 0.5204998778130465 0.008787825789354447
+```
+
+Notice: the library treats each measured input as independent of the others. A plain input is exact.
+For correlated inputs, use the gradient and combine it with your own covariance matrix: the standard
+deviation is the square root of `g' C g`, where `g` is `gradient` and `C` is the covariance of the inputs.
+
+```js
+const { gradient } = special.f64.beta({ value: 2, stdDev: 1 }, { value: 3, stdDev: 1 });
+const c = [[0.01, 0.005], [0.005, 0.04]]; // your covariance matrix
+const variance = gradient.reduce((s, gi, i) => s + gi * gradient.reduce((t, gj, j) => t + c[i][j] * gj, 0), 0);
+console.log(Math.sqrt(variance));
+```
+
+A record with a negative, infinite or NaN `stdDev` throws a `SpecialError` with `field` `std_dev`. An object that
+a RiceMath Uncertain value made is rejected, because its correlations would be lost. When the nominal value plus
+or minus two standard deviations leaves the range of an input, the result is complete and `warnings` holds
+`{ kind: "near_limit", input }`; the wrapper also calls `console.warn`.
+
 ## Errors
 
 A function that cannot give a result throws `SpecialError`. It is a subclass of `Error`.
