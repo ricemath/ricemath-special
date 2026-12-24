@@ -27,6 +27,7 @@ MODULES = [
     "beta_inc_inv",
     "struve",
     "bessel",
+    "airy",
 ]
 KEYS = [
     "name",

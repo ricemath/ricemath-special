@@ -91,8 +91,20 @@ def envelope(name: str, x: float) -> float:
     return 1 / (math.sqrt(math.pi) * abs(x) ** 0.25) if "p" not in name[5:] else base
 
 
+ALIAS = {"airy": "airy_ai", "airy_scaled": "airy_aie"}
+
+
+def zero_function_rows() -> list[list[str]]:
+    """Rows of the zero functions: x holds the index, o the zero, peer is not available."""
+    rows = []
+    for kind, k, zero in zero_rows(20):
+        rows.append([f"airy_{kind}_zeros", repr(float(k)), "-", zero, "nan", repr(abs(float(zero))), "8"])
+    return rows
+
+
 def rows_for(name: str, t: type, tmax: float) -> list[list[str]]:
-    """Make the rows of one function."""
+    """Make the rows of one function (the all-four calls are checked through their first value)."""
+    label, name = name, ALIAS.get(name, name)
     tiny = float(np.finfo(t).tiny)
     scaled = name.endswith("e")
     xs = [x for x in XS if not scaled or x >= 0] if scaled else [*XS, *(-x for x in XS if x)]
@@ -101,16 +113,16 @@ def rows_for(name: str, t: type, tmax: float) -> list[list[str]]:
         x = float(t(x0))
         o = reference(name, x)
         if abs(o) > tmax:
-            out.append([name, repr(x), "NoValue", "-", "-", "-", "32"])
+            out.append([label, repr(x), "NoValue", "-", "-", "-", "32"])
             continue
         if o != 0 and abs(o) < tiny:
             continue  # below the normal range of the type
         scale = max(abs(o), mp.mpf(envelope(name, x)), mp.mpf("1e-300"))
         k = 64
-        out.append([name, repr(x), "-", repr(float(o)), repr(peer(name, x)), repr(float(scale)), str(k)])
-    out.extend([name, repr(bad), "InvalidInput:x", "-", "-", "-", "32"] for bad in (math.nan, math.inf))
+        out.append([label, repr(x), "-", repr(float(o)), repr(peer(name, x)), repr(float(scale)), str(k)])
+    out.extend([label, repr(bad), "InvalidInput:x", "-", "-", "-", "32"] for bad in (math.nan, math.inf))
     if scaled:
-        out.append([name, "-1.0", "InvalidInput:x", "-", "-", "-", "32"])
+        out.append([label, "-1.0", "InvalidInput:x", "-", "-", "-", "32"])
     return out
 
 
@@ -170,7 +182,8 @@ def main() -> None:
     folder.mkdir(parents=True, exist_ok=True)
     for suffix, t in (("", np.float64), ("_f32", np.float32)):
         tmax = float(np.finfo(t).max)
-        rows = [r for name in NAMES for r in rows_for(name, t, tmax)]
+        rows = [r for name in (*NAMES, *ALIAS) for r in rows_for(name, t, tmax)]
+        rows += zero_function_rows() if not suffix else []
         text = "\n".join([*header, *("\t".join(r) for r in rows)]) + "\n"
         (folder / f"airy{suffix}.tsv").write_text(text, encoding="utf-8")
     zero_header = [
