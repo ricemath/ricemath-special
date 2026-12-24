@@ -161,8 +161,10 @@ def write_consts(date: str) -> None:
     aip0 = split(-mp.airyai(0, derivative=1))
     pi_lo = split(mp.pi)[1]
     lines = [
-        "//! Method constants of `airy`, written by `tools/oracle/gen_airy.py` "
-        f"(mpmath {mp.__version__}, 60 digits, {date}).",
+        (
+            "//! Method constants of `airy`, written by `tools/oracle/gen_airy.py` "
+            f"(mpmath {mp.__version__}, 60 digits, {date})."
+        ),
         "//! Do not edit. Each pair is the high and the low part of a double-double value.",
         "",
         "/// `Ai(0)`, high and low part.",
