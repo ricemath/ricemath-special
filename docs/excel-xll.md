@@ -81,6 +81,65 @@ The C error-kind enum numbers are: 0 success, 1 invalid input, 2 no value,
 The Excel error enum numbers used here are `xlerrValue = 15` and `xlerrNum = 36`.
 There are no enum-valued worksheet arguments.
 
+## Uncertainty
+
+Existing formulas do not change. A `_U` function takes the same inputs in the same order, then one standard
+deviation for each input. It returns a row: value, std_dev, note. The note cell is empty or holds the
+`near_limit` warning. An unavailable output shows `#N/A` in the first two cells and the reason in the note
+cell. An empty standard deviation cell counts as 0. The same name cannot work, because a cell holds one number.
+
+Plain: `=SPECIAL.ERF(0.5)`. Uncertain: `=SPECIAL.ERF_U(0.5, 0.01)`.
+
+| Excel name | Arguments | C function |
+|---|---|---|
+| `SPECIAL.ERF_U` | `x, x_sd` | `rm_special_erf_u` |
+| `SPECIAL.ERFC_U` | `x, x_sd` | `rm_special_erfc_u` |
+| `SPECIAL.ERFCX_U` | `x, x_sd` | `rm_special_erfcx_u` |
+| `SPECIAL.DAWSON_U` | `x, x_sd` | `rm_special_dawson_u` |
+| `SPECIAL.ERFI_U` | `x, x_sd` | `rm_special_erfi_u` |
+| `SPECIAL.LN_ERFC_U` | `x, x_sd` | `rm_special_ln_erfc_u` |
+| `SPECIAL.NORMAL_CDF_U` | `x, x_sd` | `rm_special_normal_cdf_u` |
+| `SPECIAL.LN_NORMAL_CDF_U` | `x, x_sd` | `rm_special_ln_normal_cdf_u` |
+| `SPECIAL.ERF_INV_U` | `p, p_sd` | `rm_special_erf_inv_u` |
+| `SPECIAL.ERFC_INV_U` | `q, q_sd` | `rm_special_erfc_inv_u` |
+| `SPECIAL.NORMAL_QUANTILE_U` | `p, p_sd` | `rm_special_normal_quantile_u` |
+| `SPECIAL.NORMAL_QUANTILE_UPPER_U` | `q, q_sd` | `rm_special_normal_quantile_upper_u` |
+| `SPECIAL.LN_NORMAL_QUANTILE_U` | `ln_p, ln_p_sd` | `rm_special_ln_normal_quantile_u` |
+| `SPECIAL.GAMMA_U` | `x, x_sd` | `rm_special_gamma_u` |
+| `SPECIAL.LN_GAMMA_U` | `x, x_sd` | `rm_special_ln_gamma_u` |
+| `SPECIAL.BETA_U` | `a, b, a_sd, b_sd` | `rm_special_beta_u` |
+| `SPECIAL.LN_BETA_U` | `a, b, a_sd, b_sd` | `rm_special_ln_beta_u` |
+| `SPECIAL.GAMMA_RATIO_U` | `a, b, a_sd, b_sd` | `rm_special_gamma_ratio_u` |
+| `SPECIAL.POCHHAMMER_U` | `x, n, x_sd, n_sd` | `rm_special_pochhammer_u` |
+| `SPECIAL.BINOMIAL_U` | `n, k, n_sd, k_sd` | `rm_special_binomial_u` |
+| `SPECIAL.LN_BINOMIAL_U` | `n, k, n_sd, k_sd` | `rm_special_ln_binomial_u` |
+| `SPECIAL.LN_POCHHAMMER_U` | `x, n, x_sd, n_sd` | `rm_special_ln_pochhammer_u` |
+| `SPECIAL.BETA_INC_U` | `a, b, x, a_sd, b_sd, x_sd` | `rm_special_beta_inc_u` |
+| `SPECIAL.BETA_INC_C_U` | `a, b, x, a_sd, b_sd, x_sd` | `rm_special_beta_inc_c_u` |
+| `SPECIAL.STUDENT_T_CDF_U` | `df, t, df_sd, t_sd` | `rm_special_student_t_cdf_u` |
+| `SPECIAL.F_CDF_U` | `d1, d2, x, d1_sd, d2_sd, x_sd` | `rm_special_f_cdf_u` |
+| `SPECIAL.F_SF_U` | `d1, d2, x, d1_sd, d2_sd, x_sd` | `rm_special_f_sf_u` |
+| `SPECIAL.BINOMIAL_CDF_U` | `k, n, p, k_sd, n_sd, p_sd` | `rm_special_binomial_cdf_u` |
+| `SPECIAL.BETA_INC_INV_U` | `a, b, p, a_sd, b_sd, p_sd` | `rm_special_beta_inc_inv_u` |
+| `SPECIAL.EXPINT_EN_U` | `n, x, n_sd, x_sd` | `rm_special_expint_en_u` |
+| `SPECIAL.EXPINT_E1_U` | `x, x_sd` | `rm_special_expint_e1_u` |
+| `SPECIAL.GAMMA_P_U` | `a, x, a_sd, x_sd` | `rm_special_gamma_p_u` |
+| `SPECIAL.GAMMA_Q_U` | `a, x, a_sd, x_sd` | `rm_special_gamma_q_u` |
+| `SPECIAL.GAMMA_P_INV_U` | `a, p, a_sd, p_sd` | `rm_special_gamma_p_inv_u` |
+| `SPECIAL.GAMMA_Q_INV_U` | `a, q, a_sd, q_sd` | `rm_special_gamma_q_inv_u` |
+| `SPECIAL.DIGAMMA_U` | `x, x_sd` | `rm_special_digamma_u` |
+| `SPECIAL.TRIGAMMA_U` | `x, x_sd` | `rm_special_trigamma_u` |
+| `SPECIAL.POLYGAMMA_U` | `n, x, n_sd, x_sd` | `rm_special_polygamma_u` |
+| `SPECIAL.HURWITZ_ZETA_U` | `s, q, s_sd, q_sd` | `rm_special_hurwitz_zeta_u` |
+| `SPECIAL.ZETA_U` | `s, s_sd` | `rm_special_zeta_u` |
+| `SPECIAL.ZETAC_U` | `s, s_sd` | `rm_special_zetac_u` |
+| `SPECIAL.DILOG_U` | `x, x_sd` | `rm_special_dilog_u` |
+| `SPECIAL.DIRICHLET_ETA_U` | `s, s_sd` | `rm_special_dirichlet_eta_u` |
+| `SPECIAL.STRUVE_H0_U` | `x, x_sd` | `rm_special_struve_h0_u` |
+| `SPECIAL.STRUVE_H1_U` | `x, x_sd` | `rm_special_struve_h1_u` |
+| `SPECIAL.STRUVE_L0_U` | `x, x_sd` | `rm_special_struve_l0_u` |
+| `SPECIAL.STRUVE_L1_U` | `x, x_sd` | `rm_special_struve_l1_u` |
+
 ## Errors
 
 Invalid inputs (including NaN, infinity and invalid orders), poles, infinite endpoints
