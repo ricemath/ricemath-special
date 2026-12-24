@@ -445,6 +445,34 @@ procedure Uncertain_Tests with SPARK_Mode => Off is
          "plain and measured values have the same bits");
    end Check_Plain_Literals;
 
+   procedure Check_Page is
+      --  Scenario "user page": the plain call comes first, the measured
+      --  section is later and has its own heading.
+      File    : Ada.Text_IO.File_Type;
+      Seen    : Boolean := False;
+      Plain_Sentence : Boolean := False;
+   begin
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, "docs/ada.md");
+      while not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            Line : constant String := Ada.Text_IO.Get_Line (File);
+         begin
+            if Line = "## Measured numbers" then
+               Seen := True;
+            elsif Seen and then Has (Line, "Plain calls do not change.") then
+               Plain_Sentence := True;
+            elsif not Seen then
+               Check
+                 (not Has (Line, "ncertain"),
+                  "the plain part of the page has no word about uncertainty");
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+      Check (Seen, "the page has the measured section");
+      Check (Plain_Sentence, "the page says that plain calls do not change");
+   end Check_Page;
+
 begin
    Check_Plain_Literals;
    Check_Float;
@@ -453,4 +481,5 @@ begin
    Check_Bad_Std_Dev;
    Check_Near_Limit;
    Check_Unavailable;
+   Check_Page;
 end Uncertain_Tests;
