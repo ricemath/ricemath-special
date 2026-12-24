@@ -34,7 +34,14 @@ is
    --  Errors: Invalid_Input "s" for NaN or infinity; No_Value at s = 1.
    function Zetac (S : Real) return R.Result;
    --  zeta(s) - 1, exact for large s. Units: none. Errors: as Zeta.
+   pragma
+     Annotate
+       (Gnatcheck,
+        Exempt_On,
+        "Recursive_Subprograms",
+        "recursion is bounded by the functional equations");
    function Dilog (X : Real) return R.Result;
+   pragma Annotate (Gnatcheck, Exempt_Off, "Recursive_Subprograms");
    --  The real dilogarithm Li_2(x). Units: none. Functional equations
    --  reduce x to |x| <= 1/2, then the series.
    --  Errors: Invalid_Input "x" for NaN, infinity or x > 1.

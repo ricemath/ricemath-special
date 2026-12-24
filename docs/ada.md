@@ -874,6 +874,42 @@ R1 : constant PG.R.Result := PG.Dirichlet_Eta (2.0);
 
 Not in this language: erf_inv, erfc_inv
 
+## Measured numbers
+
+Use this section only when an input comes from a measurement and you want the standard deviation of the result. The package `Ricemath_Special.Uncertain` is separate: you add it with one `with` clause and one instance. **Plain calls do not change.** A plain call keeps its signature, its result type, its error texts and its result bits, and a program that never names this package is not affected.
+
+The plain call and the measured call side by side (the plain call comes first):
+
+```ada
+with Ricemath_Special.Gamma;
+with Ricemath_Special.Uncertain;
+
+procedure Side_By_Side is
+   package G is new Ricemath_Special.Gamma (Long_Float);
+   package U is new Ricemath_Special.Uncertain (Long_Float);
+
+   Plain : constant G.R.Result := G.Gamma (2.5);
+   --  Plain call: a value or an error.
+
+   Measured : constant U.Result := U.Gamma ((Value => 2.5, Std_Dev => 0.05));
+   --  Measured call: one Measured (Value, Std_Dev) for each input, in the
+   --  order of the plain function.
+begin
+   null;
+end Side_By_Side;
+```
+
+The value of a measured result has the same bits as the plain result. `U.Std_Dev` gives the standard deviation of the result, and `Item.Gradient (1 .. Item.Count)` gives the partial derivatives in input order. `Std_Dev` 0 means an exact input, and all inputs exact give a standard deviation of 0. A `Std_Dev` that is negative, infinite or NaN gives an `Invalid_Input` error with the name `std_dev`. The inputs are independent. The calls cover the functions `Beta`, `Ln_Beta`, `Beta_Inc`, `Beta_Inc_Inv`, `Erf`, `Erfc`, `Erfcx`, `Dawson`, `Gamma`, `Ln_Gamma`, `Gamma_P`, `Gamma_Q`, `Gamma_P_Inv`, `Gamma_Q_Inv`, `Gamma_Ratio`, `Pochhammer`, `Digamma` and `Trigamma`. The package calls the C functions with the ending `_propagate`, so a program that uses it links the C library `ricemath_special_capi`.
+
+### How to read the note
+
+A result can carry a note. `U.Image (Item.Note)` shows it, and `U.Image (Item)` shows the number and the note.
+
+- `near_limit: p` means that the nominal value of the input `p`, plus or minus 2 standard deviations, leaves the range of the input. The full result is returned, the call is a success, and no exception is raised. The note without a name is a place where the formula changes near the nominal point.
+- `unavailable: <reason>` means that the output has no usable value. `U.Value` and `U.Std_Dev` raise the exception `U.Unavailable_Output` for such an output. A function with one output has no output left, and the call returns an error instead.
+
+A nominal value outside the range of the input is an error, as in the plain call.
+
 ## Limits
 
 The inverse error functions are not in the Ada package. Results can differ from the Rust crate in the last bits, because the Ada runtime has its own math functions. The tests hold each result within the same bounds as the Rust tests.
