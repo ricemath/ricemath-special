@@ -85,7 +85,9 @@ def correlation(items: list[Any], flags: list[bool], sds: list[float]) -> list[f
     return [v for row in matrix for v in row] if found else None
 
 
-def propagate(name: str, suffix: str, arguments: tuple[str, ...], values: tuple[object, ...]) -> float:
+def propagate(
+    name: str, suffix: str, arguments: tuple[str, ...], values: tuple[object, ...]
+) -> float:
     """Call ``rm_special_<name>_propagate`` and build the uncertain result.
 
     Raises:

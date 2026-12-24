@@ -186,7 +186,7 @@ def test_python_batch_and_typing_boundaries() -> None:
         special.struve_h0(Meas(0.5, 0.1))
     stub = (ROOT / "python" / "pyrmathspecial" / "__init__.pyi").read_text()
     plain = stub.index("def erf(x: float) -> float: ...")
-    assert stub.index("def erf(x: float | _Measured) -> typing.Any: ...") > plain
+    assert stub.index("def erf(x: _Number) -> _Result: ...") > plain
     assert stub[:plain].rstrip().endswith("@typing.overload")
 
 
