@@ -405,33 +405,64 @@ const JY_ZERO_NOT_SUPPORTED: Error = Error::NoValue {
     reason: "not supported: negative non-whole order at x = 0",
 };
 
+fn two_sum(a: f64, b: f64) -> (f64, f64) {
+    let s = a + b;
+    let bb = s - a;
+    (s, (a - (s - bb)) + (b - bb))
+}
+
+/// Product of two double-double numbers.
+fn dd_mul(a: (f64, f64), b: (f64, f64)) -> (f64, f64) {
+    let p = a.0 * b.0;
+    let e = libm::fma(a.0, b.0, -p) + (a.0 * b.1 + a.1 * b.0);
+    let s = p + e;
+    (s, e - (s - p))
+}
+
+/// Reciprocal of a double-double number.
+fn dd_inv(a: (f64, f64)) -> (f64, f64) {
+    let q = 1.0 / a.0;
+    let r = libm::fma(-q, a.0, 1.0) - q * a.1;
+    (q, r * q)
+}
+
 /// Power series DLMF 10.2.2 of `J_o(x)` for `o` not a negative whole number, `x > 0`.
 /// Returns `(sum, largest |term|)`. The first term is made by a product, so large `|o|` does not
 /// overflow in the gamma function.
 fn j_series(o: f64, x: f64) -> (f64, f64) {
     let h = 0.5 * x;
-    let mut t = if o >= 0.0 {
+    let ih = dd_inv((h, 0.0));
+    let mut t: (f64, f64);
+    if o >= 0.0 {
         let n = libm::floor(o);
         let mu = o - n;
-        let mut t = libm::pow(h, mu) / gamma_core(1.0 + mu);
+        t = (libm::pow(h, mu) / gamma_core(1.0 + mu), 0.0);
         let mut j = 1.0;
         while j <= n {
-            t *= h / (mu + j);
+            t = dd_mul(t, dd_mul((h, 0.0), dd_inv(two_sum(mu, j))));
             j += 1.0;
         }
-        t
     } else {
-        // o = w - m with 0 < w < 1: 1 / Gamma(1 + o) = prod_{j=0}^{m-1} (w - j) / Gamma(1 + w)
-        let m = libm::ceil(-o);
-        let w = o + m;
-        let mut t = libm::pow(h, w) / gamma_core(1.0 + w);
-        let mut j = 0.0;
-        while j < m {
-            t *= (w - j) / h;
+        // o = -(n + f), 0 < f < 1: 1 / Gamma(1 + o) = -sin(pi o) Gamma(n + f) / pi (reflection)
+        let a = -o;
+        let n = libm::floor(a);
+        let f = a - n;
+        let mut g = libm::pow(h, -f) * gamma_core(1.0 + f) * (-sin_pi(o) / core::f64::consts::PI);
+        if n < 1.0 {
+            g /= f;
+        }
+        t = (g, 0.0);
+        let mut j = 1.0;
+        while j < n {
+            t = dd_mul(t, dd_mul(two_sum(f, j), ih));
             j += 1.0;
         }
-        t
-    };
+        if n >= 1.0 {
+            t = dd_mul(t, ih);
+        }
+    }
+    let t = t.0 + t.1;
+    let mut t = t;
     if !t.is_finite() || t == 0.0 {
         return (t, libm::fabs(t));
     }
