@@ -29,6 +29,45 @@ module ricemath_special
 
   public :: rm_error_kind, rm_error_kind_name, rm_version, rm_detail_field, rm_detail_reason
 
+  ! Uncertain calls: one measured number (value, std_dev) for each input.
+  ! The plain calls above do not use these types and do not change.
+  integer, parameter, public :: rm_invalid_correlation = 7
+  integer, parameter, public :: rm_unavailable = 8
+  integer, parameter, public :: rm_note_none = 0
+  integer, parameter, public :: rm_note_near_limit = 1
+  integer, parameter, public :: rm_note_unavailable = 2
+
+  !> A measured number: the nominal value and its standard deviation (0 is exact).
+  type, public :: measured
+    real(c_double) :: value = 0
+    real(c_double) :: std_dev = 0
+  end type measured
+
+  !> The result of an uncertain call. gradient(1:n_inputs) holds the partial
+  !> derivatives of the value in input order. note_kind is rm_note_none,
+  !> rm_note_near_limit or rm_note_unavailable; read the text with rm_note_text.
+  type, public :: measured_result
+    real(c_double) :: value = 0
+    real(c_double) :: std_dev = 0
+    real(c_double) :: gradient(3) = 0
+    integer :: n_inputs = 0
+    integer :: note_kind = 0
+    character(len=16) :: note_input = ''
+  end type measured_result
+
+  type, bind(c) :: c_measured
+    real(c_double) :: value
+    real(c_double) :: std_dev
+  end type c_measured
+
+  type, bind(c) :: c_measured_out
+    real(c_double) :: value
+    real(c_double) :: std_dev
+    integer(c_int32_t) :: note
+  end type c_measured_out
+
+  public :: rm_note_text
+
   interface
     function c_error_kind(code) bind(c, name='rm_special_error_kind') result(kind)
       import :: c_int32_t
