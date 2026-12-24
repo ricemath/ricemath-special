@@ -1600,7 +1600,7 @@ The Faddeeva function `w(z) = exp(-z^2) erfc(-i z)` is the complex error functio
 
 ## Gauss hypergeometric function
 
-The Gauss hypergeometric function `F(a, b; c; x) = sum (a)_s (b)_s x^s / ((c)_s s!)` has real arguments here. Many distribution functions and Legendre functions are special cases of it. These functions are in the Rust module `ricemath_special::hyp2f1`; no other language has them yet. In this first stage only the direct series is used: where it cannot give a relative error of 1e-13, the answer is the error "not supported".
+The Gauss hypergeometric function `F(a, b; c; x) = sum (a)_s (b)_s x^s / ((c)_s s!)` has real arguments here. Many distribution functions and Legendre functions are special cases of it. These functions are in the Rust module `ricemath_special::hyp2f1`; no other language has them yet. The direct series and three confirmed transformations (Euler and two Pfaff forms) are used, so the range reaches `x = -1` and `x = 0.9`: where none of them gives a relative error of 1e-13, the answer is the error "not supported".
 
 ### hyp2f1
 
@@ -1611,9 +1611,9 @@ The Gauss hypergeometric function `F(a, b; c; x) = sum (a)_s (b)_s x^s / ((c)_s 
 
 **Result:** The value `F(a, b; c; x)`, no unit. `F(a, b; c; 0) = 1`.
 
-**It fails when:** an argument is not finite, or `c` is within 1e-9 of `0, -1, -2, ...` (invalid input); or the direct series cannot give the tolerance, for example for `x` above 0.9 or at or below -1 (no value, "not supported"). When `a` or `b` is a whole number `<= 0`, the sum is finite and is done for every `x`.
+**It fails when:** an argument is not finite, or `c` is within 1e-9 of `0, -1, -2, ...` (invalid input); or no method gives the tolerance: `x` above 0.9 or below -1, and the two sub-regions R1 and R2 of `docs/expansion/gauss-hypergeometric-rs.md` (no value, "not supported"). Valid range: `-1 <= x <= 0.9`, `|a|, |b| <= 30`, `1e-3 <= |c| <= 60`. When `a` or `b` is a whole number `<= 0`, the sum is finite and is done for every `x`.
 
-**Method:** The series, with the terms made by their ratio and summed in double-double arithmetic. The sum of the absolute terms gives a bound of the lost digits; a bound above 1e-15 gives "not supported".
+**Method:** The series, with the terms made by their ratio and summed in double-double arithmetic. The sum of the absolute terms gives a bound of the lost digits; the series, the Euler form `(1-x)^(c-a-b) F(c-a, c-b; c; x)` and the Pfaff forms `(1-x)^(-a) F(a, c-b; c; x/(x-1))` (and a, b swapped) are tried, and the one with the least bound is used; a bound above 1e-14 gives "not supported". The `1 - x` transformation is not used (its limit form for whole `c - a - b` has no read source).
 
 **More detail:** The error is below 1e-13 relative in the tests. For example `hyp2f1(1.0_f64, 1.0, 2.0, 0.5)` is `2 ln 2 = 1.3862943611198906`.
 
