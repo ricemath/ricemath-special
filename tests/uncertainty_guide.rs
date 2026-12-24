@@ -32,16 +32,11 @@ fn warning_example() -> Result<String, Box<dyn std::error::Error>> {
     Ok(format!("{result}\n"))
 }
 
-// Given the plain example of the page, when it runs, then it prints the text of the page.
+// Given the example of the page, when it runs, then the output equals the page and the uncertain value has the bits of the plain call.
 #[test]
-fn plain_example_matches_the_page() {
-    assert_eq!(plain_example().unwrap(), expected("plain"));
-}
-
-// Given the uncertain example, when it runs, then the value has the bits of the plain call and the output equals the page.
-#[test]
-fn uncertain_example_matches_the_page() {
-    assert_eq!(uncertain_example().unwrap(), expected("uncertain"));
+fn example_matches_the_page() {
+    let both = format!("{}{}", plain_example().unwrap(), uncertain_example().unwrap());
+    assert_eq!(both, expected("example"));
     let x = Measured::new(0.5_f64, 0.01).unwrap();
     assert_eq!(erf_u(x).unwrap().value.to_bits(), erf(0.5_f64).unwrap().to_bits());
 }
