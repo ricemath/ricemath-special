@@ -1205,4 +1205,597 @@ public final class Special {
     public static MeasuredResult betaIncInvPropagate(double[] values, double[] stdDevs, double[][] correlation) {
         return Native.propagate("rm_special_beta_inc_inv_propagate", values, stdDevs, correlation);
     }
+
+    // Uncertainty overloads: one for each in-scope method, all inputs Measured.
+
+    /**
+     * Calculates {@code gamma} with uncertainty.
+     * The value has the same bits as the plain call. A near_limit input gives a warning; a jump
+     * in the only output throws.
+     * @param x the measured argument
+     * @return the result with value, stdDev, warnings and, when available, the gradient
+     * @throws SpecialException when an input is invalid or the only output is unavailable
+     */
+    public static MeasuredResult gamma(Measured x) {
+        return Native.propagateMeasured("rm_special_gamma_propagate", x);
+    }
+
+    /**
+     * Calculates {@code lnGamma} with uncertainty.
+     * The value has the same bits as the plain call. A near_limit input gives a warning; a jump
+     * in the only output throws.
+     * @param x the measured argument
+     * @return the result with value, stdDev, warnings and, when available, the gradient
+     * @throws SpecialException when an input is invalid or the only output is unavailable
+     */
+    public static MeasuredResult lnGamma(Measured x) {
+        return Native.propagateMeasured("rm_special_ln_gamma_propagate", x);
+    }
+
+    /**
+     * Calculates {@code digamma} with uncertainty.
+     * The value has the same bits as the plain call. A near_limit input gives a warning; a jump
+     * in the only output throws.
+     * @param x the measured argument
+     * @return the result with value, stdDev, warnings and, when available, the gradient
+     * @throws SpecialException when an input is invalid or the only output is unavailable
+     */
+    public static MeasuredResult digamma(Measured x) {
+        return Native.propagateMeasured("rm_special_digamma_propagate", x);
+    }
+
+    /**
+     * Calculates {@code trigamma} with uncertainty.
+     * The value has the same bits as the plain call. A near_limit input gives a warning; a jump
+     * in the only output throws.
+     * @param x the measured argument
+     * @return the result with value, stdDev, warnings and, when available, the gradient
+     * @throws SpecialException when an input is invalid or the only output is unavailable
+     */
+    public static MeasuredResult trigamma(Measured x) {
+        return Native.propagateMeasured("rm_special_trigamma_propagate", x);
+    }
+
+    /**
+     * Calculates {@code erf} with uncertainty.
+     * The value has the same bits as the plain call. A near_limit input gives a warning; a jump
+     * in the only output throws.
+     * @param x the measured argument
+     * @return the result with value, stdDev, warnings and, when available, the gradient
+     * @throws SpecialException when an input is invalid or the only output is unavailable
+     */
+    public static MeasuredResult erf(Measured x) {
+        return Native.propagateMeasured("rm_special_erf_propagate", x);
+    }
+
+    /**
+     * Calculates {@code erfc} with uncertainty.
+     * The value has the same bits as the plain call. A near_limit input gives a warning; a jump
+     * in the only output throws.
+     * @param x the measured argument
+     * @return the result with value, stdDev, warnings and, when available, the gradient
+     * @throws SpecialException when an input is invalid or the only output is unavailable
+     */
+    public static MeasuredResult erfc(Measured x) {
+        return Native.propagateMeasured("rm_special_erfc_propagate", x);
+    }
+
+    /**
+     * Calculates {@code erfcx} with uncertainty.
+     * The value has the same bits as the plain call. A near_limit input gives a warning; a jump
+     * in the only output throws.
+     * @param x the measured argument
+     * @return the result with value, stdDev, warnings and, when available, the gradient
+     * @throws SpecialException when an input is invalid or the only output is unavailable
+     */
+    public static MeasuredResult erfcx(Measured x) {
+        return Native.propagateMeasured("rm_special_erfcx_propagate", x);
+    }
+
+    /**
+     * Calculates {@code dawson} with uncertainty.
+     * The value has the same bits as the plain call. A near_limit input gives a warning; a jump
+     * in the only output throws.
+     * @param x the measured argument
+     * @return the result with value, stdDev, warnings and, when available, the gradient
+     * @throws SpecialException when an input is invalid or the only output is unavailable
+     */
+    public static MeasuredResult dawson(Measured x) {
+        return Native.propagateMeasured("rm_special_dawson_propagate", x);
+    }
+
+    /**
+     * Calculates {@code erfInv} with uncertainty.
+     * The value has the same bits as the plain call. A near_limit input gives a warning; a jump
+     * in the only output throws.
+     * @param p the measured argument
+     * @return the result with value, stdDev, warnings and, when available, the gradient
+     * @throws SpecialException when an input is invalid or the only output is unavailable
+     */
+    public static MeasuredResult erfInv(Measured p) {
+        return Native.propagateMeasured("rm_special_erf_inv_propagate", p);
+    }
+
+    /**
+     * Calculates {@code erfcInv} with uncertainty.
+     * The value has the same bits as the plain call. A near_limit input gives a warning; a jump
+     * in the only output throws.
+     * @param q the measured argument
+     * @return the result with value, stdDev, warnings and, when available, the gradient
+     * @throws SpecialException when an input is invalid or the only output is unavailable
+     */
+    public static MeasuredResult erfcInv(Measured q) {
+        return Native.propagateMeasured("rm_special_erfc_inv_propagate", q);
+    }
+
+    /**
+     * Calculates {@code beta} with uncertainty.
+     * The value has the same bits as the plain call. A near_limit input gives a warning; a jump
+     * in the only output throws.
+     * @param a the measured argument
+     * @param b the measured argument
+     * @return the result with value, stdDev, warnings and, when available, the gradient
+     * @throws SpecialException when an input is invalid or the only output is unavailable
+     */
+    public static MeasuredResult beta(Measured a, Measured b) {
+        return Native.propagateMeasured("rm_special_beta_propagate", a, b);
+    }
+
+    /**
+     * Calculates {@code lnBeta} with uncertainty.
+     * The value has the same bits as the plain call. A near_limit input gives a warning; a jump
+     * in the only output throws.
+     * @param a the measured argument
+     * @param b the measured argument
+     * @return the result with value, stdDev, warnings and, when available, the gradient
+     * @throws SpecialException when an input is invalid or the only output is unavailable
+     */
+    public static MeasuredResult lnBeta(Measured a, Measured b) {
+        return Native.propagateMeasured("rm_special_ln_beta_propagate", a, b);
+    }
+
+    /**
+     * Calculates {@code gammaRatio} with uncertainty.
+     * The value has the same bits as the plain call. A near_limit input gives a warning; a jump
+     * in the only output throws.
+     * @param a the measured argument
+     * @param b the measured argument
+     * @return the result with value, stdDev, warnings and, when available, the gradient
+     * @throws SpecialException when an input is invalid or the only output is unavailable
+     */
+    public static MeasuredResult gammaRatio(Measured a, Measured b) {
+        return Native.propagateMeasured("rm_special_gamma_ratio_propagate", a, b);
+    }
+
+    /**
+     * Calculates {@code pochhammer} with uncertainty.
+     * The value has the same bits as the plain call. A near_limit input gives a warning; a jump
+     * in the only output throws.
+     * @param x the measured argument
+     * @param n the measured argument
+     * @return the result with value, stdDev, warnings and, when available, the gradient
+     * @throws SpecialException when an input is invalid or the only output is unavailable
+     */
+    public static MeasuredResult pochhammer(Measured x, Measured n) {
+        return Native.propagateMeasured("rm_special_pochhammer_propagate", x, n);
+    }
+
+    /**
+     * Calculates {@code gammaP} with uncertainty.
+     * The value has the same bits as the plain call. A near_limit input gives a warning; a jump
+     * in the only output throws.
+     * @param a the measured argument
+     * @param x the measured argument
+     * @return the result with value, stdDev, warnings and, when available, the gradient
+     * @throws SpecialException when an input is invalid or the only output is unavailable
+     */
+    public static MeasuredResult gammaP(Measured a, Measured x) {
+        return Native.propagateMeasured("rm_special_gamma_p_propagate", a, x);
+    }
+
+    /**
+     * Calculates {@code gammaQ} with uncertainty.
+     * The value has the same bits as the plain call. A near_limit input gives a warning; a jump
+     * in the only output throws.
+     * @param a the measured argument
+     * @param x the measured argument
+     * @return the result with value, stdDev, warnings and, when available, the gradient
+     * @throws SpecialException when an input is invalid or the only output is unavailable
+     */
+    public static MeasuredResult gammaQ(Measured a, Measured x) {
+        return Native.propagateMeasured("rm_special_gamma_q_propagate", a, x);
+    }
+
+    /**
+     * Calculates {@code gammaPInv} with uncertainty.
+     * The value has the same bits as the plain call. A near_limit input gives a warning; a jump
+     * in the only output throws.
+     * @param a the measured argument
+     * @param p the measured argument
+     * @return the result with value, stdDev, warnings and, when available, the gradient
+     * @throws SpecialException when an input is invalid or the only output is unavailable
+     */
+    public static MeasuredResult gammaPInv(Measured a, Measured p) {
+        return Native.propagateMeasured("rm_special_gamma_p_inv_propagate", a, p);
+    }
+
+    /**
+     * Calculates {@code gammaQInv} with uncertainty.
+     * The value has the same bits as the plain call. A near_limit input gives a warning; a jump
+     * in the only output throws.
+     * @param a the measured argument
+     * @param q the measured argument
+     * @return the result with value, stdDev, warnings and, when available, the gradient
+     * @throws SpecialException when an input is invalid or the only output is unavailable
+     */
+    public static MeasuredResult gammaQInv(Measured a, Measured q) {
+        return Native.propagateMeasured("rm_special_gamma_q_inv_propagate", a, q);
+    }
+
+    /**
+     * Calculates {@code betaInc} with uncertainty.
+     * The value has the same bits as the plain call. A near_limit input gives a warning; a jump
+     * in the only output throws.
+     * @param a the measured argument
+     * @param b the measured argument
+     * @param x the measured argument
+     * @return the result with value, stdDev, warnings and, when available, the gradient
+     * @throws SpecialException when an input is invalid or the only output is unavailable
+     */
+    public static MeasuredResult betaInc(Measured a, Measured b, Measured x) {
+        return Native.propagateMeasured("rm_special_beta_inc_propagate", a, b, x);
+    }
+
+    /**
+     * Calculates {@code betaIncInv} with uncertainty.
+     * The value has the same bits as the plain call. A near_limit input gives a warning; a jump
+     * in the only output throws.
+     * @param a the measured argument
+     * @param b the measured argument
+     * @param p the measured argument
+     * @return the result with value, stdDev, warnings and, when available, the gradient
+     * @throws SpecialException when an input is invalid or the only output is unavailable
+     */
+    public static MeasuredResult betaIncInv(Measured a, Measured b, Measured p) {
+        return Native.propagateMeasured("rm_special_beta_inc_inv_propagate", a, b, p);
+    }
+
+    /**
+     * Calculates {@code erfi} with uncertainty.
+     * The value has the same bits as the plain call. A near_limit input gives a warning; a jump
+     * in the only output throws.
+     * @param x the measured argument
+     * @return the result with value, stdDev, warnings and, when available, the gradient
+     * @throws SpecialException when an input is invalid or the only output is unavailable
+     */
+    public static MeasuredResult erfi(Measured x) {
+        return Native.measuredCall("rm_special_erfi_u", null, x);
+    }
+
+    /**
+     * Calculates {@code lnErfc} with uncertainty.
+     * The value has the same bits as the plain call. A near_limit input gives a warning; a jump
+     * in the only output throws.
+     * @param x the measured argument
+     * @return the result with value, stdDev, warnings and, when available, the gradient
+     * @throws SpecialException when an input is invalid or the only output is unavailable
+     */
+    public static MeasuredResult lnErfc(Measured x) {
+        return Native.measuredCall("rm_special_ln_erfc_u", null, x);
+    }
+
+    /**
+     * Calculates {@code normalCdf} with uncertainty.
+     * The value has the same bits as the plain call. A near_limit input gives a warning; a jump
+     * in the only output throws.
+     * @param x the measured argument
+     * @return the result with value, stdDev, warnings and, when available, the gradient
+     * @throws SpecialException when an input is invalid or the only output is unavailable
+     */
+    public static MeasuredResult normalCdf(Measured x) {
+        return Native.measuredCall("rm_special_normal_cdf_u", null, x);
+    }
+
+    /**
+     * Calculates {@code lnNormalCdf} with uncertainty.
+     * The value has the same bits as the plain call. A near_limit input gives a warning; a jump
+     * in the only output throws.
+     * @param x the measured argument
+     * @return the result with value, stdDev, warnings and, when available, the gradient
+     * @throws SpecialException when an input is invalid or the only output is unavailable
+     */
+    public static MeasuredResult lnNormalCdf(Measured x) {
+        return Native.measuredCall("rm_special_ln_normal_cdf_u", null, x);
+    }
+
+    /**
+     * Calculates {@code normalQuantile} with uncertainty.
+     * The value has the same bits as the plain call. A near_limit input gives a warning; a jump
+     * in the only output throws.
+     * @param p the measured argument
+     * @return the result with value, stdDev, warnings and, when available, the gradient
+     * @throws SpecialException when an input is invalid or the only output is unavailable
+     */
+    public static MeasuredResult normalQuantile(Measured p) {
+        return Native.measuredCall("rm_special_normal_quantile_u", null, p);
+    }
+
+    /**
+     * Calculates {@code normalQuantileUpper} with uncertainty.
+     * The value has the same bits as the plain call. A near_limit input gives a warning; a jump
+     * in the only output throws.
+     * @param q the measured argument
+     * @return the result with value, stdDev, warnings and, when available, the gradient
+     * @throws SpecialException when an input is invalid or the only output is unavailable
+     */
+    public static MeasuredResult normalQuantileUpper(Measured q) {
+        return Native.measuredCall("rm_special_normal_quantile_upper_u", null, q);
+    }
+
+    /**
+     * Calculates {@code lnNormalQuantile} with uncertainty.
+     * The value has the same bits as the plain call. A near_limit input gives a warning; a jump
+     * in the only output throws.
+     * @param lnP the measured argument
+     * @return the result with value, stdDev, warnings and, when available, the gradient
+     * @throws SpecialException when an input is invalid or the only output is unavailable
+     */
+    public static MeasuredResult lnNormalQuantile(Measured lnP) {
+        return Native.measuredCall("rm_special_ln_normal_quantile_u", null, lnP);
+    }
+
+    /**
+     * Calculates {@code binomial} with uncertainty.
+     * The value has the same bits as the plain call. A near_limit input gives a warning; a jump
+     * in the only output throws.
+     * @param n the measured argument
+     * @param k the measured argument
+     * @return the result with value, stdDev, warnings and, when available, the gradient
+     * @throws SpecialException when an input is invalid or the only output is unavailable
+     */
+    public static MeasuredResult binomial(Measured n, Measured k) {
+        return Native.measuredCall("rm_special_binomial_u", null, n, k);
+    }
+
+    /**
+     * Calculates {@code lnBinomial} with uncertainty.
+     * The value has the same bits as the plain call. A near_limit input gives a warning; a jump
+     * in the only output throws.
+     * @param n the measured argument
+     * @param k the measured argument
+     * @return the result with value, stdDev, warnings and, when available, the gradient
+     * @throws SpecialException when an input is invalid or the only output is unavailable
+     */
+    public static MeasuredResult lnBinomial(Measured n, Measured k) {
+        return Native.measuredCall("rm_special_ln_binomial_u", null, n, k);
+    }
+
+    /**
+     * Calculates {@code lnPochhammer} with uncertainty.
+     * The value has the same bits as the plain call. A near_limit input gives a warning; a jump
+     * in the only output throws.
+     * @param x the measured argument
+     * @param n the measured argument
+     * @return the result with value, stdDev, warnings and, when available, the gradient
+     * @throws SpecialException when an input is invalid or the only output is unavailable
+     */
+    public static MeasuredResult lnPochhammer(Measured x, Measured n) {
+        return Native.measuredCall("rm_special_ln_pochhammer_u", null, x, n);
+    }
+
+    /**
+     * Calculates {@code betaIncC} with uncertainty.
+     * The value has the same bits as the plain call. A near_limit input gives a warning; a jump
+     * in the only output throws.
+     * @param a the measured argument
+     * @param b the measured argument
+     * @param x the measured argument
+     * @return the result with value, stdDev, warnings and, when available, the gradient
+     * @throws SpecialException when an input is invalid or the only output is unavailable
+     */
+    public static MeasuredResult betaIncC(Measured a, Measured b, Measured x) {
+        return Native.measuredCall("rm_special_beta_inc_c_u", null, a, b, x);
+    }
+
+    /**
+     * Calculates {@code studentTCdf} with uncertainty.
+     * The value has the same bits as the plain call. A near_limit input gives a warning; a jump
+     * in the only output throws.
+     * @param df the measured argument
+     * @param t the measured argument
+     * @return the result with value, stdDev, warnings and, when available, the gradient
+     * @throws SpecialException when an input is invalid or the only output is unavailable
+     */
+    public static MeasuredResult studentTCdf(Measured df, Measured t) {
+        return Native.measuredCall("rm_special_student_t_cdf_u", null, df, t);
+    }
+
+    /**
+     * Calculates {@code fCdf} with uncertainty.
+     * The value has the same bits as the plain call. A near_limit input gives a warning; a jump
+     * in the only output throws.
+     * @param d1 the measured argument
+     * @param d2 the measured argument
+     * @param x the measured argument
+     * @return the result with value, stdDev, warnings and, when available, the gradient
+     * @throws SpecialException when an input is invalid or the only output is unavailable
+     */
+    public static MeasuredResult fCdf(Measured d1, Measured d2, Measured x) {
+        return Native.measuredCall("rm_special_f_cdf_u", null, d1, d2, x);
+    }
+
+    /**
+     * Calculates {@code fSf} with uncertainty.
+     * The value has the same bits as the plain call. A near_limit input gives a warning; a jump
+     * in the only output throws.
+     * @param d1 the measured argument
+     * @param d2 the measured argument
+     * @param x the measured argument
+     * @return the result with value, stdDev, warnings and, when available, the gradient
+     * @throws SpecialException when an input is invalid or the only output is unavailable
+     */
+    public static MeasuredResult fSf(Measured d1, Measured d2, Measured x) {
+        return Native.measuredCall("rm_special_f_sf_u", null, d1, d2, x);
+    }
+
+    /**
+     * Calculates {@code binomialCdf} with uncertainty.
+     * The value has the same bits as the plain call. A near_limit input gives a warning; a jump
+     * in the only output throws.
+     * @param k the measured argument
+     * @param n the measured argument
+     * @param p the measured argument
+     * @return the result with value, stdDev, warnings and, when available, the gradient
+     * @throws SpecialException when an input is invalid or the only output is unavailable
+     */
+    public static MeasuredResult binomialCdf(Measured k, Measured n, Measured p) {
+        return Native.measuredCall("rm_special_binomial_cdf_u", null, k, n, p);
+    }
+
+    /**
+     * Calculates {@code expintEn} with uncertainty.
+     * The value has the same bits as the plain call. A near_limit input gives a warning; a jump
+     * in the only output throws.
+     * @param n unsigned 32-bit order, exact
+     * @param x the measured argument
+     * @return the result with value, stdDev, warnings and, when available, the gradient
+     * @throws SpecialException when an input is invalid or the only output is unavailable
+     */
+    public static MeasuredResult expintEn(long n, Measured x) {
+        return Native.measuredCall("rm_special_expint_en_u", n, x);
+    }
+
+    /**
+     * Calculates {@code expintE1} with uncertainty.
+     * The value has the same bits as the plain call. A near_limit input gives a warning; a jump
+     * in the only output throws.
+     * @param x the measured argument
+     * @return the result with value, stdDev, warnings and, when available, the gradient
+     * @throws SpecialException when an input is invalid or the only output is unavailable
+     */
+    public static MeasuredResult expintE1(Measured x) {
+        return Native.measuredCall("rm_special_expint_e1_u", null, x);
+    }
+
+    /**
+     * Calculates {@code polygamma} with uncertainty.
+     * The value has the same bits as the plain call. A near_limit input gives a warning; a jump
+     * in the only output throws.
+     * @param n unsigned 32-bit order, exact
+     * @param x the measured argument
+     * @return the result with value, stdDev, warnings and, when available, the gradient
+     * @throws SpecialException when an input is invalid or the only output is unavailable
+     */
+    public static MeasuredResult polygamma(long n, Measured x) {
+        return Native.measuredCall("rm_special_polygamma_u", n, x);
+    }
+
+    /**
+     * Calculates {@code hurwitzZeta} with uncertainty.
+     * The value has the same bits as the plain call. A near_limit input gives a warning; a jump
+     * in the only output throws.
+     * @param s the measured argument
+     * @param q the measured argument
+     * @return the result with value, stdDev, warnings and, when available, the gradient
+     * @throws SpecialException when an input is invalid or the only output is unavailable
+     */
+    public static MeasuredResult hurwitzZeta(Measured s, Measured q) {
+        return Native.measuredCall("rm_special_hurwitz_zeta_u", null, s, q);
+    }
+
+    /**
+     * Calculates {@code zeta} with uncertainty.
+     * The value has the same bits as the plain call. A near_limit input gives a warning; a jump
+     * in the only output throws.
+     * @param s the measured argument
+     * @return the result with value, stdDev, warnings and, when available, the gradient
+     * @throws SpecialException when an input is invalid or the only output is unavailable
+     */
+    public static MeasuredResult zeta(Measured s) {
+        return Native.measuredCall("rm_special_zeta_u", null, s);
+    }
+
+    /**
+     * Calculates {@code zetac} with uncertainty.
+     * The value has the same bits as the plain call. A near_limit input gives a warning; a jump
+     * in the only output throws.
+     * @param s the measured argument
+     * @return the result with value, stdDev, warnings and, when available, the gradient
+     * @throws SpecialException when an input is invalid or the only output is unavailable
+     */
+    public static MeasuredResult zetac(Measured s) {
+        return Native.measuredCall("rm_special_zetac_u", null, s);
+    }
+
+    /**
+     * Calculates {@code dilog} with uncertainty.
+     * The value has the same bits as the plain call. A near_limit input gives a warning; a jump
+     * in the only output throws.
+     * @param x the measured argument
+     * @return the result with value, stdDev, warnings and, when available, the gradient
+     * @throws SpecialException when an input is invalid or the only output is unavailable
+     */
+    public static MeasuredResult dilog(Measured x) {
+        return Native.measuredCall("rm_special_dilog_u", null, x);
+    }
+
+    /**
+     * Calculates {@code dirichletEta} with uncertainty.
+     * The value has the same bits as the plain call. A near_limit input gives a warning; a jump
+     * in the only output throws.
+     * @param s the measured argument
+     * @return the result with value, stdDev, warnings and, when available, the gradient
+     * @throws SpecialException when an input is invalid or the only output is unavailable
+     */
+    public static MeasuredResult dirichletEta(Measured s) {
+        return Native.measuredCall("rm_special_dirichlet_eta_u", null, s);
+    }
+
+    /**
+     * Calculates {@code struveH0} with uncertainty.
+     * The value has the same bits as the plain call. A near_limit input gives a warning; a jump
+     * in the only output throws.
+     * @param x the measured argument
+     * @return the result with value, stdDev, warnings and, when available, the gradient
+     * @throws SpecialException when an input is invalid or the only output is unavailable
+     */
+    public static MeasuredResult struveH0(Measured x) {
+        return Native.measuredCall("rm_special_struve_h0_u", null, x);
+    }
+
+    /**
+     * Calculates {@code struveH1} with uncertainty.
+     * The value has the same bits as the plain call. A near_limit input gives a warning; a jump
+     * in the only output throws.
+     * @param x the measured argument
+     * @return the result with value, stdDev, warnings and, when available, the gradient
+     * @throws SpecialException when an input is invalid or the only output is unavailable
+     */
+    public static MeasuredResult struveH1(Measured x) {
+        return Native.measuredCall("rm_special_struve_h1_u", null, x);
+    }
+
+    /**
+     * Calculates {@code struveL0} with uncertainty.
+     * The value has the same bits as the plain call. A near_limit input gives a warning; a jump
+     * in the only output throws.
+     * @param x the measured argument
+     * @return the result with value, stdDev, warnings and, when available, the gradient
+     * @throws SpecialException when an input is invalid or the only output is unavailable
+     */
+    public static MeasuredResult struveL0(Measured x) {
+        return Native.measuredCall("rm_special_struve_l0_u", null, x);
+    }
+
+    /**
+     * Calculates {@code struveL1} with uncertainty.
+     * The value has the same bits as the plain call. A near_limit input gives a warning; a jump
+     * in the only output throws.
+     * @param x the measured argument
+     * @return the result with value, stdDev, warnings and, when available, the gradient
+     * @throws SpecialException when an input is invalid or the only output is unavailable
+     */
+    public static MeasuredResult struveL1(Measured x) {
+        return Native.measuredCall("rm_special_struve_l1_u", null, x);
+    }
 }

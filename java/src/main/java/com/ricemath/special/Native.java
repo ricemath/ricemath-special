@@ -168,6 +168,59 @@ final class Native {
         }
     }
 
+    // Calls rm_special_<name>_propagate with the values and deviations of the measured inputs.
+    static MeasuredResult propagateMeasured(String name, Measured... args) {
+        double[] v = new double[args.length];
+        double[] u = new double[args.length];
+        for (int i = 0; i < args.length; i++) {
+            v[i] = args[i].value();
+            u[i] = args[i].stdDev();
+        }
+        return propagate(name, v, u, null);
+    }
+
+    // Calls rm_special_<name>_u for methods with no _propagate symbol. order is null or an unsigned integer order.
+    // The C library applies the near_limit, corner and jump rules; no gradient is returned.
+    static MeasuredResult measuredCall(String name, Long order, Measured... args) {
+        int lead = order == null ? 0 : 1;
+        java.lang.foreign.StructLayout pair = MemoryLayout.structLayout(
+                ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE);
+        MemoryLayout[] layouts = new MemoryLayout[lead + args.length + 2];
+        if (lead == 1) layouts[0] = ValueLayout.JAVA_INT;
+        for (int i = 0; i < args.length; i++) layouts[lead + i] = pair;
+        layouts[lead + args.length] = ValueLayout.ADDRESS;
+        layouts[lead + args.length + 1] = ValueLayout.ADDRESS;
+        MethodHandle function = handle(name, FunctionDescriptor.of(ValueLayout.JAVA_INT, layouts));
+        ValueLayout.OfDouble d = ValueLayout.JAVA_DOUBLE;
+        try (Arena arena = Arena.ofConfined()) {
+            Object[] arguments = new Object[layouts.length];
+            if (lead == 1) arguments[0] = unsigned(order);
+            for (int i = 0; i < args.length; i++) {
+                MemorySegment m = arena.allocate(pair);
+                m.setAtIndex(d, 0, args[i].value());
+                m.setAtIndex(d, 1, args[i].stdDev());
+                arguments[lead + i] = m;
+            }
+            MemorySegment out = arena.allocate(24, 8);
+            MemorySegment detail = arena.allocate(208, 8);
+            arguments[lead + args.length] = out;
+            arguments[lead + args.length + 1] = detail;
+            int code = (int) invoke(function, arguments);
+            if (code != 0) throw SpecialException.read(detail);
+            int note = out.get(ValueLayout.JAVA_INT, 16);
+            java.util.List<String> warnings = new java.util.ArrayList<>();
+            String reason = null;
+            if (note != 0) {
+                String text = noteText(note);
+                if ((note & 255) == 2) reason = text;
+                else warnings.add(text);
+            }
+            MeasuredResult result = new MeasuredResult(out.get(d, 0), out.get(d, 8), new double[0], warnings, reason);
+            if (!warnings.isEmpty()) LOG.log(System.Logger.Level.WARNING, "near_limit: " + warnings.get(0));
+            return result;
+        }
+    }
+
     // FFM requires native access; the note text is a static NUL-terminated C string.
     @SuppressWarnings("restricted")
     private static String noteText(int note) {
