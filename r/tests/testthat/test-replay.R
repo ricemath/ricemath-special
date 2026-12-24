@@ -158,6 +158,23 @@ test_that("Given each Airy case, when called from R, then the result is within i
   expect_identical(airy_run$failures, character(0))
 })
 
+zeros_single <- c("airy_ai_zeros", "airy_aip_zeros", "airy_bi_zeros", "airy_bip_zeros")
+
+test_that("Given the single-precision zeros, when called from R, then they match the double ones", {
+  for (name in zeros_single) {
+    wide <- getExportedValue("ricemathspecial", paste0("rm_", name))(6)
+    narrow <- getExportedValue("ricemathspecial", paste0("rm_", name, "_f32"))(6)
+    expect_length(narrow, 6L)
+    expect_true(all(abs(narrow - wide) <= 4 * 2^-23 * abs(wide)))
+  }
+})
+
+test_that("Given a bad order or length, when called from R, then an R error is raised", {
+  expect_s3_class(tryCatch(rm_bessel_jn(1.5, 1), ricemath_error = function(e) e), "ricemath_invalid_input")
+  expect_s3_class(tryCatch(rm_airy_ai_zeros(-1), ricemath_error = function(e) e), "ricemath_invalid_input")
+  expect_s3_class(tryCatch(rm_bessel_k0(-1), ricemath_error = function(e) e), "ricemath_error")
+})
+
 test_that("Given the header, when the package is loaded, then each function is called by the cases", {
   header <- readLines(need("RICEMATH_SPECIAL_HEADER"))
   pattern <- "^int32_t rm_special_(\\w+)\\(.*\\*out, (uint64_t len, )?rm_special_error_detail.*"
@@ -167,7 +184,7 @@ test_that("Given the header, when the package is loaded, then each function is c
   seen <- c(
     vapply(replayed, function(row) paste0("rm_", row[[3]], if (row[[2]] == "f32") "_f32" else ""), ""),
     paste0("rm_", struve$function., ifelse(struve$single, "_f32", "")),
-    bessel_run$seen, airy_run$seen
+    bessel_run$seen, airy_run$seen, paste0("rm_", zeros_single, "_f32")
   )
   expect_identical(setdiff(exported, seen), character(0))
 })
