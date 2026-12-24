@@ -144,5 +144,5 @@ fn each_function_has_a_full_section() {
         );
         count += 1;
     }
-    assert_eq!(count, 21);
+    assert_eq!(count, 47);
 }
