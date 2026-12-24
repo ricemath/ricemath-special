@@ -2,8 +2,8 @@
 
 Run: python3 tools/oracle/gen_faddeeva.py --date YYYY-MM-DD. The generator shares no code with the
 crate. Route O: mpmath at 60 digits (w(z) = exp(-z^2) erfc(-i z); the Voigt derivatives by mpmath
-numeric differentiation of the profile, not by a formula of the crate). The area of the Voigt profile
-is checked here by a separate mpmath integral of the profile.
+numeric differentiation of the profile, not by a formula of the crate). The area of the Voigt
+profile is checked here by a separate mpmath integral of the profile.
 """
 
 import argparse
@@ -222,10 +222,10 @@ def main() -> None:
         "# functions; Voigt: Re w, and mp.diff for the derivatives",
         "# inputs of the f32 file are rounded to f32; the oracle is computed at the rounded inputs",
         "# the area of the profile is 1: checked by a separate mpmath integral at generation",
-        "# columns: function a1 a2 a3 (arguments; '-' none) error (- or NoValue) o1 o2 (Re and Im,"
-        " or the value in o1; the std_dev for voigt_profile_u) scale k",
-        "# Gaussian-dominated rows (gamma <= sigma > 0): scale is multiplied by"
-        " 1 + max(0, (x^2 - gamma^2) / (2 sigma^2))",
+        "# columns: function a1 a2 a3 (arguments; '-' none) error (- or NoValue) o1 o2",
+        "# (Re and Im, or the value in o1; the std_dev for voigt_profile_u) scale k",
+        "# Gaussian-dominated rows (gamma <= sigma > 0): scale is multiplied by",
+        "# 1 + max(0, (x^2 - gamma^2) / (2 sigma^2))",
         "# bound: |y - o| <= k eps scale; scale = |w| (w), max(1, |erf|) (erf family),",
         "# |V| + |x V_x| + |sigma V_sigma| + |gamma V_gamma| (profile),",
         "# |dV| + that / max(|x|, sigma, gamma) (derivatives; sigma for dsigma when sigma > 0)",
