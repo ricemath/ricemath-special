@@ -4,6 +4,8 @@ Release notes for users of ricemath-special.
 
 ## Unreleased
 
+- Fortran and COBOL: `tools/gate.sh` now builds and runs the tests of `fortran/` and `cobol/` against the C library and fails when `fpm`, `gfortran` or `cobc` is missing. `fortran/fpm.toml` links the C library. The COBOL dispatch generator skips the fill and zeros functions. COBOL `gamma_sign` is a plain `CALL "rm_special_gamma_sign"` (replayed from the fixtures); it has no `-U` form.
+
 - Rust: the module `lambert_w` with the Lambert W function (branches 0 and -1), the Wright omega function, their derivatives, forms that take the distance from the branch point -1/e, and the `_u` forms of the three functions. No other language has them yet.
 - Go: the Bessel functions J, Y, I, K (with the scaled, spherical and fill forms) and the Airy functions with their zeros, as pure Go code. See docs/go.md.
 - Rust: the module `airy` with the Airy functions Ai and Bi, their derivatives, the scaled forms for x >= 0, one call for all four values, and the first n zeros of Ai, Ai', Bi and Bi'. No other language has them yet.
