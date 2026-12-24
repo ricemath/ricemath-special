@@ -44,6 +44,22 @@ static struct {
 #include "udf_list.h"
 #undef UDF
 };
+/* The measured (_U) rows: procedure, Excel name, help, argument types and names, and the inputs. */
+#include "udf_list_shapes_u.h"
+static struct {
+    const char *procedure;
+    const char *name;
+    const char *help;
+    const char *type;
+    const char *names;
+    unsigned inputs;
+    unsigned seen;
+} uentries[] = {
+#define UDFU(name, id, shape, help) \
+    {"xll_" #name "_u", "SPECIAL." #id "_U", help U_HELP_TAIL, TYPE_##shape##_u, NAMES_##shape##_u, INPUTS_##shape##_u, 0},
+#include "udf_list_u.h"
+#undef UDFU
+};
 static unsigned failures;
 static unsigned registrations;
 static unsigned frees;
@@ -70,8 +86,20 @@ __declspec(dllexport) int WINAPI MdCallBack12(int function, int count, XLOPER12 
     }
     if (function == xlFree) { check(count == 1); ++frees; return xlretSuccess; }
     if (function == xlCoerce && count == 1) { *result = *args[0]; return xlretSuccess; }
-    if (function != xlfRegister || count < 11 || count > 13) { ++failures; return 1; }
+    if (function != xlfRegister || count < 11 || count > 16) { ++failures; return 1; }
     unsigned matched = 0;
+    for (unsigned i = 0; i < sizeof(uentries) / sizeof(uentries[0]); ++i) {
+        if (equals(args[1], uentries[i].procedure) == 0) { continue; }
+        ++uentries[i].seen;
+        ++matched;
+        check(equals(args[0], "test.xll") && equals(args[2], uentries[i].type) &&
+              equals(args[3], uentries[i].name) && equals(args[4], uentries[i].names) &&
+              args[5]->xltype == xltypeNum && args[5]->val.num == 1.0 &&
+              equals(args[6], "ricemath special") && equals(args[9], uentries[i].help) &&
+              equals(args[10], "Dimensionless finite real number; order n must be an unsigned 32-bit integer.") &&
+              equals(args[10 + uentries[i].inputs], SD_HELP));
+        check(count == 10 + 2 * (int)uentries[i].inputs);
+    }
     for (unsigned i = 0; i < sizeof(entries) / sizeof(entries[0]); ++i) {
         if (equals(args[1], entries[i].procedure) == 0) { continue; }
         ++entries[i].seen;
@@ -314,11 +342,14 @@ int main(int argc, char **argv) {
     check(open_addin != NULL && close_addin != NULL && info != NULL);
     coverage();
     if (open_addin != NULL) {
-        check(open_addin() == 1 && registrations == sizeof(entries) / sizeof(entries[0]) && frees == 1);
+        check(open_addin() == 1 &&
+              registrations == sizeof(entries) / sizeof(entries[0]) + sizeof(uentries) / sizeof(uentries[0]) &&
+              frees == 1);
         for (unsigned i = 0; i < sizeof(entries) / sizeof(entries[0]); ++i) {
             check(entries[i].seen == 1);
             exercise(library, i);
         }
+        for (unsigned i = 0; i < sizeof(uentries) / sizeof(uentries[0]); ++i) { check(uentries[i].seen == 1); }
         reject_registration = 1;
         check(open_addin() == 0 && frees == 2);
     }
