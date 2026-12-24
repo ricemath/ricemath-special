@@ -10,6 +10,7 @@ import argparse
 import itertools
 import pathlib
 import platform
+from typing import Any
 
 import mpmath as mp
 import numpy as np
@@ -17,6 +18,7 @@ import scipy
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 DPS = 60
+Num = Any  # mpmath numbers have no static type
 
 W_X = (0.0, 1e-8, 0.01, 0.1, 0.3, 0.299999, 0.6, 1.0, 2.0, 3.3, 5.0, 6.5, 7.9, 8.1)
 W_X += (10.0, 20.0, 50.0, 1e5, 1e10)
@@ -68,12 +70,12 @@ OVERFLOW = 709.78
 SMALL = 1e-290
 
 
-def w_ref(z: mp.mpf | mp.mpc) -> mp.mpf | mp.mpc:
+def w_ref(z: Num) -> Num:
     """Return the Faddeeva function from its definition."""
     return mp.exp(-z * z) * mp.erfc(-1j * z)
 
 
-def erf_ref(z: mp.mpf | mp.mpc, kind: str) -> mp.mpf | mp.mpc:
+def erf_ref(z: Num, kind: str) -> Num:
     """Return erf, erfc or erfi of a complex argument."""
     if kind == "erf_complex":
         return mp.erf(z)
@@ -82,7 +84,7 @@ def erf_ref(z: mp.mpf | mp.mpc, kind: str) -> mp.mpf | mp.mpc:
     return -1j * mp.erf(1j * z)
 
 
-def v_ref(x: mp.mpf | mp.mpc, s: mp.mpf | mp.mpc, g: mp.mpf | mp.mpc) -> mp.mpf | mp.mpc:
+def v_ref(x: Num, s: Num, g: Num) -> Num:
     """Return the profile; sigma = 0 is the Lorentz profile and gamma = 0 the Gaussian."""
     if s == 0:
         return g / (mp.pi * (x * x + g * g))
@@ -92,9 +94,7 @@ def v_ref(x: mp.mpf | mp.mpc, s: mp.mpf | mp.mpc, g: mp.mpf | mp.mpc) -> mp.mpf 
     return mp.re(w_ref(z)) / (s * mp.sqrt(2 * mp.pi))
 
 
-def v_deriv(
-    name: str, x: mp.mpf | mp.mpc, s: mp.mpf | mp.mpc, g: mp.mpf | mp.mpc
-) -> mp.mpf | mp.mpc:
+def v_deriv(name: str, x: Num, s: Num, g: Num) -> Num:
     """Return a derivative of the profile by numeric differentiation of v_ref."""
     if name == "voigt_profile_dx":
         return mp.diff(lambda t: v_ref(t, s, g), x)
@@ -107,12 +107,12 @@ def v_deriv(
     return mp.diff(lambda t: v_ref(x, s, t), g)
 
 
-def rnd(v: mp.mpf | mp.mpc, t: type) -> float:
+def rnd(v: Num, t: type) -> float:
     """Round v to the type t (float32 or float64)."""
     return float(t(float(v)))
 
 
-def fmt(v: mp.mpf | mp.mpc) -> str:
+def fmt(v: Num) -> str:
     """Write a number with all digits."""
     return repr(float(v))
 
