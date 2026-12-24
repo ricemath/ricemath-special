@@ -949,6 +949,28 @@ Newest first. The [full changelog](https://github.com/ricemath/ricemath-special/
 - **0.1.1 (2026-12-11):** first release of `pyrmathspecial` on PyPI. It has the 21 functions below, each in f64 and in f32, with the error classes and the type stubs. Wheels contain a compiled module and need no dependency.
 - **0.1.0 (2026-12-08):** first release of the library that the package uses. It has the 21 functions, input checks and a validation report. The package was not on PyPI in this version.
 
+## Uncertain inputs
+
+A measurement is any object with numeric `nominal` and `std_dev` attributes. The same function
+accepts it in place of a number, next to plain numbers or other measurements. Plain calls do not
+change. Compare the two calls side by side:
+
+```python
+import pyrmathspecial as special
+
+plain = special.erf(0.5)                        # a float
+measured = special.erf(measurement(0.5, 0.01))  # your own type; same nominal bits as `plain`
+```
+
+The result is built with your operators as `value + sum(g[i] * (x[i] - x[i].nominal))`, where the
+gradient `g` comes from the C library. If a measurement has a `covariance(other)` method, the
+correlations go to the C library, and the same object in two arguments has correlation 1. A
+nominal value out of range, or a negative or non-finite `std_dev`, raises the usual error classes
+and the message names `std_dev` or the input. An input near a limit issues `special.NearLimitWarning`
+(a `UserWarning`) that names the input. An output without a valid deviation raises
+`special.SpecialError`. The Struve functions and `gamma_sign` take plain numbers only, and a list or
+an array of measurements raises `TypeError`.
+
 ## Help
 
 Ask a question or report a problem on the [issues page](https://github.com/ricemath/ricemath-special/issues).
