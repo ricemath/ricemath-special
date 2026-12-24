@@ -527,13 +527,18 @@ def main() -> None:
     def vec(label: str, wanted: list[str]) -> str:
         return f".{label} <- c({', '.join(chr(34) + n + chr(34) for n in wanted)})\n"
 
-    kinds = (
+    kinds_text = (
         vec("uint_names", [n for n, t, _ in functions if t[0] == "uint32_t"])
         + vec("int_names", [n for n, t, _ in functions if t[0] == "int32_t"])
         + vec("len_names", [n for n, t, _ in functions if t[-1] == "uint64_t"])
     )
-    code = R_HEAD + names + R_BODY.replace("@KINDS@", kinds)
->>>>>>> origin/dev-001
+    code = (
+        R_HEAD
+        + names
+        + R_BODY.replace("@KINDS@", kinds_text)
+        .replace("@PROPAGATED@", listed)
+        .replace("@LEADS@", leads)
+    )
     for n, _, a in functions:
         args = ", ".join(a)
         for suffix, single in (("", "FALSE"), ("_f32", "TRUE")):
