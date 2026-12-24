@@ -72,3 +72,7 @@ series may be flushed to 0.
 - Spherical fill functions (all orders of j and y in one call): the single-order functions use the same recurrences.
 - Cost: J_n and I_n for `x > 25` and `n` near or above `x` take O(max(n, x)) steps; the fill functions for `J` with
   `x > 25` take O(max(len, x)) steps when `len` is above `x - 3 x^(1/3)`.
+
+## Languages that have the functions now
+
+Go (pure Go, package `special`): all functions of this note. Ada, WebAssembly, JavaScript and the Excel add-in: not yet.
