@@ -687,7 +687,7 @@ step "Fortran and COBOL: tests of fortran/ and cobol/ against the C library"
 cargo build --offline --locked $J --release -p ricemath-special-capi
 mkdir -p target/langs
 cargo run --offline --locked $J --release --quiet -p ricemath-special-wasm --example fixture_results > target/langs/fixture_results.tsv
-export PATH="$HOME/.local/rlang/bin:$PATH"
+export PATH="$PATH:$HOME/.local/rlang/bin"
 for tool in fpm gfortran cobc cc python3; do
   command -v "$tool" >/dev/null || { echo "ERROR: required tool $tool is missing"; exit 1; }
 done
@@ -700,7 +700,7 @@ step "COBOL: replay and uncertain tests with cobc"
 python3 -I cobol/tools/gen_dispatch.py capi/include/ricemath_special.h target/langs/cobol
 cc -c -Icapi/include target/langs/cobol/rmcob_f32.c -o target/langs/cobol/shim.o
 for t in replay uncertain; do
-  cobc -x -fixed -Wall -fstatic-call -I cobol/copy -I target/langs/cobol -o "target/langs/cobol/$t" "cobol/tests/$t.cob" target/langs/cobol/shim.o "$LANG_LIB/libricemath_special_capi.a" -lpthread -ldl -lm
+  cobc -x -Wall -fstatic-call -I cobol/copy -I target/langs/cobol -o "target/langs/cobol/$t" "cobol/tests/$t.cob" target/langs/cobol/shim.o "$LANG_LIB/libricemath_special_capi.a" -lpthread -ldl -lm
 done
 target/langs/cobol/replay target/langs/fixture_results.tsv | tee target/langs/cobol/replay.out
 grep -q "replay: ok" target/langs/cobol/replay.out
