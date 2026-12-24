@@ -5,6 +5,7 @@ Release notes for users of ricemath-special.
 ## Unreleased
 
 - Rust: the module `lambert_w` with the Lambert W function (branches 0 and -1), the Wright omega function, their derivatives, forms that take the distance from the branch point -1/e, and the `_u` forms of the three functions. No other language has them yet.
+- Go: the Bessel functions J, Y, I, K (with the scaled, spherical and fill forms) and the Airy functions with their zeros, as pure Go code. See docs/go.md.
 - Rust: the module `airy` with the Airy functions Ai and Bi, their derivatives, the scaled forms for x >= 0, one call for all four values, and the first n zeros of Ai, Ai', Bi and Bi'. No other language has them yet.
 
 - Rust: the module `bessel` with the Bessel functions J, Y, I, K of integer order (also the scaled forms of I and K), the spherical Bessel functions j and y, and fill functions for the orders 0 to n. No other language has them yet.
