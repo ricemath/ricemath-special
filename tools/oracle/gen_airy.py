@@ -15,7 +15,7 @@ sp: Any
 mp, scipy, sp = map(importlib.import_module, ("mpmath", "scipy", "scipy.special"))
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
-mp.mp.dps = 60  # noqa
+mp.mp.dps = 60
 XS = (
     0,
     1e-8,
