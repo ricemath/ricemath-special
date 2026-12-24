@@ -151,3 +151,25 @@ fn measured_forms() {
     let r = wright_omega_u(Measured::new(2.0_f64, 0.01).unwrap()).unwrap();
     assert!((r.std_dev - 0.01 * wright_omega_prime(2.0_f64).unwrap()).abs() <= 1e-15);
 }
+
+#[test]
+fn measured_error_is_below_the_documented_bound() {
+    // The documented bound is 8 eps relative (the table bound is 64 eps); print the worst per function.
+    let mut worst = std::collections::BTreeMap::<String, f64>::new();
+    let data = include_str!("data/lambert_w/lambert_w.tsv");
+    for line in data.lines().filter(|l| !l.starts_with('#')).skip(1) {
+        let f: Vec<_> = line.split('\t').collect();
+        if f[2] != "-" {
+            continue;
+        }
+        let (x, o): (f64, f64) = (f[1].parse().unwrap(), f[3].parse().unwrap());
+        let y = call(f[0], x).unwrap();
+        let ratio = (y - o).abs() / (o.abs() * f64::EPSILON);
+        let e = worst.entry(f[0].to_string()).or_insert(0.0);
+        *e = e.max(ratio);
+    }
+    for (name, ratio) in &worst {
+        println!("{name}: {ratio:.2} eps");
+        assert!(*ratio <= 8.0, "{name}: {ratio}");
+    }
+}
