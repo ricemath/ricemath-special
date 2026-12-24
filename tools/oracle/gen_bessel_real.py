@@ -21,6 +21,7 @@ NUS = sorted(
      -1 / 3, -0.5, -2 / 3, -1.5, -2.5, -7.25, -20.0, -50.5, -100.5, -200.0, -3.0}
     | {w + d for w in W[1:] for d in (1e-8, -1e-8)}
 )
+NAMES = ("bessel_i_nu", "bessel_k_nu", "bessel_i_nu_scaled", "bessel_k_nu_scaled", "bessel_ik_nu")
 F64_MAX = 1.7976931348623157e308
 F64_TINY = 2.2250738585072014e-308
 
@@ -57,10 +58,10 @@ def write(path: str, date: str) -> None:
     lines = [
         f"# generator: gen_bessel_real.py version 1; date {date}",
         f"# Python {sys.version.split()[0]}; mpmath {mp.__version__}; precision 60 digits",
-        "# O: mpmath besseli, besselk. Columns: nu x I K e^-x I e^x K; - = outside normal f64 range",
-        "nu\tx\ti\tk\tis\tks",
+        "# O: mpmath besseli, besselk. Columns: function nu x I K e^-x I e^x K; - = outside normal f64 range",
+        "function\tnu\tx\ti\tk\tis\tks",
     ]
-    lines += ["\t".join([repr(nu), repr(x), *ik(nu, x)]) for nu, x in pts]
+    lines += ["\t".join([NAMES[n % 5], repr(nu), repr(x), *ik(nu, x)]) for n, (nu, x) in enumerate(pts)]
     with open(path, "w", encoding="utf-8") as fh:
         fh.write("\n".join(lines) + "\n")
     print(f"{len(pts)} rows")

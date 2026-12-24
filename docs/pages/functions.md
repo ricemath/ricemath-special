@@ -1656,7 +1656,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** Trapezoid rule for K and the recurrence in the order; series or continued fraction with the Wronskian for I. See `docs/expansion/bessel-real-order-rs.md`.
 
-**More detail:** The relative error is at most 5e-15 (1e-13 near `x` = `nu`). For example `bessel_i_nu_scaled(0.5_f64, 1.0)` is 0.3449522313935868.
+**More detail:** The relative error is at most 5e-15 (1e-13 near `x` = `nu`). For example `bessel_i_nu_scaled(0.5_f64, 1.0)` is 0.3449513138882446.
 
 **How it fits:** Real-order companion of [bessel_in](#bessel_in) and [bessel_kn](#bessel_kn).
 

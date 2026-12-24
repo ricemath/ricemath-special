@@ -16,14 +16,14 @@ type Row = (f64, f64, [Option<f64>; 4]);
 fn rows() -> Vec<Row> {
     TABLE
         .lines()
-        .filter(|l| !l.starts_with('#') && !l.starts_with("nu\t"))
+        .filter(|l| !l.starts_with('#') && !l.starts_with("function\t"))
         .map(|l| {
             let c: Vec<&str> = l.split('\t').collect();
             let p = |s: &str| s.parse::<f64>().ok();
             (
-                c[0].parse().unwrap(),
                 c[1].parse().unwrap(),
-                [p(c[2]), p(c[3]), p(c[4]), p(c[5])],
+                c[2].parse().unwrap(),
+                [p(c[3]), p(c[4]), p(c[5]), p(c[6])],
             )
         })
         .collect()
@@ -92,11 +92,11 @@ fn pair_call_matches_single_calls() {
 fn spot_values_and_closed_form() {
     let tol = 10.0 * EPS;
     let i = bessel_i_nu(0.5_f64, 1.0).unwrap();
-    assert!(rel(i, 0.937_674_888_245_487_65) < tol);
+    assert!(rel(i, 0.937_674_888_245_487_7) < tol);
     let k = bessel_k_nu(0.5_f64, 1.0).unwrap();
-    assert!(rel(k, 0.461_068_504_447_894_56) < tol);
+    assert!(rel(k, 0.461_068_504_447_894_6) < tol);
     let k3 = bessel_k_nu(1.0_f64 / 3.0, 2.0).unwrap();
-    assert!(rel(k3, 0.116_544_961_296_165_25) < 1e-14);
+    assert!(rel(k3, 0.116_544_961_296_165_25_f64) < 1e-14);
     for x in [0.01_f64, 0.3, 1.0, 4.0, 25.0] {
         let c = (core::f64::consts::PI / (2.0 * x)).sqrt() * (-x).exp();
         assert!(rel(bessel_k_nu(0.5, x).unwrap(), c) < tol, "x {x}");

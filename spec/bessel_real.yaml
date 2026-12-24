@@ -5,7 +5,7 @@ row: SPECIAL-BESSEL-REAL-ORDER-RS-1
 functions: [bessel_i_nu, bessel_k_nu, bessel_i_nu_scaled, bessel_k_nu_scaled, bessel_ik_nu]
 signatures: "pub fn bessel_i_nu<T: Float>(nu: T, x: T) -> Result<T, Error>; pub fn bessel_k_nu<T: Float>(nu: T, x: T) -> Result<T, Error>; pub fn bessel_i_nu_scaled<T: Float>(nu: T, x: T) -> Result<T, Error>; pub fn bessel_k_nu_scaled<T: Float>(nu: T, x: T) -> Result<T, Error>; pub fn bessel_ik_nu<T: Float>(nu: T, x: T) -> Result<(T, T), Error>"
 summary: "Modified Bessel functions I and K of real order nu, scaled forms and the pair call"
-fixture: ../data/bessel_real/ik.tsv bessel_i_nu
+fixture: ../data/bessel_real/ik.tsv bessel_ik_nu
 formula: "K: trapezoid rule on exp(-x (cosh t - 1)) cosh(v t) for the base orders, upward recurrence in the order; I: power series (x <= 2), continued fraction of I_{v+1}/I_v with the Wronskian (x > 2), reflection 10.27.2 for negative order; whole order calls the integer functions"
 range_note: "|nu| <= 200, 0 <= x <= 1e5, else InvalidInput; x = 0 gives the limits (K = infinity; I_nu at negative non-whole nu is NoValue, not supported); overflow gives NoValue; relative error 5e-15 in general (worst 4.6e-15), 1e-13 for 0.5 nu <= x <= 2 nu; fixture tests/data/bessel_real/ik.tsv"
 citations:

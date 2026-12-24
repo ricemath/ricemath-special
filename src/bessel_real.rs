@@ -157,7 +157,7 @@ fn i_series(nu: f64, x: f64) -> f64 {
 }
 
 fn is_whole(v: f64) -> bool {
-    libm::floor(v) == v
+    libm::fabs(libm::floor(v) - v) < f64::MIN_POSITIVE
 }
 
 /// `(e^-x I_nu(x), e^x K_nu(x))` for `0 < x`; `I` is skipped when `want_i` is false.
@@ -165,7 +165,11 @@ fn ik_scaled(nu: f64, x: f64, want_i: bool) -> Result<(f64, f64), Error> {
     let a = libm::fabs(nu);
     if is_whole(nu) {
         // whole order: the integer functions of `bessel` (same result by construction)
-        let n = a as i32;
+        let (mut n, mut t) = (0_i32, 0.0);
+        while t < a {
+            t += 1.0;
+            n += 1;
+        }
         let ks = crate::bessel::bessel_kne::<f64>(n, x).unwrap_or(f64::INFINITY);
         let is = if want_i {
             crate::bessel::bessel_ine::<f64>(n, x)?
@@ -269,7 +273,7 @@ pub fn bessel_i_nu<T: Float>(nu: T, x: T) -> Result<T, Error> {
 ///
 /// ```
 /// let y = ricemath_special::bessel_real::bessel_i_nu_scaled(0.5_f64, 1.0_f64).unwrap();
-/// assert!((y - 0.344_952_231_393_586_8).abs() < 1e-13);
+/// assert!((y - 0.344_951_313_888_244_6).abs() < 1e-13);
 /// ```
 ///
 /// # See also
