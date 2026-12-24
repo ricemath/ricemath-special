@@ -493,6 +493,40 @@ mod tests {
             assert_eq!(wasm_address(pointer), expected);
         }
     }
+    #[test]
+    fn measured_calls_keep_plain_value_bits_and_report_shape() {
+        for id in (0..48_u32).filter(|id| *id != 16) {
+            let n = ARGUMENT_NAMES[id as usize].len();
+            let values: Vec<f64> = (0..n).map(|i| 0.4 + 0.1 * i as f64).collect();
+            let mut plain = Vec::new();
+            let mut measured = Vec::new();
+            // Whole orders for the exact inputs; the remaining values are interior points.
+            let mut args = values.clone();
+            if matches!(id, 42 | 43) {
+                args[0] = 2.0;
+            }
+            if id == 35 {
+                args[0] = 2.0;
+                args[1] = 6.0;
+            }
+            if call::<f64>(id, &args, &mut plain).is_err() {
+                continue;
+            }
+            args.extend(core::iter::repeat_n(0.0, n));
+            assert!(
+                call_u::<f64>(id, &args, &mut measured).is_ok(),
+                "function {id}"
+            );
+            assert_eq!(measured.len(), n + 3, "function {id}");
+            assert_eq!(measured[0].to_bits(), plain[0].to_bits(), "function {id}");
+            assert_eq!(measured[1], 0.0, "function {id}");
+        }
+        let mut out = Vec::new();
+        assert!(call_u::<f64>(16, &[0.5, 0.0], &mut out).is_err());
+        assert!(call_u::<f64>(10, &[0.5], &mut out).is_err());
+        let bad = call_u::<f64>(10, &[0.5, -1.0], &mut out).err();
+        assert_eq!(bad.map(|d| d.code), Some(1 + 256));
+    }
     fn set_args(values: &[f64]) {
         let ptr = args_ptr(u32::try_from(values.len()).unwrap_or(0));
         STATE.with(|s| {
