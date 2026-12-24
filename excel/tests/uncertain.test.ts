@@ -12,13 +12,16 @@ setEngine(await load(await readFile(path)));
 type Row = (number | string)[][];
 const plainFns = plain as unknown as Record<string, (...a: number[]) => number>;
 const uncertainFns = measured as unknown as Record<string, (...a: number[]) => Row>;
-const reference = (await readFile(new URL("../../tests/data/uncertain_reference.tsv", import.meta.url), "utf8"))
+const reference = (
+  await readFile(new URL("../../tests/data/uncertain_reference.tsv", import.meta.url), "utf8")
+)
   .split("\n")
   .filter((line): boolean => line !== "" && !line.startsWith("#"))
   .map((line): string[] => line.split("\t"))
   .filter((c): boolean => (c[0] ?? "").endsWith("_u"));
 const bits = (x: number): bigint => new BigUint64Array(new Float64Array([x]).buffer)[0] ?? 0n;
-const near = (a: number, b: number, tol: number): boolean => Math.abs(a - b) <= tol * Math.abs(b) + 1e-300;
+const near = (a: number, b: number, tol: number): boolean =>
+  Math.abs(a - b) <= tol * Math.abs(b) + 1e-300;
 
 await test("Given the reference table, when the _U functions run, then value and std_dev agree", (): void => {
   let checked = 0;
@@ -36,10 +39,16 @@ await test("Given the reference table, when the _U functions run, then value and
     const base = plainFns[name.slice(0, -2)];
     assert.ok(base, `${name} has a plain function`);
     assert.equal(bits(value as number), bits(base(...inputs)), `${name}(${x}) value bits`);
-    assert.ok(near(value as number, Number(v), 1e-9) || Math.abs(Number(v)) < 1e-300, `${name}(${x}) value`);
+    assert.ok(
+      near(value as number, Number(v), 1e-9) || Math.abs(Number(v)) < 1e-300,
+      `${name}(${x}) value`,
+    );
     if (note === "") {
       const expected = Math.sqrt(slopes.reduce((sum, g): number => sum + (g * sd) ** 2, 0));
-      assert.ok(near(stdDev as number, expected, 1e-8), `${name}(${String(x)}) std_dev ${String(stdDev)} vs ${String(expected)}`);
+      assert.ok(
+        near(stdDev as number, expected, 1e-8),
+        `${name}(${String(x)}) std_dev ${String(stdDev)} vs ${String(expected)}`,
+      );
     } else {
       assert.match(String(note), /^near_limit: \w+$/u);
     }

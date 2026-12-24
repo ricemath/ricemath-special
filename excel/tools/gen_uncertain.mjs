@@ -18,9 +18,18 @@ for (const match of plain.matchAll(
   /\/\*\*([\s\S]*?)\*\/\s*export function (\w+)\(([^)]*)\):[^{]*\{\s*return call\(\(\): number => engine\(\)\.f64\.(\w+)\(/g,
 )) {
   const lines = match[1].split("\n").map((s) => s.replace(/^\s*\* ?/, "").trim());
-  const id = lines.find((s) => s.startsWith("@customfunction "))?.slice(16).trim();
+  const id = lines
+    .find((s) => s.startsWith("@customfunction "))
+    ?.slice(16)
+    .trim();
   if (!id || outOfScope.has(id)) continue;
-  const header = lines.slice(0, lines.findIndex((s) => s.startsWith("@"))).join(" ").trim();
+  const header = lines
+    .slice(
+      0,
+      lines.findIndex((s) => s.startsWith("@")),
+    )
+    .join(" ")
+    .trim();
   const docs = new Map(
     lines
       .filter((s) => s.startsWith("@param "))
