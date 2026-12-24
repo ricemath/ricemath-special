@@ -8,6 +8,7 @@ Release notes for users of ricemath-special.
 - Python: the existing functions accept objects with `nominal` and `std_dev`; plain calls do not change. New `NearLimitWarning`.
 - Ada: the package `Ricemath_Special.Uncertain` with a `Measured` type and a measured call for 18 functions. Plain Ada calls do not change.
 - Fortran: the types `measured` and `measured_result`, and a measured call with the same generic name (for example `rm_beta`) for 18 functions, with `rm_note_text` for the note. Plain Fortran calls do not change.
+- COBOL: copybook entries ending in `-U` (for example `RM-GAMMA-U`) that call the C functions with the ending `_propagate`, a note field (`RM-U-NOTE-KIND`, `RM-U-NOTE-TEXT`) with a text call, the example `cobol/examples/measured.cob` and the page `cobol/README.md`. Plain COBOL calls do not change.
 - Java: the types `Measured` and `MeasuredResult`, and an overload that takes `Measured` for each function that has an uncertain form, with `near_limit` warnings and a `Propagate` method with arrays. Plain Java calls do not change.
 
 ## 0.1.2 (2026-12-14)
