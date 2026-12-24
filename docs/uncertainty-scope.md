@@ -152,6 +152,8 @@ finite; errors and representability limits are boundaries, not numeric jumps.
 | `struve::struve_l0_propagate` | In scope | finite x; abs(x)>720 rejected; finite result required before that limit | x=0 parity; abs(x)=720 hard limit; type rounding overflow sooner |
 | `struve::struve_l1_u` | In scope | finite x; abs(x)>720 rejected; finite result required before that limit | x=0 parity; abs(x)=720 hard limit; type rounding overflow sooner |
 | `struve::struve_l1_propagate` | In scope | finite x; abs(x)>720 rejected; finite result required before that limit | x=0 parity; abs(x)=720 hard limit; type rounding overflow sooner |
+| `lambert::lambert_w0` | Out of scope: the first-order `_u` form is a later row; the derivative is `W / (x (1 + W))` | finite x >= -1/e | x=0; x=-1/e (branch point, slope unbounded); x=-1/4 and x=3 method switches |
+| `lambert::lambert_w_m1` | Out of scope: the first-order `_u` form is a later row; the derivative is `W / (x (1 + W))` | finite x, -1/e <= x < 0 | x=0; x=-1/e (branch point, slope unbounded); x=-1/4 and x=3 method switches |
 | `Float::from_f64` | Out of scope: primitive trait helper | Sealed f32/f64 operation | Not a special-function API |
 | `Float::to_f64` | Out of scope: primitive trait helper | Sealed f32/f64 operation | Not a special-function API |
 | `Float::abs` | Out of scope: primitive trait helper | Sealed f32/f64 operation | Not a special-function API |
