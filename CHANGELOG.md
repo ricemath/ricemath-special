@@ -4,6 +4,8 @@ Release notes for users of ricemath-special.
 
 ## Unreleased
 
+- Rust: the module `airy` with the Airy functions Ai and Bi, their derivatives, the scaled forms for x >= 0, one call for all four values, and the first n zeros of Ai, Ai', Bi and Bi'. No other language has them yet.
+
 - Rust: the module `bessel` with the Bessel functions J, Y, I, K of integer order (also the scaled forms of I and K), the spherical Bessel functions j and y, and fill functions for the orders 0 to n. No other language has them yet.
 - Optional C header `ricemath_special_uncertain.h` with `_propagate` functions for numbers with an uncertainty.
 - Python: the existing functions accept objects with `nominal` and `std_dev`; plain calls do not change. New `NearLimitWarning`.
