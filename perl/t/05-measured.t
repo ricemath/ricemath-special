@@ -47,3 +47,4 @@ like( "@warnings", qr/near_limit:[ ]p/xms, 'carp names near_limit and the input'
 # Given the f32 form, when a record is passed, then the f32 core runs.
 is( erf_f32( { value => 0.5, std_dev => 0.01 } )->{value}, erf_f32(0.5), 'f32 value bits match' );
 done_testing;
+1;
