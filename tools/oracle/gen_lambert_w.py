@@ -8,6 +8,7 @@ import platform
 from typing import Any
 
 import numpy as np
+from gen_airy import lit
 
 mp: Any
 scipy: Any
@@ -15,7 +16,7 @@ sp: Any
 mp, scipy, sp = map(importlib.import_module, ("mpmath", "scipy", "scipy.special"))
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
-mp.mp.dps = 60
+mp.mp.dps = 60  # noqa: the working precision of mpmath
 
 W0_XS = (
     -0.36787944117144233,
@@ -43,7 +44,7 @@ W0_XS += (
     1.0,
     2.0,
 )
-W0_XS += (2.718281828459045, 3.0, 3.1, 10.0, 100.0, 1e5, 1e10, 1e30, 1e100, 1e300)
+W0_XS += (math.e, 3.0, 3.1, 10.0, 100.0, 1e5, 1e10, 1e30, 1e100, 1e300)
 WM1_XS = (
     -0.36787944117144233,
     -0.3678794411714,
@@ -104,7 +105,7 @@ NAMES = (
 SD = 0.01  # the standard deviation of the _u rows; o is |derivative| * SD
 
 
-def inv_e() -> float:
+def inv_e() -> Any:
     """Return 1/e at working precision."""
     return mp.exp(-1)
 
@@ -234,15 +235,6 @@ def rows_for(name: str, t: type, tmax: float) -> list[list[str]]:
             fields = [name, repr(x), "-", repr(float(o)), repr(other)]
             out.append([*fields, repr(abs(float(o))), "64"])
     return out + error_rows(name)
-
-
-def lit(value: float) -> str:
-    """Write a float literal with a separator after every three digits of the fraction."""
-    text = repr(value)
-    mant, _, exp = text.partition("e")
-    whole, _, frac = mant.partition(".")
-    groups = "_".join(frac[i : i + 3] for i in range(0, len(frac), 3))
-    return f"{whole}.{groups}" + (f"e{exp}" if exp else "")
 
 
 def write_consts(date: str) -> None:
