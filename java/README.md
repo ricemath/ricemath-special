@@ -738,6 +738,24 @@ The input is an encoded C code, with no unit. Calculation methods throw an excep
 `String errorKindName(int code)` gives the C name, such as `invalid_input`, for an encoded C code.
 The input and output have no unit.
 
+## Numbers with an uncertainty
+
+This section is for a measured input that has a standard deviation.
+Each function that has an uncertain form has a second overload that takes a `Measured` and returns a `MeasuredResult`.
+The plain call and the uncertain call, side by side:
+
+```java
+double plain = Special.erf(0.5);                              // a double
+MeasuredResult measured = Special.erf(new Measured(0.5, 0.01)); // value, stdDev, gradient, warnings
+```
+
+`measured.value()` has the same bits as `plain`. `measured.stdDev()` is the standard deviation of the result,
+and `measured.gradient()` holds the derivative for each measured input.
+An input that is near a limit gives the full result with a `near_limit` warning that names the input in `measured.warnings()`.
+A point where the C function gives an error throws `SpecialException` that names the reason and the input.
+`Special.erfPropagate(values, stdDevs, correlation)` takes arrays and an optional correlation matrix.
+Plain calls do not change: a call with `double` or `float` arguments compiles without a cast and gives the same bits as before.
+
 ## Release notes
 
 The Java binding provides the C library's real functions in float and double precision.
