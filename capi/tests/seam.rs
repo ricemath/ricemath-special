@@ -1,7 +1,10 @@
 //! A method switch is not a seam: propagation through the C exports keeps the true gradient.
 //! Feature: Method switch is not a seam; Limits poles and slopes (scenario names, no step module).
 
-use ricemath_special::{gamma, polygamma};
+use ricemath_special::{
+    gamma::{self, gamma as gamma_fn},
+    polygamma,
+};
 use ricemath_special_capi::{
     self as capi, RM_SPECIAL_NOTE_NEAR_LIMIT, RM_SPECIAL_UNAVAILABLE, RmMeasured, RmMeasuredOut,
     RmSpecialErrorDetail,
@@ -56,7 +59,7 @@ fn method_switch_keeps_true_gradient() {
         (
             capi::rm_special_gamma_propagate,
             10.0,
-            gamma::gamma(10.0).unwrap() * dg(10.0),
+            gamma_fn(10.0).unwrap() * dg(10.0),
         ),
         (capi::rm_special_ln_gamma_propagate, 10.0, dg(10.0)),
         (capi::rm_special_erf_propagate, 2.0, erf_slope(2.0)),
@@ -83,7 +86,7 @@ fn method_switch_keeps_true_gradient() {
 fn zeta_method_switch_keeps_true_gradient() {
     let s = 0.1;
     let p = polygamma::zeta_propagate([s], [0.1], None).unwrap();
-    assert!(p.warning.is_none());
+    assert!(p.output.warning.is_none());
     let h = 1e-5;
     let fd = (polygamma::zeta(s + h).unwrap() - polygamma::zeta(s - h).unwrap()) / (2.0 * h);
     assert!(close(p.gradient[0], fd, 1e-6), "{} vs {fd}", p.gradient[0]);
