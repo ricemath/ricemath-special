@@ -106,10 +106,10 @@ def generate(source: str, measured: str = "") -> str:
     for raw in source.splitlines():
         match = LINE.match(raw)
         exact = LINEX.match(raw)
-        if not match and not exact:
+        found = match or exact
+        if found is None:
             continue
-        match = match or exact
-        for name, kind, suffix in ((match[1], "double", ""), (match[2], "float", "_f32")):
+        for name, kind, suffix in ((found[1], "double", ""), (found[2], "float", "_f32")):
             types = f"rm_measured{suffix}", f"rm_measured_out{suffix}"
             lead = ""
             if exact:
