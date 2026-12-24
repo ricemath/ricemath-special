@@ -33,7 +33,13 @@ fn build(scratch: &Path) -> PathBuf {
     let target = scratch.join("capi-target");
     run(
         Command::new(env!("CARGO"))
-            .args(["build", "--offline", "--release", "-p", "ricemath-special-capi"])
+            .args([
+                "build",
+                "--offline",
+                "--release",
+                "-p",
+                "ricemath-special-capi",
+            ])
             .arg("--manifest-path")
             .arg(root.join("Cargo.toml"))
             .env("CARGO_TARGET_DIR", &target),
@@ -92,7 +98,9 @@ fn fortran_uncertain_scenarios_pass() {
 fn fortran_page_orders_plain_before_uncertain() {
     let page = std::fs::read_to_string(root().join("fortran/README.md")).expect("page");
     let plain = page.find("## Call a function").expect("plain section");
-    let unc = page.find("## Numbers with an uncertainty").expect("uncertainty section");
+    let unc = page
+        .find("## Numbers with an uncertainty")
+        .expect("uncertainty section");
     assert!(plain < unc);
     assert!(!page[plain..unc].to_lowercase().contains("uncertain"));
     assert!(page[unc..].contains("### How to read the note"));
