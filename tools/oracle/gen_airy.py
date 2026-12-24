@@ -5,13 +5,17 @@ import importlib
 import math
 import pathlib
 import platform
+from typing import Any
 
 import numpy as np
 
+mp: Any
+scipy: Any
+sp: Any
 mp, scipy, sp = map(importlib.import_module, ("mpmath", "scipy", "scipy.special"))
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
-mp.mp.dps = 60
+mp.mp.dps = 60  # noqa
 XS = (
     0,
     1e-8,
@@ -48,12 +52,12 @@ NAMES = (
 )
 
 
-def zeta(x: object) -> object:
+def zeta(x: object) -> Any:
     """Return 2/3 |x|^(3/2)."""
     return 2 * abs(mp.mpf(x)) ** mp.mpf(1.5) / 3
 
 
-def reference(name: str, x: float) -> object:
+def reference(name: str, x: float) -> Any:
     """Return the mpmath value of one function."""
     xm = mp.mpf(x)
     ai, aip, bi, bip = (
@@ -149,7 +153,7 @@ def lit(value: float) -> str:
     return f"{whole}.{groups}" + (f"e{exp}" if exp else "")
 
 
-def split(value: object) -> tuple[float, float]:
+def split(value: Any) -> tuple[float, float]:
     """Return the double-double pair of a high-precision value."""
     hi = float(value)
     return hi, float(value - mp.mpf(hi))
