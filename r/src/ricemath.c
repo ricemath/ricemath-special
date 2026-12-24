@@ -6,6 +6,7 @@
 #include <Rinternals.h>
 #include <R_ext/Rdynload.h>
 #include "ricemath_special.h"
+#include "ricemath_special_uncertain.h"
 
 typedef void (*any_fn)(void);
 typedef rm_special_error_detail detail_t;
@@ -115,6 +116,143 @@ static int32_t invoke_f32(const struct entry *e, const double *a, double *value,
     return code;
 }
 
+
+/* One propagate export of each form. All take the same arguments. */
+typedef int32_t (*prop64_fn)(const rm_measured *, const double *, rm_measured_out *, double *, detail_t *);
+typedef int32_t (*prop32_fn)(const rm_measured_f32 *, const float *, rm_measured_out_f32 *, float *,
+                             detail_t *);
+struct pentry { const char *name; prop64_fn f64; prop32_fn f32; };
+
+#define P(n) { #n, rm_special_##n##_propagate, rm_special_##n##_propagate_f32 }
+static const struct pentry PTABLE[] = {
+    P(gamma),
+    P(ln_gamma),
+    P(digamma),
+    P(trigamma),
+    P(erf),
+    P(erfc),
+    P(erfcx),
+    P(dawson),
+    P(erf_inv),
+    P(erfc_inv),
+    P(beta),
+    P(ln_beta),
+    P(gamma_ratio),
+    P(pochhammer),
+    P(gamma_p),
+    P(gamma_q),
+    P(gamma_p_inv),
+    P(gamma_q_inv),
+    P(beta_inc),
+    P(beta_inc_inv),
+    P(erfi),
+    P(ln_erfc),
+    P(normal_cdf),
+    P(ln_normal_cdf),
+    P(normal_quantile),
+    P(normal_quantile_upper),
+    P(ln_normal_quantile),
+    P(binomial),
+    P(ln_binomial),
+    P(ln_pochhammer),
+    P(beta_inc_c),
+    P(student_t_cdf),
+    P(f_cdf),
+    P(f_sf),
+    P(expint_e1),
+    P(hurwitz_zeta),
+    P(zeta),
+    P(zetac),
+    P(dilog),
+    P(dirichlet_eta),
+    P(struve_h0),
+    P(struve_h1),
+    P(struve_l0),
+    P(struve_l1),
+    P(binomial_cdf),
+    P(expint_en),
+    P(polygamma),
+};
+
+/* R/functions.R checks the values: nominal and sd are real vectors of one length, corr is NULL or
+ * a real vector of that length squared (row major). */
+static SEXP rmr_propagate(SEXP name, SEXP single, SEXP nominal, SEXP sd, SEXP corr)
+{
+    const char *wanted = CHAR(STRING_ELT(name, 0));
+    const struct pentry *e = NULL;
+    for (size_t i = 0; i < sizeof PTABLE / sizeof PTABLE[0]; i++) {
+        if (strcmp(PTABLE[i].name, wanted) == 0) {
+            e = &PTABLE[i];
+        }
+    }
+    if (e == NULL) {
+        Rf_error("unknown function");
+    }
+    int n = Rf_length(nominal);
+    int has_corr = corr != R_NilValue;
+    if (TYPEOF(nominal) != REALSXP || TYPEOF(sd) != REALSXP || Rf_length(sd) != n || n < 1 || n > 3 ||
+        (has_corr && (TYPEOF(corr) != REALSXP || Rf_length(corr) != n * n))) {
+        Rf_error("wrong arguments");
+    }
+    detail_t d;
+    memset(&d, 0, sizeof d);
+    double value = 0, std_dev = 0, grad[3] = { 0, 0, 0 };
+    int32_t note = 0, code;
+    if (Rf_asLogical(single)) {
+        rm_measured_f32 in[3];
+        float c[9], g[3] = { 0, 0, 0 };
+        rm_measured_out_f32 out = { 0, 0, 0 };
+        for (int i = 0; i < n; i++) {
+            in[i].value = (float)REAL(nominal)[i];
+            in[i].std_dev = (float)REAL(sd)[i];
+        }
+        for (int i = 0; has_corr && i < n * n; i++) {
+            c[i] = (float)REAL(corr)[i];
+        }
+        code = e->f32(in, has_corr ? c : NULL, &out, g, &d);
+        value = out.value;
+        std_dev = out.std_dev;
+        note = out.note;
+        for (int i = 0; i < n; i++) {
+            grad[i] = g[i];
+        }
+    } else {
+        rm_measured in[3];
+        double c[9];
+        rm_measured_out out = { 0, 0, 0 };
+        for (int i = 0; i < n; i++) {
+            in[i].value = REAL(nominal)[i];
+            in[i].std_dev = REAL(sd)[i];
+        }
+        for (int i = 0; has_corr && i < n * n; i++) {
+            c[i] = REAL(corr)[i];
+        }
+        code = e->f64(in, has_corr ? c : NULL, &out, grad, &d);
+        value = out.value;
+        std_dev = out.std_dev;
+        note = out.note;
+    }
+    d.field[sizeof d.field - 1] = '\0';
+    d.reason[sizeof d.reason - 1] = '\0';
+
+    const char *names[] = { "code", "value", "std_dev", "note", "gradient", "kind", "field", "reason", "" };
+    SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+    SET_VECTOR_ELT(result, 0, Rf_ScalarInteger(code));
+    SET_VECTOR_ELT(result, 1, Rf_ScalarReal(value));
+    SET_VECTOR_ELT(result, 2, Rf_ScalarReal(std_dev));
+    SET_VECTOR_ELT(result, 3, Rf_ScalarInteger(note));
+    SEXP gradient = PROTECT(Rf_allocVector(REALSXP, n));
+    for (int i = 0; i < n; i++) {
+        REAL(gradient)[i] = grad[i];
+    }
+    SET_VECTOR_ELT(result, 4, gradient);
+    SET_VECTOR_ELT(result, 5, Rf_mkString(rm_special_error_kind_name(code)));
+    SET_VECTOR_ELT(result, 6, Rf_mkString(d.field));
+    SET_VECTOR_ELT(result, 7, Rf_mkString(d.reason));
+    UNPROTECT(2);
+    return result;
+}
+
 /* R/functions.R checks the values: args is a real vector. */
 static SEXP rmr_call(SEXP name, SEXP single, SEXP args)
 {
@@ -159,6 +297,7 @@ static SEXP rmr_version(void)
 
 static const R_CallMethodDef CALLS[] = {
     { "rmr_call", (DL_FUNC)&rmr_call, 3 },
+    { "rmr_propagate", (DL_FUNC)&rmr_propagate, 5 },
     { "rmr_version", (DL_FUNC)&rmr_version, 0 },
     { NULL, NULL, 0 }
 };
