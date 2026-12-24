@@ -9,9 +9,10 @@ mpmath is the oracle only: no code of it is in src/.
 import argparse
 import importlib
 import sys
+from typing import Any
 
 mp = importlib.import_module("mpmath")
-mp.mp.dps = 60
+DPS = 60
 
 XS = (0.25, 4, 12, 70, 1e-10, 1e-6, 1e-3, 0.01, 0.1, 0.5, 1, 1.5, 2, 2.5, 3.7, 5, 7.5, 10, 15, 20, 35, 50, 100,
       200, 500, 1000, 1e4, 1e5)
@@ -26,7 +27,7 @@ F64_MAX = 1.7976931348623157e308
 F64_TINY = 2.2250738585072014e-308
 
 
-def cell(v: object, lo: float = F64_TINY) -> str:
+def cell(v: Any, lo: float = F64_TINY) -> str:
     """Return a value as 17 digits, or - when it is outside the normal range of f64."""
     if v == 0 or abs(v) < lo or abs(v) > F64_MAX:
         return "-"
@@ -67,7 +68,7 @@ def write(path: str, date: str) -> None:
     print(f"{len(pts)} rows")
 
 
-def rel(a: object, b: object) -> object:
+def rel(a: Any, b: Any) -> Any:
     """Relative difference."""
     return abs(a - b) / abs(b)
 
@@ -76,15 +77,15 @@ def check() -> None:
     """Confirm each relation that src/bessel_real.rs uses at 20 points (60 digits)."""
     tol = mp.mpf(10) ** -45
     pts = [(mp.mpf(a) / 7, mp.mpf(b) / 3) for a, b in
-           [(1, 2), (3, 5), (5, 1), (9, 8), (12, 7), (20, 20), (31, 3), (44, 40), (60, 9), (3, 70)]]
+           ((1, 2), (3, 5), (5, 1), (9, 8), (12, 7), (20, 20), (31, 3), (44, 40), (60, 9), (3, 70))]
     pts += [(mp.mpf(a) / 4, mp.mpf(b) / 5) for a, b in
-            [(2, 3), (7, 1), (13, 11), (26, 30), (41, 6), (50, 100), (55, 3), (9, 90), (1, 7), (22, 44)]]
+            ((2, 3), (7, 1), (13, 11), (26, 30), (41, 6), (50, 100), (55, 3), (9, 90), (1, 7), (22, 44))]
     assert len(pts) == 20
     for nu, x in pts:
         i, k = mp.besseli(nu, x), mp.besselk(nu, x)
         i1, k1 = mp.besseli(nu + 1, x), mp.besselk(nu + 1, x)
         # integral used for K: K_v(x) = int_0^inf exp(-x cosh t) cosh(v t) dt
-        integral = mp.quad(lambda t: mp.exp(-x * mp.cosh(t)) * mp.cosh(nu * t), [0, 1, 5, 20, 60])
+        integral = mp.quad(lambda t, nu=nu, x=x: mp.exp(-x * mp.cosh(t)) * mp.cosh(nu * t), [0, 1, 5, 20, 60])
         assert rel(integral, k) < mp.mpf(10) ** -30, ("integral", nu, x)
         # upward recurrence of K: K_{v+1} = K_{v-1} + 2 v / x K_v
         assert rel(mp.besselk(nu + 1, x), mp.besselk(nu - 1, x) + 2 * nu / x * k) < tol
@@ -97,7 +98,7 @@ def check() -> None:
         # DLMF 10.27.3: K_{-v} = K_v
         assert rel(mp.besselk(-nu, x), k) < tol
         # DLMF 10.25.2 series, the sum used for x <= 2
-        s = (x / 2) ** nu * mp.nsum(lambda j: (x * x / 4) ** j / (mp.factorial(j) * mp.gamma(nu + j + 1)), [0, mp.inf])
+        s = (x / 2) ** nu * mp.nsum(lambda j, nu=nu, x=x: (x * x / 4) ** j / (mp.factorial(j) * mp.gamma(nu + j + 1)), [0, mp.inf])
         assert rel(s, i) < tol
     x = mp.mpf(3) / 7
     assert rel(mp.besselk(mp.mpf(1) / 2, x), mp.sqrt(mp.pi / (2 * x)) * mp.exp(-x)) < tol
@@ -111,10 +112,11 @@ def main() -> None:
     p.add_argument("--date", default="2026-12-24")
     p.add_argument("--check", action="store_true")
     a = p.parse_args()
-    if a.check:
-        check()
-    if a.write:
-        write(a.write, a.date)
+    with mp.workdps(DPS):
+        if a.check:
+            check()
+        if a.write:
+            write(a.write, a.date)
 
 
 if __name__ == "__main__":
