@@ -787,6 +787,486 @@ static int32_t rm_adapt_struve_l1(const double *a, int single, double *out,
     return code;
 }
 
+static int32_t rm_adapt_bessel_j0(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_bessel_j0_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_bessel_j0(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_bessel_j1(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_bessel_j1_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_bessel_j1(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_bessel_y0(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_bessel_y0_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_bessel_y0(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_bessel_y1(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_bessel_y1_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_bessel_y1(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_bessel_i0(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_bessel_i0_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_bessel_i0(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_bessel_i1(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_bessel_i1_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_bessel_i1(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_bessel_i0e(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_bessel_i0e_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_bessel_i0e(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_bessel_i1e(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_bessel_i1e_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_bessel_i1e(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_bessel_k0(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_bessel_k0_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_bessel_k0(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_bessel_k1(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_bessel_k1_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_bessel_k1(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_bessel_k0e(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_bessel_k0e_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_bessel_k0e(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_bessel_k1e(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_bessel_k1e_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_bessel_k1e(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_airy_ai(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_airy_ai_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_airy_ai(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_airy_aip(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_airy_aip_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_airy_aip(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_airy_bi(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_airy_bi_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_airy_bi(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_airy_bip(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_airy_bip_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_airy_bip(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_airy_aie(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_airy_aie_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_airy_aie(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_airy_aipe(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_airy_aipe_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_airy_aipe(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_airy_bie(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_airy_bie_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_airy_bie(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_airy_bipe(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_airy_bipe_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_airy_bipe(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_bessel_jn(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_bessel_jn_f32((float)a[0], (float)a[1], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_bessel_jn(a[0], a[1], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_bessel_yn(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_bessel_yn_f32((float)a[0], (float)a[1], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_bessel_yn(a[0], a[1], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_bessel_in(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_bessel_in_f32((float)a[0], (float)a[1], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_bessel_in(a[0], a[1], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_bessel_ine(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_bessel_ine_f32((float)a[0], (float)a[1], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_bessel_ine(a[0], a[1], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_bessel_kn(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_bessel_kn_f32((float)a[0], (float)a[1], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_bessel_kn(a[0], a[1], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_bessel_kne(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_bessel_kne_f32((float)a[0], (float)a[1], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_bessel_kne(a[0], a[1], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_spherical_bessel_j(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_spherical_bessel_j_f32((uint32_t)a[0], (float)a[1], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_spherical_bessel_j((uint32_t)a[0], a[1], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_spherical_bessel_y(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_spherical_bessel_y_f32((uint32_t)a[0], (float)a[1], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_spherical_bessel_y((uint32_t)a[0], a[1], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_airy(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_airy_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_airy(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_airy_scaled(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_airy_scaled_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_airy_scaled(a[0], out, detail);
+    }
+    return code;
+}
+
 static const rm_entry rm_table[] = {
 
     {"gamma", 1, 0u, rm_adapt_gamma},
@@ -885,9 +1365,69 @@ static const rm_entry rm_table[] = {
 
     {"struve_l1", 1, 0u, rm_adapt_struve_l1},
 
+    {"bessel_j0", 1, 0u, rm_adapt_bessel_j0},
+
+    {"bessel_j1", 1, 0u, rm_adapt_bessel_j1},
+
+    {"bessel_y0", 1, 0u, rm_adapt_bessel_y0},
+
+    {"bessel_y1", 1, 0u, rm_adapt_bessel_y1},
+
+    {"bessel_i0", 1, 0u, rm_adapt_bessel_i0},
+
+    {"bessel_i1", 1, 0u, rm_adapt_bessel_i1},
+
+    {"bessel_i0e", 1, 0u, rm_adapt_bessel_i0e},
+
+    {"bessel_i1e", 1, 0u, rm_adapt_bessel_i1e},
+
+    {"bessel_k0", 1, 0u, rm_adapt_bessel_k0},
+
+    {"bessel_k1", 1, 0u, rm_adapt_bessel_k1},
+
+    {"bessel_k0e", 1, 0u, rm_adapt_bessel_k0e},
+
+    {"bessel_k1e", 1, 0u, rm_adapt_bessel_k1e},
+
+    {"airy_ai", 1, 0u, rm_adapt_airy_ai},
+
+    {"airy_aip", 1, 0u, rm_adapt_airy_aip},
+
+    {"airy_bi", 1, 0u, rm_adapt_airy_bi},
+
+    {"airy_bip", 1, 0u, rm_adapt_airy_bip},
+
+    {"airy_aie", 1, 0u, rm_adapt_airy_aie},
+
+    {"airy_aipe", 1, 0u, rm_adapt_airy_aipe},
+
+    {"airy_bie", 1, 0u, rm_adapt_airy_bie},
+
+    {"airy_bipe", 1, 0u, rm_adapt_airy_bipe},
+
+    {"bessel_jn", 2, 0u, rm_adapt_bessel_jn},
+
+    {"bessel_yn", 2, 0u, rm_adapt_bessel_yn},
+
+    {"bessel_in", 2, 0u, rm_adapt_bessel_in},
+
+    {"bessel_ine", 2, 0u, rm_adapt_bessel_ine},
+
+    {"bessel_kn", 2, 0u, rm_adapt_bessel_kn},
+
+    {"bessel_kne", 2, 0u, rm_adapt_bessel_kne},
+
+    {"spherical_bessel_j", 2, 1u, rm_adapt_spherical_bessel_j},
+
+    {"spherical_bessel_y", 2, 1u, rm_adapt_spherical_bessel_y},
+
+    {"airy", 1, 0u, rm_adapt_airy},
+
+    {"airy_scaled", 1, 0u, rm_adapt_airy_scaled},
+
 };
 
-enum { RM_TABLE_SIZE = 48 };
+enum { RM_TABLE_SIZE = 78 };
 
 typedef struct rm_uresult {
     double value, sd, grad[4];
