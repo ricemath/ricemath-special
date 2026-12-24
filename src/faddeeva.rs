@@ -52,11 +52,15 @@
 use crate::erfcx::dawson;
 use crate::error::{Error, check_finite, check_non_negative, value};
 use crate::float::Float;
-use crate::generated::consts::{SQRT_2PI, SQRT_PI};
 use crate::uncertain::{Measured, NRule, Uncertain, UncertainError, nary_u};
 use core::f64::consts::{PI, SQRT_2};
 
 type C = (f64, f64);
+
+/// `sqrt(pi)`.
+fn sqrt_pi() -> f64 {
+    libm::sqrt(PI)
+}
 
 const H: f64 = 0.3;
 const NMAX: i32 = 22;
@@ -135,13 +139,13 @@ fn b_fn(s: C) -> C {
 fn w_upper(x: f64, y: f64) -> C {
     if y == 0.0 {
         let d = dawson(x).unwrap_or(0.0);
-        return (libm::exp(-x * x), 2.0 * d / SQRT_PI);
+        return (libm::exp(-x * x), 2.0 * d / sqrt_pi());
     }
     let r = x.hypot(y);
     if r >= FAR {
         let s = x.abs().max(y);
         let (xs, ys) = (x / s, y / s);
-        let d = (xs * xs + ys * ys) * s * SQRT_PI;
+        let d = (xs * xs + ys * ys) * s * sqrt_pi();
         return (ys / d, xs / d);
     }
     if y >= 1.0 && r >= 8.0 {
@@ -151,7 +155,7 @@ fn w_upper(x: f64, y: f64) -> C {
             t = (x - q.0, y - q.1);
         }
         let q = cdiv((1.0, 0.0), t);
-        return (-q.1 / SQRT_PI, q.0 / SQRT_PI);
+        return (-q.1 / sqrt_pi(), q.0 / sqrt_pi());
     }
     trapezoid(x, y)
 }
@@ -234,7 +238,7 @@ fn erf_f64(x: f64, y: f64) -> Result<C, Error> {
                 break;
             }
         }
-        return Ok((2.0 * sum.0 / SQRT_PI, 2.0 * sum.1 / SQRT_PI));
+        return Ok((2.0 * sum.0 / sqrt_pi(), 2.0 * sum.1 / sqrt_pi()));
     }
     let c = erfc_pos(x, y)?;
     Ok((1.0 - c.0, -c.1))
@@ -401,13 +405,13 @@ fn voigt_all(x: f64, s: f64, g: f64) -> Result<[f64; 4], Error> {
     }
     let (zx, zy) = (x / (s * SQRT_2), g / (s * SQRT_2));
     let w = w_upper(zx, zy);
-    let v = w.0 / (s * SQRT_2PI);
+    let v = w.0 / (s * (SQRT_2 * sqrt_pi()));
     let wp = (
         -2.0 * (zx * w.0 - zy * w.1),
-        -2.0 * (zx * w.1 + zy * w.0) + 2.0 / SQRT_PI,
+        -2.0 * (zx * w.1 + zy * w.0) + 2.0 / sqrt_pi(),
     );
-    let k = 2.0 * s * s * SQRT_PI;
-    let dsigma = -(v + (zx * wp.0 - zy * wp.1) / (s * SQRT_2PI)) / s;
+    let k = 2.0 * s * s * sqrt_pi();
+    let dsigma = -(v + (zx * wp.0 - zy * wp.1) / (s * (SQRT_2 * sqrt_pi()))) / s;
     Ok([v, wp.0 / k, dsigma, -wp.1 / k])
 }
 
