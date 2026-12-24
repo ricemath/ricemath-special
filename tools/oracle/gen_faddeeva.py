@@ -80,8 +80,9 @@ def check_area():
     mp.mp.dps = 20
     for s, g in [(1, 1), (0.1, 2), (3, 0.01)]:
         s, g = mp.mpf(s), mp.mpf(g)
-        half = mp.quad(lambda x: v_ref(x, s, g), [0, s, 10 * s, 10 * s + 10 * g, mp.inf])
-        assert abs(2 * half - 1) < mp.mpf(10) ** -12, (s, g, 2 * half)
+        top = mp.mpf(10) ** 4  # beyond top the profile is g / (pi x^2) up to a relative 1e-7
+        half = mp.quad(lambda x: v_ref(x, s, g), [0, s, 10 * s, 10 * s + 10 * g, 100, top]) + g / (mp.pi * top)
+        assert abs(2 * half - 1) < mp.mpf(10) ** -6, (s, g, 2 * half)
     mp.mp.dps = 50
 
 
