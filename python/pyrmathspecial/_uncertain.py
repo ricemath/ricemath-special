@@ -40,8 +40,32 @@ PROPAGATED = frozenset(
         "gamma_q_inv",
         "beta_inc",
         "beta_inc_inv",
+        "beta_inc_c",
+        "binomial",
+        "binomial_cdf",
+        "dilog",
+        "dirichlet_eta",
+        "expint_e1",
+        "expint_en",
+        "f_cdf",
+        "f_sf",
+        "hurwitz_zeta",
+        "ln_binomial",
+        "ln_erfc",
+        "ln_normal_cdf",
+        "ln_normal_quantile",
+        "ln_pochhammer",
+        "normal_cdf",
+        "normal_quantile",
+        "normal_quantile_upper",
+        "polygamma",
+        "student_t_cdf",
+        "zeta",
+        "zetac",
     ],
 )
+# Leading arguments that C takes as plain numbers (not measurements) in the _propagate export.
+_PLAIN_LEADING = {"binomial_cdf": 2, "expint_en": 1, "polygamma": 1}
 _NOTE_NEAR_LIMIT = 1
 
 
@@ -124,22 +148,30 @@ def propagate(
     if name not in PROPAGATED:
         message = f"{name}: uncertain inputs are not supported by this function"
         raise TypeError(message)
+    lead = _PLAIN_LEADING.get(name, 0)
     split = [_split(name, v, a) for v, a in zip(values, arguments, strict=True)]
+    for index in range(lead):
+        if split[index][2]:
+            message = f"{name}: argument {arguments[index]!r} must be a plain number"
+            raise TypeError(message)
     nominals = [s[0] for s in split]
     sds = [s[1] for s in split]
     flags = [s[2] for s in split]
     single = suffix == "_f32"
     scalar = ctypes.c_float if single else ctypes.c_double
-    count = len(values)
+    count = len(values) - lead
     native = getattr(LIB, f"rm_special_{name}_propagate{suffix}")
-    corr = correlation(list(values), flags, sds)
+    corr = correlation(list(values[lead:]), flags[lead:], sds[lead:])
+    plain = [int(n) if name in {"expint_en", "polygamma"} else n for n in nominals[:lead]]
+    plain_types = [ctypes.c_uint32 if name in {"expint_en", "polygamma"} else scalar] * lead
     inputs = (_Measured32 if single else _Measured64) * count
-    packed = inputs(*[(n, s) for n, s in zip(nominals, sds, strict=True)])
+    packed = inputs(*[(n, s) for n, s in zip(nominals[lead:], sds[lead:], strict=True)])
     matrix = None if corr is None else (scalar * (count * count))(*corr)
     out = (_Out32 if single else _Out64)()
     gradient = (scalar * count)()
     detail = ErrorDetail()
     native.argtypes = [
+        *plain_types,
         ctypes.POINTER(inputs),
         ctypes.POINTER(scalar),
         ctypes.POINTER(type(out)),
@@ -148,6 +180,7 @@ def propagate(
     ]
     native.restype = ctypes.c_int32
     code = native(
+        *plain,
         ctypes.byref(packed),
         None if matrix is None else ctypes.cast(matrix, ctypes.POINTER(scalar)),
         ctypes.byref(out),
@@ -157,11 +190,11 @@ def propagate(
     check(code, detail)
     if out.note & 255 == _NOTE_NEAR_LIMIT:
         position = (out.note >> 8) - 1
-        label = arguments[position] if 0 <= position < count else "input"
+        label = arguments[lead + position] if 0 <= position < count else "input"
         message = f"{name}: input {label!r} is near a limit or a formula seam"
         warnings.warn(NearLimitWarning(message), stacklevel=3)
     result: Any = out.value
     for i in range(count):
-        if flags[i]:
-            result = result + gradient[i] * (values[i] - nominals[i])
+        if flags[lead + i]:
+            result = result + gradient[i] * (values[lead + i] - nominals[lead + i])
     return result

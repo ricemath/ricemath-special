@@ -35,19 +35,59 @@ _FUNCTIONS = (
     ("struve_h1", "x"),
     ("struve_l0", "x"),
     ("struve_l1", "x"),
+    ("beta_inc_c", "a", "b", "x"),
+    ("binomial", "n", "k"),
+    ("binomial_cdf", "k", "n", "p"),
+    ("dilog", "x"),
+    ("dirichlet_eta", "s"),
+    ("expint_e1", "x"),
+    ("expint_en", "n", "x"),
+    ("f_cdf", "d1", "d2", "x"),
+    ("f_sf", "d1", "d2", "x"),
+    ("hurwitz_zeta", "s", "q"),
+    ("ln_binomial", "n", "k"),
+    ("ln_erfc", "x"),
+    ("ln_normal_cdf", "x"),
+    ("ln_normal_quantile", "ln_p"),
+    ("ln_pochhammer", "x", "n"),
+    ("normal_cdf", "x"),
+    ("normal_quantile", "p"),
+    ("normal_quantile_upper", "q"),
+    ("polygamma", "n", "x"),
+    ("student_t_cdf", "df", "t"),
+    ("zeta", "s"),
+    ("zetac", "s"),
 )
+
+
+# Functions whose first argument `n` is an unsigned 32-bit integer in C.
+INTEGER_FIRST = frozenset(["expint_en", "polygamma"])
+_MAX_U32 = 2**32 - 1
 
 
 def _make(name: str, arguments: tuple[str, ...], suffix: str) -> Callable[..., float]:
     scalar = ctypes.c_float if suffix else ctypes.c_double
     native = getattr(LIB, f"rm_special_{name}{suffix}")
+    integer = name in INTEGER_FIRST
     signature = Signature(
-        [Parameter(item, Parameter.POSITIONAL_OR_KEYWORD, annotation=float) for item in arguments],
+        [
+            Parameter(
+                item,
+                Parameter.POSITIONAL_OR_KEYWORD,
+                annotation=int if integer and item == "n" else float,
+            )
+            for item in arguments
+        ],
         return_annotation=float,
     )
 
     def function(*args: float, **kwargs: float) -> float:
         bound = signature.bind(*args, **kwargs)
+        if integer:
+            order = bound.arguments["n"]
+            if isinstance(order, int) and not 0 <= order <= _MAX_U32:
+                message = f"{name}: n must be in 0..={_MAX_U32}"
+                raise OverflowError(message)
         output, detail = scalar(), ErrorDetail()
         try:
             code = native(*bound.arguments.values(), ctypes.byref(output), ctypes.byref(detail))
