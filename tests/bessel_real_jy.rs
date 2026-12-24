@@ -109,17 +109,17 @@ fn spot_values_and_closed_form() {
     // spot values of the task text (mpmath)
     assert!(near(
         bessel_j_nu(0.5, 1.0).unwrap(),
-        0.671_396_707_141_803_09,
+        0.671_396_707_141_803_1,
         2.2e-15
     ));
     assert!(near(
         bessel_y_nu(0.5, 1.0).unwrap(),
-        -0.431_098_868_018_376_08,
+        -0.431_098_868_018_376_1,
         2.2e-15
     ));
     assert!(near(
         bessel_j_nu(1.0 / 3.0, 2.0).unwrap(),
-        0.442_939_818_148_576_21,
+        0.442_939_818_148_576_2,
         2.2e-15
     ));
     // J_1/2(x) = sqrt(2/(pi x)) sin x
@@ -142,9 +142,15 @@ fn whole_order_matches_integer_functions() {
         for x in [0.5, 1.0, 3.0, 20.0, 250.0, 1e4] {
             let nu = f64::from(n);
             let (j, jn) = (bessel_j_nu(nu, x).unwrap(), bessel_jn(n, x).unwrap());
-            assert!(ulp_diff(j, jn) <= 2.0 || j == jn, "J n {n} x {x}");
+            assert!(
+                ulp_diff(j, jn) <= 2.0 || j.to_bits() == jn.to_bits(),
+                "J n {n} x {x}"
+            );
             match (bessel_y_nu(nu, x), bessel_yn(n, x)) {
-                (Ok(y), Ok(yn)) => assert!(ulp_diff(y, yn) <= 2.0 || y == yn, "Y n {n} x {x}"),
+                (Ok(y), Ok(yn)) => assert!(
+                    ulp_diff(y, yn) <= 2.0 || y.to_bits() == yn.to_bits(),
+                    "Y n {n} x {x}"
+                ),
                 (Err(_), Err(_)) => {}
                 (a, b) => panic!("n {n} x {x}: {a:?} vs {b:?}"),
             }
