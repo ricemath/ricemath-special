@@ -23,11 +23,11 @@ GROUPS = {
     "beta_inc_inv": "inverse incomplete beta",
 }
 ORDER_TYPES = {"_order": "uint32_t", "_int": "int32_t"}
-BESSEL = "j0 j1 y0 y1 i0 i1 i0e i1e k0 k1 k0e k1e jn yn in ine kn kne".split()
-AIRY = "ai aip bi bip aie aipe bie bipe ai_zeros aip_zeros bi_zeros bip_zeros".split()
+BESSEL = ["j0", "j1", "y0", "y1", "i0", "i1", "i0e", "i1e", "k0", "k1", "k0e", "k1e", "jn", "yn", "in", "ine", "kn", "kne"]
+AIRY = ["ai", "aip", "bi", "bip", "aie", "aipe", "bie", "bipe", "ai_zeros", "aip_zeros", "bi_zeros", "bip_zeros"]
 EXTRA_MODULES = (
     dict.fromkeys(["bessel_" + n for n in BESSEL] + ["spherical_bessel_j", "spherical_bessel_y"]
-                  + ["bessel_" + n + "_fill" for n in "j y i ie k ke".split()], "bessel")
+                  + ["bessel_" + n + "_fill" for n in ["j", "y", "i", "ie", "k", "ke"]], "bessel")
     | dict.fromkeys(["airy_" + n for n in AIRY] + ["airy", "airy_scaled"], "airy")
     | 
     dict.fromkeys(["erfi", "ln_erfc", "normal_cdf", "ln_normal_cdf"], "erfcx")
