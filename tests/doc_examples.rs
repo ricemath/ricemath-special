@@ -277,6 +277,7 @@ fn readme_sections_and_example_stay_in_sync() {
             "## Errors",
             "## Number types",
             "## Accuracy",
+            "## Numbers with an uncertainty",
             "## Sources",
             "## Release notes",
             "## Help",
@@ -377,6 +378,10 @@ fn guides_have_runnable_examples() -> Result<(), Box<dyn core::error::Error>> {
         .skip(1)
     {
         let (name, _) = link.split_once(')').ok_or("missing link end")?;
+        // The uncertainty page has its own layout; tests/uncertainty_guide.rs runs its examples.
+        if name == "numbers-with-an-uncertainty.md" {
+            continue;
+        }
         let page = std::fs::read_to_string(
             std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
                 .join("docs/guide")
