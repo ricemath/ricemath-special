@@ -130,8 +130,10 @@ def rows_for(name: str, t: type, tmax: float) -> list[list[str]]:
             [name, str(n), repr(x), "-", repr(float(o)), repr(peer), repr(float(scale)), str(k)]
         )
     # invalid rows
-    for x in (math.nan, math.inf):
-        out.append([name, "1", repr(x), "InvalidInput:x", "-", "-", "-", "32"])
+    out.extend(
+        [name, "1", repr(bad), "InvalidInput:x", "-", "-", "-", "32"]
+        for bad in (math.nan, math.inf)
+    )
     if positive:
         out.append([name, "1", "-1.0", "InvalidInput:x", "-", "-", "-", "32"])
         out.append([name, "1", "0.0", "NoValue", "-", "-", "-", "32"])
@@ -174,8 +176,8 @@ def main() -> None:
     header = [
         f"# generator: gen_bessel.py version 1; date {date}",
         "# Python {}; mpmath {}; numpy {}; scipy {}; precision 60 digits".format(*versions),
-        "# O: mpmath besselj, bessely, besseli, besselk; X: scipy.special jv, yv, iv, kv, ive, kve,",
-        "# spherical_jn, spherical_yn",
+        "# O: mpmath besselj, bessely, besseli, besselk; X: scipy.special jv, yv, iv, kv, ive,",
+        "# kve, spherical_jn, spherical_yn",
         "# bound: |y-o| <= k eps scale; scale = max(|o|, oscillation envelope) for J, Y, j, y;",
         "# k = 64 + |n|",
         "function\tn\tx\terror\to\tpeer\tscale\tk",
