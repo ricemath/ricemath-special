@@ -572,6 +572,51 @@ mod tests {
         check_one::<f32>(rm_special_struve_l1_f32, struve::struve_l1);
     }
 
+    #[test]
+    fn bessel_and_airy_exports_agree_with_core() {
+        use ricemath_special::{airy, bessel};
+        check_one::<f64>(rm_special_bessel_j0, bessel::bessel_j0);
+        check_one::<f64>(rm_special_bessel_k1e, bessel::bessel_k1e);
+        check_one::<f32>(rm_special_bessel_y1_f32, bessel::bessel_y1);
+        check_one::<f64>(rm_special_airy_ai, airy::airy_ai);
+        check_one::<f64>(rm_special_airy_bie, airy::airy_bie);
+        check_one::<f32>(rm_special_airy_aip_f32, airy::airy_aip);
+        let mut out = 0.0_f64;
+        // SAFETY: out is writable for one value; detail may be null.
+        let status = unsafe { rm_special_bessel_jn(3, 2.5, &raw mut out, core::ptr::null_mut()) };
+        assert_eq!(status, 0);
+        assert_eq!(out.to_bits(), bessel::bessel_jn(3, 2.5_f64).unwrap().to_bits());
+        // SAFETY: as above; an invalid x is reported.
+        let status = unsafe { rm_special_bessel_jn(3, f64::NAN, &raw mut out, core::ptr::null_mut()) };
+        assert_eq!(status, 1 + 256 * 2);
+        let mut fill = [0.0_f64; 5];
+        // SAFETY: fill holds five values.
+        let status = unsafe { rm_special_bessel_j_fill(1.5, fill.as_mut_ptr(), 5, core::ptr::null_mut()) };
+        assert_eq!(status, 0);
+        let mut want = [0.0_f64; 5];
+        bessel::bessel_j_fill(1.5, &mut want).unwrap();
+        assert_eq!(fill.map(f64::to_bits), want.map(f64::to_bits));
+        // SAFETY: a null buffer is accepted and reported.
+        let status = unsafe { rm_special_bessel_j_fill(1.5, core::ptr::null_mut(), 5, core::ptr::null_mut()) };
+        assert_eq!(status, 4 + 256 * 2);
+        let mut quad = [0.0_f64; 4];
+        // SAFETY: quad holds four values.
+        let status = unsafe { rm_special_airy(0.5, quad.as_mut_ptr(), core::ptr::null_mut()) };
+        assert_eq!(status, 0);
+        let (a, b, c, d) = airy::airy(0.5_f64).unwrap();
+        assert_eq!(quad.map(f64::to_bits), [a, b, c, d].map(f64::to_bits));
+        let mut zeros = [0.0_f64; 3];
+        // SAFETY: zeros holds three values.
+        let status = unsafe { rm_special_airy_ai_zeros(zeros.as_mut_ptr(), 3, core::ptr::null_mut()) };
+        assert_eq!(status, 0);
+        let mut want = [0.0_f64; 3];
+        airy::airy_ai_zeros(&mut want).unwrap();
+        assert_eq!(zeros.map(f64::to_bits), want.map(f64::to_bits));
+        // SAFETY: quad holds four values; scaled Airy rejects a negative x.
+        let status = unsafe { rm_special_airy_scaled(-1.0, quad.as_mut_ptr(), core::ptr::null_mut()) };
+        assert_eq!(status, 1 + 256);
+    }
+
     precision_tests!(
         f64_exports,
         f64,
