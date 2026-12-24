@@ -112,7 +112,14 @@ def stage2_points(rng: Lcg) -> list[tuple[float, float, float, float]]:
     out.append((1.0, 2.0, 3.0, -1.0))
     out.append((1.0, 1.0, 2.0, -1.0))
     for i in range(40):
-        out.append((round(rng.uniform(-30, 30), 4), round(rng.uniform(-30, 30), 4), pick_c(rng), -1.0))
+        out.append(
+            (
+                round(rng.uniform(-30, 30), 4),
+                round(rng.uniform(-30, 30), 4),
+                pick_c(rng),
+                -1.0,
+            )
+        )
     return out
 
 
@@ -131,8 +138,10 @@ def stage2(date: str) -> None:
     pts = stage2_points(rng)
     head = [
         "# hyp2f1 transform reference table: tools/oracle/gen_hyp2f1.py --stage2, version 1",
-        f"# date {date}; python {platform.python_version()}; mpmath {mp.__version__}; "
-        f"precision {DPS} digits; seed {SEED2}",
+        (
+            f"# date {date}; python {platform.python_version()}; mpmath {mp.__version__}; "
+            f"precision {DPS} digits; seed {SEED2}"
+        ),
     ]
     lines = head + ["function\ta\tb\tc\tx\tvalue"]
     conf = head + ["transform\ta\tb\tc\tx\tdirect\ttransformed"]
