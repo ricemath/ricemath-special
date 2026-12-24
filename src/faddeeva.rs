@@ -195,6 +195,56 @@ fn trapezoid(x: f64, y: f64) -> C {
     w
 }
 
+/// `w(z)` and `w'(z)` for `y > 0`, without the cancellation of `-2 z w + 2 i / sqrt(pi)` at large `|z|`.
+fn w_and_prime(x: f64, y: f64) -> (C, C) {
+    let w = w_upper(x, y);
+    let i_sqrt_pi = (0.0, 1.0 / sqrt_pi());
+    if y >= 1.0 && x.hypot(y) >= 8.0 {
+        // derivative of the Laplace fraction: d_(k-1) = 1 + (k/2) d_k / t_k^2
+        let (mut t, mut d) = ((x, y), (1.0, 0.0));
+        for k in (1..=CF_LEVELS).rev() {
+            let t2 = cmul(t, t);
+            let r = cdiv(d, t2);
+            d = (1.0 + 0.5 * f64::from(k) * r.0, 0.5 * f64::from(k) * r.1);
+            let q = cdiv((0.5 * f64::from(k), 0.0), t);
+            t = (x - q.0, y - q.1);
+        }
+        let t2 = cmul(t, t);
+        let r = cdiv(d, t2);
+        let p = cmul(i_sqrt_pi, r);
+        return (w, (-p.0, -p.1));
+    }
+    if x.abs() >= 8.0 {
+        // w = exp(-z^2) + (i / sqrt(pi)) Sum c_k / z^(2k+1), c_k = (2k - 1)!! / 2^k, near the real axis
+        let u = cdiv((1.0, 0.0), (x, y));
+        let u2 = cmul(u, u);
+        let (mut pow, mut c, mut sum) = (cmul(u, u), 1.0, (0.0, 0.0));
+        let mut last = f64::INFINITY;
+        for k in 0..60_u32 {
+            let term = (pow.0 * c * f64::from(2 * k + 1), pow.1 * c * f64::from(2 * k + 1));
+            let size = term.0.hypot(term.1);
+            if size > last {
+                break;
+            }
+            last = size;
+            sum = (sum.0 - term.0, sum.1 - term.1);
+            c *= f64::from(2 * k + 1) / 2.0;
+            pow = cmul(pow, u2);
+            if size < 1e-18 * sum.0.hypot(sum.1) {
+                break;
+            }
+        }
+        let e = exp_neg_sq((x, y));
+        let p = cmul(i_sqrt_pi, sum);
+        return (w, (p.0 - 2.0 * (x * e.0 - y * e.1), p.1 - 2.0 * (x * e.1 + y * e.0)));
+    }
+    let wp = (
+        -2.0 * (x * w.0 - y * w.1),
+        -2.0 * (x * w.1 + y * w.0) + 2.0 / sqrt_pi(),
+    );
+    (w, wp)
+}
+
 /// `w(x + i y)` for any finite `x`, `y`.
 fn w_all(x: f64, y: f64) -> Result<C, Error> {
     if y >= 0.0 {
@@ -404,12 +454,13 @@ fn voigt_all(x: f64, s: f64, g: f64) -> Result<[f64; 4], Error> {
         return Ok([l, dx, s * l2, dg]);
     }
     let (zx, zy) = (x / (s * SQRT_2), g / (s * SQRT_2));
-    let w = w_upper(zx, zy);
+    let (w, wp) = if zy > 0.0 {
+        w_and_prime(zx, zy)
+    } else {
+        let w = w_upper(zx, 0.0);
+        (w, (-2.0 * zx * w.0, -2.0 * zx * w.1 + 2.0 / sqrt_pi()))
+    };
     let v = w.0 / (s * (SQRT_2 * sqrt_pi()));
-    let wp = (
-        -2.0 * (zx * w.0 - zy * w.1),
-        -2.0 * (zx * w.1 + zy * w.0) + 2.0 / sqrt_pi(),
-    );
     let k = 2.0 * s * s * sqrt_pi();
     let dsigma = -(v + (zx * wp.0 - zy * wp.1) / (s * (SQRT_2 * sqrt_pi()))) / s;
     Ok([v, wp.0 / k, dsigma, -wp.1 / k])

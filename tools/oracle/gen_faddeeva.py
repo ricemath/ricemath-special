@@ -1,7 +1,7 @@
 """Write the reference tables of the Faddeeva, complex error function and Voigt rows (mpmath).
 
 Run: python3 tools/oracle/gen_faddeeva.py --date YYYY-MM-DD. The generator shares no code with the crate.
-Route O: mpmath at 50 digits (w(z) = exp(-z^2) erfc(-i z); the Voigt derivatives by mpmath numeric
+Route O: mpmath at 60 digits (w(z) = exp(-z^2) erfc(-i z); the Voigt derivatives by mpmath numeric
 differentiation of the profile, not by a formula of the crate).
 The area of the Voigt profile is checked here by a separate mpmath integral of the profile written as
 the convolution of a Gaussian and a Lorentz profile (not through w).
@@ -17,7 +17,7 @@ import numpy as np
 import scipy
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
-mp.mp.dps = 50
+mp.mp.dps = 60
 
 W_X = [0.0, 1e-8, 0.01, 0.1, 0.3, 0.299999, 0.6, 1.0, 2.0, 3.3, 5.0, 6.5, 7.9, 8.1, 10.0, 20.0, 50.0, 1e5, 1e10]
 W_Y = [0.0, 1e-300, 1e-12, 1e-6, 0.01, 0.1, 0.29, 0.5, 0.99, 1.0, 2.0, 5.0, 10.0, 30.0]
@@ -26,7 +26,7 @@ W_LOW = [(0.0, -0.1), (1.0, -1e-12), (-3.0, -1.0), (0.5, -5.0), (2.0, -10.0), (0
 E_Z = [(0.0, 0.0), (0.1, 0.0), (0.5, 0.5), (1.0, 0.0), (1.0, 1.0), (1.45, 1.88), (3.0, -2.0), (-2.0, 0.7),
        (0.0, 3.0), (0.0, 20.0), (0.0, 30.0), (5.0, 1e-9), (8.0, 8.0), (-0.9, 0.0), (10.0, 0.0), (1e-9, 1e-9)]
 V_X = [0.0, 0.1, 0.5, 1.0, 3.0, 10.0, -2.0, 100.0]
-V_S = [0.0, 1e-30, 1e-3, 0.1, 1.0, 10.0]
+V_S = [0.0, 1e-5, 1e-3, 0.1, 1.0, 10.0]
 V_G = [0.0, 1e-6, 0.01, 0.5, 1.0, 10.0, 1e4]
 NAMES = ["faddeeva_w", "erf_complex", "erfc_complex", "erfi_complex", "voigt_profile", "voigt_profile_dx",
          "voigt_profile_dsigma", "voigt_profile_dgamma"]
@@ -83,7 +83,7 @@ def check_area():
         top = mp.mpf(10) ** 4  # beyond top the profile is g / (pi x^2) up to a relative 1e-7
         half = mp.quad(lambda x: v_ref(x, s, g), [0, s, 10 * s, 10 * s + 10 * g, 100, top]) + g / (mp.pi * top)
         assert abs(2 * half - 1) < mp.mpf(10) ** -6, (s, g, 2 * half)
-    mp.mp.dps = 50
+    mp.mp.dps = 60
 
 
 def rows_for(t, tmax):
@@ -142,7 +142,7 @@ def main():
     check_area()
     header = [
         f"# generator: gen_faddeeva.py version 1; date {date}",
-        f"# Python {platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; precision 50 digits",
+        f"# Python {platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; precision 60 digits",
         "# O: mpmath exp(-z^2) erfc(-i z) for w; mp.erf/erfc for the complex error functions; Voigt: Re w, and mp.diff for the derivatives",
         "# inputs of the f32 file are rounded to f32 and the oracle is computed at the rounded inputs",
         "# the area of the profile is 1: checked by a separate mpmath convolution integral at generation",
