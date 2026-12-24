@@ -32,7 +32,7 @@ def brute(a, b, x, regularized: bool):
             top = max(top, abs(t))
             p = p * (a + k) * x / (k + 1)
             k += 1
-            if k > 3 * abs(x) + 2 * abs(a) + 2 * abs(b) + 50 and abs(t) < mp.mpf(10) ** -70 * top:
+            if k > 3 * abs(x) + 2 * abs(a) + 2 * abs(b) + 50 and abs(t) < mp.eps * top * 100:
                 return +s
             if k > 20000:
                 raise RuntimeError("no stop")

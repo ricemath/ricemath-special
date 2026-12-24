@@ -26,8 +26,9 @@ fn is_unsupported(e: &Error) -> bool {
 
 /// The documented unsupported sub-regions (`docs/expansion/kummer-hypergeometric-rs.md`).
 fn documented_unsupported(a: f64, b: f64, x: f64) -> bool {
-    let _ = (a, b, x);
-    false
+    let _ = b;
+    // U1: a <= -25 and 5 <= x <= 400. U2: a >= 20 and -400 <= x <= -5.
+    (a <= -25.0 && (5.0..=400.0).contains(&x)) || (a >= 20.0 && (-400.0..=-5.0).contains(&x))
 }
 
 #[test]
@@ -47,7 +48,7 @@ fn m_reference() {
                 }
             }
             Err(e) if is_unsupported(&e) => {
-                if !documented_unsupported(a, b, x) { eprintln!("UNSUP M {a} {b} {x}"); }
+                assert!(documented_unsupported(a, b, x), "undocumented unsupported M({a},{b},{x})");
                 unsupported += 1;
             }
             Err(Error::NoValue { reason }) if reason.starts_with("overflow") => {
@@ -94,7 +95,10 @@ fn m_regularized() {
                 assert!(err <= 1e-13 || want == 0.0 && got == 0.0, "R({a},{b},{x}) = {got:e}, want {want:e}");
                 worst = worst.max(err);
             }
-            Err(e) if is_unsupported(&e) => eprintln!("UNSUP R {a} {b} {x}"),
+            // U3: exact zeros of M, where the loss is infinite (for example M(0.5, -0.5, 0.5) = 0).
+            Err(e) if is_unsupported(&e) => {
+                assert!(documented_unsupported(a, b, x) || want.abs() < 1e-12, "R({a},{b},{x})");
+            }
             Err(e) => panic!("R({a},{b},{x}): {e}"),
         }
     }
@@ -115,7 +119,7 @@ fn m_ln() {
                 assert!(err <= 1e-13, "ln M({a},{b},{x}) = {ln}, want {want}");
                 worst = worst.max(err);
             }
-            Err(e) if is_unsupported(&e) => assert!(documented_unsupported(a, b, x)),
+            Err(e) if is_unsupported(&e) => assert!(documented_unsupported(a, b, x), "ln M({a},{b},{x})"),
             Err(e) => panic!("{e}"),
         }
     }
