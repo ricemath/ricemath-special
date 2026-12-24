@@ -26,7 +26,7 @@ use crate::float::Float;
 type Dd = (f64, f64);
 
 /// Largest number of series steps.
-const MAX_STEPS: usize = 20_000;
+const MAX_STEPS: f64 = 20_000.0;
 /// Largest relative error bound that is accepted.
 const LOSS_LIMIT: f64 = 1e-15;
 /// Largest `x` of the direct series.
@@ -76,22 +76,22 @@ fn div(a: Dd, b: Dd) -> Dd {
 }
 
 /// If `v` is a whole number `<= 0` with `-v` at most `MAX_STEPS`, returns `-v` as a count.
-fn nonpositive_integer(v: f64) -> Option<usize> {
-    if v <= 0.0 && v == libm::floor(v) && -v <= MAX_STEPS as f64 {
-        Some((-v) as usize)
+fn nonpositive_integer(v: f64) -> Option<f64> {
+    if v <= 0.0 && (v - libm::floor(v)).abs() <= 0.0 && -v <= MAX_STEPS {
+        Some(-v)
     } else {
         None
     }
 }
 
 /// Sums the series. `last` is the index of the last term of a polynomial, or `None`.
-fn series(a: f64, b: f64, c: f64, x: f64, last: Option<usize>) -> Result<f64, Error> {
+fn series(a: f64, b: f64, c: f64, x: f64, last: Option<f64>) -> Result<f64, Error> {
     let (abs_a, abs_b, abs_c) = (a.abs(), b.abs(), c.abs());
     let s0 = 2.0 * (abs_a + abs_b + abs_c) + 20.0;
     let mut term: Dd = (1.0, 0.0);
     let mut sum: Dd = (1.0, 0.0);
     let mut abs_sum = 1.0_f64;
-    let mut n = 0_usize;
+    let mut n = 0.0_f64;
     loop {
         if let Some(l) = last {
             if n >= l {
@@ -100,18 +100,18 @@ fn series(a: f64, b: f64, c: f64, x: f64, last: Option<usize>) -> Result<f64, Er
         } else if n >= MAX_STEPS {
             return Err(not_supported());
         }
-        let s = n as f64;
+        let s = n;
         let num = mul(mul(two_sum(a, s), two_sum(b, s)), (x, 0.0));
         let den = mul(two_sum(c, s), (s + 1.0, 0.0));
         term = div(mul(term, num), den);
-        n += 1;
+        n += 1.0;
         if !term.0.is_finite() {
             return Err(not_supported());
         }
         sum = add(sum, term);
         abs_sum += term.0.abs();
-        if last.is_none() && (n as f64) >= s0 {
-            let m = n as f64;
+        if last.is_none() && n >= s0 {
+            let m = n;
             let q = x.abs() * (m + abs_a) * (m + abs_b) / ((m - abs_c) * (m + 1.0));
             if q < 0.98 {
                 let tail = 2.0 * term.0.abs() * q / (1.0 - q);
@@ -126,7 +126,7 @@ fn series(a: f64, b: f64, c: f64, x: f64, last: Option<usize>) -> Result<f64, Er
         return Err(not_supported());
     }
     // Each step adds about 1e-31 of relative error to its term (double-double).
-    let loss = abs_sum * (n as f64 + 10.0) * 1e-31 / total.abs();
+    let loss = abs_sum * (n + 10.0) * 1e-31 / total.abs();
     if loss > LOSS_LIMIT {
         return Err(not_supported());
     }
@@ -189,6 +189,10 @@ pub fn hyp2f1<T: Float>(a: T, b: T, c: T, x: T) -> Result<T, Error> {
 ///
 /// Valid range and errors as for [`hyp2f1`]; `c` at `0, -1, -2, ...` is an invalid input in this
 /// stage. `NoValue` ("not supported") also where `Gamma(c)` has no finite value.
+///
+/// # Errors
+///
+/// As for [`hyp2f1`]; `Gamma(c)` with no finite value gives `NoValue` ("not supported").
 ///
 /// # Examples
 ///
