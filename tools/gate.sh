@@ -318,6 +318,9 @@ java --enable-native-access=ALL-UNNAMED -Dricemath.special.lib="$PWD/target/rele
 step "Java: uncertainty core types and Propagate methods"
 java --enable-native-access=ALL-UNNAMED -Dricemath.special.lib="$PWD/target/release/libricemath_special_capi.so" -cp target/java/classes com.ricemath.special.UncertaintyCoreTest
 java --enable-native-access=ALL-UNNAMED -Dricemath.special.lib="$PWD/target/release/libricemath_special_capi.so" -cp target/java/classes com.ricemath.special.UncertaintyOverloadTest
+step "Java: reference table replay and plain-call overload resolution"
+java --enable-native-access=ALL-UNNAMED -Dricemath.special.lib="$PWD/target/release/libricemath_special_capi.so" -cp target/java/classes com.ricemath.special.UncertaintyReferenceTest tests/data/uncertain_reference.tsv 2>/dev/null
+java --enable-native-access=ALL-UNNAMED -Dricemath.special.lib="$PWD/target/release/libricemath_special_capi.so" -cp target/java/classes com.ricemath.special.PlainAmbiguityTest
 step "Java: loader precedence, packed jar, system path and missing-library diagnostics"
 java --enable-native-access=ALL-UNNAMED -cp target/java/classes com.ricemath.special.LoaderTest "$PWD/target/release/libricemath_special_capi.so"
 step "Java: Maven metadata and jar replay without loader overrides"
