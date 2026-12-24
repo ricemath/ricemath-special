@@ -9,68 +9,42 @@ import (
 
 func besselCall[T Float](name string, n int32, x T) (T, error) {
 	u := uint32(max(n, 0))
-	fill := func(f func(T, []T) error) (T, error) {
-		out := make([]T, u+1)
-		if err := f(x, out); err != nil {
-			return 0, err
+	fill := func(f func(T, []T) error) func(int32, T) (T, error) {
+		return func(_ int32, x T) (T, error) {
+			out := make([]T, u+1)
+			if err := f(x, out); err != nil {
+				return 0, err
+			}
+			return out[u], nil
 		}
-		return out[u], nil
 	}
-	switch name {
-	case "bessel_j0":
-		return BesselJ0(x)
-	case "bessel_j1":
-		return BesselJ1(x)
-	case "bessel_y0":
-		return BesselY0(x)
-	case "bessel_y1":
-		return BesselY1(x)
-	case "bessel_i0":
-		return BesselI0(x)
-	case "bessel_i1":
-		return BesselI1(x)
-	case "bessel_i0e":
-		return BesselI0e(x)
-	case "bessel_i1e":
-		return BesselI1e(x)
-	case "bessel_k0":
-		return BesselK0(x)
-	case "bessel_k1":
-		return BesselK1(x)
-	case "bessel_k0e":
-		return BesselK0e(x)
-	case "bessel_k1e":
-		return BesselK1e(x)
-	case "bessel_jn":
-		return BesselJN(n, x)
-	case "bessel_yn":
-		return BesselYN(n, x)
-	case "bessel_in":
-		return BesselIN(n, x)
-	case "bessel_ine":
-		return BesselINe(n, x)
-	case "bessel_kn":
-		return BesselKN(n, x)
-	case "bessel_kne":
-		return BesselKNe(n, x)
-	case "spherical_bessel_j":
-		return SphericalBesselJ(u, x)
-	case "spherical_bessel_y":
-		return SphericalBesselY(u, x)
-	case "bessel_j_fill":
-		return fill(BesselJFill[T])
-	case "bessel_y_fill":
-		return fill(BesselYFill[T])
-	case "bessel_i_fill":
-		return fill(BesselIFill[T])
-	case "bessel_ie_fill":
-		return fill(BesselIeFill[T])
-	case "bessel_k_fill":
-		return fill(BesselKFill[T])
-	case "bessel_ke_fill":
-		return fill(BesselKeFill[T])
+	one := func(f func(T) (T, error)) func(int32, T) (T, error) {
+		return func(_ int32, x T) (T, error) { return f(x) }
 	}
-	panic("unknown function " + name)
+	spherical := func(f func(uint32, T) (T, error)) func(int32, T) (T, error) {
+		return func(_ int32, x T) (T, error) { return f(u, x) }
+	}
+	table := map[string]func(int32, T) (T, error){
+		"bessel_j0": one(BesselJ0[T]), "bessel_j1": one(BesselJ1[T]),
+		"bessel_y0": one(BesselY0[T]), "bessel_y1": one(BesselY1[T]),
+		"bessel_i0": one(BesselI0[T]), "bessel_i1": one(BesselI1[T]),
+		"bessel_i0e": one(BesselI0e[T]), "bessel_i1e": one(BesselI1e[T]),
+		"bessel_k0": one(BesselK0[T]), "bessel_k1": one(BesselK1[T]),
+		"bessel_k0e": one(BesselK0e[T]), "bessel_k1e": one(BesselK1e[T]),
+		"bessel_jn": BesselJN[T], "bessel_yn": BesselYN[T],
+		"bessel_in": BesselIN[T], "bessel_ine": BesselINe[T],
+		"bessel_kn": BesselKN[T], "bessel_kne": BesselKNe[T],
+		"spherical_bessel_j": spherical(SphericalBesselJ[T]),
+		"spherical_bessel_y": spherical(SphericalBesselY[T]),
+		"bessel_j_fill":      fill(BesselJFill[T]), "bessel_y_fill": fill(BesselYFill[T]),
+		"bessel_i_fill": fill(BesselIFill[T]), "bessel_ie_fill": fill(BesselIeFill[T]),
+		"bessel_k_fill": fill(BesselKFill[T]), "bessel_ke_fill": fill(BesselKeFill[T]),
+	}
+	f, ok := table[name]
+	if !ok {
+		panic("unknown function " + name)
+	}
+	return f(n, x)
 }
 
 func TestBesselReplay(t *testing.T) { testBesselReplay[float64](t); testBesselReplay[float32](t) }
