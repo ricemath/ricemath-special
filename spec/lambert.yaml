@@ -1,0 +1,25 @@
+name: lambert
+module: lambert
+status: implemented
+row: SPECIAL-LAMBERT-W-RS
+functions: [lambert_w0, lambert_w_m1]
+signatures: "pub fn lambert_w0<T: Float>(x: T) -> Result<T, Error>; pub fn lambert_w_m1<T: Float>(x: T) -> Result<T, Error>"
+summary: "the two real branches of the Lambert W function, the solutions w of w exp(w) = x"
+fixture: ../data/lambert/lambert.tsv lambert_w0
+formula: "W0(x) >= -1 for x >= -1/e and W_-1(x) <= -1 for -1/e <= x < 0; method: Halley steps on w exp(w) = x for -1/4 < x < 3 (branch 0), Halley steps on w + ln(s w) = ln(s x) elsewhere, and Newton-Halley steps on e^v (v - 1) + 1 = e x + 1 with v = w + 1 near the branch point -1/e"
+range_note: "W0: x finite and >= -1/e (else InvalidInput x); W_-1: x finite, -1/e <= x < 0 (x > 0 or below -1/e is InvalidInput x, x = 0 is NoValue); data: x from -1/e to 1e300"
+citations:
+  - source: "Definition of the Lambert W function and its branch point at -1/e; scipy.special (BSD-3-Clause) reference values only; no source text read or code ported"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath lambertw at 60 digits; per-row bounds and named errors"
+    test: tests/lambert.rs
+  - route: X
+    what: "scipy.special lambertw in float64, the x column"
+    test: tests/lambert.rs
+  - route: P
+    what: "w exp(w) = x, the order of the branches, exact values at 0 and -1/e"
+    test: tests/lambert.rs
+types: [f32, f64]
