@@ -47,7 +47,7 @@ await test("Given the reference table, when the _U functions run, then value and
       const expected = Math.sqrt(slopes.reduce((sum, g): number => sum + (g * sd) ** 2, 0));
       assert.ok(
         near(stdDev as number, expected, 1e-8),
-        `${name}(${String(x)}) std_dev ${String(stdDev)} vs ${expected.toString()}`,
+        `${name}(${x}) std_dev ${String(stdDev)} vs ${expected.toString()}`,
       );
     } else {
       assert.match(String(note), /^near_limit: \w+$/u);
