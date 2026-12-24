@@ -50,11 +50,11 @@ def _inputs(arity: int) -> list[tuple[float, ...]]:
 
 
 def _adapt(name: str, args: tuple[float, ...]) -> tuple[float, ...]:
-    """Make the first argument `n` of the integer-order functions an int, from -1 to 9."""
-    if name not in _functions.INTEGER_FIRST:
+    """Make the first argument `n` of the integer-order functions an int, from 0 to 10."""
+    if name.removesuffix("_f32") not in _functions.INTEGER_FIRST:
         return args
     head = args[0]
-    order = int(head) % 11 - 1 if math.isfinite(head) else 3
+    order = int(head) % 11 if math.isfinite(head) else 3
     return (order, *args[1:])
 
 
