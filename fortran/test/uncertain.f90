@@ -188,6 +188,7 @@ contains
                  'reference table value ' // trim(nm))
       if (res%note_kind == rm_note_none) then
         do i = 1, n
+          if (d(i) /= d(i)) cycle
           call check(close(res%gradient(i), d(i), 1.0e-6_c_double) .or. abs(res%gradient(i) - d(i)) < 1.0e-12_c_double, &
                      'reference table gradient ' // trim(nm))
         end do
@@ -201,17 +202,25 @@ contains
     character(len=*), intent(in) :: s
     real(c_double), intent(inout) :: out(3)
     integer, intent(out) :: n
-    character(len=len(s)) :: w
-    integer :: i
-    w = s
-    n = 1
-    do i = 1, len(w)
-      if (w(i:i) == '|') then
-        w(i:i) = ' '
+    integer :: i, start, ios
+    n = 0
+    start = 1
+    do i = 1, len(s) + 1
+      if (i > len(s) .or. s(min(i, len(s)):min(i, len(s))) == '|') then
         n = n + 1
+        if (n > 3) stop 2
+        if (trim(s(start:i - 1)) == '-') then
+          out(n) = ieee_value(1.0_c_double, ieee_quiet_nan)   ! no slope for this input
+        else
+          read (s(start:i - 1), *, iostat=ios) out(n)
+          if (ios /= 0) then
+            print '(2a)', 'cannot read: ', trim(s)
+            stop 2
+          end if
+        end if
+        start = i + 1
       end if
     end do
-    read (w, *) out(1:n)
   end subroutine split_bar
 
 end program uncertain
