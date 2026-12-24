@@ -1,0 +1,22 @@
+name: lambert_w
+module: lambert_w
+status: implemented
+row: SPECIAL-LAMBERT-W-RS
+functions: [lambert_w0, lambert_wm1, wright_omega, lambert_w0_prime, lambert_wm1_prime, wright_omega_prime, lambert_w0_branch, lambert_wm1_branch, lambert_w0_prime_branch, lambert_wm1_prime_branch, lambert_w0_u, lambert_wm1_u, wright_omega_u]
+signatures: "pub fn lambert_w0<T: Float>(x: T) -> Result<T, Error>; pub fn lambert_wm1<T: Float>(x: T) -> Result<T, Error>; pub fn wright_omega<T: Float>(x: T) -> Result<T, Error>; pub fn lambert_w0_prime<T: Float>(x: T) -> Result<T, Error>; pub fn lambert_wm1_prime<T: Float>(x: T) -> Result<T, Error>; pub fn wright_omega_prime<T: Float>(x: T) -> Result<T, Error>; pub fn lambert_w0_branch<T: Float>(p: T) -> Result<T, Error>; pub fn lambert_wm1_branch<T: Float>(p: T) -> Result<T, Error>; pub fn lambert_w0_prime_branch<T: Float>(p: T) -> Result<T, Error>; pub fn lambert_wm1_prime_branch<T: Float>(p: T) -> Result<T, Error>; pub fn lambert_w0_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainError>; pub fn lambert_wm1_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainError>; pub fn wright_omega_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainError>"
+summary: "Lambert W function of branches 0 and -1, the Wright omega function, their derivatives, and forms of the argument as the distance p = x + 1/e from the branch point"
+fixture: ../data/lambert_w/lambert_w.tsv lambert_w0
+formula: "W exp(W) = x; near x = -1/e: u = 1 + W solves (u - 1) exp(u) + 1 = e p by its series and Halley's method; elsewhere Halley's method on w exp(w) = x or on w + ln|w| = ln|x|; omega + ln omega = x"
+range_note: "W0: finite x >= -1/e; W-1: -1/e <= x < 0 (x = 0 is NoValue); omega: finite x; branch forms: p >= 0 (branch -1: p <= 1/e); the derivative at the branch point is NoValue"
+citations:
+  - source: "Definition of the Lambert W function and of the Wright omega function, the Lagrange series of W0 at 0 and the series at the branch point as the handbooks give them; mpmath and scipy.special reference values only; no source text read or code ported"
+    locator: missing
+    read: none
+validation:
+  - route: O # mpmath lambertw at 60 digits (400 digits for the branch forms); omega also by a root finder of w + ln w = x
+    test: tests/lambert_w.rs
+  - route: X # scipy.special lambertw and wrightomega (loose bound 1e-8; nan where scipy is itself wrong)
+    test: tests/lambert_w.rs
+  - route: P # route P checks w exp(w) = x, W0(0) = 0, W0(e) = 1, omega(1000), difference quotients, the branch forms and the errors
+    test: tests/lambert_w.rs
+types: [f32, f64]

@@ -112,7 +112,12 @@ fn each_function_has_a_full_section() {
         let name = part.lines().next().expect("heading");
         // The Bessel functions live in `ricemath_special::bessel`; the README indexes root exports only.
         // The Airy functions live in `ricemath_special::airy` for the same reason.
-        if name.contains("bessel") || name.starts_with("airy") {
+        // The Lambert W and Wright omega functions live in `ricemath_special::lambert_w` for the same reason.
+        if name.contains("bessel")
+            || name.starts_with("airy")
+            || name.starts_with("lambert")
+            || name.starts_with("wright")
+        {
             continue;
         }
         let paragraph = part

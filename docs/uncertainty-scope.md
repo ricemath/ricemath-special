@@ -192,6 +192,19 @@ finite; errors and representability limits are boundaries, not numeric jumps.
 | `airy::airy_aip_zeros` | Out of scope: fills a slice of zeros; no single output | out length <= 100000 | first zero; large index |
 | `airy::airy_bi_zeros` | Out of scope: fills a slice of zeros; no single output | out length <= 100000 | first zero; large index |
 | `airy::airy_bip_zeros` | Out of scope: fills a slice of zeros; no single output | out length <= 100000 | first zero; large index |
+| `lambert_w::lambert_w0` | In scope | finite x >= -1/e | x=-1/e branch point (infinite slope); x=-0.0679 method switch to the branch-point solver; x=3 method switch |
+| `lambert_w::lambert_wm1` | In scope | finite x in [-1/e, 0) | x=-1/e branch point (infinite slope); x=-0.268 method switch; x=0 pole |
+| `lambert_w::wright_omega` | In scope | finite x; underflow to 0 below about -745 | x=1 method switch |
+| `lambert_w::lambert_w0_u` | In scope | finite x >= -1/e | as lambert_w0 |
+| `lambert_w::lambert_wm1_u` | In scope | finite x in [-1/e, 0) | as lambert_wm1 |
+| `lambert_w::wright_omega_u` | In scope | finite x | as wright_omega |
+| `lambert_w::lambert_w0_prime` | Out of scope: the slope of a slope needs the second derivative; a later row | as the function | as the function |
+| `lambert_w::lambert_wm1_prime` | Out of scope: the slope of a slope needs the second derivative; a later row | as the function | as the function |
+| `lambert_w::wright_omega_prime` | Out of scope: the slope of a slope needs the second derivative; a later row | as the function | as the function |
+| `lambert_w::lambert_w0_branch` | Out of scope: the argument p is the distance from the branch point; the slope is given by the function of x | finite p >= 0 (branch -1: p <= 1/e) | p=0 branch point |
+| `lambert_w::lambert_wm1_branch` | Out of scope: the argument p is the distance from the branch point; the slope is given by the function of x | finite p >= 0 (branch -1: p <= 1/e) | p=0 branch point |
+| `lambert_w::lambert_w0_prime_branch` | Out of scope: the argument p is the distance from the branch point; the slope is given by the function of x | finite p >= 0 (branch -1: p <= 1/e) | p=0 branch point |
+| `lambert_w::lambert_wm1_prime_branch` | Out of scope: the argument p is the distance from the branch point; the slope is given by the function of x | finite p >= 0 (branch -1: p <= 1/e) | p=0 branch point |
 | `Float::from_f64` | Out of scope: primitive trait helper | Sealed f32/f64 operation | Not a special-function API |
 | `Float::to_f64` | Out of scope: primitive trait helper | Sealed f32/f64 operation | Not a special-function API |
 | `Float::abs` | Out of scope: primitive trait helper | Sealed f32/f64 operation | Not a special-function API |
