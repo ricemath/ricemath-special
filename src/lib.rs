@@ -65,6 +65,7 @@ mod generated {
     pub(crate) mod consts;
 }
 
+pub mod bessel;
 pub mod beta;
 pub mod beta_inc_inv;
 pub mod erf;

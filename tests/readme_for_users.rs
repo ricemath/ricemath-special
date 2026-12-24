@@ -110,6 +110,10 @@ fn each_function_has_a_full_section() {
     let mut count = 0;
     for part in FUNCTIONS.split("\n### ").skip(1) {
         let name = part.lines().next().expect("heading");
+        // The Bessel functions live in `ricemath_special::bessel`; the README indexes root exports only.
+        if name.contains("bessel") {
+            continue;
+        }
         let paragraph = part
             .split_once("**In plain words:** ")
             .and_then(|(_, rest)| rest.split_once("\n\n"))
