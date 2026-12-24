@@ -146,7 +146,10 @@ pub(crate) fn scaled_series(a: Dd, b: f64, x: f64, n: i32, k: i32) -> Option<(Dd
         for s0 in 0..=n + 1 {
             let mut u = Dd::new(scale);
             for j in 0..s0 {
-                u = u.mul(a.add_f64(f64::from(j))).mul_f64(x).div(Dd::new(f64::from(j + 1)));
+                u = u
+                    .mul(a.add_f64(f64::from(j)))
+                    .mul_f64(x)
+                    .div(Dd::new(f64::from(j + 1)));
             }
             for j in s0..=n {
                 u = u.mul(Dd::new(b).add_f64(f64::from(j)));
@@ -188,7 +191,8 @@ pub(crate) fn kummer_sum(a: f64, b: f64, x: f64, n: i32) -> Result<Sum, Error> {
     let k = libm::trunc(x.abs() * core::f64::consts::LOG2_E) as i32;
     // For x < 0 the direct sum is not scaled: its value may be far below e^|x|.
     let k0 = if x < 0.0 { 0 } else { k };
-    let direct = scaled_series(Dd::new(a), b, x, n, k0).filter(|(sum, loss)| sum.hi.is_finite() && loss.is_finite());
+    let direct = scaled_series(Dd::new(a), b, x, n, k0)
+        .filter(|(sum, loss)| sum.hi.is_finite() && loss.is_finite());
     let mut best = direct.map(|(sum, loss)| Sum {
         sum,
         k: k0,

@@ -42,22 +42,33 @@ fn m_reference() {
             Ok(got) => {
                 if !near_zero {
                     let err = ((got - want) / want).abs();
-                    assert!(err <= 1e-13, "M({a},{b},{x}) = {got:e}, want {want:e}, err {err:e}");
+                    assert!(
+                        err <= 1e-13,
+                        "M({a},{b},{x}) = {got:e}, want {want:e}, err {err:e}"
+                    );
                     worst = worst.max(err);
                     checked += 1;
                 }
             }
             Err(e) if is_unsupported(&e) => {
-                assert!(documented_unsupported(a, b, x), "undocumented unsupported M({a},{b},{x})");
+                assert!(
+                    documented_unsupported(a, b, x),
+                    "undocumented unsupported M({a},{b},{x})"
+                );
                 unsupported += 1;
             }
             Err(Error::NoValue { reason }) if reason.starts_with("overflow") => {
-                assert!(want.abs() > 1e300 || want.is_infinite(), "M({a},{b},{x}) overflow");
+                assert!(
+                    want.abs() > 1e300 || want.is_infinite(),
+                    "M({a},{b},{x}) overflow"
+                );
             }
             Err(e) => panic!("M({a},{b},{x}): {e}"),
         }
     }
-    eprintln!("m_reference: {checked} checked, {unsupported} unsupported, worst relative error {worst:e}");
+    eprintln!(
+        "m_reference: {checked} checked, {unsupported} unsupported, worst relative error {worst:e}"
+    );
 }
 
 fn close(got: f64, want: f64) -> bool {
@@ -75,16 +86,29 @@ fn m_special_cases() {
         for &a in &[0.5, 1.0, 3.7, 20.0, -2.5] {
             assert!(close(hyp1f1(a, a, x).unwrap(), x.exp()), "M(a,a,{x})");
         }
-        assert!(close(hyp1f1(1.0, 2.0, x).unwrap(), x.exp_m1() / x), "M(1,2,{x})");
+        assert!(
+            close(hyp1f1(1.0, 2.0, x).unwrap(), x.exp_m1() / x),
+            "M(1,2,{x})"
+        );
     }
-    assert!(close(hyp1f1(1.0, 2.0, 1.0).unwrap(), 1.718_281_828_459_045_2));
-    assert!(close(hyp1f1(0.5, 1.5, -1.0).unwrap(), 0.746_824_132_812_427_03));
+    assert!(close(
+        hyp1f1(1.0, 2.0, 1.0).unwrap(),
+        1.718_281_828_459_045_2
+    ));
+    assert!(close(
+        hyp1f1(0.5, 1.5, -1.0).unwrap(),
+        0.746_824_132_812_427_03
+    ));
 }
 
 #[test]
 fn m_regularized() {
     let pts = points("hyp1f1_regularized");
-    assert!(pts.iter().any(|p| p[1] == 0.0) && pts.iter().any(|p| p[1] == -1.0) && pts.iter().any(|p| p[1] == -2.0));
+    assert!(
+        pts.iter().any(|p| p[1] == 0.0)
+            && pts.iter().any(|p| p[1] == -1.0)
+            && pts.iter().any(|p| p[1] == -2.0)
+    );
     let mut worst = 0.0_f64;
     for p in &pts {
         let (a, b, x, want) = (p[0], p[1], p[2], p[3]);
@@ -92,12 +116,18 @@ fn m_regularized() {
             Ok(got) => {
                 assert!(got.is_finite());
                 let err = ((got - want) / want).abs();
-                assert!(err <= 1e-13 || want == 0.0 && got == 0.0, "R({a},{b},{x}) = {got:e}, want {want:e}");
+                assert!(
+                    err <= 1e-13 || want == 0.0 && got == 0.0,
+                    "R({a},{b},{x}) = {got:e}, want {want:e}"
+                );
                 worst = worst.max(err);
             }
             // U3: exact zeros of M, where the loss is infinite (for example M(0.5, -0.5, 0.5) = 0).
             Err(e) if is_unsupported(&e) => {
-                assert!(documented_unsupported(a, b, x) || want.abs() < 1e-12, "R({a},{b},{x})");
+                assert!(
+                    documented_unsupported(a, b, x) || want.abs() < 1e-12,
+                    "R({a},{b},{x})"
+                );
             }
             Err(e) => panic!("R({a},{b},{x}): {e}"),
         }
@@ -119,7 +149,9 @@ fn m_ln() {
                 assert!(err <= 1e-13, "ln M({a},{b},{x}) = {ln}, want {want}");
                 worst = worst.max(err);
             }
-            Err(e) if is_unsupported(&e) => assert!(documented_unsupported(a, b, x), "ln M({a},{b},{x})"),
+            Err(e) if is_unsupported(&e) => {
+                assert!(documented_unsupported(a, b, x), "ln M({a},{b},{x})")
+            }
             Err(e) => panic!("{e}"),
         }
     }
@@ -129,7 +161,10 @@ fn m_ln() {
 #[test]
 fn m_invalid_input() {
     let bad = |r: Result<f64, Error>, who: &str| {
-        assert!(matches!(r, Err(Error::InvalidInput { name, .. }) if name == who), "{who}: {r:?}");
+        assert!(
+            matches!(r, Err(Error::InvalidInput { name, .. }) if name == who),
+            "{who}: {r:?}"
+        );
     };
     for f in [hyp1f1, |a, b, x| ln_hyp1f1(a, b, x).map(|v| v.0)] {
         bad(f(1.0, -1.0, 1.0), "b");
