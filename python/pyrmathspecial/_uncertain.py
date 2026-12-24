@@ -100,8 +100,8 @@ def correlation(items: list[Any], flags: list[bool], sds: list[float]) -> list[f
                 cov: Any = getattr(items[i], "covariance", None)
                 if not callable(cov) or not (sds[i] > 0.0 and sds[j] > 0.0):
                     continue
-                covariance: float = cov(items[j])
-                value = float(covariance) / (sds[i] * sds[j])
+                covariance = float(cov(items[j]))
+                value = covariance / (sds[i] * sds[j])
             matrix[i][j] = matrix[j][i] = value
             found = found or value != 0.0
     return [v for row in matrix for v in row] if found else None
