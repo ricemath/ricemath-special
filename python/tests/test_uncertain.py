@@ -1,4 +1,6 @@
 # Copyright (c) 2026 Kevin J. Rice
+# ruff: noqa: S101, S603, PLR2004, D105, INP001, ANN401, RUF100
+# The scenarios state their outcomes with assert; the test objects use short operator methods.
 """Given plain and measured arguments, verify the uncertain overload of the Python functions."""
 
 import ctypes
@@ -128,7 +130,7 @@ def test_python_shared_inputcorrelation(monkeypatch: pytest.MonkeyPatch) -> None
     sent: list[object] = []
     original = _uncertain.correlation
 
-    def spy(*args: object) -> object:
+    def spy(*args: Any) -> object:
         sent.append(original(*args))
         return sent[-1]
 
@@ -140,7 +142,8 @@ def test_python_shared_inputcorrelation(monkeypatch: pytest.MonkeyPatch) -> None
     assert sent[-1] is None
     z = x * 2.0 + y
     special.beta(x, z)
-    assert sent[-1][1] == pytest.approx(2 * 0.1**2 / (0.1 * z.std_dev))
+    last: Any = sent[-1]
+    assert last[1] == pytest.approx(2 * 0.1**2 / (0.1 * z.std_dev))
     assert (special.erf(x) - special.erf(x)).std_dev == 0.0
     assert (special.erf(x) - special.erf(y)).std_dev > 0.0
 
@@ -181,9 +184,9 @@ def test_python_jump_results() -> None:
 def test_python_batch_and_typing_boundaries() -> None:
     """Scenario Python batch and typing boundaries: arrays give a TypeError; the stub order."""
     with pytest.raises(TypeError, match="batch"):
-        special.erf([Meas(0.5, 0.1), 0.2])
+        special.erf([Meas(0.5, 0.1), 0.2])  # type: ignore[call-overload]
     with pytest.raises(TypeError, match="struve_h0"):
-        special.struve_h0(Meas(0.5, 0.1))
+        special.struve_h0(Meas(0.5, 0.1))  # type: ignore[arg-type]
     stub = (ROOT / "python" / "pyrmathspecial" / "__init__.pyi").read_text()
     plain = stub.index("def erf(x: float) -> float: ...")
     assert stub.index("def erf(x: _Number) -> _Result: ...") > plain
