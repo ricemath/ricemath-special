@@ -69,5 +69,7 @@ if _NATIVE_PYO3 is not None:
     for _name, *_ in _FUNCTIONS_TABLE:
         for _suffix in ("", "_f32"):
             globals()[_name + _suffix] = _with_measured(
-                getattr(_NATIVE_PYO3, _name + _suffix), _name, _suffix,
+                getattr(_NATIVE_PYO3, _name + _suffix),
+                _name,
+                _suffix,
             )

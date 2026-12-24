@@ -106,7 +106,10 @@ def correlation(items: list[Any], flags: list[bool], sds: list[float]) -> list[f
 
 
 def propagate(
-    name: str, suffix: str, arguments: tuple[str, ...], values: tuple[object, ...],
+    name: str,
+    suffix: str,
+    arguments: tuple[str, ...],
+    values: tuple[object, ...],
 ) -> float:
     """Call ``rm_special_<name>_propagate`` and build the uncertain result.
 
