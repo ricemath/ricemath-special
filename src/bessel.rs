@@ -649,7 +649,7 @@ pub fn bessel_i1<T: Float>(x: T) -> Result<T, Error> {
 ///
 /// ```
 /// let y = ricemath_special::bessel::bessel_i0e(1.0_f64).unwrap();
-/// assert!((y - 0.465_759_614_364_146_6).abs() < 1e-14);
+/// assert!((y - 0.465_759_607_593_640_4).abs() < 1e-14);
 /// ```
 pub fn bessel_i0e<T: Float>(x: T) -> Result<T, Error> {
     bessel_ine(0, x)
@@ -665,7 +665,7 @@ pub fn bessel_i0e<T: Float>(x: T) -> Result<T, Error> {
 ///
 /// ```
 /// let y = ricemath_special::bessel::bessel_i1e(1.0_f64).unwrap();
-/// assert!((y - 0.207_910_415_349_495_43).abs() < 1e-14);
+/// assert!((y - 0.207_910_415_349_708_45).abs() < 1e-14);
 /// ```
 pub fn bessel_i1e<T: Float>(x: T) -> Result<T, Error> {
     bessel_ine(1, x)
@@ -705,7 +705,7 @@ pub fn bessel_kn<T: Float>(n: i32, x: T) -> Result<T, Error> {
 ///
 /// ```
 /// let y = ricemath_special::bessel::bessel_kne(0, 1000.0_f64).unwrap();
-/// assert!((y - 0.039_634_010_137_218_58).abs() < 1e-14);
+/// assert!((y - 0.039_628_321_600_754_22).abs() < 1e-14);
 /// ```
 pub fn bessel_kne<T: Float>(n: i32, x: T) -> Result<T, Error> {
     let m = check_order(n)?;
@@ -1144,7 +1144,7 @@ pub fn bessel_k_fill<T: Float>(x: T, out: &mut [T]) -> Result<(), Error> {
 /// ```
 /// let mut out = [0.0_f64; 2];
 /// ricemath_special::bessel::bessel_ke_fill(1000.0, &mut out).unwrap();
-/// assert!((out[0] - 0.039_634_010_137_218_58).abs() < 1e-14);
+/// assert!((out[0] - 0.039_628_321_600_754_22).abs() < 1e-14);
 /// ```
 pub fn bessel_ke_fill<T: Float>(x: T, out: &mut [T]) -> Result<(), Error> {
     k_fill(x, out, true)
