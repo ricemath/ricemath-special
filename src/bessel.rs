@@ -190,7 +190,10 @@ fn jy_hankel(n: u32, x: f64) -> Option<(f64, f64)> {
     let cos_chi = r * (c * cp + s * sp);
     let sin_chi = r * (s * cp - c * sp);
     let f = libm::sqrt(2.0 / (core::f64::consts::PI * x));
-    Some((f * (p * cos_chi - q * sin_chi), f * (p * sin_chi + q * cos_chi)))
+    Some((
+        f * (p * cos_chi - q * sin_chi),
+        f * (p * sin_chi + q * cos_chi),
+    ))
 }
 
 /// `e^-x I_n(x)` for `x > 25` and `n^2 <= 3x`.
@@ -901,7 +904,9 @@ fn fill_backward<T: Float>(
     let mut status = Ok(());
     miller(x, top, kref, 0.0, sign, |k, v, r| {
         let idx = usize::try_from(k).unwrap_or(usize::MAX);
-        if k >= from && let Some(slot) = out.get_mut(idx) {
+        if k >= from
+            && let Some(slot) = out.get_mut(idx)
+        {
             if let Err(e) = put(slot, nm.apply(v, r) * post) {
                 status = Err(e);
             }
@@ -954,7 +959,10 @@ pub fn bessel_j_fill<T: Float>(x: T, out: &mut [T]) -> Result<(), Error> {
             put(slot, v)?;
         }
         if last > kf as usize + 1 {
-            let (a, b) = (forward(kf, ax, j0, j1, 0.0, -1.0), forward(kf + 1, ax, j0, j1, 0.0, -1.0));
+            let (a, b) = (
+                forward(kf, ax, j0, j1, 0.0, -1.0),
+                forward(kf + 1, ax, j0, j1, 0.0, -1.0),
+            );
             fill_backward(ax, out, kf + 2, kf, -1.0, [a, b], 1.0)?;
         }
     }
