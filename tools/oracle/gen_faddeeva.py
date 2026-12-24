@@ -10,6 +10,7 @@ import argparse
 import itertools
 import pathlib
 import platform
+from typing import Any
 
 import mpmath as mp
 import numpy as np
@@ -17,7 +18,6 @@ import scipy
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 DPS = 60
-mp.mp.dps = DPS
 
 W_X = (0.0, 1e-8, 0.01, 0.1, 0.3, 0.299999, 0.6, 1.0, 2.0, 3.3, 5.0, 6.5, 7.9, 8.1)
 W_X += (10.0, 20.0, 50.0, 1e5, 1e10)
@@ -69,12 +69,12 @@ OVERFLOW = 709.78
 SMALL = 1e-290
 
 
-def w_ref(z: mp.mpc) -> mp.mpc:
+def w_ref(z: Any) -> Any:
     """Return the Faddeeva function from its definition."""
     return mp.exp(-z * z) * mp.erfc(-1j * z)
 
 
-def erf_ref(z: mp.mpc, kind: str) -> mp.mpc:
+def erf_ref(z: Any, kind: str) -> Any:
     """Return erf, erfc or erfi of a complex argument."""
     if kind == "erf_complex":
         return mp.erf(z)
@@ -83,7 +83,7 @@ def erf_ref(z: mp.mpc, kind: str) -> mp.mpc:
     return -1j * mp.erf(1j * z)
 
 
-def v_ref(x: mp.mpf, s: mp.mpf, g: mp.mpf) -> mp.mpf:
+def v_ref(x: Any, s: Any, g: Any) -> Any:
     """Return the profile; sigma = 0 is the Lorentz profile and gamma = 0 the Gaussian."""
     if s == 0:
         return g / (mp.pi * (x * x + g * g))
@@ -93,7 +93,7 @@ def v_ref(x: mp.mpf, s: mp.mpf, g: mp.mpf) -> mp.mpf:
     return mp.re(w_ref(z)) / (s * mp.sqrt(2 * mp.pi))
 
 
-def v_deriv(name: str, x: mp.mpf, s: mp.mpf, g: mp.mpf) -> mp.mpf:
+def v_deriv(name: str, x: Any, s: Any, g: Any) -> Any:
     """Return a derivative of the profile by numeric differentiation of v_ref."""
     if name == "voigt_profile_dx":
         return mp.diff(lambda t: v_ref(t, s, g), x)
@@ -106,28 +106,27 @@ def v_deriv(name: str, x: mp.mpf, s: mp.mpf, g: mp.mpf) -> mp.mpf:
     return mp.diff(lambda t: v_ref(x, s, t), g)
 
 
-def rnd(v: float, t: type) -> float:
+def rnd(v: Any, t: type) -> float:
     """Round v to the type t (float32 or float64)."""
     return float(t(float(v)))
 
 
-def fmt(v: float) -> str:
+def fmt(v: Any) -> str:
     """Write a number with all digits."""
     return repr(float(v))
 
 
 def check_area() -> None:
     """Check that the area of the profile is 1 by a separate mpmath integral."""
-    mp.mp.dps = 20
-    top = mp.mpf(10) ** 4  # beyond top the profile is g / (pi x^2) up to a relative 1e-7
-    for sigma, gamma in ((1, 1), (0.1, 2), (3, 0.01)):
-        s, g = mp.mpf(sigma), mp.mpf(gamma)
-        points = [0, s, 10 * s, 10 * s + 10 * g, 100, top]
-        half = mp.quad(lambda x, s=s, g=g: v_ref(x, s, g), points) + g / (mp.pi * top)
-        if abs(2 * half - 1) > mp.mpf(10) ** -6:
-            msg = f"area of the profile for sigma {sigma}, gamma {gamma}: {2 * half}"
-            raise ValueError(msg)
-    mp.mp.dps = DPS
+    with mp.workdps(20):
+        top = mp.mpf(10) ** 4  # beyond top the profile is g / (pi x^2) up to a relative 1e-7
+        for sigma, gamma in ((1, 1), (0.1, 2), (3, 0.01)):
+            s, g = mp.mpf(sigma), mp.mpf(gamma)
+            points = [0, s, 10 * s, 10 * s + 10 * g, 100, top]
+            half = mp.quad(lambda x, s=s, g=g: v_ref(x, s, g), points) + g / (mp.pi * top)
+            if abs(2 * half - 1) > mp.mpf(10) ** -6:
+                msg = f"area of the profile for sigma {sigma}, gamma {gamma}: {2 * half}"
+                raise ValueError(msg)
 
 
 def row(name: str, args: list[float], vals: list[float], scale: float) -> list[str]:
@@ -171,7 +170,7 @@ def voigt_rows(t: type, big: float, tiny: float) -> list[list[str]]:
     out = []
     for px, ps, pg in itertools.product(V_X, V_S, V_G):
         x, s, g = rnd(px, t), rnd(ps, t), rnd(pg, t)
-        if s == 0 and g == 0:
+        if s == g == 0:
             continue
         mx, ms, mg = mp.mpf(x), mp.mpf(s), mp.mpf(g)
         v0 = v_ref(mx, ms, mg)
@@ -209,6 +208,12 @@ def voigt_rows(t: type, big: float, tiny: float) -> list[list[str]]:
 
 
 def main() -> None:
+    """Run the generator at the working precision."""
+    with mp.workdps(DPS):
+        write_tables()
+
+
+def write_tables() -> None:
     """Write the f64 and f32 tables."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
