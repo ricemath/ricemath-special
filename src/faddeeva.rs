@@ -105,7 +105,7 @@ fn exp_neg_sq(z: C) -> C {
 
 /// `(1 - exp(-u)) / u`.
 fn g_fn(u: C) -> C {
-    if u.0.hypot(u.1) < 0.5 {
+    if libm::hypot(u.0, u.1) < 0.5 {
         let (mut term, mut sum) = ((1.0, 0.0), (1.0, 0.0));
         for k in 1..16_u32 {
             term = cmul(term, (-u.0 / f64::from(k + 1), -u.1 / f64::from(k + 1)));
@@ -120,7 +120,7 @@ fn g_fn(u: C) -> C {
 
 /// `B(s) = -2 (1 / expm1(-s) + 1 / s)`.
 fn b_fn(s: C) -> C {
-    if s.0.hypot(s.1) < 0.05 {
+    if libm::hypot(s.0, s.1) < 0.05 {
         let s2 = cmul(s, s);
         let s3 = cmul(s2, s);
         let s5 = cmul(s3, s2);
@@ -143,7 +143,7 @@ fn w_upper(x: f64, y: f64) -> C {
         let d = dawson(x).unwrap_or(0.0);
         return (libm::exp(-x * x), 2.0 * d / sqrt_pi());
     }
-    let r = x.hypot(y);
+    let r = libm::hypot(x, y);
     if r >= FAR {
         let s = x.abs().max(y);
         let (xs, ys) = (x / s, y / s);
@@ -167,7 +167,7 @@ fn trapezoid(x: f64, y: f64) -> C {
     let t0 = n0 * H;
     let delta = (x - t0, y);
     let s = (-2.0 * PI * delta.1 / H, 2.0 * PI * delta.0 / H);
-    let near = s.0.hypot(s.1) < 0.5;
+    let near = libm::hypot(s.0, s.1) < 0.5;
     let mut sum = (0.0, 0.0);
     for n in -NMAX..=NMAX {
         if near && (f64::from(n) - n0).abs() < 0.5 {
@@ -201,7 +201,7 @@ fn trapezoid(x: f64, y: f64) -> C {
 fn w_and_prime(x: f64, y: f64) -> (C, C) {
     let w = w_upper(x, y);
     let i_sqrt_pi = (0.0, 1.0 / sqrt_pi());
-    if y >= 1.0 && x.hypot(y) >= CF_RADIUS {
+    if y >= 1.0 && libm::hypot(x, y) >= CF_RADIUS {
         // derivative of the Laplace fraction: d_(k-1) = 1 + (k/2) d_k / t_k^2
         let (mut t, mut d) = ((x, y), (1.0, 0.0));
         for k in (1..=CF_LEVELS).rev() {
@@ -227,7 +227,7 @@ fn w_and_prime(x: f64, y: f64) -> (C, C) {
                 pow.0 * c * f64::from(2 * k + 1),
                 pow.1 * c * f64::from(2 * k + 1),
             );
-            let size = term.0.hypot(term.1);
+            let size = libm::hypot(term.0, term.1);
             if size > last {
                 break;
             }
@@ -235,7 +235,7 @@ fn w_and_prime(x: f64, y: f64) -> (C, C) {
             sum = (sum.0 - term.0, sum.1 - term.1);
             c *= f64::from(2 * k + 1) / 2.0;
             pow = cmul(pow, u2);
-            if size < 1e-18 * sum.0.hypot(sum.1) {
+            if size < 1e-18 * libm::hypot(sum.0, sum.1) {
                 break;
             }
         }
@@ -286,7 +286,7 @@ fn erf_f64(x: f64, y: f64) -> Result<C, Error> {
         let r = erf_f64(-x, -y)?;
         return Ok((-r.0, -r.1));
     }
-    if x.hypot(y) < 1.0 {
+    if libm::hypot(x, y) < 1.0 {
         let z = (x, y);
         let z2 = cmul(z, z);
         let (mut term, mut sum) = (z, z);
@@ -295,7 +295,7 @@ fn erf_f64(x: f64, y: f64) -> Result<C, Error> {
             term = cmul(term, (-z2.0 / k, -z2.1 / k));
             let add = (term.0 / (2.0 * k + 1.0), term.1 / (2.0 * k + 1.0));
             sum = (sum.0 + add.0, sum.1 + add.1);
-            if add.0.hypot(add.1) <= 1e-18 * sum.0.hypot(sum.1) {
+            if libm::hypot(add.0, add.1) <= 1e-18 * libm::hypot(sum.0, sum.1) {
                 break;
             }
         }
@@ -321,7 +321,7 @@ fn erfc_f64(x: f64, y: f64) -> Result<C, Error> {
         let r = erfc_f64(-x, -y)?;
         return Ok((2.0 - r.0, -r.1));
     }
-    if x.hypot(y) < 1.0 {
+    if libm::hypot(x, y) < 1.0 {
         let e = erf_f64(x, y)?;
         return Ok((1.0 - e.0, -e.1));
     }
