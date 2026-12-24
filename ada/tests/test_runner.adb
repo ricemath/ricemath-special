@@ -15,6 +15,7 @@ with Beta_Tests;
 with Incomplete_Gamma_Tests;
 with Gamma_Inv_Tests;
 with Polygamma_Tests;
+with Uncertain_Tests;
 with Fixture_Reader;
 with Ada.Strings.Unbounded;
 
@@ -377,8 +378,18 @@ is
       Polygamma_Tests;
    end Check_Polygamma;
 
+   procedure Check_Uncertain
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+   begin
+      Uncertain_Tests;
+   end Check_Uncertain;
+
    overriding procedure Register_Tests (T : in out Test) is
    begin
+      Register_Routine
+        (T, Check_Uncertain'Unrestricted_Access, "uncertain calls");
       Register_Routine
         (T, Check_Polygamma'Unrestricted_Access, "polygamma and zeta");
       Register_Routine
