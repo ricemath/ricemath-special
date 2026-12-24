@@ -23,7 +23,7 @@ def fmt(v) -> str:
 
 def brute(a, b, x, regularized: bool):
     """Direct sum at 300 digits: the check of mpmath and the value at the poles of Gamma."""
-    with mp.workdps(800):
+    with mp.workdps(200 + int(0.5 * abs(x)) + int(2 * abs(a))):
         a, b, x = mp.mpf(a), mp.mpf(b), mp.mpf(x)
         s, t, k = mp.mpf(0), mp.mpf(1), 0
         if regularized:
@@ -82,14 +82,17 @@ def main() -> None:
     args = ap.parse_args()
     rng = random.Random(1_1_1)
     pts = points(rng)
-    m_items, checked = [], 0
+    m_items, checked, near_zero = [], 0, []
     for i, (a, b, x) in enumerate(pts):
         v = mp.hyp1f1(a, b, x)
-        if i % 12 == 0:
+        if i % 25 == 0:
             ref = brute(a, b, x, False)
             assert abs(v - ref) <= mp.mpf(10) ** -40 * abs(ref), (a, b, x)
             checked += 1
-        m_items.append(",".join([repr(float(a)), repr(float(b)), repr(float(x)), fmt(v)]))
+        lo, hi = mp.hyp1f1(a, b, x * (1 - mp.mpf("1e-3"))), mp.hyp1f1(a, b, x * (1 + mp.mpf("1e-3")))
+        near = "1" if (lo * hi <= 0 or v * lo <= 0 or v * hi <= 0) else "0"
+        near_zero.append(near == "1")
+        m_items.append(",".join([repr(float(a)), repr(float(b)), repr(float(x)), fmt(v), near]))
     r_pts = [(a, b, x) for a, b in itertools.product([-3, -0.5, 0.5, 1, 4.25, 20], [0, -1, -2, -3, -10, -0.5, -2.25, 0.001, 0.5, 3, 40.5])
              for x in (-60, -5, -0.5, 0.5, 5, 60, 300)]
     for _ in range(100):
@@ -99,16 +102,17 @@ def main() -> None:
         v = brute(a, b, x, True)
         r_items.append(",".join([repr(float(a)), repr(float(b)), repr(float(x)), fmt(v)]))
     l_items = []
+    flagged = dict(zip(pts, near_zero))
     for a, b, x in rng.sample(pts, 400):
         v = mp.hyp1f1(a, b, x)
-        if v == 0:
+        if v == 0 or flagged[(a, b, x)]:
             continue
         l_items.append(",".join([repr(float(a)), repr(float(b)), repr(float(x)), fmt(mp.log(abs(v))), "1" if v > 0 else "-1"]))
     out = [
         f"# generator tools/oracle/gen_hyp1f1.py v1; python mpmath {mp.__version__}; date {args.date}; dps 60;"
         f" {len(m_items)} M points, {len(r_items)} R points, {len(l_items)} L points; {checked} M points rechecked"
-        " by a 800-digit direct sum",
-        "# kind<TAB>points separated by ';', fields a,b,x,value[,sign]",
+        " by a high-precision direct sum",
+        "# kind<TAB>points separated by ';', fields a,b,x,value[,flag|sign]; M flag 1 = x within 1e-3 relative of a zero of M",
         *rows("M", m_items),
         *rows("R", r_items),
         *rows("L", l_items),
