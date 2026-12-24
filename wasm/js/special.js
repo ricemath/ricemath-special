@@ -33,6 +33,9 @@ export class SpecialError extends Error {
  *   rm_special_wasm_args: (count: number) => number,
  *   rm_special_wasm_call: (id: number) => number,
  *   rm_special_wasm_call_f32: (id: number) => number,
+ *   rm_special_wasm_call_u: (id: number) => number,
+ *   rm_special_wasm_call_u_f32: (id: number) => number,
+ *   rm_special_wasm_arg_name: (id: number, index: number) => number,
  *   rm_special_wasm_result_ptr: () => number,
  *   rm_special_wasm_result_len: () => number,
  *   rm_special_wasm_detail_ptr: () => number,
@@ -269,7 +272,7 @@ export async function load(source) {
     version: text(exports.rm_special_wasm_version()),
     exports,
     functionNames,
-    f64: functions(exports.rm_special_wasm_call),
-    f32: functions(exports.rm_special_wasm_call_f32),
+    f64: functions(exports.rm_special_wasm_call, exports.rm_special_wasm_call_u),
+    f32: functions(exports.rm_special_wasm_call_f32, exports.rm_special_wasm_call_u_f32),
   };
 }
