@@ -84,6 +84,8 @@ is
       end;
    end Image;
 
+   function Name_At (Names : String; Position : Positive) return String;
+
    function Name_At (Names : String; Position : Positive) return String is
       First : Positive := Names'First;
       Count : Positive := 1;
@@ -104,6 +106,14 @@ is
    end Name_At;
 
    type Measured_Array is array (Positive range <>) of Measured;
+
+   function Finish
+     (Id         : Ricemath_Special.Uncertain_C.Function_Id;
+      Names      : String;
+      Input      : Measured_Array;
+      Plain_Ok   : Boolean;
+      Plain_Item : Real;
+      Plain_Fail : Error) return Result;
 
    function Finish
      (Id         : Ricemath_Special.Uncertain_C.Function_Id;
@@ -212,7 +222,8 @@ is
    end Ln_Beta;
 
    function Beta_Inc_Inv (A, B, P : Measured) return Result is
-      Plain : constant Bi.R.Result := Bi.Beta_Inc_Inv (A.Value, B.Value, P.Value);
+      Plain : constant Bi.R.Result :=
+        Bi.Beta_Inc_Inv (A.Value, B.Value, P.Value);
    begin
       return
         Finish
