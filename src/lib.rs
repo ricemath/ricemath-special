@@ -74,6 +74,7 @@ pub mod beta_inc_inv;
 pub mod erf;
 pub mod erf_inv;
 pub mod erfcx;
+pub mod faddeeva;
 pub mod gamma;
 pub mod gamma_inv;
 pub mod gamma_ratio;

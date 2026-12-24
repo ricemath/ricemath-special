@@ -29,6 +29,7 @@ MODULES = [
     "bessel",
     "airy",
     "lambert_w",
+    "faddeeva",
 ]
 KEYS = [
     "name",
