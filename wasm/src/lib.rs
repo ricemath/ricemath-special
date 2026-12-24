@@ -3,7 +3,8 @@
 use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
 use ricemath_special::Float;
-use ricemath_special_capi::{RmSpecialErrorDetail, fault_of};
+use ricemath_special::uncertain::{Propagated, UncertainError};
+use ricemath_special_capi::{RmSpecialErrorDetail, fault_of, fault_u, position};
 /// Unknown function number or incorrect argument count.
 pub const RM_SPECIAL_WASM_BAD_CALL: i32 = 100;
 /// Failure of dispatch or of the selected core function.
@@ -121,6 +122,165 @@ functions! {
     (46, c"struve_l0", struve, struve_l0, x);
     (47, c"struve_l1", struve, struve_l1, x);
 }
+/// Failure of a measured call: a detail ready for the caller.
+pub type DetailError = RmSpecialErrorDetail;
+
+fn text_detail(code: i32, field: &str, reason: &str) -> RmSpecialErrorDetail {
+    let mut d = empty_detail();
+    d.code = code;
+    for (out, b) in d.field.iter_mut().take(31).zip(field.bytes()) {
+        *out = c_char::from_ne_bytes([b]);
+    }
+    for (out, b) in d.reason.iter_mut().take(127).zip(reason.bytes()) {
+        *out = c_char::from_ne_bytes([b]);
+    }
+    d
+}
+
+// Runs one `_propagate` core function. `vals` and `sds` hold the N measured inputs. The output is
+// value, std_dev, N gradient entries and a note (0, or 1 + 256 * (input position + 1)).
+fn go<T: Float, const N: usize>(
+    names: &[&'static str],
+    vals: &[f64],
+    sds: &[f64],
+    out: &mut Vec<f64>,
+    f: impl FnOnce([T; N], [T; N], Option<[[T; N]; N]>) -> Result<Propagated<T, N>, UncertainError>,
+) -> Result<(), RmSpecialErrorDetail> {
+    let at = |s: &[f64], i: usize| T::from_f64(s.get(i).copied().unwrap_or(f64::NAN));
+    let v: [T; N] = core::array::from_fn(|i| at(vals, i));
+    let s: [T; N] = core::array::from_fn(|i| at(sds, i));
+    let p = f(v, s, None).map_err(|e| fault_u(&e, names).detail())?;
+    out.clear();
+    out.push(p.output.value.to_f64());
+    out.push(p.output.std_dev.to_f64());
+    out.extend(p.gradient.iter().map(|g| g.to_f64()));
+    let note = p.output.warning.map_or(0, |w| 1 + position(names, w.input));
+    out.push(f64::from(note));
+    Ok(())
+}
+
+// The exact leading inputs have zero gradient entries: insert them after the standard deviation.
+fn shift_gradient(out: &mut Vec<f64>, exact: usize) {
+    for _ in 0..exact {
+        out.insert(2, 0.0);
+    }
+}
+
+/// Calls a numbered function with measured inputs. `args` holds all values, then all standard
+/// deviations. On success `out` holds value, std_dev, the gradient and a note code.
+///
+/// # Errors
+/// Returns a detail for a bad call, a bad deviation or a core failure.
+pub fn call_u<T: Float>(
+    function: u32,
+    args: &[f64],
+    out: &mut Vec<f64>,
+) -> Result<(), DetailError> {
+    use ricemath_special::{
+        beta, beta_inc_inv as bii, erf, erf_inv, erfcx, gamma, gamma_inv, gamma_ratio,
+        incomplete_beta as ib, incomplete_gamma as ig, polygamma, struve,
+    };
+    let bad = |r: &str| text_detail(RM_SPECIAL_WASM_BAD_CALL, "", r);
+    let names = *ARGUMENT_NAMES
+        .get(function as usize)
+        .ok_or_else(|| bad("unknown function number"))?;
+    let n = names.len();
+    if args.len() != 2 * n {
+        return Err(bad("wrong argument count"));
+    }
+    let (v, s) = args.split_at(n);
+    let exact_count = match function {
+        35 => 2,
+        42 | 43 => 1,
+        _ => 0,
+    };
+    for (k, sd) in s.iter().take(exact_count).enumerate() {
+        let name = names.get(k).copied().unwrap_or("");
+        if !(sd.is_finite() && *sd >= 0.0) {
+            return Err(fault_u(&UncertainError::BadStdDev { input: name }, names).detail());
+        }
+        if *sd != 0.0 {
+            return Err(text_detail(
+                1 + position(names, name),
+                "std_dev",
+                "must be 0 for this input",
+            ));
+        }
+    }
+    macro_rules! g {
+        ($f:expr) => {
+            go::<T, _>(names, v, s, out, $f)
+        };
+    }
+    match function {
+        0 => g!(beta::beta_propagate),
+        1 => g!(ib::beta_inc_propagate),
+        2 => g!(bii::beta_inc_inv_propagate),
+        3 => g!(erfcx::dawson_propagate),
+        4 => g!(polygamma::digamma_propagate),
+        5 => g!(erf::erf_propagate),
+        6 => g!(erf_inv::erf_inv_propagate),
+        7 => g!(erf::erfc_propagate),
+        8 => g!(erf_inv::erfc_inv_propagate),
+        9 => g!(erfcx::erfcx_propagate),
+        10 => g!(gamma::gamma_propagate),
+        11 => g!(ig::gamma_p_propagate),
+        12 => g!(gamma_inv::gamma_p_inv_propagate),
+        13 => g!(ig::gamma_q_propagate),
+        14 => g!(gamma_inv::gamma_q_inv_propagate),
+        15 => g!(gamma_ratio::gamma_ratio_propagate),
+        16 => Err(bad("no measured form for this function")),
+        17 => g!(beta::ln_beta_propagate),
+        18 => g!(gamma::ln_gamma_propagate),
+        19 => g!(gamma_ratio::pochhammer_propagate),
+        20 => g!(polygamma::trigamma_propagate),
+        21 => g!(erfcx::erfi_propagate),
+        22 => g!(erfcx::ln_erfc_propagate),
+        23 => g!(erfcx::normal_cdf_propagate),
+        24 => g!(erfcx::ln_normal_cdf_propagate),
+        25 => g!(erf_inv::normal_quantile_propagate),
+        26 => g!(erf_inv::normal_quantile_upper_propagate),
+        27 => g!(erf_inv::ln_normal_quantile_propagate),
+        28 => g!(gamma_ratio::binomial_propagate),
+        29 => g!(gamma_ratio::ln_binomial_propagate),
+        30 => g!(gamma_ratio::ln_pochhammer_propagate),
+        31 => g!(ib::beta_inc_c_propagate),
+        32 => g!(ib::student_t_cdf_propagate),
+        33 => g!(ib::f_cdf_propagate),
+        34 => g!(ib::f_sf_propagate),
+        35 => {
+            let (k, count) = (T::from_f64(v[0]), T::from_f64(v[1]));
+            go::<T, 1>(names, &v[2..], &s[2..], out, |a, b, c| {
+                ib::binomial_cdf_propagate(k, count, a, b, c)
+            })
+            .map(|()| shift_gradient(out, 2))
+        }
+        36 => g!(ig::expint_e1_propagate),
+        37 => g!(polygamma::hurwitz_zeta_propagate),
+        38 => g!(polygamma::zeta_propagate),
+        39 => g!(polygamma::zetac_propagate),
+        40 => g!(polygamma::dilog_propagate),
+        41 => g!(polygamma::dirichlet_eta_propagate),
+        42 | 43 => {
+            let order = checked_order(v[0]).map_err(|e| fault_of(&e, names).detail())?;
+            let r = if function == 42 {
+                go::<T, 1>(names, &v[1..], &s[1..], out, |a, b, c| {
+                    ig::expint_en_propagate(order, a, b, c)
+                })
+            } else {
+                go::<T, 1>(names, &v[1..], &s[1..], out, |a, b, c| {
+                    polygamma::polygamma_propagate(order, a, b, c)
+                })
+            };
+            r.map(|()| shift_gradient(out, 1))
+        }
+        44 => g!(struve::struve_h0_propagate),
+        45 => g!(struve::struve_h1_propagate),
+        46 => g!(struve::struve_l0_propagate),
+        47 => g!(struve::struve_l1_propagate),
+        _ => Err(bad("unknown function number")),
+    }
+}
 fn checked_order(n: f64) -> Result<u32, ricemath_special::Error> {
     if !n.is_finite() || n < 0.0 || n > f64::from(u32::MAX) || n - Float::floor(n) > 0.0 {
         return Err(ricemath_special::Error::InvalidInput {
@@ -167,6 +327,24 @@ fn args_ptr(count: u32) -> *mut f64 {
         s.args.clear();
         s.args.resize(count as usize, 0.0);
         s.args.as_mut_ptr()
+    })
+}
+fn run_u<T: Float>(function: u32) -> i32 {
+    STATE.with(|s| {
+        let State {
+            args,
+            results,
+            detail,
+        } = &mut *s.borrow_mut();
+        results.clear();
+        *detail = match call_u::<T>(function, args, results) {
+            Ok(()) => empty_detail(),
+            Err(d) => {
+                results.clear();
+                d
+            }
+        };
+        detail.code
     })
 }
 fn run<T: Float>(function: u32) -> i32 {
@@ -218,6 +396,10 @@ exports! {
     rm_special_wasm_call(function: u32) -> i32, run::<f64>(function);
     "Runs in f32 precision, widening the result to f64.",
     rm_special_wasm_call_f32(function: u32) -> i32, run::<f32>(function);
+    "Runs a measured call: values then deviations as arguments; results are value, std_dev, gradient, note.",
+    rm_special_wasm_call_u(function: u32) -> i32, run_u::<f64>(function);
+    "Runs a measured call in f32 precision, widening the results to f64.",
+    rm_special_wasm_call_u_f32(function: u32) -> i32, run_u::<f32>(function);
     "Returns the address of the last call's f64 results.",
     rm_special_wasm_result_ptr() -> u32, STATE.with(|s| wasm_address(s.borrow().results.as_ptr()));
     "Returns one on success, zero after a failed call.",

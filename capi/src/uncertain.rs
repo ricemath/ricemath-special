@@ -52,7 +52,8 @@ pub extern "C" fn rm_special_note_text(note: i32) -> *const c_char {
     .as_ptr()
 }
 
-pub(crate) fn position(names: &[&str], name: &str) -> i32 {
+/// Returns 256 times the one-based position of `name` in `names`, or 0.
+pub fn position(names: &[&str], name: &str) -> i32 {
     names
         .iter()
         .position(|n| *n == name)
@@ -61,7 +62,8 @@ pub(crate) fn position(names: &[&str], name: &str) -> i32 {
         .unwrap_or(0)
 }
 
-pub(crate) fn fault_u(e: &UncertainError, names: &[&str]) -> Fault {
+/// Maps an uncertain-call error to a fault, keeping the field and reason.
+pub fn fault_u(e: &UncertainError, names: &[&str]) -> Fault {
     match e {
         UncertainError::BadStdDev { input } => Fault {
             code: RM_SPECIAL_INVALID_INPUT + position(names, input),
