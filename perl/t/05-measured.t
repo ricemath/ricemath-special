@@ -14,9 +14,10 @@ skip_all('native library not installed')
 
 # Given a record and a plain number, when beta runs, then value bits equal the plain result and the gradient has one entry per argument.
 my $r = beta( { value => 2, std_dev => 0.1 }, 3 );
-is( $r->{value}, beta( 2, 3 ), 'value bits match the plain call' );
-is( scalar @{ $r->{gradient} }, 2, 'gradient has one entry per argument' );
-ok( abs( $r->{std_dev} - abs( $r->{gradient}[0] ) * 0.1 ) < 1e-12, 'deviation follows the gradient' );
+is( $r->{value},                beta( 2, 3 ), 'value bits match the plain call' );
+is( scalar @{ $r->{gradient} }, 2,            'gradient has one entry per argument' );
+ok( abs( $r->{std_dev} - abs( $r->{gradient}[0] ) * 0.1 ) < 1e-12,
+    'deviation follows the gradient' );
 
 # Given an all-exact record, when erf runs, then the deviation is 0.
 is( erf( { value => 0.5, std_dev => 0 } )->{std_dev}, 0, 'zero deviation stays zero' );
@@ -28,12 +29,17 @@ my $e = expint_en( 1, { value => 1.5, std_dev => 0.1 } );
 is( scalar @{ $e->{gradient} }, 2, 'expint_en gradient covers n and x' );
 
 # Given bad records, when a function runs, then the error names the reason.
-like( dies { erf( { value => 0.5, std_dev => -1 } ); }, qr/std_dev/xms, 'negative deviation names std_dev' );
-like( dies { erf( { value => 0.5, std_dev => 9**9**9 } ); }, qr/std_dev/xms, 'infinite deviation names std_dev' );
+like( dies { erf( { value => 0.5, std_dev => -1 } ); },
+    qr/std_dev/xms, 'negative deviation names std_dev' );
+like( dies { erf( { value => 0.5, std_dev => 9**9**9 } ); },
+    qr/std_dev/xms, 'infinite deviation names std_dev' );
 like( dies { erf( { value => 0.5, std_dev => 0.1, gradient => [1] } ); },
     qr/correlations/xms, 'Uncertain-like record is rejected' );
-like( dies { binomial_cdf( { value => 2, std_dev => 1 }, 5, 0.5 ); },
-    qr/must[ ]be[ ]0/xms, 'exact input needs deviation 0' );
+like(
+    dies { binomial_cdf( { value => 2, std_dev => 1 }, 5, 0.5 ); },
+    qr/must[ ]be[ ]0/xms,
+    'exact input needs deviation 0'
+);
 
 # Given an input two deviations from its range, when the call runs, then carp reports near_limit.
 my @warnings;
