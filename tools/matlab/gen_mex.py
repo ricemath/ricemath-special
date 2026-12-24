@@ -17,6 +17,10 @@ DECL = re.compile(
     r"^int32_t rm_special_(\w+)\((.*), (?:double|float) \*out, "
     r"rm_special_error_detail \*detail\);$"
 )
+UNCERTAIN_HEADER = ROOT / "capi" / "include" / "ricemath_special_uncertain.h"
+PROPAGATE = re.compile(
+    r"^int32_t rm_special_(\w+?)(_f32)?\(((?:\w+ \w+, )*)const rm_measured(?:_f32)? \*in, "
+)
 GROUP = re.compile(r"^/\* (.+) \*/$")
 
 
@@ -40,6 +44,110 @@ def parse_header() -> list[dict]:
             sys.exit(f"gen_mex: {name} has no _f32 export")
         funcs.append({"name": name, **info})
     return funcs
+
+
+def parse_propagate(funcs: list[dict]) -> list[dict]:
+    """Return the measured calls: name, leading exact arguments (f64 and f32 types), count."""
+    plain = {f["name"]: f["args"] for f in funcs}
+    found: dict[str, dict] = {}
+    for line in UNCERTAIN_HEADER.read_text().splitlines():
+        match = PROPAGATE.match(line)
+        if match is None or not match.group(1).endswith("_propagate"):
+            continue
+        lead = [tuple(a.split(" ")) for a in match.group(3).split(", ") if a]
+        form = "f32" if match.group(2) else "f64"
+        found.setdefault(match.group(1)[: -len("_propagate")], {})[form] = lead
+    rows = []
+    for name, forms in found.items():
+        if name not in plain or set(forms) != {"f64", "f32"}:
+            continue
+        rows.append(
+            {
+                "name": name,
+                "lead": forms["f64"],
+                "lead32": forms["f32"],
+                "count": len(plain[name]) - len(forms["f64"]),
+                "names": [n for _, n in plain[name]],
+            }
+        )
+    return rows
+
+
+def lead_cast(kind: str, index: int, single: bool) -> str:
+    """Return the C cast of one leading exact argument."""
+    if kind == "uint32_t":
+        return f"(uint32_t)lead[{index}]"
+    return f"(float)lead[{index}]" if single else f"lead[{index}]"
+
+
+def measured_body(row: dict, single: bool) -> str:
+    """Return the C text that calls one precision of a propagate export."""
+    count = row["count"]
+    flt = "float" if single else "double"
+    zero = "0.0F" if single else "0.0"
+    kinds = row["lead32"] if single else row["lead"]
+    casts = [lead_cast(k, i, single) for i, (k, _) in enumerate(kinds)]
+    call_args = ", ".join(casts + ["in", "NULL", "&o", "g", "detail"])
+    return (
+        f"        rm_measured{'_f32' if single else ''} in[{count}U];\n"
+        f"        rm_measured_out{'_f32' if single else ''} o = {{{zero}, {zero}, 0}};\n"
+        f"        {flt} g[{count}U] = {{{', '.join([zero] * count)}}};\n"
+        f"        for (size_t i = 0; i < {count}U; i++) {{\n"
+        f"            in[i].value = ({flt})v[i];\n"
+        f"            in[i].std_dev = ({flt})s[i];\n"
+        "        }\n"
+        f"        code = rm_special_{row['name']}_propagate{'_f32' if single else ''}"
+        f"({call_args}, detail);\n"
+        "        if (code == 0) {\n"
+        "            *value = (double)o.value;\n"
+        "            *sd = (double)o.std_dev;\n"
+        "            *note = o.note;\n"
+        f"            for (size_t i = 0; i < {count}U; i++) {{\n"
+        "                grad[i] = (double)g[i];\n"
+        "            }\n"
+        "        }\n"
+    )
+
+
+def measured_adaptor(row: dict) -> str:
+    """Return the C adaptor of one measured call: f64 or f32 propagate export."""
+    return (
+        f"static int32_t rm_uadapt_{row['name']}(const double *lead, const double *v,\n"
+        "                                const double *s, int single, double *value,\n"
+        "                                double *sd, double *grad, int32_t *note,\n"
+        "                                rm_special_error_detail *detail)\n"
+        "{\n"
+        "    int32_t code;\n"
+        "    (void)lead;\n"
+        "    if (single != 0) {\n"
+        + measured_body(row, True)
+        + "    } else {\n"
+        + measured_body(row, False)
+        + "    }\n    return code;\n}\n"
+    )
+
+
+def measured_table(rows: list[dict]) -> str:
+    """Return the table of measured calls."""
+    out = [
+        "typedef int32_t (*rm_uadaptor)(const double *lead, const double *v, const double *s,\n"
+        "                               int single, double *value, double *sd, double *grad,\n"
+        "                               int32_t *note, rm_special_error_detail *detail);\n",
+        "typedef struct rm_uentry {\n    const char *name;\n    int nlead;\n    int count;\n"
+        "    unsigned uint_mask;\n    const char *names;\n    rm_uadaptor call;\n} rm_uentry;\n",
+    ]
+    out += [measured_adaptor(r) for r in rows]
+    out.append("static const rm_uentry rm_utable[] = {\n")
+    for r in rows:
+        mask = sum(1 << i for i, (t, _) in enumerate(r["lead"]) if t == "uint32_t")
+        names = ",".join(r["names"])
+        out.append(
+            f'    {{"{r["name"]}", {len(r["lead"])}, {r["count"]}, {mask}u, '
+            f'"{names}", rm_uadapt_{r["name"]}}},\n'
+        )
+    out.append("};\n")
+    out.append(f"enum {{ RM_UTABLE_SIZE = {len(rows)} }};\n")
+    return "\n".join(out)
 
 
 def license_line() -> str:
@@ -80,7 +188,7 @@ def table(funcs: list[dict]) -> str:
     out = [
         "/* Generated by python3 -I tools/matlab/gen_mex.py. Do not edit by hand. */\n",
         "#ifndef RICEMATH_SPECIAL_MEX_TABLE_H\n#define RICEMATH_SPECIAL_MEX_TABLE_H\n",
-        '#include <stdint.h>\n#include "ricemath_special.h"\n',
+        '#include <stdint.h>\n#include "ricemath_special.h"\n#include "ricemath_special_uncertain.h"\n',
         (
             "typedef int32_t (*rm_adaptor)(const double *a, int single, double *out,\n"
             "                              rm_special_error_detail *detail);\n"
@@ -96,7 +204,9 @@ def table(funcs: list[dict]) -> str:
         mask = sum(1 << i for i, (t, _) in enumerate(f["args"]) if t == "uint32_t")
         out.append(f'    {{"{f["name"]}", {len(f["args"])}, {mask}u, rm_adapt_{f["name"]}}},\n')
     out.append("};\n")
-    out.append(f"enum {{ RM_TABLE_SIZE = {len(funcs)} }};\n#endif\n")
+    out.append(f"enum {{ RM_TABLE_SIZE = {len(funcs)} }};\n")
+    out.append(measured_table(parse_propagate(funcs)))
+    out.append("#endif\n")
     return "\n".join(out)
 
 

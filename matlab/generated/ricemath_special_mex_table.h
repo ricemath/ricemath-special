@@ -5,6 +5,7 @@
 
 #include <stdint.h>
 #include "ricemath_special.h"
+#include "ricemath_special_uncertain.h"
 
 typedef int32_t (*rm_adaptor)(const double *a, int single, double *out,
                               rm_special_error_detail *detail);
@@ -885,4 +886,2233 @@ static const rm_entry rm_table[] = {
 };
 
 enum { RM_TABLE_SIZE = 48 };
+
+typedef int32_t (*rm_uadaptor)(const double *lead, const double *v, const double *s,
+                               int single, double *value, double *sd, double *grad,
+                               int32_t *note, rm_special_error_detail *detail);
+
+typedef struct rm_uentry {
+    const char *name;
+    int nlead;
+    int count;
+    unsigned uint_mask;
+    const char *names;
+    rm_uadaptor call;
+} rm_uentry;
+
+static int32_t rm_uadapt_gamma(const double *lead, const double *v,
+                                const double *s, int single, double *value,
+                                double *sd, double *grad, int32_t *note,
+                                rm_special_error_detail *detail)
+{
+    int32_t code;
+    (void)lead;
+    if (single != 0) {
+        rm_measured_f32 in[1U];
+        rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+        float g[1U] = {0.0F};
+        for (size_t i = 0; i < 1U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_special_gamma_propagate_f32(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 1U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    } else {
+        rm_measured in[1U];
+        rm_measured_out o = {0.0, 0.0, 0};
+        double g[1U] = {0.0};
+        for (size_t i = 0; i < 1U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_special_gamma_propagate(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 1U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    }
+    return code;
+}
+
+static int32_t rm_uadapt_ln_gamma(const double *lead, const double *v,
+                                const double *s, int single, double *value,
+                                double *sd, double *grad, int32_t *note,
+                                rm_special_error_detail *detail)
+{
+    int32_t code;
+    (void)lead;
+    if (single != 0) {
+        rm_measured_f32 in[1U];
+        rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+        float g[1U] = {0.0F};
+        for (size_t i = 0; i < 1U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_special_ln_gamma_propagate_f32(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 1U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    } else {
+        rm_measured in[1U];
+        rm_measured_out o = {0.0, 0.0, 0};
+        double g[1U] = {0.0};
+        for (size_t i = 0; i < 1U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_special_ln_gamma_propagate(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 1U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    }
+    return code;
+}
+
+static int32_t rm_uadapt_digamma(const double *lead, const double *v,
+                                const double *s, int single, double *value,
+                                double *sd, double *grad, int32_t *note,
+                                rm_special_error_detail *detail)
+{
+    int32_t code;
+    (void)lead;
+    if (single != 0) {
+        rm_measured_f32 in[1U];
+        rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+        float g[1U] = {0.0F};
+        for (size_t i = 0; i < 1U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_special_digamma_propagate_f32(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 1U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    } else {
+        rm_measured in[1U];
+        rm_measured_out o = {0.0, 0.0, 0};
+        double g[1U] = {0.0};
+        for (size_t i = 0; i < 1U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_special_digamma_propagate(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 1U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    }
+    return code;
+}
+
+static int32_t rm_uadapt_trigamma(const double *lead, const double *v,
+                                const double *s, int single, double *value,
+                                double *sd, double *grad, int32_t *note,
+                                rm_special_error_detail *detail)
+{
+    int32_t code;
+    (void)lead;
+    if (single != 0) {
+        rm_measured_f32 in[1U];
+        rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+        float g[1U] = {0.0F};
+        for (size_t i = 0; i < 1U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_special_trigamma_propagate_f32(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 1U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    } else {
+        rm_measured in[1U];
+        rm_measured_out o = {0.0, 0.0, 0};
+        double g[1U] = {0.0};
+        for (size_t i = 0; i < 1U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_special_trigamma_propagate(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 1U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    }
+    return code;
+}
+
+static int32_t rm_uadapt_erf(const double *lead, const double *v,
+                                const double *s, int single, double *value,
+                                double *sd, double *grad, int32_t *note,
+                                rm_special_error_detail *detail)
+{
+    int32_t code;
+    (void)lead;
+    if (single != 0) {
+        rm_measured_f32 in[1U];
+        rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+        float g[1U] = {0.0F};
+        for (size_t i = 0; i < 1U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_special_erf_propagate_f32(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 1U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    } else {
+        rm_measured in[1U];
+        rm_measured_out o = {0.0, 0.0, 0};
+        double g[1U] = {0.0};
+        for (size_t i = 0; i < 1U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_special_erf_propagate(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 1U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    }
+    return code;
+}
+
+static int32_t rm_uadapt_erfc(const double *lead, const double *v,
+                                const double *s, int single, double *value,
+                                double *sd, double *grad, int32_t *note,
+                                rm_special_error_detail *detail)
+{
+    int32_t code;
+    (void)lead;
+    if (single != 0) {
+        rm_measured_f32 in[1U];
+        rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+        float g[1U] = {0.0F};
+        for (size_t i = 0; i < 1U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_special_erfc_propagate_f32(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 1U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    } else {
+        rm_measured in[1U];
+        rm_measured_out o = {0.0, 0.0, 0};
+        double g[1U] = {0.0};
+        for (size_t i = 0; i < 1U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_special_erfc_propagate(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 1U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    }
+    return code;
+}
+
+static int32_t rm_uadapt_erfcx(const double *lead, const double *v,
+                                const double *s, int single, double *value,
+                                double *sd, double *grad, int32_t *note,
+                                rm_special_error_detail *detail)
+{
+    int32_t code;
+    (void)lead;
+    if (single != 0) {
+        rm_measured_f32 in[1U];
+        rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+        float g[1U] = {0.0F};
+        for (size_t i = 0; i < 1U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_special_erfcx_propagate_f32(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 1U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    } else {
+        rm_measured in[1U];
+        rm_measured_out o = {0.0, 0.0, 0};
+        double g[1U] = {0.0};
+        for (size_t i = 0; i < 1U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_special_erfcx_propagate(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 1U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    }
+    return code;
+}
+
+static int32_t rm_uadapt_dawson(const double *lead, const double *v,
+                                const double *s, int single, double *value,
+                                double *sd, double *grad, int32_t *note,
+                                rm_special_error_detail *detail)
+{
+    int32_t code;
+    (void)lead;
+    if (single != 0) {
+        rm_measured_f32 in[1U];
+        rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+        float g[1U] = {0.0F};
+        for (size_t i = 0; i < 1U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_special_dawson_propagate_f32(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 1U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    } else {
+        rm_measured in[1U];
+        rm_measured_out o = {0.0, 0.0, 0};
+        double g[1U] = {0.0};
+        for (size_t i = 0; i < 1U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_special_dawson_propagate(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 1U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    }
+    return code;
+}
+
+static int32_t rm_uadapt_erf_inv(const double *lead, const double *v,
+                                const double *s, int single, double *value,
+                                double *sd, double *grad, int32_t *note,
+                                rm_special_error_detail *detail)
+{
+    int32_t code;
+    (void)lead;
+    if (single != 0) {
+        rm_measured_f32 in[1U];
+        rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+        float g[1U] = {0.0F};
+        for (size_t i = 0; i < 1U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_special_erf_inv_propagate_f32(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 1U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    } else {
+        rm_measured in[1U];
+        rm_measured_out o = {0.0, 0.0, 0};
+        double g[1U] = {0.0};
+        for (size_t i = 0; i < 1U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_special_erf_inv_propagate(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 1U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    }
+    return code;
+}
+
+static int32_t rm_uadapt_erfc_inv(const double *lead, const double *v,
+                                const double *s, int single, double *value,
+                                double *sd, double *grad, int32_t *note,
+                                rm_special_error_detail *detail)
+{
+    int32_t code;
+    (void)lead;
+    if (single != 0) {
+        rm_measured_f32 in[1U];
+        rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+        float g[1U] = {0.0F};
+        for (size_t i = 0; i < 1U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_special_erfc_inv_propagate_f32(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 1U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    } else {
+        rm_measured in[1U];
+        rm_measured_out o = {0.0, 0.0, 0};
+        double g[1U] = {0.0};
+        for (size_t i = 0; i < 1U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_special_erfc_inv_propagate(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 1U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    }
+    return code;
+}
+
+static int32_t rm_uadapt_beta(const double *lead, const double *v,
+                                const double *s, int single, double *value,
+                                double *sd, double *grad, int32_t *note,
+                                rm_special_error_detail *detail)
+{
+    int32_t code;
+    (void)lead;
+    if (single != 0) {
+        rm_measured_f32 in[2U];
+        rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+        float g[2U] = {0.0F, 0.0F};
+        for (size_t i = 0; i < 2U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_special_beta_propagate_f32(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 2U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    } else {
+        rm_measured in[2U];
+        rm_measured_out o = {0.0, 0.0, 0};
+        double g[2U] = {0.0, 0.0};
+        for (size_t i = 0; i < 2U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_special_beta_propagate(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 2U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    }
+    return code;
+}
+
+static int32_t rm_uadapt_ln_beta(const double *lead, const double *v,
+                                const double *s, int single, double *value,
+                                double *sd, double *grad, int32_t *note,
+                                rm_special_error_detail *detail)
+{
+    int32_t code;
+    (void)lead;
+    if (single != 0) {
+        rm_measured_f32 in[2U];
+        rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+        float g[2U] = {0.0F, 0.0F};
+        for (size_t i = 0; i < 2U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_special_ln_beta_propagate_f32(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 2U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    } else {
+        rm_measured in[2U];
+        rm_measured_out o = {0.0, 0.0, 0};
+        double g[2U] = {0.0, 0.0};
+        for (size_t i = 0; i < 2U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_special_ln_beta_propagate(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 2U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    }
+    return code;
+}
+
+static int32_t rm_uadapt_gamma_ratio(const double *lead, const double *v,
+                                const double *s, int single, double *value,
+                                double *sd, double *grad, int32_t *note,
+                                rm_special_error_detail *detail)
+{
+    int32_t code;
+    (void)lead;
+    if (single != 0) {
+        rm_measured_f32 in[2U];
+        rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+        float g[2U] = {0.0F, 0.0F};
+        for (size_t i = 0; i < 2U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_special_gamma_ratio_propagate_f32(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 2U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    } else {
+        rm_measured in[2U];
+        rm_measured_out o = {0.0, 0.0, 0};
+        double g[2U] = {0.0, 0.0};
+        for (size_t i = 0; i < 2U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_special_gamma_ratio_propagate(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 2U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    }
+    return code;
+}
+
+static int32_t rm_uadapt_pochhammer(const double *lead, const double *v,
+                                const double *s, int single, double *value,
+                                double *sd, double *grad, int32_t *note,
+                                rm_special_error_detail *detail)
+{
+    int32_t code;
+    (void)lead;
+    if (single != 0) {
+        rm_measured_f32 in[2U];
+        rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+        float g[2U] = {0.0F, 0.0F};
+        for (size_t i = 0; i < 2U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_special_pochhammer_propagate_f32(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 2U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    } else {
+        rm_measured in[2U];
+        rm_measured_out o = {0.0, 0.0, 0};
+        double g[2U] = {0.0, 0.0};
+        for (size_t i = 0; i < 2U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_special_pochhammer_propagate(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 2U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    }
+    return code;
+}
+
+static int32_t rm_uadapt_gamma_p(const double *lead, const double *v,
+                                const double *s, int single, double *value,
+                                double *sd, double *grad, int32_t *note,
+                                rm_special_error_detail *detail)
+{
+    int32_t code;
+    (void)lead;
+    if (single != 0) {
+        rm_measured_f32 in[2U];
+        rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+        float g[2U] = {0.0F, 0.0F};
+        for (size_t i = 0; i < 2U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_special_gamma_p_propagate_f32(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 2U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    } else {
+        rm_measured in[2U];
+        rm_measured_out o = {0.0, 0.0, 0};
+        double g[2U] = {0.0, 0.0};
+        for (size_t i = 0; i < 2U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_special_gamma_p_propagate(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 2U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    }
+    return code;
+}
+
+static int32_t rm_uadapt_gamma_q(const double *lead, const double *v,
+                                const double *s, int single, double *value,
+                                double *sd, double *grad, int32_t *note,
+                                rm_special_error_detail *detail)
+{
+    int32_t code;
+    (void)lead;
+    if (single != 0) {
+        rm_measured_f32 in[2U];
+        rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+        float g[2U] = {0.0F, 0.0F};
+        for (size_t i = 0; i < 2U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_special_gamma_q_propagate_f32(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 2U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    } else {
+        rm_measured in[2U];
+        rm_measured_out o = {0.0, 0.0, 0};
+        double g[2U] = {0.0, 0.0};
+        for (size_t i = 0; i < 2U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_special_gamma_q_propagate(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 2U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    }
+    return code;
+}
+
+static int32_t rm_uadapt_gamma_p_inv(const double *lead, const double *v,
+                                const double *s, int single, double *value,
+                                double *sd, double *grad, int32_t *note,
+                                rm_special_error_detail *detail)
+{
+    int32_t code;
+    (void)lead;
+    if (single != 0) {
+        rm_measured_f32 in[2U];
+        rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+        float g[2U] = {0.0F, 0.0F};
+        for (size_t i = 0; i < 2U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_special_gamma_p_inv_propagate_f32(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 2U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    } else {
+        rm_measured in[2U];
+        rm_measured_out o = {0.0, 0.0, 0};
+        double g[2U] = {0.0, 0.0};
+        for (size_t i = 0; i < 2U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_special_gamma_p_inv_propagate(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 2U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    }
+    return code;
+}
+
+static int32_t rm_uadapt_gamma_q_inv(const double *lead, const double *v,
+                                const double *s, int single, double *value,
+                                double *sd, double *grad, int32_t *note,
+                                rm_special_error_detail *detail)
+{
+    int32_t code;
+    (void)lead;
+    if (single != 0) {
+        rm_measured_f32 in[2U];
+        rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+        float g[2U] = {0.0F, 0.0F};
+        for (size_t i = 0; i < 2U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_special_gamma_q_inv_propagate_f32(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 2U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    } else {
+        rm_measured in[2U];
+        rm_measured_out o = {0.0, 0.0, 0};
+        double g[2U] = {0.0, 0.0};
+        for (size_t i = 0; i < 2U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_special_gamma_q_inv_propagate(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 2U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    }
+    return code;
+}
+
+static int32_t rm_uadapt_beta_inc(const double *lead, const double *v,
+                                const double *s, int single, double *value,
+                                double *sd, double *grad, int32_t *note,
+                                rm_special_error_detail *detail)
+{
+    int32_t code;
+    (void)lead;
+    if (single != 0) {
+        rm_measured_f32 in[3U];
+        rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+        float g[3U] = {0.0F, 0.0F, 0.0F};
+        for (size_t i = 0; i < 3U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_special_beta_inc_propagate_f32(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 3U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    } else {
+        rm_measured in[3U];
+        rm_measured_out o = {0.0, 0.0, 0};
+        double g[3U] = {0.0, 0.0, 0.0};
+        for (size_t i = 0; i < 3U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_special_beta_inc_propagate(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 3U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    }
+    return code;
+}
+
+static int32_t rm_uadapt_beta_inc_inv(const double *lead, const double *v,
+                                const double *s, int single, double *value,
+                                double *sd, double *grad, int32_t *note,
+                                rm_special_error_detail *detail)
+{
+    int32_t code;
+    (void)lead;
+    if (single != 0) {
+        rm_measured_f32 in[3U];
+        rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+        float g[3U] = {0.0F, 0.0F, 0.0F};
+        for (size_t i = 0; i < 3U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_special_beta_inc_inv_propagate_f32(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 3U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    } else {
+        rm_measured in[3U];
+        rm_measured_out o = {0.0, 0.0, 0};
+        double g[3U] = {0.0, 0.0, 0.0};
+        for (size_t i = 0; i < 3U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_special_beta_inc_inv_propagate(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 3U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    }
+    return code;
+}
+
+static int32_t rm_uadapt_erfi(const double *lead, const double *v,
+                                const double *s, int single, double *value,
+                                double *sd, double *grad, int32_t *note,
+                                rm_special_error_detail *detail)
+{
+    int32_t code;
+    (void)lead;
+    if (single != 0) {
+        rm_measured_f32 in[1U];
+        rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+        float g[1U] = {0.0F};
+        for (size_t i = 0; i < 1U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_special_erfi_propagate_f32(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 1U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    } else {
+        rm_measured in[1U];
+        rm_measured_out o = {0.0, 0.0, 0};
+        double g[1U] = {0.0};
+        for (size_t i = 0; i < 1U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_special_erfi_propagate(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 1U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    }
+    return code;
+}
+
+static int32_t rm_uadapt_ln_erfc(const double *lead, const double *v,
+                                const double *s, int single, double *value,
+                                double *sd, double *grad, int32_t *note,
+                                rm_special_error_detail *detail)
+{
+    int32_t code;
+    (void)lead;
+    if (single != 0) {
+        rm_measured_f32 in[1U];
+        rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+        float g[1U] = {0.0F};
+        for (size_t i = 0; i < 1U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_special_ln_erfc_propagate_f32(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 1U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    } else {
+        rm_measured in[1U];
+        rm_measured_out o = {0.0, 0.0, 0};
+        double g[1U] = {0.0};
+        for (size_t i = 0; i < 1U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_special_ln_erfc_propagate(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 1U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    }
+    return code;
+}
+
+static int32_t rm_uadapt_normal_cdf(const double *lead, const double *v,
+                                const double *s, int single, double *value,
+                                double *sd, double *grad, int32_t *note,
+                                rm_special_error_detail *detail)
+{
+    int32_t code;
+    (void)lead;
+    if (single != 0) {
+        rm_measured_f32 in[1U];
+        rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+        float g[1U] = {0.0F};
+        for (size_t i = 0; i < 1U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_special_normal_cdf_propagate_f32(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 1U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    } else {
+        rm_measured in[1U];
+        rm_measured_out o = {0.0, 0.0, 0};
+        double g[1U] = {0.0};
+        for (size_t i = 0; i < 1U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_special_normal_cdf_propagate(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 1U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    }
+    return code;
+}
+
+static int32_t rm_uadapt_ln_normal_cdf(const double *lead, const double *v,
+                                const double *s, int single, double *value,
+                                double *sd, double *grad, int32_t *note,
+                                rm_special_error_detail *detail)
+{
+    int32_t code;
+    (void)lead;
+    if (single != 0) {
+        rm_measured_f32 in[1U];
+        rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+        float g[1U] = {0.0F};
+        for (size_t i = 0; i < 1U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_special_ln_normal_cdf_propagate_f32(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 1U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    } else {
+        rm_measured in[1U];
+        rm_measured_out o = {0.0, 0.0, 0};
+        double g[1U] = {0.0};
+        for (size_t i = 0; i < 1U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_special_ln_normal_cdf_propagate(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 1U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    }
+    return code;
+}
+
+static int32_t rm_uadapt_normal_quantile(const double *lead, const double *v,
+                                const double *s, int single, double *value,
+                                double *sd, double *grad, int32_t *note,
+                                rm_special_error_detail *detail)
+{
+    int32_t code;
+    (void)lead;
+    if (single != 0) {
+        rm_measured_f32 in[1U];
+        rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+        float g[1U] = {0.0F};
+        for (size_t i = 0; i < 1U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_special_normal_quantile_propagate_f32(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 1U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    } else {
+        rm_measured in[1U];
+        rm_measured_out o = {0.0, 0.0, 0};
+        double g[1U] = {0.0};
+        for (size_t i = 0; i < 1U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_special_normal_quantile_propagate(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 1U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    }
+    return code;
+}
+
+static int32_t rm_uadapt_normal_quantile_upper(const double *lead, const double *v,
+                                const double *s, int single, double *value,
+                                double *sd, double *grad, int32_t *note,
+                                rm_special_error_detail *detail)
+{
+    int32_t code;
+    (void)lead;
+    if (single != 0) {
+        rm_measured_f32 in[1U];
+        rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+        float g[1U] = {0.0F};
+        for (size_t i = 0; i < 1U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_special_normal_quantile_upper_propagate_f32(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 1U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    } else {
+        rm_measured in[1U];
+        rm_measured_out o = {0.0, 0.0, 0};
+        double g[1U] = {0.0};
+        for (size_t i = 0; i < 1U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_special_normal_quantile_upper_propagate(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 1U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    }
+    return code;
+}
+
+static int32_t rm_uadapt_ln_normal_quantile(const double *lead, const double *v,
+                                const double *s, int single, double *value,
+                                double *sd, double *grad, int32_t *note,
+                                rm_special_error_detail *detail)
+{
+    int32_t code;
+    (void)lead;
+    if (single != 0) {
+        rm_measured_f32 in[1U];
+        rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+        float g[1U] = {0.0F};
+        for (size_t i = 0; i < 1U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_special_ln_normal_quantile_propagate_f32(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 1U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    } else {
+        rm_measured in[1U];
+        rm_measured_out o = {0.0, 0.0, 0};
+        double g[1U] = {0.0};
+        for (size_t i = 0; i < 1U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_special_ln_normal_quantile_propagate(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 1U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    }
+    return code;
+}
+
+static int32_t rm_uadapt_binomial(const double *lead, const double *v,
+                                const double *s, int single, double *value,
+                                double *sd, double *grad, int32_t *note,
+                                rm_special_error_detail *detail)
+{
+    int32_t code;
+    (void)lead;
+    if (single != 0) {
+        rm_measured_f32 in[2U];
+        rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+        float g[2U] = {0.0F, 0.0F};
+        for (size_t i = 0; i < 2U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_special_binomial_propagate_f32(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 2U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    } else {
+        rm_measured in[2U];
+        rm_measured_out o = {0.0, 0.0, 0};
+        double g[2U] = {0.0, 0.0};
+        for (size_t i = 0; i < 2U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_special_binomial_propagate(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 2U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    }
+    return code;
+}
+
+static int32_t rm_uadapt_ln_binomial(const double *lead, const double *v,
+                                const double *s, int single, double *value,
+                                double *sd, double *grad, int32_t *note,
+                                rm_special_error_detail *detail)
+{
+    int32_t code;
+    (void)lead;
+    if (single != 0) {
+        rm_measured_f32 in[2U];
+        rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+        float g[2U] = {0.0F, 0.0F};
+        for (size_t i = 0; i < 2U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_special_ln_binomial_propagate_f32(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 2U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    } else {
+        rm_measured in[2U];
+        rm_measured_out o = {0.0, 0.0, 0};
+        double g[2U] = {0.0, 0.0};
+        for (size_t i = 0; i < 2U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_special_ln_binomial_propagate(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 2U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    }
+    return code;
+}
+
+static int32_t rm_uadapt_ln_pochhammer(const double *lead, const double *v,
+                                const double *s, int single, double *value,
+                                double *sd, double *grad, int32_t *note,
+                                rm_special_error_detail *detail)
+{
+    int32_t code;
+    (void)lead;
+    if (single != 0) {
+        rm_measured_f32 in[2U];
+        rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+        float g[2U] = {0.0F, 0.0F};
+        for (size_t i = 0; i < 2U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_special_ln_pochhammer_propagate_f32(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 2U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    } else {
+        rm_measured in[2U];
+        rm_measured_out o = {0.0, 0.0, 0};
+        double g[2U] = {0.0, 0.0};
+        for (size_t i = 0; i < 2U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_special_ln_pochhammer_propagate(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 2U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    }
+    return code;
+}
+
+static int32_t rm_uadapt_beta_inc_c(const double *lead, const double *v,
+                                const double *s, int single, double *value,
+                                double *sd, double *grad, int32_t *note,
+                                rm_special_error_detail *detail)
+{
+    int32_t code;
+    (void)lead;
+    if (single != 0) {
+        rm_measured_f32 in[3U];
+        rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+        float g[3U] = {0.0F, 0.0F, 0.0F};
+        for (size_t i = 0; i < 3U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_special_beta_inc_c_propagate_f32(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 3U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    } else {
+        rm_measured in[3U];
+        rm_measured_out o = {0.0, 0.0, 0};
+        double g[3U] = {0.0, 0.0, 0.0};
+        for (size_t i = 0; i < 3U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_special_beta_inc_c_propagate(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 3U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    }
+    return code;
+}
+
+static int32_t rm_uadapt_student_t_cdf(const double *lead, const double *v,
+                                const double *s, int single, double *value,
+                                double *sd, double *grad, int32_t *note,
+                                rm_special_error_detail *detail)
+{
+    int32_t code;
+    (void)lead;
+    if (single != 0) {
+        rm_measured_f32 in[2U];
+        rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+        float g[2U] = {0.0F, 0.0F};
+        for (size_t i = 0; i < 2U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_special_student_t_cdf_propagate_f32(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 2U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    } else {
+        rm_measured in[2U];
+        rm_measured_out o = {0.0, 0.0, 0};
+        double g[2U] = {0.0, 0.0};
+        for (size_t i = 0; i < 2U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_special_student_t_cdf_propagate(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 2U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    }
+    return code;
+}
+
+static int32_t rm_uadapt_f_cdf(const double *lead, const double *v,
+                                const double *s, int single, double *value,
+                                double *sd, double *grad, int32_t *note,
+                                rm_special_error_detail *detail)
+{
+    int32_t code;
+    (void)lead;
+    if (single != 0) {
+        rm_measured_f32 in[3U];
+        rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+        float g[3U] = {0.0F, 0.0F, 0.0F};
+        for (size_t i = 0; i < 3U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_special_f_cdf_propagate_f32(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 3U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    } else {
+        rm_measured in[3U];
+        rm_measured_out o = {0.0, 0.0, 0};
+        double g[3U] = {0.0, 0.0, 0.0};
+        for (size_t i = 0; i < 3U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_special_f_cdf_propagate(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 3U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    }
+    return code;
+}
+
+static int32_t rm_uadapt_f_sf(const double *lead, const double *v,
+                                const double *s, int single, double *value,
+                                double *sd, double *grad, int32_t *note,
+                                rm_special_error_detail *detail)
+{
+    int32_t code;
+    (void)lead;
+    if (single != 0) {
+        rm_measured_f32 in[3U];
+        rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+        float g[3U] = {0.0F, 0.0F, 0.0F};
+        for (size_t i = 0; i < 3U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_special_f_sf_propagate_f32(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 3U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    } else {
+        rm_measured in[3U];
+        rm_measured_out o = {0.0, 0.0, 0};
+        double g[3U] = {0.0, 0.0, 0.0};
+        for (size_t i = 0; i < 3U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_special_f_sf_propagate(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 3U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    }
+    return code;
+}
+
+static int32_t rm_uadapt_expint_e1(const double *lead, const double *v,
+                                const double *s, int single, double *value,
+                                double *sd, double *grad, int32_t *note,
+                                rm_special_error_detail *detail)
+{
+    int32_t code;
+    (void)lead;
+    if (single != 0) {
+        rm_measured_f32 in[1U];
+        rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+        float g[1U] = {0.0F};
+        for (size_t i = 0; i < 1U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_special_expint_e1_propagate_f32(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 1U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    } else {
+        rm_measured in[1U];
+        rm_measured_out o = {0.0, 0.0, 0};
+        double g[1U] = {0.0};
+        for (size_t i = 0; i < 1U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_special_expint_e1_propagate(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 1U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    }
+    return code;
+}
+
+static int32_t rm_uadapt_hurwitz_zeta(const double *lead, const double *v,
+                                const double *s, int single, double *value,
+                                double *sd, double *grad, int32_t *note,
+                                rm_special_error_detail *detail)
+{
+    int32_t code;
+    (void)lead;
+    if (single != 0) {
+        rm_measured_f32 in[2U];
+        rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+        float g[2U] = {0.0F, 0.0F};
+        for (size_t i = 0; i < 2U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_special_hurwitz_zeta_propagate_f32(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 2U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    } else {
+        rm_measured in[2U];
+        rm_measured_out o = {0.0, 0.0, 0};
+        double g[2U] = {0.0, 0.0};
+        for (size_t i = 0; i < 2U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_special_hurwitz_zeta_propagate(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 2U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    }
+    return code;
+}
+
+static int32_t rm_uadapt_zeta(const double *lead, const double *v,
+                                const double *s, int single, double *value,
+                                double *sd, double *grad, int32_t *note,
+                                rm_special_error_detail *detail)
+{
+    int32_t code;
+    (void)lead;
+    if (single != 0) {
+        rm_measured_f32 in[1U];
+        rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+        float g[1U] = {0.0F};
+        for (size_t i = 0; i < 1U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_special_zeta_propagate_f32(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 1U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    } else {
+        rm_measured in[1U];
+        rm_measured_out o = {0.0, 0.0, 0};
+        double g[1U] = {0.0};
+        for (size_t i = 0; i < 1U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_special_zeta_propagate(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 1U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    }
+    return code;
+}
+
+static int32_t rm_uadapt_zetac(const double *lead, const double *v,
+                                const double *s, int single, double *value,
+                                double *sd, double *grad, int32_t *note,
+                                rm_special_error_detail *detail)
+{
+    int32_t code;
+    (void)lead;
+    if (single != 0) {
+        rm_measured_f32 in[1U];
+        rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+        float g[1U] = {0.0F};
+        for (size_t i = 0; i < 1U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_special_zetac_propagate_f32(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 1U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    } else {
+        rm_measured in[1U];
+        rm_measured_out o = {0.0, 0.0, 0};
+        double g[1U] = {0.0};
+        for (size_t i = 0; i < 1U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_special_zetac_propagate(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 1U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    }
+    return code;
+}
+
+static int32_t rm_uadapt_dilog(const double *lead, const double *v,
+                                const double *s, int single, double *value,
+                                double *sd, double *grad, int32_t *note,
+                                rm_special_error_detail *detail)
+{
+    int32_t code;
+    (void)lead;
+    if (single != 0) {
+        rm_measured_f32 in[1U];
+        rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+        float g[1U] = {0.0F};
+        for (size_t i = 0; i < 1U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_special_dilog_propagate_f32(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 1U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    } else {
+        rm_measured in[1U];
+        rm_measured_out o = {0.0, 0.0, 0};
+        double g[1U] = {0.0};
+        for (size_t i = 0; i < 1U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_special_dilog_propagate(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 1U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    }
+    return code;
+}
+
+static int32_t rm_uadapt_dirichlet_eta(const double *lead, const double *v,
+                                const double *s, int single, double *value,
+                                double *sd, double *grad, int32_t *note,
+                                rm_special_error_detail *detail)
+{
+    int32_t code;
+    (void)lead;
+    if (single != 0) {
+        rm_measured_f32 in[1U];
+        rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+        float g[1U] = {0.0F};
+        for (size_t i = 0; i < 1U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_special_dirichlet_eta_propagate_f32(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 1U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    } else {
+        rm_measured in[1U];
+        rm_measured_out o = {0.0, 0.0, 0};
+        double g[1U] = {0.0};
+        for (size_t i = 0; i < 1U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_special_dirichlet_eta_propagate(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 1U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    }
+    return code;
+}
+
+static int32_t rm_uadapt_struve_h0(const double *lead, const double *v,
+                                const double *s, int single, double *value,
+                                double *sd, double *grad, int32_t *note,
+                                rm_special_error_detail *detail)
+{
+    int32_t code;
+    (void)lead;
+    if (single != 0) {
+        rm_measured_f32 in[1U];
+        rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+        float g[1U] = {0.0F};
+        for (size_t i = 0; i < 1U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_special_struve_h0_propagate_f32(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 1U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    } else {
+        rm_measured in[1U];
+        rm_measured_out o = {0.0, 0.0, 0};
+        double g[1U] = {0.0};
+        for (size_t i = 0; i < 1U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_special_struve_h0_propagate(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 1U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    }
+    return code;
+}
+
+static int32_t rm_uadapt_struve_h1(const double *lead, const double *v,
+                                const double *s, int single, double *value,
+                                double *sd, double *grad, int32_t *note,
+                                rm_special_error_detail *detail)
+{
+    int32_t code;
+    (void)lead;
+    if (single != 0) {
+        rm_measured_f32 in[1U];
+        rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+        float g[1U] = {0.0F};
+        for (size_t i = 0; i < 1U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_special_struve_h1_propagate_f32(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 1U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    } else {
+        rm_measured in[1U];
+        rm_measured_out o = {0.0, 0.0, 0};
+        double g[1U] = {0.0};
+        for (size_t i = 0; i < 1U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_special_struve_h1_propagate(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 1U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    }
+    return code;
+}
+
+static int32_t rm_uadapt_struve_l0(const double *lead, const double *v,
+                                const double *s, int single, double *value,
+                                double *sd, double *grad, int32_t *note,
+                                rm_special_error_detail *detail)
+{
+    int32_t code;
+    (void)lead;
+    if (single != 0) {
+        rm_measured_f32 in[1U];
+        rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+        float g[1U] = {0.0F};
+        for (size_t i = 0; i < 1U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_special_struve_l0_propagate_f32(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 1U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    } else {
+        rm_measured in[1U];
+        rm_measured_out o = {0.0, 0.0, 0};
+        double g[1U] = {0.0};
+        for (size_t i = 0; i < 1U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_special_struve_l0_propagate(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 1U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    }
+    return code;
+}
+
+static int32_t rm_uadapt_struve_l1(const double *lead, const double *v,
+                                const double *s, int single, double *value,
+                                double *sd, double *grad, int32_t *note,
+                                rm_special_error_detail *detail)
+{
+    int32_t code;
+    (void)lead;
+    if (single != 0) {
+        rm_measured_f32 in[1U];
+        rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+        float g[1U] = {0.0F};
+        for (size_t i = 0; i < 1U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_special_struve_l1_propagate_f32(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 1U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    } else {
+        rm_measured in[1U];
+        rm_measured_out o = {0.0, 0.0, 0};
+        double g[1U] = {0.0};
+        for (size_t i = 0; i < 1U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_special_struve_l1_propagate(in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 1U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    }
+    return code;
+}
+
+static int32_t rm_uadapt_binomial_cdf(const double *lead, const double *v,
+                                const double *s, int single, double *value,
+                                double *sd, double *grad, int32_t *note,
+                                rm_special_error_detail *detail)
+{
+    int32_t code;
+    (void)lead;
+    if (single != 0) {
+        rm_measured_f32 in[1U];
+        rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+        float g[1U] = {0.0F};
+        for (size_t i = 0; i < 1U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_special_binomial_cdf_propagate_f32((float)lead[0], (float)lead[1], in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 1U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    } else {
+        rm_measured in[1U];
+        rm_measured_out o = {0.0, 0.0, 0};
+        double g[1U] = {0.0};
+        for (size_t i = 0; i < 1U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_special_binomial_cdf_propagate(lead[0], lead[1], in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 1U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    }
+    return code;
+}
+
+static int32_t rm_uadapt_expint_en(const double *lead, const double *v,
+                                const double *s, int single, double *value,
+                                double *sd, double *grad, int32_t *note,
+                                rm_special_error_detail *detail)
+{
+    int32_t code;
+    (void)lead;
+    if (single != 0) {
+        rm_measured_f32 in[1U];
+        rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+        float g[1U] = {0.0F};
+        for (size_t i = 0; i < 1U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_special_expint_en_propagate_f32((uint32_t)lead[0], in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 1U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    } else {
+        rm_measured in[1U];
+        rm_measured_out o = {0.0, 0.0, 0};
+        double g[1U] = {0.0};
+        for (size_t i = 0; i < 1U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_special_expint_en_propagate((uint32_t)lead[0], in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 1U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    }
+    return code;
+}
+
+static int32_t rm_uadapt_polygamma(const double *lead, const double *v,
+                                const double *s, int single, double *value,
+                                double *sd, double *grad, int32_t *note,
+                                rm_special_error_detail *detail)
+{
+    int32_t code;
+    (void)lead;
+    if (single != 0) {
+        rm_measured_f32 in[1U];
+        rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+        float g[1U] = {0.0F};
+        for (size_t i = 0; i < 1U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_special_polygamma_propagate_f32((uint32_t)lead[0], in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 1U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    } else {
+        rm_measured in[1U];
+        rm_measured_out o = {0.0, 0.0, 0};
+        double g[1U] = {0.0};
+        for (size_t i = 0; i < 1U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_special_polygamma_propagate((uint32_t)lead[0], in, NULL, &o, g, detail, detail);
+        if (code == 0) {
+            *value = (double)o.value;
+            *sd = (double)o.std_dev;
+            *note = o.note;
+            for (size_t i = 0; i < 1U; i++) {
+                grad[i] = (double)g[i];
+            }
+        }
+    }
+    return code;
+}
+
+static const rm_uentry rm_utable[] = {
+
+    {"gamma", 0, 1, 0u, "x", rm_uadapt_gamma},
+
+    {"ln_gamma", 0, 1, 0u, "x", rm_uadapt_ln_gamma},
+
+    {"digamma", 0, 1, 0u, "x", rm_uadapt_digamma},
+
+    {"trigamma", 0, 1, 0u, "x", rm_uadapt_trigamma},
+
+    {"erf", 0, 1, 0u, "x", rm_uadapt_erf},
+
+    {"erfc", 0, 1, 0u, "x", rm_uadapt_erfc},
+
+    {"erfcx", 0, 1, 0u, "x", rm_uadapt_erfcx},
+
+    {"dawson", 0, 1, 0u, "x", rm_uadapt_dawson},
+
+    {"erf_inv", 0, 1, 0u, "p", rm_uadapt_erf_inv},
+
+    {"erfc_inv", 0, 1, 0u, "q", rm_uadapt_erfc_inv},
+
+    {"beta", 0, 2, 0u, "a,b", rm_uadapt_beta},
+
+    {"ln_beta", 0, 2, 0u, "a,b", rm_uadapt_ln_beta},
+
+    {"gamma_ratio", 0, 2, 0u, "a,b", rm_uadapt_gamma_ratio},
+
+    {"pochhammer", 0, 2, 0u, "x,n", rm_uadapt_pochhammer},
+
+    {"gamma_p", 0, 2, 0u, "a,x", rm_uadapt_gamma_p},
+
+    {"gamma_q", 0, 2, 0u, "a,x", rm_uadapt_gamma_q},
+
+    {"gamma_p_inv", 0, 2, 0u, "a,p", rm_uadapt_gamma_p_inv},
+
+    {"gamma_q_inv", 0, 2, 0u, "a,q", rm_uadapt_gamma_q_inv},
+
+    {"beta_inc", 0, 3, 0u, "a,b,x", rm_uadapt_beta_inc},
+
+    {"beta_inc_inv", 0, 3, 0u, "a,b,p", rm_uadapt_beta_inc_inv},
+
+    {"erfi", 0, 1, 0u, "x", rm_uadapt_erfi},
+
+    {"ln_erfc", 0, 1, 0u, "x", rm_uadapt_ln_erfc},
+
+    {"normal_cdf", 0, 1, 0u, "x", rm_uadapt_normal_cdf},
+
+    {"ln_normal_cdf", 0, 1, 0u, "x", rm_uadapt_ln_normal_cdf},
+
+    {"normal_quantile", 0, 1, 0u, "p", rm_uadapt_normal_quantile},
+
+    {"normal_quantile_upper", 0, 1, 0u, "q", rm_uadapt_normal_quantile_upper},
+
+    {"ln_normal_quantile", 0, 1, 0u, "ln_p", rm_uadapt_ln_normal_quantile},
+
+    {"binomial", 0, 2, 0u, "n,k", rm_uadapt_binomial},
+
+    {"ln_binomial", 0, 2, 0u, "n,k", rm_uadapt_ln_binomial},
+
+    {"ln_pochhammer", 0, 2, 0u, "x,n", rm_uadapt_ln_pochhammer},
+
+    {"beta_inc_c", 0, 3, 0u, "a,b,x", rm_uadapt_beta_inc_c},
+
+    {"student_t_cdf", 0, 2, 0u, "df,t", rm_uadapt_student_t_cdf},
+
+    {"f_cdf", 0, 3, 0u, "d1,d2,x", rm_uadapt_f_cdf},
+
+    {"f_sf", 0, 3, 0u, "d1,d2,x", rm_uadapt_f_sf},
+
+    {"expint_e1", 0, 1, 0u, "x", rm_uadapt_expint_e1},
+
+    {"hurwitz_zeta", 0, 2, 0u, "s,q", rm_uadapt_hurwitz_zeta},
+
+    {"zeta", 0, 1, 0u, "s", rm_uadapt_zeta},
+
+    {"zetac", 0, 1, 0u, "s", rm_uadapt_zetac},
+
+    {"dilog", 0, 1, 0u, "x", rm_uadapt_dilog},
+
+    {"dirichlet_eta", 0, 1, 0u, "s", rm_uadapt_dirichlet_eta},
+
+    {"struve_h0", 0, 1, 0u, "x", rm_uadapt_struve_h0},
+
+    {"struve_h1", 0, 1, 0u, "x", rm_uadapt_struve_h1},
+
+    {"struve_l0", 0, 1, 0u, "x", rm_uadapt_struve_l0},
+
+    {"struve_l1", 0, 1, 0u, "x", rm_uadapt_struve_l1},
+
+    {"binomial_cdf", 2, 1, 0u, "k,n,p", rm_uadapt_binomial_cdf},
+
+    {"expint_en", 1, 1, 1u, "n,x", rm_uadapt_expint_en},
+
+    {"polygamma", 1, 1, 1u, "n,x", rm_uadapt_polygamma},
+
+};
+
+enum { RM_UTABLE_SIZE = 47 };
+
 #endif
