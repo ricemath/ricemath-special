@@ -64,3 +64,7 @@ are tested in `invalid_inputs_give_errors`.
 - The values of `Ai`, `Ai'`, `Bi`, `Bi'` at the zeros (scipy `ai_zeros` gives them): call `airy` at the zero.
 - Complex argument and the integrals of `Ai` and `Bi`: not in this task.
 - Precision: the work is done in `f64` with double-double only in the series and in the angle; there is no `f32`-only path.
+
+## Languages that have the functions now
+
+Go (pure Go, package `special`): all functions of this note, with `Airy` and `AiryScaled` returning an `AiryValues` struct. Ada, WebAssembly, JavaScript and the Excel add-in: not yet.
