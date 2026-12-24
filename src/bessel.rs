@@ -310,8 +310,20 @@ fn start(n: u32, x: f64, wide: bool) -> u32 {
     let reach = if wide { libm::sqrt(80.0 * x) } else { x };
     let m = f64::from(n).max(libm::ceil(reach)).min(4.0e9);
     // Truncation is exact: `m` is an integer value below 4e9.
-    let mi = m as u32;
-    mi + 60 + libm::ceil(libm::sqrt(40.0 * m)) as u32
+    let mi = floor_u32(m);
+    mi + 60 + floor_u32(libm::ceil(libm::sqrt(40.0 * m)))
+}
+
+/// `floor(v)` as `u32` for `0 <= v < 2^32` (values outside give 0 or `u32::MAX`).
+fn floor_u32(v: f64) -> u32 {
+    let mut r = 0_u32;
+    for b in (0..32).rev() {
+        let t = r | (1_u32 << b);
+        if f64::from(t) <= v {
+            r = t;
+        }
+    }
+    r
 }
 
 fn j_forward_limit(x: f64) -> f64 {
@@ -334,7 +346,7 @@ fn j_pos(n: u32, x: f64) -> f64 {
     if f64::from(n) <= j_forward_limit(x) {
         return forward(n, x, j0, j1, 0.0, -1.0);
     }
-    let kf = libm::floor(j_forward_limit(x)) as u32;
+    let kf = floor_u32(libm::floor(j_forward_limit(x)));
     let a = forward(kf, x, j0, j1, 0.0, -1.0);
     let b = forward(kf + 1, x, j0, j1, 0.0, -1.0);
     let mut hit = (0.0, 0);
@@ -942,7 +954,7 @@ pub fn bessel_j_fill<T: Float>(x: T, out: &mut [T]) -> Result<(), Error> {
         let (Some((j0, _)), Some((j1, _))) = (jy_hankel(0, ax), jy_hankel(1, ax)) else {
             return finish::<T>(f64::NAN).map(|_| ());
         };
-        let kf = libm::floor(j_forward_limit(ax)) as u32;
+        let kf = floor_u32(libm::floor(j_forward_limit(ax)));
         let (mut prev, mut cur) = (j0, j1);
         let last = out.len().saturating_sub(1);
         for (k, slot) in out.iter_mut().enumerate().take(kf as usize + 2) {
