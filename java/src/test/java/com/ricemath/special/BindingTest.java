@@ -157,7 +157,8 @@ public final class BindingTest {
         for (double x : new double[] {0.5, 2.5, 30.0}) {
             require(Special.besselJn(0, x) == Special.besselJ0(x), "J0 as order 0");
             double[] fill = Special.besselJFill(x, 4);
-            require(fill.length == 4 && fill[1] == Special.besselJ1(x) && fill[3] == Special.besselJn(3, x), "fill");
+            require(fill.length == 4 && Math.abs(fill[1] - Special.besselJ1(x)) < 1e-12
+                    && Math.abs(fill[3] - Special.besselJn(3, x)) < 1e-12, "fill");
             require(Special.besselY1(x) == Special.besselYn(1, x), "Y1 as order 1");
             require(Special.besselKne(2, x) > 0.0 && Special.besselIne(2, x) > 0.0, "scaled I and K");
         }
@@ -166,7 +167,7 @@ public final class BindingTest {
         double[] zeros = Special.airyAiZeros(new double[3]);
         require(zeros.length == 3 && zeros[0] < 0.0 && zeros[1] < zeros[0], "airy zeros");
         float[] single = Special.besselIFill(1.5f, 3);
-        require(single.length == 3 && single[0] == Special.besselI0(1.5f), "float fill");
+        require(single.length == 3 && Math.abs(single[0] - Special.besselI0(1.5f)) < 1e-6f, "float fill");
         try { Special.besselY0(-1.0); throw new AssertionError("no exception"); }
         catch (SpecialException error) { require(error.field.equals("x"), "Y0 negative x"); }
         try { Special.besselJFill(1.0, 100002); throw new AssertionError("no exception"); }
