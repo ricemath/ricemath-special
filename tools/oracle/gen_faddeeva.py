@@ -136,6 +136,8 @@ def rows_for(t, tmax, tiny):
                 o = ds[name]
                 length = ms if (name == "voigt_profile_dsigma" and s > 0) else rho
                 scale = abs(o) + cond / length
+            if ms > 0 and mg <= ms:  # Gaussian-dominated: exp(-Re z^2) has the condition number Re z^2
+                scale *= 1 + max(0, (mx * mx - mg * mg) / (2 * ms * ms))
             if abs(o) < tiny or abs(o) > big or scale == 0:
                 continue
             emit(name, [x, s, g], [o], scale)
@@ -154,6 +156,7 @@ def main():
         "# inputs of the f32 file are rounded to f32 and the oracle is computed at the rounded inputs",
         "# the area of the profile is 1: checked by a separate mpmath convolution integral at generation",
         "# columns: function a1 a2 a3 (arguments; '-' none) error (- or NoValue) o1 o2 (Re/Im, or the value in o1) scale k",
+        "# Gaussian-dominated rows (gamma <= sigma > 0): scale is multiplied by 1 + max(0, (x^2 - gamma^2) / (2 sigma^2))",
         "# bound: |y - o| <= k eps scale; scale = |w| (w), max(1, |erf|) (erf family), |V| (profile), |dV| + |V|/sigma (dsigma)",
         "function\ta1\ta2\ta3\terror\to1\to2\tscale\tk",
     ]
