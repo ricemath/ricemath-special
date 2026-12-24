@@ -2441,38 +2441,38 @@ public final class Special {
 
     /** Calculate {@code airy} in double precision.
      * @param x finite argument; see the user page for its domain
-     * @return function value
+     * @return the values in order
      * @throws SpecialException if the C library rejects an input or cannot return a value
      */
-    public static double airy(double x) {
-        return Native.call("rm_special_airy", false, x).doubleValue();
+    public static double[] airy(double x) {
+        return ((double[]) Native.buffer("rm_special_airy", false, false, 4, x));
     }
 
     /** Calculate {@code airy} in float precision.
      * @param x finite argument; see the user page for its domain
-     * @return function value
+     * @return the values in order
      * @throws SpecialException if the C library rejects an input or cannot return a value
      */
-    public static float airy(float x) {
-        return Native.call("rm_special_airy_f32", true, x).floatValue();
+    public static float[] airy(float x) {
+        return ((float[]) Native.buffer("rm_special_airy_f32", true, false, 4, x));
     }
 
     /** Calculate {@code airy_scaled} in double precision.
      * @param x finite argument; see the user page for its domain
-     * @return function value
+     * @return the values in order
      * @throws SpecialException if the C library rejects an input or cannot return a value
      */
-    public static double airyScaled(double x) {
-        return Native.call("rm_special_airy_scaled", false, x).doubleValue();
+    public static double[] airyScaled(double x) {
+        return ((double[]) Native.buffer("rm_special_airy_scaled", false, false, 4, x));
     }
 
     /** Calculate {@code airy_scaled} in float precision.
      * @param x finite argument; see the user page for its domain
-     * @return function value
+     * @return the values in order
      * @throws SpecialException if the C library rejects an input or cannot return a value
      */
-    public static float airyScaled(float x) {
-        return Native.call("rm_special_airy_scaled_f32", true, x).floatValue();
+    public static float[] airyScaled(float x) {
+        return ((float[]) Native.buffer("rm_special_airy_scaled_f32", true, false, 4, x));
     }
 
     /** Calculate {@code airy_ai_zeros} in double precision.
@@ -2489,7 +2489,7 @@ public final class Special {
      * @return the values in order
      * @throws SpecialException if the C library rejects an input or cannot return a value
      */
-    public static float[] airyAiZeros(int count) {
+    public static float[] airyAiZerosF32(int count) {
         return ((float[]) Native.buffer("rm_special_airy_ai_zeros_f32", true, true, count));
     }
 
@@ -2507,7 +2507,7 @@ public final class Special {
      * @return the values in order
      * @throws SpecialException if the C library rejects an input or cannot return a value
      */
-    public static float[] airyAipZeros(int count) {
+    public static float[] airyAipZerosF32(int count) {
         return ((float[]) Native.buffer("rm_special_airy_aip_zeros_f32", true, true, count));
     }
 
@@ -2525,7 +2525,7 @@ public final class Special {
      * @return the values in order
      * @throws SpecialException if the C library rejects an input or cannot return a value
      */
-    public static float[] airyBiZeros(int count) {
+    public static float[] airyBiZerosF32(int count) {
         return ((float[]) Native.buffer("rm_special_airy_bi_zeros_f32", true, true, count));
     }
 
@@ -2543,7 +2543,7 @@ public final class Special {
      * @return the values in order
      * @throws SpecialException if the C library rejects an input or cannot return a value
      */
-    public static float[] airyBipZeros(int count) {
+    public static float[] airyBipZerosF32(int count) {
         return ((float[]) Native.buffer("rm_special_airy_bip_zeros_f32", true, true, count));
     }
 }

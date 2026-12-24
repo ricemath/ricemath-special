@@ -944,15 +944,15 @@ Calls the C function `rm_special_bessel_ke_fill`. It returns an array that holds
 
 ### airy
 
-`double airy(double x)` and a `float` overload with float arguments.
+`double[] airy(double x)` and a `float` overload with float arguments.
 
-Calls the C function `rm_special_airy`. An input that the library cannot use throws `SpecialException`.
+Calls the C function `rm_special_airy`. It returns an array that holds the values in order. An input that the library cannot use throws `SpecialException`.
 
 ### airyScaled
 
-`double airyScaled(double x)` and a `float` overload with float arguments.
+`double[] airyScaled(double x)` and a `float` overload with float arguments.
 
-Calls the C function `rm_special_airy_scaled`. An input that the library cannot use throws `SpecialException`.
+Calls the C function `rm_special_airy_scaled`. It returns an array that holds the values in order. An input that the library cannot use throws `SpecialException`.
 
 ### airyAiZeros
 
@@ -977,6 +977,22 @@ Calls the C function `rm_special_airy_bi_zeros`. It returns an array that holds 
 `double[] airyBipZeros(int count)` and a `float` overload with float arguments.
 
 Calls the C function `rm_special_airy_bip_zeros`. It returns an array that holds the values in order. An input that the library cannot use throws `SpecialException`.
+
+### airyAiZerosF32
+
+`float[] airyAiZerosF32(int count)`. The `float` form of `airyAiZeros`; it returns the zeros nearest to 0 first.
+
+### airyAipZerosF32
+
+`float[] airyAipZerosF32(int count)`. The `float` form of `airyAipZeros`; it returns the zeros nearest to 0 first.
+
+### airyBiZerosF32
+
+`float[] airyBiZerosF32(int count)`. The `float` form of `airyBiZeros`; it returns the zeros nearest to 0 first.
+
+### airyBipZerosF32
+
+`float[] airyBipZerosF32(int count)`. The `float` form of `airyBipZeros`; it returns the zeros nearest to 0 first.
 
 ## Numbers with an uncertainty
 
