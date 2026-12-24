@@ -33,7 +33,7 @@ AIRY = [
 ]
 EXTRA_MODULES = (
     dict.fromkeys(["bessel_" + n for n in BESSEL] + ["spherical_bessel_j", "spherical_bessel_y"]
-                  + ["bessel_" + n + "_fill" for n in ["j", "y", "i", "ie", "k", "ke"]], "bessel")
+                  + ["bessel_" + n + "_fill" for n in ("j", "y", "i", "ie", "k", "ke")], "bessel")
     | dict.fromkeys(["airy_" + n for n in AIRY] + ["airy", "airy_scaled"], "airy")
     | dict.fromkeys(["erfi", "ln_erfc", "normal_cdf", "ln_normal_cdf"], "erfcx")
     | dict.fromkeys(["normal_quantile", "normal_quantile_upper", "ln_normal_quantile"], "erf_inv")
@@ -149,9 +149,10 @@ def functions(line: str, number: int) -> list[str]:
                           "rm_special_error_detail *detail);")
             continue
         if match[1] == "_quad":
-            result.append("/* out points to four values: Ai, Ai', Bi, Bi' */")
-            result.append("int32_t " + symbol + "(" + kind + " x, " + kind
-                          + " *out, rm_special_error_detail *detail);")
+            result.extend((
+                "/* out points to four values: Ai, Ai', Bi, Bi' */",
+                "int32_t " + symbol + "(" + kind + " x, " + kind
+                + " *out, rm_special_error_detail *detail);"))
             continue
         inputs = ", ".join(
             (ORDER_TYPES.get(match[1], kind) if arg == "n" else kind) + " " + arg
