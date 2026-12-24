@@ -50,7 +50,7 @@ static unsigned split_numbers(char *text, const char *separator, double *values,
     char *context = NULL;
     for (char *part = strtok_s(text, separator, &context); part != NULL && count < limit;
          part = strtok_s(NULL, separator, &context)) {
-        values[count] = strcmp(part, "-") == 0 ? NAN : strtod(part, NULL);
+        values[count] = strcmp(part, "-") == 0 ? (double)NAN : strtod(part, NULL);
         ++count;
     }
     return count;
