@@ -351,7 +351,7 @@ mkdir -p target/csharp
 awk '/^```csharp$/ {f=1; next} f && /^```$/ {exit} f {print}' csharp/README.md > target/csharp/Program.cs
 for project in csharp/src/RiceMath.Special.csproj csharp/tests/RiceMath.Special.Tests.csproj csharp/example/Example.csproj; do
   dotnet restore "$project" --nologo -v q
-  dotnet build "$project" -c Release --no-restore --nologo -v q
+  dotnet build "$project" -c Release --no-restore --no-incremental --nologo -v q
 done
 step "C#: dotnet format finds no change"
 for project in csharp/src/RiceMath.Special.csproj csharp/tests/RiceMath.Special.Tests.csproj csharp/example/Example.csproj; do

@@ -66,7 +66,12 @@ fn every_scoped_function_has_both_measured_forms() -> TestResult {
             .split('(')
             .next()
             .unwrap_or("");
-        if name.ends_with("_f32") || name == "gamma_sign" {
+        // Bessel and Airy have no uncertainty forms yet (docs/expansion/bessel-functions-rs.md).
+        let later = ["bessel_", "spherical_bessel_", "airy"];
+        if name.ends_with("_f32")
+            || name == "gamma_sign"
+            || later.iter().any(|p| name.starts_with(p))
+        {
             continue;
         }
         for suffix in ["_u(", "_u_f32("] {

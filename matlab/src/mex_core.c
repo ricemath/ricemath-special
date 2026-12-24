@@ -53,6 +53,11 @@ static int is_uint32_value(double v)
     return v >= 0.0 && v <= 4294967295.0 && (double)(uint32_t)v == v;
 }
 
+static int is_int32_value(double v)
+{
+    return v >= -2147483648.0 && v <= 2147483647.0 && (double)(int32_t)v == v;
+}
+
 /* Returns the index of the array that gives the shape, or -1 on a size error. */
 static int shape_source(const mxArray *const *args, int nargs)
 {
@@ -94,6 +99,11 @@ static void run_function(const rm_entry *entry, int single, const mxArray *const
             if ((((entry->uint_mask >> k) & 1U) != 0U) && !is_uint32_value(values[k])) {
                 mexErrMsgIdAndTxt("ricemath:special:invalid_input", "%s",
                                   "integer argument outside 0 to 4294967295");
+                return;
+            }
+            if ((((entry->int_mask >> k) & 1U) != 0U) && !is_int32_value(values[k])) {
+                mexErrMsgIdAndTxt("ricemath:special:invalid_input", "%s",
+                                  "integer argument outside -2147483648 to 2147483647");
                 return;
             }
         }

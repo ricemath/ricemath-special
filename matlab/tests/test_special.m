@@ -1,0 +1,84 @@
+function test_special()
+    % TEST_SPECIAL Replay the Bessel and Airy reference files with the bound of the Rust tests.
+    % Copyright (c) 2026 Kevin J. Rice
+    root = fullfile(fileparts(mfilename('fullpath')), '..', '..', 'tests', 'data');
+    failures = {};
+    total = 0;
+    files = {'bessel/bessel.tsv', 'bessel/bessel_f32.tsv', 'airy/airy.tsv', 'airy/airy_f32.tsv'};
+    for k = 1:numel(files)
+        narrow = ~isempty(strfind(files{k}, '_f32'));
+        airy = strncmp(files{k}, 'airy', 4);
+        [n, bad] = replay_file(fullfile(root, files{k}), narrow, airy);
+        total = total + n;
+        failures = [failures bad];
+    end
+    fprintf('MATLAB Bessel and Airy replay: %d rows, %d differences\n', total, numel(failures));
+    for k = 1:min(10, numel(failures))
+        fprintf('%s\n', failures{k});
+    end
+    assert(total > 0, 'no reference rows');
+    assert(isempty(failures), 'Bessel and Airy replay differences');
+end
+
+function [count, failures] = replay_file(path, narrow, airy)
+    % Check every row of one reference file that a wrapper can answer.
+    lines = strsplit(strtrim(fileread(path)), '\n');
+    count = 0;
+    failures = {};
+    for k = 1:numel(lines)
+        line = lines{k};
+        if isempty(line) || line(1) == '#' || strncmp(line, 'function', 8)
+            continue
+        end
+        cells = strsplit(line, '\t');
+        name = cells{1};
+        if ~isempty(regexp(name, '(_fill|_zeros)$', 'once'))
+            continue
+        end
+        count = count + 1;
+        try
+            check_row(cells, name, narrow, airy);
+        catch err
+            failures{end + 1} = sprintf('line %d %s: %s', k, name, err.message);
+        end
+    end
+end
+
+function check_row(cells, name, narrow, airy)
+    % Compare one row: value within k * eps * scale, or the named error.
+    if airy
+        col = struct('x', 2, 'error', 3, 'o', 4, 'peer', 5, 'scale', 6, 'k', 7);
+        args = {str2double(cells{col.x})};
+    else
+        col = struct('x', 3, 'error', 4, 'o', 5, 'peer', 6, 'scale', 7, 'k', 8);
+        args = {str2double(cells{col.x})};
+        if any(strcmp(name, {'bessel_jn', 'bessel_yn', 'bessel_in', 'bessel_ine', ...
+                             'bessel_kn', 'bessel_kne', 'spherical_bessel_j', ...
+                             'spherical_bessel_y'}))
+            args = {str2double(cells{2}), args{1}};
+        end
+    end
+    if narrow
+        args(end) = {single(args{end})};
+        eps_ = 2^-23;
+    else
+        eps_ = 2^-52;
+    end
+    f = str2func(['ricemath.special.' name]);
+    [y, err] = f(args{:});
+    kind = cells{col.error};
+    if strcmp(kind, '-')
+        assert(isempty(err), 'unexpected error');
+        bound = str2double(cells{col.k}) * eps_ * str2double(cells{col.scale});
+        assert(abs(double(y) - str2double(cells{col.o})) <= bound, 'outside bound');
+    elseif strcmp(kind, 'NoValue')
+        assert(~isempty(err) && strcmp(err.kind_name, 'no_value'), 'no_value expected');
+    else
+        assert(~isempty(err) && strcmp(err.kind_name, 'invalid_input'), 'invalid_input expected');
+        assert(strcmp(err.field, 'x'), 'field x expected');
+    end
+end
+
+%!test
+%! % Given the Bessel and Airy reference files, when replayed, then every row is in its bound.
+%! test_special();

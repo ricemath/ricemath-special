@@ -214,8 +214,32 @@ def adaptor(func: dict) -> str:
     """Return the C adaptor of one function: arguments as doubles, f64 or f32 export."""
     name = func["name"]
     kinds = [t for t, _ in func["args"]]
-    cast = [f"(uint32_t)a[{i}]" if t == "uint32_t" else f"a[{i}]" for i, t in enumerate(kinds)]
-    cast32 = [c if c.startswith("(uint32_t)") else f"(float){c}" for c in cast]
+    exact = ("uint32_t", "int32_t")
+    cast = [f"({t})a[{i}]" if t in exact else f"a[{i}]" for i, t in enumerate(kinds)]
+    cast32 = [c if c.startswith(("(uint32_t)", "(int32_t)")) else f"(float){c}" for c in cast]
+    four = name in ("airy", "airy_scaled")  # these exports write four values; keep Ai
+    if four:
+        return (
+            f"static int32_t rm_adapt_{name}(const double *a, int single, double *out,\n"
+            "                               rm_special_error_detail *detail)\n"
+            "{\n"
+            "    int32_t code;\n"
+            "    if (single != 0) {\n"
+            "        float r[4] = {0.0F, 0.0F, 0.0F, 0.0F};\n"
+            f"        code = rm_special_{name}_f32({', '.join(cast32)}, r, detail);\n"
+            "        if (code == 0) {\n"
+            "            *out = (double)r[0];\n"
+            "        }\n"
+            "    } else {\n"
+            "        double r[4] = {0.0, 0.0, 0.0, 0.0};\n"
+            f"        code = rm_special_{name}({', '.join(cast)}, r, detail);\n"
+            "        if (code == 0) {\n"
+            "            *out = r[0];\n"
+            "        }\n"
+            "    }\n"
+            "    return code;\n"
+            "}\n"
+        )
     return (
         f"static int32_t rm_adapt_{name}(const double *a, int single, double *out,\n"
         "                               rm_special_error_detail *detail)\n"
@@ -250,14 +274,16 @@ def table(funcs: list[dict]) -> str:
         ),
         (
             "typedef struct rm_entry {\n    const char *name;\n    int nargs;\n"
-            "    unsigned uint_mask;\n    rm_adaptor call;\n} rm_entry;\n"
+            "    unsigned uint_mask;\n    unsigned int_mask;\n    rm_adaptor call;\n} rm_entry;\n"
         ),
     ]
     out += [adaptor(f) for f in funcs]
     out.append("static const rm_entry rm_table[] = {\n")
     for f in funcs:
         mask = sum(1 << i for i, (t, _) in enumerate(f["args"]) if t == "uint32_t")
-        out.append(f'    {{"{f["name"]}", {len(f["args"])}, {mask}u, rm_adapt_{f["name"]}}},\n')
+        imask = sum(1 << i for i, (t, _) in enumerate(f["args"]) if t == "int32_t")
+        head = f'    {{"{f["name"]}", {len(f["args"])}, {mask}u, {imask}u, '
+        out.append(f'{head}rm_adapt_{f["name"]}}},\n')
     out.append("};\n")
     out.append(f"enum {{ RM_TABLE_SIZE = {len(funcs)} }};\n")
     out.append(measured_table(parse_propagate(funcs)))
@@ -278,7 +304,11 @@ def wrapper(func: dict, copyright_line: str) -> str:
         "%   Inputs (real arrays, dimensionless; scalars broadcast, other sizes must agree):",
     ]
     for kind, arg in func["args"]:
-        extra = "; integer-valued, 0 to 4294967295" if kind == "uint32_t" else ""
+        extra = ""
+        if kind == "uint32_t":
+            extra = "; integer-valued, 0 to 4294967295"
+        elif kind == "int32_t":
+            extra = "; integer-valued, -2147483648 to 2147483647"
         lines.append(f"%     {arg}  real numeric array{extra}")
     lines += [
         "%",
