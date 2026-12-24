@@ -98,7 +98,8 @@ def zero_function_rows() -> list[list[str]]:
     """Rows of the zero functions: x holds the index, o the zero, peer is not available."""
     rows = []
     for kind, k, zero in zero_rows(20):
-        rows.append([f"airy_{kind}_zeros", repr(float(k)), "-", zero, "nan", repr(abs(float(zero))), "8"])
+        size = repr(abs(float(zero)))
+        rows.append([f"airy_{kind}_zeros", repr(float(k)), "-", zero, "nan", size, "8"])
     return rows
 
 
@@ -119,8 +120,11 @@ def rows_for(name: str, t: type, tmax: float) -> list[list[str]]:
             continue  # below the normal range of the type
         scale = max(abs(o), mp.mpf(envelope(name, x)), mp.mpf("1e-300"))
         k = 64
-        out.append([label, repr(x), "-", repr(float(o)), repr(peer(name, x)), repr(float(scale)), str(k)])
-    out.extend([label, repr(bad), "InvalidInput:x", "-", "-", "-", "32"] for bad in (math.nan, math.inf))
+        fields = [label, repr(x), "-", repr(float(o)), repr(peer(name, x))]
+        out.append([*fields, repr(float(scale)), str(k)])
+    out.extend(
+        [label, repr(bad), "InvalidInput:x", "-", "-", "-", "32"] for bad in (math.nan, math.inf)
+    )
     if scaled:
         out.append([label, "-1.0", "InvalidInput:x", "-", "-", "-", "32"])
     return out
@@ -157,7 +161,8 @@ def write_consts(date: str) -> None:
     aip0 = split(-mp.airyai(0, derivative=1))
     pi_lo = split(mp.pi)[1]
     lines = [
-        f"//! Method constants of `airy`, written by `tools/oracle/gen_airy.py` (mpmath {mp.__version__}, 60 digits, {date}).",
+        "//! Method constants of `airy`, written by `tools/oracle/gen_airy.py` "
+        f"(mpmath {mp.__version__}, 60 digits, {date}).",
         "//! Do not edit. Each pair is the high and the low part of a double-double value.",
         "",
         "/// `Ai(0)`, high and low part.",

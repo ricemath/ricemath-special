@@ -544,8 +544,7 @@ enum Kind {
 }
 
 fn zero<T: Float>(kind: Kind, k: usize) -> Result<T, Error> {
-    #[expect(clippy::cast_precision_loss, reason = "k is at most 100000")]
-    let kf = k as f64 + 1.0;
+    let kf = f64::from(u32::try_from(k).unwrap_or(u32::MAX)) + 1.0;
     let quarter = match kind {
         Kind::Ai | Kind::Bip => 4.0 * kf - 1.0,
         Kind::Aip | Kind::Bi => 4.0 * kf - 3.0,
