@@ -1,5 +1,13 @@
 with Interfaces.C;
-with Ricemath_Special.Erf;
+with Ricemath_Special.Gamma;
+with Ricemath_Special.Beta;
+with Ricemath_Special.Erfcx;
+with Ricemath_Special.Incomplete_Beta;
+with Ricemath_Special.Incomplete_Gamma;
+with Ricemath_Special.Beta_Inc_Inv;
+with Ricemath_Special.Gamma_Inv;
+with Ricemath_Special.Gamma_Ratio;
+with Ricemath_Special.Polygamma;
 with Ricemath_Special.Uncertain_C;
 
 package body Ricemath_Special.Uncertain
@@ -178,110 +186,237 @@ is
    end Finish;
 
    function Beta (A, B : Measured) return Result is
+      Plain : constant Bf.R.Result := Bf.Beta (A.Value, B.Value);
    begin
-      return Finish (F_Beta, "a,b", [A, B], Bf.Beta (A.Value, B.Value));
+      return
+        Finish
+          (F_Beta,
+           "a,b",
+           [A, B],
+           Plain.Ok,
+           (if Plain.Ok then Plain.Value else 0.0),
+           (if Plain.Ok then Nothing else Plain.Failure));
    end Beta;
 
    function Ln_Beta (A, B : Measured) return Result is
+      Plain : constant Bf.R.Result := Bf.Ln_Beta (A.Value, B.Value);
    begin
-      return Finish (F_Ln_Beta, "a,b", [A, B], Bf.Ln_Beta (A.Value, B.Value));
+      return
+        Finish
+          (F_Ln_Beta,
+           "a,b",
+           [A, B],
+           Plain.Ok,
+           (if Plain.Ok then Plain.Value else 0.0),
+           (if Plain.Ok then Nothing else Plain.Failure));
    end Ln_Beta;
 
    function Beta_Inc_Inv (A, B, P : Measured) return Result is
+      Plain : constant Bi.R.Result := Bi.Beta_Inc_Inv (A.Value, B.Value, P.Value);
    begin
       return
         Finish
           (F_Beta_Inc_Inv,
            "a,b,p",
            [A, B, P],
-           Bi.Beta_Inc_Inv (A.Value, B.Value, P.Value));
+           Plain.Ok,
+           (if Plain.Ok then Plain.Value else 0.0),
+           (if Plain.Ok then Nothing else Plain.Failure));
    end Beta_Inc_Inv;
 
    function Erf (X : Measured) return Result is
+      Plain : constant Ex.E.R.Result := Ex.E.Erf (X.Value);
    begin
-      return Finish (F_Erf, "x", [X], Ex.E.Erf (X.Value));
+      return
+        Finish
+          (F_Erf,
+           "x",
+           [X],
+           Plain.Ok,
+           (if Plain.Ok then Plain.Value else 0.0),
+           (if Plain.Ok then Nothing else Plain.Failure));
    end Erf;
 
    function Erfc (X : Measured) return Result is
+      Plain : constant Ex.E.R.Result := Ex.E.Erfc (X.Value);
    begin
-      return Finish (F_Erfc, "x", [X], Ex.E.Erfc (X.Value));
+      return
+        Finish
+          (F_Erfc,
+           "x",
+           [X],
+           Plain.Ok,
+           (if Plain.Ok then Plain.Value else 0.0),
+           (if Plain.Ok then Nothing else Plain.Failure));
    end Erfc;
 
    function Erfcx (X : Measured) return Result is
+      Plain : constant Ex.R.Result := Ex.Erfcx (X.Value);
    begin
-      return Finish (F_Erfcx, "x", [X], Ex.Erfcx (X.Value));
+      return
+        Finish
+          (F_Erfcx,
+           "x",
+           [X],
+           Plain.Ok,
+           (if Plain.Ok then Plain.Value else 0.0),
+           (if Plain.Ok then Nothing else Plain.Failure));
    end Erfcx;
 
    function Dawson (X : Measured) return Result is
+      Plain : constant Ex.R.Result := Ex.Dawson (X.Value);
    begin
-      return Finish (F_Dawson, "x", [X], Ex.Dawson (X.Value));
+      return
+        Finish
+          (F_Dawson,
+           "x",
+           [X],
+           Plain.Ok,
+           (if Plain.Ok then Plain.Value else 0.0),
+           (if Plain.Ok then Nothing else Plain.Failure));
    end Dawson;
 
    function Gamma (X : Measured) return Result is
+      Plain : constant G.R.Result := G.Gamma (X.Value);
    begin
-      return Finish (F_Gamma, "x", [X], G.Gamma (X.Value));
+      return
+        Finish
+          (F_Gamma,
+           "x",
+           [X],
+           Plain.Ok,
+           (if Plain.Ok then Plain.Value else 0.0),
+           (if Plain.Ok then Nothing else Plain.Failure));
    end Gamma;
 
    function Ln_Gamma (X : Measured) return Result is
+      Plain : constant G.R.Result := G.Ln_Gamma (X.Value);
    begin
-      return Finish (F_Ln_Gamma, "x", [X], G.Ln_Gamma (X.Value));
+      return
+        Finish
+          (F_Ln_Gamma,
+           "x",
+           [X],
+           Plain.Ok,
+           (if Plain.Ok then Plain.Value else 0.0),
+           (if Plain.Ok then Nothing else Plain.Failure));
    end Ln_Gamma;
 
    function Gamma_P_Inv (A, P : Measured) return Result is
+      Plain : constant Gi.R.Result := Gi.Gamma_P_Inv (A.Value, P.Value);
    begin
       return
         Finish
-          (F_Gamma_P_Inv, "a,p", [A, P], Gi.Gamma_P_Inv (A.Value, P.Value));
+          (F_Gamma_P_Inv,
+           "a,p",
+           [A, P],
+           Plain.Ok,
+           (if Plain.Ok then Plain.Value else 0.0),
+           (if Plain.Ok then Nothing else Plain.Failure));
    end Gamma_P_Inv;
 
    function Gamma_Q_Inv (A, Q : Measured) return Result is
+      Plain : constant Gi.R.Result := Gi.Gamma_Q_Inv (A.Value, Q.Value);
    begin
       return
         Finish
-          (F_Gamma_Q_Inv, "a,q", [A, Q], Gi.Gamma_Q_Inv (A.Value, Q.Value));
+          (F_Gamma_Q_Inv,
+           "a,q",
+           [A, Q],
+           Plain.Ok,
+           (if Plain.Ok then Plain.Value else 0.0),
+           (if Plain.Ok then Nothing else Plain.Failure));
    end Gamma_Q_Inv;
 
    function Gamma_Ratio (A, B : Measured) return Result is
+      Plain : constant Gr.R.Result := Gr.Gamma_Ratio (A.Value, B.Value);
    begin
       return
         Finish
-          (F_Gamma_Ratio, "a,b", [A, B], Gr.Gamma_Ratio (A.Value, B.Value));
+          (F_Gamma_Ratio,
+           "a,b",
+           [A, B],
+           Plain.Ok,
+           (if Plain.Ok then Plain.Value else 0.0),
+           (if Plain.Ok then Nothing else Plain.Failure));
    end Gamma_Ratio;
 
    function Pochhammer (X, N : Measured) return Result is
+      Plain : constant Gr.R.Result := Gr.Pochhammer (X.Value, N.Value);
    begin
       return
-        Finish (F_Pochhammer, "x,n", [X, N], Gr.Pochhammer (X.Value, N.Value));
+        Finish
+          (F_Pochhammer,
+           "x,n",
+           [X, N],
+           Plain.Ok,
+           (if Plain.Ok then Plain.Value else 0.0),
+           (if Plain.Ok then Nothing else Plain.Failure));
    end Pochhammer;
 
    function Beta_Inc (A, B, X : Measured) return Result is
+      Plain : constant Ib.R.Result := Ib.Beta_Inc (A.Value, B.Value, X.Value);
    begin
       return
         Finish
           (F_Beta_Inc,
            "a,b,x",
            [A, B, X],
-           Ib.Beta_Inc (A.Value, B.Value, X.Value));
+           Plain.Ok,
+           (if Plain.Ok then Plain.Value else 0.0),
+           (if Plain.Ok then Nothing else Plain.Failure));
    end Beta_Inc;
 
    function Gamma_P (A, X : Measured) return Result is
+      Plain : constant Ig.R.Result := Ig.Gamma_P (A.Value, X.Value);
    begin
-      return Finish (F_Gamma_P, "a,x", [A, X], Ig.Gamma_P (A.Value, X.Value));
+      return
+        Finish
+          (F_Gamma_P,
+           "a,x",
+           [A, X],
+           Plain.Ok,
+           (if Plain.Ok then Plain.Value else 0.0),
+           (if Plain.Ok then Nothing else Plain.Failure));
    end Gamma_P;
 
    function Gamma_Q (A, X : Measured) return Result is
+      Plain : constant Ig.R.Result := Ig.Gamma_Q (A.Value, X.Value);
    begin
-      return Finish (F_Gamma_Q, "a,x", [A, X], Ig.Gamma_Q (A.Value, X.Value));
+      return
+        Finish
+          (F_Gamma_Q,
+           "a,x",
+           [A, X],
+           Plain.Ok,
+           (if Plain.Ok then Plain.Value else 0.0),
+           (if Plain.Ok then Nothing else Plain.Failure));
    end Gamma_Q;
 
    function Digamma (X : Measured) return Result is
+      Plain : constant Pg.R.Result := Pg.Digamma (X.Value);
    begin
-      return Finish (F_Digamma, "x", [X], Pg.Digamma (X.Value));
+      return
+        Finish
+          (F_Digamma,
+           "x",
+           [X],
+           Plain.Ok,
+           (if Plain.Ok then Plain.Value else 0.0),
+           (if Plain.Ok then Nothing else Plain.Failure));
    end Digamma;
 
    function Trigamma (X : Measured) return Result is
+      Plain : constant Pg.R.Result := Pg.Trigamma (X.Value);
    begin
-      return Finish (F_Trigamma, "x", [X], Pg.Trigamma (X.Value));
+      return
+        Finish
+          (F_Trigamma,
+           "x",
+           [X],
+           Plain.Ok,
+           (if Plain.Ok then Plain.Value else 0.0),
+           (if Plain.Ok then Nothing else Plain.Failure));
    end Trigamma;
 
 end Ricemath_Special.Uncertain;

@@ -6,16 +6,6 @@
 --  standard deviation and the gradient come from the C functions with the
 --  ending _propagate, linked from the library ricemath_special_capi.
 
-with Ricemath_Special.Gamma;
-with Ricemath_Special.Beta;
-with Ricemath_Special.Erfcx;
-with Ricemath_Special.Incomplete_Beta;
-with Ricemath_Special.Incomplete_Gamma;
-with Ricemath_Special.Beta_Inc_Inv;
-with Ricemath_Special.Gamma_Inv;
-with Ricemath_Special.Gamma_Ratio;
-with Ricemath_Special.Polygamma;
-
 generic
    type Real is digits <>;
 package Ricemath_Special.Uncertain with
@@ -82,57 +72,57 @@ is
    --  "std_dev".
 
    function Beta (A, B : Measured) return Result;
-   --  Measured form of the plain Beta: one Measured for each input, in the plain order.
+   --  Measured form of the plain Beta: one Measured for each input.
 
    function Ln_Beta (A, B : Measured) return Result;
-   --  Measured form of the plain Ln_Beta: one Measured for each input, in the plain order.
+   --  Measured form of the plain Ln_Beta: one Measured for each input.
 
    function Beta_Inc_Inv (A, B, P : Measured) return Result;
-   --  Measured form of the plain Beta_Inc_Inv: one Measured for each input, in the plain order.
+   --  Measured form of the plain Beta_Inc_Inv: one Measured for each input.
 
    function Erf (X : Measured) return Result;
-   --  Measured form of the plain Erf: one Measured for each input, in the plain order.
+   --  Measured form of the plain Erf: one Measured for each input.
 
    function Erfc (X : Measured) return Result;
-   --  Measured form of the plain Erfc: one Measured for each input, in the plain order.
+   --  Measured form of the plain Erfc: one Measured for each input.
 
    function Erfcx (X : Measured) return Result;
-   --  Measured form of the plain Erfcx: one Measured for each input, in the plain order.
+   --  Measured form of the plain Erfcx: one Measured for each input.
 
    function Dawson (X : Measured) return Result;
-   --  Measured form of the plain Dawson: one Measured for each input, in the plain order.
+   --  Measured form of the plain Dawson: one Measured for each input.
 
    function Gamma (X : Measured) return Result;
-   --  Measured form of the plain Gamma: one Measured for each input, in the plain order.
+   --  Measured form of the plain Gamma: one Measured for each input.
 
    function Ln_Gamma (X : Measured) return Result;
-   --  Measured form of the plain Ln_Gamma: one Measured for each input, in the plain order.
+   --  Measured form of the plain Ln_Gamma: one Measured for each input.
 
    function Gamma_P_Inv (A, P : Measured) return Result;
-   --  Measured form of the plain Gamma_P_Inv: one Measured for each input, in the plain order.
+   --  Measured form of the plain Gamma_P_Inv: one Measured for each input.
 
    function Gamma_Q_Inv (A, Q : Measured) return Result;
-   --  Measured form of the plain Gamma_Q_Inv: one Measured for each input, in the plain order.
+   --  Measured form of the plain Gamma_Q_Inv: one Measured for each input.
 
    function Gamma_Ratio (A, B : Measured) return Result;
-   --  Measured form of the plain Gamma_Ratio: one Measured for each input, in the plain order.
+   --  Measured form of the plain Gamma_Ratio: one Measured for each input.
 
    function Pochhammer (X, N : Measured) return Result;
-   --  Measured form of the plain Pochhammer: one Measured for each input, in the plain order.
+   --  Measured form of the plain Pochhammer: one Measured for each input.
 
    function Beta_Inc (A, B, X : Measured) return Result;
-   --  Measured form of the plain Beta_Inc: one Measured for each input, in the plain order.
+   --  Measured form of the plain Beta_Inc: one Measured for each input.
 
    function Gamma_P (A, X : Measured) return Result;
-   --  Measured form of the plain Gamma_P: one Measured for each input, in the plain order.
+   --  Measured form of the plain Gamma_P: one Measured for each input.
 
    function Gamma_Q (A, X : Measured) return Result;
-   --  Measured form of the plain Gamma_Q: one Measured for each input, in the plain order.
+   --  Measured form of the plain Gamma_Q: one Measured for each input.
 
    function Digamma (X : Measured) return Result;
-   --  Measured form of the plain Digamma: one Measured for each input, in the plain order.
+   --  Measured form of the plain Digamma: one Measured for each input.
 
    function Trigamma (X : Measured) return Result;
-   --  Measured form of the plain Trigamma: one Measured for each input, in the plain order.
+   --  Measured form of the plain Trigamma: one Measured for each input.
 
 end Ricemath_Special.Uncertain;
