@@ -23,14 +23,19 @@ GROUPS = {
     "beta_inc_inv": "inverse incomplete beta",
 }
 ORDER_TYPES = {"_order": "uint32_t", "_int": "int32_t"}
-BESSEL = ["j0", "j1", "y0", "y1", "i0", "i1", "i0e", "i1e", "k0", "k1", "k0e", "k1e", "jn", "yn", "in", "ine", "kn", "kne"]
-AIRY = ["ai", "aip", "bi", "bip", "aie", "aipe", "bie", "bipe", "ai_zeros", "aip_zeros", "bi_zeros", "bip_zeros"]
+BESSEL = [
+    *("j0", "j1", "y0", "y1", "i0", "i1", "i0e", "i1e", "k0", "k1", "k0e", "k1e"),
+    *("jn", "yn", "in", "ine", "kn", "kne"),
+]
+AIRY = [
+    *("ai", "aip", "bi", "bip", "aie", "aipe", "bie", "bipe"),
+    *("ai_zeros", "aip_zeros", "bi_zeros", "bip_zeros"),
+]
 EXTRA_MODULES = (
     dict.fromkeys(["bessel_" + n for n in BESSEL] + ["spherical_bessel_j", "spherical_bessel_y"]
                   + ["bessel_" + n + "_fill" for n in ["j", "y", "i", "ie", "k", "ke"]], "bessel")
     | dict.fromkeys(["airy_" + n for n in AIRY] + ["airy", "airy_scaled"], "airy")
-    | 
-    dict.fromkeys(["erfi", "ln_erfc", "normal_cdf", "ln_normal_cdf"], "erfcx")
+    | dict.fromkeys(["erfi", "ln_erfc", "normal_cdf", "ln_normal_cdf"], "erfcx")
     | dict.fromkeys(["normal_quantile", "normal_quantile_upper", "ln_normal_quantile"], "erf_inv")
     | dict.fromkeys(["binomial", "ln_binomial", "ln_pochhammer"], "gamma_ratio")
     | dict.fromkeys(
@@ -118,7 +123,10 @@ def export(line: str, number: int) -> str:
 
 def functions(line: str, number: int) -> list[str]:
     """Map a supported f1, f2 or f3 invocation in source order."""
-    pattern = r'f([123]|_order|_int|_fill|_zeros|_quad)!\("(?:[^"\\]|\\.)*", (\w+, \w+, [\w:]+, \w+(?:, \w+)*)\);'
+    pattern = (
+        r'f([123]|_order|_int|_fill|_zeros|_quad)!\("(?:[^"\\]|\\.)*", '
+        r"(\w+, \w+, [\w:]+, \w+(?:, \w+)*)\);"
+    )
     match = re.fullmatch(pattern, line)
     if not match:
         fail(number, line)
@@ -127,7 +135,8 @@ def functions(line: str, number: int) -> list[str]:
     module = EXTRA_MODULES.get(short)
     expected_core = "ricemath_special::" + (module + "::" if module else "") + short
     counts = {"_order": 2, "_int": 2, "_fill": 1, "_zeros": 1, "_quad": 1}
-    if (len(args) != (counts[match[1]] if match[1] in counts else int(match[1])) or single != name + "_f32"
+    wanted = counts[match[1]] if match[1] in counts else int(match[1])
+    if (len(args) != wanted or single != name + "_f32"
             or core != expected_core
             or not all(re.fullmatch(r"[a-z][a-z0-9_]*", arg) for arg in args)
             or not name.startswith("rm_special_")):
@@ -145,7 +154,7 @@ def functions(line: str, number: int) -> list[str]:
                           + " *out, rm_special_error_detail *detail);")
             continue
         inputs = ", ".join(
-            (ORDER_TYPES.get(match[1], kind) if arg == 'n' else kind) + " " + arg
+            (ORDER_TYPES.get(match[1], kind) if arg == "n" else kind) + " " + arg
             for arg in args)
         result.append(f"int32_t {symbol}({inputs}, {kind} *out, rm_special_error_detail *detail);")
     return result
