@@ -100,6 +100,14 @@ test_that("Given an input near a limit, when called, then a near_limit warning n
   expect_identical(nominal(r), rm_erf_inv(0.999999999))
 })
 
+test_that("Given a count or an order with a measured input, when called, then the order stays plain", {
+  r <- rm_binomial_cdf(2, 5, meas(0.4, 0.01))
+  expect_identical(nominal(r), rm_binomial_cdf(2, 5, 0.4))
+  r <- rm_polygamma(1, meas(2.5, 0.1))
+  expect_identical(nominal(r), rm_polygamma(1, 2.5))
+  expect_s3_class(raised(rm_polygamma(meas(1, 0.1), 2.5)), "ricemath_invalid_input")
+})
+
 test_that("Given a batch of measurements, when called, then a type error is raised", {
   e <- raised(rm_erf(list(meas(0.5, 0.01), meas(0.6, 0.01))))
   expect_s3_class(e, "ricemath_type_error")
