@@ -54,7 +54,7 @@ fn table_has_enough_rows() {
 
 #[test]
 fn reference_table_agrees() {
-    let (mut worst, mut ok, mut refused, mut bad) = (0.0_f64, 0, 0, Vec::new());
+    let (mut worst, mut worst_abs, mut ok, mut refused, mut bad) = (0.0_f64, 0.0_f64, 0, 0, Vec::new());
     for (nu, x, o) in rows() {
         let b = bound(nu, x);
         let got = [bessel_j_nu(nu, x), bessel_y_nu(nu, x)];
@@ -65,7 +65,10 @@ fn reference_table_agrees() {
                 Ok(y) => {
                     ok += 1;
                     if near(*y, *o, b) {
-                        worst = worst.max(((y - o) / o).abs());
+                        if o.abs() >= 1e-3 {
+                            worst = worst.max(((y - o) / o).abs());
+                        }
+                        worst_abs = worst_abs.max((y - o).abs() / o.abs().max(1.0));
                     } else {
                         bad.push(format!("col {k} nu {nu} x {x}: {y:e} vs {o:e}"));
                     }
@@ -84,7 +87,7 @@ fn reference_table_agrees() {
             }
         }
     }
-    println!("ok {ok} refused {refused} worst relative error {worst:e}");
+    println!("ok {ok} refused {refused} worst relative {worst:e} worst absolute {worst_abs:e}");
     assert!(bad.is_empty(), "{} bad, first: {:?}", bad.len(), &bad[..bad.len().min(8)]);
     assert!(ok > 800, "{ok}");
 }
