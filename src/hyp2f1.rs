@@ -20,7 +20,7 @@
 //! Errors: `InvalidInput` when an argument is not finite, or when `c` is within `1e-9` of `0, -1,
 //! -2, ...`; `NoValue` with the reason "not supported" where the series cannot give the tolerance.
 
-use crate::error::{check_finite, value, Error};
+use crate::error::{Error, check_finite, value};
 use crate::float::Float;
 
 type Dd = (f64, f64);

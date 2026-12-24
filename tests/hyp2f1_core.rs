@@ -1,7 +1,7 @@
 //! Gauss hypergeometric function, stage 1 (direct series): oracle replay (mpmath), the polynomial
 //! case, special cases, spot values and errors. Scenarios: tests/features/hyp2f1_core.feature.
-use ricemath_special::hyp2f1::{hyp2f1, hyp2f1_regularized};
 use ricemath_special::Error;
+use ricemath_special::hyp2f1::{hyp2f1, hyp2f1_regularized};
 
 const DATA: &str = include_str!("data/hyp2f1/hyp2f1_core.tsv");
 const TOL: f64 = 1e-13;
@@ -59,11 +59,16 @@ fn replay(only_poly: Option<bool>) -> (usize, usize, f64, Vec<String>) {
                 let e = rel(v, r.value);
                 worst = worst.max(e);
                 if e > TOL {
-                    bad.push(format!("{} {:?}: {v:e} vs {:e} (rel {e:e})", r.name, r.args, r.value));
+                    bad.push(format!(
+                        "{} {:?}: {v:e} vs {:e} (rel {e:e})",
+                        r.name, r.args, r.value
+                    ));
                 }
                 agree += 1;
             }
-            Err(Error::NoValue { reason: "not supported" }) => refused += 1,
+            Err(Error::NoValue {
+                reason: "not supported",
+            }) => refused += 1,
             Err(e) => bad.push(format!("{} {:?}: {e:?}", r.name, r.args)),
         }
     }
@@ -73,7 +78,10 @@ fn replay(only_poly: Option<bool>) -> (usize, usize, f64, Vec<String>) {
 #[test]
 fn reference_data_covers_the_region() {
     let rows = rows();
-    let region: Vec<&Row> = rows.iter().filter(|r| !r.poly && r.name == "hyp2f1").collect();
+    let region: Vec<&Row> = rows
+        .iter()
+        .filter(|r| !r.poly && r.name == "hyp2f1")
+        .collect();
     assert!(region.len() >= 3000, "{} points", region.len());
     let reg = |f: &dyn Fn(&[f64; 4]) -> f64, lo: f64, hi: f64| {
         region.iter().any(|r| f(&r.args) < lo) && region.iter().any(|r| f(&r.args) > hi)
@@ -92,15 +100,24 @@ fn reference_data_covers_the_region() {
 #[test]
 fn series_results_agree_or_are_refused() {
     let (agree, refused, worst, bad) = replay(Some(false));
-    println!("region rows: {agree} within tolerance, {refused} not supported, worst relative error {worst:e}");
-    assert!(bad.is_empty(), "{} bad, first: {:?}", bad.len(), &bad[..bad.len().min(5)]);
+    println!(
+        "region rows: {agree} within tolerance, {refused} not supported, worst relative error {worst:e}"
+    );
+    assert!(
+        bad.is_empty(),
+        "{} bad, first: {:?}",
+        bad.len(),
+        &bad[..bad.len().min(5)]
+    );
     assert!(agree >= 3000, "only {agree} rows agree ({refused} refused)");
 }
 
 #[test]
 fn polynomial_case_for_every_x() {
     let (agree, refused, worst, bad) = replay(Some(true));
-    println!("poly rows: {agree} within tolerance, {refused} not supported, worst relative error {worst:e}");
+    println!(
+        "poly rows: {agree} within tolerance, {refused} not supported, worst relative error {worst:e}"
+    );
     assert!(bad.is_empty(), "{:?}", &bad[..bad.len().min(5)]);
     assert!(agree > refused, "{agree} agree, {refused} refused");
     // Outside -1 <= x <= 0.9 the finite sum still works.
@@ -120,11 +137,26 @@ fn special_cases_and_spot_values() {
     let t = 0.6_f64;
     assert!(rel(hyp2f1(0.5, 0.5, 1.5, t * t).unwrap(), t.asin() / t) < TOL);
     assert!(rel(hyp2f1(1.0, 1.0, 2.0, 0.5).unwrap(), 1.386_294_361_119_890_6) < TOL);
-    assert!(rel(hyp2f1(0.5, 0.5, 1.5, 0.25).unwrap(), 1.047_197_551_196_597_7) < TOL);
+    assert!(
+        rel(
+            hyp2f1(0.5, 0.5, 1.5, 0.25).unwrap(),
+            1.047_197_551_196_597_7
+        ) < TOL
+    );
     // Gamma(2) = 1 and Gamma(3/2) = sqrt(pi)/2
-    assert!(rel(hyp2f1_regularized(1.0, 1.0, 2.0, 0.5).unwrap(), 1.386_294_361_119_890_6) < TOL);
+    assert!(
+        rel(
+            hyp2f1_regularized(1.0, 1.0, 2.0, 0.5).unwrap(),
+            1.386_294_361_119_890_6
+        ) < TOL
+    );
     let g = core::f64::consts::PI.sqrt() / 2.0;
-    assert!(rel(hyp2f1_regularized(0.5, 0.5, 1.5, 0.25).unwrap(), 1.047_197_551_196_597_7 / g) < TOL);
+    assert!(
+        rel(
+            hyp2f1_regularized(0.5, 0.5, 1.5, 0.25).unwrap(),
+            1.047_197_551_196_597_7 / g
+        ) < TOL
+    );
 }
 
 #[test]
@@ -147,11 +179,15 @@ fn invalid_arguments_give_an_error() {
         // A valid argument set outside the series region is "not supported", not a number.
         assert_eq!(
             f(1.0, 1.0, 2.0, 1.5),
-            Err(Error::NoValue { reason: "not supported" })
+            Err(Error::NoValue {
+                reason: "not supported"
+            })
         );
         assert_eq!(
             f(1.0, 1.0, 2.0, -1.0),
-            Err(Error::NoValue { reason: "not supported" })
+            Err(Error::NoValue {
+                reason: "not supported"
+            })
         );
     }
 }
