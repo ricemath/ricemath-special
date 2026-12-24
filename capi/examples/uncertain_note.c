@@ -45,7 +45,7 @@ int main(void)
         failures++;
     }
     (void)report("gamma_u(4.5 +- 0.1)", 0, &m);
-    if (memcmp(&plain, &m.value, sizeof plain) != 0) {
+    if (!(plain <= m.value && plain >= m.value)) {
         failures++;
     }
 
@@ -72,7 +72,8 @@ int main(void)
         rm_measured bad = {4.5, -1.0};
         rm_measured_out keep = m;
         if (rm_special_gamma_u(bad, &keep, NULL) != 1 + 256 * 1 ||
-            memcmp(&keep, &m, sizeof keep) != 0) {
+            !(keep.value <= m.value && keep.value >= m.value) ||
+            !(keep.std_dev <= m.std_dev && keep.std_dev >= m.std_dev) || keep.note != m.note) {
             failures++;
         }
         (void)report("gamma_u(4.5 +- -1)", 1 + 256 * 1, &keep);
