@@ -452,6 +452,26 @@ Each of these also has an `_f32` form. A function fails with an error when an in
 
 - **0.1.0:** first version of the R package. It has all functions of the C library, in double and in single precision.
 
+## Uncertain inputs
+
+An uncertain number is an S3 object for which your session defines `nominal(x)` and `std_dev(x)` and the arithmetic operators. A function accepts it in place of a number, next to plain numbers. The result is built with your operators: `value + g * (x - nominal(x))`, where `value` is the plain result and `g` is the gradient from the C library.
+
+```r
+# Plain call, as before.
+rm_erf(0.5)
+
+# The same function with an uncertain number `x` (nominal 0.5, std_dev 0.01), next to the plain call.
+rm_erf(0.5)
+rm_erf(x)
+```
+
+- A plain call does not change: its signature, errors and result bits stay the same.
+- If your session defines `covariance(x, y)`, the correlation of two inputs goes to the C library.
+- A count or an order (`k`, `n` of `rm_binomial_cdf`, `n` of `rm_polygamma` and `rm_expint_en`) must be a plain number.
+- An input near a limit gives a warning of class `ricemath_near_limit`; `w$field` names the input.
+- A negative `std_dev` or a point where C has no value raises a `ricemath_error` that names `std_dev` or the input.
+- A list of uncertain numbers (a batch) raises `ricemath_type_error`. So does a function with no uncertain form, such as `rm_gamma_sign`.
+
 ## Source and help
 
 The source is in the [r folder](https://github.com/ricemath/ricemath-special/tree/main/r).

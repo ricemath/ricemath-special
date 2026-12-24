@@ -7,6 +7,7 @@
 #include <Rinternals.h>
 #include <R_ext/Rdynload.h>
 #include "ricemath_special.h"
+#include "ricemath_special_uncertain.h"
 
 typedef void (*any_fn)(void);
 typedef rm_special_error_detail detail_t;
@@ -187,6 +188,167 @@ static int32_t invoke_f32(const struct entry *e, const double *a, double *vals, 
     return code;
 }
 
+
+/* One propagate export of each form. All take the same arguments. */
+typedef int32_t (*prop64_fn)(const rm_measured *, const double *, rm_measured_out *, double *, detail_t *);
+typedef int32_t (*prop32_fn)(const rm_measured_f32 *, const float *, rm_measured_out_f32 *, float *,
+                             detail_t *);
+/* Leading plain arguments before the measured inputs: none, one uint32_t order, or two reals. */
+enum lead { L0, LU1, LD2 };
+struct pentry { const char *name; enum lead lead; any_fn f64; any_fn f32; };
+
+#define P(n, l) { #n, l, (any_fn)rm_special_##n##_propagate, (any_fn)rm_special_##n##_propagate_f32 }
+static const struct pentry PTABLE[] = {
+    P(gamma, L0),
+    P(ln_gamma, L0),
+    P(digamma, L0),
+    P(trigamma, L0),
+    P(erf, L0),
+    P(erfc, L0),
+    P(erfcx, L0),
+    P(dawson, L0),
+    P(erf_inv, L0),
+    P(erfc_inv, L0),
+    P(beta, L0),
+    P(ln_beta, L0),
+    P(gamma_ratio, L0),
+    P(pochhammer, L0),
+    P(gamma_p, L0),
+    P(gamma_q, L0),
+    P(gamma_p_inv, L0),
+    P(gamma_q_inv, L0),
+    P(beta_inc, L0),
+    P(beta_inc_inv, L0),
+    P(erfi, L0),
+    P(ln_erfc, L0),
+    P(normal_cdf, L0),
+    P(ln_normal_cdf, L0),
+    P(normal_quantile, L0),
+    P(normal_quantile_upper, L0),
+    P(ln_normal_quantile, L0),
+    P(binomial, L0),
+    P(ln_binomial, L0),
+    P(ln_pochhammer, L0),
+    P(beta_inc_c, L0),
+    P(student_t_cdf, L0),
+    P(f_cdf, L0),
+    P(f_sf, L0),
+    P(expint_e1, L0),
+    P(hurwitz_zeta, L0),
+    P(zeta, L0),
+    P(zetac, L0),
+    P(dilog, L0),
+    P(dirichlet_eta, L0),
+    P(struve_h0, L0),
+    P(struve_h1, L0),
+    P(struve_l0, L0),
+    P(struve_l1, L0),
+    P(binomial_cdf, LD2),
+    P(expint_en, LU1),
+    P(polygamma, LU1),
+};
+
+/* R/functions.R checks the values: nominal and sd are real vectors of one length, corr is NULL or
+ * a real vector of that length squared (row major). */
+static SEXP rmr_propagate(SEXP name, SEXP single, SEXP nominal, SEXP sd, SEXP corr)
+{
+    const char *wanted = CHAR(STRING_ELT(name, 0));
+    const struct pentry *e = NULL;
+    for (size_t i = 0; i < sizeof PTABLE / sizeof PTABLE[0]; i++) {
+        if (strcmp(PTABLE[i].name, wanted) == 0) {
+            e = &PTABLE[i];
+        }
+    }
+    if (e == NULL) {
+        Rf_error("unknown function");
+    }
+    int n = Rf_length(nominal);
+    int lead = e->lead == L0 ? 0 : e->lead == LU1 ? 1 : 2;
+    int tail = n - lead;
+    int has_corr = corr != R_NilValue;
+    if (TYPEOF(nominal) != REALSXP || TYPEOF(sd) != REALSXP || Rf_length(sd) != n || tail < 1 || tail > 3 ||
+        (has_corr && (TYPEOF(corr) != REALSXP || Rf_length(corr) != tail * tail))) {
+        Rf_error("wrong arguments");
+    }
+    detail_t d;
+    memset(&d, 0, sizeof d);
+    double value = 0, std_dev = 0, grad[3] = { 0, 0, 0 };
+    int32_t note = 0, code;
+    const double *v = REAL(nominal);
+    if (Rf_asLogical(single)) {
+        rm_measured_f32 in[3];
+        float c[9], g[3] = { 0, 0, 0 };
+        rm_measured_out_f32 out = { 0, 0, 0 };
+        for (int i = 0; i < tail; i++) {
+            in[i].value = (float)v[lead + i];
+            in[i].std_dev = (float)REAL(sd)[lead + i];
+        }
+        for (int i = 0; has_corr && i < tail * tail; i++) {
+            c[i] = (float)REAL(corr)[i];
+        }
+        const float *cp = has_corr ? c : NULL;
+        if (e->lead == L0) {
+            code = ((prop32_fn)e->f32)(in, cp, &out, g, &d);
+        } else if (e->lead == LU1) {
+            code = ((int32_t (*)(uint32_t, const rm_measured_f32 *, const float *, rm_measured_out_f32 *,
+                                 float *, detail_t *))e->f32)((uint32_t)v[0], in, cp, &out, g, &d);
+        } else {
+            code = ((int32_t (*)(float, float, const rm_measured_f32 *, const float *,
+                                 rm_measured_out_f32 *, float *, detail_t *))e->f32)((float)v[0], (float)v[1],
+                                                                                    in, cp, &out, g, &d);
+        }
+        value = out.value;
+        std_dev = out.std_dev;
+        note = out.note;
+        for (int i = 0; i < tail; i++) {
+            grad[i] = g[i];
+        }
+    } else {
+        rm_measured in[3];
+        double c[9];
+        rm_measured_out out = { 0, 0, 0 };
+        for (int i = 0; i < tail; i++) {
+            in[i].value = v[lead + i];
+            in[i].std_dev = REAL(sd)[lead + i];
+        }
+        for (int i = 0; has_corr && i < tail * tail; i++) {
+            c[i] = REAL(corr)[i];
+        }
+        const double *cp = has_corr ? c : NULL;
+        if (e->lead == L0) {
+            code = ((prop64_fn)e->f64)(in, cp, &out, grad, &d);
+        } else if (e->lead == LU1) {
+            code = ((int32_t (*)(uint32_t, const rm_measured *, const double *, rm_measured_out *,
+                                 double *, detail_t *))e->f64)((uint32_t)v[0], in, cp, &out, grad, &d);
+        } else {
+            code = ((int32_t (*)(double, double, const rm_measured *, const double *, rm_measured_out *,
+                                 double *, detail_t *))e->f64)(v[0], v[1], in, cp, &out, grad, &d);
+        }
+        value = out.value;
+        std_dev = out.std_dev;
+        note = out.note;
+    }
+    d.field[sizeof d.field - 1] = '\0';
+    d.reason[sizeof d.reason - 1] = '\0';
+
+    const char *names[] = { "code", "value", "std_dev", "note", "gradient", "kind", "field", "reason", "" };
+    SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+    SET_VECTOR_ELT(result, 0, Rf_ScalarInteger(code));
+    SET_VECTOR_ELT(result, 1, Rf_ScalarReal(value));
+    SET_VECTOR_ELT(result, 2, Rf_ScalarReal(std_dev));
+    SET_VECTOR_ELT(result, 3, Rf_ScalarInteger(note));
+    SEXP gradient = PROTECT(Rf_allocVector(REALSXP, tail));
+    for (int i = 0; i < tail; i++) {
+        REAL(gradient)[i] = grad[i];
+    }
+    SET_VECTOR_ELT(result, 4, gradient);
+    SET_VECTOR_ELT(result, 5, Rf_mkString(rm_special_error_kind_name(code)));
+    SET_VECTOR_ELT(result, 6, Rf_mkString(d.field));
+    SET_VECTOR_ELT(result, 7, Rf_mkString(d.reason));
+    UNPROTECT(2);
+    return result;
+}
+
 /* R/functions.R checks the values: args is a real vector. */
 static SEXP rmr_call(SEXP name, SEXP single, SEXP args)
 {
@@ -245,6 +407,7 @@ static SEXP rmr_version(void)
 
 static const R_CallMethodDef CALLS[] = {
     { "rmr_call", (DL_FUNC)&rmr_call, 3 },
+    { "rmr_propagate", (DL_FUNC)&rmr_propagate, 5 },
     { "rmr_version", (DL_FUNC)&rmr_version, 0 },
     { NULL, NULL, 0 }
 };
