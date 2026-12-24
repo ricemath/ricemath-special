@@ -11,6 +11,14 @@ project Ricemath_Special_Tests is
    for Main use ("test_runner.adb");
    for Create_Missing_Dirs use "True";
 
+   Capi_Lib := external
+     ("RICEMATH_CAPI_LIB", Obj_Root & "/../release/libricemath_special_capi.a");
+   --  The C library of the crate, built by the gate before the Ada steps.
+
+   package Linker is
+      for Default_Switches ("Ada") use (Capi_Lib, "-ldl", "-lpthread", "-lm");
+   end Linker;
+
    package Compiler is
       for Default_Switches ("Ada") use
         ("-gnat2022", "-gnatwa", "-gnatwe", "-gnata", "-gnatVa", "-gnatVF",
