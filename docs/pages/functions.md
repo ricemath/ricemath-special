@@ -1192,6 +1192,243 @@ These functions solve `y'' = x y`. They describe a wave near a turning point: li
 
 **How it fits:** Part of the Airy family; [airy](#airy) gives the function values.
 
+## Lambert W and Wright omega functions
+
+The Lambert W function `W(x)` is the inverse of `w exp(w)`: it solves `w exp(w) = x`. It appears where an unknown is both in an exponent and outside it (delay equations, the time of a decay with a drag term, the jump of a diode). A real `x` has two solutions between `-1/e` and 0: branch 0 (`W >= -1`) and branch -1 (`W <= -1`). The Wright omega function `omega(x) = W0(exp(x))` is the same function with an argument that can be very large. The point `x = -1/e` is the branch point where both branches meet and the slope is infinite; the `_branch` functions take the distance `p = x + 1/e` as the argument, which keeps all digits close to that point.
+
+### lambert_w0
+
+**In plain words:** Gives the Lambert W function of branch 0: the solution `w >= -1` of `w exp(w) = x`.
+
+**Inputs:**
+- `x`: a real number, no unit, finite, at least `-1/e` (about -0.3679)
+
+**Result:** The value `W0(x)`, no unit. `W0(0) = 0` and `W0(e) = 1`.
+
+**It fails when:** `x` is not finite, or `x < -1/e` (invalid input).
+
+**Method:** Halley's method on `w exp(w) = x`, or on `w + ln w = ln x` for `x > 3`; near `x = -1/e` a series in `u = 1 + W`.
+
+**More detail:** The relative error is below 3 eps in the tests. For example `lambert_w0(1.0_f64)` is 0.5671432904097838.
+
+**How it fits:** Part of the Lambert W family; [lambert_w0_branch](#lambert_w0_branch) takes the distance from `-1/e`, [lambert_w0_prime](#lambert_w0_prime) gives the slope.
+
+
+### lambert_wm1
+
+**In plain words:** Gives the Lambert W function of branch -1: the solution `w <= -1` of `w exp(w) = x`.
+
+**Inputs:**
+- `x`: a real number, no unit, finite, from `-1/e` up to but not including 0
+
+**Result:** The value `W-1(x)`, no unit. It falls from -1 at `x = -1/e` to minus infinity at `x = 0`.
+
+**It fails when:** `x` is not finite, below `-1/e` or above 0 (invalid input). `x` is 0 (no value).
+
+**Method:** Halley's method on `w + ln(-w) = ln(-x)`; near `x = -1/e` a series in `u = 1 + W`.
+
+**More detail:** For example `lambert_wm1(-0.25_f64)` is -2.15329236411035.
+
+**How it fits:** Part of the Lambert W family; [lambert_w0](#lambert_w0) is branch 0.
+
+
+### wright_omega
+
+**In plain words:** Gives the Wright omega function `omega(x) = W0(exp(x))`, with no overflow of `exp(x)`.
+
+**Inputs:**
+- `x`: a real number, no unit, finite
+
+**Result:** The positive value `omega(x)`. It solves `omega + ln omega = x`. It is 0 for `x` below about -745.
+
+**It fails when:** `x` is not finite (invalid input).
+
+**Method:** Halley's method on `w + ln w = x` for `x > 1`; else Newton's method on `w = exp(x - w)` with a double-double `x - w`.
+
+**More detail:** For example `wright_omega(1000.0_f64)` is 993.0991694723891 and `wright_omega(1.0_f64)` is 1.
+
+**How it fits:** Part of the Lambert W family; `wright_omega(ln x)` equals [lambert_w0](#lambert_w0)`(x)`.
+
+
+### lambert_w0_prime
+
+**In plain words:** Gives the slope `W0'(x) = 1 / (exp(W) (1 + W))` of branch 0.
+
+**Inputs:**
+- `x`: a real number, no unit, finite, at least `-1/e`
+
+**Result:** The slope, no unit. It is 1 at `x = 0`.
+
+**It fails when:** `x` is not finite or below `-1/e` (invalid input). `x` is `-1/e` (no value: the slope is infinite).
+
+**Method:** The same solver as [lambert_w0](#lambert_w0); near `-1/e` the slope is formed from `u = 1 + W`, not from the rounded `W`.
+
+**More detail:** For example `lambert_w0_prime(2.0_f64)` is 0.23010983749291725.
+
+**How it fits:** Part of the Lambert W family.
+
+
+### lambert_wm1_prime
+
+**In plain words:** Gives the slope `W-1'(x) = 1 / (exp(W) (1 + W))` of branch -1.
+
+**Inputs:**
+- `x`: a real number, no unit, finite, from `-1/e` up to but not including 0
+
+**Result:** The slope, no unit. It is negative.
+
+**It fails when:** `x` is not finite, below `-1/e` or above 0 (invalid input). `x` is `-1/e` or 0, or the slope is larger than the biggest number of the type (no value).
+
+**Method:** The same solver as [lambert_wm1](#lambert_wm1).
+
+**More detail:** For example `lambert_wm1_prime(-0.25_f64)` is -7.46833129610253.
+
+**How it fits:** Part of the Lambert W family.
+
+
+### wright_omega_prime
+
+**In plain words:** Gives the slope `omega'(x) = omega / (1 + omega)` of the Wright omega function.
+
+**Inputs:**
+- `x`: a real number, no unit, finite
+
+**Result:** The slope, between 0 and 1.
+
+**It fails when:** `x` is not finite (invalid input).
+
+**Method:** Computed from [wright_omega](#wright_omega).
+
+**More detail:** For example `wright_omega_prime(1.0_f64)` is 0.5.
+
+**How it fits:** Part of the Lambert W family.
+
+
+### lambert_w0_branch
+
+**In plain words:** Gives `W0(p - 1/e)` for the distance `p` from the branch point `-1/e`: all digits are kept for very small `p`.
+
+**Inputs:**
+- `p`: a real number, no unit, finite, at least 0. It is `x + 1/e`
+
+**Result:** The value `W0(p - 1/e)`. At `p = 0` it is -1.
+
+**It fails when:** `p` is not finite or negative (invalid input, named `p`).
+
+**Method:** A series in `u = 1 + W` for `p < 0.3`, else [lambert_w0](#lambert_w0).
+
+**More detail:** For `p = 1e-10`, `lambert_w0_branch(1e-10_f64)` is -0.9999766837414009. A float `x` near `-1/e` cannot say `p` this exactly.
+
+**How it fits:** Part of the Lambert W family; [lambert_w0](#lambert_w0) takes `x`.
+
+
+### lambert_wm1_branch
+
+**In plain words:** Gives `W-1(p - 1/e)` for the distance `p` from the branch point `-1/e`.
+
+**Inputs:**
+- `p`: a real number, no unit, finite, from 0 up to `1/e` (that is `x <= 0`)
+
+**Result:** The value `W-1(p - 1/e)`. At `p = 0` it is -1.
+
+**It fails when:** `p` is not finite, negative or above `1/e` (invalid input, named `p`). `p = 1/e` is the pole at `x = 0` (no value).
+
+**Method:** A series in `u = 1 + W` for `p < 0.1`, else [lambert_wm1](#lambert_wm1).
+
+**More detail:** For example `lambert_wm1_branch(1e-10_f64)` is -1.0000233166210366.
+
+**How it fits:** Part of the Lambert W family; [lambert_wm1](#lambert_wm1) takes `x`.
+
+
+### lambert_w0_prime_branch
+
+**In plain words:** Gives the slope of branch 0 at `x = p - 1/e`.
+
+**Inputs:**
+- `p`: a real number, no unit, finite, at least 0
+
+**Result:** The slope, no unit.
+
+**It fails when:** `p` is not finite or negative (invalid input). `p` is 0 (no value: the slope is infinite).
+
+**Method:** From `u = 1 + W`: `1 / (exp(W) u)`.
+
+**More detail:** For example `lambert_w0_prime_branch(1e-10_f64)` is 116580.38692101957.
+
+**How it fits:** Part of the Lambert W family.
+
+
+### lambert_wm1_prime_branch
+
+**In plain words:** Gives the slope of branch -1 at `x = p - 1/e`.
+
+**Inputs:**
+- `p`: a real number, no unit, finite, from 0 up to `1/e`
+
+**Result:** The slope, no unit. It is negative.
+
+**It fails when:** `p` is not finite, negative or above `1/e` (invalid input). `p` is 0 or `1/e`, or the slope overflows (no value).
+
+**Method:** From `u = 1 + W`: `1 / (exp(W) u)`.
+
+**More detail:** For example `lambert_wm1_prime_branch(1e-10_f64)` is -116584.01129679178.
+
+**How it fits:** Part of the Lambert W family.
+
+
+### lambert_w0_u
+
+**In plain words:** Gives `W0(x)` for a measured `x` (a value and a standard deviation) with the standard deviation of the result.
+
+**Inputs:**
+- `x`: a measured real number (value and standard deviation), the value at least `-1/e`
+
+**Result:** The same value as [lambert_w0](#lambert_w0) and the standard deviation `|W0'(x)| * std_dev`.
+
+**It fails when:** The plain errors of `lambert_w0`. The slope is infinite at `-1/e` (unavailable).
+
+**Method:** First-order propagation with the exact slope.
+
+**More detail:** For example the value 1.0 with standard deviation 0.01 gives a standard deviation of 0.00361896...
+
+**How it fits:** Part of the Lambert W family; the first-order rule is the one of the other `_u` functions.
+
+
+### lambert_wm1_u
+
+**In plain words:** Gives `W-1(x)` for a measured `x` with the standard deviation of the result.
+
+**Inputs:**
+- `x`: a measured real number, the value in `[-1/e, 0)`
+
+**Result:** The same value as [lambert_wm1](#lambert_wm1) and the standard deviation `|W-1'(x)| * std_dev`.
+
+**It fails when:** The plain errors of `lambert_wm1`. The slope is infinite at `-1/e` (unavailable).
+
+**Method:** First-order propagation with the exact slope.
+
+**More detail:** For example the value -0.25 with standard deviation 0.001 gives a standard deviation of about 0.00747.
+
+**How it fits:** Part of the Lambert W family.
+
+
+### wright_omega_u
+
+**In plain words:** Gives `omega(x)` for a measured `x` with the standard deviation of the result.
+
+**Inputs:**
+- `x`: a measured real number, finite
+
+**Result:** The same value as [wright_omega](#wright_omega) and the standard deviation `omega / (1 + omega) * std_dev`.
+
+**It fails when:** The plain errors of `wright_omega`.
+
+**Method:** First-order propagation with the exact slope.
+
+**More detail:** For example the value 1.0 with standard deviation 0.01 gives a standard deviation of 0.005.
+
+**How it fits:** Part of the Lambert W family.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
