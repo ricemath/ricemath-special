@@ -58,3 +58,16 @@ assert.equal(e.gradient[0], 0);
 assert.equal(bits(e.value), bits(f.polygamma(1, 2)));
 assert.equal(bits(m.f32.erf(rec(0.5, 0.1)).value), bits(m.f32.erf(0.5)));
 console.log('measured: ok');
+
+// Documentation: the plain call comes first; the measured section follows with its notices.
+for (const file of ['../js/README.md', '../../docs/wasm.md']) {
+  const doc = await readFile(new URL(file, import.meta.url), 'utf8');
+  const at = doc.indexOf('## Measured inputs');
+  assert.ok(at > 0, `${file} has the section`);
+  assert.ok(!doc.slice(0, at).includes('stdDev'), `${file}: no uncertainty terms before the section`);
+  const body = doc.slice(at);
+  for (const need of ['does not change', 'independent of the others', 'gradient', 'special.f64.beta(2, 3)']) {
+    assert.ok(body.includes(need), `${file} mentions ${need}`);
+  }
+}
+console.log('measured docs: ok');
