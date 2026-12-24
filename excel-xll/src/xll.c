@@ -126,7 +126,18 @@ int WINAPI xlAutoOpen(void) {
 #undef UDF
     };
     for (unsigned i = 0; i < sizeof(rows) / sizeof(rows[0]) && ok != 0; ++i) {
-        ok = register_udf(&module, rows[i].procedure, rows[i].name, rows[i].type, rows[i].names, rows[i].help);
+        ok = register_udf(&module, rows[i].procedure, rows[i].name, rows[i].type, rows[i].names, rows[i].help,
+                          (unsigned)strlen(rows[i].type) - 2U);
+    }
+    static const struct { const char *procedure, *name, *type, *names, *help; unsigned inputs; } measured_rows[] = {
+#define UDFU(name, id, shape, help) \
+    {"xll_" #name "_u", "SPECIAL." #id "_U", TYPE_##shape##_u, NAMES_##shape##_u, help U_HELP_TAIL, INPUTS_##shape##_u},
+#include "udf_list_u.h"
+#undef UDFU
+    };
+    for (unsigned i = 0; i < sizeof(measured_rows) / sizeof(measured_rows[0]) && ok != 0; ++i) {
+        ok = register_udf(&module, measured_rows[i].procedure, measured_rows[i].name, measured_rows[i].type,
+                          measured_rows[i].names, measured_rows[i].help, measured_rows[i].inputs);
     }
     XLOPER12 *argument = &module;
     if (excel12v(xlFree, 1, &argument, NULL) != xlretSuccess) { ok = 0; }
