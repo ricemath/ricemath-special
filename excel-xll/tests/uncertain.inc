@@ -49,7 +49,7 @@ static unsigned find_measured(const char *name) {
 static unsigned split_numbers(char *text, const char *separator, double *values, unsigned limit) {
     unsigned count = 0;
     char *context = NULL;
-    for (char *part = strtok_s(text, separator, &context); part != NULL && count < limit;
+    for (const char *part = strtok_s(text, separator, &context); part != NULL && count < limit;
          part = strtok_s(NULL, separator, &context)) {
         values[count] = strcmp(part, "-") == 0 ? (double)NAN : strtod(part, NULL);
         ++count;
@@ -68,7 +68,8 @@ static int split_fields(char *line, char **name, char **inputs, char **value, ch
         *tab = '\0';
         cursor = tab + 1;
     }
-    cursor[strcspn(cursor, "\r\n")] = '\0';
+    char *end = strpbrk(cursor, "\r\n");
+    if (end != NULL) { *end = '\0'; }
     return 1;
 }
 /* The std_dev that the reference slopes give for a deviation of 0.01 on each measured input. */

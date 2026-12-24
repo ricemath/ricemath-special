@@ -2,6 +2,7 @@
  * The note cell is empty, or holds the near_limit warning as text. An unavailable output has #N/A in
  * the first two cells and the reason in the note cell. A refused call has the error that the plain
  * functions use for bad input in the first two cells and the reason in the note cell. */
+#include <stdio.h>
 #include "ricemath_special_uncertain.h"
 #include "udf_list_shapes_u.h"
 
@@ -58,13 +59,13 @@ static XLOPER12 *finish_u(int32_t code, const rm_measured_out *out, const rm_spe
         int32_t kind = rm_special_error_kind(code);
         int32_t error = kind == RM_SPECIAL_INVALID_INPUT || kind == RM_SPECIAL_NO_VALUE ? xlerrNum : xlerrValue;
         if (kind == RM_SPECIAL_UNAVAILABLE) { error = xlerrNA; }
-        char text[NOTE_CAPACITY] = "";
+        char reason_text[NOTE_CAPACITY] = "";
         if (detail->field[0] != '\0') {
-            (void)snprintf(text, sizeof(text), "%.31s: %.127s", detail->field, detail->reason);
+            (void)snprintf(reason_text, sizeof(reason_text), "%.31s: %.127s", detail->field, detail->reason);
         } else {
-            (void)snprintf(text, sizeof(text), "%.127s", detail->reason);
+            (void)snprintf(reason_text, sizeof(reason_text), "%.127s", detail->reason);
         }
-        return error_row(error, text, "");
+        return error_row(error, reason_text, "");
     }
     const int32_t note_kind = out->note & 255;
     if (note_kind == RM_SPECIAL_NOTE_UNAVAILABLE) {
