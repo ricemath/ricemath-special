@@ -15,7 +15,7 @@ fn call<T: Float>(name: &str, x: T) -> Result<T, Error> {
         "airy" => airy(x).map(|v| v.0),
         "airy_scaled" => airy_scaled(x).map(|v| v.0),
         _ if name.ends_with("_zeros") => {
-            let mut out = vec![T::ZERO; x.to_f64() as usize];
+            let mut out = vec![T::ZERO; format!("{:.0}", x.to_f64()).parse::<usize>().unwrap()];
             match name {
                 "airy_ai_zeros" => airy_ai_zeros(&mut out)?,
                 "airy_aip_zeros" => airy_aip_zeros(&mut out)?,
