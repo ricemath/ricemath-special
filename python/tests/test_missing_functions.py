@@ -3,6 +3,7 @@
 """Given the reference files of tests/data, verify the functions added to Python from the C library."""
 
 import math
+import re
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -50,7 +51,7 @@ def _rows(path: Path) -> Iterator[tuple[str, list[str], str, float, float]]:
             expected, scale, factor = (fields[header.index(key)] for key in ("o", "scale", "k"))
             error = "" if error == "-" else error
         else:
-            args = fields[1:-5] if len(fields) > 7 else fields[1:3]
+            args = fields[1:-5]
             if len(args) == 1:
                 args = args[0].split()
             expected, scale, factor, _, error = fields[-5:]
@@ -58,7 +59,7 @@ def _rows(path: Path) -> Iterator[tuple[str, list[str], str, float, float]]:
         if name not in _ARITY:
             continue
         if error:
-            yield name, args, error.split("_")[0], 0.0, 0.0
+            yield name, args, re.split("[_:]", error)[0], 0.0, 0.0
         elif expected != "-":
             yield name, args, "", float(expected), float(factor) * float(scale)
 
@@ -137,6 +138,9 @@ class _Measured:
     def __init__(self, nominal: float, std_dev: float) -> None:
         self.nominal, self.std_dev = nominal, std_dev
 
+    def __sub__(self, other: float) -> float:
+        return self.nominal - other
+
 
 @pytest.mark.parametrize(
     ("name", "lead"),
@@ -148,7 +152,8 @@ def test_uncertain_forms(name: str, lead: tuple[float, ...]) -> None:
     plain = getattr(special, name)(*lead, nominal)
     measured = _Measured(nominal, 0.0)
     _equal(getattr(special, name)(*lead, measured), plain)
+    if lead:
+        with pytest.raises(TypeError):
+            getattr(special, name)(_Measured(lead[0], 0.1), *lead[1:], nominal)
     with pytest.raises(TypeError):
-        getattr(special, name)(_Measured(1.0, 0.1), *lead[1:], nominal) if lead else getattr(
-            special, "zeta"
-        )("text")
+        getattr(special, name)(*lead, "text")
