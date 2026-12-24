@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
-"""Given the reference files of tests/data, verify the functions added to Python from the C library."""
+"""Given the reference files of tests/data."""
 
 import math
 import re
@@ -74,7 +74,7 @@ def _call(function: object, name: str, args: list[str]) -> float:
 @pytest.mark.parametrize("suffix", ["", "_f32"])
 @pytest.mark.parametrize("stem", _FILES)
 def test_reference_rows(stem: str, suffix: str) -> None:
-    """Given a reference file, every value row is within k * eps * scale and every error row fails."""
+    """Given a reference file."""
     path = _DATA / f"{stem}{suffix}.tsv"
     count = 0
     for name, args, error, expected, bound in _rows(path):
@@ -86,7 +86,7 @@ def test_reference_rows(stem: str, suffix: str) -> None:
         actual = _call(function, name, args)
         tolerance = bound * _EPS[suffix]
         if not abs(actual - expected) <= tolerance:
-            pytest.fail(f"{name}{suffix}{args}: {actual!r} vs {expected!r}, tolerance {tolerance!r}")
+            pytest.fail(f"{name}{suffix}{args}: {actual!r} vs {expected!r}, tol {tolerance!r}")
         count += 1
     if count == 0:
         pytest.fail(f"no value rows in {path.name}")
@@ -147,7 +147,7 @@ class _Measured:
     [("zeta", ()), ("expint_en", (2,)), ("polygamma", (1,)), ("binomial_cdf", (1.0, 5.0))],
 )
 def test_uncertain_forms(name: str, lead: tuple[float, ...]) -> None:
-    """Given a measured last argument, the result keeps the plain value and the plain arguments stay plain."""
+    """Given a measured last argument."""
     nominal = 0.4 if name == "binomial_cdf" else 3.0
     plain = getattr(special, name)(*lead, nominal)
     measured = _Measured(nominal, 0.0)
