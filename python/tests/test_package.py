@@ -32,7 +32,7 @@ def test_public_stubs() -> None:
         elif (
             isinstance(node, ast.AnnAssign)
             and isinstance(node.target, ast.Name)
-            and not node.target.id.startswith("_")
+            and (node.target.id.startswith("__") or not node.target.id.startswith("_"))
         ):
             declarations[node.target.id] = None
     _equal(set(vars(special)["__all__"]), set(declarations))
