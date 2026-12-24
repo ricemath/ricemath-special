@@ -35,8 +35,13 @@ fn every_perl_function_has_a_propagate_export() {
 fn plain_path_is_checked_first() {
     let module = read("perl/lib/Math/RiceMath/Special.pm");
     let reference = module.find("if ref $argument;").expect("reference check");
-    let plain = module.find("$function //= Math::RiceMath::Special::FFI::instance()").expect("plain call");
-    assert!(reference < plain, "the reference check must come before the plain call");
+    let plain = module
+        .find("$function //= Math::RiceMath::Special::FFI::instance()")
+        .expect("plain call");
+    assert!(
+        reference < plain,
+        "the reference check must come before the plain call"
+    );
     assert!(module.contains("carp \"near_limit:"));
     assert!(module.contains("would lose its correlations"));
 }
@@ -53,7 +58,9 @@ fn perl_page_structure() {
     let section = &page[measured..];
     assert!(section.contains("| Plain call | Measured call |"));
     assert!(section.contains("does not change"));
-    let notice = section.find("Notice: the library treats each measured input as independent").expect("notice");
+    let notice = section
+        .find("Notice: the library treats each measured input as independent")
+        .expect("notice");
     let gradient = section.find("`g' C g`").expect("gradient usage");
     assert!(gradient > notice && gradient - notice < 400);
 }
