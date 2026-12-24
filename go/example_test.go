@@ -21,6 +21,31 @@ func ExampleErf() {
 	// erf(-1e300) = -1
 }
 
+func ExampleBesselJN() {
+	value, err := special.BesselJN(0, 1.0)
+	if err != nil {
+		fmt.Printf("bessel: %v\n", err)
+		return
+	}
+	fmt.Printf("J0(1) = %.10g\n", value)
+	_, err = special.BesselY0(0.0)
+	fmt.Printf("Y0(0): no value = %v\n", errors.Is(err, special.ErrNoValue))
+	// Output:
+	// J0(1) = 0.7651976866
+	// Y0(0): no value = true
+}
+
+func ExampleAiry() {
+	v, err := special.Airy(0.0)
+	if err != nil {
+		fmt.Printf("airy: %v\n", err)
+		return
+	}
+	fmt.Printf("Ai(0) = %.10g, Bi(0) = %.10g\n", v.Ai, v.Bi)
+	// Output:
+	// Ai(0) = 0.3550280539, Bi(0) = 0.6149266274
+}
+
 func ExampleErfcx() {
 	value, err := special.Erfcx(-26.0)
 	if err != nil {

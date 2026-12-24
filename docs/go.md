@@ -224,6 +224,35 @@ reason: the result is not a finite value of the type
 error: no value: the result is not a finite value of the type
 ```
 
+## Bessel and Airy functions
+
+Bessel functions of integer order `n` (`|n|` at most 100000) and real `x`: `BesselJN`, `BesselYN`,
+`BesselIN`, `BesselKN` and the short forms `BesselJ0`, `BesselJ1`, `BesselY0`, `BesselY1`, `BesselI0`,
+`BesselI1`, `BesselK0`, `BesselK1`. The scaled forms `BesselINe`, `BesselKNe`, `BesselI0e`, `BesselI1e`,
+`BesselK0e`, `BesselK1e` return `exp(-|x|) I_n(x)` and `exp(x) K_n(x)`, so they do not overflow.
+`SphericalBesselJ` and `SphericalBesselY` take an order `n` of type `uint32`. `BesselJFill`, `BesselYFill`,
+`BesselIFill`, `BesselIeFill`, `BesselKFill` and `BesselKeFill` fill a slice with the orders 0 to `len(out)-1`
+in one call. `Y` and `K` need `x > 0`: `x = 0` gives `ErrNoValue` and a negative `x` gives `ErrInvalidInput`.
+
+```go
+value, err := special.BesselJN(0, 1.0)
+fmt.Printf("J0(1) = %.10g\n", value) // J0(1) = 0.7651976866
+```
+
+Airy functions of real `x`: `AiryAi`, `AiryAip` (the derivative), `AiryBi`, `AiryBip`. For `x >= 0` the scaled
+forms `AiryAie`, `AiryAipe`, `AiryBie` and `AiryBipe` remove the factor `exp(±2/3 x^(3/2))`. `Airy` and
+`AiryScaled` return the four values in an `AiryValues` struct (fields `Ai`, `Aip`, `Bi`, `Bip`).
+`AiryAiZeros`, `AiryAipZeros`, `AiryBiZeros` and `AiryBipZeros` fill a slice with the zeros, which are all
+negative, nearest to 0 first (at most 100000). `Bi` gives `ErrNoValue` above `x` of about 104 for `float64`;
+`Ai` becomes 0 without an error, so use the scaled form there. A non-finite `x` gives `ErrInvalidInput`.
+
+```go
+v, err := special.Airy(0.0)
+fmt.Printf("Ai(0) = %.10g, Bi(0) = %.10g\n", v.Ai, v.Bi) // Ai(0) = 0.3550280539, Bi(0) = 0.6149266274
+```
+
+Both examples are run by `go test` (`ExampleBesselJN`, `ExampleAiry`).
+
 ## Uncertainty
 
 Plain calls do not change. `special.Erf`, `special.Beta` and every other plain function keep their
