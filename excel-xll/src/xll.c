@@ -5,8 +5,9 @@
 #include <winnls.h>
 #include <stringapiset.h>
 #include "ricemath_special.h"
+#include "ricemath_special_uncertain.h"
+#include "udf_list_shapes_u.h"
 #include <stdint.h>
-#include <stdio.h>
 #include <string.h>
 
 static excel_callback excel12v;

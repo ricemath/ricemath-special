@@ -5,6 +5,7 @@ typedef XLOPER12 * (WINAPI *measured2_udf)(double, double);
 typedef XLOPER12 * (WINAPI *measured4_udf)(double, double, double, double);
 typedef XLOPER12 * (WINAPI *measured6_udf)(double, double, double, double, double, double);
 static const XLOPER12 *invoke_u(HMODULE library, unsigned index, const double *args, const double *deviations) {
+    if (index >= sizeof(uentries) / sizeof(uentries[0])) { return NULL; }
     FARPROC address = GetProcAddress(library, uentries[index].procedure);
     if (address == NULL) { return NULL; }
     switch (uentries[index].inputs) {
@@ -55,48 +56,66 @@ static unsigned split_numbers(char *text, const char *separator, double *values,
     }
     return count;
 }
-/* One reference row: name, inputs a|b|c, value, slopes g|g|g (- for an exact input). */
-static int check_reference_row(HMODULE library, char *line) {
-    char *fields[4] = {line, NULL, NULL, NULL};
-    for (unsigned i = 1; i < 4; ++i) {
-        char *tab = strchr(fields[i - 1], '\t');
+/* Split a line into its four tab fields; the last one loses its line end. */
+static int split_fields(char *line, char **name, char **inputs, char **value, char **slopes) {
+    char **targets[4] = {name, inputs, value, slopes};
+    char *cursor = line;
+    for (unsigned i = 0; i < 4; ++i) {
+        *targets[i] = cursor;
+        if (i == 3) { break; }
+        char *tab = strchr(cursor, '\t');
         if (tab == NULL) { return 0; }
         *tab = '\0';
-        fields[i] = tab + 1;
+        cursor = tab + 1;
     }
-    fields[3][strcspn(fields[3], "\r\n")] = '\0';
-    size_t name_length = strlen(fields[0]);
-    if (name_length < 3 || strcmp(fields[0] + name_length - 2, "_u") != 0) { return 1; }
-    const unsigned index = find_measured(fields[0]);
-    char base[64] = "";
-    (void)snprintf(base, sizeof(base), "%.*s", (int)(name_length - 2), fields[0]);
-    const unsigned plain = find_plain(base);
-    if (index == sizeof(uentries) / sizeof(uentries[0]) || plain == sizeof(entries) / sizeof(entries[0])) { return 0; }
-    double args[3] = {0};
-    double slopes[3] = {0};
-    double deviations[3] = {0};
-    double reference = 0.0;
-    const unsigned count = split_numbers(fields[1], "|", args, 3);
-    if (count != split_numbers(fields[3], "|", slopes, 3) || count != uentries[index].inputs) { return 0; }
-    reference = strtod(fields[2], NULL);
+    cursor[strcspn(cursor, "\r\n")] = '\0';
+    return 1;
+}
+/* The std_dev that the reference slopes give for a deviation of 0.01 on each measured input. */
+static double reference_sd(const double *slopes, double *deviations, unsigned count) {
     double sum = 0.0;
     for (unsigned i = 0; i < count; ++i) {
         deviations[i] = isnan(slopes[i]) ? 0.0 : 0.01;
         sum += isnan(slopes[i]) ? 0.0 : (slopes[i] * 0.01) * (slopes[i] * 0.01);
     }
+    return sqrt(sum);
+}
+static int bits_equal(double left, double right) {
+    uint64_t left_bits = 0;
+    uint64_t right_bits = 0;
+    (void)memcpy(&left_bits, &left, sizeof(left_bits));
+    (void)memcpy(&right_bits, &right, sizeof(right_bits));
+    return left_bits == right_bits;
+}
+/* One reference row: name, inputs a|b|c, value, slopes g|g|g (- for an exact input). */
+static int check_reference_row(HMODULE library, char *line) {
+    char *name = NULL;
+    char *inputs = NULL;
+    char *value_text = NULL;
+    char *slope_text = NULL;
+    if (split_fields(line, &name, &inputs, &value_text, &slope_text) == 0) { return 0; }
+    size_t name_length = strlen(name);
+    if (name_length < 3 || strcmp(name + name_length - 2, "_u") != 0) { return 1; }
+    const unsigned index = find_measured(name);
+    char base[64] = "";
+    (void)snprintf(base, sizeof(base), "%.*s", (int)(name_length - 2), name);
+    const unsigned plain = find_plain(base);
+    if (index == sizeof(uentries) / sizeof(uentries[0]) || plain == sizeof(entries) / sizeof(entries[0])) { return 0; }
+    double args[3] = {0};
+    double slopes[3] = {0};
+    double deviations[3] = {0};
+    const unsigned count = split_numbers(inputs, "|", args, 3);
+    if (count != split_numbers(slope_text, "|", slopes, 3) || count != uentries[index].inputs) { return 0; }
+    const double reference = strtod(value_text, NULL);
+    const double expected_sd = reference_sd(slopes, deviations, count);
     double plain_value = 0.0;
     if (entries[plain].core(args, &plain_value) != 0) { return 0; }
     const XLOPER12 *row = invoke_u(library, index, args, deviations);
     if (!is_row(row) || row->val.array.lparray[0].xltype != xltypeNum || row->val.array.lparray[1].xltype != xltypeNum) {
         return 0;
     }
-    uint64_t actual_bits = 0;
-    uint64_t expected_bits = 0;
-    (void)memcpy(&actual_bits, &row->val.array.lparray[0].val.num, sizeof(actual_bits));
-    (void)memcpy(&expected_bits, &plain_value, sizeof(expected_bits));
     const double value = row->val.array.lparray[0].val.num;
-    const double expected_sd = sqrt(sum);
-    const int value_ok = actual_bits == expected_bits &&
+    const int value_ok = bits_equal(value, plain_value) &&
                          (fabs(value - reference) <= 1e-9 * fabs(reference) || fabs(reference) < 1e-300);
     /* A row with a near_limit note may add the seam width; only a clean row is compared. */
     const int clean = row->val.array.lparray[2].val.str[0] == 0;
