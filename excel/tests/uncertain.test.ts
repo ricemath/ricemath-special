@@ -39,7 +39,7 @@ await test("Given the reference table, when the _U functions run, then value and
     assert.ok(near(value as number, Number(v), 1e-9) || Math.abs(Number(v)) < 1e-300, `${name}(${x}) value`);
     if (note === "") {
       const expected = Math.sqrt(slopes.reduce((sum, g): number => sum + (g * sd) ** 2, 0));
-      assert.ok(near(stdDev as number, expected, 1e-8), `${name}(${x}) std_dev ${String(stdDev)} vs ${expected}`);
+      assert.ok(near(stdDev as number, expected, 1e-8), `${name}(${String(x)}) std_dev ${String(stdDev)} vs ${String(expected)}`);
     } else {
       assert.match(String(note), /^near_limit: \w+$/u);
     }
@@ -49,14 +49,14 @@ await test("Given the reference table, when the _U functions run, then value and
 });
 
 await test("Given empty or zero deviations, when run, then the result is exact", (): void => {
-  const fn = uncertainFns["erf_u"] as (...a: number[]) => Row;
+  const fn = uncertainFns.erf_u as (...a: number[]) => Row;
   const empty = fn(0.5, undefined as unknown as number);
   assert.deepEqual(empty, [[plain.erf(0.5), 0, ""]]);
   assert.deepEqual(fn(0.5, 0), empty);
 });
 
 await test("Given a bad deviation or a bad value, when run, then the add-in error names the input", (): void => {
-  const fn = uncertainFns["erf_u"] as (...a: number[]) => Row;
+  const fn = uncertainFns.erf_u as (...a: number[]) => Row;
   for (const bad of [-1, Infinity, NaN]) {
     assert.throws((): Row => fn(0.5, bad), { name: "#NUM!", message: /std_dev/u });
   }
@@ -64,7 +64,7 @@ await test("Given a bad deviation or a bad value, when run, then the add-in erro
 });
 
 await test("Given a value near its limit, when run, then the note names the input", (): void => {
-  const fn = uncertainFns["erf_inv_u"] as (...a: number[]) => Row;
+  const fn = uncertainFns.erf_inv_u as (...a: number[]) => Row;
   const [value, stdDev, note] = fn(0.99, 0.01)[0] ?? [];
   assert.equal(note, "near_limit: p");
   assert.ok(typeof value === "number" && typeof stdDev === "number" && stdDev > 0);
