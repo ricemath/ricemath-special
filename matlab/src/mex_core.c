@@ -110,6 +110,77 @@ static void run_function(const rm_entry *entry, int single, const mxArray *const
     }
 }
 
+static const rm_uentry *find_uentry(const char *name)
+{
+    const rm_uentry *found = NULL;
+    for (size_t i = 0; i < (size_t)RM_UTABLE_SIZE; i++) {
+        if (strcmp(rm_utable[i].name, name) == 0) {
+            found = &rm_utable[i];
+        }
+    }
+    return found;
+}
+
+/* Result of a measured call: a struct with value, std_dev, gradient, note and names. */
+static mxArray *uncertain_result(const rm_uentry *entry, const rm_uresult *r)
+{
+    const char *fields[] = {"value", "std_dev", "gradient", "note", "names"};
+    const size_t total = (size_t)entry->nlead + (size_t)entry->count;
+    mxArray *result = mxCreateStructMatrix(1, 1, 5, fields);
+    mxArray *gradient = mxCreateDoubleMatrix(1, (mwSize)total, mxREAL);
+    double *slope = mxGetPr(gradient);
+    for (size_t i = 0; i < (size_t)entry->count; i++) {
+        slope[(size_t)entry->nlead + i] = r->grad[i];
+    }
+    mxSetField(result, 0, "value", mxCreateDoubleScalar(r->value));
+    mxSetField(result, 0, "std_dev", mxCreateDoubleScalar(r->sd));
+    mxSetField(result, 0, "gradient", gradient);
+    mxSetField(result, 0, "note", mxCreateDoubleScalar((double)r->note));
+    mxSetField(result, 0, "names", mxCreateString(entry->names));
+    return result;
+}
+
+/* ricemath_special_mex('uncertain', name, single, values, deviations): scalar inputs in the
+ * plain argument order; the leading integer or count inputs are exact. */
+static void run_uncertain(const mxArray *const *args, mxArray **result, mxArray **error_detail)
+{
+    char name[64];
+    if (!mxIsChar(args[0]) || mxGetString(args[0], name, (mwSize)sizeof(name)) != 0) {
+        mexErrMsgIdAndTxt("ricemath:special:usage", "%s", "usage: ricemath_special_mex(uncertain, name, ...)");
+        return;
+    }
+    const rm_uentry *entry = find_uentry(name);
+    const size_t total = (entry == NULL) ? 0U : (size_t)entry->nlead + (size_t)entry->count;
+    if (entry == NULL || !is_real_double(args[2]) || !is_real_double(args[3]) ||
+        mxGetNumberOfElements(args[2]) != total || mxGetNumberOfElements(args[3]) != total) {
+        mexErrMsgIdAndTxt("ricemath:special:usage", "%s", "unknown function or wrong argument count");
+        return;
+    }
+    const double *values = mxGetPr(args[2]);
+    const double *spread = mxGetPr(args[3]);
+    for (int k = 0; k < entry->nlead; k++) {
+        if ((((entry->uint_mask >> k) & 1U) != 0U) && !is_uint32_value(values[k])) {
+            mexErrMsgIdAndTxt("ricemath:special:invalid_input", "%s",
+                              "integer argument outside 0 to 4294967295");
+            return;
+        }
+    }
+    rm_uresult r;
+    rm_special_error_detail detail;
+    (void)memset(&r, 0, sizeof(r));
+    (void)memset(&detail, 0, sizeof(detail));
+    const int single = mxGetScalar(args[1]) > 0.5 ? 1 : 0;
+    const int32_t code =
+        entry->call(values, &values[entry->nlead], &spread[entry->nlead], single, &r, &detail);
+    if (code != RM_SPECIAL_OK) {
+        mxDestroyArray(*error_detail);
+        *error_detail = status_detail(code, &detail);
+        *result = mxCreateDoubleMatrix(0, 0, mxREAL);
+        return;
+    }
+    *result = uncertain_result(entry, &r);
+}
+
 static mxArray *function_names(void)
 {
     mxArray *cells = mxCreateCellMatrix(1, (mwSize)RM_TABLE_SIZE);
@@ -133,6 +204,16 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     }
     if (nrhs == 1 && strcmp(name, "functions") == 0) {
         plhs[0] = function_names();
+        return;
+    }
+    if (nrhs == 5 && strcmp(name, "uncertain") == 0) {
+        mxArray *detail_out = mxCreateDoubleMatrix(0, 0, mxREAL);
+        run_uncertain(&prhs[1], &plhs[0], &detail_out);
+        if (nlhs > 1) {
+            plhs[1] = detail_out;
+        } else {
+            mxDestroyArray(detail_out);
+        }
         return;
     }
     const rm_entry *entry = find_entry(name);
