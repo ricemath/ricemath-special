@@ -362,7 +362,7 @@ pub fn lambert_wm1<T: Float>(x: T) -> Result<T, Error> {
 ///
 /// ```
 /// let w = ricemath_special::lambert_w::lambert_w0_branch(1e-20_f64).unwrap();
-/// assert!((w + 1.0 - 8.5e-10).abs() < 1e-10); // W = -1 + sqrt(2 e p) + ...
+/// assert!((w + 1.0 - 2.33e-10).abs() < 1e-12); // W = -1 + sqrt(2 e p) + ...
 /// ```
 ///
 /// # See also
@@ -390,7 +390,7 @@ pub fn lambert_w0_branch<T: Float>(p: T) -> Result<T, Error> {
 ///
 /// ```
 /// let w = ricemath_special::lambert_w::lambert_wm1_branch(1e-20_f64).unwrap();
-/// assert!((w + 1.0 + 8.5e-10).abs() < 1e-10);
+/// assert!((w + 1.0 + 2.33e-10).abs() < 1e-12);
 /// ```
 ///
 /// # See also
