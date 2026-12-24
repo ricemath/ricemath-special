@@ -116,9 +116,6 @@ unsafe fn write_at<T: Copy>(p: *mut T, i: usize, v: T) {
     unsafe { q.write(v) }
 }
 
-type Core<T, const N: usize> =
-    fn([T; N], [T; N], Option<[[T; N]; N]>) -> Result<Propagated<T, N>, UncertainError>;
-
 // SAFETY contract: input holds N values; correlation is null or N*N values (row-major);
 // out is writable for one value; gradient is null or writable for N values.
 unsafe fn run<T: Float, const N: usize>(
@@ -127,7 +124,7 @@ unsafe fn run<T: Float, const N: usize>(
     correlation: *const T,
     out: *mut RmMeasuredOut<T>,
     gradient: *mut T,
-    f: Core<T, N>,
+    f: impl FnOnce([T; N], [T; N], Option<[[T; N]; N]>) -> Result<Propagated<T, N>, UncertainError>,
 ) -> Result<(), Fault> {
     if out.is_null() {
         return Err(null(names, 1, "out"));
@@ -218,13 +215,47 @@ macro_rules! prop {
     };
 }
 
+macro_rules! propx {
+    ($doc:literal, $f64:ident, $f32:ident, $core:path, [$($e:ident $(: $et:ty)?),+], [$($arg:literal),+]) => {
+        propx!(@one $doc, $f64, f64, $core, [$($e $(: $et)?),+], [$($arg),+]);
+        propx!(@one $doc, $f32, f32, $core, [$($e $(: $et)?),+], [$($arg),+]);
+    };
+    (@one $doc:literal, $name:ident, $ty:ty, $core:path, [$($e:ident $(: $et:ty)?),+], [$($arg:literal),+]) => {
+        #[doc = $doc]
+        ///
+        /// # Safety
+        /// The pointer contracts of the other `_propagate` exports hold; `gradient` covers the
+        /// measured inputs only.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(
+            $($e: propx!(@ty $ty $(, $et)?),)+
+            input: *const RmMeasured<$ty>,
+            correlation: *const $ty,
+            out: *mut RmMeasuredOut<$ty>,
+            gradient: *mut $ty,
+            detail: *mut RmSpecialErrorDetail,
+        ) -> i32 {
+            // SAFETY: the caller guarantees the pointer contracts.
+            let result = unsafe {
+                run(&[$($arg),+], input, correlation, out, gradient, |v, s, c| {
+                    $core($($e,)+ v, s, c)
+                })
+            };
+            // SAFETY: the caller guarantees the detail pointer contract.
+            unsafe { finish(result, detail) }
+        }
+    };
+    (@ty $ty:ty) => { $ty };
+    (@ty $ty:ty, $et:ty) => { $et };
+}
+
 #[rustfmt::skip]
 /// The `_propagate` exports.
 pub mod exports {
     use super::{RmMeasured, RmMeasuredOut, RmSpecialErrorDetail, finish, run};
     use ricemath_special::{
         beta, beta_inc_inv as bii, erf, erf_inv, erfcx, gamma, gamma_inv, gamma_ratio,
-        incomplete_beta as ib, incomplete_gamma as ig, polygamma,
+        incomplete_beta as ib, incomplete_gamma as ig, polygamma, struve,
     };
     prop!("Propagation for `gamma`.", rm_special_gamma_propagate, rm_special_gamma_propagate_f32, gamma::gamma_propagate, ["x"]);
     prop!("Propagation for `ln_gamma`.", rm_special_ln_gamma_propagate, rm_special_ln_gamma_propagate_f32, gamma::ln_gamma_propagate, ["x"]);
@@ -246,4 +277,24 @@ pub mod exports {
     prop!("Propagation for `gamma_q_inv`.", rm_special_gamma_q_inv_propagate, rm_special_gamma_q_inv_propagate_f32, gamma_inv::gamma_q_inv_propagate, ["a", "q"]);
     prop!("Propagation for `beta_inc`.", rm_special_beta_inc_propagate, rm_special_beta_inc_propagate_f32, ib::beta_inc_propagate, ["a", "b", "x"]);
     prop!("Propagation for `beta_inc_inv`.", rm_special_beta_inc_inv_propagate, rm_special_beta_inc_inv_propagate_f32, bii::beta_inc_inv_propagate, ["a", "b", "p"]);
+    prop!("Propagation for `binomial`.", rm_special_binomial_propagate, rm_special_binomial_propagate_f32, gamma_ratio::binomial_propagate, ["n", "k"]);
+    prop!("Propagation for `ln_binomial`.", rm_special_ln_binomial_propagate, rm_special_ln_binomial_propagate_f32, gamma_ratio::ln_binomial_propagate, ["n", "k"]);
+    prop!("Propagation for `ln_pochhammer`.", rm_special_ln_pochhammer_propagate, rm_special_ln_pochhammer_propagate_f32, gamma_ratio::ln_pochhammer_propagate, ["x", "n"]);
+    prop!("Propagation for `beta_inc_c`.", rm_special_beta_inc_c_propagate, rm_special_beta_inc_c_propagate_f32, ib::beta_inc_c_propagate, ["a", "b", "x"]);
+    prop!("Propagation for `student_t_cdf`.", rm_special_student_t_cdf_propagate, rm_special_student_t_cdf_propagate_f32, ib::student_t_cdf_propagate, ["df", "t"]);
+    prop!("Propagation for `f_cdf`.", rm_special_f_cdf_propagate, rm_special_f_cdf_propagate_f32, ib::f_cdf_propagate, ["d1", "d2", "x"]);
+    prop!("Propagation for `f_sf`.", rm_special_f_sf_propagate, rm_special_f_sf_propagate_f32, ib::f_sf_propagate, ["d1", "d2", "x"]);
+    prop!("Propagation for `expint_e1`.", rm_special_expint_e1_propagate, rm_special_expint_e1_propagate_f32, ig::expint_e1_propagate, ["x"]);
+    prop!("Propagation for `hurwitz_zeta`.", rm_special_hurwitz_zeta_propagate, rm_special_hurwitz_zeta_propagate_f32, polygamma::hurwitz_zeta_propagate, ["s", "q"]);
+    prop!("Propagation for `zeta`.", rm_special_zeta_propagate, rm_special_zeta_propagate_f32, polygamma::zeta_propagate, ["s"]);
+    prop!("Propagation for `zetac`.", rm_special_zetac_propagate, rm_special_zetac_propagate_f32, polygamma::zetac_propagate, ["s"]);
+    prop!("Propagation for `dilog`.", rm_special_dilog_propagate, rm_special_dilog_propagate_f32, polygamma::dilog_propagate, ["x"]);
+    prop!("Propagation for `dirichlet_eta`.", rm_special_dirichlet_eta_propagate, rm_special_dirichlet_eta_propagate_f32, polygamma::dirichlet_eta_propagate, ["s"]);
+    prop!("Propagation for `struve_h0`.", rm_special_struve_h0_propagate, rm_special_struve_h0_propagate_f32, struve::struve_h0_propagate, ["x"]);
+    prop!("Propagation for `struve_h1`.", rm_special_struve_h1_propagate, rm_special_struve_h1_propagate_f32, struve::struve_h1_propagate, ["x"]);
+    prop!("Propagation for `struve_l0`.", rm_special_struve_l0_propagate, rm_special_struve_l0_propagate_f32, struve::struve_l0_propagate, ["x"]);
+    prop!("Propagation for `struve_l1`.", rm_special_struve_l1_propagate, rm_special_struve_l1_propagate_f32, struve::struve_l1_propagate, ["x"]);
+    propx!("Propagation for `binomial_cdf`; `k` and `n` are exact.", rm_special_binomial_cdf_propagate, rm_special_binomial_cdf_propagate_f32, ib::binomial_cdf_propagate, [k, n], ["p"]);
+    propx!("Propagation for `expint_en`; `n` is exact.", rm_special_expint_en_propagate, rm_special_expint_en_propagate_f32, ig::expint_en_propagate, [n: u32], ["x"]);
+    propx!("Propagation for `polygamma`; `n` is exact.", rm_special_polygamma_propagate, rm_special_polygamma_propagate_f32, polygamma::polygamma_propagate, [n: u32], ["x"]);
 }
