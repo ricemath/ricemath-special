@@ -1380,6 +1380,764 @@ fprintf('%.12g\n', ricemath.special.zetac(3));
 
 - **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
 
+### `bessel_j0`
+
+- **In plain words:** Gives the value of the special function `bessel_j0` (Bessel function). Use it for waves, round shapes and similar problems.
+
+- **Call:** `y = ricemath.special.bessel_j0(x)`, or `[y, err] = ricemath.special.bessel_j0(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | argument | finite real number. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of `bessel_j0`.
+- **Errors:** An input is not valid or outside the limits (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.bessel_j0(1.5));
+```
+```text
+0.511827671736
+```
+
+- **Method:** The same Rust core as every other language. The `airy` and `airy_scaled` functions return Ai(x) here; the other three values are in the Rust and C libraries.
+
+### `bessel_j1`
+
+- **In plain words:** Gives the value of the special function `bessel_j1` (Bessel function). Use it for waves, round shapes and similar problems.
+
+- **Call:** `y = ricemath.special.bessel_j1(x)`, or `[y, err] = ricemath.special.bessel_j1(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | argument | finite real number. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of `bessel_j1`.
+- **Errors:** An input is not valid or outside the limits (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.bessel_j1(1.5));
+```
+```text
+0.55793650791
+```
+
+- **Method:** The same Rust core as every other language. The `airy` and `airy_scaled` functions return Ai(x) here; the other three values are in the Rust and C libraries.
+
+### `bessel_y0`
+
+- **In plain words:** Gives the value of the special function `bessel_y0` (Bessel function). Use it for waves, round shapes and similar problems.
+
+- **Call:** `y = ricemath.special.bessel_y0(x)`, or `[y, err] = ricemath.special.bessel_y0(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | argument | finite real number. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of `bessel_y0`.
+- **Errors:** An input is not valid or outside the limits (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.bessel_y0(1.5));
+```
+```text
+0.382448923798
+```
+
+- **Method:** The same Rust core as every other language. The `airy` and `airy_scaled` functions return Ai(x) here; the other three values are in the Rust and C libraries.
+
+### `bessel_y1`
+
+- **In plain words:** Gives the value of the special function `bessel_y1` (Bessel function). Use it for waves, round shapes and similar problems.
+
+- **Call:** `y = ricemath.special.bessel_y1(x)`, or `[y, err] = ricemath.special.bessel_y1(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | argument | finite real number. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of `bessel_y1`.
+- **Errors:** An input is not valid or outside the limits (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.bessel_y1(1.5));
+```
+```text
+-0.412308626974
+```
+
+- **Method:** The same Rust core as every other language. The `airy` and `airy_scaled` functions return Ai(x) here; the other three values are in the Rust and C libraries.
+
+### `bessel_i0`
+
+- **In plain words:** Gives the value of the special function `bessel_i0` (Bessel function). Use it for waves, round shapes and similar problems.
+
+- **Call:** `y = ricemath.special.bessel_i0(x)`, or `[y, err] = ricemath.special.bessel_i0(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | argument | finite real number. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of `bessel_i0`.
+- **Errors:** An input is not valid or outside the limits (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.bessel_i0(1.5));
+```
+```text
+1.64672318977
+```
+
+- **Method:** The same Rust core as every other language. The `airy` and `airy_scaled` functions return Ai(x) here; the other three values are in the Rust and C libraries.
+
+### `bessel_i1`
+
+- **In plain words:** Gives the value of the special function `bessel_i1` (Bessel function). Use it for waves, round shapes and similar problems.
+
+- **Call:** `y = ricemath.special.bessel_i1(x)`, or `[y, err] = ricemath.special.bessel_i1(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | argument | finite real number. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of `bessel_i1`.
+- **Errors:** An input is not valid or outside the limits (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.bessel_i1(1.5));
+```
+```text
+0.981666428578
+```
+
+- **Method:** The same Rust core as every other language. The `airy` and `airy_scaled` functions return Ai(x) here; the other three values are in the Rust and C libraries.
+
+### `bessel_i0e`
+
+- **In plain words:** Gives the value of the special function `bessel_i0e` (Bessel function). Use it for waves, round shapes and similar problems.
+
+- **Call:** `y = ricemath.special.bessel_i0e(x)`, or `[y, err] = ricemath.special.bessel_i0e(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | argument | finite real number. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of `bessel_i0e`.
+- **Errors:** An input is not valid or outside the limits (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.bessel_i0e(1.5));
+```
+```text
+0.367433609054
+```
+
+- **Method:** The same Rust core as every other language. The `airy` and `airy_scaled` functions return Ai(x) here; the other three values are in the Rust and C libraries.
+
+### `bessel_i1e`
+
+- **In plain words:** Gives the value of the special function `bessel_i1e` (Bessel function). Use it for waves, round shapes and similar problems.
+
+- **Call:** `y = ricemath.special.bessel_i1e(x)`, or `[y, err] = ricemath.special.bessel_i1e(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | argument | finite real number. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of `bessel_i1e`.
+- **Errors:** An input is not valid or outside the limits (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.bessel_i1e(1.5));
+```
+```text
+0.219039387421
+```
+
+- **Method:** The same Rust core as every other language. The `airy` and `airy_scaled` functions return Ai(x) here; the other three values are in the Rust and C libraries.
+
+### `bessel_k0`
+
+- **In plain words:** Gives the value of the special function `bessel_k0` (Bessel function). Use it for waves, round shapes and similar problems.
+
+- **Call:** `y = ricemath.special.bessel_k0(x)`, or `[y, err] = ricemath.special.bessel_k0(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | argument | finite real number. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of `bessel_k0`.
+- **Errors:** An input is not valid or outside the limits (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.bessel_k0(1.5));
+```
+```text
+0.213805562648
+```
+
+- **Method:** The same Rust core as every other language. The `airy` and `airy_scaled` functions return Ai(x) here; the other three values are in the Rust and C libraries.
+
+### `bessel_k1`
+
+- **In plain words:** Gives the value of the special function `bessel_k1` (Bessel function). Use it for waves, round shapes and similar problems.
+
+- **Call:** `y = ricemath.special.bessel_k1(x)`, or `[y, err] = ricemath.special.bessel_k1(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | argument | finite real number. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of `bessel_k1`.
+- **Errors:** An input is not valid or outside the limits (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.bessel_k1(1.5));
+```
+```text
+0.277387800457
+```
+
+- **Method:** The same Rust core as every other language. The `airy` and `airy_scaled` functions return Ai(x) here; the other three values are in the Rust and C libraries.
+
+### `bessel_k0e`
+
+- **In plain words:** Gives the value of the special function `bessel_k0e` (Bessel function). Use it for waves, round shapes and similar problems.
+
+- **Call:** `y = ricemath.special.bessel_k0e(x)`, or `[y, err] = ricemath.special.bessel_k0e(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | argument | finite real number. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of `bessel_k0e`.
+- **Errors:** An input is not valid or outside the limits (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.bessel_k0e(1.5));
+```
+```text
+0.958210053295
+```
+
+- **Method:** The same Rust core as every other language. The `airy` and `airy_scaled` functions return Ai(x) here; the other three values are in the Rust and C libraries.
+
+### `bessel_k1e`
+
+- **In plain words:** Gives the value of the special function `bessel_k1e` (Bessel function). Use it for waves, round shapes and similar problems.
+
+- **Call:** `y = ricemath.special.bessel_k1e(x)`, or `[y, err] = ricemath.special.bessel_k1e(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | argument | finite real number. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of `bessel_k1e`.
+- **Errors:** An input is not valid or outside the limits (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.bessel_k1e(1.5));
+```
+```text
+1.24316587355
+```
+
+- **Method:** The same Rust core as every other language. The `airy` and `airy_scaled` functions return Ai(x) here; the other three values are in the Rust and C libraries.
+
+### `airy_ai`
+
+- **In plain words:** Gives the value of the special function `airy_ai` (Airy function). Use it for waves, round shapes and similar problems.
+
+- **Call:** `y = ricemath.special.airy_ai(x)`, or `[y, err] = ricemath.special.airy_ai(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | argument | finite real number. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of `airy_ai`.
+- **Errors:** An input is not valid or outside the limits (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.airy_ai(1.5));
+```
+```text
+0.0717494970081
+```
+
+- **Method:** The same Rust core as every other language. The `airy` and `airy_scaled` functions return Ai(x) here; the other three values are in the Rust and C libraries.
+
+### `airy_aip`
+
+- **In plain words:** Gives the value of the special function `airy_aip` (Airy function). Use it for waves, round shapes and similar problems.
+
+- **Call:** `y = ricemath.special.airy_aip(x)`, or `[y, err] = ricemath.special.airy_aip(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | argument | finite real number. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of `airy_aip`.
+- **Errors:** An input is not valid or outside the limits (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.airy_aip(1.5));
+```
+```text
+-0.0973820128423
+```
+
+- **Method:** The same Rust core as every other language. The `airy` and `airy_scaled` functions return Ai(x) here; the other three values are in the Rust and C libraries.
+
+### `airy_bi`
+
+- **In plain words:** Gives the value of the special function `airy_bi` (Airy function). Use it for waves, round shapes and similar problems.
+
+- **Call:** `y = ricemath.special.airy_bi(x)`, or `[y, err] = ricemath.special.airy_bi(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | argument | finite real number. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of `airy_bi`.
+- **Errors:** An input is not valid or outside the limits (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.airy_bi(1.5));
+```
+```text
+1.87894150375
+```
+
+- **Method:** The same Rust core as every other language. The `airy` and `airy_scaled` functions return Ai(x) here; the other three values are in the Rust and C libraries.
+
+### `airy_bip`
+
+- **In plain words:** Gives the value of the special function `airy_bip` (Airy function). Use it for waves, round shapes and similar problems.
+
+- **Call:** `y = ricemath.special.airy_bip(x)`, or `[y, err] = ricemath.special.airy_bip(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | argument | finite real number. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of `airy_bip`.
+- **Errors:** An input is not valid or outside the limits (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.airy_bip(1.5));
+```
+```text
+1.88621225485
+```
+
+- **Method:** The same Rust core as every other language. The `airy` and `airy_scaled` functions return Ai(x) here; the other three values are in the Rust and C libraries.
+
+### `airy_aie`
+
+- **In plain words:** Gives the value of the special function `airy_aie` (Airy function). Use it for waves, round shapes and similar problems.
+
+- **Call:** `y = ricemath.special.airy_aie(x)`, or `[y, err] = ricemath.special.airy_aie(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | argument | finite real number. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of `airy_aie`.
+- **Errors:** An input is not valid or outside the limits (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.airy_aie(1.5));
+```
+```text
+0.244184897671
+```
+
+- **Method:** The same Rust core as every other language. The `airy` and `airy_scaled` functions return Ai(x) here; the other three values are in the Rust and C libraries.
+
+### `airy_aipe`
+
+- **In plain words:** Gives the value of the special function `airy_aipe` (Airy function). Use it for waves, round shapes and similar problems.
+
+- **Call:** `y = ricemath.special.airy_aipe(x)`, or `[y, err] = ricemath.special.airy_aipe(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | argument | finite real number. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of `airy_aipe`.
+- **Errors:** An input is not valid or outside the limits (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.airy_aipe(1.5));
+```
+```text
+-0.331419979686
+```
+
+- **Method:** The same Rust core as every other language. The `airy` and `airy_scaled` functions return Ai(x) here; the other three values are in the Rust and C libraries.
+
+### `airy_bie`
+
+- **In plain words:** Gives the value of the special function `airy_bie` (Airy function). Use it for waves, round shapes and similar problems.
+
+- **Call:** `y = ricemath.special.airy_bie(x)`, or `[y, err] = ricemath.special.airy_bie(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | argument | finite real number. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of `airy_bie`.
+- **Errors:** An input is not valid or outside the limits (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.airy_bie(1.5));
+```
+```text
+0.552094372286
+```
+
+- **Method:** The same Rust core as every other language. The `airy` and `airy_scaled` functions return Ai(x) here; the other three values are in the Rust and C libraries.
+
+### `airy_bipe`
+
+- **In plain words:** Gives the value of the special function `airy_bipe` (Airy function). Use it for waves, round shapes and similar problems.
+
+- **Call:** `y = ricemath.special.airy_bipe(x)`, or `[y, err] = ricemath.special.airy_bipe(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | argument | finite real number. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of `airy_bipe`.
+- **Errors:** An input is not valid or outside the limits (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.airy_bipe(1.5));
+```
+```text
+0.554230756392
+```
+
+- **Method:** The same Rust core as every other language. The `airy` and `airy_scaled` functions return Ai(x) here; the other three values are in the Rust and C libraries.
+
+### `bessel_jn`
+
+- **In plain words:** Gives the value of the special function `bessel_jn` (Bessel function). Use it for waves, round shapes and similar problems.
+
+- **Call:** `y = ricemath.special.bessel_jn(n, x)`, or `[y, err] = ricemath.special.bessel_jn(n, x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | whole number | none | order | whole number, 0 or more. |
+| `x` | `double` or `single` array | none | argument | finite real number. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of `bessel_jn`.
+- **Errors:** An input is not valid or outside the limits (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.bessel_jn(2, 1.5));
+```
+```text
+0.232087672144
+```
+
+- **Method:** The same Rust core as every other language. The `airy` and `airy_scaled` functions return Ai(x) here; the other three values are in the Rust and C libraries.
+
+### `bessel_yn`
+
+- **In plain words:** Gives the value of the special function `bessel_yn` (Bessel function). Use it for waves, round shapes and similar problems.
+
+- **Call:** `y = ricemath.special.bessel_yn(n, x)`, or `[y, err] = ricemath.special.bessel_yn(n, x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | whole number | none | order | whole number, 0 or more. |
+| `x` | `double` or `single` array | none | argument | finite real number. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of `bessel_yn`.
+- **Errors:** An input is not valid or outside the limits (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.bessel_yn(2, 1.5));
+```
+```text
+-0.932193759763
+```
+
+- **Method:** The same Rust core as every other language. The `airy` and `airy_scaled` functions return Ai(x) here; the other three values are in the Rust and C libraries.
+
+### `bessel_in`
+
+- **In plain words:** Gives the value of the special function `bessel_in` (Bessel function). Use it for waves, round shapes and similar problems.
+
+- **Call:** `y = ricemath.special.bessel_in(n, x)`, or `[y, err] = ricemath.special.bessel_in(n, x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | whole number | none | order | whole number, 0 or more. |
+| `x` | `double` or `single` array | none | argument | finite real number. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of `bessel_in`.
+- **Errors:** An input is not valid or outside the limits (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.bessel_in(2, 1.5));
+```
+```text
+0.337834618336
+```
+
+- **Method:** The same Rust core as every other language. The `airy` and `airy_scaled` functions return Ai(x) here; the other three values are in the Rust and C libraries.
+
+### `bessel_ine`
+
+- **In plain words:** Gives the value of the special function `bessel_ine` (Bessel function). Use it for waves, round shapes and similar problems.
+
+- **Call:** `y = ricemath.special.bessel_ine(n, x)`, or `[y, err] = ricemath.special.bessel_ine(n, x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | whole number | none | order | whole number, 0 or more. |
+| `x` | `double` or `single` array | none | argument | finite real number. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of `bessel_ine`.
+- **Errors:** An input is not valid or outside the limits (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.bessel_ine(2, 1.5));
+```
+```text
+0.0753810924929
+```
+
+- **Method:** The same Rust core as every other language. The `airy` and `airy_scaled` functions return Ai(x) here; the other three values are in the Rust and C libraries.
+
+### `bessel_kn`
+
+- **In plain words:** Gives the value of the special function `bessel_kn` (Bessel function). Use it for waves, round shapes and similar problems.
+
+- **Call:** `y = ricemath.special.bessel_kn(n, x)`, or `[y, err] = ricemath.special.bessel_kn(n, x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | whole number | none | order | whole number, 0 or more. |
+| `x` | `double` or `single` array | none | argument | finite real number. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of `bessel_kn`.
+- **Errors:** An input is not valid or outside the limits (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.bessel_kn(2, 1.5));
+```
+```text
+0.583655963257
+```
+
+- **Method:** The same Rust core as every other language. The `airy` and `airy_scaled` functions return Ai(x) here; the other three values are in the Rust and C libraries.
+
+### `bessel_kne`
+
+- **In plain words:** Gives the value of the special function `bessel_kne` (Bessel function). Use it for waves, round shapes and similar problems.
+
+- **Call:** `y = ricemath.special.bessel_kne(n, x)`, or `[y, err] = ricemath.special.bessel_kne(n, x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | whole number | none | order | whole number, 0 or more. |
+| `x` | `double` or `single` array | none | argument | finite real number. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of `bessel_kne`.
+- **Errors:** An input is not valid or outside the limits (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.bessel_kne(2, 1.5));
+```
+```text
+2.61576455136
+```
+
+- **Method:** The same Rust core as every other language. The `airy` and `airy_scaled` functions return Ai(x) here; the other three values are in the Rust and C libraries.
+
+### `spherical_bessel_j`
+
+- **In plain words:** Gives the value of the special function `spherical_bessel_j` (Bessel function). Use it for waves, round shapes and similar problems.
+
+- **Call:** `y = ricemath.special.spherical_bessel_j(n, x)`, or `[y, err] = ricemath.special.spherical_bessel_j(n, x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | whole number | none | order | whole number, 0 or more. |
+| `x` | `double` or `single` array | none | argument | finite real number. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of `spherical_bessel_j`.
+- **Errors:** An input is not valid or outside the limits (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.spherical_bessel_j(2, 1.5));
+```
+```text
+0.127349283688
+```
+
+- **Method:** The same Rust core as every other language. The `airy` and `airy_scaled` functions return Ai(x) here; the other three values are in the Rust and C libraries.
+
+### `spherical_bessel_y`
+
+- **In plain words:** Gives the value of the special function `spherical_bessel_y` (Bessel function). Use it for waves, round shapes and similar problems.
+
+- **Call:** `y = ricemath.special.spherical_bessel_y(n, x)`, or `[y, err] = ricemath.special.spherical_bessel_y(n, x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | whole number | none | order | whole number, 0 or more. |
+| `x` | `double` or `single` array | none | argument | finite real number. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of `spherical_bessel_y`.
+- **Errors:** An input is not valid or outside the limits (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.spherical_bessel_y(2, 1.5));
+```
+```text
+-1.34571269362
+```
+
+- **Method:** The same Rust core as every other language. The `airy` and `airy_scaled` functions return Ai(x) here; the other three values are in the Rust and C libraries.
+
+### `airy`
+
+- **In plain words:** Gives the value of the special function `airy` (Airy function). Use it for waves, round shapes and similar problems.
+
+- **Call:** `y = ricemath.special.airy(x)`, or `[y, err] = ricemath.special.airy(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | argument | finite real number. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of `airy`.
+- **Errors:** An input is not valid or outside the limits (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.airy(1.5));
+```
+```text
+0.0717494970081
+```
+
+- **Method:** The same Rust core as every other language. The `airy` and `airy_scaled` functions return Ai(x) here; the other three values are in the Rust and C libraries.
+
+### `airy_scaled`
+
+- **In plain words:** Gives the value of the special function `airy_scaled` (Airy function). Use it for waves, round shapes and similar problems.
+
+- **Call:** `y = ricemath.special.airy_scaled(x)`, or `[y, err] = ricemath.special.airy_scaled(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | argument | finite real number. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of `airy_scaled`.
+- **Errors:** An input is not valid or outside the limits (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.airy_scaled(1.5));
+```
+```text
+0.244184897671
+```
+
+- **Method:** The same Rust core as every other language. The `airy` and `airy_scaled` functions return Ai(x) here; the other three values are in the Rust and C libraries.
+
 ## Errors
 
 Every numerical function supports `y = ricemath.special.f(...)` and

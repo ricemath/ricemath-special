@@ -76,15 +76,22 @@ public final class BindingTest {
             if (base.equals("error_kind") || base.equals("error_kind_name")) parameters.add(int.class);
             else if (!base.equals("version")) {
                 for (String param : declaration.split(",")) {
-                    if (param.contains("*")) continue;
+                    if (param.contains("*") || param.strip().startsWith("uint64_t")) continue;
                     parameters.add(param.strip().startsWith("uint32_t") ? long.class
+                            : param.strip().startsWith("int32_t") ? int.class
                             : single ? float.class : double.class);
                 }
+                if (declaration.contains("uint64_t len") && !declaration.contains(" x,")) {
+                    parameters.add((single ? float.class : double.class).arrayType());
+                } else if (declaration.contains("uint64_t len")) parameters.add(int.class);
             }
+            boolean array = declaration.contains("uint64_t len")
+                    || base.equals("airy") || base.equals("airy_scaled");
+            Class<?> element = single ? float.class : double.class;
             Method method = Special.class.getMethod(camel(base), parameters.toArray(Class<?>[]::new));
             require(method.getReturnType() == (base.equals("error_kind") ? SpecialException.Kind.class
                     : base.equals("error_kind_name") || base.equals("version") ? String.class
-                    : single ? float.class : double.class), "return type " + name);
+                    : array ? element.arrayType() : element), "return type " + name);
             require(page.contains("### " + camel(base)), "missing documentation " + base);
             count++;
         }
@@ -146,6 +153,28 @@ public final class BindingTest {
         System.out.println("C reference: " + count + " calls");
     }
 
+    private static void bessel() {
+        for (double x : new double[] {0.5, 2.5, 30.0}) {
+            require(Special.besselJn(0, x) == Special.besselJ0(x), "J0 as order 0");
+            double[] fill = Special.besselJFill(x, 4);
+            require(fill.length == 4 && Math.abs(fill[1] - Special.besselJ1(x)) < 1e-12
+                    && Math.abs(fill[3] - Special.besselJn(3, x)) < 1e-12, "fill");
+            require(Special.besselY1(x) == Special.besselYn(1, x), "Y1 as order 1");
+            require(Special.besselKne(2, x) > 0.0 && Special.besselIne(2, x) > 0.0, "scaled I and K");
+        }
+        double[] four = Special.airy(0.75);
+        require(four.length == 4 && four[0] == Special.airyAi(0.75) && four[3] == Special.airyBip(0.75), "airy");
+        double[] zeros = Special.airyAiZeros(new double[3]);
+        require(zeros.length == 3 && zeros[0] < 0.0 && zeros[1] < zeros[0], "airy zeros");
+        float[] single = Special.besselIFill(1.5f, 3);
+        require(single.length == 3 && Math.abs(single[0] - Special.besselI0(1.5f)) < 1e-6f, "float fill");
+        try { Special.besselY0(-1.0); throw new AssertionError("no exception"); }
+        catch (SpecialException error) { require(error.field.equals("x"), "Y0 negative x"); }
+        try { Special.besselJFill(1.0, 100002); throw new AssertionError("no exception"); }
+        catch (SpecialException error) { require(error.kind == SpecialException.Kind.INVALID_INPUT, "long fill"); }
+        System.out.println("bessel and airy: identities, fills and errors");
+    }
+
     private static void errors() {
         try { Special.beta(2.0, -1.0); throw new AssertionError("no exception"); }
         catch (SpecialException error) {
@@ -196,6 +225,7 @@ public final class BindingTest {
         fixtures(false);
         fixtures(true);
         reference(Path.of(args[0]));
+        bessel();
         errors();
         threads();
     }

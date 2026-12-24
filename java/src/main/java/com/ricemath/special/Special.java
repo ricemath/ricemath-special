@@ -1798,4 +1798,768 @@ public final class Special {
     public static MeasuredResult struveL1(Measured x) {
         return Native.measuredCall(new String[] {"x"}, "rm_special_struve_l1_u", null, x);
     }
+
+    /** Calculate {@code bessel_j0} in double precision.
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double besselJ0(double x) {
+        return Native.call("rm_special_bessel_j0", false, x).doubleValue();
+    }
+
+    /** Calculate {@code bessel_j0} in float precision.
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float besselJ0(float x) {
+        return Native.call("rm_special_bessel_j0_f32", true, x).floatValue();
+    }
+
+    /** Calculate {@code bessel_j1} in double precision.
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double besselJ1(double x) {
+        return Native.call("rm_special_bessel_j1", false, x).doubleValue();
+    }
+
+    /** Calculate {@code bessel_j1} in float precision.
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float besselJ1(float x) {
+        return Native.call("rm_special_bessel_j1_f32", true, x).floatValue();
+    }
+
+    /** Calculate {@code bessel_y0} in double precision.
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double besselY0(double x) {
+        return Native.call("rm_special_bessel_y0", false, x).doubleValue();
+    }
+
+    /** Calculate {@code bessel_y0} in float precision.
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float besselY0(float x) {
+        return Native.call("rm_special_bessel_y0_f32", true, x).floatValue();
+    }
+
+    /** Calculate {@code bessel_y1} in double precision.
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double besselY1(double x) {
+        return Native.call("rm_special_bessel_y1", false, x).doubleValue();
+    }
+
+    /** Calculate {@code bessel_y1} in float precision.
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float besselY1(float x) {
+        return Native.call("rm_special_bessel_y1_f32", true, x).floatValue();
+    }
+
+    /** Calculate {@code bessel_i0} in double precision.
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double besselI0(double x) {
+        return Native.call("rm_special_bessel_i0", false, x).doubleValue();
+    }
+
+    /** Calculate {@code bessel_i0} in float precision.
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float besselI0(float x) {
+        return Native.call("rm_special_bessel_i0_f32", true, x).floatValue();
+    }
+
+    /** Calculate {@code bessel_i1} in double precision.
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double besselI1(double x) {
+        return Native.call("rm_special_bessel_i1", false, x).doubleValue();
+    }
+
+    /** Calculate {@code bessel_i1} in float precision.
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float besselI1(float x) {
+        return Native.call("rm_special_bessel_i1_f32", true, x).floatValue();
+    }
+
+    /** Calculate {@code bessel_i0e} in double precision.
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double besselI0e(double x) {
+        return Native.call("rm_special_bessel_i0e", false, x).doubleValue();
+    }
+
+    /** Calculate {@code bessel_i0e} in float precision.
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float besselI0e(float x) {
+        return Native.call("rm_special_bessel_i0e_f32", true, x).floatValue();
+    }
+
+    /** Calculate {@code bessel_i1e} in double precision.
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double besselI1e(double x) {
+        return Native.call("rm_special_bessel_i1e", false, x).doubleValue();
+    }
+
+    /** Calculate {@code bessel_i1e} in float precision.
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float besselI1e(float x) {
+        return Native.call("rm_special_bessel_i1e_f32", true, x).floatValue();
+    }
+
+    /** Calculate {@code bessel_k0} in double precision.
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double besselK0(double x) {
+        return Native.call("rm_special_bessel_k0", false, x).doubleValue();
+    }
+
+    /** Calculate {@code bessel_k0} in float precision.
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float besselK0(float x) {
+        return Native.call("rm_special_bessel_k0_f32", true, x).floatValue();
+    }
+
+    /** Calculate {@code bessel_k1} in double precision.
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double besselK1(double x) {
+        return Native.call("rm_special_bessel_k1", false, x).doubleValue();
+    }
+
+    /** Calculate {@code bessel_k1} in float precision.
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float besselK1(float x) {
+        return Native.call("rm_special_bessel_k1_f32", true, x).floatValue();
+    }
+
+    /** Calculate {@code bessel_k0e} in double precision.
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double besselK0e(double x) {
+        return Native.call("rm_special_bessel_k0e", false, x).doubleValue();
+    }
+
+    /** Calculate {@code bessel_k0e} in float precision.
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float besselK0e(float x) {
+        return Native.call("rm_special_bessel_k0e_f32", true, x).floatValue();
+    }
+
+    /** Calculate {@code bessel_k1e} in double precision.
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double besselK1e(double x) {
+        return Native.call("rm_special_bessel_k1e", false, x).doubleValue();
+    }
+
+    /** Calculate {@code bessel_k1e} in float precision.
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float besselK1e(float x) {
+        return Native.call("rm_special_bessel_k1e_f32", true, x).floatValue();
+    }
+
+    /** Calculate {@code airy_ai} in double precision.
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double airyAi(double x) {
+        return Native.call("rm_special_airy_ai", false, x).doubleValue();
+    }
+
+    /** Calculate {@code airy_ai} in float precision.
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float airyAi(float x) {
+        return Native.call("rm_special_airy_ai_f32", true, x).floatValue();
+    }
+
+    /** Calculate {@code airy_aip} in double precision.
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double airyAip(double x) {
+        return Native.call("rm_special_airy_aip", false, x).doubleValue();
+    }
+
+    /** Calculate {@code airy_aip} in float precision.
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float airyAip(float x) {
+        return Native.call("rm_special_airy_aip_f32", true, x).floatValue();
+    }
+
+    /** Calculate {@code airy_bi} in double precision.
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double airyBi(double x) {
+        return Native.call("rm_special_airy_bi", false, x).doubleValue();
+    }
+
+    /** Calculate {@code airy_bi} in float precision.
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float airyBi(float x) {
+        return Native.call("rm_special_airy_bi_f32", true, x).floatValue();
+    }
+
+    /** Calculate {@code airy_bip} in double precision.
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double airyBip(double x) {
+        return Native.call("rm_special_airy_bip", false, x).doubleValue();
+    }
+
+    /** Calculate {@code airy_bip} in float precision.
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float airyBip(float x) {
+        return Native.call("rm_special_airy_bip_f32", true, x).floatValue();
+    }
+
+    /** Calculate {@code airy_aie} in double precision.
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double airyAie(double x) {
+        return Native.call("rm_special_airy_aie", false, x).doubleValue();
+    }
+
+    /** Calculate {@code airy_aie} in float precision.
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float airyAie(float x) {
+        return Native.call("rm_special_airy_aie_f32", true, x).floatValue();
+    }
+
+    /** Calculate {@code airy_aipe} in double precision.
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double airyAipe(double x) {
+        return Native.call("rm_special_airy_aipe", false, x).doubleValue();
+    }
+
+    /** Calculate {@code airy_aipe} in float precision.
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float airyAipe(float x) {
+        return Native.call("rm_special_airy_aipe_f32", true, x).floatValue();
+    }
+
+    /** Calculate {@code airy_bie} in double precision.
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double airyBie(double x) {
+        return Native.call("rm_special_airy_bie", false, x).doubleValue();
+    }
+
+    /** Calculate {@code airy_bie} in float precision.
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float airyBie(float x) {
+        return Native.call("rm_special_airy_bie_f32", true, x).floatValue();
+    }
+
+    /** Calculate {@code airy_bipe} in double precision.
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double airyBipe(double x) {
+        return Native.call("rm_special_airy_bipe", false, x).doubleValue();
+    }
+
+    /** Calculate {@code airy_bipe} in float precision.
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float airyBipe(float x) {
+        return Native.call("rm_special_airy_bipe_f32", true, x).floatValue();
+    }
+
+    /** Calculate {@code bessel_jn} in double precision.
+     * @param n order, an integer from -100000 to 100000
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double besselJn(int n, double x) {
+        return Native.call("rm_special_bessel_jn", false, n, x).doubleValue();
+    }
+
+    /** Calculate {@code bessel_jn} in float precision.
+     * @param n order, an integer from -100000 to 100000
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float besselJn(int n, float x) {
+        return Native.call("rm_special_bessel_jn_f32", true, n, x).floatValue();
+    }
+
+    /** Calculate {@code bessel_yn} in double precision.
+     * @param n order, an integer from -100000 to 100000
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double besselYn(int n, double x) {
+        return Native.call("rm_special_bessel_yn", false, n, x).doubleValue();
+    }
+
+    /** Calculate {@code bessel_yn} in float precision.
+     * @param n order, an integer from -100000 to 100000
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float besselYn(int n, float x) {
+        return Native.call("rm_special_bessel_yn_f32", true, n, x).floatValue();
+    }
+
+    /** Calculate {@code bessel_in} in double precision.
+     * @param n order, an integer from -100000 to 100000
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double besselIn(int n, double x) {
+        return Native.call("rm_special_bessel_in", false, n, x).doubleValue();
+    }
+
+    /** Calculate {@code bessel_in} in float precision.
+     * @param n order, an integer from -100000 to 100000
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float besselIn(int n, float x) {
+        return Native.call("rm_special_bessel_in_f32", true, n, x).floatValue();
+    }
+
+    /** Calculate {@code bessel_ine} in double precision.
+     * @param n order, an integer from -100000 to 100000
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double besselIne(int n, double x) {
+        return Native.call("rm_special_bessel_ine", false, n, x).doubleValue();
+    }
+
+    /** Calculate {@code bessel_ine} in float precision.
+     * @param n order, an integer from -100000 to 100000
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float besselIne(int n, float x) {
+        return Native.call("rm_special_bessel_ine_f32", true, n, x).floatValue();
+    }
+
+    /** Calculate {@code bessel_kn} in double precision.
+     * @param n order, an integer from -100000 to 100000
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double besselKn(int n, double x) {
+        return Native.call("rm_special_bessel_kn", false, n, x).doubleValue();
+    }
+
+    /** Calculate {@code bessel_kn} in float precision.
+     * @param n order, an integer from -100000 to 100000
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float besselKn(int n, float x) {
+        return Native.call("rm_special_bessel_kn_f32", true, n, x).floatValue();
+    }
+
+    /** Calculate {@code bessel_kne} in double precision.
+     * @param n order, an integer from -100000 to 100000
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double besselKne(int n, double x) {
+        return Native.call("rm_special_bessel_kne", false, n, x).doubleValue();
+    }
+
+    /** Calculate {@code bessel_kne} in float precision.
+     * @param n order, an integer from -100000 to 100000
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float besselKne(int n, float x) {
+        return Native.call("rm_special_bessel_kne_f32", true, n, x).floatValue();
+    }
+
+    /** Calculate {@code spherical_bessel_j} in double precision.
+     * @param n order, from 0 to 4294967295
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double sphericalBesselJ(long n, double x) {
+        return Native.call("rm_special_spherical_bessel_j", false, Native.unsigned(n), x).doubleValue();
+    }
+
+    /** Calculate {@code spherical_bessel_j} in float precision.
+     * @param n order, from 0 to 4294967295
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float sphericalBesselJ(long n, float x) {
+        return Native.call("rm_special_spherical_bessel_j_f32", true, Native.unsigned(n), x).floatValue();
+    }
+
+    /** Calculate {@code spherical_bessel_y} in double precision.
+     * @param n order, from 0 to 4294967295
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double sphericalBesselY(long n, double x) {
+        return Native.call("rm_special_spherical_bessel_y", false, Native.unsigned(n), x).doubleValue();
+    }
+
+    /** Calculate {@code spherical_bessel_y} in float precision.
+     * @param n order, from 0 to 4294967295
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float sphericalBesselY(long n, float x) {
+        return Native.call("rm_special_spherical_bessel_y_f32", true, Native.unsigned(n), x).floatValue();
+    }
+
+    /** Calculate {@code bessel_j_fill} in double precision.
+     * @param x finite argument; see the user page for its domain
+     * @param count number of values to write
+     * @return the values in order
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double[] besselJFill(double x, int count) {
+        return ((double[]) Native.buffer("rm_special_bessel_j_fill", false, true, count, x));
+    }
+
+    /** Calculate {@code bessel_j_fill} in float precision.
+     * @param x finite argument; see the user page for its domain
+     * @param count number of values to write
+     * @return the values in order
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float[] besselJFill(float x, int count) {
+        return ((float[]) Native.buffer("rm_special_bessel_j_fill_f32", true, true, count, x));
+    }
+
+    /** Calculate {@code bessel_y_fill} in double precision.
+     * @param x finite argument; see the user page for its domain
+     * @param count number of values to write
+     * @return the values in order
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double[] besselYFill(double x, int count) {
+        return ((double[]) Native.buffer("rm_special_bessel_y_fill", false, true, count, x));
+    }
+
+    /** Calculate {@code bessel_y_fill} in float precision.
+     * @param x finite argument; see the user page for its domain
+     * @param count number of values to write
+     * @return the values in order
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float[] besselYFill(float x, int count) {
+        return ((float[]) Native.buffer("rm_special_bessel_y_fill_f32", true, true, count, x));
+    }
+
+    /** Calculate {@code bessel_i_fill} in double precision.
+     * @param x finite argument; see the user page for its domain
+     * @param count number of values to write
+     * @return the values in order
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double[] besselIFill(double x, int count) {
+        return ((double[]) Native.buffer("rm_special_bessel_i_fill", false, true, count, x));
+    }
+
+    /** Calculate {@code bessel_i_fill} in float precision.
+     * @param x finite argument; see the user page for its domain
+     * @param count number of values to write
+     * @return the values in order
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float[] besselIFill(float x, int count) {
+        return ((float[]) Native.buffer("rm_special_bessel_i_fill_f32", true, true, count, x));
+    }
+
+    /** Calculate {@code bessel_ie_fill} in double precision.
+     * @param x finite argument; see the user page for its domain
+     * @param count number of values to write
+     * @return the values in order
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double[] besselIeFill(double x, int count) {
+        return ((double[]) Native.buffer("rm_special_bessel_ie_fill", false, true, count, x));
+    }
+
+    /** Calculate {@code bessel_ie_fill} in float precision.
+     * @param x finite argument; see the user page for its domain
+     * @param count number of values to write
+     * @return the values in order
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float[] besselIeFill(float x, int count) {
+        return ((float[]) Native.buffer("rm_special_bessel_ie_fill_f32", true, true, count, x));
+    }
+
+    /** Calculate {@code bessel_k_fill} in double precision.
+     * @param x finite argument; see the user page for its domain
+     * @param count number of values to write
+     * @return the values in order
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double[] besselKFill(double x, int count) {
+        return ((double[]) Native.buffer("rm_special_bessel_k_fill", false, true, count, x));
+    }
+
+    /** Calculate {@code bessel_k_fill} in float precision.
+     * @param x finite argument; see the user page for its domain
+     * @param count number of values to write
+     * @return the values in order
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float[] besselKFill(float x, int count) {
+        return ((float[]) Native.buffer("rm_special_bessel_k_fill_f32", true, true, count, x));
+    }
+
+    /** Calculate {@code bessel_ke_fill} in double precision.
+     * @param x finite argument; see the user page for its domain
+     * @param count number of values to write
+     * @return the values in order
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double[] besselKeFill(double x, int count) {
+        return ((double[]) Native.buffer("rm_special_bessel_ke_fill", false, true, count, x));
+    }
+
+    /** Calculate {@code bessel_ke_fill} in float precision.
+     * @param x finite argument; see the user page for its domain
+     * @param count number of values to write
+     * @return the values in order
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float[] besselKeFill(float x, int count) {
+        return ((float[]) Native.buffer("rm_special_bessel_ke_fill_f32", true, true, count, x));
+    }
+
+    /** Calculate {@code airy} in double precision.
+     * @param x finite argument; see the user page for its domain
+     * @return the values in order
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double[] airy(double x) {
+        return ((double[]) Native.buffer("rm_special_airy", false, false, 4, x));
+    }
+
+    /** Calculate {@code airy} in float precision.
+     * @param x finite argument; see the user page for its domain
+     * @return the values in order
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float[] airy(float x) {
+        return ((float[]) Native.buffer("rm_special_airy_f32", true, false, 4, x));
+    }
+
+    /** Calculate {@code airy_scaled} in double precision.
+     * @param x finite argument; see the user page for its domain
+     * @return the values in order
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double[] airyScaled(double x) {
+        return ((double[]) Native.buffer("rm_special_airy_scaled", false, false, 4, x));
+    }
+
+    /** Calculate {@code airy_scaled} in float precision.
+     * @param x finite argument; see the user page for its domain
+     * @return the values in order
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float[] airyScaled(float x) {
+        return ((float[]) Native.buffer("rm_special_airy_scaled_f32", true, false, 4, x));
+    }
+
+    /** Calculate {@code airy_ai_zeros} in double precision.
+     * @param out array to fill with the zeros, nearest to 0 first; its length is the count
+     * @return the array that was passed
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double[] airyAiZeros(double[] out) {
+        double[] zeros = (double[]) Native.buffer("rm_special_airy_ai_zeros", false, true, out.length);
+        System.arraycopy(zeros, 0, out, 0, out.length);
+        return out;
+    }
+
+    /** Calculate {@code airy_ai_zeros} in float precision.
+     * @param out array to fill with the zeros, nearest to 0 first; its length is the count
+     * @return the array that was passed
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float[] airyAiZeros(float[] out) {
+        float[] zeros = (float[]) Native.buffer("rm_special_airy_ai_zeros_f32", true, true, out.length);
+        System.arraycopy(zeros, 0, out, 0, out.length);
+        return out;
+    }
+
+    /** Calculate {@code airy_aip_zeros} in double precision.
+     * @param out array to fill with the zeros, nearest to 0 first; its length is the count
+     * @return the array that was passed
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double[] airyAipZeros(double[] out) {
+        double[] zeros = (double[]) Native.buffer("rm_special_airy_aip_zeros", false, true, out.length);
+        System.arraycopy(zeros, 0, out, 0, out.length);
+        return out;
+    }
+
+    /** Calculate {@code airy_aip_zeros} in float precision.
+     * @param out array to fill with the zeros, nearest to 0 first; its length is the count
+     * @return the array that was passed
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float[] airyAipZeros(float[] out) {
+        float[] zeros = (float[]) Native.buffer("rm_special_airy_aip_zeros_f32", true, true, out.length);
+        System.arraycopy(zeros, 0, out, 0, out.length);
+        return out;
+    }
+
+    /** Calculate {@code airy_bi_zeros} in double precision.
+     * @param out array to fill with the zeros, nearest to 0 first; its length is the count
+     * @return the array that was passed
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double[] airyBiZeros(double[] out) {
+        double[] zeros = (double[]) Native.buffer("rm_special_airy_bi_zeros", false, true, out.length);
+        System.arraycopy(zeros, 0, out, 0, out.length);
+        return out;
+    }
+
+    /** Calculate {@code airy_bi_zeros} in float precision.
+     * @param out array to fill with the zeros, nearest to 0 first; its length is the count
+     * @return the array that was passed
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float[] airyBiZeros(float[] out) {
+        float[] zeros = (float[]) Native.buffer("rm_special_airy_bi_zeros_f32", true, true, out.length);
+        System.arraycopy(zeros, 0, out, 0, out.length);
+        return out;
+    }
+
+    /** Calculate {@code airy_bip_zeros} in double precision.
+     * @param out array to fill with the zeros, nearest to 0 first; its length is the count
+     * @return the array that was passed
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double[] airyBipZeros(double[] out) {
+        double[] zeros = (double[]) Native.buffer("rm_special_airy_bip_zeros", false, true, out.length);
+        System.arraycopy(zeros, 0, out, 0, out.length);
+        return out;
+    }
+
+    /** Calculate {@code airy_bip_zeros} in float precision.
+     * @param out array to fill with the zeros, nearest to 0 first; its length is the count
+     * @return the array that was passed
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float[] airyBipZeros(float[] out) {
+        float[] zeros = (float[]) Native.buffer("rm_special_airy_bip_zeros_f32", true, true, out.length);
+        System.arraycopy(zeros, 0, out, 0, out.length);
+        return out;
+    }
 }

@@ -113,7 +113,36 @@ final class Native {
         }
     }
 
-    private static final System.Logger LOG = System.getLogger("com.ricemath.special");
+    // Calls a C function that writes count values: (inputs, out[, len], detail). Returns double[] or float[].
+    static Object buffer(String name, boolean single, boolean withLength, int count, Object... inputs) {
+        if (count < 0) throw SpecialException.invalidArray("count", "must not be negative");
+        ValueLayout value = single ? ValueLayout.JAVA_FLOAT : ValueLayout.JAVA_DOUBLE;
+        int extra = withLength ? 1 : 0;
+        MemoryLayout[] layouts = new MemoryLayout[inputs.length + 2 + extra];
+        for (int i = 0; i < inputs.length; i++) {
+            layouts[i] = inputs[i] instanceof Integer ? ValueLayout.JAVA_INT : value;
+        }
+        layouts[inputs.length] = ValueLayout.ADDRESS;
+        if (withLength) layouts[inputs.length + 1] = ValueLayout.JAVA_LONG;
+        layouts[layouts.length - 1] = ValueLayout.ADDRESS;
+        MethodHandle function = handle(name, FunctionDescriptor.of(ValueLayout.JAVA_INT, layouts));
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(value.byteSize() * Math.max(count, 1), 8);
+            MemorySegment detail = arena.allocate(208, 8);
+            Object[] arguments = new Object[layouts.length];
+            System.arraycopy(inputs, 0, arguments, 0, inputs.length);
+            arguments[inputs.length] = out;
+            if (withLength) arguments[inputs.length + 1] = (long) count;
+            arguments[layouts.length - 1] = detail;
+            int code = (int) invoke(function, arguments);
+            if (code != 0) throw SpecialException.read(detail);
+            MemorySegment used = out.asSlice(0, value.byteSize() * count);
+            if (single) return used.toArray(ValueLayout.JAVA_FLOAT);
+            return used.toArray(ValueLayout.JAVA_DOUBLE);
+        }
+    }
+
+    private static final System.Logger LOG =System.getLogger("com.ricemath.special");
 
     // Calls rm_special_<name>_propagate with n inputs; correlation null means the identity.
     static MeasuredResult propagate(String name, double[] values, double[] stdDevs, double[][] correlation) {

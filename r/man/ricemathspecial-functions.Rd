@@ -96,6 +96,86 @@
 \alias{rm_struve_l0_f32}
 \alias{rm_struve_l1}
 \alias{rm_struve_l1_f32}
+\alias{rm_bessel_j0}
+\alias{rm_bessel_j0_f32}
+\alias{rm_bessel_j1}
+\alias{rm_bessel_j1_f32}
+\alias{rm_bessel_y0}
+\alias{rm_bessel_y0_f32}
+\alias{rm_bessel_y1}
+\alias{rm_bessel_y1_f32}
+\alias{rm_bessel_i0}
+\alias{rm_bessel_i0_f32}
+\alias{rm_bessel_i1}
+\alias{rm_bessel_i1_f32}
+\alias{rm_bessel_i0e}
+\alias{rm_bessel_i0e_f32}
+\alias{rm_bessel_i1e}
+\alias{rm_bessel_i1e_f32}
+\alias{rm_bessel_k0}
+\alias{rm_bessel_k0_f32}
+\alias{rm_bessel_k1}
+\alias{rm_bessel_k1_f32}
+\alias{rm_bessel_k0e}
+\alias{rm_bessel_k0e_f32}
+\alias{rm_bessel_k1e}
+\alias{rm_bessel_k1e_f32}
+\alias{rm_airy_ai}
+\alias{rm_airy_ai_f32}
+\alias{rm_airy_aip}
+\alias{rm_airy_aip_f32}
+\alias{rm_airy_bi}
+\alias{rm_airy_bi_f32}
+\alias{rm_airy_bip}
+\alias{rm_airy_bip_f32}
+\alias{rm_airy_aie}
+\alias{rm_airy_aie_f32}
+\alias{rm_airy_aipe}
+\alias{rm_airy_aipe_f32}
+\alias{rm_airy_bie}
+\alias{rm_airy_bie_f32}
+\alias{rm_airy_bipe}
+\alias{rm_airy_bipe_f32}
+\alias{rm_bessel_jn}
+\alias{rm_bessel_jn_f32}
+\alias{rm_bessel_yn}
+\alias{rm_bessel_yn_f32}
+\alias{rm_bessel_in}
+\alias{rm_bessel_in_f32}
+\alias{rm_bessel_ine}
+\alias{rm_bessel_ine_f32}
+\alias{rm_bessel_kn}
+\alias{rm_bessel_kn_f32}
+\alias{rm_bessel_kne}
+\alias{rm_bessel_kne_f32}
+\alias{rm_spherical_bessel_j}
+\alias{rm_spherical_bessel_j_f32}
+\alias{rm_spherical_bessel_y}
+\alias{rm_spherical_bessel_y_f32}
+\alias{rm_bessel_j_fill}
+\alias{rm_bessel_j_fill_f32}
+\alias{rm_bessel_y_fill}
+\alias{rm_bessel_y_fill_f32}
+\alias{rm_bessel_i_fill}
+\alias{rm_bessel_i_fill_f32}
+\alias{rm_bessel_ie_fill}
+\alias{rm_bessel_ie_fill_f32}
+\alias{rm_bessel_k_fill}
+\alias{rm_bessel_k_fill_f32}
+\alias{rm_bessel_ke_fill}
+\alias{rm_bessel_ke_fill_f32}
+\alias{rm_airy}
+\alias{rm_airy_f32}
+\alias{rm_airy_scaled}
+\alias{rm_airy_scaled_f32}
+\alias{rm_airy_ai_zeros}
+\alias{rm_airy_ai_zeros_f32}
+\alias{rm_airy_aip_zeros}
+\alias{rm_airy_aip_zeros_f32}
+\alias{rm_airy_bi_zeros}
+\alias{rm_airy_bi_zeros_f32}
+\alias{rm_airy_bip_zeros}
+\alias{rm_airy_bip_zeros_f32}
 \alias{rm_version}
 \title{Special functions}
 \description{
@@ -199,6 +279,86 @@ rm_struve_l0(x)
 rm_struve_l0_f32(x)
 rm_struve_l1(x)
 rm_struve_l1_f32(x)
+rm_bessel_j0(x)
+rm_bessel_j0_f32(x)
+rm_bessel_j1(x)
+rm_bessel_j1_f32(x)
+rm_bessel_y0(x)
+rm_bessel_y0_f32(x)
+rm_bessel_y1(x)
+rm_bessel_y1_f32(x)
+rm_bessel_i0(x)
+rm_bessel_i0_f32(x)
+rm_bessel_i1(x)
+rm_bessel_i1_f32(x)
+rm_bessel_i0e(x)
+rm_bessel_i0e_f32(x)
+rm_bessel_i1e(x)
+rm_bessel_i1e_f32(x)
+rm_bessel_k0(x)
+rm_bessel_k0_f32(x)
+rm_bessel_k1(x)
+rm_bessel_k1_f32(x)
+rm_bessel_k0e(x)
+rm_bessel_k0e_f32(x)
+rm_bessel_k1e(x)
+rm_bessel_k1e_f32(x)
+rm_airy_ai(x)
+rm_airy_ai_f32(x)
+rm_airy_aip(x)
+rm_airy_aip_f32(x)
+rm_airy_bi(x)
+rm_airy_bi_f32(x)
+rm_airy_bip(x)
+rm_airy_bip_f32(x)
+rm_airy_aie(x)
+rm_airy_aie_f32(x)
+rm_airy_aipe(x)
+rm_airy_aipe_f32(x)
+rm_airy_bie(x)
+rm_airy_bie_f32(x)
+rm_airy_bipe(x)
+rm_airy_bipe_f32(x)
+rm_bessel_jn(n, x)
+rm_bessel_jn_f32(n, x)
+rm_bessel_yn(n, x)
+rm_bessel_yn_f32(n, x)
+rm_bessel_in(n, x)
+rm_bessel_in_f32(n, x)
+rm_bessel_ine(n, x)
+rm_bessel_ine_f32(n, x)
+rm_bessel_kn(n, x)
+rm_bessel_kn_f32(n, x)
+rm_bessel_kne(n, x)
+rm_bessel_kne_f32(n, x)
+rm_spherical_bessel_j(n, x)
+rm_spherical_bessel_j_f32(n, x)
+rm_spherical_bessel_y(n, x)
+rm_spherical_bessel_y_f32(n, x)
+rm_bessel_j_fill(x, len)
+rm_bessel_j_fill_f32(x, len)
+rm_bessel_y_fill(x, len)
+rm_bessel_y_fill_f32(x, len)
+rm_bessel_i_fill(x, len)
+rm_bessel_i_fill_f32(x, len)
+rm_bessel_ie_fill(x, len)
+rm_bessel_ie_fill_f32(x, len)
+rm_bessel_k_fill(x, len)
+rm_bessel_k_fill_f32(x, len)
+rm_bessel_ke_fill(x, len)
+rm_bessel_ke_fill_f32(x, len)
+rm_airy(x)
+rm_airy_f32(x)
+rm_airy_scaled(x)
+rm_airy_scaled_f32(x)
+rm_airy_ai_zeros(len)
+rm_airy_ai_zeros_f32(len)
+rm_airy_aip_zeros(len)
+rm_airy_aip_zeros_f32(len)
+rm_airy_bi_zeros(len)
+rm_airy_bi_zeros_f32(len)
+rm_airy_bip_zeros(len)
+rm_airy_bip_zeros_f32(len)
 rm_version()
 }
 \arguments{
@@ -208,6 +368,7 @@ rm_version()
 \item{d2}{One number with no unit.}
 \item{df}{One number with no unit.}
 \item{k}{One number with no unit.}
+\item{len}{One number with no unit.}
 \item{ln_p}{One number with no unit.}
 \item{n}{One number with no unit.}
 \item{p}{One number with no unit.}
@@ -217,7 +378,8 @@ rm_version()
 \item{x}{One number with no unit.}
 }
 \value{
-One number. \code{rm_version} gives the version text of the C library.
+One number, except for the Airy functions (four numbers) and the functions with a
+\code{len} argument (\code{len} numbers). \code{rm_version} gives the version text of the C library.
 }
 \section{Errors}{
 A rejected input raises a condition of class \code{ricemath_error}
