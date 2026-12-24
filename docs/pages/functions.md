@@ -1662,3 +1662,94 @@ The Faddeeva function `w(z) = exp(-z^2) erfc(-i z)` is the complex error functio
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-special/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-special/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+
+### bessel_i_nu
+
+**In plain words:** Gives the modified Bessel function I of real order `nu`. Use it for the Matern covariance and the von Mises-Fisher distribution.
+
+**Inputs:**
+- `nu`: the order, a real number, no unit, `|nu| <= 200`.
+- `x`: a real number, no unit, from 0 to 100000.
+
+**Result:** I_nu(x); for the pair, a tuple of two numbers.
+
+**It fails when:** `nu` or `x` is NaN, infinite or outside the range; the result is above the largest `f64`; `x = 0` with a negative non-whole `nu` for `I` (not supported).
+
+**Method:** Trapezoid rule for K and the recurrence in the order; series or continued fraction with the Wronskian for I. See `docs/expansion/bessel-real-order-rs.md`.
+
+**More detail:** The relative error is at most 5e-15 (1e-13 near `x` = `nu`). For example `bessel_i_nu(0.5_f64, 1.0)` is 0.9376748882454877.
+
+**How it fits:** Real-order companion of [bessel_in](#bessel_in) and [bessel_kn](#bessel_kn).
+
+### bessel_k_nu
+
+**In plain words:** Gives the modified Bessel function K of real order `nu`; it gives `+infinity` at `x = 0`. Use it for the Matern covariance and the von Mises-Fisher distribution.
+
+**Inputs:**
+- `nu`: the order, a real number, no unit, `|nu| <= 200`.
+- `x`: a real number, no unit, from 0 to 100000.
+
+**Result:** K_nu(x); for the pair, a tuple of two numbers.
+
+**It fails when:** `nu` or `x` is NaN, infinite or outside the range; the result is above the largest `f64`; `x = 0` with a negative non-whole `nu` for `I` (not supported).
+
+**Method:** Trapezoid rule for K and the recurrence in the order; series or continued fraction with the Wronskian for I. See `docs/expansion/bessel-real-order-rs.md`.
+
+**More detail:** The relative error is at most 5e-15 (1e-13 near `x` = `nu`). For example `bessel_k_nu(0.5_f64, 1.0)` is 0.46106850444789456.
+
+**How it fits:** Real-order companion of [bessel_in](#bessel_in) and [bessel_kn](#bessel_kn).
+
+### bessel_i_nu_scaled
+
+**In plain words:** Gives `exp(-x)` times [bessel_i_nu](#bessel_i_nu); it does not overflow for large `x`. Use it for the Matern covariance and the von Mises-Fisher distribution.
+
+**Inputs:**
+- `nu`: the order, a real number, no unit, `|nu| <= 200`.
+- `x`: a real number, no unit, from 0 to 100000.
+
+**Result:** exp(-x) I_nu(x); for the pair, a tuple of two numbers.
+
+**It fails when:** `nu` or `x` is NaN, infinite or outside the range; the result is above the largest `f64`; `x = 0` with a negative non-whole `nu` for `I` (not supported).
+
+**Method:** Trapezoid rule for K and the recurrence in the order; series or continued fraction with the Wronskian for I. See `docs/expansion/bessel-real-order-rs.md`.
+
+**More detail:** The relative error is at most 5e-15 (1e-13 near `x` = `nu`). For example `bessel_i_nu_scaled(0.5_f64, 1.0)` is 0.3449513138882446.
+
+**How it fits:** Real-order companion of [bessel_in](#bessel_in) and [bessel_kn](#bessel_kn).
+
+### bessel_k_nu_scaled
+
+**In plain words:** Gives `exp(x)` times [bessel_k_nu](#bessel_k_nu); it does not fall to 0 for large `x`. Use it for the Matern covariance and the von Mises-Fisher distribution.
+
+**Inputs:**
+- `nu`: the order, a real number, no unit, `|nu| <= 200`.
+- `x`: a real number, no unit, from 0 to 100000.
+
+**Result:** exp(x) K_nu(x); for the pair, a tuple of two numbers.
+
+**It fails when:** `nu` or `x` is NaN, infinite or outside the range; the result is above the largest `f64`; `x = 0` with a negative non-whole `nu` for `I` (not supported).
+
+**Method:** Trapezoid rule for K and the recurrence in the order; series or continued fraction with the Wronskian for I. See `docs/expansion/bessel-real-order-rs.md`.
+
+**More detail:** The relative error is at most 5e-15 (1e-13 near `x` = `nu`). For example `bessel_k_nu_scaled(0.5_f64, 1.0)` is 1.2533141373155003.
+
+**How it fits:** Real-order companion of [bessel_in](#bessel_in) and [bessel_kn](#bessel_kn).
+
+### bessel_ik_nu
+
+**In plain words:** Gives `I` and `K` of real order in one call. Use it for the Matern covariance and the von Mises-Fisher distribution.
+
+**Inputs:**
+- `nu`: the order, a real number, no unit, `|nu| <= 200`.
+- `x`: a real number, no unit, from 0 to 100000.
+
+**Result:** (I_nu(x), K_nu(x)); for the pair, a tuple of two numbers.
+
+**It fails when:** `nu` or `x` is NaN, infinite or outside the range; the result is above the largest `f64`; `x = 0` with a negative non-whole `nu` for `I` (not supported).
+
+**Method:** Trapezoid rule for K and the recurrence in the order; series or continued fraction with the Wronskian for I. See `docs/expansion/bessel-real-order-rs.md`.
+
+**More detail:** The relative error is at most 5e-15 (1e-13 near `x` = `nu`). For example `bessel_ik_nu(0.5_f64, 1.0)` is (0.9376748882454877, 0.46106850444789456).
+
+**How it fits:** Real-order companion of [bessel_in](#bessel_in) and [bessel_kn](#bessel_kn).
