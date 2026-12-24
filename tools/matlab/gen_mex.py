@@ -217,6 +217,29 @@ def adaptor(func: dict) -> str:
     exact = ("uint32_t", "int32_t")
     cast = [f"({t})a[{i}]" if t in exact else f"a[{i}]" for i, t in enumerate(kinds)]
     cast32 = [c if c.startswith(("(uint32_t)", "(int32_t)")) else f"(float){c}" for c in cast]
+    four = name in ("airy", "airy_scaled")  # these exports write four values; keep Ai
+    if four:
+        return (
+            f"static int32_t rm_adapt_{name}(const double *a, int single, double *out,\n"
+            "                               rm_special_error_detail *detail)\n"
+            "{\n"
+            "    int32_t code;\n"
+            "    if (single != 0) {\n"
+            "        float r[4] = {0.0F, 0.0F, 0.0F, 0.0F};\n"
+            f"        code = rm_special_{name}_f32({', '.join(cast32)}, r, detail);\n"
+            "        if (code == 0) {\n"
+            "            *out = (double)r[0];\n"
+            "        }\n"
+            "    } else {\n"
+            "        double r[4] = {0.0, 0.0, 0.0, 0.0};\n"
+            f"        code = rm_special_{name}({', '.join(cast)}, r, detail);\n"
+            "        if (code == 0) {\n"
+            "            *out = r[0];\n"
+            "        }\n"
+            "    }\n"
+            "    return code;\n"
+            "}\n"
+        )
     return (
         f"static int32_t rm_adapt_{name}(const double *a, int single, double *out,\n"
         "                               rm_special_error_detail *detail)\n"
