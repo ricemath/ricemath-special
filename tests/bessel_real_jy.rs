@@ -124,7 +124,7 @@ fn spot_values_and_closed_form() {
     ));
     // J_1/2(x) = sqrt(2/(pi x)) sin x
     for x in [0.1, 0.7, 1.3, 2.0, 2.7] {
-        let c = (2.0 / (std::f64::consts::PI * x)).sqrt();
+        let c = (2.0 / (core::f64::consts::PI * x)).sqrt();
         assert!(
             near(bessel_j_nu(0.5, x).unwrap(), c * x.sin(), 2.2e-15),
             "x {x}"
