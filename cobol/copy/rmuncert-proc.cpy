@@ -495,9 +495,10 @@
            PERFORM RM-READ-NOTE-U.
 
        RM-EXPINT-EN-U.
-           MOVE 2 TO RM-U-COUNT
+           MOVE 1 TO RM-U-COUNT
            CALL "rm_special_expint_en_propagate"
-               USING BY REFERENCE RM-U-IN
+               USING BY VALUE RM-U-ORDER
+                     BY REFERENCE RM-U-IN
                      BY VALUE RM-U-NULL
                      BY REFERENCE RM-U-OUT
                      BY REFERENCE RM-U-GRAD
@@ -506,9 +507,10 @@
            PERFORM RM-READ-NOTE-U.
 
        RM-POLYGAMMA-U.
-           MOVE 2 TO RM-U-COUNT
+           MOVE 1 TO RM-U-COUNT
            CALL "rm_special_polygamma_propagate"
-               USING BY REFERENCE RM-U-IN
+               USING BY VALUE RM-U-ORDER
+                     BY REFERENCE RM-U-IN
                      BY VALUE RM-U-NULL
                      BY REFERENCE RM-U-OUT
                      BY REFERENCE RM-U-GRAD

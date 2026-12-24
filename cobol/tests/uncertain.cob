@@ -207,7 +207,7 @@
                    MOVE WS-NUM TO WS-DV(WS-I)
                END-IF
            END-PERFORM
-           DISPLAY "ROW " FUNCTION TRIM(WS-BASE) " " FUNCTION TRIM(WS-XS)
+           MOVE 0 TO RM-U-SHIFT
            PERFORM RM-BY-NAME-U
            IF RM-U-STATUS = 0
                ADD 1 TO WS-ROWS
@@ -219,10 +219,11 @@
                IF WS-DIFF > WS-LIM PERFORM FAIL END-IF
                IF RM-U-NOTE-KIND = 0
                    PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > RM-U-COUNT
-                       IF WS-DNAN(WS-I) = 0
+                       COMPUTE WS-K = WS-I + RM-U-SHIFT
+                       IF WS-DNAN(WS-K) = 0
                            COMPUTE WS-DIFF = FUNCTION ABS(
-                               RM-U-SLOPE(WS-I) - WS-DV(WS-I))
-                           COMPUTE WS-LIM = 1.0E-6 * FUNCTION ABS(WS-DV(WS-I))
+                               RM-U-SLOPE(WS-I) - WS-DV(WS-K))
+                           COMPUTE WS-LIM = 1.0E-6 * FUNCTION ABS(WS-DV(WS-K))
                                + 1.0E-12
                            IF WS-DIFF > WS-LIM
                                DISPLAY "gradient " WS-I " of "

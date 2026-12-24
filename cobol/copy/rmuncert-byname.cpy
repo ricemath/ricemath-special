@@ -45,7 +45,15 @@
        WHEN "struve_l0" PERFORM RM-STRUVE-L0-U
        WHEN "struve_l1" PERFORM RM-STRUVE-L1-U
        WHEN "binomial_cdf" PERFORM RM-BINOMIAL-CDF-U
-       WHEN "expint_en" PERFORM RM-EXPINT-EN-U
-       WHEN "polygamma" PERFORM RM-POLYGAMMA-U
+       WHEN "expint_en"
+           MOVE RM-U-VALUE(1) TO RM-U-ORDER
+           MOVE RM-U-INPUT(2) TO RM-U-INPUT(1)
+           MOVE 1 TO RM-U-SHIFT
+           PERFORM RM-EXPINT-EN-U
+       WHEN "polygamma"
+           MOVE RM-U-VALUE(1) TO RM-U-ORDER
+           MOVE RM-U-INPUT(2) TO RM-U-INPUT(1)
+           MOVE 1 TO RM-U-SHIFT
+           PERFORM RM-POLYGAMMA-U
        WHEN OTHER MOVE -1 TO RM-U-STATUS
        END-EVALUATE.

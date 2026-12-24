@@ -22,6 +22,9 @@
        01 RM-U-GRAD.
           05 RM-U-SLOPE                COMP-2 OCCURS 3.
        01 RM-U-STATUS                  BINARY-LONG.
+*> Integer order n of expint_en and polygamma: set it before PERFORM.
+       01 RM-U-ORDER                   BINARY-LONG UNSIGNED.
+       01 RM-U-SHIFT                   BINARY-LONG.
        01 RM-U-COUNT                   BINARY-LONG.
        01 RM-U-NULL                    USAGE POINTER.
        01 RM-U-NAME                    PIC X(32).
