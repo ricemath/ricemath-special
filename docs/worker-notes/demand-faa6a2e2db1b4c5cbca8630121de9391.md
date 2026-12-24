@@ -1,0 +1,2 @@
+Plan: study fortran _propagate work (task 2), mirror in cobol copybook + example + page. Start 03:21:39
+03:21:51 no cobol page/test/gate exist; creating cobol/copy/RMUNCERT.cpy, cobol/examples/uncertain.cob, cobol/README.md, tests/cobol_uncertain.rs
