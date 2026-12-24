@@ -29,6 +29,45 @@ module ricemath_special
 
   public :: rm_error_kind, rm_error_kind_name, rm_version, rm_detail_field, rm_detail_reason
 
+  ! Uncertain calls: one measured number (value, std_dev) for each input.
+  ! The plain calls above do not use these types and do not change.
+  integer, parameter, public :: rm_invalid_correlation = 7
+  integer, parameter, public :: rm_unavailable = 8
+  integer, parameter, public :: rm_note_none = 0
+  integer, parameter, public :: rm_note_near_limit = 1
+  integer, parameter, public :: rm_note_unavailable = 2
+
+  !> A measured number: the nominal value and its standard deviation (0 is exact).
+  type, public :: measured
+    real(c_double) :: value = 0
+    real(c_double) :: std_dev = 0
+  end type measured
+
+  !> The result of an uncertain call. gradient(1:n_inputs) holds the partial
+  !> derivatives of the value in input order. note_kind is rm_note_none,
+  !> rm_note_near_limit or rm_note_unavailable; read the text with rm_note_text.
+  type, public :: measured_result
+    real(c_double) :: value = 0
+    real(c_double) :: std_dev = 0
+    real(c_double) :: gradient(3) = 0
+    integer :: n_inputs = 0
+    integer :: note_kind = 0
+    character(len=16) :: note_input = ''
+  end type measured_result
+
+  type, bind(c) :: c_measured
+    real(c_double) :: value
+    real(c_double) :: std_dev
+  end type c_measured
+
+  type, bind(c) :: c_measured_out
+    real(c_double) :: value
+    real(c_double) :: std_dev
+    integer(c_int32_t) :: note
+  end type c_measured_out
+
+  public :: rm_note_text
+
   interface
     function c_error_kind(code) bind(c, name='rm_special_error_kind') result(kind)
       import :: c_int32_t
@@ -966,7 +1005,366 @@ module ricemath_special
   end interface rm_struve_l1
   public :: rm_struve_l1, rm_struve_l1_f64, rm_struve_l1_f32
 
+  ! The C functions with the ending _propagate. All have this one shape.
+  abstract interface
+    function c_prop_t(i, c, o, g, d) bind(c) result(code)
+      import :: c_measured, c_ptr, c_measured_out, c_double, rm_error_detail, c_int32_t
+      type(c_measured) :: i(*)
+      type(c_ptr), value :: c
+      type(c_measured_out) :: o
+      real(c_double) :: g(*)
+      type(rm_error_detail) :: d
+      integer(c_int32_t) :: code
+    end function c_prop_t
+  end interface
+
+  interface
+    function c_p_gamma(i, c, o, g, d) bind(c, name='rm_special_gamma_propagate') result(code)
+      import :: c_measured, c_ptr, c_measured_out, c_double, rm_error_detail, c_int32_t
+      type(c_measured) :: i(*); type(c_ptr), value :: c; type(c_measured_out) :: o
+      real(c_double) :: g(*); type(rm_error_detail) :: d; integer(c_int32_t) :: code
+    end function c_p_gamma
+    function c_p_ln_gamma(i, c, o, g, d) bind(c, name='rm_special_ln_gamma_propagate') result(code)
+      import :: c_measured, c_ptr, c_measured_out, c_double, rm_error_detail, c_int32_t
+      type(c_measured) :: i(*); type(c_ptr), value :: c; type(c_measured_out) :: o
+      real(c_double) :: g(*); type(rm_error_detail) :: d; integer(c_int32_t) :: code
+    end function c_p_ln_gamma
+    function c_p_digamma(i, c, o, g, d) bind(c, name='rm_special_digamma_propagate') result(code)
+      import :: c_measured, c_ptr, c_measured_out, c_double, rm_error_detail, c_int32_t
+      type(c_measured) :: i(*); type(c_ptr), value :: c; type(c_measured_out) :: o
+      real(c_double) :: g(*); type(rm_error_detail) :: d; integer(c_int32_t) :: code
+    end function c_p_digamma
+    function c_p_trigamma(i, c, o, g, d) bind(c, name='rm_special_trigamma_propagate') result(code)
+      import :: c_measured, c_ptr, c_measured_out, c_double, rm_error_detail, c_int32_t
+      type(c_measured) :: i(*); type(c_ptr), value :: c; type(c_measured_out) :: o
+      real(c_double) :: g(*); type(rm_error_detail) :: d; integer(c_int32_t) :: code
+    end function c_p_trigamma
+    function c_p_erf(i, c, o, g, d) bind(c, name='rm_special_erf_propagate') result(code)
+      import :: c_measured, c_ptr, c_measured_out, c_double, rm_error_detail, c_int32_t
+      type(c_measured) :: i(*); type(c_ptr), value :: c; type(c_measured_out) :: o
+      real(c_double) :: g(*); type(rm_error_detail) :: d; integer(c_int32_t) :: code
+    end function c_p_erf
+    function c_p_erfc(i, c, o, g, d) bind(c, name='rm_special_erfc_propagate') result(code)
+      import :: c_measured, c_ptr, c_measured_out, c_double, rm_error_detail, c_int32_t
+      type(c_measured) :: i(*); type(c_ptr), value :: c; type(c_measured_out) :: o
+      real(c_double) :: g(*); type(rm_error_detail) :: d; integer(c_int32_t) :: code
+    end function c_p_erfc
+    function c_p_erfcx(i, c, o, g, d) bind(c, name='rm_special_erfcx_propagate') result(code)
+      import :: c_measured, c_ptr, c_measured_out, c_double, rm_error_detail, c_int32_t
+      type(c_measured) :: i(*); type(c_ptr), value :: c; type(c_measured_out) :: o
+      real(c_double) :: g(*); type(rm_error_detail) :: d; integer(c_int32_t) :: code
+    end function c_p_erfcx
+    function c_p_dawson(i, c, o, g, d) bind(c, name='rm_special_dawson_propagate') result(code)
+      import :: c_measured, c_ptr, c_measured_out, c_double, rm_error_detail, c_int32_t
+      type(c_measured) :: i(*); type(c_ptr), value :: c; type(c_measured_out) :: o
+      real(c_double) :: g(*); type(rm_error_detail) :: d; integer(c_int32_t) :: code
+    end function c_p_dawson
+    function c_p_beta(i, c, o, g, d) bind(c, name='rm_special_beta_propagate') result(code)
+      import :: c_measured, c_ptr, c_measured_out, c_double, rm_error_detail, c_int32_t
+      type(c_measured) :: i(*); type(c_ptr), value :: c; type(c_measured_out) :: o
+      real(c_double) :: g(*); type(rm_error_detail) :: d; integer(c_int32_t) :: code
+    end function c_p_beta
+    function c_p_ln_beta(i, c, o, g, d) bind(c, name='rm_special_ln_beta_propagate') result(code)
+      import :: c_measured, c_ptr, c_measured_out, c_double, rm_error_detail, c_int32_t
+      type(c_measured) :: i(*); type(c_ptr), value :: c; type(c_measured_out) :: o
+      real(c_double) :: g(*); type(rm_error_detail) :: d; integer(c_int32_t) :: code
+    end function c_p_ln_beta
+    function c_p_gamma_ratio(i, c, o, g, d) bind(c, name='rm_special_gamma_ratio_propagate') result(code)
+      import :: c_measured, c_ptr, c_measured_out, c_double, rm_error_detail, c_int32_t
+      type(c_measured) :: i(*); type(c_ptr), value :: c; type(c_measured_out) :: o
+      real(c_double) :: g(*); type(rm_error_detail) :: d; integer(c_int32_t) :: code
+    end function c_p_gamma_ratio
+    function c_p_pochhammer(i, c, o, g, d) bind(c, name='rm_special_pochhammer_propagate') result(code)
+      import :: c_measured, c_ptr, c_measured_out, c_double, rm_error_detail, c_int32_t
+      type(c_measured) :: i(*); type(c_ptr), value :: c; type(c_measured_out) :: o
+      real(c_double) :: g(*); type(rm_error_detail) :: d; integer(c_int32_t) :: code
+    end function c_p_pochhammer
+    function c_p_gamma_p(i, c, o, g, d) bind(c, name='rm_special_gamma_p_propagate') result(code)
+      import :: c_measured, c_ptr, c_measured_out, c_double, rm_error_detail, c_int32_t
+      type(c_measured) :: i(*); type(c_ptr), value :: c; type(c_measured_out) :: o
+      real(c_double) :: g(*); type(rm_error_detail) :: d; integer(c_int32_t) :: code
+    end function c_p_gamma_p
+    function c_p_gamma_q(i, c, o, g, d) bind(c, name='rm_special_gamma_q_propagate') result(code)
+      import :: c_measured, c_ptr, c_measured_out, c_double, rm_error_detail, c_int32_t
+      type(c_measured) :: i(*); type(c_ptr), value :: c; type(c_measured_out) :: o
+      real(c_double) :: g(*); type(rm_error_detail) :: d; integer(c_int32_t) :: code
+    end function c_p_gamma_q
+    function c_p_gamma_p_inv(i, c, o, g, d) bind(c, name='rm_special_gamma_p_inv_propagate') result(code)
+      import :: c_measured, c_ptr, c_measured_out, c_double, rm_error_detail, c_int32_t
+      type(c_measured) :: i(*); type(c_ptr), value :: c; type(c_measured_out) :: o
+      real(c_double) :: g(*); type(rm_error_detail) :: d; integer(c_int32_t) :: code
+    end function c_p_gamma_p_inv
+    function c_p_gamma_q_inv(i, c, o, g, d) bind(c, name='rm_special_gamma_q_inv_propagate') result(code)
+      import :: c_measured, c_ptr, c_measured_out, c_double, rm_error_detail, c_int32_t
+      type(c_measured) :: i(*); type(c_ptr), value :: c; type(c_measured_out) :: o
+      real(c_double) :: g(*); type(rm_error_detail) :: d; integer(c_int32_t) :: code
+    end function c_p_gamma_q_inv
+    function c_p_beta_inc(i, c, o, g, d) bind(c, name='rm_special_beta_inc_propagate') result(code)
+      import :: c_measured, c_ptr, c_measured_out, c_double, rm_error_detail, c_int32_t
+      type(c_measured) :: i(*); type(c_ptr), value :: c; type(c_measured_out) :: o
+      real(c_double) :: g(*); type(rm_error_detail) :: d; integer(c_int32_t) :: code
+    end function c_p_beta_inc
+    function c_p_beta_inc_inv(i, c, o, g, d) bind(c, name='rm_special_beta_inc_inv_propagate') result(code)
+      import :: c_measured, c_ptr, c_measured_out, c_double, rm_error_detail, c_int32_t
+      type(c_measured) :: i(*); type(c_ptr), value :: c; type(c_measured_out) :: o
+      real(c_double) :: g(*); type(rm_error_detail) :: d; integer(c_int32_t) :: code
+    end function c_p_beta_inc_inv
+    function c_note_text(note) bind(c, name='rm_special_note_text') result(p)
+      import :: c_int32_t, c_ptr
+      integer(c_int32_t), value :: note
+      type(c_ptr) :: p
+    end function c_note_text
+  end interface
+
+  ! The measured forms join the generic names of the plain procedures.
+  interface rm_gamma; module procedure rm_gamma_u; end interface rm_gamma
+  interface rm_ln_gamma; module procedure rm_ln_gamma_u; end interface rm_ln_gamma
+  interface rm_digamma; module procedure rm_digamma_u; end interface rm_digamma
+  interface rm_trigamma; module procedure rm_trigamma_u; end interface rm_trigamma
+  interface rm_erf; module procedure rm_erf_u; end interface rm_erf
+  interface rm_erfc; module procedure rm_erfc_u; end interface rm_erfc
+  interface rm_erfcx; module procedure rm_erfcx_u; end interface rm_erfcx
+  interface rm_dawson; module procedure rm_dawson_u; end interface rm_dawson
+  interface rm_beta; module procedure rm_beta_u; end interface rm_beta
+  interface rm_ln_beta; module procedure rm_ln_beta_u; end interface rm_ln_beta
+  interface rm_gamma_ratio; module procedure rm_gamma_ratio_u; end interface rm_gamma_ratio
+  interface rm_pochhammer; module procedure rm_pochhammer_u; end interface rm_pochhammer
+  interface rm_gamma_p; module procedure rm_gamma_p_u; end interface rm_gamma_p
+  interface rm_gamma_q; module procedure rm_gamma_q_u; end interface rm_gamma_q
+  interface rm_gamma_p_inv; module procedure rm_gamma_p_inv_u; end interface rm_gamma_p_inv
+  interface rm_gamma_q_inv; module procedure rm_gamma_q_inv_u; end interface rm_gamma_q_inv
+  interface rm_beta_inc; module procedure rm_beta_inc_u; end interface rm_beta_inc
+  interface rm_beta_inc_inv; module procedure rm_beta_inc_inv_u; end interface rm_beta_inc_inv
+
 contains
+
+  ! Runs one C function with the ending _propagate and fills the result.
+  subroutine run_u(f, names, inp, res, status, correlation, detail)
+    procedure(c_prop_t) :: f
+    character(len=*), intent(in) :: names(:)
+    type(measured), intent(in) :: inp(:)
+    type(measured_result), intent(out) :: res
+    integer, intent(out) :: status
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_error_detail), optional, intent(inout) :: detail
+    type(c_measured) :: cin(size(inp))
+    type(c_measured_out) :: cout
+    type(rm_error_detail) :: det
+    real(c_double) :: grad(3)
+    real(c_double), target :: cm(9)
+    type(c_ptr) :: cptr
+    integer :: n, i, j, pos
+    n = size(inp)
+    res%n_inputs = n
+    cptr = c_null_ptr
+    do i = 1, n
+      cin(i) = c_measured(inp(i)%value, inp(i)%std_dev)
+    end do
+    if (present(correlation)) then
+      if (size(correlation, 1) /= n .or. size(correlation, 2) /= n) then
+        status = rm_invalid_correlation
+        return
+      end if
+      do i = 1, n
+        do j = 1, n
+          cm((i - 1)*n + j) = correlation(i, j)   ! C reads row-major
+        end do
+      end do
+      cptr = c_loc(cm)
+    end if
+    det%field(1) = c_null_char
+    det%reason(1) = c_null_char
+    grad = 0
+    status = int(f(cin, cptr, cout, grad, det))
+    if (present(detail)) detail = det
+    if (status /= 0) return
+    res%value = cout%value
+    res%std_dev = cout%std_dev
+    res%gradient = grad
+    res%note_kind = int(iand(cout%note, 255_c_int32_t))
+    pos = int(cout%note/256_c_int32_t)
+    if (pos >= 1 .and. pos <= n) res%note_input = trim(names(pos))
+  end subroutine run_u
+
+  !> The text of the note of a result: empty, near_limit with the input, or unavailable.
+  function rm_note_text(res) result(s)
+    type(measured_result), intent(in) :: res
+    character(len=:), allocatable :: s
+    select case (res%note_kind)
+    case (rm_note_near_limit)
+      if (len_trim(res%note_input) > 0) then
+        s = 'near_limit: ' // trim(res%note_input)
+      else
+        s = 'near_limit: formula seam'
+      end if
+    case (rm_note_unavailable)
+      s = c_to_string(c_note_text(int(rm_note_unavailable, c_int32_t)))
+    case default
+      s = ''
+    end select
+  end function rm_note_text
+
+  subroutine rm_gamma_u(x, result, status, correlation, detail)
+    type(measured), intent(in) :: x
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_error_detail), optional, intent(inout) :: detail
+    call run_u(c_p_gamma, [character(len=8) :: 'x'], [x], result, status, correlation, detail)
+  end subroutine rm_gamma_u
+
+  subroutine rm_ln_gamma_u(x, result, status, correlation, detail)
+    type(measured), intent(in) :: x
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_error_detail), optional, intent(inout) :: detail
+    call run_u(c_p_ln_gamma, [character(len=8) :: 'x'], [x], result, status, correlation, detail)
+  end subroutine rm_ln_gamma_u
+
+  subroutine rm_digamma_u(x, result, status, correlation, detail)
+    type(measured), intent(in) :: x
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_error_detail), optional, intent(inout) :: detail
+    call run_u(c_p_digamma, [character(len=8) :: 'x'], [x], result, status, correlation, detail)
+  end subroutine rm_digamma_u
+
+  subroutine rm_trigamma_u(x, result, status, correlation, detail)
+    type(measured), intent(in) :: x
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_error_detail), optional, intent(inout) :: detail
+    call run_u(c_p_trigamma, [character(len=8) :: 'x'], [x], result, status, correlation, detail)
+  end subroutine rm_trigamma_u
+
+  subroutine rm_erf_u(x, result, status, correlation, detail)
+    type(measured), intent(in) :: x
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_error_detail), optional, intent(inout) :: detail
+    call run_u(c_p_erf, [character(len=8) :: 'x'], [x], result, status, correlation, detail)
+  end subroutine rm_erf_u
+
+  subroutine rm_erfc_u(x, result, status, correlation, detail)
+    type(measured), intent(in) :: x
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_error_detail), optional, intent(inout) :: detail
+    call run_u(c_p_erfc, [character(len=8) :: 'x'], [x], result, status, correlation, detail)
+  end subroutine rm_erfc_u
+
+  subroutine rm_erfcx_u(x, result, status, correlation, detail)
+    type(measured), intent(in) :: x
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_error_detail), optional, intent(inout) :: detail
+    call run_u(c_p_erfcx, [character(len=8) :: 'x'], [x], result, status, correlation, detail)
+  end subroutine rm_erfcx_u
+
+  subroutine rm_dawson_u(x, result, status, correlation, detail)
+    type(measured), intent(in) :: x
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_error_detail), optional, intent(inout) :: detail
+    call run_u(c_p_dawson, [character(len=8) :: 'x'], [x], result, status, correlation, detail)
+  end subroutine rm_dawson_u
+
+  subroutine rm_beta_u(a, b, result, status, correlation, detail)
+    type(measured), intent(in) :: a, b
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_error_detail), optional, intent(inout) :: detail
+    call run_u(c_p_beta, [character(len=8) :: 'a', 'b'], [a, b], result, status, correlation, detail)
+  end subroutine rm_beta_u
+
+  subroutine rm_ln_beta_u(a, b, result, status, correlation, detail)
+    type(measured), intent(in) :: a, b
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_error_detail), optional, intent(inout) :: detail
+    call run_u(c_p_ln_beta, [character(len=8) :: 'a', 'b'], [a, b], result, status, correlation, detail)
+  end subroutine rm_ln_beta_u
+
+  subroutine rm_gamma_ratio_u(a, b, result, status, correlation, detail)
+    type(measured), intent(in) :: a, b
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_error_detail), optional, intent(inout) :: detail
+    call run_u(c_p_gamma_ratio, [character(len=8) :: 'a', 'b'], [a, b], result, status, correlation, detail)
+  end subroutine rm_gamma_ratio_u
+
+  subroutine rm_pochhammer_u(x, n, result, status, correlation, detail)
+    type(measured), intent(in) :: x, n
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_error_detail), optional, intent(inout) :: detail
+    call run_u(c_p_pochhammer, [character(len=8) :: 'x', 'n'], [x, n], result, status, correlation, detail)
+  end subroutine rm_pochhammer_u
+
+  subroutine rm_gamma_p_u(a, x, result, status, correlation, detail)
+    type(measured), intent(in) :: a, x
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_error_detail), optional, intent(inout) :: detail
+    call run_u(c_p_gamma_p, [character(len=8) :: 'a', 'x'], [a, x], result, status, correlation, detail)
+  end subroutine rm_gamma_p_u
+
+  subroutine rm_gamma_q_u(a, x, result, status, correlation, detail)
+    type(measured), intent(in) :: a, x
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_error_detail), optional, intent(inout) :: detail
+    call run_u(c_p_gamma_q, [character(len=8) :: 'a', 'x'], [a, x], result, status, correlation, detail)
+  end subroutine rm_gamma_q_u
+
+  subroutine rm_gamma_p_inv_u(a, p, result, status, correlation, detail)
+    type(measured), intent(in) :: a, p
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_error_detail), optional, intent(inout) :: detail
+    call run_u(c_p_gamma_p_inv, [character(len=8) :: 'a', 'p'], [a, p], result, status, correlation, detail)
+  end subroutine rm_gamma_p_inv_u
+
+  subroutine rm_gamma_q_inv_u(a, q, result, status, correlation, detail)
+    type(measured), intent(in) :: a, q
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_error_detail), optional, intent(inout) :: detail
+    call run_u(c_p_gamma_q_inv, [character(len=8) :: 'a', 'q'], [a, q], result, status, correlation, detail)
+  end subroutine rm_gamma_q_inv_u
+
+  subroutine rm_beta_inc_u(a, b, x, result, status, correlation, detail)
+    type(measured), intent(in) :: a, b, x
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_error_detail), optional, intent(inout) :: detail
+    call run_u(c_p_beta_inc, [character(len=8) :: 'a', 'b', 'x'], [a, b, x], result, status, correlation, detail)
+  end subroutine rm_beta_inc_u
+
+  subroutine rm_beta_inc_inv_u(a, b, p, result, status, correlation, detail)
+    type(measured), intent(in) :: a, b, p
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_error_detail), optional, intent(inout) :: detail
+    call run_u(c_p_beta_inc_inv, [character(len=8) :: 'a', 'b', 'p'], [a, b, p], result, status, correlation, detail)
+  end subroutine rm_beta_inc_inv_u
 
   function c_to_string(p) result(s)
     type(c_ptr), intent(in) :: p
