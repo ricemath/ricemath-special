@@ -10,18 +10,74 @@ import argparse
 import importlib
 import sys
 from pathlib import Path
+from typing import Any
+
+Num = Any  # an mpmath number; mpmath has no type stubs
 
 mp = importlib.import_module("mpmath")
 DPS = 60
 
 XS = (
-    0.25, 4, 12, 70, 1e-10, 1e-6, 1e-3, 0.01, 0.1, 0.5, 1, 1.5, 2, 2.5, 3.7, 5, 7.5, 10, 15, 20,
-    35, 50, 100, 200, 500, 1000, 1e4, 1e5,
+    0.25,
+    4,
+    12,
+    70,
+    1e-10,
+    1e-6,
+    1e-3,
+    0.01,
+    0.1,
+    0.5,
+    1,
+    1.5,
+    2,
+    2.5,
+    3.7,
+    5,
+    7.5,
+    10,
+    15,
+    20,
+    35,
+    50,
+    100,
+    200,
+    500,
+    1000,
+    1e4,
+    1e5,
 )
 W = (0, 1, 2, 5, 10)
 NUS = sorted(
-    {0.0, 1 / 3, 0.5, 2 / 3, 1.0, 1.5, 2.5, 20.0, 50.0, 100.0, 200.0, 0.1, 0.9, 7.25, 33.3, 150.5,
-     -1 / 3, -0.5, -2 / 3, -1.5, -2.5, -7.25, -20.0, -50.5, -100.5, -200.0, -3.0}
+    {
+        0.0,
+        1 / 3,
+        0.5,
+        2 / 3,
+        1.0,
+        1.5,
+        2.5,
+        20.0,
+        50.0,
+        100.0,
+        200.0,
+        0.1,
+        0.9,
+        7.25,
+        33.3,
+        150.5,
+        -1 / 3,
+        -0.5,
+        -2 / 3,
+        -1.5,
+        -2.5,
+        -7.25,
+        -20.0,
+        -50.5,
+        -100.5,
+        -200.0,
+        -3.0,
+    }
     | {w + d for w in W[1:] for d in (1e-8, -1e-8)}
 )
 NAMES = ("bessel_i_nu", "bessel_k_nu", "bessel_i_nu_scaled", "bessel_k_nu_scaled", "bessel_ik_nu")
@@ -29,7 +85,7 @@ F64_MAX = 1.7976931348623157e308
 F64_TINY = 2.2250738585072014e-308
 
 
-def cell(v: object, lo: float = F64_TINY) -> str:
+def cell(v: Num, lo: float = F64_TINY) -> str:
     """Return a value as 17 digits, or - when it is outside the normal range of f64."""
     if v == 0 or abs(v) < lo or abs(v) > F64_MAX:
         return "-"
@@ -68,14 +124,13 @@ def write(path: str, date: str) -> None:
         "function\tnu\tx\ti\tk\tis\tks",
     ]
     lines += [
-        "\t".join([NAMES[n % 5], repr(nu), repr(x), *ik(nu, x)])
-        for n, (nu, x) in enumerate(pts)
+        "\t".join([NAMES[n % 5], repr(nu), repr(x), *ik(nu, x)]) for n, (nu, x) in enumerate(pts)
     ]
     Path(path).write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"{len(pts)} rows")
 
 
-def rel(a: object, b: object) -> object:
+def rel(a: Num, b: Num) -> Num:
     """Relative difference."""
     return abs(a - b) / abs(b)
 
@@ -83,12 +138,33 @@ def rel(a: object, b: object) -> object:
 def check() -> None:
     """Confirm each relation that src/bessel_real.rs uses at 20 points (60 digits)."""
     tol = mp.mpf(10) ** -45
-    pts = [(mp.mpf(a) / 7, mp.mpf(b) / 3) for a, b in
-           ((1, 2), (3, 5), (5, 1), (9, 8), (12, 7), (20, 20), (31, 3), (44, 40), (60, 9), (3, 70))]
+    pts = [
+        (mp.mpf(a) / 7, mp.mpf(b) / 3)
+        for a, b in (
+            (1, 2),
+            (3, 5),
+            (5, 1),
+            (9, 8),
+            (12, 7),
+            (20, 20),
+            (31, 3),
+            (44, 40),
+            (60, 9),
+            (3, 70),
+        )
+    ]
     pts += [
         (mp.mpf(a) / 4, mp.mpf(b) / 5)
         for a, b in (
-            (2, 3), (7, 1), (13, 11), (26, 30), (41, 6), (50, 100), (55, 3), (9, 90), (1, 7),
+            (2, 3),
+            (7, 1),
+            (13, 11),
+            (26, 30),
+            (41, 6),
+            (50, 100),
+            (55, 3),
+            (9, 90),
+            (1, 7),
             (22, 44),
         )
     ]
