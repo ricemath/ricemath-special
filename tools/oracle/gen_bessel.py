@@ -87,6 +87,7 @@ def oracle(name, mpf, n, x):
 
 
 def rows_for(name, t, tmax):
+    tiny = float(np.finfo(t).tiny)
     mpf, spf, positive, env = spec(name)
     spherical = name.startswith("spherical")
     ns = [n for n in NS if n >= 0] if spherical else [*NS, *NEG_NS]
@@ -102,6 +103,8 @@ def rows_for(name, t, tmax):
     for n, x in points:
         x = float(t(x))
         o = oracle(name, mpf, n, x)
+        if o != 0 and abs(o) < tiny:
+            continue  # below the normal range of the type: relative error is not defined
         if abs(o) > tmax:
             out.append([name, str(n), repr(x), "NoValue", "-", "-", "-", "32"])
             continue
@@ -119,13 +122,14 @@ def rows_for(name, t, tmax):
 
 
 def fill_rows(fill, name, t, tmax):
+    tiny = float(np.finfo(t).tiny)
     mpf, spf, positive, env = spec(name)
     out = []
     for n in (0, 1, 2, 5, 10, 60):
         for x in (0.5, 5, 24.9, 25.1, 60, 1000):
             x = float(t(x))
             o = oracle(name, mpf, n, x)
-            if abs(o) > tmax:
+            if abs(o) > tmax or (o != 0 and abs(o) < tiny):
                 continue
             scale = max(abs(o), mp.mpf(env(n, x) if env else 0), mp.mpf("1e-300"))
             out.append([fill, str(n), repr(x), "-", repr(float(o)), repr(float(spf(n, x))),
