@@ -1,14 +1,18 @@
 name: bessel_real
 module: bessel_real
 status: implemented
-row: SPECIAL-BESSEL-REAL-ORDER-RS-1
-functions: [bessel_i_nu, bessel_k_nu, bessel_i_nu_scaled, bessel_k_nu_scaled, bessel_ik_nu]
-signatures: "pub fn bessel_i_nu<T: Float>(nu: T, x: T) -> Result<T, Error>; pub fn bessel_k_nu<T: Float>(nu: T, x: T) -> Result<T, Error>; pub fn bessel_i_nu_scaled<T: Float>(nu: T, x: T) -> Result<T, Error>; pub fn bessel_k_nu_scaled<T: Float>(nu: T, x: T) -> Result<T, Error>; pub fn bessel_ik_nu<T: Float>(nu: T, x: T) -> Result<(T, T), Error>"
+row: SPECIAL-BESSEL-REAL-ORDER-RS-1, SPECIAL-BESSEL-REAL-ORDER-RS-2
+functions: [bessel_j_nu, bessel_y_nu, bessel_jy_nu, bessel_i_nu, bessel_k_nu, bessel_i_nu_scaled, bessel_k_nu_scaled, bessel_ik_nu]
+signatures: "pub fn bessel_j_nu<T: Float>(nu: T, x: T) -> Result<T, Error>; pub fn bessel_y_nu<T: Float>(nu: T, x: T) -> Result<T, Error>; pub fn bessel_jy_nu<T: Float>(nu: T, x: T) -> Result<(T, T), Error>; pub fn bessel_i_nu<T: Float>(nu: T, x: T) -> Result<T, Error>; pub fn bessel_k_nu<T: Float>(nu: T, x: T) -> Result<T, Error>; pub fn bessel_i_nu_scaled<T: Float>(nu: T, x: T) -> Result<T, Error>; pub fn bessel_k_nu_scaled<T: Float>(nu: T, x: T) -> Result<T, Error>; pub fn bessel_ik_nu<T: Float>(nu: T, x: T) -> Result<(T, T), Error>"
 summary: "Modified Bessel functions I and K of real order nu, scaled forms and the pair call"
 fixture: ../data/bessel_real/ik.tsv bessel_ik_nu
 formula: "K: trapezoid rule on exp(-x (cosh t - 1)) cosh(v t) for the base orders, upward recurrence in the order; I: power series (x <= 2), continued fraction of I_{v+1}/I_v with the Wronskian (x > 2), reflection 10.27.2 for negative order; whole order calls the integer functions"
 range_note: "|nu| <= 200, 0 <= x <= 1e5, else InvalidInput; x = 0 gives the limits (K = infinity; I_nu at negative non-whole nu is NoValue, not supported); overflow gives NoValue; relative error 5e-15 in general (worst 4.6e-15), 1e-13 for 0.5 nu <= x <= 2 nu; fixture tests/data/bessel_real/ik.tsv"
 citations:
+  - source: "NIST DLMF 10.2.2 and 10.2.3 as quoted in the task text (read: via the task text); the reflection of Gamma and the Gamma(20 + a) product are derived, not read"
+    locator: "10.2.2, 10.2.3 (via the task SPECIAL-BESSEL-REAL-ORDER-RS-2)"
+    read: via
+    via: "task SPECIAL-BESSEL-REAL-ORDER-RS-2"
   - source: "NIST DLMF 10.25.2, 10.25.3, 10.27.2, 10.27.3, 10.27.4 as quoted in the task text (read: via the task text); the K integral, the ratio recurrence and the Wronskian are derived, not read, and confirmed by tools/oracle/gen_bessel_real.py --check"
     locator: "10.25.2, 10.27.2, 10.27.3 (via the task SPECIAL-BESSEL-REAL-ORDER-RS-1)"
     read: via
@@ -18,6 +22,8 @@ validation:
     test: tests/bessel_real_ik.rs
   - route: X # whole order against the integer functions of bessel (2 ulp)
     test: tests/bessel_real_ik.rs
+  - route: O # mpmath besselj, bessely at 60 digits, 1139 points (part 2)
+    test: tests/bessel_real_jy.rs
   - route: P # closed form K_1/2, spot values, limits at zero, errors
     test: tests/bessel_real_ik.rs
 types: [f64]
