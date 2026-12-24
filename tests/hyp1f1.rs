@@ -37,7 +37,7 @@ fn m_reference() {
     assert!(pts.len() >= 2000, "{} points", pts.len());
     let (mut worst, mut unsupported, mut checked) = (0.0_f64, 0, 0);
     for p in &pts {
-        let (a, b, x, want, near_zero) = (p[0], p[1], p[2], p[3], p[4] == 1.0);
+        let (a, b, x, want, near_zero) = (p[0], p[1], p[2], p[3], p[4] > 0.5);
         match hyp1f1(a, b, x) {
             Ok(got) => {
                 if !near_zero {
@@ -93,11 +93,11 @@ fn m_special_cases() {
     }
     assert!(close(
         hyp1f1(1.0, 2.0, 1.0).unwrap(),
-        1.718_281_828_459_045_2
+        core::f64::consts::E - 1.0
     ));
     assert!(close(
         hyp1f1(0.5, 1.5, -1.0).unwrap(),
-        0.746_824_132_812_427_03
+        0.746_824_132_812_427
     ));
 }
 
@@ -106,8 +106,8 @@ fn m_regularized() {
     let pts = points("hyp1f1_regularized");
     assert!(
         pts.iter().any(|p| p[1] == 0.0)
-            && pts.iter().any(|p| p[1] == -1.0)
-            && pts.iter().any(|p| p[1] == -2.0)
+            && pts.iter().any(|p| p[1] + 1.0 == 0.0)
+            && pts.iter().any(|p| p[1] + 2.0 == 0.0)
     );
     let mut worst = 0.0_f64;
     for p in &pts {
@@ -150,7 +150,7 @@ fn m_ln() {
                 worst = worst.max(err);
             }
             Err(e) if is_unsupported(&e) => {
-                assert!(documented_unsupported(a, b, x), "ln M({a},{b},{x})")
+                assert!(documented_unsupported(a, b, x), "ln M({a},{b},{x})");
             }
             Err(e) => panic!("{e}"),
         }
