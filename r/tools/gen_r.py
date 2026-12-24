@@ -319,10 +319,13 @@ R_BODY = """
 .raise <- function(name, single, out, labels) {
   position <- bitwShiftR(out$code, 8L) - 1L
   where <- if (position >= 0L && position < length(labels)) paste0(" at input ", labels[[position + 1L]])
-  text <- paste0(name, if (single) "_f32", ": ", out$kind,
+  # The C library names only the first kinds; the uncertain forms add two.
+  kind <- switch(as.character(bitwAnd(out$code, 255L)), "7" = "invalid_correlation", "8" = "unavailable",
+                 out$kind)
+  text <- paste0(name, if (single) "_f32", ": ", kind,
                  if (nzchar(out$field)) paste0(" (", out$field, ")"), where,
                  if (nzchar(out$reason)) paste0(": ", out$reason))
-  .fail(out$kind, text, out$code, out$field, out$reason)
+  .fail(kind, text, out$code, out$field, out$reason)
 }
 
 # An uncertain call: the plain value from C plus the full gradient applied to the caller's centered

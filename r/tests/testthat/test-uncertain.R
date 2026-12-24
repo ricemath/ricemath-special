@@ -78,7 +78,9 @@ test_that("Given one measurement used in two calls, when subtracted, then the de
   expect_s3_class(rm_beta(a, b), "mine")
   # C receives the correlation matrix and rejects an impossible one.
   covariance <- function(x, y) 1
-  expect_s3_class(raised(rm_beta(a, b)), "ricemath_invalid_correlation")
+  e <- raised(rm_beta(a, b))
+  expect_s3_class(e, "ricemath_invalid_correlation")
+  expect_identical(e$field, "correlation")
 })
 
 test_that("Given invalid inputs, when called, then the error names std_dev or the input", {
