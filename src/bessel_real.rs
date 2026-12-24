@@ -24,7 +24,7 @@
 
 use crate::error::Error;
 use crate::float::Float;
-use crate::gamma::{cos_pi, gamma_core, sin_pi};
+use crate::gamma::{cos_pi, gamma_core, ln_gamma_1p, sin_pi};
 
 /// Largest `|nu|` of this part.
 pub const MAX_NU: f64 = 200.0;
@@ -405,6 +405,16 @@ const JY_ZERO_NOT_SUPPORTED: Error = Error::NoValue {
     reason: "not supported: negative non-whole order at x = 0",
 };
 
+/// `Gamma(1 + a)` for `0 <= a < 1`, more accurate than `gamma_core` here: the exponential of
+/// `ln Gamma(1 + a)`, which is small, by the series near 1 and by `Gamma(1 + a) = a Gamma(a)` above.
+fn gamma_1p(a: f64) -> f64 {
+    if a > 0.75 {
+        a * libm::exp(ln_gamma_1p(a - 1.0))
+    } else {
+        libm::exp(ln_gamma_1p(a))
+    }
+}
+
 fn two_sum(a: f64, b: f64) -> (f64, f64) {
     let s = a + b;
     let bb = s - a;
@@ -436,7 +446,7 @@ fn j_series(o: f64, x: f64) -> (f64, f64) {
     if o >= 0.0 {
         let n = libm::floor(o);
         let mu = o - n;
-        t = (libm::pow(h, mu) / gamma_core(1.0 + mu), 0.0);
+        t = (libm::pow(h, mu) / gamma_1p(mu), 0.0);
         let mut j = 1.0;
         while j <= n {
             t = dd_mul(t, dd_mul((h, 0.0), dd_inv(two_sum(mu, j))));
@@ -447,7 +457,7 @@ fn j_series(o: f64, x: f64) -> (f64, f64) {
         let a = -o;
         let n = libm::floor(a);
         let f = a - n;
-        let mut g = libm::pow(h, -f) * gamma_core(1.0 + f) * (-sin_pi(o) / core::f64::consts::PI);
+        let mut g = libm::pow(h, -f) * gamma_1p(f) * (-sin_pi(o) / core::f64::consts::PI);
         if n < 1.0 {
             g /= f;
         }
