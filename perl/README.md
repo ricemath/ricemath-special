@@ -3,7 +3,7 @@
 Calculate real gamma, beta, error, probability, zeta, and related functions. Requires FFI::Platypus 2.00 and Perl 5.20 or later.
 Get the C library archive for your system from [GitHub Releases](https://github.com/ricemath/ricemath-special/releases).
 Extract the archive. Set `RICEMATH_SPECIAL_LIB` to the full shared library path (`.so`, `.dylib`, or `.dll`).
-Install the Perl distribution when it is available on CPAN:
+Install the Perl distribution from CPAN (version 0.1.2 and later):
 
 ```sh
 cpanm Math::RiceMath::Special

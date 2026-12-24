@@ -63,8 +63,8 @@ Owner steps for trusted publishing, after the first publish by hand:
    repository `ricemath/ricemath-special-rust`, workflow `release.yml`, environment `crates-io`.
 2. GitHub, repository Settings, Environments: make the environment `crates-io` with required reviewers.
 3. Later versions: set the version in `Cargo.toml`, merge, and push the tag `v<version>`. The workflow
-   `.github/workflows/release.yml` runs the gate, checks the tag against the version, and publishes only a
-   version that is not on crates.io.
+   `.github/workflows/release.yml`: a tag `v*` starts a light check, and trusted publishing sends the crate,
+   only for a version that is not on crates.io.
 
 Result of the package proof, run once on 2026-12-07:
 
