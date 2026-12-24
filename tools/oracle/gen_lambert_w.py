@@ -16,7 +16,6 @@ sp: Any
 mp, scipy, sp = map(importlib.import_module, ("mpmath", "scipy", "scipy.special"))
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
-mp.mp.dps = 60  # the working precision of mpmath
 
 W0_XS = (
     -0.36787944117144233,
@@ -105,7 +104,7 @@ NAMES = (
 SD = 0.01  # the standard deviation of the _u rows; o is |derivative| * SD
 
 
-def inv_e() -> float:
+def inv_e() -> Any:
     """Return 1/e at working precision."""
     return mp.exp(-1)
 
