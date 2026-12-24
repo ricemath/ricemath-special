@@ -497,7 +497,9 @@ mod tests {
     fn measured_calls_keep_plain_value_bits_and_report_shape() {
         for id in (0..48_u32).filter(|id| *id != 16) {
             let n = ARGUMENT_NAMES[id as usize].len();
-            let values: Vec<f64> = (0..n).map(|i| 0.4 + 0.1 * i as f64).collect();
+            let values: Vec<f64> = (0..n)
+                .map(|i| 0.4 + 0.1 * f64::from(u8::try_from(i).unwrap_or(0)))
+                .collect();
             let mut plain = Vec::new();
             let mut measured = Vec::new();
             // Whole orders for the exact inputs; the remaining values are interior points.
