@@ -945,4 +945,264 @@ public final class Special {
     public static float struveL1(float x) {
         return Native.call("rm_special_struve_l1_f32", true, x).floatValue();
     }
+
+    /**
+     * Propagates uncertainty through gamma, with arrays as input.
+     *
+     * @param values the input values, in the order of the plain function
+     * @param stdDevs the standard uncertainties, one for each input
+     * @param correlation the n by n correlation matrix, or null for the identity
+     * @return the result with value, stdDev, gradient and warnings
+     * @throws SpecialException when an input is invalid
+     */
+    public static MeasuredResult gammaPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("rm_special_gamma_propagate", values, stdDevs, correlation);
+    }
+
+    /**
+     * Propagates uncertainty through lnGamma, with arrays as input.
+     *
+     * @param values the input values, in the order of the plain function
+     * @param stdDevs the standard uncertainties, one for each input
+     * @param correlation the n by n correlation matrix, or null for the identity
+     * @return the result with value, stdDev, gradient and warnings
+     * @throws SpecialException when an input is invalid
+     */
+    public static MeasuredResult lnGammaPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("rm_special_ln_gamma_propagate", values, stdDevs, correlation);
+    }
+
+    /**
+     * Propagates uncertainty through digamma, with arrays as input.
+     *
+     * @param values the input values, in the order of the plain function
+     * @param stdDevs the standard uncertainties, one for each input
+     * @param correlation the n by n correlation matrix, or null for the identity
+     * @return the result with value, stdDev, gradient and warnings
+     * @throws SpecialException when an input is invalid
+     */
+    public static MeasuredResult digammaPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("rm_special_digamma_propagate", values, stdDevs, correlation);
+    }
+
+    /**
+     * Propagates uncertainty through trigamma, with arrays as input.
+     *
+     * @param values the input values, in the order of the plain function
+     * @param stdDevs the standard uncertainties, one for each input
+     * @param correlation the n by n correlation matrix, or null for the identity
+     * @return the result with value, stdDev, gradient and warnings
+     * @throws SpecialException when an input is invalid
+     */
+    public static MeasuredResult trigammaPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("rm_special_trigamma_propagate", values, stdDevs, correlation);
+    }
+
+    /**
+     * Propagates uncertainty through erf, with arrays as input.
+     *
+     * @param values the input values, in the order of the plain function
+     * @param stdDevs the standard uncertainties, one for each input
+     * @param correlation the n by n correlation matrix, or null for the identity
+     * @return the result with value, stdDev, gradient and warnings
+     * @throws SpecialException when an input is invalid
+     */
+    public static MeasuredResult erfPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("rm_special_erf_propagate", values, stdDevs, correlation);
+    }
+
+    /**
+     * Propagates uncertainty through erfc, with arrays as input.
+     *
+     * @param values the input values, in the order of the plain function
+     * @param stdDevs the standard uncertainties, one for each input
+     * @param correlation the n by n correlation matrix, or null for the identity
+     * @return the result with value, stdDev, gradient and warnings
+     * @throws SpecialException when an input is invalid
+     */
+    public static MeasuredResult erfcPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("rm_special_erfc_propagate", values, stdDevs, correlation);
+    }
+
+    /**
+     * Propagates uncertainty through erfcx, with arrays as input.
+     *
+     * @param values the input values, in the order of the plain function
+     * @param stdDevs the standard uncertainties, one for each input
+     * @param correlation the n by n correlation matrix, or null for the identity
+     * @return the result with value, stdDev, gradient and warnings
+     * @throws SpecialException when an input is invalid
+     */
+    public static MeasuredResult erfcxPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("rm_special_erfcx_propagate", values, stdDevs, correlation);
+    }
+
+    /**
+     * Propagates uncertainty through dawson, with arrays as input.
+     *
+     * @param values the input values, in the order of the plain function
+     * @param stdDevs the standard uncertainties, one for each input
+     * @param correlation the n by n correlation matrix, or null for the identity
+     * @return the result with value, stdDev, gradient and warnings
+     * @throws SpecialException when an input is invalid
+     */
+    public static MeasuredResult dawsonPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("rm_special_dawson_propagate", values, stdDevs, correlation);
+    }
+
+    /**
+     * Propagates uncertainty through erfInv, with arrays as input.
+     *
+     * @param values the input values, in the order of the plain function
+     * @param stdDevs the standard uncertainties, one for each input
+     * @param correlation the n by n correlation matrix, or null for the identity
+     * @return the result with value, stdDev, gradient and warnings
+     * @throws SpecialException when an input is invalid
+     */
+    public static MeasuredResult erfInvPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("rm_special_erf_inv_propagate", values, stdDevs, correlation);
+    }
+
+    /**
+     * Propagates uncertainty through erfcInv, with arrays as input.
+     *
+     * @param values the input values, in the order of the plain function
+     * @param stdDevs the standard uncertainties, one for each input
+     * @param correlation the n by n correlation matrix, or null for the identity
+     * @return the result with value, stdDev, gradient and warnings
+     * @throws SpecialException when an input is invalid
+     */
+    public static MeasuredResult erfcInvPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("rm_special_erfc_inv_propagate", values, stdDevs, correlation);
+    }
+
+    /**
+     * Propagates uncertainty through beta, with arrays as input.
+     *
+     * @param values the input values, in the order of the plain function
+     * @param stdDevs the standard uncertainties, one for each input
+     * @param correlation the n by n correlation matrix, or null for the identity
+     * @return the result with value, stdDev, gradient and warnings
+     * @throws SpecialException when an input is invalid
+     */
+    public static MeasuredResult betaPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("rm_special_beta_propagate", values, stdDevs, correlation);
+    }
+
+    /**
+     * Propagates uncertainty through lnBeta, with arrays as input.
+     *
+     * @param values the input values, in the order of the plain function
+     * @param stdDevs the standard uncertainties, one for each input
+     * @param correlation the n by n correlation matrix, or null for the identity
+     * @return the result with value, stdDev, gradient and warnings
+     * @throws SpecialException when an input is invalid
+     */
+    public static MeasuredResult lnBetaPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("rm_special_ln_beta_propagate", values, stdDevs, correlation);
+    }
+
+    /**
+     * Propagates uncertainty through gammaRatio, with arrays as input.
+     *
+     * @param values the input values, in the order of the plain function
+     * @param stdDevs the standard uncertainties, one for each input
+     * @param correlation the n by n correlation matrix, or null for the identity
+     * @return the result with value, stdDev, gradient and warnings
+     * @throws SpecialException when an input is invalid
+     */
+    public static MeasuredResult gammaRatioPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("rm_special_gamma_ratio_propagate", values, stdDevs, correlation);
+    }
+
+    /**
+     * Propagates uncertainty through pochhammer, with arrays as input.
+     *
+     * @param values the input values, in the order of the plain function
+     * @param stdDevs the standard uncertainties, one for each input
+     * @param correlation the n by n correlation matrix, or null for the identity
+     * @return the result with value, stdDev, gradient and warnings
+     * @throws SpecialException when an input is invalid
+     */
+    public static MeasuredResult pochhammerPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("rm_special_pochhammer_propagate", values, stdDevs, correlation);
+    }
+
+    /**
+     * Propagates uncertainty through gammaP, with arrays as input.
+     *
+     * @param values the input values, in the order of the plain function
+     * @param stdDevs the standard uncertainties, one for each input
+     * @param correlation the n by n correlation matrix, or null for the identity
+     * @return the result with value, stdDev, gradient and warnings
+     * @throws SpecialException when an input is invalid
+     */
+    public static MeasuredResult gammaPPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("rm_special_gamma_p_propagate", values, stdDevs, correlation);
+    }
+
+    /**
+     * Propagates uncertainty through gammaQ, with arrays as input.
+     *
+     * @param values the input values, in the order of the plain function
+     * @param stdDevs the standard uncertainties, one for each input
+     * @param correlation the n by n correlation matrix, or null for the identity
+     * @return the result with value, stdDev, gradient and warnings
+     * @throws SpecialException when an input is invalid
+     */
+    public static MeasuredResult gammaQPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("rm_special_gamma_q_propagate", values, stdDevs, correlation);
+    }
+
+    /**
+     * Propagates uncertainty through gammaPInv, with arrays as input.
+     *
+     * @param values the input values, in the order of the plain function
+     * @param stdDevs the standard uncertainties, one for each input
+     * @param correlation the n by n correlation matrix, or null for the identity
+     * @return the result with value, stdDev, gradient and warnings
+     * @throws SpecialException when an input is invalid
+     */
+    public static MeasuredResult gammaPInvPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("rm_special_gamma_p_inv_propagate", values, stdDevs, correlation);
+    }
+
+    /**
+     * Propagates uncertainty through gammaQInv, with arrays as input.
+     *
+     * @param values the input values, in the order of the plain function
+     * @param stdDevs the standard uncertainties, one for each input
+     * @param correlation the n by n correlation matrix, or null for the identity
+     * @return the result with value, stdDev, gradient and warnings
+     * @throws SpecialException when an input is invalid
+     */
+    public static MeasuredResult gammaQInvPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("rm_special_gamma_q_inv_propagate", values, stdDevs, correlation);
+    }
+
+    /**
+     * Propagates uncertainty through betaInc, with arrays as input.
+     *
+     * @param values the input values, in the order of the plain function
+     * @param stdDevs the standard uncertainties, one for each input
+     * @param correlation the n by n correlation matrix, or null for the identity
+     * @return the result with value, stdDev, gradient and warnings
+     * @throws SpecialException when an input is invalid
+     */
+    public static MeasuredResult betaIncPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("rm_special_beta_inc_propagate", values, stdDevs, correlation);
+    }
+
+    /**
+     * Propagates uncertainty through betaIncInv, with arrays as input.
+     *
+     * @param values the input values, in the order of the plain function
+     * @param stdDevs the standard uncertainties, one for each input
+     * @param correlation the n by n correlation matrix, or null for the identity
+     * @return the result with value, stdDev, gradient and warnings
+     * @throws SpecialException when an input is invalid
+     */
+    public static MeasuredResult betaIncInvPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("rm_special_beta_inc_inv_propagate", values, stdDevs, correlation);
+    }
 }
