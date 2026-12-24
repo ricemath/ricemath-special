@@ -53,6 +53,7 @@ pub extern "C" fn rm_special_note_text(note: i32) -> *const c_char {
 }
 
 /// Returns 256 times the one-based position of `name` in `names`, or 0.
+#[must_use]
 pub fn position(names: &[&str], name: &str) -> i32 {
     names
         .iter()
@@ -63,6 +64,7 @@ pub fn position(names: &[&str], name: &str) -> i32 {
 }
 
 /// Maps an uncertain-call error to a fault, keeping the field and reason.
+#[must_use]
 pub fn fault_u(e: &UncertainError, names: &[&str]) -> Fault {
     match e {
         UncertainError::BadStdDev { input } => Fault {
