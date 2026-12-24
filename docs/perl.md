@@ -1451,6 +1451,46 @@ printf "%.10g\n", struve_l1(0);
 0
 ```
 
+## Measured inputs
+
+Every function above also accepts a measured input. A measured input is a hash reference
+`{ value => ..., std_dev => ... }`, with `std_dev` in the units of the input. Put records in the same
+positions as plain numbers. A call with plain numbers does not change: it has the same signature, errors,
+return type and result bits as before. The module looks at a record only after it finds a reference among the
+arguments.
+
+| Plain call | Measured call |
+|---|---|
+| `erf(0.5)` | `erf({ value => 0.5, std_dev => 0.01 })` |
+| `beta(2, 3)` | `beta({ value => 2, std_dev => 0.1 }, 3)` |
+
+A measured call returns a hash reference with `value`, `std_dev`, `gradient` and `unavailable`. `value` has the
+bits of the plain result. `gradient` is an array reference with the partial derivative for each argument, in
+argument order. An argument that is a whole number or a count has the gradient 0, and its `std_dev` must be 0.
+
+```perl
+my $r = erf( { value => 0.5, std_dev => 0.01 } );
+printf "%.10g %.10g\n", $r->{value}, $r->{std_dev};
+```
+
+Notice: the library treats each measured input as independent of the others. A plain input is exact.
+For correlated inputs, use the gradient and combine it with your own covariance matrix: the standard
+deviation is the square root of `g' C g`, where `g` is `gradient` and `C` is the covariance of the inputs.
+
+```perl
+my $r = beta( { value => 2, std_dev => 1 }, { value => 3, std_dev => 1 } );
+my @g = @{ $r->{gradient} };
+my @c = ( [ 0.01, 0.005 ], [ 0.005, 0.04 ] );    # your covariance matrix
+my $variance = 0;
+for my $i ( 0 .. 1 ) { for my $j ( 0 .. 1 ) { $variance += $g[$i] * $c[$i][$j] * $g[$j]; } }
+printf "%.10g\n", sqrt $variance;
+```
+
+A record with a negative, infinite or NaN `std_dev` throws an error that names `std_dev`. A RiceMath Uncertain
+object is rejected, because its correlations would be lost. When the nominal value plus or minus two standard
+deviations leaves the range of an input, the result is complete and the module calls `carp` with `near_limit`
+and the name of the input. A calculation that has no valid answer near a seam throws an error with the reason.
+
 ## Errors
 
 A failed call throws an object. Its class is a subclass of `Math::RiceMath::Special::Error`:
@@ -1487,6 +1527,7 @@ The module has no numerical code of its own. It calls the Rust library, so each 
 
 Newest first. Only changes that a Perl user can see are here.
 
+- **Unreleased:** every function accepts `{ value => ..., std_dev => ... }` records; see Measured inputs.
 - **Unreleased:** plain-language descriptions for the library and for each function, in this page.
 - **0.1.1 (2026-12-08):** the C library that the module calls has every function in `f64` and `f32`, with error details. The module is not in CPAN.
 
