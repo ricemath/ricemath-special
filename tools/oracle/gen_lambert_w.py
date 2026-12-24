@@ -36,7 +36,11 @@ NAMES = (
     "lambert_wm1_branch",
     "lambert_w0_prime_branch",
     "lambert_wm1_prime_branch",
+    "lambert_w0_u",
+    "lambert_wm1_u",
+    "wright_omega_u",
 )
+SD = 0.01  # the standard deviation of the _u rows; o is |derivative| * SD
 
 
 def inv_e() -> Any:
@@ -99,6 +103,8 @@ def peer(name: str, x: float) -> float:
 
 def grid(name: str) -> tuple[float, ...]:
     """Return the input grid of one function."""
+    if name.endswith("_u"):
+        return grid(name[:-2])
     if "branch" in name:
         return P_XS
     if name.startswith("wright"):
@@ -109,6 +115,17 @@ def grid(name: str) -> tuple[float, ...]:
 def rows_for(name: str, t: type, tmax: float) -> list[list[str]]:
     """Make the rows of one function for the float type t."""
     out = []
+    if name.endswith("_u"):  # o is the standard deviation of the result for the input std_dev SD
+        for x0 in grid(name):
+            x = float(t(x0))
+            if not math.isfinite(x) or (x == 0) != (x0 == 0):
+                continue
+            with mp.workdps(400):
+                tag, d = reference(name[:-2] + "_prime", x)
+                o = None if d is None else abs(d) * mp.mpf(float(t(SD)))
+            if o is not None and 0 < o < tmax and (o > float(np.finfo(t).tiny)):
+                out.append([name, repr(x), "-", repr(float(o)), "nan", repr(float(o)), "64"])
+        return out
     for x0 in grid(name):
         x = float(t(x0))
         if not math.isfinite(x) or (x == 0) != (x0 == 0):

@@ -15,6 +15,15 @@ fn call<T: Float>(name: &str, x: T) -> Result<T, Error> {
         "lambert_wm1_branch" => lambert_wm1_branch(x),
         "lambert_w0_prime_branch" => lambert_w0_prime_branch(x),
         "lambert_wm1_prime_branch" => lambert_wm1_prime_branch(x),
+        "lambert_w0_u" | "lambert_wm1_u" | "wright_omega_u" => {
+            let m = Measured::new(x, T::from_f64(0.01)).unwrap();
+            let r = match name {
+                "lambert_w0_u" => lambert_w0_u(m),
+                "lambert_wm1_u" => lambert_wm1_u(m),
+                _ => wright_omega_u(m),
+            };
+            Ok(r.expect("measured call").std_dev) // the data column o is the std_dev
+        }
         _ => panic!("unknown function {name}"),
     }
 }
