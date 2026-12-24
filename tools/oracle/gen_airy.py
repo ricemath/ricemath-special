@@ -136,6 +136,15 @@ def zero_rows(count: int) -> list[list[str]]:
     return out
 
 
+def lit(value: float) -> str:
+    """Write a float literal with a separator after every three digits of the fraction."""
+    text = repr(value)
+    mant, _, exp = text.partition("e")
+    whole, _, frac = mant.partition(".")
+    groups = "_".join(frac[i : i + 3] for i in range(0, len(frac), 3))
+    return f"{whole}.{groups}" + (f"e{exp}" if exp else "")
+
+
 def split(value: object) -> tuple[float, float]:
     """Return the double-double pair of a high-precision value."""
     hi = float(value)
@@ -152,13 +161,13 @@ def write_consts(date: str) -> None:
         "//! Do not edit. Each pair is the high and the low part of a double-double value.",
         "",
         "/// `Ai(0)`, high and low part.",
-        f"pub(crate) const AI0: (f64, f64) = ({ai0[0]!r}, {ai0[1]!r});",
+        f"pub(crate) const AI0: (f64, f64) = ({lit(ai0[0])}, {lit(ai0[1])});",
         "",
         "/// `-Ai'(0)`, high and low part.",
-        f"pub(crate) const AIP0_NEG: (f64, f64) = ({aip0[0]!r}, {aip0[1]!r});",
+        f"pub(crate) const AIP0_NEG: (f64, f64) = ({lit(aip0[0])}, {lit(aip0[1])});",
         "",
         "/// `pi` minus its nearest `f64`.",
-        f"pub(crate) const PI_LOW: f64 = {pi_lo!r};",
+        f"pub(crate) const PI_LOW: f64 = {lit(pi_lo)};",
         "",
     ]
     (ROOT / "src/airy_consts.rs").write_text("\n".join(lines), encoding="utf-8")

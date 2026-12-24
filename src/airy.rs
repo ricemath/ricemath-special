@@ -95,19 +95,30 @@ fn series(x: f64) -> [Dd; 4] {
     let mut big = [1.0, x.abs(), first.0.abs(), 1.0];
     for k in 1..400_u32 {
         let kf = f64::from(k);
-        term[0] = div(mul(term[0], x3), (3.0 * kf - 1.0) * (3.0 * kf));
-        term[1] = div(mul(term[1], x3), (3.0 * kf) * (3.0 * kf + 1.0));
-        if k > 1 {
-            term[2] = div(mul(term[2], x3), 3.0 * (kf - 1.0) * (3.0 * kf - 1.0));
-        }
-        term[3] = div(mul(term[3], x3), (3.0 * kf - 2.0) * (3.0 * kf));
+        let divisors = [
+            (3.0 * kf - 1.0) * (3.0 * kf),
+            (3.0 * kf) * (3.0 * kf + 1.0),
+            if k > 1 {
+                3.0 * (kf - 1.0) * (3.0 * kf - 1.0)
+            } else {
+                0.0
+            },
+            (3.0 * kf - 2.0) * (3.0 * kf),
+        ];
         let mut done = k > 2;
-        for i in 0..4 {
-            if k > 1 || i != 2 {
-                sum[i] = add(sum[i], term[i]);
+        for (((t, s), b), d) in term
+            .iter_mut()
+            .zip(sum.iter_mut())
+            .zip(big.iter_mut())
+            .zip(divisors)
+        {
+            if d == 0.0 {
+                continue; // the first term of f' is already in the sum
             }
-            big[i] = big[i].max(term[i].0.abs());
-            done &= term[i].0.abs() <= 1e-34 * big[i];
+            *t = div(mul(*t, x3), d);
+            *s = add(*s, *t);
+            *b = b.max(t.0.abs());
+            done &= t.0.abs() <= 1e-34 * *b;
         }
         if done && 3.0 * kf > x.abs() * 1.5 {
             break;

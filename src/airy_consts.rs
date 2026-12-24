@@ -2,10 +2,10 @@
 //! Do not edit. Each pair is the high and the low part of a double-double value.
 
 /// `Ai(0)`, high and low part.
-pub(crate) const AI0: (f64, f64) = (0.3550280538878172, 2.05233632436212e-17);
+pub(crate) const AI0: (f64, f64) = (0.355_028_053_887_817_2, 2.052_336_324_362_12e-17);
 
 /// `-Ai'(0)`, high and low part.
-pub(crate) const AIP0_NEG: (f64, f64) = (0.2588194037928068, -2.522243111610832e-17);
+pub(crate) const AIP0_NEG: (f64, f64) = (0.258_819_403_792_806_8, -2.522_243_111_610_832e-17);
 
 /// `pi` minus its nearest `f64`.
-pub(crate) const PI_LOW: f64 = 1.2246467991473532e-16;
+pub(crate) const PI_LOW: f64 = 1.224_646_799_147_353_2e-16;
