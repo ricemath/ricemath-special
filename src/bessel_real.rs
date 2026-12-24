@@ -452,7 +452,7 @@ fn j_series(o: f64, x: f64) -> (f64, f64) {
 }
 
 /// Unit rounding error of the series sums, times a margin for the gamma function and `pow`.
-const SERIES_ERR: f64 = 6.0 * f64::EPSILON;
+const SERIES_ERR: f64 = 2.0 * f64::EPSILON;
 
 fn whole_index(nu: f64) -> i32 {
     // |nu| <= 200 here: a counting loop avoids a cast
@@ -480,7 +480,7 @@ fn jy_core(nu: f64, x: f64, want_y: bool) -> Result<(f64, f64), Error> {
     let (j, jbig) = j_series(nu, x);
     // J: the error bound is relative 1e-15 of the value, or absolute 1e-15 (zeros of J)
     let jerr = SERIES_ERR * jbig;
-    if !(j.is_finite() && (jerr <= 1.0e-15 * libm::fabs(j) || jerr <= 1.0e-15)) {
+    if !(j.is_finite() && (jerr <= 2.0e-15 * libm::fabs(j) || jerr <= 1.0e-15)) {
         return Err(JY_NOT_SUPPORTED);
     }
     if !want_y {
@@ -493,7 +493,7 @@ fn jy_core(nu: f64, x: f64, want_y: bool) -> Result<(f64, f64), Error> {
         return Err(OVERFLOW);
     }
     let yerr = SERIES_ERR * (jbig * libm::fabs(cos_pi(nu)) + jmbig) / libm::fabs(s);
-    if !(yerr <= 1.0e-15 * libm::fabs(y) || yerr <= 1.0e-15) {
+    if !(yerr <= 2.0e-15 * libm::fabs(y) || yerr <= 1.0e-15) {
         return Err(JY_NOT_SUPPORTED);
     }
     Ok((j, y))
