@@ -224,9 +224,12 @@
     ))
   }
   result <- out$value
+  # The operators run in the caller's environment, so that the S3 methods of the caller's class are found.
+  arith <- function(op, a, b) eval(as.call(list(as.name(op), a, b)), env)
   for (i in tail) {
     if (parts[[i]]$measured) {
-      result <- result + out$gradient[[i - lead]] * (args[[i]] - nominals[[i]])
+      centered <- arith("-", args[[i]], nominals[[i]])
+      result <- arith("+", result, arith("*", out$gradient[[i - lead]], centered))
     }
   }
   result
