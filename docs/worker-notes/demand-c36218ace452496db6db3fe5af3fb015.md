@@ -17,3 +17,4 @@ Start: check state of MATLAB uncertain work, run gate, fix findings.
 - 2026-12-24T10:07:03Z launcher: no commit for 60 s; 1088 s elapsed. Files changed so far: docs/go.md, docs/worker-notes/demand-c36218ace452496db6db3fe5af3fb015.md, go/uncertain_pair.go, go/uncertain_pair_test.go, tools/matlab/gen_mex.py.
 - 2026-12-24T10:08:03Z launcher: no commit for 60 s; 1149 s elapsed. Files changed so far: docs/go.md, docs/worker-notes/demand-c36218ace452496db6db3fe5af3fb015.md, go/uncertain_pair.go, go/uncertain_pair_test.go, tools/matlab/gen_mex.py.
 - 2026-12-24T10:09:05Z launcher: no commit for 60 s; 1211 s elapsed. Files changed so far: docs/go.md, docs/worker-notes/demand-c36218ace452496db6db3fe5af3fb015.md, go/uncertain_pair.go, go/uncertain_pair_test.go, tools/matlab/gen_mex.py.
+Fixed ruff gen_mex.py and mh_style line lengths; rerunning gate.

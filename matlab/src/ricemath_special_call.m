@@ -120,6 +120,7 @@ function [value, deviation, is_single] = measured_input(v)
     value = double(value);
     deviation = double(deviation);
     if ~(deviation >= 0 && deviation < Inf)
-        error('ricemath:special:invalid_input', 'invalid input std_dev: must be finite and at least 0');
+        error('ricemath:special:invalid_input', ...
+              'invalid input std_dev: must be finite and at least 0');
     end
 end

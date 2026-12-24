@@ -74,15 +74,17 @@ end
 %!   % First measured input uncertain, others plain.
 %!   deviations = zeros(size(args));
 %!   deviations(lead + 1) = 1e-6 * max(1, abs(args(lead + 1)));
-%!   mixed = reference_call(name, args, deviations, [false(1, lead) true false(1, numel(args) - lead - 1)]);
+%!   flags = [false(1, lead) true false(1, numel(args) - lead - 1)];
+%!   mixed = reference_call(name, args, deviations, flags);
 %!   m = fn(mixed{:});
 %!   assert(m.value, expected);
-%!   assert(m.std_dev, abs(slopes(1)) * deviations(lead + 1), 2e-2 * abs(slopes(1) * deviations(lead + 1)) + 1e-300);
+%!   expected = abs(slopes(1)) * deviations(lead + 1);
+%!   assert(m.std_dev, expected, 2e-2 * expected + 1e-300);
 %! end
 %! assert(numel(unique(seen)) >= 40);
 
 %!test
-%! % Given the generated gateway table, when its measured entries are listed, then each has reference rows.
+%! % Given the generated gateway table, when its measured entries are listed, then each has rows.
 %! root = fullfile(fileparts(which('test_uncertain')), '..', '..');
 %! table = fileread(fullfile(root, 'matlab', 'generated', 'ricemath_special_mex_table.h'));
 %! names = regexp(table, '\{"(\w+)", \d, \d, \du, "[\w,]+", rm_uadapt_', 'tokens');
@@ -168,7 +170,7 @@ end
 %! assert(class(r.gradient), 'single');
 
 %!test
-%! % Given expint_e1 has no reference rows, then it agrees with expint_en of order 1 (documented alias).
+%! % Given expint_e1 has no reference rows, then it equals expint_en of order 1 (alias).
 %! for x = [0.3 1 2.5]
 %!   a = ricemath.special.expint_e1(measured(x, 0.01));
 %!   b = ricemath.special.expint_en(1, measured(x, 0.01));
