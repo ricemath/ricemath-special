@@ -258,7 +258,7 @@ macro_rules! function_int {
 
 /// The public functions, grouped by the source module of the core crate.
 mod functions {
-    use super::{PyResult, Python, pyfunction, run};
+    use super::{pyfunction, run, PyResult, Python};
 
     // gamma, ln_gamma, digamma
     function!(gamma, gamma_f32, ricemath_special::gamma, x);
@@ -345,26 +345,131 @@ mod functions {
     );
 
     // Added functions
-    function!(beta_inc_c, beta_inc_c_f32, ricemath_special::incomplete_beta::beta_inc_c, a, b, x);
-    function!(binomial, binomial_f32, ricemath_special::gamma_ratio::binomial, n, k);
-    function!(binomial_cdf, binomial_cdf_f32, ricemath_special::incomplete_beta::binomial_cdf, k, n, p);
+    function!(
+        beta_inc_c,
+        beta_inc_c_f32,
+        ricemath_special::incomplete_beta::beta_inc_c,
+        a,
+        b,
+        x
+    );
+    function!(
+        binomial,
+        binomial_f32,
+        ricemath_special::gamma_ratio::binomial,
+        n,
+        k
+    );
+    function!(
+        binomial_cdf,
+        binomial_cdf_f32,
+        ricemath_special::incomplete_beta::binomial_cdf,
+        k,
+        n,
+        p
+    );
     function!(dilog, dilog_f32, ricemath_special::polygamma::dilog, x);
-    function!(dirichlet_eta, dirichlet_eta_f32, ricemath_special::polygamma::dirichlet_eta, s);
-    function!(expint_e1, expint_e1_f32, ricemath_special::incomplete_gamma::expint_e1, x);
-    function_int!(expint_en, expint_en_f32, ricemath_special::incomplete_gamma::expint_en, n, x);
-    function!(f_cdf, f_cdf_f32, ricemath_special::incomplete_beta::f_cdf, d1, d2, x);
-    function!(f_sf, f_sf_f32, ricemath_special::incomplete_beta::f_sf, d1, d2, x);
-    function!(hurwitz_zeta, hurwitz_zeta_f32, ricemath_special::polygamma::hurwitz_zeta, s, q);
-    function!(ln_binomial, ln_binomial_f32, ricemath_special::gamma_ratio::ln_binomial, n, k);
+    function!(
+        dirichlet_eta,
+        dirichlet_eta_f32,
+        ricemath_special::polygamma::dirichlet_eta,
+        s
+    );
+    function!(
+        expint_e1,
+        expint_e1_f32,
+        ricemath_special::incomplete_gamma::expint_e1,
+        x
+    );
+    function_int!(
+        expint_en,
+        expint_en_f32,
+        ricemath_special::incomplete_gamma::expint_en,
+        n,
+        x
+    );
+    function!(
+        f_cdf,
+        f_cdf_f32,
+        ricemath_special::incomplete_beta::f_cdf,
+        d1,
+        d2,
+        x
+    );
+    function!(
+        f_sf,
+        f_sf_f32,
+        ricemath_special::incomplete_beta::f_sf,
+        d1,
+        d2,
+        x
+    );
+    function!(
+        hurwitz_zeta,
+        hurwitz_zeta_f32,
+        ricemath_special::polygamma::hurwitz_zeta,
+        s,
+        q
+    );
+    function!(
+        ln_binomial,
+        ln_binomial_f32,
+        ricemath_special::gamma_ratio::ln_binomial,
+        n,
+        k
+    );
     function!(ln_erfc, ln_erfc_f32, ricemath_special::erfcx::ln_erfc, x);
-    function!(ln_normal_cdf, ln_normal_cdf_f32, ricemath_special::erfcx::ln_normal_cdf, x);
-    function!(ln_normal_quantile, ln_normal_quantile_f32, ricemath_special::erf_inv::ln_normal_quantile, ln_p);
-    function!(ln_pochhammer, ln_pochhammer_f32, ricemath_special::gamma_ratio::ln_pochhammer, x, n);
-    function!(normal_cdf, normal_cdf_f32, ricemath_special::erfcx::normal_cdf, x);
-    function!(normal_quantile, normal_quantile_f32, ricemath_special::erf_inv::normal_quantile, p);
-    function!(normal_quantile_upper, normal_quantile_upper_f32, ricemath_special::erf_inv::normal_quantile_upper, q);
-    function_int!(polygamma, polygamma_f32, ricemath_special::polygamma::polygamma, n, x);
-    function!(student_t_cdf, student_t_cdf_f32, ricemath_special::incomplete_beta::student_t_cdf, df, t);
+    function!(
+        ln_normal_cdf,
+        ln_normal_cdf_f32,
+        ricemath_special::erfcx::ln_normal_cdf,
+        x
+    );
+    function!(
+        ln_normal_quantile,
+        ln_normal_quantile_f32,
+        ricemath_special::erf_inv::ln_normal_quantile,
+        ln_p
+    );
+    function!(
+        ln_pochhammer,
+        ln_pochhammer_f32,
+        ricemath_special::gamma_ratio::ln_pochhammer,
+        x,
+        n
+    );
+    function!(
+        normal_cdf,
+        normal_cdf_f32,
+        ricemath_special::erfcx::normal_cdf,
+        x
+    );
+    function!(
+        normal_quantile,
+        normal_quantile_f32,
+        ricemath_special::erf_inv::normal_quantile,
+        p
+    );
+    function!(
+        normal_quantile_upper,
+        normal_quantile_upper_f32,
+        ricemath_special::erf_inv::normal_quantile_upper,
+        q
+    );
+    function_int!(
+        polygamma,
+        polygamma_f32,
+        ricemath_special::polygamma::polygamma,
+        n,
+        x
+    );
+    function!(
+        student_t_cdf,
+        student_t_cdf_f32,
+        ricemath_special::incomplete_beta::student_t_cdf,
+        df,
+        t
+    );
     function!(zeta, zeta_f32, ricemath_special::polygamma::zeta, s);
     function!(zetac, zetac_f32, ricemath_special::polygamma::zetac, s);
 
