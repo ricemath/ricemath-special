@@ -738,6 +738,246 @@ The input is an encoded C code, with no unit. Calculation methods throw an excep
 `String errorKindName(int code)` gives the C name, such as `invalid_input`, for an encoded C code.
 The input and output have no unit.
 
+### besselJ0
+
+`double besselJ0(double x)` and a `float` overload with float arguments.
+
+Calls the C function `rm_special_bessel_j0`. An input that the library cannot use throws `SpecialException`.
+
+### besselJ1
+
+`double besselJ1(double x)` and a `float` overload with float arguments.
+
+Calls the C function `rm_special_bessel_j1`. An input that the library cannot use throws `SpecialException`.
+
+### besselY0
+
+`double besselY0(double x)` and a `float` overload with float arguments.
+
+Calls the C function `rm_special_bessel_y0`. An input that the library cannot use throws `SpecialException`.
+
+### besselY1
+
+`double besselY1(double x)` and a `float` overload with float arguments.
+
+Calls the C function `rm_special_bessel_y1`. An input that the library cannot use throws `SpecialException`.
+
+### besselI0
+
+`double besselI0(double x)` and a `float` overload with float arguments.
+
+Calls the C function `rm_special_bessel_i0`. An input that the library cannot use throws `SpecialException`.
+
+### besselI1
+
+`double besselI1(double x)` and a `float` overload with float arguments.
+
+Calls the C function `rm_special_bessel_i1`. An input that the library cannot use throws `SpecialException`.
+
+### besselI0e
+
+`double besselI0e(double x)` and a `float` overload with float arguments.
+
+Calls the C function `rm_special_bessel_i0e`. An input that the library cannot use throws `SpecialException`.
+
+### besselI1e
+
+`double besselI1e(double x)` and a `float` overload with float arguments.
+
+Calls the C function `rm_special_bessel_i1e`. An input that the library cannot use throws `SpecialException`.
+
+### besselK0
+
+`double besselK0(double x)` and a `float` overload with float arguments.
+
+Calls the C function `rm_special_bessel_k0`. An input that the library cannot use throws `SpecialException`.
+
+### besselK1
+
+`double besselK1(double x)` and a `float` overload with float arguments.
+
+Calls the C function `rm_special_bessel_k1`. An input that the library cannot use throws `SpecialException`.
+
+### besselK0e
+
+`double besselK0e(double x)` and a `float` overload with float arguments.
+
+Calls the C function `rm_special_bessel_k0e`. An input that the library cannot use throws `SpecialException`.
+
+### besselK1e
+
+`double besselK1e(double x)` and a `float` overload with float arguments.
+
+Calls the C function `rm_special_bessel_k1e`. An input that the library cannot use throws `SpecialException`.
+
+### airyAi
+
+`double airyAi(double x)` and a `float` overload with float arguments.
+
+Calls the C function `rm_special_airy_ai`. An input that the library cannot use throws `SpecialException`.
+
+### airyAip
+
+`double airyAip(double x)` and a `float` overload with float arguments.
+
+Calls the C function `rm_special_airy_aip`. An input that the library cannot use throws `SpecialException`.
+
+### airyBi
+
+`double airyBi(double x)` and a `float` overload with float arguments.
+
+Calls the C function `rm_special_airy_bi`. An input that the library cannot use throws `SpecialException`.
+
+### airyBip
+
+`double airyBip(double x)` and a `float` overload with float arguments.
+
+Calls the C function `rm_special_airy_bip`. An input that the library cannot use throws `SpecialException`.
+
+### airyAie
+
+`double airyAie(double x)` and a `float` overload with float arguments.
+
+Calls the C function `rm_special_airy_aie`. An input that the library cannot use throws `SpecialException`.
+
+### airyAipe
+
+`double airyAipe(double x)` and a `float` overload with float arguments.
+
+Calls the C function `rm_special_airy_aipe`. An input that the library cannot use throws `SpecialException`.
+
+### airyBie
+
+`double airyBie(double x)` and a `float` overload with float arguments.
+
+Calls the C function `rm_special_airy_bie`. An input that the library cannot use throws `SpecialException`.
+
+### airyBipe
+
+`double airyBipe(double x)` and a `float` overload with float arguments.
+
+Calls the C function `rm_special_airy_bipe`. An input that the library cannot use throws `SpecialException`.
+
+### besselJn
+
+`double besselJn(int n, double x)` and a `float` overload with float arguments.
+
+Calls the C function `rm_special_bessel_jn`. An input that the library cannot use throws `SpecialException`.
+
+### besselYn
+
+`double besselYn(int n, double x)` and a `float` overload with float arguments.
+
+Calls the C function `rm_special_bessel_yn`. An input that the library cannot use throws `SpecialException`.
+
+### besselIn
+
+`double besselIn(int n, double x)` and a `float` overload with float arguments.
+
+Calls the C function `rm_special_bessel_in`. An input that the library cannot use throws `SpecialException`.
+
+### besselIne
+
+`double besselIne(int n, double x)` and a `float` overload with float arguments.
+
+Calls the C function `rm_special_bessel_ine`. An input that the library cannot use throws `SpecialException`.
+
+### besselKn
+
+`double besselKn(int n, double x)` and a `float` overload with float arguments.
+
+Calls the C function `rm_special_bessel_kn`. An input that the library cannot use throws `SpecialException`.
+
+### besselKne
+
+`double besselKne(int n, double x)` and a `float` overload with float arguments.
+
+Calls the C function `rm_special_bessel_kne`. An input that the library cannot use throws `SpecialException`.
+
+### sphericalBesselJ
+
+`double sphericalBesselJ(long n, double x)` and a `float` overload with float arguments.
+
+Calls the C function `rm_special_spherical_bessel_j`. An input that the library cannot use throws `SpecialException`.
+
+### sphericalBesselY
+
+`double sphericalBesselY(long n, double x)` and a `float` overload with float arguments.
+
+Calls the C function `rm_special_spherical_bessel_y`. An input that the library cannot use throws `SpecialException`.
+
+### besselJFill
+
+`double[] besselJFill(double x, int count)` and a `float` overload with float arguments.
+
+Calls the C function `rm_special_bessel_j_fill`. It returns an array that holds the values in order. An input that the library cannot use throws `SpecialException`.
+
+### besselYFill
+
+`double[] besselYFill(double x, int count)` and a `float` overload with float arguments.
+
+Calls the C function `rm_special_bessel_y_fill`. It returns an array that holds the values in order. An input that the library cannot use throws `SpecialException`.
+
+### besselIFill
+
+`double[] besselIFill(double x, int count)` and a `float` overload with float arguments.
+
+Calls the C function `rm_special_bessel_i_fill`. It returns an array that holds the values in order. An input that the library cannot use throws `SpecialException`.
+
+### besselIeFill
+
+`double[] besselIeFill(double x, int count)` and a `float` overload with float arguments.
+
+Calls the C function `rm_special_bessel_ie_fill`. It returns an array that holds the values in order. An input that the library cannot use throws `SpecialException`.
+
+### besselKFill
+
+`double[] besselKFill(double x, int count)` and a `float` overload with float arguments.
+
+Calls the C function `rm_special_bessel_k_fill`. It returns an array that holds the values in order. An input that the library cannot use throws `SpecialException`.
+
+### besselKeFill
+
+`double[] besselKeFill(double x, int count)` and a `float` overload with float arguments.
+
+Calls the C function `rm_special_bessel_ke_fill`. It returns an array that holds the values in order. An input that the library cannot use throws `SpecialException`.
+
+### airy
+
+`double airy(double x)` and a `float` overload with float arguments.
+
+Calls the C function `rm_special_airy`. An input that the library cannot use throws `SpecialException`.
+
+### airyScaled
+
+`double airyScaled(double x)` and a `float` overload with float arguments.
+
+Calls the C function `rm_special_airy_scaled`. An input that the library cannot use throws `SpecialException`.
+
+### airyAiZeros
+
+`double[] airyAiZeros(int count)` and a `float` overload with float arguments.
+
+Calls the C function `rm_special_airy_ai_zeros`. It returns an array that holds the values in order. An input that the library cannot use throws `SpecialException`.
+
+### airyAipZeros
+
+`double[] airyAipZeros(int count)` and a `float` overload with float arguments.
+
+Calls the C function `rm_special_airy_aip_zeros`. It returns an array that holds the values in order. An input that the library cannot use throws `SpecialException`.
+
+### airyBiZeros
+
+`double[] airyBiZeros(int count)` and a `float` overload with float arguments.
+
+Calls the C function `rm_special_airy_bi_zeros`. It returns an array that holds the values in order. An input that the library cannot use throws `SpecialException`.
+
+### airyBipZeros
+
+`double[] airyBipZeros(int count)` and a `float` overload with float arguments.
+
+Calls the C function `rm_special_airy_bip_zeros`. It returns an array that holds the values in order. An input that the library cannot use throws `SpecialException`.
+
 ## Numbers with an uncertainty
 
 This section is for a measured input that has a standard deviation.
