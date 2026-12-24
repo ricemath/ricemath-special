@@ -1,0 +1,141 @@
+# Copyright (c) 2026 Kevin J. Rice
+"""Uncertain scalar inputs for the existing functions, over the C ``_propagate`` exports.
+
+Nothing here runs for plain numbers: the plain call fails first with a non-number, and only then
+does the function come here. A measurement is any object with numeric ``nominal`` and ``std_dev``
+attributes. The result is built with the caller's own operators from the plain value and the
+C gradient: ``value + sum(g[i] * (x[i] - x[i].nominal))``. If a measurement has a callable
+``covariance(other)``, the correlations go to C; the same object in two positions has
+correlation 1.
+"""
+
+import ctypes
+import warnings
+from numbers import Real
+from typing import Any
+
+from ._errors import check
+from ._native import LIB, ErrorDetail
+
+# C exports with a _propagate form (the other functions take no measured input).
+PROPAGATED = frozenset(
+    "gamma ln_gamma digamma trigamma erf erfc erfcx dawson erf_inv erfc_inv beta ln_beta "
+    "gamma_ratio pochhammer gamma_p gamma_q gamma_p_inv gamma_q_inv beta_inc beta_inc_inv".split()
+)
+_NOTE_NEAR_LIMIT = 1
+
+
+class NearLimitWarning(UserWarning):
+    """An input is near a limit of its range or a formula seam; the result is still returned."""
+
+
+class _Measured32(ctypes.Structure):
+    _fields_ = (("value", ctypes.c_float), ("std_dev", ctypes.c_float))
+
+
+class _Measured64(ctypes.Structure):
+    _fields_ = (("value", ctypes.c_double), ("std_dev", ctypes.c_double))
+
+
+class _Out32(ctypes.Structure):
+    _fields_ = (("value", ctypes.c_float), ("std_dev", ctypes.c_float), ("note", ctypes.c_int32))
+
+
+class _Out64(ctypes.Structure):
+    _fields_ = (("value", ctypes.c_double), ("std_dev", ctypes.c_double), ("note", ctypes.c_int32))
+
+
+def _is_number(item: object) -> bool:
+    return isinstance(item, Real) and not isinstance(item, bool)
+
+
+def _split(name: str, item: object, argument: str) -> tuple[float, float, bool]:
+    """Return nominal, std_dev and whether the argument is a measurement."""
+    if _is_number(item):
+        return float(item), 0.0, False  # type: ignore[arg-type]
+    nominal = getattr(item, "nominal", None)
+    std_dev = getattr(item, "std_dev", None)
+    if _is_number(nominal) and _is_number(std_dev):
+        return float(nominal), float(std_dev), True  # type: ignore[arg-type]
+    message = (
+        f"{name}: argument {argument!r} must be a number or an object with numeric "
+        f"nominal and std_dev; got {type(item).__name__} (batch arrays are not supported)"
+    )
+    raise TypeError(message)
+
+
+def _correlation(items: list[Any], flags: list[bool], sds: list[float]) -> list[float] | None:
+    """Return the row-major correlation matrix, or None when every input is independent."""
+    count = len(items)
+    matrix = [[1.0 if i == j else 0.0 for j in range(count)] for i in range(count)]
+    found = False
+    for i in range(count):
+        for j in range(i + 1, count):
+            if not (flags[i] and flags[j]):
+                continue
+            if items[i] is items[j]:
+                value = 1.0
+            else:
+                cov = getattr(items[i], "covariance", None)
+                if not callable(cov) or not (sds[i] > 0.0 and sds[j] > 0.0):
+                    continue
+                value = float(cov(items[j])) / (sds[i] * sds[j])
+            matrix[i][j] = matrix[j][i] = value
+            found = found or value != 0.0
+    return [v for row in matrix for v in row] if found else None
+
+
+def propagate(name: str, suffix: str, arguments: tuple[str, ...], values: tuple[object, ...]) -> Any:  # noqa: ANN401
+    """Call ``rm_special_<name>_propagate`` and build the uncertain result.
+
+    Raises:
+        TypeError: An argument is not a number or a measurement, or the function has no
+            uncertain form.
+        SpecialError: C reported an error (an invalid std_dev, a bad input, an unavailable output).
+
+    """
+    if name not in PROPAGATED:
+        message = f"{name}: uncertain inputs are not supported by this function"
+        raise TypeError(message)
+    split = [_split(name, v, a) for v, a in zip(values, arguments, strict=True)]
+    nominals = [s[0] for s in split]
+    sds = [s[1] for s in split]
+    flags = [s[2] for s in split]
+    single = suffix == "_f32"
+    scalar = ctypes.c_float if single else ctypes.c_double
+    count = len(values)
+    native = getattr(LIB, f"rm_special_{name}_propagate{suffix}")
+    corr = _correlation(list(values), flags, sds)
+    inputs = (_Measured32 if single else _Measured64) * count
+    packed = inputs(*[(n, s) for n, s in zip(nominals, sds, strict=True)])
+    matrix = None if corr is None else (scalar * (count * count))(*corr)
+    out = (_Out32 if single else _Out64)()
+    gradient = (scalar * count)()
+    detail = ErrorDetail()
+    native.argtypes = [
+        ctypes.POINTER(inputs),
+        ctypes.POINTER(scalar),
+        ctypes.POINTER(type(out)),
+        ctypes.POINTER(scalar * count),
+        ctypes.POINTER(ErrorDetail),
+    ]
+    native.restype = ctypes.c_int32
+    code = native(
+        ctypes.byref(packed),
+        None if matrix is None else ctypes.cast(matrix, ctypes.POINTER(scalar)),
+        ctypes.byref(out),
+        ctypes.byref(gradient),
+        ctypes.byref(detail),
+    )
+    check(code, detail)
+    if out.note & 255 == _NOTE_NEAR_LIMIT:
+        position = (out.note >> 8) - 1
+        label = arguments[position] if 0 <= position < count else "input"
+        message = f"{name}: input {label!r} is near a limit or a formula seam"
+        warnings.warn(NearLimitWarning(message), stacklevel=3)
+    result: Any = out.value
+    for i in range(count):
+        if flags[i]:
+            result = result + gradient[i] * (values[i] - nominals[i])  # type: ignore[operator]
+    return result
+

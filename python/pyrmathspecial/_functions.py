@@ -5,6 +5,7 @@ import ctypes
 from collections.abc import Callable
 from inspect import Parameter, Signature
 
+from . import _uncertain
 from ._errors import check
 from ._native import LIB, ErrorDetail
 
@@ -48,7 +49,11 @@ def _make(name: str, arguments: tuple[str, ...], suffix: str) -> Callable[..., f
     def function(*args: float, **kwargs: float) -> float:
         bound = signature.bind(*args, **kwargs)
         output, detail = scalar(), ErrorDetail()
-        code = native(*bound.arguments.values(), ctypes.byref(output), ctypes.byref(detail))
+        try:
+            code = native(*bound.arguments.values(), ctypes.byref(output), ctypes.byref(detail))
+        except ctypes.ArgumentError:
+            # Only a non-number gets here: the plain call above did not change.
+            return _uncertain.propagate(name, suffix, arguments, tuple(bound.arguments.values()))
         check(code, detail)
         return output.value
 
