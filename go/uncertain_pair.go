@@ -29,7 +29,27 @@ func (r pairRule) run(x []Measured, corr [][]float64) Result {
 		return Result{Err: err}
 	}
 	ga, gb := r.grad(x[0].Value, x[1].Value, y)
-	return Propagate(r.rule, x, corr, y, []float64{ga, gb})
+	return r.combine(x, corr, y, []float64{ga, gb})
+}
+
+// combine is Propagate without the range check: as in Rust, the plain function decides the domain,
+// and the open limits only produce the near_limit warning.
+func (r pairRule) combine(x []Measured, corr [][]float64, y float64, g []float64) Result {
+	res := Result{Value: y, Gradient: g}
+	for i, m := range x {
+		if m.StdDev > 0 && (math.IsNaN(g[i]) || math.IsInf(g[i], 0)) {
+			return Result{Err: &UnavailableError{Reason: noSlope}}
+		}
+		lo, hi := r.rule.limits(i)
+		if res.Warning == nil && m.StdDev > 0 && (m.Value-2*m.StdDev <= lo || m.Value+2*m.StdDev >= hi) {
+			res.Warning = &Warning{Kind: WarningNearLimit, Input: r.rule.name(i)}
+		}
+	}
+	res.StdDev = math.Sqrt(math.Max(variance(x, corr, g), 0))
+	if math.IsNaN(res.StdDev) || math.IsInf(res.StdDev, 0) {
+		return Result{Err: &UnavailableError{Reason: noSlope}}
+	}
+	return res
 }
 
 func (r pairRule) u(a, b Measured) Result { return r.run([]Measured{a, b}, nil) }

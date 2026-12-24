@@ -116,7 +116,7 @@ func TestPairCorrelationAndDiagnostics(t *testing.T) {
 		t.Errorf("near limit: %v", r)
 	}
 	for _, c := range pairTable() {
-		a := c.prop([]float64{2.5, 3.5}, []float64{0, 0}, nil)
+		a := c.prop([]float64{3.5, 2.5}, []float64{0, 0}, nil)
 		if a.Err != nil || a.StdDev != 0 || len(a.Gradient) != 2 {
 			t.Errorf("%s: exact propagate %v", c.name, a)
 		}
