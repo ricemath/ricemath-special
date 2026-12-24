@@ -121,6 +121,8 @@
       sj <- parts[[j]]$std_dev
       if (!(si > 0 && sj > 0)) next
       value <- as.double(covariance(items[[i]], items[[j]])) / (si * sj)
+      # A rounding error must not push a full correlation past 1.
+      if (is.finite(value) && abs(value) > 1 && abs(value) < 1 + 1e-12) value <- sign(value)
       matrix[i, j] <- matrix[j, i] <- value
       found <- found || value != 0
     }

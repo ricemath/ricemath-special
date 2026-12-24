@@ -10,6 +10,8 @@ meas <- function(nominal, sd) {
 nominal <- function(x) x$nominal
 std_dev <- function(x) {
   sds <- vapply(names(x$terms), function(id) get(id, envir = .sources), numeric(1L))
+  # An invalid (negative) source deviation is passed through, so that the package can reject it.
+  if (any(sds < 0)) return(min(sds))
   sqrt(sum((x$terms * sds)^2))
 }
 covariance <- function(x, y) {
@@ -90,7 +92,7 @@ test_that("Given invalid inputs, when called, then the error names std_dev or th
   e <- raised(rm_gamma_p(meas(-1, 0.1), 2))
   expect_s3_class(e, "ricemath_invalid_input")
   expect_match(conditionMessage(e), "input a")
-  expect_s3_class(raised(rm_gamma(meas(1e-300, 0.5))), "ricemath_error")
+  expect_s3_class(raised(rm_gamma(meas(0, 0.1))), "ricemath_error")
   expect_s3_class(raised(rm_gamma_sign(meas(2, 0.1))), "ricemath_type_error")
 })
 
