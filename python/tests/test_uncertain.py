@@ -49,7 +49,7 @@ class Meas:
                 terms[k] = (s, (terms[k][1] if k in terms else 0.0) + sign * c)
             value += sign * other.nominal
         else:
-            value += sign * float(other)  # type: ignore[arg-type]
+            value += sign * float(other)
         return Meas(value, 0.0, terms)
 
     def __add__(self, other: object) -> "Meas":
@@ -123,16 +123,16 @@ def test_mixed_and_exact_inputs() -> None:
     assert special.gamma_f32(Meas(1.5, 0.1)).std_dev > 0.0
 
 
-def test_python_shared_input_correlation(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_python_shared_inputcorrelation(monkeypatch: pytest.MonkeyPatch) -> None:
     """Scenario Python shared input correlation: C gets the matrix and shared inputs cancel."""
     sent: list[object] = []
-    original = _uncertain._correlation  # noqa: SLF001
+    original = _uncertain.correlation
 
     def spy(*args: object) -> object:
-        sent.append(original(*args))  # type: ignore[arg-type]
+        sent.append(original(*args))
         return sent[-1]
 
-    monkeypatch.setattr(_uncertain, "_correlation", spy)
+    monkeypatch.setattr(_uncertain, "correlation", spy)
     x, y = Meas(2.0, 0.1), Meas(3.0, 0.2)
     special.beta(x, x)
     assert sent[-1] == [1.0, 1.0, 1.0, 1.0]
@@ -140,7 +140,7 @@ def test_python_shared_input_correlation(monkeypatch: pytest.MonkeyPatch) -> Non
     assert sent[-1] is None
     z = x * 2.0 + y
     special.beta(x, z)
-    assert sent[-1][1] == pytest.approx(2 * 0.1**2 / (0.1 * z.std_dev))  # type: ignore[index]
+    assert sent[-1][1] == pytest.approx(2 * 0.1**2 / (0.1 * z.std_dev))
     assert (special.erf(x) - special.erf(x)).std_dev == 0.0
     assert (special.erf(x) - special.erf(y)).std_dev > 0.0
 

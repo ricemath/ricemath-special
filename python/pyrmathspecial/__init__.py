@@ -31,7 +31,7 @@ _NATIVE_PYO3 = _load_pyo3()
 _BACKEND_NAME: str = "ctypes" if _NATIVE_PYO3 is None else "pyo3"
 _ERRORS: ModuleType = _errors if _NATIVE_PYO3 is None else _NATIVE_PYO3
 _FUNCTIONS: ModuleType = _functions if _NATIVE_PYO3 is None else _NATIVE_PYO3
-_FUNCTIONS_TABLE = _functions._FUNCTIONS  # noqa: SLF001
+_FUNCTIONS_TABLE = _functions.TABLE
 _ERROR_NAMES = ("InvalidInputError", "NoConvergenceError", "NoValueError", "SpecialError")
 
 __version__: str = _LIB.rm_special_version().decode()

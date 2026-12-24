@@ -52,11 +52,11 @@ def _is_number(item: object) -> bool:
 def _split(name: str, item: object, argument: str) -> tuple[float, float, bool]:
     """Return nominal, std_dev and whether the argument is a measurement."""
     if _is_number(item):
-        return float(item), 0.0, False  # type: ignore[arg-type]
+        return float(item), 0.0, False
     nominal = getattr(item, "nominal", None)
     std_dev = getattr(item, "std_dev", None)
     if _is_number(nominal) and _is_number(std_dev):
-        return float(nominal), float(std_dev), True  # type: ignore[arg-type]
+        return float(nominal), float(std_dev), True
     message = (
         f"{name}: argument {argument!r} must be a number or an object with numeric "
         f"nominal and std_dev; got {type(item).__name__} (batch arrays are not supported)"
@@ -64,7 +64,7 @@ def _split(name: str, item: object, argument: str) -> tuple[float, float, bool]:
     raise TypeError(message)
 
 
-def _correlation(items: list[Any], flags: list[bool], sds: list[float]) -> list[float] | None:
+def correlation(items: list[Any], flags: list[bool], sds: list[float]) -> list[float] | None:
     """Return the row-major correlation matrix, or None when every input is independent."""
     count = len(items)
     matrix = [[1.0 if i == j else 0.0 for j in range(count)] for i in range(count)]
@@ -85,7 +85,7 @@ def _correlation(items: list[Any], flags: list[bool], sds: list[float]) -> list[
     return [v for row in matrix for v in row] if found else None
 
 
-def propagate(name: str, suffix: str, arguments: tuple[str, ...], values: tuple[object, ...]) -> Any:  # noqa: ANN401
+def propagate(name: str, suffix: str, arguments: tuple[str, ...], values: tuple[object, ...]) -> float:
     """Call ``rm_special_<name>_propagate`` and build the uncertain result.
 
     Raises:
@@ -105,7 +105,7 @@ def propagate(name: str, suffix: str, arguments: tuple[str, ...], values: tuple[
     scalar = ctypes.c_float if single else ctypes.c_double
     count = len(values)
     native = getattr(LIB, f"rm_special_{name}_propagate{suffix}")
-    corr = _correlation(list(values), flags, sds)
+    corr = correlation(list(values), flags, sds)
     inputs = (_Measured32 if single else _Measured64) * count
     packed = inputs(*[(n, s) for n, s in zip(nominals, sds, strict=True)])
     matrix = None if corr is None else (scalar * (count * count))(*corr)
@@ -136,6 +136,6 @@ def propagate(name: str, suffix: str, arguments: tuple[str, ...], values: tuple[
     result: Any = out.value
     for i in range(count):
         if flags[i]:
-            result = result + gradient[i] * (values[i] - nominals[i])  # type: ignore[operator]
+            result = result + gradient[i] * (values[i] - nominals[i])
     return result
 
