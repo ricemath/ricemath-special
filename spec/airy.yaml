@@ -1,0 +1,22 @@
+name: airy
+module: airy
+status: implemented
+row: SPECIAL-AIRY-FUNCTIONS-RS
+functions: [airy_ai, airy_aip, airy_bi, airy_bip, airy_aie, airy_aipe, airy_bie, airy_bipe, airy, airy_scaled, airy_ai_zeros, airy_aip_zeros, airy_bi_zeros, airy_bip_zeros]
+signatures: "pub fn airy_ai<T: Float>(x: T) -> Result<T, Error>; pub fn airy_aip<T: Float>(x: T) -> Result<T, Error>; pub fn airy_bi<T: Float>(x: T) -> Result<T, Error>; pub fn airy_bip<T: Float>(x: T) -> Result<T, Error>; pub fn airy_aie<T: Float>(x: T) -> Result<T, Error>; pub fn airy_aipe<T: Float>(x: T) -> Result<T, Error>; pub fn airy_bie<T: Float>(x: T) -> Result<T, Error>; pub fn airy_bipe<T: Float>(x: T) -> Result<T, Error>; pub fn airy<T: Float>(x: T) -> Result<(T, T, T, T), Error>; pub fn airy_scaled<T: Float>(x: T) -> Result<(T, T, T, T), Error>; pub fn airy_ai_zeros<T: Float>(out: &mut [T]) -> Result<(), Error>; pub fn airy_aip_zeros<T: Float>(out: &mut [T]) -> Result<(), Error>; pub fn airy_bi_zeros<T: Float>(out: &mut [T]) -> Result<(), Error>; pub fn airy_bip_zeros<T: Float>(out: &mut [T]) -> Result<(), Error>"
+summary: "Airy functions Ai and Bi, their derivatives, the scaled forms for x >= 0, one call for all four values, and the first n zeros of Ai, Ai', Bi and Bi'"
+fixture: ../data/airy/airy.tsv airy_ai
+formula: "|x| <= 9: Maclaurin series of the two solutions of y'' = x y in double-double, combined with Ai(0) and -Ai'(0); |x| > 9: asymptotic series in 1/zeta, zeta = 2/3 |x|^(3/2), non-oscillating for x > 0 and with the angle zeta - pi/4 for x < 0; zeros: first guess from the leading term and Newton's method; method in the module doc of src/airy.rs"
+range_note: "finite x; Ai underflows to 0 above about x = 105 and Bi overflows above about x = 104 (NoValue; use the scaled forms, which need x >= 0); absolute error near the zeros for x < 0; zeros: out.len() <= 100000; fixtures: tests/data/airy/airy.tsv, airy_f32.tsv, zeros.tsv"
+citations:
+  - source: "Definition y'' = x y, the power series, the asymptotic series and the zero asymptotics as the handbooks give them; mpmath and scipy.special reference values only; no source text read or code ported"
+    locator: missing
+    read: none
+validation:
+  - route: O # mpmath airyai, airybi, airyaizero, airybizero at 60 digits; oracle_rows and zeros_match_mpmath check them
+    test: tests/airy.rs
+  - route: X # scipy.special airy and airye (loose bound 1e-8 of the scale)
+    test: tests/airy.rs
+  - route: P # route P checks the Wronskian, the all-four call against the single calls, the scaled limits and errors
+    test: tests/airy.rs
+types: [f32, f64]

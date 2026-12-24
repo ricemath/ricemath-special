@@ -952,6 +952,246 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 **How it fits:** Same values as [bessel_kne](#bessel_kne).
 
 
+## Airy functions
+These functions solve `y'' = x y`. They describe a wave near a turning point: light near a rainbow, a quantum particle in a linear field. `Ai` falls for positive `x` and `Bi` grows; both oscillate for negative `x`. Each function has a scaled form for `x >= 0` that does not underflow or overflow, and a function that gives the first zeros.
+### airy_ai
+
+**In plain words:** Gives the Airy function `Ai(x)`, the solution that goes to 0 for large positive `x`.
+
+**Inputs:**
+- `x`: a real number, no unit, finite.
+
+**Result:** The value `Ai(x)`. It underflows to 0 above about `x = 105`; use [airy_aie](#airy_aie) there.
+
+**It fails when:** `x` is not finite (invalid input).
+
+**Method:** A power series in double-double for `|x| <= 9`, then asymptotic series in `2/3 |x|^(3/2)`.
+
+**More detail:** For `x < 0` only the absolute error is small near a zero. For example `airy_ai(1.0_f64)` is 0.13529241631288141.
+
+**How it fits:** Part of the Airy family; [airy](#airy) gives all four values in one call.
+
+### airy_aip
+
+**In plain words:** Gives the derivative `Ai'(x)` of the Airy function `Ai`.
+
+**Inputs:**
+- `x`: a real number, no unit, finite.
+
+**Result:** The value `Ai'(x)`.
+
+**It fails when:** `x` is not finite (invalid input).
+
+**Method:** A power series in double-double for `|x| <= 9`, then asymptotic series in `2/3 |x|^(3/2)`.
+
+**More detail:** For example `airy_aip(1.0_f64)` is -0.1591474412967932.
+
+**How it fits:** Part of the Airy family; [airy](#airy) gives all four values in one call.
+
+### airy_bi
+
+**In plain words:** Gives the Airy function `Bi(x)`, the solution that grows for large positive `x`.
+
+**Inputs:**
+- `x`: a real number, no unit, finite.
+
+**Result:** The value `Bi(x)`.
+
+**It fails when:** `x` is not finite (invalid input), or `Bi` does not fit in the type (above about `x = 104` for `f64`; no value).
+
+**Method:** A power series in double-double for `|x| <= 9`, then asymptotic series in `2/3 |x|^(3/2)`.
+
+**More detail:** For example `airy_bi(1.0_f64)` is 1.2074235949528713.
+
+**How it fits:** Part of the Airy family; [airy](#airy) gives all four values in one call.
+
+### airy_bip
+
+**In plain words:** Gives the derivative `Bi'(x)` of the Airy function `Bi`.
+
+**Inputs:**
+- `x`: a real number, no unit, finite.
+
+**Result:** The value `Bi'(x)`.
+
+**It fails when:** `x` is not finite (invalid input), or the result does not fit in the type (no value).
+
+**Method:** A power series in double-double for `|x| <= 9`, then asymptotic series in `2/3 |x|^(3/2)`.
+
+**More detail:** For example `airy_bip(1.0_f64)` is 0.9324359333927756.
+
+**How it fits:** Part of the Airy family; [airy](#airy) gives all four values in one call.
+
+### airy_aie
+
+**In plain words:** Gives `exp(2/3 x^(3/2)) Ai(x)`, the scaled `Ai`, so that it does not underflow.
+
+**Inputs:**
+- `x`: a real number, no unit, 0 or greater, finite.
+
+**Result:** The scaled value; it is near `1 / (2 sqrt(pi) x^(1/4))` for large `x`.
+
+**It fails when:** `x` is negative or not finite (invalid input).
+
+**Method:** A power series in double-double for `|x| <= 9`, then asymptotic series in `2/3 |x|^(3/2)`.
+
+**More detail:** For example `airy_aie(2.0_f64)` is 0.2301649186525116.
+
+**How it fits:** Part of the Airy family; [airy](#airy) gives all four values in one call.
+
+### airy_aipe
+
+**In plain words:** Gives `exp(2/3 x^(3/2)) Ai'(x)`, the scaled derivative of `Ai`.
+
+**Inputs:**
+- `x`: a real number, no unit, 0 or greater, finite.
+
+**Result:** The scaled value.
+
+**It fails when:** `x` is negative or not finite (invalid input).
+
+**Method:** A power series in double-double for `|x| <= 9`, then asymptotic series in `2/3 |x|^(3/2)`.
+
+**More detail:** For example `airy_aipe(0.0_f64)` is -0.2588194037928068.
+
+**How it fits:** Part of the Airy family; [airy](#airy) gives all four values in one call.
+
+### airy_bie
+
+**In plain words:** Gives `exp(-2/3 x^(3/2)) Bi(x)`, the scaled `Bi`, so that it does not overflow.
+
+**Inputs:**
+- `x`: a real number, no unit, 0 or greater, finite.
+
+**Result:** The scaled value; it is near `1 / (sqrt(pi) x^(1/4))` for large `x`.
+
+**It fails when:** `x` is negative or not finite (invalid input).
+
+**Method:** A power series in double-double for `|x| <= 9`, then asymptotic series in `2/3 |x|^(3/2)`.
+
+**More detail:** For example `airy_bie(2.0_f64)` is 0.5004372543040949.
+
+**How it fits:** Part of the Airy family; [airy](#airy) gives all four values in one call.
+
+### airy_bipe
+
+**In plain words:** Gives `exp(-2/3 x^(3/2)) Bi'(x)`, the scaled derivative of `Bi`.
+
+**Inputs:**
+- `x`: a real number, no unit, 0 or greater, finite.
+
+**Result:** The scaled value.
+
+**It fails when:** `x` is negative or not finite (invalid input).
+
+**Method:** A power series in double-double for `|x| <= 9`, then asymptotic series in `2/3 |x|^(3/2)`.
+
+**More detail:** For example `airy_bipe(0.0_f64)` is 0.4482883573538264.
+
+**How it fits:** Part of the Airy family; [airy](#airy) gives all four values in one call.
+
+### airy
+
+**In plain words:** Gives `Ai(x)`, `Ai'(x)`, `Bi(x)` and `Bi'(x)` in one call.
+
+**Inputs:**
+- `x`: a real number, no unit, finite.
+
+**Result:** A tuple `(Ai, Ai', Bi, Bi')`.
+
+**It fails when:** `x` is not finite (invalid input), or `Bi` or `Bi'` does not fit in the type (no value).
+
+**Method:** A power series in double-double for `|x| <= 9`, then asymptotic series in `2/3 |x|^(3/2)`.
+
+**More detail:** One call costs about the same as one single function. The values satisfy `Ai Bi' - Ai' Bi = 1/pi`. For example `airy(1.0_f64)` gives `(0.13529241631288141, -0.1591474412967932, 1.2074235949528713, 0.9324359333927756)`.
+
+**How it fits:** Part of the Airy family; [airy_scaled](#airy_scaled) gives the scaled values.
+
+### airy_scaled
+
+**In plain words:** Gives the four scaled values `(exp(z) Ai, exp(z) Ai', exp(-z) Bi, exp(-z) Bi')`, `z = 2/3 x^(3/2)`, in one call.
+
+**Inputs:**
+- `x`: a real number, no unit, 0 or greater, finite.
+
+**Result:** A tuple of the four scaled values.
+
+**It fails when:** `x` is negative or not finite (invalid input).
+
+**Method:** A power series in double-double for `|x| <= 9`, then asymptotic series in `2/3 |x|^(3/2)`.
+
+**More detail:** For example `airy_scaled(2.0_f64)` starts with 0.2301649186525116.
+
+**How it fits:** Part of the Airy family; [airy](#airy) gives the unscaled values.
+
+### airy_ai_zeros
+
+**In plain words:** Fills a slice with the first zeros of `Ai`, from the nearest to 0 downward. All are negative.
+
+**Inputs:**
+- `out`: a slice that you give; its length is the number of zeros, at most 100000.
+
+**Result:** The slice holds the zeros in order.
+
+**It fails when:** `out` is longer than 100000 (invalid input), or a refinement does not converge.
+
+**Method:** A first guess from the leading term of the oscillating series, then Newton's method.
+
+**More detail:** For example the first zero of `Ai` is -2.338107410459767. The zeros agree with mpmath to about 8 eps relative.
+
+**How it fits:** Part of the Airy family; [airy](#airy) gives the function values.
+
+### airy_aip_zeros
+
+**In plain words:** Fills a slice with the first zeros of `Ai'`, from the nearest to 0 downward. All are negative.
+
+**Inputs:**
+- `out`: a slice that you give; its length is the number of zeros, at most 100000.
+
+**Result:** The slice holds the zeros in order.
+
+**It fails when:** `out` is longer than 100000 (invalid input), or a refinement does not converge.
+
+**Method:** A first guess from the leading term of the oscillating series, then Newton's method.
+
+**More detail:** For example the first zero of `Ai'` is -1.018792971647471. The zeros agree with mpmath to about 8 eps relative.
+
+**How it fits:** Part of the Airy family; [airy](#airy) gives the function values.
+
+### airy_bi_zeros
+
+**In plain words:** Fills a slice with the first zeros of `Bi`, from the nearest to 0 downward. All are negative.
+
+**Inputs:**
+- `out`: a slice that you give; its length is the number of zeros, at most 100000.
+
+**Result:** The slice holds the zeros in order.
+
+**It fails when:** `out` is longer than 100000 (invalid input), or a refinement does not converge.
+
+**Method:** A first guess from the leading term of the oscillating series, then Newton's method.
+
+**More detail:** For example the first zero of `Bi` is -1.173713222709128. The zeros agree with mpmath to about 8 eps relative.
+
+**How it fits:** Part of the Airy family; [airy](#airy) gives the function values.
+
+### airy_bip_zeros
+
+**In plain words:** Fills a slice with the first zeros of `Bi'`, from the nearest to 0 downward. All are negative.
+
+**Inputs:**
+- `out`: a slice that you give; its length is the number of zeros, at most 100000.
+
+**Result:** The slice holds the zeros in order.
+
+**It fails when:** `out` is longer than 100000 (invalid input), or a refinement does not converge.
+
+**Method:** A first guess from the leading term of the oscillating series, then Newton's method.
+
+**More detail:** For example the first zero of `Bi'` is -2.294439682614123. The zeros agree with mpmath to about 8 eps relative.
+
+**How it fits:** Part of the Airy family; [airy](#airy) gives the function values.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

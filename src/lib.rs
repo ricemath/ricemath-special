@@ -58,6 +58,7 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 #![forbid(unsafe_code)]
 
+mod airy_consts;
 mod cf;
 mod error;
 mod float;
@@ -65,6 +66,7 @@ mod generated {
     pub(crate) mod consts;
 }
 
+pub mod airy;
 pub mod bessel;
 pub mod beta;
 pub mod beta_inc_inv;

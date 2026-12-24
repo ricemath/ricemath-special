@@ -111,7 +111,8 @@ fn each_function_has_a_full_section() {
     for part in FUNCTIONS.split("\n### ").skip(1) {
         let name = part.lines().next().expect("heading");
         // The Bessel functions live in `ricemath_special::bessel`; the README indexes root exports only.
-        if name.contains("bessel") {
+        // The Airy functions live in `ricemath_special::airy` for the same reason.
+        if name.contains("bessel") || name.starts_with("airy") {
             continue;
         }
         let paragraph = part
