@@ -12,3 +12,4 @@ seam doc + capi/tests/seam.rs pass; running gate
 Gate: fmt, clippy, lint, fixtures, specs passed; later steps (C lint, full tests) still running at stop. Final: seam definition + capi/tests/seam.rs committed.
 - 2026-12-24T02:31:12Z launcher: no commit for 60 s; 755 s elapsed. Files changed so far: capi/tests/seam.rs, docs/uncertainty-scope.md, docs/worker-notes/demand-5fd0fb3454de4ac59dfc815cc9ff9895.md, tools/oracle/gen_uncertainty_scope.py.
 - 2026-12-24T02:32:12Z launcher: no commit for 60 s; 816 s elapsed. Files changed so far: capi/tests/seam.rs, docs/uncertainty-scope.md, docs/worker-notes/demand-5fd0fb3454de4ac59dfc815cc9ff9895.md, tools/oracle/gen_uncertainty_scope.py.
+- 2026-12-24T02:33:12Z launcher: no commit for 60 s; 876 s elapsed. Files changed so far: capi/tests/seam.rs, docs/uncertainty-scope.md, docs/worker-notes/demand-5fd0fb3454de4ac59dfc815cc9ff9895.md, tools/oracle/gen_uncertainty_scope.py.
