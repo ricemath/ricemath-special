@@ -2476,74 +2476,90 @@ public final class Special {
     }
 
     /** Calculate {@code airy_ai_zeros} in double precision.
-     * @param count number of values to write
-     * @return the values in order
+     * @param out array to fill with the zeros, nearest to 0 first; its length is the count
+     * @return the array that was passed
      * @throws SpecialException if the C library rejects an input or cannot return a value
      */
-    public static double[] airyAiZeros(int count) {
-        return ((double[]) Native.buffer("rm_special_airy_ai_zeros", false, true, count));
+    public static double[] airyAiZeros(double[] out) {
+        double[] zeros = (double[]) Native.buffer("rm_special_airy_ai_zeros", false, true, out.length);
+        System.arraycopy(zeros, 0, out, 0, out.length);
+        return out;
     }
 
     /** Calculate {@code airy_ai_zeros} in float precision.
-     * @param count number of values to write
-     * @return the values in order
+     * @param out array to fill with the zeros, nearest to 0 first; its length is the count
+     * @return the array that was passed
      * @throws SpecialException if the C library rejects an input or cannot return a value
      */
-    public static float[] airyAiZerosF32(int count) {
-        return ((float[]) Native.buffer("rm_special_airy_ai_zeros_f32", true, true, count));
+    public static float[] airyAiZeros(float[] out) {
+        float[] zeros = (float[]) Native.buffer("rm_special_airy_ai_zeros_f32", true, true, out.length);
+        System.arraycopy(zeros, 0, out, 0, out.length);
+        return out;
     }
 
     /** Calculate {@code airy_aip_zeros} in double precision.
-     * @param count number of values to write
-     * @return the values in order
+     * @param out array to fill with the zeros, nearest to 0 first; its length is the count
+     * @return the array that was passed
      * @throws SpecialException if the C library rejects an input or cannot return a value
      */
-    public static double[] airyAipZeros(int count) {
-        return ((double[]) Native.buffer("rm_special_airy_aip_zeros", false, true, count));
+    public static double[] airyAipZeros(double[] out) {
+        double[] zeros = (double[]) Native.buffer("rm_special_airy_aip_zeros", false, true, out.length);
+        System.arraycopy(zeros, 0, out, 0, out.length);
+        return out;
     }
 
     /** Calculate {@code airy_aip_zeros} in float precision.
-     * @param count number of values to write
-     * @return the values in order
+     * @param out array to fill with the zeros, nearest to 0 first; its length is the count
+     * @return the array that was passed
      * @throws SpecialException if the C library rejects an input or cannot return a value
      */
-    public static float[] airyAipZerosF32(int count) {
-        return ((float[]) Native.buffer("rm_special_airy_aip_zeros_f32", true, true, count));
+    public static float[] airyAipZeros(float[] out) {
+        float[] zeros = (float[]) Native.buffer("rm_special_airy_aip_zeros_f32", true, true, out.length);
+        System.arraycopy(zeros, 0, out, 0, out.length);
+        return out;
     }
 
     /** Calculate {@code airy_bi_zeros} in double precision.
-     * @param count number of values to write
-     * @return the values in order
+     * @param out array to fill with the zeros, nearest to 0 first; its length is the count
+     * @return the array that was passed
      * @throws SpecialException if the C library rejects an input or cannot return a value
      */
-    public static double[] airyBiZeros(int count) {
-        return ((double[]) Native.buffer("rm_special_airy_bi_zeros", false, true, count));
+    public static double[] airyBiZeros(double[] out) {
+        double[] zeros = (double[]) Native.buffer("rm_special_airy_bi_zeros", false, true, out.length);
+        System.arraycopy(zeros, 0, out, 0, out.length);
+        return out;
     }
 
     /** Calculate {@code airy_bi_zeros} in float precision.
-     * @param count number of values to write
-     * @return the values in order
+     * @param out array to fill with the zeros, nearest to 0 first; its length is the count
+     * @return the array that was passed
      * @throws SpecialException if the C library rejects an input or cannot return a value
      */
-    public static float[] airyBiZerosF32(int count) {
-        return ((float[]) Native.buffer("rm_special_airy_bi_zeros_f32", true, true, count));
+    public static float[] airyBiZeros(float[] out) {
+        float[] zeros = (float[]) Native.buffer("rm_special_airy_bi_zeros_f32", true, true, out.length);
+        System.arraycopy(zeros, 0, out, 0, out.length);
+        return out;
     }
 
     /** Calculate {@code airy_bip_zeros} in double precision.
-     * @param count number of values to write
-     * @return the values in order
+     * @param out array to fill with the zeros, nearest to 0 first; its length is the count
+     * @return the array that was passed
      * @throws SpecialException if the C library rejects an input or cannot return a value
      */
-    public static double[] airyBipZeros(int count) {
-        return ((double[]) Native.buffer("rm_special_airy_bip_zeros", false, true, count));
+    public static double[] airyBipZeros(double[] out) {
+        double[] zeros = (double[]) Native.buffer("rm_special_airy_bip_zeros", false, true, out.length);
+        System.arraycopy(zeros, 0, out, 0, out.length);
+        return out;
     }
 
     /** Calculate {@code airy_bip_zeros} in float precision.
-     * @param count number of values to write
-     * @return the values in order
+     * @param out array to fill with the zeros, nearest to 0 first; its length is the count
+     * @return the array that was passed
      * @throws SpecialException if the C library rejects an input or cannot return a value
      */
-    public static float[] airyBipZerosF32(int count) {
-        return ((float[]) Native.buffer("rm_special_airy_bip_zeros_f32", true, true, count));
+    public static float[] airyBipZeros(float[] out) {
+        float[] zeros = (float[]) Native.buffer("rm_special_airy_bip_zeros_f32", true, true, out.length);
+        System.arraycopy(zeros, 0, out, 0, out.length);
+        return out;
     }
 }

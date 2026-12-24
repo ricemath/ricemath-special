@@ -81,7 +81,9 @@ public final class BindingTest {
                             : param.strip().startsWith("int32_t") ? int.class
                             : single ? float.class : double.class);
                 }
-                if (declaration.contains("uint64_t len")) parameters.add(int.class);
+                if (declaration.contains("uint64_t len") && !declaration.contains(" x,")) {
+                    parameters.add((single ? float.class : double.class).arrayType());
+                } else if (declaration.contains("uint64_t len")) parameters.add(int.class);
             }
             boolean array = declaration.contains("uint64_t len")
                     || base.equals("airy") || base.equals("airy_scaled");
@@ -161,7 +163,7 @@ public final class BindingTest {
         }
         double[] four = Special.airy(0.75);
         require(four.length == 4 && four[0] == Special.airyAi(0.75) && four[3] == Special.airyBip(0.75), "airy");
-        double[] zeros = Special.airyAiZeros(3);
+        double[] zeros = Special.airyAiZeros(new double[3]);
         require(zeros.length == 3 && zeros[0] < 0.0 && zeros[1] < zeros[0], "airy zeros");
         float[] single = Special.besselIFill(1.5f, 3);
         require(single.length == 3 && single[0] == Special.besselI0(1.5f), "float fill");
