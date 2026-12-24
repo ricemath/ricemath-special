@@ -32,7 +32,7 @@ fn documented_unsupported(a: f64, b: f64, x: f64) -> bool {
 
 #[test]
 fn m_reference() {
-    let pts = points("M");
+    let pts = points("hyp1f1");
     assert!(pts.len() >= 2000, "{} points", pts.len());
     let (mut worst, mut unsupported, mut checked) = (0.0_f64, 0, 0);
     for p in &pts {
@@ -82,7 +82,7 @@ fn m_special_cases() {
 
 #[test]
 fn m_regularized() {
-    let pts = points("R");
+    let pts = points("hyp1f1_regularized");
     assert!(pts.iter().any(|p| p[1] == 0.0) && pts.iter().any(|p| p[1] == -1.0) && pts.iter().any(|p| p[1] == -2.0));
     let mut worst = 0.0_f64;
     for p in &pts {
@@ -103,7 +103,7 @@ fn m_regularized() {
 
 #[test]
 fn m_ln() {
-    let pts = points("L");
+    let pts = points("ln_hyp1f1");
     assert!(pts.iter().any(|p| p[4] > 0.0) && pts.iter().any(|p| p[4] < 0.0));
     let mut worst = 0.0_f64;
     for p in &pts {

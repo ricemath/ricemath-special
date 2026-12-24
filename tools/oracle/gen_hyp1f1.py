@@ -1,7 +1,7 @@
 """Generate the 1F1 oracle file tests/data/hyp1f1.tsv with mpmath hyp1f1 (50 digits or more).
 
 Run: python3 -I tools/oracle/gen_hyp1f1.py --date YYYY-MM-DD. The generator shares no code with the crate.
-Row kinds: M (a,b,x,M), R (a,b,x,M/Gamma(b)), L (a,b,x,ln|M|,sign). Many points are on one row,
+Row kinds: hyp1f1, hyp1f1_regularized, ln_hyp1f1. Many points are on one row,
 separated by ';' with fields separated by ','.
 """
 
@@ -113,9 +113,9 @@ def main() -> None:
         f" {len(m_items)} M points, {len(r_items)} R points, {len(l_items)} L points; {checked} M points rechecked"
         " by a high-precision direct sum",
         "# kind<TAB>points separated by ';', fields a,b,x,value[,flag|sign]; M flag 1 = x within 1e-3 relative of a zero of M",
-        *rows("M", m_items),
-        *rows("R", r_items),
-        *rows("L", l_items),
+        *rows("hyp1f1", m_items),
+        *rows("hyp1f1_regularized", r_items),
+        *rows("ln_hyp1f1", l_items),
     ]
     pathlib.Path(args.out).write_text("\n".join(out) + "\n", encoding="utf-8")
 

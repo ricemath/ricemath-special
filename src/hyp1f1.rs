@@ -259,27 +259,50 @@ fn finish(s: &Sum, factor: f64) -> Result<f64, Error> {
     }
 }
 
-/// `M(a, b, x)`, Kummer's confluent hypergeometric function. Dimensionless.
+/// `M(a, b, x)`, Kummer's confluent hypergeometric function.
 ///
-/// Region: `|a| <= 50`, `1e-3 <= |b| <= 100` (`b` not within `1e-9` of `0, -1, -2, ...`), `|x| <= 700`.
-/// Errors: `InvalidInput` for `a`, `b` or `x` outside the region or not finite; `NoValue` with a
-/// reason starting `not supported` where the series loses more than `1e14` in size, and `NoValue`
-/// on overflow.
+/// # Usage
+///
+/// All arguments and the result are dimensionless. Region: `|a| <= 50`, `1e-3 <= |b| <= 100`
+/// (`b` not within `1e-9` of `0, -1, -2, ...`), `|x| <= 700`. Relative error `1e-13` where the
+/// result is not within `1e-3` relative of a zero.
+///
+/// # Errors
+///
+/// - [`Error::InvalidInput`] `"a"`, `"b"` or `"x"`: not finite or outside the region (also a pole of `b`).
+/// - [`Error::NoValue`]: reason `not supported` where the series loses more than `1e14` in size, or
+///   `overflow` when the result is above the largest `f64`.
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_special::hyp1f1::hyp1f1;
 /// let m = hyp1f1(0.5, 1.5, -1.0).unwrap(); // 0.74682413281242703
 /// assert!((m - 0.746_824_132_812_427).abs() < 1e-13);
 /// ```
+///
+/// # See also
+///
+/// - [`hyp1f1_regularized`]: `M / Gamma(b)`, finite at the poles of `b`.
+/// - [`ln_hyp1f1`]: the logarithm and sign, without overflow.
 pub fn hyp1f1(a: f64, b: f64, x: f64) -> Result<f64, Error> {
     check_a_x(a, x)?;
     check_b(b)?;
     finish(&kummer_sum(a, b, x, -1)?, 1.0)
 }
 
-/// `M(a, b, x) / Gamma(b)`, finite also at `b = 0, -1, -2, ...`. Dimensionless.
+/// `M(a, b, x) / Gamma(b)`, finite also at `b = 0, -1, -2, ...`.
 ///
-/// Region: `|a| <= 50`, `|b| <= 100`, `|x| <= 700`. Errors as for [`hyp1f1`] (no pole error).
+/// # Usage
+///
+/// Dimensionless. Region: `|a| <= 50`, `|b| <= 100`, `|x| <= 700`. Relative error `1e-13`.
+///
+/// # Errors
+///
+/// - [`Error::InvalidInput`] `"a"`, `"b"` or `"x"`: not finite or outside the region (no pole error).
+/// - [`Error::NoValue`]: reason `not supported` or `overflow`, as for [`hyp1f1`].
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_special::hyp1f1::hyp1f1_regularized;
@@ -287,6 +310,10 @@ pub fn hyp1f1(a: f64, b: f64, x: f64) -> Result<f64, Error> {
 /// let v = hyp1f1_regularized(1.0, 0.0, 1.0).unwrap();
 /// assert!((v - core::f64::consts::E).abs() < 1e-13);
 /// ```
+///
+/// # See also
+///
+/// - [`hyp1f1`]: `M` itself.
 pub fn hyp1f1_regularized(a: f64, b: f64, x: f64) -> Result<f64, Error> {
     check_a_x(a, x)?;
     if !(b.abs() <= B_MAX) {
@@ -306,16 +333,29 @@ pub fn hyp1f1_regularized(a: f64, b: f64, x: f64) -> Result<f64, Error> {
     finish(&sum, 1.0 / g)
 }
 
-/// `(ln|M(a, b, x)|, sign)` with `sign` `1.0`, `-1.0` or `0.0` (then `ln|M| = -inf`). Dimensionless.
+/// `(ln|M(a, b, x)|, sign)` with `sign` `1.0`, `-1.0` or `0.0` (then `ln|M| = -inf`).
 ///
-/// Region and errors as for [`hyp1f1`], but there is no overflow error. The absolute error of
-/// `ln|M|` is at most `1e-13 * max(1, |ln|M||)`.
+/// # Usage
+///
+/// Dimensionless. Region as for [`hyp1f1`]. The absolute error of `ln|M|` is at most
+/// `1e-13 * max(1, |ln|M||)`.
+///
+/// # Errors
+///
+/// - [`Error::InvalidInput`] and [`Error::NoValue`] `not supported`, as for [`hyp1f1`]; there is no
+///   overflow error.
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_special::hyp1f1::ln_hyp1f1;
 /// let (l, s) = ln_hyp1f1(1.0, 2.0, 1.0).unwrap();
 /// assert!((l - 1.718_281_828_459_045_2_f64.ln()).abs() < 1e-13 && s == 1.0);
 /// ```
+///
+/// # See also
+///
+/// - [`hyp1f1`]: `M` itself.
 pub fn ln_hyp1f1(a: f64, b: f64, x: f64) -> Result<(f64, f64), Error> {
     check_a_x(a, x)?;
     check_b(b)?;
