@@ -1,0 +1,3 @@
+SPECIAL-UNCERTAIN-08-EXCEL: add-in _U functions (47) with reference test
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
