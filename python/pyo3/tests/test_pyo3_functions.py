@@ -2,7 +2,6 @@
 """Given pyrmathspecial._native_pyo3, verify its functions against the ctypes layer."""
 
 import array
-import ctypes
 import importlib
 import inspect
 import math
