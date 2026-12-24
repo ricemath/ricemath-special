@@ -134,7 +134,8 @@ def rows_for(t, tmax, tiny):
                 o, scale = v0, cond
             else:
                 o = ds[name]
-                scale = abs(o) + cond / rho
+                length = ms if (name == "voigt_profile_dsigma" and s > 0) else rho
+                scale = abs(o) + cond / length
             if abs(o) < tiny or abs(o) > big or scale == 0:
                 continue
             emit(name, [x, s, g], [o], scale)
