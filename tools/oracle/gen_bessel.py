@@ -131,7 +131,7 @@ def rows_for(name, t, tmax):
 
 def fill_rows(fill, name, t, tmax):
     tiny = float(np.finfo(t).tiny)
-    mpf, spf, positive, env = spec(name)
+    mpf, spf, _positive, env = spec(name)
     out = []
     for n in (0, 1, 2, 5, 10, 60):
         for x in (0.5, 5, 24.9, 25.1, 60, 1000):
