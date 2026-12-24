@@ -277,6 +277,13 @@ pub mod exports {
     prop!("Propagation for `gamma_q_inv`.", rm_special_gamma_q_inv_propagate, rm_special_gamma_q_inv_propagate_f32, gamma_inv::gamma_q_inv_propagate, ["a", "q"]);
     prop!("Propagation for `beta_inc`.", rm_special_beta_inc_propagate, rm_special_beta_inc_propagate_f32, ib::beta_inc_propagate, ["a", "b", "x"]);
     prop!("Propagation for `beta_inc_inv`.", rm_special_beta_inc_inv_propagate, rm_special_beta_inc_inv_propagate_f32, bii::beta_inc_inv_propagate, ["a", "b", "p"]);
+    prop!("Propagation for `erfi`.", rm_special_erfi_propagate, rm_special_erfi_propagate_f32, erfcx::erfi_propagate, ["x"]);
+    prop!("Propagation for `ln_erfc`.", rm_special_ln_erfc_propagate, rm_special_ln_erfc_propagate_f32, erfcx::ln_erfc_propagate, ["x"]);
+    prop!("Propagation for `normal_cdf`.", rm_special_normal_cdf_propagate, rm_special_normal_cdf_propagate_f32, erfcx::normal_cdf_propagate, ["x"]);
+    prop!("Propagation for `ln_normal_cdf`.", rm_special_ln_normal_cdf_propagate, rm_special_ln_normal_cdf_propagate_f32, erfcx::ln_normal_cdf_propagate, ["x"]);
+    prop!("Propagation for `normal_quantile`.", rm_special_normal_quantile_propagate, rm_special_normal_quantile_propagate_f32, erf_inv::normal_quantile_propagate, ["p"]);
+    prop!("Propagation for `normal_quantile_upper`.", rm_special_normal_quantile_upper_propagate, rm_special_normal_quantile_upper_propagate_f32, erf_inv::normal_quantile_upper_propagate, ["q"]);
+    prop!("Propagation for `ln_normal_quantile`.", rm_special_ln_normal_quantile_propagate, rm_special_ln_normal_quantile_propagate_f32, erf_inv::ln_normal_quantile_propagate, ["ln_p"]);
     prop!("Propagation for `binomial`.", rm_special_binomial_propagate, rm_special_binomial_propagate_f32, gamma_ratio::binomial_propagate, ["n", "k"]);
     prop!("Propagation for `ln_binomial`.", rm_special_ln_binomial_propagate, rm_special_ln_binomial_propagate_f32, gamma_ratio::ln_binomial_propagate, ["n", "k"]);
     prop!("Propagation for `ln_pochhammer`.", rm_special_ln_pochhammer_propagate, rm_special_ln_pochhammer_propagate_f32, gamma_ratio::ln_pochhammer_propagate, ["x", "n"]);
