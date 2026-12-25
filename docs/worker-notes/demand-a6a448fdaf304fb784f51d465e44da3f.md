@@ -1,0 +1,1 @@
+Plan: port lambert_w + faddeeva/voigt to Go first (translate Rust), then Ada/wasm/excel if time. Commit per language. Copy bessel/airy pattern.
