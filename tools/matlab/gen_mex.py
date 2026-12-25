@@ -24,6 +24,65 @@ PROPAGATE = re.compile(
 GROUP = re.compile(r"^/\* (.+) \*/$")
 
 
+# Functions whose C export takes a pointer and a length: name -> (kind, arguments, summary).
+VECTOR = {
+    "logsumexp": ("sum", ["x"], "ln of the sum of exp(x), without overflow"),
+    "logsumexp_weighted": ("weighted", ["x", "w"], "ln of the absolute weighted sum of exp(x)"),
+}
+for _k, _what in (("j", "J"), ("y", "Y"), ("i", "I"), ("ie", "exponentially scaled I"),
+                  ("k", "K"), ("ke", "exponentially scaled K")):
+    VECTOR[f"bessel_{_k}_fill"] = ("fill", ["x", "len"], f"Bessel {_what} of the orders 0 to len - 1")
+for _z, _what in (("ai", "Ai"), ("aip", "Ai'"), ("bi", "Bi"), ("bip", "Bi'")):
+    VECTOR[f"airy_{_z}_zeros"] = ("zeros", ["len"], f"the first len negative zeros of {_what}")
+
+
+def vector_wrapper(name: str, copyright_line: str) -> str:
+    """Return the text of one wrapper of a pointer-and-length function."""
+    kind, names, summary = VECTOR[name]
+    arglist = ", ".join(names)
+    weighted = kind == "weighted"
+    outs = "[y, sign, err]" if weighted else "[y, err]"
+    lines = [
+        f"function {outs} = {name}({arglist})",
+        f"%{name.upper()} Special function {name}: {summary}.",
+        f"%   Y = ricemath.special.{name}({arglist}) calls the ricemath special C library.",
+        "%",
+        "%   Inputs (real numeric, dimensionless):",
+    ]
+    detail = {
+        "x": "real numeric vector" if kind in ("sum", "weighted") else "real numeric scalar",
+        "w": "real numeric vector of the size of x",
+        "len": "integer scalar, 0 to 16777216; the number of values",
+    }
+    lines += [f"%     {a}  {detail[a]}" for a in names]
+    lines += ["%", "%   Outputs:"]
+    if kind in ("sum", "weighted"):
+        lines.append("%     y  scalar; double, or single when any input is single.")
+    else:
+        lines.append("%     y  row vector of len values; double, or single when any input is single.")
+    if weighted:
+        lines.append("%     sign  scalar, the sign of the weighted sum (-1, 0 or 1).")
+        lines.append("%     err  third output: empty on success, C status and detail on failure.")
+    else:
+        lines.append("%     err  empty on success; C status and detail on failure (y is empty).")
+    lines += [
+        "%",
+        "%   Errors:",
+        "%     ricemath:special:<kind name>  with the error detail text of the C library",
+        "%     (invalid_input, no_value, no_convergence, null_pointer, panic, unknown_error).",
+        "%",
+        f"% {copyright_line}",
+        "",
+    ]
+    call = f"ricemath_special_vector_call('{name}', {'nargout >= 3' if weighted else 'nargout >= 2'}, {arglist})"
+    if weighted:
+        lines.append(f"    [y, sign, err] = {call};")
+    else:
+        lines.append(f"    [y, ~, err] = {call};")
+    lines += ["end", ""]
+    return "\n".join(lines)
+
+
 def parse_header() -> list[dict]:
     """Return the bound functions: name, group and the list of (type, name) arguments."""
     found: dict[str, dict] = {}
@@ -368,6 +427,8 @@ def render() -> dict[Path, str]:
     }
     for func in funcs:
         files[OUT / PKG / f"{func['name']}.m"] = wrapper(func, line)
+    for name in VECTOR:
+        files[OUT / PKG / f"{name}.m"] = vector_wrapper(name, line)
     return files
 
 
