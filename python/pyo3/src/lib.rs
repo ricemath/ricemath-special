@@ -300,18 +300,96 @@ macro_rules! function_pair {
 mod functions {
     use super::{PyResult, Python, pyfunction, run};
 
-    function_split!(hyp1f1, hyp1f1_f32, ricemath_special::hyp1f1::hyp1f1, ricemath_special::hyp1f1::hyp1f1_f32, a, b, x);
-    function_split!(hyp1f1_regularized, hyp1f1_regularized_f32, ricemath_special::hyp1f1::hyp1f1_regularized, ricemath_special::hyp1f1::hyp1f1_regularized_f32, a, b, x);
-    function_split!(hyperu, hyperu_f32, ricemath_special::hyp1f1::hyperu, ricemath_special::hyp1f1::hyperu_f32, a, b, x);
-    function_pair!(ln_hyp1f1, ln_hyp1f1_f32, ricemath_special::hyp1f1::ln_hyp1f1, ricemath_special::hyp1f1::ln_hyp1f1_f32);
-    function!(hyp2f1, hyp2f1_f32, ricemath_special::hyp2f1::hyp2f1, a, b, c, x);
-    function!(hyp2f1_regularized, hyp2f1_regularized_f32, ricemath_special::hyp2f1::hyp2f1_regularized, a, b, c, x);
-    function!(polylog, polylog_f32, ricemath_special::polylog::polylog, s, x);
-    function!(fermi_dirac, fermi_dirac_f32, ricemath_special::polylog::fermi_dirac, s, x);
-    function!(fermi_dirac_minus_half, fermi_dirac_minus_half_f32, ricemath_special::polylog::fermi_dirac_minus_half, x);
-    function!(fermi_dirac_half, fermi_dirac_half_f32, ricemath_special::polylog::fermi_dirac_half, x);
-    function!(fermi_dirac_three_halves, fermi_dirac_three_halves_f32, ricemath_special::polylog::fermi_dirac_three_halves, x);
-    function!(bose_einstein, bose_einstein_f32, ricemath_special::polylog::bose_einstein, s, x);
+    function_split!(
+        hyp1f1,
+        hyp1f1_f32,
+        ricemath_special::hyp1f1::hyp1f1,
+        ricemath_special::hyp1f1::hyp1f1_f32,
+        a,
+        b,
+        x
+    );
+    function_split!(
+        hyp1f1_regularized,
+        hyp1f1_regularized_f32,
+        ricemath_special::hyp1f1::hyp1f1_regularized,
+        ricemath_special::hyp1f1::hyp1f1_regularized_f32,
+        a,
+        b,
+        x
+    );
+    function_split!(
+        hyperu,
+        hyperu_f32,
+        ricemath_special::hyp1f1::hyperu,
+        ricemath_special::hyp1f1::hyperu_f32,
+        a,
+        b,
+        x
+    );
+    function_pair!(
+        ln_hyp1f1,
+        ln_hyp1f1_f32,
+        ricemath_special::hyp1f1::ln_hyp1f1,
+        ricemath_special::hyp1f1::ln_hyp1f1_f32
+    );
+    function!(
+        hyp2f1,
+        hyp2f1_f32,
+        ricemath_special::hyp2f1::hyp2f1,
+        a,
+        b,
+        c,
+        x
+    );
+    function!(
+        hyp2f1_regularized,
+        hyp2f1_regularized_f32,
+        ricemath_special::hyp2f1::hyp2f1_regularized,
+        a,
+        b,
+        c,
+        x
+    );
+    function!(
+        polylog,
+        polylog_f32,
+        ricemath_special::polylog::polylog,
+        s,
+        x
+    );
+    function!(
+        fermi_dirac,
+        fermi_dirac_f32,
+        ricemath_special::polylog::fermi_dirac,
+        s,
+        x
+    );
+    function!(
+        fermi_dirac_minus_half,
+        fermi_dirac_minus_half_f32,
+        ricemath_special::polylog::fermi_dirac_minus_half,
+        x
+    );
+    function!(
+        fermi_dirac_half,
+        fermi_dirac_half_f32,
+        ricemath_special::polylog::fermi_dirac_half,
+        x
+    );
+    function!(
+        fermi_dirac_three_halves,
+        fermi_dirac_three_halves_f32,
+        ricemath_special::polylog::fermi_dirac_three_halves,
+        x
+    );
+    function!(
+        bose_einstein,
+        bose_einstein_f32,
+        ricemath_special::polylog::bose_einstein,
+        s,
+        x
+    );
     // gamma, ln_gamma, digamma
     function!(gamma, gamma_f32, ricemath_special::gamma, x);
     function!(ln_gamma, ln_gamma_f32, ricemath_special::ln_gamma, x);
