@@ -25,6 +25,7 @@
 use crate::error::Error;
 use crate::float::Float;
 use crate::gamma::{cos_pi, gamma_core, ln_gamma_1p, ln_gamma_difference, sin_pi};
+use crate::uncertain::{Measured, Unavailable, Uncertain, UncertainError};
 
 /// Largest `|nu|` of this part.
 pub const MAX_NU: f64 = 200.0;
@@ -674,4 +675,272 @@ pub fn bessel_jy_nu<T: Float>(nu: T, x: T) -> Result<(T, T), Error> {
     }
     let (j, y) = jy_core(n, xf, true)?;
     Ok((T::from_f64(j), T::from_f64(y)))
+}
+
+/// Slope `d/dx` of one of the six functions, from the recurrence in `f` (derived; the generator
+/// `tools/oracle/gen_bessel_real.py --check` confirms each form with `mp.diff` at 20 points).
+/// `f(nu, x)` is the plain function and `kind` selects the recurrence.
+fn slope_nu<T: Float>(
+    kind: u8,
+    f: fn(T, T) -> Result<T, Error>,
+    nu: T,
+    x: T,
+) -> Result<T, UncertainError> {
+    let one = T::ONE;
+    let fail = |_| UncertainError::Plain(NOT_SUPPORTED);
+    // Outside the region of the plain functions (nu - 1 below -200, x = 0) there is no slope.
+    if x <= T::ZERO || nu.to_f64() - 1.0 < -MAX_NU {
+        return Err(UncertainError::Plain(NOT_SUPPORTED));
+    }
+    let a = f(nu, x).map_err(fail)?;
+    let b = f(nu - one, x).map_err(fail)?;
+    let r = nu / x;
+    let g = match kind {
+        0 => b - r * a,
+        1 => -b - r * a,
+        2 => b - (r + one) * a,
+        _ => (one - r) * a - b,
+    };
+    if g.is_finite() {
+        Ok(g)
+    } else {
+        Err(UncertainError::Unavailable(Unavailable {
+            reason: "slope of the output with respect to x is not finite",
+        }))
+    }
+}
+
+fn run_u<T: Float>(
+    kind: u8,
+    f: fn(T, T) -> Result<T, Error>,
+    nu: T,
+    x: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let (xv, s) = (x.value(), x.std_dev());
+    if !(s >= T::ZERO && s.is_finite()) {
+        return Err(UncertainError::BadStdDev { input: "x" });
+    }
+    let value = f(nu, xv)?;
+    let g = slope_nu(kind, f, nu, xv)?;
+    Ok(Uncertain {
+        value,
+        std_dev: g.abs() * s,
+        warning: None,
+    })
+}
+
+/// `J_nu(x)` with a standard uncertainty in `x`: the value of [`bessel_j_nu`] and `|slope| * std_dev`.
+///
+/// # Usage
+///
+/// `nu` is exact (no uncertainty in `nu`: the derivative with respect to the order is not
+/// written). The slope is `dJ/dx = J_{nu-1}(x) - (nu/x) J_nu(x)` (derived, not read; confirmed by the generator with mpmath).
+/// Region: `-199 <= nu <= 200` and `0 < x <= 1e5`; also the plain function must answer at order
+/// `nu - 1`. Units: `nu`, `x` and the result are dimensionless; `std_dev` has the unit of `x`.
+/// Tolerance: the value is bit for bit that of the plain call; the slope is within 5e-13
+/// relative of the mpmath derivative (worst case in `docs/expansion/bessel-real-order-rs.md`).
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`] for a negative, infinite or NaN `std_dev`; the plain error
+/// ([`Error::InvalidInput`]) for `|nu| > 200`, `x < 0`, `x > 1e5`, NaN or infinite;
+/// [`Error::NoValue`] ("not supported") when the slope needs `x = 0`, an order below `-200`,
+/// or the plain function refuses the order `nu - 1`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::bessel_real::{bessel_j_nu, bessel_j_nu_u};
+/// use ricemath_special::uncertain::Measured;
+/// let r = bessel_j_nu_u(0.5_f64, Measured::new(1.0_f64, 0.01).unwrap()).unwrap();
+/// assert_eq!(r.value.to_bits(), bessel_j_nu(0.5_f64, 1.0).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`bessel_j_nu`]: the plain call.
+pub fn bessel_j_nu_u<T: Float>(nu: T, x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    run_u(0, bessel_j_nu::<T>, nu, x)
+}
+
+/// `Y_nu(x)` with a standard uncertainty in `x`: the value of [`bessel_y_nu`] and `|slope| * std_dev`.
+///
+/// # Usage
+///
+/// `nu` is exact (no uncertainty in `nu`: the derivative with respect to the order is not
+/// written). The slope is `dY/dx = Y_{nu-1}(x) - (nu/x) Y_nu(x)` (derived, not read; confirmed by the generator with mpmath).
+/// Region: `-199 <= nu <= 200` and `0 < x <= 1e5`; also the plain function must answer at order
+/// `nu - 1`. Units: `nu`, `x` and the result are dimensionless; `std_dev` has the unit of `x`.
+/// Tolerance: the value is bit for bit that of the plain call; the slope is within 5e-13
+/// relative of the mpmath derivative (worst case in `docs/expansion/bessel-real-order-rs.md`).
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`] for a negative, infinite or NaN `std_dev`; the plain error
+/// ([`Error::InvalidInput`]) for `|nu| > 200`, `x < 0`, `x > 1e5`, NaN or infinite;
+/// [`Error::NoValue`] ("not supported") when the slope needs `x = 0`, an order below `-200`,
+/// or the plain function refuses the order `nu - 1`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::bessel_real::{bessel_y_nu, bessel_y_nu_u};
+/// use ricemath_special::uncertain::Measured;
+/// let r = bessel_y_nu_u(0.5_f64, Measured::new(1.0_f64, 0.01).unwrap()).unwrap();
+/// assert_eq!(r.value.to_bits(), bessel_y_nu(0.5_f64, 1.0).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`bessel_y_nu`]: the plain call.
+pub fn bessel_y_nu_u<T: Float>(nu: T, x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    run_u(0, bessel_y_nu::<T>, nu, x)
+}
+
+/// `I_nu(x)` with a standard uncertainty in `x`: the value of [`bessel_i_nu`] and `|slope| * std_dev`.
+///
+/// # Usage
+///
+/// `nu` is exact (no uncertainty in `nu`: the derivative with respect to the order is not
+/// written). The slope is `dI/dx = I_{nu-1}(x) - (nu/x) I_nu(x)` (derived, not read; confirmed by the generator with mpmath).
+/// Region: `-199 <= nu <= 200` and `0 < x <= 1e5`; also the plain function must answer at order
+/// `nu - 1`. Units: `nu`, `x` and the result are dimensionless; `std_dev` has the unit of `x`.
+/// Tolerance: the value is bit for bit that of the plain call; the slope is within 5e-13
+/// relative of the mpmath derivative (worst case in `docs/expansion/bessel-real-order-rs.md`).
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`] for a negative, infinite or NaN `std_dev`; the plain error
+/// ([`Error::InvalidInput`]) for `|nu| > 200`, `x < 0`, `x > 1e5`, NaN or infinite;
+/// [`Error::NoValue`] ("not supported") when the slope needs `x = 0`, an order below `-200`,
+/// or the plain function refuses the order `nu - 1`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::bessel_real::{bessel_i_nu, bessel_i_nu_u};
+/// use ricemath_special::uncertain::Measured;
+/// let r = bessel_i_nu_u(0.5_f64, Measured::new(1.0_f64, 0.01).unwrap()).unwrap();
+/// assert_eq!(r.value.to_bits(), bessel_i_nu(0.5_f64, 1.0).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`bessel_i_nu`]: the plain call.
+pub fn bessel_i_nu_u<T: Float>(nu: T, x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    run_u(0, bessel_i_nu::<T>, nu, x)
+}
+
+/// `K_nu(x)` with a standard uncertainty in `x`: the value of [`bessel_k_nu`] and `|slope| * std_dev`.
+///
+/// # Usage
+///
+/// `nu` is exact (no uncertainty in `nu`: the derivative with respect to the order is not
+/// written). The slope is `dK/dx = -K_{nu-1}(x) - (nu/x) K_nu(x)` (derived, not read; confirmed by the generator with mpmath).
+/// Region: `-199 <= nu <= 200` and `0 < x <= 1e5`; also the plain function must answer at order
+/// `nu - 1`. Units: `nu`, `x` and the result are dimensionless; `std_dev` has the unit of `x`.
+/// Tolerance: the value is bit for bit that of the plain call; the slope is within 5e-13
+/// relative of the mpmath derivative (worst case in `docs/expansion/bessel-real-order-rs.md`).
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`] for a negative, infinite or NaN `std_dev`; the plain error
+/// ([`Error::InvalidInput`]) for `|nu| > 200`, `x < 0`, `x > 1e5`, NaN or infinite;
+/// [`Error::NoValue`] ("not supported") when the slope needs `x = 0`, an order below `-200`,
+/// or the plain function refuses the order `nu - 1`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::bessel_real::{bessel_k_nu, bessel_k_nu_u};
+/// use ricemath_special::uncertain::Measured;
+/// let r = bessel_k_nu_u(0.5_f64, Measured::new(1.0_f64, 0.01).unwrap()).unwrap();
+/// assert_eq!(r.value.to_bits(), bessel_k_nu(0.5_f64, 1.0).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`bessel_k_nu`]: the plain call.
+pub fn bessel_k_nu_u<T: Float>(nu: T, x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    run_u(1, bessel_k_nu::<T>, nu, x)
+}
+
+/// `e^-x I_nu(x)` with a standard uncertainty in `x`: the value of [`bessel_i_nu_scaled`] and `|slope| * std_dev`.
+///
+/// # Usage
+///
+/// `nu` is exact (no uncertainty in `nu`: the derivative with respect to the order is not
+/// written). The slope is `d/dx = S_{nu-1}(x) - (nu/x + 1) S_nu(x), S = e^-x I` (derived, not read; confirmed by the generator with mpmath).
+/// Region: `-199 <= nu <= 200` and `0 < x <= 1e5`; also the plain function must answer at order
+/// `nu - 1`. Units: `nu`, `x` and the result are dimensionless; `std_dev` has the unit of `x`.
+/// Tolerance: the value is bit for bit that of the plain call; the slope is within 5e-13
+/// relative of the mpmath derivative (worst case in `docs/expansion/bessel-real-order-rs.md`).
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`] for a negative, infinite or NaN `std_dev`; the plain error
+/// ([`Error::InvalidInput`]) for `|nu| > 200`, `x < 0`, `x > 1e5`, NaN or infinite;
+/// [`Error::NoValue`] ("not supported") when the slope needs `x = 0`, an order below `-200`,
+/// or the plain function refuses the order `nu - 1`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::bessel_real::{bessel_i_nu_scaled, bessel_i_nu_scaled_u};
+/// use ricemath_special::uncertain::Measured;
+/// let r = bessel_i_nu_scaled_u(0.5_f64, Measured::new(1.0_f64, 0.01).unwrap()).unwrap();
+/// assert_eq!(r.value.to_bits(), bessel_i_nu_scaled(0.5_f64, 1.0).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`bessel_i_nu_scaled`]: the plain call.
+pub fn bessel_i_nu_scaled_u<T: Float>(
+    nu: T,
+    x: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    run_u(2, bessel_i_nu_scaled::<T>, nu, x)
+}
+
+/// `e^x K_nu(x)` with a standard uncertainty in `x`: the value of [`bessel_k_nu_scaled`] and `|slope| * std_dev`.
+///
+/// # Usage
+///
+/// `nu` is exact (no uncertainty in `nu`: the derivative with respect to the order is not
+/// written). The slope is `d/dx = (1 - nu/x) S_nu(x) - S_{nu-1}(x), S = e^x K` (derived, not read; confirmed by the generator with mpmath).
+/// Region: `-199 <= nu <= 200` and `0 < x <= 1e5`; also the plain function must answer at order
+/// `nu - 1`. Units: `nu`, `x` and the result are dimensionless; `std_dev` has the unit of `x`.
+/// Tolerance: the value is bit for bit that of the plain call; the slope is within 5e-13
+/// relative of the mpmath derivative (worst case in `docs/expansion/bessel-real-order-rs.md`).
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`] for a negative, infinite or NaN `std_dev`; the plain error
+/// ([`Error::InvalidInput`]) for `|nu| > 200`, `x < 0`, `x > 1e5`, NaN or infinite;
+/// [`Error::NoValue`] ("not supported") when the slope needs `x = 0`, an order below `-200`,
+/// or the plain function refuses the order `nu - 1`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::bessel_real::{bessel_k_nu_scaled, bessel_k_nu_scaled_u};
+/// use ricemath_special::uncertain::Measured;
+/// let r = bessel_k_nu_scaled_u(0.5_f64, Measured::new(1.0_f64, 0.01).unwrap()).unwrap();
+/// assert_eq!(r.value.to_bits(), bessel_k_nu_scaled(0.5_f64, 1.0).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`bessel_k_nu_scaled`]: the plain call.
+pub fn bessel_k_nu_scaled_u<T: Float>(
+    nu: T,
+    x: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    run_u(3, bessel_k_nu_scaled::<T>, nu, x)
 }
