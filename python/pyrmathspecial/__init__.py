@@ -57,9 +57,7 @@ globals().update(
 )
 
 
-def _with_measured(
-    plain: Callable[..., float], name: str, suffix: str
-) -> Callable[..., float]:
+def _with_measured(plain: Callable[..., float], name: str, suffix: str) -> Callable[..., float]:
     """Wrap a pyo3 function: only a TypeError from a non-number leads to the uncertain path."""
     arguments = tuple(inspect.signature(plain).parameters)
 
@@ -69,9 +67,7 @@ def _with_measured(
             return plain(*args, **kwargs)
         except TypeError:
             bound = inspect.signature(plain).bind(*args, **kwargs)
-            return _uncertain.propagate(
-                name, suffix, arguments, tuple(bound.arguments.values())
-            )
+            return _uncertain.propagate(name, suffix, arguments, tuple(bound.arguments.values()))
 
     return function
 

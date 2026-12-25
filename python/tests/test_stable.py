@@ -14,9 +14,7 @@ _F32 = (2.0**-23, 2.0**-126)
 
 def _replay(file: str, suffix: str, eps: float, tiny: float) -> int:
     rows = 0
-    lines = [
-        x for x in (_DATA / file).read_text().splitlines() if not x.startswith("#")
-    ][1:]
+    lines = [x for x in (_DATA / file).read_text().splitlines() if not x.startswith("#")][1:]
     for line in lines:
         name, raw, want_text = line.split("\t")
         args = [float(v) for v in raw.split(",")]
@@ -38,9 +36,7 @@ def _replay(file: str, suffix: str, eps: float, tiny: float) -> int:
                 if name in {"logsumexp", "logaddexp", "logsubexp"}
                 else 0.0
             )
-            assert abs(got - want) <= 2 * eps * abs(want) + tiny * eps + eps * scale, (
-                line
-            )
+            assert abs(got - want) <= 2 * eps * abs(want) + tiny * eps + eps * scale, line
     return rows
 
 

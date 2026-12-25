@@ -118,9 +118,7 @@ def _split(name: str, item: object, argument: str) -> tuple[float, float, bool]:
     raise TypeError(message)
 
 
-def correlation(
-    items: list[Any], flags: list[bool], sds: list[float]
-) -> list[float] | None:
+def correlation(items: list[Any], flags: list[bool], sds: list[float]) -> list[float] | None:
     """Return the row-major correlation matrix, or None when every input is independent."""
     count = len(items)
     matrix = [[1.0 if i == j else 0.0 for j in range(count)] for i in range(count)]
@@ -176,12 +174,8 @@ def propagate(
     count = len(values) - lead
     native = getattr(LIB, f"rm_special_{name}_propagate{suffix}")
     corr = correlation(list(values[lead:]), flags[lead:], sds[lead:])
-    plain = [
-        int(n) if name in {"expint_en", "polygamma"} else n for n in nominals[:lead]
-    ]
-    plain_types = [
-        ctypes.c_uint32 if name in {"expint_en", "polygamma"} else scalar
-    ] * lead
+    plain = [int(n) if name in {"expint_en", "polygamma"} else n for n in nominals[:lead]]
+    plain_types = [ctypes.c_uint32 if name in {"expint_en", "polygamma"} else scalar] * lead
     inputs = (_Measured32 if single else _Measured64) * count
     packed = inputs(*[(n, s) for n, s in zip(nominals[lead:], sds[lead:], strict=True)])
     matrix = None if corr is None else (scalar * (count * count))(*corr)

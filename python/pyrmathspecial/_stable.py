@@ -9,6 +9,11 @@ from typing import Any
 from ._errors import check
 from ._native import LIB, ErrorDetail
 
+try:
+    import numpy as np
+except ImportError:
+    np = None
+
 # One entry for each name: the argument names of the scalar form.
 SCALAR = (
     ("log1pexp", "x"),
@@ -33,9 +38,7 @@ SCALAR = (
 )
 SLICE = ("logsumexp", "logsumexp_weighted")
 NAMES = tuple(
-    name + suffix
-    for name in [item[0] for item in SCALAR] + list(SLICE)
-    for suffix in ("", "_f32")
+    name + suffix for name in [item[0] for item in SCALAR] + list(SLICE) for suffix in ("", "_f32")
 )
 
 
@@ -73,25 +76,18 @@ def _declare() -> None:
 _declare()
 
 
-def _make_scalar(
-    name: str, arguments: tuple[str, ...], suffix: str
-) -> Callable[..., float]:
+def _make_scalar(name: str, arguments: tuple[str, ...], suffix: str) -> Callable[..., float]:
     scalar = ctypes.c_float if suffix else ctypes.c_double
     native = getattr(LIB, f"rm_special_{name}{suffix}")
     signature = Signature(
-        [
-            Parameter(item, Parameter.POSITIONAL_OR_KEYWORD, annotation=float)
-            for item in arguments
-        ],
+        [Parameter(item, Parameter.POSITIONAL_OR_KEYWORD, annotation=float) for item in arguments],
         return_annotation=float,
     )
 
     def function(*args: float, **kwargs: float) -> float:
         bound = signature.bind(*args, **kwargs)
         output, detail = scalar(), ErrorDetail()
-        code = native(
-            *bound.arguments.values(), ctypes.byref(output), ctypes.byref(detail)
-        )
+        code = native(*bound.arguments.values(), ctypes.byref(output), ctypes.byref(detail))
         check(code, detail)
         return output.value
 
@@ -100,7 +96,7 @@ def _make_scalar(
         name + suffix,
         f"Call the Rust function `{name}` in {'f32' if suffix else 'f64'}.",
     )
-    setattr(function, "__signature__", signature)
+    function.__signature__ = signature  # type: ignore[attr-defined]
     return function
 
 
@@ -114,17 +110,13 @@ def _describe(function: Callable[..., Any], name: str, doc: str) -> None:
         setattr(function, attribute, value)
 
 
-def _buffer(values: Any, scalar: Any) -> tuple[Any, int]:
+def _buffer(values: object, scalar: type) -> tuple[object, int]:
     """Return (keep-alive object, address) of a contiguous array; NumPy input is not copied."""
-    try:
-        import numpy
-    except ImportError:
-        numpy = None
-    if numpy is not None and isinstance(values, numpy.ndarray):
-        dtype = numpy.float32 if scalar is ctypes.c_float else numpy.float64
-        array = numpy.ascontiguousarray(values, dtype=dtype).reshape(-1)
+    if np is not None and isinstance(values, np.ndarray):
+        dtype = np.float32 if scalar is ctypes.c_float else np.float64
+        array = np.ascontiguousarray(values, dtype=dtype).reshape(-1)
         return array, int(array.ctypes.data)
-    items = list(values)
+    items = list(values)  # type: ignore[call-overload]
     array = (scalar * len(items))(*items)
     return array, ctypes.addressof(array)
 
@@ -137,9 +129,7 @@ def _make_logsumexp(suffix: str) -> Callable[..., float]:
         keep, address = _buffer(x, scalar)
         length = len(keep)
         output, detail = scalar(), ErrorDetail()
-        code = native(
-            address or None, length, ctypes.byref(output), ctypes.byref(detail)
-        )
+        code = native(address or None, length, ctypes.byref(output), ctypes.byref(detail))
         del keep
         check(code, detail)
         return output.value
@@ -160,9 +150,7 @@ def _make_weighted(suffix: str) -> Callable[..., tuple[float, float]]:
         keep_x, address_x = _buffer(x, scalar)
         keep_w, address_w = _buffer(w, scalar)
         if len(keep_x) != len(keep_w):
-            message = (
-                f"logsumexp_weighted: x has {len(keep_x)} values, w has {len(keep_w)}"
-            )
+            message = f"logsumexp_weighted: x has {len(keep_x)} values, w has {len(keep_w)}"
             raise ValueError(message)
         output, sign, detail = scalar(), scalar(), ErrorDetail()
         code = native(
