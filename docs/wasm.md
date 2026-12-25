@@ -271,3 +271,7 @@ f32.gamma(4.5) = 11.6317282
 gamma(-3): code 2, kindName no_value
 gammaP(2.5, NaN): code 513, kindName invalid_input, position 1, field x, reason must be finite and at least 0
 ```
+
+## Stable helper functions
+
+The module has the 20 stable helper functions of the Rust module `stable`, for 64-bit and 32-bit floats: `special.f64.log1pexp(x)` and `special.f32.log1pexp(x)`, and the same for `log1mexp`, `logaddexp`, `logsubexp`, `logsumexp`, `logsumexpWeighted`, `logit`, `expit`, `logExpit`, `xlogy`, `xlog1py`, `entr`, `relEntr`, `sinc`, `sincPi`, `cosm1`, `exprel`, `powm1`, `sqrt1pm1`, `log1pmx` and `hypot3`. Inputs are dimensionless numbers. `logsumexp` takes one array. `logsumexpWeighted` returns `{log, sign}`. A bad input throws an error. The test is `wasm/tests/stable.mjs`. It replays `tests/data/stable.dat` and `stable_f32.dat` in place and tests `logit(2)`.

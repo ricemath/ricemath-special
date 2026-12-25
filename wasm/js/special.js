@@ -200,6 +200,21 @@ const listMembers = new Set([
   "airyBipZeros",
 ]);
 
+/**
+ * The stable helper functions: member, name, argument count (-1: the values of one array) and number.
+ * Their numbers start at 100, after the numbers of the fixture plan.
+ * @type {ReadonlyArray<readonly [string, string, number]>}
+ */
+const stable = [
+  ["log1pexp", "log1pexp", 1], ["log1mexp", "log1mexp", 1], ["logaddexp", "logaddexp", 2],
+  ["logsubexp", "logsubexp", 2], ["logsumexp", "logsumexp", -1],
+  ["logsumexpWeighted", "logsumexp_weighted", -2], ["logit", "logit", 1], ["expit", "expit", 1],
+  ["logExpit", "log_expit", 1], ["xlogy", "xlogy", 2], ["xlog1py", "xlog1py", 2],
+  ["entr", "entr", 1], ["relEntr", "rel_entr", 2], ["sinc", "sinc", 1], ["sincPi", "sinc_pi", 1],
+  ["cosm1", "cosm1", 1], ["exprel", "exprel", 1], ["powm1", "powm1", 2],
+  ["sqrt1pm1", "sqrt1pm1", 1], ["log1pmx", "log1pmx", 1], ["hypot3", "hypot3", 3],
+];
+
 /** File name of the module that the npm package holds next to this file. */
 export const WASM_FILE = "ricemath_special_wasm.wasm";
 
@@ -318,7 +333,8 @@ export async function load(source) {
   function functions(run, runU) {
     /** @param {string} name @param {number[]} args @returns {Float64Array} */
     function call(name, args) {
-      const id = functionNames.indexOf(name);
+      const stableAt = stable.findIndex((entry) => entry[1] === name);
+      const id = stableAt >= 0 ? 100 + stableAt : functionNames.indexOf(name);
       if (id < 0) throw failure(KIND.BAD_CALL, "", "unknown function name");
       const address = exports.rm_special_wasm_args(args.length);
       new Float64Array(exports.memory.buffer, address >>> 0, args.length).set(args);
@@ -355,6 +371,23 @@ export async function load(source) {
         }
         const values = call(name, args);
         return listMembers.has(member) ? values : values[0];
+      };
+    }
+    const table = /** @type {Record<string, unknown>} */ (/** @type {unknown} */ (result));
+    for (const [member, name, arity] of stable) {
+      table[member] = (/** @type {unknown[]} */ ...args) => {
+        if (arity < 0) {
+          // One array of values; the weighted form takes the values and the weights.
+          const lists = /** @type {ArrayLike<number>[]} */ (args);
+          if (args.length !== -arity) throw failure(KIND.BAD_CALL, "", "wrong argument count");
+          if (arity === -2 && lists[0].length !== lists[1].length) {
+            throw failure(KIND.INVALID_INPUT, "weights", "must have the length of xs");
+          }
+          const r = call(name, lists.flatMap((list) => Array.from(list)));
+          return arity === -1 ? r[0] : { log: r[0], sign: r[1] };
+        }
+        if (args.length !== arity) throw failure(KIND.BAD_CALL, "", "wrong argument count");
+        return call(name, /** @type {number[]} */ (args))[0];
       };
     }
     return result;
