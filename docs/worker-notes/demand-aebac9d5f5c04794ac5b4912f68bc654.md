@@ -9,3 +9,4 @@ fixed clippy+fmt in capi/tests/lambert_voigt.rs; running gate
 - 2026-12-25T03:34:48Z launcher: no commit for 60 s; 544 s elapsed. Files changed so far: capi/tests/lambert_voigt.rs, docs/worker-notes/demand-aebac9d5f5c04794ac5b4912f68bc654.md.
 - 2026-12-25T03:35:49Z launcher: no commit for 60 s; 605 s elapsed. Files changed so far: capi/tests/lambert_voigt.rs, docs/worker-notes/demand-aebac9d5f5c04794ac5b4912f68bc654.md.
 - 2026-12-25T03:36:49Z launcher: no commit for 60 s; 666 s elapsed. Files changed so far: capi/tests/lambert_voigt.rs, docs/worker-notes/demand-aebac9d5f5c04794ac5b4912f68bc654.md.
+gate now fails in R test: r/ lacks lambert/voigt exports; adding
