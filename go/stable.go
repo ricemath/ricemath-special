@@ -9,7 +9,7 @@ func stableBad(n, reason string) error { return &InvalidInputError{Name: n, Reas
 func inf[T Float](sign int) T { return T(math.Inf(sign)) }
 func nan[T Float]() T         { return T(math.NaN()) }
 func ln2[T Float]() T         { return T(math.Ln2) }
-func maxValue[T Float]() T    { return choose(is32[T](), T(math.MaxFloat32), T(math.MaxFloat64)) }
+func maxValue[T Float]() T    { return fromF64[T](choose(is32[T](), float64(math.MaxFloat32), math.MaxFloat64)) }
 
 // Log1pExp returns ln(1 + e^x) without overflow, dimensionless. All x are valid; NaN gives NaN.
 func Log1pExp[T Float](x T) T {
