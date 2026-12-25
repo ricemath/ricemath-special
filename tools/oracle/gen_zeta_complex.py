@@ -16,16 +16,17 @@ import math
 import pathlib
 import platform
 from fractions import Fraction
+from typing import Any
 
 import mpmath as mp
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
-mp.mp.dps = 50
+mp.mp.prec = 170
 
 EM_TERMS = 14
 
 
-def rs(x: float) -> str:
+def rs(x: Any) -> str:
     """Shortest round-trip text of a float, with digit separators (clippy unreadable_literal)."""
     text = repr(float(x))
     sign = "-" if text.startswith("-") else ""
@@ -82,8 +83,12 @@ def write_consts() -> None:
     with mp.workdps(60):
         em = [mp.bernoulli(2 * k) / mp.factorial(2 * k) for k in range(1, EM_TERMS + 1)]
         st = [mp.stieltjes(k) for k in range(21)]
-    out.append("/// `B_2k / (2k)!` for `k = 1..=14` (Euler-Maclaurin).")
-    out.append(f"pub(crate) const EM_C: [f64; {EM_TERMS}] = [")
+    out.extend(
+        (
+            "/// `B_2k / (2k)!` for `k = 1..=14` (Euler-Maclaurin).",
+            f"pub(crate) const EM_C: [f64; {EM_TERMS}] = [",
+        )
+    )
     out += [f"    {rs(v)}," for v in em]
     out += ["];", "", "/// The Stieltjes constants `gamma_0 ..= gamma_20`."]
     out.append("pub(crate) const STIELTJES: [f64; 21] = [")
@@ -149,7 +154,7 @@ def conrey_phase(q: int, n: int, m: int) -> Fraction | None:
             if e == 1:
                 continue
             if e == 2:
-                total += Fraction(1, 2) if (mi == 3 and ni == 3) else 0
+                total += Fraction(1, 2) if (mi == ni == 3) else 0
                 continue
 
             ea, a = split2(mi, e)
@@ -175,7 +180,7 @@ def conrey_phase(q: int, n: int, m: int) -> Fraction | None:
     return total % 1
 
 
-def char_values(q: int, n: int) -> list[mp.mpc]:
+def char_values(q: int, n: int) -> list[Any]:
     """chi(1..q) as mpmath numbers."""
     res = []
     for m in range(1, q + 1):
@@ -191,6 +196,7 @@ def char_props(q: int, n: int) -> tuple[int, int, int, int]:
     phases = {m: conrey_phase(q, n, m) for m in range(1, q + 1) if math.gcd(m, q) == 1}
     order = 1
     for ph in phases.values():
+        assert ph is not None
         order = math.lcm(order, ph.denominator)
     cond = next(
         d
@@ -272,9 +278,9 @@ ZERO_N = sorted(
 )
 
 
-def fmt(v: mp.mpf) -> str:
+def fmt(v: Any) -> str:
     """Return a 25-digit decimal text of a real."""
-    return mp.nstr(v, 25)
+    return str(mp.nstr(v, 25))
 
 
 HARDY_T = (0.5, 5.0, 14.134725, 14.2, 21.0, 40.0, 100.0, 200.5, 500.5, 1000.5, 2000.0, 5000.25)
@@ -348,7 +354,7 @@ def write_data(date: str) -> None:
     for fname, table in (("zeta_complex.tsv", rows), ("dirichlet_characters.tsv", chars)):
         lines = [head, "function\ta\tb\tc\td\tre\tim"]
         for r in table:
-            cells = [str(x) if isinstance(x, int) else repr(float(x)) for x in r[1:5]]
+            cells = [str(x) if isinstance(x, int) else repr(x) for x in r[1:5]]
             lines.append("\t".join([r[0], *cells, fmt(mp.mpf(r[5])), fmt(mp.mpf(r[6]))]))
         out = ROOT / "tests" / "data" / "zeta_complex" / fname
         out.write_text("\n".join(lines) + "\n", encoding="utf-8")
