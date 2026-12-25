@@ -318,6 +318,7 @@ cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include java/src/test/c/refe
 LD_LIBRARY_PATH=target/release target/java/reference > target/java/reference.tsv
 java --enable-native-access=ALL-UNNAMED -Dricemath.special.lib="$PWD/target/release/libricemath_special_capi.so" -cp target/java/classes com.ricemath.special.BindingTest target/java/reference.tsv
 step "Java: uncertainty core types and Propagate methods"
+java --enable-native-access=ALL-UNNAMED -Dricemath.special.lib="$PWD/target/release/libricemath_special_capi.so" -cp target/java/classes com.ricemath.special.BesselRealZerosTest
 java --enable-native-access=ALL-UNNAMED -Dricemath.special.lib="$PWD/target/release/libricemath_special_capi.so" -cp target/java/classes com.ricemath.special.UncertaintyCoreTest
 java --enable-native-access=ALL-UNNAMED -Dricemath.special.lib="$PWD/target/release/libricemath_special_capi.so" -cp target/java/classes com.ricemath.special.UncertaintyOverloadTest
 step "Java: reference table replay and plain-call overload resolution"
