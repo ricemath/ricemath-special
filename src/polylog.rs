@@ -174,7 +174,7 @@ fn tanh_sinh<T: Float, F: Fn(T) -> T>(a: T, b: T, f: F) -> Result<T, Error> {
             j = j + step;
         }
         let current = total * h;
-        if level >= 3 && (current - previous).abs() <= lit::<T>(4096.0) * T::EPSILON * current.abs()
+        if level >= 3 && (current - previous).abs() <= lit::<T>(64.0) * T::EPSILON * current.abs()
         {
             return Ok(current);
         }
@@ -192,24 +192,28 @@ fn fermi_dirac_integral<T: Float>(s: T, x: T) -> Result<T, Error> {
     // [0, 1]: t^s (g(t) - g(0)) is integrated; g(0) t^s over [0, 1] is g(0)/(s+1).
     let mut acc = g0 / one_plus_s + tanh_sinh(T::ZERO, T::ONE, |t| t.powf(s) * (g(t) - g0))?;
     let weighted = |t: T| t.powf(s) * g(t);
-    let knee_start = if x - lit::<T>(40.0) > T::ONE {
-        x - lit::<T>(40.0)
-    } else {
-        T::ONE
-    };
+    let knee_lo = x - lit::<T>(12.0);
     // Geometric pieces keep the branch point t = 0 at a fixed relative distance.
     let mut p = T::ONE;
-    while p < knee_start {
-        let q = (p * lit::<T>(4.0)).min(knee_start);
+    while p < knee_lo {
+        let q = (p * lit::<T>(4.0)).min(knee_lo);
         acc = acc + tanh_sinh(p, q, weighted)?;
         p = q;
     }
-    let knee = if x > knee_start { x } else { knee_start };
-    if knee > knee_start {
-        acc = acc + tanh_sinh(knee_start, knee, weighted)?;
+    // Short pieces on both sides of the knee t = x: the poles of g are at x + i pi (2k + 1).
+    while p < x {
+        let q = (p + lit::<T>(4.0)).min(x);
+        acc = acc + tanh_sinh(p, q, weighted)?;
+        p = q;
     }
-    let upper = knee + lit::<T>(45.0) + lit::<T>(4.0) * s.max(T::ZERO);
-    acc = acc + tanh_sinh(knee, upper, weighted)?;
+    let upper = p + lit::<T>(45.0) + lit::<T>(4.0) * s.max(T::ZERO);
+    let mut length = lit::<T>(4.0);
+    while p < upper {
+        let q = (p + length).min(upper);
+        acc = acc + tanh_sinh(p, q, weighted)?;
+        p = q;
+        length = length * T::TWO;
+    }
     value(acc / gamma(one_plus_s)?)
 }
 
