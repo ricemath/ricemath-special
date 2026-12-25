@@ -38,6 +38,7 @@
 //! ```
 
 use crate::error::Error;
+use crate::uncertain::{Measured, Unavailable, Uncertain, UncertainError};
 
 /// Largest `|a|`.
 const A_MAX: f64 = 50.0;
@@ -580,4 +581,239 @@ pub fn hyperu(a: f64, b: f64, x: f64) -> Result<f64, Error> {
         return Err(u_unsupported());
     }
     Ok(u)
+}
+
+// Part 3: uncertainty forms (in `x` only) and `f32` forms.
+
+const NOT_SUPPORTED_DERIV: Unavailable = Unavailable {
+    reason: "not supported: the derivative needs a value outside the supported region",
+};
+
+fn check_sd(s: f64) -> Result<(), UncertainError> {
+    if s >= 0.0 && s.is_finite() {
+        Ok(())
+    } else {
+        Err(UncertainError::BadStdDev { input: "x" })
+    }
+}
+
+/// [`hyp1f1`] for a measured `x`: the value and its first-order standard deviation.
+///
+/// # Usage
+///
+/// `a` and `b` are exact numbers (no unit); `x` is a [`Measured`] number. The value has the bits of
+/// [`hyp1f1`]. The standard deviation is `|g| * std_dev` with `g = dM/dx = (a/b) M(a + 1, b + 1, x)`
+/// (term-by-term derivative of DLMF 13.2.2, confirmed by `tools/oracle/gen_kummer_forms.py`). Tolerance: the value
+/// as [`hyp1f1`]; the standard deviation is relative `1e-12` of the reference first-order value.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::hyp1f1::hyp1f1_u;
+/// use ricemath_special::uncertain::Measured;
+/// let r = hyp1f1_u(1.0, 2.0, Measured::new(1.0, 0.01).unwrap()).unwrap();
+/// // M(1, 2, x) = (e^x - 1) / x, dM/dx = 0.5 M(2, 3, 1) = 1
+/// assert!((r.std_dev - 0.01).abs() < 1e-12);
+/// ```
+///
+/// # See also
+///
+/// - [`hyp1f1`]: the plain call.
+/// - [`hyp1f1_f32`]: the `f32` form.
+///
+/// # Errors
+///
+/// - `BadStdDev` when `std_dev` is negative or not finite.
+/// - `Plain(error)`: the error of [`hyp1f1`].
+/// - `Unavailable` with the reason `not supported`: `M(a + 1, b + 1, x)` is outside the region or not
+///   supported (for example `a = 50`), or the slope is not finite.
+pub fn hyp1f1_u(a: f64, b: f64, x: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
+    check_sd(x.std_dev())?;
+    let v = hyp1f1(a, b, x.value()).map_err(UncertainError::Plain)?;
+    if x.std_dev() == 0.0 {
+        return Ok(Uncertain {
+            value: v,
+            std_dev: 0.0,
+            warning: None,
+        });
+    }
+    let m1 = hyp1f1(a + 1.0, b + 1.0, x.value())
+        .map_err(|_| UncertainError::Unavailable(NOT_SUPPORTED_DERIV))?;
+    let sd = (a / b * m1).abs() * x.std_dev();
+    if !sd.is_finite() {
+        return Err(UncertainError::Unavailable(NOT_SUPPORTED_DERIV));
+    }
+    Ok(Uncertain {
+        value: v,
+        std_dev: sd,
+        warning: None,
+    })
+}
+
+/// [`hyperu`] for a measured `x`: the value and its first-order standard deviation.
+///
+/// # Usage
+///
+/// `a` and `b` are exact numbers (no unit); `x > 0` is a [`Measured`] number. The standard deviation is
+/// `|a| * |U(a + 1, b + 1, x)| * std_dev` (`dU/dx = -a U(a + 1, b + 1, x)`, confirmed at 20 points or more
+/// by `tools/oracle/gen_kummer_forms.py`). Tolerance as [`hyp1f1_u`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::hyp1f1::hyperu_u;
+/// use ricemath_special::uncertain::Measured;
+/// let r = hyperu_u(0.0, 0.5, Measured::new(1.0, 0.1).unwrap()).unwrap();
+/// assert_eq!(r.value, 1.0); // U(0, b, x) = 1
+/// assert_eq!(r.std_dev, 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`hyperu`]: the plain call.
+///
+/// # Errors
+///
+/// As [`hyp1f1_u`]; `Unavailable` also when `a + 1` or `b + 1` is above 30 or `U(a + 1, b + 1, x)` is
+/// "not supported".
+pub fn hyperu_u(a: f64, b: f64, x: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
+    check_sd(x.std_dev())?;
+    let v = hyperu(a, b, x.value()).map_err(UncertainError::Plain)?;
+    if x.std_dev() == 0.0 || a == 0.0 {
+        return Ok(Uncertain {
+            value: v,
+            std_dev: 0.0,
+            warning: None,
+        });
+    }
+    let u1 = hyperu(a + 1.0, b + 1.0, x.value())
+        .map_err(|_| UncertainError::Unavailable(NOT_SUPPORTED_DERIV))?;
+    let sd = (a * u1).abs() * x.std_dev();
+    if !sd.is_finite() {
+        return Err(UncertainError::Unavailable(NOT_SUPPORTED_DERIV));
+    }
+    Ok(Uncertain {
+        value: v,
+        std_dev: sd,
+        warning: None,
+    })
+}
+
+fn to32(v: f64) -> Result<f32, Error> {
+    #[allow(clippy::cast_possible_truncation)]
+    let r = v as f32;
+    if r.is_finite() {
+        Ok(r)
+    } else {
+        Err(Error::NoValue {
+            reason: "overflow: the result is above the largest f32",
+        })
+    }
+}
+
+/// [`hyp1f1`] for `f32` arguments. The sum is made in `f64` and rounded once to `f32`.
+///
+/// # Usage
+///
+/// Same units and region as [`hyp1f1`]. Tolerance: relative `1e-6` (one `f32` rounding) where the result is
+/// not within `1e-3` relative of a zero.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::hyp1f1::hyp1f1_f32;
+/// let m = hyp1f1_f32(1.0, 2.0, 1.0).unwrap();
+/// assert!((m - 1.718_281_8).abs() < 1e-6);
+/// ```
+///
+/// # See also
+///
+/// [`hyp1f1`].
+///
+/// # Errors
+///
+/// The errors of [`hyp1f1`]; `NoValue` `overflow` when the result is above the largest `f32`.
+pub fn hyp1f1_f32(a: f32, b: f32, x: f32) -> Result<f32, Error> {
+    to32(hyp1f1(f64::from(a), f64::from(b), f64::from(x))?)
+}
+
+/// [`hyp1f1_regularized`] for `f32` arguments (calculated in `f64`, rounded once).
+///
+/// # Usage
+///
+/// Same units and region as [`hyp1f1_regularized`]. Tolerance: relative `1e-6` away from zeros.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::hyp1f1::hyp1f1_regularized_f32;
+/// let m = hyp1f1_regularized_f32(1.0, 0.0, 1.0).unwrap();
+/// assert!((m - core::f32::consts::E).abs() < 1e-5);
+/// ```
+///
+/// # See also
+///
+/// [`hyp1f1_regularized`].
+///
+/// # Errors
+///
+/// As [`hyp1f1_f32`].
+pub fn hyp1f1_regularized_f32(a: f32, b: f32, x: f32) -> Result<f32, Error> {
+    to32(hyp1f1_regularized(
+        f64::from(a),
+        f64::from(b),
+        f64::from(x),
+    )?)
+}
+
+/// [`ln_hyp1f1`] for `f32` arguments: `(ln|M|, sign)` (calculated in `f64`, rounded once).
+///
+/// # Usage
+///
+/// Same units and region as [`ln_hyp1f1`]. Tolerance: absolute `1e-6 * max(1, |ln|M||)`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::hyp1f1::ln_hyp1f1_f32;
+/// let (l, s) = ln_hyp1f1_f32(1.0, 2.0, 1.0).unwrap();
+/// assert!((l - 0.541_324_85).abs() < 1e-6 && s == 1.0);
+/// ```
+///
+/// # See also
+///
+/// [`ln_hyp1f1`].
+///
+/// # Errors
+///
+/// The errors of [`ln_hyp1f1`].
+#[allow(clippy::cast_possible_truncation)]
+pub fn ln_hyp1f1_f32(a: f32, b: f32, x: f32) -> Result<(f32, f32), Error> {
+    let (l, s) = ln_hyp1f1(f64::from(a), f64::from(b), f64::from(x))?;
+    Ok((l as f32, s as f32))
+}
+
+/// [`hyperu`] for `f32` arguments (calculated in `f64`, rounded once).
+///
+/// # Usage
+///
+/// Same units and region as [`hyperu`]. Tolerance: relative `1e-6` away from zeros.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::hyp1f1::hyperu_f32;
+/// let u = hyperu_f32(0.5, 0.5, 1.0).unwrap();
+/// assert!((u - 0.757_872_16).abs() < 1e-6);
+/// ```
+///
+/// # See also
+///
+/// [`hyperu`].
+///
+/// # Errors
+///
+/// The errors of [`hyperu`]; `overflow` as [`hyp1f1_f32`].
+pub fn hyperu_f32(a: f32, b: f32, x: f32) -> Result<f32, Error> {
+    to32(hyperu(f64::from(a), f64::from(b), f64::from(x))?)
 }
