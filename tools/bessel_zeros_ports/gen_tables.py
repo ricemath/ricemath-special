@@ -24,6 +24,9 @@ def main() -> None:
     ]
     for rust, go in NAMES.items():
         m = re.search(rf"const {rust}: \[f64; 101\] = \[(.*?)\];", src, re.DOTALL)
+        if m is None:
+            message = f"{rust}: table not found"
+            raise SystemExit(message)
         vals = [v.replace("_", "") for v in re.findall(r"[-0-9._e]+(?=,)", m.group(1))]
         if len(vals) != COUNT:
             message = f"{rust}: {len(vals)} values"
