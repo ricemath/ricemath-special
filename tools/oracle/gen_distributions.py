@@ -201,7 +201,7 @@ def sec_gamma():
 
 def sec_poisson():
     m = M
-    for k in (0, 1, 3, 7, 10, 30, 100, 1000):
+    for k in (0, 1, 2, 3, 7, 10, 30, 100, 1000):
         for mult in (0.001, 0.1, 0.5, 1.0, 1.5, 3.0, 10.0, 50.0):
             lam = float(max(k, 1) * mult)
             add("poisson_cdf", k, lam, "-", gq(m(k + 1), m(lam)), sp.pdtr(k, lam), "1e-13")
