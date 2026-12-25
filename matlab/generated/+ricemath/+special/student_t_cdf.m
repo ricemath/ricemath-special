@@ -1,5 +1,5 @@
 function [y, err] = student_t_cdf(df, t)
-%STUDENT_T_CDF Special function student_t_cdf (group: inverse incomplete beta), element by element.
+%STUDENT_T_CDF Special function student_t_cdf (group: stable helpers), element by element.
 %   Y = ricemath.special.student_t_cdf(df, t) calls the ricemath special C library.
 %
 %   Inputs (real arrays, dimensionless; scalars broadcast, other sizes must agree):

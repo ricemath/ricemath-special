@@ -1,5 +1,5 @@
 function [y, err] = ln_binomial(n, k)
-%LN_BINOMIAL Special function ln_binomial (group: inverse incomplete beta), element by element.
+%LN_BINOMIAL Special function ln_binomial (group: stable helpers), element by element.
 %   Y = ricemath.special.ln_binomial(n, k) calls the ricemath special C library.
 %
 %   Inputs (real arrays, dimensionless; scalars broadcast, other sizes must agree):

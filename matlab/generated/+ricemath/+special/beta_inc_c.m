@@ -1,5 +1,5 @@
 function [y, err] = beta_inc_c(a, b, x)
-%BETA_INC_C Special function beta_inc_c (group: inverse incomplete beta), element by element.
+%BETA_INC_C Special function beta_inc_c (group: stable helpers), element by element.
 %   Y = ricemath.special.beta_inc_c(a, b, x) calls the ricemath special C library.
 %
 %   Inputs (real arrays, dimensionless; scalars broadcast, other sizes must agree):

@@ -3,6 +3,7 @@
 Makefile.PL
 MANIFEST
 lib/Math/RiceMath/Special.pm
+lib/Math/RiceMath/Special/Stable.pm
 t/00-dist.t
 lib/Math/RiceMath/Special/FFI.pm
 lib/Math/RiceMath/Special/Error.pm
@@ -11,6 +12,7 @@ t/03-part3.t
 t/04-struve.t
 t/05-measured.t
 t/10-replay.t
+t/11-stable.t
 t/lib/Replay.pm
 examples/example.pl
 t/20-docs.t

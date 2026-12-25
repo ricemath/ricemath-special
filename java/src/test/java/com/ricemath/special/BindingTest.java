@@ -72,6 +72,15 @@ public final class BindingTest {
             boolean single = name.endsWith("_f32");
             String base = single ? name.substring(0, name.length() - 4) : name;
             String declaration = functions.group(2);
+            if (base.startsWith("logsumexp")) {
+                Class<?> e = single ? float.class : double.class;
+                Method m = base.equals("logsumexp") ? Special.class.getMethod("logsumexp", e.arrayType())
+                        : Special.class.getMethod("logsumexpWeighted", e.arrayType(), e.arrayType());
+                require(m.getReturnType() == (base.equals("logsumexp") ? e : e.arrayType()), "return type " + name);
+                require(page.contains("### " + camel(base)), "missing documentation " + base);
+                count++;
+                continue;
+            }
             var parameters = new ArrayList<Class<?>>();
             if (base.equals("error_kind") || base.equals("error_kind_name")) parameters.add(int.class);
             else if (!base.equals("version")) {
@@ -132,6 +141,54 @@ public final class BindingTest {
         }
         require(names.size() == 21 && count > 3000, "incomplete replay");
         System.out.println("replay " + (single ? "float" : "double") + ": " + count + " rows");
+    }
+
+    private static void stable(boolean single) throws Exception {
+        String file = "tests/data/stable" + (single ? "_f32" : "") + ".dat";
+        double eps = single ? Math.scalb(1.0, -23) : Math.scalb(1.0, -52);
+        double tiny = single ? Math.scalb(1.0, -126) : Math.scalb(1.0, -1022);
+        int count = 0;
+        for (String line : Files.readAllLines(Path.of(file))) {
+            if (line.startsWith("#") || line.startsWith("function") || line.isBlank()) continue;
+            String[] row = line.split("\t");
+            String[] text = row[1].split(",");
+            double[] args = new double[text.length];
+            for (int i = 0; i < args.length; i++) args[i] = number(text[i]);
+            double actual;
+            try {
+                if (row[0].equals("logsumexp")) {
+                    if (single) {
+                        float[] f = new float[args.length];
+                        for (int i = 0; i < f.length; i++) f[i] = (float) args[i];
+                        actual = Special.logsumexp(f);
+                    } else actual = Special.logsumexp(args);
+                } else actual = invoke(row[0], single, text).doubleValue();
+            } catch (SpecialException error) {
+                require(row[2].equals("ERR"), "unexpected error " + line);
+                count++;
+                continue;
+            }
+            require(!row[2].equals("ERR"), "expected error " + line);
+            double want = number(row[2]);
+            if (Double.isNaN(want)) require(Double.isNaN(actual), line);
+            else if (Double.isInfinite(want) || Double.isInfinite(actual)) require(actual == want, line);
+            else {
+                double scale = 0.0;
+                if (row[0].equals("logsumexp") || row[0].equals("logaddexp") || row[0].equals("logsubexp")) {
+                    for (double a : args) scale = Math.max(scale, Math.abs(a));
+                }
+                require(Math.abs(actual - want) <= 2 * eps * Math.abs(want) + tiny * eps + eps * scale,
+                        "stable " + line + " actual=" + actual);
+            }
+            count++;
+        }
+        require(count >= (single ? 2000 : 3000), "stable replay too short");
+        try { Special.logit(2.0); throw new AssertionError("no exception"); }
+        catch (SpecialException error) { require(error.field.equals("p"), "logit field"); }
+        double[] weighted = Special.logsumexpWeighted(new double[] {0.0, 0.0}, new double[] {1.0, -3.0});
+        require(Math.abs(weighted[0] - Math.log(2.0)) < 1e-15 && weighted[1] == -1.0, "weighted");
+        require(Special.logsumexp(new double[0]) == Double.NEGATIVE_INFINITY, "empty");
+        System.out.println("stable " + (single ? "float" : "double") + ": " + count + " rows");
     }
 
     private static void reference(Path path) throws Exception {
@@ -260,6 +317,8 @@ public final class BindingTest {
         fixtures(false);
         fixtures(true);
         reference(Path.of(args[0]));
+        stable(false);
+        stable(true);
         bessel();
         errors();
         realOrderAndZeros();
