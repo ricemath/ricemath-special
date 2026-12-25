@@ -96,8 +96,6 @@ public final class BindingTest {
             }
             boolean array = declaration.contains("uint64_t len")
                     || base.equals("airy") || base.equals("airy_scaled") || base.equals("bessel_jy_nu") || base.equals("bessel_ik_nu")
-
-                    || base.equals("airy") || base.equals("airy_scaled")
                     || base.equals("faddeeva_w") || base.endsWith("_complex")
                     || declaration.contains("out_a");
             Class<?> element = single ? float.class : double.class;
