@@ -2156,6 +2156,8 @@ These functions are in the modules `ricemath_special::fresnel` and `ricemath_spe
 
 **It fails when:** `x` is not finite, or it is 0 or negative (invalid input).
 
+**Uncertain form:** none. `sin_cos_integral` takes plain numbers only. Reason: pair of `sin_integral` and `cos_integral`; use the two `_u` forms.
+
 **Method:** A power series for small `x` and Chebyshev fits of smooth helper functions for large `x`.
 
 **More detail:** `sin_cos_integral(1.0)` is (0.946083070367183, 0.33740392290096813). Example in Rust: `use ricemath_special::trig_integrals::sin_cos_integral; let y = sin_cos_integral(1.0_f64).unwrap();` gives (0.946083070367183, 0.33740392290096813).
@@ -2173,6 +2175,8 @@ These functions are in the modules `ricemath_special::fresnel` and `ricemath_spe
 
 **It fails when:** `x` is not finite, or it is 0 or negative (invalid input).
 
+**Uncertain form:** none. `trig_integral_f` takes plain numbers only. Reason: auxiliary function; no first-order rule is added.
+
 **Method:** A power series for small `x` and Chebyshev fits of smooth helper functions for large `x`.
 
 **More detail:** For large `x` the value is within a few ulp of 1/x times a series in 1/x squared. Example in Rust: `use ricemath_special::trig_integrals::trig_integral_f; let y = trig_integral_f(100.0_f64).unwrap();` gives 0.009998002392839962.
@@ -2189,6 +2193,8 @@ These functions are in the modules `ricemath_special::fresnel` and `ricemath_spe
 **Result:** g(x), which goes to 1/x squared for large `x`.
 
 **It fails when:** `x` is not finite, or it is 0 or negative (invalid input).
+
+**Uncertain form:** none. `trig_integral_g` takes plain numbers only. Reason: auxiliary function; no first-order rule is added.
 
 **Method:** A power series for small `x` and Chebyshev fits of smooth helper functions for large `x`.
 
