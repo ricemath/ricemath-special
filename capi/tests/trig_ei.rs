@@ -73,13 +73,20 @@ fn fresnel_trig_rows() {
             assert_eq!(code, 0, "{line}");
             for (got, want) in [(a, o1), (b, o2)] {
                 let want: f64 = want.parse().unwrap();
-                assert!((got - want).abs() <= 1e-15 * want.abs() + slack, "{line}: {got:e}");
+                assert!(
+                    (got - want).abs() <= 1e-15 * want.abs() + slack,
+                    "{line}: {got:e}"
+                );
             }
         } else {
             let want: f64 = value.parse().unwrap();
             let (code, got) = eval(single(name), x);
             assert_eq!(code, 0, "{line}");
-            let floor = if want.abs() < f64::MIN_POSITIVE { 1e-300 } else { 0.0 };
+            let floor = if want.abs() < f64::MIN_POSITIVE {
+                1e-300
+            } else {
+                0.0
+            };
             assert!(
                 (got - want).abs() <= 1e-15 * want.abs() + slack + floor,
                 "{line}: got {got:e}"
@@ -94,7 +101,10 @@ fn fresnel_trig_rows() {
 fn ei_rows() {
     let data = include_str!("../../tests/data/ei/ei.tsv");
     let mut count = 0;
-    for line in data.lines().filter(|l| !l.starts_with('#') && !l.starts_with("function")) {
+    for line in data
+        .lines()
+        .filter(|l| !l.starts_with('#') && !l.starts_with("function"))
+    {
         let f: Vec<&str> = line.split('\t').collect();
         let [name, x, error, o, _peer, scale, k] = f[..] else {
             panic!("bad row {line:?}");
@@ -104,7 +114,10 @@ fn ei_rows() {
             "-" => {
                 let rel = (got - o.parse::<f64>().unwrap()).abs() / scale.parse::<f64>().unwrap();
                 assert_eq!(code, 0, "{line}");
-                assert!(rel <= k.parse::<f64>().unwrap() * f64::EPSILON, "{line}: {got:e}");
+                assert!(
+                    rel <= k.parse::<f64>().unwrap() * f64::EPSILON,
+                    "{line}: {got:e}"
+                );
             }
             "-inf" => assert!(code == 0 && got == f64::NEG_INFINITY, "{line}"),
             "NoValue" => assert_eq!(code, 2, "{line}"),
@@ -127,11 +140,14 @@ fn invalid_input_and_null_outputs() {
     let code = unsafe { c::rm_special_fresnel(1.0, core::ptr::null_mut(), &raw mut b, &raw mut d) };
     assert_eq!((code, b), (4 + 512, 7.0));
     // SAFETY: as above for the second output.
-    let code = unsafe { c::rm_special_sin_cos_integral(1.0, &raw mut b, core::ptr::null_mut(), &raw mut d) };
+    let code = unsafe {
+        c::rm_special_sin_cos_integral(1.0, &raw mut b, core::ptr::null_mut(), &raw mut d)
+    };
     assert_eq!(code, 4 + 768);
     // SAFETY: NaN input; both outputs are writable.
     let (mut a, mut b) = (1.0, 2.0);
-    let code = unsafe { c::rm_special_fresnel(f64::NAN, &raw mut a, &raw mut b, core::ptr::null_mut()) };
+    let code =
+        unsafe { c::rm_special_fresnel(f64::NAN, &raw mut a, &raw mut b, core::ptr::null_mut()) };
     assert_eq!((code, a, b), (257, 1.0, 2.0));
 }
 

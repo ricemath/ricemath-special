@@ -69,9 +69,19 @@ fn every_scoped_function_has_both_measured_forms() -> TestResult {
         // Bessel and Airy have no uncertainty forms yet (docs/expansion/bessel-functions-rs.md).
         // The Fresnel, trig integral and Ei functions have plain C forms only for now.
         let later = [
-            "bessel_", "spherical_bessel_", "airy", "fresnel", "sin_integral", "cos_integral",
-            "sinh_integral", "cosh_integral", "trig_integral_", "sin_cos_integral",
-            "expint_ein", "expint_ei", "log_integral",
+            "bessel_",
+            "spherical_bessel_",
+            "airy",
+            "fresnel",
+            "sin_integral",
+            "cos_integral",
+            "sinh_integral",
+            "cosh_integral",
+            "trig_integral_",
+            "sin_cos_integral",
+            "expint_ein",
+            "expint_ei",
+            "log_integral",
         ];
         if name.ends_with("_f32")
             || name == "gamma_sign"
