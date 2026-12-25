@@ -96,7 +96,7 @@ def _make_scalar(name: str, arguments: tuple[str, ...], suffix: str) -> Callable
         name + suffix,
         f"Call the Rust function `{name}` in {'f32' if suffix else 'f64'}.",
     )
-    setattr(function, "__signature__", signature)
+    function.__signature__ = signature  # type: ignore[attr-defined]
     return function
 
 
@@ -110,7 +110,7 @@ def _describe(function: Callable[..., Any], name: str, doc: str) -> None:
         setattr(function, attribute, value)
 
 
-def _buffer(values: Any, scalar: Any) -> tuple[Any, int]:
+def _buffer(values: Sequence[float], scalar: type) -> tuple[Sequence[float], int]:
     """Return (keep-alive object, address) of a contiguous array; NumPy input is not copied."""
     if np is not None and isinstance(values, np.ndarray):
         dtype = np.float32 if scalar is ctypes.c_float else np.float64
