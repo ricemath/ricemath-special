@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Given the reference files of tests/data for 1F1, U, 2F1, polylog and Fermi-Dirac."""
 
@@ -21,6 +20,7 @@ def _lines(path: str) -> list[str]:
 
 
 def test_when_gauss_rows_replay_then_each_value_matches() -> None:
+    """Test when gauss rows replay then each value matches."""
     checked = 0
     for line in _lines("hyp2f1/hyp2f1_core.tsv")[1:]:
         c = line.split("\t")
@@ -35,6 +35,7 @@ def test_when_gauss_rows_replay_then_each_value_matches() -> None:
 
 
 def test_when_kummer_and_tricomi_rows_replay_then_each_value_matches() -> None:
+    """Test when kummer and tricomi rows replay then each value matches."""
     checked = 0
     for path in ("hyp1f1/hyp1f1.tsv", "hyperu/hyperu.tsv"):
         for line in _lines(path):
@@ -55,6 +56,7 @@ def test_when_kummer_and_tricomi_rows_replay_then_each_value_matches() -> None:
 
 
 def test_when_polylog_rows_replay_then_each_value_matches() -> None:
+    """Test when polylog rows replay then each value matches."""
     checked = 0
     for line in _lines("polylog/polylog.tsv")[1:]:
         c = line.split("\t")
@@ -72,6 +74,7 @@ def test_when_polylog_rows_replay_then_each_value_matches() -> None:
 
 
 def test_when_input_is_invalid_then_the_error_class_is_raised() -> None:
+    """Test when input is invalid then the error class is raised."""
     with pytest.raises(special.InvalidInputError):
         special.hyp1f1(math.nan, 1.0, 1.0)
     with pytest.raises(special.NoValueError):
@@ -79,6 +82,7 @@ def test_when_input_is_invalid_then_the_error_class_is_raised() -> None:
 
 
 def test_when_ln_hyp1f1_is_called_then_value_and_sign_return() -> None:
+    """Test when ln hyp1f1 is called then value and sign return."""
     value, sign = special.ln_hyp1f1(1.0, 2.0, 3.0)
     assert sign == 1.0
     assert _close(value, math.log(abs(special.hyp1f1(1.0, 2.0, 3.0))), 1e-13)
