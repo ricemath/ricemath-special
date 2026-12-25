@@ -9,7 +9,9 @@ func stableBad(n, reason string) error { return &InvalidInputError{Name: n, Reas
 func inf[T Float](sign int) T { return T(math.Inf(sign)) }
 func nan[T Float]() T         { return T(math.NaN()) }
 func ln2[T Float]() T         { return T(math.Ln2) }
-func maxValue[T Float]() T    { return fromF64[T](choose(is32[T](), float64(math.MaxFloat32), math.MaxFloat64)) }
+func maxValue[T Float]() T {
+	return fromF64[T](choose(is32[T](), float64(math.MaxFloat32), math.MaxFloat64))
+}
 
 // Log1pExp returns ln(1 + e^x) without overflow, dimensionless. All x are valid; NaN gives NaN.
 func Log1pExp[T Float](x T) T {
@@ -240,7 +242,7 @@ func Sinc[T Float](x T) T {
 	case !isFinite(x):
 		return 0
 	}
-	return sin(x) / x
+	return T(sinAcc(float64(x))) / x
 }
 
 // SincPi returns sin(pi x) / (pi x) with SincPi(0) = 1 and exact zeros at the whole numbers other than 0; x in half turns.
@@ -268,7 +270,7 @@ func SincPi[T Float](x T) T {
 
 // Cosm1 returns cos(x) - 1 = -2 sin²(x/2) without cancellation, x in radian.
 func Cosm1[T Float](x T) T {
-	s := sin(x * 0.5)
+	s := T(sinAcc(float64(x * 0.5)))
 	return -T(T(2*s) * s)
 }
 
@@ -297,7 +299,7 @@ func Powm1[T Float](x, y T) (T, error) {
 	}
 	if x < 0 {
 		if isFinite(y) && y == floor(y) {
-			return powf(x, y) - 1, nil
+			return T(powm1Acc(float64(x), float64(y))), nil
 		}
 		return 0, stableBad("x", "must not be negative unless y is a whole number")
 	}
@@ -307,7 +309,10 @@ func Powm1[T Float](x, y T) (T, error) {
 			return expM1(l), nil
 		}
 	}
-	return powf(x, y) - 1, nil
+	if x == 0 || !isFinite(x) || !isFinite(y) {
+		return powf(x, y) - 1, nil
+	}
+	return T(powm1Acc(float64(x), float64(y))), nil
 }
 
 // Sqrt1pm1 returns sqrt(1 + x) - 1 for x >= -1. Errors: InvalidInputError for NaN and x < -1.
