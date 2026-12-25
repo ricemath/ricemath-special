@@ -13,7 +13,6 @@ import math
 import multiprocessing
 import pathlib
 import platform
-from typing import Any
 
 mp = importlib.import_module("mpmath")
 scipy = importlib.import_module("scipy")
@@ -24,11 +23,11 @@ setattr(mp.mp, DPS_ATTR, 30)
 LO, HI = mp.mpf("1e-300"), mp.mpf("1e300")
 
 
-def safe(f: Any) -> Any:
+def safe(f: object) -> object:
     """None when mpmath's series does not converge in its term limit: the row is then dropped."""
 
-    def wrapper(*args: Any) -> Any:
-        """Helper wrapper of the generator."""
+    def wrapper(*args: object) -> object:
+        """Return the result of wrapper."""
         try:
             return f(*args)
         except mp.libmp.libhyper.NoConvergence:
@@ -38,24 +37,24 @@ def safe(f: Any) -> Any:
 
 
 @safe
-def gp(a: Any, x: Any) -> Any:
-    """Helper gp of the generator."""
+def gp(a: object, x: object) -> object:
+    """Return the result of gp."""
     return mp.gammainc(a, 0, x, regularized=True)
 
 
 @safe
-def gq(a: Any, x: Any) -> Any:
-    """Helper gq of the generator."""
+def gq(a: object, x: object) -> object:
+    """Return the result of gq."""
     return mp.gammainc(a, x, mp.inf, regularized=True)
 
 
 @safe
-def ib(a: Any, b: Any, x: Any) -> Any:
-    """Helper ib of the generator."""
+def ib(a: object, b: object, x: object) -> object:
+    """Return the result of ib."""
     return mp.betainc(a, b, 0, x, regularized=True)
 
 
-def t_sf(df: Any, t: Any) -> Any:
+def t_sf(df: object, t: object) -> object:
     """P(T > t) from the beta integral, t >= 0 side; symmetric below."""
     h = ib(df / 2, mp.mpf(1) / 2, df / (df + t * t))
     if h is None:
@@ -63,7 +62,7 @@ def t_sf(df: Any, t: Any) -> Any:
     return h / 2 if t >= 0 else 1 - h / 2
 
 
-def f_tail(d1: Any, d2: Any, x: Any, upper: bool = False) -> Any:
+def f_tail(d1: object, d2: object, x: object, *, upper: bool = False) -> object:
     """F distribution cdf, or the upper tail when upper is set."""
     if upper:
         return ib(d2 / 2, d1 / 2, d2 / (d1 * x + d2))
@@ -74,25 +73,25 @@ M = mp.mpf
 TOL = M("1e-15")
 
 
-def same(a: Any, b: Any) -> Any:
-    """Helper same of the generator."""
+def same(a: object, b: object) -> object:
+    """Return the result of same."""
     assert abs(a - b) <= TOL * max(abs(a), abs(b), M("1e-200")), (a, b)
 
 
-def chi_density(k: Any) -> Any:
-    """Helper chi_density of the generator."""
+def chi_density(k: object) -> object:
+    """Return the result of chi_density."""
     return lambda u: (
         u ** (M(k) / 2 - 1) * mp.exp(-u / 2) / (2 ** (M(k) / 2) * mp.gamma(M(k) / 2))
     )
 
 
-def gamma_density(sh: Any, sc: Any) -> Any:
-    """Helper gamma_density of the generator."""
+def gamma_density(sh: object, sc: object) -> object:
+    """Return the result of gamma_density."""
     return lambda u: u ** (sh - 1) * mp.exp(-u / sc) / (mp.gamma(sh) * M(sc) ** sh)
 
 
-def t_density(df: Any) -> Any:
-    """Helper t_density of the generator."""
+def t_density(df: object) -> object:
+    """Return the result of t_density."""
     return lambda u: (
         mp.gamma((df + 1) / M(2))
         / (mp.sqrt(df * mp.pi) * mp.gamma(df / M(2)))
@@ -100,22 +99,22 @@ def t_density(df: Any) -> Any:
     )
 
 
-def f_density(d1: Any, d2: Any) -> Any:
-    """Helper f_density of the generator."""
+def f_density(d1: object, d2: object) -> object:
+    """Return the result of f_density."""
     return lambda u: (
         mp.sqrt((d1 * u) ** d1 * d2**d2 / (d1 * u + d2) ** (d1 + d2))
         / (u * mp.beta(M(d1) / 2, M(d2) / 2))
     )
 
 
-def quad0(f: Any, a: Any, x: Any) -> Any:
+def quad0(f: object, a: object, x: object) -> object:
     """Integral of f over [0, x] for a density with a u^(a-1) endpoint: substitute u = v^(1/a)."""
     a = M(a)
     x = M(x)
     return mp.quad(lambda v: f(v ** (1 / a)) * v ** (1 / a - 1) / a, [0, x**a])
 
 
-def confirm() -> Any:
+def confirm() -> object:
     """Identities against the density (quadrature) or a direct sum, 1e-15."""
     m = M
     for k, x in ((3, m("2.5")), (m("0.7"), m("1.3")), (10, 14)):
@@ -144,11 +143,11 @@ def confirm() -> Any:
         same(direct, ib(m(r), m(k + 1), p))
 
 
-def solve(sf_like: Any, target: Any, u0: Any = 0.0) -> Any:
+def solve(sf_like: object, target: object, u0: object = 0.0) -> object:
     """Root of log f(e^u) - log target in u: bracket outward from u0, then an Illinois solve."""
 
-    def g(u: Any) -> Any:
-        """Helper g of the generator."""
+    def g(u: object) -> object:
+        """Return the result of g."""
         v = sf_like(mp.exp(u))
         if v is None:
             raise ZeroDivisionError
@@ -177,13 +176,13 @@ def solve(sf_like: Any, target: Any, u0: Any = 0.0) -> Any:
     return mp.exp(u)
 
 
-def fmt(v: Any) -> Any:
-    """Helper fmt of the generator."""
+def fmt(v: object) -> object:
+    """Return the result of fmt."""
     return "-" if v is None else mp.nstr(v, 30)
 
 
-def good(v: Any) -> Any:
-    """Helper good of the generator."""
+def good(v: object) -> object:
+    """Return the result of good."""
     return v is not None and not mp.isnan(v) and LO <= abs(v) <= HI
 
 
@@ -191,8 +190,12 @@ ROWS = []
 PS = [1e-300, 1e-100, 1e-10, 1e-3, 0.1, 0.5, 0.9, 0.975, 1 - 1e-10]
 
 
-def add(fn: Any, a: Any, b: Any, c: Any, ref: Any, scipy_value: Any, tol: Any) -> Any:
+def add(
+    fn: object,
+    *row: object,
+) -> object:
     """Round the inputs to double first, so oracle and crate see the same numbers."""
+    a, b, c, ref, scipy_value, tol = row
     if ref is None or not (ref == 0 or good(ref)):
         return
     if (
@@ -213,8 +216,8 @@ def add(fn: Any, a: Any, b: Any, c: Any, ref: Any, scipy_value: Any, tol: Any) -
     ROWS.append((fn, a, b, c, fmt(ref), route_x, tol))
 
 
-def sec_chi2() -> Any:
-    """Helper sec_chi2 of the generator."""
+def sec_chi2() -> object:
+    """Return the result of sec_chi2."""
     m = M
     for k in (0.1, 1.0, 2.0, 3.5, 10.0, 100.0, 1e3):
         a = m(k) / 2
@@ -237,8 +240,8 @@ def sec_chi2() -> Any:
             add("chi_square_quantile_upper", p, k, "-", r, sp.chdtri(k, p), "1e-12")
 
 
-def sec_gamma() -> Any:
-    """Helper sec_gamma of the generator."""
+def sec_gamma() -> object:
+    """Return the result of sec_gamma."""
     m = M
     for shape, scale in itertools.product(
         (0.1, 0.5, 1.0, 2.0, 9.5, 100.0), (0.01, 1.0, 3.0, 250.0)
@@ -272,8 +275,8 @@ def sec_gamma() -> Any:
             add("gamma_dist_quantile", p, shape, scale, r, None, "1e-12")
 
 
-def sec_poisson() -> Any:
-    """Helper sec_poisson of the generator."""
+def sec_poisson() -> object:
+    """Return the result of sec_poisson."""
     m = M
     for k in (0, 1, 2, 3, 7, 10, 30, 100, 1000):
         for mult in (0.001, 0.1, 0.5, 1.0, 1.5, 3.0, 10.0, 50.0):
@@ -298,12 +301,12 @@ def sec_poisson() -> Any:
             )
 
 
-def t_quantile_ref(df: Any, p: Any) -> Any:
-    """Helper t_quantile_ref of the generator."""
+def t_quantile_ref(df: object, p: object) -> object:
+    """Return the result of t_quantile_ref."""
     m = M
 
-    def sf(u: Any) -> Any:
-        """Helper sf of the generator."""
+    def sf(u: object) -> object:
+        """Return the result of sf."""
         return t_sf(m(df), u)
 
     if p == 0.5:
@@ -314,8 +317,8 @@ def t_quantile_ref(df: Any, p: Any) -> Any:
     return None if r is None else -r
 
 
-def sec_t() -> Any:
-    """Helper sec_t of the generator."""
+def sec_t() -> object:
+    """Return the result of sec_t."""
     m = M
     dfs = (0.1, 0.5, 1.0, 2.0, 3.0, 10.0, 100.0, 1e3)
     for df in dfs:
@@ -340,8 +343,8 @@ def sec_t() -> Any:
             )
 
 
-def sec_f() -> Any:
-    """Helper sec_f of the generator."""
+def sec_f() -> object:
+    """Return the result of sec_f."""
     m = M
     for d1, d2 in itertools.product(
         (0.5, 1.0, 2.0, 9.0, 50.0), (0.5, 2.0, 12.0, 90.0, 1e3)
@@ -358,7 +361,7 @@ def sec_f() -> Any:
                 sp.fdtri(d1, d2, p) if mid else None,
                 "1e-12",
             )
-            r = solve(lambda u, d1=d1, d2=d2: f_tail(m(d1), m(d2), u, True), m(p))
+            r = solve(lambda u, d1=d1, d2=d2: f_tail(m(d1), m(d2), u, upper=True), m(p))
             add(
                 "f_quantile_upper",
                 p,
@@ -370,8 +373,8 @@ def sec_f() -> Any:
             )
 
 
-def sec_discrete() -> Any:
-    """Helper sec_discrete of the generator."""
+def sec_discrete() -> object:
+    """Return the result of sec_discrete."""
     m = M
     for n in (1, 10, 100, 1000):
         for frac in (0.0, 0.1, 0.5, 0.9, 0.999):
@@ -443,7 +446,7 @@ ERRORS = [
 ]
 
 
-def run_section(index: Any) -> Any:
+def run_section(index: object) -> object:
     """One section in a worker process: the sections are independent and slow."""
     sections = (sec_chi2, sec_gamma, sec_poisson, sec_t, sec_f, sec_discrete)
     ROWS.clear()
@@ -451,8 +454,8 @@ def run_section(index: Any) -> Any:
     return ROWS.copy()
 
 
-def main() -> Any:
-    """Helper main of the generator."""
+def main() -> object:
+    """Return the result of main."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     options = parser.parse_args()
@@ -473,7 +476,8 @@ def main() -> Any:
     ]
     header = (
         f"# generator: tools/oracle/gen_distributions.py version 1, date {options.date}\n"
-        f"# Python {platform.python_version()}, mpmath {mp.__version__}, scipy {scipy.__version__}; 50 digits\n"
+        f"# Python {platform.python_version()}, mpmath {mp.__version__}, "
+        f"scipy {scipy.__version__}; 50 digits\n"
         "# O: mpmath regularized incomplete gamma/beta, quantiles by bracketed root solve; "
         "X: scipy.special float64 ('-' where scipy has no usable value)\n"
         "# identities confirmed against quadrature of the density or a direct sum before writing\n"
