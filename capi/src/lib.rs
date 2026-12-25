@@ -253,6 +253,55 @@ macro_rules! f3 {
     };
 }
 
+macro_rules! f_ok1 {
+    ($doc:literal, $name:ident, $f32:ident, $core:path, $a:ident) => {
+        f_ok!(@emit $doc, $name, $f32, $core, $a);
+    };
+}
+
+macro_rules! f_ok2 {
+    ($doc:literal, $name:ident, $f32:ident, $core:path, $a:ident, $b:ident) => {
+        f_ok!(@emit $doc, $name, $f32, $core, $a, $b);
+    };
+}
+
+macro_rules! f_ok3 {
+    ($doc:literal, $name:ident, $f32:ident, $core:path, $a:ident, $b:ident, $c:ident) => {
+        f_ok!(@emit $doc, $name, $f32, $core, $a, $b, $c);
+    };
+}
+
+macro_rules! f_ok {
+    (@emit $doc:literal, $name:ident, $f32:ident, $core:path, $($arg:ident),+) => {
+        #[doc = $doc]
+        ///
+        /// # Safety
+        /// `out` must be null or aligned and writable for one value.
+        /// `detail` is null, or aligned and valid for a write of one struct,
+        /// and it does not overlap `out`. Overlap is not checked.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name($($arg: f64,)+ out: *mut f64, detail: *mut RmSpecialErrorDetail) -> i32 {
+            // SAFETY: the caller guarantees the output pointer contract.
+            let result = unsafe { call(out, &[$(stringify!($arg)),+], || Ok($core($($arg),+))) };
+            // SAFETY: the caller guarantees the detail pointer contract.
+            unsafe { finish(result, detail) }
+        }
+        #[doc = $doc]
+        ///
+        /// # Safety
+        /// `out` must be null or aligned and writable for one value.
+        /// `detail` is null, or aligned and valid for a write of one struct,
+        /// and it does not overlap `out`. Overlap is not checked.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $f32($($arg: f32,)+ out: *mut f32, detail: *mut RmSpecialErrorDetail) -> i32 {
+            // SAFETY: the caller guarantees the output pointer contract.
+            let result = unsafe { call(out, &[$(stringify!($arg)),+], || Ok($core($($arg),+))) };
+            // SAFETY: the caller guarantees the detail pointer contract.
+            unsafe { finish(result, detail) }
+        }
+    };
+}
+
 /// Returns the low byte containing the error kind.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_special_error_kind(code: i32) -> i32 {
@@ -330,6 +379,90 @@ f2!("The inverse in `x` of `Q(a, x)`: `Q(a, gamma_q_inv(a, q)) = q`.", rm_specia
 f3!("The regularized incomplete beta function `I_x(a, b) = integral_0^x t^(a-1) (1-t)^(b-1) dt / B(a, b)`.", rm_special_beta_inc, rm_special_beta_inc_f32, ricemath_special::beta_inc, a, b, x);
 #[rustfmt::skip]
 f3!("The quantile `x` in `[0, 1]` satisfying `I_x(a, b) = p`.", rm_special_beta_inc_inv, rm_special_beta_inc_inv_f32, ricemath_special::beta_inc_inv, a, b, p);
+
+f_ok1!("The softplus `ln(1 + e^x)` without overflow.", rm_special_log1pexp, rm_special_log1pexp_f32, ricemath_special::stable::log1pexp, x);
+f1!("The value `ln(1 - e^x)` for `x <= 0`.", rm_special_log1mexp, rm_special_log1mexp_f32, ricemath_special::stable::log1mexp, x);
+f_ok2!("The value `ln(e^a + e^b)` without overflow.", rm_special_logaddexp, rm_special_logaddexp_f32, ricemath_special::stable::logaddexp, a, b);
+f2!("The value `ln(e^a - e^b)` for `a >= b`.", rm_special_logsubexp, rm_special_logsubexp_f32, ricemath_special::stable::logsubexp, a, b);
+f1!("The logit `ln(p / (1 - p))` for `p` in `[0, 1]`.", rm_special_logit, rm_special_logit_f32, ricemath_special::stable::logit, p);
+f_ok1!("The logistic function `1 / (1 + e^-x)`.", rm_special_expit, rm_special_expit_f32, ricemath_special::stable::expit, x);
+f_ok1!("The value `ln(expit(x))` without underflow.", rm_special_log_expit, rm_special_log_expit_f32, ricemath_special::stable::log_expit, x);
+f_ok2!("The value `x ln y`, zero when `x` is zero.", rm_special_xlogy, rm_special_xlogy_f32, ricemath_special::stable::xlogy, x, y);
+f_ok2!("The value `x ln(1 + y)`, zero when `x` is zero.", rm_special_xlog1py, rm_special_xlog1py_f32, ricemath_special::stable::xlog1py, x, y);
+f_ok1!("The entropy term `-x ln x`.", rm_special_entr, rm_special_entr_f32, ricemath_special::stable::entr, x);
+f_ok2!("The relative entropy term `x ln(x / y)`.", rm_special_rel_entr, rm_special_rel_entr_f32, ricemath_special::stable::rel_entr, x, y);
+f_ok1!("The value `sin(x) / x`.", rm_special_sinc, rm_special_sinc_f32, ricemath_special::stable::sinc, x);
+f_ok1!("The normalized value `sin(pi x) / (pi x)`.", rm_special_sinc_pi, rm_special_sinc_pi_f32, ricemath_special::stable::sinc_pi, x);
+f_ok1!("The value `cos(x) - 1` without cancellation.", rm_special_cosm1, rm_special_cosm1_f32, ricemath_special::stable::cosm1, x);
+f_ok1!("The value `(e^x - 1) / x`.", rm_special_exprel, rm_special_exprel_f32, ricemath_special::stable::exprel, x);
+f2!("The value `x^y - 1` without cancellation.", rm_special_powm1, rm_special_powm1_f32, ricemath_special::stable::powm1, x, y);
+f1!("The value `sqrt(1 + x) - 1` for `x >= -1`.", rm_special_sqrt1pm1, rm_special_sqrt1pm1_f32, ricemath_special::stable::sqrt1pm1, x);
+f1!("The value `ln(1 + x) - x` for `x > -1`.", rm_special_log1pmx, rm_special_log1pmx_f32, ricemath_special::stable::log1pmx, x);
+f_ok3!("The value `sqrt(x^2 + y^2 + z^2)` without overflow.", rm_special_hypot3, rm_special_hypot3_f32, ricemath_special::stable::hypot3, x, y, z);
+
+macro_rules! slice_export {
+    ($t:ty, $lse:ident, $lsew:ident) => {
+        /// The value `ln(sum(e^x[i]))` of `len` values at `x`.
+        ///
+        /// # Safety
+        /// `x` must be null only when `len` is zero, else valid for `len` reads. `out` and `detail` follow the other exports.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $lse(x: *const $t, len: u64, out: *mut $t, detail: *mut RmSpecialErrorDetail) -> i32 {
+            let result = match slice_of(x, len) {
+                // SAFETY: the caller guarantees the output pointer contract.
+                Ok(xs) => unsafe { call(out, &["x", "len"], || Ok(ricemath_special::stable::logsumexp(xs))) },
+                Err(fault) => Err(fault),
+            };
+            // SAFETY: the caller guarantees the detail pointer contract.
+            unsafe { finish(result, detail) }
+        }
+        /// The value `ln|sum(w[i] e^x[i])|` in `out`, and the sign of the sum in `sign`.
+        ///
+        /// # Safety
+        /// `x` and `w` must be valid for `len` reads (null only when `len` is zero).
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $lsew(x: *const $t, w: *const $t, len: u64, out: *mut $t, sign: *mut $t, detail: *mut RmSpecialErrorDetail) -> i32 {
+            let result = match (slice_of(x, len), slice_of(w, len)) {
+                (Ok(xs), Ok(ws)) => {
+                    let mut pair = None;
+                    // SAFETY: the caller guarantees the output pointer contract.
+                    let r = unsafe { call(out, &["x", "w", "len"], || {
+                        let v = ricemath_special::stable::logsumexp_weighted(xs, ws)?;
+                        pair = Some(v.1);
+                        Ok(v.0)
+                    }) };
+                    if r.is_ok() && !sign.is_null() {
+                        if let Some(sg) = pair {
+                            // SAFETY: sign is nonnull and the caller guarantees it is writable.
+                            unsafe { *sign = sg; }
+                        }
+                    }
+                    r
+                }
+                (Err(fault), _) | (_, Err(fault)) => Err(fault),
+            };
+            // SAFETY: the caller guarantees the detail pointer contract.
+            unsafe { finish(result, detail) }
+        }
+    };
+}
+
+// SAFETY contract: p is null only when len is zero, else valid for len reads.
+fn slice_of<'a, T>(p: *const T, len: u64) -> Result<&'a [T], Fault> {
+    if len == 0 {
+        return Ok(&[]);
+    }
+    match usize::try_from(len) {
+        Ok(n) if !p.is_null() => {
+            // SAFETY: the caller guarantees p is valid for len reads.
+            Ok(unsafe { core::slice::from_raw_parts(p, n) })
+        }
+        _ => Err(Fault { code: RM_SPECIAL_NULL_POINTER + 256, field: "x", reason: "the pointer is null" }),
+    }
+}
+
+slice_export!(f64, rm_special_logsumexp, rm_special_logsumexp_weighted);
+slice_export!(f32, rm_special_logsumexp_f32, rm_special_logsumexp_weighted_f32);
 
 #[cfg(test)]
 mod tests {
