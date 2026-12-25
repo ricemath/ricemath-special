@@ -255,6 +255,8 @@ Both examples are run by `go test` (`ExampleBesselJN`, `ExampleAiry`).
 
 ## Uncertainty
 
+A guide for all languages: [numbers with an uncertainty](https://github.com/ricemath/ricemath-special/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 Plain calls do not change. `special.Erf`, `special.Beta` and every other plain function keep their
 signature, error text and result bits. The uncertain forms are separate functions with a `U` or
 `Propagate` suffix. They use only the standard library and need no cgo.
