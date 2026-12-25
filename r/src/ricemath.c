@@ -13,9 +13,9 @@ typedef void (*any_fn)(void);
 typedef rm_special_error_detail detail_t;
 
 /* The argument list of a function: D1 to D3 are reals, U2 starts with a uint32_t, I2 with an
-   int32_t. C2 takes two reals and gives two values (real and imaginary part), V4 gives four values, FILL (x, len) and ZEROS (len) give len values, WEIGHTED takes x and w
+   int32_t. V4 gives four values, FILL (x, len) and ZEROS (len) give len values, WEIGHTED takes x and w
    (joined in one vector, 2 * len values) and gives a value and a sign. */
-enum shape { D1, D2, D3, U2, I2, V4, FILL, ZEROS, C2, VEC, WEIGHTED };
+enum shape { D1, D2, D3, U2, I2, V4, FILL, ZEROS, VEC, WEIGHTED };
 
 struct entry { const char *name; enum shape shape; any_fn f64; any_fn f32; };
 
@@ -42,6 +42,22 @@ static const struct entry TABLE[] = {
     E(gamma_q_inv, D2),
     E(beta_inc, D3),
     E(beta_inc_inv, D3),
+    E(chi2_cdf, D2),
+    E(chi2_sf, D2),
+    E(chi_square_quantile, D2),
+    E(chi_square_quantile_upper, D2),
+    E(poisson_cdf, D2),
+    E(poisson_sf, D2),
+    E(student_t_sf, D2),
+    E(student_t_ppf, D2),
+    E(student_t_two_sided_quantile, D2),
+    E(gamma_dist_cdf, D3),
+    E(gamma_dist_sf, D3),
+    E(gamma_dist_quantile, D3),
+    E(f_quantile, D3),
+    E(f_quantile_upper, D3),
+    E(binomial_sf, D3),
+    E(neg_binomial_cdf, D3),
     E(log1pexp, D1),
     E(log1mexp, D1),
     E(logaddexp, D2),
@@ -140,10 +156,10 @@ static const struct entry TABLE[] = {
     E(lambert_wm1_branch, D1),
     E(lambert_w0_prime_branch, D1),
     E(lambert_wm1_prime_branch, D1),
-    E(faddeeva_w, C2),
-    E(erf_complex, C2),
-    E(erfc_complex, C2),
-    E(erfi_complex, C2),
+    E(faddeeva_w, D2),
+    E(erf_complex, D2),
+    E(erfc_complex, D2),
+    E(erfi_complex, D2),
     E(voigt_profile, D3),
     E(voigt_profile_dx, D3),
     E(voigt_profile_dsigma, D3),
@@ -178,7 +194,6 @@ static int32_t invoke_f64(const struct entry *e, const double *a, double *vals, 
         code = ((int32_t (*)(double, double *, detail_t *))e->f64)((double)a[0], out, d);
         break;
     case D2:
-    case C2:
         code = ((int32_t (*)(double, double, double *, detail_t *))e->f64)((double)a[0], (double)a[1], out, d);
         break;
     case D3:
@@ -238,7 +253,6 @@ static int32_t invoke_f32(const struct entry *e, const double *a, double *vals, 
         code = ((int32_t (*)(float, float *, detail_t *))e->f32)((float)a[0], out, d);
         break;
     case D2:
-    case C2:
         code = ((int32_t (*)(float, float, float *, detail_t *))e->f32)((float)a[0], (float)a[1], out, d);
         break;
     case D3:
@@ -469,8 +483,8 @@ static SEXP rmr_call(SEXP name, SEXP single, SEXP args)
     if (TYPEOF(args) != REALSXP || (e->shape != VEC && e->shape != WEIGHTED && Rf_length(args) != need)) {
         Rf_error("wrong arguments");
     }
-    int vector = e->shape == C2 || e->shape == V4 || e->shape == FILL || e->shape == ZEROS || e->shape == WEIGHTED;
-    double count = e->shape == C2 ? 2 : e->shape == V4 ? 4 : e->shape == WEIGHTED ? 2 : e->shape == FILL ? REAL(args)[1]
+    int vector = e->shape == V4 || e->shape == FILL || e->shape == ZEROS || e->shape == WEIGHTED;
+    double count = e->shape == V4 ? 4 : e->shape == WEIGHTED ? 2 : e->shape == FILL ? REAL(args)[1]
                  : e->shape == ZEROS ? REAL(args)[0] : 1;
     if (!(count >= 0 && count <= 10000000 && count == floor(count))) {
         Rf_error("wrong length");
