@@ -25,12 +25,8 @@ fn blank() -> Detail {
 }
 
 /// Rounds a table input to `f32`, as the single-precision table was made.
-#[expect(
-    clippy::cast_possible_truncation,
-    reason = "the f32 table rounds its inputs"
-)]
 fn narrow(v: f64) -> f32 {
-    v as f32
+    <f32 as ricemath_special::Float>::from_f64(v)
 }
 
 fn run_lambert(name: &str, a: [f64; 3], single: bool) -> Option<(i32, [f64; 2])> {
