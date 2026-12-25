@@ -69,10 +69,7 @@ procedure Bessel_Tests with SPARK_Mode => Off is
                   Res : constant B.R.Result :=
                     Call (Name, Real (Num (To_String (Row (CX)))));
                   Err : constant String := To_String (Row (CE));
-                  O   : constant Long_Float := Num (To_String (Row (CO)));
-                  Bnd : constant Long_Float :=
-                    Num (To_String (Row (CK))) * Unit
-                    * Num (To_String (Row (CS)));
+                  Os  : constant String := To_String (Row (CO));
                begin
                   Rows := Rows + 1;
                   if Err /= "-" then
@@ -83,7 +80,10 @@ procedure Bessel_Tests with SPARK_Mode => Off is
                   elsif not Res.Ok then
                      Bad := Bad + 1;
                      Append (First, Name & ": unexpected error; ");
-                  elsif not (abs (Long_Float (Res.Value) - O) <= Bnd) then
+                  elsif not (abs (Long_Float (Res.Value) - Num (Os))
+                             <= Num (To_String (Row (CK))) * Unit
+                                * Num (To_String (Row (CS))))
+                  then
                      Bad := Bad + 1;
                      Append (First, Name & ": route O differs; ");
                   end if;
