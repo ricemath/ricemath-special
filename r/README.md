@@ -485,3 +485,11 @@ Ask a question or report a problem on the [issues page](https://github.com/ricem
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-special/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-special/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Weighted log-sum
+
+### logsumexp_weighted
+
+`rm_logsumexp_weighted(x, w)` gives the natural logarithm of the absolute value of the sum of `w * exp(x)`, and the sign of that sum. `x` and `w` are numeric vectors of one length. The result is a named vector `c(value = , sign = )`. The function is stable for large `x`. Use `rm_logsumexp_weighted_f32` for single precision.
+
+An input that is NaN, or two vectors of different lengths, raises a condition of class `ricemath_invalid_input`. A sum of zero gives the value minus infinity and the sign 0.
