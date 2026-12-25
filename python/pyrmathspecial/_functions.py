@@ -3,6 +3,7 @@
 
 import ctypes
 from collections.abc import Callable
+from typing import Any
 from inspect import Parameter, Signature
 
 from . import _uncertain
@@ -87,10 +88,11 @@ INTEGER_FIRST = frozenset(["expint_en", "polygamma"])
 _MAX_U32 = 2**32 - 1
 
 
-def _make(name: str, arguments: tuple[str, ...], suffix: str) -> Callable[..., float]:
+def _make(name: str, arguments: tuple[str, ...], suffix: str) -> Callable[..., Any]:
     scalar = ctypes.c_float if suffix else ctypes.c_double
     native = getattr(LIB, f"rm_special_{name}{suffix}")
     integer = name in INTEGER_FIRST
+    pair = name in _PAIRS
     signature = Signature(
         [
             Parameter(
@@ -100,10 +102,10 @@ def _make(name: str, arguments: tuple[str, ...], suffix: str) -> Callable[..., f
             )
             for item in arguments
         ],
-        return_annotation=float,
+        return_annotation=tuple[float, float] if pair else float,
     )
 
-    def function(*args: float, **kwargs: float) -> float:
+    def function(*args: float, **kwargs: float) -> Any:
         bound = signature.bind(*args, **kwargs)
         if integer:
             order = bound.arguments["n"]
@@ -111,6 +113,16 @@ def _make(name: str, arguments: tuple[str, ...], suffix: str) -> Callable[..., f
                 message = f"{name}: n must be in 0..={_MAX_U32}"
                 raise OverflowError(message)
         output, detail = scalar(), ErrorDetail()
+        if pair:
+            second = scalar()
+            code = native(
+                *bound.arguments.values(),
+                ctypes.byref(output),
+                ctypes.byref(second),
+                ctypes.byref(detail),
+            )
+            check(code, detail)
+            return output.value, second.value
         try:
             code = native(*bound.arguments.values(), ctypes.byref(output), ctypes.byref(detail))
         except ctypes.ArgumentError:

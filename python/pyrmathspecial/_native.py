@@ -50,6 +50,16 @@ _COUNTS = (
             "zetac",
         ),
     ),
+    (
+        1,
+        (
+            *("fresnel_c", "fresnel_s", "fresnel_f", "fresnel_g"),
+            *("sin_integral", "sin_integral_si", "cos_integral", "cos_integral_cin"),
+            *("sinh_integral", "cosh_integral", "trig_integral_f", "trig_integral_g"),
+            *("expint_ein", "expint_ei", "expint_ei_scaled"),
+            *("log_integral", "log_integral_offset"),
+        ),
+    ),
     (2, ("binomial", "ln_binomial", "ln_pochhammer", "hurwitz_zeta", "student_t_cdf")),
 )
 # Functions with a leading unsigned 32-bit integer argument and one real argument.
@@ -90,6 +100,16 @@ def load() -> ctypes.CDLL:
         for suffix, scalar in (("", ctypes.c_double), ("_f32", ctypes.c_float)):
             function = getattr(library, f"rm_special_{name}{suffix}")
             function.argtypes = [scalar] * count + [
+                ctypes.POINTER(scalar),
+                ctypes.POINTER(ErrorDetail),
+            ]
+            function.restype = ctypes.c_int32
+    for name in ("fresnel", "sin_cos_integral"):
+        for suffix, scalar in (("", ctypes.c_double), ("_f32", ctypes.c_float)):
+            function = getattr(library, f"rm_special_{name}{suffix}")
+            function.argtypes = [
+                scalar,
+                ctypes.POINTER(scalar),
                 ctypes.POINTER(scalar),
                 ctypes.POINTER(ErrorDetail),
             ]
