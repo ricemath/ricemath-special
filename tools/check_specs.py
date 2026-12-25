@@ -32,6 +32,7 @@ MODULES = [
     "lambert_w",
     "faddeeva",
     "hyp1f1",
+    "hyp2f1",
 ]
 KEYS = [
     "name",

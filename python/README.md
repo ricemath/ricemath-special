@@ -737,6 +737,681 @@ Each section ends with a method line that names the formula. The words used ther
 
 - **Method:** A bracketed Newton solver that works with the smaller of the two tails.
 
+### `beta_inc_c`
+
+- **In plain words:** Gives the upper tail `1 - beta_inc(a, b, x)` without loss of digits near 1. Use it when the chance is very close to 1.
+
+- **Call:** `def beta_inc_c(a: float, b: float, x: float) -> float`. The f32 form is `beta_inc_c_f32` with the same arguments. A measured argument (an object with `nominal` and `std_dev`) gives a result with `nominal` and `std_dev`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `a` | `float` | none | Shape. | Finite and greater than 0. |
+  | `b` | `float` | none | Shape. | Finite and greater than 0. |
+  | `x` | `float` | none | Upper limit. | Finite and from 0 to 1. |
+
+- **Result:** `float`, no unit. A value from 0 to 1 (the complement of the regularized incomplete beta function).
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): `a`, `b`, `x` is not valid. Pass a finite value inside the limits of the inputs table.
+  - `NoValueError` (also `ArithmeticError`): The result is not finite. Change the input: the result has no finite value there.
+  - `NoConvergenceError` (also `ArithmeticError`): The method did not converge. Try a less extreme value.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.beta_inc_c(2.0, 3.0, 0.4))
+  ```
+
+  ```text
+  0.47519999999999996
+  ```
+
+- **Method:** The same continued fraction as `beta_inc`, taken from the other side.
+
+### `binomial`
+
+- **In plain words:** Gives the binomial coefficient: the number of ways to choose `k` items from `n`.
+
+- **Call:** `def binomial(n: float, k: float) -> float`. The f32 form is `binomial_f32` with the same arguments. A measured argument (an object with `nominal` and `std_dev`) gives a result with `nominal` and `std_dev`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `n` | `float` | none | Number of items. | Finite. |
+  | `k` | `float` | none | Number chosen. | Finite. |
+
+- **Result:** `float`, no unit. A `float` (the binomial coefficient). It is 1 for `k = 0`.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): `n`, `k` is not valid. Pass a finite value inside the limits of the inputs table.
+  - `NoValueError` (also `ArithmeticError`): The result is not finite. Change the input: the result has no finite value there.
+  - `NoConvergenceError` (also `ArithmeticError`): The method did not converge. Try a less extreme value.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.binomial(10.0, 3.0))
+  ```
+
+  ```text
+  120.0
+  ```
+
+- **Method:** A ratio of gamma functions, rounded for whole `k`.
+
+### `binomial_cdf`
+
+- **In plain words:** Gives the chance of at most `k` successes in `n` trials with success chance `p`.
+
+- **Call:** `def binomial_cdf(k: float, n: float, p: float) -> float`. The f32 form is `binomial_cdf_f32` with the same arguments. A measured argument (an object with `nominal` and `std_dev`) gives a result with `nominal` and `std_dev`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `k` | `float` | none | Number of successes. | Finite and from 0 to `n`. |
+  | `n` | `float` | none | Number of trials. | Finite and 0 or more. |
+  | `p` | `float` | none | Chance of one success. | Finite and from 0 to 1. |
+
+- **Result:** `float`, no unit. A value from 0 to 1.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): `k`, `n`, `p` is not valid. Pass a finite value inside the limits of the inputs table.
+  - `NoValueError` (also `ArithmeticError`): The result is not finite. Change the input: the result has no finite value there.
+  - `NoConvergenceError` (also `ArithmeticError`): The method did not converge. Try a less extreme value.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.binomial_cdf(3.0, 10.0, 0.4))
+  ```
+
+  ```text
+  0.3822806016000005
+  ```
+
+- **Method:** The regularized incomplete beta function.
+
+### `dilog`
+
+- **In plain words:** Gives the dilogarithm (Spence function) of `x`.
+
+- **Call:** `def dilog(x: float) -> float`. The f32 form is `dilog_f32` with the same arguments. A measured argument (an object with `nominal` and `std_dev`) gives a result with `nominal` and `std_dev`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | Argument. | Finite and at most 1. |
+
+- **Result:** `float`, no unit. A `float`, no unit. `dilog(0)` is 0 and `dilog(1)` is pi squared over 6.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): `x` is not valid. Pass a finite value inside the limits of the inputs table.
+  - `NoValueError` (also `ArithmeticError`): The result is not finite. Change the input: the result has no finite value there.
+  - `NoConvergenceError` (also `ArithmeticError`): The method did not converge. Try a less extreme value.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.dilog(0.5))
+  ```
+
+  ```text
+  0.5822405264650125
+  ```
+
+- **Method:** Series and inversion formulas by range.
+
+### `dirichlet_eta`
+
+- **In plain words:** Gives the Dirichlet eta function, the alternating zeta series.
+
+- **Call:** `def dirichlet_eta(s: float) -> float`. The f32 form is `dirichlet_eta_f32` with the same arguments. A measured argument (an object with `nominal` and `std_dev`) gives a result with `nominal` and `std_dev`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `s` | `float` | none | Argument. | Finite. |
+
+- **Result:** `float`, no unit. A `float`, no unit. `dirichlet_eta(1)` is ln 2.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): `s` is not valid. Pass a finite value inside the limits of the inputs table.
+  - `NoValueError` (also `ArithmeticError`): The result is not finite. Change the input: the result has no finite value there.
+  - `NoConvergenceError` (also `ArithmeticError`): The method did not converge. Try a less extreme value.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.dirichlet_eta(2.0))
+  ```
+
+  ```text
+  0.8224670334241132
+  ```
+
+- **Method:** Computed from the zeta function: `(1 - 2^(1-s)) * zeta(s)`.
+
+### `expint_e1`
+
+- **In plain words:** Gives the exponential integral E1 of `x`.
+
+- **Call:** `def expint_e1(x: float) -> float`. The f32 form is `expint_e1_f32` with the same arguments. A measured argument (an object with `nominal` and `std_dev`) gives a result with `nominal` and `std_dev`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | Argument. | Finite and greater than 0. |
+
+- **Result:** `float`, no unit. A `float`, no unit. It is positive.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): `x` is not valid. Pass a finite value inside the limits of the inputs table.
+  - `NoValueError` (also `ArithmeticError`): The result is not finite. Change the input: the result has no finite value there.
+  - `NoConvergenceError` (also `ArithmeticError`): The method did not converge. Try a less extreme value.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.expint_e1(1.0))
+  ```
+
+  ```text
+  0.2193839343955205
+  ```
+
+- **Method:** A series for small `x` and a continued fraction for large `x`.
+
+### `expint_en`
+
+- **In plain words:** Gives the exponential integral E_n of `x` for a whole order `n`.
+
+- **Call:** `def expint_en(n: float, x: float) -> float`. The f32 form is `expint_en_f32` with the same arguments. A measured argument (an object with `nominal` and `std_dev`) gives a result with `nominal` and `std_dev`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `n` | `float` | none | Order (a whole number). | 0 or more. |
+  | `x` | `float` | none | Argument. | Finite and 0 or more. |
+
+- **Result:** `float`, no unit. A `float`, no unit.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): `n`, `x` is not valid. Pass a finite value inside the limits of the inputs table.
+  - `NoValueError` (also `ArithmeticError`): The result is not finite. Change the input: the result has no finite value there.
+  - `NoConvergenceError` (also `ArithmeticError`): The method did not converge. Try a less extreme value.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.expint_en(2, 1.0))
+  ```
+
+  ```text
+  0.14849550677592194
+  ```
+
+- **Method:** A recurrence from E1 and a continued fraction.
+
+### `f_cdf`
+
+- **In plain words:** Gives the chance that an F-distributed value is at most `x`.
+
+- **Call:** `def f_cdf(d1: float, d2: float, x: float) -> float`. The f32 form is `f_cdf_f32` with the same arguments. A measured argument (an object with `nominal` and `std_dev`) gives a result with `nominal` and `std_dev`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `d1` | `float` | none | Degrees of freedom of the numerator. | Finite and greater than 0. |
+  | `d2` | `float` | none | Degrees of freedom of the denominator. | Finite and greater than 0. |
+  | `x` | `float` | none | Value. | Finite and 0 or more. |
+
+- **Result:** `float`, no unit. A value from 0 to 1.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): `d1`, `d2`, `x` is not valid. Pass a finite value inside the limits of the inputs table.
+  - `NoValueError` (also `ArithmeticError`): The result is not finite. Change the input: the result has no finite value there.
+  - `NoConvergenceError` (also `ArithmeticError`): The method did not converge. Try a less extreme value.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.f_cdf(3.0, 5.0, 2.0))
+  ```
+
+  ```text
+  0.7673760819999214
+  ```
+
+- **Method:** The regularized incomplete beta function.
+
+### `f_sf`
+
+- **In plain words:** Gives the chance that an F-distributed value is greater than `x` (the upper tail).
+
+- **Call:** `def f_sf(d1: float, d2: float, x: float) -> float`. The f32 form is `f_sf_f32` with the same arguments. A measured argument (an object with `nominal` and `std_dev`) gives a result with `nominal` and `std_dev`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `d1` | `float` | none | Degrees of freedom of the numerator. | Finite and greater than 0. |
+  | `d2` | `float` | none | Degrees of freedom of the denominator. | Finite and greater than 0. |
+  | `x` | `float` | none | Value. | Finite and 0 or more. |
+
+- **Result:** `float`, no unit. A value from 0 to 1.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): `d1`, `d2`, `x` is not valid. Pass a finite value inside the limits of the inputs table.
+  - `NoValueError` (also `ArithmeticError`): The result is not finite. Change the input: the result has no finite value there.
+  - `NoConvergenceError` (also `ArithmeticError`): The method did not converge. Try a less extreme value.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.f_sf(3.0, 5.0, 2.0))
+  ```
+
+  ```text
+  0.23262391800007862
+  ```
+
+- **Method:** The complement of the incomplete beta function, without loss of digits.
+
+### `hurwitz_zeta`
+
+- **In plain words:** Gives the Hurwitz zeta function: the sum of `1/(k+q)^s` for `k` from 0.
+
+- **Call:** `def hurwitz_zeta(s: float, q: float) -> float`. The f32 form is `hurwitz_zeta_f32` with the same arguments. A measured argument (an object with `nominal` and `std_dev`) gives a result with `nominal` and `std_dev`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `s` | `float` | none | Exponent. | Finite and greater than 1. |
+  | `q` | `float` | none | Shift. | Finite and greater than 0. |
+
+- **Result:** `float`, no unit. A `float`, no unit.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): `s`, `q` is not valid. Pass a finite value inside the limits of the inputs table.
+  - `NoValueError` (also `ArithmeticError`): The result is not finite. Change the input: the result has no finite value there.
+  - `NoConvergenceError` (also `ArithmeticError`): The method did not converge. Try a less extreme value.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.hurwitz_zeta(2.0, 1.0))
+  ```
+
+  ```text
+  1.6449340668482264
+  ```
+
+- **Method:** Euler-Maclaurin summation.
+
+### `ln_binomial`
+
+- **In plain words:** Gives the natural logarithm of the binomial coefficient. Use it when the coefficient is too large for a `float`.
+
+- **Call:** `def ln_binomial(n: float, k: float) -> float`. The f32 form is `ln_binomial_f32` with the same arguments. A measured argument (an object with `nominal` and `std_dev`) gives a result with `nominal` and `std_dev`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `n` | `float` | none | Number of items. | Finite. |
+  | `k` | `float` | none | Number chosen. | Finite. |
+
+- **Result:** `float`, no unit. A `float`, no unit.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): `n`, `k` is not valid. Pass a finite value inside the limits of the inputs table.
+  - `NoValueError` (also `ArithmeticError`): The result is not finite. Change the input: the result has no finite value there.
+  - `NoConvergenceError` (also `ArithmeticError`): The method did not converge. Try a less extreme value.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.ln_binomial(100.0, 40.0))
+  ```
+
+  ```text
+  64.79056241713451
+  ```
+
+- **Method:** Differences of `ln_gamma` values.
+
+### `ln_erfc`
+
+- **In plain words:** Gives the natural logarithm of `erfc(x)` without underflow for large `x`.
+
+- **Call:** `def ln_erfc(x: float) -> float`. The f32 form is `ln_erfc_f32` with the same arguments. A measured argument (an object with `nominal` and `std_dev`) gives a result with `nominal` and `std_dev`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | Argument. | Finite. |
+
+- **Result:** `float`, no unit. A `float`, no unit. It is 0 or less.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): `x` is not valid. Pass a finite value inside the limits of the inputs table.
+  - `NoValueError` (also `ArithmeticError`): The result is not finite. Change the input: the result has no finite value there.
+  - `NoConvergenceError` (also `ArithmeticError`): The method did not converge. Try a less extreme value.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.ln_erfc(10.0))
+  ```
+
+  ```text
+  -102.87988902484489
+  ```
+
+- **Method:** Uses `erfcx` for large `x`.
+
+### `ln_normal_cdf`
+
+- **In plain words:** Gives the natural logarithm of the standard normal distribution function without underflow in the far tail.
+
+- **Call:** `def ln_normal_cdf(x: float) -> float`. The f32 form is `ln_normal_cdf_f32` with the same arguments. A measured argument (an object with `nominal` and `std_dev`) gives a result with `nominal` and `std_dev`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | Argument. | Finite. |
+
+- **Result:** `float`, no unit. A `float`, no unit. It is 0 or less.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): `x` is not valid. Pass a finite value inside the limits of the inputs table.
+  - `NoValueError` (also `ArithmeticError`): The result is not finite. Change the input: the result has no finite value there.
+  - `NoConvergenceError` (also `ArithmeticError`): The method did not converge. Try a less extreme value.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.ln_normal_cdf(-10.0))
+  ```
+
+  ```text
+  -53.23128515051246
+  ```
+
+- **Method:** Uses `ln_erfc`.
+
+### `ln_normal_quantile`
+
+- **In plain words:** Gives the `x` for which the natural logarithm of the standard normal distribution function is `ln_p`.
+
+- **Call:** `def ln_normal_quantile(ln_p: float) -> float`. The f32 form is `ln_normal_quantile_f32` with the same arguments. A measured argument (an object with `nominal` and `std_dev`) gives a result with `nominal` and `std_dev`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `ln_p` | `float` | none | Logarithm of a chance. | Finite and 0 or less. |
+
+- **Result:** `float`, no unit. A `float`, no unit.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): `ln_p` is not valid. Pass a finite value inside the limits of the inputs table.
+  - `NoValueError` (also `ArithmeticError`): The result is not finite. Change the input: the result has no finite value there.
+  - `NoConvergenceError` (also `ArithmeticError`): The method did not converge. Try a less extreme value.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.ln_normal_quantile(-2.0))
+  ```
+
+  ```text
+  -1.1015196284987503
+  ```
+
+- **Method:** A start value, then Newton steps on `ln_normal_cdf`.
+
+### `ln_pochhammer`
+
+- **In plain words:** Gives the natural logarithm of the rising factorial `x (x+1) ... (x+n-1)`.
+
+- **Call:** `def ln_pochhammer(x: float, n: float) -> float`. The f32 form is `ln_pochhammer_f32` with the same arguments. A measured argument (an object with `nominal` and `std_dev`) gives a result with `nominal` and `std_dev`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | Start. | Finite. |
+  | `n` | `float` | none | Number of factors. | Finite and 0 or more. |
+
+- **Result:** `float`, no unit. A `float`, no unit.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): `x`, `n` is not valid. Pass a finite value inside the limits of the inputs table.
+  - `NoValueError` (also `ArithmeticError`): The result is not finite. Change the input: the result has no finite value there.
+  - `NoConvergenceError` (also `ArithmeticError`): The method did not converge. Try a less extreme value.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.ln_pochhammer(2.5, 4.0))
+  ```
+
+  ```text
+  5.377879189384223
+  ```
+
+- **Method:** Difference of `ln_gamma` values.
+
+### `normal_cdf`
+
+- **In plain words:** Gives the chance that a standard normal value is at most `x`.
+
+- **Call:** `def normal_cdf(x: float) -> float`. The f32 form is `normal_cdf_f32` with the same arguments. A measured argument (an object with `nominal` and `std_dev`) gives a result with `nominal` and `std_dev`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | Argument. | Finite. |
+
+- **Result:** `float`, no unit. A value from 0 to 1.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): `x` is not valid. Pass a finite value inside the limits of the inputs table.
+  - `NoValueError` (also `ArithmeticError`): The result is not finite. Change the input: the result has no finite value there.
+  - `NoConvergenceError` (also `ArithmeticError`): The method did not converge. Try a less extreme value.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.normal_cdf(1.0))
+  ```
+
+  ```text
+  0.8413447460685428
+  ```
+
+- **Method:** Computed with `erfc` for good relative accuracy in the tails.
+
+### `normal_quantile`
+
+- **In plain words:** Gives the `x` for which `normal_cdf(x) = p`.
+
+- **Call:** `def normal_quantile(p: float) -> float`. The f32 form is `normal_quantile_f32` with the same arguments. A measured argument (an object with `nominal` and `std_dev`) gives a result with `nominal` and `std_dev`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `p` | `float` | none | A chance. | Finite and from 0 to 1. Do not use percent. |
+
+- **Result:** `float`, no unit. A `float`, no unit. It is minus infinity for `p = 0` only as an error.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): `p` is not valid. Pass a finite value inside the limits of the inputs table.
+  - `NoValueError` (also `ArithmeticError`): The result is not finite. Change the input: the result has no finite value there.
+  - `NoConvergenceError` (also `ArithmeticError`): The method did not converge. Try a less extreme value.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.normal_quantile(0.975))
+  ```
+
+  ```text
+  1.9599639845400538
+  ```
+
+- **Method:** A rational start value and refinement.
+
+### `normal_quantile_upper`
+
+- **In plain words:** Gives the `x` for which the upper tail of the standard normal distribution is `q`.
+
+- **Call:** `def normal_quantile_upper(q: float) -> float`. The f32 form is `normal_quantile_upper_f32` with the same arguments. A measured argument (an object with `nominal` and `std_dev`) gives a result with `nominal` and `std_dev`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `q` | `float` | none | An upper-tail chance. | Finite and from 0 to 1. Do not use percent. |
+
+- **Result:** `float`, no unit. A `float`, no unit.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): `q` is not valid. Pass a finite value inside the limits of the inputs table.
+  - `NoValueError` (also `ArithmeticError`): The result is not finite. Change the input: the result has no finite value there.
+  - `NoConvergenceError` (also `ArithmeticError`): The method did not converge. Try a less extreme value.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.normal_quantile_upper(0.025))
+  ```
+
+  ```text
+  1.9599639845400547
+  ```
+
+- **Method:** The same solver as `normal_quantile`, on the upper tail.
+
+### `polygamma`
+
+- **In plain words:** Gives the polygamma function: the `n`-th derivative of `digamma`.
+
+- **Call:** `def polygamma(n: float, x: float) -> float`. The f32 form is `polygamma_f32` with the same arguments. A measured argument (an object with `nominal` and `std_dev`) gives a result with `nominal` and `std_dev`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `n` | `float` | none | Order (a whole number). | 0 or more. |
+  | `x` | `float` | none | Argument. | Finite and greater than 0. |
+
+- **Result:** `float`, no unit. A `float`, no unit.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): `n`, `x` is not valid. Pass a finite value inside the limits of the inputs table.
+  - `NoValueError` (also `ArithmeticError`): The result is not finite. Change the input: the result has no finite value there.
+  - `NoConvergenceError` (also `ArithmeticError`): The method did not converge. Try a less extreme value.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.polygamma(2, 1.5))
+  ```
+
+  ```text
+  -0.82879664423432
+  ```
+
+- **Method:** Recurrence to a large `x`, then an asymptotic series.
+
+### `student_t_cdf`
+
+- **In plain words:** Gives the chance that a Student t value with `df` degrees of freedom is at most `t`.
+
+- **Call:** `def student_t_cdf(df: float, t: float) -> float`. The f32 form is `student_t_cdf_f32` with the same arguments. A measured argument (an object with `nominal` and `std_dev`) gives a result with `nominal` and `std_dev`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `df` | `float` | none | Degrees of freedom. | Finite and greater than 0. |
+  | `t` | `float` | none | Value. | Finite. |
+
+- **Result:** `float`, no unit. A value from 0 to 1.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): `df`, `t` is not valid. Pass a finite value inside the limits of the inputs table.
+  - `NoValueError` (also `ArithmeticError`): The result is not finite. Change the input: the result has no finite value there.
+  - `NoConvergenceError` (also `ArithmeticError`): The method did not converge. Try a less extreme value.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.student_t_cdf(5.0, 2.0))
+  ```
+
+  ```text
+  0.9490302605850708
+  ```
+
+- **Method:** The regularized incomplete beta function.
+
+### `zeta`
+
+- **In plain words:** Gives the Riemann zeta function.
+
+- **Call:** `def zeta(s: float) -> float`. The f32 form is `zeta_f32` with the same arguments. A measured argument (an object with `nominal` and `std_dev`) gives a result with `nominal` and `std_dev`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `s` | `float` | none | Argument. | Finite and not 1. |
+
+- **Result:** `float`, no unit. A `float`, no unit.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): `s` is not valid. Pass a finite value inside the limits of the inputs table.
+  - `NoValueError` (also `ArithmeticError`): The result is not finite. Change the input: the result has no finite value there.
+  - `NoConvergenceError` (also `ArithmeticError`): The method did not converge. Try a less extreme value.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.zeta(2.0))
+  ```
+
+  ```text
+  1.6449340668482264
+  ```
+
+- **Method:** Euler-Maclaurin summation and the reflection formula.
+
+### `zetac`
+
+- **In plain words:** Gives `zeta(s) - 1` without loss of digits for large `s`.
+
+- **Call:** `def zetac(s: float) -> float`. The f32 form is `zetac_f32` with the same arguments. A measured argument (an object with `nominal` and `std_dev`) gives a result with `nominal` and `std_dev`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `s` | `float` | none | Argument. | Finite and not 1. |
+
+- **Result:** `float`, no unit. A `float`, no unit.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): `s` is not valid. Pass a finite value inside the limits of the inputs table.
+  - `NoValueError` (also `ArithmeticError`): The result is not finite. Change the input: the result has no finite value there.
+  - `NoConvergenceError` (also `ArithmeticError`): The method did not converge. Try a less extreme value.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.zetac(10.0))
+  ```
+
+  ```text
+  0.0009945751278180855
+  ```
+
+- **Method:** A direct series for large `s`, otherwise `zeta(s) - 1`.
+
 ### `struve_h0`
 
 - **In plain words:** Gives the Struve function H0 of `x`. It is odd. Use it for problems with waves and fluid flow.

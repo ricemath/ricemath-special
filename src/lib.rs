@@ -80,6 +80,7 @@ pub mod gamma;
 pub mod gamma_inv;
 pub mod gamma_ratio;
 pub mod hyp1f1;
+pub mod hyp2f1;
 pub mod incomplete_beta;
 pub mod incomplete_gamma;
 pub mod lambert_w;

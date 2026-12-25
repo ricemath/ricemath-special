@@ -237,6 +237,25 @@ macro_rules! function {
     };
 }
 
+/// Like `function!`, for a core function with a leading `u32` order `n` and one real argument.
+macro_rules! function_int {
+    ($name:ident, $name_f32:ident, $core:path, n, $arg:ident) => {
+        #[doc = concat!("Call the Rust function `", stringify!($name), "` in f64.")]
+        #[pyfunction]
+        #[pyo3(signature = (n, $arg))]
+        fn $name(py: Python<'_>, n: u32, $arg: f64) -> PyResult<f64> {
+            run(py, &["n", stringify!($arg)], move || $core(n, $arg))
+        }
+
+        #[doc = concat!("Call the Rust function `", stringify!($name), "` in f32.")]
+        #[pyfunction]
+        #[pyo3(signature = (n, $arg))]
+        fn $name_f32(py: Python<'_>, n: u32, $arg: f32) -> PyResult<f32> {
+            run(py, &["n", stringify!($arg)], move || $core(n, $arg))
+        }
+    };
+}
+
 /// The public functions, grouped by the source module of the core crate.
 mod functions {
     use super::{PyResult, Python, pyfunction, run};
@@ -325,15 +344,152 @@ mod functions {
         x
     );
 
+    // Added functions
+    function!(
+        beta_inc_c,
+        beta_inc_c_f32,
+        ricemath_special::incomplete_beta::beta_inc_c,
+        a,
+        b,
+        x
+    );
+    function!(
+        binomial,
+        binomial_f32,
+        ricemath_special::gamma_ratio::binomial,
+        n,
+        k
+    );
+    function!(
+        binomial_cdf,
+        binomial_cdf_f32,
+        ricemath_special::incomplete_beta::binomial_cdf,
+        k,
+        n,
+        p
+    );
+    function!(dilog, dilog_f32, ricemath_special::polygamma::dilog, x);
+    function!(
+        dirichlet_eta,
+        dirichlet_eta_f32,
+        ricemath_special::polygamma::dirichlet_eta,
+        s
+    );
+    function!(
+        expint_e1,
+        expint_e1_f32,
+        ricemath_special::incomplete_gamma::expint_e1,
+        x
+    );
+    function_int!(
+        expint_en,
+        expint_en_f32,
+        ricemath_special::incomplete_gamma::expint_en,
+        n,
+        x
+    );
+    function!(
+        f_cdf,
+        f_cdf_f32,
+        ricemath_special::incomplete_beta::f_cdf,
+        d1,
+        d2,
+        x
+    );
+    function!(
+        f_sf,
+        f_sf_f32,
+        ricemath_special::incomplete_beta::f_sf,
+        d1,
+        d2,
+        x
+    );
+    function!(
+        hurwitz_zeta,
+        hurwitz_zeta_f32,
+        ricemath_special::polygamma::hurwitz_zeta,
+        s,
+        q
+    );
+    function!(
+        ln_binomial,
+        ln_binomial_f32,
+        ricemath_special::gamma_ratio::ln_binomial,
+        n,
+        k
+    );
+    function!(ln_erfc, ln_erfc_f32, ricemath_special::erfcx::ln_erfc, x);
+    function!(
+        ln_normal_cdf,
+        ln_normal_cdf_f32,
+        ricemath_special::erfcx::ln_normal_cdf,
+        x
+    );
+    function!(
+        ln_normal_quantile,
+        ln_normal_quantile_f32,
+        ricemath_special::erf_inv::ln_normal_quantile,
+        ln_p
+    );
+    function!(
+        ln_pochhammer,
+        ln_pochhammer_f32,
+        ricemath_special::gamma_ratio::ln_pochhammer,
+        x,
+        n
+    );
+    function!(
+        normal_cdf,
+        normal_cdf_f32,
+        ricemath_special::erfcx::normal_cdf,
+        x
+    );
+    function!(
+        normal_quantile,
+        normal_quantile_f32,
+        ricemath_special::erf_inv::normal_quantile,
+        p
+    );
+    function!(
+        normal_quantile_upper,
+        normal_quantile_upper_f32,
+        ricemath_special::erf_inv::normal_quantile_upper,
+        q
+    );
+    function_int!(
+        polygamma,
+        polygamma_f32,
+        ricemath_special::polygamma::polygamma,
+        n,
+        x
+    );
+    function!(
+        student_t_cdf,
+        student_t_cdf_f32,
+        ricemath_special::incomplete_beta::student_t_cdf,
+        df,
+        t
+    );
+    function!(zeta, zeta_f32, ricemath_special::polygamma::zeta, s);
+    function!(zetac, zetac_f32, ricemath_special::polygamma::zetac, s);
+
     /// Adds every function to the module, in the order of the ctypes table.
     pub(super) fn add(module: &pyo3::Bound<'_, pyo3::types::PyModule>) -> PyResult<()> {
+        add_first(module)?;
+        add_second(module)
+    }
+
+    macro_rules! add {
+        ($module:ident; $($f:ident),+) => {
+            $($module.add_function(pyo3::wrap_pyfunction!($f, $module)?)?;)+
+        };
+    }
+
+    /// The first group of functions.
+    fn add_first(module: &pyo3::Bound<'_, pyo3::types::PyModule>) -> PyResult<()> {
         use pyo3::types::PyModuleMethods;
-        macro_rules! add {
-            ($($f:ident),+) => {
-                $(module.add_function(pyo3::wrap_pyfunction!($f, module)?)?;)+
-            };
-        }
         add!(
+            module;
             gamma,
             gamma_f32,
             ln_gamma,
@@ -384,6 +540,59 @@ mod functions {
             struve_l0_f32,
             struve_l1,
             struve_l1_f32
+        );
+        Ok(())
+    }
+
+    /// The second group of functions.
+    fn add_second(module: &pyo3::Bound<'_, pyo3::types::PyModule>) -> PyResult<()> {
+        use pyo3::types::PyModuleMethods;
+        add!(
+            module;
+            beta_inc_c,
+            beta_inc_c_f32,
+            binomial,
+            binomial_f32,
+            binomial_cdf,
+            binomial_cdf_f32,
+            dilog,
+            dilog_f32,
+            dirichlet_eta,
+            dirichlet_eta_f32,
+            expint_e1,
+            expint_e1_f32,
+            expint_en,
+            expint_en_f32,
+            f_cdf,
+            f_cdf_f32,
+            f_sf,
+            f_sf_f32,
+            hurwitz_zeta,
+            hurwitz_zeta_f32,
+            ln_binomial,
+            ln_binomial_f32,
+            ln_erfc,
+            ln_erfc_f32,
+            ln_normal_cdf,
+            ln_normal_cdf_f32,
+            ln_normal_quantile,
+            ln_normal_quantile_f32,
+            ln_pochhammer,
+            ln_pochhammer_f32,
+            normal_cdf,
+            normal_cdf_f32,
+            normal_quantile,
+            normal_quantile_f32,
+            normal_quantile_upper,
+            normal_quantile_upper_f32,
+            polygamma,
+            polygamma_f32,
+            student_t_cdf,
+            student_t_cdf_f32,
+            zeta,
+            zeta_f32,
+            zetac,
+            zetac_f32
         );
         Ok(())
     }
