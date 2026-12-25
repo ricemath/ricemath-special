@@ -29,7 +29,12 @@ def main() -> None:
         parts = [p.strip() for p in params.split(",")]
         # Only scalar results: "double *out" is the second last parameter. The fill and zeros
         # functions have a length after out and are not in the replay dispatch.
+<<<<<<< HEAD
         if name.endswith("_f32") or not_bound(name) or len(parts) < 2 or not parts[-2].startswith("double *out"):
+=======
+        # The pair functions (out_a, out_b) are not in it either.
+        if name.endswith("_f32") or len(parts) < 2 or parts[-2].strip() != "double *out":
+>>>>>>> origin/dev-001
             continue
         args = parts[:-2]
         if any("*" in a for a in args):
