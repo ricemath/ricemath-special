@@ -297,7 +297,7 @@ Kummer's function M(a, b, x), also written 1F1. Many special cases are values of
 
 **More detail:** For example `hyp1f1(1.0, 2.0, 1.0)` is 1.7182818284590452, and `hyp1f1(0.5, 1.5, -1.0)` is 0.74682413281242703. M(a, a, x) is e^x and M(0, b, x) is 1.
 
-**Uncertain form:** none. `hyp1f1` takes plain numbers only. Reason: the `_u` form is not yet available.
+**Uncertain form:** [hyp1f1_u](#hyp1f1_u) (Rust, `x` only). `f32` form: [hyp1f1_f32](#hyp1f1_f32).
 
 **How it fits:** See [hyp1f1_regularized](#hyp1f1_regularized) for M divided by gamma(b) and [ln_hyp1f1](#ln_hyp1f1) for the logarithm.
 
@@ -318,7 +318,7 @@ Kummer's function M(a, b, x), also written 1F1. Many special cases are values of
 
 **More detail:** For example `hyp1f1_regularized(1.0, 0.0, 1.0)` is e, 2.718281828459045: M(a, 0, x) / gamma(0) is a x M(a + 1, 2, x).
 
-**Uncertain form:** none. `hyp1f1_regularized` takes plain numbers only. Reason: the `_u` form is not yet available.
+**Uncertain form:** none. Reason: the slope needs M(a + 1, b + 1, x) / Gamma(b + 1) with a pole rule that is not built. `f32` form: [hyp1f1_regularized_f32](#hyp1f1_regularized_f32).
 
 **How it fits:** See [hyp1f1](#hyp1f1).
 
@@ -336,7 +336,7 @@ Kummer's function M(a, b, x), also written 1F1. Many special cases are values of
 
 **More detail:** For example `ln_hyp1f1(1.0, 2.0, 1.0)` is (0.5413248546129181, 1.0).
 
-**Uncertain form:** none. `ln_hyp1f1` takes plain numbers only. Reason: the `_u` form is not yet available.
+**Uncertain form:** none. Reason: the result has two outputs (value and sign) and the `_u` type has one. `f32` form: [ln_hyp1f1_f32](#ln_hyp1f1_f32).
 
 **How it fits:** Use it when M is too big or too small to store.
 
@@ -363,7 +363,115 @@ Functions about the normal curve.
 
 **How it fits:** See [hyp1f1](#hyp1f1) for the other solution M.
 
-**Uncertain form:** none. `hyperu` takes plain numbers only. Reason: the `_u` form is not yet available.
+**Uncertain form:** [hyperu_u](#hyperu_u) (Rust, `x` only). `f32` form: [hyperu_f32](#hyperu_f32).
+
+### hyp1f1_u
+
+**In plain words:** Gives M(a, b, x) and its first-order standard deviation for an uncertain `x`.
+
+**Inputs:** `a`, `b` as in [hyp1f1](#hyp1f1) (no unit, exact); `x` a measured number (value and standard deviation, no unit).
+
+**Result:** The value of [hyp1f1](#hyp1f1) and |(a/b) M(a + 1, b + 1, x)| times the standard deviation. The value has the bits of the plain call; the deviation agrees with the reference to 1e-12 relative.
+
+**It fails when:** an input of the plain call is invalid (error as [hyp1f1](#hyp1f1)), the standard deviation is negative or not finite, or M(a + 1, b + 1, x) is outside the region or not supported (error "not supported", for example a = 50). No uncertainty is made up.
+
+**Method:** The plain function in `f64` (see [hyp1f1](#hyp1f1) and [hyperu](#hyperu)); the derivative is the term-by-term derivative of DLMF 13.2.2 for M and dU/dx = -a U(a + 1, b + 1, x) for U, both confirmed at 20 points or more by `tools/oracle/gen_kummer_forms.py`.
+
+**More detail:** Example: `hyp1f1_u(1.0, 2.0, Measured::new(1.0, 0.01)?)` has value 1.7182818284590452 and std_dev 0.01 (dM/dx = 1 there).
+
+**How it fits:** See [hyp1f1](#hyp1f1) and [hyperu](#hyperu).
+
+**Uncertain form:** none (this is the form).
+
+### hyperu_u
+
+**In plain words:** Gives U(a, b, x) and its first-order standard deviation for an uncertain `x`.
+
+**Inputs:** `a`, `b` as in [hyperu](#hyperu) (no unit, exact); `x > 0` a measured number.
+
+**Result:** The value of [hyperu](#hyperu) and |a U(a + 1, b + 1, x)| times the standard deviation, to 1e-11 relative.
+
+**It fails when:** an input of the plain call is invalid, the standard deviation is negative or not finite, or U(a + 1, b + 1, x) is outside the region (a or b above 29) or "not supported" (it is for most a > 0 with x > 0.01).
+
+**Method:** The plain function in `f64` (see [hyp1f1](#hyp1f1) and [hyperu](#hyperu)); the derivative is the term-by-term derivative of DLMF 13.2.2 for M and dU/dx = -a U(a + 1, b + 1, x) for U, both confirmed at 20 points or more by `tools/oracle/gen_kummer_forms.py`.
+
+**More detail:** Example: `hyperu_u(0.0, 0.5, Measured::new(1.0, 0.1)?)` has value 1 and std_dev 0.
+
+**How it fits:** See [hyp1f1](#hyp1f1) and [hyperu](#hyperu).
+
+**Uncertain form:** none (this is the form).
+
+### hyp1f1_f32
+
+**In plain words:** Gives M(a, b, x) for `f32` input, calculated in `f64` and rounded once.
+
+**Inputs:** `f32` numbers a, b, x; ranges and units as [hyp1f1](#hyp1f1).
+
+**Result:** M as `f32`, relative error at most 1e-6 where the result is not within 1e-3 relative of a zero.
+
+**It fails when:** as [hyp1f1](#hyp1f1), and the result is above the largest `f32` (no value, reason "overflow").
+
+**Method:** The plain function in `f64` (see [hyp1f1](#hyp1f1) and [hyperu](#hyperu)); the derivative is the term-by-term derivative of DLMF 13.2.2 for M and dU/dx = -a U(a + 1, b + 1, x) for U, both confirmed at 20 points or more by `tools/oracle/gen_kummer_forms.py`.
+
+**More detail:** Example: `hyp1f1_f32(1.0, 2.0, 1.0)` is 1.7182819.
+
+**How it fits:** See [hyp1f1](#hyp1f1) and [hyperu](#hyperu).
+
+**Uncertain form:** none (this is the form).
+
+### hyp1f1_regularized_f32
+
+**In plain words:** Gives M(a, b, x) / gamma(b) for `f32` input.
+
+**Inputs:** `f32` numbers a, b, x; ranges and units as [hyp1f1_regularized](#hyp1f1_regularized).
+
+**Result:** The regularized M as `f32`, relative error at most 1e-6 away from zeros.
+
+**It fails when:** as [hyp1f1_regularized](#hyp1f1_regularized), and overflow of `f32`.
+
+**Method:** The plain function in `f64` (see [hyp1f1](#hyp1f1) and [hyperu](#hyperu)); the derivative is the term-by-term derivative of DLMF 13.2.2 for M and dU/dx = -a U(a + 1, b + 1, x) for U, both confirmed at 20 points or more by `tools/oracle/gen_kummer_forms.py`.
+
+**More detail:** Example: `hyp1f1_regularized_f32(1.0, 0.0, 1.0)` is 2.7182817.
+
+**How it fits:** See [hyp1f1](#hyp1f1) and [hyperu](#hyperu).
+
+**Uncertain form:** none (this is the form).
+
+### ln_hyp1f1_f32
+
+**In plain words:** Gives (ln|M|, sign) for `f32` input.
+
+**Inputs:** `f32` numbers a, b, x; ranges and units as [ln_hyp1f1](#ln_hyp1f1).
+
+**Result:** Absolute error at most 1e-6 times max(1, |ln|M||).
+
+**It fails when:** as [ln_hyp1f1](#ln_hyp1f1).
+
+**Method:** The plain function in `f64` (see [hyp1f1](#hyp1f1) and [hyperu](#hyperu)); the derivative is the term-by-term derivative of DLMF 13.2.2 for M and dU/dx = -a U(a + 1, b + 1, x) for U, both confirmed at 20 points or more by `tools/oracle/gen_kummer_forms.py`.
+
+**More detail:** Example: `ln_hyp1f1_f32(1.0, 2.0, 1.0)` is (0.5413249, 1.0).
+
+**How it fits:** See [hyp1f1](#hyp1f1) and [hyperu](#hyperu).
+
+**Uncertain form:** none (this is the form).
+
+### hyperu_f32
+
+**In plain words:** Gives U(a, b, x) for `f32` input.
+
+**Inputs:** `f32` numbers a, b, x; ranges and units as [hyperu](#hyperu).
+
+**Result:** U as `f32`, relative error at most 1e-6 away from zeros.
+
+**It fails when:** as [hyperu](#hyperu), and overflow of `f32`.
+
+**Method:** The plain function in `f64` (see [hyp1f1](#hyp1f1) and [hyperu](#hyperu)); the derivative is the term-by-term derivative of DLMF 13.2.2 for M and dU/dx = -a U(a + 1, b + 1, x) for U, both confirmed at 20 points or more by `tools/oracle/gen_kummer_forms.py`.
+
+**More detail:** Example: `hyperu_f32(0.5, 0.5, 1.0)` is 0.75787216.
+
+**How it fits:** See [hyp1f1](#hyp1f1) and [hyperu](#hyperu).
+
+**Uncertain form:** none (this is the form).
 
 ### erf
 

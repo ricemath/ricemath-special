@@ -1,6 +1,6 @@
 # Kummer's function M(a, b, x): part 1 (SPECIAL-KUMMER-HYPERGEOMETRIC-RS-1)
 
-Module `ricemath_special::hyp1f1`, file `src/hyp1f1.rs`, `f64` only. Part 2 added `hyperu` (below); part 3 adds the `_u` and
+Module `ricemath_special::hyp1f1`, file `src/hyp1f1.rs`, `f64` only. Part 2 added `hyperu` (below); part 3 added the `_u` and
 `_f32` forms. No draft spec for these functions was in `docs/sverif/proposed/`, so the names are those of the task text.
 
 ## Signatures
@@ -52,7 +52,7 @@ Measured sub-regions (all other points of the region reached the tolerance); the
 
 - Large `|x|` and large parameters (DLMF 13.7, 13.8) and recurrences (13.3): not read, not confirmed. Where the
   series loses more than `1e14` the call gives "not supported" and not a wrong digit.
-- `hyperu`, the `_u` and `_f32` forms: parts 2 and 3.
+- `hyperu`: part 2. The `_u` and `_f32` forms: part 3 (below).
 - Points within `1e-3` relative of a zero of `M` are not held to the relative tolerance.
 
 # Tricomi's function U(a, b, x): part 2 (SPECIAL-KUMMER-HYPERGEOMETRIC-RS-2)
@@ -106,4 +106,63 @@ The region is small for `x` from 1 up (the two terms cancel like `e^x`); the res
 
 - `U` for large `x` and for whole-number `b` with `a` not a polynomial case (13.7, the limit form of 13.2.42, or the integral 13.4 need a
   source copy in `docs/sources/` or a generator check at 20 points).
-- `hyperu_u` and `hyperu_f32`: part 3.
+- `hyperu_u` and `hyperu_f32`: built in part 3 (below).
+
+# Uncertainty and `f32` forms: part 3 (SPECIAL-KUMMER-HYPERGEOMETRIC-RS-3)
+
+No draft spec in `docs/sverif/expansion.md` or `docs/sverif/proposed/` names these functions (the drafts there are other
+functions), so the names are those of the task text and no draft moved.
+
+## All public signatures of parts 1 to 3 (module `ricemath_special::hyp1f1`)
+
+```text
+pub fn hyp1f1(a: f64, b: f64, x: f64) -> Result<f64, Error>
+pub fn hyp1f1_regularized(a: f64, b: f64, x: f64) -> Result<f64, Error>
+pub fn ln_hyp1f1(a: f64, b: f64, x: f64) -> Result<(f64, f64), Error>
+pub fn hyperu(a: f64, b: f64, x: f64) -> Result<f64, Error>
+pub fn hyp1f1_u(a: f64, b: f64, x: Measured<f64>) -> Result<Uncertain<f64>, UncertainError>
+pub fn hyperu_u(a: f64, b: f64, x: Measured<f64>) -> Result<Uncertain<f64>, UncertainError>
+pub fn hyp1f1_f32(a: f32, b: f32, x: f32) -> Result<f32, Error>
+pub fn hyp1f1_regularized_f32(a: f32, b: f32, x: f32) -> Result<f32, Error>
+pub fn ln_hyp1f1_f32(a: f32, b: f32, x: f32) -> Result<(f32, f32), Error>
+pub fn hyperu_f32(a: f32, b: f32, x: f32) -> Result<f32, Error>
+```
+
+The crate has `_u` forms that are generic in the float type; these functions are `f64` (as the module), so the `f32`
+forms are separate functions that calculate in `f64` and round once. An `f32` result above the largest `f32` is
+`NoValue` "overflow".
+
+## Derivatives (formulas marked)
+
+- dM/dx = (a/b) M(a + 1, b + 1, x): **derived** (term by term from 13.2.2, `read: via` this task text, DLMF 13.2, read on 2026-12-24).
+  Confirmed by `tools/oracle/gen_kummer_forms.py` at 112 points: worst relative difference to the mpmath numerical
+  derivative 2.6e-51.
+- dU/dx = -a U(a + 1, b + 1, x): **not read** (given by this task text as unread; `read: via` this task). Confirmed by the
+  generator at 60 points: worst relative difference 3.6e-16 (the mpmath `hyperu` precision). It agrees, so `hyperu_u` exists.
+
+The `_u` forms take `x` as a measured number only; `a` and `b` are exact. When `M(a + 1, b + 1, x)` or `U(a + 1, b + 1, x)`
+is outside the region or "not supported", the call gives `UncertainError::Unavailable` with a reason that starts with
+"not supported", and no number. A zero standard deviation gives a zero deviation with no derivative call.
+
+## Accuracy (tests/hyp1f1_forms.rs, data tests/data/hyp1f1/forms.tsv)
+
+- `hyp1f1_u`: value relative error below 1e-13, deviation relative error below 1e-12 over 224 points.
+- `hyperu_u`: value 1e-12, deviation 1e-11 relative, at the points where the derivative `U(a + 1, b + 1, x)` is supported (at least 20 of 120).
+- `f32` forms: relative error below 1e-6 (log form: absolute 1e-5 scaled), 28 to 112 points each.
+
+## Map of unsupported sub-regions of the new forms
+
+| Form | a | b | x | Result |
+|---|---|---|---|---|
+| `hyp1f1_u` | a + 1 > 50 (a > 49) or any sub-region U1 to U3 of M(a + 1, b + 1, x) | b + 1 > 100 | as part 1 | "not supported" |
+| `hyp1f1_u` | `|a| <= 49` | within the region of part 1 | `|x| <= 700` outside U1 to U3 | supported |
+| `hyperu_u` | a > 29 or a + 1 > 1 with x > 0.01 (sub-region N4 of U(a + 1, ...)) | b > 29 | x > 1 (N3) | "not supported" |
+| `hyperu_u` | `-30 <= a <= 0`, a + 1 <= 1 | b + 1 not a whole number, not within 0.05 of one | x < 1 | supported |
+| `_f32` forms | as the plain function | | | `overflow` where the result is above 3.4e38 |
+
+## Left out
+
+- `_u` forms in `a` or `b`: no derivative formula was given; the `x` form is the one the task asks for.
+- `hyp1f1_regularized_u` and `ln_hyp1f1_u`: left out. The regularized slope needs a rule at the poles of `b`; the log form has two outputs (value and sign) and the `_u` type has one.
+- `_propagate` forms: not asked.
+- Other languages (`capi/` and the language folders): later tasks.
