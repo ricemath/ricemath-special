@@ -86,9 +86,6 @@ export interface Functions {
   besselJZero(n: number, k: number): number;
   besselYZero(n: number, k: number): number;
   besselJPrimeZero(n: number, k: number): number;
-  besselJyNu(nu: number, x: number): [number, number];
-  besselIkNu(nu: number, x: number): [number, number];
-  besselJZeros(n: number, count: number): Float64Array;
 
   erfi(x: number): number;
   erfi(x: number | Measured): MeasuredResult;

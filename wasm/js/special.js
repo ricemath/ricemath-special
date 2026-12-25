@@ -54,10 +54,7 @@ export class SpecialError extends Error {
  *   'besselJNu'|'besselYNu'|'besselINu'|'besselKNu'|'besselINuScaled'|'besselKNuScaled'|
  *   'besselJZero'|'besselYZero'|'besselJPrimeZero'} Member
  * @typedef {Record<Member, (...args: number[]) => number> & {
- *   call: (name: string, args: number[]) => Float64Array,
- *   besselJyNu: (nu: number, x: number) => [number, number],
- *   besselIkNu: (nu: number, x: number) => [number, number],
- *   besselJZeros: (n: number, count: number) => Float64Array
+ *   call: (name: string, args: number[]) => Float64Array
  * }} Functions
  */
 
@@ -279,15 +276,6 @@ export async function load(source) {
         return call(name, args)[0];
       };
     }
-    result.besselJyNu = (nu, x) => {
-      const r = call("bessel_jy_nu", [nu, x]);
-      return [r[0], r[1]];
-    };
-    result.besselIkNu = (nu, x) => {
-      const r = call("bessel_ik_nu", [nu, x]);
-      return [r[0], r[1]];
-    };
-    result.besselJZeros = (n, count) => call("bessel_j_zeros", [n, count]);
     return result;
   }
 

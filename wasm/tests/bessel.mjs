@@ -70,13 +70,13 @@ try {
   assert.ok(checks >= 1800, `checks ${checks}`);
 
   // Pairs and the list agree with the single functions.
-  const [j, y] = f.besselJyNu(0.5, 2);
+  const [j, y] = f.call('bessel_jy_nu', [0.5, 2]);
   assert.equal(j, f.besselJNu(0.5, 2));
   assert.equal(y, f.besselYNu(0.5, 2));
-  const [i, k] = f.besselIkNu(0.5, 2);
+  const [i, k] = f.call('bessel_ik_nu', [0.5, 2]);
   assert.equal(i, f.besselINu(0.5, 2));
   assert.equal(k, f.besselKNu(0.5, 2));
-  const list = f.besselJZeros(2, 5);
+  const list = f.call('bessel_j_zeros', [2, 5]);
   assert.equal(list.length, 5);
   list.forEach((z, idx) => assert.equal(z, f.besselJZero(2, idx + 1)));
 
@@ -85,7 +85,7 @@ try {
   assert.throws(() => f.besselKNu(0.5, -1), (e) => e instanceof SpecialError);
   assert.throws(() => f.besselYZero(0, 0), (e) => e instanceof SpecialError);
   assert.throws(() => f.besselJZero(0.5, 1), (e) => e instanceof SpecialError);
-  assert.throws(() => f.besselJZeros(0, 1e9), (e) => e instanceof SpecialError);
+  assert.throws(() => f.call('bessel_j_zeros', [0, 1e9]), (e) => e instanceof SpecialError);
   console.log(`wasm bessel: ${checks} reference values, ${zeroRows} zeros, invalid input checked`);
 } catch (error) {
   console.error(`wasm bessel failed: ${error.message}`);
