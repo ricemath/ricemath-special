@@ -179,9 +179,8 @@ fn tanh_sinh<T: Float, F: Fn(T) -> T>(a: T, b: T, scale: T, f: F) -> Result<T, E
             if dist <= T::ZERO {
                 break;
             }
-            let weight =
-                half * quarter_pi * (e_pos + e_neg) * T::HALF * lit::<T>(4.0) * ei
-                    / (denominator * denominator);
+            let weight = half * quarter_pi * (e_pos + e_neg) * T::HALF * lit::<T>(4.0) * ei
+                / (denominator * denominator);
             let pair = f(a + dist) + f(b - dist);
             if !pair.is_finite() {
                 break;
@@ -190,7 +189,8 @@ fn tanh_sinh<T: Float, F: Fn(T) -> T>(a: T, b: T, scale: T, f: F) -> Result<T, E
             j = j + step;
         }
         let current = total * h;
-        if level >= 3 && (current - previous).abs() <= lit::<T>(64.0) * T::EPSILON * current.abs().max(scale)
+        if level >= 3
+            && (current - previous).abs() <= lit::<T>(64.0) * T::EPSILON * current.abs().max(scale)
         {
             return Ok(current);
         }
@@ -310,7 +310,10 @@ fn polylog_by_duplication<T: Float>(s: T, x: T) -> Result<T, Error> {
     };
     let scaled = T::TWO.powf(T::ONE - s) * twice;
     let single = at(y)?;
-    value(check_cancellation(scaled.abs().max(single.abs()), scaled - single)?)
+    value(check_cancellation(
+        scaled.abs().max(single.abs()),
+        scaled - single,
+    )?)
 }
 
 /// The polylogarithm `Li_s(x) = sum_{n>=1} x^n / n^s` for real order `s` and real `x <= 1`.
@@ -572,7 +575,10 @@ fn fermi_grad(v: &[f64; 2], _y: f64) -> [f64; 2] {
 }
 
 fn bose_grad(v: &[f64; 2], _y: f64) -> [f64; 2] {
-    [f64::NAN, grad_or_nan(bose_einstein::<f64>(v[0] - 1.0, v[1]))]
+    [
+        f64::NAN,
+        grad_or_nan(bose_einstein::<f64>(v[0] - 1.0, v[1])),
+    ]
 }
 
 const POLYLOG_RULE: NRule<2> = NRule {

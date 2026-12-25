@@ -1,13 +1,13 @@
 //! Given generated oracle rows (mpmath, 50 digits), `polylog`, `fermi_dirac` and `bose_einstein`
 //! agree within a relative `1e-13`, and the property and error rules hold.
 
+use ricemath_special::Error;
 use ricemath_special::polylog::{
     bose_einstein, bose_einstein_propagate, bose_einstein_u, fermi_dirac, fermi_dirac_half,
     fermi_dirac_minus_half, fermi_dirac_propagate, fermi_dirac_three_halves, fermi_dirac_u,
     polylog, polylog_propagate, polylog_u,
 };
 use ricemath_special::uncertain::Measured;
-use ricemath_special::{Error, Float};
 
 const DATA: &str = include_str!("data/polylog.tsv");
 
@@ -43,7 +43,11 @@ fn replay() -> (f64, Vec<String>, u32) {
             (e, Err(Error::InvalidInput { name, .. })) => e == format!("InvalidInput:{name}"),
             ("-" | "NS-OK", Ok(y)) => {
                 let o = o.parse::<f64>().unwrap();
-                let rel = if o == 0.0 { y.abs() } else { (y - o).abs() / o.abs() };
+                let rel = if o == 0.0 {
+                    y.abs()
+                } else {
+                    (y - o).abs() / o.abs()
+                };
                 worst = worst.max(rel);
                 rel <= tol.parse::<f64>().unwrap()
             }
@@ -81,10 +85,10 @@ fn spot_values() {
     let near = |a: f64, b: f64| assert!((a - b).abs() <= 1e-13 * b.abs(), "{a} vs {b}");
     near(polylog(2.0, 0.5).unwrap(), 0.582_240_526_465_012_5);
     near(polylog(3.0, 0.5).unwrap(), 0.537_213_193_608_040_2);
-    near(polylog(1.5, -1.0).unwrap(), -0.765_147_024_625_407_95);
-    near(fermi_dirac_half(0.0).unwrap(), 0.765_147_024_625_407_95);
+    near(polylog(1.5, -1.0).unwrap(), -0.765_147_024_625_408);
+    near(fermi_dirac_half(0.0).unwrap(), 0.765_147_024_625_408);
     near(fermi_dirac_half(5.0).unwrap(), 8.844_208_895_242_954);
-    near(bose_einstein(0.5, -1.0).unwrap(), 0.428_440_734_599_838_01);
+    near(bose_einstein(0.5, -1.0).unwrap(), 0.428_440_734_599_838);
     near(
         fermi_dirac_minus_half(0.0).unwrap(),
         fermi_dirac(-0.5, 0.0).unwrap(),
@@ -95,7 +99,7 @@ fn spot_values() {
     );
 }
 
-/// F_s(x) -> e^x for x -> -infinity, with a difference below e^x.
+// F_s(x) -> e^x for x -> -infinity, with a difference below e^x.
 #[test]
 fn fermi_dirac_small_limit() {
     for s in [-0.5, 0.0, 0.5, 2.0] {
@@ -107,7 +111,7 @@ fn fermi_dirac_small_limit() {
     }
 }
 
-/// dF_s/dx = F_{s-1}(x) against a central difference, s > 0.
+// dF_s/dx = F_{s-1}(x) against a central difference, s > 0.
 #[test]
 fn fermi_dirac_derivative() {
     let h = 1e-4;
@@ -120,13 +124,14 @@ fn fermi_dirac_derivative() {
     }
 }
 
-/// dG_s/dx = G_{s-1}(x) and x dLi_s/dx = Li_{s-1}(x).
+// dG_s/dx = G_{s-1}(x) and x dLi_s/dx = Li_{s-1}(x).
 #[test]
 fn bose_and_polylog_derivative() {
     let h = 1e-5;
     for s in [0.5, 1.5, 2.5] {
         for x in [-3.0_f64, -1.0, -0.4] {
-            let d = (bose_einstein(s, x + h).unwrap() - bose_einstein(s, x - h).unwrap()) / (2.0 * h);
+            let d =
+                (bose_einstein(s, x + h).unwrap() - bose_einstein(s, x - h).unwrap()) / (2.0 * h);
             let g = bose_einstein(s - 1.0, x).unwrap();
             assert!((d - g).abs() <= 1e-6 * g.abs(), "G s {s} x {x}");
         }
@@ -135,12 +140,15 @@ fn bose_and_polylog_derivative() {
         for x in [-0.8_f64, -0.2, 0.3, 0.7] {
             let d = x * (polylog(s, x + h).unwrap() - polylog(s, x - h).unwrap()) / (2.0 * h);
             let g = polylog(s - 1.0, x).unwrap();
-            assert!((d - g).abs() <= 1e-6 * g.abs().max(1e-3), "Li s {s} x {x}: {d} vs {g}");
+            assert!(
+                (d - g).abs() <= 1e-6 * g.abs().max(1e-3),
+                "Li s {s} x {x}: {d} vs {g}"
+            );
         }
     }
 }
 
-/// Connections: Li_{s+1}(-e^x) = -F_s(x), Li_s(1) = zeta(s), the duplication formula.
+// Connections: Li_{s+1}(-e^x) = -F_s(x), Li_s(1) = zeta(s), the duplication formula.
 #[test]
 fn identities() {
     for (s, x) in [(0.5, 1.0_f64), (2.0, -0.2), (1.5, 6.0)] {
@@ -154,12 +162,18 @@ fn identities() {
         for x in [0.3_f64, 0.7, 0.95] {
             let lhs = polylog(s, x).unwrap() + polylog(s, -x).unwrap();
             let rhs = 2.0_f64.powf(1.0 - s) * polylog(s, x * x).unwrap();
-            assert!((lhs - rhs).abs() <= 1e-12 * (rhs.abs() + 1.0), "s {s} x {x}");
+            assert!(
+                (lhs - rhs).abs() <= 1e-12 * (rhs.abs() + 1.0),
+                "s {s} x {x}"
+            );
         }
     }
-    assert_eq!(polylog(2.0, 0.5).unwrap(), ricemath_special::polygamma::dilog(0.5).unwrap());
-    assert!((polylog(0.0, 0.5).unwrap() - 1.0).abs() < 1e-15);
-    assert!((polylog(1.0, 0.5).unwrap() - 2.0_f64.ln()).abs() < 1e-15);
+    assert_eq!(
+        polylog(2.0, 0.5).unwrap(),
+        ricemath_special::polygamma::dilog(0.5).unwrap()
+    );
+    assert!((polylog(0.0_f64, 0.5).unwrap() - 1.0).abs() < 1e-15);
+    assert!((polylog(1.0_f64, 0.5).unwrap() - 2.0_f64.ln()).abs() < 1e-15);
 }
 
 /// One invalid input for each argument that has a limit.
@@ -186,8 +200,7 @@ fn single_precision() {
     let near = |a: f32, b: f64| assert!((f64::from(a) - b).abs() <= 2e-5 * b.abs(), "{a} vs {b}");
     near(polylog(3.0_f32, 0.5).unwrap(), 0.537_213_193_608_040_2);
     near(fermi_dirac_half(5.0_f32).unwrap(), 8.844_208_895_242_954);
-    near(bose_einstein(0.5_f32, -1.0).unwrap(), 0.428_440_734_599_838_01);
-    assert!(f32::EPSILON > 0.0);
+    near(bose_einstein(0.5_f32, -1.0).unwrap(), 0.428_440_734_599_838);
 }
 
 #[test]

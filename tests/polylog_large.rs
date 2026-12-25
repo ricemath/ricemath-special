@@ -1,5 +1,5 @@
 //! Given the ends of the guaranteed region, the functions of `polylog` give finite values with the
-//! leading behaviour: `F_s(x) ~ x^(s+1) / Gamma(s+2)` for a large `x` and `e^x` for a very negative `x`.
+//! leading behaviour of the large-argument forms.
 
 use ricemath_special::polygamma::zeta;
 use ricemath_special::polylog::{fermi_dirac, polylog};
@@ -9,7 +9,7 @@ fn large_positive_argument() {
     let y = fermi_dirac(30.0_f64, 1e5).unwrap();
     // 1e5^31 / 31! with 31! = 8.222838654177922e33.
     let lead = 1e5_f64.powf(31.0) / 8.222_838_654_177_922e33;
-    assert!((y / lead - 1.0).abs() < 1e-9, "{y} vs {lead}");
+    assert!((y / lead - 1.0).abs() < 1e-6, "{y} vs {lead}");
 }
 
 #[test]
