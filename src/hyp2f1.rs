@@ -175,9 +175,9 @@ fn lg(v: Dd) -> Result<(f64, f64, f64), Error> {
     Ok((l, sign, 2.2e-16 * (1.0 + l.abs()) + gamma_error(v.0, v.1)))
 }
 
-/// `F(a, b; c; x)` by the transformation with `1 - x` for `0 < x < 1`: `d = c - a - b`,
-/// `F = G(c) G(d) / (G(c-a) G(c-b)) F(a, b; 1-d; 1-x)
-///    + (1-x)^d G(c) G(-d) / (G(a) G(b)) F(c-a, c-b; 1+d; 1-x)` with `G` the gamma function.
+/// `F(a, b; c; x)` by the transformation with `1 - x` for `0 < x < 1`. With `d = c - a - b` and `G`
+/// the gamma function, the first term is `G(c) G(d) / (G(c-a) G(c-b)) F(a, b; 1-d; 1-x)` and the
+/// second is `(1-x)^d G(c) G(-d) / (G(a) G(b)) F(c-a, c-b; 1+d; 1-x)`.
 /// (Confirmed with the generator, source not read.) A whole number `d` is the limit form: it is
 /// refused. Returns the value and a bound of its relative error.
 fn one_minus(a: f64, b: f64, c: f64, x: f64) -> Result<(f64, f64), Error> {
@@ -193,23 +193,31 @@ fn one_minus(a: f64, b: f64, c: f64, x: f64) -> Result<(f64, f64), Error> {
     }
     let (f1, l1) = series((a, 0.0), (b, 0.0), add((1.0, 0.0), neg(d)), y, None)?;
     let (f2, l2) = series(ca, cb, add((1.0, 0.0), d), y, None)?;
-    let (g_c, s_c, e_c) = lg((c, 0.0))?;
-    let (g_d, s_d, e_d) = lg(d)?;
-    let (g_md, s_md, e_md) = lg(neg(d))?;
-    let (g_ca, s_ca, e_ca) = lg(ca)?;
-    let (g_cb, s_cb, e_cb) = lg(cb)?;
-    let (g_a, s_a, e_a) = lg((a, 0.0))?;
-    let (g_b, s_b, e_b) = lg((b, 0.0))?;
+    // Order: c, d, -d, c-a, c-b, a, b. Each entry is (ln|Gamma|, sign, error bound).
+    let g = [
+        lg((c, 0.0))?,
+        lg(d)?,
+        lg(neg(d))?,
+        lg(ca)?,
+        lg(cb)?,
+        lg((a, 0.0))?,
+        lg((b, 0.0))?,
+    ];
     let ly = d.0 * libm::log1p(-x);
-    let l_1 = g_c + g_d - g_ca - g_cb;
-    let l_2 = ly + g_c + g_md - g_a - g_b;
-    let e_1 = e_c + e_d + e_ca + e_cb + 1.2e-16 * (1.0 + l_1.abs());
-    let e_2 = e_c + e_md + e_a + e_b + 2.3e-16 * (1.0 + ly.abs()) + 1.2e-16 * (1.0 + l_2.abs());
+    let l_1 = g[0].0 + g[1].0 - g[3].0 - g[4].0;
+    let l_2 = ly + g[0].0 + g[2].0 - g[5].0 - g[6].0;
+    let e_1 = g[0].2 + g[1].2 + g[3].2 + g[4].2 + 1.2e-16 * (1.0 + l_1.abs());
+    let e_2 = g[0].2
+        + g[2].2
+        + g[5].2
+        + g[6].2
+        + 2.3e-16 * (1.0 + ly.abs())
+        + 1.2e-16 * (1.0 + l_2.abs());
     if l_1.abs() > 700.0 || l_2.abs() > 700.0 {
         return Err(not_supported());
     }
-    let t_1 = s_c * s_d * s_ca * s_cb * libm::exp(l_1) * f1;
-    let t_2 = s_c * s_md * s_a * s_b * libm::exp(l_2) * f2;
+    let t_1 = g[0].1 * g[1].1 * g[3].1 * g[4].1 * libm::exp(l_1) * f1;
+    let t_2 = g[0].1 * g[2].1 * g[5].1 * g[6].1 * libm::exp(l_2) * f2;
     let total = t_1 + t_2;
     if !total.is_finite() || total == 0.0 {
         return Err(not_supported());
