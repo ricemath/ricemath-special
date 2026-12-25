@@ -4,11 +4,14 @@ function test_special()
     root = fullfile(fileparts(mfilename('fullpath')), '..', '..', 'tests', 'data');
     failures = {};
     total = 0;
-    files = {'bessel/bessel.tsv', 'bessel/bessel_f32.tsv', 'airy/airy.tsv', 'airy/airy_f32.tsv'};
+    files = {'bessel/bessel.tsv', 'bessel/bessel_f32.tsv', 'airy/airy.tsv', 'airy/airy_f32.tsv', ...
+             'lambert_w/lambert_w.tsv', 'lambert_w/lambert_w_f32.tsv', ...
+             'faddeeva/faddeeva.tsv', 'faddeeva/faddeeva_f32.tsv'};
     for k = 1:numel(files)
         narrow = ~isempty(strfind(files{k}, '_f32'));
-        airy = strncmp(files{k}, 'airy', 4);
-        [n, bad] = replay_file(fullfile(root, files{k}), narrow, airy);
+        airy = strncmp(files{k}, 'airy', 4) || strncmp(files{k}, 'lambert_w', 9);
+        [n, bad] = replay_file(fullfile(root, files{k}), narrow, airy, strncmp(files{k}, 'faddeeva', 8));
+
         total = total + n;
         failures = [failures bad];
     end
@@ -20,7 +23,7 @@ function test_special()
     assert(isempty(failures), 'Bessel and Airy replay differences');
 end
 
-function [count, failures] = replay_file(path, narrow, airy)
+function [count, failures] = replay_file(path, narrow, airy, voigt)
     % Check every row of one reference file that a wrapper can answer.
     lines = strsplit(strtrim(fileread(path)), '\n');
     count = 0;
@@ -37,16 +40,19 @@ function [count, failures] = replay_file(path, narrow, airy)
         end
         count = count + 1;
         try
-            check_row(cells, name, narrow, airy);
+            check_row(cells, name, narrow, airy, voigt);
         catch err
             failures{end + 1} = sprintf('line %d %s: %s', k, name, err.message);
         end
     end
 end
 
-function check_row(cells, name, narrow, airy)
+function check_row(cells, name, narrow, airy, voigt)
     % Compare one row: value within k * eps * scale, or the named error.
-    if airy
+    if voigt
+        col = struct('x', 2, 'error', 5, 'o', 6, 'peer', 7, 'scale', 8, 'k', 9);
+        args = {str2double(cells{2}), str2double(cells{3}), str2double(cells{4})};
+    elseif airy
         col = struct('x', 2, 'error', 3, 'o', 4, 'peer', 5, 'scale', 6, 'k', 7);
         args = {str2double(cells{col.x})};
     else

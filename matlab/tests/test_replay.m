@@ -24,7 +24,8 @@ function test_replay()
     assert(isempty(failures), 'fixture replay differences');
     names = ricemath_special_mex('functions');
     % The Bessel and Airy functions are replayed by test_special.
-    names = names(cellfun(@isempty, regexp(names, '^(bessel_|airy|spherical_bessel_)', 'once')));
+    % The Lambert W and Voigt functions are replayed by test_special.
+    names = names(cellfun(@isempty, regexp(names, '^(bessel_|airy|spherical_bessel_|lambert_|wright_|voigt_)', 'once')));
     expected = [strcat('f64:', names) strcat('f32:', names)];
     assert(sort(unique(seen)), sort(expected));
 end
