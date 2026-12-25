@@ -1264,6 +1264,12 @@ Use `=SPECIAL.<NAME>(arguments)` in a cell. All inputs and results are dimension
 
 - **Method:** It uses power series and, for large `x` in H, asymptotic expansions, calculated by the same Rust core for every language.
 
+## Fresnel, sine, cosine and exponential integrals
+
+The add-in does not have the Fresnel, sine, cosine, hyperbolic and Ei integrals yet. The functions are in the
+WebAssembly module (see [wasm](wasm.md)); the add-in registration, with the two pairs as two cells in one row,
+is left for a later task because the registration, the JSDoc checks and the generated `functions.json` change together.
+
 ## Uncertainty
 
 This section is for readers who have measured inputs. If you do not need it, skip it: the plain

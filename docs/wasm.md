@@ -150,6 +150,20 @@ console.log(m.f64.gamma(4.5));
 console.log(m.f32.gammaP(2.5, 1.5));
 ```
 
+## Fresnel, sine, cosine and exponential integrals
+
+The module has 17 functions of the Rust modules `fresnel`, `trig_integrals` and `expint_ei`, with numbers 48 to 64:
+`fresnelC`, `fresnelS`, `fresnelF`, `fresnelG`, `sinIntegral`, `sinIntegralSi`, `cosIntegral`, `cosIntegralCin`,
+`sinhIntegral`, `coshIntegral`, `trigIntegralF`, `trigIntegralG`, `expintEin`, `expintEi`, `expintEiScaled`,
+`logIntegral` and `logIntegralOffset`. The plain call comes first: `m.f64.fresnelC(1)` gives 0.7798934003768228.
+The inputs are plain real numbers with no unit; the domains are those of the Rust functions
+(see [functions](pages/functions.md)). A bad input throws a `SpecialError` with the field `x`.
+The two pairs are two plain calls in the wrapper: `m.f64.fresnel(x)` gives `[S, C]` and `m.f64.sinCosIntegral(x)` gives `[Si, Ci]`.
+Measured arguments work for `fresnelC`, `fresnelS`, `sinIntegral`, `cosIntegral`, `sinhIntegral`, `coshIntegral`,
+`expintEin`, `expintEi`, `expintEiScaled`, `logIntegral` and `logIntegralOffset`;
+the other functions have no measured form (see the Rust page for the reason).
+`wasm/tests/fresnel_trig.mjs` replays the common reference files in place and checks the first value above.
+
 ## Measured inputs
 
 Every function above also accepts a measured input. A measured input is a record `{ value, stdDev }`, with

@@ -980,6 +980,15 @@ R1 : constant PG.R.Result := PG.Dirichlet_Eta (2.0);
 
 Not in this language: erf_inv, erfc_inv
 
+## Fresnel, sine, cosine and exponential integrals
+
+The Ada package does not have the Fresnel, sine, cosine, hyperbolic and Ei integrals yet
+(`Fresnel_C`, `Fresnel_S`, `Fresnel`, `Fresnel_F`, `Fresnel_G`, `Sin_Integral`, `Sin_Integral_Si`, `Cos_Integral`,
+`Cos_Integral_Cin`, `Sinh_Integral`, `Cosh_Integral`, `Sin_Cos_Integral`, `Trig_Integral_F`, `Trig_Integral_G`,
+`Expint_Ein`, `Expint_Ei`, `Expint_Ei_Scaled`, `Log_Integral`, `Log_Integral_Offset`).
+Reason: the native port needs the 800 lines of Chebyshev tables and 1500 lines of code, which did not fit in the
+limit of 3000 added lines of the task that added the Go and JavaScript versions. A later task adds them.
+
 ## Measured numbers
 
 A guide for all languages: [numbers with an uncertainty](https://github.com/ricemath/ricemath-special/blob/main/docs/guide/numbers-with-an-uncertainty.md).

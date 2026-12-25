@@ -282,6 +282,50 @@ fmt.Printf("V(0) = %.10g\n", v) // V(0) = 0.2087092805
 
 Both examples are run by `go test` (`ExampleLambertW0`, `ExampleVoigtProfile`).
 
+## Fresnel, sine, cosine and exponential integrals
+
+These functions are a Go translation of the Rust modules `fresnel`, `trig_integrals` and `expint_ei`.
+They take `float32` or `float64` and return `(T, error)`. All inputs are plain real numbers with no unit.
+The plain call comes first: `special.FresnelC(1.0)` gives 0.779893.
+
+| Go function | What it computes | Valid input |
+|---|---|---|
+| `FresnelC`, `FresnelS` | C(x) and S(x), odd | finite x |
+| `Fresnel` | `FresnelPair{S, C}` | finite x |
+| `FresnelF`, `FresnelG` | auxiliary f(x) and g(x) | finite x >= 0 |
+| `SinIntegral`, `SinIntegralSi` | Si(x), and si(x) = Si(x) - pi/2 | finite x |
+| `CosIntegral` | Ci(x) | finite x > 0 |
+| `CosIntegralCin` | Cin(x), even | finite x |
+| `SinhIntegral`, `CoshIntegral` | Shi(x) (finite x) and Chi(x) (x > 0) | `NoValue` past about 713 |
+| `SinCosIntegral` | `SinCosPair{Si, Ci}` | finite x > 0 |
+| `TrigIntegralF`, `TrigIntegralG` | auxiliary f(x) and g(x) | finite x > 0 |
+| `ExpintEin`, `ExpintEi`, `ExpintEiScaled` | Ein(x), Ei(x), exp(-x) Ei(x) | finite x; Ei(0) is -Inf |
+| `LogIntegral`, `LogIntegralOffset` | li(x) (x >= 0), li(x) - li(2) (x >= 2) | finite x |
+
+A bad input gives `*InvalidInputError` with `Name` "x". A result that is too large gives `*NoValueError`
+(`SinhIntegral` and `CoshIntegral` past about 713, `ExpintEi` above about 709.7, `ExpintEin` below about -710).
+A pair is a struct with two fields. The tests replay `tests/data/fresnel_trig/fresnel_trig.tsv` and `tests/data/ei/ei.tsv`
+in place with the bounds of the Rust tests. For the Fresnel and trigonometric rows the relative bound is 1.05e-15
+and not 1e-15, because Go `math.Sin` and `math.Cos` have up to 1 ulp more error than libm.
+The forms for measured arguments are not in Go yet: the Go uncertainty code has no rule for them.
+
+```go
+c, _ := special.FresnelC(1.0)
+p, _ := special.Fresnel(2.5)
+si, _ := special.SinIntegral(1.0)
+_, err := special.CosIntegral(0.0)
+fmt.Printf("C(1) = %.6f\nS(2.5) = %.6f, C(2.5) = %.6f\nSi(1) = %.6f\nCi(0): %v\n", c, p.S, p.C, si, err)
+```
+
+The `go test` run checks this output (`ExampleFresnelC`):
+
+```text
+C(1) = 0.779893
+S(2.5) = 0.619182, C(2.5) = 0.457413
+Si(1) = 0.946083
+Ci(0): invalid input x: must be finite and greater than 0
+```
+
 ## Uncertainty
 
 A guide for all languages: [numbers with an uncertainty](https://github.com/ricemath/ricemath-special/blob/main/docs/guide/numbers-with-an-uncertainty.md).
