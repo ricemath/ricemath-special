@@ -23,6 +23,12 @@ Wheels are built for these platforms:
 - macOS x86_64 and arm64 (macOS 11.0 and later).
 - Windows amd64.
 
+| Platform | Package | State |
+| --- | --- | --- |
+| Linux, macOS, Windows (CPython 3.11 and later) | wheel `cp311-abi3` | on PyPI |
+| Other platforms with a Rust compiler (for example FreeBSD, riscv64, ppc64le) | source package (`.tar.gz`) | not on PyPI yet |
+| Free-threaded Python 3.14t | wheel built with the `free-threaded` feature | built by the workflow, not on PyPI yet |
+
 A wheel has no runtime dependency.
 You do not need a compiler to install a wheel.
 Then use this import line:

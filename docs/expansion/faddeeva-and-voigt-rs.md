@@ -63,3 +63,5 @@ The nine real and complex functions (not the `_u` form) are in the C library (`r
 `rm_special_erfc_complex`, `rm_special_erfi_complex`, `rm_special_voigt_profile` and the three derivatives; `double` and `_f32`), in
 Java (`faddeevaW` and so on; a complex result is an array of two values) and in C# (`FaddeevaW` and so on; a complex result is a
 pair `(Re, Im)`). Not yet: the `_u` form in every language; Python, Perl, R, MATLAB and Octave, Fortran, COBOL and the Excel XLL.
+
+Rust and Go have these functions too (`go/lambert_w.go`, `go/faddeeva.go`). Ada, WebAssembly and the Excel add-in do not have them yet.

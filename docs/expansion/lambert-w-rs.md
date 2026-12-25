@@ -55,3 +55,5 @@ against scipy. `W` close to -1 is rounded to the type: the resolution of the res
 The ten real functions (not the `_u` forms) are in the C library (`rm_special_lambert_w0`, `rm_special_lambert_wm1`, `rm_special_wright_omega`,
 the three `_prime`, the four `_branch` forms; `double` and `_f32`), in Java (`lambertW0` and so on) and in C#
 (`LambertW0` and so on). Not yet: the `_u` forms in every language; Python, Perl, R, MATLAB and Octave, Fortran, COBOL and the Excel XLL.
+
+Rust and Go have these functions too (`go/lambert_w.go`, `go/faddeeva.go`). Ada, WebAssembly and the Excel add-in do not have them yet.

@@ -276,9 +276,94 @@ Functions that combine two gamma values.
 **How it fits:** It is a safer form of [gamma_ratio](#gamma_ratio) when `n` is small next to `x`. It also uses [gamma](#gamma) code.
 
 
+## Confluent hypergeometric functions
+
+Kummer's function M(a, b, x), also written 1F1. Many special cases are values of it: moments of the noncentral distributions, the Rice and Nakagami distributions, hydrogen-like wave functions, and Laguerre and Hermite functions of real degree. The functions are in the module `ricemath_special::hyp1f1` and take `f64` only.
+
+### hyp1f1
+
+**In plain words:** Gives Kummer's function M(a, b, x), the sum of the series (a)(a+1)... x^s / ((b)(b+1)... s!).
+
+**Inputs:**
+- `a`: a real number, no unit, with absolute value at most 50.
+- `b`: a real number, no unit, with absolute value from 0.001 to 100, and not within 1e-9 of 0, -1, -2, ...
+- `x`: a real number, no unit, with absolute value at most 700.
+
+**Result:** M(a, b, x), no unit. The relative error is at most 1e-13 where the result is not within 1e-3 relative of a zero (the worst error measured is in the note `docs/expansion/kummer-hypergeometric-rs.md`).
+
+**It fails when:** an input is not finite or is outside its range, or `b` is at a pole (invalid input for `a`, `b` or `x`). The series would lose too many digits (no value, reason "not supported"; the table of the sub-regions is in the note: about a at most -25 with x from 5 to 400, and a at least 20 with x from -400 to -5). The result is larger than the biggest `f64` (no value).
+
+**Method:** The series, summed in double-double arithmetic (two `f64` per number). For negative `x` also Kummer's transformation M(a, b, x) = e^x M(b - a, b, -x); the sum that loses fewer digits is used.
+
+**More detail:** For example `hyp1f1(1.0, 2.0, 1.0)` is 1.7182818284590452, and `hyp1f1(0.5, 1.5, -1.0)` is 0.74682413281242703. M(a, a, x) is e^x and M(0, b, x) is 1.
+
+**Uncertain form:** none. `hyp1f1` takes plain numbers only. Reason: the `_u` form is not yet available.
+
+**How it fits:** See [hyp1f1_regularized](#hyp1f1_regularized) for M divided by gamma(b) and [ln_hyp1f1](#ln_hyp1f1) for the logarithm.
+
+### hyp1f1_regularized
+
+**In plain words:** Gives M(a, b, x) divided by gamma(b). Unlike [hyp1f1](#hyp1f1) it has a finite value also when `b` is 0, -1, -2, ...
+
+**Inputs:**
+- `a`: a real number, no unit, with absolute value at most 50.
+- `b`: a real number, no unit, with absolute value at most 100. Whole numbers at or below 0 are allowed.
+- `x`: a real number, no unit, with absolute value at most 700.
+
+**Result:** M(a, b, x) / gamma(b), no unit. The relative error is at most 1e-13.
+
+**It fails when:** an input is not finite or is outside its range (invalid input), the series loses too many digits (no value, "not supported"), or the result is larger than the biggest `f64` (no value).
+
+**Method:** As [hyp1f1](#hyp1f1), with a product in place of 1/(b)(b+1)... so that no term divides by zero at a pole of gamma.
+
+**More detail:** For example `hyp1f1_regularized(1.0, 0.0, 1.0)` is e, 2.718281828459045: M(a, 0, x) / gamma(0) is a x M(a + 1, 2, x).
+
+**Uncertain form:** none. `hyp1f1_regularized` takes plain numbers only. Reason: the `_u` form is not yet available.
+
+**How it fits:** See [hyp1f1](#hyp1f1).
+
+### ln_hyp1f1
+
+**In plain words:** Gives the natural logarithm of the absolute value of M(a, b, x), and the sign of M.
+
+**Inputs:** As [hyp1f1](#hyp1f1).
+
+**Result:** A pair: ln|M| and the sign (1.0, -1.0, or 0.0 when M is 0 and ln|M| is minus infinity). The absolute error of ln|M| is at most 1e-13 times the larger of 1 and |ln|M||.
+
+**It fails when:** As [hyp1f1](#hyp1f1), but there is no overflow error.
+
+**Method:** The same scaled sum as [hyp1f1](#hyp1f1); the logarithm is taken before the scale factor is applied.
+
+**More detail:** For example `ln_hyp1f1(1.0, 2.0, 1.0)` is (0.5413248546129181, 1.0).
+
+**Uncertain form:** none. `ln_hyp1f1` takes plain numbers only. Reason: the `_u` form is not yet available.
+
+**How it fits:** Use it when M is too big or too small to store.
+
 ## Error functions
 
 Functions about the normal curve.
+
+### hyperu
+
+**In plain words:** Gives Tricomi's function U(a, b, x), the second solution of Kummer's equation, which decays like x^(-a) for large x.
+
+**Inputs:**
+- `a`: a real number, no unit, with absolute value at most 30.
+- `b`: a real number, no unit, with absolute value at most 30.
+- `x`: a real number, no unit, with 0 < x <= 700.
+
+**Result:** U(a, b, x), no unit. The relative error is at most 1e-13 where the result is not within 1e-3 relative of a zero (the worst error measured is in the note `docs/expansion/kummer-hypergeometric-rs.md`).
+
+**It fails when:** an input is not finite or is outside its range, or `x` is 0 or negative (invalid input for `a`, `b` or `x`). The two-term form loses more than a factor 50 (no value, reason "not supported"): `b` a whole number (when `a` and `a - b + 1` are not whole numbers <= 0), `b` near a whole number, and `x` from about 1 up (the table of a, b, x ranges is in the note). An honest smaller region is kept instead of a wrong digit.
+
+**Method:** DLMF 13.2.7 (U(-m, b, x) is a polynomial), 13.2.40 (U(a, b, x) = x^(1-b) U(a - b + 1, 2 - b, x)) and 13.2.42 (a sum of two M terms with gamma factors), in double-double arithmetic.
+
+**More detail:** For example `hyperu(0.5, 0.5, 1.0)` is 0.75787215614131211, and `hyperu(0.0, b, x)` is 1. `hyperu(1.0, 1.0, 1.0)` gives "not supported": b is a whole number and no confirmed method is in the crate.
+
+**How it fits:** See [hyp1f1](#hyp1f1) for the other solution M.
+
+**Uncertain form:** none. `hyperu` takes plain numbers only. Reason: the `_u` form is not yet available.
 
 ### erf
 
@@ -534,6 +619,110 @@ Chances for the beta distribution, and their inverse.
 **More detail:** The result is the `x` from 0 to 1 with I_x(a, b) = p. For example `beta_inc_inv(2.0, 3.0, 0.5)` is 0.38572756813238956, the median of the beta distribution with shapes 2 and 3. For `p` above 1/2 the code solves for the other tail and returns 1 minus the answer, so that `p` near 1 keeps its accuracy. The solver is [Newton's method](https://en.wikipedia.org/wiki/Newton%27s_method) on the interval from 0 to 1, with bisection as a fall back. It stops when a step is below 4 times the machine epsilon times `x`, or after 300 steps.
 
 **How it fits:** It is the inverse of [beta_inc](#beta_inc). There is no upper-tail inverse in this library. For a known upper tail `q`, swap the shapes: `1 - beta_inc_inv(b, a, q)` keeps a small `q` accurate.
+
+## Exponential integral Ei, Ein and the logarithmic integral
+
+`Ei(x)` is the exponential integral of a real argument: the principal value of the integral of `e^t / t` from minus infinity to `x`. It appears in well-test analysis in hydrology and petroleum work, in plasma physics, and, as `li(x) = Ei(ln x)`, in the count of primes. `Ein(x)` is the entire function `integral from 0 to x of (1 - e^-t) / t dt`. All five functions are in `ricemath_special::expint_ei` and take `f32` or `f64`. Each has a `_u` form for a measured argument and a `_propagate` form with arrays.
+
+### expint_ei
+
+**In plain words:** Gives the exponential integral `Ei(x)` for a real `x`. For negative `x` it is minus the function `E1` of `-x`.
+
+**Inputs:**
+- `x`: a real number, no unit, finite. `x = 0` gives minus infinity.
+
+**Result:** The value `Ei(x)`, no unit. It is 0 at `x = 0.3725074107813666`.
+
+**It fails when:** `x` is not finite (invalid input). `x` is above about 709.7 and the result does not fit in the type (no value).
+
+**Uncertain form:** `expint_ei_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for the input. `expint_ei_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite x, x != 0; x below about 709.7; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** x=0 pole; x=0.3725 zero; x=40 method switch; no jump is known inside the range. An output with no finite slope (a pole or an overflow) is unavailable and the reason is given. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
+**Method:** A power series for `x` up to 40, a Taylor step from the zero of `Ei` for `x` between 0.25 and 0.5, an asymptotic series above 40, and `-E1(-x)` for negative `x`.
+
+**More detail:** The error is below 8 eps in the tests, and below 4 eps of the distance to the zero within 1e-6 of it. For example `expint_ei(1.0_f64)` is 1.8951178163559368.
+
+**How it fits:** [expint_ei_scaled](#expint_ei_scaled) avoids the overflow, [log_integral](#log_integral) is `Ei(ln x)`, and [expint_ein](#expint_ein) is the entire companion.
+
+
+### expint_ein
+
+**In plain words:** Gives the entire function `Ein(x)`, the integral of `(1 - e^-t) / t` from 0 to `x`, for every real `x`.
+
+**Inputs:**
+- `x`: a real number, no unit, finite.
+
+**Result:** The value `Ein(x)`, no unit. `Ein(0)` is 0.
+
+**It fails when:** `x` is not finite (invalid input). `x` is below about -710 and the result does not fit in the type (no value).
+
+**Uncertain form:** `expint_ein_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for the input. `expint_ein_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite x; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** x=2 method switch; x=0 slope 1; no jump is known inside the range. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
+**Method:** The alternating series for `x` up to 2, `E1(x) + ln x + gamma` above 2, and a series or the asymptotic form of `Ei` for negative `x`.
+
+**More detail:** The error is below 4 eps in the tests. For example `expint_ein(1.0_f64)` is 0.7965995992970531.
+
+**How it fits:** [expint_ei](#expint_ei) is `-Ein(-x) + ln x + gamma`.
+
+
+### expint_ei_scaled
+
+**In plain words:** Gives `e^-x Ei(x)`. Use it for large `x`, where `Ei(x)` itself does not fit in the type.
+
+**Inputs:**
+- `x`: a real number, no unit, finite. `x = 0` gives minus infinity.
+
+**Result:** The value `e^-x Ei(x)`, no unit. For large `|x|` it is close to `1/x`.
+
+**It fails when:** `x` is not finite (invalid input).
+
+**Uncertain form:** `expint_ei_scaled_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for the input. `expint_ei_scaled_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite x, x != 0; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** x=0 pole; x=40 method switch; no jump is known inside the range. An output with no finite slope (a pole) is unavailable and the reason is given. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
+**Method:** The asymptotic series above 40, `Ei(x)` times `e^-x` for 0 to 40, and a continued fraction for negative `x`.
+
+**More detail:** The error is below 8 eps in the tests. For example `expint_ei_scaled(1000.0_f64)` is close to 0.001001.
+
+**How it fits:** [expint_ei](#expint_ei) is the unscaled function.
+
+
+### log_integral
+
+**In plain words:** Gives the logarithmic integral `li(x)`, the integral of `1 / ln t` from 0 to `x`. It estimates the number of primes up to `x`.
+
+**Inputs:**
+- `x`: a real number, no unit, finite, at least 0. `x = 1` gives minus infinity.
+
+**Result:** The value `li(x) = Ei(ln x)`, no unit. `li(0)` is 0. The zero of `li` is at `1.4513692348833811`.
+
+**It fails when:** `x` is not finite or is negative (invalid input). The result does not fit in the type (no value).
+
+**Uncertain form:** `log_integral_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for the input. `log_integral_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite x >= 0, x != 1; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** x=1 pole; x=1.4514 zero; no jump is known inside the range. An output with no finite slope (a pole) is unavailable and the reason is given. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
+**Method:** `Ei(ln x)`; for `x` above 1.7 the form `x e^-t Ei(t)` with `t = ln x`, so that the rounding of `ln x` does not grow; a Taylor step near the zero.
+
+**More detail:** The error is below 8 eps in the tests. For example `log_integral(2.0_f64)` is 1.0451637801174928.
+
+**How it fits:** [log_integral_offset](#log_integral_offset) gives `li(x) - li(2)`; [expint_ei](#expint_ei) is the base function.
+
+
+### log_integral_offset
+
+**In plain words:** Gives `li(x) - li(2)` for `x` of at least 2. Use it as the estimate of the number of primes up to `x`.
+
+**Inputs:**
+- `x`: a real number, no unit, finite, at least 2.
+
+**Result:** The value of the integral of `1 / ln t` from 2 to `x`, no unit. `x = 2` gives 0.
+
+**It fails when:** `x` is below 2 or not finite (invalid input).
+
+**Uncertain form:** `log_integral_offset_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for the input. `log_integral_offset_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite x >= 2; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** x=2.6 method switch; no jump is known inside the range. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
+**Method:** A Taylor step at `ln 2` for `x` up to 2.6, so that the subtraction does not lose digits, and `li(x) - li(2)` above.
+
+**More detail:** The error is below 8 eps in the tests. For example `log_integral_offset(1.0e6_f64)` is 78626.50399568206.
+
+**How it fits:** [log_integral](#log_integral) gives `li(x)`.
+
 
 ## Bessel functions
 These functions solve the equations of round shapes: drums, pipes, wires, spheres. `J` and `Y` oscillate; `I` and `K` grow and fall. The order `n` is a whole number (real order is not in the library yet). Each function has a form for order 0 and a form for order 1 with the names `bessel_j0`, `bessel_j1` and so on; they give the same results as the call with `n = 0` or `n = 1`.
@@ -1046,8 +1235,110 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 **How it fits:** Same values as [bessel_kne](#bessel_kne).
 
 
+**Bessel functions of real order**
+In module `bessel_real`. `nu` and `x` have no unit. Valid range: `|nu| <= 200`, `0 <= x <= 1e5`; other input is an invalid-input error. Some non-whole `nu` with large `x` give "not supported" for J and Y (see docs/expansion/bessel-real-order-rs.md). The `_u` forms take an exact `nu` and a `Measured` `x`.
+
+### bessel_j_nu_u
+
+**In plain words:** Gives J of real order with a standard uncertainty in `x`. The order has no uncertainty.
+
+**Inputs:**
+- `nu`: exact order, `-199 <= nu <= 200`.
+- `x`: a `Measured` number, `0 < x <= 1e5`.
+
+**Result:** the value of `bessel_j_nu` and `|slope| * std_dev`; the slope is from a recurrence (derived and confirmed with mpmath).
+
+**It fails when:** the plain call fails (invalid input), `std_dev` is invalid, or the slope needs `x = 0` or an order below -200 (not supported).
+
+**Example:** `bessel_j_nu_u(0.5_f64, Measured::new(1.0, 0.01).unwrap())` has the value of `bessel_j_nu(0.5, 1.0)`.
+
+**Uncertain form:** `bessel_j_nu_u` is this form; `nu` is exact and `x` is one measured number. **Limits that give a warning:** none; a slope that needs `x = 0` or an order below -200 is an error. **Corners and jumps:** the slope is the exact derivative, so the standard deviation drops to 0 at a zero of the derivative of J or Y.
+
+### bessel_y_nu_u
+
+**In plain words:** Gives Y of real order with a standard uncertainty in `x`. The order has no uncertainty.
+
+**Inputs:**
+- `nu`: exact order, `-199 <= nu <= 200`.
+- `x`: a `Measured` number, `0 < x <= 1e5`.
+
+**Result:** the value of `bessel_y_nu` and `|slope| * std_dev`; the slope is from a recurrence (derived and confirmed with mpmath).
+
+**It fails when:** the plain call fails (invalid input), `std_dev` is invalid, or the slope needs `x = 0` or an order below -200 (not supported).
+
+**Example:** `bessel_y_nu_u(0.5_f64, Measured::new(1.0, 0.01).unwrap())` has the value of `bessel_y_nu(0.5, 1.0)`.
+
+**Uncertain form:** `bessel_y_nu_u` is this form; `nu` is exact and `x` is one measured number. **Limits that give a warning:** none; a slope that needs `x = 0` or an order below -200 is an error. **Corners and jumps:** the slope is the exact derivative, so the standard deviation drops to 0 at a zero of the derivative of J or Y.
+
+### bessel_i_nu_u
+
+**In plain words:** Gives I of real order with a standard uncertainty in `x`. The order has no uncertainty.
+
+**Inputs:**
+- `nu`: exact order, `-199 <= nu <= 200`.
+- `x`: a `Measured` number, `0 < x <= 1e5`.
+
+**Result:** the value of `bessel_i_nu` and `|slope| * std_dev`; the slope is from a recurrence (derived and confirmed with mpmath).
+
+**It fails when:** the plain call fails (invalid input), `std_dev` is invalid, or the slope needs `x = 0` or an order below -200 (not supported).
+
+**Example:** `bessel_i_nu_u(0.5_f64, Measured::new(1.0, 0.01).unwrap())` has the value of `bessel_i_nu(0.5, 1.0)`.
+
+**Uncertain form:** `bessel_i_nu_u` is this form; `nu` is exact and `x` is one measured number. **Limits that give a warning:** none; a slope that needs `x = 0` or an order below -200 is an error. **Corners and jumps:** the slope is the exact derivative, so the standard deviation drops to 0 at a zero of the derivative of J or Y.
+
+### bessel_k_nu_u
+
+**In plain words:** Gives K of real order with a standard uncertainty in `x`. The order has no uncertainty.
+
+**Inputs:**
+- `nu`: exact order, `-199 <= nu <= 200`.
+- `x`: a `Measured` number, `0 < x <= 1e5`.
+
+**Result:** the value of `bessel_k_nu` and `|slope| * std_dev`; the slope is from a recurrence (derived and confirmed with mpmath).
+
+**It fails when:** the plain call fails (invalid input), `std_dev` is invalid, or the slope needs `x = 0` or an order below -200 (not supported).
+
+**Example:** `bessel_k_nu_u(0.5_f64, Measured::new(1.0, 0.01).unwrap())` has the value of `bessel_k_nu(0.5, 1.0)`.
+
+**Uncertain form:** `bessel_k_nu_u` is this form; `nu` is exact and `x` is one measured number. **Limits that give a warning:** none; a slope that needs `x = 0` or an order below -200 is an error. **Corners and jumps:** the slope is the exact derivative, so the standard deviation drops to 0 at a zero of the derivative of J or Y.
+
+### bessel_i_nu_scaled_u
+
+**In plain words:** Gives e^-x I of real order with a standard uncertainty in `x`. The order has no uncertainty.
+
+**Inputs:**
+- `nu`: exact order, `-199 <= nu <= 200`.
+- `x`: a `Measured` number, `0 < x <= 1e5`.
+
+**Result:** the value of `bessel_i_nu_scaled` and `|slope| * std_dev`; the slope is from a recurrence (derived and confirmed with mpmath).
+
+**It fails when:** the plain call fails (invalid input), `std_dev` is invalid, or the slope needs `x = 0` or an order below -200 (not supported).
+
+**Example:** `bessel_i_nu_scaled_u(0.5_f64, Measured::new(1.0, 0.01).unwrap())` has the value of `bessel_i_nu_scaled(0.5, 1.0)`.
+
+**Uncertain form:** `bessel_i_nu_scaled_u` is this form; `nu` is exact and `x` is one measured number. **Limits that give a warning:** none; a slope that needs `x = 0` or an order below -200 is an error. **Corners and jumps:** the slope is the exact derivative, so the standard deviation drops to 0 at a zero of the derivative of J or Y.
+
+### bessel_k_nu_scaled_u
+
+**In plain words:** Gives e^x K of real order with a standard uncertainty in `x`. The order has no uncertainty.
+
+**Inputs:**
+- `nu`: exact order, `-199 <= nu <= 200`.
+- `x`: a `Measured` number, `0 < x <= 1e5`.
+
+**Result:** the value of `bessel_k_nu_scaled` and `|slope| * std_dev`; the slope is from a recurrence (derived and confirmed with mpmath).
+
+**It fails when:** the plain call fails (invalid input), `std_dev` is invalid, or the slope needs `x = 0` or an order below -200 (not supported).
+
+**Example:** `bessel_k_nu_scaled_u(0.5_f64, Measured::new(1.0, 0.01).unwrap())` has the value of `bessel_k_nu_scaled(0.5, 1.0)`.
+
+The `f32` calls are the same generic functions: `bessel_j_nu(0.5_f32, 1.0_f32)`. There are no separate `_f32` names.
+
 ## Airy functions
 These functions solve `y'' = x y`. They describe a wave near a turning point: light near a rainbow, a quantum particle in a linear field. `Ai` falls for positive `x` and `Bi` grows; both oscillate for negative `x`. Each function has a scaled form for `x >= 0` that does not underflow or overflow, and a function that gives the first zeros.
+
+**Uncertain form:** `bessel_k_nu_scaled_u` is this form; `nu` is exact and `x` is one measured number. **Limits that give a warning:** none; a slope that needs `x = 0` or an order below -200 is an error. **Corners and jumps:** the slope is the exact derivative, so the standard deviation drops to 0 at a zero of the derivative of J or Y.
+
 ### airy_ai
 
 **In plain words:** Gives the Airy function `Ai(x)`, the solution that goes to 0 for large positive `x`.
@@ -1593,7 +1884,7 @@ The Lambert W function `W(x)` is the inverse of `w exp(w)`: it solves `w exp(w) 
 
 ## Ada: functions added from the C library
 
-**What it is:** The Ada package `Ricemath_Special.Erf_Inv` now has `Erf_Inv`, `Erfc_Inv`, `Normal_Quantile`, `Normal_Quantile_Upper` and `Ln_Normal_Quantile`. All inputs and results have no unit. Errors: `Invalid_Input` for an input outside its domain, `No_Value` at the infinite ends, `No_Convergence` after 100 solver steps. Example: `Normal_Quantile (0.975)` gives 1.95996398454005 in `Long_Float`. The measured (`Uncertain`) forms of these five are not in Ada yet. See [the Ada page](https://github.com/ricemath/ricemath-special/blob/main/docs/ada.md).
+**What it is:** The Ada package `Ricemath_Special.Erf_Inv` now has `Erf_Inv`, `Erfc_Inv`, `Normal_Quantile`, `Normal_Quantile_Upper` and `Ln_Normal_Quantile`. All inputs and results have no unit. Errors: `Invalid_Input` for an input outside its domain, `No_Value` at the infinite ends, `No_Convergence` after 100 solver steps. Example: `Normal_Quantile (0.975)` gives 1.95996398454005 in `Long_Float`. See [the Ada page](https://github.com/ricemath/ricemath-special/blob/main/docs/ada.md).
 
 ## Faddeeva function, complex error functions and Voigt profile
 
@@ -1934,6 +2225,72 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **How it fits:** Real-order companion of [bessel_in](#bessel_in) and [bessel_kn](#bessel_kn).
 
+### bessel_j_nu
+
+**In plain words:** Gives the Bessel function J of real order `nu`. Use it for heat conduction in wedges and Airy-type solutions.
+
+**Inputs:**
+- `nu`: the order, a real number, no unit, `|nu| <= 200`.
+- `x`: a real number, no unit, from 0 to 100000.
+
+**Result:** J_nu(x). At `x = 0`: 1 for `nu = 0`, 0 for `nu > 0`.
+
+**It fails when:** `nu` or `x` is NaN, infinite or outside the range; `x = 0` with a negative non-whole `nu` (not supported); a non-whole `nu` where the power series loses digits (`x` above about `1.5 sqrt(|nu| + 1)`, or `nu` within 0.25 of a whole number for `Y`) gives the error "not supported". 
+
+**Uncertain form:** none. `bessel_j_nu` takes plain numbers only. Reason: the first-order `_u` form is not yet available for real-order Bessel functions.
+
+**Method:** Whole `nu`: the integer functions. Other `nu`: the power series of J (DLMF 10.2.2) and, for Y, the formula DLMF 10.2.3. See `docs/expansion/bessel-real-order-rs.md`.
+
+**More detail:** For example `bessel_j_nu(0.5_f64, 1.0)` is 0.6713967071418031; the relative error is at most 2.2e-15 where the function answers.
+
+**How it fits:** Real-order companion of [bessel_jn](#bessel_jn) and [bessel_yn](#bessel_yn).
+
+**Uncertain form:** none. `bessel_j_nu` takes plain numbers only. The form with an uncertainty in `x` is `bessel_j_nu_u`.
+
+### bessel_y_nu
+
+**In plain words:** Gives the Bessel function Y of real order `nu`; it gives `-infinity` at `x = 0` for `nu >= 0`.
+
+**Inputs:**
+- `nu`: the order, a real number, no unit, `|nu| <= 200`.
+- `x`: a real number, no unit, from 0 to 100000.
+
+**Result:** Y_nu(x).
+
+**It fails when:** `nu` or `x` is NaN, infinite or outside the range; `x = 0` with a negative non-whole `nu` (not supported); a non-whole `nu` where the power series loses digits (`x` above about `1.5 sqrt(|nu| + 1)`, or `nu` within 0.25 of a whole number for `Y`) gives the error "not supported". The result outside the range of `f64` (small `x`, large `nu`) is an error, as for `bessel_yn`.
+
+**Uncertain form:** none. `bessel_y_nu` takes plain numbers only. Reason: the first-order `_u` form is not yet available for real-order Bessel functions.
+
+**Method:** Whole `nu`: the integer functions. Other `nu`: the power series of J (DLMF 10.2.2) and, for Y, the formula DLMF 10.2.3. See `docs/expansion/bessel-real-order-rs.md`.
+
+**More detail:** For example `bessel_y_nu(0.5_f64, 1.0)` is -0.4310988680183761.
+
+**How it fits:** Real-order companion of [bessel_jn](#bessel_jn) and [bessel_yn](#bessel_yn).
+
+**Uncertain form:** none. `bessel_y_nu` takes plain numbers only. The form with an uncertainty in `x` is `bessel_y_nu_u`.
+
+### bessel_jy_nu
+
+**In plain words:** Gives J and Y of real order `nu` in one call.
+
+**Inputs:**
+- `nu`: the order, a real number, no unit, `|nu| <= 200`.
+- `x`: a real number, no unit, from 0 to 100000.
+
+**Result:** The pair `(J_nu(x), Y_nu(x))`.
+
+**It fails when:** `nu` or `x` is NaN, infinite or outside the range; `x = 0` with a negative non-whole `nu` (not supported); a non-whole `nu` where the power series loses digits (`x` above about `1.5 sqrt(|nu| + 1)`, or `nu` within 0.25 of a whole number for `Y`) gives the error "not supported". 
+
+**Uncertain form:** none. `bessel_jy_nu` takes plain numbers only. Reason: the first-order `_u` form is not yet available for real-order Bessel functions.
+
+**Method:** Whole `nu`: the integer functions. Other `nu`: the power series of J (DLMF 10.2.2) and, for Y, the formula DLMF 10.2.3. See `docs/expansion/bessel-real-order-rs.md`.
+
+**More detail:** For example `bessel_jy_nu(0.5_f64, 1.0)` is (0.6713967071418031, -0.4310988680183761).
+
+**How it fits:** Real-order companion of [bessel_jn](#bessel_jn) and [bessel_yn](#bessel_yn).
+
+**Uncertain form:** none. `bessel_jy_nu` takes plain numbers only. Reason: a pair call; use the single `_u` forms.
+
 ### bessel_k_nu
 
 **In plain words:** Gives the modified Bessel function K of real order `nu`; it gives `+infinity` at `x = 0`. Use it for the Matern covariance and the von Mises-Fisher distribution.
@@ -2013,6 +2370,477 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **More detail:** The relative error is at most 5e-15 (1e-13 near `x` = `nu`). For example `bessel_ik_nu(0.5_f64, 1.0)` is (0.9376748882454877, 0.46106850444789456).
 
 **How it fits:** Real-order companion of [bessel_in](#bessel_in) and [bessel_kn](#bessel_kn).
+
+
+## Stable helper functions
+
+Small functions that avoid the loss of digits of plain `exp` and `ln`. They are in the module `ricemath_special::stable`, generic over `f32` and `f64`, and allocate nothing. Accuracy: 2 ulp.
+
+#### log1pexp
+
+**In plain words:** Gives ln(1 + e^x). Use it where the plain formula loses digits.
+
+**Inputs:**
+- `x`: a real number, no unit.
+
+**Result:** A positive number.
+
+**It fails when:** Never. NaN gives NaN.
+
+**Method:** `ln_1p(e^x)` for `x <= 0` and `x + ln_1p(e^-x)` above 0.
+
+**More detail:** It does not overflow for large `x`. For example `log1pexp(-40.0)` is 4.248354255291589e-18. Slope: `expit(x)` (`log1pexp_u`).
+
+**How it fits:** Next to [expit](#expit), [log_expit](#log_expit).
+
+#### log1mexp
+
+**In plain words:** Gives ln(1 - e^x) for x at most 0. Use it where the plain formula loses digits.
+
+**Inputs:**
+- `x`: a real number, no unit, at most 0.
+
+**Result:** A value at most 0; `-infinity` at `x = 0`.
+
+**It fails when:** `x` above 0 or NaN (invalid input).
+
+**Method:** `ln(-expm1(x))` for `x` above -ln 2, else `ln_1p(-e^x)`.
+
+**More detail:** For example `log1mexp(-1e-10)` is -23.025850929990457.
+
+**How it fits:** Next to [log1pexp](#log1pexp), [logsubexp](#logsubexp).
+
+#### logaddexp
+
+**In plain words:** Gives ln(e^a + e^b). Use it where the plain formula loses digits.
+
+**Inputs:**
+- `a`, `b`: real numbers, no unit.
+
+**Result:** A real number.
+
+**It fails when:** Never. NaN gives NaN.
+
+**Method:** The larger argument plus `log1pexp(-|a - b|)`.
+
+**More detail:** For example `logaddexp(1000.0, 1000.0)` is 1000.6931471805599.
+
+**How it fits:** Next to [logsumexp](#logsumexp).
+
+#### logsubexp
+
+**In plain words:** Gives ln(e^a - e^b) for a at least b. Use it where the plain formula loses digits.
+
+**Inputs:**
+- `a`, `b`: real numbers, no unit, `a >= b`.
+
+**Result:** A real number; `-infinity` when `a = b`.
+
+**It fails when:** `a` below `b`, NaN, or `a = b = +infinity` (invalid input).
+
+**Method:** `a + log1mexp(b - a)`.
+
+**More detail:** For example `logsubexp(ln 2, 0)` is 0 (to rounding).
+
+**How it fits:** Next to [log1mexp](#log1mexp), [logaddexp](#logaddexp).
+
+#### logsumexp
+
+**In plain words:** Gives ln of the sum of e^x_i over a slice. Use it where the plain formula loses digits.
+
+**Inputs:**
+- `xs`: a slice of real numbers, no unit.
+
+**Result:** A real number. The empty slice gives `-infinity`; a `+infinity` member gives `+infinity`; a NaN member gives NaN.
+
+**It fails when:** Never.
+
+**Method:** The largest member `m` plus `ln_1p` of the sum of `e^(x_i - m)` over the other members.
+
+**More detail:** `logsumexp_weighted(xs, weights)` returns `(ln|s|, sign)` for `s = sum w_i e^(x_i)`; slices of different length are an invalid input. For example `logsumexp(&[1000.0, 1000.0, 1000.0])` is 1001.0986122886682.
+
+**How it fits:** Next to [logaddexp](#logaddexp).
+
+#### logit
+
+**In plain words:** Gives ln(p / (1 - p)). Use it where the plain formula loses digits.
+
+**Inputs:**
+- `p`: a real number, no unit, from 0 to 1.
+
+**Result:** A real number; `-infinity` at 0 and `+infinity` at 1.
+
+**It fails when:** `p` outside 0 to 1, or NaN (invalid input).
+
+**Method:** `ln_1p((2p - 1)/(1 - p))` for `p` from 1/4 to 3/4, else `ln(p/(1 - p))`.
+
+**More detail:** For example `logit(0.5)` is 0. Slope: `1/(p (1 - p))` (`logit_u`).
+
+**How it fits:** Next to [expit](#expit).
+
+#### expit
+
+**In plain words:** Gives 1 / (1 + e^-x), the logistic function. Use it where the plain formula loses digits.
+
+**Inputs:**
+- `x`: a real number, no unit.
+
+**Result:** A number from 0 to 1.
+
+**It fails when:** Never. NaN gives NaN.
+
+**Method:** One formula for each sign of `x`, so `e^x` never overflows.
+
+**More detail:** For example `expit(0.0)` is 0.5. Slope: `expit(x) (1 - expit(x))` (`expit_u`).
+
+**How it fits:** Next to [logit](#logit), [log_expit](#log_expit).
+
+#### log_expit
+
+**In plain words:** Gives ln(expit(x)). Use it where the plain formula loses digits.
+
+**Inputs:**
+- `x`: a real number, no unit.
+
+**Result:** A number at most 0.
+
+**It fails when:** Never. NaN gives NaN.
+
+**Method:** `-log1pexp(-x)`.
+
+**More detail:** For example `log_expit(-1000.0)` is -1000.
+
+**How it fits:** Next to [expit](#expit), [log1pexp](#log1pexp).
+
+#### xlogy
+
+**In plain words:** Gives x ln y, with 0 when x = 0. Use it where the plain formula loses digits.
+
+**Inputs:**
+- `x`, `y`: real numbers, no unit.
+
+**Result:** A real number.
+
+**It fails when:** Never. A negative `y` gives NaN.
+
+**Method:** The product, with the case `x = 0` first (also for `y = 0`).
+
+**More detail:** For example `xlogy(0.0, 0.0)` is 0. Slopes: `ln y` and `x/y` (`xlogy_u`).
+
+**How it fits:** Next to [xlog1py](#xlog1py).
+
+#### xlog1py
+
+**In plain words:** Gives x ln(1 + y), with 0 when x = 0. Use it where the plain formula loses digits.
+
+**Inputs:**
+- `x`, `y`: real numbers, no unit.
+
+**Result:** A real number.
+
+**It fails when:** Never.
+
+**Method:** The product with `ln_1p(y)`.
+
+**More detail:** For example `xlog1py(2.0, 1e-10)` is 2e-10 to full precision.
+
+**How it fits:** Next to [xlogy](#xlogy).
+
+#### entr
+
+**In plain words:** Gives -x ln x. Use it where the plain formula loses digits.
+
+**Inputs:**
+- `x`: a real number, no unit.
+
+**Result:** `-x ln x` for `x > 0`, 0 at 0, `-infinity` below 0.
+
+**It fails when:** Never.
+
+**Method:** The product.
+
+**More detail:** For example `entr(1.0)` is 0.
+
+**How it fits:** Next to [rel_entr](#rel_entr).
+
+#### rel_entr
+
+**In plain words:** Gives x ln(x / y). Use it where the plain formula loses digits.
+
+**Inputs:**
+- `x`, `y`: real numbers, no unit.
+
+**Result:** `x ln(x/y)` for both above 0; 0 for `x = 0` and `y >= 0`; else `+infinity`.
+
+**It fails when:** Never.
+
+**Method:** `ln_1p((x - y)/y)` when `x/y` is between 1/2 and 2, else `ln(x/y)` (a difference of logs when the ratio leaves the range).
+
+**More detail:** For example `rel_entr(1.0, 2.0)` is -0.6931471805599453.
+
+**How it fits:** Next to [entr](#entr).
+
+#### sinc
+
+**In plain words:** Gives sin(x) / x. Use it where the plain formula loses digits.
+
+**Inputs:**
+- `x`: a real number in radian.
+
+**Result:** A number from about -0.22 to 1; 1 at 0; 0 for infinite `x`.
+
+**It fails when:** Never.
+
+**Method:** `sin(x)/x`.
+
+**More detail:** This is not the NumPy `sinc`: that one is [sinc_pi](#sinc_pi). Slope: `(cos x - sinc x)/x` (`sinc_u`). For example `sinc(1.0)` is 0.8414709848078965.
+
+**How it fits:** Next to [sinc_pi](#sinc_pi).
+
+#### sinc_pi
+
+**In plain words:** Gives sin(pi x) / (pi x), the NumPy sinc. Use it where the plain formula loses digits.
+
+**Inputs:**
+- `x`: a real number in half turns.
+
+**Result:** A number from about -0.22 to 1; exact 0 at the whole numbers other than 0.
+
+**It fails when:** Never.
+
+**Method:** `x` is reduced modulo 2 before the multiplication by pi.
+
+**More detail:** For example `sinc_pi(3.0)` is exactly 0 and `sinc_pi(0.5)` is 0.6366197723675814.
+
+**How it fits:** Next to [sinc](#sinc).
+
+#### cosm1
+
+**In plain words:** Gives cos(x) - 1. Use it where the plain formula loses digits.
+
+**Inputs:**
+- `x`: a real number in radian.
+
+**Result:** A number from -2 to 0.
+
+**It fails when:** Never.
+
+**Method:** `-2 sin^2(x/2)`.
+
+**More detail:** For example `cosm1(1e-5)` is -4.9999999999583333e-11.
+
+**How it fits:** Next to [exprel](#exprel).
+
+#### exprel
+
+**In plain words:** Gives (e^x - 1) / x. Use it where the plain formula loses digits.
+
+**Inputs:**
+- `x`: a real number, no unit.
+
+**Result:** A positive number; 1 at 0.
+
+**It fails when:** Never.
+
+**Method:** `expm1(x)/x`; for large `x` the exponential is split in two halves.
+
+**More detail:** For example `exprel(1e-10)` is 1.00000000005. Slope: `(e^x - exprel)/x` (`exprel_u`).
+
+**How it fits:** Next to [powm1](#powm1).
+
+#### powm1
+
+**In plain words:** Gives x^y - 1. Use it where the plain formula loses digits.
+
+**Inputs:**
+- `x`, `y`: real numbers, no unit. `x` below 0 needs a whole number `y`.
+
+**Result:** A real number.
+
+**It fails when:** NaN, or `x` below 0 with a non-whole `y` (invalid input).
+
+**Method:** `expm1(y ln x)` when `|y ln x|` is below 1/2, else the plain power minus 1.
+
+**More detail:** For example `powm1(2.0, 0.5)` is 0.41421356237309503.
+
+**How it fits:** Next to [exprel](#exprel).
+
+#### sqrt1pm1
+
+**In plain words:** Gives sqrt(1 + x) - 1. Use it where the plain formula loses digits.
+
+**Inputs:**
+- `x`: a real number, no unit, at least -1.
+
+**Result:** A number at least -1.
+
+**It fails when:** `x` below -1 or NaN (invalid input).
+
+**Method:** `x/(sqrt(1 + x) + 1)`.
+
+**More detail:** For example `sqrt1pm1(1e-10)` is 4.9999999998750e-11 (to full precision).
+
+**How it fits:** Next to [log1pmx](#log1pmx).
+
+#### log1pmx
+
+**In plain words:** Gives ln(1 + x) - x. Use it where the plain formula loses digits.
+
+**Inputs:**
+- `x`: a real number, no unit, above -1.
+
+**Result:** A number at most 0; `-infinity` for `x = +infinity`.
+
+**It fails when:** `x` at most -1 or NaN (invalid input).
+
+**Method:** The series `-x^2/2 + x^3/3 - ...` (Horner's rule) for `|x|` below 1/2, else `ln_1p(x) - x`.
+
+**More detail:** For example `log1pmx(1e-4)` is -4.9996666916646668e-9.
+
+**How it fits:** Next to [sqrt1pm1](#sqrt1pm1).
+
+#### hypot3
+
+**In plain words:** Gives sqrt(x^2 + y^2 + z^2). Use it where the plain formula loses digits.
+
+**Inputs:**
+- `x`, `y`, `z`: real numbers, same unit.
+
+**Result:** A number at least 0, in the unit of the inputs.
+
+**It fails when:** Never. An infinite input gives `+infinity`, else NaN gives NaN.
+
+**Method:** The direct root, or the arguments divided by the largest magnitude when a square could overflow or underflow.
+
+**More detail:** For example `hypot3(2.0, 3.0, 6.0)` is 7 and `hypot3(1e200, 1e200, 1e200)` is finite.
+
+**How it fits:** Next to [logsumexp](#logsumexp).
+
+## Polylogarithm, Fermi-Dirac and Bose-Einstein integrals
+
+The polylogarithm `Li_s(x)` is the sum of `x^n / n^s` for `n = 1, 2, ...`. The Fermi-Dirac integral `F_s(x)` gives the carrier density of a degenerate gas; the Bose-Einstein integral `G_s(x)` gives the density of a Bose gas. They are linked by `F_s(x) = -Li_{s+1}(-e^x)` and `G_s(x) = Li_{s+1}(e^x)`. Both integrals include the factor `1/Gamma(s+1)`: some physics texts leave it out, so multiply by `Gamma(s+1)` to get their integral. The functions work for `f32` and `f64`. See `docs/expansion/polylog-and-fermi-dirac-rs.md`.
+
+### polylog
+
+**In plain words:** Gives the polylogarithm `Li_s(x)` of real order `s` for real `x` up to 1.
+
+**Inputs:**
+- `s`: the order, a real number, no unit, finite (guaranteed from -10 to 30)
+- `x`: a real number, no unit, finite, at most 1 (at 1 the order must be above 1)
+
+**Result:** The value `Li_s(x)`, no unit. `Li_s(1)` is `zeta(s)`.
+
+**It fails when:** `s` or `x` is not finite, `x > 1` (the value is complex), or `x = 1` with `s <= 1` (invalid input). The text "not supported" (no value) means that no method reaches 1e-13 there: non-whole `s < 0` with `x < -1`, and non-whole `s` within 0.01 of a whole number for `1/2 < x < 1`.
+
+**Uncertain form:** `polylog_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for each input, in the order of the plain call. `polylog_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite s, finite x at most 1; x = 1 needs s > 1; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** corners (a formula change that the full gradient covers: the result is given with a near_limit warning and the larger std_dev) at the method switches of the plain call; no jump is known inside the range. An output with no finite slope (a pole or an overflow) is unavailable and the reason is given; a function with one output then gives an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
+**Method:** Series for `|x| <= 1/2`; closed forms for whole `s <= 1`; `dilog` for `s = 2`; an expansion in `ln x` with `zeta` for `1/2 < x < 1`; the Fermi-Dirac integral for `x < -1/2`.
+
+**More detail:** The relative error is at most 3.2e-14 in the tests. For example `polylog(3.0_f64, 0.5)` is 0.5372131936080402.
+
+**How it fits:** [fermi_dirac](#fermi_dirac) and [bose_einstein](#bose_einstein) are `Li` at `-e^x` and `e^x`; [zeta](#zeta) is the value at `x = 1`.
+
+
+### fermi_dirac
+
+**In plain words:** Gives the Fermi-Dirac integral `F_s(x)` of order `s`: the integral of `t^s / (e^(t-x) + 1)` from 0 to infinity, divided by `Gamma(s+1)`.
+
+**Inputs:**
+- `s`: the order, a real number, no unit, above -1 (guaranteed up to 30)
+- `x`: a real number, no unit, finite: the chemical potential in units of `kT` (guaranteed from -700 to 100000)
+
+**Result:** The value `F_s(x)`, no unit. For `x` far below 0 it is `e^x`; for large `x` it is about `x^(s+1) / Gamma(s+2)`.
+
+**It fails when:** `s` or `x` is not finite, or `s <= -1` (invalid input). The result is above the largest number (no value).
+
+**Uncertain form:** `fermi_dirac_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for each input, in the order of the plain call. `fermi_dirac_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite s above -1 and finite x; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** corners (a formula change that the full gradient covers: the result is given with a near_limit warning and the larger std_dev) at the method switches of the plain call; no jump is known inside the range. An output with no finite slope (a pole or an overflow) is unavailable and the reason is given; a function with one output then gives an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
+**Method:** Series for `x <= -ln 2`; otherwise a fixed tanh-sinh quadrature of the integral, split at the knee `t = x`.
+
+**More detail:** The relative error is at most 3.2e-14 in the tests. For example `fermi_dirac(0.5_f64, 0.0)` is 0.765147024625408.
+
+**How it fits:** [fermi_dirac_half](#fermi_dirac_half) and the two other named orders call it; `dF_s/dx = F_{s-1}(x)`.
+
+
+### fermi_dirac_minus_half
+
+**In plain words:** Gives the Fermi-Dirac integral of order -1/2, with the factor `1/Gamma(1/2)`. Use it for the carrier density of a semiconductor and for a degenerate electron gas.
+
+**Inputs:**
+- `x`: a real number, no unit, finite (guaranteed from -700 to 100000)
+
+**Result:** The value `F_(-1/2)(x)`, no unit.
+
+**It fails when:** `x` is not finite (invalid input). The result is above the largest number (no value).
+
+**Uncertain form:** none. `fermi_dirac_minus_half` takes plain numbers only. Reason: a one-argument wrapper of `fermi_dirac`; use `fermi_dirac_u` with order -0.5.
+
+**Method:** The same as [fermi_dirac](#fermi_dirac) with the fixed order.
+
+**More detail:** The relative error is at most 3.2e-14 in the tests. For example `fermi_dirac_minus_half(0.0_f64)` is the same as `fermi_dirac(-0.5_f64, 0.0)`.
+
+**How it fits:** A named order of [fermi_dirac](#fermi_dirac).
+
+
+### fermi_dirac_half
+
+**In plain words:** Gives the Fermi-Dirac integral of order 1/2, with the factor `1/Gamma(3/2)`. Use it for the carrier density of a semiconductor and for a degenerate electron gas.
+
+**Inputs:**
+- `x`: a real number, no unit, finite (guaranteed from -700 to 100000)
+
+**Result:** The value `F_(1/2)(x)`, no unit.
+
+**It fails when:** `x` is not finite (invalid input). The result is above the largest number (no value).
+
+**Uncertain form:** none. `fermi_dirac_half` takes plain numbers only. Reason: a one-argument wrapper of `fermi_dirac`; use `fermi_dirac_u` with order 0.5.
+
+**Method:** The same as [fermi_dirac](#fermi_dirac) with the fixed order.
+
+**More detail:** The relative error is at most 3.2e-14 in the tests. For example `fermi_dirac_half(5.0_f64)` is 8.844208895242954`.
+
+**How it fits:** A named order of [fermi_dirac](#fermi_dirac).
+
+
+### fermi_dirac_three_halves
+
+**In plain words:** Gives the Fermi-Dirac integral of order 3/2, with the factor `1/Gamma(5/2)`. Use it for the carrier density of a semiconductor and for a degenerate electron gas.
+
+**Inputs:**
+- `x`: a real number, no unit, finite (guaranteed from -700 to 100000)
+
+**Result:** The value `F_(3/2)(x)`, no unit.
+
+**It fails when:** `x` is not finite (invalid input). The result is above the largest number (no value).
+
+**Uncertain form:** none. `fermi_dirac_three_halves` takes plain numbers only. Reason: a one-argument wrapper of `fermi_dirac`; use `fermi_dirac_u` with order 1.5.
+
+**Method:** The same as [fermi_dirac](#fermi_dirac) with the fixed order.
+
+**More detail:** The relative error is at most 3.2e-14 in the tests. For example `fermi_dirac_three_halves(0.0_f64)` is the same as `fermi_dirac(1.5_f64, 0.0)`.
+
+**How it fits:** A named order of [fermi_dirac](#fermi_dirac).
+
+
+### bose_einstein
+
+**In plain words:** Gives the Bose-Einstein integral `G_s(x)` of order `s`: the integral of `t^s / (e^(t-x) - 1)` from 0 to infinity, divided by `Gamma(s+1)`.
+
+**Inputs:**
+- `s`: the order, a real number, no unit, above -1 (above 0 when `x = 0`)
+- `x`: a real number, no unit, at most 0
+
+**Result:** The value `G_s(x)`, no unit. `G_s(0)` is `zeta(s+1)`.
+
+**It fails when:** `s` or `x` is not finite, `s <= -1`, `x > 0`, or `x = 0` with `s <= 0` (invalid input). The text "not supported" (no value) means a non-whole `s + 1` within 0.01 of a whole number for `-ln 2 < x < 0`.
+
+**Uncertain form:** `bose_einstein_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for each input, in the order of the plain call. `bose_einstein_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite s above -1 and x at most 0; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** corners (a formula change that the full gradient covers: the result is given with a near_limit warning and the larger std_dev) at the method switches of the plain call; no jump is known inside the range. An output with no finite slope (a pole or an overflow) is unavailable and the reason is given; a function with one output then gives an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
+**Method:** Series for `x <= -ln 2`; otherwise the expansion in `x` with `zeta` and `Gamma`.
+
+**More detail:** The relative error is at most 3.2e-14 in the tests. For example `bose_einstein(0.5_f64, -1.0)` is 0.428440734599838.
+
+**How it fits:** `G_s(x) = Li_{s+1}(e^x)`; [polylog](#polylog) and [fermi_dirac](#fermi_dirac) are the related functions.
 
 ## Fresnel and trigonometric integrals
 

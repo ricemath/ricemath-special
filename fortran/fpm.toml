@@ -8,6 +8,7 @@ description = "Fortran interface (iso_c_binding) to the ricemath-special C libra
 auto-executables = false
 auto-examples = false
 auto-tests = false
+link = ["ricemath_special_capi"]
 
 [[test]]
 name = "replay"
