@@ -1065,6 +1065,78 @@ Calls the C function `rm_special_bessel_k_fill`. It returns an array that holds 
 
 Calls the C function `rm_special_bessel_ke_fill`. It returns an array that holds the values in order. An input that the library cannot use throws `SpecialException`.
 
+### BesselJNu
+
+`double BesselJNu(double nu, double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** 
+
+### BesselYNu
+
+`double BesselYNu(double nu, double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** 
+
+### BesselINu
+
+`double BesselINu(double nu, double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** 
+
+### BesselKNu
+
+`double BesselKNu(double nu, double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** 
+
+### BesselINuScaled
+
+`double BesselINuScaled(double nu, double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** 
+
+### BesselKNuScaled
+
+`double BesselKNuScaled(double nu, double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** 
+
+### BesselJyNu
+
+`double BesselJyNu(double nu, double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** 
+
+### BesselIkNu
+
+`double BesselIkNu(double nu, double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** 
+
+### BesselJZero
+
+`double BesselJZero(uint n, uint k)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** 
+
+### BesselYZero
+
+`double BesselYZero(uint n, uint k)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** 
+
+### BesselJPrimeZero
+
+`double BesselJPrimeZero(uint n, uint k)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** 
+
+### BesselJZeros
+
+`double BesselJZeros(uint n, double len)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** 
+
 ### Airy
 
 `double Airy(double x)` and an overload with `float` arguments and a `float` result.

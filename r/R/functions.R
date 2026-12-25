@@ -105,6 +105,18 @@
   bessel_ie_fill = c("x", "len"),
   bessel_k_fill = c("x", "len"),
   bessel_ke_fill = c("x", "len"),
+  bessel_j_nu = c("nu", "x"),
+  bessel_y_nu = c("nu", "x"),
+  bessel_i_nu = c("nu", "x"),
+  bessel_k_nu = c("nu", "x"),
+  bessel_i_nu_scaled = c("nu", "x"),
+  bessel_k_nu_scaled = c("nu", "x"),
+  bessel_jy_nu = c("nu", "x"),
+  bessel_ik_nu = c("nu", "x"),
+  bessel_j_zero = c("n", "k"),
+  bessel_y_zero = c("n", "k"),
+  bessel_j_prime_zero = c("n", "k"),
+  bessel_j_zeros = c("n", "len"),
   airy = c("x"),
   airy_scaled = c("x"),
   airy_ai_zeros = c("len"),
@@ -148,9 +160,9 @@
   log_integral_offset = c("x")
 )
 
-.uint_names <- c("expint_en", "polygamma", "spherical_bessel_j", "spherical_bessel_y")
+.uint_names <- c("expint_en", "polygamma", "spherical_bessel_j", "spherical_bessel_y", "bessel_j_zero", "bessel_y_zero", "bessel_j_prime_zero", "bessel_j_zeros")
 .int_names <- c("bessel_jn", "bessel_yn", "bessel_in", "bessel_ine", "bessel_kn", "bessel_kne")
-.len_names <- c("bessel_j_fill", "bessel_y_fill", "bessel_i_fill", "bessel_ie_fill", "bessel_k_fill", "bessel_ke_fill", "airy_ai_zeros", "airy_aip_zeros", "airy_bi_zeros", "airy_bip_zeros")
+.len_names <- c("bessel_j_fill", "bessel_y_fill", "bessel_i_fill", "bessel_ie_fill", "bessel_k_fill", "bessel_ke_fill", "bessel_j_zeros", "airy_ai_zeros", "airy_aip_zeros", "airy_bi_zeros", "airy_bip_zeros")
 .vec_names <- c("logsumexp")
 
 .fail <- function(kind, message, code, field, reason) {
@@ -760,6 +772,54 @@ rm_bessel_k_fill_f32 <- function(x, len) .invoke("bessel_k_fill", TRUE, list(x, 
 rm_bessel_ke_fill <- function(x, len) .invoke("bessel_ke_fill", FALSE, list(x, len))
 
 rm_bessel_ke_fill_f32 <- function(x, len) .invoke("bessel_ke_fill", TRUE, list(x, len))
+
+rm_bessel_j_nu <- function(nu, x) .invoke("bessel_j_nu", FALSE, list(nu, x))
+
+rm_bessel_j_nu_f32 <- function(nu, x) .invoke("bessel_j_nu", TRUE, list(nu, x))
+
+rm_bessel_y_nu <- function(nu, x) .invoke("bessel_y_nu", FALSE, list(nu, x))
+
+rm_bessel_y_nu_f32 <- function(nu, x) .invoke("bessel_y_nu", TRUE, list(nu, x))
+
+rm_bessel_i_nu <- function(nu, x) .invoke("bessel_i_nu", FALSE, list(nu, x))
+
+rm_bessel_i_nu_f32 <- function(nu, x) .invoke("bessel_i_nu", TRUE, list(nu, x))
+
+rm_bessel_k_nu <- function(nu, x) .invoke("bessel_k_nu", FALSE, list(nu, x))
+
+rm_bessel_k_nu_f32 <- function(nu, x) .invoke("bessel_k_nu", TRUE, list(nu, x))
+
+rm_bessel_i_nu_scaled <- function(nu, x) .invoke("bessel_i_nu_scaled", FALSE, list(nu, x))
+
+rm_bessel_i_nu_scaled_f32 <- function(nu, x) .invoke("bessel_i_nu_scaled", TRUE, list(nu, x))
+
+rm_bessel_k_nu_scaled <- function(nu, x) .invoke("bessel_k_nu_scaled", FALSE, list(nu, x))
+
+rm_bessel_k_nu_scaled_f32 <- function(nu, x) .invoke("bessel_k_nu_scaled", TRUE, list(nu, x))
+
+rm_bessel_jy_nu <- function(nu, x) .invoke("bessel_jy_nu", FALSE, list(nu, x))
+
+rm_bessel_jy_nu_f32 <- function(nu, x) .invoke("bessel_jy_nu", TRUE, list(nu, x))
+
+rm_bessel_ik_nu <- function(nu, x) .invoke("bessel_ik_nu", FALSE, list(nu, x))
+
+rm_bessel_ik_nu_f32 <- function(nu, x) .invoke("bessel_ik_nu", TRUE, list(nu, x))
+
+rm_bessel_j_zero <- function(n, k) .invoke("bessel_j_zero", FALSE, list(n, k))
+
+rm_bessel_j_zero_f32 <- function(n, k) .invoke("bessel_j_zero", TRUE, list(n, k))
+
+rm_bessel_y_zero <- function(n, k) .invoke("bessel_y_zero", FALSE, list(n, k))
+
+rm_bessel_y_zero_f32 <- function(n, k) .invoke("bessel_y_zero", TRUE, list(n, k))
+
+rm_bessel_j_prime_zero <- function(n, k) .invoke("bessel_j_prime_zero", FALSE, list(n, k))
+
+rm_bessel_j_prime_zero_f32 <- function(n, k) .invoke("bessel_j_prime_zero", TRUE, list(n, k))
+
+rm_bessel_j_zeros <- function(n, len) .invoke("bessel_j_zeros", FALSE, list(n, len))
+
+rm_bessel_j_zeros_f32 <- function(n, len) .invoke("bessel_j_zeros", TRUE, list(n, len))
 
 rm_airy <- function(x) .invoke("airy", FALSE, list(x))
 
