@@ -165,16 +165,23 @@ fn the_facts_file_equals_the_code_and_a_wrong_count_fails() {
     }
     for e in fs::read_dir(root().join("spec")).unwrap() {
         let e = e.unwrap().path();
-        fs::copy(&e, dir.join("spec").join(e.file_name().unwrap())).unwrap();
+        if e.is_file() {
+            fs::copy(&e, dir.join("spec").join(e.file_name().unwrap())).unwrap();
+        }
     }
     for m in fs::read_dir(root().join("src")).unwrap() {
         let m = m.unwrap().path();
-        fs::copy(&m, dir.join("src").join(m.file_name().unwrap())).unwrap();
+        if m.is_file() {
+            fs::copy(&m, dir.join("src").join(m.file_name().unwrap())).unwrap();
+        }
     }
     let (ok, err) = run_docs(&dir);
     assert!(ok, "{err}");
     let facts = fs::read_to_string(dir.join("docs/bulk-facts.json")).unwrap();
-    let wrong = facts.replace("\"functions_with_bulk_call\": 47", "\"functions_with_bulk_call\": 46");
+    let wrong = facts.replace(
+        "\"functions_with_bulk_call\": 47",
+        "\"functions_with_bulk_call\": 46",
+    );
     assert_ne!(facts, wrong);
     fs::write(dir.join("docs/bulk-facts.json"), wrong).unwrap();
     let (ok, err) = run_docs(&dir);
@@ -188,8 +195,14 @@ fn the_facts_file_equals_the_code_and_a_wrong_count_fails() {
 fn the_facts_file_names_functions_and_rows_and_no_machine() {
     let text = fs::read_to_string(root().join("docs/bulk-facts.json")).unwrap();
     assert!(text.matches("\"function\"").count() >= 8);
-    assert_eq!(text.matches("\"function\"").count(), text.matches("\"rows\"").count());
-    assert_eq!(text.matches("\"rows\"").count(), text.matches("\"ns_per_row\"").count());
+    assert_eq!(
+        text.matches("\"function\"").count(),
+        text.matches("\"rows\"").count()
+    );
+    assert_eq!(
+        text.matches("\"rows\"").count(),
+        text.matches("\"ns_per_row\"").count()
+    );
     for word in ["machine", "hostname", "host\""] {
         assert!(!text.to_lowercase().contains(word), "{word}");
     }
@@ -206,5 +219,9 @@ fn the_check_self_test_passes() {
         .current_dir(root())
         .output()
         .expect("python3");
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
 }
