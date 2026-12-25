@@ -8,6 +8,7 @@
    or is not in the table, is an error (the list must not go stale). The check names each one.
 """
 
+import json
 import pathlib
 import re
 import sys
@@ -80,7 +81,7 @@ def listed(root: pathlib.Path) -> set[str]:
 
 def check(root: pathlib.Path) -> list[str]:
     """Return the error lines."""
-    errors = []
+    errors = check_facts(root) + check_sources(root)
     table = table_names(root)
     for mod, name in fitting(root):
         if name not in table:
@@ -108,12 +109,99 @@ def check(root: pathlib.Path) -> list[str]:
     return errors
 
 
+LANGUAGE_MARKERS = {
+    "rust": ("src/bulk.rs", "pub fn call_batch("),
+    "c": ("capi/src/bulk.rs", "fn rm_special_call_batch("),
+    "python": ("python/pyrmathspecial/_bulk.py", "def call_batch("),
+}
+
+
+def code_languages(root: pathlib.Path) -> list[str]:
+    """Return the sorted languages whose source has the bulk call."""
+    found = []
+    for lang, (rel, marker) in LANGUAGE_MARKERS.items():
+        path = root / rel
+        if path.is_file() and marker in path.read_text(encoding="utf-8"):
+            found.append(lang)
+    return sorted(found)
+
+
+def check_facts(root: pathlib.Path) -> list[str]:
+    """Compare docs/bulk-facts.json with the code; return the error lines."""
+    path = root / "docs" / "bulk-facts.json"
+    if not path.is_file():
+        return ["docs/bulk-facts.json: missing"]
+    facts = json.loads(path.read_text(encoding="utf-8"))
+    errors = []
+    table = table_names(root)
+    if facts.get("functions_with_bulk_call") != len(table):
+        errors.append(
+            f"docs/bulk-facts.json: functions_with_bulk_call is "
+            f"{facts.get('functions_with_bulk_call')}, the table has {len(table)}"
+        )
+    if facts.get("languages") != code_languages(root):
+        errors.append(
+            f"docs/bulk-facts.json: languages {facts.get('languages')} differ from "
+            f"the code {code_languages(root)}"
+        )
+    for k, m in enumerate(facts.get("measurements", [])):
+        if m.get("function") not in table:
+            errors.append(f"docs/bulk-facts.json: measurement {k} has no known function")
+        if not isinstance(m.get("rows"), int) or not isinstance(m.get("ns_per_row"), float):
+            errors.append(f"docs/bulk-facts.json: measurement {k} needs rows and ns_per_row")
+    text = path.read_text(encoding="utf-8").lower()
+    for word in ("machine", "hostname", "cpu"):
+        if word in text:
+            errors.append(f"docs/bulk-facts.json: names a machine ('{word}')")
+    return errors
+
+
+def check_sources(root: pathlib.Path) -> list[str]:
+    """Each table function needs a ``Sources`` line in its section of docs/pages/functions.md."""
+    page = (root / "docs" / "pages" / "functions.md").read_text(encoding="utf-8")
+    errors = []
+    for name in table_names(root):
+        m = re.search(rf"^### {re.escape(name)}\n(.*?)(?=^###? |\Z)", page, re.M | re.S)
+        if not m or "**Sources:**" not in m.group(1):
+            errors.append(f"docs/pages/functions.md: {name} has no Sources line")
+    return errors
+
+
+def self_test() -> list[str]:
+    """Check that a wrong count and a wrong language list fail (on a copy of the facts)."""
+    import shutil
+    import tempfile
+
+    root = pathlib.Path(__file__).resolve().parent.parent
+    errors = []
+    with tempfile.TemporaryDirectory() as tmp:
+        copy = pathlib.Path(tmp)
+        for rel in ["docs/bulk-facts.json", "src/bulk.rs", *[v[0] for v in LANGUAGE_MARKERS.values()]]:
+            (copy / rel).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(root / rel, copy / rel)
+        if check_facts(copy):
+            errors.append("self-test: the unchanged facts fail")
+        facts_path = copy / "docs" / "bulk-facts.json"
+        facts = json.loads(facts_path.read_text(encoding="utf-8"))
+        for key, bad in (("functions_with_bulk_call", 1), ("languages", ["rust"])):
+            changed = dict(facts, **{key: bad})
+            facts_path.write_text(json.dumps(changed), encoding="utf-8")
+            if not check_facts(copy):
+                errors.append(f"self-test: a wrong {key} passes")
+    return errors
+
+
 def main() -> None:
     """Run the check; with --list, print the functions that need a list entry."""
     args = sys.argv[1:]
     root = pathlib.Path(__file__).resolve().parent.parent
     if "--root" in args:
         root = pathlib.Path(args[args.index("--root") + 1])
+    if "--self-test" in args:
+        problems = self_test()
+        for e in problems:
+            print(f"check_bulk: {e}", file=sys.stderr)
+        sys.exit(1 if problems else 0)
     if "--list" in args:
         cited = spec_has_citation(root)
         for name in table_names(root):
