@@ -1,6 +1,6 @@
 # Bessel I and K of real order (SPECIAL-BESSEL-REAL-ORDER-RS, part 1)
 
-Module `ricemath_special::bessel_real`. Part 2 adds J and Y. Part 3 adds the `_u` and `_f32` forms.
+Module `ricemath_special::bessel_real`. Part 2 (below) adds J and Y. Part 3 adds the `_u` and `_f32` forms.
 No draft of `docs/sverif/proposed/` or `docs/sverif/expansion.md` names these functions; no draft was moved.
 
 ## Signatures and measured accuracy
@@ -51,3 +51,59 @@ No region returns "not supported" because of accuracy.
 `python3 -I tools/oracle/gen_bessel_real.py --check` confirms at 20 points (60 digits): the K integral, the K and I
 recurrences, the Wronskian, 10.27.2, 10.27.3, 10.25.2 and `K_{1/2} = sqrt(pi/(2x)) e^-x`.
 `--write tests/data/bessel_real/ik.tsv` writes the table. The generator shares no code with the crate.
+
+# Part 2: J and Y of real order (SPECIAL-BESSEL-REAL-ORDER-RS-2)
+
+No draft of `docs/sverif/proposed/` or `docs/sverif/expansion.md` was read as naming these functions; no draft was moved.
+
+## Signatures and measured accuracy
+
+All take `nu` and `x` (dimensionless reals, `|nu| <= 200`, `0 <= x <= 100000`).
+
+- `bessel_j_nu<T: Float>(nu: T, x: T) -> Result<T, Error>`: `J_nu(x)`.
+- `bessel_y_nu<T: Float>(nu: T, x: T) -> Result<T, Error>`: `Y_nu(x)`.
+- `bessel_jy_nu<T: Float>(nu: T, x: T) -> Result<(T, T), Error>`: the pair `(J, Y)`; each value is bit for bit the single call.
+
+Measured against mpmath (60 digits) at 1139 points (`tests/data/bessel_real/jy.tsv`, 2181 values; 1400 answered,
+781 refused as "not supported"): worst relative error 6.7e-15 over all answered values with `|value| >= 1e-3`,
+worst absolute error 6.0e-15 (near zeros). Non-whole `nu` outside the transition region: at most 2.2e-15 (10 ulp, the test bound).
+The 6.7e-15 cases are in the transition region (bound 1e-13) or whole `nu` (the result of `bessel_yn`: `Y_50(0.1)` and
+`Y_100(0.1)` are 3e-15 off the reference). The absolute bound 1e-15 near zeros is not met everywhere: the series
+refusal threshold is 2e-15 absolute, and the test allows 1e-14 only for whole order.
+
+## Method
+
+1. Whole `nu`: `bessel_jn`, `bessel_yn` (the same result). `|nu| <= 200` and `x <= 1e5` for these too.
+2. Other `nu`: the power series DLMF 10.2.2 (read via the task text) for `J_nu` and `J_-nu`. The first term is made with
+   double-double products (no overflow of the gamma function, no loss from 200 roundings). `Gamma(1 + mu)` for
+   `0 <= mu < 1` is the exponential of the crate's `ln Gamma(1 + a)` series for `a <= 1/4`; above it
+   `Gamma(20 + a) / prod (a + j)` with the crate's `ln_gamma_difference` (derived from the recurrence of Gamma; the crate's
+   own `gamma_core` is 7 ulp off here). Negative order uses the reflection `1/Gamma(1 + o) = -sin(pi o) Gamma(-o) / pi` (derived, not read).
+3. `Y_nu = (J_nu cos(nu pi) - J_-nu) / sin(nu pi)`, DLMF 10.2.3 (read via the task text), for both signs of `nu`.
+4. A rounding bound `2 eps * (largest term) / |sum|` (and `/ |sin(nu pi)|` for `Y`) decides: if it is above 2e-15 relative
+   and above 2e-15 absolute, the call returns `Error::NoValue` "not supported". No wrong digit is returned.
+
+## Region that answers ("supported") and what is refused
+
+- Whole `nu`: all `x` in `0 < x <= 1e5` (integer functions).
+- Non-whole `nu` at least 0.25 from a whole number and `x <= 1.5 sqrt(|nu| + 1)`: answered (tested: every such point of the table).
+  Other non-whole points answer when the bound allows it (1400 of 2181 values), else "not supported".
+- Refused with "not supported": non-whole `nu` with larger `x` (series cancellation), `nu` within about 0.25 of a whole number for `Y`
+  (the formula 10.2.3 loses digits; `+-1e-8` of a whole number is always refused), and `x = 0` with negative non-whole `nu`.
+- `x = 0`: `J_0 = 1`, `J_nu = 0` for `nu > 0` and negative whole `nu`; `Y = -infinity` for `nu >= 0`, `Y_{-n} = (-1)^n Y_n`.
+- `|nu| > 200`, `x < 0`, `x > 1e5`, NaN, infinite: `Error::InvalidInput`.
+- A `Y` outside the range of `f64` (small `x`, large `nu`): `Error::NoValue`, as `bessel_yn` does.
+
+## Left out, with the reason
+
+- Large `x` for non-whole `nu` and `Y` near whole `nu`: the recurrences DLMF 10.6, the Wronskians 10.5, the asymptotic
+  expansions 10.17 and the uniform expansions 10.20 were not read, and no copy is in `docs/sources/`. No Temme or Steed method
+  was written (it was not derived and confirmed in this run). The region is smaller than the aim `0 < x <= 1e5`.
+- `f32` and `_u` forms: part 3.
+
+## Generator
+
+`python3 -I tools/oracle/gen_bessel_real.py --check` also confirms at 20 points (60 digits): the series 10.2.2 for `+-nu`,
+the formula 10.2.3 for `+-nu`, `J_1/2 = sqrt(2/(pi x)) sin x` and `Y_1/2 = -sqrt(2/(pi x)) cos x`.
+`--write-jy tests/data/bessel_real/jy.tsv` writes the table. The reflection of Gamma and the double-double steps are
+checked through the table.

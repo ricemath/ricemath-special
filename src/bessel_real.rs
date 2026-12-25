@@ -15,10 +15,16 @@
 //!   and the Wronskian `I_v K_{v+1} + I_{v+1} K_v = 1 / x` (derived, not read; confirmed by the
 //!   generator).
 //! - `I` of negative non-whole order for `x > 2`: DLMF 10.27.2.
+//!
+//! Part 2 adds `bessel_j_nu(nu, x)`, `bessel_y_nu(nu, x)` and `bessel_jy_nu(nu, x)` (the pair
+//! `(J, Y)`). Whole order calls the integer functions of `bessel`. Other order: the power series
+//! DLMF 10.2.2 for `J_nu` and `J_-nu`, and `Y_nu` from DLMF 10.2.3. The result is refused with
+//! "not supported" when the rounding error bound of the series is above the aim (large `x`, or
+//! `nu` near a whole number); the region is in `docs/expansion/bessel-real-order-rs.md`.
 
 use crate::error::Error;
 use crate::float::Float;
-use crate::gamma::{gamma_core, sin_pi};
+use crate::gamma::{cos_pi, gamma_core, ln_gamma_1p, ln_gamma_difference, sin_pi};
 
 /// Largest `|nu|` of this part.
 pub const MAX_NU: f64 = 200.0;
@@ -386,4 +392,286 @@ pub fn bessel_ik_nu<T: Float>(nu: T, x: T) -> Result<(T, T), Error> {
     let i = finite(up(is, xf))?;
     let k = finite(down(ks, xf))?;
     Ok((T::from_f64(i), T::from_f64(k)))
+}
+
+// ---------------------------------------------------------------------------------------------
+// Part 2: J and Y of real order.
+// ---------------------------------------------------------------------------------------------
+
+const JY_NOT_SUPPORTED: Error = Error::NoValue {
+    reason: "not supported: the series loses digits here (x large, or nu near a whole number)",
+};
+const JY_ZERO_NOT_SUPPORTED: Error = Error::NoValue {
+    reason: "not supported: negative non-whole order at x = 0",
+};
+
+/// `Gamma(1 + a)` for `0 <= a < 1`, more accurate than `gamma_core` here. Near 1 the exponential of
+/// the series `ln Gamma(1 + a)`; otherwise `Gamma(1 + a) = Gamma(20 + a) / prod_{j=1}^{19} (a + j)`
+/// with `Gamma(20 + a) = 19! exp(L(20, a))` (the difference of the crate, no cancellation) and the
+/// factors `j / (a + j)` multiplied in double-double.
+fn gamma_1p(a: f64) -> f64 {
+    if a <= 0.25 {
+        return libm::exp(ln_gamma_1p(a));
+    }
+    let mut r = (1.0, 0.0);
+    let mut j = 1.0;
+    while j < 20.0 {
+        r = dd_mul(r, dd_mul((j, 0.0), dd_inv(two_sum(a, j))));
+        j += 1.0;
+    }
+    (r.0 + r.1) * libm::exp(ln_gamma_difference(20.0, a))
+}
+
+fn two_sum(a: f64, b: f64) -> (f64, f64) {
+    let s = a + b;
+    let bb = s - a;
+    (s, (a - (s - bb)) + (b - bb))
+}
+
+/// Product of two double-double numbers.
+fn dd_mul(a: (f64, f64), b: (f64, f64)) -> (f64, f64) {
+    let p = a.0 * b.0;
+    let e = libm::fma(a.0, b.0, -p) + (a.0 * b.1 + a.1 * b.0);
+    let s = p + e;
+    (s, e - (s - p))
+}
+
+/// Reciprocal of a double-double number.
+fn dd_inv(a: (f64, f64)) -> (f64, f64) {
+    let q = 1.0 / a.0;
+    let r = libm::fma(-q, a.0, 1.0) - q * a.1;
+    (q, r * q)
+}
+
+/// Power series DLMF 10.2.2 of `J_o(x)` for `o` not a negative whole number, `x > 0`.
+/// Returns `(sum, largest |term|)`. The first term is made by a product, so large `|o|` does not
+/// overflow in the gamma function.
+fn j_series(o: f64, x: f64) -> (f64, f64) {
+    let h = 0.5 * x;
+    let ih = dd_inv((h, 0.0));
+    let mut t: (f64, f64);
+    if o >= 0.0 {
+        let n = libm::floor(o);
+        let mu = o - n;
+        t = (libm::pow(h, mu) / gamma_1p(mu), 0.0);
+        let mut j = 1.0;
+        while j <= n {
+            t = dd_mul(t, dd_mul((h, 0.0), dd_inv(two_sum(mu, j))));
+            j += 1.0;
+        }
+    } else {
+        // o = -(n + f), 0 < f < 1: 1 / Gamma(1 + o) = -sin(pi o) Gamma(n + f) / pi (reflection)
+        let a = -o;
+        let n = libm::floor(a);
+        let f = a - n;
+        let mut g = libm::pow(h, -f) * gamma_1p(f) * (-sin_pi(o) / core::f64::consts::PI);
+        if n < 1.0 {
+            g /= f;
+        }
+        t = (g, 0.0);
+        let mut j = 1.0;
+        while j < n {
+            t = dd_mul(t, dd_mul(two_sum(f, j), ih));
+            j += 1.0;
+        }
+        if n >= 1.0 {
+            t = dd_mul(t, ih);
+        }
+    }
+    let t = t.0 + t.1;
+    let mut t = t;
+    if !t.is_finite() || t == 0.0 {
+        return (t, libm::fabs(t));
+    }
+    let q = -h * h;
+    let mut sum = t;
+    let mut big = libm::fabs(t);
+    let mut k = 1.0;
+    loop {
+        t *= q / (k * (o + k));
+        sum += t;
+        big = big.max(libm::fabs(t));
+        if (k > -o && libm::fabs(t) < 1e-18 * big) || k > 500.0 {
+            break;
+        }
+        k += 1.0;
+    }
+    (sum, big)
+}
+
+/// Unit rounding error of the series sums, times a margin for the gamma function and `pow`.
+const SERIES_ERR: f64 = 2.0 * f64::EPSILON;
+
+fn whole_index(nu: f64) -> i32 {
+    // |nu| <= 200 here: a counting loop avoids a cast
+    let a = libm::fabs(nu);
+    let (mut n, mut t) = (0_i32, 0.0);
+    while t < a {
+        t += 1.0;
+        n += 1;
+    }
+    if nu < 0.0 { -n } else { n }
+}
+
+/// `(J, Y)` at `x > 0`; `Y` is skipped when `want_y` is false.
+fn jy_core(nu: f64, x: f64, want_y: bool) -> Result<(f64, f64), Error> {
+    if is_whole(nu) {
+        let n = whole_index(nu);
+        let j = crate::bessel::bessel_jn::<f64>(n, x)?;
+        let y = if want_y {
+            crate::bessel::bessel_yn::<f64>(n, x)?
+        } else {
+            0.0
+        };
+        return Ok((j, y));
+    }
+    let (j, jbig) = j_series(nu, x);
+    // J: the error bound is relative 1e-15 of the value, or absolute 1e-15 (zeros of J)
+    let jerr = SERIES_ERR * jbig;
+    if !(j.is_finite() && (jerr <= 2.0e-15 * libm::fabs(j) || jerr <= 2.0e-15)) {
+        return Err(JY_NOT_SUPPORTED);
+    }
+    if !want_y {
+        return Ok((j, 0.0));
+    }
+    let (jneg, jnegbig) = j_series(-nu, x);
+    let s = sin_pi(nu);
+    let y = (j * cos_pi(nu) - jneg) / s;
+    if !y.is_finite() {
+        return Err(OVERFLOW);
+    }
+    let yerr = SERIES_ERR * (jbig * libm::fabs(cos_pi(nu)) + jnegbig) / libm::fabs(s);
+    if !(yerr <= 2.0e-15 * libm::fabs(y) || yerr <= 2.0e-15) {
+        return Err(JY_NOT_SUPPORTED);
+    }
+    Ok((j, y))
+}
+
+/// `Y_nu(0+)` limit: `Err` when the text gives none.
+fn y_at_zero(nu: f64) -> Result<f64, Error> {
+    if is_whole(nu) {
+        // Y_n -> -infinity for n >= 0; Y_{-n} = (-1)^n Y_n
+        let odd = libm::fabs(libm::fmod(libm::fabs(nu), 2.0)) > 0.5;
+        return Ok(if nu < 0.0 && odd {
+            f64::INFINITY
+        } else {
+            f64::NEG_INFINITY
+        });
+    }
+    if nu > 0.0 {
+        Ok(f64::NEG_INFINITY)
+    } else {
+        Err(JY_ZERO_NOT_SUPPORTED)
+    }
+}
+
+/// `J_nu(0+)` limit.
+fn j_at_zero(nu: f64) -> Result<f64, Error> {
+    if nu == 0.0 {
+        Ok(1.0)
+    } else if nu > 0.0 || is_whole(nu) {
+        Ok(0.0)
+    } else {
+        Err(JY_ZERO_NOT_SUPPORTED)
+    }
+}
+
+/// Bessel function of the first kind `J_nu(x)` of real order.
+///
+/// # Usage
+///
+/// `nu` is the order (dimensionless, `|nu| <= 200`) and `x` is a dimensionless real with
+/// `0 <= x <= 100000`. At `x = 0` the limits are `J_0 = 1` and `J_nu = 0` for `nu > 0` and for
+/// whole negative `nu`. A whole `nu` gives the result of `bessel_jn`. Other `nu`: the power series
+/// (accurate for about `x <= 2 sqrt(|nu| + 1)`).
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for NaN or infinite arguments, `|nu| > 200`, `x < 0` or `x > 100000`;
+/// [`Error::NoValue`] ("not supported") for `x = 0` with negative non-whole `nu`, and where the
+/// series would lose digits (non-whole `nu` and larger `x`).
+///
+/// # Examples
+///
+/// ```
+/// let y = ricemath_special::bessel_real::bessel_j_nu(0.5_f64, 1.0_f64).unwrap();
+/// assert!((y - 0.671_396_707_141_803_1).abs() < 1e-15);
+/// ```
+///
+/// # See also
+///
+/// - [`bessel_y_nu`]: `Y` of real order.
+/// - [`bessel_jy_nu`]: `J` and `Y` in one call.
+pub fn bessel_j_nu<T: Float>(nu: T, x: T) -> Result<T, Error> {
+    let (n, xf) = (nu.to_f64(), x.to_f64());
+    check(n, xf)?;
+    if xf == 0.0 {
+        return j_at_zero(n).map(T::from_f64);
+    }
+    jy_core(n, xf, false).map(|(j, _)| T::from_f64(j))
+}
+
+/// Bessel function of the second kind `Y_nu(x)` of real order.
+///
+/// # Usage
+///
+/// As [`bessel_j_nu`]. At `x = 0` the result is `-infinity` for `nu >= 0` (and for negative whole
+/// `nu` the sign is `(-1)^nu` times that). Non-whole `nu` uses DLMF 10.2.3 on the two series; the
+/// call is refused where that loses digits (`nu` within about 0.25 of a whole number, or larger `x`).
+///
+/// # Errors
+///
+/// As [`bessel_j_nu`]; [`Error::NoValue`] also when the result is outside the range of `f64`
+/// (small `x`, large `nu`), as for `bessel_yn`.
+///
+/// # Examples
+///
+/// ```
+/// let y = ricemath_special::bessel_real::bessel_y_nu(0.5_f64, 1.0_f64).unwrap();
+/// assert!((y + 0.431_098_868_018_376_08).abs() < 1e-15);
+/// ```
+///
+/// # See also
+///
+/// - [`bessel_j_nu`]: `J` of real order.
+/// - [`bessel_jy_nu`]: `J` and `Y` in one call.
+pub fn bessel_y_nu<T: Float>(nu: T, x: T) -> Result<T, Error> {
+    let (n, xf) = (nu.to_f64(), x.to_f64());
+    check(n, xf)?;
+    if xf == 0.0 {
+        return y_at_zero(n).map(T::from_f64);
+    }
+    jy_core(n, xf, true).map(|(_, y)| T::from_f64(y))
+}
+
+/// The pair `(J_nu(x), Y_nu(x))` in one call.
+///
+/// # Usage
+///
+/// As [`bessel_j_nu`]. The two series are summed once.
+///
+/// # Errors
+///
+/// As [`bessel_y_nu`] (the pair fails when `Y` fails).
+///
+/// # Examples
+///
+/// ```
+/// let (j, y) = ricemath_special::bessel_real::bessel_jy_nu(0.5_f64, 1.0_f64).unwrap();
+/// assert!((j - 0.671_396_707_141_803_1).abs() < 1e-15);
+/// assert!((y + 0.431_098_868_018_376_08).abs() < 1e-15);
+/// ```
+///
+/// # See also
+///
+/// - [`bessel_j_nu`]: `J` alone.
+/// - [`bessel_y_nu`]: `Y` alone.
+pub fn bessel_jy_nu<T: Float>(nu: T, x: T) -> Result<(T, T), Error> {
+    let (n, xf) = (nu.to_f64(), x.to_f64());
+    check(n, xf)?;
+    if xf == 0.0 {
+        return Ok((T::from_f64(j_at_zero(n)?), T::from_f64(y_at_zero(n)?)));
+    }
+    let (j, y) = jy_core(n, xf, true)?;
+    Ok((T::from_f64(j), T::from_f64(y)))
 }
