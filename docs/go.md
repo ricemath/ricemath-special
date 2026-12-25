@@ -326,6 +326,31 @@ Si(1) = 0.946083
 Ci(0): invalid input x: must be finite and greater than 0
 ```
 
+## Hypergeometric functions, polylogarithm and Fermi-Dirac integrals
+
+The package has these functions of the Rust modules `hyp1f1`, `hyp2f1` and `polylog`, as a native port. Each takes
+plain real numbers with no unit and returns `(value, error)`. The plain call comes first: `special.Hyp1F1(1.0, 2.0, 1.0)`
+gives 1.718282. The work is done in `float64`; the `float32` form rounds the result.
+
+| Function | Gives | Inputs |
+|---|---|---|
+| `Hyp1F1`, `Hyp1F1Regularized` | M(a, b, x) and M(a, b, x) / Gamma(b) | `\|a\| <= 50`, `\|b\| <= 100`, `\|x\| <= 700` |
+| `LnHyp1F1` | ln\|M\| and the sign of M (two values) | as `Hyp1F1` |
+| `HyperU` | U(a, b, x) | `0 < x <= 700`, `\|a\| <= 30`, `\|b\| <= 30` |
+| `Hyp2F1`, `Hyp2F1Regularized` | F(a, b; c; x) and F / Gamma(c) | `-1 <= x <= 0.9`, `\|a\|, \|b\| <= 30`, `1e-3 <= \|c\| <= 60` |
+| `Polylog` | Li_s(x) | `x <= 1` |
+| `FermiDirac`, `FermiDiracMinusHalf`, `FermiDiracHalf`, `FermiDiracThreeHalves` | F_s(x), with the factor 1/Gamma(s+1) | `s > -1` |
+| `BoseEinstein` | G_s(x) | `s > -1`, `x < 0` (`x = 0` needs `s > 0`) |
+
+An input that is not finite or is outside its range gives `InvalidInputError` that names `a`, `b`, `c`, `s` or `x`.
+A value that the method cannot give within 1e-13 gives `NoValueError` with the reason "not supported". An overflow
+gives `NoValueError`. `Polylog`, `FermiDirac` and `BoseEinstein` can also give `NoConvergenceError`.
+The tests `go/hyp1f1_test.go`, `go/hyp2f1_test.go` and `go/polylog_test.go` replay the reference files of `tests/data/`
+in place with the tolerance of the Rust tests and test invalid input. The `_u`, `_propagate` and `_f32` forms of the
+Rust modules are not in Go yet (a later row). The examples `ExampleHyp1F1`, `ExampleHyp2F1` and `ExamplePolylog` in
+`go/hypergeometric_example_test.go` are run by `go test`; for instance `special.Polylog(3.0, 0.5)` prints 0.537213 and
+`special.Polylog(2.5, 1.01)` gives the error "invalid input x: must be at most 1 (the value is complex above 1)".
+
 ## Uncertainty
 
 A guide for all languages: [numbers with an uncertainty](https://github.com/ricemath/ricemath-special/blob/main/docs/guide/numbers-with-an-uncertainty.md).
