@@ -1,5 +1,5 @@
 function [y, err] = f_sf(d1, d2, x)
-%F_SF Special function f_sf (group: inverse incomplete beta), element by element.
+%F_SF Special function f_sf (group: stable helpers), element by element.
 %   Y = ricemath.special.f_sf(d1, d2, x) calls the ricemath special C library.
 %
 %   Inputs (real arrays, dimensionless; scalars broadcast, other sizes must agree):

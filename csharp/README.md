@@ -385,6 +385,158 @@ The library may reject orders within that range if the mathematical method does 
 
 **It fails when:** `a`, `b` or `p` is not valid (invalid input). The solver does not converge (no convergence). A step has no finite value (no value).
 
+### Log1pexp
+
+`double Log1pexp(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives ln(1 + e^x). Use it where the plain formula loses digits.
+
+**It fails when:** the input is outside the domain (invalid input); see the Stable helper functions part of the function list for the domain.
+
+### Log1mexp
+
+`double Log1mexp(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives ln(1 - e^x) for x at most 0. Use it where the plain formula loses digits.
+
+**It fails when:** the input is outside the domain (invalid input); see the Stable helper functions part of the function list for the domain.
+
+### Logaddexp
+
+`double Logaddexp(double a, double b)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives ln(e^a + e^b). Use it where the plain formula loses digits.
+
+**It fails when:** the input is outside the domain (invalid input); see the Stable helper functions part of the function list for the domain.
+
+### Logsubexp
+
+`double Logsubexp(double a, double b)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives ln(e^a - e^b) for a at least b. Use it where the plain formula loses digits.
+
+**It fails when:** the input is outside the domain (invalid input); see the Stable helper functions part of the function list for the domain.
+
+### Logit
+
+`double Logit(double p)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives ln(p / (1 - p)). Use it where the plain formula loses digits.
+
+**It fails when:** the input is outside the domain (invalid input); see the Stable helper functions part of the function list for the domain.
+
+### Expit
+
+`double Expit(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives 1 / (1 + e^-x), the logistic function. Use it where the plain formula loses digits.
+
+**It fails when:** the input is outside the domain (invalid input); see the Stable helper functions part of the function list for the domain.
+
+### LogExpit
+
+`double LogExpit(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives ln(expit(x)). Use it where the plain formula loses digits.
+
+**It fails when:** the input is outside the domain (invalid input); see the Stable helper functions part of the function list for the domain.
+
+### Xlogy
+
+`double Xlogy(double x, double y)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives x ln y, with 0 when x = 0. Use it where the plain formula loses digits.
+
+**It fails when:** the input is outside the domain (invalid input); see the Stable helper functions part of the function list for the domain.
+
+### Xlog1py
+
+`double Xlog1py(double x, double y)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives x ln(1 + y), with 0 when x = 0. Use it where the plain formula loses digits.
+
+**It fails when:** the input is outside the domain (invalid input); see the Stable helper functions part of the function list for the domain.
+
+### Entr
+
+`double Entr(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives -x ln x. Use it where the plain formula loses digits.
+
+**It fails when:** the input is outside the domain (invalid input); see the Stable helper functions part of the function list for the domain.
+
+### RelEntr
+
+`double RelEntr(double x, double y)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives x ln(x / y). Use it where the plain formula loses digits.
+
+**It fails when:** the input is outside the domain (invalid input); see the Stable helper functions part of the function list for the domain.
+
+### Sinc
+
+`double Sinc(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives sin(x) / x. Use it where the plain formula loses digits.
+
+**It fails when:** the input is outside the domain (invalid input); see the Stable helper functions part of the function list for the domain.
+
+### SincPi
+
+`double SincPi(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives sin(pi x) / (pi x), the NumPy sinc. Use it where the plain formula loses digits.
+
+**It fails when:** the input is outside the domain (invalid input); see the Stable helper functions part of the function list for the domain.
+
+### Cosm1
+
+`double Cosm1(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives cos(x) - 1. Use it where the plain formula loses digits.
+
+**It fails when:** the input is outside the domain (invalid input); see the Stable helper functions part of the function list for the domain.
+
+### Exprel
+
+`double Exprel(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives (e^x - 1) / x. Use it where the plain formula loses digits.
+
+**It fails when:** the input is outside the domain (invalid input); see the Stable helper functions part of the function list for the domain.
+
+### Powm1
+
+`double Powm1(double x, double y)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives x^y - 1. Use it where the plain formula loses digits.
+
+**It fails when:** the input is outside the domain (invalid input); see the Stable helper functions part of the function list for the domain.
+
+### Sqrt1pm1
+
+`double Sqrt1pm1(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives sqrt(1 + x) - 1. Use it where the plain formula loses digits.
+
+**It fails when:** the input is outside the domain (invalid input); see the Stable helper functions part of the function list for the domain.
+
+### Log1pmx
+
+`double Log1pmx(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives ln(1 + x) - x. Use it where the plain formula loses digits.
+
+**It fails when:** the input is outside the domain (invalid input); see the Stable helper functions part of the function list for the domain.
+
+### Hypot3
+
+`double Hypot3(double x, double y, double z)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives sqrt(x^2 + y^2 + z^2). Use it where the plain formula loses digits.
+
+**It fails when:** the input is outside the domain (invalid input); see the Stable helper functions part of the function list for the domain.
+
 ### Erfi
 
 `double Erfi(double x)` and an overload with `float` arguments and a `float` result.
@@ -949,26 +1101,6 @@ Calls the C function `rm_special_airy_bi_zeros`. It returns an array that holds 
 
 Calls the C function `rm_special_airy_bip_zeros`. It returns an array that holds the values in order. An input that the library cannot use throws `SpecialException`.
 
-## Numbers with an uncertainty
-
-A guide for all languages: [numbers with an uncertainty](https://github.com/ricemath/ricemath-special/blob/main/docs/guide/numbers-with-an-uncertainty.md).
-
-This section is for a measured input that has a standard deviation.
-Each function that has an uncertain form has a second overload that takes a `Measured` and returns a `MeasuredResult`.
-The plain call and the uncertain call, side by side:
-
-```java
-double plain = Special.erf(0.5);                              // a double
-MeasuredResult measured = Special.erf(new Measured(0.5, 0.01)); // value, stdDev, gradient, warnings
-```
-
-`measured.value()` has the same bits as `plain`. `measured.stdDev()` is the standard deviation of the result,
-and `measured.gradient()` holds the derivative for each measured input.
-An input that is near a limit gives the full result with a `near_limit` warning that names the input in `measured.warnings()`.
-A point where the C function gives an error throws `SpecialException` that names the reason and the input.
-`Special.erfPropagate(values, stdDevs, correlation)` takes arrays and an optional correlation matrix.
-Plain calls do not change: a call with `double` or `float` arguments compiles without a cast and gives the same bits as before.
-
 ### FresnelC
 
 `double FresnelC(double x)` and an overload with `float` arguments and a `float` result.
@@ -1120,6 +1252,18 @@ Calls the C function `rm_special_fresnel`. An input that the library cannot use 
 Gives the sine integral Si(x) and the cosine integral Ci(x) as a pair in one call. It returns a tuple of two values: (Si, Ci).
 
 Calls the C function `rm_special_sin_cos_integral`. An input that the library cannot use throws `SpecialException`.
+
+### LogSumExp
+
+`double LogSumExp(ReadOnlySpan<double> x)` and an overload with `float`. It takes a span: a pointer and a length in C.
+
+**In plain words:** Gives ln(sum of e^x) without overflow. An empty span gives negative infinity.
+
+### LogSumExpWeighted
+
+`(double Value, double Sign) LogSumExpWeighted(ReadOnlySpan<double> x, ReadOnlySpan<double> w)` and an overload with `float`.
+
+**In plain words:** Gives ln|sum of w e^x| and the sign of the sum. The spans must have the same length.
 
 ### Version
 

@@ -1,5 +1,5 @@
 function [y, err] = normal_quantile_upper(q)
-%NORMAL_QUANTILE_UPPER Special function normal_quantile_upper (group: inverse incomplete beta), element by element.
+%NORMAL_QUANTILE_UPPER Special function normal_quantile_upper (group: stable helpers), element by element.
 %   Y = ricemath.special.normal_quantile_upper(q) calls the ricemath special C library.
 %
 %   Inputs (real arrays, dimensionless; scalars broadcast, other sizes must agree):

@@ -1,5 +1,5 @@
 function [y, err] = bessel_j0(x)
-%BESSEL_J0 Special function bessel_j0 (group: inverse incomplete beta), element by element.
+%BESSEL_J0 Special function bessel_j0 (group: stable helpers), element by element.
 %   Y = ricemath.special.bessel_j0(x) calls the ricemath special C library.
 %
 %   Inputs (real arrays, dimensionless; scalars broadcast, other sizes must agree):

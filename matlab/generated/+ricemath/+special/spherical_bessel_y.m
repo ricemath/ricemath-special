@@ -1,5 +1,5 @@
 function [y, err] = spherical_bessel_y(n, x)
-%SPHERICAL_BESSEL_Y Special function spherical_bessel_y (group: inverse incomplete beta), element by element.
+%SPHERICAL_BESSEL_Y Special function spherical_bessel_y (group: stable helpers), element by element.
 %   Y = ricemath.special.spherical_bessel_y(n, x) calls the ricemath special C library.
 %
 %   Inputs (real arrays, dimensionless; scalars broadcast, other sizes must agree):

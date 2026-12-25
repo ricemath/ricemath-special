@@ -168,6 +168,25 @@ The table lists each function. Each name links to its section. Every function wo
 | [`expint_ei_scaled`](#expint_ei_scaled) | `ricemath.special.expint_ei_scaled(x)` |
 | [`log_integral`](#log_integral) | `ricemath.special.log_integral(x)` |
 | [`log_integral_offset`](#log_integral_offset) | `ricemath.special.log_integral_offset(x)` |
+| [`log1pexp`](#log1pexp) | `ricemath.special.log1pexp(x)` |
+| [`log1mexp`](#log1mexp) | `ricemath.special.log1mexp(x)` |
+| [`logaddexp`](#logaddexp) | `ricemath.special.logaddexp(a, b)` |
+| [`logsubexp`](#logsubexp) | `ricemath.special.logsubexp(a, b)` |
+| [`logit`](#logit) | `ricemath.special.logit(p)` |
+| [`expit`](#expit) | `ricemath.special.expit(x)` |
+| [`log_expit`](#log_expit) | `ricemath.special.log_expit(x)` |
+| [`xlogy`](#xlogy) | `ricemath.special.xlogy(x, y)` |
+| [`xlog1py`](#xlog1py) | `ricemath.special.xlog1py(x, y)` |
+| [`entr`](#entr) | `ricemath.special.entr(x)` |
+| [`rel_entr`](#rel_entr) | `ricemath.special.rel_entr(x, y)` |
+| [`sinc`](#sinc) | `ricemath.special.sinc(x)` |
+| [`sinc_pi`](#sinc_pi) | `ricemath.special.sinc_pi(x)` |
+| [`cosm1`](#cosm1) | `ricemath.special.cosm1(x)` |
+| [`exprel`](#exprel) | `ricemath.special.exprel(x)` |
+| [`powm1`](#powm1) | `ricemath.special.powm1(x, y)` |
+| [`sqrt1pm1`](#sqrt1pm1) | `ricemath.special.sqrt1pm1(x)` |
+| [`log1pmx`](#log1pmx) | `ricemath.special.log1pmx(x)` |
+| [`hypot3`](#hypot3) | `ricemath.special.hypot3(x, y, z)` |
 | `version` | `ricemath.special.version()` gives the library version as a character vector. |
 
 ### `beta`
@@ -2154,6 +2173,493 @@ fprintf('%.12g\n', ricemath.special.airy_scaled(1.5));
 ```
 
 - **Method:** The same Rust core as every other language. The `airy` and `airy_scaled` functions return Ai(x) here; the other three values are in the Rust and C libraries.
+
+### `log1pexp`
+
+- **In plain words:** Gives ln(1 + e^x) without overflow. It is the softplus function.
+
+- **Call:** `y = ricemath.special.log1pexp(x)`, or `[y, err] = ricemath.special.log1pexp(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | A real number. | Any. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. ln(1 + e^x).
+- **Errors:** none for a real input. A NaN gives NaN. With two outputs, `err` is empty.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.log1pexp(30.0));
+```
+```text
+30
+```
+
+- **Method:** x + ln(1 + e^-x) above 0, ln(1 + e^x) below.
+
+### `log1mexp`
+
+- **In plain words:** Gives ln(1 - e^x) for x at most 0. It stays exact for small absolute x.
+
+- **Call:** `y = ricemath.special.log1mexp(x)`, or `[y, err] = ricemath.special.log1mexp(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | A real number. | At most 0. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. ln(1 - e^x). It is -infinity at 0.
+- **Errors:** an input is outside its limits (invalid input). MATLAB throws `ricemath:special:invalid_input`. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.log1mexp(-1e-10));
+```
+```text
+-23.02585093
+```
+
+- **Method:** ln(-expm1(x)) near 0 and ln_1p(-e^x) far from 0.
+
+### `logaddexp`
+
+- **In plain words:** Gives ln(e^a + e^b) without overflow.
+
+- **Call:** `y = ricemath.special.logaddexp(a, b)`, or `[y, err] = ricemath.special.logaddexp(a, b)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `double` or `single` array | none | A real number. | Any. |
+| `b` | `double` or `single` array | none | A real number. | Any. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. ln(e^a + e^b).
+- **Errors:** none for a real input. A NaN gives NaN. With two outputs, `err` is empty.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.logaddexp(1000.0, 1000.0));
+```
+```text
+1000.69314718
+```
+
+- **Method:** The larger argument plus ln_1p of e to the difference.
+
+### `logsubexp`
+
+- **In plain words:** Gives ln(e^a - e^b) for a at least b.
+
+- **Call:** `y = ricemath.special.logsubexp(a, b)`, or `[y, err] = ricemath.special.logsubexp(a, b)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `double` or `single` array | none | A real number. | At least `b`. |
+| `b` | `double` or `single` array | none | A real number. | At most `a`. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. ln(e^a - e^b).
+- **Errors:** an input is outside its limits (invalid input). MATLAB throws `ricemath:special:invalid_input`. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.logsubexp(2.0, 1.0));
+```
+```text
+1.54132485461
+```
+
+- **Method:** a + log1mexp(b - a).
+
+### `logit`
+
+- **In plain words:** Gives ln(p / (1 - p)), the inverse of expit.
+
+- **Call:** `y = ricemath.special.logit(p)`, or `[y, err] = ricemath.special.logit(p)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `double` or `single` array | none | A chance. | From 0 to 1. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. ln(p / (1 - p)). It is -infinity at 0 and +infinity at 1.
+- **Errors:** an input is outside its limits (invalid input). MATLAB throws `ricemath:special:invalid_input`. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.logit(0.25));
+```
+```text
+-1.09861228867
+```
+
+- **Method:** ln_1p of (2p - 1) / (1 - p) near the middle, ln(p) - ln_1p(-p) elsewhere.
+
+### `expit`
+
+- **In plain words:** Gives 1 / (1 + e^-x), the logistic function.
+
+- **Call:** `y = ricemath.special.expit(x)`, or `[y, err] = ricemath.special.expit(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | A real number. | Any. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. A value from 0 to 1.
+- **Errors:** none for a real input. A NaN gives NaN. With two outputs, `err` is empty.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.expit(0.0));
+```
+```text
+0.5
+```
+
+- **Method:** One form for x below 0 and the mirror form above, so e^|x| never overflows.
+
+### `log_expit`
+
+- **In plain words:** Gives ln(expit(x)) without loss for large |x|.
+
+- **Call:** `y = ricemath.special.log_expit(x)`, or `[y, err] = ricemath.special.log_expit(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | A real number. | Any. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. ln(1 / (1 + e^-x)). It is at most 0.
+- **Errors:** none for a real input. A NaN gives NaN. With two outputs, `err` is empty.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.log_expit(-40.0));
+```
+```text
+-40
+```
+
+- **Method:** -log1pexp(-x).
+
+### `xlogy`
+
+- **In plain words:** Gives x times ln(y), and 0 when x is 0.
+
+- **Call:** `y = ricemath.special.xlogy(x, y)`, or `[y, err] = ricemath.special.xlogy(x, y)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | A real number. | Any. |
+| `y` | `double` or `single` array | none | A real number. | Any. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. x ln(y), with 0 when x = 0.
+- **Errors:** none for a real input. A NaN gives NaN. With two outputs, `err` is empty.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.xlogy(0.0, 0.0));
+```
+```text
+0
+```
+
+- **Method:** A check for x = 0 before the product.
+
+### `xlog1py`
+
+- **In plain words:** Gives x times ln(1 + y), and 0 when x is 0.
+
+- **Call:** `y = ricemath.special.xlog1py(x, y)`, or `[y, err] = ricemath.special.xlog1py(x, y)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | A real number. | Any. |
+| `y` | `double` or `single` array | none | A real number. | Any. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. x ln(1 + y), with 0 when x = 0.
+- **Errors:** none for a real input. A NaN gives NaN. With two outputs, `err` is empty.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.xlog1py(2.0, 1e-20));
+```
+```text
+2e-20
+```
+
+- **Method:** A check for x = 0 and ln_1p for the logarithm.
+
+### `entr`
+
+- **In plain words:** Gives the entropy term -x ln(x) for x at least 0.
+
+- **Call:** `y = ricemath.special.entr(x)`, or `[y, err] = ricemath.special.entr(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | A real number. | Any. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. -x ln(x). It is 0 at 0 and -infinity for x below 0.
+- **Errors:** none for a real input. A NaN gives NaN. With two outputs, `err` is empty.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.entr(0.5));
+```
+```text
+0.34657359028
+```
+
+- **Method:** A check for x = 0 and for x below 0.
+
+### `rel_entr`
+
+- **In plain words:** Gives the relative entropy term x ln(x / y).
+
+- **Call:** `y = ricemath.special.rel_entr(x, y)`, or `[y, err] = ricemath.special.rel_entr(x, y)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | A real number. | Any. |
+| `y` | `double` or `single` array | none | A real number. | Any. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. x ln(x / y), with 0 when x = y = 0.
+- **Errors:** none for a real input. A NaN gives NaN. With two outputs, `err` is empty.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.rel_entr(0.5, 0.25));
+```
+```text
+0.34657359028
+```
+
+- **Method:** Cases for zero and negative arguments, then x ln(x / y).
+
+### `sinc`
+
+- **In plain words:** Gives sin(x) / x, and 1 at 0.
+
+- **Call:** `y = ricemath.special.sinc(x)`, or `[y, err] = ricemath.special.sinc(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | A real number. | Any. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. sin(x) / x.
+- **Errors:** none for a real input. A NaN gives NaN. With two outputs, `err` is empty.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.sinc(3.0));
+```
+```text
+0.0470400026866
+```
+
+- **Method:** A series near 0 and the quotient elsewhere.
+
+### `sinc_pi`
+
+- **In plain words:** Gives sin(pi x) / (pi x), and 1 at 0. It is the NumPy sinc.
+
+- **Call:** `y = ricemath.special.sinc_pi(x)`, or `[y, err] = ricemath.special.sinc_pi(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | A real number. | Any. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. sin(pi x) / (pi x).
+- **Errors:** none for a real input. A NaN gives NaN. With two outputs, `err` is empty.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.sinc_pi(0.5));
+```
+```text
+0.636619772368
+```
+
+- **Method:** A reduction of x modulo 2 so that the zeros are exact.
+
+### `cosm1`
+
+- **In plain words:** Gives cos(x) - 1 without loss for small x.
+
+- **Call:** `y = ricemath.special.cosm1(x)`, or `[y, err] = ricemath.special.cosm1(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | A real number. | Any. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. cos(x) - 1.
+- **Errors:** none for a real input. A NaN gives NaN. With two outputs, `err` is empty.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.cosm1(1e-05));
+```
+```text
+-4.99999999996e-11
+```
+
+- **Method:** -2 sin(x / 2)^2.
+
+### `exprel`
+
+- **In plain words:** Gives (e^x - 1) / x, and 1 at 0.
+
+- **Call:** `y = ricemath.special.exprel(x)`, or `[y, err] = ricemath.special.exprel(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | A real number. | Any. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. (e^x - 1) / x.
+- **Errors:** none for a real input. A NaN gives NaN. With two outputs, `err` is empty.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.exprel(1e-10));
+```
+```text
+1.00000000005
+```
+
+- **Method:** expm1(x) / x with a series near 0.
+
+### `powm1`
+
+- **In plain words:** Gives x^y - 1 without loss when x^y is near 1.
+
+- **Call:** `y = ricemath.special.powm1(x, y)`, or `[y, err] = ricemath.special.powm1(x, y)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | A real number. | A negative `x` needs a whole `y`. |
+| `y` | `double` or `single` array | none | A real number. | Any. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. x^y - 1.
+- **Errors:** an input is outside its limits (invalid input). MATLAB throws `ricemath:special:invalid_input`. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.powm1(1.0000001, 3.0));
+```
+```text
+3.00000030175e-07
+```
+
+- **Method:** expm1(y ln(x)) for positive x.
+
+### `sqrt1pm1`
+
+- **In plain words:** Gives sqrt(1 + x) - 1 without loss for small x.
+
+- **Call:** `y = ricemath.special.sqrt1pm1(x)`, or `[y, err] = ricemath.special.sqrt1pm1(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | A real number. | At least -1. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. sqrt(1 + x) - 1.
+- **Errors:** an input is outside its limits (invalid input). MATLAB throws `ricemath:special:invalid_input`. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.sqrt1pm1(1e-10));
+```
+```text
+4.99999999988e-11
+```
+
+- **Method:** x / (sqrt(1 + x) + 1).
+
+### `log1pmx`
+
+- **In plain words:** Gives ln(1 + x) - x without loss for small x.
+
+- **Call:** `y = ricemath.special.log1pmx(x)`, or `[y, err] = ricemath.special.log1pmx(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | A real number. | More than -1. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. ln(1 + x) - x.
+- **Errors:** an input is outside its limits (invalid input). MATLAB throws `ricemath:special:invalid_input`. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.log1pmx(0.0001));
+```
+```text
+-4.99966669166e-09
+```
+
+- **Method:** A series for |x| below 1/2 and ln_1p(x) - x elsewhere.
+
+### `hypot3`
+
+- **In plain words:** Gives sqrt(x^2 + y^2 + z^2) without overflow.
+
+- **Call:** `y = ricemath.special.hypot3(x, y, z)`, or `[y, err] = ricemath.special.hypot3(x, y, z)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | A real number. | Any. |
+| `y` | `double` or `single` array | none | A real number. | Any. |
+| `z` | `double` or `single` array | none | A real number. | Any. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The length of the vector (x, y, z).
+- **Errors:** none for a real input. A NaN gives NaN. With two outputs, `err` is empty.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.hypot3(3.0, 4.0, 12.0));
+```
+```text
+13
+```
+
+- **Method:** Scaling by the largest magnitude.
+
+### `logsumexp`
+
+MATLAB and Octave do not offer `logsumexp`, `logsumexp_weighted` and their `_f32` forms. The wrappers of this package take one value for each argument, and the C export takes a pointer and a length. Use `log(sum(exp(x - max(x)))) + max(x)` for a vector, or the C library directly.
 
 ## Errors
 

@@ -113,6 +113,43 @@ final class Native {
         }
     }
 
+    // Calls logsumexp (w null) or logsumexp_weighted: (x, [w], len, out, [sign], detail). Returns {value} or {value, sign}.
+    static Object stable(String name, boolean single, Object x, Object w) {
+        ValueLayout value = single ? ValueLayout.JAVA_FLOAT : ValueLayout.JAVA_DOUBLE;
+        int n = single ? ((float[]) x).length : ((double[]) x).length;
+        if (w != null && (single ? ((float[]) w).length : ((double[]) w).length) != n) {
+            throw SpecialException.invalidArray("w", "must have as many values as x");
+        }
+        int pointers = w == null ? 1 : 2;
+        MemoryLayout[] layouts = new MemoryLayout[pointers + 1 + 1 + (w == null ? 0 : 1) + 1];
+        int k = 0;
+        for (int i = 0; i < pointers; i++) layouts[k++] = ValueLayout.ADDRESS;
+        layouts[k++] = ValueLayout.JAVA_LONG;
+        layouts[k++] = ValueLayout.ADDRESS;
+        if (w != null) layouts[k++] = ValueLayout.ADDRESS;
+        layouts[k] = ValueLayout.ADDRESS;
+        MethodHandle function = handle(name, FunctionDescriptor.of(ValueLayout.JAVA_INT, layouts));
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment xs = arena.allocate(value.byteSize() * Math.max(n, 1), 8);
+            MemorySegment ws = arena.allocate(value.byteSize() * Math.max(n, 1), 8);
+            MemorySegment out = arena.allocate(value.byteSize() * 2, 8);
+            MemorySegment detail = arena.allocate(208, 8);
+            MemorySegment.copy(x, 0, xs, value, 0, n);
+            if (w != null) MemorySegment.copy(w, 0, ws, value, 0, n);
+            int code;
+            if (w == null) {
+                code = (int) invoke(function, n == 0 ? MemorySegment.NULL : xs, (long) n, out, detail);
+            } else {
+                code = (int) invoke(function, n == 0 ? MemorySegment.NULL : xs, n == 0 ? MemorySegment.NULL : ws,
+                        (long) n, out, out.asSlice(value.byteSize()), detail);
+            }
+            if (code != 0) throw SpecialException.read(detail);
+            int count = w == null ? 1 : 2;
+            return single ? out.asSlice(0, 4L * count).toArray(ValueLayout.JAVA_FLOAT)
+                    : out.asSlice(0, 8L * count).toArray(ValueLayout.JAVA_DOUBLE);
+        }
+    }
+
     // Calls a C function that writes count values: (inputs, out[, len], detail). Returns double[] or float[].
     static Object buffer(String name, boolean single, boolean withLength, int count, Object... inputs) {
         if (count < 0) throw SpecialException.invalidArray("count", "must not be negative");
