@@ -1,4 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
+# ruff: noqa: S101, S603, SLF001, PT018, PLR2004, INP001, E501
 """Given the bulk calls, verify bits, bad rows, the NumPy extra, four threads and the lock.
 
 Plain pytest (this project has no pytest-bdd). Each test names its Given / When / Then criterion.
