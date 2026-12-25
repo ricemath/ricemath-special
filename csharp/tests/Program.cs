@@ -24,6 +24,7 @@ internal static class Program
             Fixtures(false);
             Fixtures(true);
             Errors();
+            UncertainTests.Run();
             Threads();
             LoaderMessage();
             Console.WriteLine("csharp tests: all passed");
