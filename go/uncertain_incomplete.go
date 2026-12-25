@@ -105,7 +105,7 @@ func gammaPDa(a, x float64) float64 {
 			aNext := den.mul(aCur).add(num.mul(aPrev))
 			bNext := den.mul(bCur).add(num.mul(bPrev))
 			aPrev, bPrev, aCur, bCur = aCur, bCur, aNext, bNext
-			scale := 1 / math.Max(math.Abs(bCur.v), math.SmallestNonzeroFloat64*(1<<52))
+			scale := 1 / math.Max(math.Abs(bCur.v), 0x1p-1022)
 			if math.IsNaN(scale) || math.IsInf(scale, 0) {
 				return math.NaN()
 			}
