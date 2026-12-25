@@ -171,24 +171,23 @@ def declaration(form: str, short: str, symbol: str, kind: str, args: list[str]) 
     if form in ("_fill", "_zeros"):
         lead = kind + " x, " if form == "_fill" else ""
         return ["int32_t " + symbol + "(" + lead + kind + " *out, uint64_t len" + detail]
-    if form == "_pair":
-        return [
-            "/* out_a and out_b receive the pair (" + PAIRS[short] + ") */",
-            "int32_t " + symbol + "(" + kind + " x, " + kind + " *out_a, " + kind
-            + " *out_b" + detail]
-    if form == "_nupair":
-        return [
+    head = "int32_t " + symbol + "("
+    special = {
+        "_pair": (
+            "/* out_a and out_b receive the pair (" + PAIRS.get(short, "") + ") */",
+            kind + " x, " + kind + " *out_a, " + kind + " *out_b"),
+        "_nupair": (
             "/* out points to two values: J and Y, or I and K */",
-            "int32_t " + symbol + "(" + kind + " nu, " + kind + " x, " + kind
-            + " *out" + detail]
-    if form == "_nk":
-        return ["int32_t " + symbol + "(uint32_t n, uint32_t k, " + kind + " *out" + detail]
-    if form == "_nzeros":
-        return ["int32_t " + symbol + "(uint32_t n, " + kind + " *out, uint64_t len" + detail]
-    if form == "_quad":
-        return [
+            kind + " nu, " + kind + " x, " + kind + " *out"),
+        "_nk": (None, "uint32_t n, uint32_t k, " + kind + " *out"),
+        "_nzeros": (None, "uint32_t n, " + kind + " *out, uint64_t len"),
+        "_quad": (
             "/* out points to four values: Ai, Ai', Bi, Bi' */",
-            "int32_t " + symbol + "(" + kind + " x, " + kind + " *out" + detail]
+            kind + " x, " + kind + " *out"),
+    }
+    if form in special:
+        comment, params = special[form]
+        return ([comment] if comment else []) + [head + params + detail]
     inputs = ", ".join(
         (ORDER_TYPES.get(form, kind) if arg == "n" else kind) + " " + arg for arg in args)
     return [f"int32_t {symbol}({inputs}, {kind} *out{detail}"]
@@ -197,7 +196,8 @@ def declaration(form: str, short: str, symbol: str, kind: str, args: list[str]) 
 def functions(line: str, number: int) -> list[str]:
     """Map a supported f1, f2 or f3 invocation in source order."""
     pattern = (
-        r'f([123]|_order|_int|_fill|_zeros|_quad|_pair|_nupair|_nk|_nzeros|_ok[123])!\("(?:[^"\\]|\\.)*", '
+        r'f([123]|_order|_int|_fill|_zeros|_quad|_pair|_nupair|_nk|_nzeros|_ok[123])'
+        r'!\("(?:[^"\\]|\\.)*", '
         r"(\w+, \w+, [\w:]+, \w+(?:, \w+)*)\);"
     )
     match = re.fullmatch(pattern, line)
