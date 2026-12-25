@@ -474,6 +474,14 @@ rm_erf(x)
 - A negative `std_dev` or a point where C has no value raises a `ricemath_error` that names `std_dev` or the input.
 - A list of uncertain numbers (a batch) raises `ricemath_type_error`. So does a function with no uncertain form, such as `rm_gamma_sign`.
 
+## Weighted log-sum
+
+### logsumexp_weighted
+
+`rm_logsumexp_weighted(x, w)` gives the natural logarithm of the absolute value of the sum of `w * exp(x)`, and the sign of that sum. `x` and `w` are numeric vectors of one length. The result is a named vector `c(value = , sign = )`. The function is stable for large `x`. Use `rm_logsumexp_weighted_f32` for single precision.
+
+An input that is NaN, or two vectors of different lengths, raises a condition of class `ricemath_invalid_input`. A sum of zero gives the value minus infinity and the sign 0.
+
 ## Source and help
 
 The source is in the [r folder](https://github.com/ricemath/ricemath-special/tree/main/r).

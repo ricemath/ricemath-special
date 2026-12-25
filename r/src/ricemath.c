@@ -13,8 +13,9 @@ typedef void (*any_fn)(void);
 typedef rm_special_error_detail detail_t;
 
 /* The argument list of a function: D1 to D3 are reals, U2 starts with a uint32_t, I2 with an
-   int32_t. C2 takes two reals and gives two values (real and imaginary part), V4 gives four values, FILL (x, len) and ZEROS (len) give len values. */
-enum shape { D1, D2, D3, U2, I2, V4, FILL, ZEROS, C2, VEC };
+   int32_t. C2 takes two reals and gives two values (real and imaginary part), V4 gives four values, FILL (x, len) and ZEROS (len) give len values, WEIGHTED takes x and w
+   (joined in one vector, 2 * len values) and gives a value and a sign. */
+enum shape { D1, D2, D3, U2, I2, V4, FILL, ZEROS, C2, VEC, WEIGHTED };
 
 struct entry { const char *name; enum shape shape; any_fn f64; any_fn f32; };
 
@@ -61,6 +62,7 @@ static const struct entry TABLE[] = {
     E(log1pmx, D1),
     E(hypot3, D3),
     E(logsumexp, VEC),
+    E(logsumexp_weighted, WEIGHTED),
     E(erfi, D1),
     E(ln_erfc, D1),
     E(normal_cdf, D1),
@@ -198,6 +200,17 @@ static int32_t invoke_f64(const struct entry *e, const double *a, double *vals, 
     case ZEROS:
         code = ((int32_t (*)(double *, uint64_t, detail_t *))e->f64)(out, (uint64_t)n, d);
         break;
+    case WEIGHTED: {
+        double *in = (double *)R_alloc(m ? m : 1, sizeof(double));
+        double *wt = (double *)R_alloc(m ? m : 1, sizeof(double));
+        for (size_t i = 0; i < m; i++) {
+            in[i] = (double)a[i];
+            wt[i] = (double)a[m + i];
+        }
+        code = ((int32_t (*)(const double *, const double *, uint64_t, double *, double *, detail_t *))e->f64)(
+            in, wt, (uint64_t)m, out, out + 1, d);
+        break;
+    }
     case VEC: {
         double *in = (double *)R_alloc(m ? m : 1, sizeof(double));
         for (size_t i = 0; i < m; i++) {
@@ -247,6 +260,17 @@ static int32_t invoke_f32(const struct entry *e, const double *a, double *vals, 
     case ZEROS:
         code = ((int32_t (*)(float *, uint64_t, detail_t *))e->f32)(out, (uint64_t)n, d);
         break;
+    case WEIGHTED: {
+        float *in = (float *)R_alloc(m ? m : 1, sizeof(float));
+        float *wt = (float *)R_alloc(m ? m : 1, sizeof(float));
+        for (size_t i = 0; i < m; i++) {
+            in[i] = (float)a[i];
+            wt[i] = (float)a[m + i];
+        }
+        code = ((int32_t (*)(const float *, const float *, uint64_t, float *, float *, detail_t *))e->f32)(
+            in, wt, (uint64_t)m, out, out + 1, d);
+        break;
+    }
     case VEC: {
         float *in = (float *)R_alloc(m ? m : 1, sizeof(float));
         for (size_t i = 0; i < m; i++) {
@@ -438,12 +462,15 @@ static SEXP rmr_call(SEXP name, SEXP single, SEXP args)
         Rf_error("unknown function");
     }
     size_t m = (size_t)Rf_length(args);
+    if (e->shape == WEIGHTED) {
+        m /= 2;
+    }
     int need = (e->shape == D1 || e->shape == V4 || e->shape == ZEROS) ? 1 : e->shape == D3 ? 3 : 2;
-    if (TYPEOF(args) != REALSXP || (e->shape != VEC && Rf_length(args) != need)) {
+    if (TYPEOF(args) != REALSXP || (e->shape != VEC && e->shape != WEIGHTED && Rf_length(args) != need)) {
         Rf_error("wrong arguments");
     }
-    int vector = e->shape == C2 || e->shape == V4 || e->shape == FILL || e->shape == ZEROS;
-    double count = e->shape == C2 ? 2 : e->shape == V4 ? 4 : e->shape == FILL ? REAL(args)[1]
+    int vector = e->shape == C2 || e->shape == V4 || e->shape == FILL || e->shape == ZEROS || e->shape == WEIGHTED;
+    double count = e->shape == C2 ? 2 : e->shape == V4 ? 4 : e->shape == WEIGHTED ? 2 : e->shape == FILL ? REAL(args)[1]
                  : e->shape == ZEROS ? REAL(args)[0] : 1;
     if (!(count >= 0 && count <= 10000000 && count == floor(count))) {
         Rf_error("wrong length");
