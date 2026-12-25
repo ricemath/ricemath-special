@@ -11,3 +11,4 @@ Fixed FURB123 by annotating gen_ei.py x0_value/oracle as mp.mpf; gate rerun.
 - 2026-12-25T01:49:15Z launcher: no commit for 60 s; 574 s elapsed. Files changed so far: docs/worker-notes/demand-bfc37ff9d2c84ed784a8b06ab3bbeebd.md, tools/oracle/gen_ei.py.
 - 2026-12-25T01:50:16Z launcher: no commit for 60 s; 635 s elapsed. Files changed so far: docs/worker-notes/demand-bfc37ff9d2c84ed784a8b06ab3bbeebd.md, tools/oracle/gen_ei.py.
 - 2026-12-25T01:51:17Z launcher: no commit for 60 s; 695 s elapsed. Files changed so far: docs/worker-notes/demand-bfc37ff9d2c84ed784a8b06ab3bbeebd.md, tools/oracle/gen_ei.py.
+- 2026-12-25T01:52:17Z launcher: no commit for 60 s; 756 s elapsed. Files changed so far: docs/worker-notes/demand-bfc37ff9d2c84ed784a8b06ab3bbeebd.md, tools/oracle/gen_ei.py.
