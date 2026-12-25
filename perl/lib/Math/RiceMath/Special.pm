@@ -136,6 +136,17 @@ my @functions = (
     [ 'struve_h1',             'rm_special_struve_h1',             [qw(x)] ],
     [ 'struve_l0',             'rm_special_struve_l0',             [qw(x)] ],
     [ 'struve_l1',             'rm_special_struve_l1',             [qw(x)] ],
+    [ 'hyp1f1', 'rm_special_hyp1f1', [qw(a b x)] ],
+    [ 'hyp1f1_regularized', 'rm_special_hyp1f1_regularized', [qw(a b x)] ],
+    [ 'hyperu', 'rm_special_hyperu', [qw(a b x)] ],
+    [ 'hyp2f1', 'rm_special_hyp2f1', [qw(a b c x)] ],
+    [ 'hyp2f1_regularized', 'rm_special_hyp2f1_regularized', [qw(a b c x)] ],
+    [ 'polylog', 'rm_special_polylog', [qw(s x)] ],
+    [ 'fermi_dirac', 'rm_special_fermi_dirac', [qw(s x)] ],
+    [ 'fermi_dirac_minus_half', 'rm_special_fermi_dirac_minus_half', [qw(x)] ],
+    [ 'fermi_dirac_half', 'rm_special_fermi_dirac_half', [qw(x)] ],
+    [ 'fermi_dirac_three_halves', 'rm_special_fermi_dirac_three_halves', [qw(x)] ],
+    [ 'bose_einstein', 'rm_special_bose_einstein', [qw(s x)] ],
 );
 
 # Measured calls: reached only after the plain path found a reference argument.
@@ -628,6 +639,98 @@ Gives the Riemann zeta function: the sum of k to the power -s for k = 1, 2, 3 an
 =head2 zeta_f32
 
 Single precision form of L</zeta>. C<my $result = zeta_f32($s);> Same domains and errors. C<printf "%.10g\n", zeta_f32(2);>
+
+=head2 Functions not offered in Perl
+
+C<ln_hyp1f1> gives two values (ln|M| and the sign of M) through a buffer of two numbers. This binding has no buffer call for it, so it is not offered here; use C<hyp1f1>, or the C library. The measured (uncertainty) forms of the functions of this part are not offered either.
+
+=head2 hyp1f1
+
+Gives Kummer's function M(a, b, x). Call: C<my $result = hyp1f1($a, $b, $x);> Inputs: C<a>, C<b>, C<x>: finite numbers with no unit; the guaranteed region is in the note of the Rust function. Result: One number. It has no unit. Errors: C<InvalidInput>: an input is outside its region. C<NoValue>: the library cannot reach the stated accuracy at this point (the reason is "not supported") or the result overflows.
+
+=head2 hyp1f1_f32
+
+Single precision form of L</hyp1f1>. C<my $result = hyp1f1_f32($a, $b, $x);> Same domains and errors.
+
+=head2 hyp1f1_regularized
+
+Gives Kummer's function divided by Gamma(b). Call: C<my $result = hyp1f1_regularized($a, $b, $x);> Inputs: C<a>, C<b>, C<x>: finite numbers with no unit; the guaranteed region is in the note of the Rust function. Result: One number. It has no unit. Errors: C<InvalidInput>: an input is outside its region. C<NoValue>: the library cannot reach the stated accuracy at this point (the reason is "not supported") or the result overflows.
+
+=head2 hyp1f1_regularized_f32
+
+Single precision form of L</hyp1f1_regularized>. C<my $result = hyp1f1_regularized_f32($a, $b, $x);> Same domains and errors.
+
+=head2 hyperu
+
+Gives Tricomi's function U(a, b, x). Call: C<my $result = hyperu($a, $b, $x);> Inputs: C<a>, C<b>, C<x>: finite numbers with no unit; the guaranteed region is in the note of the Rust function. Result: One number. It has no unit. Errors: C<InvalidInput>: an input is outside its region. C<NoValue>: the library cannot reach the stated accuracy at this point (the reason is "not supported") or the result overflows.
+
+=head2 hyperu_f32
+
+Single precision form of L</hyperu>. C<my $result = hyperu_f32($a, $b, $x);> Same domains and errors.
+
+=head2 hyp2f1
+
+Gives the Gauss hypergeometric function F(a, b; c; x). Call: C<my $result = hyp2f1($a, $b, $c, $x);> Inputs: C<a>, C<b>, C<c>, C<x>: finite numbers with no unit; the guaranteed region is in the note of the Rust function. Result: One number. It has no unit. Errors: C<InvalidInput>: an input is outside its region. C<NoValue>: the library cannot reach the stated accuracy at this point (the reason is "not supported") or the result overflows.
+
+=head2 hyp2f1_f32
+
+Single precision form of L</hyp2f1>. C<my $result = hyp2f1_f32($a, $b, $c, $x);> Same domains and errors.
+
+=head2 hyp2f1_regularized
+
+Gives the Gauss hypergeometric function divided by Gamma(c). Call: C<my $result = hyp2f1_regularized($a, $b, $c, $x);> Inputs: C<a>, C<b>, C<c>, C<x>: finite numbers with no unit; the guaranteed region is in the note of the Rust function. Result: One number. It has no unit. Errors: C<InvalidInput>: an input is outside its region. C<NoValue>: the library cannot reach the stated accuracy at this point (the reason is "not supported") or the result overflows.
+
+=head2 hyp2f1_regularized_f32
+
+Single precision form of L</hyp2f1_regularized>. C<my $result = hyp2f1_regularized_f32($a, $b, $c, $x);> Same domains and errors.
+
+=head2 polylog
+
+Gives the polylogarithm Li_s(x). Call: C<my $result = polylog($s, $x);> Inputs: C<s>, C<x>: finite numbers with no unit; the guaranteed region is in the note of the Rust function. Result: One number. It has no unit. Errors: C<InvalidInput>: an input is outside its region. C<NoValue>: the library cannot reach the stated accuracy at this point (the reason is "not supported") or the result overflows.
+
+=head2 polylog_f32
+
+Single precision form of L</polylog>. C<my $result = polylog_f32($s, $x);> Same domains and errors.
+
+=head2 fermi_dirac
+
+Gives the Fermi-Dirac integral F_s(x), with the factor 1/Gamma(s+1). Call: C<my $result = fermi_dirac($s, $x);> Inputs: C<s>, C<x>: finite numbers with no unit; the guaranteed region is in the note of the Rust function. Result: One number. It has no unit. Errors: C<InvalidInput>: an input is outside its region. C<NoValue>: the library cannot reach the stated accuracy at this point (the reason is "not supported") or the result overflows.
+
+=head2 fermi_dirac_f32
+
+Single precision form of L</fermi_dirac>. C<my $result = fermi_dirac_f32($s, $x);> Same domains and errors.
+
+=head2 fermi_dirac_minus_half
+
+Gives the Fermi-Dirac integral of order -1/2. Call: C<my $result = fermi_dirac_minus_half($x);> Inputs: C<x>: finite numbers with no unit; the guaranteed region is in the note of the Rust function. Result: One number. It has no unit. Errors: C<InvalidInput>: an input is outside its region. C<NoValue>: the library cannot reach the stated accuracy at this point (the reason is "not supported") or the result overflows.
+
+=head2 fermi_dirac_minus_half_f32
+
+Single precision form of L</fermi_dirac_minus_half>. C<my $result = fermi_dirac_minus_half_f32($x);> Same domains and errors.
+
+=head2 fermi_dirac_half
+
+Gives the Fermi-Dirac integral of order 1/2. Call: C<my $result = fermi_dirac_half($x);> Inputs: C<x>: finite numbers with no unit; the guaranteed region is in the note of the Rust function. Result: One number. It has no unit. Errors: C<InvalidInput>: an input is outside its region. C<NoValue>: the library cannot reach the stated accuracy at this point (the reason is "not supported") or the result overflows.
+
+=head2 fermi_dirac_half_f32
+
+Single precision form of L</fermi_dirac_half>. C<my $result = fermi_dirac_half_f32($x);> Same domains and errors.
+
+=head2 fermi_dirac_three_halves
+
+Gives the Fermi-Dirac integral of order 3/2. Call: C<my $result = fermi_dirac_three_halves($x);> Inputs: C<x>: finite numbers with no unit; the guaranteed region is in the note of the Rust function. Result: One number. It has no unit. Errors: C<InvalidInput>: an input is outside its region. C<NoValue>: the library cannot reach the stated accuracy at this point (the reason is "not supported") or the result overflows.
+
+=head2 fermi_dirac_three_halves_f32
+
+Single precision form of L</fermi_dirac_three_halves>. C<my $result = fermi_dirac_three_halves_f32($x);> Same domains and errors.
+
+=head2 bose_einstein
+
+Gives the Bose-Einstein integral G_s(x). Call: C<my $result = bose_einstein($s, $x);> Inputs: C<s>, C<x>: finite numbers with no unit; the guaranteed region is in the note of the Rust function. Result: One number. It has no unit. Errors: C<InvalidInput>: an input is outside its region. C<NoValue>: the library cannot reach the stated accuracy at this point (the reason is "not supported") or the result overflows.
+
+=head2 bose_einstein_f32
+
+Single precision form of L</bose_einstein>. C<my $result = bose_einstein_f32($s, $x);> Same domains and errors.
 
 =head2 zetac
 
