@@ -7,9 +7,9 @@ A table of rows becomes one flat array NAME_Data and an index array NAME_Start w
 entry than the rows: row i is NAME_Data (NAME_Start (i) .. NAME_Start (i + 1) - 1).
 """
 
-from itertools import chain
 import re
 import sys
+from itertools import chain
 from pathlib import Path
 
 NUM = r"-?[0-9][0-9_]*(?:\.[0-9_]+)?(?:e-?[0-9]+)?"
