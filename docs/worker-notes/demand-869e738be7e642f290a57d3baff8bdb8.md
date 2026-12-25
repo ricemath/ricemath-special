@@ -1,0 +1,1 @@
+- Start: fix the failing description-length checks (python test: pyproject description max 120 chars; Rust metadata_meets_search_limits) and write the three descriptions from docs/pages/functions.md groups.
