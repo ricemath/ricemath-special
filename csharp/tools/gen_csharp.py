@@ -159,11 +159,7 @@ def special_file(decls: list) -> str:
                 if pair
                 else "    /// <returns>The value of the function.</returns>\n",
                 '    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>\n',
-<<<<<<< HEAD
-                f"    public static {'(' + res + ', ' + res + ')' if pair else res} {name + ('F32' if single and all(k == 'uint32_t' for k, _ in params) else '')}({args})\n    {{\n",
-=======
-                f"    public static {ret} {name}({args})\n    {{\n",
->>>>>>> origin/dev-001
+                f"    public static {ret} {name + ('F32' if single and all(k == 'uint32_t' for k, _ in params) else '')}({args})\n    {{\n",
                 "        ErrorDetail detail = default;\n",
                 (
                     f"        int code = Native.{nat}({call}, out {'ComplexPairF32' if single else 'ComplexPair'} result, ref detail);\n"

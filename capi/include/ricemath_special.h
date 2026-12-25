@@ -286,7 +286,6 @@ int32_t rm_special_airy_bi_zeros(double *out, uint64_t len, rm_special_error_det
 int32_t rm_special_airy_bi_zeros_f32(float *out, uint64_t len, rm_special_error_detail *detail);
 int32_t rm_special_airy_bip_zeros(double *out, uint64_t len, rm_special_error_detail *detail);
 int32_t rm_special_airy_bip_zeros_f32(float *out, uint64_t len, rm_special_error_detail *detail);
-<<<<<<< HEAD
 int32_t rm_special_bessel_j_nu(double nu, double x, double *out, rm_special_error_detail *detail);
 int32_t rm_special_bessel_j_nu_f32(float nu, float x, float *out, rm_special_error_detail *detail);
 int32_t rm_special_bessel_y_nu(double nu, double x, double *out, rm_special_error_detail *detail);
@@ -315,7 +314,6 @@ int32_t rm_special_bessel_j_prime_zero(uint32_t n, uint32_t k, double *out, rm_s
 int32_t rm_special_bessel_j_prime_zero_f32(uint32_t n, uint32_t k, float *out, rm_special_error_detail *detail);
 int32_t rm_special_bessel_j_zeros(uint32_t n, double *out, uint64_t len, rm_special_error_detail *detail);
 int32_t rm_special_bessel_j_zeros_f32(uint32_t n, float *out, uint64_t len, rm_special_error_detail *detail);
-=======
 int32_t rm_special_lambert_w0(double x, double *out, rm_special_error_detail *detail);
 int32_t rm_special_lambert_w0_f32(float x, float *out, rm_special_error_detail *detail);
 int32_t rm_special_lambert_wm1(double x, double *out, rm_special_error_detail *detail);
@@ -360,7 +358,6 @@ int32_t rm_special_voigt_profile_dsigma(double x, double sigma, double gamma, do
 int32_t rm_special_voigt_profile_dsigma_f32(float x, float sigma, float gamma, float *out, rm_special_error_detail *detail);
 int32_t rm_special_voigt_profile_dgamma(double x, double sigma, double gamma, double *out, rm_special_error_detail *detail);
 int32_t rm_special_voigt_profile_dgamma_f32(float x, float sigma, float gamma, float *out, rm_special_error_detail *detail);
->>>>>>> origin/dev-001
 /* Fresnel integrals */
 int32_t rm_special_fresnel_c(double x, double *out, rm_special_error_detail *detail);
 int32_t rm_special_fresnel_c_f32(float x, float *out, rm_special_error_detail *detail);

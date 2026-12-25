@@ -1181,7 +1181,6 @@ A point where the C function gives an error throws `SpecialException` that names
 `Special.erfPropagate(values, stdDevs, correlation)` takes arrays and an optional correlation matrix.
 Plain calls do not change: a call with `double` or `float` arguments compiles without a cast and gives the same bits as before.
 
-<<<<<<< HEAD
 ### besselJNu
 
 **In plain words:** Gives the Bessel function J of real order `nu`.
@@ -1253,7 +1252,7 @@ Plain calls do not change: a call with `double` or `float` arguments compiles wi
 **In plain words:** Gives the first zeros of J of whole order `n`.
 
 `double[] besselJZeros(long n, double[] out)` and a `float` overload. The length of `out` is the number of zeros, at most 1000. A case that is not supported throws `SpecialException`.
-=======
+
 ### lambertW0
 
 `double lambertW0(double x)` and a `float` overload with float arguments.
@@ -1469,7 +1468,6 @@ Plain calls do not change: a call with `double` or `float` arguments compiles wi
 **Result:** dV/dgamma.
 
 **It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
->>>>>>> origin/dev-001
 ### fresnelC
 
 `double fresnelC(double x)` and a `float` overload with float arguments.

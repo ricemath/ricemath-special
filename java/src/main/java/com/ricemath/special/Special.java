@@ -2563,7 +2563,6 @@ public final class Special {
         return out;
     }
 
-<<<<<<< HEAD
     /** Calculate {@code bessel_j_nu} in double precision, a Bessel function of real order.
      * @param nu real order, absolute value at most 200
      * @param x argument from 0 to 100000, no unit
@@ -2802,7 +2801,7 @@ public final class Special {
      */
     public static float[] besselJZeros(long n, float[] out) {
         return ((float[]) Native.buffer("rm_special_bessel_j_zeros_f32", true, true, out.length, Native.unsigned(n)));
-=======
+
     /** Calculate {@code lambert_w0} in double precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
@@ -3149,7 +3148,6 @@ public final class Special {
      */
     public static float voigtProfileDgamma(float x, float sigma, float gamma) {
         return Native.call("rm_special_voigt_profile_dgamma_f32", true, x, sigma, gamma).floatValue();
->>>>>>> origin/dev-001
     }
 
     /** Calculate {@code fresnel_c} in double precision.

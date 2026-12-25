@@ -176,13 +176,8 @@ def export(line: str, number: int) -> str:
 def functions(line: str, number: int) -> list[str]:
     """Map a supported f1, f2 or f3 invocation in source order."""
     pattern = (
-<<<<<<< HEAD
-        r'f([123]|_order|_int|_fill|_zeros|_quad|_pair|_nupair|_nk|_nzeros|_ok[123])!\("(?:[^"\\]|\\.)*", '
-        r"(\w+, \w+, [\w:]+, \w+(?:, \w+)*)\);"
-=======
-        r'f([123]|_order|_int|_fill|_zeros|_quad|_pair|_cpair|_ok[123])!\("(?:[^"\\]|\\.)*", '
+        r'f([123]|_order|_int|_fill|_zeros|_quad|_pair|_cpair|_nupair|_nk|_nzeros|_ok[123])!\("(?:[^"\\]|\\.)*", '
         r"(\w+, \w+, [\w:]+(?:, \w+)*)\);"
->>>>>>> origin/dev-001
     )
     match = re.fullmatch(pattern, line)
     if not match:
@@ -203,13 +198,10 @@ def functions(line: str, number: int) -> list[str]:
         "_fill": 1,
         "_zeros": 1,
         "_quad": 1,
-<<<<<<< HEAD
+        "_pair": 1,
         "_nupair": 2,
         "_nk": 2,
         "_nzeros": 1,
-=======
-        "_pair": 1,
->>>>>>> origin/dev-001
     }
     wanted = counts[match[1]] if match[1] in counts else int(match[1])
     if (len(args) != wanted or single != name + "_f32"
@@ -310,13 +302,9 @@ def generate(source: str) -> str:
         elif pending_export:
             output.extend(filter(None, [export(line, number)]))
             pending_export = False
-<<<<<<< HEAD
         elif re.match(
-            r"f(?:\d+|_order|_int|_fill|_zeros|_quad|_pair|_nupair|_nk|_nzeros|_ok\d)!\((?!@)", line
+            r"f(?:\d+|_order|_int|_fill|_zeros|_quad|_pair|_cpair|_nupair|_nk|_nzeros|_ok\d)!\((?!@)", line
         ):
-=======
-        elif re.match(r"f(?:\d+|_order|_int|_fill|_zeros|_quad|_pair|_cpair|_ok\d)!\((?!@)", line):
->>>>>>> origin/dev-001
             output.extend(functions(line, number))
     return "\n".join([*output, "\n#ifdef __cplusplus\n}\n#endif\n#endif\n"])
 
