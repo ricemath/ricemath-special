@@ -297,7 +297,7 @@ Kummer's function M(a, b, x), also written 1F1. Many special cases are values of
 
 **More detail:** For example `hyp1f1(1.0, 2.0, 1.0)` is 1.7182818284590452, and `hyp1f1(0.5, 1.5, -1.0)` is 0.74682413281242703. M(a, a, x) is e^x and M(0, b, x) is 1.
 
-**Uncertain form:** [hyp1f1_u](#hyp1f1_u) (Rust, `x` only). `f32` form: [hyp1f1_f32](#hyp1f1_f32).
+**Uncertain form:** [hyp1f1_u](#hyp1f1_u) (Rust, `x` only). **Limits that give a warning:** none are set for this function; the call fails when the value or the slope is not supported. **Corners and jumps:** none known; the slope is smooth in x inside the supported region. `f32` form: [hyp1f1_f32](#hyp1f1_f32).
 
 **How it fits:** See [hyp1f1_regularized](#hyp1f1_regularized) for M divided by gamma(b) and [ln_hyp1f1](#ln_hyp1f1) for the logarithm.
 
@@ -318,7 +318,7 @@ Kummer's function M(a, b, x), also written 1F1. Many special cases are values of
 
 **More detail:** For example `hyp1f1_regularized(1.0, 0.0, 1.0)` is e, 2.718281828459045: M(a, 0, x) / gamma(0) is a x M(a + 1, 2, x).
 
-**Uncertain form:** none. Reason: the slope needs M(a + 1, b + 1, x) / Gamma(b + 1) with a pole rule that is not built. `f32` form: [hyp1f1_regularized_f32](#hyp1f1_regularized_f32).
+**Uncertain form:** none. `hyp1f1_regularized` takes plain numbers only. Reason: the slope needs M(a + 1, b + 1, x) / Gamma(b + 1) with a pole rule that is not built. `f32` form: [hyp1f1_regularized_f32](#hyp1f1_regularized_f32).
 
 **How it fits:** See [hyp1f1](#hyp1f1).
 
@@ -336,7 +336,7 @@ Kummer's function M(a, b, x), also written 1F1. Many special cases are values of
 
 **More detail:** For example `ln_hyp1f1(1.0, 2.0, 1.0)` is (0.5413248546129181, 1.0).
 
-**Uncertain form:** none. Reason: the result has two outputs (value and sign) and the `_u` type has one. `f32` form: [ln_hyp1f1_f32](#ln_hyp1f1_f32).
+**Uncertain form:** none. `ln_hyp1f1` takes plain numbers only. Reason: the result has two outputs (value and sign) and the `_u` type has one. `f32` form: [ln_hyp1f1_f32](#ln_hyp1f1_f32).
 
 **How it fits:** Use it when M is too big or too small to store.
 
@@ -363,7 +363,7 @@ Functions about the normal curve.
 
 **How it fits:** See [hyp1f1](#hyp1f1) for the other solution M.
 
-**Uncertain form:** [hyperu_u](#hyperu_u) (Rust, `x` only). `f32` form: [hyperu_f32](#hyperu_f32).
+**Uncertain form:** [hyperu_u](#hyperu_u) (Rust, `x` only). **Limits that give a warning:** none are set for this function; the call fails when the value or the slope is not supported. **Corners and jumps:** none known; the slope is smooth in x inside the supported region. `f32` form: [hyperu_f32](#hyperu_f32).
 
 ### hyp1f1_u
 
@@ -381,7 +381,7 @@ Functions about the normal curve.
 
 **How it fits:** See [hyp1f1](#hyp1f1) and [hyperu](#hyperu).
 
-**Uncertain form:** none (this is the form).
+**Uncertain form:** none (this is the form). This function takes plain numbers only.
 
 ### hyperu_u
 
@@ -399,7 +399,7 @@ Functions about the normal curve.
 
 **How it fits:** See [hyp1f1](#hyp1f1) and [hyperu](#hyperu).
 
-**Uncertain form:** none (this is the form).
+**Uncertain form:** none (this is the form). This function takes plain numbers only.
 
 ### hyp1f1_f32
 
@@ -417,7 +417,7 @@ Functions about the normal curve.
 
 **How it fits:** See [hyp1f1](#hyp1f1) and [hyperu](#hyperu).
 
-**Uncertain form:** none (this is the form).
+**Uncertain form:** none (this is the form). This function takes plain numbers only.
 
 ### hyp1f1_regularized_f32
 
@@ -435,7 +435,7 @@ Functions about the normal curve.
 
 **How it fits:** See [hyp1f1](#hyp1f1) and [hyperu](#hyperu).
 
-**Uncertain form:** none (this is the form).
+**Uncertain form:** none (this is the form). This function takes plain numbers only.
 
 ### ln_hyp1f1_f32
 
@@ -453,7 +453,7 @@ Functions about the normal curve.
 
 **How it fits:** See [hyp1f1](#hyp1f1) and [hyperu](#hyperu).
 
-**Uncertain form:** none (this is the form).
+**Uncertain form:** none (this is the form). This function takes plain numbers only.
 
 ### hyperu_f32
 
@@ -471,7 +471,7 @@ Functions about the normal curve.
 
 **How it fits:** See [hyp1f1](#hyp1f1) and [hyperu](#hyperu).
 
-**Uncertain form:** none (this is the form).
+**Uncertain form:** none (this is the form). This function takes plain numbers only.
 
 ### erf
 
