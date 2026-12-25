@@ -47,3 +47,7 @@ The McMahon and Olver expansions were not written (no copy of DLMF 10.21 in `doc
 
 C (`rm_special_bessel_j_zero`, `_y_zero`, `_j_prime_zero`, `_j_zeros`, with `_f32` forms), C# and Java have the four functions.
 Python, Perl, MATLAB and Octave, R, Fortran, COBOL and the Excel XLL do not have them yet (see `docs/pages/functions.md`).
+
+## Languages (SPECIAL-BESSEL-REAL-ORDER-AND-ZEROS-NATIVE-PORTS)
+
+Go has the functions now, as a native port (`go/bessel_real.go`, `go/bessel_zeros.go`). Ada, WebAssembly, JavaScript and the Excel add-in do not have them yet (see `docs/pages/functions.md`).

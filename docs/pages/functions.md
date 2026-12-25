@@ -2492,6 +2492,10 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Example:** In C, `rm_special_bessel_j_zero(0, 1, &out, NULL)` writes `2.404825557695773` to `out` and returns 0.
 
+**Go:** Go has all eight real-order functions and the four zero functions as pure Go code, not over the C library: `BesselJNu`, `BesselYNu`, `BesselINu`, `BesselKNu`, `BesselINuScaled`, `BesselKNuScaled`, the pairs `BesselJYNu` and `BesselIKNu` (they give a `JYPair` or an `IKPair` struct), and `BesselJZero`, `BesselYZero`, `BesselJPrimeZero`, `BesselJZeros`. The inputs, units, results and limits are the same as above. A failure is an `InvalidInputError` or a `NoValueError`. Example: `z, _ := special.BesselJZero[float64](0, 1)` gives `2.404825557695773` (checked by `ExampleBesselJZero` in `go/bessel_real_test.go`).
+
+**Not in this language (Ada, JavaScript, Excel add-in):** Ada has no Bessel function of whole order yet, and the real-order functions of whole order and the zeros call them, so Ada has none of the twelve functions until a port of the whole-order Bessel functions exists. WebAssembly, JavaScript and the Excel add-in have a fixed table of 48 numbered functions with no Bessel function at all; the twelve functions need new entries in that table and in the replay tests, which this task did not write.
+
 **Not in this language:** The `_u` forms (`bessel_j_nu_u` and the others) are not in the C library, because the C header of measured values has no real-order form yet. Python, Perl, MATLAB and Octave, R, Fortran, COBOL and the Excel XLL do not have these functions yet: their packages have a fixed list of functions that does not include any Bessel function, and the list was not extended in this task. Each of these languages needs its own wrapper and page.
 
 **How it fits:** All languages call the same C export. See `docs/expansion/bessel-real-order-rs.md` and `docs/expansion/bessel-zeros-rs.md`.

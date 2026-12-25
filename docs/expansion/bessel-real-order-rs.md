@@ -162,3 +162,7 @@ test compares 1349 values of the I and K table with `f32` result at most 5.7e-8 
 
 C (`rm_special_bessel_*_nu`, `_f32` forms, pairs write two values), C# and Java have the eight functions above, except the `_u` forms.
 Python, Perl, MATLAB and Octave, R, Fortran, COBOL and the Excel XLL do not have them yet (see `docs/pages/functions.md`).
+
+## Languages (SPECIAL-BESSEL-REAL-ORDER-AND-ZEROS-NATIVE-PORTS)
+
+Go has the functions now, as a native port (`go/bessel_real.go`, `go/bessel_zeros.go`). Ada, WebAssembly, JavaScript and the Excel add-in do not have them yet (see `docs/pages/functions.md`).

@@ -23,6 +23,7 @@ Release notes for users of ricemath-special.
 - Go: the Bessel functions J, Y, I, K (with the scaled, spherical and fill forms) and the Airy functions with their zeros, as pure Go code. See docs/go.md.
 - Rust: the module `airy` with the Airy functions Ai and Bi, their derivatives, the scaled forms for x >= 0, one call for all four values, and the first n zeros of Ai, Ai', Bi and Bi'. No other language has them yet.
 
+- Go: the Bessel functions of real order (`BesselJNu`, `BesselYNu`, `BesselINu`, `BesselKNu`, the scaled forms and the pairs) and the Bessel zeros (`BesselJZero`, `BesselYZero`, `BesselJPrimeZero`, `BesselJZeros`), as pure Go code.
 - Rust: the module `bessel` with the Bessel functions J, Y, I, K of integer order (also the scaled forms of I and K), the spherical Bessel functions j and y, and fill functions for the orders 0 to n. No other language has them yet.
 - Optional C header `ricemath_special_uncertain.h` with `_propagate` functions for numbers with an uncertainty.
 - Excel add-in and XLL: a `_U` function beside each function that has an uncertain form; it takes one standard deviation for each input and returns value, std_dev and note. Existing formulas do not change.
