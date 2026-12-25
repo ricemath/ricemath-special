@@ -5,8 +5,8 @@ use ricemath_special_capi::{self as c, RmSpecialErrorDetail};
 type F1 = unsafe extern "C" fn(f64, *mut f64, *mut RmSpecialErrorDetail) -> i32;
 type F2 = unsafe extern "C" fn(f64, *mut f64, *mut f64, *mut RmSpecialErrorDetail) -> i32;
 
-fn single(name: &str) -> F1 {
-    match name {
+fn single(name: &str) -> Option<F1> {
+    Some(match name {
         "fresnel_c" => c::rm_special_fresnel_c,
         "fresnel_s" => c::rm_special_fresnel_s,
         "fresnel_f" => c::rm_special_fresnel_f,
@@ -24,8 +24,8 @@ fn single(name: &str) -> F1 {
         "expint_ei_scaled" => c::rm_special_expint_ei_scaled,
         "log_integral" => c::rm_special_log_integral,
         "log_integral_offset" => c::rm_special_log_integral_offset,
-        _ => panic!("unknown function {name}"),
-    }
+        _ => return None,
+    })
 }
 
 fn blank() -> RmSpecialErrorDetail {
@@ -80,7 +80,10 @@ fn fresnel_trig_rows() {
             }
         } else {
             let want: f64 = value.parse().unwrap();
-            let (code, got) = eval(single(name), x);
+            let Some(f) = single(name) else {
+                panic!("unknown function {name}");
+            };
+            let (code, got) = eval(f, x);
             assert_eq!(code, 0, "{line}");
             let floor = if want.abs() < f64::MIN_POSITIVE {
                 1e-300
@@ -109,7 +112,10 @@ fn ei_rows() {
         let [name, x, error, o, _peer, scale, k] = f[..] else {
             panic!("bad row {line:?}");
         };
-        let (code, got) = eval(single(name), x.parse().unwrap());
+        let Some(f) = single(name) else {
+            panic!("unknown function {name}");
+        };
+        let (code, got) = eval(f, x.parse().unwrap());
         match error {
             "-" => {
                 let rel = (got - o.parse::<f64>().unwrap()).abs() / scale.parse::<f64>().unwrap();
@@ -144,10 +150,10 @@ fn invalid_input_and_null_outputs() {
         c::rm_special_sin_cos_integral(1.0, &raw mut b, core::ptr::null_mut(), &raw mut d)
     };
     assert_eq!(code, 4 + 768);
-    // SAFETY: NaN input; both outputs are writable.
     let (mut a, mut b) = (1.0, 2.0);
-    let code =
-        unsafe { c::rm_special_fresnel(f64::NAN, &raw mut a, &raw mut b, core::ptr::null_mut()) };
+    let (pa, pb) = (&raw mut a, &raw mut b);
+    // SAFETY: NaN input; both outputs are writable and disjoint; detail is null.
+    let code = unsafe { c::rm_special_fresnel(f64::NAN, pa, pb, core::ptr::null_mut()) };
     assert_eq!((code, a, b), (257, 1.0, 2.0));
 }
 
