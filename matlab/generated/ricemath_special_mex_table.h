@@ -1580,194 +1580,370 @@ static int32_t rm_adapt_airy_scaled(const double *a, int single, double *out,
     return code;
 }
 
+<<<<<<< HEAD
 static int32_t rm_adapt_hyp1f1(const double *a, int single, double *out,
+=======
+static int32_t rm_adapt_lambert_w0(const double *a, int single, double *out,
+>>>>>>> 5b7aeb3e7bd4807a2b7e857b89ed36e470acdae8
                                rm_special_error_detail *detail)
 {
     int32_t code;
     if (single != 0) {
         float r = 0.0F;
+<<<<<<< HEAD
         code = rm_special_hyp1f1_f32((float)a[0], (float)a[1], (float)a[2], &r, detail);
+=======
+        code = rm_special_lambert_w0_f32((float)a[0], &r, detail);
+>>>>>>> 5b7aeb3e7bd4807a2b7e857b89ed36e470acdae8
         if (code == 0) {
             *out = (double)r;
         }
     } else {
+<<<<<<< HEAD
         code = rm_special_hyp1f1(a[0], a[1], a[2], out, detail);
+=======
+        code = rm_special_lambert_w0(a[0], out, detail);
+>>>>>>> 5b7aeb3e7bd4807a2b7e857b89ed36e470acdae8
     }
     return code;
 }
 
+<<<<<<< HEAD
 static int32_t rm_adapt_hyp1f1_regularized(const double *a, int single, double *out,
+=======
+static int32_t rm_adapt_lambert_wm1(const double *a, int single, double *out,
+>>>>>>> 5b7aeb3e7bd4807a2b7e857b89ed36e470acdae8
                                rm_special_error_detail *detail)
 {
     int32_t code;
     if (single != 0) {
         float r = 0.0F;
+<<<<<<< HEAD
         code = rm_special_hyp1f1_regularized_f32((float)a[0], (float)a[1], (float)a[2], &r, detail);
+=======
+        code = rm_special_lambert_wm1_f32((float)a[0], &r, detail);
+>>>>>>> 5b7aeb3e7bd4807a2b7e857b89ed36e470acdae8
         if (code == 0) {
             *out = (double)r;
         }
     } else {
+<<<<<<< HEAD
         code = rm_special_hyp1f1_regularized(a[0], a[1], a[2], out, detail);
+=======
+        code = rm_special_lambert_wm1(a[0], out, detail);
+>>>>>>> 5b7aeb3e7bd4807a2b7e857b89ed36e470acdae8
     }
     return code;
 }
 
+<<<<<<< HEAD
 static int32_t rm_adapt_hyperu(const double *a, int single, double *out,
+=======
+static int32_t rm_adapt_wright_omega(const double *a, int single, double *out,
+>>>>>>> 5b7aeb3e7bd4807a2b7e857b89ed36e470acdae8
                                rm_special_error_detail *detail)
 {
     int32_t code;
     if (single != 0) {
         float r = 0.0F;
+<<<<<<< HEAD
         code = rm_special_hyperu_f32((float)a[0], (float)a[1], (float)a[2], &r, detail);
+=======
+        code = rm_special_wright_omega_f32((float)a[0], &r, detail);
+>>>>>>> 5b7aeb3e7bd4807a2b7e857b89ed36e470acdae8
         if (code == 0) {
             *out = (double)r;
         }
     } else {
+<<<<<<< HEAD
         code = rm_special_hyperu(a[0], a[1], a[2], out, detail);
+=======
+        code = rm_special_wright_omega(a[0], out, detail);
+>>>>>>> 5b7aeb3e7bd4807a2b7e857b89ed36e470acdae8
     }
     return code;
 }
 
+<<<<<<< HEAD
 static int32_t rm_adapt_ln_hyp1f1(const double *a, int single, double *out,
+=======
+static int32_t rm_adapt_lambert_w0_prime(const double *a, int single, double *out,
+>>>>>>> 5b7aeb3e7bd4807a2b7e857b89ed36e470acdae8
                                rm_special_error_detail *detail)
 {
     int32_t code;
     if (single != 0) {
         float r = 0.0F;
+<<<<<<< HEAD
         code = rm_special_ln_hyp1f1_f32((float)a[0], (float)a[1], (float)a[2], &r, detail);
+=======
+        code = rm_special_lambert_w0_prime_f32((float)a[0], &r, detail);
+>>>>>>> 5b7aeb3e7bd4807a2b7e857b89ed36e470acdae8
         if (code == 0) {
             *out = (double)r;
         }
     } else {
+<<<<<<< HEAD
         code = rm_special_ln_hyp1f1(a[0], a[1], a[2], out, detail);
+=======
+        code = rm_special_lambert_w0_prime(a[0], out, detail);
+>>>>>>> 5b7aeb3e7bd4807a2b7e857b89ed36e470acdae8
     }
     return code;
 }
 
+<<<<<<< HEAD
 static int32_t rm_adapt_hyp2f1(const double *a, int single, double *out,
+=======
+static int32_t rm_adapt_lambert_wm1_prime(const double *a, int single, double *out,
+>>>>>>> 5b7aeb3e7bd4807a2b7e857b89ed36e470acdae8
                                rm_special_error_detail *detail)
 {
     int32_t code;
     if (single != 0) {
         float r = 0.0F;
+<<<<<<< HEAD
         code = rm_special_hyp2f1_f32((float)a[0], (float)a[1], (float)a[2], (float)a[3], &r, detail);
+=======
+        code = rm_special_lambert_wm1_prime_f32((float)a[0], &r, detail);
+>>>>>>> 5b7aeb3e7bd4807a2b7e857b89ed36e470acdae8
         if (code == 0) {
             *out = (double)r;
         }
     } else {
+<<<<<<< HEAD
         code = rm_special_hyp2f1(a[0], a[1], a[2], a[3], out, detail);
+=======
+        code = rm_special_lambert_wm1_prime(a[0], out, detail);
+>>>>>>> 5b7aeb3e7bd4807a2b7e857b89ed36e470acdae8
     }
     return code;
 }
 
+<<<<<<< HEAD
 static int32_t rm_adapt_hyp2f1_regularized(const double *a, int single, double *out,
+=======
+static int32_t rm_adapt_wright_omega_prime(const double *a, int single, double *out,
+>>>>>>> 5b7aeb3e7bd4807a2b7e857b89ed36e470acdae8
                                rm_special_error_detail *detail)
 {
     int32_t code;
     if (single != 0) {
         float r = 0.0F;
+<<<<<<< HEAD
         code = rm_special_hyp2f1_regularized_f32((float)a[0], (float)a[1], (float)a[2], (float)a[3], &r, detail);
+=======
+        code = rm_special_wright_omega_prime_f32((float)a[0], &r, detail);
+>>>>>>> 5b7aeb3e7bd4807a2b7e857b89ed36e470acdae8
         if (code == 0) {
             *out = (double)r;
         }
     } else {
+<<<<<<< HEAD
         code = rm_special_hyp2f1_regularized(a[0], a[1], a[2], a[3], out, detail);
+=======
+        code = rm_special_wright_omega_prime(a[0], out, detail);
+>>>>>>> 5b7aeb3e7bd4807a2b7e857b89ed36e470acdae8
     }
     return code;
 }
 
+<<<<<<< HEAD
 static int32_t rm_adapt_polylog(const double *a, int single, double *out,
+=======
+static int32_t rm_adapt_lambert_w0_branch(const double *a, int single, double *out,
+>>>>>>> 5b7aeb3e7bd4807a2b7e857b89ed36e470acdae8
                                rm_special_error_detail *detail)
 {
     int32_t code;
     if (single != 0) {
         float r = 0.0F;
+<<<<<<< HEAD
         code = rm_special_polylog_f32((float)a[0], (float)a[1], &r, detail);
+=======
+        code = rm_special_lambert_w0_branch_f32((float)a[0], &r, detail);
+>>>>>>> 5b7aeb3e7bd4807a2b7e857b89ed36e470acdae8
         if (code == 0) {
             *out = (double)r;
         }
     } else {
+<<<<<<< HEAD
         code = rm_special_polylog(a[0], a[1], out, detail);
+=======
+        code = rm_special_lambert_w0_branch(a[0], out, detail);
+>>>>>>> 5b7aeb3e7bd4807a2b7e857b89ed36e470acdae8
     }
     return code;
 }
 
+<<<<<<< HEAD
 static int32_t rm_adapt_fermi_dirac(const double *a, int single, double *out,
+=======
+static int32_t rm_adapt_lambert_wm1_branch(const double *a, int single, double *out,
+>>>>>>> 5b7aeb3e7bd4807a2b7e857b89ed36e470acdae8
                                rm_special_error_detail *detail)
 {
     int32_t code;
     if (single != 0) {
         float r = 0.0F;
+<<<<<<< HEAD
         code = rm_special_fermi_dirac_f32((float)a[0], (float)a[1], &r, detail);
+=======
+        code = rm_special_lambert_wm1_branch_f32((float)a[0], &r, detail);
+>>>>>>> 5b7aeb3e7bd4807a2b7e857b89ed36e470acdae8
         if (code == 0) {
             *out = (double)r;
         }
     } else {
+<<<<<<< HEAD
         code = rm_special_fermi_dirac(a[0], a[1], out, detail);
+=======
+        code = rm_special_lambert_wm1_branch(a[0], out, detail);
+>>>>>>> 5b7aeb3e7bd4807a2b7e857b89ed36e470acdae8
     }
     return code;
 }
 
+<<<<<<< HEAD
 static int32_t rm_adapt_fermi_dirac_minus_half(const double *a, int single, double *out,
+=======
+static int32_t rm_adapt_lambert_w0_prime_branch(const double *a, int single, double *out,
+>>>>>>> 5b7aeb3e7bd4807a2b7e857b89ed36e470acdae8
                                rm_special_error_detail *detail)
 {
     int32_t code;
     if (single != 0) {
         float r = 0.0F;
+<<<<<<< HEAD
         code = rm_special_fermi_dirac_minus_half_f32((float)a[0], &r, detail);
+=======
+        code = rm_special_lambert_w0_prime_branch_f32((float)a[0], &r, detail);
+>>>>>>> 5b7aeb3e7bd4807a2b7e857b89ed36e470acdae8
         if (code == 0) {
             *out = (double)r;
         }
     } else {
+<<<<<<< HEAD
         code = rm_special_fermi_dirac_minus_half(a[0], out, detail);
+=======
+        code = rm_special_lambert_w0_prime_branch(a[0], out, detail);
+>>>>>>> 5b7aeb3e7bd4807a2b7e857b89ed36e470acdae8
     }
     return code;
 }
 
+<<<<<<< HEAD
 static int32_t rm_adapt_fermi_dirac_half(const double *a, int single, double *out,
+=======
+static int32_t rm_adapt_lambert_wm1_prime_branch(const double *a, int single, double *out,
+>>>>>>> 5b7aeb3e7bd4807a2b7e857b89ed36e470acdae8
                                rm_special_error_detail *detail)
 {
     int32_t code;
     if (single != 0) {
         float r = 0.0F;
+<<<<<<< HEAD
         code = rm_special_fermi_dirac_half_f32((float)a[0], &r, detail);
+=======
+        code = rm_special_lambert_wm1_prime_branch_f32((float)a[0], &r, detail);
+>>>>>>> 5b7aeb3e7bd4807a2b7e857b89ed36e470acdae8
         if (code == 0) {
             *out = (double)r;
         }
     } else {
+<<<<<<< HEAD
         code = rm_special_fermi_dirac_half(a[0], out, detail);
+=======
+        code = rm_special_lambert_wm1_prime_branch(a[0], out, detail);
+>>>>>>> 5b7aeb3e7bd4807a2b7e857b89ed36e470acdae8
     }
     return code;
 }
 
+<<<<<<< HEAD
 static int32_t rm_adapt_fermi_dirac_three_halves(const double *a, int single, double *out,
+=======
+static int32_t rm_adapt_voigt_profile(const double *a, int single, double *out,
+>>>>>>> 5b7aeb3e7bd4807a2b7e857b89ed36e470acdae8
                                rm_special_error_detail *detail)
 {
     int32_t code;
     if (single != 0) {
         float r = 0.0F;
+<<<<<<< HEAD
         code = rm_special_fermi_dirac_three_halves_f32((float)a[0], &r, detail);
+=======
+        code = rm_special_voigt_profile_f32((float)a[0], (float)a[1], (float)a[2], &r, detail);
+>>>>>>> 5b7aeb3e7bd4807a2b7e857b89ed36e470acdae8
         if (code == 0) {
             *out = (double)r;
         }
     } else {
+<<<<<<< HEAD
         code = rm_special_fermi_dirac_three_halves(a[0], out, detail);
+=======
+        code = rm_special_voigt_profile(a[0], a[1], a[2], out, detail);
+>>>>>>> 5b7aeb3e7bd4807a2b7e857b89ed36e470acdae8
     }
     return code;
 }
 
+<<<<<<< HEAD
 static int32_t rm_adapt_bose_einstein(const double *a, int single, double *out,
+=======
+static int32_t rm_adapt_voigt_profile_dx(const double *a, int single, double *out,
+>>>>>>> 5b7aeb3e7bd4807a2b7e857b89ed36e470acdae8
                                rm_special_error_detail *detail)
 {
     int32_t code;
     if (single != 0) {
         float r = 0.0F;
+<<<<<<< HEAD
         code = rm_special_bose_einstein_f32((float)a[0], (float)a[1], &r, detail);
+=======
+        code = rm_special_voigt_profile_dx_f32((float)a[0], (float)a[1], (float)a[2], &r, detail);
+>>>>>>> 5b7aeb3e7bd4807a2b7e857b89ed36e470acdae8
         if (code == 0) {
             *out = (double)r;
         }
     } else {
+<<<<<<< HEAD
         code = rm_special_bose_einstein(a[0], a[1], out, detail);
+=======
+        code = rm_special_voigt_profile_dx(a[0], a[1], a[2], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_voigt_profile_dsigma(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_voigt_profile_dsigma_f32((float)a[0], (float)a[1], (float)a[2], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_voigt_profile_dsigma(a[0], a[1], a[2], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_voigt_profile_dgamma(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_voigt_profile_dgamma_f32((float)a[0], (float)a[1], (float)a[2], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_voigt_profile_dgamma(a[0], a[1], a[2], out, detail);
+>>>>>>> 5b7aeb3e7bd4807a2b7e857b89ed36e470acdae8
     }
     return code;
 }
@@ -2240,6 +2416,7 @@ static const rm_entry rm_table[] = {
 
     {"airy_scaled", 1, 0u, 0u, rm_adapt_airy_scaled},
 
+<<<<<<< HEAD
     {"hyp1f1", 3, 0u, 0u, rm_adapt_hyp1f1},
 
     {"hyp1f1_regularized", 3, 0u, 0u, rm_adapt_hyp1f1_regularized},
@@ -2263,6 +2440,35 @@ static const rm_entry rm_table[] = {
     {"fermi_dirac_three_halves", 1, 0u, 0u, rm_adapt_fermi_dirac_three_halves},
 
     {"bose_einstein", 2, 0u, 0u, rm_adapt_bose_einstein},
+=======
+    {"lambert_w0", 1, 0u, 0u, rm_adapt_lambert_w0},
+
+    {"lambert_wm1", 1, 0u, 0u, rm_adapt_lambert_wm1},
+
+    {"wright_omega", 1, 0u, 0u, rm_adapt_wright_omega},
+
+    {"lambert_w0_prime", 1, 0u, 0u, rm_adapt_lambert_w0_prime},
+
+    {"lambert_wm1_prime", 1, 0u, 0u, rm_adapt_lambert_wm1_prime},
+
+    {"wright_omega_prime", 1, 0u, 0u, rm_adapt_wright_omega_prime},
+
+    {"lambert_w0_branch", 1, 0u, 0u, rm_adapt_lambert_w0_branch},
+
+    {"lambert_wm1_branch", 1, 0u, 0u, rm_adapt_lambert_wm1_branch},
+
+    {"lambert_w0_prime_branch", 1, 0u, 0u, rm_adapt_lambert_w0_prime_branch},
+
+    {"lambert_wm1_prime_branch", 1, 0u, 0u, rm_adapt_lambert_wm1_prime_branch},
+
+    {"voigt_profile", 3, 0u, 0u, rm_adapt_voigt_profile},
+
+    {"voigt_profile_dx", 3, 0u, 0u, rm_adapt_voigt_profile_dx},
+
+    {"voigt_profile_dsigma", 3, 0u, 0u, rm_adapt_voigt_profile_dsigma},
+
+    {"voigt_profile_dgamma", 3, 0u, 0u, rm_adapt_voigt_profile_dgamma},
+>>>>>>> 5b7aeb3e7bd4807a2b7e857b89ed36e470acdae8
 
     {"fresnel_c", 1, 0u, 0u, rm_adapt_fresnel_c},
 
@@ -2300,7 +2506,11 @@ static const rm_entry rm_table[] = {
 
 };
 
+<<<<<<< HEAD
 enum { RM_TABLE_SIZE = 126 };
+=======
+enum { RM_TABLE_SIZE = 128 };
+>>>>>>> 5b7aeb3e7bd4807a2b7e857b89ed36e470acdae8
 
 typedef struct rm_uresult {
     double value, sd, grad[4];

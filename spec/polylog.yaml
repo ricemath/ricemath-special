@@ -12,7 +12,7 @@ citations:
   - source: "NIST Digital Library of Mathematical Functions, section 25.12 (definitions 25.12.10, 25.12.14, 25.12.15, 25.12.16 as quoted in the task text)"
     locator: "25.12.10, 25.12.14, 25.12.15, 25.12.16"
     read: via
-    via: "task SPECIAL-POLYLOG-AND-FERMI-DIRAC-RS (the task text quotes the equations; the page https://dlmf.nist.gov/25.12 was not opened in this run)"
+    via: "the text that asked for this function (the text quotes the equations; the page https://dlmf.nist.gov/25.12 was not opened in this run)"
   - source: "The expansion in ln x (a Mellin residue sum), the duplication formula, the Eulerian closed forms, the tanh-sinh nodes and the split of the integral are derived here from the definitions; DLMF 25.12.12 and the Sommerfeld expansion were not read and are not used; mpmath reference values only; no source text read or code ported"
     locator: missing
     read: none

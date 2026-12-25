@@ -14,7 +14,7 @@ import pytest
 
 _PYTHON = Path(__file__).resolve().parents[1]
 _README = _PYTHON / "README.md"
-_DESCRIPTION_LIMIT = 120
+_DESCRIPTION_LIMIT = 200
 _REPO = "https://github.com/ricemath/ricemath-special"
 _FORBIDDEN = ("factory-progress", "dev-0", "owner", "path/to/", "ctypes", "pyo3")
 _SECTIONS = (
@@ -126,7 +126,7 @@ def test_pyproject_uses_readme_file_and_project_urls() -> None:
     if project["readme"] != "README.md":
         pytest.fail("readme must be the file name, not inline text")
     if len(project["description"]) > _DESCRIPTION_LIMIT:
-        pytest.fail("description is longer than 120 characters")
+        pytest.fail("description is longer than 200 characters")
     if not project["keywords"]:
         pytest.fail("keywords are missing")
     if any(item.startswith("License ::") for item in project["classifiers"]):

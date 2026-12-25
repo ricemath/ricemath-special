@@ -1101,6 +1101,7 @@ Calls the C function `rm_special_airy_bi_zeros`. It returns an array that holds 
 
 Calls the C function `rm_special_airy_bip_zeros`. It returns an array that holds the values in order. An input that the library cannot use throws `SpecialException`.
 
+<<<<<<< HEAD
 ### Hyp1f1
 
 `double Hyp1f1(double a, double b, double x)` and an overload with `float` arguments and a `float` result.
@@ -1244,6 +1245,223 @@ Calls the C function `rm_special_airy_bip_zeros`. It returns an array that holds
 **Result:** One number with no unit.
 
 **It fails when:** an input is outside its region (`SpecialException`, kind `INVALID_INPUT`), or the value cannot be given to the stated accuracy (kind `NO_VALUE`, reason "not supported"). The result is never a NaN without a message.
+=======
+### LambertW0
+
+`double LambertW0(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** The Lambert W function on the principal branch, W0(x).
+
+**Inputs:** x is a finite real number, at least -1/e (about -0.3679). All values have no unit.
+
+**Result:** W0(x), the value w >= -1 with w exp(w) = x.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### LambertWm1
+
+`double LambertWm1(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** The Lambert W function on the lower branch, W-1(x).
+
+**Inputs:** x is a finite real number from -1/e up to but not including 0. All values have no unit.
+
+**Result:** W-1(x), the value w <= -1 with w exp(w) = x.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### WrightOmega
+
+`double WrightOmega(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** The Wright omega function, W0(exp(x)), without overflow of exp(x).
+
+**Inputs:** x is any finite real number. All values have no unit.
+
+**Result:** omega(x), the value w with w + ln(w) = x.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### LambertW0Prime
+
+`double LambertW0Prime(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** The derivative of W0.
+
+**Inputs:** x is a finite real number greater than -1/e. All values have no unit.
+
+**Result:** dW0/dx at x.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### LambertWm1Prime
+
+`double LambertWm1Prime(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** The derivative of W-1.
+
+**Inputs:** x is a finite real number greater than -1/e and below 0. All values have no unit.
+
+**Result:** dW-1/dx at x.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### WrightOmegaPrime
+
+`double WrightOmegaPrime(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** The derivative of the Wright omega function.
+
+**Inputs:** x is any finite real number. All values have no unit.
+
+**Result:** d omega/dx at x.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### LambertW0Branch
+
+`double LambertW0Branch(double p)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** W0(p - 1/e), the principal branch measured from the branch point so that no digits are lost near -1/e.
+
+**Inputs:** p is a finite real number, at least 0 (the distance from -1/e). All values have no unit.
+
+**Result:** W0(p - 1/e).
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### LambertWm1Branch
+
+`double LambertWm1Branch(double p)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** W-1(p - 1/e), the lower branch measured from the branch point.
+
+**Inputs:** p is a finite real number from 0 up to 1/e (about 0.3679). All values have no unit.
+
+**Result:** W-1(p - 1/e).
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### LambertW0PrimeBranch
+
+`double LambertW0PrimeBranch(double p)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** The derivative of W0 at p - 1/e.
+
+**Inputs:** p is a finite real number greater than 0. All values have no unit.
+
+**Result:** dW0/dx at p - 1/e.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### LambertWm1PrimeBranch
+
+`double LambertWm1PrimeBranch(double p)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** The derivative of W-1 at p - 1/e.
+
+**Inputs:** p is a finite real number greater than 0 and at most 1/e. All values have no unit.
+
+**Result:** dW-1/dx at p - 1/e.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### FaddeevaW
+
+`(double Re, double Im) FaddeevaW(double re, double im)` and an overload with `float` arguments and a `(float Re, float Im)` result.
+
+**In plain words:** The Faddeeva function w(z) = exp(-z^2) erfc(-i z) of z = re + i im.
+
+**Inputs:** re and im are finite real numbers (the real and the imaginary part of z). All values have no unit.
+
+**Result:** a pair (Re, Im). `NoValue` is thrown when exp(-z^2) overflows (for example im = -30 with re = 0).
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### ErfComplex
+
+`(double Re, double Im) ErfComplex(double re, double im)` and an overload with `float` arguments and a `(float Re, float Im)` result.
+
+**In plain words:** The error function erf(z) of z = re + i im.
+
+**Inputs:** re and im are finite real numbers (the real and the imaginary part of z). All values have no unit.
+
+**Result:** a pair (Re, Im). `NoValue` is thrown when exp(-z^2) overflows (for example im = -30 with re = 0).
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### ErfcComplex
+
+`(double Re, double Im) ErfcComplex(double re, double im)` and an overload with `float` arguments and a `(float Re, float Im)` result.
+
+**In plain words:** The complementary error function erfc(z) of z = re + i im.
+
+**Inputs:** re and im are finite real numbers (the real and the imaginary part of z). All values have no unit.
+
+**Result:** a pair (Re, Im). `NoValue` is thrown when exp(-z^2) overflows (for example im = -30 with re = 0).
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### ErfiComplex
+
+`(double Re, double Im) ErfiComplex(double re, double im)` and an overload with `float` arguments and a `(float Re, float Im)` result.
+
+**In plain words:** The imaginary error function erfi(z) = -i erf(i z) of z = re + i im.
+
+**Inputs:** re and im are finite real numbers (the real and the imaginary part of z). All values have no unit.
+
+**Result:** a pair (Re, Im). `NoValue` is thrown when exp(-z^2) overflows (for example im = -30 with re = 0).
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### VoigtProfile
+
+`double VoigtProfile(double x, double sigma, double gamma)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** The Voigt line profile of unit area: a Gaussian of standard deviation sigma convolved with a Lorentzian of half width gamma.
+
+**Inputs:** x is a finite real number; sigma and gamma are finite and not negative, and not both 0. All values have no unit.
+
+**Result:** the profile value at x.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### VoigtProfileDx
+
+`double VoigtProfileDx(double x, double sigma, double gamma)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** The derivative of the Voigt profile with respect to x.
+
+**Inputs:** x is a finite real number; sigma and gamma are finite and not negative, and not both 0. All values have no unit.
+
+**Result:** dV/dx.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### VoigtProfileDsigma
+
+`double VoigtProfileDsigma(double x, double sigma, double gamma)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** The derivative of the Voigt profile with respect to sigma.
+
+**Inputs:** x is a finite real number; sigma and gamma are finite and not negative, and not both 0. All values have no unit.
+
+**Result:** dV/dsigma.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### VoigtProfileDgamma
+
+`double VoigtProfileDgamma(double x, double sigma, double gamma)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** The derivative of the Voigt profile with respect to gamma.
+
+**Inputs:** x is a finite real number; sigma and gamma are finite and not negative, and not both 0. All values have no unit.
+
+**Result:** dV/dgamma.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+>>>>>>> 5b7aeb3e7bd4807a2b7e857b89ed36e470acdae8
 
 ### FresnelC
 

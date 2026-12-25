@@ -2455,6 +2455,7 @@ public static partial class SpecialFunctions
         return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
     }
 
+<<<<<<< HEAD
     /// <summary>The C function <c>rm_special_hyp1f1</c>.</summary>
     /// <param name="a">An input of the function.</param>
     /// <param name="b">An input of the function.</param>
@@ -2752,6 +2753,425 @@ public static partial class SpecialFunctions
     {
         ErrorDetail detail = default;
         int code = Native.BoseEinsteinF32(s, x, out float result, ref detail);
+=======
+    /// <summary>The C function <c>rm_special_lambert_w0</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double LambertW0(double x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.LambertW0(x, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_lambert_w0_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float LambertW0(float x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.LambertW0F32(x, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_lambert_wm1</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double LambertWm1(double x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.LambertWm1(x, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_lambert_wm1_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float LambertWm1(float x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.LambertWm1F32(x, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_wright_omega</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double WrightOmega(double x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.WrightOmega(x, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_wright_omega_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float WrightOmega(float x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.WrightOmegaF32(x, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_lambert_w0_prime</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double LambertW0Prime(double x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.LambertW0Prime(x, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_lambert_w0_prime_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float LambertW0Prime(float x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.LambertW0PrimeF32(x, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_lambert_wm1_prime</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double LambertWm1Prime(double x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.LambertWm1Prime(x, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_lambert_wm1_prime_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float LambertWm1Prime(float x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.LambertWm1PrimeF32(x, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_wright_omega_prime</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double WrightOmegaPrime(double x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.WrightOmegaPrime(x, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_wright_omega_prime_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float WrightOmegaPrime(float x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.WrightOmegaPrimeF32(x, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_lambert_w0_branch</c>.</summary>
+    /// <param name="p">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double LambertW0Branch(double p)
+    {
+        ErrorDetail detail = default;
+        int code = Native.LambertW0Branch(p, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_lambert_w0_branch_f32</c>.</summary>
+    /// <param name="p">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float LambertW0Branch(float p)
+    {
+        ErrorDetail detail = default;
+        int code = Native.LambertW0BranchF32(p, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_lambert_wm1_branch</c>.</summary>
+    /// <param name="p">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double LambertWm1Branch(double p)
+    {
+        ErrorDetail detail = default;
+        int code = Native.LambertWm1Branch(p, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_lambert_wm1_branch_f32</c>.</summary>
+    /// <param name="p">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float LambertWm1Branch(float p)
+    {
+        ErrorDetail detail = default;
+        int code = Native.LambertWm1BranchF32(p, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_lambert_w0_prime_branch</c>.</summary>
+    /// <param name="p">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double LambertW0PrimeBranch(double p)
+    {
+        ErrorDetail detail = default;
+        int code = Native.LambertW0PrimeBranch(p, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_lambert_w0_prime_branch_f32</c>.</summary>
+    /// <param name="p">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float LambertW0PrimeBranch(float p)
+    {
+        ErrorDetail detail = default;
+        int code = Native.LambertW0PrimeBranchF32(p, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_lambert_wm1_prime_branch</c>.</summary>
+    /// <param name="p">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double LambertWm1PrimeBranch(double p)
+    {
+        ErrorDetail detail = default;
+        int code = Native.LambertWm1PrimeBranch(p, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_lambert_wm1_prime_branch_f32</c>.</summary>
+    /// <param name="p">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float LambertWm1PrimeBranch(float p)
+    {
+        ErrorDetail detail = default;
+        int code = Native.LambertWm1PrimeBranchF32(p, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_faddeeva_w</c>.</summary>
+    /// <param name="re">An input of the function.</param>
+    /// <param name="im">An input of the function.</param>
+    /// <returns>The two values of the function as a tuple.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static (double Re, double Im) FaddeevaW(double re, double im)
+    {
+        ErrorDetail detail = default;
+        int code = Native.FaddeevaW(re, im, out ComplexPair result, ref detail);
+        return code == 0 ? (result.Re, result.Im) : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_faddeeva_w_f32</c>.</summary>
+    /// <param name="re">An input of the function.</param>
+    /// <param name="im">An input of the function.</param>
+    /// <returns>The two values of the function as a tuple.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static (float Re, float Im) FaddeevaW(float re, float im)
+    {
+        ErrorDetail detail = default;
+        int code = Native.FaddeevaWF32(re, im, out ComplexPairF32 result, ref detail);
+        return code == 0 ? (result.Re, result.Im) : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_erf_complex</c>.</summary>
+    /// <param name="re">An input of the function.</param>
+    /// <param name="im">An input of the function.</param>
+    /// <returns>The two values of the function as a tuple.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static (double Re, double Im) ErfComplex(double re, double im)
+    {
+        ErrorDetail detail = default;
+        int code = Native.ErfComplex(re, im, out ComplexPair result, ref detail);
+        return code == 0 ? (result.Re, result.Im) : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_erf_complex_f32</c>.</summary>
+    /// <param name="re">An input of the function.</param>
+    /// <param name="im">An input of the function.</param>
+    /// <returns>The two values of the function as a tuple.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static (float Re, float Im) ErfComplex(float re, float im)
+    {
+        ErrorDetail detail = default;
+        int code = Native.ErfComplexF32(re, im, out ComplexPairF32 result, ref detail);
+        return code == 0 ? (result.Re, result.Im) : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_erfc_complex</c>.</summary>
+    /// <param name="re">An input of the function.</param>
+    /// <param name="im">An input of the function.</param>
+    /// <returns>The two values of the function as a tuple.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static (double Re, double Im) ErfcComplex(double re, double im)
+    {
+        ErrorDetail detail = default;
+        int code = Native.ErfcComplex(re, im, out ComplexPair result, ref detail);
+        return code == 0 ? (result.Re, result.Im) : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_erfc_complex_f32</c>.</summary>
+    /// <param name="re">An input of the function.</param>
+    /// <param name="im">An input of the function.</param>
+    /// <returns>The two values of the function as a tuple.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static (float Re, float Im) ErfcComplex(float re, float im)
+    {
+        ErrorDetail detail = default;
+        int code = Native.ErfcComplexF32(re, im, out ComplexPairF32 result, ref detail);
+        return code == 0 ? (result.Re, result.Im) : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_erfi_complex</c>.</summary>
+    /// <param name="re">An input of the function.</param>
+    /// <param name="im">An input of the function.</param>
+    /// <returns>The two values of the function as a tuple.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static (double Re, double Im) ErfiComplex(double re, double im)
+    {
+        ErrorDetail detail = default;
+        int code = Native.ErfiComplex(re, im, out ComplexPair result, ref detail);
+        return code == 0 ? (result.Re, result.Im) : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_erfi_complex_f32</c>.</summary>
+    /// <param name="re">An input of the function.</param>
+    /// <param name="im">An input of the function.</param>
+    /// <returns>The two values of the function as a tuple.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static (float Re, float Im) ErfiComplex(float re, float im)
+    {
+        ErrorDetail detail = default;
+        int code = Native.ErfiComplexF32(re, im, out ComplexPairF32 result, ref detail);
+        return code == 0 ? (result.Re, result.Im) : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_voigt_profile</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <param name="sigma">An input of the function.</param>
+    /// <param name="gamma">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double VoigtProfile(double x, double sigma, double gamma)
+    {
+        ErrorDetail detail = default;
+        int code = Native.VoigtProfile(x, sigma, gamma, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_voigt_profile_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <param name="sigma">An input of the function.</param>
+    /// <param name="gamma">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float VoigtProfile(float x, float sigma, float gamma)
+    {
+        ErrorDetail detail = default;
+        int code = Native.VoigtProfileF32(x, sigma, gamma, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_voigt_profile_dx</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <param name="sigma">An input of the function.</param>
+    /// <param name="gamma">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double VoigtProfileDx(double x, double sigma, double gamma)
+    {
+        ErrorDetail detail = default;
+        int code = Native.VoigtProfileDx(x, sigma, gamma, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_voigt_profile_dx_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <param name="sigma">An input of the function.</param>
+    /// <param name="gamma">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float VoigtProfileDx(float x, float sigma, float gamma)
+    {
+        ErrorDetail detail = default;
+        int code = Native.VoigtProfileDxF32(x, sigma, gamma, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_voigt_profile_dsigma</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <param name="sigma">An input of the function.</param>
+    /// <param name="gamma">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double VoigtProfileDsigma(double x, double sigma, double gamma)
+    {
+        ErrorDetail detail = default;
+        int code = Native.VoigtProfileDsigma(x, sigma, gamma, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_voigt_profile_dsigma_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <param name="sigma">An input of the function.</param>
+    /// <param name="gamma">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float VoigtProfileDsigma(float x, float sigma, float gamma)
+    {
+        ErrorDetail detail = default;
+        int code = Native.VoigtProfileDsigmaF32(x, sigma, gamma, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_voigt_profile_dgamma</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <param name="sigma">An input of the function.</param>
+    /// <param name="gamma">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double VoigtProfileDgamma(double x, double sigma, double gamma)
+    {
+        ErrorDetail detail = default;
+        int code = Native.VoigtProfileDgamma(x, sigma, gamma, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_voigt_profile_dgamma_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <param name="sigma">An input of the function.</param>
+    /// <param name="gamma">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float VoigtProfileDgamma(float x, float sigma, float gamma)
+    {
+        ErrorDetail detail = default;
+        int code = Native.VoigtProfileDgammaF32(x, sigma, gamma, out float result, ref detail);
+>>>>>>> 5b7aeb3e7bd4807a2b7e857b89ed36e470acdae8
         return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
     }
 

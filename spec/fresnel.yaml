@@ -17,7 +17,7 @@ citations:
   - source: "NIST DLMF section 7.2 (equations 7.2.7 to 7.2.11 as quoted in the task text)"
     locator: "7.2.7-7.2.11"
     read: via
-    via: "task text SPECIAL-FRESNEL-AND-TRIG-INTEGRALS-RS, which quotes the equations; the series are derived, not read"
+    via: "the text that asked for this function, which quotes the equations; the series are derived, not read"
 validation:
   - route: O
     what: "mpmath fresnelc and fresnels at 80 digits (tools/oracle/gen_fresnel_trig_data.py)"

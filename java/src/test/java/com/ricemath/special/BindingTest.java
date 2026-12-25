@@ -95,7 +95,12 @@ public final class BindingTest {
                 } else if (declaration.contains("uint64_t len")) parameters.add(int.class);
             }
             boolean array = declaration.contains("uint64_t len")
+<<<<<<< HEAD
                     || base.equals("airy") || base.equals("airy_scaled") || base.equals("ln_hyp1f1")
+=======
+                    || base.equals("airy") || base.equals("airy_scaled")
+                    || base.equals("faddeeva_w") || base.endsWith("_complex")
+>>>>>>> 5b7aeb3e7bd4807a2b7e857b89ed36e470acdae8
                     || declaration.contains("out_a");
             Class<?> element = single ? float.class : double.class;
             Method method = Special.class.getMethod(camel(base), parameters.toArray(Class<?>[]::new));
@@ -209,6 +214,67 @@ public final class BindingTest {
         }
         require(count >= 192, "incomplete C reference");
         System.out.println("C reference: " + count + " calls");
+    }
+
+    // Replays the Lambert W and Faddeeva/Voigt tables of tests/data with the bound of the Rust tests.
+    private static void dataTables(String file, boolean lambert, boolean single) throws Exception {
+        int count = 0;
+        double eps = single ? Math.scalb(1.0, -23) : Math.scalb(1.0, -52);
+        for (String line : Files.readAllLines(Path.of(file))) {
+            if (line.startsWith("#") || line.startsWith("function") || line.isBlank()) continue;
+            String[] row = line.split("\\t");
+            if (row[0].endsWith("_u")) continue;
+            int first = lambert ? 1 : 1, argc = lambert ? 1 : row[0].startsWith("voigt") ? 3 : 2;
+            String error = lambert ? row[2] : row[4];
+            String[] arguments = java.util.Arrays.copyOfRange(row, first, first + argc);
+            double scale = error.equals("-") ? number(lambert ? row[5] : row[7]) : 1.0;
+            double k = error.equals("-") ? number(lambert ? row[6] : row[8]) : 1.0;
+            try {
+                Object value = invoke2(row[0], single, arguments);
+                require(error.equals("-"), "expected error " + line);
+                double[] actual = value instanceof double[] pair ? pair
+                        : value instanceof float[] pair32 ? new double[] {pair32[0], pair32[1]}
+                        : new double[] {((Number) value).doubleValue()};
+                double[] want = lambert ? new double[] {number(row[3])}
+                        : actual.length == 2 ? new double[] {number(row[5]), number(row[6])} : new double[] {number(row[5])};
+                double miss = actual.length == 2 ? Math.hypot(actual[0] - want[0], actual[1] - want[1]) : Math.abs(actual[0] - want[0]);
+                require(miss <= k * eps * scale, "table " + line + " actual=" + actual[0]);
+                count++;
+            } catch (SpecialException failure) {
+                require(!error.equals("-"), "unexpected " + failure + " for " + line);
+                require(failure.kind == (error.startsWith("InvalidInput") ? SpecialException.Kind.INVALID_INPUT
+                        : SpecialException.Kind.NO_VALUE), "error kind " + line);
+            }
+        }
+        require(count > 50, "incomplete table " + file);
+        System.out.println("table " + file + ": " + count + " rows");
+    }
+
+    private static Object invoke2(String name, boolean single, String[] values) throws Exception {
+        var types = new Class<?>[values.length];
+        var args = new Object[values.length];
+        for (int i = 0; i < values.length; i++) {
+            types[i] = single ? float.class : double.class;
+            args[i] = single ? (Object) (float) number(values[i]) : (Object) number(values[i]);
+        }
+        try {
+            return Special.class.getMethod(camel(name), types).invoke(null, args);
+        } catch (InvocationTargetException error) {
+            if (error.getCause() instanceof SpecialException nativeError) throw nativeError;
+            throw error;
+        }
+    }
+
+    private static void lambertVoigtErrors() {
+        try { Special.lambertW0(-1.0); throw new AssertionError("no exception"); }
+        catch (SpecialException error) { require(error.kind == SpecialException.Kind.INVALID_INPUT && error.field.equals("x"), "W0 below -1/e"); }
+        try { Special.voigtProfile(0.0, -1.0, 1.0); throw new AssertionError("no exception"); }
+        catch (SpecialException error) { require(error.field.equals("sigma"), "negative sigma"); }
+        double[] w = Special.faddeevaW(0.0, 0.0);
+        require(w.length == 2 && w[0] == 1.0 && w[1] == 0.0, "w(0) = 1");
+        try { Special.faddeevaW(0.0, -30.0); throw new AssertionError("no exception"); }
+        catch (SpecialException error) { require(error.kind == SpecialException.Kind.NO_VALUE, "overflow"); }
+        System.out.println("lambert and voigt: errors and values");
     }
 
     private static void trigEi() throws Exception {
@@ -334,6 +400,11 @@ public final class BindingTest {
         fixtures(false);
         fixtures(true);
         reference(Path.of(args[0]));
+        dataTables("tests/data/lambert_w/lambert_w.tsv", true, false);
+        dataTables("tests/data/lambert_w/lambert_w_f32.tsv", true, true);
+        dataTables("tests/data/faddeeva/faddeeva.tsv", false, false);
+        dataTables("tests/data/faddeeva/faddeeva_f32.tsv", false, true);
+        lambertVoigtErrors();
         trigEi();
         stable(false);
         stable(true);

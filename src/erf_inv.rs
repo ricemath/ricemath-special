@@ -1,7 +1,7 @@
 //! The inverse error function `erf_inv(p)` and the inverse complementary error function
 //! `erfc_inv(q)`.
 //!
-//! Status: implemented. Row `INVERSE-ERF-AND-ERFC` writes this module and its test file
+//! The module and its test file
 //! `tests/erf_inv.rs`, and sets `status: implemented` in the spec file named below.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the

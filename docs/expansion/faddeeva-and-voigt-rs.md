@@ -55,8 +55,13 @@ Where the result overflows: `w(z)` with `Im z < 0` and `Im z^2 - Re z^2 > 709` (
 - `_propagate` for `voigt_profile` (correlated inputs): not requested.
 - The routes: route X (scipy) is not used; mpmath is the reference.
 - The Voigt profile for negative `gamma` or `sigma` is an error, not an extension by symmetry.
-- Other languages: the next tasks.
+- Other languages: see "Languages now" below.
 
-## Languages
+## Languages now (task SPECIAL-LAMBERT-AND-VOIGT-C-BINDINGS)
 
-Rust and Go have these functions now (`go/lambert_w.go`, `go/faddeeva.go`). Ada, WebAssembly and the Excel add-in do not have them yet.
+The nine real and complex functions (not the `_u` form) are in the C library (`rm_special_faddeeva_w`, `rm_special_erf_complex`,
+`rm_special_erfc_complex`, `rm_special_erfi_complex`, `rm_special_voigt_profile` and the three derivatives; `double` and `_f32`), in
+Java (`faddeevaW` and so on; a complex result is an array of two values) and in C# (`FaddeevaW` and so on; a complex result is a
+pair `(Re, Im)`). Not yet: the `_u` form in every language; Python, Perl, R, MATLAB and Octave, Fortran, COBOL and the Excel XLL.
+
+Rust and Go have these functions too (`go/lambert_w.go`, `go/faddeeva.go`). Ada, WebAssembly and the Excel add-in do not have them yet.

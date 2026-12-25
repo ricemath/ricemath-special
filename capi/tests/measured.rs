@@ -67,12 +67,17 @@ fn every_scoped_function_has_both_measured_forms() -> TestResult {
             .next()
             .unwrap_or("");
         // Bessel and Airy have no uncertainty forms yet (docs/expansion/bessel-functions-rs.md).
+<<<<<<< HEAD
         // The hypergeometric and polylogarithm functions have no measured forms either.
+=======
+        // Lambert W, Wright omega, Faddeeva and Voigt: the C measured forms are a later task.
+>>>>>>> 5b7aeb3e7bd4807a2b7e857b89ed36e470acdae8
         // The Fresnel, trig integral and Ei functions have plain C forms only for now.
         let later = [
             "bessel_",
             "spherical_bessel_",
             "airy",
+<<<<<<< HEAD
             "hyp1f1",
             "hyperu",
             "hyp2f1",
@@ -80,6 +85,15 @@ fn every_scoped_function_has_both_measured_forms() -> TestResult {
             "polylog",
             "fermi_dirac",
             "bose_einstein",
+=======
+            "lambert_",
+            "wright_omega",
+            "faddeeva_w",
+            "erf_complex",
+            "erfc_complex",
+            "erfi_complex",
+            "voigt_profile",
+>>>>>>> 5b7aeb3e7bd4807a2b7e857b89ed36e470acdae8
             "fresnel",
             "sin_integral",
             "cos_integral",
