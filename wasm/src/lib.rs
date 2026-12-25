@@ -20,9 +20,9 @@ macro_rules! functions {
     ($(($id:literal, $name:literal, $module:ident, $f:ident, $($arg:ident),+));+ ;
      after_order: $(($tid:literal, $tname:literal, $tmodule:ident, $tf:ident, $($targ:ident),+));+ $(;)?) => {
         /// Function names in fixture plan order, each nul-terminated.
-        pub const FUNCTION_NAMES: [&CStr; 48] = [$($name),+, c"expint_en", c"polygamma", $($tname),+];
+        pub const FUNCTION_NAMES: [&CStr; 65] = [$($name),+, c"expint_en", c"polygamma", $($tname),+];
         /// Core argument names in C signature order for each number.
-        pub const ARGUMENT_NAMES: [&[&str]; 48] = [$(&[$(stringify!($arg)),+]),+, &["n", "x"], &["n", "x"], $(&[$(stringify!($targ)),+]),+];
+        pub const ARGUMENT_NAMES: [&[&str]; 65] = [$(&[$(stringify!($arg)),+]),+, &["n", "x"], &["n", "x"], $(&[$(stringify!($targ)),+]),+];
         /// Calls a numbered function, rounding arguments to `T` and replacing `out` on success.
         ///
         /// # Errors
@@ -121,6 +121,23 @@ functions! {
     (45, c"struve_h1", struve, struve_h1, x);
     (46, c"struve_l0", struve, struve_l0, x);
     (47, c"struve_l1", struve, struve_l1, x);
+    (48, c"fresnel_c", fresnel, fresnel_c, x);
+    (49, c"fresnel_s", fresnel, fresnel_s, x);
+    (50, c"fresnel_f", fresnel, fresnel_f, x);
+    (51, c"fresnel_g", fresnel, fresnel_g, x);
+    (52, c"sin_integral", trig_integrals, sin_integral, x);
+    (53, c"sin_integral_si", trig_integrals, sin_integral_si, x);
+    (54, c"cos_integral", trig_integrals, cos_integral, x);
+    (55, c"cos_integral_cin", trig_integrals, cos_integral_cin, x);
+    (56, c"sinh_integral", trig_integrals, sinh_integral, x);
+    (57, c"cosh_integral", trig_integrals, cosh_integral, x);
+    (58, c"trig_integral_f", trig_integrals, trig_integral_f, x);
+    (59, c"trig_integral_g", trig_integrals, trig_integral_g, x);
+    (60, c"expint_ein", expint_ei, expint_ein, x);
+    (61, c"expint_ei", expint_ei, expint_ei, x);
+    (62, c"expint_ei_scaled", expint_ei, expint_ei_scaled, x);
+    (63, c"log_integral", expint_ei, log_integral, x);
+    (64, c"log_integral_offset", expint_ei, log_integral_offset, s);
 }
 /// Failure of a measured call: a detail ready for the caller.
 pub type DetailError = Box<RmSpecialErrorDetail>;
@@ -217,6 +234,7 @@ fn dispatch_u<T: Float>(
     use ricemath_special::{
         beta, beta_inc_inv as bii, erf, erf_inv, erfcx, gamma, gamma_inv, gamma_ratio,
         incomplete_beta as ib, incomplete_gamma as ig, polygamma, struve,
+        expint_ei, fresnel, trig_integrals,
     };
     let bad = |r: &str| Box::new(text_detail(RM_SPECIAL_WASM_BAD_CALL, "", r));
     macro_rules! g {
@@ -271,6 +289,23 @@ fn dispatch_u<T: Float>(
         45 => g!(struve::struve_h1_propagate),
         46 => g!(struve::struve_l0_propagate),
         47 => g!(struve::struve_l1_propagate),
+        48 => g!(fresnel::fresnel_c_propagate),
+        49 => g!(fresnel::fresnel_s_propagate),
+        50 => Err(bad("no measured form for this function")),
+        51 => Err(bad("no measured form for this function")),
+        52 => g!(trig_integrals::sin_integral_propagate),
+        53 => Err(bad("no measured form for this function")),
+        54 => g!(trig_integrals::cos_integral_propagate),
+        55 => Err(bad("no measured form for this function")),
+        56 => g!(trig_integrals::sinh_integral_propagate),
+        57 => g!(trig_integrals::cosh_integral_propagate),
+        58 => Err(bad("no measured form for this function")),
+        59 => Err(bad("no measured form for this function")),
+        60 => g!(expint_ei::expint_ein_propagate),
+        61 => g!(expint_ei::expint_ei_propagate),
+        62 => g!(expint_ei::expint_ei_scaled_propagate),
+        63 => g!(expint_ei::log_integral_propagate),
+        64 => g!(expint_ei::log_integral_offset_propagate),
         _ => Err(bad("unknown function number")),
     }
 }
@@ -441,7 +476,7 @@ exports! {
     rm_special_wasm_detail_ptr() -> u32, STATE.with(|s| wasm_address(core::ptr::from_ref(&s.borrow().detail)));
     "Returns a nul-terminated core argument name, or zero for an unknown position.",
     rm_special_wasm_arg_name(function: u32, index: u32) -> u32, arg_name_ptr(function, index);
-    "Returns the number of callable functions.", rm_special_wasm_function_count() -> u32, 48;
+    "Returns the number of callable functions.", rm_special_wasm_function_count() -> u32, 65;
     "Returns a nul-terminated function name, or zero for an unknown number.",
     rm_special_wasm_function_name(function: u32) -> u32,
     FUNCTION_NAMES.get(function as usize).map_or(0, |n| wasm_address(n.as_ptr()));
@@ -573,7 +608,7 @@ mod tests {
     #[test]
     fn bad_calls_clear_results_and_record_reason() {
         for (id, args, reason) in [
-            (48, vec![0.5], "unknown function number"),
+            (65, vec![0.5], "unknown function number"),
             (10, vec![0.5, 0.5], "wrong argument count"),
             (1, vec![0.5, 0.5], "wrong argument count"),
         ] {
@@ -620,8 +655,8 @@ mod tests {
                 .collect::<Vec<_>>(),
             names.as_slice()
         );
-        assert_eq!(rm_special_wasm_function_count(), 48);
-        assert_eq!(rm_special_wasm_function_name(48), 0);
+        assert_eq!(rm_special_wasm_function_count(), 65);
+        assert_eq!(rm_special_wasm_function_name(65), 0);
         // SAFETY: kind_name returns a static, null-terminated C string.
         let name = unsafe { CStr::from_ptr(kind_name(100)) };
         assert_eq!(name.to_bytes(), b"bad_call");
