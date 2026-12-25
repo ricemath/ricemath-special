@@ -6,30 +6,29 @@
 ! memory and expects the check to name it.
 program coverage
   implicit none
-  integer, parameter :: nexc = 56
-  ! Exceptions, with the reason of each group:
-  ! - Bessel of integer order and spherical Bessel (bessel_in .. spherical_bessel_y): these
-  !   take an integer order argument; the order is part of a later Fortran part.
-  ! - Integrals, entropy, power and log-sum helpers, sinc, complex error functions, Voigt,
-  !   exponential integrals, Fresnel, Lambert W and Wright omega: the families are outside
-  !   the 42 functions of part 1 (airy, Bessel of order 0 and 1, Bessel fill, stable helpers).
+  integer, parameter :: nexc = 43
+  ! Exceptions, with the reason of each group. A group is not written yet only when a later
+  ! task row owns it; the reason names that family:
+  ! - Bessel of integer order (bessel_in .. bessel_yn): the C functions take an integer order
+  !   and give no fill form; the owner row for the Fortran integer-order Bessel family is open.
+  ! - Integrals (sine, cosine, hyperbolic, logarithmic, trigonometric f and g), complex error
+  !   functions, Faddeeva, Voigt, exponential integrals Ei, Fresnel, Lambert W and Wright omega:
+  !   these families return complex values, pairs or branch choices that the one-value module
+  !   interface does not carry yet; each family has its own row.
   ! Remove a name from this list when the module gets the function: the test fails on a name
   ! that is in the list and also in the module.
   character(len=24), parameter :: exceptions(nexc) = [character(len=24) :: &
     'bessel_in', 'bessel_ine', 'bessel_jn', 'bessel_kn',&
-    'bessel_kne', 'bessel_yn', 'spherical_bessel_j', 'spherical_bessel_y',&
-    'cos_integral', 'cos_integral_cin', 'cosh_integral', 'sin_integral',&
-    'sin_integral_si', 'sin_cos_integral', 'sinh_integral', 'log_integral',&
-    'log_integral_offset', 'trig_integral_f', 'trig_integral_g', 'entr',&
-    'rel_entr', 'xlogy', 'xlog1py', 'powm1',&
-    'sqrt1pm1', 'sinc', 'sinc_pi', 'logsubexp',&
-    'logsumexp', 'logsumexp_weighted', 'erf_complex', 'erfc_complex',&
-    'erfi_complex', 'faddeeva_w', 'voigt_profile', 'voigt_profile_dgamma',&
-    'voigt_profile_dsigma', 'voigt_profile_dx', 'expint_ei', 'expint_ei_scaled',&
-    'expint_ein', 'fresnel', 'fresnel_c', 'fresnel_f',&
-    'fresnel_g', 'fresnel_s', 'lambert_w0', 'lambert_w0_branch',&
-    'lambert_w0_prime', 'lambert_w0_prime_branch', 'lambert_wm1', 'lambert_wm1_branch',&
-    'lambert_wm1_prime', 'lambert_wm1_prime_branch', 'wright_omega', 'wright_omega_prime']
+    'bessel_kne', 'bessel_yn', 'cos_integral', 'cos_integral_cin',&
+    'cosh_integral', 'sin_integral', 'sin_integral_si', 'sin_cos_integral',&
+    'sinh_integral', 'log_integral', 'log_integral_offset', 'trig_integral_f',&
+    'trig_integral_g', 'erf_complex', 'erfc_complex', 'erfi_complex',&
+    'faddeeva_w', 'voigt_profile', 'voigt_profile_dgamma', 'voigt_profile_dsigma',&
+    'voigt_profile_dx', 'expint_ei', 'expint_ei_scaled', 'expint_ein',&
+    'fresnel', 'fresnel_c', 'fresnel_f', 'fresnel_g',&
+    'fresnel_s', 'lambert_w0', 'lambert_w0_branch', 'lambert_w0_prime',&
+    'lambert_w0_prime_branch', 'lambert_wm1', 'lambert_wm1_branch', 'lambert_wm1_prime',&
+    'lambert_wm1_prime_branch', 'wright_omega', 'wright_omega_prime']
   character(len=:), allocatable :: header, source, broken
   character(len=1024) :: hpath, spath
   integer :: failures, nfound, p

@@ -114,7 +114,7 @@ contains
         call check(got == w, trim(name)//' inf for '//trim(line))
       else
         scale = 0
-        if (trim(name) == 'logaddexp') scale = max(abs(a(1)), abs(a(2)))
+        if (trim(name) == 'logaddexp' .or. trim(name) == 'logsubexp') scale = max(abs(a(1)), abs(a(2)))
         bound = 2 * eps * abs(w) + tiny_v * eps + eps * scale
         call check(abs(got - w) <= bound, trim(name)//' value for '//trim(line))
       end if
@@ -204,13 +204,83 @@ contains
       else
         call rm_hypot3(a(1), a(2), a(3), r, status)
       end if
+    case ('sinc')
+      if (is32) then
+        call rm_sinc(real(a(1), c_float), r32, status)
+        r = real(r32, c_double)
+      else
+        call rm_sinc(a(1), r, status)
+      end if
+    case ('sinc_pi')
+      if (is32) then
+        call rm_sinc_pi(real(a(1), c_float), r32, status)
+        r = real(r32, c_double)
+      else
+        call rm_sinc_pi(a(1), r, status)
+      end if
+    case ('sqrt1pm1')
+      if (is32) then
+        call rm_sqrt1pm1(real(a(1), c_float), r32, status)
+        r = real(r32, c_double)
+      else
+        call rm_sqrt1pm1(a(1), r, status)
+      end if
+    case ('entr')
+      if (is32) then
+        call rm_entr(real(a(1), c_float), r32, status)
+        r = real(r32, c_double)
+      else
+        call rm_entr(a(1), r, status)
+      end if
+    case ('logsubexp')
+      if (is32) then
+        call rm_logsubexp(real(a(1), c_float), real(a(2), c_float), r32, status)
+        r = real(r32, c_double)
+      else
+        call rm_logsubexp(a(1), a(2), r, status)
+      end if
+    case ('xlogy')
+      if (is32) then
+        call rm_xlogy(real(a(1), c_float), real(a(2), c_float), r32, status)
+        r = real(r32, c_double)
+      else
+        call rm_xlogy(a(1), a(2), r, status)
+      end if
+    case ('xlog1py')
+      if (is32) then
+        call rm_xlog1py(real(a(1), c_float), real(a(2), c_float), r32, status)
+        r = real(r32, c_double)
+      else
+        call rm_xlog1py(a(1), a(2), r, status)
+      end if
+    case ('rel_entr')
+      if (is32) then
+        call rm_rel_entr(real(a(1), c_float), real(a(2), c_float), r32, status)
+        r = real(r32, c_double)
+      else
+        call rm_rel_entr(a(1), a(2), r, status)
+      end if
+    case ('powm1')
+      if (is32) then
+        call rm_powm1(real(a(1), c_float), real(a(2), c_float), r32, status)
+        r = real(r32, c_double)
+      else
+        call rm_powm1(a(1), a(2), r, status)
+      end if
+    case ('logsumexp')
+      if (is32) then
+        call rm_logsumexp(real(a, c_float), r32, status)
+        r = real(r32, c_double)
+      else
+        call rm_logsumexp(a, r, status)
+      end if
     case default
       known = .false.
     end select
   end subroutine eval
 
   subroutine invalid_inputs()
-    real(c_double) :: r
+    real(c_double) :: r, sg
     integer :: status
     type(rm_error_detail) :: det
     ! Given p = 2, when logit runs, then the status is invalid_input and the field is p.
@@ -220,6 +290,15 @@ contains
     ! Given x = 1, when log1mexp runs, then the status is not 0.
     call rm_log1mexp(1.0_c_double, r, status)
     call check(status /= 0, 'log1mexp(1) gives a status')
+    ! Given x and w of different sizes, when logsumexp_weighted runs, then the status is invalid_input.
+    call rm_logsumexp_weighted([1.0_c_double, 2.0_c_double], [1.0_c_double], r, sg, status)
+    call check(rm_error_kind(status) == rm_invalid_input, 'logsumexp_weighted size mismatch')
+    call rm_logsumexp_weighted([1.0_c_double, 2.0_c_double], [1.0_c_double, 1.0_c_double], r, sg, status)
+    call check(status == 0 .and. abs(r - log(exp(1.0_c_double) + exp(2.0_c_double))) < 1.0e-14_c_double .and. sg > 0, &
+               'logsumexp_weighted value')
+    ! Given y < 0, when xlogy runs, then the status is not 0 or the value is NaN.
+    call rm_xlogy(1.0_c_double, -1.0_c_double, r, status)
+    call check(status /= 0 .or. ieee_is_nan(r), 'xlogy(1, -1) is an error or NaN')
   end subroutine invalid_inputs
 
 end program stable
