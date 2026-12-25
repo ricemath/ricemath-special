@@ -38,7 +38,9 @@ def x0_value() -> Any:
 
 def oracle(name: str, x: float) -> Any:
     """The mpmath value of the function at the double x, or None outside the domain."""
-    digits = 60 + int(0.45 * min(abs(x), 1e4)) + (300 if abs(x) < 1e-100 else 0)
+    digits = 60 + int(0.45 * min(abs(x), 800.0)) + (300 if abs(x) < 1e-100 else 0)
+    if name.startswith("log_integral"):
+        digits = 90
     with mp.workdps(digits):
         v = mp.mpf(x)
         if name == "expint_ein":

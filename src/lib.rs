@@ -60,6 +60,7 @@
 
 mod airy_consts;
 mod cf;
+mod ei_consts;
 mod error;
 mod float;
 mod lambert_w_consts;
@@ -75,6 +76,7 @@ pub mod beta_inc_inv;
 pub mod erf;
 pub mod erf_inv;
 pub mod erfcx;
+pub mod expint_ei;
 pub mod faddeeva;
 pub mod gamma;
 pub mod gamma_inv;
