@@ -14,43 +14,113 @@ import random
 
 mp = importlib.import_module("mpmath")
 
-POLY_S = [-10, -7.5, -5, -3, -2, -1, -0.5, 0, 0.25, 0.5, 1, 1.5, 2, 2.5, 3, 4, 5.5, 7, 10,
-          15.3, 20, 30]
-POLY_X = [-1e300, -1e100, -1e20, -1e6, -1000, -100, -30, -10, -3, -1.5, -1.0, -0.9, -0.7,
-          -0.51, -0.5, -0.3, -0.01, -1e-5, 1e-5, 0.01, 0.3, 0.5, 0.51, 0.7, 0.9, 0.99,
-          0.999999, 1.0]
+POLY_S = [
+    -10,
+    -7.5,
+    -5,
+    -3,
+    -2,
+    -1,
+    -0.5,
+    0,
+    0.25,
+    0.5,
+    1,
+    1.5,
+    2,
+    2.5,
+    3,
+    4,
+    5.5,
+    7,
+    10,
+    15.3,
+    20,
+    30,
+]
+POLY_X = [
+    -1e300,
+    -1e100,
+    -1e20,
+    -1e6,
+    -1000,
+    -100,
+    -30,
+    -10,
+    -3,
+    -1.5,
+    -1.0,
+    -0.9,
+    -0.7,
+    -0.51,
+    -0.5,
+    -0.3,
+    -0.01,
+    -1e-5,
+    1e-5,
+    0.01,
+    0.3,
+    0.5,
+    0.51,
+    0.7,
+    0.9,
+    0.99,
+    0.999999,
+    1.0,
+]
 FD_S = [-0.999, -0.9, -0.5, 0, 0.5, 1, 1.5, 2.5, 5, 10, 20, 30]
-FD_X = [-700, -100, -30, -10, -3, -1, -0.7, -0.69, -0.5, 0, 0.5, 1, 2, 5, 10, 20, 39, 41, 100,
-        1000, 1e4, 1e5]
+FD_X = [
+    -700,
+    -100,
+    -30,
+    -10,
+    -3,
+    -1,
+    -0.7,
+    -0.69,
+    -0.5,
+    0,
+    0.5,
+    1,
+    2,
+    5,
+    10,
+    20,
+    39,
+    41,
+    100,
+    1000,
+    1e4,
+    1e5,
+]
 BE_S = [-0.9, -0.5, 0.25, 0.5, 1.5, 2, 3.5, 5, 10, 20, 30]
 BE_X = [-700, -100, -30, -10, -3, -1, -0.7, -0.6, -0.3, -0.1, -0.01, -1e-5]
 TOL = "1e-13"
 
 
 def near_whole(s: float) -> bool:
-    """A non-integer within 0.01 of a whole number."""
+    """Tell whether s is a non-integer within 0.01 of a whole number."""
     return s != round(s) and abs(s - round(s)) < 0.01
 
 
 def poly_ok(s: float, x: float) -> bool:
-    """Zones that src/polylog.rs supports."""
+    """Tell whether src/polylog.rs supports (s, x) by design (the guard of cancellation apart)."""
     if x == 1.0:
         return s > 1
-    if x < -1 and s <= 0 and s != round(s):
-        return False
-    if x < -1 and s <= 0 and s == round(s) and s < -15:
-        return False
-    if 0.5 < x < 1 and near_whole(s):
-        return False
-    if s <= 0 and s == round(s) and s < -15:
-        return False
-    # Even negative whole s: Li_s has a zero at x = -1, relative error is not meaningful nearby.
-    if s < 0 and s == round(s) and round(s) % 2 == 0 and -1.5 < x < -0.5 and x != -1.0:
-        return False
-    return True
+    whole = s == round(s)
+    too_negative = s < -15 and whole
+    unsupported = (
+        (x < -1 and s <= 0 and (not whole or too_negative))
+        or (0.5 < x < 1 and near_whole(s))
+        or too_negative
+        # Even negative whole s has a zero at x = -1: a relative error means nothing near it.
+        or (s < 0 and whole and round(s) % 2 == 0 and -1.5 < x < -0.5 and x != -1.0)
+    )
+    return not unsupported
 
 
 def poly_oracle(s: float, x: float) -> mp.mpf:
+    """Return Li_s(x) from mpmath for the row."""
     a, b = mp.mpf(s), mp.mpf(x)
     if x == 1.0:
         return mp.zeta(a)
@@ -62,7 +132,7 @@ def poly_oracle(s: float, x: float) -> mp.mpf:
 
 
 def series_mp(sigma: mp.mpf, z: mp.mpf) -> mp.mpf:
-    """The defining series 25.12.10 for |z| < 0.51, summed until the terms are below 1e-70."""
+    """Sum the defining series 25.12.10 until the terms are below 1e-70 (for |z| < 0.51)."""
     total, power, n = mp.mpf(0), mp.mpf(1), 0
     while True:
         n += 1
@@ -83,6 +153,7 @@ def fermi_mp(s: mp.mpf, x: mp.mpf) -> mp.mpf:
 
 
 def fermi_quad(s: float, x: float) -> mp.mpf:
+    """Return F_s(x) by mpmath quad of 25.12.14 (second check)."""
     a, b = mp.mpf(s), mp.mpf(x)
     top = max(b, 1) + 120 + 8 * max(a, 0)
     pts = [mp.mpf(0), mp.mpf(1)]
@@ -95,18 +166,23 @@ def fermi_quad(s: float, x: float) -> mp.mpf:
 
 
 def bose_quad(s: float, x: float) -> mp.mpf:
+    """Return G_s(x) by mpmath quad of 25.12.15 (second check)."""
     a, b = mp.mpf(s), mp.mpf(x)
-    return mp.quad(lambda t: t**a / (mp.exp(t - b) - 1), [0, 1, 20, 200 + 8 * max(a, 0)]) / mp.gamma(a + 1)
+    return mp.quad(
+        lambda t: t**a / (mp.exp(t - b) - 1), [0, 1, 20, 200 + 8 * max(a, 0)]
+    ) / mp.gamma(a + 1)
 
 
 def fmt(name: str, s: float, x: float, o: mp.mpf) -> str:
+    """Format one data row."""
     # "NS-OK": the cancellation guard of the crate may answer "not supported" for these rows.
     flag = "NS-OK" if name == "polylog" and x < 0 and s < -1 and s != round(s) else "-"
     return "\t".join([name, repr(float(s)), repr(float(x)), flag, repr(float(o)), TOL])
 
 
 def make_rows() -> list[str]:
-    rng = random.Random(20261224)
+    """Return all data rows."""
+    rng = random.Random(20261224)  # noqa: S311 (a fixed seed for the point set, not a secret)
     rows: list[str] = []
     pts = [("polylog", s, x) for s in POLY_S for x in POLY_X if poly_ok(s, x)]
     for _ in range(500):
@@ -116,9 +192,18 @@ def make_rows() -> list[str]:
             pts.append(("polylog", s, x))
     pts += [("fermi_dirac", s, x) for s in FD_S for x in FD_X]
     for _ in range(450):
-        pts.append(("fermi_dirac", round(rng.uniform(-0.99, 30), 3),
-                    rng.choice([rng.uniform(-20, 5), rng.uniform(-700, 100), rng.uniform(5, 3000)])))
-    named = [("fermi_dirac_minus_half", -0.5), ("fermi_dirac_half", 0.5), ("fermi_dirac_three_halves", 1.5)]
+        pts.append(
+            (
+                "fermi_dirac",
+                round(rng.uniform(-0.99, 30), 3),
+                rng.choice([rng.uniform(-20, 5), rng.uniform(-700, 100), rng.uniform(5, 3000)]),
+            )
+        )
+    named = [
+        ("fermi_dirac_minus_half", -0.5),
+        ("fermi_dirac_half", 0.5),
+        ("fermi_dirac_three_halves", 1.5),
+    ]
     pts += [(n, s, x) for n, s in named for x in FD_X]
     pts += [("bose_einstein", s, x) for s in BE_S for x in BE_X if not near_whole(s + 1)]
     for _ in range(300):
@@ -132,7 +217,11 @@ def make_rows() -> list[str]:
         elif name.startswith("fermi_dirac"):
             o = fermi_mp(mp.mpf(s), mp.mpf(x))
         else:
-            o = series_mp(mp.mpf(s) + 1, mp.exp(mp.mpf(x))) if x < -0.69 else mp.polylog(mp.mpf(s) + 1, mp.exp(mp.mpf(x)))
+            o = (
+                series_mp(mp.mpf(s) + 1, mp.exp(mp.mpf(x)))
+                if x < -0.69
+                else mp.polylog(mp.mpf(s) + 1, mp.exp(mp.mpf(x)))
+            )
         assert abs(mp.im(o)) <= mp.mpf(10) ** -30 * (1 + abs(o)), (name, s, x, o)
         o = mp.re(o)
         if i % 30 == 0 and name != "polylog" and s >= -0.5 and x >= -30:
@@ -141,23 +230,33 @@ def make_rows() -> list[str]:
         rows.append(fmt(name, s, x, o))
     # Named orders as rows of fermi_dirac with the order in column s.
     # Invalid inputs: one for each limited argument.
-    errs = [("polylog", 0.5, 1.5, "InvalidInput:x"), ("polylog", 1.0, 1.0, "InvalidInput:s"),
-            ("polylog", 0.5, math.nan, "InvalidInput:x"), ("polylog", math.inf, 0.5, "InvalidInput:s"),
-            ("fermi_dirac", -1.0, 0.0, "InvalidInput:s"), ("fermi_dirac", 0.5, math.inf, "InvalidInput:x"),
-            ("bose_einstein", 0.5, 0.5, "InvalidInput:x"), ("bose_einstein", -1.0, -1.0, "InvalidInput:s"),
-            ("bose_einstein", 0.0, 0.0, "InvalidInput:s"), ("polylog", -0.5, -2.0, "NoValue")]
+    errs = [
+        ("polylog", 0.5, 1.5, "InvalidInput:x"),
+        ("polylog", 1.0, 1.0, "InvalidInput:s"),
+        ("polylog", 0.5, math.nan, "InvalidInput:x"),
+        ("polylog", math.inf, 0.5, "InvalidInput:s"),
+        ("fermi_dirac", -1.0, 0.0, "InvalidInput:s"),
+        ("fermi_dirac", 0.5, math.inf, "InvalidInput:x"),
+        ("bose_einstein", 0.5, 0.5, "InvalidInput:x"),
+        ("bose_einstein", -1.0, -1.0, "InvalidInput:s"),
+        ("bose_einstein", 0.0, 0.0, "InvalidInput:s"),
+        ("polylog", -0.5, -2.0, "NoValue"),
+    ]
     rows += ["\t".join([n, repr(s), repr(x), e, "-", "-"]) for n, s, x, e in errs]
     return rows
 
 
 def main() -> None:
+    """Write the data file."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
-    header = [f"# generator: tools/oracle/gen_polylog.py version 1, date {date}",
-              f"# Python {platform.python_version()}, mpmath {mp.__version__}; precision 50 digits",
-              "# O: mpmath polylog (zeta at x = 1); second check: mpmath quad of 25.12.14/25.12.15",
-              "function\ts\tx\terror\to\ttol"]
+    header = [
+        f"# generator: tools/oracle/gen_polylog.py version 1, date {date}",
+        f"# Python {platform.python_version()}, mpmath {mp.__version__}; precision 50 digits",
+        "# O: mpmath polylog (zeta at x = 1); second check: mpmath quad of 25.12.14/25.12.15",
+        "function\ts\tx\terror\to\ttol",
+    ]
     path = pathlib.Path(__file__).resolve().parents[2] / "tests/data/polylog.tsv"
     path.write_text("\n".join(header + make_rows()) + "\n", encoding="utf-8")
 
