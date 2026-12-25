@@ -1,6 +1,17 @@
 //! Zeros of J_n, Y_n and J_n' (spec/bessel_zeros.yaml). Routes: O (mpmath table in
 //! tests/data/bessel_zeros/zeros.tsv), P (sign-change count, residual, errors). Route X (scipy)
 //! is not used: scipy has no table here; the mpmath rows cover the same pairs.
+#![allow(
+    clippy::cast_possible_truncation,
+    clippy::cast_possible_wrap,
+    clippy::cast_sign_loss,
+    clippy::cast_precision_loss,
+    clippy::cast_lossless,
+    clippy::excessive_precision,
+    clippy::unreadable_literal,
+    clippy::doc_markdown,
+    reason = "test code: small loop indices and reference literals"
+)]
 
 use ricemath_special::bessel::{bessel_jn, bessel_yn};
 use ricemath_special::bessel_zeros::{
