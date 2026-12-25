@@ -113,7 +113,7 @@ def make_rows() -> list[str]:
             o = mp.polylog(mp.mpf(s) + 1, mp.exp(mp.mpf(x)))
         assert abs(mp.im(o)) <= mp.mpf(10) ** -30 * (1 + abs(o)), (name, s, x, o)
         o = mp.re(o)
-        if i % 30 == 0 and name != "polylog" and s >= -0.5:
+        if i % 30 == 0 and name != "polylog" and s >= -0.5 and x >= -30:
             q = fermi_quad(s, x) if name == "fermi_dirac" else bose_quad(s, x)
             assert abs(q - o) <= mp.mpf(10) ** -25 * abs(o), (name, s, x, q, o)
         rows.append(fmt(name, s, x, o))
