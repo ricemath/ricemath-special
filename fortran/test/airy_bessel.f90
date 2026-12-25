@@ -75,7 +75,7 @@ contains
     character(len=1024) :: line
     character(len=64) :: f(10)
     integer :: unit, ios, nf, n, status, ierr
-    real(c_double) :: x, o, scale, k, got, eps, bound
+    real(c_double) :: x, got, eps
     logical :: ex
     inquire (file=path, exist=ex)
     call check(ex, 'data file exists: '//path)
@@ -91,7 +91,7 @@ contains
         n = 0
         x = num(f(2))
         call eval(trim(f(1)), is32, n, x, got, status, ierr)
-        call finish(f(3), f(4), f(6), f(7))
+        call finish(trim(f(1)), trim(line), ierr, status, got, eps, f(3), f(4), f(6), f(7))
       else if (f(1)(1:6) == 'bessel') then
         if (index(f(1), 'fill') == 0 .and. f(1)(8:8) /= '0' .and. f(1)(8:8) /= '1' .and. &
             index(f(1), 'i0e') == 0 .and. index(f(1), 'i1e') == 0 .and. index(f(1), 'k0e') == 0 .and. &
@@ -99,28 +99,31 @@ contains
         n = nint(num(f(2)))
         x = num(f(3))
         call eval(trim(f(1)), is32, n, x, got, status, ierr)
-        call finish(f(4), f(5), f(7), f(8))
+        call finish(trim(f(1)), trim(line), ierr, status, got, eps, f(4), f(5), f(7), f(8))
       end if
     end do
     close (unit)
-  contains
-    subroutine finish(err, ostr, sstr, kstr)
-      character(len=*), intent(in) :: err, ostr, sstr, kstr
-      if (ierr /= 0) return
-      if (trim(err) /= '-') then
-        errors_seen = errors_seen + 1
-        call check(status /= 0, trim(f(1))//' gives a status for '//trim(err))
-        return
-      end if
-      o = num(ostr)
-      scale = num(sstr)
-      k = num(kstr)
-      bound = k * eps * scale
-      checked = checked + 1
-      call check(status == 0, trim(f(1))//' status for '//trim(line))
-      if (.not. (abs(got - o) <= bound)) call check(.false., trim(f(1))//' value for '//trim(line))
-    end subroutine finish
   end subroutine replay
+
+  subroutine finish(name, line, ierr, status, got, eps, err, ostr, sstr, kstr)
+    character(len=*), intent(in) :: name, line, err, ostr, sstr, kstr
+    integer, intent(in) :: ierr, status
+    real(c_double), intent(in) :: got, eps
+    real(c_double) :: o, scale, k, bound
+    if (ierr /= 0) return
+    if (trim(err) /= '-') then
+      errors_seen = errors_seen + 1
+      call check(status /= 0, name//' gives a status for '//trim(err))
+      return
+    end if
+    o = num(ostr)
+    scale = num(sstr)
+    k = num(kstr)
+    bound = k * eps * scale
+    checked = checked + 1
+    call check(status == 0, name//' status for '//line)
+    if (.not. (abs(got - o) <= bound)) call check(.false., name//' value for '//line)
+  end subroutine finish
 
   ! ierr is 1 when the name is not one of the new functions (the row is skipped).
   subroutine eval(name, is32, n, x, r, status, ierr)
