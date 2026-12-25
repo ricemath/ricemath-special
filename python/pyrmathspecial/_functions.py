@@ -86,9 +86,10 @@ INTEGER_FIRST = frozenset(["expint_en", "polygamma"])
 _MAX_U32 = 2**32 - 1
 
 
-def _make(
-    name: str, arguments: tuple[str, ...], suffix: str
-) -> Callable[..., float | tuple[float, float]]:
+_Result = float | tuple[float, float]
+
+
+def _make(name: str, arguments: tuple[str, ...], suffix: str) -> Callable[..., _Result]:
     scalar = ctypes.c_float if suffix else ctypes.c_double
     native = getattr(LIB, f"rm_special_{name}{suffix}")
     integer = name in INTEGER_FIRST
@@ -105,7 +106,7 @@ def _make(
         return_annotation=tuple[float, float] if pair else float,
     )
 
-    def function(*args: float, **kwargs: float) -> float | tuple[float, float]:
+    def function(*args: float, **kwargs: float) -> _Result:
         bound = signature.bind(*args, **kwargs)
         if integer:
             order = bound.arguments["n"]
