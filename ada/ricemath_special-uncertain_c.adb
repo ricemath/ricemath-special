@@ -338,6 +338,14 @@ is
       Input    : C_Measured_Array;
       Output   : out C_Out;
       Gradient : out C_Gradient;
+      Detail   : out C_Detail) return Interfaces.C.int;
+   --  The first half of the dispatch, split to bound the complexity.
+
+   function Call_First
+     (Id       : Function_Id;
+      Input    : C_Measured_Array;
+      Output   : out C_Out;
+      Gradient : out C_Gradient;
       Detail   : out C_Detail) return Interfaces.C.int
    is
       A : constant System.Address := Input (Input'First)'Address;
