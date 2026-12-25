@@ -305,7 +305,9 @@ pub(crate) static KEEP: [AtomicPtr<()>; 368] = [
     AtomicPtr::new(ricemath_special_capi::rm_special_normal_quantile_upper as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_normal_quantile_upper_f32 as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_normal_quantile_upper_propagate as *mut ()),
-    AtomicPtr::new(ricemath_special_capi::rm_special_normal_quantile_upper_propagate_f32 as *mut ()),
+    AtomicPtr::new(
+        ricemath_special_capi::rm_special_normal_quantile_upper_propagate_f32 as *mut (),
+    ),
     AtomicPtr::new(ricemath_special_capi::rm_special_normal_quantile_upper_u as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_normal_quantile_upper_u_f32 as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_note_text as *mut ()),
