@@ -90,6 +90,8 @@ cell. An empty standard deviation cell counts as 0. The same name cannot work, b
 
 Plain: `=SPECIAL.ERF(0.5)`. Uncertain: `=SPECIAL.ERF_U(0.5, 0.01)`.
 
+Each function of the C header with a `_u` or `_propagate` form has a `_U` function in the add-in. The test `tests/xll_uncertain_coverage.rs` reads the header and `excel-xll/src/udf_list_u.h` in each gate run and fails with the function name when one `_U` form is missing. Its list of functions that cannot have a form is empty.
+
 | Excel name | Arguments | C function |
 |---|---|---|
 | `SPECIAL.ERF_U` | `x, x_sd` | `rm_special_erf_u` |
