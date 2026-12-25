@@ -19,7 +19,9 @@ const exceptions = new Set<string>();
 export function headerNames(header: string): string[] {
   const names = [...header.matchAll(/^\s*int32_t rm_special_(\w+)\(/gm)].map((m) => m[1] ?? "");
   return [
-    ...new Set(names.filter((n) => /^(airy|bessel|spherical_bessel)/.test(n) && !n.endsWith("_f32"))),
+    ...new Set(
+      names.filter((n) => /^(airy|bessel|spherical_bessel)/.test(n) && !n.endsWith("_f32")),
+    ),
   ];
 }
 
@@ -61,12 +63,12 @@ function replay(file: string, offered: Excel): Set<string> {
     const [o = NaN, peer = NaN, scale = NaN, k = NaN] = c.slice(hasN ? 4 : 3).map(Number);
     names.add(name);
     if (error !== "-") {
-      const kind = error?.startsWith("InvalidInput") ? "#NUM!" : "#VALUE!";
+      const kind = error?.startsWith("NoConvergence") ? "#VALUE!" : "#NUM!";
       try {
         evaluate(offered, name, n, x);
         bad.push(`${line}: no error`);
       } catch (e) {
-        if ((e as Error).name !== kind && kind === "#NUM!") bad.push(`${line}: ${(e as Error).name}`);
+        if ((e as Error).name !== kind) bad.push(`${line}: ${(e as Error).name}`);
       }
       errors++;
       continue;
