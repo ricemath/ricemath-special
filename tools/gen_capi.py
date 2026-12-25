@@ -228,45 +228,37 @@ def functions(line: str, number: int) -> list[str]:
     if short == "log1pexp":
         result = ["/* stable helpers */"]
     for symbol, kind in ((name, "double"), (single, "float")):
-        if match[1] in ("_fill", "_zeros"):
-            lead = kind + " x, " if match[1] == "_fill" else ""
-            result.append("int32_t " + symbol + "(" + lead + kind + " *out, uint64_t len, "
-                          "rm_special_error_detail *detail);")
-            continue
-        if match[1] == "_cpair":
-            result.extend((
-                "/* out points to two values: the real and the imaginary part */",
-                "int32_t " + symbol + "(" + kind + " re, " + kind + " im, " + kind
-                + " *out, rm_special_error_detail *detail);"))
-            continue
-        if match[1] == "_cpair_a":
-            result.extend((
-                "/* out points to two values: the real and the imaginary part */",
-                "int32_t " + symbol + "(" + kind + " re, " + kind + " im, " + kind + " a, "
-                + kind + " *out, rm_special_error_detail *detail);"))
-            continue
-        if match[1] == "_idx":
-            ctype = {"i32": "int32_t", "u32": "uint32_t"}[index_type]
-            result.append("int32_t " + symbol + "(" + ctype + " " + args[0] + ", " + kind
-                          + " *out, rm_special_error_detail *detail);")
-            continue
-        if match[1] == "_pair":
-            result.extend((
-                "/* out_a and out_b receive the pair (" + PAIRS[short] + ") */",
-                "int32_t " + symbol + "(" + kind + " x, " + kind + " *out_a, " + kind
-                + " *out_b, rm_special_error_detail *detail);"))
-            continue
-        if match[1] == "_quad":
-            result.extend((
-                "/* out points to four values: Ai, Ai', Bi, Bi' */",
-                "int32_t " + symbol + "(" + kind + " x, " + kind
-                + " *out, rm_special_error_detail *detail);"))
-            continue
-        inputs = ", ".join(
-            (ORDER_TYPES.get(match[1], kind) if arg == "n" else kind) + " " + arg
-            for arg in args)
-        result.append(f"int32_t {symbol}({inputs}, {kind} *out, rm_special_error_detail *detail);")
+        result.extend(declare(match[1], symbol, kind, args, index_type, short))
     return result
+
+
+def declare(form: str, symbol: str, kind: str, args: list[str], index_type: str,
+            short: str) -> list[str]:
+    """Return the C declaration lines of one export of one floating type."""
+    tail = kind + " *out, rm_special_error_detail *detail);"
+    head = "int32_t " + symbol + "("
+    cpair = "/* out points to two values: the real and the imaginary part */"
+    fixed = {
+        "_cpair": [cpair, head + kind + " re, " + kind + " im, " + tail],
+        "_cpair_a": [cpair, head + kind + " re, " + kind + " im, " + kind + " a, " + tail],
+        "_quad": ["/* out points to four values: Ai, Ai', Bi, Bi' */",
+                  head + kind + " x, " + tail],
+        "_fill": [head + kind + " x, " + kind + " *out, uint64_t len, "
+                  "rm_special_error_detail *detail);"],
+        "_zeros": [head + kind + " *out, uint64_t len, rm_special_error_detail *detail);"],
+    }
+    if form in fixed:
+        return fixed[form]
+    if form == "_idx":
+        ctype = {"i32": "int32_t", "u32": "uint32_t"}[index_type]
+        return [head + ctype + " " + args[0] + ", " + tail]
+    if form == "_pair":
+        return ["/* out_a and out_b receive the pair (" + PAIRS[short] + ") */",
+                head + kind + " x, " + kind + " *out_a, " + kind
+                + " *out_b, rm_special_error_detail *detail);"]
+    inputs = ", ".join(
+        (ORDER_TYPES.get(form, kind) if arg == "n" else kind) + " " + arg for arg in args)
+    return [f"{head}{inputs}, {tail}"]
 
 
 def constant(line: str, number: int) -> str:
