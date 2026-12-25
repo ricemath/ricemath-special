@@ -67,4 +67,4 @@ are tested in `invalid_inputs_give_errors`.
 
 ## Languages that have the functions now
 
-Go (pure Go, package `special`): all functions of this note, with `Airy` and `AiryScaled` returning an `AiryValues` struct. Ada, WebAssembly, JavaScript and the Excel add-in: not yet.
+Go (pure Go, package `special`): all functions of this note, with `Airy` and `AiryScaled` returning an `AiryValues` struct. Ada, WebAssembly, JavaScript: see the CHANGELOG. The Excel add-in has them in `excel/src/airy_bessel.ts`.

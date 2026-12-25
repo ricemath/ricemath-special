@@ -75,4 +75,4 @@ series may be flushed to 0.
 
 ## Languages that have the functions now
 
-Go (pure Go, package `special`): all functions of this note. Ada, WebAssembly, JavaScript and the Excel add-in: not yet.
+Go (pure Go, package `special`): all functions of this note. Ada, WebAssembly and JavaScript: see the CHANGELOG. The Excel add-in has them in `excel/src/airy_bessel.ts`.
