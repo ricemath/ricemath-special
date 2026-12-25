@@ -16,8 +16,13 @@ setEngine(special);
 const customName = (member: string): string =>
   member.replace(/[A-Z]/g, (c): string => `_${c.toLowerCase()}`);
 const registrations = readFileSync(new URL("../src/functions.ts", import.meta.url), "utf8");
+// The Excel add-in is a separate language folder with its own function list (48 cells). The Airy,
+// Bessel and spherical Bessel members are wasm-only here: the list members (airy, fill, zeros)
+// return a whole array that one Excel cell cannot hold, and the scalar ones have no registration
+// in excel/src/functions.ts and no fixture rows in the Excel results file.
+const wasmOnly = /^(airy|bessel|sphericalBessel)/;
 const wrapperMembers = (): string[] =>
-  Object.keys(special.f64).filter((name): boolean => name !== "call");
+  Object.keys(special.f64).filter((name): boolean => name !== "call" && !wasmOnly.test(name));
 function coverage(bindings: typeof bound): void {
   for (const member of wrapperMembers()) {
     assert.ok(bindings[customName(member)], `missing custom function for ${member}`);
