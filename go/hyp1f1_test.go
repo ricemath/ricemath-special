@@ -12,7 +12,7 @@ import (
 // kumPoints reads the rows of one kind from a reference file of tests/ in place.
 func kumPoints(t *testing.T, path, kind string) [][]float64 {
 	t.Helper()
-	data, err := os.ReadFile(path)
+	data, err := os.ReadFile(path) // #nosec G304 -- reference file of tests/, path fixed by the test
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -145,6 +145,14 @@ func TestHyp1F1InvalidInput(t *testing.T) {
 
 func kumWhole(v float64) bool { return v-math.Round(v) == 0 }
 
+func kumUDocumented(a, b, x float64) bool {
+	c := a - b + 1
+	if (a <= 0 && kumWhole(a)) || (c <= 0 && kumWhole(c)) {
+		return -math.Min(a, c) >= 25 && x >= 20 || x >= 100
+	}
+	return math.Abs(b-math.Round(b)) < 0.05 || x >= 1 || a > 1 && x > 0.01
+}
+
 func TestHyperUReplay(t *testing.T) {
 	data, err := os.ReadFile("../tests/data/hyperu/hyperu.tsv")
 	if err != nil {
@@ -176,14 +184,7 @@ func TestHyperUReplay(t *testing.T) {
 			if !kumUnsupported(err) {
 				t.Fatalf("U(%v,%v,%v): %v", a, b, x, err)
 			}
-			c := a - b + 1
-			var documented bool
-			if (a <= 0 && kumWhole(a)) || (c <= 0 && kumWhole(c)) {
-				documented = -math.Min(a, c) >= 25 && x >= 20 || x >= 100
-			} else {
-				documented = math.Abs(b-math.Round(b)) < 0.05 || x >= 1 || a > 1 && x > 0.01
-			}
-			if !documented {
+			if !kumUDocumented(a, b, x) {
 				t.Fatalf("undocumented unsupported U(%v,%v,%v)", a, b, x)
 			}
 		}

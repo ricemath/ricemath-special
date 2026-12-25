@@ -324,15 +324,35 @@ func uMValue(a kdd, b, x float64) (float64, bool) {
 	return r, kFinite(r)
 }
 
-func hyperUF64(a, b, x float64) (float64, error) {
+func hyperUCheck(a, b, x float64) error {
 	if math.IsNaN(a) || math.Abs(a) > uParamMax {
-		return 0, &InvalidInputError{Name: "a", Reason: "must be finite with |a| <= 30"}
+		return &InvalidInputError{Name: "a", Reason: "must be finite with |a| <= 30"}
 	}
 	if math.IsNaN(b) || math.Abs(b) > uParamMax {
-		return 0, &InvalidInputError{Name: "b", Reason: "must be finite with |b| <= 30"}
+		return &InvalidInputError{Name: "b", Reason: "must be finite with |b| <= 30"}
 	}
 	if math.IsNaN(x) || x <= 0 || x > uXMax {
-		return 0, &InvalidInputError{Name: "x", Reason: "must satisfy 0 < x <= 700"}
+		return &InvalidInputError{Name: "x", Reason: "must satisfy 0 < x <= 700"}
+	}
+	return nil
+}
+
+// hyperUReflected handles a - b + 1 equal to a non-positive integer.
+func hyperUReflected(m int, b, x float64) (float64, error) {
+	v, ok := uPolynomial(m, 2-b, x)
+	if !ok {
+		return 0, uUnsupported()
+	}
+	r := math.Pow(x, 1-b) * v
+	if !kFinite(r) {
+		return 0, uUnsupported()
+	}
+	return r, nil
+}
+
+func hyperUF64(a, b, x float64) (float64, error) {
+	if err := hyperUCheck(a, b, x); err != nil {
+		return 0, err
 	}
 	if m, ok := uNegWhole(a); ok {
 		if v, ok := uPolynomial(m, b, x); ok {
@@ -342,15 +362,7 @@ func hyperUF64(a, b, x float64) (float64, error) {
 	}
 	cd := kdd{a, 0}.add(kdd{b, 0}.neg()).addF(1)
 	if m, ok := uNegWhole(cd.hi); ok && cd.lo == 0 {
-		v, ok := uPolynomial(m, 2-b, x)
-		if !ok {
-			return 0, uUnsupported()
-		}
-		r := math.Pow(x, 1-b) * v
-		if !kFinite(r) {
-			return 0, uUnsupported()
-		}
-		return r, nil
+		return hyperUReflected(m, b, x)
 	}
 	if b-math.Round(b) == 0 {
 		return 0, uUnsupported()

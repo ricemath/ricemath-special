@@ -141,6 +141,18 @@ func plFermiIntegral(s, x float64) (float64, error) {
 	}
 	acc := analytic + first
 	weighted := func(v float64) float64 { return math.Pow(x+v, s) / (math.Exp(v) + 1) }
+	acc, err = plFermiTail(acc, s, x, g, weighted)
+	if err != nil {
+		return 0, err
+	}
+	gam, err := Gamma(onePlusS)
+	if err != nil {
+		return 0, err
+	}
+	return finiteValue(acc/gam, nil)
+}
+
+func plFermiTail(acc, s, x float64, g, weighted func(float64) float64) (float64, error) {
 	kneeLo := x - 12
 	p := 1.0
 	for p < kneeLo {
@@ -173,11 +185,7 @@ func plFermiIntegral(s, x float64) (float64, error) {
 		p = q
 		length *= 2
 	}
-	gam, err := Gamma(onePlusS)
-	if err != nil {
-		return 0, err
-	}
-	return finiteValue(acc/gam, nil)
+	return acc, nil
 }
 
 func plLogForm(sigma, mu float64) (float64, error) {

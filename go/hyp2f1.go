@@ -148,20 +148,20 @@ func gaussOneMinus(a, b, c, x float64) (float64, float64, error) {
 		}
 	}
 	ly := d.hi * math.Log1p(-x)
-	l_1 := gl[0] + gl[1] - gl[3] - gl[4]
-	l_2 := ly + gl[0] + gl[2] - gl[5] - gl[6]
-	e_1 := ge[0] + ge[1] + ge[3] + ge[4] + 1.2e-16*(1+math.Abs(l_1))
-	e_2 := ge[0] + ge[2] + ge[5] + ge[6] + 2.3e-16*(1+math.Abs(ly)) + 1.2e-16*(1+math.Abs(l_2))
-	if math.Abs(l_1) > 700 || math.Abs(l_2) > 700 {
+	lq1 := gl[0] + gl[1] - gl[3] - gl[4]
+	lq2 := ly + gl[0] + gl[2] - gl[5] - gl[6]
+	eq1 := ge[0] + ge[1] + ge[3] + ge[4] + 1.2e-16*(1+math.Abs(lq1))
+	eq2 := ge[0] + ge[2] + ge[5] + ge[6] + 2.3e-16*(1+math.Abs(ly)) + 1.2e-16*(1+math.Abs(lq2))
+	if math.Abs(lq1) > 700 || math.Abs(lq2) > 700 {
 		return 0, 0, gaussNotSupported()
 	}
-	t1 := gs[0] * gs[1] * gs[3] * gs[4] * math.Exp(l_1) * f1
-	t2 := gs[0] * gs[2] * gs[5] * gs[6] * math.Exp(l_2) * f2
+	t1 := gs[0] * gs[1] * gs[3] * gs[4] * math.Exp(lq1) * f1
+	t2 := gs[0] * gs[2] * gs[5] * gs[6] * math.Exp(lq2) * f2
 	total := t1 + t2
 	if !kFinite(total) || total == 0 {
 		return 0, 0, gaussNotSupported()
 	}
-	e := (math.Abs(t1)*(e_1+l1) + math.Abs(t2)*(e_2+l2)) / math.Abs(total)
+	e := (math.Abs(t1)*(eq1+l1) + math.Abs(t2)*(eq2+l2)) / math.Abs(total)
 	return total, e + 2.3e-16, nil
 }
 

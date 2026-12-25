@@ -47,27 +47,7 @@ func TestPolylogReplay(t *testing.T) {
 		x, _ := strconv.ParseFloat(f[2], 64)
 		got, err := call(f[0], s, x)
 		rows++
-		var input *InvalidInputError
-		var novalue *NoValueError
-		ok := false
-		switch {
-		case f[3] == "NoValue" && errors.As(err, &novalue):
-			ok = true
-		case f[3] == "NS-OK" && errors.As(err, &novalue):
-			skipped++
-			ok = strings.Contains(novalue.Reason, "not supported")
-		case errors.As(err, &input):
-			ok = f[3] == "InvalidInput:"+input.Name
-		case (f[3] == "-" || f[3] == "NS-OK") && err == nil:
-			o, _ := strconv.ParseFloat(f[4], 64)
-			tol, _ := strconv.ParseFloat(f[5], 64)
-			rel := math.Abs(got)
-			if o != 0 {
-				rel = math.Abs(got-o) / math.Abs(o)
-			}
-			worst = math.Max(worst, rel)
-			ok = rel <= tol
-		}
+		ok := plRowOK(f, got, err, &skipped, &worst)
 		if !ok {
 			bad = append(bad, line+" -> "+strconv.FormatFloat(got, 'g', -1, 64)+" "+errString(err))
 		}
@@ -79,6 +59,30 @@ func TestPolylogReplay(t *testing.T) {
 		}
 		t.Fatalf("rows %d skipped %d bad %d worst %g\n%s", rows, skipped, n, worst, strings.Join(bad, "\n"))
 	}
+}
+
+func plRowOK(f []string, got float64, err error, skipped *int, worst *float64) bool {
+	var input *InvalidInputError
+	var novalue *NoValueError
+	switch {
+	case f[3] == "NoValue" && errors.As(err, &novalue):
+		return true
+	case f[3] == "NS-OK" && errors.As(err, &novalue):
+		*skipped++
+		return strings.Contains(novalue.Reason, "not supported")
+	case errors.As(err, &input):
+		return f[3] == "InvalidInput:"+input.Name
+	case (f[3] == "-" || f[3] == "NS-OK") && err == nil:
+		o, _ := strconv.ParseFloat(f[4], 64)
+		tol, _ := strconv.ParseFloat(f[5], 64)
+		rel := math.Abs(got)
+		if o != 0 {
+			rel = math.Abs(got-o) / math.Abs(o)
+		}
+		*worst = math.Max(*worst, rel)
+		return rel <= tol
+	}
+	return false
 }
 
 func errString(err error) string {
