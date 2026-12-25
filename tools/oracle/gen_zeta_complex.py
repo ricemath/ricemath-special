@@ -73,8 +73,10 @@ def psi_coefficients() -> list[float]:
 def write_consts() -> None:
     """Write src/zeta_complex/consts.rs."""
     out = [
-        "// Method constants of the complex zeta row. "
-        "Made by tools/oracle/gen_zeta_complex.py; do not edit.",
+        (
+            "// Method constants of the complex zeta row. "
+            "Made by tools/oracle/gen_zeta_complex.py; do not edit."
+        ),
         "",
     ]
     with mp.workdps(60):
