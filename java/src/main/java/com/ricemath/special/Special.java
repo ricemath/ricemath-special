@@ -2909,6 +2909,8 @@ public final class Special {
      */
     public static float voigtProfileDgamma(float x, float sigma, float gamma) {
         return Native.call("rm_special_voigt_profile_dgamma_f32", true, x, sigma, gamma).floatValue();
+    }
+
     /** Calculate {@code fresnel_c} in double precision.
      * @param x argument; see the user page for its domain
      * @return function value
