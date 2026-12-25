@@ -1,5 +1,4 @@
 with AUnit.Assertions;
-with Ada.Strings.Unbounded;
 with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with Fixture_Reader;
@@ -8,7 +7,6 @@ with Ricemath_Special.Stable;
 procedure Stable_Tests is
    --  Float arithmetic is tested, not proved.
    use Ricemath_Special;
-   use Ada.Strings.Unbounded;
 
    generic
       type Real is digits <>;
@@ -171,7 +169,8 @@ begin
    begin
       AUnit.Assertions.Assert
         (not Got.Ok and then Got.Failure.Kind = Invalid_Input
-         and then To_String (Got.Failure.Name) = "p", "logit(2) is an error");
+         and then To_String (Got.Failure.Name) = "p",
+         "logit(2) is an error");
    end;
    --  Given weights 1 and -3, when logsumexp_weighted runs, then it gives
    --  ln 2 and sign -1.
