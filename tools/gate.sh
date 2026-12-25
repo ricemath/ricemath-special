@@ -493,6 +493,11 @@ for tool in gofumpt goimports; do
 done
 step "Go: staticcheck and golangci-lint"
 (cd go && staticcheck -tags ricemath_capi ./...)
+# golangci-lint needs a writable cache; fall back to target/ when the home cache is not writable.
+if ! mkdir -p "${GOLANGCI_LINT_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/golangci-lint}" 2>/dev/null; then
+  export GOLANGCI_LINT_CACHE="$PWD/target/golangci-lint-cache"
+  mkdir -p "$GOLANGCI_LINT_CACHE"
+fi
 (cd go && golangci-lint run --build-tags ricemath_capi ./...)
 step "Go: tests with the race detector, benchmarks once"
 (cd go && CGO_ENABLED=1 go test -tags ricemath_capi -race -count=1 ./... && CGO_ENABLED=1 go test -tags ricemath_capi -run '^$' -bench . -benchtime 1x ./...)
