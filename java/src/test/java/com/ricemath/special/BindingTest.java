@@ -387,6 +387,15 @@ public final class BindingTest {
         catch (SpecialException error) { require(error.field.equals("b"), "thread detail"); }
     }
 
+    private static double number(String text) {
+        return switch (text) {
+            case "nan" -> Double.NaN;
+            case "inf" -> Double.POSITIVE_INFINITY;
+            case "-inf" -> Double.NEGATIVE_INFINITY;
+            default -> Double.parseDouble(text);
+        };
+    }
+
     /** Replay tests/data/distributions/distributions.tsv with the tolerance of each row; error rows must throw. */
     private static void distributions() throws Exception {
         int count = 0;
@@ -396,9 +405,9 @@ public final class BindingTest {
             String[] row = line.split("\t");
             boolean three = row[0].startsWith("gamma_dist") || row[0].startsWith("f_quantile")
                 || row[0].startsWith("binomial") || row[0].startsWith("neg_binomial");
-            double a = Double.parseDouble(row[1]);
-            double b = Double.parseDouble(row[2]);
-            double c = row[3].equals("-") ? 0.5 : Double.parseDouble(row[3]);
+            double a = number(row[1]);
+            double b = number(row[2]);
+            double c = row[3].equals("-") ? 0.5 : number(row[3]);
             Method method = three
                 ? Special.class.getMethod(camel(row[0]), double.class, double.class, double.class)
                 : Special.class.getMethod(camel(row[0]), double.class, double.class);
