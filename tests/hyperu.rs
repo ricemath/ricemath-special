@@ -70,6 +70,7 @@ fn u_reference() {
         }
     }
     eprintln!("U: worst {worst:e} at {worst_at:?}; checked {checked}; unsupported {unsupported}");
+    let acc: Vec<_> = bad.iter().filter(|s| s.contains("err")).collect(); eprintln!("ACC {} {:?}", acc.len(), &acc[..acc.len().min(12)]);
     assert!(bad.is_empty(), "{} bad, first: {:?}", bad.len(), &bad[..bad.len().min(15)]);
     assert!(checked >= 500);
 }
