@@ -1473,49 +1473,49 @@ Calls the C function `rm_special_sin_cos_integral`. An input that the library ca
 
 `(double Re, double Im) ZetaComplex(double re, double im)` and an overload with `float` arguments and a `(float Re, float Im)` result.
 
-**In plain words:** 
+**In plain words:** Gives the Riemann zeta function `zeta(s)` for a complex `s = re + i im`.
 
 ### HurwitzZetaComplex
 
 `(double Re, double Im) HurwitzZetaComplex(double re, double im, double a)` and an overload with `float` arguments and a `(float Re, float Im)` result.
 
-**In plain words:** 
+**In plain words:** Gives the Hurwitz zeta function `zeta(s, a)` for a complex `s` and a real `a > 0`.
 
 ### RiemannSiegelTheta
 
 `double RiemannSiegelTheta(double t)` and an overload with `float` arguments and a `float` result.
 
-**In plain words:** 
+**In plain words:** Gives the phase `theta(t)` that turns `zeta(1/2 + i t)` into a real number.
 
 ### HardyZ
 
 `double HardyZ(double t)` and an overload with `float` arguments and a `float` result.
 
-**In plain words:** 
+**In plain words:** Gives the real function `Z(t) = exp(i theta(t)) zeta(1/2 + i t)`, which is zero where zeta has a zero on the critical line.
 
 ### GramPoint
 
 `double GramPoint(int n)` and an overload with `float` arguments and a `float` result.
 
-**In plain words:** 
+**In plain words:** Gives the Gram point `g_n`, where `theta(t) = n pi`.
 
 ### ZetaZero
 
 `double ZetaZero(uint n)` and an overload with `float` arguments and a `float` result.
 
-**In plain words:** 
+**In plain words:** Gives the height `t` of the `n`-th zero of zeta on the line `Re s = 1/2`.
 
 ### StieltjesGamma
 
 `double StieltjesGamma(uint k)` and an overload with `float` arguments and a `float` result.
 
-**In plain words:** 
+**In plain words:** Gives the Stieltjes constant `gamma_k`, a coefficient of the series of zeta at its pole `s = 1`.
 
 ### DirichletL
 
 `(double Re, double Im) DirichletL(double re, double im, uint q, uint n)` and an overload with `float` arguments and a `(float Re, float Im)` result.
 
-**In plain words:** 
+**In plain words:** Gives the Dirichlet L-function `L(s, chi)` of a character `chi` for a complex `s`.
 
 ### DirichletCharacterValue
 

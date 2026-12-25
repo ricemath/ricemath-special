@@ -185,7 +185,7 @@ def java_sections() -> dict[str, str]:
 def _plain_section(name: str, base: str) -> str:
     """A section for a function that java/README.md does not list: the plain words come from functions.md."""
     text = (ROOT / "docs/pages/functions.md").read_text(encoding="utf-8")
-    found = re.search(rf"^#### {base}\n\n\*\*In plain words:\*\* (.+)$", text, re.MULTILINE)
+    found = re.search(rf"^#{{3,4}} {base}\n\n\*\*In plain words:\*\* (.+)$", text, re.MULTILINE)
     paragraph = found.group(1) if found else ""
     return f"{name}\n\nsignature\n\n**In plain words:** {paragraph}\n"
 

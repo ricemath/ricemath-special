@@ -1765,6 +1765,7 @@ macro_rules! f_dirichlet {
     };
 }
 
+#[rustfmt::skip]
 f_dirichlet!("The Dirichlet L-function of `re + i im` for the character with Conrey label `q`, `n`.", rm_special_dirichlet_l, rm_special_dirichlet_l_f32);
 
 macro_rules! f_dchar {
@@ -1795,6 +1796,7 @@ macro_rules! f_dchar {
     };
 }
 
+#[rustfmt::skip]
 f_dchar!("The value `chi(m)` of the Dirichlet character with Conrey label `q`, `n`.", rm_special_dirichlet_character_value, rm_special_dirichlet_character_value_f32);
 
 /// The properties of the Dirichlet character with Conrey label `q`, `n`: `props[0]` is 1 for a
@@ -1804,12 +1806,22 @@ f_dchar!("The value `chi(m)` of the Dirichlet character with Conrey label `q`, `
 /// `props` is null or aligned and writable for four `u32` values.
 /// `detail` is null or aligned and writable for one struct, disjoint from `props`.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_special_dirichlet_character_info(q: u32, n: u32, props: *mut u32, detail: *mut RmSpecialErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_special_dirichlet_character_info(
+    q: u32,
+    n: u32,
+    props: *mut u32,
+    detail: *mut RmSpecialErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees the output pointer contract.
     let result = unsafe {
         call_buffer(props, 4, &["q", "n", "props"], 2, |slice| {
             ricemath_special::zeta_complex::DirichletCharacter::new(q, n).map(|chi| {
-                slice.copy_from_slice(&[u32::from(chi.is_principal()), u32::from(chi.is_even()), chi.order(), chi.conductor()]);
+                slice.copy_from_slice(&[
+                    u32::from(chi.is_principal()),
+                    u32::from(chi.is_even()),
+                    chi.order(),
+                    chi.conductor(),
+                ]);
             })
         })
     };

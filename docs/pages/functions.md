@@ -3244,7 +3244,7 @@ These functions are in the modules `ricemath_special::fresnel` and `ricemath_spe
 
 ## Zeta function of complex argument, Hardy Z, zeros of zeta and Dirichlet L-functions
 
-These functions compute the Riemann zeta function and the Dirichlet L-functions for a complex number `s`, the real function `Z(t)` whose zeros are the zeros of zeta on the line `Re s = 1/2`, and the places of these zeros. Plots of the zeros of zeta, studies of the distribution of primes and checks of number theory results need them. They are in the Rust module `zeta_complex`; no other language has them yet. A complex number is a pair `(re, im)`.
+These functions compute the Riemann zeta function and the Dirichlet L-functions for a complex number `s`, the real function `Z(t)` whose zeros are the zeros of zeta on the line `Re s = 1/2`, and the places of these zeros. Plots of the zeros of zeta, studies of the distribution of primes and checks of number theory results need them. They are in the Rust module `zeta_complex`, in the C library (`rm_special_zeta_complex` and the names of the same pattern, with `_f32` forms) and in C#. The other languages do not have them yet. In C and C# a complex result is a pair of two values, and a Dirichlet character is given by its Conrey label `q`, `n`. A complex number is a pair `(re, im)`.
 
 ### zeta_complex
 
