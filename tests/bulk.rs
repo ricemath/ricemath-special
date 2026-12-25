@@ -3,8 +3,8 @@
 
 use ricemath_special::Error;
 use ricemath_special::bulk::{
-    BatchError, FUNCTION_COUNT, FUNCTIONS, STATUS_INVALID_INPUT, STATUS_OK, call_batch,
-    call_batch_f32, function_id, function_info,
+    BatchError, FUNCTION_COUNT, STATUS_INVALID_INPUT, STATUS_OK, call_batch, call_batch_f32,
+    function_id, function_info,
 };
 
 macro_rules! plain_tables {
@@ -135,14 +135,16 @@ fn table_matches_the_plain_function_names() {
     let mut names = names_of(&one);
     names.extend(names_of(&two));
     names.sort();
-    let mut table: Vec<String> = (0..FUNCTION_COUNT).map(|i| function_info(i).unwrap().name.to_string()).collect();
+    let mut table: Vec<String> = (0..FUNCTION_COUNT)
+        .map(|i| function_info(i).unwrap().name.to_string())
+        .collect();
     table.sort();
     assert_eq!(names, table);
     assert_eq!(FUNCTION_COUNT, names.len());
-    for (id, name) in table.iter().enumerate() {
+    for id in 0..FUNCTION_COUNT {
         let info = function_info(id).unwrap();
-        let _ = &info;
-        assert_eq!(function_id(name), Some(id));
+        assert_eq!(info.id, id);
+        assert_eq!(function_id(info.name), Some(id));
         assert_eq!(info.outputs, ["value"]);
     }
     assert!(function_info(FUNCTION_COUNT).is_none());
