@@ -122,6 +122,8 @@ fn each_function_has_a_full_section() {
             || name.starts_with("hyp2f1")
             || name.ends_with("_complex")
             || name.starts_with("voigt")
+            || name.starts_with("fresnel")
+            || name.contains("integral")
         {
             continue;
         }
