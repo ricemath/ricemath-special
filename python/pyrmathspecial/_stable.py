@@ -33,7 +33,9 @@ SCALAR = (
 )
 SLICE = ("logsumexp", "logsumexp_weighted")
 NAMES = tuple(
-    name + suffix for name in [item[0] for item in SCALAR] + list(SLICE) for suffix in ("", "_f32")
+    name + suffix
+    for name in [item[0] for item in SCALAR] + list(SLICE)
+    for suffix in ("", "_f32")
 )
 
 
@@ -71,23 +73,32 @@ def _declare() -> None:
 _declare()
 
 
-def _make_scalar(name: str, arguments: tuple[str, ...], suffix: str) -> Callable[..., float]:
+def _make_scalar(
+    name: str, arguments: tuple[str, ...], suffix: str
+) -> Callable[..., float]:
     scalar = ctypes.c_float if suffix else ctypes.c_double
     native = getattr(LIB, f"rm_special_{name}{suffix}")
     signature = Signature(
-        [Parameter(item, Parameter.POSITIONAL_OR_KEYWORD, annotation=float) for item in arguments],
+        [
+            Parameter(item, Parameter.POSITIONAL_OR_KEYWORD, annotation=float)
+            for item in arguments
+        ],
         return_annotation=float,
     )
 
     def function(*args: float, **kwargs: float) -> float:
         bound = signature.bind(*args, **kwargs)
         output, detail = scalar(), ErrorDetail()
-        code = native(*bound.arguments.values(), ctypes.byref(output), ctypes.byref(detail))
+        code = native(
+            *bound.arguments.values(), ctypes.byref(output), ctypes.byref(detail)
+        )
         check(code, detail)
         return output.value
 
     function.__name__ = function.__qualname__ = name + suffix
-    function.__doc__ = f"Call the Rust function `{name}` in {'f32' if suffix else 'f64'}."
+    function.__doc__ = (
+        f"Call the Rust function `{name}` in {'f32' if suffix else 'f64'}."
+    )
     function.__signature__ = signature  # type: ignore[attr-defined]
     return function
 
@@ -115,7 +126,9 @@ def _make_logsumexp(suffix: str) -> Callable[..., float]:
         keep, address = _buffer(x, scalar)
         length = len(keep)
         output, detail = scalar(), ErrorDetail()
-        code = native(address or None, length, ctypes.byref(output), ctypes.byref(detail))
+        code = native(
+            address or None, length, ctypes.byref(output), ctypes.byref(detail)
+        )
         del keep
         check(code, detail)
         return output.value
@@ -133,7 +146,9 @@ def _make_weighted(suffix: str) -> Callable[..., tuple[float, float]]:
         keep_x, address_x = _buffer(x, scalar)
         keep_w, address_w = _buffer(w, scalar)
         if len(keep_x) != len(keep_w):
-            message = f"logsumexp_weighted: x has {len(keep_x)} values, w has {len(keep_w)}"
+            message = (
+                f"logsumexp_weighted: x has {len(keep_x)} values, w has {len(keep_w)}"
+            )
             raise ValueError(message)
         output, sign, detail = scalar(), scalar(), ErrorDetail()
         code = native(

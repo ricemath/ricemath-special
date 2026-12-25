@@ -90,15 +90,21 @@ def _make(name: str, arguments: tuple[str, ...], suffix: str) -> Callable[..., f
                 raise OverflowError(message)
         output, detail = scalar(), ErrorDetail()
         try:
-            code = native(*bound.arguments.values(), ctypes.byref(output), ctypes.byref(detail))
+            code = native(
+                *bound.arguments.values(), ctypes.byref(output), ctypes.byref(detail)
+            )
         except ctypes.ArgumentError:
             # Only a non-number gets here: the plain call above did not change.
-            return _uncertain.propagate(name, suffix, arguments, tuple(bound.arguments.values()))
+            return _uncertain.propagate(
+                name, suffix, arguments, tuple(bound.arguments.values())
+            )
         check(code, detail)
         return output.value
 
     function.__name__ = function.__qualname__ = name + suffix
-    function.__doc__ = f"Call the Rust function `{name}` in {'f32' if suffix else 'f64'}."
+    function.__doc__ = (
+        f"Call the Rust function `{name}` in {'f32' if suffix else 'f64'}."
+    )
     function.__signature__ = signature
     return function
 

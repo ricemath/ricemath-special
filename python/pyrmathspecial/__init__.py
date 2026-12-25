@@ -32,7 +32,12 @@ _BACKEND_NAME: str = "ctypes" if _NATIVE_PYO3 is None else "pyo3"
 _ERRORS: ModuleType = _errors if _NATIVE_PYO3 is None else _NATIVE_PYO3
 _FUNCTIONS: ModuleType = _functions if _NATIVE_PYO3 is None else _NATIVE_PYO3
 _FUNCTIONS_TABLE = _functions.TABLE
-_ERROR_NAMES = ("InvalidInputError", "NoConvergenceError", "NoValueError", "SpecialError")
+_ERROR_NAMES = (
+    "InvalidInputError",
+    "NoConvergenceError",
+    "NoValueError",
+    "SpecialError",
+)
 
 __version__: str = _LIB.rm_special_version().decode()
 
@@ -52,7 +57,9 @@ globals().update(
 )
 
 
-def _with_measured(plain: Callable[..., float], name: str, suffix: str) -> Callable[..., float]:
+def _with_measured(
+    plain: Callable[..., float], name: str, suffix: str
+) -> Callable[..., float]:
     """Wrap a pyo3 function: only a TypeError from a non-number leads to the uncertain path."""
     arguments = tuple(inspect.signature(plain).parameters)
 
@@ -62,7 +69,9 @@ def _with_measured(plain: Callable[..., float], name: str, suffix: str) -> Calla
             return plain(*args, **kwargs)
         except TypeError:
             bound = inspect.signature(plain).bind(*args, **kwargs)
-            return _uncertain.propagate(name, suffix, arguments, tuple(bound.arguments.values()))
+            return _uncertain.propagate(
+                name, suffix, arguments, tuple(bound.arguments.values())
+            )
 
     return function
 
