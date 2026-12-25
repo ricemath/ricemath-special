@@ -19,7 +19,7 @@ mp = importlib.import_module("mpmath")
 scipy = importlib.import_module("scipy")
 sp = importlib.import_module("scipy.special")
 
-mp.mp.dps = 50
+setattr(mp.mp, "dps", 50)
 LO, HI = mp.mpf("1e-300"), mp.mpf("1e300")
 
 
@@ -278,9 +278,9 @@ ERRORS = [
 def run_section(index):
     """One section in a worker process: the sections are independent and slow."""
     sections = (sec_chi2, sec_gamma, sec_poisson, sec_t, sec_f, sec_discrete)
-    del ROWS[:]
+    ROWS.clear()
     sections[index]()
-    return list(ROWS)
+    return ROWS.copy()
 
 
 def main():
