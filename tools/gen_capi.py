@@ -146,27 +146,35 @@ def export(line: str, number: int) -> str:
     return ""
 
 
-def functions(line: str, number: int) -> list[str]:
-    """Map a supported f1, f2 or f3 invocation in source order."""
+def split_functions(line: str, number: int) -> list[str] | None:
+    """Map an fs3 or fs3_pair invocation; give None when the line is another form."""
     split = re.fullmatch(
         r'fs3(_pair)?!\("(?:[^"\\]|\\.)*", (\w+), (\w+), ([\w:]+), ([\w:]+), '
         r"(\w+), (\w+), (\w+)\);",
         line)
-    if split:
-        pair, name, single, core, core32, *args = split.groups()
-        short = name.removeprefix("rm_special_")
-        expected = "ricemath_special::" + EXTRA_MODULES.get(short, "") + "::" + short
-        if (single != name + "_f32" or core != expected or core32 != expected + "_f32"
-                or not name.startswith("rm_special_")):
-            fail(number, line)
-        result = []
-        if pair:
-            result.append("/* out points to two values: ln |M|, sign of M */")
-        for symbol, kind in ((name, "double"), (single, "float")):
-            inputs = ", ".join(kind + " " + arg for arg in args)
-            result.append(
-                f"int32_t {symbol}({inputs}, {kind} *out, rm_special_error_detail *detail);")
-        return result
+    if not split:
+        return None
+    pair, name, single, core, core32, *args = split.groups()
+    short = name.removeprefix("rm_special_")
+    expected = "ricemath_special::" + EXTRA_MODULES.get(short, "") + "::" + short
+    if (single != name + "_f32" or core != expected or core32 != expected + "_f32"
+            or not name.startswith("rm_special_")):
+        fail(number, line)
+    result = []
+    if pair:
+        result.append("/* out points to two values: ln |M|, sign of M */")
+    for symbol, kind in ((name, "double"), (single, "float")):
+        inputs = ", ".join(kind + " " + arg for arg in args)
+        result.append(
+            f"int32_t {symbol}({inputs}, {kind} *out, rm_special_error_detail *detail);")
+    return result
+
+
+def functions(line: str, number: int) -> list[str]:
+    """Map a supported f1, f2 or f3 invocation in source order."""
+    split = split_functions(line, number)
+    if split is not None:
+        return split
     pattern = (
         r'f([1234]|_order|_int|_fill|_zeros|_quad|_ok[123])!\("(?:[^"\\]|\\.)*", '
         r"(\w+, \w+, [\w:]+, \w+(?:, \w+)*)\);"
