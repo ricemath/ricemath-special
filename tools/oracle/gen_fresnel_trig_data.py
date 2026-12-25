@@ -1,4 +1,4 @@
-"""Write tests/data/fresnel_trig/fresnel_trig.tsv: mpmath reference rows for fresnel.rs and trig_integrals.rs.
+"""Write tests/data/fresnel_trig/fresnel_trig.tsv: mpmath rows for fresnel.rs, trig_integrals.rs.
 
 Run: python3 -I tools/oracle/gen_fresnel_trig_data.py
 Columns: function, x, value (60 digits), zero flag (z: an absolute 2e-16 is added to the bound).
@@ -93,7 +93,8 @@ def main() -> None:
         for xv in (1.0, 2.5, 0.3, 10.0, 40.0, 1e5)
     ]
     rows.extend(f"sin_cos_integral\t{xv!r}\t{si},{ci}\tz" for xv, si, ci in pairs)
-    (ROOT / "tests/data/fresnel_trig/fresnel_trig.tsv").write_text("\n".join(rows) + "\n", encoding="utf-8")
+    target = ROOT / "tests/data/fresnel_trig/fresnel_trig.tsv"
+    target.write_text("\n".join(rows) + "\n", encoding="utf-8")
     print(len(rows) - 1, "rows")
 
 
