@@ -144,8 +144,17 @@ fn given_workflow_when_checked_then_ten_entries_levels_nofma_replay_and_count() 
 #[test]
 fn given_c_page_when_read_then_archive_table_lists_normal_archive_first() {
     let page = include_str!("../../docs/c-api.md");
-    let normal = page.find("| Normal (recommended) | `x86_64-unknown-linux-gnu` |").expect("normal row");
+    let normal = page
+        .find("| Normal (recommended) | `x86_64-unknown-linux-gnu` |")
+        .expect("normal row");
     let v3 = page.find("x86-64-v3").expect("v3");
     assert!(normal < v3);
-    require(page, &["aarch64-pc-windows-msvc", "x86-64-v4", "ld-linux-x86-64.so.2 --help"]);
+    require(
+        page,
+        &[
+            "aarch64-pc-windows-msvc",
+            "x86-64-v4",
+            "ld-linux-x86-64.so.2 --help",
+        ],
+    );
 }
