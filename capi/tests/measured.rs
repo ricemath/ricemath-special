@@ -53,7 +53,10 @@ fn c99_measured_program_passes() -> TestResult {
 // Given the header, when every scoped plain function is looked up, then both measured forms exist
 // with the plain parameter order and the error detail last.
 #[test]
-#[expect(clippy::too_many_lines, reason = "one linear scan of both headers; splitting would hide the order of the checks")]
+#[expect(
+    clippy::too_many_lines,
+    reason = "one linear scan of both headers; splitting would hide the order of the checks"
+)]
 fn every_scoped_function_has_both_measured_forms() -> TestResult {
     let root = root();
     let plain = fs::read_to_string(root.join("capi/include/ricemath_special.h"))?;
