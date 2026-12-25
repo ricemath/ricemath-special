@@ -425,6 +425,7 @@ node wasm/tests/airy-bessel.mjs target/wasm/ricemath_special_wasm.wasm
 node wasm/tests/stable.mjs target/wasm/ricemath_special_wasm.wasm
 cargo run --offline --locked $J --quiet -p ricemath-special-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/ricemath_special_wasm.wasm < target/wasm/fixture_results.tsv
+node wasm/tests/fresnel_trig.mjs target/wasm/ricemath_special_wasm.wasm
 RICEMATH_SPECIAL_WASM="$PWD/target/wasm/ricemath_special_wasm.wasm" node --test wasm/tests/readme.mjs
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
@@ -757,5 +758,13 @@ target/langs/cobol/replay target/langs/fixture_results.tsv | tee target/langs/co
 grep -q "replay: ok" target/langs/cobol/replay.out
 target/langs/cobol/uncertain tests/data/uncertain_reference.tsv | tee target/langs/cobol/uncertain.out
 grep -q "uncertain: ok" target/langs/cobol/uncertain.out
+
+step "user text: no plan row, task name or Row/task before a task name (standard-library check)"
+python3 -I tools/check_user_text.py --self-test
+python3 -I tools/check_user_text.py
+
+step "user-facing text: no plan row, no task name in pages, citations or doc comments (standard-library check)"
+python3 -I tools/check_user_text.py --self-test
+python3 -I tools/check_user_text.py
 
 printf '\nGATE GREEN\n'

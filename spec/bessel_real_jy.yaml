@@ -10,9 +10,9 @@ formula: "whole order calls the integer functions; other order: power series DLM
 range_note: "|nu| <= 200, 0 <= x <= 1e5, else InvalidInput; x = 0 gives the limits (J_0 = 1, J_nu = 0, Y = -infinity; negative non-whole nu is NoValue, not supported); non-whole nu with larger x, and Y near a whole nu, give NoValue (not supported), region in docs/expansion/bessel-real-order-rs.md; relative error 2.2e-15 outside the transition region; fixture tests/data/bessel_real/jy.tsv"
 citations:
   - source: "NIST DLMF 10.2.2 and 10.2.3 as quoted in the task text (read: via the task text); the reflection of Gamma and the Gamma(20 + a) product are derived, not read"
-    locator: "10.2.2, 10.2.3 (via the task SPECIAL-BESSEL-REAL-ORDER-RS-2)"
+    locator: "10.2.2, 10.2.3 (via the task)"
     read: via
-    via: "task SPECIAL-BESSEL-REAL-ORDER-RS-2"
+    via: "the text that asked for this function; the source was not read"
 validation:
   - route: O # mpmath besselj, bessely at 60 digits, 1139 points
     test: tests/bessel_real_jy.rs

@@ -1,7 +1,7 @@
 //! The scaled complementary error function `erfcx(x) = exp(x^2) erfc(x)` and the Dawson
 //! function `F(x) = exp(-x^2) * integral from 0 to x of exp(t^2) dt`.
 //!
-//! Status: implemented. Row `ERFCX-AND-DAWSON` writes this module and its test file
+//! The module and its test file
 //! `tests/erfcx.rs`, and sets `status: implemented` in the spec files named below.
 //! Also provides `erfi`, `ln_erfc`, `normal_cdf` and `ln_normal_cdf` (see `spec/erfi_normal.yaml`).
 //!

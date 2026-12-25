@@ -2962,7 +2962,7 @@ The polylogarithm `Li_s(x)` is the sum of `x^n / n^s` for `n = 1, 2, ...`. The F
 
 ## Fresnel and trigonometric integrals
 
-These functions are in the modules `ricemath_special::fresnel` and `ricemath_special::trig_integrals`. They take `f32` or `f64`. The arguments are plain real numbers with no unit. The values are within 4 ulp of the exact value, except near a zero of `Ci` or `Chi`, where the error is absolute and below 2e-16. The measured error and the method are in `docs/expansion/fresnel-and-trig-integrals-rs.md`. The forms for measured arguments (`_u` and `_propagate`) exist for `fresnel_c`, `fresnel_s`, `sin_integral`, `cos_integral`, `sinh_integral` and `cosh_integral`.
+These functions are in the modules `ricemath_special::fresnel` and `ricemath_special::trig_integrals`. They take `f32` or `f64`. The arguments are plain real numbers with no unit. The values are within 4 ulp of the exact value, except near a zero of `Ci` or `Chi`, where the error is absolute and below 2e-16. The measured error and the method are in `docs/expansion/fresnel-and-trig-integrals-rs.md`. The forms for measured arguments (`_u` and `_propagate`) exist for `fresnel_c`, `fresnel_s`, `sin_integral`, `cos_integral`, `sinh_integral` and `cosh_integral`. Languages: C, Python, R and MATLAB (single results), Go and JavaScript (all functions; Go `Fresnel` and `SinCosIntegral` return a struct, JavaScript `fresnel` and `sinCosIntegral` return an array). Ada and the Excel add-in do not have them yet: see docs/ada.md and docs/excel.md.
 
 ### fresnel_c
 

@@ -10,9 +10,9 @@ formula: "K: trapezoid rule on exp(-x (cosh t - 1)) cosh(v t) for the base order
 range_note: "|nu| <= 200, 0 <= x <= 1e5, else InvalidInput; x = 0 gives the limits (K = infinity; I_nu at negative non-whole nu is NoValue, not supported); overflow gives NoValue; relative error 5e-15 in general (worst 4.6e-15), 1e-13 for 0.5 nu <= x <= 2 nu; fixture tests/data/bessel_real/ik.tsv"
 citations:
   - source: "NIST DLMF 10.25.2, 10.25.3, 10.27.2, 10.27.3, 10.27.4 as quoted in the task text (read: via the task text); the K integral, the ratio recurrence and the Wronskian are derived, not read, and confirmed by tools/oracle/gen_bessel_real.py --check"
-    locator: "10.25.2, 10.27.2, 10.27.3 (via the task SPECIAL-BESSEL-REAL-ORDER-RS-1)"
+    locator: "10.25.2, 10.27.2, 10.27.3 (via the task)"
     read: via
-    via: "task SPECIAL-BESSEL-REAL-ORDER-RS-1"
+    via: "the text that asked for this function; the source was not read"
 validation:
   - route: O # mpmath besseli, besselk at 60 digits, 1100 points
     test: tests/bessel_real_ik.rs

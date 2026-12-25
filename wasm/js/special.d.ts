@@ -77,6 +77,7 @@ export interface Functions {
   struveL0(x: number | Measured): MeasuredResult;
   struveL1(x: number): number;
   struveL1(x: number | Measured): MeasuredResult;
+<<<<<<< HEAD
   /** Airy: Ai, Ai', Bi, Bi' in this order. airyScaled: the same four, scaled. The `*Fill` members return orders 0 to len - 1; the `*Zeros` members return the first len zeros. */
   airyAi(x: number): number;
   airyAip(x: number): number;
@@ -118,6 +119,46 @@ export interface Functions {
   airyAipZeros(len: number): Float64Array;
   airyBiZeros(len: number): Float64Array;
   airyBipZeros(len: number): Float64Array;
+=======
+  fresnelC(x: number): number;
+  fresnelC(x: number | Measured): MeasuredResult;
+  fresnelS(x: number): number;
+  fresnelS(x: number | Measured): MeasuredResult;
+  fresnelF(x: number): number;
+  fresnelF(x: number | Measured): MeasuredResult;
+  fresnelG(x: number): number;
+  fresnelG(x: number | Measured): MeasuredResult;
+  sinIntegral(x: number): number;
+  sinIntegral(x: number | Measured): MeasuredResult;
+  sinIntegralSi(x: number): number;
+  sinIntegralSi(x: number | Measured): MeasuredResult;
+  cosIntegral(x: number): number;
+  cosIntegral(x: number | Measured): MeasuredResult;
+  cosIntegralCin(x: number): number;
+  cosIntegralCin(x: number | Measured): MeasuredResult;
+  sinhIntegral(x: number): number;
+  sinhIntegral(x: number | Measured): MeasuredResult;
+  coshIntegral(x: number): number;
+  coshIntegral(x: number | Measured): MeasuredResult;
+  trigIntegralF(x: number): number;
+  trigIntegralF(x: number | Measured): MeasuredResult;
+  trigIntegralG(x: number): number;
+  trigIntegralG(x: number | Measured): MeasuredResult;
+  expintEin(x: number): number;
+  expintEin(x: number | Measured): MeasuredResult;
+  expintEi(x: number): number;
+  expintEi(x: number | Measured): MeasuredResult;
+  expintEiScaled(x: number): number;
+  expintEiScaled(x: number | Measured): MeasuredResult;
+  logIntegral(x: number): number;
+  logIntegral(x: number | Measured): MeasuredResult;
+  logIntegralOffset(x: number): number;
+  logIntegralOffset(x: number | Measured): MeasuredResult;
+  /** The pair [S(x), C(x)] of the Fresnel integrals. */
+  fresnel(x: number): [number, number];
+  /** The pair [Si(x), Ci(x)] for x > 0. */
+  sinCosIntegral(x: number): [number, number];
+>>>>>>> origin/dev-001
 
   erfi(x: number): number;
   erfi(x: number | Measured): MeasuredResult;

@@ -1,7 +1,7 @@
 //! The regularized incomplete beta function
 //! `I_x(a, b) = (1 / B(a, b)) * integral from 0 to x of t^(a-1) (1 - t)^(b-1) dt`.
 //!
-//! Status: implemented. Row `INCOMPLETE-BETA` writes this module and its test file
+//! The module and its test file
 //! `tests/incomplete_beta.rs`, and sets `status: implemented` in the spec file named below.
 //!
 //! Function to write (keep the signature exactly; the spec file holds the formula, the input

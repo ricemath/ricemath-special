@@ -7,6 +7,37 @@ use std::io::{self, Write};
 
 type Failure = Box<dyn StdError>;
 
+fn direct_integrals<T: Float>(name: &str, args: &[f64]) -> Option<Result<T, Error>> {
+    macro_rules! dispatch {
+        ($(($name:literal, $module:ident, $function:ident, $($arg:ident),+));+ $(;)?) => {
+            match (name, args) {
+                $(($name, [$($arg),+]) => Some(ricemath_special::$module::$function(
+                    $(T::from_f64(*$arg)),+)),)+
+                _ => None,
+            }
+        };
+    }
+    dispatch! {
+        ("fresnel_c", fresnel, fresnel_c, x);
+        ("fresnel_s", fresnel, fresnel_s, x);
+        ("fresnel_f", fresnel, fresnel_f, x);
+        ("fresnel_g", fresnel, fresnel_g, x);
+        ("sin_integral", trig_integrals, sin_integral, x);
+        ("sin_integral_si", trig_integrals, sin_integral_si, x);
+        ("cos_integral", trig_integrals, cos_integral, x);
+        ("cos_integral_cin", trig_integrals, cos_integral_cin, x);
+        ("sinh_integral", trig_integrals, sinh_integral, x);
+        ("cosh_integral", trig_integrals, cosh_integral, x);
+        ("trig_integral_f", trig_integrals, trig_integral_f, x);
+        ("trig_integral_g", trig_integrals, trig_integral_g, x);
+        ("expint_ein", expint_ei, expint_ein, x);
+        ("expint_ei", expint_ei, expint_ei, x);
+        ("expint_ei_scaled", expint_ei, expint_ei_scaled, x);
+        ("log_integral", expint_ei, log_integral, x);
+        ("log_integral_offset", expint_ei, log_integral_offset, x);
+    }
+}
+
 fn direct<T: Float>(name: &str, args: &[f64]) -> Option<Result<T, Error>> {
     macro_rules! dispatch {
         ($(($name:literal, $module:ident, $function:ident, $($arg:ident),+));+ $(;)?) => {
@@ -31,6 +62,9 @@ fn direct<T: Float>(name: &str, args: &[f64]) -> Option<Result<T, Error>> {
             ));
         }
         _ => {}
+    }
+    if let Some(found) = direct_integrals::<T>(name, args) {
+        return Some(found);
     }
     dispatch! {
         ("struve_h0", struve, struve_h0, x);
