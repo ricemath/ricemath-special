@@ -11,12 +11,39 @@ use std::path::PathBuf;
 
 /// The 33 C names (without the prefix `rm_special_`) that the Ada folder must have.
 const REQUIRED: &[&str] = &[
-    "airy", "airy_ai", "airy_ai_zeros", "airy_aie", "airy_aip", "airy_aip_zeros", "airy_aipe",
-    "airy_bi", "airy_bi_zeros", "airy_bie", "airy_bip", "airy_bip_zeros", "airy_bipe",
-    "bessel_i0", "bessel_i0e", "bessel_i1", "bessel_i1e", "bessel_i_fill", "bessel_ie_fill",
-    "bessel_j0", "bessel_j1", "bessel_j_fill", "bessel_k0", "bessel_k0e", "bessel_k1",
-    "bessel_k1e", "bessel_k_fill", "bessel_ke_fill", "bessel_y0", "bessel_y1", "bessel_y_fill",
-    "spherical_bessel_j", "spherical_bessel_y",
+    "airy",
+    "airy_ai",
+    "airy_ai_zeros",
+    "airy_aie",
+    "airy_aip",
+    "airy_aip_zeros",
+    "airy_aipe",
+    "airy_bi",
+    "airy_bi_zeros",
+    "airy_bie",
+    "airy_bip",
+    "airy_bip_zeros",
+    "airy_bipe",
+    "bessel_i0",
+    "bessel_i0e",
+    "bessel_i1",
+    "bessel_i1e",
+    "bessel_i_fill",
+    "bessel_ie_fill",
+    "bessel_j0",
+    "bessel_j1",
+    "bessel_j_fill",
+    "bessel_k0",
+    "bessel_k0e",
+    "bessel_k1",
+    "bessel_k1e",
+    "bessel_k_fill",
+    "bessel_ke_fill",
+    "bessel_y0",
+    "bessel_y1",
+    "bessel_y_fill",
+    "spherical_bessel_j",
+    "spherical_bessel_y",
 ];
 
 /// Names of `REQUIRED` that are open. The list is empty: all 33 functions are in Ada. A name
@@ -46,7 +73,10 @@ fn ada_names() -> BTreeSet<String> {
         }
         for line in fs::read_to_string(&path).expect("read spec").lines() {
             let line = line.trim();
-            if let Some(rest) = line.strip_prefix("function ").or_else(|| line.strip_prefix("procedure ")) {
+            if let Some(rest) = line
+                .strip_prefix("function ")
+                .or_else(|| line.strip_prefix("procedure "))
+            {
                 let name: String = rest
                     .chars()
                     .take_while(|c| c.is_ascii_alphanumeric() || *c == '_')
@@ -73,7 +103,10 @@ fn every_required_function_is_in_ada_or_open() {
         &fs::read_to_string(root().join("capi/include/ricemath_special.h")).expect("header"),
     );
     let gone = missing(&header, &ada_names(), OPEN);
-    assert!(gone.is_empty(), "not in the Ada folder and not open: {gone:?}");
+    assert!(
+        gone.is_empty(),
+        "not in the Ada folder and not open: {gone:?}"
+    );
 }
 
 #[test]
