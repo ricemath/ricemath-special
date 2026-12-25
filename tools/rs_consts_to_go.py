@@ -1,7 +1,7 @@
 """Translate the constant tables of src/fresnel_trig_consts.rs into go/fresnel_trig_consts.go.
 
-Usage: python3 -I tools/rs_consts_to_go.py src/fresnel_trig_consts.rs go/fresnel_trig_consts.go [prefix]
-The optional prefix is put before each Go name (for example zc gives zcEmC).
+Usage: python3 -I tools/rs_consts_to_go.py SRC.rs DEST.go [prefix]
+The optional prefix goes before each Go name (for example zc gives zcEmC).
 Numbers are copied as text with the digit separators removed; nothing is typed by hand.
 """
 
@@ -44,4 +44,5 @@ def convert(src: str, prefix: str = "") -> str:
 
 if __name__ == "__main__":
     text = Path(sys.argv[1]).read_text(encoding="utf-8")
-    Path(sys.argv[2]).write_text(convert(text, sys.argv[3] if len(sys.argv) > 3 else ""), encoding="utf-8")
+    prefix = sys.argv[3] if len(sys.argv) > 3 else ""
+    Path(sys.argv[2]).write_text(convert(text, prefix), encoding="utf-8")
