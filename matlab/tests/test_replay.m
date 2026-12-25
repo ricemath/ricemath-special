@@ -25,7 +25,7 @@ function test_replay()
     names = ricemath_special_mex('functions');
     % The Bessel and Airy functions are replayed by test_special.
     % The Lambert W and Voigt functions are replayed by test_special.
-    % The hypergeometric, polylog, Fermi-Dirac and Bose-Einstein functions are replayed by test_special.
+    % The hypergeometric, polylog, Fermi-Dirac and Bose-Einstein functions: see test_special.
     % The Fresnel, trig integral and Ei functions are replayed by test_trig_ei.
     skip = ['^(bessel_|airy|spherical_bessel_|lambert_|wright_|voigt_|fresnel_|sin_integral|', ...
             'cos_integral|sinh_integral|cosh_integral|trig_integral_|expint_ein|', ...

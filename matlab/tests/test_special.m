@@ -51,7 +51,8 @@ function [count, failures] = replay_polylog(path)
         s = str2double(cells{2});
         x = str2double(cells{3});
         f = str2func(['ricemath.special.' name]);
-        if any(strcmp(name, {'fermi_dirac_minus_half', 'fermi_dirac_half', 'fermi_dirac_three_halves'}))
+        one_arg = {'fermi_dirac_minus_half', 'fermi_dirac_half', 'fermi_dirac_three_halves'};
+        if any(strcmp(name, one_arg))
             [y, err] = f(x);
         else
             [y, err] = f(s, x);
@@ -69,7 +70,8 @@ function bad = polylog_row(k, name, cells, y, err)
         if strcmp(kind, 'NoValue') || strcmp(kind, 'NS-OK')
             ok = strcmp(err.kind_name, 'no_value');
         else
-            ok = strcmp(err.kind_name, 'invalid_input') && strcmp(kind, ['InvalidInput:' err.field]);
+            ok = strcmp(err.kind_name, 'invalid_input') && ...
+                 strcmp(kind, ['InvalidInput:' err.field]);
         end
     elseif any(strcmp(kind, {'-', 'NS-OK'}))
         if want == 0
