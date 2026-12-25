@@ -422,18 +422,13 @@ mod replay {
                 .join("tests/fixtures")
                 .join(name);
             let text = std::fs::read_to_string(path)?;
-            // The column names are the first line, or the comment line "# function ..." of a
-            // table that has no line of names.
-            let named = text
-                .lines()
-                .find_map(|l| l.strip_prefix("# function\t"))
-                .map(|l| format!("function\t{l}"));
             let mut lines = text.lines().filter(|l| !l.starts_with('#'));
-            let header = match named {
-                Some(h) => h,
-                None => lines.next().ok_or("no column line")?.to_string(),
-            };
-            let columns: Vec<String> = header.split('\t').map(str::to_string).collect();
+            let columns: Vec<String> = lines
+                .next()
+                .ok_or("no column line")?
+                .split('\t')
+                .map(str::to_string)
+                .collect();
             let rows: Vec<Vec<String>> = lines
                 .map(|l| l.split('\t').map(str::to_string).collect())
                 .collect();
@@ -660,13 +655,18 @@ mod more {
                 .join("tests/data")
                 .join(name);
             let text = std::fs::read_to_string(path)?;
+            // The column names are the first line, or the comment line "# function ..." of a
+            // table that has no line of names.
+            let named = text
+                .lines()
+                .find_map(|l| l.strip_prefix("# function\t"))
+                .map(|l| format!("function\t{l}"));
             let mut lines = text.lines().filter(|l| !l.starts_with('#'));
-            let columns: Vec<String> = lines
-                .next()
-                .ok_or("no column line")?
-                .split('\t')
-                .map(str::to_string)
-                .collect();
+            let header = match named {
+                Some(h) => h,
+                None => lines.next().ok_or("no column line")?.to_string(),
+            };
+            let columns: Vec<String> = header.split('\t').map(str::to_string).collect();
             let rows: Vec<Vec<String>> = lines
                 .map(|l| l.split('\t').map(str::to_string).collect())
                 .collect();
