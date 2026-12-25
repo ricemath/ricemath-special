@@ -116,10 +116,8 @@ fn given_the_lists_when_checked_then_no_name_is_also_in_the_report() {
     }
 }
 
-#[test]
-fn given_the_listed_functions_when_checked_then_each_is_in_the_report() {
-    let report = reported();
-    for name in [
+/// Functions that the report must hold.
+const LISTED: &[&str] = &[
         "spherical_bessel_j",
         "spherical_bessel_y",
         "expint_ei_scaled",
@@ -233,8 +231,13 @@ fn given_the_listed_functions_when_checked_then_each_is_in_the_report() {
         "cos_integral",
         "cos_integral_cin",
         "cosh_integral",
-    ] {
-        assert!(report.contains(name), "{name} is not in the report");
+];
+
+#[test]
+fn given_the_listed_functions_when_checked_then_each_is_in_the_report() {
+    let report = reported();
+    for name in LISTED {
+        assert!(report.contains(*name), "{name} is not in the report");
     }
 }
 
