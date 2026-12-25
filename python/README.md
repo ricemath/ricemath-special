@@ -113,18 +113,6 @@ Each section ends with a method line that names the formula. The words used ther
 | [`struve_h1`](#struve_h1) | `struve_h1_f32` | Gives the Struve function H1 of `x`. It is even. |
 | [`struve_l0`](#struve_l0) | `struve_l0_f32` | Gives the modified Struve function L0 of `x`. It is odd. |
 | [`struve_l1`](#struve_l1) | `struve_l1_f32` | Gives the modified Struve function L1 of `x`. It is even. |
-| [`hyp1f1`](#hyp1f1) | `hyp1f1_f32` | Gives Kummer's confluent hypergeometric function M(a, b, x), also written 1F1. |
-| [`hyp1f1_regularized`](#hyp1f1_regularized) | `hyp1f1_regularized_f32` | Gives M(a, b, x) divided by gamma(b). It stays finite when b is 0 or a negative whole number. |
-| [`hyperu`](#hyperu) | `hyperu_f32` | Gives the Tricomi confluent hypergeometric function U(a, b, x). |
-| [`hyp2f1`](#hyp2f1) | `hyp2f1_f32` | Gives the Gauss hypergeometric function 2F1(a, b; c; x) for a real `x`. |
-| [`hyp2f1_regularized`](#hyp2f1_regularized) | `hyp2f1_regularized_f32` | Gives 2F1(a, b; c; x) divided by gamma(c). It stays finite when c is 0 or a negative whole number. |
-| [`polylog`](#polylog) | `polylog_f32` | Gives the polylogarithm Li_s(x) of real order `s`. |
-| [`fermi_dirac`](#fermi_dirac) | `fermi_dirac_f32` | Gives the complete Fermi-Dirac integral of real order `s`. |
-| [`fermi_dirac_minus_half`](#fermi_dirac_minus_half) | `fermi_dirac_minus_half_f32` | Gives the Fermi-Dirac integral of order -1/2. |
-| [`fermi_dirac_half`](#fermi_dirac_half) | `fermi_dirac_half_f32` | Gives the Fermi-Dirac integral of order 1/2. |
-| [`fermi_dirac_three_halves`](#fermi_dirac_three_halves) | `fermi_dirac_three_halves_f32` | Gives the Fermi-Dirac integral of order 3/2. |
-| [`bose_einstein`](#bose_einstein) | `bose_einstein_f32` | Gives the complete Bose-Einstein integral of real order `s`. |
-| [`ln_hyp1f1`](#ln_hyp1f1) | `ln_hyp1f1_f32` | Gives the natural logarithm of |M(a, b, x)| and the sign of M, as a pair. Use it when M is too big to store. |
 | [`fresnel_c`](#fresnel_c) | `fresnel_c_f32` | Gives the Fresnel cosine integral C(x), the integral of cos(pi t^2 / 2) from 0 to x. |
 | [`fresnel_s`](#fresnel_s) | `fresnel_s_f32` | Gives the Fresnel sine integral S(x), the integral of sin(pi t^2 / 2) from 0 to x. |
 | [`fresnel_f`](#fresnel_f) | `fresnel_f_f32` | Gives the Fresnel auxiliary function f(x) (DLMF 7.2.10) for the large-argument form of C and S. |
@@ -165,6 +153,18 @@ Each section ends with a method line that names the formula. The words used ther
 | [`hypot3`](#hypot3) | `hypot3_f32` | Gives sqrt(x^2 + y^2 + z^2) without overflow. |
 | [`logsumexp`](#logsumexp) | `logsumexp_f32` | Gives ln(e^x0 + e^x1 + ...) for a list of numbers, without overflow. |
 | [`logsumexp_weighted`](#logsumexp_weighted) | `logsumexp_weighted_f32` | Gives ln|sum(w_i e^x_i)| and the sign of the sum. |
+| [`hyp1f1`](#hyp1f1) | `hyp1f1_f32` | Gives Kummer's confluent hypergeometric function M(a, b, x), also written 1F1. |
+| [`hyp1f1_regularized`](#hyp1f1_regularized) | `hyp1f1_regularized_f32` | Gives M(a, b, x) divided by gamma(b). It stays finite when b is 0 or a negative whole number. |
+| [`hyperu`](#hyperu) | `hyperu_f32` | Gives the Tricomi confluent hypergeometric function U(a, b, x). |
+| [`hyp2f1`](#hyp2f1) | `hyp2f1_f32` | Gives the Gauss hypergeometric function 2F1(a, b; c; x) for a real `x`. |
+| [`hyp2f1_regularized`](#hyp2f1_regularized) | `hyp2f1_regularized_f32` | Gives 2F1(a, b; c; x) divided by gamma(c). It stays finite when c is 0 or a negative whole number. |
+| [`polylog`](#polylog) | `polylog_f32` | Gives the polylogarithm Li_s(x) of real order `s`. |
+| [`fermi_dirac`](#fermi_dirac) | `fermi_dirac_f32` | Gives the complete Fermi-Dirac integral of real order `s`. |
+| [`fermi_dirac_minus_half`](#fermi_dirac_minus_half) | `fermi_dirac_minus_half_f32` | Gives the Fermi-Dirac integral of order -1/2. |
+| [`fermi_dirac_half`](#fermi_dirac_half) | `fermi_dirac_half_f32` | Gives the Fermi-Dirac integral of order 1/2. |
+| [`fermi_dirac_three_halves`](#fermi_dirac_three_halves) | `fermi_dirac_three_halves_f32` | Gives the Fermi-Dirac integral of order 3/2. |
+| [`bose_einstein`](#bose_einstein) | `bose_einstein_f32` | Gives the complete Bose-Einstein integral of real order `s`. |
+| [`ln_hyp1f1`](#ln_hyp1f1) | `ln_hyp1f1_f32` | Gives the natural logarithm of |M(a, b, x)| and the sign of M, as a pair. Use it when M is too big to store. |
 
 ### `gamma`
 
@@ -2185,11 +2185,6 @@ Each section ends with a method line that names the formula. The words used ther
 
 The package also gives `__version__`, the version of the library, as a `str`.
 
-### `hyp1f1`
-
-- **In plain words:** Gives Kummer's confluent hypergeometric function M(a, b, x), also written 1F1.
-
-- **Call:** `def hyp1f1(a: float, b: float, x: float) -> float`. The f32 form is `hyp1f1_f32` with the same arguments.
 ### `fresnel_c`
 
 - **In plain words:** Gives the Fresnel cosine integral C(x), the integral of cos(pi t^2 / 2) from 0 to x. It is odd.
@@ -2199,14 +2194,6 @@ The package also gives `__version__`, the version of the library, as a `str`.
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-  | `a` | `float` | none | A real number. | Finite. |
-  | `b` | `float` | none | A real number. | Finite. |
-  | `x` | `float` | none | A real number. | Finite. |
-
-- **Result:** `float`, no unit.
-- **Errors:**
-  - `InvalidInputError` (also `ValueError`): an input is not finite or is outside the region. Pass a value inside the region.
-  - `NoValueError` (also `ArithmeticError`): the result has no finite value here, or the library cannot reach its accuracy at this point (the reason is "not supported"). Change the input.
   | `x` | `float` | none | The point. | Finite. |
 
 - **Result:** `float`, no unit. The value of C(x) at `x`.
@@ -2217,20 +2204,6 @@ The package also gives `__version__`, the version of the library, as a `str`.
   ```python
   import pyrmathspecial as special
 
-  print(special.hyp1f1(1.0, 2.0, 0.5))
-  ```
-
-  ```text
-  1.2974425414002564
-  ```
-
-- **Method:** see the note `docs/expansion/kummer-hypergeometric-rs.md`. Region: |a| <= 50, 1e-3 <= |b| <= 100 (b not within 1e-9 of 0 or a negative whole number), |x| <= 700. A few sub-regions of large |a| answer "not supported".
-
-### `hyp1f1_regularized`
-
-- **In plain words:** Gives M(a, b, x) divided by gamma(b). It stays finite when b is 0 or a negative whole number.
-
-- **Call:** `def hyp1f1_regularized(a: float, b: float, x: float) -> float`. The f32 form is `hyp1f1_regularized_f32` with the same arguments.
   print(special.fresnel_c(1.0))
   ```
 
@@ -2249,14 +2222,6 @@ The package also gives `__version__`, the version of the library, as a `str`.
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-  | `a` | `float` | none | A real number. | Finite. |
-  | `b` | `float` | none | A real number. | Finite. |
-  | `x` | `float` | none | A real number. | Finite. |
-
-- **Result:** `float`, no unit.
-- **Errors:**
-  - `InvalidInputError` (also `ValueError`): an input is not finite or is outside the region. Pass a value inside the region.
-  - `NoValueError` (also `ArithmeticError`): the result has no finite value here, or the library cannot reach its accuracy at this point (the reason is "not supported"). Change the input.
   | `x` | `float` | none | The point. | Finite. |
 
 - **Result:** `float`, no unit. The value of S(x) at `x`.
@@ -2267,20 +2232,6 @@ The package also gives `__version__`, the version of the library, as a `str`.
   ```python
   import pyrmathspecial as special
 
-  print(special.hyp1f1_regularized(1.0, 2.0, 0.5))
-  ```
-
-  ```text
-  1.2974425414002564
-  ```
-
-- **Method:** see the note `docs/expansion/kummer-hypergeometric-rs.md`. Region: |a| <= 50, |b| <= 100, |x| <= 700. A few sub-regions of large |a| answer "not supported".
-
-### `hyperu`
-
-- **In plain words:** Gives the Tricomi confluent hypergeometric function U(a, b, x).
-
-- **Call:** `def hyperu(a: float, b: float, x: float) -> float`. The f32 form is `hyperu_f32` with the same arguments.
   print(special.fresnel_s(1.0))
   ```
 
@@ -2299,14 +2250,6 @@ The package also gives `__version__`, the version of the library, as a `str`.
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-  | `a` | `float` | none | A real number. | Finite. |
-  | `b` | `float` | none | A real number. | Finite. |
-  | `x` | `float` | none | A real number. | Finite. |
-
-- **Result:** `float`, no unit.
-- **Errors:**
-  - `InvalidInputError` (also `ValueError`): an input is not finite or is outside the region. Pass a value inside the region.
-  - `NoValueError` (also `ArithmeticError`): the result has no finite value here, or the library cannot reach its accuracy at this point (the reason is "not supported"). Change the input.
   | `x` | `float` | none | The point. | Finite and at least 0. |
 
 - **Result:** `float`, no unit. The value of f(x) at `x`.
@@ -2317,20 +2260,6 @@ The package also gives `__version__`, the version of the library, as a `str`.
   ```python
   import pyrmathspecial as special
 
-  print(special.hyperu(1.0, 2.0, 0.5))
-  ```
-
-  ```text
-  2.0
-  ```
-
-- **Method:** see the note `docs/expansion/kummer-hypergeometric-rs.md`. Region: x > 0 up to the limits in the note. Some sub-regions answer "not supported".
-
-### `hyp2f1`
-
-- **In plain words:** Gives the Gauss hypergeometric function 2F1(a, b; c; x) for a real `x`.
-
-- **Call:** `def hyp2f1(a: float, b: float, c: float, x: float) -> float`. The f32 form is `hyp2f1_f32` with the same arguments.
   print(special.fresnel_f(1.0))
   ```
 
@@ -2349,15 +2278,6 @@ The package also gives `__version__`, the version of the library, as a `str`.
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-  | `a` | `float` | none | A real number. | Finite. |
-  | `b` | `float` | none | A real number. | Finite. |
-  | `c` | `float` | none | A real number. | Finite. |
-  | `x` | `float` | none | A real number. | Finite. |
-
-- **Result:** `float`, no unit.
-- **Errors:**
-  - `InvalidInputError` (also `ValueError`): an input is not finite or is outside the region. Pass a value inside the region.
-  - `NoValueError` (also `ArithmeticError`): the result has no finite value here, or the library cannot reach its accuracy at this point (the reason is "not supported"). Change the input.
   | `x` | `float` | none | The point. | Finite and at least 0. |
 
 - **Result:** `float`, no unit. The value of g(x) at `x`.
@@ -2368,20 +2288,6 @@ The package also gives `__version__`, the version of the library, as a `str`.
   ```python
   import pyrmathspecial as special
 
-  print(special.hyp2f1(1.0, 2.0, 3.0, 0.5))
-  ```
-
-  ```text
-  1.5451774444795625
-  ```
-
-- **Method:** see the note `docs/expansion/gauss-hypergeometric-rs.md`. Region: -1 <= x <= 0.9 (and the polynomial case). Other points answer "not supported".
-
-### `hyp2f1_regularized`
-
-- **In plain words:** Gives 2F1(a, b; c; x) divided by gamma(c). It stays finite when c is 0 or a negative whole number.
-
-- **Call:** `def hyp2f1_regularized(a: float, b: float, c: float, x: float) -> float`. The f32 form is `hyp2f1_regularized_f32` with the same arguments.
   print(special.fresnel_g(1.0))
   ```
 
@@ -2400,15 +2306,6 @@ The package also gives `__version__`, the version of the library, as a `str`.
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-  | `a` | `float` | none | A real number. | Finite. |
-  | `b` | `float` | none | A real number. | Finite. |
-  | `c` | `float` | none | A real number. | Finite. |
-  | `x` | `float` | none | A real number. | Finite. |
-
-- **Result:** `float`, no unit.
-- **Errors:**
-  - `InvalidInputError` (also `ValueError`): an input is not finite or is outside the region. Pass a value inside the region.
-  - `NoValueError` (also `ArithmeticError`): the result has no finite value here, or the library cannot reach its accuracy at this point (the reason is "not supported"). Change the input.
   | `x` | `float` | none | The point. | Finite. |
 
 - **Result:** `float`, no unit. The value of Si(x) at `x`.
@@ -2419,20 +2316,6 @@ The package also gives `__version__`, the version of the library, as a `str`.
   ```python
   import pyrmathspecial as special
 
-  print(special.hyp2f1_regularized(1.0, 2.0, 3.0, 0.5))
-  ```
-
-  ```text
-  0.7725887222397813
-  ```
-
-- **Method:** see the note `docs/expansion/gauss-hypergeometric-rs.md`. Region: -1 <= x <= 0.9 (and the polynomial case). Other points answer "not supported".
-
-### `polylog`
-
-- **In plain words:** Gives the polylogarithm Li_s(x) of real order `s`.
-
-- **Call:** `def polylog(s: float, x: float) -> float`. The f32 form is `polylog_f32` with the same arguments.
   print(special.sin_integral(1.0))
   ```
 
@@ -2451,13 +2334,6 @@ The package also gives `__version__`, the version of the library, as a `str`.
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-  | `s` | `float` | none | A real number. | Finite. |
-  | `x` | `float` | none | A real number. | Finite. |
-
-- **Result:** `float`, no unit.
-- **Errors:**
-  - `InvalidInputError` (also `ValueError`): an input is not finite or is outside the region. Pass a value inside the region.
-  - `NoValueError` (also `ArithmeticError`): the result has no finite value here, or the library cannot reach its accuracy at this point (the reason is "not supported"). Change the input.
   | `x` | `float` | none | The point. | Finite. |
 
 - **Result:** `float`, no unit. The value of si(x) at `x`.
@@ -2468,20 +2344,6 @@ The package also gives `__version__`, the version of the library, as a `str`.
   ```python
   import pyrmathspecial as special
 
-  print(special.polylog(2.0, 0.5))
-  ```
-
-  ```text
-  0.5822405264650125
-  ```
-
-- **Method:** see the note `docs/expansion/polylog-and-fermi-dirac-rs.md`. Region: x <= 1. Some points of negative order and negative x answer "not supported".
-
-### `fermi_dirac`
-
-- **In plain words:** Gives the complete Fermi-Dirac integral of real order `s`.
-
-- **Call:** `def fermi_dirac(s: float, x: float) -> float`. The f32 form is `fermi_dirac_f32` with the same arguments.
   print(special.sin_integral_si(1.0))
   ```
 
@@ -2500,13 +2362,6 @@ The package also gives `__version__`, the version of the library, as a `str`.
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-  | `s` | `float` | none | A real number. | Finite. |
-  | `x` | `float` | none | A real number. | Finite. |
-
-- **Result:** `float`, no unit.
-- **Errors:**
-  - `InvalidInputError` (also `ValueError`): an input is not finite or is outside the region. Pass a value inside the region.
-  - `NoValueError` (also `ArithmeticError`): the result has no finite value here, or the library cannot reach its accuracy at this point (the reason is "not supported"). Change the input.
   | `x` | `float` | none | The point. | Finite and more than 0. |
 
 - **Result:** `float`, no unit. The value of Ci(x) at `x`.
@@ -2517,20 +2372,6 @@ The package also gives `__version__`, the version of the library, as a `str`.
   ```python
   import pyrmathspecial as special
 
-  print(special.fermi_dirac(0.5, 1.0))
-  ```
-
-  ```text
-  1.5756407761512998
-  ```
-
-- **Method:** see the note `docs/expansion/polylog-and-fermi-dirac-rs.md`. Region: the orders and arguments of the note. Other points answer "not supported".
-
-### `fermi_dirac_minus_half`
-
-- **In plain words:** Gives the Fermi-Dirac integral of order -1/2.
-
-- **Call:** `def fermi_dirac_minus_half(x: float) -> float`. The f32 form is `fermi_dirac_minus_half_f32` with the same arguments.
   print(special.cos_integral(1.0))
   ```
 
@@ -2549,12 +2390,6 @@ The package also gives `__version__`, the version of the library, as a `str`.
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-  | `x` | `float` | none | A real number. | Finite. |
-
-- **Result:** `float`, no unit.
-- **Errors:**
-  - `InvalidInputError` (also `ValueError`): an input is not finite or is outside the region. Pass a value inside the region.
-  - `NoValueError` (also `ArithmeticError`): the result has no finite value here, or the library cannot reach its accuracy at this point (the reason is "not supported"). Change the input.
   | `x` | `float` | none | The point. | Finite. |
 
 - **Result:** `float`, no unit. The value of Cin(x) at `x`.
@@ -2565,20 +2400,6 @@ The package also gives `__version__`, the version of the library, as a `str`.
   ```python
   import pyrmathspecial as special
 
-  print(special.fermi_dirac_minus_half(1.0))
-  ```
-
-  ```text
-  1.0270571254743506
-  ```
-
-- **Method:** see the note `docs/expansion/polylog-and-fermi-dirac-rs.md`. Region as for `fermi_dirac`.
-
-### `fermi_dirac_half`
-
-- **In plain words:** Gives the Fermi-Dirac integral of order 1/2.
-
-- **Call:** `def fermi_dirac_half(x: float) -> float`. The f32 form is `fermi_dirac_half_f32` with the same arguments.
   print(special.cos_integral_cin(1.0))
   ```
 
@@ -2597,12 +2418,6 @@ The package also gives `__version__`, the version of the library, as a `str`.
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-  | `x` | `float` | none | A real number. | Finite. |
-
-- **Result:** `float`, no unit.
-- **Errors:**
-  - `InvalidInputError` (also `ValueError`): an input is not finite or is outside the region. Pass a value inside the region.
-  - `NoValueError` (also `ArithmeticError`): the result has no finite value here, or the library cannot reach its accuracy at this point (the reason is "not supported"). Change the input.
   | `x` | `float` | none | The point. | Finite. |
 
 - **Result:** `float`, no unit. The value of Shi(x) at `x`.
@@ -2614,20 +2429,6 @@ The package also gives `__version__`, the version of the library, as a `str`.
   ```python
   import pyrmathspecial as special
 
-  print(special.fermi_dirac_half(1.0))
-  ```
-
-  ```text
-  1.5756407761512998
-  ```
-
-- **Method:** see the note `docs/expansion/polylog-and-fermi-dirac-rs.md`. Region as for `fermi_dirac`.
-
-### `fermi_dirac_three_halves`
-
-- **In plain words:** Gives the Fermi-Dirac integral of order 3/2.
-
-- **Call:** `def fermi_dirac_three_halves(x: float) -> float`. The f32 form is `fermi_dirac_three_halves_f32` with the same arguments.
   print(special.sinh_integral(1.0))
   ```
 
@@ -2646,12 +2447,6 @@ The package also gives `__version__`, the version of the library, as a `str`.
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-  | `x` | `float` | none | A real number. | Finite. |
-
-- **Result:** `float`, no unit.
-- **Errors:**
-  - `InvalidInputError` (also `ValueError`): an input is not finite or is outside the region. Pass a value inside the region.
-  - `NoValueError` (also `ArithmeticError`): the result has no finite value here, or the library cannot reach its accuracy at this point (the reason is "not supported"). Change the input.
   | `x` | `float` | none | The point. | Finite and more than 0. |
 
 - **Result:** `float`, no unit. The value of Chi(x) at `x`.
@@ -2663,20 +2458,6 @@ The package also gives `__version__`, the version of the library, as a `str`.
   ```python
   import pyrmathspecial as special
 
-  print(special.fermi_dirac_three_halves(1.0))
-  ```
-
-  ```text
-  2.002258148778465
-  ```
-
-- **Method:** see the note `docs/expansion/polylog-and-fermi-dirac-rs.md`. Region as for `fermi_dirac`.
-
-### `bose_einstein`
-
-- **In plain words:** Gives the complete Bose-Einstein integral of real order `s`.
-
-- **Call:** `def bose_einstein(s: float, x: float) -> float`. The f32 form is `bose_einstein_f32` with the same arguments.
   print(special.cosh_integral(1.0))
   ```
 
@@ -2695,13 +2476,6 @@ The package also gives `__version__`, the version of the library, as a `str`.
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-  | `s` | `float` | none | A real number. | Finite. |
-  | `x` | `float` | none | A real number. | Finite. |
-
-- **Result:** `float`, no unit.
-- **Errors:**
-  - `InvalidInputError` (also `ValueError`): an input is not finite or is outside the region. Pass a value inside the region.
-  - `NoValueError` (also `ArithmeticError`): the result has no finite value here, or the library cannot reach its accuracy at this point (the reason is "not supported"). Change the input.
   | `x` | `float` | none | The point. | Finite and more than 0. |
 
 - **Result:** `float`, no unit. The value of f(x) at `x`.
@@ -2712,20 +2486,6 @@ The package also gives `__version__`, the version of the library, as a `str`.
   ```python
   import pyrmathspecial as special
 
-  print(special.bose_einstein(2.0, -1.0))
-  ```
-
-  ```text
-  0.3869954242101997
-  ```
-
-- **Method:** see the note `docs/expansion/polylog-and-fermi-dirac-rs.md`. Region: x < 0 as in the note. Other points answer "not supported".
-
-### `ln_hyp1f1`
-
-- **In plain words:** Gives the natural logarithm of |M(a, b, x)| and the sign of M, as a pair. Use it when M is too big to store.
-
-- **Call:** `def ln_hyp1f1(a: float, b: float, x: float) -> tuple[float, float]`. The f32 form is `ln_hyp1f1_f32` with the same arguments.
   print(special.trig_integral_f(1.0))
   ```
 
@@ -2744,14 +2504,6 @@ The package also gives `__version__`, the version of the library, as a `str`.
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-  | `a` | `float` | none | A real number. | Finite. |
-  | `b` | `float` | none | A real number. | Finite. |
-  | `x` | `float` | none | A real number. | Finite. |
-
-- **Result:** A pair `(ln|M|, sign)`, no unit. The sign is 1.0 or -1.0.
-- **Errors:**
-  - `InvalidInputError` (also `ValueError`): an input is not finite or is outside the region. Pass a value inside the region.
-  - `NoValueError` (also `ArithmeticError`): the result has no finite value here, or the library cannot reach its accuracy at this point (the reason is "not supported"). Change the input.
   | `x` | `float` | none | The point. | Finite and more than 0. |
 
 - **Result:** `float`, no unit. The value of g(x) at `x`.
@@ -2762,14 +2514,6 @@ The package also gives `__version__`, the version of the library, as a `str`.
   ```python
   import pyrmathspecial as special
 
-  print(special.ln_hyp1f1(1.0, 2.0, 3.0))
-  ```
-
-  ```text
-  (1.8503185303891887, 1.0)
-  ```
-
-- **Method:** see the note `docs/expansion/kummer-hypergeometric-rs.md`. Region as for `hyp1f1`.
   print(special.trig_integral_g(1.0))
   ```
 
@@ -2976,6 +2720,372 @@ The package also gives `__version__`, the version of the library, as a `str`.
   ```
 
 - **Method:** A series for small `abs(x)` and fitted auxiliary functions for large `abs(x)`.
+
+### `hyp1f1`
+
+- **In plain words:** Gives Kummer's confluent hypergeometric function M(a, b, x), also written 1F1.
+
+- **Call:** `def hyp1f1(a: float, b: float, x: float) -> float`. The f32 form is `hyp1f1_f32` with the same arguments.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `a` | `float` | none | A real number. | Finite. |
+  | `b` | `float` | none | A real number. | Finite. |
+  | `x` | `float` | none | A real number. | Finite. |
+
+- **Result:** `float`, no unit.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): an input is not finite or is outside the region. Pass a value inside the region.
+  - `NoValueError` (also `ArithmeticError`): the result has no finite value here, or the library cannot reach its accuracy at this point (the reason is "not supported"). Change the input.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.hyp1f1(1.0, 2.0, 0.5))
+  ```
+
+  ```text
+  1.2974425414002564
+  ```
+
+- **Method:** see the note `docs/expansion/kummer-hypergeometric-rs.md`. Region: |a| <= 50, 1e-3 <= |b| <= 100 (b not within 1e-9 of 0 or a negative whole number), |x| <= 700. A few sub-regions of large |a| answer "not supported".
+
+### `hyp1f1_regularized`
+
+- **In plain words:** Gives M(a, b, x) divided by gamma(b). It stays finite when b is 0 or a negative whole number.
+
+- **Call:** `def hyp1f1_regularized(a: float, b: float, x: float) -> float`. The f32 form is `hyp1f1_regularized_f32` with the same arguments.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `a` | `float` | none | A real number. | Finite. |
+  | `b` | `float` | none | A real number. | Finite. |
+  | `x` | `float` | none | A real number. | Finite. |
+
+- **Result:** `float`, no unit.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): an input is not finite or is outside the region. Pass a value inside the region.
+  - `NoValueError` (also `ArithmeticError`): the result has no finite value here, or the library cannot reach its accuracy at this point (the reason is "not supported"). Change the input.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.hyp1f1_regularized(1.0, 2.0, 0.5))
+  ```
+
+  ```text
+  1.2974425414002564
+  ```
+
+- **Method:** see the note `docs/expansion/kummer-hypergeometric-rs.md`. Region: |a| <= 50, |b| <= 100, |x| <= 700. A few sub-regions of large |a| answer "not supported".
+
+### `hyperu`
+
+- **In plain words:** Gives the Tricomi confluent hypergeometric function U(a, b, x).
+
+- **Call:** `def hyperu(a: float, b: float, x: float) -> float`. The f32 form is `hyperu_f32` with the same arguments.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `a` | `float` | none | A real number. | Finite. |
+  | `b` | `float` | none | A real number. | Finite. |
+  | `x` | `float` | none | A real number. | Finite. |
+
+- **Result:** `float`, no unit.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): an input is not finite or is outside the region. Pass a value inside the region.
+  - `NoValueError` (also `ArithmeticError`): the result has no finite value here, or the library cannot reach its accuracy at this point (the reason is "not supported"). Change the input.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.hyperu(1.0, 2.0, 0.5))
+  ```
+
+  ```text
+  2.0
+  ```
+
+- **Method:** see the note `docs/expansion/kummer-hypergeometric-rs.md`. Region: x > 0 up to the limits in the note. Some sub-regions answer "not supported".
+
+### `hyp2f1`
+
+- **In plain words:** Gives the Gauss hypergeometric function 2F1(a, b; c; x) for a real `x`.
+
+- **Call:** `def hyp2f1(a: float, b: float, c: float, x: float) -> float`. The f32 form is `hyp2f1_f32` with the same arguments.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `a` | `float` | none | A real number. | Finite. |
+  | `b` | `float` | none | A real number. | Finite. |
+  | `c` | `float` | none | A real number. | Finite. |
+  | `x` | `float` | none | A real number. | Finite. |
+
+- **Result:** `float`, no unit.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): an input is not finite or is outside the region. Pass a value inside the region.
+  - `NoValueError` (also `ArithmeticError`): the result has no finite value here, or the library cannot reach its accuracy at this point (the reason is "not supported"). Change the input.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.hyp2f1(1.0, 2.0, 3.0, 0.5))
+  ```
+
+  ```text
+  1.5451774444795625
+  ```
+
+- **Method:** see the note `docs/expansion/gauss-hypergeometric-rs.md`. Region: -1 <= x <= 0.9 (and the polynomial case). Other points answer "not supported".
+
+### `hyp2f1_regularized`
+
+- **In plain words:** Gives 2F1(a, b; c; x) divided by gamma(c). It stays finite when c is 0 or a negative whole number.
+
+- **Call:** `def hyp2f1_regularized(a: float, b: float, c: float, x: float) -> float`. The f32 form is `hyp2f1_regularized_f32` with the same arguments.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `a` | `float` | none | A real number. | Finite. |
+  | `b` | `float` | none | A real number. | Finite. |
+  | `c` | `float` | none | A real number. | Finite. |
+  | `x` | `float` | none | A real number. | Finite. |
+
+- **Result:** `float`, no unit.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): an input is not finite or is outside the region. Pass a value inside the region.
+  - `NoValueError` (also `ArithmeticError`): the result has no finite value here, or the library cannot reach its accuracy at this point (the reason is "not supported"). Change the input.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.hyp2f1_regularized(1.0, 2.0, 3.0, 0.5))
+  ```
+
+  ```text
+  0.7725887222397813
+  ```
+
+- **Method:** see the note `docs/expansion/gauss-hypergeometric-rs.md`. Region: -1 <= x <= 0.9 (and the polynomial case). Other points answer "not supported".
+
+### `polylog`
+
+- **In plain words:** Gives the polylogarithm Li_s(x) of real order `s`.
+
+- **Call:** `def polylog(s: float, x: float) -> float`. The f32 form is `polylog_f32` with the same arguments.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `s` | `float` | none | A real number. | Finite. |
+  | `x` | `float` | none | A real number. | Finite. |
+
+- **Result:** `float`, no unit.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): an input is not finite or is outside the region. Pass a value inside the region.
+  - `NoValueError` (also `ArithmeticError`): the result has no finite value here, or the library cannot reach its accuracy at this point (the reason is "not supported"). Change the input.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.polylog(2.0, 0.5))
+  ```
+
+  ```text
+  0.5822405264650125
+  ```
+
+- **Method:** see the note `docs/expansion/polylog-and-fermi-dirac-rs.md`. Region: x <= 1. Some points of negative order and negative x answer "not supported".
+
+### `fermi_dirac`
+
+- **In plain words:** Gives the complete Fermi-Dirac integral of real order `s`.
+
+- **Call:** `def fermi_dirac(s: float, x: float) -> float`. The f32 form is `fermi_dirac_f32` with the same arguments.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `s` | `float` | none | A real number. | Finite. |
+  | `x` | `float` | none | A real number. | Finite. |
+
+- **Result:** `float`, no unit.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): an input is not finite or is outside the region. Pass a value inside the region.
+  - `NoValueError` (also `ArithmeticError`): the result has no finite value here, or the library cannot reach its accuracy at this point (the reason is "not supported"). Change the input.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.fermi_dirac(0.5, 1.0))
+  ```
+
+  ```text
+  1.5756407761512998
+  ```
+
+- **Method:** see the note `docs/expansion/polylog-and-fermi-dirac-rs.md`. Region: the orders and arguments of the note. Other points answer "not supported".
+
+### `fermi_dirac_minus_half`
+
+- **In plain words:** Gives the Fermi-Dirac integral of order -1/2.
+
+- **Call:** `def fermi_dirac_minus_half(x: float) -> float`. The f32 form is `fermi_dirac_minus_half_f32` with the same arguments.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | A real number. | Finite. |
+
+- **Result:** `float`, no unit.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): an input is not finite or is outside the region. Pass a value inside the region.
+  - `NoValueError` (also `ArithmeticError`): the result has no finite value here, or the library cannot reach its accuracy at this point (the reason is "not supported"). Change the input.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.fermi_dirac_minus_half(1.0))
+  ```
+
+  ```text
+  1.0270571254743506
+  ```
+
+- **Method:** see the note `docs/expansion/polylog-and-fermi-dirac-rs.md`. Region as for `fermi_dirac`.
+
+### `fermi_dirac_half`
+
+- **In plain words:** Gives the Fermi-Dirac integral of order 1/2.
+
+- **Call:** `def fermi_dirac_half(x: float) -> float`. The f32 form is `fermi_dirac_half_f32` with the same arguments.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | A real number. | Finite. |
+
+- **Result:** `float`, no unit.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): an input is not finite or is outside the region. Pass a value inside the region.
+  - `NoValueError` (also `ArithmeticError`): the result has no finite value here, or the library cannot reach its accuracy at this point (the reason is "not supported"). Change the input.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.fermi_dirac_half(1.0))
+  ```
+
+  ```text
+  1.5756407761512998
+  ```
+
+- **Method:** see the note `docs/expansion/polylog-and-fermi-dirac-rs.md`. Region as for `fermi_dirac`.
+
+### `fermi_dirac_three_halves`
+
+- **In plain words:** Gives the Fermi-Dirac integral of order 3/2.
+
+- **Call:** `def fermi_dirac_three_halves(x: float) -> float`. The f32 form is `fermi_dirac_three_halves_f32` with the same arguments.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | A real number. | Finite. |
+
+- **Result:** `float`, no unit.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): an input is not finite or is outside the region. Pass a value inside the region.
+  - `NoValueError` (also `ArithmeticError`): the result has no finite value here, or the library cannot reach its accuracy at this point (the reason is "not supported"). Change the input.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.fermi_dirac_three_halves(1.0))
+  ```
+
+  ```text
+  2.002258148778465
+  ```
+
+- **Method:** see the note `docs/expansion/polylog-and-fermi-dirac-rs.md`. Region as for `fermi_dirac`.
+
+### `bose_einstein`
+
+- **In plain words:** Gives the complete Bose-Einstein integral of real order `s`.
+
+- **Call:** `def bose_einstein(s: float, x: float) -> float`. The f32 form is `bose_einstein_f32` with the same arguments.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `s` | `float` | none | A real number. | Finite. |
+  | `x` | `float` | none | A real number. | Finite. |
+
+- **Result:** `float`, no unit.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): an input is not finite or is outside the region. Pass a value inside the region.
+  - `NoValueError` (also `ArithmeticError`): the result has no finite value here, or the library cannot reach its accuracy at this point (the reason is "not supported"). Change the input.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.bose_einstein(2.0, -1.0))
+  ```
+
+  ```text
+  0.3869954242101997
+  ```
+
+- **Method:** see the note `docs/expansion/polylog-and-fermi-dirac-rs.md`. Region: x < 0 as in the note. Other points answer "not supported".
+
+### `ln_hyp1f1`
+
+- **In plain words:** Gives the natural logarithm of |M(a, b, x)| and the sign of M, as a pair. Use it when M is too big to store.
+
+- **Call:** `def ln_hyp1f1(a: float, b: float, x: float) -> tuple[float, float]`. The f32 form is `ln_hyp1f1_f32` with the same arguments.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `a` | `float` | none | A real number. | Finite. |
+  | `b` | `float` | none | A real number. | Finite. |
+  | `x` | `float` | none | A real number. | Finite. |
+
+- **Result:** A pair `(ln|M|, sign)`, no unit. The sign is 1.0 or -1.0.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): an input is not finite or is outside the region. Pass a value inside the region.
+  - `NoValueError` (also `ArithmeticError`): the result has no finite value here, or the library cannot reach its accuracy at this point (the reason is "not supported"). Change the input.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.ln_hyp1f1(1.0, 2.0, 3.0))
+  ```
+
+  ```text
+  (1.8503185303891887, 1.0)
+  ```
+
+- **Method:** see the note `docs/expansion/kummer-hypergeometric-rs.md`. Region as for `hyp1f1`.
+
 
 ## Errors
 
