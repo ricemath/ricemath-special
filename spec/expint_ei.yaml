@@ -1,0 +1,29 @@
+name: expint_ei
+module: expint_ei
+status: implemented
+row: SPECIAL-EI-AND-LOG-INTEGRAL-RS
+functions: [expint_ein, expint_ei, expint_ei_scaled, log_integral, log_integral_offset]
+signatures: "pub fn expint_ein<T: Float>(x: T) -> Result<T, Error>; pub fn expint_ei<T: Float>(x: T) -> Result<T, Error>; pub fn expint_ei_scaled<T: Float>(x: T) -> Result<T, Error>; pub fn log_integral<T: Float>(x: T) -> Result<T, Error>; pub fn log_integral_offset<T: Float>(x: T) -> Result<T, Error>; the _u forms take Measured<T> and give Uncertain<T>; the _propagate forms take arrays as expint_e1_propagate"
+summary: "the exponential integral Ei, the entire function Ein, the scaled form e^-x Ei(x), the logarithmic integral li and li(x) - li(2)"
+fixture: ../data/ei/ei.tsv expint_ei
+formula: "Ein(x) = sum_{k>=1} (-1)^(k+1) x^k/(k k!); Ei(x) = gamma + ln x + sum_{k>=1} x^k/(k k!) for x > 0; Ei(-x) = -E1(x); Ei(x) = e^x/x sum k!/x^k for x > 40; Taylor step from the zero x0 = 0.3725074107813666 of Ei; li(x) = Ei(ln x); li(x) - li(2) by a Taylor step at ln 2 for x <= 2.6"
+range_note: "Ein, Ei, scaled: finite x (Ei(0) = -inf); li: finite x >= 0, li(0) = 0, li(1) = -inf; offset: finite x >= 2; Ei overflows (NoValue) above about 709.7; accuracy: 8 eps (4 eps within 1e-6 of the zero of Ei and within 1e-5 of the zero of li)"
+citations:
+  - source: "NIST Digital Library of Mathematical Functions, section 6.2 (6.2.3 to 6.2.8), https://dlmf.nist.gov/6.2: the definitions only, read on 2026-12-24 as quoted in the task text"
+    locator: "6.2.3 to 6.2.8"
+    read: via
+    via: "task text SPECIAL-EI-AND-LOG-INTEGRAL-RS (the task text quotes the definitions; the DLMF page was not opened)"
+  - source: "The series of Ein, the series of Ei, the Taylor step at the zero of Ei and the asymptotic series for large x: derived for the task by term-by-term integration; DLMF 6.12 was not read; mpmath (BSD-3-Clause) and scipy.special reference values only; no source text read or code ported"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath hyp2f2 (Ein), ei and li at 60 digits or more; per-row bound k eps"
+    test: tests/expint_ei.rs
+  - route: X
+    what: "scipy.special expi and exp1 in float64, the peer column"
+    test: tests/expint_ei.rs
+  - route: P
+    what: "Ei(-x) = -E1(x); Ei(x) = -Ein(-x) + ln x + gamma; li(x) = Ei(ln x); scaled form; slopes of the _u forms; named errors"
+    test: tests/expint_ei.rs
+types: [f32, f64]
