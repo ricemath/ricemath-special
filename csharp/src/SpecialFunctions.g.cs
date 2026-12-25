@@ -2397,45 +2397,45 @@ public static partial class SpecialFunctions
 
     /// <summary>The C function <c>rm_special_fresnel</c>.</summary>
     /// <param name="x">An input of the function.</param>
-    /// <returns>The value of the function.</returns>
+    /// <returns>The two values of the function as a tuple.</returns>
     /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
-    public static double Fresnel(double x)
+    public static (double, double) Fresnel(double x)
     {
         ErrorDetail detail = default;
-        int code = Native.Fresnel(x, out double result, ref detail);
-        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+        int code = Native.Fresnel(x, out double first, out double second, ref detail);
+        return code == 0 ? (first, second) : throw SpecialException.FromCode(code, in detail);
     }
 
     /// <summary>The C function <c>rm_special_fresnel_f32</c>.</summary>
     /// <param name="x">An input of the function.</param>
-    /// <returns>The value of the function.</returns>
+    /// <returns>The two values of the function as a tuple.</returns>
     /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
-    public static float Fresnel(float x)
+    public static (float, float) Fresnel(float x)
     {
         ErrorDetail detail = default;
-        int code = Native.FresnelF32(x, out float result, ref detail);
-        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+        int code = Native.FresnelF32(x, out float first, out float second, ref detail);
+        return code == 0 ? (first, second) : throw SpecialException.FromCode(code, in detail);
     }
 
     /// <summary>The C function <c>rm_special_sin_cos_integral</c>.</summary>
     /// <param name="x">An input of the function.</param>
-    /// <returns>The value of the function.</returns>
+    /// <returns>The two values of the function as a tuple.</returns>
     /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
-    public static double SinCosIntegral(double x)
+    public static (double, double) SinCosIntegral(double x)
     {
         ErrorDetail detail = default;
-        int code = Native.SinCosIntegral(x, out double result, ref detail);
-        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+        int code = Native.SinCosIntegral(x, out double first, out double second, ref detail);
+        return code == 0 ? (first, second) : throw SpecialException.FromCode(code, in detail);
     }
 
     /// <summary>The C function <c>rm_special_sin_cos_integral_f32</c>.</summary>
     /// <param name="x">An input of the function.</param>
-    /// <returns>The value of the function.</returns>
+    /// <returns>The two values of the function as a tuple.</returns>
     /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
-    public static float SinCosIntegral(float x)
+    public static (float, float) SinCosIntegral(float x)
     {
         ErrorDetail detail = default;
-        int code = Native.SinCosIntegralF32(x, out float result, ref detail);
-        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+        int code = Native.SinCosIntegralF32(x, out float first, out float second, ref detail);
+        return code == 0 ? (first, second) : throw SpecialException.FromCode(code, in detail);
     }
 }

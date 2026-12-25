@@ -97,7 +97,9 @@ internal static class Program
             }
 
             MethodInfo method = Method(baseName, types.ToArray());
-            Type expected = baseName == "error_kind" ? typeof(SpecialErrorKind)
+            bool pair = match.Groups[2].Value.Contains("out_a", StringComparison.Ordinal);
+            Type expected = pair ? (single ? typeof((float, float)) : typeof((double, double)))
+                : baseName == "error_kind" ? typeof(SpecialErrorKind)
                 : baseName is "error_kind_name" or "version" ? typeof(string)
                 : single ? typeof(float) : typeof(double);
             Require(method.ReturnType == expected, "return type of " + name);

@@ -636,16 +636,16 @@ internal static partial class Native
     internal static partial int LogIntegralOffsetF32(float x, out float result, ref ErrorDetail detail);
 
     [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_fresnel")]
-    internal static partial int Fresnel(double x, out double result, ref ErrorDetail detail);
+    internal static partial int Fresnel(double x, out double first, out double second, ref ErrorDetail detail);
 
     [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_fresnel_f32")]
-    internal static partial int FresnelF32(float x, out float result, ref ErrorDetail detail);
+    internal static partial int FresnelF32(float x, out float first, out float second, ref ErrorDetail detail);
 
     [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_sin_cos_integral")]
-    internal static partial int SinCosIntegral(double x, out double result, ref ErrorDetail detail);
+    internal static partial int SinCosIntegral(double x, out double first, out double second, ref ErrorDetail detail);
 
     [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_sin_cos_integral_f32")]
-    internal static partial int SinCosIntegralF32(float x, out float result, ref ErrorDetail detail);
+    internal static partial int SinCosIntegralF32(float x, out float first, out float second, ref ErrorDetail detail);
 
     [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_error_kind")]
     internal static partial int ErrorKind(int code);
