@@ -2927,7 +2927,7 @@ public final class Special {
      * @throws SpecialException if the C library rejects an input
      */
     public static double logsumexp(double[] x) {
-        return Native.stable("rm_special_logsumexp", false, x, null)[0];
+        return ((double[]) Native.stable("rm_special_logsumexp", false, x, null))[0];
     }
 
     /** Calculate {@code logsumexp_weighted}: ln|sum(w e^x)| and the sign of the sum.
@@ -2937,7 +2937,7 @@ public final class Special {
      * @throws SpecialException if the C library rejects an input
      */
     public static double[] logsumexpWeighted(double[] x, double[] w) {
-        return Native.stable("rm_special_logsumexp_weighted", false, x, w);
+        return (double[]) Native.stable("rm_special_logsumexp_weighted", false, x, w);
     }
 
     /** Calculate {@code logsumexp}: ln of the sum of e^x, without overflow.
@@ -2946,7 +2946,7 @@ public final class Special {
      * @throws SpecialException if the C library rejects an input
      */
     public static float logsumexp(float[] x) {
-        return Native.stable("rm_special_logsumexp_f32", true, x, null)[0];
+        return ((float[]) Native.stable("rm_special_logsumexp_f32", true, x, null))[0];
     }
 
     /** Calculate {@code logsumexp_weighted}: ln|sum(w e^x)| and the sign of the sum.
@@ -2956,6 +2956,6 @@ public final class Special {
      * @throws SpecialException if the C library rejects an input
      */
     public static float[] logsumexpWeighted(float[] x, float[] w) {
-        return Native.stable("rm_special_logsumexp_weighted_f32", true, x, w);
+        return (float[]) Native.stable("rm_special_logsumexp_weighted_f32", true, x, w);
     }
 }

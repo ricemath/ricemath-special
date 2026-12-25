@@ -134,7 +134,7 @@ final class Native {
             MemorySegment ws = arena.allocate(value.byteSize() * Math.max(n, 1), 8);
             MemorySegment out = arena.allocate(value.byteSize() * 2, 8);
             MemorySegment detail = arena.allocate(208, 8);
-            MemorySegment.copy(single ? (Object) x : x, 0, xs, value, 0, n);
+            MemorySegment.copy(x, 0, xs, value, 0, n);
             if (w != null) MemorySegment.copy(w, 0, ws, value, 0, n);
             int code;
             if (w == null) {
