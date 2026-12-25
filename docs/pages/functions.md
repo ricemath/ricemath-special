@@ -344,6 +344,27 @@ Kummer's function M(a, b, x), also written 1F1. Many special cases are values of
 
 Functions about the normal curve.
 
+### hyperu
+
+**In plain words:** Gives Tricomi's function U(a, b, x), the second solution of Kummer's equation, which decays like x^(-a) for large x.
+
+**Inputs:**
+- `a`: a real number, no unit, with absolute value at most 30.
+- `b`: a real number, no unit, with absolute value at most 30.
+- `x`: a real number, no unit, with 0 < x <= 700.
+
+**Result:** U(a, b, x), no unit. The relative error is at most 1e-13 where the result is not within 1e-3 relative of a zero (the worst error measured is in the note `docs/expansion/kummer-hypergeometric-rs.md`).
+
+**It fails when:** an input is not finite or is outside its range, or `x` is 0 or negative (invalid input for `a`, `b` or `x`). The two-term form loses more than a factor 50 (no value, reason "not supported"): `b` a whole number (when `a` and `a - b + 1` are not whole numbers <= 0), `b` near a whole number, and `x` from about 1 up (the table of a, b, x ranges is in the note). An honest smaller region is kept instead of a wrong digit.
+
+**Method:** DLMF 13.2.7 (U(-m, b, x) is a polynomial), 13.2.40 (U(a, b, x) = x^(1-b) U(a - b + 1, 2 - b, x)) and 13.2.42 (a sum of two M terms with gamma factors), in double-double arithmetic.
+
+**More detail:** For example `hyperu(0.5, 0.5, 1.0)` is 0.75787215614131211, and `hyperu(0.0, b, x)` is 1. `hyperu(1.0, 1.0, 1.0)` gives "not supported": b is a whole number and no confirmed method is in the crate.
+
+**How it fits:** See [hyp1f1](#hyp1f1) for the other solution M.
+
+**Uncertain form:** none. `hyperu` takes plain numbers only. Reason: the `_u` form is not yet available.
+
 ### erf
 
 **In plain words:** Gives the error function. It tells you the chance that a normal random value falls within a set distance of its mean, after a scale change. Use it in statistics and in heat flow problems.
