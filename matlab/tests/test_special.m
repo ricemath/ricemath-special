@@ -55,24 +55,7 @@ function [count, failures] = replay_stable(path, narrow)
         count = count + 1;
         f = str2func(['ricemath.special.' name]);
         [y, err] = f(args{:});
-        if strcmp(cells{3}, 'ERR')
-            ok = ~isempty(err) && strcmp(err.kind_name, 'invalid_input');
-        else
-            want = str2double(cells{3});
-            got = double(y);
-            scale = 0;
-            if any(strcmp(name, {'logaddexp', 'logsubexp'}))
-                scale = max(abs(cellfun(@double, args)));
-            end
-            if isnan(want)
-                ok = isnan(got);
-            elseif ~isfinite(want) || isinf(got)
-                ok = isequal(got, want);
-            else
-                bound = 2 * eps_ * abs(want) + tiny * eps_ + eps_ * scale;
-                ok = isempty(err) && abs(got - want) <= bound;
-            end
-        end
+        ok = stable_row_ok(name, cells{3}, y, err, args, eps_, tiny);
         if ~ok
             failures{end + 1} = sprintf('line %d %s: stable replay', k, name);
         end
@@ -141,3 +124,25 @@ end
 %!test
 %! % Given the Bessel and Airy reference files, when replayed, then every row is in its bound.
 %! test_special();
+
+function ok = stable_row_ok(name, expected, y, err, args, eps_, tiny)
+    % Compare one result with its reference text.
+    if strcmp(expected, 'ERR')
+        ok = ~isempty(err) && strcmp(err.kind_name, 'invalid_input');
+        return
+    end
+    want = str2double(expected);
+    got = double(y);
+    scale = 0;
+    if any(strcmp(name, {'logaddexp', 'logsubexp'}))
+        scale = max(abs(cellfun(@double, args)));
+    end
+    if isnan(want)
+        ok = isnan(got);
+    elseif ~isfinite(want) || isinf(got)
+        ok = isequal(got, want);
+    else
+        bound = 2 * eps_ * abs(want) + tiny * eps_ + eps_ * scale;
+        ok = isempty(err) && abs(got - want) <= bound;
+    end
+end
