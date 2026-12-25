@@ -77,6 +77,18 @@ export interface Functions {
   struveL0(x: number | Measured): MeasuredResult;
   struveL1(x: number): number;
   struveL1(x: number | Measured): MeasuredResult;
+  besselJNu(nu: number, x: number): number;
+  besselYNu(nu: number, x: number): number;
+  besselINu(nu: number, x: number): number;
+  besselKNu(nu: number, x: number): number;
+  besselINuScaled(nu: number, x: number): number;
+  besselKNuScaled(nu: number, x: number): number;
+  besselJZero(n: number, k: number): number;
+  besselYZero(n: number, k: number): number;
+  besselJPrimeZero(n: number, k: number): number;
+  besselJyNu(nu: number, x: number): [number, number];
+  besselIkNu(nu: number, x: number): [number, number];
+  besselJZeros(n: number, count: number): Float64Array;
 
   erfi(x: number): number;
   erfi(x: number | Measured): MeasuredResult;

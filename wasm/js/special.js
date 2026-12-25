@@ -50,9 +50,14 @@ export class SpecialError extends Error {
  *   'lnNormalQuantile'|'binomial'|'lnBinomial'|'lnPochhammer'|'gammaRatio'|'gammaSign'|
  *   'lnBeta'|'lnGamma'|'pochhammer'|'trigamma'|
  *   'betaIncC'|'studentTCdf'|'fCdf'|'fSf'|'binomialCdf'|'expintEn'|'expintE1'|'polygamma'|'hurwitzZeta'|'zeta'|'zetac'|'dilog'|'dirichletEta'|
- *   'struveH0'|'struveH1'|'struveL0'|'struveL1'} Member
+ *   'struveH0'|'struveH1'|'struveL0'|'struveL1'|
+ *   'besselJNu'|'besselYNu'|'besselINu'|'besselKNu'|'besselINuScaled'|'besselKNuScaled'|
+ *   'besselJZero'|'besselYZero'|'besselJPrimeZero'} Member
  * @typedef {Record<Member, (...args: number[]) => number> & {
- *   call: (name: string, args: number[]) => Float64Array
+ *   call: (name: string, args: number[]) => Float64Array,
+ *   besselJyNu: (nu: number, x: number) => [number, number],
+ *   besselIkNu: (nu: number, x: number) => [number, number],
+ *   besselJZeros: (n: number, count: number) => Float64Array
  * }} Functions
  */
 
@@ -75,6 +80,15 @@ const methods = [
   ["struveH1", "struve_h1", 1],
   ["struveL0", "struve_l0", 1],
   ["struveL1", "struve_l1", 1],
+  ["besselJNu", "bessel_j_nu", 2],
+  ["besselYNu", "bessel_y_nu", 2],
+  ["besselINu", "bessel_i_nu", 2],
+  ["besselKNu", "bessel_k_nu", 2],
+  ["besselINuScaled", "bessel_i_nu_scaled", 2],
+  ["besselKNuScaled", "bessel_k_nu_scaled", 2],
+  ["besselJZero", "bessel_j_zero", 2],
+  ["besselYZero", "bessel_y_zero", 2],
+  ["besselJPrimeZero", "bessel_j_prime_zero", 2],
 
   ["erfi", "erfi", 1],
   ["lnErfc", "ln_erfc", 1],
@@ -265,6 +279,15 @@ export async function load(source) {
         return call(name, args)[0];
       };
     }
+    result.besselJyNu = (nu, x) => {
+      const r = call("bessel_jy_nu", [nu, x]);
+      return [r[0], r[1]];
+    };
+    result.besselIkNu = (nu, x) => {
+      const r = call("bessel_ik_nu", [nu, x]);
+      return [r[0], r[1]];
+    };
+    result.besselJZeros = (n, count) => call("bessel_j_zeros", [n, count]);
     return result;
   }
 
