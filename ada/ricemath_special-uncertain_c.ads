@@ -28,7 +28,21 @@ is
       F_Gamma_P,
       F_Gamma_Q,
       F_Digamma,
-      F_Trigamma);
+      F_Trigamma,
+      F_Erf_Inv,
+      F_Erfc_Inv,
+      F_Normal_Quantile,
+      F_Normal_Quantile_Upper,
+      F_Ln_Normal_Quantile,
+      F_Zeta,
+      F_Zetac,
+      F_Dilog,
+      F_Dirichlet_Eta,
+      F_Struve_H0,
+      F_Struve_H1,
+      F_Struve_L0,
+      F_Struve_L1,
+      F_Hurwitz_Zeta);
 
    type C_Measured is record
       Value   : Interfaces.C.double;
