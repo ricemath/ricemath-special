@@ -117,7 +117,9 @@ is
       Input      : Measured_Array;
       Plain_Ok   : Boolean;
       Plain_Item : Real;
-      Plain_Fail : Error) return Result;
+      Plain_Fail : Error;
+      Extra_1    : Interfaces.C.double := 0.0;
+      Extra_2    : Interfaces.C.double := 0.0) return Result;
 
    function Finish
      (Id         : Ricemath_Special.Uncertain_C.Function_Id;
@@ -125,7 +127,9 @@ is
       Input      : Measured_Array;
       Plain_Ok   : Boolean;
       Plain_Item : Real;
-      Plain_Fail : Error) return Result
+      Plain_Fail : Error;
+      Extra_1    : Interfaces.C.double := 0.0;
+      Extra_2    : Interfaces.C.double := 0.0) return Result
    is
       C_In     : C_Measured_Array (Input'Range);
       C_Output : C_Out;
@@ -140,7 +144,7 @@ is
             Std_Dev =>
               Interfaces.C.double (Long_Float (Input (Index).Std_Dev)));
       end loop;
-      Status := Call (Id, C_In, C_Output, C_Grad, Detail);
+      Status := Call (Id, C_In, C_Output, C_Grad, Detail, Extra_1, Extra_2);
       if Status /= 0 then
          declare
             Field  : constant String :=
@@ -623,5 +627,200 @@ is
            (if Plain.Ok then Plain.Value else 0.0),
            (if Plain.Ok then Nothing else Plain.Failure));
    end Hurwitz_Zeta;
+
+   function Erfi (X : Measured) return Result is
+      Plain : constant Ex.R.Result := Ex.Erfi (X.Value);
+   begin
+      return
+        Finish
+          (F_Erfi,
+           "x",
+           [X],
+           Plain.Ok,
+           (if Plain.Ok then Plain.Value else 0.0),
+           (if Plain.Ok then Nothing else Plain.Failure));
+   end Erfi;
+
+   function Ln_Erfc (X : Measured) return Result is
+      Plain : constant Ex.R.Result := Ex.Ln_Erfc (X.Value);
+   begin
+      return
+        Finish
+          (F_Ln_Erfc,
+           "x",
+           [X],
+           Plain.Ok,
+           (if Plain.Ok then Plain.Value else 0.0),
+           (if Plain.Ok then Nothing else Plain.Failure));
+   end Ln_Erfc;
+
+   function Normal_Cdf (X : Measured) return Result is
+      Plain : constant Ex.R.Result := Ex.Normal_Cdf (X.Value);
+   begin
+      return
+        Finish
+          (F_Normal_Cdf,
+           "x",
+           [X],
+           Plain.Ok,
+           (if Plain.Ok then Plain.Value else 0.0),
+           (if Plain.Ok then Nothing else Plain.Failure));
+   end Normal_Cdf;
+
+   function Ln_Normal_Cdf (X : Measured) return Result is
+      Plain : constant Ex.R.Result := Ex.Ln_Normal_Cdf (X.Value);
+   begin
+      return
+        Finish
+          (F_Ln_Normal_Cdf,
+           "x",
+           [X],
+           Plain.Ok,
+           (if Plain.Ok then Plain.Value else 0.0),
+           (if Plain.Ok then Nothing else Plain.Failure));
+   end Ln_Normal_Cdf;
+
+   function Ln_Pochhammer (X, N : Measured) return Result is
+      Plain : constant Gr.R.Result := Gr.Ln_Pochhammer (X.Value, N.Value);
+   begin
+      return
+        Finish
+          (F_Ln_Pochhammer,
+           "x,n",
+           [X, N],
+           Plain.Ok,
+           (if Plain.Ok then Plain.Value else 0.0),
+           (if Plain.Ok then Nothing else Plain.Failure));
+   end Ln_Pochhammer;
+
+   function Binomial (N, K : Measured) return Result is
+      Plain : constant Gr.R.Result := Gr.Binomial (N.Value, K.Value);
+   begin
+      return
+        Finish
+          (F_Binomial,
+           "n,k",
+           [N, K],
+           Plain.Ok,
+           (if Plain.Ok then Plain.Value else 0.0),
+           (if Plain.Ok then Nothing else Plain.Failure));
+   end Binomial;
+
+   function Ln_Binomial (N, K : Measured) return Result is
+      Plain : constant Gr.R.Result := Gr.Ln_Binomial (N.Value, K.Value);
+   begin
+      return
+        Finish
+          (F_Ln_Binomial,
+           "n,k",
+           [N, K],
+           Plain.Ok,
+           (if Plain.Ok then Plain.Value else 0.0),
+           (if Plain.Ok then Nothing else Plain.Failure));
+   end Ln_Binomial;
+
+   function Beta_Inc_C (A, B, X : Measured) return Result is
+      Plain : constant Ib.R.Result := Ib.Beta_Inc_C (A.Value, B.Value, X.Value);
+   begin
+      return
+        Finish
+          (F_Beta_Inc_C,
+           "a,b,x",
+           [A, B, X],
+           Plain.Ok,
+           (if Plain.Ok then Plain.Value else 0.0),
+           (if Plain.Ok then Nothing else Plain.Failure));
+   end Beta_Inc_C;
+
+   function Student_T_Cdf (Df, T : Measured) return Result is
+      Plain : constant Ib.R.Result := Ib.Student_T_Cdf (Df.Value, T.Value);
+   begin
+      return
+        Finish
+          (F_Student_T_Cdf,
+           "df,t",
+           [Df, T],
+           Plain.Ok,
+           (if Plain.Ok then Plain.Value else 0.0),
+           (if Plain.Ok then Nothing else Plain.Failure));
+   end Student_T_Cdf;
+
+   function F_Cdf (D1, D2, X : Measured) return Result is
+      Plain : constant Ib.R.Result := Ib.F_Cdf (D1.Value, D2.Value, X.Value);
+   begin
+      return
+        Finish
+          (F_F_Cdf,
+           "d1,d2,x",
+           [D1, D2, X],
+           Plain.Ok,
+           (if Plain.Ok then Plain.Value else 0.0),
+           (if Plain.Ok then Nothing else Plain.Failure));
+   end F_Cdf;
+
+   function F_Sf (D1, D2, X : Measured) return Result is
+      Plain : constant Ib.R.Result := Ib.F_Sf (D1.Value, D2.Value, X.Value);
+   begin
+      return
+        Finish
+          (F_F_Sf,
+           "d1,d2,x",
+           [D1, D2, X],
+           Plain.Ok,
+           (if Plain.Ok then Plain.Value else 0.0),
+           (if Plain.Ok then Nothing else Plain.Failure));
+   end F_Sf;
+
+   function Expint_E1 (X : Measured) return Result is
+      Plain : constant Ig.R.Result := Ig.Expint_E1 (X.Value);
+   begin
+      return
+        Finish
+          (F_Expint_E1,
+           "x",
+           [X],
+           Plain.Ok,
+           (if Plain.Ok then Plain.Value else 0.0),
+           (if Plain.Ok then Nothing else Plain.Failure));
+   end Expint_E1;
+
+   function Expint_En (N : Natural; X : Measured) return Result is
+      Plain : constant Ig.R.Result := Ig.Expint_En (N, X.Value);
+   begin
+      return
+        Finish
+          (F_Expint_En,
+           "x",
+           [X],
+           Plain.Ok,
+           (if Plain.Ok then Plain.Value else 0.0),
+           (if Plain.Ok then Nothing else Plain.Failure), Extra_1 => Interfaces.C.double (N));
+   end Expint_En;
+
+   function Polygamma (N : Natural; X : Measured) return Result is
+      Plain : constant Pg.R.Result := Pg.Polygamma (N, X.Value);
+   begin
+      return
+        Finish
+          (F_Polygamma,
+           "x",
+           [X],
+           Plain.Ok,
+           (if Plain.Ok then Plain.Value else 0.0),
+           (if Plain.Ok then Nothing else Plain.Failure), Extra_1 => Interfaces.C.double (N));
+   end Polygamma;
+
+   function Binomial_Cdf (K, N : Real; P : Measured) return Result is
+      Plain : constant Ib.R.Result := Ib.Binomial_Cdf (K, N, P.Value);
+   begin
+      return
+        Finish
+          (F_Binomial_Cdf,
+           "p",
+           [P],
+           Plain.Ok,
+           (if Plain.Ok then Plain.Value else 0.0),
+           (if Plain.Ok then Nothing else Plain.Failure), Extra_1 => Interfaces.C.double (K), Extra_2 => Interfaces.C.double (N));
+   end Binomial_Cdf;
 
 end Ricemath_Special.Uncertain;

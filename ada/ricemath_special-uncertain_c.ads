@@ -42,7 +42,22 @@ is
       F_Struve_H1,
       F_Struve_L0,
       F_Struve_L1,
-      F_Hurwitz_Zeta);
+      F_Hurwitz_Zeta,
+      F_Erfi,
+      F_Ln_Erfc,
+      F_Normal_Cdf,
+      F_Ln_Normal_Cdf,
+      F_Ln_Pochhammer,
+      F_Binomial,
+      F_Ln_Binomial,
+      F_Beta_Inc_C,
+      F_Student_T_Cdf,
+      F_F_Cdf,
+      F_F_Sf,
+      F_Expint_E1,
+      F_Expint_En,
+      F_Polygamma,
+      F_Binomial_Cdf);
 
    type C_Measured is record
       Value   : Interfaces.C.double;
@@ -81,8 +96,11 @@ is
       Input    : C_Measured_Array;
       Output   : out C_Out;
       Gradient : out C_Gradient;
-      Detail   : out C_Detail) return Interfaces.C.int;
-   --  Calls rm_special_<name>_propagate with independent inputs.
+      Detail   : out C_Detail;
+      Extra_1  : Interfaces.C.double := 0.0;
+      Extra_2  : Interfaces.C.double := 0.0) return Interfaces.C.int;
+   --  Extra_1 and Extra_2 hold the exact leading arguments of polygamma,
+   --  expint_en and binomial_cdf. Calls rm_special_<name>_propagate with independent inputs.
    --  Returns the status of the C function (0 is success).
 
    function Note_Text (Note : Interfaces.C.int) return String;
