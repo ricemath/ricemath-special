@@ -38,7 +38,8 @@ procedure Bessel_Tests with SPARK_Mode => Off is
 
       function Call (Name : String; N : Natural; X : Real) return B.R.Result is
       begin
-         if Name = "spherical_bessel_j" then return B.Spherical_Bessel_J (N, X);
+         if Name = "spherical_bessel_j" then
+            return B.Spherical_Bessel_J (N, X);
          elsif Name = "spherical_bessel_y" then
             return B.Spherical_Bessel_Y (N, X);
          elsif Name'Length > 5
