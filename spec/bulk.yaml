@@ -1,0 +1,32 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: bulk
+module: bulk
+status: implemented
+row: SPECIAL-BULK-1-ARRAY-CALLS-RS-C-PYTHON-1
+functions: [call_batch, call_batch_f32, function_info, function_id, status_code]
+signatures: |
+  pub fn call_batch(function: usize, inputs: &[&[f64]], outputs: &mut [&mut [f64]], row_status: &mut [i32]) -> Result<(), BatchError>
+  pub fn call_batch_f32(function: usize, inputs: &[&[f32]], outputs: &mut [&mut [f32]], row_status: &mut [i32]) -> Result<(), BatchError>
+  pub fn function_info(id: usize) -> Option<FunctionInfo>
+  pub fn function_id(name: &str) -> Option<usize>
+  pub fn status_code(e: &Error) -> i32
+summary: "one function of the table for a whole column of real numbers; each row has the bits of the plain call; a bad row gives NaN and a status that is not 0"
+fixture: values.tsv all
+no_rows: [call_batch, call_batch_f32, function_info, function_id, status_code]
+formula: "none of its own: each row is the plain function of the table (the spec of that function has its formula and sources); status codes 0 ok, 1 InvalidInput, 2 NoValue, 3 NoConvergence (module doc of src/bulk.rs)"
+range_note: "an error in the call (unknown id, wrong number of columns, lengths other than the row count or 1) is returned before any value or status is written"
+citations:
+  - source: "No source of its own. Each row calls the plain function, so the sources and method documents of a row are the citations in the spec of that function (spec/<module>.yaml); the gaps are listed in docs/missing-citations.txt"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "bit equality with the plain call for every table function, f64 and f32, on reference rows with good and bad rows; the plain call is the oracle"
+    test: tests/bulk.rs
+  - route: X
+    what: "length-1 broadcast, errors in the call that write nothing, and four parts on four threads equal to one call"
+    test: tests/bulk.rs
+  - route: P
+    what: "one bad row gives NaN and a status that is not 0 while the other rows keep the plain bits; one code for each kind of error"
+    test: tests/bulk.rs
+types: [f32, f64]
