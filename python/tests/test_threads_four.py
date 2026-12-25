@@ -36,11 +36,12 @@ def test_four_threads_match_one_thread() -> None:
 @pytest.mark.skipif(not hasattr(sys, "_is_gil_enabled"), reason="no sys._is_gil_enabled")
 def test_import_keeps_the_gil_off() -> None:
     """Given the GIL is off before the import, it is still off after it."""
-    result = subprocess.run(  # noqa: S603
+    result = subprocess.run(
         [sys.executable, "-c", _CHILD],
         capture_output=True,
         text=True,
         check=True,
+        timeout=20,
     )
     before, after = result.stdout.split()
     if before == "True":
