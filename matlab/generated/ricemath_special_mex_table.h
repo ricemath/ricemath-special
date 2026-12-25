@@ -1580,226 +1580,442 @@ static int32_t rm_adapt_airy_scaled(const double *a, int single, double *out,
     return code;
 }
 
+<<<<<<< HEAD
 static int32_t rm_adapt_lambert_w0(const double *a, int single, double *out,
+=======
+static int32_t rm_adapt_fresnel_c(const double *a, int single, double *out,
+>>>>>>> origin/dev-001
                                rm_special_error_detail *detail)
 {
     int32_t code;
     if (single != 0) {
         float r = 0.0F;
+<<<<<<< HEAD
         code = rm_special_lambert_w0_f32((float)a[0], &r, detail);
+=======
+        code = rm_special_fresnel_c_f32((float)a[0], &r, detail);
+>>>>>>> origin/dev-001
         if (code == 0) {
             *out = (double)r;
         }
     } else {
+<<<<<<< HEAD
         code = rm_special_lambert_w0(a[0], out, detail);
+=======
+        code = rm_special_fresnel_c(a[0], out, detail);
+>>>>>>> origin/dev-001
     }
     return code;
 }
 
+<<<<<<< HEAD
 static int32_t rm_adapt_lambert_wm1(const double *a, int single, double *out,
+=======
+static int32_t rm_adapt_fresnel_s(const double *a, int single, double *out,
+>>>>>>> origin/dev-001
                                rm_special_error_detail *detail)
 {
     int32_t code;
     if (single != 0) {
         float r = 0.0F;
+<<<<<<< HEAD
         code = rm_special_lambert_wm1_f32((float)a[0], &r, detail);
+=======
+        code = rm_special_fresnel_s_f32((float)a[0], &r, detail);
+>>>>>>> origin/dev-001
         if (code == 0) {
             *out = (double)r;
         }
     } else {
+<<<<<<< HEAD
         code = rm_special_lambert_wm1(a[0], out, detail);
+=======
+        code = rm_special_fresnel_s(a[0], out, detail);
+>>>>>>> origin/dev-001
     }
     return code;
 }
 
+<<<<<<< HEAD
 static int32_t rm_adapt_wright_omega(const double *a, int single, double *out,
+=======
+static int32_t rm_adapt_fresnel_f(const double *a, int single, double *out,
+>>>>>>> origin/dev-001
                                rm_special_error_detail *detail)
 {
     int32_t code;
     if (single != 0) {
         float r = 0.0F;
+<<<<<<< HEAD
         code = rm_special_wright_omega_f32((float)a[0], &r, detail);
+=======
+        code = rm_special_fresnel_f_f32((float)a[0], &r, detail);
+>>>>>>> origin/dev-001
         if (code == 0) {
             *out = (double)r;
         }
     } else {
+<<<<<<< HEAD
         code = rm_special_wright_omega(a[0], out, detail);
+=======
+        code = rm_special_fresnel_f(a[0], out, detail);
+>>>>>>> origin/dev-001
     }
     return code;
 }
 
+<<<<<<< HEAD
 static int32_t rm_adapt_lambert_w0_prime(const double *a, int single, double *out,
+=======
+static int32_t rm_adapt_fresnel_g(const double *a, int single, double *out,
+>>>>>>> origin/dev-001
                                rm_special_error_detail *detail)
 {
     int32_t code;
     if (single != 0) {
         float r = 0.0F;
+<<<<<<< HEAD
         code = rm_special_lambert_w0_prime_f32((float)a[0], &r, detail);
+=======
+        code = rm_special_fresnel_g_f32((float)a[0], &r, detail);
+>>>>>>> origin/dev-001
         if (code == 0) {
             *out = (double)r;
         }
     } else {
+<<<<<<< HEAD
         code = rm_special_lambert_w0_prime(a[0], out, detail);
+=======
+        code = rm_special_fresnel_g(a[0], out, detail);
+>>>>>>> origin/dev-001
     }
     return code;
 }
 
+<<<<<<< HEAD
 static int32_t rm_adapt_lambert_wm1_prime(const double *a, int single, double *out,
+=======
+static int32_t rm_adapt_sin_integral(const double *a, int single, double *out,
+>>>>>>> origin/dev-001
                                rm_special_error_detail *detail)
 {
     int32_t code;
     if (single != 0) {
         float r = 0.0F;
+<<<<<<< HEAD
         code = rm_special_lambert_wm1_prime_f32((float)a[0], &r, detail);
+=======
+        code = rm_special_sin_integral_f32((float)a[0], &r, detail);
+>>>>>>> origin/dev-001
         if (code == 0) {
             *out = (double)r;
         }
     } else {
+<<<<<<< HEAD
         code = rm_special_lambert_wm1_prime(a[0], out, detail);
+=======
+        code = rm_special_sin_integral(a[0], out, detail);
+>>>>>>> origin/dev-001
     }
     return code;
 }
 
+<<<<<<< HEAD
 static int32_t rm_adapt_wright_omega_prime(const double *a, int single, double *out,
+=======
+static int32_t rm_adapt_sin_integral_si(const double *a, int single, double *out,
+>>>>>>> origin/dev-001
                                rm_special_error_detail *detail)
 {
     int32_t code;
     if (single != 0) {
         float r = 0.0F;
+<<<<<<< HEAD
         code = rm_special_wright_omega_prime_f32((float)a[0], &r, detail);
+=======
+        code = rm_special_sin_integral_si_f32((float)a[0], &r, detail);
+>>>>>>> origin/dev-001
         if (code == 0) {
             *out = (double)r;
         }
     } else {
+<<<<<<< HEAD
         code = rm_special_wright_omega_prime(a[0], out, detail);
+=======
+        code = rm_special_sin_integral_si(a[0], out, detail);
+>>>>>>> origin/dev-001
     }
     return code;
 }
 
+<<<<<<< HEAD
 static int32_t rm_adapt_lambert_w0_branch(const double *a, int single, double *out,
+=======
+static int32_t rm_adapt_cos_integral(const double *a, int single, double *out,
+>>>>>>> origin/dev-001
                                rm_special_error_detail *detail)
 {
     int32_t code;
     if (single != 0) {
         float r = 0.0F;
+<<<<<<< HEAD
         code = rm_special_lambert_w0_branch_f32((float)a[0], &r, detail);
+=======
+        code = rm_special_cos_integral_f32((float)a[0], &r, detail);
+>>>>>>> origin/dev-001
         if (code == 0) {
             *out = (double)r;
         }
     } else {
+<<<<<<< HEAD
         code = rm_special_lambert_w0_branch(a[0], out, detail);
+=======
+        code = rm_special_cos_integral(a[0], out, detail);
+>>>>>>> origin/dev-001
     }
     return code;
 }
 
+<<<<<<< HEAD
 static int32_t rm_adapt_lambert_wm1_branch(const double *a, int single, double *out,
+=======
+static int32_t rm_adapt_cos_integral_cin(const double *a, int single, double *out,
+>>>>>>> origin/dev-001
                                rm_special_error_detail *detail)
 {
     int32_t code;
     if (single != 0) {
         float r = 0.0F;
+<<<<<<< HEAD
         code = rm_special_lambert_wm1_branch_f32((float)a[0], &r, detail);
+=======
+        code = rm_special_cos_integral_cin_f32((float)a[0], &r, detail);
+>>>>>>> origin/dev-001
         if (code == 0) {
             *out = (double)r;
         }
     } else {
+<<<<<<< HEAD
         code = rm_special_lambert_wm1_branch(a[0], out, detail);
+=======
+        code = rm_special_cos_integral_cin(a[0], out, detail);
+>>>>>>> origin/dev-001
     }
     return code;
 }
 
+<<<<<<< HEAD
 static int32_t rm_adapt_lambert_w0_prime_branch(const double *a, int single, double *out,
+=======
+static int32_t rm_adapt_sinh_integral(const double *a, int single, double *out,
+>>>>>>> origin/dev-001
                                rm_special_error_detail *detail)
 {
     int32_t code;
     if (single != 0) {
         float r = 0.0F;
+<<<<<<< HEAD
         code = rm_special_lambert_w0_prime_branch_f32((float)a[0], &r, detail);
+=======
+        code = rm_special_sinh_integral_f32((float)a[0], &r, detail);
+>>>>>>> origin/dev-001
         if (code == 0) {
             *out = (double)r;
         }
     } else {
+<<<<<<< HEAD
         code = rm_special_lambert_w0_prime_branch(a[0], out, detail);
+=======
+        code = rm_special_sinh_integral(a[0], out, detail);
+>>>>>>> origin/dev-001
     }
     return code;
 }
 
+<<<<<<< HEAD
 static int32_t rm_adapt_lambert_wm1_prime_branch(const double *a, int single, double *out,
+=======
+static int32_t rm_adapt_cosh_integral(const double *a, int single, double *out,
+>>>>>>> origin/dev-001
                                rm_special_error_detail *detail)
 {
     int32_t code;
     if (single != 0) {
         float r = 0.0F;
+<<<<<<< HEAD
         code = rm_special_lambert_wm1_prime_branch_f32((float)a[0], &r, detail);
+=======
+        code = rm_special_cosh_integral_f32((float)a[0], &r, detail);
+>>>>>>> origin/dev-001
         if (code == 0) {
             *out = (double)r;
         }
     } else {
+<<<<<<< HEAD
         code = rm_special_lambert_wm1_prime_branch(a[0], out, detail);
+=======
+        code = rm_special_cosh_integral(a[0], out, detail);
+>>>>>>> origin/dev-001
     }
     return code;
 }
 
+<<<<<<< HEAD
 static int32_t rm_adapt_voigt_profile(const double *a, int single, double *out,
+=======
+static int32_t rm_adapt_trig_integral_f(const double *a, int single, double *out,
+>>>>>>> origin/dev-001
                                rm_special_error_detail *detail)
 {
     int32_t code;
     if (single != 0) {
         float r = 0.0F;
+<<<<<<< HEAD
         code = rm_special_voigt_profile_f32((float)a[0], (float)a[1], (float)a[2], &r, detail);
+=======
+        code = rm_special_trig_integral_f_f32((float)a[0], &r, detail);
+>>>>>>> origin/dev-001
         if (code == 0) {
             *out = (double)r;
         }
     } else {
+<<<<<<< HEAD
         code = rm_special_voigt_profile(a[0], a[1], a[2], out, detail);
+=======
+        code = rm_special_trig_integral_f(a[0], out, detail);
+>>>>>>> origin/dev-001
     }
     return code;
 }
 
+<<<<<<< HEAD
 static int32_t rm_adapt_voigt_profile_dx(const double *a, int single, double *out,
+=======
+static int32_t rm_adapt_trig_integral_g(const double *a, int single, double *out,
+>>>>>>> origin/dev-001
                                rm_special_error_detail *detail)
 {
     int32_t code;
     if (single != 0) {
         float r = 0.0F;
+<<<<<<< HEAD
         code = rm_special_voigt_profile_dx_f32((float)a[0], (float)a[1], (float)a[2], &r, detail);
+=======
+        code = rm_special_trig_integral_g_f32((float)a[0], &r, detail);
+>>>>>>> origin/dev-001
         if (code == 0) {
             *out = (double)r;
         }
     } else {
+<<<<<<< HEAD
         code = rm_special_voigt_profile_dx(a[0], a[1], a[2], out, detail);
+=======
+        code = rm_special_trig_integral_g(a[0], out, detail);
+>>>>>>> origin/dev-001
     }
     return code;
 }
 
+<<<<<<< HEAD
 static int32_t rm_adapt_voigt_profile_dsigma(const double *a, int single, double *out,
+=======
+static int32_t rm_adapt_expint_ein(const double *a, int single, double *out,
+>>>>>>> origin/dev-001
                                rm_special_error_detail *detail)
 {
     int32_t code;
     if (single != 0) {
         float r = 0.0F;
+<<<<<<< HEAD
         code = rm_special_voigt_profile_dsigma_f32((float)a[0], (float)a[1], (float)a[2], &r, detail);
+=======
+        code = rm_special_expint_ein_f32((float)a[0], &r, detail);
+>>>>>>> origin/dev-001
         if (code == 0) {
             *out = (double)r;
         }
     } else {
+<<<<<<< HEAD
         code = rm_special_voigt_profile_dsigma(a[0], a[1], a[2], out, detail);
+=======
+        code = rm_special_expint_ein(a[0], out, detail);
+>>>>>>> origin/dev-001
     }
     return code;
 }
 
+<<<<<<< HEAD
 static int32_t rm_adapt_voigt_profile_dgamma(const double *a, int single, double *out,
+=======
+static int32_t rm_adapt_expint_ei(const double *a, int single, double *out,
+>>>>>>> origin/dev-001
                                rm_special_error_detail *detail)
 {
     int32_t code;
     if (single != 0) {
         float r = 0.0F;
+<<<<<<< HEAD
         code = rm_special_voigt_profile_dgamma_f32((float)a[0], (float)a[1], (float)a[2], &r, detail);
+=======
+        code = rm_special_expint_ei_f32((float)a[0], &r, detail);
+>>>>>>> origin/dev-001
         if (code == 0) {
             *out = (double)r;
         }
     } else {
+<<<<<<< HEAD
         code = rm_special_voigt_profile_dgamma(a[0], a[1], a[2], out, detail);
+=======
+        code = rm_special_expint_ei(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_expint_ei_scaled(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_expint_ei_scaled_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_expint_ei_scaled(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_log_integral(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_log_integral_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_log_integral(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_log_integral_offset(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_log_integral_offset_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_log_integral_offset(a[0], out, detail);
+>>>>>>> origin/dev-001
     }
     return code;
 }
@@ -2000,6 +2216,7 @@ static const rm_entry rm_table[] = {
 
     {"airy_scaled", 1, 0u, 0u, rm_adapt_airy_scaled},
 
+<<<<<<< HEAD
     {"lambert_w0", 1, 0u, 0u, rm_adapt_lambert_w0},
 
     {"lambert_wm1", 1, 0u, 0u, rm_adapt_lambert_wm1},
@@ -2031,6 +2248,45 @@ static const rm_entry rm_table[] = {
 };
 
 enum { RM_TABLE_SIZE = 111 };
+=======
+    {"fresnel_c", 1, 0u, 0u, rm_adapt_fresnel_c},
+
+    {"fresnel_s", 1, 0u, 0u, rm_adapt_fresnel_s},
+
+    {"fresnel_f", 1, 0u, 0u, rm_adapt_fresnel_f},
+
+    {"fresnel_g", 1, 0u, 0u, rm_adapt_fresnel_g},
+
+    {"sin_integral", 1, 0u, 0u, rm_adapt_sin_integral},
+
+    {"sin_integral_si", 1, 0u, 0u, rm_adapt_sin_integral_si},
+
+    {"cos_integral", 1, 0u, 0u, rm_adapt_cos_integral},
+
+    {"cos_integral_cin", 1, 0u, 0u, rm_adapt_cos_integral_cin},
+
+    {"sinh_integral", 1, 0u, 0u, rm_adapt_sinh_integral},
+
+    {"cosh_integral", 1, 0u, 0u, rm_adapt_cosh_integral},
+
+    {"trig_integral_f", 1, 0u, 0u, rm_adapt_trig_integral_f},
+
+    {"trig_integral_g", 1, 0u, 0u, rm_adapt_trig_integral_g},
+
+    {"expint_ein", 1, 0u, 0u, rm_adapt_expint_ein},
+
+    {"expint_ei", 1, 0u, 0u, rm_adapt_expint_ei},
+
+    {"expint_ei_scaled", 1, 0u, 0u, rm_adapt_expint_ei_scaled},
+
+    {"log_integral", 1, 0u, 0u, rm_adapt_log_integral},
+
+    {"log_integral_offset", 1, 0u, 0u, rm_adapt_log_integral_offset},
+
+};
+
+enum { RM_TABLE_SIZE = 114 };
+>>>>>>> origin/dev-001
 
 typedef struct rm_uresult {
     double value, sd, grad[4];

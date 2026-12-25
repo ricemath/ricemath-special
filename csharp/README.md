@@ -391,11 +391,15 @@ The library may reject orders within that range if the mathematical method does 
 
 **In plain words:** Gives ln(1 + e^x). Use it where the plain formula loses digits.
 
+**It fails when:** the input is outside the domain (invalid input); see the Stable helper functions part of the function list for the domain.
+
 ### Log1mexp
 
 `double Log1mexp(double x)` and an overload with `float` arguments and a `float` result.
 
 **In plain words:** Gives ln(1 - e^x) for x at most 0. Use it where the plain formula loses digits.
+
+**It fails when:** the input is outside the domain (invalid input); see the Stable helper functions part of the function list for the domain.
 
 ### Logaddexp
 
@@ -403,11 +407,15 @@ The library may reject orders within that range if the mathematical method does 
 
 **In plain words:** Gives ln(e^a + e^b). Use it where the plain formula loses digits.
 
+**It fails when:** the input is outside the domain (invalid input); see the Stable helper functions part of the function list for the domain.
+
 ### Logsubexp
 
 `double Logsubexp(double a, double b)` and an overload with `float` arguments and a `float` result.
 
 **In plain words:** Gives ln(e^a - e^b) for a at least b. Use it where the plain formula loses digits.
+
+**It fails when:** the input is outside the domain (invalid input); see the Stable helper functions part of the function list for the domain.
 
 ### Logit
 
@@ -415,11 +423,15 @@ The library may reject orders within that range if the mathematical method does 
 
 **In plain words:** Gives ln(p / (1 - p)). Use it where the plain formula loses digits.
 
+**It fails when:** the input is outside the domain (invalid input); see the Stable helper functions part of the function list for the domain.
+
 ### Expit
 
 `double Expit(double x)` and an overload with `float` arguments and a `float` result.
 
 **In plain words:** Gives 1 / (1 + e^-x), the logistic function. Use it where the plain formula loses digits.
+
+**It fails when:** the input is outside the domain (invalid input); see the Stable helper functions part of the function list for the domain.
 
 ### LogExpit
 
@@ -427,11 +439,15 @@ The library may reject orders within that range if the mathematical method does 
 
 **In plain words:** Gives ln(expit(x)). Use it where the plain formula loses digits.
 
+**It fails when:** the input is outside the domain (invalid input); see the Stable helper functions part of the function list for the domain.
+
 ### Xlogy
 
 `double Xlogy(double x, double y)` and an overload with `float` arguments and a `float` result.
 
 **In plain words:** Gives x ln y, with 0 when x = 0. Use it where the plain formula loses digits.
+
+**It fails when:** the input is outside the domain (invalid input); see the Stable helper functions part of the function list for the domain.
 
 ### Xlog1py
 
@@ -439,11 +455,15 @@ The library may reject orders within that range if the mathematical method does 
 
 **In plain words:** Gives x ln(1 + y), with 0 when x = 0. Use it where the plain formula loses digits.
 
+**It fails when:** the input is outside the domain (invalid input); see the Stable helper functions part of the function list for the domain.
+
 ### Entr
 
 `double Entr(double x)` and an overload with `float` arguments and a `float` result.
 
 **In plain words:** Gives -x ln x. Use it where the plain formula loses digits.
+
+**It fails when:** the input is outside the domain (invalid input); see the Stable helper functions part of the function list for the domain.
 
 ### RelEntr
 
@@ -451,11 +471,15 @@ The library may reject orders within that range if the mathematical method does 
 
 **In plain words:** Gives x ln(x / y). Use it where the plain formula loses digits.
 
+**It fails when:** the input is outside the domain (invalid input); see the Stable helper functions part of the function list for the domain.
+
 ### Sinc
 
 `double Sinc(double x)` and an overload with `float` arguments and a `float` result.
 
 **In plain words:** Gives sin(x) / x. Use it where the plain formula loses digits.
+
+**It fails when:** the input is outside the domain (invalid input); see the Stable helper functions part of the function list for the domain.
 
 ### SincPi
 
@@ -463,11 +487,15 @@ The library may reject orders within that range if the mathematical method does 
 
 **In plain words:** Gives sin(pi x) / (pi x), the NumPy sinc. Use it where the plain formula loses digits.
 
+**It fails when:** the input is outside the domain (invalid input); see the Stable helper functions part of the function list for the domain.
+
 ### Cosm1
 
 `double Cosm1(double x)` and an overload with `float` arguments and a `float` result.
 
 **In plain words:** Gives cos(x) - 1. Use it where the plain formula loses digits.
+
+**It fails when:** the input is outside the domain (invalid input); see the Stable helper functions part of the function list for the domain.
 
 ### Exprel
 
@@ -475,11 +503,15 @@ The library may reject orders within that range if the mathematical method does 
 
 **In plain words:** Gives (e^x - 1) / x. Use it where the plain formula loses digits.
 
+**It fails when:** the input is outside the domain (invalid input); see the Stable helper functions part of the function list for the domain.
+
 ### Powm1
 
 `double Powm1(double x, double y)` and an overload with `float` arguments and a `float` result.
 
 **In plain words:** Gives x^y - 1. Use it where the plain formula loses digits.
+
+**It fails when:** the input is outside the domain (invalid input); see the Stable helper functions part of the function list for the domain.
 
 ### Sqrt1pm1
 
@@ -487,17 +519,23 @@ The library may reject orders within that range if the mathematical method does 
 
 **In plain words:** Gives sqrt(1 + x) - 1. Use it where the plain formula loses digits.
 
+**It fails when:** the input is outside the domain (invalid input); see the Stable helper functions part of the function list for the domain.
+
 ### Log1pmx
 
 `double Log1pmx(double x)` and an overload with `float` arguments and a `float` result.
 
 **In plain words:** Gives ln(1 + x) - x. Use it where the plain formula loses digits.
 
+**It fails when:** the input is outside the domain (invalid input); see the Stable helper functions part of the function list for the domain.
+
 ### Hypot3
 
 `double Hypot3(double x, double y, double z)` and an overload with `float` arguments and a `float` result.
 
 **In plain words:** Gives sqrt(x^2 + y^2 + z^2). Use it where the plain formula loses digits.
+
+**It fails when:** the input is outside the domain (invalid input); see the Stable helper functions part of the function list for the domain.
 
 ### Erfi
 
@@ -1063,25 +1101,157 @@ Calls the C function `rm_special_airy_bi_zeros`. It returns an array that holds 
 
 Calls the C function `rm_special_airy_bip_zeros`. It returns an array that holds the values in order. An input that the library cannot use throws `SpecialException`.
 
-## Numbers with an uncertainty
+### FresnelC
 
-A guide for all languages: [numbers with an uncertainty](https://github.com/ricemath/ricemath-special/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+`double FresnelC(double x)` and an overload with `float` arguments and a `float` result.
 
-This section is for a measured input that has a standard deviation.
-Each function that has an uncertain form has a second overload that takes a `Measured` and returns a `MeasuredResult`.
-The plain call and the uncertain call, side by side:
+Gives the Fresnel cosine integral C(x), the integral of cos(pi t^2 / 2) from 0 to x.
 
-```java
-double plain = Special.erf(0.5);                              // a double
-MeasuredResult measured = Special.erf(new Measured(0.5, 0.01)); // value, stdDev, gradient, warnings
-```
+Calls the C function `rm_special_fresnel_c`. An input that the library cannot use throws `SpecialException`.
 
-`measured.value()` has the same bits as `plain`. `measured.stdDev()` is the standard deviation of the result,
-and `measured.gradient()` holds the derivative for each measured input.
-An input that is near a limit gives the full result with a `near_limit` warning that names the input in `measured.warnings()`.
-A point where the C function gives an error throws `SpecialException` that names the reason and the input.
-`Special.erfPropagate(values, stdDevs, correlation)` takes arrays and an optional correlation matrix.
-Plain calls do not change: a call with `double` or `float` arguments compiles without a cast and gives the same bits as before.
+### FresnelS
+
+`double FresnelS(double x)` and an overload with `float` arguments and a `float` result.
+
+Gives the Fresnel sine integral S(x), the integral of sin(pi t^2 / 2) from 0 to x.
+
+Calls the C function `rm_special_fresnel_s`. An input that the library cannot use throws `SpecialException`.
+
+### FresnelF
+
+`double FresnelF(double x)` and an overload with `float` arguments and a `float` result.
+
+Gives the Fresnel auxiliary function f(x) (DLMF 7.2.10) for the large-argument form of C and S.
+
+Calls the C function `rm_special_fresnel_f`. An input that the library cannot use throws `SpecialException`.
+
+### FresnelG
+
+`double FresnelG(double x)` and an overload with `float` arguments and a `float` result.
+
+Gives the Fresnel auxiliary function g(x) (DLMF 7.2.11) for the large-argument form of C and S.
+
+Calls the C function `rm_special_fresnel_g`. An input that the library cannot use throws `SpecialException`.
+
+### SinIntegral
+
+`double SinIntegral(double x)` and an overload with `float` arguments and a `float` result.
+
+Gives the sine integral Si(x), the integral of sin(t) / t from 0 to x.
+
+Calls the C function `rm_special_sin_integral`. An input that the library cannot use throws `SpecialException`.
+
+### SinIntegralSi
+
+`double SinIntegralSi(double x)` and an overload with `float` arguments and a `float` result.
+
+Gives the shifted sine integral si(x) = Si(x) - pi/2.
+
+Calls the C function `rm_special_sin_integral_si`. An input that the library cannot use throws `SpecialException`.
+
+### CosIntegral
+
+`double CosIntegral(double x)` and an overload with `float` arguments and a `float` result.
+
+Gives the cosine integral Ci(x), gamma + ln(x) plus the integral of (cos(t) - 1) / t from 0 to x.
+
+Calls the C function `rm_special_cos_integral`. An input that the library cannot use throws `SpecialException`.
+
+### CosIntegralCin
+
+`double CosIntegralCin(double x)` and an overload with `float` arguments and a `float` result.
+
+Gives the entire cosine integral Cin(x), the integral of (1 - cos(t)) / t from 0 to x.
+
+Calls the C function `rm_special_cos_integral_cin`. An input that the library cannot use throws `SpecialException`.
+
+### SinhIntegral
+
+`double SinhIntegral(double x)` and an overload with `float` arguments and a `float` result.
+
+Gives the hyperbolic sine integral Shi(x), the integral of sinh(t) / t from 0 to x.
+
+Calls the C function `rm_special_sinh_integral`. An input that the library cannot use throws `SpecialException`.
+
+### CoshIntegral
+
+`double CoshIntegral(double x)` and an overload with `float` arguments and a `float` result.
+
+Gives the hyperbolic cosine integral Chi(x), gamma + ln(x) plus the integral of (cosh(t) - 1) / t from 0 to x.
+
+Calls the C function `rm_special_cosh_integral`. An input that the library cannot use throws `SpecialException`.
+
+### TrigIntegralF
+
+`double TrigIntegralF(double x)` and an overload with `float` arguments and a `float` result.
+
+Gives the auxiliary function f(x) (DLMF 6.2.17) of the sine and cosine integrals.
+
+Calls the C function `rm_special_trig_integral_f`. An input that the library cannot use throws `SpecialException`.
+
+### TrigIntegralG
+
+`double TrigIntegralG(double x)` and an overload with `float` arguments and a `float` result.
+
+Gives the auxiliary function g(x) (DLMF 6.2.18) of the sine and cosine integrals.
+
+Calls the C function `rm_special_trig_integral_g`. An input that the library cannot use throws `SpecialException`.
+
+### ExpintEin
+
+`double ExpintEin(double x)` and an overload with `float` arguments and a `float` result.
+
+Gives the entire exponential integral Ein(x), the integral of (1 - exp(-t)) / t from 0 to x.
+
+Calls the C function `rm_special_expint_ein`. An input that the library cannot use throws `SpecialException`.
+
+### ExpintEi
+
+`double ExpintEi(double x)` and an overload with `float` arguments and a `float` result.
+
+Gives the exponential integral Ei(x), the principal value of the integral of exp(t) / t from minus infinity to x.
+
+Calls the C function `rm_special_expint_ei`. An input that the library cannot use throws `SpecialException`.
+
+### ExpintEiScaled
+
+`double ExpintEiScaled(double x)` and an overload with `float` arguments and a `float` result.
+
+Gives exp(-x) times Ei(x).
+
+Calls the C function `rm_special_expint_ei_scaled`. An input that the library cannot use throws `SpecialException`.
+
+### LogIntegral
+
+`double LogIntegral(double x)` and an overload with `float` arguments and a `float` result.
+
+Gives the logarithmic integral li(x), the integral of 1 / ln(t) from 0 to x.
+
+Calls the C function `rm_special_log_integral`. An input that the library cannot use throws `SpecialException`.
+
+### LogIntegralOffset
+
+`double LogIntegralOffset(double x)` and an overload with `float` arguments and a `float` result.
+
+Gives the offset logarithmic integral Li(x) = li(x) - li(2).
+
+Calls the C function `rm_special_log_integral_offset`. An input that the library cannot use throws `SpecialException`.
+
+### Fresnel
+
+`(double, double) Fresnel(double x)` and an overload with `float` arguments and a `float` result.
+
+Gives both Fresnel integrals, S(x) and C(x), as a pair in one call. It returns a tuple of two values: (S, C).
+
+Calls the C function `rm_special_fresnel`. An input that the library cannot use throws `SpecialException`.
+
+### SinCosIntegral
+
+`(double, double) SinCosIntegral(double x)` and an overload with `float` arguments and a `float` result.
+
+Gives the sine integral Si(x) and the cosine integral Ci(x) as a pair in one call. It returns a tuple of two values: (Si, Ci).
+
+Calls the C function `rm_special_sin_cos_integral`. An input that the library cannot use throws `SpecialException`.
 
 ### LambertW0
 

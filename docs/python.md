@@ -80,7 +80,7 @@ An explicit library path replaces the default; a missing library raises `Library
 ## API
 
 The unsuffixed functions take f64 arguments. Their `_f32` twins round arguments to f32 and compute
-in f32. Both return a Python `float`; a successful f32 result is widened exactly to f64.
+in f32. Both return a Python `float` (`fresnel` and `sin_cos_integral` return a tuple of two floats); a successful f32 result is widened exactly to f64.
 Every argument must be finite. Domains and endpoint errors follow the
 [C API table](c-api.md#functions) and the Rust API. Invalid arguments are checked in signature order.
 
@@ -154,6 +154,25 @@ Every argument must be finite. Domains and endpoint errors follow the
 | `student_t_cdf` | `rm_special_student_t_cdf` | `student_t_cdf_f32` | `rm_special_student_t_cdf_f32` |
 | `zeta` | `rm_special_zeta` | `zeta_f32` | `rm_special_zeta_f32` |
 | `zetac` | `rm_special_zetac` | `zetac_f32` | `rm_special_zetac_f32` |
+| `fresnel_c` | `rm_special_fresnel_c` | `fresnel_c_f32` | `rm_special_fresnel_c_f32` |
+| `fresnel_s` | `rm_special_fresnel_s` | `fresnel_s_f32` | `rm_special_fresnel_s_f32` |
+| `fresnel_f` | `rm_special_fresnel_f` | `fresnel_f_f32` | `rm_special_fresnel_f_f32` |
+| `fresnel_g` | `rm_special_fresnel_g` | `fresnel_g_f32` | `rm_special_fresnel_g_f32` |
+| `sin_integral` | `rm_special_sin_integral` | `sin_integral_f32` | `rm_special_sin_integral_f32` |
+| `sin_integral_si` | `rm_special_sin_integral_si` | `sin_integral_si_f32` | `rm_special_sin_integral_si_f32` |
+| `cos_integral` | `rm_special_cos_integral` | `cos_integral_f32` | `rm_special_cos_integral_f32` |
+| `cos_integral_cin` | `rm_special_cos_integral_cin` | `cos_integral_cin_f32` | `rm_special_cos_integral_cin_f32` |
+| `sinh_integral` | `rm_special_sinh_integral` | `sinh_integral_f32` | `rm_special_sinh_integral_f32` |
+| `cosh_integral` | `rm_special_cosh_integral` | `cosh_integral_f32` | `rm_special_cosh_integral_f32` |
+| `trig_integral_f` | `rm_special_trig_integral_f` | `trig_integral_f_f32` | `rm_special_trig_integral_f_f32` |
+| `trig_integral_g` | `rm_special_trig_integral_g` | `trig_integral_g_f32` | `rm_special_trig_integral_g_f32` |
+| `fresnel` | `rm_special_fresnel` | `fresnel_f32` | `rm_special_fresnel_f32` |
+| `sin_cos_integral` | `rm_special_sin_cos_integral` | `sin_cos_integral_f32` | `rm_special_sin_cos_integral_f32` |
+| `expint_ein` | `rm_special_expint_ein` | `expint_ein_f32` | `rm_special_expint_ein_f32` |
+| `expint_ei` | `rm_special_expint_ei` | `expint_ei_f32` | `rm_special_expint_ei_f32` |
+| `expint_ei_scaled` | `rm_special_expint_ei_scaled` | `expint_ei_scaled_f32` | `rm_special_expint_ei_scaled_f32` |
+| `log_integral` | `rm_special_log_integral` | `log_integral_f32` | `rm_special_log_integral_f32` |
+| `log_integral_offset` | `rm_special_log_integral_offset` | `log_integral_offset_f32` | `rm_special_log_integral_offset_f32` |
 
 | Other public name | Meaning |
 |---|---|

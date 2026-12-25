@@ -286,6 +286,7 @@ int32_t rm_special_airy_bi_zeros(double *out, uint64_t len, rm_special_error_det
 int32_t rm_special_airy_bi_zeros_f32(float *out, uint64_t len, rm_special_error_detail *detail);
 int32_t rm_special_airy_bip_zeros(double *out, uint64_t len, rm_special_error_detail *detail);
 int32_t rm_special_airy_bip_zeros_f32(float *out, uint64_t len, rm_special_error_detail *detail);
+<<<<<<< HEAD
 int32_t rm_special_lambert_w0(double x, double *out, rm_special_error_detail *detail);
 int32_t rm_special_lambert_w0_f32(float x, float *out, rm_special_error_detail *detail);
 int32_t rm_special_lambert_wm1(double x, double *out, rm_special_error_detail *detail);
@@ -330,6 +331,53 @@ int32_t rm_special_voigt_profile_dsigma(double x, double sigma, double gamma, do
 int32_t rm_special_voigt_profile_dsigma_f32(float x, float sigma, float gamma, float *out, rm_special_error_detail *detail);
 int32_t rm_special_voigt_profile_dgamma(double x, double sigma, double gamma, double *out, rm_special_error_detail *detail);
 int32_t rm_special_voigt_profile_dgamma_f32(float x, float sigma, float gamma, float *out, rm_special_error_detail *detail);
+=======
+/* Fresnel integrals */
+int32_t rm_special_fresnel_c(double x, double *out, rm_special_error_detail *detail);
+int32_t rm_special_fresnel_c_f32(float x, float *out, rm_special_error_detail *detail);
+int32_t rm_special_fresnel_s(double x, double *out, rm_special_error_detail *detail);
+int32_t rm_special_fresnel_s_f32(float x, float *out, rm_special_error_detail *detail);
+int32_t rm_special_fresnel_f(double x, double *out, rm_special_error_detail *detail);
+int32_t rm_special_fresnel_f_f32(float x, float *out, rm_special_error_detail *detail);
+int32_t rm_special_fresnel_g(double x, double *out, rm_special_error_detail *detail);
+int32_t rm_special_fresnel_g_f32(float x, float *out, rm_special_error_detail *detail);
+/* sine and cosine integrals */
+int32_t rm_special_sin_integral(double x, double *out, rm_special_error_detail *detail);
+int32_t rm_special_sin_integral_f32(float x, float *out, rm_special_error_detail *detail);
+int32_t rm_special_sin_integral_si(double x, double *out, rm_special_error_detail *detail);
+int32_t rm_special_sin_integral_si_f32(float x, float *out, rm_special_error_detail *detail);
+int32_t rm_special_cos_integral(double x, double *out, rm_special_error_detail *detail);
+int32_t rm_special_cos_integral_f32(float x, float *out, rm_special_error_detail *detail);
+int32_t rm_special_cos_integral_cin(double x, double *out, rm_special_error_detail *detail);
+int32_t rm_special_cos_integral_cin_f32(float x, float *out, rm_special_error_detail *detail);
+int32_t rm_special_sinh_integral(double x, double *out, rm_special_error_detail *detail);
+int32_t rm_special_sinh_integral_f32(float x, float *out, rm_special_error_detail *detail);
+int32_t rm_special_cosh_integral(double x, double *out, rm_special_error_detail *detail);
+int32_t rm_special_cosh_integral_f32(float x, float *out, rm_special_error_detail *detail);
+int32_t rm_special_trig_integral_f(double x, double *out, rm_special_error_detail *detail);
+int32_t rm_special_trig_integral_f_f32(float x, float *out, rm_special_error_detail *detail);
+int32_t rm_special_trig_integral_g(double x, double *out, rm_special_error_detail *detail);
+int32_t rm_special_trig_integral_g_f32(float x, float *out, rm_special_error_detail *detail);
+/* exponential integral Ei and logarithmic integral */
+int32_t rm_special_expint_ein(double x, double *out, rm_special_error_detail *detail);
+int32_t rm_special_expint_ein_f32(float x, float *out, rm_special_error_detail *detail);
+int32_t rm_special_expint_ei(double x, double *out, rm_special_error_detail *detail);
+int32_t rm_special_expint_ei_f32(float x, float *out, rm_special_error_detail *detail);
+int32_t rm_special_expint_ei_scaled(double x, double *out, rm_special_error_detail *detail);
+int32_t rm_special_expint_ei_scaled_f32(float x, float *out, rm_special_error_detail *detail);
+int32_t rm_special_log_integral(double x, double *out, rm_special_error_detail *detail);
+int32_t rm_special_log_integral_f32(float x, float *out, rm_special_error_detail *detail);
+int32_t rm_special_log_integral_offset(double x, double *out, rm_special_error_detail *detail);
+int32_t rm_special_log_integral_offset_f32(float x, float *out, rm_special_error_detail *detail);
+/* out_a and out_b receive the pair (S, C) */
+int32_t rm_special_fresnel(double x, double *out_a, double *out_b, rm_special_error_detail *detail);
+/* out_a and out_b receive the pair (S, C) */
+int32_t rm_special_fresnel_f32(float x, float *out_a, float *out_b, rm_special_error_detail *detail);
+/* out_a and out_b receive the pair (Si, Ci) */
+int32_t rm_special_sin_cos_integral(double x, double *out_a, double *out_b, rm_special_error_detail *detail);
+/* out_a and out_b receive the pair (Si, Ci) */
+int32_t rm_special_sin_cos_integral_f32(float x, float *out_a, float *out_b, rm_special_error_detail *detail);
+>>>>>>> origin/dev-001
 
 #ifdef __cplusplus
 }

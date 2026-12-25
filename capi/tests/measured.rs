@@ -67,11 +67,16 @@ fn every_scoped_function_has_both_measured_forms() -> TestResult {
             .next()
             .unwrap_or("");
         // Bessel and Airy have no uncertainty forms yet (docs/expansion/bessel-functions-rs.md).
+<<<<<<< HEAD
         // Lambert W, Wright omega, Faddeeva and Voigt: the C measured forms are a later task.
+=======
+        // The Fresnel, trig integral and Ei functions have plain C forms only for now.
+>>>>>>> origin/dev-001
         let later = [
             "bessel_",
             "spherical_bessel_",
             "airy",
+<<<<<<< HEAD
             "lambert_",
             "wright_omega",
             "faddeeva_w",
@@ -79,6 +84,18 @@ fn every_scoped_function_has_both_measured_forms() -> TestResult {
             "erfc_complex",
             "erfi_complex",
             "voigt_profile",
+=======
+            "fresnel",
+            "sin_integral",
+            "cos_integral",
+            "sinh_integral",
+            "cosh_integral",
+            "trig_integral_",
+            "sin_cos_integral",
+            "expint_ein",
+            "expint_ei",
+            "log_integral",
+>>>>>>> origin/dev-001
         ];
         // The stable helpers (docs/expansion/stable-elementary-helpers-rs.md) have no uncertainty forms.
         let stable = [

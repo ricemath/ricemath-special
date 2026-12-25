@@ -96,7 +96,11 @@ public final class BindingTest {
             }
             boolean array = declaration.contains("uint64_t len")
                     || base.equals("airy") || base.equals("airy_scaled")
+<<<<<<< HEAD
                     || base.equals("faddeeva_w") || base.endsWith("_complex");
+=======
+                    || declaration.contains("out_a");
+>>>>>>> origin/dev-001
             Class<?> element = single ? float.class : double.class;
             Method method = Special.class.getMethod(camel(base), parameters.toArray(Class<?>[]::new));
             require(method.getReturnType() == (base.equals("error_kind") ? SpecialException.Kind.class
@@ -211,6 +215,7 @@ public final class BindingTest {
         System.out.println("C reference: " + count + " calls");
     }
 
+<<<<<<< HEAD
     // Replays the Lambert W and Faddeeva/Voigt tables of tests/data with the bound of the Rust tests.
     private static void dataTables(String file, boolean lambert, boolean single) throws Exception {
         int count = 0;
@@ -270,6 +275,57 @@ public final class BindingTest {
         try { Special.faddeevaW(0.0, -30.0); throw new AssertionError("no exception"); }
         catch (SpecialException error) { require(error.kind == SpecialException.Kind.NO_VALUE, "overflow"); }
         System.out.println("lambert and voigt: errors and values");
+=======
+    private static void trigEi() throws Exception {
+        int count = 0;
+        for (String line : Files.readAllLines(Path.of("tests/data/fresnel_trig/fresnel_trig.tsv"))) {
+            if (line.startsWith("#") || line.isBlank()) continue;
+            String[] row = line.split("\\t");
+            double x = number(row[1]);
+            Method method = Special.class.getMethod(camel(row[0]), double.class);
+            Object got = method.invoke(null, x);
+            double[] actual = got instanceof double[] pair ? pair : new double[] {(Double) got};
+            String[] wants = row[2].split(",");
+            require(actual.length == wants.length, "pair length " + line);
+            for (int i = 0; i < wants.length; i++) {
+                double want = Double.parseDouble(wants[i]);
+                double floor = Math.abs(want) < 2.3e-308 ? 1e-300 : 0.0;
+                double slack = row[3].equals("z") ? 2e-16 : 0.0;
+                require(Math.abs(actual[i] - want) <= 1e-15 * Math.abs(want) + slack + floor, "fresnel_trig " + line);
+            }
+            count++;
+        }
+        require(count >= 3000, "incomplete fresnel_trig replay");
+        int eiCount = 0;
+        for (String line : Files.readAllLines(Path.of("tests/data/ei/ei.tsv"))) {
+            if (line.startsWith("#") || line.startsWith("function") || line.isBlank()) continue;
+            String[] row = line.split("\\t");
+            double x = number(row[1]);
+            Method method = Special.class.getMethod(camel(row[0]), double.class);
+            try {
+                double actual = (Double) method.invoke(null, x);
+                if (row[2].equals("-")) {
+                    require(Math.abs(actual - number(row[3])) / number(row[5]) <= number(row[6]) * Math.scalb(1.0, -52), "ei " + line);
+                } else {
+                    require(row[2].equals("-inf") && actual == Double.NEGATIVE_INFINITY, "ei expected error " + line);
+                }
+            } catch (InvocationTargetException error) {
+                require(error.getCause() instanceof SpecialException, "ei exception " + line);
+                SpecialException e = (SpecialException) error.getCause();
+                require(row[2].equals("NoValue") ? e.kind == SpecialException.Kind.NO_VALUE
+                        : e.kind == SpecialException.Kind.INVALID_INPUT, "ei kind " + line);
+            }
+            eiCount++;
+        }
+        require(eiCount >= 1000, "incomplete ei replay");
+        double[] fresnel = Special.fresnel(1.0);
+        require(fresnel.length == 2 && Math.abs(fresnel[0] - 0.4382591473903548) < 1e-15
+                && Math.abs(fresnel[1] - 0.7798934003768228) < 1e-15, "fresnel pair");
+        require(Special.sinCosIntegral(1.0f).length == 2, "float pair");
+        try { Special.fresnelC(Double.NaN); throw new AssertionError("no exception"); }
+        catch (SpecialException error) { require(error.kind == SpecialException.Kind.INVALID_INPUT, "fresnel NaN"); }
+        System.out.println("fresnel, trig and Ei: " + count + " + " + eiCount + " rows");
+>>>>>>> origin/dev-001
     }
 
     private static void bessel() {
@@ -344,11 +400,15 @@ public final class BindingTest {
         fixtures(false);
         fixtures(true);
         reference(Path.of(args[0]));
+<<<<<<< HEAD
         dataTables("tests/data/lambert_w/lambert_w.tsv", true, false);
         dataTables("tests/data/lambert_w/lambert_w_f32.tsv", true, true);
         dataTables("tests/data/faddeeva/faddeeva.tsv", false, false);
         dataTables("tests/data/faddeeva/faddeeva_f32.tsv", false, true);
         lambertVoigtErrors();
+=======
+        trigEi();
+>>>>>>> origin/dev-001
         stable(false);
         stable(true);
         bessel();
