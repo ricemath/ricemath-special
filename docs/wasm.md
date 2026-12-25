@@ -43,7 +43,7 @@ The build uses no wasm-bindgen, wasm-pack or npm.
 | `rm_special_wasm_result_ptr` | none | Address of f64 results |
 | `rm_special_wasm_result_len` | none | u32 count: one on success, zero on error |
 | `rm_special_wasm_detail_ptr` | none | Address of the last call's error detail |
-| `rm_special_wasm_function_count` | none | 21 |
+| `rm_special_wasm_function_count` | none | 88 |
 | `rm_special_wasm_function_name` | function: u32 | Address of name; zero for an unknown number |
 | `rm_special_wasm_kind_name` | code: i32 | Address of error kind name |
 | `rm_special_wasm_version` | none | Address of core version string |
@@ -169,8 +169,7 @@ The module numbers 48 to 87 serve them. The names are the C names without `rm_sp
 | `besselJFill`, `besselYFill`, `besselIFill`, `besselIeFill`, `besselKFill`, `besselKeFill` | x, len | `Float64Array` of the orders 0 to `len - 1` |
 
 An invalid input throws `SpecialError` with kind `INVALID_INPUT`: `x` not finite, `n` or `len` not a whole number in range.
-A result that does not exist throws kind `NO_VALUE`. These functions have no measured form in the C library, so a
-`{ value, stdDev }` argument throws `BAD_CALL`. `wasm/tests/airy-bessel.mjs` replays the files `tests/data/airy/*.tsv` and
+A result that does not exist throws kind `NO_VALUE`. These functions have no uncertain form in the C library, so an object argument throws `BAD_CALL`. `wasm/tests/airy-bessel.mjs` replays the files `tests/data/airy/*.tsv` and
 `tests/data/bessel/*.tsv` at the tolerance of the Rust tests, checks one invalid input for each kind, and reads the C header:
 it fails and names each Airy or Bessel function that the wrapper does not have. The list of exceptions is empty.
 
