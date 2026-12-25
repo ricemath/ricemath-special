@@ -5,6 +5,17 @@
 //! means every row passed. `worst` is the largest route O error in units of `eps * scale`.
 //! The output is deterministic.
 
+#![expect(
+    clippy::indexing_slicing,
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    clippy::too_many_lines,
+    clippy::float_cmp,
+    clippy::neg_cmp_op_on_partial_ord,
+    reason = "report generator: fixture rows have a fixed column layout, an order is a small \
+              integer in the fixture, and NaN-aware bound checks are written as negated compares"
+)]
+
 #[cfg(test)]
 #[path = "../tests/common/mod.rs"]
 mod common;
@@ -301,7 +312,7 @@ fn entries() -> Result<Vec<String>, Box<dyn core::error::Error>> {
         let ik = "bessel_real/ik.tsv";
         let pair = |r: Result<(f64, f64), Error>| match r {
             Ok((a, b)) => vec![Ok(a), Ok(b)],
-            Err(e) => vec![Err(e.clone()), Err(e)],
+            Err(e) => vec![Err(e), Err(e)],
         };
         let v = |f: Result<f64, Error>| vec![f];
         l.push(line(
@@ -1013,7 +1024,7 @@ mod more {
                     Err(Error::NoValue { reason })
                         if reason.starts_with("not supported") && !supported(nu, x) =>
                     {
-                        t.error_row(&at, true, "NoValue")
+                        t.error_row(&at, true, "NoValue");
                     }
                     Err(e) => t.fail(format!("{at}: {e}")),
                 }
