@@ -8,3 +8,4 @@ extended cobol replay.cob to 4 args
 - 2026-12-25T11:54:29Z launcher: no commit for 60 s; 453 s elapsed. Files changed so far: capi/tests/hypergeometric.rs, cobol/tests/replay.cob, docs/worker-notes/demand-ddc313747c7e416589e87eb9b47edbea.md, tools/gen_capi.py.
 perl_measured test: exclude plain-only functions
 - 2026-12-25T11:56:30Z launcher: no commit for 60 s; 574 s elapsed. Files changed so far: capi/tests/hypergeometric.rs, cobol/tests/replay.cob, docs/worker-notes/demand-ddc313747c7e416589e87eb9b47edbea.md, tests/perl_measured.rs, tools/gen_capi.py.
+- 2026-12-25T11:58:31Z launcher: no commit for 60 s; 695 s elapsed. Files changed so far: capi/tests/hypergeometric.rs, capi/tests/measured.rs, cobol/tests/replay.cob, docs/worker-notes/demand-ddc313747c7e416589e87eb9b47edbea.md, tests/perl_measured.rs, tools/gen_capi.py.
