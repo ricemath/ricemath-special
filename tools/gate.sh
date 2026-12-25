@@ -166,7 +166,7 @@ FIXED = (
     "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
     "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
 )
-FOLDERS = ("src/", "tests/", "examples/")
+FOLDERS = ("src/", "tests/", "examples/", "benches/")
 # Paths outside the fixed list that a test or the build reads (the include key of Cargo.toml).
 EXTRA = ()
 REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
