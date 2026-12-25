@@ -1867,7 +1867,7 @@ These functions are in the modules `ricemath_special::fresnel` and `ricemath_spe
 
 **Method:** A power series for small `x` and Chebyshev fits of smooth helper functions for large `x`.
 
-**More detail:** `sin_integral_si(10.0)` is -0.9124483325491267. Example in Rust: `use ricemath_special::trig_integrals::sin_integral_si; let y = sin_integral_si(10.0_f64).unwrap();` gives -0.9124483325491267.
+**More detail:** `sin_integral_si(10.0)` is 0.08755126742397743. Example in Rust: `use ricemath_special::trig_integrals::sin_integral_si; let y = sin_integral_si(10.0_f64).unwrap();` gives 0.08755126742397743.
 
 **How it fits:** It is one of the functions of the module `trig_integrals`; see the other functions in this section.
 
@@ -1969,7 +1969,7 @@ These functions are in the modules `ricemath_special::fresnel` and `ricemath_spe
 
 **Method:** A power series for small `x` and Chebyshev fits of smooth helper functions for large `x`.
 
-**More detail:** For large `x` the value is within a few ulp of 1/x times a series in 1/x squared. Example in Rust: `use ricemath_special::trig_integrals::trig_integral_f; let y = trig_integral_f(100.0_f64).unwrap();` gives 0.009998000....
+**More detail:** For large `x` the value is within a few ulp of 1/x times a series in 1/x squared. Example in Rust: `use ricemath_special::trig_integrals::trig_integral_f; let y = trig_integral_f(100.0_f64).unwrap();` gives 0.009998002392839962.
 
 **How it fits:** It is one of the functions of the module `trig_integrals`; see the other functions in this section.
 
@@ -1986,6 +1986,6 @@ These functions are in the modules `ricemath_special::fresnel` and `ricemath_spe
 
 **Method:** A power series for small `x` and Chebyshev fits of smooth helper functions for large `x`.
 
-**More detail:** For large `x` the value is close to 1/x squared. Example in Rust: `use ricemath_special::trig_integrals::trig_integral_g; let y = trig_integral_g(100.0_f64).unwrap();` gives about 1e-4.
+**More detail:** For large `x` the value is close to 1/x squared. Example in Rust: `use ricemath_special::trig_integrals::trig_integral_g; let y = trig_integral_g(100.0_f64).unwrap();` gives 9.994011949958949e-5.
 
 **How it fits:** It is one of the functions of the module `trig_integrals`; see the other functions in this section.

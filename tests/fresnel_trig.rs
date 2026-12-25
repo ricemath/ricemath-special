@@ -46,8 +46,14 @@ fn oracle_rows() {
                 sin_cos_integral(x).unwrap()
             };
             let slack = if zero == "z" { 2e-16 } else { 0.0 };
-            assert!((ga - a).abs() <= 1e-15 * a.abs() + slack, "{line}: got {ga:e}");
-            assert!((gb - b).abs() <= 1e-15 * b.abs() + slack, "{line}: got {gb:e}");
+            assert!(
+                (ga - a).abs() <= 1e-15 * a.abs() + slack,
+                "{line}: got {ga:e}"
+            );
+            assert!(
+                (gb - b).abs() <= 1e-15 * b.abs() + slack,
+                "{line}: got {gb:e}"
+            );
             count += 1;
             continue;
         }
@@ -176,4 +182,39 @@ fn change_points_are_continuous() {
             "{name}: {ya} {yb}"
         );
     }
+}
+
+/// The measured error of each function over the data rows, in ulp of the result (reported in the docs).
+#[test]
+fn measured_accuracy() {
+    let mut worst: std::collections::BTreeMap<String, (f64, f64)> =
+        std::collections::BTreeMap::new();
+    for line in include_str!("data/fresnel_trig.tsv")
+        .lines()
+        .filter(|l| !l.starts_with('#'))
+    {
+        let fields: Vec<&str> = line.split('\t').collect();
+        let [name, x, value, zero] = fields[..] else {
+            panic!("bad row {line:?}");
+        };
+        if value.contains(',') || want_tiny(value) {
+            continue;
+        }
+        let (x, want): (f64, f64) = (x.parse().unwrap(), value.parse().unwrap());
+        let got = function(name)(x).unwrap();
+        let entry = worst.entry(name.to_string()).or_insert((0.0, 0.0));
+        if zero == "z" {
+            entry.1 = entry.1.max((got - want).abs());
+        } else {
+            entry.0 = entry.0.max((got - want).abs() / want.abs() / f64::EPSILON);
+        }
+    }
+    for (name, (ulp, abs)) in &worst {
+        eprintln!("{name}: {ulp:.2} eps relative, {abs:.2e} absolute near zeros");
+        assert!(*ulp <= 4.5 && *abs <= 2e-16, "{name}");
+    }
+}
+
+fn want_tiny(value: &str) -> bool {
+    value.parse::<f64>().is_ok_and(|v| v.abs() < 1e-290)
 }
