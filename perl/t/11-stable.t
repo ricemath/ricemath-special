@@ -7,7 +7,7 @@ use Carp qw(croak);
 use Test2::V0;
 use FindBin qw($Bin);
 use File::Spec;
-use Math::RiceMath::Special qw(logit logit_f32 logsumexp logsumexp_f32 logsumexp_weighted);
+use Math::RiceMath::Special::Stable qw(logit logit_f32 logsumexp logsumexp_f32 logsumexp_weighted);
 
 # Given the reference files of tests/data, when each stable helper runs, then it agrees within the tolerance of tests/stable.rs.
 my $data = File::Spec->catdir( $Bin, '..', '..', 'tests', 'data' );
@@ -47,7 +47,7 @@ sub _replay {
         my ( $name, $args, $want ) = split /\t/xms, $line;
         next if $name eq 'function';
         my @a    = map { _num($_) } split /,/xms, $args;
-        my $code = \&{"Math::RiceMath::Special::$name$suffix"};
+        my $code = \&{"Math::RiceMath::Special::Stable::$name$suffix"};
         my $got  = eval { $name =~ /^logsumexp$/xms ? $code->( \@a ) : $code->(@a) };
         $rows++;
         if ( $want eq 'ERR' ) { push @bad, "no error: $line" if defined $got; next }

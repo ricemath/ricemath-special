@@ -3,6 +3,7 @@
 Makefile.PL
 MANIFEST
 lib/Math/RiceMath/Special.pm
+lib/Math/RiceMath/Special/Stable.pm
 t/00-dist.t
 lib/Math/RiceMath/Special/FFI.pm
 lib/Math/RiceMath/Special/Error.pm
