@@ -1644,6 +1644,7 @@ f_nk!("The k-th positive zero `bessel_y_zero` for whole order `n`; see the core 
 f_nk!("The k-th positive zero `bessel_j_prime_zero` for whole order `n`; see the core module for its domain.", rm_special_bessel_j_prime_zero, rm_special_bessel_j_prime_zero_f32, ricemath_special::bessel_zeros::bessel_j_prime_zero, n, k);
 #[rustfmt::skip]
 f_nzeros!("Fills `out[0..len]` with the first zeros of `J_n`; see the core module.", rm_special_bessel_j_zeros, rm_special_bessel_j_zeros_f32, ricemath_special::bessel_zeros::bessel_j_zeros, n);
+#[rustfmt::skip]
 f1!("The `fresnel_c` function; see the core module for its domain.", rm_special_fresnel_c, rm_special_fresnel_c_f32, ricemath_special::fresnel::fresnel_c, x);
 
 #[rustfmt::skip]

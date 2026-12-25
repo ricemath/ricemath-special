@@ -26,6 +26,7 @@ internal static class Program
             TrigEi();
             Errors();
             RealOrderAndZeros();
+            UncertainTests.Run();
             StableData(false);
             StableData(true);
             StableInvalid();
