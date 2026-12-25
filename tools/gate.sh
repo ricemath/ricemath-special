@@ -493,6 +493,11 @@ for tool in gofumpt goimports; do
 done
 step "Go: staticcheck and golangci-lint"
 (cd go && staticcheck -tags ricemath_capi ./...)
+# golangci-lint needs a writable cache; fall back to target/ when the home cache is not writable.
+if ! mkdir -p "${GOLANGCI_LINT_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/golangci-lint}" 2>/dev/null; then
+  export GOLANGCI_LINT_CACHE="$PWD/target/golangci-lint-cache"
+  mkdir -p "$GOLANGCI_LINT_CACHE"
+fi
 (cd go && golangci-lint run --build-tags ricemath_capi ./...)
 step "Go: tests with the race detector, benchmarks once"
 (cd go && CGO_ENABLED=1 go test -tags ricemath_capi -race -count=1 ./... && CGO_ENABLED=1 go test -tags ricemath_capi -run '^$' -bench . -benchtime 1x ./...)
@@ -682,5 +687,29 @@ cppcheck --platform=win64 --enable=warning,style,performance,portability --error
 step "XLL: UDF harness under wine"
 cargo run --offline --locked $J --quiet -p ricemath-special-wasm --example fixture_results > target/xll/fixture_results.tsv
 WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_special.xll target/xll/fixture_results.tsv tests/fixtures
+
+step "Fortran and COBOL: tests of fortran/ and cobol/ against the C library"
+cargo build --offline --locked $J --release -p ricemath-special-capi
+mkdir -p target/langs
+cargo run --offline --locked $J --release --quiet -p ricemath-special-wasm --example fixture_results > target/langs/fixture_results.tsv
+export PATH="$PATH:$HOME/.local/rlang/bin"
+for tool in fpm gfortran cobc cc python3; do
+  command -v "$tool" >/dev/null || { echo "ERROR: required tool $tool is missing"; exit 1; }
+done
+COBC_MAJOR=$(cobc --version | sed -n '1s/.* \([0-9][0-9]*\)\.[0-9].*/\1/p')
+if [ -z "$COBC_MAJOR" ] || [ "$COBC_MAJOR" -lt 3 ]; then echo "ERROR: GnuCOBOL 3 or later is required"; exit 1; fi
+LANG_LIB="$PWD/target/release"
+step "Fortran: fpm test (replay, uncertain, errors)"
+(cd fortran && LIBRARY_PATH="$LANG_LIB" LD_LIBRARY_PATH="$LANG_LIB" RICEMATH_FIXTURES="$PWD/../tests/fixtures" RICEMATH_SPECIAL_RESULTS="$PWD/../target/langs/fixture_results.tsv" RICEMATH_SPECIAL_UNCERTAIN_REFERENCE="$PWD/../tests/data/uncertain_reference.tsv" fpm test --profile release)
+step "COBOL: replay and uncertain tests with cobc"
+python3 -I cobol/tools/gen_dispatch.py capi/include/ricemath_special.h target/langs/cobol
+cc -c -Icapi/include target/langs/cobol/rmcob_f32.c -o target/langs/cobol/shim.o
+for t in replay uncertain; do
+  cobc -x -Wall -fstatic-call -I cobol/copy -I target/langs/cobol -o "target/langs/cobol/$t" "cobol/tests/$t.cob" target/langs/cobol/shim.o "$LANG_LIB/libricemath_special_capi.a" -lpthread -ldl -lm
+done
+target/langs/cobol/replay target/langs/fixture_results.tsv | tee target/langs/cobol/replay.out
+grep -q "replay: ok" target/langs/cobol/replay.out
+target/langs/cobol/uncertain tests/data/uncertain_reference.tsv | tee target/langs/cobol/uncertain.out
+grep -q "uncertain: ok" target/langs/cobol/uncertain.out
 
 printf '\nGATE GREEN\n'
