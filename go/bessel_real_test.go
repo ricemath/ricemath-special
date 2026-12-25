@@ -13,7 +13,7 @@ import (
 
 // besselTable reads a tab table of tests/data (in place): rows of name and numeric columns ("-" = none).
 func besselTable(t *testing.T, path string) [][]string {
-	f, err := os.Open(path) //nolint:gosec // Paths come only from fixed lists in the tests.
+	f, err := os.Open(repoPath(t, path)) //nolint:gosec // Paths come only from fixed lists in the tests.
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -36,7 +36,7 @@ func besselNum(s string) (float64, bool) {
 }
 
 func TestBesselRealIKReference(t *testing.T) {
-	rows := besselTable(t, "../tests/data/bessel_real/ik.tsv")
+	rows := besselTable(t, "tests/data/bessel_real/ik.tsv")
 	if len(rows) < 1000 {
 		t.Fatalf("rows %d", len(rows))
 	}
@@ -76,7 +76,7 @@ func TestBesselRealIKReference(t *testing.T) {
 }
 
 func TestBesselRealJYReference(t *testing.T) {
-	rows := besselTable(t, "../tests/data/bessel_real/jy.tsv")
+	rows := besselTable(t, "tests/data/bessel_real/jy.tsv")
 	okCount, bad := 0, 0
 	for _, r := range rows {
 		nu, _ := besselNum(r[1])
@@ -145,7 +145,7 @@ func TestBesselRealSpotAndInvalid(t *testing.T) {
 }
 
 func TestBesselZerosReference(t *testing.T) {
-	rows := besselTable(t, "../tests/data/bessel_zeros/zeros.tsv")
+	rows := besselTable(t, "tests/data/bessel_zeros/zeros.tsv")
 	if len(rows) < 1000 {
 		t.Fatalf("rows %d", len(rows))
 	}
