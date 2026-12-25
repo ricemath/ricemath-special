@@ -107,6 +107,25 @@ Each section ends with a method line that names the formula. The words used ther
 | [`struve_h1`](#struve_h1) | `struve_h1_f32` | Gives the Struve function H1 of `x`. It is even. |
 | [`struve_l0`](#struve_l0) | `struve_l0_f32` | Gives the modified Struve function L0 of `x`. It is odd. |
 | [`struve_l1`](#struve_l1) | `struve_l1_f32` | Gives the modified Struve function L1 of `x`. It is even. |
+| [`fresnel_c`](#fresnel_c) | `fresnel_c_f32` | Gives the Fresnel cosine integral C(x), the integral of cos(pi t^2 / 2) from 0 to x. |
+| [`fresnel_s`](#fresnel_s) | `fresnel_s_f32` | Gives the Fresnel sine integral S(x), the integral of sin(pi t^2 / 2) from 0 to x. |
+| [`fresnel_f`](#fresnel_f) | `fresnel_f_f32` | Gives the Fresnel auxiliary function f(x) (DLMF 7.2.10) for the large-argument form of C and S. |
+| [`fresnel_g`](#fresnel_g) | `fresnel_g_f32` | Gives the Fresnel auxiliary function g(x) (DLMF 7.2.11) for the large-argument form of C and S. |
+| [`sin_integral`](#sin_integral) | `sin_integral_f32` | Gives the sine integral Si(x), the integral of sin(t) / t from 0 to x. |
+| [`sin_integral_si`](#sin_integral_si) | `sin_integral_si_f32` | Gives the shifted sine integral si(x) = Si(x) - pi/2. |
+| [`cos_integral`](#cos_integral) | `cos_integral_f32` | Gives the cosine integral Ci(x), gamma + ln(x) plus the integral of (cos(t) - 1) / t from 0 to x. |
+| [`cos_integral_cin`](#cos_integral_cin) | `cos_integral_cin_f32` | Gives the entire cosine integral Cin(x), the integral of (1 - cos(t)) / t from 0 to x. |
+| [`sinh_integral`](#sinh_integral) | `sinh_integral_f32` | Gives the hyperbolic sine integral Shi(x), the integral of sinh(t) / t from 0 to x. |
+| [`cosh_integral`](#cosh_integral) | `cosh_integral_f32` | Gives the hyperbolic cosine integral Chi(x), gamma + ln(x) plus the integral of (cosh(t) - 1) / t from 0 to x. |
+| [`trig_integral_f`](#trig_integral_f) | `trig_integral_f_f32` | Gives the auxiliary function f(x) (DLMF 6.2.17) of the sine and cosine integrals. |
+| [`trig_integral_g`](#trig_integral_g) | `trig_integral_g_f32` | Gives the auxiliary function g(x) (DLMF 6.2.18) of the sine and cosine integrals. |
+| [`fresnel`](#fresnel) | `fresnel_f32` | Gives both Fresnel integrals, S(x) and C(x), as a pair in one call. |
+| [`sin_cos_integral`](#sin_cos_integral) | `sin_cos_integral_f32` | Gives the sine integral Si(x) and the cosine integral Ci(x) as a pair in one call. |
+| [`expint_ein`](#expint_ein) | `expint_ein_f32` | Gives the entire exponential integral Ein(x), the integral of (1 - exp(-t)) / t from 0 to x. |
+| [`expint_ei`](#expint_ei) | `expint_ei_f32` | Gives the exponential integral Ei(x), the principal value of the integral of exp(t) / t from minus infinity to x. |
+| [`expint_ei_scaled`](#expint_ei_scaled) | `expint_ei_scaled_f32` | Gives exp(-x) times Ei(x). |
+| [`log_integral`](#log_integral) | `log_integral_f32` | Gives the logarithmic integral li(x), the integral of 1 / ln(t) from 0 to x. |
+| [`log_integral_offset`](#log_integral_offset) | `log_integral_offset_f32` | Gives the offset logarithmic integral Li(x) = li(x) - li(2). |
 
 ### `gamma`
 
@@ -1529,6 +1548,542 @@ Each section ends with a method line that names the formula. The words used ther
 - **Method:** A power series with positive terms.
 
 The package also gives `__version__`, the version of the library, as a `str`.
+
+### `fresnel_c`
+
+- **In plain words:** Gives the Fresnel cosine integral C(x), the integral of cos(pi t^2 / 2) from 0 to x. It is odd.
+
+- **Call:** `def fresnel_c(x: float) -> float`. The f32 form is `fresnel_c_f32` with the same argument.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | The point. | Finite. |
+
+- **Result:** `float`, no unit. The value of C(x) at `x`.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): `x` is not in the limits. Pass a value that is in the limits.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.fresnel_c(1.0))
+  ```
+
+  ```text
+  0.7798934003768228
+  ```
+
+- **Method:** A series for small `abs(x)` and fitted auxiliary functions for large `abs(x)`.
+
+### `fresnel_s`
+
+- **In plain words:** Gives the Fresnel sine integral S(x), the integral of sin(pi t^2 / 2) from 0 to x. It is odd.
+
+- **Call:** `def fresnel_s(x: float) -> float`. The f32 form is `fresnel_s_f32` with the same argument.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | The point. | Finite. |
+
+- **Result:** `float`, no unit. The value of S(x) at `x`.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): `x` is not in the limits. Pass a value that is in the limits.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.fresnel_s(1.0))
+  ```
+
+  ```text
+  0.43825914739035476
+  ```
+
+- **Method:** A series for small `abs(x)` and fitted auxiliary functions for large `abs(x)`.
+
+### `fresnel_f`
+
+- **In plain words:** Gives the Fresnel auxiliary function f(x) (DLMF 7.2.10) for the large-argument form of C and S.
+
+- **Call:** `def fresnel_f(x: float) -> float`. The f32 form is `fresnel_f_f32` with the same argument.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | The point. | Finite and at least 0. |
+
+- **Result:** `float`, no unit. The value of f(x) at `x`.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): `x` is not in the limits. Pass a value that is in the limits.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.fresnel_f(1.0))
+  ```
+
+  ```text
+  0.2798934003768228
+  ```
+
+- **Method:** A series for small `abs(x)` and fitted auxiliary functions for large `abs(x)`.
+
+### `fresnel_g`
+
+- **In plain words:** Gives the Fresnel auxiliary function g(x) (DLMF 7.2.11) for the large-argument form of C and S.
+
+- **Call:** `def fresnel_g(x: float) -> float`. The f32 form is `fresnel_g_f32` with the same argument.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | The point. | Finite and at least 0. |
+
+- **Result:** `float`, no unit. The value of g(x) at `x`.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): `x` is not in the limits. Pass a value that is in the limits.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.fresnel_g(1.0))
+  ```
+
+  ```text
+  0.061740852609645236
+  ```
+
+- **Method:** A series for small `abs(x)` and fitted auxiliary functions for large `abs(x)`.
+
+### `sin_integral`
+
+- **In plain words:** Gives the sine integral Si(x), the integral of sin(t) / t from 0 to x. It is odd.
+
+- **Call:** `def sin_integral(x: float) -> float`. The f32 form is `sin_integral_f32` with the same argument.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | The point. | Finite. |
+
+- **Result:** `float`, no unit. The value of Si(x) at `x`.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): `x` is not in the limits. Pass a value that is in the limits.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.sin_integral(1.0))
+  ```
+
+  ```text
+  0.946083070367183
+  ```
+
+- **Method:** A series for small `abs(x)` and fitted auxiliary functions for large `abs(x)`.
+
+### `sin_integral_si`
+
+- **In plain words:** Gives the shifted sine integral si(x) = Si(x) - pi/2.
+
+- **Call:** `def sin_integral_si(x: float) -> float`. The f32 form is `sin_integral_si_f32` with the same argument.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | The point. | Finite. |
+
+- **Result:** `float`, no unit. The value of si(x) at `x`.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): `x` is not in the limits. Pass a value that is in the limits.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.sin_integral_si(1.0))
+  ```
+
+  ```text
+  -0.6247132564277136
+  ```
+
+- **Method:** A series for small `abs(x)` and fitted auxiliary functions for large `abs(x)`.
+
+### `cos_integral`
+
+- **In plain words:** Gives the cosine integral Ci(x), gamma + ln(x) plus the integral of (cos(t) - 1) / t from 0 to x.
+
+- **Call:** `def cos_integral(x: float) -> float`. The f32 form is `cos_integral_f32` with the same argument.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | The point. | Finite and more than 0. |
+
+- **Result:** `float`, no unit. The value of Ci(x) at `x`.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): `x` is not in the limits. Pass a value that is in the limits.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.cos_integral(1.0))
+  ```
+
+  ```text
+  0.3374039229009682
+  ```
+
+- **Method:** A series for small `abs(x)` and fitted auxiliary functions for large `abs(x)`.
+
+### `cos_integral_cin`
+
+- **In plain words:** Gives the entire cosine integral Cin(x), the integral of (1 - cos(t)) / t from 0 to x. It is even.
+
+- **Call:** `def cos_integral_cin(x: float) -> float`. The f32 form is `cos_integral_cin_f32` with the same argument.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | The point. | Finite. |
+
+- **Result:** `float`, no unit. The value of Cin(x) at `x`.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): `x` is not in the limits. Pass a value that is in the limits.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.cos_integral_cin(1.0))
+  ```
+
+  ```text
+  0.2398117420005647
+  ```
+
+- **Method:** A series for small `abs(x)` and fitted auxiliary functions for large `abs(x)`.
+
+### `sinh_integral`
+
+- **In plain words:** Gives the hyperbolic sine integral Shi(x), the integral of sinh(t) / t from 0 to x. It is odd.
+
+- **Call:** `def sinh_integral(x: float) -> float`. The f32 form is `sinh_integral_f32` with the same argument.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | The point. | Finite. |
+
+- **Result:** `float`, no unit. The value of Shi(x) at `x`.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): `x` is not in the limits. Pass a value that is in the limits.
+  - `NoValueError` (also `ArithmeticError`): `x` is above about 713 and the result has no finite value. Use a smaller `x`.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.sinh_integral(1.0))
+  ```
+
+  ```text
+  1.0572508753757286
+  ```
+
+- **Method:** A series for small `abs(x)` and fitted auxiliary functions for large `abs(x)`.
+
+### `cosh_integral`
+
+- **In plain words:** Gives the hyperbolic cosine integral Chi(x), gamma + ln(x) plus the integral of (cosh(t) - 1) / t from 0 to x.
+
+- **Call:** `def cosh_integral(x: float) -> float`. The f32 form is `cosh_integral_f32` with the same argument.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | The point. | Finite and more than 0. |
+
+- **Result:** `float`, no unit. The value of Chi(x) at `x`.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): `x` is not in the limits. Pass a value that is in the limits.
+  - `NoValueError` (also `ArithmeticError`): `x` is above about 713 and the result has no finite value. Use a smaller `x`.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.cosh_integral(1.0))
+  ```
+
+  ```text
+  0.8378669409802082
+  ```
+
+- **Method:** A series for small `abs(x)` and fitted auxiliary functions for large `abs(x)`.
+
+### `trig_integral_f`
+
+- **In plain words:** Gives the auxiliary function f(x) (DLMF 6.2.17) of the sine and cosine integrals.
+
+- **Call:** `def trig_integral_f(x: float) -> float`. The f32 form is `trig_integral_f_f32` with the same argument.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | The point. | Finite and more than 0. |
+
+- **Result:** `float`, no unit. The value of f(x) at `x`.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): `x` is not in the limits. Pass a value that is in the limits.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.trig_integral_f(1.0))
+  ```
+
+  ```text
+  0.6214496242358134
+  ```
+
+- **Method:** A series for small `abs(x)` and fitted auxiliary functions for large `abs(x)`.
+
+### `trig_integral_g`
+
+- **In plain words:** Gives the auxiliary function g(x) (DLMF 6.2.18) of the sine and cosine integrals.
+
+- **Call:** `def trig_integral_g(x: float) -> float`. The f32 form is `trig_integral_g_f32` with the same argument.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | The point. | Finite and more than 0. |
+
+- **Result:** `float`, no unit. The value of g(x) at `x`.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): `x` is not in the limits. Pass a value that is in the limits.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.trig_integral_g(1.0))
+  ```
+
+  ```text
+  0.34337796155642697
+  ```
+
+- **Method:** A series for small `abs(x)` and fitted auxiliary functions for large `abs(x)`.
+
+### `fresnel`
+
+- **In plain words:** Gives both Fresnel integrals, S(x) and C(x), as a pair in one call. Both are odd.
+
+- **Call:** `def fresnel(x: float) -> tuple[float, float]`. The f32 form is `fresnel_f32` with the same argument.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | The point. | Finite. |
+
+- **Result:** `tuple[float, float]`, no unit. The pair (S, C); the first value is S.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): `x` is not in the limits. Pass a value that is in the limits.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.fresnel(1.0))
+  ```
+
+  ```text
+  (0.43825914739035476, 0.7798934003768228)
+  ```
+
+- **Method:** A series for small `abs(x)` and fitted auxiliary functions for large `abs(x)`.
+
+### `sin_cos_integral`
+
+- **In plain words:** Gives the sine integral Si(x) and the cosine integral Ci(x) as a pair in one call.
+
+- **Call:** `def sin_cos_integral(x: float) -> tuple[float, float]`. The f32 form is `sin_cos_integral_f32` with the same argument.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | The point. | Finite and more than 0. |
+
+- **Result:** `tuple[float, float]`, no unit. The pair (Si, Ci); the first value is Si.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): `x` is not in the limits. Pass a value that is in the limits.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.sin_cos_integral(1.0))
+  ```
+
+  ```text
+  (0.946083070367183, 0.3374039229009682)
+  ```
+
+- **Method:** A series for small `abs(x)` and fitted auxiliary functions for large `abs(x)`.
+
+### `expint_ein`
+
+- **In plain words:** Gives the entire exponential integral Ein(x), the integral of (1 - exp(-t)) / t from 0 to x.
+
+- **Call:** `def expint_ein(x: float) -> float`. The f32 form is `expint_ein_f32` with the same argument.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | The point. | Finite. |
+
+- **Result:** `float`, no unit. The value of Ein(x) at `x`.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): `x` is not in the limits. Pass a value that is in the limits.
+  - `NoValueError` (also `ArithmeticError`): `x` is below about -710 and the result has no finite value. Use a larger `x`.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.expint_ein(1.0))
+  ```
+
+  ```text
+  0.7965995992970534
+  ```
+
+- **Method:** A series for small `abs(x)` and fitted auxiliary functions for large `abs(x)`.
+
+### `expint_ei`
+
+- **In plain words:** Gives the exponential integral Ei(x), the principal value of the integral of exp(t) / t from minus infinity to x. Ei(0) is minus infinity.
+
+- **Call:** `def expint_ei(x: float) -> float`. The f32 form is `expint_ei_f32` with the same argument.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | The point. | Finite. |
+
+- **Result:** `float`, no unit. The value of Ei(x) at `x`.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): `x` is not in the limits. Pass a value that is in the limits.
+  - `NoValueError` (also `ArithmeticError`): `x` is above about 713 and the result has no finite value. Use a smaller `x`.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.expint_ei(1.0))
+  ```
+
+  ```text
+  1.895117816355937
+  ```
+
+- **Method:** A series for small `abs(x)` and fitted auxiliary functions for large `abs(x)`.
+
+### `expint_ei_scaled`
+
+- **In plain words:** Gives exp(-x) times Ei(x). It does not overflow for large x.
+
+- **Call:** `def expint_ei_scaled(x: float) -> float`. The f32 form is `expint_ei_scaled_f32` with the same argument.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | The point. | Finite. |
+
+- **Result:** `float`, no unit. The value of exp(-x) Ei(x) at `x`.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): `x` is not in the limits. Pass a value that is in the limits.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.expint_ei_scaled(1.0))
+  ```
+
+  ```text
+  0.6971748832350662
+  ```
+
+- **Method:** A series for small `abs(x)` and fitted auxiliary functions for large `abs(x)`.
+
+### `log_integral`
+
+- **In plain words:** Gives the logarithmic integral li(x), the integral of 1 / ln(t) from 0 to x. li(1) is minus infinity.
+
+- **Call:** `def log_integral(x: float) -> float`. The f32 form is `log_integral_f32` with the same argument.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | The point. | Finite and at least 0. |
+
+- **Result:** `float`, no unit. The value of li(x) at `x`.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): `x` is not in the limits. Pass a value that is in the limits.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.log_integral(2.0))
+  ```
+
+  ```text
+  1.0451637801174927
+  ```
+
+- **Method:** A series for small `abs(x)` and fitted auxiliary functions for large `abs(x)`.
+
+### `log_integral_offset`
+
+- **In plain words:** Gives the offset logarithmic integral Li(x) = li(x) - li(2).
+
+- **Call:** `def log_integral_offset(x: float) -> float`. The f32 form is `log_integral_offset_f32` with the same argument.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | The point. | Finite and at least 2. |
+
+- **Result:** `float`, no unit. The value of Li(x) at `x`.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): `x` is not in the limits. Pass a value that is in the limits.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.log_integral_offset(3.0))
+  ```
+
+  ```text
+  1.1184248145496993
+  ```
+
+- **Method:** A series for small `abs(x)` and fitted auxiliary functions for large `abs(x)`.
 
 ## Errors
 
