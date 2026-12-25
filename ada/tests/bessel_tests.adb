@@ -22,8 +22,30 @@ procedure Bessel_Tests with SPARK_Mode => Off is
    procedure Run (Path : String; Unit : Long_Float) is
       Data : constant Read_Result := Read (Path);
 
-      function Call (Name : String; X : Real) return B.R.Result is
+      function Fill (Name : String; N : Natural; X : Real) return B.R.Result is
+         V  : B.Real_Array (0 .. N);
+         St : B.R.Result;
       begin
+         if Name = "bessel_j_fill" then B.Bessel_J_Fill (X, V, St);
+         elsif Name = "bessel_y_fill" then B.Bessel_Y_Fill (X, V, St);
+         elsif Name = "bessel_i_fill" then B.Bessel_I_Fill (X, V, St);
+         elsif Name = "bessel_ie_fill" then B.Bessel_Ie_Fill (X, V, St);
+         elsif Name = "bessel_k_fill" then B.Bessel_K_Fill (X, V, St);
+         else B.Bessel_Ke_Fill (X, V, St);
+         end if;
+         return (if St.Ok then B.R.Success (V (N)) else St);
+      end Fill;
+
+      function Call (Name : String; N : Natural; X : Real) return B.R.Result is
+      begin
+         if Name = "spherical_bessel_j" then return B.Spherical_Bessel_J (N, X);
+         elsif Name = "spherical_bessel_y" then
+            return B.Spherical_Bessel_Y (N, X);
+         elsif Name'Length > 5
+           and then Name (Name'Last - 4 .. Name'Last) = "_fill"
+         then
+            return Fill (Name, N, X);
+         end if;
          if Name = "bessel_j0" then return B.Bessel_J0 (X);
          elsif Name = "bessel_j1" then return B.Bessel_J1 (X);
          elsif Name = "bessel_y0" then return B.Bessel_Y0 (X);
@@ -41,6 +63,7 @@ procedure Bessel_Tests with SPARK_Mode => Off is
       end Call;
 
       CF : Natural;
+      CN : Natural;
       CX : Natural;
       CE : Natural;
       CO : Natural;
@@ -51,6 +74,7 @@ procedure Bessel_Tests with SPARK_Mode => Off is
    begin
       AUnit.Assertions.Assert (Data.Ok, Path & " is readable");
       CF := Col (Data.Data, "function");
+      CN := Col (Data.Data, "n");
       CX := Col (Data.Data, "x");
       CE := Col (Data.Data, "error");
       CO := Col (Data.Data, "o");
@@ -62,12 +86,17 @@ procedure Bessel_Tests with SPARK_Mode => Off is
             Known : constant Boolean :=
               Name in "bessel_j0" | "bessel_j1" | "bessel_y0" | "bessel_y1"
                 | "bessel_i0" | "bessel_i1" | "bessel_i0e" | "bessel_i1e"
-                | "bessel_k0" | "bessel_k1" | "bessel_k0e" | "bessel_k1e";
+                | "bessel_k0" | "bessel_k1" | "bessel_k0e" | "bessel_k1e"
+                | "spherical_bessel_j" | "spherical_bessel_y"
+                | "bessel_j_fill" | "bessel_y_fill" | "bessel_i_fill"
+                | "bessel_ie_fill" | "bessel_k_fill" | "bessel_ke_fill";
          begin
             if Known then
                declare
                   Res : constant B.R.Result :=
-                    Call (Name, Real (Num (To_String (Row (CX)))));
+                    Call
+                      (Name, Natural (Num (To_String (Row (CN)))),
+                       Real (Num (To_String (Row (CX)))));
                   Err : constant String := To_String (Row (CE));
                   Os  : constant String := To_String (Row (CO));
                begin
@@ -106,4 +135,17 @@ begin
    AUnit.Assertions.Assert (not B64.Bessel_Y0 (0.0).Ok, "y0 pole");
    AUnit.Assertions.Assert (not B64.Bessel_K1 (-1.0).Ok, "k1 negative");
    AUnit.Assertions.Assert (not B32.Bessel_I0 (800.0).Ok, "i0 f32 overflow");
+   AUnit.Assertions.Assert
+     (not B64.Spherical_Bessel_J (100_001, 1.0).Ok, "sph j order");
+   AUnit.Assertions.Assert
+     (not B64.Spherical_Bessel_Y (1, 0.0).Ok, "sph y pole");
+   declare
+      V  : B64.Real_Array (0 .. 3);
+      St : B64.R.Result;
+   begin
+      B64.Bessel_K_Fill (-1.0, V, St);
+      AUnit.Assertions.Assert (not St.Ok, "k fill negative");
+      B64.Bessel_J_Fill (Num ("inf"), V, St);
+      AUnit.Assertions.Assert (not St.Ok, "j fill inf");
+   end;
 end Bessel_Tests;

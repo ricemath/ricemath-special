@@ -416,7 +416,7 @@ is
       Lower : Long_Float;
       F     : Long_Float;
    begin
-      Refs := (others => (0.0, 0));
+      Refs := [others => (0.0, 0)];
       loop
          Sink (K, Cur, R);
          if K = Kref + 1 then
@@ -506,6 +506,7 @@ is
       Refs  : Pair2;
       S, C, J0, J1 : Long_Float;
 
+      procedure Sink (K : Long_Long_Integer; V : Long_Float; R : Integer);
       procedure Sink (K : Long_Long_Integer; V : Long_Float; R : Integer) is
       begin
          if K = Long_Long_Integer (N) then
@@ -656,6 +657,7 @@ is
       Refs : Pair2;
       Nm   : Norm_T;
 
+      procedure Sink (K : Long_Long_Integer; V : Long_Float; R : Integer);
       procedure Sink (K : Long_Long_Integer; V : Long_Float; R : Integer) is
       begin
          if K >= From and then K <= Last
@@ -682,6 +684,7 @@ is
       end loop;
    end Negate_Odd;
 
+   function Exp_Up (V, X : Long_Float) return Long_Float;
    function Exp_Up (V, X : Long_Float) return Long_Float is
       H : constant Long_Float := Exp (0.5 * X);
    begin
@@ -716,7 +719,8 @@ is
          elsif K = 1 then
             V := Cur;
          else
-            Nxt := ((2.0 * Long_Float (K - 1) + Shift) / X) * Cur + Sign * Prev;
+            Nxt :=
+              ((2.0 * Long_Float (K - 1) + Shift) / X) * Cur + Sign * Prev;
             Prev := Cur;
             Cur := Nxt;
             V := Nxt;
@@ -734,7 +738,7 @@ is
       J0, J1, Y, Prev, Cur, Nxt, V : Long_Float;
       Kf, Len : Long_Long_Integer;
    begin
-      Values := (others => 0.0);
+      Values := [others => 0.0];
       if not Check_Fill (X, Values'Length, Status) then
          return;
       end if;
@@ -779,9 +783,9 @@ is
      (X : Real; Values : out Real_Array; Status : out R.Result)
    is
       Xf : Long_Float;
-      Y0, Y1, J, Y : Long_Float;
+      Y0, Y1, J : Long_Float;
    begin
-      Values := (others => 0.0);
+      Values := [others => 0.0];
       if not Check_Fill (X, Values'Length, Status) then
          return;
       elsif not Open_Positive (X, Status) then
@@ -793,7 +797,6 @@ is
       else
          Jy_Hankel (0, Xf, J, Y0);
          Jy_Hankel (1, Xf, J, Y1);
-         Y := 0.0;
       end if;
       Recur_Fill (Xf, Values, Y0, Y1, 0.0, -1.0, 1.0, Status);
    exception
@@ -804,12 +807,17 @@ is
      (X      : Real;
       Values : out Real_Array;
       Scaled : Boolean;
+      Status : out R.Result);
+   procedure I_Fill
+     (X      : Real;
+      Values : out Real_Array;
+      Scaled : Boolean;
       Status : out R.Result)
    is
       Xf : constant Long_Float := Long_Float (X);
       Ax : constant Long_Float := abs Xf;
    begin
-      Values := (others => 0.0);
+      Values := [others => 0.0];
       if not Check_Fill (X, Values'Length, Status) then
          return;
       end if;
@@ -837,6 +845,11 @@ is
      (X      : Real;
       Values : out Real_Array;
       Scaled : Boolean;
+      Status : out R.Result);
+   procedure K_Fill
+     (X      : Real;
+      Values : out Real_Array;
+      Scaled : Boolean;
       Status : out R.Result)
    is
       Xf   : Long_Float;
@@ -844,7 +857,7 @@ is
       K0   : Long_Float;
       K1   : Long_Float := 0.0;
    begin
-      Values := (others => 0.0);
+      Values := [others => 0.0];
       if not Check_Fill (X, Values'Length, Status) then
          return;
       elsif not Open_Positive (X, Status) then
