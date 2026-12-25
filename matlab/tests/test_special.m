@@ -49,7 +49,9 @@ function [count, failures] = replay_polylog(path)
         cells = strsplit(line, '\t');
         [y, err] = ricemath.special.polylog(str2double(cells{2}), str2double(cells{3}));
         count = count + 1;
-        if strcmp(cells{4}, '-')
+        if strcmp(cells{4}, 'NS-OK') && ~isempty(err)
+            ok = strcmp(err.kind_name, 'no_value');
+        elseif any(strcmp(cells{4}, {'-', 'NS-OK'}))
             want = str2double(cells{5});
             ok = isempty(err) && abs(y - want) <= str2double(cells{6}) * max(abs(want), realmin);
         else
