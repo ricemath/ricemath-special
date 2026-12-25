@@ -10,7 +10,9 @@ HEADER = Path("capi/include/ricemath_special.h")
 TYPES = {"i32": "int32_t", "u32": "uint32_t", "u64": "uint64_t", "f64": "double"}
 FIXED = {
     "rm_special_error_kind(code: i32) -> i32": "int32_t rm_special_error_kind(int32_t code);",
-    "rm_special_error_kind_name(code: i32) -> *const c_char": "const char *rm_special_error_kind_name(int32_t code);",
+    "rm_special_error_kind_name(code: i32) -> *const c_char": (
+        "const char *rm_special_error_kind_name(int32_t code);"
+    ),
     "rm_special_version() -> *const c_char": "const char *rm_special_version(void);",
     "$lse(x: *const $t, len: u64, out: *mut $t, detail: *mut RmSpecialErrorDetail) -> i32": (
         "/* stable helpers: x points to len values; a null x needs len 0 */\n"
@@ -204,6 +206,15 @@ def field(line: str, number: int) -> str:
     return ""
 
 
+MORE_SIGNATURES = (
+    "$name(x: $ty, out_a: *mut $ty, out_b: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32",
+    "$name(nu: $ty, x: $ty, out_a: *mut $ty, out_b: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32",
+    "$name(n: u32, k: u32, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32",
+    "$name(n: u32, out: *mut $ty, len: u64, detail: *mut RmSpecialErrorDetail) -> i32",
+    "$name(n: u32, x: $ty, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32",
+)
+
+
 def export(line: str, number: int) -> str:
     """Validate direct exports and both macro expansion signatures."""
     match = re.fullmatch(r'pub (?:unsafe )?extern "C" fn (.+) \{', line)
@@ -225,23 +236,7 @@ def export(line: str, number: int) -> str:
         "$name(x: $ty, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32",
         "$name(re: $ty, im: $ty, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32",
     )
-    if signature in extra:
-        return ""
-    if signature == (
-        "$name(x: $ty, out_a: *mut $ty, out_b: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32"
-    ):
-        return ""
-    if signature in (
-        (
-            "$name(nu: $ty, x: $ty, out_a: *mut $ty, out_b: *mut $ty, "
-            "detail: *mut RmSpecialErrorDetail) -> i32"
-        ),
-        "$name(n: u32, k: u32, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32",
-        "$name(n: u32, out: *mut $ty, len: u64, detail: *mut RmSpecialErrorDetail) -> i32",
-    ):
-        return ""
-    ordered = "$name(n: u32, x: $ty, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32"
-    if signature == ordered:
+    if signature in (*extra, *MORE_SIGNATURES):
         return ""
     fail(number, line + " (expected final argument detail)")
     return ""
