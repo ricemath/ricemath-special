@@ -1842,6 +1842,8 @@ The Gauss hypergeometric function `F(a, b; c; x) = sum (a)_s (b)_s x^s / ((c)_s 
 
 **More detail:** The relative error is at most 4 ulp (8.9e-16). A zero is a constant, so there is no uncertainty form. For example `bessel_j_zero::<f64>(0, 1)` is 2.404825557695773 and `bessel_j_zero::<f64>(0, 5)` is 14.930917708487786.
 
+**Uncertain form:** none. `bessel_j_zero` takes plain numbers only. Reason: a zero is a constant.
+
 **How it fits:** Companion of [bessel_jn](#bessel_jn) and [bessel_yn](#bessel_yn); the zeros give the modes of a round drum and the cut-off of a round waveguide.
 
 ### bessel_y_zero
@@ -1859,6 +1861,8 @@ The Gauss hypergeometric function `F(a, b; c; x) = sum (a)_s (b)_s x^s / ((c)_s 
 **Method:** The first zero comes from a table; the next zeros are bracketed by the sign change of the function and refined by Newton steps kept inside the bracket. See `docs/expansion/bessel-zeros-rs.md`.
 
 **More detail:** The relative error is at most 4 ulp (8.9e-16). A zero is a constant, so there is no uncertainty form. For example `bessel_y_zero::<f64>(0, 1)` is 0.8935769662791675.
+
+**Uncertain form:** none. `bessel_y_zero` takes plain numbers only. Reason: a zero is a constant.
 
 **How it fits:** Companion of [bessel_jn](#bessel_jn) and [bessel_yn](#bessel_yn); the zeros give the modes of a round drum and the cut-off of a round waveguide.
 
@@ -1878,6 +1882,8 @@ The Gauss hypergeometric function `F(a, b; c; x) = sum (a)_s (b)_s x^s / ((c)_s 
 
 **More detail:** The relative error is at most 4 ulp (8.9e-16). A zero is a constant, so there is no uncertainty form. For `n = 0` the zero at `x = 0` is not counted, so the first zero is 3.8317059702075123; other libraries differ. For example `bessel_j_prime_zero::<f64>(1, 1)` is 1.8411837813406593.
 
+**Uncertain form:** none. `bessel_j_prime_zero` takes plain numbers only. Reason: a zero is a constant.
+
 **How it fits:** Companion of [bessel_jn](#bessel_jn) and [bessel_yn](#bessel_yn); the zeros give the modes of a round drum and the cut-off of a round waveguide.
 
 ### bessel_j_zeros
@@ -1895,6 +1901,8 @@ The Gauss hypergeometric function `F(a, b; c; x) = sum (a)_s (b)_s x^s / ((c)_s 
 **Method:** The first zero comes from a table; the next zeros are bracketed by the sign change of the function and refined by Newton steps kept inside the bracket. See `docs/expansion/bessel-zeros-rs.md`.
 
 **More detail:** The relative error is at most 4 ulp (8.9e-16). A zero is a constant, so there is no uncertainty form. For example with a slice of 3 places and `n = 0` the third zero is 8.653727912911012.
+
+**Uncertain form:** none. `bessel_j_zeros` takes plain numbers only. Reason: fills a slice of zeros; no single output.
 
 **How it fits:** Companion of [bessel_jn](#bessel_jn) and [bessel_yn](#bessel_yn); the zeros give the modes of a round drum and the cut-off of a round waveguide.
 
