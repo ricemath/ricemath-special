@@ -76,6 +76,22 @@ _FUNCTIONS = (
     ("expint_ei_scaled", "x"),
     ("log_integral", "x"),
     ("log_integral_offset", "x"),
+    ("chi2_cdf", "x", "k"),
+    ("chi2_sf", "x", "k"),
+    ("chi_square_quantile", "p", "k"),
+    ("chi_square_quantile_upper", "q", "k"),
+    ("poisson_cdf", "k", "mean"),
+    ("poisson_sf", "k", "mean"),
+    ("student_t_sf", "t", "df"),
+    ("student_t_ppf", "p", "df"),
+    ("student_t_two_sided_quantile", "confidence", "df"),
+    ("gamma_dist_cdf", "x", "shape", "scale"),
+    ("gamma_dist_sf", "x", "shape", "scale"),
+    ("gamma_dist_quantile", "p", "shape", "scale"),
+    ("f_quantile", "p", "d1", "d2"),
+    ("f_quantile_upper", "q", "d1", "d2"),
+    ("binomial_sf", "k", "n", "p"),
+    ("neg_binomial_cdf", "k", "r", "p"),
 )
 # Functions with one real argument and two C outputs; the Python result is a pair.
 _PAIRS = ("fresnel", "sin_cos_integral")
