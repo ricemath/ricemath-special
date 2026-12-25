@@ -687,10 +687,10 @@ fn slope_nu<T: Float>(
     x: T,
 ) -> Result<T, UncertainError> {
     let one = T::ONE;
-    let fail = |_| UncertainError::Plain(Error::NoValue);
+    let fail = |_| UncertainError::Plain(NOT_SUPPORTED);
     // Outside the region of the plain functions (nu - 1 below -200, x = 0) there is no slope.
     if x <= T::ZERO || nu.to_f64() - 1.0 < -MAX_NU {
-        return Err(UncertainError::Plain(Error::NoValue));
+        return Err(UncertainError::Plain(NOT_SUPPORTED));
     }
     let a = f(nu, x).map_err(fail)?;
     let b = f(nu - one, x).map_err(fail)?;
@@ -733,7 +733,7 @@ fn run_u<T: Float>(
 /// written). The slope is `dJ/dx = J_{nu-1}(x) - (nu/x) J_nu(x)` (derived, not read; confirmed by the generator with mpmath).
 /// Region: `-199 <= nu <= 200` and `0 < x <= 1e5`; also the plain function must answer at order
 /// `nu - 1`. Units: `nu`, `x` and the result are dimensionless; `std_dev` has the unit of `x`.
-/// Tolerance: the value is bit for bit that of the plain call; the slope is within 1e-13
+/// Tolerance: the value is bit for bit that of the plain call; the slope is within 5e-13
 /// relative of the mpmath derivative (worst case in `docs/expansion/bessel-real-order-rs.md`).
 ///
 /// # Errors
@@ -764,7 +764,7 @@ pub fn bessel_j_nu_u<T: Float>(nu: T, x: Measured<T>) -> Result<Uncertain<T>, Un
 /// written). The slope is `dY/dx = Y_{nu-1}(x) - (nu/x) Y_nu(x)` (derived, not read; confirmed by the generator with mpmath).
 /// Region: `-199 <= nu <= 200` and `0 < x <= 1e5`; also the plain function must answer at order
 /// `nu - 1`. Units: `nu`, `x` and the result are dimensionless; `std_dev` has the unit of `x`.
-/// Tolerance: the value is bit for bit that of the plain call; the slope is within 1e-13
+/// Tolerance: the value is bit for bit that of the plain call; the slope is within 5e-13
 /// relative of the mpmath derivative (worst case in `docs/expansion/bessel-real-order-rs.md`).
 ///
 /// # Errors
@@ -795,7 +795,7 @@ pub fn bessel_y_nu_u<T: Float>(nu: T, x: Measured<T>) -> Result<Uncertain<T>, Un
 /// written). The slope is `dI/dx = I_{nu-1}(x) - (nu/x) I_nu(x)` (derived, not read; confirmed by the generator with mpmath).
 /// Region: `-199 <= nu <= 200` and `0 < x <= 1e5`; also the plain function must answer at order
 /// `nu - 1`. Units: `nu`, `x` and the result are dimensionless; `std_dev` has the unit of `x`.
-/// Tolerance: the value is bit for bit that of the plain call; the slope is within 1e-13
+/// Tolerance: the value is bit for bit that of the plain call; the slope is within 5e-13
 /// relative of the mpmath derivative (worst case in `docs/expansion/bessel-real-order-rs.md`).
 ///
 /// # Errors
@@ -826,7 +826,7 @@ pub fn bessel_i_nu_u<T: Float>(nu: T, x: Measured<T>) -> Result<Uncertain<T>, Un
 /// written). The slope is `dK/dx = -K_{nu-1}(x) - (nu/x) K_nu(x)` (derived, not read; confirmed by the generator with mpmath).
 /// Region: `-199 <= nu <= 200` and `0 < x <= 1e5`; also the plain function must answer at order
 /// `nu - 1`. Units: `nu`, `x` and the result are dimensionless; `std_dev` has the unit of `x`.
-/// Tolerance: the value is bit for bit that of the plain call; the slope is within 1e-13
+/// Tolerance: the value is bit for bit that of the plain call; the slope is within 5e-13
 /// relative of the mpmath derivative (worst case in `docs/expansion/bessel-real-order-rs.md`).
 ///
 /// # Errors
@@ -857,7 +857,7 @@ pub fn bessel_k_nu_u<T: Float>(nu: T, x: Measured<T>) -> Result<Uncertain<T>, Un
 /// written). The slope is `d/dx = S_{nu-1}(x) - (nu/x + 1) S_nu(x), S = e^-x I` (derived, not read; confirmed by the generator with mpmath).
 /// Region: `-199 <= nu <= 200` and `0 < x <= 1e5`; also the plain function must answer at order
 /// `nu - 1`. Units: `nu`, `x` and the result are dimensionless; `std_dev` has the unit of `x`.
-/// Tolerance: the value is bit for bit that of the plain call; the slope is within 1e-13
+/// Tolerance: the value is bit for bit that of the plain call; the slope is within 5e-13
 /// relative of the mpmath derivative (worst case in `docs/expansion/bessel-real-order-rs.md`).
 ///
 /// # Errors
@@ -888,7 +888,7 @@ pub fn bessel_i_nu_scaled_u<T: Float>(nu: T, x: Measured<T>) -> Result<Uncertain
 /// written). The slope is `d/dx = (1 - nu/x) S_nu(x) - S_{nu-1}(x), S = e^x K` (derived, not read; confirmed by the generator with mpmath).
 /// Region: `-199 <= nu <= 200` and `0 < x <= 1e5`; also the plain function must answer at order
 /// `nu - 1`. Units: `nu`, `x` and the result are dimensionless; `std_dev` has the unit of `x`.
-/// Tolerance: the value is bit for bit that of the plain call; the slope is within 1e-13
+/// Tolerance: the value is bit for bit that of the plain call; the slope is within 5e-13
 /// relative of the mpmath derivative (worst case in `docs/expansion/bessel-real-order-rs.md`).
 ///
 /// # Errors
