@@ -23,6 +23,7 @@ internal static class Program
             Coverage();
             Fixtures(false);
             Fixtures(true);
+            TrigEi();
             Errors();
             RealOrderAndZeros();
             StableData(false);
@@ -117,7 +118,9 @@ internal static class Program
             // Two uint inputs cannot tell the float form from the double form, so the float form ends in F32.
             string callName = single && types.All(t => t == typeof(uint)) ? baseName + "_f32" : baseName;
             MethodInfo method = Method(callName, types.ToArray());
-            Type expected = baseName == "error_kind" ? typeof(SpecialErrorKind)
+            bool pair = match.Groups[2].Value.Contains("out_a", StringComparison.Ordinal);
+            Type expected = pair ? (single ? typeof((float, float)) : typeof((double, double)))
+                : baseName == "error_kind" ? typeof(SpecialErrorKind)
                 : baseName is "error_kind_name" or "version" ? typeof(string)
                 : single ? typeof(float) : typeof(double);
             Require(method.ReturnType == expected, "return type of " + name);
@@ -271,6 +274,81 @@ internal static class Program
         {
             Require(error.Kind == SpecialErrorKind.InvalidInput, "invalid zero order");
         }
+    }
+
+    private static void TrigEi()
+    {
+        int count = 0;
+        foreach (string line in File.ReadLines("tests/data/fresnel_trig/fresnel_trig.tsv"))
+        {
+            if (line.StartsWith('#') || line.Length == 0)
+            {
+                continue;
+            }
+
+            string[] row = line.Split('\t');
+            object got = typeof(SpecialFunctions).GetMethod(Pascal(row[0]), [typeof(double)])!
+                .Invoke(null, [Number(row[1])])!;
+            double[] actual = got is ValueTuple<double, double> pair ? [pair.Item1, pair.Item2] : [(double)got];
+            string[] wants = row[2].Split(',');
+            Require(actual.Length == wants.Length, "pair length " + line);
+            for (int i = 0; i < wants.Length; i++)
+            {
+                double want = double.Parse(wants[i], CultureInfo.InvariantCulture);
+                double floor = Math.Abs(want) < 2.3e-308 ? 1e-300 : 0.0;
+                double slack = row[3] == "z" ? 2e-16 : 0.0;
+                Require(Math.Abs(actual[i] - want) <= (1e-15 * Math.Abs(want)) + slack + floor, "fresnel_trig " + line);
+            }
+
+            count++;
+        }
+
+        Require(count >= 3000, "incomplete fresnel_trig replay");
+        int eiCount = 0;
+        foreach (string line in File.ReadLines("tests/data/ei/ei.tsv"))
+        {
+            if (line.StartsWith('#') || line.StartsWith("function", StringComparison.Ordinal) || line.Length == 0)
+            {
+                continue;
+            }
+
+            string[] row = line.Split('\t');
+            MethodInfo method = typeof(SpecialFunctions).GetMethod(Pascal(row[0]), [typeof(double)])!;
+            try
+            {
+                double actual = (double)method.Invoke(null, [Number(row[1])])!;
+                if (row[2] == "-")
+                {
+                    Require(Math.Abs(actual - Number(row[3])) / Number(row[5]) <= Number(row[6]) * Math.ScaleB(1.0, -52), "ei " + line);
+                }
+                else
+                {
+                    Require(row[2] == "-inf" && double.IsNegativeInfinity(actual), "ei expected an error " + line);
+                }
+            }
+            catch (TargetInvocationException error) when (error.InnerException is SpecialException inner)
+            {
+                Require(inner.Kind == (row[2] == "NoValue" ? SpecialErrorKind.NoValue : SpecialErrorKind.InvalidInput), "ei kind " + line);
+            }
+
+            eiCount++;
+        }
+
+        Require(eiCount >= 1000, "incomplete ei replay");
+        (double s, double c) = SpecialFunctions.Fresnel(1.0);
+        Require(Math.Abs(s - 0.4382591473903548) < 1e-15 && Math.Abs(c - 0.7798934003768228) < 1e-15, "fresnel pair");
+        bool threw = false;
+        try
+        {
+            SpecialFunctions.FresnelC(double.NaN);
+        }
+        catch (SpecialException error)
+        {
+            threw = error.Kind == SpecialErrorKind.InvalidInput;
+        }
+
+        Require(threw, "fresnel NaN");
+        Console.WriteLine($"fresnel, trig and Ei: {count} + {eiCount} rows");
     }
 
     private static void StableData(bool single)

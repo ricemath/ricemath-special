@@ -1233,6 +1233,157 @@ Plain calls do not change: a call with `double` or `float` arguments compiles wi
 **In plain words:** Gives the first zeros of J of whole order `n`.
 
 `double[] besselJZeros(long n, double[] out)` and a `float` overload. The length of `out` is the number of zeros, at most 1000. A case that is not supported throws `SpecialException`.
+### fresnelC
+
+`double fresnelC(double x)` and a `float` overload with float arguments.
+
+Gives the Fresnel cosine integral C(x), the integral of cos(pi t^2 / 2) from 0 to x.
+
+Calls the C function `rm_special_fresnel_c`. An input that the library cannot use throws `SpecialException`.
+
+### fresnelS
+
+`double fresnelS(double x)` and a `float` overload with float arguments.
+
+Gives the Fresnel sine integral S(x), the integral of sin(pi t^2 / 2) from 0 to x.
+
+Calls the C function `rm_special_fresnel_s`. An input that the library cannot use throws `SpecialException`.
+
+### fresnelF
+
+`double fresnelF(double x)` and a `float` overload with float arguments.
+
+Gives the Fresnel auxiliary function f(x) (DLMF 7.2.10) for the large-argument form of C and S.
+
+Calls the C function `rm_special_fresnel_f`. An input that the library cannot use throws `SpecialException`.
+
+### fresnelG
+
+`double fresnelG(double x)` and a `float` overload with float arguments.
+
+Gives the Fresnel auxiliary function g(x) (DLMF 7.2.11) for the large-argument form of C and S.
+
+Calls the C function `rm_special_fresnel_g`. An input that the library cannot use throws `SpecialException`.
+
+### sinIntegral
+
+`double sinIntegral(double x)` and a `float` overload with float arguments.
+
+Gives the sine integral Si(x), the integral of sin(t) / t from 0 to x.
+
+Calls the C function `rm_special_sin_integral`. An input that the library cannot use throws `SpecialException`.
+
+### sinIntegralSi
+
+`double sinIntegralSi(double x)` and a `float` overload with float arguments.
+
+Gives the shifted sine integral si(x) = Si(x) - pi/2.
+
+Calls the C function `rm_special_sin_integral_si`. An input that the library cannot use throws `SpecialException`.
+
+### cosIntegral
+
+`double cosIntegral(double x)` and a `float` overload with float arguments.
+
+Gives the cosine integral Ci(x), gamma + ln(x) plus the integral of (cos(t) - 1) / t from 0 to x.
+
+Calls the C function `rm_special_cos_integral`. An input that the library cannot use throws `SpecialException`.
+
+### cosIntegralCin
+
+`double cosIntegralCin(double x)` and a `float` overload with float arguments.
+
+Gives the entire cosine integral Cin(x), the integral of (1 - cos(t)) / t from 0 to x.
+
+Calls the C function `rm_special_cos_integral_cin`. An input that the library cannot use throws `SpecialException`.
+
+### sinhIntegral
+
+`double sinhIntegral(double x)` and a `float` overload with float arguments.
+
+Gives the hyperbolic sine integral Shi(x), the integral of sinh(t) / t from 0 to x.
+
+Calls the C function `rm_special_sinh_integral`. An input that the library cannot use throws `SpecialException`.
+
+### coshIntegral
+
+`double coshIntegral(double x)` and a `float` overload with float arguments.
+
+Gives the hyperbolic cosine integral Chi(x), gamma + ln(x) plus the integral of (cosh(t) - 1) / t from 0 to x.
+
+Calls the C function `rm_special_cosh_integral`. An input that the library cannot use throws `SpecialException`.
+
+### trigIntegralF
+
+`double trigIntegralF(double x)` and a `float` overload with float arguments.
+
+Gives the auxiliary function f(x) (DLMF 6.2.17) of the sine and cosine integrals.
+
+Calls the C function `rm_special_trig_integral_f`. An input that the library cannot use throws `SpecialException`.
+
+### trigIntegralG
+
+`double trigIntegralG(double x)` and a `float` overload with float arguments.
+
+Gives the auxiliary function g(x) (DLMF 6.2.18) of the sine and cosine integrals.
+
+Calls the C function `rm_special_trig_integral_g`. An input that the library cannot use throws `SpecialException`.
+
+### expintEin
+
+`double expintEin(double x)` and a `float` overload with float arguments.
+
+Gives the entire exponential integral Ein(x), the integral of (1 - exp(-t)) / t from 0 to x.
+
+Calls the C function `rm_special_expint_ein`. An input that the library cannot use throws `SpecialException`.
+
+### expintEi
+
+`double expintEi(double x)` and a `float` overload with float arguments.
+
+Gives the exponential integral Ei(x), the principal value of the integral of exp(t) / t from minus infinity to x.
+
+Calls the C function `rm_special_expint_ei`. An input that the library cannot use throws `SpecialException`.
+
+### expintEiScaled
+
+`double expintEiScaled(double x)` and a `float` overload with float arguments.
+
+Gives exp(-x) times Ei(x).
+
+Calls the C function `rm_special_expint_ei_scaled`. An input that the library cannot use throws `SpecialException`.
+
+### logIntegral
+
+`double logIntegral(double x)` and a `float` overload with float arguments.
+
+Gives the logarithmic integral li(x), the integral of 1 / ln(t) from 0 to x.
+
+Calls the C function `rm_special_log_integral`. An input that the library cannot use throws `SpecialException`.
+
+### logIntegralOffset
+
+`double logIntegralOffset(double x)` and a `float` overload with float arguments.
+
+Gives the offset logarithmic integral Li(x) = li(x) - li(2).
+
+Calls the C function `rm_special_log_integral_offset`. An input that the library cannot use throws `SpecialException`.
+
+### fresnel
+
+`double[] fresnel(double x)` and a `float` overload with float arguments.
+
+Gives both Fresnel integrals, S(x) and C(x), as a pair in one call. It returns a two-element array: (S, C).
+
+Calls the C function `rm_special_fresnel`. An input that the library cannot use throws `SpecialException`.
+
+### sinCosIntegral
+
+`double[] sinCosIntegral(double x)` and a `float` overload with float arguments.
+
+Gives the sine integral Si(x) and the cosine integral Ci(x) as a pair in one call. It returns a two-element array: (Si, Ci).
+
+Calls the C function `rm_special_sin_cos_integral`. An input that the library cannot use throws `SpecialException`.
 
 ## Release notes
 
