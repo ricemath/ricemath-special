@@ -198,6 +198,10 @@ finite; errors and representability limits are boundaries, not numeric jumps.
 | `airy::airy_ai_zeros` | Out of scope: fills a slice of zeros; no single output | out length <= 100000 | first zero; large index |
 | `airy::airy_aip_zeros` | Out of scope: fills a slice of zeros; no single output | out length <= 100000 | first zero; large index |
 | `airy::airy_bi_zeros` | Out of scope: fills a slice of zeros; no single output | out length <= 100000 | first zero; large index |
+| `bessel_zeros::bessel_j_zero` | Out of scope: a zero is a constant of whole-number inputs; no input uncertainty to propagate | n <= 100; 1 <= k <= 1000 | k=1; n=0 and k=1 (J' convention); n=100, k=1000 |
+| `bessel_zeros::bessel_y_zero` | Out of scope: a zero is a constant of whole-number inputs; no input uncertainty to propagate | n <= 100; 1 <= k <= 1000 | k=1; n=0 and k=1 (J' convention); n=100, k=1000 |
+| `bessel_zeros::bessel_j_prime_zero` | Out of scope: a zero is a constant of whole-number inputs; no input uncertainty to propagate | n <= 100; 1 <= k <= 1000 | k=1; n=0 and k=1 (J' convention); n=100, k=1000 |
+| `bessel_zeros::bessel_j_zeros` | Out of scope: fills a slice of zeros; no single output | n <= 100; out length <= 1000 | first zero; large index |
 | `airy::airy_bip_zeros` | Out of scope: fills a slice of zeros; no single output | out length <= 100000 | first zero; large index |
 | `lambert_w::lambert_w0` | In scope | finite x >= -1/e | x=-1/e branch point (infinite slope); x=-0.0679 method switch to the branch-point solver; x=3 method switch |
 | `lambert_w::lambert_wm1` | In scope | finite x in [-1/e, 0) | x=-1/e branch point (infinite slope); x=-0.268 method switch; x=0 pole |
@@ -240,6 +244,18 @@ finite; errors and representability limits are boundaries, not numeric jumps.
 | `Float::cos` | Out of scope: primitive trait helper | Sealed f32/f64 operation | Not a special-function API |
 | `Float::is_nan` | Out of scope: primitive trait helper | Sealed f32/f64 operation | Not a special-function API |
 | `Float::is_finite` | Out of scope: primitive trait helper | Sealed f32/f64 operation | Not a special-function API |
+| `polylog::polylog` | In scope | real s in [-10, 30], x <= 1 | x=+-0.5 series switch; x=1 gives zeta(s); x<-1 inversion |
+| `polylog::polylog_u` | In scope | real s in [-10, 30], x <= 1 | d/dx Li_s = Li_(s-1)/x; x=0 limit |
+| `polylog::polylog_propagate` | In scope | real s in [-10, 30], x <= 1 | first order in x only; x=0 limit |
+| `polylog::fermi_dirac` | In scope | s in (-1, 30], x in [-700, 1e5] | x=0; large negative x gives e^x; large positive x quadrature |
+| `polylog::fermi_dirac_u` | In scope | s in (-1, 30], x in [-700, 1e5] | dF_s/dx = F_(s-1) |
+| `polylog::fermi_dirac_propagate` | In scope | s in (-1, 30], x in [-700, 1e5] | dF_s/dx = F_(s-1) |
+| `polylog::fermi_dirac_minus_half` | Out of scope: fixed-order wrapper of `fermi_dirac`; use `fermi_dirac_u` with the order | x in [-700, 1e5] | same points as `fermi_dirac` |
+| `polylog::fermi_dirac_half` | Out of scope: fixed-order wrapper of `fermi_dirac`; use `fermi_dirac_u` with the order | x in [-700, 1e5] | same points as `fermi_dirac` |
+| `polylog::fermi_dirac_three_halves` | Out of scope: fixed-order wrapper of `fermi_dirac`; use `fermi_dirac_u` with the order | x in [-700, 1e5] | same points as `fermi_dirac` |
+| `polylog::bose_einstein` | In scope | x < 0, or x = 0 with s > 0 | x near 0 from below; large negative x |
+| `polylog::bose_einstein_u` | In scope | x < 0, or x = 0 with s > 0 | dG_s/dx = G_(s-1) |
+| `polylog::bose_einstein_propagate` | In scope | x < 0, or x = 0 with s > 0 | dG_s/dx = G_(s-1) |
 
 The `_propagate` forms take one-element arrays of values and standard deviations,
 with an optional one-input correlation matrix. No callback, batch, or SIMD API exists.
