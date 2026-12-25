@@ -116,7 +116,7 @@ is
    function Sample_At (Pb : Problem; V : Real) return Sample is
    begin
       case Pb.Kind is
-         when Erf_Kind =>
+         when Erf_Kind  =>
             declare
                F : constant R.Result := X.E.Erf (V);
             begin
@@ -145,7 +145,7 @@ is
                end;
             end;
 
-         when Log_Kind =>
+         when Log_Kind  =>
             declare
                F : constant R.Result := X.Ln_Normal_Cdf (V);
             begin
@@ -171,19 +171,15 @@ is
    end Sample_At;
 
    function Newton_Solve
-     (Pb       : Problem;
-      Lo0, Hi0 : Real;
-      Start    : Real;
-      Rising   : Boolean) return R.Result;
+     (Pb : Problem; Lo0, Hi0 : Real; Start : Real; Rising : Boolean)
+      return R.Result;
    --  Root of the sample on (Lo0, Hi0). A Newton step that leaves the
    --  bracket, or a derivative that is not finite and nonzero, is replaced
    --  by the midpoint.
 
    function Newton_Solve
-     (Pb       : Problem;
-      Lo0, Hi0 : Real;
-      Start    : Real;
-      Rising   : Boolean) return R.Result
+     (Pb : Problem; Lo0, Hi0 : Real; Start : Real; Rising : Boolean)
+      return R.Result
    is
       Limit : constant Real := 4.0 * Real'Epsilon;
       Lo    : Real := Lo0;
@@ -218,7 +214,8 @@ is
                      Trial : constant Real := V + (-S.Y / S.Yp);
                   begin
                      if Trial = V
-                       or else (Finite (Trial) and then Trial > Lo
+                       or else (Finite (Trial)
+                                and then Trial > Lo
                                 and then Trial < Hi)
                      then
                         Next := Trial;
@@ -256,7 +253,10 @@ is
       return
         Newton_Solve
           ((Kind => Erf_Kind, Q => P, Ln_Q => 0.0),
-           0.0, 1.0, P / Frac_2_Sqrt_Pi, True);
+           0.0,
+           1.0,
+           P / Frac_2_Sqrt_Pi,
+           True);
    end Solve_Erf;
 
    function Solve_Erfc (Q : Real) return R.Result;
@@ -268,7 +268,10 @@ is
       return
         Newton_Solve
           ((Kind => Erfc_Kind, Q => Q, Ln_Q => Ln_Q),
-           0.0, 2.0 * S + 1.0, S, False);
+           0.0,
+           2.0 * S + 1.0,
+           S,
+           False);
    end Solve_Erfc;
 
    function Negate (F : R.Result) return R.Result;
@@ -381,7 +384,10 @@ is
          return
            Newton_Solve
              ((Kind => Log_Kind, Q => Ln_P, Ln_Q => 0.0),
-              -2.0 * S - 1.0, 0.0, -Sqrt_2 * S, True);
+              -2.0 * S - 1.0,
+              0.0,
+              -Sqrt_2 * S,
+              True);
       end;
    end Ln_Normal_Quantile;
 
