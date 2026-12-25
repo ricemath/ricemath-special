@@ -112,3 +112,14 @@ func ExampleVoigtProfile() {
 	// V(0) = 0.2087092805 <nil>
 	// w(1+0.5i) = 0.3549003329 0.3428717191
 }
+
+func ExampleLog1pExp() {
+	fmt.Printf("%.6f\n", special.Log1pExp(0.0))
+	// Output: 0.693147
+}
+
+func ExampleLogit() {
+	_, err := special.Logit(2.0)
+	fmt.Println(err != nil)
+	// Output: true
+}
