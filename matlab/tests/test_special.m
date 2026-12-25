@@ -69,7 +69,8 @@ function [count, failures] = replay_stable(path, narrow)
             elseif ~isfinite(want) || isinf(got)
                 ok = isequal(got, want);
             else
-                ok = isempty(err) && abs(got - want) <= 2 * eps_ * abs(want) + tiny * eps_ + eps_ * scale;
+                bound = 2 * eps_ * abs(want) + tiny * eps_ + eps_ * scale;
+                ok = isempty(err) && abs(got - want) <= bound;
             end
         end
         if ~ok
