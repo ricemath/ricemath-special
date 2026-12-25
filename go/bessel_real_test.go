@@ -13,11 +13,11 @@ import (
 
 // besselTable reads a tab table of tests/data (in place): rows of name and numeric columns ("-" = none).
 func besselTable(t *testing.T, path string) [][]string {
-	f, err := os.Open(path)
+	f, err := os.Open(path) //nolint:gosec // Paths come only from fixed lists in the tests.
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 	var rows [][]string
 	sc := bufio.NewScanner(f)
 	for sc.Scan() {

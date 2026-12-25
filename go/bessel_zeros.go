@@ -23,9 +23,9 @@ func besselZeroNotSupported(name string) error {
 
 func besselZeroBase(kind zeroKind, n uint32, x float64) (float64, error) {
 	if kind == zeroY {
-		return BesselYN(int32(n), x)
+		return BesselYN(int32(n), x) //nolint:gosec // n is at most 100 here, checked by the caller.
 	}
-	return BesselJN(int32(n), x)
+	return BesselJN(int32(n), x) //nolint:gosec // n is at most 100 here, checked by the caller.
 }
 
 func besselZeroDerivative(kind zeroKind, n uint32, x, v float64) (float64, error) {
@@ -108,6 +108,8 @@ func besselZeroFirst(kind zeroKind, n uint32) float64 {
 		return firstJ[n]
 	case zeroY:
 		return firstY[n]
+	case zeroJP:
+		return firstJP[n]
 	}
 	return firstJP[n]
 }
