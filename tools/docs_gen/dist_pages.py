@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from dist_sections import FUNCS, ROOT, fields  # noqa: E402
+from dist_sections import FUNCS, ROOT, fields
 
 NAMES = [b for b, _ in FUNCS]
 
@@ -28,7 +28,9 @@ def fmt(lang: str, name: str) -> str:
 
 def spreadsheet(lang: str) -> str:
     text = (ROOT / "docs/c-api.md").read_text(encoding="utf-8")
-    block = re.search(r"### Spreadsheet names\n\n(.*?)\n## ", text, re.DOTALL).group(1)
+    found = re.search(r"### Spreadsheet names\n\n(.*?)\n## ", text, re.DOTALL)
+    assert found is not None
+    block = found.group(1)
     names = sorted(set(NAMES + ["student_t_cdf", "f_cdf", "f_sf", "beta_inc", "beta_inc_inv", "binomial_cdf"]), key=len, reverse=True)
     pattern = re.compile(r"(?<![\w.])(" + "|".join(names) + r")(?=\()")
     out = []
@@ -52,9 +54,12 @@ def fld(base: str, index: int) -> str:
 
 
 def example_call(base: str) -> str:
-    body = re.search(rf"^### {base}\n\n(.*?)(?=^#{{2,3}} |\Z)", (ROOT / "docs/pages/functions.md").read_text(encoding="utf-8"),
-                     re.MULTILINE | re.DOTALL).group(1)
-    return re.search(r"\*\*Example:\*\* `(%s\([^`]*\))`" % base, body).group(1)
+    page = (ROOT / "docs/pages/functions.md").read_text(encoding="utf-8")
+    sec = re.search(rf"^### {base}\n\n(.*?)(?=^#{{2,3}} |\Z)", page, re.MULTILINE | re.DOTALL)
+    assert sec is not None
+    ex = re.search(rf"\*\*Example:\*\* `({base}\([^`]*\))`", sec.group(1))
+    assert ex is not None
+    return ex.group(1)
 
 
 def matlab_section(base: str, args: str, mex: str) -> str:
