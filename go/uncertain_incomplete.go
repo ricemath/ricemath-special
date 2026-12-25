@@ -184,12 +184,15 @@ func (p dual2) exp() dual2 { e := math.Exp(p.v); return p.lift(e, e) }
 func (p dual2) add(o dual2) dual2 {
 	return dual2{p.v + o.v, [2]float64{p.d[0] + o.d[0], p.d[1] + o.d[1]}}
 }
+
 func (p dual2) sub(o dual2) dual2 {
 	return dual2{p.v - o.v, [2]float64{p.d[0] - o.d[0], p.d[1] - o.d[1]}}
 }
+
 func (p dual2) mul(o dual2) dual2 {
 	return dual2{p.v * o.v, [2]float64{p.d[0]*o.v + p.v*o.d[0], p.d[1]*o.v + p.v*o.d[1]}}
 }
+
 func (p dual2) div(o dual2) dual2 {
 	q := p.v / o.v
 	return dual2{q, [2]float64{(p.d[0] - q*o.d[0]) / o.v, (p.d[1] - q*o.d[1]) / o.v}}
