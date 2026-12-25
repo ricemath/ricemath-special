@@ -18,7 +18,9 @@ const customName = (member: string): string =>
 const registrations = readFileSync(new URL("../src/functions.ts", import.meta.url), "utf8");
 // The stable helpers replay tests/data/stable.dat in stable.test.ts, not the fixture plan.
 const stableNames = new Set(
-  "log1pexp log1mexp logaddexp logsubexp logsumexp logsumexp_weighted logit expit log_expit xlogy xlog1py entr rel_entr sinc sinc_pi cosm1 exprel powm1 sqrt1pm1 log1pmx hypot3".split(" "),
+  "log1pexp log1mexp logaddexp logsubexp logsumexp logsumexp_weighted logit expit log_expit xlogy xlog1py entr rel_entr sinc sinc_pi cosm1 exprel powm1 sqrt1pm1 log1pmx hypot3".split(
+    " ",
+  ),
 );
 const wrapperMembers = (): string[] =>
   Object.keys(special.f64).filter(
