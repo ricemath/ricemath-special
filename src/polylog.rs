@@ -174,7 +174,7 @@ fn tanh_sinh<T: Float, F: Fn(T) -> T>(a: T, b: T, f: F) -> Result<T, Error> {
             j = j + step;
         }
         let current = total * h;
-        if level >= 3 && (current - previous).abs() <= lit::<T>(64.0) * T::EPSILON * current.abs()
+        if level >= 3 && (current - previous).abs() <= lit::<T>(4096.0) * T::EPSILON * current.abs()
         {
             return Ok(current);
         }
