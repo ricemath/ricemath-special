@@ -175,6 +175,53 @@ test_that("Given a bad order or length, when called from R, then an R error is r
   expect_s3_class(tryCatch(rm_bessel_k0(-1), ricemath_error = function(e) e), "ricemath_error")
 })
 
+# The Fresnel, trigonometric integral and Ei functions: replay the reference files in place.
+trig_ei_names <- c(
+  "fresnel_c", "fresnel_s", "fresnel_f", "fresnel_g", "sin_integral", "sin_integral_si",
+  "cos_integral", "cos_integral_cin", "sinh_integral", "cosh_integral", "trig_integral_f",
+  "trig_integral_g", "expint_ein", "expint_ei", "expint_ei_scaled", "log_integral",
+  "log_integral_offset"
+)
+trig_ei_call <- function(name, x, suffix = "") {
+  getExportedValue("ricemathspecial", paste0("rm_", name, suffix))(x)
+}
+trig_ei_read <- function(file) {
+  rows <- read.delim(file.path(need("RICEMATH_SPECIAL_DATA"), file), comment.char = "#",
+    header = FALSE, stringsAsFactors = FALSE, colClasses = "character", quote = "")
+  rows[rows$V1 != "function" & rows$V1 %in% trig_ei_names, , drop = FALSE]
+}
+trig_ei_failures <- character(0)
+for (row in split(trig_ei_read("fresnel_trig/fresnel_trig.tsv"), seq_len(nrow(trig_ei_read("fresnel_trig/fresnel_trig.tsv"))))) {
+  want <- as.numeric(row$V3)
+  got <- trig_ei_call(row$V1, as.numeric(row$V2))
+  floor <- if (abs(want) < 2.3e-308) 1e-300 else 0
+  slack <- if (row$V4 == "z") 2e-16 else 0
+  if (abs(got - want) > 1e-15 * abs(want) + slack + floor) {
+    trig_ei_failures <- c(trig_ei_failures, paste(row$V1, row$V2))
+  }
+}
+for (row in split(trig_ei_read("ei/ei.tsv"), seq_len(nrow(trig_ei_read("ei/ei.tsv"))))) {
+  if (row$V3 != "-") next
+  got <- trig_ei_call(row$V1, as.numeric(row$V2))
+  if (abs(got - as.numeric(row$V4)) / as.numeric(row$V6) > as.numeric(row$V7) * 2^-52) {
+    trig_ei_failures <- c(trig_ei_failures, paste(row$V1, row$V2))
+  }
+}
+
+test_that("Given the Fresnel, trig integral and Ei reference files, when called from R, then every row is within its bound", {
+  expect_identical(trig_ei_failures, character(0))
+})
+
+test_that("Given an invalid input, when a Fresnel or trig function is called, then an R error is raised", {
+  expect_s3_class(tryCatch(rm_fresnel_c(NaN), ricemath_error = function(e) e), "ricemath_invalid_input")
+  expect_s3_class(tryCatch(rm_cos_integral(-1), ricemath_error = function(e) e), "ricemath_invalid_input")
+  expect_equal(rm_expint_ei_f32(1), 1.8951178, tolerance = 1e-6)
+  for (name in trig_ei_names) {
+    x <- if (name == "log_integral_offset") 3 else 1.5
+    expect_true(is.finite(trig_ei_call(name, x, "_f32")))
+  }
+})
+
 test_that("Given the header, when the package is loaded, then each function is called by the cases", {
   header <- readLines(need("RICEMATH_SPECIAL_HEADER"))
   pattern <- "^int32_t rm_special_(\\w+)\\(.*\\*out, (uint64_t len, )?rm_special_error_detail.*"
@@ -184,7 +231,8 @@ test_that("Given the header, when the package is loaded, then each function is c
   seen <- c(
     vapply(replayed, function(row) paste0("rm_", row[[3]], if (row[[2]] == "f32") "_f32" else ""), ""),
     paste0("rm_", struve$function., ifelse(struve$single, "_f32", "")),
-    bessel_run$seen, airy_run$seen, paste0("rm_", zeros_single, "_f32")
+    bessel_run$seen, airy_run$seen, paste0("rm_", zeros_single, "_f32"),
+    paste0("rm_", trig_ei_names), paste0("rm_", trig_ei_names, "_f32")
   )
   expect_identical(setdiff(exported, seen), character(0))
 })
