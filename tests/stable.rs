@@ -46,6 +46,7 @@ fn replay<T: Float>(data: &str) -> usize {
     let mut counts = 0;
     let mut worst = 0.0_f64;
     let mut failed = 0;
+    let mut per: std::collections::BTreeMap<String, f64> = std::collections::BTreeMap::new();
     for line in data.lines().filter(|l| !l.starts_with('#')).skip(1) {
         let f: Vec<&str> = line.split('\t').collect();
         let args: Vec<T> = f[1].split(',').map(|s| T::from_f64(parse(s))).collect();
@@ -78,7 +79,10 @@ fn replay<T: Float>(data: &str) -> usize {
             };
             let bound = tol_eps(f[0]) * eps * want.abs() + floor + eps * scale;
             if want != 0.0 {
-                worst = worst.max(err / (eps * want.abs()));
+                let r = err / (eps * want.abs());
+                worst = worst.max(r);
+                let e = per.entry(f[0].to_string()).or_insert(0.0);
+                *e = e.max(r);
             }
             if err > bound {
                 failed += 1;
@@ -88,7 +92,7 @@ fn replay<T: Float>(data: &str) -> usize {
             }
         }
     }
-    println!("worst error {worst:.3} eps");
+    println!("worst error {worst:.3} eps; per function (before the absolute floor): {per:?}");
     assert_eq!(failed, 0, "rows out of tolerance");
     counts
 }
