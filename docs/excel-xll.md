@@ -81,6 +81,58 @@ The C error-kind enum numbers are: 0 success, 1 invalid input, 2 no value,
 The Excel error enum numbers used here are `xlerrValue = 15` and `xlerrNum = 36`.
 There are no enum-valued worksheet arguments.
 
+<!-- distribution functions -->
+
+## Distribution functions
+
+These worksheet functions give the tail and quantile of a named distribution. They take plain numbers. They have no `_U` form: a later task adds it. A bad input gives `#NUM!`.
+
+| Call | What it does | Inputs |
+|---|---|---|
+| `SPECIAL.CHI2_CDF(x, k)` | Chance that a chi-square value with `k` degrees of freedom is at most `x`. | `x`: value, no unit, finite and at least 0. `k`: degrees of freedom, no unit, finite and greater than 0. |
+| `SPECIAL.CHI2_SF(x, k)` | Chance that a chi-square value is above `x`: the p-value of a chi-square test. | `x`: value, no unit, finite and at least 0. `k`: degrees of freedom, finite and greater than 0. |
+| `SPECIAL.CHI_SQUARE_QUANTILE(p, k)` | The `x` where the chi-square chance of at most `x` is `p`. | `p`: chance from 0 to 1. `k`: degrees of freedom, finite and greater than 0. |
+| `SPECIAL.CHI_SQUARE_QUANTILE_UPPER(q, k)` | The `x` where the chi-square chance of more than `x` is `q`: a critical value from a p-value. | `q`: upper-tail chance from 0 to 1. `k`: degrees of freedom, finite and greater than 0. |
+| `SPECIAL.POISSON_CDF(k, mean)` | Chance of at most `k` events when `mean` events are expected. | `k`: whole number of events, 0 or more. `mean`: expected count, finite and at least 0. |
+| `SPECIAL.POISSON_SF(k, mean)` | Chance of more than `k` events when `mean` events are expected. | As `poisson_cdf`. |
+| `SPECIAL.STUDENT_T_SF(t, df)` | Chance that a Student t value is above `t`. | `t`: finite, no unit. `df`: degrees of freedom, finite and greater than 0. |
+| `SPECIAL.STUDENT_T_PPF(p, df)` | The `t` where the chance of at most `t` is `p` (the Student t quantile; `student_t_quantile` of the task text). | `p`: chance, greater than 0 and less than 1. `df`: finite and greater than 0. |
+| `SPECIAL.STUDENT_T_TWO_SIDED_QUANTILE(confidence, df)` | Critical value of a two-sided Student t interval. | `confidence`: from 0 to 1. `df`: finite and greater than 0. |
+| `SPECIAL.GAMMA_DIST_CDF(x, shape, scale)` | Chance that a gamma value is at most `x`. | `x`: value in the unit of `scale`, finite and at least 0. `shape` and `scale`: finite and greater than 0. |
+| `SPECIAL.GAMMA_DIST_SF(x, shape, scale)` | Chance that a gamma value is above `x`. | As `gamma_dist_cdf`. |
+| `SPECIAL.GAMMA_DIST_QUANTILE(p, shape, scale)` | The `x` where the gamma chance of at most `x` is `p`. | `p`: chance from 0 to 1. `shape` and `scale`: finite and greater than 0; the result has the unit of `scale`. |
+| `SPECIAL.F_QUANTILE(p, d1, d2)` | The `x` where the F chance of at most `x` is `p`. | `p`: from 0 to 1. `d1`, `d2`: degrees of freedom, finite and greater than 0. |
+| `SPECIAL.F_QUANTILE_UPPER(q, d1, d2)` | The `x` where the F chance of more than `x` is `q` (an F critical value). | `q`: from 0 to 1. `d1`, `d2`: finite and greater than 0. |
+| `SPECIAL.BINOMIAL_SF(k, n, p)` | Chance of more than `k` successes in `n` trials. | `k`, `n`: whole numbers, `n` at least 0. `p`: success chance from 0 to 1. |
+| `SPECIAL.NEG_BINOMIAL_CDF(k, r, p)` | Chance of at most `k` failures before the `r`-th success. | `k`: whole number, 0 or more. `r`: finite and greater than 0. `p`: success chance from 0 to 1. |
+
+### Spreadsheet names
+
+This table maps spreadsheet names to the functions of this library, with the argument order of each. Call the function that the table names. The page does not claim equal results.
+
+| Spreadsheet name | Call | Notes |
+|---|---|---|
+| `CHISQ.DIST(x, k, TRUE)` | `SPECIAL.CHI2_CDF(x, k)` | |
+| `CHISQ.DIST.RT(x, k)` | `SPECIAL.CHI2_SF(x, k)` | |
+| `CHISQ.INV(p, k)` | `SPECIAL.CHI_SQUARE_QUANTILE(p, k)` | |
+| `CHISQ.INV.RT(q, k)` | `SPECIAL.CHI_SQUARE_QUANTILE_UPPER(q, k)` | |
+| `T.DIST(t, df, TRUE)` | `SPECIAL.STUDENT_T_CDF(df, t)` | The argument order differs. |
+| `T.DIST.2T(t, df)` | `2 * SPECIAL.STUDENT_T_SF(t, df)` | For `t` at least 0. |
+| `T.INV(p, df)` | `SPECIAL.STUDENT_T_PPF(p, df)` | |
+| `T.INV.2T(a, df)` | `SPECIAL.STUDENT_T_TWO_SIDED_QUANTILE(1 - a, df)` | |
+| `F.DIST(x, d1, d2, TRUE)` | `SPECIAL.F_CDF(d1, d2, x)` | The argument order differs. |
+| `F.DIST.RT(x, d1, d2)` | `SPECIAL.F_SF(d1, d2, x)` | The argument order differs. |
+| `F.INV(p, d1, d2)` | `SPECIAL.F_QUANTILE(p, d1, d2)` | |
+| `F.INV.RT(q, d1, d2)` | `SPECIAL.F_QUANTILE_UPPER(q, d1, d2)` | |
+| `GAMMA.DIST(x, shape, scale, TRUE)` | `SPECIAL.GAMMA_DIST_CDF(x, shape, scale)` | |
+| `GAMMA.INV(p, shape, scale)` | `SPECIAL.GAMMA_DIST_QUANTILE(p, shape, scale)` | |
+| `POISSON.DIST(k, mean, TRUE)` | `SPECIAL.POISSON_CDF(k, mean)` | |
+| `BETA.DIST(x, a, b, TRUE)` | `SPECIAL.BETA_INC(a, b, x)` | The argument order differs. |
+| `BETA.INV(p, a, b)` | `SPECIAL.BETA_INC_INV(a, b, p)` | The argument order differs. |
+| `BINOM.DIST(k, n, p, TRUE)` | `SPECIAL.BINOMIAL_CDF(k, n, p)` | |
+| `NEGBINOM.DIST(k, r, p, TRUE)` | `SPECIAL.NEG_BINOMIAL_CDF(k, r, p)` | |
+
+
 ## Uncertainty
 
 Existing formulas do not change. A `_U` function takes the same inputs in the same order, then one standard
