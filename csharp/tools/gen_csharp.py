@@ -61,6 +61,8 @@ def declarations() -> list[tuple[str, str, list[tuple[str, str]]]]:
             if "*" in raw:
                 continue
             kind, pname = raw.rsplit(" ", 1)
+            if kind == "int32_t" and base == "gram_point":
+                kind = "index_i32"  # a signed index; the Bessel orders keep their old mapping
             params.append((kind, pname))
         found.append((base, "f32" if single else "f64", params))
     return found
@@ -70,7 +72,7 @@ def ctype(kind: str, single: bool) -> str:
     """C type to C# type."""
     if kind == "uint32_t":
         return "uint"
-    if kind == "int32_t":
+    if kind == "index_i32":
         return "int"
     return "float" if single else "double"
 

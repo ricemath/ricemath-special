@@ -1992,7 +1992,7 @@ public static partial class SpecialFunctions
     /// <param name="x">An input of the function.</param>
     /// <returns>The value of the function.</returns>
     /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
-    public static double BesselJn(int n, double x)
+    public static double BesselJn(double n, double x)
     {
         ErrorDetail detail = default;
         int code = Native.BesselJn(n, x, out double result, ref detail);
@@ -2004,7 +2004,7 @@ public static partial class SpecialFunctions
     /// <param name="x">An input of the function.</param>
     /// <returns>The value of the function.</returns>
     /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
-    public static float BesselJn(int n, float x)
+    public static float BesselJn(float n, float x)
     {
         ErrorDetail detail = default;
         int code = Native.BesselJnF32(n, x, out float result, ref detail);
@@ -2016,7 +2016,7 @@ public static partial class SpecialFunctions
     /// <param name="x">An input of the function.</param>
     /// <returns>The value of the function.</returns>
     /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
-    public static double BesselYn(int n, double x)
+    public static double BesselYn(double n, double x)
     {
         ErrorDetail detail = default;
         int code = Native.BesselYn(n, x, out double result, ref detail);
@@ -2028,7 +2028,7 @@ public static partial class SpecialFunctions
     /// <param name="x">An input of the function.</param>
     /// <returns>The value of the function.</returns>
     /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
-    public static float BesselYn(int n, float x)
+    public static float BesselYn(float n, float x)
     {
         ErrorDetail detail = default;
         int code = Native.BesselYnF32(n, x, out float result, ref detail);
@@ -2040,7 +2040,7 @@ public static partial class SpecialFunctions
     /// <param name="x">An input of the function.</param>
     /// <returns>The value of the function.</returns>
     /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
-    public static double BesselIn(int n, double x)
+    public static double BesselIn(double n, double x)
     {
         ErrorDetail detail = default;
         int code = Native.BesselIn(n, x, out double result, ref detail);
@@ -2052,7 +2052,7 @@ public static partial class SpecialFunctions
     /// <param name="x">An input of the function.</param>
     /// <returns>The value of the function.</returns>
     /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
-    public static float BesselIn(int n, float x)
+    public static float BesselIn(float n, float x)
     {
         ErrorDetail detail = default;
         int code = Native.BesselInF32(n, x, out float result, ref detail);
@@ -2064,7 +2064,7 @@ public static partial class SpecialFunctions
     /// <param name="x">An input of the function.</param>
     /// <returns>The value of the function.</returns>
     /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
-    public static double BesselIne(int n, double x)
+    public static double BesselIne(double n, double x)
     {
         ErrorDetail detail = default;
         int code = Native.BesselIne(n, x, out double result, ref detail);
@@ -2076,7 +2076,7 @@ public static partial class SpecialFunctions
     /// <param name="x">An input of the function.</param>
     /// <returns>The value of the function.</returns>
     /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
-    public static float BesselIne(int n, float x)
+    public static float BesselIne(float n, float x)
     {
         ErrorDetail detail = default;
         int code = Native.BesselIneF32(n, x, out float result, ref detail);
@@ -2088,7 +2088,7 @@ public static partial class SpecialFunctions
     /// <param name="x">An input of the function.</param>
     /// <returns>The value of the function.</returns>
     /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
-    public static double BesselKn(int n, double x)
+    public static double BesselKn(double n, double x)
     {
         ErrorDetail detail = default;
         int code = Native.BesselKn(n, x, out double result, ref detail);
@@ -2100,7 +2100,7 @@ public static partial class SpecialFunctions
     /// <param name="x">An input of the function.</param>
     /// <returns>The value of the function.</returns>
     /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
-    public static float BesselKn(int n, float x)
+    public static float BesselKn(float n, float x)
     {
         ErrorDetail detail = default;
         int code = Native.BesselKnF32(n, x, out float result, ref detail);
@@ -2112,7 +2112,7 @@ public static partial class SpecialFunctions
     /// <param name="x">An input of the function.</param>
     /// <returns>The value of the function.</returns>
     /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
-    public static double BesselKne(int n, double x)
+    public static double BesselKne(double n, double x)
     {
         ErrorDetail detail = default;
         int code = Native.BesselKne(n, x, out double result, ref detail);
@@ -2124,7 +2124,7 @@ public static partial class SpecialFunctions
     /// <param name="x">An input of the function.</param>
     /// <returns>The value of the function.</returns>
     /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
-    public static float BesselKne(int n, float x)
+    public static float BesselKne(float n, float x)
     {
         ErrorDetail detail = default;
         int code = Native.BesselKneF32(n, x, out float result, ref detail);

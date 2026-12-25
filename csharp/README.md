@@ -983,37 +983,37 @@ Calls the C function `rm_special_airy_bipe`. An input that the library cannot us
 
 ### BesselJn
 
-`double BesselJn(int n, double x)` and an overload with `float` arguments and a `float` result.
+`double BesselJn(double n, double x)` and an overload with `float` arguments and a `float` result.
 
 Calls the C function `rm_special_bessel_jn`. An input that the library cannot use throws `SpecialException`.
 
 ### BesselYn
 
-`double BesselYn(int n, double x)` and an overload with `float` arguments and a `float` result.
+`double BesselYn(double n, double x)` and an overload with `float` arguments and a `float` result.
 
 Calls the C function `rm_special_bessel_yn`. An input that the library cannot use throws `SpecialException`.
 
 ### BesselIn
 
-`double BesselIn(int n, double x)` and an overload with `float` arguments and a `float` result.
+`double BesselIn(double n, double x)` and an overload with `float` arguments and a `float` result.
 
 Calls the C function `rm_special_bessel_in`. An input that the library cannot use throws `SpecialException`.
 
 ### BesselIne
 
-`double BesselIne(int n, double x)` and an overload with `float` arguments and a `float` result.
+`double BesselIne(double n, double x)` and an overload with `float` arguments and a `float` result.
 
 Calls the C function `rm_special_bessel_ine`. An input that the library cannot use throws `SpecialException`.
 
 ### BesselKn
 
-`double BesselKn(int n, double x)` and an overload with `float` arguments and a `float` result.
+`double BesselKn(double n, double x)` and an overload with `float` arguments and a `float` result.
 
 Calls the C function `rm_special_bessel_kn`. An input that the library cannot use throws `SpecialException`.
 
 ### BesselKne
 
-`double BesselKne(int n, double x)` and an overload with `float` arguments and a `float` result.
+`double BesselKne(double n, double x)` and an overload with `float` arguments and a `float` result.
 
 Calls the C function `rm_special_bessel_kne`. An input that the library cannot use throws `SpecialException`.
 

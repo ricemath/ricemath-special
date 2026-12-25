@@ -107,12 +107,15 @@ internal static class Program
                         continue;
                     }
 
-                    types.Add(param.Trim().StartsWith("uint32_t", StringComparison.Ordinal) ? typeof(uint)
+                    string kind = param.Trim();
+                    types.Add(kind.StartsWith("uint32_t", StringComparison.Ordinal) ? typeof(uint)
+                        : baseName == "gram_point" ? typeof(int)
                         : single ? typeof(float) : typeof(double));
                 }
             }
 
-            MethodInfo method = Method(baseName, types.ToArray());
+            string callName = single && baseName is "gram_point" or "zeta_zero" or "stieltjes_gamma" ? baseName + "_f32" : baseName;
+            MethodInfo method = Method(callName, types.ToArray());
             bool pair = match.Groups[2].Value.Contains("out_a", StringComparison.Ordinal);
             Type expected = pair ? (single ? typeof((float, float)) : typeof((double, double)))
                 : baseName == "error_kind" ? typeof(SpecialErrorKind)
