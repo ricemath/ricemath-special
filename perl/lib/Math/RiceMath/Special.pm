@@ -138,47 +138,48 @@ my @functions = (
     [ 'struve_l1',             'rm_special_struve_l1',             [qw(x)] ],
 
     # Airy and Bessel functions: the C library has no uncertain form for them.
-    [ 'airy_ai', 'rm_special_airy_ai', [qw(x)] ],
-    [ 'airy_aip', 'rm_special_airy_aip', [qw(x)] ],
-    [ 'airy_bi', 'rm_special_airy_bi', [qw(x)] ],
-    [ 'airy_bip', 'rm_special_airy_bip', [qw(x)] ],
-    [ 'airy_aie', 'rm_special_airy_aie', [qw(x)] ],
-    [ 'airy_aipe', 'rm_special_airy_aipe', [qw(x)] ],
-    [ 'airy_bie', 'rm_special_airy_bie', [qw(x)] ],
-    [ 'airy_bipe', 'rm_special_airy_bipe', [qw(x)] ],
-    [ 'bessel_j0', 'rm_special_bessel_j0', [qw(x)] ],
-    [ 'bessel_j1', 'rm_special_bessel_j1', [qw(x)] ],
-    [ 'bessel_y0', 'rm_special_bessel_y0', [qw(x)] ],
-    [ 'bessel_y1', 'rm_special_bessel_y1', [qw(x)] ],
-    [ 'bessel_i0', 'rm_special_bessel_i0', [qw(x)] ],
-    [ 'bessel_i1', 'rm_special_bessel_i1', [qw(x)] ],
-    [ 'bessel_i0e', 'rm_special_bessel_i0e', [qw(x)] ],
-    [ 'bessel_i1e', 'rm_special_bessel_i1e', [qw(x)] ],
-    [ 'bessel_k0', 'rm_special_bessel_k0', [qw(x)] ],
-    [ 'bessel_k1', 'rm_special_bessel_k1', [qw(x)] ],
-    [ 'bessel_k0e', 'rm_special_bessel_k0e', [qw(x)] ],
-    [ 'bessel_k1e', 'rm_special_bessel_k1e', [qw(x)] ],
+    [ 'airy_ai',            'rm_special_airy_ai',            [qw(x)] ],
+    [ 'airy_aip',           'rm_special_airy_aip',           [qw(x)] ],
+    [ 'airy_bi',            'rm_special_airy_bi',            [qw(x)] ],
+    [ 'airy_bip',           'rm_special_airy_bip',           [qw(x)] ],
+    [ 'airy_aie',           'rm_special_airy_aie',           [qw(x)] ],
+    [ 'airy_aipe',          'rm_special_airy_aipe',          [qw(x)] ],
+    [ 'airy_bie',           'rm_special_airy_bie',           [qw(x)] ],
+    [ 'airy_bipe',          'rm_special_airy_bipe',          [qw(x)] ],
+    [ 'bessel_j0',          'rm_special_bessel_j0',          [qw(x)] ],
+    [ 'bessel_j1',          'rm_special_bessel_j1',          [qw(x)] ],
+    [ 'bessel_y0',          'rm_special_bessel_y0',          [qw(x)] ],
+    [ 'bessel_y1',          'rm_special_bessel_y1',          [qw(x)] ],
+    [ 'bessel_i0',          'rm_special_bessel_i0',          [qw(x)] ],
+    [ 'bessel_i1',          'rm_special_bessel_i1',          [qw(x)] ],
+    [ 'bessel_i0e',         'rm_special_bessel_i0e',         [qw(x)] ],
+    [ 'bessel_i1e',         'rm_special_bessel_i1e',         [qw(x)] ],
+    [ 'bessel_k0',          'rm_special_bessel_k0',          [qw(x)] ],
+    [ 'bessel_k1',          'rm_special_bessel_k1',          [qw(x)] ],
+    [ 'bessel_k0e',         'rm_special_bessel_k0e',         [qw(x)] ],
+    [ 'bessel_k1e',         'rm_special_bessel_k1e',         [qw(x)] ],
     [ 'spherical_bessel_j', 'rm_special_spherical_bessel_j', [qw(n x)], [ 'uint32', undef ] ],
     [ 'spherical_bessel_y', 'rm_special_spherical_bessel_y', [qw(n x)], [ 'uint32', undef ] ],
 );
 
 # Functions that return a list: C<airy> and C<airy_scaled> give four values, C<*_fill> and C<*_zeros> give C<len> values.
 my @list_functions = (
-    [ 'airy', 'rm_special_airy', 'airy' ],
-    [ 'airy_scaled', 'rm_special_airy_scaled', 'airy' ],
-    [ 'airy_ai_zeros', 'rm_special_airy_ai_zeros', 'zeros' ],
+    [ 'airy',           'rm_special_airy',           'airy' ],
+    [ 'airy_scaled',    'rm_special_airy_scaled',    'airy' ],
+    [ 'airy_ai_zeros',  'rm_special_airy_ai_zeros',  'zeros' ],
     [ 'airy_aip_zeros', 'rm_special_airy_aip_zeros', 'zeros' ],
-    [ 'airy_bi_zeros', 'rm_special_airy_bi_zeros', 'zeros' ],
+    [ 'airy_bi_zeros',  'rm_special_airy_bi_zeros',  'zeros' ],
     [ 'airy_bip_zeros', 'rm_special_airy_bip_zeros', 'zeros' ],
-    [ 'bessel_j_fill', 'rm_special_bessel_j_fill', 'fill' ],
-    [ 'bessel_y_fill', 'rm_special_bessel_y_fill', 'fill' ],
-    [ 'bessel_i_fill', 'rm_special_bessel_i_fill', 'fill' ],
+    [ 'bessel_j_fill',  'rm_special_bessel_j_fill',  'fill' ],
+    [ 'bessel_y_fill',  'rm_special_bessel_y_fill',  'fill' ],
+    [ 'bessel_i_fill',  'rm_special_bessel_i_fill',  'fill' ],
     [ 'bessel_ie_fill', 'rm_special_bessel_ie_fill', 'fill' ],
-    [ 'bessel_k_fill', 'rm_special_bessel_k_fill', 'fill' ],
+    [ 'bessel_k_fill',  'rm_special_bessel_k_fill',  'fill' ],
     [ 'bessel_ke_fill', 'rm_special_bessel_ke_fill', 'fill' ],
 );
 
-my %no_propagate = map { $_->[0] => 1 } grep { $_->[0] =~ /\A(?:airy|bessel|spherical_bessel)/xms } @functions;
+my %no_propagate
+    = map { $_->[0] => 1 } grep { $_->[0] =~ /\A(?:airy|bessel|spherical_bessel)/xms } @functions;
 
 # Measured calls: reached only after the plain path found a reference argument.
 my %exact_count = ( binomial_cdf => 2, expint_en => 1, polygamma => 1 );
@@ -337,14 +338,13 @@ for my $row (@list_functions) {
             }
             my @leading = $kind eq 'zeros' ? () : ( $_[0] );
             my @types   = $kind eq 'zeros' ? () : ($type);
-            $function //= Math::RiceMath::Special::FFI::instance()->function(
-                $symbol . $suffix,
+            $function //= Math::RiceMath::Special::FFI::instance()->function( $symbol . $suffix,
                 [ @types, 'opaque', ( $kind eq 'airy' ? () : ('uint64') ), 'detail' ], 'sint32' );
             require FFI::Platypus::Buffer;
-            my $out = pack( "${code}*", (0) x $length );
+            my $out       = pack( "${code}*", (0) x $length );
             my ($pointer) = FFI::Platypus::Buffer::scalar_to_buffer($out);
-            my $detail = Math::RiceMath::Special::FFI::Detail->new;
-            my $status = $function->call( @leading, $pointer,
+            my $detail    = Math::RiceMath::Special::FFI::Detail->new;
+            my $status    = $function->call( @leading, $pointer,
                 ( $kind eq 'airy' ? () : ($length) ), $detail );
             die Math::RiceMath::Special::Error->from_detail($detail) if $status;
             return unpack "${code}*", $out;
