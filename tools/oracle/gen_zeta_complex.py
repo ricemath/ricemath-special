@@ -92,7 +92,6 @@ def write_consts() -> None:
     with mp.workdps(60):
         stir = [mp.bernoulli(2 * k) / (2 * k * (2 * k - 1)) for k in range(1, 8)]
     out += [
-        "",
         "/// `B_2k / (2k (2k - 1))` for `k = 1..=7` (Stirling series of ln Gamma).",
         "pub(crate) const STIRLING: [f64; 7] = [",
     ]

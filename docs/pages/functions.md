@@ -3396,6 +3396,4 @@ These functions compute the Riemann zeta function and the Dirichlet L-functions 
 
 **Uncertain form:** none. Reason: the result is a complex pair.
 
-### When not to use this
-
-Use another tool for more than 15 digits, for zeros at great height and for formal proofs: PARI/GP, mpmath, FLINT or SageMath.
+**When not to use this:** Use another tool for more than 15 digits, for zeros at great height and for formal proofs: PARI/GP, mpmath, FLINT or SageMath.
