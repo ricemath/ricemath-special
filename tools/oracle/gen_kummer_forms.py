@@ -1,9 +1,12 @@
-"""Check dM/dx and dU/dx and write tests/data/hyp1f1/forms.tsv (mpmath, 50 digits; no code shared with the crate).
+"""Check dM/dx and dU/dx and write tests/data/hyp1f1/forms.tsv.
+
+Uses mpmath at 50 digits; no code shared with the crate.
 
 Run: python3 -I tools/oracle/gen_kummer_forms.py [--date YYYY-MM-DD] [--out PATH]
 Checks (numerical derivative of the mpmath functions, 24 points each):
   dM/dx = (a/b) M(a+1, b+1, x)      dU/dx = -a U(a+1, b+1, x)
-Rows written: kind, then points separated by ';' with fields a,b,x,sx,value,deriv (deriv = mp.diff, numerical).
+Rows written: kind, then points separated by ';'.
+Fields: a,b,x,sx,value,deriv (deriv = mp.diff, numerical).
 The f32 rows use inputs that are exact in f32, and the same value fields.
 """
 
@@ -36,7 +39,7 @@ U_PTS = [
 ]
 
 
-def check(name, f, rhs, pts):
+def check(f: object, rhs: object, pts: list) -> tuple:
     """Return (n, worst relative difference) of the numerical derivative against the formula."""
     worst = mp.mpf(0)
     for a, b, x in pts:
@@ -46,15 +49,18 @@ def check(name, f, rhs, pts):
     return len(pts), worst
 
 
-def dm(a, b, x):
+def dm(a: float, b: float, x: float) -> object:
+    """Right side of the M derivative formula."""
     return mp.mpf(a) / b * mp.hyp1f1(a + 1, b + 1, x)
 
 
-def du(a, b, x):
+def du(a: float, b: float, x: float) -> object:
+    """Right side of the U derivative formula."""
     return -mp.mpf(a) * mp.hyperu(a + 1, b + 1, x)
 
 
-def rows(f, pts, sx_list):
+def rows(f: object, pts: list, sx_list: tuple) -> list:
+    """Rows a,b,x,sx,value,derivative as text."""
     out = []
     for a, b, x in pts:
         for sx in sx_list:
@@ -63,7 +69,13 @@ def rows(f, pts, sx_list):
     return out
 
 
+def p32(pts: list) -> list:
+    """Points rounded to f32."""
+    return [(f32(a), f32(b), f32(x)) for a, b, x in pts]
+
+
 def main() -> None:
+    """Run the checks and write the data file."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", default="2026-12-24")
     ap.add_argument("--out", default="tests/data/hyp1f1/forms.tsv")
@@ -74,7 +86,7 @@ def main() -> None:
         ("dM/dx", mp.hyp1f1, dm, M_PTS),
         ("dU/dx", mp.hyperu, du, U_PTS),
     ):
-        n, w = check(name, f, rhs, pts)
+        n, w = check(f, rhs, pts)
         ok[name] = w < mp.mpf(10) ** -12
         print(f"{name}: {n} points, worst relative difference {mp.nstr(w, 3)}, agrees: {ok[name]}")
         lines.append(f"# deriv_check {name},{n},{mp.nstr(w, 3)},{int(ok[name])}")
@@ -82,8 +94,7 @@ def main() -> None:
     lines.append("hyp1f1_u\t" + ";".join(rows(mp.hyp1f1, M_PTS, sxs)))
     if ok["dU/dx"]:
         lines.append("hyperu_u\t" + ";".join(rows(mp.hyperu, U_PTS, sxs)))
-    # f32 rows: inputs exact in f32 (the values above are all exact in f32 except 0.3 and 7.25 is exact).
-    p32 = lambda pts: [(f32(a), f32(b), f32(x)) for a, b, x in pts]
+    # f32 rows: inputs rounded to f32.
     lines.extend(
         (
             "hyp1f1_f32\t" + ";".join(rows(mp.hyp1f1, p32(M_PTS), (0.0,))),
@@ -99,8 +110,10 @@ def main() -> None:
     )
     lines.append("hyperu_f32\t" + ";".join(rows(mp.hyperu, p32(U_PTS), (0.0,))))
     hdr = (
-        f"# generator tools/oracle/gen_kummer_forms.py v1; python mpmath {mp.__version__}; date {args.date}; dps {DPS}\n"
-        "# kind<TAB>points separated by ';', fields a,b,x,sx,value,deriv (deriv: numerical derivative in x)\n"
+        "# generator tools/oracle/gen_kummer_forms.py v1; "
+        f"python mpmath {mp.__version__}; date {args.date}; dps {DPS}\n"
+        "# kind<TAB>points separated by ';', fields a,b,x,sx,value,deriv "
+        "(deriv: numerical derivative in x)\n"
     )
     pathlib.Path(args.out).write_text(hdr + "\n".join(lines) + "\n")
 
