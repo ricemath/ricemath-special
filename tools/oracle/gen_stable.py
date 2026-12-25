@@ -100,15 +100,15 @@ def cases(rnd: random.Random) -> list[tuple[str, list[float]]]:
     def one(vs: list[float]) -> list[list[float]]:
         return [[v] for v in vs]
 
-    wide = grid(-12, 2.8, 80)  # up to ~630
+    wide = grid(-12, 2.8, 100)  # up to ~630
     add("log1pexp", one(wide + [0.0, -0.0, 0.5, -0.5, 18.0, 36.0, 37.5, -36.0, -37.5, 30.0, -30.0, 700.0, -700.0]))
-    add("log1mexp", one(grid(-16, 2.8, 80, False) and [-v for v in grid(-16, 2.8, 100, False)] + [-math.log(2), -0.69, -0.6931, -0.6932, -0.7, 0.0]))
+    add("log1mexp", one(grid(-16, 2.8, 80, False) and [-v for v in grid(-16, 2.8, 140, False)] + [-math.log(2), -0.69, -0.6931, -0.6932, -0.7, 0.0]))
     add("log1mexp", [[1.0], [1e-300]])
-    pairs = [[rnd.uniform(-700, 700), rnd.uniform(-700, 700)] for _ in range(120)]
+    pairs = [[rnd.uniform(-700, 700), rnd.uniform(-700, 700)] for _ in range(180)]
     pairs += [[a, a + d] for a in (-3.0, 0.0, 5.0, 700.0) for d in (1e-12, 0.5, 1.0, 20.0, 40.0, 700.0, -1e-12, -0.5, -20.0, -40.0)]
     add("logaddexp", pairs + [[1.0, 1.0], [-5.0, -5.0], [700.0, 700.0], [0.0, -INF], [-INF, 0.0], [INF, 0.0]])
     sub = [[a, a - d] for a in (-3.0, 0.0, 5.0, 700.0, -600.0) for d in (1e-12, 1e-6, 0.3, 0.6931, 0.6932, 1.0, 5.0, 20.0, 40.0, 100.0)]
-    sub += [[b + rnd.uniform(1e-3, 50), b] for b in [rnd.uniform(-600, 600) for _ in range(90)]]
+    sub += [[b + rnd.uniform(1e-3, 50), b] for b in [rnd.uniform(-600, 600) for _ in range(120)]]
     add("logsubexp", sub + [[1.0, 1.0], [1.0, -INF], [0.0, 1.0], [-3.0, 2.0]])
     ls = [[rnd.uniform(-700, 700) for _ in range(3)] for _ in range(100)]
     ls += [[a, a + rnd.uniform(-1, 1), a - 40] for a in grid(-3, 2.8, 50)]
@@ -121,11 +121,11 @@ def cases(rnd: random.Random) -> list[tuple[str, list[float]]]:
     xs = grid(-12, 1.5, 100) + [0.0, 1.0, 20.0, 30.0, 36.0, 700.0, -700.0, 745.0, -745.0]
     add("expit", one(xs))
     add("log_expit", one(xs + [-1000.0]))
-    ys = [rnd.choice(grid(-20, 20, 40, False)) for _ in range(150)]
+    ys = [rnd.choice(grid(-20, 20, 40, False)) for _ in range(200)]
     add("xlogy", [[rnd.choice(grid(-20, 10, 30)), y] for y in ys] + [[0.0, 0.0], [0.0, 5.0], [2.0, 1.0], [-3.0, 4.0], [1.0, 1e-300], [1e-300, 7.0], [1e300, 3.0]])
     add("xlog1py", [[rnd.choice(grid(-20, 10, 30)), rnd.choice(grid(-20, 20, 40)) if rnd.random() < 0.5 else -rnd.random()] for _ in range(180)] + [[0.0, -1.0], [3.0, 1e-300], [2.0, 0.0], [1.0, 1e20]])
-    add("entr", one(grid(-300, 300, 100, False) + [0.0, 1.0, 0.5, 1e-300, 1e300, -1.0, -1e-300, 2.0, 0.999999, 1.000001] + grid(-8, -0.1, 40, False)))
-    re = [[rnd.choice(grid(-30, 30, 40, False)), rnd.choice(grid(-30, 30, 40, False))] for _ in range(100)]
+    add("entr", one(grid(-300, 300, 140, False) + [0.0, 1.0, 0.5, 1e-300, 1e300, -1.0, -1e-300, 2.0, 0.999999, 1.000001] + grid(-8, -0.1, 40, False)))
+    re = [[rnd.choice(grid(-30, 30, 40, False)), rnd.choice(grid(-30, 30, 40, False))] for _ in range(140)]
     re += [[x, x * (1 + d)] for x in (0.1, 1.0, 7.0, 1e-5) for d in (1e-12, 1e-6, 0.1, 0.4, 0.5, 0.9, 1.0, 1.1, 2.0, -1e-9, -0.3, -0.5, -0.6)]
     re += [[0.0, 0.0], [0.0, 3.0], [0.0, -1.0], [-1.0, 2.0], [1.0, 0.0], [1.0, -2.0], [1e-300, 1e300], [1e300, 1e-300]]
     add("rel_entr", re)
@@ -139,10 +139,10 @@ def cases(rnd: random.Random) -> list[tuple[str, list[float]]]:
     pw += [[1.0 + 1e-10, 3.0], [2.0, 0.5], [0.5, -2.0], [-2.0, 3.0], [-2.0, 4.0], [-2.0, 0.5], [0.0, 2.0], [0.0, 0.0], [10.0, 0.0], [1.0, 5.0], [1e-300, 1e-5], [3.0, 1e-17], [1.0 + 2**-52, 2.0**50]]
     add("powm1", pw)
     add("sqrt1pm1", one(grid(-16, 300, 100) + [-v for v in grid(-16, -0.0001, 60, False)] + [0.0, -1.0, 3.0, 1e-5, -0.5, -2.0, -1.0000001]))
-    lm = grid(-12, 0.3, 100, False) + [-v for v in grid(-12, -0.0001, 60, False)]
+    lm = grid(-12, 0.3, 120, False) + [-v for v in grid(-12, -0.0001, 60, False)]
     lm += [0.4999, 0.5, 0.5001, -0.4999, -0.5, -0.5001, 0.0, 1e-4, 1.0, 5.0, 1e10, 1e-300, -0.99, -0.999999, -1.0, -2.0]
     add("log1pmx", one(lm))
-    h = [[rnd.choice(grid(-10, 10, 40)), rnd.choice(grid(-10, 10, 40)), rnd.choice(grid(-10, 10, 40))] for _ in range(100)]
+    h = [[rnd.choice(grid(-10, 10, 40)), rnd.choice(grid(-10, 10, 40)), rnd.choice(grid(-10, 10, 40))] for _ in range(240)]
     h += [[a, a * 0.7, a * 0.3] for a in (1e-200, 1e-160, 1e-154, 1e154, 1e160, 1e200, 1e300, 1e-300, 3e-308, 1e30, 1e-30, 1e18, 1e19)]
     h += [[0.0, 0.0, 0.0], [3.0, 0.0, 4.0], [2.0, 3.0, 6.0], [-1.0, 1.0, -1.0], [1e308, 1e308, 1e308], [1e-320, 1e-320, 0.0]]
     add("hypot3", h)
@@ -172,11 +172,9 @@ def table(rnd: random.Random, single: bool) -> list[str]:
             else:
                 got = float(r)
                 if single:
-                    got32 = f32(got)
                     # skip values that are subnormal or out of range for the f32 table
                     if got != 0 and (abs(got) < 1e-37 or abs(got) > 1e38):
                         continue
-                    got = got32 if math.isfinite(got32) else got
                 exp = fmt(got)
                 if not single and got != 0 and (abs(got) < 1e-290):
                     continue
