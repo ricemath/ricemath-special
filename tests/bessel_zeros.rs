@@ -15,7 +15,7 @@ fn ulp(x: f64) -> f64 {
 
 fn call(name: &str, n: u32, k: u32) -> f64 {
     match name {
-        "bessel_j_zero" => bessel_j_zero::<f64>(n, k),
+        "bessel_j_zero" | "bessel_j_zeros" => bessel_j_zero::<f64>(n, k),
         "bessel_y_zero" => bessel_y_zero::<f64>(n, k),
         _ => bessel_j_prime_zero::<f64>(n, k),
     }
