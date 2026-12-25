@@ -25,8 +25,6 @@ const REQUIRED: &[&str] = &[
 const OPEN: &[&str] = &[
     "airy", "airy_ai", "airy_ai_zeros", "airy_aie", "airy_aip", "airy_aip_zeros", "airy_aipe",
     "airy_bi", "airy_bi_zeros", "airy_bie", "airy_bip", "airy_bip_zeros", "airy_bipe",
-    "bessel_i_fill", "bessel_ie_fill", "bessel_j_fill", "bessel_k_fill", "bessel_ke_fill",
-    "bessel_y_fill", "spherical_bessel_j", "spherical_bessel_y",
 ];
 
 fn root() -> PathBuf {
