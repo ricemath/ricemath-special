@@ -13,6 +13,7 @@ import math
 import pathlib
 import platform
 import struct
+from typing import Any
 
 mp = importlib.import_module("mpmath")
 HERE = pathlib.Path(__file__).resolve().parent
@@ -58,34 +59,34 @@ def grid(lo: float, hi: float, n: int, *, both: bool = True) -> list[float]:
     return mags + [-m for m in mags] if both else mags
 
 
-def _guard(bad: object, value: object) -> object:
+def _guard(bad: Any, value: Any) -> Any:
     """Return None for a row that must be an error, else the value."""
     return None if bad else value
 
 
-def _log1mexp(x: object) -> object:
+def _log1mexp(x: Any) -> Any:
     return -INF if x == 0 else mp.log(1 - mp.exp(x))
 
 
-def _logsubexp(a: object, b: object) -> object:
+def _logsubexp(a: Any, b: Any) -> Any:
     return -INF if a == b else mp.log(mp.exp(a) - mp.exp(b))
 
 
-def _logit(p: object) -> object:
+def _logit(p: Any) -> Any:
     return -INF if p == 0 else INF if p == 1 else mp.log(p / (1 - p))
 
 
-def _entr(x: object) -> object:
+def _entr(x: Any) -> Any:
     return -INF if x < 0 else 0 if x == 0 else -x * mp.log(x)
 
 
-def _rel_entr(x: object, y: object) -> object:
+def _rel_entr(x: Any, y: Any) -> Any:
     if x > 0 and y > 0:
         return x * mp.log(x / y)
     return 0 if x == 0 and y >= 0 else INF
 
 
-def _powm1(x: object, y: object) -> object:
+def _powm1(x: Any, y: Any) -> Any:
     return _guard(x < 0 and y != int(y), x**y - 1)
 
 
@@ -113,7 +114,7 @@ FORMULAS = {
 }
 
 
-def ev(name: str, a: list[float]) -> object:
+def ev(name: str, a: list[float]) -> Any:
     """Give the exact value as an mpf, or None for an error row."""
     return FORMULAS[name](*[mp.mpf(v) for v in a])
 
@@ -250,7 +251,7 @@ def cases(rnd: "Lcg") -> list[tuple[str, list[float]]]:
         [1e-20, -1e-20, 0.0],
     ]
     add("logsumexp", ls)
-    ps = list(grid(-300, -0.0001, 60, both=False)) + [
+    ps = grid(-300, -0.0001, 60, both=False).copy() + [
         1 - v for v in grid(-16, -0.0001, 60, both=False)
     ]
     ps += [
@@ -509,7 +510,7 @@ def cases(rnd: "Lcg") -> list[tuple[str, list[float]]]:
 
 def fmt(v: float) -> str:
     """Write a float for the table."""
-    return "inf" if v == INF else "-inf" if v == -INF else repr(float(v))
+    return "inf" if v == INF else "-inf" if v == -INF else repr(v)
 
 
 def table(rnd: "Lcg", *, single: bool) -> list[str]:
