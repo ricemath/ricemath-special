@@ -46,7 +46,7 @@ def points(rng: Generator) -> list[Point]:
                         round(float(10 ** rng.uniform(-2, 2)), 4),
                     )
                 )
-    # a = 0, -1, -2, ...
+    # a is a whole number at or below zero
     pts.extend(
         (
             -float(rng.integers(0, 31)),
@@ -55,7 +55,7 @@ def points(rng: Generator) -> list[Point]:
         )
         for _ in range(150)
     )
-    # a - b + 1 = 0, -1, -2, ...
+    # a - b + 1 is a whole number at or below zero
     for _ in range(100):
         b = round(float(rng.uniform(-10, 10)), 3)
         a = b - 1 - float(rng.integers(0, 15))
@@ -78,8 +78,9 @@ def main() -> None:
         a, b, x = (mp.mpf(v) for v in p)
         try:
             v = mp.hyperu(a, b, x, maxprec=20000)
-            lo, hi = mp.hyperu(a, b, x * (1 - eps), maxprec=20000), mp.hyperu(
-                a, b, x * (1 + eps), maxprec=20000
+            lo, hi = (
+                mp.hyperu(a, b, x * (1 - eps), maxprec=20000),
+                mp.hyperu(a, b, x * (1 + eps), maxprec=20000),
             )
         except ValueError:
             continue  # mpmath does not converge here: no reference value, no point
@@ -91,11 +92,11 @@ def main() -> None:
     )
     out = [
         head,
-        "# kind<TAB>points separated by ';', fields a,b,x,value,flag; flag 1 = x within 1e-3 relative of a zero of U",
-        *[
-            "hyperu\t" + ";".join(items[i : i + PER_ROW])
-            for i in range(0, len(items), PER_ROW)
-        ],
+        (
+            "# kind<TAB>points separated by ';', fields a,b,x,value,flag;"
+            " flag 1 = x within 1e-3 relative of a zero of U"
+        ),
+        *["hyperu\t" + ";".join(items[i : i + PER_ROW]) for i in range(0, len(items), PER_ROW)],
     ]
     path = pathlib.Path(args.out)
     path.parent.mkdir(parents=True, exist_ok=True)
