@@ -6,6 +6,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 HEADER = ROOT / "capi/include/ricemath_special.h"
 UNCERTAIN = ROOT / "capi/include/ricemath_special_uncertain.h"
+# Functions that R does not offer: R has no four-argument shape, and ln_hyp1f1 returns two values
+# in one buffer. The page r/README.md names each one.
+R_NOT_OFFERED = {"hyp2f1", "hyp2f1_regularized", "ln_hyp1f1"}
 SHAPES = {"1": "D1", "2": "D2", "3": "D3", "u2": "U2", "i2": "I2"}
 VECTOR_SHAPES = ("V4", "FILL", "ZEROS")
 
@@ -492,6 +495,8 @@ def read_functions() -> list[tuple[str, list[str], list[str]]]:
     found = []
     for match in re.finditer(pattern, HEADER.read_text(encoding="utf-8"), re.MULTILINE):
         if match.group(1).endswith("_f32"):
+            continue
+        if match.group(1) in R_NOT_OFFERED:
             continue
         if match.group(2).startswith("const "):
             # A pointer and a length: the R function takes one numeric vector.
