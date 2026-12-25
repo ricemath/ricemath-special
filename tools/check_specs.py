@@ -39,6 +39,7 @@ MODULES = [
     "fresnel",
     "trig_integrals",
     "stable",
+    "bulk",
 ]
 KEYS = [
     "name",
