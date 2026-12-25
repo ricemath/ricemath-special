@@ -647,7 +647,6 @@ internal static partial class Native
     [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_airy_bip_zeros_f32")]
     internal static partial int AiryBipZerosF32(float len, out float result, ref ErrorDetail detail);
 
-<<<<<<< HEAD
     [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_j_nu")]
     internal static partial int BesselJNu(double nu, double x, out double result, ref ErrorDetail detail);
 
@@ -701,7 +700,7 @@ internal static partial class Native
 
     [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_j_prime_zero_f32")]
     internal static partial int BesselJPrimeZeroF32(uint n, uint k, out float result, ref ErrorDetail detail);
-=======
+
     [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_lambert_w0")]
     internal static partial int LambertW0(double x, out double result, ref ErrorDetail detail);
 
@@ -809,7 +808,6 @@ internal static partial class Native
 
     [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_voigt_profile_dgamma_f32")]
     internal static partial int VoigtProfileDgammaF32(float x, float sigma, float gamma, out float result, ref ErrorDetail detail);
->>>>>>> origin/dev-001
 
     [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_fresnel_c")]
     internal static partial int FresnelC(double x, out double result, ref ErrorDetail detail);

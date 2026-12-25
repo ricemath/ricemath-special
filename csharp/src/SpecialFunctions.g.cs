@@ -2455,7 +2455,6 @@ public static partial class SpecialFunctions
         return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
     }
 
-<<<<<<< HEAD
     /// <summary>The C function <c>rm_special_bessel_j_nu</c>.</summary>
     /// <param name="nu">An input of the function.</param>
     /// <param name="x">An input of the function.</param>
@@ -2669,7 +2668,9 @@ public static partial class SpecialFunctions
     {
         ErrorDetail detail = default;
         int code = Native.BesselJPrimeZeroF32(n, k, out float result, ref detail);
-=======
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
     /// <summary>The C function <c>rm_special_lambert_w0</c>.</summary>
     /// <param name="x">An input of the function.</param>
     /// <returns>The value of the function.</returns>
@@ -3087,7 +3088,6 @@ public static partial class SpecialFunctions
     {
         ErrorDetail detail = default;
         int code = Native.VoigtProfileDgammaF32(x, sigma, gamma, out float result, ref detail);
->>>>>>> origin/dev-001
         return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
     }
 

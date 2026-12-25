@@ -1101,7 +1101,6 @@ Calls the C function `rm_special_airy_bi_zeros`. It returns an array that holds 
 
 Calls the C function `rm_special_airy_bip_zeros`. It returns an array that holds the values in order. An input that the library cannot use throws `SpecialException`.
 
-<<<<<<< HEAD
 ### BesselJNu
 
 **In plain words:** Gives the Bessel function J of real order `nu`.
@@ -1173,7 +1172,7 @@ Calls the C library. An input that the library cannot use, including a case that
 `double BesselJPrimeZero(uint n, uint k)` and an overload with `float` arguments and a `float` result.
 
 Calls the C library. An input that the library cannot use, including a case that is not supported, throws `SpecialException`.
-=======
+
 ### LambertW0
 
 `double LambertW0(double x)` and an overload with `float` arguments and a `float` result.
@@ -1389,7 +1388,6 @@ Calls the C library. An input that the library cannot use, including a case that
 **Result:** dV/dgamma.
 
 **It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
->>>>>>> origin/dev-001
 
 ### FresnelC
 
