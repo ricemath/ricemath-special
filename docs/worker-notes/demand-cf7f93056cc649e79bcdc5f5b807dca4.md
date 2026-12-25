@@ -7,3 +7,4 @@ done: java passes. next python ctypes/pyo3, docs
 done: java committed. python etc not feasible in time; writing docs, changelog, notes, running checks
 committed docs. running other capi tests quickly
 done: R/matlab/cobol gens skip new names; running header-dependent rust tests
+final: C, C#, Java done+tested; others not bound (pages say so). commit done.
