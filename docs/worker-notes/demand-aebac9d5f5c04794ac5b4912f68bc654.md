@@ -31,3 +31,4 @@ gate now fails in R test: r/ lacks lambert/voigt exports; adding
 R replay added; rerunning gate
 - 2026-12-25T03:59:31Z launcher: no commit for 60 s; 2028 s elapsed. Files changed so far: capi/tests/lambert_voigt.rs, docs/worker-notes/demand-aebac9d5f5c04794ac5b4912f68bc654.md, r/R/functions.R, r/man/ricemathspecial-functions.Rd, r/src/ricemath.c, r/tests/testthat/test-replay.R.
 - 2026-12-25T04:00:32Z launcher: no commit for 60 s; 2089 s elapsed. Files changed so far: capi/tests/lambert_voigt.rs, docs/worker-notes/demand-aebac9d5f5c04794ac5b4912f68bc654.md, r/R/functions.R, r/man/ricemathspecial-functions.Rd, r/src/ricemath.c, r/tests/testthat/test-replay.R.
+- 2026-12-25T04:01:33Z launcher: no commit for 60 s; 2149 s elapsed. Files changed so far: capi/tests/lambert_voigt.rs, docs/worker-notes/demand-aebac9d5f5c04794ac5b4912f68bc654.md, r/R/functions.R, r/man/ricemathspecial-functions.Rd, r/src/ricemath.c, r/tests/testthat/test-replay.R.
