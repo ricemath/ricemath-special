@@ -85,7 +85,8 @@ export class SpecialError extends Error {
  *   'airyAiZeros'|
  *   'airyAipZeros'|
  *   'airyBiZeros'|
- *   'airyBipZeros'} Member
+ *   'airyBipZeros'|
+ *   'fresnelC'|'fresnelS'|'fresnelF'|'fresnelG'|'sinIntegral'|'sinIntegralSi'|'cosIntegral'|'cosIntegralCin'|'sinhIntegral'|'coshIntegral'|'trigIntegralF'|'trigIntegralG'|'expintEin'|'expintEi'|'expintEiScaled'|'logIntegral'|'logIntegralOffset'} Member
  * @typedef {Record<Member, (...args: number[]) => number | Float64Array> & {
  *   call: (name: string, args: number[]) => Float64Array
  * }} Functions
@@ -150,6 +151,23 @@ const methods = [
   ["airyAipZeros", "airy_aip_zeros", 1],
   ["airyBiZeros", "airy_bi_zeros", 1],
   ["airyBipZeros", "airy_bip_zeros", 1],
+  ["fresnelC", "fresnel_c", 1],
+  ["fresnelS", "fresnel_s", 1],
+  ["fresnelF", "fresnel_f", 1],
+  ["fresnelG", "fresnel_g", 1],
+  ["sinIntegral", "sin_integral", 1],
+  ["sinIntegralSi", "sin_integral_si", 1],
+  ["cosIntegral", "cos_integral", 1],
+  ["cosIntegralCin", "cos_integral_cin", 1],
+  ["sinhIntegral", "sinh_integral", 1],
+  ["coshIntegral", "cosh_integral", 1],
+  ["trigIntegralF", "trig_integral_f", 1],
+  ["trigIntegralG", "trig_integral_g", 1],
+  ["expintEin", "expint_ein", 1],
+  ["expintEi", "expint_ei", 1],
+  ["expintEiScaled", "expint_ei_scaled", 1],
+  ["logIntegral", "log_integral", 1],
+  ["logIntegralOffset", "log_integral_offset", 1],
 
   ["erfi", "erfi", 1],
   ["lnErfc", "ln_erfc", 1],
@@ -199,9 +217,10 @@ const listMembers = new Set([
   "airyBiZeros",
   "airyBipZeros",
 ]);
+
 /**
  * The stable helper functions: member, name, argument count (-1: the values of one array) and number.
- * Their numbers start at 100, after the numbers of the fixture plan.
+ * Their numbers start at 200, after the numbers of the fixture plan.
  * @type {ReadonlyArray<readonly [string, string, number]>}
  */
 const stable = [
@@ -333,7 +352,7 @@ export async function load(source) {
     /** @param {string} name @param {number[]} args @returns {Float64Array} */
     function call(name, args) {
       const stableAt = stable.findIndex((entry) => entry[1] === name);
-      const id = stableAt >= 0 ? 100 + stableAt : functionNames.indexOf(name);
+      const id = stableAt >= 0 ? 200 + stableAt : functionNames.indexOf(name);
       if (id < 0) throw failure(KIND.BAD_CALL, "", "unknown function name");
       const address = exports.rm_special_wasm_args(args.length);
       new Float64Array(exports.memory.buffer, address >>> 0, args.length).set(args);
@@ -372,6 +391,9 @@ export async function load(source) {
         return listMembers.has(member) ? values : values[0];
       };
     }
+    // The two pairs are two plain calls: Fresnel gives [S, C], sinCosIntegral gives [Si, Ci].
+    result.fresnel = (x) => [result.fresnelS(x), result.fresnelC(x)];
+    result.sinCosIntegral = (x) => [result.sinIntegral(x), result.cosIntegral(x)];
     const table = /** @type {Record<string, unknown>} */ (/** @type {unknown} */ (result));
     for (const [member, name, arity] of stable) {
       table[member] = (/** @type {unknown[]} */ ...args) => {

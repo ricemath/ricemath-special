@@ -16,7 +16,7 @@ setEngine(special);
 const customName = (member: string): string =>
   member.replace(/[A-Z]/g, (c): string => `_${c.toLowerCase()}`);
 const registrations = readFileSync(new URL("../src/functions.ts", import.meta.url), "utf8");
-// The Excel add-in is a separate language folder with its own function list. The Airy,
+// The Excel add-in is a separate language folder with its own function list (48 cells). The Airy,
 // Bessel and spherical Bessel members are wasm-only here: the list members (airy, fill, zeros)
 // return a whole array that one Excel cell cannot hold, and the scalar ones have no registration
 // in excel/src/functions.ts and no fixture rows in the Excel results file.
@@ -39,13 +39,19 @@ function coverage(bindings: typeof bound): void {
     assert.equal(registrations.split(`@customfunction ${id}\n`).length, 2, member);
   }
 }
-const bound: Record<string, (...args: number[]) => number> = Object.fromEntries(
+const referenceReplayed = new Set([
+  ...["fresnel_c", "fresnel_s", "fresnel_f", "fresnel_g", "sin_integral", "sin_integral_si"],
+  ...["cos_integral", "cos_integral_cin", "sinh_integral", "cosh_integral", "trig_integral_f"],
+  ...["trig_integral_g", "expint_ein", "expint_ei", "expint_ei_scaled", "log_integral"],
+  ...["log_integral_offset", "fresnel", "sin_cos_integral"],
+]);
+const bound: Record<string, (...args: number[]) => number | number[][]> = Object.fromEntries(
   Object.entries(functions).filter(([name]): boolean => !stableNames.has(name)),
-) as Record<string, (...args: number[]) => number>;
+) as Record<string, (...args: number[]) => number | number[][]>;
 
 await test("Given all fixtures, when bound functions replay, then bits and Excel errors match", (): void => {
   coverage(bound);
-  assert.equal(Object.keys(bound).length, 48, "all wrapper functions have bindings");
+  assert.equal(Object.keys(bound).length, 67, "all wrapper functions have bindings");
   const native = results(readFileSync(path, "utf8"));
   const extra = results(
     execFileSync("target/debug/examples/fixture_results", ["--extra"], { encoding: "utf8" }),
@@ -67,7 +73,7 @@ await test("Given all fixtures, when bound functions replay, then bits and Excel
       const kind = Number(row.status) & 255;
       assert.equal(row.value, "-", row.row);
       assert.throws(
-        (): number => fn(...args),
+        (): unknown => fn(...args),
         { name: kind === 1 || kind === 2 ? "#NUM!" : "#VALUE!" },
         row.row,
       );
@@ -76,11 +82,12 @@ await test("Given all fixtures, when bound functions replay, then bits and Excel
     seen.set(row.name ?? "", (seen.get(row.name ?? "") ?? 0) + 1);
   }
   const rows = fixtures().filter((row): boolean => row.precision === "f64");
-  for (const name of Object.keys(bound)) {
+  // The Fresnel, trig and Ei functions are replayed in fresnel_trig.test.ts from their own reference files.
+  for (const name of Object.keys(bound).filter((n): boolean => !referenceReplayed.has(n))) {
     assert.equal(seen.get(name), rows.filter((row): boolean => row.function === name).length, name);
     assert.ok(seen.get(name), `${name} has fixture coverage`);
   }
-  console.log(`Excel replay: ${String(replayed)} f64 R rows; all 48 wrapper members covered`);
+  console.log(`Excel replay: ${String(replayed)} f64 R rows; all 67 wrapper members covered`);
 });
 
 await test("Given absent result bits, when parsing an error, then dash stays absent", (): void => {

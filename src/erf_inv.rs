@@ -1,7 +1,7 @@
 //! The inverse error function `erf_inv(p)` and the inverse complementary error function
 //! `erfc_inv(q)`.
 //!
-//! Status: implemented. Row `INVERSE-ERF-AND-ERFC` writes this module and its test file
+//! The module and its test file
 //! `tests/erf_inv.rs`, and sets `status: implemented` in the spec file named below.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the
@@ -196,6 +196,16 @@ fn solve_erfc<T: Float>(q: T) -> Result<T, Error> {
 ///
 /// - [`erf`]: forward error function.
 /// - [`erfc_inv`]: inverse from the complementary tail.
+///
+/// # References
+///
+/// Sources of the method, from `spec/erf_inv.yaml` (a locator is written only if it was read):
+///
+/// - The definitions, series, continued fractions, recurrences and reflection formulas of the gamma, beta, error and incomplete gamma and beta functions, as the handbooks give them; no source text was read in the seed session (locator: missing; read: none).
+/// - Abramowitz, M. and Stegun, I. A. (1964), Handbook of Mathematical Functions (public domain), and the NIST Digital Library of Mathematical Functions (locator: missing; read: none).
+/// - scipy.special (BSD-3-Clause), scipy 1.16.3; its xsf code was not read or ported (locator: route X values only; source not read; read: none).
+///
+/// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn erf_inv<T: Float>(p: T) -> Result<T, Error> {
     check_range("p", p, -T::ONE, T::ONE)?;
     if p == T::ONE || p == -T::ONE {
@@ -256,6 +266,16 @@ pub fn erf_inv<T: Float>(p: T) -> Result<T, Error> {
 ///
 /// - [`erfc`](crate::erfc()): forward complementary error function.
 /// - [`erf_inv`]: inverse from the error-function value.
+///
+/// # References
+///
+/// Sources of the method, from `spec/erf_inv.yaml` (a locator is written only if it was read):
+///
+/// - The definitions, series, continued fractions, recurrences and reflection formulas of the gamma, beta, error and incomplete gamma and beta functions, as the handbooks give them; no source text was read in the seed session (locator: missing; read: none).
+/// - Abramowitz, M. and Stegun, I. A. (1964), Handbook of Mathematical Functions (public domain), and the NIST Digital Library of Mathematical Functions (locator: missing; read: none).
+/// - scipy.special (BSD-3-Clause), scipy 1.16.3; its xsf code was not read or ported (locator: route X values only; source not read; read: none).
+///
+/// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn erfc_inv<T: Float>(q: T) -> Result<T, Error> {
     check_range("q", q, T::ZERO, T::TWO)?;
     if q == T::ZERO || q == T::TWO {
@@ -293,6 +313,14 @@ pub fn erfc_inv<T: Float>(q: T) -> Result<T, Error> {
 ///
 /// # See also
 /// [`ln_normal_quantile`], [`crate::erfcx::normal_cdf`].
+///
+/// # References
+///
+/// Sources of the method, from `spec/normal_quantile.yaml` (a locator is written only if it was read):
+///
+/// - Normal CDF definition and inverse identities; mpmath and scipy reference values only (locator: missing; read: none).
+///
+/// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn normal_quantile<T: Float>(p: T) -> Result<T, Error> {
     check_range("p", p, T::ZERO, T::ONE)?;
     if p == T::ZERO || p == T::ONE {
@@ -324,6 +352,14 @@ pub fn normal_quantile<T: Float>(p: T) -> Result<T, Error> {
 ///
 /// # See also
 /// [`normal_quantile`], [`ln_normal_quantile`].
+///
+/// # References
+///
+/// Sources of the method, from `spec/normal_quantile.yaml` (a locator is written only if it was read):
+///
+/// - Normal CDF definition and inverse identities; mpmath and scipy reference values only (locator: missing; read: none).
+///
+/// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn normal_quantile_upper<T: Float>(q: T) -> Result<T, Error> {
     check_range("q", q, T::ZERO, T::ONE)?;
     value(-normal_quantile(q)?)
@@ -347,6 +383,14 @@ pub fn normal_quantile_upper<T: Float>(q: T) -> Result<T, Error> {
 ///
 /// # See also
 /// [`normal_quantile`], [`ln_normal_cdf`].
+///
+/// # References
+///
+/// Sources of the method, from `spec/normal_quantile.yaml` (a locator is written only if it was read):
+///
+/// - Normal CDF definition and inverse identities; mpmath and scipy reference values only (locator: missing; read: none).
+///
+/// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn ln_normal_quantile<T: Float>(ln_p: T) -> Result<T, Error> {
     check_range("ln_p", ln_p, -T::MAX, T::ZERO)?;
     if ln_p == T::ZERO {

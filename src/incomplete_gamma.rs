@@ -2,7 +2,7 @@
 //!
 //! Exponential integrals: `expint_en`, `expint_e1` (`spec/expint.yaml`).
 //!
-//! Status: implemented. Row `INCOMPLETE-GAMMA-P-Q` writes this module and its test file
+//! The module and its test file
 //! `tests/incomplete_gamma.rs`, and sets `status: implemented` in the spec file named below.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the
@@ -167,6 +167,14 @@ pub fn expint_en<T: Float>(n: u32, x: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`expint_en`] computes the integral for other integer orders.
+///
+/// # References
+///
+/// Sources of the method, from `spec/expint.yaml` (a locator is written only if it was read):
+///
+/// - Definition, series, continued fraction and recurrence; scipy.special (BSD-3-Clause) reference values only; no source text read or code ported (locator: missing; read: none).
+///
+/// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn expint_e1<T: Float>(x: T) -> Result<T, Error> {
     expint_en(1, x)
 }
@@ -287,6 +295,16 @@ pub(crate) fn gamma_pq<T: Float>(a: T, x: T) -> Result<(T, T), Error> {
 /// - [`gamma_q`]: the upper-tail probability.
 /// - [`crate::gamma_p_inv`]: recover `x` from a lower-tail probability.
 /// - [`crate::gamma()`]: the complete gamma function used for normalization.
+///
+/// # References
+///
+/// Sources of the method, from `spec/incomplete_gamma.yaml` (a locator is written only if it was read):
+///
+/// - The definitions, series, continued fractions, recurrences and reflection formulas of the gamma, beta, error and incomplete gamma and beta functions, as the handbooks give them; no source text was read in the seed session (locator: missing; read: none).
+/// - Abramowitz, M. and Stegun, I. A. (1964), Handbook of Mathematical Functions (public domain), and the NIST Digital Library of Mathematical Functions (locator: missing; read: none).
+/// - scipy.special (BSD-3-Clause), scipy 1.16.3; its xsf code was not read or ported (locator: route X values only; source not read; read: none).
+///
+/// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn gamma_p<T: Float>(a: T, x: T) -> Result<T, Error> {
     gamma_pq(a, x).map(|(p, _)| p)
 }
@@ -335,6 +353,16 @@ pub fn gamma_p<T: Float>(a: T, x: T) -> Result<T, Error> {
 /// - [`gamma_p`]: the lower-tail probability.
 /// - [`crate::gamma_q_inv`]: recover `x` from an upper-tail probability.
 /// - [`crate::gamma()`]: the complete gamma function used for normalization.
+///
+/// # References
+///
+/// Sources of the method, from `spec/incomplete_gamma.yaml` (a locator is written only if it was read):
+///
+/// - The definitions, series, continued fractions, recurrences and reflection formulas of the gamma, beta, error and incomplete gamma and beta functions, as the handbooks give them; no source text was read in the seed session (locator: missing; read: none).
+/// - Abramowitz, M. and Stegun, I. A. (1964), Handbook of Mathematical Functions (public domain), and the NIST Digital Library of Mathematical Functions (locator: missing; read: none).
+/// - scipy.special (BSD-3-Clause), scipy 1.16.3; its xsf code was not read or ported (locator: route X values only; source not read; read: none).
+///
+/// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn gamma_q<T: Float>(a: T, x: T) -> Result<T, Error> {
     gamma_pq(a, x).map(|(_, q)| q)
 }

@@ -23,6 +23,11 @@ internal static class Program
             Coverage();
             Fixtures(false);
             Fixtures(true);
+            DataTable("tests/data/lambert_w/lambert_w.tsv", true, false);
+            DataTable("tests/data/lambert_w/lambert_w_f32.tsv", true, true);
+            DataTable("tests/data/faddeeva/faddeeva.tsv", false, false);
+            DataTable("tests/data/faddeeva/faddeeva_f32.tsv", false, true);
+            LambertVoigtErrors();
             TrigEi();
             Errors();
             UncertainTests.Run();
@@ -111,6 +116,8 @@ internal static class Program
             Type expected = pair ? (single ? typeof((float, float)) : typeof((double, double)))
                 : baseName == "error_kind" ? typeof(SpecialErrorKind)
                 : baseName is "error_kind_name" or "version" ? typeof(string)
+                : baseName is "faddeeva_w" or "erf_complex" or "erfc_complex" or "erfi_complex"
+                    ? (single ? typeof((float, float)) : typeof((double, double)))
                 : single ? typeof(float) : typeof(double);
             Require(method.ReturnType == expected, "return type of " + name);
             Require(page.Contains("### " + Pascal(baseName), StringComparison.Ordinal), "README lacks " + baseName);
@@ -205,6 +212,89 @@ internal static class Program
 
         Require(names.Count >= 21 && count > 3000, "incomplete replay");
         Console.WriteLine($"replay {(single ? "float" : "double")}: {count} rows");
+    }
+
+    // Replays the Lambert W and Faddeeva/Voigt tables of tests/data with the bound of the Rust tests.
+    private static void DataTable(string path, bool lambert, bool single)
+    {
+        int count = 0;
+        double eps = Math.ScaleB(1.0, single ? -23 : -52);
+        foreach (string line in File.ReadLines(path))
+        {
+            if (line.StartsWith('#') || line.StartsWith("function", StringComparison.Ordinal) || line.Length == 0)
+            {
+                continue;
+            }
+
+            string[] row = line.Split('\t');
+            if (row[0].EndsWith("_u", StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            int argc = lambert ? 1 : row[0].StartsWith("voigt", StringComparison.Ordinal) ? 3 : 2;
+            string error = lambert ? row[2] : row[4];
+            var arguments = new List<string>(row[1..(1 + argc)]);
+            try
+            {
+                object value = Invoke(row[0], single, arguments);
+                Require(error == "-", "expected an error: " + line);
+                double scale = Number(lambert ? row[5] : row[7]);
+                double k = Number(lambert ? row[6] : row[8]);
+                double miss;
+                if (value is ValueTuple<double, double> pair)
+                {
+                    miss = Math.Sqrt(Math.Pow(pair.Item1 - Number(row[5]), 2) + Math.Pow(pair.Item2 - Number(row[6]), 2));
+                }
+                else if (value is ValueTuple<float, float> pair32)
+                {
+                    miss = Math.Sqrt(Math.Pow(pair32.Item1 - Number(row[5]), 2) + Math.Pow(pair32.Item2 - Number(row[6]), 2));
+                }
+                else
+                {
+                    miss = Math.Abs(Convert.ToDouble(value, CultureInfo.InvariantCulture) - Number(lambert ? row[3] : row[5]));
+                }
+
+                Require(miss <= k * eps * scale, "table " + line);
+                count++;
+            }
+            catch (SpecialException failure)
+            {
+                Require(error != "-", $"unexpected {failure.Message} for {line}");
+                Require(failure.Kind == (error.StartsWith("InvalidInput", StringComparison.Ordinal)
+                    ? SpecialErrorKind.InvalidInput : SpecialErrorKind.NoValue), "error kind " + line);
+            }
+        }
+
+        Require(count > 50, "incomplete table " + path);
+        Console.WriteLine($"table {path}: {count} rows");
+    }
+
+    private static void LambertVoigtErrors()
+    {
+        try
+        {
+            SpecialFunctions.LambertW0(-1.0);
+            throw new InvalidOperationException("no exception");
+        }
+        catch (SpecialException error)
+        {
+            Require(error.Kind == SpecialErrorKind.InvalidInput && error.Field == "x", "W0 below -1/e");
+        }
+
+        try
+        {
+            SpecialFunctions.VoigtProfile(0.0, -1.0, 1.0);
+            throw new InvalidOperationException("no exception");
+        }
+        catch (SpecialException error)
+        {
+            Require(error.Field == "sigma", "negative sigma");
+        }
+
+        var (re, im) = SpecialFunctions.FaddeevaW(0.0, 0.0);
+        Require(re == 1.0 && im == 0.0, "w(0) = 1");
+        Console.WriteLine("lambert and voigt: errors and values");
     }
 
     private static void TrigEi()

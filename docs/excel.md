@@ -241,6 +241,25 @@ Use `=SPECIAL.<NAME>(arguments)` in a cell. All inputs and results are dimension
 | `SPECIAL.SQRT1PM1` | `x`: dimensionless real number, at least -1. | [`SQRT1PM1`](#sqrt1pm1) |
 | `SPECIAL.LOG1PMX` | `x`: dimensionless real number above -1. | [`LOG1PMX`](#log1pmx) |
 | `SPECIAL.HYPOT3` | `x`: dimensionless real number. `y`: dimensionless real number. `z`: dimensionless real number. | [`HYPOT3`](#hypot3) |
+| `SPECIAL.FRESNEL_C` | `x`: finite real number | [`FRESNEL_C`](#fresnel_c) |
+| `SPECIAL.FRESNEL_S` | `x`: finite real number | [`FRESNEL_S`](#fresnel_s) |
+| `SPECIAL.FRESNEL_F` | `x`: finite real number >= 0. | [`FRESNEL_F`](#fresnel_f) |
+| `SPECIAL.FRESNEL_G` | `x`: finite real number >= 0. | [`FRESNEL_G`](#fresnel_g) |
+| `SPECIAL.SIN_INTEGRAL` | `x`: finite real number | [`SIN_INTEGRAL`](#sin_integral) |
+| `SPECIAL.SIN_INTEGRAL_SI` | `x`: finite real number | [`SIN_INTEGRAL_SI`](#sin_integral_si) |
+| `SPECIAL.COS_INTEGRAL` | `x`: finite real number > 0. | [`COS_INTEGRAL`](#cos_integral) |
+| `SPECIAL.COS_INTEGRAL_CIN` | `x`: finite real number | [`COS_INTEGRAL_CIN`](#cos_integral_cin) |
+| `SPECIAL.SINH_INTEGRAL` | `x`: finite real number | [`SINH_INTEGRAL`](#sinh_integral) |
+| `SPECIAL.COSH_INTEGRAL` | `x`: finite real number > 0. | [`COSH_INTEGRAL`](#cosh_integral) |
+| `SPECIAL.TRIG_INTEGRAL_F` | `x`: finite real number > 0. | [`TRIG_INTEGRAL_F`](#trig_integral_f) |
+| `SPECIAL.TRIG_INTEGRAL_G` | `x`: finite real number > 0. | [`TRIG_INTEGRAL_G`](#trig_integral_g) |
+| `SPECIAL.EXPINT_EIN` | `x`: finite real number | [`EXPINT_EIN`](#expint_ein) |
+| `SPECIAL.EXPINT_EI` | `x`: finite real number | [`EXPINT_EI`](#expint_ei) |
+| `SPECIAL.EXPINT_EI_SCALED` | `x`: finite real number | [`EXPINT_EI_SCALED`](#expint_ei_scaled) |
+| `SPECIAL.LOG_INTEGRAL` | `x`: finite real number >= 0. | [`LOG_INTEGRAL`](#log_integral) |
+| `SPECIAL.LOG_INTEGRAL_OFFSET` | `x`: finite real number >= 2. | [`LOG_INTEGRAL_OFFSET`](#log_integral_offset) |
+| `SPECIAL.FRESNEL` | `x`: finite real number | [`FRESNEL`](#fresnel) |
+| `SPECIAL.SIN_COS_INTEGRAL` | `x`: finite real number > 0. | [`SIN_COS_INTEGRAL`](#sin_cos_integral) |
 
 ### `ERF`
 
@@ -2689,6 +2708,409 @@ Use `=SPECIAL.<NAME>(arguments)` in a cell. All inputs and results are dimension
 ```
 
 - **Method:** It uses a form without the loss of digits that the plain formula has, calculated by the same Rust core for every language.
+
+## Fresnel, sine, cosine and exponential integrals
+
+These functions use the same Rust core as the other languages, through the WebAssembly module. The plain call comes first: `=SPECIAL.FRESNEL_C(1)` gives 0.779893400377. All inputs are plain real numbers with no unit. The two pairs, `SPECIAL.FRESNEL` and `SPECIAL.SIN_COS_INTEGRAL`, return two cells in one row (S and C, or Si and Ci); select two cells and enter the formula, or let the sheet spill. The forms for measured arguments (`_U`) are not in the add-in for these functions yet.
+
+### `FRESNEL_C`
+
+- **In plain words:** Gives the cosine Fresnel integral, which describes the diffraction of light at an edge and the shape of a clothoid road curve.
+
+- **Call:** `=SPECIAL.FRESNEL_C(x)`
+- **Inputs:** one number or one cell that holds a number. No range argument is accepted.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number (cell or typed value) | none | real coordinate | finite real number |
+
+- **Result:** one number in the cell, no unit. The value is C(x), the integral of cos(pi t^2/2) from 0 to x.
+- **Errors:** `x` is not finite or is outside the limits (invalid input); the limits are: odd; goes to 1/2. A result that is too large gives no value. Excel shows `#NUM!` for an invalid input or a result that is too large. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.FRESNEL_C(1) | 0.779893400377
+```
+
+- **Method:** A power series for small `x` and fitted Chebyshev auxiliary functions for large `x`, calculated by the same Rust core for every language.
+
+### `FRESNEL_S`
+
+- **In plain words:** Gives the sine Fresnel integral, which describes the diffraction of light at an edge and the shape of a clothoid road curve.
+
+- **Call:** `=SPECIAL.FRESNEL_S(x)`
+- **Inputs:** one number or one cell that holds a number. No range argument is accepted.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number (cell or typed value) | none | real coordinate | finite real number |
+
+- **Result:** one number in the cell, no unit. The value is S(x), the integral of sin(pi t^2/2) from 0 to x.
+- **Errors:** `x` is not finite or is outside the limits (invalid input); the limits are: odd; goes to 1/2. A result that is too large gives no value. Excel shows `#NUM!` for an invalid input or a result that is too large. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.FRESNEL_S(1) | 0.43825914739
+```
+
+- **Method:** A power series for small `x` and fitted Chebyshev auxiliary functions for large `x`, calculated by the same Rust core for every language.
+
+### `FRESNEL_F`
+
+- **In plain words:** Gives the auxiliary function f of the Fresnel integrals. It is smooth for large x, where C and S lose digits.
+
+- **Call:** `=SPECIAL.FRESNEL_F(x)`
+- **Inputs:** one number or one cell that holds a number. No range argument is accepted.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number (cell or typed value) | none | real coordinate | finite real number >= 0. |
+
+- **Result:** one number in the cell, no unit. The value is f(x) of DLMF 7.2.10.
+- **Errors:** `x` is not finite or is outside the limits (invalid input); the limits are: x >= 0. A result that is too large gives no value. Excel shows `#NUM!` for an invalid input or a result that is too large. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.FRESNEL_F(1.5) | 0.203418431226
+```
+
+- **Method:** A power series for small `x` and fitted Chebyshev auxiliary functions for large `x`, calculated by the same Rust core for every language.
+
+### `FRESNEL_G`
+
+- **In plain words:** Gives the auxiliary function g of the Fresnel integrals. It is smooth for large x, where C and S lose digits.
+
+- **Call:** `=SPECIAL.FRESNEL_G(x)`
+- **Inputs:** one number or one cell that holds a number. No range argument is accepted.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number (cell or typed value) | none | real coordinate | finite real number >= 0. |
+
+- **Result:** one number in the cell, no unit. The value is g(x) of DLMF 7.2.11.
+- **Errors:** `x` is not finite or is outside the limits (invalid input); the limits are: x >= 0. A result that is too large gives no value. Excel shows `#NUM!` for an invalid input or a result that is too large. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.FRESNEL_G(1.5) | 0.0250097969428
+```
+
+- **Method:** A power series for small `x` and fitted Chebyshev auxiliary functions for large `x`, calculated by the same Rust core for every language.
+
+### `SIN_INTEGRAL`
+
+- **In plain words:** Gives the sine integral. It appears in signal processing (the Gibbs overshoot) and in antenna theory.
+
+- **Call:** `=SPECIAL.SIN_INTEGRAL(x)`
+- **Inputs:** one number or one cell that holds a number. No range argument is accepted.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number (cell or typed value) | none | real coordinate | finite real number |
+
+- **Result:** one number in the cell, no unit. The value is Si(x), the integral of sin t / t from 0 to x.
+- **Errors:** `x` is not finite or is outside the limits (invalid input); the limits are: odd; goes to pi/2. A result that is too large gives no value. Excel shows `#NUM!` for an invalid input or a result that is too large. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.SIN_INTEGRAL(1) | 0.946083070367
+```
+
+- **Method:** A power series for small `x` and fitted Chebyshev auxiliary functions for large `x`, calculated by the same Rust core for every language.
+
+### `SIN_INTEGRAL_SI`
+
+- **In plain words:** Gives Si(x) minus pi/2 without the loss of digits for large x.
+
+- **Call:** `=SPECIAL.SIN_INTEGRAL_SI(x)`
+- **Inputs:** one number or one cell that holds a number. No range argument is accepted.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number (cell or typed value) | none | real coordinate | finite real number |
+
+- **Result:** one number in the cell, no unit. The value is si(x) = Si(x) - pi/2.
+- **Errors:** `x` is not finite or is outside the limits (invalid input); the limits are: none. A result that is too large gives no value. Excel shows `#NUM!` for an invalid input or a result that is too large. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.SIN_INTEGRAL_SI(10) | 0.087551267424
+```
+
+- **Method:** A power series for small `x` and fitted Chebyshev auxiliary functions for large `x`, calculated by the same Rust core for every language.
+
+### `COS_INTEGRAL`
+
+- **In plain words:** Gives the cosine integral. It appears in signal processing and in antenna theory.
+
+- **Call:** `=SPECIAL.COS_INTEGRAL(x)`
+- **Inputs:** one number or one cell that holds a number. No range argument is accepted.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number (cell or typed value) | none | real coordinate | finite real number > 0. |
+
+- **Result:** one number in the cell, no unit. The value is Ci(x).
+- **Errors:** `x` is not finite or is outside the limits (invalid input); the limits are: x > 0. A result that is too large gives no value. Excel shows `#NUM!` for an invalid input or a result that is too large. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.COS_INTEGRAL(1) | 0.337403922901
+```
+
+- **Method:** A power series for small `x` and fitted Chebyshev auxiliary functions for large `x`, calculated by the same Rust core for every language.
+
+### `COS_INTEGRAL_CIN`
+
+- **In plain words:** Gives the entire form of the cosine integral. It is defined at 0 and is even.
+
+- **Call:** `=SPECIAL.COS_INTEGRAL_CIN(x)`
+- **Inputs:** one number or one cell that holds a number. No range argument is accepted.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number (cell or typed value) | none | real coordinate | finite real number |
+
+- **Result:** one number in the cell, no unit. The value is Cin(x).
+- **Errors:** `x` is not finite or is outside the limits (invalid input); the limits are: even; Cin(0) = 0. A result that is too large gives no value. Excel shows `#NUM!` for an invalid input or a result that is too large. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.COS_INTEGRAL_CIN(1) | 0.239811742001
+```
+
+- **Method:** A power series for small `x` and fitted Chebyshev auxiliary functions for large `x`, calculated by the same Rust core for every language.
+
+### `SINH_INTEGRAL`
+
+- **In plain words:** Gives the hyperbolic sine integral.
+
+- **Call:** `=SPECIAL.SINH_INTEGRAL(x)`
+- **Inputs:** one number or one cell that holds a number. No range argument is accepted.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number (cell or typed value) | none | real coordinate | finite real number |
+
+- **Result:** one number in the cell, no unit. The value is Shi(x), the integral of sinh t / t from 0 to x.
+- **Errors:** `x` is not finite or is outside the limits (invalid input); the limits are: odd; no value past about 713. A result that is too large gives no value. Excel shows `#NUM!` for an invalid input or a result that is too large. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.SINH_INTEGRAL(1) | 1.05725087538
+```
+
+- **Method:** A power series for small `x` and fitted Chebyshev auxiliary functions for large `x`, calculated by the same Rust core for every language.
+
+### `COSH_INTEGRAL`
+
+- **In plain words:** Gives the hyperbolic cosine integral.
+
+- **Call:** `=SPECIAL.COSH_INTEGRAL(x)`
+- **Inputs:** one number or one cell that holds a number. No range argument is accepted.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number (cell or typed value) | none | real coordinate | finite real number > 0. |
+
+- **Result:** one number in the cell, no unit. The value is Chi(x).
+- **Errors:** `x` is not finite or is outside the limits (invalid input); the limits are: x > 0; no value past about 713. A result that is too large gives no value. Excel shows `#NUM!` for an invalid input or a result that is too large. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.COSH_INTEGRAL(1) | 0.83786694098
+```
+
+- **Method:** A power series for small `x` and fitted Chebyshev auxiliary functions for large `x`, calculated by the same Rust core for every language.
+
+### `TRIG_INTEGRAL_F`
+
+- **In plain words:** Gives the auxiliary function f. It is smooth for large x, where Si and Ci lose digits.
+
+- **Call:** `=SPECIAL.TRIG_INTEGRAL_F(x)`
+- **Inputs:** one number or one cell that holds a number. No range argument is accepted.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number (cell or typed value) | none | real coordinate | finite real number > 0. |
+
+- **Result:** one number in the cell, no unit. The value is f(x) of DLMF 6.2.17.
+- **Errors:** `x` is not finite or is outside the limits (invalid input); the limits are: x > 0. A result that is too large gives no value. Excel shows `#NUM!` for an invalid input or a result that is too large. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.TRIG_INTEGRAL_F(2) | 0.399020988594
+```
+
+- **Method:** A power series for small `x` and fitted Chebyshev auxiliary functions for large `x`, calculated by the same Rust core for every language.
+
+### `TRIG_INTEGRAL_G`
+
+- **In plain words:** Gives the auxiliary function g. It is smooth for large x, where Si and Ci lose digits.
+
+- **Call:** `=SPECIAL.TRIG_INTEGRAL_G(x)`
+- **Inputs:** one number or one cell that holds a number. No range argument is accepted.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number (cell or typed value) | none | real coordinate | finite real number > 0. |
+
+- **Result:** one number in the cell, no unit. The value is g(x) of DLMF 6.2.18.
+- **Errors:** `x` is not finite or is outside the limits (invalid input); the limits are: x > 0. A result that is too large gives no value. Excel shows `#NUM!` for an invalid input or a result that is too large. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.TRIG_INTEGRAL_G(2) | 0.144545303037
+```
+
+- **Method:** A power series for small `x` and fitted Chebyshev auxiliary functions for large `x`, calculated by the same Rust core for every language.
+
+### `EXPINT_EIN`
+
+- **In plain words:** Gives the entire exponential integral. It is defined at 0, where E1 has a pole.
+
+- **Call:** `=SPECIAL.EXPINT_EIN(x)`
+- **Inputs:** one number or one cell that holds a number. No range argument is accepted.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number (cell or typed value) | none | real coordinate | finite real number |
+
+- **Result:** one number in the cell, no unit. The value is Ein(x), the integral of (1 - exp(-t))/t from 0 to x.
+- **Errors:** `x` is not finite or is outside the limits (invalid input); the limits are: no value below about -710. A result that is too large gives no value. Excel shows `#NUM!` for an invalid input or a result that is too large. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.EXPINT_EIN(1) | 0.796599599297
+```
+
+- **Method:** A power series for small `x` and fitted Chebyshev auxiliary functions for large `x`, calculated by the same Rust core for every language.
+
+### `EXPINT_EI`
+
+- **In plain words:** Gives the exponential integral Ei. For negative x it equals minus E1 of -x.
+
+- **Call:** `=SPECIAL.EXPINT_EI(x)`
+- **Inputs:** one number or one cell that holds a number. No range argument is accepted.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number (cell or typed value) | none | real coordinate | finite real number |
+
+- **Result:** one number in the cell, no unit. The value is Ei(x).
+- **Errors:** `x` is not finite or is outside the limits (invalid input); the limits are: Ei(0) is minus infinity; no value above about 709.7. A result that is too large gives no value. Excel shows `#NUM!` for an invalid input or a result that is too large. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.EXPINT_EI(1) | 1.89511781636
+```
+
+- **Method:** A power series for small `x` and fitted Chebyshev auxiliary functions for large `x`, calculated by the same Rust core for every language.
+
+### `EXPINT_EI_SCALED`
+
+- **In plain words:** Gives Ei scaled by exp(-x), which stays finite for large x.
+
+- **Call:** `=SPECIAL.EXPINT_EI_SCALED(x)`
+- **Inputs:** one number or one cell that holds a number. No range argument is accepted.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number (cell or typed value) | none | real coordinate | finite real number |
+
+- **Result:** one number in the cell, no unit. The value is exp(-x) Ei(x).
+- **Errors:** `x` is not finite or is outside the limits (invalid input); the limits are: the value at 0 is minus infinity. A result that is too large gives no value. Excel shows `#NUM!` for an invalid input or a result that is too large. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.EXPINT_EI_SCALED(10) | 0.113147020473
+```
+
+- **Method:** A power series for small `x` and fitted Chebyshev auxiliary functions for large `x`, calculated by the same Rust core for every language.
+
+### `LOG_INTEGRAL`
+
+- **In plain words:** Gives the logarithmic integral. It approximates the number of primes below x.
+
+- **Call:** `=SPECIAL.LOG_INTEGRAL(x)`
+- **Inputs:** one number or one cell that holds a number. No range argument is accepted.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number (cell or typed value) | none | real coordinate | finite real number >= 0. |
+
+- **Result:** one number in the cell, no unit. The value is li(x), the integral of 1/ln t from 0 to x.
+- **Errors:** `x` is not finite or is outside the limits (invalid input); the limits are: x >= 0; li(1) is minus infinity. A result that is too large gives no value. Excel shows `#NUM!` for an invalid input or a result that is too large. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.LOG_INTEGRAL(10) | 6.16559950479
+```
+
+- **Method:** A power series for small `x` and fitted Chebyshev auxiliary functions for large `x`, calculated by the same Rust core for every language.
+
+### `LOG_INTEGRAL_OFFSET`
+
+- **In plain words:** Gives the offset logarithmic integral, the usual form of the prime counting estimate.
+
+- **Call:** `=SPECIAL.LOG_INTEGRAL_OFFSET(x)`
+- **Inputs:** one number or one cell that holds a number. No range argument is accepted.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number (cell or typed value) | none | real coordinate | finite real number >= 2. |
+
+- **Result:** one number in the cell, no unit. The value is li(x) - li(2).
+- **Errors:** `x` is not finite or is outside the limits (invalid input); the limits are: x >= 2. A result that is too large gives no value. Excel shows `#NUM!` for an invalid input or a result that is too large. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.LOG_INTEGRAL_OFFSET(100) | 29.080977804
+```
+
+- **Method:** A power series for small `x` and fitted Chebyshev auxiliary functions for large `x`, calculated by the same Rust core for every language.
+
+### `FRESNEL`
+
+- **In plain words:** Gives both Fresnel integrals at once, as a row of two cells.
+
+- **Call:** `=SPECIAL.FRESNEL(x)`
+- **Inputs:** one number or one cell that holds a number. No range argument is accepted.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number (cell or typed value) | none | real coordinate | finite real number |
+
+- **Result:** one row of two numbers, no unit: S(x) in the first cell and C(x) in the second.
+- **Errors:** `x` is not finite or is outside the limits (invalid input); the limits are: finite x. A result that is too large gives no value. Excel shows `#NUM!` for an invalid input or a result that is too large. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- pair example -->
+```text
+=SPECIAL.FRESNEL(2.5) | 0.61918175582 | 0.457413009642
+```
+
+- **Method:** A power series for small `x` and fitted Chebyshev auxiliary functions for large `x`, calculated by the same Rust core for every language.
+
+### `SIN_COS_INTEGRAL`
+
+- **In plain words:** Gives Si and Ci at once, as a row of two cells.
+
+- **Call:** `=SPECIAL.SIN_COS_INTEGRAL(x)`
+- **Inputs:** one number or one cell that holds a number. No range argument is accepted.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number (cell or typed value) | none | real coordinate | finite real number > 0. |
+
+- **Result:** one row of two numbers, no unit: Si(x) in the first cell and Ci(x) in the second.
+- **Errors:** `x` is not finite or is outside the limits (invalid input); the limits are: x > 0. A result that is too large gives no value. Excel shows `#NUM!` for an invalid input or a result that is too large. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- pair example -->
+```text
+=SPECIAL.SIN_COS_INTEGRAL(1) | 0.946083070367 | 0.337403922901
+```
+
+- **Method:** A power series for small `x` and fitted Chebyshev auxiliary functions for large `x`, calculated by the same Rust core for every language.
 
 ## Uncertainty
 
