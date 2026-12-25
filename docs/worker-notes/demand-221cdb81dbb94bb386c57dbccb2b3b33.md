@@ -1,0 +1,2 @@
+- Plan: scrub task names, plan row, private file names from 22 cited lines (CHANGELOG, spec, src comments); add tools/check_user_text.py + self-test; add step to tools/gate.sh; run focused tests only.
+- Gate says: ruff-baseline pairs differ, lints. Investigate after scrub.
