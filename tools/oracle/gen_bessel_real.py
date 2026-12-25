@@ -10,6 +10,7 @@ mpmath is the oracle only: no code of it is in src/.
 import argparse
 import importlib
 import sys
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
@@ -102,7 +103,7 @@ def ik(nu: float, x: float) -> list[str]:
     return [cell(i), cell(k), cell(i * mp.exp(-y)), cell(k * mp.exp(y))]
 
 
-def points(nus=NUS, xs=XS) -> list[tuple[float, float]]:
+def points(nus: Sequence[float] = NUS, xs: Sequence[float] = XS) -> list[tuple[float, float]]:
     """Return the grid of 1000 points or more: the table of x and the transition x ~ nu."""
     out = [(nu, x) for nu in nus for x in xs]
     for nu in nus:
