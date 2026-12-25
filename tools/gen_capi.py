@@ -192,6 +192,13 @@ def split_functions(line: str, number: int) -> list[str] | None:
     return result
 
 
+def group_comment(short: str) -> list[str]:
+    """Give the group comment that leads the exports of one function."""
+    if short == "log1pexp":
+        return ["/* stable helpers */"]
+    return [f"/* {GROUPS[short]} */"] if short in GROUPS else []
+
+
 def functions(line: str, number: int) -> list[str]:
     """Map a supported f1, f2 or f3 invocation in source order."""
     split = split_functions(line, number)
@@ -228,9 +235,7 @@ def functions(line: str, number: int) -> list[str]:
             or not all(re.fullmatch(r"[a-z][a-z0-9_]*", arg) for arg in args)
             or not name.startswith("rm_special_")):
         fail(number, line)
-    result = [f"/* {GROUPS[short]} */"] if short in GROUPS else []
-    if short == "log1pexp":
-        result = ["/* stable helpers */"]
+    result = group_comment(short)
     for symbol, kind in ((name, "double"), (single, "float")):
         if match[1] in ("_fill", "_zeros"):
             lead = kind + " x, " if match[1] == "_fill" else ""
