@@ -1888,6 +1888,88 @@ The Gauss hypergeometric function `F(a, b; c; x) = sum (a)_s (b)_s x^s / ((c)_s 
 
 **How it fits:** Built on [hyp2f1](#hyp2f1).
 
+## Zeros of Bessel functions
+
+### bessel_j_zero
+
+**In plain words:** Gives the k-th positive zero of the Bessel function J of order `n`. Use it for the vibration modes of a round membrane.
+
+**Inputs:**
+- `n`: the order, a whole number from 0 to 100.
+- `k`: the index of the zero, from 1 to 1000.
+
+**Result:** A real number, no unit (the zero, as the argument `x` of the Bessel function).
+
+**It fails when:** `n` is above 100, `k` is 0 or above 1000 (not supported).
+
+**Method:** The first zero comes from a table; the next zeros are bracketed by the sign change of the function and refined by Newton steps kept inside the bracket. See `docs/expansion/bessel-zeros-rs.md`.
+
+**More detail:** The relative error is at most 4 ulp (8.9e-16). A zero is a constant, so there is no uncertainty form. For example `bessel_j_zero::<f64>(0, 1)` is 2.404825557695773 and `bessel_j_zero::<f64>(0, 5)` is 14.930917708487786.
+
+**Uncertain form:** none. `bessel_j_zero` takes plain numbers only. Reason: a zero is a constant.
+
+**How it fits:** Companion of [bessel_jn](#bessel_jn) and [bessel_yn](#bessel_yn); the zeros give the modes of a round drum and the cut-off of a round waveguide.
+
+### bessel_y_zero
+
+**In plain words:** Gives the k-th positive zero of the Bessel function Y of order `n`.
+
+**Inputs:**
+- `n`: the order, a whole number from 0 to 100.
+- `k`: the index of the zero, from 1 to 1000.
+
+**Result:** A real number, no unit (the zero, as the argument `x` of the Bessel function).
+
+**It fails when:** `n` is above 100, `k` is 0 or above 1000 (not supported).
+
+**Method:** The first zero comes from a table; the next zeros are bracketed by the sign change of the function and refined by Newton steps kept inside the bracket. See `docs/expansion/bessel-zeros-rs.md`.
+
+**More detail:** The relative error is at most 4 ulp (8.9e-16). A zero is a constant, so there is no uncertainty form. For example `bessel_y_zero::<f64>(0, 1)` is 0.8935769662791675.
+
+**Uncertain form:** none. `bessel_y_zero` takes plain numbers only. Reason: a zero is a constant.
+
+**How it fits:** Companion of [bessel_jn](#bessel_jn) and [bessel_yn](#bessel_yn); the zeros give the modes of a round drum and the cut-off of a round waveguide.
+
+### bessel_j_prime_zero
+
+**In plain words:** Gives the k-th positive zero of the derivative of J of order `n`. Use it for the cut-off of the TE modes of a round waveguide.
+
+**Inputs:**
+- `n`: the order, a whole number from 0 to 100.
+- `k`: the index of the zero, from 1 to 1000.
+
+**Result:** A real number, no unit (the zero, as the argument `x` of the Bessel function).
+
+**It fails when:** `n` is above 100, `k` is 0 or above 1000 (not supported).
+
+**Method:** The first zero comes from a table; the next zeros are bracketed by the sign change of the function and refined by Newton steps kept inside the bracket. See `docs/expansion/bessel-zeros-rs.md`.
+
+**More detail:** The relative error is at most 4 ulp (8.9e-16). A zero is a constant, so there is no uncertainty form. For `n = 0` the zero at `x = 0` is not counted, so the first zero is 3.8317059702075123; other libraries differ. For example `bessel_j_prime_zero::<f64>(1, 1)` is 1.8411837813406593.
+
+**Uncertain form:** none. `bessel_j_prime_zero` takes plain numbers only. Reason: a zero is a constant.
+
+**How it fits:** Companion of [bessel_jn](#bessel_jn) and [bessel_yn](#bessel_yn); the zeros give the modes of a round drum and the cut-off of a round waveguide.
+
+### bessel_j_zeros
+
+**In plain words:** Fills a slice with the first zeros of J of order `n`, in one pass.
+
+**Inputs:**
+- `n`: the order, a whole number from 0 to 100.
+- `out`: the slice to fill; its length (at most 1000) is the number of zeros.
+
+**Result:** Nothing; the slice `out` holds the first zeros in rising order.
+
+**It fails when:** `n` is above 100, `k` is 0 or above 1000, or `out` has more than 1000 places (not supported).
+
+**Method:** The first zero comes from a table; the next zeros are bracketed by the sign change of the function and refined by Newton steps kept inside the bracket. See `docs/expansion/bessel-zeros-rs.md`.
+
+**More detail:** The relative error is at most 4 ulp (8.9e-16). A zero is a constant, so there is no uncertainty form. For example with a slice of 3 places and `n = 0` the third zero is 8.653727912911012.
+
+**Uncertain form:** none. `bessel_j_zeros` takes plain numbers only. Reason: fills a slice of zeros; no single output.
+
+**How it fits:** Companion of [bessel_jn](#bessel_jn) and [bessel_yn](#bessel_yn); the zeros give the modes of a round drum and the cut-off of a round waveguide.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
@@ -1995,6 +2077,132 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **More detail:** The relative error is at most 5e-15 (1e-13 near `x` = `nu`). For example `bessel_ik_nu(0.5_f64, 1.0)` is (0.9376748882454877, 0.46106850444789456).
 
 **How it fits:** Real-order companion of [bessel_in](#bessel_in) and [bessel_kn](#bessel_kn).
+
+## Polylogarithm, Fermi-Dirac and Bose-Einstein integrals
+
+The polylogarithm `Li_s(x)` is the sum of `x^n / n^s` for `n = 1, 2, ...`. The Fermi-Dirac integral `F_s(x)` gives the carrier density of a degenerate gas; the Bose-Einstein integral `G_s(x)` gives the density of a Bose gas. They are linked by `F_s(x) = -Li_{s+1}(-e^x)` and `G_s(x) = Li_{s+1}(e^x)`. Both integrals include the factor `1/Gamma(s+1)`: some physics texts leave it out, so multiply by `Gamma(s+1)` to get their integral. The functions work for `f32` and `f64`. See `docs/expansion/polylog-and-fermi-dirac-rs.md`.
+
+### polylog
+
+**In plain words:** Gives the polylogarithm `Li_s(x)` of real order `s` for real `x` up to 1.
+
+**Inputs:**
+- `s`: the order, a real number, no unit, finite (guaranteed from -10 to 30)
+- `x`: a real number, no unit, finite, at most 1 (at 1 the order must be above 1)
+
+**Result:** The value `Li_s(x)`, no unit. `Li_s(1)` is `zeta(s)`.
+
+**It fails when:** `s` or `x` is not finite, `x > 1` (the value is complex), or `x = 1` with `s <= 1` (invalid input). The text "not supported" (no value) means that no method reaches 1e-13 there: non-whole `s < 0` with `x < -1`, and non-whole `s` within 0.01 of a whole number for `1/2 < x < 1`.
+
+**Uncertain form:** `polylog_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for each input, in the order of the plain call. `polylog_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite s, finite x at most 1; x = 1 needs s > 1; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** corners (a formula change that the full gradient covers: the result is given with a near_limit warning and the larger std_dev) at the method switches of the plain call; no jump is known inside the range. An output with no finite slope (a pole or an overflow) is unavailable and the reason is given; a function with one output then gives an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
+**Method:** Series for `|x| <= 1/2`; closed forms for whole `s <= 1`; `dilog` for `s = 2`; an expansion in `ln x` with `zeta` for `1/2 < x < 1`; the Fermi-Dirac integral for `x < -1/2`.
+
+**More detail:** The relative error is at most 3.2e-14 in the tests. For example `polylog(3.0_f64, 0.5)` is 0.5372131936080402.
+
+**How it fits:** [fermi_dirac](#fermi_dirac) and [bose_einstein](#bose_einstein) are `Li` at `-e^x` and `e^x`; [zeta](#zeta) is the value at `x = 1`.
+
+
+### fermi_dirac
+
+**In plain words:** Gives the Fermi-Dirac integral `F_s(x)` of order `s`: the integral of `t^s / (e^(t-x) + 1)` from 0 to infinity, divided by `Gamma(s+1)`.
+
+**Inputs:**
+- `s`: the order, a real number, no unit, above -1 (guaranteed up to 30)
+- `x`: a real number, no unit, finite: the chemical potential in units of `kT` (guaranteed from -700 to 100000)
+
+**Result:** The value `F_s(x)`, no unit. For `x` far below 0 it is `e^x`; for large `x` it is about `x^(s+1) / Gamma(s+2)`.
+
+**It fails when:** `s` or `x` is not finite, or `s <= -1` (invalid input). The result is above the largest number (no value).
+
+**Uncertain form:** `fermi_dirac_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for each input, in the order of the plain call. `fermi_dirac_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite s above -1 and finite x; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** corners (a formula change that the full gradient covers: the result is given with a near_limit warning and the larger std_dev) at the method switches of the plain call; no jump is known inside the range. An output with no finite slope (a pole or an overflow) is unavailable and the reason is given; a function with one output then gives an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
+**Method:** Series for `x <= -ln 2`; otherwise a fixed tanh-sinh quadrature of the integral, split at the knee `t = x`.
+
+**More detail:** The relative error is at most 3.2e-14 in the tests. For example `fermi_dirac(0.5_f64, 0.0)` is 0.765147024625408.
+
+**How it fits:** [fermi_dirac_half](#fermi_dirac_half) and the two other named orders call it; `dF_s/dx = F_{s-1}(x)`.
+
+
+### fermi_dirac_minus_half
+
+**In plain words:** Gives the Fermi-Dirac integral of order -1/2, with the factor `1/Gamma(1/2)`. Use it for the carrier density of a semiconductor and for a degenerate electron gas.
+
+**Inputs:**
+- `x`: a real number, no unit, finite (guaranteed from -700 to 100000)
+
+**Result:** The value `F_(-1/2)(x)`, no unit.
+
+**It fails when:** `x` is not finite (invalid input). The result is above the largest number (no value).
+
+**Uncertain form:** none. `fermi_dirac_minus_half` takes plain numbers only. Reason: a one-argument wrapper of `fermi_dirac`; use `fermi_dirac_u` with order -0.5.
+
+**Method:** The same as [fermi_dirac](#fermi_dirac) with the fixed order.
+
+**More detail:** The relative error is at most 3.2e-14 in the tests. For example `fermi_dirac_minus_half(0.0_f64)` is the same as `fermi_dirac(-0.5_f64, 0.0)`.
+
+**How it fits:** A named order of [fermi_dirac](#fermi_dirac).
+
+
+### fermi_dirac_half
+
+**In plain words:** Gives the Fermi-Dirac integral of order 1/2, with the factor `1/Gamma(3/2)`. Use it for the carrier density of a semiconductor and for a degenerate electron gas.
+
+**Inputs:**
+- `x`: a real number, no unit, finite (guaranteed from -700 to 100000)
+
+**Result:** The value `F_(1/2)(x)`, no unit.
+
+**It fails when:** `x` is not finite (invalid input). The result is above the largest number (no value).
+
+**Uncertain form:** none. `fermi_dirac_half` takes plain numbers only. Reason: a one-argument wrapper of `fermi_dirac`; use `fermi_dirac_u` with order 0.5.
+
+**Method:** The same as [fermi_dirac](#fermi_dirac) with the fixed order.
+
+**More detail:** The relative error is at most 3.2e-14 in the tests. For example `fermi_dirac_half(5.0_f64)` is 8.844208895242954`.
+
+**How it fits:** A named order of [fermi_dirac](#fermi_dirac).
+
+
+### fermi_dirac_three_halves
+
+**In plain words:** Gives the Fermi-Dirac integral of order 3/2, with the factor `1/Gamma(5/2)`. Use it for the carrier density of a semiconductor and for a degenerate electron gas.
+
+**Inputs:**
+- `x`: a real number, no unit, finite (guaranteed from -700 to 100000)
+
+**Result:** The value `F_(3/2)(x)`, no unit.
+
+**It fails when:** `x` is not finite (invalid input). The result is above the largest number (no value).
+
+**Uncertain form:** none. `fermi_dirac_three_halves` takes plain numbers only. Reason: a one-argument wrapper of `fermi_dirac`; use `fermi_dirac_u` with order 1.5.
+
+**Method:** The same as [fermi_dirac](#fermi_dirac) with the fixed order.
+
+**More detail:** The relative error is at most 3.2e-14 in the tests. For example `fermi_dirac_three_halves(0.0_f64)` is the same as `fermi_dirac(1.5_f64, 0.0)`.
+
+**How it fits:** A named order of [fermi_dirac](#fermi_dirac).
+
+
+### bose_einstein
+
+**In plain words:** Gives the Bose-Einstein integral `G_s(x)` of order `s`: the integral of `t^s / (e^(t-x) - 1)` from 0 to infinity, divided by `Gamma(s+1)`.
+
+**Inputs:**
+- `s`: the order, a real number, no unit, above -1 (above 0 when `x = 0`)
+- `x`: a real number, no unit, at most 0
+
+**Result:** The value `G_s(x)`, no unit. `G_s(0)` is `zeta(s+1)`.
+
+**It fails when:** `s` or `x` is not finite, `s <= -1`, `x > 0`, or `x = 0` with `s <= 0` (invalid input). The text "not supported" (no value) means a non-whole `s + 1` within 0.01 of a whole number for `-ln 2 < x < 0`.
+
+**Uncertain form:** `bose_einstein_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for each input, in the order of the plain call. `bose_einstein_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite s above -1 and x at most 0; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** corners (a formula change that the full gradient covers: the result is given with a near_limit warning and the larger std_dev) at the method switches of the plain call; no jump is known inside the range. An output with no finite slope (a pole or an overflow) is unavailable and the reason is given; a function with one output then gives an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
+**Method:** Series for `x <= -ln 2`; otherwise the expansion in `x` with `zeta` and `Gamma`.
+
+**More detail:** The relative error is at most 3.2e-14 in the tests. For example `bose_einstein(0.5_f64, -1.0)` is 0.428440734599838.
+
+**How it fits:** `G_s(x) = Li_{s+1}(e^x)`; [polylog](#polylog) and [fermi_dirac](#fermi_dirac) are the related functions.
 
 ## Fresnel and trigonometric integrals
 
