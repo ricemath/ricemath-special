@@ -30,6 +30,7 @@ internal static class Program
             LambertVoigtErrors();
             TrigEi();
             Errors();
+            UncertainTests.Run();
             StableData(false);
             StableData(true);
             StableInvalid();
