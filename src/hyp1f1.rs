@@ -518,6 +518,7 @@ pub fn hyperu(a: f64, b: f64, x: f64) -> Result<f64, Error> {
     let t1 = c1 * m1;
     let t2 = c2 * libm::pow(x, 1.0 - b) * m2;
     let u = t1 + t2;
+    if std::env::var("DBGU").is_ok() { eprintln!("DBG c={c:e} c1={c1:e} c2={c2:e} m1={m1:e} m2={m2:e} t1={t1:e} t2={t2:e}"); }
     if !u.is_finite() || u == 0.0 || (t1.abs() + t2.abs()) / u.abs() > U_LOSS_LIMIT {
         return Err(u_unsupported());
     }
