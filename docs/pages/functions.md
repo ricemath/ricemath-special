@@ -1150,8 +1150,110 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 **How it fits:** Same values as [bessel_kne](#bessel_kne).
 
 
+**Bessel functions of real order**
+In module `bessel_real`. `nu` and `x` have no unit. Valid range: `|nu| <= 200`, `0 <= x <= 1e5`; other input is an invalid-input error. Some non-whole `nu` with large `x` give "not supported" for J and Y (see docs/expansion/bessel-real-order-rs.md). The `_u` forms take an exact `nu` and a `Measured` `x`.
+
+### bessel_j_nu_u
+
+**In plain words:** Gives J of real order with a standard uncertainty in `x`. The order has no uncertainty.
+
+**Inputs:**
+- `nu`: exact order, `-199 <= nu <= 200`.
+- `x`: a `Measured` number, `0 < x <= 1e5`.
+
+**Result:** the value of `bessel_j_nu` and `|slope| * std_dev`; the slope is from a recurrence (derived and confirmed with mpmath).
+
+**It fails when:** the plain call fails (invalid input), `std_dev` is invalid, or the slope needs `x = 0` or an order below -200 (not supported).
+
+**Example:** `bessel_j_nu_u(0.5_f64, Measured::new(1.0, 0.01).unwrap())` has the value of `bessel_j_nu(0.5, 1.0)`.
+
+**Uncertain form:** `bessel_j_nu_u` is this form; `nu` is exact and `x` is one measured number. **Limits that give a warning:** none; a slope that needs `x = 0` or an order below -200 is an error. **Corners and jumps:** the slope is the exact derivative, so the standard deviation drops to 0 at a zero of the derivative of J or Y.
+
+### bessel_y_nu_u
+
+**In plain words:** Gives Y of real order with a standard uncertainty in `x`. The order has no uncertainty.
+
+**Inputs:**
+- `nu`: exact order, `-199 <= nu <= 200`.
+- `x`: a `Measured` number, `0 < x <= 1e5`.
+
+**Result:** the value of `bessel_y_nu` and `|slope| * std_dev`; the slope is from a recurrence (derived and confirmed with mpmath).
+
+**It fails when:** the plain call fails (invalid input), `std_dev` is invalid, or the slope needs `x = 0` or an order below -200 (not supported).
+
+**Example:** `bessel_y_nu_u(0.5_f64, Measured::new(1.0, 0.01).unwrap())` has the value of `bessel_y_nu(0.5, 1.0)`.
+
+**Uncertain form:** `bessel_y_nu_u` is this form; `nu` is exact and `x` is one measured number. **Limits that give a warning:** none; a slope that needs `x = 0` or an order below -200 is an error. **Corners and jumps:** the slope is the exact derivative, so the standard deviation drops to 0 at a zero of the derivative of J or Y.
+
+### bessel_i_nu_u
+
+**In plain words:** Gives I of real order with a standard uncertainty in `x`. The order has no uncertainty.
+
+**Inputs:**
+- `nu`: exact order, `-199 <= nu <= 200`.
+- `x`: a `Measured` number, `0 < x <= 1e5`.
+
+**Result:** the value of `bessel_i_nu` and `|slope| * std_dev`; the slope is from a recurrence (derived and confirmed with mpmath).
+
+**It fails when:** the plain call fails (invalid input), `std_dev` is invalid, or the slope needs `x = 0` or an order below -200 (not supported).
+
+**Example:** `bessel_i_nu_u(0.5_f64, Measured::new(1.0, 0.01).unwrap())` has the value of `bessel_i_nu(0.5, 1.0)`.
+
+**Uncertain form:** `bessel_i_nu_u` is this form; `nu` is exact and `x` is one measured number. **Limits that give a warning:** none; a slope that needs `x = 0` or an order below -200 is an error. **Corners and jumps:** the slope is the exact derivative, so the standard deviation drops to 0 at a zero of the derivative of J or Y.
+
+### bessel_k_nu_u
+
+**In plain words:** Gives K of real order with a standard uncertainty in `x`. The order has no uncertainty.
+
+**Inputs:**
+- `nu`: exact order, `-199 <= nu <= 200`.
+- `x`: a `Measured` number, `0 < x <= 1e5`.
+
+**Result:** the value of `bessel_k_nu` and `|slope| * std_dev`; the slope is from a recurrence (derived and confirmed with mpmath).
+
+**It fails when:** the plain call fails (invalid input), `std_dev` is invalid, or the slope needs `x = 0` or an order below -200 (not supported).
+
+**Example:** `bessel_k_nu_u(0.5_f64, Measured::new(1.0, 0.01).unwrap())` has the value of `bessel_k_nu(0.5, 1.0)`.
+
+**Uncertain form:** `bessel_k_nu_u` is this form; `nu` is exact and `x` is one measured number. **Limits that give a warning:** none; a slope that needs `x = 0` or an order below -200 is an error. **Corners and jumps:** the slope is the exact derivative, so the standard deviation drops to 0 at a zero of the derivative of J or Y.
+
+### bessel_i_nu_scaled_u
+
+**In plain words:** Gives e^-x I of real order with a standard uncertainty in `x`. The order has no uncertainty.
+
+**Inputs:**
+- `nu`: exact order, `-199 <= nu <= 200`.
+- `x`: a `Measured` number, `0 < x <= 1e5`.
+
+**Result:** the value of `bessel_i_nu_scaled` and `|slope| * std_dev`; the slope is from a recurrence (derived and confirmed with mpmath).
+
+**It fails when:** the plain call fails (invalid input), `std_dev` is invalid, or the slope needs `x = 0` or an order below -200 (not supported).
+
+**Example:** `bessel_i_nu_scaled_u(0.5_f64, Measured::new(1.0, 0.01).unwrap())` has the value of `bessel_i_nu_scaled(0.5, 1.0)`.
+
+**Uncertain form:** `bessel_i_nu_scaled_u` is this form; `nu` is exact and `x` is one measured number. **Limits that give a warning:** none; a slope that needs `x = 0` or an order below -200 is an error. **Corners and jumps:** the slope is the exact derivative, so the standard deviation drops to 0 at a zero of the derivative of J or Y.
+
+### bessel_k_nu_scaled_u
+
+**In plain words:** Gives e^x K of real order with a standard uncertainty in `x`. The order has no uncertainty.
+
+**Inputs:**
+- `nu`: exact order, `-199 <= nu <= 200`.
+- `x`: a `Measured` number, `0 < x <= 1e5`.
+
+**Result:** the value of `bessel_k_nu_scaled` and `|slope| * std_dev`; the slope is from a recurrence (derived and confirmed with mpmath).
+
+**It fails when:** the plain call fails (invalid input), `std_dev` is invalid, or the slope needs `x = 0` or an order below -200 (not supported).
+
+**Example:** `bessel_k_nu_scaled_u(0.5_f64, Measured::new(1.0, 0.01).unwrap())` has the value of `bessel_k_nu_scaled(0.5, 1.0)`.
+
+The `f32` calls are the same generic functions: `bessel_j_nu(0.5_f32, 1.0_f32)`. There are no separate `_f32` names.
+
 ## Airy functions
 These functions solve `y'' = x y`. They describe a wave near a turning point: light near a rainbow, a quantum particle in a linear field. `Ai` falls for positive `x` and `Bi` grows; both oscillate for negative `x`. Each function has a scaled form for `x >= 0` that does not underflow or overflow, and a function that gives the first zeros.
+
+**Uncertain form:** `bessel_k_nu_scaled_u` is this form; `nu` is exact and `x` is one measured number. **Limits that give a warning:** none; a slope that needs `x = 0` or an order below -200 is an error. **Corners and jumps:** the slope is the exact derivative, so the standard deviation drops to 0 at a zero of the derivative of J or Y.
+
 ### airy_ai
 
 **In plain words:** Gives the Airy function `Ai(x)`, the solution that goes to 0 for large positive `x`.
@@ -2058,6 +2160,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **How it fits:** Real-order companion of [bessel_jn](#bessel_jn) and [bessel_yn](#bessel_yn).
 
+**Uncertain form:** none. `bessel_j_nu` takes plain numbers only. The form with an uncertainty in `x` is `bessel_j_nu_u`.
+
 ### bessel_y_nu
 
 **In plain words:** Gives the Bessel function Y of real order `nu`; it gives `-infinity` at `x = 0` for `nu >= 0`.
@@ -2078,6 +2182,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **How it fits:** Real-order companion of [bessel_jn](#bessel_jn) and [bessel_yn](#bessel_yn).
 
+**Uncertain form:** none. `bessel_y_nu` takes plain numbers only. The form with an uncertainty in `x` is `bessel_y_nu_u`.
+
 ### bessel_jy_nu
 
 **In plain words:** Gives J and Y of real order `nu` in one call.
@@ -2097,6 +2203,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **More detail:** For example `bessel_jy_nu(0.5_f64, 1.0)` is (0.6713967071418031, -0.4310988680183761).
 
 **How it fits:** Real-order companion of [bessel_jn](#bessel_jn) and [bessel_yn](#bessel_yn).
+
+**Uncertain form:** none. `bessel_jy_nu` takes plain numbers only. Reason: a pair call; use the single `_u` forms.
 
 ### bessel_k_nu
 
@@ -2177,6 +2285,351 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **More detail:** The relative error is at most 5e-15 (1e-13 near `x` = `nu`). For example `bessel_ik_nu(0.5_f64, 1.0)` is (0.9376748882454877, 0.46106850444789456).
 
 **How it fits:** Real-order companion of [bessel_in](#bessel_in) and [bessel_kn](#bessel_kn).
+
+
+## Stable helper functions
+
+Small functions that avoid the loss of digits of plain `exp` and `ln`. They are in the module `ricemath_special::stable`, generic over `f32` and `f64`, and allocate nothing. Accuracy: 2 ulp.
+
+#### log1pexp
+
+**In plain words:** Gives ln(1 + e^x). Use it where the plain formula loses digits.
+
+**Inputs:**
+- `x`: a real number, no unit.
+
+**Result:** A positive number.
+
+**It fails when:** Never. NaN gives NaN.
+
+**Method:** `ln_1p(e^x)` for `x <= 0` and `x + ln_1p(e^-x)` above 0.
+
+**More detail:** It does not overflow for large `x`. For example `log1pexp(-40.0)` is 4.248354255291589e-18. Slope: `expit(x)` (`log1pexp_u`).
+
+**How it fits:** Next to [expit](#expit), [log_expit](#log_expit).
+
+#### log1mexp
+
+**In plain words:** Gives ln(1 - e^x) for x at most 0. Use it where the plain formula loses digits.
+
+**Inputs:**
+- `x`: a real number, no unit, at most 0.
+
+**Result:** A value at most 0; `-infinity` at `x = 0`.
+
+**It fails when:** `x` above 0 or NaN (invalid input).
+
+**Method:** `ln(-expm1(x))` for `x` above -ln 2, else `ln_1p(-e^x)`.
+
+**More detail:** For example `log1mexp(-1e-10)` is -23.025850929990457.
+
+**How it fits:** Next to [log1pexp](#log1pexp), [logsubexp](#logsubexp).
+
+#### logaddexp
+
+**In plain words:** Gives ln(e^a + e^b). Use it where the plain formula loses digits.
+
+**Inputs:**
+- `a`, `b`: real numbers, no unit.
+
+**Result:** A real number.
+
+**It fails when:** Never. NaN gives NaN.
+
+**Method:** The larger argument plus `log1pexp(-|a - b|)`.
+
+**More detail:** For example `logaddexp(1000.0, 1000.0)` is 1000.6931471805599.
+
+**How it fits:** Next to [logsumexp](#logsumexp).
+
+#### logsubexp
+
+**In plain words:** Gives ln(e^a - e^b) for a at least b. Use it where the plain formula loses digits.
+
+**Inputs:**
+- `a`, `b`: real numbers, no unit, `a >= b`.
+
+**Result:** A real number; `-infinity` when `a = b`.
+
+**It fails when:** `a` below `b`, NaN, or `a = b = +infinity` (invalid input).
+
+**Method:** `a + log1mexp(b - a)`.
+
+**More detail:** For example `logsubexp(ln 2, 0)` is 0 (to rounding).
+
+**How it fits:** Next to [log1mexp](#log1mexp), [logaddexp](#logaddexp).
+
+#### logsumexp
+
+**In plain words:** Gives ln of the sum of e^x_i over a slice. Use it where the plain formula loses digits.
+
+**Inputs:**
+- `xs`: a slice of real numbers, no unit.
+
+**Result:** A real number. The empty slice gives `-infinity`; a `+infinity` member gives `+infinity`; a NaN member gives NaN.
+
+**It fails when:** Never.
+
+**Method:** The largest member `m` plus `ln_1p` of the sum of `e^(x_i - m)` over the other members.
+
+**More detail:** `logsumexp_weighted(xs, weights)` returns `(ln|s|, sign)` for `s = sum w_i e^(x_i)`; slices of different length are an invalid input. For example `logsumexp(&[1000.0, 1000.0, 1000.0])` is 1001.0986122886682.
+
+**How it fits:** Next to [logaddexp](#logaddexp).
+
+#### logit
+
+**In plain words:** Gives ln(p / (1 - p)). Use it where the plain formula loses digits.
+
+**Inputs:**
+- `p`: a real number, no unit, from 0 to 1.
+
+**Result:** A real number; `-infinity` at 0 and `+infinity` at 1.
+
+**It fails when:** `p` outside 0 to 1, or NaN (invalid input).
+
+**Method:** `ln_1p((2p - 1)/(1 - p))` for `p` from 1/4 to 3/4, else `ln(p/(1 - p))`.
+
+**More detail:** For example `logit(0.5)` is 0. Slope: `1/(p (1 - p))` (`logit_u`).
+
+**How it fits:** Next to [expit](#expit).
+
+#### expit
+
+**In plain words:** Gives 1 / (1 + e^-x), the logistic function. Use it where the plain formula loses digits.
+
+**Inputs:**
+- `x`: a real number, no unit.
+
+**Result:** A number from 0 to 1.
+
+**It fails when:** Never. NaN gives NaN.
+
+**Method:** One formula for each sign of `x`, so `e^x` never overflows.
+
+**More detail:** For example `expit(0.0)` is 0.5. Slope: `expit(x) (1 - expit(x))` (`expit_u`).
+
+**How it fits:** Next to [logit](#logit), [log_expit](#log_expit).
+
+#### log_expit
+
+**In plain words:** Gives ln(expit(x)). Use it where the plain formula loses digits.
+
+**Inputs:**
+- `x`: a real number, no unit.
+
+**Result:** A number at most 0.
+
+**It fails when:** Never. NaN gives NaN.
+
+**Method:** `-log1pexp(-x)`.
+
+**More detail:** For example `log_expit(-1000.0)` is -1000.
+
+**How it fits:** Next to [expit](#expit), [log1pexp](#log1pexp).
+
+#### xlogy
+
+**In plain words:** Gives x ln y, with 0 when x = 0. Use it where the plain formula loses digits.
+
+**Inputs:**
+- `x`, `y`: real numbers, no unit.
+
+**Result:** A real number.
+
+**It fails when:** Never. A negative `y` gives NaN.
+
+**Method:** The product, with the case `x = 0` first (also for `y = 0`).
+
+**More detail:** For example `xlogy(0.0, 0.0)` is 0. Slopes: `ln y` and `x/y` (`xlogy_u`).
+
+**How it fits:** Next to [xlog1py](#xlog1py).
+
+#### xlog1py
+
+**In plain words:** Gives x ln(1 + y), with 0 when x = 0. Use it where the plain formula loses digits.
+
+**Inputs:**
+- `x`, `y`: real numbers, no unit.
+
+**Result:** A real number.
+
+**It fails when:** Never.
+
+**Method:** The product with `ln_1p(y)`.
+
+**More detail:** For example `xlog1py(2.0, 1e-10)` is 2e-10 to full precision.
+
+**How it fits:** Next to [xlogy](#xlogy).
+
+#### entr
+
+**In plain words:** Gives -x ln x. Use it where the plain formula loses digits.
+
+**Inputs:**
+- `x`: a real number, no unit.
+
+**Result:** `-x ln x` for `x > 0`, 0 at 0, `-infinity` below 0.
+
+**It fails when:** Never.
+
+**Method:** The product.
+
+**More detail:** For example `entr(1.0)` is 0.
+
+**How it fits:** Next to [rel_entr](#rel_entr).
+
+#### rel_entr
+
+**In plain words:** Gives x ln(x / y). Use it where the plain formula loses digits.
+
+**Inputs:**
+- `x`, `y`: real numbers, no unit.
+
+**Result:** `x ln(x/y)` for both above 0; 0 for `x = 0` and `y >= 0`; else `+infinity`.
+
+**It fails when:** Never.
+
+**Method:** `ln_1p((x - y)/y)` when `x/y` is between 1/2 and 2, else `ln(x/y)` (a difference of logs when the ratio leaves the range).
+
+**More detail:** For example `rel_entr(1.0, 2.0)` is -0.6931471805599453.
+
+**How it fits:** Next to [entr](#entr).
+
+#### sinc
+
+**In plain words:** Gives sin(x) / x. Use it where the plain formula loses digits.
+
+**Inputs:**
+- `x`: a real number in radian.
+
+**Result:** A number from about -0.22 to 1; 1 at 0; 0 for infinite `x`.
+
+**It fails when:** Never.
+
+**Method:** `sin(x)/x`.
+
+**More detail:** This is not the NumPy `sinc`: that one is [sinc_pi](#sinc_pi). Slope: `(cos x - sinc x)/x` (`sinc_u`). For example `sinc(1.0)` is 0.8414709848078965.
+
+**How it fits:** Next to [sinc_pi](#sinc_pi).
+
+#### sinc_pi
+
+**In plain words:** Gives sin(pi x) / (pi x), the NumPy sinc. Use it where the plain formula loses digits.
+
+**Inputs:**
+- `x`: a real number in half turns.
+
+**Result:** A number from about -0.22 to 1; exact 0 at the whole numbers other than 0.
+
+**It fails when:** Never.
+
+**Method:** `x` is reduced modulo 2 before the multiplication by pi.
+
+**More detail:** For example `sinc_pi(3.0)` is exactly 0 and `sinc_pi(0.5)` is 0.6366197723675814.
+
+**How it fits:** Next to [sinc](#sinc).
+
+#### cosm1
+
+**In plain words:** Gives cos(x) - 1. Use it where the plain formula loses digits.
+
+**Inputs:**
+- `x`: a real number in radian.
+
+**Result:** A number from -2 to 0.
+
+**It fails when:** Never.
+
+**Method:** `-2 sin^2(x/2)`.
+
+**More detail:** For example `cosm1(1e-5)` is -4.9999999999583333e-11.
+
+**How it fits:** Next to [exprel](#exprel).
+
+#### exprel
+
+**In plain words:** Gives (e^x - 1) / x. Use it where the plain formula loses digits.
+
+**Inputs:**
+- `x`: a real number, no unit.
+
+**Result:** A positive number; 1 at 0.
+
+**It fails when:** Never.
+
+**Method:** `expm1(x)/x`; for large `x` the exponential is split in two halves.
+
+**More detail:** For example `exprel(1e-10)` is 1.00000000005. Slope: `(e^x - exprel)/x` (`exprel_u`).
+
+**How it fits:** Next to [powm1](#powm1).
+
+#### powm1
+
+**In plain words:** Gives x^y - 1. Use it where the plain formula loses digits.
+
+**Inputs:**
+- `x`, `y`: real numbers, no unit. `x` below 0 needs a whole number `y`.
+
+**Result:** A real number.
+
+**It fails when:** NaN, or `x` below 0 with a non-whole `y` (invalid input).
+
+**Method:** `expm1(y ln x)` when `|y ln x|` is below 1/2, else the plain power minus 1.
+
+**More detail:** For example `powm1(2.0, 0.5)` is 0.41421356237309503.
+
+**How it fits:** Next to [exprel](#exprel).
+
+#### sqrt1pm1
+
+**In plain words:** Gives sqrt(1 + x) - 1. Use it where the plain formula loses digits.
+
+**Inputs:**
+- `x`: a real number, no unit, at least -1.
+
+**Result:** A number at least -1.
+
+**It fails when:** `x` below -1 or NaN (invalid input).
+
+**Method:** `x/(sqrt(1 + x) + 1)`.
+
+**More detail:** For example `sqrt1pm1(1e-10)` is 4.9999999998750e-11 (to full precision).
+
+**How it fits:** Next to [log1pmx](#log1pmx).
+
+#### log1pmx
+
+**In plain words:** Gives ln(1 + x) - x. Use it where the plain formula loses digits.
+
+**Inputs:**
+- `x`: a real number, no unit, above -1.
+
+**Result:** A number at most 0; `-infinity` for `x = +infinity`.
+
+**It fails when:** `x` at most -1 or NaN (invalid input).
+
+**Method:** The series `-x^2/2 + x^3/3 - ...` (Horner's rule) for `|x|` below 1/2, else `ln_1p(x) - x`.
+
+**More detail:** For example `log1pmx(1e-4)` is -4.9996666916646668e-9.
+
+**How it fits:** Next to [sqrt1pm1](#sqrt1pm1).
+
+#### hypot3
+
+**In plain words:** Gives sqrt(x^2 + y^2 + z^2). Use it where the plain formula loses digits.
+
+**Inputs:**
+- `x`, `y`, `z`: real numbers, same unit.
+
+**Result:** A number at least 0, in the unit of the inputs.
+
+**It fails when:** Never. An infinite input gives `+infinity`, else NaN gives NaN.
+
+**Method:** The direct root, or the arguments divided by the largest magnitude when a square could overflow or underflow.
+
+**More detail:** For example `hypot3(2.0, 3.0, 6.0)` is 7 and `hypot3(1e200, 1e200, 1e200)` is finite.
+
+**How it fits:** Next to [logsumexp](#logsumexp).
 
 ## Polylogarithm, Fermi-Dirac and Bose-Einstein integrals
 
