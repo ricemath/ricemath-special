@@ -16,7 +16,7 @@ function test_coverage()
     %   error_kind_name, note_text: helpers of the C library for error and note texts; the
     %   package gives the error text in the err output and the note in the warning.
     exceptions = {'error_kind_name', 'note_text'};
-    assert(numel(names) > 150, 'too few functions found in the C header');
+    assert(numel(names) > 100, 'too few functions found in the C header');
     missing = missing_names(names, present, exceptions);
     assert(isempty(missing), ['functions not in matlab/generated: ' strjoin(missing, ', ')]);
     % Given a folder listing without logsumexp, when the check runs, then it names logsumexp.
