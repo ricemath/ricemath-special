@@ -84,19 +84,16 @@ def native_file(decls: list) -> str:
         entry = "rm_special_" + base + ("_f32" if single else "")
         name = pascal(base) + ("F32" if single else "")
         res = "float" if single else "double"
-<<<<<<< HEAD
-        sink = f"Span<{res}> result" if base == "ln_hyp1f1" else f"out {res} result"
-        out.extend(
-            (
-                f'    [LibraryImport("ricemath_special_capi", EntryPoint = "{entry}")]\n',
-                f"    internal static partial int {name}({args}, {sink}, ref ErrorDetail detail);\n\n",
-=======
-        results = f"out {res} first, out {res} second" if base in PAIRS else f"out {res} result"
+        if base == "ln_hyp1f1":
+            results = f"Span<{res}> result"
+        elif base in PAIRS:
+            results = f"out {res} first, out {res} second"
+        else:
+            results = f"out {res} result"
         out.extend(
             (
                 f'    [LibraryImport("ricemath_special_capi", EntryPoint = "{entry}")]\n',
                 f"    internal static partial int {name}({args}, {results}, ref ErrorDetail detail);\n\n",
->>>>>>> 9b907dc36f407fbe0afd94249ad6176eac4e149e
             )
         )
     out.extend(
@@ -136,7 +133,6 @@ def special_file(decls: list) -> str:
             f'    /// <param name="{n}">An input of the function.</param>\n'
             for _, n in params
         )
-<<<<<<< HEAD
         if base == "ln_hyp1f1":
             out.extend(
                 (
@@ -150,9 +146,7 @@ def special_file(decls: list) -> str:
                 )
             )
             continue
-=======
         pair = base in PAIRS
->>>>>>> 9b907dc36f407fbe0afd94249ad6176eac4e149e
         out.extend(
             (
                 "    /// <returns>The two values of the function as a tuple.</returns>\n"
@@ -209,13 +203,9 @@ def readme_functions(decls: list) -> str:
         sig_args = ", ".join(f"{ctype(k, False)} {n}" for k, n in params)
         result_type = "(double, double)" if base in PAIRS else "double"
         lines[2] = (
-<<<<<<< HEAD
-            f"`double {name}({sig_args})` and an overload with `float` arguments and a `float` result."
-            if base != "ln_hyp1f1"
-            else f"`double[] {name}({sig_args})` and an overload with `float` arguments and a `float[]` result."
-=======
-            f"`{result_type} {name}({sig_args})` and an overload with `float` arguments and a `float` result."
->>>>>>> 9b907dc36f407fbe0afd94249ad6176eac4e149e
+            f"`double[] {name}({sig_args})` and an overload with `float` arguments and a `float[]` result."
+            if base == "ln_hyp1f1"
+            else f"`{result_type} {name}({sig_args})` and an overload with `float` arguments and a `float` result."
         )
         text = (
             "\n".join(lines)

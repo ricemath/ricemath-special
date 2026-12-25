@@ -718,6 +718,7 @@ internal static partial class Native
 
     [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bose_einstein_f32")]
     internal static partial int BoseEinsteinF32(float s, float x, out float result, ref ErrorDetail detail);
+
     [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_fresnel_c")]
     internal static partial int FresnelC(double x, out double result, ref ErrorDetail detail);
 

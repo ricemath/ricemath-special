@@ -2754,6 +2754,7 @@ public static partial class SpecialFunctions
         int code = Native.BoseEinsteinF32(s, x, out float result, ref detail);
         return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
     }
+
     /// <summary>The C function <c>rm_special_fresnel_c</c>.</summary>
     /// <param name="x">An input of the function.</param>
     /// <returns>The value of the function.</returns>

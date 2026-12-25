@@ -64,12 +64,10 @@ EXTRA_MODULES = (
     | dict.fromkeys(["expint_en", "expint_e1"], "incomplete_gamma")
     | dict.fromkeys(
         ["polygamma", "hurwitz_zeta", "zeta", "zetac", "dilog", "dirichlet_eta"], "polygamma")
-<<<<<<< HEAD
     | dict.fromkeys(["hyp1f1", "hyp1f1_regularized", "hyperu", "ln_hyp1f1"], "hyp1f1")
     | dict.fromkeys(["hyp2f1", "hyp2f1_regularized"], "hyp2f1")
     | dict.fromkeys(["polylog", "fermi_dirac", "fermi_dirac_minus_half", "fermi_dirac_half",
                      "fermi_dirac_three_halves", "bose_einstein"], "polylog")
-=======
     | dict.fromkeys(["fresnel_c", "fresnel_s", "fresnel_f", "fresnel_g", "fresnel"], "fresnel")
     | dict.fromkeys(
         ["sin_integral", "sin_integral_si", "cos_integral", "cos_integral_cin",
@@ -78,7 +76,6 @@ EXTRA_MODULES = (
     | dict.fromkeys(
         ["expint_ein", "expint_ei", "expint_ei_scaled", "log_integral", "log_integral_offset"],
         "expint_ei")
->>>>>>> 9b907dc36f407fbe0afd94249ad6176eac4e149e
     | dict.fromkeys(STABLE, "stable")
     | dict.fromkeys(["struve_h0", "struve_h1", "struve_l0", "struve_l1"], "struve")
 )
@@ -193,11 +190,7 @@ def functions(line: str, number: int) -> list[str]:
     if split is not None:
         return split
     pattern = (
-<<<<<<< HEAD
-        r'f([1234]|_order|_int|_fill|_zeros|_quad|_ok[123])!\("(?:[^"\\]|\\.)*", '
-=======
-        r'f([123]|_order|_int|_fill|_zeros|_quad|_pair|_ok[123])!\("(?:[^"\\]|\\.)*", '
->>>>>>> 9b907dc36f407fbe0afd94249ad6176eac4e149e
+        r'f([1234]|_order|_int|_fill|_zeros|_quad|_pair|_ok[123])!\("(?:[^"\\]|\\.)*", '
         r"(\w+, \w+, [\w:]+, \w+(?:, \w+)*)\);"
     )
     match = re.fullmatch(pattern, line)
@@ -297,11 +290,7 @@ def generate(source: str) -> str:
         elif pending_export:
             output.extend(filter(None, [export(line, number)]))
             pending_export = False
-<<<<<<< HEAD
-        elif re.match(r"fs?(?:\d+(?:_pair)?|_order|_int|_fill|_zeros|_quad|_ok\d)!\((?!@)", line):
-=======
-        elif re.match(r"f(?:\d+|_order|_int|_fill|_zeros|_quad|_pair|_ok\d)!\((?!@)", line):
->>>>>>> 9b907dc36f407fbe0afd94249ad6176eac4e149e
+        elif re.match(r"fs?(?:\d+(?:_pair)?|_order|_int|_fill|_zeros|_quad|_pair|_ok\d)!\((?!@)", line):
             output.extend(functions(line, number))
     return "\n".join([*output, "\n#ifdef __cplusplus\n}\n#endif\n#endif\n"])
 

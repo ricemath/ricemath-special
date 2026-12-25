@@ -1244,6 +1244,7 @@ Calls the C function `rm_special_airy_bip_zeros`. It returns an array that holds
 **Result:** One number with no unit.
 
 **It fails when:** an input is outside its region (`SpecialException`, kind `INVALID_INPUT`), or the value cannot be given to the stated accuracy (kind `NO_VALUE`, reason "not supported"). The result is never a NaN without a message.
+
 ### FresnelC
 
 `double FresnelC(double x)` and an overload with `float` arguments and a `float` result.
