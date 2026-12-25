@@ -43,7 +43,7 @@
   sqrt1pm1 = c("x"),
   log1pmx = c("x"),
   hypot3 = c("x", "y", "z"),
-  logsumexp = c("double", "len"),
+  logsumexp = c("x"),
   erfi = c("x"),
   ln_erfc = c("x"),
   normal_cdf = c("x"),
@@ -115,7 +115,8 @@
 
 .uint_names <- c("expint_en", "polygamma", "spherical_bessel_j", "spherical_bessel_y")
 .int_names <- c("bessel_jn", "bessel_yn", "bessel_in", "bessel_ine", "bessel_kn", "bessel_kne")
-.len_names <- c("logsumexp", "bessel_j_fill", "bessel_y_fill", "bessel_i_fill", "bessel_ie_fill", "bessel_k_fill", "bessel_ke_fill", "airy_ai_zeros", "airy_aip_zeros", "airy_bi_zeros", "airy_bip_zeros")
+.len_names <- c("bessel_j_fill", "bessel_y_fill", "bessel_i_fill", "bessel_ie_fill", "bessel_k_fill", "bessel_ke_fill", "airy_ai_zeros", "airy_aip_zeros", "airy_bi_zeros", "airy_bip_zeros")
+.vec_names <- c("logsumexp")
 
 .fail <- function(kind, message, code, field, reason) {
   stop(structure(
@@ -260,6 +261,13 @@
   if (any(vapply(args, .candidate, logical(1L)))) {
     return(.propagate(name, single, args, parent.frame(2L)))
   }
+  if (name %in% .vec_names) {
+    item <- args[[1L]]
+    if (!is.numeric(item) && !is.logical(item)) {
+      .fail("invalid_input", "x must be a numeric vector", NA_integer_, "x", "not numeric")
+    }
+    return(.finish(name, single, .Call(rmr_call, name, single, as.double(item))))
+  }
   values <- numeric(length(args))
   for (i in seq_along(args)) {
     item <- args[[i]]
@@ -294,7 +302,10 @@
             "not a whole number in range")
     }
   }
-  out <- .Call(rmr_call, name, single, values)
+  .finish(name, single, .Call(rmr_call, name, single, values))
+}
+
+.finish <- function(name, single, out) {
   if (out$code != 0L) {
     text <- paste0(name, if (single) "_f32", ": ", out$kind,
                    if (nzchar(out$field)) paste0(" (", out$field, ")"),
@@ -467,9 +478,9 @@ rm_hypot3 <- function(x, y, z) .invoke("hypot3", FALSE, list(x, y, z))
 
 rm_hypot3_f32 <- function(x, y, z) .invoke("hypot3", TRUE, list(x, y, z))
 
-rm_logsumexp <- function(double, len) .invoke("logsumexp", FALSE, list(double, len))
+rm_logsumexp <- function(x) .invoke("logsumexp", FALSE, list(x))
 
-rm_logsumexp_f32 <- function(double, len) .invoke("logsumexp", TRUE, list(double, len))
+rm_logsumexp_f32 <- function(x) .invoke("logsumexp", TRUE, list(x))
 
 rm_erfi <- function(x) .invoke("erfi", FALSE, list(x))
 

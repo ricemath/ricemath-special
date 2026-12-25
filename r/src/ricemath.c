@@ -14,7 +14,7 @@ typedef rm_special_error_detail detail_t;
 
 /* The argument list of a function: D1 to D3 are reals, U2 starts with a uint32_t, I2 with an
    int32_t. V4 gives four values, FILL (x, len) and ZEROS (len) give len values. */
-enum shape { D1, D2, D3, U2, I2, V4, FILL, ZEROS };
+enum shape { D1, D2, D3, U2, I2, V4, FILL, ZEROS, VEC };
 
 struct entry { const char *name; enum shape shape; any_fn f64; any_fn f32; };
 
@@ -60,7 +60,7 @@ static const struct entry TABLE[] = {
     E(sqrt1pm1, D1),
     E(log1pmx, D1),
     E(hypot3, D3),
-    E(logsumexp, FILL),
+    E(logsumexp, VEC),
     E(erfi, D1),
     E(ln_erfc, D1),
     E(normal_cdf, D1),
@@ -130,7 +130,7 @@ static const struct entry TABLE[] = {
     E(airy_bip_zeros, ZEROS),
 };
 
-static int32_t invoke_f64(const struct entry *e, const double *a, double *vals, size_t n, detail_t *d)
+static int32_t invoke_f64(const struct entry *e, const double *a, double *vals, size_t n, size_t m, detail_t *d)
 {
     double *out = (double *)R_alloc(n, sizeof(double));
     int32_t code = RM_SPECIAL_UNKNOWN_ERROR;
@@ -162,6 +162,15 @@ static int32_t invoke_f64(const struct entry *e, const double *a, double *vals, 
     case ZEROS:
         code = ((int32_t (*)(double *, uint64_t, detail_t *))e->f64)(out, (uint64_t)n, d);
         break;
+    case VEC: {
+        double *in = (double *)R_alloc(m ? m : 1, sizeof(double));
+        for (size_t i = 0; i < m; i++) {
+            in[i] = (double)a[i];
+        }
+        code = ((int32_t (*)(const double *, uint64_t, double *, detail_t *))e->f64)(in, (uint64_t)m,
+                                                                               out, d);
+        break;
+    }
     }
     for (size_t i = 0; i < n; i++) {
         vals[i] = (double)out[i];
@@ -169,7 +178,7 @@ static int32_t invoke_f64(const struct entry *e, const double *a, double *vals, 
     return code;
 }
 
-static int32_t invoke_f32(const struct entry *e, const double *a, double *vals, size_t n, detail_t *d)
+static int32_t invoke_f32(const struct entry *e, const double *a, double *vals, size_t n, size_t m, detail_t *d)
 {
     float *out = (float *)R_alloc(n, sizeof(float));
     int32_t code = RM_SPECIAL_UNKNOWN_ERROR;
@@ -201,6 +210,15 @@ static int32_t invoke_f32(const struct entry *e, const double *a, double *vals, 
     case ZEROS:
         code = ((int32_t (*)(float *, uint64_t, detail_t *))e->f32)(out, (uint64_t)n, d);
         break;
+    case VEC: {
+        float *in = (float *)R_alloc(m ? m : 1, sizeof(float));
+        for (size_t i = 0; i < m; i++) {
+            in[i] = (float)a[i];
+        }
+        code = ((int32_t (*)(const float *, uint64_t, float *, detail_t *))e->f32)(in, (uint64_t)m,
+                                                                               out, d);
+        break;
+    }
     }
     for (size_t i = 0; i < n; i++) {
         vals[i] = (double)out[i];
@@ -382,8 +400,9 @@ static SEXP rmr_call(SEXP name, SEXP single, SEXP args)
     if (e == NULL) {
         Rf_error("unknown function");
     }
+    size_t m = (size_t)Rf_length(args);
     int need = (e->shape == D1 || e->shape == V4 || e->shape == ZEROS) ? 1 : e->shape == D3 ? 3 : 2;
-    if (TYPEOF(args) != REALSXP || Rf_length(args) != need) {
+    if (TYPEOF(args) != REALSXP || (e->shape != VEC && Rf_length(args) != need)) {
         Rf_error("wrong arguments");
     }
     int vector = e->shape == V4 || e->shape == FILL || e->shape == ZEROS;
@@ -397,8 +416,8 @@ static SEXP rmr_call(SEXP name, SEXP single, SEXP args)
 
     detail_t d;
     memset(&d, 0, sizeof d);
-    int32_t code = Rf_asLogical(single) ? invoke_f32(e, REAL(args), vals, n, &d)
-                                        : invoke_f64(e, REAL(args), vals, n, &d);
+    int32_t code = Rf_asLogical(single) ? invoke_f32(e, REAL(args), vals, n, m, &d)
+                                        : invoke_f64(e, REAL(args), vals, n, m, &d);
     d.field[sizeof d.field - 1] = '\0';
     d.reason[sizeof d.reason - 1] = '\0';
 

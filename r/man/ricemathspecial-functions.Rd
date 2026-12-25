@@ -303,8 +303,8 @@ rm_log1pmx(x)
 rm_log1pmx_f32(x)
 rm_hypot3(x, y, z)
 rm_hypot3_f32(x, y, z)
-rm_logsumexp(double, len)
-rm_logsumexp_f32(double, len)
+rm_logsumexp(x)
+rm_logsumexp_f32(x)
 rm_erfi(x)
 rm_erfi_f32(x)
 rm_ln_erfc(x)
@@ -447,7 +447,6 @@ rm_version()
 \item{d1}{One number with no unit.}
 \item{d2}{One number with no unit.}
 \item{df}{One number with no unit.}
-\item{double}{One number with no unit.}
 \item{k}{One number with no unit.}
 \item{len}{One number with no unit.}
 \item{ln_p}{One number with no unit.}
