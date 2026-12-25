@@ -84,7 +84,8 @@ procedure Airy_Tests with SPARK_Mode => Off is
                           * Num (To_String (Row (CS))))
             then
                Bad := Bad + 1;
-               Append (First, Name & " " & To_String (Row (CX)) & ": differs; ");
+               Append
+                 (First, Name & " " & To_String (Row (CX)) & ": differs; ");
             end if;
          end;
       end loop;
