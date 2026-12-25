@@ -209,13 +209,14 @@ def generate(source: str) -> str:
         r"^(f\w*!\()\n((?:[ \t]+.*\n)+?)\);",
         lambda m: m[1] + " ".join(p.strip() for p in m[2].splitlines()).rstrip(",") + ");",
         source,
-        flags=re.M,
+        flags=re.MULTILINE,
     )
     source = re.sub(
-        r"^([ \t]*pub (?:unsafe )?extern \"C\" fn [^\n]*\()\n((?:[ \t]+[^\n]*\n)+?)([ \t]*\) -> i32 \{)",
+        r"^([ \t]*pub (?:unsafe )?extern \"C\" fn [^\n]*\()\n"
+        r"((?:[ \t]+[^\n]*\n)+?)([ \t]*\) -> i32 \{)",
         lambda m: m[1] + " ".join(p.strip() for p in m[2].splitlines()).rstrip(",") + m[3].strip(),
         source,
-        flags=re.M,
+        flags=re.MULTILINE,
     )
     for number, raw in enumerate(source.splitlines(), 1):
         line = raw.strip()
