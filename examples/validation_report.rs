@@ -268,6 +268,119 @@ fn entries() -> Result<Vec<String>, Box<dyn core::error::Error>> {
         "f64",
         more::bessel_zeros("bessel_y_zero", bessel_zeros::bessel_y_zero::<f64>)?,
     ));
+    // Bessel functions of real order (src/bessel_real.rs): tables for f64 only; the bounds and
+    // the listed region are those of tests/bessel_real_jy.rs and tests/bessel_real_ik.rs.
+    {
+        fn jy_bound(nu: f64, x: f64) -> f64 {
+            let a = nu.abs();
+            if (nu - nu.round()).abs() < 1e-12 {
+                1e-14
+            } else if a >= 1.0 && x >= 0.5 * a && x <= 2.0 * a {
+                1e-13
+            } else {
+                2.2e-15
+            }
+        }
+        fn jy_supported(nu: f64, x: f64) -> bool {
+            let d = (nu - nu.round()).abs();
+            d < 1e-12 || (d >= 0.25 && x <= 1.5 * (nu.abs() + 1.0).sqrt())
+        }
+        fn ik_bound(nu: f64, x: f64) -> f64 {
+            let a = nu.abs();
+            if a >= 1.0 && x >= 0.5 * a && x <= 2.0 * a {
+                1e-13
+            } else {
+                5e-15
+            }
+        }
+        fn ik_supported(_: f64, _: f64) -> bool {
+            true
+        }
+        use ricemath_special::bessel_real as br;
+        let jy = "bessel_real/jy.tsv";
+        let ik = "bessel_real/ik.tsv";
+        let pair = |r: Result<(f64, f64), Error>| match r {
+            Ok((a, b)) => vec![Ok(a), Ok(b)],
+            Err(e) => vec![Err(e.clone()), Err(e)],
+        };
+        let v = |f: Result<f64, Error>| vec![f];
+        l.push(line(
+            "bessel_i_nu",
+            "f64",
+            more::real_order(ik, "bessel_i_nu", &["i"], ik_bound, ik_supported, |n, x| {
+                v(br::bessel_i_nu(n, x))
+            })?,
+        ));
+        l.push(line(
+            "bessel_i_nu_scaled",
+            "f64",
+            more::real_order(
+                ik,
+                "bessel_i_nu_scaled",
+                &["is"],
+                ik_bound,
+                ik_supported,
+                |n, x| v(br::bessel_i_nu_scaled(n, x)),
+            )?,
+        ));
+        l.push(line(
+            "bessel_ik_nu",
+            "f64",
+            more::real_order(
+                ik,
+                "bessel_ik_nu",
+                &["i", "k"],
+                ik_bound,
+                ik_supported,
+                |n, x| pair(br::bessel_ik_nu(n, x)),
+            )?,
+        ));
+        l.push(line(
+            "bessel_j_nu",
+            "f64",
+            more::real_order(jy, "bessel_j_nu", &["j"], jy_bound, jy_supported, |n, x| {
+                v(br::bessel_j_nu(n, x))
+            })?,
+        ));
+        l.push(line(
+            "bessel_jy_nu",
+            "f64",
+            more::real_order(
+                jy,
+                "bessel_jy_nu",
+                &["j", "y"],
+                jy_bound,
+                jy_supported,
+                |n, x| pair(br::bessel_jy_nu(n, x)),
+            )?,
+        ));
+        l.push(line(
+            "bessel_k_nu",
+            "f64",
+            more::real_order(ik, "bessel_k_nu", &["k"], ik_bound, ik_supported, |n, x| {
+                v(br::bessel_k_nu(n, x))
+            })?,
+        ));
+        l.push(line(
+            "bessel_k_nu_scaled",
+            "f64",
+            more::real_order(
+                ik,
+                "bessel_k_nu_scaled",
+                &["ks"],
+                ik_bound,
+                ik_supported,
+                |n, x| v(br::bessel_k_nu_scaled(n, x)),
+            )?,
+        ));
+        l.push(line(
+            "bessel_y_nu",
+            "f64",
+            more::real_order(jy, "bessel_y_nu", &["y"], jy_bound, jy_supported, |n, x| {
+                v(br::bessel_y_nu(n, x))
+            })?,
+        ));
+    }
     // The exponential integral Ei (src/expint_ei.rs): a table for f64 only.
     only64!(
         l,
@@ -860,6 +973,51 @@ mod more {
     pub(super) fn ulp(x: f64) -> f64 {
         let b = x.abs().to_bits();
         f64::from_bits(b + 1) - f64::from_bits(b)
+    }
+
+    /// Real-order tables (`bessel_real/*.tsv`, `f64` only). `f` returns the values of the columns
+    /// `cols` for the row `(nu, x)`. A value is within `bound(nu, x)` of the reference relative
+    /// to it, or within `1e-15` absolute. A refusal "not supported" outside `supported(nu, x)`
+    /// counts as an error row; every other error fails the row. `worst` is in `eps * |o|`.
+    pub(super) fn real_order<F>(
+        file: &str,
+        function: &str,
+        cols: &[&str],
+        bound: fn(f64, f64) -> f64,
+        supported: fn(f64, f64) -> bool,
+        f: F,
+    ) -> Result<Report, Failure>
+    where
+        F: Fn(f64, f64) -> Vec<Result<f64, Error>>,
+    {
+        let d = Data::read::<f64>(file, file)?;
+        let mut t = Tally::new(function, &d.name);
+        for row in d.of(function) {
+            let (nu, x) = (d.number(row, "nu")?, d.number(row, "x")?);
+            let got = f(nu, x);
+            for (c, g) in cols.iter().zip(got.iter()) {
+                let Ok(o) = d.field(row, c)?.parse::<f64>() else {
+                    continue;
+                };
+                let at = format!("{} {function} {c} nu {nu} x {x}", d.name);
+                match g {
+                    Ok(y) => t.value(
+                        &at,
+                        *y,
+                        o,
+                        f64::EPSILON * o.abs(),
+                        bound(nu, x) * o.abs().max(1e-15),
+                    ),
+                    Err(Error::NoValue { reason })
+                        if reason.starts_with("not supported") && !supported(nu, x) =>
+                    {
+                        t.error_row(&at, true, "NoValue")
+                    }
+                    Err(e) => t.fail(format!("{at}: {e}")),
+                }
+            }
+        }
+        t.finish()
     }
 
     /// Airy zeros: the first `n` zeros of one kind against the table, within `8 eps |zero|`.
