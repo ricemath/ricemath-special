@@ -3,3 +3,4 @@
 - CHANGELOG conflict resolved (both entries kept). Helper + skips + gate export already present on HEAD; verifying by no-program run.
 - no-program capi run: exit 0. Next: clippy errors (allow w/o reason, eprintln) from review.
 - clippy fixed (allow->expect, dropped module allow); no-program run rerun.
+- no-program capi run exit 0; SKIP: cc x5, python3 x1, tar x2; 13 result blocks ok. Committing.
