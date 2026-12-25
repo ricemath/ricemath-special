@@ -12,7 +12,7 @@ citations:
   - source: "NIST Digital Library of Mathematical Functions, section 6.2 (6.2.3 to 6.2.8), https://dlmf.nist.gov/6.2: the definitions only, read on 2026-12-24 as quoted in the task text"
     locator: "6.2.3 to 6.2.8"
     read: via
-    via: "task text SPECIAL-EI-AND-LOG-INTEGRAL-RS (the task text quotes the definitions; the DLMF page was not opened)"
+    via: "the text that asked for this function; the source was not read (the text quotes the definitions; the DLMF page was not opened)"
   - source: "The series of Ein, the series of Ei, the Taylor step at the zero of Ei and the asymptotic series for large x: derived for the task by term-by-term integration; DLMF 6.12 was not read; mpmath (BSD-3-Clause) and scipy.special reference values only; no source text read or code ported"
     locator: missing
     read: none

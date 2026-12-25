@@ -2,7 +2,7 @@
 //!
 //! Exponential integrals: `expint_en`, `expint_e1` (`spec/expint.yaml`).
 //!
-//! Status: implemented. Row `INCOMPLETE-GAMMA-P-Q` writes this module and its test file
+//! The module and its test file
 //! `tests/incomplete_gamma.rs`, and sets `status: implemented` in the spec file named below.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the

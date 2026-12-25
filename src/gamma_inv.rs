@@ -1,7 +1,7 @@
 //! The inverses in `x` of the regularized incomplete gamma functions: the `x` with
 //! `P(a, x) = p`, and the `x` with `Q(a, x) = q`.
 //!
-//! Status: implemented. Row `INVERSE-INCOMPLETE-GAMMA` writes this module and its test file
+//! The module and its test file
 //! `tests/gamma_inv.rs`, and sets `status: implemented` in the spec file named below.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the
