@@ -684,3 +684,4 @@ that all branch mismatches fit every possible caller uncertainty.
 | `hyp1f1::hyp1f1` | Out of scope: the `_u` form is part 3 of the row SPECIAL-KUMMER-HYPERGEOMETRIC-RS | as the function | as the function |
 | `hyp1f1::hyp1f1_regularized` | Out of scope: the `_u` form is part 3 of the row SPECIAL-KUMMER-HYPERGEOMETRIC-RS | as the function | as the function |
 | `hyp1f1::ln_hyp1f1` | Out of scope: the `_u` form is part 3 of the row SPECIAL-KUMMER-HYPERGEOMETRIC-RS | as the function | as the function |
+| `hyp1f1::hyperu` | Out of scope: the `_u` form is part 3 of the row SPECIAL-KUMMER-HYPERGEOMETRIC-RS | as the function | as the function |
