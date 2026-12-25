@@ -1,0 +1,26 @@
+name: polylog
+module: polylog
+status: implemented
+row: SPECIAL-POLYLOG-AND-FERMI-DIRAC-RS
+functions: [polylog, fermi_dirac, fermi_dirac_minus_half, fermi_dirac_half, fermi_dirac_three_halves, bose_einstein]
+signatures: "pub fn polylog<T: Float>(s: T, x: T) -> Result<T, Error>; pub fn fermi_dirac<T: Float>(s: T, x: T) -> Result<T, Error>; pub fn fermi_dirac_minus_half<T: Float>(x: T) -> Result<T, Error>; pub fn fermi_dirac_half<T: Float>(x: T) -> Result<T, Error>; pub fn fermi_dirac_three_halves<T: Float>(x: T) -> Result<T, Error>; pub fn bose_einstein<T: Float>(s: T, x: T) -> Result<T, Error>; pub fn polylog_u<T: Float>(s: Measured<T>, x: Measured<T>) -> Result<Uncertain<T>, UncertainError>; pub fn fermi_dirac_u<T: Float>(s: Measured<T>, x: Measured<T>) -> Result<Uncertain<T>, UncertainError>; pub fn bose_einstein_u<T: Float>(s: Measured<T>, x: Measured<T>) -> Result<Uncertain<T>, UncertainError>"
+summary: "Polylogarithm Li_s(x) of real order s for x <= 1, Fermi-Dirac integrals F_s(x) = -Li_{s+1}(-e^x) with the factor 1/Gamma(s+1), and Bose-Einstein integrals G_s(x) = Li_{s+1}(e^x)"
+fixture: ../data/polylog/polylog.tsv polylog
+formula: "Li_s: series for |x| <= 1/2; closed forms for whole s <= 1 (s = 2: dilog); expansion in mu = ln x with zeta(s-k) and Gamma(1-s) for 1/2 < x < 1; duplication for -1 <= x < -1/2 and s <= 0; Li_s(x) = -F_{s-1}(ln(-x)) for x < -1/2 and s > 0. F_s: series for x <= -ln 2, else tanh-sinh quadrature of the integral split at t = x. G_s: series for x <= -ln 2, else the expansion in mu = x"
+range_note: "polylog: x <= 1 (x = 1 needs s > 1); guaranteed -10 <= s <= 30. fermi_dirac: s > -1, guaranteed s <= 30 and -700 <= x <= 1e5. bose_einstein: s > -1 and x < 0, or x = 0 with s > 0. Where no method reaches 1e-13: NoValue 'not supported' (see docs/expansion/polylog-and-fermi-dirac-rs.md)"
+citations:
+  - source: "NIST Digital Library of Mathematical Functions, section 25.12 (definitions 25.12.10, 25.12.14, 25.12.15, 25.12.16 as quoted in the task text)"
+    locator: "25.12.10, 25.12.14, 25.12.15, 25.12.16"
+    read: via
+    via: "task SPECIAL-POLYLOG-AND-FERMI-DIRAC-RS (the task text quotes the equations; the page https://dlmf.nist.gov/25.12 was not opened in this run)"
+  - source: "The expansion in ln x (a Mellin residue sum), the duplication formula, the Eulerian closed forms, the tanh-sinh nodes and the split of the integral are derived here from the definitions; DLMF 25.12.12 and the Sommerfeld expansion were not read and are not used; mpmath reference values only; no source text read or code ported"
+    locator: missing
+    read: none
+validation:
+  - route: O # mpmath polylog and zeta at 50 digits, 2000 rows
+    test: tests/polylog.rs
+  - route: X # no scipy function exists for a real order; the second independent check is mpmath quad of the integrals 25.12.14 and 25.12.15 on every 30th row (made in the generator)
+    test: tests/polylog.rs
+  - route: P # limits for x -> -inf, derivative rules, duplication, F_s = -Li_{s+1}(-e^x), zeta at x = 1, errors, f32 spot values, large arguments
+    test: tests/polylog_large.rs
+types: [f32, f64]

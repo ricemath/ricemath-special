@@ -183,6 +183,15 @@ finite; errors and representability limits are boundaries, not numeric jumps.
 | `bessel_real::bessel_k_nu` | Out of scope: real-order I and K are new in this row; the `_u` form is part 3 | finite x > 0; |nu| <= 200; x <= 1e5 | x=0 limit; series to recurrence switch; nu near a whole number |
 | `bessel_real::bessel_k_nu_scaled` | Out of scope: real-order I and K are new in this row; the `_u` form is part 3 | finite x > 0; |nu| <= 200; x <= 1e5 | x=0 limit; series to recurrence switch; nu near a whole number |
 | `bessel_real::bessel_ik_nu` | Out of scope: real-order I and K are new in this row; the `_u` form is part 3 | finite x > 0; |nu| <= 200; x <= 1e5 | x=0 limit; series to recurrence switch; nu near a whole number |
+| `bessel_real::bessel_j_nu` | Out of scope: real-order J and Y are new in this row; the `_u` form is part 3 | finite x > 0 (x = 0 limits); |nu| <= 200; x <= 1e5 | x=0 limits; whole nu to integer functions; series region edge (not supported beyond it) |
+| `bessel_real::bessel_y_nu` | Out of scope: real-order J and Y are new in this row; the `_u` form is part 3 | finite x > 0 (x = 0 limits); |nu| <= 200; x <= 1e5 | x=0 limits; whole nu to integer functions; series region edge (not supported beyond it) |
+| `bessel_real::bessel_jy_nu` | Out of scope: real-order J and Y are new in this row; the `_u` form is part 3 | finite x > 0 (x = 0 limits); |nu| <= 200; x <= 1e5 | x=0 limits; whole nu to integer functions; series region edge (not supported beyond it) |
+| `bessel_real::bessel_j_nu_u` | In scope | finite x > 0; -199 <= nu <= 200; x <= 1e5 | x=0 and nu < -199: not supported; order nu - 1 refused by the plain call; slope cancellation near zeros |
+| `bessel_real::bessel_y_nu_u` | In scope | finite x > 0; -199 <= nu <= 200; x <= 1e5 | x=0 and nu < -199: not supported; order nu - 1 refused by the plain call; slope cancellation near zeros |
+| `bessel_real::bessel_i_nu_u` | In scope | finite x > 0; -199 <= nu <= 200; x <= 1e5 | x=0 and nu < -199: not supported; order nu - 1 refused by the plain call; slope cancellation near zeros |
+| `bessel_real::bessel_k_nu_u` | In scope | finite x > 0; -199 <= nu <= 200; x <= 1e5 | x=0 and nu < -199: not supported; order nu - 1 refused by the plain call; slope cancellation near zeros |
+| `bessel_real::bessel_i_nu_scaled_u` | In scope | finite x > 0; -199 <= nu <= 200; x <= 1e5 | x=0 and nu < -199: not supported; order nu - 1 refused by the plain call; slope cancellation near zeros |
+| `bessel_real::bessel_k_nu_scaled_u` | In scope | finite x > 0; -199 <= nu <= 200; x <= 1e5 | x=0 and nu < -199: not supported; order nu - 1 refused by the plain call; slope cancellation near zeros |
 | `bessel::bessel_k_fill` | Out of scope: fills a slice of orders; no single output | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
 | `bessel::bessel_ke_fill` | Out of scope: fills a slice of orders; no single output | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
 | `airy::airy_ai` | Out of scope: the first-order `_u` form is a later row; Ai'' = x Ai gives the rule | finite x | x=0; x=+-9 method switch; near zeros only absolute error |
@@ -198,6 +207,10 @@ finite; errors and representability limits are boundaries, not numeric jumps.
 | `airy::airy_ai_zeros` | Out of scope: fills a slice of zeros; no single output | out length <= 100000 | first zero; large index |
 | `airy::airy_aip_zeros` | Out of scope: fills a slice of zeros; no single output | out length <= 100000 | first zero; large index |
 | `airy::airy_bi_zeros` | Out of scope: fills a slice of zeros; no single output | out length <= 100000 | first zero; large index |
+| `bessel_zeros::bessel_j_zero` | Out of scope: a zero is a constant of whole-number inputs; no input uncertainty to propagate | n <= 100; 1 <= k <= 1000 | k=1; n=0 and k=1 (J' convention); n=100, k=1000 |
+| `bessel_zeros::bessel_y_zero` | Out of scope: a zero is a constant of whole-number inputs; no input uncertainty to propagate | n <= 100; 1 <= k <= 1000 | k=1; n=0 and k=1 (J' convention); n=100, k=1000 |
+| `bessel_zeros::bessel_j_prime_zero` | Out of scope: a zero is a constant of whole-number inputs; no input uncertainty to propagate | n <= 100; 1 <= k <= 1000 | k=1; n=0 and k=1 (J' convention); n=100, k=1000 |
+| `bessel_zeros::bessel_j_zeros` | Out of scope: fills a slice of zeros; no single output | n <= 100; out length <= 1000 | first zero; large index |
 | `airy::airy_bip_zeros` | Out of scope: fills a slice of zeros; no single output | out length <= 100000 | first zero; large index |
 | `lambert_w::lambert_w0` | In scope | finite x >= -1/e | x=-1/e branch point (infinite slope); x=-0.0679 method switch to the branch-point solver; x=3 method switch |
 | `lambert_w::lambert_wm1` | In scope | finite x in [-1/e, 0) | x=-1/e branch point (infinite slope); x=-0.268 method switch; x=0 pole |
@@ -240,6 +253,18 @@ finite; errors and representability limits are boundaries, not numeric jumps.
 | `Float::cos` | Out of scope: primitive trait helper | Sealed f32/f64 operation | Not a special-function API |
 | `Float::is_nan` | Out of scope: primitive trait helper | Sealed f32/f64 operation | Not a special-function API |
 | `Float::is_finite` | Out of scope: primitive trait helper | Sealed f32/f64 operation | Not a special-function API |
+| `polylog::polylog` | In scope | real s in [-10, 30], x <= 1 | x=+-0.5 series switch; x=1 gives zeta(s); x<-1 inversion |
+| `polylog::polylog_u` | In scope | real s in [-10, 30], x <= 1 | d/dx Li_s = Li_(s-1)/x; x=0 limit |
+| `polylog::polylog_propagate` | In scope | real s in [-10, 30], x <= 1 | first order in x only; x=0 limit |
+| `polylog::fermi_dirac` | In scope | s in (-1, 30], x in [-700, 1e5] | x=0; large negative x gives e^x; large positive x quadrature |
+| `polylog::fermi_dirac_u` | In scope | s in (-1, 30], x in [-700, 1e5] | dF_s/dx = F_(s-1) |
+| `polylog::fermi_dirac_propagate` | In scope | s in (-1, 30], x in [-700, 1e5] | dF_s/dx = F_(s-1) |
+| `polylog::fermi_dirac_minus_half` | Out of scope: fixed-order wrapper of `fermi_dirac`; use `fermi_dirac_u` with the order | x in [-700, 1e5] | same points as `fermi_dirac` |
+| `polylog::fermi_dirac_half` | Out of scope: fixed-order wrapper of `fermi_dirac`; use `fermi_dirac_u` with the order | x in [-700, 1e5] | same points as `fermi_dirac` |
+| `polylog::fermi_dirac_three_halves` | Out of scope: fixed-order wrapper of `fermi_dirac`; use `fermi_dirac_u` with the order | x in [-700, 1e5] | same points as `fermi_dirac` |
+| `polylog::bose_einstein` | In scope | x < 0, or x = 0 with s > 0 | x near 0 from below; large negative x |
+| `polylog::bose_einstein_u` | In scope | x < 0, or x = 0 with s > 0 | dG_s/dx = G_(s-1) |
+| `polylog::bose_einstein_propagate` | In scope | x < 0, or x = 0 with s > 0 | dG_s/dx = G_(s-1) |
 
 The `_propagate` forms take one-element arrays of values and standard deviations,
 with an optional one-input correlation matrix. No callback, batch, or SIMD API exists.
@@ -484,6 +509,65 @@ Other rows vary their sole real coordinate.
 | `struve_h1` | 3.6e+1 | 0.0 | -8.37847757e-2 | -8.37847757e-2 | 8.37847757e-5 | corner |
 | `struve_l0` | 0.0 | 0.0 | 6.36619772e-1 | 6.36619772e-1 | 6.36619772e-4 | corner |
 | `struve_l1` | 0.0 | 0.0 | 0.0 | 0.0 | 1.0e-3 | corner |
+| `stable::log1pexp` | In scope | finite x | see the switch point in the source |
+| `stable::log1mexp` | Out of scope: the uncertain form of this function is a later row (see docs/expansion/stable-elementary-helpers-rs.md) | x <= 0 | see the switch point in the source |
+| `stable::logaddexp` | Out of scope: the uncertain form of this function is a later row (see docs/expansion/stable-elementary-helpers-rs.md) | any a, b | see the switch point in the source |
+| `stable::logsubexp` | Out of scope: the uncertain form of this function is a later row (see docs/expansion/stable-elementary-helpers-rs.md) | a >= b | see the switch point in the source |
+| `stable::logsumexp` | Out of scope: the uncertain form of this function is a later row (see docs/expansion/stable-elementary-helpers-rs.md) | slice, any length | see the switch point in the source |
+| `stable::logsumexp_weighted` | Out of scope: the uncertain form of this function is a later row (see docs/expansion/stable-elementary-helpers-rs.md) | equal lengths | see the switch point in the source |
+| `stable::logit` | In scope | 0 <= p <= 1 | see the switch point in the source |
+| `stable::expit` | In scope | any x | see the switch point in the source |
+| `stable::log_expit` | Out of scope: the uncertain form of this function is a later row (see docs/expansion/stable-elementary-helpers-rs.md) | any x | see the switch point in the source |
+| `stable::xlogy` | In scope | any x, y | see the switch point in the source |
+| `stable::xlog1py` | Out of scope: the uncertain form of this function is a later row (see docs/expansion/stable-elementary-helpers-rs.md) | any x, y | see the switch point in the source |
+| `stable::entr` | Out of scope: the uncertain form of this function is a later row (see docs/expansion/stable-elementary-helpers-rs.md) | any x | see the switch point in the source |
+| `stable::rel_entr` | Out of scope: the uncertain form of this function is a later row (see docs/expansion/stable-elementary-helpers-rs.md) | any x, y | see the switch point in the source |
+| `stable::sinc` | In scope | any x | see the switch point in the source |
+| `stable::sinc_pi` | Out of scope: the uncertain form of this function is a later row (see docs/expansion/stable-elementary-helpers-rs.md) | any x | see the switch point in the source |
+| `stable::cosm1` | Out of scope: the uncertain form of this function is a later row (see docs/expansion/stable-elementary-helpers-rs.md) | any x | see the switch point in the source |
+| `stable::exprel` | In scope | any x | see the switch point in the source |
+| `stable::powm1` | Out of scope: the uncertain form of this function is a later row (see docs/expansion/stable-elementary-helpers-rs.md) | x < 0 needs whole y | see the switch point in the source |
+| `stable::sqrt1pm1` | Out of scope: the uncertain form of this function is a later row (see docs/expansion/stable-elementary-helpers-rs.md) | x >= -1 | see the switch point in the source |
+| `stable::log1pmx` | Out of scope: the uncertain form of this function is a later row (see docs/expansion/stable-elementary-helpers-rs.md) | x > -1 | see the switch point in the source |
+| `stable::hypot3` | Out of scope: the uncertain form of this function is a later row (see docs/expansion/stable-elementary-helpers-rs.md) | any x, y, z | see the switch point in the source |
+| `stable::log1pexp_u` | In scope | as log1pexp | as log1pexp |
+| `stable::log1pexp_propagate` | In scope | as log1pexp | as log1pexp |
+| `stable::logit_u` | In scope | as logit | as logit |
+| `stable::logit_propagate` | In scope | as logit | as logit |
+| `stable::expit_u` | In scope | as expit | as expit |
+| `stable::expit_propagate` | In scope | as expit | as expit |
+| `stable::sinc_u` | In scope | as sinc | as sinc |
+| `stable::sinc_propagate` | In scope | as sinc | as sinc |
+| `stable::exprel_u` | In scope | as exprel | as exprel |
+| `stable::exprel_propagate` | In scope | as exprel | as exprel |
+| `stable::xlogy_u` | In scope | as xlogy | as xlogy |
+| `stable::xlogy_propagate` | In scope | as xlogy | as xlogy |
+| `fresnel::fresnel_c` | In scope | finite x | change point between series and auxiliary-function fit; see docs/expansion/fresnel-and-trig-integrals-rs.md |
+| `fresnel::fresnel_c_u` | In scope | finite x | change point between series and auxiliary-function fit; see docs/expansion/fresnel-and-trig-integrals-rs.md |
+| `fresnel::fresnel_c_propagate` | In scope | finite x | change point between series and auxiliary-function fit; see docs/expansion/fresnel-and-trig-integrals-rs.md |
+| `fresnel::fresnel_s` | In scope | finite x | change point between series and auxiliary-function fit; see docs/expansion/fresnel-and-trig-integrals-rs.md |
+| `fresnel::fresnel_s_u` | In scope | finite x | change point between series and auxiliary-function fit; see docs/expansion/fresnel-and-trig-integrals-rs.md |
+| `fresnel::fresnel_s_propagate` | In scope | finite x | change point between series and auxiliary-function fit; see docs/expansion/fresnel-and-trig-integrals-rs.md |
+| `trig_integrals::sin_integral` | In scope | finite x; cos_integral and cosh_integral need x > 0 | change point between series and auxiliary-function fit; see docs/expansion/fresnel-and-trig-integrals-rs.md |
+| `trig_integrals::sin_integral_u` | In scope | finite x; cos_integral and cosh_integral need x > 0 | change point between series and auxiliary-function fit; see docs/expansion/fresnel-and-trig-integrals-rs.md |
+| `trig_integrals::sin_integral_propagate` | In scope | finite x; cos_integral and cosh_integral need x > 0 | change point between series and auxiliary-function fit; see docs/expansion/fresnel-and-trig-integrals-rs.md |
+| `trig_integrals::cos_integral` | In scope | finite x; cos_integral and cosh_integral need x > 0 | change point between series and auxiliary-function fit; see docs/expansion/fresnel-and-trig-integrals-rs.md |
+| `trig_integrals::cos_integral_u` | In scope | finite x; cos_integral and cosh_integral need x > 0 | change point between series and auxiliary-function fit; see docs/expansion/fresnel-and-trig-integrals-rs.md |
+| `trig_integrals::cos_integral_propagate` | In scope | finite x; cos_integral and cosh_integral need x > 0 | change point between series and auxiliary-function fit; see docs/expansion/fresnel-and-trig-integrals-rs.md |
+| `trig_integrals::sinh_integral` | In scope | finite x; cos_integral and cosh_integral need x > 0 | change point between series and auxiliary-function fit; see docs/expansion/fresnel-and-trig-integrals-rs.md |
+| `trig_integrals::sinh_integral_u` | In scope | finite x; cos_integral and cosh_integral need x > 0 | change point between series and auxiliary-function fit; see docs/expansion/fresnel-and-trig-integrals-rs.md |
+| `trig_integrals::sinh_integral_propagate` | In scope | finite x; cos_integral and cosh_integral need x > 0 | change point between series and auxiliary-function fit; see docs/expansion/fresnel-and-trig-integrals-rs.md |
+| `trig_integrals::cosh_integral` | In scope | finite x; cos_integral and cosh_integral need x > 0 | change point between series and auxiliary-function fit; see docs/expansion/fresnel-and-trig-integrals-rs.md |
+| `trig_integrals::cosh_integral_u` | In scope | finite x; cos_integral and cosh_integral need x > 0 | change point between series and auxiliary-function fit; see docs/expansion/fresnel-and-trig-integrals-rs.md |
+| `trig_integrals::cosh_integral_propagate` | In scope | finite x; cos_integral and cosh_integral need x > 0 | change point between series and auxiliary-function fit; see docs/expansion/fresnel-and-trig-integrals-rs.md |
+| `fresnel::fresnel` | Out of scope: pair of fresnel_s and fresnel_c; no first-order rule added | finite x; x > 0 for auxiliary and Ci forms where defined | none |
+| `fresnel::fresnel_f` | Out of scope: auxiliary function; no first-order rule added | finite x; x > 0 for auxiliary and Ci forms where defined | none |
+| `fresnel::fresnel_g` | Out of scope: auxiliary function; no first-order rule added | finite x; x > 0 for auxiliary and Ci forms where defined | none |
+| `trig_integrals::sin_integral_si` | Out of scope: shifted Si; same slope as sin_integral | finite x; x > 0 for auxiliary and Ci forms where defined | none |
+| `trig_integrals::cos_integral_cin` | Out of scope: Cin; same slope as cos_integral | finite x; x > 0 for auxiliary and Ci forms where defined | none |
+| `trig_integrals::sin_cos_integral` | Out of scope: pair; no first-order rule added | finite x; x > 0 for auxiliary and Ci forms where defined | none |
+| `trig_integrals::trig_integral_f` | Out of scope: auxiliary function; no first-order rule added | finite x; x > 0 for auxiliary and Ci forms where defined | none |
+| `trig_integrals::trig_integral_g` | Out of scope: auxiliary function; no first-order rule added | finite x; x > 0 for auxiliary and Ci forms where defined | none |
 
 ## Finite approximation mismatch at fixed seams
 

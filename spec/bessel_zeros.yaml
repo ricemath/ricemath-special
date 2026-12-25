@@ -1,0 +1,23 @@
+name: bessel_zeros
+module: bessel_zeros
+status: implemented
+row: SPECIAL-BESSEL-ZEROS-RS
+functions: [bessel_j_zero, bessel_y_zero, bessel_j_prime_zero, bessel_j_zeros]
+signatures: "pub fn bessel_j_zero<T: Float>(n: u32, k: u32) -> Result<T, Error>; pub fn bessel_y_zero<T: Float>(n: u32, k: u32) -> Result<T, Error>; pub fn bessel_j_prime_zero<T: Float>(n: u32, k: u32) -> Result<T, Error>; pub fn bessel_j_zeros<T: Float>(n: u32, out: &mut [T]) -> Result<(), Error>"
+summary: "The k-th positive zero of J_n, Y_n and J_n' for whole-number order, and a fill of the first zeros of J_n"
+fixture: ../data/bessel_zeros/zeros.tsv bessel_j_zero
+formula: "first zero from a generated table (n <= 100); later zeros by a sign scan from z + 2 in steps of 1/2 and a bracketed Newton refinement on J_n, Y_n or J_n' = J_{n-1} - (n/x) J_n; method in the module doc of src/bessel_zeros.rs"
+range_note: "n <= 100 and 1 <= k <= 1000, else the error not supported; for n = 0 the zero of J_0' at x = 0 is not counted; a zero is a constant, so there is no _u form; tolerance 4 ulp"
+citations:
+  - source: "The task text SPECIAL-BESSEL-ZEROS-RS (zero spacing above 2.4, J_n' = J_{n-1} - (n/x) J_n); mpmath besseljzero and besselyzero for reference values only; no source text read or code ported"
+    locator: missing
+    read: via
+    via: "task SPECIAL-BESSEL-ZEROS-RS"
+validation:
+  - route: O # mpmath besseljzero, besselyzero at 30 digits
+    test: tests/bessel_zeros.rs
+  - route: X # same mpmath rows; scipy jn_zeros, jnp_zeros, yn_zeros are not run in the gate
+    test: tests/bessel_zeros.rs
+  - route: P # sign-change count on a fine grid, residual, fill against single calls, errors
+    test: tests/bessel_zeros.rs
+types: [f32, f64]
