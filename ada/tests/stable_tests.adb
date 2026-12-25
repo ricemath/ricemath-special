@@ -5,7 +5,7 @@ with Ada.Text_IO;
 with Fixture_Reader;
 with Ricemath_Special.Stable;
 
-procedure Stable_Tests with SPARK_Mode => Off is
+procedure Stable_Tests is
    --  Float arithmetic is tested, not proved.
    use Ricemath_Special;
    use Ada.Strings.Unbounded;
@@ -80,7 +80,8 @@ procedure Stable_Tests with SPARK_Mode => Off is
       end Call;
 
       procedure Row (Line : String) is
-         T1 : constant Natural := Ada.Strings.Fixed.Index (Line, "" & ASCII.HT);
+         T1 : constant Natural :=
+           Ada.Strings.Fixed.Index (Line, "" & ASCII.HT);
          T2 : constant Natural :=
            Ada.Strings.Fixed.Index (Line, "" & ASCII.HT, T1 + 1);
          Name : constant String := Line (Line'First .. T1 - 1);
@@ -172,13 +173,15 @@ begin
         (not Got.Ok and then Got.Failure.Kind = Invalid_Input
          and then To_String (Got.Failure.Name) = "p", "logit(2) is an error");
    end;
-   --  Given weights 1 and -3, when logsumexp_weighted runs, then ln 2, sign -1.
+   --  Given weights 1 and -3, when logsumexp_weighted runs, then it gives
+   --  ln 2 and sign -1.
    declare
       Got : constant S64.Weighted_Results.Result :=
         S64.Log_Sum_Exp_Weighted ([0.0, 0.0], [1.0, -3.0]);
    begin
       AUnit.Assertions.Assert
-        (Got.Ok and then abs (Got.Value.Log - 0.693_147_180_559_945_3) < 1.0e-15
+        (Got.Ok
+         and then abs (Got.Value.Log - 0.693_147_180_559_945_3) < 1.0e-15
          and then Got.Value.Sign = -1.0, "weighted sum");
    end;
 end Stable_Tests;
