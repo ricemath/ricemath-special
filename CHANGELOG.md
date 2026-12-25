@@ -4,6 +4,7 @@ Release notes for users of ricemath-special.
 
 ## Unreleased
 
+- C library: the 16 distribution functions of the Rust module `distributions` (`rm_special_chi2_cdf` and 15 more, `double` and `_f32` forms), with a spreadsheet-name table in `docs/c-api.md`. The other languages do not have them yet.
 - Rust: the module `distributions` with chi-square, gamma, Poisson, Student t (survival, quantile, two-sided critical value), F quantiles, binomial survival and negative binomial cdf functions (16 functions, thin calls of the incomplete gamma and beta functions). No other language has them yet.
 - Excel and R: the Excel add-in has the 40 Airy and Bessel functions of the C library (`excel/src/airy_bessel.ts`; lists spill as one row), and R has `rm_logsumexp_weighted`. `excel/tests/airy-bessel.test.ts` replays the reference data and fails when a C header name of these families is not in the add-in. See docs/excel.md.
 - Rust: the module `zeta_complex` with `zeta_complex`, `hurwitz_zeta_complex`, `riemann_siegel_theta`, `hardy_z`, `gram_point`, `zeta_zero` (n up to 10000), `stieltjes_gamma`, Dirichlet characters with the label of Conrey (`DirichletCharacter`) and `dirichlet_l`, with `_u` forms for theta and Hardy Z. No other language has them yet. See docs/expansion/complex-zeta-and-l-functions.md.

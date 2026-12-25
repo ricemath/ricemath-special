@@ -2,7 +2,7 @@
 
 This task. Module `src/distributions.rs`, spec `spec/distributions.yaml`, test
 `tests/distributions.rs`, generator `tools/oracle/gen_distributions.py` (table `tests/data/distributions/distributions.tsv`).
-`capi/` and the language folders are not changed: later tasks for other languages read the signatures below.
+`capi/` now exports the 16 functions below (`double` and `_f32`) and `docs/c-api.md` documents them. The other language folders (C#, Java, Python, Perl, MATLAB and Octave, R, Fortran, COBOL, Excel XLL) do not have them yet: a later task adds them from the C header.
 
 ## Draft specs and names
 
