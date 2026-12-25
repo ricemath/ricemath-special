@@ -13,7 +13,8 @@ fn rows(name: &str) -> Vec<Vec<String>> {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("../tests/data")
         .join(name);
-    let text = fs::read_to_string(path).unwrap();
+    let text = fs::read_to_string(path).unwrap_or_default();
+    assert!(!text.is_empty(), "reference file is missing");
     text.lines()
         .filter(|l| !l.starts_with('#') && !l.starts_with("function"))
         .map(|l| l.split('\t').map(str::to_owned).collect())
