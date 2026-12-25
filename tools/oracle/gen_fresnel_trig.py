@@ -105,7 +105,13 @@ def family(name, func, nfun, edges, tail_power, tail_from):
 
 
 def fmt(v):
-    return repr(float(v)).replace("e", "e") if float(v) != 0 else "0.0"
+    """Rust literal with `_` after every third fraction digit (clippy unreadable_literal)."""
+    text = repr(float(v))
+    mant, _, exp = text.partition("e")
+    whole, _, frac = mant.partition(".")
+    if len(frac) > 3:
+        frac = "_".join(frac[i : i + 3] for i in range(0, len(frac), 3))
+    return whole + "." + frac + ("e" + exp if exp else "")
 
 
 def emit(lines, fam):
