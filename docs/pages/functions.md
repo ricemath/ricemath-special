@@ -1200,7 +1200,7 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 
 **Method:** Series, integral, recurrence and continued fraction; see the note `docs/expansion/bessel-real-order-rs.md`.
 
-**More detail:** `bessel_i_nu(0.5, 1.0)` is about 1.087
+**More detail:** `bessel_i_nu(0.5, 1.0)` is about 0.9377
 
 **How it fits:** Real-order form of the Bessel family; whole orders give the same values as the integer-order functions.
 
@@ -1240,7 +1240,7 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 
 **Method:** Series, integral, recurrence and continued fraction; see the note `docs/expansion/bessel-real-order-rs.md`.
 
-**More detail:** `bessel_i_nu_scaled(0.5, 1.0)` is about 0.4004.
+**More detail:** `bessel_i_nu_scaled(0.5, 1.0)` is about 0.3449.
 
 **How it fits:** Real-order form of the Bessel family; whole orders give the same values as the integer-order functions.
 
