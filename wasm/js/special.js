@@ -51,7 +51,6 @@ export class SpecialError extends Error {
  *   'lnBeta'|'lnGamma'|'pochhammer'|'trigamma'|
  *   'betaIncC'|'studentTCdf'|'fCdf'|'fSf'|'binomialCdf'|'expintEn'|'expintE1'|'polygamma'|'hurwitzZeta'|'zeta'|'zetac'|'dilog'|'dirichletEta'|
  *   'struveH0'|'struveH1'|'struveL0'|'struveL1'|
-<<<<<<< HEAD
  *   'airyAi'|
  *   'airyAip'|
  *   'airyBi'|
@@ -86,12 +85,9 @@ export class SpecialError extends Error {
  *   'airyAiZeros'|
  *   'airyAipZeros'|
  *   'airyBiZeros'|
- *   'airyBipZeros'} Member
- * @typedef {Record<Member, (...args: number[]) => number | Float64Array> & {
-=======
+ *   'airyBipZeros'|
  *   'fresnelC'|'fresnelS'|'fresnelF'|'fresnelG'|'sinIntegral'|'sinIntegralSi'|'cosIntegral'|'cosIntegralCin'|'sinhIntegral'|'coshIntegral'|'trigIntegralF'|'trigIntegralG'|'expintEin'|'expintEi'|'expintEiScaled'|'logIntegral'|'logIntegralOffset'} Member
- * @typedef {Record<Member, (...args: number[]) => number> & {
->>>>>>> origin/dev-001
+ * @typedef {Record<Member, (...args: number[]) => number | Float64Array> & {
  *   call: (name: string, args: number[]) => Float64Array
  * }} Functions
  */
@@ -115,7 +111,6 @@ const methods = [
   ["struveH1", "struve_h1", 1],
   ["struveL0", "struve_l0", 1],
   ["struveL1", "struve_l1", 1],
-<<<<<<< HEAD
   ["airyAi", "airy_ai", 1],
   ["airyAip", "airy_aip", 1],
   ["airyBi", "airy_bi", 1],
@@ -156,7 +151,6 @@ const methods = [
   ["airyAipZeros", "airy_aip_zeros", 1],
   ["airyBiZeros", "airy_bi_zeros", 1],
   ["airyBipZeros", "airy_bip_zeros", 1],
-=======
   ["fresnelC", "fresnel_c", 1],
   ["fresnelS", "fresnel_s", 1],
   ["fresnelF", "fresnel_f", 1],
@@ -174,7 +168,6 @@ const methods = [
   ["expintEiScaled", "expint_ei_scaled", 1],
   ["logIntegral", "log_integral", 1],
   ["logIntegralOffset", "log_integral_offset", 1],
->>>>>>> origin/dev-001
 
   ["erfi", "erfi", 1],
   ["lnErfc", "ln_erfc", 1],
@@ -227,7 +220,7 @@ const listMembers = new Set([
 
 /**
  * The stable helper functions: member, name, argument count (-1: the values of one array) and number.
- * Their numbers start at 100, after the numbers of the fixture plan.
+ * Their numbers start at 200, after the numbers of the fixture plan.
  * @type {ReadonlyArray<readonly [string, string, number]>}
  */
 const stable = [
@@ -359,7 +352,7 @@ export async function load(source) {
     /** @param {string} name @param {number[]} args @returns {Float64Array} */
     function call(name, args) {
       const stableAt = stable.findIndex((entry) => entry[1] === name);
-      const id = stableAt >= 0 ? 100 + stableAt : functionNames.indexOf(name);
+      const id = stableAt >= 0 ? 200 + stableAt : functionNames.indexOf(name);
       if (id < 0) throw failure(KIND.BAD_CALL, "", "unknown function name");
       const address = exports.rm_special_wasm_args(args.length);
       new Float64Array(exports.memory.buffer, address >>> 0, args.length).set(args);
