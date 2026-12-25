@@ -100,7 +100,7 @@ func ExampleLambertW0() {
 	value, err := special.LambertW0(1.0)
 	fmt.Printf("W0(1) = %.10g %v\n", value, err)
 	// Output:
-	// x
+	// W0(1) = 0.5671432904 <nil>
 }
 
 func ExampleVoigtProfile() {
@@ -109,5 +109,6 @@ func ExampleVoigtProfile() {
 	w, _ := special.FaddeevaW(1.0, 0.5)
 	fmt.Printf("w(1+0.5i) = %.10g %.10g\n", w.Re, w.Im)
 	// Output:
-	// x
+	// V(0) = 0.2087092805 <nil>
+	// w(1+0.5i) = 0.3549003329 0.3428717191
 }
