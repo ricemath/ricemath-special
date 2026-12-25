@@ -2801,6 +2801,7 @@ public final class Special {
      */
     public static float[] besselJZeros(long n, float[] out) {
         return ((float[]) Native.buffer("rm_special_bessel_j_zeros_f32", true, true, out.length, Native.unsigned(n)));
+    }
 
     /** Calculate {@code lambert_w0} in double precision.
      * @param x finite, dimensionless argument; see the user page for its domain
