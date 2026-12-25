@@ -9,6 +9,7 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | numpy | 2.3.5 | BSD-3-Clause | documentation | the float64 and float32 mirror of the methods in the generator (tolerance factors) |
 | Abramowitz and Stegun (1964), Handbook of Mathematical Functions | as published | public domain | text | the formulas; not read for the seed (`read: none`) |
 | NIST Digital Library of Mathematical Functions | online | terms not checked | text | the formulas; not read for the seed (`read: none`) |
+| NIST DLMF section 13.2 (13.2.2, 13.2.39) | online | terms not checked | none | formulas taken from the text of SPECIAL-KUMMER-HYPERGEOMETRIC-RS-1 (`read: via`); 13.3, 13.7, 13.8 not read |
 | NIST DLMF sections 7.2 and 6.2 (equations 7.2.7 to 7.2.11, 6.2.9 to 6.2.18) | online | terms not checked | quoted text | the definitions, as quoted in the task text of SPECIAL-FRESNEL-AND-TRIG-INTEGRALS-RS (`read: via`); sections 7.12 and 6.12 not read |
 | scipy `xsf` (special function code of scipy) | - | BSD-3-Clause | not read | named by the plan row NUM-1 as a source; no code read, copied or written from memory |
 | Boost.Math test tables | - | BSL-1.0 | not read | named by the plan row NUM-1 as a source; not read (`read: none`); a later row may add a comparison after a licence check |

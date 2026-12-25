@@ -276,6 +276,70 @@ Functions that combine two gamma values.
 **How it fits:** It is a safer form of [gamma_ratio](#gamma_ratio) when `n` is small next to `x`. It also uses [gamma](#gamma) code.
 
 
+## Confluent hypergeometric functions
+
+Kummer's function M(a, b, x), also written 1F1. Many special cases are values of it: moments of the noncentral distributions, the Rice and Nakagami distributions, hydrogen-like wave functions, and Laguerre and Hermite functions of real degree. The functions are in the module `ricemath_special::hyp1f1` and take `f64` only.
+
+### hyp1f1
+
+**In plain words:** Gives Kummer's function M(a, b, x), the sum of the series (a)(a+1)... x^s / ((b)(b+1)... s!).
+
+**Inputs:**
+- `a`: a real number, no unit, with absolute value at most 50.
+- `b`: a real number, no unit, with absolute value from 0.001 to 100, and not within 1e-9 of 0, -1, -2, ...
+- `x`: a real number, no unit, with absolute value at most 700.
+
+**Result:** M(a, b, x), no unit. The relative error is at most 1e-13 where the result is not within 1e-3 relative of a zero (the worst error measured is in the note `docs/expansion/kummer-hypergeometric-rs.md`).
+
+**It fails when:** an input is not finite or is outside its range, or `b` is at a pole (invalid input for `a`, `b` or `x`). The series would lose too many digits (no value, reason "not supported"; the table of the sub-regions is in the note: about a at most -25 with x from 5 to 400, and a at least 20 with x from -400 to -5). The result is larger than the biggest `f64` (no value).
+
+**Method:** The series, summed in double-double arithmetic (two `f64` per number). For negative `x` also Kummer's transformation M(a, b, x) = e^x M(b - a, b, -x); the sum that loses fewer digits is used.
+
+**More detail:** For example `hyp1f1(1.0, 2.0, 1.0)` is 1.7182818284590452, and `hyp1f1(0.5, 1.5, -1.0)` is 0.74682413281242703. M(a, a, x) is e^x and M(0, b, x) is 1.
+
+**Uncertain form:** none. `hyp1f1` takes plain numbers only. Reason: the `_u` form is not yet available.
+
+**How it fits:** See [hyp1f1_regularized](#hyp1f1_regularized) for M divided by gamma(b) and [ln_hyp1f1](#ln_hyp1f1) for the logarithm.
+
+### hyp1f1_regularized
+
+**In plain words:** Gives M(a, b, x) divided by gamma(b). Unlike [hyp1f1](#hyp1f1) it has a finite value also when `b` is 0, -1, -2, ...
+
+**Inputs:**
+- `a`: a real number, no unit, with absolute value at most 50.
+- `b`: a real number, no unit, with absolute value at most 100. Whole numbers at or below 0 are allowed.
+- `x`: a real number, no unit, with absolute value at most 700.
+
+**Result:** M(a, b, x) / gamma(b), no unit. The relative error is at most 1e-13.
+
+**It fails when:** an input is not finite or is outside its range (invalid input), the series loses too many digits (no value, "not supported"), or the result is larger than the biggest `f64` (no value).
+
+**Method:** As [hyp1f1](#hyp1f1), with a product in place of 1/(b)(b+1)... so that no term divides by zero at a pole of gamma.
+
+**More detail:** For example `hyp1f1_regularized(1.0, 0.0, 1.0)` is e, 2.718281828459045: M(a, 0, x) / gamma(0) is a x M(a + 1, 2, x).
+
+**Uncertain form:** none. `hyp1f1_regularized` takes plain numbers only. Reason: the `_u` form is not yet available.
+
+**How it fits:** See [hyp1f1](#hyp1f1).
+
+### ln_hyp1f1
+
+**In plain words:** Gives the natural logarithm of the absolute value of M(a, b, x), and the sign of M.
+
+**Inputs:** As [hyp1f1](#hyp1f1).
+
+**Result:** A pair: ln|M| and the sign (1.0, -1.0, or 0.0 when M is 0 and ln|M| is minus infinity). The absolute error of ln|M| is at most 1e-13 times the larger of 1 and |ln|M||.
+
+**It fails when:** As [hyp1f1](#hyp1f1), but there is no overflow error.
+
+**Method:** The same scaled sum as [hyp1f1](#hyp1f1); the logarithm is taken before the scale factor is applied.
+
+**More detail:** For example `ln_hyp1f1(1.0, 2.0, 1.0)` is (0.5413248546129181, 1.0).
+
+**Uncertain form:** none. `ln_hyp1f1` takes plain numbers only. Reason: the `_u` form is not yet available.
+
+**How it fits:** Use it when M is too big or too small to store.
+
 ## Error functions
 
 Functions about the normal curve.
