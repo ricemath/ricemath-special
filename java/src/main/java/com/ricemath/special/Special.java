@@ -3648,4 +3648,244 @@ public final class Special {
     public static float[] logsumexpWeighted(float[] x, float[] w) {
         return (float[]) Native.stable("rm_special_logsumexp_weighted_f32", true, x, w);
     }
+
+    /** Calculate {@code bessel_j_nu}, J_nu(x) of real order nu (|nu| at most 200), in double precision.
+     * @param nu order, a finite real number
+     * @param x argument, from 0 to 100000
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value ("not supported" is kind no_value or invalid_input)
+     */
+    public static double besselJNu(double nu, double x) {
+        return Native.call("rm_special_bessel_j_nu", false, nu, x).doubleValue();
+    }
+
+    /** Calculate {@code bessel_j_nu}, J_nu(x) of real order nu (|nu| at most 200), in float precision.
+     * @param nu order, a finite real number
+     * @param x argument, from 0 to 100000
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value ("not supported" is kind no_value or invalid_input)
+     */
+    public static float besselJNu(float nu, float x) {
+        return Native.call("rm_special_bessel_j_nu_f32", true, nu, x).floatValue();
+    }
+
+    /** Calculate {@code bessel_y_nu}, Y_nu(x) of real order nu (|nu| at most 200), in double precision.
+     * @param nu order, a finite real number
+     * @param x argument, from 0 to 100000
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value ("not supported" is kind no_value or invalid_input)
+     */
+    public static double besselYNu(double nu, double x) {
+        return Native.call("rm_special_bessel_y_nu", false, nu, x).doubleValue();
+    }
+
+    /** Calculate {@code bessel_y_nu}, Y_nu(x) of real order nu (|nu| at most 200), in float precision.
+     * @param nu order, a finite real number
+     * @param x argument, from 0 to 100000
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value ("not supported" is kind no_value or invalid_input)
+     */
+    public static float besselYNu(float nu, float x) {
+        return Native.call("rm_special_bessel_y_nu_f32", true, nu, x).floatValue();
+    }
+
+    /** Calculate {@code bessel_i_nu}, I_nu(x) of real order nu, in double precision.
+     * @param nu order, a finite real number
+     * @param x argument, from 0 to 100000
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value ("not supported" is kind no_value or invalid_input)
+     */
+    public static double besselINu(double nu, double x) {
+        return Native.call("rm_special_bessel_i_nu", false, nu, x).doubleValue();
+    }
+
+    /** Calculate {@code bessel_i_nu}, I_nu(x) of real order nu, in float precision.
+     * @param nu order, a finite real number
+     * @param x argument, from 0 to 100000
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value ("not supported" is kind no_value or invalid_input)
+     */
+    public static float besselINu(float nu, float x) {
+        return Native.call("rm_special_bessel_i_nu_f32", true, nu, x).floatValue();
+    }
+
+    /** Calculate {@code bessel_k_nu}, K_nu(x) of real order nu, in double precision.
+     * @param nu order, a finite real number
+     * @param x argument, from 0 to 100000
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value ("not supported" is kind no_value or invalid_input)
+     */
+    public static double besselKNu(double nu, double x) {
+        return Native.call("rm_special_bessel_k_nu", false, nu, x).doubleValue();
+    }
+
+    /** Calculate {@code bessel_k_nu}, K_nu(x) of real order nu, in float precision.
+     * @param nu order, a finite real number
+     * @param x argument, from 0 to 100000
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value ("not supported" is kind no_value or invalid_input)
+     */
+    public static float besselKNu(float nu, float x) {
+        return Native.call("rm_special_bessel_k_nu_f32", true, nu, x).floatValue();
+    }
+
+    /** Calculate {@code bessel_i_nu_scaled}, exp(-x) I_nu(x) of real order nu, in double precision.
+     * @param nu order, a finite real number
+     * @param x argument, from 0 to 100000
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value ("not supported" is kind no_value or invalid_input)
+     */
+    public static double besselINuScaled(double nu, double x) {
+        return Native.call("rm_special_bessel_i_nu_scaled", false, nu, x).doubleValue();
+    }
+
+    /** Calculate {@code bessel_i_nu_scaled}, exp(-x) I_nu(x) of real order nu, in float precision.
+     * @param nu order, a finite real number
+     * @param x argument, from 0 to 100000
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value ("not supported" is kind no_value or invalid_input)
+     */
+    public static float besselINuScaled(float nu, float x) {
+        return Native.call("rm_special_bessel_i_nu_scaled_f32", true, nu, x).floatValue();
+    }
+
+    /** Calculate {@code bessel_k_nu_scaled}, exp(x) K_nu(x) of real order nu, in double precision.
+     * @param nu order, a finite real number
+     * @param x argument, from 0 to 100000
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value ("not supported" is kind no_value or invalid_input)
+     */
+    public static double besselKNuScaled(double nu, double x) {
+        return Native.call("rm_special_bessel_k_nu_scaled", false, nu, x).doubleValue();
+    }
+
+    /** Calculate {@code bessel_k_nu_scaled}, exp(x) K_nu(x) of real order nu, in float precision.
+     * @param nu order, a finite real number
+     * @param x argument, from 0 to 100000
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value ("not supported" is kind no_value or invalid_input)
+     */
+    public static float besselKNuScaled(float nu, float x) {
+        return Native.call("rm_special_bessel_k_nu_scaled_f32", true, nu, x).floatValue();
+    }
+
+    /** Calculate {@code bessel_jy_nu}, the pair (J_nu, Y_nu), in double precision.
+     * @param nu order, a finite real number
+     * @param x argument, from 0 to 100000
+     * @return the pair of values in the order named by the C function
+     * @throws SpecialException if the C library rejects an input or cannot return a value ("not supported" is kind no_value or invalid_input)
+     */
+    public static double[] besselJyNu(double nu, double x) {
+        return (double[]) Native.pair("rm_special_bessel_jy_nu", false, nu, x);
+    }
+
+    /** Calculate {@code bessel_jy_nu}, the pair (J_nu, Y_nu), in float precision.
+     * @param nu order, a finite real number
+     * @param x argument, from 0 to 100000
+     * @return the pair of values in the order named by the C function
+     * @throws SpecialException if the C library rejects an input or cannot return a value ("not supported" is kind no_value or invalid_input)
+     */
+    public static float[] besselJyNu(float nu, float x) {
+        return (float[]) Native.pair("rm_special_bessel_jy_nu_f32", true, nu, x);
+    }
+
+    /** Calculate {@code bessel_ik_nu}, the pair (I_nu, K_nu), in double precision.
+     * @param nu order, a finite real number
+     * @param x argument, from 0 to 100000
+     * @return the pair of values in the order named by the C function
+     * @throws SpecialException if the C library rejects an input or cannot return a value ("not supported" is kind no_value or invalid_input)
+     */
+    public static double[] besselIkNu(double nu, double x) {
+        return (double[]) Native.pair("rm_special_bessel_ik_nu", false, nu, x);
+    }
+
+    /** Calculate {@code bessel_ik_nu}, the pair (I_nu, K_nu), in float precision.
+     * @param nu order, a finite real number
+     * @param x argument, from 0 to 100000
+     * @return the pair of values in the order named by the C function
+     * @throws SpecialException if the C library rejects an input or cannot return a value ("not supported" is kind no_value or invalid_input)
+     */
+    public static float[] besselIkNu(float nu, float x) {
+        return (float[]) Native.pair("rm_special_bessel_ik_nu_f32", true, nu, x);
+    }
+
+    /** Calculate {@code bessel_j_zero}, the k-th positive zero of J_n, in double precision.
+     * @param n order, from 0 to 100
+     * @param k index, from 1 to 1000
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value ("not supported" is kind no_value or invalid_input)
+     */
+    public static double besselJZero(int n, int k) {
+        return Native.call("rm_special_bessel_j_zero", false, n, k).doubleValue();
+    }
+
+    /** Calculate {@code bessel_j_zero}, the k-th positive zero of J_n, in float precision.
+     * @param n order, from 0 to 100
+     * @param k index, from 1 to 1000
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value ("not supported" is kind no_value or invalid_input)
+     */
+    public static float besselJZeroF32(int n, int k) {
+        return Native.call("rm_special_bessel_j_zero_f32", true, n, k).floatValue();
+    }
+
+    /** Calculate {@code bessel_y_zero}, the k-th positive zero of Y_n, in double precision.
+     * @param n order, from 0 to 100
+     * @param k index, from 1 to 1000
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value ("not supported" is kind no_value or invalid_input)
+     */
+    public static double besselYZero(int n, int k) {
+        return Native.call("rm_special_bessel_y_zero", false, n, k).doubleValue();
+    }
+
+    /** Calculate {@code bessel_y_zero}, the k-th positive zero of Y_n, in float precision.
+     * @param n order, from 0 to 100
+     * @param k index, from 1 to 1000
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value ("not supported" is kind no_value or invalid_input)
+     */
+    public static float besselYZeroF32(int n, int k) {
+        return Native.call("rm_special_bessel_y_zero_f32", true, n, k).floatValue();
+    }
+
+    /** Calculate {@code bessel_j_prime_zero}, the k-th positive zero of the derivative of J_n, in double precision.
+     * @param n order, from 0 to 100
+     * @param k index, from 1 to 1000
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value ("not supported" is kind no_value or invalid_input)
+     */
+    public static double besselJPrimeZero(int n, int k) {
+        return Native.call("rm_special_bessel_j_prime_zero", false, n, k).doubleValue();
+    }
+
+    /** Calculate {@code bessel_j_prime_zero}, the k-th positive zero of the derivative of J_n, in float precision.
+     * @param n order, from 0 to 100
+     * @param k index, from 1 to 1000
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value ("not supported" is kind no_value or invalid_input)
+     */
+    public static float besselJPrimeZeroF32(int n, int k) {
+        return Native.call("rm_special_bessel_j_prime_zero_f32", true, n, k).floatValue();
+    }
+
+    /** Calculate {@code bessel_j_zeros}, the first zeros of J_n, in double precision.
+     * @param n order, from 0 to 100
+     * @param count number of zeros, from 0 to 1000
+     * @return the values in order
+     * @throws SpecialException if the C library rejects an input or cannot return a value ("not supported" is kind no_value or invalid_input)
+     */
+    public static double[] besselJZeros(int n, int count) {
+        return (double[]) Native.buffer("rm_special_bessel_j_zeros", false, true, count, n);
+    }
+
+    /** Calculate {@code bessel_j_zeros}, the first zeros of J_n, in float precision.
+     * @param n order, from 0 to 100
+     * @param count number of zeros, from 0 to 1000
+     * @return the values in order
+     * @throws SpecialException if the C library rejects an input or cannot return a value ("not supported" is kind no_value or invalid_input)
+     */
+    public static float[] besselJZerosF32(int n, int count) {
+        return (float[]) Native.buffer("rm_special_bessel_j_zeros_f32", true, true, count, n);
+    }
 }
