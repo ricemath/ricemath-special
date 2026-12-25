@@ -39,7 +39,7 @@ use crate::float::Float;
 use crate::generated::consts::EULER_GAMMA;
 use crate::incomplete_gamma::expint_e1;
 use crate::cf::continued_fraction;
-use crate::ei_consts::{EI_ZERO, EXP_EI_ZERO, LI_2};
+use crate::ei_consts::{EI_ZERO, EXP_EI_ZERO, EXP_EI_ZERO_REL, LI_2};
 use crate::uncertain::{Measured, NRule, Propagated, Uncertain, UncertainError, nary, nary_u};
 
 const EPS: f64 = f64::EPSILON;
@@ -207,6 +207,15 @@ fn li_f64(x: f64) -> Result<f64, Error> {
     }
     if x == 1.0 {
         return Ok(f64::NEG_INFINITY);
+    }
+    if (1.284..=1.6487).contains(&x) {
+        // Near the zero of li: ln x - x0 = ln(1 + (x - c) / c) - rel, with c = e^x0 rounded.
+        let h = libm::log1p((x - EXP_EI_ZERO) / EXP_EI_ZERO) - EXP_EI_ZERO_REL;
+        return taylor_step(EI_ZERO.0, EXP_EI_ZERO * (1.0 + EXP_EI_ZERO_REL), h);
+    }
+    if x > 1.7 {
+        // li(x) = x * e^-t Ei(t), t = ln x: the rounding of t enters only as eps / t.
+        return value(x * ei_scaled_f64(libm::log(x))?);
     }
     ei_f64(libm::log(x))
 }

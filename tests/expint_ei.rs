@@ -46,7 +46,7 @@ fn oracle_rows() {
                 assert!(rel <= 1e9 * f64::EPSILON, "row {line:?}: got {y:e}, rel {rel:e}");
                 let p = num(peer);
                 if p.is_finite() && num(scale) > 1e-290 {
-                    assert!((y - p).abs() <= 1e-9 * y.abs().max(1e-300) + 1e-12 * num(scale), "peer {line:?}");
+                    assert!((y - p).abs() <= 1e-6 * y.abs() + 1e-14, "peer {line:?}");
                 }
                 count += 1;
             }

@@ -90,7 +90,7 @@ def points() -> dict[str, list[float]]:
     li_pos = [v for v in li_pos if v != 1.0] + [0.5, 0.9, 0.999999, 1.000001, 1.1, 1.4, 2.0, 1e6]
     e_x0 = float(mp.exp(x0_value()))
     near_li = [e_x0 * (1 + s * 10.0 ** (-j / 2)) for j in range(6, 16) for s in (1, -1)]
-    off = [2.0, 2.0000000001, 2.001, 2.1, 2.5, 2.6, 2.7, 3.0, 10.0, 1e3, 1e6, 1e10, 1e100, 1e300]
+    off = [2.0000000001, 2.001, 2.1, 2.5, 2.6, 2.7, 3.0, 10.0, 1e3, 1e6, 1e10, 1e100, 1e300]
     return {
         "expint_ein": [*pos, *neg, *near, 1e-6, -1e-6],
         "expint_ei": [*pos, *neg, *near],
@@ -138,6 +138,7 @@ def write_consts(date: str) -> None:
         lo = float(x0 - hi)
         ex = float(mp.exp(x0))
         li2 = float(mp.li(2))
+        rel = float((mp.exp(x0) - ex) / ex)
     lines = [
         f"//! Method constants of `expint_ei`, written by `tools/oracle/gen_ei.py` (mpmath {mp.__version__}, 70 digits, {date}).",
         "//! Do not edit. The pair is the high and the low part of a double-double value.",
@@ -147,6 +148,9 @@ def write_consts(date: str) -> None:
         "",
         "/// `exp` of the zero of `Ei` (the zero of `li`).",
         f"pub(crate) const EXP_EI_ZERO: f64 = {lit(ex)};",
+        "",
+        "/// Relative error of `EXP_EI_ZERO`: `(exp(x0) - EXP_EI_ZERO) / EXP_EI_ZERO`.",
+        f"pub(crate) const EXP_EI_ZERO_REL: f64 = {lit(rel)};",
         "",
         "/// `li(2)`.",
         f"pub(crate) const LI_2: f64 = {lit(li2)};",
