@@ -188,7 +188,7 @@ def self_test() -> list[str]:
         facts_path = copy / "docs" / "bulk-facts.json"
         facts = json.loads(facts_path.read_text(encoding="utf-8"))
         for key, bad in (("functions_with_bulk_call", 1), ("languages", ["rust"])):
-            changed = dict(facts, **{key: bad})
+            changed = facts | {key: bad}
             facts_path.write_text(json.dumps(changed), encoding="utf-8")
             if not check_facts(copy):
                 errors.append(f"self-test: a wrong {key} passes")
