@@ -385,6 +385,102 @@ The library may reject orders within that range if the mathematical method does 
 
 **It fails when:** `a`, `b` or `p` is not valid (invalid input). The solver does not converge (no convergence). A step has no finite value (no value).
 
+### Chi2Cdf
+
+`double Chi2Cdf(double x, double k)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** 
+
+### Chi2Sf
+
+`double Chi2Sf(double x, double k)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** 
+
+### ChiSquareQuantile
+
+`double ChiSquareQuantile(double p, double k)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** 
+
+### ChiSquareQuantileUpper
+
+`double ChiSquareQuantileUpper(double q, double k)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** 
+
+### PoissonCdf
+
+`double PoissonCdf(double k, double mean)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** 
+
+### PoissonSf
+
+`double PoissonSf(double k, double mean)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** 
+
+### StudentTSf
+
+`double StudentTSf(double t, double df)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** 
+
+### StudentTPpf
+
+`double StudentTPpf(double p, double df)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** 
+
+### StudentTTwoSidedQuantile
+
+`double StudentTTwoSidedQuantile(double confidence, double df)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** 
+
+### GammaDistCdf
+
+`double GammaDistCdf(double x, double shape, double scale)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** 
+
+### GammaDistSf
+
+`double GammaDistSf(double x, double shape, double scale)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** 
+
+### GammaDistQuantile
+
+`double GammaDistQuantile(double p, double shape, double scale)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** 
+
+### FQuantile
+
+`double FQuantile(double p, double d1, double d2)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** 
+
+### FQuantileUpper
+
+`double FQuantileUpper(double q, double d1, double d2)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** 
+
+### BinomialSf
+
+`double BinomialSf(double k, double n, double p)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** 
+
+### NegBinomialCdf
+
+`double NegBinomialCdf(double k, double r, double p)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** 
+
 ### Log1pexp
 
 `double Log1pexp(double x)` and an overload with `float` arguments and a `float` result.
