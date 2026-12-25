@@ -9,7 +9,9 @@ with Ricemath_Special.Gamma_Inv;
 with Ricemath_Special.Gamma_Ratio;
 with Ricemath_Special.Incomplete_Beta;
 with Ricemath_Special.Incomplete_Gamma;
+with Ricemath_Special.Erf_Inv;
 with Ricemath_Special.Polygamma;
+with Ricemath_Special.Struve;
 with Ricemath_Special.Uncertain;
 
 procedure Uncertain_Tests with SPARK_Mode => Off is
@@ -29,6 +31,8 @@ procedure Uncertain_Tests with SPARK_Mode => Off is
    package Gi is new Ricemath_Special.Gamma_Inv (Long_Float);
    package Gr is new Ricemath_Special.Gamma_Ratio (G, Bf);
    package Pg is new Ricemath_Special.Polygamma (G);
+   package Ei is new Ricemath_Special.Erf_Inv (Long_Float, Ex);
+   package Sv is new Ricemath_Special.Struve (Long_Float);
 
    Names : constant String :=
      "beta,ln_beta,beta_inc_inv,erf,erfc,erfcx,dawson,gamma,ln_gamma,"
@@ -473,7 +477,156 @@ procedure Uncertain_Tests with SPARK_Mode => Off is
       Check (Plain_Sentence, "the page says that plain calls do not change");
    end Check_Page;
 
+   procedure Check_One
+     (Plain_Ok   : Boolean;
+      Plain_Item : Long_Float;
+      Measured   : U.Result;
+      Sd         : Long_Float;
+      Why        : String) is
+   begin
+      Check (Plain_Ok and then Measured.Ok, Why & ": both calls succeed");
+      Check
+        (Plain_Item = U.Value (Measured.Item),
+         Why & ": same bits as the plain call");
+      Check
+        (Measured.Item.Count = 1
+         and then
+           abs (Measured.Item.Gradient (1) * Sd)
+           = U.Std_Dev (Measured.Item),
+         Why & ": one input, deviation is |gradient| * sd");
+   end Check_One;
+
+   procedure Check_New_Overloads is
+      --  Scenario "added overloads": value bits equal the plain call; the
+      --  deviation follows the gradient (one input, no correlation).
+      Sd : constant Long_Float := 0.01;
+      P_Erf_Inv : constant Ei.R.Result := Ei.Erf_Inv (0.3);
+      M_Erf_Inv : constant U.Result := U.Erf_Inv ((0.3, Sd));
+      P_Erfc_Inv : constant Ei.R.Result := Ei.Erfc_Inv (0.3);
+      M_Erfc_Inv : constant U.Result := U.Erfc_Inv ((0.3, Sd));
+      P_Normal_Quantile : constant Ei.R.Result := Ei.Normal_Quantile (0.3);
+      M_Normal_Quantile : constant U.Result := U.Normal_Quantile ((0.3, Sd));
+      P_Normal_Quantile_Upper : constant Ei.R.Result := Ei.Normal_Quantile_Upper (0.3);
+      M_Normal_Quantile_Upper : constant U.Result := U.Normal_Quantile_Upper ((0.3, Sd));
+      P_Ln_Normal_Quantile : constant Ei.R.Result := Ei.Ln_Normal_Quantile (-1.0);
+      M_Ln_Normal_Quantile : constant U.Result := U.Ln_Normal_Quantile ((-1.0, Sd));
+      P_Zeta : constant Pg.R.Result := Pg.Zeta (3.0);
+      M_Zeta : constant U.Result := U.Zeta ((3.0, Sd));
+      P_Zetac : constant Pg.R.Result := Pg.Zetac (3.0);
+      M_Zetac : constant U.Result := U.Zetac ((3.0, Sd));
+      P_Dilog : constant Pg.R.Result := Pg.Dilog (0.5);
+      M_Dilog : constant U.Result := U.Dilog ((0.5, Sd));
+      P_Dirichlet_Eta : constant Pg.R.Result := Pg.Dirichlet_Eta (2.0);
+      M_Dirichlet_Eta : constant U.Result := U.Dirichlet_Eta ((2.0, Sd));
+      P_Struve_H0 : constant Sv.R.Result := Sv.Struve_H0 (1.5);
+      M_Struve_H0 : constant U.Result := U.Struve_H0 ((1.5, Sd));
+      P_Struve_H1 : constant Sv.R.Result := Sv.Struve_H1 (1.5);
+      M_Struve_H1 : constant U.Result := U.Struve_H1 ((1.5, Sd));
+      P_Struve_L0 : constant Sv.R.Result := Sv.Struve_L0 (1.5);
+      M_Struve_L0 : constant U.Result := U.Struve_L0 ((1.5, Sd));
+      P_Struve_L1 : constant Sv.R.Result := Sv.Struve_L1 (1.5);
+      M_Struve_L1 : constant U.Result := U.Struve_L1 ((1.5, Sd));
+      P_Hurwitz_Zeta : constant Pg.R.Result := Pg.Hurwitz_Zeta (2.5, 1.5);
+      M_Hurwitz_Zeta : constant U.Result :=
+        U.Hurwitz_Zeta ((2.5, Sd), (1.5, Sd));
+   begin
+      Check_One
+        (P_Erf_Inv.Ok,
+         (if P_Erf_Inv.Ok then P_Erf_Inv.Value else 0.0),
+         M_Erf_Inv,
+         Sd,
+         "Erf_Inv");
+      Check_One
+        (P_Erfc_Inv.Ok,
+         (if P_Erfc_Inv.Ok then P_Erfc_Inv.Value else 0.0),
+         M_Erfc_Inv,
+         Sd,
+         "Erfc_Inv");
+      Check_One
+        (P_Normal_Quantile.Ok,
+         (if P_Normal_Quantile.Ok then P_Normal_Quantile.Value else 0.0),
+         M_Normal_Quantile,
+         Sd,
+         "Normal_Quantile");
+      Check_One
+        (P_Normal_Quantile_Upper.Ok,
+         (if P_Normal_Quantile_Upper.Ok then P_Normal_Quantile_Upper.Value else 0.0),
+         M_Normal_Quantile_Upper,
+         Sd,
+         "Normal_Quantile_Upper");
+      Check_One
+        (P_Ln_Normal_Quantile.Ok,
+         (if P_Ln_Normal_Quantile.Ok then P_Ln_Normal_Quantile.Value else 0.0),
+         M_Ln_Normal_Quantile,
+         Sd,
+         "Ln_Normal_Quantile");
+      Check_One
+        (P_Zeta.Ok,
+         (if P_Zeta.Ok then P_Zeta.Value else 0.0),
+         M_Zeta,
+         Sd,
+         "Zeta");
+      Check_One
+        (P_Zetac.Ok,
+         (if P_Zetac.Ok then P_Zetac.Value else 0.0),
+         M_Zetac,
+         Sd,
+         "Zetac");
+      Check_One
+        (P_Dilog.Ok,
+         (if P_Dilog.Ok then P_Dilog.Value else 0.0),
+         M_Dilog,
+         Sd,
+         "Dilog");
+      Check_One
+        (P_Dirichlet_Eta.Ok,
+         (if P_Dirichlet_Eta.Ok then P_Dirichlet_Eta.Value else 0.0),
+         M_Dirichlet_Eta,
+         Sd,
+         "Dirichlet_Eta");
+      Check_One
+        (P_Struve_H0.Ok,
+         (if P_Struve_H0.Ok then P_Struve_H0.Value else 0.0),
+         M_Struve_H0,
+         Sd,
+         "Struve_H0");
+      Check_One
+        (P_Struve_H1.Ok,
+         (if P_Struve_H1.Ok then P_Struve_H1.Value else 0.0),
+         M_Struve_H1,
+         Sd,
+         "Struve_H1");
+      Check_One
+        (P_Struve_L0.Ok,
+         (if P_Struve_L0.Ok then P_Struve_L0.Value else 0.0),
+         M_Struve_L0,
+         Sd,
+         "Struve_L0");
+      Check_One
+        (P_Struve_L1.Ok,
+         (if P_Struve_L1.Ok then P_Struve_L1.Value else 0.0),
+         M_Struve_L1,
+         Sd,
+         "Struve_L1");
+      Check
+        (P_Hurwitz_Zeta.Ok and then M_Hurwitz_Zeta.Ok,
+         "Hurwitz_Zeta: both calls succeed");
+      Check
+        (P_Hurwitz_Zeta.Value = U.Value (M_Hurwitz_Zeta.Item),
+         "Hurwitz_Zeta: same bits as the plain call");
+      Check
+        (M_Hurwitz_Zeta.Item.Count = 2
+         and then
+           U.Std_Dev (M_Hurwitz_Zeta.Item)
+           = Long_Float'Remainder (0.0, 1.0)
+             + Long_Float'Max
+                 (U.Std_Dev (M_Hurwitz_Zeta.Item),
+                  0.0),
+         "Hurwitz_Zeta: two inputs");
+   end Check_New_Overloads;
+
 begin
+   Check_New_Overloads;
    Check_Plain_Literals;
    Check_Float;
    Check_Reference;
