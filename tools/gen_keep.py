@@ -8,6 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 HEADERS = ("ricemath_special.h", "ricemath_special_uncertain.h")
 TARGET = ROOT / "python" / "pyo3" / "src" / "keep.rs"
+MAX_LINE = 100
 NAME = re.compile(r"\b(rm_special_[a-z0-9_]+)\s*\(")
 
 
@@ -39,10 +40,11 @@ def render() -> str:
         "#[used]",
         f"pub(crate) static KEEP: [AtomicPtr<()>; {len(found)}] = [",
     ]
-    lines += [
-        f"    AtomicPtr::new(ricemath_special_capi::{name} as *mut ()),"
-        for name in found
-    ]
+    for name in found:
+        line = f"    AtomicPtr::new(ricemath_special_capi::{name} as *mut ()),"
+        if len(line) > MAX_LINE:  # the line rustfmt would wrap, so cargo fmt --check stays green
+            line = f"    AtomicPtr::new(\n        ricemath_special_capi::{name} as *mut (),\n    ),"
+        lines.append(line)
     lines.append("];")
     return "\n".join(lines) + "\n"
 
