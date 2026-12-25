@@ -113,6 +113,27 @@ Each section ends with a method line that names the formula. The words used ther
 | [`struve_h1`](#struve_h1) | `struve_h1_f32` | Gives the Struve function H1 of `x`. It is even. |
 | [`struve_l0`](#struve_l0) | `struve_l0_f32` | Gives the modified Struve function L0 of `x`. It is odd. |
 | [`struve_l1`](#struve_l1) | `struve_l1_f32` | Gives the modified Struve function L1 of `x`. It is even. |
+| [`log1pexp`](#log1pexp) | `log1pexp_f32` | Gives ln(1 + e^x) without overflow. It is the softplus function. |
+| [`log1mexp`](#log1mexp) | `log1mexp_f32` | Gives ln(1 - e^x) for x at most 0. It stays exact for small absolute x. |
+| [`logaddexp`](#logaddexp) | `logaddexp_f32` | Gives ln(e^a + e^b) without overflow. |
+| [`logsubexp`](#logsubexp) | `logsubexp_f32` | Gives ln(e^a - e^b) for a at least b. |
+| [`logit`](#logit) | `logit_f32` | Gives ln(p / (1 - p)), the inverse of expit. |
+| [`expit`](#expit) | `expit_f32` | Gives 1 / (1 + e^-x), the logistic function. |
+| [`log_expit`](#log_expit) | `log_expit_f32` | Gives ln(expit(x)) without loss for large |x|. |
+| [`xlogy`](#xlogy) | `xlogy_f32` | Gives x times ln(y), and 0 when x is 0. |
+| [`xlog1py`](#xlog1py) | `xlog1py_f32` | Gives x times ln(1 + y), and 0 when x is 0. |
+| [`entr`](#entr) | `entr_f32` | Gives the entropy term -x ln(x) for x at least 0. |
+| [`rel_entr`](#rel_entr) | `rel_entr_f32` | Gives the relative entropy term x ln(x / y). |
+| [`sinc`](#sinc) | `sinc_f32` | Gives sin(x) / x, and 1 at 0. |
+| [`sinc_pi`](#sinc_pi) | `sinc_pi_f32` | Gives sin(pi x) / (pi x), and 1 at 0. It is the NumPy sinc. |
+| [`cosm1`](#cosm1) | `cosm1_f32` | Gives cos(x) - 1 without loss for small x. |
+| [`exprel`](#exprel) | `exprel_f32` | Gives (e^x - 1) / x, and 1 at 0. |
+| [`powm1`](#powm1) | `powm1_f32` | Gives x^y - 1 without loss when x^y is near 1. |
+| [`sqrt1pm1`](#sqrt1pm1) | `sqrt1pm1_f32` | Gives sqrt(1 + x) - 1 without loss for small x. |
+| [`log1pmx`](#log1pmx) | `log1pmx_f32` | Gives ln(1 + x) - x without loss for small x. |
+| [`hypot3`](#hypot3) | `hypot3_f32` | Gives sqrt(x^2 + y^2 + z^2) without overflow. |
+| [`logsumexp`](#logsumexp) | `logsumexp_f32` | Gives ln(e^x0 + e^x1 + ...) for a list of numbers, without overflow. |
+| [`logsumexp_weighted`](#logsumexp_weighted) | `logsumexp_weighted_f32` | Gives ln|sum(w_i e^x_i)| and the sign of the sum. |
 
 ### `gamma`
 
@@ -1533,6 +1554,603 @@ Each section ends with a method line that names the formula. The words used ther
   ```
 
 - **Method:** A power series with positive terms.
+
+### `log1pexp`
+
+- **In plain words:** Gives ln(1 + e^x) without overflow. It is the softplus function.
+
+- **Call:** `def log1pexp(x: float) -> float`. The f32 form is `log1pexp_f32` with the same arguments.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | A real number. | Any. |
+
+- **Result:** `float`, no unit. ln(1 + e^x).
+- **Errors:**
+  - No call raises an exception here. A NaN gives NaN. The error classes of the Errors section, for example `InvalidInputError` (also `ValueError`), do not occur.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.log1pexp(30.0))
+  ```
+
+  ```text
+  30.000000000000092
+  ```
+
+- **Method:** x + ln(1 + e^-x) above 0, ln(1 + e^x) below.
+
+### `log1mexp`
+
+- **In plain words:** Gives ln(1 - e^x) for x at most 0. It stays exact for small absolute x.
+
+- **Call:** `def log1mexp(x: float) -> float`. The f32 form is `log1mexp_f32` with the same arguments.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | A real number. | At most 0. |
+
+- **Result:** `float`, no unit. ln(1 - e^x). It is -infinity at 0.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): `x` is more than 0. Pass a value at most 0.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.log1mexp(-1e-10))
+  ```
+
+  ```text
+  -23.025850929990458
+  ```
+
+- **Method:** ln(-expm1(x)) near 0 and ln_1p(-e^x) far from 0.
+
+### `logaddexp`
+
+- **In plain words:** Gives ln(e^a + e^b) without overflow.
+
+- **Call:** `def logaddexp(a: float, b: float) -> float`. The f32 form is `logaddexp_f32` with the same arguments.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `a` | `float` | none | A real number. | Any. |
+  | `b` | `float` | none | A real number. | Any. |
+
+- **Result:** `float`, no unit. ln(e^a + e^b).
+- **Errors:**
+  - No call raises an exception here. A NaN gives NaN. The error classes of the Errors section, for example `InvalidInputError` (also `ValueError`), do not occur.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.logaddexp(1000.0, 1000.0))
+  ```
+
+  ```text
+  1000.6931471805599
+  ```
+
+- **Method:** The larger argument plus ln_1p of e to the difference.
+
+### `logsubexp`
+
+- **In plain words:** Gives ln(e^a - e^b) for a at least b.
+
+- **Call:** `def logsubexp(a: float, b: float) -> float`. The f32 form is `logsubexp_f32` with the same arguments.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `a` | `float` | none | A real number. | At least `b`. |
+  | `b` | `float` | none | A real number. | At most `a`. |
+
+- **Result:** `float`, no unit. ln(e^a - e^b).
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): `a` is less than `b`. Swap or change the arguments.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.logsubexp(2.0, 1.0))
+  ```
+
+  ```text
+  1.5413248546129181
+  ```
+
+- **Method:** a + log1mexp(b - a).
+
+### `logit`
+
+- **In plain words:** Gives ln(p / (1 - p)), the inverse of expit.
+
+- **Call:** `def logit(p: float) -> float`. The f32 form is `logit_f32` with the same arguments.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `p` | `float` | none | A chance. | From 0 to 1. |
+
+- **Result:** `float`, no unit. ln(p / (1 - p)). It is -infinity at 0 and +infinity at 1.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): `p` is outside 0 to 1. Pass a chance.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.logit(0.25))
+  ```
+
+  ```text
+  -1.0986122886681096
+  ```
+
+- **Method:** ln_1p of (2p - 1) / (1 - p) near the middle, ln(p) - ln_1p(-p) elsewhere.
+
+### `expit`
+
+- **In plain words:** Gives 1 / (1 + e^-x), the logistic function.
+
+- **Call:** `def expit(x: float) -> float`. The f32 form is `expit_f32` with the same arguments.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | A real number. | Any. |
+
+- **Result:** `float`, no unit. A value from 0 to 1.
+- **Errors:**
+  - No call raises an exception here. A NaN gives NaN. The error classes of the Errors section, for example `InvalidInputError` (also `ValueError`), do not occur.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.expit(0.0))
+  ```
+
+  ```text
+  0.5
+  ```
+
+- **Method:** One form for x below 0 and the mirror form above, so e^|x| never overflows.
+
+### `log_expit`
+
+- **In plain words:** Gives ln(expit(x)) without loss for large |x|.
+
+- **Call:** `def log_expit(x: float) -> float`. The f32 form is `log_expit_f32` with the same arguments.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | A real number. | Any. |
+
+- **Result:** `float`, no unit. ln(1 / (1 + e^-x)). It is at most 0.
+- **Errors:**
+  - No call raises an exception here. A NaN gives NaN. The error classes of the Errors section, for example `InvalidInputError` (also `ValueError`), do not occur.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.log_expit(-40.0))
+  ```
+
+  ```text
+  -40.0
+  ```
+
+- **Method:** -log1pexp(-x).
+
+### `xlogy`
+
+- **In plain words:** Gives x times ln(y), and 0 when x is 0.
+
+- **Call:** `def xlogy(x: float, y: float) -> float`. The f32 form is `xlogy_f32` with the same arguments.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | A real number. | Any. |
+  | `y` | `float` | none | A real number. | Any. |
+
+- **Result:** `float`, no unit. x ln(y), with 0 when x = 0.
+- **Errors:**
+  - No call raises an exception here. A NaN gives NaN. The error classes of the Errors section, for example `InvalidInputError` (also `ValueError`), do not occur.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.xlogy(0.0, 0.0))
+  ```
+
+  ```text
+  0.0
+  ```
+
+- **Method:** A check for x = 0 before the product.
+
+### `xlog1py`
+
+- **In plain words:** Gives x times ln(1 + y), and 0 when x is 0.
+
+- **Call:** `def xlog1py(x: float, y: float) -> float`. The f32 form is `xlog1py_f32` with the same arguments.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | A real number. | Any. |
+  | `y` | `float` | none | A real number. | Any. |
+
+- **Result:** `float`, no unit. x ln(1 + y), with 0 when x = 0.
+- **Errors:**
+  - No call raises an exception here. A NaN gives NaN. The error classes of the Errors section, for example `InvalidInputError` (also `ValueError`), do not occur.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.xlog1py(2.0, 1e-20))
+  ```
+
+  ```text
+  2e-20
+  ```
+
+- **Method:** A check for x = 0 and ln_1p for the logarithm.
+
+### `entr`
+
+- **In plain words:** Gives the entropy term -x ln(x) for x at least 0.
+
+- **Call:** `def entr(x: float) -> float`. The f32 form is `entr_f32` with the same arguments.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | A real number. | Any. |
+
+- **Result:** `float`, no unit. -x ln(x). It is 0 at 0 and -infinity for x below 0.
+- **Errors:**
+  - No call raises an exception here. A NaN gives NaN. The error classes of the Errors section, for example `InvalidInputError` (also `ValueError`), do not occur.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.entr(0.5))
+  ```
+
+  ```text
+  0.34657359027997264
+  ```
+
+- **Method:** A check for x = 0 and for x below 0.
+
+### `rel_entr`
+
+- **In plain words:** Gives the relative entropy term x ln(x / y).
+
+- **Call:** `def rel_entr(x: float, y: float) -> float`. The f32 form is `rel_entr_f32` with the same arguments.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | A real number. | Any. |
+  | `y` | `float` | none | A real number. | Any. |
+
+- **Result:** `float`, no unit. x ln(x / y), with 0 when x = y = 0.
+- **Errors:**
+  - No call raises an exception here. A NaN gives NaN. The error classes of the Errors section, for example `InvalidInputError` (also `ValueError`), do not occur.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.rel_entr(0.5, 0.25))
+  ```
+
+  ```text
+  0.34657359027997264
+  ```
+
+- **Method:** Cases for zero and negative arguments, then x ln(x / y).
+
+### `sinc`
+
+- **In plain words:** Gives sin(x) / x, and 1 at 0.
+
+- **Call:** `def sinc(x: float) -> float`. The f32 form is `sinc_f32` with the same arguments.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | A real number. | Any. |
+
+- **Result:** `float`, no unit. sin(x) / x.
+- **Errors:**
+  - No call raises an exception here. A NaN gives NaN. The error classes of the Errors section, for example `InvalidInputError` (also `ValueError`), do not occur.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.sinc(3.0))
+  ```
+
+  ```text
+  0.0470400026866224
+  ```
+
+- **Method:** A series near 0 and the quotient elsewhere.
+
+### `sinc_pi`
+
+- **In plain words:** Gives sin(pi x) / (pi x), and 1 at 0. It is the NumPy sinc.
+
+- **Call:** `def sinc_pi(x: float) -> float`. The f32 form is `sinc_pi_f32` with the same arguments.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | A real number. | Any. |
+
+- **Result:** `float`, no unit. sin(pi x) / (pi x).
+- **Errors:**
+  - No call raises an exception here. A NaN gives NaN. The error classes of the Errors section, for example `InvalidInputError` (also `ValueError`), do not occur.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.sinc_pi(0.5))
+  ```
+
+  ```text
+  0.6366197723675814
+  ```
+
+- **Method:** A reduction of x modulo 2 so that the zeros are exact.
+
+### `cosm1`
+
+- **In plain words:** Gives cos(x) - 1 without loss for small x.
+
+- **Call:** `def cosm1(x: float) -> float`. The f32 form is `cosm1_f32` with the same arguments.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | A real number. | Any. |
+
+- **Result:** `float`, no unit. cos(x) - 1.
+- **Errors:**
+  - No call raises an exception here. A NaN gives NaN. The error classes of the Errors section, for example `InvalidInputError` (also `ValueError`), do not occur.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.cosm1(1e-05))
+  ```
+
+  ```text
+  -4.9999999999583335e-11
+  ```
+
+- **Method:** -2 sin(x / 2)^2.
+
+### `exprel`
+
+- **In plain words:** Gives (e^x - 1) / x, and 1 at 0.
+
+- **Call:** `def exprel(x: float) -> float`. The f32 form is `exprel_f32` with the same arguments.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | A real number. | Any. |
+
+- **Result:** `float`, no unit. (e^x - 1) / x.
+- **Errors:**
+  - No call raises an exception here. A NaN gives NaN. The error classes of the Errors section, for example `InvalidInputError` (also `ValueError`), do not occur.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.exprel(1e-10))
+  ```
+
+  ```text
+  1.00000000005
+  ```
+
+- **Method:** expm1(x) / x with a series near 0.
+
+### `powm1`
+
+- **In plain words:** Gives x^y - 1 without loss when x^y is near 1.
+
+- **Call:** `def powm1(x: float, y: float) -> float`. The f32 form is `powm1_f32` with the same arguments.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | A real number. | A negative `x` needs a whole `y`. |
+  | `y` | `float` | none | A real number. | Any. |
+
+- **Result:** `float`, no unit. x^y - 1.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): `x` is negative and `y` is not a whole number. Change `y`.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.powm1(1.0000001, 3.0))
+  ```
+
+  ```text
+  3.000000301751612e-07
+  ```
+
+- **Method:** expm1(y ln(x)) for positive x.
+
+### `sqrt1pm1`
+
+- **In plain words:** Gives sqrt(1 + x) - 1 without loss for small x.
+
+- **Call:** `def sqrt1pm1(x: float) -> float`. The f32 form is `sqrt1pm1_f32` with the same arguments.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | A real number. | At least -1. |
+
+- **Result:** `float`, no unit. sqrt(1 + x) - 1.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): `x` is less than -1. Pass `x` at least -1.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.sqrt1pm1(1e-10))
+  ```
+
+  ```text
+  4.999999999875e-11
+  ```
+
+- **Method:** x / (sqrt(1 + x) + 1).
+
+### `log1pmx`
+
+- **In plain words:** Gives ln(1 + x) - x without loss for small x.
+
+- **Call:** `def log1pmx(x: float) -> float`. The f32 form is `log1pmx_f32` with the same arguments.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | A real number. | More than -1. |
+
+- **Result:** `float`, no unit. ln(1 + x) - x.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): `x` is -1 or less. Pass `x` more than -1.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.log1pmx(0.0001))
+  ```
+
+  ```text
+  -4.999666691664667e-09
+  ```
+
+- **Method:** A series for |x| below 1/2 and ln_1p(x) - x elsewhere.
+
+### `hypot3`
+
+- **In plain words:** Gives sqrt(x^2 + y^2 + z^2) without overflow.
+
+- **Call:** `def hypot3(x: float, y: float, z: float) -> float`. The f32 form is `hypot3_f32` with the same arguments.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | A real number. | Any. |
+  | `y` | `float` | none | A real number. | Any. |
+  | `z` | `float` | none | A real number. | Any. |
+
+- **Result:** `float`, no unit. The length of the vector (x, y, z).
+- **Errors:**
+  - No call raises an exception here. A NaN gives NaN. The error classes of the Errors section, for example `InvalidInputError` (also `ValueError`), do not occur.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.hypot3(3.0, 4.0, 12.0))
+  ```
+
+  ```text
+  13.0
+  ```
+
+- **Method:** Scaling by the largest magnitude.
+
+### `logsumexp`
+
+- **In plain words:** Gives ln(e^x0 + e^x1 + ...) for a list of numbers, without overflow.
+
+- **Call:** `def logsumexp(x: Iterable[float]) -> float`. The f32 form is `logsumexp_f32` with the same arguments.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `sequence of float` | none | Any sequence of numbers, or a NumPy array, which is not copied. | Any length. An empty list gives -infinity. |
+
+- **Result:** `float`, no unit. ln of the sum of e to each item.
+- **Errors:**
+  - No call raises an exception here. A NaN gives NaN. The error classes of the Errors section, for example `InvalidInputError` (also `ValueError`), do not occur.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.logsumexp([1.0, 2.0, 3.0]))
+  ```
+
+  ```text
+  3.40760596444438
+  ```
+
+- **Method:** The largest item plus ln of the sum of e to the differences.
+
+### `logsumexp_weighted`
+
+- **In plain words:** Gives ln|sum(w_i e^x_i)| and the sign of the sum.
+
+- **Call:** `def logsumexp_weighted(x: Iterable[float], w: Iterable[float]) -> tuple[float, float]`. The f32 form is `logsumexp_weighted_f32` with the same arguments.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `sequence of float` | none | Any sequence of numbers. | Any length. |
+  | `w` | `sequence of float` | none | Weights, a sequence of numbers. | The same length as `x`. |
+
+- **Result:** `tuple`, no unit. A tuple (value, sign). The sign is 1, -1 or 0.
+- **Errors:**
+  - `ValueError`: `x` and `w` have different lengths. Pass lists of the same length. It is not a `SpecialError`; the classes of the Errors section, for example `InvalidInputError` (also `ValueError`), do not occur.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.logsumexp_weighted([0.0, 0.0], [1.0, -3.0]))
+  ```
+
+  ```text
+  (0.6931471805599453, -1.0)
+  ```
+
+- **Method:** The largest item as scale, then a signed sum of the weights.
 
 The package also gives `__version__`, the version of the library, as a `str`.
 

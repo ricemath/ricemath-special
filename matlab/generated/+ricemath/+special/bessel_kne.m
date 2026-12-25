@@ -1,5 +1,5 @@
 function [y, err] = bessel_kne(n, x)
-%BESSEL_KNE Special function bessel_kne (group: inverse incomplete beta), element by element.
+%BESSEL_KNE Special function bessel_kne (group: stable helpers), element by element.
 %   Y = ricemath.special.bessel_kne(n, x) calls the ricemath special C library.
 %
 %   Inputs (real arrays, dimensionless; scalars broadcast, other sizes must agree):
