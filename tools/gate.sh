@@ -216,6 +216,9 @@ python3 -I tools/check_fixtures.py
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "bulk table: every fitting function is in it, every entry has a citation or a listed gap (standard-library check)"
+python3 -I tools/check_bulk.py
+
 step "user pages: plain words, footer, banned text (standard-library check)"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
@@ -421,6 +424,7 @@ mkdir -p target/wasm
 cp target/wasm32-unknown-unknown/release/ricemath_special_wasm.wasm target/wasm/ricemath_special_wasm.wasm
 node wasm/tests/check-types.mjs target/wasm/ricemath_special_wasm.wasm
 node wasm/tests/measured.mjs target/wasm/ricemath_special_wasm.wasm
+node wasm/tests/airy-bessel.mjs target/wasm/ricemath_special_wasm.wasm
 node wasm/tests/stable.mjs target/wasm/ricemath_special_wasm.wasm
 cargo run --offline --locked $J --quiet -p ricemath-special-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/ricemath_special_wasm.wasm < target/wasm/fixture_results.tsv

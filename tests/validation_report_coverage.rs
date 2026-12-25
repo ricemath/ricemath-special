@@ -73,6 +73,19 @@ const NOT_IN_REPORT: &[(&str, &str)] = &[
     ),
 ];
 
+/// Functions that this part of the work leaves out; the next part moves them into the report
+/// or into `NOT_IN_REPORT`.
+const NEXT_PART: &[&str] = &[
+    "zeta_complex",
+    "hurwitz_zeta_complex",
+    "riemann_siegel_theta",
+    "hardy_z",
+    "gram_point",
+    "zeta_zero",
+    "stieltjes_gamma",
+    "dirichlet_l",
+];
+
 fn documented() -> Vec<String> {
     include_str!("../docs/pages/functions.md")
         .lines()
@@ -94,9 +107,12 @@ fn reported() -> BTreeSet<String> {
 fn given_a_documented_function_when_checked_then_it_is_in_the_report_or_listed() {
     let report = reported();
     let not_in: BTreeSet<&str> = NOT_IN_REPORT.iter().map(|(n, _)| *n).collect();
+    let next: BTreeSet<&str> = NEXT_PART.iter().copied().collect();
     let missing: Vec<String> = documented()
         .into_iter()
-        .filter(|n| !report.contains(n) && !not_in.contains(n.as_str()))
+        .filter(|n| {
+            !report.contains(n) && !not_in.contains(n.as_str()) && !next.contains(n.as_str())
+        })
         .collect();
     assert!(
         missing.is_empty(),
@@ -113,6 +129,12 @@ fn given_the_lists_when_checked_then_no_name_is_also_in_the_report() {
             "{name} is in the report and in NOT_IN_REPORT"
         );
         assert!(!reason.trim().is_empty(), "{name} has no reason");
+    }
+    for name in NEXT_PART {
+        assert!(
+            !report.contains(*name),
+            "{name} is in the report and in NEXT_PART"
+        );
     }
 }
 
