@@ -12,7 +12,7 @@ import inspect
 from collections.abc import Callable
 from types import ModuleType
 
-from . import _errors, _functions, _uncertain
+from . import _errors, _functions, _stable, _uncertain
 from ._native import LIB as _LIB
 from ._native import LibraryNotFoundError as LibraryNotFoundError
 from ._uncertain import NearLimitWarning as NearLimitWarning
@@ -40,11 +40,13 @@ __version__: str = _LIB.rm_special_version().decode()
 globals().update(
     {name: getattr(_ERRORS, name) for name in _ERROR_NAMES},
     **{name: getattr(_FUNCTIONS, name) for name in _functions.NAMES},
+    **{name: getattr(_stable, name) for name in _stable.NAMES},
     __all__=[
         *_ERROR_NAMES,
         "LibraryNotFoundError",
         "NearLimitWarning",
         *_functions.NAMES,
+        *_stable.NAMES,
         "__version__",
     ],
 )
