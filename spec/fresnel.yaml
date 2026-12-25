@@ -1,0 +1,31 @@
+name: fresnel
+module: fresnel
+status: implemented
+row: SPECIAL-FRESNEL-AND-TRIG-INTEGRALS-RS
+functions: [fresnel_c, fresnel_s, fresnel, fresnel_f, fresnel_g]
+signatures: |
+  pub fn fresnel_c<T: Float>(x: T) -> Result<T, Error>
+  pub fn fresnel_s<T: Float>(x: T) -> Result<T, Error>
+  pub fn fresnel<T: Float>(x: T) -> Result<(T, T), Error>
+  pub fn fresnel_f<T: Float>(x: T) -> Result<T, Error>
+  pub fn fresnel_g<T: Float>(x: T) -> Result<T, Error>
+summary: "the Fresnel integrals C(x), S(x) (odd), their pair (S, C) and the auxiliary functions f(x), g(x) for x >= 0; also the _u and _propagate forms of fresnel_c and fresnel_s (C' = cos(pi x^2/2), S' = sin(pi x^2/2))"
+fixture: ../data/fresnel_trig/fresnel_trig.tsv fresnel_c
+formula: "C(x) = integral_0^x cos(pi t^2/2) dt, S(x) = integral_0^x sin(pi t^2/2) dt; method: derived power series for x < 1, otherwise C = 1/2 + f sin(pi x^2/2) - g cos(pi x^2/2), S = 1/2 - f cos(pi x^2/2) - g sin(pi x^2/2) with f, g from Chebyshev fits made by tools/oracle/gen_fresnel_trig.py; +-1/2 for |x| >= 1e17"
+range_note: "finite x (else InvalidInput x); fresnel_f and fresnel_g need x >= 0; error 4 ulp relative, data 1e-300 to 1e6 both signs plus the change points"
+citations:
+  - source: "NIST DLMF section 7.2 (equations 7.2.7 to 7.2.11 as quoted in the task text)"
+    locator: "7.2.7-7.2.11"
+    read: via
+    via: "task text SPECIAL-FRESNEL-AND-TRIG-INTEGRALS-RS, which quotes the equations; the series are derived, not read"
+validation:
+  - route: O
+    what: "mpmath fresnelc and fresnels at 80 digits (tools/oracle/gen_fresnel_trig_data.py)"
+    test: tests/fresnel_trig.rs
+  - route: X
+    what: "spot values of the task text (C(1), S(1), C(2.5), S(2.5)) in f64 and f32"
+    test: tests/fresnel_trig.rs
+  - route: P
+    what: "odd symmetry, pair equals singles bit for bit, continuity at the change point"
+    test: tests/fresnel_trig.rs
+types: [f32, f64]
