@@ -4,7 +4,6 @@
 import ctypes
 from collections.abc import Callable
 from inspect import Parameter, Signature
-from typing import Any
 
 from . import _uncertain
 from ._errors import check
@@ -82,13 +81,14 @@ _FUNCTIONS = (
 _PAIRS = ("fresnel", "sin_cos_integral")
 
 
-
 # Functions whose first argument `n` is an unsigned 32-bit integer in C.
 INTEGER_FIRST = frozenset(["expint_en", "polygamma"])
 _MAX_U32 = 2**32 - 1
 
 
-def _make(name: str, arguments: tuple[str, ...], suffix: str) -> Callable[..., Any]:
+def _make(
+    name: str, arguments: tuple[str, ...], suffix: str
+) -> Callable[..., float | tuple[float, float]]:
     scalar = ctypes.c_float if suffix else ctypes.c_double
     native = getattr(LIB, f"rm_special_{name}{suffix}")
     integer = name in INTEGER_FIRST
@@ -105,7 +105,7 @@ def _make(name: str, arguments: tuple[str, ...], suffix: str) -> Callable[..., A
         return_annotation=tuple[float, float] if pair else float,
     )
 
-    def function(*args: float, **kwargs: float) -> Any:
+    def function(*args: float, **kwargs: float) -> float | tuple[float, float]:
         bound = signature.bind(*args, **kwargs)
         if integer:
             order = bound.arguments["n"]
