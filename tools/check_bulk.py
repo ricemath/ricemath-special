@@ -165,7 +165,8 @@ def check_sources(root: pathlib.Path) -> list[str]:
     page = (root / "docs" / "pages" / "functions.md").read_text(encoding="utf-8")
     errors = []
     for name in table_names(root):
-        m = re.search(rf"^#{{3,4}} {re.escape(name)}\n(.*?)(?=^#{{2,4}} |\Z)", page, re.MULTILINE | re.DOTALL)
+        pattern = rf"^#{{3,4}} {re.escape(name)}\n(.*?)(?=^#{{2,4}} |\Z)"
+        m = re.search(pattern, page, re.MULTILINE | re.DOTALL)
         if not m or "**Sources:**" not in m.group(1):
             errors.append(f"docs/pages/functions.md: {name} has no Sources line")
     return errors
