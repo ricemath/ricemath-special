@@ -24,6 +24,26 @@
   gamma_q_inv = c("a", "q"),
   beta_inc = c("a", "b", "x"),
   beta_inc_inv = c("a", "b", "p"),
+  log1pexp = c("x"),
+  log1mexp = c("x"),
+  logaddexp = c("a", "b"),
+  logsubexp = c("a", "b"),
+  logit = c("p"),
+  expit = c("x"),
+  log_expit = c("x"),
+  xlogy = c("x", "y"),
+  xlog1py = c("x", "y"),
+  entr = c("x"),
+  rel_entr = c("x", "y"),
+  sinc = c("x"),
+  sinc_pi = c("x"),
+  cosm1 = c("x"),
+  exprel = c("x"),
+  powm1 = c("x", "y"),
+  sqrt1pm1 = c("x"),
+  log1pmx = c("x"),
+  hypot3 = c("x", "y", "z"),
+  logsumexp = c("double", "len"),
   erfi = c("x"),
   ln_erfc = c("x"),
   normal_cdf = c("x"),
@@ -95,7 +115,7 @@
 
 .uint_names <- c("expint_en", "polygamma", "spherical_bessel_j", "spherical_bessel_y")
 .int_names <- c("bessel_jn", "bessel_yn", "bessel_in", "bessel_ine", "bessel_kn", "bessel_kne")
-.len_names <- c("bessel_j_fill", "bessel_y_fill", "bessel_i_fill", "bessel_ie_fill", "bessel_k_fill", "bessel_ke_fill", "airy_ai_zeros", "airy_aip_zeros", "airy_bi_zeros", "airy_bip_zeros")
+.len_names <- c("logsumexp", "bessel_j_fill", "bessel_y_fill", "bessel_i_fill", "bessel_ie_fill", "bessel_k_fill", "bessel_ke_fill", "airy_ai_zeros", "airy_aip_zeros", "airy_bi_zeros", "airy_bip_zeros")
 
 .fail <- function(kind, message, code, field, reason) {
   stop(structure(
@@ -370,6 +390,86 @@ rm_beta_inc_f32 <- function(a, b, x) .invoke("beta_inc", TRUE, list(a, b, x))
 rm_beta_inc_inv <- function(a, b, p) .invoke("beta_inc_inv", FALSE, list(a, b, p))
 
 rm_beta_inc_inv_f32 <- function(a, b, p) .invoke("beta_inc_inv", TRUE, list(a, b, p))
+
+rm_log1pexp <- function(x) .invoke("log1pexp", FALSE, list(x))
+
+rm_log1pexp_f32 <- function(x) .invoke("log1pexp", TRUE, list(x))
+
+rm_log1mexp <- function(x) .invoke("log1mexp", FALSE, list(x))
+
+rm_log1mexp_f32 <- function(x) .invoke("log1mexp", TRUE, list(x))
+
+rm_logaddexp <- function(a, b) .invoke("logaddexp", FALSE, list(a, b))
+
+rm_logaddexp_f32 <- function(a, b) .invoke("logaddexp", TRUE, list(a, b))
+
+rm_logsubexp <- function(a, b) .invoke("logsubexp", FALSE, list(a, b))
+
+rm_logsubexp_f32 <- function(a, b) .invoke("logsubexp", TRUE, list(a, b))
+
+rm_logit <- function(p) .invoke("logit", FALSE, list(p))
+
+rm_logit_f32 <- function(p) .invoke("logit", TRUE, list(p))
+
+rm_expit <- function(x) .invoke("expit", FALSE, list(x))
+
+rm_expit_f32 <- function(x) .invoke("expit", TRUE, list(x))
+
+rm_log_expit <- function(x) .invoke("log_expit", FALSE, list(x))
+
+rm_log_expit_f32 <- function(x) .invoke("log_expit", TRUE, list(x))
+
+rm_xlogy <- function(x, y) .invoke("xlogy", FALSE, list(x, y))
+
+rm_xlogy_f32 <- function(x, y) .invoke("xlogy", TRUE, list(x, y))
+
+rm_xlog1py <- function(x, y) .invoke("xlog1py", FALSE, list(x, y))
+
+rm_xlog1py_f32 <- function(x, y) .invoke("xlog1py", TRUE, list(x, y))
+
+rm_entr <- function(x) .invoke("entr", FALSE, list(x))
+
+rm_entr_f32 <- function(x) .invoke("entr", TRUE, list(x))
+
+rm_rel_entr <- function(x, y) .invoke("rel_entr", FALSE, list(x, y))
+
+rm_rel_entr_f32 <- function(x, y) .invoke("rel_entr", TRUE, list(x, y))
+
+rm_sinc <- function(x) .invoke("sinc", FALSE, list(x))
+
+rm_sinc_f32 <- function(x) .invoke("sinc", TRUE, list(x))
+
+rm_sinc_pi <- function(x) .invoke("sinc_pi", FALSE, list(x))
+
+rm_sinc_pi_f32 <- function(x) .invoke("sinc_pi", TRUE, list(x))
+
+rm_cosm1 <- function(x) .invoke("cosm1", FALSE, list(x))
+
+rm_cosm1_f32 <- function(x) .invoke("cosm1", TRUE, list(x))
+
+rm_exprel <- function(x) .invoke("exprel", FALSE, list(x))
+
+rm_exprel_f32 <- function(x) .invoke("exprel", TRUE, list(x))
+
+rm_powm1 <- function(x, y) .invoke("powm1", FALSE, list(x, y))
+
+rm_powm1_f32 <- function(x, y) .invoke("powm1", TRUE, list(x, y))
+
+rm_sqrt1pm1 <- function(x) .invoke("sqrt1pm1", FALSE, list(x))
+
+rm_sqrt1pm1_f32 <- function(x) .invoke("sqrt1pm1", TRUE, list(x))
+
+rm_log1pmx <- function(x) .invoke("log1pmx", FALSE, list(x))
+
+rm_log1pmx_f32 <- function(x) .invoke("log1pmx", TRUE, list(x))
+
+rm_hypot3 <- function(x, y, z) .invoke("hypot3", FALSE, list(x, y, z))
+
+rm_hypot3_f32 <- function(x, y, z) .invoke("hypot3", TRUE, list(x, y, z))
+
+rm_logsumexp <- function(double, len) .invoke("logsumexp", FALSE, list(double, len))
+
+rm_logsumexp_f32 <- function(double, len) .invoke("logsumexp", TRUE, list(double, len))
 
 rm_erfi <- function(x) .invoke("erfi", FALSE, list(x))
 
