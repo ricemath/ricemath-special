@@ -1,2 +1,0 @@
-- fix ruff/pyright findings in _bulk.py and tests/test_bulk.py
-- removed noqa, bound loop vars, getattr native; tests run
