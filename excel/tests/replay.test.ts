@@ -25,7 +25,7 @@ function coverage(bindings: typeof bound): void {
     assert.equal(registrations.split(`@customfunction ${id}\n`).length, 2, member);
   }
 }
-const bound: Record<string, (...args: number[]) => number> = functions;
+const bound: Record<string, (...args: number[]) => number | number[][]> = functions;
 const referenceReplayed = new Set([
   ...["fresnel_c", "fresnel_s", "fresnel_f", "fresnel_g", "sin_integral", "sin_integral_si"],
   ...["cos_integral", "cos_integral_cin", "sinh_integral", "cosh_integral", "trig_integral_f"],
@@ -57,7 +57,7 @@ await test("Given all fixtures, when bound functions replay, then bits and Excel
       const kind = Number(row.status) & 255;
       assert.equal(row.value, "-", row.row);
       assert.throws(
-        (): number => fn(...args),
+        (): unknown => fn(...args),
         { name: kind === 1 || kind === 2 ? "#NUM!" : "#VALUE!" },
         row.row,
       );
