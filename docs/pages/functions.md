@@ -2504,6 +2504,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 Small functions that avoid the loss of digits of plain `exp` and `ln`. They are in the module `ricemath_special::stable`, generic over `f32` and `f64`, and allocate nothing. Accuracy: 2 ulp.
 
+**In the C library:** each function is `rm_special_<name>(args, &out, &detail)` for `double` and `rm_special_<name>_f32` for `float`; the result code is 0 on success. `rm_special_logsumexp(x, len, &out, &detail)` takes a pointer and a length. `rm_special_logsumexp_weighted` also writes the sign of the sum. Python (`pyrmathspecial`), C# (`SpecialFunctions`), Java (`Special`) and Perl (`Math::RiceMath::Special::Stable`) have them too; `logsumexp` takes a sequence or array there. MATLAB and Octave, R, Fortran, COBOL and Excel do not have them yet.
+
 #### log1pexp
 
 **In plain words:** Gives ln(1 + e^x). Use it where the plain formula loses digits.

@@ -78,3 +78,10 @@ the sum, not a defect of the method.
 Each source named by the task text: SciPy (`logsumexp`, `xlogy`, `expit`, `log1p` family) and Boost.Math (`powm1`,
 `sqrt1pm1`, `sinc_pi`): read: none (via this task text, which named them as the places a user looks). mpmath: oracle only,
 read: none. The formulas are definitions or algebra derived for the task text; none was read from a library.
+
+## Languages that have these functions now
+
+C library (`capi/`): all 20 functions, each as `rm_special_<name>` for `double` and `rm_special_<name>_f32` for `float`, plus
+`rm_special_logsumexp_weighted` (pointer, weights, length; the sign goes to a second output). `logsumexp` takes a pointer and a
+length. The test is `capi/tests/stable.rs` (the reference files of `tests/data/stable.dat` and `stable_f32.dat`, read in place, and one
+invalid input). The uncertain forms are not exported yet. Python (`pyrmathspecial`, ctypes layer, `python/tests/test_stable.py`; the pyo3 wheel gives the same names through the ctypes layer; `logsumexp` takes any sequence and a NumPy array without a copy), C# (`SpecialFunctions`, `ReadOnlySpan` for `LogSumExp`; `csharp/tests/Program.cs`), Java (`Special`, `double[]` and `float[]` for `logsumexp`; `BindingTest`) and Perl (`Math::RiceMath::Special::Stable`, an array reference for `logsumexp`; `perl/t/11-stable.t`) have all of them now, each replaying `tests/data/stable.dat` and `stable_f32.dat` in place and testing `logit(2)`. MATLAB and Octave, R, Fortran, COBOL and the Excel XLL do not have these functions yet; each is a later step (continuation task). No callback exists in these functions, so no error can cross the C call from a callback.

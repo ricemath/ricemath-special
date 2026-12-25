@@ -11,6 +11,7 @@ correlation 1.
 
 import ctypes
 import warnings
+from itertools import chain
 from numbers import Real
 from typing import Any, cast
 
@@ -82,11 +83,19 @@ class _Measured64(ctypes.Structure):
 
 
 class _Out32(ctypes.Structure):
-    _fields_ = (("value", ctypes.c_float), ("std_dev", ctypes.c_float), ("note", ctypes.c_int32))
+    _fields_ = (
+        ("value", ctypes.c_float),
+        ("std_dev", ctypes.c_float),
+        ("note", ctypes.c_int32),
+    )
 
 
 class _Out64(ctypes.Structure):
-    _fields_ = (("value", ctypes.c_double), ("std_dev", ctypes.c_double), ("note", ctypes.c_int32))
+    _fields_ = (
+        ("value", ctypes.c_double),
+        ("std_dev", ctypes.c_double),
+        ("note", ctypes.c_int32),
+    )
 
 
 def _split(name: str, item: object, argument: str) -> tuple[float, float, bool]:
@@ -128,7 +137,7 @@ def correlation(items: list[Any], flags: list[bool], sds: list[float]) -> list[f
                 value = covariance / (sds[i] * sds[j])
             matrix[i][j] = matrix[j][i] = value
             found = found or value != 0.0
-    return [v for row in matrix for v in row] if found else None
+    return list(chain.from_iterable(matrix)) if found else None
 
 
 def propagate(

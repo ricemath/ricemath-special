@@ -1,5 +1,5 @@
 function [y, err] = expint_e1(x)
-%EXPINT_E1 Special function expint_e1 (group: inverse incomplete beta), element by element.
+%EXPINT_E1 Special function expint_e1 (group: stable helpers), element by element.
 %   Y = ricemath.special.expint_e1(x) calls the ricemath special C library.
 %
 %   Inputs (real arrays, dimensionless; scalars broadcast, other sizes must agree):

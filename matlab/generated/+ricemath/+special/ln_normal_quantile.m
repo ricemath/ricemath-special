@@ -1,5 +1,5 @@
 function [y, err] = ln_normal_quantile(ln_p)
-%LN_NORMAL_QUANTILE Special function ln_normal_quantile (group: inverse incomplete beta), element by element.
+%LN_NORMAL_QUANTILE Special function ln_normal_quantile (group: stable helpers), element by element.
 %   Y = ricemath.special.ln_normal_quantile(ln_p) calls the ricemath special C library.
 %
 %   Inputs (real arrays, dimensionless; scalars broadcast, other sizes must agree):

@@ -29,8 +29,8 @@ def load_check_pages() -> ModuleType:
 HEADER = ROOT / "capi/include/ricemath_special.h"
 DECL = re.compile(r"(int32_t|const char \*)\s*(rm_special_\w+)\(([^;]*)\);")
 SPECIAL = {"error_kind", "error_kind_name", "version"}
-# Written by hand in csharp/src/RealOrder.cs: a pair result or a caller buffer needs a different shape.
-HAND = {"bessel_jy_nu", "bessel_ik_nu", "bessel_j_zeros"}
+# Written by hand in csharp/src: pointer+length or pair/buffer shapes.
+HAND = {"logsumexp", "logsumexp_weighted", "bessel_jy_nu", "bessel_ik_nu", "bessel_j_zeros"}
 NEW_TEXT = {
     "BesselJNu": "the Bessel function J of real order `nu`",
     "BesselYNu": "the Bessel function Y of real order `nu`",
@@ -60,6 +60,8 @@ def declarations() -> list[tuple[str, str, list[tuple[str, str]]]]:
             continue
         single = name.endswith("_f32")
         base = name[:-4] if single else name
+        if base in HAND:
+            continue
         params = []
         for raw in match.group(3).split(","):
             raw = raw.strip()
@@ -156,6 +158,14 @@ def java_sections() -> dict[str, str]:
     return {part.split("\n", 1)[0].strip(): part for part in parts}
 
 
+def _plain_section(name: str, base: str) -> str:
+    """A section for a function that java/README.md does not list: the plain words come from functions.md."""
+    text = (ROOT / "docs/pages/functions.md").read_text(encoding="utf-8")
+    found = re.search(rf"^#### {base}\n\n\*\*In plain words:\*\* (.+)$", text, re.MULTILINE)
+    paragraph = found.group(1) if found else ""
+    return f"{name}\n\nsignature\n\n**In plain words:** {paragraph}\n"
+
+
 def readme_functions(decls: list) -> str:
     """The function sections of the user page."""
     sections = java_sections()
@@ -176,7 +186,9 @@ def readme_functions(decls: list) -> str:
                 "not supported, throws `SpecialException`.\n"
             )
             continue
-        part = sections[java_name]
+        part = sections.get(java_name)
+        if part is None:
+            part = _plain_section(name, base)
         lines = part.split("\n")
         lines[0] = name
         sig_args = ", ".join(f"{ctype(k, False)} {n}" for k, n in params)
@@ -189,6 +201,12 @@ def readme_functions(decls: list) -> str:
             .strip("\n")
         )
         out.append("### " + text + "\n")
+    out.append(
+        "### LogSumExp\n\n`double LogSumExp(ReadOnlySpan<double> x)` and an overload with `float`. It takes a span: a pointer and a length in C.\n\n"
+        "**In plain words:** Gives ln(sum of e^x) without overflow. An empty span gives negative infinity.\n\n"
+        "### LogSumExpWeighted\n\n`(double Value, double Sign) LogSumExpWeighted(ReadOnlySpan<double> x, ReadOnlySpan<double> w)` and an overload with `float`.\n\n"
+        "**In plain words:** Gives ln|sum of w e^x| and the sign of the sum. The spans must have the same length.\n"
+    )
     out.extend(
         (
             (
