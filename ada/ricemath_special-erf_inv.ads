@@ -4,13 +4,12 @@
 with Ricemath_Special.Erfcx;
 
 generic
-   with package X is new Ricemath_Special.Erfcx (<>);
+   type Real is digits <>;
+   with package X is new Ricemath_Special.Erfcx (Real);
 package Ricemath_Special.Erf_Inv with
     SPARK_Mode => Off
     --  SPARK_Mode Off: float arithmetic and math functions on a generic type.
 is
-
-   subtype Real is X.E.Real;
 
    package R renames X.R;
 
