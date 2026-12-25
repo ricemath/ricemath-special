@@ -157,8 +157,8 @@ def main() -> None:
     ei = family("ei", ei_h, 1, [4, 6, 9, 13, 19, 28, 45], (1, 45))
     lines = [
         "//! Chebyshev fits of the auxiliary functions, written by",
-        "//! `tools/oracle/gen_fresnel_trig.py`",
-        "//! (mpmath, 70 digits). Do not edit. An interval series is in `t = (2x - a - b)/(b - a)`;",
+        "//! `tools/oracle/gen_fresnel_trig.py`. Do not edit.",
+        "//! (mpmath, 70 digits). An interval series uses `t = (2x - a - b)/(b - a)`;",
         "//! a tail series is in `t = 2 u / u_max - 1` with `u = x^-4` (Fresnel), `x^-2` (trig)",
         "//! or `x^-1` (Ei).",
         "",
