@@ -11,11 +11,15 @@ function test_coverage()
     folder = fullfile(root, 'matlab', 'generated', '+ricemath', '+special');
     listing = dir(fullfile(folder, '*.m'));
     present = cellfun(@(f) f(1:end - 2), {listing.name}, 'UniformOutput', false);
-    % Exceptions: C names that are not functions of the package. Each has a reason.
-    %   version: the wrapper version.m is written by hand in the generator, so it is present.
-    %   error_kind_name, note_text: helpers of the C library for error and note texts; the
-    %   package gives the error text in the err output and the note in the warning.
-    exceptions = {'error_kind_name', 'note_text'};
+    % Exceptions: C names that have no one-value wrapper. Each group has a reason.
+    %   error_kind, error_kind_name, note_text: helpers of the C library for error and note
+    %     texts; the package gives the error text in the err output and the note as a warning.
+    %   erf_complex, erfc_complex, erfi_complex, faddeeva_w: they take and give complex values;
+    %     the wrappers take real arrays only, and docs/matlab.md says to use erf, erfc and erfi.
+    %   fresnel, sin_cos_integral: they give a pair of values; the one-value gateway gives the
+    %     two parts through fresnel_s and fresnel_c, and sin_integral and cos_integral.
+    exceptions = {'error_kind', 'error_kind_name', 'note_text', 'erf_complex', 'erfc_complex', ...
+                  'erfi_complex', 'faddeeva_w', 'fresnel', 'sin_cos_integral'};
     assert(numel(names) > 100, 'too few functions found in the C header');
     missing = missing_names(names, present, exceptions);
     assert(isempty(missing), ['functions not in matlab/generated: ' strjoin(missing, ', ')]);
