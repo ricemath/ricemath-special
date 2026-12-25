@@ -1,11 +1,19 @@
 //! Uncertainty forms (`_u`) and `f32` calls of the real-order Bessel functions.
-//! Reference: tests/data/bessel_real/du.tsv (mpmath `diff`, 60 digits) and the tables of parts 1 and 2.
+//! Reference: `tests/data/bessel_real/du.tsv` (mpmath `diff`, 60 digits) and the tables of parts 1 and 2.
 use ricemath_special::Error;
 use ricemath_special::bessel_real::*;
 use ricemath_special::uncertain::{Measured, UncertainError};
 
 const DU: &str = include_str!("data/bessel_real/du.tsv");
 const IK: &str = include_str!("data/bessel_real/ik.tsv");
+type F32 = fn(f32, f32) -> Result<f32, Error>;
+
+/// The `f32` that holds `v` exactly, or None.
+fn exact32(v: f64) -> Option<f32> {
+    let r: f32 = v.to_string().parse().ok()?;
+    (f64::from(r).to_bits() == v.to_bits()).then_some(r)
+}
+
 type F = fn(f64, f64) -> Result<f64, Error>;
 type U =
     fn(f64, Measured<f64>) -> Result<ricemath_special::uncertain::Uncertain<f64>, UncertainError>;
@@ -110,7 +118,7 @@ fn f32_forms_agree_with_reference() {
         let c: Vec<&str> = l.split('\t').collect();
         let (nu, x): (f64, f64) = (c[1].parse().unwrap(), c[2].parse().unwrap());
         let refs: Vec<Option<f64>> = c[3..7].iter().map(|s| s.parse().ok()).collect();
-        let f: [fn(f32, f32) -> Result<f32, Error>; 4] = [
+        let f: [F32; 4] = [
             bessel_i_nu,
             bessel_k_nu,
             bessel_i_nu_scaled,
@@ -121,12 +129,15 @@ fn f32_forms_agree_with_reference() {
             if o.abs() > 1e37 || o.abs() < 1e-30 {
                 continue;
             }
-            let Ok(y) = g(nu as f32, x as f32) else {
+            // only arguments that f32 holds exactly are compared
+            let (Some(nu32), Some(x32)) = (exact32(nu), exact32(x)) else {
+                continue;
+            };
+            let Ok(y) = g(nu32, x32) else {
                 continue;
             };
             let e = ((f64::from(y) - o) / o).abs();
-            // only arguments that f32 holds exactly are compared
-            if f64::from(x as f32) == x && f64::from(nu as f32) == nu {
+            {
                 assert!(e < 1e-6, "{nu} {x}: {e}");
                 worst = worst.max(e);
                 n += 1;
