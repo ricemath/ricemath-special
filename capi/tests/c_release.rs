@@ -5,6 +5,9 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+#[path = "../../tests/tool_present/mod.rs"]
+mod tool_present;
+
 type TestResult = Result<(), Box<dyn core::error::Error>>;
 
 const WORKFLOW: &str = include_str!("../../.github/workflows/c-release.yml");
@@ -93,7 +96,14 @@ fn compile(
 // Given a locally built archive, when it is extracted and consumers are built, then both headers
 // are present, a plain-only consumer builds without the measured types and a measured consumer links.
 #[test]
+#[cfg(unix)]
 fn archive_holds_both_headers_and_both_consumers_build() -> TestResult {
+    if !(tool_present::tool_present("tar", "--version")
+        && tool_present::tool_present("cc", "--version")
+        && tool_present::tool_present("c++", "--version"))
+    {
+        return Ok(());
+    }
     let package = extracted_archive("consumers")?;
     for header in ["ricemath_special.h", "ricemath_special_uncertain.h"] {
         assert!(package.join("include").join(header).is_file(), "{header}");
@@ -161,7 +171,13 @@ fn archive_holds_both_headers_and_both_consumers_build() -> TestResult {
 // Given the example, when it runs with normal, warning and unavailable results, then it reads note
 // after status 0, explains the notes through rm_special_note_text and hides unavailable values.
 #[test]
+#[cfg(unix)]
 fn note_example_handles_normal_warning_and_unavailable_results() -> TestResult {
+    if !(tool_present::tool_present("tar", "--version")
+        && tool_present::tool_present("cc", "--version"))
+    {
+        return Ok(());
+    }
     let package = extracted_archive("note")?;
     let dir = package.join("..");
     let example = root().join("capi/examples/uncertain_note.c");
