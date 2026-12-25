@@ -4,6 +4,7 @@ Release notes for users of ricemath-special.
 
 ## Unreleased
 
+- Python: the workflow builds a source package (works without a built C library) and wheels for free-threaded Python 3.14t; both are workflow artifacts, not on PyPI yet.
 - Rust: the module `polylog` with the polylogarithm `Li_s(x)` of real order (`x <= 1`), the Fermi-Dirac integrals `F_s(x)` (also the orders -1/2, 1/2 and 3/2) and the Bose-Einstein integral `G_s(x)`, each with `_u` and `_propagate` forms. No other language has them yet.
 - Rust: the modules `fresnel` (Fresnel integrals C and S, auxiliary functions f and g) and `trig_integrals` (sine, cosine, hyperbolic sine and hyperbolic cosine integrals Si, Ci, Shi, Chi, Cin, si, with `_u` and `_propagate` forms). No other language has them yet.
 - C archives: a new archive for Windows on ARM64, and archives for the processor levels x86-64-v3 and x86-64-v4 on Linux and Windows. See docs/c-api.md.

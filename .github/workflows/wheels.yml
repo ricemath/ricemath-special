@@ -143,7 +143,7 @@ jobs:
         run: |
           set -euxo pipefail
           python -m pip install "maturin>=1.7,<2" pytest
-          cp LICENSE-MIT LICENSE-APACHE python/
+          # python/LICENSE-MIT and python/LICENSE-APACHE are links to the root files; maturin packs their text.
           (cd python && python -m maturin sdist --out ../sdist-out)
           mkdir -p target/python
           cargo run --release --locked -p "$LIB_WASM_PACKAGE" --example "$LIB_REPLAY_EXAMPLE" > target/python/fixture_results.tsv
