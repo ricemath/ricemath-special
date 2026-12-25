@@ -83,13 +83,20 @@ def confirm():
         same(direct, ib(m(r), m(k + 1), p))
 
 
-def solve(sf_like, target, decreasing):
-    """Root of log f(e^u) - log target in u (bracketed Illinois solve)."""
+def solve(sf_like, target, decreasing, u0=0.0):
+    """Root of log f(e^u) - log target in u: bracket outward from u0, then an Illinois solve."""
     g = lambda u: mp.log(sf_like(mp.exp(u))) - mp.log(target)
     try:
-        u = mp.findroot(g, (mp.mpf(-900), mp.mpf(900)), solver="illinois", tol=mp.mpf("1e-45"),
+        step = mp.mpf(1)
+        lo, hi = mp.mpf(u0) - step, mp.mpf(u0) + step
+        while g(lo) * g(hi) > 0:
+            step *= 2
+            lo, hi = mp.mpf(u0) - step, mp.mpf(u0) + step
+            if step > 1400:
+                return None
+        u = mp.findroot(g, (lo, hi), solver="illinois", tol=mp.mpf("1e-45"),
                         maxsteps=2000, verify=False)
-    except (ValueError, ZeroDivisionError):
+    except (ValueError, ZeroDivisionError, mp.libmp.libhyper.NoConvergence):
         return None
     return mp.exp(u)
 
@@ -130,9 +137,9 @@ def main():
             add("chi2_sf", x, k, "-", gq(a, m(x) / 2), sp.chdtrc(k, x), "1e-13")
         for p in ps:
             a = m(k) / 2
-            r = solve(lambda u: 2 * 0 + gp(a, u / 2), m(p), False)
+            r = solve(lambda u: 2 * 0 + gp(a, u / 2), m(p), False, mp.log(k))
             add("chi_square_quantile", p, k, "-", r, sp.chdtri(k, 1 - p) if p < 0.9 else None, "1e-12")
-            r = solve(lambda u: gq(a, u / 2), m(p), True)
+            r = solve(lambda u: gq(a, u / 2), m(p), True, mp.log(k))
             add("chi_square_quantile_upper", p, k, "-", r, sp.chdtri(k, p), "1e-12")
     # gamma distribution
     for shape, scale in itertools.product((0.1, 0.5, 1.0, 2.0, 9.5, 100.0, 1e4), (0.01, 1.0, 3.0, 250.0)):
@@ -141,7 +148,7 @@ def main():
             add("gamma_dist_cdf", x, shape, scale, gp(m(shape), m(x) / scale), sp.gdtr(1 / scale, shape, x), "1e-13")
             add("gamma_dist_sf", x, shape, scale, gq(m(shape), m(x) / scale), sp.gdtrc(1 / scale, shape, x), "1e-13")
         for p in (1e-300, 1e-10, 0.5, 1 - 1e-10):
-            r = solve(lambda u: gp(m(shape), u / scale), m(p), False)
+            r = solve(lambda u: gp(m(shape), u / scale), m(p), False, mp.log(shape * scale))
             add("gamma_dist_quantile", p, shape, scale, r, None, "1e-12")
     # Poisson
     for k in (0, 1, 3, 10, 100, 1000, 100000):
