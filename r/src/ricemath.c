@@ -13,13 +13,8 @@ typedef void (*any_fn)(void);
 typedef rm_special_error_detail detail_t;
 
 /* The argument list of a function: D1 to D3 are reals, U2 starts with a uint32_t, I2 with an
-<<<<<<< HEAD
    int32_t. C2 takes two reals and gives two values (real and imaginary part), V4 gives four values, FILL (x, len) and ZEROS (len) give len values. */
-enum shape { D1, D2, D3, U2, I2, V4, FILL, ZEROS, C2 };
-=======
-   int32_t. V4 gives four values, FILL (x, len) and ZEROS (len) give len values. */
-enum shape { D1, D2, D3, U2, I2, V4, FILL, ZEROS, VEC };
->>>>>>> origin/dev-001
+enum shape { D1, D2, D3, U2, I2, V4, FILL, ZEROS, C2, VEC };
 
 struct entry { const char *name; enum shape shape; any_fn f64; any_fn f32; };
 

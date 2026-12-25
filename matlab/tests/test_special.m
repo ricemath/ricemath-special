@@ -16,17 +16,13 @@ function test_special()
         total = total + n;
         failures = [failures bad];
     end
-<<<<<<< HEAD
-    fprintf('MATLAB special replay: %d rows, %d differences\n', total, numel(failures));
-=======
     [n, bad] = replay_stable(fullfile(root, 'stable.dat'), false);
     total = total + n;
     failures = [failures bad];
     [n, bad] = replay_stable(fullfile(root, 'stable_f32.dat'), true);
     total = total + n;
     failures = [failures bad];
-    fprintf('MATLAB Bessel and Airy replay: %d rows, %d differences\n', total, numel(failures));
->>>>>>> origin/dev-001
+    fprintf('MATLAB special replay: %d rows, %d differences\n', total, numel(failures));
     for k = 1:min(10, numel(failures))
         fprintf('%s\n', failures{k});
     end
@@ -34,9 +30,6 @@ function test_special()
     assert(isempty(failures), 'Bessel, Airy, Lambert W and Voigt replay differences');
 end
 
-<<<<<<< HEAD
-function [count, failures] = replay_file(path, narrow, airy, voigt)
-=======
 function [count, failures] = replay_stable(path, narrow)
     % Check every row of a stable helper reference file with the bound of tests/stable.rs.
     lines = strsplit(strtrim(fileread(path)), '\n');
@@ -73,8 +66,7 @@ function [count, failures] = replay_stable(path, narrow)
     end
 end
 
-function [count, failures] = replay_file(path, narrow, airy)
->>>>>>> origin/dev-001
+function [count, failures] = replay_file(path, narrow, airy, voigt)
     % Check every row of one reference file that a wrapper can answer.
     lines = strsplit(strtrim(fileread(path)), '\n');
     count = 0;

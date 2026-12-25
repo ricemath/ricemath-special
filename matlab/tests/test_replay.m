@@ -24,18 +24,14 @@ function test_replay()
     assert(isempty(failures), 'fixture replay differences');
     names = ricemath_special_mex('functions');
     % The Bessel and Airy functions are replayed by test_special.
-<<<<<<< HEAD
     % The Lambert W and Voigt functions are replayed by test_special.
     own = '^(bessel_|airy|spherical_bessel_|lambert_|wright_|voigt_)';
     names = names(cellfun(@isempty, regexp(names, own, 'once')));
-=======
-    names = names(cellfun(@isempty, regexp(names, '^(bessel_|airy|spherical_bessel_)', 'once')));
     % The stable helpers are replayed by test_special.
     stable = {'log1pexp', 'log1mexp', 'logaddexp', 'logsubexp', 'logit', 'expit', 'log_expit', ...
               'xlogy', 'xlog1py', 'entr', 'rel_entr', 'sinc', 'sinc_pi', 'cosm1', 'exprel', ...
               'powm1', 'sqrt1pm1', 'log1pmx', 'hypot3'};
     names = names(~ismember(names, stable));
->>>>>>> origin/dev-001
     expected = [strcat('f64:', names) strcat('f32:', names)];
     assert(sort(unique(seen)), sort(expected));
 end
