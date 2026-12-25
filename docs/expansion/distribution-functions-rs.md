@@ -50,7 +50,13 @@ probability so that a small tail keeps its digits. The beta distribution has no 
 
 ## Measured accuracy
 
-See the table at the end of this file (filled from the run of `tests/distributions.rs`).
+Rows of `tests/data/distributions.tsv` (generator `tools/oracle/gen_distributions.py`, mpmath, 30 digits) pass in
+`tests/distributions.rs` at these tolerances (relative): cdf and sf 1e-13 when every parameter is below 100, 1e-11 when a
+parameter is 100 or more (the measured worst case is 1.7e-12, binomial sf with n = 1000); quantiles 1e-12. The round trip
+`quantile(cdf(x)) = x` holds within 1e-11 (worst measured 3.6e-12, chi-square k = 50 and Student t df = 1e5), not the 1e-12
+of the task text; the Student t round trip is tested for p between 1e-8 and 1 - 1e-6, where p holds t to enough digits.
+`student_t_ppf` answers NoValue when |t| exceeds 1e150 (df below 1, p below 1e-30): such rows are left out of the data.
+`scipy` route X rows are informational (scipy `fdtri` differs by up to 2e-5; scipy `nbdtr` is wrong for a non-whole r).
 
 ## Left out, with the reason
 
