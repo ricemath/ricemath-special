@@ -1095,3 +1095,11 @@ M15 : constant U.Result := U.Polygamma (2, (1.5, 0.05));
 ```
 
 `tests/ada_uncertain_coverage.rs` runs in the gate. It reads the C header and `ada/ricemath_special-uncertain.ads` and fails, with the name of the function, when a function with a `_u` or `_propagate` form has no Measured overload in Ada.
+
+## Bessel functions of order 0 and 1
+
+The package `Ricemath_Special.Bessel` (generic in `Real`) has 12 functions: `Bessel_J0`, `Bessel_J1`, `Bessel_Y0`, `Bessel_Y1`, `Bessel_I0`, `Bessel_I1`, `Bessel_I0e`, `Bessel_I1e`, `Bessel_K0`, `Bessel_K1`, `Bessel_K0e` and `Bessel_K1e`. Each takes `X : Real` and returns `R.Result`. The input is a plain number. The `e` forms give `exp(-|x|) I(x)` and `exp(x) K(x)`.
+
+It fails when `X` is not finite (Invalid_Input `x`). For Y and K, `X` below 0 is Invalid_Input and `X` equal to 0 is No_Value. For I and K, a result that does not fit the type is No_Value.
+
+These functions are not in Ada yet: `airy`, `airy_ai`, `airy_ai_zeros`, `airy_aie`, `airy_aip`, `airy_aip_zeros`, `airy_aipe`, `airy_bi`, `airy_bi_zeros`, `airy_bie`, `airy_bip`, `airy_bip_zeros`, `airy_bipe`, `bessel_i_fill`, `bessel_ie_fill`, `bessel_j_fill`, `bessel_k_fill`, `bessel_ke_fill`, `bessel_y_fill`, `spherical_bessel_j` and `spherical_bessel_y`. `tests/ada_special_coverage.rs` lists them and fails when a name is in the folder but still in that list.
