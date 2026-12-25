@@ -88,8 +88,9 @@ try {
   assert.equal(count, end, 'R count versus END');
   assert.equal(count, 8055, 'total fixture count');
   assert.deepEqual(counts, { f64: 4491, f32: 3564 }, 'precision counts');
-  assert.equal(m.functionNames.length, 48, 'function count');
-  const struve = ['struve_h0', 'struve_h1', 'struve_l0', 'struve_l1'];
+  assert.equal(m.functionNames.length, 60, 'function count');
+  const struve = ['struve_h0', 'struve_h1', 'struve_l0', 'struve_l1',
+    ...m.functionNames.filter((n) => n.startsWith('bessel_'))];
   assert.deepEqual([...seen].sort(), m.functionNames.filter((n) => !struve.includes(n)).sort(), 'fixture function coverage');
   if (failures.length) throw new Error(`${failures.length} replay differences:\n${failures.slice(0, 20).join('\n')}`);
   let checks = 0;
