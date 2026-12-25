@@ -5,6 +5,7 @@ Release notes for users of ricemath-special.
 ## Unreleased
 
 - Rust: the module `distributions` with chi-square, gamma, Poisson, Student t (survival, quantile, two-sided critical value), F quantiles, binomial survival and negative binomial cdf functions (16 functions, thin calls of the incomplete gamma and beta functions). No other language has them yet.
+- Excel add-in: `tools/gate.sh` now checks that each C function with an uncertainty form has a `_U` function in the add-in (`tests/xll_uncertain_coverage.rs`). See docs/excel-xll.md.
 - Go: every function with a `_u` or `_propagate` form in the C header has a `U` or `Propagate` form in `go/`. The gate runs `tests/go_uncertain_coverage.rs`, which fails when one form is missing.
 - Rust: the module `hyp1f1` with Kummer's function `hyp1f1(a, b, x)`, its regularized form `hyp1f1_regularized` (finite at b = 0, -1, ...), `ln_hyp1f1`, Tricomi's function `hyperu(a, b, x)` for x > 0, the uncertainty forms `hyp1f1_u` and `hyperu_u` (in x), and the `f32` forms `hyp1f1_f32`, `hyp1f1_regularized_f32`, `ln_hyp1f1_f32` and `hyperu_f32`. No other language has them yet.
 - Rust: `hyp2f1` and `hyp2f1_regularized` now cover `-1 <= x < 0` and `0.3 <= x <= 0.9` with two transformations (checked against mpmath); worst relative error 3.2e-15 on 3263 points, and the sub-regions that still return "not supported" are listed in docs/expansion/gauss-hypergeometric-rs.md. `hyp2f1(a, b, c, -1)` no longer returns "not supported".
