@@ -121,7 +121,7 @@ def stage2_points(rng: Lcg) -> list[tuple[float, float, float, float]]:
     return out
 
 
-def transformed(name: str, a: Any, b: Any, c: Any, x: Any) -> Any:
+def transformed(name: str, a: mp.mpf, b: mp.mpf, c: mp.mpf, x: mp.mpf) -> mp.mpf:
     """Return the transformed expression of an identity, evaluated by mpmath."""
     if name == "euler":
         return (1 - x) ** (c - a - b) * mp.hyp2f1(c - a, c - b, c, x)
