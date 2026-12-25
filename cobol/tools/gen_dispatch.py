@@ -9,6 +9,18 @@ from pathlib import Path
 PAT = re.compile(r"^int32_t rm_special_(\w+)\(([^)]*)\);$", re.MULTILINE)
 
 
+# Real-order Bessel functions and Bessel zeros: not bound in this language yet (pair results and
+# two-integer calls need their own wrapper). The page of the language names them.
+NOT_BOUND = ("bessel_j_nu", "bessel_y_nu", "bessel_i_nu", "bessel_k_nu", "bessel_i_nu_scaled",
+             "bessel_k_nu_scaled", "bessel_jy_nu", "bessel_ik_nu", "bessel_j_zero",
+             "bessel_y_zero", "bessel_j_prime_zero", "bessel_j_zeros")
+
+
+def not_bound(name: str) -> bool:
+    """Tell whether a C name, with or without _f32, is one of the functions not bound here."""
+    return name.removesuffix("_f32") in NOT_BOUND
+
+
 def main() -> None:
     """Generate the shim and the copybook from the header."""
     header, out = Path(sys.argv[1]), Path(sys.argv[2])
@@ -17,7 +29,7 @@ def main() -> None:
         parts = [p.strip() for p in params.split(",")]
         # Only scalar results: "double *out" is the second last parameter. The fill and zeros
         # functions have a length after out and are not in the replay dispatch.
-        if name.endswith("_f32") or len(parts) < 2 or not parts[-2].startswith("double *out"):
+        if name.endswith("_f32") or not_bound(name) or len(parts) < 2 or not parts[-2].startswith("double *out"):
             continue
         args = parts[:-2]
         funcs.append((name, [a.split()[0] for a in args]))

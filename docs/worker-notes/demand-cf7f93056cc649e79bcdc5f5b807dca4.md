@@ -6,3 +6,4 @@ done: csharp passes (dotnet test). committed. next: java, python, docs
 done: java passes. next python ctypes/pyo3, docs
 done: java committed. python etc not feasible in time; writing docs, changelog, notes, running checks
 committed docs. running other capi tests quickly
+done: R/matlab/cobol gens skip new names; running header-dependent rust tests

@@ -466,12 +466,24 @@ rm_version <- function() .Call(rmr_version)
 """
 
 
+# Real-order Bessel functions and Bessel zeros: not bound in this language yet (pair results and
+# two-integer calls need their own wrapper). The page of the language names them.
+NOT_BOUND = ("bessel_j_nu", "bessel_y_nu", "bessel_i_nu", "bessel_k_nu", "bessel_i_nu_scaled",
+             "bessel_k_nu_scaled", "bessel_jy_nu", "bessel_ik_nu", "bessel_j_zero",
+             "bessel_y_zero", "bessel_j_prime_zero", "bessel_j_zeros")
+
+
+def not_bound(name: str) -> bool:
+    """Tell whether a C name, with or without _f32, is one of the functions not bound here."""
+    return name.removesuffix("_f32") in NOT_BOUND
+
+
 def read_functions() -> list[tuple[str, list[str], list[str]]]:
     """Return name, argument types and argument names of each f64 function."""
     pattern = r"^int32_t rm_special_(\w+)\(([^)]*)\*out, (uint64_t len, )?rm_special_error_detail"
     found = []
     for match in re.finditer(pattern, HEADER.read_text(encoding="utf-8"), re.MULTILINE):
-        if match.group(1).endswith("_f32"):
+        if match.group(1).endswith("_f32") or not_bound(match.group(1)):
             continue
         parts = [p.split() for p in match.group(2).split(",")[:-1]]
         types = [p[0] for p in parts]
