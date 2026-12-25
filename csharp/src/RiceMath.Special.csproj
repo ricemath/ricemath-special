@@ -19,6 +19,7 @@
   <ItemGroup>
     <Compile Include="*.cs" />
     <InternalsVisibleTo Include="RiceMath.Special.Tests" />
+    <InternalsVisibleTo Include="RiceMath.Special.PackageTests" />
     <None Include="../README.md" Pack="true" PackagePath="/" />
   </ItemGroup>
   <!-- RiceMathNativeDir holds one folder per runtime id: <rid>/native/<library file>. -->
