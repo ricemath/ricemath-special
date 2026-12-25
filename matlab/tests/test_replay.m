@@ -27,7 +27,8 @@ function test_replay()
     % The Lambert W and Voigt functions are replayed by test_special.
     % The Fresnel, trig integral and Ei functions are replayed by test_trig_ei.
     skip = ['^(bessel_|airy|spherical_bessel_|lambert_|wright_|voigt_|fresnel_|sin_integral|', ...
-            'cos_integral|sinh_integral|cosh_integral|trig_integral_|expint_ein|expint_ei|log_integral)'];
+            'cos_integral|sinh_integral|cosh_integral|trig_integral_|expint_ein|', ...
+            'expint_ei|log_integral)'];
     names = names(cellfun(@isempty, regexp(names, skip, 'once')));
     % The stable helpers are replayed by test_special.
     stable = {'log1pexp', 'log1mexp', 'logaddexp', 'logsubexp', 'logit', 'expit', 'log_expit', ...
