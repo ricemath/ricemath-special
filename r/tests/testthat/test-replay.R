@@ -330,7 +330,11 @@ test_that("Given the header, when the package is loaded, then each function is c
     paste0("rm_", struve$function., ifelse(struve$single, "_f32", "")),
     bessel_run$seen, airy_run$seen, lv_run$seen, paste0("rm_", zeros_single, "_f32"),
     paste0("rm_", trig_ei_names), paste0("rm_", trig_ei_names, "_f32"),
-    paste0("rm_", stable$function., ifelse(stable$single, "_f32", ""))
+    paste0("rm_", stable$function., ifelse(stable$single, "_f32", "")),
+    # Replayed by test-zeta.R
+    paste0("rm_", rep(c("zeta_complex", "hurwitz_zeta_complex", "riemann_siegel_theta", "hardy_z", "gram_point",
+                        "zeta_zero", "stieltjes_gamma", "dirichlet_l", "dirichlet_character_value"), each = 2L),
+           c("", "_f32"))
   )
   expect_identical(setdiff(exported, seen), character(0))
 })
