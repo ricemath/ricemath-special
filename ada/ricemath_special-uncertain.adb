@@ -720,7 +720,8 @@ is
    end Ln_Binomial;
 
    function Beta_Inc_C (A, B, X : Measured) return Result is
-      Plain : constant Ib.R.Result := Ib.Beta_Inc_C (A.Value, B.Value, X.Value);
+      Plain : constant Ib.R.Result :=
+        Ib.Beta_Inc_C (A.Value, B.Value, X.Value);
    begin
       return
         Finish
@@ -794,7 +795,8 @@ is
            [X],
            Plain.Ok,
            (if Plain.Ok then Plain.Value else 0.0),
-           (if Plain.Ok then Nothing else Plain.Failure), Extra_1 => Interfaces.C.double (N));
+           (if Plain.Ok then Nothing else Plain.Failure),
+           Extra_1 => Interfaces.C.double (N));
    end Expint_En;
 
    function Polygamma (N : Natural; X : Measured) return Result is
@@ -807,7 +809,8 @@ is
            [X],
            Plain.Ok,
            (if Plain.Ok then Plain.Value else 0.0),
-           (if Plain.Ok then Nothing else Plain.Failure), Extra_1 => Interfaces.C.double (N));
+           (if Plain.Ok then Nothing else Plain.Failure),
+           Extra_1 => Interfaces.C.double (N));
    end Polygamma;
 
    function Binomial_Cdf (K, N : Real; P : Measured) return Result is
@@ -820,7 +823,9 @@ is
            [P],
            Plain.Ok,
            (if Plain.Ok then Plain.Value else 0.0),
-           (if Plain.Ok then Nothing else Plain.Failure), Extra_1 => Interfaces.C.double (K), Extra_2 => Interfaces.C.double (N));
+           (if Plain.Ok then Nothing else Plain.Failure),
+           Extra_1 => Interfaces.C.double (K),
+           Extra_2 => Interfaces.C.double (N));
    end Binomial_Cdf;
 
 end Ricemath_Special.Uncertain;
