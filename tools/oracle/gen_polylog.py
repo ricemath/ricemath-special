@@ -10,7 +10,6 @@ import importlib
 import math
 import pathlib
 import platform
-import random
 
 mp = importlib.import_module("mpmath")
 
@@ -98,6 +97,23 @@ BE_X = [-700, -100, -30, -10, -3, -1, -0.7, -0.6, -0.3, -0.1, -0.01, -1e-5]
 TOL = "1e-13"
 
 
+class Lcg:
+    """A fixed linear congruential generator: the point set is the same on every run."""
+
+    def __init__(self, seed: int) -> None:
+        """Start from a seed."""
+        self.state = seed
+
+    def uniform(self, lo: float, hi: float) -> float:
+        """Return a number in [lo, hi)."""
+        self.state = (6364136223846793005 * self.state + 1442695040888963407) % 2**64
+        return lo + (hi - lo) * (self.state >> 11) / 2**53
+
+    def choice(self, items: list[float]) -> float:
+        """Return one of the items."""
+        return items[int(self.uniform(0, len(items)))]
+
+
 def near_whole(s: float) -> bool:
     """Tell whether s is a non-integer within 0.01 of a whole number."""
     return s != round(s) and abs(s - round(s)) < 0.01
@@ -182,7 +198,7 @@ def fmt(name: str, s: float, x: float, o: mp.mpf) -> str:
 
 def make_rows() -> list[str]:
     """Return all data rows."""
-    rng = random.Random(20261224)  # noqa: S311 (a fixed seed for the point set, not a secret)
+    rng = Lcg(20261224)
     rows: list[str] = []
     pts = [("polylog", s, x) for s in POLY_S for x in POLY_X if poly_ok(s, x)]
     for _ in range(500):
