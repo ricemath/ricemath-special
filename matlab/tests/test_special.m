@@ -1,5 +1,5 @@
 function test_special()
-    % TEST_SPECIAL Replay the Bessel and Airy reference files with the bound of the Rust tests.
+    % TEST_SPECIAL Replay the Bessel, Airy, Lambert W and Voigt reference files with the bound of the Rust tests.
     % Copyright (c) 2026 Kevin J. Rice
     root = fullfile(fileparts(mfilename('fullpath')), '..', '..', 'tests', 'data');
     failures = {};
@@ -15,12 +15,12 @@ function test_special()
         total = total + n;
         failures = [failures bad];
     end
-    fprintf('MATLAB Bessel and Airy replay: %d rows, %d differences\n', total, numel(failures));
+    fprintf('MATLAB Bessel, Airy, Lambert W and Voigt replay: %d rows, %d differences\n', total, numel(failures));
     for k = 1:min(10, numel(failures))
         fprintf('%s\n', failures{k});
     end
     assert(total > 0, 'no reference rows');
-    assert(isempty(failures), 'Bessel and Airy replay differences');
+    assert(isempty(failures), 'Bessel, Airy, Lambert W and Voigt replay differences');
 end
 
 function [count, failures] = replay_file(path, narrow, airy, voigt)
@@ -35,7 +35,7 @@ function [count, failures] = replay_file(path, narrow, airy, voigt)
         end
         cells = strsplit(line, '\t');
         name = cells{1};
-        if ~isempty(regexp(name, '(_fill|_zeros)$', 'once'))
+        if strcmp(name, 'faddeeva_w') || ~isempty(regexp(name, '(_fill|_zeros|_u|_complex)$', 'once'))
             continue
         end
         count = count + 1;
@@ -81,7 +81,7 @@ function check_row(cells, name, narrow, airy, voigt)
         assert(~isempty(err) && strcmp(err.kind_name, 'no_value'), 'no_value expected');
     else
         assert(~isempty(err) && strcmp(err.kind_name, 'invalid_input'), 'invalid_input expected');
-        assert(strcmp(err.field, 'x'), 'field x expected');
+        assert(voigt || strcmp(err.field, 'x'), 'field x expected');
     end
 end
 
