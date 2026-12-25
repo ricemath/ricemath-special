@@ -9,7 +9,7 @@
 //! S(x) = x sum_{n>=0} (-1)^n w^(2n+1) / ((2n+1)! (4n+3))
 //! ```
 //!
-//! For `x >= 1` the auxiliary functions `f` and `g` (7.2.10, 7.2.11) are Chebyshev fits made by
+//! For `x < 1`, `f` and `g` are direct Chebyshev fits (the definition cancels). For `x >= 1` the auxiliary functions `f` and `g` (7.2.10, 7.2.11) are Chebyshev fits made by
 //! `tools/oracle/gen_fresnel_trig.py`, and `C = 1/2 + f sin w - g cos w`,
 //! `S = 1/2 - f cos w - g sin w` (7.2.10 and 7.2.11 solved for them). `w` is reduced modulo 2
 //! with a double-double `x^2`. For `|x| >= 1e17` the result is `+-1/2` to full precision.
@@ -90,14 +90,13 @@ fn pair(x: f64) -> (f64, f64) {
     (0.5 - f * cs - g * sn, 0.5 + f * sn - g * cs)
 }
 
-/// `(f, g)` for `x >= 0` from the definitions, `x < 1`.
-fn small_fg(x: f64) -> (f64, f64) {
-    let (s, c) = series(x);
-    let (sn, cs) = sin_cos_w(x);
-    (
-        (0.5 - s) * cs - (0.5 - c) * sn,
-        (0.5 - c) * cs + (0.5 - s) * sn,
-    )
+/// `f` for `0 <= x < 1`, a direct fit (the definition cancels).
+fn small_f(x: f64) -> f64 {
+    fitted(&k::FSMALL_EDGES, &k::FSMALL_C0, &[], 1, x)
+}
+/// `g` for `0 <= x < 1`, a direct fit.
+fn small_g(x: f64) -> f64 {
+    fitted(&k::FSMALL_EDGES, &k::FSMALL_C1, &[], 1, x)
 }
 
 /// The Fresnel integral `C(x) = integral from 0 to x of cos(pi t^2/2) dt`, an odd function.
@@ -213,7 +212,7 @@ pub fn fresnel<T: Float>(x: T) -> Result<(T, T), Error> {
 pub fn fresnel_f<T: Float>(x: T) -> Result<T, Error> {
     check_non_negative("x", x)?;
     let v = x.to_f64();
-    Ok(T::from_f64(if v < SERIES_LIMIT { small_fg(v).0 } else { aux_f(v) }))
+    Ok(T::from_f64(if v < SERIES_LIMIT { small_f(v) } else { aux_f(v) }))
 }
 
 /// The auxiliary function `g(x) = (1/2 - C(x)) cos(pi x^2/2) + (1/2 - S(x)) sin(pi x^2/2)`, `x >= 0`.
@@ -240,7 +239,7 @@ pub fn fresnel_f<T: Float>(x: T) -> Result<T, Error> {
 pub fn fresnel_g<T: Float>(x: T) -> Result<T, Error> {
     check_non_negative("x", x)?;
     let v = x.to_f64();
-    Ok(T::from_f64(if v < SERIES_LIMIT { small_fg(v).1 } else { aux_g(v) }))
+    Ok(T::from_f64(if v < SERIES_LIMIT { small_g(v) } else { aux_g(v) }))
 }
 
 // Uncertain forms: C' = cos(pi x^2/2), S' = sin(pi x^2/2).

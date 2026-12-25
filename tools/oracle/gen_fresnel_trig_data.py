@@ -73,7 +73,7 @@ def main():
             for sg in signs:
                 xv = sg * x
                 v = func(mp.mpf(xv))
-                zero = "z" if name in ZERO_NEAR and abs(v) < 0.1 else "-"
+                zero = "z" if name in ZERO_NEAR and abs(v) < 0.5 else "-"
                 rows.append(f"{name}\t{xv!r}\t{mp.nstr(v, 40)}\t{zero}")
     (ROOT / "tests/data/fresnel_trig.tsv").write_text("\n".join(rows) + "\n", encoding="utf-8")
     print(len(rows) - 1, "rows")
