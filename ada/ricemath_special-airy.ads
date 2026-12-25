@@ -47,8 +47,7 @@ is
    --  Ai, Ai', Bi and Bi' at x. Status.Ok is True on success (its Value is
    --  0). Errors: as Airy_Ai.
 
-   procedure Airy_Scaled
-     (X : Real; Values : out Quad; Status : out R.Result);
+   procedure Airy_Scaled (X : Real; Values : out Quad; Status : out R.Result);
    --  The four scaled forms at x >= 0. Errors: as Airy_Aie.
 
    procedure Airy_Ai_Zeros (Values : out Real_Array; Status : out R.Result);

@@ -6,8 +6,8 @@ is
    --  Float arithmetic is done in Long_Float, as the Rust module does.
    use Ada.Numerics.Long_Elementary_Functions;
 
-   Pi     : constant Long_Float := Ada.Numerics.Pi;
-   Switch : constant Long_Float := 9.0;
+   Pi        : constant Long_Float := Ada.Numerics.Pi;
+   Switch    : constant Long_Float := 9.0;
    Max_Zeros : constant := 100_000;
 
    type Dd is record
@@ -51,8 +51,10 @@ is
          P : constant Dd := Two_Prod (Q, D);
        begin
          Quick (Q, (((A.Hi - P.Hi) - P.Lo) + A.Lo) / D));
-   function Neg (A : Dd) return Dd is ((-A.Hi, -A.Lo));
-   function Val (A : Dd) return Long_Float is (A.Hi + A.Lo);
+   function Neg (A : Dd) return Dd
+   is ((-A.Hi, -A.Lo));
+   function Val (A : Dd) return Long_Float
+   is (A.Hi + A.Lo);
 
    type Dd4 is array (0 .. 3) of Dd;
    type F4 is array (0 .. 3) of Long_Float;
@@ -108,8 +110,8 @@ is
 
    function Zeta_Dd (Z : Long_Float) return Dd;
    function Zeta_Dd (Z : Long_Float) return Dd is
-      S : constant Long_Float := Sqrt (Z);
-      P : Dd;
+      S  : constant Long_Float := Sqrt (Z);
+      P  : Dd;
       Lo : Long_Float;
       Zs : Dd;
    begin
@@ -128,14 +130,17 @@ is
 
    function Asymptotic (Zeta : Long_Float) return Asym;
    function Asymptotic (Zeta : Long_Float) return Asym is
-      A    : Asym := (1.0, 1.0, 1.0, 1.0, 1.0, 0.0, 1.0, 0.0);
-      T    : Long_Float := 1.0;
+      A                   : Asym := (1.0, 1.0, 1.0, 1.0, 1.0, 0.0, 1.0, 0.0);
+      T                   : Long_Float := 1.0;
       Next, Tv, S, Sg, Kf : Long_Float;
    begin
       for K in 1 .. 199 loop
          Kf := Long_Float (K);
          Next :=
-           T * (6.0 * Kf - 5.0) * (6.0 * Kf - 3.0) * (6.0 * Kf - 1.0)
+           T
+           * (6.0 * Kf - 5.0)
+           * (6.0 * Kf - 3.0)
+           * (6.0 * Kf - 1.0)
            / (216.0 * Kf * (2.0 * Kf - 1.0) * Zeta);
          exit when Next > T;
          T := Next;
@@ -198,10 +203,11 @@ is
          C       : constant Long_Float := C0 - Lo * S0 - H * C0;
       begin
          if X > 0.0 then
-            Q := (Ai  => 0.5 * Pref * A.Alt_U,
-                  Aip => -0.5 * Dpref * A.Alt_V,
-                  Bi  => Pref * A.Pos_U,
-                  Bip => Dpref * A.Pos_V);
+            Q :=
+              (Ai  => 0.5 * Pref * A.Alt_U,
+               Aip => -0.5 * Dpref * A.Alt_V,
+               Bi  => Pref * A.Pos_U,
+               Bip => Dpref * A.Pos_V);
             if not Scaled then
                Hm := Half_Exp (Zd, -1.0);
                Hp := Half_Exp (Zd, 1.0);
@@ -232,10 +238,10 @@ is
       return R.Success (Real (V));
    end Finish;
 
-   function Check (X : Real; Scaled : Boolean; Fail : out R.Result)
-      return Boolean;
-   function Check (X : Real; Scaled : Boolean; Fail : out R.Result)
-      return Boolean is
+   function Check
+     (X : Real; Scaled : Boolean; Fail : out R.Result) return Boolean;
+   function Check
+     (X : Real; Scaled : Boolean; Fail : out R.Result) return Boolean is
    begin
       Fail := R.Success (0.0);
       if not (abs X <= Real'Last) then
@@ -243,8 +249,7 @@ is
          return False;
       elsif Scaled and then X < 0.0 then
          Fail :=
-           R.Fail
-             (Invalid_Input_Error ("x", "must be finite and at least 0"));
+           R.Fail (Invalid_Input_Error ("x", "must be finite and at least 0"));
          return False;
       end if;
       return True;
@@ -262,28 +267,43 @@ is
       end if;
       Q := Quad_Eval (Long_Float (X), Scaled);
       case W is
-         when W_Ai => return Finish (Q.Ai);
-         when W_Aip => return Finish (Q.Aip);
-         when W_Bi => return Finish (Q.Bi);
-         when W_Bip => return Finish (Q.Bip);
+         when W_Ai  =>
+            return Finish (Q.Ai);
+
+         when W_Aip =>
+            return Finish (Q.Aip);
+
+         when W_Bi  =>
+            return Finish (Q.Bi);
+
+         when W_Bip =>
+            return Finish (Q.Bip);
       end case;
    end One;
 
-   function Airy_Ai (X : Real) return R.Result is (One (X, W_Ai, False));
-   function Airy_Aip (X : Real) return R.Result is (One (X, W_Aip, False));
-   function Airy_Bi (X : Real) return R.Result is (One (X, W_Bi, False));
-   function Airy_Bip (X : Real) return R.Result is (One (X, W_Bip, False));
-   function Airy_Aie (X : Real) return R.Result is (One (X, W_Ai, True));
-   function Airy_Aipe (X : Real) return R.Result is (One (X, W_Aip, True));
-   function Airy_Bie (X : Real) return R.Result is (One (X, W_Bi, True));
-   function Airy_Bipe (X : Real) return R.Result is (One (X, W_Bip, True));
+   function Airy_Ai (X : Real) return R.Result
+   is (One (X, W_Ai, False));
+   function Airy_Aip (X : Real) return R.Result
+   is (One (X, W_Aip, False));
+   function Airy_Bi (X : Real) return R.Result
+   is (One (X, W_Bi, False));
+   function Airy_Bip (X : Real) return R.Result
+   is (One (X, W_Bip, False));
+   function Airy_Aie (X : Real) return R.Result
+   is (One (X, W_Ai, True));
+   function Airy_Aipe (X : Real) return R.Result
+   is (One (X, W_Aip, True));
+   function Airy_Bie (X : Real) return R.Result
+   is (One (X, W_Bi, True));
+   function Airy_Bipe (X : Real) return R.Result
+   is (One (X, W_Bip, True));
 
    procedure All_Four
      (X : Real; Scaled : Boolean; Values : out Quad; Status : out R.Result);
    procedure All_Four
      (X : Real; Scaled : Boolean; Values : out Quad; Status : out R.Result)
    is
-      Q : Quad_F;
+      Q          : Quad_F;
       A, B, C, D : R.Result;
    begin
       Values := (others => 0.0);
@@ -313,16 +333,16 @@ is
       All_Four (X, False, Values, Status);
    end Airy;
 
-   procedure Airy_Scaled
-     (X : Real; Values : out Quad; Status : out R.Result) is
+   procedure Airy_Scaled (X : Real; Values : out Quad; Status : out R.Result)
+   is
    begin
       All_Four (X, True, Values, Status);
    end Airy_Scaled;
 
-   function Zero (W : Which; K : Natural; Fail : out R.Result)
-      return Long_Float;
-   function Zero (W : Which; K : Natural; Fail : out R.Result)
-      return Long_Float
+   function Zero
+     (W : Which; K : Natural; Fail : out R.Result) return Long_Float;
+   function Zero
+     (W : Which; K : Natural; Fail : out R.Result) return Long_Float
    is
       Kf      : constant Long_Float := Long_Float (K) + 1.0;
       Quarter : constant Long_Float :=
@@ -330,7 +350,7 @@ is
            when W_Ai | W_Bip => 4.0 * Kf - 1.0,
            when W_Aip | W_Bi => 4.0 * Kf - 3.0);
       Zeta    : constant Long_Float := Quarter * (Pi / 4.0);
-      X       : Long_Float := -((1.5 * Zeta) ** (2.0 / 3.0));
+      X       : Long_Float := -((1.5 * Zeta)**(2.0 / 3.0));
       Q       : Quad_F;
       Dx      : Long_Float;
    begin
@@ -339,9 +359,9 @@ is
          Q := Quad_Eval (X, False);
          Dx :=
            (case W is
-              when W_Ai => Q.Ai / Q.Aip,
+              when W_Ai  => Q.Ai / Q.Aip,
               when W_Aip => Q.Aip / (X * Q.Ai),
-              when W_Bi => Q.Bi / Q.Bip,
+              when W_Bi  => Q.Bi / Q.Bip,
               when W_Bip => Q.Bip / (X * Q.Bi));
          X := X - Dx;
          if abs Dx <= 2.0 * Long_Float'Model_Epsilon * abs X then
@@ -355,10 +375,8 @@ is
       return X;
    end Zero;
 
-   procedure Zeros
-     (W : Which; Values : out Real_Array; Status : out R.Result);
-   procedure Zeros
-     (W : Which; Values : out Real_Array; Status : out R.Result)
+   procedure Zeros (W : Which; Values : out Real_Array; Status : out R.Result);
+   procedure Zeros (W : Which; Values : out Real_Array; Status : out R.Result)
    is
       V : Long_Float;
       F : R.Result;
@@ -391,8 +409,7 @@ is
       Zeros (W_Ai, Values, Status);
    end Airy_Ai_Zeros;
 
-   procedure Airy_Aip_Zeros (Values : out Real_Array; Status : out R.Result)
-   is
+   procedure Airy_Aip_Zeros (Values : out Real_Array; Status : out R.Result) is
    begin
       Zeros (W_Aip, Values, Status);
    end Airy_Aip_Zeros;
@@ -402,8 +419,7 @@ is
       Zeros (W_Bi, Values, Status);
    end Airy_Bi_Zeros;
 
-   procedure Airy_Bip_Zeros (Values : out Real_Array; Status : out R.Result)
-   is
+   procedure Airy_Bip_Zeros (Values : out Real_Array; Status : out R.Result) is
    begin
       Zeros (W_Bip, Values, Status);
    end Airy_Bip_Zeros;

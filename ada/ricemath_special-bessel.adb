@@ -6,10 +6,10 @@ is
    --  Float arithmetic is done in Long_Float, as the Rust module does.
    use Ada.Numerics.Long_Elementary_Functions;
 
-   Pi          : constant Long_Float := Ada.Numerics.Pi;
-   Euler_Gamma : constant Long_Float := 0.577_215_664_901_532_9;
+   Pi           : constant Long_Float := Ada.Numerics.Pi;
+   Euler_Gamma  : constant Long_Float := 0.577_215_664_901_532_9;
    Series_Limit : constant Long_Float := 25.0;
-   Failed      : exception;
+   Failed       : exception;
    --  Raised inside this body only when an asymptotic series does not
    --  converge. It is turned into a No_Convergence value.
 
@@ -49,8 +49,10 @@ is
        begin
          Quick (Q, (((A.Hi - P.Hi) - P.Lo) + A.Lo) / D));
 
-   function Neg (A : Dd) return Dd is ((-A.Hi, -A.Lo));
-   function Val (A : Dd) return Long_Float is (A.Hi + A.Lo);
+   function Neg (A : Dd) return Dd
+   is ((-A.Hi, -A.Lo));
+   function Val (A : Dd) return Long_Float
+   is (A.Hi + A.Lo);
 
    function First_Term (N : Natural; H : Long_Float) return Dd;
    function First_Term (N : Natural; H : Long_Float) return Dd is
@@ -155,10 +157,17 @@ is
          end if;
          T := Next;
          case K mod 4 is
-            when 1 => Q := Q + T;
-            when 2 => P := P - T;
-            when 3 => Q := Q - T;
-            when others => P := P + T;
+            when 1      =>
+               Q := Q + T;
+
+            when 2      =>
+               P := P - T;
+
+            when 3      =>
+               Q := Q - T;
+
+            when others =>
+               P := P + T;
          end case;
          A := A + (if K mod 2 = 0 then T else -T);
          exit when abs T < 1.0e-18;
@@ -167,19 +176,30 @@ is
 
    procedure Jy_Hankel (N : Natural; X : Long_Float; J, Y : out Long_Float);
    procedure Jy_Hankel (N : Natural; X : Long_Float; J, Y : out Long_Float) is
-      P, Q, A : Long_Float;
-      C       : constant Long_Float := Cos (X);
-      S       : constant Long_Float := Sin (X);
-      R       : constant Long_Float := Sqrt (0.5);
-      Cp, Sp  : Long_Float;
+      P, Q, A             : Long_Float;
+      C                   : constant Long_Float := Cos (X);
+      S                   : constant Long_Float := Sin (X);
+      R                   : constant Long_Float := Sqrt (0.5);
+      Cp, Sp              : Long_Float;
       Cos_Chi, Sin_Chi, F : Long_Float;
    begin
       Hankel_Sums (N, X, P, Q, A);
       case N mod 4 is
-         when 0 => Cp := 1.0; Sp := 1.0;
-         when 1 => Cp := -1.0; Sp := 1.0;
-         when 2 => Cp := -1.0; Sp := -1.0;
-         when others => Cp := 1.0; Sp := -1.0;
+         when 0      =>
+            Cp := 1.0;
+            Sp := 1.0;
+
+         when 1      =>
+            Cp := -1.0;
+            Sp := 1.0;
+
+         when 2      =>
+            Cp := -1.0;
+            Sp := -1.0;
+
+         when others =>
+            Cp := 1.0;
+            Sp := -1.0;
       end case;
       Cos_Chi := R * (C * Cp + S * Sp);
       Sin_Chi := R * (S * Cp - C * Sp);
@@ -198,9 +218,10 @@ is
 
    function K_Scaled01 (Order1 : Boolean; X : Long_Float) return Long_Float;
    function K_Scaled01 (Order1 : Boolean; X : Long_Float) return Long_Float is
-      H    : constant Long_Float := Long_Float'Min (0.5 / Sqrt (X), 0.25);
-      Sum  : Long_Float := 0.5;
-      Prev : Long_Float := Long_Float'Last;
+      H          : constant Long_Float :=
+        Long_Float'Min (0.5 / Sqrt (X), 0.25);
+      Sum        : Long_Float := 0.5;
+      Prev       : Long_Float := Long_Float'Last;
       T, S, Term : Long_Float;
    begin
       for K in 1 .. 99_999 loop
@@ -264,7 +285,8 @@ is
       return R.Success (Real (V));
    end Finish;
 
-   function Bad_X (X : Real) return Boolean is (not (abs X <= Real'Last));
+   function Bad_X (X : Real) return Boolean
+   is (not (abs X <= Real'Last));
 
    function Not_Finite return R.Result
    is (R.Fail (Invalid_Input_Error ("x", "must be finite")));
@@ -284,7 +306,8 @@ is
       V := J_Pos (N, abs Xf);
       return Finish ((if N = 1 and then Xf < 0.0 then -V else V));
    exception
-      when Failed => return No_Conv;
+      when Failed =>
+         return No_Conv;
    end J_Eval;
 
    function Open_Positive (X : Real; Fail : out R.Result) return Boolean;
@@ -292,8 +315,7 @@ is
    begin
       if not (abs X <= Real'Last) or else X < 0.0 then
          Fail :=
-           R.Fail
-             (Invalid_Input_Error ("x", "must be finite and at least 0"));
+           R.Fail (Invalid_Input_Error ("x", "must be finite and at least 0"));
          return False;
       elsif X = 0.0 then
          Fail :=
@@ -313,7 +335,8 @@ is
       end if;
       return Finish (Y_Pos (N, Long_Float (X)));
    exception
-      when Failed => return No_Conv;
+      when Failed =>
+         return No_Conv;
    end Y_Eval;
 
    function I_Eval (N : Natural; X : Real; Scaled : Boolean) return R.Result;
@@ -336,7 +359,8 @@ is
       end if;
       return Finish ((if N = 1 and then X < 0.0 then -V else V));
    exception
-      when Failed => return No_Conv;
+      when Failed =>
+         return No_Conv;
    end I_Eval;
 
    function K_Eval (N : Natural; X : Real; Scaled : Boolean) return R.Result;
@@ -369,7 +393,7 @@ is
    is (Long_Long_Integer (Long_Float'Floor (V)));
 
    function J_Forward_Limit (X : Long_Float) return Long_Float
-   is (X - 3.0 * (X ** (1.0 / 3.0)));
+   is (X - 3.0 * (X**(1.0 / 3.0)));
 
    function Forward
      (N : Long_Long_Integer; X, Y0, Y1, Shift, Sign : Long_Float)
@@ -397,17 +421,17 @@ is
    generic
       with procedure Sink (K : Long_Long_Integer; V : Long_Float; R : Integer);
    procedure Miller
-     (X          : Long_Float;
-      Top, Kref  : Long_Long_Integer;
+     (X           : Long_Float;
+      Top, Kref   : Long_Long_Integer;
       Shift, Sign : Long_Float;
-      Refs       : out Pair2);
+      Refs        : out Pair2);
    --  Backward recurrence from Top down to Kref, with rescaling.
 
    procedure Miller
-     (X          : Long_Float;
-      Top, Kref  : Long_Long_Integer;
+     (X           : Long_Float;
+      Top, Kref   : Long_Long_Integer;
       Shift, Sign : Long_Float;
-      Refs       : out Pair2)
+      Refs        : out Pair2)
    is
       Nxt   : Long_Float := 0.0;
       Cur   : Long_Float := 1.0;
@@ -456,8 +480,7 @@ is
       return (Scale => T / Refs (Pick).V, R_Ref => Refs (Pick).R);
    end Make_Norm;
 
-   function Apply (Nm : Norm_T; V : Long_Float; R : Integer)
-      return Long_Float
+   function Apply (Nm : Norm_T; V : Long_Float; R : Integer) return Long_Float
    is (Long_Float'Scaling (V * Nm.Scale, Rescale_Bits * (R - Nm.R_Ref)));
 
    function Start
@@ -470,8 +493,7 @@ is
       Reach : constant Long_Float := (if Wide then Sqrt (80.0 * X) else X);
       M     : constant Long_Float :=
         Long_Float'Min
-          (Long_Float'Max (Long_Float (N), Long_Float'Ceiling (Reach)),
-           4.0e9);
+          (Long_Float'Max (Long_Float (N), Long_Float'Ceiling (Reach)), 4.0e9);
    begin
       return
         Floor_Int (M) + 60 + Floor_Int (Long_Float'Ceiling (Sqrt (40.0 * M)));
@@ -501,9 +523,9 @@ is
 
    function Sph_J_Pos (N : Natural; X : Long_Float) return Long_Float;
    function Sph_J_Pos (N : Natural; X : Long_Float) return Long_Float is
-      Hit_V : Long_Float := 0.0;
-      Hit_R : Integer := 0;
-      Refs  : Pair2;
+      Hit_V        : Long_Float := 0.0;
+      Hit_R        : Integer := 0;
+      Refs         : Pair2;
       S, C, J0, J1 : Long_Float;
 
       procedure Sink (K : Long_Long_Integer; V : Long_Float; R : Integer);
@@ -660,11 +682,11 @@ is
       procedure Sink (K : Long_Long_Integer; V : Long_Float; R : Integer);
       procedure Sink (K : Long_Long_Integer; V : Long_Float; R : Integer) is
       begin
-         if K >= From and then K <= Last
+         if K >= From
+           and then K <= Last
            and then Long_Long_Integer (Values'Length) > K
          then
-            Put
-              (Values, Values'First + Integer (K), Apply (Nm, V, R), Status);
+            Put (Values, Values'First + Integer (K), Apply (Nm, V, R), Status);
          end if;
       end Sink;
       procedure Run is new Miller (Sink);
@@ -692,19 +714,19 @@ is
    end Exp_Up;
 
    procedure Recur_Fill
-     (X            : Long_Float;
-      Values       : in out Real_Array;
-      Y0, Y1       : Long_Float;
-      Shift, Sign  : Long_Float;
-      Post         : Long_Float;
-      Status       : in out R.Result);
+     (X           : Long_Float;
+      Values      : in out Real_Array;
+      Y0, Y1      : Long_Float;
+      Shift, Sign : Long_Float;
+      Post        : Long_Float;
+      Status      : in out R.Result);
    procedure Recur_Fill
-     (X            : Long_Float;
-      Values       : in out Real_Array;
-      Y0, Y1       : Long_Float;
-      Shift, Sign  : Long_Float;
-      Post         : Long_Float;
-      Status       : in out R.Result)
+     (X           : Long_Float;
+      Values      : in out Real_Array;
+      Y0, Y1      : Long_Float;
+      Shift, Sign : Long_Float;
+      Post        : Long_Float;
+      Status      : in out R.Result)
    is
       Prev : Long_Float := Y0;
       Cur  : Long_Float := Y1;
@@ -733,10 +755,10 @@ is
    procedure Bessel_J_Fill
      (X : Real; Values : out Real_Array; Status : out R.Result)
    is
-      Xf : constant Long_Float := Long_Float (X);
-      Ax : constant Long_Float := abs Xf;
+      Xf                           : constant Long_Float := Long_Float (X);
+      Ax                           : constant Long_Float := abs Xf;
       J0, J1, Y, Prev, Cur, Nxt, V : Long_Float;
-      Kf, Len : Long_Long_Integer;
+      Kf, Len                      : Long_Long_Integer;
    begin
       Values := [others => 0.0];
       if not Check_Fill (X, Values'Length, Status) then
@@ -767,22 +789,28 @@ is
          end loop;
          if Status.Ok and then Len - 1 > Kf + 1 then
             Fill_Backward
-              (Ax, Values, Kf + 2, Kf, -1.0,
+              (Ax,
+               Values,
+               Kf + 2,
+               Kf,
+               -1.0,
                Forward (Kf, Ax, J0, J1, 0.0, -1.0),
-               Forward (Kf + 1, Ax, J0, J1, 0.0, -1.0), Status);
+               Forward (Kf + 1, Ax, J0, J1, 0.0, -1.0),
+               Status);
          end if;
       end if;
       if Status.Ok and then Xf < 0.0 then
          Negate_Odd (Values);
       end if;
    exception
-      when Failed => Status := No_Conv;
+      when Failed =>
+         Status := No_Conv;
    end Bessel_J_Fill;
 
    procedure Bessel_Y_Fill
      (X : Real; Values : out Real_Array; Status : out R.Result)
    is
-      Xf : Long_Float;
+      Xf        : Long_Float;
       Y0, Y1, J : Long_Float;
    begin
       Values := [others => 0.0];
@@ -800,7 +828,8 @@ is
       end if;
       Recur_Fill (Xf, Values, Y0, Y1, 0.0, -1.0, 1.0, Status);
    exception
-      when Failed => Status := No_Conv;
+      when Failed =>
+         Status := No_Conv;
    end Bessel_Y_Fill;
 
    procedure I_Fill
@@ -825,8 +854,7 @@ is
          Fill_Series (Ax, Values, False, Exp (-Ax), Status);
       else
          Fill_Backward
-           (Ax, Values, 0, 0, 1.0, I_Hankel (0, Ax), I_Hankel (1, Ax),
-            Status);
+           (Ax, Values, 0, 0, 1.0, I_Hankel (0, Ax), I_Hankel (1, Ax), Status);
       end if;
       if Status.Ok and then not Scaled then
          for I in Values'Range loop
@@ -838,7 +866,8 @@ is
          Negate_Odd (Values);
       end if;
    exception
-      when Failed => Status := No_Conv;
+      when Failed =>
+         Status := No_Conv;
    end I_Fill;
 
    procedure K_Fill
@@ -896,17 +925,29 @@ is
       K_Fill (X, Values, True, Status);
    end Bessel_Ke_Fill;
 
-   function Bessel_J0 (X : Real) return R.Result is (J_Eval (0, X));
-   function Bessel_J1 (X : Real) return R.Result is (J_Eval (1, X));
-   function Bessel_Y0 (X : Real) return R.Result is (Y_Eval (0, X));
-   function Bessel_Y1 (X : Real) return R.Result is (Y_Eval (1, X));
-   function Bessel_I0 (X : Real) return R.Result is (I_Eval (0, X, False));
-   function Bessel_I1 (X : Real) return R.Result is (I_Eval (1, X, False));
-   function Bessel_I0e (X : Real) return R.Result is (I_Eval (0, X, True));
-   function Bessel_I1e (X : Real) return R.Result is (I_Eval (1, X, True));
-   function Bessel_K0 (X : Real) return R.Result is (K_Eval (0, X, False));
-   function Bessel_K1 (X : Real) return R.Result is (K_Eval (1, X, False));
-   function Bessel_K0e (X : Real) return R.Result is (K_Eval (0, X, True));
-   function Bessel_K1e (X : Real) return R.Result is (K_Eval (1, X, True));
+   function Bessel_J0 (X : Real) return R.Result
+   is (J_Eval (0, X));
+   function Bessel_J1 (X : Real) return R.Result
+   is (J_Eval (1, X));
+   function Bessel_Y0 (X : Real) return R.Result
+   is (Y_Eval (0, X));
+   function Bessel_Y1 (X : Real) return R.Result
+   is (Y_Eval (1, X));
+   function Bessel_I0 (X : Real) return R.Result
+   is (I_Eval (0, X, False));
+   function Bessel_I1 (X : Real) return R.Result
+   is (I_Eval (1, X, False));
+   function Bessel_I0e (X : Real) return R.Result
+   is (I_Eval (0, X, True));
+   function Bessel_I1e (X : Real) return R.Result
+   is (I_Eval (1, X, True));
+   function Bessel_K0 (X : Real) return R.Result
+   is (K_Eval (0, X, False));
+   function Bessel_K1 (X : Real) return R.Result
+   is (K_Eval (1, X, False));
+   function Bessel_K0e (X : Real) return R.Result
+   is (K_Eval (0, X, True));
+   function Bessel_K1e (X : Real) return R.Result
+   is (K_Eval (1, X, True));
 
 end Ricemath_Special.Bessel;
