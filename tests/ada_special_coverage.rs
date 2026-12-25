@@ -19,13 +19,9 @@ const REQUIRED: &[&str] = &[
     "spherical_bessel_j", "spherical_bessel_y",
 ];
 
-/// Names of `REQUIRED` that are open: the Airy functions, the fill functions and the spherical
-/// functions. Each needs the recurrence or the Airy kernels of `src/airy.rs` and `src/bessel.rs`
-/// in Ada code.
-const OPEN: &[&str] = &[
-    "airy", "airy_ai", "airy_ai_zeros", "airy_aie", "airy_aip", "airy_aip_zeros", "airy_aipe",
-    "airy_bi", "airy_bi_zeros", "airy_bie", "airy_bip", "airy_bip_zeros", "airy_bipe",
-];
+/// Names of `REQUIRED` that are open. The list is empty: all 33 functions are in Ada. A name
+/// may be added only with a reason, and "not written yet" is not a reason.
+const OPEN: &[&str] = &[];
 
 fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))

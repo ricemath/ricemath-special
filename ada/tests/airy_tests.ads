@@ -1,3 +1,3 @@
-procedure Airy_Tests;
---  Replays tests/data/airy/airy.tsv and airy_f32.tsv for the Ada Airy
---  functions and checks invalid inputs.
+--  Fixture replay and invalid inputs for the Airy functions.
+procedure Airy_Tests with SPARK_Mode => Off;
+--  Float arithmetic is tested, not proved.

@@ -1102,4 +1102,14 @@ The package `Ricemath_Special.Bessel` (generic in `Real`) has 12 functions: `Bes
 
 It fails when `X` is not finite (Invalid_Input `x`). For Y and K, `X` below 0 is Invalid_Input and `X` equal to 0 is No_Value. For I and K, a result that does not fit the type is No_Value.
 
-These functions are not in Ada yet: `airy`, `airy_ai`, `airy_ai_zeros`, `airy_aie`, `airy_aip`, `airy_aip_zeros`, `airy_aipe`, `airy_bi`, `airy_bi_zeros`, `airy_bie`, `airy_bip`, `airy_bip_zeros`, `airy_bipe`, `bessel_i_fill`, `bessel_ie_fill`, `bessel_j_fill`, `bessel_k_fill`, `bessel_ke_fill`, `bessel_y_fill`, `spherical_bessel_j` and `spherical_bessel_y`. `tests/ada_special_coverage.rs` lists them and fails when a name is in the folder but still in that list.
+## Bessel functions of all orders and spherical Bessel functions
+
+`Ricemath_Special.Bessel` also has `Spherical_Bessel_J (N, X)` and `Spherical_Bessel_Y (N, X)`. They take `N : Natural` (at most 100000) and return `R.Result`. They fail with Invalid_Input `n` when `N` is too large, and with Invalid_Input `x` when `X` is not finite. `Spherical_Bessel_Y` needs `X` above 0: `X` equal to 0 is No_Value.
+
+The procedures `Bessel_J_Fill`, `Bessel_Y_Fill`, `Bessel_I_Fill`, `Bessel_Ie_Fill`, `Bessel_K_Fill` and `Bessel_Ke_Fill` take `X` and an array `Values : out Real_Array`. They write the orders 0 to `Values'Length - 1` in one call. `Status` is a `R.Result`: when `Status.Ok` is False, it holds the error. More than 100001 values is Invalid_Input `out`.
+
+## Airy functions
+
+The generic package `Ricemath_Special.Airy` (generic in `Real`) has `Airy_Ai`, `Airy_Aip`, `Airy_Bi` and `Airy_Bip`. It has the scaled forms `Airy_Aie`, `Airy_Aipe`, `Airy_Bie` and `Airy_Bipe`. Each takes `X : Real` and returns `R.Result`. The scaled forms need `X` of 0 or more (Invalid_Input `x` otherwise). Every form fails with Invalid_Input `x` when `X` is not finite, and with No_Value when the result does not fit the type.
+
+The procedures `Airy` and `Airy_Scaled` give the four values in a `Quad` record. The procedures `Airy_Ai_Zeros`, `Airy_Aip_Zeros`, `Airy_Bi_Zeros` and `Airy_Bip_Zeros` fill `Values` with the first zeros. More than 100000 values is Invalid_Input `out`. `tests/ada_special_coverage.rs` reads the C header and fails, with the name of the function, when one of the 33 functions of the Airy and Bessel list is not in the folder.

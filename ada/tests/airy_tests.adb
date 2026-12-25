@@ -51,7 +51,7 @@ procedure Airy_Tests with SPARK_Mode => Off is
          end;
       end Call;
 
-      CF, CX, CE, CO, CP, CS, CK : Natural;
+      CF, CX, CE, CO, CS, CK : Natural;
       Rows, Bad : Natural := 0;
       First : Unbounded_String;
    begin
@@ -60,7 +60,6 @@ procedure Airy_Tests with SPARK_Mode => Off is
       CX := Col (Data.Data, "x");
       CE := Col (Data.Data, "error");
       CO := Col (Data.Data, "o");
-      CP := Col (Data.Data, "peer");
       CS := Col (Data.Data, "scale");
       CK := Col (Data.Data, "k");
       for Row of Data.Data.Rows loop
@@ -87,7 +86,6 @@ procedure Airy_Tests with SPARK_Mode => Off is
                Bad := Bad + 1;
                Append (First, Name & " " & To_String (Row (CX)) & ": differs; ");
             end if;
-            pragma Unreferenced (CP);
          end;
       end loop;
       AUnit.Assertions.Assert (Rows > 150, Path & " rows found");

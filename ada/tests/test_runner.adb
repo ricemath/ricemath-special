@@ -10,6 +10,7 @@ with Ricemath_Special;
 with Ricemath_Special.Erf;
 with Erfcx_Tests;
 with Struve_Tests;
+with Airy_Tests;
 with Bessel_Tests;
 with Gamma_Tests;
 with Beta_Tests;
@@ -354,6 +355,12 @@ is
       Bessel_Tests;
    end Check_Bessel;
 
+   procedure Check_Airy (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Airy_Tests;
+   end Check_Airy;
+
    procedure Check_Gamma (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
@@ -423,7 +430,9 @@ is
       Register_Routine
         (T, Check_Struve'Unrestricted_Access, "Struve functions");
       Register_Routine
-        (T, Check_Bessel'Unrestricted_Access, "Bessel orders 0 and 1");
+        (T, Check_Bessel'Unrestricted_Access, "Bessel functions");
+      Register_Routine
+        (T, Check_Airy'Unrestricted_Access, "Airy functions");
       Register_Routine
         (T, Check_Erf_Replay'Unrestricted_Access, "erf and erfc replay");
       Register_Routine
