@@ -115,6 +115,7 @@ contains
       else
         scale = 0
         if (trim(name) == 'logaddexp' .or. trim(name) == 'logsubexp') scale = max(abs(a(1)), abs(a(2)))
+        if (trim(name) == 'logsumexp') scale = maxval(abs(a))
         bound = 2 * eps * abs(w) + tiny_v * eps + eps * scale
         call check(abs(got - w) <= bound, trim(name)//' value for '//trim(line))
       end if
