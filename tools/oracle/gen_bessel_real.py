@@ -309,7 +309,8 @@ def check_du() -> None:
     """Confirm the recurrence forms of the x-derivatives at 20 points (derived, not read)."""
     tol = mp.mpf(10) ** -30
     a7 = ((1, 2), (3, 5), (5, 1), (9, 8), (12, 7), (20, 20), (31, 3), (44, 40), (60, 9), (3, 70))
-    a4 = ((2, 3), (7, 1), (13, 11), (26, 30), (41, 6), (50, 100), (55, 3), (9, 90), (1, 7), (22, 44))
+    a4 = ((2, 3), (7, 1), (13, 11), (26, 30), (41, 6), (50, 100), (55, 3), (9, 90), (1, 7))
+    a4 += ((22, 44),)
     pts = [(mp.mpf(a) / 7, mp.mpf(b) / 3) for a, b in a7]
     pts += [(mp.mpf(a) / 4, mp.mpf(b) / 5) for a, b in a4]
     assert len(pts) == 20
