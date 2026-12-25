@@ -2811,6 +2811,8 @@ public final class Special {
      */
     public static float[] lnHyp1f1(float a, float b, float x) {
         return ((float[]) Native.buffer("rm_special_ln_hyp1f1_f32", true, false, 2, a, b, x));
+    }
+
     /** Calculate {@code log1pexp} in double precision.
      * @param x real argument, dimensionless
      * @return function value
