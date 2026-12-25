@@ -1,8 +1,7 @@
 """Write the reference tables of the Gauss hypergeometric function, stage 2 (route O, mpmath).
 
 Run: python3 tools/oracle/gen_hyp2f1_transform.py --date YYYY-MM-DD. The generator shares no code
-with
-the crate. Two tables are written under tests/data/hyp2f1/:
+with the crate. Two tables are written under tests/data/hyp2f1/:
 
 - hyp2f1_transform.tsv: the full reference set. Columns: function, a, b, c, x, value, kind.
   kind is region (random points over -1 <= x <= 0.9, |a|, |b| <= 30, 1e-3 <= |c| <= 60, with
@@ -37,9 +36,7 @@ class Lcg:
 
     def random(self) -> float:
         """Return the next number in [0, 1)."""
-        self.state = (self.state * 6364136223846793005 + 1442695040888963407) % (
-            1 << 64
-        )
+        self.state = (self.state * 6364136223846793005 + 1442695040888963407) % (1 << 64)
         return (self.state >> 11) / float(1 << 53)
 
     def uniform(self, lo: float, hi: float) -> float:
