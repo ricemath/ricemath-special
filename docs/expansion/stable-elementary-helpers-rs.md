@@ -2,7 +2,7 @@
 
 Row SPECIAL-STABLE-ELEMENTARY-HELPERS-RS. Module `src/stable.rs` (added to `src/lib.rs` as `pub mod stable`), test
 `tests/stable.rs`, generator `tools/oracle/gen_stable.py` (mpmath at 1500 digits, shares no code with the crate; tables
-`tests/data/stable.tsv` and `tests/data/stable_f32.tsv`). `capi/` and the language folders are not changed. Later tasks
+`tests/data/stable.dat` and `tests/data/stable_f32.dat`). `capi/` and the language folders are not changed. Later tasks
 for other languages read the signatures below.
 
 ## New signatures

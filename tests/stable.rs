@@ -104,17 +104,17 @@ fn replay<T: Float>(data: &str) -> usize {
 
 #[test]
 fn oracle_rows_f64() {
-    assert!(replay::<f64>(include_str!("data/stable.tsv")) >= 3000);
+    assert!(replay::<f64>(include_str!("data/stable.dat")) >= 3000);
 }
 
 #[test]
 fn oracle_rows_f32() {
-    assert!(replay::<f32>(include_str!("data/stable_f32.tsv")) >= 2000);
+    assert!(replay::<f32>(include_str!("data/stable_f32.dat")) >= 2000);
 }
 
 #[test]
 fn at_least_200_rows_per_function_f64() {
-    let data = include_str!("data/stable.tsv");
+    let data = include_str!("data/stable.dat");
     for f in [
         "log1pexp",
         "log1mexp",

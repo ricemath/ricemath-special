@@ -563,7 +563,7 @@ def main() -> None:
         f"# Python {platform.python_version()}, mpmath {mp.__version__}, precision {DPS} digits\n"
         "function\targs\texpected\n"
     )
-    for single, name in ((False, "stable.tsv"), (True, "stable_f32.tsv")):
+    for single, name in ((False, "stable.dat"), (True, "stable_f32.dat")):
         rows = table(Lcg(20261224), single=single)
         (OUT / name).write_text(head + "\n".join(rows) + "\n")
 

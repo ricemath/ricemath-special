@@ -259,13 +259,6 @@ fn extra(out: &mut impl Write, data: &str, bound_only: bool) -> Result<(), Failu
         {
             continue;
         }
-        // tests/stable.rs replays stable*.tsv (comma separated arguments, no core-call columns).
-        if path
-            .file_name()
-            .is_some_and(|n| n == "stable.tsv" || n == "stable_f32.tsv")
-        {
-            continue;
-        }
         let text = std::fs::read_to_string(&path)?;
         let mut lines = text
             .lines()
