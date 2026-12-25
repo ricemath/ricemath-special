@@ -107,3 +107,53 @@ refusal threshold is 2e-15 absolute, and the test allows 1e-14 only for whole or
 the formula 10.2.3 for `+-nu`, `J_1/2 = sqrt(2/(pi x)) sin x` and `Y_1/2 = -sqrt(2/(pi x)) cos x`.
 `--write-jy tests/data/bessel_real/jy.tsv` writes the table. The reflection of Gamma and the double-double steps are
 checked through the table.
+
+# Part 3: `_u` forms, `f32` calls, final note (SPECIAL-BESSEL-REAL-ORDER-RS-3)
+
+No draft of `docs/sverif/proposed/` or `docs/sverif/expansion.md` names these functions; no draft was moved. The spec is
+`spec/bessel_real_u.yaml`.
+
+## New signatures
+
+All in `bessel_real`. `nu` is exact (no uncertainty in `nu`: the derivative with respect to the order is not written).
+`x` is a `Measured<T>`. The result is `Result<Uncertain<T>, UncertainError>`; the value is bit for bit that of the plain call.
+
+- `bessel_j_nu_u<T: Float>(nu: T, x: Measured<T>)`: `dJ/dx = J_{nu-1} - (nu/x) J_nu` (derived, confirmed).
+- `bessel_y_nu_u`: `dY/dx = Y_{nu-1} - (nu/x) Y_nu` (derived, confirmed).
+- `bessel_i_nu_u`: `dI/dx = I_{nu-1} - (nu/x) I_nu` (derived, confirmed).
+- `bessel_k_nu_u`: `dK/dx = -K_{nu-1} - (nu/x) K_nu` (derived, confirmed).
+- `bessel_i_nu_scaled_u`: `S' = S_{nu-1} - (nu/x + 1) S_nu`, `S = e^-x I` (derived, confirmed).
+- `bessel_k_nu_scaled_u`: `S' = (1 - nu/x) S_nu - S_{nu-1}`, `S = e^x K` (derived, confirmed).
+
+The DLMF 10.6 and 10.29 recurrences were not read. Each form above is derived and the generator confirms it with `mp.diff`
+(60 digits) at 20 points and both signs of `nu` (`python3 -I tools/oracle/gen_bessel_real.py --check`, line "CHECK OK du").
+
+## Measured accuracy
+
+Reference: `tests/data/bessel_real/du.tsv` (`--write-du`; `mp.diff` of mpmath, 60 digits; 12 orders, 5 points). Worst relative
+error of the standard deviation: 2.9e-13 (cancellation in `b - (nu/x) a` near zeros of the derivative); the test bound is
+1e-12 relative or 1e-15 absolute. Values: bit for bit the plain call. `f32`: the generic functions run with `T = f32`; the
+test compares 1349 values of the I and K table with `f32` result at most 5.7e-8 relative (bound 1e-6).
+
+## Region and errors
+
+- Slope region: `-199 <= nu <= 200` and `0 < x <= 1e5`. The plain function must also answer at order `nu - 1`.
+- `|nu| > 200`, `x < 0`, `x > 1e5`, NaN, infinite: `Error::InvalidInput` (as the plain call).
+- `x = 0` or `nu < -199` (the slope needs order below -200), or a refused order `nu - 1` (J, Y regions of part 2):
+  `Error::NoValue` ("not supported").
+- Negative, infinite or NaN `std_dev`: `UncertainError::BadStdDev`.
+- A slope that is not finite: `UncertainError::Unavailable`.
+
+## Left out, with the reason
+
+- No `_f32` names: the crate has none for like functions; every function is generic over `Float`, so `f32` is the same call.
+- No `_propagate` forms and no `_u` form of the pair calls `bessel_jy_nu`, `bessel_ik_nu`: not asked, and the single
+  forms cover them.
+- No uncertainty in `nu`: the derivative with respect to the order has no recurrence form in this text and was not derived.
+- The recurrences DLMF 10.6 and 10.29, the asymptotic and uniform expansions, Temme and Steed methods were not read or
+  written (see parts 1 and 2). The J and Y region of part 2 stays smaller than the aim `0 < x <= 1e5`.
+
+## Work list check
+
+`bessel_j_nu`, `bessel_y_nu`, `bessel_i_nu`, `bessel_k_nu`, `bessel_i_nu_scaled`, `bessel_k_nu_scaled`, `bessel_jy_nu` and
+`bessel_ik_nu` all exist in `src/bessel_real.rs` with the signatures and the measured accuracy above.

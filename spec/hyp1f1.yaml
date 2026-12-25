@@ -1,0 +1,33 @@
+name: hyp1f1
+module: hyp1f1
+status: implemented
+row: SPECIAL-KUMMER-HYPERGEOMETRIC-RS-1
+functions: [hyp1f1, hyp1f1_regularized, ln_hyp1f1]
+signatures: "pub fn hyp1f1(a: f64, b: f64, x: f64) -> Result<f64, Error>; pub fn hyp1f1_regularized(a: f64, b: f64, x: f64) -> Result<f64, Error>; pub fn ln_hyp1f1(a: f64, b: f64, x: f64) -> Result<(f64, f64), Error>"
+summary: "Kummer's confluent hypergeometric function M(a, b, x), its regularized form and its logarithm"
+fixture: ../data/hyp1f1/hyp1f1.tsv hyp1f1
+formula: "Series 13.2.2 in double-double arithmetic, Kummer transformation 13.2.39 for x < 0, loss estimate largest term over sum"
+range_note: "|a| <= 50, 1e-3 <= |b| <= 100 (regularized: |b| <= 100), |x| <= 700; NoValue 'not supported' where the loss is over 1e14; table in docs/expansion/kummer-hypergeometric-rs.md"
+citations:
+  - source: "NIST Digital Library of Mathematical Functions, section 13.2 (https://dlmf.nist.gov/13.2), definition 13.2.2 of M(a, b, z) as a series"
+    locator: "13.2.2"
+    read: via
+    via: "SPECIAL-KUMMER-HYPERGEOMETRIC-RS-1 task text, which quotes the formula and says it read the page on 2026-12-24; the page itself was not read in this row"
+  - source: "NIST DLMF section 13.2, Kummer's transformation M(a, b, z) = e^z M(b - a, b, -z)"
+    locator: "13.2.39"
+    read: via
+    via: "SPECIAL-KUMMER-HYPERGEOMETRIC-RS-1 task text; the generator confirms the identity on its points"
+  - source: "DLMF 13.3 recurrences, 13.7 and 13.8 asymptotic expansions: not used (not read for the task text and not confirmed by the generator)"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath hyp1f1 at 60 digits (checked against a high-precision direct sum), tools/oracle/gen_hyp1f1.py"
+    test: tests/hyp1f1.rs
+  - route: X
+    what: "no scipy route: the closed forms M(a, a, x) = e^x and M(1, 2, x) = (e^x - 1) / x in libm"
+    test: tests/hyp1f1.rs
+  - route: P
+    what: "M(0, b, x) = 1, M(a, b, 0) = 1, input errors"
+    test: tests/hyp1f1.rs
+types: [f64]
