@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>ExampleUncertain</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The gate extracts the uncertain example of csharp/README.md to this file. -->
+    <Compile Include="../../target/csharp/uncertain/Program.cs" />
+    <ProjectReference Include="../src/RiceMath.Special.csproj" />
+  </ItemGroup>
+</Project>
