@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent.parent
 HEADER = (ROOT / "capi/include/ricemath_special.h").read_text(encoding="utf-8")
 FUNCS = ROOT / "docs/pages/functions.md"
-SCALAR = re.compile(r"int32_t rm_special_(\w+)_f32\(float ([^*]*?), float \*out", re.S)
+SCALAR = re.compile(r"int32_t rm_special_(\w+)_f32\(float ([^*]*?), float \*out", re.DOTALL)
 
 
 def camel(text: str) -> str:
@@ -32,13 +32,18 @@ def scalars() -> list[tuple[str, list[str]]]:
 def stable_names() -> list[str]:
     """The names under the Stable helper functions heading of functions.md."""
     text = FUNCS.read_text(encoding="utf-8").split("## Stable helper functions", 1)[1]
-    return re.findall(r"^#### (\w+)$", text, re.M)
+    return re.findall(r"^#### (\w+)$", text, re.MULTILINE)
 
 
 def plain(name: str) -> str:
     """The In plain words paragraph of functions.md."""
     text = FUNCS.read_text(encoding="utf-8")
-    return re.search(rf"^#### {name}\n\n\*\*In plain words:\*\* (.+)$", text, re.M).group(1)
+    found = re.search(
+        rf"^#### {name}\n\n\*\*In plain words:\*\* (.+)$", text, re.MULTILINE
+    )
+    if found is None:
+        raise SystemExit(f"no plain-words text for {name}")
+    return found.group(1)
 
 
 def main() -> None:

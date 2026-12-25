@@ -16,7 +16,12 @@ ARGS = {
 
 def plain(name: str) -> str:
     """The In plain words text of one function."""
-    return re.search(rf"^#### {name}\n\n\*\*In plain words:\*\* (.+)$", FUNCS, re.M).group(1)
+    found = re.search(
+        rf"^#### {name}\n\n\*\*In plain words:\*\* (.+)$", FUNCS, re.MULTILINE
+    )
+    if found is None:
+        raise SystemExit(f"no plain-words text for {name}")
+    return found.group(1)
 
 
 def main() -> None:

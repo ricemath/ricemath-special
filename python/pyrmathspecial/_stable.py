@@ -95,12 +95,23 @@ def _make_scalar(
         check(code, detail)
         return output.value
 
-    function.__name__ = function.__qualname__ = name + suffix
-    function.__doc__ = (
-        f"Call the Rust function `{name}` in {'f32' if suffix else 'f64'}."
+    _describe(
+        function,
+        name + suffix,
+        f"Call the Rust function `{name}` in {'f32' if suffix else 'f64'}.",
     )
-    function.__signature__ = signature  # type: ignore[attr-defined]
+    setattr(function, "__signature__", signature)  # noqa: B010
     return function
+
+
+def _describe(function: Callable[..., Any], name: str, doc: str) -> None:
+    """Set name, qualified name and docstring of a generated function."""
+    for attribute, value in (
+        ("__name__", name),
+        ("__qualname__", name),
+        ("__doc__", doc),
+    ):
+        setattr(function, attribute, value)
 
 
 def _buffer(values: Any, scalar: Any) -> tuple[Any, int]:
@@ -133,8 +144,11 @@ def _make_logsumexp(suffix: str) -> Callable[..., float]:
         check(code, detail)
         return output.value
 
-    function.__name__ = function.__qualname__ = "logsumexp" + suffix
-    function.__doc__ = f"ln(sum(exp(x))) of a sequence or NumPy array, in {'f32' if suffix else 'f64'}."
+    _describe(
+        function,
+        "logsumexp" + suffix,
+        f"ln(sum(exp(x))) of a sequence or NumPy array, in {'f32' if suffix else 'f64'}.",
+    )
     return function
 
 
@@ -163,8 +177,11 @@ def _make_weighted(suffix: str) -> Callable[..., tuple[float, float]]:
         check(code, detail)
         return output.value, sign.value
 
-    function.__name__ = function.__qualname__ = "logsumexp_weighted" + suffix
-    function.__doc__ = "(ln|sum(w exp(x))|, sign) of two sequences or NumPy arrays."
+    _describe(
+        function,
+        "logsumexp_weighted" + suffix,
+        "(ln|sum(w exp(x))|, sign) of two sequences or NumPy arrays.",
+    )
     return function
 
 
