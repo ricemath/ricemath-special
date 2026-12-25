@@ -28,6 +28,9 @@ fn tree(name: &str, extra_fn: &str, read: &str, list: &str) -> PathBuf {
     dir
 }
 
+#[path = "tool_present/mod.rs"]
+mod tool_present;
+
 fn run(dir: &Path) -> (bool, String) {
     let out = Command::new("python3")
         .args(["-I", "tools/check_bulk.py", "--root"])
@@ -43,12 +46,18 @@ fn run(dir: &Path) -> (bool, String) {
 
 #[test]
 fn the_real_tree_passes() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     let (ok, err) = run(&root());
     assert!(ok, "{err}");
 }
 
 #[test]
 fn a_fitting_function_that_is_not_in_the_table_is_named() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     let extra = "pub fn erfc_new<T: Float>(x: T) -> Result<T, Error> {}\n";
     let (ok, err) = run(&tree("fit", extra, "direct", ""));
     assert!(!ok);
@@ -63,6 +72,9 @@ fn a_fitting_function_that_is_not_in_the_table_is_named() {
 
 #[test]
 fn a_table_function_without_citation_and_not_listed_is_named() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     let (ok, err) = run(&tree("cite", "", "none", ""));
     assert!(!ok);
     assert!(
