@@ -139,7 +139,7 @@ def java_sections() -> dict[str, str]:
     text = (ROOT / "java/README.md").read_text(encoding="utf-8")
     body = text.split("\n## Functions\n", 1)[1].split("\n## Release notes", 1)[0]
     parts = re.split(r"^### ", body, flags=re.MULTILINE)[1:]
-    return {part.split("\n", 1)[0].strip(): part for part in parts}
+    return {part.split("\n", 1)[0].strip(): part.split("\n## ")[0] for part in parts}
 
 
 def readme_functions(decls: list) -> str:
@@ -252,6 +252,10 @@ def uncertain_file(decls: list) -> str:
         out.append(f"    private static readonly string[] {name}Names = [{names}];\n\n")
         out.append(
             f"    /// <summary>Propagates uncertainty through <c>{name}</c> with arrays. Value, deviation and gradient follow the plain inputs in order.</summary>\n"
+        )
+        out.extend(
+            f'    /// <param name="{n}">An exact count or order of the plain method.</param>\n'
+            for _, n in params[:lead]
         )
         out.append(
             '    /// <param name="values">The nominal values, one for each uncertain input, in the order of the plain method.</param>\n'

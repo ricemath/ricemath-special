@@ -1217,6 +1217,8 @@ public static partial class SpecialFunctions
     private static readonly string[] BinomialCdfNames = ["p"];
 
     /// <summary>Propagates uncertainty through <c>BinomialCdf</c> with arrays. Value, deviation and gradient follow the plain inputs in order.</summary>
+    /// <param name="k">An exact count or order of the plain method.</param>
+    /// <param name="n">An exact count or order of the plain method.</param>
     /// <param name="values">The nominal values, one for each uncertain input, in the order of the plain method.</param>
     /// <param name="stdDevs">The standard deviations, in the unit of each value.</param>
     /// <param name="correlation">An n by n correlation matrix in row order, or empty for independent inputs.</param>
@@ -1248,6 +1250,7 @@ public static partial class SpecialFunctions
     private static readonly string[] ExpintEnNames = ["x"];
 
     /// <summary>Propagates uncertainty through <c>ExpintEn</c> with arrays. Value, deviation and gradient follow the plain inputs in order.</summary>
+    /// <param name="n">An exact count or order of the plain method.</param>
     /// <param name="values">The nominal values, one for each uncertain input, in the order of the plain method.</param>
     /// <param name="stdDevs">The standard deviations, in the unit of each value.</param>
     /// <param name="correlation">An n by n correlation matrix in row order, or empty for independent inputs.</param>
@@ -1276,6 +1279,7 @@ public static partial class SpecialFunctions
     private static readonly string[] PolygammaNames = ["x"];
 
     /// <summary>Propagates uncertainty through <c>Polygamma</c> with arrays. Value, deviation and gradient follow the plain inputs in order.</summary>
+    /// <param name="n">An exact count or order of the plain method.</param>
     /// <param name="values">The nominal values, one for each uncertain input, in the order of the plain method.</param>
     /// <param name="stdDevs">The standard deviations, in the unit of each value.</param>
     /// <param name="correlation">An n by n correlation matrix in row order, or empty for independent inputs.</param>
