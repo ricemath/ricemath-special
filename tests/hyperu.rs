@@ -57,7 +57,9 @@ fn u_reference() {
                         worst_at = (a, b, x);
                     }
                     if err > 1e-13 {
-                        bad.push(format!("U({a},{b},{x}) = {got:e}, want {want:e}, err {err:e}"));
+                        bad.push(format!(
+                            "U({a},{b},{x}) = {got:e}, want {want:e}, err {err:e}"
+                        ));
                     }
                     checked += 1;
                 }
@@ -72,8 +74,14 @@ fn u_reference() {
         }
     }
     eprintln!("U: worst {worst:e} at {worst_at:?}; checked {checked}; unsupported {unsupported}");
-    let acc: Vec<_> = bad.iter().filter(|s| s.contains("err")).collect(); eprintln!("ACC {} {:?}", acc.len(), &acc[..acc.len().min(12)]);
-    assert!(bad.is_empty(), "{} bad, first: {:?}", bad.len(), &bad[..bad.len().min(40)]);
+    let acc: Vec<_> = bad.iter().filter(|s| s.contains("err")).collect();
+    eprintln!("ACC {} {:?}", acc.len(), &acc[..acc.len().min(12)]);
+    assert!(
+        bad.is_empty(),
+        "{} bad, first: {:?}",
+        bad.len(),
+        &bad[..bad.len().min(40)]
+    );
     assert!(checked >= 500);
 }
 
@@ -102,7 +110,10 @@ fn u_polynomial() {
             }
             let want = if m % 2 == 0 { rf } else { -rf } * hyp1f1(-f64::from(m), b, x).unwrap();
             let got = hyperu(-f64::from(m), b, x).unwrap();
-            assert!(((got - want) / want).abs() <= 1e-13, "m={m} b={b} x={x}: {got} {want}");
+            assert!(
+                ((got - want) / want).abs() <= 1e-13,
+                "m={m} b={b} x={x}: {got} {want}"
+            );
         }
     }
     // U(-1, b, x) = x - b exactly (the case m = 1).
@@ -123,7 +134,10 @@ fn u_near_integer_b() {
         }
         match hyperu(a, b, x) {
             Ok(got) => {
-                assert!(((got - want) / want).abs() <= 1e-13, "U({a},{b},{x}) = {got:e}, want {want:e}");
+                assert!(
+                    ((got - want) / want).abs() <= 1e-13,
+                    "U({a},{b},{x}) = {got:e}, want {want:e}"
+                );
                 n_checked += 1;
             }
             Err(e) => assert!(is_unsupported(&e), "{e:?}"),
@@ -136,11 +150,32 @@ fn u_near_integer_b() {
 fn u_invalid_input() {
     let bad_x = [0.0, -1.0, 700.5, f64::NAN, f64::INFINITY];
     for x in bad_x {
-        assert!(matches!(hyperu(1.5, 2.5, x), Err(Error::InvalidInput { name: "x", .. })), "x={x}");
+        assert!(
+            matches!(
+                hyperu(1.5, 2.5, x),
+                Err(Error::InvalidInput { name: "x", .. })
+            ),
+            "x={x}"
+        );
     }
-    assert!(matches!(hyperu(30.5, 2.5, 1.0), Err(Error::InvalidInput { name: "a", .. })));
-    assert!(matches!(hyperu(-31.0, 2.5, 1.0), Err(Error::InvalidInput { name: "a", .. })));
-    assert!(matches!(hyperu(1.5, 30.5, 1.0), Err(Error::InvalidInput { name: "b", .. })));
-    assert!(matches!(hyperu(1.5, -30.5, 1.0), Err(Error::InvalidInput { name: "b", .. })));
-    assert!(matches!(hyperu(f64::NAN, 2.5, 1.0), Err(Error::InvalidInput { name: "a", .. })));
+    assert!(matches!(
+        hyperu(30.5, 2.5, 1.0),
+        Err(Error::InvalidInput { name: "a", .. })
+    ));
+    assert!(matches!(
+        hyperu(-31.0, 2.5, 1.0),
+        Err(Error::InvalidInput { name: "a", .. })
+    ));
+    assert!(matches!(
+        hyperu(1.5, 30.5, 1.0),
+        Err(Error::InvalidInput { name: "b", .. })
+    ));
+    assert!(matches!(
+        hyperu(1.5, -30.5, 1.0),
+        Err(Error::InvalidInput { name: "b", .. })
+    ));
+    assert!(matches!(
+        hyperu(f64::NAN, 2.5, 1.0),
+        Err(Error::InvalidInput { name: "a", .. })
+    ));
 }

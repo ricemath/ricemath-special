@@ -5,7 +5,9 @@ fn main() {
     println!("{r:?}");
     if std::env::args().count() > 1 {
         // For each a and b: the largest x of a grid at which `hyperu` gives a number.
-        for a in [0.25, 0.5, 1.5, 2.5, 5.5, 10.5, 25.5, -0.5, -2.5, -10.5, -25.5] {
+        for a in [
+            0.25, 0.5, 1.5, 2.5, 5.5, 10.5, 25.5, -0.5, -2.5, -10.5, -25.5,
+        ] {
             let mut row = String::new();
             for b in [-29.5, -10.5, -2.5, -0.5, 0.3, 0.5, 1.5, 2.5, 10.5, 29.5] {
                 let mut last = 0.0;
