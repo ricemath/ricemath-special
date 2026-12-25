@@ -130,7 +130,8 @@ def export(line: str, number: int) -> str:
 def functions(line: str, number: int) -> list[str]:
     """Map a supported f1, f2 or f3 invocation in source order."""
     split = re.fullmatch(
-        r'fs3(_pair)?!\("(?:[^"\\]|\\.)*", (\w+), (\w+), ([\w:]+), ([\w:]+), (\w+), (\w+), (\w+)\);',
+        r'fs3(_pair)?!\("(?:[^"\\]|\\.)*", (\w+), (\w+), ([\w:]+), ([\w:]+), '
+        r"(\w+), (\w+), (\w+)\);",
         line)
     if split:
         pair, name, single, core, core32, *args = split.groups()
