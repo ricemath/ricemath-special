@@ -80,43 +80,11 @@ func TestTailReferenceReplay(t *testing.T) {
 		}
 		seen[base]++
 		v := parseVec(t, f[1])
-		want, _ := strconv.ParseFloat(f[2], 64)
 		s := make([]float64, len(v))
 		for i := c.nExact; i < len(v); i++ {
 			s[i] = 0.001 * float64(i+1)
 		}
-		plain, err := c.plain(v)
-		if err != nil {
-			t.Fatalf("%s: %v", line, err)
-		}
-		u, p := c.u(v, s), c.prop(v, s, nil)
-		if u.Err != nil || p.Err != nil {
-			t.Fatalf("%s: %v %v", line, u.Err, p.Err)
-		}
-		if !sameBits(u.Value, plain) || !sameBits(p.Value, plain) {
-			t.Errorf("%s: nominal bits differ", line)
-		}
-		if !relOK(plain, want, 1e-11) {
-			t.Errorf("%s: plain %v want %v", line, plain, want)
-		}
-		var sum float64
-		d := strings.Split(f[3], "|")
-		if len(p.Gradient) != len(v)-c.nExact {
-			t.Fatalf("%s: gradient size %d", line, len(p.Gradient))
-		}
-		for i := c.nExact; i < len(v); i++ {
-			di, err := strconv.ParseFloat(d[i], 64)
-			if err != nil {
-				t.Fatalf("%s: bad derivative", line)
-			}
-			if !relOK(p.Gradient[i-c.nExact], di, 1e-8) {
-				t.Errorf("%s: gradient[%d] %v want %v", line, i, p.Gradient[i-c.nExact], di)
-			}
-			sum += di * di * s[i] * s[i]
-		}
-		if !relOK(p.StdDev, math.Sqrt(sum), 1e-8) || u.StdDev != p.StdDev {
-			t.Errorf("%s: std %v/%v want %v", line, u.StdDev, p.StdDev, math.Sqrt(sum))
-		}
+		checkTailRow(t, line, c, v, s, f)
 	}
 	for _, c := range tailTable() {
 		if seen[c.name] == 0 {
@@ -218,5 +186,42 @@ func TestTailErrorsAndDelegation(t *testing.T) {
 	}
 	if r := ExpintEnU(0, Measured{1.5, 0.01}); r.Err != nil || r.StdDev <= 0 {
 		t.Errorf("expint n=0: %v", r)
+	}
+}
+
+func checkTailRow(t *testing.T, line string, c tailCase, v, s []float64, f []string) {
+	t.Helper()
+	want, _ := strconv.ParseFloat(f[2], 64)
+	plain, err := c.plain(v)
+	if err != nil {
+		t.Fatalf("%s: %v", line, err)
+	}
+	u, p := c.u(v, s), c.prop(v, s, nil)
+	if u.Err != nil || p.Err != nil {
+		t.Fatalf("%s: %v %v", line, u.Err, p.Err)
+	}
+	if !sameBits(u.Value, plain) || !sameBits(p.Value, plain) {
+		t.Errorf("%s: nominal bits differ", line)
+	}
+	if !relOK(plain, want, 1e-11) {
+		t.Errorf("%s: plain %v want %v", line, plain, want)
+	}
+	var sum float64
+	d := strings.Split(f[3], "|")
+	if len(p.Gradient) != len(v)-c.nExact {
+		t.Fatalf("%s: gradient size %d", line, len(p.Gradient))
+	}
+	for i := c.nExact; i < len(v); i++ {
+		di, err := strconv.ParseFloat(d[i], 64)
+		if err != nil {
+			t.Fatalf("%s: bad derivative", line)
+		}
+		if !relOK(p.Gradient[i-c.nExact], di, 1e-8) {
+			t.Errorf("%s: gradient[%d] %v want %v", line, i, p.Gradient[i-c.nExact], di)
+		}
+		sum += di * di * s[i] * s[i]
+	}
+	if !relOK(p.StdDev, math.Sqrt(sum), 1e-8) || u.StdDev != p.StdDev {
+		t.Errorf("%s: std %v/%v want %v", line, u.StdDev, p.StdDev, math.Sqrt(sum))
 	}
 }
