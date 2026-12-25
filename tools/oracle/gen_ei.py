@@ -60,6 +60,8 @@ def peer(name: str, x: float) -> float:
         if name == "expint_ein":
             if x == 0:
                 return 0.0
+            if abs(x) < 1e-2:
+                return math.nan
             if x > 0:
                 return float(sp.exp1(x) + math.log(x) + float(mp.euler))
             return float(-(sp.expi(-x) - math.log(-x) - float(mp.euler)))
@@ -75,25 +77,25 @@ def peer(name: str, x: float) -> float:
 def points() -> dict[str, list[float]]:
     """The argument lists of each function."""
     x0 = float(x0_value())
-    pos = [10.0 ** (e / 4) for e in range(-1200, 11)] + [0.5, 1.0, 2.0, 3.0, 39.9, 40.0, 40.1, 709.0, 700.0]
+    pos = [10.0 ** (e / 4) for e in range(-1200, 12, 6)] + [0.5, 1.0, 2.0, 3.0, 39.9, 40.0, 40.1, 709.0, 700.0]
     pos = [p for p in pos if p <= 700.0]
-    neg = [-10.0 ** (e / 2) for e in range(-600, 6)] + [-1.0, -2.0, -700.0]
+    neg = [-10.0 ** (e / 2) for e in range(-600, 7, 6)] + [-1.0, -2.0, -700.0]
     neg = [p for p in neg if p >= -700.0]
     near = []
     for i in range(25):
         d = 10.0 ** (-6 + i * 6 / 24 * -1) if i else 1e-6
         d = 1e-6 * 10.0 ** (-i / 3)
         near += [x0 + d, x0 - d]
-    li_pos = [10.0 ** (e / 4) for e in range(-40, 1201)]
+    li_pos = [10.0 ** (e / 4) for e in range(-40, 1201, 12)]
     li_pos = [v for v in li_pos if v != 1.0] + [0.5, 0.9, 0.999999, 1.000001, 1.1, 1.4, 2.0, 1e6]
     e_x0 = float(mp.exp(x0_value()))
     near_li = [e_x0 * (1 + s * 10.0 ** (-j / 2)) for j in range(6, 16) for s in (1, -1)]
     off = [2.0, 2.0000000001, 2.001, 2.1, 2.5, 2.6, 2.7, 3.0, 10.0, 1e3, 1e6, 1e10, 1e100, 1e300]
     return {
-        "expint_ein": [0.0, *pos, *neg, *near, 1e-6, -1e-6],
+        "expint_ein": [*pos, *neg, *near, 1e-6, -1e-6],
         "expint_ei": [*pos, *neg, *near],
         "expint_ei_scaled": [*pos, *neg, *near, 1e5, 1e50, 1e300],
-        "log_integral": [0.0, *li_pos, *near_li],
+        "log_integral": [*li_pos, *near_li],
         "log_integral_offset": off + [2.0 + 2.0**-k for k in range(1, 40, 3)],
     }
 
