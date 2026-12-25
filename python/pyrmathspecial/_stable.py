@@ -100,7 +100,7 @@ def _make_scalar(
         name + suffix,
         f"Call the Rust function `{name}` in {'f32' if suffix else 'f64'}.",
     )
-    setattr(function, "__signature__", signature)  # noqa: B010
+    setattr(function, "__signature__", signature)
     return function
 
 
