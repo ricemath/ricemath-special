@@ -979,6 +979,329 @@
       }
     },
     {
+      "id": "FRESNEL_C",
+      "name": "FRESNEL_C",
+      "description": "Computes the Fresnel integral C(x).",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FRESNEL_S",
+      "name": "FRESNEL_S",
+      "description": "Computes the Fresnel integral S(x).",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FRESNEL_F",
+      "name": "FRESNEL_F",
+      "description": "Computes the Fresnel auxiliary function f(x).",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FRESNEL_G",
+      "name": "FRESNEL_G",
+      "description": "Computes the Fresnel auxiliary function g(x).",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SIN_INTEGRAL",
+      "name": "SIN_INTEGRAL",
+      "description": "Computes the sine integral Si(x).",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SIN_INTEGRAL_SI",
+      "name": "SIN_INTEGRAL_SI",
+      "description": "Computes si(x) = Si(x) - pi/2.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "COS_INTEGRAL",
+      "name": "COS_INTEGRAL",
+      "description": "Computes the cosine integral Ci(x).",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "COS_INTEGRAL_CIN",
+      "name": "COS_INTEGRAL_CIN",
+      "description": "Computes Cin(x) = gamma + ln x - Ci(x).",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SINH_INTEGRAL",
+      "name": "SINH_INTEGRAL",
+      "description": "Computes the hyperbolic sine integral Shi(x).",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "COSH_INTEGRAL",
+      "name": "COSH_INTEGRAL",
+      "description": "Computes the hyperbolic cosine integral Chi(x).",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TRIG_INTEGRAL_F",
+      "name": "TRIG_INTEGRAL_F",
+      "description": "Computes the auxiliary function f(x) of the sine and cosine integrals.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TRIG_INTEGRAL_G",
+      "name": "TRIG_INTEGRAL_G",
+      "description": "Computes the auxiliary function g(x) of the sine and cosine integrals.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "EXPINT_EIN",
+      "name": "EXPINT_EIN",
+      "description": "Computes the entire exponential integral Ein(x).",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "EXPINT_EI",
+      "name": "EXPINT_EI",
+      "description": "Computes the exponential integral Ei(x), the principal value.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "EXPINT_EI_SCALED",
+      "name": "EXPINT_EI_SCALED",
+      "description": "Computes exp(-x) Ei(x).",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LOG_INTEGRAL",
+      "name": "LOG_INTEGRAL",
+      "description": "Computes the logarithmic integral li(x).",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LOG_INTEGRAL_OFFSET",
+      "name": "LOG_INTEGRAL_OFFSET",
+      "description": "Computes li(x) - li(2).",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number >= 2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FRESNEL",
+      "name": "FRESNEL",
+      "description": "Computes the Fresnel integrals S(x) and C(x) as one row of two cells.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SIN_COS_INTEGRAL",
+      "name": "SIN_COS_INTEGRAL",
+      "description": "Computes the sine and cosine integrals Si(x) and Ci(x) as one row of two cells.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "ERF_U",
       "name": "ERF_U",
       "description": "Computes the error function. Takes one standard deviation for each input.",

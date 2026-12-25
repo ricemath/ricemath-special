@@ -463,3 +463,200 @@ export function struve_l0(x: number): number {
 export function struve_l1(x: number): number {
   return call((): number => engine().f64.struveL1(x));
 }
+
+
+/**
+ * Computes the Fresnel integral C(x).
+ * @customfunction FRESNEL_C
+ * @param x Dimensionless finite real number.
+ * @returns Dimensionless value.
+ */
+export function fresnel_c(x: number): number {
+  return call((): number => engine().f64.fresnelC(x));
+}
+
+/**
+ * Computes the Fresnel integral S(x).
+ * @customfunction FRESNEL_S
+ * @param x Dimensionless finite real number.
+ * @returns Dimensionless value.
+ */
+export function fresnel_s(x: number): number {
+  return call((): number => engine().f64.fresnelS(x));
+}
+
+/**
+ * Computes the Fresnel auxiliary function f(x).
+ * @customfunction FRESNEL_F
+ * @param x Dimensionless finite real number >= 0.
+ * @returns Dimensionless value.
+ */
+export function fresnel_f(x: number): number {
+  return call((): number => engine().f64.fresnelF(x));
+}
+
+/**
+ * Computes the Fresnel auxiliary function g(x).
+ * @customfunction FRESNEL_G
+ * @param x Dimensionless finite real number >= 0.
+ * @returns Dimensionless value.
+ */
+export function fresnel_g(x: number): number {
+  return call((): number => engine().f64.fresnelG(x));
+}
+
+/**
+ * Computes the sine integral Si(x).
+ * @customfunction SIN_INTEGRAL
+ * @param x Dimensionless finite real number.
+ * @returns Dimensionless value.
+ */
+export function sin_integral(x: number): number {
+  return call((): number => engine().f64.sinIntegral(x));
+}
+
+/**
+ * Computes si(x) = Si(x) - pi/2.
+ * @customfunction SIN_INTEGRAL_SI
+ * @param x Dimensionless finite real number.
+ * @returns Dimensionless value.
+ */
+export function sin_integral_si(x: number): number {
+  return call((): number => engine().f64.sinIntegralSi(x));
+}
+
+/**
+ * Computes the cosine integral Ci(x).
+ * @customfunction COS_INTEGRAL
+ * @param x Dimensionless finite real number > 0.
+ * @returns Dimensionless value.
+ */
+export function cos_integral(x: number): number {
+  return call((): number => engine().f64.cosIntegral(x));
+}
+
+/**
+ * Computes Cin(x) = gamma + ln x - Ci(x).
+ * @customfunction COS_INTEGRAL_CIN
+ * @param x Dimensionless finite real number.
+ * @returns Dimensionless value.
+ */
+export function cos_integral_cin(x: number): number {
+  return call((): number => engine().f64.cosIntegralCin(x));
+}
+
+/**
+ * Computes the hyperbolic sine integral Shi(x).
+ * @customfunction SINH_INTEGRAL
+ * @param x Dimensionless finite real number.
+ * @returns Dimensionless value.
+ */
+export function sinh_integral(x: number): number {
+  return call((): number => engine().f64.sinhIntegral(x));
+}
+
+/**
+ * Computes the hyperbolic cosine integral Chi(x).
+ * @customfunction COSH_INTEGRAL
+ * @param x Dimensionless finite real number > 0.
+ * @returns Dimensionless value.
+ */
+export function cosh_integral(x: number): number {
+  return call((): number => engine().f64.coshIntegral(x));
+}
+
+/**
+ * Computes the auxiliary function f(x) of the sine and cosine integrals.
+ * @customfunction TRIG_INTEGRAL_F
+ * @param x Dimensionless finite real number > 0.
+ * @returns Dimensionless value.
+ */
+export function trig_integral_f(x: number): number {
+  return call((): number => engine().f64.trigIntegralF(x));
+}
+
+/**
+ * Computes the auxiliary function g(x) of the sine and cosine integrals.
+ * @customfunction TRIG_INTEGRAL_G
+ * @param x Dimensionless finite real number > 0.
+ * @returns Dimensionless value.
+ */
+export function trig_integral_g(x: number): number {
+  return call((): number => engine().f64.trigIntegralG(x));
+}
+
+/**
+ * Computes the entire exponential integral Ein(x).
+ * @customfunction EXPINT_EIN
+ * @param x Dimensionless finite real number.
+ * @returns Dimensionless value.
+ */
+export function expint_ein(x: number): number {
+  return call((): number => engine().f64.expintEin(x));
+}
+
+/**
+ * Computes the exponential integral Ei(x), the principal value.
+ * @customfunction EXPINT_EI
+ * @param x Dimensionless finite real number.
+ * @returns Dimensionless value.
+ */
+export function expint_ei(x: number): number {
+  return call((): number => engine().f64.expintEi(x));
+}
+
+/**
+ * Computes exp(-x) Ei(x).
+ * @customfunction EXPINT_EI_SCALED
+ * @param x Dimensionless finite real number.
+ * @returns Dimensionless value.
+ */
+export function expint_ei_scaled(x: number): number {
+  return call((): number => engine().f64.expintEiScaled(x));
+}
+
+/**
+ * Computes the logarithmic integral li(x).
+ * @customfunction LOG_INTEGRAL
+ * @param x Dimensionless finite real number >= 0.
+ * @returns Dimensionless value.
+ */
+export function log_integral(x: number): number {
+  return call((): number => engine().f64.logIntegral(x));
+}
+
+/**
+ * Computes li(x) - li(2).
+ * @customfunction LOG_INTEGRAL_OFFSET
+ * @param x Dimensionless finite real number >= 2.
+ * @returns Dimensionless value.
+ */
+export function log_integral_offset(x: number): number {
+  return call((): number => engine().f64.logIntegralOffset(x));
+}
+
+/**
+ * Computes the Fresnel integrals S(x) and C(x) as one row of two cells.
+ * @customfunction FRESNEL
+ * @param x Dimensionless finite real number.
+ * @returns One row of two dimensionless cells.
+ */
+export function fresnel(x: number): number[][] {
+  return call((): number[][] => {
+    const pair = engine().f64.fresnel(x);
+    return [[pair[0], pair[1]]];
+  });
+}
+
+/**
+ * Computes the sine and cosine integrals Si(x) and Ci(x) as one row of two cells.
+ * @customfunction SIN_COS_INTEGRAL
+ * @param x Dimensionless finite real number > 0.
+ * @returns One row of two dimensionless cells.
+ */
+export function sin_cos_integral(x: number): number[][] {
+  return call((): number[][] => {
+    const pair = engine().f64.sinCosIntegral(x);
+    return [[pair[0], pair[1]]];
+  });
+}
