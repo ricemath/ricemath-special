@@ -11,8 +11,8 @@ doc comments of src/. Fenced code blocks are skipped.
 
 Not checked: cobol/, PROVENANCE.md, PLAN.md, docs/planning/, docs/expansion/, docs/sources/
 (names such as RM-...-OK are real COBOL names there). The key "row:" of a spec file is not
-checked: no page shows it. Work notes in docs/ that no page links to are listed in
-UNLINKED_NOTES, each with a reason.
+checked: no page shows it. UNLINKED_NOTES lists work notes in docs/ that no page links to,
+each with a reason; a listed file is not checked.
 
 Usage: python3 -I tools/check_user_text.py [--root DIR]
        python3 -I tools/check_user_text.py --self-test
@@ -24,11 +24,8 @@ import sys
 import tempfile
 from pathlib import Path
 
-# Work notes under docs/ that no page links to. They are not user text, so they are not
-# checked. Each entry gives the reason.
-UNLINKED_NOTES = {
-    "docs/validation-notes.md": "internal validation log; no page links to it",
-}
+# Work notes in docs/ that no page links to, with the reason each is not user text.
+UNLINKED_NOTES: dict[str, str] = {}
 
 PATTERNS = [
     (re.compile(r"\bplan rows?\b", re.IGNORECASE), "plan row"),
@@ -38,54 +35,67 @@ PATTERNS = [
 
 SPEC_FIELD = re.compile(r"^\s*-?\s*(source|via|read|locator|note):")
 RUST_DOC = re.compile(r"^\s*(//!|///)")
+SKIP_DIRS = ("cobol", "docs", ".git", "target", ".codegraph")
+DOC_FOLDERS = ("docs/pages", "docs/guide", "docs/validation")
 
 
-def fenced_lines(lines):
-    """Yield (number, text) for lines outside fenced code blocks."""
+def fenced_lines(lines: list[str]) -> list[tuple[int, str]]:
+    """Return (number, text) for lines outside fenced code blocks."""
+    result = []
     inside = False
     for number, text in enumerate(lines, 1):
         if text.lstrip().startswith("```"):
             inside = not inside
             continue
         if not inside:
-            yield number, text
+            result.append((number, text))
+    return result
 
 
-def selected_lines(path, root):
-    """Yield (number, text) of the checked text of one file."""
+def selected_lines(path: Path, root: Path) -> list[tuple[int, str]]:
+    """Return (number, text) of the checked text of one file."""
     rel = path.relative_to(root).as_posix()
-    lines = path.read_text(encoding="utf-8").splitlines()
     if rel in UNLINKED_NOTES:
-        return
+        return []
+    lines = path.read_text(encoding="utf-8").splitlines()
     if path.suffix == ".yaml":
-        for number, text in enumerate(lines, 1):
-            if SPEC_FIELD.match(text):
-                yield number, text
-    elif path.suffix == ".rs":
-        for number, text in enumerate(lines, 1):
-            if RUST_DOC.match(text):
-                yield number, text
-    else:
-        yield from fenced_lines(lines)
+        return [(n, t) for n, t in enumerate(lines, 1) if SPEC_FIELD.match(t)]
+    if path.suffix == ".rs":
+        return [(n, t) for n, t in enumerate(lines, 1) if RUST_DOC.match(t)]
+    return fenced_lines(lines)
 
 
-def checked_files(root):
+def top_level_readmes(root: Path) -> list[Path]:
+    """Return the README.md of each top-level folder that is not skipped."""
+    return [
+        sub / "README.md"
+        for sub in root.iterdir()
+        if sub.is_dir() and sub.name not in SKIP_DIRS and (sub / "README.md").is_file()
+    ]
+
+
+def doc_pages(root: Path) -> list[Path]:
+    """Return the page files under the documentation folders."""
+    found = []
+    for folder in DOC_FOLDERS:
+        base = root / folder
+        if base.is_dir():
+            found.extend(
+                p for p in base.rglob("*") if p.is_file() and p.suffix in (".md", ".html", ".txt")
+            )
+    return found
+
+
+def checked_files(root: Path) -> list[Path]:
     """Return the files that the check reads, in sorted order."""
-    found = set()
+    found: set[Path] = set()
     for name in ("README.md", "CHANGELOG.md"):
         if (root / name).is_file():
             found.add(root / name)
-    for sub in root.iterdir():
-        if sub.is_dir() and sub.name not in ("cobol", "docs", ".git", "target", ".codegraph"):
-            readme = sub / "README.md"
-            if readme.is_file():
-                found.add(readme)
-    for md in (root / "docs").glob("*.md"):
-        found.add(md)
-    for folder in ("docs/pages", "docs/guide", "docs/validation"):
-        base = root / folder
-        if base.is_dir():
-            found.update(p for p in base.rglob("*") if p.is_file() and p.suffix in (".md", ".html", ".txt"))
+    found.update(top_level_readmes(root))
+    if (root / "docs").is_dir():
+        found.update((root / "docs").glob("*.md"))
+    found.update(doc_pages(root))
     if (root / "spec").is_dir():
         found.update((root / "spec").rglob("*.yaml"))
     if (root / "src").is_dir():
@@ -93,8 +103,8 @@ def checked_files(root):
     return sorted(found)
 
 
-def check(root):
-    """Return the list of problems as 'file:line: message' strings."""
+def check(root: Path) -> list[str]:
+    """Return the problems as 'file:line: message' strings."""
     problems = []
     for path in checked_files(root):
         rel = path.relative_to(root).as_posix()
@@ -105,7 +115,7 @@ def check(root):
     return problems
 
 
-def self_test():
+def self_test() -> int:
     """Show that the check fails on plan row and on a task name, and passes on a COBOL name."""
     cases = [
         ("README.md", "The plan row sets the size.\n", 1),
@@ -122,14 +132,16 @@ def self_test():
             target.write_text(text, encoding="utf-8")
             found = len(check(root))
             if (found > 0) != (expected > 0):
-                print(f"self-test: {name}: expected {expected} problem(s), found {found}", file=sys.stderr)
+                print(f"self-test: {name}: expected {expected} problem(s), found {found}",
+                      file=sys.stderr)
                 return 1
     print("self-test: ok")
     return 0
 
 
-def main():
-    parser = argparse.ArgumentParser()
+def main() -> int:
+    """Run the check on the repository, or the self-test."""
+    parser = argparse.ArgumentParser(description="Check user-facing text for internal words.")
     parser.add_argument("--root", default=None)
     parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()

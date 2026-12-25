@@ -760,4 +760,8 @@ step "user text: no plan row, task name or Row/task before a task name (standard
 python3 -I tools/check_user_text.py --self-test
 python3 -I tools/check_user_text.py
 
+step "user-facing text: no plan row, no task name in pages, citations or doc comments (standard-library check)"
+python3 -I tools/check_user_text.py --self-test
+python3 -I tools/check_user_text.py
+
 printf '\nGATE GREEN\n'
