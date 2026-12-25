@@ -30,3 +30,19 @@ test_that("Given a degrees of freedom that is not positive, when rm_chi2_cdf is 
   e <- tryCatch(rm_chi2_cdf(1, -1), ricemath_error = function(e) e)
   expect_s3_class(e, "ricemath_invalid_input")
 })
+
+.dist_names <- c("chi2_cdf", "chi2_sf", "chi_square_quantile", "chi_square_quantile_upper", "poisson_cdf",
+                 "poisson_sf", "student_t_sf", "student_t_ppf", "student_t_two_sided_quantile", "gamma_dist_cdf",
+                 "gamma_dist_sf", "gamma_dist_quantile", "f_quantile", "f_quantile_upper", "binomial_sf",
+                 "neg_binomial_cdf")
+
+test_that("Given a plain argument list, when the f32 form is called, then it agrees with the f64 form", {
+  for (name in .dist_names) {
+    n <- if (grepl("^(gamma_dist|f_quantile|binomial|neg_binomial)", name)) 3L else 2L
+    args <- list(2, 3, 0.4)[seq_len(n)]
+    if (grepl("quantile|ppf", name)) args[[1L]] <- 0.3
+    want <- do.call(get(paste0("rm_", name)), args)
+    got <- do.call(get(paste0("rm_", name, "_f32")), args)
+    expect_equal(got, want, tolerance = 1e-5, info = name)
+  }
+})

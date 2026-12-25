@@ -358,7 +358,14 @@ test_that("Given the header, when the package is loaded, then each function is c
     bessel_run$seen, airy_run$seen, lv_run$seen, paste0("rm_", zeros_single, "_f32"),
     paste0("rm_", trig_ei_names), paste0("rm_", trig_ei_names, "_f32"),
     paste0("rm_", stable$function., ifelse(stable$single, "_f32", "")),
-    weighted_checked
+    weighted_checked,
+    # The distribution functions are replayed by test-distributions.R from their own reference file.
+    paste0("rm_", c("chi2_cdf", "chi2_sf", "chi_square_quantile", "chi_square_quantile_upper", "poisson_cdf",
+      "poisson_sf", "student_t_sf", "student_t_ppf", "student_t_two_sided_quantile", "gamma_dist_cdf",
+      "gamma_dist_sf", "gamma_dist_quantile", "f_quantile", "f_quantile_upper", "binomial_sf", "neg_binomial_cdf")),
+    paste0("rm_", c("chi2_cdf", "chi2_sf", "chi_square_quantile", "chi_square_quantile_upper", "poisson_cdf",
+      "poisson_sf", "student_t_sf", "student_t_ppf", "student_t_two_sided_quantile", "gamma_dist_cdf",
+      "gamma_dist_sf", "gamma_dist_quantile", "f_quantile", "f_quantile_upper", "binomial_sf", "neg_binomial_cdf"), "_f32")
   )
   expect_identical(setdiff(exported, seen), character(0))
 })
