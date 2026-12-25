@@ -25,13 +25,15 @@ def load_check_pages() -> ModuleType:
     spec.loader.exec_module(module)
     return module
 
+
 HEADER = ROOT / "capi/include/ricemath_special.h"
 DECL = re.compile(r"(int32_t|const char \*)\s*(rm_special_\w+)\(([^;]*)\);")
 SPECIAL = {"error_kind", "error_kind_name", "version"}
 # Written by hand in csharp/src/RealOrder.cs: a pair result or a caller buffer needs a different shape.
 HAND = {"bessel_jy_nu", "bessel_ik_nu", "bessel_j_zeros"}
 NEW_TEXT = {
-    "BesselJNu": "the Bessel function J of real order `nu`", "BesselYNu": "the Bessel function Y of real order `nu`",
+    "BesselJNu": "the Bessel function J of real order `nu`",
+    "BesselYNu": "the Bessel function Y of real order `nu`",
     "BesselINu": "the modified Bessel function I of real order `nu`",
     "BesselKNu": "the modified Bessel function K of real order `nu`",
     "BesselINuScaled": "`exp(-x)` times the modified Bessel function I of real order `nu`",
@@ -189,15 +191,21 @@ def readme_functions(decls: list) -> str:
         out.append("### " + text + "\n")
     out.extend(
         (
-            "### BesselJyNu\n\n**In plain words:** Gives J and Y of real order `nu` together.\n\n"
-            "`(double J, double Y) BesselJyNu(double nu, double x)`. `|nu|` is at most 200 and `x` is from 0 to 100000. "
-            "A case that is not supported throws `SpecialException`.\n",
-            "### BesselIkNu\n\n**In plain words:** Gives I and K of real order `nu` together.\n\n"
-            "`(double I, double K) BesselIkNu(double nu, double x)`. `|nu|` is at most 200 and `x` is from 0 to 100000. "
-            "A case that is not supported throws `SpecialException`.\n",
-            "### BesselJZeros\n\n**In plain words:** Gives the first zeros of J of whole order `n`.\n\n"
-            "`double[] BesselJZeros(uint n, int count)` returns `count` zeros (at most 1000) for `n` up to 100. "
-            "A case that is not supported throws `SpecialException`.\n",
+            (
+                "### BesselJyNu\n\n**In plain words:** Gives J and Y of real order `nu` together.\n\n"
+                "`(double J, double Y) BesselJyNu(double nu, double x)`. `|nu|` is at most 200 and `x` is from 0 to 100000. "
+                "A case that is not supported throws `SpecialException`.\n"
+            ),
+            (
+                "### BesselIkNu\n\n**In plain words:** Gives I and K of real order `nu` together.\n\n"
+                "`(double I, double K) BesselIkNu(double nu, double x)`. `|nu|` is at most 200 and `x` is from 0 to 100000. "
+                "A case that is not supported throws `SpecialException`.\n"
+            ),
+            (
+                "### BesselJZeros\n\n**In plain words:** Gives the first zeros of J of whole order `n`.\n\n"
+                "`double[] BesselJZeros(uint n, int count)` returns `count` zeros (at most 1000) for `n` up to 100. "
+                "A case that is not supported throws `SpecialException`.\n"
+            ),
             "### Version\n\n`string Version()` gives the version of the loaded C library. It has no input or unit.\n",
             (
                 "### ErrorKind\n\n`SpecialErrorKind ErrorKind(int code)` decodes a C error code. It returns `Ok` for success.\n"
