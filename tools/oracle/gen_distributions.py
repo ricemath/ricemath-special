@@ -63,7 +63,9 @@ def t_sf(df, t):
 
 def f_tail(d1, d2, x, upper=False):
     """F distribution cdf, or the upper tail when upper is set."""
-    return (ibc if upper else ib)(d1 / 2, d2 / 2, d1 * x / (d1 * x + d2))
+    if upper:
+        return ib(d2 / 2, d1 / 2, d2 / (d1 * x + d2))
+    return ib(d1 / 2, d2 / 2, d1 * x / (d1 * x + d2))
 
 
 M = mp.mpf
