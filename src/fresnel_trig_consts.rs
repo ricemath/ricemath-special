@@ -26,8 +26,6 @@ pub(crate) const FRESNEL_C1: [&[f64]; 5] = [
 ];
 /// Chebyshev series 1 of the fresnel tail.
 pub(crate) const FRESNEL_T1: &[f64] = &[0.9994157966966591, -0.0005834911961407862, 7.101569953122531e-07, -1.940808467910583e-09, 9.326640985820093e-12, -6.89482442551273e-14, 7.200629420861724e-16];
-/// Largest measured relative error of the fresnel fits (reported in the docs).
-pub(crate) const FRESNEL_FIT_ERROR: f64 = 1.516585e-17;
 /// Edges of the trig intervals; the last edge starts the tail.
 pub(crate) const TRIG_EDGES: [f64; 11] = [
     1.0, 1.5, 2.2, 3.3, 5.0, 7.5, 11.0, 16.0, 24.0, 35.0, 50.0,
@@ -62,8 +60,6 @@ pub(crate) const TRIG_C1: [&[f64]; 10] = [
 ];
 /// Chebyshev series 1 of the trig tail.
 pub(crate) const TRIG_T1: &[f64] = &[0.9988071016449153, -0.0011905472942441697, 2.341462019140196e-06, -9.53281181227972e-09, 6.533059614257708e-11, -6.693198855674333e-13, 9.486697308606372e-15, -1.759928156588971e-16];
-/// Largest measured relative error of the trig fits (reported in the docs).
-pub(crate) const TRIG_FIT_ERROR: f64 = 2.958267e-17;
 /// Edges of the ei intervals; the last edge starts the tail.
 pub(crate) const EI_EDGES: [f64; 7] = [
     4.0, 6.0, 9.0, 13.0, 19.0, 28.0, 45.0,
@@ -79,5 +75,3 @@ pub(crate) const EI_C0: [&[f64]; 6] = [
 ];
 /// Chebyshev series 0 of the ei tail.
 pub(crate) const EI_T0: &[f64] = &[1.011503840985475, 0.01163866930017892, 0.00013726016748142987, 2.4919382378010513e-06, 6.199507431009074e-08, 1.9846971654370707e-09, 7.864169723039488e-11, 3.758204467002112e-12, 2.1276683808562664e-13, 1.409449336352412e-14, 1.0835761617887642e-15, 9.515188254642887e-17];
-/// Largest measured relative error of the ei fits (reported in the docs).
-pub(crate) const EI_FIT_ERROR: f64 = 1.844240e-17;

@@ -119,9 +119,7 @@ def emit(lines, fam):
         lines.append("];")
         lines.append(f"/// Chebyshev series {j} of the {name} tail.")
         lines.append(f"pub(crate) const {upper}_T{j}: &[f64] = &[" + ", ".join(fmt(c) for c in tcoefs[j]) + "];")
-    lines.append(f"/// Largest measured relative error of the {name} fits (reported in the docs).")
     worst = max([i[3] for i in ivs] + [tworst])
-    lines.append(f"pub(crate) const {upper}_FIT_ERROR: f64 = {float(worst):e};")
     return worst
 
 
