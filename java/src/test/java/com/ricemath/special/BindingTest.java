@@ -165,7 +165,8 @@ public final class BindingTest {
             int first = lambert ? 1 : 1, argc = lambert ? 1 : row[0].startsWith("voigt") ? 3 : 2;
             String error = lambert ? row[2] : row[4];
             String[] arguments = java.util.Arrays.copyOfRange(row, first, first + argc);
-            double scale = number(lambert ? row[5] : row[7]), k = number(lambert ? row[6] : row[8]);
+            double scale = error.equals("-") ? number(lambert ? row[5] : row[7]) : 1.0;
+            double k = error.equals("-") ? number(lambert ? row[6] : row[8]) : 1.0;
             try {
                 Object value = invoke2(row[0], single, arguments);
                 require(error.equals("-"), "expected error " + line);
