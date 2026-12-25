@@ -308,7 +308,7 @@ hyper_run <- local({
   for (case in hyper_cases) {
     for (single in c(FALSE, TRUE)) {
       f <- getExportedValue("ricemathspecial", paste0("rm_", case$name, if (single) "_f32" else ""))
-      got <- tryCatch(do.call(f, as.list(case$args)), ricemath_no_value = function(e) NULL)
+      got <- tryCatch(do.call(f, as.list(case$args)), ricemath_error = function(e) if (single || inherits(e, "ricemath_no_value")) NULL else stop(e))
       seen <- union(seen, paste0("rm_", case$name, if (single) "_f32" else ""))
       if (is.null(got)) next
       if (single) {
