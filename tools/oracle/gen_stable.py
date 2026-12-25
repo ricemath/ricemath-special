@@ -12,7 +12,6 @@ import importlib
 import math
 import pathlib
 import platform
-from typing import Any
 import struct
 
 mp = importlib.import_module("mpmath")
@@ -59,34 +58,34 @@ def grid(lo: float, hi: float, n: int, *, both: bool = True) -> list[float]:
     return mags + [-m for m in mags] if both else mags
 
 
-def _guard(bad: Any, value: Any) -> Any:
+def _guard(bad: object, value: object) -> object:
     """Return None for a row that must be an error, else the value."""
     return None if bad else value
 
 
-def _log1mexp(x: Any) -> Any:
+def _log1mexp(x: object) -> object:
     return -INF if x == 0 else mp.log(1 - mp.exp(x))
 
 
-def _logsubexp(a: Any, b: Any) -> Any:
+def _logsubexp(a: object, b: object) -> object:
     return -INF if a == b else mp.log(mp.exp(a) - mp.exp(b))
 
 
-def _logit(p: Any) -> Any:
+def _logit(p: object) -> object:
     return -INF if p == 0 else INF if p == 1 else mp.log(p / (1 - p))
 
 
-def _entr(x: Any) -> Any:
+def _entr(x: object) -> object:
     return -INF if x < 0 else 0 if x == 0 else -x * mp.log(x)
 
 
-def _rel_entr(x: Any, y: Any) -> Any:
+def _rel_entr(x: object, y: object) -> object:
     if x > 0 and y > 0:
         return x * mp.log(x / y)
     return 0 if x == 0 and y >= 0 else INF
 
 
-def _powm1(x: Any, y: Any) -> Any:
+def _powm1(x: object, y: object) -> object:
     return _guard(x < 0 and y != int(y), x**y - 1)
 
 
