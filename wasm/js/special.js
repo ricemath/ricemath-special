@@ -50,7 +50,8 @@ export class SpecialError extends Error {
  *   'lnNormalQuantile'|'binomial'|'lnBinomial'|'lnPochhammer'|'gammaRatio'|'gammaSign'|
  *   'lnBeta'|'lnGamma'|'pochhammer'|'trigamma'|
  *   'betaIncC'|'studentTCdf'|'fCdf'|'fSf'|'binomialCdf'|'expintEn'|'expintE1'|'polygamma'|'hurwitzZeta'|'zeta'|'zetac'|'dilog'|'dirichletEta'|
- *   'struveH0'|'struveH1'|'struveL0'|'struveL1'} Member
+ *   'struveH0'|'struveH1'|'struveL0'|'struveL1'|
+ *   'fresnelC'|'fresnelS'|'fresnelF'|'fresnelG'|'sinIntegral'|'sinIntegralSi'|'cosIntegral'|'cosIntegralCin'|'sinhIntegral'|'coshIntegral'|'trigIntegralF'|'trigIntegralG'|'expintEin'|'expintEi'|'expintEiScaled'|'logIntegral'|'logIntegralOffset'} Member
  * @typedef {Record<Member, (...args: number[]) => number> & {
  *   call: (name: string, args: number[]) => Float64Array
  * }} Functions
@@ -75,6 +76,23 @@ const methods = [
   ["struveH1", "struve_h1", 1],
   ["struveL0", "struve_l0", 1],
   ["struveL1", "struve_l1", 1],
+  ["fresnelC", "fresnel_c", 1],
+  ["fresnelS", "fresnel_s", 1],
+  ["fresnelF", "fresnel_f", 1],
+  ["fresnelG", "fresnel_g", 1],
+  ["sinIntegral", "sin_integral", 1],
+  ["sinIntegralSi", "sin_integral_si", 1],
+  ["cosIntegral", "cos_integral", 1],
+  ["cosIntegralCin", "cos_integral_cin", 1],
+  ["sinhIntegral", "sinh_integral", 1],
+  ["coshIntegral", "cosh_integral", 1],
+  ["trigIntegralF", "trig_integral_f", 1],
+  ["trigIntegralG", "trig_integral_g", 1],
+  ["expintEin", "expint_ein", 1],
+  ["expintEi", "expint_ei", 1],
+  ["expintEiScaled", "expint_ei_scaled", 1],
+  ["logIntegral", "log_integral", 1],
+  ["logIntegralOffset", "log_integral_offset", 1],
 
   ["erfi", "erfi", 1],
   ["lnErfc", "ln_erfc", 1],
@@ -265,6 +283,9 @@ export async function load(source) {
         return call(name, args)[0];
       };
     }
+    // The two pairs are two plain calls: Fresnel gives [S, C], sinCosIntegral gives [Si, Ci].
+    result.fresnel = (x) => [result.fresnelS(x), result.fresnelC(x)];
+    result.sinCosIntegral = (x) => [result.sinIntegral(x), result.cosIntegral(x)];
     return result;
   }
 
