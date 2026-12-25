@@ -44,6 +44,10 @@ fn check_whole<T: Float>(name: &'static str, v: T) -> Result<(), Error> {
 
 /// Chi-square cumulative probability `P(X <= x) = P(k/2, x/2)` for `x >= 0` and `k > 0`.
 ///
+/// # Usage
+///
+/// Use it for a chi-square p-value from the lower side (dimensionless, `x >= 0`, degrees of freedom `k > 0`).
+///
 /// # Errors
 /// `InvalidInput` for `x < 0` or not finite, and for `k <= 0` or not finite (`k` is checked first).
 ///
@@ -54,6 +58,10 @@ fn check_whole<T: Float>(name: &'static str, v: T) -> Result<(), Error> {
 /// let v = ricemath_special::distributions::chi2_cdf(2.0_f64, 2.0).unwrap();
 /// assert!((v - (1.0 - (-1.0_f64).exp())).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// [`chi2_sf`].
 pub fn chi2_cdf<T: Float>(x: T, k: T) -> Result<T, Error> {
     check_positive("k", k)?;
     check_non_negative("x", x)?;
@@ -61,6 +69,10 @@ pub fn chi2_cdf<T: Float>(x: T, k: T) -> Result<T, Error> {
 }
 
 /// Chi-square survival probability `P(X > x) = Q(k/2, x/2)`; keeps a tiny tail (a p-value).
+///
+/// # Usage
+///
+/// Use it for a chi-square p-value (upper tail); it keeps a tiny tail that `1 - cdf` would lose.
 ///
 /// # Errors
 /// As [`chi2_cdf`].
@@ -70,6 +82,10 @@ pub fn chi2_cdf<T: Float>(x: T, k: T) -> Result<T, Error> {
 /// let v = ricemath_special::distributions::chi2_sf(100.0_f64, 3.0).unwrap();
 /// assert!((v / 1.5541594313896049e-21 - 1.0).abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// [`chi2_cdf`].
 pub fn chi2_sf<T: Float>(x: T, k: T) -> Result<T, Error> {
     check_positive("k", k)?;
     check_non_negative("x", x)?;
@@ -77,6 +93,10 @@ pub fn chi2_sf<T: Float>(x: T, k: T) -> Result<T, Error> {
 }
 
 /// Chi-square quantile: the `x` with `P(X <= x) = p`, `2 * P^-1(k/2, p)`, `p` in `[0, 1]`.
+///
+/// # Usage
+///
+/// Use it for a chi-square critical value from a lower-tail probability `p`.
 ///
 /// # Errors
 /// `InvalidInput` for `k <= 0` (checked first) or `p` outside `[0, 1]`; `NoValue` at `p = 1`.
@@ -86,6 +106,10 @@ pub fn chi2_sf<T: Float>(x: T, k: T) -> Result<T, Error> {
 /// let v = ricemath_special::distributions::chi_square_quantile(0.95_f64, 9.0).unwrap();
 /// assert!((v - 16.918977604620447).abs() < 1e-11);
 /// ```
+///
+/// # See also
+///
+/// [`chi_square_quantile_upper`].
 pub fn chi_square_quantile<T: Float>(p: T, k: T) -> Result<T, Error> {
     check_positive("k", k)?;
     check_range("p", p, T::ZERO, T::ONE)?;
@@ -95,6 +119,10 @@ pub fn chi_square_quantile<T: Float>(p: T, k: T) -> Result<T, Error> {
 /// Chi-square upper quantile: the `x` with `P(X > x) = q`, `2 * Q^-1(k/2, q)`; a small `q`
 /// keeps its digits.
 ///
+/// # Usage
+///
+/// Use it for a chi-square critical value from an upper-tail probability `q`, such as a significance level.
+///
 /// # Errors
 /// As [`chi_square_quantile`], with `q` for `p`.
 ///
@@ -103,6 +131,10 @@ pub fn chi_square_quantile<T: Float>(p: T, k: T) -> Result<T, Error> {
 /// let v = ricemath_special::distributions::chi_square_quantile_upper(0.05_f64, 9.0).unwrap();
 /// assert!((v - 16.918977604620447).abs() < 1e-11);
 /// ```
+///
+/// # See also
+///
+/// [`chi_square_quantile`].
 pub fn chi_square_quantile_upper<T: Float>(q: T, k: T) -> Result<T, Error> {
     check_positive("k", k)?;
     check_range("q", q, T::ZERO, T::ONE)?;
@@ -116,6 +148,10 @@ fn gamma_args<T: Float>(shape: T, scale: T) -> Result<(), Error> {
 
 /// Gamma distribution cumulative probability `P(shape, x/scale)`, `x >= 0`, `shape, scale > 0`.
 ///
+/// # Usage
+///
+/// Use it for a gamma distribution lower-tail probability; `x` and `scale` share one unit.
+///
 /// # Errors
 /// `InvalidInput` for `shape`, `scale` (checked first) or `x`.
 ///
@@ -124,6 +160,10 @@ fn gamma_args<T: Float>(shape: T, scale: T) -> Result<(), Error> {
 /// let v = ricemath_special::distributions::gamma_dist_cdf(4.0_f64, 2.0, 3.0).unwrap();
 /// assert!((v - 0.3849400110633042).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// [`gamma_dist_sf`].
 pub fn gamma_dist_cdf<T: Float>(x: T, shape: T, scale: T) -> Result<T, Error> {
     gamma_args(shape, scale)?;
     check_non_negative("x", x)?;
@@ -131,6 +171,10 @@ pub fn gamma_dist_cdf<T: Float>(x: T, shape: T, scale: T) -> Result<T, Error> {
 }
 
 /// Gamma distribution survival probability `Q(shape, x/scale)`.
+///
+/// # Usage
+///
+/// Use it for a gamma distribution upper-tail probability; `x` and `scale` share one unit.
 ///
 /// # Errors
 /// As [`gamma_dist_cdf`].
@@ -140,6 +184,10 @@ pub fn gamma_dist_cdf<T: Float>(x: T, shape: T, scale: T) -> Result<T, Error> {
 /// let v = ricemath_special::distributions::gamma_dist_sf(4.0_f64, 2.0, 3.0).unwrap();
 /// assert!((v - 0.6150599889366958).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// [`gamma_dist_cdf`].
 pub fn gamma_dist_sf<T: Float>(x: T, shape: T, scale: T) -> Result<T, Error> {
     gamma_args(shape, scale)?;
     check_non_negative("x", x)?;
@@ -147,6 +195,10 @@ pub fn gamma_dist_sf<T: Float>(x: T, shape: T, scale: T) -> Result<T, Error> {
 }
 
 /// Gamma distribution quantile `scale * P^-1(shape, p)`, `p` in `[0, 1]`.
+///
+/// # Usage
+///
+/// Use it for the `x` of a gamma distribution for a lower-tail probability; the result has the unit of `scale`.
 ///
 /// # Errors
 /// `InvalidInput` for `shape`, `scale` or `p`; `NoValue` when the result overflows.
@@ -157,6 +209,10 @@ pub fn gamma_dist_sf<T: Float>(x: T, shape: T, scale: T) -> Result<T, Error> {
 ///     .unwrap();
 /// assert!((v - 4.0).abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// [`gamma_dist_cdf`].
 pub fn gamma_dist_quantile<T: Float>(p: T, shape: T, scale: T) -> Result<T, Error> {
     gamma_args(shape, scale)?;
     check_range("p", p, T::ZERO, T::ONE)?;
@@ -164,6 +220,10 @@ pub fn gamma_dist_quantile<T: Float>(p: T, shape: T, scale: T) -> Result<T, Erro
 }
 
 /// Poisson cumulative probability `P(X <= k) = Q(k + 1, mean)`, whole `k >= 0`, `mean >= 0`.
+///
+/// # Usage
+///
+/// Use it for `P(X <= k)` for a count `k` (a whole number) and a mean count `mean > 0`.
 ///
 /// # Errors
 /// `InvalidInput` for `k` (negative or not whole) or `mean` (negative or not finite).
@@ -173,6 +233,10 @@ pub fn gamma_dist_quantile<T: Float>(p: T, shape: T, scale: T) -> Result<T, Erro
 /// let v = ricemath_special::distributions::poisson_cdf(3.0_f64, 2.5).unwrap();
 /// assert!((v - 0.75757613313306596).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// [`poisson_sf`].
 pub fn poisson_cdf<T: Float>(k: T, mean: T) -> Result<T, Error> {
     check_whole("k", k)?;
     check_non_negative("mean", mean)?;
@@ -180,6 +244,10 @@ pub fn poisson_cdf<T: Float>(k: T, mean: T) -> Result<T, Error> {
 }
 
 /// Poisson survival probability `P(X > k) = P(k + 1, mean)`.
+///
+/// # Usage
+///
+/// Use it for `P(X > k)` for a count `k` (a whole number) and a mean count `mean > 0`.
 ///
 /// # Errors
 /// As [`poisson_cdf`].
@@ -189,6 +257,10 @@ pub fn poisson_cdf<T: Float>(k: T, mean: T) -> Result<T, Error> {
 /// let v = ricemath_special::distributions::poisson_sf(3.0_f64, 2.5).unwrap();
 /// assert!((v - 0.24242386686693404).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// [`poisson_cdf`].
 pub fn poisson_sf<T: Float>(k: T, mean: T) -> Result<T, Error> {
     check_whole("k", k)?;
     check_non_negative("mean", mean)?;
@@ -196,6 +268,10 @@ pub fn poisson_sf<T: Float>(k: T, mean: T) -> Result<T, Error> {
 }
 
 /// Student t survival probability `P(T > t)` for finite `t` and `df > 0`.
+///
+/// # Usage
+///
+/// Use it for a one-sided Student t p-value `P(T > t)` with `df > 0` degrees of freedom.
 ///
 /// # Errors
 /// `InvalidInput` for `df` (checked first) or `t`.
@@ -205,6 +281,10 @@ pub fn poisson_sf<T: Float>(k: T, mean: T) -> Result<T, Error> {
 /// let v = ricemath_special::distributions::student_t_sf(0.0_f64, 5.0).unwrap();
 /// assert_eq!(v, 0.5);
 /// ```
+///
+/// # See also
+///
+/// [`student_t_ppf`].
 pub fn student_t_sf<T: Float>(t: T, df: T) -> Result<T, Error> {
     check_positive("df", df)?;
     check_finite("t", t)?;
@@ -217,6 +297,10 @@ pub fn student_t_sf<T: Float>(t: T, df: T) -> Result<T, Error> {
 /// `I_{df/(df + t^2)}(df/2, 1/2) = 2 s` is inverted with [`beta_inc_inv`]; when `2 s` is above
 /// one half the complement `I_{t^2/(df + t^2)}(1/2, df/2) = 1 - 2 s` is inverted instead.
 ///
+/// # Usage
+///
+/// Use it for a Student t critical value from a probability `p`; `df > 0` need not be a whole number.
+///
 /// # Errors
 /// `InvalidInput` for `df` (checked first) or `p` outside `[0, 1]`; `NoValue` at `p = 0` or `1`.
 ///
@@ -225,6 +309,10 @@ pub fn student_t_sf<T: Float>(t: T, df: T) -> Result<T, Error> {
 /// let v = ricemath_special::distributions::student_t_ppf(0.975_f64, 326.0).unwrap();
 /// assert!((v - 1.9672675222597707).abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// [`student_t_sf`].
 pub fn student_t_ppf<T: Float>(p: T, df: T) -> Result<T, Error> {
     check_positive("df", df)?;
     check_range("p", p, T::ZERO, T::ONE)?;
@@ -257,6 +345,10 @@ pub fn student_t_ppf<T: Float>(p: T, df: T) -> Result<T, Error> {
 
 /// Two-sided Student t critical value `student_t_ppf((1 + confidence)/2, df)`; `confidence` in `(0, 1)`.
 ///
+/// # Usage
+///
+/// Use it for the half width factor of a two-sided confidence interval (`confidence` in `[0, 1]`).
+///
 /// # Errors
 /// `InvalidInput` for `df` (first) or `confidence` outside `[0, 1]`; `NoValue` at `confidence = 1`.
 ///
@@ -265,6 +357,10 @@ pub fn student_t_ppf<T: Float>(p: T, df: T) -> Result<T, Error> {
 /// let v = ricemath_special::distributions::student_t_two_sided_quantile(0.95_f64, 326.0).unwrap();
 /// assert!((v - 1.9672675222597707).abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// [`student_t_ppf`].
 pub fn student_t_two_sided_quantile<T: Float>(confidence: T, df: T) -> Result<T, Error> {
     check_positive("df", df)?;
     check_range("confidence", confidence, T::ZERO, T::ONE)?;
@@ -277,6 +373,10 @@ fn f_from_y<T: Float>(y: T, y_c: T, d1: T, d2: T) -> Result<T, Error> {
 
 /// F quantile: the `x` with `P(F <= x) = p`. With `y = I^-1(d1/2, d2/2, p)`, `x = d2 y / (d1 (1 - y))`.
 ///
+/// # Usage
+///
+/// Use it for an F critical value from a lower-tail probability `p`; `d1` and `d2` are degrees of freedom.
+///
 /// # Errors
 /// `InvalidInput` for `d1`, `d2` (checked first) or `p`; `NoValue` at `p = 1` (infinite).
 ///
@@ -285,6 +385,10 @@ fn f_from_y<T: Float>(y: T, y_c: T, d1: T, d2: T) -> Result<T, Error> {
 /// let v = ricemath_special::distributions::f_quantile(0.95_f64, 2.0, 12.0).unwrap();
 /// assert!((v - 3.8852938346523928).abs() < 1e-11);
 /// ```
+///
+/// # See also
+///
+/// [`f_quantile_upper`].
 pub fn f_quantile<T: Float>(p: T, d1: T, d2: T) -> Result<T, Error> {
     check_positive("d1", d1)?;
     check_positive("d2", d2)?;
@@ -304,6 +408,10 @@ pub fn f_quantile<T: Float>(p: T, d1: T, d2: T) -> Result<T, Error> {
 
 /// F upper quantile: the `x` with `P(F > x) = q`; the complement inverse keeps the digits of a small `q`.
 ///
+/// # Usage
+///
+/// Use it for an F critical value from an upper-tail probability `q`; a small `q` keeps its digits.
+///
 /// # Errors
 /// As [`f_quantile`], with `q` for `p`; `NoValue` at `q = 0`.
 ///
@@ -312,6 +420,10 @@ pub fn f_quantile<T: Float>(p: T, d1: T, d2: T) -> Result<T, Error> {
 /// let v = ricemath_special::distributions::f_quantile_upper(0.05_f64, 2.0, 12.0).unwrap();
 /// assert!((v - 3.8852938346523928).abs() < 1e-11);
 /// ```
+///
+/// # See also
+///
+/// [`f_quantile`].
 pub fn f_quantile_upper<T: Float>(q: T, d1: T, d2: T) -> Result<T, Error> {
     check_positive("d1", d1)?;
     check_positive("d2", d2)?;
@@ -332,6 +444,10 @@ pub fn f_quantile_upper<T: Float>(q: T, d1: T, d2: T) -> Result<T, Error> {
 /// Binomial survival probability `P(X > k) = I_p(k + 1, n - k)` for whole `k`, whole `n >= 0`,
 /// `p` in `[0, 1]`; one below the support and zero at or above `n`.
 ///
+/// # Usage
+///
+/// Use it for `P(X > k)` for `n` trials with success probability `p`; `k` is a whole number below `n`.
+///
 /// # Errors
 /// `InvalidInput` for `k`, `n` or `p`, checked in signature order.
 ///
@@ -340,6 +456,10 @@ pub fn f_quantile_upper<T: Float>(q: T, d1: T, d2: T) -> Result<T, Error> {
 /// let v = ricemath_special::distributions::binomial_sf(7.0_f64, 10.0, 0.5).unwrap();
 /// assert!((v - 0.0546875).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// [`binomial_sf`].
 pub fn binomial_sf<T: Float>(k: T, n: T, p: T) -> Result<T, Error> {
     check_finite("k", k)?;
     check_range("k", k, k.floor(), k.floor())?;
@@ -357,6 +477,10 @@ pub fn binomial_sf<T: Float>(k: T, n: T, p: T) -> Result<T, Error> {
 /// Negative binomial cumulative probability `P(X <= k) = I_p(r, k + 1)`: `k` failures before the
 /// `r`-th success, success probability `p`; whole `k >= 0`, `r > 0`, `p` in `[0, 1]`.
 ///
+/// # Usage
+///
+/// Use it for `P(X <= k)` for `k` failures before the `r`-th success with success probability `p`.
+///
 /// # Errors
 /// `InvalidInput` for `k`, `r` or `p`, checked in signature order.
 ///
@@ -365,6 +489,10 @@ pub fn binomial_sf<T: Float>(k: T, n: T, p: T) -> Result<T, Error> {
 /// let v = ricemath_special::distributions::neg_binomial_cdf(2.0_f64, 3.0, 0.5).unwrap();
 /// assert!((v - 0.5).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// [`binomial_sf`].
 pub fn neg_binomial_cdf<T: Float>(k: T, r: T, p: T) -> Result<T, Error> {
     check_whole("k", k)?;
     check_positive("r", r)?;
