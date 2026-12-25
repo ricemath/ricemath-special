@@ -106,7 +106,9 @@ internal static class Program
                 continue;
             }
 
-            MethodInfo method = Method(baseName, types.ToArray());
+            // Two uint inputs cannot tell the float form from the double form, so the float form ends in F32.
+            string callName = single && types.All(t => t == typeof(uint)) ? baseName + "_f32" : baseName;
+            MethodInfo method = Method(callName, types.ToArray());
             Type expected = baseName == "error_kind" ? typeof(SpecialErrorKind)
                 : baseName is "error_kind_name" or "version" ? typeof(string)
                 : single ? typeof(float) : typeof(double);

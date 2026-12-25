@@ -136,7 +136,7 @@ def special_file(decls: list) -> str:
             (
                 "    /// <returns>The value of the function.</returns>\n",
                 '    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>\n',
-                f"    public static {res} {name}({args})\n    {{\n",
+                f"    public static {res} {name + ('F32' if single and all(k == 'uint32_t' for k, _ in params) else '')}({args})\n    {{\n",
                 "        ErrorDetail detail = default;\n",
                 f"        int code = Native.{nat}({call}, out {res} result, ref detail);\n",
                 "        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);\n    }\n",
