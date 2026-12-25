@@ -49,6 +49,15 @@ def _inputs(arity: int) -> list[tuple[float, ...]]:
     return rows
 
 
+def _adapt(name: str, args: tuple[float, ...]) -> tuple[float, ...]:
+    """Make the first argument `n` of the integer-order functions an int, from 0 to 10."""
+    if name.removesuffix("_f32") not in _functions.INTEGER_FIRST:
+        return args
+    head = args[0]
+    order = int(head) % 11 if math.isfinite(head) else 3
+    return (order, *args[1:])
+
+
 def _outcome(function: Callable[..., float], args: tuple[float, ...]) -> tuple[object, ...]:
     """Bits of the result, or the class name, message and fields of the error."""
     try:
@@ -62,7 +71,7 @@ def _outcome(function: Callable[..., float], args: tuple[float, ...]) -> tuple[o
 
 def test_every_ctypes_function_exists() -> None:
     """Scenario: every ctypes function exists in the pyo3 module."""
-    _equal(len(_NAMES), 50)
+    _equal(len(_NAMES), 94)
     _equal([name for name in _NAMES if not callable(getattr(native, name, None))], [])
     exported = vars(pyrmathspecial)["__all__"]
     _equal(sorted(name for name in exported if name in _NAMES), sorted(_NAMES))
@@ -79,7 +88,8 @@ def test_scalar_results_match_in_bits(name: str) -> None:
     """Scenario: scalar results match in bits (f64 and f32 forms, errors included)."""
     ours, theirs = getattr(native, name), getattr(_functions, name)
     arity = len(inspect.signature(theirs).parameters)
-    for args in _inputs(arity):
+    for raw in _inputs(arity):
+        args = _adapt(name, raw)
         _equal((args, _outcome(ours, args)), (args, _outcome(theirs, args)))
 
 
@@ -88,7 +98,7 @@ def test_keyword_calls_match(name: str) -> None:
     """Scenario: signatures match (a keyword call gives the same result)."""
     ours, theirs = getattr(native, name), getattr(_functions, name)
     names = list(inspect.signature(theirs).parameters)
-    keywords = dict(zip(names, (0.75, 2.5, 0.25), strict=False))
+    keywords = dict(zip(names, _adapt(name, (3.0, 2.5, 0.25)), strict=False))
     _equal(_outcome(lambda: ours(**keywords), ()), _outcome(lambda: theirs(**keywords), ()))
 
 
@@ -99,15 +109,16 @@ def test_keyword_calls_match(name: str) -> None:
 def test_slice_inputs_and_edge_cases(value: object) -> None:
     """Scenarios: slice inputs through the buffer protocol, and slice edge cases.
 
-    The ctypes layer has no slice function: every parameter is a float. So a buffer (empty,
-    wrong item type or non-contiguous) is rejected by both layers with TypeError.
+    The ctypes layer has no slice function: every parameter is a float (or the int order
+    `n`). So a buffer (empty, wrong item type or
+    non-contiguous) is rejected by both layers with TypeError.
     """
     annotations = {
         p.annotation
         for name in _NAMES
         for p in inspect.signature(getattr(_functions, name)).parameters.values()
     }
-    _equal(annotations, {float})
+    _equal(annotations, {int, float})
     for name in ("gamma", "gamma_f32"):
         # A non-number reaches the uncertain dispatch, which names the type in a TypeError.
         with pytest.raises(TypeError):

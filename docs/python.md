@@ -111,6 +111,28 @@ Every argument must be finite. Domains and endpoint errors follow the
 | `struve_h1` | `rm_special_struve_h1` | `struve_h1_f32` | `rm_special_struve_h1_f32` |
 | `struve_l0` | `rm_special_struve_l0` | `struve_l0_f32` | `rm_special_struve_l0_f32` |
 | `struve_l1` | `rm_special_struve_l1` | `struve_l1_f32` | `rm_special_struve_l1_f32` |
+| `beta_inc_c` | `rm_special_beta_inc_c` | `beta_inc_c_f32` | `rm_special_beta_inc_c_f32` |
+| `binomial` | `rm_special_binomial` | `binomial_f32` | `rm_special_binomial_f32` |
+| `binomial_cdf` | `rm_special_binomial_cdf` | `binomial_cdf_f32` | `rm_special_binomial_cdf_f32` |
+| `dilog` | `rm_special_dilog` | `dilog_f32` | `rm_special_dilog_f32` |
+| `dirichlet_eta` | `rm_special_dirichlet_eta` | `dirichlet_eta_f32` | `rm_special_dirichlet_eta_f32` |
+| `expint_e1` | `rm_special_expint_e1` | `expint_e1_f32` | `rm_special_expint_e1_f32` |
+| `expint_en` | `rm_special_expint_en` | `expint_en_f32` | `rm_special_expint_en_f32` |
+| `f_cdf` | `rm_special_f_cdf` | `f_cdf_f32` | `rm_special_f_cdf_f32` |
+| `f_sf` | `rm_special_f_sf` | `f_sf_f32` | `rm_special_f_sf_f32` |
+| `hurwitz_zeta` | `rm_special_hurwitz_zeta` | `hurwitz_zeta_f32` | `rm_special_hurwitz_zeta_f32` |
+| `ln_binomial` | `rm_special_ln_binomial` | `ln_binomial_f32` | `rm_special_ln_binomial_f32` |
+| `ln_erfc` | `rm_special_ln_erfc` | `ln_erfc_f32` | `rm_special_ln_erfc_f32` |
+| `ln_normal_cdf` | `rm_special_ln_normal_cdf` | `ln_normal_cdf_f32` | `rm_special_ln_normal_cdf_f32` |
+| `ln_normal_quantile` | `rm_special_ln_normal_quantile` | `ln_normal_quantile_f32` | `rm_special_ln_normal_quantile_f32` |
+| `ln_pochhammer` | `rm_special_ln_pochhammer` | `ln_pochhammer_f32` | `rm_special_ln_pochhammer_f32` |
+| `normal_cdf` | `rm_special_normal_cdf` | `normal_cdf_f32` | `rm_special_normal_cdf_f32` |
+| `normal_quantile` | `rm_special_normal_quantile` | `normal_quantile_f32` | `rm_special_normal_quantile_f32` |
+| `normal_quantile_upper` | `rm_special_normal_quantile_upper` | `normal_quantile_upper_f32` | `rm_special_normal_quantile_upper_f32` |
+| `polygamma` | `rm_special_polygamma` | `polygamma_f32` | `rm_special_polygamma_f32` |
+| `student_t_cdf` | `rm_special_student_t_cdf` | `student_t_cdf_f32` | `rm_special_student_t_cdf_f32` |
+| `zeta` | `rm_special_zeta` | `zeta_f32` | `rm_special_zeta_f32` |
+| `zetac` | `rm_special_zetac` | `zetac_f32` | `rm_special_zetac_f32` |
 
 | Other public name | Meaning |
 |---|---|
