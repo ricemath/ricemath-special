@@ -165,6 +165,35 @@ def export(line: str, number: int) -> str:
     return ""
 
 
+def declaration(form: str, short: str, symbol: str, kind: str, args: list[str]) -> list[str]:
+    """Return the C lines for one symbol of one invocation form."""
+    detail = ", rm_special_error_detail *detail);"
+    if form in ("_fill", "_zeros"):
+        lead = kind + " x, " if form == "_fill" else ""
+        return ["int32_t " + symbol + "(" + lead + kind + " *out, uint64_t len" + detail]
+    if form == "_pair":
+        return [
+            "/* out_a and out_b receive the pair (" + PAIRS[short] + ") */",
+            "int32_t " + symbol + "(" + kind + " x, " + kind + " *out_a, " + kind
+            + " *out_b" + detail]
+    if form == "_nupair":
+        return [
+            "/* out points to two values: J and Y, or I and K */",
+            "int32_t " + symbol + "(" + kind + " nu, " + kind + " x, " + kind
+            + " *out" + detail]
+    if form == "_nk":
+        return ["int32_t " + symbol + "(uint32_t n, uint32_t k, " + kind + " *out" + detail]
+    if form == "_nzeros":
+        return ["int32_t " + symbol + "(uint32_t n, " + kind + " *out, uint64_t len" + detail]
+    if form == "_quad":
+        return [
+            "/* out points to four values: Ai, Ai', Bi, Bi' */",
+            "int32_t " + symbol + "(" + kind + " x, " + kind + " *out" + detail]
+    inputs = ", ".join(
+        (ORDER_TYPES.get(form, kind) if arg == "n" else kind) + " " + arg for arg in args)
+    return [f"int32_t {symbol}({inputs}, {kind} *out{detail}"]
+
+
 def functions(line: str, number: int) -> list[str]:
     """Map a supported f1, f2 or f3 invocation in source order."""
     pattern = (
@@ -202,41 +231,7 @@ def functions(line: str, number: int) -> list[str]:
     if short == "log1pexp":
         result = ["/* stable helpers */"]
     for symbol, kind in ((name, "double"), (single, "float")):
-        if match[1] in ("_fill", "_zeros"):
-            lead = kind + " x, " if match[1] == "_fill" else ""
-            result.append("int32_t " + symbol + "(" + lead + kind + " *out, uint64_t len, "
-                          "rm_special_error_detail *detail);")
-            continue
-        if match[1] == "_pair":
-            result.extend((
-                "/* out_a and out_b receive the pair (" + PAIRS[short] + ") */",
-                "int32_t " + symbol + "(" + kind + " x, " + kind + " *out_a, " + kind
-                + " *out_b, rm_special_error_detail *detail);"))
-            continue
-        if match[1] == "_nupair":
-            result.extend((
-                "/* out points to two values: J and Y, or I and K */",
-                "int32_t " + symbol + "(" + kind + " nu, " + kind + " x, " + kind
-                + " *out, rm_special_error_detail *detail);"))
-            continue
-        if match[1] == "_nk":
-            result.append("int32_t " + symbol + "(uint32_t n, uint32_t k, " + kind
-                          + " *out, rm_special_error_detail *detail);")
-            continue
-        if match[1] == "_nzeros":
-            result.append("int32_t " + symbol + "(uint32_t n, " + kind
-                          + " *out, uint64_t len, rm_special_error_detail *detail);")
-            continue
-        if match[1] == "_quad":
-            result.extend((
-                "/* out points to four values: Ai, Ai', Bi, Bi' */",
-                "int32_t " + symbol + "(" + kind + " x, " + kind
-                + " *out, rm_special_error_detail *detail);"))
-            continue
-        inputs = ", ".join(
-            (ORDER_TYPES.get(match[1], kind) if arg == "n" else kind) + " " + arg
-            for arg in args)
-        result.append(f"int32_t {symbol}({inputs}, {kind} *out, rm_special_error_detail *detail);")
+        result.extend(declaration(match[1], short, symbol, kind, args))
     return result
 
 
