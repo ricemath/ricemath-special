@@ -3,7 +3,7 @@
     {
       "id": "ERF",
       "name": "ERF",
-      "description": "Computes the error function.",
+      "description": "Reads the numbers of a range; a cell that is not a number is an error. */ function cells(range: number[][]): number[] { const values = range.flat(); if (values.some((v: unknown): boolean => typeof v !== \"number\")) throw errorCell(\"#VALUE!\", \"xs: every cell must be a number\"); return values; }  /** Computes the error function.",
       "parameters": [
         {
           "name": "x",
@@ -979,6 +979,7 @@
       }
     },
     {
+<<<<<<< HEAD
       "id": "BESSEL_J_NU",
       "name": "BESSEL_J_NU",
       "description": "Computes the Bessel function of the first kind J of real order nu.",
@@ -992,6 +993,15 @@
         {
           "name": "x",
           "description": "Dimensionless coordinate from 0 to 100000.",
+=======
+      "id": "LOG1PEXP",
+      "name": "LOG1PEXP",
+      "description": "Computes ln(1 + e^x) without overflow.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless real number.",
+>>>>>>> 9d5c5b359cb4583d423938aed6fc937db4762edc
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -1002,6 +1012,7 @@
       }
     },
     {
+<<<<<<< HEAD
       "id": "BESSEL_Y_NU",
       "name": "BESSEL_Y_NU",
       "description": "Computes the Bessel function of the second kind Y of real order nu.",
@@ -1015,6 +1026,15 @@
         {
           "name": "x",
           "description": "Dimensionless coordinate from 0 to 100000.",
+=======
+      "id": "LOG1MEXP",
+      "name": "LOG1MEXP",
+      "description": "Computes ln(1 - e^x) for x at most 0.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless real number at most 0; 0 gives minus infinity.",
+>>>>>>> 9d5c5b359cb4583d423938aed6fc937db4762edc
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -1025,6 +1045,7 @@
       }
     },
     {
+<<<<<<< HEAD
       "id": "BESSEL_I_NU",
       "name": "BESSEL_I_NU",
       "description": "Computes the modified Bessel function of the first kind I of real order nu.",
@@ -1032,12 +1053,25 @@
         {
           "name": "nu",
           "description": "Real order, |nu| at most 200.",
+=======
+      "id": "LOGADDEXP",
+      "name": "LOGADDEXP",
+      "description": "Computes ln(e^a + e^b) without overflow.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Dimensionless real number.",
+>>>>>>> 9d5c5b359cb4583d423938aed6fc937db4762edc
           "type": "number",
           "dimensionality": "scalar"
         },
         {
+<<<<<<< HEAD
           "name": "x",
           "description": "Dimensionless coordinate from 0 to 100000.",
+=======
+          "name": "b",
+          "description": "Dimensionless real number.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -1048,6 +1082,105 @@
       }
     },
     {
+      "id": "LOGSUBEXP",
+      "name": "LOGSUBEXP",
+      "description": "Computes ln(e^a - e^b) for a at least b.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Dimensionless real number, at least b.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Dimensionless real number, at most a.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LOGSUMEXP",
+      "name": "LOGSUMEXP",
+      "description": "Computes ln of the sum of e^x over one range, without overflow.",
+      "parameters": [
+        {
+          "name": "xs",
+          "description": "One range of dimensionless real numbers; an empty range gives minus infinity.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LOGSUMEXP_WEIGHTED",
+      "name": "LOGSUMEXP_WEIGHTED",
+      "description": "Computes ln|s| and the sign of s for s = sum of w e^x, over two ranges of the same size; the result is one row with ln|s| and the sign.",
+      "parameters": [
+        {
+          "name": "xs",
+          "description": "One range of dimensionless real numbers.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "weights",
+          "description": "One range of real weights, the same size as xs.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LOGIT",
+      "name": "LOGIT",
+      "description": "Computes the log-odds ln(p / (1 - p)).",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Dimensionless probability from 0 to 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "EXPIT",
+      "name": "EXPIT",
+      "description": "Computes the logistic function 1 / (1 + e^-x).",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless real number.",
+>>>>>>> 9d5c5b359cb4583d423938aed6fc937db4762edc
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+<<<<<<< HEAD
       "id": "BESSEL_K_NU",
       "name": "BESSEL_K_NU",
       "description": "Computes the modified Bessel function of the second kind K of real order nu.",
@@ -1061,6 +1194,15 @@
         {
           "name": "x",
           "description": "Dimensionless coordinate from 0 to 100000.",
+=======
+      "id": "LOG_EXPIT",
+      "name": "LOG_EXPIT",
+      "description": "Computes ln of the logistic function without overflow.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless real number.",
+>>>>>>> 9d5c5b359cb4583d423938aed6fc937db4762edc
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -1071,6 +1213,7 @@
       }
     },
     {
+<<<<<<< HEAD
       "id": "BESSEL_I_NU_SCALED",
       "name": "BESSEL_I_NU_SCALED",
       "description": "Computes exp(-x) times the modified Bessel function I of real order nu.",
@@ -1084,6 +1227,21 @@
         {
           "name": "x",
           "description": "Dimensionless coordinate from 0 to 100000.",
+=======
+      "id": "XLOGY",
+      "name": "XLOGY",
+      "description": "Computes x ln y, and 0 when x is 0.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless real number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "y",
+          "description": "Dimensionless real number.",
+>>>>>>> 9d5c5b359cb4583d423938aed6fc937db4762edc
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -1094,6 +1252,7 @@
       }
     },
     {
+<<<<<<< HEAD
       "id": "BESSEL_K_NU_SCALED",
       "name": "BESSEL_K_NU_SCALED",
       "description": "Computes exp(x) times the modified Bessel function K of real order nu.",
@@ -1124,12 +1283,26 @@
         {
           "name": "n",
           "description": "Whole order from 0 to 100.",
+=======
+      "id": "XLOG1PY",
+      "name": "XLOG1PY",
+      "description": "Computes x ln(1 + y), and 0 when x is 0.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless real number.",
+>>>>>>> 9d5c5b359cb4583d423938aed6fc937db4762edc
           "type": "number",
           "dimensionality": "scalar"
         },
         {
+<<<<<<< HEAD
           "name": "k",
           "description": "Zero index from 1 to 1000.",
+=======
+          "name": "y",
+          "description": "Dimensionless real number.",
+>>>>>>> 9d5c5b359cb4583d423938aed6fc937db4762edc
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -1140,6 +1313,7 @@
       }
     },
     {
+<<<<<<< HEAD
       "id": "BESSEL_Y_ZERO",
       "name": "BESSEL_Y_ZERO",
       "description": "Computes the k-th positive zero of the Bessel function Y of whole order n.",
@@ -1147,12 +1321,14 @@
         {
           "name": "n",
           "description": "Whole order from 0 to 100.",
-          "type": "number",
-          "dimensionality": "scalar"
-        },
+=======
+      "id": "ENTR",
+      "name": "ENTR",
+      "description": "Computes the entropy term -x ln x; 0 at 0 and minus infinity below 0.",
+      "parameters": [
         {
-          "name": "k",
-          "description": "Zero index from 1 to 1000.",
+          "name": "x",
+          "description": "Dimensionless real number.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -1163,6 +1339,36 @@
       }
     },
     {
+      "id": "REL_ENTR",
+      "name": "REL_ENTR",
+      "description": "Computes the relative entropy term x ln(x / y).",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless real number.",
+>>>>>>> 9d5c5b359cb4583d423938aed6fc937db4762edc
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+<<<<<<< HEAD
+          "name": "k",
+          "description": "Zero index from 1 to 1000.",
+=======
+          "name": "y",
+          "description": "Dimensionless real number.",
+>>>>>>> 9d5c5b359cb4583d423938aed6fc937db4762edc
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+<<<<<<< HEAD
       "id": "BESSEL_J_PRIME_ZERO",
       "name": "BESSEL_J_PRIME_ZERO",
       "description": "Computes the k-th positive zero of the derivative of the Bessel function J of whole order n.",
@@ -1170,12 +1376,157 @@
         {
           "name": "n",
           "description": "Whole order from 0 to 100.",
+=======
+      "id": "SINC",
+      "name": "SINC",
+      "description": "Computes sin(x) / x, with 1 at 0.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Angle in radian.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SINC_PI",
+      "name": "SINC_PI",
+      "description": "Computes sin(pi x) / (pi x), with 1 at 0.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Angle in half turns.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "COSM1",
+      "name": "COSM1",
+      "description": "Computes cos(x) - 1 without cancellation.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Angle in radian.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "EXPREL",
+      "name": "EXPREL",
+      "description": "Computes (e^x - 1) / x, with 1 at 0.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless real number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "POWM1",
+      "name": "POWM1",
+      "description": "Computes x^y - 1 without cancellation.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless base; below 0 needs a whole y.",
+>>>>>>> 9d5c5b359cb4583d423938aed6fc937db4762edc
           "type": "number",
           "dimensionality": "scalar"
         },
         {
+<<<<<<< HEAD
           "name": "k",
           "description": "Zero index from 1 to 1000.",
+=======
+          "name": "y",
+          "description": "Dimensionless exponent.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SQRT1PM1",
+      "name": "SQRT1PM1",
+      "description": "Computes sqrt(1 + x) - 1 without cancellation.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless real number, at least -1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LOG1PMX",
+      "name": "LOG1PMX",
+      "description": "Computes ln(1 + x) - x without cancellation.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless real number above -1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HYPOT3",
+      "name": "HYPOT3",
+      "description": "Computes sqrt(x² + y² + z²) without overflow or underflow.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless real number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "y",
+          "description": "Dimensionless real number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z",
+          "description": "Dimensionless real number.",
+>>>>>>> 9d5c5b359cb4583d423938aed6fc937db4762edc
           "type": "number",
           "dimensionality": "scalar"
         }

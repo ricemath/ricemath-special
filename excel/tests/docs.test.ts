@@ -113,5 +113,5 @@ await test("Given each function example on the page, when replayed through the a
     assert.equal(result.toPrecision(12).replace(/\.?0+$/u, ""), shown, `Example of ${name}`);
     count += 1;
   }
-  assert.equal(count, 57);
+  assert.equal(count, 78);
 });

@@ -1,6 +1,6 @@
 # Excel Office.js add-in (`SPECIAL`)
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-special/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-special/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-special/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-special/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-special/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-special/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-special/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-special/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-special/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-special/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-special/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-special/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-special/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-special/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-special/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-special/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-special/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-special/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-special/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-special/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-special/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-special/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-special/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-special/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-special/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-special/blob/main/cobol/README.md)
 
 ## In plain words
 
@@ -180,6 +180,7 @@ Use `=SPECIAL.<NAME>(arguments)` in a cell. All inputs and results are dimension
 | `SPECIAL.STRUVE_H1` | `x`: finite coordinate. | [`STRUVE_H1`](#struve_h1) |
 | `SPECIAL.STRUVE_L0` | `x`: finite coordinate. | [`STRUVE_L0`](#struve_l0) |
 | `SPECIAL.STRUVE_L1` | `x`: finite coordinate. | [`STRUVE_L1`](#struve_l1) |
+<<<<<<< HEAD
 | `SPECIAL.BESSEL_J_NU` | `nu`: real number with |nu| <= 200. `x`: real number from 0 to 100000. | [`BESSEL_J_NU`](#bessel_j_nu) |
 | `SPECIAL.BESSEL_Y_NU` | `nu`: real number with |nu| <= 200. `x`: real number from 0 to 100000. | [`BESSEL_Y_NU`](#bessel_y_nu) |
 | `SPECIAL.BESSEL_I_NU` | `nu`: real number with |nu| <= 200. `x`: real number from 0 to 100000. | [`BESSEL_I_NU`](#bessel_i_nu) |
@@ -189,6 +190,29 @@ Use `=SPECIAL.<NAME>(arguments)` in a cell. All inputs and results are dimension
 | `SPECIAL.BESSEL_J_ZERO` | `n`: whole number from 0 to 100. `k`: whole number from 1 to 1000. | [`BESSEL_J_ZERO`](#bessel_j_zero) |
 | `SPECIAL.BESSEL_Y_ZERO` | `n`: whole number from 0 to 100. `k`: whole number from 1 to 1000. | [`BESSEL_Y_ZERO`](#bessel_y_zero) |
 | `SPECIAL.BESSEL_J_PRIME_ZERO` | `n`: whole number from 0 to 100. `k`: whole number from 1 to 1000. | [`BESSEL_J_PRIME_ZERO`](#bessel_j_prime_zero) |
+=======
+| `SPECIAL.LOG1PEXP` | `x`: dimensionless real number. | [`LOG1PEXP`](#log1pexp) |
+| `SPECIAL.LOG1MEXP` | `x`: dimensionless real number at most 0; 0 gives minus infinity. | [`LOG1MEXP`](#log1mexp) |
+| `SPECIAL.LOGADDEXP` | `a`: dimensionless real number. `b`: dimensionless real number. | [`LOGADDEXP`](#logaddexp) |
+| `SPECIAL.LOGSUBEXP` | `a`: dimensionless real number, at least b. `b`: dimensionless real number, at most a. | [`LOGSUBEXP`](#logsubexp) |
+| `SPECIAL.LOGSUMEXP` | `xs`: one range of real numbers. | [`LOGSUMEXP`](#logsumexp) |
+| `SPECIAL.LOGSUMEXP_WEIGHTED` | `xs`, `weights`: two ranges of the same size. | [`LOGSUMEXP_WEIGHTED`](#logsumexp_weighted) |
+| `SPECIAL.LOGIT` | `p`: dimensionless probability from 0 to 1. | [`LOGIT`](#logit) |
+| `SPECIAL.EXPIT` | `x`: dimensionless real number. | [`EXPIT`](#expit) |
+| `SPECIAL.LOG_EXPIT` | `x`: dimensionless real number. | [`LOG_EXPIT`](#log_expit) |
+| `SPECIAL.XLOGY` | `x`: dimensionless real number. `y`: dimensionless real number. | [`XLOGY`](#xlogy) |
+| `SPECIAL.XLOG1PY` | `x`: dimensionless real number. `y`: dimensionless real number. | [`XLOG1PY`](#xlog1py) |
+| `SPECIAL.ENTR` | `x`: dimensionless real number. | [`ENTR`](#entr) |
+| `SPECIAL.REL_ENTR` | `x`: dimensionless real number. `y`: dimensionless real number. | [`REL_ENTR`](#rel_entr) |
+| `SPECIAL.SINC` | `x`: angle in radian. | [`SINC`](#sinc) |
+| `SPECIAL.SINC_PI` | `x`: angle in half turns. | [`SINC_PI`](#sinc_pi) |
+| `SPECIAL.COSM1` | `x`: angle in radian. | [`COSM1`](#cosm1) |
+| `SPECIAL.EXPREL` | `x`: dimensionless real number. | [`EXPREL`](#exprel) |
+| `SPECIAL.POWM1` | `x`: dimensionless base; below 0 needs a whole y. `y`: dimensionless exponent. | [`POWM1`](#powm1) |
+| `SPECIAL.SQRT1PM1` | `x`: dimensionless real number, at least -1. | [`SQRT1PM1`](#sqrt1pm1) |
+| `SPECIAL.LOG1PMX` | `x`: dimensionless real number above -1. | [`LOG1PMX`](#log1pmx) |
+| `SPECIAL.HYPOT3` | `x`: dimensionless real number. `y`: dimensionless real number. `z`: dimensionless real number. | [`HYPOT3`](#hypot3) |
+>>>>>>> 9d5c5b359cb4583d423938aed6fc937db4762edc
 
 ### `ERF`
 
@@ -1273,24 +1297,40 @@ Use `=SPECIAL.<NAME>(arguments)` in a cell. All inputs and results are dimension
 
 - **Method:** It uses power series and, for large `x` in H, asymptotic expansions, calculated by the same Rust core for every language.
 
+<<<<<<< HEAD
 ### `BESSEL_J_NU`
 
 - **In plain words:** Gives the Bessel function J of the first kind at real order `nu` and `x`.
 
 - **Call:** `=SPECIAL.BESSEL_J_NU(nu, x)`
+=======
+### `LOG1PEXP`
+
+- **In plain words:** Computes ln(1 + e^x) without overflow.
+
+- **Call:** `=SPECIAL.LOG1PEXP(x)`
+>>>>>>> 9d5c5b359cb4583d423938aed6fc937db4762edc
 - **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
+<<<<<<< HEAD
 | `nu` | number (cell or typed value) | none | real order, |nu| at most 200 | real number with |nu| <= 200. |
 | `x` | number (cell or typed value) | none | dimensionless coordinate from 0 to 100000 | real number from 0 to 100000. |
 
 - **Result:** one number in the cell, no unit. The value of the function, no unit.
 - **Errors:** An input is outside its limits (invalid input), or the case is not supported (no value). Excel shows `#NUM!`. Hover over the cell to read the cause.
+=======
+| `x` | number (cell or typed value) | none | Dimensionless real number | real number. |
+
+- **Result:** one number in the cell, no unit.
+- **Errors:** No input gives an error; NaN in gives NaN out. Excel shows `#NUM!` for an invalid input. Hover over the cell to read the cause.
+>>>>>>> 9d5c5b359cb4583d423938aed6fc937db4762edc
 - **Example:**
 
 <!-- function example -->
 ```text
+<<<<<<< HEAD
 =SPECIAL.BESSEL_J_NU(0.5,2) | 0.513016136562
 ```
 
@@ -1301,19 +1341,39 @@ Use `=SPECIAL.<NAME>(arguments)` in a cell. All inputs and results are dimension
 - **In plain words:** Gives the Bessel function Y of the second kind at real order `nu` and `x`.
 
 - **Call:** `=SPECIAL.BESSEL_Y_NU(nu, x)`
+=======
+=SPECIAL.LOG1PEXP(1) | 1.31326168752
+```
+
+- **Method:** It uses a form without the loss of digits that the plain formula has, calculated by the same Rust core for every language.
+
+### `LOG1MEXP`
+
+- **In plain words:** Computes ln(1 - e^x) for x at most 0.
+
+- **Call:** `=SPECIAL.LOG1MEXP(x)`
+>>>>>>> 9d5c5b359cb4583d423938aed6fc937db4762edc
 - **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
+<<<<<<< HEAD
 | `nu` | number (cell or typed value) | none | real order, |nu| at most 200 | real number with |nu| <= 200. |
 | `x` | number (cell or typed value) | none | dimensionless coordinate from 0 to 100000 | real number from 0 to 100000. |
 
 - **Result:** one number in the cell, no unit. The value of the function, no unit.
 - **Errors:** An input is outside its limits (invalid input), or the case is not supported (no value). Excel shows `#NUM!`. Hover over the cell to read the cause.
+=======
+| `x` | number (cell or typed value) | none | Dimensionless real number at most 0; 0 gives minus infinity | real number. |
+
+- **Result:** one number in the cell, no unit.
+- **Errors:** x is NaN or above 0 (invalid input). Excel shows `#NUM!` for an invalid input. Hover over the cell to read the cause.
+>>>>>>> 9d5c5b359cb4583d423938aed6fc937db4762edc
 - **Example:**
 
 <!-- function example -->
 ```text
+<<<<<<< HEAD
 =SPECIAL.BESSEL_Y_NU(0.5,2) | 0.234785710406
 ```
 
@@ -1324,19 +1384,40 @@ Use `=SPECIAL.<NAME>(arguments)` in a cell. All inputs and results are dimension
 - **In plain words:** Gives the modified Bessel function I at real order `nu` and `x`.
 
 - **Call:** `=SPECIAL.BESSEL_I_NU(nu, x)`
+=======
+=SPECIAL.LOG1MEXP(-1) | -0.458675145387
+```
+
+- **Method:** It uses a form without the loss of digits that the plain formula has, calculated by the same Rust core for every language.
+
+### `LOGADDEXP`
+
+- **In plain words:** Computes ln(e^a + e^b) without overflow.
+
+- **Call:** `=SPECIAL.LOGADDEXP(a, b)`
+>>>>>>> 9d5c5b359cb4583d423938aed6fc937db4762edc
 - **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
+<<<<<<< HEAD
 | `nu` | number (cell or typed value) | none | real order, |nu| at most 200 | real number with |nu| <= 200. |
 | `x` | number (cell or typed value) | none | dimensionless coordinate from 0 to 100000 | real number from 0 to 100000. |
 
 - **Result:** one number in the cell, no unit. The value of the function, no unit.
 - **Errors:** An input is outside its limits (invalid input), or the case is not supported (no value). Excel shows `#NUM!`. Hover over the cell to read the cause.
+=======
+| `a` | number (cell or typed value) | none | Dimensionless real number | real number. |
+| `b` | number (cell or typed value) | none | Dimensionless real number | real number. |
+
+- **Result:** one number in the cell, no unit.
+- **Errors:** No input gives an error; NaN in gives NaN out. Excel shows `#NUM!` for an invalid input. Hover over the cell to read the cause.
+>>>>>>> 9d5c5b359cb4583d423938aed6fc937db4762edc
 - **Example:**
 
 <!-- function example -->
 ```text
+<<<<<<< HEAD
 =SPECIAL.BESSEL_I_NU(0.5,2) | 2.04623686309
 ```
 
@@ -1347,19 +1428,40 @@ Use `=SPECIAL.<NAME>(arguments)` in a cell. All inputs and results are dimension
 - **In plain words:** Gives the modified Bessel function K at real order `nu` and `x`.
 
 - **Call:** `=SPECIAL.BESSEL_K_NU(nu, x)`
+=======
+=SPECIAL.LOGADDEXP(1000,1000) | 1000.69314718
+```
+
+- **Method:** It uses a form without the loss of digits that the plain formula has, calculated by the same Rust core for every language.
+
+### `LOGSUBEXP`
+
+- **In plain words:** Computes ln(e^a - e^b) for a at least b.
+
+- **Call:** `=SPECIAL.LOGSUBEXP(a, b)`
+>>>>>>> 9d5c5b359cb4583d423938aed6fc937db4762edc
 - **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
+<<<<<<< HEAD
 | `nu` | number (cell or typed value) | none | real order, |nu| at most 200 | real number with |nu| <= 200. |
 | `x` | number (cell or typed value) | none | dimensionless coordinate from 0 to 100000 | real number from 0 to 100000. |
 
 - **Result:** one number in the cell, no unit. The value of the function, no unit.
 - **Errors:** An input is outside its limits (invalid input), or the case is not supported (no value). Excel shows `#NUM!`. Hover over the cell to read the cause.
+=======
+| `a` | number (cell or typed value) | none | Dimensionless real number, at least b | real number. |
+| `b` | number (cell or typed value) | none | Dimensionless real number, at most a | real number. |
+
+- **Result:** one number in the cell, no unit.
+- **Errors:** a or b is NaN, a is below b, or both are plus infinity (invalid input). Excel shows `#NUM!` for an invalid input. Hover over the cell to read the cause.
+>>>>>>> 9d5c5b359cb4583d423938aed6fc937db4762edc
 - **Example:**
 
 <!-- function example -->
 ```text
+<<<<<<< HEAD
 =SPECIAL.BESSEL_K_NU(0.5,2) | 0.119937771968
 ```
 
@@ -1370,19 +1472,84 @@ Use `=SPECIAL.<NAME>(arguments)` in a cell. All inputs and results are dimension
 - **In plain words:** Gives `exp(-x)` times I at real order `nu` and `x`. It stays finite where I is too large.
 
 - **Call:** `=SPECIAL.BESSEL_I_NU_SCALED(nu, x)`
+=======
+=SPECIAL.LOGSUBEXP(2,1) | 1.54132485461
+```
+
+- **Method:** It uses a form without the loss of digits that the plain formula has, calculated by the same Rust core for every language.
+
+### `LOGSUMEXP`
+
+- **In plain words:** Computes ln of the sum of e^x over one range, without overflow.
+
+- **Call:** `=SPECIAL.LOGSUMEXP(xs)`
+- **Inputs:** a range for each argument. The cells must hold numbers.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `xs` | one range of numbers | none | the values x | each cell a real number. |
+
+- **Result:** one number in the cell, no unit.
+- **Errors:** A cell is not a number (`#VALUE!`). Excel shows `#NUM!` for an invalid input. Hover over the cell to read the cause.
+- **Example:**
+
+<!-- range example -->
+```text
+=SPECIAL.LOGSUMEXP(A1:A3) with A1:A3 = 1000, 1000, 1000 | 1001.09861229
+```
+
+- **Method:** It uses a form without the loss of digits that the plain formula has, calculated by the same Rust core for every language.
+
+### `LOGSUMEXP_WEIGHTED`
+
+- **In plain words:** Computes ln|s| and the sign of s for s = sum of w e^x, over two ranges of the same size; the result is one row with ln|s| and the sign.
+
+- **Call:** `=SPECIAL.LOGSUMEXP_WEIGHTED(xs, weights)`
+- **Inputs:** a range for each argument. The cells must hold numbers.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `xs` | one range of numbers | none | the values x | each cell a real number. |
+| `weights` | one range of numbers | none | the weights w, the same size as `xs` | each cell a real number. |
+
+- **Result:** one row of two cells: ln|s| and the sign of s (1, -1, or 0 when s is 0). Excel fills two cells next to each other.
+- **Errors:** The ranges differ in size, or a value is NaN (invalid input), or a cell is not a number (`#VALUE!`). Excel shows `#NUM!` for an invalid input. Hover over the cell to read the cause.
+- **Example:**
+
+<!-- range example -->
+```text
+=SPECIAL.LOGSUMEXP_WEIGHTED(A1:A2, B1:B2) with A1:A2 = 0, 0 and B1:B2 = 1, -3 | 0.69314718056, -1
+```
+
+- **Method:** It uses a form without the loss of digits that the plain formula has, calculated by the same Rust core for every language.
+
+### `LOGIT`
+
+- **In plain words:** Computes the log-odds ln(p / (1 - p)).
+
+- **Call:** `=SPECIAL.LOGIT(p)`
+>>>>>>> 9d5c5b359cb4583d423938aed6fc937db4762edc
 - **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
+<<<<<<< HEAD
 | `nu` | number (cell or typed value) | none | real order, |nu| at most 200 | real number with |nu| <= 200. |
 | `x` | number (cell or typed value) | none | dimensionless coordinate from 0 to 100000 | real number from 0 to 100000. |
 
 - **Result:** one number in the cell, no unit. The value of the function, no unit.
 - **Errors:** An input is outside its limits (invalid input), or the case is not supported (no value). Excel shows `#NUM!`. Hover over the cell to read the cause.
+=======
+| `p` | number (cell or typed value) | none | Dimensionless probability from 0 to 1 | real number. |
+
+- **Result:** one number in the cell, no unit.
+- **Errors:** p is NaN or outside 0 to 1 (invalid input). p = 0 gives minus infinity and p = 1 gives plus infinity. Excel shows `#NUM!` for an invalid input. Hover over the cell to read the cause.
+>>>>>>> 9d5c5b359cb4583d423938aed6fc937db4762edc
 - **Example:**
 
 <!-- function example -->
 ```text
+<<<<<<< HEAD
 =SPECIAL.BESSEL_I_NU_SCALED(0.5,2) | 0.276928045435
 ```
 
@@ -1393,19 +1560,39 @@ Use `=SPECIAL.<NAME>(arguments)` in a cell. All inputs and results are dimension
 - **In plain words:** Gives `exp(x)` times K at real order `nu` and `x`. It stays finite where K is too small.
 
 - **Call:** `=SPECIAL.BESSEL_K_NU_SCALED(nu, x)`
+=======
+=SPECIAL.LOGIT(0.25) | -1.09861228867
+```
+
+- **Method:** It uses a form without the loss of digits that the plain formula has, calculated by the same Rust core for every language.
+
+### `EXPIT`
+
+- **In plain words:** Computes the logistic function 1 / (1 + e^-x).
+
+- **Call:** `=SPECIAL.EXPIT(x)`
+>>>>>>> 9d5c5b359cb4583d423938aed6fc937db4762edc
 - **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
+<<<<<<< HEAD
 | `nu` | number (cell or typed value) | none | real order, |nu| at most 200 | real number with |nu| <= 200. |
 | `x` | number (cell or typed value) | none | dimensionless coordinate from 0 to 100000 | real number from 0 to 100000. |
 
 - **Result:** one number in the cell, no unit. The value of the function, no unit.
 - **Errors:** An input is outside its limits (invalid input), or the case is not supported (no value). Excel shows `#NUM!`. Hover over the cell to read the cause.
+=======
+| `x` | number (cell or typed value) | none | Dimensionless real number | real number. |
+
+- **Result:** one number in the cell, no unit.
+- **Errors:** No input gives an error; NaN in gives NaN out. Excel shows `#NUM!` for an invalid input. Hover over the cell to read the cause.
+>>>>>>> 9d5c5b359cb4583d423938aed6fc937db4762edc
 - **Example:**
 
 <!-- function example -->
 ```text
+<<<<<<< HEAD
 =SPECIAL.BESSEL_K_NU_SCALED(0.5,2) | 0.886226925453
 ```
 
@@ -1416,19 +1603,39 @@ Use `=SPECIAL.<NAME>(arguments)` in a cell. All inputs and results are dimension
 - **In plain words:** Gives the k-th positive zero of J of whole order `n`.
 
 - **Call:** `=SPECIAL.BESSEL_J_ZERO(n, k)`
+=======
+=SPECIAL.EXPIT(1) | 0.73105857863
+```
+
+- **Method:** It uses a form without the loss of digits that the plain formula has, calculated by the same Rust core for every language.
+
+### `LOG_EXPIT`
+
+- **In plain words:** Computes ln of the logistic function without overflow.
+
+- **Call:** `=SPECIAL.LOG_EXPIT(x)`
+>>>>>>> 9d5c5b359cb4583d423938aed6fc937db4762edc
 - **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
+<<<<<<< HEAD
 | `n` | number (cell or typed value) | none | whole order from 0 to 100 | whole number from 0 to 100. |
 | `k` | number (cell or typed value) | none | zero index from 1 to 1000 | whole number from 1 to 1000. |
 
 - **Result:** one number in the cell, no unit. The value of the function, no unit.
 - **Errors:** An input is outside its limits (invalid input), or the case is not supported (no value). Excel shows `#NUM!`. Hover over the cell to read the cause.
+=======
+| `x` | number (cell or typed value) | none | Dimensionless real number | real number. |
+
+- **Result:** one number in the cell, no unit.
+- **Errors:** No input gives an error; NaN in gives NaN out. Excel shows `#NUM!` for an invalid input. Hover over the cell to read the cause.
+>>>>>>> 9d5c5b359cb4583d423938aed6fc937db4762edc
 - **Example:**
 
 <!-- function example -->
 ```text
+<<<<<<< HEAD
 =SPECIAL.BESSEL_J_ZERO(0,1) | 2.4048255577
 ```
 
@@ -1439,19 +1646,40 @@ Use `=SPECIAL.<NAME>(arguments)` in a cell. All inputs and results are dimension
 - **In plain words:** Gives the k-th positive zero of Y of whole order `n`.
 
 - **Call:** `=SPECIAL.BESSEL_Y_ZERO(n, k)`
+=======
+=SPECIAL.LOG_EXPIT(-1000) | -1000
+```
+
+- **Method:** It uses a form without the loss of digits that the plain formula has, calculated by the same Rust core for every language.
+
+### `XLOGY`
+
+- **In plain words:** Computes x ln y, and 0 when x is 0.
+
+- **Call:** `=SPECIAL.XLOGY(x, y)`
+>>>>>>> 9d5c5b359cb4583d423938aed6fc937db4762edc
 - **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
+<<<<<<< HEAD
 | `n` | number (cell or typed value) | none | whole order from 0 to 100 | whole number from 0 to 100. |
 | `k` | number (cell or typed value) | none | zero index from 1 to 1000 | whole number from 1 to 1000. |
 
 - **Result:** one number in the cell, no unit. The value of the function, no unit.
 - **Errors:** An input is outside its limits (invalid input), or the case is not supported (no value). Excel shows `#NUM!`. Hover over the cell to read the cause.
+=======
+| `x` | number (cell or typed value) | none | Dimensionless real number | real number. |
+| `y` | number (cell or typed value) | none | Dimensionless real number | real number. |
+
+- **Result:** one number in the cell, no unit.
+- **Errors:** No input gives an error; NaN in gives NaN out. Excel shows `#NUM!` for an invalid input. Hover over the cell to read the cause.
+>>>>>>> 9d5c5b359cb4583d423938aed6fc937db4762edc
 - **Example:**
 
 <!-- function example -->
 ```text
+<<<<<<< HEAD
 =SPECIAL.BESSEL_Y_ZERO(0,1) | 0.893576966279
 ```
 
@@ -1462,23 +1690,274 @@ Use `=SPECIAL.<NAME>(arguments)` in a cell. All inputs and results are dimension
 - **In plain words:** Gives the k-th positive zero of the derivative of J of whole order `n`.
 
 - **Call:** `=SPECIAL.BESSEL_J_PRIME_ZERO(n, k)`
+=======
+=SPECIAL.XLOGY(2,3) | 2.19722457734
+```
+
+- **Method:** It uses a form without the loss of digits that the plain formula has, calculated by the same Rust core for every language.
+
+### `XLOG1PY`
+
+- **In plain words:** Computes x ln(1 + y), and 0 when x is 0.
+
+- **Call:** `=SPECIAL.XLOG1PY(x, y)`
+>>>>>>> 9d5c5b359cb4583d423938aed6fc937db4762edc
 - **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
+<<<<<<< HEAD
 | `n` | number (cell or typed value) | none | whole order from 0 to 100 | whole number from 0 to 100. |
 | `k` | number (cell or typed value) | none | zero index from 1 to 1000 | whole number from 1 to 1000. |
 
 - **Result:** one number in the cell, no unit. The value of the function, no unit.
 - **Errors:** An input is outside its limits (invalid input), or the case is not supported (no value). Excel shows `#NUM!`. Hover over the cell to read the cause.
+=======
+| `x` | number (cell or typed value) | none | Dimensionless real number | real number. |
+| `y` | number (cell or typed value) | none | Dimensionless real number | real number. |
+
+- **Result:** one number in the cell, no unit.
+- **Errors:** No input gives an error; NaN in gives NaN out. Excel shows `#NUM!` for an invalid input. Hover over the cell to read the cause.
+>>>>>>> 9d5c5b359cb4583d423938aed6fc937db4762edc
 - **Example:**
 
 <!-- function example -->
 ```text
+<<<<<<< HEAD
 =SPECIAL.BESSEL_J_PRIME_ZERO(1,1) | 1.84118378134
 ```
 
 - **Method:** It is the same Rust core as every other language, through the WebAssembly module.
+=======
+=SPECIAL.XLOG1PY(2,0.5) | 0.810930216216
+```
+
+- **Method:** It uses a form without the loss of digits that the plain formula has, calculated by the same Rust core for every language.
+
+### `ENTR`
+
+- **In plain words:** Computes the entropy term -x ln x; 0 at 0 and minus infinity below 0.
+
+- **Call:** `=SPECIAL.ENTR(x)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number (cell or typed value) | none | Dimensionless real number | real number. |
+
+- **Result:** one number in the cell, no unit.
+- **Errors:** No input gives an error; NaN in gives NaN out. Excel shows `#NUM!` for an invalid input. Hover over the cell to read the cause.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.ENTR(0.5) | 0.34657359028
+```
+
+- **Method:** It uses a form without the loss of digits that the plain formula has, calculated by the same Rust core for every language.
+
+### `REL_ENTR`
+
+- **In plain words:** Computes the relative entropy term x ln(x / y).
+
+- **Call:** `=SPECIAL.REL_ENTR(x, y)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number (cell or typed value) | none | Dimensionless real number | real number. |
+| `y` | number (cell or typed value) | none | Dimensionless real number | real number. |
+
+- **Result:** one number in the cell, no unit.
+- **Errors:** No input gives an error; NaN in gives NaN out. Excel shows `#NUM!` for an invalid input. Hover over the cell to read the cause.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.REL_ENTR(1,2) | -0.69314718056
+```
+
+- **Method:** It uses a form without the loss of digits that the plain formula has, calculated by the same Rust core for every language.
+
+### `SINC`
+
+- **In plain words:** Computes sin(x) / x, with 1 at 0.
+
+- **Call:** `=SPECIAL.SINC(x)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number (cell or typed value) | radian | Angle in radian | real number. |
+
+- **Result:** one number in the cell, no unit.
+- **Errors:** No input gives an error; NaN in gives NaN out. Excel shows `#NUM!` for an invalid input. Hover over the cell to read the cause.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.SINC(1) | 0.841470984808
+```
+
+- **Method:** It uses a form without the loss of digits that the plain formula has, calculated by the same Rust core for every language.
+
+### `SINC_PI`
+
+- **In plain words:** Computes sin(pi x) / (pi x), with 1 at 0.
+
+- **Call:** `=SPECIAL.SINC_PI(x)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number (cell or typed value) | half turn | Angle in half turns | real number. |
+
+- **Result:** one number in the cell, no unit.
+- **Errors:** No input gives an error; NaN in gives NaN out. Excel shows `#NUM!` for an invalid input. Hover over the cell to read the cause.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.SINC_PI(0.5) | 0.636619772368
+```
+
+- **Method:** It uses a form without the loss of digits that the plain formula has, calculated by the same Rust core for every language.
+
+### `COSM1`
+
+- **In plain words:** Computes cos(x) - 1 without cancellation.
+
+- **Call:** `=SPECIAL.COSM1(x)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number (cell or typed value) | radian | Angle in radian | real number. |
+
+- **Result:** one number in the cell, no unit.
+- **Errors:** No input gives an error; NaN in gives NaN out. Excel shows `#NUM!` for an invalid input. Hover over the cell to read the cause.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.COSM1(0.001) | -4.99999958333e-7
+```
+
+- **Method:** It uses a form without the loss of digits that the plain formula has, calculated by the same Rust core for every language.
+
+### `EXPREL`
+
+- **In plain words:** Computes (e^x - 1) / x, with 1 at 0.
+
+- **Call:** `=SPECIAL.EXPREL(x)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number (cell or typed value) | none | Dimensionless real number | real number. |
+
+- **Result:** one number in the cell, no unit.
+- **Errors:** No input gives an error; NaN in gives NaN out. Excel shows `#NUM!` for an invalid input. Hover over the cell to read the cause.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.EXPREL(0.001) | 1.00050016671
+```
+
+- **Method:** It uses a form without the loss of digits that the plain formula has, calculated by the same Rust core for every language.
+
+### `POWM1`
+
+- **In plain words:** Computes x^y - 1 without cancellation.
+
+- **Call:** `=SPECIAL.POWM1(x, y)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number (cell or typed value) | none | Dimensionless base; below 0 needs a whole y | real number. |
+| `y` | number (cell or typed value) | none | Dimensionless exponent | real number. |
+
+- **Result:** one number in the cell, no unit.
+- **Errors:** An input is NaN, or x is below 0 and y is not a whole number (invalid input). Excel shows `#NUM!` for an invalid input. Hover over the cell to read the cause.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.POWM1(2,0.5) | 0.414213562373
+```
+
+- **Method:** It uses a form without the loss of digits that the plain formula has, calculated by the same Rust core for every language.
+
+### `SQRT1PM1`
+
+- **In plain words:** Computes sqrt(1 + x) - 1 without cancellation.
+
+- **Call:** `=SPECIAL.SQRT1PM1(x)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number (cell or typed value) | none | Dimensionless real number, at least -1 | real number. |
+
+- **Result:** one number in the cell, no unit.
+- **Errors:** x is NaN or below -1 (invalid input). Excel shows `#NUM!` for an invalid input. Hover over the cell to read the cause.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.SQRT1PM1(0.001) | 0.000499875062461
+```
+
+- **Method:** It uses a form without the loss of digits that the plain formula has, calculated by the same Rust core for every language.
+
+### `LOG1PMX`
+
+- **In plain words:** Computes ln(1 + x) - x without cancellation.
+
+- **Call:** `=SPECIAL.LOG1PMX(x)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number (cell or typed value) | none | Dimensionless real number above -1 | real number. |
+
+- **Result:** one number in the cell, no unit.
+- **Errors:** x is NaN or at most -1 (invalid input). Excel shows `#NUM!` for an invalid input. Hover over the cell to read the cause.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.LOG1PMX(0.001) | -4.99666916467e-7
+```
+
+- **Method:** It uses a form without the loss of digits that the plain formula has, calculated by the same Rust core for every language.
+
+### `HYPOT3`
+
+- **In plain words:** Computes sqrt(x² + y² + z²) without overflow or underflow.
+
+- **Call:** `=SPECIAL.HYPOT3(x, y, z)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number (cell or typed value) | none | Dimensionless real number | real number. |
+| `y` | number (cell or typed value) | none | Dimensionless real number | real number. |
+| `z` | number (cell or typed value) | none | Dimensionless real number | real number. |
+
+- **Result:** one number in the cell, no unit.
+- **Errors:** No input gives an error; NaN in gives NaN out. Excel shows `#NUM!` for an invalid input. Hover over the cell to read the cause.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.HYPOT3(2,3,6) | 7
+```
+
+- **Method:** It uses a form without the loss of digits that the plain formula has, calculated by the same Rust core for every language.
+>>>>>>> 9d5c5b359cb4583d423938aed6fc937db4762edc
 
 ## Uncertainty
 

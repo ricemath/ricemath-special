@@ -5,11 +5,11 @@ import * as uncertain from "./uncertain.ts";
 
 declare const Office: { onReady(callback: () => Promise<void>): void };
 declare const CustomFunctions: {
-  associate(id: string, fn: (...args: number[]) => unknown): void;
+  associate(id: string, fn: (...args: never[]) => unknown): void;
   Error: new (code: string, message: string) => Error;
   ErrorCode: { invalidNumber: string; notAvailable: string; invalidValue: string };
 };
-export const registrations: Record<string, (...args: number[]) => unknown> = {
+export const registrations: Record<string, (...args: never[]) => unknown> = {
   ERF: functions.erf,
   ERFC: functions.erfc,
   ERFCX: functions.erfcx,
@@ -67,6 +67,27 @@ export const registrations: Record<string, (...args: number[]) => unknown> = {
   BESSEL_J_ZERO: functions.bessel_j_zero,
   BESSEL_Y_ZERO: functions.bessel_y_zero,
   BESSEL_J_PRIME_ZERO: functions.bessel_j_prime_zero,
+  LOG1PEXP: functions.log1pexp,
+  LOG1MEXP: functions.log1mexp,
+  LOGADDEXP: functions.logaddexp,
+  LOGSUBEXP: functions.logsubexp,
+  LOGSUMEXP: functions.logsumexp,
+  LOGSUMEXP_WEIGHTED: functions.logsumexp_weighted,
+  LOGIT: functions.logit,
+  EXPIT: functions.expit,
+  LOG_EXPIT: functions.log_expit,
+  XLOGY: functions.xlogy,
+  XLOG1PY: functions.xlog1py,
+  ENTR: functions.entr,
+  REL_ENTR: functions.rel_entr,
+  SINC: functions.sinc,
+  SINC_PI: functions.sinc_pi,
+  COSM1: functions.cosm1,
+  EXPREL: functions.exprel,
+  POWM1: functions.powm1,
+  SQRT1PM1: functions.sqrt1pm1,
+  LOG1PMX: functions.log1pmx,
+  HYPOT3: functions.hypot3,
   // Each _U function is named after its plain function: ERF_U beside ERF.
   ...Object.fromEntries(Object.entries(uncertain).map(([name, fn]) => [name.toUpperCase(), fn])),
 };
