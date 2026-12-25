@@ -131,8 +131,10 @@ fn polylog_negative_integer<T: Float>(n: i32, x: T) -> T {
     x * poly / denominator
 }
 
-/// Tanh-sinh quadrature of `f` over `[a, b]` with halving of the step until two levels agree.
-fn tanh_sinh<T: Float, F: Fn(T) -> T>(a: T, b: T, f: F) -> Result<T, Error> {
+/// Tanh-sinh quadrature of `f` over `[a, b]` with halving of the step until two levels agree to
+/// `64 eps` of `max(|value|, scale)`. A `scale` above 0 admits the rounding noise of a subtracted
+/// integrand.
+fn tanh_sinh<T: Float, F: Fn(T) -> T>(a: T, b: T, scale: T, f: F) -> Result<T, Error> {
     let len = b - a;
     let half = len * T::HALF;
     let quarter_pi = T::PI * T::HALF;
@@ -174,7 +176,7 @@ fn tanh_sinh<T: Float, F: Fn(T) -> T>(a: T, b: T, f: F) -> Result<T, Error> {
             j = j + step;
         }
         let current = total * h;
-        if level >= 3 && (current - previous).abs() <= lit::<T>(64.0) * T::EPSILON * current.abs()
+        if level >= 3 && (current - previous).abs() <= lit::<T>(64.0) * T::EPSILON * current.abs().max(scale)
         {
             return Ok(current);
         }
@@ -190,7 +192,8 @@ fn fermi_dirac_integral<T: Float>(s: T, x: T) -> Result<T, Error> {
     let g = |t: T| T::ONE / ((t - x).exp() + T::ONE);
     let g0 = g(T::ZERO);
     // [0, 1]: t^s (g(t) - g(0)) is integrated; g(0) t^s over [0, 1] is g(0)/(s+1).
-    let mut acc = g0 / one_plus_s + tanh_sinh(T::ZERO, T::ONE, |t| t.powf(s) * (g(t) - g0))?;
+    let analytic = g0 / one_plus_s;
+    let mut acc = analytic + tanh_sinh(T::ZERO, T::ONE, analytic, |t| t.powf(s) * (g(t) - g0))?;
     // The pieces from t = 1 on use the offset v = t - x, so that e^v has no rounding error from `t`.
     let weighted = |v: T| (x + v).powf(s) / (v.exp() + T::ONE);
     let knee_lo = x - lit::<T>(12.0);
@@ -198,20 +201,20 @@ fn fermi_dirac_integral<T: Float>(s: T, x: T) -> Result<T, Error> {
     let mut p = T::ONE;
     while p < knee_lo {
         let q = (p * lit::<T>(4.0)).min(knee_lo);
-        acc = acc + tanh_sinh(p - x, q - x, weighted)?;
+        acc = acc + tanh_sinh(p - x, q - x, T::ZERO, weighted)?;
         p = q;
     }
     // Short pieces on both sides of the knee t = x: the poles of g are at x + i pi (2k + 1).
     while p < x {
         let q = (p + lit::<T>(4.0)).min(x);
-        acc = acc + tanh_sinh(p - x, q - x, weighted)?;
+        acc = acc + tanh_sinh(p - x, q - x, T::ZERO, weighted)?;
         p = q;
     }
     let upper = p + lit::<T>(45.0) + lit::<T>(4.0) * s.max(T::ZERO);
     let mut length = lit::<T>(4.0);
     while p < upper {
         let q = (p + length).min(upper);
-        acc = acc + tanh_sinh(p - x, q - x, weighted)?;
+        acc = acc + tanh_sinh(p - x, q - x, T::ZERO, weighted)?;
         p = q;
         length = length * T::TWO;
     }
