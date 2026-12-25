@@ -2,8 +2,10 @@
 
 Usage: gen_bessel_real.py --write tests/data/bessel_real/ik.tsv --date YYYY-MM-DD
        gen_bessel_real.py --write-jy tests/data/bessel_real/jy.tsv --date YYYY-MM-DD
+       gen_bessel_real.py --write-du tests/data/bessel_real/du.tsv --date YYYY-MM-DD
        gen_bessel_real.py --check
 Part 2 adds J and Y (besselj, bessely) in the table jy.tsv and the checks of DLMF 10.2.2, 10.2.3.
+Part 3 adds the x-derivatives (mp.diff) of the six functions and checks their recurrences.
 mpmath is the oracle only: no code of it is in src/.
 """
 
@@ -258,22 +260,100 @@ def check() -> None:
         "10.27.2, 10.27.3, 10.25.2, K_1/2"
     )
 
+DU_NUS = (0.0, 1 / 3, 0.5, 2.5, 7.25, 20.0, 33.3, -1 / 3, -2.5, 3.0, 1.0, -1.5)
+DU_XS = (0.5, 1.0, 3.7, 10.0, 50.0)
+DU_NAMES = ("j", "y", "i", "k", "is", "ks")
+
+
+def fns(nu: Num) -> dict[str, Any]:
+    """Return the six functions of x for the order nu (mpmath names)."""
+    n = nu
+    ni = abs(n) if n == int(n) else n  # I_{-n} = I_n, K_{-n} = K_n for a whole order
+    return {
+        "j": lambda t: mp.besselj(n, t),
+        "y": lambda t: mp.bessely(n, t),
+        "i": lambda t: mp.besseli(ni, t),
+        "k": lambda t: mp.besselk(ni, t),
+        "is": lambda t: mp.besseli(ni, t) * mp.exp(-t),
+        "ks": lambda t: mp.besselk(ni, t) * mp.exp(t),
+    }
+
+
+def du(nu: float, x: float) -> list[str]:
+    """Return the x-derivatives of J, Y, I, K, e^-x I, e^x K (mp.diff, not the recurrence)."""
+    n, y = mp.mpf(nu), mp.mpf(x)
+    f = fns(n)
+    return [cell(mp.diff(f[k], y)) for k in DU_NAMES]
+
+
+def write_du(path: str, date: str) -> None:
+    """Write the derivative table: nu x dj dy di dk dis dks, 17 digits."""
+    lines = [
+        f"# generator: gen_bessel_real.py version 3; date {date}",
+        f"# Python {sys.version.split()[0]}; mpmath {mp.__version__}; precision {DPS} digits",
+        "# O: mp.diff of besselj, bessely, besseli, besselk (and scaled). - = outside f64 range",
+        "function\tnu\tx\tdj\tdy\tdi\tdk\tdis\tdks",
+    ]
+    names = ("bessel_j_nu_u", "bessel_y_nu_u", "bessel_i_nu_u", "bessel_k_nu_u",
+             "bessel_i_nu_scaled_u", "bessel_k_nu_scaled_u")
+    n = 0
+    for nu in DU_NUS:
+        for x in DU_XS:
+            lines.append("\t".join([names[n % 6], repr(nu), repr(x), *du(nu, x)]))
+            n += 1
+    Path(path).write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(f"{len(lines) - 4} rows")
+
+
+def check_du() -> None:
+    """Confirm the recurrence forms of the x-derivatives at 20 points (derived, not read)."""
+    tol = mp.mpf(10) ** -30
+    a7 = ((1, 2), (3, 5), (5, 1), (9, 8), (12, 7), (20, 20), (31, 3), (44, 40), (60, 9), (3, 70))
+    a4 = ((2, 3), (7, 1), (13, 11), (26, 30), (41, 6), (50, 100), (55, 3), (9, 90), (1, 7))
+    a4 += ((22, 44),)
+    pts = [(mp.mpf(a) / 7, mp.mpf(b) / 3) for a, b in a7]
+    pts += [(mp.mpf(a) / 4, mp.mpf(b) / 5) for a, b in a4]
+    assert len(pts) == 20
+    for nu, x in pts:
+        for sgn in (1, -1):
+            n = sgn * nu
+            f, g = fns(n), fns(n - 1)
+            d = {k: mp.diff(f[k], x) for k in DU_NAMES}
+            r = n / x
+            fv = {k: f[k](x) for k in DU_NAMES}
+            gv = {k: g[k](x) for k in DU_NAMES}
+            exp = {
+                "j": gv["j"] - r * fv["j"],
+                "y": gv["y"] - r * fv["y"],
+                "i": gv["i"] - r * fv["i"],
+                "k": -gv["k"] - r * fv["k"],
+                "is": gv["is"] - r * fv["is"] - fv["is"],
+                "ks": fv["ks"] - gv["ks"] - r * fv["ks"],
+            }
+            for k in DU_NAMES:
+                assert abs(d[k] - exp[k]) < tol * (1 + abs(d[k])), ("du", k, n, x)
+    print("CHECK OK du: 20 points, both signs of nu, J Y I K and scaled I K derivative recurrences")
+
 
 def main() -> None:
     """Run the check or write the table."""
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--write")
     p.add_argument("--write-jy")
+    p.add_argument("--write-du")
     p.add_argument("--date", default="2026-12-24")
     p.add_argument("--check", action="store_true")
     a = p.parse_args()
     with mp.workdps(DPS):
         if a.check:
             check()
+            check_du()
         if a.write:
             write(a.write, a.date)
         if a.write_jy:
             write_jy(a.write_jy, a.date)
+        if a.write_du:
+            write_du(a.write_du, a.date)
 
 
 if __name__ == "__main__":
