@@ -982,6 +982,8 @@ Not in this language: erf_inv, erfc_inv
 
 ## Measured numbers
 
+A guide for all languages: [numbers with an uncertainty](https://github.com/ricemath/ricemath-special/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 Use this section only when an input comes from a measurement and you want the standard deviation of the result. The package `Ricemath_Special.Uncertain` is separate: you add it with one `with` clause and one instance. **Plain calls do not change.** A plain call keeps its signature, its result type, its error texts and its result bits, and a program that never names this package is not affected.
 
 The plain call and the measured call side by side (the plain call comes first):
