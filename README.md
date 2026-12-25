@@ -53,7 +53,7 @@ The same library is also available in other languages. Use the Languages line at
 - Python: `pip install pyrmathspecial` (PyPI, release 0.1.1).
 - JavaScript: `npm install @ricemath/special` (npm, release 0.1.1).
 - Go: `go get ricemath.com/special@v0.1.2` (proxy.golang.org). To build from a checkout of the repository, the steps are in [docs/go.md](https://github.com/ricemath/ricemath-special/blob/main/docs/go.md).
-- Ada: `alr with ricemath_special` (Alire, when the crate is in the index). Or build it from a checkout; the steps are in [docs/ada.md](https://github.com/ricemath/ricemath-special/blob/main/docs/ada.md).
+- Ada: the crate is not in the Alire index yet. Build it from a checkout; the steps are in [docs/ada.md](https://github.com/ricemath/ricemath-special/blob/main/docs/ada.md).
 - C, MATLAB and Octave, Excel: they are in the repository and in no package registry. Build them from a checkout; see [C](https://github.com/ricemath/ricemath-special/blob/main/docs/c-api.md).
 - Perl: install with `cpanm Math::RiceMath::Special`. See [Perl install details](https://github.com/ricemath/ricemath-special/blob/main/docs/perl.md). For source builds, [MATLAB and Octave](https://github.com/ricemath/ricemath-special/blob/main/docs/matlab.md), [Excel](https://github.com/ricemath/ricemath-special/blob/main/docs/excel.md) and [Excel XLL](https://github.com/ricemath/ricemath-special/blob/main/docs/excel-xll.md).
 
