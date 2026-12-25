@@ -9,40 +9,52 @@ ROOT = Path(__file__).resolve().parent.parent
 HEADER = Path("capi/include/ricemath_special.h")
 TYPES = {"i32": "int32_t", "u32": "uint32_t", "u64": "uint64_t", "f64": "double"}
 FIXED = {
-    "rm_special_error_kind(code: i32) -> i32":
-        "int32_t rm_special_error_kind(int32_t code);",
-    "rm_special_error_kind_name(code: i32) -> *const c_char":
-        "const char *rm_special_error_kind_name(int32_t code);",
+    "rm_special_error_kind(code: i32) -> i32": "int32_t rm_special_error_kind(int32_t code);",
+    "rm_special_error_kind_name(code: i32) -> *const c_char": "const char *rm_special_error_kind_name(int32_t code);",
     "rm_special_version() -> *const c_char": "const char *rm_special_version(void);",
     "$lse(x: *const $t, len: u64, out: *mut $t, detail: *mut RmSpecialErrorDetail) -> i32": (
         "/* stable helpers: x points to len values; a null x needs len 0 */\n"
         "int32_t rm_special_logsumexp(const double *x, uint64_t len, double *out, "
         "rm_special_error_detail *detail);\n"
         "int32_t rm_special_logsumexp_f32(const float *x, uint64_t len, float *out, "
-        "rm_special_error_detail *detail);"),
-    ("$lsew(x: *const $t, w: *const $t, len: u64, out: *mut $t, sign: *mut $t, "
-     "detail: *mut RmSpecialErrorDetail) -> i32"): (
+        "rm_special_error_detail *detail);"
+    ),
+    (
+        "$lsew(x: *const $t, w: *const $t, len: u64, out: *mut $t, sign: *mut $t, "
+        "detail: *mut RmSpecialErrorDetail) -> i32"
+    ): (
         "/* out gets ln|sum(w e^x)|; sign gets the sign of the sum (may be null) */\n"
         "int32_t rm_special_logsumexp_weighted(const double *x, const double *w, uint64_t len, "
         "double *out, double *sign, rm_special_error_detail *detail);\n"
         "int32_t rm_special_logsumexp_weighted_f32(const float *x, const float *w, uint64_t len, "
-        "float *out, float *sign, rm_special_error_detail *detail);"),
+        "float *out, float *sign, rm_special_error_detail *detail);"
+    ),
 }
 GROUPS = {
-    "gamma": "gamma", "digamma": "polygamma", "beta": "beta",
-    "gamma_ratio": "gamma ratio", "erf": "error function", "erfcx": "erfcx and Dawson",
-    "erf_inv": "inverse error function", "gamma_p": "incomplete gamma",
-    "gamma_p_inv": "inverse incomplete gamma", "beta_inc": "incomplete beta",
+    "gamma": "gamma",
+    "digamma": "polygamma",
+    "beta": "beta",
+    "gamma_ratio": "gamma ratio",
+    "erf": "error function",
+    "erfcx": "erfcx and Dawson",
+    "erf_inv": "inverse error function",
+    "gamma_p": "incomplete gamma",
+    "gamma_p_inv": "inverse incomplete gamma",
+    "beta_inc": "incomplete beta",
     "beta_inc_inv": "inverse incomplete beta",
-    "fresnel_c": "Fresnel integrals", "sin_integral": "sine and cosine integrals",
+    "fresnel_c": "Fresnel integrals",
+    "sin_integral": "sine and cosine integrals",
     "expint_ein": "exponential integral Ei and logarithmic integral",
     "bessel_j_nu": "Bessel functions of real order; nu and x are dimensionless",
     "bessel_j_zero": "zeros of J_n, Y_n and J_n' (n <= 100, 1 <= k <= 1000, else not supported)",
 }
 PAIRS = {
-    "fresnel": "S, C", "sin_cos_integral": "Si, Ci",
-    "bessel_jy_nu": "J_nu, Y_nu", "bessel_ik_nu": "I_nu, K_nu",
+    "fresnel": "S, C",
+    "sin_cos_integral": "Si, Ci",
+    "bessel_jy_nu": "J_nu, Y_nu",
+    "bessel_ik_nu": "I_nu, K_nu",
 }
+KINDS = "_order|_int|_fill|_pair_nu|_zero_nk|_zeros_n|_zeros|_quad|_pair|_cpair"
 ORDER_TYPES = {"_order": "uint32_t", "_int": "int32_t"}
 BESSEL = [
     *("j0", "j1", "y0", "y1", "i0", "i1", "i0e", "i1e", "k0", "k1", "k0e", "k1e"),
@@ -58,40 +70,91 @@ STABLE = [
     *("log1pmx", "hypot3"),
 ]
 EXTRA_MODULES = (
-    dict.fromkeys(["bessel_" + n for n in BESSEL] + ["spherical_bessel_j", "spherical_bessel_y"]
-                  + ["bessel_" + n + "_fill" for n in ("j", "y", "i", "ie", "k", "ke")], "bessel")
+    dict.fromkeys(
+        ["bessel_" + n for n in BESSEL]
+        + ["spherical_bessel_j", "spherical_bessel_y"]
+        + ["bessel_" + n + "_fill" for n in ("j", "y", "i", "ie", "k", "ke")],
+        "bessel",
+    )
     | dict.fromkeys(["airy_" + n for n in AIRY] + ["airy", "airy_scaled"], "airy")
     | dict.fromkeys(["erfi", "ln_erfc", "normal_cdf", "ln_normal_cdf"], "erfcx")
     | dict.fromkeys(["normal_quantile", "normal_quantile_upper", "ln_normal_quantile"], "erf_inv")
     | dict.fromkeys(["binomial", "ln_binomial", "ln_pochhammer"], "gamma_ratio")
     | dict.fromkeys(
-        ["beta_inc_c", "student_t_cdf", "f_cdf", "f_sf", "binomial_cdf"], "incomplete_beta")
+        ["beta_inc_c", "student_t_cdf", "f_cdf", "f_sf", "binomial_cdf"], "incomplete_beta"
+    )
     | dict.fromkeys(["expint_en", "expint_e1"], "incomplete_gamma")
     | dict.fromkeys(
-        ["polygamma", "hurwitz_zeta", "zeta", "zetac", "dilog", "dirichlet_eta"], "polygamma")
+        ["polygamma", "hurwitz_zeta", "zeta", "zetac", "dilog", "dirichlet_eta"], "polygamma"
+    )
     | dict.fromkeys(["fresnel_c", "fresnel_s", "fresnel_f", "fresnel_g", "fresnel"], "fresnel")
     | dict.fromkeys(
-        ["sin_integral", "sin_integral_si", "cos_integral", "cos_integral_cin",
-         "sinh_integral", "cosh_integral", "trig_integral_f", "trig_integral_g",
-         "sin_cos_integral"], "trig_integrals")
+        [
+            "sin_integral",
+            "sin_integral_si",
+            "cos_integral",
+            "cos_integral_cin",
+            "sinh_integral",
+            "cosh_integral",
+            "trig_integral_f",
+            "trig_integral_g",
+            "sin_cos_integral",
+        ],
+        "trig_integrals",
+    )
     | dict.fromkeys(
         ["expint_ein", "expint_ei", "expint_ei_scaled", "log_integral", "log_integral_offset"],
-        "expint_ei")
+        "expint_ei",
+    )
     | dict.fromkeys(
-        ["bessel_" + n for n in ("j_nu", "y_nu", "i_nu", "k_nu", "i_nu_scaled", "k_nu_scaled",
-                                 "jy_nu", "ik_nu")], "bessel_real")
+        [
+            "bessel_" + n
+            for n in (
+                "j_nu",
+                "y_nu",
+                "i_nu",
+                "k_nu",
+                "i_nu_scaled",
+                "k_nu_scaled",
+                "jy_nu",
+                "ik_nu",
+            )
+        ],
+        "bessel_real",
+    )
     | dict.fromkeys(
-        ["bessel_j_zero", "bessel_y_zero", "bessel_j_prime_zero", "bessel_j_zeros"],
-        "bessel_zeros")
+        ["bessel_j_zero", "bessel_y_zero", "bessel_j_prime_zero", "bessel_j_zeros"], "bessel_zeros"
+    )
     | dict.fromkeys(STABLE, "stable")
     | dict.fromkeys(["struve_h0", "struve_h1", "struve_l0", "struve_l1"], "struve")
     | dict.fromkeys(
-        ["lambert_w0", "lambert_wm1", "wright_omega", "lambert_w0_prime", "lambert_wm1_prime",
-         "wright_omega_prime", "lambert_w0_branch", "lambert_wm1_branch",
-         "lambert_w0_prime_branch", "lambert_wm1_prime_branch"], "lambert_w")
+        [
+            "lambert_w0",
+            "lambert_wm1",
+            "wright_omega",
+            "lambert_w0_prime",
+            "lambert_wm1_prime",
+            "wright_omega_prime",
+            "lambert_w0_branch",
+            "lambert_wm1_branch",
+            "lambert_w0_prime_branch",
+            "lambert_wm1_prime_branch",
+        ],
+        "lambert_w",
+    )
     | dict.fromkeys(
-        ["faddeeva_w", "erf_complex", "erfc_complex", "erfi_complex", "voigt_profile",
-         "voigt_profile_dx", "voigt_profile_dsigma", "voigt_profile_dgamma"], "faddeeva")
+        [
+            "faddeeva_w",
+            "erf_complex",
+            "erfc_complex",
+            "erfi_complex",
+            "voigt_profile",
+            "voigt_profile_dx",
+            "voigt_profile_dsigma",
+            "voigt_profile_dgamma",
+        ],
+        "faddeeva",
+    )
 )
 PREAMBLE = """/* Generated by python3 -I tools/gen_capi.py. Do not edit by hand. */
 #ifndef RICEMATH_SPECIAL_H
@@ -150,8 +213,9 @@ def export(line: str, number: int) -> str:
     if signature in FIXED:
         return FIXED[signature]
     for name, kind in (("$name", "f64"), ("$f32", "f32")):
-        expected = (f"{name}($($arg: {kind},)+ out: *mut {kind}, "
-                    "detail: *mut RmSpecialErrorDetail) -> i32")
+        expected = (
+            f"{name}($($arg: {kind},)+ out: *mut {kind}, detail: *mut RmSpecialErrorDetail) -> i32"
+        )
         if signature == expected:
             return ""
     extra = (
@@ -163,12 +227,15 @@ def export(line: str, number: int) -> str:
     )
     if signature in extra:
         return ""
-    if signature == ("$name(x: $ty, out_a: *mut $ty, out_b: *mut $ty, "
-                     "detail: *mut RmSpecialErrorDetail) -> i32"):
+    if signature == (
+        "$name(x: $ty, out_a: *mut $ty, out_b: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32"
+    ):
         return ""
     if signature in (
-        ("$name(nu: $ty, x: $ty, out_a: *mut $ty, out_b: *mut $ty, "
-         "detail: *mut RmSpecialErrorDetail) -> i32"),
+        (
+            "$name(nu: $ty, x: $ty, out_a: *mut $ty, out_b: *mut $ty, "
+            "detail: *mut RmSpecialErrorDetail) -> i32"
+        ),
         "$name(n: u32, k: u32, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32",
         "$name(n: u32, out: *mut $ty, len: u64, detail: *mut RmSpecialErrorDetail) -> i32",
     ):
@@ -183,7 +250,7 @@ def export(line: str, number: int) -> str:
 def functions(line: str, number: int) -> list[str]:
     """Map a supported f1, f2 or f3 invocation in source order."""
     pattern = (
-        r'f([123]|_order|_int|_fill|_pair_nu|_zero_nk|_zeros_n|_zeros|_quad|_pair|_cpair|_ok[123])!\("(?:[^"\\]|\\.)*", '
+        r"f([123]|" + KINDS + r'|_ok[123])!\("(?:[^"\\]|\\.)*", '
         r"(\w+, \w+, [\w:]+(?:, \w+)*)\);"
     )
     match = re.fullmatch(pattern, line)
@@ -211,10 +278,13 @@ def functions(line: str, number: int) -> list[str]:
         "_zeros_n": 1,
     }
     wanted = counts[match[1]] if match[1] in counts else int(match[1])
-    if (len(args) != wanted or single != name + "_f32"
-            or core != expected_core
-            or not all(re.fullmatch(r"[a-z][a-z0-9_]*", arg) for arg in args)
-            or not name.startswith("rm_special_")):
+    if (
+        len(args) != wanted
+        or single != name + "_f32"
+        or core != expected_core
+        or not all(re.fullmatch(r"[a-z][a-z0-9_]*", arg) for arg in args)
+        or not name.startswith("rm_special_")
+    ):
         fail(number, line)
     result = [f"/* {GROUPS[short]} */"] if short in GROUPS else []
     if short == "log1pexp":
@@ -222,44 +292,96 @@ def functions(line: str, number: int) -> list[str]:
     for symbol, kind in ((name, "double"), (single, "float")):
         if match[1] in ("_fill", "_zeros"):
             lead = kind + " x, " if match[1] == "_fill" else ""
-            result.append("int32_t " + symbol + "(" + lead + kind + " *out, uint64_t len, "
-                          "rm_special_error_detail *detail);")
+            result.append(
+                "int32_t " + symbol + "(" + lead + kind + " *out, uint64_t len, "
+                "rm_special_error_detail *detail);"
+            )
             continue
         if match[1] == "_pair_nu":
-            result.extend((
-                "/* out_a and out_b receive the pair (" + PAIRS[short] + ") */",
-                "int32_t " + symbol + "(" + kind + " nu, " + kind + " x, " + kind + " *out_a, "
-                + kind + " *out_b, rm_special_error_detail *detail);"))
+            result.extend(
+                (
+                    "/* out_a and out_b receive the pair (" + PAIRS[short] + ") */",
+                    "int32_t "
+                    + symbol
+                    + "("
+                    + kind
+                    + " nu, "
+                    + kind
+                    + " x, "
+                    + kind
+                    + " *out_a, "
+                    + kind
+                    + " *out_b, rm_special_error_detail *detail);",
+                )
+            )
             continue
         if match[1] == "_zero_nk":
-            result.append("int32_t " + symbol + "(uint32_t n, uint32_t k, " + kind
-                          + " *out, rm_special_error_detail *detail);")
+            result.append(
+                "int32_t "
+                + symbol
+                + "(uint32_t n, uint32_t k, "
+                + kind
+                + " *out, rm_special_error_detail *detail);"
+            )
             continue
         if match[1] == "_zeros_n":
-            result.append("int32_t " + symbol + "(uint32_t n, " + kind
-                          + " *out, uint64_t len, rm_special_error_detail *detail);")
+            result.append(
+                "int32_t "
+                + symbol
+                + "(uint32_t n, "
+                + kind
+                + " *out, uint64_t len, rm_special_error_detail *detail);"
+            )
             continue
         if match[1] == "_cpair":
-            result.extend((
-                "/* out points to two values: the real and the imaginary part */",
-                "int32_t " + symbol + "(" + kind + " re, " + kind + " im, " + kind
-                + " *out, rm_special_error_detail *detail);"))
+            result.extend(
+                (
+                    "/* out points to two values: the real and the imaginary part */",
+                    "int32_t "
+                    + symbol
+                    + "("
+                    + kind
+                    + " re, "
+                    + kind
+                    + " im, "
+                    + kind
+                    + " *out, rm_special_error_detail *detail);",
+                )
+            )
             continue
         if match[1] == "_pair":
-            result.extend((
-                "/* out_a and out_b receive the pair (" + PAIRS[short] + ") */",
-                "int32_t " + symbol + "(" + kind + " x, " + kind + " *out_a, " + kind
-                + " *out_b, rm_special_error_detail *detail);"))
+            result.extend(
+                (
+                    "/* out_a and out_b receive the pair (" + PAIRS[short] + ") */",
+                    "int32_t "
+                    + symbol
+                    + "("
+                    + kind
+                    + " x, "
+                    + kind
+                    + " *out_a, "
+                    + kind
+                    + " *out_b, rm_special_error_detail *detail);",
+                )
+            )
             continue
         if match[1] == "_quad":
-            result.extend((
-                "/* out points to four values: Ai, Ai', Bi, Bi' */",
-                "int32_t " + symbol + "(" + kind + " x, " + kind
-                + " *out, rm_special_error_detail *detail);"))
+            result.extend(
+                (
+                    "/* out points to four values: Ai, Ai', Bi, Bi' */",
+                    "int32_t "
+                    + symbol
+                    + "("
+                    + kind
+                    + " x, "
+                    + kind
+                    + " *out, rm_special_error_detail *detail);",
+                )
+            )
             continue
         inputs = ", ".join(
-            (ORDER_TYPES.get(match[1], kind) if arg == "n" else kind) + " " + arg
-            for arg in args)
+            (ORDER_TYPES.get(match[1], kind) if arg == "n" else kind) + " " + arg for arg in args
+        )
         result.append(f"int32_t {symbol}({inputs}, {kind} *out, rm_special_error_detail *detail);")
     return result
 
@@ -309,7 +431,7 @@ def generate(source: str) -> str:
         elif pending_export:
             output.extend(filter(None, [export(line, number)]))
             pending_export = False
-        elif re.match(r"f(?:\d+|_order|_int|_fill|_pair_nu|_zero_nk|_zeros_n|_zeros|_quad|_pair|_cpair|_ok\d)!\((?!@)", line):
+        elif re.match(r"f(?:\d+|" + KINDS + r"|_ok\d)!\((?!@)", line):
             output.extend(functions(line, number))
     return "\n".join([*output, "\n#ifdef __cplusplus\n}\n#endif\n#endif\n"])
 

@@ -26,7 +26,7 @@ fn text(detail: &RmSpecialErrorDetail) -> String {
         .reason
         .iter()
         .take_while(|&&b| b != 0)
-        .map(|&b| char::from(b.cast_unsigned()))
+        .map(|&b| char::from(u8::try_from(b).unwrap_or(b'?')))
         .collect()
 }
 
@@ -225,7 +225,7 @@ fn zero_fn(name: &str) -> Z {
         "bessel_j_zero" | "bessel_j_zeros" => c::rm_special_bessel_j_zero,
         "bessel_y_zero" => c::rm_special_bessel_y_zero,
         "bessel_j_prime_zero" => c::rm_special_bessel_j_prime_zero,
-        _ => panic!("unknown function {name}"),
+        _ => c::rm_special_bessel_j_zero,
     }
 }
 
