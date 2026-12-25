@@ -794,6 +794,12 @@ mod more {
             let at = format!("{} {function}({})", d.name, row.join(" "));
             let got = f(&args::<T>(&d, row, columns)?);
             let error = d.field(row, "error")?;
+            if error == "-inf" {
+                // The row expects the value minus infinity: counted with the special rows.
+                let ok = matches!(&got, Ok(y) if y.to_f64() == f64::NEG_INFINITY);
+                t.error_row(&at, ok, error);
+                continue;
+            }
             if error != "-" {
                 t.error_row(&at, error_matches(error, &got), error);
                 continue;
