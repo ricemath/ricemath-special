@@ -979,7 +979,6 @@
       }
     },
     {
-<<<<<<< HEAD
       "id": "FRESNEL_C",
       "name": "FRESNEL_C",
       "description": "Computes the Fresnel integral C(x).",
@@ -987,15 +986,6 @@
         {
           "name": "x",
           "description": "Dimensionless finite real number.",
-=======
-      "id": "LOG1PEXP",
-      "name": "LOG1PEXP",
-      "description": "Computes ln(1 + e^x) without overflow.",
-      "parameters": [
-        {
-          "name": "x",
-          "description": "Dimensionless real number.",
->>>>>>> origin/dev-001
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -1006,7 +996,6 @@
       }
     },
     {
-<<<<<<< HEAD
       "id": "FRESNEL_S",
       "name": "FRESNEL_S",
       "description": "Computes the Fresnel integral S(x).",
@@ -1014,15 +1003,6 @@
         {
           "name": "x",
           "description": "Dimensionless finite real number.",
-=======
-      "id": "LOG1MEXP",
-      "name": "LOG1MEXP",
-      "description": "Computes ln(1 - e^x) for x at most 0.",
-      "parameters": [
-        {
-          "name": "x",
-          "description": "Dimensionless real number at most 0; 0 gives minus infinity.",
->>>>>>> origin/dev-001
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -1033,7 +1013,6 @@
       }
     },
     {
-<<<<<<< HEAD
       "id": "FRESNEL_F",
       "name": "FRESNEL_F",
       "description": "Computes the Fresnel auxiliary function f(x).",
@@ -1041,21 +1020,6 @@
         {
           "name": "x",
           "description": "Dimensionless finite real number >= 0.",
-=======
-      "id": "LOGADDEXP",
-      "name": "LOGADDEXP",
-      "description": "Computes ln(e^a + e^b) without overflow.",
-      "parameters": [
-        {
-          "name": "a",
-          "description": "Dimensionless real number.",
-          "type": "number",
-          "dimensionality": "scalar"
-        },
-        {
-          "name": "b",
-          "description": "Dimensionless real number.",
->>>>>>> origin/dev-001
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -1066,7 +1030,6 @@
       }
     },
     {
-<<<<<<< HEAD
       "id": "FRESNEL_G",
       "name": "FRESNEL_G",
       "description": "Computes the Fresnel auxiliary function g(x).",
@@ -1074,21 +1037,6 @@
         {
           "name": "x",
           "description": "Dimensionless finite real number >= 0.",
-=======
-      "id": "LOGSUBEXP",
-      "name": "LOGSUBEXP",
-      "description": "Computes ln(e^a - e^b) for a at least b.",
-      "parameters": [
-        {
-          "name": "a",
-          "description": "Dimensionless real number, at least b.",
-          "type": "number",
-          "dimensionality": "scalar"
-        },
-        {
-          "name": "b",
-          "description": "Dimensionless real number, at most a.",
->>>>>>> origin/dev-001
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -1099,7 +1047,6 @@
       }
     },
     {
-<<<<<<< HEAD
       "id": "SIN_INTEGRAL",
       "name": "SIN_INTEGRAL",
       "description": "Computes the sine integral Si(x).",
@@ -1109,17 +1056,6 @@
           "description": "Dimensionless finite real number.",
           "type": "number",
           "dimensionality": "scalar"
-=======
-      "id": "LOGSUMEXP",
-      "name": "LOGSUMEXP",
-      "description": "Computes ln of the sum of e^x over one range, without overflow.",
-      "parameters": [
-        {
-          "name": "xs",
-          "description": "One range of dimensionless real numbers; an empty range gives minus infinity.",
-          "type": "number",
-          "dimensionality": "matrix"
->>>>>>> origin/dev-001
         }
       ],
       "result": {
@@ -1128,7 +1064,6 @@
       }
     },
     {
-<<<<<<< HEAD
       "id": "SIN_INTEGRAL_SI",
       "name": "SIN_INTEGRAL_SI",
       "description": "Computes si(x) = Si(x) - pi/2.",
@@ -1342,7 +1277,128 @@
           "description": "Dimensionless finite real number.",
           "type": "number",
           "dimensionality": "scalar"
-=======
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SIN_COS_INTEGRAL",
+      "name": "SIN_COS_INTEGRAL",
+      "description": "Computes the sine and cosine integrals Si(x) and Ci(x) as one row of two cells.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LOG1PEXP",
+      "name": "LOG1PEXP",
+      "description": "Computes ln(1 + e^x) without overflow.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless real number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LOG1MEXP",
+      "name": "LOG1MEXP",
+      "description": "Computes ln(1 - e^x) for x at most 0.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless real number at most 0; 0 gives minus infinity.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LOGADDEXP",
+      "name": "LOGADDEXP",
+      "description": "Computes ln(e^a + e^b) without overflow.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Dimensionless real number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Dimensionless real number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LOGSUBEXP",
+      "name": "LOGSUBEXP",
+      "description": "Computes ln(e^a - e^b) for a at least b.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Dimensionless real number, at least b.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Dimensionless real number, at most a.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LOGSUMEXP",
+      "name": "LOGSUMEXP",
+      "description": "Computes ln of the sum of e^x over one range, without overflow.",
+      "parameters": [
+        {
+          "name": "xs",
+          "description": "One range of dimensionless real numbers; an empty range gives minus infinity.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
       "id": "LOGSUMEXP_WEIGHTED",
       "name": "LOGSUMEXP_WEIGHTED",
       "description": "Computes ln|s| and the sign of s for s = sum of w e^x, over two ranges of the same size; the result is one row with ln|s| and the sign.",
@@ -1358,7 +1414,6 @@
           "description": "One range of real weights, the same size as xs.",
           "type": "number",
           "dimensionality": "matrix"
->>>>>>> origin/dev-001
         }
       ],
       "result": {
@@ -1367,15 +1422,6 @@
       }
     },
     {
-<<<<<<< HEAD
-      "id": "SIN_COS_INTEGRAL",
-      "name": "SIN_COS_INTEGRAL",
-      "description": "Computes the sine and cosine integrals Si(x) and Ci(x) as one row of two cells.",
-      "parameters": [
-        {
-          "name": "x",
-          "description": "Dimensionless finite real number > 0.",
-=======
       "id": "LOGIT",
       "name": "LOGIT",
       "description": "Computes the log-odds ln(p / (1 - p)).",
@@ -1383,16 +1429,12 @@
         {
           "name": "p",
           "description": "Dimensionless probability from 0 to 1.",
->>>>>>> origin/dev-001
           "type": "number",
           "dimensionality": "scalar"
         }
       ],
       "result": {
         "type": "number",
-<<<<<<< HEAD
-        "dimensionality": "matrix"
-=======
         "dimensionality": "scalar"
       }
     },
@@ -1668,7 +1710,6 @@
       "result": {
         "type": "number",
         "dimensionality": "scalar"
->>>>>>> origin/dev-001
       }
     },
     {
