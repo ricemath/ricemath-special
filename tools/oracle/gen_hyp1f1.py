@@ -9,25 +9,25 @@ import argparse
 import importlib
 import itertools
 import pathlib
+from typing import Any
 
 np = importlib.import_module("numpy")
 mp = importlib.import_module("mpmath")
-mp.mp.dps = 60
 PER_ROW = 40
 Point = tuple[float, float, float]
 
 
-def uni(rng: object, lo: float, hi: float) -> float:
+def uni(rng: Any, lo: float, hi: float) -> float:
     """Draw a uniform float."""
     return float(rng.uniform(lo, hi))
 
 
-def fmt(v: object) -> str:
+def fmt(v: Any) -> str:
     """Write a value with 22 significant digits."""
     return mp.nstr(v, 22)
 
 
-def brute(point: Point, *, regularized: bool) -> object:
+def brute(point: Point, *, regularized: bool) -> Any:
     """Direct sum at high precision: the check of mpmath and the value at the poles of Gamma."""
     with mp.workdps(200 + int(0.5 * abs(point[2])) + int(2 * abs(point[0]))):
         a, b, x = (mp.mpf(v) for v in point)
@@ -45,7 +45,7 @@ def brute(point: Point, *, regularized: bool) -> object:
         raise RuntimeError(message)
 
 
-def points(rng: object) -> list[Point]:
+def points(rng: Any) -> list[Point]:
     """Grid, random and hard points inside the region of the crate."""
     pts = list(
         itertools.product(
@@ -101,7 +101,7 @@ def rows(kind: str, items: list[str]) -> list[str]:
 
 def text(point: Point, *rest: str) -> str:
     """One point: the three arguments, then the other fields."""
-    return ",".join([repr(float(v)) for v in point] + list(rest))
+    return ",".join([repr(v) for v in point] + list(rest))
 
 
 def main() -> None:
@@ -166,4 +166,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    with mp.workdps(60):
+        main()
