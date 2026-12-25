@@ -5,7 +5,7 @@ use ricemath_special::Float;
 use ricemath_special::stable as s;
 
 /// First number of the stable helpers; number `STABLE_BASE + i` is entry `i` of `STABLE_NAMES`.
-pub(crate) const STABLE_BASE: u32 = 100;
+pub(crate) const STABLE_BASE: u32 = 200;
 
 const X: &[&str] = &["x"];
 const AB: &[&str] = &["a", "b"];

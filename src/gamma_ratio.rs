@@ -108,6 +108,16 @@ fn exp_ln_gamma_ratio<T: Float>(a: T, b: T) -> T {
 ///
 /// - [`gamma`](crate::gamma()): single gamma value.
 /// - [`pochhammer`]: rising factorial preserving a separate increment.
+///
+/// # References
+///
+/// Sources of the method, from `spec/gamma_ratio.yaml` (a locator is written only if it was read):
+///
+/// - The definitions, series, continued fractions, recurrences and reflection formulas of the gamma, beta, error and incomplete gamma and beta functions, as the handbooks give them; no source text was read in the seed session (locator: missing; read: none).
+/// - Abramowitz, M. and Stegun, I. A. (1964), Handbook of Mathematical Functions (public domain), and the NIST Digital Library of Mathematical Functions (locator: missing; read: none).
+/// - scipy.special (BSD-3-Clause), scipy 1.16.3; its xsf code was not read or ported (locator: route X values only; source not read; read: none).
+///
+/// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn gamma_ratio<T: Float>(a: T, b: T) -> Result<T, Error> {
     check_positive("a", a)?;
     check_positive("b", b)?;
@@ -162,6 +172,16 @@ pub fn gamma_ratio<T: Float>(a: T, b: T) -> Result<T, Error> {
 ///
 /// - [`gamma_ratio`]: ratio of two independently supplied gamma arguments.
 /// - [`gamma`](crate::gamma()): single gamma value.
+///
+/// # References
+///
+/// Sources of the method, from `spec/gamma_ratio.yaml` (a locator is written only if it was read):
+///
+/// - The definitions, series, continued fractions, recurrences and reflection formulas of the gamma, beta, error and incomplete gamma and beta functions, as the handbooks give them; no source text was read in the seed session (locator: missing; read: none).
+/// - Abramowitz, M. and Stegun, I. A. (1964), Handbook of Mathematical Functions (public domain), and the NIST Digital Library of Mathematical Functions (locator: missing; read: none).
+/// - scipy.special (BSD-3-Clause), scipy 1.16.3; its xsf code was not read or ported (locator: route X values only; source not read; read: none).
+///
+/// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn pochhammer<T: Float>(x: T, n: T) -> Result<T, Error> {
     check_positive("x", x)?;
     check_non_negative("n", n)?;
@@ -226,6 +246,14 @@ fn check_binomial<T: Float>(n: T, k: T) -> Result<(), Error> {
 ///
 /// # See also
 /// [`ln_binomial`], [`crate::beta()`], [`pochhammer`].
+///
+/// # References
+///
+/// Sources of the method, from `spec/binomial.yaml` (a locator is written only if it was read):
+///
+/// - Definitions and gamma recurrence; no source text read or code ported (locator: missing; read: none).
+///
+/// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn binomial<T: Float>(n: T, k: T) -> Result<T, Error> {
     check_binomial(n, k)?;
     if k == T::ZERO || k == n {
@@ -272,6 +300,14 @@ pub fn binomial<T: Float>(n: T, k: T) -> Result<T, Error> {
 ///
 /// # See also
 /// [`binomial`], [`crate::ln_beta()`], [`ln_pochhammer`].
+///
+/// # References
+///
+/// Sources of the method, from `spec/binomial.yaml` (a locator is written only if it was read):
+///
+/// - Definitions and gamma recurrence; no source text read or code ported (locator: missing; read: none).
+///
+/// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn ln_binomial<T: Float>(n: T, k: T) -> Result<T, Error> {
     check_binomial(n, k)?;
     if k == T::ZERO || k == n {
@@ -306,6 +342,14 @@ pub fn ln_binomial<T: Float>(n: T, k: T) -> Result<T, Error> {
 ///
 /// # See also
 /// [`pochhammer`], [`gamma_ratio`], [`ln_binomial`].
+///
+/// # References
+///
+/// Sources of the method, from `spec/binomial.yaml` (a locator is written only if it was read):
+///
+/// - Definitions and gamma recurrence; no source text read or code ported (locator: missing; read: none).
+///
+/// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn ln_pochhammer<T: Float>(x: T, n: T) -> Result<T, Error> {
     check_positive("x", x)?;
     check_non_negative("n", n)?;
