@@ -4,7 +4,8 @@
     clippy::indexing_slicing,
     clippy::multiple_unsafe_ops_per_block,
     clippy::undocumented_unsafe_blocks,
-    clippy::float_cmp
+    clippy::float_cmp,
+    reason = "test code: fixture rows are parsed and indexed directly; each C call has a local out value"
 )]
 
 use core::ptr;
