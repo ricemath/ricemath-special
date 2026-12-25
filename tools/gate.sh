@@ -166,7 +166,7 @@ FIXED = (
     "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
     "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
 )
-FOLDERS = ("src/", "tests/", "examples/")
+FOLDERS = ("src/", "tests/", "examples/", "benches/")
 # Paths outside the fixed list that a test or the build reads (the include key of Cargo.toml).
 EXTRA = ()
 REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
@@ -481,6 +481,36 @@ python3 -m venv --system-site-packages target/pyo3-venv
   RICEMATH_SPECIAL_LIB="$WHEEL_ROOT/target/release/libricemath_special_capi.so" \
   "$WHEEL_ROOT/target/pyo3-venv/bin/python" -m pytest -q -p no:cacheprovider --rootdir . "$WHEEL_ROOT/python/pyo3/tests")
 
+step "Python: keep.rs lists every C function, free-threaded feature checks, source package installs with no C library"
+python3 -I tools/gen_keep.py --check
+(cd python/pyo3 && cargo check --offline --locked $J --target-dir "$WHEEL_ROOT/target/pyo3-ft" --no-default-features --features free-threaded)
+rm -rf target/sdist-out target/sdist-check
+(cd python && maturin sdist --out "$WHEEL_ROOT/target/sdist-out")
+python3 -I - target/sdist-out <<'PY'
+import sys
+import tarfile
+from pathlib import Path
+
+archives = sorted(Path(sys.argv[1]).glob("*.tar.gz"))
+if len(archives) != 1:
+    raise SystemExit(f"source package: expected one .tar.gz, found {archives}")
+with tarfile.open(archives[0]) as tar:
+    names = [member.name.split("/", 1)[1] for member in tar.getmembers() if "/" in member.name]
+bad = [n for n in names if n.endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd")) or "/_lib/" in n]
+if bad:
+    raise SystemExit(f"source package holds built files: {bad}")
+for want in ("Cargo.toml", "Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs", "capi/Cargo.toml",
+             "capi/src/lib.rs", "python/pyo3/Cargo.toml", "python/pyo3/Cargo.lock", "python/pyo3/src/lib.rs",
+             "python/pyo3/src/keep.rs"):
+    if want not in names:
+        raise SystemExit(f"source package lacks {want}")
+for folder in ("src/", "capi/src/", "python/pyo3/src/"):
+    if not any(n.startswith(folder) and n.endswith(".rs") for n in names):
+        raise SystemExit(f"source package has no Rust source under {folder}")
+print("source package contents checked")
+PY
+bash tools/python/sdist_install_check.sh target/sdist-out target/python/fixture_results.tsv
+
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath RICEMATH_REPO_TESTS=1
 step "R: package of r/ over the C library, installed and tested under testthat"
 bash r/tools/gate_step.sh
@@ -500,6 +530,11 @@ for tool in gofumpt goimports; do
 done
 step "Go: staticcheck and golangci-lint"
 (cd go && staticcheck -tags ricemath_capi ./...)
+# golangci-lint needs a writable cache; fall back to target/ when the home cache is not writable.
+if ! mkdir -p "${GOLANGCI_LINT_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/golangci-lint}" 2>/dev/null; then
+  export GOLANGCI_LINT_CACHE="$PWD/target/golangci-lint-cache"
+  mkdir -p "$GOLANGCI_LINT_CACHE"
+fi
 (cd go && golangci-lint run --build-tags ricemath_capi ./...)
 step "Go: tests with the race detector, benchmarks once"
 (cd go && CGO_ENABLED=1 go test -tags ricemath_capi -race -count=1 ./... && CGO_ENABLED=1 go test -tags ricemath_capi -run '^$' -bench . -benchtime 1x ./...)
@@ -532,6 +567,9 @@ step "Ada: AUnit tests for Float and Long_Float"
 # A missing AUnit dependency fails this build with the project name.
 gprbuild -j2 -P ada/tests/ricemath_special_tests.gpr -q
 "$RICEMATH_ADA_OBJ/bin/test_runner"
+
+step "Ada: every uncertainty function of the C header has an Ada form"
+cargo test --offline --locked $J --test ada_uncertain_coverage
 
 step "Perl: perl -c and podchecker (perl/)"
 while IFS= read -r -d '' f; do
@@ -689,5 +727,29 @@ cppcheck --platform=win64 --enable=warning,style,performance,portability --error
 step "XLL: UDF harness under wine"
 cargo run --offline --locked $J --quiet -p ricemath-special-wasm --example fixture_results > target/xll/fixture_results.tsv
 WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_special.xll target/xll/fixture_results.tsv tests/fixtures
+
+step "Fortran and COBOL: tests of fortran/ and cobol/ against the C library"
+cargo build --offline --locked $J --release -p ricemath-special-capi
+mkdir -p target/langs
+cargo run --offline --locked $J --release --quiet -p ricemath-special-wasm --example fixture_results > target/langs/fixture_results.tsv
+export PATH="$PATH:$HOME/.local/rlang/bin"
+for tool in fpm gfortran cobc cc python3; do
+  command -v "$tool" >/dev/null || { echo "ERROR: required tool $tool is missing"; exit 1; }
+done
+COBC_MAJOR=$(cobc --version | sed -n '1s/.* \([0-9][0-9]*\)\.[0-9].*/\1/p')
+if [ -z "$COBC_MAJOR" ] || [ "$COBC_MAJOR" -lt 3 ]; then echo "ERROR: GnuCOBOL 3 or later is required"; exit 1; fi
+LANG_LIB="$PWD/target/release"
+step "Fortran: fpm test (replay, uncertain, errors)"
+(cd fortran && LIBRARY_PATH="$LANG_LIB" LD_LIBRARY_PATH="$LANG_LIB" RICEMATH_FIXTURES="$PWD/../tests/fixtures" RICEMATH_SPECIAL_RESULTS="$PWD/../target/langs/fixture_results.tsv" RICEMATH_SPECIAL_UNCERTAIN_REFERENCE="$PWD/../tests/data/uncertain_reference.tsv" fpm test --profile release)
+step "COBOL: replay and uncertain tests with cobc"
+python3 -I cobol/tools/gen_dispatch.py capi/include/ricemath_special.h target/langs/cobol
+cc -c -Icapi/include target/langs/cobol/rmcob_f32.c -o target/langs/cobol/shim.o
+for t in replay uncertain; do
+  cobc -x -Wall -fstatic-call -I cobol/copy -I target/langs/cobol -o "target/langs/cobol/$t" "cobol/tests/$t.cob" target/langs/cobol/shim.o "$LANG_LIB/libricemath_special_capi.a" -lpthread -ldl -lm
+done
+target/langs/cobol/replay target/langs/fixture_results.tsv | tee target/langs/cobol/replay.out
+grep -q "replay: ok" target/langs/cobol/replay.out
+target/langs/cobol/uncertain tests/data/uncertain_reference.tsv | tee target/langs/cobol/uncertain.out
+grep -q "uncertain: ok" target/langs/cobol/uncertain.out
 
 printf '\nGATE GREEN\n'

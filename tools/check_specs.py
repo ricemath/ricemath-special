@@ -14,6 +14,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MODULES = [
+    "expint_ei",
     "gamma",
     "polygamma",
     "beta",
@@ -28,9 +29,15 @@ MODULES = [
     "struve",
     "bessel",
     "bessel_real",
+    "bessel_zeros",
     "airy",
     "lambert_w",
     "faddeeva",
+    "hyp1f1",
+    "hyp2f1",
+    "polylog",
+    "fresnel",
+    "trig_integrals",
 ]
 KEYS = [
     "name",
@@ -149,7 +156,7 @@ def check_ownership(
         if f in owner:
             errors.append(f"{where}: {f} is also in {owner[f]}")
         owner[f] = where
-        if f"pub fn {f}<" not in text:
+        if f"pub fn {f}<" not in text and f"pub fn {f}(" not in text:
             errors.append(f"{where}: signatures do not name pub fn {f}")
 
 

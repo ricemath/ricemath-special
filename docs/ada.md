@@ -37,6 +37,7 @@ package E  is new Ricemath_Special.Erf (Long_Float);
 package X  is new Ricemath_Special.Erfcx (Long_Float);
 package IG is new Ricemath_Special.Incomplete_Gamma (G);
 package GI is new Ricemath_Special.Gamma_Inv (Long_Float);
+package EI is new Ricemath_Special.Erf_Inv (Long_Float, X);
 package IB is new Ricemath_Special.Incomplete_Beta (G);
 package BI is new Ricemath_Special.Beta_Inc_Inv (G, IB);
 package PG is new Ricemath_Special.Polygamma (G);
@@ -572,6 +573,111 @@ R1 : constant GI.R.Result := GI.Gamma_P_Inv (2.0, 0.5);
 R1 : constant GI.R.Result := GI.Gamma_Q_Inv (2.0, 0.5);
 ```
 
+### Erf_Inv
+
+**In plain words:** Answers this question: which `x` gives `erf(x) = p`? Use it to turn a chance into a distance from the mean.
+
+**Ada call:** `function Erf_Inv (P : Real) return R.Result` in `Ricemath_Special.Erf_Inv`, used as `EI.Erf_Inv (0.5)`.
+
+**Parameter types:** `Real` is the float type of the instance (`Float` or `Long_Float`).
+
+**Units:** none. The input and the result are plain numbers.
+
+**Result:** `Ok` is True and `Value` holds the number.
+
+**It fails when:** `P` is not finite or outside -1 to 1 (Invalid_Input `p`). `P` is -1 or 1 (No_Value). The solver needs over 100 steps (No_Convergence). `P` = 0 gives 0.
+
+**Example:**
+
+```ada
+R1 : constant EI.R.Result := EI.Erf_Inv (0.5);
+--  R1.Ok = True, R1.Value = 4.76936276204470E-01 (Long_Float)
+```
+
+### Erfc_Inv
+
+**In plain words:** Answers this question: which `x` gives `erfc(x) = q`? Use it when `q` is a small tail chance that you know with full accuracy.
+
+**Ada call:** `function Erfc_Inv (Q : Real) return R.Result` in `Ricemath_Special.Erf_Inv`, used as `EI.Erfc_Inv (0.1)`.
+
+**Parameter types:** `Real` is the float type of the instance (`Float` or `Long_Float`).
+
+**Units:** none. The input and the result are plain numbers.
+
+**Result:** `Ok` is True and `Value` holds the number.
+
+**It fails when:** `Q` is not finite or outside 0 to 2 (Invalid_Input `q`). `Q` is 0 or 2 (No_Value). The solver needs over 100 steps (No_Convergence). `Q` = 1 gives 0.
+
+**Example:**
+
+```ada
+R1 : constant EI.R.Result := EI.Erfc_Inv (0.1);
+--  R1.Ok = True, R1.Value = 1.16308715367667E+00 (Long_Float)
+```
+
+### Normal_Quantile
+
+**In plain words:** Answers this question: which `x` gives `Phi(x) = p` for the standard normal curve?
+
+**Ada call:** `function Normal_Quantile (P : Real) return R.Result` in `Ricemath_Special.Erf_Inv`, used as `EI.Normal_Quantile (0.975)`.
+
+**Parameter types:** `Real` is the float type of the instance (`Float` or `Long_Float`).
+
+**Units:** none. The input and the result are plain numbers.
+
+**Result:** `Ok` is True and `Value` holds the number.
+
+**It fails when:** `P` is not finite or outside 0 to 1 (Invalid_Input `p`). `P` is 0 or 1 (No_Value). No_Convergence as `Erf_Inv`.
+
+**Example:**
+
+```ada
+R1 : constant EI.R.Result := EI.Normal_Quantile (0.975);
+--  R1.Ok = True, R1.Value = 1.95996398454005E+00 (Long_Float)
+```
+
+### Normal_Quantile_Upper
+
+**In plain words:** Answers this question: which `x` gives `1 - Phi(x) = q`? Use it for a p-value.
+
+**Ada call:** `function Normal_Quantile_Upper (Q : Real) return R.Result` in `Ricemath_Special.Erf_Inv`, used as `EI.Normal_Quantile_Upper (0.025)`.
+
+**Parameter types:** `Real` is the float type of the instance (`Float` or `Long_Float`).
+
+**Units:** none. The input and the result are plain numbers.
+
+**Result:** `Ok` is True and `Value` holds the number.
+
+**It fails when:** `Q` is not finite or outside 0 to 1 (Invalid_Input `q`). `Q` is 0 or 1 (No_Value). No_Convergence as `Erf_Inv`.
+
+**Example:**
+
+```ada
+R1 : constant EI.R.Result := EI.Normal_Quantile_Upper (0.025);
+--  R1.Ok = True, R1.Value = 1.95996398454005E+00 (Long_Float)
+```
+
+### Ln_Normal_Quantile
+
+**In plain words:** Answers this question: which `x` gives `ln(Phi(x)) = ln_p`? Use it when `p` is too small for a plain number.
+
+**Ada call:** `function Ln_Normal_Quantile (Ln_P : Real) return R.Result` in `Ricemath_Special.Erf_Inv`, used as `EI.Ln_Normal_Quantile (-1.0)`.
+
+**Parameter types:** `Real` is the float type of the instance (`Float` or `Long_Float`).
+
+**Units:** none. The input and the result are plain numbers.
+
+**Result:** `Ok` is True and `Value` holds the number.
+
+**It fails when:** `Ln_P` is not finite or above 0 (Invalid_Input `ln_p`). `Ln_P` is 0 (No_Value). No_Convergence as `Erf_Inv`.
+
+**Example:**
+
+```ada
+R1 : constant EI.R.Result := EI.Ln_Normal_Quantile (-1.0);
+--  R1.Ok = True, R1.Value = -3.37474963764202E-01 (Long_Float)
+```
+
 ### Beta_Inc
 
 **In plain words:** Gives the chance that a beta-distributed random value is at most `x`. Use it for rates and fractions, and for the t, F and binomial tests.
@@ -936,3 +1042,56 @@ MIT or Apache-2.0, at your option.
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-special/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-special/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+### Measured forms of more functions
+
+Each C function with a `_propagate` form has a Measured overload with the same name in `Ricemath_Special.Uncertain`. The 15 functions below were added last. Each has a plain call and a Measured call (`X.Y` is an input with a standard deviation `Y`). The plain call comes first, in the package of the plain function. The exact leading inputs of `Polygamma`, `Expint_En` and `Binomial_Cdf` are plain values and carry no deviation. Correlations are not passed: the inputs are independent.
+
+```ada
+--  Erfcx package (instance Ex): the plain call, then the Measured call.
+P1 : constant Ex.R.Result := Ex.Erfi (1.0);
+M1 : constant U.Result := U.Erfi ((Value => 1.0, Std_Dev => 0.02));
+P2 : constant Ex.R.Result := Ex.Ln_Erfc (1.0);
+M2 : constant U.Result := U.Ln_Erfc ((Value => 1.0, Std_Dev => 0.02));
+P3 : constant Ex.R.Result := Ex.Normal_Cdf (1.0);
+M3 : constant U.Result := U.Normal_Cdf ((Value => 1.0, Std_Dev => 0.02));
+P4 : constant Ex.R.Result := Ex.Ln_Normal_Cdf (1.0);
+M4 : constant U.Result := U.Ln_Normal_Cdf ((Value => 1.0, Std_Dev => 0.02));
+
+--  Gamma_Ratio package (instance Gr).
+P5 : constant Gr.R.Result := Gr.Ln_Pochhammer (3.0, 2.0);
+M5 : constant U.Result :=
+  U.Ln_Pochhammer ((3.0, 0.05), (2.0, 0.05));
+P6 : constant Gr.R.Result := Gr.Binomial (10.0, 3.0);
+M6 : constant U.Result := U.Binomial ((10.0, 0.1), (3.0, 0.1));
+P7 : constant Gr.R.Result := Gr.Ln_Binomial (10.0, 3.0);
+M7 : constant U.Result := U.Ln_Binomial ((10.0, 0.1), (3.0, 0.1));
+
+--  Incomplete_Beta package (instance Ib).
+P8 : constant Ib.R.Result := Ib.Beta_Inc_C (2.0, 3.0, 0.4);
+M8 : constant U.Result :=
+  U.Beta_Inc_C ((2.0, 0.05), (3.0, 0.05), (0.4, 0.01));
+P9 : constant Ib.R.Result := Ib.Student_T_Cdf (5.0, 1.3);
+M9 : constant U.Result := U.Student_T_Cdf ((5.0, 0.1), (1.3, 0.05));
+P10 : constant Ib.R.Result := Ib.F_Cdf (4.0, 6.0, 1.5);
+M10 : constant U.Result :=
+  U.F_Cdf ((4.0, 0.1), (6.0, 0.1), (1.5, 0.05));
+P11 : constant Ib.R.Result := Ib.F_Sf (4.0, 6.0, 1.5);
+M11 : constant U.Result :=
+  U.F_Sf ((4.0, 0.1), (6.0, 0.1), (1.5, 0.05));
+P12 : constant Ib.R.Result := Ib.Binomial_Cdf (3.0, 10.0, 0.3);
+M12 : constant U.Result :=
+  U.Binomial_Cdf (3.0, 10.0, (0.3, 0.01));
+
+--  Incomplete_Gamma package (instance Ig).
+P13 : constant Ig.R.Result := Ig.Expint_E1 (1.5);
+M13 : constant U.Result := U.Expint_E1 ((1.5, 0.05));
+P14 : constant Ig.R.Result := Ig.Expint_En (2, 1.5);
+M14 : constant U.Result := U.Expint_En (2, (1.5, 0.05));
+
+--  Polygamma package (instance Pg).
+P15 : constant Pg.R.Result := Pg.Polygamma (2, 1.5);
+M15 : constant U.Result := U.Polygamma (2, (1.5, 0.05));
+```
+
+`tests/ada_uncertain_coverage.rs` runs in the gate. It reads the C header and `ada/ricemath_special-uncertain.ads` and fails, with the name of the function, when a function with a `_u` or `_propagate` form has no Measured overload in Ada.

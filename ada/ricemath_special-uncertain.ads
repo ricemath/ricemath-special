@@ -72,57 +72,144 @@ is
    --  "std_dev".
 
    function Beta (A, B : Measured) return Result;
-   --  Measured form of the plain Beta: one Measured for each input.
+   --  Measured form of the plain Beta.
 
    function Ln_Beta (A, B : Measured) return Result;
-   --  Measured form of the plain Ln_Beta: one Measured for each input.
+   --  Measured form of the plain Ln_Beta.
 
    function Beta_Inc_Inv (A, B, P : Measured) return Result;
-   --  Measured form of the plain Beta_Inc_Inv: one Measured for each input.
+   --  Measured form of the plain Beta_Inc_Inv.
 
    function Erf (X : Measured) return Result;
-   --  Measured form of the plain Erf: one Measured for each input.
+   --  Measured form of the plain Erf.
 
    function Erfc (X : Measured) return Result;
-   --  Measured form of the plain Erfc: one Measured for each input.
+   --  Measured form of the plain Erfc.
 
    function Erfcx (X : Measured) return Result;
-   --  Measured form of the plain Erfcx: one Measured for each input.
+   --  Measured form of the plain Erfcx.
 
    function Dawson (X : Measured) return Result;
-   --  Measured form of the plain Dawson: one Measured for each input.
+   --  Measured form of the plain Dawson.
 
    function Gamma (X : Measured) return Result;
-   --  Measured form of the plain Gamma: one Measured for each input.
+   --  Measured form of the plain Gamma.
 
    function Ln_Gamma (X : Measured) return Result;
-   --  Measured form of the plain Ln_Gamma: one Measured for each input.
+   --  Measured form of the plain Ln_Gamma.
 
    function Gamma_P_Inv (A, P : Measured) return Result;
-   --  Measured form of the plain Gamma_P_Inv: one Measured for each input.
+   --  Measured form of the plain Gamma_P_Inv.
 
    function Gamma_Q_Inv (A, Q : Measured) return Result;
-   --  Measured form of the plain Gamma_Q_Inv: one Measured for each input.
+   --  Measured form of the plain Gamma_Q_Inv.
 
    function Gamma_Ratio (A, B : Measured) return Result;
-   --  Measured form of the plain Gamma_Ratio: one Measured for each input.
+   --  Measured form of the plain Gamma_Ratio.
 
    function Pochhammer (X, N : Measured) return Result;
-   --  Measured form of the plain Pochhammer: one Measured for each input.
+   --  Measured form of the plain Pochhammer.
 
    function Beta_Inc (A, B, X : Measured) return Result;
-   --  Measured form of the plain Beta_Inc: one Measured for each input.
+   --  Measured form of the plain Beta_Inc.
 
    function Gamma_P (A, X : Measured) return Result;
-   --  Measured form of the plain Gamma_P: one Measured for each input.
+   --  Measured form of the plain Gamma_P.
 
    function Gamma_Q (A, X : Measured) return Result;
-   --  Measured form of the plain Gamma_Q: one Measured for each input.
+   --  Measured form of the plain Gamma_Q.
 
    function Digamma (X : Measured) return Result;
-   --  Measured form of the plain Digamma: one Measured for each input.
+   --  Measured form of the plain Digamma.
 
    function Trigamma (X : Measured) return Result;
-   --  Measured form of the plain Trigamma: one Measured for each input.
+   --  Measured form of the plain Trigamma.
+
+   function Erf_Inv (Q : Measured) return Result;
+   --  Measured form of the plain Erf_Inv.
+
+   function Erfc_Inv (Q : Measured) return Result;
+   --  Measured form of the plain Erfc_Inv.
+
+   function Normal_Quantile (P : Measured) return Result;
+   --  Measured form of the plain Normal_Quantile.
+
+   function Normal_Quantile_Upper (Q : Measured) return Result;
+   --  Measured form of the plain Normal_Quantile_Upper.
+
+   function Ln_Normal_Quantile (LN_P : Measured) return Result;
+   --  Measured form of the plain Ln_Normal_Quantile.
+
+   function Zeta (S : Measured) return Result;
+   --  Measured form of the plain Zeta.
+
+   function Zetac (S : Measured) return Result;
+   --  Measured form of the plain Zetac.
+
+   function Dilog (X : Measured) return Result;
+   --  Measured form of the plain Dilog.
+
+   function Dirichlet_Eta (S : Measured) return Result;
+   --  Measured form of the plain Dirichlet_Eta.
+
+   function Struve_H0 (X : Measured) return Result;
+   --  Measured form of the plain Struve_H0.
+
+   function Struve_H1 (X : Measured) return Result;
+   --  Measured form of the plain Struve_H1.
+
+   function Struve_L0 (X : Measured) return Result;
+   --  Measured form of the plain Struve_L0.
+
+   function Struve_L1 (X : Measured) return Result;
+   --  Measured form of the plain Struve_L1.
+
+   function Hurwitz_Zeta (S, Q : Measured) return Result;
+   --  Measured form of the plain Hurwitz_Zeta.
+
+   function Erfi (X : Measured) return Result;
+   --  Measured form of the plain Erfi.
+
+   function Ln_Erfc (X : Measured) return Result;
+   --  Measured form of the plain Ln_Erfc.
+
+   function Normal_Cdf (X : Measured) return Result;
+   --  Measured form of the plain Normal_Cdf.
+
+   function Ln_Normal_Cdf (X : Measured) return Result;
+   --  Measured form of the plain Ln_Normal_Cdf.
+
+   function Ln_Pochhammer (X, N : Measured) return Result;
+   --  Measured form of the plain Ln_Pochhammer.
+
+   function Binomial (N, K : Measured) return Result;
+   --  Measured form of the plain Binomial.
+
+   function Ln_Binomial (N, K : Measured) return Result;
+   --  Measured form of the plain Ln_Binomial.
+
+   function Beta_Inc_C (A, B, X : Measured) return Result;
+   --  Measured form of the plain Beta_Inc_C.
+
+   function Student_T_Cdf (Df, T : Measured) return Result;
+   --  Measured form of the plain Student_T_Cdf.
+
+   function F_Cdf (D1, D2, X : Measured) return Result;
+   --  Measured form of the plain F_Cdf.
+
+   function F_Sf (D1, D2, X : Measured) return Result;
+   --  Measured form of the plain F_Sf.
+
+   function Expint_E1 (X : Measured) return Result;
+   --  Measured form of the plain Expint_E1.
+
+   function Expint_En (N : Natural; X : Measured) return Result;
+   --  Measured form of the plain Expint_En.
+
+   function Polygamma (N : Natural; X : Measured) return Result;
+   --  Measured form of the plain Polygamma.
+
+   function Binomial_Cdf (K, N : Real; P : Measured) return Result;
+   --  Measured form of the plain Binomial_Cdf.
 
 end Ricemath_Special.Uncertain;
