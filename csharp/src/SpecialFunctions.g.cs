@@ -2382,7 +2382,7 @@ public static partial class SpecialFunctions
     /// <param name="len">An input of the function.</param>
     /// <returns>The value of the function.</returns>
     /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
-    public static float AiryAiZerosF32(float len)
+    public static float AiryAiZeros(float len)
     {
         ErrorDetail detail = default;
         int code = Native.AiryAiZerosF32(len, out float result, ref detail);
@@ -2404,7 +2404,7 @@ public static partial class SpecialFunctions
     /// <param name="len">An input of the function.</param>
     /// <returns>The value of the function.</returns>
     /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
-    public static float AiryAipZerosF32(float len)
+    public static float AiryAipZeros(float len)
     {
         ErrorDetail detail = default;
         int code = Native.AiryAipZerosF32(len, out float result, ref detail);
@@ -2426,7 +2426,7 @@ public static partial class SpecialFunctions
     /// <param name="len">An input of the function.</param>
     /// <returns>The value of the function.</returns>
     /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
-    public static float AiryBiZerosF32(float len)
+    public static float AiryBiZeros(float len)
     {
         ErrorDetail detail = default;
         int code = Native.AiryBiZerosF32(len, out float result, ref detail);
@@ -2448,7 +2448,7 @@ public static partial class SpecialFunctions
     /// <param name="len">An input of the function.</param>
     /// <returns>The value of the function.</returns>
     /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
-    public static float AiryBipZerosF32(float len)
+    public static float AiryBipZeros(float len)
     {
         ErrorDetail detail = default;
         int code = Native.AiryBipZerosF32(len, out float result, ref detail);
