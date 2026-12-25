@@ -1,7 +1,7 @@
 # Distribution functions (Rust): expansion note
 
 Row SPECIAL-DISTRIBUTION-FUNCTIONS-RS. Module `src/distributions.rs`, spec `spec/distributions.yaml`, test
-`tests/distributions.rs`, generator `tools/oracle/gen_distributions.py` (table `tests/data/distributions.tsv`).
+`tests/distributions.rs`, generator `tools/oracle/gen_distributions.py` (table `tests/data/distributions/distributions.tsv`).
 `capi/` and the language folders are not changed: later tasks for other languages read the signatures below.
 
 ## Draft specs and names
@@ -50,7 +50,7 @@ probability so that a small tail keeps its digits. The beta distribution has no 
 
 ## Measured accuracy
 
-Rows of `tests/data/distributions.tsv` (generator `tools/oracle/gen_distributions.py`, mpmath, 30 digits) pass in
+Rows of `tests/data/distributions/distributions.tsv` (generator `tools/oracle/gen_distributions.py`, mpmath, 30 digits) pass in
 `tests/distributions.rs` at these tolerances (relative): cdf and sf 1e-13 when every parameter is below 100, 1e-11 when a
 parameter is 100 or more (the measured worst case is 1.7e-12, binomial sf with n = 1000); quantiles 1e-12. The round trip
 `quantile(cdf(x)) = x` holds within 1e-11 (worst measured 3.6e-12, chi-square k = 50 and Student t df = 1e5), not the 1e-12

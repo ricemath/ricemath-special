@@ -21,7 +21,7 @@ signatures: |
   pub fn binomial_sf<T: Float>(k: T, n: T, p: T) -> Result<T, Error>
   pub fn neg_binomial_cdf<T: Float>(k: T, r: T, p: T) -> Result<T, Error>
 summary: "Chi-square, gamma, Poisson, Student t, F, binomial and negative binomial tails and quantiles as thin calls of the incomplete gamma and beta functions"
-fixture: ../data/distributions.tsv chi2_cdf
+fixture: distributions/distributions.tsv chi2_cdf
 formula: "chi2: P(k/2,x/2), Q(k/2,x/2), quantile 2*P^-1(k/2,p); gamma: P(shape,x/scale); Poisson: Q(k+1,mean); Student t: 2*tail = I_{df/(df+t^2)}(df/2,1/2) inverted by beta_inc_inv, closed forms for df 1 and 2; F: x = d2*y/(d1*(1-y)) with y = I^-1(d1/2,d2/2,p); binomial sf: I_p(k+1,n-k); negative binomial cdf: I_p(r,k+1). Derived from the definitions."
 range_note: "x >= 0, k, df, d1, d2, shape, scale, r > 0, p and q in [0,1], whole k >= 0, mean >= 0; the Student t quantile is NoValue at p = 0 and 1. Supersedes the drafts chi2, poisson, student_t_ppf and binomial_sf of docs/sverif/proposed (same names and argument order); binomial_pmf of that draft is not built here."
 citations:

@@ -4,7 +4,7 @@ use ricemath_special::distributions::*;
 use ricemath_special::incomplete_beta::student_t_cdf;
 use ricemath_special::{Error, Float};
 
-const DATA: &str = include_str!("data/distributions.tsv");
+const DATA: &str = include_str!("data/distributions/distributions.tsv");
 
 fn call<T: Float>(f: &str, a: T, b: T, c: T) -> Result<T, Error> {
     match f {

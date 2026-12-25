@@ -471,7 +471,7 @@ def main() -> Num:
         "function\ta\tb\tc\toracle\tscipy\ttol_rel\terror\n"
     )
     root = pathlib.Path(__file__).resolve().parents[2]
-    (root / "tests" / "data" / "distributions.tsv").write_text(header + "\n".join(out) + "\n")
+    (root / "tests" / "data" / "distributions" / "distributions.tsv").write_text(header + "\n".join(out) + "\n")
     counts = {}
     for r in rows:
         counts[r[0]] = counts.get(r[0], 0) + 1
