@@ -18,7 +18,7 @@ mp = importlib.import_module("mpmath")
 scipy = importlib.import_module("scipy")
 sp = importlib.import_module("scipy.special")
 
-setattr(mp.mp, "dps", 50)
+mp.mp.prec = 169  # 50 digits
 LO, HI = mp.mpf("1e-300"), mp.mpf("1e300")
 
 
@@ -195,6 +195,7 @@ def sec_poisson():
 
 def t_quantile_ref(df, p):
     m = M
+
     def sf(u):
         return t_sf(m(df), u)
 
