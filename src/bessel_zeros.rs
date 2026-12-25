@@ -64,9 +64,9 @@ fn check_k(k: u32) -> Result<(), Error> {
 /// `J_n` or `Y_n` at `x`.
 fn base(kind: Kind, n: u32, x: f64) -> Result<f64, Error> {
     if kind == Kind::Y {
-        bessel_yn(n as i32, x)
+        bessel_yn(i32::try_from(n).unwrap_or(i32::MAX), x)
     } else {
-        bessel_jn(n as i32, x)
+        bessel_jn(i32::try_from(n).unwrap_or(i32::MAX), x)
     }
 }
 
@@ -101,7 +101,7 @@ fn value_of(kind: Kind, n: u32, x: f64) -> Result<f64, Error> {
 
 /// Refines a zero inside `[a, b]`; `sa` is the sign of the function at `a`.
 fn refine(kind: Kind, n: u32, mut a: f64, mut b: f64, sa: bool) -> Result<f64, Error> {
-    let mut x = 0.5 * (a + b);
+    let mut x = f64::midpoint(a, b);
     for _ in 0..200 {
         let (f, df) = eval(kind, n, x)?;
         if f == 0.0 {
@@ -114,7 +114,7 @@ fn refine(kind: Kind, n: u32, mut a: f64, mut b: f64, sa: bool) -> Result<f64, E
         }
         let mut next = x - f / df;
         if !(next > a && next < b) {
-            next = 0.5 * (a + b);
+            next = f64::midpoint(a, b);
         }
         if (next - x).abs() <= 1.1e-16 * x || (b - a) <= 2.2e-16 * b {
             return Ok(next);
@@ -147,9 +147,9 @@ fn next_zero(kind: Kind, n: u32, z: f64) -> Result<f64, Error> {
 fn first_zero(kind: Kind, n: u32) -> f64 {
     let i = n as usize;
     match kind {
-        Kind::J => FIRST_J[i],
-        Kind::Y => FIRST_Y[i],
-        Kind::Jp => FIRST_JP[i],
+        Kind::J => FIRST_J.get(i).copied().unwrap_or(f64::NAN),
+        Kind::Y => FIRST_Y.get(i).copied().unwrap_or(f64::NAN),
+        Kind::Jp => FIRST_JP.get(i).copied().unwrap_or(f64::NAN),
     }
 }
 
