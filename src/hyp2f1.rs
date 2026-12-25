@@ -357,7 +357,10 @@ mod tests {
             let (v, bound) = got.unwrap();
             // Count the point when the bound promises 1e-13; a looser bound is not a confirmation.
             if bound <= 1e-13 {
-                assert!(((v - want) / want).abs() <= 1e-13, "{line}: {v} bound {bound}");
+                assert!(
+                    ((v - want) / want).abs() <= 1e-13,
+                    "{line}: {v} bound {bound}"
+                );
                 if name == "pfaff" {
                     pfaff_n += 1;
                 } else {

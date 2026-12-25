@@ -84,14 +84,11 @@ fn refused_rows() -> Vec<(String, &'static str)> {
 #[test]
 fn each_transformation_is_confirmed() {
     for word in ["pfaff", "one_minus"] {
-        let n = CONFIRM
-            .lines()
-            .filter(|l| l.starts_with(word))
-            .count();
+        let n = CONFIRM.lines().filter(|l| l.starts_with(word)).count();
         assert!(n >= 30, "{word}: {n} points");
-        let line = SPEC
-            .lines()
-            .find(|l| l.contains(word) && l.contains("confirmed with the generator, source not read"));
+        let line = SPEC.lines().find(|l| {
+            l.contains(word) && l.contains("confirmed with the generator, source not read")
+        });
         assert!(line.is_some(), "spec has no confirmation line for {word}");
     }
     assert!(NOTE.contains("confirmed with the generator, source not read"));
@@ -112,7 +109,10 @@ fn full_region_agrees_or_is_refused() {
                     worst_at = format!("{} {:?}", r.name, r.args);
                 }
                 if e > TOL {
-                    bad.push(format!("{} {:?}: {v:e} vs {:e} (rel {e:e})", r.name, r.args, r.value));
+                    bad.push(format!(
+                        "{} {:?}: {v:e} vs {:e} (rel {e:e})",
+                        r.name, r.args, r.value
+                    ));
                 }
                 agree += 1;
             }
@@ -126,7 +126,12 @@ fn full_region_agrees_or_is_refused() {
         "{points} points: {agree} rows within tolerance, {refused} not supported, worst relative error {worst:e} at {worst_at}"
     );
     assert!(points >= 3000, "{points} points");
-    assert!(bad.is_empty(), "{} bad, first: {:?}", bad.len(), &bad[..bad.len().min(5)]);
+    assert!(
+        bad.is_empty(),
+        "{} bad, first: {:?}",
+        bad.len(),
+        &bad[..bad.len().min(5)]
+    );
     assert!(agree > 4 * refused, "{agree} agree, {refused} refused");
 }
 
@@ -175,7 +180,9 @@ fn refused_sub_regions_are_listed() {
     }
     // Each listed sub-region has a reason in its table row.
     for class in ["L1", "L2", "R1", "R2"] {
-        let row = NOTE.lines().find(|l| l.starts_with(&format!("| {class} |")));
+        let row = NOTE
+            .lines()
+            .find(|l| l.starts_with(&format!("| {class} |")));
         assert!(
             row.is_some_and(|l| l.split('|').nth(3).is_some_and(|r| r.trim().len() > 20)),
             "{class} has no reason"
