@@ -14,6 +14,7 @@ with Gamma_Tests;
 with Beta_Tests;
 with Incomplete_Gamma_Tests;
 with Gamma_Inv_Tests;
+with Erf_Inv_Tests;
 with Polygamma_Tests;
 with Uncertain_Tests;
 with Fixture_Reader;
@@ -372,6 +373,12 @@ is
       Gamma_Inv_Tests;
    end Check_Gamma_Inv;
 
+   procedure Check_Erf_Inv (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Erf_Inv_Tests;
+   end Check_Erf_Inv;
+
    procedure Check_Polygamma (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
@@ -390,6 +397,9 @@ is
    begin
       Register_Routine
         (T, Check_Uncertain'Unrestricted_Access, "uncertain calls");
+      Register_Routine
+        (T, Check_Erf_Inv'Unrestricted_Access,
+         "inverse error functions and normal quantiles");
       Register_Routine
         (T, Check_Polygamma'Unrestricted_Access, "polygamma and zeta");
       Register_Routine

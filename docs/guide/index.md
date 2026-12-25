@@ -10,6 +10,7 @@ All inputs and outputs are dimensionless real numbers of type `f32` or `f64`. Se
 - [Compute error functions, their inverses and Dawson's integral](compute-error-functions-and-inverses.md): erf, erfc, erfcx, erf_inv, erfc_inv and Dawson's integral.
 - [Compute regularized incomplete gamma functions and their inverses](compute-incomplete-gamma-and-inverses.md): lower P(a, x) and upper Q(a, x), and the x for a given P or Q.
 - [Compute regularized incomplete beta and its inverse](compute-incomplete-beta-and-inverse.md): I_x(a, b) and the x for a given probability.
+- [Numbers with an uncertainty](numbers-with-an-uncertainty.md): when a measured input has a standard deviation, the uncertain call next to the plain call, warnings, unavailable outputs and correlated inputs.
 
 ## Which function do I need?
 
