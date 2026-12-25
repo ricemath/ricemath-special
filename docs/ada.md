@@ -1042,3 +1042,10 @@ MIT or Apache-2.0, at your option.
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-special/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-special/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+### Measured overloads still to write
+
+The C header has a `_propagate` form for 46 functions. The Ada package has a Measured overload for 32 of them. These 14 have none yet: they have no plain Ada function, or they take a plain integer input that the C binding does not carry. The reason is "no plain Ada function" or "integer input", not a design limit; correlations are also not passed yet (the binding sends a null matrix, so inputs are independent).
+
+- No plain Ada function: `erfi`, `ln_erfc`, `normal_cdf`, `ln_normal_cdf`, `binomial`, `ln_binomial`, `ln_pochhammer`, `beta_inc_c`, `student_t_cdf`, `f_cdf`, `f_sf`, `expint_e1`.
+- Integer input: `polygamma`, `expint_en`, `binomial_cdf`.
