@@ -477,7 +477,7 @@ fn entries() -> Result<Vec<String>, Box<dyn core::error::Error>> {
     // Fresnel integrals and the trigonometric integrals (src/fresnel.rs, src/trig_integrals.rs).
     macro_rules! trig {
         ($name:literal, $f:path) => {
-            l.push(line($name, "f64", more::trig($name, $f::<f64>)?));
+            l.push(line($name, "f64", more::trig($name, |x| $f(x))?));
         };
     }
     trig!("fresnel_c", fresnel::fresnel_c);
@@ -571,13 +571,13 @@ fn entries() -> Result<Vec<String>, Box<dyn core::error::Error>> {
     macro_rules! stable1r {
         ($name:literal, $f:path) => {
             both!(l, $name, stable, ($name), |a| $f(a[0])
-                .unwrap_or(a[0] * Float::from_f64(f64::NAN)));
+                .unwrap_or_else(|_| Float::from_f64(f64::NAN)));
         };
     }
     macro_rules! stable2r {
         ($name:literal, $f:path) => {
             both!(l, $name, stable, ($name), |a| $f(a[0], a[1])
-                .unwrap_or(a[0] * Float::from_f64(f64::NAN)));
+                .unwrap_or_else(|_| Float::from_f64(f64::NAN)));
         };
     }
     stable1!("expit", stable::expit);
