@@ -63,7 +63,7 @@ fn spot_values_in_both_types() {
         1.057_250_875_375_728_5
     ));
     let ci = cos_integral(10.0_f64).unwrap();
-    assert!((ci + 0.045_456_433_004_455_373).abs() < 1e-16);
+    assert!((ci + 0.045_456_433_004_455_37).abs() < 1e-16);
     let single = fresnel_c(1.0_f32).unwrap();
     assert!((f64::from(single) - 0.779_893_400_376_822_8).abs() < 1e-6);
     assert!((f64::from(cosh_integral(1.0_f32).unwrap()) - 0.837_866_940_980_208).abs() < 1e-6);

@@ -6,6 +6,7 @@ mpmath is the oracle only and shares no code with the crate.
 """
 
 import importlib
+from typing import Any
 import pathlib
 
 mp = importlib.import_module("mpmath")
@@ -14,20 +15,25 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 H = mp.mpf(1) / 2
 
 
-def fres_fg(x):
+def fres_fg(x: Any) -> Any:
+    """Oracle helper `fres_fg`."""
     c, s, a = mp.fresnelc(x), mp.fresnels(x), mp.pi * x * x / 2
     return (H - s) * mp.cos(a) - (H - c) * mp.sin(a), (H - c) * mp.cos(a) + (H - s) * mp.sin(a)
 
 
-def trig_fg(x):
+def trig_fg(x: Any) -> Any:
+    """Oracle helper `trig_fg`."""
     ci, si = mp.ci(x), mp.si(x) - mp.pi / 2
     return ci * mp.sin(x) - si * mp.cos(x), -ci * mp.cos(x) - si * mp.sin(x)
 
 
-def cin(x):
+def cin(x: Any) -> Any:
+    """Oracle helper `cin`."""
     x = abs(x)
     if x < 1:
-        return sum((-1) ** (n + 1) * x ** (2 * n) / (2 * n * mp.factorial(2 * n)) for n in range(1, 45))
+        return sum(
+            (-1) ** (n + 1) * x ** (2 * n) / (2 * n * mp.factorial(2 * n)) for n in range(1, 45)
+        )
     return mp.euler + mp.log(x) - mp.ci(x)
 
 
@@ -49,7 +55,8 @@ FUNCS = [
 ZERO_NEAR = {"cos_integral", "cosh_integral"}
 
 
-def grid(limit):
+def grid(limit: Any) -> Any:
+    """Oracle helper `grid`."""
     xs = set()
     for d in range(-300, -20, 20):
         xs.add(10.0**d)
@@ -68,7 +75,8 @@ def grid(limit):
     return sorted(x for x in xs if x <= limit)
 
 
-def main():
+def main() -> None:
+    """Oracle helper `main`."""
     rows = ["# function\tx\tvalue\tzero"]
     for name, func, domain, limit in FUNCS:
         for x in grid(limit):

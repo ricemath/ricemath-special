@@ -12,6 +12,7 @@ fine grid is below the target, with a cap.
 """
 
 import importlib
+from typing import Any
 import pathlib
 
 mp = importlib.import_module("mpmath")
@@ -21,7 +22,8 @@ TARGET = mp.mpf("3e-17")
 CAP = 40
 
 
-def fresnel_fg(x):
+def fresnel_fg(x: Any) -> Any:
+    """Oracle helper `fresnel_fg`."""
     x = mp.mpf(x)
     c, s = mp.fresnelc(x), mp.fresnels(x)
     arg = mp.pi * x * x / 2
@@ -30,32 +32,37 @@ def fresnel_fg(x):
     return f, g
 
 
-def trig_fg(x):
+def trig_fg(x: Any) -> Any:
+    """Oracle helper `trig_fg`."""
     x = mp.mpf(x)
     ci, si = mp.ci(x), mp.si(x) - mp.pi / 2
     return ci * mp.sin(x) - si * mp.cos(x), -ci * mp.cos(x) - si * mp.sin(x)
 
 
-def fresnel_h(x):
+def fresnel_h(x: Any) -> Any:
+    """Oracle helper `fresnel_h`."""
     f, g = fresnel_fg(x)
     return [mp.pi * x * f, mp.pi**2 * x**3 * g]
 
 
-def trig_h(x):
+def trig_h(x: Any) -> Any:
+    """Oracle helper `trig_h`."""
     f, g = trig_fg(x)
     return [x * f, x * x * g]
 
 
-def fresnel_direct(x):
+def fresnel_direct(x: Any) -> Any:
+    """Oracle helper `fresnel_direct`."""
     f, g = fresnel_fg(x)
     return [f, g]
 
 
-def ei_h(x):
+def ei_h(x: Any) -> Any:
+    """Oracle helper `ei_h`."""
     return [x * mp.exp(-x) * mp.ei(x)]
 
 
-def cheb_fit(func, nfun, lo, hi, var):
+def cheb_fit(func: Any, nfun: Any, lo: Any, hi: Any, var: Any) -> Any:
     """Fit func (list of nfun values) on [lo, hi] with variable change var: t -> x."""
     result = None
     for deg in range(4, CAP + 1):
@@ -81,14 +88,15 @@ def cheb_fit(func, nfun, lo, hi, var):
     return result
 
 
-def clenshaw(c, t):
+def clenshaw(c: Any, t: Any) -> Any:
+    """Oracle helper `clenshaw`."""
     b1 = b2 = mp.mpf(0)
     for a in reversed(c[1:]):
         b1, b2 = 2 * t * b1 - b2 + a, b1
     return t * b1 - b2 + c[0]
 
 
-def family(name, func, nfun, edges, tail_power, tail_from):
+def family(name: Any, func: Any, nfun: Any, edges: Any, tail_power: Any, tail_from: Any) -> Any:
     """Intervals between edges (x) plus a tail in u = x^-tail_power from tail_from."""
     out = []
     spans = list(zip(edges[:-1], edges[1:]))
@@ -98,13 +106,11 @@ def family(name, func, nfun, edges, tail_power, tail_from):
     if tail_power is None:
         return name, out, None
     umax = mp.mpf(tail_from) ** (-tail_power)
-    coefs, worst = cheb_fit(
-        func, nfun, mp.mpf(0), umax, lambda u: u ** (-mp.mpf(1) / tail_power)
-    )
+    coefs, worst = cheb_fit(func, nfun, mp.mpf(0), umax, lambda u: u ** (-mp.mpf(1) / tail_power))
     return name, out, (tail_from, coefs, worst)
 
 
-def fmt(v):
+def fmt(v: Any) -> Any:
     """Rust literal with `_` after every third fraction digit (clippy unreadable_literal)."""
     text = repr(float(v))
     mant, _, exp = text.partition("e")
@@ -114,7 +120,8 @@ def fmt(v):
     return whole + "." + frac + ("e" + exp if exp else "")
 
 
-def emit(lines, fam):
+def emit(lines: Any, fam: Any) -> Any:
+    """Oracle helper `emit`."""
     name, ivs, tail = fam
     tcoefs, tworst = (tail[1], tail[2]) if tail else (None, mp.mpf(0))
     upper = name.upper()
@@ -133,12 +140,17 @@ def emit(lines, fam):
         lines.append("];")
         if tcoefs:
             lines.append(f"/// Chebyshev series {j} of the {name} tail.")
-            lines.append(f"pub(crate) const {upper}_T{j}: &[f64] = &[" + ", ".join(fmt(c) for c in tcoefs[j]) + "];")
+            lines.append(
+                f"pub(crate) const {upper}_T{j}: &[f64] = &["
+                + ", ".join(fmt(c) for c in tcoefs[j])
+                + "];"
+            )
     worst = max([i[3] for i in ivs] + [tworst])
     return worst
 
 
-def main():
+def main() -> None:
+    """Oracle helper `main`."""
     fres = family("fresnel", fresnel_h, 2, [1, 1.4, 2, 2.8, 4, 6], 4, 6)
     trig = family("trig", trig_h, 2, [1, 1.5, 2.2, 3.3, 5, 7.5, 11, 16, 24, 35, 50], 2, 50)
     small = family("fsmall", fresnel_direct, 2, [0, 0.5, 1], None, 1)
@@ -151,7 +163,14 @@ def main():
     ]
     for fam in (fres, trig, ei, small):
         w = emit(lines, fam)
-        print(fam[0], "worst", float(w), "degrees", [len(i[2][0]) - 1 for i in fam[1]], len(fam[2][1][0]) - 1 if fam[2] else 0)
+        print(
+            fam[0],
+            "worst",
+            float(w),
+            "degrees",
+            [len(i[2][0]) - 1 for i in fam[1]],
+            len(fam[2][1][0]) - 1 if fam[2] else 0,
+        )
     (ROOT / "src/fresnel_trig_consts.rs").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
