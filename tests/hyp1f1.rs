@@ -1,10 +1,10 @@
-//! Tests of `hyp1f1`, `hyp1f1_regularized` and `ln_hyp1f1` against `tests/data/hyp1f1.tsv`
+//! Tests of `hyp1f1`, `hyp1f1_regularized` and `ln_hyp1f1` against `tests/data/hyp1f1/hyp1f1.tsv`
 //! (mpmath `hyp1f1`, made by `tools/oracle/gen_hyp1f1.py`) and the algebra of DLMF 13.2.2.
 
 use ricemath_special::Error;
 use ricemath_special::hyp1f1::{hyp1f1, hyp1f1_regularized, ln_hyp1f1};
 
-const DATA: &str = include_str!("data/hyp1f1.tsv");
+const DATA: &str = include_str!("data/hyp1f1/hyp1f1.tsv");
 
 /// The rows of one kind: each point is the list of its fields.
 fn points(kind: &str) -> Vec<Vec<f64>> {

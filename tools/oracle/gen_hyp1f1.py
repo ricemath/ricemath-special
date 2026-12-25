@@ -1,4 +1,4 @@
-"""Generate the 1F1 oracle file tests/data/hyp1f1.tsv with mpmath hyp1f1 (50 digits or more).
+"""Generate the 1F1 oracle file tests/data/hyp1f1/hyp1f1.tsv with mpmath hyp1f1 (50 digits or more).
 
 Run: python3 -I tools/oracle/gen_hyp1f1.py --date YYYY-MM-DD. The generator shares no code with
 the crate. Row kinds: hyp1f1, hyp1f1_regularized, ln_hyp1f1. Many points are on one row, separated
@@ -121,7 +121,7 @@ def main() -> None:
     """Write the oracle file."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", required=True)
-    ap.add_argument("--out", default="tests/data/hyp1f1.tsv")
+    ap.add_argument("--out", default="tests/data/hyp1f1/hyp1f1.tsv")
     args = ap.parse_args()
     rng = np.random.default_rng(111)
     pts = points(rng)

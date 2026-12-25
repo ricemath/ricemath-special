@@ -30,7 +30,7 @@ expansions 13.7 and 13.8.
 `|b| <= 100` with no pole exclusion. Outside: `InvalidInput`. Tolerance: relative `1e-13` where the result is not
 within `1e-3` relative of a zero; `ln_hyp1f1`: absolute `1e-13 * max(1, |ln|M||)`.
 
-Measured (tests/hyp1f1.rs, data tests/data/hyp1f1.tsv, mpmath `hyp1f1` at 60 digits, 2000 or more M points):
+Measured (tests/hyp1f1.rs, data tests/data/hyp1f1/hyp1f1.tsv, mpmath `hyp1f1` at 60 digits, 2000 or more M points):
 - `hyp1f1`: worst relative error 3.0e-16 over about 2700 points that are not near a zero.
 - `hyp1f1_regularized`: worst relative error 2.0e-15.
 - `ln_hyp1f1`: worst error 4.0e-14 (scaled by max(1, |ln|M||)), sign correct at each point.
