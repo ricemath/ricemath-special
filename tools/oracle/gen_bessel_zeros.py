@@ -68,9 +68,14 @@ def main() -> int:
         rows = [r if r.endswith("\n") else r + "\n" for r in rows]
         rows.append("function\tn\tk\tzero\n")
         ps = pairs()
+        fill: list[str] = []
         for f, name in (("j", "bessel_j_zero"), ("y", "bessel_y_zero"), ("jp", "bessel_j_prime_zero")):
             for n, k in ps:
                 rows.append(f"{name}\t{n}\t{k}\t{zero(f, n, k)!r}\n")
+                if f == "j" and n <= 20 and k <= 50:
+                    # the fill function gives the same zero as element k of its output
+                    fill.append(f"bessel_j_zeros\t{n}\t{k}\t{zero(f, n, k)!r}\n")
+        rows += fill
         Path(a.write_data).write_text("".join(rows))
     return 0
 

@@ -28,6 +28,7 @@ MODULES = [
     "struve",
     "bessel",
     "bessel_real",
+    "bessel_zeros",
     "airy",
     "lambert_w",
     "faddeeva",
