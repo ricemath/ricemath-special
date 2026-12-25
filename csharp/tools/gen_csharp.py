@@ -89,13 +89,10 @@ def native_file(decls: list) -> str:
         entry = "rm_special_" + base + ("_f32" if single else "")
         name = pascal(base) + ("F32" if single else "")
         res = "float" if single else "double"
-<<<<<<< HEAD
         if base == "ln_hyp1f1":
             results = f"Span<{res}> result"
-=======
-        if is_pair(params):
+        elif is_pair(params):
             results = f"out {'ComplexPairF32' if single else 'ComplexPair'} result"
->>>>>>> 5b7aeb3e7bd4807a2b7e857b89ed36e470acdae8
         elif base in PAIRS:
             results = f"out {res} first, out {res} second"
         else:
@@ -143,7 +140,6 @@ def special_file(decls: list) -> str:
             f'    /// <param name="{n}">An input of the function.</param>\n'
             for _, n in params
         )
-<<<<<<< HEAD
         if base == "ln_hyp1f1":
             out.extend(
                 (
@@ -157,12 +153,9 @@ def special_file(decls: list) -> str:
                 )
             )
             continue
-        pair = base in PAIRS
-=======
         cpair = is_pair(params)
         pair = base in PAIRS or cpair
         ret = f"({res} Re, {res} Im)" if cpair else (f"({res}, {res})" if pair else res)
->>>>>>> 5b7aeb3e7bd4807a2b7e857b89ed36e470acdae8
         out.extend(
             (
                 "    /// <returns>The two values of the function as a tuple.</returns>\n"
@@ -223,15 +216,11 @@ def readme_functions(decls: list) -> str:
         sig_args = ", ".join(f"{ctype(k, False)} {n}" for k, n in params)
         result_type = "(double, double)" if base in PAIRS else "double"
         lines[2] = (
-<<<<<<< HEAD
             f"`double[] {name}({sig_args})` and an overload with `float` arguments and a `float[]` result."
             if base == "ln_hyp1f1"
+            else f"`(double Re, double Im) {name}({sig_args})` and an overload with `float` arguments and a `(float Re, float Im)` result."
+            if is_pair(params)
             else f"`{result_type} {name}({sig_args})` and an overload with `float` arguments and a `float` result."
-=======
-            f"`(double Re, double Im) {name}({sig_args})` and an overload with `float` arguments and a `(float Re, float Im)` result."
-            if is_pair(params) else
-            f"`{result_type} {name}({sig_args})` and an overload with `float` arguments and a `float` result."
->>>>>>> 5b7aeb3e7bd4807a2b7e857b89ed36e470acdae8
         )
         text = (
             "\n".join(lines)

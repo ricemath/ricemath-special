@@ -307,13 +307,9 @@ def generate(source: str) -> str:
         elif pending_export:
             output.extend(filter(None, [export(line, number)]))
             pending_export = False
-<<<<<<< HEAD
         elif re.match(
-            r"fs?(?:\d+(?:_pair)?|_order|_int|_fill|_zeros|_quad|_pair|_ok\d)!\((?!@)", line
+            r"fs?(?:\d+(?:_pair)?|_order|_int|_fill|_zeros|_quad|_pair|_cpair|_ok\d)!\((?!@)", line
         ):
-=======
-        elif re.match(r"f(?:\d+|_order|_int|_fill|_zeros|_quad|_pair|_cpair|_ok\d)!\((?!@)", line):
->>>>>>> 5b7aeb3e7bd4807a2b7e857b89ed36e470acdae8
             output.extend(functions(line, number))
     return "\n".join([*output, "\n#ifdef __cplusplus\n}\n#endif\n#endif\n"])
 
