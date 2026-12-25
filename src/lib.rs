@@ -96,6 +96,7 @@ pub mod stable;
 pub mod struve;
 pub mod trig_integrals;
 pub mod uncertain;
+pub mod zeta_complex;
 
 pub use error::Error;
 pub use float::Float;
