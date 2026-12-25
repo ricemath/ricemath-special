@@ -84,7 +84,7 @@ integer argument; the characters are exact.
   `re < 0` (the sum cancels; use `zeta_complex` for `a = 1`).
 - Zeros above `n = 10000` and `|im| > 10^4` for `zeta_complex`: outside the measured range.
 - A second oracle with the algorithm of Borwein: not used; mpmath is the only reference.
-- C and C# have the functions now (`capi/src/lib.rs`, `capi/tests/zeta_complex.rs`, `csharp/`). Python, Java, Perl, MATLAB and Octave, R, Fortran, COBOL and the Excel add-in do not have them yet. The C forms of `riemann_siegel_theta_u` and `hardy_z_u` are not exported yet.
+- C, C#, Java and R have the functions now (`capi/src/lib.rs`, `capi/tests/zeta_complex.rs`, `csharp/`, `java/`, `r/`). MATLAB and Octave have the five functions with one real result (`riemann_siegel_theta`, `hardy_z`, `gram_point`, `zeta_zero`, `stieltjes_gamma`); the functions with a complex result are named on its page as not offered. Python, Perl, Fortran, COBOL and the Excel add-in do not have them yet. The C forms of `riemann_siegel_theta_u` and `hardy_z_u` are not exported yet.
 
 ## Sources
 
