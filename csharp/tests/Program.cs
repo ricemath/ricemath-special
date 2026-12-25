@@ -106,7 +106,6 @@ internal static class Program
                 }
             }
 
-<<<<<<< HEAD
             if (baseName is "bessel_jy_nu" or "bessel_ik_nu" or "bessel_j_zeros")
             {
                 // Written by hand: a pair or a buffer result. Only the name and the page are checked here.
@@ -119,13 +118,9 @@ internal static class Program
             // Two uint inputs cannot tell the float form from the double form, so the float form ends in F32.
             string callName = single && types.All(t => t == typeof(uint)) ? baseName + "_f32" : baseName;
             MethodInfo method = Method(callName, types.ToArray());
-            Type expected = baseName == "error_kind" ? typeof(SpecialErrorKind)
-=======
-            MethodInfo method = Method(baseName, types.ToArray());
             bool pair = match.Groups[2].Value.Contains("out_a", StringComparison.Ordinal);
             Type expected = pair ? (single ? typeof((float, float)) : typeof((double, double)))
                 : baseName == "error_kind" ? typeof(SpecialErrorKind)
->>>>>>> origin/dev-001
                 : baseName is "error_kind_name" or "version" ? typeof(string)
                 : single ? typeof(float) : typeof(double);
             Require(method.ReturnType == expected, "return type of " + name);
@@ -223,7 +218,6 @@ internal static class Program
         Console.WriteLine($"replay {(single ? "float" : "double")}: {count} rows");
     }
 
-<<<<<<< HEAD
     private static void RealOrderAndZeros()
     {
         // One-line reason: replays the common reference files of tests/data with the tolerance of the Rust test.
@@ -232,19 +226,10 @@ internal static class Program
         {
             string[] f = line.Split('\t');
             if (line.StartsWith('#') || f[0] == "function" || f.Length < 5 || f[3] == "-" || f[4] == "-")
-=======
-    private static void TrigEi()
-    {
-        int count = 0;
-        foreach (string line in File.ReadLines("tests/data/fresnel_trig/fresnel_trig.tsv"))
-        {
-            if (line.StartsWith('#') || line.Length == 0)
->>>>>>> origin/dev-001
             {
                 continue;
             }
 
-<<<<<<< HEAD
             double nu = Number(f[1]);
             double x = Number(f[2]);
             try
@@ -289,7 +274,18 @@ internal static class Program
         {
             Require(error.Kind == SpecialErrorKind.InvalidInput, "invalid zero order");
         }
-=======
+    }
+
+    private static void TrigEi()
+    {
+        int count = 0;
+        foreach (string line in File.ReadLines("tests/data/fresnel_trig/fresnel_trig.tsv"))
+        {
+            if (line.StartsWith('#') || line.Length == 0)
+            {
+                continue;
+            }
+
             string[] row = line.Split('\t');
             object got = typeof(SpecialFunctions).GetMethod(Pascal(row[0]), [typeof(double)])!
                 .Invoke(null, [Number(row[1])])!;
@@ -353,7 +349,6 @@ internal static class Program
 
         Require(threw, "fresnel NaN");
         Console.WriteLine($"fresnel, trig and Ei: {count} + {eiCount} rows");
->>>>>>> origin/dev-001
     }
 
     private static void StableData(bool single)

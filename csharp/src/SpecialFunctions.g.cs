@@ -2455,7 +2455,6 @@ public static partial class SpecialFunctions
         return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
     }
 
-<<<<<<< HEAD
     /// <summary>The C function <c>rm_special_bessel_j_nu</c>.</summary>
     /// <param name="nu">An input of the function.</param>
     /// <param name="x">An input of the function.</param>
@@ -2671,7 +2670,7 @@ public static partial class SpecialFunctions
         int code = Native.BesselJPrimeZeroF32(n, k, out float result, ref detail);
         return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
     }
-=======
+
     /// <summary>The C function <c>rm_special_fresnel_c</c>.</summary>
     /// <param name="x">An input of the function.</param>
     /// <returns>The value of the function.</returns>
@@ -3089,5 +3088,4 @@ public static partial class SpecialFunctions
         int code = Native.SinCosIntegralF32(x, out float first, out float second, ref detail);
         return code == 0 ? (first, second) : throw SpecialException.FromCode(code, in detail);
     }
->>>>>>> origin/dev-001
 }
