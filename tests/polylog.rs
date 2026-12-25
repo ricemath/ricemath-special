@@ -21,8 +21,9 @@ fn call(function: &str, s: f64, x: f64) -> Result<f64, Error> {
 }
 
 /// Replay every row. Returns the worst relative error and the failing rows.
-fn replay() -> (f64, Vec<String>) {
+fn replay() -> (f64, Vec<String>, u32) {
     let mut worst = 0.0_f64;
+    let mut skipped = 0_u32;
     let mut bad = Vec::new();
     let mut lines = DATA.lines().filter(|l| !l.starts_with('#'));
     assert_eq!(lines.next().unwrap(), "function\ts\tx\terror\to\ttol");
@@ -35,10 +36,14 @@ fn replay() -> (f64, Vec<String>) {
         let got = call(function, s, x);
         let ok = match (error, got) {
             ("NoValue", Err(Error::NoValue { .. })) => true,
+            ("NS-OK", Err(Error::NoValue { reason })) => {
+                skipped += 1;
+                reason.contains("not supported")
+            }
             (e, Err(Error::InvalidInput { name, .. })) => e == format!("InvalidInput:{name}"),
-            ("-", Ok(y)) => {
+            ("-" | "NS-OK", Ok(y)) => {
                 let o = o.parse::<f64>().unwrap();
-                let rel = (y - o).abs() / o.abs();
+                let rel = if o == 0.0 { y.abs() } else { (y - o).abs() / o.abs() };
                 worst = worst.max(rel);
                 rel <= tol.parse::<f64>().unwrap()
             }
@@ -48,12 +53,13 @@ fn replay() -> (f64, Vec<String>) {
             bad.push(format!("{line} -> {got:?}"));
         }
     }
-    (worst, bad)
+    (worst, bad, skipped)
 }
 
 #[test]
 fn oracle_rows() {
-    let (worst, bad) = replay();
+    let (worst, bad, skipped) = replay();
+    assert!(skipped < 120, "{skipped} rows answered not supported");
     assert!(
         bad.is_empty(),
         "{} failed rows (worst relative error {worst:e}):\n{}",

@@ -71,16 +71,30 @@ fn ln2<T: Float>() -> T {
     lit(core::f64::consts::LN_2)
 }
 
+/// A sum whose largest term is more than this many times its value has lost too many digits.
+const CANCELLATION_LIMIT: f64 = 512.0;
+
+/// `Err` when the terms of a sum cancel so much that the result misses the stated tolerance.
+fn check_cancellation<T: Float>(largest: T, sum: T) -> Result<T, Error> {
+    if largest > lit::<T>(CANCELLATION_LIMIT) * sum.abs() {
+        Err(NOT_SUPPORTED)
+    } else {
+        Ok(sum)
+    }
+}
+
 /// `sum_{n>=1} z^n / n^sigma` for `|z| <= 1/2`.
 fn series<T: Float>(sigma: T, z: T) -> Result<T, Error> {
     let mut sum = z;
     let mut power = z;
+    let mut largest = z.abs();
     for n in 2_u32..=1000 {
         power = power * z;
         let term = power / lit::<T>(f64::from(n)).powf(sigma);
+        largest = largest.max(term.abs());
         let next = sum + term;
         if next == sum {
-            return Ok(sum);
+            return check_cancellation(largest, sum);
         }
         sum = next;
     }
@@ -245,6 +259,7 @@ fn polylog_log_form<T: Float>(sigma: T, mu: T) -> Result<T, Error> {
     let mut sum = T::ZERO;
     let mut power = T::ONE;
     let mut small = 0_u32;
+    let mut largest = T::ZERO;
     for k in 0_i32..80 {
         let kf = f64::from(k);
         let term = match whole {
@@ -258,6 +273,7 @@ fn polylog_log_form<T: Float>(sigma: T, mu: T) -> Result<T, Error> {
             _ => power * zeta(sigma - lit::<T>(kf))?,
         };
         sum = sum + term;
+        largest = largest.max(term.abs());
         if term.abs() <= T::EPSILON * T::HALF * sum.abs() {
             small += 1;
             if small >= 2 {
@@ -269,9 +285,11 @@ fn polylog_log_form<T: Float>(sigma: T, mu: T) -> Result<T, Error> {
         power = power * mu / lit::<T>(kf + 1.0);
     }
     if whole.is_none() {
-        sum = sum + gamma(T::ONE - sigma)? * (-mu).powf(sigma - T::ONE);
+        let singular = gamma(T::ONE - sigma)? * (-mu).powf(sigma - T::ONE);
+        largest = largest.max(singular.abs());
+        sum = sum + singular;
     }
-    value(sum)
+    value(check_cancellation(largest, sum)?)
 }
 
 /// `Li_s(x)` for `x` in `(-1, 0)`, whole `s <= 0` excluded, `s <= 0`: duplication formula.
@@ -290,7 +308,9 @@ fn polylog_by_duplication<T: Float>(s: T, x: T) -> Result<T, Error> {
     } else {
         polylog_log_form(s, T::TWO * y.ln())?
     };
-    value(T::TWO.powf(T::ONE - s) * twice - at(y)?)
+    let scaled = T::TWO.powf(T::ONE - s) * twice;
+    let single = at(y)?;
+    value(check_cancellation(scaled.abs().max(single.abs()), scaled - single)?)
 }
 
 /// The polylogarithm `Li_s(x) = sum_{n>=1} x^n / n^s` for real order `s` and real `x <= 1`.

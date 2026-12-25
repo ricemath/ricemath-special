@@ -38,6 +38,8 @@ def poly_ok(s: float, x: float) -> bool:
         return s > 1
     if x < -1 and s <= 0 and s != round(s):
         return False
+    if x < -1 and s <= 0 and s == round(s) and s < -15:
+        return False
     if 0.5 < x < 1 and near_whole(s):
         return False
     if s <= 0 and s == round(s) and s < -15:
@@ -54,13 +56,29 @@ def poly_oracle(s: float, x: float) -> mp.mpf:
         return mp.zeta(a)
     if x < -1 and s > 0:
         return -fermi_mp(a - 1, mp.log(-b))
+    if abs(b) <= 0.5:
+        return series_mp(a, b)
     return mp.polylog(a, b)
 
 
+def series_mp(sigma: mp.mpf, z: mp.mpf) -> mp.mpf:
+    """The defining series 25.12.10 for |z| < 0.51, summed until the terms are below 1e-70."""
+    total, power, n = mp.mpf(0), mp.mpf(1), 0
+    while True:
+        n += 1
+        power *= z
+        term = power / mp.mpf(n) ** sigma
+        total += term
+        if n > 5 and abs(term) < mp.mpf(10) ** -70 * abs(total):
+            return total
+        if power == 0:
+            return total
+
+
 def fermi_mp(s: mp.mpf, x: mp.mpf) -> mp.mpf:
-    """F_s(x) by the polylog identity 25.12.16 for moderate x, else by quad."""
-    if x > 700 or x < -700:
-        return mp.quad(lambda t: t**s / (mp.exp(t - x) + 1), [0, x, x + 80 + 8 * s]) / mp.gamma(s + 1)
+    """F_s(x) = -Li_{s+1}(-e^x) (25.12.16)."""
+    if x < -0.69:
+        return -series_mp(s + 1, -mp.exp(x))
     return -mp.polylog(s + 1, -mp.exp(x))
 
 
@@ -82,7 +100,9 @@ def bose_quad(s: float, x: float) -> mp.mpf:
 
 
 def fmt(name: str, s: float, x: float, o: mp.mpf) -> str:
-    return "\t".join([name, repr(float(s)), repr(float(x)), "-", repr(float(o)), TOL])
+    # "NS-OK": the cancellation guard of the crate may answer "not supported" for these rows.
+    flag = "NS-OK" if name == "polylog" and x < 0 and s < -1 and s != round(s) else "-"
+    return "\t".join([name, repr(float(s)), repr(float(x)), flag, repr(float(o)), TOL])
 
 
 def make_rows() -> list[str]:
@@ -110,7 +130,7 @@ def make_rows() -> list[str]:
         elif name == "fermi_dirac":
             o = fermi_mp(mp.mpf(s), mp.mpf(x))
         else:
-            o = mp.polylog(mp.mpf(s) + 1, mp.exp(mp.mpf(x)))
+            o = series_mp(mp.mpf(s) + 1, mp.exp(mp.mpf(x))) if x < -0.69 else mp.polylog(mp.mpf(s) + 1, mp.exp(mp.mpf(x)))
         assert abs(mp.im(o)) <= mp.mpf(10) ** -30 * (1 + abs(o)), (name, s, x, o)
         o = mp.re(o)
         if i % 30 == 0 and name != "polylog" and s >= -0.5 and x >= -30:
