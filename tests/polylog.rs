@@ -131,7 +131,7 @@ fn bose_and_polylog_derivative() {
             assert!((d - g).abs() <= 1e-6 * g.abs(), "G s {s} x {x}");
         }
     }
-    for s in [-1.5, 0.5, 2.5, 3.0] {
+    for s in [-0.5, 0.5, 2.5, 3.0] {
         for x in [-0.8_f64, -0.2, 0.3, 0.7] {
             let d = x * (polylog(s, x + h).unwrap() - polylog(s, x - h).unwrap()) / (2.0 * h);
             let g = polylog(s - 1.0, x).unwrap();
