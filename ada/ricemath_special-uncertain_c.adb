@@ -333,6 +333,166 @@ is
      Convention    => C,
      External_Name => "rm_special_hurwitz_zeta_propagate";
 
+   function P_Erfi
+     (Input    : System.Address;
+      Corr     : System.Address;
+      Output   : out C_Out;
+      Gradient : out C_Gradient;
+      Detail   : out C_Detail) return Interfaces.C.int
+   with Import, Convention => C, External_Name => "rm_special_erfi_propagate";
+
+   function P_Ln_Erfc
+     (Input    : System.Address;
+      Corr     : System.Address;
+      Output   : out C_Out;
+      Gradient : out C_Gradient;
+      Detail   : out C_Detail) return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_special_ln_erfc_propagate";
+
+   function P_Normal_Cdf
+     (Input    : System.Address;
+      Corr     : System.Address;
+      Output   : out C_Out;
+      Gradient : out C_Gradient;
+      Detail   : out C_Detail) return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_special_normal_cdf_propagate";
+
+   function P_Ln_Normal_Cdf
+     (Input    : System.Address;
+      Corr     : System.Address;
+      Output   : out C_Out;
+      Gradient : out C_Gradient;
+      Detail   : out C_Detail) return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_special_ln_normal_cdf_propagate";
+
+   function P_Ln_Pochhammer
+     (Input    : System.Address;
+      Corr     : System.Address;
+      Output   : out C_Out;
+      Gradient : out C_Gradient;
+      Detail   : out C_Detail) return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_special_ln_pochhammer_propagate";
+
+   function P_Binomial
+     (Input    : System.Address;
+      Corr     : System.Address;
+      Output   : out C_Out;
+      Gradient : out C_Gradient;
+      Detail   : out C_Detail) return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_special_binomial_propagate";
+
+   function P_Ln_Binomial
+     (Input    : System.Address;
+      Corr     : System.Address;
+      Output   : out C_Out;
+      Gradient : out C_Gradient;
+      Detail   : out C_Detail) return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_special_ln_binomial_propagate";
+
+   function P_Beta_Inc_C
+     (Input    : System.Address;
+      Corr     : System.Address;
+      Output   : out C_Out;
+      Gradient : out C_Gradient;
+      Detail   : out C_Detail) return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_special_beta_inc_c_propagate";
+
+   function P_Student_T_Cdf
+     (Input    : System.Address;
+      Corr     : System.Address;
+      Output   : out C_Out;
+      Gradient : out C_Gradient;
+      Detail   : out C_Detail) return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_special_student_t_cdf_propagate";
+
+   function P_F_Cdf
+     (Input    : System.Address;
+      Corr     : System.Address;
+      Output   : out C_Out;
+      Gradient : out C_Gradient;
+      Detail   : out C_Detail) return Interfaces.C.int
+   with Import, Convention => C, External_Name => "rm_special_f_cdf_propagate";
+
+   function P_F_Sf
+     (Input    : System.Address;
+      Corr     : System.Address;
+      Output   : out C_Out;
+      Gradient : out C_Gradient;
+      Detail   : out C_Detail) return Interfaces.C.int
+   with Import, Convention => C, External_Name => "rm_special_f_sf_propagate";
+
+   function P_Expint_E1
+     (Input    : System.Address;
+      Corr     : System.Address;
+      Output   : out C_Out;
+      Gradient : out C_Gradient;
+      Detail   : out C_Detail) return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_special_expint_e1_propagate";
+
+   function P_Expint_En
+     (N        : Interfaces.C.unsigned;
+      Input    : System.Address;
+      Corr     : System.Address;
+      Output   : out C_Out;
+      Gradient : out C_Gradient;
+      Detail   : out C_Detail) return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_special_expint_en_propagate";
+
+   function P_Polygamma
+     (N        : Interfaces.C.unsigned;
+      Input    : System.Address;
+      Corr     : System.Address;
+      Output   : out C_Out;
+      Gradient : out C_Gradient;
+      Detail   : out C_Detail) return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_special_polygamma_propagate";
+
+   function P_Binomial_Cdf
+     (K        : Interfaces.C.double;
+      N        : Interfaces.C.double;
+      Input    : System.Address;
+      Corr     : System.Address;
+      Output   : out C_Out;
+      Gradient : out C_Gradient;
+      Detail   : out C_Detail) return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_special_binomial_cdf_propagate";
+
    function Call_First
      (Id       : Function_Id;
       Input    : C_Measured_Array;
@@ -405,12 +565,103 @@ is
       end case;
    end Call_First;
 
+   function Call_More
+     (Id       : Function_Id;
+      Input    : C_Measured_Array;
+      Output   : out C_Out;
+      Gradient : out C_Gradient;
+      Detail   : out C_Detail;
+      Extra_1  : Interfaces.C.double;
+      Extra_2  : Interfaces.C.double) return Interfaces.C.int;
+   --  The dispatch of the later functions, split to bound the complexity.
+
+   function Call_More
+     (Id       : Function_Id;
+      Input    : C_Measured_Array;
+      Output   : out C_Out;
+      Gradient : out C_Gradient;
+      Detail   : out C_Detail;
+      Extra_1  : Interfaces.C.double;
+      Extra_2  : Interfaces.C.double) return Interfaces.C.int
+   is
+      A : constant System.Address := Input (Input'First)'Address;
+      N : constant System.Address := System.Null_Address;
+   begin
+      case Id is
+         when F_Erfi          =>
+            return P_Erfi (A, N, Output, Gradient, Detail);
+
+         when F_Ln_Erfc       =>
+            return P_Ln_Erfc (A, N, Output, Gradient, Detail);
+
+         when F_Normal_Cdf    =>
+            return P_Normal_Cdf (A, N, Output, Gradient, Detail);
+
+         when F_Ln_Normal_Cdf =>
+            return P_Ln_Normal_Cdf (A, N, Output, Gradient, Detail);
+
+         when F_Ln_Pochhammer =>
+            return P_Ln_Pochhammer (A, N, Output, Gradient, Detail);
+
+         when F_Binomial      =>
+            return P_Binomial (A, N, Output, Gradient, Detail);
+
+         when F_Ln_Binomial   =>
+            return P_Ln_Binomial (A, N, Output, Gradient, Detail);
+
+         when F_Beta_Inc_C    =>
+            return P_Beta_Inc_C (A, N, Output, Gradient, Detail);
+
+         when F_Student_T_Cdf =>
+            return P_Student_T_Cdf (A, N, Output, Gradient, Detail);
+
+         when F_F_Cdf         =>
+            return P_F_Cdf (A, N, Output, Gradient, Detail);
+
+         when F_F_Sf          =>
+            return P_F_Sf (A, N, Output, Gradient, Detail);
+
+         when F_Expint_E1     =>
+            return P_Expint_E1 (A, N, Output, Gradient, Detail);
+
+         when F_Expint_En     =>
+            return
+              P_Expint_En
+                (Interfaces.C.unsigned (Extra_1),
+                 A,
+                 N,
+                 Output,
+                 Gradient,
+                 Detail);
+
+         when F_Polygamma     =>
+            return
+              P_Polygamma
+                (Interfaces.C.unsigned (Extra_1),
+                 A,
+                 N,
+                 Output,
+                 Gradient,
+                 Detail);
+
+         when F_Binomial_Cdf  =>
+            return
+              P_Binomial_Cdf
+                (Extra_1, Extra_2, A, N, Output, Gradient, Detail);
+
+         when others          =>
+            return Call_First (Id, Input, Output, Gradient, Detail);
+      end case;
+   end Call_More;
+
    function Call
      (Id       : Function_Id;
       Input    : C_Measured_Array;
       Output   : out C_Out;
       Gradient : out C_Gradient;
-      Detail   : out C_Detail) return Interfaces.C.int
+      Detail   : out C_Detail;
+      Extra_1  : Interfaces.C.double := 0.0;
+      Extra_2  : Interfaces.C.double := 0.0) return Interfaces.C.int
    is
       A : constant System.Address := Input (Input'First)'Address;
       N : constant System.Address := System.Null_Address;
@@ -465,7 +716,9 @@ is
             return P_Hurwitz_Zeta (A, N, Output, Gradient, Detail);
 
          when others                  =>
-            return Call_First (Id, Input, Output, Gradient, Detail);
+            return
+              Call_More
+                (Id, Input, Output, Gradient, Detail, Extra_1, Extra_2);
       end case;
    end Call;
 
