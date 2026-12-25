@@ -478,7 +478,7 @@ step "Python: keep.rs lists every C function, free-threaded feature checks, sour
 python3 -I tools/gen_keep.py --check
 (cd python/pyo3 && cargo check --offline --locked $J --target-dir "$WHEEL_ROOT/target/pyo3-ft" --no-default-features --features free-threaded)
 rm -rf target/sdist-out target/sdist-check
-(cd python && maturin sdist --quiet --out "$WHEEL_ROOT/target/sdist-out")
+(cd python && maturin sdist --out "$WHEEL_ROOT/target/sdist-out")
 python3 -I - target/sdist-out <<'PY'
 import sys
 import tarfile
