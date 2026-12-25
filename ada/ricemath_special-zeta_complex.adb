@@ -513,6 +513,12 @@ is
       end case;
    end record;
 
+   procedure Count_Changes
+     (Lo, Hi : Long_Float;
+      M, K   : Positive;
+      Count  : out Natural;
+      Pick   : out Bracket);
+
    --  Count the sign changes of Z on [Lo, Hi] in M steps; Count is the
    --  number found and Pick the bracket of the K-th one.
    procedure Count_Changes
@@ -989,7 +995,8 @@ is
             return
               Fail_Complex
                 (No_Value_Error
-                   ("L(s, chi) has a pole at s = 1 for the principal character"));
+                   ("L(s, chi) has a pole at s = 1 "
+                    & "for the principal character"));
          elsif not L_At_One (Chi, Acc) then
             return Fail_Complex (No_Value_Error ("digamma has no value"));
          end if;
