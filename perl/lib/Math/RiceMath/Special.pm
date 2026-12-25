@@ -300,7 +300,7 @@ sub _pack_values {
     return pack( ( $type eq 'float' ? 'f<' : 'd<' ) . '*', @{$values} );
 }
 
-sub _install_stable {
+sub _install_scalar_stable {
     for my $row (@stable) {
         my ( $name, $arguments ) = @{$row};
         for my $precision ( [ q{}, 'double' ], [ '_f32', 'float' ] ) {
@@ -327,6 +327,11 @@ sub _install_stable {
             };
         }
     }
+
+    return;
+}
+
+sub _install_slice_stable {
 
     # logsumexp(\@x) and logsumexp_weighted(\@x, \@w): the arrays go to C as a pointer and a length.
     for my $precision ( [ q{}, 'double' ], [ '_f32', 'float' ] ) {
@@ -373,7 +378,8 @@ sub _install_stable {
     }
     return;
 }
-_install_stable();
+_install_scalar_stable();
+_install_slice_stable();
 
 1;
 __END__

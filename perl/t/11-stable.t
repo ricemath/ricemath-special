@@ -22,40 +22,39 @@ sub _num {
         :                $t + 0;
 }
 
+sub _check {
+    my ( $name, $a, $got, $want, $limit ) = @_;
+    my ( $eps, $tiny ) = @{$limit};
+    my $w = _num($want);
+    return $got == $got ? 'nan' : q{} if $w != $w;
+    my $inf = 9**9**9;
+    return $got == $w ? q{} : 'inf' if abs($w) == $inf || abs($got) == $inf;
+    my $scale = 0;
+    if ( $name =~ /^(?:logsumexp|logaddexp|logsubexp)$/xms ) {
+        for ( @{$a} ) { $scale = abs $_ if abs $_ > $scale }
+    }
+    return abs( $got - $w ) > 2 * $eps * abs($w) + $tiny * $eps + $eps * $scale ? "got $got" : q{};
+}
+
 sub _replay {
     my ( $file, $suffix, $eps, $tiny ) = @_;
     open my $in, '<', File::Spec->catfile( $data, $file );
+    my @lines = <$in>;
+    close $in;
     my ( $rows, @bad ) = (0);
-    my $header = 0;
-    while ( my $line = <$in> ) {
+    for my $line ( grep { !/^\#/xms } @lines[ 1 .. $#lines ] ) {
         chomp $line;
-        next if $line =~ /^\#/xms;
-        if ( !$header++ ) {next}
         my ( $name, $args, $want ) = split /\t/xms, $line;
-        my @a = map { _num($_) } split /,/xms, $args;
-        my $code
-            = $name eq 'logsumexp'
-            ? \&{"Math::RiceMath::Special::logsumexp$suffix"}
-            : \&{"Math::RiceMath::Special::$name$suffix"};
-        my $got = eval { $name eq 'logsumexp' ? $code->( \@a ) : $code->(@a) };
+        next if $name eq 'function';
+        my @a    = map { _num($_) } split /,/xms, $args;
+        my $code = \&{"Math::RiceMath::Special::$name$suffix"};
+        my $got  = eval { $name =~ /^logsumexp$/xms ? $code->( \@a ) : $code->(@a) };
         $rows++;
         if ( $want eq 'ERR' ) { push @bad, "no error: $line" if defined $got; next }
-        if ( !defined $got )  { push @bad, "died: $line: $@";                 next }
-        my $w = _num($want);
-        if ( $w != $w ) { push @bad, "nan: $line" if $got == $got; next }
-
-        if ( $w == 9**9**9 || $w == -9**9**9 || $got == 9**9**9 || $got == -9**9**9 ) {
-            push @bad, "inf: $line" if $got != $w;
-            next;
-        }
-        my $scale = 0;
-        if ( $name =~ /^(?:logsumexp|logaddexp|logsubexp)$/xms ) {
-            for (@a) { $scale = abs $_ if abs $_ > $scale }
-        }
-        push @bad, "$line got $got"
-            if abs( $got - $w ) > 2 * $eps * abs($w) + $tiny * $eps + $eps * $scale;
+        if ( !defined $got )  { push @bad, "died: $line";                     next }
+        my $why = _check( $name, \@a, $got, $want, [ $eps, $tiny ] );
+        push @bad, "$line: $why" if $why ne q{};
     }
-    close $in;
     return ( $rows, \@bad );
 }
 
@@ -81,3 +80,4 @@ is( $value, float( log 2, tolerance => 1e-14 ), 'weighted value' );
 is( $sign,  -1,                                 'weighted sign' );
 ok( dies { logsumexp( ['a'] ) }, 'non-number is an error' );
 done_testing;
+1;
