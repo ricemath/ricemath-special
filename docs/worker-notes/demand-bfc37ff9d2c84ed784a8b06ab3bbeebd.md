@@ -7,3 +7,4 @@ Fixed gen_ei.py return annotations (MpFloat alias); ruff+pyright clean; gate run
 - 2026-12-25T02:16:54Z launcher: no commit for 60 s; 363 s elapsed. Files changed so far: docs/worker-notes/demand-bfc37ff9d2c84ed784a8b06ab3bbeebd.md, tools/oracle/gen_ei.py.
 - 2026-12-25T02:17:55Z launcher: no commit for 60 s; 424 s elapsed. Files changed so far: docs/worker-notes/demand-bfc37ff9d2c84ed784a8b06ab3bbeebd.md, tools/oracle/gen_ei.py.
 - 2026-12-25T02:18:56Z launcher: no commit for 60 s; 485 s elapsed. Files changed so far: docs/worker-notes/demand-bfc37ff9d2c84ed784a8b06ab3bbeebd.md, tools/oracle/gen_ei.py.
+- 2026-12-25T02:19:57Z launcher: no commit for 60 s; 546 s elapsed. Files changed so far: docs/worker-notes/demand-bfc37ff9d2c84ed784a8b06ab3bbeebd.md, tools/oracle/gen_ei.py.
