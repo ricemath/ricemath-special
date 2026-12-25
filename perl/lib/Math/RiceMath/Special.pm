@@ -285,8 +285,7 @@ for my $row (@functions) {
         my $function;
         my $public = $name . $suffix;
         push @EXPORT_OK, $public;
-        no strict 'refs'
-            ; ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table-driven public symbols.
+        no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Table install.
         *{$public} = sub {
             if ( @_ != @{$arguments} ) {
                 Math::RiceMath::Special::Error::InvalidInput->throw(
@@ -332,8 +331,9 @@ sub _list_check {
 }
 
 sub _list_function {
-    my ( $public, $symbol, $suffix, $type, $kind, $count ) = @_;
-    my $code = $type eq 'float' ? 'f' : 'd';
+    my ( $public, $symbol, $suffix, $type, $kind ) = @_;
+    my $count = $kind eq 'fill'  ? 2   : 1;
+    my $code  = $type eq 'float' ? 'f' : 'd';
     my $function;
     return sub {
         my $length  = _list_check( $public, $kind, $count, \@_ );
@@ -355,14 +355,12 @@ sub _list_function {
 sub _install_list_function {
     my ($row) = @_;
     my ( $name, $symbol, $kind ) = @{$row};
-    my $count = $kind eq 'fill' ? 2 : 1;
     for my $precision ( [ q{}, 'double' ], [ '_f32', 'float' ] ) {
         my ( $suffix, $type ) = @{$precision};
         my $public = $name . $suffix;
         push @EXPORT_OK, $public;
-        no strict 'refs'
-            ; ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table-driven public symbols.
-        *{$public} = _list_function( $public, $symbol, $suffix, $type, $kind, $count );
+        no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Table install.
+        *{$public} = _list_function( $public, $symbol, $suffix, $type, $kind );
     }
     return;
 }
