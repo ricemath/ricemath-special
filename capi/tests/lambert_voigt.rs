@@ -42,21 +42,73 @@ fn run(name: &str, a: [f64; 3], single: bool) -> Option<(i32, [f64; 2])> {
         "lambert_w0" => one!(rm_special_lambert_w0, rm_special_lambert_w0_f32, 0),
         "lambert_wm1" => one!(rm_special_lambert_wm1, rm_special_lambert_wm1_f32, 0),
         "wright_omega" => one!(rm_special_wright_omega, rm_special_wright_omega_f32, 0),
-        "lambert_w0_prime" => one!(rm_special_lambert_w0_prime, rm_special_lambert_w0_prime_f32, 0),
-        "lambert_wm1_prime" => one!(rm_special_lambert_wm1_prime, rm_special_lambert_wm1_prime_f32, 0),
-        "wright_omega_prime" => one!(rm_special_wright_omega_prime, rm_special_wright_omega_prime_f32, 0),
-        "lambert_w0_branch" => one!(rm_special_lambert_w0_branch, rm_special_lambert_w0_branch_f32, 0),
-        "lambert_wm1_branch" => one!(rm_special_lambert_wm1_branch, rm_special_lambert_wm1_branch_f32, 0),
-        "lambert_w0_prime_branch" => one!(rm_special_lambert_w0_prime_branch, rm_special_lambert_w0_prime_branch_f32, 0),
-        "lambert_wm1_prime_branch" => one!(rm_special_lambert_wm1_prime_branch, rm_special_lambert_wm1_prime_branch_f32, 0),
+        "lambert_w0_prime" => one!(
+            rm_special_lambert_w0_prime,
+            rm_special_lambert_w0_prime_f32,
+            0
+        ),
+        "lambert_wm1_prime" => one!(
+            rm_special_lambert_wm1_prime,
+            rm_special_lambert_wm1_prime_f32,
+            0
+        ),
+        "wright_omega_prime" => one!(
+            rm_special_wright_omega_prime,
+            rm_special_wright_omega_prime_f32,
+            0
+        ),
+        "lambert_w0_branch" => one!(
+            rm_special_lambert_w0_branch,
+            rm_special_lambert_w0_branch_f32,
+            0
+        ),
+        "lambert_wm1_branch" => one!(
+            rm_special_lambert_wm1_branch,
+            rm_special_lambert_wm1_branch_f32,
+            0
+        ),
+        "lambert_w0_prime_branch" => one!(
+            rm_special_lambert_w0_prime_branch,
+            rm_special_lambert_w0_prime_branch_f32,
+            0
+        ),
+        "lambert_wm1_prime_branch" => one!(
+            rm_special_lambert_wm1_prime_branch,
+            rm_special_lambert_wm1_prime_branch_f32,
+            0
+        ),
         "faddeeva_w" => one!(rm_special_faddeeva_w, rm_special_faddeeva_w_f32, 0, 1),
         "erf_complex" => one!(rm_special_erf_complex, rm_special_erf_complex_f32, 0, 1),
         "erfc_complex" => one!(rm_special_erfc_complex, rm_special_erfc_complex_f32, 0, 1),
         "erfi_complex" => one!(rm_special_erfi_complex, rm_special_erfi_complex_f32, 0, 1),
-        "voigt_profile" => one!(rm_special_voigt_profile, rm_special_voigt_profile_f32, 0, 1, 2),
-        "voigt_profile_dx" => one!(rm_special_voigt_profile_dx, rm_special_voigt_profile_dx_f32, 0, 1, 2),
-        "voigt_profile_dsigma" => one!(rm_special_voigt_profile_dsigma, rm_special_voigt_profile_dsigma_f32, 0, 1, 2),
-        "voigt_profile_dgamma" => one!(rm_special_voigt_profile_dgamma, rm_special_voigt_profile_dgamma_f32, 0, 1, 2),
+        "voigt_profile" => one!(
+            rm_special_voigt_profile,
+            rm_special_voigt_profile_f32,
+            0,
+            1,
+            2
+        ),
+        "voigt_profile_dx" => one!(
+            rm_special_voigt_profile_dx,
+            rm_special_voigt_profile_dx_f32,
+            0,
+            1,
+            2
+        ),
+        "voigt_profile_dsigma" => one!(
+            rm_special_voigt_profile_dsigma,
+            rm_special_voigt_profile_dsigma_f32,
+            0,
+            1,
+            2
+        ),
+        "voigt_profile_dgamma" => one!(
+            rm_special_voigt_profile_dgamma,
+            rm_special_voigt_profile_dgamma_f32,
+            0,
+            1,
+            2
+        ),
         _ => return None,
     };
     let out = if single {
@@ -69,7 +121,11 @@ fn run(name: &str, a: [f64; 3], single: bool) -> Option<(i32, [f64; 2])> {
 
 fn replay(data: &str, single: bool, lambert: bool) -> usize {
     let (mut checked, mut bad) = (0, Vec::new());
-    let eps = if single { f64::from(f32::EPSILON) } else { f64::EPSILON };
+    let eps = if single {
+        f64::from(f32::EPSILON)
+    } else {
+        f64::EPSILON
+    };
     for line in data.lines().filter(|l| !l.starts_with('#')).skip(1) {
         let f: Vec<&str> = line.split('\t').collect();
         let num = |i: usize| f[i].parse::<f64>().unwrap_or(0.0);
@@ -78,7 +134,14 @@ fn replay(data: &str, single: bool, lambert: bool) -> usize {
         let (args, error, o1, o2, scale, k) = if lambert {
             ([num(1), 0.0, 0.0], f[2], num(3), f64::NAN, num(5), num(6))
         } else {
-            ([num(1), num(2), num(3)], f[4], num(5), num(6), num(7), num(8))
+            (
+                [num(1), num(2), num(3)],
+                f[4],
+                num(5),
+                num(6),
+                num(7),
+                num(8),
+            )
         };
         // The f32 table is rounded to f32; the inputs are rounded here the same way.
         let Some((code, out)) = run(f[0], args, single) else {
@@ -94,7 +157,9 @@ fn replay(data: &str, single: bool, lambert: bool) -> usize {
                     (out[0] - o1).hypot(out[1] - o2)
                 };
                 if err > bound {
-                    bad.push(format!("{line} -> {out:?} (error {err:e}, bound {bound:e})"));
+                    bad.push(format!(
+                        "{line} -> {out:?} (error {err:e}, bound {bound:e})"
+                    ));
                 }
                 checked += 1;
             }
@@ -102,7 +167,12 @@ fn replay(data: &str, single: bool, lambert: bool) -> usize {
             _ => bad.push(format!("{line}: status {code}")),
         }
     }
-    assert!(bad.is_empty(), "{} bad of {checked}:\n{}", bad.len(), bad.join("\n"));
+    assert!(
+        bad.is_empty(),
+        "{} bad of {checked}:\n{}",
+        bad.len(),
+        bad.join("\n")
+    );
     checked
 }
 
@@ -127,7 +197,8 @@ fn given_invalid_input_when_called_then_the_code_names_the_argument() {
     assert_eq!(code, 1 + 256, "invalid_input at position 0");
     assert_eq!(out, [7.0, 7.0], "no write on error");
     // SAFETY: as above.
-    let code = unsafe { capi::rm_special_voigt_profile(0.0, -1.0, 1.0, out.as_mut_ptr(), &raw mut d) };
+    let code =
+        unsafe { capi::rm_special_voigt_profile(0.0, -1.0, 1.0, out.as_mut_ptr(), &raw mut d) };
     assert_eq!(code, 1 + 256 * 2, "invalid_input at sigma");
     // SAFETY: as above.
     let code = unsafe { capi::rm_special_faddeeva_w(0.0, f64::NAN, out.as_mut_ptr(), &raw mut d) };
@@ -136,7 +207,8 @@ fn given_invalid_input_when_called_then_the_code_names_the_argument() {
     let code = unsafe { capi::rm_special_faddeeva_w(0.0, 0.0, core::ptr::null_mut(), &raw mut d) };
     assert_eq!(code, 4 + 256 * 3, "null_pointer at out");
     // SAFETY: as above.
-    let code = unsafe { capi::rm_special_faddeeva_w(0.0, 0.0, out.as_mut_ptr(), core::ptr::null_mut()) };
+    let code =
+        unsafe { capi::rm_special_faddeeva_w(0.0, 0.0, out.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, 0);
     assert!((out[0] - 1.0).abs() < 1e-15 && out[1].abs() < 1e-15);
 }
