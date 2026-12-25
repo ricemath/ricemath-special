@@ -81,16 +81,7 @@ func TestIncompleteReferenceReplay(t *testing.T) {
 		if !sameBits(u.Value, plain) || !sameBits(p.Value, plain) {
 			t.Errorf("%s: nominal bits differ", line)
 		}
-		var sum float64
-		for i := range d {
-			sum += d[i] * s[i] * d[i] * s[i]
-			if !relOK(p.Gradient[i], d[i], 1e-8) {
-				t.Errorf("%s: gradient[%d] %v want %v", line, i, p.Gradient[i], d[i])
-			}
-		}
-		if !relOK(plain, want, 1e-11) || !relOK(p.StdDev, math.Sqrt(sum), 1e-8) || u.StdDev != p.StdDev {
-			t.Errorf("%s: got %v std %v want std %v", line, plain, p.StdDev, math.Sqrt(sum))
-		}
+		checkRefRow(t, line, c, p, u, d, s, want, plain)
 	}
 	for _, c := range nTable() {
 		if seen[c.name] == 0 {
@@ -134,8 +125,6 @@ func TestIncompleteSeam(t *testing.T) {
 }
 
 func TestIncompleteLimitAndErrors(t *testing.T) {
-	a, b := 2.5, 3.5
-	_, _ = a, b
 	r := GammaPU(Measured{2, 0.01}, Measured{0.01, 0.01})
 	if r.Err != nil || r.Warning == nil || r.Warning.String() != "near_limit: x" {
 		t.Errorf("near limit: %v", r)
@@ -176,4 +165,18 @@ func mustF(y float64, err error) float64 {
 		panic(err)
 	}
 	return y
+}
+
+func checkRefRow(t *testing.T, line string, c nCase, p, u Result, d, s []float64, want, plain float64) {
+	t.Helper()
+	var sum float64
+	for i := range d {
+		sum += d[i] * s[i] * d[i] * s[i]
+		if !relOK(p.Gradient[i], d[i], 1e-8) {
+			t.Errorf("%s: gradient[%d] %v want %v", line, i, p.Gradient[i], d[i])
+		}
+	}
+	if !relOK(plain, want, 1e-11) || !relOK(p.StdDev, math.Sqrt(sum), 1e-8) || u.StdDev != p.StdDev {
+		t.Errorf("%s (%s): got %v std %v want std %v", line, c.name, plain, p.StdDev, math.Sqrt(sum))
+	}
 }
