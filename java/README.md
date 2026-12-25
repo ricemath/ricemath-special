@@ -980,6 +980,8 @@ Calls the C function `rm_special_airy_bip_zeros`. It returns an array that holds
 
 ## Numbers with an uncertainty
 
+A guide for all languages: [numbers with an uncertainty](https://github.com/ricemath/ricemath-special/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 This section is for a measured input that has a standard deviation.
 Each function that has an uncertain form has a second overload that takes a `Measured` and returns a `MeasuredResult`.
 The plain call and the uncertain call, side by side:

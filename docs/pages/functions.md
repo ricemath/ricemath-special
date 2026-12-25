@@ -99,6 +99,8 @@ Functions that extend the factorial.
 
 **It fails when:** `x` is not finite (invalid input). `x` is 0 or a negative whole number (no value). The result is larger than the biggest number of the type (no value); for `f64` this starts at about `x = 171.62`.
 
+**Uncertain form:** `gamma_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for each input, in the order of the plain call. `gamma_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite x; exclude nonpositive integers; overflow near 171.62 (f64), 35.04 (f32); a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** corners (a formula change that the full gradient covers: the result is given with a near_limit warning and the larger std_dev) at 1.0, 2.0, 3.0, 4.0, 5.0, 6.0 of the first input; no jump is known inside the range. An output with no finite slope (a pole or an overflow) is unavailable and the reason is given; a function with one output then gives an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 **Method:** Stirling series for large `x`, a reflection formula for negative `x`, and a recurrence to move small `x` up.
 
 **More detail:** Gamma(n) is (n - 1)! for whole numbers n, so gamma(5) is 24. The curve passes between those points, and gamma(0.5) is the square root of pi. The code uses the [Stirling series](https://en.wikipedia.org/wiki/Stirling%27s_approximation) with 8 correction terms for `x` of 10 or more. For `x` from 0 up to 10 it moves `x` up with the recurrence Gamma(x) = Gamma(x + n) / (x (x + 1) ... (x + n - 1)), in at most 10 steps. For negative `x` it uses the [reflection formula](https://en.wikipedia.org/wiki/Gamma_function) Gamma(x) = pi / (sin(pi x) Gamma(1 - x)). The result overflows above about 171.62 for `f64` and 35.04 for `f32`.
@@ -116,6 +118,8 @@ Functions that extend the factorial.
 **Result:** The value of ln(|gamma(x)|). Use `gamma_sign` to get the sign.
 
 **It fails when:** `x` is not finite (invalid input). `x` is 0 or a negative whole number (no value).
+
+**Uncertain form:** `ln_gamma_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for each input, in the order of the plain call. `ln_gamma_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite x; exclude nonpositive integers; finite log result required; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** corners (a formula change that the full gradient covers: the result is given with a near_limit warning and the larger std_dev) at 1.0, 2.0, 3.0, 4.0, 5.0, 6.0 of the first input; no jump is known inside the range. An output with no finite slope (a pole or an overflow) is unavailable and the reason is given; a function with one output then gives an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
 **Method:** Stirling series for large `x`, and a reflection formula and a recurrence for the other values.
 
@@ -135,6 +139,8 @@ Functions that extend the factorial.
 
 **It fails when:** `x` is not finite (invalid input). `x` is 0 or a negative whole number (no value).
 
+**Uncertain form:** none. `gamma_sign` takes plain numbers only. Reason: exact sign function.
+
 **Method:** It looks at the sign of `x` and at the integer part of `x`, because gamma changes sign between each pair of negative whole numbers.
 
 **More detail:** Gamma is positive for every positive `x`. For negative `x` that is not a whole number, gamma changes sign at each pole, so the sign alternates. For example `gamma_sign(-0.5)` is -1 and `gamma_sign(-1.5)` is 1. The code finds the sign from the sign of sin(pi x), which is exact at the whole numbers. It never computes the size of gamma, so it cannot overflow.
@@ -153,6 +159,8 @@ Functions that extend the factorial.
 
 **It fails when:** `x` is not finite (invalid input). `x` is 0 or a negative whole number (no value).
 
+**Uncertain form:** `digamma_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for each input, in the order of the plain call. `digamma_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite x; exclude nonpositive integers; finite result required; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** corners (a formula change that the full gradient covers: the result is given with a near_limit warning and the larger std_dev) at 1.0, 2.0, 3.0, 4.0, 5.0, 6.0 of the first input; no jump is known inside the range. An output with no finite slope (a pole or an overflow) is unavailable and the reason is given; a function with one output then gives an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 **Method:** A recurrence moves `x` up to 10 or more, then an asymptotic series gives the value; a reflection formula handles negative `x`.
 
 **More detail:** Digamma is the [derivative](https://en.wikipedia.org/wiki/Derivative) of ln(gamma). Its value at 1 is minus the [Euler-Mascheroni constant](https://en.wikipedia.org/wiki/Euler%E2%80%93Mascheroni_constant), -0.5772156649015323. The code adds the terms 1/x + 1/(x + 1) + ... to move `x` up to 10 or more. Then it uses an asymptotic series (a series that is accurate for large `x`). For negative `x` it uses a reflection formula with the cotangent. The name of the family is [polygamma function](https://en.wikipedia.org/wiki/Polygamma_function).
@@ -170,6 +178,8 @@ Functions that extend the factorial.
 **Result:** The value of trigamma at `x`. It is positive for `x > 0`.
 
 **It fails when:** `x` is not finite (invalid input). `x` is 0 or a negative whole number (no value).
+
+**Uncertain form:** `trigamma_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for each input, in the order of the plain call. `trigamma_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite x; exclude nonpositive integers; finite result required; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** corners (a formula change that the full gradient covers: the result is given with a near_limit warning and the larger std_dev) at 1.0, 2.0, 3.0, 4.0, 5.0, 6.0 of the first input; no jump is known inside the range. An output with no finite slope (a pole or an overflow) is unavailable and the reason is given; a function with one output then gives an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
 **Method:** A recurrence moves `x` up to 10 or more, then an asymptotic series gives the value; a reflection formula handles negative `x`.
 
@@ -194,6 +204,8 @@ Functions that combine two gamma values.
 
 **It fails when:** `a` or `b` is not finite or not above 0 (invalid input). The result is larger than the biggest number of the type (no value).
 
+**Uncertain form:** `beta_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for each input, in the order of the plain call. `beta_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite a > 0, b > 0; finite result required; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** corners (a formula change that the full gradient covers: the result is given with a near_limit warning and the larger std_dev) at 3.0, 1.0e+1, 3.1e+1, 1.67e+2 of the first input; no jump is known inside the range. An output with no finite slope (a pole or an overflow) is unavailable and the reason is given; a function with one output then gives an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 **Method:** It uses the gamma method, in a form that does not overflow for large `a` and `b`.
 
 **More detail:** Beta(a, b) is the number that scales the beta distribution so that its total chance is 1. It equals gamma(a) times gamma(b) over gamma(a + b). For example `beta(2.0, 3.0)` is 1/12, 0.08333333333333333. When a + b is below 170 for `f64` (34 for `f32`) the code uses the gamma values. For larger values it takes exp of [ln_beta](#ln_beta), so that no part overflows. Read more in the article on the [beta function](https://en.wikipedia.org/wiki/Beta_function).
@@ -212,6 +224,8 @@ Functions that combine two gamma values.
 **Result:** The value of ln(beta(a, b)).
 
 **It fails when:** `a` or `b` is not finite or not above 0 (invalid input). The result is not finite in the type (no value).
+
+**Uncertain form:** `ln_beta_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for each input, in the order of the plain call. `ln_beta_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite a > 0, b > 0; finite result required; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** corners (a formula change that the full gradient covers: the result is given with a near_limit warning and the larger std_dev) at 3.0, 1.0e+1, 3.1e+1, 1.67e+2 of the first input; no jump is known inside the range. An output with no finite slope (a pole or an overflow) is unavailable and the reason is given; a function with one output then gives an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
 **Method:** It uses the log-gamma method, in a form that keeps its accuracy for large `a` and `b`.
 
@@ -232,6 +246,8 @@ Functions that combine two gamma values.
 
 **It fails when:** `a` or `b` is not finite or not above 0 (invalid input). The result is larger than the biggest number of the type (no value).
 
+**Uncertain form:** `gamma_ratio_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for each input, in the order of the plain call. `gamma_ratio_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite a > 0, b > 0; finite result required; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** corners (a formula change that the full gradient covers: the result is given with a near_limit warning and the larger std_dev) at 3.0, 1.0e+1, 3.4e+1, 1.7e+2 of the first input; no jump is known inside the range. An output with no finite slope (a pole or an overflow) is unavailable and the reason is given; a function with one output then gives an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 **Method:** It takes the difference of two log-gamma values in a way that loses few digits.
 
 **More detail:** The result is gamma(a) over gamma(b). For example `gamma_ratio(100.5, 100.0)` is 9.987507861262516, close to the square root of 100. When both `a` and `b` are below 170 for `f64` (34 for `f32`) the code divides the two gamma values. Otherwise it takes exp of the difference of two log-gamma values. Do not use `gamma_ratio(x + n, x)` for a rising product when `n` is small: use [pochhammer](#pochhammer).
@@ -250,6 +266,8 @@ Functions that combine two gamma values.
 **Result:** The value of gamma(x + n) / gamma(x).
 
 **It fails when:** `x` is not finite or not above 0 (invalid input). `n` is not finite or below 0 (invalid input). The result is larger than the biggest number of the type (no value).
+
+**Uncertain form:** `pochhammer_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for each input, in the order of the plain call. `pochhammer_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite x > 0, real n >= 0; finite result required; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** corners (a formula change that the full gradient covers: the result is given with a near_limit warning and the larger std_dev) at 1.0, 2.0, 3.0, 4.0, 5.0, 6.0 of the first input; no jump is known inside the range. An output with no finite slope (a pole or an overflow) is unavailable and the reason is given; a function with one output then gives an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
 **Method:** It uses the gamma ratio method.
 
@@ -273,6 +291,8 @@ Functions about the normal curve.
 
 **It fails when:** `x` is not finite (invalid input). The continued fraction does not converge (no convergence); this is rare.
 
+**Uncertain form:** `erf_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for each input, in the order of the plain call. `erf_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite x; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** corners (a formula change that the full gradient covers: the result is given with a near_limit warning and the larger std_dev) at -1.0, 0.0, 1.0 of the first input; no jump is known inside the range. An output with no finite slope (a pole or an overflow) is unavailable and the reason is given; a function with one output then gives an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 **Method:** A power series for small `|x|` and a continued fraction for large `|x|`.
 
 **More detail:** For a normal random value with mean 0 and standard deviation s, the chance of a value within distance `x s sqrt(2)` of 0 is erf(x). The function is odd: erf(-x) is minus erf(x). For example `erf(0.5)` is 0.5204998778130465. For `|x|` up to 1 the code sums a power series (the [Maclaurin series](https://en.wikipedia.org/wiki/Taylor_series) of the integral). Above 1 it uses a [continued fraction](https://en.wikipedia.org/wiki/Continued_fraction) for the tail and subtracts it from 1. See the article on the [error function](https://en.wikipedia.org/wiki/Error_function).
@@ -290,6 +310,8 @@ Functions about the normal curve.
 **Result:** A value from 0 to 2.
 
 **It fails when:** `x` is not finite (invalid input). The continued fraction does not converge (no convergence); this is rare.
+
+**Uncertain form:** `erfc_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for each input, in the order of the plain call. `erfc_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite x; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** corners (a formula change that the full gradient covers: the result is given with a near_limit warning and the larger std_dev) at -1.0, 0.0, 1.0 of the first input; no jump is known inside the range. An output with no finite slope (a pole or an overflow) is unavailable and the reason is given; a function with one output then gives an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
 **Method:** A power series for small `|x|` and a continued fraction for large `|x|`.
 
@@ -309,6 +331,8 @@ Functions about the normal curve.
 
 **It fails when:** `x` is not finite (invalid input). The result is larger than the biggest number of the type, for a very negative `x` (no value). The continued fraction does not converge (no convergence).
 
+**Uncertain form:** `erfcx_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for each input, in the order of the plain call. `erfcx_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite x; overflow below about -26.6 (f64), -9.4 (f32); a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** corners (a formula change that the full gradient covers: the result is given with a near_limit warning and the larger std_dev) at -1.0, 0.0, 1.0 of the first input; no jump is known inside the range. An output with no finite slope (a pole or an overflow) is unavailable and the reason is given; a function with one output then gives an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 **Method:** A power series for small `|x|` and a continued fraction for large `|x|`.
 
 **More detail:** This is exp(x squared) times [erfc](#erfc)(x). The factor cancels the fast fall of erfc, so the result stays in range for large `x`. For example `erfcx(10.0)` is 0.056140992743822574. For large `x` it behaves like 1 over (x sqrt(pi)). For `x` above 1 the code uses a continued fraction. For very negative `x` the result overflows: below about -26.6 for `f64` and -9.4 for `f32`. See also the [Faddeeva function](https://en.wikipedia.org/wiki/Faddeeva_function), which extends it to complex numbers.
@@ -326,6 +350,8 @@ Functions about the normal curve.
 **Result:** The value of Dawson's integral. It is odd: the result for `-x` is the negative of the result for `x`.
 
 **It fails when:** `x` is not finite (invalid input).
+
+**Uncertain form:** `dawson_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for each input, in the order of the plain call. `dawson_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite x; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** corners (a formula change that the full gradient covers: the result is given with a near_limit warning and the larger std_dev) at -6.5, 0.0, 6.5 of the first input; no jump is known inside the range. An output with no finite slope (a pole or an overflow) is unavailable and the reason is given; a function with one output then gives an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
 **Method:** A power series for small `|x|` and an asymptotic series for large `|x|`.
 
@@ -345,6 +371,8 @@ Functions about the normal curve.
 
 **It fails when:** `p` is not finite or is outside -1 to 1 (invalid input). `p` is exactly -1 or 1 (no value, because the answer is infinite). The solver does not stop within 100 steps (no convergence).
 
+**Uncertain form:** `erf_inv_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for each input, in the order of the plain call. `erf_inv_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite -1 < p < 1; endpoints return NoValue; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** corners (a formula change that the full gradient covers: the result is given with a near_limit warning and the larger std_dev) at -5.0e-1, 0.0, 5.0e-1 of the first input; no jump is known inside the range. An output with no finite slope (a pole or an overflow) is unavailable and the reason is given; a function with one output then gives an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 **Method:** A bracketed Newton solver on `erf` or `erfc`, with a symmetry rule for negative `p`.
 
 **More detail:** The result is the `x` with erf(x) = p. For example `erf_inv(0.5)` is 0.4769362762044699. For `p` of -1 or 1 the answer is infinite, so the function returns the no value error. The code uses the symmetry erf_inv(-p) = -erf_inv(p). For `|p|` up to 1/2 it solves erf(x) = |p|, and above that it calls [erfc_inv](#erfc_inv) of 1 - |p|. The solver is [Newton's method](https://en.wikipedia.org/wiki/Newton%27s_method) inside a bracket, with bisection as a fall back. It stops when a step is below 4 times the machine epsilon times `|x|`, or after 100 steps.
@@ -362,6 +390,8 @@ Functions about the normal curve.
 **Result:** The `x` with `erfc(x) = q`.
 
 **It fails when:** `q` is not finite or is outside 0 to 2 (invalid input). `q` is exactly 0 or 2 (no value, because the answer is infinite). The solver does not stop within 100 steps (no convergence).
+
+**Uncertain form:** `erfc_inv_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for each input, in the order of the plain call. `erfc_inv_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite 0 < q < 2; endpoints return NoValue; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** corners (a formula change that the full gradient covers: the result is given with a near_limit warning and the larger std_dev) at 5.0e-1, 1.0, 1.5 of the first input; no jump is known inside the range. An output with no finite slope (a pole or an overflow) is unavailable and the reason is given; a function with one output then gives an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
 **Method:** A bracketed Newton solver on `erfc`, with a symmetry rule for `q` above 1.
 
@@ -386,6 +416,8 @@ Chances for the gamma distribution, and their inverses.
 
 **It fails when:** `a` is not finite or not above 0 (invalid input). `x` is not finite or is negative (invalid input). A series or fraction does not converge (no convergence). The tail is not finite (no value).
 
+**Uncertain form:** `gamma_p_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for each input, in the order of the plain call. `gamma_p_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite a > 0, x >= 0; negative signed zero x is rejected; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** corners (a formula change that the full gradient covers: the result is given with a near_limit warning and the larger std_dev) at 3.0 of the first input; no jump is known inside the range. An output with no finite slope (a pole or an overflow) is unavailable and the reason is given; a function with one output then gives an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 **Method:** A power series for small `x` and a continued fraction for large `x`.
 
 **More detail:** P(a, x) is the chance that a value of the [gamma distribution](https://en.wikipedia.org/wiki/Gamma_distribution) with shape `a` is at most `x`. For example `gamma_p(2.0, 3.0)` is 0.8008517265285443. For `x` of a + 1 or more the code finds the upper tail with a continued fraction and subtracts it from 1. For smaller `x` and `a` of 1 or more it sums a power series. For `a` below 1 it computes both tails without cancellation, also for a tiny `a`. See the article on the [incomplete gamma function](https://en.wikipedia.org/wiki/Incomplete_gamma_function).
@@ -404,6 +436,8 @@ Chances for the gamma distribution, and their inverses.
 **Result:** A value from 0 to 1. It is `1 - gamma_p(a, x)`.
 
 **It fails when:** `a` is not finite or not above 0 (invalid input). `x` is not finite or is negative (invalid input). A series or fraction does not converge (no convergence). The tail is not finite (no value).
+
+**Uncertain form:** `gamma_q_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for each input, in the order of the plain call. `gamma_q_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite a > 0, x >= 0; negative signed zero x is rejected; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** corners (a formula change that the full gradient covers: the result is given with a near_limit warning and the larger std_dev) at 3.0 of the first input; no jump is known inside the range. An output with no finite slope (a pole or an overflow) is unavailable and the reason is given; a function with one output then gives an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
 **Method:** A power series for small `x` and a continued fraction for large `x`.
 
@@ -424,6 +458,8 @@ Chances for the gamma distribution, and their inverses.
 
 **It fails when:** `a` or `p` is not valid (invalid input). `p` is exactly 1 (no value, because the answer is infinite). The solver does not converge (no convergence).
 
+**Uncertain form:** `gamma_p_inv_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for each input, in the order of the plain call. `gamma_p_inv_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite a > 0, 0 <= p < 1; p=1 returns NoValue; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** corners (a formula change that the full gradient covers: the result is given with a near_limit warning and the larger std_dev) at 5.0e-1 of the first input; no jump is known inside the range. An output with no finite slope (a pole or an overflow) is unavailable and the reason is given; a function with one output then gives an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 **Method:** A bracketed Newton solver that works with the smaller of the two tails.
 
 **More detail:** The result is the `x` with P(a, x) = p. For example `gamma_p_inv(2.0, 0.5)` is 1.678346990016661, the median of the gamma distribution with shape 2. The code works with the smaller of the two tails and solves for ln(x), so that a tail value such as 1e-300 keeps its relative accuracy. It first finds a bracket: it starts at `x = a` (or 1 for `a` below 1) and multiplies or divides by 4, in at most 2000 steps. Then it runs [Newton's method](https://en.wikipedia.org/wiki/Newton%27s_method) with bisection as a fall back, in at most 200 steps.
@@ -442,6 +478,8 @@ Chances for the gamma distribution, and their inverses.
 **Result:** The `x` with `gamma_q(a, x) = q`. It is 0 when `q` is 1.
 
 **It fails when:** `a` or `q` is not valid (invalid input). `q` is exactly 0 (no value, because the answer is infinite). The solver does not converge (no convergence).
+
+**Uncertain form:** `gamma_q_inv_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for each input, in the order of the plain call. `gamma_q_inv_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite a > 0, 0 < q <= 1; q=0 returns NoValue; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** corners (a formula change that the full gradient covers: the result is given with a near_limit warning and the larger std_dev) at 5.0e-1 of the first input; no jump is known inside the range. An output with no finite slope (a pole or an overflow) is unavailable and the reason is given; a function with one output then gives an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
 **Method:** A bracketed Newton solver that works with the smaller of the two tails.
 
@@ -467,6 +505,8 @@ Chances for the beta distribution, and their inverse.
 
 **It fails when:** `a`, `b` or `x` is not valid (invalid input). The continued fraction does not converge (no convergence). The result is not finite (no value).
 
+**Uncertain form:** `beta_inc_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for each input, in the order of the plain call. `beta_inc_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite a > 0, b > 0, 0 <= x <= 1; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** corners (a formula change that the full gradient covers: the result is given with a near_limit warning and the larger std_dev) at 4.28571429e-1 of the first input; no jump is known inside the range. An output with no finite slope (a pole or an overflow) is unavailable and the reason is given; a function with one output then gives an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 **Method:** A continued fraction, with a swap of the two shapes when `x` is large.
 
 **More detail:** I_x(a, b) is the chance that a value of the [beta distribution](https://en.wikipedia.org/wiki/Beta_distribution) with shapes `a` and `b` is at most `x`. For example `beta_inc(2.0, 3.0, 0.4)` is 0.5248. The code evaluates a continued fraction. When `x` is at or above (a + 1) / (a + b + 2) it swaps the two shapes, using I_x(a, b) = 1 - I_(1-x)(b, a), so that the fraction is always evaluated where it converges well. See the article on the [incomplete beta function](https://en.wikipedia.org/wiki/Beta_function#Incomplete_beta_function).
@@ -486,6 +526,8 @@ Chances for the beta distribution, and their inverse.
 **Result:** The `x` from 0 to 1 with `beta_inc(a, b, x) = p`. It is 0 for `p = 0` and 1 for `p = 1`.
 
 **It fails when:** `a`, `b` or `p` is not valid (invalid input). The solver does not converge (no convergence). A step has no finite value (no value).
+
+**Uncertain form:** `beta_inc_inv_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for each input, in the order of the plain call. `beta_inc_inv_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite a > 0, b > 0, 0 <= p <= 1; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** corners (a formula change that the full gradient covers: the result is given with a near_limit warning and the larger std_dev) at 5.0e-1 of the first input; no jump is known inside the range. An output with no finite slope (a pole or an overflow) is unavailable and the reason is given; a function with one output then gives an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
 **Method:** A bracketed Newton solver that works with the smaller of the two tails.
 
@@ -508,6 +550,8 @@ Chances for the beta distribution, and their inverse.
 
 **It fails when:** `x` is not finite (invalid input). `x` is above about 709.7 and the result does not fit in the type (no value).
 
+**Uncertain form:** `expint_ei_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for the input. `expint_ei_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite x, x != 0; x below about 709.7; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** x=0 pole; x=0.3725 zero; x=40 method switch; no jump is known inside the range. An output with no finite slope (a pole or an overflow) is unavailable and the reason is given. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 **Method:** A power series for `x` up to 40, a Taylor step from the zero of `Ei` for `x` between 0.25 and 0.5, an asymptotic series above 40, and `-E1(-x)` for negative `x`.
 
 **More detail:** The error is below 8 eps in the tests, and below 4 eps of the distance to the zero within 1e-6 of it. For example `expint_ei(1.0_f64)` is 1.8951178163559368.
@@ -525,6 +569,8 @@ Chances for the beta distribution, and their inverse.
 **Result:** The value `Ein(x)`, no unit. `Ein(0)` is 0.
 
 **It fails when:** `x` is not finite (invalid input). `x` is below about -710 and the result does not fit in the type (no value).
+
+**Uncertain form:** `expint_ein_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for the input. `expint_ein_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite x; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** x=2 method switch; x=0 slope 1; no jump is known inside the range. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
 **Method:** The alternating series for `x` up to 2, `E1(x) + ln x + gamma` above 2, and a series or the asymptotic form of `Ei` for negative `x`.
 
@@ -544,6 +590,8 @@ Chances for the beta distribution, and their inverse.
 
 **It fails when:** `x` is not finite (invalid input).
 
+**Uncertain form:** `expint_ei_scaled_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for the input. `expint_ei_scaled_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite x, x != 0; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** x=0 pole; x=40 method switch; no jump is known inside the range. An output with no finite slope (a pole) is unavailable and the reason is given. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 **Method:** The asymptotic series above 40, `Ei(x)` times `e^-x` for 0 to 40, and a continued fraction for negative `x`.
 
 **More detail:** The error is below 8 eps in the tests. For example `expint_ei_scaled(1000.0_f64)` is close to 0.001001.
@@ -562,6 +610,8 @@ Chances for the beta distribution, and their inverse.
 
 **It fails when:** `x` is not finite or is negative (invalid input). The result does not fit in the type (no value).
 
+**Uncertain form:** `log_integral_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for the input. `log_integral_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite x >= 0, x != 1; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** x=1 pole; x=1.4514 zero; no jump is known inside the range. An output with no finite slope (a pole) is unavailable and the reason is given. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 **Method:** `Ei(ln x)`; for `x` above 1.7 the form `x e^-t Ei(t)` with `t = ln x`, so that the rounding of `ln x` does not grow; a Taylor step near the zero.
 
 **More detail:** The error is below 8 eps in the tests. For example `log_integral(2.0_f64)` is 1.0451637801174928.
@@ -579,6 +629,8 @@ Chances for the beta distribution, and their inverse.
 **Result:** The value of the integral of `1 / ln t` from 2 to `x`, no unit. `x = 2` gives 0.
 
 **It fails when:** `x` is below 2 or not finite (invalid input).
+
+**Uncertain form:** `log_integral_offset_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for the input. `log_integral_offset_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite x >= 2; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** x=2.6 method switch; no jump is known inside the range. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
 **Method:** A Taylor step at `ln 2` for `x` up to 2.6, so that the subtraction does not lose digits, and `li(x) - li(2)` above.
 
@@ -601,6 +653,8 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 
 **It fails when:** `x` is not finite or `|n|` is above 100000 (invalid input).
 
+**Uncertain form:** none. `bessel_jn` takes plain numbers only. Reason: the first-order `_u` form is not yet available; the derivative follows from the recurrence.
+
 **Method:** A power series for `|x| <= 25`, the Hankel asymptotic series for large `x`, and a recurrence in the stable direction for large orders.
 
 **More detail:** Near a zero of J only the absolute error is small (about 1e-15 times the size of the wave); elsewhere the relative error is small. For example `bessel_jn(2, 1.0_f64)` is 0.11490348493190046.
@@ -618,6 +672,8 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 
 **It fails when:** `x` is not finite or `|n|` is above 100000 (invalid input).
 
+**Uncertain form:** none. `bessel_j0` takes plain numbers only. Reason: the first-order `_u` form is not yet available; the derivative follows from the recurrence.
+
 **Method:** A power series for `|x| <= 25`, the Hankel asymptotic series for large `x`, and a recurrence in the stable direction for large orders.
 
 **More detail:** Near a zero of J only the absolute error is small (about 1e-15 times the size of the wave); elsewhere the relative error is small. For example `bessel_j0(1.0_f64)` is 0.7651976865579666.
@@ -634,6 +690,8 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 **Result:** The value of J. It is even or odd by the order: `J(n, -x) = (-1)^n J(n, x)`. `J(0, 0) = 1`; for other orders it is 0 at 0.
 
 **It fails when:** `x` is not finite or `|n|` is above 100000 (invalid input).
+
+**Uncertain form:** none. `bessel_j1` takes plain numbers only. Reason: the first-order `_u` form is not yet available; the derivative follows from the recurrence.
 
 **Method:** A power series for `|x| <= 25`, the Hankel asymptotic series for large `x`, and a recurrence in the stable direction for large orders.
 
@@ -653,6 +711,8 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 
 **It fails when:** `x` is negative or not finite, or `|n|` is above 100000 (invalid input). `x` is 0, or the result is too large for the type (no value).
 
+**Uncertain form:** none. `bessel_yn` takes plain numbers only. Reason: the first-order `_u` form is not yet available; the derivative follows from the recurrence.
+
 **Method:** The logarithmic series for `x <= 25`, the Hankel series for large `x`, and the forward recurrence for the order.
 
 **More detail:** Near a zero of Y only the absolute error is small. For example `bessel_yn(2, 1.0_f64)` is -1.650682606816254.
@@ -670,6 +730,8 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 
 **It fails when:** `x` is negative or not finite, or `|n|` is above 100000 (invalid input). `x` is 0, or the result is too large for the type (no value).
 
+**Uncertain form:** none. `bessel_y0` takes plain numbers only. Reason: the first-order `_u` form is not yet available; the derivative follows from the recurrence.
+
 **Method:** The logarithmic series for `x <= 25`, the Hankel series for large `x`, and the forward recurrence for the order.
 
 **More detail:** Near a zero of Y only the absolute error is small. For example `bessel_y0(1.0_f64)` is 0.08825696421567696.
@@ -686,6 +748,8 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 **Result:** The value of Y.
 
 **It fails when:** `x` is negative or not finite, or `|n|` is above 100000 (invalid input). `x` is 0, or the result is too large for the type (no value).
+
+**Uncertain form:** none. `bessel_y1` takes plain numbers only. Reason: the first-order `_u` form is not yet available; the derivative follows from the recurrence.
 
 **Method:** The logarithmic series for `x <= 25`, the Hankel series for large `x`, and the forward recurrence for the order.
 
@@ -705,6 +769,8 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 
 **It fails when:** `x` is not finite or `|n|` is above 100000 (invalid input). The result is larger than the biggest number of the type, for `x` above about 713 (no value). Use the scaled form there.
 
+**Uncertain form:** none. `bessel_in` takes plain numbers only. Reason: the first-order `_u` form is not yet available; the derivative follows from the recurrence.
+
 **Method:** A power series for `|x| <= 25`, the asymptotic series for large `x`, and the backward recurrence for large orders.
 
 **More detail:** The relative error is small everywhere (all terms have the same sign). For example `bessel_in(2, 1.0_f64)` is 0.1357476697670383.
@@ -722,6 +788,8 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 
 **It fails when:** `x` is not finite or `|n|` is above 100000 (invalid input). The result is larger than the biggest number of the type, for `x` above about 713 (no value). Use the scaled form there.
 
+**Uncertain form:** none. `bessel_i0` takes plain numbers only. Reason: the first-order `_u` form is not yet available; the derivative follows from the recurrence.
+
 **Method:** A power series for `|x| <= 25`, the asymptotic series for large `x`, and the backward recurrence for large orders.
 
 **More detail:** The relative error is small everywhere (all terms have the same sign). For example `bessel_i0(1.0_f64)` is 1.2660658777520084.
@@ -738,6 +806,8 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 **Result:** The value of I. `I(n, -x) = (-1)^n I(n, x)` and `I(-n, x) = I(n, x)`.
 
 **It fails when:** `x` is not finite or `|n|` is above 100000 (invalid input). The result is larger than the biggest number of the type, for `x` above about 713 (no value). Use the scaled form there.
+
+**Uncertain form:** none. `bessel_i1` takes plain numbers only. Reason: the first-order `_u` form is not yet available; the derivative follows from the recurrence.
 
 **Method:** A power series for `|x| <= 25`, the asymptotic series for large `x`, and the backward recurrence for large orders.
 
@@ -757,6 +827,8 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 
 **It fails when:** `x` is not finite or `|n|` is above 100000 (invalid input).
 
+**Uncertain form:** none. `bessel_ine` takes plain numbers only. Reason: the first-order `_u` form is not yet available; the derivative follows from the recurrence.
+
 **Method:** The same methods as [bessel_in](#bessel_in), without the final factor.
 
 **More detail:** The relative error is small everywhere. For example `bessel_ine(0, 1000.0_f64)` is 0.01261724045589126.
@@ -774,6 +846,8 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 
 **It fails when:** `x` is not finite or `|n|` is above 100000 (invalid input).
 
+**Uncertain form:** none. `bessel_i0e` takes plain numbers only. Reason: the first-order `_u` form is not yet available; the derivative follows from the recurrence.
+
 **Method:** The same methods as [bessel_in](#bessel_in), without the final factor.
 
 **More detail:** The relative error is small everywhere. For example `bessel_i0e(1.0_f64)` is 0.4657596075936404.
@@ -790,6 +864,8 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 **Result:** The scaled value of I.
 
 **It fails when:** `x` is not finite or `|n|` is above 100000 (invalid input).
+
+**Uncertain form:** none. `bessel_i1e` takes plain numbers only. Reason: the first-order `_u` form is not yet available; the derivative follows from the recurrence.
 
 **Method:** The same methods as [bessel_in](#bessel_in), without the final factor.
 
@@ -809,6 +885,8 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 
 **It fails when:** `x` is negative or not finite, or `|n|` is above 100000 (invalid input). `x` is 0, or the result is too large for the type (no value).
 
+**Uncertain form:** none. `bessel_kn` takes plain numbers only. Reason: the first-order `_u` form is not yet available; the derivative follows from the recurrence.
+
 **Method:** The trapezoid rule on the integral of exp(-x cosh t) cosh(n t) for the orders 0 and 1, then the forward recurrence.
 
 **More detail:** The relative error is small everywhere. For example `bessel_kn(2, 1.0_f64)` is 1.624838898635177.
@@ -826,6 +904,8 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 
 **It fails when:** `x` is negative or not finite, or `|n|` is above 100000 (invalid input). `x` is 0, or the result is too large for the type (no value).
 
+**Uncertain form:** none. `bessel_k0` takes plain numbers only. Reason: the first-order `_u` form is not yet available; the derivative follows from the recurrence.
+
 **Method:** The trapezoid rule on the integral of exp(-x cosh t) cosh(n t) for the orders 0 and 1, then the forward recurrence.
 
 **More detail:** The relative error is small everywhere. For example `bessel_k0(1.0_f64)` is 0.4210244382407083.
@@ -842,6 +922,8 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 **Result:** The value of K. `K(-n, x) = K(n, x)`. It is 0 when it falls below the smallest number of the type.
 
 **It fails when:** `x` is negative or not finite, or `|n|` is above 100000 (invalid input). `x` is 0, or the result is too large for the type (no value).
+
+**Uncertain form:** none. `bessel_k1` takes plain numbers only. Reason: the first-order `_u` form is not yet available; the derivative follows from the recurrence.
 
 **Method:** The trapezoid rule on the integral of exp(-x cosh t) cosh(n t) for the orders 0 and 1, then the forward recurrence.
 
@@ -861,6 +943,8 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 
 **It fails when:** As [bessel_kn](#bessel_kn), but it does not fall to 0.
 
+**Uncertain form:** none. `bessel_kne` takes plain numbers only. Reason: the first-order `_u` form is not yet available; the derivative follows from the recurrence.
+
 **Method:** The same methods as [bessel_kn](#bessel_kn), without the final factor.
 
 **More detail:** The relative error is small everywhere. For example `bessel_kne(0, 1000.0_f64)` is 0.03962832160075422.
@@ -878,6 +962,8 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 
 **It fails when:** As [bessel_kn](#bessel_kn), but it does not fall to 0.
 
+**Uncertain form:** none. `bessel_k0e` takes plain numbers only. Reason: the first-order `_u` form is not yet available; the derivative follows from the recurrence.
+
 **Method:** The same methods as [bessel_kn](#bessel_kn), without the final factor.
 
 **More detail:** The relative error is small everywhere. For example `bessel_k0e(1.0_f64)` is 1.1444630798068948.
@@ -894,6 +980,8 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 **Result:** The scaled value of K.
 
 **It fails when:** As [bessel_kn](#bessel_kn), but it does not fall to 0.
+
+**Uncertain form:** none. `bessel_k1e` takes plain numbers only. Reason: the first-order `_u` form is not yet available; the derivative follows from the recurrence.
 
 **Method:** The same methods as [bessel_kn](#bessel_kn), without the final factor.
 
@@ -913,6 +1001,8 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 
 **It fails when:** `x` is not finite or `n` is above 100000 (invalid input).
 
+**Uncertain form:** none. `spherical_bessel_j` takes plain numbers only. Reason: the first-order `_u` form is not yet available; the derivative follows from the recurrence.
+
 **Method:** Closed forms with sine and cosine for the orders 0 and 1, a power series for `|x| <= 2`, then a recurrence in the stable direction.
 
 **More detail:** Near a zero only the absolute error is small. For example `spherical_bessel_j(2, 1.0_f64)` is 0.06203505201137384.
@@ -930,6 +1020,8 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 **Result:** The value of y.
 
 **It fails when:** `x` is negative or not finite, or `n` is above 100000 (invalid input). `x` is 0 or the result is too large (no value).
+
+**Uncertain form:** none. `spherical_bessel_y` takes plain numbers only. Reason: the first-order `_u` form is not yet available; the derivative follows from the recurrence.
 
 **Method:** Closed forms for the orders 0 and 1, then the forward recurrence.
 
@@ -949,6 +1041,8 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 
 **It fails when:** `x` is not valid or `out` is longer than 100001 (invalid input); a value is too large for the type (no value).
 
+**Uncertain form:** none. `bessel_j_fill` takes plain numbers only. Reason: fills a slice of orders; no single output.
+
 **Method:** Series or asymptotic series for the start values, then the recurrence.
 
 **More detail:** An empty slice is allowed. For example `bessel_j_fill(1.0, &mut out)?; // out[3] is J(3, 1.0)=0.0195633539826684` with `out` of length 4 sets `out[0]` to `out[3]`.
@@ -966,6 +1060,8 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 **Result:** `out[k]` holds the value of order `k`, the same as [bessel_yn](#bessel_yn) with `n = k`. The recurrence runs in the stable direction (forward).
 
 **It fails when:** `x` is not valid or `out` is longer than 100001 (invalid input); a value is too large for the type (no value).
+
+**Uncertain form:** none. `bessel_y_fill` takes plain numbers only. Reason: fills a slice of orders; no single output.
 
 **Method:** Series or asymptotic series for the start values, then the recurrence.
 
@@ -985,6 +1081,8 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 
 **It fails when:** `x` is not valid or `out` is longer than 100001 (invalid input); a value is too large for the type (no value).
 
+**Uncertain form:** none. `bessel_i_fill` takes plain numbers only. Reason: fills a slice of orders; no single output.
+
 **Method:** Series or asymptotic series for the start values, then the recurrence.
 
 **More detail:** An empty slice is allowed. For example `bessel_i_fill(1.0, &mut out)?;` with `out` of length 4 sets `out[0]` to `out[3]`.
@@ -1002,6 +1100,8 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 **Result:** `out[k]` holds the value of order `k`, the same as [bessel_ine](#bessel_ine) with `n = k`. The recurrence runs in the stable direction (backward).
 
 **It fails when:** `x` is not valid or `out` is longer than 100001 (invalid input); a value is too large for the type (no value).
+
+**Uncertain form:** none. `bessel_ie_fill` takes plain numbers only. Reason: fills a slice of orders; no single output.
 
 **Method:** Series or asymptotic series for the start values, then the recurrence.
 
@@ -1021,6 +1121,8 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 
 **It fails when:** `x` is not valid or `out` is longer than 100001 (invalid input); a value is too large for the type (no value).
 
+**Uncertain form:** none. `bessel_k_fill` takes plain numbers only. Reason: fills a slice of orders; no single output.
+
 **Method:** Series or asymptotic series for the start values, then the recurrence.
 
 **More detail:** An empty slice is allowed. For example `bessel_k_fill(1.0, &mut out)?;` with `out` of length 4 sets `out[0]` to `out[3]`.
@@ -1038,6 +1140,8 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 **Result:** `out[k]` holds the value of order `k`, the same as [bessel_kne](#bessel_kne) with `n = k`. The recurrence runs in the stable direction (forward).
 
 **It fails when:** `x` is not valid or `out` is longer than 100001 (invalid input); a value is too large for the type (no value).
+
+**Uncertain form:** none. `bessel_ke_fill` takes plain numbers only. Reason: fills a slice of orders; no single output.
 
 **Method:** Series or asymptotic series for the start values, then the recurrence.
 
@@ -1059,6 +1163,8 @@ These functions solve `y'' = x y`. They describe a wave near a turning point: li
 
 **It fails when:** `x` is not finite (invalid input).
 
+**Uncertain form:** none. `airy_ai` takes plain numbers only. Reason: the first-order `_u` form is not yet available; Ai'' = x Ai gives the rule.
+
 **Method:** A power series in double-double for `|x| <= 9`, then asymptotic series in `2/3 |x|^(3/2)`.
 
 **More detail:** For `x < 0` only the absolute error is small near a zero. For example `airy_ai(1.0_f64)` is 0.13529241631288141.
@@ -1075,6 +1181,8 @@ These functions solve `y'' = x y`. They describe a wave near a turning point: li
 **Result:** The value `Ai'(x)`.
 
 **It fails when:** `x` is not finite (invalid input).
+
+**Uncertain form:** none. `airy_aip` takes plain numbers only. Reason: the first-order `_u` form is not yet available; Ai'' = x Ai gives the rule.
 
 **Method:** A power series in double-double for `|x| <= 9`, then asymptotic series in `2/3 |x|^(3/2)`.
 
@@ -1093,6 +1201,8 @@ These functions solve `y'' = x y`. They describe a wave near a turning point: li
 
 **It fails when:** `x` is not finite (invalid input), or `Bi` does not fit in the type (above about `x = 104` for `f64`; no value).
 
+**Uncertain form:** none. `airy_bi` takes plain numbers only. Reason: the first-order `_u` form is not yet available; Bi'' = x Bi gives the rule.
+
 **Method:** A power series in double-double for `|x| <= 9`, then asymptotic series in `2/3 |x|^(3/2)`.
 
 **More detail:** For example `airy_bi(1.0_f64)` is 1.2074235949528713.
@@ -1109,6 +1219,8 @@ These functions solve `y'' = x y`. They describe a wave near a turning point: li
 **Result:** The value `Bi'(x)`.
 
 **It fails when:** `x` is not finite (invalid input), or the result does not fit in the type (no value).
+
+**Uncertain form:** none. `airy_bip` takes plain numbers only. Reason: the first-order `_u` form is not yet available; Bi'' = x Bi gives the rule.
 
 **Method:** A power series in double-double for `|x| <= 9`, then asymptotic series in `2/3 |x|^(3/2)`.
 
@@ -1127,6 +1239,8 @@ These functions solve `y'' = x y`. They describe a wave near a turning point: li
 
 **It fails when:** `x` is negative or not finite (invalid input).
 
+**Uncertain form:** none. `airy_aie` takes plain numbers only. Reason: the first-order `_u` form is not yet available.
+
 **Method:** A power series in double-double for `|x| <= 9`, then asymptotic series in `2/3 |x|^(3/2)`.
 
 **More detail:** For example `airy_aie(2.0_f64)` is 0.2301649186525116.
@@ -1143,6 +1257,8 @@ These functions solve `y'' = x y`. They describe a wave near a turning point: li
 **Result:** The scaled value.
 
 **It fails when:** `x` is negative or not finite (invalid input).
+
+**Uncertain form:** none. `airy_aipe` takes plain numbers only. Reason: the first-order `_u` form is not yet available.
 
 **Method:** A power series in double-double for `|x| <= 9`, then asymptotic series in `2/3 |x|^(3/2)`.
 
@@ -1161,6 +1277,8 @@ These functions solve `y'' = x y`. They describe a wave near a turning point: li
 
 **It fails when:** `x` is negative or not finite (invalid input).
 
+**Uncertain form:** none. `airy_bie` takes plain numbers only. Reason: the first-order `_u` form is not yet available.
+
 **Method:** A power series in double-double for `|x| <= 9`, then asymptotic series in `2/3 |x|^(3/2)`.
 
 **More detail:** For example `airy_bie(2.0_f64)` is 0.5004372543040949.
@@ -1177,6 +1295,8 @@ These functions solve `y'' = x y`. They describe a wave near a turning point: li
 **Result:** The scaled value.
 
 **It fails when:** `x` is negative or not finite (invalid input).
+
+**Uncertain form:** none. `airy_bipe` takes plain numbers only. Reason: the first-order `_u` form is not yet available.
 
 **Method:** A power series in double-double for `|x| <= 9`, then asymptotic series in `2/3 |x|^(3/2)`.
 
@@ -1195,6 +1315,8 @@ These functions solve `y'' = x y`. They describe a wave near a turning point: li
 
 **It fails when:** `x` is not finite (invalid input), or `Bi` or `Bi'` does not fit in the type (no value).
 
+**Uncertain form:** none. `airy` takes plain numbers only. Reason: returns four values; no single output.
+
 **Method:** A power series in double-double for `|x| <= 9`, then asymptotic series in `2/3 |x|^(3/2)`.
 
 **More detail:** One call costs about the same as one single function. The values satisfy `Ai Bi' - Ai' Bi = 1/pi`. For example `airy(1.0_f64)` gives `(0.13529241631288141, -0.1591474412967932, 1.2074235949528713, 0.9324359333927756)`.
@@ -1211,6 +1333,8 @@ These functions solve `y'' = x y`. They describe a wave near a turning point: li
 **Result:** A tuple of the four scaled values.
 
 **It fails when:** `x` is negative or not finite (invalid input).
+
+**Uncertain form:** none. `airy_scaled` takes plain numbers only. Reason: returns four values; no single output.
 
 **Method:** A power series in double-double for `|x| <= 9`, then asymptotic series in `2/3 |x|^(3/2)`.
 
@@ -1229,6 +1353,8 @@ These functions solve `y'' = x y`. They describe a wave near a turning point: li
 
 **It fails when:** `out` is longer than 100000 (invalid input), or a refinement does not converge.
 
+**Uncertain form:** none. `airy_ai_zeros` takes plain numbers only. Reason: fills a slice of zeros; no single output.
+
 **Method:** A first guess from the leading term of the oscillating series, then Newton's method.
 
 **More detail:** For example the first zero of `Ai` is -2.338107410459767. The zeros agree with mpmath to about 8 eps relative.
@@ -1245,6 +1371,8 @@ These functions solve `y'' = x y`. They describe a wave near a turning point: li
 **Result:** The slice holds the zeros in order.
 
 **It fails when:** `out` is longer than 100000 (invalid input), or a refinement does not converge.
+
+**Uncertain form:** none. `airy_aip_zeros` takes plain numbers only. Reason: fills a slice of zeros; no single output.
 
 **Method:** A first guess from the leading term of the oscillating series, then Newton's method.
 
@@ -1263,6 +1391,8 @@ These functions solve `y'' = x y`. They describe a wave near a turning point: li
 
 **It fails when:** `out` is longer than 100000 (invalid input), or a refinement does not converge.
 
+**Uncertain form:** none. `airy_bi_zeros` takes plain numbers only. Reason: fills a slice of zeros; no single output.
+
 **Method:** A first guess from the leading term of the oscillating series, then Newton's method.
 
 **More detail:** For example the first zero of `Bi` is -1.173713222709128. The zeros agree with mpmath to about 8 eps relative.
@@ -1279,6 +1409,8 @@ These functions solve `y'' = x y`. They describe a wave near a turning point: li
 **Result:** The slice holds the zeros in order.
 
 **It fails when:** `out` is longer than 100000 (invalid input), or a refinement does not converge.
+
+**Uncertain form:** none. `airy_bip_zeros` takes plain numbers only. Reason: fills a slice of zeros; no single output.
 
 **Method:** A first guess from the leading term of the oscillating series, then Newton's method.
 
@@ -1301,6 +1433,8 @@ The Lambert W function `W(x)` is the inverse of `w exp(w)`: it solves `w exp(w) 
 
 **It fails when:** `x` is not finite, or `x < -1/e` (invalid input).
 
+**Uncertain form:** `lambert_w0_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for each input, in the order of the plain call. `lambert_w0_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite x >= -1/e; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** no corner; no jump is known inside the range. An output with no finite slope (a pole or an overflow) is unavailable and the reason is given; a function with one output then gives an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 **Method:** Halley's method on `w exp(w) = x`, or on `w + ln w = ln x` for `x > 3`; near `x = -1/e` a series in `u = 1 + W`.
 
 **More detail:** The relative error is below 3 eps in the tests. For example `lambert_w0(1.0_f64)` is 0.5671432904097838.
@@ -1318,6 +1452,8 @@ The Lambert W function `W(x)` is the inverse of `w exp(w)`: it solves `w exp(w) 
 **Result:** The value `W-1(x)`, no unit. It falls from -1 at `x = -1/e` to minus infinity at `x = 0`.
 
 **It fails when:** `x` is not finite, below `-1/e` or above 0 (invalid input). `x` is 0 (no value).
+
+**Uncertain form:** `lambert_wm1_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for each input, in the order of the plain call. `lambert_wm1_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite x in [-1/e, 0); a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** no corner; no jump is known inside the range. An output with no finite slope (a pole or an overflow) is unavailable and the reason is given; a function with one output then gives an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
 **Method:** Halley's method on `w + ln(-w) = ln(-x)`; near `x = -1/e` a series in `u = 1 + W`.
 
@@ -1337,6 +1473,8 @@ The Lambert W function `W(x)` is the inverse of `w exp(w)`: it solves `w exp(w) 
 
 **It fails when:** `x` is not finite (invalid input).
 
+**Uncertain form:** `wright_omega_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for each input, in the order of the plain call. `wright_omega_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite x; underflow to 0 below about -745; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** no corner; no jump is known inside the range. An output with no finite slope (a pole or an overflow) is unavailable and the reason is given; a function with one output then gives an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 **Method:** Halley's method on `w + ln w = x` for `x > 1`; else Newton's method on `w = exp(x - w)` with a double-double `x - w`.
 
 **More detail:** For example `wright_omega(1000.0_f64)` is 993.0991694723891 and `wright_omega(1.0_f64)` is 1.
@@ -1354,6 +1492,8 @@ The Lambert W function `W(x)` is the inverse of `w exp(w)`: it solves `w exp(w) 
 **Result:** The slope, no unit. It is 1 at `x = 0`.
 
 **It fails when:** `x` is not finite or below `-1/e` (invalid input). `x` is `-1/e` (no value: the slope is infinite).
+
+**Uncertain form:** none. `lambert_w0_prime` takes plain numbers only. Reason: the slope of a slope needs the second derivative; not yet available.
 
 **Method:** The same solver as [lambert_w0](#lambert_w0); near `-1/e` the slope is formed from `u = 1 + W`, not from the rounded `W`.
 
@@ -1373,6 +1513,8 @@ The Lambert W function `W(x)` is the inverse of `w exp(w)`: it solves `w exp(w) 
 
 **It fails when:** `x` is not finite, below `-1/e` or above 0 (invalid input). `x` is `-1/e` or 0, or the slope is larger than the biggest number of the type (no value).
 
+**Uncertain form:** none. `lambert_wm1_prime` takes plain numbers only. Reason: the slope of a slope needs the second derivative; not yet available.
+
 **Method:** The same solver as [lambert_wm1](#lambert_wm1).
 
 **More detail:** For example `lambert_wm1_prime(-0.25_f64)` is -7.46833129610253.
@@ -1390,6 +1532,8 @@ The Lambert W function `W(x)` is the inverse of `w exp(w)`: it solves `w exp(w) 
 **Result:** The slope, between 0 and 1.
 
 **It fails when:** `x` is not finite (invalid input).
+
+**Uncertain form:** none. `wright_omega_prime` takes plain numbers only. Reason: the slope of a slope needs the second derivative; not yet available.
 
 **Method:** Computed from [wright_omega](#wright_omega).
 
@@ -1409,6 +1553,8 @@ The Lambert W function `W(x)` is the inverse of `w exp(w)`: it solves `w exp(w) 
 
 **It fails when:** `p` is not finite or negative (invalid input, named `p`).
 
+**Uncertain form:** none. `lambert_w0_branch` takes plain numbers only. Reason: the argument p is the distance from the branch point; the slope is given by the function of x.
+
 **Method:** A series in `u = 1 + W` for `p < 0.3`, else [lambert_w0](#lambert_w0).
 
 **More detail:** For `p = 1e-10`, `lambert_w0_branch(1e-10_f64)` is -0.9999766837414009. A float `x` near `-1/e` cannot say `p` this exactly.
@@ -1426,6 +1572,8 @@ The Lambert W function `W(x)` is the inverse of `w exp(w)`: it solves `w exp(w) 
 **Result:** The value `W-1(p - 1/e)`. At `p = 0` it is -1.
 
 **It fails when:** `p` is not finite, negative or above `1/e` (invalid input, named `p`). `p = 1/e` is the pole at `x = 0` (no value).
+
+**Uncertain form:** none. `lambert_wm1_branch` takes plain numbers only. Reason: the argument p is the distance from the branch point; the slope is given by the function of x.
 
 **Method:** A series in `u = 1 + W` for `p < 0.1`, else [lambert_wm1](#lambert_wm1).
 
@@ -1445,6 +1593,8 @@ The Lambert W function `W(x)` is the inverse of `w exp(w)`: it solves `w exp(w) 
 
 **It fails when:** `p` is not finite or negative (invalid input). `p` is 0 (no value: the slope is infinite).
 
+**Uncertain form:** none. `lambert_w0_prime_branch` takes plain numbers only. Reason: the argument p is the distance from the branch point; the slope is given by the function of x.
+
 **Method:** From `u = 1 + W`: `1 / (exp(W) u)`.
 
 **More detail:** For example `lambert_w0_prime_branch(1e-10_f64)` is 116580.38692101957.
@@ -1462,6 +1612,8 @@ The Lambert W function `W(x)` is the inverse of `w exp(w)`: it solves `w exp(w) 
 **Result:** The slope, no unit. It is negative.
 
 **It fails when:** `p` is not finite, negative or above `1/e` (invalid input). `p` is 0 or `1/e`, or the slope overflows (no value).
+
+**Uncertain form:** none. `lambert_wm1_prime_branch` takes plain numbers only. Reason: the argument p is the distance from the branch point; the slope is given by the function of x.
 
 **Method:** From `u = 1 + W`: `1 / (exp(W) u)`.
 
@@ -1481,6 +1633,8 @@ The Lambert W function `W(x)` is the inverse of `w exp(w)`: it solves `w exp(w) 
 
 **It fails when:** The plain errors of `lambert_w0`. The slope is infinite at `-1/e` (unavailable).
 
+**Uncertain form:** `lambert_w0_u_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for each input, in the order of the plain call. `lambert_w0_u_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite x >= -1/e; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** no corner; no jump is known inside the range. An output with no finite slope (a pole or an overflow) is unavailable and the reason is given; a function with one output then gives an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 **Method:** First-order propagation with the exact slope.
 
 **More detail:** For example the value 1.0 with standard deviation 0.01 gives a standard deviation of 0.00361896...
@@ -1499,6 +1653,8 @@ The Lambert W function `W(x)` is the inverse of `w exp(w)`: it solves `w exp(w) 
 
 **It fails when:** The plain errors of `lambert_wm1`. The slope is infinite at `-1/e` (unavailable).
 
+**Uncertain form:** `lambert_wm1_u_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for each input, in the order of the plain call. `lambert_wm1_u_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite x in [-1/e, 0); a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** no corner; no jump is known inside the range. An output with no finite slope (a pole or an overflow) is unavailable and the reason is given; a function with one output then gives an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 **Method:** First-order propagation with the exact slope.
 
 **More detail:** For example the value -0.25 with standard deviation 0.001 gives a standard deviation of about 0.00747.
@@ -1516,6 +1672,8 @@ The Lambert W function `W(x)` is the inverse of `w exp(w)`: it solves `w exp(w) 
 **Result:** The same value as [wright_omega](#wright_omega) and the standard deviation `omega / (1 + omega) * std_dev`.
 
 **It fails when:** The plain errors of `wright_omega`.
+
+**Uncertain form:** `wright_omega_u_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for each input, in the order of the plain call. `wright_omega_u_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite x; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** no corner; no jump is known inside the range. An output with no finite slope (a pole or an overflow) is unavailable and the reason is given; a function with one output then gives an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
 **Method:** First-order propagation with the exact slope.
 
@@ -1536,6 +1694,10 @@ The Lambert W function `W(x)` is the inverse of `w exp(w)`: it solves `w exp(w) 
 **More detail:** Each function has its own section with the inputs table in the Python README.
 
 **How it fits:** These functions use the same C export as the other languages.
+
+## Ada: functions added from the C library
+
+**What it is:** The Ada package `Ricemath_Special.Erf_Inv` now has `Erf_Inv`, `Erfc_Inv`, `Normal_Quantile`, `Normal_Quantile_Upper` and `Ln_Normal_Quantile`. All inputs and results have no unit. Errors: `Invalid_Input` for an input outside its domain, `No_Value` at the infinite ends, `No_Convergence` after 100 solver steps. Example: `Normal_Quantile (0.975)` gives 1.95996398454005 in `Long_Float`. The measured (`Uncertain`) forms of these five are not in Ada yet. See [the Ada page](https://github.com/ricemath/ricemath-special/blob/main/docs/ada.md).
 
 ## Faddeeva function, complex error functions and Voigt profile
 
@@ -1558,6 +1720,8 @@ The Faddeeva function `w(z) = exp(-z^2) erfc(-i z)` is the complex error functio
 
 **How it fits:** The real part is [voigt_profile](#voigt_profile); [erf_complex](#erf_complex) is built from it.
 
+**Uncertain form:** none. `faddeeva_w` takes plain numbers only. Reason: the result is a complex pair and the crate has no measured type for a pair.
+
 ### erf_complex
 
 **In plain words:** Gives the error function `erf(z)` for a complex `z`.
@@ -1574,6 +1738,8 @@ The Faddeeva function `w(z) = exp(-z^2) erfc(-i z)` is the complex error functio
 **More detail:** The absolute error is below 4 eps times `max(1, |erf z|)` in the tests. For example `erf_complex(1.0_f64, 0.0)` is `(0.8427007929497149, 0.0)`.
 
 **How it fits:** [erfc_complex](#erfc_complex) is the complement and [erfi_complex](#erfi_complex) the imaginary error function; [erf](#erf) takes a real argument.
+
+**Uncertain form:** none. `erf_complex` takes plain numbers only. Reason: the result is a complex pair and the crate has no measured type for a pair.
 
 ### erfc_complex
 
@@ -1592,6 +1758,8 @@ The Faddeeva function `w(z) = exp(-z^2) erfc(-i z)` is the complex error functio
 
 **How it fits:** See [erf_complex](#erf_complex).
 
+**Uncertain form:** none. `erfc_complex` takes plain numbers only. Reason: the result is a complex pair and the crate has no measured type for a pair.
+
 ### erfi_complex
 
 **In plain words:** Gives the imaginary error function `erfi(z) = -i erf(i z)` for a complex `z`.
@@ -1608,6 +1776,8 @@ The Faddeeva function `w(z) = exp(-z^2) erfc(-i z)` is the complex error functio
 **More detail:** For example `erfi_complex(0.0_f64, 0.0)` is `(0.0, 0.0)`.
 
 **How it fits:** [erfi](#erfi) takes a real argument.
+
+**Uncertain form:** none. `erfi_complex` takes plain numbers only. Reason: the result is a complex pair and the crate has no measured type for a pair.
 
 ### voigt_profile
 
@@ -1629,6 +1799,8 @@ The Faddeeva function `w(z) = exp(-z^2) erfc(-i z)` is the complex error functio
 
 **How it fits:** The derivatives are [voigt_profile_dx](#voigt_profile_dx), [voigt_profile_dsigma](#voigt_profile_dsigma) and [voigt_profile_dgamma](#voigt_profile_dgamma); [voigt_profile_u](#voigt_profile_u) takes measured inputs.
 
+**Uncertain form:** none. `voigt_profile` takes plain numbers only. Reason: use `voigt_profile_u` for measured inputs.
+
 ### voigt_profile_dx
 
 **In plain words:** Gives the derivative of the Voigt profile with respect to `x`.
@@ -1648,6 +1820,8 @@ The Faddeeva function `w(z) = exp(-z^2) erfc(-i z)` is the complex error functio
 **More detail:** For example `voigt_profile_dx(0.0_f64, 1.0, 1.0)` is 0.
 
 **How it fits:** See [voigt_profile](#voigt_profile).
+
+**Uncertain form:** none. `voigt_profile_dx` takes plain numbers only. Reason: the slope of a slope needs the second derivative of w.
 
 ### voigt_profile_dsigma
 
@@ -1669,6 +1843,8 @@ The Faddeeva function `w(z) = exp(-z^2) erfc(-i z)` is the complex error functio
 
 **How it fits:** See [voigt_profile](#voigt_profile).
 
+**Uncertain form:** none. `voigt_profile_dsigma` takes plain numbers only. Reason: the slope of a slope needs the second derivative of w.
+
 ### voigt_profile_dgamma
 
 **In plain words:** Gives the derivative of the Voigt profile with respect to `gamma`.
@@ -1689,6 +1865,8 @@ The Faddeeva function `w(z) = exp(-z^2) erfc(-i z)` is the complex error functio
 
 **How it fits:** See [voigt_profile](#voigt_profile).
 
+**Uncertain form:** none. `voigt_profile_dgamma` takes plain numbers only. Reason: the slope of a slope needs the second derivative of w.
+
 ### voigt_profile_u
 
 **In plain words:** Gives the Voigt profile for measured inputs, with its standard deviation.
@@ -1706,6 +1884,8 @@ The Faddeeva function `w(z) = exp(-z^2) erfc(-i z)` is the complex error functio
 
 **How it fits:** See [voigt_profile](#voigt_profile).
 
+**Uncertain form:** `voigt_profile_u` (Rust) takes one measured number (value, std_dev) for each input, in the order of the plain call `voigt_profile`. **Limits that give a warning:** x finite; sigma and gamma finite and at least 0, not both 0; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** corners (the result is given with a near_limit warning and the larger std_dev) at sigma=0 (Lorentz formula), gamma=0 (one-sided slope in gamma) and where the method of the Faddeeva function switches at |z|=5 and Im z=1; no jump is known inside the range. An output with no finite slope is unavailable and the reason is given; a function with one output then gives an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 ## Gauss hypergeometric function
 
 The Gauss hypergeometric function `F(a, b; c; x) = sum (a)_s (b)_s x^s / ((c)_s s!)` has real arguments here. Many distribution functions and Legendre functions are special cases of it. These functions are in the Rust module `ricemath_special::hyp2f1`; no other language has them yet. In this first stage only the direct series is used: where it cannot give a relative error of 1e-13, the answer is the error "not supported".
@@ -1720,6 +1900,8 @@ The Gauss hypergeometric function `F(a, b; c; x) = sum (a)_s (b)_s x^s / ((c)_s 
 **Result:** The value `F(a, b; c; x)`, no unit. `F(a, b; c; 0) = 1`.
 
 **It fails when:** an argument is not finite, or `c` is within 1e-9 of `0, -1, -2, ...` (invalid input); or the direct series cannot give the tolerance, for example for `x` above 0.9 or at or below -1 (no value, "not supported"). When `a` or `b` is a whole number `<= 0`, the sum is finite and is done for every `x`.
+
+**Uncertain form:** none. `hyp2f1` takes plain numbers only. Reason: the uncertainty form is stage 3 of the 2F1 job and is not yet available.
 
 **Method:** The series, with the terms made by their ratio and summed in double-double arithmetic. The sum of the absolute terms gives a bound of the lost digits; a bound above 1e-15 gives "not supported".
 
@@ -1737,6 +1919,8 @@ The Gauss hypergeometric function `F(a, b; c; x) = sum (a)_s (b)_s x^s / ((c)_s 
 **Result:** The value `F(a, b; c; x) / Gamma(c)`, no unit.
 
 **It fails when:** as [hyp2f1](#hyp2f1); in this stage `c` at `0, -1, -2, ...` is also an invalid input, and `Gamma(c)` with no finite value gives "not supported".
+
+**Uncertain form:** none. `hyp2f1_regularized` takes plain numbers only. Reason: the uncertainty form is stage 3 of the 2F1 job and is not yet available.
 
 **Method:** [hyp2f1](#hyp2f1) divided by [gamma](#gamma) of `c`.
 
@@ -1764,6 +1948,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **It fails when:** `nu` or `x` is NaN, infinite or outside the range; the result is above the largest `f64`; `x = 0` with a negative non-whole `nu` for `I` (not supported).
 
+**Uncertain form:** none. `bessel_i_nu` takes plain numbers only. Reason: the first-order `_u` form is not yet available for real-order Bessel functions.
+
 **Method:** Trapezoid rule for K and the recurrence in the order; series or continued fraction with the Wronskian for I. See `docs/expansion/bessel-real-order-rs.md`.
 
 **More detail:** The relative error is at most 5e-15 (1e-13 near `x` = `nu`). For example `bessel_i_nu(0.5_f64, 1.0)` is 0.9376748882454877.
@@ -1781,6 +1967,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **Result:** K_nu(x); for the pair, a tuple of two numbers.
 
 **It fails when:** `nu` or `x` is NaN, infinite or outside the range; the result is above the largest `f64`; `x = 0` with a negative non-whole `nu` for `I` (not supported).
+
+**Uncertain form:** none. `bessel_k_nu` takes plain numbers only. Reason: the first-order `_u` form is not yet available for real-order Bessel functions.
 
 **Method:** Trapezoid rule for K and the recurrence in the order; series or continued fraction with the Wronskian for I. See `docs/expansion/bessel-real-order-rs.md`.
 
@@ -1800,6 +1988,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **It fails when:** `nu` or `x` is NaN, infinite or outside the range; the result is above the largest `f64`; `x = 0` with a negative non-whole `nu` for `I` (not supported).
 
+**Uncertain form:** none. `bessel_i_nu_scaled` takes plain numbers only. Reason: the first-order `_u` form is not yet available for real-order Bessel functions.
+
 **Method:** Trapezoid rule for K and the recurrence in the order; series or continued fraction with the Wronskian for I. See `docs/expansion/bessel-real-order-rs.md`.
 
 **More detail:** The relative error is at most 5e-15 (1e-13 near `x` = `nu`). For example `bessel_i_nu_scaled(0.5_f64, 1.0)` is 0.3449513138882446.
@@ -1818,6 +2008,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **It fails when:** `nu` or `x` is NaN, infinite or outside the range; the result is above the largest `f64`; `x = 0` with a negative non-whole `nu` for `I` (not supported).
 
+**Uncertain form:** none. `bessel_k_nu_scaled` takes plain numbers only. Reason: the first-order `_u` form is not yet available for real-order Bessel functions.
+
 **Method:** Trapezoid rule for K and the recurrence in the order; series or continued fraction with the Wronskian for I. See `docs/expansion/bessel-real-order-rs.md`.
 
 **More detail:** The relative error is at most 5e-15 (1e-13 near `x` = `nu`). For example `bessel_k_nu_scaled(0.5_f64, 1.0)` is 1.2533141373155003.
@@ -1835,6 +2027,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **Result:** (I_nu(x), K_nu(x)); for the pair, a tuple of two numbers.
 
 **It fails when:** `nu` or `x` is NaN, infinite or outside the range; the result is above the largest `f64`; `x = 0` with a negative non-whole `nu` for `I` (not supported).
+
+**Uncertain form:** none. `bessel_ik_nu` takes plain numbers only. Reason: the first-order `_u` form is not yet available for real-order Bessel functions.
 
 **Method:** Trapezoid rule for K and the recurrence in the order; series or continued fraction with the Wronskian for I. See `docs/expansion/bessel-real-order-rs.md`.
 

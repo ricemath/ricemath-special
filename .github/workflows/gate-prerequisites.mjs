@@ -155,7 +155,16 @@ exit 73
         .replace('          cp capi/include/"$LIB_HEADER" "$package/include/"\n', '          cp capi/include/"$LIB_HEADER" "$package/include/"\n          cp capi/include/"$LIB_HEADER_UNCERTAIN" "$package/include/"\n')
         .replace('          if [[ "$TARGET" != x86_64-apple-darwin ]]; then\n            target/capi-smoke-static\n', '          cc -std=c99 -Wall -Wextra -Werror -pedantic "${flags[@]}" -I "$PACKAGE/include" capi/examples/uncertain_note.c "$PACKAGE/lib/$STATIC" "${libs[@]}" -o target/capi-uncertain-static\n          if [[ "$TARGET" != x86_64-apple-darwin ]]; then\n            target/capi-uncertain-static\n            target/capi-smoke-static\n')
         .replace('            grep -q "include/$LIB_HEADER" listing.txt\n', '            grep -q "include/$LIB_HEADER" listing.txt\n            grep -q "include/$LIB_HEADER_UNCERTAIN" listing.txt\n');
-      assert.equal(readFileSync(join(here, name), 'utf8'), uncertain);
+      const actual = readFileSync(join(here, name), 'utf8');
+      if (name !== 'c-release.yml') {
+        assert.equal(actual, uncertain);
+      } else {
+        // The levels and Windows on ARM64 differ from the shared template after the env block;
+        // the header and env block must still equal it, apart from the two replay names.
+        const head = (text) => text.split('\njobs:\n')[0]
+          .replace('  LIB_WASM_PACKAGE: ricemath-special-wasm\n  LIB_REPLAY_EXAMPLE: fixture_results\n', '');
+        assert.equal(head(actual), head(uncertain));
+      }
     }
     const wheels = readFileSync(join(here, 'wheels.yml'), 'utf8');
     assert.match(wheels, /manylinux2014_i686/);
@@ -188,7 +197,9 @@ exit 73
     assert.match(workflow, /-Djava.library.path=/);
     assert.match(workflow, /com.ricemath.special.BindingTest/);
     const cRelease = readFileSync(join(here, 'c-release.yml'), 'utf8');
-    const targets = [...cRelease.matchAll(/- target: (\S+)\n\s+os: (\S+)/g)];
+    // Windows on ARM64 and the processor-level entries are not Maven platforms.
+    const targets = [...cRelease.matchAll(/- target: (\S+)\n\s+os: (\S+)\n(?:\s+\S+: \S+\n)*?\s+level: baseline/g)]
+      .filter(([, target]) => target !== 'aarch64-pc-windows-msvc');
     for (const [, target, os] of targets) {
       assert.ok(workflow.includes(`target: ${target}\n            os: ${os}`));
     }
