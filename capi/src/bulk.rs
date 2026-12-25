@@ -1,8 +1,8 @@
 //! C calls for a whole array: one call for every row of a table function.
 
-use crate::{RM_SPECIAL_INVALID_INPUT, RM_SPECIAL_NULL_POINTER, RM_SPECIAL_OK};
 #[cfg(feature = "std")]
 use crate::RM_SPECIAL_PANIC;
+use crate::{RM_SPECIAL_INVALID_INPUT, RM_SPECIAL_NULL_POINTER, RM_SPECIAL_OK};
 use core::ffi::{c_char, c_int};
 use ricemath_special::bulk;
 
@@ -51,17 +51,11 @@ pub extern "C" fn rm_special_function_arity(function: i32) -> i32 {
         .unwrap_or(-1)
 }
 
-fn run(
-    function: usize,
-    inputs: &[&[f64]],
-    out: &mut [f64],
-    status: &mut [i32],
-) -> i32 {
+fn run(function: usize, inputs: &[&[f64]], out: &mut [f64], status: &mut [i32]) -> i32 {
     let call = || bulk::call_batch(function, inputs, &mut [&mut *out], status);
     #[cfg(feature = "std")]
-    let result = match std::panic::catch_unwind(core::panic::AssertUnwindSafe(call)) {
-        Ok(r) => r,
-        Err(_) => return RM_SPECIAL_PANIC,
+    let Ok(result) = std::panic::catch_unwind(core::panic::AssertUnwindSafe(call)) else {
+        return RM_SPECIAL_PANIC;
     };
     #[cfg(not(feature = "std"))]
     let result = call();
@@ -105,13 +99,10 @@ pub unsafe extern "C" fn rm_special_call_batch(
     if inputs.is_null() || outputs.is_null() || row_status.is_null() {
         return RM_SPECIAL_NULL_POINTER;
     }
-    // SAFETY: the pointer arrays are nonnull and the caller guarantees n_inputs and n_outputs entries.
-    let (input_ptrs, output_ptrs) = unsafe {
-        (
-            core::slice::from_raw_parts(inputs, n_inputs),
-            core::slice::from_raw_parts(outputs, n_outputs),
-        )
-    };
+    // SAFETY: the pointer array is nonnull and the caller guarantees n_inputs entries.
+    let input_ptrs = unsafe { core::slice::from_raw_parts(inputs, n_inputs) };
+    // SAFETY: the pointer array is nonnull and the caller guarantees n_outputs entries.
+    let output_ptrs = unsafe { core::slice::from_raw_parts(outputs, n_outputs) };
     let (Some(&out_ptr), Some(&first)) = (output_ptrs.first(), input_ptrs.first()) else {
         return RM_SPECIAL_INVALID_INPUT;
     };
@@ -119,15 +110,14 @@ pub unsafe extern "C" fn rm_special_call_batch(
     if out_ptr.is_null() || first.is_null() || second.is_null() {
         return RM_SPECIAL_NULL_POINTER;
     }
-    // SAFETY: each pointer is nonnull and the caller guarantees `rows` valid values, no overlap.
-    let (a, b, out, status) = unsafe {
-        (
-            core::slice::from_raw_parts(first, rows),
-            core::slice::from_raw_parts(second, rows),
-            core::slice::from_raw_parts_mut(out_ptr, rows),
-            core::slice::from_raw_parts_mut(row_status, rows),
-        )
-    };
+    // SAFETY: nonnull, and the caller guarantees `rows` readable values.
+    let a = unsafe { core::slice::from_raw_parts(first, rows) };
+    // SAFETY: nonnull, and the caller guarantees `rows` readable values.
+    let b = unsafe { core::slice::from_raw_parts(second, rows) };
+    // SAFETY: nonnull, and the caller guarantees `rows` writable values with no overlap.
+    let out = unsafe { core::slice::from_raw_parts_mut(out_ptr, rows) };
+    // SAFETY: nonnull, and the caller guarantees `rows` writable entries with no overlap.
+    let status = unsafe { core::slice::from_raw_parts_mut(row_status, rows) };
     if n_inputs == 1 {
         run(info.id, &[a], out, status)
     } else {
