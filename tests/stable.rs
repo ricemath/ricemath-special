@@ -1,7 +1,7 @@
 //! Oracle replay, properties and input edges of the stable helper functions (`src/stable.rs`).
 
 use ricemath_special::stable::{
-    cosm1, entr, exprel, expit, hypot3, log_expit, log1mexp, log1pexp, log1pmx, logaddexp, logit,
+    cosm1, entr, expit, exprel, hypot3, log_expit, log1mexp, log1pexp, log1pmx, logaddexp, logit,
     logsubexp, logsumexp, logsumexp_weighted, powm1, rel_entr, sinc, sinc_pi, sqrt1pm1, xlog1py,
     xlogy,
 };
@@ -60,7 +60,9 @@ fn replay<T: Float>(data: &str) -> usize {
             continue;
         }
         let want = parse(f[2]);
-        let y = got.unwrap_or_else(|e| panic!("error {e} at {line}")).to_f64();
+        let y = got
+            .unwrap_or_else(|e| panic!("error {e} at {line}"))
+            .to_f64();
         if want.is_nan() {
             assert!(y.is_nan(), "want NaN: {line} got {y}");
         } else if !want.is_finite() || y.is_infinite() {
@@ -87,7 +89,10 @@ fn replay<T: Float>(data: &str) -> usize {
             if err > bound {
                 failed += 1;
                 if failed < 40 {
-                    println!("{line}: got {y:e}, error {:.2} eps", err / (eps * want.abs()));
+                    println!(
+                        "{line}: got {y:e}, error {:.2} eps",
+                        err / (eps * want.abs())
+                    );
                 }
             }
         }
@@ -111,11 +116,31 @@ fn oracle_rows_f32() {
 fn at_least_200_rows_per_function_f64() {
     let data = include_str!("data/stable.tsv");
     for f in [
-        "log1pexp", "log1mexp", "logaddexp", "logsubexp", "logsumexp", "logit", "expit",
-        "log_expit", "xlogy", "xlog1py", "entr", "rel_entr", "sinc", "sinc_pi", "cosm1", "exprel",
-        "powm1", "sqrt1pm1", "log1pmx", "hypot3",
+        "log1pexp",
+        "log1mexp",
+        "logaddexp",
+        "logsubexp",
+        "logsumexp",
+        "logit",
+        "expit",
+        "log_expit",
+        "xlogy",
+        "xlog1py",
+        "entr",
+        "rel_entr",
+        "sinc",
+        "sinc_pi",
+        "cosm1",
+        "exprel",
+        "powm1",
+        "sqrt1pm1",
+        "log1pmx",
+        "hypot3",
     ] {
-        let n = data.lines().filter(|l| l.split('\t').next() == Some(f)).count();
+        let n = data
+            .lines()
+            .filter(|l| l.split('\t').next() == Some(f))
+            .count();
         assert!(n >= 200, "{f}: {n} rows");
     }
 }
@@ -133,7 +158,10 @@ fn properties() {
     for i in -299..300 {
         let x = f64::from(i) / 10.0;
         // expit(-x) = 1 - expit(x) within 1 ulp of 1 (the right side is rounded at 1).
-        assert!((expit(-x) - (1.0 - expit(x))).abs() <= f64::EPSILON, "x = {x}");
+        assert!(
+            (expit(-x) - (1.0 - expit(x))).abs() <= f64::EPSILON,
+            "x = {x}"
+        );
         let back = logit(expit(x)).unwrap();
         // The condition of logit at p is 1 / (1 - p): expit rounds near 1 for x > 0, so the bound
         // there is 4 eps / (1 - p); for x <= 0 it is 4 ulp of max(|x|, 1).
@@ -184,8 +212,14 @@ fn weighted_sum() {
     assert!((l - 2.0_f64.ln()).abs() < 1e-15 && s == -1.0);
     let (l, s) = logsumexp_weighted(&[1000.0_f64, 1000.0], &[1.0, 1.0]).unwrap();
     assert!((l - (1000.0 + 2.0_f64.ln())).abs() < 1e-12 && s == 1.0);
-    assert_eq!(logsumexp_weighted(&[2.0_f64, 2.0], &[1.0, -1.0]).unwrap(), (f64::NEG_INFINITY, 0.0));
-    assert_eq!(logsumexp_weighted::<f64>(&[], &[]).unwrap(), (f64::NEG_INFINITY, 0.0));
+    assert_eq!(
+        logsumexp_weighted(&[2.0_f64, 2.0], &[1.0, -1.0]).unwrap(),
+        (f64::NEG_INFINITY, 0.0)
+    );
+    assert_eq!(
+        logsumexp_weighted::<f64>(&[], &[]).unwrap(),
+        (f64::NEG_INFINITY, 0.0)
+    );
     assert!(logsumexp_weighted(&[1.0_f64], &[1.0, 2.0]).is_err());
     assert!(logsumexp_weighted(&[f64::NAN], &[1.0]).is_err());
 }
@@ -222,9 +256,7 @@ fn f32_forms_and_no_overflow() {
 
 #[test]
 fn uncertain_forms() {
-    use ricemath_special::stable::{
-        expit_u, exprel_u, log1pexp_u, logit_u, sinc_u, xlogy_u,
-    };
+    use ricemath_special::stable::{expit_u, exprel_u, log1pexp_u, logit_u, sinc_u, xlogy_u};
     use ricemath_special::uncertain::Measured;
     let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
     assert!((log1pexp_u(m(0.0, 0.1)).unwrap().std_dev - 0.05).abs() < 1e-15);

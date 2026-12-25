@@ -414,7 +414,11 @@ pub fn sinc_pi<T: Float>(x: T) -> T {
         return T::ZERO;
     }
     // sin(pi a) = sin(pi (1 - a)); 1 - a is exact for a >= 1/2.
-    let t = if a > T::HALF { (T::ONE - a).copysign(r) } else { r };
+    let t = if a > T::HALF {
+        (T::ONE - a).copysign(r)
+    } else {
+        r
+    };
     (T::PI * t).sin() / (T::PI * x)
 }
 
@@ -883,5 +887,11 @@ pub fn xlogy_propagate<T: Float>(
     std_dev: [T; 2],
     correlation: Option<[[T; 2]; 2]>,
 ) -> Result<Propagated<T, 2>, UncertainError> {
-    nary(value, std_dev, correlation, |v| ok(xlogy(v[0], v[1])), &XLOGY_RULE)
+    nary(
+        value,
+        std_dev,
+        correlation,
+        |v| ok(xlogy(v[0], v[1])),
+        &XLOGY_RULE,
+    )
 }
