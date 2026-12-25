@@ -1948,6 +1948,8 @@ The polylogarithm `Li_s(x)` is the sum of `x^n / n^s` for `n = 1, 2, ...`. The F
 
 **It fails when:** `s` or `x` is not finite, `x > 1` (the value is complex), or `x = 1` with `s <= 1` (invalid input). The text "not supported" (no value) means that no method reaches 1e-13 there: non-whole `s < 0` with `x < -1`, and non-whole `s` within 0.01 of a whole number for `1/2 < x < 1`.
 
+**Uncertain form:** `polylog_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for each input, in the order of the plain call. `polylog_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite s, finite x at most 1; x = 1 needs s > 1; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** corners (a formula change that the full gradient covers: the result is given with a near_limit warning and the larger std_dev) at the method switches of the plain call; no jump is known inside the range. An output with no finite slope (a pole or an overflow) is unavailable and the reason is given; a function with one output then gives an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 **Method:** Series for `|x| <= 1/2`; closed forms for whole `s <= 1`; `dilog` for `s = 2`; an expansion in `ln x` with `zeta` for `1/2 < x < 1`; the Fermi-Dirac integral for `x < -1/2`.
 
 **More detail:** The relative error is at most 3.2e-14 in the tests. For example `polylog(3.0_f64, 0.5)` is 0.5372131936080402.
