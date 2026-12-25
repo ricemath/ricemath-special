@@ -1,5 +1,4 @@
 # Copyright (c) 2026 Kevin J. Rice
-# ruff: noqa: INP001, T201
 """Time a Python loop and one bulk call (standard library only, after building the C library).
 
 Run: ``cargo build --release -p ricemath-special-capi`` and then
@@ -11,7 +10,7 @@ import json
 import statistics
 import time
 
-import pyrmathspecial
+import pyrmathspecial  # pyright: ignore[reportMissingImports]
 
 NAME = "erf"
 
