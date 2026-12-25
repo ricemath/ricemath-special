@@ -1,5 +1,5 @@
 function [y, err] = dilog(x)
-%DILOG Special function dilog (group: inverse incomplete beta), element by element.
+%DILOG Special function dilog (group: stable helpers), element by element.
 %   Y = ricemath.special.dilog(x) calls the ricemath special C library.
 %
 %   Inputs (real arrays, dimensionless; scalars broadcast, other sizes must agree):

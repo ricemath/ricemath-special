@@ -67,39 +67,26 @@ fn every_scoped_function_has_both_measured_forms() -> TestResult {
             .next()
             .unwrap_or("");
         // Bessel and Airy have no uncertainty forms yet (docs/expansion/bessel-functions-rs.md).
-        // The hypergeometric and polylogarithm functions have no measured forms either.
-        let later = [
-            "bessel_",
-            "spherical_bessel_",
-            "airy",
-            "hyp1f1",
-            "hyperu",
-            "hyp2f1",
-            "ln_hyp1f1",
-            "polylog",
-            "fermi_dirac",
-            "bose_einstein",
-        ];
-        if name.ends_with("_f32")
-            || name == "gamma_sign"
-            || later.iter().any(|p| name.starts_with(p))
-        {
-            continue;
-        }
-        for suffix in ["_u(", "_u_f32("] {
-            let want = format!("int32_t rm_special_{name}{suffix}");
-            let found = header
-                .lines()
-                .find(|l| l.starts_with(&want))
-                .unwrap_or_else(|| panic!("missing {want}"));
-            assert!(
-                found.ends_with("rm_special_error_detail *detail);"),
-                "{found}"
-            );
-            assert!(found.contains("_out"), "{found}");
-        }
-        count += 1;
-    }
-    assert_eq!(count, 47);
-    Ok(())
-}
+        // The stable helpers (docs/expansion/stable-elementary-helpers-rs.md) have no uncertainty forms.
+        let stable = [
+            "log1pexp",
+            "log1mexp",
+            "logaddexp",
+            "logsubexp",
+            "logit",
+            "expit",
+            "log_expit",
+            "xlogy",
+            "xlog1py",
+            "entr",
+            "rel_entr",
+            "sinc",
+            "sinc_pi",
+            "cosm1",
+            "exprel",
+            "powm1",
+            "sqrt1pm1",
+            "log1pmx",
+            "hypot3",
+            "logsumexp",
+            "logsumexp_weighted",

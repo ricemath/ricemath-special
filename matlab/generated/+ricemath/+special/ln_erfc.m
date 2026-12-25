@@ -1,5 +1,5 @@
 function [y, err] = ln_erfc(x)
-%LN_ERFC Special function ln_erfc (group: inverse incomplete beta), element by element.
+%LN_ERFC Special function ln_erfc (group: stable helpers), element by element.
 %   Y = ricemath.special.ln_erfc(x) calls the ricemath special C library.
 %
 %   Inputs (real arrays, dimensionless; scalars broadcast, other sizes must agree):

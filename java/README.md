@@ -978,178 +978,166 @@ Calls the C function `rm_special_airy_bi_zeros`. It returns an array that holds 
 
 Calls the C function `rm_special_airy_bip_zeros`. It returns an array that holds the values in order. An input that the library cannot use throws `SpecialException`.
 
-### hyp1f1
+### log1pexp
 
-`double hyp1f1(double a, double b, double x)` and a `float` overload with float arguments.
+`double log1pexp(double x)` and a `float` overload with float arguments.
 
-**In plain words:** Gives the Kummer function M(a, b, x).
+**In plain words:** Gives ln(1 + e^x). Use it where the plain formula loses digits.
 
-**Inputs:** a, b, x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
+**It fails when:** the input is outside the domain (invalid input); see the Stable helper functions part of the function list for the domain.
 
-**Result:** One number with no unit.
+### log1mexp
 
-**It fails when:** an input is outside its region (`SpecialException`, kind `INVALID_INPUT`), or the value cannot be given to the stated accuracy (kind `NO_VALUE`, reason "not supported"). The result is never a NaN without a message.
+`double log1mexp(double x)` and a `float` overload with float arguments.
 
-### hyp1f1Regularized
+**In plain words:** Gives ln(1 - e^x) for x at most 0. Use it where the plain formula loses digits.
 
-`double hyp1f1Regularized(double a, double b, double x)` and a `float` overload with float arguments.
+**It fails when:** the input is outside the domain (invalid input); see the Stable helper functions part of the function list for the domain.
 
-**In plain words:** Gives the Kummer function divided by Gamma(b).
+### logaddexp
 
-**Inputs:** a, b, x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
+`double logaddexp(double a, double b)` and a `float` overload with float arguments.
 
-**Result:** One number with no unit.
+**In plain words:** Gives ln(e^a + e^b). Use it where the plain formula loses digits.
 
-**It fails when:** an input is outside its region (`SpecialException`, kind `INVALID_INPUT`), or the value cannot be given to the stated accuracy (kind `NO_VALUE`, reason "not supported"). The result is never a NaN without a message.
+**It fails when:** the input is outside the domain (invalid input); see the Stable helper functions part of the function list for the domain.
 
-### hyperu
+### logsubexp
 
-`double hyperu(double a, double b, double x)` and a `float` overload with float arguments.
+`double logsubexp(double a, double b)` and a `float` overload with float arguments.
 
-**In plain words:** Gives the Tricomi function U(a, b, x).
+**In plain words:** Gives ln(e^a - e^b) for a at least b. Use it where the plain formula loses digits.
 
-**Inputs:** a, b, x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
+**It fails when:** the input is outside the domain (invalid input); see the Stable helper functions part of the function list for the domain.
 
-**Result:** One number with no unit.
+### logit
 
-**It fails when:** an input is outside its region (`SpecialException`, kind `INVALID_INPUT`), or the value cannot be given to the stated accuracy (kind `NO_VALUE`, reason "not supported"). The result is never a NaN without a message.
+`double logit(double p)` and a `float` overload with float arguments.
 
-### hyp2f1
+**In plain words:** Gives ln(p / (1 - p)). Use it where the plain formula loses digits.
 
-`double hyp2f1(double a, double b, double c, double x)` and a `float` overload with float arguments.
+**It fails when:** the input is outside the domain (invalid input); see the Stable helper functions part of the function list for the domain.
 
-**In plain words:** Gives the Gauss hypergeometric function F(a, b; c; x).
+### expit
 
-**Inputs:** a, b, c, x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
+`double expit(double x)` and a `float` overload with float arguments.
 
-**Result:** One number with no unit.
+**In plain words:** Gives 1 / (1 + e^-x), the logistic function. Use it where the plain formula loses digits.
 
-**It fails when:** an input is outside its region (`SpecialException`, kind `INVALID_INPUT`), or the value cannot be given to the stated accuracy (kind `NO_VALUE`, reason "not supported"). The result is never a NaN without a message.
+**It fails when:** the input is outside the domain (invalid input); see the Stable helper functions part of the function list for the domain.
 
-### hyp2f1Regularized
+### logExpit
 
-`double hyp2f1Regularized(double a, double b, double c, double x)` and a `float` overload with float arguments.
+`double logExpit(double x)` and a `float` overload with float arguments.
 
-**In plain words:** Gives the Gauss hypergeometric function divided by Gamma(c).
+**In plain words:** Gives ln(expit(x)). Use it where the plain formula loses digits.
 
-**Inputs:** a, b, c, x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
+**It fails when:** the input is outside the domain (invalid input); see the Stable helper functions part of the function list for the domain.
 
-**Result:** One number with no unit.
+### xlogy
 
-**It fails when:** an input is outside its region (`SpecialException`, kind `INVALID_INPUT`), or the value cannot be given to the stated accuracy (kind `NO_VALUE`, reason "not supported"). The result is never a NaN without a message.
+`double xlogy(double x, double y)` and a `float` overload with float arguments.
 
-### polylog
+**In plain words:** Gives x ln y, with 0 when x = 0. Use it where the plain formula loses digits.
 
-`double polylog(double s, double x)` and a `float` overload with float arguments.
+**It fails when:** the input is outside the domain (invalid input); see the Stable helper functions part of the function list for the domain.
 
-**In plain words:** Gives the polylogarithm Li_s(x).
+### xlog1py
 
-**Inputs:** s, x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
+`double xlog1py(double x, double y)` and a `float` overload with float arguments.
 
-**Result:** One number with no unit.
+**In plain words:** Gives x ln(1 + y), with 0 when x = 0. Use it where the plain formula loses digits.
 
-**It fails when:** an input is outside its region (`SpecialException`, kind `INVALID_INPUT`), or the value cannot be given to the stated accuracy (kind `NO_VALUE`, reason "not supported"). The result is never a NaN without a message.
+**It fails when:** the input is outside the domain (invalid input); see the Stable helper functions part of the function list for the domain.
 
-### fermiDirac
+### entr
 
-`double fermiDirac(double s, double x)` and a `float` overload with float arguments.
+`double entr(double x)` and a `float` overload with float arguments.
 
-**In plain words:** Gives the Fermi-Dirac integral F_s(x).
+**In plain words:** Gives -x ln x. Use it where the plain formula loses digits.
 
-**Inputs:** s, x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
+**It fails when:** the input is outside the domain (invalid input); see the Stable helper functions part of the function list for the domain.
 
-**Result:** One number with no unit.
+### relEntr
 
-**It fails when:** an input is outside its region (`SpecialException`, kind `INVALID_INPUT`), or the value cannot be given to the stated accuracy (kind `NO_VALUE`, reason "not supported"). The result is never a NaN without a message.
+`double relEntr(double x, double y)` and a `float` overload with float arguments.
 
-### fermiDiracMinusHalf
+**In plain words:** Gives x ln(x / y). Use it where the plain formula loses digits.
 
-`double fermiDiracMinusHalf(double x)` and a `float` overload with float arguments.
+**It fails when:** the input is outside the domain (invalid input); see the Stable helper functions part of the function list for the domain.
 
-**In plain words:** Gives the Fermi-Dirac integral of order -1/2.
+### sinc
 
-**Inputs:** x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
+`double sinc(double x)` and a `float` overload with float arguments.
 
-**Result:** One number with no unit.
+**In plain words:** Gives sin(x) / x. Use it where the plain formula loses digits.
 
-**It fails when:** an input is outside its region (`SpecialException`, kind `INVALID_INPUT`), or the value cannot be given to the stated accuracy (kind `NO_VALUE`, reason "not supported"). The result is never a NaN without a message.
+**It fails when:** the input is outside the domain (invalid input); see the Stable helper functions part of the function list for the domain.
 
-### fermiDiracHalf
+### sincPi
 
-`double fermiDiracHalf(double x)` and a `float` overload with float arguments.
+`double sincPi(double x)` and a `float` overload with float arguments.
 
-**In plain words:** Gives the Fermi-Dirac integral of order 1/2.
+**In plain words:** Gives sin(pi x) / (pi x), the NumPy sinc. Use it where the plain formula loses digits.
 
-**Inputs:** x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
+**It fails when:** the input is outside the domain (invalid input); see the Stable helper functions part of the function list for the domain.
 
-**Result:** One number with no unit.
+### cosm1
 
-**It fails when:** an input is outside its region (`SpecialException`, kind `INVALID_INPUT`), or the value cannot be given to the stated accuracy (kind `NO_VALUE`, reason "not supported"). The result is never a NaN without a message.
+`double cosm1(double x)` and a `float` overload with float arguments.
 
-### fermiDiracThreeHalves
+**In plain words:** Gives cos(x) - 1. Use it where the plain formula loses digits.
 
-`double fermiDiracThreeHalves(double x)` and a `float` overload with float arguments.
+**It fails when:** the input is outside the domain (invalid input); see the Stable helper functions part of the function list for the domain.
 
-**In plain words:** Gives the Fermi-Dirac integral of order 3/2.
+### exprel
 
-**Inputs:** x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
+`double exprel(double x)` and a `float` overload with float arguments.
 
-**Result:** One number with no unit.
+**In plain words:** Gives (e^x - 1) / x. Use it where the plain formula loses digits.
 
-**It fails when:** an input is outside its region (`SpecialException`, kind `INVALID_INPUT`), or the value cannot be given to the stated accuracy (kind `NO_VALUE`, reason "not supported"). The result is never a NaN without a message.
+**It fails when:** the input is outside the domain (invalid input); see the Stable helper functions part of the function list for the domain.
 
-### boseEinstein
+### powm1
 
-`double boseEinstein(double s, double x)` and a `float` overload with float arguments.
+`double powm1(double x, double y)` and a `float` overload with float arguments.
 
-**In plain words:** Gives the Bose-Einstein integral G_s(x).
+**In plain words:** Gives x^y - 1. Use it where the plain formula loses digits.
 
-**Inputs:** s, x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
+**It fails when:** the input is outside the domain (invalid input); see the Stable helper functions part of the function list for the domain.
 
-**Result:** One number with no unit.
+### sqrt1pm1
 
-**It fails when:** an input is outside its region (`SpecialException`, kind `INVALID_INPUT`), or the value cannot be given to the stated accuracy (kind `NO_VALUE`, reason "not supported"). The result is never a NaN without a message.
+`double sqrt1pm1(double x)` and a `float` overload with float arguments.
 
-### lnHyp1f1
+**In plain words:** Gives sqrt(1 + x) - 1. Use it where the plain formula loses digits.
 
-`double[] lnHyp1f1(double a, double b, double x)` and a `float` overload with float arguments.
+**It fails when:** the input is outside the domain (invalid input); see the Stable helper functions part of the function list for the domain.
 
-**In plain words:** Gives the pair ln|M(a, b, x)| and the sign of M.
+### log1pmx
 
-**Inputs:** a, b, x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
+`double log1pmx(double x)` and a `float` overload with float arguments.
 
-**Result:** An array of two values: ln|M| and the sign of M (1 or -1).
+**In plain words:** Gives ln(1 + x) - x. Use it where the plain formula loses digits.
 
-**It fails when:** an input is outside its region (`SpecialException`, kind `INVALID_INPUT`), or the value cannot be given to the stated accuracy (kind `NO_VALUE`, reason "not supported"). The result is never a NaN without a message.
+**It fails when:** the input is outside the domain (invalid input); see the Stable helper functions part of the function list for the domain.
 
-## Numbers with an uncertainty
+### hypot3
 
-A guide for all languages: [numbers with an uncertainty](https://github.com/ricemath/ricemath-special/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+`double hypot3(double x, double y, double z)` and a `float` overload with float arguments.
 
-This section is for a measured input that has a standard deviation.
-Each function that has an uncertain form has a second overload that takes a `Measured` and returns a `MeasuredResult`.
-The plain call and the uncertain call, side by side:
+**In plain words:** Gives sqrt(x^2 + y^2 + z^2). Use it where the plain formula loses digits.
 
-```java
-double plain = Special.erf(0.5);                              // a double
-MeasuredResult measured = Special.erf(new Measured(0.5, 0.01)); // value, stdDev, gradient, warnings
-```
+**It fails when:** the input is outside the domain (invalid input); see the Stable helper functions part of the function list for the domain.
 
-`measured.value()` has the same bits as `plain`. `measured.stdDev()` is the standard deviation of the result,
-and `measured.gradient()` holds the derivative for each measured input.
-An input that is near a limit gives the full result with a `near_limit` warning that names the input in `measured.warnings()`.
-A point where the C function gives an error throws `SpecialException` that names the reason and the input.
-`Special.erfPropagate(values, stdDevs, correlation)` takes arrays and an optional correlation matrix.
-Plain calls do not change: a call with `double` or `float` arguments compiles without a cast and gives the same bits as before.
+### logsumexp
 
-## Release notes
+`double logsumexp(double[] x)` and a `float` overload. The array goes to C as a pointer and a length.
 
-The Java binding provides the C library's real functions in float and double precision.
-It requires Java 22 and uses the Foreign Function and Memory API.
+**In plain words:** Gives ln(sum of e^x) without overflow. An empty array gives negative infinity.
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+### logsumexpWeighted
 
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-special/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-special/blob/main/LICENSE-APACHE), at your option.
+`double[] logsumexpWeighted(double[] x, double[] w)` and a `float` overload. The result holds the log of the absolute value and the sign.
 
-<!-- user-page -->
+**In plain words:** Gives ln|sum of w e^x| and the sign of the sum. The arrays must have the same length.

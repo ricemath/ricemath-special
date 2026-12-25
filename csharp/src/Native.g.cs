@@ -131,6 +131,120 @@ internal static partial class Native
     [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_beta_inc_inv_f32")]
     internal static partial int BetaIncInvF32(float a, float b, float p, out float result, ref ErrorDetail detail);
 
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_log1pexp")]
+    internal static partial int Log1pexp(double x, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_log1pexp_f32")]
+    internal static partial int Log1pexpF32(float x, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_log1mexp")]
+    internal static partial int Log1mexp(double x, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_log1mexp_f32")]
+    internal static partial int Log1mexpF32(float x, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_logaddexp")]
+    internal static partial int Logaddexp(double a, double b, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_logaddexp_f32")]
+    internal static partial int LogaddexpF32(float a, float b, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_logsubexp")]
+    internal static partial int Logsubexp(double a, double b, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_logsubexp_f32")]
+    internal static partial int LogsubexpF32(float a, float b, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_logit")]
+    internal static partial int Logit(double p, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_logit_f32")]
+    internal static partial int LogitF32(float p, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_expit")]
+    internal static partial int Expit(double x, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_expit_f32")]
+    internal static partial int ExpitF32(float x, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_log_expit")]
+    internal static partial int LogExpit(double x, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_log_expit_f32")]
+    internal static partial int LogExpitF32(float x, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_xlogy")]
+    internal static partial int Xlogy(double x, double y, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_xlogy_f32")]
+    internal static partial int XlogyF32(float x, float y, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_xlog1py")]
+    internal static partial int Xlog1py(double x, double y, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_xlog1py_f32")]
+    internal static partial int Xlog1pyF32(float x, float y, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_entr")]
+    internal static partial int Entr(double x, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_entr_f32")]
+    internal static partial int EntrF32(float x, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_rel_entr")]
+    internal static partial int RelEntr(double x, double y, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_rel_entr_f32")]
+    internal static partial int RelEntrF32(float x, float y, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_sinc")]
+    internal static partial int Sinc(double x, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_sinc_f32")]
+    internal static partial int SincF32(float x, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_sinc_pi")]
+    internal static partial int SincPi(double x, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_sinc_pi_f32")]
+    internal static partial int SincPiF32(float x, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_cosm1")]
+    internal static partial int Cosm1(double x, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_cosm1_f32")]
+    internal static partial int Cosm1F32(float x, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_exprel")]
+    internal static partial int Exprel(double x, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_exprel_f32")]
+    internal static partial int ExprelF32(float x, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_powm1")]
+    internal static partial int Powm1(double x, double y, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_powm1_f32")]
+    internal static partial int Powm1F32(float x, float y, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_sqrt1pm1")]
+    internal static partial int Sqrt1pm1(double x, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_sqrt1pm1_f32")]
+    internal static partial int Sqrt1pm1F32(float x, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_log1pmx")]
+    internal static partial int Log1pmx(double x, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_log1pmx_f32")]
+    internal static partial int Log1pmxF32(float x, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_hypot3")]
+    internal static partial int Hypot3(double x, double y, double z, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_hypot3_f32")]
+    internal static partial int Hypot3F32(float x, float y, float z, out float result, ref ErrorDetail detail);
+
     [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_erfi")]
     internal static partial int Erfi(double x, out double result, ref ErrorDetail detail);
 
