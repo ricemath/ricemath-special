@@ -1,0 +1,587 @@
+//! Small stable helper functions: `log1pexp`, `logsumexp`, `logit`, `xlogy`, `sinc`, `exprel` and
+//! others, for `f32` and `f64`.
+//!
+//! Likelihood code, classifiers and entropy formulas lose digits when they use plain `exp` and
+//! `ln`. Each function here has a form that does not. All functions are generic over [`Float`]
+//! (the `f32` form is the same function at `T = f32`), allocate nothing and call only `libm`
+//! through the trait.
+//!
+//! Method: every formula is a definition or algebra (for example `ln(1 + e^x) = x + ln(1 + e^-x)`
+//! and `cos x - 1 = -2 sin^2(x/2)`); the switch points were chosen by a test against the oracle
+//! of `tools/oracle/gen_stable.py` (mpmath). No text of another library was read.
+//!
+//! Domains: a function with a limited argument returns `Err(Error::InvalidInput { .. })` for an
+//! argument outside the limit, and for NaN. A function without a limit returns the value itself;
+//! NaN in gives NaN out. Units: all arguments are dimensionless, except the angle of `sinc` and
+//! `cosm1` (radian) and `sinc_pi` (half turns).
+//!
+//! Accuracy: 2 ulp (relative `4.5e-16` for `f64`, `2.4e-7` for `f32`), absolute at zeros.
+
+use crate::error::Error;
+use crate::float::Float;
+use crate::uncertain::{
+    Measured, NRule, Propagated, Rule, Uncertain, UncertainError, nary, nary_u, unary,
+    unary_propagate,
+};
+
+fn bad(name: &'static str, reason: &'static str) -> Error {
+    Error::InvalidInput { name, reason }
+}
+
+fn ln2<T: Float>() -> T {
+    T::from_f64(core::f64::consts::LN_2)
+}
+
+/// `ln(1 + e^x)` without overflow or loss of digits.
+///
+/// Valid range: all `x`. `x` for large `x`, `e^x` for very negative `x`. NaN gives NaN.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::stable::log1pexp;
+/// assert!((log1pexp(-40.0_f64) - 4.248354255291589e-18).abs() < 1e-30);
+/// assert_eq!(log1pexp(1000.0_f64), 1000.0);
+/// ```
+pub fn log1pexp<T: Float>(x: T) -> T {
+    if x > T::ZERO {
+        x + (-x).exp().ln_1p()
+    } else {
+        x.exp().ln_1p()
+    }
+}
+
+/// `ln(1 - e^x)` for `x <= 0`.
+///
+/// # Errors
+///
+/// `InvalidInput` for `x` (NaN or above 0). `x = 0` gives `-infinity`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::stable::log1mexp;
+/// assert!((log1mexp(-1e-10_f64).unwrap() + 23.025850929990457).abs() < 1e-13);
+/// assert!(log1mexp(1.0_f64).is_err());
+/// ```
+pub fn log1mexp<T: Float>(x: T) -> Result<T, Error> {
+    if x.is_nan() || x > T::ZERO {
+        return Err(bad("x", "must be at most 0"));
+    }
+    if x == T::ZERO {
+        return Ok(-T::INFINITY);
+    }
+    Ok(if x > -ln2::<T>() {
+        (-x.exp_m1()).ln()
+    } else {
+        (-x.exp()).ln_1p()
+    })
+}
+
+/// `ln(e^a + e^b)` without overflow.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::stable::logaddexp;
+/// assert!((logaddexp(1000.0_f64, 1000.0) - (1000.0 + 2.0_f64.ln())).abs() < 1e-12);
+/// ```
+pub fn logaddexp<T: Float>(a: T, b: T) -> T {
+    if a.is_nan() || b.is_nan() {
+        return T::NAN;
+    }
+    if a == b {
+        return a + ln2::<T>();
+    }
+    a.max(b) + log1pexp(-(a - b).abs())
+}
+
+/// `ln(e^a - e^b)` for `a >= b`.
+///
+/// # Errors
+///
+/// `InvalidInput` for NaN, for `a < b`, and for `a = b = +infinity`. `a = b` gives `-infinity`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::stable::logsubexp;
+/// let v = logsubexp(2.0_f64.ln(), 1.0_f64.ln()).unwrap();
+/// assert!(v.abs() < 1e-15);
+/// assert!(logsubexp(0.0_f64, 1.0).is_err());
+/// ```
+pub fn logsubexp<T: Float>(a: T, b: T) -> Result<T, Error> {
+    if a.is_nan() || b.is_nan() {
+        return Err(bad("a", "must not be NaN"));
+    }
+    if a < b {
+        return Err(bad("b", "must not be above a"));
+    }
+    if a == b {
+        return if a == T::INFINITY {
+            Err(bad("a", "a = b = +infinity has no value"))
+        } else {
+            Ok(-T::INFINITY)
+        };
+    }
+    if b == -T::INFINITY {
+        return Ok(a);
+    }
+    Ok(a + log1mexp(b - a)?)
+}
+
+/// `ln(sum e^x_i)`. The empty slice gives `-infinity`; a `+infinity` member gives `+infinity`;
+/// a NaN member gives NaN.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::stable::logsumexp;
+/// let v = logsumexp(&[1000.0_f64, 1000.0, 1000.0]);
+/// assert!((v - (1000.0 + 3.0_f64.ln())).abs() < 1e-12);
+/// assert_eq!(logsumexp::<f64>(&[]), f64::NEG_INFINITY);
+/// ```
+pub fn logsumexp<T: Float>(xs: &[T]) -> T {
+    let mut m = -T::INFINITY;
+    let mut at = 0;
+    for (i, &x) in xs.iter().enumerate() {
+        if x.is_nan() {
+            return T::NAN;
+        }
+        if x > m {
+            m = x;
+            at = i;
+        }
+    }
+    if !m.is_finite() {
+        return m;
+    }
+    let mut rest = T::ZERO;
+    for (i, &x) in xs.iter().enumerate() {
+        if i != at {
+            rest = rest + (x - m).exp();
+        }
+    }
+    m + rest.ln_1p()
+}
+
+/// `(ln|s|, sign of s)` for `s = sum w_i e^(x_i)`. The sign is `1`, `-1`, or `0` when `s = 0`
+/// (then `ln|s| = -infinity`).
+///
+/// # Errors
+///
+/// `InvalidInput` when the slices differ in length, or a value is NaN.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::stable::logsumexp_weighted;
+/// let (l, s) = logsumexp_weighted(&[0.0_f64, 0.0], &[1.0, -3.0]).unwrap();
+/// assert!((l - 2.0_f64.ln()).abs() < 1e-15 && s == -1.0);
+/// ```
+pub fn logsumexp_weighted<T: Float>(xs: &[T], weights: &[T]) -> Result<(T, T), Error> {
+    if xs.len() != weights.len() {
+        return Err(bad("weights", "must have the length of xs"));
+    }
+    let mut m = -T::INFINITY;
+    for (&x, &w) in xs.iter().zip(weights) {
+        if x.is_nan() || w.is_nan() {
+            return Err(bad("xs", "must not be NaN"));
+        }
+        if w != T::ZERO && x > m {
+            m = x;
+        }
+    }
+    if m == -T::INFINITY {
+        return Ok((-T::INFINITY, T::ZERO));
+    }
+    let mut s = T::ZERO;
+    for (&x, &w) in xs.iter().zip(weights) {
+        if m == T::INFINITY {
+            if x == m {
+                s = s + w;
+            }
+        } else {
+            s = s + w * (x - m).exp();
+        }
+    }
+    let sign = if s > T::ZERO {
+        T::ONE
+    } else if s < T::ZERO {
+        -T::ONE
+    } else {
+        return Ok((-T::INFINITY, T::ZERO));
+    };
+    if m == T::INFINITY {
+        return Ok((m, sign));
+    }
+    Ok((m + s.abs().ln(), sign))
+}
+
+/// The log-odds `ln(p / (1 - p))` for `0 <= p <= 1`; `p = 0` gives `-infinity` and `p = 1`
+/// gives `+infinity`.
+///
+/// # Errors
+///
+/// `InvalidInput` for `p` (NaN or outside `[0, 1]`).
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::stable::logit;
+/// assert_eq!(logit(0.5_f64).unwrap(), 0.0);
+/// assert!(logit(1.5_f64).is_err());
+/// ```
+pub fn logit<T: Float>(p: T) -> Result<T, Error> {
+    if p.is_nan() || p < T::ZERO || p > T::ONE {
+        return Err(bad("p", "must be in [0, 1]"));
+    }
+    if p == T::ZERO {
+        return Ok(-T::INFINITY);
+    }
+    if p == T::ONE {
+        return Ok(T::INFINITY);
+    }
+    let quarter = T::HALF * T::HALF;
+    Ok(if p >= quarter && p <= T::ONE - quarter {
+        ((p + p - T::ONE) / (T::ONE - p)).ln_1p()
+    } else {
+        (p / (T::ONE - p)).ln()
+    })
+}
+
+/// The logistic function `1 / (1 + e^-x)`, without overflow for both signs.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::stable::expit;
+/// assert_eq!(expit(0.0_f64), 0.5);
+/// assert!(expit(-1000.0_f64) >= 0.0);
+/// ```
+pub fn expit<T: Float>(x: T) -> T {
+    if x >= T::ZERO {
+        T::ONE / (T::ONE + (-x).exp())
+    } else {
+        let e = x.exp();
+        e / (T::ONE + e)
+    }
+}
+
+/// `ln(expit(x)) = -log1pexp(-x)`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::stable::log_expit;
+/// assert_eq!(log_expit(-1000.0_f64), -1000.0);
+/// ```
+pub fn log_expit<T: Float>(x: T) -> T {
+    -log1pexp(-x)
+}
+
+/// `x ln y`, and 0 when `x = 0` (also for `y = 0`). NaN in gives NaN out.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::stable::xlogy;
+/// assert_eq!(xlogy(0.0_f64, 0.0), 0.0);
+/// assert!((xlogy(2.0_f64, 1.0) - 0.0).abs() == 0.0);
+/// ```
+pub fn xlogy<T: Float>(x: T, y: T) -> T {
+    if x.is_nan() || y.is_nan() {
+        return T::NAN;
+    }
+    if x == T::ZERO { T::ZERO } else { x * y.ln() }
+}
+
+/// `x ln(1 + y)`, and 0 when `x = 0`. NaN in gives NaN out.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::stable::xlog1py;
+/// assert_eq!(xlog1py(0.0_f64, -1.0), 0.0);
+/// assert!((xlog1py(2.0_f64, 1e-10) - 2e-10).abs() < 1e-19);
+/// ```
+pub fn xlog1py<T: Float>(x: T, y: T) -> T {
+    if x.is_nan() || y.is_nan() {
+        return T::NAN;
+    }
+    if x == T::ZERO { T::ZERO } else { x * y.ln_1p() }
+}
+
+/// The entropy term `-x ln x` for `x > 0`; 0 for `x = 0`; `-infinity` for `x < 0`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::stable::entr;
+/// assert_eq!(entr(0.0_f64), 0.0);
+/// assert_eq!(entr(-1.0_f64), f64::NEG_INFINITY);
+/// ```
+pub fn entr<T: Float>(x: T) -> T {
+    if x.is_nan() {
+        T::NAN
+    } else if x > T::ZERO {
+        -(x * x.ln())
+    } else if x == T::ZERO {
+        T::ZERO
+    } else {
+        -T::INFINITY
+    }
+}
+
+/// `x ln(x / y)` for `x > 0` and `y > 0`; 0 for `x = 0` and `y >= 0`; else `+infinity`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::stable::rel_entr;
+/// assert_eq!(rel_entr(0.0_f64, 0.0), 0.0);
+/// assert_eq!(rel_entr(1.0_f64, 0.0), f64::INFINITY);
+/// assert!((rel_entr(1.0_f64, 2.0) - 0.5_f64.ln()).abs() < 1e-15);
+/// ```
+pub fn rel_entr<T: Float>(x: T, y: T) -> T {
+    if x.is_nan() || y.is_nan() {
+        return T::NAN;
+    }
+    if x > T::ZERO && y > T::ZERO {
+        let r = x / y;
+        let l = if r > T::HALF && r < T::TWO {
+            ((x - y) / y).ln_1p()
+        } else if r.is_finite() && r > T::MIN_POSITIVE {
+            r.ln()
+        } else {
+            x.ln() - y.ln()
+        };
+        x * l
+    } else if x == T::ZERO && y >= T::ZERO {
+        T::ZERO
+    } else {
+        T::INFINITY
+    }
+}
+
+/// `sin(x) / x` with `sinc(0) = 1` (`x` in radian). This is not the NumPy `sinc`: that one is
+/// [`sinc_pi`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::stable::sinc;
+/// assert_eq!(sinc(0.0_f64), 1.0);
+/// assert!((sinc(1.0_f64) - 0.8414709848078965).abs() < 1e-15);
+/// ```
+pub fn sinc<T: Float>(x: T) -> T {
+    if x == T::ZERO {
+        T::ONE
+    } else if x.is_nan() {
+        T::NAN
+    } else if !x.is_finite() {
+        T::ZERO
+    } else {
+        x.sin() / x
+    }
+}
+
+/// `sin(pi x) / (pi x)` with `sinc_pi(0) = 1` and exact zeros at the whole numbers other than 0
+/// (`x` in half turns; this is the NumPy `sinc`).
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::stable::sinc_pi;
+/// assert_eq!(sinc_pi(3.0_f64), 0.0);
+/// assert_eq!(sinc_pi(0.0_f64), 1.0);
+/// assert!((sinc_pi(0.5_f64) - 2.0 / core::f64::consts::PI).abs() < 1e-15);
+/// ```
+pub fn sinc_pi<T: Float>(x: T) -> T {
+    if x == T::ZERO {
+        return T::ONE;
+    }
+    if x.is_nan() {
+        return T::NAN;
+    }
+    if !x.is_finite() {
+        return T::ZERO;
+    }
+    // Reduce before the multiplication by pi: r = x - 2 round(x / 2) is exact, sin(pi r) = sin(pi x).
+    let r = x - T::TWO * (x / T::TWO).round();
+    let a = r.abs();
+    if a == T::ZERO || a == T::ONE {
+        return T::ZERO;
+    }
+    // sin(pi a) = sin(pi (1 - a)); 1 - a is exact for a >= 1/2.
+    let t = if a > T::HALF { (T::ONE - a).copysign(r) } else { r };
+    (T::PI * t).sin() / (T::PI * x)
+}
+
+/// `cos(x) - 1 = -2 sin^2(x / 2)` without cancellation (`x` in radian).
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::stable::cosm1;
+/// assert!((cosm1(1e-5_f64) + 4.9999999999583333e-11).abs() < 1e-25);
+/// ```
+pub fn cosm1<T: Float>(x: T) -> T {
+    let s = (x * T::HALF).sin();
+    -(T::TWO * s * s)
+}
+
+/// `(e^x - 1) / x` with `exprel(0) = 1`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::stable::exprel;
+/// assert!((exprel(1e-10_f64) - 1.00000000005).abs() < 1e-15);
+/// assert_eq!(exprel(0.0_f64), 1.0);
+/// ```
+pub fn exprel<T: Float>(x: T) -> T {
+    if x == T::ZERO {
+        return T::ONE;
+    }
+    if x.is_nan() {
+        return T::NAN;
+    }
+    // Above ln(MAX) the quotient e^x / x can still be finite: split the exponential in two.
+    let big = T::from_f64(if T::MANTISSA_DIGITS > 24 { 700.0 } else { 80.0 });
+    if x > big {
+        let h = (x * T::HALF).exp();
+        return h / x * h;
+    }
+    x.exp_m1() / x
+}
+
+/// `x^y - 1` without cancellation. For `x < 0` the exponent `y` must be a whole number.
+///
+/// # Errors
+///
+/// `InvalidInput` for NaN, and for `x < 0` with a `y` that is not a whole number.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::stable::powm1;
+/// assert!((powm1(1.0 + 1e-10_f64, 3.0).unwrap() - 3.00000000030000e-10).abs() < 1e-24);
+/// assert!(powm1(-2.0_f64, 0.5).is_err());
+/// ```
+pub fn powm1<T: Float>(x: T, y: T) -> Result<T, Error> {
+    if x.is_nan() || y.is_nan() {
+        return Err(bad("x", "must not be NaN"));
+    }
+    if y == T::ZERO || x == T::ONE {
+        return Ok(T::ZERO);
+    }
+    if x < T::ZERO {
+        if y.is_finite() && y == y.floor() {
+            return Ok(x.powf(y) - T::ONE);
+        }
+        return Err(bad("x", "must not be negative unless y is a whole number"));
+    }
+    if x > T::ZERO && x.is_finite() && y.is_finite() {
+        let l = y * x.ln();
+        if l.abs() < T::HALF {
+            return Ok(l.exp_m1());
+        }
+    }
+    Ok(x.powf(y) - T::ONE)
+}
+
+/// `sqrt(1 + x) - 1 = x / (sqrt(1 + x) + 1)` for `x >= -1`.
+///
+/// # Errors
+///
+/// `InvalidInput` for NaN and for `x < -1`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::stable::sqrt1pm1;
+/// assert!((sqrt1pm1(1e-10_f64).unwrap() - 4.9999999998750e-11).abs() < 1e-24);
+/// assert!(sqrt1pm1(-2.0_f64).is_err());
+/// ```
+pub fn sqrt1pm1<T: Float>(x: T) -> Result<T, Error> {
+    if x.is_nan() || x < -T::ONE {
+        return Err(bad("x", "must be at least -1"));
+    }
+    if x == T::INFINITY {
+        return Ok(x);
+    }
+    Ok(x / ((T::ONE + x).sqrt() + T::ONE))
+}
+
+/// `ln(1 + x) - x` for `x > -1`, from the series `-x^2/2 + x^3/3 - ...` for `|x| < 1/2`.
+///
+/// # Errors
+///
+/// `InvalidInput` for NaN and for `x <= -1`. `x = +infinity` gives `-infinity`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::stable::log1pmx;
+/// assert!((log1pmx(1e-4_f64).unwrap() + 4.9996666916646668e-9).abs() < 1e-24);
+/// assert!(log1pmx(-1.0_f64).is_err());
+/// ```
+pub fn log1pmx<T: Float>(x: T) -> Result<T, Error> {
+    if x.is_nan() || x <= -T::ONE {
+        return Err(bad("x", "must be above -1"));
+    }
+    if x == T::INFINITY {
+        return Ok(-x);
+    }
+    if x.abs() < T::HALF {
+        let mut power = x * x;
+        let mut sum = T::ZERO;
+        let mut n = T::TWO;
+        for _ in 0..80 {
+            let term = power / n;
+            sum = sum - term;
+            if term.abs() <= T::EPSILON * T::HALF * T::HALF * sum.abs() {
+                break;
+            }
+            power = -(power * x);
+            n = n + T::ONE;
+        }
+        // The terms alternate in sign: `power` flips each step, so the sum above is exact in sign.
+        return Ok(-sum_sign(sum));
+    }
+    Ok(x.ln_1p() - x)
+}
+
+fn sum_sign<T: Float>(s: T) -> T {
+    -s
+}
+
+/// `sqrt(x^2 + y^2 + z^2)` without overflow or underflow.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::stable::hypot3;
+/// assert_eq!(hypot3(2.0_f64, 3.0, 6.0), 7.0);
+/// assert!(hypot3(1e200_f64, 1e200, 1e200).is_finite());
+/// ```
+pub fn hypot3<T: Float>(x: T, y: T, z: T) -> T {
+    let (a, b, c) = (x.abs(), y.abs(), z.abs());
+    if a == T::INFINITY || b == T::INFINITY || c == T::INFINITY {
+        return T::INFINITY;
+    }
+    if a.is_nan() || b.is_nan() || c.is_nan() {
+        return T::NAN;
+    }
+    let m = a.max(b).max(c);
+    if m == T::ZERO {
+        return T::ZERO;
+    }
+    let four = T::TWO * T::TWO;
+    if m < T::MAX.sqrt() / four && m > T::MIN_POSITIVE.sqrt() * four / T::EPSILON {
+        return (a * a + b * b + c * c).sqrt();
+    }
+    let (p, q, r) = (a / m, b / m, c / m);
+    m * (p * p + q * q + r * r).sqrt()
+}
