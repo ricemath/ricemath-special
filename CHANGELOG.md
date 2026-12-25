@@ -5,6 +5,7 @@ Release notes for users of ricemath-special.
 ## Unreleased
 
 - C, Java and C#: the Lambert W, Wright omega, Faddeeva, complex error and Voigt profile functions (`double` and `float` forms). The four complex functions give the real and the imaginary part in two values. The measured forms and the other languages follow.
+- Rust: `hyp2f1` and `hyp2f1_regularized` now cover `-1 <= x < 0` and `0.3 <= x <= 0.9` with two transformations (checked against mpmath); worst relative error 3.2e-15 on 3263 points, and the sub-regions that still return "not supported" are listed in docs/expansion/gauss-hypergeometric-rs.md. `hyp2f1(a, b, c, -1)` no longer returns "not supported".
 - Ada: Measured forms of `Erfi`, `Ln_Erfc`, `Normal_Cdf`, `Ln_Normal_Cdf`, `Ln_Pochhammer`, `Binomial`, `Ln_Binomial`, `Beta_Inc_C`, `Student_T_Cdf`, `F_Cdf`, `F_Sf`, `Binomial_Cdf`, `Expint_E1`, `Expint_En` and `Polygamma` in `Ricemath_Special.Uncertain`; every C function with an uncertainty form now has one in Ada, and `tools/gate.sh` checks it. See docs/ada.md.
 - Python: the workflow builds a source package (works without a built C library) and wheels for free-threaded Python 3.14t; both are workflow artifacts, not on PyPI yet.
 - Rust: the module `expint_ei` with the exponential integral `Ei`, the entire function `Ein`, the scaled form `e^-x Ei(x)`, the logarithmic integral `li` and `li(x) - li(2)`, with `_u` and `_propagate` forms. No other language has them yet.

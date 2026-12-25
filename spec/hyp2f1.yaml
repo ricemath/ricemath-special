@@ -1,21 +1,26 @@
 name: hyp2f1
 module: hyp2f1
 status: implemented
-row: SPECIAL-GAUSS-HYPERGEOMETRIC-RS-1
+row: SPECIAL-GAUSS-HYPERGEOMETRIC-RS-2
 functions: [hyp2f1, hyp2f1_regularized]
 signatures: "pub fn hyp2f1<T: Float>(a: T, b: T, c: T, x: T) -> Result<T, Error>; pub fn hyp2f1_regularized<T: Float>(a: T, b: T, c: T, x: T) -> Result<T, Error>"
-summary: "Gauss hypergeometric function F(a, b; c; x) of real arguments and its regularized form F / Gamma(c); stage 1: the direct series in double-double arithmetic with a loss estimate, and the finite sum when a or b is a whole number <= 0; the error not supported where the series cannot give the tolerance"
+summary: "Gauss hypergeometric function F(a, b; c; x) of real arguments and its regularized form F / Gamma(c); the direct series in double-double arithmetic with a loss estimate, the transformations x/(x-1) and 1-x, and the finite sum when a or b is a whole number <= 0; the error not supported where no method gives the tolerance"
 fixture: ../data/hyp2f1/hyp2f1_core.tsv hyp2f1
 formula: "F(a, b; c; x) = sum_{s>=0} (a)_s (b)_s x^s / ((c)_s s!) for |x| < 1 (DLMF 15.2.1); F / Gamma(c) with the same series over Gamma(c + s) (DLMF 15.2.2); the terms by the ratio (a+s)(b+s) x / ((c+s)(s+1)); sum in double-double"
-range_note: "a, b, c, x finite; c not within 1e-9 of 0, -1, -2, ...; direct series for -1 < x <= 0.9 where the loss bound is below 1e-15; a or b a whole number <= 0: finite sum for every x; otherwise NoValue not supported"
+range_note: "a, b, c, x finite; c not within 1e-9 of 0, -1, -2, ...; guaranteed region -1 <= x <= 0.9, |a|, |b| <= 30, 1e-3 <= |c| <= 60 where a method has an error bound below 1e-15 (direct series, -1 < x <= 0.9) or 2e-14 (transformations: x/(x-1) for x < 0, 1-x for x >= 0.3); a or b a whole number <= 0: finite sum for every x; c - a - b a whole number with a slow direct series, and the other refused sub-regions in docs/expansion/gauss-hypergeometric-rs.md: NoValue not supported"
 citations:
   - source: "NIST Digital Library of Mathematical Functions, section 15.2 (https://dlmf.nist.gov/15.2): definitions 15.2.1 and 15.2.2 of F(a, b; c; z) and the regularized form"
     locator: "15.2.1, 15.2.2"
     read: via
     via: "the task text SPECIAL-GAUSS-HYPERGEOMETRIC-RS-1, which quotes the two definitions; the DLMF page was not opened"
+  - source: "DLMF section 15.8 (https://dlmf.nist.gov/15.8): linear transformations of F; section 15.4 (value at x = 1) and section 15.5 (contiguous relations) are not used"
+    locator: missing
+    read: via
+    via: "the task text SPECIAL-GAUSS-HYPERGEOMETRIC-RS-2, which names the section; the page was not opened"
+    note: "pfaff: F(a, b; c; x) = (1-x)^(-a) F(a, c-b; c; x/(x-1)), confirmed with the generator, source not read (40 points, tests/data/hyp2f1/hyp2f1_confirm.tsv, src/hyp2f1.rs test transformations_are_confirmed). one_minus: the two-term form in 1-x with Gamma(c) Gamma(c-a-b) / (Gamma(c-a) Gamma(c-b)) and (1-x)^(c-a-b) Gamma(c) Gamma(a+b-c) / (Gamma(a) Gamma(b)), confirmed with the generator, source not read (40 points, same table and test); c - a - b a whole number (the limit form) is refused as not supported. No copy of DLMF 15.8 is in docs/sources/; the task text names this task as the way (read: via)."
 validation:
-  - route: O # mpmath hyp2f1 at 60 digits (tools/oracle/gen_hyp2f1.py), 3333 points and both functions
-    test: tests/hyp2f1_core.rs
+  - route: O # mpmath hyp2f1 at 60 digits: stage 2 full set (tools/oracle/gen_hyp2f1_transform.py, 3263 points, both functions) and stage 1 set (gen_hyp2f1.py, 3333 points; tests/hyp2f1_core.rs)
+    test: tests/hyp2f1_transform.rs
   - route: X # route X (scipy) is not used for this stage: the mpmath values are the reference; closed forms are checked in route P
     test: tests/hyp2f1_core.rs
   - route: P # special cases (x = 0, F(a,b;b;x), -ln(1-x)/x, asin(x)/x), the polynomial sum by hand, errors
