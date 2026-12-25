@@ -1131,6 +1131,101 @@ A point where the C function gives an error throws `SpecialException` that names
 `Special.erfPropagate(values, stdDevs, correlation)` takes arrays and an optional correlation matrix.
 Plain calls do not change: a call with `double` or `float` arguments compiles without a cast and gives the same bits as before.
 
+### Hyp2f1
+
+`double Hyp2f1(double a, double b, double c, double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the Gauss hypergeometric function F(a, b; c; x).
+
+**Inputs:** a, b, c, x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
+
+**Result:** One number with no unit.
+
+**It fails when:** an input is outside its region (`SpecialException`, kind `INVALID_INPUT`), or the value cannot be given to the stated accuracy (kind `NO_VALUE`, reason "not supported"). The result is never a NaN without a message.
+
+### Hyp2f1Regularized
+
+`double Hyp2f1Regularized(double a, double b, double c, double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the Gauss hypergeometric function divided by Gamma(c).
+
+**Inputs:** a, b, c, x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
+
+**Result:** One number with no unit.
+
+**It fails when:** an input is outside its region (`SpecialException`, kind `INVALID_INPUT`), or the value cannot be given to the stated accuracy (kind `NO_VALUE`, reason "not supported"). The result is never a NaN without a message.
+
+### Polylog
+
+`double Polylog(double s, double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the polylogarithm Li_s(x).
+
+**Inputs:** s, x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
+
+**Result:** One number with no unit.
+
+**It fails when:** an input is outside its region (`SpecialException`, kind `INVALID_INPUT`), or the value cannot be given to the stated accuracy (kind `NO_VALUE`, reason "not supported"). The result is never a NaN without a message.
+
+### FermiDirac
+
+`double FermiDirac(double s, double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the Fermi-Dirac integral F_s(x).
+
+**Inputs:** s, x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
+
+**Result:** One number with no unit.
+
+**It fails when:** an input is outside its region (`SpecialException`, kind `INVALID_INPUT`), or the value cannot be given to the stated accuracy (kind `NO_VALUE`, reason "not supported"). The result is never a NaN without a message.
+
+### FermiDiracMinusHalf
+
+`double FermiDiracMinusHalf(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the Fermi-Dirac integral of order -1/2.
+
+**Inputs:** x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
+
+**Result:** One number with no unit.
+
+**It fails when:** an input is outside its region (`SpecialException`, kind `INVALID_INPUT`), or the value cannot be given to the stated accuracy (kind `NO_VALUE`, reason "not supported"). The result is never a NaN without a message.
+
+### FermiDiracHalf
+
+`double FermiDiracHalf(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the Fermi-Dirac integral of order 1/2.
+
+**Inputs:** x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
+
+**Result:** One number with no unit.
+
+**It fails when:** an input is outside its region (`SpecialException`, kind `INVALID_INPUT`), or the value cannot be given to the stated accuracy (kind `NO_VALUE`, reason "not supported"). The result is never a NaN without a message.
+
+### FermiDiracThreeHalves
+
+`double FermiDiracThreeHalves(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the Fermi-Dirac integral of order 3/2.
+
+**Inputs:** x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
+
+**Result:** One number with no unit.
+
+**It fails when:** an input is outside its region (`SpecialException`, kind `INVALID_INPUT`), or the value cannot be given to the stated accuracy (kind `NO_VALUE`, reason "not supported"). The result is never a NaN without a message.
+
+### BoseEinstein
+
+`double BoseEinstein(double s, double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the Bose-Einstein integral G_s(x).
+
+**Inputs:** s, x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
+
+**Result:** One number with no unit.
+
+**It fails when:** an input is outside its region (`SpecialException`, kind `INVALID_INPUT`), or the value cannot be given to the stated accuracy (kind `NO_VALUE`, reason "not supported"). The result is never a NaN without a message.
 ### LogSumExp
 
 `double LogSumExp(ReadOnlySpan<double> x)` and an overload with `float`. It takes a span: a pointer and a length in C.
@@ -1142,3 +1237,31 @@ Plain calls do not change: a call with `double` or `float` arguments compiles wi
 `(double Value, double Sign) LogSumExpWeighted(ReadOnlySpan<double> x, ReadOnlySpan<double> w)` and an overload with `float`.
 
 **In plain words:** Gives ln|sum of w e^x| and the sign of the sum. The spans must have the same length.
+
+### Version
+
+`string Version()` gives the version of the loaded C library. It has no input or unit.
+
+### ErrorKind
+
+`SpecialErrorKind ErrorKind(int code)` decodes a C error code. It returns `Ok` for success.
+The input is an encoded C code, with no unit. Calculation methods throw an exception instead of returning a code.
+
+### ErrorKindName
+
+`string ErrorKindName(int code)` gives the C name, such as `invalid_input`, for an encoded C code.
+The input and output have no unit.
+
+## Release notes
+
+The C# binding provides the C library's real functions in float and double precision.
+It requires .NET 10 and uses source-generated P/Invoke.
+
+Source and issues: https://github.com/ricemath/ricemath-special/tree/main/csharp
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-special/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-special/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

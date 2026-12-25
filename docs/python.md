@@ -111,6 +111,18 @@ Every argument must be finite. Domains and endpoint errors follow the
 | `struve_h1` | `rm_special_struve_h1` | `struve_h1_f32` | `rm_special_struve_h1_f32` |
 | `struve_l0` | `rm_special_struve_l0` | `struve_l0_f32` | `rm_special_struve_l0_f32` |
 | `struve_l1` | `rm_special_struve_l1` | `struve_l1_f32` | `rm_special_struve_l1_f32` |
+| `hyp1f1` | `rm_special_hyp1f1` | `hyp1f1_f32` | `rm_special_hyp1f1_f32` |
+| `hyp1f1_regularized` | `rm_special_hyp1f1_regularized` | `hyp1f1_regularized_f32` | `rm_special_hyp1f1_regularized_f32` |
+| `hyperu` | `rm_special_hyperu` | `hyperu_f32` | `rm_special_hyperu_f32` |
+| `hyp2f1` | `rm_special_hyp2f1` | `hyp2f1_f32` | `rm_special_hyp2f1_f32` |
+| `hyp2f1_regularized` | `rm_special_hyp2f1_regularized` | `hyp2f1_regularized_f32` | `rm_special_hyp2f1_regularized_f32` |
+| `polylog` | `rm_special_polylog` | `polylog_f32` | `rm_special_polylog_f32` |
+| `fermi_dirac` | `rm_special_fermi_dirac` | `fermi_dirac_f32` | `rm_special_fermi_dirac_f32` |
+| `fermi_dirac_minus_half` | `rm_special_fermi_dirac_minus_half` | `fermi_dirac_minus_half_f32` | `rm_special_fermi_dirac_minus_half_f32` |
+| `fermi_dirac_half` | `rm_special_fermi_dirac_half` | `fermi_dirac_half_f32` | `rm_special_fermi_dirac_half_f32` |
+| `fermi_dirac_three_halves` | `rm_special_fermi_dirac_three_halves` | `fermi_dirac_three_halves_f32` | `rm_special_fermi_dirac_three_halves_f32` |
+| `bose_einstein` | `rm_special_bose_einstein` | `bose_einstein_f32` | `rm_special_bose_einstein_f32` |
+| `ln_hyp1f1` | `rm_special_ln_hyp1f1` | `ln_hyp1f1_f32` | `rm_special_ln_hyp1f1_f32` |
 | `log1pexp` | `rm_special_log1pexp` | `log1pexp_f32` | `rm_special_log1pexp_f32` |
 | `log1mexp` | `rm_special_log1mexp` | `log1mexp_f32` | `rm_special_log1mexp_f32` |
 | `logaddexp` | `rm_special_logaddexp` | `logaddexp_f32` | `rm_special_logaddexp_f32` |
@@ -132,3 +144,146 @@ Every argument must be finite. Domains and endpoint errors follow the
 | `hypot3` | `rm_special_hypot3` | `hypot3_f32` | `rm_special_hypot3_f32` |
 | `logsumexp` | `rm_special_logsumexp` | `logsumexp_f32` | `rm_special_logsumexp_f32` |
 | `logsumexp_weighted` | `rm_special_logsumexp_weighted` | `logsumexp_weighted_f32` | `rm_special_logsumexp_weighted_f32` |
+| `beta_inc_c` | `rm_special_beta_inc_c` | `beta_inc_c_f32` | `rm_special_beta_inc_c_f32` |
+| `binomial` | `rm_special_binomial` | `binomial_f32` | `rm_special_binomial_f32` |
+| `binomial_cdf` | `rm_special_binomial_cdf` | `binomial_cdf_f32` | `rm_special_binomial_cdf_f32` |
+| `dilog` | `rm_special_dilog` | `dilog_f32` | `rm_special_dilog_f32` |
+| `dirichlet_eta` | `rm_special_dirichlet_eta` | `dirichlet_eta_f32` | `rm_special_dirichlet_eta_f32` |
+| `expint_e1` | `rm_special_expint_e1` | `expint_e1_f32` | `rm_special_expint_e1_f32` |
+| `expint_en` | `rm_special_expint_en` | `expint_en_f32` | `rm_special_expint_en_f32` |
+| `f_cdf` | `rm_special_f_cdf` | `f_cdf_f32` | `rm_special_f_cdf_f32` |
+| `f_sf` | `rm_special_f_sf` | `f_sf_f32` | `rm_special_f_sf_f32` |
+| `hurwitz_zeta` | `rm_special_hurwitz_zeta` | `hurwitz_zeta_f32` | `rm_special_hurwitz_zeta_f32` |
+| `ln_binomial` | `rm_special_ln_binomial` | `ln_binomial_f32` | `rm_special_ln_binomial_f32` |
+| `ln_erfc` | `rm_special_ln_erfc` | `ln_erfc_f32` | `rm_special_ln_erfc_f32` |
+| `ln_normal_cdf` | `rm_special_ln_normal_cdf` | `ln_normal_cdf_f32` | `rm_special_ln_normal_cdf_f32` |
+| `ln_normal_quantile` | `rm_special_ln_normal_quantile` | `ln_normal_quantile_f32` | `rm_special_ln_normal_quantile_f32` |
+| `ln_pochhammer` | `rm_special_ln_pochhammer` | `ln_pochhammer_f32` | `rm_special_ln_pochhammer_f32` |
+| `normal_cdf` | `rm_special_normal_cdf` | `normal_cdf_f32` | `rm_special_normal_cdf_f32` |
+| `normal_quantile` | `rm_special_normal_quantile` | `normal_quantile_f32` | `rm_special_normal_quantile_f32` |
+| `normal_quantile_upper` | `rm_special_normal_quantile_upper` | `normal_quantile_upper_f32` | `rm_special_normal_quantile_upper_f32` |
+| `polygamma` | `rm_special_polygamma` | `polygamma_f32` | `rm_special_polygamma_f32` |
+| `student_t_cdf` | `rm_special_student_t_cdf` | `student_t_cdf_f32` | `rm_special_student_t_cdf_f32` |
+| `zeta` | `rm_special_zeta` | `zeta_f32` | `rm_special_zeta_f32` |
+| `zetac` | `rm_special_zetac` | `zetac_f32` | `rm_special_zetac_f32` |
+
+| Other public name | Meaning |
+|---|---|
+| `SpecialError` | Base exception for a failed C call; carries all fields below. |
+| `InvalidInputError` | Also a `ValueError`; a nonfinite argument or an argument outside its domain. |
+| `NearLimitWarning` | A `UserWarning` for a measured input near a limit. |
+| `NoValueError` | Also an `ArithmeticError`; a pole, infinite endpoint value, or overflow. |
+| `NoConvergenceError` | Also an `ArithmeticError`; the iteration limit was reached. |
+| `LibraryNotFoundError` | An `OSError` raised when the shared library cannot be found at import time. |
+| `__version__` | Version string read from `rm_special_version`. |
+
+The four `SpecialError` classes expose these fields (the loader's `LibraryNotFoundError` does not):
+
+| Field | Meaning |
+|---|---|
+| `code` | Full C return code, including the argument position when present. |
+| `kind` | Numeric C error kind: 1 invalid input, 2 no value, 3 no convergence. |
+| `kind_name` | C kind text, such as `invalid_input` or `no_value`. |
+| `position` | Zero-based C argument index, or -1 if no argument is named: `(code >> 8) - 1`. |
+| `name` | Core argument name copied from the detail's `field`, empty if unnamed. |
+| `reason` | Core explanation copied from the detail's `reason`. |
+
+Errors are raised rather than returned. Underflow can round to zero without raising an error.
+
+## Threads
+
+The C library has no state; its [Thread rule](c-api.md#rules) permits calls from any thread at the
+same time with separate output and detail storage. The Python wrapper creates its own `ErrorDetail`
+and output for every call and copies the error strings into the exception. ctypes releases the
+Python lock during the C call. No global last-error value is used.
+
+`python/tests/test_threads.py` compares serial results with eight worker threads, repeating all
+fixture arguments four times in both precisions. It compares result bits and error class, code,
+and name. Two threads also repeatedly make different failing calls together to check that details
+stay with their own call. The complete replay test must finish in under 20 seconds.
+
+## Equal bits
+
+Part 3's `python/tests/test_replay.py` reads the Rust result records supplied by the gate through
+`RICEMATH_SPECIAL_RESULTS`. It replays all 7,196 fixture rows: 4,057 f64 and 3,139 f32, covering all
+21 functions and their twins. Successful Python results have exactly the Rust result bits, including
+signed zero and exactly widened f32 results. Errors match the Rust code and corresponding Python
+exception class; invalid-input errors also match the core argument name.
+
+This proves equality for the fixture arguments, including their errors and boundary cases. It is
+not an accuracy guarantee over the full domain. See the [validation report](validation-report.json)
+and [accuracy discussion](../README.md#accuracy-and-validation) for the numerical checks.
+
+## Example
+
+Run [python/examples/example.py](../python/examples/example.py) with the setup above. It computes
+Gamma, log Gamma, the error function and its inverse, incomplete Gamma and beta, and an f32 Gamma.
+It then catches a pole and a NaN argument error. Output uses 17 significant digits for f64 and
+9 for f32, matching the [C example](c-api.md#example).
+
+The error lines deliberately show `code >> 8`, as the C example does: 0 means no named argument
+and 2 means the second argument. This display differs from the Python exception's zero-based
+`position` field described above. `python/tests/test_example.py` runs the script in a subprocess,
+compares its output to this block and the C guide's block, and checks API table coverage.
+
+<!-- expected output of python/examples/example.py -->
+```text
+gamma(4.5) = 11.63172839656745
+ln_gamma(100) = 359.1342053695754
+erf(0.5) = 0.52049987781304652
+erf_inv(erf(0.5)) = 0.5
+gamma_p(2.5, 1.5) = 0.30001416412137244
+beta_inc(2.5, 3.5, 0.4) = 0.48690419152611697
+gamma_f32(4.5) = 11.6317282
+gamma(-3): code 2, kind 2, position 0, name no_value
+gamma_p(2.5, NaN): code 513, kind 1, position 2, name invalid_input
+detail field x
+```
+## Uncertain inputs
+
+A measurement is any object with numeric `nominal` and `std_dev` attributes. The same function
+accepts it in place of a number, next to plain numbers or other measurements. Plain calls do not
+change. This example compares the two calls side by side:
+
+```python
+import pyrmathspecial as special
+
+
+class Measurement:
+    """A first-order measurement: a nominal value and a standard deviation."""
+
+    def __init__(self, nominal: float, std_dev: float) -> None:
+        """Keep the two numbers."""
+        self.nominal = nominal
+        self.std_dev = std_dev
+
+    def __sub__(self, shift: float) -> "Measurement":
+        return Measurement(self.nominal - shift, self.std_dev)
+
+    def __rmul__(self, scale: float) -> "Measurement":
+        return Measurement(scale * self.nominal, abs(scale) * self.std_dev)
+
+    def __radd__(self, shift: float) -> "Measurement":
+        return Measurement(shift + self.nominal, self.std_dev)
+
+
+plain = special.erf(0.5)
+measured = special.erf(Measurement(0.5, 0.01))
+print(plain)
+print(measured.nominal, measured.std_dev)
+```
+
+```text
+0.5204998778130465
+0.5204998778130465 0.008787825789354447
+```
+
+The result is built with your operators as `value + sum(g[i] * (x[i] - x[i].nominal))`, where the
+gradient `g` comes from the C library. If a measurement has a `covariance(other)` method, the
+correlations go to the C library, and the same object in two arguments has correlation 1. A
+nominal value out of range, or a negative or non-finite `std_dev`, raises the usual error classes
+and the message names `std_dev` or the input. An input near a limit issues `special.NearLimitWarning`
+(a `UserWarning`) that names the input. An output without a valid deviation raises
+`special.SpecialError`. The Struve functions and `gamma_sign` take plain numbers only, and a list or
+an array of measurements raises `TypeError`.
+

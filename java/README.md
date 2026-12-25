@@ -978,6 +978,149 @@ Calls the C function `rm_special_airy_bi_zeros`. It returns an array that holds 
 
 Calls the C function `rm_special_airy_bip_zeros`. It returns an array that holds the values in order. An input that the library cannot use throws `SpecialException`.
 
+### hyp1f1
+
+`double hyp1f1(double a, double b, double x)` and a `float` overload with float arguments.
+
+**In plain words:** Gives the Kummer function M(a, b, x).
+
+**Inputs:** a, b, x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
+
+**Result:** One number with no unit.
+
+**It fails when:** an input is outside its region (`SpecialException`, kind `INVALID_INPUT`), or the value cannot be given to the stated accuracy (kind `NO_VALUE`, reason "not supported"). The result is never a NaN without a message.
+
+### hyp1f1Regularized
+
+`double hyp1f1Regularized(double a, double b, double x)` and a `float` overload with float arguments.
+
+**In plain words:** Gives the Kummer function divided by Gamma(b).
+
+**Inputs:** a, b, x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
+
+**Result:** One number with no unit.
+
+**It fails when:** an input is outside its region (`SpecialException`, kind `INVALID_INPUT`), or the value cannot be given to the stated accuracy (kind `NO_VALUE`, reason "not supported"). The result is never a NaN without a message.
+
+### hyperu
+
+`double hyperu(double a, double b, double x)` and a `float` overload with float arguments.
+
+**In plain words:** Gives the Tricomi function U(a, b, x).
+
+**Inputs:** a, b, x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
+
+**Result:** One number with no unit.
+
+**It fails when:** an input is outside its region (`SpecialException`, kind `INVALID_INPUT`), or the value cannot be given to the stated accuracy (kind `NO_VALUE`, reason "not supported"). The result is never a NaN without a message.
+
+### hyp2f1
+
+`double hyp2f1(double a, double b, double c, double x)` and a `float` overload with float arguments.
+
+**In plain words:** Gives the Gauss hypergeometric function F(a, b; c; x).
+
+**Inputs:** a, b, c, x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
+
+**Result:** One number with no unit.
+
+**It fails when:** an input is outside its region (`SpecialException`, kind `INVALID_INPUT`), or the value cannot be given to the stated accuracy (kind `NO_VALUE`, reason "not supported"). The result is never a NaN without a message.
+
+### hyp2f1Regularized
+
+`double hyp2f1Regularized(double a, double b, double c, double x)` and a `float` overload with float arguments.
+
+**In plain words:** Gives the Gauss hypergeometric function divided by Gamma(c).
+
+**Inputs:** a, b, c, x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
+
+**Result:** One number with no unit.
+
+**It fails when:** an input is outside its region (`SpecialException`, kind `INVALID_INPUT`), or the value cannot be given to the stated accuracy (kind `NO_VALUE`, reason "not supported"). The result is never a NaN without a message.
+
+### polylog
+
+`double polylog(double s, double x)` and a `float` overload with float arguments.
+
+**In plain words:** Gives the polylogarithm Li_s(x).
+
+**Inputs:** s, x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
+
+**Result:** One number with no unit.
+
+**It fails when:** an input is outside its region (`SpecialException`, kind `INVALID_INPUT`), or the value cannot be given to the stated accuracy (kind `NO_VALUE`, reason "not supported"). The result is never a NaN without a message.
+
+### fermiDirac
+
+`double fermiDirac(double s, double x)` and a `float` overload with float arguments.
+
+**In plain words:** Gives the Fermi-Dirac integral F_s(x).
+
+**Inputs:** s, x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
+
+**Result:** One number with no unit.
+
+**It fails when:** an input is outside its region (`SpecialException`, kind `INVALID_INPUT`), or the value cannot be given to the stated accuracy (kind `NO_VALUE`, reason "not supported"). The result is never a NaN without a message.
+
+### fermiDiracMinusHalf
+
+`double fermiDiracMinusHalf(double x)` and a `float` overload with float arguments.
+
+**In plain words:** Gives the Fermi-Dirac integral of order -1/2.
+
+**Inputs:** x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
+
+**Result:** One number with no unit.
+
+**It fails when:** an input is outside its region (`SpecialException`, kind `INVALID_INPUT`), or the value cannot be given to the stated accuracy (kind `NO_VALUE`, reason "not supported"). The result is never a NaN without a message.
+
+### fermiDiracHalf
+
+`double fermiDiracHalf(double x)` and a `float` overload with float arguments.
+
+**In plain words:** Gives the Fermi-Dirac integral of order 1/2.
+
+**Inputs:** x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
+
+**Result:** One number with no unit.
+
+**It fails when:** an input is outside its region (`SpecialException`, kind `INVALID_INPUT`), or the value cannot be given to the stated accuracy (kind `NO_VALUE`, reason "not supported"). The result is never a NaN without a message.
+
+### fermiDiracThreeHalves
+
+`double fermiDiracThreeHalves(double x)` and a `float` overload with float arguments.
+
+**In plain words:** Gives the Fermi-Dirac integral of order 3/2.
+
+**Inputs:** x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
+
+**Result:** One number with no unit.
+
+**It fails when:** an input is outside its region (`SpecialException`, kind `INVALID_INPUT`), or the value cannot be given to the stated accuracy (kind `NO_VALUE`, reason "not supported"). The result is never a NaN without a message.
+
+### boseEinstein
+
+`double boseEinstein(double s, double x)` and a `float` overload with float arguments.
+
+**In plain words:** Gives the Bose-Einstein integral G_s(x).
+
+**Inputs:** s, x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
+
+**Result:** One number with no unit.
+
+**It fails when:** an input is outside its region (`SpecialException`, kind `INVALID_INPUT`), or the value cannot be given to the stated accuracy (kind `NO_VALUE`, reason "not supported"). The result is never a NaN without a message.
+
+### lnHyp1f1
+
+`double[] lnHyp1f1(double a, double b, double x)` and a `float` overload with float arguments.
+
+**In plain words:** Gives the pair ln|M(a, b, x)| and the sign of M.
+
+**Inputs:** a, b, x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
+
+**Result:** An array of two values: ln|M| and the sign of M (1 or -1).
+
+**It fails when:** an input is outside its region (`SpecialException`, kind `INVALID_INPUT`), or the value cannot be given to the stated accuracy (kind `NO_VALUE`, reason "not supported"). The result is never a NaN without a message.
 ### log1pexp
 
 `double log1pexp(double x)` and a `float` overload with float arguments.
@@ -1141,3 +1284,35 @@ Calls the C function `rm_special_airy_bip_zeros`. It returns an array that holds
 `double[] logsumexpWeighted(double[] x, double[] w)` and a `float` overload. The result holds the log of the absolute value and the sign.
 
 **In plain words:** Gives ln|sum of w e^x| and the sign of the sum. The arrays must have the same length.
+
+## Numbers with an uncertainty
+
+A guide for all languages: [numbers with an uncertainty](https://github.com/ricemath/ricemath-special/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
+This section is for a measured input that has a standard deviation.
+Each function that has an uncertain form has a second overload that takes a `Measured` and returns a `MeasuredResult`.
+The plain call and the uncertain call, side by side:
+
+```java
+double plain = Special.erf(0.5);                              // a double
+MeasuredResult measured = Special.erf(new Measured(0.5, 0.01)); // value, stdDev, gradient, warnings
+```
+
+`measured.value()` has the same bits as `plain`. `measured.stdDev()` is the standard deviation of the result,
+and `measured.gradient()` holds the derivative for each measured input.
+An input that is near a limit gives the full result with a `near_limit` warning that names the input in `measured.warnings()`.
+A point where the C function gives an error throws `SpecialException` that names the reason and the input.
+`Special.erfPropagate(values, stdDevs, correlation)` takes arrays and an optional correlation matrix.
+Plain calls do not change: a call with `double` or `float` arguments compiles without a cast and gives the same bits as before.
+
+## Release notes
+
+The Java binding provides the C library's real functions in float and double precision.
+It requires Java 22 and uses the Foreign Function and Memory API.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-special/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-special/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
