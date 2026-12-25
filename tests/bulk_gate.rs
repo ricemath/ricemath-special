@@ -1,0 +1,110 @@
+//! The gate check `tools/check_bulk.py` (a function that fits the table and is not in it, a
+//! table function with no citation and no listed gap) and the `# References` parts of the
+//! rustdoc of the table functions.
+
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+fn root() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+}
+
+/// A small tree: one table function `erf`, a spec for it, and the given list.
+fn tree(name: &str, extra_fn: &str, read: &str, list: &str) -> PathBuf {
+    let dir = root().join("target").join("bulk_gate").join(name);
+    let _ = fs::remove_dir_all(&dir);
+    for d in ["src", "spec", "docs"] {
+        fs::create_dir_all(dir.join(d)).unwrap();
+    }
+    fs::write(dir.join("src/bulk.rs"), "    one!(erf::erf, \"x\"),\n").unwrap();
+    let sig = "pub fn erf<T: Float>(x: T) -> Result<T, Error> {}\n";
+    fs::write(dir.join("src/erf.rs"), format!("{sig}{extra_fn}")).unwrap();
+    let spec = format!(
+        "functions: [erf]\ncitations:\n  - source: \"s\"\n    locator: \"l\"\n    read: {read}\nvalidation:\n"
+    );
+    fs::write(dir.join("spec/erf.yaml"), spec).unwrap();
+    fs::write(dir.join("docs/missing-citations.txt"), list).unwrap();
+    dir
+}
+
+fn run(dir: &Path) -> (bool, String) {
+    let out = Command::new("python3")
+        .args(["-I", "tools/check_bulk.py", "--root"])
+        .arg(dir)
+        .current_dir(root())
+        .output()
+        .expect("python3");
+    (
+        out.status.success(),
+        String::from_utf8_lossy(&out.stderr).into_owned(),
+    )
+}
+
+#[test]
+fn the_real_tree_passes() {
+    let (ok, err) = run(&root());
+    assert!(ok, "{err}");
+}
+
+#[test]
+fn a_fitting_function_that_is_not_in_the_table_is_named() {
+    let extra = "pub fn erfc_new<T: Float>(x: T) -> Result<T, Error> {}\n";
+    let (ok, err) = run(&tree("fit", extra, "direct", ""));
+    assert!(!ok);
+    assert!(err.contains("erfc_new"), "{err}");
+    let (ok, _) = run(&tree("fit_ok", "", "direct", ""));
+    assert!(ok);
+    // A function with a tuple result or three inputs does not fit.
+    let other = "pub fn t<T: Float>(x: T) -> Result<(T, T), Error> {}\npub fn u<T: Float>(a: T, b: T, c: T) -> Result<T, Error> {}\n";
+    let (ok, err) = run(&tree("fit_other", other, "direct", ""));
+    assert!(ok, "{err}");
+}
+
+#[test]
+fn a_table_function_without_citation_and_not_listed_is_named() {
+    let (ok, err) = run(&tree("cite", "", "none", ""));
+    assert!(!ok);
+    assert!(
+        err.contains("erf:") && err.contains("missing-citations"),
+        "{err}"
+    );
+    let (ok, err) = run(&tree("cite_listed", "", "none", "erf # no source read\n"));
+    assert!(ok, "{err}");
+    // A stale entry (the function has a citation) fails too.
+    let (ok, err) = run(&tree("cite_stale", "", "via", "erf\n"));
+    assert!(!ok);
+    assert!(err.contains("erf"), "{err}");
+}
+
+#[test]
+fn each_table_function_has_a_references_part_in_its_rustdoc() {
+    let table = fs::read_to_string(root().join("src/bulk.rs")).unwrap();
+    let mut seen = 0;
+    for line in table.lines() {
+        let t = line.trim();
+        let Some(rest) = t.strip_prefix("one!(").or_else(|| t.strip_prefix("two!(")) else {
+            continue;
+        };
+        let (module, rest) = rest.split_once("::").unwrap();
+        let name = rest.split(',').next().unwrap();
+        let src = fs::read_to_string(root().join(format!("src/{module}.rs"))).unwrap();
+        let sig = format!("pub fn {name}<");
+        let at = src.find(&sig).unwrap();
+        let before: Vec<&str> = src[..at]
+            .lines()
+            .rev()
+            .take_while(|l| l.starts_with("///") || l.starts_with("#["))
+            .collect();
+        assert!(
+            before.iter().any(|l| l.trim() == "/// # References"),
+            "{name}"
+        );
+        seen += 1;
+    }
+    assert!(seen >= 40);
+    let bulk = fs::read_to_string(root().join("src/bulk.rs")).unwrap();
+    assert!(bulk.contains("//! # References"));
+    assert!(bulk.contains("[`gamma`](crate::gamma)"));
+    assert!(bulk.contains("/// # References"));
+}

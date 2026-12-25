@@ -29,6 +29,13 @@
 //! and the method documents of a row are those of the plain function: see the spec file of its
 //! module in `spec/` (for example `spec/gamma.yaml`) and the module doc of the plain function.
 //! The sources of this module's own spec are in `spec/bulk.yaml`.
+//!
+//! Plain functions of the table, by module: [`gamma`](crate::gamma),
+//! [`gamma_ratio`](crate::gamma_ratio), [`gamma_inv`](crate::gamma_inv),
+//! [`incomplete_gamma`](crate::incomplete_gamma), [`incomplete_beta`](crate::incomplete_beta),
+//! [`beta`](crate::beta), [`erf`](crate::erf), [`erf_inv`](crate::erf_inv),
+//! [`erfcx`](crate::erfcx), [`bessel`](crate::bessel) and [`bessel_real`](crate::bessel_real).
+//! The `# References` part of each plain function lists its sources.
 
 use core::fmt;
 
