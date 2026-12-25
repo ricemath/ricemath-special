@@ -132,6 +132,8 @@ def special_file(decls: list) -> str:
         call = ", ".join(n for _, n in params)
         name = pascal(base)
         nat = name + ("F32" if single else "")
+        if single and all(k != "float" for k, _ in params):
+            name = nat  # no float argument: the name tells the float result form apart
         if not first:
             out.append("\n")
         first = False

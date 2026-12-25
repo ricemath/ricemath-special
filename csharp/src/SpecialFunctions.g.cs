@@ -2382,7 +2382,7 @@ public static partial class SpecialFunctions
     /// <param name="len">An input of the function.</param>
     /// <returns>The value of the function.</returns>
     /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
-    public static float AiryAiZeros(float len)
+    public static float AiryAiZerosF32(float len)
     {
         ErrorDetail detail = default;
         int code = Native.AiryAiZerosF32(len, out float result, ref detail);
@@ -2404,7 +2404,7 @@ public static partial class SpecialFunctions
     /// <param name="len">An input of the function.</param>
     /// <returns>The value of the function.</returns>
     /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
-    public static float AiryAipZeros(float len)
+    public static float AiryAipZerosF32(float len)
     {
         ErrorDetail detail = default;
         int code = Native.AiryAipZerosF32(len, out float result, ref detail);
@@ -2426,7 +2426,7 @@ public static partial class SpecialFunctions
     /// <param name="len">An input of the function.</param>
     /// <returns>The value of the function.</returns>
     /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
-    public static float AiryBiZeros(float len)
+    public static float AiryBiZerosF32(float len)
     {
         ErrorDetail detail = default;
         int code = Native.AiryBiZerosF32(len, out float result, ref detail);
@@ -2448,7 +2448,7 @@ public static partial class SpecialFunctions
     /// <param name="len">An input of the function.</param>
     /// <returns>The value of the function.</returns>
     /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
-    public static float AiryBipZeros(float len)
+    public static float AiryBipZerosF32(float len)
     {
         ErrorDetail detail = default;
         int code = Native.AiryBipZerosF32(len, out float result, ref detail);
@@ -3402,7 +3402,7 @@ public static partial class SpecialFunctions
     /// <param name="n">An input of the function.</param>
     /// <returns>The value of the function.</returns>
     /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
-    public static float GramPoint(int n)
+    public static float GramPointF32(int n)
     {
         ErrorDetail detail = default;
         int code = Native.GramPointF32(n, out float result, ref detail);
@@ -3424,7 +3424,7 @@ public static partial class SpecialFunctions
     /// <param name="n">An input of the function.</param>
     /// <returns>The value of the function.</returns>
     /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
-    public static float ZetaZero(uint n)
+    public static float ZetaZeroF32(uint n)
     {
         ErrorDetail detail = default;
         int code = Native.ZetaZeroF32(n, out float result, ref detail);
@@ -3446,7 +3446,7 @@ public static partial class SpecialFunctions
     /// <param name="k">An input of the function.</param>
     /// <returns>The value of the function.</returns>
     /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
-    public static float StieltjesGamma(uint k)
+    public static float StieltjesGammaF32(uint k)
     {
         ErrorDetail detail = default;
         int code = Native.StieltjesGammaF32(k, out float result, ref detail);
@@ -3500,7 +3500,7 @@ public static partial class SpecialFunctions
     /// <param name="m">An input of the function.</param>
     /// <returns>The two values of the function as a tuple.</returns>
     /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
-    public static (float Re, float Im) DirichletCharacterValue(uint q, uint n, uint m)
+    public static (float Re, float Im) DirichletCharacterValueF32(uint q, uint n, uint m)
     {
         ErrorDetail detail = default;
         int code = Native.DirichletCharacterValueF32(q, n, m, out ComplexPairF32 result, ref detail);
