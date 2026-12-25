@@ -1,7 +1,7 @@
 //! Shared check for tests that start another program.
-#![allow(dead_code)]
 
 /// True when `program` starts. In the gate a missing program is an error, not a skip.
+#[expect(clippy::print_stderr, reason = "the SKIP line tells the reader which program is missing")]
 pub(crate) fn tool_present(program: &str, version_argument: &str) -> bool {
     let starts = std::process::Command::new(program)
         .arg(version_argument)

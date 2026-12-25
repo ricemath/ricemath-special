@@ -1,3 +1,5 @@
 - Plan: resolve CHANGELOG.md conflict, add tests/tool_present helper, gate-to-skip-when-missing in listed tests, export RICEMATH_REPO_TESTS=1 in tools/gate.sh.
 - Then run focused tests with a minimal PATH.
 - CHANGELOG conflict resolved (both entries kept). Helper + skips + gate export already present on HEAD; verifying by no-program run.
+- no-program capi run: exit 0. Next: clippy errors (allow w/o reason, eprintln) from review.
+- clippy fixed (allow->expect, dropped module allow); no-program run rerun.
