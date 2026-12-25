@@ -36,21 +36,9 @@ test_that("Given the J and Y table, when called, then answers match and refusals
   expect_gt(refused, 100L)
 })
 
-test_that("Given the zero table, when called, then each zero is within 4 ulp", {
-  for (row in table_rows(data_file("bessel_zeros", "zeros.tsv"))) {
-    if (row[[1]] == "bessel_j_zeros") next
-    f <- getExportedValue("ricemathspecial", paste0("rm_", row[[1]]))
-    want <- as.numeric(row[[4]])
-    got <- f(as.numeric(row[[2]]), as.numeric(row[[3]]))
-    expect_true(abs(got - want) <= 4 * .Machine$double.eps * want, info = paste(row, collapse = " "))
-  }
-})
-
 test_that("Given a function that is not supported, when called, then an R error carries the text", {
   e <- raised(rm_bessel_j_nu(-0.5, 0))
   expect_s3_class(e, "ricemath_no_value")
   expect_match(conditionMessage(e), "not supported")
   expect_s3_class(raised(rm_bessel_i_nu(NaN, 1)), "ricemath_invalid_input")
-  expect_s3_class(raised(rm_bessel_j_zero(101, 1)), "ricemath_invalid_input")
-  expect_equal(rm_bessel_j_zero(0, 1), 2.404825557695773)
 })

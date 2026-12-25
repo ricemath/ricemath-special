@@ -486,12 +486,17 @@ rm_version <- function() .Call(rmr_version)
 """
 
 
+# Functions with two whole-number arguments or a whole-number order and a buffer: the shapes below
+# do not cover them, so R does not offer them (docs/pages/functions.md names them).
+NOT_OFFERED = ("bessel_j_zero", "bessel_y_zero", "bessel_j_prime_zero", "bessel_j_zeros")
+
+
 def read_functions() -> list[tuple[str, list[str], list[str]]]:
     """Return name, argument types and argument names of each f64 function."""
     pattern = r"^int32_t rm_special_(\w+)\(([^)]*)\*out, (uint64_t len, )?rm_special_error_detail"
     found = []
     for match in re.finditer(pattern, HEADER.read_text(encoding="utf-8"), re.MULTILINE):
-        if match.group(1).endswith("_f32"):
+        if match.group(1).endswith("_f32") or match.group(1) in NOT_OFFERED:
             continue
         if match.group(2).startswith("const "):
             # A pointer and a length: the R function takes one numeric vector.

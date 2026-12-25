@@ -169,10 +169,6 @@ static const struct entry TABLE[] = {
     E(bessel_k_nu, D2),
     E(bessel_i_nu_scaled, D2),
     E(bessel_k_nu_scaled, D2),
-    E(bessel_j_zero, U2),
-    E(bessel_y_zero, U2),
-    E(bessel_j_prime_zero, U2),
-    E(bessel_j_zeros, FILL),
 };
 
 static int32_t invoke_f64(const struct entry *e, const double *a, double *vals, size_t n, size_t m, detail_t *d)

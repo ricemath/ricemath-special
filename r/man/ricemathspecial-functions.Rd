@@ -298,14 +298,6 @@
 \alias{rm_bessel_i_nu_scaled_f32}
 \alias{rm_bessel_k_nu_scaled}
 \alias{rm_bessel_k_nu_scaled_f32}
-\alias{rm_bessel_j_zero}
-\alias{rm_bessel_j_zero_f32}
-\alias{rm_bessel_y_zero}
-\alias{rm_bessel_y_zero_f32}
-\alias{rm_bessel_j_prime_zero}
-\alias{rm_bessel_j_prime_zero_f32}
-\alias{rm_bessel_j_zeros}
-\alias{rm_bessel_j_zeros_f32}
 \alias{rm_version}
 \title{Special functions}
 \description{
@@ -611,14 +603,6 @@ rm_bessel_i_nu_scaled(nu, x)
 rm_bessel_i_nu_scaled_f32(nu, x)
 rm_bessel_k_nu_scaled(nu, x)
 rm_bessel_k_nu_scaled_f32(nu, x)
-rm_bessel_j_zero(n, k)
-rm_bessel_j_zero_f32(n, k)
-rm_bessel_y_zero(n, k)
-rm_bessel_y_zero_f32(n, k)
-rm_bessel_j_prime_zero(n, k)
-rm_bessel_j_prime_zero_f32(n, k)
-rm_bessel_j_zeros(n, len)
-rm_bessel_j_zeros_f32(n, len)
 rm_version()
 }
 \arguments{

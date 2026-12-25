@@ -151,16 +151,12 @@
   bessel_i_nu = c("nu", "x"),
   bessel_k_nu = c("nu", "x"),
   bessel_i_nu_scaled = c("nu", "x"),
-  bessel_k_nu_scaled = c("nu", "x"),
-  bessel_j_zero = c("n", "k"),
-  bessel_y_zero = c("n", "k"),
-  bessel_j_prime_zero = c("n", "k"),
-  bessel_j_zeros = c("n", "len")
+  bessel_k_nu_scaled = c("nu", "x")
 )
 
-.uint_names <- c("expint_en", "polygamma", "spherical_bessel_j", "spherical_bessel_y", "bessel_j_zero", "bessel_y_zero", "bessel_j_prime_zero", "bessel_j_zeros")
+.uint_names <- c("expint_en", "polygamma", "spherical_bessel_j", "spherical_bessel_y")
 .int_names <- c("bessel_jn", "bessel_yn", "bessel_in", "bessel_ine", "bessel_kn", "bessel_kne")
-.len_names <- c("bessel_j_fill", "bessel_y_fill", "bessel_i_fill", "bessel_ie_fill", "bessel_k_fill", "bessel_ke_fill", "airy_ai_zeros", "airy_aip_zeros", "airy_bi_zeros", "airy_bip_zeros", "bessel_j_zeros")
+.len_names <- c("bessel_j_fill", "bessel_y_fill", "bessel_i_fill", "bessel_ie_fill", "bessel_k_fill", "bessel_ke_fill", "airy_ai_zeros", "airy_aip_zeros", "airy_bi_zeros", "airy_bip_zeros")
 .vec_names <- c("logsumexp")
 
 .fail <- function(kind, message, code, field, reason) {
@@ -958,19 +954,3 @@ rm_bessel_i_nu_scaled_f32 <- function(nu, x) .invoke("bessel_i_nu_scaled", TRUE,
 rm_bessel_k_nu_scaled <- function(nu, x) .invoke("bessel_k_nu_scaled", FALSE, list(nu, x))
 
 rm_bessel_k_nu_scaled_f32 <- function(nu, x) .invoke("bessel_k_nu_scaled", TRUE, list(nu, x))
-
-rm_bessel_j_zero <- function(n, k) .invoke("bessel_j_zero", FALSE, list(n, k))
-
-rm_bessel_j_zero_f32 <- function(n, k) .invoke("bessel_j_zero", TRUE, list(n, k))
-
-rm_bessel_y_zero <- function(n, k) .invoke("bessel_y_zero", FALSE, list(n, k))
-
-rm_bessel_y_zero_f32 <- function(n, k) .invoke("bessel_y_zero", TRUE, list(n, k))
-
-rm_bessel_j_prime_zero <- function(n, k) .invoke("bessel_j_prime_zero", FALSE, list(n, k))
-
-rm_bessel_j_prime_zero_f32 <- function(n, k) .invoke("bessel_j_prime_zero", TRUE, list(n, k))
-
-rm_bessel_j_zeros <- function(n, len) .invoke("bessel_j_zeros", FALSE, list(n, len))
-
-rm_bessel_j_zeros_f32 <- function(n, len) .invoke("bessel_j_zeros", TRUE, list(n, len))
