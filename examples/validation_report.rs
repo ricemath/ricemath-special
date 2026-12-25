@@ -89,7 +89,7 @@ macro_rules! airy {
         both!(
             $l,
             $name,
-            more::oracle,
+            oracle,
             (("airy/airy.tsv", "airy/airy_f32.tsv"), $name, &["x"], 1e-8),
             |$a| $body
         );
@@ -101,7 +101,7 @@ macro_rules! bessel {
         both!(
             $l,
             $name,
-            more::oracle,
+            oracle,
             (
                 ("bessel/bessel.tsv", "bessel/bessel_f32.tsv"),
                 $name,
@@ -272,7 +272,7 @@ fn entries() -> Result<Vec<String>, Box<dyn core::error::Error>> {
     only64!(
         l,
         "expint_ei",
-        more::oracle,
+        oracle,
         (("ei/ei.tsv", "ei/ei.tsv"), "expint_ei", &["x"], f64::NAN),
         |a| expint_ei::expint_ei(a[0])
     );
