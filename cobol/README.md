@@ -45,3 +45,5 @@ After each `-U` call, `RM-U-NOTE-KIND` and `RM-U-NOTE-TEXT` hold the note. `RM-N
 - `RM-U-NOTE-KIND` = 2 (`unavailable`): the output cannot be given with a correct standard deviation. `RM-U-NOTE-TEXT` says why.
 
 Plain calls do not change: their names, arguments, errors and results are the same as before.
+
+Not in this language yet: the Bessel functions of real order (`bessel_j_nu`, `bessel_y_nu`, `bessel_i_nu`, `bessel_k_nu`, `bessel_i_nu_scaled`, `bessel_k_nu_scaled`, `bessel_jy_nu`, `bessel_ik_nu`) and the Bessel zeros (`bessel_j_zero`, `bessel_y_zero`, `bessel_j_prime_zero`, `bessel_j_zeros`). The C library, C# and Java have them. This language has no wrapper for them yet, because the pair results and the two-integer calls need their own code and tests here. See docs/pages/functions.md.
