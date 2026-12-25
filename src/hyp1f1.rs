@@ -478,12 +478,17 @@ fn m_value(a: Dd, b: f64, x: f64) -> Option<f64> {
 ///
 /// | Sub-region | a | b | x | Result |
 /// |---|---|---|---|---|
-/// | P1 | `a = 0, -1, -2, ...` | any | all | polynomial; supported (loss at most `1e14`) |
-/// | P2 | `a - b + 1 = 0, -1, -2, ...` | any | all | polynomial times `x^(1-b)`; supported |
-/// | G1 | other | not a whole number, not near one | small enough x that the loss is at most 50 | supported |
+/// | P1 | `a = 0, -1, -2, ...` (`m <= 30`) | any | `0 < x < 20`, or `m < 25` | polynomial; supported |
+/// | P2 | `a - b + 1 = 0, -1, ...` exactly (`m <= 59`) | any | as P1 | polynomial times `x^(1-b)`; supported |
+/// | P3 | P1 or P2 with `m >= 25` | any | `x >= 20` | "not supported" where the loss is above `1e14` |
+/// | P4 | `a - b + 1` within `1e-13` of such a number, not equal | any | `x >= 100` | "not supported" |
 /// | N1 | other | a whole number | all | "not supported" |
-/// | N2 | other | within about `1e-2` of a whole number | all | mostly "not supported" (loss grows as `1 / distance`) |
-/// | N3 | other | any | `x` larger than about 3 to 40 (depends on `a`, `b`) | "not supported" (the two terms cancel) |
+/// | N2 | other | within `0.05` of a whole number | all | "not supported" where the loss is above 50 |
+/// | N3 | other | any | `x >= 1` | "not supported" where the loss is above 50 (supported at times to `x = 84`) |
+/// | N4 | `a > 1` | any | `x > 0.01` | "not supported" where the loss is above 50 |
+/// | G1 | other | other | `x < 1` and (`a <= 1` or `x <= 0.01`) | supported (tolerance reached) |
+///
+/// In sub-regions N2 to N4 the call refuses only where `(|T1| + |T2|) / |U|` is above 50.
 ///
 /// The measured table with ranges is in `docs/expansion/kummer-hypergeometric-rs.md`.
 ///
