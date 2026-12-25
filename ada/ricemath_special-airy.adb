@@ -14,8 +14,10 @@ is
       Hi, Lo : Long_Float;
    end record;
 
-   Ai0     : constant Dd := (0.355_028_053_887_817_2, 2.052_336_324_362_12e-17);
-   Aip0neg : constant Dd := (0.258_819_403_792_806_8, -2.522_243_111_610_832e-17);
+   Ai0     : constant Dd :=
+     (0.355_028_053_887_817_2, 2.052_336_324_362_12e-17);
+   Aip0neg : constant Dd :=
+     (0.258_819_403_792_806_8, -2.522_243_111_610_832e-17);
    Pi_Low  : constant Long_Float := 1.224_646_799_147_353_2e-16;
 
    function Quick (A, B : Long_Float) return Dd
