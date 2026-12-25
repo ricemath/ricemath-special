@@ -113,7 +113,6 @@ Each section ends with a method line that names the formula. The words used ther
 | [`struve_h1`](#struve_h1) | `struve_h1_f32` | Gives the Struve function H1 of `x`. It is even. |
 | [`struve_l0`](#struve_l0) | `struve_l0_f32` | Gives the modified Struve function L0 of `x`. It is odd. |
 | [`struve_l1`](#struve_l1) | `struve_l1_f32` | Gives the modified Struve function L1 of `x`. It is even. |
-<<<<<<< HEAD
 | [`fresnel_c`](#fresnel_c) | `fresnel_c_f32` | Gives the Fresnel cosine integral C(x), the integral of cos(pi t^2 / 2) from 0 to x. |
 | [`fresnel_s`](#fresnel_s) | `fresnel_s_f32` | Gives the Fresnel sine integral S(x), the integral of sin(pi t^2 / 2) from 0 to x. |
 | [`fresnel_f`](#fresnel_f) | `fresnel_f_f32` | Gives the Fresnel auxiliary function f(x) (DLMF 7.2.10) for the large-argument form of C and S. |
@@ -133,7 +132,6 @@ Each section ends with a method line that names the formula. The words used ther
 | [`expint_ei_scaled`](#expint_ei_scaled) | `expint_ei_scaled_f32` | Gives exp(-x) times Ei(x). |
 | [`log_integral`](#log_integral) | `log_integral_f32` | Gives the logarithmic integral li(x), the integral of 1 / ln(t) from 0 to x. |
 | [`log_integral_offset`](#log_integral_offset) | `log_integral_offset_f32` | Gives the offset logarithmic integral Li(x) = li(x) - li(2). |
-=======
 | [`log1pexp`](#log1pexp) | `log1pexp_f32` | Gives ln(1 + e^x) without overflow. It is the softplus function. |
 | [`log1mexp`](#log1mexp) | `log1mexp_f32` | Gives ln(1 - e^x) for x at most 0. It stays exact for small absolute x. |
 | [`logaddexp`](#logaddexp) | `logaddexp_f32` | Gives ln(e^a + e^b) without overflow. |
@@ -155,7 +153,6 @@ Each section ends with a method line that names the formula. The words used ther
 | [`hypot3`](#hypot3) | `hypot3_f32` | Gives sqrt(x^2 + y^2 + z^2) without overflow. |
 | [`logsumexp`](#logsumexp) | `logsumexp_f32` | Gives ln(e^x0 + e^x1 + ...) for a list of numbers, without overflow. |
 | [`logsumexp_weighted`](#logsumexp_weighted) | `logsumexp_weighted_f32` | Gives ln|sum(w_i e^x_i)| and the sign of the sum. |
->>>>>>> origin/dev-001
 
 ### `gamma`
 

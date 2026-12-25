@@ -2563,7 +2563,6 @@ public final class Special {
         return out;
     }
 
-<<<<<<< HEAD
     /** Calculate {@code fresnel_c} in double precision.
      * @param x argument; see the user page for its domain
      * @return function value
@@ -2904,7 +2903,8 @@ public final class Special {
      */
     public static float[] sinCosIntegral(float x) {
         return (float[]) Native.pair("rm_special_sin_cos_integral_f32", true, x);
-=======
+    }
+
     /** Calculate {@code log1pexp} in double precision.
      * @param x real argument, dimensionless
      * @return function value
@@ -3299,6 +3299,5 @@ public final class Special {
      */
     public static float[] logsumexpWeighted(float[] x, float[] w) {
         return (float[]) Native.stable("rm_special_logsumexp_weighted_f32", true, x, w);
->>>>>>> origin/dev-001
     }
 }
