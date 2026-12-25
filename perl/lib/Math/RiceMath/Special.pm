@@ -770,6 +770,278 @@ The modified Struve function L1, even in C<x>. Overflow is C<NoValue>. Call: C<m
 
 Single precision form of L</struve_l1>. C<my $result = struve_l1_f32($x);> Same domains and errors.
 
+=head2 airy_ai
+
+Gives the function C<airy_ai> of the Airy or Bessel family at C<x>. Call: C<my $result = airy_ai($x);> Inputs: C<x>: a finite number. Result: One number with no unit. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", airy_ai(1);>
+
+=head2 airy_ai_f32
+
+Single precision form of L</airy_ai>. C<my $result = airy_ai_f32($x);> Same domains and errors. C<printf "%.10g\n", airy_ai_f32(1);>
+
+=head2 airy_aip
+
+Gives the function C<airy_aip> of the Airy or Bessel family at C<x>. Call: C<my $result = airy_aip($x);> Inputs: C<x>: a finite number. Result: One number with no unit. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", airy_aip(1);>
+
+=head2 airy_aip_f32
+
+Single precision form of L</airy_aip>. C<my $result = airy_aip_f32($x);> Same domains and errors. C<printf "%.10g\n", airy_aip_f32(1);>
+
+=head2 airy_bi
+
+Gives the function C<airy_bi> of the Airy or Bessel family at C<x>. Call: C<my $result = airy_bi($x);> Inputs: C<x>: a finite number. Result: One number with no unit. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", airy_bi(1);>
+
+=head2 airy_bi_f32
+
+Single precision form of L</airy_bi>. C<my $result = airy_bi_f32($x);> Same domains and errors. C<printf "%.10g\n", airy_bi_f32(1);>
+
+=head2 airy_bip
+
+Gives the function C<airy_bip> of the Airy or Bessel family at C<x>. Call: C<my $result = airy_bip($x);> Inputs: C<x>: a finite number. Result: One number with no unit. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", airy_bip(1);>
+
+=head2 airy_bip_f32
+
+Single precision form of L</airy_bip>. C<my $result = airy_bip_f32($x);> Same domains and errors. C<printf "%.10g\n", airy_bip_f32(1);>
+
+=head2 airy_aie
+
+Gives the function C<airy_aie> of the Airy or Bessel family at C<x>. Call: C<my $result = airy_aie($x);> Inputs: C<x>: a finite number. Result: One number with no unit. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", airy_aie(1);>
+
+=head2 airy_aie_f32
+
+Single precision form of L</airy_aie>. C<my $result = airy_aie_f32($x);> Same domains and errors. C<printf "%.10g\n", airy_aie_f32(1);>
+
+=head2 airy_aipe
+
+Gives the function C<airy_aipe> of the Airy or Bessel family at C<x>. Call: C<my $result = airy_aipe($x);> Inputs: C<x>: a finite number. Result: One number with no unit. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", airy_aipe(1);>
+
+=head2 airy_aipe_f32
+
+Single precision form of L</airy_aipe>. C<my $result = airy_aipe_f32($x);> Same domains and errors. C<printf "%.10g\n", airy_aipe_f32(1);>
+
+=head2 airy_bie
+
+Gives the function C<airy_bie> of the Airy or Bessel family at C<x>. Call: C<my $result = airy_bie($x);> Inputs: C<x>: a finite number. Result: One number with no unit. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", airy_bie(1);>
+
+=head2 airy_bie_f32
+
+Single precision form of L</airy_bie>. C<my $result = airy_bie_f32($x);> Same domains and errors. C<printf "%.10g\n", airy_bie_f32(1);>
+
+=head2 airy_bipe
+
+Gives the function C<airy_bipe> of the Airy or Bessel family at C<x>. Call: C<my $result = airy_bipe($x);> Inputs: C<x>: a finite number. Result: One number with no unit. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", airy_bipe(1);>
+
+=head2 airy_bipe_f32
+
+Single precision form of L</airy_bipe>. C<my $result = airy_bipe_f32($x);> Same domains and errors. C<printf "%.10g\n", airy_bipe_f32(1);>
+
+=head2 airy
+
+Gives Ai, Ai', Bi and Bi' at C<x>. Call: C<my ($ai, $aip, $bi, $bip) = airy($x);> Inputs: C<x>: a finite number. Result: A list of four numbers with no unit. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", airy(1);>
+
+=head2 airy_f32
+
+Single precision form of L</airy>. C<my ($ai, $aip, $bi, $bip) = airy_f32($x);> Same domains and errors. C<printf "%.10g\n", airy_f32(1);>
+
+=head2 airy_scaled
+
+Gives Ai, Ai', Bi and Bi' at C<x> in scaled form. Call: C<my ($ai, $aip, $bi, $bip) = airy_scaled($x);> Inputs: C<x>: a finite number. Result: A list of four numbers with no unit. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", airy_scaled(1);>
+
+=head2 airy_scaled_f32
+
+Single precision form of L</airy_scaled>. C<my ($ai, $aip, $bi, $bip) = airy_scaled_f32($x);> Same domains and errors. C<printf "%.10g\n", airy_scaled_f32(1);>
+
+=head2 airy_ai_zeros
+
+Gives the first C<len> zeros of Ai on the negative axis, in order from 0. Call: C<my @zeros = airy_ai_zeros($len);> Inputs: C<len>: a whole number of 0 or more. Result: A list of C<len> numbers with no unit. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", airy_ai_zeros(3);>
+
+=head2 airy_ai_zeros_f32
+
+Single precision form of L</airy_ai_zeros>. C<my @zeros = airy_ai_zeros_f32($len);> Same domains and errors. C<printf "%.10g\n", airy_ai_zeros_f32(3);>
+
+=head2 airy_aip_zeros
+
+Gives the first C<len> zeros of Ai' on the negative axis, in order from 0. Call: C<my @zeros = airy_aip_zeros($len);> Inputs: C<len>: a whole number of 0 or more. Result: A list of C<len> numbers with no unit. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", airy_aip_zeros(3);>
+
+=head2 airy_aip_zeros_f32
+
+Single precision form of L</airy_aip_zeros>. C<my @zeros = airy_aip_zeros_f32($len);> Same domains and errors. C<printf "%.10g\n", airy_aip_zeros_f32(3);>
+
+=head2 airy_bi_zeros
+
+Gives the first C<len> zeros of Bi on the negative axis, in order from 0. Call: C<my @zeros = airy_bi_zeros($len);> Inputs: C<len>: a whole number of 0 or more. Result: A list of C<len> numbers with no unit. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", airy_bi_zeros(3);>
+
+=head2 airy_bi_zeros_f32
+
+Single precision form of L</airy_bi_zeros>. C<my @zeros = airy_bi_zeros_f32($len);> Same domains and errors. C<printf "%.10g\n", airy_bi_zeros_f32(3);>
+
+=head2 airy_bip_zeros
+
+Gives the first C<len> zeros of Bi' on the negative axis, in order from 0. Call: C<my @zeros = airy_bip_zeros($len);> Inputs: C<len>: a whole number of 0 or more. Result: A list of C<len> numbers with no unit. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", airy_bip_zeros(3);>
+
+=head2 airy_bip_zeros_f32
+
+Single precision form of L</airy_bip_zeros>. C<my @zeros = airy_bip_zeros_f32($len);> Same domains and errors. C<printf "%.10g\n", airy_bip_zeros_f32(3);>
+
+=head2 spherical_bessel_j
+
+Gives the spherical Bessel function j of whole order C<n>. Call: C<my $result = spherical_bessel_j($n, $x);> Inputs: C<n>: a whole number of 0 or more. C<x>: a finite number. Result: One number with no unit. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", spherical_bessel_j(1, 1);>
+
+=head2 spherical_bessel_j_f32
+
+Single precision form of L</spherical_bessel_j>. C<my $result = spherical_bessel_j_f32($n, $x);> Same domains and errors. C<printf "%.10g\n", spherical_bessel_j_f32(1, 1);>
+
+=head2 spherical_bessel_y
+
+Gives the spherical Bessel function y of whole order C<n>. Call: C<my $result = spherical_bessel_y($n, $x);> Inputs: C<n>: a whole number of 0 or more. C<x>: a finite number. Result: One number with no unit. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", spherical_bessel_y(1, 1);>
+
+=head2 spherical_bessel_y_f32
+
+Single precision form of L</spherical_bessel_y>. C<my $result = spherical_bessel_y_f32($n, $x);> Same domains and errors. C<printf "%.10g\n", spherical_bessel_y_f32(1, 1);>
+
+=head2 bessel_j_fill
+
+Gives the orders 0 to C<len - 1> of one Bessel family at one C<x>. Call: C<my @values = bessel_j_fill($x, $len);> Inputs: C<x>: a finite number. C<len>: a whole number of 0 or more. Result: A list of C<len> numbers with no unit. Element C<n> is the function of order C<n>. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", bessel_j_fill(0.5, 3);>
+
+=head2 bessel_j_fill_f32
+
+Single precision form of L</bessel_j_fill>. C<my @values = bessel_j_fill_f32($x, $len);> Same domains and errors. C<printf "%.10g\n", bessel_j_fill_f32(0.5, 3);>
+
+=head2 bessel_y_fill
+
+Gives the orders 0 to C<len - 1> of one Bessel family at one C<x>. Call: C<my @values = bessel_y_fill($x, $len);> Inputs: C<x>: a finite number. C<len>: a whole number of 0 or more. Result: A list of C<len> numbers with no unit. Element C<n> is the function of order C<n>. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", bessel_y_fill(0.5, 3);>
+
+=head2 bessel_y_fill_f32
+
+Single precision form of L</bessel_y_fill>. C<my @values = bessel_y_fill_f32($x, $len);> Same domains and errors. C<printf "%.10g\n", bessel_y_fill_f32(0.5, 3);>
+
+=head2 bessel_i_fill
+
+Gives the orders 0 to C<len - 1> of one Bessel family at one C<x>. Call: C<my @values = bessel_i_fill($x, $len);> Inputs: C<x>: a finite number. C<len>: a whole number of 0 or more. Result: A list of C<len> numbers with no unit. Element C<n> is the function of order C<n>. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", bessel_i_fill(0.5, 3);>
+
+=head2 bessel_i_fill_f32
+
+Single precision form of L</bessel_i_fill>. C<my @values = bessel_i_fill_f32($x, $len);> Same domains and errors. C<printf "%.10g\n", bessel_i_fill_f32(0.5, 3);>
+
+=head2 bessel_ie_fill
+
+Gives the orders 0 to C<len - 1> of one Bessel family at one C<x>. Call: C<my @values = bessel_ie_fill($x, $len);> Inputs: C<x>: a finite number. C<len>: a whole number of 0 or more. Result: A list of C<len> numbers with no unit. Element C<n> is the function of order C<n>. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", bessel_ie_fill(0.5, 3);>
+
+=head2 bessel_ie_fill_f32
+
+Single precision form of L</bessel_ie_fill>. C<my @values = bessel_ie_fill_f32($x, $len);> Same domains and errors. C<printf "%.10g\n", bessel_ie_fill_f32(0.5, 3);>
+
+=head2 bessel_k_fill
+
+Gives the orders 0 to C<len - 1> of one Bessel family at one C<x>. Call: C<my @values = bessel_k_fill($x, $len);> Inputs: C<x>: a finite number. C<len>: a whole number of 0 or more. Result: A list of C<len> numbers with no unit. Element C<n> is the function of order C<n>. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", bessel_k_fill(0.5, 3);>
+
+=head2 bessel_k_fill_f32
+
+Single precision form of L</bessel_k_fill>. C<my @values = bessel_k_fill_f32($x, $len);> Same domains and errors. C<printf "%.10g\n", bessel_k_fill_f32(0.5, 3);>
+
+=head2 bessel_ke_fill
+
+Gives the orders 0 to C<len - 1> of one Bessel family at one C<x>. Call: C<my @values = bessel_ke_fill($x, $len);> Inputs: C<x>: a finite number. C<len>: a whole number of 0 or more. Result: A list of C<len> numbers with no unit. Element C<n> is the function of order C<n>. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", bessel_ke_fill(0.5, 3);>
+
+=head2 bessel_ke_fill_f32
+
+Single precision form of L</bessel_ke_fill>. C<my @values = bessel_ke_fill_f32($x, $len);> Same domains and errors. C<printf "%.10g\n", bessel_ke_fill_f32(0.5, 3);>
+
+=head2 bessel_j0
+
+Gives the function C<bessel_j0> of the Airy or Bessel family at C<x>. Call: C<my $result = bessel_j0($x);> Inputs: C<x>: a finite number. Result: One number with no unit. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", bessel_j0(1);>
+
+=head2 bessel_j0_f32
+
+Single precision form of L</bessel_j0>. C<my $result = bessel_j0_f32($x);> Same domains and errors. C<printf "%.10g\n", bessel_j0_f32(1);>
+
+=head2 bessel_j1
+
+Gives the function C<bessel_j1> of the Airy or Bessel family at C<x>. Call: C<my $result = bessel_j1($x);> Inputs: C<x>: a finite number. Result: One number with no unit. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", bessel_j1(1);>
+
+=head2 bessel_j1_f32
+
+Single precision form of L</bessel_j1>. C<my $result = bessel_j1_f32($x);> Same domains and errors. C<printf "%.10g\n", bessel_j1_f32(1);>
+
+=head2 bessel_y0
+
+Gives the function C<bessel_y0> of the Airy or Bessel family at C<x>. Call: C<my $result = bessel_y0($x);> Inputs: C<x>: a finite number. Result: One number with no unit. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", bessel_y0(1);>
+
+=head2 bessel_y0_f32
+
+Single precision form of L</bessel_y0>. C<my $result = bessel_y0_f32($x);> Same domains and errors. C<printf "%.10g\n", bessel_y0_f32(1);>
+
+=head2 bessel_y1
+
+Gives the function C<bessel_y1> of the Airy or Bessel family at C<x>. Call: C<my $result = bessel_y1($x);> Inputs: C<x>: a finite number. Result: One number with no unit. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", bessel_y1(1);>
+
+=head2 bessel_y1_f32
+
+Single precision form of L</bessel_y1>. C<my $result = bessel_y1_f32($x);> Same domains and errors. C<printf "%.10g\n", bessel_y1_f32(1);>
+
+=head2 bessel_i0
+
+Gives the function C<bessel_i0> of the Airy or Bessel family at C<x>. Call: C<my $result = bessel_i0($x);> Inputs: C<x>: a finite number. Result: One number with no unit. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", bessel_i0(1);>
+
+=head2 bessel_i0_f32
+
+Single precision form of L</bessel_i0>. C<my $result = bessel_i0_f32($x);> Same domains and errors. C<printf "%.10g\n", bessel_i0_f32(1);>
+
+=head2 bessel_i1
+
+Gives the function C<bessel_i1> of the Airy or Bessel family at C<x>. Call: C<my $result = bessel_i1($x);> Inputs: C<x>: a finite number. Result: One number with no unit. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", bessel_i1(1);>
+
+=head2 bessel_i1_f32
+
+Single precision form of L</bessel_i1>. C<my $result = bessel_i1_f32($x);> Same domains and errors. C<printf "%.10g\n", bessel_i1_f32(1);>
+
+=head2 bessel_i0e
+
+Gives the function C<bessel_i0e> of the Airy or Bessel family at C<x>. Call: C<my $result = bessel_i0e($x);> Inputs: C<x>: a finite number. Result: One number with no unit. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", bessel_i0e(1);>
+
+=head2 bessel_i0e_f32
+
+Single precision form of L</bessel_i0e>. C<my $result = bessel_i0e_f32($x);> Same domains and errors. C<printf "%.10g\n", bessel_i0e_f32(1);>
+
+=head2 bessel_i1e
+
+Gives the function C<bessel_i1e> of the Airy or Bessel family at C<x>. Call: C<my $result = bessel_i1e($x);> Inputs: C<x>: a finite number. Result: One number with no unit. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", bessel_i1e(1);>
+
+=head2 bessel_i1e_f32
+
+Single precision form of L</bessel_i1e>. C<my $result = bessel_i1e_f32($x);> Same domains and errors. C<printf "%.10g\n", bessel_i1e_f32(1);>
+
+=head2 bessel_k0
+
+Gives the function C<bessel_k0> of the Airy or Bessel family at C<x>. Call: C<my $result = bessel_k0($x);> Inputs: C<x>: a finite number. Result: One number with no unit. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", bessel_k0(1);>
+
+=head2 bessel_k0_f32
+
+Single precision form of L</bessel_k0>. C<my $result = bessel_k0_f32($x);> Same domains and errors. C<printf "%.10g\n", bessel_k0_f32(1);>
+
+=head2 bessel_k1
+
+Gives the function C<bessel_k1> of the Airy or Bessel family at C<x>. Call: C<my $result = bessel_k1($x);> Inputs: C<x>: a finite number. Result: One number with no unit. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", bessel_k1(1);>
+
+=head2 bessel_k1_f32
+
+Single precision form of L</bessel_k1>. C<my $result = bessel_k1_f32($x);> Same domains and errors. C<printf "%.10g\n", bessel_k1_f32(1);>
+
+=head2 bessel_k0e
+
+Gives the function C<bessel_k0e> of the Airy or Bessel family at C<x>. Call: C<my $result = bessel_k0e($x);> Inputs: C<x>: a finite number. Result: One number with no unit. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", bessel_k0e(1);>
+
+=head2 bessel_k0e_f32
+
+Single precision form of L</bessel_k0e>. C<my $result = bessel_k0e_f32($x);> Same domains and errors. C<printf "%.10g\n", bessel_k0e_f32(1);>
+
+=head2 bessel_k1e
+
+Gives the function C<bessel_k1e> of the Airy or Bessel family at C<x>. Call: C<my $result = bessel_k1e($x);> Inputs: C<x>: a finite number. Result: One number with no unit. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", bessel_k1e(1);>
+
+=head2 bessel_k1e_f32
+
+Single precision form of L</bessel_k1e>. C<my $result = bessel_k1e_f32($x);> Same domains and errors. C<printf "%.10g\n", bessel_k1e_f32(1);>
+
 =head1 ERRORS
 
 Failures throw L<Math::RiceMath::Special::Error> objects. Catch them with C<eval>; test the class with C<< $@->isa('Math::RiceMath::Special::Error::InvalidInput') >>. Subclasses are C<Math::RiceMath::Special::Error::InvalidInput> (invalid inputs or argument count), C<Math::RiceMath::Special::Error::NoValue> (poles, infinite endpoints, overflow), C<Math::RiceMath::Special::Error::NoConvergence> (iteration limits), C<Math::RiceMath::Special::Error::NullPointer> (null C output), C<Math::RiceMath::Special::Error::Panic> (Rust panic), C<Math::RiceMath::Special::Error::UnknownError> (unknown C failure), and C<Math::RiceMath::Special::Error::LibraryNotFound> (library discovery failure). Stringification gives the message. Methods C<status>, C<kind>, C<kind_name>, C<field>, C<reason>, and C<position> expose C details. Position is zero based or C<undef>. Numeric accessors C<expected>, C<found>, C<index>, C<expected_value>, and C<found_value> return C<undef> when unset; this library leaves them unset. Perl errors contain only a message. C<throw(%fields)> throws an object; C<from_detail($detail)> builds one.
