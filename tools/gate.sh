@@ -563,6 +563,9 @@ step "Ada: AUnit tests for Float and Long_Float"
 gprbuild -j2 -P ada/tests/ricemath_special_tests.gpr -q
 "$RICEMATH_ADA_OBJ/bin/test_runner"
 
+step "Ada: every uncertainty function of the C header has an Ada form"
+cargo test --offline --locked $J --test ada_uncertain_coverage
+
 step "Perl: perl -c and podchecker (perl/)"
 while IFS= read -r -d '' f; do
   perl -Iperl/lib -c "$f"
