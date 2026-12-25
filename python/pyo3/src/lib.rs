@@ -11,6 +11,7 @@ use pyo3::prelude::*;
 use pyo3::sync::PyOnceLock;
 use pyo3::types::{PyDict, PyTuple, PyType};
 
+mod bulk;
 mod keep;
 use ricemath_special::Error;
 
@@ -775,6 +776,7 @@ fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(py_raise_status, module)?)?;
     module.add_function(wrap_pyfunction!(py_raise_error, module)?)?;
     module.add_function(wrap_pyfunction!(py_gamma, module)?)?;
+    module.add_function(wrap_pyfunction!(bulk::bulk_call_batch, module)?)?;
     functions::add(module)?;
     Ok(())
 }
