@@ -706,3 +706,8 @@ that all branch mismatches fit every possible caller uncertainty.
 | `hyp1f1::hyp1f1_regularized_f32` | In scope | as the f64 function; result rounded once to f32 | as the f64 function |
 | `hyp1f1::ln_hyp1f1_f32` | In scope | as the f64 function; result rounded once to f32 | as the f64 function |
 | `hyp1f1::hyperu_f32` | In scope | as the f64 function; result rounded once to f32 | as the f64 function |
+| `bulk::status_code` | Out of scope: bulk dispatch; each row uses the plain function and keeps its bits | as the plain function | as the plain function; bad rows give NaN and a status code |
+| `bulk::function_info` | Out of scope: bulk dispatch; each row uses the plain function and keeps its bits | as the plain function | as the plain function; bad rows give NaN and a status code |
+| `bulk::function_id` | Out of scope: bulk dispatch; each row uses the plain function and keeps its bits | as the plain function | as the plain function; bad rows give NaN and a status code |
+| `bulk::call_batch` | Out of scope: bulk dispatch; each row uses the plain function and keeps its bits | as the plain function | as the plain function; bad rows give NaN and a status code |
+| `bulk::call_batch_f32` | Out of scope: bulk dispatch; each row uses the plain function and keeps its bits | as the plain function | as the plain function; bad rows give NaN and a status code |
