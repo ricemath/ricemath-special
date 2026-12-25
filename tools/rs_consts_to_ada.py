@@ -18,8 +18,8 @@ WIDTH = 78
 def numbers(text: str) -> list[str]:
     """Return the numbers of a text without digit separators, as Ada real literals."""
     out = []
-    for v in re.findall(NUM, text):
-        v = v.replace("_", "")
+    for raw in re.findall(NUM, text):
+        v = raw.replace("_", "")
         if "." not in v:
             v = v.split("e")[0] + ".0" + (("e" + v.split("e")[1]) if "e" in v else "")
         out.append(v)
