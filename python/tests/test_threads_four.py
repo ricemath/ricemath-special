@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Prove four threads give the serial bits, and that the import keeps the GIL off."""
 
@@ -30,16 +29,18 @@ def test_four_threads_match_one_thread() -> None:
     with ThreadPoolExecutor(max_workers=_THREADS) as pool:
         parts = list(pool.map(replay, range(_THREADS)))
     for worker, part in enumerate(parts):
-        assert part == serial[worker::_THREADS]
+        if part != serial[worker::_THREADS]:
+            pytest.fail(f"thread {worker} differs from the serial run")
 
 
 @pytest.mark.skipif(not hasattr(sys, "_is_gil_enabled"), reason="no sys._is_gil_enabled")
 def test_import_keeps_the_gil_off() -> None:
     """Given the GIL is off before the import, it is still off after it."""
     result = subprocess.run(  # noqa: S603
-        [sys.executable, "-c", _CHILD], capture_output=True, text=True, check=True
+        [sys.executable, "-c", _CHILD], capture_output=True, text=True, check=True,
     )
     before, after = result.stdout.split()
     if before == "True":
         pytest.skip("this Python runs with the GIL")
-    assert after == "False"
+    if after != "False":
+        pytest.fail("the import turned the GIL on")
