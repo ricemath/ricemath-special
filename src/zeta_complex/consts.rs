@@ -43,6 +43,18 @@ pub(crate) const STIELTJES: [f64; 21] = [
     0.00046634356151155945,
 ];
 
+
+/// `B_2k / (2k (2k - 1))` for `k = 1..=7` (Stirling series of ln Gamma).
+pub(crate) const STIRLING: [f64; 7] = [
+    0.08333333333333333,
+    -0.002777777777777778,
+    0.0007936507936507937,
+    -0.0005952380952380953,
+    0.0008417508417508417,
+    -0.0019175269175269176,
+    0.00641025641025641,
+];
+
 /// Taylor coefficients of `Psi(p)` in `u = p - 1/2`, from `u^0` up (odd ones are 0).
 pub(crate) const PSI: [f64; 45] = [
     0.3826834323650898,

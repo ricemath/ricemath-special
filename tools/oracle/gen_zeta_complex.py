@@ -75,6 +75,11 @@ def write_consts() -> None:
     out.append("pub(crate) const STIELTJES: [f64; 21] = [")
     out += [f"    {rs(v)}," for v in st]
     out += ["];", ""]
+    with mp.workdps(60):
+        stir = [mp.bernoulli(2 * k) / (2 * k * (2 * k - 1)) for k in range(1, 8)]
+    out += ["", "/// `B_2k / (2k (2k - 1))` for `k = 1..=7` (Stirling series of ln Gamma).", "pub(crate) const STIRLING: [f64; 7] = ["]
+    out += [f"    {rs(v)}," for v in stir]
+    out += ["];", ""]
     psi = psi_coefficients()
     out.append("/// Taylor coefficients of `Psi(p)` in `u = p - 1/2`, from `u^0` up (odd ones are 0).")
     out.append(f"pub(crate) const PSI: [f64; {len(psi)}] = [")
