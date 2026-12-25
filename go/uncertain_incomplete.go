@@ -89,8 +89,15 @@ func gammaPDa(a, x float64) float64 {
 	if x == 0 {
 		return 0
 	}
-	lx := math.Log(x)
 	if x >= a+1 {
+		return gammaPDaFraction(a, x)
+	}
+	return gammaPDaSeries(a, x)
+}
+
+func gammaPDaFraction(a, x float64) float64 {
+	lx := math.Log(x)
+	{
 		pre := math.Exp(a*lx - x - lnGammaCore(a))
 		dpre := pre * (lx - psiOrNaN(a))
 		b0 := dual1{x + 1 - a, -1}
@@ -124,6 +131,10 @@ func gammaPDa(a, x float64) float64 {
 		dq := dpre/f - pre*df/(f*f)
 		return -dq
 	}
+}
+
+func gammaPDaSeries(a, x float64) float64 {
+	lx := math.Log(x)
 	pre := math.Exp(a*lx - x - lnGammaCore(a+1))
 	dpre := pre * (lx - psiOrNaN(a+1))
 	t := dual1{1, 0}

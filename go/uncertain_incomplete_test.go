@@ -32,8 +32,9 @@ func nTable() []nCase {
 
 func parseVec(t *testing.T, s string) []float64 {
 	t.Helper()
-	var out []float64
-	for _, p := range strings.Split(s, "|") {
+	parts := strings.Split(s, "|")
+	out := make([]float64, 0, len(parts))
+	for _, p := range parts {
 		x, err := strconv.ParseFloat(p, 64)
 		if err != nil {
 			t.Fatalf("bad number %q", p)
@@ -114,6 +115,9 @@ func TestIncompleteCorrelatedSeamAndLimit(t *testing.T) {
 	if rho.Err != nil || !relOK(rho.StdDev, math.Sqrt(want), 1e-12) {
 		t.Errorf("correlated std_dev %v want %v", rho.StdDev, math.Sqrt(want))
 	}
+}
+
+func TestIncompleteSeam(t *testing.T) {
 	// Seam: x on both sides of (a+1)/(a+b+2) gives matching gradients.
 	a, b := 2.5, 3.5
 	seam := (a + 1) / (a + b + 2)
@@ -127,7 +131,11 @@ func TestIncompleteCorrelatedSeamAndLimit(t *testing.T) {
 	if r := BetaIncU(Measured{a, 0}, Measured{b, 0}, Measured{seam, 0.01}); r.Err != nil || !sameBits(r.Value, mustF(BetaInc(a, b, seam))) {
 		t.Errorf("seam value: %v", r)
 	}
-	// Near limit.
+}
+
+func TestIncompleteLimitAndErrors(t *testing.T) {
+	a, b := 2.5, 3.5
+	_, _ = a, b
 	r := GammaPU(Measured{2, 0.01}, Measured{0.01, 0.01})
 	if r.Err != nil || r.Warning == nil || r.Warning.String() != "near_limit: x" {
 		t.Errorf("near limit: %v", r)
