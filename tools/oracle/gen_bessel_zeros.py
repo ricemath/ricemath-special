@@ -25,7 +25,8 @@ def zero(func: str, n: int, k: int) -> float:
     elif func == "y":
         v = mp.besselyzero(n, k)
     else:
-        v = mp.besseljzero(n, k, 1)
+        # mpmath counts the zero x = 0 of J_0' as the first one; the crate does not.
+        v = mp.besseljzero(n, k + 1 if n == 0 else k, 1)
     return float(v)
 
 
