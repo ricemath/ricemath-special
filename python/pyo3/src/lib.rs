@@ -258,10 +258,60 @@ macro_rules! function_int {
     };
 }
 
+/// Like `function!`, for a core crate that has one function for f64 and one for f32.
+macro_rules! function_split {
+    ($name:ident, $name_f32:ident, $core:path, $core32:path, $($arg:ident),+) => {
+        #[doc = concat!("Call the Rust function `", stringify!($name), "` in f64.")]
+        #[pyfunction]
+        #[pyo3(signature = ($($arg),+))]
+        fn $name(py: Python<'_>, $($arg: f64),+) -> PyResult<f64> {
+            run(py, &[$(stringify!($arg)),+], move || $core($($arg),+))
+        }
+
+        #[doc = concat!("Call the Rust function `", stringify!($name), "` in f32.")]
+        #[pyfunction]
+        #[pyo3(signature = ($($arg),+))]
+        fn $name_f32(py: Python<'_>, $($arg: f32),+) -> PyResult<f32> {
+            run(py, &[$(stringify!($arg)),+], move || $core32($($arg),+))
+        }
+    };
+}
+
+/// Like `function_split!`, for a core function that gives a pair (value, sign).
+macro_rules! function_pair {
+    ($name:ident, $name_f32:ident, $core:path, $core32:path) => {
+        #[doc = concat!("Call the Rust function `", stringify!($name), "` in f64: (ln|M|, sign).")]
+        #[pyfunction]
+        #[pyo3(signature = (a, b, x))]
+        fn $name(py: Python<'_>, a: f64, b: f64, x: f64) -> PyResult<(f64, f64)> {
+            run(py, &["a", "b", "x"], move || $core(a, b, x))
+        }
+
+        #[doc = concat!("Call the Rust function `", stringify!($name), "` in f32: (ln|M|, sign).")]
+        #[pyfunction]
+        #[pyo3(signature = (a, b, x))]
+        fn $name_f32(py: Python<'_>, a: f32, b: f32, x: f32) -> PyResult<(f32, f32)> {
+            run(py, &["a", "b", "x"], move || $core32(a, b, x))
+        }
+    };
+}
+
 /// The public functions, grouped by the source module of the core crate.
 mod functions {
     use super::{PyResult, Python, pyfunction, run};
 
+    function_split!(hyp1f1, hyp1f1_f32, ricemath_special::hyp1f1::hyp1f1, ricemath_special::hyp1f1::hyp1f1_f32, a, b, x);
+    function_split!(hyp1f1_regularized, hyp1f1_regularized_f32, ricemath_special::hyp1f1::hyp1f1_regularized, ricemath_special::hyp1f1::hyp1f1_regularized_f32, a, b, x);
+    function_split!(hyperu, hyperu_f32, ricemath_special::hyp1f1::hyperu, ricemath_special::hyp1f1::hyperu_f32, a, b, x);
+    function_pair!(ln_hyp1f1, ln_hyp1f1_f32, ricemath_special::hyp1f1::ln_hyp1f1, ricemath_special::hyp1f1::ln_hyp1f1_f32);
+    function!(hyp2f1, hyp2f1_f32, ricemath_special::hyp2f1::hyp2f1, a, b, c, x);
+    function!(hyp2f1_regularized, hyp2f1_regularized_f32, ricemath_special::hyp2f1::hyp2f1_regularized, a, b, c, x);
+    function!(polylog, polylog_f32, ricemath_special::polylog::polylog, s, x);
+    function!(fermi_dirac, fermi_dirac_f32, ricemath_special::polylog::fermi_dirac, s, x);
+    function!(fermi_dirac_minus_half, fermi_dirac_minus_half_f32, ricemath_special::polylog::fermi_dirac_minus_half, x);
+    function!(fermi_dirac_half, fermi_dirac_half_f32, ricemath_special::polylog::fermi_dirac_half, x);
+    function!(fermi_dirac_three_halves, fermi_dirac_three_halves_f32, ricemath_special::polylog::fermi_dirac_three_halves, x);
+    function!(bose_einstein, bose_einstein_f32, ricemath_special::polylog::bose_einstein, s, x);
     // gamma, ln_gamma, digamma
     function!(gamma, gamma_f32, ricemath_special::gamma, x);
     function!(ln_gamma, ln_gamma_f32, ricemath_special::ln_gamma, x);
@@ -594,7 +644,31 @@ mod functions {
             zeta,
             zeta_f32,
             zetac,
-            zetac_f32
+            zetac_f32,
+            hyp1f1,
+            hyp1f1_f32,
+            hyp1f1_regularized,
+            hyp1f1_regularized_f32,
+            hyperu,
+            hyperu_f32,
+            ln_hyp1f1,
+            ln_hyp1f1_f32,
+            hyp2f1,
+            hyp2f1_f32,
+            hyp2f1_regularized,
+            hyp2f1_regularized_f32,
+            polylog,
+            polylog_f32,
+            fermi_dirac,
+            fermi_dirac_f32,
+            fermi_dirac_minus_half,
+            fermi_dirac_minus_half_f32,
+            fermi_dirac_half,
+            fermi_dirac_half_f32,
+            fermi_dirac_three_halves,
+            fermi_dirac_three_halves_f32,
+            bose_einstein,
+            bose_einstein_f32
         );
         Ok(())
     }
