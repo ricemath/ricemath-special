@@ -3241,3 +3241,20 @@ These functions are in the modules `ricemath_special::fresnel` and `ricemath_spe
 **Example:** In Python `pyrmathspecial.expint_ei(1.0)` gives `1.895117816355937`.
 
 **How it fits:** The values are the same as in Rust; the reference files in `tests/data` are replayed by the tests of the C library, Python, R and Octave.
+
+## Bessel functions of real order and Bessel zeros in other languages
+
+**What it is:** The Rust functions of the modules `bessel_real` and `bessel_zeros` are now in the C library and in some languages over it. `bessel_j_nu`, `bessel_y_nu`, `bessel_i_nu`, `bessel_k_nu`, `bessel_i_nu_scaled` and `bessel_k_nu_scaled` take the order `nu` and `x`, both real numbers with no unit (`|nu| <= 200`, `0 <= x <= 100000`). The result has no unit. `bessel_jy_nu` and `bessel_ik_nu` give a pair. `bessel_j_zero`, `bessel_y_zero` and `bessel_j_prime_zero` take the order `n` and the index `k` (both whole numbers, `n <= 100`, `1 <= k <= 1000`) and give the k-th positive zero. `bessel_j_zeros` fills a buffer with the first zeros of `J_n`.
+
+**Which languages have them:**
+- C: all 8 real-order functions and the 4 zero functions, each with an `_f32` form. Call `rm_special_bessel_j_zero(0, 1, &y, NULL)` first; it gives `2.404825557695773`. A pair has two out-pointers `out_a` and `out_b`: `(J, Y)` for `bessel_jy_nu` and `(I, K)` for `bessel_ik_nu`. `bessel_j_zeros` takes `n`, a buffer `out` and its length `len`.
+- C#: the same functions, through the generated bindings.
+- R and MATLAB and Octave: the 6 single-result real-order functions and `bessel_j_zero`, `bessel_y_zero` and `bessel_j_prime_zero`. They are not offered for the two pairs and for `bessel_j_zeros`: the generators of these languages read only functions with one result pointer.
+- Not yet added: Java, Python, Perl, Fortran, COBOL and the Excel XLL. Their wrappers are written by hand and were not changed in this step. These languages have no function of this section.
+- The `_u` forms of the six real-order functions are not in the C library. The generators of C#, R and MATLAB require a `_propagate` function for each measured form, and the Rust module has none.
+
+**Errors:** An input outside the limits gives the status `invalid_input`. A region that the Rust code does not answer ("not supported", for example `J` at `x = 0` with a negative order that is not whole) gives the status `no_value` and the text "not supported" in the detail; in R it is the condition `ricemath_no_value`. An order `n` above 100 or an index outside 1 to 1000 gives `invalid_input` with the text "not supported". A null out-pointer gives `null_pointer` and writes nothing. A panic never crosses the C call.
+
+**Example:** In C, `rm_special_bessel_j_zero(0, 1, &y, NULL)` gives `y = 2.404825557695773`.
+
+**How it fits:** The values are the same as in Rust; the reference files `tests/data/bessel_real/ik.tsv`, `jy.tsv` and `tests/data/bessel_zeros/zeros.tsv` are replayed in place by `capi/tests/bessel_real_zeros.rs` and `r/tests/testthat/test-bessel-real.R`.

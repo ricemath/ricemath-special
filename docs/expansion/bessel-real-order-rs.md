@@ -157,3 +157,13 @@ test compares 1349 values of the I and K table with `f32` result at most 5.7e-8 
 
 `bessel_j_nu`, `bessel_y_nu`, `bessel_i_nu`, `bessel_k_nu`, `bessel_i_nu_scaled`, `bessel_k_nu_scaled`, `bessel_jy_nu` and
 `bessel_ik_nu` all exist in `src/bessel_real.rs` with the signatures and the measured accuracy above.
+
+## Languages (SPECIAL-BESSEL-REAL-ORDER-AND-ZEROS-C-BINDINGS)
+
+The eight functions above and the four of `docs/expansion/bessel-zeros-rs.md` are now in the C library
+(`rm_special_<name>` and `_f32`; header made by `tools/gen_capi.py`), in C# (`csharp/`, generated), in R (`r/`, generated)
+and in MATLAB and Octave (`matlab/generated/`). R and MATLAB do not offer the pair calls and `bessel_j_zeros` (their
+generators read one result pointer). Java, Python (ctypes and pyo3), Perl, Fortran, COBOL and the Excel XLL do not have
+them yet: their wrappers are written by hand and are not part of this step. The six `_u` forms are not exported to C:
+the generators of C#, R and MATLAB pair every `_u` function with a `_propagate` function, and this module has none.
+The reference tables are replayed in place by `capi/tests/bessel_real_zeros.rs` and `r/tests/testthat/test-bessel-real.R`.
