@@ -204,6 +204,19 @@ def generate(source: str) -> str:
     output = [PREAMBLE.rstrip()]
     in_struct = False
     pending_export = False
+    # rustfmt may split a macro call over lines (arguments end with a comma, `);` closes).
+    source = re.sub(
+        r"^(f\w*!\()\n((?:[ \t]+.*\n)+?)\);",
+        lambda m: m[1] + " ".join(p.strip() for p in m[2].splitlines()).rstrip(",") + ");",
+        source,
+        flags=re.M,
+    )
+    source = re.sub(
+        r"^([ \t]*pub (?:unsafe )?extern \"C\" fn [^\n]*\()\n((?:[ \t]+[^\n]*\n)+?)([ \t]*\) -> i32 \{)",
+        lambda m: m[1] + " ".join(p.strip() for p in m[2].splitlines()).rstrip(",") + m[3].strip(),
+        source,
+        flags=re.M,
+    )
     for number, raw in enumerate(source.splitlines(), 1):
         line = raw.strip()
         if in_struct:
