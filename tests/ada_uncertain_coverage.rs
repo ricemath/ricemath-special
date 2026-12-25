@@ -92,7 +92,11 @@ fn load() -> (BTreeSet<String>, BTreeSet<String>) {
 #[test]
 fn every_uncertainty_function_has_an_ada_form() {
     let (header, ada) = load();
-    assert!(header.len() >= 40, "header read: {} functions", header.len());
+    assert!(
+        header.len() >= 40,
+        "header read: {} functions",
+        header.len()
+    );
     let found = problems(&header, &ada, NOT_POSSIBLE);
     assert!(found.is_empty(), "Ada coverage gaps: {found:?}");
 }
