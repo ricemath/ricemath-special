@@ -244,6 +244,24 @@
 \alias{rm_erfc_complex_f32}
 \alias{rm_erfi_complex}
 \alias{rm_erfi_complex_f32}
+\alias{rm_zeta_complex}
+\alias{rm_zeta_complex_f32}
+\alias{rm_hurwitz_zeta_complex}
+\alias{rm_hurwitz_zeta_complex_f32}
+\alias{rm_riemann_siegel_theta}
+\alias{rm_riemann_siegel_theta_f32}
+\alias{rm_hardy_z}
+\alias{rm_hardy_z_f32}
+\alias{rm_gram_point}
+\alias{rm_gram_point_f32}
+\alias{rm_zeta_zero}
+\alias{rm_zeta_zero_f32}
+\alias{rm_stieltjes_gamma}
+\alias{rm_stieltjes_gamma_f32}
+\alias{rm_dirichlet_l}
+\alias{rm_dirichlet_l_f32}
+\alias{rm_dirichlet_character_value}
+\alias{rm_dirichlet_character_value_f32}
 \alias{rm_voigt_profile}
 \alias{rm_voigt_profile_f32}
 \alias{rm_voigt_profile_dx}
@@ -537,6 +555,24 @@ rm_erfc_complex(re, im)
 rm_erfc_complex_f32(re, im)
 rm_erfi_complex(re, im)
 rm_erfi_complex_f32(re, im)
+rm_zeta_complex(re, im)
+rm_zeta_complex_f32(re, im)
+rm_hurwitz_zeta_complex(re, im, a)
+rm_hurwitz_zeta_complex_f32(re, im, a)
+rm_riemann_siegel_theta(t)
+rm_riemann_siegel_theta_f32(t)
+rm_hardy_z(t)
+rm_hardy_z_f32(t)
+rm_gram_point(n)
+rm_gram_point_f32(n)
+rm_zeta_zero(n)
+rm_zeta_zero_f32(n)
+rm_stieltjes_gamma(k)
+rm_stieltjes_gamma_f32(k)
+rm_dirichlet_l(re, im, q, n)
+rm_dirichlet_l_f32(re, im, q, n)
+rm_dirichlet_character_value(q, n, m)
+rm_dirichlet_character_value_f32(q, n, m)
 rm_voigt_profile(x, sigma, gamma)
 rm_voigt_profile_f32(x, sigma, gamma)
 rm_voigt_profile_dx(x, sigma, gamma)
