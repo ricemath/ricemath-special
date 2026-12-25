@@ -1,3 +1,7 @@
+#![expect(
+    clippy::cast_possible_truncation,
+    reason = "the data rows hold f32-exact inputs"
+)]
 //! Tests of the `_u` and `_f32` forms of `hyp1f1`, `hyp1f1_regularized`, `ln_hyp1f1` and `hyperu`
 //! against `tests/data/hyp1f1/forms.tsv` (made by `tools/oracle/gen_kummer_forms.py`, mpmath, 50 digits).
 
@@ -30,7 +34,10 @@ fn rel(got: f64, want: f64) -> f64 {
 #[test]
 fn forms_derivative_check_in_data() {
     // The generator wrote one row per formula; both agree, so both forms exist.
-    let n = DATA.lines().filter(|l| l.starts_with("# deriv_check ")).count();
+    let n = DATA
+        .lines()
+        .filter(|l| l.starts_with("# deriv_check "))
+        .count();
     assert_eq!(n, 2);
     for l in DATA.lines().filter(|l| l.starts_with("# deriv_check ")) {
         assert!(l.ends_with(",1"), "{l}");
@@ -70,7 +77,7 @@ fn forms_uncertainty() {
             }
             Err(UncertainError::Unavailable(u)) => assert!(u.reason.starts_with("not supported")),
             Err(UncertainError::Plain(Error::NoValue { reason })) => {
-                assert!(reason.starts_with("not supported"))
+                assert!(reason.starts_with("not supported"));
             }
             Err(e) => panic!("{e}"),
         }

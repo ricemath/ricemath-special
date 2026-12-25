@@ -700,7 +700,10 @@ pub fn hyperu_u(a: f64, b: f64, x: Measured<f64>) -> Result<Uncertain<f64>, Unce
 }
 
 fn to32(v: f64) -> Result<f32, Error> {
-    #[expect(clippy::cast_possible_truncation, reason = "rounding to f32 is the documented result")]
+    #[expect(
+        clippy::cast_possible_truncation,
+        reason = "rounding to f32 is the documented result"
+    )]
     let r = v as f32;
     if r.is_finite() {
         Ok(r)
@@ -787,7 +790,10 @@ pub fn hyp1f1_regularized_f32(a: f32, b: f32, x: f32) -> Result<f32, Error> {
 /// # Errors
 ///
 /// The errors of [`ln_hyp1f1`].
-#[expect(clippy::cast_possible_truncation, reason = "rounding to f32 is the documented result")]
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "rounding to f32 is the documented result"
+)]
 pub fn ln_hyp1f1_f32(a: f32, b: f32, x: f32) -> Result<(f32, f32), Error> {
     let (l, s) = ln_hyp1f1(f64::from(a), f64::from(b), f64::from(x))?;
     Ok((l as f32, s as f32))
