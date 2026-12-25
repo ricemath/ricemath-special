@@ -4,6 +4,8 @@ Release notes for users of ricemath-special.
 
 ## Unreleased
 
+- Go: native port of `Hyp1F1`, `Hyp1F1Regularized`, `LnHyp1F1`, `HyperU`, `Hyp2F1`, `Hyp2F1Regularized`, `Polylog`, `FermiDirac` (and the three named orders) and `BoseEinstein` (plain forms). Ada, JavaScript and Excel follow in a later row.
+
 - C library, C#, Java, Python and MATLAB/Octave: `hyp1f1`, `hyp1f1_regularized`, `hyperu`, `ln_hyp1f1`, `hyp2f1`, `hyp2f1_regularized`, `polylog`, `fermi_dirac` (and the three named orders) and `bose_einstein`, each with an `_f32` form; "not supported" arrives as the usual error of each language. Perl, R, Fortran, COBOL and Excel follow.
 - Excel and R: the Excel add-in has the 40 Airy and Bessel functions of the C library (`excel/src/airy_bessel.ts`; lists spill as one row), and R has `rm_logsumexp_weighted`. `excel/tests/airy-bessel.test.ts` replays the reference data and fails when a C header name of these families is not in the add-in. See docs/excel.md.
 - Rust: the module `zeta_complex` with `zeta_complex`, `hurwitz_zeta_complex`, `riemann_siegel_theta`, `hardy_z`, `gram_point`, `zeta_zero` (n up to 10000), `stieltjes_gamma`, Dirichlet characters with the label of Conrey (`DirichletCharacter`) and `dirichlet_l`, with `_u` forms for theta and Hardy Z. No other language has them yet. See docs/expansion/complex-zeta-and-l-functions.md.
