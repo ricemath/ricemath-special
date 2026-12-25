@@ -11,6 +11,7 @@ with Ricemath_Special.Erf;
 with Erfcx_Tests;
 with Stable_Tests;
 with Struve_Tests;
+with Fresnel_Trig_Tests;
 with Airy_Tests;
 with Bessel_Tests;
 with Gamma_Tests;
@@ -356,6 +357,12 @@ is
       Struve_Tests;
    end Check_Struve;
 
+   procedure Check_Fresnel_Trig (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+   begin
+      Fresnel_Trig_Tests;
+   end Check_Fresnel_Trig;
    procedure Check_Bessel (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
@@ -438,6 +445,10 @@ is
         (T, Check_Erfcx'Unrestricted_Access, "scaled error functions");
       Register_Routine
         (T, Check_Struve'Unrestricted_Access, "Struve functions");
+      Register_Routine
+        (T,
+         Check_Fresnel_Trig'Unrestricted_Access,
+         "Fresnel, trig and Ei integrals");
       Register_Routine
         (T, Check_Bessel'Unrestricted_Access, "Bessel functions");
       Register_Routine
