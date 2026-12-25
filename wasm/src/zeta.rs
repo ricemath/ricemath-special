@@ -5,7 +5,7 @@ use ricemath_special::zeta_complex as z;
 use ricemath_special::{Error, Float};
 
 /// First number of these functions; number `ZETA_BASE + i` is entry `i` of the list in `special.js`.
-pub(crate) const ZETA_BASE: u32 = 200;
+pub(crate) const ZETA_BASE: u32 = 300;
 
 /// Core argument names of a function of this module, for the error detail.
 #[must_use]

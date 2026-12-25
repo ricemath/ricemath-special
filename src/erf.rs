@@ -116,6 +116,16 @@ fn cfx<T: Float>(x: T) -> Result<T, Error> {
 /// - [`erfc`]: complementary tail without subtraction.
 /// - [`erf_inv`](crate::erf_inv()): recover the argument from the value.
 /// - [`erfcx`](crate::erfcx()): scaled complementary tail.
+///
+/// # References
+///
+/// Sources of the method, from `spec/erf.yaml` (a locator is written only if it was read):
+///
+/// - The definitions, series, continued fractions, recurrences and reflection formulas of the gamma, beta, error and incomplete gamma and beta functions, as the handbooks give them; no source text was read in the seed session (locator: missing; read: none).
+/// - Abramowitz, M. and Stegun, I. A. (1964), Handbook of Mathematical Functions (public domain), and the NIST Digital Library of Mathematical Functions (locator: missing; read: none).
+/// - scipy.special (BSD-3-Clause), scipy 1.16.3; its xsf code was not read or ported (locator: route X values only; source not read; read: none).
+///
+/// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn erf<T: Float>(x: T) -> Result<T, Error> {
     check_finite("x", x)?;
     if x.abs() <= T::ONE {
@@ -163,6 +173,16 @@ pub fn erf<T: Float>(x: T) -> Result<T, Error> {
 /// - [`erf`]: integral from zero.
 /// - [`erfc_inv`](crate::erfc_inv()): recover the argument from the tail.
 /// - [`erfcx`](crate::erfcx()): scaled tail with a wider positive range.
+///
+/// # References
+///
+/// Sources of the method, from `spec/erf.yaml` (a locator is written only if it was read):
+///
+/// - The definitions, series, continued fractions, recurrences and reflection formulas of the gamma, beta, error and incomplete gamma and beta functions, as the handbooks give them; no source text was read in the seed session (locator: missing; read: none).
+/// - Abramowitz, M. and Stegun, I. A. (1964), Handbook of Mathematical Functions (public domain), and the NIST Digital Library of Mathematical Functions (locator: missing; read: none).
+/// - scipy.special (BSD-3-Clause), scipy 1.16.3; its xsf code was not read or ported (locator: route X values only; source not read; read: none).
+///
+/// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn erfc<T: Float>(x: T) -> Result<T, Error> {
     check_finite("x", x)?;
     if x.abs() <= T::ONE {
