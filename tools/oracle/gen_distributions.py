@@ -92,21 +92,28 @@ def f_density(d1, d2):
                       / (u * mp.beta(M(d1) / 2, M(d2) / 2)))
 
 
+def quad0(f, a, x):
+    """Integral of f over [0, x] for a density with a u^(a-1) endpoint: substitute u = v^(1/a)."""
+    a = M(a)
+    x = M(x)
+    return mp.quad(lambda v: f(v ** (1 / a)) * v ** (1 / a - 1) / a, [0, x ** a])
+
+
 def confirm():
     """Identities against the density (quadrature) or a direct sum, 1e-15."""
     m = M
     for k, x in ((3, m("2.5")), (m("0.7"), m("1.3")), (10, 14)):
-        same(mp.quad(chi_density(k), [0, x]), gp(m(k) / 2, m(x) / 2))
+        same(quad0(chi_density(k), M(k) / 2, x), gp(m(k) / 2, m(x) / 2))
     for sh, sc, x in ((2, 3, 4), (m("0.5"), 2, m("1.5"))):
-        same(mp.quad(gamma_density(sh, sc), [0, x]), gp(m(sh), m(x) / sc))
+        same(quad0(gamma_density(sh, sc), M(sh), x), gp(m(sh), m(x) / sc))
     for k, lam in ((3, m("2.5")), (10, 7), (0, m("0.3"))):
         direct = sum(mp.exp(-lam) * lam ** j / mp.factorial(j) for j in range(k + 1))
         same(direct, gq(k + 1, lam))
         same(1 - direct, gp(k + 1, lam))
     for df, t in ((1, m("1.7")), (2, m("0.4")), (5, m("2.2")), (m("3.5"), m("1.1"))):
-        same(mp.quad(t_density(df), [t, mp.inf]), t_sf(m(df), t))
+        same(mp.quad(t_density(df), [t, mp.inf], maxdegree=10), t_sf(m(df), t))
     for d1, d2, x in ((2, 12, m("3.1")), (9, 90, m("1.9")), (m("3.5"), 4, 2)):
-        same(mp.quad(f_density(d1, d2), [0, x]), f_tail(m(d1), m(d2), m(x)))
+        same(mp.quad(f_density(d1, d2), [0, x], maxdegree=10), f_tail(m(d1), m(d2), m(x)))
     for k, n, p in ((7, 10, m("0.5")), (3, 12, m("0.2")), (0, 5, m("0.9"))):
         direct = sum(mp.binomial(n, j) * p ** j * (1 - p) ** (n - j) for j in range(k + 1, n + 1))
         same(direct, ib(m(k + 1), m(n - k), p))
