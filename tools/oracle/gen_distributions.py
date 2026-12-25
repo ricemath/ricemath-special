@@ -141,8 +141,10 @@ def solve(sf_like, target, u0=0.0):
             if step > 1400:
                 return None
         u = mp.findroot(g, (lo, hi), solver="illinois", tol=mp.mpf("1e-27"),
-                        maxsteps=200, verify=False)
+                        maxsteps=1500, verify=False)
     except (ValueError, ZeroDivisionError, mp.libmp.libhyper.NoConvergence):
+        return None
+    if abs(g(u)) > mp.mpf("1e-18") * max(1, abs(mp.log(target))):
         return None
     return mp.exp(u)
 
