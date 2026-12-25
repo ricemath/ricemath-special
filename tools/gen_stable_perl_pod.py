@@ -1,4 +1,4 @@
-"""Insert the POD of the stable helper functions into the Perl module: python3 -I tools/gen_stable_perl_pod.py."""
+"""Insert the POD of the stable helpers into the Perl module (python3 -I this file)."""
 
 import re
 from pathlib import Path
@@ -44,20 +44,31 @@ def main() -> None:
     for name, arguments in ARGS.items():
         call = ", ".join("$" + a for a in arguments.split())
         out.append(
-            f"=head2 {name}\n\n{plain(name)} Call: C<my $result = {name}({call});> Inputs: plain numbers, no unit. "
-            f"Result: One number. Errors: C<InvalidInput> when an input is outside the domain; see the user page. "
-            f'Example: C<printf "%.10g\\n", {name}({", ".join(["0.5"] * len(arguments.split()))});>\n\n'
-            f"=head2 {name}_f32\n\nSingle precision form of L</{name}>. C<my $result = {name}_f32({call});> Same domains and errors.\n"
+            f"=head2 {name}\n\n{plain(name)} Call: C<my $result = {name}({call});> Inputs: "
+            f"plain numbers, no unit. "
+            f"Result: One number. Errors: C<InvalidInput> when an input is outside the "
+            f"domain; see the user page. "
+            f'Example: C<printf "%.10g\\n", '
+            f"{name}({', '.join(['0.5'] * len(arguments.split()))});>\n\n"
+            f"=head2 {name}_f32\n\nSingle precision form of L</{name}>. C<my $result = "
+            f"{name}_f32({call});> Same domains and errors.\n"
         )
     out.append(
-        "=head2 logsumexp\n\nGives ln of the sum of e^x over an array, without overflow. Call: C<my $result = logsumexp(\\@x);> "
-        "Inputs: a reference to an array of numbers; an empty array gives negative infinity. Result: One number. "
-        'Errors: C<InvalidInput> when a value is not a number. Example: C<printf "%.10g\\n", logsumexp([0, 0]);>\n\n'
-        "=head2 logsumexp_f32\n\nSingle precision form of L</logsumexp>. C<my $result = logsumexp_f32(\\@x);> Same domains and errors.\n\n"
-        "=head2 logsumexp_weighted\n\nGives ln|sum(w e^x)| and the sign of the sum. Call: C<my ($value, $sign) = logsumexp_weighted(\\@x, \\@w);> "
-        "Inputs: two array references of the same length. Result: a list of two numbers. Errors: C<InvalidInput> when the lengths differ. "
+        "=head2 logsumexp\n\nGives ln of the sum of e^x over an array, without overflow. "
+        "Call: C<my $result = logsumexp(\\@x);> "
+        "Inputs: a reference to an array of numbers; an empty array gives negative infinity. "
+        "Result: One number. "
+        'Errors: C<InvalidInput> when a value is not a number. Example: C<printf "%.10g\\n", '
+        "logsumexp([0, 0]);>\n\n"
+        "=head2 logsumexp_f32\n\nSingle precision form of L</logsumexp>. C<my $result = "
+        "logsumexp_f32(\\@x);> Same domains and errors.\n\n"
+        "=head2 logsumexp_weighted\n\nGives ln|sum(w e^x)| and the sign of the sum. Call: "
+        "C<my ($value, $sign) = logsumexp_weighted(\\@x, \\@w);> "
+        "Inputs: two array references of the same length. Result: a list of two numbers. "
+        "Errors: C<InvalidInput> when the lengths differ. "
         "Example: C<my ($v, $s) = logsumexp_weighted([0, 0], [1, -3]);>\n\n"
-        "=head2 logsumexp_weighted_f32\n\nSingle precision form of L</logsumexp_weighted>. Same domains and errors.\n"
+        "=head2 logsumexp_weighted_f32\n\nSingle precision form of L</logsumexp_weighted>. "
+        "Same domains and errors.\n"
     )
     text = PM.read_text(encoding="utf-8")
     text = text.replace("=head1 ERRORS", "\n".join(out) + "\n=head1 ERRORS", 1)

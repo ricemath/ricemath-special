@@ -153,7 +153,16 @@ def functions(line: str, number: int) -> list[str]:
     short = name.removeprefix("rm_special_")
     module = EXTRA_MODULES.get(short)
     expected_core = "ricemath_special::" + (module + "::" if module else "") + short
-    counts = {"_ok1": 1, "_ok2": 2, "_ok3": 3, "_order": 2, "_int": 2, "_fill": 1, "_zeros": 1, "_quad": 1}
+    counts = {
+        "_ok1": 1,
+        "_ok2": 2,
+        "_ok3": 3,
+        "_order": 2,
+        "_int": 2,
+        "_fill": 1,
+        "_zeros": 1,
+        "_quad": 1,
+    }
     wanted = counts[match[1]] if match[1] in counts else int(match[1])
     if (len(args) != wanted or single != name + "_f32"
             or core != expected_core
