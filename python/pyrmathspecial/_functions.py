@@ -119,7 +119,6 @@ for _name, *_arguments in _FUNCTIONS:
         globals()[_name + _suffix] = _make(_name, tuple(_arguments), _suffix)
 
 
-
 def _make_pair(suffix: str) -> Callable[..., tuple[float, float]]:
     """Make ln_hyp1f1: the C function writes ln|M| and the sign of M into two values."""
     scalar = ctypes.c_float if suffix else ctypes.c_double
@@ -134,7 +133,9 @@ def _make_pair(suffix: str) -> Callable[..., tuple[float, float]]:
         return output[0], output[1]
 
     function.__name__ = function.__qualname__ = "ln_hyp1f1" + suffix
-    function.__doc__ = f"Call the Rust function `ln_hyp1f1` in {'f32' if suffix else 'f64'}: (ln|M|, sign)."
+    function.__doc__ = (
+        f"Call the Rust function `ln_hyp1f1` in {'f32' if suffix else 'f64'}: (ln|M|, sign)."
+    )
     return function
 
 
