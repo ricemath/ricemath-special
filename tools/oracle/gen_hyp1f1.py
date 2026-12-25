@@ -9,7 +9,6 @@ import argparse
 import importlib
 import itertools
 import pathlib
-from typing import Protocol
 
 np = importlib.import_module("numpy")
 mp = importlib.import_module("mpmath")
@@ -17,22 +16,9 @@ PER_ROW = 40
 Point = tuple[float, float, float]
 
 
-class Rng(Protocol):
-    """The part of a numpy generator that this file uses."""
-
-    def uniform(self, lo: float, hi: float) -> float:
-        """Draw a uniform float."""
-
-    def integers(self, lo: int, hi: int | None = None) -> int:
-        """Draw an integer."""
-
-    def choice(self, n: int, size: int, *, replace: bool) -> list[int]:
-        """Draw indices."""
-
-
-def uni(rng: Rng, lo: float, hi: float) -> float:
+def uni(rng: "np.random.Generator", lo: float, hi: float) -> float:
     """Draw a uniform float."""
-    return float(rng.uniform(lo, hi))
+    return rng.uniform(lo, hi)
 
 
 def fmt(v: object) -> str:
@@ -58,7 +44,7 @@ def brute(point: Point, *, regularized: bool) -> object:
         raise RuntimeError(message)
 
 
-def points(rng: Rng) -> list[Point]:
+def points(rng: "np.random.Generator") -> list[Point]:
     """Grid, random and hard points inside the region of the crate."""
     pts = list(
         itertools.product(
@@ -88,16 +74,16 @@ def points(rng: Rng) -> list[Point]:
     # b - a a whole number <= 0: e^x times a polynomial
     for _ in range(150):
         b = round(uni(rng, 0.01, 9), 4)
-        pts.append((b + int(rng.integers(0, 41)), b, round(uni(rng, -100, 100), 4)))
+        pts.append((b + rng.integers(0, 41), b, round(uni(rng, -100, 100), 4)))
     for _ in range(100):
-        b = float(int(rng.integers(1, 61)))
-        pts.append((b + int(rng.integers(0, 41)), b, round(uni(rng, -300, 300), 4)))
+        b = float(rng.integers(1, 61))
+        pts.append((b + rng.integers(0, 41), b, round(uni(rng, -300, 300), 4)))
     # a a whole number <= 0: a polynomial
     for _ in range(200):
         sign = 1 if rng.integers(2) else -1
         pts.append(
             (
-                -float(int(rng.integers(0, 51))),
+                -float(rng.integers(0, 51)),
                 sign * round(10 ** uni(rng, -3, 2), 5),
                 round(uni(rng, -200, 200), 4),
             )
@@ -132,7 +118,7 @@ def main() -> None:
         v = mp.hyp1f1(a, b, x)
         if i % 25 == 0:
             ref = brute(p, regularized=False)
-            if abs(v - ref) > mp.mpf(10) ** -40 * abs(ref):
+            if mp.fabs(v - ref) > mp.mpf(10) ** -40 * mp.fabs(ref):
                 message = f"mpmath and the direct sum differ at {p}"
                 raise RuntimeError(message)
             checked += 1
