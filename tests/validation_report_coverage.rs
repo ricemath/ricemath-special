@@ -10,8 +10,7 @@ use std::collections::BTreeSet;
 const NOT_IN_REPORT: &[(&str, &str)] = &[];
 
 /// Functions that this part of the work leaves out; the next part moves them into the report
-/// or into `NOT_IN_REPORT`. The eight functions of `src/bessel_real.rs` have reference rows
-/// only in a supported region, so they need their own region rule in the report.
+/// or into `NOT_IN_REPORT`.
 const NEXT_PART: &[&str] = &[
     "hyp1f1",
     "hyp1f1_regularized",
@@ -56,14 +55,6 @@ const NEXT_PART: &[&str] = &[
     "voigt_profile_u",
     "hyp2f1",
     "hyp2f1_regularized",
-    "bessel_i_nu",
-    "bessel_j_nu",
-    "bessel_y_nu",
-    "bessel_jy_nu",
-    "bessel_k_nu",
-    "bessel_i_nu_scaled",
-    "bessel_k_nu_scaled",
-    "bessel_ik_nu",
     "polylog",
     "fermi_dirac",
     "fermi_dirac_minus_half",
