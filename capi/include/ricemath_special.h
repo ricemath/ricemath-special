@@ -286,7 +286,6 @@ int32_t rm_special_airy_bi_zeros(double *out, uint64_t len, rm_special_error_det
 int32_t rm_special_airy_bi_zeros_f32(float *out, uint64_t len, rm_special_error_detail *detail);
 int32_t rm_special_airy_bip_zeros(double *out, uint64_t len, rm_special_error_detail *detail);
 int32_t rm_special_airy_bip_zeros_f32(float *out, uint64_t len, rm_special_error_detail *detail);
-<<<<<<< HEAD
 int32_t rm_special_bessel_j_nu(double nu, double x, double *out, rm_special_error_detail *detail);
 int32_t rm_special_bessel_j_nu_f32(float nu, float x, float *out, rm_special_error_detail *detail);
 int32_t rm_special_bessel_y_nu(double nu, double x, double *out, rm_special_error_detail *detail);
@@ -315,7 +314,6 @@ int32_t rm_special_bessel_j_prime_zero(uint32_t n, uint32_t k, double *out, rm_s
 int32_t rm_special_bessel_j_prime_zero_f32(uint32_t n, uint32_t k, float *out, rm_special_error_detail *detail);
 int32_t rm_special_bessel_j_zeros(uint32_t n, double *out, uint64_t len, rm_special_error_detail *detail);
 int32_t rm_special_bessel_j_zeros_f32(uint32_t n, float *out, uint64_t len, rm_special_error_detail *detail);
-=======
 /* Fresnel integrals */
 int32_t rm_special_fresnel_c(double x, double *out, rm_special_error_detail *detail);
 int32_t rm_special_fresnel_c_f32(float x, float *out, rm_special_error_detail *detail);
@@ -361,7 +359,6 @@ int32_t rm_special_fresnel_f32(float x, float *out_a, float *out_b, rm_special_e
 int32_t rm_special_sin_cos_integral(double x, double *out_a, double *out_b, rm_special_error_detail *detail);
 /* out_a and out_b receive the pair (Si, Ci) */
 int32_t rm_special_sin_cos_integral_f32(float x, float *out_a, float *out_b, rm_special_error_detail *detail);
->>>>>>> origin/dev-001
 
 #ifdef __cplusplus
 }
