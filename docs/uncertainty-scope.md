@@ -696,7 +696,13 @@ corrections rather than a different real binomial definition.
 
 This table is a scope survey, not a derivative implementation or a promise
 that all branch mismatches fit every possible caller uncertainty.
-| `hyp1f1::hyp1f1` | Out of scope: the `_u` form is part 3 of the row SPECIAL-KUMMER-HYPERGEOMETRIC-RS | as the function | as the function |
-| `hyp1f1::hyp1f1_regularized` | Out of scope: the `_u` form is part 3 of the row SPECIAL-KUMMER-HYPERGEOMETRIC-RS | as the function | as the function |
-| `hyp1f1::ln_hyp1f1` | Out of scope: the `_u` form is part 3 of the row SPECIAL-KUMMER-HYPERGEOMETRIC-RS | as the function | as the function |
-| `hyp1f1::hyperu` | Out of scope: the `_u` form is part 3 of the row SPECIAL-KUMMER-HYPERGEOMETRIC-RS | as the function | as the function |
+| `hyp1f1::hyp1f1` | In scope | finite a, b, x; b not 0, -1, -2, ...; see the note for the region | `_u` in x only: first order, dM/dx = (a/b) M(a+1, b+1, x) |
+| `hyp1f1::hyp1f1_u` | In scope | as `hyp1f1`; a+1 and b+1 must be supported, else "not supported" | derivative term uses M(a+1, b+1, x) |
+| `hyp1f1::hyp1f1_regularized` | Out of scope: no `_u` form; the first-order rule is left out, see the note kummer-hypergeometric-rs | as the function | as the function |
+| `hyp1f1::ln_hyp1f1` | Out of scope: no `_u` form; the first-order rule is left out, see the note kummer-hypergeometric-rs | as the function | as the function |
+| `hyp1f1::hyperu` | In scope | finite a, b; x > 0 | `_u` in x only: first order, dU/dx = -a U(a+1, b+1, x) |
+| `hyp1f1::hyperu_u` | In scope | as `hyperu`; a+1 and b+1 must be supported, else "not supported" | derivative term uses U(a+1, b+1, x) |
+| `hyp1f1::hyp1f1_f32` | In scope | as the f64 function; result rounded once to f32 | as the f64 function |
+| `hyp1f1::hyp1f1_regularized_f32` | In scope | as the f64 function; result rounded once to f32 | as the f64 function |
+| `hyp1f1::ln_hyp1f1_f32` | In scope | as the f64 function; result rounded once to f32 | as the f64 function |
+| `hyp1f1::hyperu_f32` | In scope | as the f64 function; result rounded once to f32 | as the f64 function |
