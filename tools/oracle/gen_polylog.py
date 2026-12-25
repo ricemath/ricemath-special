@@ -118,6 +118,8 @@ def make_rows() -> list[str]:
     for _ in range(450):
         pts.append(("fermi_dirac", round(rng.uniform(-0.99, 30), 3),
                     rng.choice([rng.uniform(-20, 5), rng.uniform(-700, 100), rng.uniform(5, 3000)])))
+    named = [("fermi_dirac_minus_half", -0.5), ("fermi_dirac_half", 0.5), ("fermi_dirac_three_halves", 1.5)]
+    pts += [(n, s, x) for n, s in named for x in FD_X]
     pts += [("bose_einstein", s, x) for s in BE_S for x in BE_X if not near_whole(s + 1)]
     for _ in range(300):
         s = round(rng.uniform(-0.99, 30), 3)
@@ -127,14 +129,14 @@ def make_rows() -> list[str]:
     for i, (name, s, x) in enumerate(pts):
         if name == "polylog":
             o = poly_oracle(s, x)
-        elif name == "fermi_dirac":
+        elif name.startswith("fermi_dirac"):
             o = fermi_mp(mp.mpf(s), mp.mpf(x))
         else:
             o = series_mp(mp.mpf(s) + 1, mp.exp(mp.mpf(x))) if x < -0.69 else mp.polylog(mp.mpf(s) + 1, mp.exp(mp.mpf(x)))
         assert abs(mp.im(o)) <= mp.mpf(10) ** -30 * (1 + abs(o)), (name, s, x, o)
         o = mp.re(o)
         if i % 30 == 0 and name != "polylog" and s >= -0.5 and x >= -30:
-            q = fermi_quad(s, x) if name == "fermi_dirac" else bose_quad(s, x)
+            q = fermi_quad(s, x) if name.startswith("fermi_dirac") else bose_quad(s, x)
             assert abs(q - o) <= mp.mpf(10) ** -25 * abs(o), (name, s, x, q, o)
         rows.append(fmt(name, s, x, o))
     # Named orders as rows of fermi_dirac with the order in column s.

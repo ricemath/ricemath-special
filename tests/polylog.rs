@@ -16,6 +16,9 @@ fn call(function: &str, s: f64, x: f64) -> Result<f64, Error> {
         "polylog" => polylog(s, x),
         "fermi_dirac" => fermi_dirac(s, x),
         "bose_einstein" => bose_einstein(s, x),
+        "fermi_dirac_minus_half" => fermi_dirac_minus_half(x),
+        "fermi_dirac_half" => fermi_dirac_half(x),
+        "fermi_dirac_three_halves" => fermi_dirac_three_halves(x),
         _ => panic!("unknown function {function}"),
     }
 }
