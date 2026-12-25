@@ -167,4 +167,49 @@ is
    function Hurwitz_Zeta (S, Q : Measured) return Result;
    --  Measured form of the plain Hurwitz_Zeta.
 
+   function Erfi (X : Measured) return Result;
+   --  Measured form of the plain Erfi.
+
+   function Ln_Erfc (X : Measured) return Result;
+   --  Measured form of the plain Ln_Erfc.
+
+   function Normal_Cdf (X : Measured) return Result;
+   --  Measured form of the plain Normal_Cdf.
+
+   function Ln_Normal_Cdf (X : Measured) return Result;
+   --  Measured form of the plain Ln_Normal_Cdf.
+
+   function Ln_Pochhammer (X, N : Measured) return Result;
+   --  Measured form of the plain Ln_Pochhammer.
+
+   function Binomial (N, K : Measured) return Result;
+   --  Measured form of the plain Binomial.
+
+   function Ln_Binomial (N, K : Measured) return Result;
+   --  Measured form of the plain Ln_Binomial.
+
+   function Beta_Inc_C (A, B, X : Measured) return Result;
+   --  Measured form of the plain Beta_Inc_C.
+
+   function Student_T_Cdf (Df, T : Measured) return Result;
+   --  Measured form of the plain Student_T_Cdf.
+
+   function F_Cdf (D1, D2, X : Measured) return Result;
+   --  Measured form of the plain F_Cdf.
+
+   function F_Sf (D1, D2, X : Measured) return Result;
+   --  Measured form of the plain F_Sf.
+
+   function Expint_E1 (X : Measured) return Result;
+   --  Measured form of the plain Expint_E1.
+
+   function Expint_En (N : Natural; X : Measured) return Result;
+   --  Measured form of the plain Expint_En.
+
+   function Polygamma (N : Natural; X : Measured) return Result;
+   --  Measured form of the plain Polygamma.
+
+   function Binomial_Cdf (K, N : Real; P : Measured) return Result;
+   --  Measured form of the plain Binomial_Cdf.
+
 end Ricemath_Special.Uncertain;
