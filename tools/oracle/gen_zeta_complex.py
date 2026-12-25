@@ -28,7 +28,7 @@ EM_TERMS = 14
 
 def rs(x: float) -> str:
     """Shortest round-trip text of a float, with digit separators (clippy unreadable_literal)."""
-    text = repr(float(x))
+    text = repr(x)
     sign = "-" if text.startswith("-") else ""
     text = text.lstrip("-")
     mant, _, exp = text.partition("e")
@@ -81,8 +81,8 @@ def write_consts() -> None:
         "",
     ]
     with mp.workdps(60):
-        em = [mp.bernoulli(2 * k) / mp.factorial(2 * k) for k in range(1, EM_TERMS + 1)]
-        st = [mp.stieltjes(k) for k in range(21)]
+        em = [float(mp.bernoulli(2 * k) / mp.factorial(2 * k)) for k in range(1, EM_TERMS + 1)]
+        st = [float(mp.stieltjes(k)) for k in range(21)]
     out.extend(
         (
             "/// `B_2k / (2k)!` for `k = 1..=14` (Euler-Maclaurin).",
@@ -95,7 +95,7 @@ def write_consts() -> None:
     out += [f"    {rs(v)}," for v in st]
     out += ["];", ""]
     with mp.workdps(60):
-        stir = [mp.bernoulli(2 * k) / (2 * k * (2 * k - 1)) for k in range(1, 8)]
+        stir = [float(mp.bernoulli(2 * k) / (2 * k * (2 * k - 1))) for k in range(1, 8)]
     out += [
         "/// `B_2k / (2k (2k - 1))` for `k = 1..=7` (Stirling series of ln Gamma).",
         "pub(crate) const STIRLING: [f64; 7] = [",
