@@ -2,7 +2,7 @@ name: expint_ei
 module: expint_ei
 status: implemented
 row: SPECIAL-EI-AND-LOG-INTEGRAL-RS
-functions: [expint_ein, expint_ei, expint_ei_scaled, log_integral, log_integral_offset, expint_ein_u, expint_ein_propagate, expint_ei_u, expint_ei_propagate, expint_ei_scaled_u, expint_ei_scaled_propagate, log_integral_u, log_integral_propagate, log_integral_offset_u, log_integral_offset_propagate]
+functions: [expint_ein, expint_ei, expint_ei_scaled, log_integral, log_integral_offset]
 signatures: "pub fn expint_ein<T: Float>(x: T) -> Result<T, Error>; pub fn expint_ei<T: Float>(x: T) -> Result<T, Error>; pub fn expint_ei_scaled<T: Float>(x: T) -> Result<T, Error>; pub fn log_integral<T: Float>(x: T) -> Result<T, Error>; pub fn log_integral_offset<T: Float>(x: T) -> Result<T, Error>; the _u forms take Measured<T> and give Uncertain<T>; the _propagate forms take arrays as expint_e1_propagate"
 summary: "the exponential integral Ei, the entire function Ein, the scaled form e^-x Ei(x), the logarithmic integral li and li(x) - li(2)"
 fixture: ../data/ei/ei.tsv expint_ei
