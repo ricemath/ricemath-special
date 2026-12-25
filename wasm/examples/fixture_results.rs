@@ -253,10 +253,9 @@ fn extra(out: &mut impl Write, data: &str, bound_only: bool) -> Result<(), Failu
             continue;
         }
         // tests/uncertain_u.rs replays uncertain_reference.tsv (derivative rows, not core calls).
-        // tests/fresnel_trig.rs replays fresnel_trig.tsv (columns function, x, value, zero; no capi ids yet).
         if path
             .file_name()
-            .is_some_and(|n| n == "uncertain_reference.tsv" || n == "fresnel_trig.tsv")
+            .is_some_and(|n| n == "uncertain_reference.tsv")
         {
             continue;
         }

@@ -58,7 +58,7 @@ function was added: the generic functions take `f32` directly.
 
 ## Measured accuracy
 
-3213 rows from mpmath (80 digits, `tools/oracle/gen_fresnel_trig_data.py`, `tests/data/fresnel_trig.tsv`):
+3213 rows from mpmath (80 digits, `tools/oracle/gen_fresnel_trig_data.py`, `tests/data/fresnel_trig/fresnel_trig.tsv`):
 x from 1e-300 to 1e6 in decades (and 2.5, 5 times each decade), both signs where defined, dense steps
 between 0.05 and 2000, and points around each change point and each first zero. Largest relative error
 in units of `f64::EPSILON` (about 2.2e-16): fresnel_c 1.34, fresnel_s 1.05, fresnel_f 1.60, fresnel_g

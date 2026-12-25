@@ -30,7 +30,7 @@ fn function(name: &str) -> Plain {
 /// Route O: every row within 4 ulp (relative 1e-15) and, near a zero, within an absolute 2e-16.
 #[test]
 fn oracle_rows() {
-    let data = include_str!("data/fresnel_trig.tsv");
+    let data = include_str!("data/fresnel_trig/fresnel_trig.tsv");
     let mut count = 0;
     for line in data.lines().filter(|l| !l.starts_with('#')) {
         let fields: Vec<&str> = line.split('\t').collect();
@@ -189,7 +189,7 @@ fn change_points_are_continuous() {
 fn measured_accuracy() {
     let mut worst: std::collections::BTreeMap<String, (f64, f64)> =
         std::collections::BTreeMap::new();
-    for line in include_str!("data/fresnel_trig.tsv")
+    for line in include_str!("data/fresnel_trig/fresnel_trig.tsv")
         .lines()
         .filter(|l| !l.starts_with('#'))
     {
