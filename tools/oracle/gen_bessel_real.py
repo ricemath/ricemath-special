@@ -1,14 +1,16 @@
 """Reference values and relation checks for I and K of real order (O: mpmath, 60 digits).
 
 Usage: gen_bessel_real.py --write tests/data/bessel_real/ik.tsv --date YYYY-MM-DD
+       gen_bessel_real.py --write-jy tests/data/bessel_real/jy.tsv --date YYYY-MM-DD
        gen_bessel_real.py --check
-Part 2 adds J and Y: add rows with besselj and bessely to POINTS and the table columns.
+Part 2 adds J and Y (besselj, bessely) in the table jy.tsv and the checks of DLMF 10.2.2, 10.2.3.
 mpmath is the oracle only: no code of it is in src/.
 """
 
 import argparse
 import importlib
 import sys
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
@@ -101,10 +103,10 @@ def ik(nu: float, x: float) -> list[str]:
     return [cell(i), cell(k), cell(i * mp.exp(-y)), cell(k * mp.exp(y))]
 
 
-def points() -> list[tuple[float, float]]:
+def points(nus: Sequence[float] = NUS, xs: Sequence[float] = XS) -> list[tuple[float, float]]:
     """Return the grid of 1000 points or more: the table of x and the transition x ~ nu."""
-    out = [(nu, x) for nu in NUS for x in XS]
-    for nu in NUS:
+    out = [(nu, x) for nu in nus for x in xs]
+    for nu in nus:
         a = abs(nu)
         if a >= 1:
             out += [(nu, a * f) for f in (0.5, 0.9, 1.0, 1.1, 2.0)]
@@ -125,6 +127,43 @@ def write(path: str, date: str) -> None:
     ]
     lines += [
         "\t".join([NAMES[n % 5], repr(nu), repr(x), *ik(nu, x)]) for n, (nu, x) in enumerate(pts)
+    ]
+    Path(path).write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(f"{len(pts)} rows")
+
+
+JY_NUS = sorted(
+    {
+        0.0, 1 / 3, 0.5, 2 / 3, 1.0, 1.5, 2.5, 20.0, 50.0, 100.0, 200.0, 0.1, 0.9, 0.05, 0.25,
+        7.25, 33.3, 150.5, -1 / 3, -0.5, -2 / 3, -1.5, -2.5, -7.25, -20.0, -50.5, -100.5, -200.0,
+        -3.0, -0.1, 3.0, 4.0, 10.0,
+    }
+    | {w + d for w in (1, 2, 5, 10, 50) for d in (1e-8, -1e-8)}
+)
+JY_XS = (
+    1e-10, 1e-6, 1e-3, 0.01, 0.1, 0.25, 0.5, 1, 1.5, 2, 2.5, 3.7, 5, 7.5, 10, 15, 20, 35, 50,
+    100, 1000, 1e4, 1e5,
+)
+
+
+def jy(nu: float, x: float) -> list[str]:
+    """Return J and Y at the float arguments (mpmath besselj, bessely)."""
+    n, y = mp.mpf(nu), mp.mpf(x)
+    return [cell(mp.besselj(n, y)), cell(mp.bessely(n, y))]
+
+
+def write_jy(path: str, date: str) -> None:
+    """Write the J and Y table: function nu x j y, 17 digits."""
+    pts = points(JY_NUS, JY_XS)
+    lines = [
+        f"# generator: gen_bessel_real.py version 2; date {date}",
+        f"# Python {sys.version.split()[0]}; mpmath {mp.__version__}; precision {DPS} digits",
+        "# O: mpmath besselj, bessely. Columns: function nu x j y; - = outside normal f64 range",
+        "function\tnu\tx\tj\ty",
+    ]
+    names = ("bessel_j_nu", "bessel_y_nu", "bessel_jy_nu")
+    lines += [
+        "\t".join([names[n % 3], repr(nu), repr(x), *jy(nu, x)]) for n, (nu, x) in enumerate(pts)
     ]
     Path(path).write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"{len(pts)} rows")
@@ -195,6 +234,25 @@ def check() -> None:
         assert rel(s, i) < tol
     x = mp.mpf(3) / 7
     assert rel(mp.besselk(mp.mpf(1) / 2, x), mp.sqrt(mp.pi / (2 * x)) * mp.exp(-x)) < tol
+    for nu, x in pts:
+        j, jm = mp.besselj(nu, x), mp.besselj(-nu, x)
+        # DLMF 10.2.2 series, the sum used for J_nu and J_-nu
+        for o, v in ((nu, j), (-nu, jm)):
+            s = (x / 2) ** o * mp.nsum(
+                lambda k, o=o, x=x: (-1) ** k
+                * (x * x / 4) ** k
+                / (mp.factorial(k) * mp.gamma(o + k + 1)),
+                [0, mp.inf],
+            )
+            assert abs(s - v) < tol * (1 + abs(v)), ("10.2.2", o, x)
+        # DLMF 10.2.3: Y_v = (J_v cos(v pi) - J_-v) / sin(v pi), at v = nu and v = -nu
+        for o in (nu, -nu):
+            y = (mp.besselj(o, x) * mp.cos(o * mp.pi) - mp.besselj(-o, x)) / mp.sin(o * mp.pi)
+            assert abs(y - mp.bessely(o, x)) < tol * (1 + abs(y)), ("10.2.3", o, x)
+    x = mp.mpf(3) / 7
+    assert rel(mp.besselj(mp.mpf(1) / 2, x), mp.sqrt(2 / (mp.pi * x)) * mp.sin(x)) < tol
+    assert rel(mp.bessely(mp.mpf(1) / 2, x), -mp.sqrt(2 / (mp.pi * x)) * mp.cos(x)) < tol
+    print("CHECK OK J/Y: 20 points, 10.2.2, 10.2.3 (both signs of nu), J_1/2, Y_1/2")
     print(
         "CHECK OK: 20 points, K integral, K and I recurrences, Wronskian, "
         "10.27.2, 10.27.3, 10.25.2, K_1/2"
@@ -205,6 +263,7 @@ def main() -> None:
     """Run the check or write the table."""
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--write")
+    p.add_argument("--write-jy")
     p.add_argument("--date", default="2026-12-24")
     p.add_argument("--check", action="store_true")
     a = p.parse_args()
@@ -213,6 +272,8 @@ def main() -> None:
             check()
         if a.write:
             write(a.write, a.date)
+        if a.write_jy:
+            write_jy(a.write_jy, a.date)
 
 
 if __name__ == "__main__":
