@@ -40,13 +40,13 @@ def lit(v: float) -> str:
     return f"{out}e{int(exp)}" if exp else out
 
 
-def x0_value() -> mp.mpf:
+def x0_value() -> Any:
     """Return the positive zero of Ei at 70 digits."""
     with mp.workdps(70):
         return mp.findroot(mp.ei, mp.mpf("0.3725074107813666"))
 
 
-def oracle(name: str, x: float) -> mp.mpf:
+def oracle(name: str, x: float) -> Any:
     """Return the mpmath value of the function at the double x."""
     digits = 60 + int(0.45 * min(abs(x), 800.0)) + (300 if abs(x) < 1e-100 else 0)
     if name.startswith("log_integral"):
