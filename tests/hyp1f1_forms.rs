@@ -1,7 +1,3 @@
-#![expect(
-    clippy::cast_possible_truncation,
-    reason = "the data rows hold f32-exact inputs"
-)]
 //! Tests of the `_u` and `_f32` forms of `hyp1f1`, `hyp1f1_regularized`, `ln_hyp1f1` and `hyperu`
 //! against `tests/data/hyp1f1/forms.tsv` (made by `tools/oracle/gen_kummer_forms.py`, mpmath, 50 digits).
 
@@ -93,12 +89,12 @@ fn forms_uncertainty() {
 #[test]
 fn forms_f32() {
     for p in rows("hyp1f1_f32") {
-        let (a, b, x, v) = (p[0] as f32, p[1] as f32, p[2] as f32, p[4]);
+        let (a, b, x, v) = (r32(p[0]), r32(p[1]), r32(p[2]), p[4]);
         let r = f64::from(hyp1f1_f32(a, b, x).unwrap());
         assert!(rel(r, v) < 1e-6, "{a} {b} {x}: {r} {v}");
     }
     for p in rows("hyp1f1_regularized_f32") {
-        let (a, b, x, v) = (p[0] as f32, p[1] as f32, p[2] as f32, p[4]);
+        let (a, b, x, v) = (r32(p[0]), r32(p[1]), r32(p[2]), p[4]);
         let r = f64::from(hyp1f1_regularized_f32(a, b, x).unwrap());
         assert!(rel(r, v) < 1e-6, "{a} {b} {x}: {r} {v}");
         let (l, s) = ln_hyp1f1_f32(a, b, x).unwrap();
@@ -108,7 +104,7 @@ fn forms_f32() {
     }
     let mut ok = 0;
     for p in rows("hyperu_f32") {
-        let (a, b, x, v) = (p[0] as f32, p[1] as f32, p[2] as f32, p[4]);
+        let (a, b, x, v) = (r32(p[0]), r32(p[1]), r32(p[2]), p[4]);
         if let Ok(r) = hyperu_f32(a, b, x) {
             assert!(rel(f64::from(r), v) < 1e-6, "{a} {b} {x}");
             ok += 1;
@@ -156,4 +152,8 @@ fn forms_invalid_input() {
     assert!(hyperu_f32(1.0, 1.0, -1.0).is_err());
     assert!(hyperu_f32(0.5, 0.5, f32::INFINITY).is_err());
     assert!(hyperu(0.5, 0.5, 0.0).is_err());
+}
+
+fn r32(v: f64) -> f32 {
+    <f32 as ricemath_special::Float>::from_f64(v)
 }
