@@ -407,25 +407,25 @@ fn u_unsupported() -> Error {
 /// in double-double arithmetic. Gives `None` when the loss is above [`LOSS_LIMIT`].
 fn u_polynomial(m: u32, b: f64, x: f64) -> Option<f64> {
     let m = m as usize;
-    let mut p = [Dd::new(1.0); 32];
+    let mut p = [Dd::new(1.0); 64];
     for s in (0..m).rev() {
         p[s] = p[s + 1].mul(Dd::new(b).add_f64(s as f64));
     }
     let (mut sum, mut big) = (Dd::new(0.0), 0.0_f64);
-    let (mut xs, mut binom) = (Dd::new(1.0), 1.0_f64);
+    let (mut xs, mut binom) = (Dd::new(1.0), Dd::new(1.0));
     for (s, ps) in p.iter().enumerate().take(m + 1) {
         let sign = if s % 2 == 0 { 1.0 } else { -1.0 };
-        let t = ps.mul(xs).mul_f64(binom * sign);
+        let t = ps.mul(xs).mul(binom).mul_f64(sign);
         sum = sum.add(t);
         big = big.max(t.hi.abs());
         xs = xs.mul_f64(x);
-        binom = binom * (m - s) as f64 / (s + 1) as f64;
+        binom = binom.mul_f64((m - s) as f64).div(Dd::new((s + 1) as f64));
     }
     let v = sum.hi + sum.lo;
     if m == 0 {
         return Some(1.0);
     }
-    if v == 0.0 || big / v.abs() > LOSS_LIMIT {
+    if !v.is_finite() || v == 0.0 || big / v.abs() > LOSS_LIMIT {
         return None;
     }
     Some(if m % 2 == 0 { v } else { -v })
@@ -472,7 +472,7 @@ fn m_value(a: Dd, b: f64, x: f64) -> Option<f64> {
 /// Relative error `1e-13` where the result is not within `1e-3` relative of a zero.
 ///
 /// Methods (DLMF 13.2, <https://dlmf.nist.gov/13.2>, read on 2026-12-24): for `a = -m` the polynomial of
-/// 13.2.7; for `a - b + 1 = -m` the same polynomial through 13.2.40; for other `a` and `b` not a whole
+/// 13.2.7; for `a - b + 1 = -m` (up to `m = 59`) the same polynomial through 13.2.40; for other `a` and `b` not a whole
 /// number, the two-term form 13.2.42 with the series of [`hyp1f1`]. The two terms cancel for large `x`
 /// and near a whole number `b`: the call is refused when `(|T1| + |T2|) / |U|` is above 50.
 ///
