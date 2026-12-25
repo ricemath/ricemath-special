@@ -48,11 +48,6 @@ def ib(a, b, x):
     return mp.betainc(a, b, 0, x, regularized=True)
 
 
-@safe
-def ibc(a, b, x):
-    return mp.betainc(a, b, x, 1, regularized=True)
-
-
 def t_sf(df, t):
     """P(T > t) from the beta integral, t >= 0 side; symmetric below."""
     h = ib(df / 2, mp.mpf(1) / 2, df / (df + t * t))
