@@ -379,3 +379,7 @@ Choose pure Go for portability and all 44 functions; choose cgo for exact Rust r
 | BenchmarkDigammaGo | 4571 |
 | BenchmarkDigammaCgo | 18386 |
 Arguments use each function's first good fixture row; loading is outside the timer. Single-iteration numbers include cold-call overhead, not steady-state speed.
+
+## Stable helper functions
+
+The package has the 20 stable helper functions of the Rust module `stable`: `Log1pExp`, `Log1mExp`, `LogAddExp`, `LogSubExp`, `LogSumExp`, `LogSumExpWeighted`, `Logit`, `Expit`, `LogExpit`, `Xlogy`, `Xlog1py`, `Entr`, `RelEntr`, `Sinc`, `SincPi`, `Cosm1`, `Exprel`, `Powm1`, `Sqrt1pm1`, `Log1pmx` and `Hypot3`. Each is generic over `float32` and `float64`. Inputs are dimensionless numbers. A function with a limited input returns `(value, error)`; a bad input gives an `*InvalidInputError`. `LogSumExp` takes one slice. `LogSumExpWeighted` returns a struct with `Log` (ln of the absolute sum) and `Sign`. Example: `special.Log1pExp(0.0)` is 0.693147 (checked by `go/example_test.go`). The test is `go/stable_test.go`. It replays `tests/data/stable.dat` and `stable_f32.dat` in place and tests `Logit(2)`.

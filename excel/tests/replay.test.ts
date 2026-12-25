@@ -16,8 +16,16 @@ setEngine(special);
 const customName = (member: string): string =>
   member.replace(/[A-Z]/g, (c): string => `_${c.toLowerCase()}`);
 const registrations = readFileSync(new URL("../src/functions.ts", import.meta.url), "utf8");
+// The stable helpers replay tests/data/stable.dat in stable.test.ts, not the fixture plan.
+const stableNames = new Set(
+  "log1pexp log1mexp logaddexp logsubexp logsumexp logsumexp_weighted logit expit log_expit xlogy xlog1py entr rel_entr sinc sinc_pi cosm1 exprel powm1 sqrt1pm1 log1pmx hypot3".split(
+    " ",
+  ),
+);
 const wrapperMembers = (): string[] =>
-  Object.keys(special.f64).filter((name): boolean => name !== "call");
+  Object.keys(special.f64).filter(
+    (name): boolean => name !== "call" && !stableNames.has(customName(name)),
+  );
 function coverage(bindings: typeof bound): void {
   for (const member of wrapperMembers()) {
     assert.ok(bindings[customName(member)], `missing custom function for ${member}`);
@@ -25,13 +33,15 @@ function coverage(bindings: typeof bound): void {
     assert.equal(registrations.split(`@customfunction ${id}\n`).length, 2, member);
   }
 }
-const bound: Record<string, (...args: number[]) => number | number[][]> = functions;
 const referenceReplayed = new Set([
   ...["fresnel_c", "fresnel_s", "fresnel_f", "fresnel_g", "sin_integral", "sin_integral_si"],
   ...["cos_integral", "cos_integral_cin", "sinh_integral", "cosh_integral", "trig_integral_f"],
   ...["trig_integral_g", "expint_ein", "expint_ei", "expint_ei_scaled", "log_integral"],
   ...["log_integral_offset", "fresnel", "sin_cos_integral"],
 ]);
+const bound: Record<string, (...args: number[]) => number | number[][]> = Object.fromEntries(
+  Object.entries(functions).filter(([name]): boolean => !stableNames.has(name)),
+) as Record<string, (...args: number[]) => number | number[][]>;
 
 await test("Given all fixtures, when bound functions replay, then bits and Excel errors match", (): void => {
   coverage(bound);

@@ -125,3 +125,14 @@ func ExampleFresnelC() {
 	// Si(1) = 0.946083
 	// Ci(0): invalid input x: must be finite and greater than 0
 }
+
+func ExampleLog1pExp() {
+	fmt.Printf("%.6f\n", special.Log1pExp(0.0))
+	// Output: 0.693147
+}
+
+func ExampleLogit() {
+	_, err := special.Logit(2.0)
+	fmt.Println(err != nil)
+	// Output: true
+}

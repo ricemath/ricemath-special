@@ -1,4 +1,12 @@
-import { call, engine } from "./engine.ts";
+import { call, engine, errorCell } from "./engine.ts";
+
+/** Reads the numbers of a range; a cell that is not a number is an error. */
+function cells(range: number[][]): number[] {
+  const values = range.flat();
+  if (values.some((v: unknown): boolean => typeof v !== "number"))
+    throw errorCell("#VALUE!", "xs: every cell must be a number");
+  return values;
+}
 
 /**
  * Computes the error function.
@@ -658,4 +666,206 @@ export function sin_cos_integral(x: number): number[][] {
     const pair = engine().f64.sinCosIntegral(x);
     return [[pair[0], pair[1]]];
   });
+}
+
+/**
+ * Computes ln(1 + e^x) without overflow.
+ * @customfunction LOG1PEXP
+ * @param x Dimensionless real number.
+ * @returns Dimensionless value.
+ */
+export function log1pexp(x: number): number {
+  return call((): number => engine().f64.log1pexp(x));
+}
+/**
+ * Computes ln(1 - e^x) for x at most 0.
+ * @customfunction LOG1MEXP
+ * @param x Dimensionless real number at most 0; 0 gives minus infinity.
+ * @returns Dimensionless value.
+ */
+export function log1mexp(x: number): number {
+  return call((): number => engine().f64.log1mexp(x));
+}
+/**
+ * Computes ln(e^a + e^b) without overflow.
+ * @customfunction LOGADDEXP
+ * @param a Dimensionless real number.
+ * @param b Dimensionless real number.
+ * @returns Dimensionless value.
+ */
+export function logaddexp(a: number, b: number): number {
+  return call((): number => engine().f64.logaddexp(a, b));
+}
+/**
+ * Computes ln(e^a - e^b) for a at least b.
+ * @customfunction LOGSUBEXP
+ * @param a Dimensionless real number, at least b.
+ * @param b Dimensionless real number, at most a.
+ * @returns Dimensionless value.
+ */
+export function logsubexp(a: number, b: number): number {
+  return call((): number => engine().f64.logsubexp(a, b));
+}
+/**
+ * Computes ln of the sum of e^x over one range, without overflow.
+ * @customfunction LOGSUMEXP
+ * @param xs One range of dimensionless real numbers; an empty range gives minus infinity.
+ * @returns Dimensionless value.
+ */
+export function logsumexp(xs: number[][]): number {
+  return call((): number => engine().f64.logsumexp(cells(xs)));
+}
+/**
+ * Computes ln|s| and the sign of s for s = sum of w e^x, over two ranges of the same size; the result is one row with ln|s| and the sign.
+ * @customfunction LOGSUMEXP_WEIGHTED
+ * @param xs One range of dimensionless real numbers.
+ * @param weights One range of real weights, the same size as xs.
+ * @returns One row: ln|s| and the sign of s (1, -1, or 0 when s is 0).
+ */
+export function logsumexp_weighted(xs: number[][], weights: number[][]): number[][] {
+  return call((): number[][] => {
+    const r = engine().f64.logsumexpWeighted(cells(xs), cells(weights));
+    return [[r.log, r.sign]];
+  });
+}
+/**
+ * Computes the log-odds ln(p / (1 - p)).
+ * @customfunction LOGIT
+ * @param p Dimensionless probability from 0 to 1.
+ * @returns Dimensionless value.
+ */
+export function logit(p: number): number {
+  return call((): number => engine().f64.logit(p));
+}
+/**
+ * Computes the logistic function 1 / (1 + e^-x).
+ * @customfunction EXPIT
+ * @param x Dimensionless real number.
+ * @returns Dimensionless value.
+ */
+export function expit(x: number): number {
+  return call((): number => engine().f64.expit(x));
+}
+/**
+ * Computes ln of the logistic function without overflow.
+ * @customfunction LOG_EXPIT
+ * @param x Dimensionless real number.
+ * @returns Dimensionless value.
+ */
+export function log_expit(x: number): number {
+  return call((): number => engine().f64.logExpit(x));
+}
+/**
+ * Computes x ln y, and 0 when x is 0.
+ * @customfunction XLOGY
+ * @param x Dimensionless real number.
+ * @param y Dimensionless real number.
+ * @returns Dimensionless value.
+ */
+export function xlogy(x: number, y: number): number {
+  return call((): number => engine().f64.xlogy(x, y));
+}
+/**
+ * Computes x ln(1 + y), and 0 when x is 0.
+ * @customfunction XLOG1PY
+ * @param x Dimensionless real number.
+ * @param y Dimensionless real number.
+ * @returns Dimensionless value.
+ */
+export function xlog1py(x: number, y: number): number {
+  return call((): number => engine().f64.xlog1py(x, y));
+}
+/**
+ * Computes the entropy term -x ln x; 0 at 0 and minus infinity below 0.
+ * @customfunction ENTR
+ * @param x Dimensionless real number.
+ * @returns Dimensionless value.
+ */
+export function entr(x: number): number {
+  return call((): number => engine().f64.entr(x));
+}
+/**
+ * Computes the relative entropy term x ln(x / y).
+ * @customfunction REL_ENTR
+ * @param x Dimensionless real number.
+ * @param y Dimensionless real number.
+ * @returns Dimensionless value.
+ */
+export function rel_entr(x: number, y: number): number {
+  return call((): number => engine().f64.relEntr(x, y));
+}
+/**
+ * Computes sin(x) / x, with 1 at 0.
+ * @customfunction SINC
+ * @param x Angle in radian.
+ * @returns Dimensionless value.
+ */
+export function sinc(x: number): number {
+  return call((): number => engine().f64.sinc(x));
+}
+/**
+ * Computes sin(pi x) / (pi x), with 1 at 0.
+ * @customfunction SINC_PI
+ * @param x Angle in half turns.
+ * @returns Dimensionless value.
+ */
+export function sinc_pi(x: number): number {
+  return call((): number => engine().f64.sincPi(x));
+}
+/**
+ * Computes cos(x) - 1 without cancellation.
+ * @customfunction COSM1
+ * @param x Angle in radian.
+ * @returns Dimensionless value.
+ */
+export function cosm1(x: number): number {
+  return call((): number => engine().f64.cosm1(x));
+}
+/**
+ * Computes (e^x - 1) / x, with 1 at 0.
+ * @customfunction EXPREL
+ * @param x Dimensionless real number.
+ * @returns Dimensionless value.
+ */
+export function exprel(x: number): number {
+  return call((): number => engine().f64.exprel(x));
+}
+/**
+ * Computes x^y - 1 without cancellation.
+ * @customfunction POWM1
+ * @param x Dimensionless base; below 0 needs a whole y.
+ * @param y Dimensionless exponent.
+ * @returns Dimensionless value.
+ */
+export function powm1(x: number, y: number): number {
+  return call((): number => engine().f64.powm1(x, y));
+}
+/**
+ * Computes sqrt(1 + x) - 1 without cancellation.
+ * @customfunction SQRT1PM1
+ * @param x Dimensionless real number, at least -1.
+ * @returns Dimensionless value.
+ */
+export function sqrt1pm1(x: number): number {
+  return call((): number => engine().f64.sqrt1pm1(x));
+}
+/**
+ * Computes ln(1 + x) - x without cancellation.
+ * @customfunction LOG1PMX
+ * @param x Dimensionless real number above -1.
+ * @returns Dimensionless value.
+ */
+export function log1pmx(x: number): number {
+  return call((): number => engine().f64.log1pmx(x));
+}
+/**
+ * Computes sqrt(x² + y² + z²) without overflow or underflow.
+ * @customfunction HYPOT3
+ * @param x Dimensionless real number.
+ * @param y Dimensionless real number.
+ * @param z Dimensionless real number.
+ * @returns Dimensionless value.
+ */
+export function hypot3(x: number, y: number, z: number): number {
+  return call((): number => engine().f64.hypot3(x, y, z));
 }

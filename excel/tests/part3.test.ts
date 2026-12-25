@@ -9,7 +9,10 @@ const path = process.env.RICEMATH_SPECIAL_WASM;
 assert.ok(path, "RICEMATH_SPECIAL_WASM must name the built module");
 const special = await load(readFileSync(path));
 setEngine(special);
-const bound: Record<string, (...args: number[]) => number | number[][]> = functions;
+const bound: Record<string, (...args: number[]) => number | number[][]> = functions as unknown as Record<
+  string,
+  (...args: number[]) => number | number[][]
+>;
 const cases: [string, string, number[], number[]][] = [
   ["beta_inc_c", "betaIncC", [2, 3, 0.4], [1, 2, 0]],
   ["student_t_cdf", "studentTCdf", [3, -2], [4, 0]],
