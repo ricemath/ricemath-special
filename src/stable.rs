@@ -674,7 +674,13 @@ pub fn log1pexp_propagate<T: Float>(
     std_dev: [T; 1],
     correlation: Option<[[T; 1]; 1]>,
 ) -> Result<Propagated<T, 1>, UncertainError> {
-    unary_propagate(value, std_dev, correlation, |v| Ok(log1pexp(v)), &LOG1PEXP_RULE)
+    unary_propagate(
+        value,
+        std_dev,
+        correlation,
+        |v| Ok(log1pexp(v)),
+        &LOG1PEXP_RULE,
+    )
 }
 
 /// [`logit`] for a measured input; the slope is `1 / (p (1 - p))`.
