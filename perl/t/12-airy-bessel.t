@@ -17,8 +17,7 @@ use Math::RiceMath::Special qw(
 
 skip_all('repository checkout required')
     if !-e File::Spec->catfile( $Bin, '..', '..', '.git' );
-my $loaded
-    = eval { Math::RiceMath::Special::_library_path(); 1 }; ## no critic (Subroutines::ProtectPrivateSubs) -- Probe for the C library.
+my $loaded = eval { Math::RiceMath::Special::_library_path(); 1 };    ## no critic (Subroutines::ProtectPrivateSubs) -- Probe for the C library.
 skip_all('C library not found') if !$loaded;
 
 my $data = File::Spec->catdir( $Bin, '..', '..', 'tests', 'data' );
@@ -69,7 +68,7 @@ sub value {
     return ( $call->( int $x ) )[-1] if $name =~ /_zeros\z/xms;
     return ( $call->($x) )[0]        if $name =~ /\Aairy(?:_scaled)?\z/xms;
     return $call->( $n, $x )         if $name =~ /\Aspherical/xms;
-    return $call->($x) if $single{$name} || $order{$name};
+    return $call->($x)               if $single{$name} || $order{$name};
     return ( $call->( $x, $n + 1 ) )[$n];
 }
 
@@ -99,8 +98,8 @@ for my $pair ( [ 'f64', q{}, 2.220446049250313e-16 ], [ 'f32', '_f32', 1.1920928
         }
         else { next; }
         next if $error ne q{-};
-        my $call = Math::RiceMath::Special->can( $name . $suffix );
-        my $got = value( $name, $call, $n, $x );
+        my $call  = Math::RiceMath::Special->can( $name . $suffix );
+        my $got   = value( $name, $call, $n, $x );
         my $bound = $k * $eps * $scale;
         $checked++;
         push @bad, "$name $label n=" . ( $n // q{-} ) . " x=$x: $got vs $o"
@@ -117,7 +116,7 @@ for my $call (
     [ airy               => sub { airy($nan) } ],
     [ bessel_j0          => sub { bessel_j0($nan) } ],
     [ spherical_bessel_j => sub { spherical_bessel_j( 1, $nan ) } ],
-    [ bessel_j_fill      => sub { bessel_j_fill( $nan, 3 ) } ],
+    [ bessel_j_fill      => sub { bessel_j_fill( $nan,  3 ) } ],
     [ bessel_j_fill_len  => sub { bessel_j_fill( 1,    -1 ) } ],
     [ airy_ai_zeros_len  => sub { airy_ai_zeros('x') } ],
     [ measured           => sub { bessel_j0( { value => 1, std_dev => 0.1 } ) } ],
