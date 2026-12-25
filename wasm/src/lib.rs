@@ -20,9 +20,9 @@ macro_rules! functions {
     ($(($id:literal, $name:literal, $module:ident, $f:ident, $($arg:ident),+));+ ;
      after_order: $(($tid:literal, $tname:literal, $tmodule:ident, $tf:ident, $($targ:ident),+));+ $(;)?) => {
         /// Function names in fixture plan order, each nul-terminated.
-        pub const FUNCTION_NAMES: [&CStr; 48] = [$($name),+, c"expint_en", c"polygamma", $($tname),+];
+        pub const FUNCTION_NAMES: [&CStr; 60] = [$($name),+, c"expint_en", c"polygamma", $($tname),+, c"bessel_j_zero", c"bessel_y_zero", c"bessel_j_prime_zero", c"bessel_jy_nu", c"bessel_ik_nu", c"bessel_j_zeros"];
         /// Core argument names in C signature order for each number.
-        pub const ARGUMENT_NAMES: [&[&str]; 48] = [$(&[$(stringify!($arg)),+]),+, &["n", "x"], &["n", "x"], $(&[$(stringify!($targ)),+]),+];
+        pub const ARGUMENT_NAMES: [&[&str]; 60] = [$(&[$(stringify!($arg)),+]),+, &["n", "x"], &["n", "x"], $(&[$(stringify!($targ)),+]),+, &["n", "k"], &["n", "k"], &["n", "k"], &["nu", "x"], &["nu", "x"], &["n", "count"]];
         /// Calls a numbered function, rounding arguments to `T` and replacing `out` on success.
         ///
         /// # Errors
@@ -41,6 +41,42 @@ macro_rules! functions {
                     } else {
                         ricemath_special::polygamma::polygamma(n, T::from_f64(*x))
                     }
+                }
+                (54..=56, [n, k]) => {
+                    let (n, k) = (checked_order(*n).map_err(CallError::Core)?, checked_order(*k).map_err(CallError::Core)?);
+                    match function {
+                        54 => ricemath_special::bessel_zeros::bessel_j_zero::<T>(n, k),
+                        55 => ricemath_special::bessel_zeros::bessel_y_zero::<T>(n, k),
+                        _ => ricemath_special::bessel_zeros::bessel_j_prime_zero::<T>(n, k),
+                    }
+                }
+                (57 | 58, [nu, x]) => {
+                    let (nu, x) = (T::from_f64(*nu), T::from_f64(*x));
+                    let pair = if function == 57 {
+                        ricemath_special::bessel_real::bessel_jy_nu(nu, x)
+                    } else {
+                        ricemath_special::bessel_real::bessel_ik_nu(nu, x)
+                    }.map_err(CallError::Core)?;
+                    out.clear();
+                    out.push(pair.0.to_f64());
+                    out.push(pair.1.to_f64());
+                    return Ok(());
+                }
+                (59, [n, count]) => {
+                    let n = checked_order(*n).map_err(CallError::Core)?;
+                    let count = checked_order(*count).map_err(CallError::Core)?;
+                    // A count above 100000 is refused: the module allocates the list.
+                    if count > 100_000 {
+                        return Err(CallError::Core(ricemath_special::Error::InvalidInput {
+                            name: "count",
+                            reason: "must be at most 100000",
+                        }));
+                    }
+                    let mut zeros = vec![T::from_f64(0.0); count as usize];
+                    ricemath_special::bessel_zeros::bessel_j_zeros(n, &mut zeros).map_err(CallError::Core)?;
+                    out.clear();
+                    out.extend(zeros.iter().map(|z| z.to_f64()));
+                    return Ok(());
                 }
                 $(($id, [$($arg),+]) => ricemath_special::$module::$f($(T::from_f64(*$arg)),+),)+
                 $(($tid, [$($targ),+]) => ricemath_special::$tmodule::$tf($(T::from_f64(*$targ)),+),)+
@@ -121,6 +157,12 @@ functions! {
     (45, c"struve_h1", struve, struve_h1, x);
     (46, c"struve_l0", struve, struve_l0, x);
     (47, c"struve_l1", struve, struve_l1, x);
+    (48, c"bessel_j_nu", bessel_real, bessel_j_nu, nu, x);
+    (49, c"bessel_y_nu", bessel_real, bessel_y_nu, nu, x);
+    (50, c"bessel_i_nu", bessel_real, bessel_i_nu, nu, x);
+    (51, c"bessel_k_nu", bessel_real, bessel_k_nu, nu, x);
+    (52, c"bessel_i_nu_scaled", bessel_real, bessel_i_nu_scaled, nu, x);
+    (53, c"bessel_k_nu_scaled", bessel_real, bessel_k_nu_scaled, nu, x);
 }
 /// Failure of a measured call: a detail ready for the caller.
 pub type DetailError = Box<RmSpecialErrorDetail>;
@@ -271,6 +313,7 @@ fn dispatch_u<T: Float>(
         45 => g!(struve::struve_h1_propagate),
         46 => g!(struve::struve_l0_propagate),
         47 => g!(struve::struve_l1_propagate),
+        48..=59 => Err(bad("no measured form for this function")),
         _ => Err(bad("unknown function number")),
     }
 }
@@ -441,7 +484,7 @@ exports! {
     rm_special_wasm_detail_ptr() -> u32, STATE.with(|s| wasm_address(core::ptr::from_ref(&s.borrow().detail)));
     "Returns a nul-terminated core argument name, or zero for an unknown position.",
     rm_special_wasm_arg_name(function: u32, index: u32) -> u32, arg_name_ptr(function, index);
-    "Returns the number of callable functions.", rm_special_wasm_function_count() -> u32, 48;
+    "Returns the number of callable functions.", rm_special_wasm_function_count() -> u32, 60;
     "Returns a nul-terminated function name, or zero for an unknown number.",
     rm_special_wasm_function_name(function: u32) -> u32,
     FUNCTION_NAMES.get(function as usize).map_or(0, |n| wasm_address(n.as_ptr()));
@@ -573,7 +616,7 @@ mod tests {
     #[test]
     fn bad_calls_clear_results_and_record_reason() {
         for (id, args, reason) in [
-            (48, vec![0.5], "unknown function number"),
+            (60, vec![0.5], "unknown function number"),
             (10, vec![0.5, 0.5], "wrong argument count"),
             (1, vec![0.5, 0.5], "wrong argument count"),
         ] {
@@ -620,8 +663,8 @@ mod tests {
                 .collect::<Vec<_>>(),
             names.as_slice()
         );
-        assert_eq!(rm_special_wasm_function_count(), 48);
-        assert_eq!(rm_special_wasm_function_name(48), 0);
+        assert_eq!(rm_special_wasm_function_count(), 60);
+        assert_eq!(rm_special_wasm_function_name(60), 0);
         // SAFETY: kind_name returns a static, null-terminated C string.
         let name = unsafe { CStr::from_ptr(kind_name(100)) };
         assert_eq!(name.to_bytes(), b"bad_call");
