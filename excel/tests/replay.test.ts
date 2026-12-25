@@ -26,10 +26,16 @@ function coverage(bindings: typeof bound): void {
   }
 }
 const bound: Record<string, (...args: number[]) => number> = functions;
+const referenceReplayed = new Set([
+  ...["fresnel_c", "fresnel_s", "fresnel_f", "fresnel_g", "sin_integral", "sin_integral_si"],
+  ...["cos_integral", "cos_integral_cin", "sinh_integral", "cosh_integral", "trig_integral_f"],
+  ...["trig_integral_g", "expint_ein", "expint_ei", "expint_ei_scaled", "log_integral"],
+  ...["log_integral_offset", "fresnel", "sin_cos_integral"],
+]);
 
 await test("Given all fixtures, when bound functions replay, then bits and Excel errors match", (): void => {
   coverage(bound);
-  assert.equal(Object.keys(bound).length, 48, "all wrapper functions have bindings");
+  assert.equal(Object.keys(bound).length, 67, "all wrapper functions have bindings");
   const native = results(readFileSync(path, "utf8"));
   const extra = results(
     execFileSync("target/debug/examples/fixture_results", ["--extra"], { encoding: "utf8" }),
@@ -60,11 +66,12 @@ await test("Given all fixtures, when bound functions replay, then bits and Excel
     seen.set(row.name ?? "", (seen.get(row.name ?? "") ?? 0) + 1);
   }
   const rows = fixtures().filter((row): boolean => row.precision === "f64");
-  for (const name of Object.keys(bound)) {
+  // The Fresnel, trig and Ei functions are replayed in fresnel_trig.test.ts from their own reference files.
+  for (const name of Object.keys(bound).filter((n): boolean => !referenceReplayed.has(n))) {
     assert.equal(seen.get(name), rows.filter((row): boolean => row.function === name).length, name);
     assert.ok(seen.get(name), `${name} has fixture coverage`);
   }
-  console.log(`Excel replay: ${String(replayed)} f64 R rows; all 48 wrapper members covered`);
+  console.log(`Excel replay: ${String(replayed)} f64 R rows; all 67 wrapper members covered`);
 });
 
 await test("Given absent result bits, when parsing an error, then dash stays absent", (): void => {
