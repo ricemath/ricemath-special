@@ -27,10 +27,15 @@ fn column(seed: usize, n: usize) -> Vec<f64> {
     (0..n)
         .map(|k| {
             if k % 4 == 0 {
-                special[(k / 4 + seed) % special.len()]
+                special
+                    .get((k / 4 + seed) % special.len())
+                    .copied()
+                    .unwrap_or(0.0)
             } else {
                 // A Weyl sequence over [-5, 40): call arguments, not expected values.
-                let t = (((k * (seed + 3)) as f64) * 0.618_033_988_749_894_9) % 1.0;
+                let t = (f64::from(u32::try_from(k * (seed + 3)).unwrap_or(0))
+                    * 0.618_033_988_749_894_9)
+                    % 1.0;
                 -5.0 + 45.0 * t
             }
         })
@@ -38,7 +43,7 @@ fn column(seed: usize, n: usize) -> Vec<f64> {
 }
 
 fn c_call(function: usize, cols: &[Vec<f64>], out: &mut [f64], status: &mut [i32]) -> i32 {
-    let ptrs: Vec<*const f64> = cols.iter().map(|c| c.as_ptr()).collect();
+    let ptrs: Vec<*const f64> = cols.iter().map(Vec::as_ptr).collect();
     let outs = [out.as_mut_ptr()];
     // SAFETY: the columns, the output and the status all have `out.len()` entries.
     unsafe {
