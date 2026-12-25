@@ -1967,6 +1967,8 @@ The polylogarithm `Li_s(x)` is the sum of `x^n / n^s` for `n = 1, 2, ...`. The F
 
 **It fails when:** `s` or `x` is not finite, or `s <= -1` (invalid input). The result is above the largest number (no value).
 
+**Uncertain form:** `fermi_dirac_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for each input, in the order of the plain call. `fermi_dirac_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite s above -1 and finite x; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** corners (a formula change that the full gradient covers: the result is given with a near_limit warning and the larger std_dev) at the method switches of the plain call; no jump is known inside the range. An output with no finite slope (a pole or an overflow) is unavailable and the reason is given; a function with one output then gives an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 **Method:** Series for `x <= -ln 2`; otherwise a fixed tanh-sinh quadrature of the integral, split at the knee `t = x`.
 
 **More detail:** The relative error is at most 3.2e-14 in the tests. For example `fermi_dirac(0.5_f64, 0.0)` is 0.765147024625408.
@@ -1984,6 +1986,8 @@ The polylogarithm `Li_s(x)` is the sum of `x^n / n^s` for `n = 1, 2, ...`. The F
 **Result:** The value `F_(-1/2)(x)`, no unit.
 
 **It fails when:** `x` is not finite (invalid input). The result is above the largest number (no value).
+
+**Uncertain form:** none. `fermi_dirac_minus_half` takes plain numbers only. Reason: a one-argument wrapper of `fermi_dirac`; use `fermi_dirac_u` with order -0.5.
 
 **Method:** The same as [fermi_dirac](#fermi_dirac) with the fixed order.
 
@@ -2003,6 +2007,8 @@ The polylogarithm `Li_s(x)` is the sum of `x^n / n^s` for `n = 1, 2, ...`. The F
 
 **It fails when:** `x` is not finite (invalid input). The result is above the largest number (no value).
 
+**Uncertain form:** none. `fermi_dirac_half` takes plain numbers only. Reason: a one-argument wrapper of `fermi_dirac`; use `fermi_dirac_u` with order 0.5.
+
 **Method:** The same as [fermi_dirac](#fermi_dirac) with the fixed order.
 
 **More detail:** The relative error is at most 3.2e-14 in the tests. For example `fermi_dirac_half(5.0_f64)` is 8.844208895242954`.
@@ -2020,6 +2026,8 @@ The polylogarithm `Li_s(x)` is the sum of `x^n / n^s` for `n = 1, 2, ...`. The F
 **Result:** The value `F_(3/2)(x)`, no unit.
 
 **It fails when:** `x` is not finite (invalid input). The result is above the largest number (no value).
+
+**Uncertain form:** none. `fermi_dirac_three_halves` takes plain numbers only. Reason: a one-argument wrapper of `fermi_dirac`; use `fermi_dirac_u` with order 1.5.
 
 **Method:** The same as [fermi_dirac](#fermi_dirac) with the fixed order.
 
@@ -2039,6 +2047,8 @@ The polylogarithm `Li_s(x)` is the sum of `x^n / n^s` for `n = 1, 2, ...`. The F
 **Result:** The value `G_s(x)`, no unit. `G_s(0)` is `zeta(s+1)`.
 
 **It fails when:** `s` or `x` is not finite, `s <= -1`, `x > 0`, or `x = 0` with `s <= 0` (invalid input). The text "not supported" (no value) means a non-whole `s + 1` within 0.01 of a whole number for `-ln 2 < x < 0`.
+
+**Uncertain form:** `bose_einstein_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for each input, in the order of the plain call. `bose_einstein_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite s above -1 and x at most 0; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** corners (a formula change that the full gradient covers: the result is given with a near_limit warning and the larger std_dev) at the method switches of the plain call; no jump is known inside the range. An output with no finite slope (a pole or an overflow) is unavailable and the reason is given; a function with one output then gives an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
 **Method:** Series for `x <= -ln 2`; otherwise the expansion in `x` with `zeta` and `Gamma`.
 
