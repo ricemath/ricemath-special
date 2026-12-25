@@ -1,7 +1,7 @@
 //! Replay the real-order Bessel and zero reference files through the C boundary.
 
 // SAFETY of every unsafe call below: each output pointer is a live local, and detail is null or a live local struct.
-#![allow(
+#![expect(
     clippy::undocumented_unsafe_blocks,
     reason = "test calls with live local pointers"
 )]

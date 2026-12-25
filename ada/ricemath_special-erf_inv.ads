@@ -13,13 +13,27 @@ is
 
    package R renames X.R;
 
+   pragma
+     Annotate
+       (Gnatcheck,
+        Exempt_On,
+        "Recursive_Subprograms",
+        "recursion is one step by the symmetry");
    function Erf_Inv (P : Real) return R.Result;
+   pragma Annotate (Gnatcheck, Exempt_Off, "Recursive_Subprograms");
    --  The x with erf(x) = p. Units: none.
    --  Errors: Invalid_Input "p" when p is NaN, infinite or outside [-1, 1];
    --  No_Value at p = -1 or 1; No_Convergence after 100 Newton steps.
    --  p = 0 returns 0.
 
+   pragma
+     Annotate
+       (Gnatcheck,
+        Exempt_On,
+        "Recursive_Subprograms",
+        "recursion is one step by the symmetry");
    function Erfc_Inv (Q : Real) return R.Result;
+   pragma Annotate (Gnatcheck, Exempt_Off, "Recursive_Subprograms");
    --  The x with erfc(x) = q. Units: none.
    --  Errors: Invalid_Input "q" outside [0, 2]; No_Value at q = 0 or 2;
    --  No_Convergence as Erf_Inv. q = 1 returns 0.

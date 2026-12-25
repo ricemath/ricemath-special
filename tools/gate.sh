@@ -166,7 +166,7 @@ FIXED = (
     "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
     "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
 )
-FOLDERS = ("src/", "tests/", "examples/")
+FOLDERS = ("src/", "tests/", "examples/", "benches/")
 # Paths outside the fixed list that a test or the build reads (the include key of Cargo.toml).
 EXTRA = ()
 REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
@@ -473,6 +473,36 @@ python3 -m venv --system-site-packages target/pyo3-venv
 (cd target/pyo3-run && env -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$WHEEL_ROOT/target/pyo3-run/site" \
   RICEMATH_SPECIAL_LIB="$WHEEL_ROOT/target/release/libricemath_special_capi.so" \
   "$WHEEL_ROOT/target/pyo3-venv/bin/python" -m pytest -q -p no:cacheprovider --rootdir . "$WHEEL_ROOT/python/pyo3/tests")
+
+step "Python: keep.rs lists every C function, free-threaded feature checks, source package installs with no C library"
+python3 -I tools/gen_keep.py --check
+(cd python/pyo3 && cargo check --offline --locked $J --target-dir "$WHEEL_ROOT/target/pyo3-ft" --no-default-features --features free-threaded)
+rm -rf target/sdist-out target/sdist-check
+(cd python && maturin sdist --out "$WHEEL_ROOT/target/sdist-out")
+python3 -I - target/sdist-out <<'PY'
+import sys
+import tarfile
+from pathlib import Path
+
+archives = sorted(Path(sys.argv[1]).glob("*.tar.gz"))
+if len(archives) != 1:
+    raise SystemExit(f"source package: expected one .tar.gz, found {archives}")
+with tarfile.open(archives[0]) as tar:
+    names = [member.name.split("/", 1)[1] for member in tar.getmembers() if "/" in member.name]
+bad = [n for n in names if n.endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd")) or "/_lib/" in n]
+if bad:
+    raise SystemExit(f"source package holds built files: {bad}")
+for want in ("Cargo.toml", "Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs", "capi/Cargo.toml",
+             "capi/src/lib.rs", "python/pyo3/Cargo.toml", "python/pyo3/Cargo.lock", "python/pyo3/src/lib.rs",
+             "python/pyo3/src/keep.rs"):
+    if want not in names:
+        raise SystemExit(f"source package lacks {want}")
+for folder in ("src/", "capi/src/", "python/pyo3/src/"):
+    if not any(n.startswith(folder) and n.endswith(".rs") for n in names):
+        raise SystemExit(f"source package has no Rust source under {folder}")
+print("source package contents checked")
+PY
+bash tools/python/sdist_install_check.sh target/sdist-out target/python/fixture_results.tsv
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath RICEMATH_REPO_TESTS=1
 step "R: package of r/ over the C library, installed and tested under testthat"
