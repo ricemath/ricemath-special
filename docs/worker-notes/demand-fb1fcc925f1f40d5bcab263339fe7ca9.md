@@ -1,1 +1,2 @@
 Task: conflict already resolved in HEAD (no markers). Gate red at uncertainty_guide; investigating.
+- 2026-12-25T02:12:01Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: CHANGELOG.md, README.md, ada/ricemath_special-erf_inv.adb, ada/ricemath_special-erf_inv.ads, ada/tests/erf_inv_tests.adb, ada/tests/erf_inv_tests.ads, ada/tests/test_runner.adb, docs/ada.md, docs/go.md, docs/guide/index.md, docs/guide/numbers-with-an-uncertainty.md, docs/pages/functions.md.
