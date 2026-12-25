@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check the text that a user reads for words about the work on the library.
 
 Standard library only. Run from anywhere:
@@ -48,32 +47,23 @@ def problems(text):
     return found
 
 
-def markdown_prose(text):
-    """Blank out fenced code blocks, keeping line numbers."""
+def keep_lines(text, pattern=None, group=0):
+    """Blank out lines that are not wanted, keeping line numbers.
+
+    With no pattern, fenced code blocks are blanked. With a pattern, only
+    group `group` of each matching line is kept.
+    """
     out, fenced = [], False
     for line in text.splitlines():
-        if line.lstrip().startswith("```"):
-            fenced = not fenced
-            out.append("")
+        if pattern is None:
+            if line.lstrip().startswith("```"):
+                fenced = not fenced
+                out.append("")
+            else:
+                out.append("" if fenced else line)
         else:
-            out.append("" if fenced else line)
-    return "\n".join(out)
-
-
-def citation_text(text):
-    """Keep only the value of the citation fields of a spec file."""
-    out = []
-    for line in text.splitlines():
-        m = CITATION.match(line)
-        out.append(m.group(2) if m else "")
-    return "\n".join(out)
-
-
-def doc_comment_text(text):
-    out = []
-    for line in text.splitlines():
-        m = DOC_COMMENT.match(line)
-        out.append(m.group(2) if m else "")
+            m = pattern.match(line)
+            out.append(m.group(group) if m else "")
     return "\n".join(out)
 
 
@@ -91,13 +81,13 @@ def user_files():
 def check_repo():
     bad = []
     for path in user_files():
-        text = markdown_prose(path.read_text(encoding="utf-8"))
+        text = keep_lines(path.read_text(encoding="utf-8"))
         bad += [(path, n, msg) for n, msg in problems(text)]
     for path in sorted((ROOT / "spec").glob("*.yaml")):
-        text = citation_text(path.read_text(encoding="utf-8"))
+        text = keep_lines(path.read_text(encoding="utf-8"), CITATION, 2)
         bad += [(path, n, msg) for n, msg in problems(text)]
     for path in sorted((ROOT / "src").rglob("*.rs")):
-        text = doc_comment_text(path.read_text(encoding="utf-8"))
+        text = keep_lines(path.read_text(encoding="utf-8"), DOC_COMMENT, 2)
         bad += [(path, n, msg) for n, msg in problems(text)]
     for path, n, msg in bad:
         print(f"{path.relative_to(ROOT)}:{n}: {msg}")
@@ -119,12 +109,12 @@ def self_test():
     failed = 0
     for text, want in cases:
         got = len(problems(text))
-        if got == 0 and want == 0 or (got > 0 and want > 0):
+        if (got > 0) == (want > 0):
             continue
         failed += 1
         print(f"self-test FAIL: {text!r}: found {got}, want {'a problem' if want else 'none'}")
     fence = "```\nplan row inside code\n```\n"
-    if problems(markdown_prose(fence)):
+    if problems(keep_lines(fence)):
         failed += 1
         print("self-test FAIL: code block was checked")
     if failed:
