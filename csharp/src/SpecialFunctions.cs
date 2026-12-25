@@ -23,7 +23,7 @@ public static partial class SpecialFunctions
         }
 
         int raw = Native.ErrorKind(code);
-        return raw is >= 1 and <= 6 ? (SpecialErrorKind)raw : SpecialErrorKind.UnknownError;
+        return raw is >= 1 and <= 8 ? (SpecialErrorKind)raw : SpecialErrorKind.UnknownError;
     }
 
     /// <summary>Gives the C name of the kind of an encoded C error code, such as invalid_input.</summary>
