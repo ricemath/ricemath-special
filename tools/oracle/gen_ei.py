@@ -17,8 +17,13 @@ mp: Any = importlib.import_module("mpmath")
 scipy: Any = importlib.import_module("scipy")
 sp: Any = importlib.import_module("scipy.special")
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
-NAMES = ("expint_ein", "expint_ei", "expint_ei_scaled", "log_integral", "log_integral_offset")
-GAMMA = None
+NAMES = (
+    "expint_ein",
+    "expint_ei",
+    "expint_ei_scaled",
+    "log_integral",
+    "log_integral_offset",
+)
 
 
 def lit(v: float) -> str:
@@ -79,20 +84,52 @@ def peer(name: str, x: float) -> float:
 def points() -> dict[str, list[float]]:
     """The argument lists of each function."""
     x0 = float(x0_value())
-    pos = [10.0 ** (e / 4) for e in range(-1200, 12, 6)] + [0.5, 1.0, 2.0, 3.0, 39.9, 40.0, 40.1, 709.0, 700.0]
+    pos = [10.0 ** (e / 4) for e in range(-1200, 12, 6)] + [
+        0.5,
+        1.0,
+        2.0,
+        3.0,
+        39.9,
+        40.0,
+        40.1,
+        709.0,
+        700.0,
+    ]
     pos = [p for p in pos if p <= 700.0]
-    neg = [-10.0 ** (e / 2) for e in range(-600, 7, 6)] + [-1.0, -2.0, -700.0]
+    neg = [-(10.0 ** (e / 2)) for e in range(-600, 7, 6)] + [-1.0, -2.0, -700.0]
     neg = [p for p in neg if p >= -700.0]
     near = []
     for i in range(25):
-        d = 10.0 ** (-6 + i * 6 / 24 * -1) if i else 1e-6
         d = 1e-6 * 10.0 ** (-i / 3)
         near += [x0 + d, x0 - d]
     li_pos = [10.0 ** (e / 4) for e in range(-40, 1201, 12)]
-    li_pos = [v for v in li_pos if v != 1.0] + [0.5, 0.9, 0.999999, 1.000001, 1.1, 1.4, 2.0, 1e6]
+    li_pos = [v for v in li_pos if v != 1.0] + [
+        0.5,
+        0.9,
+        0.999999,
+        1.000001,
+        1.1,
+        1.4,
+        2.0,
+        1e6,
+    ]
     e_x0 = float(mp.exp(x0_value()))
     near_li = [e_x0 * (1 + s * 10.0 ** (-j / 2)) for j in range(6, 16) for s in (1, -1)]
-    off = [2.0000000001, 2.001, 2.1, 2.5, 2.6, 2.7, 3.0, 10.0, 1e3, 1e6, 1e10, 1e100, 1e300]
+    off = [
+        2.0000000001,
+        2.001,
+        2.1,
+        2.5,
+        2.6,
+        2.7,
+        3.0,
+        10.0,
+        1e3,
+        1e6,
+        1e10,
+        1e100,
+        1e300,
+    ]
     return {
         "expint_ein": [*pos, *neg, *near, 1e-6, -1e-6],
         "expint_ei": [*pos, *neg, *near],
@@ -124,7 +161,9 @@ def error_rows() -> list[list[str]]:
     for x in (-1.0, -1e-300):
         out.append(["log_integral", repr(x), "InvalidInput:x", "-", "-", "-", "-"])
     for x in (1.0, 1.9999999999999998, 0.0, -1.0):
-        out.append(["log_integral_offset", repr(x), "InvalidInput:x", "-", "-", "-", "-"])
+        out.append(
+            ["log_integral_offset", repr(x), "InvalidInput:x", "-", "-", "-", "-"]
+        )
     out.append(["expint_ei", "0.0", "-inf", "-", "-", "-", "-"])
     out.append(["log_integral", "1.0", "-inf", "-", "-", "-", "-"])
     out.append(["expint_ei", "720.0", "NoValue", "-", "-", "-", "-"])
@@ -166,10 +205,17 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
-    versions = (platform.python_version(), mp.__version__, np.__version__, scipy.__version__)
+    versions = (
+        platform.python_version(),
+        mp.__version__,
+        np.__version__,
+        scipy.__version__,
+    )
     header = [
         f"# generator: gen_ei.py version 1; date {date}",
-        "# Python {}; mpmath {}; numpy {}; scipy {}; precision 60 digits or more".format(*versions),
+        "# Python {}; mpmath {}; numpy {}; scipy {}; precision 60 digits or more".format(
+            *versions
+        ),
         "# O: mpmath (Ein by x 2F2(1,1;2,2;-x), ei, li); X: scipy expi and exp1 (nan where none)",
         "# bound: |y-o| <= k eps scale; scale = |o|",
         "function\tx\terror\to\tpeer\tscale\tk",
