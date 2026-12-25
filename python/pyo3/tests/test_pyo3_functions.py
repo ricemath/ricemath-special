@@ -22,6 +22,7 @@ _NAMES = _functions.NAMES
 # Inputs are made by a seeded generator: they are call arguments, not expected values.
 _SEED = 20261207
 _COUNT = 40
+_THREE = 3
 
 
 def _equal(actual: object, expected: object) -> None:
@@ -100,7 +101,7 @@ def test_keyword_calls_match(name: str) -> None:
     """Scenario: signatures match (a keyword call gives the same result)."""
     ours, theirs = getattr(native, name), getattr(_functions, name)
     names = list(inspect.signature(theirs).parameters)
-    values = (3.0, 2.5, 0.25) if len(names) <= 3 else (3.0, 2.5, 4.0, 0.25)
+    values = (3.0, 2.5, 0.25) if len(names) <= _THREE else (3.0, 2.5, 4.0, 0.25)
     keywords = dict(zip(names, _adapt(name, values), strict=False))
     _equal(_outcome(lambda: ours(**keywords), ()), _outcome(lambda: theirs(**keywords), ()))
 
