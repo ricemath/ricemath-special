@@ -28,6 +28,7 @@ The example uses `erf` at 0.5 with a standard deviation of 0.01. In each languag
 | Perl | `erf(0.5)` | `erf({ value => 0.5, std_dev => 0.01 })` |
 | Go | `special.Erf(0.5)` | `special.ErfU(special.Measured{Value: 0.5, StdDev: 0.01})` |
 | Java | `Special.erf(0.5)` | `Special.erf(new Measured(0.5, 0.01))` |
+| C# | `SpecialFunctions.Erf(0.5)` | `SpecialFunctions.Erf(new Measured(0.5, 0.01))` |
 | R | `rm_erf(0.5)` | `rm_erf(x)`, with `x` an uncertain number of your session |
 
 In JavaScript, Perl and MATLAB the library counts the inputs as independent. For correlated inputs, use the gradient of the result with your own covariance matrix: the variance is `g' C g`, with `g` the gradient and `C` the covariance of the inputs.
@@ -86,7 +87,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 1.984872612615532 +/- 0.455557591125292 (warning: near_limit: p)
 ```
 
-In Python the warning is `special.NearLimitWarning`. In JavaScript it is `{ kind: "near_limit", input }` in `warnings`. In R it is a condition of class `ricemath_near_limit`. In Java it is in `measured.warnings()`. Each names the input.
+In Python the warning is `special.NearLimitWarning`. In JavaScript it is `{ kind: "near_limit", input }` in `warnings`. In R it is a condition of class `ricemath_near_limit`. In Java it is in `measured.warnings()`. In C# it is in `measured.Warnings`. Each names the input.
 
 Some functions change their formula at a place inside their range. When your value is within 2 standard deviations of such a place, the library compares the two sides. If the step of the result across the place is at most 1 per cent of the standard deviation, it is a corner. A corner gives the result with the near_limit warning, and the larger standard deviation. If the step is larger, it is a jump, and the next section applies.
 

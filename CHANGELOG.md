@@ -4,6 +4,7 @@ Release notes for users of ricemath-special.
 
 ## Unreleased
 
+- C#: an overload with the same name for each function that has an uncertain form. Each real argument is a `Measured(Value, StdDev)`, and the result is a `MeasuredResult` with the value, the standard deviation, the gradient and the warnings. The `Propagate` methods take spans and a correlation matrix. Plain calls do not change. See csharp/README.md.
 - Rust: the module `faddeeva` with the Faddeeva function `w(z)`, the complex error functions `erf`, `erfc` and `erfi`, the Voigt line profile with its derivatives in x, sigma and gamma, and `voigt_profile_u`. A complex number is a pair `(re, im)`. No other language has them yet.
 - Rust: the module `lambert_w` with the Lambert W function (branches 0 and -1), the Wright omega function, their derivatives, forms that take the distance from the branch point -1/e, and the `_u` forms of the three functions. No other language has them yet.
 - Go: the Bessel functions J, Y, I, K (with the scaled, spherical and fill forms) and the Airy functions with their zeros, as pure Go code. See docs/go.md.
