@@ -1,6 +1,6 @@
 //! Bulk calls: one function over a whole column of real numbers.
 //!
-//! The table [`FUNCTIONS`] lists the public functions whose inputs and results are all real
+//! The table [`function_info`] lists the public functions whose inputs and results are all real
 //! numbers: each has an id (its place in the table), a name, its input names and its result
 //! names. [`call_batch`] (for `f64`) and [`call_batch_f32`] (for `f32`) call one of them for
 //! every row of the input columns. Nothing is allocated.
@@ -91,7 +91,7 @@ impl core::error::Error for BatchError {}
 /// One function of the table.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct FunctionInfo {
-    /// The id: the place of the function in [`FUNCTIONS`].
+    /// The id: the place of the function in [`function_info`].
     pub id: usize,
     /// The name of the plain function.
     pub name: &'static str,
@@ -192,17 +192,6 @@ const N_FUNCTIONS: usize = 47;
 /// The number of functions in the table.
 pub const FUNCTION_COUNT: usize = N_FUNCTIONS;
 
-/// Names of the table functions, by id.
-pub const FUNCTIONS: [&str; N_FUNCTIONS] = {
-    let mut names = [""; N_FUNCTIONS];
-    let mut i = 0;
-    while i < N_FUNCTIONS {
-        names[i] = TABLE[i].name;
-        i += 1;
-    }
-    names
-};
-
 const RESULT_NAMES: &[&str] = &["value"];
 
 /// The description of the function with this id, or `None`.
@@ -229,6 +218,12 @@ fn run<T: Copy>(
     outputs: &mut [&mut [T]],
     row_status: &mut [i32],
 ) -> Result<(), BatchError> {
+    let n = row_status.len();
+    // Every check is done before the first write.
+    let [out] = outputs else {
+        return Err(BatchError::OutputCount);
+    };
+    let out = &mut **out;
     let arity = match kernel {
         Kernel::One(_) => 1,
         Kernel::Two(_) => 2,
@@ -236,19 +231,17 @@ fn run<T: Copy>(
     if inputs.len() != arity {
         return Err(BatchError::InputCount);
     }
-    if outputs.len() != RESULT_NAMES.len() {
-        return Err(BatchError::OutputCount);
-    }
-    let n = row_status.len();
-    if outputs[0].len() != n || inputs.iter().any(|c| c.len() != n && c.len() != 1) {
+    if out.len() != n || inputs.iter().any(|c| c.len() != n && c.len() != 1) {
         return Err(BatchError::Length);
     }
-    let out = &mut *outputs[0];
+    let first = inputs.first().copied().unwrap_or(&[]);
+    let second = inputs.get(1).copied().unwrap_or(&[]);
+    // A column of length 1 is used for every row.
+    let pick = |c: &[T], i: usize| c.get(i).or_else(|| c.first()).copied().unwrap_or(nan);
     for (i, (slot, status)) in out.iter_mut().zip(row_status.iter_mut()).enumerate() {
-        let pick = |c: &[T]| if c.len() == 1 { c[0] } else { c[i] };
         let r = match kernel {
-            Kernel::One(f) => f(pick(inputs[0])),
-            Kernel::Two(f) => f(pick(inputs[0]), pick(inputs[1])),
+            Kernel::One(f) => f(pick(first, i)),
+            Kernel::Two(f) => f(pick(first, i), pick(second, i)),
         };
         match r {
             Ok(v) => {

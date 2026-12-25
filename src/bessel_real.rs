@@ -261,7 +261,7 @@ fn i_at_zero(nu: f64) -> Result<f64, Error> {
 ///
 /// Sources of the method, from `spec/bessel_real.yaml` (a locator is written only if it was read):
 ///
-/// - NIST DLMF 10.25.2, 10.25.3, 10.27.2, 10.27.3, 10.27.4 as quoted in the task text (read: via the task text); the K integral, the ratio recurrence and the Wronskian are derived, not read, and confirmed by tools/oracle/gen_bessel_real.py --check (locator: 10.25.2, 10.27.2, 10.27.3 (via the task); read: via).
+/// - NIST DLMF 10.25.2, 10.25.3, 10.27.2, 10.27.3, 10.27.4 as quoted in the task text (read: via the task text); the K integral, the ratio recurrence and the Wronskian are derived, not read, and confirmed by `tools/oracle/gen_bessel_real.py --check` (locator: 10.25.2, 10.27.2, 10.27.3 (via the task); read: via).
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn bessel_i_nu<T: Float>(nu: T, x: T) -> Result<T, Error> {
@@ -299,7 +299,7 @@ pub fn bessel_i_nu<T: Float>(nu: T, x: T) -> Result<T, Error> {
 ///
 /// Sources of the method, from `spec/bessel_real.yaml` (a locator is written only if it was read):
 ///
-/// - NIST DLMF 10.25.2, 10.25.3, 10.27.2, 10.27.3, 10.27.4 as quoted in the task text (read: via the task text); the K integral, the ratio recurrence and the Wronskian are derived, not read, and confirmed by tools/oracle/gen_bessel_real.py --check (locator: 10.25.2, 10.27.2, 10.27.3 (via the task); read: via).
+/// - NIST DLMF 10.25.2, 10.25.3, 10.27.2, 10.27.3, 10.27.4 as quoted in the task text (read: via the task text); the K integral, the ratio recurrence and the Wronskian are derived, not read, and confirmed by `tools/oracle/gen_bessel_real.py --check` (locator: 10.25.2, 10.27.2, 10.27.3 (via the task); read: via).
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn bessel_i_nu_scaled<T: Float>(nu: T, x: T) -> Result<T, Error> {
@@ -341,7 +341,7 @@ pub fn bessel_i_nu_scaled<T: Float>(nu: T, x: T) -> Result<T, Error> {
 ///
 /// Sources of the method, from `spec/bessel_real.yaml` (a locator is written only if it was read):
 ///
-/// - NIST DLMF 10.25.2, 10.25.3, 10.27.2, 10.27.3, 10.27.4 as quoted in the task text (read: via the task text); the K integral, the ratio recurrence and the Wronskian are derived, not read, and confirmed by tools/oracle/gen_bessel_real.py --check (locator: 10.25.2, 10.27.2, 10.27.3 (via the task); read: via).
+/// - NIST DLMF 10.25.2, 10.25.3, 10.27.2, 10.27.3, 10.27.4 as quoted in the task text (read: via the task text); the K integral, the ratio recurrence and the Wronskian are derived, not read, and confirmed by `tools/oracle/gen_bessel_real.py --check` (locator: 10.25.2, 10.27.2, 10.27.3 (via the task); read: via).
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn bessel_k_nu<T: Float>(nu: T, x: T) -> Result<T, Error> {
@@ -379,7 +379,7 @@ pub fn bessel_k_nu<T: Float>(nu: T, x: T) -> Result<T, Error> {
 ///
 /// Sources of the method, from `spec/bessel_real.yaml` (a locator is written only if it was read):
 ///
-/// - NIST DLMF 10.25.2, 10.25.3, 10.27.2, 10.27.3, 10.27.4 as quoted in the task text (read: via the task text); the K integral, the ratio recurrence and the Wronskian are derived, not read, and confirmed by tools/oracle/gen_bessel_real.py --check (locator: 10.25.2, 10.27.2, 10.27.3 (via the task); read: via).
+/// - NIST DLMF 10.25.2, 10.25.3, 10.27.2, 10.27.3, 10.27.4 as quoted in the task text (read: via the task text); the K integral, the ratio recurrence and the Wronskian are derived, not read, and confirmed by `tools/oracle/gen_bessel_real.py --check` (locator: 10.25.2, 10.27.2, 10.27.3 (via the task); read: via).
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn bessel_k_nu_scaled<T: Float>(nu: T, x: T) -> Result<T, Error> {

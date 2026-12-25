@@ -89,7 +89,7 @@ fn each_table_function_has_a_references_part_in_its_rustdoc() {
         let (module, rest) = rest.split_once("::").unwrap();
         let name = rest.split(',').next().unwrap();
         let src = fs::read_to_string(root().join(format!("src/{module}.rs"))).unwrap();
-        let sig = format!("pub fn {name}<");
+        let sig = format!("\npub fn {name}<");
         let at = src.find(&sig).unwrap();
         let before: Vec<&str> = src[..at]
             .lines()
