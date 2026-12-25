@@ -34,8 +34,8 @@ FUNCS = [
     ("fresnel_s", mp.fresnels, "both", 1e6),
     ("fresnel_f", lambda x: fres_fg(x)[0], "nonneg", 1e6),
     ("fresnel_g", lambda x: fres_fg(x)[1], "nonneg", 1e6),
-    ("sin_integral", mp.si_full if hasattr(mp, "si_full") else (lambda x: mp.si(x) + mp.pi / 2), "both", 1e6),
-    ("sin_integral_si", mp.si, "both", 1e6),
+    ("sin_integral", mp.si, "both", 1e6),
+    ("sin_integral_si", lambda x: mp.si(x) - mp.pi / 2, "both", 1e6),
     ("cos_integral", mp.ci, "pos", 1e6),
     ("cos_integral_cin", cin, "both", 1e6),
     ("sinh_integral", mp.shi, "both", 700.0),
@@ -73,8 +73,6 @@ def main():
             for sg in signs:
                 xv = sg * x
                 v = func(mp.mpf(xv))
-                if name == "sin_integral_si" and sg < 0:
-                    pass
                 zero = "z" if name in ZERO_NEAR and abs(v) < 0.1 else "-"
                 rows.append(f"{name}\t{xv!r}\t{mp.nstr(v, 40)}\t{zero}")
     (ROOT / "tests/data/fresnel_trig.tsv").write_text("\n".join(rows) + "\n", encoding="utf-8")
