@@ -82,6 +82,8 @@
 \alias{rm_hypot3_f32}
 \alias{rm_logsumexp}
 \alias{rm_logsumexp_f32}
+\alias{rm_logsumexp_weighted}
+\alias{rm_logsumexp_weighted_f32}
 \alias{rm_erfi}
 \alias{rm_erfi_f32}
 \alias{rm_ln_erfc}
@@ -339,6 +341,8 @@ rm_hypot3(x, y, z)
 rm_hypot3_f32(x, y, z)
 rm_logsumexp(x)
 rm_logsumexp_f32(x)
+rm_logsumexp_weighted(x, w)
+rm_logsumexp_weighted_f32(x, w)
 rm_erfi(x)
 rm_erfi_f32(x)
 rm_ln_erfc(x)
@@ -523,6 +527,7 @@ rm_version()
 \item{q}{One number with no unit.}
 \item{s}{One number with no unit.}
 \item{t}{One number with no unit.}
+\item{w}{One number with no unit.}
 \item{x}{One number with no unit.}
 \item{y}{One number with no unit.}
 \item{z}{One number with no unit.}
