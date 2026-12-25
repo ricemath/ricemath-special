@@ -1994,6 +1994,10 @@ The Lambert W function `W(x)` is the inverse of `w exp(w)`: it solves `w exp(w) 
 
 **What it is:** The Ada package `Ricemath_Special.Erf_Inv` now has `Erf_Inv`, `Erfc_Inv`, `Normal_Quantile`, `Normal_Quantile_Upper` and `Ln_Normal_Quantile`. All inputs and results have no unit. Errors: `Invalid_Input` for an input outside its domain, `No_Value` at the infinite ends, `No_Convergence` after 100 solver steps. Example: `Normal_Quantile (0.975)` gives 1.95996398454005 in `Long_Float`. See [the Ada page](https://github.com/ricemath/ricemath-special/blob/main/docs/ada.md).
 
+## Ada: Bessel and Airy functions
+
+**What it is:** The Ada packages `Ricemath_Special.Bessel` and `Ricemath_Special.Airy` now have these 33 functions of the C library: `airy`, `airy_ai`, `airy_ai_zeros`, `airy_aie`, `airy_aip`, `airy_aip_zeros`, `airy_aipe`, `airy_bi`, `airy_bi_zeros`, `airy_bie`, `airy_bip`, `airy_bip_zeros`, `airy_bipe`, `bessel_j0`, `bessel_j1`, `bessel_y0`, `bessel_y1`, `bessel_i0`, `bessel_i0e`, `bessel_i1`, `bessel_i1e`, `bessel_k0`, `bessel_k0e`, `bessel_k1`, `bessel_k1e`, `bessel_j_fill`, `bessel_y_fill`, `bessel_i_fill`, `bessel_ie_fill`, `bessel_k_fill`, `bessel_ke_fill`, `spherical_bessel_j` and `spherical_bessel_y`. All inputs and results have no unit. The fill and zeros functions are procedures that write into an array and give a `Status`. Errors: `Invalid_Input` for an input that is not finite or outside its domain, `No_Value` for a pole or an overflow. Example: `Airy_Ai (0.0)` gives 0.355028053887817 in `Long_Float`. See [the Ada page](https://github.com/ricemath/ricemath-special/blob/main/docs/ada.md).
+
 ## Faddeeva function, complex error functions and Voigt profile
 
 The Faddeeva function `w(z) = exp(-z^2) erfc(-i z)` is the complex error function in the scaled form that does not overflow in the upper half plane. The crate has no complex type: a complex number is a pair `(re, im)`. Its real part is the Voigt line profile, the shape of a spectral line that has both Gaussian (Doppler) and Lorentz (collision, natural) broadening. The profile has unit area; `sigma = 0` gives the Lorentz profile and `gamma = 0` the Gaussian profile. These functions are in the Rust module `ricemath_special::faddeeva`; no other language has them yet.
@@ -3259,7 +3263,7 @@ These functions compute the Riemann zeta function and the Dirichlet L-functions 
 
 **How it fits:** [hurwitz_zeta_complex](#hurwitz_zeta_complex) is the general case; [hardy_z](#hardy_z) is `zeta` on the critical line as a real function.
 
-**Uncertain form:** none. Reason: the result is a complex pair and the crate has no measured type for a pair.
+**Uncertain form:** none. This function takes plain numbers only. Reason: the result is a complex pair and the crate has no measured type for a pair.
 
 ### hurwitz_zeta_complex
 
@@ -3279,7 +3283,7 @@ These functions compute the Riemann zeta function and the Dirichlet L-functions 
 
 **How it fits:** [dirichlet_l](#dirichlet_l) is a sum of these values.
 
-**Uncertain form:** none. Reason: the result is a complex pair.
+**Uncertain form:** none. This function takes plain numbers only. Reason: the result is a complex pair.
 
 ### riemann_siegel_theta
 
@@ -3298,7 +3302,7 @@ These functions compute the Riemann zeta function and the Dirichlet L-functions 
 
 **How it fits:** [hardy_z](#hardy_z) and [gram_point](#gram_point) use it.
 
-**Uncertain form:** `riemann_siegel_theta_u`, with a central-difference slope (first order rule).
+**Uncertain form:** `riemann_siegel_theta_u`, with a central-difference slope (first order rule). **Limits that give a warning:** finite t; a value within 2 std_dev of a limit gives a near_limit warning. **Corners and jumps:** none.
 
 ### hardy_z
 
@@ -3317,7 +3321,7 @@ These functions compute the Riemann zeta function and the Dirichlet L-functions 
 
 **How it fits:** [zeta_zero](#zeta_zero) finds the zeros of this function.
 
-**Uncertain form:** `hardy_z_u`, with a central-difference slope (first order rule).
+**Uncertain form:** `hardy_z_u`, with a central-difference slope (first order rule). **Limits that give a warning:** finite t within the measured range; a value within 2 std_dev of a limit gives a near_limit warning. **Corners and jumps:** none.
 
 ### gram_point
 
@@ -3336,7 +3340,7 @@ These functions compute the Riemann zeta function and the Dirichlet L-functions 
 
 **How it fits:** [zeta_zero](#zeta_zero) brackets the zeros by Gram points.
 
-**Uncertain form:** none. Reason: `n` is an integer.
+**Uncertain form:** none. This function takes plain numbers only. Reason: `n` is an integer.
 
 ### zeta_zero
 
@@ -3355,7 +3359,7 @@ These functions compute the Riemann zeta function and the Dirichlet L-functions 
 
 **How it fits:** It uses [hardy_z](#hardy_z) and [gram_point](#gram_point).
 
-**Uncertain form:** none. Reason: `n` is an integer.
+**Uncertain form:** none. This function takes plain numbers only. Reason: `n` is an integer.
 
 ### stieltjes_gamma
 
@@ -3374,7 +3378,7 @@ These functions compute the Riemann zeta function and the Dirichlet L-functions 
 
 **How it fits:** It describes the behaviour of [zeta_complex](#zeta_complex) near `s = 1`.
 
-**Uncertain form:** none. Reason: `k` is an integer.
+**Uncertain form:** none. This function takes plain numbers only. Reason: `k` is an integer.
 
 ### dirichlet_l
 
@@ -3394,6 +3398,6 @@ These functions compute the Riemann zeta function and the Dirichlet L-functions 
 
 **How it fits:** It sums [hurwitz_zeta_complex](#hurwitz_zeta_complex).
 
-**Uncertain form:** none. Reason: the result is a complex pair.
+**Uncertain form:** none. This function takes plain numbers only. Reason: the result is a complex pair.
 
 **When not to use this:** Use another tool for more than 15 digits, for zeros at great height and for formal proofs: PARI/GP, mpmath, FLINT or SageMath.

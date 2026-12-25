@@ -11,6 +11,8 @@ with Ricemath_Special.Erf;
 with Erfcx_Tests;
 with Stable_Tests;
 with Struve_Tests;
+with Airy_Tests;
+with Bessel_Tests;
 with Gamma_Tests;
 with Beta_Tests;
 with Incomplete_Gamma_Tests;
@@ -354,6 +356,18 @@ is
       Struve_Tests;
    end Check_Struve;
 
+   procedure Check_Bessel (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Bessel_Tests;
+   end Check_Bessel;
+
+   procedure Check_Airy (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Airy_Tests;
+   end Check_Airy;
+
    procedure Check_Gamma (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
@@ -424,6 +438,10 @@ is
         (T, Check_Erfcx'Unrestricted_Access, "scaled error functions");
       Register_Routine
         (T, Check_Struve'Unrestricted_Access, "Struve functions");
+      Register_Routine
+        (T, Check_Bessel'Unrestricted_Access, "Bessel functions");
+      Register_Routine
+        (T, Check_Airy'Unrestricted_Access, "Airy functions");
       Register_Routine
         (T, Check_Erf_Replay'Unrestricted_Access, "erf and erfc replay");
       Register_Routine
