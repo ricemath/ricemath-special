@@ -19,7 +19,8 @@ mp = importlib.import_module("mpmath")
 scipy = importlib.import_module("scipy")
 sp = importlib.import_module("scipy.special")
 
-setattr(mp.mp, "dps", 30)
+DPS_ATTR = "dps"
+setattr(mp.mp, DPS_ATTR, 30)
 LO, HI = mp.mpf("1e-300"), mp.mpf("1e300")
 
 
