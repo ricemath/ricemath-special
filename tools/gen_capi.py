@@ -27,6 +27,23 @@ FIXED = {
         "double *out, double *sign, rm_special_error_detail *detail);\n"
         "int32_t rm_special_logsumexp_weighted_f32(const float *x, const float *w, uint64_t len, "
         "float *out, float *sign, rm_special_error_detail *detail);"),
+    ("$name(re: $ty, im: $ty, q: u32, n: u32, out: *mut $ty, "
+     "detail: *mut RmSpecialErrorDetail) -> i32"): "\n".join(
+        "/* Dirichlet L-function; the character has the Conrey label q, n; "
+        "out points to two values: the real and the imaginary part */\n"
+        f"int32_t rm_special_dirichlet_l{sfx}({k} re, {k} im, uint32_t q, uint32_t n, {k} *out, "
+        "rm_special_error_detail *detail);" for sfx, k in (("", "double"), ("_f32", "float"))),
+    ("$name(q: u32, n: u32, m: u32, out: *mut $ty, "
+     "detail: *mut RmSpecialErrorDetail) -> i32"): "\n".join(
+        "/* the value chi(m) of the character with the Conrey label q, n; "
+        "out points to two values: the real and the imaginary part */\n"
+        f"int32_t rm_special_dirichlet_character_value{sfx}(uint32_t q, uint32_t n, uint32_t m, "
+        f"{k} *out, rm_special_error_detail *detail);" for sfx, k in (("", "double"), ("_f32", "float"))),
+    ("rm_special_dirichlet_character_info(q: u32, n: u32, props: *mut u32, "
+     "detail: *mut RmSpecialErrorDetail) -> i32"): (
+        "/* props points to four values: 1 if principal, 1 if even, the order, the conductor */\n"
+        "int32_t rm_special_dirichlet_character_info(uint32_t q, uint32_t n, uint32_t *props, "
+        "rm_special_error_detail *detail);"),
 }
 GROUPS = {
     "gamma": "gamma", "digamma": "polygamma", "beta": "beta",
@@ -59,6 +76,9 @@ EXTRA_MODULES = (
     | dict.fromkeys(["erfi", "ln_erfc", "normal_cdf", "ln_normal_cdf"], "erfcx")
     | dict.fromkeys(["normal_quantile", "normal_quantile_upper", "ln_normal_quantile"], "erf_inv")
     | dict.fromkeys(["binomial", "ln_binomial", "ln_pochhammer"], "gamma_ratio")
+    | dict.fromkeys(
+        ["zeta_complex", "hurwitz_zeta_complex", "riemann_siegel_theta", "hardy_z", "gram_point",
+         "zeta_zero", "stieltjes_gamma"], "zeta_complex")
     | dict.fromkeys(
         ["beta_inc_c", "student_t_cdf", "f_cdf", "f_sf", "binomial_cdf"], "incomplete_beta")
     | dict.fromkeys(["expint_en", "expint_e1"], "incomplete_gamma")
@@ -149,6 +169,8 @@ def export(line: str, number: int) -> str:
         "$name(out: *mut $ty, len: u64, detail: *mut RmSpecialErrorDetail) -> i32",
         "$name(x: $ty, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32",
         "$name(re: $ty, im: $ty, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32",
+        "$name(re: $ty, im: $ty, a: $ty, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32",
+        "$name($arg: $argty, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32",
     )
     if signature in extra:
         return ""
@@ -165,7 +187,7 @@ def export(line: str, number: int) -> str:
 def functions(line: str, number: int) -> list[str]:
     """Map a supported f1, f2 or f3 invocation in source order."""
     pattern = (
-        r'f([123]|_order|_int|_fill|_zeros|_quad|_pair|_cpair|_ok[123])!\("(?:[^"\\]|\\.)*", '
+        r'f([123]|_order|_int|_fill|_zeros|_quad|_pair|_cpair_a|_cpair|_idx|_ok[123])!\("(?:[^"\\]|\\.)*", '
         r"(\w+, \w+, [\w:]+(?:, \w+)*)\);"
     )
     match = re.fullmatch(pattern, line)
@@ -177,8 +199,15 @@ def functions(line: str, number: int) -> list[str]:
     expected_core = "ricemath_special::" + (module + "::" if module else "") + short
     if match[1] == "_cpair":
         args = ["re", "im"]
+    if match[1] == "_cpair_a":
+        args = ["re", "im", "a"]
+    index_type = ""
+    if match[1] == "_idx":
+        index_type, args = args[0], [args[1]]
     counts = {
         "_cpair": 2,
+        "_cpair_a": 3,
+        "_idx": 1,
         "_ok1": 1,
         "_ok2": 2,
         "_ok3": 3,
@@ -209,6 +238,17 @@ def functions(line: str, number: int) -> list[str]:
                 "/* out points to two values: the real and the imaginary part */",
                 "int32_t " + symbol + "(" + kind + " re, " + kind + " im, " + kind
                 + " *out, rm_special_error_detail *detail);"))
+            continue
+        if match[1] == "_cpair_a":
+            result.extend((
+                "/* out points to two values: the real and the imaginary part */",
+                "int32_t " + symbol + "(" + kind + " re, " + kind + " im, " + kind + " a, "
+                + kind + " *out, rm_special_error_detail *detail);"))
+            continue
+        if match[1] == "_idx":
+            ctype = {"i32": "int32_t", "u32": "uint32_t"}[index_type]
+            result.append("int32_t " + symbol + "(" + ctype + " " + args[0] + ", " + kind
+                          + " *out, rm_special_error_detail *detail);")
             continue
         if match[1] == "_pair":
             result.extend((
@@ -274,7 +314,7 @@ def generate(source: str) -> str:
         elif pending_export:
             output.extend(filter(None, [export(line, number)]))
             pending_export = False
-        elif re.match(r"f(?:\d+|_order|_int|_fill|_zeros|_quad|_pair|_cpair|_ok\d)!\((?!@)", line):
+        elif re.match(r"f(?:\d+|_order|_int|_fill|_zeros|_quad|_pair|_cpair_a|_cpair|_idx|_ok\d)!\((?!@)", line):
             output.extend(functions(line, number))
     return "\n".join([*output, "\n#ifdef __cplusplus\n}\n#endif\n#endif\n"])
 

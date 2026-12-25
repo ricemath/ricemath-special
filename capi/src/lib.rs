@@ -1739,7 +1739,11 @@ f_idx!("The imaginary part of the zero number `n` (one-based) of the Riemann zet
 f_idx!("The Stieltjes constant of index `k`.", rm_special_stieltjes_gamma, rm_special_stieltjes_gamma_f32, ricemath_special::zeta_complex::stieltjes_gamma, u32, k);
 
 macro_rules! f_dirichlet {
-    ($doc:literal, $name:ident, $ty:ty) => {
+    ($doc:literal, $name:ident, $f32:ident) => {
+        f_dirichlet!(@emit $doc, $name, f64);
+        f_dirichlet!(@emit $doc, $f32, f32);
+    };
+    (@emit $doc:literal, $name:ident, $ty:ty) => {
         #[doc = $doc]
         ///
         /// # Safety
@@ -1761,8 +1765,7 @@ macro_rules! f_dirichlet {
     };
 }
 
-f_dirichlet!("The Dirichlet L-function of `re + i im` for the character with Conrey label `q`, `n`.", rm_special_dirichlet_l, f64);
-f_dirichlet!("The Dirichlet L-function of `re + i im` for the character with Conrey label `q`, `n`.", rm_special_dirichlet_l_f32, f32);
+f_dirichlet!("The Dirichlet L-function of `re + i im` for the character with Conrey label `q`, `n`.", rm_special_dirichlet_l, rm_special_dirichlet_l_f32);
 
 macro_rules! f_dchar {
     ($doc:literal, $name:ident, $f32:ident) => {
