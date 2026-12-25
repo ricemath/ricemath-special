@@ -38,14 +38,14 @@ def points(rng: Generator) -> list[Point]:
     # b at a whole number and at 1e-12, 1e-8, 1e-4 from it
     for n in (-3, -1, 0, 1, 2, 5, 12):
         for d in (0.0, 1e-12, -1e-12, 1e-8, -1e-8, 1e-4, -1e-4):
-            for _ in range(6):
-                pts.append(
-                    (
-                        round(float(rng.uniform(-30, 30)), 4),
-                        n + d,
-                        round(float(10 ** rng.uniform(-2, 2)), 4),
-                    )
+            pts.extend(
+                (
+                    round(float(rng.uniform(-30, 30)), 4),
+                    n + d,
+                    round(float(10 ** rng.uniform(-2, 2)), 4),
                 )
+                for _ in range(6)
+            )
     # a is a whole number at or below zero
     pts.extend(
         (
