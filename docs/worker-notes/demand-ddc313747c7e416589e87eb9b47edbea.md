@@ -19,3 +19,4 @@ perl_measured test: exclude plain-only functions
 gate: python tests test_readme/test_example fail: no section for hyp1f1 in python README
 added python README sections for 12 functions; rerun gate
 - 2026-12-25T12:07:37Z launcher: no commit for 60 s; 1241 s elapsed. Files changed so far: capi/tests/hypergeometric.rs, capi/tests/measured.rs, cobol/tests/replay.cob, docs/worker-notes/demand-ddc313747c7e416589e87eb9b47edbea.md, python/README.md, tests/perl_measured.rs, tools/gen_capi.py.
+- 2026-12-25T12:08:37Z launcher: no commit for 60 s; 1301 s elapsed. Files changed so far: capi/tests/hypergeometric.rs, capi/tests/measured.rs, cobol/tests/replay.cob, docs/worker-notes/demand-ddc313747c7e416589e87eb9b47edbea.md, python/README.md, tests/perl_measured.rs, tools/gen_capi.py.
