@@ -41,7 +41,7 @@ fn go_forms(dir: &Path) -> BTreeSet<String> {
     for entry in fs::read_dir(dir).expect("read go/") {
         let path = entry.expect("entry").path();
         let file = path.file_name().unwrap().to_string_lossy().to_string();
-        if !file.ends_with(".go") || file.ends_with("_test.go") {
+        if path.extension().is_none_or(|e| e != "go") || file.ends_with("_test.go") {
             continue;
         }
         for line in fs::read_to_string(&path).expect("read go file").lines() {
