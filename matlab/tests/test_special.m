@@ -37,7 +37,7 @@ function test_special()
 end
 
 function [count, failures] = replay_polylog(path)
-    % Check each polylog row with its own tolerance; an error row must give invalid_input.
+    % Check each row of polylog.tsv like tests/polylog.rs: relative bound, or the named error.
     lines = strsplit(strtrim(fileread(path)), '\n');
     count = 0;
     failures = {};
@@ -47,19 +47,43 @@ function [count, failures] = replay_polylog(path)
             continue
         end
         cells = strsplit(line, '\t');
-        [y, err] = ricemath.special.polylog(str2double(cells{2}), str2double(cells{3}));
-        count = count + 1;
-        if strcmp(cells{4}, 'NS-OK') && ~isempty(err)
-            ok = strcmp(err.kind_name, 'no_value');
-        elseif any(strcmp(cells{4}, {'-', 'NS-OK'}))
-            want = str2double(cells{5});
-            ok = isempty(err) && abs(y - want) <= str2double(cells{6}) * max(abs(want), realmin);
+        name = cells{1};
+        s = str2double(cells{2});
+        x = str2double(cells{3});
+        f = str2func(['ricemath.special.' name]);
+        if any(strcmp(name, {'fermi_dirac_minus_half', 'fermi_dirac_half', 'fermi_dirac_three_halves'}))
+            [y, err] = f(x);
         else
-            ok = ~isempty(err);
+            [y, err] = f(s, x);
         end
-        if ~ok
-            failures{end + 1} = sprintf('line %d polylog: replay', k);
+        count = count + 1;
+        failures = [failures polylog_row(k, name, cells, y, err)];
+    end
+end
+
+function bad = polylog_row(k, name, cells, y, err)
+    % Return {} when the row agrees, else one message.
+    kind = cells{4};
+    want = str2double(cells{5});
+    if ~isempty(err)
+        if strcmp(kind, 'NoValue') || strcmp(kind, 'NS-OK')
+            ok = strcmp(err.kind_name, 'no_value');
+        else
+            ok = strcmp(err.kind_name, 'invalid_input') && strcmp(kind, ['InvalidInput:' err.field]);
         end
+    elseif any(strcmp(kind, {'-', 'NS-OK'}))
+        if want == 0
+            rel = abs(y);
+        else
+            rel = abs(y - want) / abs(want);
+        end
+        ok = rel <= str2double(cells{6});
+    else
+        ok = false;
+    end
+    bad = {};
+    if ~ok
+        bad = {sprintf('line %d %s: replay', k, name)};
     end
 end
 
