@@ -3,6 +3,7 @@ package special
 import (
 	"bufio"
 	"errors"
+	"fmt"
 	"math"
 	"os"
 	"strconv"
@@ -186,4 +187,16 @@ func TestBesselZerosFillAndInvalid(t *testing.T) {
 	if z, _ := BesselJPrimeZero[float64](0, 1); math.Abs(z-3.8317059702075123) > 1e-14 {
 		t.Errorf("j'0,1 = %g", z)
 	}
+}
+
+func ExampleBesselJZero() {
+	z, _ := BesselJZero[float64](0, 1)
+	fmt.Printf("%.15f\n", z)
+	// Output: 2.404825557695773
+}
+
+func ExampleBesselJNu() {
+	y, _ := BesselJNu(0.5, 1.0)
+	fmt.Printf("%.12f\n", y)
+	// Output: 0.671396707142
 }
