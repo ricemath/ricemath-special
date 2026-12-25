@@ -1,11 +1,11 @@
 //! Fresnel and trigonometric integrals: oracle replay, invalid inputs, identities, spot values.
 
+use ricemath_special::Error;
 use ricemath_special::fresnel::{fresnel, fresnel_c, fresnel_f, fresnel_g, fresnel_s};
 use ricemath_special::trig_integrals::{
-    cos_integral, cos_integral_cin, cosh_integral, sin_cos_integral, sin_integral,
-    sin_integral_si, sinh_integral, trig_integral_f, trig_integral_g,
+    cos_integral, cos_integral_cin, cosh_integral, sin_cos_integral, sin_integral, sin_integral_si,
+    sinh_integral, trig_integral_f, trig_integral_g,
 };
-use ricemath_special::Error;
 
 type Plain = fn(f64) -> Result<f64, Error>;
 
@@ -40,7 +40,11 @@ fn oracle_rows() {
         let (x, want): (f64, f64) = (x.parse().unwrap(), value.parse().unwrap());
         let got = function(name)(x).unwrap_or_else(|e| panic!("{line}: {e}"));
         let bound = 1e-15 * want.abs() + if zero == "z" { 2e-16 } else { 0.0 };
-        let floor = if want.abs() < f64::MIN_POSITIVE { 1e-300 } else { 0.0 };
+        let floor = if want.abs() < f64::MIN_POSITIVE {
+            1e-300
+        } else {
+            0.0
+        };
         assert!((got - want).abs() <= bound + floor, "{line}: got {got:e}");
         count += 1;
     }
@@ -54,7 +58,10 @@ fn spot_values_in_both_types() {
     assert!(near(fresnel_s(1.0_f64).unwrap(), 0.438_259_147_390_354_77));
     assert!(near(fresnel_c(2.5_f64).unwrap(), 0.457_413_009_641_777_05));
     assert!(near(sin_integral(10.0_f64).unwrap(), 1.658_347_594_218_874));
-    assert!(near(sinh_integral(1.0_f64).unwrap(), 1.057_250_875_375_728_5));
+    assert!(near(
+        sinh_integral(1.0_f64).unwrap(),
+        1.057_250_875_375_728_5
+    ));
     let ci = cos_integral(10.0_f64).unwrap();
     assert!((ci + 0.045_456_433_004_455_373).abs() < 1e-16);
     let single = fresnel_c(1.0_f32).unwrap();
@@ -71,9 +78,18 @@ fn limits_and_infinities() {
     assert!((sin_integral(1e300_f64).unwrap() - core::f64::consts::FRAC_PI_2).abs() < 1e-15);
     assert!(cos_integral(1e300_f64).unwrap().abs() < 1e-290);
     assert!(sinh_integral(709.0_f64).unwrap().is_finite());
-    assert!(matches!(sinh_integral(800.0_f64), Err(Error::NoValue { .. })));
-    assert!(matches!(cosh_integral(800.0_f64), Err(Error::NoValue { .. })));
-    assert!(matches!(sinh_integral(800.0_f32), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        sinh_integral(800.0_f64),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        cosh_integral(800.0_f64),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        sinh_integral(800.0_f32),
+        Err(Error::NoValue { .. })
+    ));
 }
 
 /// One invalid input for each limited argument.
@@ -87,12 +103,18 @@ fn invalid_inputs() {
         assert!(bad(fresnel_f(x)) && bad(fresnel_g(x)));
         assert!(bad(trig_integral_f(x)) && bad(trig_integral_g(x)));
         assert!(matches!(fresnel(x), Err(Error::InvalidInput { .. })));
-        assert!(matches!(sin_cos_integral(x), Err(Error::InvalidInput { .. })));
+        assert!(matches!(
+            sin_cos_integral(x),
+            Err(Error::InvalidInput { .. })
+        ));
     }
     for x in [0.0, -1.0, -0.0] {
         assert!(bad(cos_integral(x)) && bad(cosh_integral(x)));
         assert!(bad(trig_integral_f(x)) && bad(trig_integral_g(x)));
-        assert!(matches!(sin_cos_integral(x), Err(Error::InvalidInput { .. })));
+        assert!(matches!(
+            sin_cos_integral(x),
+            Err(Error::InvalidInput { .. })
+        ));
     }
     assert!(bad(fresnel_f(-1.0)) && bad(fresnel_g(-0.5)));
 }
@@ -105,7 +127,10 @@ fn symmetry_and_pairs() {
         assert_eq!(c.to_bits(), fresnel_c(x).unwrap().to_bits());
         assert_eq!(fresnel_c(-x).unwrap(), -c);
         assert_eq!(sin_integral(-x).unwrap(), -sin_integral(x).unwrap());
-        assert_eq!(sinh_integral(-x.min(500.0)).unwrap(), -sinh_integral(x.min(500.0)).unwrap());
+        assert_eq!(
+            sinh_integral(-x.min(500.0)).unwrap(),
+            -sinh_integral(x.min(500.0)).unwrap()
+        );
         assert_eq!(cos_integral_cin(-x).unwrap(), cos_integral_cin(x).unwrap());
         if x > 0.0 {
             let (si, ci) = sin_cos_integral(x).unwrap();
@@ -121,9 +146,20 @@ fn symmetry_and_pairs() {
 #[test]
 fn change_points_are_continuous() {
     let step = |x: f64| [x * (1.0 - 1e-12), x * (1.0 + 1e-12)];
-    for (x, name) in [(1.0, "fresnel_c"), (1.0, "fresnel_s"), (5.0, "sin_integral"), (5.0, "cos_integral"), (4.0, "sinh_integral"), (4.0, "cosh_integral"), (1.0, "trig_integral_f")] {
+    for (x, name) in [
+        (1.0, "fresnel_c"),
+        (1.0, "fresnel_s"),
+        (5.0, "sin_integral"),
+        (5.0, "cos_integral"),
+        (4.0, "sinh_integral"),
+        (4.0, "cosh_integral"),
+        (1.0, "trig_integral_f"),
+    ] {
         let [a, b] = step(x);
         let (ya, yb) = (function(name)(a).unwrap(), function(name)(b).unwrap());
-        assert!((ya - yb).abs() <= 1e-11 * ya.abs().max(0.1), "{name}: {ya} {yb}");
+        assert!(
+            (ya - yb).abs() <= 1e-11 * ya.abs().max(0.1),
+            "{name}: {ya} {yb}"
+        );
     }
 }

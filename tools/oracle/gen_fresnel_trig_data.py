@@ -27,7 +27,7 @@ def trig_fg(x):
 def cin(x):
     x = abs(x)
     if x < 1:
-        return mp.quad(lambda t: -mp.cosm1(t) / t, [0, x])
+        return sum((-1) ** (n + 1) * x ** (2 * n) / (2 * n * mp.factorial(2 * n)) for n in range(1, 45))
     return mp.euler + mp.log(x) - mp.ci(x)
 
 

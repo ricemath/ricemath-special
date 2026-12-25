@@ -212,7 +212,11 @@ pub fn fresnel<T: Float>(x: T) -> Result<(T, T), Error> {
 pub fn fresnel_f<T: Float>(x: T) -> Result<T, Error> {
     check_non_negative("x", x)?;
     let v = x.to_f64();
-    Ok(T::from_f64(if v < SERIES_LIMIT { small_f(v) } else { aux_f(v) }))
+    Ok(T::from_f64(if v < SERIES_LIMIT {
+        small_f(v)
+    } else {
+        aux_f(v)
+    }))
 }
 
 /// The auxiliary function `g(x) = (1/2 - C(x)) cos(pi x^2/2) + (1/2 - S(x)) sin(pi x^2/2)`, `x >= 0`.
@@ -239,7 +243,11 @@ pub fn fresnel_f<T: Float>(x: T) -> Result<T, Error> {
 pub fn fresnel_g<T: Float>(x: T) -> Result<T, Error> {
     check_non_negative("x", x)?;
     let v = x.to_f64();
-    Ok(T::from_f64(if v < SERIES_LIMIT { small_g(v) } else { aux_g(v) }))
+    Ok(T::from_f64(if v < SERIES_LIMIT {
+        small_g(v)
+    } else {
+        aux_g(v)
+    }))
 }
 
 // Uncertain forms: C' = cos(pi x^2/2), S' = sin(pi x^2/2).

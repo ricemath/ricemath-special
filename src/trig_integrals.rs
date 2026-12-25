@@ -529,7 +529,6 @@ fn chi_slope(x: f64) -> f64 {
     (half * 0.5 / x) * half + 0.5 / (half * half * x)
 }
 
-
 /// [`sin_integral`] with a [`Measured`] argument.
 ///
 /// # Usage
@@ -589,7 +588,13 @@ pub fn sin_integral_propagate<T: Float>(
     std_dev: [T; 1],
     correlation: Option<[[T; 1]; 1]>,
 ) -> Result<Propagated<T, 1>, UncertainError> {
-    unary_propagate(value, std_dev, correlation, sin_integral::<T>, &SIN_INTEGRAL_RULE)
+    unary_propagate(
+        value,
+        std_dev,
+        correlation,
+        sin_integral::<T>,
+        &SIN_INTEGRAL_RULE,
+    )
 }
 
 /// [`cos_integral`] with a [`Measured`] argument.
@@ -651,7 +656,13 @@ pub fn cos_integral_propagate<T: Float>(
     std_dev: [T; 1],
     correlation: Option<[[T; 1]; 1]>,
 ) -> Result<Propagated<T, 1>, UncertainError> {
-    unary_propagate(value, std_dev, correlation, cos_integral::<T>, &COS_INTEGRAL_RULE)
+    unary_propagate(
+        value,
+        std_dev,
+        correlation,
+        cos_integral::<T>,
+        &COS_INTEGRAL_RULE,
+    )
 }
 
 /// [`sinh_integral`] with a [`Measured`] argument.
@@ -713,7 +724,13 @@ pub fn sinh_integral_propagate<T: Float>(
     std_dev: [T; 1],
     correlation: Option<[[T; 1]; 1]>,
 ) -> Result<Propagated<T, 1>, UncertainError> {
-    unary_propagate(value, std_dev, correlation, sinh_integral::<T>, &SINH_INTEGRAL_RULE)
+    unary_propagate(
+        value,
+        std_dev,
+        correlation,
+        sinh_integral::<T>,
+        &SINH_INTEGRAL_RULE,
+    )
 }
 
 /// [`cosh_integral`] with a [`Measured`] argument.
@@ -775,5 +792,11 @@ pub fn cosh_integral_propagate<T: Float>(
     std_dev: [T; 1],
     correlation: Option<[[T; 1]; 1]>,
 ) -> Result<Propagated<T, 1>, UncertainError> {
-    unary_propagate(value, std_dev, correlation, cosh_integral::<T>, &COSH_INTEGRAL_RULE)
+    unary_propagate(
+        value,
+        std_dev,
+        correlation,
+        cosh_integral::<T>,
+        &COSH_INTEGRAL_RULE,
+    )
 }
