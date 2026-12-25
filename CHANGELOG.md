@@ -4,6 +4,7 @@ Release notes for users of ricemath-special.
 
 ## Unreleased
 
+- Rust: `hyp2f1` and `hyp2f1_regularized` now cover `-1 <= x < 0` and `0.3 <= x <= 0.9` with two transformations (checked against mpmath); worst relative error 3.2e-15 on 3263 points, and the sub-regions that still return "not supported" are listed in docs/expansion/gauss-hypergeometric-rs.md. `hyp2f1(a, b, c, -1)` no longer returns "not supported".
 - Python: the workflow builds a source package (works without a built C library) and wheels for free-threaded Python 3.14t; both are workflow artifacts, not on PyPI yet.
 - Rust: the module `expint_ei` with the exponential integral `Ei`, the entire function `Ein`, the scaled form `e^-x Ei(x)`, the logarithmic integral `li` and `li(x) - li(2)`, with `_u` and `_propagate` forms. No other language has them yet.
 - Go: the Lambert W function (branches 0 and -1), the Wright omega function, the Faddeeva function, the complex error functions and the Voigt line profile, as pure Go code. See docs/go.md.

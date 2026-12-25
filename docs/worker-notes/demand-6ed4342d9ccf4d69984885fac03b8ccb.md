@@ -4,3 +4,4 @@ turn ~8: design: series takes Dd params; pfaff (x<0) + one_minus (x>=0.3) candid
 turn ~13: src transforms + generator + tables written, committed. next: unit confirm test, integration test, feature, docs, spec.
 turn ~20: tests/hyp2f1_transform.rs written; worst rel 3.2e-15, 98/6526 rows refused (classes L1 d whole, L2 near, R1 x>0.3 big a/b, R2 x<=0.3 big). next: note, spec, feature, functions.md, stage1 test fix (x=-1 now supported), gate.
 turn ~26: spec, feature, functions.md, rustdoc done; next: note doc, CHANGELOG, fmt/clippy, gate.
+turn ~30: note, changelog done. running gate.
