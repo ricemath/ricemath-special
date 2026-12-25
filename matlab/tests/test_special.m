@@ -12,12 +12,70 @@ function test_special()
         total = total + n;
         failures = [failures bad];
     end
+    [n, bad] = replay_stable(fullfile(root, 'stable.dat'), false);
+    total = total + n;
+    failures = [failures bad];
+    [n, bad] = replay_stable(fullfile(root, 'stable_f32.dat'), true);
+    total = total + n;
+    failures = [failures bad];
     fprintf('MATLAB Bessel and Airy replay: %d rows, %d differences\n', total, numel(failures));
     for k = 1:min(10, numel(failures))
         fprintf('%s\n', failures{k});
     end
     assert(total > 0, 'no reference rows');
     assert(isempty(failures), 'Bessel and Airy replay differences');
+end
+
+function [count, failures] = replay_stable(path, narrow)
+    % Check every row of a stable helper reference file with the bound of tests/stable.rs.
+    lines = strsplit(strtrim(fileread(path)), '\n');
+    count = 0;
+    failures = {};
+    if narrow
+        eps_ = 2^-23;
+        tiny = 2^-126;
+    else
+        eps_ = 2^-52;
+        tiny = 2^-1022;
+    end
+    for k = 1:numel(lines)
+        line = lines{k};
+        if isempty(line) || line(1) == '#' || strncmp(line, 'function', 8)
+            continue
+        end
+        cells = strsplit(line, '\t');
+        name = cells{1};
+        if strcmp(name, 'logsumexp')
+            continue
+        end
+        args = num2cell(cellfun(@str2double, strsplit(cells{2}, ',')));
+        if narrow
+            args = cellfun(@single, args, 'UniformOutput', false);
+        end
+        count = count + 1;
+        f = str2func(['ricemath.special.' name]);
+        [y, err] = f(args{:});
+        if strcmp(cells{3}, 'ERR')
+            ok = ~isempty(err) && strcmp(err.kind_name, 'invalid_input');
+        else
+            want = str2double(cells{3});
+            got = double(y);
+            scale = 0;
+            if any(strcmp(name, {'logaddexp', 'logsubexp'}))
+                scale = max(abs(cellfun(@double, args)));
+            end
+            if isnan(want)
+                ok = isnan(got);
+            elseif ~isfinite(want) || isinf(got)
+                ok = isequal(got, want);
+            else
+                ok = isempty(err) && abs(got - want) <= 2 * eps_ * abs(want) + tiny * eps_ + eps_ * scale;
+            end
+        end
+        if ~ok
+            failures{end + 1} = sprintf('line %d %s: stable replay', k, name);
+        end
+    end
 end
 
 function [count, failures] = replay_file(path, narrow, airy)
