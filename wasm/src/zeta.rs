@@ -63,7 +63,10 @@ fn run<T: Float>(id: u32, a: &[f64], out: &mut Vec<f64>) -> Result<(), Error> {
                     reason: "must be a whole number in range",
                 });
             }
-            one(z::gram_point::<T>(n.to_string().parse().unwrap_or(i32::MIN))?, out);
+            one(
+                z::gram_point::<T>(n.to_string().parse().unwrap_or(i32::MIN))?,
+                out,
+            );
         }
         5 => one(z::zeta_zero::<T>(w("n", 0)?)?, out),
         6 => one(z::stieltjes_gamma::<T>(w("k", 0)?)?, out),
