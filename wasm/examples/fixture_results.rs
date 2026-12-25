@@ -287,9 +287,10 @@ fn extra(out: &mut impl Write, data: &str, bound_only: bool) -> Result<(), Failu
             continue;
         }
         // tests/uncertain_u.rs replays uncertain_reference.tsv (derivative rows, not core calls).
+        // tests/distributions.rs replays distributions.tsv (crate functions without a C core call yet).
         if path
             .file_name()
-            .is_some_and(|n| n == "uncertain_reference.tsv")
+            .is_some_and(|n| n == "uncertain_reference.tsv" || n == "distributions.tsv")
         {
             continue;
         }
