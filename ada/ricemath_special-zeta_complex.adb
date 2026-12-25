@@ -19,16 +19,16 @@ is
    Pi  : constant Long_Float := Ada.Numerics.Pi;
    Ln2 : constant Long_Float := 0.693_147_180_559_945_309_417_232_121_458;
 
-   Max_Im_S       : constant Long_Float := 1.0e4;
-   Max_Re_S       : constant Long_Float := 200.0;
-   Max_T          : constant Long_Float := 1.0e6;
-   Max_Im_L       : constant Long_Float := 1.0e3;
-   Max_Re_L       : constant Long_Float := 100.0;
-   Rs_From        : constant Long_Float := 1.0e4;
-   Theta_From     : constant Long_Float := 50.0;
-   Max_Zero       : constant := 10_000;
-   Max_Gram       : constant := 10_001;
-   Tiny           : constant Long_Float := 2.0**(-1022);
+   Max_Im_S   : constant Long_Float := 1.0e4;
+   Max_Re_S   : constant Long_Float := 200.0;
+   Max_T      : constant Long_Float := 1.0e6;
+   Max_Im_L   : constant Long_Float := 1.0e3;
+   Max_Re_L   : constant Long_Float := 100.0;
+   Rs_From    : constant Long_Float := 1.0e4;
+   Theta_From : constant Long_Float := 50.0;
+   Max_Zero   : constant := 10_000;
+   Max_Gram   : constant := 10_001;
+   Tiny       : constant Long_Float := 2.0**(-1022);
 
    type Cx is record
       Rl, Ig : Long_Float;
@@ -49,12 +49,16 @@ is
    function Cmul (A, B : Cx) return Cx
    is (A.Rl * B.Rl - A.Ig * B.Ig, A.Rl * B.Ig + A.Ig * B.Rl);
 
+   function Cdiv (A, B : Cx) return Cx;
+
    function Cdiv (A, B : Cx) return Cx is
       D : constant Long_Float := B.Rl * B.Rl + B.Ig * B.Ig;
    begin
       return
         ((A.Rl * B.Rl + A.Ig * B.Ig) / D, (A.Ig * B.Rl - A.Rl * B.Ig) / D);
    end Cdiv;
+
+   function Cexp (A : Cx) return Cx;
 
    function Cexp (A : Cx) return Cx is
       M : constant Long_Float := Exp (A.Rl);
@@ -64,6 +68,8 @@ is
 
    function Clog (A : Cx) return Cx
    is (0.5 * Log (A.Rl * A.Rl + A.Ig * A.Ig), Arctan (A.Ig, A.Rl));
+
+   function To_Complex (C : Cx) return Complex_Result;
 
    function To_Complex (C : Cx) return Complex_Result is
       Limit : constant Long_Float := Long_Float (Real'Last);
@@ -76,6 +82,8 @@ is
       end if;
       return (Ok => True, Re => Real (C.Rl), Im => Real (C.Ig));
    end To_Complex;
+
+   function To_Result (V : Long_Float) return R.Result;
 
    function To_Result (V : Long_Float) return R.Result is
    begin
@@ -91,6 +99,8 @@ is
    is (Ok => False, Failure => E);
 
    --  Euler-Maclaurin sum of the Hurwitz zeta function, Re s >= 0, a > 0.
+   function Hurwitz_Em (S : Cx; A : Long_Float) return Cx;
+
    function Hurwitz_Em (S : Cx; A : Long_Float) return Cx is
       Mag : constant Long_Float := Sqrt (S.Rl * S.Rl + S.Ig * S.Ig);
       N   : constant Long_Float :=
@@ -141,6 +151,8 @@ is
    end Hurwitz_Em;
 
    --  ln Gamma (z) for Re z > 0, the imaginary part continuous in Im z.
+   function Ln_Gamma (Zr, Zi : Long_Float) return Cx;
+
    function Ln_Gamma (Zr, Zi : Long_Float) return Cx is
       Sr : Long_Float := 0.0;
       Si : Long_Float := 0.0;
@@ -171,15 +183,18 @@ is
    end Ln_Gamma;
 
    --  ln sin (w) modulo 2 pi i.
+   function Ln_Sin (W : Cx) return Cx;
+
    function Ln_Sin (W : Cx) return Cx is
       V    : constant Cx := (if W.Ig < 0.0 then (-W.Rl, -W.Ig) else W);
       E    : constant Cx := Cexp ((-2.0 * V.Ig, 2.0 * V.Rl));
       L    : constant Cx := Clog ((1.0 - E.Rl, -E.Ig));
-      Base : constant Cx :=
-        (V.Ig - Ln2 + L.Rl, -V.Rl + 0.5 * Pi + L.Ig);
+      Base : constant Cx := (V.Ig - Ln2 + L.Rl, -V.Rl + 0.5 * Pi + L.Ig);
    begin
       return (if W.Ig < 0.0 then (Base.Rl, Base.Ig + Pi) else Base);
    end Ln_Sin;
+
+   function Zeta_F64 (S : Cx) return Cx;
 
    function Zeta_F64 (S : Cx) return Cx is
    begin
@@ -198,6 +213,8 @@ is
          return Cmul (Cexp (L), Hurwitz_Em (One_S, 1.0));
       end;
    end Zeta_F64;
+
+   function Check_S (Re, Im : Long_Float) return Error;
 
    function Check_S (Re, Im : Long_Float) return Error is
    begin
@@ -264,6 +281,8 @@ is
       return To_Complex (Hurwitz_Em ((Rr, Ii), Q));
    end Hurwitz_Zeta_Complex;
 
+   function Theta_F64 (T : Long_Float) return Long_Float;
+
    function Theta_F64 (T : Long_Float) return Long_Float is
       Tp : constant Long_Float := abs T;
       V  : Long_Float;
@@ -273,7 +292,11 @@ is
             T2 : constant Long_Float := Tp * Tp;
          begin
             V :=
-              0.5 * Tp * Log (Tp / (2.0 * Pi)) - 0.5 * Tp - Pi / 8.0
+              0.5
+              * Tp
+              * Log (Tp / (2.0 * Pi))
+              - 0.5 * Tp
+              - Pi / 8.0
               + 1.0 / (48.0 * Tp)
               + 7.0 / (5760.0 * T2 * Tp)
               + 31.0 / (80640.0 * T2 * T2 * Tp);
@@ -283,6 +306,8 @@ is
       end if;
       return (if T < 0.0 then -V else V);
    end Theta_F64;
+
+   function Check_T (T : Real) return Error;
 
    function Check_T (T : Real) return Error is
    begin
@@ -306,6 +331,8 @@ is
    end Riemann_Siegel_Theta;
 
    --  The d-th derivative of Psi at p from the Taylor series about 1/2.
+   function Psi_Deriv (P : Long_Float; D : Natural) return Long_Float;
+
    function Psi_Deriv (P : Long_Float; D : Natural) return Long_Float is
       U   : constant Long_Float := P - 0.5;
       Acc : Long_Float := 0.0;
@@ -325,6 +352,8 @@ is
       return Acc;
    end Psi_Deriv;
 
+   function Riemann_Siegel_Z (T : Long_Float) return Long_Float;
+
    function Riemann_Siegel_Z (T : Long_Float) return Long_Float is
       Big_T : constant Long_Float := T / (2.0 * Pi);
       A     : constant Long_Float := Sqrt (Big_T);
@@ -337,9 +366,11 @@ is
       C0    : constant Long_Float := Psi_Deriv (P, 0);
       C1    : constant Long_Float := -Psi_Deriv (P, 3) / (96.0 * Pi2);
       C2    : constant Long_Float :=
-        Psi_Deriv (P, 2) / (64.0 * Pi2)
+        Psi_Deriv (P, 2)
+        / (64.0 * Pi2)
         + Psi_Deriv (P, 6) / (18_432.0 * Pi2 * Pi2);
-      Rem2  : constant Long_Float := N_Max - 2.0 * Long_Float'Floor (N_Max / 2.0);
+      Rem2  : constant Long_Float :=
+        N_Max - 2.0 * Long_Float'Floor (N_Max / 2.0);
       Sign  : constant Long_Float := (if Rem2 > 0.5 then 1.0 else -1.0);
    begin
       while N <= N_Max loop
@@ -348,6 +379,8 @@ is
       end loop;
       return 2.0 * Sum + Sign * Big_T**(-0.25) * (C0 + C1 / A + C2 / Big_T);
    end Riemann_Siegel_Z;
+
+   function Hardy_F64 (T : Long_Float) return Long_Float;
 
    function Hardy_F64 (T : Long_Float) return Long_Float is
       Tp : constant Long_Float := abs T;
@@ -371,6 +404,8 @@ is
       return To_Result (Hardy_F64 (Long_Float (T)));
    end Hardy_Z;
 
+   function Gram_F64 (N : Integer) return Long_Float;
+
    function Gram_F64 (N : Integer) return Long_Float is
       Target : constant Long_Float := Long_Float (N) * Pi;
       Lo     : Long_Float := 7.0;
@@ -383,11 +418,11 @@ is
       T := Hi;
       for Iter in 1 .. 200 loop
          declare
-            F  : constant Long_Float := Theta_F64 (T) - Target;
-            H  : constant Long_Float := 1.0e-4 * T;
-            D  : constant Long_Float :=
+            F    : constant Long_Float := Theta_F64 (T) - Target;
+            H    : constant Long_Float := 1.0e-4 * T;
+            D    : constant Long_Float :=
               (Theta_F64 (T + H) - Theta_F64 (T - H)) / (2.0 * H);
-            Tn : Long_Float;
+            Tn   : Long_Float;
             Done : Boolean;
          begin
             if F > 0.0 then
@@ -415,6 +450,8 @@ is
       return To_Result (Gram_F64 (N));
    end Gram_Point;
 
+   function Good_Gram (M : Integer; G : out Long_Float) return Boolean;
+
    function Good_Gram (M : Integer; G : out Long_Float) return Boolean is
    begin
       G := Gram_F64 (M);
@@ -426,6 +463,8 @@ is
    end Good_Gram;
 
    --  Illinois refinement of a sign change of Z in [l, r].
+   function Refine (L0, R0 : Long_Float) return Long_Float;
+
    function Refine (L0, R0 : Long_Float) return Long_Float is
       L    : Long_Float := L0;
       Rr   : Long_Float := R0;
@@ -508,6 +547,9 @@ is
 
    --  The K-th (from 1) sign change of Z in [Lo, Hi] when there are exactly
    --  Want of them.
+   function Scan_Block
+     (Lo, Hi : Long_Float; Want, K : Positive) return Bracket;
+
    function Scan_Block (Lo, Hi : Long_Float; Want, K : Positive) return Bracket
    is
       Per_Unit : constant array (1 .. 3) of Positive := [16, 128, 1024];
@@ -549,8 +591,8 @@ is
          B := B + 1;
       end loop;
       declare
-         Want : constant Integer := B - A;
-         K    : constant Integer := N - A - 1;
+         Want      : constant Integer := B - A;
+         K         : constant Integer := N - A - 1;
          Bad_Count : constant Error :=
            No_Convergence_Error
              ("the sign changes of Z in the Gram block do not agree with n");
@@ -581,6 +623,8 @@ is
 
    subtype Wide is Long_Long_Integer;
 
+   function Gcd (A, B : Wide) return Wide;
+
    function Gcd (A, B : Wide) return Wide is
       X : Wide := A;
       Y : Wide := B;
@@ -597,6 +641,8 @@ is
    function Lcm (A, B : Wide) return Wide
    is (A / Gcd (A, B) * B);
 
+   function Pow_Mod (G, E, Md : Wide) return Wide;
+
    function Pow_Mod (G, E, Md : Wide) return Wide is
       Res : Wide := 1;
       Bs  : Wide := G mod Md;
@@ -612,6 +658,8 @@ is
       return Res;
    end Pow_Mod;
 
+   function Is_Root (G, P : Wide) return Boolean;
+
    function Is_Root (G, P : Wide) return Boolean is
    begin
       if G mod P = 0 or else Pow_Mod (G, P - 1, P * P) = 1 then
@@ -626,6 +674,8 @@ is
    end Is_Root;
 
    --  The smallest g that is a primitive root modulo p^2.
+   function Primitive_Root (P : Natural) return Natural;
+
    function Primitive_Root (P : Natural) return Natural is
    begin
       for G in 2 .. Wide (P) * Wide (P) - 1 loop
@@ -635,6 +685,8 @@ is
       end loop;
       return 2;
    end Primitive_Root;
+
+   function Part_Den (P, E, Pe : Natural) return Wide;
 
    function Part_Den (P, E, Pe : Natural) return Wide is
    begin
@@ -647,6 +699,9 @@ is
       end if;
       return Wide (Pe / P * (P - 1));
    end Part_Den;
+
+   procedure Add_Part
+     (Chi : in out Dirichlet_Character; P, E, Pe, N : Natural);
 
    procedure Add_Part (Chi : in out Dirichlet_Character; P, E, Pe, N : Natural)
    is
@@ -667,7 +722,8 @@ is
       P    : Natural := 2;
    begin
       if Q < 1 or else Q > 1000 then
-         return (Ok => False, Failure => Bad ("q", "must satisfy 1 <= q <= 1000"));
+         return
+           (Ok => False, Failure => Bad ("q", "must satisfy 1 <= q <= 1000"));
       elsif N < 1 or else Gcd (Wide (N), Wide (Q)) /= 1 then
          return
            (Ok      => False,
@@ -696,18 +752,20 @@ is
    end Make_Character;
 
    --  (delta, a) with x = (-1)^delta 5^a modulo 2^e.
+   procedure Split2 (X, E, Pe : Natural; Sign, A : out Natural);
+
    procedure Split2 (X, E, Pe : Natural; Sign, A : out Natural) is
    begin
       Sign := 0;
       A := 0;
-      for Delta in 0 .. 1 loop
+      for Dl in 0 .. 1 loop
          declare
-            Y : constant Natural := (if Delta = 0 then X else Pe - X);
+            Y : constant Natural := (if Dl = 0 then X else Pe - X);
             V : Natural := 1;
          begin
             for K in 0 .. 2**(E - 2) - 1 loop
                if V = Y then
-                  Sign := Delta;
+                  Sign := Dl;
                   A := K;
                   return;
                end if;
@@ -718,6 +776,8 @@ is
    end Split2;
 
    --  The discrete logarithm of x to the base g modulo pe.
+   function Dlog (X, G, Pe, Phi : Natural) return Natural;
+
    function Dlog (X, G, Pe, Phi : Natural) return Natural is
       V : Natural := 1;
    begin
@@ -731,21 +791,21 @@ is
    end Dlog;
 
    --  The numerator of the phase of chi(m) over Den for one prime power.
-   function Part_Phase
-     (Part : Zeta_Complex.Part; Den : Wide; M : Natural) return Wide
-   is
-      Mi : constant Natural := M mod Part.Pe;
+   function Part_Phase (Pt : Part; Den : Wide; M : Natural) return Wide;
+
+   function Part_Phase (Pt : Part; Den : Wide; M : Natural) return Wide is
+      Mi : constant Natural := M mod Pt.Pe;
    begin
-      if Part.P = 2 then
-         if Part.E = 2 and then Mi = 3 and then Part.N = 3 then
+      if Pt.P = 2 then
+         if Pt.E = 2 and then Mi = 3 and then Pt.N = 3 then
             return Den / 2;
-         elsif Part.E >= 3 then
+         elsif Pt.E >= 3 then
             declare
                Da, A, Db, B : Natural;
-               M2           : constant Wide := 2**(Part.E - 2);
+               M2           : constant Wide := 2**(Pt.E - 2);
             begin
-               Split2 (Mi, Part.E, Part.Pe, Da, A);
-               Split2 (Part.N, Part.E, Part.Pe, Db, B);
+               Split2 (Mi, Pt.E, Pt.Pe, Da, A);
+               Split2 (Pt.N, Pt.E, Pt.Pe, Db, B);
                return
                  (if Da = 1 and then Db = 1 then Den / 2 else 0)
                  + Wide (A) * Wide (B) mod M2 * (Den / M2);
@@ -754,15 +814,17 @@ is
          return 0;
       end if;
       declare
-         Phi : constant Natural := Part.Pe / Part.P * (Part.P - 1);
-         A   : constant Natural := Dlog (Mi, Part.G, Part.Pe, Phi);
-         B   : constant Natural := Dlog (Part.N, Part.G, Part.Pe, Phi);
+         Phi : constant Natural := Pt.Pe / Pt.P * (Pt.P - 1);
+         A   : constant Natural := Dlog (Mi, Pt.G, Pt.Pe, Phi);
+         B   : constant Natural := Dlog (Pt.N, Pt.G, Pt.Pe, Phi);
       begin
          return Wide (A) * Wide (B) mod Wide (Phi) * (Den / Wide (Phi));
       end;
    end Part_Phase;
 
    --  The numerator of the phase of chi(m) over Den, or -1 for gcd > 1.
+   function Phase (Chi : Dirichlet_Character; M : Natural) return Wide;
+
    function Phase (Chi : Dirichlet_Character; M : Natural) return Wide is
       Num : Wide := 0;
    begin
@@ -775,6 +837,8 @@ is
       return Num mod Chi.Den;
    end Phase;
 
+   function Value64 (Chi : Dirichlet_Character; M : Natural) return Cx;
+
    function Value64 (Chi : Dirichlet_Character; M : Natural) return Cx is
       Num : constant Wide := Phase (Chi, M);
    begin
@@ -782,13 +846,13 @@ is
          return Zero;
       elsif (4 * Num) mod Chi.Den = 0 then
          case 4 * Num / Chi.Den is
-            when 0 =>
+            when 0      =>
                return (1.0, 0.0);
 
-            when 1 =>
+            when 1      =>
                return (0.0, 1.0);
 
-            when 2 =>
+            when 2      =>
                return (-1.0, 0.0);
 
             when others =>
@@ -803,7 +867,8 @@ is
       end;
    end Value64;
 
-   function Value (Chi : Dirichlet_Character; M : Integer) return Complex_Result
+   function Value
+     (Chi : Dirichlet_Character; M : Integer) return Complex_Result
    is (To_Complex (Value64 (Chi, abs M mod Chi.Q)));
 
    function Is_Principal (Chi : Dirichlet_Character) return Boolean
@@ -815,24 +880,26 @@ is
    function Modulus (Chi : Dirichlet_Character) return Natural
    is (Chi.Q);
 
-   function Part_Order (Part : Zeta_Complex.Part) return Wide is
+   function Part_Order (Pt : Part) return Wide;
+
+   function Part_Order (Pt : Part) return Wide is
    begin
-      if Part.P = 2 and then Part.E = 1 then
+      if Pt.P = 2 and then Pt.E = 1 then
          return 1;
-      elsif Part.P = 2 and then Part.E = 2 then
-         return (if Part.N = 3 then 2 else 1);
-      elsif Part.P = 2 then
+      elsif Pt.P = 2 and then Pt.E = 2 then
+         return (if Pt.N = 3 then 2 else 1);
+      elsif Pt.P = 2 then
          declare
             D, B : Natural;
-            M2   : constant Wide := 2**(Part.E - 2);
+            M2   : constant Wide := 2**(Pt.E - 2);
          begin
-            Split2 (Part.N, Part.E, Part.Pe, D, B);
+            Split2 (Pt.N, Pt.E, Pt.Pe, D, B);
             return Lcm (Wide (D) + 1, M2 / Gcd (M2, Wide (B)));
          end;
       end if;
       declare
-         Phi : constant Natural := Part.Pe / Part.P * (Part.P - 1);
-         B   : constant Natural := Dlog (Part.N, Part.G, Part.Pe, Phi);
+         Phi : constant Natural := Pt.Pe / Pt.P * (Pt.P - 1);
+         B   : constant Natural := Dlog (Pt.N, Pt.G, Pt.Pe, Phi);
       begin
          return Wide (Phi) / Gcd (Wide (Phi), Wide (B));
       end;
@@ -846,6 +913,9 @@ is
       end loop;
       return Natural (Ord);
    end Order;
+
+   function Trivial_On
+     (Chi : Dirichlet_Character; D : Positive) return Boolean;
 
    function Trivial_On (Chi : Dirichlet_Character; D : Positive) return Boolean
    is
@@ -869,8 +939,9 @@ is
    end Conductor;
 
    --  L(1, chi) = -(1/q) Sum chi(a) digamma(a/q), chi not principal.
-   function L_At_One
-     (Chi : Dirichlet_Character; Acc : out Cx) return Boolean
+   function L_At_One (Chi : Dirichlet_Character; Acc : out Cx) return Boolean;
+
+   function L_At_One (Chi : Dirichlet_Character; Acc : out Cx) return Boolean
    is
       Q : constant Long_Float := Long_Float (Chi.Q);
    begin
@@ -899,9 +970,9 @@ is
    function Dirichlet_L
      (Re, Im : Real; Chi : Dirichlet_Character) return Complex_Result
    is
-      Rr : constant Long_Float := Long_Float (Re);
-      Ii : constant Long_Float := Long_Float (Im);
-      Q  : constant Long_Float := Long_Float (Chi.Q);
+      Rr  : constant Long_Float := Long_Float (Re);
+      Ii  : constant Long_Float := Long_Float (Im);
+      Q   : constant Long_Float := Long_Float (Chi.Q);
       Acc : Cx := Zero;
    begin
       if not Finite (Re) then

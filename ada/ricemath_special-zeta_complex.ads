@@ -73,7 +73,8 @@ is
    --  The character chi_q(., n) of Conrey, 1 <= q <= 1000, gcd(n, q) = 1.
    --  Errors: Invalid_Input "q" or "n".
 
-   function Value (Chi : Dirichlet_Character; M : Integer) return Complex_Result;
+   function Value
+     (Chi : Dirichlet_Character; M : Integer) return Complex_Result;
    --  chi(m) as a complex value; 0 when gcd(m, q) > 1. Always Ok.
 
    function Is_Principal (Chi : Dirichlet_Character) return Boolean;
