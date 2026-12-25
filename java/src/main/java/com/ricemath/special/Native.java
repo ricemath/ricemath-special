@@ -142,6 +142,22 @@ final class Native {
         }
     }
 
+    // Calls a C function with two result pointers: (x, out_a, out_b, detail). Returns double[2] or float[2].
+    static Object pair(String name, boolean single, Number x) {
+        ValueLayout value = single ? ValueLayout.JAVA_FLOAT : ValueLayout.JAVA_DOUBLE;
+        MethodHandle function = handle(name, FunctionDescriptor.of(ValueLayout.JAVA_INT,
+                value, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS));
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment first = arena.allocate(value);
+            MemorySegment second = arena.allocate(value);
+            MemorySegment detail = arena.allocate(208, 8);
+            int code = (int) invoke(function, x, first, second, detail);
+            if (code != 0) throw SpecialException.read(detail);
+            if (single) return new float[] {first.get(ValueLayout.JAVA_FLOAT, 0), second.get(ValueLayout.JAVA_FLOAT, 0)};
+            return new double[] {first.get(ValueLayout.JAVA_DOUBLE, 0), second.get(ValueLayout.JAVA_DOUBLE, 0)};
+        }
+    }
+
     private static final System.Logger LOG =System.getLogger("com.ricemath.special");
 
     // Calls rm_special_<name>_propagate with n inputs; correlation null means the identity.

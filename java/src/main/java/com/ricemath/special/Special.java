@@ -2562,4 +2562,346 @@ public final class Special {
         System.arraycopy(zeros, 0, out, 0, out.length);
         return out;
     }
+
+    /** Calculate {@code fresnel_c} in double precision.
+     * @param x argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double fresnelC(double x) {
+        return Native.call("rm_special_fresnel_c", false, x).doubleValue();
+    }
+
+    /** Calculate {@code fresnel_c} in float precision.
+     * @param x argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float fresnelC(float x) {
+        return Native.call("rm_special_fresnel_c_f32", true, x).floatValue();
+    }
+
+    /** Calculate {@code fresnel_s} in double precision.
+     * @param x argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double fresnelS(double x) {
+        return Native.call("rm_special_fresnel_s", false, x).doubleValue();
+    }
+
+    /** Calculate {@code fresnel_s} in float precision.
+     * @param x argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float fresnelS(float x) {
+        return Native.call("rm_special_fresnel_s_f32", true, x).floatValue();
+    }
+
+    /** Calculate {@code fresnel_f} in double precision.
+     * @param x argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double fresnelF(double x) {
+        return Native.call("rm_special_fresnel_f", false, x).doubleValue();
+    }
+
+    /** Calculate {@code fresnel_f} in float precision.
+     * @param x argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float fresnelF(float x) {
+        return Native.call("rm_special_fresnel_f_f32", true, x).floatValue();
+    }
+
+    /** Calculate {@code fresnel_g} in double precision.
+     * @param x argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double fresnelG(double x) {
+        return Native.call("rm_special_fresnel_g", false, x).doubleValue();
+    }
+
+    /** Calculate {@code fresnel_g} in float precision.
+     * @param x argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float fresnelG(float x) {
+        return Native.call("rm_special_fresnel_g_f32", true, x).floatValue();
+    }
+
+    /** Calculate {@code sin_integral} in double precision.
+     * @param x argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double sinIntegral(double x) {
+        return Native.call("rm_special_sin_integral", false, x).doubleValue();
+    }
+
+    /** Calculate {@code sin_integral} in float precision.
+     * @param x argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float sinIntegral(float x) {
+        return Native.call("rm_special_sin_integral_f32", true, x).floatValue();
+    }
+
+    /** Calculate {@code sin_integral_si} in double precision.
+     * @param x argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double sinIntegralSi(double x) {
+        return Native.call("rm_special_sin_integral_si", false, x).doubleValue();
+    }
+
+    /** Calculate {@code sin_integral_si} in float precision.
+     * @param x argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float sinIntegralSi(float x) {
+        return Native.call("rm_special_sin_integral_si_f32", true, x).floatValue();
+    }
+
+    /** Calculate {@code cos_integral} in double precision.
+     * @param x argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double cosIntegral(double x) {
+        return Native.call("rm_special_cos_integral", false, x).doubleValue();
+    }
+
+    /** Calculate {@code cos_integral} in float precision.
+     * @param x argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float cosIntegral(float x) {
+        return Native.call("rm_special_cos_integral_f32", true, x).floatValue();
+    }
+
+    /** Calculate {@code cos_integral_cin} in double precision.
+     * @param x argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double cosIntegralCin(double x) {
+        return Native.call("rm_special_cos_integral_cin", false, x).doubleValue();
+    }
+
+    /** Calculate {@code cos_integral_cin} in float precision.
+     * @param x argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float cosIntegralCin(float x) {
+        return Native.call("rm_special_cos_integral_cin_f32", true, x).floatValue();
+    }
+
+    /** Calculate {@code sinh_integral} in double precision.
+     * @param x argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double sinhIntegral(double x) {
+        return Native.call("rm_special_sinh_integral", false, x).doubleValue();
+    }
+
+    /** Calculate {@code sinh_integral} in float precision.
+     * @param x argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float sinhIntegral(float x) {
+        return Native.call("rm_special_sinh_integral_f32", true, x).floatValue();
+    }
+
+    /** Calculate {@code cosh_integral} in double precision.
+     * @param x argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double coshIntegral(double x) {
+        return Native.call("rm_special_cosh_integral", false, x).doubleValue();
+    }
+
+    /** Calculate {@code cosh_integral} in float precision.
+     * @param x argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float coshIntegral(float x) {
+        return Native.call("rm_special_cosh_integral_f32", true, x).floatValue();
+    }
+
+    /** Calculate {@code trig_integral_f} in double precision.
+     * @param x argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double trigIntegralF(double x) {
+        return Native.call("rm_special_trig_integral_f", false, x).doubleValue();
+    }
+
+    /** Calculate {@code trig_integral_f} in float precision.
+     * @param x argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float trigIntegralF(float x) {
+        return Native.call("rm_special_trig_integral_f_f32", true, x).floatValue();
+    }
+
+    /** Calculate {@code trig_integral_g} in double precision.
+     * @param x argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double trigIntegralG(double x) {
+        return Native.call("rm_special_trig_integral_g", false, x).doubleValue();
+    }
+
+    /** Calculate {@code trig_integral_g} in float precision.
+     * @param x argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float trigIntegralG(float x) {
+        return Native.call("rm_special_trig_integral_g_f32", true, x).floatValue();
+    }
+
+    /** Calculate {@code expint_ein} in double precision.
+     * @param x argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double expintEin(double x) {
+        return Native.call("rm_special_expint_ein", false, x).doubleValue();
+    }
+
+    /** Calculate {@code expint_ein} in float precision.
+     * @param x argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float expintEin(float x) {
+        return Native.call("rm_special_expint_ein_f32", true, x).floatValue();
+    }
+
+    /** Calculate {@code expint_ei} in double precision.
+     * @param x argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double expintEi(double x) {
+        return Native.call("rm_special_expint_ei", false, x).doubleValue();
+    }
+
+    /** Calculate {@code expint_ei} in float precision.
+     * @param x argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float expintEi(float x) {
+        return Native.call("rm_special_expint_ei_f32", true, x).floatValue();
+    }
+
+    /** Calculate {@code expint_ei_scaled} in double precision.
+     * @param x argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double expintEiScaled(double x) {
+        return Native.call("rm_special_expint_ei_scaled", false, x).doubleValue();
+    }
+
+    /** Calculate {@code expint_ei_scaled} in float precision.
+     * @param x argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float expintEiScaled(float x) {
+        return Native.call("rm_special_expint_ei_scaled_f32", true, x).floatValue();
+    }
+
+    /** Calculate {@code log_integral} in double precision.
+     * @param x argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double logIntegral(double x) {
+        return Native.call("rm_special_log_integral", false, x).doubleValue();
+    }
+
+    /** Calculate {@code log_integral} in float precision.
+     * @param x argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float logIntegral(float x) {
+        return Native.call("rm_special_log_integral_f32", true, x).floatValue();
+    }
+
+    /** Calculate {@code log_integral_offset} in double precision.
+     * @param x argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double logIntegralOffset(double x) {
+        return Native.call("rm_special_log_integral_offset", false, x).doubleValue();
+    }
+
+    /** Calculate {@code log_integral_offset} in float precision.
+     * @param x argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float logIntegralOffset(float x) {
+        return Native.call("rm_special_log_integral_offset_f32", true, x).floatValue();
+    }
+
+    /** Calculate {@code fresnel} in double precision.
+     * @param x argument; see the user page for its domain
+     * @return the pair of values in the order named by the C function
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double[] fresnel(double x) {
+        return (double[]) Native.pair("rm_special_fresnel", false, x);
+    }
+
+    /** Calculate {@code fresnel} in float precision.
+     * @param x argument; see the user page for its domain
+     * @return the pair of values in the order named by the C function
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float[] fresnel(float x) {
+        return (float[]) Native.pair("rm_special_fresnel_f32", true, x);
+    }
+
+    /** Calculate {@code sin_cos_integral} in double precision.
+     * @param x argument; see the user page for its domain
+     * @return the pair of values in the order named by the C function
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double[] sinCosIntegral(double x) {
+        return (double[]) Native.pair("rm_special_sin_cos_integral", false, x);
+    }
+
+    /** Calculate {@code sin_cos_integral} in float precision.
+     * @param x argument; see the user page for its domain
+     * @return the pair of values in the order named by the C function
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float[] sinCosIntegral(float x) {
+        return (float[]) Native.pair("rm_special_sin_cos_integral_f32", true, x);
+    }
 }
