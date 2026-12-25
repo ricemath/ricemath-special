@@ -100,7 +100,8 @@ is
       Extra_1  : Interfaces.C.double := 0.0;
       Extra_2  : Interfaces.C.double := 0.0) return Interfaces.C.int;
    --  Extra_1 and Extra_2 hold the exact leading arguments of polygamma,
-   --  expint_en and binomial_cdf. Calls rm_special_<name>_propagate with independent inputs.
+   --  expint_en and binomial_cdf. Calls rm_special_<name>_propagate with
+   --  independent inputs.
    --  Returns the status of the C function (0 is success).
 
    function Note_Text (Note : Interfaces.C.int) return String;
