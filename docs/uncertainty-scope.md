@@ -496,6 +496,32 @@ Other rows vary their sole real coordinate.
 | `struve_h1` | 3.6e+1 | 0.0 | -8.37847757e-2 | -8.37847757e-2 | 8.37847757e-5 | corner |
 | `struve_l0` | 0.0 | 0.0 | 6.36619772e-1 | 6.36619772e-1 | 6.36619772e-4 | corner |
 | `struve_l1` | 0.0 | 0.0 | 0.0 | 0.0 | 1.0e-3 | corner |
+| `fresnel::fresnel_c` | In scope | finite x | change point between series and auxiliary-function fit; see docs/expansion/fresnel-and-trig-integrals-rs.md |
+| `fresnel::fresnel_c_u` | In scope | finite x | change point between series and auxiliary-function fit; see docs/expansion/fresnel-and-trig-integrals-rs.md |
+| `fresnel::fresnel_c_propagate` | In scope | finite x | change point between series and auxiliary-function fit; see docs/expansion/fresnel-and-trig-integrals-rs.md |
+| `fresnel::fresnel_s` | In scope | finite x | change point between series and auxiliary-function fit; see docs/expansion/fresnel-and-trig-integrals-rs.md |
+| `fresnel::fresnel_s_u` | In scope | finite x | change point between series and auxiliary-function fit; see docs/expansion/fresnel-and-trig-integrals-rs.md |
+| `fresnel::fresnel_s_propagate` | In scope | finite x | change point between series and auxiliary-function fit; see docs/expansion/fresnel-and-trig-integrals-rs.md |
+| `trig_integrals::sin_integral` | In scope | finite x; cos_integral and cosh_integral need x > 0 | change point between series and auxiliary-function fit; see docs/expansion/fresnel-and-trig-integrals-rs.md |
+| `trig_integrals::sin_integral_u` | In scope | finite x; cos_integral and cosh_integral need x > 0 | change point between series and auxiliary-function fit; see docs/expansion/fresnel-and-trig-integrals-rs.md |
+| `trig_integrals::sin_integral_propagate` | In scope | finite x; cos_integral and cosh_integral need x > 0 | change point between series and auxiliary-function fit; see docs/expansion/fresnel-and-trig-integrals-rs.md |
+| `trig_integrals::cos_integral` | In scope | finite x; cos_integral and cosh_integral need x > 0 | change point between series and auxiliary-function fit; see docs/expansion/fresnel-and-trig-integrals-rs.md |
+| `trig_integrals::cos_integral_u` | In scope | finite x; cos_integral and cosh_integral need x > 0 | change point between series and auxiliary-function fit; see docs/expansion/fresnel-and-trig-integrals-rs.md |
+| `trig_integrals::cos_integral_propagate` | In scope | finite x; cos_integral and cosh_integral need x > 0 | change point between series and auxiliary-function fit; see docs/expansion/fresnel-and-trig-integrals-rs.md |
+| `trig_integrals::sinh_integral` | In scope | finite x; cos_integral and cosh_integral need x > 0 | change point between series and auxiliary-function fit; see docs/expansion/fresnel-and-trig-integrals-rs.md |
+| `trig_integrals::sinh_integral_u` | In scope | finite x; cos_integral and cosh_integral need x > 0 | change point between series and auxiliary-function fit; see docs/expansion/fresnel-and-trig-integrals-rs.md |
+| `trig_integrals::sinh_integral_propagate` | In scope | finite x; cos_integral and cosh_integral need x > 0 | change point between series and auxiliary-function fit; see docs/expansion/fresnel-and-trig-integrals-rs.md |
+| `trig_integrals::cosh_integral` | In scope | finite x; cos_integral and cosh_integral need x > 0 | change point between series and auxiliary-function fit; see docs/expansion/fresnel-and-trig-integrals-rs.md |
+| `trig_integrals::cosh_integral_u` | In scope | finite x; cos_integral and cosh_integral need x > 0 | change point between series and auxiliary-function fit; see docs/expansion/fresnel-and-trig-integrals-rs.md |
+| `trig_integrals::cosh_integral_propagate` | In scope | finite x; cos_integral and cosh_integral need x > 0 | change point between series and auxiliary-function fit; see docs/expansion/fresnel-and-trig-integrals-rs.md |
+| `fresnel::fresnel` | Out of scope: pair of fresnel_s and fresnel_c; no first-order rule added | finite x; x > 0 for auxiliary and Ci forms where defined | none |
+| `fresnel::fresnel_f` | Out of scope: auxiliary function; no first-order rule added | finite x; x > 0 for auxiliary and Ci forms where defined | none |
+| `fresnel::fresnel_g` | Out of scope: auxiliary function; no first-order rule added | finite x; x > 0 for auxiliary and Ci forms where defined | none |
+| `trig_integrals::sin_integral_si` | Out of scope: shifted Si; same slope as sin_integral | finite x; x > 0 for auxiliary and Ci forms where defined | none |
+| `trig_integrals::cos_integral_cin` | Out of scope: Cin; same slope as cos_integral | finite x; x > 0 for auxiliary and Ci forms where defined | none |
+| `trig_integrals::sin_cos_integral` | Out of scope: pair; no first-order rule added | finite x; x > 0 for auxiliary and Ci forms where defined | none |
+| `trig_integrals::trig_integral_f` | Out of scope: auxiliary function; no first-order rule added | finite x; x > 0 for auxiliary and Ci forms where defined | none |
+| `trig_integrals::trig_integral_g` | Out of scope: auxiliary function; no first-order rule added | finite x; x > 0 for auxiliary and Ci forms where defined | none |
 
 ## Finite approximation mismatch at fixed seams
 

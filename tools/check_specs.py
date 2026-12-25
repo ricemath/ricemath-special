@@ -33,6 +33,8 @@ MODULES = [
     "faddeeva",
     "hyp2f1",
     "polylog",
+    "fresnel",
+    "trig_integrals",
 ]
 KEYS = [
     "name",
