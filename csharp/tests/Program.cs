@@ -118,6 +118,7 @@ internal static class Program
             MethodInfo method = Method(callName, types.ToArray());
             bool pair = match.Groups[2].Value.Contains("out_a", StringComparison.Ordinal);
             Type expected = pair ? (single ? typeof((float, float)) : typeof((double, double)))
+                : baseName == "dirichlet_character_info" ? typeof((bool, bool, uint, uint))
                 : baseName == "error_kind" ? typeof(SpecialErrorKind)
                 : baseName is "error_kind_name" or "version" ? typeof(string)
                 : baseName is "faddeeva_w" or "zeta_complex" or "hurwitz_zeta_complex" or "dirichlet_l" or "dirichlet_character_value" or "erf_complex" or "erfc_complex" or "erfi_complex"

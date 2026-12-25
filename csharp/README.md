@@ -1559,7 +1559,7 @@ Calls the C function `rm_special_sin_cos_integral`. An input that the library ca
 
 **In plain words:** The Dirichlet L-function of s = re + i im for the character with the Conrey label q, n.
 
-**Inputs:** re and im are finite real numbers; q and n are integers passed as Java long values.
+**Inputs:** re and im are finite real numbers; q and n are integers passed as C# `uint` values.
 
 **Result:** a pair (Re, Im).
 
@@ -1571,7 +1571,7 @@ Calls the C function `rm_special_sin_cos_integral`. An input that the library ca
 
 **In plain words:** The value chi(m) of the character with the Conrey label q, n.
 
-**Inputs:** q, n and m are integers passed as Java long values.
+**Inputs:** q, n and m are integers passed as C# `uint` values.
 
 **Result:** a pair (Re, Im).
 
@@ -1588,6 +1588,14 @@ Calls the C function `rm_special_sin_cos_integral`. An input that the library ca
 `(double Value, double Sign) LogSumExpWeighted(ReadOnlySpan<double> x, ReadOnlySpan<double> w)` and an overload with `float`.
 
 **In plain words:** Gives ln|sum of w e^x| and the sign of the sum. The spans must have the same length.
+
+### DirichletCharacterInfo
+
+`(bool IsPrincipal, bool IsEven, uint Order, uint Conductor) DirichletCharacterInfo(uint q, uint n)`.
+
+**In plain words:** Gives whether the character with the Conrey label q, n is principal and even, its order and its conductor.
+
+**It fails when:** the label is not valid.
 
 ### Version
 

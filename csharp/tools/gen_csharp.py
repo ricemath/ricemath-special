@@ -216,6 +216,7 @@ def readme_functions(decls: list) -> str:
         text = (
             "\n".join(lines)
             .replace("passed as a Java long", "passed as a C# `uint`")
+            .replace("passed as Java long values", "passed as C# `uint` values")
             .replace("an array of two values: the real part, then the imaginary part", "a pair (Re, Im)")
             .replace("a two-element array:", "a tuple of two values:")
             .strip("\n")
@@ -225,7 +226,10 @@ def readme_functions(decls: list) -> str:
         "### LogSumExp\n\n`double LogSumExp(ReadOnlySpan<double> x)` and an overload with `float`. It takes a span: a pointer and a length in C.\n\n"
         "**In plain words:** Gives ln(sum of e^x) without overflow. An empty span gives negative infinity.\n\n"
         "### LogSumExpWeighted\n\n`(double Value, double Sign) LogSumExpWeighted(ReadOnlySpan<double> x, ReadOnlySpan<double> w)` and an overload with `float`.\n\n"
-        "**In plain words:** Gives ln|sum of w e^x| and the sign of the sum. The spans must have the same length.\n"
+        "**In plain words:** Gives ln|sum of w e^x| and the sign of the sum. The spans must have the same length.\n\n"
+        "### DirichletCharacterInfo\n\n`(bool IsPrincipal, bool IsEven, uint Order, uint Conductor) DirichletCharacterInfo(uint q, uint n)`.\n\n"
+        "**In plain words:** Gives whether the character with the Conrey label q, n is principal and even, its order and its conductor.\n\n"
+        "**It fails when:** the label is not valid.\n"
     )
     out.extend(
         (
