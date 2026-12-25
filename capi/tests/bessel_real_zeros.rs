@@ -1,7 +1,7 @@
 //! Replay the Bessel real-order and Bessel zero reference files through the C functions.
 
 use ricemath_special::bessel_real as core_real;
-use ricemath_special_capi::{self as c, RmMeasured, RmMeasuredOut, RmSpecialErrorDetail};
+use ricemath_special_capi::{self as c, RmSpecialErrorDetail};
 
 type F2 = unsafe extern "C" fn(f64, f64, *mut f64, *mut RmSpecialErrorDetail) -> i32;
 type P2 = unsafe extern "C" fn(f64, f64, *mut f64, *mut f64, *mut RmSpecialErrorDetail) -> i32;
@@ -300,65 +300,4 @@ fn zeros_refuse_unsupported_and_null_outputs() {
     let code =
         unsafe { c::rm_special_bessel_j_zeros(0, big.as_mut_ptr(), 1001, core::ptr::null_mut()) };
     assert_ne!(code, 0);
-}
-
-type U = unsafe extern "C" fn(
-    RmMeasured<f64>,
-    RmMeasured<f64>,
-    *mut RmMeasuredOut<f64>,
-    *mut RmSpecialErrorDetail,
-) -> i32;
-
-#[test]
-fn measured_forms_equal_plain_value_and_refuse_bad_input() {
-    let forms: [(U, F2); 6] = [
-        (c::rm_special_bessel_j_nu_u, c::rm_special_bessel_j_nu),
-        (c::rm_special_bessel_y_nu_u, c::rm_special_bessel_y_nu),
-        (c::rm_special_bessel_i_nu_u, c::rm_special_bessel_i_nu),
-        (c::rm_special_bessel_k_nu_u, c::rm_special_bessel_k_nu),
-        (
-            c::rm_special_bessel_i_nu_scaled_u,
-            c::rm_special_bessel_i_nu_scaled,
-        ),
-        (
-            c::rm_special_bessel_k_nu_scaled_u,
-            c::rm_special_bessel_k_nu_scaled,
-        ),
-    ];
-    for (u, plain) in forms {
-        let nu = RmMeasured {
-            value: 0.5,
-            std_dev: 0.0,
-        };
-        let x = RmMeasured {
-            value: 3.0,
-            std_dev: 0.01,
-        };
-        let mut out = RmMeasuredOut {
-            value: 0.0,
-            std_dev: 0.0,
-            note: 0,
-        };
-        // SAFETY: out is writable and aligned; detail is null.
-        let code = unsafe { u(nu, x, &raw mut out, core::ptr::null_mut()) };
-        assert_eq!(code, 0);
-        let (_, want) = eval(plain, 0.5, 3.0);
-        assert_eq!(out.value.to_bits(), want.to_bits());
-        assert!(out.std_dev > 0.0);
-        // A deviation on the order is refused, and a negative deviation on x too.
-        let bad_nu = RmMeasured {
-            value: 0.5,
-            std_dev: 0.1,
-        };
-        // SAFETY: as above.
-        let code = unsafe { u(bad_nu, x, &raw mut out, core::ptr::null_mut()) };
-        assert_eq!(code & 255, 1);
-        let bad_x = RmMeasured {
-            value: 3.0,
-            std_dev: -1.0,
-        };
-        // SAFETY: as above.
-        let code = unsafe { u(nu, bad_x, &raw mut out, core::ptr::null_mut()) };
-        assert_eq!(code & 255, 1);
-    }
 }

@@ -120,7 +120,7 @@ pub mod measured_exports {
     use super::{RmMeasured, RmMeasuredOut, RmSpecialErrorDetail, exact, fault_u, finish, measure, run_u};
     use ricemath_special::{
         beta, beta_inc_inv as bii, erf, erf_inv, erfcx, gamma, gamma_inv, gamma_ratio,
-        bessel_real, incomplete_beta as ib, incomplete_gamma as ig, polygamma, struve,
+        incomplete_beta as ib, incomplete_gamma as ig, polygamma, struve,
     };
     meas!(rm_special_gamma_u, rm_special_gamma_u_f32, gamma::gamma_u, [x]);
     meas!(rm_special_ln_gamma_u, rm_special_ln_gamma_u_f32, gamma::ln_gamma_u, [x]);
@@ -169,10 +169,4 @@ pub mod measured_exports {
     meas!(rm_special_struve_h1_u, rm_special_struve_h1_u_f32, struve::struve_h1_u, [x]);
     meas!(rm_special_struve_l0_u, rm_special_struve_l0_u_f32, struve::struve_l0_u, [x]);
     meas!(rm_special_struve_l1_u, rm_special_struve_l1_u_f32, struve::struve_l1_u, [x]);
-    meas!(rm_special_bessel_j_nu_u, rm_special_bessel_j_nu_u_f32, bessel_real::bessel_j_nu_u, exact [nu] [x]);
-    meas!(rm_special_bessel_y_nu_u, rm_special_bessel_y_nu_u_f32, bessel_real::bessel_y_nu_u, exact [nu] [x]);
-    meas!(rm_special_bessel_i_nu_u, rm_special_bessel_i_nu_u_f32, bessel_real::bessel_i_nu_u, exact [nu] [x]);
-    meas!(rm_special_bessel_k_nu_u, rm_special_bessel_k_nu_u_f32, bessel_real::bessel_k_nu_u, exact [nu] [x]);
-    meas!(rm_special_bessel_i_nu_scaled_u, rm_special_bessel_i_nu_scaled_u_f32, bessel_real::bessel_i_nu_scaled_u, exact [nu] [x]);
-    meas!(rm_special_bessel_k_nu_scaled_u, rm_special_bessel_k_nu_scaled_u_f32, bessel_real::bessel_k_nu_scaled_u, exact [nu] [x]);
 }
