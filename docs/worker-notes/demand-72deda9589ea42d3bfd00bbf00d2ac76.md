@@ -2,3 +2,4 @@
 - Plan: scrub task names/plan row words from 22 cited lines (spec/, src/, CHANGELOG.md).
 - Add tools/check_user_text.py + self-test, wire step into tools/gate.sh.
 - Run only the new check and cargo test for touched modules; skip full gate.
+- 09:32 edits via python replace script; next: checker tool + gate step

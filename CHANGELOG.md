@@ -63,7 +63,7 @@ First release of the Rust crate `ricemath-special`, with 21 functions for `f32` 
 - The crate works without the standard library, allocates no memory and has no `unsafe` code.
 - Results are the same on every platform, because the crate uses `libm`.
 - A validation report, `docs/validation-report.json`, gives the largest error of each function.
-- 2026-12-24 SPECIAL-BESSEL-REAL-ORDER-RS-1: new functions bessel_i_nu, bessel_k_nu, bessel_i_nu_scaled, bessel_k_nu_scaled, bessel_ik_nu in src/bessel_real.rs (I and K of real order).
-- 2026-12-24 SPECIAL-BESSEL-REAL-ORDER-RS-2: new functions bessel_j_nu, bessel_y_nu, bessel_jy_nu in src/bessel_real.rs (J and Y of real order; power series region, listed in docs/expansion/bessel-real-order-rs.md).
-- 2026-12-25 SPECIAL-BESSEL-REAL-ORDER-RS-3: Bessel functions of real order complete: `_u` forms (uncertainty in x) bessel_j_nu_u, bessel_y_nu_u, bessel_i_nu_u, bessel_k_nu_u, bessel_i_nu_scaled_u, bessel_k_nu_scaled_u, final note docs/expansion/bessel-real-order-rs.md (the work of the three parts SPECIAL-BESSEL-REAL-ORDER-RS-1 to -3).
-- 2026-12-24 SPECIAL-BESSEL-ZEROS-RS: new functions bessel_j_zero, bessel_y_zero, bessel_j_prime_zero, bessel_j_zeros in src/bessel_zeros.rs (zeros of J_n, Y_n, J_n').
+- 2026-12-24: new functions bessel_i_nu, bessel_k_nu, bessel_i_nu_scaled, bessel_k_nu_scaled, bessel_ik_nu in src/bessel_real.rs (I and K of real order).
+- 2026-12-24: new functions bessel_j_nu, bessel_y_nu, bessel_jy_nu in src/bessel_real.rs (J and Y of real order; power series region).
+- 2026-12-25: Bessel functions of real order complete: `_u` forms (uncertainty in x) bessel_j_nu_u, bessel_y_nu_u, bessel_i_nu_u, bessel_k_nu_u, bessel_i_nu_scaled_u, bessel_k_nu_scaled_u, (the work of the three parts).
+- 2026-12-24: new functions bessel_j_zero, bessel_y_zero, bessel_j_prime_zero, bessel_j_zeros in src/bessel_zeros.rs (zeros of J_n, Y_n, J_n').
