@@ -10,12 +10,12 @@
 mod common;
 
 use ricemath_special::{
+    Error, airy, bessel, bessel_zeros, expint_ei, faddeeva, polylog, stable, trig_integrals,
+};
+use ricemath_special::{
     Float, beta, beta_inc, beta_inc_inv, dawson, digamma, erf, erf_inv, erfc, erfc_inv, erfcx,
     gamma, gamma_p, gamma_p_inv, gamma_q, gamma_q_inv, gamma_ratio, gamma_sign, ln_beta, ln_gamma,
     pochhammer, trigamma,
-};
-use ricemath_special::{
-    airy, bessel, bessel_zeros, expint_ei, faddeeva, polylog, stable, trig_integrals, Error,
 };
 
 /// A fill function of the Bessel module, called for the order and the argument of a row.
@@ -70,31 +70,46 @@ macro_rules! entry {
 /// An entry of a table of the `more` module, for `f64` and `f32`: `$run` takes the file names
 /// and the other arguments, then the closure.
 macro_rules! both {
-    ($l:ident, $name:literal, $run:path, ($($arg:expr),*), |$a:ident| $body:expr) => {
-        $l.push(line($name, "f64", $run::<f64, _>($($arg,)* |$a| $body)?));
-        $l.push(line($name, "f32", $run::<f32, _>($($arg,)* |$a| $body)?));
+    ($l:ident, $name:literal, $run:ident, ($($arg:expr),*), |$a:ident| $body:expr) => {
+        $l.push(line($name, "f64", more::$run::<f64, _>($($arg,)* |$a| $body)?));
+        $l.push(line($name, "f32", more::$run::<f32, _>($($arg,)* |$a| $body)?));
     };
 }
 
 /// The same for the tables that exist for `f64` only.
 macro_rules! only64 {
-    ($l:ident, $name:literal, $run:path, ($($arg:expr),*), |$a:ident| $body:expr) => {
-        $l.push(line($name, "f64", $run::<f64, _>($($arg,)* |$a| $body)?));
+    ($l:ident, $name:literal, $run:ident, ($($arg:expr),*), |$a:ident| $body:expr) => {
+        $l.push(line($name, "f64", more::$run::<f64, _>($($arg,)* |$a| $body)?));
     };
 }
 
 /// The Airy and Bessel tables: one function of the same file pair for both types.
 macro_rules! airy {
     ($l:ident, $name:literal, |$a:ident| $body:expr) => {
-        both!($l, $name, more::oracle,
-            (("airy/airy.tsv", "airy/airy_f32.tsv"), $name, &["x"], 1e-8), |$a| $body);
+        both!(
+            $l,
+            $name,
+            more::oracle,
+            (("airy/airy.tsv", "airy/airy_f32.tsv"), $name, &["x"], 1e-8),
+            |$a| $body
+        );
     };
 }
 
 macro_rules! bessel {
     ($l:ident, $name:literal, $columns:expr, |$a:ident| $body:expr) => {
-        both!($l, $name, more::oracle,
-            (("bessel/bessel.tsv", "bessel/bessel_f32.tsv"), $name, $columns, 1e-9), |$a| $body);
+        both!(
+            $l,
+            $name,
+            more::oracle,
+            (
+                ("bessel/bessel.tsv", "bessel/bessel_f32.tsv"),
+                $name,
+                $columns,
+                1e-9
+            ),
+            |$a| $body
+        );
     };
 }
 
@@ -140,16 +155,32 @@ fn entries() -> Result<Vec<String>, Box<dyn core::error::Error>> {
     // Airy functions (src/airy.rs).
     airy!(l, "airy", |a| airy::airy(a[0]).map(|v| v.0));
     airy!(l, "airy_ai", |a| airy::airy_ai(a[0]));
-    l.push(line("airy_ai_zeros", "f64", more::airy_zeros("airy_ai_zeros", "ai", airy::airy_ai_zeros::<f64>)?));
+    l.push(line(
+        "airy_ai_zeros",
+        "f64",
+        more::airy_zeros("airy_ai_zeros", "ai", airy::airy_ai_zeros::<f64>)?,
+    ));
     airy!(l, "airy_aie", |a| airy::airy_aie(a[0]));
     airy!(l, "airy_aip", |a| airy::airy_aip(a[0]));
-    l.push(line("airy_aip_zeros", "f64", more::airy_zeros("airy_aip_zeros", "aip", airy::airy_aip_zeros::<f64>)?));
+    l.push(line(
+        "airy_aip_zeros",
+        "f64",
+        more::airy_zeros("airy_aip_zeros", "aip", airy::airy_aip_zeros::<f64>)?,
+    ));
     airy!(l, "airy_aipe", |a| airy::airy_aipe(a[0]));
     airy!(l, "airy_bi", |a| airy::airy_bi(a[0]));
-    l.push(line("airy_bi_zeros", "f64", more::airy_zeros("airy_bi_zeros", "bi", airy::airy_bi_zeros::<f64>)?));
+    l.push(line(
+        "airy_bi_zeros",
+        "f64",
+        more::airy_zeros("airy_bi_zeros", "bi", airy::airy_bi_zeros::<f64>)?,
+    ));
     airy!(l, "airy_bie", |a| airy::airy_bie(a[0]));
     airy!(l, "airy_bip", |a| airy::airy_bip(a[0]));
-    l.push(line("airy_bip_zeros", "f64", more::airy_zeros("airy_bip_zeros", "bip", airy::airy_bip_zeros::<f64>)?));
+    l.push(line(
+        "airy_bip_zeros",
+        "f64",
+        more::airy_zeros("airy_bip_zeros", "bip", airy::airy_bip_zeros::<f64>)?,
+    ));
     airy!(l, "airy_bipe", |a| airy::airy_bipe(a[0]));
     airy!(l, "airy_scaled", |a| airy::airy_scaled(a[0]).map(|v| v.0));
     // Bessel functions of integer order (src/bessel.rs).
@@ -165,39 +196,121 @@ fn entries() -> Result<Vec<String>, Box<dyn core::error::Error>> {
     bessel!(l, "bessel_k1e", &["x"], |a| bessel::bessel_k1e(a[0]));
     bessel!(l, "bessel_y0", &["x"], |a| bessel::bessel_y0(a[0]));
     bessel!(l, "bessel_y1", &["x"], |a| bessel::bessel_y1(a[0]));
-    bessel!(l, "bessel_in", &["n", "x"], |a| bessel::bessel_in(a[0].to_f64() as i32, a[1]));
-    bessel!(l, "bessel_ine", &["n", "x"], |a| bessel::bessel_ine(a[0].to_f64() as i32, a[1]));
-    bessel!(l, "bessel_jn", &["n", "x"], |a| bessel::bessel_jn(a[0].to_f64() as i32, a[1]));
-    bessel!(l, "bessel_kn", &["n", "x"], |a| bessel::bessel_kn(a[0].to_f64() as i32, a[1]));
-    bessel!(l, "bessel_kne", &["n", "x"], |a| bessel::bessel_kne(a[0].to_f64() as i32, a[1]));
-    bessel!(l, "bessel_yn", &["n", "x"], |a| bessel::bessel_yn(a[0].to_f64() as i32, a[1]));
-    bessel!(l, "bessel_i_fill", &["n", "x"], |a| fill(a, bessel::bessel_i_fill));
-    bessel!(l, "bessel_ie_fill", &["n", "x"], |a| fill(a, bessel::bessel_ie_fill));
-    bessel!(l, "bessel_j_fill", &["n", "x"], |a| fill(a, bessel::bessel_j_fill));
-    bessel!(l, "bessel_k_fill", &["n", "x"], |a| fill(a, bessel::bessel_k_fill));
-    bessel!(l, "bessel_ke_fill", &["n", "x"], |a| fill(a, bessel::bessel_ke_fill));
-    bessel!(l, "bessel_y_fill", &["n", "x"], |a| fill(a, bessel::bessel_y_fill));
+    bessel!(l, "bessel_in", &["n", "x"], |a| bessel::bessel_in(
+        a[0].to_f64() as i32,
+        a[1]
+    ));
+    bessel!(l, "bessel_ine", &["n", "x"], |a| bessel::bessel_ine(
+        a[0].to_f64() as i32,
+        a[1]
+    ));
+    bessel!(l, "bessel_jn", &["n", "x"], |a| bessel::bessel_jn(
+        a[0].to_f64() as i32,
+        a[1]
+    ));
+    bessel!(l, "bessel_kn", &["n", "x"], |a| bessel::bessel_kn(
+        a[0].to_f64() as i32,
+        a[1]
+    ));
+    bessel!(l, "bessel_kne", &["n", "x"], |a| bessel::bessel_kne(
+        a[0].to_f64() as i32,
+        a[1]
+    ));
+    bessel!(l, "bessel_yn", &["n", "x"], |a| bessel::bessel_yn(
+        a[0].to_f64() as i32,
+        a[1]
+    ));
+    bessel!(l, "bessel_i_fill", &["n", "x"], |a| fill(
+        a,
+        bessel::bessel_i_fill
+    ));
+    bessel!(l, "bessel_ie_fill", &["n", "x"], |a| fill(
+        a,
+        bessel::bessel_ie_fill
+    ));
+    bessel!(l, "bessel_j_fill", &["n", "x"], |a| fill(
+        a,
+        bessel::bessel_j_fill
+    ));
+    bessel!(l, "bessel_k_fill", &["n", "x"], |a| fill(
+        a,
+        bessel::bessel_k_fill
+    ));
+    bessel!(l, "bessel_ke_fill", &["n", "x"], |a| fill(
+        a,
+        bessel::bessel_ke_fill
+    ));
+    bessel!(l, "bessel_y_fill", &["n", "x"], |a| fill(
+        a,
+        bessel::bessel_y_fill
+    ));
     // Zeros of Bessel functions (src/bessel_zeros.rs).
-    l.push(line("bessel_j_prime_zero", "f64", more::bessel_zeros("bessel_j_prime_zero", bessel_zeros::bessel_j_prime_zero::<f64>)?));
-    l.push(line("bessel_j_zero", "f64", more::bessel_zeros("bessel_j_zero", bessel_zeros::bessel_j_zero::<f64>)?));
-    l.push(line("bessel_j_zeros", "f64", more::bessel_zeros("bessel_j_zeros", j_zeros)?));
-    l.push(line("bessel_y_zero", "f64", more::bessel_zeros("bessel_y_zero", bessel_zeros::bessel_y_zero::<f64>)?));
+    l.push(line(
+        "bessel_j_prime_zero",
+        "f64",
+        more::bessel_zeros(
+            "bessel_j_prime_zero",
+            bessel_zeros::bessel_j_prime_zero::<f64>,
+        )?,
+    ));
+    l.push(line(
+        "bessel_j_zero",
+        "f64",
+        more::bessel_zeros("bessel_j_zero", bessel_zeros::bessel_j_zero::<f64>)?,
+    ));
+    l.push(line(
+        "bessel_j_zeros",
+        "f64",
+        more::bessel_zeros("bessel_j_zeros", j_zeros)?,
+    ));
+    l.push(line(
+        "bessel_y_zero",
+        "f64",
+        more::bessel_zeros("bessel_y_zero", bessel_zeros::bessel_y_zero::<f64>)?,
+    ));
     // The exponential integral Ei (src/expint_ei.rs): a table for f64 only.
-    only64!(l, "expint_ei", more::oracle, (("ei/ei.tsv", "ei/ei.tsv"), "expint_ei", &["x"], f64::NAN),
-        |a| expint_ei::expint_ei(a[0]));
+    only64!(
+        l,
+        "expint_ei",
+        more::oracle,
+        (("ei/ei.tsv", "ei/ei.tsv"), "expint_ei", &["x"], f64::NAN),
+        |a| expint_ei::expint_ei(a[0])
+    );
     // Complex error functions (src/faddeeva.rs).
-    both!(l, "erf_complex", more::complex, ("erf_complex"), |a| faddeeva::erf_complex(a[0], a[1]));
-    both!(l, "erfc_complex", more::complex, ("erfc_complex"), |a| faddeeva::erfc_complex(a[0], a[1]));
-    both!(l, "erfi_complex", more::complex, ("erfi_complex"), |a| faddeeva::erfi_complex(a[0], a[1]));
+    both!(l, "erf_complex", complex, ("erf_complex"), |a| {
+        faddeeva::erf_complex(a[0], a[1])
+    });
+    both!(l, "erfc_complex", complex, ("erfc_complex"), |a| {
+        faddeeva::erfc_complex(a[0], a[1])
+    });
+    both!(l, "erfi_complex", complex, ("erfi_complex"), |a| {
+        faddeeva::erfi_complex(a[0], a[1])
+    });
     // Bose-Einstein integral (src/polylog.rs): a table for f64 only.
-    l.push(line("bose_einstein", "f64", more::polylog("bose_einstein", polylog::bose_einstein::<f64>)?));
+    l.push(line(
+        "bose_einstein",
+        "f64",
+        more::polylog("bose_einstein", polylog::bose_einstein::<f64>)?,
+    ));
     // Stable forms (src/stable.rs).
-    both!(l, "cosm1", more::stable, ("cosm1"), |a| stable::cosm1(a[0]));
-    both!(l, "entr", more::stable, ("entr"), |a| stable::entr(a[0]));
+    both!(l, "cosm1", stable, ("cosm1"), |a| stable::cosm1(a[0]));
+    both!(l, "entr", stable, ("entr"), |a| stable::entr(a[0]));
     // Trigonometric and hyperbolic integrals (src/trig_integrals.rs): a table for f64 only.
-    l.push(line("cos_integral", "f64", more::trig("cos_integral", trig_integrals::cos_integral::<f64>)?));
-    l.push(line("cos_integral_cin", "f64", more::trig("cos_integral_cin", trig_integrals::cos_integral_cin::<f64>)?));
-    l.push(line("cosh_integral", "f64", more::trig("cosh_integral", trig_integrals::cosh_integral::<f64>)?));
+    l.push(line(
+        "cos_integral",
+        "f64",
+        more::trig("cos_integral", trig_integrals::cos_integral::<f64>)?,
+    ));
+    l.push(line(
+        "cos_integral_cin",
+        "f64",
+        more::trig("cos_integral_cin", trig_integrals::cos_integral_cin::<f64>)?,
+    ));
+    l.push(line(
+        "cosh_integral",
+        "f64",
+        more::trig("cosh_integral", trig_integrals::cosh_integral::<f64>)?,
+    ));
     Ok(l)
 }
 
@@ -580,9 +693,9 @@ mod more {
         /// The rows of one function.
         fn of<'a>(&'a self, function: &'a str) -> impl Iterator<Item = &'a Vec<String>> {
             let column = self.columns.iter().position(|c| c == "function");
-            self.rows
-                .iter()
-                .filter(move |r| column.and_then(|c| r.get(c)).map(String::as_str) == Some(function))
+            self.rows.iter().filter(move |r| {
+                column.and_then(|c| r.get(c)).map(String::as_str) == Some(function)
+            })
         }
     }
 
@@ -620,8 +733,9 @@ mod more {
                 self.report.worst = self.report.worst.max(error / unit);
             }
             if !(error <= bound) {
-                self.failures
-                    .push(format!("{at}: got {got:e}, expected {want:e}, bound {bound:e}"));
+                self.failures.push(format!(
+                    "{at}: got {got:e}, expected {want:e}, bound {bound:e}"
+                ));
             }
         }
 
@@ -755,7 +869,13 @@ mod more {
         let mut t = Tally::new(function, &d.name);
         for (i, (got, want)) in out.iter().zip(&want).enumerate() {
             let at = format!("{} {function}({})", d.name, i + 1);
-            t.value(&at, *got, *want, f64::EPSILON * want.abs(), 8.0 * f64::EPSILON * want.abs());
+            t.value(
+                &at,
+                *got,
+                *want,
+                f64::EPSILON * want.abs(),
+                8.0 * f64::EPSILON * want.abs(),
+            );
         }
         t.finish()
     }
@@ -820,7 +940,13 @@ mod more {
                     // A value where the table allows "not supported": also checked below.
                     let (y, o) = (got.as_ref().map_or(0.0, |v| *v), d.number(row, "o")?);
                     let scale = if o == 0.0 { 1.0 } else { o.abs() };
-                    t.value(&at, y, o, f64::EPSILON * scale, d.number(row, "tol")? * scale);
+                    t.value(
+                        &at,
+                        y,
+                        o,
+                        f64::EPSILON * scale,
+                        d.number(row, "tol")? * scale,
+                    );
                     t.report.error_rows += 1;
                     continue;
                 }
@@ -830,7 +956,13 @@ mod more {
             let o = d.number(row, "o")?;
             let scale = if o == 0.0 { 1.0 } else { o.abs() };
             match got {
-                Ok(y) => t.value(&at, y, o, f64::EPSILON * scale, d.number(row, "tol")? * scale),
+                Ok(y) => t.value(
+                    &at,
+                    y,
+                    o,
+                    f64::EPSILON * scale,
+                    d.number(row, "tol")? * scale,
+                ),
                 Err(e) => t.fail(format!("{at}: expected {o:e}, got the error {e:?}")),
             }
         }
@@ -843,13 +975,20 @@ mod more {
         function: &str,
         f: F,
     ) -> Result<Report, Failure> {
-        let d = Data::read::<f64>("fresnel_trig/fresnel_trig.tsv", "fresnel_trig/fresnel_trig.tsv")?;
+        let d = Data::read::<f64>(
+            "fresnel_trig/fresnel_trig.tsv",
+            "fresnel_trig/fresnel_trig.tsv",
+        )?;
         let mut t = Tally::new(function, &d.name);
         for row in d.of(function) {
             let at = format!("{} {function}({})", d.name, row.join(" "));
             let want = d.number(row, "value")?;
             let near_zero = d.field(row, "zero")? == "z";
-            let floor = if want.abs() < f64::MIN_POSITIVE { 1e-300 } else { 0.0 };
+            let floor = if want.abs() < f64::MIN_POSITIVE {
+                1e-300
+            } else {
+                0.0
+            };
             let bound = 1e-15 * want.abs() + if near_zero { 2e-16 } else { 0.0 } + floor;
             let scale = if near_zero { 1.0 } else { want.abs() };
             match f(d.number(row, "x")?) {
@@ -895,7 +1034,13 @@ mod more {
                 }
             } else {
                 let unit = eps * want.abs();
-                t.value(&at, y, want, if want == 0.0 { 0.0 } else { unit }, 2.0 * unit + floor);
+                t.value(
+                    &at,
+                    y,
+                    want,
+                    if want == 0.0 { 0.0 } else { unit },
+                    2.0 * unit + floor,
+                );
             }
         }
         t.finish()
