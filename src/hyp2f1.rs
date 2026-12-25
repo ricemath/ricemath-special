@@ -12,10 +12,15 @@
 //! the size of the sum gives a bound of the lost digits. When the bound is above `1e-15`, or the series
 //! does not converge in the step limit, the function returns the error "not supported": an honest
 //! smaller region is better than a wrong digit. When `a` or `b` is a whole number `<= 0` the series
-//! ends and is summed exactly for every `x`. No transformation and no value at `x = 1` is used yet.
+//! ends and is summed exactly for every `x`. For `-1 <= x < 0` the transformation
+//! `F(a, b; c; x) = (1-x)^(-a) F(a, c-b; c; x/(x-1))` is used, and for `0.3 <= x <= 0.9` the transformation
+//! with `1 - x` (two terms with gamma functions); both were confirmed with the generator, source not
+//! read. The method with the smallest error bound is taken. No value at `x = 1` and no contiguous
+//! relation is used.
 //!
 //! Guaranteed region of the full job: `-1 <= x <= 0.9`, `|a| <= 30`, `|b| <= 30`,
-//! `1e-3 <= |c| <= 60`. In this stage only the points that the direct series reaches are done.
+//! `1e-3 <= |c| <= 60`. Points where no method reaches the tolerance, including `c - a - b` a whole
+//! number where the direct series is too slow (the limit form), give "not supported".
 //!
 //! Errors: `InvalidInput` when an argument is not finite, or when `c` is within `1e-9` of `0, -1,
 //! -2, ...`; `NoValue` with the reason "not supported" where the series cannot give the tolerance.
@@ -269,14 +274,17 @@ fn checked<T: Float>(a: T, b: T, c: T, x: T) -> Result<(f64, f64, f64, f64), Err
 ///
 /// # Usage
 ///
-/// The plain call is `hyp2f1(a, b, c, x)`; all four are dimensionless reals. Valid range: all arguments finite; `c` not within `1e-9` of `0, -1, -2, ...`. The direct series
-/// is used for `-1 < x <= 0.9`; when `a` or `b` is a whole number `<= 0` the finite sum is used for
-/// every `x`.
+/// The plain call is `hyp2f1(a, b, c, x)`; all four are dimensionless reals. Valid range:
+/// `-1 <= x <= 0.9`, `|a| <= 30`, `|b| <= 30`, `1e-3 <= |c| <= 60`, `c` not within `1e-9` of
+/// `0, -1, -2, ...`. The direct series is used near 0, the transformation `x/(x-1)` for `x < 0` and the
+/// transformation with `1 - x` for `x >= 0.3`; when `a` or `b` is a whole number `<= 0` the finite
+/// sum is used for every `x`.
 ///
 /// # Errors
 ///
 /// `InvalidInput` for an argument that is not finite, or for `c` within `1e-9` of `0, -1, -2, ...`.
-/// `NoValue` ("not supported") where the direct series cannot give a relative error of `1e-13`.
+/// `NoValue` ("not supported") where no method gives a relative error of `1e-13`, for example
+/// `c - a - b` a whole number with a slow direct series, or large `a`, `b` of opposite sign near `x = 0.9`.
 ///
 /// # Examples
 ///

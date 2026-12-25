@@ -2075,7 +2075,7 @@ The Faddeeva function `w(z) = exp(-z^2) erfc(-i z)` is the complex error functio
 
 ## Gauss hypergeometric function
 
-The Gauss hypergeometric function `F(a, b; c; x) = sum (a)_s (b)_s x^s / ((c)_s s!)` has real arguments here. Many distribution functions and Legendre functions are special cases of it. These functions are in the Rust module `ricemath_special::hyp2f1`; no other language has them yet. In this first stage only the direct series is used: where it cannot give a relative error of 1e-13, the answer is the error "not supported".
+The Gauss hypergeometric function `F(a, b; c; x) = sum (a)_s (b)_s x^s / ((c)_s s!)` has real arguments here. Many distribution functions and Legendre functions are special cases of it. These functions are in the Rust module `ricemath_special::hyp2f1`; no other language has them yet. The direct series is used near 0, and two transformations reach `-1 <= x < 0` and `0.3 <= x <= 0.9`: where no method gives a relative error of 1e-13, the answer is the error "not supported".
 
 ### hyp2f1
 
@@ -2086,13 +2086,13 @@ The Gauss hypergeometric function `F(a, b; c; x) = sum (a)_s (b)_s x^s / ((c)_s 
 
 **Result:** The value `F(a, b; c; x)`, no unit. `F(a, b; c; 0) = 1`.
 
-**It fails when:** an argument is not finite, or `c` is within 1e-9 of `0, -1, -2, ...` (invalid input); or the direct series cannot give the tolerance, for example for `x` above 0.9 or at or below -1 (no value, "not supported"). When `a` or `b` is a whole number `<= 0`, the sum is finite and is done for every `x`.
+**It fails when:** an argument is not finite, or `c` is within 1e-9 of `0, -1, -2, ...` (invalid input); or no method gives the tolerance, for example for `x` above 0.9 or below -1, when `c - a - b` is a whole number and the direct series is too slow (the limit form is not done), or for large `a` and `b` of opposite sign near `x = 0.9` (no value, "not supported"). When `a` or `b` is a whole number `<= 0`, the sum is finite and is done for every `x`.
 
 **Uncertain form:** none. `hyp2f1` takes plain numbers only. Reason: the uncertainty form is stage 3 of the 2F1 job and is not yet available.
 
-**Method:** The series, with the terms made by their ratio and summed in double-double arithmetic. The sum of the absolute terms gives a bound of the lost digits; a bound above 1e-15 gives "not supported".
+**Method:** The series, with the terms made by their ratio and summed in double-double arithmetic. For `-1 <= x < 0` the transformation `x -> x/(x - 1)` is used, and for `0.3 <= x <= 0.9` the transformation with `1 - x` (two terms with gamma functions); both were confirmed with the generator, source not read. The method with the smallest bound of lost digits is taken; a bound above 1e-15 (direct) or 2e-14 (transformation) gives "not supported".
 
-**More detail:** The error is below 1e-13 relative in the tests. For example `hyp2f1(1.0_f64, 1.0, 2.0, 0.5)` is `2 ln 2 = 1.3862943611198906`.
+**More detail:** Valid range: `-1 <= x <= 0.9`, `|a|, |b| <= 30`, `1e-3 <= |c| <= 60`, with the refused sub-regions in `docs/expansion/gauss-hypergeometric-rs.md`. The error is below 1e-13 relative in the tests (worst 3.2e-15 on 3263 points). For example `hyp2f1(1.0_f64, 1.0, 2.0, 0.5)` is `2 ln 2 = 1.3862943611198906`, and `hyp2f1(1.0_f64, 2.0, 3.0, -1.0)` is `0.6137056388801094`.
 
 **How it fits:** [hyp2f1_regularized](#hyp2f1_regularized) divides it by `Gamma(c)`.
 
