@@ -178,7 +178,7 @@ my @list_functions = (
     [ 'bessel_ke_fill', 'rm_special_bessel_ke_fill', 'fill' ],
 );
 
-my %no_propagate = map { $_->[0] => 1 } @functions[ 49 .. $#functions ];
+my %no_propagate = map { $_->[0] => 1 } grep { $_->[0] =~ /\A(?:airy|bessel|spherical_bessel)/xms } @functions;
 
 # Measured calls: reached only after the plain path found a reference argument.
 my %exact_count = ( binomial_cdf => 2, expint_en => 1, polygamma => 1 );

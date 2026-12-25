@@ -1,1 +1,2 @@
 Plan: add 34 airy/bessel funcs to perl/lib Special.pm table, pod, replay test, coverage test, docs, changelog.
+perl edit done; writing tests/docs
