@@ -12,6 +12,8 @@ import pathlib
 import platform
 from typing import Any
 
+Num = Any  # an mpmath number; mpmath has no type stubs
+
 mp = importlib.import_module("mpmath")
 
 POLY_S = [
@@ -136,7 +138,7 @@ def poly_ok(s: float, x: float) -> bool:
     return not unsupported
 
 
-def poly_oracle(s: float, x: float) -> Any:
+def poly_oracle(s: float, x: float) -> Num:
     """Return Li_s(x) from mpmath for the row."""
     a, b = mp.mpf(s), mp.mpf(x)
     if x == 1.0:
@@ -148,7 +150,7 @@ def poly_oracle(s: float, x: float) -> Any:
     return mp.polylog(a, b)
 
 
-def series_mp(sigma: Any, z: Any) -> Any:
+def series_mp(sigma: Num, z: Num) -> Num:
     """Sum the defining series 25.12.10 until the terms are below 1e-70 (for |z| < 0.51)."""
     total, power, n = mp.mpf(0), mp.mpf(1), 0
     while True:
@@ -162,14 +164,14 @@ def series_mp(sigma: Any, z: Any) -> Any:
             return total
 
 
-def fermi_mp(s: Any, x: Any) -> Any:
+def fermi_mp(s: Num, x: Num) -> Num:
     """F_s(x) = -Li_{s+1}(-e^x) (25.12.16)."""
     if x < -0.69:
         return -series_mp(s + 1, -mp.exp(x))
     return -mp.polylog(s + 1, -mp.exp(x))
 
 
-def fermi_quad(s: float, x: float) -> Any:
+def fermi_quad(s: float, x: float) -> Num:
     """Return F_s(x) by mpmath quad of 25.12.14 (second check)."""
     a, b = mp.mpf(s), mp.mpf(x)
     top = max(b, 1) + 120 + 8 * max(a, 0)
@@ -182,7 +184,7 @@ def fermi_quad(s: float, x: float) -> Any:
     return mp.quad(lambda t: t**a / (mp.exp(t - b) + 1), pts) / mp.gamma(a + 1)
 
 
-def bose_quad(s: float, x: float) -> Any:
+def bose_quad(s: float, x: float) -> Num:
     """Return G_s(x) by mpmath quad of 25.12.15 (second check)."""
     a, b = mp.mpf(s), mp.mpf(x)
     return mp.quad(
@@ -190,7 +192,7 @@ def bose_quad(s: float, x: float) -> Any:
     ) / mp.gamma(a + 1)
 
 
-def fmt(name: str, s: float, x: float, o: Any) -> str:
+def fmt(name: str, s: float, x: float, o: Num) -> str:
     """Format one data row."""
     # "NS-OK": the cancellation guard of the crate may answer "not supported" for these rows.
     flag = "NS-OK" if name == "polylog" and x < 0 and s < -1 and s != round(s) else "-"
