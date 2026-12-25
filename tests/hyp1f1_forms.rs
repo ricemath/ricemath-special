@@ -30,9 +30,9 @@ fn rel(got: f64, want: f64) -> f64 {
 #[test]
 fn forms_derivative_check_in_data() {
     // The generator wrote one row per formula; both agree, so both forms exist.
-    let n = DATA.lines().filter(|l| l.starts_with("deriv\t")).count();
+    let n = DATA.lines().filter(|l| l.starts_with("# deriv_check ")).count();
     assert_eq!(n, 2);
-    for l in DATA.lines().filter(|l| l.starts_with("deriv\t")) {
+    for l in DATA.lines().filter(|l| l.starts_with("# deriv_check ")) {
         assert!(l.ends_with(",1"), "{l}");
         let n: usize = l.split(',').nth(1).unwrap().parse().unwrap();
         assert!(n >= 20);
@@ -42,7 +42,7 @@ fn forms_derivative_check_in_data() {
 #[test]
 fn forms_uncertainty() {
     let (mut worst_v, mut worst_s, mut count) = (0.0_f64, 0.0_f64, 0);
-    for p in rows("m_u") {
+    for p in rows("hyp1f1_u") {
         let (a, b, x, sx, v, d) = (p[0], p[1], p[2], p[3], p[4], p[5]);
         let r = hyp1f1_u(a, b, Measured::new(x, sx).unwrap()).unwrap();
         assert_eq!(r.value.to_bits(), hyp1f1(a, b, x).unwrap().to_bits());
@@ -54,7 +54,7 @@ fn forms_uncertainty() {
     assert!(worst_v < 1e-13 && worst_s < 1e-12, "{worst_v} {worst_s}");
 
     let (mut ok, mut worst_s) = (0, 0.0_f64);
-    for p in rows("u_u") {
+    for p in rows("hyperu_u") {
         let (a, b, x, sx, v, d) = (p[0], p[1], p[2], p[3], p[4], p[5]);
         match hyperu_u(a, b, Measured::new(x, sx).unwrap()) {
             Ok(r) => {
@@ -85,12 +85,12 @@ fn forms_uncertainty() {
 
 #[test]
 fn forms_f32() {
-    for p in rows("m_f32") {
+    for p in rows("hyp1f1_f32") {
         let (a, b, x, v) = (p[0] as f32, p[1] as f32, p[2] as f32, p[4]);
         let r = f64::from(hyp1f1_f32(a, b, x).unwrap());
         assert!(rel(r, v) < 1e-6, "{a} {b} {x}: {r} {v}");
     }
-    for p in rows("r_f32") {
+    for p in rows("hyp1f1_regularized_f32") {
         let (a, b, x, v) = (p[0] as f32, p[1] as f32, p[2] as f32, p[4]);
         let r = f64::from(hyp1f1_regularized_f32(a, b, x).unwrap());
         assert!(rel(r, v) < 1e-6, "{a} {b} {x}: {r} {v}");
@@ -100,7 +100,7 @@ fn forms_f32() {
         assert!((f64::from(l) - m.abs().ln()).abs() < 1e-5 * m.abs().ln().abs().max(1.0));
     }
     let mut ok = 0;
-    for p in rows("u_f32") {
+    for p in rows("hyperu_f32") {
         let (a, b, x, v) = (p[0] as f32, p[1] as f32, p[2] as f32, p[4]);
         if let Ok(r) = hyperu_f32(a, b, x) {
             assert!(rel(f64::from(r), v) < 1e-6, "{a} {b} {x}");

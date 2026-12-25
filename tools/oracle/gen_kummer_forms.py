@@ -76,22 +76,23 @@ def main() -> None:
         n, w = check(name, f, rhs, pts)
         ok[name] = w < mp.mpf(10) ** -12
         print(f"{name}: {n} points, worst relative difference {mp.nstr(w, 3)}, agrees: {ok[name]}")
-        lines.append(f"deriv\t{name},{n},{mp.nstr(w, 3)},{int(ok[name])}")
+        lines.append(f"# deriv_check {name},{n},{mp.nstr(w, 3)},{int(ok[name])}")
     sxs = (0.01, 0.1)
-    lines.append("m_u\t" + ";".join(rows(mp.hyp1f1, M_PTS, sxs)))
+    lines.append("hyp1f1_u\t" + ";".join(rows(mp.hyp1f1, M_PTS, sxs)))
     if ok["dU/dx"]:
-        lines.append("u_u\t" + ";".join(rows(mp.hyperu, U_PTS, sxs)))
+        lines.append("hyperu_u\t" + ";".join(rows(mp.hyperu, U_PTS, sxs)))
     # f32 rows: inputs exact in f32 (the values above are all exact in f32 except 0.3 and 7.25 is exact).
     p32 = lambda pts: [(f32(a), f32(b), f32(x)) for a, b, x in pts]
-    lines.append("m_f32\t" + ";".join(rows(mp.hyp1f1, p32(M_PTS), (0.0,))))
+    lines.append("hyp1f1_f32\t" + ";".join(rows(mp.hyp1f1, p32(M_PTS), (0.0,))))
+    lines.append("ln_hyp1f1_f32\t" + ";".join(rows(mp.hyp1f1, p32(M_PTS), (0.0,))))
     lines.append(
-        "r_f32\t"
+        "hyp1f1_regularized_f32\t"
         + ";".join(
             f"{a!r},{b!r},{x!r},0.0,{mp.nstr(mp.hyp1f1(a, b, x) / mp.gamma(b), 25)},0"
             for a, b, x in p32(M_PTS)
         )
     )
-    lines.append("u_f32\t" + ";".join(rows(mp.hyperu, p32(U_PTS), (0.0,))))
+    lines.append("hyperu_f32\t" + ";".join(rows(mp.hyperu, p32(U_PTS), (0.0,))))
     hdr = (
         f"# generator tools/oracle/gen_kummer_forms.py v1; python mpmath {mp.__version__}; date {args.date}; dps 50\n"
         "# kind<TAB>points separated by ';', fields a,b,x,sx,value,deriv (deriv: numerical derivative in x)\n"
