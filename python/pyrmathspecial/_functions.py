@@ -143,6 +143,22 @@ ln_hyp1f1 = _make_pair("")
 ln_hyp1f1_f32 = _make_pair("_f32")
 
 TABLE = _FUNCTIONS
+# These functions have no measured (uncertain) form; they are called with plain numbers only.
+PLAIN_ONLY = frozenset(
+    {
+        "hyp1f1",
+        "hyp1f1_regularized",
+        "hyperu",
+        "hyp2f1",
+        "hyp2f1_regularized",
+        "polylog",
+        "fermi_dirac",
+        "fermi_dirac_minus_half",
+        "fermi_dirac_half",
+        "fermi_dirac_three_halves",
+        "bose_einstein",
+    },
+)
 NAMES = (
     *(name + suffix for name, *_ in _FUNCTIONS for suffix in ("", "_f32")),
     "ln_hyp1f1",

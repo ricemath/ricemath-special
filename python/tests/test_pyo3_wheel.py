@@ -54,6 +54,9 @@ def test_installed_wheel_uses_the_pyo3_module() -> None:
     _equal(vars(special)["_BACKEND_NAME"], "pyo3")
     _equal(Path(native.__file__ or "").suffix in {".so", ".pyd"}, expected=True)  # compiled
     for name in _functions.NAMES:
+        if name.removesuffix("_f32") in _functions.PLAIN_ONLY or name.startswith("ln_hyp1f1"):
+            _equal(getattr(special, name), getattr(native, name))  # no measured form: not wrapped
+            continue
         # The uncertain wrapper keeps the compiled function as __wrapped__ and calls it first.
         _equal(getattr(special, name).__wrapped__, getattr(native, name))
     for name in _ERROR_NAMES:
