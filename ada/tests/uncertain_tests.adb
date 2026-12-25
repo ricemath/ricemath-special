@@ -461,7 +461,8 @@ procedure Uncertain_Tests with SPARK_Mode => Off is
       --  Scenario "near_limit and unavailable of the added forms": same
       --  notes as the Rust core.
       Near : constant U.Result := U.Erf_Inv ((0.995, 0.01));
-      Pole : constant U.Result := U.Zeta ((1.0, 0.01));
+      Pole : constant U.Result := U.Zeta ((1.01, 0.01));
+      Pole2 : constant U.Result := U.Dilog ((1.0, 0.01));
    begin
       Check (Near.Ok, "Erf_Inv near the limit is not a failure");
       Check (Near.Item.Note.Kind = U.Near_Limit, "Erf_Inv note near_limit");
@@ -471,6 +472,7 @@ procedure Uncertain_Tests with SPARK_Mode => Off is
       Check
         (Has (Ricemath_Special.Display (Pole.Failure), "unavailable"),
          "Zeta at the pole gives the reason");
+      Check (not Pole2.Ok, "Dilog at 1 is an error, as in the Rust core");
    end Check_New_Warnings;
 
    procedure Check_Unavailable is
