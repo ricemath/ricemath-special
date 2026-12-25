@@ -23,26 +23,27 @@ def scalars() -> list[tuple[str, list[str]]]:
         if not m or "logsumexp" in m.group(1):
             continue
         params = [p.strip() for p in m.group(2).split(",")]
-        if not all(p.startswith("float ") for p in params[:-2]) or not params[-2].startswith("float *out"):
+        if not all(p.startswith("float ") for p in params[:-2]) or not params[-2].startswith(
+            "float *out"
+        ):
             continue
         found.append((m.group(1), [p.split()[-1] for p in params[:-2]]))
     return found
 
 
 def stable_names() -> list[str]:
-    """The names under the Stable helper functions heading of functions.md."""
+    """Return the names under the Stable helper functions heading."""
     text = FUNCS.read_text(encoding="utf-8").split("## Stable helper functions", 1)[1]
     return re.findall(r"^#### (\w+)$", text, re.MULTILINE)
 
 
 def plain(name: str) -> str:
-    """The In plain words paragraph of functions.md."""
+    """Return the In plain words paragraph of functions.md."""
     text = FUNCS.read_text(encoding="utf-8")
-    found = re.search(
-        rf"^#### {name}\n\n\*\*In plain words:\*\* (.+)$", text, re.MULTILINE
-    )
+    found = re.search(rf"^#### {name}\n\n\*\*In plain words:\*\* (.+)$", text, re.MULTILINE)
     if found is None:
-        raise SystemExit(f"no plain-words text for {name}")
+        message = f"no plain-words text for {name}"
+        raise SystemExit(message)
     return found.group(1)
 
 
@@ -54,7 +55,10 @@ def main() -> None:
         if name not in names:
             continue
         j = camel(name)
-        for single, ty, suffix, word in ((False, "double", "", "double"), (True, "float", "_f32", "float")):
+        for single, ty, suffix, word in (
+            (False, "double", "", "double"),
+            (True, "float", "_f32", "float"),
+        ):
             params = ", ".join(f"{ty} {a}" for a in args)
             docs = "".join(f"     * @param {a} real argument, dimensionless\n" for a in args)
             call = ", ".join(args)
@@ -64,7 +68,7 @@ def main() -> None:
                 f"     * @return function value\n"
                 f"     * @throws SpecialException if the C library rejects an input\n     */\n"
                 f"    public static {ty} {j}({params}) {{\n"
-                f"        return Native.call(\"rm_special_{name}{suffix}\", {str(single).lower()}, {call}).{getter}();\n    }}\n"
+                f'        return Native.call("rm_special_{name}{suffix}", {str(single).lower()}, {call}).{getter}();\n    }}\n'
             )
         sig = ", ".join(f"double {a}" for a in args)
         sections.append(
@@ -73,19 +77,25 @@ def main() -> None:
             f"(invalid input); see the Stable helper functions part of the function list for the domain.\n\n"
         )
     for single, ty, suffix in ((False, "double", ""), (True, "float", "_f32")):
-        methods.extend((
-            (f"    /** Calculate {{@code logsumexp}}: ln of the sum of e^x, without overflow.\n"
-            f"     * @param x the values; an empty array gives negative infinity\n"
-            f"     * @return function value\n     * @throws SpecialException if the C library rejects an input\n     */\n"
-            f"    public static {ty} logsumexp({ty}[] x) {{\n"
-            f"        return Native.stable(\"rm_special_logsumexp{suffix}\", {str(single).lower()}, x, null)[0];\n    }}\n"),
-            (f"    /** Calculate {{@code logsumexp_weighted}}: ln|sum(w e^x)| and the sign of the sum.\n"
-            f"     * @param x the exponents\n     * @param w the weights, as many as x\n"
-            f"     * @return an array of two values: the log of the absolute value, and the sign\n"
-            f"     * @throws SpecialException if the C library rejects an input\n     */\n"
-            f"    public static {ty}[] logsumexpWeighted({ty}[] x, {ty}[] w) {{\n"
-            f"        return Native.stable(\"rm_special_logsumexp_weighted{suffix}\", {str(single).lower()}, x, w);\n    }}\n"),
-        ))
+        methods.extend(
+            (
+                (
+                    f"    /** Calculate {{@code logsumexp}}: ln of the sum of e^x, without overflow.\n"
+                    f"     * @param x the values; an empty array gives negative infinity\n"
+                    f"     * @return function value\n     * @throws SpecialException if the C library rejects an input\n     */\n"
+                    f"    public static {ty} logsumexp({ty}[] x) {{\n"
+                    f'        return Native.stable("rm_special_logsumexp{suffix}", {str(single).lower()}, x, null)[0];\n    }}\n'
+                ),
+                (
+                    f"    /** Calculate {{@code logsumexp_weighted}}: ln|sum(w e^x)| and the sign of the sum.\n"
+                    f"     * @param x the exponents\n     * @param w the weights, as many as x\n"
+                    f"     * @return an array of two values: the log of the absolute value, and the sign\n"
+                    f"     * @throws SpecialException if the C library rejects an input\n     */\n"
+                    f"    public static {ty}[] logsumexpWeighted({ty}[] x, {ty}[] w) {{\n"
+                    f'        return Native.stable("rm_special_logsumexp_weighted{suffix}", {str(single).lower()}, x, w);\n    }}\n'
+                ),
+            )
+        )
     sections.append(
         "### logsumexp\n\n`double logsumexp(double[] x)` and a `float` overload. The array goes to C as a pointer and a length.\n\n"
         "**In plain words:** Gives ln(sum of e^x) without overflow. An empty array gives negative infinity.\n\n"
