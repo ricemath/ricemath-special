@@ -2156,38 +2156,6 @@ static int32_t rm_adapt_stieltjes_gamma(const double *a, int single, double *out
     return code;
 }
 
-static int32_t rm_adapt_dirichlet_l(const double *a, int single, double *out,
-                               rm_special_error_detail *detail)
-{
-    int32_t code;
-    if (single != 0) {
-        float r = 0.0F;
-        code = rm_special_dirichlet_l_f32((float)a[0], (float)a[1], (uint32_t)a[2], (uint32_t)a[3], &r, detail);
-        if (code == 0) {
-            *out = (double)r;
-        }
-    } else {
-        code = rm_special_dirichlet_l(a[0], a[1], (uint32_t)a[2], (uint32_t)a[3], out, detail);
-    }
-    return code;
-}
-
-static int32_t rm_adapt_dirichlet_character_value(const double *a, int single, double *out,
-                               rm_special_error_detail *detail)
-{
-    int32_t code;
-    if (single != 0) {
-        float r = 0.0F;
-        code = rm_special_dirichlet_character_value_f32((uint32_t)a[0], (uint32_t)a[1], (uint32_t)a[2], &r, detail);
-        if (code == 0) {
-            *out = (double)r;
-        }
-    } else {
-        code = rm_special_dirichlet_character_value((uint32_t)a[0], (uint32_t)a[1], (uint32_t)a[2], out, detail);
-    }
-    return code;
-}
-
 static const rm_entry rm_table[] = {
 
     {"gamma", 1, 0u, 0u, rm_adapt_gamma},
@@ -2456,13 +2424,9 @@ static const rm_entry rm_table[] = {
 
     {"stieltjes_gamma", 1, 1u, 0u, rm_adapt_stieltjes_gamma},
 
-    {"dirichlet_l", 4, 12u, 0u, rm_adapt_dirichlet_l},
-
-    {"dirichlet_character_value", 3, 7u, 0u, rm_adapt_dirichlet_character_value},
-
 };
 
-enum { RM_TABLE_SIZE = 135 };
+enum { RM_TABLE_SIZE = 133 };
 
 typedef struct rm_uresult {
     double value, sd, grad[4];
