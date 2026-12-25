@@ -1046,8 +1046,110 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 **How it fits:** Same values as [bessel_kne](#bessel_kne).
 
 
+**Bessel functions of real order**
+In module `bessel_real`. `nu` and `x` have no unit. Valid range: `|nu| <= 200`, `0 <= x <= 1e5`; other input is an invalid-input error. Some non-whole `nu` with large `x` give "not supported" for J and Y (see docs/expansion/bessel-real-order-rs.md). The `_u` forms take an exact `nu` and a `Measured` `x`.
+
+### bessel_j_nu_u
+
+**In plain words:** Gives J of real order with a standard uncertainty in `x`. The order has no uncertainty.
+
+**Inputs:**
+- `nu`: exact order, `-199 <= nu <= 200`.
+- `x`: a `Measured` number, `0 < x <= 1e5`.
+
+**Result:** the value of `bessel_j_nu` and `|slope| * std_dev`; the slope is from a recurrence (derived and confirmed with mpmath).
+
+**It fails when:** the plain call fails (invalid input), `std_dev` is invalid, or the slope needs `x = 0` or an order below -200 (not supported).
+
+**Example:** `bessel_j_nu_u(0.5_f64, Measured::new(1.0, 0.01).unwrap())` has the value of `bessel_j_nu(0.5, 1.0)`.
+
+**Uncertain form:** `bessel_j_nu_u` is this form; `nu` is exact and `x` is one measured number. **Limits that give a warning:** none; a slope that needs `x = 0` or an order below -200 is an error. **Corners and jumps:** the slope is the exact derivative, so the standard deviation drops to 0 at a zero of the derivative of J or Y.
+
+### bessel_y_nu_u
+
+**In plain words:** Gives Y of real order with a standard uncertainty in `x`. The order has no uncertainty.
+
+**Inputs:**
+- `nu`: exact order, `-199 <= nu <= 200`.
+- `x`: a `Measured` number, `0 < x <= 1e5`.
+
+**Result:** the value of `bessel_y_nu` and `|slope| * std_dev`; the slope is from a recurrence (derived and confirmed with mpmath).
+
+**It fails when:** the plain call fails (invalid input), `std_dev` is invalid, or the slope needs `x = 0` or an order below -200 (not supported).
+
+**Example:** `bessel_y_nu_u(0.5_f64, Measured::new(1.0, 0.01).unwrap())` has the value of `bessel_y_nu(0.5, 1.0)`.
+
+**Uncertain form:** `bessel_y_nu_u` is this form; `nu` is exact and `x` is one measured number. **Limits that give a warning:** none; a slope that needs `x = 0` or an order below -200 is an error. **Corners and jumps:** the slope is the exact derivative, so the standard deviation drops to 0 at a zero of the derivative of J or Y.
+
+### bessel_i_nu_u
+
+**In plain words:** Gives I of real order with a standard uncertainty in `x`. The order has no uncertainty.
+
+**Inputs:**
+- `nu`: exact order, `-199 <= nu <= 200`.
+- `x`: a `Measured` number, `0 < x <= 1e5`.
+
+**Result:** the value of `bessel_i_nu` and `|slope| * std_dev`; the slope is from a recurrence (derived and confirmed with mpmath).
+
+**It fails when:** the plain call fails (invalid input), `std_dev` is invalid, or the slope needs `x = 0` or an order below -200 (not supported).
+
+**Example:** `bessel_i_nu_u(0.5_f64, Measured::new(1.0, 0.01).unwrap())` has the value of `bessel_i_nu(0.5, 1.0)`.
+
+**Uncertain form:** `bessel_i_nu_u` is this form; `nu` is exact and `x` is one measured number. **Limits that give a warning:** none; a slope that needs `x = 0` or an order below -200 is an error. **Corners and jumps:** the slope is the exact derivative, so the standard deviation drops to 0 at a zero of the derivative of J or Y.
+
+### bessel_k_nu_u
+
+**In plain words:** Gives K of real order with a standard uncertainty in `x`. The order has no uncertainty.
+
+**Inputs:**
+- `nu`: exact order, `-199 <= nu <= 200`.
+- `x`: a `Measured` number, `0 < x <= 1e5`.
+
+**Result:** the value of `bessel_k_nu` and `|slope| * std_dev`; the slope is from a recurrence (derived and confirmed with mpmath).
+
+**It fails when:** the plain call fails (invalid input), `std_dev` is invalid, or the slope needs `x = 0` or an order below -200 (not supported).
+
+**Example:** `bessel_k_nu_u(0.5_f64, Measured::new(1.0, 0.01).unwrap())` has the value of `bessel_k_nu(0.5, 1.0)`.
+
+**Uncertain form:** `bessel_k_nu_u` is this form; `nu` is exact and `x` is one measured number. **Limits that give a warning:** none; a slope that needs `x = 0` or an order below -200 is an error. **Corners and jumps:** the slope is the exact derivative, so the standard deviation drops to 0 at a zero of the derivative of J or Y.
+
+### bessel_i_nu_scaled_u
+
+**In plain words:** Gives e^-x I of real order with a standard uncertainty in `x`. The order has no uncertainty.
+
+**Inputs:**
+- `nu`: exact order, `-199 <= nu <= 200`.
+- `x`: a `Measured` number, `0 < x <= 1e5`.
+
+**Result:** the value of `bessel_i_nu_scaled` and `|slope| * std_dev`; the slope is from a recurrence (derived and confirmed with mpmath).
+
+**It fails when:** the plain call fails (invalid input), `std_dev` is invalid, or the slope needs `x = 0` or an order below -200 (not supported).
+
+**Example:** `bessel_i_nu_scaled_u(0.5_f64, Measured::new(1.0, 0.01).unwrap())` has the value of `bessel_i_nu_scaled(0.5, 1.0)`.
+
+**Uncertain form:** `bessel_i_nu_scaled_u` is this form; `nu` is exact and `x` is one measured number. **Limits that give a warning:** none; a slope that needs `x = 0` or an order below -200 is an error. **Corners and jumps:** the slope is the exact derivative, so the standard deviation drops to 0 at a zero of the derivative of J or Y.
+
+### bessel_k_nu_scaled_u
+
+**In plain words:** Gives e^x K of real order with a standard uncertainty in `x`. The order has no uncertainty.
+
+**Inputs:**
+- `nu`: exact order, `-199 <= nu <= 200`.
+- `x`: a `Measured` number, `0 < x <= 1e5`.
+
+**Result:** the value of `bessel_k_nu_scaled` and `|slope| * std_dev`; the slope is from a recurrence (derived and confirmed with mpmath).
+
+**It fails when:** the plain call fails (invalid input), `std_dev` is invalid, or the slope needs `x = 0` or an order below -200 (not supported).
+
+**Example:** `bessel_k_nu_scaled_u(0.5_f64, Measured::new(1.0, 0.01).unwrap())` has the value of `bessel_k_nu_scaled(0.5, 1.0)`.
+
+The `f32` calls are the same generic functions: `bessel_j_nu(0.5_f32, 1.0_f32)`. There are no separate `_f32` names.
+
 ## Airy functions
 These functions solve `y'' = x y`. They describe a wave near a turning point: light near a rainbow, a quantum particle in a linear field. `Ai` falls for positive `x` and `Bi` grows; both oscillate for negative `x`. Each function has a scaled form for `x >= 0` that does not underflow or overflow, and a function that gives the first zeros.
+
+**Uncertain form:** `bessel_k_nu_scaled_u` is this form; `nu` is exact and `x` is one measured number. **Limits that give a warning:** none; a slope that needs `x = 0` or an order below -200 is an error. **Corners and jumps:** the slope is the exact derivative, so the standard deviation drops to 0 at a zero of the derivative of J or Y.
+
 ### airy_ai
 
 **In plain words:** Gives the Airy function `Ai(x)`, the solution that goes to 0 for large positive `x`.
@@ -1934,6 +2036,72 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **How it fits:** Real-order companion of [bessel_in](#bessel_in) and [bessel_kn](#bessel_kn).
 
+### bessel_j_nu
+
+**In plain words:** Gives the Bessel function J of real order `nu`. Use it for heat conduction in wedges and Airy-type solutions.
+
+**Inputs:**
+- `nu`: the order, a real number, no unit, `|nu| <= 200`.
+- `x`: a real number, no unit, from 0 to 100000.
+
+**Result:** J_nu(x). At `x = 0`: 1 for `nu = 0`, 0 for `nu > 0`.
+
+**It fails when:** `nu` or `x` is NaN, infinite or outside the range; `x = 0` with a negative non-whole `nu` (not supported); a non-whole `nu` where the power series loses digits (`x` above about `1.5 sqrt(|nu| + 1)`, or `nu` within 0.25 of a whole number for `Y`) gives the error "not supported". 
+
+**Uncertain form:** none. `bessel_j_nu` takes plain numbers only. Reason: the first-order `_u` form is not yet available for real-order Bessel functions.
+
+**Method:** Whole `nu`: the integer functions. Other `nu`: the power series of J (DLMF 10.2.2) and, for Y, the formula DLMF 10.2.3. See `docs/expansion/bessel-real-order-rs.md`.
+
+**More detail:** For example `bessel_j_nu(0.5_f64, 1.0)` is 0.6713967071418031; the relative error is at most 2.2e-15 where the function answers.
+
+**How it fits:** Real-order companion of [bessel_jn](#bessel_jn) and [bessel_yn](#bessel_yn).
+
+**Uncertain form:** none. `bessel_j_nu` takes plain numbers only. The form with an uncertainty in `x` is `bessel_j_nu_u`.
+
+### bessel_y_nu
+
+**In plain words:** Gives the Bessel function Y of real order `nu`; it gives `-infinity` at `x = 0` for `nu >= 0`.
+
+**Inputs:**
+- `nu`: the order, a real number, no unit, `|nu| <= 200`.
+- `x`: a real number, no unit, from 0 to 100000.
+
+**Result:** Y_nu(x).
+
+**It fails when:** `nu` or `x` is NaN, infinite or outside the range; `x = 0` with a negative non-whole `nu` (not supported); a non-whole `nu` where the power series loses digits (`x` above about `1.5 sqrt(|nu| + 1)`, or `nu` within 0.25 of a whole number for `Y`) gives the error "not supported". The result outside the range of `f64` (small `x`, large `nu`) is an error, as for `bessel_yn`.
+
+**Uncertain form:** none. `bessel_y_nu` takes plain numbers only. Reason: the first-order `_u` form is not yet available for real-order Bessel functions.
+
+**Method:** Whole `nu`: the integer functions. Other `nu`: the power series of J (DLMF 10.2.2) and, for Y, the formula DLMF 10.2.3. See `docs/expansion/bessel-real-order-rs.md`.
+
+**More detail:** For example `bessel_y_nu(0.5_f64, 1.0)` is -0.4310988680183761.
+
+**How it fits:** Real-order companion of [bessel_jn](#bessel_jn) and [bessel_yn](#bessel_yn).
+
+**Uncertain form:** none. `bessel_y_nu` takes plain numbers only. The form with an uncertainty in `x` is `bessel_y_nu_u`.
+
+### bessel_jy_nu
+
+**In plain words:** Gives J and Y of real order `nu` in one call.
+
+**Inputs:**
+- `nu`: the order, a real number, no unit, `|nu| <= 200`.
+- `x`: a real number, no unit, from 0 to 100000.
+
+**Result:** The pair `(J_nu(x), Y_nu(x))`.
+
+**It fails when:** `nu` or `x` is NaN, infinite or outside the range; `x = 0` with a negative non-whole `nu` (not supported); a non-whole `nu` where the power series loses digits (`x` above about `1.5 sqrt(|nu| + 1)`, or `nu` within 0.25 of a whole number for `Y`) gives the error "not supported". 
+
+**Uncertain form:** none. `bessel_jy_nu` takes plain numbers only. Reason: the first-order `_u` form is not yet available for real-order Bessel functions.
+
+**Method:** Whole `nu`: the integer functions. Other `nu`: the power series of J (DLMF 10.2.2) and, for Y, the formula DLMF 10.2.3. See `docs/expansion/bessel-real-order-rs.md`.
+
+**More detail:** For example `bessel_jy_nu(0.5_f64, 1.0)` is (0.6713967071418031, -0.4310988680183761).
+
+**How it fits:** Real-order companion of [bessel_jn](#bessel_jn) and [bessel_yn](#bessel_yn).
+
+**Uncertain form:** none. `bessel_jy_nu` takes plain numbers only. Reason: a pair call; use the single `_u` forms.
+
 ### bessel_k_nu
 
 **In plain words:** Gives the modified Bessel function K of real order `nu`; it gives `+infinity` at `x = 0`. Use it for the Matern covariance and the von Mises-Fisher distribution.
@@ -2360,6 +2528,132 @@ Small functions that avoid the loss of digits of plain `exp` and `ln`. They are 
 **More detail:** For example `hypot3(2.0, 3.0, 6.0)` is 7 and `hypot3(1e200, 1e200, 1e200)` is finite.
 
 **How it fits:** Next to [logsumexp](#logsumexp).
+
+## Polylogarithm, Fermi-Dirac and Bose-Einstein integrals
+
+The polylogarithm `Li_s(x)` is the sum of `x^n / n^s` for `n = 1, 2, ...`. The Fermi-Dirac integral `F_s(x)` gives the carrier density of a degenerate gas; the Bose-Einstein integral `G_s(x)` gives the density of a Bose gas. They are linked by `F_s(x) = -Li_{s+1}(-e^x)` and `G_s(x) = Li_{s+1}(e^x)`. Both integrals include the factor `1/Gamma(s+1)`: some physics texts leave it out, so multiply by `Gamma(s+1)` to get their integral. The functions work for `f32` and `f64`. See `docs/expansion/polylog-and-fermi-dirac-rs.md`.
+
+### polylog
+
+**In plain words:** Gives the polylogarithm `Li_s(x)` of real order `s` for real `x` up to 1.
+
+**Inputs:**
+- `s`: the order, a real number, no unit, finite (guaranteed from -10 to 30)
+- `x`: a real number, no unit, finite, at most 1 (at 1 the order must be above 1)
+
+**Result:** The value `Li_s(x)`, no unit. `Li_s(1)` is `zeta(s)`.
+
+**It fails when:** `s` or `x` is not finite, `x > 1` (the value is complex), or `x = 1` with `s <= 1` (invalid input). The text "not supported" (no value) means that no method reaches 1e-13 there: non-whole `s < 0` with `x < -1`, and non-whole `s` within 0.01 of a whole number for `1/2 < x < 1`.
+
+**Uncertain form:** `polylog_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for each input, in the order of the plain call. `polylog_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite s, finite x at most 1; x = 1 needs s > 1; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** corners (a formula change that the full gradient covers: the result is given with a near_limit warning and the larger std_dev) at the method switches of the plain call; no jump is known inside the range. An output with no finite slope (a pole or an overflow) is unavailable and the reason is given; a function with one output then gives an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
+**Method:** Series for `|x| <= 1/2`; closed forms for whole `s <= 1`; `dilog` for `s = 2`; an expansion in `ln x` with `zeta` for `1/2 < x < 1`; the Fermi-Dirac integral for `x < -1/2`.
+
+**More detail:** The relative error is at most 3.2e-14 in the tests. For example `polylog(3.0_f64, 0.5)` is 0.5372131936080402.
+
+**How it fits:** [fermi_dirac](#fermi_dirac) and [bose_einstein](#bose_einstein) are `Li` at `-e^x` and `e^x`; [zeta](#zeta) is the value at `x = 1`.
+
+
+### fermi_dirac
+
+**In plain words:** Gives the Fermi-Dirac integral `F_s(x)` of order `s`: the integral of `t^s / (e^(t-x) + 1)` from 0 to infinity, divided by `Gamma(s+1)`.
+
+**Inputs:**
+- `s`: the order, a real number, no unit, above -1 (guaranteed up to 30)
+- `x`: a real number, no unit, finite: the chemical potential in units of `kT` (guaranteed from -700 to 100000)
+
+**Result:** The value `F_s(x)`, no unit. For `x` far below 0 it is `e^x`; for large `x` it is about `x^(s+1) / Gamma(s+2)`.
+
+**It fails when:** `s` or `x` is not finite, or `s <= -1` (invalid input). The result is above the largest number (no value).
+
+**Uncertain form:** `fermi_dirac_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for each input, in the order of the plain call. `fermi_dirac_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite s above -1 and finite x; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** corners (a formula change that the full gradient covers: the result is given with a near_limit warning and the larger std_dev) at the method switches of the plain call; no jump is known inside the range. An output with no finite slope (a pole or an overflow) is unavailable and the reason is given; a function with one output then gives an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
+**Method:** Series for `x <= -ln 2`; otherwise a fixed tanh-sinh quadrature of the integral, split at the knee `t = x`.
+
+**More detail:** The relative error is at most 3.2e-14 in the tests. For example `fermi_dirac(0.5_f64, 0.0)` is 0.765147024625408.
+
+**How it fits:** [fermi_dirac_half](#fermi_dirac_half) and the two other named orders call it; `dF_s/dx = F_{s-1}(x)`.
+
+
+### fermi_dirac_minus_half
+
+**In plain words:** Gives the Fermi-Dirac integral of order -1/2, with the factor `1/Gamma(1/2)`. Use it for the carrier density of a semiconductor and for a degenerate electron gas.
+
+**Inputs:**
+- `x`: a real number, no unit, finite (guaranteed from -700 to 100000)
+
+**Result:** The value `F_(-1/2)(x)`, no unit.
+
+**It fails when:** `x` is not finite (invalid input). The result is above the largest number (no value).
+
+**Uncertain form:** none. `fermi_dirac_minus_half` takes plain numbers only. Reason: a one-argument wrapper of `fermi_dirac`; use `fermi_dirac_u` with order -0.5.
+
+**Method:** The same as [fermi_dirac](#fermi_dirac) with the fixed order.
+
+**More detail:** The relative error is at most 3.2e-14 in the tests. For example `fermi_dirac_minus_half(0.0_f64)` is the same as `fermi_dirac(-0.5_f64, 0.0)`.
+
+**How it fits:** A named order of [fermi_dirac](#fermi_dirac).
+
+
+### fermi_dirac_half
+
+**In plain words:** Gives the Fermi-Dirac integral of order 1/2, with the factor `1/Gamma(3/2)`. Use it for the carrier density of a semiconductor and for a degenerate electron gas.
+
+**Inputs:**
+- `x`: a real number, no unit, finite (guaranteed from -700 to 100000)
+
+**Result:** The value `F_(1/2)(x)`, no unit.
+
+**It fails when:** `x` is not finite (invalid input). The result is above the largest number (no value).
+
+**Uncertain form:** none. `fermi_dirac_half` takes plain numbers only. Reason: a one-argument wrapper of `fermi_dirac`; use `fermi_dirac_u` with order 0.5.
+
+**Method:** The same as [fermi_dirac](#fermi_dirac) with the fixed order.
+
+**More detail:** The relative error is at most 3.2e-14 in the tests. For example `fermi_dirac_half(5.0_f64)` is 8.844208895242954`.
+
+**How it fits:** A named order of [fermi_dirac](#fermi_dirac).
+
+
+### fermi_dirac_three_halves
+
+**In plain words:** Gives the Fermi-Dirac integral of order 3/2, with the factor `1/Gamma(5/2)`. Use it for the carrier density of a semiconductor and for a degenerate electron gas.
+
+**Inputs:**
+- `x`: a real number, no unit, finite (guaranteed from -700 to 100000)
+
+**Result:** The value `F_(3/2)(x)`, no unit.
+
+**It fails when:** `x` is not finite (invalid input). The result is above the largest number (no value).
+
+**Uncertain form:** none. `fermi_dirac_three_halves` takes plain numbers only. Reason: a one-argument wrapper of `fermi_dirac`; use `fermi_dirac_u` with order 1.5.
+
+**Method:** The same as [fermi_dirac](#fermi_dirac) with the fixed order.
+
+**More detail:** The relative error is at most 3.2e-14 in the tests. For example `fermi_dirac_three_halves(0.0_f64)` is the same as `fermi_dirac(1.5_f64, 0.0)`.
+
+**How it fits:** A named order of [fermi_dirac](#fermi_dirac).
+
+
+### bose_einstein
+
+**In plain words:** Gives the Bose-Einstein integral `G_s(x)` of order `s`: the integral of `t^s / (e^(t-x) - 1)` from 0 to infinity, divided by `Gamma(s+1)`.
+
+**Inputs:**
+- `s`: the order, a real number, no unit, above -1 (above 0 when `x = 0`)
+- `x`: a real number, no unit, at most 0
+
+**Result:** The value `G_s(x)`, no unit. `G_s(0)` is `zeta(s+1)`.
+
+**It fails when:** `s` or `x` is not finite, `s <= -1`, `x > 0`, or `x = 0` with `s <= 0` (invalid input). The text "not supported" (no value) means a non-whole `s + 1` within 0.01 of a whole number for `-ln 2 < x < 0`.
+
+**Uncertain form:** `bose_einstein_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for each input, in the order of the plain call. `bose_einstein_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite s above -1 and x at most 0; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** corners (a formula change that the full gradient covers: the result is given with a near_limit warning and the larger std_dev) at the method switches of the plain call; no jump is known inside the range. An output with no finite slope (a pole or an overflow) is unavailable and the reason is given; a function with one output then gives an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
+**Method:** Series for `x <= -ln 2`; otherwise the expansion in `x` with `zeta` and `Gamma`.
+
+**More detail:** The relative error is at most 3.2e-14 in the tests. For example `bose_einstein(0.5_f64, -1.0)` is 0.428440734599838.
+
+**How it fits:** `G_s(x) = Li_{s+1}(e^x)`; [polylog](#polylog) and [fermi_dirac](#fermi_dirac) are the related functions.
 
 ## Fresnel and trigonometric integrals
 
