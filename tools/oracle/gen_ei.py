@@ -22,12 +22,14 @@ GAMMA = None
 
 
 def lit(v: float) -> str:
-    """A Rust float literal with digit groups."""
+    """A Rust float literal with digit groups of three after the point."""
     text = repr(v)
-    if "e" in text:
-        mant, exp = text.split("e")
-        return f"{mant}e{int(exp)}"
-    return text
+    mant, _, exp = text.partition("e")
+    sign = "-" if mant.startswith("-") else ""
+    whole, _, frac = mant.lstrip("-").partition(".")
+    frac = "_".join(frac[i : i + 3] for i in range(0, len(frac), 3))
+    out = f"{sign}{whole}.{frac}"
+    return f"{out}e{int(exp)}" if exp else out
 
 
 def x0_value() -> Any:

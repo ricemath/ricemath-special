@@ -14,6 +14,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MODULES = [
+    "expint_ei",
     "gamma",
     "polygamma",
     "beta",

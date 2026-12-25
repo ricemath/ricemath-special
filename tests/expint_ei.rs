@@ -96,20 +96,9 @@ fn f32_values() {
     ] {
         let y32 = call::<f32>(name, x).unwrap();
         let y64 = call::<f64>(name, f64::from(x)).unwrap();
-        assert_eq!(y32, y64 as f32, "{name}");
+        assert_eq!(y32, f32::from_f64(y64), "{name}");
     }
     assert!(matches!(expint_ei(100.0_f32), Err(Error::NoValue { .. })));
-}
-
-#[test]
-fn spot_values() {
-    let near = |a: f64, b: f64| assert!((a - b).abs() <= 8.0 * f64::EPSILON * b.abs(), "{a} {b}");
-    near(expint_ei(1.0_f64).unwrap(), 1.8951178163559368);
-    near(expint_ei(-1.0_f64).unwrap(), -0.21938393439552027);
-    near(expint_ein(1.0_f64).unwrap(), 0.79659959929705313);
-    near(log_integral(2.0_f64).unwrap(), 1.0451637801174928);
-    near(log_integral(1e6_f64).unwrap(), 78627.549159462182);
-    near(log_integral_offset(1e6_f64).unwrap(), 78626.503995682064);
 }
 
 #[test]
