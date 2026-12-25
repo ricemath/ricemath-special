@@ -1,0 +1,22 @@
+name: bessel_real_u
+module: bessel_real
+status: implemented
+row: SPECIAL-BESSEL-REAL-ORDER-RS-3
+functions: [bessel_j_nu_u, bessel_y_nu_u, bessel_i_nu_u, bessel_k_nu_u, bessel_i_nu_scaled_u, bessel_k_nu_scaled_u]
+signatures: "pub fn bessel_j_nu_u<T: Float>(nu: T, x: Measured<T>) -> Result<Uncertain<T>, UncertainError>; pub fn bessel_y_nu_u<T: Float>(nu: T, x: Measured<T>) -> Result<Uncertain<T>, UncertainError>; pub fn bessel_i_nu_u<T: Float>(nu: T, x: Measured<T>) -> Result<Uncertain<T>, UncertainError>; pub fn bessel_k_nu_u<T: Float>(nu: T, x: Measured<T>) -> Result<Uncertain<T>, UncertainError>; pub fn bessel_i_nu_scaled_u<T: Float>(nu: T, x: Measured<T>) -> Result<Uncertain<T>, UncertainError>; pub fn bessel_k_nu_scaled_u<T: Float>(nu: T, x: Measured<T>) -> Result<Uncertain<T>, UncertainError>"
+summary: "Uncertainty in x of the real-order Bessel functions (exact nu), slope from the order-lowering recurrence"
+fixture: ../data/bessel_real/du.tsv bessel_j_nu_u
+formula: "std_dev = |slope| * std_dev(x); J, Y, I: b - (nu/x) a; K: -b - (nu/x) a; scaled I: b - (nu/x + 1) a; scaled K: (1 - nu/x) a - b; a = f(nu, x), b = f(nu - 1, x); derived, not read, confirmed with mp.diff at 20 points"
+range_note: "-199 <= nu <= 200, 0 < x <= 1e5; |nu| > 200, x < 0, x > 1e5, NaN give InvalidInput; x = 0 or nu < -199 or a refused order nu - 1 give NoValue (not supported); no uncertainty in nu; slope relative error at most 2.9e-13"
+citations:
+  - source: "No source text was read for the slopes: each is derived and confirmed by tools/oracle/gen_bessel_real.py with mpmath"
+    locator: missing
+    read: none
+validation:
+  - route: O # mpmath mp.diff at 60 digits, 60 points
+    test: tests/bessel_real_u.rs
+  - route: X # value bit for bit equal to the plain call
+    test: tests/bessel_real_u.rs
+  - route: P # invalid input, exact input, f32 calls
+    test: tests/bessel_real_u.rs
+types: [f64]

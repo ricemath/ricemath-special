@@ -297,9 +297,13 @@ def write_du(path: str, date: str) -> None:
         "# O: mp.diff of besselj, bessely, besseli, besselk (and scaled). - = outside normal f64 range",
         "function\tnu\tx\tdj\tdy\tdi\tdk\tdis\tdks",
     ]
+    names = ("bessel_j_nu_u", "bessel_y_nu_u", "bessel_i_nu_u", "bessel_k_nu_u",
+             "bessel_i_nu_scaled_u", "bessel_k_nu_scaled_u")
+    n = 0
     for nu in DU_NUS:
         for x in DU_XS:
-            lines.append("\t".join(["du", repr(nu), repr(x), *du(nu, x)]))
+            lines.append("\t".join([names[n % 6], repr(nu), repr(x), *du(nu, x)]))
+            n += 1
     Path(path).write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"{len(lines) - 4} rows")
 

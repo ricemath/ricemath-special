@@ -22,7 +22,7 @@ fn funcs() -> [(F, U); 6] {
 
 fn du_rows() -> Vec<(f64, f64, Vec<Option<f64>>)> {
     DU.lines()
-        .filter(|l| l.starts_with("du\t"))
+        .filter(|l| l.starts_with("bessel_"))
         .map(|l| {
             let c: Vec<&str> = l.split('\t').collect();
             (c[1].parse().unwrap(), c[2].parse().unwrap(), c[3..9].iter().map(|s| s.parse().ok()).collect())
