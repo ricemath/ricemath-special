@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Given the reference files of tests/data for the Fresnel, trig integral and Ei functions."""
 
