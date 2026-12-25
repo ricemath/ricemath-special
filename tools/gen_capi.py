@@ -216,7 +216,7 @@ def generate(source: str) -> str:
         elif pending_export:
             output.extend(filter(None, [export(line, number)]))
             pending_export = False
-        elif re.match(r"fs?(?:\d+|_pair|_order|_int|_fill|_zeros|_quad)!\((?!@)", line):
+        elif re.match(r"fs?(?:\d+(?:_pair)?|_order|_int|_fill|_zeros|_quad)!\((?!@)", line):
             output.extend(functions(line, number))
     return "\n".join([*output, "\n#ifdef __cplusplus\n}\n#endif\n#endif\n"])
 

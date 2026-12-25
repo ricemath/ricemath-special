@@ -247,6 +247,9 @@ int32_t rm_special_hyp1f1_regularized(double a, double b, double x, double *out,
 int32_t rm_special_hyp1f1_regularized_f32(float a, float b, float x, float *out, rm_special_error_detail *detail);
 int32_t rm_special_hyperu(double a, double b, double x, double *out, rm_special_error_detail *detail);
 int32_t rm_special_hyperu_f32(float a, float b, float x, float *out, rm_special_error_detail *detail);
+/* out points to two values: ln |M|, sign of M */
+int32_t rm_special_ln_hyp1f1(double a, double b, double x, double *out, rm_special_error_detail *detail);
+int32_t rm_special_ln_hyp1f1_f32(float a, float b, float x, float *out, rm_special_error_detail *detail);
 int32_t rm_special_hyp2f1(double a, double b, double c, double x, double *out, rm_special_error_detail *detail);
 int32_t rm_special_hyp2f1_f32(float a, float b, float c, float x, float *out, rm_special_error_detail *detail);
 int32_t rm_special_hyp2f1_regularized(double a, double b, double c, double x, double *out, rm_special_error_detail *detail);
