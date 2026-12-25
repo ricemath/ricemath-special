@@ -1142,6 +1142,73 @@ macro_rules! f_quad {
     };
 }
 
+macro_rules! f_pair {
+    ($doc:literal, $name:ident, $f32:ident, $core:path, nu, x) => {
+        f_pair!(@emit $doc, $name, $core, f64);
+        f_pair!(@emit $doc, $f32, $core, f32);
+    };
+    (@emit $doc:literal, $name:ident, $core:path, $ty:ty) => {
+        #[doc = $doc]
+        ///
+        /// # Safety
+        /// `out` is null or aligned and writable for two values.
+        /// `detail` is null or aligned and writable for one struct, disjoint from `out`.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(nu: $ty, x: $ty, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32 {
+            // SAFETY: the caller guarantees the output pointer contract.
+            let result = unsafe {
+                call_buffer(out, 2, &["nu", "x", "out"], 2, |slice| {
+                    $core(nu, x).map(|(a, b)| slice.copy_from_slice(&[a, b]))
+                })
+            };
+            // SAFETY: the caller guarantees the detail pointer contract.
+            unsafe { finish(result, detail) }
+        }
+    };
+}
+
+macro_rules! f_nk {
+    ($doc:literal, $name:ident, $f32:ident, $core:path, n, k) => {
+        f_nk!(@emit $doc, $name, $core, f64);
+        f_nk!(@emit $doc, $f32, $core, f32);
+    };
+    (@emit $doc:literal, $name:ident, $core:path, $ty:ty) => {
+        #[doc = $doc]
+        ///
+        /// # Safety
+        /// `out` is null or aligned and writable for one value.
+        /// `detail` is null or aligned and writable for one struct, disjoint from `out`.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(n: u32, k: u32, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32 {
+            // SAFETY: the caller guarantees the output pointer contract.
+            let result = unsafe { call(out, &["n", "k"], || $core(n, k)) };
+            // SAFETY: the caller guarantees the detail pointer contract.
+            unsafe { finish(result, detail) }
+        }
+    };
+}
+
+macro_rules! f_nzeros {
+    ($doc:literal, $name:ident, $f32:ident, $core:path, n) => {
+        f_nzeros!(@emit $doc, $name, $core, f64);
+        f_nzeros!(@emit $doc, $f32, $core, f32);
+    };
+    (@emit $doc:literal, $name:ident, $core:path, $ty:ty) => {
+        #[doc = $doc]
+        ///
+        /// # Safety
+        /// `out` is null or aligned and writable for `len` values.
+        /// `detail` is null or aligned and writable for one struct, disjoint from `out`.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(n: u32, out: *mut $ty, len: u64, detail: *mut RmSpecialErrorDetail) -> i32 {
+            // SAFETY: the caller guarantees the output pointer contract.
+            let result = unsafe { call_buffer(out, len, &["n", "out", "len"], 1, |slice| $core(n, slice)) };
+            // SAFETY: the caller guarantees the detail pointer contract.
+            unsafe { finish(result, detail) }
+        }
+    };
+}
+
 #[rustfmt::skip]
 f1!("The Bessel function `J0` of order 0 or 1; see the core module for its domain.", rm_special_bessel_j0, rm_special_bessel_j0_f32, ricemath_special::bessel::bessel_j0, x);
 #[rustfmt::skip]
@@ -1222,3 +1289,28 @@ f_zeros!("Fills `out[0..len]` with the zeros `aip_zeros` nearest to 0 first; see
 f_zeros!("Fills `out[0..len]` with the zeros `bi_zeros` nearest to 0 first; see the core module.", rm_special_airy_bi_zeros, rm_special_airy_bi_zeros_f32, ricemath_special::airy::airy_bi_zeros, out);
 #[rustfmt::skip]
 f_zeros!("Fills `out[0..len]` with the zeros `bip_zeros` nearest to 0 first; see the core module.", rm_special_airy_bip_zeros, rm_special_airy_bip_zeros_f32, ricemath_special::airy::airy_bip_zeros, out);
+
+#[rustfmt::skip]
+f2!("The real-order Bessel function `bessel_j_nu`; see the core module for its domain.", rm_special_bessel_j_nu, rm_special_bessel_j_nu_f32, ricemath_special::bessel_real::bessel_j_nu, nu, x);
+#[rustfmt::skip]
+f2!("The real-order Bessel function `bessel_y_nu`; see the core module for its domain.", rm_special_bessel_y_nu, rm_special_bessel_y_nu_f32, ricemath_special::bessel_real::bessel_y_nu, nu, x);
+#[rustfmt::skip]
+f2!("The real-order Bessel function `bessel_i_nu`; see the core module for its domain.", rm_special_bessel_i_nu, rm_special_bessel_i_nu_f32, ricemath_special::bessel_real::bessel_i_nu, nu, x);
+#[rustfmt::skip]
+f2!("The real-order Bessel function `bessel_k_nu`; see the core module for its domain.", rm_special_bessel_k_nu, rm_special_bessel_k_nu_f32, ricemath_special::bessel_real::bessel_k_nu, nu, x);
+#[rustfmt::skip]
+f2!("The real-order Bessel function `bessel_i_nu_scaled`; see the core module for its domain.", rm_special_bessel_i_nu_scaled, rm_special_bessel_i_nu_scaled_f32, ricemath_special::bessel_real::bessel_i_nu_scaled, nu, x);
+#[rustfmt::skip]
+f2!("The real-order Bessel function `bessel_k_nu_scaled`; see the core module for its domain.", rm_special_bessel_k_nu_scaled, rm_special_bessel_k_nu_scaled_f32, ricemath_special::bessel_real::bessel_k_nu_scaled, nu, x);
+#[rustfmt::skip]
+f_pair!("The real-order Bessel pair `bessel_jy_nu` written to two values at `out`; see the core module.", rm_special_bessel_jy_nu, rm_special_bessel_jy_nu_f32, ricemath_special::bessel_real::bessel_jy_nu, nu, x);
+#[rustfmt::skip]
+f_pair!("The real-order Bessel pair `bessel_ik_nu` written to two values at `out`; see the core module.", rm_special_bessel_ik_nu, rm_special_bessel_ik_nu_f32, ricemath_special::bessel_real::bessel_ik_nu, nu, x);
+#[rustfmt::skip]
+f_nk!("The k-th positive zero `bessel_j_zero` for whole order `n`; see the core module for its domain.", rm_special_bessel_j_zero, rm_special_bessel_j_zero_f32, ricemath_special::bessel_zeros::bessel_j_zero, n, k);
+#[rustfmt::skip]
+f_nk!("The k-th positive zero `bessel_y_zero` for whole order `n`; see the core module for its domain.", rm_special_bessel_y_zero, rm_special_bessel_y_zero_f32, ricemath_special::bessel_zeros::bessel_y_zero, n, k);
+#[rustfmt::skip]
+f_nk!("The k-th positive zero `bessel_j_prime_zero` for whole order `n`; see the core module for its domain.", rm_special_bessel_j_prime_zero, rm_special_bessel_j_prime_zero_f32, ricemath_special::bessel_zeros::bessel_j_prime_zero, n, k);
+#[rustfmt::skip]
+f_nzeros!("Fills `out[0..len]` with the first zeros of `J_n`; see the core module.", rm_special_bessel_j_zeros, rm_special_bessel_j_zeros_f32, ricemath_special::bessel_zeros::bessel_j_zeros, n);
