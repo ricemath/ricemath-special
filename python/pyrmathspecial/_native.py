@@ -51,6 +51,16 @@ _COUNTS = (
             "zetac",
         ),
     ),
+    (
+        1,
+        (
+            *("fresnel_c", "fresnel_s", "fresnel_f", "fresnel_g"),
+            *("sin_integral", "sin_integral_si", "cos_integral", "cos_integral_cin"),
+            *("sinh_integral", "cosh_integral", "trig_integral_f", "trig_integral_g"),
+            *("expint_ein", "expint_ei", "expint_ei_scaled"),
+            *("log_integral", "log_integral_offset"),
+        ),
+    ),
     (2, ("binomial", "ln_binomial", "ln_pochhammer", "hurwitz_zeta", "student_t_cdf")),
     (3, ("hyp1f1", "hyp1f1_regularized", "hyperu")),
     (4, ("hyp2f1", "hyp2f1_regularized")),
@@ -70,6 +80,38 @@ def _module_file() -> Path | None:
     if spec is None or spec.origin is None:
         return None
     return Path(spec.origin)
+
+
+def _register(library: ctypes.CDLL) -> None:
+    """Register the prototypes of all special functions."""
+    for name, count in ((name, count) for count, names in _COUNTS for name in names):
+        for suffix, scalar in (("", ctypes.c_double), ("_f32", ctypes.c_float)):
+            function = getattr(library, f"rm_special_{name}{suffix}")
+            function.argtypes = [scalar] * count + [
+                ctypes.POINTER(scalar),
+                ctypes.POINTER(ErrorDetail),
+            ]
+            function.restype = ctypes.c_int32
+    for name in ("fresnel", "sin_cos_integral"):
+        for suffix, scalar in (("", ctypes.c_double), ("_f32", ctypes.c_float)):
+            function = getattr(library, f"rm_special_{name}{suffix}")
+            function.argtypes = [
+                scalar,
+                ctypes.POINTER(scalar),
+                ctypes.POINTER(scalar),
+                ctypes.POINTER(ErrorDetail),
+            ]
+            function.restype = ctypes.c_int32
+    for name in _INTEGER_FIRST:
+        for suffix, scalar in (("", ctypes.c_double), ("_f32", ctypes.c_float)):
+            function = getattr(library, f"rm_special_{name}{suffix}")
+            function.argtypes = [
+                ctypes.c_uint32,
+                scalar,
+                ctypes.POINTER(scalar),
+                ctypes.POINTER(ErrorDetail),
+            ]
+            function.restype = ctypes.c_int32
 
 
 def load() -> ctypes.CDLL:
@@ -106,24 +148,7 @@ def load() -> ctypes.CDLL:
         )
         raise LibraryNotFoundError(message)
     library = ctypes.CDLL(str(selected))
-    for name, count in ((name, count) for count, names in _COUNTS for name in names):
-        for suffix, scalar in (("", ctypes.c_double), ("_f32", ctypes.c_float)):
-            function = getattr(library, f"rm_special_{name}{suffix}")
-            function.argtypes = [scalar] * count + [
-                ctypes.POINTER(scalar),
-                ctypes.POINTER(ErrorDetail),
-            ]
-            function.restype = ctypes.c_int32
-    for name in _INTEGER_FIRST:
-        for suffix, scalar in (("", ctypes.c_double), ("_f32", ctypes.c_float)):
-            function = getattr(library, f"rm_special_{name}{suffix}")
-            function.argtypes = [
-                ctypes.c_uint32,
-                scalar,
-                ctypes.POINTER(scalar),
-                ctypes.POINTER(ErrorDetail),
-            ]
-            function.restype = ctypes.c_int32
+    _register(library)
     library.rm_special_error_kind.argtypes = [ctypes.c_int32]
     library.rm_special_error_kind.restype = ctypes.c_int32
     library.rm_special_error_kind_name.argtypes = [ctypes.c_int32]

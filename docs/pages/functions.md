@@ -747,7 +747,7 @@ Chances for the beta distribution, and their inverse.
 
 **Method:** A power series for `x` up to 40, a Taylor step from the zero of `Ei` for `x` between 0.25 and 0.5, an asymptotic series above 40, and `-E1(-x)` for negative `x`.
 
-**More detail:** The error is below 8 eps in the tests, and below 4 eps of the distance to the zero within 1e-6 of it. For example `expint_ei(1.0_f64)` is 1.8951178163559368.
+**More detail:** The error is below 8 eps in the tests, and below 4 eps of the distance to the zero within 1e-6 of it. For example `expint_ei(1.0_f64)` is 1.895117816355937.
 
 **How it fits:** [expint_ei_scaled](#expint_ei_scaled) avoids the overflow, [log_integral](#log_integral) is `Ei(ln x)`, and [expint_ein](#expint_ein) is the entire companion.
 
@@ -3233,3 +3233,19 @@ These functions are in the modules `ricemath_special::fresnel` and `ricemath_spe
 **More detail:** For large `x` the value is close to 1/x squared. Example in Rust: `use ricemath_special::trig_integrals::trig_integral_g; let y = trig_integral_g(100.0_f64).unwrap();` gives 9.994011949958949e-5.
 
 **How it fits:** It is one of the functions of the module `trig_integrals`; see the other functions in this section.
+
+## Fresnel, trigonometric and Ei integrals in other languages
+
+**What it is:** The Rust functions of the sections "Fresnel and trigonometric integrals" and "Exponential integral Ei and logarithmic integral" are now in the C library and in some languages over it. Each function takes one real `x` with no unit.
+
+**Which languages have them:**
+- C: all 19 functions, each with an `_f32` form. These are `fresnel_c`, `fresnel_s`, `fresnel_f`, `fresnel_g`, `sin_integral`, `sin_integral_si`, `cos_integral`, `cos_integral_cin`, `sinh_integral`, `cosh_integral`, `trig_integral_f`, `trig_integral_g`, `expint_ein`, `expint_ei`, `expint_ei_scaled`, `log_integral`, `log_integral_offset`, and the pairs `fresnel` and `sin_cos_integral`. A pair has two out-pointers `out_a` and `out_b`: `(S, C)` for `fresnel` and `(Si, Ci)` for `sin_cos_integral`. Call `rm_special_fresnel_c(1.0, &y, NULL)` first; it gives `0.7798934003768228`.
+- Python: all 19 functions with `_f32` forms, through ctypes and pyo3. A pair is a tuple of two floats, for example `special.fresnel(1.0)`.
+- R and MATLAB and Octave: the 17 single-result functions. They are not offered for the two pairs `fresnel` and `sin_cos_integral`: the generators of these two languages read only functions with one result pointer.
+- Not yet added: C#, Java, Perl, Fortran, COBOL and the Excel XLL. Their generators or hand-written wrappers do not yet know the new C functions.
+
+**Errors:** An input outside the limits gives the status `invalid_input`; a result that overflows gives `no_value`. A null out-pointer gives `null_pointer` and writes nothing. A panic never crosses the C call.
+
+**Example:** In Python `pyrmathspecial.expint_ei(1.0)` gives `1.895117816355937`.
+
+**How it fits:** The values are the same as in Rust; the reference files in `tests/data` are replayed by the tests of the C library, Python, R and Octave.

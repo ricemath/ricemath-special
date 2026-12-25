@@ -5,6 +5,7 @@ Release notes for users of ricemath-special.
 ## Unreleased
 
 - C library, C#, Java, Python and MATLAB/Octave: `hyp1f1`, `hyp1f1_regularized`, `hyperu`, `ln_hyp1f1`, `hyp2f1`, `hyp2f1_regularized`, `polylog`, `fermi_dirac` (and the three named orders) and `bose_einstein`, each with an `_f32` form; "not supported" arrives as the usual error of each language. Perl, R, Fortran, COBOL and Excel follow.
+- C library, Python, R, MATLAB and Octave: the Fresnel, sine, cosine, hyperbolic, Ei, Ein and li functions of the Rust modules `fresnel`, `trig_integrals` and `expint_ei` (19 functions, `_f32` forms; `fresnel` and `sin_cos_integral` return a pair and are not in R and MATLAB). C#, Java, Perl, Fortran, COBOL and the Excel XLL do not have them yet. See docs/pages/functions.md.
 - Excel add-in: `tools/gate.sh` now checks that each C function with an uncertainty form has a `_U` function in the add-in (`tests/xll_uncertain_coverage.rs`). See docs/excel-xll.md.
 - Go: every function with a `_u` or `_propagate` form in the C header has a `U` or `Propagate` form in `go/`. The gate runs `tests/go_uncertain_coverage.rs`, which fails when one form is missing.
 - Rust: the module `hyp1f1` with Kummer's function `hyp1f1(a, b, x)`, its regularized form `hyp1f1_regularized` (finite at b = 0, -1, ...), `ln_hyp1f1`, Tricomi's function `hyperu(a, b, x)` for x > 0, the uncertainty forms `hyp1f1_u` and `hyperu_u` (in x), and the `f32` forms `hyp1f1_f32`, `hyp1f1_regularized_f32`, `ln_hyp1f1_f32` and `hyperu_f32`. No other language has them yet.

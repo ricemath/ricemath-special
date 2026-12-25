@@ -69,11 +69,15 @@ def _outcome(function: Callable[..., float], args: tuple[float, ...]) -> tuple[o
     # A pair function (ln_hyp1f1) gives two numbers; the others give one.
     values = value if isinstance(value, tuple) else (value,)
     return ("value", *(struct.pack("<d", item).hex() for item in values))
+    if isinstance(value, tuple):
+        return ("pair", *(struct.pack("<d", part).hex() for part in value))
+    return ("value", struct.pack("<d", value).hex())
 
 
 def test_every_ctypes_function_exists() -> None:
     """Scenario: every ctypes function exists in the pyo3 module."""
     _equal(len(_NAMES), 118)
+    _equal(len(_NAMES), 132)
     _equal([name for name in _NAMES if not callable(getattr(native, name, None))], [])
     exported = vars(pyrmathspecial)["__all__"]
     _equal(sorted(name for name in exported if name in _NAMES), sorted(_NAMES))

@@ -1425,6 +1425,53 @@ macro_rules! f_quad {
     };
 }
 
+macro_rules! f_pair {
+    ($doc:literal, $name:ident, $f32:ident, $core:path, x) => {
+        f_pair!(@emit $doc, $name, $core, f64);
+        f_pair!(@emit $doc, $f32, $core, f32);
+    };
+    (@emit $doc:literal, $name:ident, $core:path, $ty:ty) => {
+        #[doc = $doc]
+        ///
+        /// # Safety
+        /// `out_a` and `out_b` are null or aligned and writable for one value each, and disjoint.
+        /// `detail` is null or aligned and writable for one struct, disjoint from both outputs.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(x: $ty, out_a: *mut $ty, out_b: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32 {
+            let result = if out_a.is_null() || out_b.is_null() {
+                Err(Fault {
+                    code: RM_SPECIAL_NULL_POINTER + 256 * if out_a.is_null() { 2 } else { 3 },
+                    field: if out_a.is_null() { "out_a" } else { "out_b" },
+                    reason: "the pointer is null",
+                })
+            } else {
+                #[cfg(feature = "std")]
+                let caught = std::panic::catch_unwind(core::panic::AssertUnwindSafe(|| $core(x)));
+                #[cfg(not(feature = "std"))]
+                let caught: Result<_, ()> = Ok($core(x));
+                match caught {
+                    Ok(Ok((a, b))) => {
+                        // SAFETY: both pointers are nonnull; the caller guarantees alignment and writability.
+                        unsafe {
+                            *out_a = a;
+                            *out_b = b;
+                        }
+                        Ok(())
+                    }
+                    Ok(Err(error)) => Err(fault_of(&error, &["x", "out_a", "out_b"][..1])),
+                    Err(_) => Err(Fault {
+                        code: RM_SPECIAL_PANIC,
+                        field: "",
+                        reason: "the library had an internal error",
+                    }),
+                }
+            };
+            // SAFETY: the caller guarantees the detail pointer contract.
+            unsafe { finish(result, detail) }
+        }
+    };
+}
+
 #[rustfmt::skip]
 f1!("The Bessel function `J0` of order 0 or 1; see the core module for its domain.", rm_special_bessel_j0, rm_special_bessel_j0_f32, ricemath_special::bessel::bessel_j0, x);
 #[rustfmt::skip]
@@ -1585,3 +1632,59 @@ f1!("The Fermi-Dirac integral of order 1/2.", rm_special_fermi_dirac_half, rm_sp
 f1!("The Fermi-Dirac integral of order 3/2.", rm_special_fermi_dirac_three_halves, rm_special_fermi_dirac_three_halves_f32, ricemath_special::polylog::fermi_dirac_three_halves, x);
 #[rustfmt::skip]
 f2!("The Bose-Einstein integral `G_s(x)` for `x < 0` (`x = 0` needs `s > 0`).", rm_special_bose_einstein, rm_special_bose_einstein_f32, ricemath_special::polylog::bose_einstein, s, x);
+#[rustfmt::skip]
+f1!("The `fresnel_c` function; see the core module for its domain.", rm_special_fresnel_c, rm_special_fresnel_c_f32, ricemath_special::fresnel::fresnel_c, x);
+
+#[rustfmt::skip]
+f1!("The `fresnel_s` function; see the core module for its domain.", rm_special_fresnel_s, rm_special_fresnel_s_f32, ricemath_special::fresnel::fresnel_s, x);
+
+#[rustfmt::skip]
+f1!("The `fresnel_f` function; see the core module for its domain.", rm_special_fresnel_f, rm_special_fresnel_f_f32, ricemath_special::fresnel::fresnel_f, x);
+
+#[rustfmt::skip]
+f1!("The `fresnel_g` function; see the core module for its domain.", rm_special_fresnel_g, rm_special_fresnel_g_f32, ricemath_special::fresnel::fresnel_g, x);
+
+#[rustfmt::skip]
+f1!("The `sin_integral` function; see the core module for its domain.", rm_special_sin_integral, rm_special_sin_integral_f32, ricemath_special::trig_integrals::sin_integral, x);
+
+#[rustfmt::skip]
+f1!("The `sin_integral_si` function; see the core module for its domain.", rm_special_sin_integral_si, rm_special_sin_integral_si_f32, ricemath_special::trig_integrals::sin_integral_si, x);
+
+#[rustfmt::skip]
+f1!("The `cos_integral` function; see the core module for its domain.", rm_special_cos_integral, rm_special_cos_integral_f32, ricemath_special::trig_integrals::cos_integral, x);
+
+#[rustfmt::skip]
+f1!("The `cos_integral_cin` function; see the core module for its domain.", rm_special_cos_integral_cin, rm_special_cos_integral_cin_f32, ricemath_special::trig_integrals::cos_integral_cin, x);
+
+#[rustfmt::skip]
+f1!("The `sinh_integral` function; see the core module for its domain.", rm_special_sinh_integral, rm_special_sinh_integral_f32, ricemath_special::trig_integrals::sinh_integral, x);
+
+#[rustfmt::skip]
+f1!("The `cosh_integral` function; see the core module for its domain.", rm_special_cosh_integral, rm_special_cosh_integral_f32, ricemath_special::trig_integrals::cosh_integral, x);
+
+#[rustfmt::skip]
+f1!("The `trig_integral_f` function; see the core module for its domain.", rm_special_trig_integral_f, rm_special_trig_integral_f_f32, ricemath_special::trig_integrals::trig_integral_f, x);
+
+#[rustfmt::skip]
+f1!("The `trig_integral_g` function; see the core module for its domain.", rm_special_trig_integral_g, rm_special_trig_integral_g_f32, ricemath_special::trig_integrals::trig_integral_g, x);
+
+#[rustfmt::skip]
+f1!("The `expint_ein` function; see the core module for its domain.", rm_special_expint_ein, rm_special_expint_ein_f32, ricemath_special::expint_ei::expint_ein, x);
+
+#[rustfmt::skip]
+f1!("The `expint_ei` function; see the core module for its domain.", rm_special_expint_ei, rm_special_expint_ei_f32, ricemath_special::expint_ei::expint_ei, x);
+
+#[rustfmt::skip]
+f1!("The `expint_ei_scaled` function; see the core module for its domain.", rm_special_expint_ei_scaled, rm_special_expint_ei_scaled_f32, ricemath_special::expint_ei::expint_ei_scaled, x);
+
+#[rustfmt::skip]
+f1!("The `log_integral` function; see the core module for its domain.", rm_special_log_integral, rm_special_log_integral_f32, ricemath_special::expint_ei::log_integral, x);
+
+#[rustfmt::skip]
+f1!("The `log_integral_offset` function; see the core module for its domain.", rm_special_log_integral_offset, rm_special_log_integral_offset_f32, ricemath_special::expint_ei::log_integral_offset, x);
+
+#[rustfmt::skip]
+f_pair!("The pair `(S, C)` of the Fresnel integrals written to `out_a` and `out_b`; see the core module.", rm_special_fresnel, rm_special_fresnel_f32, ricemath_special::fresnel::fresnel, x);
+
+#[rustfmt::skip]
+f_pair!("The pair `(Si, Ci)` written to `out_a` and `out_b`; see the core module.", rm_special_sin_cos_integral, rm_special_sin_cos_integral_f32, ricemath_special::trig_integrals::sin_cos_integral, x);

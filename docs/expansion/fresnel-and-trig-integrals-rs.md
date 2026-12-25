@@ -84,3 +84,9 @@ for the task. mpmath is the oracle only. No other library code was read.
 ## Draft specs
 
 `docs/sverif/expansion.md` and `docs/sverif/proposed/` hold no draft of these functions; nothing was moved.
+
+## Languages (SPECIAL-FRESNEL-TRIG-AND-EI-INTEGRALS-C-BINDINGS)
+
+C library (`capi/`): all functions, `double` and `float` (`_f32`); the pairs have two out-pointers.
+Python (ctypes and pyo3): all functions; a pair is a tuple. R and MATLAB/Octave: the single-result functions only.
+Not yet: C#, Java, Perl, Fortran, COBOL, Excel XLL. The `_u` and `_propagate` forms are not in C yet.
