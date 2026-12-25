@@ -37,7 +37,8 @@ GROUPS = {
     "fresnel_c": "Fresnel integrals", "sin_integral": "sine and cosine integrals",
     "expint_ein": "exponential integral Ei and logarithmic integral",
 }
-PAIRS = {"fresnel": "S, C", "sin_cos_integral": "Si, Ci"}
+PAIRS = {"fresnel": "S, C", "sin_cos_integral": "Si, Ci", "bessel_jy_nu": "J, Y",
+         "bessel_ik_nu": "I, K"}
 ORDER_TYPES = {"_order": "uint32_t", "_int": "int32_t"}
 BESSEL = [
     *("j0", "j1", "y0", "y1", "i0", "i1", "i0e", "i1e", "k0", "k1", "k0e", "k1e"),
@@ -73,6 +74,12 @@ EXTRA_MODULES = (
         ["expint_ein", "expint_ei", "expint_ei_scaled", "log_integral", "log_integral_offset"],
         "expint_ei")
     | dict.fromkeys(STABLE, "stable")
+    | dict.fromkeys(
+        ["bessel_" + n for n in ("j_nu", "y_nu", "i_nu", "k_nu", "i_nu_scaled", "k_nu_scaled",
+                                 "jy_nu", "ik_nu")], "bessel_real")
+    | dict.fromkeys(
+        ["bessel_j_zero", "bessel_y_zero", "bessel_j_prime_zero", "bessel_j_zeros"],
+        "bessel_zeros")
     | dict.fromkeys(["struve_h0", "struve_h1", "struve_l0", "struve_l1"], "struve")
     | dict.fromkeys(
         ["lambert_w0", "lambert_wm1", "wright_omega", "lambert_w0_prime", "lambert_wm1_prime",
@@ -155,6 +162,13 @@ def export(line: str, number: int) -> str:
     if signature == ("$name(x: $ty, out_a: *mut $ty, out_b: *mut $ty, "
                      "detail: *mut RmSpecialErrorDetail) -> i32"):
         return ""
+    if signature == "$name(nu: $ty, x: $ty, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32":
+        return ""
+    if signature == "$name(n: u32, k: u32, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32":
+        return ""
+    if signature == ("$name(n: u32, out: *mut $ty, len: u64, "
+                     "detail: *mut RmSpecialErrorDetail) -> i32"):
+        return ""
     ordered = "$name(n: u32, x: $ty, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32"
     if signature == ordered:
         return ""
@@ -165,7 +179,7 @@ def export(line: str, number: int) -> str:
 def functions(line: str, number: int) -> list[str]:
     """Map a supported f1, f2 or f3 invocation in source order."""
     pattern = (
-        r'f([123]|_order|_int|_fill|_zeros|_quad|_pair|_cpair|_ok[123])!\("(?:[^"\\]|\\.)*", '
+        r'f([123]|_order|_int|_fill|_zeros|_quad|_pair|_cpair|_nupair|_zeron|_zero|_ok[123])!\("(?:[^"\\]|\\.)*", '
         r"(\w+, \w+, [\w:]+(?:, \w+)*)\);"
     )
     match = re.fullmatch(pattern, line)
@@ -177,8 +191,17 @@ def functions(line: str, number: int) -> list[str]:
     expected_core = "ricemath_special::" + (module + "::" if module else "") + short
     if match[1] == "_cpair":
         args = ["re", "im"]
+    if match[1] == "_nupair":
+        args = ["nu", "x"]
+    if match[1] == "_zero":
+        args = ["n", "k"]
+    if match[1] == "_zeron":
+        args = ["n"]
     counts = {
         "_cpair": 2,
+        "_nupair": 2,
+        "_zero": 2,
+        "_zeron": 1,
         "_ok1": 1,
         "_ok2": 2,
         "_ok3": 3,
@@ -199,6 +222,20 @@ def functions(line: str, number: int) -> list[str]:
     if short == "log1pexp":
         result = ["/* stable helpers */"]
     for symbol, kind in ((name, "double"), (single, "float")):
+        if match[1] == "_nupair":
+            result.extend((
+                "/* out points to two values: " + PAIRS[short] + " */",
+                "int32_t " + symbol + "(" + kind + " nu, " + kind + " x, " + kind
+                + " *out, rm_special_error_detail *detail);"))
+            continue
+        if match[1] == "_zero":
+            result.append("int32_t " + symbol + "(uint32_t n, uint32_t k, " + kind
+                          + " *out, rm_special_error_detail *detail);")
+            continue
+        if match[1] == "_zeron":
+            result.append("int32_t " + symbol + "(uint32_t n, " + kind
+                          + " *out, uint64_t len, rm_special_error_detail *detail);")
+            continue
         if match[1] in ("_fill", "_zeros"):
             lead = kind + " x, " if match[1] == "_fill" else ""
             result.append("int32_t " + symbol + "(" + lead + kind + " *out, uint64_t len, "
@@ -274,7 +311,7 @@ def generate(source: str) -> str:
         elif pending_export:
             output.extend(filter(None, [export(line, number)]))
             pending_export = False
-        elif re.match(r"f(?:\d+|_order|_int|_fill|_zeros|_quad|_pair|_cpair|_ok\d)!\((?!@)", line):
+        elif re.match(r"f(?:\d+|_order|_int|_fill|_zeros|_quad|_pair|_cpair|_nupair|_zeron|_zero|_ok\d)!\((?!@)", line):
             output.extend(functions(line, number))
     return "\n".join([*output, "\n#ifdef __cplusplus\n}\n#endif\n#endif\n"])
 
