@@ -46,6 +46,11 @@ def trig_h(x):
     return [x * f, x * x * g]
 
 
+def fresnel_direct(x):
+    f, g = fresnel_fg(x)
+    return [f, g]
+
+
 def ei_h(x):
     return [x * mp.exp(-x) * mp.ei(x)]
 
@@ -90,6 +95,8 @@ def family(name, func, nfun, edges, tail_power, tail_from):
     for a, b in spans:
         coefs, worst = cheb_fit(func, nfun, mp.mpf(a), mp.mpf(b), lambda x: x)
         out.append((a, b, coefs, worst))
+    if tail_power is None:
+        return name, out, None
     umax = mp.mpf(tail_from) ** (-tail_power)
     coefs, worst = cheb_fit(
         func, nfun, mp.mpf(0), umax, lambda u: u ** (-mp.mpf(1) / tail_power)
@@ -102,7 +109,8 @@ def fmt(v):
 
 
 def emit(lines, fam):
-    name, ivs, (tail_from, tcoefs, tworst) = fam
+    name, ivs, tail = fam
+    tcoefs, tworst = (tail[1], tail[2]) if tail else (None, mp.mpf(0))
     upper = name.upper()
     count = len(ivs)
     nf = len(ivs[0][2])
@@ -117,8 +125,9 @@ def emit(lines, fam):
         for _a, _b, coefs, _w in ivs:
             lines.append("    &[" + ", ".join(fmt(c) for c in coefs[j]) + "],")
         lines.append("];")
-        lines.append(f"/// Chebyshev series {j} of the {name} tail.")
-        lines.append(f"pub(crate) const {upper}_T{j}: &[f64] = &[" + ", ".join(fmt(c) for c in tcoefs[j]) + "];")
+        if tcoefs:
+            lines.append(f"/// Chebyshev series {j} of the {name} tail.")
+            lines.append(f"pub(crate) const {upper}_T{j}: &[f64] = &[" + ", ".join(fmt(c) for c in tcoefs[j]) + "];")
     worst = max([i[3] for i in ivs] + [tworst])
     return worst
 
@@ -126,6 +135,7 @@ def emit(lines, fam):
 def main():
     fres = family("fresnel", fresnel_h, 2, [1, 1.4, 2, 2.8, 4, 6], 4, 6)
     trig = family("trig", trig_h, 2, [1, 1.5, 2.2, 3.3, 5, 7.5, 11, 16, 24, 35, 50], 2, 50)
+    small = family("fsmall", fresnel_direct, 2, [0, 0.5, 1], None, 1)
     ei = family("ei", ei_h, 1, [4, 6, 9, 13, 19, 28, 45], 1, 45)
     lines = [
         "//! Chebyshev fits of the auxiliary functions, written by `tools/oracle/gen_fresnel_trig.py`",
@@ -133,9 +143,9 @@ def main():
         "//! a tail series is in `t = 2 u / u_max - 1` with `u = x^-4` (Fresnel), `x^-2` (trig) or `x^-1` (Ei).",
         "",
     ]
-    for fam in (fres, trig, ei):
+    for fam in (fres, trig, ei, small):
         w = emit(lines, fam)
-        print(fam[0], "worst", float(w), "degrees", [len(i[2][0]) - 1 for i in fam[1]], len(fam[2][1][0]) - 1)
+        print(fam[0], "worst", float(w), "degrees", [len(i[2][0]) - 1 for i in fam[1]], len(fam[2][1][0]) - 1 if fam[2] else 0)
     (ROOT / "src/fresnel_trig_consts.rs").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
