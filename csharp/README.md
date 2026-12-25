@@ -385,6 +385,120 @@ The library may reject orders within that range if the mathematical method does 
 
 **It fails when:** `a`, `b` or `p` is not valid (invalid input). The solver does not converge (no convergence). A step has no finite value (no value).
 
+### Log1pexp
+
+`double Log1pexp(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** 
+
+### Log1mexp
+
+`double Log1mexp(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** 
+
+### Logaddexp
+
+`double Logaddexp(double a, double b)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** 
+
+### Logsubexp
+
+`double Logsubexp(double a, double b)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** 
+
+### Logit
+
+`double Logit(double p)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** 
+
+### Expit
+
+`double Expit(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** 
+
+### LogExpit
+
+`double LogExpit(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** 
+
+### Xlogy
+
+`double Xlogy(double x, double y)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** 
+
+### Xlog1py
+
+`double Xlog1py(double x, double y)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** 
+
+### Entr
+
+`double Entr(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** 
+
+### RelEntr
+
+`double RelEntr(double x, double y)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** 
+
+### Sinc
+
+`double Sinc(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** 
+
+### SincPi
+
+`double SincPi(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** 
+
+### Cosm1
+
+`double Cosm1(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** 
+
+### Exprel
+
+`double Exprel(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** 
+
+### Powm1
+
+`double Powm1(double x, double y)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** 
+
+### Sqrt1pm1
+
+`double Sqrt1pm1(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** 
+
+### Log1pmx
+
+`double Log1pmx(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** 
+
+### Hypot3
+
+`double Hypot3(double x, double y, double z)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** 
+
 ### Erfi
 
 `double Erfi(double x)` and an overload with `float` arguments and a `float` result.
@@ -950,6 +1064,8 @@ Calls the C function `rm_special_airy_bi_zeros`. It returns an array that holds 
 Calls the C function `rm_special_airy_bip_zeros`. It returns an array that holds the values in order. An input that the library cannot use throws `SpecialException`.
 
 ## Numbers with an uncertainty
+
+A guide for all languages: [numbers with an uncertainty](https://github.com/ricemath/ricemath-special/blob/main/docs/guide/numbers-with-an-uncertainty.md).
 
 This section is for a measured input that has a standard deviation.
 Each function that has an uncertain form has a second overload that takes a `Measured` and returns a `MeasuredResult`.
