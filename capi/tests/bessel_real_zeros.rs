@@ -62,6 +62,7 @@ fn near(y: f64, o: f64, b: f64) -> bool {
 }
 
 type Single = unsafe extern "C" fn(f64, f64, *mut f64, *mut RmSpecialErrorDetail) -> i32;
+type Pair = unsafe extern "C" fn(f64, f64, *mut f64, *mut f64, *mut RmSpecialErrorDetail) -> i32;
 
 fn single(f: Single, nu: f64, x: f64) -> (i32, f64) {
     let mut d = blank();
@@ -72,11 +73,12 @@ fn single(f: Single, nu: f64, x: f64) -> (i32, f64) {
     (code, out)
 }
 
-fn pair(f: Single, nu: f64, x: f64) -> (i32, [f64; 2]) {
+fn pair(f: Pair, nu: f64, x: f64) -> (i32, [f64; 2]) {
     let mut d = blank();
     let mut out = [-77.0_f64; 2];
-    // SAFETY: out holds two values; detail is aligned, writable and disjoint.
-    let code = unsafe { f(nu, x, out.as_mut_ptr(), &raw mut d) };
+    let [a, b] = &mut out;
+    // SAFETY: both outputs are aligned, writable and disjoint; detail is disjoint too.
+    let code = unsafe { f(nu, x, a, b, &raw mut d) };
     assert_eq!(code, d.code);
     (code, out)
 }
@@ -267,9 +269,15 @@ fn given_invalid_input_when_called_through_c_then_error_code_and_detail_not_nan(
     assert_eq!(kind(code), INVALID_INPUT);
     // SAFETY: a null out is the case under test; the function reports it and writes nothing else.
     let code = unsafe {
-        capi::rm_special_bessel_ik_nu(0.5, 1.0, core::ptr::null_mut(), core::ptr::null_mut())
+        capi::rm_special_bessel_ik_nu(
+            0.5,
+            1.0,
+            core::ptr::null_mut(),
+            core::ptr::null_mut(),
+            core::ptr::null_mut(),
+        )
     };
-    assert_eq!(kind(code), 4);
+    assert_eq!(code, 4 + 256 * 3);
     let mut out = [0.0_f64; 3];
     // SAFETY: out holds three values; a null detail is allowed.
     let code =

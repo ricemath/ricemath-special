@@ -1103,13 +1103,13 @@ Calls the C function `rm_special_bessel_ke_fill`. It returns an array that holds
 
 ### BesselJyNu
 
-`double BesselJyNu(double nu, double x)` and an overload with `float` arguments and a `float` result.
+`(double, double) BesselJyNu(double nu, double x)` and an overload with `float` arguments and a `float` result.
 
 **In plain words:** 
 
 ### BesselIkNu
 
-`double BesselIkNu(double nu, double x)` and an overload with `float` arguments and a `float` result.
+`(double, double) BesselIkNu(double nu, double x)` and an overload with `float` arguments and a `float` result.
 
 **In plain words:** 
 

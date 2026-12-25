@@ -216,10 +216,6 @@
 \alias{rm_bessel_i_nu_scaled_f32}
 \alias{rm_bessel_k_nu_scaled}
 \alias{rm_bessel_k_nu_scaled_f32}
-\alias{rm_bessel_jy_nu}
-\alias{rm_bessel_jy_nu_f32}
-\alias{rm_bessel_ik_nu}
-\alias{rm_bessel_ik_nu_f32}
 \alias{rm_bessel_j_zero}
 \alias{rm_bessel_j_zero_f32}
 \alias{rm_bessel_y_zero}
@@ -533,10 +529,6 @@ rm_bessel_i_nu_scaled(nu, x)
 rm_bessel_i_nu_scaled_f32(nu, x)
 rm_bessel_k_nu_scaled(nu, x)
 rm_bessel_k_nu_scaled_f32(nu, x)
-rm_bessel_jy_nu(nu, x)
-rm_bessel_jy_nu_f32(nu, x)
-rm_bessel_ik_nu(nu, x)
-rm_bessel_ik_nu_f32(nu, x)
 rm_bessel_j_zero(n, k)
 rm_bessel_j_zero_f32(n, k)
 rm_bessel_y_zero(n, k)

@@ -111,8 +111,6 @@
   bessel_k_nu = c("nu", "x"),
   bessel_i_nu_scaled = c("nu", "x"),
   bessel_k_nu_scaled = c("nu", "x"),
-  bessel_jy_nu = c("nu", "x"),
-  bessel_ik_nu = c("nu", "x"),
   bessel_j_zero = c("n", "k"),
   bessel_y_zero = c("n", "k"),
   bessel_j_prime_zero = c("n", "k"),
@@ -796,14 +794,6 @@ rm_bessel_i_nu_scaled_f32 <- function(nu, x) .invoke("bessel_i_nu_scaled", TRUE,
 rm_bessel_k_nu_scaled <- function(nu, x) .invoke("bessel_k_nu_scaled", FALSE, list(nu, x))
 
 rm_bessel_k_nu_scaled_f32 <- function(nu, x) .invoke("bessel_k_nu_scaled", TRUE, list(nu, x))
-
-rm_bessel_jy_nu <- function(nu, x) .invoke("bessel_jy_nu", FALSE, list(nu, x))
-
-rm_bessel_jy_nu_f32 <- function(nu, x) .invoke("bessel_jy_nu", TRUE, list(nu, x))
-
-rm_bessel_ik_nu <- function(nu, x) .invoke("bessel_ik_nu", FALSE, list(nu, x))
-
-rm_bessel_ik_nu_f32 <- function(nu, x) .invoke("bessel_ik_nu", TRUE, list(nu, x))
 
 rm_bessel_j_zero <- function(n, k) .invoke("bessel_j_zero", FALSE, list(n, k))
 

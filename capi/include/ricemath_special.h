@@ -282,14 +282,14 @@ int32_t rm_special_bessel_i_nu_scaled(double nu, double x, double *out, rm_speci
 int32_t rm_special_bessel_i_nu_scaled_f32(float nu, float x, float *out, rm_special_error_detail *detail);
 int32_t rm_special_bessel_k_nu_scaled(double nu, double x, double *out, rm_special_error_detail *detail);
 int32_t rm_special_bessel_k_nu_scaled_f32(float nu, float x, float *out, rm_special_error_detail *detail);
-/* out points to two values: J, Y */
-int32_t rm_special_bessel_jy_nu(double nu, double x, double *out, rm_special_error_detail *detail);
-/* out points to two values: J, Y */
-int32_t rm_special_bessel_jy_nu_f32(float nu, float x, float *out, rm_special_error_detail *detail);
-/* out points to two values: I, K */
-int32_t rm_special_bessel_ik_nu(double nu, double x, double *out, rm_special_error_detail *detail);
-/* out points to two values: I, K */
-int32_t rm_special_bessel_ik_nu_f32(float nu, float x, float *out, rm_special_error_detail *detail);
+/* out_a and out_b receive the pair (J, Y) */
+int32_t rm_special_bessel_jy_nu(double nu, double x, double *out_a, double *out_b, rm_special_error_detail *detail);
+/* out_a and out_b receive the pair (J, Y) */
+int32_t rm_special_bessel_jy_nu_f32(float nu, float x, float *out_a, float *out_b, rm_special_error_detail *detail);
+/* out_a and out_b receive the pair (I, K) */
+int32_t rm_special_bessel_ik_nu(double nu, double x, double *out_a, double *out_b, rm_special_error_detail *detail);
+/* out_a and out_b receive the pair (I, K) */
+int32_t rm_special_bessel_ik_nu_f32(float nu, float x, float *out_a, float *out_b, rm_special_error_detail *detail);
 int32_t rm_special_bessel_j_zero(uint32_t n, uint32_t k, double *out, rm_special_error_detail *detail);
 int32_t rm_special_bessel_j_zero_f32(uint32_t n, uint32_t k, float *out, rm_special_error_detail *detail);
 int32_t rm_special_bessel_y_zero(uint32_t n, uint32_t k, double *out, rm_special_error_detail *detail);

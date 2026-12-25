@@ -648,16 +648,16 @@ internal static partial class Native
     internal static partial int BesselKNuScaledF32(float nu, float x, out float result, ref ErrorDetail detail);
 
     [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_jy_nu")]
-    internal static partial int BesselJyNu(double nu, double x, out double result, ref ErrorDetail detail);
+    internal static partial int BesselJyNu(double nu, double x, out double first, out double second, ref ErrorDetail detail);
 
     [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_jy_nu_f32")]
-    internal static partial int BesselJyNuF32(float nu, float x, out float result, ref ErrorDetail detail);
+    internal static partial int BesselJyNuF32(float nu, float x, out float first, out float second, ref ErrorDetail detail);
 
     [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_ik_nu")]
-    internal static partial int BesselIkNu(double nu, double x, out double result, ref ErrorDetail detail);
+    internal static partial int BesselIkNu(double nu, double x, out double first, out double second, ref ErrorDetail detail);
 
     [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_ik_nu_f32")]
-    internal static partial int BesselIkNuF32(float nu, float x, out float result, ref ErrorDetail detail);
+    internal static partial int BesselIkNuF32(float nu, float x, out float first, out float second, ref ErrorDetail detail);
 
     [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_j_zero")]
     internal static partial int BesselJZero(uint n, uint k, out double result, ref ErrorDetail detail);

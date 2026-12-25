@@ -2470,49 +2470,49 @@ public static partial class SpecialFunctions
     /// <summary>The C function <c>rm_special_bessel_jy_nu</c>.</summary>
     /// <param name="nu">An input of the function.</param>
     /// <param name="x">An input of the function.</param>
-    /// <returns>The value of the function.</returns>
+    /// <returns>The two values of the function as a tuple.</returns>
     /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
-    public static double BesselJyNu(double nu, double x)
+    public static (double, double) BesselJyNu(double nu, double x)
     {
         ErrorDetail detail = default;
-        int code = Native.BesselJyNu(nu, x, out double result, ref detail);
-        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+        int code = Native.BesselJyNu(nu, x, out double first, out double second, ref detail);
+        return code == 0 ? (first, second) : throw SpecialException.FromCode(code, in detail);
     }
 
     /// <summary>The C function <c>rm_special_bessel_jy_nu_f32</c>.</summary>
     /// <param name="nu">An input of the function.</param>
     /// <param name="x">An input of the function.</param>
-    /// <returns>The value of the function.</returns>
+    /// <returns>The two values of the function as a tuple.</returns>
     /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
-    public static float BesselJyNu(float nu, float x)
+    public static (float, float) BesselJyNu(float nu, float x)
     {
         ErrorDetail detail = default;
-        int code = Native.BesselJyNuF32(nu, x, out float result, ref detail);
-        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+        int code = Native.BesselJyNuF32(nu, x, out float first, out float second, ref detail);
+        return code == 0 ? (first, second) : throw SpecialException.FromCode(code, in detail);
     }
 
     /// <summary>The C function <c>rm_special_bessel_ik_nu</c>.</summary>
     /// <param name="nu">An input of the function.</param>
     /// <param name="x">An input of the function.</param>
-    /// <returns>The value of the function.</returns>
+    /// <returns>The two values of the function as a tuple.</returns>
     /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
-    public static double BesselIkNu(double nu, double x)
+    public static (double, double) BesselIkNu(double nu, double x)
     {
         ErrorDetail detail = default;
-        int code = Native.BesselIkNu(nu, x, out double result, ref detail);
-        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+        int code = Native.BesselIkNu(nu, x, out double first, out double second, ref detail);
+        return code == 0 ? (first, second) : throw SpecialException.FromCode(code, in detail);
     }
 
     /// <summary>The C function <c>rm_special_bessel_ik_nu_f32</c>.</summary>
     /// <param name="nu">An input of the function.</param>
     /// <param name="x">An input of the function.</param>
-    /// <returns>The value of the function.</returns>
+    /// <returns>The two values of the function as a tuple.</returns>
     /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
-    public static float BesselIkNu(float nu, float x)
+    public static (float, float) BesselIkNu(float nu, float x)
     {
         ErrorDetail detail = default;
-        int code = Native.BesselIkNuF32(nu, x, out float result, ref detail);
-        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+        int code = Native.BesselIkNuF32(nu, x, out float first, out float second, ref detail);
+        return code == 0 ? (first, second) : throw SpecialException.FromCode(code, in detail);
     }
 
     /// <summary>The C function <c>rm_special_bessel_j_zero</c>.</summary>

@@ -155,6 +155,8 @@ def export(line: str, number: int) -> str:
         "$name(x: $ty, out: *mut $ty, len: u64, detail: *mut RmSpecialErrorDetail) -> i32",
         "$name(out: *mut $ty, len: u64, detail: *mut RmSpecialErrorDetail) -> i32",
         "$name(x: $ty, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32",
+        ("$name(nu: $ty, x: $ty, out_a: *mut $ty, out_b: *mut $ty, "
+         "detail: *mut RmSpecialErrorDetail) -> i32"),
         "$name(re: $ty, im: $ty, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32",
     )
     if signature in extra:
@@ -224,9 +226,9 @@ def functions(line: str, number: int) -> list[str]:
     for symbol, kind in ((name, "double"), (single, "float")):
         if match[1] == "_nupair":
             result.extend((
-                "/* out points to two values: " + PAIRS[short] + " */",
+                "/* out_a and out_b receive the pair (" + PAIRS[short] + ") */",
                 "int32_t " + symbol + "(" + kind + " nu, " + kind + " x, " + kind
-                + " *out, rm_special_error_detail *detail);"))
+                + " *out_a, " + kind + " *out_b, rm_special_error_detail *detail);"))
             continue
         if match[1] == "_zero":
             result.append("int32_t " + symbol + "(uint32_t n, uint32_t k, " + kind

@@ -128,8 +128,6 @@ static const struct entry TABLE[] = {
     E(bessel_k_nu, D2),
     E(bessel_i_nu_scaled, D2),
     E(bessel_k_nu_scaled, D2),
-    E(bessel_jy_nu, D2),
-    E(bessel_ik_nu, D2),
     E(bessel_j_zero, U2),
     E(bessel_y_zero, U2),
     E(bessel_j_prime_zero, U2),

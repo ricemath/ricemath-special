@@ -1,5 +1,5 @@
 function [y, err] = bessel_y_zero(n, k)
-%BESSEL_Y_ZERO Special function bessel_y_zero (group: ), element by element.
+%BESSEL_Y_ZERO Special function bessel_y_zero (group: out_a and out_b receive the pair (I, K)), element by element.
 %   Y = ricemath.special.bessel_y_zero(n, k) calls the ricemath special C library.
 %
 %   Inputs (real arrays, dimensionless; scalars broadcast, other sizes must agree):

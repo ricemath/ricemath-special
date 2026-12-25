@@ -1434,15 +1434,37 @@ macro_rules! f_nupair {
         #[doc = $doc]
         ///
         /// # Safety
-        /// `out` is null or aligned and writable for two values.
-        /// `detail` is null or aligned and writable for one struct, disjoint from `out`.
+        /// `out_a` and `out_b` are null or aligned and writable for one value each, and disjoint.
+        /// `detail` is null or aligned and writable for one struct, disjoint from both outputs.
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $name(nu: $ty, x: $ty, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32 {
-            // SAFETY: the caller guarantees the output pointer contract.
-            let result = unsafe {
-                call_buffer(out, 2, &["nu", "x", "out"], 2, |slice| {
-                    $core(nu, x).map(|(a, b)| slice.copy_from_slice(&[a, b]))
+        pub unsafe extern "C" fn $name(nu: $ty, x: $ty, out_a: *mut $ty, out_b: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32 {
+            let result = if out_a.is_null() || out_b.is_null() {
+                Err(Fault {
+                    code: RM_SPECIAL_NULL_POINTER + 256 * if out_a.is_null() { 3 } else { 4 },
+                    field: if out_a.is_null() { "out_a" } else { "out_b" },
+                    reason: "the pointer is null",
                 })
+            } else {
+                #[cfg(feature = "std")]
+                let caught = std::panic::catch_unwind(core::panic::AssertUnwindSafe(|| $core(nu, x)));
+                #[cfg(not(feature = "std"))]
+                let caught: Result<_, ()> = Ok($core(nu, x));
+                match caught {
+                    Ok(Ok((a, b))) => {
+                        // SAFETY: both pointers are nonnull; the caller guarantees alignment and writability.
+                        unsafe {
+                            *out_a = a;
+                            *out_b = b;
+                        }
+                        Ok(())
+                    }
+                    Ok(Err(error)) => Err(fault_of(&error, &["nu", "x", "out_a", "out_b"][..2])),
+                    Err(_) => Err(Fault {
+                        code: RM_SPECIAL_PANIC,
+                        field: "",
+                        reason: "the library had an internal error",
+                    }),
+                }
             };
             // SAFETY: the caller guarantees the detail pointer contract.
             unsafe { finish(result, detail) }
