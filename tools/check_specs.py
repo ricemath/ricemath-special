@@ -40,6 +40,7 @@ MODULES = [
     "trig_integrals",
     "stable",
     "zeta_complex",
+    "bulk",
 ]
 KEYS = [
     "name",

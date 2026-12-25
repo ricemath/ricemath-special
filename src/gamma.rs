@@ -208,6 +208,16 @@ pub(crate) fn ln_gamma_core<T: Float>(x: T) -> T {
 /// - [`ln_gamma`]: natural logarithm of the absolute value.
 /// - [`gamma_sign`]: sign without evaluating the magnitude.
 /// - [`gamma_ratio`](crate::gamma_ratio()): ratio without overflow of separate gamma values.
+///
+/// # References
+///
+/// Sources of the method, from `spec/gamma.yaml` (a locator is written only if it was read):
+///
+/// - The definitions, series, continued fractions, recurrences and reflection formulas of the gamma, beta, error and incomplete gamma and beta functions, as the handbooks give them; no source text was read in the seed session (locator: missing; read: none).
+/// - Abramowitz, M. and Stegun, I. A. (1964), Handbook of Mathematical Functions (public domain), and the NIST Digital Library of Mathematical Functions (locator: missing; read: none).
+/// - scipy.special (BSD-3-Clause), scipy 1.16.3; its xsf code was not read or ported (locator: route X values only; source not read; read: none).
+///
+/// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn gamma<T: Float>(x: T) -> Result<T, Error> {
     check_finite("x", x)?;
     if is_pole(x) {
@@ -255,6 +265,16 @@ pub fn gamma<T: Float>(x: T) -> Result<T, Error> {
 /// - [`gamma`]: unlogged signed value.
 /// - [`gamma_sign`]: sign omitted by the absolute logarithm.
 /// - [`ln_beta`](crate::ln_beta()): combined beta logarithm without large-log subtraction.
+///
+/// # References
+///
+/// Sources of the method, from `spec/gamma.yaml` (a locator is written only if it was read):
+///
+/// - The definitions, series, continued fractions, recurrences and reflection formulas of the gamma, beta, error and incomplete gamma and beta functions, as the handbooks give them; no source text was read in the seed session (locator: missing; read: none).
+/// - Abramowitz, M. and Stegun, I. A. (1964), Handbook of Mathematical Functions (public domain), and the NIST Digital Library of Mathematical Functions (locator: missing; read: none).
+/// - scipy.special (BSD-3-Clause), scipy 1.16.3; its xsf code was not read or ported (locator: route X values only; source not read; read: none).
+///
+/// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn ln_gamma<T: Float>(x: T) -> Result<T, Error> {
     check_finite("x", x)?;
     if is_pole(x) {
@@ -298,6 +318,16 @@ pub fn ln_gamma<T: Float>(x: T) -> Result<T, Error> {
 ///
 /// - [`ln_gamma`]: log magnitude to pair with this sign.
 /// - [`gamma`]: signed gamma value.
+///
+/// # References
+///
+/// Sources of the method, from `spec/gamma.yaml` (a locator is written only if it was read):
+///
+/// - The definitions, series, continued fractions, recurrences and reflection formulas of the gamma, beta, error and incomplete gamma and beta functions, as the handbooks give them; no source text was read in the seed session (locator: missing; read: none).
+/// - Abramowitz, M. and Stegun, I. A. (1964), Handbook of Mathematical Functions (public domain), and the NIST Digital Library of Mathematical Functions (locator: missing; read: none).
+/// - scipy.special (BSD-3-Clause), scipy 1.16.3; its xsf code was not read or ported (locator: route X values only; source not read; read: none).
+///
+/// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn gamma_sign<T: Float>(x: T) -> Result<T, Error> {
     check_finite("x", x)?;
     if is_pole(x) {
