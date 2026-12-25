@@ -11,6 +11,7 @@ function, a, b, c, x, value, kind (region or poly). Each point has one row for e
 import argparse
 import pathlib
 import platform
+from typing import Any
 
 import mpmath as mp
 
@@ -123,7 +124,7 @@ def stage2_points(rng: Lcg) -> list[tuple[float, float, float, float]]:
     return out
 
 
-def transformed(name: str, a: mp.mpf, b: mp.mpf, c: mp.mpf, x: mp.mpf) -> mp.mpf:
+def transformed(name: str, a: Any, b: Any, c: Any, x: Any) -> Any:
     """Return the transformed expression of an identity, evaluated by mpmath."""
     if name == "euler":
         return (1 - x) ** (c - a - b) * mp.hyp2f1(c - a, c - b, c, x)
