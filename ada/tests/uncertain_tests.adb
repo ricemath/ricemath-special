@@ -465,7 +465,8 @@ procedure Uncertain_Tests with SPARK_Mode => Off is
    begin
       Check (Near.Ok, "Erf_Inv near the limit is not a failure");
       Check (Near.Item.Note.Kind = U.Near_Limit, "Erf_Inv note near_limit");
-      Check (Has (U.Image (Near.Item.Note), "near_limit: "), "note names input");
+      Check
+        (Has (U.Image (Near.Item.Note), "near_limit: "), "note names input");
       Check (not Pole.Ok, "Zeta at the pole is an error");
       Check
         (Has (Ricemath_Special.Display (Pole.Failure), "unavailable"),
