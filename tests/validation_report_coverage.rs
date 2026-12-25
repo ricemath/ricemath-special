@@ -1,76 +1,76 @@
 //! Every function that has a section in `docs/pages/functions.md` is in
-//! `docs/validation-report.json`, in `NOT_IN_REPORT` (with a reason) or, until the next part of
-//! the work is done, in `NEXT_PART`. A name in `NEXT_PART` or `NOT_IN_REPORT` that is in the
-//! report too is an error.
+//! `docs/validation-report.json`, or in `NOT_IN_REPORT` (with a reason). A name in `NOT_IN_REPORT`
+//! that is in the report too is an error.
 
 use std::collections::BTreeSet;
 
-/// Functions with no reference rows, each with the reason. A function with an error outside its
-/// tolerance goes here with the words "open fault" and the numbers.
-const NOT_IN_REPORT: &[(&str, &str)] = &[];
-
-/// Functions that this part of the work leaves out; the next part moves them into the report
-/// or into `NOT_IN_REPORT`.
-const NEXT_PART: &[&str] = &[
-    "hyp1f1",
-    "hyp1f1_regularized",
-    "ln_hyp1f1",
-    "hyperu",
-    "hyp1f1_u",
-    "hyperu_u",
-    "hyp1f1_f32",
-    "hyp1f1_regularized_f32",
-    "ln_hyp1f1_f32",
-    "hyperu_f32",
-    "expint_ein",
-    "expint_ei_scaled",
-    "log_integral",
-    "log_integral_offset",
-    "spherical_bessel_j",
-    "spherical_bessel_y",
-    "bessel_j_nu_u",
-    "bessel_y_nu_u",
-    "bessel_i_nu_u",
-    "bessel_k_nu_u",
-    "bessel_i_nu_scaled_u",
-    "bessel_k_nu_scaled_u",
-    "lambert_w0",
-    "lambert_wm1",
-    "wright_omega",
-    "lambert_w0_prime",
-    "lambert_wm1_prime",
-    "wright_omega_prime",
-    "lambert_w0_branch",
-    "lambert_wm1_branch",
-    "lambert_w0_prime_branch",
-    "lambert_wm1_prime_branch",
-    "lambert_w0_u",
-    "lambert_wm1_u",
-    "wright_omega_u",
-    "faddeeva_w",
-    "voigt_profile",
-    "voigt_profile_dx",
-    "voigt_profile_dsigma",
-    "voigt_profile_dgamma",
-    "voigt_profile_u",
-    "hyp2f1",
-    "hyp2f1_regularized",
-    "polylog",
-    "fermi_dirac",
-    "fermi_dirac_minus_half",
-    "fermi_dirac_half",
-    "fermi_dirac_three_halves",
-    "fresnel_c",
-    "fresnel_s",
-    "fresnel",
-    "fresnel_f",
-    "fresnel_g",
-    "sin_integral",
-    "sin_integral_si",
-    "sinh_integral",
-    "sin_cos_integral",
-    "trig_integral_f",
-    "trig_integral_g",
+/// Functions that are not in the report, each with the reason. A function with an error outside
+/// its tolerance goes here with the words "open fault" and the numbers.
+const NOT_IN_REPORT: &[(&str, &str)] = &[
+    (
+        "bessel_i_nu_scaled_u",
+        "uncertainty form of `bessel_i_nu_scaled`: no reference rows of its own; it is tested in `tests/uncertain_u*.rs`",
+    ),
+    (
+        "bessel_i_nu_u",
+        "uncertainty form of `bessel_i_nu`: no reference rows of its own; it is tested in `tests/uncertain_u*.rs`",
+    ),
+    (
+        "bessel_j_nu_u",
+        "uncertainty form of `bessel_j_nu`: no reference rows of its own; it is tested in `tests/uncertain_u*.rs`",
+    ),
+    (
+        "bessel_k_nu_scaled_u",
+        "uncertainty form of `bessel_k_nu_scaled`: no reference rows of its own; it is tested in `tests/uncertain_u*.rs`",
+    ),
+    (
+        "bessel_k_nu_u",
+        "uncertainty form of `bessel_k_nu`: no reference rows of its own; it is tested in `tests/uncertain_u*.rs`",
+    ),
+    (
+        "bessel_y_nu_u",
+        "uncertainty form of `bessel_y_nu`: no reference rows of its own; it is tested in `tests/uncertain_u*.rs`",
+    ),
+    (
+        "lambert_w0_u",
+        "uncertainty form of `lambert_w0`: its rows give a standard deviation, not a value; the report counts the plain function; tested in `tests/lambert_w.rs`",
+    ),
+    (
+        "lambert_wm1_u",
+        "uncertainty form of `lambert_wm1`: its rows give a standard deviation, not a value; the report counts the plain function; tested in `tests/lambert_w.rs`",
+    ),
+    (
+        "wright_omega_u",
+        "uncertainty form of `wright_omega`: its rows give a standard deviation, not a value; the report counts the plain function; tested in `tests/lambert_w.rs`",
+    ),
+    (
+        "voigt_profile_u",
+        "uncertainty form of `voigt_profile`: its rows give a standard deviation, not a value; the report counts the plain function; tested in `tests/faddeeva.rs`",
+    ),
+    (
+        "hyp1f1_f32",
+        "single-precision wrapper of `hyp1f1` (it calls the f64 function): the rows of `tests/data/hyp1f1/forms.tsv` are not value rows of the report",
+    ),
+    (
+        "hyp1f1_regularized_f32",
+        "single-precision wrapper of `hyp1f1_regularized` (it calls the f64 function): the rows of `tests/data/hyp1f1/forms.tsv` are not value rows of the report",
+    ),
+    (
+        "ln_hyp1f1_f32",
+        "single-precision wrapper of `ln_hyp1f1` (it calls the f64 function): the rows of `tests/data/hyp1f1/forms.tsv` are not value rows of the report",
+    ),
+    (
+        "hyperu_f32",
+        "single-precision wrapper of `hyperu` (it calls the f64 function): the rows of `tests/data/hyp1f1/forms.tsv` are not value rows of the report",
+    ),
+    (
+        "hyp1f1_u",
+        "uncertainty form of `hyp1f1`: no reference rows of its own; it is tested in `tests/hyp1f1_forms.rs`",
+    ),
+    (
+        "hyperu_u",
+        "uncertainty form of `hyperu`: no reference rows of its own; it is tested in `tests/hyp1f1_forms.rs`",
+    ),
 ];
 
 fn documented() -> Vec<String> {
@@ -94,12 +94,9 @@ fn reported() -> BTreeSet<String> {
 fn given_a_documented_function_when_checked_then_it_is_in_the_report_or_listed() {
     let report = reported();
     let not_in: BTreeSet<&str> = NOT_IN_REPORT.iter().map(|(n, _)| *n).collect();
-    let next: BTreeSet<&str> = NEXT_PART.iter().copied().collect();
     let missing: Vec<String> = documented()
         .into_iter()
-        .filter(|n| {
-            !report.contains(n) && !not_in.contains(n.as_str()) && !next.contains(n.as_str())
-        })
+        .filter(|n| !report.contains(n) && !not_in.contains(n.as_str()))
         .collect();
     assert!(
         missing.is_empty(),
@@ -117,18 +114,73 @@ fn given_the_lists_when_checked_then_no_name_is_also_in_the_report() {
         );
         assert!(!reason.trim().is_empty(), "{name} has no reason");
     }
-    for name in NEXT_PART {
-        assert!(
-            !report.contains(*name),
-            "{name} is in the report and in NEXT_PART"
-        );
-    }
 }
 
 #[test]
-fn given_the_listed_functions_of_this_part_when_checked_then_each_is_in_the_report() {
+fn given_the_listed_functions_when_checked_then_each_is_in_the_report() {
     let report = reported();
     for name in [
+        "spherical_bessel_j",
+        "spherical_bessel_y",
+        "expint_ei_scaled",
+        "expint_ein",
+        "log_integral",
+        "log_integral_offset",
+        "faddeeva_w",
+        "voigt_profile",
+        "voigt_profile_dgamma",
+        "voigt_profile_dsigma",
+        "voigt_profile_dx",
+        "fresnel",
+        "fresnel_c",
+        "fresnel_f",
+        "fresnel_g",
+        "fresnel_s",
+        "hyp1f1",
+        "hyp1f1_regularized",
+        "hyperu",
+        "ln_hyp1f1",
+        "hyp2f1",
+        "hyp2f1_regularized",
+        "lambert_w0",
+        "lambert_w0_branch",
+        "lambert_w0_prime",
+        "lambert_w0_prime_branch",
+        "lambert_wm1",
+        "lambert_wm1_branch",
+        "lambert_wm1_prime",
+        "lambert_wm1_prime_branch",
+        "wright_omega",
+        "wright_omega_prime",
+        "fermi_dirac",
+        "fermi_dirac_half",
+        "fermi_dirac_minus_half",
+        "fermi_dirac_three_halves",
+        "polylog",
+        "expit",
+        "exprel",
+        "hypot3",
+        "log1mexp",
+        "log1pexp",
+        "log1pmx",
+        "log_expit",
+        "logaddexp",
+        "logit",
+        "logsubexp",
+        "logsumexp",
+        "powm1",
+        "rel_entr",
+        "sinc",
+        "sinc_pi",
+        "sqrt1pm1",
+        "xlog1py",
+        "xlogy",
+        "sin_cos_integral",
+        "sin_integral",
+        "sin_integral_si",
+        "sinh_integral",
+        "trig_integral_f",
+        "trig_integral_g",
         "airy",
         "airy_ai",
         "airy_ai_zeros",
@@ -190,5 +242,6 @@ fn given_the_listed_functions_of_this_part_when_checked_then_each_is_in_the_repo
 fn given_the_readme_when_read_then_it_states_no_wrong_count_of_report_functions() {
     let readme = include_str!("../README.md");
     assert!(!readme.contains("covers 21 root functions"));
+    assert!(!readme.contains("The first 21 root functions"));
     assert!(reported().len() > 21);
 }

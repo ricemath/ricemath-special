@@ -21,7 +21,8 @@
 mod common;
 
 use ricemath_special::{
-    Error, airy, bessel, bessel_zeros, expint_ei, faddeeva, fresnel, lambert_w, polylog, stable, trig_integrals,
+    Error, airy, bessel, bessel_zeros, expint_ei, faddeeva, fresnel, lambert_w, polylog, stable,
+    trig_integrals,
 };
 use ricemath_special::{
     Float, beta, beta_inc, beta_inc_inv, dawson, digamma, erf, erf_inv, erfc, erfc_inv, erfcx,
@@ -508,8 +509,14 @@ fn entries() -> Result<Vec<String>, Box<dyn core::error::Error>> {
     lambert!("wright_omega_prime", lambert_w::wright_omega_prime);
     lambert!("lambert_w0_branch", lambert_w::lambert_w0_branch);
     lambert!("lambert_wm1_branch", lambert_w::lambert_wm1_branch);
-    lambert!("lambert_w0_prime_branch", lambert_w::lambert_w0_prime_branch);
-    lambert!("lambert_wm1_prime_branch", lambert_w::lambert_wm1_prime_branch);
+    lambert!(
+        "lambert_w0_prime_branch",
+        lambert_w::lambert_w0_prime_branch
+    );
+    lambert!(
+        "lambert_wm1_prime_branch",
+        lambert_w::lambert_wm1_prime_branch
+    );
     // Polylogarithm and Fermi-Dirac integrals (src/polylog.rs): tables for f64 only.
     l.push(line(
         "polylog",
@@ -576,9 +583,13 @@ fn entries() -> Result<Vec<String>, Box<dyn core::error::Error>> {
     stable2!("logaddexp", stable::logaddexp);
     stable1r!("logit", stable::logit);
     stable2r!("logsubexp", stable::logsubexp);
-    both!(l, "logsumexp", stable, ("logsumexp"), |a| stable::logsumexp(
-        a
-    ));
+    both!(
+        l,
+        "logsumexp",
+        stable,
+        ("logsumexp"),
+        |a| stable::logsumexp(a)
+    );
     stable2r!("powm1", stable::powm1);
     stable2!("rel_entr", stable::rel_entr);
     stable1!("sinc", stable::sinc);
@@ -589,13 +600,14 @@ fn entries() -> Result<Vec<String>, Box<dyn core::error::Error>> {
     // Kummer functions (src/hyp1f1.rs): tables for f64 only; the bounds and the documented
     // refusals are those of tests/hyp1f1.rs and tests/hyperu.rs.
     {
-        use ricemath_special::hyp1f1 as k;
         use more::Rule;
+        use ricemath_special::hyp1f1 as k;
         fn whole(v: f64) -> bool {
             (v - v.round()).abs() == 0.0
         }
         fn m_refused(a: f64, _b: f64, x: f64) -> bool {
-            (a <= -25.0 && (5.0..=400.0).contains(&x)) || (a >= 20.0 && (-400.0..=-5.0).contains(&x))
+            (a <= -25.0 && (5.0..=400.0).contains(&x))
+                || (a >= 20.0 && (-400.0..=-5.0).contains(&x))
         }
         fn u_refused(a: f64, b: f64, x: f64) -> bool {
             let c = a - b + 1.0;
@@ -608,9 +620,13 @@ fn entries() -> Result<Vec<String>, Box<dyn core::error::Error>> {
         l.push(line(
             "hyp1f1",
             "f64",
-            more::kummer((table, "hyp1f1"), "hyp1f1", Rule::Relative, m_refused, |a, b, x| {
-                k::hyp1f1(a, b, x).map(|v| (v, 0.0))
-            })?,
+            more::kummer(
+                (table, "hyp1f1"),
+                "hyp1f1",
+                Rule::Relative,
+                m_refused,
+                |a, b, x| k::hyp1f1(a, b, x).map(|v| (v, 0.0)),
+            )?,
         ));
         l.push(line(
             "hyp1f1_regularized",
@@ -1441,7 +1457,11 @@ mod more {
                 .split_once(',')
                 .ok_or("a pair row has no comma")?;
             let want = [o1.parse::<f64>()?, o2.parse::<f64>()?];
-            let slack = if d.field(row, "zero")? == "z" { 2e-16 } else { 0.0 };
+            let slack = if d.field(row, "zero")? == "z" {
+                2e-16
+            } else {
+                0.0
+            };
             match f(d.number(row, "x")?) {
                 Ok((a, b)) => {
                     for (y, w) in [a, b].into_iter().zip(want) {
