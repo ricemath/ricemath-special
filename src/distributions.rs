@@ -34,7 +34,7 @@ use crate::beta_inc_inv::beta_inc_inv;
 use crate::error::{Error, check_finite, check_non_negative, check_positive, check_range, value};
 use crate::float::Float;
 use crate::gamma_inv::{gamma_p_inv, gamma_q_inv};
-use crate::incomplete_beta::{beta_inc, beta_inc_c, student_t_cdf};
+use crate::incomplete_beta::{beta_inc, student_t_cdf};
 use crate::incomplete_gamma::{gamma_p, gamma_q};
 
 fn check_whole<T: Float>(name: &'static str, v: T) -> Result<(), Error> {
