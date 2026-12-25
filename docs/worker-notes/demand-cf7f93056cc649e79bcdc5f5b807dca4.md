@@ -3,3 +3,4 @@ done: capi lib.rs exports + gen_capi.py + header. next: capi replay test, commit
 done: capi test passes (24s). committed C step. next: csharp
 done: csharp gen+RealOrder.cs+tests written; building/running dotnet now
 done: csharp passes (dotnet test). committed. next: java, python, docs
+done: java passes. next python ctypes/pyo3, docs
