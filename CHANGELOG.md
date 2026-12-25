@@ -5,7 +5,7 @@ Release notes for users of ricemath-special.
 ## Unreleased
 
 - Ada: `Ricemath_Special.Bessel` and `Ricemath_Special.Airy` with the 33 Airy and Bessel functions of the C library that Ada did not have (Bessel orders 0 and 1, the six fill procedures, the two spherical functions, the Airy functions and their zeros). `tests/ada_special_coverage.rs` checks the C header against the folder. See docs/ada.md.
-
+- C#: an overload with the same name for each function that has an uncertain form. Each real argument is a `Measured(Value, StdDev)`, and the result is a `MeasuredResult` with the value, the standard deviation, the gradient and the warnings. The `Propagate` methods take spans and a correlation matrix. Plain calls do not change. See csharp/README.md.
 - C library, Python, R, MATLAB and Octave: the Fresnel, sine, cosine, hyperbolic, Ei, Ein and li functions of the Rust modules `fresnel`, `trig_integrals` and `expint_ei` (19 functions, `_f32` forms; `fresnel` and `sin_cos_integral` return a pair and are not in R and MATLAB). C#, Java, Perl, Fortran, COBOL and the Excel XLL do not have them yet. See docs/pages/functions.md.
 - Excel add-in: `tools/gate.sh` now checks that each C function with an uncertainty form has a `_U` function in the add-in (`tests/xll_uncertain_coverage.rs`). See docs/excel-xll.md.
 - Go: every function with a `_u` or `_propagate` form in the C header has a `U` or `Propagate` form in `go/`. The gate runs `tests/go_uncertain_coverage.rs`, which fails when one form is missing.
