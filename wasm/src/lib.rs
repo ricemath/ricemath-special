@@ -243,6 +243,7 @@ fn dispatch_u<T: Float>(
         };
     }
     match function {
+        16 | 50 | 51 | 53 | 55 | 58 | 59 => Err(bad("no measured form for this function")),
         0 => g!(beta::beta_propagate),
         1 => g!(ib::beta_inc_propagate),
         2 => g!(bii::beta_inc_inv_propagate),
@@ -259,7 +260,6 @@ fn dispatch_u<T: Float>(
         13 => g!(ig::gamma_q_propagate),
         14 => g!(gamma_inv::gamma_q_inv_propagate),
         15 => g!(gamma_ratio::gamma_ratio_propagate),
-        16 => Err(bad("no measured form for this function")),
         17 => g!(beta::ln_beta_propagate),
         18 => g!(gamma::ln_gamma_propagate),
         19 => g!(gamma_ratio::pochhammer_propagate),
@@ -291,16 +291,10 @@ fn dispatch_u<T: Float>(
         47 => g!(struve::struve_l1_propagate),
         48 => g!(fresnel::fresnel_c_propagate),
         49 => g!(fresnel::fresnel_s_propagate),
-        50 => Err(bad("no measured form for this function")),
-        51 => Err(bad("no measured form for this function")),
         52 => g!(trig_integrals::sin_integral_propagate),
-        53 => Err(bad("no measured form for this function")),
         54 => g!(trig_integrals::cos_integral_propagate),
-        55 => Err(bad("no measured form for this function")),
         56 => g!(trig_integrals::sinh_integral_propagate),
         57 => g!(trig_integrals::cosh_integral_propagate),
-        58 => Err(bad("no measured form for this function")),
-        59 => Err(bad("no measured form for this function")),
         60 => g!(expint_ei::expint_ein_propagate),
         61 => g!(expint_ei::expint_ei_propagate),
         62 => g!(expint_ei::expint_ei_scaled_propagate),

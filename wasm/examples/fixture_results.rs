@@ -7,6 +7,7 @@ use std::io::{self, Write};
 
 type Failure = Box<dyn StdError>;
 
+#[expect(clippy::too_many_lines, reason = "one flat table of function names")]
 fn direct<T: Float>(name: &str, args: &[f64]) -> Option<Result<T, Error>> {
     macro_rules! dispatch {
         ($(($name:literal, $module:ident, $function:ident, $($arg:ident),+));+ $(;)?) => {
