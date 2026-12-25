@@ -12,7 +12,7 @@ citations:
   - source: "NIST Digital Library of Mathematical Functions, section 13.2 (https://dlmf.nist.gov/13.2): 13.2.6 U(a, b, z) ~ z^(-a); 13.2.7 U(-m, b, z) = (-1)^m (b)_m M(-m, b, z); 13.2.40 U(a, b, z) = z^(1-b) U(a - b + 1, 2 - b, z); 13.2.42 two-term form of U for b not a whole number"
     locator: "13.2.6, 13.2.7, 13.2.40, 13.2.42"
     read: via
-    via: "SPECIAL-KUMMER-HYPERGEOMETRIC-RS-2 task text, which quotes the formulas and says it read the page on 2026-12-24; the page itself was not read in this row; the generator tools/oracle/gen_hyperu.py (mpmath hyperu) confirms the formulas on 2960 points"
+    via: "the text that asked for this function, which quotes the formulas; the page itself was not read in this row; the generator tools/oracle/gen_hyperu.py (mpmath hyperu) confirms the formulas on 2960 points"
   - source: "DLMF 13.3 recurrences, 13.4 integral form, 13.7 and 13.8 asymptotic expansions: not used (not read for the task text and not confirmed by the generator)"
     locator: missing
     read: none

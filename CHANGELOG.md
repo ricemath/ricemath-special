@@ -5,6 +5,7 @@ Release notes for users of ricemath-special.
 ## Unreleased
 
 - Rust: the module `distributions` with chi-square, gamma, Poisson, Student t (survival, quantile, two-sided critical value), F quantiles, binomial survival and negative binomial cdf functions (16 functions, thin calls of the incomplete gamma and beta functions). No other language has them yet.
+- C, Java and C#: the Lambert W, Wright omega, Faddeeva, complex error and Voigt profile functions (`double` and `float` forms). The four complex functions give the real and the imaginary part in two values. The measured forms and the other languages follow.
 - C#: an overload with the same name for each function that has an uncertain form. Each real argument is a `Measured(Value, StdDev)`, and the result is a `MeasuredResult` with the value, the standard deviation, the gradient and the warnings. The `Propagate` methods take spans and a correlation matrix. Plain calls do not change. See csharp/README.md.
 - C library, Python, R, MATLAB and Octave: the Fresnel, sine, cosine, hyperbolic, Ei, Ein and li functions of the Rust modules `fresnel`, `trig_integrals` and `expint_ei` (19 functions, `_f32` forms; `fresnel` and `sin_cos_integral` return a pair and are not in R and MATLAB). C#, Java, Perl, Fortran, COBOL and the Excel XLL do not have them yet. See docs/pages/functions.md.
 - Excel add-in: `tools/gate.sh` now checks that each C function with an uncertainty form has a `_U` function in the add-in (`tests/xll_uncertain_coverage.rs`). See docs/excel-xll.md.
@@ -19,6 +20,7 @@ Release notes for users of ricemath-special.
 - Rust: the modules `fresnel` (Fresnel integrals C and S, auxiliary functions f and g) and `trig_integrals` (sine, cosine, hyperbolic sine and hyperbolic cosine integrals Si, Ci, Shi, Chi, Cin, si, with `_u` and `_propagate` forms). No other language has them yet.
 - C library: the 20 stable helper functions of the Rust module `stable` (`rm_special_log1pexp`, `rm_special_logsumexp` with a pointer and a length, and the others), each for `double` and as `_f32`. No other language has them yet.
 - Python, C#, Java and Perl: the 20 stable helper functions of the C library (`log1pexp`, `logsumexp` with a sequence, array or span, `logit`, `xlogy` and the others), each for `double` and `float`. MATLAB and Octave, R, Fortran, COBOL and Excel do not have them yet.
+- Go, Ada, JavaScript (WebAssembly) and Excel: the 20 stable helper functions (`log1pexp`, `logsumexp` with one slice, array or range, `logit`, `xlogy` and the others), with 32-bit forms in Go, Ada and JavaScript.
 - Fortran and COBOL: `tools/gate.sh` now builds and runs the tests of `fortran/` and `cobol/` against the C library and fails when `fpm`, `gfortran` or `cobc` is missing. `fortran/fpm.toml` links the C library. The COBOL dispatch generator skips the fill and zeros functions. COBOL `gamma_sign` is a plain `CALL "rm_special_gamma_sign"` (replayed from the fixtures); it has no `-U` form.
 - Rust: the module `polylog` with the polylogarithm `Li_s(x)` of real order (`x <= 1`), the Fermi-Dirac integrals `F_s(x)` (also the orders -1/2, 1/2 and 3/2) and the Bose-Einstein integral `G_s(x)`, each with `_u` and `_propagate` forms. No other language has them yet.
 - C archives: a new archive for Windows on ARM64, and archives for the processor levels x86-64-v3 and x86-64-v4 on Linux and Windows. See docs/c-api.md.
@@ -64,7 +66,7 @@ First release of the Rust crate `ricemath-special`, with 21 functions for `f32` 
 - The crate works without the standard library, allocates no memory and has no `unsafe` code.
 - Results are the same on every platform, because the crate uses `libm`.
 - A validation report, `docs/validation-report.json`, gives the largest error of each function.
-- 2026-12-24 SPECIAL-BESSEL-REAL-ORDER-RS-1: new functions bessel_i_nu, bessel_k_nu, bessel_i_nu_scaled, bessel_k_nu_scaled, bessel_ik_nu in src/bessel_real.rs (I and K of real order).
-- 2026-12-24 SPECIAL-BESSEL-REAL-ORDER-RS-2: new functions bessel_j_nu, bessel_y_nu, bessel_jy_nu in src/bessel_real.rs (J and Y of real order; power series region, listed in docs/expansion/bessel-real-order-rs.md).
-- 2026-12-25 SPECIAL-BESSEL-REAL-ORDER-RS-3: Bessel functions of real order complete: `_u` forms (uncertainty in x) bessel_j_nu_u, bessel_y_nu_u, bessel_i_nu_u, bessel_k_nu_u, bessel_i_nu_scaled_u, bessel_k_nu_scaled_u, final note docs/expansion/bessel-real-order-rs.md (the work of the three parts SPECIAL-BESSEL-REAL-ORDER-RS-1 to -3).
-- 2026-12-24 SPECIAL-BESSEL-ZEROS-RS: new functions bessel_j_zero, bessel_y_zero, bessel_j_prime_zero, bessel_j_zeros in src/bessel_zeros.rs (zeros of J_n, Y_n, J_n').
+- 2026-12-24: new functions bessel_i_nu, bessel_k_nu, bessel_i_nu_scaled, bessel_k_nu_scaled, bessel_ik_nu in src/bessel_real.rs (I and K of real order).
+- 2026-12-24: new functions bessel_j_nu, bessel_y_nu, bessel_jy_nu in src/bessel_real.rs (J and Y of real order; power series region).
+- 2026-12-25: Bessel functions of real order complete: `_u` forms (uncertainty in x) bessel_j_nu_u, bessel_y_nu_u, bessel_i_nu_u, bessel_k_nu_u, bessel_i_nu_scaled_u, bessel_k_nu_scaled_u, (the work of the three parts).
+- 2026-12-24: new functions bessel_j_zero, bessel_y_zero, bessel_j_prime_zero, bessel_j_zeros in src/bessel_zeros.rs (zeros of J_n, Y_n, J_n').

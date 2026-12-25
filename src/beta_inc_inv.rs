@@ -1,7 +1,7 @@
 //! The inverse in `x` of the regularized incomplete beta function: the `x` in `[0, 1]` with
 //! `I_x(a, b) = p`.
 //!
-//! Status: implemented. Row `INVERSE-INCOMPLETE-BETA` writes this module and its test file
+//! The module and its test file
 //! `tests/beta_inc_inv.rs`, and sets `status: implemented` in the spec file named below.
 //!
 //! Function to write (keep the signature exactly; the spec file holds the formula, the input

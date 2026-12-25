@@ -3,7 +3,7 @@
     {
       "id": "ERF",
       "name": "ERF",
-      "description": "Computes the error function.",
+      "description": "Reads the numbers of a range; a cell that is not a number is an error. */ function cells(range: number[][]): number[] { const values = range.flat(); if (values.some((v: unknown): boolean => typeof v !== \"number\")) throw errorCell(\"#VALUE!\", \"xs: every cell must be a number\"); return values; }  /** Computes the error function.",
       "parameters": [
         {
           "name": "x",
@@ -969,6 +969,417 @@
         {
           "name": "x",
           "description": "Dimensionless finite coordinate.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LOG1PEXP",
+      "name": "LOG1PEXP",
+      "description": "Computes ln(1 + e^x) without overflow.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless real number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LOG1MEXP",
+      "name": "LOG1MEXP",
+      "description": "Computes ln(1 - e^x) for x at most 0.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless real number at most 0; 0 gives minus infinity.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LOGADDEXP",
+      "name": "LOGADDEXP",
+      "description": "Computes ln(e^a + e^b) without overflow.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Dimensionless real number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Dimensionless real number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LOGSUBEXP",
+      "name": "LOGSUBEXP",
+      "description": "Computes ln(e^a - e^b) for a at least b.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Dimensionless real number, at least b.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Dimensionless real number, at most a.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LOGSUMEXP",
+      "name": "LOGSUMEXP",
+      "description": "Computes ln of the sum of e^x over one range, without overflow.",
+      "parameters": [
+        {
+          "name": "xs",
+          "description": "One range of dimensionless real numbers; an empty range gives minus infinity.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LOGSUMEXP_WEIGHTED",
+      "name": "LOGSUMEXP_WEIGHTED",
+      "description": "Computes ln|s| and the sign of s for s = sum of w e^x, over two ranges of the same size; the result is one row with ln|s| and the sign.",
+      "parameters": [
+        {
+          "name": "xs",
+          "description": "One range of dimensionless real numbers.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "weights",
+          "description": "One range of real weights, the same size as xs.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LOGIT",
+      "name": "LOGIT",
+      "description": "Computes the log-odds ln(p / (1 - p)).",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Dimensionless probability from 0 to 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "EXPIT",
+      "name": "EXPIT",
+      "description": "Computes the logistic function 1 / (1 + e^-x).",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless real number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LOG_EXPIT",
+      "name": "LOG_EXPIT",
+      "description": "Computes ln of the logistic function without overflow.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless real number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "XLOGY",
+      "name": "XLOGY",
+      "description": "Computes x ln y, and 0 when x is 0.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless real number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "y",
+          "description": "Dimensionless real number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "XLOG1PY",
+      "name": "XLOG1PY",
+      "description": "Computes x ln(1 + y), and 0 when x is 0.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless real number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "y",
+          "description": "Dimensionless real number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ENTR",
+      "name": "ENTR",
+      "description": "Computes the entropy term -x ln x; 0 at 0 and minus infinity below 0.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless real number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "REL_ENTR",
+      "name": "REL_ENTR",
+      "description": "Computes the relative entropy term x ln(x / y).",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless real number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "y",
+          "description": "Dimensionless real number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SINC",
+      "name": "SINC",
+      "description": "Computes sin(x) / x, with 1 at 0.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Angle in radian.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SINC_PI",
+      "name": "SINC_PI",
+      "description": "Computes sin(pi x) / (pi x), with 1 at 0.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Angle in half turns.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "COSM1",
+      "name": "COSM1",
+      "description": "Computes cos(x) - 1 without cancellation.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Angle in radian.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "EXPREL",
+      "name": "EXPREL",
+      "description": "Computes (e^x - 1) / x, with 1 at 0.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless real number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "POWM1",
+      "name": "POWM1",
+      "description": "Computes x^y - 1 without cancellation.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless base; below 0 needs a whole y.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "y",
+          "description": "Dimensionless exponent.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SQRT1PM1",
+      "name": "SQRT1PM1",
+      "description": "Computes sqrt(1 + x) - 1 without cancellation.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless real number, at least -1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LOG1PMX",
+      "name": "LOG1PMX",
+      "description": "Computes ln(1 + x) - x without cancellation.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless real number above -1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HYPOT3",
+      "name": "HYPOT3",
+      "description": "Computes sqrt(x² + y² + z²) without overflow or underflow.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless real number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "y",
+          "description": "Dimensionless real number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z",
+          "description": "Dimensionless real number.",
           "type": "number",
           "dimensionality": "scalar"
         }

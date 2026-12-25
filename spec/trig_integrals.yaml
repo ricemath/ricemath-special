@@ -21,7 +21,7 @@ citations:
   - source: "NIST DLMF section 6.2 (equations 6.2.9 to 6.2.18 as quoted in the task text)"
     locator: "6.2.9-6.2.18"
     read: via
-    via: "task text SPECIAL-FRESNEL-AND-TRIG-INTEGRALS-RS, which quotes the equations; the series are derived, not read"
+    via: "the text that asked for this function, which quotes the equations; the series are derived, not read"
 validation:
   - route: O
     what: "mpmath si, ci, shi and chi at 80 digits (tools/oracle/gen_fresnel_trig_data.py)"

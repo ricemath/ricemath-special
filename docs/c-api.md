@@ -1,6 +1,6 @@
 # C library (`capi/`)
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-special/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-special/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-special/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-special/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-special/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-special/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-special/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-special/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-special/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-special/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-special/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-special/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-special/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-special/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-special/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-special/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-special/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-special/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-special/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-special/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-special/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-special/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-special/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-special/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-special/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-special/blob/main/cobol/README.md)
 
 This library calculates special functions. A special function is a named formula that many sciences need and that has no simple form. The library works on real numbers, for `f32` and `f64`.
 Many tests in statistics use these functions. For example, a p-value of a chi-squared test is one call to `gamma_q`.
@@ -1918,6 +1918,44 @@ The C function for the function `f` is `rm_special_f` for `f64` and `rm_special_
   ```
 
 - **Method:** The library calculates the function as the Result line defines it.
+
+### Lambert W, Faddeeva and Voigt
+
+- **In plain words:** These exports give the Lambert W function, the Wright omega function, the Faddeeva function with the complex error functions, and the Voigt line profile. Each has a `double` form and an `_f32` form. The meaning of each function is in the [function reference](https://ricemath.com/functions).
+- **Call:**
+
+  ```c
+  int32_t rm_special_lambert_w0(double x, double *out, rm_special_error_detail *detail);
+  int32_t rm_special_lambert_wm1(double x, double *out, rm_special_error_detail *detail);
+  int32_t rm_special_wright_omega(double x, double *out, rm_special_error_detail *detail);
+  int32_t rm_special_faddeeva_w(double re, double im, double *out, rm_special_error_detail *detail);
+  int32_t rm_special_voigt_profile(double x, double sigma, double gamma, double *out, rm_special_error_detail *detail);
+  ```
+
+  The same pattern holds for `lambert_w0_prime`, `lambert_wm1_prime`, `wright_omega_prime`, the four `_branch` forms (the argument is `p`, the distance from -1/e), `erf_complex`, `erfc_complex`, `erfi_complex`, `voigt_profile_dx`, `voigt_profile_dsigma` and `voigt_profile_dgamma`.
+- **Inputs:** Real arguments, no unit. `x` must be at least -1/e for `lambert_w0`, and from -1/e up to but not including 0 for `lambert_wm1`. `sigma` and `gamma` must not be negative, and not both 0.
+- **Result:** The return value is the `int32_t` code. A real function writes one number to `*out`. The four complex functions (`faddeeva_w`, `erf_complex`, `erfc_complex`, `erfi_complex`) take `re` and `im` and write two numbers: `out[0]` is the real part and `out[1]` is the imaginary part, so `out` must hold two values.
+- **Errors:** An argument is outside its limits (invalid input), or the result has no finite value (no value, for example `faddeeva_w(0, -30)`). The function returns a non-zero code and leaves `out` unchanged.
+- **Not in this release:** The measured (`_u` and `_propagate`) forms of these functions are not exported from C yet.
+- **Example:**
+
+  ```c
+  double v, z[2];
+  int32_t code = rm_special_lambert_w0(1.0, &v, NULL);
+  if (code == 0) printf("%.17g\n", v);
+  code = rm_special_faddeeva_w(1.0, 0.5, z, NULL);
+  if (code == 0) printf("%.17g %.17g\n", z[0], z[1]);
+  code = rm_special_voigt_profile(0.0, 1.0, 0.5, &v, NULL);
+  if (code == 0) printf("%.17g\n", v);
+  ```
+
+  Output:
+
+  ```text
+  0.56714329040978384
+  0.35490033286757794 0.34287171913110065
+  0.27895547038929447
+  ```
 
 ## Errors
 

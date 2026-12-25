@@ -1,6 +1,6 @@
 # ricemath-special for Java
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-special/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-special/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-special/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-special/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-special/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-special/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-special/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-special/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-special/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-special/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-special/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-special/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-special/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-special/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-special/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-special/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-special/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-special/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-special/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-special/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-special/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-special/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-special/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-special/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-special/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-special/blob/main/cobol/README.md)
 
 This library calculates real special functions for science, engineering and statistics.
 It includes gamma and beta functions, error functions, probability tails and their inverses.
@@ -8,6 +8,25 @@ Each function has a `double` form and a `float` overload. The float form calcula
 It needs Java 22 or later. The jar includes the native C library and has no Java dependency.
 
 ## Install
+
+Until then, build it from the source. Run these commands in a copy of this repository:
+
+```sh
+cargo build --release -p ricemath-special-capi
+mkdir -p build/classes
+javac --release 22 -d build/classes java/src/main/java/com/ricemath/special/*.java
+jar --create --file ricemath-special.jar -C build/classes .
+```
+
+The C library is `target/release/libricemath_special_capi.so` (`.dylib` on macOS, `ricemath_special_capi.dll` on Windows).
+Tell Java where it is with the system property `ricemath.special.lib`:
+
+```sh
+javac --release 22 -cp ricemath-special.jar Example.java
+java --enable-native-access=ALL-UNNAMED -Dricemath.special.lib=target/release/libricemath_special_capi.so -cp ricemath-special.jar:. Example
+```
+
+When the package is on Maven Central, this command installs it:
 
 Maven:
 
@@ -1162,6 +1181,221 @@ A point where the C function gives an error throws `SpecialException` that names
 `Special.erfPropagate(values, stdDevs, correlation)` takes arrays and an optional correlation matrix.
 Plain calls do not change: a call with `double` or `float` arguments compiles without a cast and gives the same bits as before.
 
+### lambertW0
+
+`double lambertW0(double x)` and a `float` overload with float arguments.
+
+**In plain words:** The Lambert W function on the principal branch, W0(x).
+
+**Inputs:** x is a finite real number, at least -1/e (about -0.3679). All values have no unit.
+
+**Result:** W0(x), the value w >= -1 with w exp(w) = x.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### lambertWm1
+
+`double lambertWm1(double x)` and a `float` overload with float arguments.
+
+**In plain words:** The Lambert W function on the lower branch, W-1(x).
+
+**Inputs:** x is a finite real number from -1/e up to but not including 0. All values have no unit.
+
+**Result:** W-1(x), the value w <= -1 with w exp(w) = x.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### wrightOmega
+
+`double wrightOmega(double x)` and a `float` overload with float arguments.
+
+**In plain words:** The Wright omega function, W0(exp(x)), without overflow of exp(x).
+
+**Inputs:** x is any finite real number. All values have no unit.
+
+**Result:** omega(x), the value w with w + ln(w) = x.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### lambertW0Prime
+
+`double lambertW0Prime(double x)` and a `float` overload with float arguments.
+
+**In plain words:** The derivative of W0.
+
+**Inputs:** x is a finite real number greater than -1/e. All values have no unit.
+
+**Result:** dW0/dx at x.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### lambertWm1Prime
+
+`double lambertWm1Prime(double x)` and a `float` overload with float arguments.
+
+**In plain words:** The derivative of W-1.
+
+**Inputs:** x is a finite real number greater than -1/e and below 0. All values have no unit.
+
+**Result:** dW-1/dx at x.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### wrightOmegaPrime
+
+`double wrightOmegaPrime(double x)` and a `float` overload with float arguments.
+
+**In plain words:** The derivative of the Wright omega function.
+
+**Inputs:** x is any finite real number. All values have no unit.
+
+**Result:** d omega/dx at x.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### lambertW0Branch
+
+`double lambertW0Branch(double p)` and a `float` overload with float arguments.
+
+**In plain words:** W0(p - 1/e), the principal branch measured from the branch point so that no digits are lost near -1/e.
+
+**Inputs:** p is a finite real number, at least 0 (the distance from -1/e). All values have no unit.
+
+**Result:** W0(p - 1/e).
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### lambertWm1Branch
+
+`double lambertWm1Branch(double p)` and a `float` overload with float arguments.
+
+**In plain words:** W-1(p - 1/e), the lower branch measured from the branch point.
+
+**Inputs:** p is a finite real number from 0 up to 1/e (about 0.3679). All values have no unit.
+
+**Result:** W-1(p - 1/e).
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### lambertW0PrimeBranch
+
+`double lambertW0PrimeBranch(double p)` and a `float` overload with float arguments.
+
+**In plain words:** The derivative of W0 at p - 1/e.
+
+**Inputs:** p is a finite real number greater than 0. All values have no unit.
+
+**Result:** dW0/dx at p - 1/e.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### lambertWm1PrimeBranch
+
+`double lambertWm1PrimeBranch(double p)` and a `float` overload with float arguments.
+
+**In plain words:** The derivative of W-1 at p - 1/e.
+
+**Inputs:** p is a finite real number greater than 0 and at most 1/e. All values have no unit.
+
+**Result:** dW-1/dx at p - 1/e.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### faddeevaW
+
+`double[] faddeevaW(double re, double im)` and a `float` overload with float arguments.
+
+**In plain words:** The Faddeeva function w(z) = exp(-z^2) erfc(-i z) of z = re + i im.
+
+**Inputs:** re and im are finite real numbers (the real and the imaginary part of z). All values have no unit.
+
+**Result:** an array of two values: the real part, then the imaginary part. `NoValue` is thrown when exp(-z^2) overflows (for example im = -30 with re = 0).
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### erfComplex
+
+`double[] erfComplex(double re, double im)` and a `float` overload with float arguments.
+
+**In plain words:** The error function erf(z) of z = re + i im.
+
+**Inputs:** re and im are finite real numbers (the real and the imaginary part of z). All values have no unit.
+
+**Result:** an array of two values: the real part, then the imaginary part. `NoValue` is thrown when exp(-z^2) overflows (for example im = -30 with re = 0).
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### erfcComplex
+
+`double[] erfcComplex(double re, double im)` and a `float` overload with float arguments.
+
+**In plain words:** The complementary error function erfc(z) of z = re + i im.
+
+**Inputs:** re and im are finite real numbers (the real and the imaginary part of z). All values have no unit.
+
+**Result:** an array of two values: the real part, then the imaginary part. `NoValue` is thrown when exp(-z^2) overflows (for example im = -30 with re = 0).
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### erfiComplex
+
+`double[] erfiComplex(double re, double im)` and a `float` overload with float arguments.
+
+**In plain words:** The imaginary error function erfi(z) = -i erf(i z) of z = re + i im.
+
+**Inputs:** re and im are finite real numbers (the real and the imaginary part of z). All values have no unit.
+
+**Result:** an array of two values: the real part, then the imaginary part. `NoValue` is thrown when exp(-z^2) overflows (for example im = -30 with re = 0).
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### voigtProfile
+
+`double voigtProfile(double x, double sigma, double gamma)` and a `float` overload with float arguments.
+
+**In plain words:** The Voigt line profile of unit area: a Gaussian of standard deviation sigma convolved with a Lorentzian of half width gamma.
+
+**Inputs:** x is a finite real number; sigma and gamma are finite and not negative, and not both 0. All values have no unit.
+
+**Result:** the profile value at x.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### voigtProfileDx
+
+`double voigtProfileDx(double x, double sigma, double gamma)` and a `float` overload with float arguments.
+
+**In plain words:** The derivative of the Voigt profile with respect to x.
+
+**Inputs:** x is a finite real number; sigma and gamma are finite and not negative, and not both 0. All values have no unit.
+
+**Result:** dV/dx.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### voigtProfileDsigma
+
+`double voigtProfileDsigma(double x, double sigma, double gamma)` and a `float` overload with float arguments.
+
+**In plain words:** The derivative of the Voigt profile with respect to sigma.
+
+**Inputs:** x is a finite real number; sigma and gamma are finite and not negative, and not both 0. All values have no unit.
+
+**Result:** dV/dsigma.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### voigtProfileDgamma
+
+`double voigtProfileDgamma(double x, double sigma, double gamma)` and a `float` overload with float arguments.
+
+**In plain words:** The derivative of the Voigt profile with respect to gamma.
+
+**Inputs:** x is a finite real number; sigma and gamma are finite and not negative, and not both 0. All values have no unit.
+
+**Result:** dV/dgamma.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
 ### fresnelC
 
 `double fresnelC(double x)` and a `float` overload with float arguments.
