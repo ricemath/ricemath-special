@@ -71,6 +71,22 @@ const NEXT_PART: &[&str] = &[
     "sin_cos_integral",
     "trig_integral_f",
     "trig_integral_g",
+    "chi2_cdf",
+    "chi2_sf",
+    "chi_square_quantile",
+    "chi_square_quantile_upper",
+    "gamma_dist_cdf",
+    "gamma_dist_sf",
+    "gamma_dist_quantile",
+    "poisson_cdf",
+    "poisson_sf",
+    "student_t_sf",
+    "student_t_ppf",
+    "student_t_two_sided_quantile",
+    "f_quantile",
+    "f_quantile_upper",
+    "binomial_sf",
+    "neg_binomial_cdf",
 ];
 
 fn documented() -> Vec<String> {
