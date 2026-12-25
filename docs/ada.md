@@ -1104,7 +1104,6 @@ M15 : constant U.Result := U.Polygamma (2, (1.5, 0.05));
 
 `tests/ada_uncertain_coverage.rs` runs in the gate. It reads the C header and `ada/ricemath_special-uncertain.ads` and fails, with the name of the function, when a function with a `_u` or `_propagate` form has no Measured overload in Ada.
 
-<<<<<<< HEAD
 ## Bessel functions of order 0 and 1
 
 The package `Ricemath_Special.Bessel` (generic in `Real`) has 12 functions: `Bessel_J0`, `Bessel_J1`, `Bessel_Y0`, `Bessel_Y1`, `Bessel_I0`, `Bessel_I1`, `Bessel_I0e`, `Bessel_I1e`, `Bessel_K0`, `Bessel_K1`, `Bessel_K0e` and `Bessel_K1e`. Each takes `X : Real` and returns `R.Result`. The input is a plain number. The `e` forms give `exp(-|x|) I(x)` and `exp(x) K(x)`.
@@ -1122,8 +1121,6 @@ The procedures `Bessel_J_Fill`, `Bessel_Y_Fill`, `Bessel_I_Fill`, `Bessel_Ie_Fil
 The generic package `Ricemath_Special.Airy` (generic in `Real`) has `Airy_Ai`, `Airy_Aip`, `Airy_Bi` and `Airy_Bip`. It has the scaled forms `Airy_Aie`, `Airy_Aipe`, `Airy_Bie` and `Airy_Bipe`. Each takes `X : Real` and returns `R.Result`. The scaled forms need `X` of 0 or more (Invalid_Input `x` otherwise). Every form fails with Invalid_Input `x` when `X` is not finite, and with No_Value when the result does not fit the type.
 
 The procedures `Airy` and `Airy_Scaled` give the four values in a `Quad` record. The procedures `Airy_Ai_Zeros`, `Airy_Aip_Zeros`, `Airy_Bi_Zeros` and `Airy_Bip_Zeros` fill `Values` with the first zeros. More than 100000 values is Invalid_Input `out`. `tests/ada_special_coverage.rs` reads the C header and fails, with the name of the function, when one of the 33 functions of the Airy and Bessel list is not in the folder.
-=======
 ## Stable helper functions
 
 The generic package `Ricemath_Special.Stable` has the 20 stable helper functions of the Rust module `stable`: `Log1p_Exp`, `Log1m_Exp`, `Log_Add_Exp`, `Log_Sub_Exp`, `Log_Sum_Exp`, `Log_Sum_Exp_Weighted`, `Logit`, `Expit`, `Log_Expit`, `Xlogy`, `Xlog1py`, `Entr`, `Rel_Entr`, `Sinc`, `Sinc_Pi`, `Cosm1`, `Exprel`, `Powm1`, `Sqrt1pm1`, `Log1pmx` and `Hypot3`. Instantiate it with a 32-bit or 64-bit float type. Inputs are dimensionless numbers. A function with a limited input returns a `Result` record: `Ok` is true and `Value` holds the number, or `Ok` is false and the error is set. `Log_Sum_Exp` takes one array. The test is `ada/tests/stable_tests.adb`. It replays `tests/data/stable.dat` and `stable_f32.dat` in place and tests `Logit (2)`.
->>>>>>> origin/dev-001

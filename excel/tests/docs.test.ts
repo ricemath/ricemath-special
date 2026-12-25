@@ -120,9 +120,5 @@ await test("Given each function example on the page, when replayed through the a
     assert.equal(text, shown, `Example of ${name}`);
     count += 1;
   }
-<<<<<<< HEAD
-  assert.equal(count, 88);
-=======
-  assert.equal(count, 67);
->>>>>>> origin/dev-001
+  assert.equal(count, 107);
 });
