@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Prove four threads give the serial bits, and that the import keeps the GIL off."""
 
@@ -10,12 +11,6 @@ from test_replay import read_fixture_rows
 from test_threads import _outcome
 
 _THREADS = 4
-_CHILD = (
-    "import sys\n"
-    "before = sys._is_gil_enabled()\n"
-    "import pyrmathspecial\n"
-    "print(before, sys._is_gil_enabled())\n"
-)
 
 
 def test_four_threads_match_one_thread() -> None:
@@ -37,7 +32,11 @@ def test_four_threads_match_one_thread() -> None:
 def test_import_keeps_the_gil_off() -> None:
     """Given the GIL is off before the import, it is still off after it."""
     result = subprocess.run(
-        [sys.executable, "-c", _CHILD],
+        [
+            sys.executable,
+            "-c",
+            "import sys; b = sys._is_gil_enabled(); import pyrmathspecial; print(b, sys._is_gil_enabled())",
+        ],
         capture_output=True,
         text=True,
         check=True,
