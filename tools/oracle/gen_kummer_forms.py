@@ -11,14 +11,14 @@ The f32 rows use inputs that are exact in f32, and the same value fields.
 """
 
 import argparse
-from collections.abc import Callable
 import importlib
 import pathlib
 import struct
+from collections.abc import Callable
 
 mp = importlib.import_module("mpmath")
 DPS = 50
-setattr(mp.mp, "dps", DPS)
+mp.mp.dps = DPS
 
 
 def f32(v: float) -> float:

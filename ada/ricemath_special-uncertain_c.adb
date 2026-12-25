@@ -188,7 +188,160 @@ is
      Convention    => C,
      External_Name => "rm_special_trigamma_propagate";
 
-   function Call
+   function P_Erf_Inv
+     (Input    : System.Address;
+      Corr     : System.Address;
+      Output   : out C_Out;
+      Gradient : out C_Gradient;
+      Detail   : out C_Detail) return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_special_erf_inv_propagate";
+
+   function P_Erfc_Inv
+     (Input    : System.Address;
+      Corr     : System.Address;
+      Output   : out C_Out;
+      Gradient : out C_Gradient;
+      Detail   : out C_Detail) return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_special_erfc_inv_propagate";
+
+   function P_Normal_Quantile
+     (Input    : System.Address;
+      Corr     : System.Address;
+      Output   : out C_Out;
+      Gradient : out C_Gradient;
+      Detail   : out C_Detail) return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_special_normal_quantile_propagate";
+
+   function P_Normal_Quantile_Upper
+     (Input    : System.Address;
+      Corr     : System.Address;
+      Output   : out C_Out;
+      Gradient : out C_Gradient;
+      Detail   : out C_Detail) return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_special_normal_quantile_upper_propagate";
+
+   function P_Ln_Normal_Quantile
+     (Input    : System.Address;
+      Corr     : System.Address;
+      Output   : out C_Out;
+      Gradient : out C_Gradient;
+      Detail   : out C_Detail) return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_special_ln_normal_quantile_propagate";
+
+   function P_Zeta
+     (Input    : System.Address;
+      Corr     : System.Address;
+      Output   : out C_Out;
+      Gradient : out C_Gradient;
+      Detail   : out C_Detail) return Interfaces.C.int
+   with Import, Convention => C, External_Name => "rm_special_zeta_propagate";
+
+   function P_Zetac
+     (Input    : System.Address;
+      Corr     : System.Address;
+      Output   : out C_Out;
+      Gradient : out C_Gradient;
+      Detail   : out C_Detail) return Interfaces.C.int
+   with Import, Convention => C, External_Name => "rm_special_zetac_propagate";
+
+   function P_Dilog
+     (Input    : System.Address;
+      Corr     : System.Address;
+      Output   : out C_Out;
+      Gradient : out C_Gradient;
+      Detail   : out C_Detail) return Interfaces.C.int
+   with Import, Convention => C, External_Name => "rm_special_dilog_propagate";
+
+   function P_Dirichlet_Eta
+     (Input    : System.Address;
+      Corr     : System.Address;
+      Output   : out C_Out;
+      Gradient : out C_Gradient;
+      Detail   : out C_Detail) return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_special_dirichlet_eta_propagate";
+
+   function P_Struve_H0
+     (Input    : System.Address;
+      Corr     : System.Address;
+      Output   : out C_Out;
+      Gradient : out C_Gradient;
+      Detail   : out C_Detail) return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_special_struve_h0_propagate";
+
+   function P_Struve_H1
+     (Input    : System.Address;
+      Corr     : System.Address;
+      Output   : out C_Out;
+      Gradient : out C_Gradient;
+      Detail   : out C_Detail) return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_special_struve_h1_propagate";
+
+   function P_Struve_L0
+     (Input    : System.Address;
+      Corr     : System.Address;
+      Output   : out C_Out;
+      Gradient : out C_Gradient;
+      Detail   : out C_Detail) return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_special_struve_l0_propagate";
+
+   function P_Struve_L1
+     (Input    : System.Address;
+      Corr     : System.Address;
+      Output   : out C_Out;
+      Gradient : out C_Gradient;
+      Detail   : out C_Detail) return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_special_struve_l1_propagate";
+
+   function P_Hurwitz_Zeta
+     (Input    : System.Address;
+      Corr     : System.Address;
+      Output   : out C_Out;
+      Gradient : out C_Gradient;
+      Detail   : out C_Detail) return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_special_hurwitz_zeta_propagate";
+
+   function Call_First
+     (Id       : Function_Id;
+      Input    : C_Measured_Array;
+      Output   : out C_Out;
+      Gradient : out C_Gradient;
+      Detail   : out C_Detail) return Interfaces.C.int;
+   --  The first half of the dispatch, split to bound the complexity.
+
+   function Call_First
      (Id       : Function_Id;
       Input    : C_Measured_Array;
       Output   : out C_Out;
@@ -247,11 +400,72 @@ is
          when F_Gamma_Q      =>
             return P_Gamma_Q (A, N, Output, Gradient, Detail);
 
-         when F_Digamma      =>
+         when others         =>
+            return P_Beta (A, N, Output, Gradient, Detail);
+      end case;
+   end Call_First;
+
+   function Call
+     (Id       : Function_Id;
+      Input    : C_Measured_Array;
+      Output   : out C_Out;
+      Gradient : out C_Gradient;
+      Detail   : out C_Detail) return Interfaces.C.int
+   is
+      A : constant System.Address := Input (Input'First)'Address;
+      N : constant System.Address := System.Null_Address;
+   begin
+      case Id is
+         when F_Digamma               =>
             return P_Digamma (A, N, Output, Gradient, Detail);
 
-         when F_Trigamma     =>
+         when F_Trigamma              =>
             return P_Trigamma (A, N, Output, Gradient, Detail);
+
+         when F_Erf_Inv               =>
+            return P_Erf_Inv (A, N, Output, Gradient, Detail);
+
+         when F_Erfc_Inv              =>
+            return P_Erfc_Inv (A, N, Output, Gradient, Detail);
+
+         when F_Normal_Quantile       =>
+            return P_Normal_Quantile (A, N, Output, Gradient, Detail);
+
+         when F_Normal_Quantile_Upper =>
+            return P_Normal_Quantile_Upper (A, N, Output, Gradient, Detail);
+
+         when F_Ln_Normal_Quantile    =>
+            return P_Ln_Normal_Quantile (A, N, Output, Gradient, Detail);
+
+         when F_Zeta                  =>
+            return P_Zeta (A, N, Output, Gradient, Detail);
+
+         when F_Zetac                 =>
+            return P_Zetac (A, N, Output, Gradient, Detail);
+
+         when F_Dilog                 =>
+            return P_Dilog (A, N, Output, Gradient, Detail);
+
+         when F_Dirichlet_Eta         =>
+            return P_Dirichlet_Eta (A, N, Output, Gradient, Detail);
+
+         when F_Struve_H0             =>
+            return P_Struve_H0 (A, N, Output, Gradient, Detail);
+
+         when F_Struve_H1             =>
+            return P_Struve_H1 (A, N, Output, Gradient, Detail);
+
+         when F_Struve_L0             =>
+            return P_Struve_L0 (A, N, Output, Gradient, Detail);
+
+         when F_Struve_L1             =>
+            return P_Struve_L1 (A, N, Output, Gradient, Detail);
+
+         when F_Hurwitz_Zeta          =>
+            return P_Hurwitz_Zeta (A, N, Output, Gradient, Detail);
+
+         when others                  =>
+            return Call_First (Id, Input, Output, Gradient, Detail);
       end case;
    end Call;
 

@@ -61,6 +61,7 @@
 mod airy_consts;
 mod bessel_zeros_table;
 mod cf;
+mod ei_consts;
 mod error;
 mod float;
 mod fresnel_trig_consts;
@@ -78,6 +79,7 @@ pub mod beta_inc_inv;
 pub mod erf;
 pub mod erf_inv;
 pub mod erfcx;
+pub mod expint_ei;
 pub mod faddeeva;
 pub mod fresnel;
 pub mod gamma;
