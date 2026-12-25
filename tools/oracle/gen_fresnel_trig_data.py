@@ -85,6 +85,14 @@ def main() -> None:
                 v = func(mp.mpf(xv))
                 zero = "z" if name in ZERO_NEAR and abs(v) < 0.5 else "-"
                 rows.append(f"{name}\t{xv!r}\t{mp.nstr(v, 40)}\t{zero}")
+    for xv in (1.0, 2.5, 0.3, -1.0, 40.0, 1e5):
+        c, sn = mp.fresnelc(xv), mp.fresnels(xv)
+        rows.append(f"fresnel\t{xv!r}\t{mp.nstr(sn, 40)},{mp.nstr(c, 40)}\t-")
+    pairs = [
+        (xv, mp.nstr(mp.si(xv), 40), mp.nstr(mp.ci(xv), 40))
+        for xv in (1.0, 2.5, 0.3, 10.0, 40.0, 1e5)
+    ]
+    rows.extend(f"sin_cos_integral\t{xv!r}\t{si},{ci}\tz" for xv, si, ci in pairs)
     (ROOT / "tests/data/fresnel_trig.tsv").write_text("\n".join(rows) + "\n", encoding="utf-8")
     print(len(rows) - 1, "rows")
 

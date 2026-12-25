@@ -37,7 +37,21 @@ fn oracle_rows() {
         let [name, x, value, zero] = fields[..] else {
             panic!("bad row {line:?}");
         };
-        let (x, want): (f64, f64) = (x.parse().unwrap(), value.parse().unwrap());
+        let x: f64 = x.parse().unwrap();
+        if let Some((o1, o2)) = value.split_once(',') {
+            let (a, b): (f64, f64) = (o1.parse().unwrap(), o2.parse().unwrap());
+            let (ga, gb) = if name == "fresnel" {
+                fresnel(x).unwrap()
+            } else {
+                sin_cos_integral(x).unwrap()
+            };
+            let slack = if zero == "z" { 2e-16 } else { 0.0 };
+            assert!((ga - a).abs() <= 1e-15 * a.abs() + slack, "{line}: got {ga:e}");
+            assert!((gb - b).abs() <= 1e-15 * b.abs() + slack, "{line}: got {gb:e}");
+            count += 1;
+            continue;
+        }
+        let want: f64 = value.parse().unwrap();
         let got = function(name)(x).unwrap_or_else(|e| panic!("{line}: {e}"));
         let bound = 1e-15 * want.abs() + if zero == "z" { 2e-16 } else { 0.0 };
         let floor = if want.abs() < f64::MIN_POSITIVE {
