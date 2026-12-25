@@ -1,5 +1,5 @@
 function [y, err] = hurwitz_zeta(s, q)
-%HURWITZ_ZETA Special function hurwitz_zeta (group: inverse incomplete beta), element by element.
+%HURWITZ_ZETA Special function hurwitz_zeta (group: stable helpers), element by element.
 %   Y = ricemath.special.hurwitz_zeta(s, q) calls the ricemath special C library.
 %
 %   Inputs (real arrays, dimensionless; scalars broadcast, other sizes must agree):

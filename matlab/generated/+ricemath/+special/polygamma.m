@@ -1,5 +1,5 @@
 function [y, err] = polygamma(n, x)
-%POLYGAMMA Special function polygamma (group: inverse incomplete beta), element by element.
+%POLYGAMMA Special function polygamma (group: stable helpers), element by element.
 %   Y = ricemath.special.polygamma(n, x) calls the ricemath special C library.
 %
 %   Inputs (real arrays, dimensionless; scalars broadcast, other sizes must agree):

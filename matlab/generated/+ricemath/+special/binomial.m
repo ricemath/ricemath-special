@@ -1,5 +1,5 @@
 function [y, err] = binomial(n, k)
-%BINOMIAL Special function binomial (group: inverse incomplete beta), element by element.
+%BINOMIAL Special function binomial (group: stable helpers), element by element.
 %   Y = ricemath.special.binomial(n, k) calls the ricemath special C library.
 %
 %   Inputs (real arrays, dimensionless; scalars broadcast, other sizes must agree):

@@ -25,6 +25,9 @@ internal static class Program
             Fixtures(true);
             TrigEi();
             Errors();
+            StableData(false);
+            StableData(true);
+            StableInvalid();
             Threads();
             LoaderMessage();
             Console.WriteLine("csharp tests: all passed");
@@ -79,6 +82,11 @@ internal static class Program
             bool single = name.EndsWith("_f32", StringComparison.Ordinal);
             string baseName = single ? name[..^4] : name;
             var types = new List<Type>();
+            if (baseName is "logsumexp" or "logsumexp_weighted")
+            {
+                continue;
+            }
+
             if (baseName is "error_kind" or "error_kind_name")
             {
                 types.Add(typeof(int));
@@ -198,6 +206,7 @@ internal static class Program
         Console.WriteLine($"replay {(single ? "float" : "double")}: {count} rows");
     }
 
+<<<<<<< HEAD
     private static void TrigEi()
     {
         int count = 0;
@@ -220,11 +229,60 @@ internal static class Program
                 double floor = Math.Abs(want) < 2.3e-308 ? 1e-300 : 0.0;
                 double slack = row[3] == "z" ? 2e-16 : 0.0;
                 Require(Math.Abs(actual[i] - want) <= (1e-15 * Math.Abs(want)) + slack + floor, "fresnel_trig " + line);
+=======
+    private static void StableData(bool single)
+    {
+        string path = "tests/data/stable" + (single ? "_f32" : string.Empty) + ".dat";
+        double eps = single ? Math.ScaleB(1.0, -23) : Math.ScaleB(1.0, -52);
+        double tiny = single ? Math.ScaleB(1.0, -126) : Math.ScaleB(1.0, -1022);
+        int count = 0;
+        foreach (string line in File.ReadLines(path).Where(l => !l.StartsWith('#')).Skip(1))
+        {
+            string[] row = line.Split('\t');
+            var args = row[1].Split(',').Select(Number).ToArray();
+            double actual;
+            try
+            {
+                if (row[0] == "logsumexp")
+                {
+                    actual = single ? SpecialFunctions.LogSumExp(args.Select(v => (float)v).ToArray())
+                        : SpecialFunctions.LogSumExp(args);
+                }
+                else
+                {
+                    actual = Convert.ToDouble(
+                        Invoke(row[0], single, args.Select(v => v.ToString("R", CultureInfo.InvariantCulture)).ToList()),
+                        CultureInfo.InvariantCulture);
+                }
+            }
+            catch (SpecialException)
+            {
+                Require(row[2] == "ERR", "unexpected error: " + line);
+                count++;
+                continue;
+            }
+
+            Require(row[2] != "ERR", "expected an error: " + line);
+            double want = Number(row[2]);
+            if (double.IsNaN(want))
+            {
+                Require(double.IsNaN(actual), line);
+            }
+            else if (double.IsInfinity(want) || double.IsInfinity(actual))
+            {
+                Require(actual == want, line);
+            }
+            else
+            {
+                double scale = row[0] is "logsumexp" or "logaddexp" or "logsubexp" ? args.Max(Math.Abs) : 0.0;
+                Require(Math.Abs(actual - want) <= (2 * eps * Math.Abs(want)) + (tiny * eps) + (eps * scale), $"stable {line} actual={actual:R}");
+>>>>>>> origin/dev-001
             }
 
             count++;
         }
 
+<<<<<<< HEAD
         Require(count >= 3000, "incomplete fresnel_trig replay");
         int eiCount = 0;
         foreach (string line in File.ReadLines("tests/data/ei/ei.tsv"))
@@ -271,6 +329,28 @@ internal static class Program
 
         Require(threw, "fresnel NaN");
         Console.WriteLine($"fresnel, trig and Ei: {count} + {eiCount} rows");
+=======
+        Require(count >= (single ? 2000 : 3000), "stable replay too short");
+        Console.WriteLine($"stable {(single ? "float" : "double")}: {count} rows");
+    }
+
+    private static void StableInvalid()
+    {
+        try
+        {
+            _ = SpecialFunctions.Logit(2.0);
+        }
+        catch (SpecialException error)
+        {
+            Require(error.Kind == SpecialErrorKind.InvalidInput && error.Field == "p", "logit(2) error");
+            Require(Math.Abs(SpecialFunctions.LogSumExp(new[] { 0.0, 0.0 }) - Math.Log(2)) < 1e-15, "logsumexp");
+            (double value, double sign) = SpecialFunctions.LogSumExpWeighted(new[] { 0.0, 0.0 }, new[] { 1.0, -3.0 });
+            Require(Math.Abs(value - Math.Log(2)) < 1e-15 && sign == -1.0, "weighted");
+            return;
+        }
+
+        throw new InvalidOperationException("logit(2) did not throw");
+>>>>>>> origin/dev-001
     }
 
     private static void Errors()

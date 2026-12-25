@@ -356,6 +356,310 @@ static int32_t rm_adapt_beta_inc_inv(const double *a, int single, double *out,
     return code;
 }
 
+static int32_t rm_adapt_log1pexp(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_log1pexp_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_log1pexp(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_log1mexp(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_log1mexp_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_log1mexp(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_logaddexp(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_logaddexp_f32((float)a[0], (float)a[1], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_logaddexp(a[0], a[1], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_logsubexp(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_logsubexp_f32((float)a[0], (float)a[1], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_logsubexp(a[0], a[1], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_logit(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_logit_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_logit(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_expit(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_expit_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_expit(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_log_expit(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_log_expit_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_log_expit(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_xlogy(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_xlogy_f32((float)a[0], (float)a[1], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_xlogy(a[0], a[1], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_xlog1py(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_xlog1py_f32((float)a[0], (float)a[1], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_xlog1py(a[0], a[1], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_entr(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_entr_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_entr(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_rel_entr(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_rel_entr_f32((float)a[0], (float)a[1], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_rel_entr(a[0], a[1], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_sinc(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_sinc_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_sinc(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_sinc_pi(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_sinc_pi_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_sinc_pi(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_cosm1(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_cosm1_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_cosm1(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_exprel(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_exprel_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_exprel(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_powm1(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_powm1_f32((float)a[0], (float)a[1], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_powm1(a[0], a[1], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_sqrt1pm1(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_sqrt1pm1_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_sqrt1pm1(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_log1pmx(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_log1pmx_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_log1pmx(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_hypot3(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_hypot3_f32((float)a[0], (float)a[1], (float)a[2], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_hypot3(a[0], a[1], a[2], out, detail);
+    }
+    return code;
+}
+
 static int32_t rm_adapt_erfi(const double *a, int single, double *out,
                                rm_special_error_detail *detail)
 {
@@ -1592,6 +1896,44 @@ static const rm_entry rm_table[] = {
 
     {"beta_inc_inv", 3, 0u, 0u, rm_adapt_beta_inc_inv},
 
+    {"log1pexp", 1, 0u, 0u, rm_adapt_log1pexp},
+
+    {"log1mexp", 1, 0u, 0u, rm_adapt_log1mexp},
+
+    {"logaddexp", 2, 0u, 0u, rm_adapt_logaddexp},
+
+    {"logsubexp", 2, 0u, 0u, rm_adapt_logsubexp},
+
+    {"logit", 1, 0u, 0u, rm_adapt_logit},
+
+    {"expit", 1, 0u, 0u, rm_adapt_expit},
+
+    {"log_expit", 1, 0u, 0u, rm_adapt_log_expit},
+
+    {"xlogy", 2, 0u, 0u, rm_adapt_xlogy},
+
+    {"xlog1py", 2, 0u, 0u, rm_adapt_xlog1py},
+
+    {"entr", 1, 0u, 0u, rm_adapt_entr},
+
+    {"rel_entr", 2, 0u, 0u, rm_adapt_rel_entr},
+
+    {"sinc", 1, 0u, 0u, rm_adapt_sinc},
+
+    {"sinc_pi", 1, 0u, 0u, rm_adapt_sinc_pi},
+
+    {"cosm1", 1, 0u, 0u, rm_adapt_cosm1},
+
+    {"exprel", 1, 0u, 0u, rm_adapt_exprel},
+
+    {"powm1", 2, 0u, 0u, rm_adapt_powm1},
+
+    {"sqrt1pm1", 1, 0u, 0u, rm_adapt_sqrt1pm1},
+
+    {"log1pmx", 1, 0u, 0u, rm_adapt_log1pmx},
+
+    {"hypot3", 3, 0u, 0u, rm_adapt_hypot3},
+
     {"erfi", 1, 0u, 0u, rm_adapt_erfi},
 
     {"ln_erfc", 1, 0u, 0u, rm_adapt_ln_erfc},
@@ -1742,7 +2084,11 @@ static const rm_entry rm_table[] = {
 
 };
 
+<<<<<<< HEAD
 enum { RM_TABLE_SIZE = 95 };
+=======
+enum { RM_TABLE_SIZE = 97 };
+>>>>>>> origin/dev-001
 
 typedef struct rm_uresult {
     double value, sd, grad[4];

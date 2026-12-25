@@ -42,6 +42,46 @@
 \alias{rm_beta_inc_f32}
 \alias{rm_beta_inc_inv}
 \alias{rm_beta_inc_inv_f32}
+\alias{rm_log1pexp}
+\alias{rm_log1pexp_f32}
+\alias{rm_log1mexp}
+\alias{rm_log1mexp_f32}
+\alias{rm_logaddexp}
+\alias{rm_logaddexp_f32}
+\alias{rm_logsubexp}
+\alias{rm_logsubexp_f32}
+\alias{rm_logit}
+\alias{rm_logit_f32}
+\alias{rm_expit}
+\alias{rm_expit_f32}
+\alias{rm_log_expit}
+\alias{rm_log_expit_f32}
+\alias{rm_xlogy}
+\alias{rm_xlogy_f32}
+\alias{rm_xlog1py}
+\alias{rm_xlog1py_f32}
+\alias{rm_entr}
+\alias{rm_entr_f32}
+\alias{rm_rel_entr}
+\alias{rm_rel_entr_f32}
+\alias{rm_sinc}
+\alias{rm_sinc_f32}
+\alias{rm_sinc_pi}
+\alias{rm_sinc_pi_f32}
+\alias{rm_cosm1}
+\alias{rm_cosm1_f32}
+\alias{rm_exprel}
+\alias{rm_exprel_f32}
+\alias{rm_powm1}
+\alias{rm_powm1_f32}
+\alias{rm_sqrt1pm1}
+\alias{rm_sqrt1pm1_f32}
+\alias{rm_log1pmx}
+\alias{rm_log1pmx_f32}
+\alias{rm_hypot3}
+\alias{rm_hypot3_f32}
+\alias{rm_logsumexp}
+\alias{rm_logsumexp_f32}
 \alias{rm_erfi}
 \alias{rm_erfi_f32}
 \alias{rm_ln_erfc}
@@ -259,6 +299,46 @@ rm_beta_inc(a, b, x)
 rm_beta_inc_f32(a, b, x)
 rm_beta_inc_inv(a, b, p)
 rm_beta_inc_inv_f32(a, b, p)
+rm_log1pexp(x)
+rm_log1pexp_f32(x)
+rm_log1mexp(x)
+rm_log1mexp_f32(x)
+rm_logaddexp(a, b)
+rm_logaddexp_f32(a, b)
+rm_logsubexp(a, b)
+rm_logsubexp_f32(a, b)
+rm_logit(p)
+rm_logit_f32(p)
+rm_expit(x)
+rm_expit_f32(x)
+rm_log_expit(x)
+rm_log_expit_f32(x)
+rm_xlogy(x, y)
+rm_xlogy_f32(x, y)
+rm_xlog1py(x, y)
+rm_xlog1py_f32(x, y)
+rm_entr(x)
+rm_entr_f32(x)
+rm_rel_entr(x, y)
+rm_rel_entr_f32(x, y)
+rm_sinc(x)
+rm_sinc_f32(x)
+rm_sinc_pi(x)
+rm_sinc_pi_f32(x)
+rm_cosm1(x)
+rm_cosm1_f32(x)
+rm_exprel(x)
+rm_exprel_f32(x)
+rm_powm1(x, y)
+rm_powm1_f32(x, y)
+rm_sqrt1pm1(x)
+rm_sqrt1pm1_f32(x)
+rm_log1pmx(x)
+rm_log1pmx_f32(x)
+rm_hypot3(x, y, z)
+rm_hypot3_f32(x, y, z)
+rm_logsumexp(x)
+rm_logsumexp_f32(x)
 rm_erfi(x)
 rm_erfi_f32(x)
 rm_ln_erfc(x)
@@ -444,6 +524,8 @@ rm_version()
 \item{s}{One number with no unit.}
 \item{t}{One number with no unit.}
 \item{x}{One number with no unit.}
+\item{y}{One number with no unit.}
+\item{z}{One number with no unit.}
 }
 \value{
 One number, except for the Airy functions (four numbers) and the functions with a

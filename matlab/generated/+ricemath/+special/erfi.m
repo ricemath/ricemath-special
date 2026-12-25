@@ -1,5 +1,5 @@
 function [y, err] = erfi(x)
-%ERFI Special function erfi (group: inverse incomplete beta), element by element.
+%ERFI Special function erfi (group: stable helpers), element by element.
 %   Y = ricemath.special.erfi(x) calls the ricemath special C library.
 %
 %   Inputs (real arrays, dimensionless; scalars broadcast, other sizes must agree):

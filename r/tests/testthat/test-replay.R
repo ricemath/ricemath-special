@@ -175,6 +175,7 @@ test_that("Given a bad order or length, when called from R, then an R error is r
   expect_s3_class(tryCatch(rm_bessel_k0(-1), ricemath_error = function(e) e), "ricemath_error")
 })
 
+<<<<<<< HEAD
 # The Fresnel, trigonometric integral and Ei functions: replay the reference files in place.
 trig_ei_names <- c(
   "fresnel_c", "fresnel_s", "fresnel_f", "fresnel_g", "sin_integral", "sin_integral_si",
@@ -220,6 +221,54 @@ test_that("Given an invalid input, when a Fresnel or trig function is called, th
     x <- if (name == "log_integral_offset") 3 else 1.5
     expect_true(is.finite(trig_ei_call(name, x, "_f32")))
   }
+=======
+# The stable helper reference files are read in place, with the bound of tests/stable.rs.
+stable_rows <- function(file, single) {
+  path <- file.path(need("RICEMATH_SPECIAL_DATA"), file)
+  table <- read.delim(path, comment.char = "#", colClasses = "character")
+  table$single <- rep(single, nrow(table))
+  table
+}
+stable <- rbind(stable_rows("stable.dat", FALSE), stable_rows("stable_f32.dat", TRUE))
+
+test_that("Given each stable helper case, when called from R, then the result is within its bound", {
+  expect_gt(nrow(stable), 5000)
+  failures <- character(0)
+  for (i in seq_len(nrow(stable))) {
+    row <- stable[i, ]
+    single <- row$single
+    eps <- if (single) 2^-23 else 2^-52
+    tiny <- if (single) 2^-126 else 2^-1022
+    args <- as.numeric(strsplit(row$args, ",", fixed = TRUE)[[1]])
+    f <- getExportedValue("ricemathspecial", paste0("rm_", row$function., if (single) "_f32" else ""))
+    got <- tryCatch(
+      if (row$function. == "logsumexp") f(args) else do.call(f, as.list(args)),
+      ricemath_error = function(e) e
+    )
+    ok <- if (row$expected == "ERR") {
+      inherits(got, "ricemath_invalid_input")
+    } else if (inherits(got, "error")) {
+      FALSE
+    } else {
+      want <- as.numeric(row$expected)
+      scale <- if (row$function. %in% c("logsumexp", "logaddexp", "logsubexp")) max(abs(args)) else 0
+      if (is.nan(want)) {
+        is.nan(got)
+      } else if (!is.finite(want) || is.infinite(got)) {
+        identical(got, want)
+      } else {
+        abs(got - want) <= 2 * eps * abs(want) + tiny * eps + eps * scale
+      }
+    }
+    if (!ok) failures <- c(failures, paste(row$function., row$args, single))
+  }
+  expect_identical(head(failures, 10), character(0))
+})
+
+test_that("Given an invalid stable helper input, when called from R, then an R error is raised", {
+  expect_s3_class(tryCatch(rm_logit(2), ricemath_error = function(e) e), "ricemath_invalid_input")
+  expect_s3_class(tryCatch(rm_logsumexp("a"), ricemath_error = function(e) e), "ricemath_invalid_input")
+>>>>>>> origin/dev-001
 })
 
 test_that("Given the header, when the package is loaded, then each function is called by the cases", {
@@ -232,7 +281,11 @@ test_that("Given the header, when the package is loaded, then each function is c
     vapply(replayed, function(row) paste0("rm_", row[[3]], if (row[[2]] == "f32") "_f32" else ""), ""),
     paste0("rm_", struve$function., ifelse(struve$single, "_f32", "")),
     bessel_run$seen, airy_run$seen, paste0("rm_", zeros_single, "_f32"),
+<<<<<<< HEAD
     paste0("rm_", trig_ei_names), paste0("rm_", trig_ei_names, "_f32")
+=======
+    paste0("rm_", stable$function., ifelse(stable$single, "_f32", ""))
+>>>>>>> origin/dev-001
   )
   expect_identical(setdiff(exported, seen), character(0))
 })

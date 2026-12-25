@@ -113,7 +113,8 @@ def test_readme_has_one_complete_section_for_each_function() -> None:
         if f"`{name}_f32`" not in body:
             pytest.fail(f"{name}: f32 form not named")
         for arg in args:
-            if f"| `{arg}` | `float` |" not in body:
+            kind = "sequence of float" if name.startswith("logsumexp") else "float"
+            if f"| `{arg}` | `{kind}` |" not in body:
                 pytest.fail(f"{name}: argument {arg} not in the inputs table")
         if "Error` (also `" not in body:
             pytest.fail(f"{name}: no exception class with its built-in base class")
