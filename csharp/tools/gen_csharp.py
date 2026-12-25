@@ -189,6 +189,15 @@ def readme_functions(decls: list) -> str:
         out.append("### " + text + "\n")
     out.extend(
         (
+            "### BesselJyNu\n\n**In plain words:** Gives J and Y of real order `nu` together.\n\n"
+            "`(double J, double Y) BesselJyNu(double nu, double x)`. `|nu|` is at most 200 and `x` is from 0 to 100000. "
+            "A case that is not supported throws `SpecialException`.\n",
+            "### BesselIkNu\n\n**In plain words:** Gives I and K of real order `nu` together.\n\n"
+            "`(double I, double K) BesselIkNu(double nu, double x)`. `|nu|` is at most 200 and `x` is from 0 to 100000. "
+            "A case that is not supported throws `SpecialException`.\n",
+            "### BesselJZeros\n\n**In plain words:** Gives the first zeros of J of whole order `n`.\n\n"
+            "`double[] BesselJZeros(uint n, int count)` returns `count` zeros (at most 1000) for `n` up to 100. "
+            "A case that is not supported throws `SpecialException`.\n",
             "### Version\n\n`string Version()` gives the version of the loaded C library. It has no input or unit.\n",
             (
                 "### ErrorKind\n\n`SpecialErrorKind ErrorKind(int code)` decodes a C error code. It returns `Ok` for success.\n"

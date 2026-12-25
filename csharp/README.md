@@ -1041,6 +1041,24 @@ Calls the C library. An input that the library cannot use, including a case that
 
 Calls the C library. An input that the library cannot use, including a case that is not supported, throws `SpecialException`.
 
+### BesselJyNu
+
+**In plain words:** Gives J and Y of real order `nu` together.
+
+`(double J, double Y) BesselJyNu(double nu, double x)`. `|nu|` is at most 200 and `x` is from 0 to 100000. A case that is not supported throws `SpecialException`.
+
+### BesselIkNu
+
+**In plain words:** Gives I and K of real order `nu` together.
+
+`(double I, double K) BesselIkNu(double nu, double x)`. `|nu|` is at most 200 and `x` is from 0 to 100000. A case that is not supported throws `SpecialException`.
+
+### BesselJZeros
+
+**In plain words:** Gives the first zeros of J of whole order `n`.
+
+`double[] BesselJZeros(uint n, int count)` returns `count` zeros (at most 1000) for `n` up to 100. A case that is not supported throws `SpecialException`.
+
 ### Version
 
 `string Version()` gives the version of the loaded C library. It has no input or unit.

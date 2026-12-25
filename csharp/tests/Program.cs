@@ -24,6 +24,7 @@ internal static class Program
             Fixtures(false);
             Fixtures(true);
             Errors();
+            RealOrderAndZeros();
             Threads();
             LoaderMessage();
             Console.WriteLine("csharp tests: all passed");
@@ -94,6 +95,15 @@ internal static class Program
                     types.Add(param.Trim().StartsWith("uint32_t", StringComparison.Ordinal) ? typeof(uint)
                         : single ? typeof(float) : typeof(double));
                 }
+            }
+
+            if (baseName is "bessel_jy_nu" or "bessel_ik_nu" or "bessel_j_zeros")
+            {
+                // Written by hand: a pair or a buffer result. Only the name and the page are checked here.
+                Require(typeof(SpecialFunctions).GetMethod(Pascal(baseName)) is not null, "no method for " + name);
+                Require(page.Contains("### " + Pascal(baseName), StringComparison.Ordinal), "README lacks " + baseName);
+                count++;
+                continue;
             }
 
             MethodInfo method = Method(baseName, types.ToArray());
@@ -193,6 +203,64 @@ internal static class Program
 
         Require(names.Count >= 21 && count > 3000, "incomplete replay");
         Console.WriteLine($"replay {(single ? "float" : "double")}: {count} rows");
+    }
+
+    private static void RealOrderAndZeros()
+    {
+        // One-line reason: replays the common reference files of tests/data with the tolerance of the Rust test.
+        int checkedRows = 0;
+        foreach (string line in File.ReadLines("tests/data/bessel_real/jy.tsv"))
+        {
+            string[] f = line.Split('\t');
+            if (line.StartsWith('#') || f[0] == "function" || f.Length < 5 || f[3] == "-" || f[4] == "-")
+            {
+                continue;
+            }
+
+            double nu = Number(f[1]);
+            double x = Number(f[2]);
+            try
+            {
+                (double j, double y) = SpecialFunctions.BesselJyNu(nu, x);
+                Require(Math.Abs(j - Number(f[3])) <= 1e-13 * Math.Abs(Number(f[3])) + 1e-14, "J " + line);
+                Require(Math.Abs(y - Number(f[4])) <= 1e-13 * Math.Abs(Number(f[4])) + 1e-14, "Y " + line);
+                Require(SpecialFunctions.BesselJNu(nu, x) == j, "single J equals pair " + line);
+                checkedRows++;
+            }
+            catch (SpecialException error)
+            {
+                Require(error.Kind == SpecialErrorKind.NoValue, "only not supported may refuse: " + line);
+            }
+        }
+
+        Require(checkedRows > 100, "too few real-order rows");
+        int zeroRows = 0;
+        foreach (string line in File.ReadLines("tests/data/bessel_zeros/zeros.tsv"))
+        {
+            string[] f = line.Split('\t');
+            if (line.StartsWith('#') || f[0] != "bessel_j_zero")
+            {
+                continue;
+            }
+
+            double want = Number(f[3]);
+            double got = SpecialFunctions.BesselJZero(uint.Parse(f[1], CultureInfo.InvariantCulture), uint.Parse(f[2], CultureInfo.InvariantCulture));
+            Require(Math.Abs(got - want) <= 8.9e-16 * want, "zero " + line);
+            zeroRows++;
+        }
+
+        Require(zeroRows > 50, "too few zero rows");
+        Require(Math.Abs(SpecialFunctions.BesselJZeros(0, 3)[0] - 2.404825557695773) < 1e-14, "zeros buffer");
+        Require(Math.Abs(SpecialFunctions.BesselIkNu(0.5, 1.0).K - 0.4610685044478946) < 1e-13, "ik pair");
+        try
+        {
+            SpecialFunctions.BesselJZero(101, 1);
+            throw new InvalidOperationException("no exception");
+        }
+        catch (SpecialException error)
+        {
+            Require(error.Kind == SpecialErrorKind.InvalidInput, "invalid zero order");
+        }
     }
 
     private static void Errors()
