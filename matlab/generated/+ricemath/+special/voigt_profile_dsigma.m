@@ -1,5 +1,5 @@
 function [y, err] = voigt_profile_dsigma(x, sigma, gamma)
-%VOIGT_PROFILE_DSIGMA Special function voigt_profile_dsigma (group: out points to two values: the real and the imaginary part), element by element.
+%VOIGT_PROFILE_DSIGMA Special function voigt_profile_dsigma (group: ), element by element.
 %   Y = ricemath.special.voigt_profile_dsigma(x, sigma, gamma) calls the ricemath special C library.
 %
 %   Inputs (real arrays, dimensionless; scalars broadcast, other sizes must agree):

@@ -1,5 +1,5 @@
 function [y, err] = voigt_profile_dx(x, sigma, gamma)
-%VOIGT_PROFILE_DX Special function voigt_profile_dx (group: out points to two values: the real and the imaginary part), element by element.
+%VOIGT_PROFILE_DX Special function voigt_profile_dx (group: ), element by element.
 %   Y = ricemath.special.voigt_profile_dx(x, sigma, gamma) calls the ricemath special C library.
 %
 %   Inputs (real arrays, dimensionless; scalars broadcast, other sizes must agree):
