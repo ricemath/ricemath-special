@@ -257,6 +257,7 @@ macro_rules! function_int {
 }
 
 /// The public functions, grouped by the source module of the core crate.
+mod keep;
 mod functions {
     use super::{PyResult, Python, pyfunction, run};
 
