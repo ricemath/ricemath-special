@@ -1614,6 +1614,7 @@ f3!("The function `voigt_profile_dx`, its derivative in x; see the core module f
 f3!("The function `voigt_profile_dsigma`, its derivative in sigma; see the core module for its domain.", rm_special_voigt_profile_dsigma, rm_special_voigt_profile_dsigma_f32, ricemath_special::faddeeva::voigt_profile_dsigma, x, sigma, gamma);
 #[rustfmt::skip]
 f3!("The function `voigt_profile_dgamma`, its derivative in gamma; see the core module for its domain.", rm_special_voigt_profile_dgamma, rm_special_voigt_profile_dgamma_f32, ricemath_special::faddeeva::voigt_profile_dgamma, x, sigma, gamma);
+#[rustfmt::skip]
 f1!("The `fresnel_c` function; see the core module for its domain.", rm_special_fresnel_c, rm_special_fresnel_c_f32, ricemath_special::fresnel::fresnel_c, x);
 
 #[rustfmt::skip]
