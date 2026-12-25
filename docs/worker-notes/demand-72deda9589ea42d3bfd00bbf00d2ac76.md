@@ -1,3 +1,4 @@
 - Plan: fix author findings only: make tools/check_user_text.py executable (EXE001), replace FURB124 chained compare at line 122, cut complexity of the checker.
 - Keep behavior; run only check_user_text self-test and gate step checks, not full gate.
 - removed shebang (EXE001) since chmod denied; gate calls via python3; self-test rerun
+- last: checker self-test ok, repo check ok; committed notes; stopping
