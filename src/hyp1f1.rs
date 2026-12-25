@@ -431,10 +431,37 @@ fn u_polynomial(m: u32, b: f64, x: f64) -> Option<f64> {
     Some(if m % 2 == 0 { v } else { -v })
 }
 
-/// The value of `M(a, b, x)` of the scaled sum, or `None` where it is not supported.
-fn m_value(a: f64, b: f64, x: f64) -> Option<f64> {
-    let s = kummer_sum(a, b, x, -1).ok()?;
-    finish(&s, 1.0).ok()
+/// `1 / Gamma(z)` for a double-double `z`. Near a pole (`z` rounds to a whole number `n <= 0`) the
+/// reflection of the recurrence `Gamma(1 + e) = e (e - 1) ... (e - k) Gamma(e - k)` with `e = z - n`
+/// and `k = -n` gives `1 / Gamma(z) = e (e - 1) ... (e - k) / Gamma(1 + e)`, so that the distance
+/// `e` to the pole keeps its digits (the sum `a - b + 1` is exact in double-double).
+fn recip_gamma(z: Dd) -> Option<f64> {
+    let n = libm::round(z.hi);
+    if n > 0.0 {
+        return crate::gamma::gamma(z.hi).ok().map(|g| 1.0 / g);
+    }
+    let e = (z.hi - n) + z.lo;
+    let mut p = 1.0;
+    for j in 0..=(-n) as i32 {
+        p *= e - f64::from(j);
+    }
+    crate::gamma::gamma(1.0 + e).ok().map(|g| p / g)
+}
+
+/// The value of `M(a, b, x)` for `x > 0` with a double-double `a` (the direct sum, scaled by `2^-k`), or
+/// `None` where it is not supported. A double-double `a` keeps the distance of `a` to a whole number
+/// `<= 0`, on which the tail of the series depends.
+fn m_value(a: Dd, b: f64, x: f64) -> Option<f64> {
+    let mut k = 0_i32;
+    while f64::from(k + 1) <= x * core::f64::consts::LOG2_E {
+        k += 1;
+    }
+    let (sum, loss) = scaled_series(a, b, x, -1, k)?;
+    if !sum.hi.is_finite() || !loss.is_finite() || loss > LOSS_LIMIT {
+        return None;
+    }
+    let r = libm::ldexp(sum.hi + sum.lo, k);
+    r.is_finite().then_some(r)
 }
 
 /// `U(a, b, x)`, Tricomi's confluent hypergeometric function, for `x > 0`.
@@ -514,8 +541,8 @@ pub fn hyperu(a: f64, b: f64, x: f64) -> Result<f64, Error> {
     let g = crate::gamma::gamma;
     let c1 = g(1.0 - b).map_err(|_| u_unsupported())? * recip_gamma(cd).ok_or_else(u_unsupported)?;
     let c2 = g(b - 1.0).map_err(|_| u_unsupported())? * recip_gamma(Dd::new(a)).ok_or_else(u_unsupported)?;
-    let m1 = m_value(a, b, x).ok_or_else(u_unsupported)?;
-    let m2 = m_value(c, 2.0 - b, x).ok_or_else(u_unsupported)?;
+    let m1 = m_value(Dd::new(a), b, x).ok_or_else(u_unsupported)?;
+    let m2 = m_value(cd, 2.0 - b, x).ok_or_else(u_unsupported)?;
     let t1 = c1 * m1;
     let t2 = c2 * libm::pow(x, 1.0 - b) * m2;
     let u = t1 + t2;
