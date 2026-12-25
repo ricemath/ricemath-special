@@ -116,7 +116,17 @@ fn each_function_has_a_full_section() {
         // Kummer's function M lives in `ricemath_special::hyp1f1` (f64 only), so the README does not index it.
         // The Faddeeva function, the complex error functions and the Voigt profile live in `ricemath_special::faddeeva`.
         // The polylog, Fermi-Dirac and Bose-Einstein functions live in `ricemath_special::polylog` for the same reason.
+        // The complex zeta, Hardy Z, zero and Dirichlet L functions live in `ricemath_special::zeta_complex`.
         if name.contains("bessel")
+            || [
+                "riemann_siegel_theta",
+                "hardy_z",
+                "gram_point",
+                "zeta_zero",
+                "stieltjes_gamma",
+                "dirichlet_l",
+            ]
+            .contains(&name)
             || name.starts_with("polylog")
             || name.starts_with("fermi_dirac")
             || name.starts_with("bose_einstein")
