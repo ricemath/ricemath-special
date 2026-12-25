@@ -419,22 +419,6 @@ fn entries() -> Result<Vec<String>, Box<dyn core::error::Error>> {
     // Stable forms (src/stable.rs).
     both!(l, "cosm1", stable, ("cosm1"), |a| stable::cosm1(a[0]));
     both!(l, "entr", stable, ("entr"), |a| stable::entr(a[0]));
-    // Trigonometric and hyperbolic integrals (src/trig_integrals.rs): a table for f64 only.
-    l.push(line(
-        "cos_integral",
-        "f64",
-        more::trig("cos_integral", trig_integrals::cos_integral::<f64>)?,
-    ));
-    l.push(line(
-        "cos_integral_cin",
-        "f64",
-        more::trig("cos_integral_cin", trig_integrals::cos_integral_cin::<f64>)?,
-    ));
-    l.push(line(
-        "cosh_integral",
-        "f64",
-        more::trig("cosh_integral", trig_integrals::cosh_integral::<f64>)?,
-    ));
     // Part 2: spherical Bessel functions (src/bessel.rs).
     bessel!(l, "spherical_bessel_j", &["n", "x"], |a| {
         bessel::spherical_bessel_j(a[0].to_f64() as u32, a[1])
@@ -602,6 +586,96 @@ fn entries() -> Result<Vec<String>, Box<dyn core::error::Error>> {
     stable1r!("sqrt1pm1", stable::sqrt1pm1);
     stable2!("xlog1py", stable::xlog1py);
     stable2!("xlogy", stable::xlogy);
+    // Kummer functions (src/hyp1f1.rs): tables for f64 only; the bounds and the documented
+    // refusals are those of tests/hyp1f1.rs and tests/hyperu.rs.
+    {
+        use ricemath_special::hyp1f1 as k;
+        use more::Rule;
+        fn whole(v: f64) -> bool {
+            (v - v.round()).abs() == 0.0
+        }
+        fn m_refused(a: f64, _b: f64, x: f64) -> bool {
+            (a <= -25.0 && (5.0..=400.0).contains(&x)) || (a >= 20.0 && (-400.0..=-5.0).contains(&x))
+        }
+        fn u_refused(a: f64, b: f64, x: f64) -> bool {
+            let c = a - b + 1.0;
+            if (a <= 0.0 && whole(a)) || (c <= 0.0 && whole(c)) {
+                return (-a.min(c) >= 25.0 && x >= 20.0) || x >= 100.0;
+            }
+            (b - b.round()).abs() < 0.05 || x >= 1.0 || a > 1.0 && x > 0.01
+        }
+        let table = "hyp1f1/hyp1f1.tsv";
+        l.push(line(
+            "hyp1f1",
+            "f64",
+            more::kummer((table, "hyp1f1"), "hyp1f1", Rule::Relative, m_refused, |a, b, x| {
+                k::hyp1f1(a, b, x).map(|v| (v, 0.0))
+            })?,
+        ));
+        l.push(line(
+            "hyp1f1_regularized",
+            "f64",
+            more::kummer(
+                (table, "hyp1f1_regularized"),
+                "hyp1f1_regularized",
+                Rule::Regularized,
+                m_refused,
+                |a, b, x| k::hyp1f1_regularized(a, b, x).map(|v| (v, 0.0)),
+            )?,
+        ));
+        l.push(line(
+            "ln_hyp1f1",
+            "f64",
+            more::kummer(
+                (table, "ln_hyp1f1"),
+                "ln_hyp1f1",
+                Rule::Logarithm,
+                m_refused,
+                k::ln_hyp1f1,
+            )?,
+        ));
+        l.push(line(
+            "hyperu",
+            "f64",
+            more::kummer(
+                ("hyperu/hyperu.tsv", "hyperu"),
+                "hyperu",
+                Rule::Relative,
+                u_refused,
+                |a, b, x| k::hyperu(a, b, x).map(|v| (v, 0.0)),
+            )?,
+        ));
+    }
+    // The Gauss hypergeometric function (src/hyp2f1.rs): tables for f64 only.
+    l.push(line(
+        "hyp2f1",
+        "f64",
+        more::hyp2f1("hyp2f1", ricemath_special::hyp2f1::hyp2f1::<f64>)?,
+    ));
+    l.push(line(
+        "hyp2f1_regularized",
+        "f64",
+        more::hyp2f1(
+            "hyp2f1_regularized",
+            ricemath_special::hyp2f1::hyp2f1_regularized::<f64>,
+        )?,
+    ));
+    // Trigonometric and hyperbolic integrals (src/trig_integrals.rs): a table for f64 only.
+    l.push(line(
+        "cos_integral",
+        "f64",
+        more::trig("cos_integral", trig_integrals::cos_integral::<f64>)?,
+    ));
+    l.push(line(
+        "cos_integral_cin",
+        "f64",
+        more::trig("cos_integral_cin", trig_integrals::cos_integral_cin::<f64>)?,
+    ));
+    l.push(line(
+        "cosh_integral",
+        "f64",
+        more::trig("cosh_integral", trig_integrals::cosh_integral::<f64>)?,
+    ));
     Ok(l)
 }
 
@@ -1378,6 +1452,127 @@ mod more {
                     t.report.rows -= 1;
                 }
                 Err(e) => t.fail(format!("{at}: got the error {e:?}")),
+            }
+        }
+        t.finish()
+    }
+
+    /// Which check a Kummer table row gets (the rule of its own test in `tests/`).
+    #[derive(Clone, Copy, PartialEq)]
+    pub(super) enum Rule {
+        /// `hyp1f1`, `hyperu`: relative error within `1e-13`; a row near a zero is not checked.
+        Relative,
+        /// `hyp1f1_regularized`: relative error within `1e-13`; an exact zero must be an exact zero.
+        Regularized,
+        /// `ln_hyp1f1`: error within `1e-13 max(|ln M|, 1)`, and the sign is the sign of `M`.
+        Logarithm,
+    }
+
+    /// The points of one kind in a Kummer table (`kind<TAB>a,b,x,value[,flag];...`).
+    fn kummer_points(file: &str, kind: &str) -> Result<Vec<Vec<f64>>, Failure> {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("tests/data")
+            .join(file);
+        let text = std::fs::read_to_string(path)?;
+        let mut out = Vec::new();
+        for line in text.lines().filter(|l| !l.starts_with('#')) {
+            let (k, rest) = line.split_once('\t').ok_or("no tab")?;
+            if k == kind {
+                for p in rest.split(';') {
+                    out.push(
+                        p.split(',')
+                            .map(str::parse)
+                            .collect::<Result<Vec<f64>, _>>()?,
+                    );
+                }
+            }
+        }
+        Ok(out)
+    }
+
+    /// Kummer tables (`hyp1f1`, `hyperu`): `f` gives the value (and the sign for the logarithm).
+    /// A refusal "not supported" counts as an error row when `documented(a, b, x)` holds, or when
+    /// the reference value is below `1e-12` for the regularized form. An overflow counts as an
+    /// error row when the reference value is above `1e300`.
+    pub(super) fn kummer<F>(
+        (file, kind): (&str, &str),
+        function: &str,
+        rule: Rule,
+        documented: fn(f64, f64, f64) -> bool,
+        f: F,
+    ) -> Result<Report, Failure>
+    where
+        F: Fn(f64, f64, f64) -> Result<(f64, f64), Error>,
+    {
+        let mut t = Tally::new(function, file);
+        for p in kummer_points(file, kind)? {
+            let (a, b, x, want) = (p[0], p[1], p[2], p[3]);
+            let at = format!("{file} {function}({a}, {b}, {x})");
+            let near_zero = rule == Rule::Relative && p.get(4).is_some_and(|v| *v > 0.5);
+            match f(a, b, x) {
+                Ok((got, sign)) => match rule {
+                    Rule::Relative if near_zero => {}
+                    Rule::Relative | Rule::Regularized => {
+                        let unit = f64::EPSILON * want.abs();
+                        if rule == Rule::Regularized && !got.is_finite() {
+                            t.fail(format!("{at}: not finite"));
+                        } else if want == 0.0 && got == 0.0 {
+                            t.value(&at, got, want, 0.0, 0.0);
+                        } else {
+                            t.value(&at, got, want, unit, 1e-13 * want.abs());
+                        }
+                    }
+                    Rule::Logarithm => {
+                        let unit = f64::EPSILON * want.abs().max(1.0);
+                        if sign != p[4] {
+                            t.fail(format!("{at}: sign {sign}, expected {}", p[4]));
+                        }
+                        t.value(&at, got, want, unit, 1e-13 * want.abs().max(1.0));
+                    }
+                },
+                Err(Error::NoValue { reason })
+                    if reason.starts_with("not supported")
+                        && (documented(a, b, x)
+                            || (rule == Rule::Regularized && want.abs() < 1e-12)) =>
+                {
+                    t.error_row(&at, true, "NoValue");
+                }
+                Err(Error::NoValue { reason })
+                    if reason.starts_with("overflow") && want.abs() > 1e300 =>
+                {
+                    t.error_row(&at, true, "NoValue");
+                }
+                Err(e) => t.fail(format!("{at}: got the error {e:?}")),
+            }
+        }
+        t.finish()
+    }
+
+    /// The Gauss function tables of the two files: relative error within `1e-13`; a refusal
+    /// "not supported" counts as an error row.
+    pub(super) fn hyp2f1<F: Fn(f64, f64, f64, f64) -> Result<f64, Error>>(
+        function: &str,
+        f: F,
+    ) -> Result<Report, Failure> {
+        let mut t = Tally::new(function, "hyp2f1/hyp2f1_core.tsv and hyp2f1_transform.tsv");
+        for file in ["hyp2f1/hyp2f1_core.tsv", "hyp2f1/hyp2f1_transform.tsv"] {
+            let d = Data::read::<f64>(file, file)?;
+            for row in d.of(function) {
+                let at = format!("{file} {function}({})", row.join(" "));
+                let want = d.number(row, "value")?;
+                let got = f(
+                    d.number(row, "a")?,
+                    d.number(row, "b")?,
+                    d.number(row, "c")?,
+                    d.number(row, "x")?,
+                );
+                match got {
+                    Ok(y) => t.value(&at, y, want, f64::EPSILON * want.abs(), 1e-13 * want.abs()),
+                    Err(Error::NoValue {
+                        reason: "not supported",
+                    }) => t.error_row(&at, true, "NoValue"),
+                    Err(e) => t.fail(format!("{at}: got the error {e:?}")),
+                }
             }
         }
         t.finish()
