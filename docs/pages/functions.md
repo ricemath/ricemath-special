@@ -1046,6 +1046,207 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 **How it fits:** Same values as [bessel_kne](#bessel_kne).
 
 
+### Bessel functions of real order
+In module `bessel_real`. `nu` and `x` have no unit. Valid range: `|nu| <= 200`, `0 <= x <= 1e5`; other input is an invalid-input error. Some non-whole `nu` with large `x` give "not supported" for J and Y (see docs/expansion/bessel-real-order-rs.md). The `_u` forms take an exact `nu` and a `Measured` `x`.
+
+### bessel_j_nu
+
+**In plain words:** Gives the Bessel function of the first kind J of real order `nu`. Use it for round shapes with a fractional order.
+
+**Inputs:**
+- `nu`: the order, a real number, `|nu| <= 200`.
+- `x`: the argument, `0 <= x <= 1e5`.
+
+**Result:** the value of J.
+
+**It fails when:** `|nu|` is above 200 or `x` is outside the range (invalid input), or the result is outside the range of f64 or not supported (no value).
+
+**Example:** `bessel_j_nu(0.5_f64, 1.0_f64)` is 0.6713967071418031.
+
+### bessel_y_nu
+
+**In plain words:** Gives the Bessel function of the second kind Y of real order `nu`. Use it for round shapes with a fractional order.
+
+**Inputs:**
+- `nu`: the order, a real number, `|nu| <= 200`.
+- `x`: the argument, `0 <= x <= 1e5`.
+
+**Result:** the value of Y.
+
+**It fails when:** `|nu|` is above 200 or `x` is outside the range (invalid input), or the result is outside the range of f64 or not supported (no value).
+
+**Example:** `bessel_y_nu(0.5_f64, 1.0_f64)` is -0.4310988680183761.
+
+### bessel_jy_nu
+
+**In plain words:** Gives the pair (J, Y) of real order in one call. Use it for round shapes with a fractional order.
+
+**Inputs:**
+- `nu`: the order, a real number, `|nu| <= 200`.
+- `x`: the argument, `0 <= x <= 1e5`.
+
+**Result:** the value of J and Y.
+
+**It fails when:** `|nu|` is above 200 or `x` is outside the range (invalid input), or the result is outside the range of f64 or not supported (no value).
+
+**Example:** `bessel_jy_nu(0.5_f64, 1.0_f64)` is (0.6713967071418031, -0.4310988680183761).
+
+### bessel_i_nu
+
+**In plain words:** Gives the modified Bessel function I of real order. Use it for round shapes with a fractional order.
+
+**Inputs:**
+- `nu`: the order, a real number, `|nu| <= 200`.
+- `x`: the argument, `0 <= x <= 1e5`.
+
+**Result:** the value of I.
+
+**It fails when:** `|nu|` is above 200 or `x` is outside the range (invalid input), or the result is outside the range of f64 or not supported (no value).
+
+**Example:** `bessel_i_nu(0.5_f64, 1.0_f64)` is 0.9376748882454876.
+
+### bessel_k_nu
+
+**In plain words:** Gives the modified Bessel function K of real order. Use it for round shapes with a fractional order.
+
+**Inputs:**
+- `nu`: the order, a real number, `|nu| <= 200`.
+- `x`: the argument, `0 <= x <= 1e5`.
+
+**Result:** the value of K.
+
+**It fails when:** `|nu|` is above 200 or `x` is outside the range (invalid input), or the result is outside the range of f64 or not supported (no value).
+
+**Example:** `bessel_k_nu(0.5_f64, 1.0_f64)` is 0.4610685044478946.
+
+### bessel_i_nu_scaled
+
+**In plain words:** Gives the scaled I, `exp(-x) I_nu(x)`. Use it for round shapes with a fractional order.
+
+**Inputs:**
+- `nu`: the order, a real number, `|nu| <= 200`.
+- `x`: the argument, `0 <= x <= 1e5`.
+
+**Result:** the value of e^-x I.
+
+**It fails when:** `|nu|` is above 200 or `x` is outside the range (invalid input), or the result is outside the range of f64 or not supported (no value).
+
+**Example:** `bessel_i_nu_scaled(0.5_f64, 1.0_f64)` is 0.3449513138882446.
+
+### bessel_k_nu_scaled
+
+**In plain words:** Gives the scaled K, `exp(x) K_nu(x)`. Use it for round shapes with a fractional order.
+
+**Inputs:**
+- `nu`: the order, a real number, `|nu| <= 200`.
+- `x`: the argument, `0 <= x <= 1e5`.
+
+**Result:** the value of e^x K.
+
+**It fails when:** `|nu|` is above 200 or `x` is outside the range (invalid input), or the result is outside the range of f64 or not supported (no value).
+
+**Example:** `bessel_k_nu_scaled(0.5_f64, 1.0_f64)` is 1.2533141373155.
+
+### bessel_ik_nu
+
+**In plain words:** Gives the pair (I, K) of real order in one call. Use it for round shapes with a fractional order.
+
+**Inputs:**
+- `nu`: the order, a real number, `|nu| <= 200`.
+- `x`: the argument, `0 <= x <= 1e5`.
+
+**Result:** the value of I and K.
+
+**It fails when:** `|nu|` is above 200 or `x` is outside the range (invalid input), or the result is outside the range of f64 or not supported (no value).
+
+**Example:** `bessel_ik_nu(0.5_f64, 1.0_f64)` is (0.9376748882454876, 0.4610685044478946).
+
+### bessel_j_nu_u
+
+**In plain words:** Gives J of real order with a standard uncertainty in `x`. The order has no uncertainty.
+
+**Inputs:**
+- `nu`: exact order, `-199 <= nu <= 200`.
+- `x`: a `Measured` number, `0 < x <= 1e5`.
+
+**Result:** the value of `bessel_j_nu` and `|slope| * std_dev`; the slope is from a recurrence (derived and confirmed with mpmath).
+
+**It fails when:** the plain call fails (invalid input), `std_dev` is invalid, or the slope needs `x = 0` or an order below -200 (not supported).
+
+**Example:** `bessel_j_nu_u(0.5_f64, Measured::new(1.0, 0.01).unwrap())` has the value of `bessel_j_nu(0.5, 1.0)`.
+
+### bessel_y_nu_u
+
+**In plain words:** Gives Y of real order with a standard uncertainty in `x`. The order has no uncertainty.
+
+**Inputs:**
+- `nu`: exact order, `-199 <= nu <= 200`.
+- `x`: a `Measured` number, `0 < x <= 1e5`.
+
+**Result:** the value of `bessel_y_nu` and `|slope| * std_dev`; the slope is from a recurrence (derived and confirmed with mpmath).
+
+**It fails when:** the plain call fails (invalid input), `std_dev` is invalid, or the slope needs `x = 0` or an order below -200 (not supported).
+
+**Example:** `bessel_y_nu_u(0.5_f64, Measured::new(1.0, 0.01).unwrap())` has the value of `bessel_y_nu(0.5, 1.0)`.
+
+### bessel_i_nu_u
+
+**In plain words:** Gives I of real order with a standard uncertainty in `x`. The order has no uncertainty.
+
+**Inputs:**
+- `nu`: exact order, `-199 <= nu <= 200`.
+- `x`: a `Measured` number, `0 < x <= 1e5`.
+
+**Result:** the value of `bessel_i_nu` and `|slope| * std_dev`; the slope is from a recurrence (derived and confirmed with mpmath).
+
+**It fails when:** the plain call fails (invalid input), `std_dev` is invalid, or the slope needs `x = 0` or an order below -200 (not supported).
+
+**Example:** `bessel_i_nu_u(0.5_f64, Measured::new(1.0, 0.01).unwrap())` has the value of `bessel_i_nu(0.5, 1.0)`.
+
+### bessel_k_nu_u
+
+**In plain words:** Gives K of real order with a standard uncertainty in `x`. The order has no uncertainty.
+
+**Inputs:**
+- `nu`: exact order, `-199 <= nu <= 200`.
+- `x`: a `Measured` number, `0 < x <= 1e5`.
+
+**Result:** the value of `bessel_k_nu` and `|slope| * std_dev`; the slope is from a recurrence (derived and confirmed with mpmath).
+
+**It fails when:** the plain call fails (invalid input), `std_dev` is invalid, or the slope needs `x = 0` or an order below -200 (not supported).
+
+**Example:** `bessel_k_nu_u(0.5_f64, Measured::new(1.0, 0.01).unwrap())` has the value of `bessel_k_nu(0.5, 1.0)`.
+
+### bessel_i_nu_scaled_u
+
+**In plain words:** Gives e^-x I of real order with a standard uncertainty in `x`. The order has no uncertainty.
+
+**Inputs:**
+- `nu`: exact order, `-199 <= nu <= 200`.
+- `x`: a `Measured` number, `0 < x <= 1e5`.
+
+**Result:** the value of `bessel_i_nu_scaled` and `|slope| * std_dev`; the slope is from a recurrence (derived and confirmed with mpmath).
+
+**It fails when:** the plain call fails (invalid input), `std_dev` is invalid, or the slope needs `x = 0` or an order below -200 (not supported).
+
+**Example:** `bessel_i_nu_scaled_u(0.5_f64, Measured::new(1.0, 0.01).unwrap())` has the value of `bessel_i_nu_scaled(0.5, 1.0)`.
+
+### bessel_k_nu_scaled_u
+
+**In plain words:** Gives e^x K of real order with a standard uncertainty in `x`. The order has no uncertainty.
+
+**Inputs:**
+- `nu`: exact order, `-199 <= nu <= 200`.
+- `x`: a `Measured` number, `0 < x <= 1e5`.
+
+**Result:** the value of `bessel_k_nu_scaled` and `|slope| * std_dev`; the slope is from a recurrence (derived and confirmed with mpmath).
+
+**It fails when:** the plain call fails (invalid input), `std_dev` is invalid, or the slope needs `x = 0` or an order below -200 (not supported).
+
+**Example:** `bessel_k_nu_scaled_u(0.5_f64, Measured::new(1.0, 0.01).unwrap())` has the value of `bessel_k_nu_scaled(0.5, 1.0)`.
+
+The `f32` calls are the same generic functions: `bessel_j_nu(0.5_f32, 1.0_f32)`. There are no separate `_f32` names.
+
 ## Airy functions
 These functions solve `y'' = x y`. They describe a wave near a turning point: light near a rainbow, a quantum particle in a linear field. `Ai` falls for positive `x` and `Bi` grows; both oscillate for negative `x`. Each function has a scaled form for `x >= 0` that does not underflow or overflow, and a function that gives the first zeros.
 ### airy_ai
