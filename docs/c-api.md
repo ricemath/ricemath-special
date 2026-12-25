@@ -1968,6 +1968,8 @@ value is written. `rm_special_function_id(name, &id)` gives the id of a name (0 
 code 1 for an unknown name and nothing written. `rm_special_function_count`, `rm_special_function_arity`
 and `rm_special_function_name` describe the table.
 
+See the [bulk data guide](guide/bulk-data.md) for examples (one column, a constant input, failed rows, chunks, threads) and [benchmarks](benchmarks.md#bulk-calls).
+
 ## Errors
 
 A function returns 0 on success. Otherwise the code is `kind + 256 * (position + 1)`, where position 0 is

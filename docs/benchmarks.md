@@ -105,8 +105,7 @@ nice -n 10 cargo bench --offline --locked -j 2 --bench bulk_calls
 cargo build --release -p ricemath-special-capi && PYTHONPATH=python python3 benches/bulk_calls.py
 ```
 
-Reading the table: in Python the loop costs about ten times more than the bulk call, because each
-plain call crosses into the library and builds its error detail. In Rust the loop has no such cost
+Reading the table: in Python the loop costs about ten times more than the bulk call. In Rust the loop has no such cost
 and the bulk call equals the loop within noise: `erf` itself takes about 540 ns, so the call
 overhead does not show. The same numbers are in `docs/bulk-facts.json`, and
 `tools/check_bulk.py` compares its counts with the code. See the

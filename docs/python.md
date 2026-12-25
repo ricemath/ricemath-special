@@ -210,6 +210,8 @@ released during the call, so parts of the rows can run on several threads.
 | `call_array` | `rm_special_call_batch` | `call_array(name, inputs)`: lists, NumPy arrays, pandas columns; returns `(values, status)`; needs the extra `pip install pyrmathspecial[numpy]` |
 | `function_id` (in `pyrmathspecial._bulk`) | `rm_special_function_id` | the id of a name; `KeyError` for an unknown name |
 
+See the [bulk data guide](guide/bulk-data.md) for examples (one column, a constant input, failed rows, chunks, threads) and [benchmarks](benchmarks.md#bulk-calls).
+
 ## Threads
 
 The C library has no state; its [Thread rule](c-api.md#rules) permits calls from any thread at the
