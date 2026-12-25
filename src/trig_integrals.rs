@@ -45,29 +45,34 @@ fn cos64(x: f64) -> f64 {
 
 /// Clenshaw sum of the Chebyshev series `c` at `t`.
 pub(crate) fn clenshaw(c: &[f64], t: f64) -> f64 {
+    let Some((&first, rest)) = c.split_first() else {
+        return 0.0;
+    };
     let (mut b1, mut b2) = (0.0, 0.0);
-    for &a in c[1..].iter().rev() {
+    for &a in rest.iter().rev() {
         let b0 = 2.0 * t * b1 - b2 + a;
         b2 = b1;
         b1 = b0;
     }
-    t * b1 - b2 + c[0]
+    t * b1 - b2 + first
 }
 
 /// Value of a fitted family at `x >= edges[0]`: an interval series, or the tail in `u = x^-power`.
 pub(crate) fn fitted(edges: &[f64], rows: &[&[f64]], tail: &[f64], power: u32, x: f64) -> f64 {
-    let last = edges.len() - 1;
-    if x < edges[last] {
-        let i = edges[1..last].iter().take_while(|&&e| e <= x).count();
-        let (a, b) = (edges[i], edges[i + 1]);
-        return clenshaw(rows[i], (2.0 * x - a - b) / (b - a));
+    for (w, row) in edges.windows(2).zip(rows) {
+        if let [a, b] = *w {
+            if x < b {
+                return clenshaw(row, (2.0 * x - a - b) / (b - a));
+            }
+        }
     }
+    let edge = edges.last().copied().unwrap_or(f64::NAN);
     let inv = |x: f64| 1.0 / x;
     let (u, umax) = match power {
-        1 => (inv(x), inv(edges[last])),
-        2 => (inv(x) * inv(x), inv(edges[last]) * inv(edges[last])),
+        1 => (inv(x), inv(edge)),
+        2 => (inv(x) * inv(x), inv(edge) * inv(edge)),
         _ => {
-            let (a, b) = (inv(x) * inv(x), inv(edges[last]) * inv(edges[last]));
+            let (a, b) = (inv(x) * inv(x), inv(edge) * inv(edge));
             (a * a, b * b)
         }
     };
@@ -271,7 +276,7 @@ pub fn sin_integral<T: Float>(x: T) -> Result<T, Error> {
 ///
 /// # See also
 ///
-/// - [`sin_integral`]: `Si(x)`.
+/// - [`sin_integral`]: the sine integral itself.
 pub fn sin_integral_si<T: Float>(x: T) -> Result<T, Error> {
     check_finite("x", x)?;
     let v = x.to_f64();
@@ -332,7 +337,7 @@ pub fn cos_integral<T: Float>(x: T) -> Result<T, Error> {
 ///
 /// # See also
 ///
-/// - [`cos_integral`]: `Ci(x)`.
+/// - [`cos_integral`]: the cosine integral for positive `x`.
 pub fn cos_integral_cin<T: Float>(x: T) -> Result<T, Error> {
     check_finite("x", x)?;
     let v = x.to_f64().abs();
@@ -493,7 +498,7 @@ fn sinh_over_x(x: f64) -> f64 {
         return 1.0;
     }
     let em1 = Float::exp_m1(x);
-    0.5 * (em1 + em1 / (em1 + 1.0)) / x
+    em1.midpoint(em1 / (em1 + 1.0)) / x
 }
 
 const OPEN_LOW: Option<(&str, f64, f64)> = Some(("x", 0.0, f64::INFINITY));
