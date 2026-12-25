@@ -3505,7 +3505,7 @@ These functions compute the Riemann zeta function and the Dirichlet L-functions 
 
 These functions of the bulk table have a short section here: a plain-words line, the inputs and the sources. Their long description is in the Rust docs of the function.
 
-### binomial
+#### binomial
 
 **In plain words:** Gives the binomial coefficient: the number of ways to choose `k` items from `n`, for real `n` and `k`.
 
@@ -3514,7 +3514,7 @@ These functions of the bulk table have a short section here: a plain-words line,
 **Sources:** `spec/binomial.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
-### ln_binomial
+#### ln_binomial
 
 **In plain words:** Gives the natural logarithm of the binomial coefficient. Use it when the coefficient is too big to store.
 
@@ -3523,7 +3523,7 @@ These functions of the bulk table have a short section here: a plain-words line,
 **Sources:** `spec/binomial.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
-### ln_pochhammer
+#### ln_pochhammer
 
 **In plain words:** Gives the natural logarithm of the rising product `x (x+1) ... (x+n-1)`. Use it when the product is too big to store.
 
@@ -3532,7 +3532,7 @@ These functions of the bulk table have a short section here: a plain-words line,
 **Sources:** `spec/binomial.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
-### expint_e1
+#### expint_e1
 
 **In plain words:** Gives the exponential integral E1 of `x`, the integral from `x` to infinity of exp(-t)/t.
 
@@ -3541,7 +3541,7 @@ These functions of the bulk table have a short section here: a plain-words line,
 **Sources:** `spec/expint.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
-### student_t_cdf
+#### student_t_cdf
 
 **In plain words:** Gives the chance that a Student t variable with `df` degrees of freedom is at or below `t`.
 
@@ -3550,7 +3550,7 @@ These functions of the bulk table have a short section here: a plain-words line,
 **Sources:** `spec/beta_distributions.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
-### normal_quantile
+#### normal_quantile
 
 **In plain words:** Gives the value `x` where the normal distribution has the lower chance `p`. It is the inverse of `normal_cdf`.
 
@@ -3559,7 +3559,7 @@ These functions of the bulk table have a short section here: a plain-words line,
 **Sources:** `spec/normal_quantile.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
-### normal_quantile_upper
+#### normal_quantile_upper
 
 **In plain words:** Gives the value `x` where the normal distribution has the upper chance `q`. Use it for a small upper tail.
 
@@ -3568,7 +3568,7 @@ These functions of the bulk table have a short section here: a plain-words line,
 **Sources:** `spec/normal_quantile.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
-### ln_normal_quantile
+#### ln_normal_quantile
 
 **In plain words:** Gives the value `x` where the logarithm of the normal lower chance is `ln_p`. Use it when the chance is too small to store.
 
@@ -3577,7 +3577,7 @@ These functions of the bulk table have a short section here: a plain-words line,
 **Sources:** `spec/normal_quantile.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
-### erfi
+#### erfi
 
 **In plain words:** Gives the imaginary error function: erf of an imaginary argument, divided by i.
 
@@ -3586,7 +3586,7 @@ These functions of the bulk table have a short section here: a plain-words line,
 **Sources:** `spec/erfi_normal.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
-### ln_erfc
+#### ln_erfc
 
 **In plain words:** Gives the natural logarithm of erfc(x) without underflow in the tail.
 
@@ -3595,7 +3595,7 @@ These functions of the bulk table have a short section here: a plain-words line,
 **Sources:** `spec/erfi_normal.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
-### normal_cdf
+#### normal_cdf
 
 **In plain words:** Gives the chance that a standard normal variable is at or below `x`.
 
@@ -3604,7 +3604,7 @@ These functions of the bulk table have a short section here: a plain-words line,
 **Sources:** `spec/erfi_normal.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
-### ln_normal_cdf
+#### ln_normal_cdf
 
 **In plain words:** Gives the natural logarithm of the standard normal chance at or below `x`. It does not underflow in the tail.
 
