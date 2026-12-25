@@ -1,0 +1,23 @@
+name: bessel_real_jy
+module: bessel_real
+status: implemented
+row: SPECIAL-BESSEL-REAL-ORDER-RS-2
+functions: [bessel_j_nu, bessel_y_nu, bessel_jy_nu]
+signatures: "pub fn bessel_j_nu<T: Float>(nu: T, x: T) -> Result<T, Error>; pub fn bessel_y_nu<T: Float>(nu: T, x: T) -> Result<T, Error>; pub fn bessel_jy_nu<T: Float>(nu: T, x: T) -> Result<(T, T), Error>"
+summary: "Bessel functions J and Y of real order nu and the pair call"
+fixture: ../data/bessel_real/jy.tsv bessel_jy_nu
+formula: "whole order calls the integer functions; other order: power series DLMF 10.2.2 for J_nu and J_-nu, Y from DLMF 10.2.3; a rounding bound decides between an answer and the error not supported"
+range_note: "|nu| <= 200, 0 <= x <= 1e5, else InvalidInput; x = 0 gives the limits (J_0 = 1, J_nu = 0, Y = -infinity; negative non-whole nu is NoValue, not supported); non-whole nu with larger x, and Y near a whole nu, give NoValue (not supported), region in docs/expansion/bessel-real-order-rs.md; relative error 2.2e-15 outside the transition region; fixture tests/data/bessel_real/jy.tsv"
+citations:
+  - source: "NIST DLMF 10.2.2 and 10.2.3 as quoted in the task text (read: via the task text); the reflection of Gamma and the Gamma(20 + a) product are derived, not read"
+    locator: "10.2.2, 10.2.3 (via the task SPECIAL-BESSEL-REAL-ORDER-RS-2)"
+    read: via
+    via: "task SPECIAL-BESSEL-REAL-ORDER-RS-2"
+validation:
+  - route: O # mpmath besselj, bessely at 60 digits, 1139 points
+    test: tests/bessel_real_jy.rs
+  - route: X # whole order against the integer functions of bessel (2 ulp)
+    test: tests/bessel_real_jy.rs
+  - route: P # closed form J_1/2, spot values, limits at zero, errors
+    test: tests/bessel_real_jy.rs
+types: [f64]
