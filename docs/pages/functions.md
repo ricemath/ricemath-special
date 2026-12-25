@@ -2182,6 +2182,351 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **How it fits:** Real-order companion of [bessel_in](#bessel_in) and [bessel_kn](#bessel_kn).
 
+
+## Stable helper functions
+
+Small functions that avoid the loss of digits of plain `exp` and `ln`. They are in the module `ricemath_special::stable`, generic over `f32` and `f64`, and allocate nothing. Accuracy: 2 ulp.
+
+#### log1pexp
+
+**In plain words:** Gives ln(1 + e^x). Use it where the plain formula loses digits.
+
+**Inputs:**
+- `x`: a real number, no unit.
+
+**Result:** A positive number.
+
+**It fails when:** Never. NaN gives NaN.
+
+**Method:** `ln_1p(e^x)` for `x <= 0` and `x + ln_1p(e^-x)` above 0.
+
+**More detail:** It does not overflow for large `x`. For example `log1pexp(-40.0)` is 4.248354255291589e-18. Slope: `expit(x)` (`log1pexp_u`).
+
+**How it fits:** Next to [expit](#expit), [log_expit](#log_expit).
+
+#### log1mexp
+
+**In plain words:** Gives ln(1 - e^x) for x at most 0. Use it where the plain formula loses digits.
+
+**Inputs:**
+- `x`: a real number, no unit, at most 0.
+
+**Result:** A value at most 0; `-infinity` at `x = 0`.
+
+**It fails when:** `x` above 0 or NaN (invalid input).
+
+**Method:** `ln(-expm1(x))` for `x` above -ln 2, else `ln_1p(-e^x)`.
+
+**More detail:** For example `log1mexp(-1e-10)` is -23.025850929990457.
+
+**How it fits:** Next to [log1pexp](#log1pexp), [logsubexp](#logsubexp).
+
+#### logaddexp
+
+**In plain words:** Gives ln(e^a + e^b). Use it where the plain formula loses digits.
+
+**Inputs:**
+- `a`, `b`: real numbers, no unit.
+
+**Result:** A real number.
+
+**It fails when:** Never. NaN gives NaN.
+
+**Method:** The larger argument plus `log1pexp(-|a - b|)`.
+
+**More detail:** For example `logaddexp(1000.0, 1000.0)` is 1000.6931471805599.
+
+**How it fits:** Next to [logsumexp](#logsumexp).
+
+#### logsubexp
+
+**In plain words:** Gives ln(e^a - e^b) for a at least b. Use it where the plain formula loses digits.
+
+**Inputs:**
+- `a`, `b`: real numbers, no unit, `a >= b`.
+
+**Result:** A real number; `-infinity` when `a = b`.
+
+**It fails when:** `a` below `b`, NaN, or `a = b = +infinity` (invalid input).
+
+**Method:** `a + log1mexp(b - a)`.
+
+**More detail:** For example `logsubexp(ln 2, 0)` is 0 (to rounding).
+
+**How it fits:** Next to [log1mexp](#log1mexp), [logaddexp](#logaddexp).
+
+#### logsumexp
+
+**In plain words:** Gives ln of the sum of e^x_i over a slice. Use it where the plain formula loses digits.
+
+**Inputs:**
+- `xs`: a slice of real numbers, no unit.
+
+**Result:** A real number. The empty slice gives `-infinity`; a `+infinity` member gives `+infinity`; a NaN member gives NaN.
+
+**It fails when:** Never.
+
+**Method:** The largest member `m` plus `ln_1p` of the sum of `e^(x_i - m)` over the other members.
+
+**More detail:** `logsumexp_weighted(xs, weights)` returns `(ln|s|, sign)` for `s = sum w_i e^(x_i)`; slices of different length are an invalid input. For example `logsumexp(&[1000.0, 1000.0, 1000.0])` is 1001.0986122886682.
+
+**How it fits:** Next to [logaddexp](#logaddexp).
+
+#### logit
+
+**In plain words:** Gives ln(p / (1 - p)). Use it where the plain formula loses digits.
+
+**Inputs:**
+- `p`: a real number, no unit, from 0 to 1.
+
+**Result:** A real number; `-infinity` at 0 and `+infinity` at 1.
+
+**It fails when:** `p` outside 0 to 1, or NaN (invalid input).
+
+**Method:** `ln_1p((2p - 1)/(1 - p))` for `p` from 1/4 to 3/4, else `ln(p/(1 - p))`.
+
+**More detail:** For example `logit(0.5)` is 0. Slope: `1/(p (1 - p))` (`logit_u`).
+
+**How it fits:** Next to [expit](#expit).
+
+#### expit
+
+**In plain words:** Gives 1 / (1 + e^-x), the logistic function. Use it where the plain formula loses digits.
+
+**Inputs:**
+- `x`: a real number, no unit.
+
+**Result:** A number from 0 to 1.
+
+**It fails when:** Never. NaN gives NaN.
+
+**Method:** One formula for each sign of `x`, so `e^x` never overflows.
+
+**More detail:** For example `expit(0.0)` is 0.5. Slope: `expit(x) (1 - expit(x))` (`expit_u`).
+
+**How it fits:** Next to [logit](#logit), [log_expit](#log_expit).
+
+#### log_expit
+
+**In plain words:** Gives ln(expit(x)). Use it where the plain formula loses digits.
+
+**Inputs:**
+- `x`: a real number, no unit.
+
+**Result:** A number at most 0.
+
+**It fails when:** Never. NaN gives NaN.
+
+**Method:** `-log1pexp(-x)`.
+
+**More detail:** For example `log_expit(-1000.0)` is -1000.
+
+**How it fits:** Next to [expit](#expit), [log1pexp](#log1pexp).
+
+#### xlogy
+
+**In plain words:** Gives x ln y, with 0 when x = 0. Use it where the plain formula loses digits.
+
+**Inputs:**
+- `x`, `y`: real numbers, no unit.
+
+**Result:** A real number.
+
+**It fails when:** Never. A negative `y` gives NaN.
+
+**Method:** The product, with the case `x = 0` first (also for `y = 0`).
+
+**More detail:** For example `xlogy(0.0, 0.0)` is 0. Slopes: `ln y` and `x/y` (`xlogy_u`).
+
+**How it fits:** Next to [xlog1py](#xlog1py).
+
+#### xlog1py
+
+**In plain words:** Gives x ln(1 + y), with 0 when x = 0. Use it where the plain formula loses digits.
+
+**Inputs:**
+- `x`, `y`: real numbers, no unit.
+
+**Result:** A real number.
+
+**It fails when:** Never.
+
+**Method:** The product with `ln_1p(y)`.
+
+**More detail:** For example `xlog1py(2.0, 1e-10)` is 2e-10 to full precision.
+
+**How it fits:** Next to [xlogy](#xlogy).
+
+#### entr
+
+**In plain words:** Gives -x ln x. Use it where the plain formula loses digits.
+
+**Inputs:**
+- `x`: a real number, no unit.
+
+**Result:** `-x ln x` for `x > 0`, 0 at 0, `-infinity` below 0.
+
+**It fails when:** Never.
+
+**Method:** The product.
+
+**More detail:** For example `entr(1.0)` is 0.
+
+**How it fits:** Next to [rel_entr](#rel_entr).
+
+#### rel_entr
+
+**In plain words:** Gives x ln(x / y). Use it where the plain formula loses digits.
+
+**Inputs:**
+- `x`, `y`: real numbers, no unit.
+
+**Result:** `x ln(x/y)` for both above 0; 0 for `x = 0` and `y >= 0`; else `+infinity`.
+
+**It fails when:** Never.
+
+**Method:** `ln_1p((x - y)/y)` when `x/y` is between 1/2 and 2, else `ln(x/y)` (a difference of logs when the ratio leaves the range).
+
+**More detail:** For example `rel_entr(1.0, 2.0)` is -0.6931471805599453.
+
+**How it fits:** Next to [entr](#entr).
+
+#### sinc
+
+**In plain words:** Gives sin(x) / x. Use it where the plain formula loses digits.
+
+**Inputs:**
+- `x`: a real number in radian.
+
+**Result:** A number from about -0.22 to 1; 1 at 0; 0 for infinite `x`.
+
+**It fails when:** Never.
+
+**Method:** `sin(x)/x`.
+
+**More detail:** This is not the NumPy `sinc`: that one is [sinc_pi](#sinc_pi). Slope: `(cos x - sinc x)/x` (`sinc_u`). For example `sinc(1.0)` is 0.8414709848078965.
+
+**How it fits:** Next to [sinc_pi](#sinc_pi).
+
+#### sinc_pi
+
+**In plain words:** Gives sin(pi x) / (pi x), the NumPy sinc. Use it where the plain formula loses digits.
+
+**Inputs:**
+- `x`: a real number in half turns.
+
+**Result:** A number from about -0.22 to 1; exact 0 at the whole numbers other than 0.
+
+**It fails when:** Never.
+
+**Method:** `x` is reduced modulo 2 before the multiplication by pi.
+
+**More detail:** For example `sinc_pi(3.0)` is exactly 0 and `sinc_pi(0.5)` is 0.6366197723675814.
+
+**How it fits:** Next to [sinc](#sinc).
+
+#### cosm1
+
+**In plain words:** Gives cos(x) - 1. Use it where the plain formula loses digits.
+
+**Inputs:**
+- `x`: a real number in radian.
+
+**Result:** A number from -2 to 0.
+
+**It fails when:** Never.
+
+**Method:** `-2 sin^2(x/2)`.
+
+**More detail:** For example `cosm1(1e-5)` is -4.9999999999583333e-11.
+
+**How it fits:** Next to [exprel](#exprel).
+
+#### exprel
+
+**In plain words:** Gives (e^x - 1) / x. Use it where the plain formula loses digits.
+
+**Inputs:**
+- `x`: a real number, no unit.
+
+**Result:** A positive number; 1 at 0.
+
+**It fails when:** Never.
+
+**Method:** `expm1(x)/x`; for large `x` the exponential is split in two halves.
+
+**More detail:** For example `exprel(1e-10)` is 1.00000000005. Slope: `(e^x - exprel)/x` (`exprel_u`).
+
+**How it fits:** Next to [powm1](#powm1).
+
+#### powm1
+
+**In plain words:** Gives x^y - 1. Use it where the plain formula loses digits.
+
+**Inputs:**
+- `x`, `y`: real numbers, no unit. `x` below 0 needs a whole number `y`.
+
+**Result:** A real number.
+
+**It fails when:** NaN, or `x` below 0 with a non-whole `y` (invalid input).
+
+**Method:** `expm1(y ln x)` when `|y ln x|` is below 1/2, else the plain power minus 1.
+
+**More detail:** For example `powm1(2.0, 0.5)` is 0.41421356237309503.
+
+**How it fits:** Next to [exprel](#exprel).
+
+#### sqrt1pm1
+
+**In plain words:** Gives sqrt(1 + x) - 1. Use it where the plain formula loses digits.
+
+**Inputs:**
+- `x`: a real number, no unit, at least -1.
+
+**Result:** A number at least -1.
+
+**It fails when:** `x` below -1 or NaN (invalid input).
+
+**Method:** `x/(sqrt(1 + x) + 1)`.
+
+**More detail:** For example `sqrt1pm1(1e-10)` is 4.9999999998750e-11 (to full precision).
+
+**How it fits:** Next to [log1pmx](#log1pmx).
+
+#### log1pmx
+
+**In plain words:** Gives ln(1 + x) - x. Use it where the plain formula loses digits.
+
+**Inputs:**
+- `x`: a real number, no unit, above -1.
+
+**Result:** A number at most 0; `-infinity` for `x = +infinity`.
+
+**It fails when:** `x` at most -1 or NaN (invalid input).
+
+**Method:** The series `-x^2/2 + x^3/3 - ...` (Horner's rule) for `|x|` below 1/2, else `ln_1p(x) - x`.
+
+**More detail:** For example `log1pmx(1e-4)` is -4.9996666916646668e-9.
+
+**How it fits:** Next to [sqrt1pm1](#sqrt1pm1).
+
+#### hypot3
+
+**In plain words:** Gives sqrt(x^2 + y^2 + z^2). Use it where the plain formula loses digits.
+
+**Inputs:**
+- `x`, `y`, `z`: real numbers, same unit.
+
+**Result:** A number at least 0, in the unit of the inputs.
+
+**It fails when:** Never. An infinite input gives `+infinity`, else NaN gives NaN.
+
+**Method:** The direct root, or the arguments divided by the largest magnitude when a square could overflow or underflow.
+
+**More detail:** For example `hypot3(2.0, 3.0, 6.0)` is 7 and `hypot3(1e200, 1e200, 1e200)` is finite.
+
+**How it fits:** Next to [logsumexp](#logsumexp).
+
 ## Polylogarithm, Fermi-Dirac and Bose-Einstein integrals
 
 The polylogarithm `Li_s(x)` is the sum of `x^n / n^s` for `n = 1, 2, ...`. The Fermi-Dirac integral `F_s(x)` gives the carrier density of a degenerate gas; the Bose-Einstein integral `G_s(x)` gives the density of a Bose gas. They are linked by `F_s(x) = -Li_{s+1}(-e^x)` and `G_s(x) = Li_{s+1}(e^x)`. Both integrals include the factor `1/Gamma(s+1)`: some physics texts leave it out, so multiply by `Gamma(s+1)` to get their integral. The functions work for `f32` and `f64`. See `docs/expansion/polylog-and-fermi-dirac-rs.md`.
