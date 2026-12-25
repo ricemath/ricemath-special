@@ -29,3 +29,8 @@ main = "errors.f90"
 name = "airy_bessel"
 source-dir = "test"
 main = "airy_bessel.f90"
+
+[[test]]
+name = "stable"
+source-dir = "test"
+main = "stable.f90"
