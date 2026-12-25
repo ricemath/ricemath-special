@@ -1626,6 +1626,8 @@ Newest first. The [full changelog](https://github.com/ricemath/ricemath-special/
 
 ## Uncertain inputs
 
+A guide for all languages: [numbers with an uncertainty](https://github.com/ricemath/ricemath-special/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 A measurement is any object with numeric `nominal` and `std_dev` attributes. The same function
 accepts it in place of a number, next to plain numbers or other measurements. Plain calls do not
 change. This example compares the two calls side by side:

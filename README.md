@@ -980,6 +980,18 @@ The report gives, for each function, a `worst` value. It is the largest error, d
 The largest `worst` value is 18.44, for `beta_inc_inv` in `f32`.
 This value is not a bound in ulps (units in the last place). These are results on test rows, not guarantees over the full domain.
 
+## Numbers with an uncertainty
+
+Use this section only if your inputs have a standard deviation. The plain call above does not change.
+
+```rust
+use ricemath_special::{erf, erf::erf_u, uncertain::Measured};
+let plain = erf(0.5_f64)?;                              // a number
+let result = erf_u(Measured::new(0.5_f64, 0.01)?)?;     // value and std_dev
+```
+
+`result.value` has the bits of `plain`. `result.std_dev` is the standard deviation of the result. An input near a limit gives a warning. See the [guide](https://github.com/ricemath/ricemath-special/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 ## Sources
 
 The code is written new, from the mathematical definitions. No code of another library was copied or ported.
