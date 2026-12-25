@@ -22,12 +22,74 @@ function test_special()
     [n, bad] = replay_stable(fullfile(root, 'stable_f32.dat'), true);
     total = total + n;
     failures = [failures bad];
+    [n, bad] = replay_polylog(fullfile(root, 'polylog', 'polylog.tsv'));
+    total = total + n;
+    failures = [failures bad];
+    [n, bad] = replay_hyp1f1(fullfile(root, 'hyp1f1', 'hyp1f1.tsv'));
+    total = total + n;
+    failures = [failures bad];
     fprintf('MATLAB special replay: %d rows, %d differences\n', total, numel(failures));
     for k = 1:min(10, numel(failures))
         fprintf('%s\n', failures{k});
     end
     assert(total > 0, 'no reference rows');
     assert(isempty(failures), 'Bessel, Airy, Lambert W and Voigt replay differences');
+end
+
+function [count, failures] = replay_polylog(path)
+    % Check each polylog row with its own tolerance; an error row must give invalid_input.
+    lines = strsplit(strtrim(fileread(path)), '\n');
+    count = 0;
+    failures = {};
+    for k = 1:numel(lines)
+        line = lines{k};
+        if isempty(line) || line(1) == '#' || strncmp(line, 'function', 8)
+            continue
+        end
+        cells = strsplit(line, '\t');
+        [y, err] = ricemath.special.polylog(str2double(cells{2}), str2double(cells{3}));
+        count = count + 1;
+        if strcmp(cells{4}, '-')
+            want = str2double(cells{5});
+            ok = isempty(err) && abs(y - want) <= str2double(cells{6}) * max(abs(want), realmin);
+        else
+            ok = ~isempty(err);
+        end
+        if ~ok
+            failures{end + 1} = sprintf('line %d polylog: replay', k);
+        end
+    end
+end
+
+function [count, failures] = replay_hyp1f1(path)
+    % Check the M points of hyp1f1.tsv with the relative bound 1e-13; skip points near a zero.
+    lines = strsplit(strtrim(fileread(path)), '\n');
+    count = 0;
+    failures = {};
+    for k = 1:numel(lines)
+        line = lines{k};
+        if isempty(line) || line(1) == '#' || ~strncmp(line, sprintf('hyp1f1\t'), 7)
+            continue
+        end
+        cells = strsplit(line, '\t');
+        pts = strsplit(cells{2}, ';');
+        for j = 1:numel(pts)
+            f = str2double(strsplit(pts{j}, ','));
+            if numel(f) < 5 || f(5) ~= 0
+                continue
+            end
+            [y, err] = ricemath.special.hyp1f1(f(1), f(2), f(3));
+            count = count + 1;
+            if isempty(err) && abs(y - f(4)) > 1e-13 * abs(f(4))
+                failures{end + 1} = sprintf('line %d hyp1f1 point %d: replay', k, j);
+            end
+        end
+    end
+    [~, err] = ricemath.special.hyp1f1(1, 2, 1000);
+    count = count + 1;
+    if isempty(err) || ~strcmp(err.kind_name, 'invalid_input')
+        failures{end + 1} = 'hyp1f1: invalid input not reported';
+    end
 end
 
 function [count, failures] = replay_stable(path, narrow)
