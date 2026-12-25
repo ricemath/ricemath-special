@@ -137,7 +137,7 @@ def test_without_numpy_call_batch_works_and_call_array_names_the_extra() -> None
         "    assert 'numpy' in str(e) and 'pyrmathspecial[numpy]' in str(e)\n"
         "else:\n    raise SystemExit('no ImportError')\n"
     )
-    env = {**os.environ, "PYTHONPATH": os.pathsep.join([str(_ROOT), *sys.path[:1]])}
+    env = os.environ | {"PYTHONPATH": os.pathsep.join([str(_ROOT), *sys.path[:1]])}
     done = subprocess.run(
         [sys.executable, "-c", script],
         env=env,
