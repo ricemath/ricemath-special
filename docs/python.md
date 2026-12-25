@@ -204,11 +204,11 @@ One call into the library for a whole array. Each row has the bits of the plain 
 gets NaN and a status that is not 0, and the other rows are unchanged. The interpreter lock is
 released during the call, so parts of the rows can run on several threads.
 
-| Python function | C function | Input |
+| Python function | C function | Call and input |
 |---|---|---|
-| `call_batch(name, inputs, outputs, status)` | `rm_special_call_batch` | float64 buffers (`array.array`, NumPy, `memoryview`); needs no package |
-| `call_array(name, inputs)` | `rm_special_call_batch` | lists, NumPy arrays, pandas columns; returns `(values, status)`; needs the extra `pip install pyrmathspecial[numpy]` |
-| `function_id(name)` | `rm_special_function_id` | the id of a name; `KeyError` for an unknown name |
+| `call_batch` | `rm_special_call_batch` | `call_batch(name, inputs, outputs, status)`: float64 buffers (`array.array`, NumPy, `memoryview`); needs no package |
+| `call_array` | `rm_special_call_batch` | `call_array(name, inputs)`: lists, NumPy arrays, pandas columns; returns `(values, status)`; needs the extra `pip install pyrmathspecial[numpy]` |
+| `function_id` (in `pyrmathspecial._bulk`) | `rm_special_function_id` | the id of a name; `KeyError` for an unknown name |
 
 ## Threads
 
