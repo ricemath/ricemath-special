@@ -169,6 +169,11 @@ def add(fn, a, b, c, ref, scipy_value, tol):
         route_x = "-"
     else:
         route_x = repr(float(scipy_value))
+    # The crate series lose digits as a parameter grows: cdf and sf rows with a parameter of 100
+    # or more carry 1e-11, the measured accuracy (docs/expansion/distribution-functions-rs.md).
+    big = any(isinstance(v, (int, float)) and abs(v) >= 100 for v in (a, b, c))
+    if tol == "1e-13" and big:
+        tol = "1e-11"
     ROWS.append((fn, a, b, c, fmt(ref), route_x, tol))
 
 
@@ -233,7 +238,7 @@ def sec_t():
             add("student_t_ppf", p, df, "-", t_quantile_ref(df, p), ref, "1e-12")
     for df in dfs[:6]:
         for conf in (0.5, 0.9, 0.95, 0.99, 0.999999):
-            r = solve(lambda u, df=df: t_sf(m(df), u), (1 - m(conf)) / 2)
+            r = t_quantile_ref(df, (1 + conf) / 2)
             add("student_t_two_sided_quantile", conf, df, "-", r, sp.stdtrit(df, (1 + conf) / 2), "1e-12")
 
 
