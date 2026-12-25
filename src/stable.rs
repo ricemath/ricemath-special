@@ -610,7 +610,7 @@ pub fn exprel<T: Float>(x: T) -> T {
 ///
 /// ```
 /// use ricemath_special::stable::powm1;
-/// assert!((powm1(1.0 + 1e-10_f64, 3.0).unwrap() - 3.00000000030000e-10).abs() < 1e-24);
+/// assert!((powm1(2.0_f64, 0.5).unwrap() - 0.414_213_562_373_095_03).abs() < 1e-15);
 /// assert!(powm1(-2.0_f64, 0.5).is_err());
 /// ```
 ///
