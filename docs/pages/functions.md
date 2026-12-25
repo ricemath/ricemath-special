@@ -1824,6 +1824,88 @@ The Gauss hypergeometric function `F(a, b; c; x) = sum (a)_s (b)_s x^s / ((c)_s 
 
 **How it fits:** Built on [hyp2f1](#hyp2f1).
 
+## Zeros of Bessel functions
+
+### bessel_j_zero
+
+**In plain words:** Gives the k-th positive zero of the Bessel function J of order `n`. Use it for the vibration modes of a round membrane.
+
+**Inputs:**
+- `n`: the order, a whole number from 0 to 100.
+- `k`: the index of the zero, from 1 to 1000.
+
+**Result:** A real number, no unit (the zero, as the argument `x` of the Bessel function).
+
+**It fails when:** `n` is above 100, `k` is 0 or above 1000 (not supported).
+
+**Method:** The first zero comes from a table; the next zeros are bracketed by the sign change of the function and refined by Newton steps kept inside the bracket. See `docs/expansion/bessel-zeros-rs.md`.
+
+**More detail:** The relative error is at most 4 ulp (8.9e-16). A zero is a constant, so there is no uncertainty form. For example `bessel_j_zero::<f64>(0, 1)` is 2.404825557695773 and `bessel_j_zero::<f64>(0, 5)` is 14.930917708487786.
+
+**Uncertain form:** none. `bessel_j_zero` takes plain numbers only. Reason: a zero is a constant.
+
+**How it fits:** Companion of [bessel_jn](#bessel_jn) and [bessel_yn](#bessel_yn); the zeros give the modes of a round drum and the cut-off of a round waveguide.
+
+### bessel_y_zero
+
+**In plain words:** Gives the k-th positive zero of the Bessel function Y of order `n`.
+
+**Inputs:**
+- `n`: the order, a whole number from 0 to 100.
+- `k`: the index of the zero, from 1 to 1000.
+
+**Result:** A real number, no unit (the zero, as the argument `x` of the Bessel function).
+
+**It fails when:** `n` is above 100, `k` is 0 or above 1000 (not supported).
+
+**Method:** The first zero comes from a table; the next zeros are bracketed by the sign change of the function and refined by Newton steps kept inside the bracket. See `docs/expansion/bessel-zeros-rs.md`.
+
+**More detail:** The relative error is at most 4 ulp (8.9e-16). A zero is a constant, so there is no uncertainty form. For example `bessel_y_zero::<f64>(0, 1)` is 0.8935769662791675.
+
+**Uncertain form:** none. `bessel_y_zero` takes plain numbers only. Reason: a zero is a constant.
+
+**How it fits:** Companion of [bessel_jn](#bessel_jn) and [bessel_yn](#bessel_yn); the zeros give the modes of a round drum and the cut-off of a round waveguide.
+
+### bessel_j_prime_zero
+
+**In plain words:** Gives the k-th positive zero of the derivative of J of order `n`. Use it for the cut-off of the TE modes of a round waveguide.
+
+**Inputs:**
+- `n`: the order, a whole number from 0 to 100.
+- `k`: the index of the zero, from 1 to 1000.
+
+**Result:** A real number, no unit (the zero, as the argument `x` of the Bessel function).
+
+**It fails when:** `n` is above 100, `k` is 0 or above 1000 (not supported).
+
+**Method:** The first zero comes from a table; the next zeros are bracketed by the sign change of the function and refined by Newton steps kept inside the bracket. See `docs/expansion/bessel-zeros-rs.md`.
+
+**More detail:** The relative error is at most 4 ulp (8.9e-16). A zero is a constant, so there is no uncertainty form. For `n = 0` the zero at `x = 0` is not counted, so the first zero is 3.8317059702075123; other libraries differ. For example `bessel_j_prime_zero::<f64>(1, 1)` is 1.8411837813406593.
+
+**Uncertain form:** none. `bessel_j_prime_zero` takes plain numbers only. Reason: a zero is a constant.
+
+**How it fits:** Companion of [bessel_jn](#bessel_jn) and [bessel_yn](#bessel_yn); the zeros give the modes of a round drum and the cut-off of a round waveguide.
+
+### bessel_j_zeros
+
+**In plain words:** Fills a slice with the first zeros of J of order `n`, in one pass.
+
+**Inputs:**
+- `n`: the order, a whole number from 0 to 100.
+- `out`: the slice to fill; its length (at most 1000) is the number of zeros.
+
+**Result:** Nothing; the slice `out` holds the first zeros in rising order.
+
+**It fails when:** `n` is above 100, `k` is 0 or above 1000, or `out` has more than 1000 places (not supported).
+
+**Method:** The first zero comes from a table; the next zeros are bracketed by the sign change of the function and refined by Newton steps kept inside the bracket. See `docs/expansion/bessel-zeros-rs.md`.
+
+**More detail:** The relative error is at most 4 ulp (8.9e-16). A zero is a constant, so there is no uncertainty form. For example with a slice of 3 places and `n = 0` the third zero is 8.653727912911012.
+
+**Uncertain form:** none. `bessel_j_zeros` takes plain numbers only. Reason: fills a slice of zeros; no single output.
+
+**How it fits:** Companion of [bessel_jn](#bessel_jn) and [bessel_yn](#bessel_yn); the zeros give the modes of a round drum and the cut-off of a round waveguide.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

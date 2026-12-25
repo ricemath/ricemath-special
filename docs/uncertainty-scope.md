@@ -198,6 +198,10 @@ finite; errors and representability limits are boundaries, not numeric jumps.
 | `airy::airy_ai_zeros` | Out of scope: fills a slice of zeros; no single output | out length <= 100000 | first zero; large index |
 | `airy::airy_aip_zeros` | Out of scope: fills a slice of zeros; no single output | out length <= 100000 | first zero; large index |
 | `airy::airy_bi_zeros` | Out of scope: fills a slice of zeros; no single output | out length <= 100000 | first zero; large index |
+| `bessel_zeros::bessel_j_zero` | Out of scope: a zero is a constant of whole-number inputs; no input uncertainty to propagate | n <= 100; 1 <= k <= 1000 | k=1; n=0 and k=1 (J' convention); n=100, k=1000 |
+| `bessel_zeros::bessel_y_zero` | Out of scope: a zero is a constant of whole-number inputs; no input uncertainty to propagate | n <= 100; 1 <= k <= 1000 | k=1; n=0 and k=1 (J' convention); n=100, k=1000 |
+| `bessel_zeros::bessel_j_prime_zero` | Out of scope: a zero is a constant of whole-number inputs; no input uncertainty to propagate | n <= 100; 1 <= k <= 1000 | k=1; n=0 and k=1 (J' convention); n=100, k=1000 |
+| `bessel_zeros::bessel_j_zeros` | Out of scope: fills a slice of zeros; no single output | n <= 100; out length <= 1000 | first zero; large index |
 | `airy::airy_bip_zeros` | Out of scope: fills a slice of zeros; no single output | out length <= 100000 | first zero; large index |
 | `lambert_w::lambert_w0` | In scope | finite x >= -1/e | x=-1/e branch point (infinite slope); x=-0.0679 method switch to the branch-point solver; x=3 method switch |
 | `lambert_w::lambert_wm1` | In scope | finite x in [-1/e, 0) | x=-1/e branch point (infinite slope); x=-0.268 method switch; x=0 pole |
