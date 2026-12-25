@@ -419,7 +419,8 @@ procedure Uncertain_Tests with SPARK_Mode => Off is
                            Check (Got.Item.Count = Count, Name & " count");
                            for K in 1 .. Count loop
                               declare
-                                 D : constant Long_Float := Part (Grad, K + Skip);
+                                 D : constant Long_Float :=
+                                   Part (Grad, K + Skip);
                               begin
                                  Check
                                    (abs (Got.Item.Gradient (K) - D)
