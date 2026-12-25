@@ -1,4 +1,11 @@
 //! Replay the hypergeometric and polylogarithm fixtures through the C exports.
+#![allow(
+    clippy::unwrap_used,
+    clippy::indexing_slicing,
+    clippy::multiple_unsafe_ops_per_block,
+    clippy::undocumented_unsafe_blocks,
+    clippy::float_cmp
+)]
 
 use core::ptr;
 use ricemath_special_capi::*;
