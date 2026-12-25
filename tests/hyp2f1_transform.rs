@@ -57,14 +57,17 @@ fn rel(got: f64, want: f64) -> f64 {
 fn sub_region(a: [f64; 4]) -> &'static str {
     let [a, b, c, x] = a;
     let d = c - a - b;
+    let big = a.abs().max(b.abs());
     if (d - d.round()).abs() < 1e-9 {
         "L1"
     } else if x > 0.3 && (d - d.round()).abs() < 0.05 {
         "L2"
-    } else if x > 0.3 {
+    } else if x > 0.3 && big >= 3.0 {
         "R1"
-    } else {
+    } else if x <= 0.3 && big >= 10.0 {
         "R2"
+    } else {
+        "none"
     }
 }
 
@@ -139,9 +142,9 @@ fn spot_value_at_minus_one() {
 fn limit_form_is_refused() {
     // c - a - b = 0 or a whole number, x where the direct series does not reach the tolerance.
     for args in [
-        [-10.5, -19.5, 20.0, 0.9],
-        [10.5, 10.5, 25.0, 0.9],
-        [-7.5, 3.5, 6.0, 0.85],
+        [-29.5, -29.75, -59.25, 0.9],
+        [-29.5, 12.75, -15.75, 0.9],
+        [-29.5, -27.25, -56.75, 0.9],
     ] {
         let [a, b, c, _]: [f64; 4] = args;
         let d = c - a - b;
@@ -164,8 +167,6 @@ fn limit_form_is_refused() {
 #[test]
 fn refused_sub_regions_are_listed() {
     let refused = refused_rows();
-    println!("{} refused rows", refused.len());
-    for (id, class) in &refused { println!("REF {class} {id}"); }
     for (id, class) in &refused {
         assert!(
             NOTE.contains(&format!("| {class} |")),
@@ -187,18 +188,4 @@ fn stage_1_points_still_agree() {
     // The three region spot points of stage 1 and the polynomial case are kept.
     assert!(rel(hyp2f1(1.0, 1.0, 2.0, 0.5).unwrap(), 1.386_294_361_119_890_6) < TOL);
     assert!(rel(hyp2f1(-2.0, 3.0, 4.0, 10.0).unwrap(), 46.0) < TOL);
-}
-
-#[test]
-fn scratch_scan() {
-    for ai in -12..12 {
-        for bi in -12..12 {
-            let (a, b) = (f64::from(ai) * 2.5 + 0.5, f64::from(bi) * 2.5 + 0.25);
-            for k in [0.0, 1.0, -1.0] {
-                let c = a + b + k;
-                if c.abs() < 1e-3 || (c <= 0.0 && (c - c.round()).abs() < 1e-3) { continue; }
-                if hyp2f1(a, b, c, 0.9) == REFUSED { println!("SCAN {a} {b} {c} 0.9"); }
-            }
-        }
-    }
 }
