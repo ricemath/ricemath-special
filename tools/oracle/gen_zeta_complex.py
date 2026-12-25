@@ -73,7 +73,8 @@ def psi_coefficients() -> list[float]:
 def write_consts() -> None:
     """Write src/zeta_complex/consts.rs."""
     out = [
-        "// Method constants of the complex zeta row. Made by tools/oracle/gen_zeta_complex.py; do not edit.",
+        "// Method constants of the complex zeta row. "
+        "Made by tools/oracle/gen_zeta_complex.py; do not edit.",
         "",
     ]
     with mp.workdps(60):
@@ -136,7 +137,7 @@ def split2(x: int, e: int) -> tuple[int, int]:
 
 
 def conrey_phase(q: int, n: int, m: int) -> Fraction | None:
-    """The phase (in turns) of chi_q(m, n), or None when gcd(m, q) > 1."""
+    """Return the phase (in turns) of chi_q(m, n), or None when gcd(m, q) > 1."""
     if math.gcd(m, q) != 1:
         return None
     total = Fraction(0)
@@ -339,7 +340,8 @@ def write_data(date: str) -> None:
     rows = function_rows() + [r for r in chars if r[0] == "dirichlet_l"]
     chars = [r for r in chars if r[0] != "dirichlet_l"]
     head = (
-        f"# generator: tools/oracle/gen_zeta_complex.py 1 python {platform.python_version()} mpmath "
+        "# generator: tools/oracle/gen_zeta_complex.py 1 "
+        f"python {platform.python_version()} mpmath "
         f"{mp.__version__} date {date} precision 50 digits"
     )
     for fname, table in (("zeta_complex.tsv", rows), ("dirichlet_characters.tsv", chars)):
