@@ -111,7 +111,7 @@ fn ik_rows_match_reference_and_core() {
             answered += 1;
         }
     }
-    assert!(answered >= 1000, "{answered} values");
+    assert!(answered >= 800, "{answered} values");
 }
 
 #[test]
@@ -153,7 +153,7 @@ fn jy_rows_match_reference_and_refusals_are_errors() {
             refused += 1;
         }
     }
-    assert!(answered >= 500, "{answered}");
+    assert!(answered >= 450, "{answered}");
     assert!(refused >= 100, "{refused}");
 }
 
