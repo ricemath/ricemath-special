@@ -1,1 +1,2 @@
 Plan: fix gate failures (cargo fmt in capi/tests/stable.rs, matlab line length, consumer test plain_bad.c). Run gate.
+- 2026-12-25T11:26:09Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: CHANGELOG.md, docs/expansion/kummer-hypergeometric-rs.md, docs/pages/functions.md, docs/uncertainty-scope.md, docs/worker-notes/demand-dd044d67a3b8410daefac188bdd37bdb.md, spec/hyp1f1_forms.yaml, src/hyp1f1.rs, tests/data/hyp1f1/forms.tsv, tests/hyp1f1_forms.rs, tests/readme_for_users.rs, tools/oracle/gen_hyp2f1.py, tools/oracle/gen_kummer_forms.py.
