@@ -35,7 +35,7 @@ def test_import_keeps_the_gil_off() -> None:
         [
             sys.executable,
             "-c",
-            "import sys; b = sys._is_gil_enabled(); import pyrmathspecial; print(b, sys._is_gil_enabled())",
+            "import sys;g=sys._is_gil_enabled;a=g();import pyrmathspecial;print(a,g())",
         ],
         capture_output=True,
         text=True,
