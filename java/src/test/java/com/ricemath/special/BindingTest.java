@@ -334,12 +334,9 @@ public final class BindingTest {
         fixtures(false);
         fixtures(true);
         reference(Path.of(args[0]));
-<<<<<<< HEAD
         trigEi();
-=======
         stable(false);
         stable(true);
->>>>>>> origin/dev-001
         bessel();
         errors();
         threads();
