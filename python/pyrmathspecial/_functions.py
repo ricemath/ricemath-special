@@ -3,8 +3,8 @@
 
 import ctypes
 from collections.abc import Callable
-from typing import Any
 from inspect import Parameter, Signature
+from typing import Any
 
 from . import _uncertain
 from ._errors import check
