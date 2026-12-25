@@ -25,6 +25,7 @@ internal static class Program
             Fixtures(true);
             TrigEi();
             Errors();
+            UncertainTests.Run();
             StableData(false);
             StableData(true);
             StableInvalid();

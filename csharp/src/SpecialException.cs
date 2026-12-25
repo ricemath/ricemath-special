@@ -27,6 +27,15 @@ public enum SpecialErrorKind
 
     /// <summary>The library reported a kind that this binding does not know.</summary>
     UnknownError = 6,
+
+    /// <summary>The correlation matrix is not valid.</summary>
+    InvalidCorrelation = 7,
+
+    /// <summary>The only output has no usable value, or an unavailable output was read.</summary>
+    Unavailable = 8,
+
+    /// <summary>A std_dev is negative, infinite or NaN.</summary>
+    BadStdDev = 9,
 }
 
 [InlineArray(32)]
@@ -74,6 +83,15 @@ public sealed class SpecialException : Exception
         Reason = reason;
     }
 
+    private SpecialException(SpecialErrorKind kind, string field, string reason)
+        : base($"{kind}: field={field} reason={reason}")
+    {
+        Kind = kind;
+        ArgumentPosition = -1;
+        Field = field;
+        Reason = reason;
+    }
+
     /// <summary>Gets the error kind.</summary>
     public SpecialErrorKind Kind { get; }
 
@@ -107,10 +125,25 @@ public sealed class SpecialException : Exception
     /// <summary>Gets the explanation of the error.</summary>
     public string Reason { get; }
 
+    internal static SpecialException BadStdDev(double found)
+    {
+        return new SpecialException(SpecialErrorKind.BadStdDev, "std_dev", "must be finite and not negative, found " + found.ToString("R", System.Globalization.CultureInfo.InvariantCulture));
+    }
+
+    internal static SpecialException Unavailable(string reason)
+    {
+        return new SpecialException(SpecialErrorKind.Unavailable, "value", reason);
+    }
+
+    internal static SpecialException Invalid(string field, string reason)
+    {
+        return new SpecialException(SpecialErrorKind.InvalidInput, field, reason);
+    }
+
     internal static SpecialException FromCode(int code, in ErrorDetail detail)
     {
         int raw = Native.ErrorKind(code);
-        SpecialErrorKind kind = raw is >= 1 and <= 6 ? (SpecialErrorKind)raw : SpecialErrorKind.UnknownError;
+        SpecialErrorKind kind = raw is >= 1 and <= 8 ? (SpecialErrorKind)raw : SpecialErrorKind.UnknownError;
         ErrorDetail copy = detail;
         string field = Text(copy.Field);
         string reason = Text(copy.Reason);
