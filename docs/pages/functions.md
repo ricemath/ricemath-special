@@ -2507,6 +2507,8 @@ Probability, tail and quantile functions of common distributions (module `distri
 
 **How it fits:** Module `distributions`, signature `chi2_cdf(x, k)`.
 
+**Uncertain form:** none. `chi2_cdf` takes plain numbers only. Reason: the first-order `_u` form is a later row; quantiles have no first-order rule here.
+
 ### chi2_sf
 
 **In plain words:** Chance that a chi-square value is above `x`: the p-value of a chi-square test.
@@ -2522,6 +2524,8 @@ Probability, tail and quantile functions of common distributions (module `distri
 **Example:** `chi2_sf(100.0, 3.0)` gives 1.5541594313896049e-21.
 
 **How it fits:** Module `distributions`, signature `chi2_sf(x, k)`.
+
+**Uncertain form:** none. `chi2_sf` takes plain numbers only. Reason: the first-order `_u` form is a later row; quantiles have no first-order rule here.
 
 ### chi_square_quantile
 
@@ -2539,6 +2543,8 @@ Probability, tail and quantile functions of common distributions (module `distri
 
 **How it fits:** Module `distributions`, signature `chi_square_quantile(p, k)`.
 
+**Uncertain form:** none. `chi_square_quantile` takes plain numbers only. Reason: the first-order `_u` form is a later row; quantiles have no first-order rule here.
+
 ### chi_square_quantile_upper
 
 **In plain words:** The `x` where the chi-square chance of more than `x` is `q`: a critical value from a p-value.
@@ -2554,6 +2560,8 @@ Probability, tail and quantile functions of common distributions (module `distri
 **Example:** `chi_square_quantile_upper(0.05, 9.0)` gives 16.918977604620447.
 
 **How it fits:** Module `distributions`, signature `chi_square_quantile_upper(q, k)`.
+
+**Uncertain form:** none. `chi_square_quantile_upper` takes plain numbers only. Reason: the first-order `_u` form is a later row; quantiles have no first-order rule here.
 
 ### gamma_dist_cdf
 
@@ -2571,6 +2579,8 @@ Probability, tail and quantile functions of common distributions (module `distri
 
 **How it fits:** Module `distributions`, signature `gamma_dist_cdf(x, shape, scale)`.
 
+**Uncertain form:** none. `gamma_dist_cdf` takes plain numbers only. Reason: the first-order `_u` form is a later row; quantiles have no first-order rule here.
+
 ### gamma_dist_sf
 
 **In plain words:** Chance that a gamma value is above `x`.
@@ -2586,6 +2596,8 @@ Probability, tail and quantile functions of common distributions (module `distri
 **Example:** `gamma_dist_sf(4.0, 2.0, 3.0)` gives 0.6150599889366958.
 
 **How it fits:** Module `distributions`, signature `gamma_dist_sf(x, shape, scale)`.
+
+**Uncertain form:** none. `gamma_dist_sf` takes plain numbers only. Reason: the first-order `_u` form is a later row; quantiles have no first-order rule here.
 
 ### gamma_dist_quantile
 
@@ -2603,6 +2615,8 @@ Probability, tail and quantile functions of common distributions (module `distri
 
 **How it fits:** Module `distributions`, signature `gamma_dist_quantile(p, shape, scale)`.
 
+**Uncertain form:** none. `gamma_dist_quantile` takes plain numbers only. Reason: the first-order `_u` form is a later row; quantiles have no first-order rule here.
+
 ### poisson_cdf
 
 **In plain words:** Chance of at most `k` events when `mean` events are expected.
@@ -2618,6 +2632,8 @@ Probability, tail and quantile functions of common distributions (module `distri
 **Example:** `poisson_cdf(3.0, 2.5)` gives 0.757576133133066.
 
 **How it fits:** Module `distributions`, signature `poisson_cdf(k, mean)`.
+
+**Uncertain form:** none. `poisson_cdf` takes plain numbers only. Reason: the first-order `_u` form is a later row; quantiles have no first-order rule here.
 
 ### poisson_sf
 
@@ -2635,6 +2651,8 @@ Probability, tail and quantile functions of common distributions (module `distri
 
 **How it fits:** Module `distributions`, signature `poisson_sf(k, mean)`.
 
+**Uncertain form:** none. `poisson_sf` takes plain numbers only. Reason: the first-order `_u` form is a later row; quantiles have no first-order rule here.
+
 ### student_t_sf
 
 **In plain words:** Chance that a Student t value is above `t`.
@@ -2650,6 +2668,8 @@ Probability, tail and quantile functions of common distributions (module `distri
 **Example:** `student_t_sf(0.0, 5.0)` gives 0.5.
 
 **How it fits:** Module `distributions`, signature `student_t_sf(t, df)`.
+
+**Uncertain form:** none. `student_t_sf` takes plain numbers only. Reason: the first-order `_u` form is a later row; quantiles have no first-order rule here.
 
 ### student_t_ppf
 
@@ -2667,6 +2687,8 @@ Probability, tail and quantile functions of common distributions (module `distri
 
 **How it fits:** Module `distributions`, signature `student_t_ppf(p, df)`.
 
+**Uncertain form:** none. `student_t_ppf` takes plain numbers only. Reason: the first-order `_u` form is a later row; quantiles have no first-order rule here.
+
 ### student_t_two_sided_quantile
 
 **In plain words:** Critical value of a two-sided Student t interval.
@@ -2682,6 +2704,8 @@ Probability, tail and quantile functions of common distributions (module `distri
 **Example:** `student_t_two_sided_quantile(0.95, 326.0)` gives 1.9672675222597707.
 
 **How it fits:** Module `distributions`, signature `student_t_two_sided_quantile(confidence, df)`.
+
+**Uncertain form:** none. `student_t_two_sided_quantile` takes plain numbers only. Reason: the first-order `_u` form is a later row; quantiles have no first-order rule here.
 
 ### f_quantile
 
@@ -2699,6 +2723,8 @@ Probability, tail and quantile functions of common distributions (module `distri
 
 **How it fits:** Module `distributions`, signature `f_quantile(p, d1, d2)`.
 
+**Uncertain form:** none. `f_quantile` takes plain numbers only. Reason: the first-order `_u` form is a later row; quantiles have no first-order rule here.
+
 ### f_quantile_upper
 
 **In plain words:** The `x` where the F chance of more than `x` is `q` (an F critical value).
@@ -2715,6 +2741,8 @@ Probability, tail and quantile functions of common distributions (module `distri
 
 **How it fits:** Module `distributions`, signature `f_quantile_upper(q, d1, d2)`.
 
+**Uncertain form:** none. `f_quantile_upper` takes plain numbers only. Reason: the first-order `_u` form is a later row; quantiles have no first-order rule here.
+
 ### binomial_sf
 
 **In plain words:** Chance of more than `k` successes in `n` trials.
@@ -2730,6 +2758,8 @@ Probability, tail and quantile functions of common distributions (module `distri
 **Example:** `binomial_sf(7.0, 10.0, 0.5)` gives 0.0546875.
 
 **How it fits:** Module `distributions`, signature `binomial_sf(k, n, p)`.
+
+**Uncertain form:** none. `binomial_sf` takes plain numbers only. Reason: the first-order `_u` form is a later row; quantiles have no first-order rule here.
 
 ### neg_binomial_cdf
 
@@ -3096,6 +3126,8 @@ Small functions that avoid the loss of digits of plain `exp` and `ln`. They are 
 ## Polylogarithm, Fermi-Dirac and Bose-Einstein integrals
 
 The polylogarithm `Li_s(x)` is the sum of `x^n / n^s` for `n = 1, 2, ...`. The Fermi-Dirac integral `F_s(x)` gives the carrier density of a degenerate gas; the Bose-Einstein integral `G_s(x)` gives the density of a Bose gas. They are linked by `F_s(x) = -Li_{s+1}(-e^x)` and `G_s(x) = Li_{s+1}(e^x)`. Both integrals include the factor `1/Gamma(s+1)`: some physics texts leave it out, so multiply by `Gamma(s+1)` to get their integral. The functions work for `f32` and `f64`. See `docs/expansion/polylog-and-fermi-dirac-rs.md`.
+
+**Uncertain form:** none. `neg_binomial_cdf` takes plain numbers only. Reason: the first-order `_u` form is a later row; quantiles have no first-order rule here.
 
 ### polylog
 
