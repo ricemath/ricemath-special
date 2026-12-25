@@ -62,6 +62,7 @@ mod airy_consts;
 mod cf;
 mod error;
 mod float;
+mod fresnel_trig_consts;
 mod lambert_w_consts;
 mod generated {
     pub(crate) mod consts;
@@ -76,6 +77,7 @@ pub mod erf;
 pub mod erf_inv;
 pub mod erfcx;
 pub mod faddeeva;
+pub mod fresnel;
 pub mod gamma;
 pub mod gamma_inv;
 pub mod gamma_ratio;
@@ -86,6 +88,7 @@ pub mod incomplete_gamma;
 pub mod lambert_w;
 pub mod polygamma;
 pub mod struve;
+pub mod trig_integrals;
 pub mod uncertain;
 
 pub use error::Error;
