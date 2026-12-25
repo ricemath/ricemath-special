@@ -27,25 +27,37 @@ func ms(v, s []float64) []Measured {
 
 func tailTable() []tailCase {
 	return []tailCase{
-		{"f_sf", 0, fSfRule.plain,
-			func(v, s []float64) Result { m := ms(v, s); return FSfU(m[0], m[1], m[2]) }, FSfPropagate},
-		{"binomial_cdf", 2, binomialCdfRule.plain,
+		{
+			"f_sf", 0, fSfRule.plain,
+			func(v, s []float64) Result { m := ms(v, s); return FSfU(m[0], m[1], m[2]) }, FSfPropagate,
+		},
+		{
+			"binomial_cdf", 2, binomialCdfRule.plain,
 			func(v, s []float64) Result { return BinomialCdfU(v[0], v[1], Measured{v[2], s[2]}) },
 			func(v, s []float64, c [][]float64) Result {
 				return BinomialCdfPropagate(v[0], v[1], v[2:], s[2:], c)
-			}},
-		{"expint_en", 1, expintRule.plain,
+			},
+		},
+		{
+			"expint_en", 1, expintRule.plain,
 			func(v, s []float64) Result { return ExpintEnU(uint32(v[0]), Measured{v[1], s[1]}) },
-			func(v, s []float64, c [][]float64) Result { return ExpintEnPropagate(uint32(v[0]), v[1:], s[1:], c) }},
-		{"polygamma", 1, polygammaRule.plain,
+			func(v, s []float64, c [][]float64) Result { return ExpintEnPropagate(uint32(v[0]), v[1:], s[1:], c) },
+		},
+		{
+			"polygamma", 1, polygammaRule.plain,
 			func(v, s []float64) Result { return PolygammaU(uint32(v[0]), Measured{v[1], s[1]}) },
-			func(v, s []float64, c [][]float64) Result { return PolygammaPropagate(uint32(v[0]), v[1:], s[1:], c) }},
-		{"hurwitz_zeta", 0, hurwitzRule.plain,
-			func(v, s []float64) Result { m := ms(v, s); return HurwitzZetaU(m[0], m[1]) }, HurwitzZetaPropagate},
+			func(v, s []float64, c [][]float64) Result { return PolygammaPropagate(uint32(v[0]), v[1:], s[1:], c) },
+		},
+		{
+			"hurwitz_zeta", 0, hurwitzRule.plain,
+			func(v, s []float64) Result { m := ms(v, s); return HurwitzZetaU(m[0], m[1]) }, HurwitzZetaPropagate,
+		},
 		{"zeta", 0, func(v []float64) (float64, error) { return zetaRule.plain(v[0]) }, func(v, s []float64) Result { return ZetaU(Measured{v[0], s[0]}) }, ZetaPropagate},
 		{"zetac", 0, func(v []float64) (float64, error) { return zetacRule.plain(v[0]) }, func(v, s []float64) Result { return ZetacU(Measured{v[0], s[0]}) }, ZetacPropagate},
-		{"dirichlet_eta", 0, func(v []float64) (float64, error) { return etaRule.plain(v[0]) },
-			func(v, s []float64) Result { return DirichletEtaU(Measured{v[0], s[0]}) }, DirichletEtaPropagate},
+		{
+			"dirichlet_eta", 0, func(v []float64) (float64, error) { return etaRule.plain(v[0]) },
+			func(v, s []float64) Result { return DirichletEtaU(Measured{v[0], s[0]}) }, DirichletEtaPropagate,
+		},
 	}
 }
 

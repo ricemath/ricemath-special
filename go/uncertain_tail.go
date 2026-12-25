@@ -26,8 +26,10 @@ var (
 
 	binomialCdfRule = nRule{
 		plain: lift3(BinomialCdf[float64]),
-		rule: Rule{Names: []string{"k", "n", "p"}, Lo: []float64{math.Inf(-1), math.Inf(-1), 0},
-			Hi: []float64{math.Inf(1), math.Inf(1), 1}},
+		rule: Rule{
+			Names: []string{"k", "n", "p"}, Lo: []float64{math.Inf(-1), math.Inf(-1), 0},
+			Hi: []float64{math.Inf(1), math.Inf(1), 1},
+		},
 		grad: func(v []float64, _ float64) []float64 {
 			k, n, p := v[0], v[1], v[2]
 			if k < 0 || k >= n {
