@@ -89,12 +89,12 @@ def native_file(decls: list) -> str:
         entry = "rm_special_" + base + ("_f32" if single else "")
         name = pascal(base) + ("F32" if single else "")
         res = "float" if single else "double"
-<<<<<<< HEAD
         if is_pair(params):
-            res = "ComplexPairF32" if single else "ComplexPair"
-=======
-        results = f"out {res} first, out {res} second" if base in PAIRS else f"out {res} result"
->>>>>>> origin/dev-001
+            results = f"out {'ComplexPairF32' if single else 'ComplexPair'} result"
+        elif base in PAIRS:
+            results = f"out {res} first, out {res} second"
+        else:
+            results = f"out {res} result"
         out.extend(
             (
                 f'    [LibraryImport("ricemath_special_capi", EntryPoint = "{entry}")]\n',
@@ -138,35 +138,28 @@ def special_file(decls: list) -> str:
             f'    /// <param name="{n}">An input of the function.</param>\n'
             for _, n in params
         )
-<<<<<<< HEAD
-        pair = is_pair(params)
-        if pair:
-            res = f"({res} Re, {res} Im)"
-=======
-        pair = base in PAIRS
->>>>>>> origin/dev-001
+        cpair = is_pair(params)
+        pair = base in PAIRS or cpair
+        ret = f"({res} Re, {res} Im)" if cpair else (f"({res}, {res})" if pair else res)
         out.extend(
             (
                 "    /// <returns>The two values of the function as a tuple.</returns>\n"
                 if pair
                 else "    /// <returns>The value of the function.</returns>\n",
                 '    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>\n',
-                f"    public static {'(' + res + ', ' + res + ')' if pair else res} {name}({args})\n    {{\n",
+                f"    public static {ret} {name}({args})\n    {{\n",
                 "        ErrorDetail detail = default;\n",
-<<<<<<< HEAD
-                f"        int code = Native.{nat}({call}, out {'ComplexPairF32' if single else 'ComplexPair'} result, ref detail);\n"
-                if pair else f"        int code = Native.{nat}({call}, out {res} result, ref detail);\n",
-                "        return code == 0 ? (result.Re, result.Im) : throw SpecialException.FromCode(code, in detail);\n    }\n"
-                if pair else "        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);\n    }\n",
-=======
                 (
+                    f"        int code = Native.{nat}({call}, out {'ComplexPairF32' if single else 'ComplexPair'} result, ref detail);\n"
+                    "        return code == 0 ? (result.Re, result.Im) : throw SpecialException.FromCode(code, in detail);\n    }\n"
+                    if cpair
+                    else
                     f"        int code = Native.{nat}({call}, out {res} first, out {res} second, ref detail);\n"
                     "        return code == 0 ? (first, second) : throw SpecialException.FromCode(code, in detail);\n    }\n"
                     if pair
                     else f"        int code = Native.{nat}({call}, out {res} result, ref detail);\n"
                     "        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);\n    }\n"
                 ),
->>>>>>> origin/dev-001
             )
         )
     out.append("}\n")
@@ -208,22 +201,15 @@ def readme_functions(decls: list) -> str:
         sig_args = ", ".join(f"{ctype(k, False)} {n}" for k, n in params)
         result_type = "(double, double)" if base in PAIRS else "double"
         lines[2] = (
-<<<<<<< HEAD
             f"`(double Re, double Im) {name}({sig_args})` and an overload with `float` arguments and a `(float Re, float Im)` result."
             if is_pair(params) else
-            f"`double {name}({sig_args})` and an overload with `float` arguments and a `float` result."
-=======
             f"`{result_type} {name}({sig_args})` and an overload with `float` arguments and a `float` result."
->>>>>>> origin/dev-001
         )
         text = (
             "\n".join(lines)
             .replace("passed as a Java long", "passed as a C# `uint`")
-<<<<<<< HEAD
             .replace("an array of two values: the real part, then the imaginary part", "a pair (Re, Im)")
-=======
             .replace("a two-element array:", "a tuple of two values:")
->>>>>>> origin/dev-001
             .strip("\n")
         )
         out.append("### " + text + "\n")
