@@ -500,8 +500,9 @@ pub fn hyperu(a: f64, b: f64, x: f64) -> Result<f64, Error> {
         return u_polynomial((-a) as u32, b, x).ok_or_else(u_unsupported);
     }
     // DLMF 13.2.40, then 13.2.7: a - b + 1 = -m.
-    let c = a - b + 1.0;
-    if c <= 0.0 && c == libm::round(c) {
+    let cd = Dd::new(a).add(Dd::new(b).neg()).add_f64(1.0);
+    let c = cd.hi;
+    if cd.lo == 0.0 && c <= 0.0 && c == libm::round(c) {
         let v = u_polynomial((-c) as u32, 2.0 - b, x).ok_or_else(u_unsupported)?;
         let r = libm::pow(x, 1.0 - b) * v;
         return if r.is_finite() { Ok(r) } else { Err(u_unsupported()) };
@@ -511,14 +512,13 @@ pub fn hyperu(a: f64, b: f64, x: f64) -> Result<f64, Error> {
     }
     // DLMF 13.2.42.
     let g = crate::gamma::gamma;
-    let c1 = g(1.0 - b).and_then(|p| g(c).map(|q| p / q)).map_err(|_| u_unsupported())?;
-    let c2 = g(b - 1.0).and_then(|p| g(a).map(|q| p / q)).map_err(|_| u_unsupported())?;
+    let c1 = g(1.0 - b).map_err(|_| u_unsupported())? * recip_gamma(cd).ok_or_else(u_unsupported)?;
+    let c2 = g(b - 1.0).map_err(|_| u_unsupported())? * recip_gamma(Dd::new(a)).ok_or_else(u_unsupported)?;
     let m1 = m_value(a, b, x).ok_or_else(u_unsupported)?;
     let m2 = m_value(c, 2.0 - b, x).ok_or_else(u_unsupported)?;
     let t1 = c1 * m1;
     let t2 = c2 * libm::pow(x, 1.0 - b) * m2;
     let u = t1 + t2;
-    if std::env::var("DBGU").is_ok() { eprintln!("DBG c={c:e} c1={c1:e} c2={c2:e} m1={m1:e} m2={m2:e} t1={t1:e} t2={t2:e}"); }
     if !u.is_finite() || u == 0.0 || (t1.abs() + t2.abs()) / u.abs() > U_LOSS_LIMIT {
         return Err(u_unsupported());
     }
