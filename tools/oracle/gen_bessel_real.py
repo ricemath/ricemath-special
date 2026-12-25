@@ -102,10 +102,10 @@ def ik(nu: float, x: float) -> list[str]:
     return [cell(i), cell(k), cell(i * mp.exp(-y)), cell(k * mp.exp(y))]
 
 
-def points() -> list[tuple[float, float]]:
+def points(nus=NUS, xs=XS) -> list[tuple[float, float]]:
     """Return the grid of 1000 points or more: the table of x and the transition x ~ nu."""
-    out = [(nu, x) for nu in NUS for x in XS]
-    for nu in NUS:
+    out = [(nu, x) for nu in nus for x in xs]
+    for nu in nus:
         a = abs(nu)
         if a >= 1:
             out += [(nu, a * f) for f in (0.5, 0.9, 1.0, 1.1, 2.0)]
@@ -151,19 +151,9 @@ def jy(nu: float, x: float) -> list[str]:
     return [cell(mp.besselj(n, y)), cell(mp.bessely(n, y))]
 
 
-def jy_points() -> list[tuple[float, float]]:
-    """Return 1000 points or more: the grid of x and the transition x ~ nu."""
-    out = [(nu, x) for nu in JY_NUS for x in JY_XS]
-    for nu in JY_NUS:
-        a = abs(nu)
-        if a >= 1:
-            out += [(nu, a * f) for f in (0.5, 0.9, 1.0, 1.1, 2.0)]
-    return out
-
-
 def write_jy(path: str, date: str) -> None:
     """Write the J and Y table: function nu x j y, 17 digits."""
-    pts = jy_points()
+    pts = points(JY_NUS, JY_XS)
     lines = [
         f"# generator: gen_bessel_real.py version 2; date {date}",
         f"# Python {sys.version.split()[0]}; mpmath {mp.__version__}; precision {DPS} digits",
