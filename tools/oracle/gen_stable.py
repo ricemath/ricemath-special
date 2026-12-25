@@ -107,7 +107,7 @@ def cases(rnd: random.Random) -> list[tuple[str, list[float]]]:
     pairs = [[rnd.uniform(-700, 700), rnd.uniform(-700, 700)] for _ in range(180)]
     pairs += [[a, a + d] for a in (-3.0, 0.0, 5.0, 700.0) for d in (1e-12, 0.5, 1.0, 20.0, 40.0, 700.0, -1e-12, -0.5, -20.0, -40.0)]
     add("logaddexp", pairs + [[1.0, 1.0], [-5.0, -5.0], [700.0, 700.0], [0.0, -INF], [-INF, 0.0], [INF, 0.0]])
-    sub = [[a, a - d] for a in (-3.0, 0.0, 5.0, 700.0, -600.0) for d in (1e-12, 1e-6, 0.3, 0.6931, 0.6932, 1.0, 5.0, 20.0, 40.0, 100.0)]
+    sub = [[a, a - d] for a in (-3.0, 0.0, 5.0, 700.0, -600.0) for d in (1e-12, 1e-6, 0.3, 0.6931, 0.6932, 1.0, 5.0, 20.0, 40.0, 100.0, 1e-3, 0.1, 0.5, 2.0)]
     sub += [[b + rnd.uniform(1e-3, 50), b] for b in [rnd.uniform(-600, 600) for _ in range(120)]]
     add("logsubexp", sub + [[1.0, 1.0], [1.0, -INF], [0.0, 1.0], [-3.0, 2.0]])
     ls = [[rnd.uniform(-700, 700) for _ in range(3)] for _ in range(100)]

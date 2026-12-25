@@ -535,20 +535,22 @@ pub fn log1pmx<T: Float>(x: T) -> Result<T, Error> {
         return Ok(-x);
     }
     if x.abs() < T::HALF {
-        // sum_(n>=2) (-x)^n / n, then the sign: ln(1 + x) - x = -that sum.
-        let mut power = x * x;
-        let mut sum = T::ZERO;
-        let mut n = T::TWO;
-        for _ in 0..80 {
-            let term = power / n;
-            sum = sum + term;
-            if term.abs() <= T::EPSILON * T::HALF * T::HALF * sum.abs() {
-                break;
-            }
-            power = -(power * x);
-            n = n + T::ONE;
+        // ln(1 + x) - x = -x^2 (1/2 - x/3 + x^2/4 - ...), summed by Horner's rule from the term
+        // where |x|^n is below eps/100 of the first term.
+        let ax = x.abs();
+        let stop = T::EPSILON * T::from_f64(0.01);
+        let (mut n, mut p) = (0_u32, ax);
+        while p > stop && n < 200 {
+            p = p * ax;
+            n += 1;
         }
-        return Ok(-sum);
+        let mut acc = T::ZERO;
+        let mut k = n + 2;
+        while k >= 2 {
+            acc = T::ONE / T::from_f64(f64::from(k)) - x * acc;
+            k -= 1;
+        }
+        return Ok(-(x * x * acc));
     }
     Ok(x.ln_1p() - x)
 }
