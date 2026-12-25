@@ -59,10 +59,12 @@
 #![forbid(unsafe_code)]
 
 mod airy_consts;
+mod bessel_zeros_table;
 mod cf;
 mod ei_consts;
 mod error;
 mod float;
+mod fresnel_trig_consts;
 mod lambert_w_consts;
 mod generated {
     pub(crate) mod consts;
@@ -71,6 +73,7 @@ mod generated {
 pub mod airy;
 pub mod bessel;
 pub mod bessel_real;
+pub mod bessel_zeros;
 pub mod beta;
 pub mod beta_inc_inv;
 pub mod erf;
@@ -78,6 +81,7 @@ pub mod erf_inv;
 pub mod erfcx;
 pub mod expint_ei;
 pub mod faddeeva;
+pub mod fresnel;
 pub mod gamma;
 pub mod gamma_inv;
 pub mod gamma_ratio;
@@ -86,7 +90,9 @@ pub mod incomplete_beta;
 pub mod incomplete_gamma;
 pub mod lambert_w;
 pub mod polygamma;
+pub mod polylog;
 pub mod struve;
+pub mod trig_integrals;
 pub mod uncertain;
 
 pub use error::Error;

@@ -114,7 +114,11 @@ fn each_function_has_a_full_section() {
         // The Airy functions live in `ricemath_special::airy` for the same reason.
         // The Lambert W and Wright omega functions live in `ricemath_special::lambert_w` for the same reason.
         // The Faddeeva function, the complex error functions and the Voigt profile live in `ricemath_special::faddeeva`.
+        // The polylog, Fermi-Dirac and Bose-Einstein functions live in `ricemath_special::polylog` for the same reason.
         if name.contains("bessel")
+            || name.starts_with("polylog")
+            || name.starts_with("fermi_dirac")
+            || name.starts_with("bose_einstein")
             || name.starts_with("airy")
             || name.starts_with("lambert")
             || name.starts_with("wright")
@@ -124,6 +128,8 @@ fn each_function_has_a_full_section() {
             || name.starts_with("hyp2f1")
             || name.ends_with("_complex")
             || name.starts_with("voigt")
+            || name.starts_with("fresnel")
+            || name.contains("integral")
         {
             continue;
         }

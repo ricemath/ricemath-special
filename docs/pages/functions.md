@@ -1928,6 +1928,88 @@ The Gauss hypergeometric function `F(a, b; c; x) = sum (a)_s (b)_s x^s / ((c)_s 
 
 **How it fits:** Built on [hyp2f1](#hyp2f1).
 
+## Zeros of Bessel functions
+
+### bessel_j_zero
+
+**In plain words:** Gives the k-th positive zero of the Bessel function J of order `n`. Use it for the vibration modes of a round membrane.
+
+**Inputs:**
+- `n`: the order, a whole number from 0 to 100.
+- `k`: the index of the zero, from 1 to 1000.
+
+**Result:** A real number, no unit (the zero, as the argument `x` of the Bessel function).
+
+**It fails when:** `n` is above 100, `k` is 0 or above 1000 (not supported).
+
+**Method:** The first zero comes from a table; the next zeros are bracketed by the sign change of the function and refined by Newton steps kept inside the bracket. See `docs/expansion/bessel-zeros-rs.md`.
+
+**More detail:** The relative error is at most 4 ulp (8.9e-16). A zero is a constant, so there is no uncertainty form. For example `bessel_j_zero::<f64>(0, 1)` is 2.404825557695773 and `bessel_j_zero::<f64>(0, 5)` is 14.930917708487786.
+
+**Uncertain form:** none. `bessel_j_zero` takes plain numbers only. Reason: a zero is a constant.
+
+**How it fits:** Companion of [bessel_jn](#bessel_jn) and [bessel_yn](#bessel_yn); the zeros give the modes of a round drum and the cut-off of a round waveguide.
+
+### bessel_y_zero
+
+**In plain words:** Gives the k-th positive zero of the Bessel function Y of order `n`.
+
+**Inputs:**
+- `n`: the order, a whole number from 0 to 100.
+- `k`: the index of the zero, from 1 to 1000.
+
+**Result:** A real number, no unit (the zero, as the argument `x` of the Bessel function).
+
+**It fails when:** `n` is above 100, `k` is 0 or above 1000 (not supported).
+
+**Method:** The first zero comes from a table; the next zeros are bracketed by the sign change of the function and refined by Newton steps kept inside the bracket. See `docs/expansion/bessel-zeros-rs.md`.
+
+**More detail:** The relative error is at most 4 ulp (8.9e-16). A zero is a constant, so there is no uncertainty form. For example `bessel_y_zero::<f64>(0, 1)` is 0.8935769662791675.
+
+**Uncertain form:** none. `bessel_y_zero` takes plain numbers only. Reason: a zero is a constant.
+
+**How it fits:** Companion of [bessel_jn](#bessel_jn) and [bessel_yn](#bessel_yn); the zeros give the modes of a round drum and the cut-off of a round waveguide.
+
+### bessel_j_prime_zero
+
+**In plain words:** Gives the k-th positive zero of the derivative of J of order `n`. Use it for the cut-off of the TE modes of a round waveguide.
+
+**Inputs:**
+- `n`: the order, a whole number from 0 to 100.
+- `k`: the index of the zero, from 1 to 1000.
+
+**Result:** A real number, no unit (the zero, as the argument `x` of the Bessel function).
+
+**It fails when:** `n` is above 100, `k` is 0 or above 1000 (not supported).
+
+**Method:** The first zero comes from a table; the next zeros are bracketed by the sign change of the function and refined by Newton steps kept inside the bracket. See `docs/expansion/bessel-zeros-rs.md`.
+
+**More detail:** The relative error is at most 4 ulp (8.9e-16). A zero is a constant, so there is no uncertainty form. For `n = 0` the zero at `x = 0` is not counted, so the first zero is 3.8317059702075123; other libraries differ. For example `bessel_j_prime_zero::<f64>(1, 1)` is 1.8411837813406593.
+
+**Uncertain form:** none. `bessel_j_prime_zero` takes plain numbers only. Reason: a zero is a constant.
+
+**How it fits:** Companion of [bessel_jn](#bessel_jn) and [bessel_yn](#bessel_yn); the zeros give the modes of a round drum and the cut-off of a round waveguide.
+
+### bessel_j_zeros
+
+**In plain words:** Fills a slice with the first zeros of J of order `n`, in one pass.
+
+**Inputs:**
+- `n`: the order, a whole number from 0 to 100.
+- `out`: the slice to fill; its length (at most 1000) is the number of zeros.
+
+**Result:** Nothing; the slice `out` holds the first zeros in rising order.
+
+**It fails when:** `n` is above 100, `k` is 0 or above 1000, or `out` has more than 1000 places (not supported).
+
+**Method:** The first zero comes from a table; the next zeros are bracketed by the sign change of the function and refined by Newton steps kept inside the bracket. See `docs/expansion/bessel-zeros-rs.md`.
+
+**More detail:** The relative error is at most 4 ulp (8.9e-16). A zero is a constant, so there is no uncertainty form. For example with a slice of 3 places and `n = 0` the third zero is 8.653727912911012.
+
+**Uncertain form:** none. `bessel_j_zeros` takes plain numbers only. Reason: fills a slice of zeros; no single output.
+
+**How it fits:** Companion of [bessel_jn](#bessel_jn) and [bessel_yn](#bessel_yn); the zeros give the modes of a round drum and the cut-off of a round waveguide.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
@@ -2035,3 +2117,399 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **More detail:** The relative error is at most 5e-15 (1e-13 near `x` = `nu`). For example `bessel_ik_nu(0.5_f64, 1.0)` is (0.9376748882454877, 0.46106850444789456).
 
 **How it fits:** Real-order companion of [bessel_in](#bessel_in) and [bessel_kn](#bessel_kn).
+
+## Polylogarithm, Fermi-Dirac and Bose-Einstein integrals
+
+The polylogarithm `Li_s(x)` is the sum of `x^n / n^s` for `n = 1, 2, ...`. The Fermi-Dirac integral `F_s(x)` gives the carrier density of a degenerate gas; the Bose-Einstein integral `G_s(x)` gives the density of a Bose gas. They are linked by `F_s(x) = -Li_{s+1}(-e^x)` and `G_s(x) = Li_{s+1}(e^x)`. Both integrals include the factor `1/Gamma(s+1)`: some physics texts leave it out, so multiply by `Gamma(s+1)` to get their integral. The functions work for `f32` and `f64`. See `docs/expansion/polylog-and-fermi-dirac-rs.md`.
+
+### polylog
+
+**In plain words:** Gives the polylogarithm `Li_s(x)` of real order `s` for real `x` up to 1.
+
+**Inputs:**
+- `s`: the order, a real number, no unit, finite (guaranteed from -10 to 30)
+- `x`: a real number, no unit, finite, at most 1 (at 1 the order must be above 1)
+
+**Result:** The value `Li_s(x)`, no unit. `Li_s(1)` is `zeta(s)`.
+
+**It fails when:** `s` or `x` is not finite, `x > 1` (the value is complex), or `x = 1` with `s <= 1` (invalid input). The text "not supported" (no value) means that no method reaches 1e-13 there: non-whole `s < 0` with `x < -1`, and non-whole `s` within 0.01 of a whole number for `1/2 < x < 1`.
+
+**Uncertain form:** `polylog_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for each input, in the order of the plain call. `polylog_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite s, finite x at most 1; x = 1 needs s > 1; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** corners (a formula change that the full gradient covers: the result is given with a near_limit warning and the larger std_dev) at the method switches of the plain call; no jump is known inside the range. An output with no finite slope (a pole or an overflow) is unavailable and the reason is given; a function with one output then gives an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
+**Method:** Series for `|x| <= 1/2`; closed forms for whole `s <= 1`; `dilog` for `s = 2`; an expansion in `ln x` with `zeta` for `1/2 < x < 1`; the Fermi-Dirac integral for `x < -1/2`.
+
+**More detail:** The relative error is at most 3.2e-14 in the tests. For example `polylog(3.0_f64, 0.5)` is 0.5372131936080402.
+
+**How it fits:** [fermi_dirac](#fermi_dirac) and [bose_einstein](#bose_einstein) are `Li` at `-e^x` and `e^x`; [zeta](#zeta) is the value at `x = 1`.
+
+
+### fermi_dirac
+
+**In plain words:** Gives the Fermi-Dirac integral `F_s(x)` of order `s`: the integral of `t^s / (e^(t-x) + 1)` from 0 to infinity, divided by `Gamma(s+1)`.
+
+**Inputs:**
+- `s`: the order, a real number, no unit, above -1 (guaranteed up to 30)
+- `x`: a real number, no unit, finite: the chemical potential in units of `kT` (guaranteed from -700 to 100000)
+
+**Result:** The value `F_s(x)`, no unit. For `x` far below 0 it is `e^x`; for large `x` it is about `x^(s+1) / Gamma(s+2)`.
+
+**It fails when:** `s` or `x` is not finite, or `s <= -1` (invalid input). The result is above the largest number (no value).
+
+**Uncertain form:** `fermi_dirac_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for each input, in the order of the plain call. `fermi_dirac_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite s above -1 and finite x; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** corners (a formula change that the full gradient covers: the result is given with a near_limit warning and the larger std_dev) at the method switches of the plain call; no jump is known inside the range. An output with no finite slope (a pole or an overflow) is unavailable and the reason is given; a function with one output then gives an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
+**Method:** Series for `x <= -ln 2`; otherwise a fixed tanh-sinh quadrature of the integral, split at the knee `t = x`.
+
+**More detail:** The relative error is at most 3.2e-14 in the tests. For example `fermi_dirac(0.5_f64, 0.0)` is 0.765147024625408.
+
+**How it fits:** [fermi_dirac_half](#fermi_dirac_half) and the two other named orders call it; `dF_s/dx = F_{s-1}(x)`.
+
+
+### fermi_dirac_minus_half
+
+**In plain words:** Gives the Fermi-Dirac integral of order -1/2, with the factor `1/Gamma(1/2)`. Use it for the carrier density of a semiconductor and for a degenerate electron gas.
+
+**Inputs:**
+- `x`: a real number, no unit, finite (guaranteed from -700 to 100000)
+
+**Result:** The value `F_(-1/2)(x)`, no unit.
+
+**It fails when:** `x` is not finite (invalid input). The result is above the largest number (no value).
+
+**Uncertain form:** none. `fermi_dirac_minus_half` takes plain numbers only. Reason: a one-argument wrapper of `fermi_dirac`; use `fermi_dirac_u` with order -0.5.
+
+**Method:** The same as [fermi_dirac](#fermi_dirac) with the fixed order.
+
+**More detail:** The relative error is at most 3.2e-14 in the tests. For example `fermi_dirac_minus_half(0.0_f64)` is the same as `fermi_dirac(-0.5_f64, 0.0)`.
+
+**How it fits:** A named order of [fermi_dirac](#fermi_dirac).
+
+
+### fermi_dirac_half
+
+**In plain words:** Gives the Fermi-Dirac integral of order 1/2, with the factor `1/Gamma(3/2)`. Use it for the carrier density of a semiconductor and for a degenerate electron gas.
+
+**Inputs:**
+- `x`: a real number, no unit, finite (guaranteed from -700 to 100000)
+
+**Result:** The value `F_(1/2)(x)`, no unit.
+
+**It fails when:** `x` is not finite (invalid input). The result is above the largest number (no value).
+
+**Uncertain form:** none. `fermi_dirac_half` takes plain numbers only. Reason: a one-argument wrapper of `fermi_dirac`; use `fermi_dirac_u` with order 0.5.
+
+**Method:** The same as [fermi_dirac](#fermi_dirac) with the fixed order.
+
+**More detail:** The relative error is at most 3.2e-14 in the tests. For example `fermi_dirac_half(5.0_f64)` is 8.844208895242954`.
+
+**How it fits:** A named order of [fermi_dirac](#fermi_dirac).
+
+
+### fermi_dirac_three_halves
+
+**In plain words:** Gives the Fermi-Dirac integral of order 3/2, with the factor `1/Gamma(5/2)`. Use it for the carrier density of a semiconductor and for a degenerate electron gas.
+
+**Inputs:**
+- `x`: a real number, no unit, finite (guaranteed from -700 to 100000)
+
+**Result:** The value `F_(3/2)(x)`, no unit.
+
+**It fails when:** `x` is not finite (invalid input). The result is above the largest number (no value).
+
+**Uncertain form:** none. `fermi_dirac_three_halves` takes plain numbers only. Reason: a one-argument wrapper of `fermi_dirac`; use `fermi_dirac_u` with order 1.5.
+
+**Method:** The same as [fermi_dirac](#fermi_dirac) with the fixed order.
+
+**More detail:** The relative error is at most 3.2e-14 in the tests. For example `fermi_dirac_three_halves(0.0_f64)` is the same as `fermi_dirac(1.5_f64, 0.0)`.
+
+**How it fits:** A named order of [fermi_dirac](#fermi_dirac).
+
+
+### bose_einstein
+
+**In plain words:** Gives the Bose-Einstein integral `G_s(x)` of order `s`: the integral of `t^s / (e^(t-x) - 1)` from 0 to infinity, divided by `Gamma(s+1)`.
+
+**Inputs:**
+- `s`: the order, a real number, no unit, above -1 (above 0 when `x = 0`)
+- `x`: a real number, no unit, at most 0
+
+**Result:** The value `G_s(x)`, no unit. `G_s(0)` is `zeta(s+1)`.
+
+**It fails when:** `s` or `x` is not finite, `s <= -1`, `x > 0`, or `x = 0` with `s <= 0` (invalid input). The text "not supported" (no value) means a non-whole `s + 1` within 0.01 of a whole number for `-ln 2 < x < 0`.
+
+**Uncertain form:** `bose_einstein_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for each input, in the order of the plain call. `bose_einstein_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite s above -1 and x at most 0; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** corners (a formula change that the full gradient covers: the result is given with a near_limit warning and the larger std_dev) at the method switches of the plain call; no jump is known inside the range. An output with no finite slope (a pole or an overflow) is unavailable and the reason is given; a function with one output then gives an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
+**Method:** Series for `x <= -ln 2`; otherwise the expansion in `x` with `zeta` and `Gamma`.
+
+**More detail:** The relative error is at most 3.2e-14 in the tests. For example `bose_einstein(0.5_f64, -1.0)` is 0.428440734599838.
+
+**How it fits:** `G_s(x) = Li_{s+1}(e^x)`; [polylog](#polylog) and [fermi_dirac](#fermi_dirac) are the related functions.
+
+## Fresnel and trigonometric integrals
+
+These functions are in the modules `ricemath_special::fresnel` and `ricemath_special::trig_integrals`. They take `f32` or `f64`. The arguments are plain real numbers with no unit. The values are within 4 ulp of the exact value, except near a zero of `Ci` or `Chi`, where the error is absolute and below 2e-16. The measured error and the method are in `docs/expansion/fresnel-and-trig-integrals-rs.md`. The forms for measured arguments (`_u` and `_propagate`) exist for `fresnel_c`, `fresnel_s`, `sin_integral`, `cos_integral`, `sinh_integral` and `cosh_integral`.
+
+### fresnel_c
+
+**In plain words:** Gives the Fresnel cosine integral C(x), the integral of cos(pi t squared / 2) from 0 to x. Use it for diffraction, antenna work and transition curves (clothoids) of roads and rails.
+
+**Inputs:**
+- `x`: a real number, no unit. It must be finite.
+
+**Result:** It is odd, and it goes to 1/2 for large `x`.
+
+**It fails when:** `x` is not finite (invalid input).
+
+**Uncertain form:** `fresnel_c_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for each input, in the order of the plain call. `fresnel_c_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite x; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** no corner and no jump is known inside the range; the change point between the series and the fit is covered by the same slope An output with no finite slope (a pole or an overflow) is unavailable and the reason is given; a function with one output then gives an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
+**Method:** A power series for small `x` and Chebyshev fits of smooth helper functions for large `x`.
+
+**More detail:** `fresnel_c(1.0)` is 0.7798934003768228. It is odd, and for `x` of 1e17 or more the result is exactly 1/2 (with sign). It is within 4 ulp of the exact value. Example in Rust: `use ricemath_special::fresnel::fresnel_c; let y = fresnel_c(1.0_f64).unwrap();` gives 0.7798934003768228.
+
+**How it fits:** It is one of the functions of the module `fresnel`; see the other functions in this section.
+
+### fresnel_s
+
+**In plain words:** Gives the Fresnel sine integral S(x), the integral of sin(pi t squared / 2) from 0 to x. Use it with `fresnel_c` for diffraction and clothoid curves.
+
+**Inputs:**
+- `x`: a real number, no unit. It must be finite.
+
+**Result:** It is odd, and it goes to 1/2 for large `x`.
+
+**It fails when:** `x` is not finite (invalid input).
+
+**Uncertain form:** `fresnel_s_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for each input, in the order of the plain call. `fresnel_s_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite x; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** no corner and no jump is known inside the range; the change point between the series and the fit is covered by the same slope An output with no finite slope (a pole or an overflow) is unavailable and the reason is given; a function with one output then gives an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
+**Method:** A power series for small `x` and Chebyshev fits of smooth helper functions for large `x`.
+
+**More detail:** `fresnel_s(1.0)` is 0.43825914739035477, and `fresnel_s(2.5)` is 0.6191817558195929. Example in Rust: `use ricemath_special::fresnel::fresnel_s; let y = fresnel_s(1.0_f64).unwrap();` gives 0.43825914739035477.
+
+**How it fits:** It is one of the functions of the module `fresnel`; see the other functions in this section.
+
+### fresnel
+
+**In plain words:** Gives the pair (S(x), C(x)) of the two Fresnel integrals in one call.
+
+**Inputs:**
+- `x`: a real number, no unit. It must be finite.
+
+**Result:** The pair `(S, C)`, both odd in `x`.
+
+**It fails when:** `x` is not finite (invalid input).
+
+**Uncertain form:** none. `fresnel` takes plain numbers only. Reason: pair of `fresnel_s` and `fresnel_c`; use the two `_u` forms.
+
+**Method:** A power series for small `x` and Chebyshev fits of smooth helper functions for large `x`.
+
+**More detail:** `fresnel(2.5)` is (0.6191817558195929, 0.45741300964177705). The two values have the bits of `fresnel_s` and `fresnel_c`. Example in Rust: `use ricemath_special::fresnel::fresnel; let y = fresnel(2.5_f64).unwrap();` gives (0.6191817558195929, 0.45741300964177705).
+
+**How it fits:** It is one of the functions of the module `fresnel`; see the other functions in this section.
+
+### fresnel_f
+
+**In plain words:** Gives the Fresnel auxiliary function f(x). It is smooth, and `fresnel_c` and `fresnel_s` for large `x` are made from it.
+
+**Inputs:**
+- `x`: a real number, no unit. It must be finite and 0 or more.
+
+**Result:** f(x) for `x` of 0 or more. `f(0)` is 1/2, and `f(x)` goes to 1/(pi x) for large `x`.
+
+**It fails when:** `x` is negative or not finite (invalid input).
+
+**Uncertain form:** none. `fresnel_f` takes plain numbers only. Reason: auxiliary function; no first-order rule is added.
+
+**Method:** A power series for small `x` and Chebyshev fits of smooth helper functions for large `x`.
+
+**More detail:** `fresnel_f(0.0)` is 0.5. For `x` of 1 or more the code uses a fit made with a high-precision reference. Example in Rust: `use ricemath_special::fresnel::fresnel_f; let y = fresnel_f(0.0_f64).unwrap();` gives 0.5.
+
+**How it fits:** It is one of the functions of the module `fresnel`; see the other functions in this section.
+
+### fresnel_g
+
+**In plain words:** Gives the Fresnel auxiliary function g(x), the companion of `fresnel_f`.
+
+**Inputs:**
+- `x`: a real number, no unit. It must be finite and 0 or more.
+
+**Result:** g(x) for `x` of 0 or more. `g(0)` is 1/2, and `g(x)` goes to 1/(pi squared x cubed) for large `x`.
+
+**It fails when:** `x` is negative or not finite (invalid input).
+
+**Uncertain form:** none. `fresnel_g` takes plain numbers only. Reason: auxiliary function; no first-order rule is added.
+
+**Method:** A power series for small `x` and Chebyshev fits of smooth helper functions for large `x`.
+
+**More detail:** `fresnel_g(0.0)` is 0.5. Example in Rust: `use ricemath_special::fresnel::fresnel_g; let y = fresnel_g(0.0_f64).unwrap();` gives 0.5.
+
+**How it fits:** It is one of the functions of the module `fresnel`; see the other functions in this section.
+
+### sin_integral
+
+**In plain words:** Gives the sine integral Si(x), the integral of sin(t)/t from 0 to x. Use it in signal processing (the Gibbs effect) and in diffraction.
+
+**Inputs:**
+- `x`: a real number, no unit. It must be finite.
+
+**Result:** Si(x). It is odd, and it goes to pi/2 for large `x`.
+
+**It fails when:** `x` is not finite (invalid input).
+
+**Uncertain form:** `sin_integral_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for each input, in the order of the plain call. `sin_integral_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite x; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** no corner and no jump is known inside the range; the change point between the series and the fit is covered by the same slope An output with no finite slope (a pole or an overflow) is unavailable and the reason is given; a function with one output then gives an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
+**Method:** A power series for small `x` and Chebyshev fits of smooth helper functions for large `x`.
+
+**More detail:** `sin_integral(1.0)` is 0.946083070367183 and `sin_integral(10.0)` is 1.658347594218874. Example in Rust: `use ricemath_special::trig_integrals::sin_integral; let y = sin_integral(1.0_f64).unwrap();` gives 0.946083070367183.
+
+**How it fits:** It is one of the functions of the module `trig_integrals`; see the other functions in this section.
+
+### sin_integral_si
+
+**In plain words:** Gives si(x), which is Si(x) minus pi/2, without the loss of digits that the subtraction has for large `x`.
+
+**Inputs:**
+- `x`: a real number, no unit. It must be finite.
+
+**Result:** si(x) = Si(x) - pi/2. For negative `x`, si(-x) = -si(x) - pi.
+
+**It fails when:** `x` is not finite (invalid input).
+
+**Uncertain form:** none. `sin_integral_si` takes plain numbers only. Reason: shifted form of `sin_integral`; use `sin_integral_u`.
+
+**Method:** A power series for small `x` and Chebyshev fits of smooth helper functions for large `x`.
+
+**More detail:** `sin_integral_si(10.0)` is 0.08755126742397743. Example in Rust: `use ricemath_special::trig_integrals::sin_integral_si; let y = sin_integral_si(10.0_f64).unwrap();` gives 0.08755126742397743.
+
+**How it fits:** It is one of the functions of the module `trig_integrals`; see the other functions in this section.
+
+### cos_integral
+
+**In plain words:** Gives the cosine integral Ci(x) for positive `x`. Use it in signal processing and in the study of oscillating integrals.
+
+**Inputs:**
+- `x`: a real number, no unit. It must be finite and greater than 0.
+
+**Result:** Ci(x), which goes to 0 for large `x` and is 0 near 0.6165. Near a zero the error is absolute, below 2e-16.
+
+**It fails when:** `x` is not finite, or it is 0 or negative (invalid input).
+
+**Uncertain form:** `cos_integral_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for each input, in the order of the plain call. `cos_integral_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite x; x greater than 0; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** no corner and no jump is known inside the range; the change point between the series and the fit is covered by the same slope An output with no finite slope (a pole or an overflow) is unavailable and the reason is given; a function with one output then gives an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
+**Method:** A power series for small `x` and Chebyshev fits of smooth helper functions for large `x`.
+
+**More detail:** `cos_integral(1.0)` is 0.33740392290096813 and `cos_integral(10.0)` is -0.045456433004455373. Example in Rust: `use ricemath_special::trig_integrals::cos_integral; let y = cos_integral(1.0_f64).unwrap();` gives 0.33740392290096813.
+
+**How it fits:** It is one of the functions of the module `trig_integrals`; see the other functions in this section.
+
+### cos_integral_cin
+
+**In plain words:** Gives the entire cosine integral Cin(x), the integral of (1 - cos t)/t from 0 to x. It is defined for all `x`, also at 0 and below.
+
+**Inputs:**
+- `x`: a real number, no unit. It must be finite.
+
+**Result:** Cin(x). It is even, and Cin(x) = ln|x| + gamma - Ci(|x|).
+
+**It fails when:** `x` is not finite (invalid input).
+
+**Uncertain form:** none. `cos_integral_cin` takes plain numbers only. Reason: companion form of `cos_integral`; use `cos_integral_u`.
+
+**Method:** A power series for small `x` and Chebyshev fits of smooth helper functions for large `x`.
+
+**More detail:** `cos_integral_cin(2.0)` equals `cos_integral_cin(-2.0)`, and `cos_integral_cin(0.0)` is 0. Example in Rust: `use ricemath_special::trig_integrals::cos_integral_cin; let y = cos_integral_cin(0.0_f64).unwrap();` gives 0.0.
+
+**How it fits:** It is one of the functions of the module `trig_integrals`; see the other functions in this section.
+
+### sinh_integral
+
+**In plain words:** Gives the hyperbolic sine integral Shi(x), the integral of sinh(t)/t from 0 to x.
+
+**Inputs:**
+- `x`: a real number, no unit. It must be finite.
+
+**Result:** Shi(x). It is odd, and it grows like exp(x)/(2x).
+
+**It fails when:** `x` is not finite (invalid input), or the result is above the largest finite number (no value, for `|x|` above about 713).
+
+**Uncertain form:** `sinh_integral_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for each input, in the order of the plain call. `sinh_integral_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite x; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** no corner and no jump is known inside the range; the change point between the series and the fit is covered by the same slope An output with no finite slope (a pole or an overflow) is unavailable and the reason is given; a function with one output then gives an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
+**Method:** A power series for small `x` and Chebyshev fits of smooth helper functions for large `x`.
+
+**More detail:** `sinh_integral(1.0)` is 1.0572508753757285. Example in Rust: `use ricemath_special::trig_integrals::sinh_integral; let y = sinh_integral(1.0_f64).unwrap();` gives 1.0572508753757285.
+
+**How it fits:** It is one of the functions of the module `trig_integrals`; see the other functions in this section.
+
+### cosh_integral
+
+**In plain words:** Gives the hyperbolic cosine integral Chi(x) for positive `x`.
+
+**Inputs:**
+- `x`: a real number, no unit. It must be finite and greater than 0.
+
+**Result:** Chi(x) = gamma + ln x + the integral of (cosh t - 1)/t from 0 to x. It is 0 near 0.5238, where the error is absolute, below 2e-16.
+
+**It fails when:** `x` is not finite, or it is 0 or negative (invalid input), or the result is above the largest finite number (no value).
+
+**Uncertain form:** `cosh_integral_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for each input, in the order of the plain call. `cosh_integral_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite x; x greater than 0; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** no corner and no jump is known inside the range; the change point between the series and the fit is covered by the same slope An output with no finite slope (a pole or an overflow) is unavailable and the reason is given; a function with one output then gives an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
+**Method:** A power series for small `x` and Chebyshev fits of smooth helper functions for large `x`.
+
+**More detail:** `cosh_integral(1.0)` is 0.8378669409802082. Example in Rust: `use ricemath_special::trig_integrals::cosh_integral; let y = cosh_integral(1.0_f64).unwrap();` gives 0.8378669409802082.
+
+**How it fits:** It is one of the functions of the module `trig_integrals`; see the other functions in this section.
+
+### sin_cos_integral
+
+**In plain words:** Gives the pair (Si(x), Ci(x)) in one call, for positive `x`.
+
+**Inputs:**
+- `x`: a real number, no unit. It must be finite and greater than 0.
+
+**Result:** The pair `(Si, Ci)`.
+
+**It fails when:** `x` is not finite, or it is 0 or negative (invalid input).
+
+**Uncertain form:** none. `sin_cos_integral` takes plain numbers only. Reason: pair of `sin_integral` and `cos_integral`; use the two `_u` forms.
+
+**Method:** A power series for small `x` and Chebyshev fits of smooth helper functions for large `x`.
+
+**More detail:** `sin_cos_integral(1.0)` is (0.946083070367183, 0.33740392290096813). Example in Rust: `use ricemath_special::trig_integrals::sin_cos_integral; let y = sin_cos_integral(1.0_f64).unwrap();` gives (0.946083070367183, 0.33740392290096813).
+
+**How it fits:** It is one of the functions of the module `trig_integrals`; see the other functions in this section.
+
+### trig_integral_f
+
+**In plain words:** Gives the auxiliary function f(x) = Ci(x) sin x - si(x) cos x for positive `x`. It is smooth, and it is the base of the large-`x` values of Si and Ci.
+
+**Inputs:**
+- `x`: a real number, no unit. It must be finite and greater than 0.
+
+**Result:** f(x), which goes to 1/x for large `x`.
+
+**It fails when:** `x` is not finite, or it is 0 or negative (invalid input).
+
+**Uncertain form:** none. `trig_integral_f` takes plain numbers only. Reason: auxiliary function; no first-order rule is added.
+
+**Method:** A power series for small `x` and Chebyshev fits of smooth helper functions for large `x`.
+
+**More detail:** For large `x` the value is within a few ulp of 1/x times a series in 1/x squared. Example in Rust: `use ricemath_special::trig_integrals::trig_integral_f; let y = trig_integral_f(100.0_f64).unwrap();` gives 0.009998002392839962.
+
+**How it fits:** It is one of the functions of the module `trig_integrals`; see the other functions in this section.
+
+### trig_integral_g
+
+**In plain words:** Gives the auxiliary function g(x) = -Ci(x) cos x - si(x) sin x for positive `x`, the companion of `trig_integral_f`.
+
+**Inputs:**
+- `x`: a real number, no unit. It must be finite and greater than 0.
+
+**Result:** g(x), which goes to 1/x squared for large `x`.
+
+**It fails when:** `x` is not finite, or it is 0 or negative (invalid input).
+
+**Uncertain form:** none. `trig_integral_g` takes plain numbers only. Reason: auxiliary function; no first-order rule is added.
+
+**Method:** A power series for small `x` and Chebyshev fits of smooth helper functions for large `x`.
+
+**More detail:** For large `x` the value is close to 1/x squared. Example in Rust: `use ricemath_special::trig_integrals::trig_integral_g; let y = trig_integral_g(100.0_f64).unwrap();` gives 9.994011949958949e-5.
+
+**How it fits:** It is one of the functions of the module `trig_integrals`; see the other functions in this section.
