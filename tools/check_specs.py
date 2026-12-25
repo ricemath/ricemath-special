@@ -28,10 +28,14 @@ MODULES = [
     "struve",
     "bessel",
     "bessel_real",
+    "bessel_zeros",
     "airy",
     "lambert_w",
     "faddeeva",
     "hyp2f1",
+    "polylog",
+    "fresnel",
+    "trig_integrals",
 ]
 KEYS = [
     "name",
