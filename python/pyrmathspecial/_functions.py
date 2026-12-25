@@ -132,7 +132,8 @@ def _make_pair(suffix: str) -> Callable[..., tuple[float, float]]:
         check(code, detail)
         return output[0], output[1]
 
-    function.__name__ = function.__qualname__ = "ln_hyp1f1" + suffix
+    for attribute in ("__name__", "__qualname__"):
+        setattr(function, attribute, "ln_hyp1f1" + suffix)
     function.__doc__ = (
         f"Call the Rust function `ln_hyp1f1` in {'f32' if suffix else 'f64'}: (ln|M|, sign)."
     )
