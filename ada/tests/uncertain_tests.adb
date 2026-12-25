@@ -115,13 +115,16 @@ procedure Uncertain_Tests with SPARK_Mode => Off is
    New_Names : constant String :=
      "erf_inv,erfc_inv,normal_quantile,normal_quantile_upper,"
      & "ln_normal_quantile,zeta,zetac,dilog,dirichlet_eta,struve_h0,"
-     & "struve_h1,struve_l0,struve_l1,hurwitz_zeta";
+     & "struve_h1,struve_l0,struve_l1,hurwitz_zeta,erfi,ln_erfc,normal_cdf,"
+     & "ln_normal_cdf,ln_pochhammer,binomial,ln_binomial,beta_inc_c,"
+     & "student_t_cdf,f_cdf,f_sf,expint_e1,expint_en,polygamma,binomial_cdf";
    --  The functions added later; the reference table replays them too.
 
    function Call_New
      (Name : String; V : Vec; Sd : Long_Float) return U.Result
    is
-      M : constant array (1 .. 2) of U.Measured := [(V (1), Sd), (V (2), Sd)];
+      M : constant array (1 .. 3) of U.Measured :=
+        [(V (1), Sd), (V (2), Sd), (V (3), Sd)];
    begin
       if Name = "erf_inv" then
          return U.Erf_Inv (M (1));
@@ -151,6 +154,36 @@ procedure Uncertain_Tests with SPARK_Mode => Off is
          return U.Struve_L1 (M (1));
       elsif Name = "hurwitz_zeta" then
          return U.Hurwitz_Zeta (M (1), M (2));
+      elsif Name = "erfi" then
+         return U.Erfi (M (1));
+      elsif Name = "ln_erfc" then
+         return U.Ln_Erfc (M (1));
+      elsif Name = "normal_cdf" then
+         return U.Normal_Cdf (M (1));
+      elsif Name = "ln_normal_cdf" then
+         return U.Ln_Normal_Cdf (M (1));
+      elsif Name = "ln_pochhammer" then
+         return U.Ln_Pochhammer (M (1), M (2));
+      elsif Name = "binomial" then
+         return U.Binomial (M (1), M (2));
+      elsif Name = "ln_binomial" then
+         return U.Ln_Binomial (M (1), M (2));
+      elsif Name = "beta_inc_c" then
+         return U.Beta_Inc_C (M (1), M (2), M (3));
+      elsif Name = "student_t_cdf" then
+         return U.Student_T_Cdf (M (1), M (2));
+      elsif Name = "f_cdf" then
+         return U.F_Cdf (M (1), M (2), M (3));
+      elsif Name = "f_sf" then
+         return U.F_Sf (M (1), M (2), M (3));
+      elsif Name = "expint_e1" then
+         return U.Expint_E1 (M (1));
+      elsif Name = "expint_en" then
+         return U.Expint_En (Natural (V (1)), M (2));
+      elsif Name = "polygamma" then
+         return U.Polygamma (Natural (V (1)), M (2));
+      elsif Name = "binomial_cdf" then
+         return U.Binomial_Cdf (V (1), V (2), M (3));
       end if;
       raise Program_Error with "unknown function " & Name;
    end Call_New;
@@ -312,6 +345,14 @@ procedure Uncertain_Tests with SPARK_Mode => Off is
       return Long_Float'Value (Text (First .. Text'Last));
    end Part;
 
+   function Lead (Name : String) return Natural
+   is (if Name = "binomial_cdf"
+       then 2
+       elsif Name = "expint_en" or else Name = "polygamma"
+       then 1
+       else 0);
+   --  Exact leading arguments of the reference row (no gradient entry).
+
    procedure Check_Reference is
       --  Scenario "reference table".
       File : Ada.Text_IO.File_Type;
@@ -354,10 +395,13 @@ procedure Uncertain_Tests with SPARK_Mode => Off is
                      declare
                         Name  : constant String :=
                           Full (Full'First .. Full'Last - 10);
-                        Count : constant Positive := Count_Parts (Args);
+                        Skip  : constant Natural :=
+                          Lead (Full (Full'First .. Full'Last - 10));
+                        Count : constant Positive :=
+                          Count_Parts (Args) - Skip;
                         V     : Vec := [others => 0.0];
                      begin
-                        for K in 1 .. Count loop
+                        for K in 1 .. Count + Skip loop
                            V (K) := Part (Args, K);
                         end loop;
                         declare
@@ -375,7 +419,7 @@ procedure Uncertain_Tests with SPARK_Mode => Off is
                            Check (Got.Item.Count = Count, Name & " count");
                            for K in 1 .. Count loop
                               declare
-                                 D : constant Long_Float := Part (Grad, K);
+                                 D : constant Long_Float := Part (Grad, K + Skip);
                               begin
                                  Check
                                    (abs (Got.Item.Gradient (K) - D)
