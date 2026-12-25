@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Write the stable-helper sections of python/README.md and the rows of docs/python.md.
 
@@ -9,7 +8,7 @@ The example outputs come from the library, not from this file. A second run chan
 import sys
 from pathlib import Path
 
-import pyrmathspecial as special
+import pyrmathspecial as special  # pyright: ignore[reportMissingImports]
 
 ROOT = Path(__file__).resolve().parents[1]
 ANY = "A real number."
@@ -74,13 +73,12 @@ F = {
 
 
 def fmt(v):
-    return repr(v) if not isinstance(v, float) else repr(v)
+    return repr(v)
 
 
 def section(name):
     plain, args, result, errors, example, method = F[name]
     seq = name.startswith("logsumexp")
-    names = ", ".join(a[0] for a in args)
     hint = ", ".join(f"{a[0]}: {'Iterable[float]' if seq else 'float'}" for a in args)
     out = [f"### `{name}`", "", f"- **In plain words:** {plain}", "",
            f"- **Call:** `def {name}({hint}) -> {'tuple[float, float]' if name.endswith('weighted') else 'float'}`. The f32 form is `{name}_f32` with the same arguments.",
