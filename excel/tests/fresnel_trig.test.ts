@@ -75,13 +75,16 @@ await test("Given an invalid input, when a function is called, then the cell sho
 
 await test("Given the two pair examples of the page, when replayed, then each cell matches", (): void => {
   const document = readFileSync(new URL("../../docs/excel.md", import.meta.url), "utf8");
-  const pattern = /<!-- pair example -->\n```text\n=SPECIAL\.(\w+)\(([^)]*)\) \| (\S+) \| (\S+)\n```/gu;
+  const pattern =
+    /<!-- pair example -->\n```text\n=SPECIAL\.(\w+)\(([^)]*)\) \| (\S+) \| (\S+)\n```/gu;
   let count = 0;
   for (const match of document.matchAll(pattern)) {
     const [, name = "", x = "", first = "", second = ""] = match;
     const run = functions[name.toLowerCase()];
     assert.ok(run, `No function ${name}`);
-    const cells = pairs(run(Number(x))).map((v): string => v.toPrecision(12).replace(/\.?0+$/u, ""));
+    const cells = pairs(run(Number(x))).map((v): string =>
+      v.toPrecision(12).replace(/\.?0+$/u, ""),
+    );
     assert.deepEqual(cells, [first, second], name);
     count += 1;
   }

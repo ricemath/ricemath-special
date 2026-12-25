@@ -464,7 +464,6 @@ export function struve_l1(x: number): number {
   return call((): number => engine().f64.struveL1(x));
 }
 
-
 /**
  * Computes the Fresnel integral C(x).
  * @customfunction FRESNEL_C
