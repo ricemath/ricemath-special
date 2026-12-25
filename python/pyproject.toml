@@ -51,5 +51,4 @@ module-name = "pyrmathspecial._native_pyo3"
 manifest-path = "pyo3/Cargo.toml"
 python-source = "."
 python-packages = ["pyrmathspecial"]
-features = ["pyo3/abi3-py311", "pyo3/extension-module"]
 include = [{ path = "pyrmathspecial/_lib/*", format = "wheel" }]
