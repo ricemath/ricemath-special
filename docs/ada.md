@@ -982,12 +982,38 @@ Not in this language: erf_inv, erfc_inv
 
 ## Fresnel, sine, cosine and exponential integrals
 
-The Ada package does not have the Fresnel, sine, cosine, hyperbolic and Ei integrals yet
-(`Fresnel_C`, `Fresnel_S`, `Fresnel`, `Fresnel_F`, `Fresnel_G`, `Sin_Integral`, `Sin_Integral_Si`, `Cos_Integral`,
-`Cos_Integral_Cin`, `Sinh_Integral`, `Cosh_Integral`, `Sin_Cos_Integral`, `Trig_Integral_F`, `Trig_Integral_G`,
-`Expint_Ein`, `Expint_Ei`, `Expint_Ei_Scaled`, `Log_Integral`, `Log_Integral_Offset`).
-Reason: the native port needs the 800 lines of Chebyshev tables and 1500 lines of code, which did not fit in the
-limit of 3000 added lines of the task that added the Go and JavaScript versions. A later task adds them.
+These functions are an Ada translation of the Rust modules `fresnel`, `trig_integrals` and `expint_ei`.
+The packages are `Ricemath_Special.Fresnel_Trig` and `Ricemath_Special.Expint_Ei`. Each one is generic over a float type
+and has the package `R` with the result type `R.Result`, as the other packages do. All inputs are plain real numbers with no unit.
+The plain call comes first: `F.Fresnel_C (1.0)` gives 0.779893.
+
+| Ada function | What it computes | Valid input |
+|---|---|---|
+| `Fresnel_C`, `Fresnel_S` | C(x) and S(x), odd | finite x |
+| `Fresnel` | record `Fresnel_Result` with `S` and `C` | finite x |
+| `Fresnel_F`, `Fresnel_G` | auxiliary f(x) and g(x) | finite x >= 0 |
+| `Sin_Integral`, `Sin_Integral_Si` | Si(x), and si(x) = Si(x) - pi/2 | finite x |
+| `Cos_Integral` | Ci(x) | finite x > 0 |
+| `Cos_Integral_Cin` | Cin(x), even | finite x |
+| `Sinh_Integral`, `Cosh_Integral` | Shi(x) (finite x) and Chi(x) (x > 0) | `No_Value` past about 713 |
+| `Sin_Cos_Integral` | record `Sin_Cos_Result` with `Si` and `Ci` | finite x > 0 |
+| `Trig_Integral_F`, `Trig_Integral_G` | auxiliary f(x) and g(x) | finite x > 0 |
+| `Expint_Ein`, `Expint_Ei`, `Expint_Ei_Scaled` | Ein(x), Ei(x), exp(-x) Ei(x) | finite x; Ei(0) is minus infinity |
+| `Log_Integral`, `Log_Integral_Offset` | li(x) (x >= 0), li(x) - li(2) (x >= 2) | finite x |
+
+A bad input gives `Invalid_Input` with the name `x`. A result that is too large gives `No_Value`
+(`Sinh_Integral` and `Cosh_Integral` past about 713, `Expint_Ei` above about 709.7, `Expint_Ein` below about -710).
+A pair has the record type shown in the table; its `Ok` field is `False` for an error and then `Failure` holds the error.
+The tests replay `tests/data/fresnel_trig/fresnel_trig.tsv` and `tests/data/ei/ei.tsv` in place (`ada/tests/fresnel_trig_tests.adb`).
+The Fresnel and trigonometric rows use the relative bound 1.05e-15 of the Rust test plus 5 per cent. The rows of Ei at a
+negative argument use twice the bound of the row, because they call the existing Ada `Expint_E1`.
+The forms for measured arguments are not in Ada yet.
+
+```ada
+package F is new Ricemath_Special.Fresnel_Trig (Long_Float);
+C : constant F.R.Result := F.Fresnel_C (1.0);
+P : constant F.Fresnel_Result := F.Fresnel (2.5);
+```
 
 ## Measured numbers
 

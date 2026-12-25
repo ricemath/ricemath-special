@@ -94,4 +94,5 @@ Not yet: C#, Java, Perl, Fortran, COBOL, Excel XLL. The `_u` and `_propagate` fo
 ## Languages (SPECIAL-FRESNEL-TRIG-AND-EI-INTEGRALS-NATIVE-PORTS)
 
 Go (native port, `go/`): all functions; a pair is a struct. WebAssembly and JavaScript (`wasm/`): all functions; a pair is an array `[S, C]` or `[Si, Ci]`.
-Not yet: Ada, Excel add-in (see docs/ada.md and docs/excel.md). The `_u` and `_propagate` forms are not in Go yet.
+Ada (native port, `ada/`): all functions; a pair is a record (`Fresnel_Result`, `Sin_Cos_Result`).
+Not yet: Excel add-in (see docs/excel.md). The `_u` and `_propagate` forms are not in Go yet.
