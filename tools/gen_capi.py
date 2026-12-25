@@ -36,6 +36,8 @@ GROUPS = {
     "beta_inc_inv": "inverse incomplete beta",
     "fresnel_c": "Fresnel integrals", "sin_integral": "sine and cosine integrals",
     "expint_ein": "exponential integral Ei and logarithmic integral",
+    "bessel_j_nu": "Bessel functions of real order; nu and x are dimensionless",
+    "bessel_j_zero": "zeros of J_n, Y_n and J_n' (n <= 100, 1 <= k <= 1000, else not supported)",
 }
 PAIRS = {
     "fresnel": "S, C", "sin_cos_integral": "Si, Ci",
