@@ -9,6 +9,7 @@ import argparse
 import importlib
 import itertools
 import pathlib
+
 from numpy.random import Generator
 
 np = importlib.import_module("numpy")
