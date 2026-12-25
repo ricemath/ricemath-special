@@ -172,6 +172,11 @@ contains
     case ('struve_l1'); call rm_struve_l1(m(1), res, st)
     case ('student_t_cdf'); call rm_student_t_cdf(m(1), m(2), res, st)
     case ('zetac'); call rm_zetac(m(1), res, st)
+    case ('beta_inc_c'); call rm_beta_inc_c(m(1), m(2), m(3), res, st)
+    case ('erfi'); call rm_erfi(m(1), res, st)
+    case ('erf_inv'); call rm_erf_inv(m(1), res, st)
+    case ('expint_e1'); call rm_expint_e1(m(1), res, st)
+    case ('zeta'); call rm_zeta(m(1), res, st)
     case default; st = -1; res = measured_result()
     end select
   end subroutine call_by_name

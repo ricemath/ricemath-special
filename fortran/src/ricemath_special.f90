@@ -2288,6 +2288,31 @@ module ricemath_special
       type(c_measured) :: i(*); type(c_ptr), value :: c; type(c_measured_out) :: o
       real(c_double) :: g(*); type(rm_error_detail) :: d; integer(c_int32_t) :: code
     end function c_p_zetac
+    function c_p_beta_inc_c(i, c, o, g, d) bind(c, name='rm_special_beta_inc_c_propagate') result(code)
+      import :: c_measured, c_ptr, c_measured_out, c_double, rm_error_detail, c_int32_t
+      type(c_measured) :: i(*); type(c_ptr), value :: c; type(c_measured_out) :: o
+      real(c_double) :: g(*); type(rm_error_detail) :: d; integer(c_int32_t) :: code
+    end function c_p_beta_inc_c
+    function c_p_erfi(i, c, o, g, d) bind(c, name='rm_special_erfi_propagate') result(code)
+      import :: c_measured, c_ptr, c_measured_out, c_double, rm_error_detail, c_int32_t
+      type(c_measured) :: i(*); type(c_ptr), value :: c; type(c_measured_out) :: o
+      real(c_double) :: g(*); type(rm_error_detail) :: d; integer(c_int32_t) :: code
+    end function c_p_erfi
+    function c_p_erf_inv(i, c, o, g, d) bind(c, name='rm_special_erf_inv_propagate') result(code)
+      import :: c_measured, c_ptr, c_measured_out, c_double, rm_error_detail, c_int32_t
+      type(c_measured) :: i(*); type(c_ptr), value :: c; type(c_measured_out) :: o
+      real(c_double) :: g(*); type(rm_error_detail) :: d; integer(c_int32_t) :: code
+    end function c_p_erf_inv
+    function c_p_expint_e1(i, c, o, g, d) bind(c, name='rm_special_expint_e1_propagate') result(code)
+      import :: c_measured, c_ptr, c_measured_out, c_double, rm_error_detail, c_int32_t
+      type(c_measured) :: i(*); type(c_ptr), value :: c; type(c_measured_out) :: o
+      real(c_double) :: g(*); type(rm_error_detail) :: d; integer(c_int32_t) :: code
+    end function c_p_expint_e1
+    function c_p_zeta(i, c, o, g, d) bind(c, name='rm_special_zeta_propagate') result(code)
+      import :: c_measured, c_ptr, c_measured_out, c_double, rm_error_detail, c_int32_t
+      type(c_measured) :: i(*); type(c_ptr), value :: c; type(c_measured_out) :: o
+      real(c_double) :: g(*); type(rm_error_detail) :: d; integer(c_int32_t) :: code
+    end function c_p_zeta
     function c_note_text(note) bind(c, name='rm_special_note_text') result(p)
       import :: c_int32_t, c_ptr
       integer(c_int32_t), value :: note
@@ -2339,6 +2364,11 @@ module ricemath_special
   interface rm_struve_l1; module procedure rm_struve_l1_u; end interface rm_struve_l1
   interface rm_student_t_cdf; module procedure rm_student_t_cdf_u; end interface rm_student_t_cdf
   interface rm_zetac; module procedure rm_zetac_u; end interface rm_zetac
+  interface rm_beta_inc_c; module procedure rm_beta_inc_c_u; end interface rm_beta_inc_c
+  interface rm_erfi; module procedure rm_erfi_u; end interface rm_erfi
+  interface rm_erf_inv; module procedure rm_erf_inv_u; end interface rm_erf_inv
+  interface rm_expint_e1; module procedure rm_expint_e1_u; end interface rm_expint_e1
+  interface rm_zeta; module procedure rm_zeta_u; end interface rm_zeta
 
 contains
 
@@ -6105,5 +6135,55 @@ contains
     call run_u(names=[character(len=8) :: 's'], inp=[s], res=result, &
                status=status, correlation=correlation, detail=detail, f=c_p_zetac)
   end subroutine rm_zetac_u
+
+  subroutine rm_beta_inc_c_u(a, b, x, result, status, correlation, detail)
+    type(measured), intent(in) :: a, b, x
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_error_detail), optional, intent(inout) :: detail
+    call run_u(names=[character(len=8) :: 'a', 'b', 'x'], inp=[a, b, x], res=result, &
+               status=status, correlation=correlation, detail=detail, f=c_p_beta_inc_c)
+  end subroutine rm_beta_inc_c_u
+
+  subroutine rm_erfi_u(x, result, status, correlation, detail)
+    type(measured), intent(in) :: x
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_error_detail), optional, intent(inout) :: detail
+    call run_u(names=[character(len=8) :: 'x'], inp=[x], res=result, &
+               status=status, correlation=correlation, detail=detail, f=c_p_erfi)
+  end subroutine rm_erfi_u
+
+  subroutine rm_erf_inv_u(p, result, status, correlation, detail)
+    type(measured), intent(in) :: p
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_error_detail), optional, intent(inout) :: detail
+    call run_u(names=[character(len=8) :: 'p'], inp=[p], res=result, &
+               status=status, correlation=correlation, detail=detail, f=c_p_erf_inv)
+  end subroutine rm_erf_inv_u
+
+  subroutine rm_expint_e1_u(x, result, status, correlation, detail)
+    type(measured), intent(in) :: x
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_error_detail), optional, intent(inout) :: detail
+    call run_u(names=[character(len=8) :: 'x'], inp=[x], res=result, &
+               status=status, correlation=correlation, detail=detail, f=c_p_expint_e1)
+  end subroutine rm_expint_e1_u
+
+  subroutine rm_zeta_u(s, result, status, correlation, detail)
+    type(measured), intent(in) :: s
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_error_detail), optional, intent(inout) :: detail
+    call run_u(names=[character(len=8) :: 's'], inp=[s], res=result, &
+               status=status, correlation=correlation, detail=detail, f=c_p_zeta)
+  end subroutine rm_zeta_u
 
 end module ricemath_special

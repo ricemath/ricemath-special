@@ -1,4 +1,4 @@
-"""Add the measured forms of 24 more functions to fortran/src/ricemath_special.f90.
+"""Add the measured forms of 29 more functions to fortran/src/ricemath_special.f90.
 
 Run once from the repository root. The script refuses to run twice: it stops when the module has
 the marker comment. Standard library only.
@@ -36,6 +36,11 @@ SPEC = {
     "struve_l1": ([], ["x"]),
     "student_t_cdf": ([], ["df", "t"]),
     "zetac": ([], ["s"]),
+    "beta_inc_c": ([], ["a", "b", "x"]),
+    "erfi": ([], ["x"]),
+    "erf_inv": ([], ["p"]),
+    "expint_e1": ([], ["x"]),
+    "zeta": ([], ["s"]),
 }
 
 ABSTRACT = """

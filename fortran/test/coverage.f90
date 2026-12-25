@@ -29,9 +29,9 @@ program coverage
     'fresnel_s', 'lambert_w0', 'lambert_w0_branch', 'lambert_w0_prime',&
     'lambert_w0_prime_branch', 'lambert_wm1', 'lambert_wm1_branch', 'lambert_wm1_prime',&
     'lambert_wm1_prime_branch', 'wright_omega', 'wright_omega_prime']
-  character(len=:), allocatable :: header, source, broken
-  character(len=1024) :: hpath, spath
-  integer :: failures, nfound, p
+  character(len=:), allocatable :: header, source, broken, uheader
+  character(len=1024) :: hpath, spath, upath
+  integer :: failures, nfound, p, nmiss
 
   failures = 0
   call get_command_argument(1, hpath)
@@ -61,6 +61,31 @@ program coverage
     if (p /= 1) then
       failures = failures + 1
       print '(a,i0,a)', 'coverage: FAILED: the broken copy gave ', p, ' failures, expected 1'
+    end if
+  end if
+
+  ! Given the uncertain header, when it is read, then each _propagate function has a binding
+  ! c_p_<name> in the module.
+  call get_command_argument(3, upath)
+  if (len_trim(upath) == 0) upath = '../capi/include/ricemath_special_uncertain.h'
+  call slurp(trim(upath), uheader)
+  call scan_measured(uheader, source, nfound, nmiss, .true.)
+  failures = failures + nmiss
+  if (nfound < 40) then
+    failures = failures + 1
+    print '(a)', 'coverage: FAILED: too few measured functions found in the uncertain header'
+  end if
+  ! Given a copy of the module without c_p_dilog, when the check runs, then it names dilog.
+  p = index(source, 'function c_p_dilog(')
+  if (p == 0) then
+    failures = failures + 1
+    print '(a)', 'coverage: FAILED: the module has no binding c_p_dilog'
+  else
+    broken = source(:p - 1)//'function c_p_removed('//source(p + len('function c_p_dilog('):)
+    call scan_measured(uheader, broken, nfound, nmiss, .false.)
+    if (nmiss /= 1) then
+      failures = failures + 1
+      print '(a,i0,a)', 'coverage: FAILED: the broken copy gave ', nmiss, ' measured failures, expected 1'
     end if
   end if
 
@@ -134,5 +159,38 @@ contains
       end if
     end do
   end subroutine scan
+
+  ! Each token rm_special_<name>_propagate( of the uncertain header needs function c_p_<name>( in src.
+  subroutine scan_measured(h, src, count, nfail, verbose)
+    character(len=*), intent(in) :: h, src
+    integer, intent(out) :: count, nfail
+    logical, intent(in) :: verbose
+    character(len=*), parameter :: key = 'rm_special_', tail = '_propagate('
+    integer :: pos, start, q, i
+    count = 0
+    nfail = 0
+    pos = 1
+    do
+      i = index(h(pos:), key)
+      if (i == 0) exit
+      start = pos + i - 1 + len(key)
+      q = start
+      do while (q <= len(h))
+        if (.not. (h(q:q) >= 'a' .and. h(q:q) <= 'z' .or. h(q:q) >= '0' .and. h(q:q) <= '9' .or. h(q:q) == '_')) exit
+        q = q + 1
+      end do
+      pos = q
+      if (q > len(h)) exit
+      if (h(q:q) /= '(') cycle
+      if (q - start <= 10) cycle
+      if (h(q - 10:q - 1) /= '_propagate') cycle
+      if (index(h(start:q - 11), '_f32') > 0) cycle
+      count = count + 1
+      if (index(src, 'function c_p_'//h(start:q - 11)//'(') == 0) then
+        nfail = nfail + 1
+        if (verbose) print '(a)', 'coverage: FAILED: the measured form of '//h(start:q - 11)//' is not in the Fortran module'
+      end if
+    end do
+  end subroutine scan_measured
 
 end program coverage
