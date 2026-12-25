@@ -11,13 +11,14 @@ The f32 rows use inputs that are exact in f32, and the same value fields.
 """
 
 import argparse
+from collections.abc import Callable
 import importlib
 import pathlib
 import struct
 
 mp = importlib.import_module("mpmath")
 DPS = 50
-mp.mp.dps = DPS
+setattr(mp.mp, "dps", DPS)
 
 
 def f32(v: float) -> float:
@@ -39,7 +40,7 @@ U_PTS = [
 ]
 
 
-def check(f: object, rhs: object, pts: list) -> tuple:
+def check(f: Callable, rhs: Callable, pts: list) -> tuple:
     """Return (n, worst relative difference) of the numerical derivative against the formula."""
     worst = mp.mpf(0)
     for a, b, x in pts:
@@ -59,7 +60,7 @@ def du(a: float, b: float, x: float) -> object:
     return -mp.mpf(a) * mp.hyperu(a + 1, b + 1, x)
 
 
-def rows(f: object, pts: list, sx_list: tuple) -> list:
+def rows(f: Callable, pts: list, sx_list: tuple) -> list:
     """Rows a,b,x,sx,value,derivative as text."""
     out = []
     for a, b, x in pts:
@@ -99,13 +100,11 @@ def main() -> None:
         (
             "hyp1f1_f32\t" + ";".join(rows(mp.hyp1f1, p32(M_PTS), (0.0,))),
             "ln_hyp1f1_f32\t" + ";".join(rows(mp.hyp1f1, p32(M_PTS), (0.0,))),
-        )
-    )
-    lines.append(
-        "hyp1f1_regularized_f32\t"
-        + ";".join(
-            f"{a!r},{b!r},{x!r},0.0,{mp.nstr(mp.hyp1f1(a, b, x) / mp.gamma(b), 25)},0"
-            for a, b, x in p32(M_PTS)
+            "hyp1f1_regularized_f32\t"
+            + ";".join(
+                f"{a!r},{b!r},{x!r},0.0,{mp.nstr(mp.hyp1f1(a, b, x) / mp.gamma(b), 25)},0"
+                for a, b, x in p32(M_PTS)
+            ),
         )
     )
     lines.append("hyperu_f32\t" + ";".join(rows(mp.hyperu, p32(U_PTS), (0.0,))))
