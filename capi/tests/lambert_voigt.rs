@@ -25,7 +25,10 @@ fn blank() -> Detail {
 }
 
 /// Rounds a table input to `f32`, as the single-precision table was made.
-#[allow(clippy::cast_possible_truncation)]
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "the f32 table rounds its inputs"
+)]
 fn narrow(v: f64) -> f32 {
     v as f32
 }
