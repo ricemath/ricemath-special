@@ -10,6 +10,7 @@ Shares no code with the crate. Run: python3 tools/oracle/gen_distributions.py --
 import argparse
 import importlib
 import itertools
+import math
 import pathlib
 import platform
 
@@ -17,7 +18,7 @@ mp = importlib.import_module("mpmath")
 scipy = importlib.import_module("scipy")
 sp = importlib.import_module("scipy.special")
 
-mp.mp.dps = 50
+setattr(mp.mp, "dps", 50)
 LO, HI = mp.mpf("1e-300"), mp.mpf("1e300")
 
 
@@ -59,38 +60,52 @@ def t_sf(df, t):
     return h / 2 if t >= 0 else 1 - h / 2
 
 
-def f_cdf(d1, d2, x):
-    return ib(d1 / 2, d2 / 2, d1 * x / (d1 * x + d2))
+def f_tail(d1, d2, x, upper=False):
+    """F distribution cdf, or the upper tail when upper is set."""
+    return (ibc if upper else ib)(d1 / 2, d2 / 2, d1 * x / (d1 * x + d2))
 
 
-def f_sf(d1, d2, x):
-    return ibc(d1 / 2, d2 / 2, d1 * x / (d1 * x + d2))
+M = mp.mpf
+TOL = M("1e-15")
+
+
+def same(a, b):
+    assert abs(a - b) <= TOL * max(abs(a), abs(b), M("1e-200")), (a, b)
+
+
+def chi_density(k):
+    return lambda u: u ** (M(k) / 2 - 1) * mp.exp(-u / 2) / (2 ** (M(k) / 2) * mp.gamma(M(k) / 2))
+
+
+def gamma_density(sh, sc):
+    return lambda u: u ** (sh - 1) * mp.exp(-u / sc) / (mp.gamma(sh) * M(sc) ** sh)
+
+
+def t_density(df):
+    return lambda u: (mp.gamma((df + 1) / M(2)) / (mp.sqrt(df * mp.pi) * mp.gamma(df / M(2)))
+                      * (1 + u * u / df) ** (-(df + 1) / M(2)))
+
+
+def f_density(d1, d2):
+    return lambda u: (mp.sqrt((d1 * u) ** d1 * d2 ** d2 / (d1 * u + d2) ** (d1 + d2))
+                      / (u * mp.beta(M(d1) / 2, M(d2) / 2)))
 
 
 def confirm():
     """Identities against the density (quadrature) or a direct sum, 1e-15."""
-    m = mp.mpf
-    tol = m("1e-15")
-
-    def same(a, b):
-        assert abs(a - b) <= tol * max(abs(a), abs(b), m("1e-200")), (a, b)
-
+    m = M
     for k, x in ((3, m("2.5")), (m("0.7"), m("1.3")), (10, 14)):
-        dens = lambda u: u ** (m(k) / 2 - 1) * mp.exp(-u / 2) / (2 ** (m(k) / 2) * mp.gamma(m(k) / 2))
-        same(mp.quad(dens, [0, x]), gp(m(k) / 2, m(x) / 2))
+        same(mp.quad(chi_density(k), [0, x]), gp(m(k) / 2, m(x) / 2))
     for sh, sc, x in ((2, 3, 4), (m("0.5"), 2, m("1.5"))):
-        dens = lambda u: u ** (sh - 1) * mp.exp(-u / sc) / (mp.gamma(sh) * m(sc) ** sh)
-        same(mp.quad(dens, [0, x]), gp(m(sh), m(x) / sc))
+        same(mp.quad(gamma_density(sh, sc), [0, x]), gp(m(sh), m(x) / sc))
     for k, lam in ((3, m("2.5")), (10, 7), (0, m("0.3"))):
         direct = sum(mp.exp(-lam) * lam ** j / mp.factorial(j) for j in range(k + 1))
         same(direct, gq(k + 1, lam))
         same(1 - direct, gp(k + 1, lam))
     for df, t in ((1, m("1.7")), (2, m("0.4")), (5, m("2.2")), (m("3.5"), m("1.1"))):
-        dens = lambda u: mp.gamma((df + 1) / m(2)) / (mp.sqrt(df * mp.pi) * mp.gamma(df / m(2))) * (1 + u * u / df) ** (-(df + 1) / m(2))
-        same(mp.quad(dens, [t, mp.inf]), t_sf(m(df), t))
+        same(mp.quad(t_density(df), [t, mp.inf]), t_sf(m(df), t))
     for d1, d2, x in ((2, 12, m("3.1")), (9, 90, m("1.9")), (m("3.5"), 4, 2)):
-        dens = lambda u: mp.sqrt((d1 * u) ** d1 * d2 ** d2 / (d1 * u + d2) ** (d1 + d2)) / (u * mp.beta(m(d1) / 2, m(d2) / 2))
-        same(mp.quad(dens, [0, x]), f_cdf(m(d1), m(d2), m(x)))
+        same(mp.quad(f_density(d1, d2), [0, x]), f_tail(m(d1), m(d2), m(x)))
     for k, n, p in ((7, 10, m("0.5")), (3, 12, m("0.2")), (0, 5, m("0.9"))):
         direct = sum(mp.binomial(n, j) * p ** j * (1 - p) ** (n - j) for j in range(k + 1, n + 1))
         same(direct, ib(m(k + 1), m(n - k), p))
@@ -99,7 +114,7 @@ def confirm():
         same(direct, ib(m(r), m(k + 1), p))
 
 
-def solve(sf_like, target, decreasing, u0=0.0):
+def solve(sf_like, target, u0=0.0):
     """Root of log f(e^u) - log target in u: bracket outward from u0, then an Illinois solve."""
     def g(u):
         v = sf_like(mp.exp(u))
@@ -127,7 +142,132 @@ def fmt(v):
 
 
 def good(v):
-    return v is not None and v == v and LO <= abs(v) <= HI
+    return v is not None and not mp.isnan(v) and LO <= abs(v) <= HI
+
+
+ROWS = []
+PS = [1e-300, 1e-100, 1e-10, 1e-3, 0.1, 0.5, 0.9, 0.975, 1 - 1e-10]
+
+
+def add(fn, a, b, c, ref, scipy_value, tol):
+    """Round the inputs to double first, so oracle and crate see the same numbers."""
+    if ref is None or not (ref == 0 or good(ref)):
+        return
+    bad = scipy_value is None or math.isnan(scipy_value) or scipy_value in (0.0, math.inf, -math.inf)
+    ROWS.append((fn, a, b, c, fmt(ref), "-" if bad else repr(float(scipy_value)), tol))
+
+
+def sec_chi2():
+    m = M
+    for k in (0.1, 1.0, 2.0, 3.5, 10.0, 100.0, 1e3):
+        a = m(k) / 2
+        for mult in (1e-3, 0.1, 0.5, 1.0, 1.5, 3.0, 10.0, 40.0, 1e3):
+            x = float(k * mult)
+            add("chi2_cdf", x, k, "-", gp(a, m(x) / 2), sp.chdtr(k, x), "1e-13")
+            add("chi2_sf", x, k, "-", gq(a, m(x) / 2), sp.chdtrc(k, x), "1e-13")
+        for p in PS:
+            r = solve(lambda u, a=a: gp(a, u / 2), m(p), mp.log(k))
+            add("chi_square_quantile", p, k, "-", r, sp.chdtri(k, 1 - p) if p < 0.9 else None, "1e-12")
+            r = solve(lambda u, a=a: gq(a, u / 2), m(p), mp.log(k))
+            add("chi_square_quantile_upper", p, k, "-", r, sp.chdtri(k, p), "1e-12")
+
+
+def sec_gamma():
+    m = M
+    for shape, scale in itertools.product((0.1, 0.5, 1.0, 2.0, 9.5, 100.0), (0.01, 1.0, 3.0, 250.0)):
+        for mult in (0.01, 0.3, 1.0, 2.0, 8.0):
+            x = float(shape * scale * mult)
+            add("gamma_dist_cdf", x, shape, scale, gp(m(shape), m(x) / scale), sp.gdtr(1 / scale, shape, x), "1e-13")
+            add("gamma_dist_sf", x, shape, scale, gq(m(shape), m(x) / scale), sp.gdtrc(1 / scale, shape, x), "1e-13")
+        for p in (1e-300, 1e-10, 0.5, 1 - 1e-10):
+            r = solve(lambda u, sh=shape, sc=scale: gp(m(sh), u / sc), m(p), mp.log(shape * scale))
+            add("gamma_dist_quantile", p, shape, scale, r, None, "1e-12")
+
+
+def sec_poisson():
+    m = M
+    for k in (0, 1, 3, 10, 100, 1000):
+        for mult in (0.001, 0.1, 0.5, 1.0, 1.5, 3.0, 10.0, 50.0):
+            lam = float(max(k, 1) * mult)
+            add("poisson_cdf", k, lam, "-", gq(m(k + 1), m(lam)), sp.pdtr(k, lam), "1e-13")
+            add("poisson_sf", k, lam, "-", gp(m(k + 1), m(lam)), sp.pdtrc(k, lam), "1e-13")
+
+
+def t_quantile_ref(df, p):
+    m = M
+    def sf(u):
+        return t_sf(m(df), u)
+
+    if p == 0.5:
+        return m(0)
+    if p > 0.5:
+        return solve(sf, 1 - m(p))
+    r = solve(sf, m(p))
+    return None if r is None else -r
+
+
+def sec_t():
+    m = M
+    dfs = (0.1, 0.5, 1.0, 2.0, 3.0, 10.0, 100.0, 1e3)
+    for df in dfs:
+        for t in (-30.0, -3.0, -0.5, 0.0, 0.5, 2.0, 12.7, 50.0, 1e3):
+            add("student_t_sf", t, df, "-", t_sf(m(df), m(t)), sp.stdtr(df, -t), "1e-13")
+        for p in PS + [0.025, 0.999, 1e-30]:
+            ref = sp.stdtrit(df, p) if 1e-12 < p < 1 - 1e-12 else None
+            add("student_t_ppf", p, df, "-", t_quantile_ref(df, p), ref, "1e-12")
+    for df in dfs[:6]:
+        for conf in (0.5, 0.9, 0.95, 0.99, 0.999999):
+            r = solve(lambda u, df=df: t_sf(m(df), u), (1 - m(conf)) / 2)
+            add("student_t_two_sided_quantile", conf, df, "-", r, sp.stdtrit(df, (1 + conf) / 2), "1e-12")
+
+
+def sec_f():
+    m = M
+    for d1, d2 in itertools.product((0.5, 1.0, 2.0, 9.0, 50.0), (0.5, 2.0, 12.0, 90.0, 1e3)):
+        for p in (1e-10, 0.05, 0.5, 0.95, 1 - 1e-10, 1e-300):
+            mid = 1e-12 < p < 1 - 1e-12
+            r = solve(lambda u, d1=d1, d2=d2: f_tail(m(d1), m(d2), u), m(p))
+            add("f_quantile", p, d1, d2, r, sp.fdtri(d1, d2, p) if mid else None, "1e-12")
+            r = solve(lambda u, d1=d1, d2=d2: f_tail(m(d1), m(d2), u, True), m(p))
+            add("f_quantile_upper", p, d1, d2, r, sp.fdtri(d1, d2, 1 - p) if mid else None, "1e-12")
+
+
+def sec_discrete():
+    m = M
+    for n in (1, 10, 100, 1000):
+        for frac in (0.0, 0.1, 0.5, 0.9, 0.999):
+            k = int(n * frac)
+            if k >= n:
+                continue
+            for p in (1e-6, 0.01, 0.3, 0.5, 0.9, 0.999):
+                add("binomial_sf", k, n, p, ib(m(k + 1), m(n - k), m(p)), sp.bdtrc(k, n, p), "1e-13")
+    for k in (0, 1, 5, 50, 1000):
+        for r in (0.5, 1.0, 3.0, 10.5, 100.0):
+            for p in (0.01, 0.3, 0.5, 0.9, 0.999):
+                add("neg_binomial_cdf", k, r, p, ib(m(r), m(k + 1), m(p)), sp.nbdtr(k, r, p), "1e-13")
+
+
+ERRORS = [
+    ("chi2_cdf", "1 0 -", "k"), ("chi2_cdf", "-1 2 -", "x"), ("chi2_sf", "1 -3 -", "k"),
+    ("chi2_sf", "nan 2 -", "x"), ("chi_square_quantile", "0.5 0 -", "k"),
+    ("chi_square_quantile", "1.5 2 -", "p"), ("chi_square_quantile_upper", "0.5 -1 -", "k"),
+    ("chi_square_quantile_upper", "-0.1 2 -", "q"), ("gamma_dist_cdf", "1 0 1", "shape"),
+    ("gamma_dist_cdf", "1 1 0", "scale"), ("gamma_dist_cdf", "-1 1 1", "x"),
+    ("gamma_dist_sf", "1 -1 1", "shape"), ("gamma_dist_quantile", "2 1 1", "p"),
+    ("gamma_dist_quantile", "0.5 1 -2", "scale"), ("poisson_cdf", "-1 2 -", "k"),
+    ("poisson_cdf", "1.5 2 -", "k"), ("poisson_cdf", "1 -2 -", "mean"),
+    ("poisson_sf", "-1 2 -", "k"), ("poisson_sf", "1 inf -", "mean"),
+    ("student_t_sf", "1 0 -", "df"), ("student_t_sf", "inf 3 -", "t"),
+    ("student_t_ppf", "0.5 0 -", "df"), ("student_t_ppf", "1.5 3 -", "p"),
+    ("student_t_two_sided_quantile", "0.9 -1 -", "df"),
+    ("student_t_two_sided_quantile", "1.5 3 -", "confidence"),
+    ("f_quantile", "0.5 0 3", "d1"), ("f_quantile", "0.5 3 -1", "d2"),
+    ("f_quantile", "-0.5 3 3", "p"), ("f_quantile_upper", "0.5 -2 3", "d1"),
+    ("f_quantile_upper", "0.5 2 0", "d2"), ("f_quantile_upper", "1.5 2 3", "q"),
+    ("binomial_sf", "0.5 10 0.5", "k"), ("binomial_sf", "1 -10 0.5", "n"),
+    ("binomial_sf", "1 10 1.5", "p"), ("neg_binomial_cdf", "-1 3 0.5", "k"),
+    ("neg_binomial_cdf", "1 0 0.5", "r"), ("neg_binomial_cdf", "1 3 -0.1", "p"),
+]
 
 
 def main():
@@ -135,114 +275,12 @@ def main():
     parser.add_argument("--date", required=True)
     options = parser.parse_args()
     confirm()
-    m = mp.mpf
-    rows = []
-
-    def add(fn, a, b, c, ref, scipy_value, tol):
-        """Round the inputs to double first, so oracle and crate see the same numbers."""
-        if ref is None or not (ref == 0 or good(ref)):
-            return
-        sx = "-" if scipy_value is None or scipy_value != scipy_value or scipy_value in (0.0, float("inf"), float("-inf")) else repr(float(scipy_value))
-        rows.append((fn, a, b, c, fmt(ref), sx, tol))
-
-    def d(v):
-        return float(v)
-
-    ps = [1e-300, 1e-100, 1e-10, 1e-3, 0.1, 0.5, 0.9, 0.975, 1 - 1e-10]
-    # chi-square
-    for k in (0.1, 1.0, 2.0, 3.5, 10.0, 100.0, 1e3):
-        for mult in (1e-3, 0.1, 0.5, 1.0, 1.5, 3.0, 10.0, 40.0, 1e3):
-            x = d(k * mult)
-            a = m(k) / 2
-            add("chi2_cdf", x, k, "-", gp(a, m(x) / 2), sp.chdtr(k, x), "1e-13")
-            add("chi2_sf", x, k, "-", gq(a, m(x) / 2), sp.chdtrc(k, x), "1e-13")
-        for p in ps:
-            a = m(k) / 2
-            r = solve(lambda u: gp(a, u / 2), m(p), False, mp.log(k))
-            add("chi_square_quantile", p, k, "-", r, sp.chdtri(k, 1 - p) if p < 0.9 else None, "1e-12")
-            r = solve(lambda u: gq(a, u / 2), m(p), True, mp.log(k))
-            add("chi_square_quantile_upper", p, k, "-", r, sp.chdtri(k, p), "1e-12")
-    print('chi2 done', len(rows), flush=True)
-    # gamma distribution
-    for shape, scale in itertools.product((0.1, 0.5, 1.0, 2.0, 9.5, 100.0), (0.01, 1.0, 3.0, 250.0)):
-        for mult in (0.01, 0.3, 1.0, 2.0, 8.0):
-            x = d(shape * scale * mult)
-            add("gamma_dist_cdf", x, shape, scale, gp(m(shape), m(x) / scale), sp.gdtr(1 / scale, shape, x), "1e-13")
-            add("gamma_dist_sf", x, shape, scale, gq(m(shape), m(x) / scale), sp.gdtrc(1 / scale, shape, x), "1e-13")
-        for p in (1e-300, 1e-10, 0.5, 1 - 1e-10):
-            r = solve(lambda u: gp(m(shape), u / scale), m(p), False, mp.log(shape * scale))
-            add("gamma_dist_quantile", p, shape, scale, r, None, "1e-12")
-    print('gamma done', len(rows), flush=True)
-    # Poisson
-    for k in (0, 1, 3, 10, 100, 1000):
-        for mult in (0.001, 0.1, 0.5, 1.0, 1.5, 3.0, 10.0, 50.0):
-            lam = d(max(k, 1) * mult)
-            add("poisson_cdf", k, lam, "-", gq(m(k + 1), m(lam)), sp.pdtr(k, lam), "1e-13")
-            add("poisson_sf", k, lam, "-", gp(m(k + 1), m(lam)), sp.pdtrc(k, lam), "1e-13")
-    print('poisson done', len(rows), flush=True)
-    # Student t
-    dfs = (0.1, 0.5, 1.0, 2.0, 3.0, 10.0, 100.0, 1e3)
-    for df in dfs:
-        for t in (-30.0, -3.0, -0.5, 0.0, 0.5, 2.0, 12.7, 50.0, 1e3):
-            add("student_t_sf", t, df, "-", t_sf(m(df), m(t)), sp.stdtr(df, -t), "1e-13")
-        for p in ps + [0.025, 0.999, 1e-30]:
-            sf = lambda u: t_sf(m(df), u)
-            if p == 0.5:
-                r = m(0)
-            elif p > 0.5:
-                r = solve(sf, 1 - m(p), True)
-            else:
-                r = solve(sf, m(p), True)
-                r = None if r is None else -r
-            add("student_t_ppf", p, df, "-", r, sp.stdtrit(df, p) if 1e-12 < p < 1 - 1e-12 else None, "1e-12")
-    for df in dfs[:6]:
-        for conf in (0.5, 0.9, 0.95, 0.99, 0.999999):
-            s = (1 - m(conf)) / 2
-            r = solve(lambda u: t_sf(m(df), u), s, True)
-            add("student_t_two_sided_quantile", conf, df, "-", r, sp.stdtrit(df, (1 + conf) / 2), "1e-12")
-    print('t done', len(rows), flush=True)
-    # F
-    for d1, d2 in itertools.product((0.5, 1.0, 2.0, 9.0, 50.0), (0.5, 2.0, 12.0, 90.0, 1e3)):
-        for p in (1e-10, 0.05, 0.5, 0.95, 1 - 1e-10, 1e-300):
-            r = solve(lambda u: f_cdf(m(d1), m(d2), u), m(p), False)
-            add("f_quantile", p, d1, d2, r, sp.fdtri(d1, d2, p) if 1e-12 < p < 1 - 1e-12 else None, "1e-12")
-            r = solve(lambda u: f_sf(m(d1), m(d2), u), m(p), True)
-            add("f_quantile_upper", p, d1, d2, r, sp.fdtri(d1, d2, 1 - p) if 1e-12 < p < 1 - 1e-12 else None, "1e-12")
-    # binomial survival, negative binomial cdf
-    for n in (1, 10, 100, 1000):
-        for frac in (0.0, 0.1, 0.5, 0.9, 0.999):
-            k = int(n * frac)
-            if k >= n:
-                continue
-            for p in (1e-6, 0.01, 0.3, 0.5, 0.9, 0.999):
-                add("binomial_sf", k, n, p, ibc(m(n - k), m(k + 1), 1 - m(p)) if False else ib(m(k + 1), m(n - k), m(p)), sp.bdtrc(k, n, p), "1e-13")
-    for k in (0, 1, 5, 50, 1000):
-        for r in (0.5, 1.0, 3.0, 10.5, 100.0):
-            for p in (0.01, 0.3, 0.5, 0.9, 0.999):
-                add("neg_binomial_cdf", k, r, p, ib(m(r), m(k + 1), m(p)), sp.nbdtr(k, r, p), "1e-13")
-    errors = [
-        ("chi2_cdf", "1 0 -", "k"), ("chi2_cdf", "-1 2 -", "x"), ("chi2_sf", "1 -3 -", "k"),
-        ("chi2_sf", "nan 2 -", "x"), ("chi_square_quantile", "0.5 0 -", "k"),
-        ("chi_square_quantile", "1.5 2 -", "p"), ("chi_square_quantile_upper", "0.5 -1 -", "k"),
-        ("chi_square_quantile_upper", "-0.1 2 -", "q"), ("gamma_dist_cdf", "1 0 1", "shape"),
-        ("gamma_dist_cdf", "1 1 0", "scale"), ("gamma_dist_cdf", "-1 1 1", "x"),
-        ("gamma_dist_sf", "1 -1 1", "shape"), ("gamma_dist_quantile", "2 1 1", "p"),
-        ("gamma_dist_quantile", "0.5 1 -2", "scale"), ("poisson_cdf", "-1 2 -", "k"),
-        ("poisson_cdf", "1.5 2 -", "k"), ("poisson_cdf", "1 -2 -", "mean"),
-        ("poisson_sf", "-1 2 -", "k"), ("poisson_sf", "1 inf -", "mean"),
-        ("student_t_sf", "1 0 -", "df"), ("student_t_sf", "inf 3 -", "t"),
-        ("student_t_ppf", "0.5 0 -", "df"), ("student_t_ppf", "1.5 3 -", "p"),
-        ("student_t_two_sided_quantile", "0.9 -1 -", "df"),
-        ("student_t_two_sided_quantile", "1.5 3 -", "confidence"),
-        ("f_quantile", "0.5 0 3", "d1"), ("f_quantile", "0.5 3 -1", "d2"),
-        ("f_quantile", "-0.5 3 3", "p"), ("f_quantile_upper", "0.5 -2 3", "d1"),
-        ("f_quantile_upper", "0.5 2 0", "d2"), ("f_quantile_upper", "1.5 2 3", "q"),
-        ("binomial_sf", "0.5 10 0.5", "k"), ("binomial_sf", "1 -10 0.5", "n"),
-        ("binomial_sf", "1 10 1.5", "p"), ("neg_binomial_cdf", "-1 3 0.5", "k"),
-        ("neg_binomial_cdf", "1 0 0.5", "r"), ("neg_binomial_cdf", "1 3 -0.1", "p"),
-    ]
+    for section in (sec_chi2, sec_gamma, sec_poisson, sec_t, sec_f, sec_discrete):
+        section()
+        print(section.__name__, "done", len(ROWS), flush=True)
+    rows = ROWS
     out = [f"{fn}\t{a!r}\t{b!r}\t{c!r}\t{o}\t{s}\t{t}\t-".replace("'", "") for fn, a, b, c, o, s, t in rows]
-    out += [f"{fn}\t" + "\t".join(args.split()) + f"\t-\t-\t-\tInvalidInput_{name}" for fn, args, name in errors]
+    out += [f"{fn}\t" + "\t".join(args.split()) + f"\t-\t-\t-\tInvalidInput_{name}" for fn, args, name in ERRORS]
     header = (
         f"# generator: tools/oracle/gen_distributions.py version 1, date {options.date}\n"
         f"# Python {platform.python_version()}, mpmath {mp.__version__}, scipy {scipy.__version__}; 50 digits\n"
