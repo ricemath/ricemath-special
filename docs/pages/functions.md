@@ -1144,6 +1144,246 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 
 **How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
 
+### bessel_j_nu
+
+**In plain words:** Gives the Bessel function J of real order `nu`. It describes waves in a round pipe or on a drum.
+
+**Inputs:**
+- `nu`: the order, a real number, no unit, from -200 to 200.
+- `x`: a real number, no unit, from 0 to 100000.
+
+**Result:** The value of J. For a whole `nu` it is the same as `bessel_jn`.
+
+**It fails when:** `nu` is above 200 in size, `x` is negative, above 100000 or not finite (invalid input). The call is outside the answered region, for example a non-whole `nu` with large `x` (no value, reason "not supported"). Every language reports this as its usual error, never as a NaN.
+
+**Uncertain form:** none for the C library. `bessel_j_nu` takes plain numbers only. The Rust core has a `_u` form that the C library does not export.
+
+**Method:** Series, integral, recurrence and continued fraction; see the note `docs/expansion/bessel-real-order-rs.md`.
+
+**More detail:** `bessel_j_nu(0.5, 1.0)` is about 0.671397.
+
+**How it fits:** Real-order form of the Bessel family; whole orders give the same values as the integer-order functions.
+
+### bessel_y_nu
+
+**In plain words:** Gives the Bessel function Y of real order `nu`. It is the second solution of the Bessel equation.
+
+**Inputs:**
+- `nu`: the order, a real number, no unit, from -200 to 200.
+- `x`: a real number, no unit, from 0 to 100000.
+
+**Result:** The value of Y. It is minus infinity at `x` = 0 for `nu` >= 0.
+
+**It fails when:** As [bessel_j_nu](#bessel_j_nu); also a non-whole `nu` within 0.25 of a whole number is often refused (no value, reason "not supported").
+
+**Uncertain form:** none for the C library. `bessel_y_nu` takes plain numbers only. The Rust core has a `_u` form that the C library does not export.
+
+**Method:** Series, integral, recurrence and continued fraction; see the note `docs/expansion/bessel-real-order-rs.md`.
+
+**More detail:** `bessel_y_nu(0.5, 1.0)` is about -0.431099.
+
+**How it fits:** Real-order form of the Bessel family; whole orders give the same values as the integer-order functions.
+
+### bessel_i_nu
+
+**In plain words:** Gives the modified Bessel function I of real order `nu`. It grows fast; use the scaled form for large `x`.
+
+**Inputs:**
+- `nu`: the order, a real number, no unit, from -200 to 200.
+- `x`: a real number, no unit, from 0 to 100000.
+
+**Result:** The value of I.
+
+**It fails when:** `nu` is above 200 in size, `x` is negative, above 100000 or not finite (invalid input). `x` is above about 713 (no value; use [bessel_i_nu_scaled](#bessel_i_nu_scaled)). `x` is 0 with a negative non-whole `nu` (no value, reason "not supported").
+
+**Uncertain form:** none for the C library. `bessel_i_nu` takes plain numbers only. The Rust core has a `_u` form that the C library does not export.
+
+**Method:** Series, integral, recurrence and continued fraction; see the note `docs/expansion/bessel-real-order-rs.md`.
+
+**More detail:** `bessel_i_nu(0.5, 1.0)` is about 1.087
+
+**How it fits:** Real-order form of the Bessel family; whole orders give the same values as the integer-order functions.
+
+### bessel_k_nu
+
+**In plain words:** Gives the modified Bessel function K of real order `nu`. It falls fast.
+
+**Inputs:**
+- `nu`: the order, a real number, no unit, from -200 to 200.
+- `x`: a real number, no unit, from 0 to 100000.
+
+**Result:** The value of K. It is plus infinity at `x` = 0.
+
+**It fails when:** `nu` is above 200 in size, `x` is negative, above 100000 or not finite (invalid input). The value is too large for the type (no value).
+
+**Uncertain form:** none for the C library. `bessel_k_nu` takes plain numbers only. The Rust core has a `_u` form that the C library does not export.
+
+**Method:** Series, integral, recurrence and continued fraction; see the note `docs/expansion/bessel-real-order-rs.md`.
+
+**More detail:** `bessel_k_nu(0.5, 1.0)` is about 0.4611.
+
+**How it fits:** Real-order form of the Bessel family; whole orders give the same values as the integer-order functions.
+
+### bessel_i_nu_scaled
+
+**In plain words:** Gives `exp(-x)` times [bessel_i_nu](#bessel_i_nu). It stays in range for large `x`.
+
+**Inputs:**
+- `nu`: the order, a real number, no unit, from -200 to 200.
+- `x`: a real number, no unit, from 0 to 100000.
+
+**Result:** The scaled value of I.
+
+**It fails when:** As [bessel_i_nu](#bessel_i_nu), but it does not overflow.
+
+**Uncertain form:** none for the C library. `bessel_i_nu_scaled` takes plain numbers only. The Rust core has a `_u` form that the C library does not export.
+
+**Method:** Series, integral, recurrence and continued fraction; see the note `docs/expansion/bessel-real-order-rs.md`.
+
+**More detail:** `bessel_i_nu_scaled(0.5, 1.0)` is about 0.4004.
+
+**How it fits:** Real-order form of the Bessel family; whole orders give the same values as the integer-order functions.
+
+### bessel_k_nu_scaled
+
+**In plain words:** Gives `exp(x)` times [bessel_k_nu](#bessel_k_nu). It does not fall to 0 for large `x`.
+
+**Inputs:**
+- `nu`: the order, a real number, no unit, from -200 to 200.
+- `x`: a real number, no unit, from 0 to 100000.
+
+**Result:** The scaled value of K.
+
+**It fails when:** As [bessel_k_nu](#bessel_k_nu), but it does not fall to 0.
+
+**Uncertain form:** none for the C library. `bessel_k_nu_scaled` takes plain numbers only. The Rust core has a `_u` form that the C library does not export.
+
+**Method:** Series, integral, recurrence and continued fraction; see the note `docs/expansion/bessel-real-order-rs.md`.
+
+**More detail:** `bessel_k_nu_scaled(0.5, 1.0)` is about 1.2533.
+
+**How it fits:** Real-order form of the Bessel family; whole orders give the same values as the integer-order functions.
+
+### bessel_jy_nu
+
+**In plain words:** Gives the two values J and Y of real order `nu` in one call. Each value is the same, bit for bit, as the single call.
+
+**Inputs:**
+- `nu`: the order, a real number, no unit, from -200 to 200.
+- `x`: a real number, no unit, from 0 to 100000.
+
+**Result:** The pair (J, Y). C, Java and C# return it as two values (`out_a` and `out_b` in C). R, MATLAB and Octave do not have this function: use [bessel_j_nu](#bessel_j_nu) and [bessel_y_nu](#bessel_y_nu) there.
+
+**It fails when:** As [bessel_j_nu](#bessel_j_nu) or [bessel_y_nu](#bessel_y_nu); the pair fails when one of the two fails.
+
+**Uncertain form:** none. `bessel_jy_nu` takes plain numbers only.
+
+**Method:** The same code as the two single calls.
+
+**More detail:** See the note `docs/expansion/bessel-real-order-rs.md`.
+
+**How it fits:** Real-order form of the Bessel family.
+
+### bessel_ik_nu
+
+**In plain words:** Gives the two values I and K of real order `nu` in one call. Each value is the same, bit for bit, as the single call.
+
+**Inputs:**
+- `nu`: the order, a real number, no unit, from -200 to 200.
+- `x`: a real number, no unit, from 0 to 100000.
+
+**Result:** The pair (I, K). C, Java and C# return it as two values (`out_a` and `out_b` in C). R, MATLAB and Octave do not have this function: use [bessel_i_nu](#bessel_i_nu) and [bessel_k_nu](#bessel_k_nu) there.
+
+**It fails when:** As [bessel_i_nu](#bessel_i_nu) or [bessel_k_nu](#bessel_k_nu); the pair fails when one of the two fails.
+
+**Uncertain form:** none. `bessel_ik_nu` takes plain numbers only.
+
+**Method:** The same code as the two single calls.
+
+**More detail:** See the note `docs/expansion/bessel-real-order-rs.md`.
+
+**How it fits:** Real-order form of the Bessel family.
+
+### bessel_j_zero
+
+**In plain words:** Gives the k-th positive zero of the Bessel function J of order `n`, counted from the smallest. Use it for the modes of a round drum or pipe.
+
+**Inputs:**
+- `n`: the order, a whole number from 0 to 100.
+- `k`: the index, a whole number from 1 to 1000.
+
+**Result:** The zero, no unit. `bessel_j_zero(0, 1)` is 2.404825557695773.
+
+**It fails when:** `n` is above 100, or `k` is 0 or above 1000 (invalid input, reason "not supported").
+
+**Uncertain form:** none. A zero is a constant: there is no input to carry an uncertainty from.
+
+**Method:** A table of the first zero for each order, a scan for the sign change, then Newton steps; see `docs/expansion/bessel-zeros-rs.md`.
+
+**More detail:** The error is at most 4 ulp against mpmath.
+
+**How it fits:** [bessel_j_zeros](#bessel_j_zeros) gives the first zeros of J in one call. In C# and Java the single precision form has the suffix `F32` in its name, because only the result type differs.
+
+### bessel_y_zero
+
+**In plain words:** Gives the k-th positive zero of the Bessel function Y of order `n`, counted from the smallest. Use it for the modes of a round drum or pipe.
+
+**Inputs:**
+- `n`: the order, a whole number from 0 to 100.
+- `k`: the index, a whole number from 1 to 1000.
+
+**Result:** The zero, no unit. `bessel_y_zero(0, 1)` is 0.8935769662791675.
+
+**It fails when:** `n` is above 100, or `k` is 0 or above 1000 (invalid input, reason "not supported").
+
+**Uncertain form:** none. A zero is a constant: there is no input to carry an uncertainty from.
+
+**Method:** A table of the first zero for each order, a scan for the sign change, then Newton steps; see `docs/expansion/bessel-zeros-rs.md`.
+
+**More detail:** The error is at most 4 ulp against mpmath.
+
+**How it fits:** [bessel_j_zeros](#bessel_j_zeros) gives the first zeros of J in one call. In C# and Java the single precision form has the suffix `F32` in its name, because only the result type differs.
+
+### bessel_j_prime_zero
+
+**In plain words:** Gives the k-th positive zero of the derivative of the Bessel function J of order `n`, counted from the smallest. Use it for the modes of a round drum or pipe.
+
+**Inputs:**
+- `n`: the order, a whole number from 0 to 100.
+- `k`: the index, a whole number from 1 to 1000.
+
+**Result:** The zero, no unit. For `n` = 0 the zero at `x` = 0 is not counted, so `bessel_j_prime_zero(0, 1)` is 3.8317059702075123.
+
+**It fails when:** `n` is above 100, or `k` is 0 or above 1000 (invalid input, reason "not supported").
+
+**Uncertain form:** none. A zero is a constant: there is no input to carry an uncertainty from.
+
+**Method:** A table of the first zero for each order, a scan for the sign change, then Newton steps; see `docs/expansion/bessel-zeros-rs.md`.
+
+**More detail:** The error is at most 4 ulp against mpmath.
+
+**How it fits:** [bessel_j_zeros](#bessel_j_zeros) gives the first zeros of J in one call. In C# and Java the single precision form has the suffix `F32` in its name, because only the result type differs.
+
+### bessel_j_zeros
+
+**In plain words:** Fills a buffer with the first zeros of the Bessel function J of order `n`, smallest first.
+
+**Inputs:**
+- `n`: the order, a whole number from 0 to 100.
+- `len`: the number of zeros, from 0 to 1000. In C it is the length of `out`; Java gives it as `count`, and C# takes a span.
+
+**Result:** The zeros, no unit, equal to the single calls of [bessel_j_zero](#bessel_j_zero). R, Python and the other languages are listed in the note `docs/expansion/bessel-real-order-rs.md`.
+
+**It fails when:** `n` is above 100 or `len` is above 1000 (invalid input, reason "not supported").
+
+**Uncertain form:** none. A zero is a constant.
+
+**Method:** As [bessel_j_zero](#bessel_j_zero).
+
+**More detail:** The first zero of J_0 is 2.404825557695773, and the first zero of J_1 is 3.8317059702075123.
+
+**How it fits:** The fill form of [bessel_j_zero](#bessel_j_zero).
+
 ### bessel_k0e
 
 **In plain words:** Gives `exp(x)` times [bessel_kn](#bessel_kn). It does not fall to 0 for large `x`. This is the fixed order 0 form of [bessel_kne](#bessel_kne) (no `n` argument).

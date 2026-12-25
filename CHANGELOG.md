@@ -4,6 +4,7 @@ Release notes for users of ricemath-special.
 
 ## Unreleased
 
+- C library, C#, Java, R, MATLAB and Octave: the Bessel functions J, Y, I, K of real order (`bessel_j_nu`, `bessel_y_nu`, `bessel_i_nu`, `bessel_k_nu`, the two scaled forms and the pairs `bessel_jy_nu`, `bessel_ik_nu`) and the Bessel zeros (`bessel_j_zero`, `bessel_y_zero`, `bessel_j_prime_zero`, `bessel_j_zeros`), with `_f32` forms. R, MATLAB and Octave have no pair or fill forms. Python, Perl, Fortran, COBOL and the Excel XLL do not have them yet.
 - Ada: `Ricemath_Special.Bessel` and `Ricemath_Special.Airy` with the 33 Airy and Bessel functions of the C library that Ada did not have (Bessel orders 0 and 1, the six fill procedures, the two spherical functions, the Airy functions and their zeros). `tests/ada_special_coverage.rs` checks the C header against the folder. See docs/ada.md.
 - C, Java and C#: the Lambert W, Wright omega, Faddeeva, complex error and Voigt profile functions (`double` and `float` forms). The four complex functions give the real and the imaginary part in two values. The measured forms and the other languages follow.
 - C#: an overload with the same name for each function that has an uncertain form. Each real argument is a `Measured(Value, StdDev)`, and the result is a `MeasuredResult` with the value, the standard deviation, the gradient and the warnings. The `Propagate` methods take spans and a correlation matrix. Plain calls do not change. See csharp/README.md.
