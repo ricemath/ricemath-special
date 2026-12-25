@@ -28,7 +28,7 @@ citations:
   - source: "Definitions of the distributions through the incomplete gamma and beta functions; identities written for the task text and confirmed by the generator against quadrature of the density and direct sums; NIST/SEMATECH e-Handbook printed values were read for the task text, not here"
     locator: missing
     read: via
-    via: "task SPECIAL-DISTRIBUTION-FUNCTIONS-RS text"
+    via: "the text that asked for these functions; the source was not read"
 validation:
   - route: O
     what: "mpmath at 60 digits, 60 rows or more per function, tolerance in each row (1e-13 cdf and sf, 1e-12 quantiles)"

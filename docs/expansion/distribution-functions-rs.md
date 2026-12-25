@@ -1,6 +1,6 @@
 # Distribution functions (Rust): expansion note
 
-Row SPECIAL-DISTRIBUTION-FUNCTIONS-RS. Module `src/distributions.rs`, spec `spec/distributions.yaml`, test
+This task. Module `src/distributions.rs`, spec `spec/distributions.yaml`, test
 `tests/distributions.rs`, generator `tools/oracle/gen_distributions.py` (table `tests/data/distributions/distributions.tsv`).
 `capi/` and the language folders are not changed: later tasks for other languages read the signatures below.
 
