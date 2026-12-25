@@ -983,37 +983,37 @@ Calls the C function `rm_special_airy_bipe`. An input that the library cannot us
 
 ### BesselJn
 
-`double BesselJn(double n, double x)` and an overload with `float` arguments and a `float` result.
+`double BesselJn(int n, double x)` and an overload with `float` arguments and a `float` result.
 
 Calls the C function `rm_special_bessel_jn`. An input that the library cannot use throws `SpecialException`.
 
 ### BesselYn
 
-`double BesselYn(double n, double x)` and an overload with `float` arguments and a `float` result.
+`double BesselYn(int n, double x)` and an overload with `float` arguments and a `float` result.
 
 Calls the C function `rm_special_bessel_yn`. An input that the library cannot use throws `SpecialException`.
 
 ### BesselIn
 
-`double BesselIn(double n, double x)` and an overload with `float` arguments and a `float` result.
+`double BesselIn(int n, double x)` and an overload with `float` arguments and a `float` result.
 
 Calls the C function `rm_special_bessel_in`. An input that the library cannot use throws `SpecialException`.
 
 ### BesselIne
 
-`double BesselIne(double n, double x)` and an overload with `float` arguments and a `float` result.
+`double BesselIne(int n, double x)` and an overload with `float` arguments and a `float` result.
 
 Calls the C function `rm_special_bessel_ine`. An input that the library cannot use throws `SpecialException`.
 
 ### BesselKn
 
-`double BesselKn(double n, double x)` and an overload with `float` arguments and a `float` result.
+`double BesselKn(int n, double x)` and an overload with `float` arguments and a `float` result.
 
 Calls the C function `rm_special_bessel_kn`. An input that the library cannot use throws `SpecialException`.
 
 ### BesselKne
 
-`double BesselKne(double n, double x)` and an overload with `float` arguments and a `float` result.
+`double BesselKne(int n, double x)` and an overload with `float` arguments and a `float` result.
 
 Calls the C function `rm_special_bessel_kne`. An input that the library cannot use throws `SpecialException`.
 
@@ -1468,6 +1468,60 @@ Calls the C function `rm_special_fresnel`. An input that the library cannot use 
 Gives the sine integral Si(x) and the cosine integral Ci(x) as a pair in one call. It returns a tuple of two values: (Si, Ci).
 
 Calls the C function `rm_special_sin_cos_integral`. An input that the library cannot use throws `SpecialException`.
+
+### ZetaComplex
+
+`(double Re, double Im) ZetaComplex(double re, double im)` and an overload with `float` arguments and a `(float Re, float Im)` result.
+
+**In plain words:** 
+
+### HurwitzZetaComplex
+
+`(double Re, double Im) HurwitzZetaComplex(double re, double im, double a)` and an overload with `float` arguments and a `(float Re, float Im)` result.
+
+**In plain words:** 
+
+### RiemannSiegelTheta
+
+`double RiemannSiegelTheta(double t)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** 
+
+### HardyZ
+
+`double HardyZ(double t)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** 
+
+### GramPoint
+
+`double GramPoint(int n)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** 
+
+### ZetaZero
+
+`double ZetaZero(uint n)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** 
+
+### StieltjesGamma
+
+`double StieltjesGamma(uint k)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** 
+
+### DirichletL
+
+`(double Re, double Im) DirichletL(double re, double im, uint q, uint n)` and an overload with `float` arguments and a `(float Re, float Im)` result.
+
+**In plain words:** 
+
+### DirichletCharacterValue
+
+`(double Re, double Im) DirichletCharacterValue(uint q, uint n, uint m)` and an overload with `float` arguments and a `(float Re, float Im)` result.
+
+**In plain words:** 
 
 ### LogSumExp
 
