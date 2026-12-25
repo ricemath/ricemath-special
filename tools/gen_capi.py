@@ -208,7 +208,10 @@ def field(line: str, number: int) -> str:
 
 MORE_SIGNATURES = (
     "$name(x: $ty, out_a: *mut $ty, out_b: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32",
-    "$name(nu: $ty, x: $ty, out_a: *mut $ty, out_b: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32",
+    (
+        "$name(nu: $ty, x: $ty, out_a: *mut $ty, out_b: *mut $ty, "
+        "detail: *mut RmSpecialErrorDetail) -> i32"
+    ),
     "$name(n: u32, k: u32, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32",
     "$name(n: u32, out: *mut $ty, len: u64, detail: *mut RmSpecialErrorDetail) -> i32",
     "$name(n: u32, x: $ty, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32",
