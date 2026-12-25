@@ -19,7 +19,7 @@ func zcRows(t *testing.T, name string) []zcRow {
 	t.Helper()
 	var out []zcRow
 	for _, file := range []string{"zeta_complex.tsv", "dirichlet_characters.tsv"} {
-		data, err := os.ReadFile("../tests/data/zeta_complex/" + file)
+		data, err := os.ReadFile(repoPath(t, "tests/data/zeta_complex/"+file))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -218,5 +218,17 @@ func TestZetaComplexInvalidInputs(t *testing.T) {
 	p, _ := NewDirichletCharacter(5, 1)
 	if _, err := DirichletL(1.0, 0, p); !errors.Is(err, ErrNoValue) {
 		t.Errorf("principal pole: %v", err)
+	}
+}
+
+func TestZetaComplexConstantsMatchRust(t *testing.T) {
+	data, err := os.ReadFile(repoPath(t, "src/zeta_complex/consts.rs"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, n := range map[string]int{"EM_C": len(zcEmC), "STIELTJES": len(zcStieltjes), "STIRLING": len(zcStirling), "PSI": len(zcPsi)} {
+		if !strings.Contains(string(data), "const "+name+": [f64; "+strconv.Itoa(n)+"]") {
+			t.Errorf("%s: length %d differs from the Rust table", name, n)
+		}
 	}
 }
