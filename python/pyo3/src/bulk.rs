@@ -25,10 +25,12 @@ fn check<T: pyo3::buffer::Element>(buffer: &PyBuffer<T>, write: bool) -> PyResul
 pub(crate) fn bulk_call_batch(
     py: Python<'_>,
     function: i32,
-    inputs: Vec<Bound<'_, PyAny>>,
-    outputs: Vec<Bound<'_, PyAny>>,
+    inputs: &Bound<'_, PyAny>,
+    outputs: &Bound<'_, PyAny>,
     row_status: &Bound<'_, PyAny>,
 ) -> PyResult<i32> {
+    let inputs = inputs.try_iter()?.collect::<PyResult<Vec<_>>>()?;
+    let outputs = outputs.try_iter()?.collect::<PyResult<Vec<_>>>()?;
     let status = PyBuffer::<i32>::get(row_status)?;
     let rows = check(&status, true)?;
     let mut input_addresses = Vec::with_capacity(inputs.len());
