@@ -2455,7 +2455,6 @@ public static partial class SpecialFunctions
         return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
     }
 
-<<<<<<< HEAD
     /// <summary>The C function <c>rm_special_hyp1f1</c>.</summary>
     /// <param name="a">An input of the function.</param>
     /// <param name="b">An input of the function.</param>
@@ -2753,7 +2752,9 @@ public static partial class SpecialFunctions
     {
         ErrorDetail detail = default;
         int code = Native.BoseEinsteinF32(s, x, out float result, ref detail);
-=======
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
     /// <summary>The C function <c>rm_special_lambert_w0</c>.</summary>
     /// <param name="x">An input of the function.</param>
     /// <returns>The value of the function.</returns>
@@ -3171,7 +3172,6 @@ public static partial class SpecialFunctions
     {
         ErrorDetail detail = default;
         int code = Native.VoigtProfileDgammaF32(x, sigma, gamma, out float result, ref detail);
->>>>>>> 5b7aeb3e7bd4807a2b7e857b89ed36e470acdae8
         return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
     }
 

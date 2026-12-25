@@ -1101,7 +1101,6 @@ Calls the C function `rm_special_airy_bi_zeros`. It returns an array that holds 
 
 Calls the C function `rm_special_airy_bip_zeros`. It returns an array that holds the values in order. An input that the library cannot use throws `SpecialException`.
 
-<<<<<<< HEAD
 ### Hyp1f1
 
 `double Hyp1f1(double a, double b, double x)` and an overload with `float` arguments and a `float` result.
@@ -1245,7 +1244,7 @@ Calls the C function `rm_special_airy_bip_zeros`. It returns an array that holds
 **Result:** One number with no unit.
 
 **It fails when:** an input is outside its region (`SpecialException`, kind `INVALID_INPUT`), or the value cannot be given to the stated accuracy (kind `NO_VALUE`, reason "not supported"). The result is never a NaN without a message.
-=======
+
 ### LambertW0
 
 `double LambertW0(double x)` and an overload with `float` arguments and a `float` result.
@@ -1461,7 +1460,6 @@ Calls the C function `rm_special_airy_bip_zeros`. It returns an array that holds
 **Result:** dV/dgamma.
 
 **It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
->>>>>>> 5b7aeb3e7bd4807a2b7e857b89ed36e470acdae8
 
 ### FresnelC
 

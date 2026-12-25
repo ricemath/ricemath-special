@@ -5,11 +5,7 @@ use core::sync::atomic::AtomicPtr;
 
 /// One pointer per exported C function: the linker keeps the symbols.
 #[used]
-<<<<<<< HEAD
-pub(crate) static KEEP: [AtomicPtr<()>; 472] = [
-=======
-pub(crate) static KEEP: [AtomicPtr<()>; 484] = [
->>>>>>> 5b7aeb3e7bd4807a2b7e857b89ed36e470acdae8
+pub(crate) static KEEP: [AtomicPtr<()>; 508] = [
     AtomicPtr::new(ricemath_special_capi::rm_special_airy as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_airy_ai as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_airy_ai_f32 as *mut ()),
@@ -236,7 +232,8 @@ pub(crate) static KEEP: [AtomicPtr<()>; 484] = [
     AtomicPtr::new(ricemath_special_capi::rm_special_f_sf_propagate_f32 as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_f_sf_u as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_f_sf_u_f32 as *mut ()),
-<<<<<<< HEAD
+    AtomicPtr::new(ricemath_special_capi::rm_special_faddeeva_w as *mut ()),
+    AtomicPtr::new(ricemath_special_capi::rm_special_faddeeva_w_f32 as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_fermi_dirac as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_fermi_dirac_f32 as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_fermi_dirac_half as *mut ()),
@@ -245,10 +242,6 @@ pub(crate) static KEEP: [AtomicPtr<()>; 484] = [
     AtomicPtr::new(ricemath_special_capi::rm_special_fermi_dirac_minus_half_f32 as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_fermi_dirac_three_halves as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_fermi_dirac_three_halves_f32 as *mut ()),
-=======
-    AtomicPtr::new(ricemath_special_capi::rm_special_faddeeva_w as *mut ()),
-    AtomicPtr::new(ricemath_special_capi::rm_special_faddeeva_w_f32 as *mut ()),
->>>>>>> 5b7aeb3e7bd4807a2b7e857b89ed36e470acdae8
     AtomicPtr::new(ricemath_special_capi::rm_special_fresnel as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_fresnel_c as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_fresnel_c_f32 as *mut ()),

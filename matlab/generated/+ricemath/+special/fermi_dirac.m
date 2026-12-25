@@ -1,5 +1,5 @@
 function [y, err] = fermi_dirac(s, x)
-%FERMI_DIRAC Special function fermi_dirac (group: out points to two values: ln |M|, sign of M), element by element.
+%FERMI_DIRAC Special function fermi_dirac (group: ), element by element.
 %   Y = ricemath.special.fermi_dirac(s, x) calls the ricemath special C library.
 %
 %   Inputs (real arrays, dimensionless; scalars broadcast, other sizes must agree):

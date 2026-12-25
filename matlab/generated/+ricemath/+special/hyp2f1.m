@@ -1,5 +1,5 @@
 function [y, err] = hyp2f1(a, b, c, x)
-%HYP2F1 Special function hyp2f1 (group: out points to two values: ln |M|, sign of M), element by element.
+%HYP2F1 Special function hyp2f1 (group: ), element by element.
 %   Y = ricemath.special.hyp2f1(a, b, c, x) calls the ricemath special C library.
 %
 %   Inputs (real arrays, dimensionless; scalars broadcast, other sizes must agree):

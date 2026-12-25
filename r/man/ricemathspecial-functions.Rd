@@ -216,7 +216,6 @@
 \alias{rm_airy_bi_zeros_f32}
 \alias{rm_airy_bip_zeros}
 \alias{rm_airy_bip_zeros_f32}
-<<<<<<< HEAD
 \alias{rm_hyp1f1}
 \alias{rm_hyp1f1_f32}
 \alias{rm_hyp1f1_regularized}
@@ -235,7 +234,6 @@
 \alias{rm_fermi_dirac_three_halves_f32}
 \alias{rm_bose_einstein}
 \alias{rm_bose_einstein_f32}
-=======
 \alias{rm_lambert_w0}
 \alias{rm_lambert_w0_f32}
 \alias{rm_lambert_wm1}
@@ -272,7 +270,6 @@
 \alias{rm_voigt_profile_dsigma_f32}
 \alias{rm_voigt_profile_dgamma}
 \alias{rm_voigt_profile_dgamma_f32}
->>>>>>> 5b7aeb3e7bd4807a2b7e857b89ed36e470acdae8
 \alias{rm_fresnel_c}
 \alias{rm_fresnel_c_f32}
 \alias{rm_fresnel_s}
@@ -530,7 +527,6 @@ rm_airy_bi_zeros(len)
 rm_airy_bi_zeros_f32(len)
 rm_airy_bip_zeros(len)
 rm_airy_bip_zeros_f32(len)
-<<<<<<< HEAD
 rm_hyp1f1(a, b, x)
 rm_hyp1f1_f32(a, b, x)
 rm_hyp1f1_regularized(a, b, x)
@@ -549,7 +545,6 @@ rm_fermi_dirac_three_halves(x)
 rm_fermi_dirac_three_halves_f32(x)
 rm_bose_einstein(s, x)
 rm_bose_einstein_f32(s, x)
-=======
 rm_lambert_w0(x)
 rm_lambert_w0_f32(x)
 rm_lambert_wm1(x)
@@ -586,7 +581,6 @@ rm_voigt_profile_dsigma(x, sigma, gamma)
 rm_voigt_profile_dsigma_f32(x, sigma, gamma)
 rm_voigt_profile_dgamma(x, sigma, gamma)
 rm_voigt_profile_dgamma_f32(x, sigma, gamma)
->>>>>>> 5b7aeb3e7bd4807a2b7e857b89ed36e470acdae8
 rm_fresnel_c(x)
 rm_fresnel_c_f32(x)
 rm_fresnel_s(x)

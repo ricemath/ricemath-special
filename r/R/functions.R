@@ -111,7 +111,6 @@
   airy_aip_zeros = c("len"),
   airy_bi_zeros = c("len"),
   airy_bip_zeros = c("len"),
-<<<<<<< HEAD
   hyp1f1 = c("a", "b", "x"),
   hyp1f1_regularized = c("a", "b", "x"),
   hyperu = c("a", "b", "x"),
@@ -121,7 +120,6 @@
   fermi_dirac_half = c("x"),
   fermi_dirac_three_halves = c("x"),
   bose_einstein = c("s", "x"),
-=======
   lambert_w0 = c("x"),
   lambert_wm1 = c("x"),
   wright_omega = c("x"),
@@ -140,7 +138,6 @@
   voigt_profile_dx = c("x", "sigma", "gamma"),
   voigt_profile_dsigma = c("x", "sigma", "gamma"),
   voigt_profile_dgamma = c("x", "sigma", "gamma"),
->>>>>>> 5b7aeb3e7bd4807a2b7e857b89ed36e470acdae8
   fresnel_c = c("x"),
   fresnel_s = c("x"),
   fresnel_f = c("x"),
@@ -797,7 +794,6 @@ rm_airy_bip_zeros <- function(len) .invoke("airy_bip_zeros", FALSE, list(len))
 
 rm_airy_bip_zeros_f32 <- function(len) .invoke("airy_bip_zeros", TRUE, list(len))
 
-<<<<<<< HEAD
 rm_hyp1f1 <- function(a, b, x) .invoke("hyp1f1", FALSE, list(a, b, x))
 
 rm_hyp1f1_f32 <- function(a, b, x) .invoke("hyp1f1", TRUE, list(a, b, x))
@@ -833,7 +829,7 @@ rm_fermi_dirac_three_halves_f32 <- function(x) .invoke("fermi_dirac_three_halves
 rm_bose_einstein <- function(s, x) .invoke("bose_einstein", FALSE, list(s, x))
 
 rm_bose_einstein_f32 <- function(s, x) .invoke("bose_einstein", TRUE, list(s, x))
-=======
+
 rm_lambert_w0 <- function(x) .invoke("lambert_w0", FALSE, list(x))
 
 rm_lambert_w0_f32 <- function(x) .invoke("lambert_w0", TRUE, list(x))
@@ -905,7 +901,6 @@ rm_voigt_profile_dsigma_f32 <- function(x, sigma, gamma) .invoke("voigt_profile_
 rm_voigt_profile_dgamma <- function(x, sigma, gamma) .invoke("voigt_profile_dgamma", FALSE, list(x, sigma, gamma))
 
 rm_voigt_profile_dgamma_f32 <- function(x, sigma, gamma) .invoke("voigt_profile_dgamma", TRUE, list(x, sigma, gamma))
->>>>>>> 5b7aeb3e7bd4807a2b7e857b89ed36e470acdae8
 
 rm_fresnel_c <- function(x) .invoke("fresnel_c", FALSE, list(x))
 

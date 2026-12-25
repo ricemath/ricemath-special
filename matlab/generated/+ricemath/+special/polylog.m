@@ -1,5 +1,5 @@
 function [y, err] = polylog(s, x)
-%POLYLOG Special function polylog (group: out points to two values: ln |M|, sign of M), element by element.
+%POLYLOG Special function polylog (group: ), element by element.
 %   Y = ricemath.special.polylog(s, x) calls the ricemath special C library.
 %
 %   Inputs (real arrays, dimensionless; scalars broadcast, other sizes must agree):

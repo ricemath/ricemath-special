@@ -1,5 +1,5 @@
 function [y, err] = bose_einstein(s, x)
-%BOSE_EINSTEIN Special function bose_einstein (group: out points to two values: ln |M|, sign of M), element by element.
+%BOSE_EINSTEIN Special function bose_einstein (group: ), element by element.
 %   Y = ricemath.special.bose_einstein(s, x) calls the ricemath special C library.
 %
 %   Inputs (real arrays, dimensionless; scalars broadcast, other sizes must agree):
