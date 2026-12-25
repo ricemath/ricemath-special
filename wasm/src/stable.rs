@@ -31,7 +31,11 @@ pub(crate) fn argument_names(function: u32) -> &'static [&'static str] {
 ///
 /// # Errors
 /// `BadCall` for an unknown number or a wrong count, `Core` for a core error.
-pub(crate) fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), CallError> {
+pub(crate) fn call<T: Float>(
+    function: u32,
+    args: &[f64],
+    out: &mut Vec<f64>,
+) -> Result<(), CallError> {
     let id = function - STABLE_BASE.min(function);
     let v: Vec<T> = args.iter().map(|&a| T::from_f64(a)).collect();
     let want = match id {
