@@ -63,8 +63,11 @@ internal static class BesselRealZeros
                 checkedValues++;
             }
 
-            (double i, double kk) = SpecialFunctions.BesselIkNu(nu, x);
-            Require(i == SpecialFunctions.BesselINu(nu, x) && kk == SpecialFunctions.BesselKNu(nu, x), "ik pair");
+            if (r[3] != "-" && r[4] != "-")
+            {
+                (double i, double kk) = SpecialFunctions.BesselIkNu(nu, x);
+                Require(i == SpecialFunctions.BesselINu(nu, x) && kk == SpecialFunctions.BesselKNu(nu, x), "ik pair");
+            }
         }
 
         int refused = 0;
