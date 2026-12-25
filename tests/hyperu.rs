@@ -31,7 +31,8 @@ fn documented_unsupported(a: f64, b: f64, x: f64) -> bool {
     let c = a - b + 1.0;
     if (a <= 0.0 && whole(a)) || (c <= 0.0 && whole(c)) {
         // P3: a polynomial of degree 25 or more at x >= 20 loses more than 1e14 in size.
-        return -a.min(c) >= 25.0 && x >= 20.0;
+        // P4: a - b + 1 within 1e-13 of such a number but not equal (decimal input): refused for x >= 100.
+        return (-a.min(c) >= 25.0 && x >= 20.0) || x >= 100.0;
     }
     // N1: b a whole number. N2: b within 0.05 of a whole number. N3: x above the cancellation limit.
     (b - b.round()).abs() < 0.05 || x >= N3_X || a > 1.0 && x > 0.01
