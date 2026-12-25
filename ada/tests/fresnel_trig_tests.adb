@@ -37,7 +37,8 @@ procedure Fresnel_Trig_Tests with SPARK_Mode => Off is
    is (Fixture_Reader.Num (Text));
 
    function Close (Got, Want, Slack : Long_Float) return Boolean is
-      Floor : constant Long_Float := (if abs Want < 2.0**(-1022) then 1.0e-300 else 0.0);
+      Floor : constant Long_Float :=
+        (if abs Want < 2.0**(-1022) then 1.0e-300 else 0.0);
    begin
       return abs (Got - Want) <= Rel * abs Want + Slack + Floor;
    end Close;
@@ -61,7 +62,9 @@ procedure Fresnel_Trig_Tests with SPARK_Mode => Off is
       Count : Natural := 0;
    begin
       Ada.Text_IO.Open
-        (File, Ada.Text_IO.In_File, "tests/data/fresnel_trig/fresnel_trig.tsv");
+        (File,
+         Ada.Text_IO.In_File,
+         "tests/data/fresnel_trig/fresnel_trig.tsv");
       while not Ada.Text_IO.End_Of_File (File) loop
          declare
             Line  : constant String := Ada.Text_IO.Get_Line (File);
@@ -186,14 +189,13 @@ begin
    --  Given an invalid input, when each function is called, then the error
    --  names the input "x" or says that there is no value.
    declare
-      Zero : Long_Float := 0.0;
-      --  A variable, so that the compiler does not fold the division.
+      Zero : constant Long_Float := Long_Float'Value ("0.0");
+      --  Not static, so that the compiler does not fold the division.
       Nan  : constant Long_Float := Zero / Zero;
       Inf  : constant Long_Float := 1.0 / Zero;
    begin
       AUnit.Assertions.Assert (not F64.Fresnel_C (Inf).Ok, "infinite x");
       AUnit.Assertions.Assert (not F64.Fresnel (Nan).Ok, "NaN x");
-      Zero := 1.0;
    end;
    declare
       R : constant F64.R.Result := F64.Cos_Integral (-1.0);
@@ -210,14 +212,16 @@ begin
      (not F64.Sinh_Integral (800.5).Ok
       and then F64.Sinh_Integral (800.5).Failure.Kind = No_Value,
       "Shi past the range");
-   AUnit.Assertions.Assert (not E64.Log_Integral (-1.0).Ok, "li of a negative x");
+   AUnit.Assertions.Assert
+     (not E64.Log_Integral (-1.0).Ok, "li of a negative x");
 
    --  Given a Float instance, when C(1) is computed, then it is rounded.
    declare
       R : constant F32.R.Result := F32.Fresnel_C (1.0);
    begin
       AUnit.Assertions.Assert
-        (R.Ok and then abs (Long_Float (R.Value) - 0.7798934003768228) < 1.0e-6,
+        (R.Ok
+         and then abs (Long_Float (R.Value) - 0.7798934003768228) < 1.0e-6,
          "Float C(1)");
    end;
 end Fresnel_Trig_Tests;

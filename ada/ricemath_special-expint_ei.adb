@@ -329,6 +329,14 @@ is
       end;
    end Li_Offset_F64;
 
+   function Neg_Inf_Real return Real;
+   function Neg_Inf_Real return Real is
+      Big : Real := Real'Last;
+   begin
+      Big := Big * 2.0;
+      return -Big;
+   end Neg_Inf_Real;
+
    function Through (V : LR) return R.Result;
    function Through (V : LR) return R.Result is
    begin
@@ -336,7 +344,7 @@ is
          return R.Fail (V.Failure);
       end if;
       if V.Value < -Long_Float (Real'Last) and then V.Value = Neg_Inf then
-         return R.Success (-Real'Last * 2.0);
+         return R.Success (Neg_Inf_Real);
       end if;
       if not (abs V.Value <= Long_Float (Real'Last)) then
          return
