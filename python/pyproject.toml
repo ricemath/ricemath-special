@@ -9,7 +9,7 @@ build-backend = "maturin"
 [project]
 name = "pyrmathspecial"
 version = "0.1.2"
-description = "Special math functions for Python: gamma, beta, error, Struve, dilogarithm, Fresnel, zeta, binomial."
+description = "Special functions for Python: gamma, beta, error, Dawson, incomplete gamma and beta, Fresnel, exponential integral, zeta, binomial, F distribution."
 keywords = ["special functions", "gamma function", "beta function", "error function", "incomplete gamma", "incomplete beta", "statistics", "mathematics", "scientific computing", "fresnel integral", "zeta function"]
 readme = "README.md"
 license = "MIT OR Apache-2.0"
