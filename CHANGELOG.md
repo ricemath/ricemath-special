@@ -5,6 +5,7 @@ Release notes for users of ricemath-special.
 ## Unreleased
 
 - Go (native port), WebAssembly/JavaScript and the Excel add-in: the Fresnel, sine, cosine, hyperbolic, Ei, Ein and li functions (19 in Go, 17 and two pair helpers in JavaScript). Ada has the same functions in `Ricemath_Special.Fresnel_Trig` and `Ricemath_Special.Expint_Ei`. In Excel the pair functions return two cells in one row. See docs/go.md, docs/wasm.md, docs/excel.md and docs/ada.md.
+- C, Java and C#: the Lambert W, Wright omega, Faddeeva, complex error and Voigt profile functions (`double` and `float` forms). The four complex functions give the real and the imaginary part in two values. The measured forms and the other languages follow.
 - C#: an overload with the same name for each function that has an uncertain form. Each real argument is a `Measured(Value, StdDev)`, and the result is a `MeasuredResult` with the value, the standard deviation, the gradient and the warnings. The `Propagate` methods take spans and a correlation matrix. Plain calls do not change. See csharp/README.md.
 - C library, Python, R, MATLAB and Octave: the Fresnel, sine, cosine, hyperbolic, Ei, Ein and li functions of the Rust modules `fresnel`, `trig_integrals` and `expint_ei` (19 functions, `_f32` forms; `fresnel` and `sin_cos_integral` return a pair and are not in R and MATLAB). C#, Java, Perl, Fortran, COBOL and the Excel XLL do not have them yet. See docs/pages/functions.md.
 - Excel add-in: `tools/gate.sh` now checks that each C function with an uncertainty form has a `_U` function in the add-in (`tests/xll_uncertain_coverage.rs`). See docs/excel-xll.md.
@@ -65,7 +66,7 @@ First release of the Rust crate `ricemath-special`, with 21 functions for `f32` 
 - The crate works without the standard library, allocates no memory and has no `unsafe` code.
 - Results are the same on every platform, because the crate uses `libm`.
 - A validation report, `docs/validation-report.json`, gives the largest error of each function.
-- 2026-12-24 SPECIAL-BESSEL-REAL-ORDER-RS-1: new functions bessel_i_nu, bessel_k_nu, bessel_i_nu_scaled, bessel_k_nu_scaled, bessel_ik_nu in src/bessel_real.rs (I and K of real order).
-- 2026-12-24 SPECIAL-BESSEL-REAL-ORDER-RS-2: new functions bessel_j_nu, bessel_y_nu, bessel_jy_nu in src/bessel_real.rs (J and Y of real order; power series region, listed in docs/expansion/bessel-real-order-rs.md).
-- 2026-12-25 SPECIAL-BESSEL-REAL-ORDER-RS-3: Bessel functions of real order complete: `_u` forms (uncertainty in x) bessel_j_nu_u, bessel_y_nu_u, bessel_i_nu_u, bessel_k_nu_u, bessel_i_nu_scaled_u, bessel_k_nu_scaled_u, final note docs/expansion/bessel-real-order-rs.md (the work of the three parts SPECIAL-BESSEL-REAL-ORDER-RS-1 to -3).
-- 2026-12-24 SPECIAL-BESSEL-ZEROS-RS: new functions bessel_j_zero, bessel_y_zero, bessel_j_prime_zero, bessel_j_zeros in src/bessel_zeros.rs (zeros of J_n, Y_n, J_n').
+- 2026-12-24: new functions bessel_i_nu, bessel_k_nu, bessel_i_nu_scaled, bessel_k_nu_scaled, bessel_ik_nu in src/bessel_real.rs (I and K of real order).
+- 2026-12-24: new functions bessel_j_nu, bessel_y_nu, bessel_jy_nu in src/bessel_real.rs (J and Y of real order; power series region).
+- 2026-12-25: Bessel functions of real order complete: `_u` forms (uncertainty in x) bessel_j_nu_u, bessel_y_nu_u, bessel_i_nu_u, bessel_k_nu_u, bessel_i_nu_scaled_u, bessel_k_nu_scaled_u, (the work of the three parts).
+- 2026-12-24: new functions bessel_j_zero, bessel_y_zero, bessel_j_prime_zero, bessel_j_zeros in src/bessel_zeros.rs (zeros of J_n, Y_n, J_n').

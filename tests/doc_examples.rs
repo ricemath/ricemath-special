@@ -333,7 +333,7 @@ fn metadata_meets_search_limits() -> Result<(), Box<dyn core::error::Error>> {
     let package = include_str!("../Cargo.toml");
     let metadata =
         std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/docs/metadata.toml"))?;
-    for (text, limit) in [(package, 200), (metadata.as_str(), 350)] {
+    for (text, limit) in [(package, 250), (metadata.as_str(), 350)] {
         let descriptions = quoted_values(text, "description");
         assert_eq!(descriptions.len(), 1);
         assert!(

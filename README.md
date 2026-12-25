@@ -968,8 +968,8 @@ Both types give results with the same bits on every platform.
 
 ## Accuracy
 
-The [validation report](https://github.com/ricemath/ricemath-special/blob/main/docs/validation-report.json) covers 21 root functions.
-It has 4,057 test rows for `f64` (319 expected errors) and 3,139 test rows for `f32` (350 expected errors).
+The [validation report](https://github.com/ricemath/ricemath-special/blob/main/docs/validation-report.json) has an entry for each function that has reference rows, with its row counts and its largest error.
+The first 21 root functions have 4,057 test rows for `f64` (319 expected errors) and 3,139 test rows for `f32` (350 expected errors).
 
 - Each result was compared with a high-precision value from the mpmath library (60 or more digits).
 - A second formula or identity cross-checked those high-precision values.

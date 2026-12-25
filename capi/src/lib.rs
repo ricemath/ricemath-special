@@ -1400,6 +1400,31 @@ macro_rules! f_zeros {
     };
 }
 
+macro_rules! f_cpair {
+    ($doc:literal, $name:ident, $f32:ident, $core:path) => {
+        f_cpair!(@emit $doc, $name, $core, f64);
+        f_cpair!(@emit $doc, $f32, $core, f32);
+    };
+    (@emit $doc:literal, $name:ident, $core:path, $ty:ty) => {
+        #[doc = $doc]
+        ///
+        /// # Safety
+        /// `out` is null or aligned and writable for two values (real part, imaginary part).
+        /// `detail` is null or aligned and writable for one struct, disjoint from `out`.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(re: $ty, im: $ty, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32 {
+            // SAFETY: the caller guarantees the output pointer contract.
+            let result = unsafe {
+                call_buffer(out, 2, &["re", "im", "out"], 2, |slice| {
+                    $core(re, im).map(|(a, b)| slice.copy_from_slice(&[a, b]))
+                })
+            };
+            // SAFETY: the caller guarantees the detail pointer contract.
+            unsafe { finish(result, detail) }
+        }
+    };
+}
+
 macro_rules! f_quad {
     ($doc:literal, $name:ident, $f32:ident, $core:path, x) => {
         f_quad!(@emit $doc, $name, $core, f64);
@@ -1553,6 +1578,42 @@ f_zeros!("Fills `out[0..len]` with the zeros `bi_zeros` nearest to 0 first; see 
 #[rustfmt::skip]
 f_zeros!("Fills `out[0..len]` with the zeros `bip_zeros` nearest to 0 first; see the core module.", rm_special_airy_bip_zeros, rm_special_airy_bip_zeros_f32, ricemath_special::airy::airy_bip_zeros, out);
 
+#[rustfmt::skip]
+f1!("The function `lambert_w0`: W0(x), x >= -1/e; see the core module for its domain.", rm_special_lambert_w0, rm_special_lambert_w0_f32, ricemath_special::lambert_w::lambert_w0, x);
+#[rustfmt::skip]
+f1!("The function `lambert_wm1`: W-1(x), -1/e <= x < 0; see the core module for its domain.", rm_special_lambert_wm1, rm_special_lambert_wm1_f32, ricemath_special::lambert_w::lambert_wm1, x);
+#[rustfmt::skip]
+f1!("The function `wright_omega`: Wright omega, W0(exp(x)); see the core module for its domain.", rm_special_wright_omega, rm_special_wright_omega_f32, ricemath_special::lambert_w::wright_omega, x);
+#[rustfmt::skip]
+f1!("The function `lambert_w0_prime`: derivative of W0; see the core module for its domain.", rm_special_lambert_w0_prime, rm_special_lambert_w0_prime_f32, ricemath_special::lambert_w::lambert_w0_prime, x);
+#[rustfmt::skip]
+f1!("The function `lambert_wm1_prime`: derivative of W-1; see the core module for its domain.", rm_special_lambert_wm1_prime, rm_special_lambert_wm1_prime_f32, ricemath_special::lambert_w::lambert_wm1_prime, x);
+#[rustfmt::skip]
+f1!("The function `wright_omega_prime`: derivative of the Wright omega; see the core module for its domain.", rm_special_wright_omega_prime, rm_special_wright_omega_prime_f32, ricemath_special::lambert_w::wright_omega_prime, x);
+#[rustfmt::skip]
+f1!("The function `lambert_w0_branch`: W0(p - 1/e), p >= 0; see the core module for its domain.", rm_special_lambert_w0_branch, rm_special_lambert_w0_branch_f32, ricemath_special::lambert_w::lambert_w0_branch, p);
+#[rustfmt::skip]
+f1!("The function `lambert_wm1_branch`: W-1(p - 1/e), 0 <= p <= 1/e; see the core module for its domain.", rm_special_lambert_wm1_branch, rm_special_lambert_wm1_branch_f32, ricemath_special::lambert_w::lambert_wm1_branch, p);
+#[rustfmt::skip]
+f1!("The function `lambert_w0_prime_branch`: derivative of W0 at p - 1/e; see the core module for its domain.", rm_special_lambert_w0_prime_branch, rm_special_lambert_w0_prime_branch_f32, ricemath_special::lambert_w::lambert_w0_prime_branch, p);
+#[rustfmt::skip]
+f1!("The function `lambert_wm1_prime_branch`: derivative of W-1 at p - 1/e; see the core module for its domain.", rm_special_lambert_wm1_prime_branch, rm_special_lambert_wm1_prime_branch_f32, ricemath_special::lambert_w::lambert_wm1_prime_branch, p);
+#[rustfmt::skip]
+f_cpair!("The complex function `faddeeva_w`, w(z) = exp(-z^2) erfc(-i z); out holds the real and the imaginary part; see the core module.", rm_special_faddeeva_w, rm_special_faddeeva_w_f32, ricemath_special::faddeeva::faddeeva_w);
+#[rustfmt::skip]
+f_cpair!("The complex function `erf_complex`, erf(z); out holds the real and the imaginary part; see the core module.", rm_special_erf_complex, rm_special_erf_complex_f32, ricemath_special::faddeeva::erf_complex);
+#[rustfmt::skip]
+f_cpair!("The complex function `erfc_complex`, erfc(z); out holds the real and the imaginary part; see the core module.", rm_special_erfc_complex, rm_special_erfc_complex_f32, ricemath_special::faddeeva::erfc_complex);
+#[rustfmt::skip]
+f_cpair!("The complex function `erfi_complex`, erfi(z); out holds the real and the imaginary part; see the core module.", rm_special_erfi_complex, rm_special_erfi_complex_f32, ricemath_special::faddeeva::erfi_complex);
+#[rustfmt::skip]
+f3!("The function `voigt_profile`, the Voigt profile of unit area; see the core module for its domain.", rm_special_voigt_profile, rm_special_voigt_profile_f32, ricemath_special::faddeeva::voigt_profile, x, sigma, gamma);
+#[rustfmt::skip]
+f3!("The function `voigt_profile_dx`, its derivative in x; see the core module for its domain.", rm_special_voigt_profile_dx, rm_special_voigt_profile_dx_f32, ricemath_special::faddeeva::voigt_profile_dx, x, sigma, gamma);
+#[rustfmt::skip]
+f3!("The function `voigt_profile_dsigma`, its derivative in sigma; see the core module for its domain.", rm_special_voigt_profile_dsigma, rm_special_voigt_profile_dsigma_f32, ricemath_special::faddeeva::voigt_profile_dsigma, x, sigma, gamma);
+#[rustfmt::skip]
+f3!("The function `voigt_profile_dgamma`, its derivative in gamma; see the core module for its domain.", rm_special_voigt_profile_dgamma, rm_special_voigt_profile_dgamma_f32, ricemath_special::faddeeva::voigt_profile_dgamma, x, sigma, gamma);
 #[rustfmt::skip]
 f1!("The `fresnel_c` function; see the core module for its domain.", rm_special_fresnel_c, rm_special_fresnel_c_f32, ricemath_special::fresnel::fresnel_c, x);
 

@@ -158,6 +158,55 @@ test_that("Given each Airy case, when called from R, then the result is within i
   expect_identical(airy_run$failures, character(0))
 })
 
+# The Lambert W and Faddeeva/Voigt reference files are read in place, with the bound of the Rust tests.
+lv_run <- local({
+  failures <- character(0)
+  seen <- character(0)
+  files <- list(c("lambert_w", "lambert_w.tsv", FALSE), c("lambert_w", "lambert_w_f32.tsv", TRUE),
+                c("faddeeva", "faddeeva.tsv", FALSE), c("faddeeva", "faddeeva_f32.tsv", TRUE))
+  for (spec in files) {
+    single <- as.logical(spec[[3]])
+    table <- special_rows(spec[[1]], spec[[2]], single)
+    lambert <- spec[[1]] == "lambert_w"
+    eps <- if (single) 2^-23 else 2^-52
+    for (i in seq_len(nrow(table))) {
+      row <- table[i, ]
+      name <- row[["function."]]
+      rname <- paste0("rm_", name, if (single) "_f32" else "")
+      if (!(rname %in% getNamespaceExports("ricemathspecial"))) next
+      args <- if (lambert) list(as.numeric(row[["x"]])) else
+        lapply(row[c("a1", "a2", "a3")][row[c("a1", "a2", "a3")] != "-"], as.numeric)
+      f <- getExportedValue("ricemathspecial", rname)
+      got <- tryCatch(list(value = do.call(f, unname(args)), error = NULL),
+                      ricemath_error = function(e) list(value = NULL, error = e))
+      seen <- c(seen, rname)
+      err <- row[["error"]]
+      ok <- if (err == "-") {
+        o <- suppressWarnings(if (lambert) as.numeric(row[["o"]]) else as.numeric(c(row[["o1"]], row[["o2"]])))
+        o <- o[!is.na(o)]
+        bound <- as.numeric(row[["k"]]) * eps * as.numeric(row[["scale"]])
+        is.null(got$error) && length(got$value) == length(o) &&
+          sqrt(sum((got$value - o)^2)) <= bound
+      } else if (err == "NoValue") {
+        inherits(got$error, "ricemath_no_value")
+      } else {
+        inherits(got$error, "ricemath_invalid_input")
+      }
+      if (!ok) failures <- c(failures, paste(name, row[[2]], single))
+    }
+  }
+  list(failures = failures, seen = unique(seen))
+})
+
+test_that("Given each Lambert W and Voigt case, when called from R, then the result is within its bound", {
+  expect_gt(length(lv_run$seen), 30)
+  expect_identical(lv_run$failures, character(0))
+})
+
+test_that("Given an input outside the domain, when Lambert W is called from R, then an R error is raised", {
+  expect_s3_class(tryCatch(rm_lambert_w0(-1), ricemath_error = function(e) e), "ricemath_invalid_input")
+})
+
 zeros_single <- c("airy_ai_zeros", "airy_aip_zeros", "airy_bi_zeros", "airy_bip_zeros")
 
 test_that("Given the single-precision zeros, when called from R, then they match the double ones", {
@@ -279,7 +328,7 @@ test_that("Given the header, when the package is loaded, then each function is c
   seen <- c(
     vapply(replayed, function(row) paste0("rm_", row[[3]], if (row[[2]] == "f32") "_f32" else ""), ""),
     paste0("rm_", struve$function., ifelse(struve$single, "_f32", "")),
-    bessel_run$seen, airy_run$seen, paste0("rm_", zeros_single, "_f32"),
+    bessel_run$seen, airy_run$seen, lv_run$seen, paste0("rm_", zeros_single, "_f32"),
     paste0("rm_", trig_ei_names), paste0("rm_", trig_ei_names, "_f32"),
     paste0("rm_", stable$function., ifelse(stable$single, "_f32", ""))
   )
