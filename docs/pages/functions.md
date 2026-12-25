@@ -1947,6 +1947,8 @@ These functions are in the modules `ricemath_special::fresnel` and `ricemath_spe
 
 **It fails when:** `x` is not finite (invalid input).
 
+**Uncertain form:** `fresnel_c_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for each input, in the order of the plain call. `fresnel_c_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite x; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** no corner and no jump is known inside the range; the change point between the series and the fit is covered by the same slope An output with no finite slope (a pole or an overflow) is unavailable and the reason is given; a function with one output then gives an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 **Method:** A power series for small `x` and Chebyshev fits of smooth helper functions for large `x`.
 
 **More detail:** `fresnel_c(1.0)` is 0.7798934003768228. It is odd, and for `x` of 1e17 or more the result is exactly 1/2 (with sign). It is within 4 ulp of the exact value. Example in Rust: `use ricemath_special::fresnel::fresnel_c; let y = fresnel_c(1.0_f64).unwrap();` gives 0.7798934003768228.
@@ -1963,6 +1965,8 @@ These functions are in the modules `ricemath_special::fresnel` and `ricemath_spe
 **Result:** It is odd, and it goes to 1/2 for large `x`.
 
 **It fails when:** `x` is not finite (invalid input).
+
+**Uncertain form:** `fresnel_s_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for each input, in the order of the plain call. `fresnel_s_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite x; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** no corner and no jump is known inside the range; the change point between the series and the fit is covered by the same slope An output with no finite slope (a pole or an overflow) is unavailable and the reason is given; a function with one output then gives an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
 **Method:** A power series for small `x` and Chebyshev fits of smooth helper functions for large `x`.
 
@@ -1981,6 +1985,8 @@ These functions are in the modules `ricemath_special::fresnel` and `ricemath_spe
 
 **It fails when:** `x` is not finite (invalid input).
 
+**Uncertain form:** none. `fresnel` takes plain numbers only. Reason: pair of `fresnel_s` and `fresnel_c`; use the two `_u` forms.
+
 **Method:** A power series for small `x` and Chebyshev fits of smooth helper functions for large `x`.
 
 **More detail:** `fresnel(2.5)` is (0.6191817558195929, 0.45741300964177705). The two values have the bits of `fresnel_s` and `fresnel_c`. Example in Rust: `use ricemath_special::fresnel::fresnel; let y = fresnel(2.5_f64).unwrap();` gives (0.6191817558195929, 0.45741300964177705).
@@ -1997,6 +2003,8 @@ These functions are in the modules `ricemath_special::fresnel` and `ricemath_spe
 **Result:** f(x) for `x` of 0 or more. `f(0)` is 1/2, and `f(x)` goes to 1/(pi x) for large `x`.
 
 **It fails when:** `x` is negative or not finite (invalid input).
+
+**Uncertain form:** none. `fresnel_f` takes plain numbers only. Reason: auxiliary function; no first-order rule is added.
 
 **Method:** A power series for small `x` and Chebyshev fits of smooth helper functions for large `x`.
 
@@ -2015,6 +2023,8 @@ These functions are in the modules `ricemath_special::fresnel` and `ricemath_spe
 
 **It fails when:** `x` is negative or not finite (invalid input).
 
+**Uncertain form:** none. `fresnel_g` takes plain numbers only. Reason: auxiliary function; no first-order rule is added.
+
 **Method:** A power series for small `x` and Chebyshev fits of smooth helper functions for large `x`.
 
 **More detail:** `fresnel_g(0.0)` is 0.5. Example in Rust: `use ricemath_special::fresnel::fresnel_g; let y = fresnel_g(0.0_f64).unwrap();` gives 0.5.
@@ -2031,6 +2041,8 @@ These functions are in the modules `ricemath_special::fresnel` and `ricemath_spe
 **Result:** Si(x). It is odd, and it goes to pi/2 for large `x`.
 
 **It fails when:** `x` is not finite (invalid input).
+
+**Uncertain form:** `sin_integral_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for each input, in the order of the plain call. `sin_integral_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite x; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** no corner and no jump is known inside the range; the change point between the series and the fit is covered by the same slope An output with no finite slope (a pole or an overflow) is unavailable and the reason is given; a function with one output then gives an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
 **Method:** A power series for small `x` and Chebyshev fits of smooth helper functions for large `x`.
 
@@ -2049,6 +2061,8 @@ These functions are in the modules `ricemath_special::fresnel` and `ricemath_spe
 
 **It fails when:** `x` is not finite (invalid input).
 
+**Uncertain form:** none. `sin_integral_si` takes plain numbers only. Reason: shifted form of `sin_integral`; use `sin_integral_u`.
+
 **Method:** A power series for small `x` and Chebyshev fits of smooth helper functions for large `x`.
 
 **More detail:** `sin_integral_si(10.0)` is 0.08755126742397743. Example in Rust: `use ricemath_special::trig_integrals::sin_integral_si; let y = sin_integral_si(10.0_f64).unwrap();` gives 0.08755126742397743.
@@ -2065,6 +2079,8 @@ These functions are in the modules `ricemath_special::fresnel` and `ricemath_spe
 **Result:** Ci(x), which goes to 0 for large `x` and is 0 near 0.6165. Near a zero the error is absolute, below 2e-16.
 
 **It fails when:** `x` is not finite, or it is 0 or negative (invalid input).
+
+**Uncertain form:** `cos_integral_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for each input, in the order of the plain call. `cos_integral_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite x; x greater than 0; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** no corner and no jump is known inside the range; the change point between the series and the fit is covered by the same slope An output with no finite slope (a pole or an overflow) is unavailable and the reason is given; a function with one output then gives an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
 **Method:** A power series for small `x` and Chebyshev fits of smooth helper functions for large `x`.
 
@@ -2083,6 +2099,8 @@ These functions are in the modules `ricemath_special::fresnel` and `ricemath_spe
 
 **It fails when:** `x` is not finite (invalid input).
 
+**Uncertain form:** none. `cos_integral_cin` takes plain numbers only. Reason: companion form of `cos_integral`; use `cos_integral_u`.
+
 **Method:** A power series for small `x` and Chebyshev fits of smooth helper functions for large `x`.
 
 **More detail:** `cos_integral_cin(2.0)` equals `cos_integral_cin(-2.0)`, and `cos_integral_cin(0.0)` is 0. Example in Rust: `use ricemath_special::trig_integrals::cos_integral_cin; let y = cos_integral_cin(0.0_f64).unwrap();` gives 0.0.
@@ -2100,6 +2118,8 @@ These functions are in the modules `ricemath_special::fresnel` and `ricemath_spe
 
 **It fails when:** `x` is not finite (invalid input), or the result is above the largest finite number (no value, for `|x|` above about 713).
 
+**Uncertain form:** `sinh_integral_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for each input, in the order of the plain call. `sinh_integral_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite x; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** no corner and no jump is known inside the range; the change point between the series and the fit is covered by the same slope An output with no finite slope (a pole or an overflow) is unavailable and the reason is given; a function with one output then gives an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 **Method:** A power series for small `x` and Chebyshev fits of smooth helper functions for large `x`.
 
 **More detail:** `sinh_integral(1.0)` is 1.0572508753757285. Example in Rust: `use ricemath_special::trig_integrals::sinh_integral; let y = sinh_integral(1.0_f64).unwrap();` gives 1.0572508753757285.
@@ -2116,6 +2136,8 @@ These functions are in the modules `ricemath_special::fresnel` and `ricemath_spe
 **Result:** Chi(x) = gamma + ln x + the integral of (cosh t - 1)/t from 0 to x. It is 0 near 0.5238, where the error is absolute, below 2e-16.
 
 **It fails when:** `x` is not finite, or it is 0 or negative (invalid input), or the result is above the largest finite number (no value).
+
+**Uncertain form:** `cosh_integral_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for each input, in the order of the plain call. `cosh_integral_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite x; x greater than 0; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** no corner and no jump is known inside the range; the change point between the series and the fit is covered by the same slope An output with no finite slope (a pole or an overflow) is unavailable and the reason is given; a function with one output then gives an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
 **Method:** A power series for small `x` and Chebyshev fits of smooth helper functions for large `x`.
 
