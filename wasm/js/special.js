@@ -73,6 +73,7 @@ export class SpecialError extends Error {
  *   'besselK1e'|
  *   'sphericalBesselJ'|
  *   'sphericalBesselY'|
+ *   'besselJn'|'besselYn'|'besselIn'|'besselIne'|'besselKn'|'besselKne'|
  *   'airy'|
  *   'airyScaled'|
  *   'besselJFill'|
@@ -131,6 +132,12 @@ const methods = [
   ["besselK1e", "bessel_k1e", 1],
   ["sphericalBesselJ", "spherical_bessel_j", 2],
   ["sphericalBesselY", "spherical_bessel_y", 2],
+  ["besselJn", "bessel_jn", 2],
+  ["besselYn", "bessel_yn", 2],
+  ["besselIn", "bessel_in", 2],
+  ["besselIne", "bessel_ine", 2],
+  ["besselKn", "bessel_kn", 2],
+  ["besselKne", "bessel_kne", 2],
   ["airy", "airy", 1],
   ["airyScaled", "airy_scaled", 1],
   ["besselJFill", "bessel_j_fill", 2],

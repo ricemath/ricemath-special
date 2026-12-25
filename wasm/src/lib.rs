@@ -20,9 +20,9 @@ macro_rules! functions {
     ($(($id:literal, $name:literal, $module:ident, $f:ident, $($arg:ident),+));+ ;
      after_order: $(($tid:literal, $tname:literal, $tmodule:ident, $tf:ident, $($targ:ident),+));+ $(;)?) => {
         /// Function names in fixture plan order, each nul-terminated.
-        pub const FUNCTION_NAMES: [&CStr; 82] = [$($name),+, c"expint_en", c"polygamma", $($tname),+, c"spherical_bessel_j", c"spherical_bessel_y", c"airy", c"airy_scaled", c"bessel_j_fill", c"bessel_y_fill", c"bessel_i_fill", c"bessel_ie_fill", c"bessel_k_fill", c"bessel_ke_fill", c"airy_ai_zeros", c"airy_aip_zeros", c"airy_bi_zeros", c"airy_bip_zeros"];
+        pub const FUNCTION_NAMES: [&CStr; 88] = [$($name),+, c"expint_en", c"polygamma", $($tname),+, c"spherical_bessel_j", c"spherical_bessel_y", c"airy", c"airy_scaled", c"bessel_j_fill", c"bessel_y_fill", c"bessel_i_fill", c"bessel_ie_fill", c"bessel_k_fill", c"bessel_ke_fill", c"airy_ai_zeros", c"airy_aip_zeros", c"airy_bi_zeros", c"airy_bip_zeros", c"bessel_jn", c"bessel_yn", c"bessel_in", c"bessel_ine", c"bessel_kn", c"bessel_kne"];
         /// Core argument names in C signature order for each number.
-        pub const ARGUMENT_NAMES: [&[&str]; 82] = [$(&[$(stringify!($arg)),+]),+, &["n", "x"], &["n", "x"], $(&[$(stringify!($targ)),+]),+, &["n", "x"], &["n", "x"], &["x"], &["x"], &["x", "len"], &["x", "len"], &["x", "len"], &["x", "len"], &["x", "len"], &["x", "len"], &["len"], &["len"], &["len"], &["len"]];
+        pub const ARGUMENT_NAMES: [&[&str]; 88] = [$(&[$(stringify!($arg)),+]),+, &["n", "x"], &["n", "x"], $(&[$(stringify!($targ)),+]),+, &["n", "x"], &["n", "x"], &["x"], &["x"], &["x", "len"], &["x", "len"], &["x", "len"], &["x", "len"], &["x", "len"], &["x", "len"], &["len"], &["len"], &["len"], &["len"], &["n", "x"], &["n", "x"], &["n", "x"], &["n", "x"], &["n", "x"], &["n", "x"]];
         /// Calls a numbered function, rounding arguments to `T` and replacing `out` on success.
         ///
         /// # Errors
@@ -197,6 +197,29 @@ fn call_extra<T: Float>(
             };
             values.resize(checked_len(arg(1))?, T::ZERO);
             f(T::from_f64(arg(0)), &mut values)?;
+        }
+        82..=87 => {
+            let f: fn(i32, T) -> Result<T, ricemath_special::Error> = match function {
+                82 => bessel::bessel_jn,
+                83 => bessel::bessel_yn,
+                84 => bessel::bessel_in,
+                85 => bessel::bessel_ine,
+                86 => bessel::bessel_kn,
+                _ => bessel::bessel_kne,
+            };
+            let n = arg(0);
+            if !(f64::from(i32::MIN)..=f64::from(i32::MAX)).contains(&n)
+                || n - Float::floor(n) > 0.0
+            {
+                return Err(ricemath_special::Error::InvalidInput {
+                    name: "n",
+                    reason: "must be a whole order in range",
+                });
+            }
+            values.push(f(
+                i32::try_from(n.to_string().parse::<i64>().unwrap_or(0)).unwrap_or(0),
+                T::from_f64(arg(1)),
+            )?);
         }
         _ => {
             let f: Zeros<T> = match function {
@@ -535,7 +558,7 @@ exports! {
     rm_special_wasm_detail_ptr() -> u32, STATE.with(|s| wasm_address(core::ptr::from_ref(&s.borrow().detail)));
     "Returns a nul-terminated core argument name, or zero for an unknown position.",
     rm_special_wasm_arg_name(function: u32, index: u32) -> u32, arg_name_ptr(function, index);
-    "Returns the number of callable functions.", rm_special_wasm_function_count() -> u32, 82;
+    "Returns the number of callable functions.", rm_special_wasm_function_count() -> u32, 88;
     "Returns a nul-terminated function name, or zero for an unknown number.",
     rm_special_wasm_function_name(function: u32) -> u32,
     FUNCTION_NAMES.get(function as usize).map_or(0, |n| wasm_address(n.as_ptr()));
@@ -667,7 +690,7 @@ mod tests {
     #[test]
     fn bad_calls_clear_results_and_record_reason() {
         for (id, args, reason) in [
-            (82, vec![0.5], "unknown function number"),
+            (88, vec![0.5], "unknown function number"),
             (10, vec![0.5, 0.5], "wrong argument count"),
             (1, vec![0.5, 0.5], "wrong argument count"),
         ] {
@@ -714,8 +737,8 @@ mod tests {
                 .collect::<Vec<_>>(),
             names.as_slice()
         );
-        assert_eq!(rm_special_wasm_function_count(), 82);
-        assert_eq!(rm_special_wasm_function_name(82), 0);
+        assert_eq!(rm_special_wasm_function_count(), 88);
+        assert_eq!(rm_special_wasm_function_name(88), 0);
         // SAFETY: kind_name returns a static, null-terminated C string.
         let name = unsafe { CStr::from_ptr(kind_name(100)) };
         assert_eq!(name.to_bytes(), b"bad_call");

@@ -100,6 +100,12 @@ export interface Functions {
   besselK1e(x: number): number;
   sphericalBesselJ(n: number, x: number): number;
   sphericalBesselY(n: number, x: number): number;
+  besselJn(n: number, x: number): number;
+  besselYn(n: number, x: number): number;
+  besselIn(n: number, x: number): number;
+  besselIne(n: number, x: number): number;
+  besselKn(n: number, x: number): number;
+  besselKne(n: number, x: number): number;
   airy(x: number): Float64Array;
   airyScaled(x: number): Float64Array;
   besselJFill(x: number, len: number): Float64Array;
