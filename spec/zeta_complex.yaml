@@ -1,0 +1,40 @@
+name: zeta_complex
+module: zeta_complex
+status: implemented
+row: SPECIAL-COMPLEX-ZETA-AND-L-FUNCTIONS-RS
+functions: [zeta_complex, hurwitz_zeta_complex, riemann_siegel_theta, hardy_z, gram_point, zeta_zero, stieltjes_gamma, dirichlet_l, riemann_siegel_theta_u, hardy_z_u]
+signatures: "pub fn zeta_complex<T: Float>(re: T, im: T) -> Result<(T, T), Error>; pub fn hurwitz_zeta_complex<T: Float>(re: T, im: T, a: T) -> Result<(T, T), Error>; pub fn riemann_siegel_theta<T: Float>(t: T) -> Result<T, Error>; pub fn hardy_z<T: Float>(t: T) -> Result<T, Error>; pub fn gram_point<T: Float>(n: i32) -> Result<T, Error>; pub fn zeta_zero<T: Float>(n: u32) -> Result<T, Error>; pub fn stieltjes_gamma<T: Float>(k: u32) -> Result<T, Error>; pub fn dirichlet_l<T: Float>(re: T, im: T, chi: &DirichletCharacter) -> Result<(T, T), Error>; pub fn riemann_siegel_theta_u<T: Float>(t: Measured<T>) -> Result<Uncertain<T>, UncertainError>; pub fn hardy_z_u<T: Float>(t: Measured<T>) -> Result<Uncertain<T>, UncertainError>"
+summary: "The Riemann zeta function and the Hurwitz zeta function of complex argument (a complex number is a pair re, im), the Riemann-Siegel theta function, the Hardy function Z, Gram points, the zeros of zeta on the critical line, the Stieltjes constants, Dirichlet characters with the label of Conrey and Dirichlet L-functions"
+fixture: ../data/zeta_complex/zeta_complex.tsv zeta_complex
+no_rows: [riemann_siegel_theta_u, hardy_z_u, dirichlet_value, dirichlet_props]
+formula: "Euler-Maclaurin: zeta(s, a) = Sum_{n<N} (n+a)^-s + x^(1-s)/(s-1) + x^-s/2 + Sum_k B_2k/(2k)! s(s+1)..(s+2k-2) x^(-s-2k+1), x = N + a; zeta(s) = 2^s pi^(s-1) sin(pi s/2) Gamma(1-s) zeta(1-s) for Re s < 0; theta(t) = Im ln Gamma(1/4 + i t/2) - (t/2) ln pi; Z(t) = Re(exp(i theta) zeta(1/2 + i t)), the Riemann-Siegel sum with C0, C1, C2 for t >= 1e4; L(s, chi) = q^-s Sum chi(a) zeta(s, a/q)"
+range_note: "zeta_complex: |re| <= 200, |im| <= 1e4, s = 1 is NoValue; hurwitz_zeta_complex: 0 <= re <= 200, |im| <= 1e4, 0 < a <= 1000; theta and Z: |t| <= 1e6; gram_point: -1 <= n <= 10001; zeta_zero: 1 <= n <= 10000; stieltjes_gamma: k <= 20; characters: 1 <= q <= 1000; dirichlet_l: 0 <= re <= 100, |im| <= 1000"
+citations:
+  - source: "H. M. Edwards, Riemann's Zeta Function, 1974"
+    locator: missing
+    read: via
+    via: "the text that asked for this function; the source was not read"
+  - source: "P. Borwein, An Efficient Algorithm for the Riemann Zeta Function, 2000"
+    locator: missing
+    read: via
+    via: "the text that asked for this function; the source was not read"
+  - source: "NIST DLMF chapter 25"
+    locator: missing
+    read: via
+    via: "the text that asked for this function; the source was not read"
+  - source: "LMFDB page on Conrey labels"
+    locator: missing
+    read: via
+    via: "the text that asked for this function; the source was not read"
+  - source: "The formulas the task text calls derived: the logarithm of sin for the reflection, the Taylor series of Psi, the Gram-block count"
+    locator: missing
+    read: via
+    via: "the text that asked for this function; the source was not read"
+validation:
+  - route: O # mpmath at 50 digits (zeta, hurwitz, siegeltheta, siegelz, grampoint, zetazero, stieltjes, dirichlet); characters from exact fractions
+    test: tests/zeta_complex.rs
+  - route: X # route X (scipy) is not used for these rows: the values of route O are the reference
+    test: tests/zeta_complex.rs
+  - route: P # trivial zeros, zeta(-1) = -1/12, Catalan, pi/4, principal L = zeta times Euler factors, Conrey chi_4, errors
+    test: tests/zeta_complex.rs
+types: [f32, f64]

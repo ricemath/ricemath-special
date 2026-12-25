@@ -71,6 +71,14 @@ const NEXT_PART: &[&str] = &[
     "sin_cos_integral",
     "trig_integral_f",
     "trig_integral_g",
+    "zeta_complex",
+    "hurwitz_zeta_complex",
+    "riemann_siegel_theta",
+    "hardy_z",
+    "gram_point",
+    "zeta_zero",
+    "stieltjes_gamma",
+    "dirichlet_l",
 ];
 
 fn documented() -> Vec<String> {

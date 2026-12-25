@@ -3257,3 +3257,163 @@ These functions are in the modules `ricemath_special::fresnel` and `ricemath_spe
 **Example:** In Python `pyrmathspecial.expint_ei(1.0)` gives `1.895117816355937`.
 
 **How it fits:** The values are the same as in Rust; the reference files in `tests/data` are replayed by the tests of the C library, Python, R and Octave.
+
+## Zeta function of complex argument, Hardy Z, zeros of zeta and Dirichlet L-functions
+
+These functions compute the Riemann zeta function and the Dirichlet L-functions for a complex number `s`, the real function `Z(t)` whose zeros are the zeros of zeta on the line `Re s = 1/2`, and the places of these zeros. Plots of the zeros of zeta, studies of the distribution of primes and checks of number theory results need them. They are in the Rust module `zeta_complex`; no other language has them yet. A complex number is a pair `(re, im)`.
+
+### zeta_complex
+
+**In plain words:** Gives the Riemann zeta function `zeta(s)` for a complex `s = re + i im`.
+
+**Inputs:**
+- `re`, `im`: the real and imaginary part of `s`, no unit, `|re| <= 200`, `|im| <= 10000`
+
+**Result:** The pair `(Re zeta, Im zeta)`, no unit. The negative even integers give exactly `(0, 0)`.
+
+**It fails when:** an input is not finite or outside the range (invalid input), `s = 1` (no value, the pole), or the result is above the largest finite value (no value).
+
+**Method:** The Euler-Maclaurin sum for `re >= 0`; the functional equation, computed with logarithms so that sine and Gamma do not overflow, for `re < 0`.
+
+**More detail:** The relative error is below 6e-14 for `|im| <= 100` and below 3e-11 up to `|im| = 10000` in the tests. For example `zeta_complex(2.0_f64, 0.0)` is `(1.6449340668482264, 0.0)`.
+
+**How it fits:** [hurwitz_zeta_complex](#hurwitz_zeta_complex) is the general case; [hardy_z](#hardy_z) is `zeta` on the critical line as a real function.
+
+**Uncertain form:** none. This function takes plain numbers only. Reason: the result is a complex pair and the crate has no measured type for a pair.
+
+### hurwitz_zeta_complex
+
+**In plain words:** Gives the Hurwitz zeta function `zeta(s, a)` for a complex `s` and a real `a > 0`.
+
+**Inputs:**
+- `re`, `im`: the real and imaginary part of `s`, no unit, `0 <= re <= 200`, `|im| <= 10000`
+- `a`: the shift, no unit, `0 < a <= 1000`
+
+**Result:** The pair `(Re, Im)`, no unit.
+
+**It fails when:** an input is not finite or outside the range (invalid input), or `s = 1` (no value).
+
+**Method:** The Euler-Maclaurin sum with 14 correction terms.
+
+**More detail:** The relative error is below 4e-12 in the tests. For example `hurwitz_zeta_complex(2.0_f64, 0.0, 0.5)` is `pi^2 / 2`.
+
+**How it fits:** [dirichlet_l](#dirichlet_l) is a sum of these values.
+
+**Uncertain form:** none. This function takes plain numbers only. Reason: the result is a complex pair.
+
+### riemann_siegel_theta
+
+**In plain words:** Gives the phase `theta(t)` that turns `zeta(1/2 + i t)` into a real number.
+
+**Inputs:**
+- `t`: height on the critical line, no unit, `|t| <= 1000000`
+
+**Result:** `theta(t)` in radians. It is odd in `t`.
+
+**It fails when:** `t` is not finite or `|t| > 10^6` (invalid input).
+
+**Method:** `Im ln Gamma(1/4 + i t/2) - (t/2) ln pi`; for `|t| >= 50` the asymptotic series.
+
+**More detail:** The error is below 1e-15 times `max(1, |theta|)` in the tests.
+
+**How it fits:** [hardy_z](#hardy_z) and [gram_point](#gram_point) use it.
+
+**Uncertain form:** `riemann_siegel_theta_u`, with a central-difference slope (first order rule). **Limits that give a warning:** finite t; a value within 2 std_dev of a limit gives a near_limit warning. **Corners and jumps:** none.
+
+### hardy_z
+
+**In plain words:** Gives the real function `Z(t) = exp(i theta(t)) zeta(1/2 + i t)`, which is zero where zeta has a zero on the critical line.
+
+**Inputs:**
+- `t`: height on the critical line, no unit, `|t| <= 1000000`
+
+**Result:** `Z(t)`, no unit. It is real and even.
+
+**It fails when:** `t` is not finite or `|t| > 10^6` (invalid input).
+
+**Method:** The Euler-Maclaurin sum below `t = 10000`; the Riemann-Siegel sum with three correction terms from there on.
+
+**More detail:** The absolute error is below 3e-13 for `t <= 1000`, below 3e-10 at `t = 10000` and below 6e-10 up to `t = 10^6`. In `f64` the phase `t ln n` has an absolute error of about `1e-16 t ln n`; at `t = 10^6` about 7 of its 16 digits are lost.
+
+**How it fits:** [zeta_zero](#zeta_zero) finds the zeros of this function.
+
+**Uncertain form:** `hardy_z_u`, with a central-difference slope (first order rule). **Limits that give a warning:** finite t within the measured range; a value within 2 std_dev of a limit gives a near_limit warning. **Corners and jumps:** none.
+
+### gram_point
+
+**In plain words:** Gives the Gram point `g_n`, where `theta(t) = n pi`.
+
+**Inputs:**
+- `n`: the index, no unit, `-1 <= n <= 10001`
+
+**Result:** The height `g_n`, no unit. `g_0` is 17.8456.
+
+**It fails when:** `n` is outside the range (invalid input).
+
+**Method:** A safeguarded Newton iteration on `theta`.
+
+**More detail:** The values agree with mpmath to 1e-8 or better in the tests.
+
+**How it fits:** [zeta_zero](#zeta_zero) brackets the zeros by Gram points.
+
+**Uncertain form:** none. This function takes plain numbers only. Reason: `n` is an integer.
+
+### zeta_zero
+
+**In plain words:** Gives the height `t` of the `n`-th zero of zeta on the line `Re s = 1/2`.
+
+**Inputs:**
+- `n`: the number of the zero, no unit, `1 <= n <= 10000`
+
+**Result:** The height `t` of the zero `1/2 + i t`. `zeta_zero(1)` is 14.134725141734694.
+
+**It fails when:** `n` is 0 or above 10000 (invalid input), or the count of sign changes of `Z` in the Gram block does not agree with `n` (no convergence). It never returns a wrong index.
+
+**Method:** The zero is bracketed by good Gram points; a block with fewer sign changes than expected is scanned again with smaller steps; the zero is refined on `Z`.
+
+**More detail:** The 200 zeros of the tests, among them the zeros near `n = 127` where the law of Gram fails, agree with mpmath to 1e-7.
+
+**How it fits:** It uses [hardy_z](#hardy_z) and [gram_point](#gram_point).
+
+**Uncertain form:** none. This function takes plain numbers only. Reason: `n` is an integer.
+
+### stieltjes_gamma
+
+**In plain words:** Gives the Stieltjes constant `gamma_k`, a coefficient of the series of zeta at its pole `s = 1`.
+
+**Inputs:**
+- `k`: the index, no unit, `0 <= k <= 20`
+
+**Result:** `gamma_k`, no unit. `gamma_0` is 0.5772156649015329.
+
+**It fails when:** `k > 20` (invalid input).
+
+**Method:** A table that the generator in `tools/oracle` makes with mpmath.
+
+**More detail:** Each value is the nearest `f64`.
+
+**How it fits:** It describes the behaviour of [zeta_complex](#zeta_complex) near `s = 1`.
+
+**Uncertain form:** none. This function takes plain numbers only. Reason: `k` is an integer.
+
+### dirichlet_l
+
+**In plain words:** Gives the Dirichlet L-function `L(s, chi)` of a character `chi` for a complex `s`.
+
+**Inputs:**
+- `re`, `im`: the real and imaginary part of `s`, no unit, `0 <= re <= 100`, `|im| <= 1000`
+- `chi`: a `DirichletCharacter::new(q, n)` with the label of Conrey, `1 <= q <= 1000`, `gcd(n, q) = 1`
+
+**Result:** The pair `(Re L, Im L)`, no unit. `L(2, chi_4)` is Catalan's constant 0.915965594177219; `L(1, chi_4)` is `pi/4`.
+
+**It fails when:** an input is not finite or outside the range (invalid input), or `s = 1` for the principal character (no value, the pole).
+
+**Method:** `q^-s Sum chi(a) zeta(s, a/q)`; at `s = 1` for a character that is not principal `-(1/q) Sum chi(a) digamma(a/q)`. The character has the methods `value`, `is_principal`, `is_even`, `order` and `conductor`.
+
+**More detail:** The relative error is below 1e-9 in the tests. The functional equation for `re < 0` is not implemented.
+
+**How it fits:** It sums [hurwitz_zeta_complex](#hurwitz_zeta_complex).
+
+**Uncertain form:** none. This function takes plain numbers only. Reason: the result is a complex pair.
+
+**When not to use this:** Use another tool for more than 15 digits, for zeros at great height and for formal proofs: PARI/GP, mpmath, FLINT or SageMath.
