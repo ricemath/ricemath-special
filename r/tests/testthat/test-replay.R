@@ -175,7 +175,6 @@ test_that("Given a bad order or length, when called from R, then an R error is r
   expect_s3_class(tryCatch(rm_bessel_k0(-1), ricemath_error = function(e) e), "ricemath_error")
 })
 
-<<<<<<< HEAD
 # The Fresnel, trigonometric integral and Ei functions: replay the reference files in place.
 trig_ei_names <- c(
   "fresnel_c", "fresnel_s", "fresnel_f", "fresnel_g", "sin_integral", "sin_integral_si",
@@ -221,7 +220,8 @@ test_that("Given an invalid input, when a Fresnel or trig function is called, th
     x <- if (name == "log_integral_offset") 3 else 1.5
     expect_true(is.finite(trig_ei_call(name, x, "_f32")))
   }
-=======
+})
+
 # The stable helper reference files are read in place, with the bound of tests/stable.rs.
 stable_rows <- function(file, single) {
   path <- file.path(need("RICEMATH_SPECIAL_DATA"), file)
@@ -268,7 +268,6 @@ test_that("Given each stable helper case, when called from R, then the result is
 test_that("Given an invalid stable helper input, when called from R, then an R error is raised", {
   expect_s3_class(tryCatch(rm_logit(2), ricemath_error = function(e) e), "ricemath_invalid_input")
   expect_s3_class(tryCatch(rm_logsumexp("a"), ricemath_error = function(e) e), "ricemath_invalid_input")
->>>>>>> origin/dev-001
 })
 
 test_that("Given the header, when the package is loaded, then each function is called by the cases", {

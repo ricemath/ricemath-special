@@ -1083,7 +1083,6 @@ A point where the C function gives an error throws `SpecialException` that names
 `Special.erfPropagate(values, stdDevs, correlation)` takes arrays and an optional correlation matrix.
 Plain calls do not change: a call with `double` or `float` arguments compiles without a cast and gives the same bits as before.
 
-<<<<<<< HEAD
 ### FresnelC
 
 `double FresnelC(double x)` and an overload with `float` arguments and a `float` result.
@@ -1235,7 +1234,7 @@ Calls the C function `rm_special_fresnel`. An input that the library cannot use 
 Gives the sine integral Si(x) and the cosine integral Ci(x) as a pair in one call. It returns a tuple of two values: (Si, Ci).
 
 Calls the C function `rm_special_sin_cos_integral`. An input that the library cannot use throws `SpecialException`.
-=======
+
 ### LogSumExp
 
 `double LogSumExp(ReadOnlySpan<double> x)` and an overload with `float`. It takes a span: a pointer and a length in C.
@@ -1247,7 +1246,6 @@ Calls the C function `rm_special_sin_cos_integral`. An input that the library ca
 `(double Value, double Sign) LogSumExpWeighted(ReadOnlySpan<double> x, ReadOnlySpan<double> w)` and an overload with `float`.
 
 **In plain words:** Gives ln|sum of w e^x| and the sign of the sum. The spans must have the same length.
->>>>>>> origin/dev-001
 
 ### Version
 

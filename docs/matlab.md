@@ -151,7 +151,6 @@ The table lists each function. Each name links to its section. Every function wo
 | [`trigamma`](#trigamma) | `ricemath.special.trigamma(x)` |
 | [`zeta`](#zeta) | `ricemath.special.zeta(s)` |
 | [`zetac`](#zetac) | `ricemath.special.zetac(s)` |
-<<<<<<< HEAD
 | [`fresnel_c`](#fresnel_c) | `ricemath.special.fresnel_c(x)` |
 | [`fresnel_s`](#fresnel_s) | `ricemath.special.fresnel_s(x)` |
 | [`fresnel_f`](#fresnel_f) | `ricemath.special.fresnel_f(x)` |
@@ -169,7 +168,6 @@ The table lists each function. Each name links to its section. Every function wo
 | [`expint_ei_scaled`](#expint_ei_scaled) | `ricemath.special.expint_ei_scaled(x)` |
 | [`log_integral`](#log_integral) | `ricemath.special.log_integral(x)` |
 | [`log_integral_offset`](#log_integral_offset) | `ricemath.special.log_integral_offset(x)` |
-=======
 | [`log1pexp`](#log1pexp) | `ricemath.special.log1pexp(x)` |
 | [`log1mexp`](#log1mexp) | `ricemath.special.log1mexp(x)` |
 | [`logaddexp`](#logaddexp) | `ricemath.special.logaddexp(a, b)` |
@@ -189,7 +187,6 @@ The table lists each function. Each name links to its section. Every function wo
 | [`sqrt1pm1`](#sqrt1pm1) | `ricemath.special.sqrt1pm1(x)` |
 | [`log1pmx`](#log1pmx) | `ricemath.special.log1pmx(x)` |
 | [`hypot3`](#hypot3) | `ricemath.special.hypot3(x, y, z)` |
->>>>>>> origin/dev-001
 | `version` | `ricemath.special.version()` gives the library version as a character vector. |
 
 ### `beta`
