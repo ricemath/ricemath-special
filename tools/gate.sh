@@ -315,6 +315,8 @@ step "Java: C reference, header coverage, fixture replay, errors and four thread
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include java/src/test/c/reference.c -L target/release -lricemath_special_capi -lm -o target/java/reference
 LD_LIBRARY_PATH=target/release target/java/reference > target/java/reference.tsv
 java --enable-native-access=ALL-UNNAMED -Dricemath.special.lib="$PWD/target/release/libricemath_special_capi.so" -cp target/java/classes com.ricemath.special.BindingTest target/java/reference.tsv
+step "Java: hypergeometric and polylog replay of the reference files, one invalid input"
+java --enable-native-access=ALL-UNNAMED -Dricemath.special.lib="$PWD/target/release/libricemath_special_capi.so" -cp target/java/classes com.ricemath.special.HypergeometricTest
 step "Java: uncertainty core types and Propagate methods"
 java --enable-native-access=ALL-UNNAMED -Dricemath.special.lib="$PWD/target/release/libricemath_special_capi.so" -cp target/java/classes com.ricemath.special.UncertaintyCoreTest
 java --enable-native-access=ALL-UNNAMED -Dricemath.special.lib="$PWD/target/release/libricemath_special_capi.so" -cp target/java/classes com.ricemath.special.UncertaintyOverloadTest
