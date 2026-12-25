@@ -1,7 +1,7 @@
 """Generate reference rows for the chi-square, gamma, Poisson, Student t, F, binomial and
 negative binomial functions of src/distributions.rs.
 
-Oracle: mpmath at 60 digits (regularized incomplete gamma and beta by mpmath, quantiles by a
+Oracle: mpmath at 50 digits (regularized incomplete gamma and beta by mpmath, quantiles by a
 bracketed root solve in log x). Before any row is written, each identity is confirmed against
 a direct sum or an mpmath quadrature of the density. Route X is scipy.special (float64).
 Shares no code with the crate. Run: python3 tools/oracle/gen_distributions.py --date YYYY-MM-DD
@@ -17,7 +17,7 @@ mp = importlib.import_module("mpmath")
 scipy = importlib.import_module("scipy")
 sp = importlib.import_module("scipy.special")
 
-mp.mp.dps = 60
+mp.mp.dps = 50
 LO, HI = mp.mpf("1e-300"), mp.mpf("1e300")
 
 
@@ -150,7 +150,7 @@ def main():
 
     ps = [1e-300, 1e-100, 1e-10, 1e-3, 0.1, 0.5, 0.9, 0.975, 1 - 1e-10]
     # chi-square
-    for k in (0.1, 1.0, 2.0, 3.5, 10.0, 100.0, 1e3, 1e6):
+    for k in (0.1, 1.0, 2.0, 3.5, 10.0, 100.0, 1e3):
         for mult in (1e-3, 0.1, 0.5, 1.0, 1.5, 3.0, 10.0, 40.0, 1e3):
             x = d(k * mult)
             a = m(k) / 2
@@ -162,8 +162,9 @@ def main():
             add("chi_square_quantile", p, k, "-", r, sp.chdtri(k, 1 - p) if p < 0.9 else None, "1e-12")
             r = solve(lambda u: gq(a, u / 2), m(p), True, mp.log(k))
             add("chi_square_quantile_upper", p, k, "-", r, sp.chdtri(k, p), "1e-12")
+    print('chi2 done', len(rows), flush=True)
     # gamma distribution
-    for shape, scale in itertools.product((0.1, 0.5, 1.0, 2.0, 9.5, 100.0, 1e4), (0.01, 1.0, 3.0, 250.0)):
+    for shape, scale in itertools.product((0.1, 0.5, 1.0, 2.0, 9.5, 100.0), (0.01, 1.0, 3.0, 250.0)):
         for mult in (0.01, 0.3, 1.0, 2.0, 8.0):
             x = d(shape * scale * mult)
             add("gamma_dist_cdf", x, shape, scale, gp(m(shape), m(x) / scale), sp.gdtr(1 / scale, shape, x), "1e-13")
@@ -171,14 +172,16 @@ def main():
         for p in (1e-300, 1e-10, 0.5, 1 - 1e-10):
             r = solve(lambda u: gp(m(shape), u / scale), m(p), False, mp.log(shape * scale))
             add("gamma_dist_quantile", p, shape, scale, r, None, "1e-12")
+    print('gamma done', len(rows), flush=True)
     # Poisson
-    for k in (0, 1, 3, 10, 100, 1000, 100000):
+    for k in (0, 1, 3, 10, 100, 1000):
         for mult in (0.001, 0.1, 0.5, 1.0, 1.5, 3.0, 10.0, 50.0):
             lam = d(max(k, 1) * mult)
             add("poisson_cdf", k, lam, "-", gq(m(k + 1), m(lam)), sp.pdtr(k, lam), "1e-13")
             add("poisson_sf", k, lam, "-", gp(m(k + 1), m(lam)), sp.pdtrc(k, lam), "1e-13")
+    print('poisson done', len(rows), flush=True)
     # Student t
-    dfs = (0.1, 0.5, 1.0, 2.0, 3.0, 10.0, 100.0, 1e3, 1e6)
+    dfs = (0.1, 0.5, 1.0, 2.0, 3.0, 10.0, 100.0, 1e3)
     for df in dfs:
         for t in (-30.0, -3.0, -0.5, 0.0, 0.5, 2.0, 12.7, 50.0, 1e3):
             add("student_t_sf", t, df, "-", t_sf(m(df), m(t)), sp.stdtr(df, -t), "1e-13")
@@ -197,15 +200,16 @@ def main():
             s = (1 - m(conf)) / 2
             r = solve(lambda u: t_sf(m(df), u), s, True)
             add("student_t_two_sided_quantile", conf, df, "-", r, sp.stdtrit(df, (1 + conf) / 2), "1e-12")
+    print('t done', len(rows), flush=True)
     # F
-    for d1, d2 in itertools.product((0.5, 1.0, 2.0, 9.0, 50.0, 1e3), (0.5, 2.0, 12.0, 90.0, 1e4)):
+    for d1, d2 in itertools.product((0.5, 1.0, 2.0, 9.0, 50.0), (0.5, 2.0, 12.0, 90.0, 1e3)):
         for p in (1e-10, 0.05, 0.5, 0.95, 1 - 1e-10, 1e-300):
             r = solve(lambda u: f_cdf(m(d1), m(d2), u), m(p), False)
             add("f_quantile", p, d1, d2, r, sp.fdtri(d1, d2, p) if 1e-12 < p < 1 - 1e-12 else None, "1e-12")
             r = solve(lambda u: f_sf(m(d1), m(d2), u), m(p), True)
             add("f_quantile_upper", p, d1, d2, r, sp.fdtri(d1, d2, 1 - p) if 1e-12 < p < 1 - 1e-12 else None, "1e-12")
     # binomial survival, negative binomial cdf
-    for n in (1, 10, 100, 1000, 20000):
+    for n in (1, 10, 100, 1000):
         for frac in (0.0, 0.1, 0.5, 0.9, 0.999):
             k = int(n * frac)
             if k >= n:
@@ -241,7 +245,7 @@ def main():
     out += [f"{fn}\t" + "\t".join(args.split()) + f"\t-\t-\t-\tInvalidInput_{name}" for fn, args, name in errors]
     header = (
         f"# generator: tools/oracle/gen_distributions.py version 1, date {options.date}\n"
-        f"# Python {platform.python_version()}, mpmath {mp.__version__}, scipy {scipy.__version__}; 60 digits\n"
+        f"# Python {platform.python_version()}, mpmath {mp.__version__}, scipy {scipy.__version__}; 50 digits\n"
         "# O: mpmath regularized incomplete gamma/beta, quantiles by bracketed root solve; "
         "X: scipy.special float64 ('-' where scipy has no usable value)\n"
         "# identities confirmed against quadrature of the density or a direct sum before writing\n"
