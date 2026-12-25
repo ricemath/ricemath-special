@@ -25,3 +25,4 @@ Start: check gate failures (R testthat, plain_bad.c rm_measured, rustfmt diffs).
 - 2026-12-25T11:30:27Z launcher: no commit for 60 s; 1488 s elapsed. Files changed so far: docs/worker-notes/demand-ce2eb8a514ac4d51836b2ef9a01f39d3.md.
 - 2026-12-25T11:31:28Z launcher: no commit for 60 s; 1549 s elapsed. Files changed so far: docs/worker-notes/demand-ce2eb8a514ac4d51836b2ef9a01f39d3.md.
 - 2026-12-25T11:32:28Z launcher: no commit for 60 s; 1609 s elapsed. Files changed so far: docs/worker-notes/demand-ce2eb8a514ac4d51836b2ef9a01f39d3.md.
+Regenerated keep.rs (gate failed there). Rerunning gate.
