@@ -1,4 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
+# ruff: noqa: ANN401, PLR2004, PLC0415
 """One call for a whole array: ``call_batch`` (buffer protocol) and ``call_array`` (NumPy extra)."""
 
 import ctypes
@@ -32,9 +33,7 @@ LIB.rm_special_function_name.argtypes = [
 ]
 LIB.rm_special_function_name.restype = ctypes.c_int32
 _EXTRA = "numpy"
-_MESSAGE = (
-    "call_array needs NumPy: install the extra with `pip install pyrmathspecial[numpy]`"
-)
+_MESSAGE = "call_array needs NumPy: install the extra with `pip install pyrmathspecial[numpy]`"
 
 
 def function_id(name: str) -> int:
@@ -129,7 +128,9 @@ def _ctypes_call(
 
 def _native_pyo3() -> Any:
     return getattr(
-        importlib.import_module(__package__ or "pyrmathspecial"), "_NATIVE_PYO3", None
+        importlib.import_module(__package__ or "pyrmathspecial"),
+        "_NATIVE_PYO3",
+        None,
     )
 
 

@@ -84,7 +84,7 @@ pub unsafe extern "C" fn rm_special_function_name(
 
 fn run(function: usize, inputs: &[&[f64]], out: &mut [f64], status: &mut [i32]) -> i32 {
     #[cfg(feature = "std")]
-    let call = || bulk::call_batch(function, inputs, &mut [&mut *out], status);
+    let mut call = || bulk::call_batch(function, inputs, &mut [&mut *out], status);
     #[cfg(feature = "std")]
     let Ok(result) = std::panic::catch_unwind(core::panic::AssertUnwindSafe(call)) else {
         return RM_SPECIAL_PANIC;

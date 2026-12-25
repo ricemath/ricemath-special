@@ -1,4 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
+# ruff: noqa: S101, S603, SLF001, PT018, PLR2004, INP001, E501
 """Given the bulk calls, verify bits, bad rows, the NumPy extra, four threads and the lock.
 
 Plain pytest (this project has no pytest-bdd). Each test names its Given / When / Then criterion.
@@ -38,7 +39,9 @@ def _arity(name: str) -> int:
 
 
 def _run(
-    call: Callable[..., int], name: str, rows: int = 61
+    call: Callable[..., int],
+    name: str,
+    rows: int = 61,
 ) -> tuple[array.array, array.array]:
     columns = [array.array("d", _column(j, rows)) for j in range(_arity(name))]
     out = array.array("d", [0.0] * rows)
@@ -85,7 +88,7 @@ def test_every_function_has_the_bits_of_the_plain_call_in_both_forms() -> None:
                 assert math.isnan(out[k]) and status[k] != 0, (name, k)
             else:
                 assert _bits(array.array("d", [want])) == _bits(
-                    array.array("d", [out[k]])
+                    array.array("d", [out[k]]),
                 ), name
                 assert status[k] == 0, (name, k)
 
@@ -104,7 +107,8 @@ def test_a_bad_row_gives_nan_and_a_status_and_the_others_are_unchanged() -> None
 
 
 def _run_columns(
-    call: Callable[..., int], columns: list[list[float]]
+    call: Callable[..., int],
+    columns: list[list[float]],
 ) -> tuple[array.array, array.array]:
     rows = len(columns[0])
     out = array.array("d", [0.0] * rows)
@@ -202,9 +206,7 @@ def test_four_parts_on_four_threads_equal_one_call() -> None:
 def test_another_thread_runs_during_a_long_call() -> None:
     """Given a long call in one thread, then another thread is not blocked (the lock is free)."""
     rows = 3_000_000
-    columns = [
-        array.array("d", [0.3 + (k % 50) * 0.2 for k in range(rows)]) for _ in range(2)
-    ]
+    columns = [array.array("d", [0.3 + (k % 50) * 0.2 for k in range(rows)]) for _ in range(2)]
     for call in _backends():
         out = array.array("d", [0.0] * rows)
         status = array.array("i", [0] * rows)
