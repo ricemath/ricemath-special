@@ -86,3 +86,28 @@ load and toolchain; they are a baseline, not a performance guarantee.
 | `gamma` | 186.39 | 184.23 | 208.37 |
 | `erf` | 554.10 | 535.85 | 676.22 |
 | `beta` | 454.57 | 448.54 | 457.88 |
+
+## Bulk calls
+
+One bulk call against a loop of plain calls, for the function `erf`, for 1000 and 100000 rows.
+The numbers are the median of seven runs, in ns for each row. The release profile was used. Times
+depend on load and toolchain; they are a baseline, not a performance guarantee.
+
+| Rows | Python loop | Python bulk call | Rust loop | Rust bulk call |
+|---:|---:|---:|---:|---:|
+| 1000 | 5732.08 | 569.62 | 530.69 | 538.34 |
+| 100000 | 6031.87 | 555.01 | 548.57 | 550.84 |
+
+Commands:
+
+```text
+nice -n 10 cargo bench --offline --locked -j 2 --bench bulk_calls
+cargo build --release -p ricemath-special-capi && PYTHONPATH=python python3 benches/bulk_calls.py
+```
+
+Reading the table: in Python the loop costs about ten times more than the bulk call, because each
+plain call crosses into the library and builds its error detail. In Rust the loop has no such cost
+and the bulk call equals the loop within noise: `erf` itself takes about 540 ns, so the call
+overhead does not show. The same numbers are in `docs/bulk-facts.json`, and
+`tools/check_bulk.py` compares its counts with the code. See the
+[bulk data guide](guide/bulk-data.md).
