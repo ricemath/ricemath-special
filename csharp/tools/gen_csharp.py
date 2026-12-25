@@ -148,8 +148,9 @@ def java_sections() -> dict[str, str]:
 
 def _plain_section(name: str, base: str) -> str:
     """A section for a function that java/README.md does not list: the plain words come from functions.md."""
-    plain = load_check_pages().sections((ROOT / "docs/pages/functions.md").read_text(encoding="utf-8"))
-    paragraph = plain.get(base.replace("_", "").lower(), "")
+    text = (ROOT / "docs/pages/functions.md").read_text(encoding="utf-8")
+    found = re.search(rf"^#### {base}\n\n\*\*In plain words:\*\* (.+)$", text, re.MULTILINE)
+    paragraph = found.group(1) if found else ""
     return f"{name}\n\nsignature\n\n**In plain words:** {paragraph}\n"
 
 
@@ -179,6 +180,12 @@ def readme_functions(decls: list) -> str:
             .strip("\n")
         )
         out.append("### " + text + "\n")
+    out.append(
+        "### LogSumExp\n\n`double LogSumExp(ReadOnlySpan<double> x)` and an overload with `float`. It takes a span: a pointer and a length in C.\n\n"
+        "**In plain words:** Gives ln(sum of e^x) without overflow. An empty span gives negative infinity.\n\n"
+        "### LogSumExpWeighted\n\n`(double Value, double Sign) LogSumExpWeighted(ReadOnlySpan<double> x, ReadOnlySpan<double> w)` and an overload with `float`.\n\n"
+        "**In plain words:** Gives ln|sum of w e^x| and the sign of the sum. The spans must have the same length.\n"
+    )
     out.extend(
         (
             "### Version\n\n`string Version()` gives the version of the loaded C library. It has no input or unit.\n",
