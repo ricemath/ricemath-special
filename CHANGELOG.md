@@ -5,6 +5,7 @@ Release notes for users of ricemath-special.
 ## Unreleased
 
 - Rust: the module `stable` with 20 small stable functions (`log1pexp`, `log1mexp`, `logaddexp`, `logsubexp`, `logsumexp`, `logsumexp_weighted`, `logit`, `expit`, `log_expit`, `xlogy`, `xlog1py`, `entr`, `rel_entr`, `sinc`, `sinc_pi`, `cosm1`, `exprel`, `powm1`, `sqrt1pm1`, `log1pmx`, `hypot3`) for `f32` and `f64`, and `_u` forms for six of them.
+- Rust: the modules `fresnel` (Fresnel integrals C and S, auxiliary functions f and g) and `trig_integrals` (sine, cosine, hyperbolic sine and hyperbolic cosine integrals Si, Ci, Shi, Chi, Cin, si, with `_u` and `_propagate` forms). No other language has them yet.
 - C archives: a new archive for Windows on ARM64, and archives for the processor levels x86-64-v3 and x86-64-v4 on Linux and Windows. See docs/c-api.md.
 - Ada: the package `Ricemath_Special.Erf_Inv` with `Erf_Inv`, `Erfc_Inv`, `Normal_Quantile`, `Normal_Quantile_Upper` and `Ln_Normal_Quantile`. The measured (`Uncertain`) forms of these five are not in Ada yet.
 - Python: 22 more functions of the C library (`beta_inc_c`, `binomial`, `binomial_cdf`, `dilog`, `dirichlet_eta`, `expint_e1`, `expint_en`, `f_cdf`, `f_sf`, `hurwitz_zeta`, `ln_binomial`, `ln_erfc`, `ln_normal_cdf`, `ln_normal_quantile`, `ln_pochhammer`, `normal_cdf`, `normal_quantile`, `normal_quantile_upper`, `polygamma`, `student_t_cdf`, `zeta`, `zetac`), each with an `_f32` form and a form for measured arguments.
@@ -49,3 +50,4 @@ First release of the Rust crate `ricemath-special`, with 21 functions for `f32` 
 - Results are the same on every platform, because the crate uses `libm`.
 - A validation report, `docs/validation-report.json`, gives the largest error of each function.
 - 2026-12-24 SPECIAL-BESSEL-REAL-ORDER-RS-1: new functions bessel_i_nu, bessel_k_nu, bessel_i_nu_scaled, bessel_k_nu_scaled, bessel_ik_nu in src/bessel_real.rs (I and K of real order).
+- 2026-12-24 SPECIAL-BESSEL-ZEROS-RS: new functions bessel_j_zero, bessel_y_zero, bessel_j_prime_zero, bessel_j_zeros in src/bessel_zeros.rs (zeros of J_n, Y_n, J_n').
