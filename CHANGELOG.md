@@ -4,7 +4,15 @@ Release notes for users of ricemath-special.
 
 ## Unreleased
 
-- Rust: `hyp2f1` and `hyp2f1_regularized` now cover `-1 <= x <= 0.9` with the Euler and Pfaff transformations; two sub-regions with large cancellation return "not supported".
+- Rust: `hyp2f1` and `hyp2f1_regularized` now cover `-1 <= x < 0` and `0.3 <= x <= 0.9` with two transformations (checked against mpmath); worst relative error 3.2e-15 on 3263 points, and the sub-regions that still return "not supported" are listed in docs/expansion/gauss-hypergeometric-rs.md. `hyp2f1(a, b, c, -1)` no longer returns "not supported".
+- Ada: Measured forms of `Erfi`, `Ln_Erfc`, `Normal_Cdf`, `Ln_Normal_Cdf`, `Ln_Pochhammer`, `Binomial`, `Ln_Binomial`, `Beta_Inc_C`, `Student_T_Cdf`, `F_Cdf`, `F_Sf`, `Binomial_Cdf`, `Expint_E1`, `Expint_En` and `Polygamma` in `Ricemath_Special.Uncertain`; every C function with an uncertainty form now has one in Ada, and `tools/gate.sh` checks it. See docs/ada.md.
+- Python: the workflow builds a source package (works without a built C library) and wheels for free-threaded Python 3.14t; both are workflow artifacts, not on PyPI yet.
+- Rust: the module `expint_ei` with the exponential integral `Ei`, the entire function `Ein`, the scaled form `e^-x Ei(x)`, the logarithmic integral `li` and `li(x) - li(2)`, with `_u` and `_propagate` forms. No other language has them yet.
+- Go: the Lambert W function (branches 0 and -1), the Wright omega function, the Faddeeva function, the complex error functions and the Voigt line profile, as pure Go code. See docs/go.md.
+- Rust: the module `hyp1f1` with Kummer's function `hyp1f1(a, b, x)`, its regularized form `hyp1f1_regularized` (finite at b = 0, -1, ...) and `ln_hyp1f1`, for `f64`. No other language has them yet.
+- Rust: the module `stable` with 20 small stable functions (`log1pexp`, `log1mexp`, `logaddexp`, `logsubexp`, `logsumexp`, `logsumexp_weighted`, `logit`, `expit`, `log_expit`, `xlogy`, `xlog1py`, `entr`, `rel_entr`, `sinc`, `sinc_pi`, `cosm1`, `exprel`, `powm1`, `sqrt1pm1`, `log1pmx`, `hypot3`) for `f32` and `f64`, and `_u` forms for six of them.
+- Fortran and COBOL: `tools/gate.sh` now builds and runs the tests of `fortran/` and `cobol/` against the C library and fails when `fpm`, `gfortran` or `cobc` is missing. `fortran/fpm.toml` links the C library. The COBOL dispatch generator skips the fill and zeros functions. COBOL `gamma_sign` is a plain `CALL "rm_special_gamma_sign"` (replayed from the fixtures); it has no `-U` form.
+- Rust: the module `polylog` with the polylogarithm `Li_s(x)` of real order (`x <= 1`), the Fermi-Dirac integrals `F_s(x)` (also the orders -1/2, 1/2 and 3/2) and the Bose-Einstein integral `G_s(x)`, each with `_u` and `_propagate` forms. No other language has them yet.
 - Rust: the modules `fresnel` (Fresnel integrals C and S, auxiliary functions f and g) and `trig_integrals` (sine, cosine, hyperbolic sine and hyperbolic cosine integrals Si, Ci, Shi, Chi, Cin, si, with `_u` and `_propagate` forms). No other language has them yet.
 - C archives: a new archive for Windows on ARM64, and archives for the processor levels x86-64-v3 and x86-64-v4 on Linux and Windows. See docs/c-api.md.
 - Ada: the package `Ricemath_Special.Erf_Inv` with `Erf_Inv`, `Erfc_Inv`, `Normal_Quantile`, `Normal_Quantile_Upper` and `Ln_Normal_Quantile`. The measured (`Uncertain`) forms of these five are not in Ada yet.
@@ -50,3 +58,6 @@ First release of the Rust crate `ricemath-special`, with 21 functions for `f32` 
 - Results are the same on every platform, because the crate uses `libm`.
 - A validation report, `docs/validation-report.json`, gives the largest error of each function.
 - 2026-12-24 SPECIAL-BESSEL-REAL-ORDER-RS-1: new functions bessel_i_nu, bessel_k_nu, bessel_i_nu_scaled, bessel_k_nu_scaled, bessel_ik_nu in src/bessel_real.rs (I and K of real order).
+- 2026-12-24 SPECIAL-BESSEL-REAL-ORDER-RS-2: new functions bessel_j_nu, bessel_y_nu, bessel_jy_nu in src/bessel_real.rs (J and Y of real order; power series region, listed in docs/expansion/bessel-real-order-rs.md).
+- 2026-12-25 SPECIAL-BESSEL-REAL-ORDER-RS-3: Bessel functions of real order complete: `_u` forms (uncertainty in x) bessel_j_nu_u, bessel_y_nu_u, bessel_i_nu_u, bessel_k_nu_u, bessel_i_nu_scaled_u, bessel_k_nu_scaled_u, final note docs/expansion/bessel-real-order-rs.md (the work of the three parts SPECIAL-BESSEL-REAL-ORDER-RS-1 to -3).
+- 2026-12-24 SPECIAL-BESSEL-ZEROS-RS: new functions bessel_j_zero, bessel_y_zero, bessel_j_prime_zero, bessel_j_zeros in src/bessel_zeros.rs (zeros of J_n, Y_n, J_n').

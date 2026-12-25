@@ -113,15 +113,24 @@ fn each_function_has_a_full_section() {
         // The Bessel functions live in `ricemath_special::bessel`; the README indexes root exports only.
         // The Airy functions live in `ricemath_special::airy` for the same reason.
         // The Lambert W and Wright omega functions live in `ricemath_special::lambert_w` for the same reason.
+        // Kummer's function M lives in `ricemath_special::hyp1f1` (f64 only), so the README does not index it.
         // The Faddeeva function, the complex error functions and the Voigt profile live in `ricemath_special::faddeeva`.
+        // The polylog, Fermi-Dirac and Bose-Einstein functions live in `ricemath_special::polylog` for the same reason.
         if name.contains("bessel")
+            || name.starts_with("polylog")
+            || name.starts_with("fermi_dirac")
+            || name.starts_with("bose_einstein")
             || name.starts_with("airy")
             || name.starts_with("lambert")
             || name.starts_with("wright")
             || name.starts_with("faddeeva")
+            || name.starts_with("expint_ei")
+            || name.starts_with("log_integral")
             || name.starts_with("hyp2f1")
             || name.ends_with("_complex")
             || name.starts_with("voigt")
+            || name.contains("hyp1f1")
+            || name == "hyperu"
             || name.starts_with("fresnel")
             || name.contains("integral")
         {

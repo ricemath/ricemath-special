@@ -1,5 +1,4 @@
-//! Gauss hypergeometric function `F(a, b; c; x)` of real arguments (stage 2: direct series and
-//! confirmed transformations).
+//! Gauss hypergeometric function `F(a, b; c; x)` of real arguments (stage 1: the direct series).
 //!
 //! Signatures: `hyp2f1(a, b, c, x)` is `F(a, b; c; x)`; `hyp2f1_regularized(a, b, c, x)` is
 //! `F(a, b; c; x) / Gamma(c)`. All arguments are real and have no unit.
@@ -13,14 +12,15 @@
 //! the size of the sum gives a bound of the lost digits. When the bound is above `1e-15`, or the series
 //! does not converge in the step limit, the function returns the error "not supported": an honest
 //! smaller region is better than a wrong digit. When `a` or `b` is a whole number `<= 0` the series
-//! ends and is summed exactly for every `x`. Three transformations of the argument are also tried:
-//! Euler `(1-x)^(c-a-b) F(c-a, c-b; c; x)` and Pfaff `(1-x)^(-a) F(a, c-b; c; x/(x-1))` with `a`, `b`
-//! swapped for the second form. They are confirmed with the generator, source not read. The result
-//! with the least loss bound is used. The `1 - x` transformation and the value at `x = 1` are not used.
+//! ends and is summed exactly for every `x`. For `-1 <= x < 0` the transformation
+//! `F(a, b; c; x) = (1-x)^(-a) F(a, c-b; c; x/(x-1))` is used, and for `0.3 <= x <= 0.9` the transformation
+//! with `1 - x` (two terms with gamma functions); both were confirmed with the generator, source not
+//! read. The method with the smallest error bound is taken. No value at `x = 1` and no contiguous
+//! relation is used.
 //!
 //! Guaranteed region of the full job: `-1 <= x <= 0.9`, `|a| <= 30`, `|b| <= 30`,
-//! `1e-3 <= |c| <= 60`. Points with a large cancellation return "not supported": `x >= 0.5` with
-//! `a b < 0` and `|a| + |b| >= 20`, and `x <= -0.95` with `a, b > 0` and `a + b >= 20`.
+//! `1e-3 <= |c| <= 60`. Points where no method reaches the tolerance, including `c - a - b` a whole
+//! number where the direct series is too slow (the limit form), give "not supported".
 //!
 //! Errors: `InvalidInput` when an argument is not finite, or when `c` is within `1e-9` of `0, -1,
 //! -2, ...`; `NoValue` with the reason "not supported" where the series cannot give the tolerance.
@@ -33,9 +33,13 @@ type Dd = (f64, f64);
 /// Largest number of series steps.
 const MAX_STEPS: f64 = 20_000.0;
 /// Largest relative error bound that is accepted.
-const LOSS_LIMIT: f64 = 1e-14;
-/// Largest `x` of the direct series.
+const LOSS_LIMIT: f64 = 1e-15;
+/// Largest `x` of the guaranteed region.
 const X_MAX: f64 = 0.9;
+/// Smallest `x` where the transformation with `1 - x` is tried.
+const X_ONE_MINUS: f64 = 0.3;
+/// Largest relative error bound that is accepted for a transformation.
+const TRANSFORM_LIMIT: f64 = 2e-14;
 
 fn not_supported() -> Error {
     Error::NoValue {
@@ -80,20 +84,27 @@ fn div(a: Dd, b: Dd) -> Dd {
     add((s, e), (q3, 0.0))
 }
 
-/// If `v` is a whole number `<= 0` with `-v` at most `MAX_STEPS`, returns `-v` as a count.
-fn nonpositive_integer(v: f64) -> Option<f64> {
-    if v <= 0.0 && (v - libm::floor(v)).abs() <= 0.0 && -v <= MAX_STEPS {
-        Some(-v)
+/// If `v` is exactly a whole number `<= 0` with `-v` at most `MAX_STEPS`, returns `-v` as a count.
+fn nonpositive_integer(v: Dd) -> Option<f64> {
+    if v.1 == 0.0 && v.0 <= 0.0 && (v.0 - libm::floor(v.0)).abs() <= 0.0 && -v.0 <= MAX_STEPS {
+        Some(-v.0)
     } else {
         None
     }
 }
 
-/// Sums the series with double-double arguments. `last` is the index of the last term of a
+fn first_end(p: Option<f64>, q: Option<f64>) -> Option<f64> {
+    match (p, q) {
+        (Some(p), Some(q)) => Some(p.min(q)),
+        (Some(p), None) | (None, Some(p)) => Some(p),
+        (None, None) => None,
+    }
+}
+
+/// Sums the series with double-double parameters. `last` is the index of the last term of a
 /// polynomial, or `None`. Returns the sum and a bound of its relative error.
 fn series(a: Dd, b: Dd, c: Dd, x: Dd, last: Option<f64>) -> Result<(f64, f64), Error> {
     let (abs_a, abs_b, abs_c) = (a.0.abs(), b.0.abs(), c.0.abs());
-    let xa = x.0.abs();
     let s0 = 2.0 * (abs_a + abs_b + abs_c) + 20.0;
     let mut term: Dd = (1.0, 0.0);
     let mut sum: Dd = (1.0, 0.0);
@@ -107,9 +118,9 @@ fn series(a: Dd, b: Dd, c: Dd, x: Dd, last: Option<f64>) -> Result<(f64, f64), E
         } else if n >= MAX_STEPS {
             return Err(not_supported());
         }
-        let s = (n, 0.0);
-        let num = mul(mul(add(a, s), add(b, s)), x);
-        let den = mul(add(c, s), (n + 1.0, 0.0));
+        let s = n;
+        let num = mul(mul(add(a, (s, 0.0)), add(b, (s, 0.0))), x);
+        let den = mul(add(c, (s, 0.0)), (s + 1.0, 0.0));
         term = div(mul(term, num), den);
         n += 1.0;
         if !term.0.is_finite() {
@@ -119,7 +130,7 @@ fn series(a: Dd, b: Dd, c: Dd, x: Dd, last: Option<f64>) -> Result<(f64, f64), E
         abs_sum += term.0.abs();
         if last.is_none() && n >= s0 {
             let m = n;
-            let q = xa * (m + abs_a) * (m + abs_b) / ((m - abs_c) * (m + 1.0));
+            let q = x.0.abs() * (m + abs_a) * (m + abs_b) / ((m - abs_c) * (m + 1.0));
             if q < 0.98 {
                 let tail = 2.0 * term.0.abs() * q / (1.0 - q);
                 if tail <= 1e-19 * sum.0.abs() {
@@ -136,45 +147,90 @@ fn series(a: Dd, b: Dd, c: Dd, x: Dd, last: Option<f64>) -> Result<(f64, f64), E
     Ok((total, abs_sum * (n + 10.0) * 1e-31 / total.abs()))
 }
 
-/// `(1 - x)^e` with `1 - x` a double-double; the second value bounds the relative error.
-fn pow_one_minus(x: Dd, e: f64) -> Option<(f64, f64)> {
-    let w = add((1.0, 0.0), neg(x));
-    if w.0 <= 0.0 {
-        return None;
-    }
-    let y = e * (libm::log(w.0) + w.1 / w.0);
-    if y.abs() > 600.0 {
-        return None;
-    }
-    Some((libm::exp(y), (y.abs() + 1.0) * 3e-16))
+/// `F(a, b; c; x) = (1-x)^(-a) F(a, c-b; c; x/(x-1))` for `-1 <= x < 0`. Returns the value and a
+/// bound of its relative error. (Confirmed with the generator, source not read.)
+fn pfaff(a: Dd, b: Dd, c: Dd, x: f64) -> Result<(f64, f64), Error> {
+    let w = two_sum(1.0, -x); // 1 - x, exact
+    let z = div((x, 0.0), neg(w)); // x / (x - 1)
+    let cb = add(c, neg(b));
+    let last = first_end(nonpositive_integer(a), nonpositive_integer(cb));
+    let (s, loss) = series(a, cb, c, z, last)?;
+    let e = -a.0 * libm::log1p(-x);
+    Ok((libm::exp(e) * s, loss + 2.3e-16 * (1.0 + e.abs())))
 }
 
-/// One transformed evaluation: `(1-x)^p * F(a2, b2; c; z)`. Each identity is confirmed with the
-/// generator at 30 points or more (`tests/hyp2f1_transform.rs`), source not read.
-fn candidate(a: Dd, b: Dd, c: Dd, x: Dd, kind: u8) -> Option<(f64, f64)> {
-    let neg1 = |v: Dd| add(v, (-1.0, 0.0));
-    let (a2, b2, z, p) = match kind {
-        0 => (a, b, x, None),
-        // Euler: (1-x)^(c-a-b) F(c-a, c-b; c; x)
-        1 => {
-            let (ca, cb) = (add(c, neg(a)), add(c, neg(b)));
-            (ca, cb, x, Some(add(add(c, neg(a)), neg(b)).0))
-        }
-        // Pfaff: (1-x)^(-a) F(a, c-b; c; x/(x-1)) and the same with a and b swapped
-        2 => (a, add(c, neg(b)), div(x, neg1(x)), Some(-a.0)),
-        3 => (b, add(c, neg(a)), div(x, neg1(x)), Some(-b.0)),
-        _ => return None,
-    };
-    if z.0 <= -0.95 || z.0 > X_MAX {
-        return None;
+/// Error bound of `ln|Gamma(v)|` as part of an exponent, and the error of the argument `v + lo`.
+fn gamma_error(v: f64, lo: f64) -> f64 {
+    let mut psi = libm::log(v.abs() + 2.0);
+    if v < 0.0 {
+        psi += 1.0 / (v - libm::round(v)).abs().max(1e-300);
     }
-    let (v, loss) = series(a2, b2, c, z, None).ok()?;
-    match p {
-        None => Some((v, loss)),
-        Some(e) => {
-            let (f, l) = pow_one_minus(x, e)?;
-            let r = v * f;
-            (r.is_finite() && r != 0.0).then_some((r, loss + l))
+    lo.abs() * psi
+}
+
+/// `ln|Gamma(v)|`, its sign, and a bound of the absolute error.
+fn lg(v: Dd) -> Result<(f64, f64, f64), Error> {
+    let l = crate::gamma::ln_gamma(v.0).map_err(|_| not_supported())?;
+    let sign = crate::gamma::gamma_sign(v.0).map_err(|_| not_supported())?;
+    Ok((l, sign, 2.2e-16 * (1.0 + l.abs()) + gamma_error(v.0, v.1)))
+}
+
+/// `F(a, b; c; x)` by the transformation with `1 - x` for `0 < x < 1`. With `d = c - a - b` and `G`
+/// the gamma function, the first term is `G(c) G(d) / (G(c-a) G(c-b)) F(a, b; 1-d; 1-x)` and the
+/// second is `(1-x)^d G(c) G(-d) / (G(a) G(b)) F(c-a, c-b; 1+d; 1-x)`.
+/// (Confirmed with the generator, source not read.) A whole number `d` is the limit form: it is
+/// refused. Returns the value and a bound of its relative error.
+fn one_minus(a: f64, b: f64, c: f64, x: f64) -> Result<(f64, f64), Error> {
+    let y = two_sum(1.0, -x);
+    let ca = add((c, 0.0), (-a, 0.0));
+    let cb = add((c, 0.0), (-b, 0.0));
+    let d = add(ca, (-b, 0.0));
+    if (d.0 - libm::round(d.0)).abs() < 1e-9 {
+        return Err(not_supported());
+    }
+    if nonpositive_integer(ca).is_some() || nonpositive_integer(cb).is_some() {
+        return Err(not_supported());
+    }
+    let (f1, l1) = series((a, 0.0), (b, 0.0), add((1.0, 0.0), neg(d)), y, None)?;
+    let (f2, l2) = series(ca, cb, add((1.0, 0.0), d), y, None)?;
+    // Order: c, d, -d, c-a, c-b, a, b. Each entry is (ln|Gamma|, sign, error bound).
+    let g = [
+        lg((c, 0.0))?,
+        lg(d)?,
+        lg(neg(d))?,
+        lg(ca)?,
+        lg(cb)?,
+        lg((a, 0.0))?,
+        lg((b, 0.0))?,
+    ];
+    let ly = d.0 * libm::log1p(-x);
+    let l_1 = g[0].0 + g[1].0 - g[3].0 - g[4].0;
+    let l_2 = ly + g[0].0 + g[2].0 - g[5].0 - g[6].0;
+    let e_1 = g[0].2 + g[1].2 + g[3].2 + g[4].2 + 1.2e-16 * (1.0 + l_1.abs());
+    let e_2 = g[0].2
+        + g[2].2
+        + g[5].2
+        + g[6].2
+        + 2.3e-16 * (1.0 + ly.abs())
+        + 1.2e-16 * (1.0 + l_2.abs());
+    if l_1.abs() > 700.0 || l_2.abs() > 700.0 {
+        return Err(not_supported());
+    }
+    let t_1 = g[0].1 * g[1].1 * g[3].1 * g[4].1 * libm::exp(l_1) * f1;
+    let t_2 = g[0].1 * g[2].1 * g[5].1 * g[6].1 * libm::exp(l_2) * f2;
+    let total = t_1 + t_2;
+    if !total.is_finite() || total == 0.0 {
+        return Err(not_supported());
+    }
+    let err = (t_1.abs() * (e_1 + l1) + t_2.abs() * (e_2 + l2)) / total.abs();
+    Ok((total, err + 2.3e-16))
+}
+
+/// Takes the candidate `r` when its error bound is within `limit` and below the best so far.
+fn consider(best: &mut Option<(f64, f64)>, r: Result<(f64, f64), Error>, limit: f64) {
+    if let Ok((v, e)) = r {
+        if e <= limit && v.is_finite() && best.is_none_or(|(_, b)| e < b) {
+            *best = Some((v, e));
         }
     }
 }
@@ -190,36 +246,28 @@ fn core(a: f64, b: f64, c: f64, x: f64) -> Result<f64, Error> {
     if x == 0.0 {
         return Ok(1.0);
     }
-    let last = match (nonpositive_integer(a), nonpositive_integer(b)) {
-        (Some(p), Some(q)) => Some(p.min(q)),
-        (Some(p), None) | (None, Some(p)) => Some(p),
-        (None, None) => None,
-    };
-    let d = |v: f64| (v, 0.0);
+    let (ad, bd, cd) = ((a, 0.0), (b, 0.0), (c, 0.0));
+    let last = first_end(nonpositive_integer(ad), nonpositive_integer(bd));
     if last.is_some() {
-        let (v, loss) = series(d(a), d(b), d(c), d(x), last)?;
+        let (v, loss) = series(ad, bd, cd, (x, 0.0), last)?;
         return if loss > LOSS_LIMIT {
             Err(not_supported())
         } else {
             Ok(v)
         };
     }
-    if !(-1.0..=X_MAX).contains(&x) {
-        return Err(not_supported());
-    }
-    // The direct series, the Euler form and the two Pfaff forms; the least loss wins.
     let mut best: Option<(f64, f64)> = None;
-    for kind in 0..4 {
-        if let Some((v, loss)) = candidate(d(a), d(b), d(c), d(x), kind)
-            && best.is_none_or(|(_, l)| loss < l)
-        {
-            best = Some((v, loss));
-        }
+    if x > -1.0 && x <= X_MAX {
+        consider(&mut best, series(ad, bd, cd, (x, 0.0), None), LOSS_LIMIT);
     }
-    match best {
-        Some((v, loss)) if loss <= LOSS_LIMIT => Ok(v),
-        _ => Err(not_supported()),
+    if (-1.0..0.0).contains(&x) {
+        consider(&mut best, pfaff(ad, bd, cd, x), TRANSFORM_LIMIT);
+        consider(&mut best, pfaff(bd, ad, cd, x), TRANSFORM_LIMIT);
     }
+    if (X_ONE_MINUS..=X_MAX).contains(&x) {
+        consider(&mut best, one_minus(a, b, c, x), TRANSFORM_LIMIT);
+    }
+    best.map(|(v, _)| v).ok_or_else(not_supported)
 }
 
 fn checked<T: Float>(a: T, b: T, c: T, x: T) -> Result<(f64, f64, f64, f64), Error> {
@@ -234,18 +282,17 @@ fn checked<T: Float>(a: T, b: T, c: T, x: T) -> Result<(f64, f64, f64, f64), Err
 ///
 /// # Usage
 ///
-/// The plain call is `hyp2f1(a, b, c, x)`; all four are dimensionless reals. Valid range: all arguments finite; `c` not within `1e-9` of `0, -1, -2, ...`. Valid range: `-1 <= x <= 0.9`, `|a|, |b| <= 30`, `1e-3 <= |c| <= 60` (two refused sub-regions, see the module text). The direct series and the confirmed transformations
-/// are used for `-1 <= x <= 0.9`; when `a` or `b` is a whole number `<= 0` the finite sum is used for
-/// every `x`.
+/// The plain call is `hyp2f1(a, b, c, x)`; all four are dimensionless reals. Valid range:
+/// `-1 <= x <= 0.9`, `|a| <= 30`, `|b| <= 30`, `1e-3 <= |c| <= 60`, `c` not within `1e-9` of
+/// `0, -1, -2, ...`. The direct series is used near 0, the transformation `x/(x-1)` for `x < 0` and the
+/// transformation with `1 - x` for `x >= 0.3`; when `a` or `b` is a whole number `<= 0` the finite
+/// sum is used for every `x`.
 ///
 /// # Errors
 ///
 /// `InvalidInput` for an argument that is not finite, or for `c` within `1e-9` of `0, -1, -2, ...`.
-/// `NoValue` ("not supported") where the direct series cannot give a relative error of `1e-13`.
-///
-/// # Accuracy
-///
-/// Worst measured relative error over the 3242 reference points: about `1.2e-14`.
+/// `NoValue` ("not supported") where no method gives a relative error of `1e-13`, for example
+/// `c - a - b` a whole number with a slow direct series, or large `a`, `b` of opposite sign near `x = 0.9`.
 ///
 /// # Examples
 ///
@@ -298,6 +345,38 @@ mod tests {
     fn spot_value() {
         let v = hyp2f1(1.0_f64, 1.0, 2.0, 0.5).unwrap();
         assert!((v - 1.386_294_361_119_890_6).abs() < 1e-14);
+    }
+
+    /// Confirmation of each transformation against the mpmath table (30 points or more each).
+    #[test]
+    fn transformations_are_confirmed() {
+        const CONFIRM: &str = include_str!("../tests/data/hyp2f1/hyp2f1_confirm.tsv");
+        let (mut pfaff_n, mut minus_n) = (0, 0);
+        for line in CONFIRM.lines().filter(|l| !l.starts_with('#')).skip(1) {
+            let mut f = line.split('\t');
+            let name = f.next().unwrap();
+            let mut n = || f.next().unwrap().parse::<f64>().unwrap();
+            let (a, b, c, x, want) = (n(), n(), n(), n(), n());
+            let got = if name == "pfaff" {
+                pfaff((a, 0.0), (b, 0.0), (c, 0.0), x)
+            } else {
+                one_minus(a, b, c, x)
+            };
+            let (v, bound) = got.unwrap();
+            // Count the point when the bound promises 1e-13; a looser bound is not a confirmation.
+            if bound <= 1e-13 {
+                assert!(
+                    ((v - want) / want).abs() <= 1e-13,
+                    "{line}: {v} bound {bound}"
+                );
+                if name == "pfaff" {
+                    pfaff_n += 1;
+                } else {
+                    minus_n += 1;
+                }
+            }
+        }
+        assert!(pfaff_n >= 30 && minus_n >= 30, "{pfaff_n} {minus_n}");
     }
 
     #[test]

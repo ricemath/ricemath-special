@@ -253,6 +253,35 @@ fmt.Printf("Ai(0) = %.10g, Bi(0) = %.10g\n", v.Ai, v.Bi) // Ai(0) = 0.3550280539
 
 Both examples are run by `go test` (`ExampleBesselJN`, `ExampleAiry`).
 
+## Lambert W and Faddeeva functions
+
+`LambertW0(x)` is the principal branch W0 of the Lambert W function for `x >= -1/e`. `LambertWm1(x)` is the
+branch -1 for `-1/e <= x < 0`. `WrightOmega(x)` is `W0(exp(x))` and does not overflow. `LambertW0Prime`,
+`LambertWm1Prime` and `WrightOmegaPrime` give the derivatives. The `Branch` forms (`LambertW0Branch`,
+`LambertWm1Branch`, `LambertW0PrimeBranch`, `LambertWm1PrimeBranch`) take `p = x + 1/e` and keep full accuracy
+near the branch point. `LambertW0U`, `LambertWm1U` and `WrightOmegaU` take a `Measured` and return a `Result`.
+A non-finite `x`, or `x` outside the range, gives `ErrInvalidInput`. `LambertWm1(0)` and the derivatives at the
+branch point give `ErrNoValue`.
+
+```go
+value, err := special.LambertW0(1.0)
+fmt.Printf("W0(1) = %.10g\n", value) // W0(1) = 0.5671432904
+```
+
+`FaddeevaW(re, im)`, `ErfComplex`, `ErfcComplex` and `ErfiComplex` take the real and imaginary part of `z`
+and return a `Complex[T]` struct (fields `Re`, `Im`). `VoigtProfile(x, sigma, gamma)` is the Voigt line
+profile with unit area; `sigma` and `gamma` are not negative. `VoigtProfileDx`, `VoigtProfileDsigma` and
+`VoigtProfileDgamma` are the derivatives, and `VoigtProfileU` takes `Measured` values. A non-finite input or a
+negative `sigma` or `gamma` gives `ErrInvalidInput`. `ErrNoValue` is returned when `exp(-z^2)` overflows
+(for example `FaddeevaW(0, -30)`) and when `sigma` and `gamma` are both 0.
+
+```go
+v, err := special.VoigtProfile(0.0, 1.0, 1.0)
+fmt.Printf("V(0) = %.10g\n", v) // V(0) = 0.2087092805
+```
+
+Both examples are run by `go test` (`ExampleLambertW0`, `ExampleVoigtProfile`).
+
 ## Uncertainty
 
 A guide for all languages: [numbers with an uncertainty](https://github.com/ricemath/ricemath-special/blob/main/docs/guide/numbers-with-an-uncertainty.md).
@@ -281,7 +310,8 @@ fmt.Println(r.Value, r.StdDev, r.Warning)
 input is within two standard deviations of a limit. A nil correlation matrix means independent inputs.
 Uncertain forms exist today for the one-input functions of the error, gamma, polygamma and Struve
 families, and for `Beta`, `LnBeta`, `GammaRatio`, `Pochhammer`, `LnPochhammer`, `Binomial` and
-`LnBinomial`. The scope is in [uncertainty-scope.md](uncertainty-scope.md): it records that the
+`LnBinomial`, and for `FSf`, `BinomialCdf`, `ExpintEn`, `ExpintE1`, `Polygamma`, `HurwitzZeta`, `Zeta`,
+`Zetac` and `DirichletEta`. The scope is in [uncertainty-scope.md](uncertainty-scope.md): it records that the
 library has no corner or jump seam, so no step output is needed.
 
 ## cgo package

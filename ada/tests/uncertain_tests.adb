@@ -9,7 +9,9 @@ with Ricemath_Special.Gamma_Inv;
 with Ricemath_Special.Gamma_Ratio;
 with Ricemath_Special.Incomplete_Beta;
 with Ricemath_Special.Incomplete_Gamma;
+with Ricemath_Special.Erf_Inv;
 with Ricemath_Special.Polygamma;
+with Ricemath_Special.Struve;
 with Ricemath_Special.Uncertain;
 
 procedure Uncertain_Tests with SPARK_Mode => Off is
@@ -29,6 +31,8 @@ procedure Uncertain_Tests with SPARK_Mode => Off is
    package Gi is new Ricemath_Special.Gamma_Inv (Long_Float);
    package Gr is new Ricemath_Special.Gamma_Ratio (G, Bf);
    package Pg is new Ricemath_Special.Polygamma (G);
+   package Ei is new Ricemath_Special.Erf_Inv (Long_Float, Ex);
+   package Sv is new Ricemath_Special.Struve (Long_Float);
 
    Names : constant String :=
      "beta,ln_beta,beta_inc_inv,erf,erfc,erfcx,dawson,gamma,ln_gamma,"
@@ -107,6 +111,82 @@ procedure Uncertain_Tests with SPARK_Mode => Off is
       end if;
       raise Program_Error with "unknown function " & Name;
    end Call;
+
+   New_Names : constant String :=
+     "erf_inv,erfc_inv,normal_quantile,normal_quantile_upper,"
+     & "ln_normal_quantile,zeta,zetac,dilog,dirichlet_eta,struve_h0,"
+     & "struve_h1,struve_l0,struve_l1,hurwitz_zeta,erfi,ln_erfc,normal_cdf,"
+     & "ln_normal_cdf,ln_pochhammer,binomial,ln_binomial,beta_inc_c,"
+     & "student_t_cdf,f_cdf,f_sf,expint_e1,expint_en,polygamma,binomial_cdf";
+   --  The functions added later; the reference table replays them too.
+
+   function Call_New
+     (Name : String; V : Vec; Sd : Long_Float) return U.Result
+   is
+      M : constant array (1 .. 3) of U.Measured :=
+        [(V (1), Sd), (V (2), Sd), (V (3), Sd)];
+   begin
+      if Name = "erf_inv" then
+         return U.Erf_Inv (M (1));
+      elsif Name = "erfc_inv" then
+         return U.Erfc_Inv (M (1));
+      elsif Name = "normal_quantile" then
+         return U.Normal_Quantile (M (1));
+      elsif Name = "normal_quantile_upper" then
+         return U.Normal_Quantile_Upper (M (1));
+      elsif Name = "ln_normal_quantile" then
+         return U.Ln_Normal_Quantile (M (1));
+      elsif Name = "zeta" then
+         return U.Zeta (M (1));
+      elsif Name = "zetac" then
+         return U.Zetac (M (1));
+      elsif Name = "dilog" then
+         return U.Dilog (M (1));
+      elsif Name = "dirichlet_eta" then
+         return U.Dirichlet_Eta (M (1));
+      elsif Name = "struve_h0" then
+         return U.Struve_H0 (M (1));
+      elsif Name = "struve_h1" then
+         return U.Struve_H1 (M (1));
+      elsif Name = "struve_l0" then
+         return U.Struve_L0 (M (1));
+      elsif Name = "struve_l1" then
+         return U.Struve_L1 (M (1));
+      elsif Name = "hurwitz_zeta" then
+         return U.Hurwitz_Zeta (M (1), M (2));
+      elsif Name = "erfi" then
+         return U.Erfi (M (1));
+      elsif Name = "ln_erfc" then
+         return U.Ln_Erfc (M (1));
+      elsif Name = "normal_cdf" then
+         return U.Normal_Cdf (M (1));
+      elsif Name = "ln_normal_cdf" then
+         return U.Ln_Normal_Cdf (M (1));
+      elsif Name = "ln_pochhammer" then
+         return U.Ln_Pochhammer (M (1), M (2));
+      elsif Name = "binomial" then
+         return U.Binomial (M (1), M (2));
+      elsif Name = "ln_binomial" then
+         return U.Ln_Binomial (M (1), M (2));
+      elsif Name = "beta_inc_c" then
+         return U.Beta_Inc_C (M (1), M (2), M (3));
+      elsif Name = "student_t_cdf" then
+         return U.Student_T_Cdf (M (1), M (2));
+      elsif Name = "f_cdf" then
+         return U.F_Cdf (M (1), M (2), M (3));
+      elsif Name = "f_sf" then
+         return U.F_Sf (M (1), M (2), M (3));
+      elsif Name = "expint_e1" then
+         return U.Expint_E1 (M (1));
+      elsif Name = "expint_en" then
+         return U.Expint_En (Natural (V (1)), M (2));
+      elsif Name = "polygamma" then
+         return U.Polygamma (Natural (V (1)), M (2));
+      elsif Name = "binomial_cdf" then
+         return U.Binomial_Cdf (V (1), V (2), M (3));
+      end if;
+      raise Program_Error with "unknown function " & Name;
+   end Call_New;
 
    function Plain (Name : String; V : Vec) return Plain_Result is
    begin
@@ -229,6 +309,12 @@ procedure Uncertain_Tests with SPARK_Mode => Off is
       return Ada.Strings.Fixed.Index (',' & Names & ',', ',' & Name & ',') > 0;
    end Known;
 
+   function Known_New (Name : String) return Boolean is
+   begin
+      return
+        Ada.Strings.Fixed.Index (',' & New_Names & ',', ',' & Name & ',') > 0;
+   end Known_New;
+
    function Has (Text, Part : String) return Boolean
    is (Ada.Strings.Fixed.Index (Text, Part) > 0);
 
@@ -258,6 +344,14 @@ procedure Uncertain_Tests with SPARK_Mode => Off is
       end loop;
       return Long_Float'Value (Text (First .. Text'Last));
    end Part;
+
+   function Lead (Name : String) return Natural
+   is (if Name = "binomial_cdf"
+       then 2
+       elsif Name = "expint_en" or else Name = "polygamma"
+       then 1
+       else 0);
+   --  Exact leading arguments of the reference row (no gradient entry).
 
    procedure Check_Reference is
       --  Scenario "reference table".
@@ -294,19 +388,27 @@ procedure Uncertain_Tests with SPARK_Mode => Off is
                   if Full'Length > Suffix'Length
                     and then Full (Full'Last - Suffix'Length + 1 .. Full'Last)
                              = Suffix
-                    and then Known (Full (Full'First .. Full'Last - 10))
+                    and then
+                      (Known (Full (Full'First .. Full'Last - 10))
+                       or else Known_New (Full (Full'First .. Full'Last - 10)))
                   then
                      declare
                         Name  : constant String :=
                           Full (Full'First .. Full'Last - 10);
-                        Count : constant Positive := Count_Parts (Args);
+                        Skip  : constant Natural :=
+                          Lead (Full (Full'First .. Full'Last - 10));
+                        Count : constant Positive :=
+                          Count_Parts (Args) - Skip;
                         V     : Vec := [others => 0.0];
                      begin
-                        for K in 1 .. Count loop
+                        for K in 1 .. Count + Skip loop
                            V (K) := Part (Args, K);
                         end loop;
                         declare
-                           Got : constant U.Result := Call (Name, V, 0.01);
+                           Got : constant U.Result :=
+                             (if Known (Name)
+                              then Call (Name, V, 0.01)
+                              else Call_New (Name, V, 0.01));
                            Value : constant Long_Float := Part (Want, 1);
                         begin
                            Check (Got.Ok, Name & " " & Args & " runs");
@@ -317,7 +419,8 @@ procedure Uncertain_Tests with SPARK_Mode => Off is
                            Check (Got.Item.Count = Count, Name & " count");
                            for K in 1 .. Count loop
                               declare
-                                 D : constant Long_Float := Part (Grad, K);
+                                 D : constant Long_Float :=
+                                   Part (Grad, K + Skip);
                               begin
                                  Check
                                    (abs (Got.Item.Gradient (K) - D)
@@ -399,6 +502,24 @@ procedure Uncertain_Tests with SPARK_Mode => Off is
       Check (U.Std_Dev (R.Item) >= 0.0, "the full result is returned");
    end Check_Near_Limit;
 
+   procedure Check_New_Warnings is
+      --  Scenario "near_limit and unavailable of the added forms": same
+      --  notes as the Rust core.
+      Near : constant U.Result := U.Erf_Inv ((0.995, 0.01));
+      Pole : constant U.Result := U.Zeta ((1.01, 0.01));
+      Pole2 : constant U.Result := U.Dilog ((1.0, 0.01));
+   begin
+      Check (Near.Ok, "Erf_Inv near the limit is not a failure");
+      Check (Near.Item.Note.Kind = U.Near_Limit, "Erf_Inv note near_limit");
+      Check
+        (Has (U.Image (Near.Item.Note), "near_limit: "), "note names input");
+      Check (not Pole.Ok, "Zeta at the pole is an error");
+      Check
+        (Has (Ricemath_Special.Display (Pole.Failure), "unavailable"),
+         "Zeta at the pole gives the reason");
+      Check (not Pole2.Ok, "Dilog at 1 is an error, as in the Rust core");
+   end Check_New_Warnings;
+
    procedure Check_Unavailable is
       --  Scenario "jump unavailable": a pole within 2 std_dev.
       R : constant U.Result := U.Gamma ((-0.02, 0.01));
@@ -473,7 +594,151 @@ procedure Uncertain_Tests with SPARK_Mode => Off is
       Check (Plain_Sentence, "the page says that plain calls do not change");
    end Check_Page;
 
+   procedure Check_One
+     (Plain_Ok   : Boolean;
+      Plain_Item : Long_Float;
+      Measured   : U.Result;
+      Sd         : Long_Float;
+      Why        : String) is
+   begin
+      Check (Plain_Ok and then Measured.Ok, Why & ": both calls succeed");
+      Check
+        (Plain_Item = U.Value (Measured.Item),
+         Why & ": same bits as the plain call");
+      Check
+        (Measured.Item.Count = 1
+         and then
+           abs (Measured.Item.Gradient (1) * Sd)
+           = U.Std_Dev (Measured.Item),
+         Why & ": one input, deviation is |gradient| * sd");
+   end Check_One;
+
+   procedure Check_New_Overloads is
+      --  Scenario "added overloads": value bits equal the plain call; the
+      --  deviation follows the gradient (one input, no correlation).
+      Sd : constant Long_Float := 0.01;
+      P_Erf_Inv : constant Ei.R.Result := Ei.Erf_Inv (0.3);
+      M_Erf_Inv : constant U.Result := U.Erf_Inv ((0.3, Sd));
+      P_Erfc_Inv : constant Ei.R.Result := Ei.Erfc_Inv (0.3);
+      M_Erfc_Inv : constant U.Result := U.Erfc_Inv ((0.3, Sd));
+      P_Normal_Quantile : constant Ei.R.Result := Ei.Normal_Quantile (0.3);
+      M_Normal_Quantile : constant U.Result := U.Normal_Quantile ((0.3, Sd));
+      P_Nq_Upper : constant Ei.R.Result := Ei.Normal_Quantile_Upper (0.3);
+      M_Nq_Upper : constant U.Result := U.Normal_Quantile_Upper ((0.3, Sd));
+      P_Ln_Nq : constant Ei.R.Result := Ei.Ln_Normal_Quantile (-1.0);
+      M_Ln_Nq : constant U.Result := U.Ln_Normal_Quantile ((-1.0, Sd));
+      P_Zeta : constant Pg.R.Result := Pg.Zeta (3.0);
+      M_Zeta : constant U.Result := U.Zeta ((3.0, Sd));
+      P_Zetac : constant Pg.R.Result := Pg.Zetac (3.0);
+      M_Zetac : constant U.Result := U.Zetac ((3.0, Sd));
+      P_Dilog : constant Pg.R.Result := Pg.Dilog (0.5);
+      M_Dilog : constant U.Result := U.Dilog ((0.5, Sd));
+      P_Dirichlet_Eta : constant Pg.R.Result := Pg.Dirichlet_Eta (2.0);
+      M_Dirichlet_Eta : constant U.Result := U.Dirichlet_Eta ((2.0, Sd));
+      P_Struve_H0 : constant Sv.R.Result := Sv.Struve_H0 (1.5);
+      M_Struve_H0 : constant U.Result := U.Struve_H0 ((1.5, Sd));
+      P_Struve_H1 : constant Sv.R.Result := Sv.Struve_H1 (1.5);
+      M_Struve_H1 : constant U.Result := U.Struve_H1 ((1.5, Sd));
+      P_Struve_L0 : constant Sv.R.Result := Sv.Struve_L0 (1.5);
+      M_Struve_L0 : constant U.Result := U.Struve_L0 ((1.5, Sd));
+      P_Struve_L1 : constant Sv.R.Result := Sv.Struve_L1 (1.5);
+      M_Struve_L1 : constant U.Result := U.Struve_L1 ((1.5, Sd));
+      P_Hurwitz_Zeta : constant Pg.R.Result := Pg.Hurwitz_Zeta (2.5, 1.5);
+      M_Hurwitz_Zeta : constant U.Result :=
+        U.Hurwitz_Zeta ((2.5, Sd), (1.5, Sd));
+   begin
+      Check_One
+        (P_Erf_Inv.Ok,
+         (if P_Erf_Inv.Ok then P_Erf_Inv.Value else 0.0),
+         M_Erf_Inv,
+         Sd,
+         "Erf_Inv");
+      Check_One
+        (P_Erfc_Inv.Ok,
+         (if P_Erfc_Inv.Ok then P_Erfc_Inv.Value else 0.0),
+         M_Erfc_Inv,
+         Sd,
+         "Erfc_Inv");
+      Check_One
+        (P_Normal_Quantile.Ok,
+         (if P_Normal_Quantile.Ok then P_Normal_Quantile.Value else 0.0),
+         M_Normal_Quantile,
+         Sd,
+         "Normal_Quantile");
+      Check_One
+        (P_Nq_Upper.Ok,
+         (if P_Nq_Upper.Ok then P_Nq_Upper.Value else 0.0),
+         M_Nq_Upper,
+         Sd,
+         "Normal_Quantile_Upper");
+      Check_One
+        (P_Ln_Nq.Ok,
+         (if P_Ln_Nq.Ok then P_Ln_Nq.Value else 0.0),
+         M_Ln_Nq,
+         Sd,
+         "Ln_Normal_Quantile");
+      Check_One
+        (P_Zeta.Ok,
+         (if P_Zeta.Ok then P_Zeta.Value else 0.0),
+         M_Zeta,
+         Sd,
+         "Zeta");
+      Check_One
+        (P_Zetac.Ok,
+         (if P_Zetac.Ok then P_Zetac.Value else 0.0),
+         M_Zetac,
+         Sd,
+         "Zetac");
+      Check_One
+        (P_Dilog.Ok,
+         (if P_Dilog.Ok then P_Dilog.Value else 0.0),
+         M_Dilog,
+         Sd,
+         "Dilog");
+      Check_One
+        (P_Dirichlet_Eta.Ok,
+         (if P_Dirichlet_Eta.Ok then P_Dirichlet_Eta.Value else 0.0),
+         M_Dirichlet_Eta,
+         Sd,
+         "Dirichlet_Eta");
+      Check_One
+        (P_Struve_H0.Ok,
+         (if P_Struve_H0.Ok then P_Struve_H0.Value else 0.0),
+         M_Struve_H0,
+         Sd,
+         "Struve_H0");
+      Check_One
+        (P_Struve_H1.Ok,
+         (if P_Struve_H1.Ok then P_Struve_H1.Value else 0.0),
+         M_Struve_H1,
+         Sd,
+         "Struve_H1");
+      Check_One
+        (P_Struve_L0.Ok,
+         (if P_Struve_L0.Ok then P_Struve_L0.Value else 0.0),
+         M_Struve_L0,
+         Sd,
+         "Struve_L0");
+      Check_One
+        (P_Struve_L1.Ok,
+         (if P_Struve_L1.Ok then P_Struve_L1.Value else 0.0),
+         M_Struve_L1,
+         Sd,
+         "Struve_L1");
+      Check
+        (P_Hurwitz_Zeta.Ok and then M_Hurwitz_Zeta.Ok,
+         "Hurwitz_Zeta: both calls succeed");
+      Check
+        (P_Hurwitz_Zeta.Value = U.Value (M_Hurwitz_Zeta.Item),
+         "Hurwitz_Zeta: same bits as the plain call");
+      Check
+        (M_Hurwitz_Zeta.Item.Count = 2
+         and then U.Std_Dev (M_Hurwitz_Zeta.Item) > 0.0,
+         "Hurwitz_Zeta: two inputs");
+   end Check_New_Overloads;
+
 begin
+   Check_New_Overloads;
    Check_Plain_Literals;
    Check_Float;
    Check_Reference;
@@ -481,5 +746,6 @@ begin
    Check_Bad_Std_Dev;
    Check_Near_Limit;
    Check_Unavailable;
+   Check_New_Warnings;
    Check_Page;
 end Uncertain_Tests;
