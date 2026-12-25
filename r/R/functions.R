@@ -44,6 +44,7 @@
   log1pmx = c("x"),
   hypot3 = c("x", "y", "z"),
   logsumexp = c("x"),
+  logsumexp_weighted = c("x", "w"),
   erfi = c("x"),
   ln_erfc = c("x"),
   normal_cdf = c("x"),
@@ -161,6 +162,7 @@
 .int_names <- c("bessel_jn", "bessel_yn", "bessel_in", "bessel_ine", "bessel_kn", "bessel_kne")
 .len_names <- c("bessel_j_fill", "bessel_y_fill", "bessel_i_fill", "bessel_ie_fill", "bessel_k_fill", "bessel_ke_fill", "airy_ai_zeros", "airy_aip_zeros", "airy_bi_zeros", "airy_bip_zeros")
 .vec_names <- c("logsumexp")
+.weighted_names <- c("logsumexp_weighted")
 
 .fail <- function(kind, message, code, field, reason) {
   stop(structure(
@@ -304,6 +306,17 @@
   # Only an argument that is not a plain number can be uncertain; plain calls take the path below.
   if (any(vapply(args, .candidate, logical(1L)))) {
     return(.propagate(name, single, args, parent.frame(2L)))
+  }
+  if (name %in% .weighted_names) {
+    if (!all(vapply(args, function(item) is.numeric(item) || is.logical(item), logical(1L)))) {
+      .fail("invalid_input", "x and w must be numeric vectors", NA_integer_, "x", "not numeric")
+    }
+    if (length(args[[1L]]) != length(args[[2L]])) {
+      .fail("invalid_input", "w must have the length of x", NA_integer_, "w",
+            "must have the length of x")
+    }
+    out <- .finish(name, single, .Call(rmr_call, name, single, c(as.double(args[[1L]]), as.double(args[[2L]]))))
+    return(c(value = out[[1L]], sign = out[[2L]]))
   }
   if (name %in% .vec_names) {
     item <- args[[1L]]
@@ -525,6 +538,10 @@ rm_hypot3_f32 <- function(x, y, z) .invoke("hypot3", TRUE, list(x, y, z))
 rm_logsumexp <- function(x) .invoke("logsumexp", FALSE, list(x))
 
 rm_logsumexp_f32 <- function(x) .invoke("logsumexp", TRUE, list(x))
+
+rm_logsumexp_weighted <- function(x, w) .invoke("logsumexp_weighted", FALSE, list(x, w))
+
+rm_logsumexp_weighted_f32 <- function(x, w) .invoke("logsumexp_weighted", TRUE, list(x, w))
 
 rm_erfi <- function(x) .invoke("erfi", FALSE, list(x))
 

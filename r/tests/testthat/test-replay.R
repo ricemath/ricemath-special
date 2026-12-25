@@ -392,9 +392,36 @@ test_that("Given an invalid input to a hypergeometric function, when called from
   expect_s3_class(tryCatch(rm_polylog(-1.5, -5), ricemath_error = function(e) e), "ricemath_no_value")
 })
 
+weighted_checked <- character(0)
+
+test_that("Given weighted terms, when logsumexp_weighted is called from R, then it gives ln|sum(w e^x)| and the sign", {
+  # Route P: the sum is made directly in R on small values.
+  x <- c(0.5, -1, 2, 0.25)
+  w <- c(1, -3, 0.5, 2)
+  total <- sum(w * exp(x))
+  got <- rm_logsumexp_weighted(x, w)
+  expect_equal(unname(got[["value"]]), log(abs(total)), tolerance = 1e-14)
+  expect_identical(unname(got[["sign"]]), sign(total))
+  neg <- rm_logsumexp_weighted(c(0, 0), c(1, -3))
+  expect_equal(unname(neg[["value"]]), log(2), tolerance = 1e-15)
+  expect_identical(unname(neg[["sign"]]), -1)
+  single <- rm_logsumexp_weighted_f32(x, w)
+  expect_equal(unname(single[["value"]]), log(abs(total)), tolerance = 1e-5)
+  weighted_checked <<- c("rm_logsumexp_weighted", "rm_logsumexp_weighted_f32")
+})
+
+test_that("Given an invalid input, when logsumexp_weighted is called from R, then an R error is raised", {
+  expect_s3_class(tryCatch(rm_logsumexp_weighted(c(1, 2), 1), ricemath_error = function(e) e),
+                  "ricemath_invalid_input")
+  expect_s3_class(tryCatch(rm_logsumexp_weighted("a", 1), ricemath_error = function(e) e),
+                  "ricemath_invalid_input")
+  expect_s3_class(tryCatch(rm_logsumexp_weighted(c(NaN, 1), c(1, 1)), ricemath_error = function(e) e),
+                  "ricemath_invalid_input")
+})
+
 test_that("Given the header, when the package is loaded, then each function is called by the cases", {
   header <- readLines(need("RICEMATH_SPECIAL_HEADER"))
-  pattern <- "^int32_t rm_special_(\\w+)\\(.*\\*out, (uint64_t len, )?rm_special_error_detail.*"
+  pattern <- "^int32_t rm_special_(\\w+)\\(.*\\*out, (\\w+ \\*sign, )?(uint64_t len, )?rm_special_error_detail.*"
   declared <- sub(pattern, "\\1", grep(pattern, header, value = TRUE))
   exported <- setdiff(getNamespaceExports("ricemathspecial"), "rm_version")
   # R has no call with four inputs or with two results: the README names these functions.
@@ -405,7 +432,8 @@ test_that("Given the header, when the package is loaded, then each function is c
     paste0("rm_", struve$function., ifelse(struve$single, "_f32", "")),
     bessel_run$seen, airy_run$seen, hyper_run$seen, lv_run$seen, paste0("rm_", zeros_single, "_f32"),
     paste0("rm_", trig_ei_names), paste0("rm_", trig_ei_names, "_f32"),
-    paste0("rm_", stable$function., ifelse(stable$single, "_f32", ""))
+    paste0("rm_", stable$function., ifelse(stable$single, "_f32", "")),
+    weighted_checked
   )
   expect_identical(setdiff(exported, seen), character(0))
 })
