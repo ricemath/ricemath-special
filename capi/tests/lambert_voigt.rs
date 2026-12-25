@@ -24,99 +24,139 @@ fn blank() -> Detail {
     }
 }
 
-/// Calls the export; returns the status and the output values.
-fn run(name: &str, a: [f64; 3], single: bool) -> Option<(i32, [f64; 2])> {
+/// Rounds a table input to `f32`, as the single-precision table was made.
+#[allow(clippy::cast_possible_truncation)]
+fn narrow(v: f64) -> f32 {
+    v as f32
+}
+
+fn run_lambert(name: &str, a: [f64; 3], single: bool) -> Option<(i32, [f64; 2])> {
+    let [x, y, z] = a;
+    let _ = (y, z);
     let mut d = blank();
     let mut o64 = [0.0_f64; 2];
     let mut o32 = [0.0_f32; 2];
     macro_rules! one {
-        ($f64:ident, $f32:ident, $($i:expr),+) => {{
+        ($f64:ident, $f32:ident, $($i:ident),+) => {{
             // SAFETY: the outputs are aligned and writable; detail is disjoint.
             unsafe {
-                if single { capi::$f32($(a[$i] as f32,)+ o32.as_mut_ptr(), &raw mut d) }
-                else { capi::$f64($(a[$i],)+ o64.as_mut_ptr(), &raw mut d) }
+                if single { capi::$f32($(narrow($i),)+ o32.as_mut_ptr(), &raw mut d) }
+                else { capi::$f64($($i,)+ o64.as_mut_ptr(), &raw mut d) }
             }
         }};
     }
     let code = match name {
-        "lambert_w0" => one!(rm_special_lambert_w0, rm_special_lambert_w0_f32, 0),
-        "lambert_wm1" => one!(rm_special_lambert_wm1, rm_special_lambert_wm1_f32, 0),
-        "wright_omega" => one!(rm_special_wright_omega, rm_special_wright_omega_f32, 0),
+        "lambert_w0" => one!(rm_special_lambert_w0, rm_special_lambert_w0_f32, x),
+        "lambert_wm1" => one!(rm_special_lambert_wm1, rm_special_lambert_wm1_f32, x),
+        "wright_omega" => one!(rm_special_wright_omega, rm_special_wright_omega_f32, x),
         "lambert_w0_prime" => one!(
             rm_special_lambert_w0_prime,
             rm_special_lambert_w0_prime_f32,
-            0
+            x
         ),
         "lambert_wm1_prime" => one!(
             rm_special_lambert_wm1_prime,
             rm_special_lambert_wm1_prime_f32,
-            0
+            x
         ),
         "wright_omega_prime" => one!(
             rm_special_wright_omega_prime,
             rm_special_wright_omega_prime_f32,
-            0
+            x
         ),
         "lambert_w0_branch" => one!(
             rm_special_lambert_w0_branch,
             rm_special_lambert_w0_branch_f32,
-            0
+            x
         ),
         "lambert_wm1_branch" => one!(
             rm_special_lambert_wm1_branch,
             rm_special_lambert_wm1_branch_f32,
-            0
+            x
         ),
         "lambert_w0_prime_branch" => one!(
             rm_special_lambert_w0_prime_branch,
             rm_special_lambert_w0_prime_branch_f32,
-            0
+            x
         ),
         "lambert_wm1_prime_branch" => one!(
             rm_special_lambert_wm1_prime_branch,
             rm_special_lambert_wm1_prime_branch_f32,
-            0
-        ),
-        "faddeeva_w" => one!(rm_special_faddeeva_w, rm_special_faddeeva_w_f32, 0, 1),
-        "erf_complex" => one!(rm_special_erf_complex, rm_special_erf_complex_f32, 0, 1),
-        "erfc_complex" => one!(rm_special_erfc_complex, rm_special_erfc_complex_f32, 0, 1),
-        "erfi_complex" => one!(rm_special_erfi_complex, rm_special_erfi_complex_f32, 0, 1),
-        "voigt_profile" => one!(
-            rm_special_voigt_profile,
-            rm_special_voigt_profile_f32,
-            0,
-            1,
-            2
-        ),
-        "voigt_profile_dx" => one!(
-            rm_special_voigt_profile_dx,
-            rm_special_voigt_profile_dx_f32,
-            0,
-            1,
-            2
-        ),
-        "voigt_profile_dsigma" => one!(
-            rm_special_voigt_profile_dsigma,
-            rm_special_voigt_profile_dsigma_f32,
-            0,
-            1,
-            2
-        ),
-        "voigt_profile_dgamma" => one!(
-            rm_special_voigt_profile_dgamma,
-            rm_special_voigt_profile_dgamma_f32,
-            0,
-            1,
-            2
+            x
         ),
         _ => return None,
     };
     let out = if single {
-        [f64::from(o32[0]), f64::from(o32[1])]
+        let [p, q] = o32;
+        [f64::from(p), f64::from(q)]
     } else {
         o64
     };
     Some((code, out))
+}
+
+fn run_voigt(name: &str, a: [f64; 3], single: bool) -> Option<(i32, [f64; 2])> {
+    let [x, y, z] = a;
+    let _ = (y, z);
+    let mut d = blank();
+    let mut o64 = [0.0_f64; 2];
+    let mut o32 = [0.0_f32; 2];
+    macro_rules! one {
+        ($f64:ident, $f32:ident, $($i:ident),+) => {{
+            // SAFETY: the outputs are aligned and writable; detail is disjoint.
+            unsafe {
+                if single { capi::$f32($(narrow($i),)+ o32.as_mut_ptr(), &raw mut d) }
+                else { capi::$f64($($i,)+ o64.as_mut_ptr(), &raw mut d) }
+            }
+        }};
+    }
+    let code = match name {
+        "faddeeva_w" => one!(rm_special_faddeeva_w, rm_special_faddeeva_w_f32, x, y),
+        "erf_complex" => one!(rm_special_erf_complex, rm_special_erf_complex_f32, x, y),
+        "erfc_complex" => one!(rm_special_erfc_complex, rm_special_erfc_complex_f32, x, y),
+        "erfi_complex" => one!(rm_special_erfi_complex, rm_special_erfi_complex_f32, x, y),
+        "voigt_profile" => one!(
+            rm_special_voigt_profile,
+            rm_special_voigt_profile_f32,
+            x,
+            y,
+            z
+        ),
+        "voigt_profile_dx" => one!(
+            rm_special_voigt_profile_dx,
+            rm_special_voigt_profile_dx_f32,
+            x,
+            y,
+            z
+        ),
+        "voigt_profile_dsigma" => one!(
+            rm_special_voigt_profile_dsigma,
+            rm_special_voigt_profile_dsigma_f32,
+            x,
+            y,
+            z
+        ),
+        "voigt_profile_dgamma" => one!(
+            rm_special_voigt_profile_dgamma,
+            rm_special_voigt_profile_dgamma_f32,
+            x,
+            y,
+            z
+        ),
+        _ => return None,
+    };
+    let out = if single {
+        let [p, q] = o32;
+        [f64::from(p), f64::from(q)]
+    } else {
+        o64
+    };
+    Some((code, out))
+}
+
+/// Calls the export; returns the status and the output values.
+fn run(name: &str, a: [f64; 3], single: bool) -> Option<(i32, [f64; 2])> {
+    run_lambert(name, a, single).or_else(|| run_voigt(name, a, single))
 }
 
 fn replay(data: &str, single: bool, lambert: bool) -> usize {
@@ -128,15 +168,16 @@ fn replay(data: &str, single: bool, lambert: bool) -> usize {
     };
     for line in data.lines().filter(|l| !l.starts_with('#')).skip(1) {
         let f: Vec<&str> = line.split('\t').collect();
-        let num = |i: usize| f[i].parse::<f64>().unwrap_or(0.0);
+        let col = |i: usize| f.get(i).copied().unwrap_or("-");
+        let num = |i: usize| col(i).parse::<f64>().unwrap_or(0.0);
         // Columns: lambert `function x error o peer scale k`;
         // faddeeva `function a1 a2 a3 error o1 o2 scale k`.
         let (args, error, o1, o2, scale, k) = if lambert {
-            ([num(1), 0.0, 0.0], f[2], num(3), f64::NAN, num(5), num(6))
+            ([num(1), 0.0, 0.0], col(2), num(3), f64::NAN, num(5), num(6))
         } else {
             (
                 [num(1), num(2), num(3)],
-                f[4],
+                col(4),
                 num(5),
                 num(6),
                 num(7),
@@ -144,17 +185,18 @@ fn replay(data: &str, single: bool, lambert: bool) -> usize {
             )
         };
         // The f32 table is rounded to f32; the inputs are rounded here the same way.
-        let Some((code, out)) = run(f[0], args, single) else {
+        let Some((code, out)) = run(col(0), args, single) else {
             continue; // `_u` rows belong to the uncertain header
         };
         match error {
             "NoValue" if code & 255 == 2 => (),
             "-" if code == 0 => {
                 let bound = k * eps * scale;
-                let err = if o2.is_nan() || f[6] == "-" {
-                    (out[0] - o1).abs()
+                let [out_a, out_b] = out;
+                let err = if o2.is_nan() || col(6) == "-" {
+                    (out_a - o1).abs()
                 } else {
-                    (out[0] - o1).hypot(out[1] - o2)
+                    (out_a - o1).hypot(out_b - o2)
                 };
                 if err > bound {
                     bad.push(format!(
