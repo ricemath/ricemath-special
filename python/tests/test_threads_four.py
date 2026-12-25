@@ -37,7 +37,10 @@ def test_four_threads_match_one_thread() -> None:
 def test_import_keeps_the_gil_off() -> None:
     """Given the GIL is off before the import, it is still off after it."""
     result = subprocess.run(  # noqa: S603
-        [sys.executable, "-c", _CHILD], capture_output=True, text=True, check=True,
+        [sys.executable, "-c", _CHILD],
+        capture_output=True,
+        text=True,
+        check=True,
     )
     before, after = result.stdout.split()
     if before == "True":
