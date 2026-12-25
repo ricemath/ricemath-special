@@ -506,10 +506,10 @@ procedure Uncertain_Tests with SPARK_Mode => Off is
       M_Erfc_Inv : constant U.Result := U.Erfc_Inv ((0.3, Sd));
       P_Normal_Quantile : constant Ei.R.Result := Ei.Normal_Quantile (0.3);
       M_Normal_Quantile : constant U.Result := U.Normal_Quantile ((0.3, Sd));
-      P_Normal_Quantile_Upper : constant Ei.R.Result := Ei.Normal_Quantile_Upper (0.3);
-      M_Normal_Quantile_Upper : constant U.Result := U.Normal_Quantile_Upper ((0.3, Sd));
-      P_Ln_Normal_Quantile : constant Ei.R.Result := Ei.Ln_Normal_Quantile (-1.0);
-      M_Ln_Normal_Quantile : constant U.Result := U.Ln_Normal_Quantile ((-1.0, Sd));
+      P_Nq_Upper : constant Ei.R.Result := Ei.Normal_Quantile_Upper (0.3);
+      M_Nq_Upper : constant U.Result := U.Normal_Quantile_Upper ((0.3, Sd));
+      P_Ln_Nq : constant Ei.R.Result := Ei.Ln_Normal_Quantile (-1.0);
+      M_Ln_Nq : constant U.Result := U.Ln_Normal_Quantile ((-1.0, Sd));
       P_Zeta : constant Pg.R.Result := Pg.Zeta (3.0);
       M_Zeta : constant U.Result := U.Zeta ((3.0, Sd));
       P_Zetac : constant Pg.R.Result := Pg.Zetac (3.0);
@@ -549,15 +549,15 @@ procedure Uncertain_Tests with SPARK_Mode => Off is
          Sd,
          "Normal_Quantile");
       Check_One
-        (P_Normal_Quantile_Upper.Ok,
-         (if P_Normal_Quantile_Upper.Ok then P_Normal_Quantile_Upper.Value else 0.0),
-         M_Normal_Quantile_Upper,
+        (P_Nq_Upper.Ok,
+         (if P_Nq_Upper.Ok then P_Nq_Upper.Value else 0.0),
+         M_Nq_Upper,
          Sd,
          "Normal_Quantile_Upper");
       Check_One
-        (P_Ln_Normal_Quantile.Ok,
-         (if P_Ln_Normal_Quantile.Ok then P_Ln_Normal_Quantile.Value else 0.0),
-         M_Ln_Normal_Quantile,
+        (P_Ln_Nq.Ok,
+         (if P_Ln_Nq.Ok then P_Ln_Nq.Value else 0.0),
+         M_Ln_Nq,
          Sd,
          "Ln_Normal_Quantile");
       Check_One
@@ -616,12 +616,7 @@ procedure Uncertain_Tests with SPARK_Mode => Off is
          "Hurwitz_Zeta: same bits as the plain call");
       Check
         (M_Hurwitz_Zeta.Item.Count = 2
-         and then
-           U.Std_Dev (M_Hurwitz_Zeta.Item)
-           = Long_Float'Remainder (0.0, 1.0)
-             + Long_Float'Max
-                 (U.Std_Dev (M_Hurwitz_Zeta.Item),
-                  0.0),
+         and then U.Std_Dev (M_Hurwitz_Zeta.Item) > 0.0,
          "Hurwitz_Zeta: two inputs");
    end Check_New_Overloads;
 
