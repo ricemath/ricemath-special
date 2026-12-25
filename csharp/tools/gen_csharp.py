@@ -64,6 +64,11 @@ def ctype(kind: str, single: bool) -> str:
     return "float" if single else "double"
 
 
+def is_pair(params: list) -> bool:
+    """A complex function: inputs re and im, two output values."""
+    return [n for _, n in params] == ["re", "im"]
+
+
 def native_file(decls: list) -> str:
     """Text of Native.g.cs."""
     out = [
@@ -77,6 +82,8 @@ def native_file(decls: list) -> str:
         entry = "rm_special_" + base + ("_f32" if single else "")
         name = pascal(base) + ("F32" if single else "")
         res = "float" if single else "double"
+        if is_pair(params):
+            res = "ComplexPairF32" if single else "ComplexPair"
         out.extend(
             (
                 f'    [LibraryImport("ricemath_special_capi", EntryPoint = "{entry}")]\n',
@@ -120,14 +127,19 @@ def special_file(decls: list) -> str:
             f'    /// <param name="{n}">An input of the function.</param>\n'
             for _, n in params
         )
+        pair = is_pair(params)
+        if pair:
+            res = f"({res} Re, {res} Im)"
         out.extend(
             (
                 "    /// <returns>The value of the function.</returns>\n",
                 '    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>\n',
                 f"    public static {res} {name}({args})\n    {{\n",
                 "        ErrorDetail detail = default;\n",
-                f"        int code = Native.{nat}({call}, out {res} result, ref detail);\n",
-                "        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);\n    }\n",
+                f"        int code = Native.{nat}({call}, out {'ComplexPairF32' if single else 'ComplexPair'} result, ref detail);\n"
+                if pair else f"        int code = Native.{nat}({call}, out {res} result, ref detail);\n",
+                "        return code == 0 ? (result.Re, result.Im) : throw SpecialException.FromCode(code, in detail);\n    }\n"
+                if pair else "        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);\n    }\n",
             )
         )
     out.append("}\n")
@@ -158,11 +170,14 @@ def readme_functions(decls: list) -> str:
         lines[0] = name
         sig_args = ", ".join(f"{ctype(k, False)} {n}" for k, n in params)
         lines[2] = (
+            f"`(double Re, double Im) {name}({sig_args})` and an overload with `float` arguments and a `(float Re, float Im)` result."
+            if is_pair(params) else
             f"`double {name}({sig_args})` and an overload with `float` arguments and a `float` result."
         )
         text = (
             "\n".join(lines)
             .replace("passed as a Java long", "passed as a C# `uint`")
+            .replace("an array of two values: the real part, then the imaginary part", "a pair (Re, Im)")
             .strip("\n")
         )
         out.append("### " + text + "\n")
