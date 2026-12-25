@@ -158,7 +158,7 @@ def main():
             add("chi2_sf", x, k, "-", gq(a, m(x) / 2), sp.chdtrc(k, x), "1e-13")
         for p in ps:
             a = m(k) / 2
-            r = solve(lambda u: 2 * 0 + gp(a, u / 2), m(p), False, mp.log(k))
+            r = solve(lambda u: gp(a, u / 2), m(p), False, mp.log(k))
             add("chi_square_quantile", p, k, "-", r, sp.chdtri(k, 1 - p) if p < 0.9 else None, "1e-12")
             r = solve(lambda u: gq(a, u / 2), m(p), True, mp.log(k))
             add("chi_square_quantile_upper", p, k, "-", r, sp.chdtri(k, p), "1e-12")
