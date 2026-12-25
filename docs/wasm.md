@@ -150,6 +150,30 @@ console.log(m.f64.gamma(4.5));
 console.log(m.f32.gammaP(2.5, 1.5));
 ```
 
+## Airy and Bessel functions
+
+The wrapper has 40 members for the Airy and Bessel functions of the C library. Each has an `f64` and an `f32` form.
+The module numbers 48 to 87 serve them. The names are the C names without `rm_special_`, in camel case.
+
+| Members | Arguments | Result |
+|---|---|---|
+| `airyAi`, `airyAip`, `airyBi`, `airyBip` | x | Ai, Ai', Bi or Bi' |
+| `airyAie`, `airyAipe`, `airyBie`, `airyBipe` | x | The scaled forms of these four |
+| `airy`, `airyScaled` | x | `Float64Array` of four values: Ai, Ai', Bi, Bi' (scaled for `airyScaled`) |
+| `airyAiZeros`, `airyAipZeros`, `airyBiZeros`, `airyBipZeros` | len | `Float64Array` of the first `len` zeros |
+| `besselJ0`, `besselJ1`, `besselY0`, `besselY1` | x | J or Y of order 0 or 1 |
+| `besselI0`, `besselI1`, `besselI0e`, `besselI1e` | x | I of order 0 or 1, and the scaled forms |
+| `besselK0`, `besselK1`, `besselK0e`, `besselK1e` | x | K of order 0 or 1, and the scaled forms |
+| `besselJn`, `besselYn`, `besselIn`, `besselIne`, `besselKn`, `besselKne` | n, x | The functions of whole order `n` |
+| `sphericalBesselJ`, `sphericalBesselY` | n, x | The spherical functions of order `n` |
+| `besselJFill`, `besselYFill`, `besselIFill`, `besselIeFill`, `besselKFill`, `besselKeFill` | x, len | `Float64Array` of the orders 0 to `len - 1` |
+
+An invalid input throws `SpecialError` with kind `INVALID_INPUT`: `x` not finite, `n` or `len` not a whole number in range.
+A result that does not exist throws kind `NO_VALUE`. These functions have no measured form in the C library, so a
+`{ value, stdDev }` argument throws `BAD_CALL`. `wasm/tests/airy-bessel.mjs` replays the files `tests/data/airy/*.tsv` and
+`tests/data/bessel/*.tsv` at the tolerance of the Rust tests, checks one invalid input for each kind, and reads the C header:
+it fails and names each Airy or Bessel function that the wrapper does not have. The list of exceptions is empty.
+
 ## Measured inputs
 
 Every function above also accepts a measured input. A measured input is a record `{ value, stdDev }`, with
