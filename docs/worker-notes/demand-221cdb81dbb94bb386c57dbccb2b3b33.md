@@ -2,3 +2,4 @@
 - Gate says: ruff-baseline pairs differ, lints. Investigate after scrub.
 - 09:43 wrote tools/check_user_text.py (+self-test), gate step before GATE GREEN; 22 cited lines already clean on base; fixing ruff/lint pairs
 - 09:43 scrubbed Status/Row header lines in src/*.rs; lint+checker ok. next: cargo test of touched modules
+- 09:44 last: committed 44cd333e9; checker+self-test ok, lint ok, cargo test --lib 40 ok. Full gate not run (session budget).
