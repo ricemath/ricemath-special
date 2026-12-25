@@ -1453,6 +1453,8 @@ printf "%.10g\n", struve_l1(0);
 
 ## Measured inputs
 
+A guide for all languages: [numbers with an uncertainty](https://github.com/ricemath/ricemath-special/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 Every function above also accepts a measured input. A measured input is a hash reference
 `{ value => ..., std_dev => ... }`, with `std_dev` in the units of the input. Put records in the same
 positions as plain numbers. A call with plain numbers does not change: it has the same signature, errors,

@@ -38,6 +38,7 @@ BANNED = [
 ]
 REF = "docs/pages/functions.md"
 SKIP_NOTES = ("functions.md", "under-construction.md")
+NO_FUNCS = ("numbers-with-an-uncertainty.md",)
 NAME = r"[A-Za-z_][A-Za-z0-9_]*"
 FLAGS = re.MULTILINE
 
@@ -121,7 +122,7 @@ def check_page(name: str, text: str, funcs: list[str], ref: dict[str, str]) -> l
     if MARK not in text:
         return []
     errs = check_frame(name, text)
-    if Path(name).name not in SKIP_NOTES:
+    if Path(name).name not in SKIP_NOTES + NO_FUNCS:
         errs += check_functions(name, text, funcs, ref)
     return errs
 
@@ -136,7 +137,7 @@ def run(root: Path) -> list[str]:
         "java/README.md", "README.md", "python/README.md", "wasm/js/README.md",
         "go/README.md", "r/README.md", "csharp/README.md",
     ]
-    for pattern in ("docs/*.md", "docs/pages/*.md"):
+    for pattern in ("docs/*.md", "docs/pages/*.md", "docs/guide/numbers-with-an-uncertainty.md"):
         pages += sorted(str(p.relative_to(root)) for p in root.glob(pattern))
     for page in dict.fromkeys(pages):
         path = root / page
