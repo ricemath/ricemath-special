@@ -13,6 +13,16 @@ procedure Fresnel_Trig_Tests with SPARK_Mode => Off is
    package F32 is new Ricemath_Special.Fresnel_Trig (Float);
    package E64 is new Ricemath_Special.Expint_Ei (Long_Float);
 
+   procedure Check (Ok : Boolean; Message : String);
+   procedure Check (Ok : Boolean; Message : String) is
+   begin
+      if not Ok then
+         Ada.Text_IO.Put_Line ("failed: " & Message);
+      end if;
+      AUnit.Assertions.Assert (Ok, Message);
+   end Check;
+   --  The message names the reference row that failed.
+
    Rel : constant Long_Float := 1.05e-15;
    --  The 1e-15 bound of tests/fresnel_trig.rs plus 5 per cent: the libm
    --  sin and cos can differ by one more ulp in the rows that cancel.
@@ -90,8 +100,8 @@ procedure Fresnel_Trig_Tests with SPARK_Mode => Off is
                         declare
                            P : constant F64.Fresnel_Result := F64.Fresnel (X);
                         begin
-                           AUnit.Assertions.Assert (P.Ok, Line);
-                           AUnit.Assertions.Assert
+                           Check (P.Ok, Line);
+                           Check
                              (Close (P.S, Wa, Slack)
                               and then Close (P.C, Wb, Slack),
                               Line);
@@ -101,8 +111,8 @@ procedure Fresnel_Trig_Tests with SPARK_Mode => Off is
                            P : constant F64.Sin_Cos_Result :=
                              F64.Sin_Cos_Integral (X);
                         begin
-                           AUnit.Assertions.Assert (P.Ok, Line);
-                           AUnit.Assertions.Assert
+                           Check (P.Ok, Line);
+                           Check
                              (Close (P.Si, Wa, Slack)
                               and then Close (P.Ci, Wb, Slack),
                               Line);
@@ -113,8 +123,8 @@ procedure Fresnel_Trig_Tests with SPARK_Mode => Off is
                   declare
                      R : constant F64.R.Result := Single (Name, X);
                   begin
-                     AUnit.Assertions.Assert (R.Ok, Line);
-                     AUnit.Assertions.Assert
+                     Check (R.Ok, Line);
+                     Check
                        (Close (R.Value, Num (Value), Slack), Line);
                   end;
                end if;
@@ -123,7 +133,7 @@ procedure Fresnel_Trig_Tests with SPARK_Mode => Off is
          end;
       end loop;
       Ada.Text_IO.Close (File);
-      AUnit.Assertions.Assert (Count >= 400, "fresnel_trig rows found");
+      Check (Count >= 400, "fresnel_trig rows found");
    end Replay_Fresnel_Trig;
 
    function Ei_Call (Name : String; X : Long_Float) return E64.R.Result
@@ -152,21 +162,21 @@ procedure Fresnel_Trig_Tests with SPARK_Mode => Off is
                     Ei_Call (Field (Line, 1), Num (Field (Line, 2)));
                begin
                   if Kind = "-" then
-                     AUnit.Assertions.Assert (R.Ok, Line);
-                     AUnit.Assertions.Assert
+                     Check (R.Ok, Line);
+                     Check
                        (abs (R.Value - Num (Field (Line, 4)))
                         / Num (Field (Line, 6))
                         <= Num (Field (Line, 7)) * 2.0**(-52),
                         Line);
                      Count := Count + 1;
                   elsif Kind = "-inf" then
-                     AUnit.Assertions.Assert
+                     Check
                        (R.Ok and then R.Value < -Long_Float'Last, Line);
                   elsif Kind = "NoValue" then
-                     AUnit.Assertions.Assert
+                     Check
                        (not R.Ok and then R.Failure.Kind = No_Value, Line);
                   else
-                     AUnit.Assertions.Assert
+                     Check
                        (not R.Ok
                         and then R.Failure.Kind = Invalid_Input
                         and then To_String (R.Failure.Name) = "x",
@@ -177,7 +187,7 @@ procedure Fresnel_Trig_Tests with SPARK_Mode => Off is
          end;
       end loop;
       Ada.Text_IO.Close (File);
-      AUnit.Assertions.Assert (Count >= 300, "ei rows found");
+      Check (Count >= 300, "ei rows found");
    end Replay_Ei;
 
 begin
@@ -194,32 +204,32 @@ begin
       Nan  : constant Long_Float := Zero / Zero;
       Inf  : constant Long_Float := 1.0 / Zero;
    begin
-      AUnit.Assertions.Assert (not F64.Fresnel_C (Inf).Ok, "infinite x");
-      AUnit.Assertions.Assert (not F64.Fresnel (Nan).Ok, "NaN x");
+      Check (not F64.Fresnel_C (Inf).Ok, "infinite x");
+      Check (not F64.Fresnel (Nan).Ok, "NaN x");
    end;
    declare
       R : constant F64.R.Result := F64.Cos_Integral (-1.0);
    begin
-      AUnit.Assertions.Assert
+      Check
         (not R.Ok
          and then R.Failure.Kind = Invalid_Input
          and then To_String (R.Failure.Name) = "x",
          "Ci of a negative x");
    end;
-   AUnit.Assertions.Assert (not F64.Fresnel_F (-1.0).Ok, "f of a negative x");
-   AUnit.Assertions.Assert (not F64.Sin_Cos_Integral (0.0).Ok, "Si, Ci at 0");
-   AUnit.Assertions.Assert
+   Check (not F64.Fresnel_F (-1.0).Ok, "f of a negative x");
+   Check (not F64.Sin_Cos_Integral (0.0).Ok, "Si, Ci at 0");
+   Check
      (not F64.Sinh_Integral (800.5).Ok
       and then F64.Sinh_Integral (800.5).Failure.Kind = No_Value,
       "Shi past the range");
-   AUnit.Assertions.Assert
+   Check
      (not E64.Log_Integral (-1.0).Ok, "li of a negative x");
 
    --  Given a Float instance, when C(1) is computed, then it is rounded.
    declare
       R : constant F32.R.Result := F32.Fresnel_C (1.0);
    begin
-      AUnit.Assertions.Assert
+      Check
         (R.Ok
          and then abs (Long_Float (R.Value) - 0.7798934003768228) < 1.0e-6,
          "Float C(1)");
