@@ -4,6 +4,7 @@ Release notes for users of ricemath-special.
 
 ## Unreleased
 
+- Excel and R: the Excel add-in has the 40 Airy and Bessel functions of the C library (`excel/src/airy_bessel.ts`; lists spill as one row), and R has `rm_logsumexp_weighted`. `excel/tests/airy-bessel.test.ts` replays the reference data and fails when a C header name of these families is not in the add-in. See docs/excel.md.
 - JavaScript: `wasm/` now has the 34 Airy and Bessel functions of the C library that it did not have, and the six Bessel functions of whole order (`besselJn` and others). `wasm/tests/airy-bessel.mjs` replays the reference data and checks the C header against the wrapper. See docs/wasm.md.
 - Ada: `Ricemath_Special.Bessel` and `Ricemath_Special.Airy` with the 33 Airy and Bessel functions of the C library that Ada did not have (Bessel orders 0 and 1, the six fill procedures, the two spherical functions, the Airy functions and their zeros). `tests/ada_special_coverage.rs` checks the C header against the folder. See docs/ada.md.
 - C#: an overload with the same name for each function that has an uncertain form. Each real argument is a `Measured(Value, StdDev)`, and the result is a `MeasuredResult` with the value, the standard deviation, the gradient and the warnings. The `Propagate` methods take spans and a correlation matrix. Plain calls do not change. See csharp/README.md.
