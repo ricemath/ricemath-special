@@ -110,8 +110,7 @@ def stage2_points(rng: Lcg) -> list[tuple[float, float, float, float]]:
         else:
             x = round(rng.uniform(-0.6, 0.6), 4)
         out.append((a, b, pick_c(rng), x))
-    out.append((1.0, 2.0, 3.0, -1.0))
-    out.append((1.0, 1.0, 2.0, -1.0))
+    out.extend(((1.0, 2.0, 3.0, -1.0), (1.0, 1.0, 2.0, -1.0)))
     out.extend(
         (
             round(rng.uniform(-30, 30), 4),
