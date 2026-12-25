@@ -77,7 +77,6 @@ export interface Functions {
   struveL0(x: number | Measured): MeasuredResult;
   struveL1(x: number): number;
   struveL1(x: number | Measured): MeasuredResult;
-<<<<<<< HEAD
   /** Airy: Ai, Ai', Bi, Bi' in this order. airyScaled: the same four, scaled. The `*Fill` members return orders 0 to len - 1; the `*Zeros` members return the first len zeros. */
   airyAi(x: number): number;
   airyAip(x: number): number;
@@ -119,7 +118,6 @@ export interface Functions {
   airyAipZeros(len: number): Float64Array;
   airyBiZeros(len: number): Float64Array;
   airyBipZeros(len: number): Float64Array;
-=======
   fresnelC(x: number): number;
   fresnelC(x: number | Measured): MeasuredResult;
   fresnelS(x: number): number;
@@ -158,7 +156,6 @@ export interface Functions {
   fresnel(x: number): [number, number];
   /** The pair [Si(x), Ci(x)] for x > 0. */
   sinCosIntegral(x: number): [number, number];
->>>>>>> origin/dev-001
 
   erfi(x: number): number;
   erfi(x: number | Measured): MeasuredResult;

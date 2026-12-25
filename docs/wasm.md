@@ -43,7 +43,7 @@ The build uses no wasm-bindgen, wasm-pack or npm.
 | `rm_special_wasm_result_ptr` | none | Address of f64 results |
 | `rm_special_wasm_result_len` | none | u32 count: one on success, zero on error |
 | `rm_special_wasm_detail_ptr` | none | Address of the last call's error detail |
-| `rm_special_wasm_function_count` | none | 88 |
+| `rm_special_wasm_function_count` | none | 105 |
 | `rm_special_wasm_function_name` | function: u32 | Address of name; zero for an unknown number |
 | `rm_special_wasm_kind_name` | code: i32 | Address of error kind name |
 | `rm_special_wasm_version` | none | Address of core version string |
@@ -150,7 +150,6 @@ console.log(m.f64.gamma(4.5));
 console.log(m.f32.gammaP(2.5, 1.5));
 ```
 
-<<<<<<< HEAD
 ## Airy and Bessel functions
 
 The wrapper has 40 members for the Airy and Bessel functions of the C library. Each has an `f64` and an `f32` form.
@@ -173,10 +172,10 @@ An invalid input throws `SpecialError` with kind `INVALID_INPUT`: `x` not finite
 A result that does not exist throws kind `NO_VALUE`. These functions have no uncertain form in the C library, so an object argument throws `BAD_CALL`. `wasm/tests/airy-bessel.mjs` replays the files `tests/data/airy/*.tsv` and
 `tests/data/bessel/*.tsv` at the tolerance of the Rust tests, checks one invalid input for each kind, and reads the C header:
 it fails and names each Airy or Bessel function that the wrapper does not have. The list of exceptions is empty.
-=======
+
 ## Fresnel, sine, cosine and exponential integrals
 
-The module has 17 functions of the Rust modules `fresnel`, `trig_integrals` and `expint_ei`, with numbers 48 to 64:
+The module has 17 functions of the Rust modules `fresnel`, `trig_integrals` and `expint_ei`, with numbers 88 to 104:
 `fresnelC`, `fresnelS`, `fresnelF`, `fresnelG`, `sinIntegral`, `sinIntegralSi`, `cosIntegral`, `cosIntegralCin`,
 `sinhIntegral`, `coshIntegral`, `trigIntegralF`, `trigIntegralG`, `expintEin`, `expintEi`, `expintEiScaled`,
 `logIntegral` and `logIntegralOffset`. The plain call comes first: `m.f64.fresnelC(1)` gives 0.7798934003768228.
@@ -187,7 +186,6 @@ Measured arguments work for `fresnelC`, `fresnelS`, `sinIntegral`, `cosIntegral`
 `expintEin`, `expintEi`, `expintEiScaled`, `logIntegral` and `logIntegralOffset`;
 the other functions have no measured form (see the Rust page for the reason).
 `wasm/tests/fresnel_trig.mjs` replays the common reference files in place and checks the first value above.
->>>>>>> origin/dev-001
 
 ## Measured inputs
 

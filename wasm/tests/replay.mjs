@@ -88,17 +88,11 @@ try {
   assert.equal(count, end, 'R count versus END');
   assert.equal(count, 8055, 'total fixture count');
   assert.deepEqual(counts, { f64: 4491, f32: 3564 }, 'precision counts');
-<<<<<<< HEAD
-  assert.equal(m.functionNames.length, 88, 'function count');
+  assert.equal(m.functionNames.length, 105, 'function count');
   // The airy and bessel names are replayed by airy-bessel.mjs from tests/data.
-  const struve = ['struve_h0', 'struve_h1', 'struve_l0', 'struve_l1'];
-  assert.deepEqual([...seen].sort(), m.functionNames.filter((n) => !struve.includes(n) && !/^(airy|bessel_|spherical_bessel)/.test(n)).sort(), 'fixture function coverage');
-=======
-  assert.equal(m.functionNames.length, 65, 'function count');
   const struve = ['struve_h0', 'struve_h1', 'struve_l0', 'struve_l1',
     'fresnel_c', 'fresnel_s', 'fresnel_f', 'fresnel_g', 'sin_integral', 'sin_integral_si', 'cos_integral', 'cos_integral_cin', 'sinh_integral', 'cosh_integral', 'trig_integral_f', 'trig_integral_g', 'expint_ein', 'expint_ei', 'expint_ei_scaled', 'log_integral', 'log_integral_offset'];
-  assert.deepEqual([...seen].sort(), m.functionNames.filter((n) => !struve.includes(n)).sort(), 'fixture function coverage');
->>>>>>> origin/dev-001
+  assert.deepEqual([...seen].sort(), m.functionNames.filter((n) => !struve.includes(n) && !/^(airy|bessel_|spherical_bessel)/.test(n)).sort(), 'fixture function coverage');
   if (failures.length) throw new Error(`${failures.length} replay differences:\n${failures.slice(0, 20).join('\n')}`);
   let checks = 0;
   for (const type of ['f64', 'f32']) {
