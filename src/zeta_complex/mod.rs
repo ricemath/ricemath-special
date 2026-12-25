@@ -70,6 +70,11 @@ const RS_FROM: f64 = 1.0e4;
 const THETA_ASYMPTOTIC_FROM: f64 = 50.0;
 const MAX_ZERO: u32 = 10_000;
 
+/// Equality of two floats that are exact by construction.
+fn is_value(a: f64, b: f64) -> bool {
+    (a - b).abs() < f64::MIN_POSITIVE
+}
+
 fn cmul(a: C, b: C) -> C {
     (a.0 * b.0 - a.1 * b.1, a.0 * b.1 + a.1 * b.0)
 }
@@ -116,16 +121,18 @@ fn scalar<T: Float>(v: f64) -> Result<T, Error> {
 /// Euler-Maclaurin sum of the Hurwitz zeta function, `Re s >= 0`, `a > 0`, `s != 1`.
 fn hurwitz_em(s: C, a: f64) -> C {
     let mag = libm::hypot(s.0, s.1);
-    let n = libm::fmax(10.0, libm::ceil(0.8 * mag)) as u32;
+    let n = libm::fmax(10.0, libm::ceil(0.8 * mag));
     let mut sum = (0.0, 0.0);
-    for k in 0..n {
-        let l = libm::log(f64::from(k) + a);
+    let mut k = 0.0;
+    while k < n {
+        let l = libm::log(k + a);
         let m = libm::exp(-s.0 * l);
         let ph = -s.1 * l;
         sum.0 += m * libm::cos(ph);
         sum.1 += m * libm::sin(ph);
+        k += 1.0;
     }
-    let x = f64::from(n) + a;
+    let x = n + a;
     let lx = libm::log(x);
     let m = libm::exp(-s.0 * lx);
     let xs = (m * libm::cos(s.1 * lx), -m * libm::sin(s.1 * lx));
@@ -135,8 +142,9 @@ fn hurwitz_em(s: C, a: f64) -> C {
     let mut w = (xs.0 / x, xs.1 / x);
     let inv2 = 1.0 / (x * x);
     let mut p = s;
-    for (i, c) in EM_C.iter().enumerate() {
-        let k = (i + 1) as f64;
+    let mut k = 0.0;
+    for c in &EM_C {
+        k += 1.0;
         let t = cmul(p, w);
         sum.0 += c * t.0;
         sum.1 += c * t.1;
@@ -213,7 +221,7 @@ fn check_s(re: f64, im: f64) -> Result<(), Error> {
             reason: "must satisfy |im| <= 10000 (the measured range)",
         });
     }
-    if re == 1.0 && im == 0.0 {
+    if is_value(re, 1.0) && is_value(im, 0.0) {
         return Err(Error::NoValue {
             reason: "zeta has a pole at s = 1",
         });
@@ -251,7 +259,7 @@ pub fn zeta_complex<T: Float>(re: T, im: T) -> Result<(T, T), Error> {
     check_finite("im", im)?;
     let (r, i) = (re.to_f64(), im.to_f64());
     check_s(r, i)?;
-    if i == 0.0 && r < 0.0 && r == libm::floor(r) && libm::fmod(r, 2.0) == 0.0 {
+    if i == 0.0 && r < 0.0 && is_value(r, libm::floor(r)) && libm::fmod(r, 2.0) == 0.0 {
         return pair((0.0, 0.0));
     }
     pair(zeta_f64((r, i)))
@@ -360,12 +368,14 @@ pub fn riemann_siegel_theta<T: Float>(t: T) -> Result<T, Error> {
 fn psi_deriv(p: f64, d: usize) -> f64 {
     let u = p - 0.5;
     let mut acc = 0.0;
-    for n in (d..PSI.len()).rev() {
+    for (n, c) in PSI.iter().enumerate().skip(d).rev() {
         let mut ff = 1.0;
-        for j in 0..d {
-            ff *= (n - j) as f64;
+        let mut m = f64::from(u32::try_from(n).unwrap_or(0));
+        for _ in 0..d {
+            ff *= m;
+            m -= 1.0;
         }
-        acc = acc * u + PSI[n] * ff;
+        acc = acc * u + c * ff;
     }
     acc
 }
@@ -386,7 +396,11 @@ fn riemann_siegel_z(t: f64) -> f64 {
     let c0 = psi_deriv(p, 0);
     let c1 = -psi_deriv(p, 3) / (96.0 * pi2);
     let c2 = psi_deriv(p, 2) / (64.0 * pi2) + psi_deriv(p, 6) / (18432.0 * pi2 * pi2);
-    let sign = if (n_max as u64) % 2 == 1 { 1.0 } else { -1.0 };
+    let sign = if libm::fmod(n_max, 2.0) > 0.5 {
+        1.0
+    } else {
+        -1.0
+    };
     let r = sign * libm::pow(big_t, -0.25) * (c0 + c1 / a + c2 / big_t);
     2.0 * sum + r
 }
@@ -452,7 +466,7 @@ fn gram_f64(n: i32) -> f64 {
         let d = (theta_f64(t + h) - theta_f64(t - h)) / (2.0 * h);
         let mut tn = t - f / d;
         if !(tn > lo && tn < hi) {
-            tn = 0.5 * (lo + hi);
+            tn = lo.midpoint(hi);
         }
         let done = (tn - t).abs() <= 4e-16 * t || hi - lo <= 4e-16 * t;
         t = tn;
@@ -527,10 +541,10 @@ fn refine(mut l: f64, mut r: f64) -> f64 {
             side = 1;
         }
         if (r - l) <= 2e-15 * r {
-            return 0.5 * (l + r);
+            return l.midpoint(r);
         }
     }
-    0.5 * (l + r)
+    l.midpoint(r)
 }
 
 /// The `k`-th (from 1) sign change of `Z` in `[lo, hi]` when there are exactly `want` of them.
@@ -595,7 +609,7 @@ pub fn zeta_zero<T: Float>(n: u32) -> Result<T, Error> {
             reason: "must satisfy 1 <= n <= 10000",
         });
     }
-    let n = n as i32;
+    let n = i32::try_from(n).unwrap_or(i32::MAX);
     let mut a = n - 2;
     let mut ga = gram_f64(a);
     while a > -1 && !good_gram(a).0 {
@@ -612,8 +626,8 @@ pub fn zeta_zero<T: Float>(n: u32) -> Result<T, Error> {
         }
         b += 1;
     }
-    let want = (b - a) as u32;
-    let k = (n - a - 1) as u32;
+    let want = u32::try_from(b - a).unwrap_or(0);
+    let k = u32::try_from(n - a - 1).unwrap_or(0);
     let bad = Error::NoConvergence {
         reason: "the sign changes of Z in the Gram block do not agree with n",
     };
@@ -690,18 +704,6 @@ fn lcm(a: u64, b: u64) -> u64 {
 /// The smallest `g` that is a primitive root modulo `p^2` (so of every power of the odd prime `p`).
 fn primitive_root(p: u32) -> u32 {
     let p64 = u64::from(p);
-    let mut fac = [0_u64; 8];
-    let (mut nf, mut m, mut d) = (0, p64 - 1, 2);
-    while m > 1 {
-        if m % d == 0 {
-            fac[nf] = d;
-            nf += 1;
-            while m % d == 0 {
-                m /= d;
-            }
-        }
-        d += 1;
-    }
     let pow = |g: u64, e: u64, md: u64| {
         let (mut r, mut b, mut e) = (1_u64, g % md, e);
         while e > 0 {
@@ -713,13 +715,15 @@ fn primitive_root(p: u32) -> u32 {
         }
         r
     };
-    (2..p64 * p64)
-        .find(|&g| {
-            g % p64 != 0
-                && fac[..nf].iter().all(|&r| pow(g, (p64 - 1) / r, p64) != 1)
-                && pow(g, p64 - 1, p64 * p64) != 1
-        })
-        .unwrap_or(2) as u32
+    // g is a primitive root modulo p when g^((p-1)/d) != 1 for every divisor d > 1 of p - 1.
+    let found = (2..p64 * p64).find(|&g| {
+        g % p64 != 0
+            && (2..p64)
+                .filter(|d| (p64 - 1) % d == 0)
+                .all(|d| pow(g, (p64 - 1) / d, p64) != 1)
+            && pow(g, p64 - 1, p64 * p64) != 1
+    });
+    u32::try_from(found.unwrap_or(2)).unwrap_or(2)
 }
 
 impl DirichletCharacter {
@@ -780,13 +784,15 @@ impl DirichletCharacter {
                     pe *= p;
                 }
                 let g = if p == 2 { 0 } else { primitive_root(p) };
-                parts[count] = Part {
-                    p,
-                    e,
-                    pe,
-                    g,
-                    n: n % pe,
-                };
+                if let Some(slot) = parts.get_mut(count) {
+                    *slot = Part {
+                        p,
+                        e,
+                        pe,
+                        g,
+                        n: n % pe,
+                    };
+                }
                 let d = match (p, e) {
                     (2, 1) => 1,
                     (2, 2) => 2,
@@ -840,7 +846,7 @@ impl DirichletCharacter {
             return None;
         }
         let mut num = 0_u64;
-        for part in &self.parts[..self.count] {
+        for part in self.parts.iter().take(self.count) {
             let (pe, mi) = (part.pe, m % part.pe);
             if part.p == 2 {
                 if part.e == 2 && mi == 3 && part.n == 3 {
@@ -899,7 +905,8 @@ impl DirichletCharacter {
                         _ => (0.0, -1.0),
                     };
                 }
-                let ang = 2.0 * PI * (num as f64) / (self.den as f64);
+                let ang = 2.0 * PI * f64::from(u32::try_from(num).unwrap_or(0))
+                    / f64::from(u32::try_from(self.den).unwrap_or(1));
                 (libm::cos(ang), libm::sin(ang))
             }
         }
@@ -954,7 +961,7 @@ impl DirichletCharacter {
     #[must_use]
     pub fn order(&self) -> u32 {
         let mut ord = 1_u64;
-        for part in &self.parts[..self.count] {
+        for part in self.parts.iter().take(self.count) {
             let o = if part.p == 2 {
                 match part.e {
                     1 => 1,
@@ -973,12 +980,17 @@ impl DirichletCharacter {
                 }
             } else {
                 let phi = u64::from(part.pe / part.p * (part.p - 1));
-                let b = u64::from(Self::dlog(part.n, part.g, part.pe, phi as u32));
+                let b = u64::from(Self::dlog(
+                    part.n,
+                    part.g,
+                    part.pe,
+                    u32::try_from(phi).unwrap_or(1),
+                ));
                 phi / gcd(phi, b)
             };
             ord = lcm(ord, o);
         }
-        ord as u32
+        u32::try_from(ord).unwrap_or(0)
     }
 
     /// The conductor: the smallest modulus that induces the character.
@@ -1061,7 +1073,7 @@ pub fn dirichlet_l<T: Float>(re: T, im: T, chi: &DirichletCharacter) -> Result<(
     }
     let q = f64::from(chi.q);
     let mut acc = (0.0, 0.0);
-    if r == 1.0 && i == 0.0 {
+    if is_value(r, 1.0) && is_value(i, 0.0) {
         if chi.is_principal() {
             return Err(Error::NoValue {
                 reason: "L(s, chi) has a pole at s = 1 for the principal character",
