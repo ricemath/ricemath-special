@@ -1612,6 +1612,44 @@ The Faddeeva function `w(z) = exp(-z^2) erfc(-i z)` is the complex error functio
 
 **How it fits:** See [voigt_profile](#voigt_profile).
 
+## Gauss hypergeometric function
+
+The Gauss hypergeometric function `F(a, b; c; x) = sum (a)_s (b)_s x^s / ((c)_s s!)` has real arguments here. Many distribution functions and Legendre functions are special cases of it. These functions are in the Rust module `ricemath_special::hyp2f1`; no other language has them yet. In this first stage only the direct series is used: where it cannot give a relative error of 1e-13, the answer is the error "not supported".
+
+### hyp2f1
+
+**In plain words:** Gives the Gauss hypergeometric function `F(a, b; c; x)`.
+
+**Inputs:**
+- `a`, `b`, `c`, `x`: real numbers, no unit, finite; `c` is not within 1e-9 of `0, -1, -2, ...`
+
+**Result:** The value `F(a, b; c; x)`, no unit. `F(a, b; c; 0) = 1`.
+
+**It fails when:** an argument is not finite, or `c` is within 1e-9 of `0, -1, -2, ...` (invalid input); or the direct series cannot give the tolerance, for example for `x` above 0.9 or at or below -1 (no value, "not supported"). When `a` or `b` is a whole number `<= 0`, the sum is finite and is done for every `x`.
+
+**Method:** The series, with the terms made by their ratio and summed in double-double arithmetic. The sum of the absolute terms gives a bound of the lost digits; a bound above 1e-15 gives "not supported".
+
+**More detail:** The error is below 1e-13 relative in the tests. For example `hyp2f1(1.0_f64, 1.0, 2.0, 0.5)` is `2 ln 2 = 1.3862943611198906`.
+
+**How it fits:** [hyp2f1_regularized](#hyp2f1_regularized) divides it by `Gamma(c)`.
+
+### hyp2f1_regularized
+
+**In plain words:** Gives the regularized Gauss hypergeometric function `F(a, b; c; x) / Gamma(c)`.
+
+**Inputs:**
+- `a`, `b`, `c`, `x`: as for [hyp2f1](#hyp2f1)
+
+**Result:** The value `F(a, b; c; x) / Gamma(c)`, no unit.
+
+**It fails when:** as [hyp2f1](#hyp2f1); in this stage `c` at `0, -1, -2, ...` is also an invalid input, and `Gamma(c)` with no finite value gives "not supported".
+
+**Method:** [hyp2f1](#hyp2f1) divided by [gamma](#gamma) of `c`.
+
+**More detail:** For example `hyp2f1_regularized(1.0_f64, 1.0, 2.0, 0.5)` is `1.3862943611198906`, because `Gamma(2) = 1`.
+
+**How it fits:** Built on [hyp2f1](#hyp2f1).
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
