@@ -977,7 +977,7 @@ mod more {
 
     /// Real-order tables (`bessel_real/*.tsv`, `f64` only). `f` returns the values of the columns
     /// `cols` for the row `(nu, x)`. A value is within `bound(nu, x)` of the reference relative
-    /// to it, or within `1e-15` absolute. A refusal "not supported" outside `supported(nu, x)`
+    /// to it (J and Y: or within `1e-15` absolute). A refusal "not supported" outside `supported(nu, x)`
     /// counts as an error row; every other error fails the row. `worst` is in `eps * |o|`.
     pub(super) fn real_order<F>(
         file: &str,
@@ -992,6 +992,8 @@ mod more {
     {
         let d = Data::read::<f64>(file, file)?;
         let mut t = Tally::new(function, &d.name);
+        // Only the J and Y test accepts an absolute error of 1e-15.
+        let floor = if file.contains("jy") { 1e-15 } else { 0.0 };
         for row in d.of(function) {
             let (nu, x) = (d.number(row, "nu")?, d.number(row, "x")?);
             let got = f(nu, x);
@@ -1006,7 +1008,7 @@ mod more {
                         *y,
                         o,
                         f64::EPSILON * o.abs(),
-                        bound(nu, x) * o.abs().max(1e-15),
+                        (bound(nu, x) * o.abs()).max(floor),
                     ),
                     Err(Error::NoValue { reason })
                         if reason.starts_with("not supported") && !supported(nu, x) =>
