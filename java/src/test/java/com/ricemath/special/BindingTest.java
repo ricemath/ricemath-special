@@ -100,7 +100,7 @@ public final class BindingTest {
                     || base.equals("dirichlet_l") || base.equals("dirichlet_character_value")
                     || declaration.contains("out_a");
             Class<?> element = single ? float.class : double.class;
-            Method method = Special.class.getMethod(camel(base) + (single && !declaration.matches("(?s).*float [a-z_0-9]+,.*") ? "Float" : ""), parameters.toArray(Class<?>[]::new));
+            Method method = Special.class.getMethod(camel(base) + (single && java.util.Set.of("gram_point", "zeta_zero", "stieltjes_gamma", "dirichlet_character_value").contains(base) ? "Float" : ""), parameters.toArray(Class<?>[]::new));
             require(method.getReturnType() == (base.equals("dirichlet_character_info") ? long[].class
                     : base.equals("error_kind") ? SpecialException.Kind.class
                     : base.equals("error_kind_name") || base.equals("version") ? String.class
