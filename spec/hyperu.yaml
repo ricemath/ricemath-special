@@ -1,0 +1,29 @@
+name: hyperu
+module: hyp1f1
+status: implemented
+row: SPECIAL-KUMMER-HYPERGEOMETRIC-RS-2
+functions: [hyperu]
+signatures: "pub fn hyperu(a: f64, b: f64, x: f64) -> Result<f64, Error>"
+summary: "Tricomi's confluent hypergeometric function U(a, b, x) for real a, b and x > 0"
+fixture: ../data/hyperu/hyperu.tsv hyperu
+formula: "Polynomial 13.2.7 for a = -m, 13.2.40 with 13.2.7 for a - b + 1 = -m, two-term form 13.2.42 for b not a whole number, guarded by the loss (|T1| + |T2|) / |U| <= 50"
+range_note: "0 < x <= 700, |a| <= 30, |b| <= 30; NoValue 'not supported' at whole b (a not polynomial) and where the loss is above 50; table in docs/expansion/kummer-hypergeometric-rs.md"
+citations:
+  - source: "NIST Digital Library of Mathematical Functions, section 13.2 (https://dlmf.nist.gov/13.2): 13.2.6 U(a, b, z) ~ z^(-a); 13.2.7 U(-m, b, z) = (-1)^m (b)_m M(-m, b, z); 13.2.40 U(a, b, z) = z^(1-b) U(a - b + 1, 2 - b, z); 13.2.42 two-term form of U for b not a whole number"
+    locator: "13.2.6, 13.2.7, 13.2.40, 13.2.42"
+    read: via
+    via: "SPECIAL-KUMMER-HYPERGEOMETRIC-RS-2 task text, which quotes the formulas and says it read the page on 2026-12-24; the page itself was not read in this row; the generator tools/oracle/gen_hyperu.py (mpmath hyperu) confirms the formulas on 2960 points"
+  - source: "DLMF 13.3 recurrences, 13.4 integral form, 13.7 and 13.8 asymptotic expansions: not used (not read for the task text and not confirmed by the generator)"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath hyperu at 60 digits, tools/oracle/gen_hyperu.py"
+    test: tests/hyperu.rs
+  - route: X
+    what: "no scipy route: U(-m, b, x) = (-1)^m (b)_m M(-m, b, x) against hyp1f1, and U(-1, b, x) = x - b"
+    test: tests/hyperu.rs
+  - route: P
+    what: "U(0, b, x) = 1, input errors for x <= 0, x > 700, |a| > 30, |b| > 30"
+    test: tests/hyperu.rs
+types: [f64]

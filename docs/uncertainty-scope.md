@@ -218,6 +218,21 @@ finite; errors and representability limits are boundaries, not numeric jumps.
 | `lambert_w::lambert_w0_u` | In scope | finite x >= -1/e | as lambert_w0 |
 | `lambert_w::lambert_wm1_u` | In scope | finite x in [-1/e, 0) | as lambert_wm1 |
 | `lambert_w::wright_omega_u` | In scope | finite x | as wright_omega |
+| `expint_ei::expint_ein` | In scope | finite x | x=2 method switch; x=0 slope 1 |
+| `expint_ei::expint_ein_u` | In scope | as expint_ein | as expint_ein |
+| `expint_ei::expint_ein_propagate` | In scope | as expint_ein | as expint_ein |
+| `expint_ei::expint_ei` | In scope | finite x, x != 0; x below about 709.7 | x=0 pole; x=0.3725 zero; x=40 method switch |
+| `expint_ei::expint_ei_u` | In scope | as expint_ei | as expint_ei |
+| `expint_ei::expint_ei_propagate` | In scope | as expint_ei | as expint_ei |
+| `expint_ei::expint_ei_scaled` | In scope | finite x, x != 0 | x=0 pole; x=40 method switch |
+| `expint_ei::expint_ei_scaled_u` | In scope | as expint_ei_scaled | as expint_ei_scaled |
+| `expint_ei::expint_ei_scaled_propagate` | In scope | as expint_ei_scaled | as expint_ei_scaled |
+| `expint_ei::log_integral` | In scope | finite x >= 0, x != 1 | x=1 pole; x=1.4514 zero |
+| `expint_ei::log_integral_u` | In scope | as log_integral | as log_integral |
+| `expint_ei::log_integral_propagate` | In scope | as log_integral | as log_integral |
+| `expint_ei::log_integral_offset` | In scope | finite x >= 2 | x=2.6 method switch |
+| `expint_ei::log_integral_offset_u` | In scope | as log_integral_offset | as log_integral_offset |
+| `expint_ei::log_integral_offset_propagate` | In scope | as log_integral_offset | as log_integral_offset |
 | `lambert_w::lambert_w0_prime` | Out of scope: the slope of a slope needs the second derivative; a later row | as the function | as the function |
 | `lambert_w::lambert_wm1_prime` | Out of scope: the slope of a slope needs the second derivative; a later row | as the function | as the function |
 | `lambert_w::wright_omega_prime` | Out of scope: the slope of a slope needs the second derivative; a later row | as the function | as the function |
@@ -684,3 +699,4 @@ that all branch mismatches fit every possible caller uncertainty.
 | `hyp1f1::hyp1f1` | Out of scope: the `_u` form is part 3 of the row SPECIAL-KUMMER-HYPERGEOMETRIC-RS | as the function | as the function |
 | `hyp1f1::hyp1f1_regularized` | Out of scope: the `_u` form is part 3 of the row SPECIAL-KUMMER-HYPERGEOMETRIC-RS | as the function | as the function |
 | `hyp1f1::ln_hyp1f1` | Out of scope: the `_u` form is part 3 of the row SPECIAL-KUMMER-HYPERGEOMETRIC-RS | as the function | as the function |
+| `hyp1f1::hyperu` | Out of scope: the `_u` form is part 3 of the row SPECIAL-KUMMER-HYPERGEOMETRIC-RS | as the function | as the function |
