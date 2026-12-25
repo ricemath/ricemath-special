@@ -9,7 +9,7 @@ import argparse
 import importlib
 import itertools
 import pathlib
-from typing import Any
+from typing import Protocol
 
 np = importlib.import_module("numpy")
 mp = importlib.import_module("mpmath")
@@ -17,17 +17,30 @@ PER_ROW = 40
 Point = tuple[float, float, float]
 
 
-def uni(rng: Any, lo: float, hi: float) -> float:
+class Rng(Protocol):
+    """The part of a numpy generator that this file uses."""
+
+    def uniform(self, lo: float, hi: float) -> float:
+        """Draw a uniform float."""
+
+    def integers(self, lo: int, hi: int | None = None) -> int:
+        """Draw an integer."""
+
+    def choice(self, n: int, size: int, *, replace: bool) -> list[int]:
+        """Draw indices."""
+
+
+def uni(rng: Rng, lo: float, hi: float) -> float:
     """Draw a uniform float."""
     return float(rng.uniform(lo, hi))
 
 
-def fmt(v: Any) -> str:
+def fmt(v: object) -> str:
     """Write a value with 22 significant digits."""
     return mp.nstr(v, 22)
 
 
-def brute(point: Point, *, regularized: bool) -> Any:
+def brute(point: Point, *, regularized: bool) -> object:
     """Direct sum at high precision: the check of mpmath and the value at the poles of Gamma."""
     with mp.workdps(200 + int(0.5 * abs(point[2])) + int(2 * abs(point[0]))):
         a, b, x = (mp.mpf(v) for v in point)
@@ -45,7 +58,7 @@ def brute(point: Point, *, regularized: bool) -> Any:
         raise RuntimeError(message)
 
 
-def points(rng: Any) -> list[Point]:
+def points(rng: Rng) -> list[Point]:
     """Grid, random and hard points inside the region of the crate."""
     pts = list(
         itertools.product(
