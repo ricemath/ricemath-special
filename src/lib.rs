@@ -88,6 +88,7 @@ pub mod incomplete_beta;
 pub mod incomplete_gamma;
 pub mod lambert_w;
 pub mod polygamma;
+pub mod polylog;
 pub mod struve;
 pub mod trig_integrals;
 pub mod uncertain;

@@ -40,7 +40,7 @@ Cuts of this slice (2026-11-30), each a decision the owner can change:
    network in the seed session: this check is open for the owner.
 7. Later, not in 0.1: Bessel functions of real (fractional) order and the `_u` forms of the integer-order
    Bessel functions (the integer-order functions are in `src/bessel.rs`; the Airy functions are in `src/airy.rs`; the Lambert W and Wright omega functions are in `src/lambert_w.rs`), elliptic integrals (see the crate
-   elliptic-modular), zeta and polylog, hypergeometric functions, complex arguments (except the Faddeeva function, the complex error functions and the Voigt profile, which are in `src/faddeeva.rs`), polygamma of order 2
+   elliptic-modular), hypergeometric functions (the polylogarithm of real order and the Fermi-Dirac and Bose-Einstein integrals are in `src/polylog.rs`), complex arguments (except the Faddeeva function, the complex error functions and the Voigt profile, which are in `src/faddeeva.rs`), polygamma of order 2
    and up, the incomplete gamma for `a <= 0`, a comparison with the Boost.Math test tables (licence
    check first), the Python package, other languages, the platform matrix.
 
