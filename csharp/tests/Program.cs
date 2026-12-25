@@ -210,6 +210,87 @@ internal static class Program
         Console.WriteLine($"replay {(single ? "float" : "double")}: {count} rows");
     }
 
+    // Replays the Lambert W and Faddeeva/Voigt tables of tests/data with the bound of the Rust tests.
+    private static void DataTable(string path, bool lambert, bool single)
+    {
+        int count = 0;
+        double eps = Math.ScaleB(1.0, single ? -23 : -52);
+        foreach (string line in File.ReadLines(path))
+        {
+            if (line.StartsWith('#') || line.StartsWith("function", StringComparison.Ordinal) || line.Length == 0)
+            {
+                continue;
+            }
+
+            string[] row = line.Split('\t');
+            if (row[0].EndsWith("_u", StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            int argc = lambert ? 1 : row[0].StartsWith("voigt", StringComparison.Ordinal) ? 3 : 2;
+            string error = lambert ? row[2] : row[4];
+            var arguments = new List<string>(row[1..(1 + argc)]);
+            try
+            {
+                object value = Invoke(row[0], single, arguments);
+                Require(error == "-", "expected an error: " + line);
+                double scale = Number(lambert ? row[5] : row[7]);
+                double k = Number(lambert ? row[6] : row[8]);
+                double miss;
+                if (value is ValueTuple<double, double> pair)
+                {
+                    miss = Math.Sqrt(Math.Pow(pair.Item1 - Number(row[5]), 2) + Math.Pow(pair.Item2 - Number(row[6]), 2));
+                }
+                else if (value is ValueTuple<float, float> pair32)
+                {
+                    miss = Math.Sqrt(Math.Pow(pair32.Item1 - Number(row[5]), 2) + Math.Pow(pair32.Item2 - Number(row[6]), 2));
+                }
+                else
+                {
+                    miss = Math.Abs(Convert.ToDouble(value, CultureInfo.InvariantCulture) - Number(lambert ? row[3] : row[5]));
+                }
+
+                Require(miss <= k * eps * scale, "table " + line);
+                count++;
+            }
+            catch (SpecialException failure)
+            {
+                Require(error != "-", $"unexpected {failure.Message} for {line}");
+                Require(failure.Kind == (error.StartsWith("InvalidInput", StringComparison.Ordinal)
+                    ? SpecialErrorKind.InvalidInput : SpecialErrorKind.NoValue), "error kind " + line);
+            }
+        }
+
+        Require(count > 50, "incomplete table " + path);
+        Console.WriteLine($"table {path}: {count} rows");
+    }
+
+    private static void LambertVoigtErrors()
+    {
+        try
+        {
+            SpecialFunctions.LambertW0(-1.0);
+            throw new InvalidOperationException("no exception");
+        }
+        catch (SpecialException error)
+        {
+            Require(error.Kind == SpecialErrorKind.InvalidInput && error.Field == "x", "W0 below -1/e");
+        }
+
+        try
+        {
+            SpecialFunctions.VoigtProfile(0.0, -1.0, 1.0);
+            throw new InvalidOperationException("no exception");
+        }
+        catch (SpecialException error)
+        {
+            Require(error.Field == "sigma", "negative sigma");
+        }
+
+        var (re, im) = SpecialFunctions.FaddeevaW(0.0, 0.0);
+        Require(re == 1.0 && im == 0.0, "w(0) = 1");
+        Console.WriteLine("lambert and voigt: errors and values");
     }
 
     private static void StableData(bool single)
@@ -283,3 +364,113 @@ internal static class Program
         }
 
         throw new InvalidOperationException("logit(2) did not throw");
+    }
+
+    private static void Errors()
+    {
+        try
+        {
+            SpecialFunctions.Beta(2.0, -1.0);
+            throw new InvalidOperationException("no exception");
+        }
+        catch (SpecialException error)
+        {
+            Require(error.Kind == SpecialErrorKind.InvalidInput && error.ArgumentPosition == 1, "position and kind");
+            Require(error.Field == "b" && error.Reason.Length > 0, "strings");
+            Require(error.Set == 0 && error.Expected == 0 && error.Found == 0 && error.Index == 0
+                && error.ExpectedValue == 0 && error.FoundValue == 0, "numeric fields");
+            Require(error.Message.Contains("InvalidInput", StringComparison.Ordinal) && error.Message.Contains("field=b", StringComparison.Ordinal), "message");
+            Require(SpecialFunctions.ErrorKind(error.Code) == error.Kind, "decode kind");
+            Require(SpecialFunctions.ErrorKindName(error.Code) == "invalid_input", "kind name");
+        }
+
+        Require(SpecialFunctions.Gamma(5.0) == 24.0, "process survives");
+        Require(SpecialFunctions.ErrorKind(0) == SpecialErrorKind.Ok, "success kind");
+        Require(SpecialFunctions.Version().Length > 0, "version");
+        Console.WriteLine("errors: kind, position, detail fields and recovery");
+    }
+
+    private static void Threads()
+    {
+        var failures = new List<Exception>();
+        var threads = new List<Thread>();
+        for (int t = 0; t < 4; t++)
+        {
+            var thread = new Thread(() =>
+            {
+                try
+                {
+                    for (int i = 0; i < 100; i++)
+                    {
+                        Require(SpecialFunctions.Gamma(5.0) == 24.0 && SpecialFunctions.Gamma(5.0f) == 24.0f, "thread result");
+                        try
+                        {
+                            SpecialFunctions.Beta(1.0, -1.0);
+                            throw new InvalidOperationException("thread error missing");
+                        }
+                        catch (SpecialException error)
+                        {
+                            Require(error.Field == "b", "thread detail");
+                        }
+                    }
+                }
+                catch (Exception error)
+                {
+                    lock (failures)
+                    {
+                        failures.Add(error);
+                    }
+                }
+            });
+            threads.Add(thread);
+            thread.Start();
+        }
+
+        foreach (Thread thread in threads)
+        {
+            Require(thread.Join(TimeSpan.FromSeconds(30)), "thread timeout");
+        }
+
+        Require(failures.Count == 0, "thread failure: " + (failures.Count > 0 ? failures[0] : string.Empty));
+        Console.WriteLine("threads: 4 concurrent callers");
+    }
+
+    private static int ProbeMissing()
+    {
+        try
+        {
+            SpecialFunctions.Gamma(1.0);
+            return 2;
+        }
+        catch (DllNotFoundException error)
+        {
+            Console.WriteLine(error.Message);
+            return 0;
+        }
+    }
+
+    private static void LoaderMessage()
+    {
+        string? self = Environment.ProcessPath;
+        Require(self is not null, "process path");
+        var info = new ProcessStartInfo(self!)
+        {
+            RedirectStandardOutput = true,
+            UseShellExecute = false,
+        };
+        if (Path.GetFileNameWithoutExtension(self) == "dotnet")
+        {
+            info.ArgumentList.Add(typeof(Program).Assembly.Location);
+        }
+
+        info.ArgumentList.Add("--probe-missing");
+        info.Environment["RICEMATH_SPECIAL_LIB"] = "/nonexistent/ricemath-special-missing.so";
+        using Process child = Process.Start(info)!;
+        string output = child.StandardOutput.ReadToEnd();
+        child.WaitForExit();
+        Require(child.ExitCode == 0, "probe exit code " + child.ExitCode);
+        Require(output.Contains("RICEMATH_SPECIAL_LIB", StringComparison.Ordinal), "message names the variable: " + output);
+        Require(output.Contains("ricemath_special_capi", StringComparison.Ordinal), "message names the file: " + output);
+        Console.WriteLine("loader: bad explicit path names the variable and the file");
+    }
+}

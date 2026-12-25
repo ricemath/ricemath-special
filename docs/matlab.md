@@ -153,7 +153,6 @@ The complex functions `faddeeva_w`, `erf_complex`, `erfc_complex` and `erfi_comp
 | [`trigamma`](#trigamma) | `ricemath.special.trigamma(x)` |
 | [`zeta`](#zeta) | `ricemath.special.zeta(s)` |
 | [`zetac`](#zetac) | `ricemath.special.zetac(s)` |
-<<<<<<< HEAD
 | [`lambert_w0`](#lambert_w0) | `ricemath.special.lambert_w0(x)` |
 | [`lambert_wm1`](#lambert_wm1) | `ricemath.special.lambert_wm1(x)` |
 | [`wright_omega`](#wright_omega) | `ricemath.special.wright_omega(x)` |
@@ -168,7 +167,6 @@ The complex functions `faddeeva_w`, `erf_complex`, `erfc_complex` and `erfi_comp
 | [`voigt_profile_dx`](#voigt_profile_dx) | `ricemath.special.voigt_profile_dx(x, sigma, gamma)` |
 | [`voigt_profile_dsigma`](#voigt_profile_dsigma) | `ricemath.special.voigt_profile_dsigma(x, sigma, gamma)` |
 | [`voigt_profile_dgamma`](#voigt_profile_dgamma) | `ricemath.special.voigt_profile_dgamma(x, sigma, gamma)` |
-=======
 | [`log1pexp`](#log1pexp) | `ricemath.special.log1pexp(x)` |
 | [`log1mexp`](#log1mexp) | `ricemath.special.log1mexp(x)` |
 | [`logaddexp`](#logaddexp) | `ricemath.special.logaddexp(a, b)` |
@@ -188,7 +186,6 @@ The complex functions `faddeeva_w`, `erf_complex`, `erfc_complex` and `erfi_comp
 | [`sqrt1pm1`](#sqrt1pm1) | `ricemath.special.sqrt1pm1(x)` |
 | [`log1pmx`](#log1pmx) | `ricemath.special.log1pmx(x)` |
 | [`hypot3`](#hypot3) | `ricemath.special.hypot3(x, y, z)` |
->>>>>>> origin/dev-001
 | `version` | `ricemath.special.version()` gives the library version as a character vector. |
 
 ### `beta`
@@ -2176,39 +2173,23 @@ fprintf('%.12g\n', ricemath.special.airy_scaled(1.5));
 
 - **Method:** The same Rust core as every other language. The `airy` and `airy_scaled` functions return Ai(x) here; the other three values are in the Rust and C libraries.
 
-<<<<<<< HEAD
 ### `lambert_w0`
 
 - **In plain words:** Gives the principal Lambert W function W0(x). Use it to solve equations of the form w*exp(w) = x.
 
 - **Call:** `y = ricemath.special.lambert_w0(x)`, or `[y, err] = ricemath.special.lambert_w0(x)`.
-=======
-### `log1pexp`
-
-- **In plain words:** Gives ln(1 + e^x) without overflow. It is the softplus function.
-
-- **Call:** `y = ricemath.special.log1pexp(x)`, or `[y, err] = ricemath.special.log1pexp(x)`.
->>>>>>> origin/dev-001
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-<<<<<<< HEAD
 | `x` | `double` or `single` array | any | real input | finite real number. |
 
 - **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of the principal branch W0 of the Lambert W function: the solution w of w*exp(w) = x with w >= -1. Valid input: x >= -1/e (about -0.3679).
 - **Errors:** An input is outside the limits (x >= -1/e (about -0.3679)) (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`; or use the two-output form and read `err.kind_name`.
-=======
-| `x` | `double` or `single` array | none | A real number. | Any. |
-
-- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. ln(1 + e^x).
-- **Errors:** none for a real input. A NaN gives NaN. With two outputs, `err` is empty.
->>>>>>> origin/dev-001
 - **Example:**
 
 <!-- function example -->
 ```matlab
-<<<<<<< HEAD
 fprintf('%.12g\n', ricemath.special.lambert_w0(1));
 ```
 ```text
@@ -2222,41 +2203,18 @@ fprintf('%.12g\n', ricemath.special.lambert_w0(1));
 - **In plain words:** Gives the lower branch W-1 of the Lambert W function. Use it for the second solution of w*exp(w) = x.
 
 - **Call:** `y = ricemath.special.lambert_wm1(x)`, or `[y, err] = ricemath.special.lambert_wm1(x)`.
-=======
-fprintf('%.12g\n', ricemath.special.log1pexp(30.0));
-```
-```text
-30
-```
-
-- **Method:** x + ln(1 + e^-x) above 0, ln(1 + e^x) below.
-
-### `log1mexp`
-
-- **In plain words:** Gives ln(1 - e^x) for x at most 0. It stays exact for small absolute x.
-
-- **Call:** `y = ricemath.special.log1mexp(x)`, or `[y, err] = ricemath.special.log1mexp(x)`.
->>>>>>> origin/dev-001
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-<<<<<<< HEAD
 | `x` | `double` or `single` array | any | real input | finite real number. |
 
 - **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of the lower branch W-1 of the Lambert W function: the solution w of w*exp(w) = x with w <= -1. Valid input: -1/e <= x < 0.
 - **Errors:** An input is outside the limits (-1/e <= x < 0) (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`; or use the two-output form and read `err.kind_name`.
-=======
-| `x` | `double` or `single` array | none | A real number. | At most 0. |
-
-- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. ln(1 - e^x). It is -infinity at 0.
-- **Errors:** an input is outside its limits (invalid input). MATLAB throws `ricemath:special:invalid_input`. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
->>>>>>> origin/dev-001
 - **Example:**
 
 <!-- function example -->
 ```matlab
-<<<<<<< HEAD
 fprintf('%.12g\n', ricemath.special.lambert_wm1(-0.2));
 ```
 ```text
@@ -2270,42 +2228,18 @@ fprintf('%.12g\n', ricemath.special.lambert_wm1(-0.2));
 - **In plain words:** Gives the Wright omega function. Use it where W(exp(x)) is needed without overflow for large x.
 
 - **Call:** `y = ricemath.special.wright_omega(x)`, or `[y, err] = ricemath.special.wright_omega(x)`.
-=======
-fprintf('%.12g\n', ricemath.special.log1mexp(-1e-10));
-```
-```text
--23.02585093
-```
-
-- **Method:** ln(-expm1(x)) near 0 and ln_1p(-e^x) far from 0.
-
-### `logaddexp`
-
-- **In plain words:** Gives ln(e^a + e^b) without overflow.
-
-- **Call:** `y = ricemath.special.logaddexp(a, b)`, or `[y, err] = ricemath.special.logaddexp(a, b)`.
->>>>>>> origin/dev-001
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-<<<<<<< HEAD
 | `x` | `double` or `single` array | any | real input | finite real number. |
 
 - **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of the Wright omega function: the solution w of w + ln(w) = x. Valid input: finite real number.
 - **Errors:** An input is outside the limits (finite real number) (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`; or use the two-output form and read `err.kind_name`.
-=======
-| `a` | `double` or `single` array | none | A real number. | Any. |
-| `b` | `double` or `single` array | none | A real number. | Any. |
-
-- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. ln(e^a + e^b).
-- **Errors:** none for a real input. A NaN gives NaN. With two outputs, `err` is empty.
->>>>>>> origin/dev-001
 - **Example:**
 
 <!-- function example -->
 ```matlab
-<<<<<<< HEAD
 fprintf('%.12g\n', ricemath.special.wright_omega(1));
 ```
 ```text
@@ -2319,42 +2253,18 @@ fprintf('%.12g\n', ricemath.special.wright_omega(1));
 - **In plain words:** Gives the derivative of W0(x).
 
 - **Call:** `y = ricemath.special.lambert_w0_prime(x)`, or `[y, err] = ricemath.special.lambert_w0_prime(x)`.
-=======
-fprintf('%.12g\n', ricemath.special.logaddexp(1000.0, 1000.0));
-```
-```text
-1000.69314718
-```
-
-- **Method:** The larger argument plus ln_1p of e to the difference.
-
-### `logsubexp`
-
-- **In plain words:** Gives ln(e^a - e^b) for a at least b.
-
-- **Call:** `y = ricemath.special.logsubexp(a, b)`, or `[y, err] = ricemath.special.logsubexp(a, b)`.
->>>>>>> origin/dev-001
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-<<<<<<< HEAD
 | `x` | `double` or `single` array | any | real input | finite real number. |
 
 - **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). Unit: the inverse of the unit of x. The value of the derivative of W0 at x. Valid input: x > -1/e.
 - **Errors:** An input is outside the limits (x > -1/e) (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`; or use the two-output form and read `err.kind_name`.
-=======
-| `a` | `double` or `single` array | none | A real number. | At least `b`. |
-| `b` | `double` or `single` array | none | A real number. | At most `a`. |
-
-- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. ln(e^a - e^b).
-- **Errors:** an input is outside its limits (invalid input). MATLAB throws `ricemath:special:invalid_input`. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
->>>>>>> origin/dev-001
 - **Example:**
 
 <!-- function example -->
 ```matlab
-<<<<<<< HEAD
 fprintf('%.12g\n', ricemath.special.lambert_w0_prime(1));
 ```
 ```text
@@ -2368,41 +2278,18 @@ fprintf('%.12g\n', ricemath.special.lambert_w0_prime(1));
 - **In plain words:** Gives the derivative of W-1(x).
 
 - **Call:** `y = ricemath.special.lambert_wm1_prime(x)`, or `[y, err] = ricemath.special.lambert_wm1_prime(x)`.
-=======
-fprintf('%.12g\n', ricemath.special.logsubexp(2.0, 1.0));
-```
-```text
-1.54132485461
-```
-
-- **Method:** a + log1mexp(b - a).
-
-### `logit`
-
-- **In plain words:** Gives ln(p / (1 - p)), the inverse of expit.
-
-- **Call:** `y = ricemath.special.logit(p)`, or `[y, err] = ricemath.special.logit(p)`.
->>>>>>> origin/dev-001
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-<<<<<<< HEAD
 | `x` | `double` or `single` array | any | real input | finite real number. |
 
 - **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). Unit: the inverse of the unit of x. The value of the derivative of W-1 at x. Valid input: -1/e < x < 0.
 - **Errors:** An input is outside the limits (-1/e < x < 0) (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`; or use the two-output form and read `err.kind_name`.
-=======
-| `p` | `double` or `single` array | none | A chance. | From 0 to 1. |
-
-- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. ln(p / (1 - p)). It is -infinity at 0 and +infinity at 1.
-- **Errors:** an input is outside its limits (invalid input). MATLAB throws `ricemath:special:invalid_input`. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
->>>>>>> origin/dev-001
 - **Example:**
 
 <!-- function example -->
 ```matlab
-<<<<<<< HEAD
 fprintf('%.12g\n', ricemath.special.lambert_wm1_prime(-0.2));
 ```
 ```text
@@ -2416,51 +2303,24 @@ fprintf('%.12g\n', ricemath.special.lambert_wm1_prime(-0.2));
 - **In plain words:** Gives the derivative of the Wright omega function.
 
 - **Call:** `y = ricemath.special.wright_omega_prime(x)`, or `[y, err] = ricemath.special.wright_omega_prime(x)`.
-=======
-fprintf('%.12g\n', ricemath.special.logit(0.25));
-```
-```text
--1.09861228867
-```
-
-- **Method:** ln_1p of (2p - 1) / (1 - p) near the middle, ln(p) - ln_1p(-p) elsewhere.
-
-### `expit`
-
-- **In plain words:** Gives 1 / (1 + e^-x), the logistic function.
-
-- **Call:** `y = ricemath.special.expit(x)`, or `[y, err] = ricemath.special.expit(x)`.
->>>>>>> origin/dev-001
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-<<<<<<< HEAD
 | `x` | `double` or `single` array | any | real input | finite real number. |
 
 - **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of the derivative of the Wright omega function at x. Valid input: finite real number.
 - **Errors:** An input is outside the limits (finite real number) (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`; or use the two-output form and read `err.kind_name`.
-=======
-| `x` | `double` or `single` array | none | A real number. | Any. |
-
-- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. A value from 0 to 1.
-- **Errors:** none for a real input. A NaN gives NaN. With two outputs, `err` is empty.
->>>>>>> origin/dev-001
 - **Example:**
 
 <!-- function example -->
 ```matlab
-<<<<<<< HEAD
 fprintf('%.12g\n', ricemath.special.wright_omega_prime(1));
-=======
-fprintf('%.12g\n', ricemath.special.expit(0.0));
->>>>>>> origin/dev-001
 ```
 ```text
 0.5
 ```
 
-<<<<<<< HEAD
 - **Method:** The same Rust core as every other language.
 
 ### `lambert_w0_branch`
@@ -2468,35 +2328,18 @@ fprintf('%.12g\n', ricemath.special.expit(0.0));
 - **In plain words:** Gives W0(-1/e + p). The input is the distance p from the branch point, so the result keeps its accuracy near -1/e.
 
 - **Call:** `y = ricemath.special.lambert_w0_branch(p)`, or `[y, err] = ricemath.special.lambert_w0_branch(p)`.
-=======
-- **Method:** One form for x below 0 and the mirror form above, so e^|x| never overflows.
-
-### `log_expit`
-
-- **In plain words:** Gives ln(expit(x)) without loss for large |x|.
-
-- **Call:** `y = ricemath.special.log_expit(x)`, or `[y, err] = ricemath.special.log_expit(x)`.
->>>>>>> origin/dev-001
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-<<<<<<< HEAD
 | `p` | `double` or `single` array | same unit as `x` | real input | finite real number. |
 
 - **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of W0 at the point -1/e + p. Valid input: p >= 0.
 - **Errors:** An input is outside the limits (p >= 0) (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`; or use the two-output form and read `err.kind_name`.
-=======
-| `x` | `double` or `single` array | none | A real number. | Any. |
-
-- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. ln(1 / (1 + e^-x)). It is at most 0.
-- **Errors:** none for a real input. A NaN gives NaN. With two outputs, `err` is empty.
->>>>>>> origin/dev-001
 - **Example:**
 
 <!-- function example -->
 ```matlab
-<<<<<<< HEAD
 fprintf('%.12g\n', ricemath.special.lambert_w0_branch(0.01));
 ```
 ```text
@@ -2510,42 +2353,18 @@ fprintf('%.12g\n', ricemath.special.lambert_w0_branch(0.01));
 - **In plain words:** Gives W-1(-1/e + p). The input is the distance p from the branch point, so the result keeps its accuracy near -1/e.
 
 - **Call:** `y = ricemath.special.lambert_wm1_branch(p)`, or `[y, err] = ricemath.special.lambert_wm1_branch(p)`.
-=======
-fprintf('%.12g\n', ricemath.special.log_expit(-40.0));
-```
-```text
--40
-```
-
-- **Method:** -log1pexp(-x).
-
-### `xlogy`
-
-- **In plain words:** Gives x times ln(y), and 0 when x is 0.
-
-- **Call:** `y = ricemath.special.xlogy(x, y)`, or `[y, err] = ricemath.special.xlogy(x, y)`.
->>>>>>> origin/dev-001
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-<<<<<<< HEAD
 | `p` | `double` or `single` array | same unit as `x` | real input | finite real number. |
 
 - **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of W-1 at the point -1/e + p. Valid input: 0 <= p < 1/e.
 - **Errors:** An input is outside the limits (0 <= p < 1/e) (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`; or use the two-output form and read `err.kind_name`.
-=======
-| `x` | `double` or `single` array | none | A real number. | Any. |
-| `y` | `double` or `single` array | none | A real number. | Any. |
-
-- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. x ln(y), with 0 when x = 0.
-- **Errors:** none for a real input. A NaN gives NaN. With two outputs, `err` is empty.
->>>>>>> origin/dev-001
 - **Example:**
 
 <!-- function example -->
 ```matlab
-<<<<<<< HEAD
 fprintf('%.12g\n', ricemath.special.lambert_wm1_branch(0.01));
 ```
 ```text
@@ -2559,42 +2378,18 @@ fprintf('%.12g\n', ricemath.special.lambert_wm1_branch(0.01));
 - **In plain words:** Gives the derivative of W0 at -1/e + p, with the distance p from the branch point as input.
 
 - **Call:** `y = ricemath.special.lambert_w0_prime_branch(p)`, or `[y, err] = ricemath.special.lambert_w0_prime_branch(p)`.
-=======
-fprintf('%.12g\n', ricemath.special.xlogy(0.0, 0.0));
-```
-```text
-0
-```
-
-- **Method:** A check for x = 0 before the product.
-
-### `xlog1py`
-
-- **In plain words:** Gives x times ln(1 + y), and 0 when x is 0.
-
-- **Call:** `y = ricemath.special.xlog1py(x, y)`, or `[y, err] = ricemath.special.xlog1py(x, y)`.
->>>>>>> origin/dev-001
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-<<<<<<< HEAD
 | `p` | `double` or `single` array | same unit as `x` | real input | finite real number. |
 
 - **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of the derivative of W0 at the point -1/e + p. Valid input: p > 0.
 - **Errors:** An input is outside the limits (p > 0) (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`; or use the two-output form and read `err.kind_name`.
-=======
-| `x` | `double` or `single` array | none | A real number. | Any. |
-| `y` | `double` or `single` array | none | A real number. | Any. |
-
-- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. x ln(1 + y), with 0 when x = 0.
-- **Errors:** none for a real input. A NaN gives NaN. With two outputs, `err` is empty.
->>>>>>> origin/dev-001
 - **Example:**
 
 <!-- function example -->
 ```matlab
-<<<<<<< HEAD
 fprintf('%.12g\n', ricemath.special.lambert_w0_prime_branch(0.01));
 ```
 ```text
@@ -2608,41 +2403,18 @@ fprintf('%.12g\n', ricemath.special.lambert_w0_prime_branch(0.01));
 - **In plain words:** Gives the derivative of W-1 at -1/e + p, with the distance p from the branch point as input.
 
 - **Call:** `y = ricemath.special.lambert_wm1_prime_branch(p)`, or `[y, err] = ricemath.special.lambert_wm1_prime_branch(p)`.
-=======
-fprintf('%.12g\n', ricemath.special.xlog1py(2.0, 1e-20));
-```
-```text
-2e-20
-```
-
-- **Method:** A check for x = 0 and ln_1p for the logarithm.
-
-### `entr`
-
-- **In plain words:** Gives the entropy term -x ln(x) for x at least 0.
-
-- **Call:** `y = ricemath.special.entr(x)`, or `[y, err] = ricemath.special.entr(x)`.
->>>>>>> origin/dev-001
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-<<<<<<< HEAD
 | `p` | `double` or `single` array | same unit as `x` | real input | finite real number. |
 
 - **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of the derivative of W-1 at the point -1/e + p. Valid input: 0 < p < 1/e.
 - **Errors:** An input is outside the limits (0 < p < 1/e) (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`; or use the two-output form and read `err.kind_name`.
-=======
-| `x` | `double` or `single` array | none | A real number. | Any. |
-
-- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. -x ln(x). It is 0 at 0 and -infinity for x below 0.
-- **Errors:** none for a real input. A NaN gives NaN. With two outputs, `err` is empty.
->>>>>>> origin/dev-001
 - **Example:**
 
 <!-- function example -->
 ```matlab
-<<<<<<< HEAD
 fprintf('%.12g\n', ricemath.special.lambert_wm1_prime_branch(0.01));
 ```
 ```text
@@ -2656,44 +2428,20 @@ fprintf('%.12g\n', ricemath.special.lambert_wm1_prime_branch(0.01));
 - **In plain words:** Gives the Voigt line profile: a Gaussian of standard deviation sigma convolved with a Lorentzian of half width gamma. Its area is 1. Use it for spectral lines.
 
 - **Call:** `y = ricemath.special.voigt_profile(x, sigma, gamma)`, or `[y, err] = ricemath.special.voigt_profile(x, sigma, gamma)`.
-=======
-fprintf('%.12g\n', ricemath.special.entr(0.5));
-```
-```text
-0.34657359028
-```
-
-- **Method:** A check for x = 0 and for x below 0.
-
-### `rel_entr`
-
-- **In plain words:** Gives the relative entropy term x ln(x / y).
-
-- **Call:** `y = ricemath.special.rel_entr(x, y)`, or `[y, err] = ricemath.special.rel_entr(x, y)`.
->>>>>>> origin/dev-001
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-<<<<<<< HEAD
 | `x` | `double` or `single` array | any | real input | finite real number. |
 | `sigma` | `double` or `single` array | same unit as `x` | real input | finite real number. |
 | `gamma` | `double` or `single` array | same unit as `x` | real input | finite real number. |
 
 - **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). Unit: the inverse of the unit of x. The value of the Voigt line profile. Valid input: sigma >= 0 and gamma >= 0, not both zero.
 - **Errors:** An input is outside the limits (sigma >= 0 and gamma >= 0, not both zero) (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`; or use the two-output form and read `err.kind_name`.
-=======
-| `x` | `double` or `single` array | none | A real number. | Any. |
-| `y` | `double` or `single` array | none | A real number. | Any. |
-
-- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. x ln(x / y), with 0 when x = y = 0.
-- **Errors:** none for a real input. A NaN gives NaN. With two outputs, `err` is empty.
->>>>>>> origin/dev-001
 - **Example:**
 
 <!-- function example -->
 ```matlab
-<<<<<<< HEAD
 fprintf('%.12g\n', ricemath.special.voigt_profile(0.5, 1, 0.5));
 ```
 ```text
@@ -2707,43 +2455,20 @@ fprintf('%.12g\n', ricemath.special.voigt_profile(0.5, 1, 0.5));
 - **In plain words:** Gives the derivative of the Voigt line profile with respect to x.
 
 - **Call:** `y = ricemath.special.voigt_profile_dx(x, sigma, gamma)`, or `[y, err] = ricemath.special.voigt_profile_dx(x, sigma, gamma)`.
-=======
-fprintf('%.12g\n', ricemath.special.rel_entr(0.5, 0.25));
-```
-```text
-0.34657359028
-```
-
-- **Method:** Cases for zero and negative arguments, then x ln(x / y).
-
-### `sinc`
-
-- **In plain words:** Gives sin(x) / x, and 1 at 0.
-
-- **Call:** `y = ricemath.special.sinc(x)`, or `[y, err] = ricemath.special.sinc(x)`.
->>>>>>> origin/dev-001
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-<<<<<<< HEAD
 | `x` | `double` or `single` array | any | real input | finite real number. |
 | `sigma` | `double` or `single` array | same unit as `x` | real input | finite real number. |
 | `gamma` | `double` or `single` array | same unit as `x` | real input | finite real number. |
 
 - **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). Unit: the inverse square of the unit of x. The value of the derivative of the Voigt profile with respect to x. Valid input: sigma >= 0 and gamma >= 0, not both zero.
 - **Errors:** An input is outside the limits (sigma >= 0 and gamma >= 0, not both zero) (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`; or use the two-output form and read `err.kind_name`.
-=======
-| `x` | `double` or `single` array | none | A real number. | Any. |
-
-- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. sin(x) / x.
-- **Errors:** none for a real input. A NaN gives NaN. With two outputs, `err` is empty.
->>>>>>> origin/dev-001
 - **Example:**
 
 <!-- function example -->
 ```matlab
-<<<<<<< HEAD
 fprintf('%.12g\n', ricemath.special.voigt_profile_dx(0.5, 1, 0.5));
 ```
 ```text
@@ -2757,43 +2482,20 @@ fprintf('%.12g\n', ricemath.special.voigt_profile_dx(0.5, 1, 0.5));
 - **In plain words:** Gives the derivative of the Voigt line profile with respect to sigma.
 
 - **Call:** `y = ricemath.special.voigt_profile_dsigma(x, sigma, gamma)`, or `[y, err] = ricemath.special.voigt_profile_dsigma(x, sigma, gamma)`.
-=======
-fprintf('%.12g\n', ricemath.special.sinc(3.0));
-```
-```text
-0.0470400026866
-```
-
-- **Method:** A series near 0 and the quotient elsewhere.
-
-### `sinc_pi`
-
-- **In plain words:** Gives sin(pi x) / (pi x), and 1 at 0. It is the NumPy sinc.
-
-- **Call:** `y = ricemath.special.sinc_pi(x)`, or `[y, err] = ricemath.special.sinc_pi(x)`.
->>>>>>> origin/dev-001
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-<<<<<<< HEAD
 | `x` | `double` or `single` array | any | real input | finite real number. |
 | `sigma` | `double` or `single` array | same unit as `x` | real input | finite real number. |
 | `gamma` | `double` or `single` array | same unit as `x` | real input | finite real number. |
 
 - **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). Unit: the inverse square of the unit of x. The value of the derivative of the Voigt profile with respect to sigma. Valid input: sigma >= 0 and gamma >= 0, not both zero.
 - **Errors:** An input is outside the limits (sigma >= 0 and gamma >= 0, not both zero) (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`; or use the two-output form and read `err.kind_name`.
-=======
-| `x` | `double` or `single` array | none | A real number. | Any. |
-
-- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. sin(pi x) / (pi x).
-- **Errors:** none for a real input. A NaN gives NaN. With two outputs, `err` is empty.
->>>>>>> origin/dev-001
 - **Example:**
 
 <!-- function example -->
 ```matlab
-<<<<<<< HEAD
 fprintf('%.12g\n', ricemath.special.voigt_profile_dsigma(0.5, 1, 0.5));
 ```
 ```text
@@ -2807,7 +2509,350 @@ fprintf('%.12g\n', ricemath.special.voigt_profile_dsigma(0.5, 1, 0.5));
 - **In plain words:** Gives the derivative of the Voigt line profile with respect to gamma.
 
 - **Call:** `y = ricemath.special.voigt_profile_dgamma(x, sigma, gamma)`, or `[y, err] = ricemath.special.voigt_profile_dgamma(x, sigma, gamma)`.
-=======
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | any | real input | finite real number. |
+| `sigma` | `double` or `single` array | same unit as `x` | real input | finite real number. |
+| `gamma` | `double` or `single` array | same unit as `x` | real input | finite real number. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). Unit: the inverse square of the unit of x. The value of the derivative of the Voigt profile with respect to gamma. Valid input: sigma >= 0 and gamma >= 0, not both zero.
+- **Errors:** An input is outside the limits (sigma >= 0 and gamma >= 0, not both zero) (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`; or use the two-output form and read `err.kind_name`.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.voigt_profile_dgamma(0.5, 1, 0.5));
+```
+```text
+-0.148052938988
+```
+
+- **Method:** The same Rust core as every other language.
+
+### `log1pexp`
+
+- **In plain words:** Gives ln(1 + e^x) without overflow. It is the softplus function.
+
+- **Call:** `y = ricemath.special.log1pexp(x)`, or `[y, err] = ricemath.special.log1pexp(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | A real number. | Any. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. ln(1 + e^x).
+- **Errors:** none for a real input. A NaN gives NaN. With two outputs, `err` is empty.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.log1pexp(30.0));
+```
+```text
+30
+```
+
+- **Method:** x + ln(1 + e^-x) above 0, ln(1 + e^x) below.
+
+### `log1mexp`
+
+- **In plain words:** Gives ln(1 - e^x) for x at most 0. It stays exact for small absolute x.
+
+- **Call:** `y = ricemath.special.log1mexp(x)`, or `[y, err] = ricemath.special.log1mexp(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | A real number. | At most 0. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. ln(1 - e^x). It is -infinity at 0.
+- **Errors:** an input is outside its limits (invalid input). MATLAB throws `ricemath:special:invalid_input`. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.log1mexp(-1e-10));
+```
+```text
+-23.02585093
+```
+
+- **Method:** ln(-expm1(x)) near 0 and ln_1p(-e^x) far from 0.
+
+### `logaddexp`
+
+- **In plain words:** Gives ln(e^a + e^b) without overflow.
+
+- **Call:** `y = ricemath.special.logaddexp(a, b)`, or `[y, err] = ricemath.special.logaddexp(a, b)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `double` or `single` array | none | A real number. | Any. |
+| `b` | `double` or `single` array | none | A real number. | Any. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. ln(e^a + e^b).
+- **Errors:** none for a real input. A NaN gives NaN. With two outputs, `err` is empty.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.logaddexp(1000.0, 1000.0));
+```
+```text
+1000.69314718
+```
+
+- **Method:** The larger argument plus ln_1p of e to the difference.
+
+### `logsubexp`
+
+- **In plain words:** Gives ln(e^a - e^b) for a at least b.
+
+- **Call:** `y = ricemath.special.logsubexp(a, b)`, or `[y, err] = ricemath.special.logsubexp(a, b)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `double` or `single` array | none | A real number. | At least `b`. |
+| `b` | `double` or `single` array | none | A real number. | At most `a`. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. ln(e^a - e^b).
+- **Errors:** an input is outside its limits (invalid input). MATLAB throws `ricemath:special:invalid_input`. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.logsubexp(2.0, 1.0));
+```
+```text
+1.54132485461
+```
+
+- **Method:** a + log1mexp(b - a).
+
+### `logit`
+
+- **In plain words:** Gives ln(p / (1 - p)), the inverse of expit.
+
+- **Call:** `y = ricemath.special.logit(p)`, or `[y, err] = ricemath.special.logit(p)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `double` or `single` array | none | A chance. | From 0 to 1. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. ln(p / (1 - p)). It is -infinity at 0 and +infinity at 1.
+- **Errors:** an input is outside its limits (invalid input). MATLAB throws `ricemath:special:invalid_input`. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.logit(0.25));
+```
+```text
+-1.09861228867
+```
+
+- **Method:** ln_1p of (2p - 1) / (1 - p) near the middle, ln(p) - ln_1p(-p) elsewhere.
+
+### `expit`
+
+- **In plain words:** Gives 1 / (1 + e^-x), the logistic function.
+
+- **Call:** `y = ricemath.special.expit(x)`, or `[y, err] = ricemath.special.expit(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | A real number. | Any. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. A value from 0 to 1.
+- **Errors:** none for a real input. A NaN gives NaN. With two outputs, `err` is empty.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.expit(0.0));
+```
+```text
+0.5
+```
+
+- **Method:** One form for x below 0 and the mirror form above, so e^|x| never overflows.
+
+### `log_expit`
+
+- **In plain words:** Gives ln(expit(x)) without loss for large |x|.
+
+- **Call:** `y = ricemath.special.log_expit(x)`, or `[y, err] = ricemath.special.log_expit(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | A real number. | Any. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. ln(1 / (1 + e^-x)). It is at most 0.
+- **Errors:** none for a real input. A NaN gives NaN. With two outputs, `err` is empty.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.log_expit(-40.0));
+```
+```text
+-40
+```
+
+- **Method:** -log1pexp(-x).
+
+### `xlogy`
+
+- **In plain words:** Gives x times ln(y), and 0 when x is 0.
+
+- **Call:** `y = ricemath.special.xlogy(x, y)`, or `[y, err] = ricemath.special.xlogy(x, y)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | A real number. | Any. |
+| `y` | `double` or `single` array | none | A real number. | Any. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. x ln(y), with 0 when x = 0.
+- **Errors:** none for a real input. A NaN gives NaN. With two outputs, `err` is empty.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.xlogy(0.0, 0.0));
+```
+```text
+0
+```
+
+- **Method:** A check for x = 0 before the product.
+
+### `xlog1py`
+
+- **In plain words:** Gives x times ln(1 + y), and 0 when x is 0.
+
+- **Call:** `y = ricemath.special.xlog1py(x, y)`, or `[y, err] = ricemath.special.xlog1py(x, y)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | A real number. | Any. |
+| `y` | `double` or `single` array | none | A real number. | Any. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. x ln(1 + y), with 0 when x = 0.
+- **Errors:** none for a real input. A NaN gives NaN. With two outputs, `err` is empty.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.xlog1py(2.0, 1e-20));
+```
+```text
+2e-20
+```
+
+- **Method:** A check for x = 0 and ln_1p for the logarithm.
+
+### `entr`
+
+- **In plain words:** Gives the entropy term -x ln(x) for x at least 0.
+
+- **Call:** `y = ricemath.special.entr(x)`, or `[y, err] = ricemath.special.entr(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | A real number. | Any. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. -x ln(x). It is 0 at 0 and -infinity for x below 0.
+- **Errors:** none for a real input. A NaN gives NaN. With two outputs, `err` is empty.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.entr(0.5));
+```
+```text
+0.34657359028
+```
+
+- **Method:** A check for x = 0 and for x below 0.
+
+### `rel_entr`
+
+- **In plain words:** Gives the relative entropy term x ln(x / y).
+
+- **Call:** `y = ricemath.special.rel_entr(x, y)`, or `[y, err] = ricemath.special.rel_entr(x, y)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | A real number. | Any. |
+| `y` | `double` or `single` array | none | A real number. | Any. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. x ln(x / y), with 0 when x = y = 0.
+- **Errors:** none for a real input. A NaN gives NaN. With two outputs, `err` is empty.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.rel_entr(0.5, 0.25));
+```
+```text
+0.34657359028
+```
+
+- **Method:** Cases for zero and negative arguments, then x ln(x / y).
+
+### `sinc`
+
+- **In plain words:** Gives sin(x) / x, and 1 at 0.
+
+- **Call:** `y = ricemath.special.sinc(x)`, or `[y, err] = ricemath.special.sinc(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | A real number. | Any. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. sin(x) / x.
+- **Errors:** none for a real input. A NaN gives NaN. With two outputs, `err` is empty.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.sinc(3.0));
+```
+```text
+0.0470400026866
+```
+
+- **Method:** A series near 0 and the quotient elsewhere.
+
+### `sinc_pi`
+
+- **In plain words:** Gives sin(pi x) / (pi x), and 1 at 0. It is the NumPy sinc.
+
+- **Call:** `y = ricemath.special.sinc_pi(x)`, or `[y, err] = ricemath.special.sinc_pi(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | A real number. | Any. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. sin(pi x) / (pi x).
+- **Errors:** none for a real input. A NaN gives NaN. With two outputs, `err` is empty.
+- **Example:**
+
+<!-- function example -->
+```matlab
 fprintf('%.12g\n', ricemath.special.sinc_pi(0.5));
 ```
 ```text
@@ -2821,37 +2866,18 @@ fprintf('%.12g\n', ricemath.special.sinc_pi(0.5));
 - **In plain words:** Gives cos(x) - 1 without loss for small x.
 
 - **Call:** `y = ricemath.special.cosm1(x)`, or `[y, err] = ricemath.special.cosm1(x)`.
->>>>>>> origin/dev-001
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-<<<<<<< HEAD
-| `x` | `double` or `single` array | any | real input | finite real number. |
-| `sigma` | `double` or `single` array | same unit as `x` | real input | finite real number. |
-| `gamma` | `double` or `single` array | same unit as `x` | real input | finite real number. |
-
-- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). Unit: the inverse square of the unit of x. The value of the derivative of the Voigt profile with respect to gamma. Valid input: sigma >= 0 and gamma >= 0, not both zero.
-- **Errors:** An input is outside the limits (sigma >= 0 and gamma >= 0, not both zero) (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`; or use the two-output form and read `err.kind_name`.
-=======
 | `x` | `double` or `single` array | none | A real number. | Any. |
 
 - **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. cos(x) - 1.
 - **Errors:** none for a real input. A NaN gives NaN. With two outputs, `err` is empty.
->>>>>>> origin/dev-001
 - **Example:**
 
 <!-- function example -->
 ```matlab
-<<<<<<< HEAD
-fprintf('%.12g\n', ricemath.special.voigt_profile_dgamma(0.5, 1, 0.5));
-```
-```text
--0.148052938988
-```
-
-- **Method:** The same Rust core as every other language.
-=======
 fprintf('%.12g\n', ricemath.special.cosm1(1e-05));
 ```
 ```text
@@ -2991,7 +3017,6 @@ fprintf('%.12g\n', ricemath.special.hypot3(3.0, 4.0, 12.0));
 ### `logsumexp`
 
 MATLAB and Octave do not offer `logsumexp`, `logsumexp_weighted` and their `_f32` forms. The wrappers of this package take one value for each argument, and the C export takes a pointer and a length. Use `log(sum(exp(x - max(x)))) + max(x)` for a vector, or the C library directly.
->>>>>>> origin/dev-001
 
 ## Errors
 
@@ -3100,6 +3125,20 @@ These notes are for maintainers.
 | `rm_special_zeta` / `rm_special_zeta_f32` | `ricemath.special.zeta(s)` | `s` | `y`, `err` |
 | `rm_special_zetac` / `rm_special_zetac_f32` | `ricemath.special.zetac(s)` | `s` | `y`, `err` |
 | `rm_special_version` | `ricemath.special.version()` | none | version character vector |
+| `rm_special_lambert_w0` / `rm_special_lambert_w0_f32` | `ricemath.special.lambert_w0(x)` | `x` | `y`, `err` |
+| `rm_special_lambert_wm1` / `rm_special_lambert_wm1_f32` | `ricemath.special.lambert_wm1(x)` | `x` | `y`, `err` |
+| `rm_special_wright_omega` / `rm_special_wright_omega_f32` | `ricemath.special.wright_omega(x)` | `x` | `y`, `err` |
+| `rm_special_lambert_w0_prime` / `rm_special_lambert_w0_prime_f32` | `ricemath.special.lambert_w0_prime(x)` | `x` | `y`, `err` |
+| `rm_special_lambert_wm1_prime` / `rm_special_lambert_wm1_prime_f32` | `ricemath.special.lambert_wm1_prime(x)` | `x` | `y`, `err` |
+| `rm_special_wright_omega_prime` / `rm_special_wright_omega_prime_f32` | `ricemath.special.wright_omega_prime(x)` | `x` | `y`, `err` |
+| `rm_special_lambert_w0_branch` / `rm_special_lambert_w0_branch_f32` | `ricemath.special.lambert_w0_branch(p)` | `p` | `y`, `err` |
+| `rm_special_lambert_wm1_branch` / `rm_special_lambert_wm1_branch_f32` | `ricemath.special.lambert_wm1_branch(p)` | `p` | `y`, `err` |
+| `rm_special_lambert_w0_prime_branch` / `rm_special_lambert_w0_prime_branch_f32` | `ricemath.special.lambert_w0_prime_branch(p)` | `p` | `y`, `err` |
+| `rm_special_lambert_wm1_prime_branch` / `rm_special_lambert_wm1_prime_branch_f32` | `ricemath.special.lambert_wm1_prime_branch(p)` | `p` | `y`, `err` |
+| `rm_special_voigt_profile` / `rm_special_voigt_profile_f32` | `ricemath.special.voigt_profile(x, sigma, gamma)` | `x, sigma, gamma` | `y`, `err` |
+| `rm_special_voigt_profile_dx` / `rm_special_voigt_profile_dx_f32` | `ricemath.special.voigt_profile_dx(x, sigma, gamma)` | `x, sigma, gamma` | `y`, `err` |
+| `rm_special_voigt_profile_dsigma` / `rm_special_voigt_profile_dsigma_f32` | `ricemath.special.voigt_profile_dsigma(x, sigma, gamma)` | `x, sigma, gamma` | `y`, `err` |
+| `rm_special_voigt_profile_dgamma` / `rm_special_voigt_profile_dgamma_f32` | `ricemath.special.voigt_profile_dgamma(x, sigma, gamma)` | `x, sigma, gamma` | `y`, `err` |
 | `rm_special_lambert_w0` / `rm_special_lambert_w0_f32` | `ricemath.special.lambert_w0(x)` | `x` | `y`, `err` |
 | `rm_special_lambert_wm1` / `rm_special_lambert_wm1_f32` | `ricemath.special.lambert_wm1(x)` | `x` | `y`, `err` |
 | `rm_special_wright_omega` / `rm_special_wright_omega_f32` | `ricemath.special.wright_omega(x)` | `x` | `y`, `err` |

@@ -4,5 +4,65 @@ Release notes for users of ricemath-special.
 
 ## Unreleased
 
+- C, Java and C#: the Lambert W, Wright omega, Faddeeva, complex error and Voigt profile functions (`double` and `float` forms). The four complex functions give the real and the imaginary part in two values. The measured forms and the other languages follow.
 - Excel add-in: `tools/gate.sh` now checks that each C function with an uncertainty form has a `_U` function in the add-in (`tests/xll_uncertain_coverage.rs`). See docs/excel-xll.md.
 - Go: every function with a `_u` or `_propagate` form in the C header has a `U` or `Propagate` form in `go/`. The gate runs `tests/go_uncertain_coverage.rs`, which fails when one form is missing.
+- Rust: the module `hyp1f1` with Kummer's function `hyp1f1(a, b, x)`, its regularized form `hyp1f1_regularized` (finite at b = 0, -1, ...), `ln_hyp1f1`, Tricomi's function `hyperu(a, b, x)` for x > 0, the uncertainty forms `hyp1f1_u` and `hyperu_u` (in x), and the `f32` forms `hyp1f1_f32`, `hyp1f1_regularized_f32`, `ln_hyp1f1_f32` and `hyperu_f32`. No other language has them yet.
+- Rust: `hyp2f1` and `hyp2f1_regularized` now cover `-1 <= x < 0` and `0.3 <= x <= 0.9` with two transformations (checked against mpmath); worst relative error 3.2e-15 on 3263 points, and the sub-regions that still return "not supported" are listed in docs/expansion/gauss-hypergeometric-rs.md. `hyp2f1(a, b, c, -1)` no longer returns "not supported".
+- Ada: Measured forms of `Erfi`, `Ln_Erfc`, `Normal_Cdf`, `Ln_Normal_Cdf`, `Ln_Pochhammer`, `Binomial`, `Ln_Binomial`, `Beta_Inc_C`, `Student_T_Cdf`, `F_Cdf`, `F_Sf`, `Binomial_Cdf`, `Expint_E1`, `Expint_En` and `Polygamma` in `Ricemath_Special.Uncertain`; every C function with an uncertainty form now has one in Ada, and `tools/gate.sh` checks it. See docs/ada.md.
+- Python: the workflow builds a source package (works without a built C library) and wheels for free-threaded Python 3.14t; both are workflow artifacts, not on PyPI yet.
+- Rust: the module `expint_ei` with the exponential integral `Ei`, the entire function `Ein`, the scaled form `e^-x Ei(x)`, the logarithmic integral `li` and `li(x) - li(2)`, with `_u` and `_propagate` forms. No other language has them yet.
+- Go: the Lambert W function (branches 0 and -1), the Wright omega function, the Faddeeva function, the complex error functions and the Voigt line profile, as pure Go code. See docs/go.md.
+- Rust: the module `stable` with 20 small stable functions (`log1pexp`, `log1mexp`, `logaddexp`, `logsubexp`, `logsumexp`, `logsumexp_weighted`, `logit`, `expit`, `log_expit`, `xlogy`, `xlog1py`, `entr`, `rel_entr`, `sinc`, `sinc_pi`, `cosm1`, `exprel`, `powm1`, `sqrt1pm1`, `log1pmx`, `hypot3`) for `f32` and `f64`, and `_u` forms for six of them.
+- Rust: the modules `fresnel` (Fresnel integrals C and S, auxiliary functions f and g) and `trig_integrals` (sine, cosine, hyperbolic sine and hyperbolic cosine integrals Si, Ci, Shi, Chi, Cin, si, with `_u` and `_propagate` forms). No other language has them yet.
+- C library: the 20 stable helper functions of the Rust module `stable` (`rm_special_log1pexp`, `rm_special_logsumexp` with a pointer and a length, and the others), each for `double` and as `_f32`. No other language has them yet.
+- Python, C#, Java and Perl: the 20 stable helper functions of the C library (`log1pexp`, `logsumexp` with a sequence, array or span, `logit`, `xlogy` and the others), each for `double` and `float`. MATLAB and Octave, R, Fortran, COBOL and Excel do not have them yet.
+- Fortran and COBOL: `tools/gate.sh` now builds and runs the tests of `fortran/` and `cobol/` against the C library and fails when `fpm`, `gfortran` or `cobc` is missing. `fortran/fpm.toml` links the C library. The COBOL dispatch generator skips the fill and zeros functions. COBOL `gamma_sign` is a plain `CALL "rm_special_gamma_sign"` (replayed from the fixtures); it has no `-U` form.
+- Rust: the module `polylog` with the polylogarithm `Li_s(x)` of real order (`x <= 1`), the Fermi-Dirac integrals `F_s(x)` (also the orders -1/2, 1/2 and 3/2) and the Bose-Einstein integral `G_s(x)`, each with `_u` and `_propagate` forms. No other language has them yet.
+- C archives: a new archive for Windows on ARM64, and archives for the processor levels x86-64-v3 and x86-64-v4 on Linux and Windows. See docs/c-api.md.
+- Ada: the package `Ricemath_Special.Erf_Inv` with `Erf_Inv`, `Erfc_Inv`, `Normal_Quantile`, `Normal_Quantile_Upper` and `Ln_Normal_Quantile`. The measured (`Uncertain`) forms of these five are not in Ada yet.
+- Python: 22 more functions of the C library (`beta_inc_c`, `binomial`, `binomial_cdf`, `dilog`, `dirichlet_eta`, `expint_e1`, `expint_en`, `f_cdf`, `f_sf`, `hurwitz_zeta`, `ln_binomial`, `ln_erfc`, `ln_normal_cdf`, `ln_normal_quantile`, `ln_pochhammer`, `normal_cdf`, `normal_quantile`, `normal_quantile_upper`, `polygamma`, `student_t_cdf`, `zeta`, `zetac`), each with an `_f32` form and a form for measured arguments.
+- Rust: the module `faddeeva` with the Faddeeva function `w(z)`, the complex error functions `erf`, `erfc` and `erfi`, the Voigt line profile with its derivatives in x, sigma and gamma, and `voigt_profile_u`. A complex number is a pair `(re, im)`. No other language has them yet.
+- Rust: the module `lambert_w` with the Lambert W function (branches 0 and -1), the Wright omega function, their derivatives, forms that take the distance from the branch point -1/e, and the `_u` forms of the three functions. No other language has them yet.
+- Go: the Bessel functions J, Y, I, K (with the scaled, spherical and fill forms) and the Airy functions with their zeros, as pure Go code. See docs/go.md.
+- Rust: the module `airy` with the Airy functions Ai and Bi, their derivatives, the scaled forms for x >= 0, one call for all four values, and the first n zeros of Ai, Ai', Bi and Bi'. No other language has them yet.
+
+- Rust: the module `bessel` with the Bessel functions J, Y, I, K of integer order (also the scaled forms of I and K), the spherical Bessel functions j and y, and fill functions for the orders 0 to n. No other language has them yet.
+- Optional C header `ricemath_special_uncertain.h` with `_propagate` functions for numbers with an uncertainty.
+- Excel add-in and XLL: a `_U` function beside each function that has an uncertain form; it takes one standard deviation for each input and returns value, std_dev and note. Existing formulas do not change.
+- Python: the existing functions accept objects with `nominal` and `std_dev`; plain calls do not change. New `NearLimitWarning`.
+- Ada: the package `Ricemath_Special.Uncertain` with a `Measured` type and a measured call for 18 functions. Plain Ada calls do not change.
+- Fortran: the types `measured` and `measured_result`, and a measured call with the same generic name (for example `rm_beta`) for 18 functions, with `rm_note_text` for the note. Plain Fortran calls do not change.
+- COBOL: copybook entries ending in `-U` (for example `RM-GAMMA-U`) that call the C functions with the ending `_propagate`, a note field (`RM-U-NOTE-KIND`, `RM-U-NOTE-TEXT`) with a text call, the example `cobol/examples/measured.cob` and the page `cobol/README.md`. Plain COBOL calls do not change.
+- Java: the types `Measured` and `MeasuredResult`, and an overload that takes `Measured` for each function that has an uncertain form, with `near_limit` warnings and a `Propagate` method with arrays. Plain Java calls do not change.
+
+## 0.1.2 (2026-12-14)
+
+- Plain-language pages for the library and for each function, in `docs/pages/`.
+- A page for each language that has no package yet.
+
+## 0.1.1 (2026-12-08)
+
+- Rust crate `ricemath-special` on crates.io.
+- Python package `pyrmathspecial` on PyPI (2026-12-11) and JavaScript package `@ricemath/special` on npm (2026-12-11), both with version 0.1.1.
+- C library `capi/`: static and shared library with a header, every function in `f64` and `f32`, and error details that the caller owns.
+- WebAssembly module `wasm/` and JavaScript wrapper `wasm/js/`; the results match the Rust results bit for bit.
+- Python package `python/ricemath_special`; it uses only the standard library and the results match the Rust results bit for bit.
+
+## 0.1.0 (2026-12-08)
+
+First release of the Rust crate `ricemath-special`, with 21 functions for `f32` and `f64`:
+
+- Gamma family: `gamma`, `ln_gamma`, `gamma_sign`, `digamma`, `trigamma`.
+- Beta function and ratios: `beta`, `ln_beta`, `gamma_ratio`, `pochhammer`.
+- Error functions: `erf`, `erfc`, `erfcx`, `dawson`, `erf_inv`, `erfc_inv`.
+- Incomplete gamma: `gamma_p`, `gamma_q`, `gamma_p_inv`, `gamma_q_inv`.
+- Incomplete beta: `beta_inc`, `beta_inc_inv`.
+- Every function checks its inputs and returns a `Result` with an `Error`.
+- The crate works without the standard library, allocates no memory and has no `unsafe` code.
+- Results are the same on every platform, because the crate uses `libm`.
+- A validation report, `docs/validation-report.json`, gives the largest error of each function.
+- 2026-12-24 SPECIAL-BESSEL-REAL-ORDER-RS-1: new functions bessel_i_nu, bessel_k_nu, bessel_i_nu_scaled, bessel_k_nu_scaled, bessel_ik_nu in src/bessel_real.rs (I and K of real order).
+- 2026-12-24 SPECIAL-BESSEL-REAL-ORDER-RS-2: new functions bessel_j_nu, bessel_y_nu, bessel_jy_nu in src/bessel_real.rs (J and Y of real order; power series region, listed in docs/expansion/bessel-real-order-rs.md).
+- 2026-12-25 SPECIAL-BESSEL-REAL-ORDER-RS-3: Bessel functions of real order complete: `_u` forms (uncertainty in x) bessel_j_nu_u, bessel_y_nu_u, bessel_i_nu_u, bessel_k_nu_u, bessel_i_nu_scaled_u, bessel_k_nu_scaled_u, final note docs/expansion/bessel-real-order-rs.md (the work of the three parts SPECIAL-BESSEL-REAL-ORDER-RS-1 to -3).
+- 2026-12-24 SPECIAL-BESSEL-ZEROS-RS: new functions bessel_j_zero, bessel_y_zero, bessel_j_prime_zero, bessel_j_zeros in src/bessel_zeros.rs (zeros of J_n, Y_n, J_n').

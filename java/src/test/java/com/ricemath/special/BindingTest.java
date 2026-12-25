@@ -344,5 +344,15 @@ public final class BindingTest {
         fixtures(false);
         fixtures(true);
         reference(Path.of(args[0]));
+        dataTables("tests/data/lambert_w/lambert_w.tsv", true, false);
+        dataTables("tests/data/lambert_w/lambert_w_f32.tsv", true, true);
+        dataTables("tests/data/faddeeva/faddeeva.tsv", false, false);
+        dataTables("tests/data/faddeeva/faddeeva_f32.tsv", false, true);
+        lambertVoigtErrors();
         stable(false);
         stable(true);
+        bessel();
+        errors();
+        threads();
+    }
+}
