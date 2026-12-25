@@ -39,6 +39,7 @@ is
          (No_Convergence_Error
             ("the series of the exponential integral did not stop")));
 
+   function Log1p (X : Long_Float) return Long_Float;
    function Log1p (X : Long_Float) return Long_Float is
       U : constant Long_Float := 1.0 + X;
    begin
@@ -48,6 +49,7 @@ is
       return Log (U) * X / (U - 1.0);
    end Log1p;
 
+   function Ei_Series (X : Long_Float) return LR;
    function Ei_Series (X : Long_Float) return LR is
       T : Long_Float := 1.0;
       S : Long_Float := 0.0;
@@ -66,6 +68,7 @@ is
       return No_Converge;
    end Ei_Series;
 
+   function Ein_Series (X : Long_Float) return LR;
    function Ein_Series (X : Long_Float) return LR is
       T : Long_Float := 1.0;
       S : Long_Float := 0.0;
@@ -84,6 +87,7 @@ is
       return No_Converge;
    end Ein_Series;
 
+   function Ei_Taylor_Step (A, Ea, D : Long_Float) return LR;
    function Ei_Taylor_Step (A, Ea, D : Long_Float) return LR is
       C        : Long_Float := 1.0 / A;
       Inv_Fact : Long_Float := 1.0;
@@ -106,6 +110,7 @@ is
       return No_Converge;
    end Ei_Taylor_Step;
 
+   function Ei_Scaled_Asymptotic (X : Long_Float) return Long_Float;
    function Ei_Scaled_Asymptotic (X : Long_Float) return Long_Float is
       T : Long_Float := 1.0;
       S : Long_Float := 1.0;
@@ -123,6 +128,7 @@ is
       return S / X;
    end Ei_Scaled_Asymptotic;
 
+   function Ei_Positive (X : Long_Float) return LR;
    function Ei_Positive (X : Long_Float) return LR is
    begin
       if X >= 0.25 and then X <= 0.5 then
@@ -147,6 +153,7 @@ is
       end;
    end Ei_Positive;
 
+   function E1_Scaled (Y : Long_Float) return LR;
    function E1_Scaled (Y : Long_Float) return LR is
       function Term (J : Positive) return C64.Pair;
       function Term (J : Positive) return C64.Pair is
@@ -176,6 +183,7 @@ is
       end;
    end E1_Scaled;
 
+   function Finite_Value (V : LR) return LR;
    function Finite_Value (V : LR) return LR is
    begin
       if not V.Ok or else abs V.Value <= Long_Float'Last then
@@ -197,6 +205,7 @@ is
       return -Big;
    end Neg_Inf;
 
+   function Ei_F64 (X : Long_Float) return LR;
    function Ei_F64 (X : Long_Float) return LR is
    begin
       if X = 0.0 then
@@ -208,6 +217,7 @@ is
       return Finite_Value (Ei_Positive (X));
    end Ei_F64;
 
+   function Ein_F64 (X : Long_Float) return LR;
    function Ein_F64 (X : Long_Float) return LR is
    begin
       if X = 0.0 then
@@ -245,6 +255,7 @@ is
       end;
    end Ein_F64;
 
+   function Ei_Scaled_F64 (X : Long_Float) return LR;
    function Ei_Scaled_F64 (X : Long_Float) return LR is
    begin
       if X = 0.0 then
@@ -266,6 +277,7 @@ is
       end;
    end Ei_Scaled_F64;
 
+   function Li_F64 (X : Long_Float) return LR;
    function Li_F64 (X : Long_Float) return LR is
    begin
       if X = 0.0 then
@@ -294,6 +306,7 @@ is
       return Ei_F64 (Log (X));
    end Li_F64;
 
+   function Li_Offset_F64 (X : Long_Float) return LR;
    function Li_Offset_F64 (X : Long_Float) return LR is
    begin
       if X <= 2.6 then
@@ -316,6 +329,7 @@ is
       end;
    end Li_Offset_F64;
 
+   function Through (V : LR) return R.Result;
    function Through (V : LR) return R.Result is
    begin
       if not V.Ok then
