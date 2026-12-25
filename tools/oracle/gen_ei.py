@@ -1,7 +1,7 @@
 """Generate Ei, Ein and li oracle rows and method constants; run with python -I and --date YYYY-MM-DD.
 
-Route O: mpmath (hyp2f2 for Ein, ei, li) at 60 digits or more. Route X: scipy.special expi and exp1
-in float64. The method constants of src/ei_consts.rs come from the same mpmath definitions.
+Route O: mpmath (hyp2f2 for Ein, ei, li) at 60 digits or more.
+Route X: scipy.special expi and exp1 in float64. The method constants of src/ei_consts.rs come from the same mpmath definitions.
 """
 
 import argparse
@@ -17,6 +17,7 @@ mp: Any = importlib.import_module("mpmath")
 scipy: Any = importlib.import_module("scipy")
 sp: Any = importlib.import_module("scipy.special")
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
+BAD = (math.nan, math.inf, -math.inf)
 NAMES = (
     "expint_ein",
     "expint_ei",
@@ -27,7 +28,7 @@ NAMES = (
 
 
 def lit(v: float) -> str:
-    """A Rust float literal with digit groups of three after the point."""
+    """Return a Rust float literal with digit groups of three after the point."""
     text = repr(v)
     mant, _, exp = text.partition("e")
     sign = "-" if mant.startswith("-") else ""
@@ -37,52 +38,58 @@ def lit(v: float) -> str:
     return f"{out}e{int(exp)}" if exp else out
 
 
-def x0_value() -> Any:
-    """The positive zero of Ei at 60 digits."""
+def x0_value() -> object:
+    """Return the positive zero of Ei at 70 digits."""
     with mp.workdps(70):
         return mp.findroot(mp.ei, mp.mpf("0.3725074107813666"))
 
 
-def oracle(name: str, x: float) -> Any:
-    """The mpmath value of the function at the double x, or None outside the domain."""
+def oracle(name: str, x: float) -> object:
+    """Return the mpmath value of the function at the double x."""
     digits = 60 + int(0.45 * min(abs(x), 800.0)) + (300 if abs(x) < 1e-100 else 0)
     if name.startswith("log_integral"):
         digits = 90
     with mp.workdps(digits):
         v = mp.mpf(x)
-        if name == "expint_ein":
-            return v * mp.hyp2f2(1, 1, 2, 2, -v)
-        if name == "expint_ei":
-            return mp.ei(v)
-        if name == "expint_ei_scaled":
-            return mp.ei(v) * mp.exp(-v)
-        if name == "log_integral":
-            return mp.li(v)
-        return mp.li(v) - mp.li(2)
+        values = {
+            "expint_ein": lambda: v * mp.hyp2f2(1, 1, 2, 2, -v),
+            "expint_ei": lambda: mp.ei(v),
+            "expint_ei_scaled": lambda: mp.ei(v) * mp.exp(-v),
+            "log_integral": lambda: mp.li(v),
+            "log_integral_offset": lambda: mp.li(v) - mp.li(2),
+        }
+        return values[name]()
+
+
+def ein_peer(x: float) -> float:
+    """Return Ein from scipy, or nan where the formula loses digits."""
+    if x == 0:
+        return 0.0
+    if abs(x) < 1e-2:
+        return math.nan
+    gamma = float(mp.euler)
+    if x > 0:
+        return float(sp.exp1(x) + math.log(x) + gamma)
+    return float(-(sp.expi(-x) - math.log(-x) - gamma))
 
 
 def peer(name: str, x: float) -> float:
-    """The scipy value in float64, or nan where scipy has none."""
+    """Return the scipy value in float64, or nan where scipy has none."""
     with np.errstate(all="ignore"):
-        if name == "expint_ein":
-            if x == 0:
-                return 0.0
-            if abs(x) < 1e-2:
-                return math.nan
-            if x > 0:
-                return float(sp.exp1(x) + math.log(x) + float(mp.euler))
-            return float(-(sp.expi(-x) - math.log(-x) - float(mp.euler)))
-        if name == "expint_ei":
-            return float(sp.expi(x))
-        if name == "expint_ei_scaled":
-            return float(sp.expi(x) * math.exp(-x)) if x < 700 else math.nan
-        if name == "log_integral":
-            return float(sp.expi(math.log(x))) if x > 0 else math.nan
-        return math.nan
+        values = {
+            "expint_ein": lambda: ein_peer(x),
+            "expint_ei": lambda: float(sp.expi(x)),
+            "expint_ei_scaled": lambda: (
+                float(sp.expi(x) * math.exp(-x)) if x < 700 else math.nan
+            ),
+            "log_integral": lambda: float(sp.expi(math.log(x))) if x > 0 else math.nan,
+            "log_integral_offset": lambda: math.nan,
+        }
+        return values[name]()
 
 
 def points() -> dict[str, list[float]]:
-    """The argument lists of each function."""
+    """Return the argument lists of each function."""
     x0 = float(x0_value())
     pos = [10.0 ** (e / 4) for e in range(-1200, 12, 6)] + [
         0.5,
@@ -153,22 +160,25 @@ def row_f64(name: str, x: float) -> list[str] | None:
 
 
 def error_rows() -> list[list[str]]:
-    """Rows with a named error."""
-    out = []
-    for name in NAMES:
-        for x in (math.nan, math.inf, -math.inf):
-            out.append([name, repr(x), "InvalidInput:x", "-", "-", "-", "-"])
-    for x in (-1.0, -1e-300):
-        out.append(["log_integral", repr(x), "InvalidInput:x", "-", "-", "-", "-"])
-    for x in (1.0, 1.9999999999999998, 0.0, -1.0):
-        out.append(
-            ["log_integral_offset", repr(x), "InvalidInput:x", "-", "-", "-", "-"]
-        )
-    out.append(["expint_ei", "0.0", "-inf", "-", "-", "-", "-"])
-    out.append(["log_integral", "1.0", "-inf", "-", "-", "-", "-"])
-    out.append(["expint_ei", "720.0", "NoValue", "-", "-", "-", "-"])
-    out.append(["expint_ein", "-720.0", "NoValue", "-", "-", "-", "-"])
-    return out
+    """Return rows with a named error."""
+    dash = ["-"] * 4
+    out = [[n, repr(x), "InvalidInput:x", *dash[1:], "-"] for n in NAMES for x in BAD]
+    bad = {
+        "log_integral": (-1.0, -1e-300),
+        "log_integral_offset": (1.0, 1.9999999999999998, 0.0, -1.0),
+    }
+    out += [
+        [n, repr(x), "InvalidInput:x", *dash[1:], "-"]
+        for n, xs in bad.items()
+        for x in xs
+    ]
+    named = [
+        ("expint_ei", "0.0", "-inf"),
+        ("log_integral", "1.0", "-inf"),
+        ("expint_ei", "720.0", "NoValue"),
+        ("expint_ein", "-720.0", "NoValue"),
+    ]
+    return out + [[n, x, e, *dash[1:], "-"] for n, x, e in named]
 
 
 def write_consts(date: str) -> None:
@@ -181,7 +191,8 @@ def write_consts(date: str) -> None:
         li2 = float(mp.li(2))
         rel = float((mp.exp(x0) - ex) / ex)
     lines = [
-        f"//! Method constants of `expint_ei`, written by `tools/oracle/gen_ei.py` (mpmath {mp.__version__}, 70 digits, {date}).",
+        "//! Method constants of `expint_ei`, written by `tools/oracle/gen_ei.py`",
+        f"//! (mpmath {mp.__version__}, 70 digits, {date}).",
         "//! Do not edit. The pair is the high and the low part of a double-double value.",
         "",
         "/// The positive zero of `Ei`, high and low part.",
