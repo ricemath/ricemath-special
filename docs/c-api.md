@@ -45,15 +45,26 @@ In the program, include the header:
 ## Prebuilt archives
 
 Get the archives from [GitHub Releases](https://github.com/ricemath/ricemath-special/releases).
-Each release has an archive for each target below.
+Each release has the archives in the table below. Use the normal archive unless you have a reason to use another one.
 
-| Target | System | Archive type |
-|---|---|---|
-| `x86_64-unknown-linux-gnu` | Linux, x86-64, glibc | `.tar.gz` |
-| `aarch64-unknown-linux-gnu` | Linux, ARM64, glibc | `.tar.gz` |
-| `x86_64-apple-darwin` | macOS, Intel | `.tar.gz` |
-| `aarch64-apple-darwin` | macOS, Apple silicon | `.tar.gz` |
-| `x86_64-pc-windows-msvc` | Windows, x86-64, MSVC | `.zip` |
+| Archive | Target | System | Archive type |
+|---|---|---|---|
+| Normal (recommended) | `x86_64-unknown-linux-gnu` | Linux, x86-64, glibc | `.tar.gz` |
+| Normal | `aarch64-unknown-linux-gnu` | Linux, ARM64, glibc | `.tar.gz` |
+| Normal | `x86_64-apple-darwin` | macOS, Intel | `.tar.gz` |
+| Normal | `aarch64-apple-darwin` | macOS, Apple silicon | `.tar.gz` |
+| Normal | `x86_64-pc-windows-msvc` | Windows, x86-64, MSVC | `.zip` |
+| Normal | `aarch64-pc-windows-msvc` | Windows, ARM64, MSVC | `.zip` |
+| Level x86-64-v3 | `x86_64-unknown-linux-gnu`, `x86_64-pc-windows-msvc` | x86-64 processor with AVX2 | `.tar.gz`, `.zip` |
+| Level x86-64-v4 | `x86_64-unknown-linux-gnu`, `x86_64-pc-windows-msvc` | x86-64 processor with AVX-512 | `.tar.gz`, `.zip` |
+
+The normal archives run on every processor of their target.
+A level archive is built for a fixed processor level and has fused multiply-add turned off, so its results have the same bits as the normal archive.
+Its name is `ricemath-special-capi-<version>-<target>-<level>`.
+A program stops on a processor below the level of its archive.
+To see the level of a Linux processor, run `/lib64/ld-linux-x86-64.so.2 --help`.
+The end of its output lists `x86-64-v3` and `x86-64-v4` as `supported, searched`.
+If the release text says `built and not run` for an archive, the build machine had no such processor and the archive was not run.
 
 The archive name is `ricemath-special-capi-<version>-<target>.tar.gz`.
 Windows uses `ricemath-special-capi-<version>-<target>.zip`.
@@ -66,7 +77,7 @@ It also includes the static `.lib` library when the build produces it.
 The Linux builds use Ubuntu 24.04 and need a compatible glibc system.
 The macOS builds set the minimum macOS version to 11.0.
 
-Download `SHA256SUMS.txt` and all five archives to the same folder.
+Download `SHA256SUMS.txt` and the archives to the same folder.
 Run this command in that folder before you extract an archive:
 
 ```sh
