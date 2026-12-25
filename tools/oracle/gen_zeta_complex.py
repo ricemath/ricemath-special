@@ -170,9 +170,11 @@ CHARS = [(1, 1), (3, 2), (4, 3), (5, 2), (5, 4), (5, 3), (7, 3), (7, 6), (8, 3),
          (45, 2), (100, 3), (13, 2), (12, 5), (20, 3), (21, 2)]
 SIG = (-5.5, -1.0, -0.5, 0.0, 0.25, 0.5, 0.75, 1.5, 2.0, 5.0, 20.0)
 TIM = (0.0, 0.1, 1.0, 14.1347, 50.0, 100.0, 500.0, 1000.0, 5000.0, 10000.0)
-ZERO_N = sorted(set(list(range(1, 61)) + list(range(120, 140)) + [200, 250, 300, 400, 500, 631, 700, 1000, 1500,
-        2000, 2500, 3000, 3500, 4000, 4500, 5000, 5500, 6000, 6500, 7000, 7005, 7500, 8000, 8500, 9000, 9500,
-        9999, 10000] + list(range(10, 600, 7))))[:200]
+ZERO_BASE = list(range(1, 61)) + list(range(120, 140)) + [
+    200, 250, 300, 400, 500, 631, 700, 1000, 1500, 2000, 2500, 3000, 3500, 4000, 4500, 5000, 5500, 6000,
+    6500, 7000, 7005, 7500, 8000, 8500, 9000, 9500, 9999, 10000,
+]
+ZERO_N = sorted(ZERO_BASE + [x for x in range(10, 600, 3) if x not in ZERO_BASE][: 200 - len(ZERO_BASE)])
 
 
 def fmt(v: mp.mpf) -> str:
@@ -221,7 +223,7 @@ def write_data(date: str) -> None:
             if s == 1:
                 l_val = -sum(vals[a - 1] * mp.digamma(mp.mpf(a) / q) for a in range(1, q + 1)) / q
             else:
-                l_val = mp.dirichlet(s, vals) if q > 1 else mp.zeta(s)
+                l_val = mp.dirichlet(s, [vals[-1]] + vals[:-1]) if q > 1 else mp.zeta(s)
             rows.append(("dirichlet_l", q, n, float(s.real), float(s.imag), l_val.real, l_val.imag))
     head = (f"# generator: tools/oracle/gen_zeta_complex.py 1 python {platform.python_version()} mpmath "
             f"{mp.__version__} date {date} precision 50 digits")

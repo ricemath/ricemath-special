@@ -2,7 +2,7 @@
 //! oracle replay (mpmath at 50 digits, tools/oracle/gen_zeta_complex.py), identities and errors.
 use ricemath_special::uncertain::Measured;
 use ricemath_special::zeta_complex::*;
-use ricemath_special::{Error, Float};
+use ricemath_special::Error;
 
 const DATA: &str = include_str!("data/zeta_complex/zeta_complex.tsv");
 
@@ -231,9 +231,12 @@ fn f32_and_uncertainty() {
     assert!((th.std_dev - 0.01 * 0.5 * (100.0_f64 / (2.0 * core::f64::consts::PI)).ln()).abs() < 1e-4);
 }
 
+fn bad<R>(e: Result<R, Error>) -> bool {
+    matches!(e, Err(Error::InvalidInput { .. }))
+}
+
 #[test]
 fn invalid_inputs() {
-    let bad = |e: Result<_, Error>| matches!(e, Err(Error::InvalidInput { .. }));
     assert!(matches!(zeta_complex(1.0_f64, 0.0), Err(Error::NoValue { .. })));
     assert!(bad(zeta_complex(f64::NAN, 0.0)));
     assert!(bad(zeta_complex(0.5_f64, 1.0e4 + 1.0)));
