@@ -11,7 +11,9 @@
 import json
 import pathlib
 import re
+import shutil
 import sys
+import tempfile
 
 COVERED = [
     "gamma",
@@ -150,9 +152,11 @@ def check_facts(root: pathlib.Path) -> list[str]:
         if not isinstance(m.get("rows"), int) or not isinstance(m.get("ns_per_row"), float):
             errors.append(f"docs/bulk-facts.json: measurement {k} needs rows and ns_per_row")
     text = path.read_text(encoding="utf-8").lower()
-    for word in ("machine", "hostname", "cpu"):
-        if word in text:
-            errors.append(f"docs/bulk-facts.json: names a machine ('{word}')")
+    errors.extend(
+        f"docs/bulk-facts.json: names a machine ('{word}')"
+        for word in ("machine", "hostname", "cpu")
+        if word in text
+    )
     return errors
 
 
@@ -161,7 +165,7 @@ def check_sources(root: pathlib.Path) -> list[str]:
     page = (root / "docs" / "pages" / "functions.md").read_text(encoding="utf-8")
     errors = []
     for name in table_names(root):
-        m = re.search(rf"^#{{3,4}} {re.escape(name)}\n(.*?)(?=^#{{2,4}} |\Z)", page, re.M | re.S)
+        m = re.search(rf"^#{{3,4}} {re.escape(name)}\n(.*?)(?=^#{{2,4}} |\Z)", page, re.MULTILINE | re.DOTALL)
         if not m or "**Sources:**" not in m.group(1):
             errors.append(f"docs/pages/functions.md: {name} has no Sources line")
     return errors
@@ -169,14 +173,13 @@ def check_sources(root: pathlib.Path) -> list[str]:
 
 def self_test() -> list[str]:
     """Check that a wrong count and a wrong language list fail (on a copy of the facts)."""
-    import shutil
-    import tempfile
-
     root = pathlib.Path(__file__).resolve().parent.parent
     errors = []
     with tempfile.TemporaryDirectory() as tmp:
         copy = pathlib.Path(tmp)
-        for rel in ["docs/bulk-facts.json", "src/bulk.rs", *[v[0] for v in LANGUAGE_MARKERS.values()]]:
+        files = ["docs/bulk-facts.json", "src/bulk.rs"]
+        files += [v[0] for v in LANGUAGE_MARKERS.values()]
+        for rel in files:
             (copy / rel).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(root / rel, copy / rel)
         if check_facts(copy):
