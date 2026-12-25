@@ -90,7 +90,24 @@
   airy_ai_zeros = c("len"),
   airy_aip_zeros = c("len"),
   airy_bi_zeros = c("len"),
-  airy_bip_zeros = c("len")
+  airy_bip_zeros = c("len"),
+  fresnel_c = c("x"),
+  fresnel_s = c("x"),
+  fresnel_f = c("x"),
+  fresnel_g = c("x"),
+  sin_integral = c("x"),
+  sin_integral_si = c("x"),
+  cos_integral = c("x"),
+  cos_integral_cin = c("x"),
+  sinh_integral = c("x"),
+  cosh_integral = c("x"),
+  trig_integral_f = c("x"),
+  trig_integral_g = c("x"),
+  expint_ein = c("x"),
+  expint_ei = c("x"),
+  expint_ei_scaled = c("x"),
+  log_integral = c("x"),
+  log_integral_offset = c("x")
 )
 
 .uint_names <- c("expint_en", "polygamma", "spherical_bessel_j", "spherical_bessel_y")
@@ -638,3 +655,71 @@ rm_airy_bi_zeros_f32 <- function(len) .invoke("airy_bi_zeros", TRUE, list(len))
 rm_airy_bip_zeros <- function(len) .invoke("airy_bip_zeros", FALSE, list(len))
 
 rm_airy_bip_zeros_f32 <- function(len) .invoke("airy_bip_zeros", TRUE, list(len))
+
+rm_fresnel_c <- function(x) .invoke("fresnel_c", FALSE, list(x))
+
+rm_fresnel_c_f32 <- function(x) .invoke("fresnel_c", TRUE, list(x))
+
+rm_fresnel_s <- function(x) .invoke("fresnel_s", FALSE, list(x))
+
+rm_fresnel_s_f32 <- function(x) .invoke("fresnel_s", TRUE, list(x))
+
+rm_fresnel_f <- function(x) .invoke("fresnel_f", FALSE, list(x))
+
+rm_fresnel_f_f32 <- function(x) .invoke("fresnel_f", TRUE, list(x))
+
+rm_fresnel_g <- function(x) .invoke("fresnel_g", FALSE, list(x))
+
+rm_fresnel_g_f32 <- function(x) .invoke("fresnel_g", TRUE, list(x))
+
+rm_sin_integral <- function(x) .invoke("sin_integral", FALSE, list(x))
+
+rm_sin_integral_f32 <- function(x) .invoke("sin_integral", TRUE, list(x))
+
+rm_sin_integral_si <- function(x) .invoke("sin_integral_si", FALSE, list(x))
+
+rm_sin_integral_si_f32 <- function(x) .invoke("sin_integral_si", TRUE, list(x))
+
+rm_cos_integral <- function(x) .invoke("cos_integral", FALSE, list(x))
+
+rm_cos_integral_f32 <- function(x) .invoke("cos_integral", TRUE, list(x))
+
+rm_cos_integral_cin <- function(x) .invoke("cos_integral_cin", FALSE, list(x))
+
+rm_cos_integral_cin_f32 <- function(x) .invoke("cos_integral_cin", TRUE, list(x))
+
+rm_sinh_integral <- function(x) .invoke("sinh_integral", FALSE, list(x))
+
+rm_sinh_integral_f32 <- function(x) .invoke("sinh_integral", TRUE, list(x))
+
+rm_cosh_integral <- function(x) .invoke("cosh_integral", FALSE, list(x))
+
+rm_cosh_integral_f32 <- function(x) .invoke("cosh_integral", TRUE, list(x))
+
+rm_trig_integral_f <- function(x) .invoke("trig_integral_f", FALSE, list(x))
+
+rm_trig_integral_f_f32 <- function(x) .invoke("trig_integral_f", TRUE, list(x))
+
+rm_trig_integral_g <- function(x) .invoke("trig_integral_g", FALSE, list(x))
+
+rm_trig_integral_g_f32 <- function(x) .invoke("trig_integral_g", TRUE, list(x))
+
+rm_expint_ein <- function(x) .invoke("expint_ein", FALSE, list(x))
+
+rm_expint_ein_f32 <- function(x) .invoke("expint_ein", TRUE, list(x))
+
+rm_expint_ei <- function(x) .invoke("expint_ei", FALSE, list(x))
+
+rm_expint_ei_f32 <- function(x) .invoke("expint_ei", TRUE, list(x))
+
+rm_expint_ei_scaled <- function(x) .invoke("expint_ei_scaled", FALSE, list(x))
+
+rm_expint_ei_scaled_f32 <- function(x) .invoke("expint_ei_scaled", TRUE, list(x))
+
+rm_log_integral <- function(x) .invoke("log_integral", FALSE, list(x))
+
+rm_log_integral_f32 <- function(x) .invoke("log_integral", TRUE, list(x))
+
+rm_log_integral_offset <- function(x) .invoke("log_integral_offset", FALSE, list(x))
+
+rm_log_integral_offset_f32 <- function(x) .invoke("log_integral_offset", TRUE, list(x))

@@ -2020,4 +2020,422 @@ public static partial class SpecialFunctions
         int code = Native.AiryBipZerosF32(len, out float result, ref detail);
         return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
     }
+
+    /// <summary>The C function <c>rm_special_fresnel_c</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double FresnelC(double x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.FresnelC(x, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_fresnel_c_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float FresnelC(float x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.FresnelCF32(x, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_fresnel_s</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double FresnelS(double x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.FresnelS(x, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_fresnel_s_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float FresnelS(float x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.FresnelSF32(x, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_fresnel_f</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double FresnelF(double x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.FresnelF(x, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_fresnel_f_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float FresnelF(float x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.FresnelFF32(x, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_fresnel_g</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double FresnelG(double x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.FresnelG(x, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_fresnel_g_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float FresnelG(float x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.FresnelGF32(x, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_sin_integral</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double SinIntegral(double x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.SinIntegral(x, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_sin_integral_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float SinIntegral(float x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.SinIntegralF32(x, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_sin_integral_si</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double SinIntegralSi(double x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.SinIntegralSi(x, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_sin_integral_si_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float SinIntegralSi(float x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.SinIntegralSiF32(x, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_cos_integral</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double CosIntegral(double x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.CosIntegral(x, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_cos_integral_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float CosIntegral(float x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.CosIntegralF32(x, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_cos_integral_cin</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double CosIntegralCin(double x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.CosIntegralCin(x, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_cos_integral_cin_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float CosIntegralCin(float x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.CosIntegralCinF32(x, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_sinh_integral</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double SinhIntegral(double x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.SinhIntegral(x, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_sinh_integral_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float SinhIntegral(float x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.SinhIntegralF32(x, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_cosh_integral</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double CoshIntegral(double x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.CoshIntegral(x, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_cosh_integral_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float CoshIntegral(float x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.CoshIntegralF32(x, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_trig_integral_f</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double TrigIntegralF(double x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.TrigIntegralF(x, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_trig_integral_f_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float TrigIntegralF(float x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.TrigIntegralFF32(x, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_trig_integral_g</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double TrigIntegralG(double x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.TrigIntegralG(x, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_trig_integral_g_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float TrigIntegralG(float x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.TrigIntegralGF32(x, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_expint_ein</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double ExpintEin(double x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.ExpintEin(x, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_expint_ein_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float ExpintEin(float x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.ExpintEinF32(x, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_expint_ei</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double ExpintEi(double x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.ExpintEi(x, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_expint_ei_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float ExpintEi(float x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.ExpintEiF32(x, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_expint_ei_scaled</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double ExpintEiScaled(double x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.ExpintEiScaled(x, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_expint_ei_scaled_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float ExpintEiScaled(float x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.ExpintEiScaledF32(x, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_log_integral</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double LogIntegral(double x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.LogIntegral(x, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_log_integral_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float LogIntegral(float x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.LogIntegralF32(x, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_log_integral_offset</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double LogIntegralOffset(double x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.LogIntegralOffset(x, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_log_integral_offset_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float LogIntegralOffset(float x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.LogIntegralOffsetF32(x, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_fresnel</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double Fresnel(double x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.Fresnel(x, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_fresnel_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float Fresnel(float x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.FresnelF32(x, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_sin_cos_integral</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double SinCosIntegral(double x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.SinCosIntegral(x, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_sin_cos_integral_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float SinCosIntegral(float x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.SinCosIntegralF32(x, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
 }
