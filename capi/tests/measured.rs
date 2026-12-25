@@ -124,8 +124,16 @@ fn every_scoped_function_has_both_measured_forms() -> TestResult {
         ];
         // The distribution functions (docs/expansion/distribution-functions-rs.md) have no uncertainty forms yet.
         let distributions = [
-            "chi2_", "chi_square_", "gamma_dist_", "poisson_", "student_t_sf", "student_t_ppf",
-            "student_t_two_sided_quantile", "f_quantile", "binomial_sf", "neg_binomial_cdf",
+            "chi2_",
+            "chi_square_",
+            "gamma_dist_",
+            "poisson_",
+            "student_t_sf",
+            "student_t_ppf",
+            "student_t_two_sided_quantile",
+            "f_quantile",
+            "binomial_sf",
+            "neg_binomial_cdf",
         ];
         if name.ends_with("_f32")
             || stable.contains(&name)

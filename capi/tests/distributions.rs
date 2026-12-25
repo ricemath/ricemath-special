@@ -44,11 +44,7 @@ fn run(f: &str, a: f64, b: f64, c3: f64) -> (i32, f64) {
 }
 
 fn num(s: &str) -> f64 {
-    if s == "-" {
-        0.5
-    } else {
-        s.parse().unwrap()
-    }
+    if s == "-" { 0.5 } else { s.parse().unwrap() }
 }
 
 #[test]
