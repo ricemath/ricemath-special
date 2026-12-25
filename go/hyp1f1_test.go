@@ -29,7 +29,7 @@ func kumPoints(t *testing.T, path, kind string) [][]float64 {
 			var row []float64
 			for _, f := range strings.Split(p, ",") {
 				v, err := strconv.ParseFloat(f, 64)
-				if err != nil {
+				if err != nil && !errors.Is(err, strconv.ErrRange) {
 					t.Fatal(err)
 				}
 				row = append(row, v)
