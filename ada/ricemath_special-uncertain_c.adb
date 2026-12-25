@@ -352,55 +352,55 @@ is
       N : constant System.Address := System.Null_Address;
    begin
       case Id is
-         when F_Beta                  =>
+         when F_Beta         =>
             return P_Beta (A, N, Output, Gradient, Detail);
 
-         when F_Ln_Beta               =>
+         when F_Ln_Beta      =>
             return P_Ln_Beta (A, N, Output, Gradient, Detail);
 
-         when F_Beta_Inc_Inv          =>
+         when F_Beta_Inc_Inv =>
             return P_Beta_Inc_Inv (A, N, Output, Gradient, Detail);
 
-         when F_Erf                   =>
+         when F_Erf          =>
             return P_Erf (A, N, Output, Gradient, Detail);
 
-         when F_Erfc                  =>
+         when F_Erfc         =>
             return P_Erfc (A, N, Output, Gradient, Detail);
 
-         when F_Erfcx                 =>
+         when F_Erfcx        =>
             return P_Erfcx (A, N, Output, Gradient, Detail);
 
-         when F_Dawson                =>
+         when F_Dawson       =>
             return P_Dawson (A, N, Output, Gradient, Detail);
 
-         when F_Gamma                 =>
+         when F_Gamma        =>
             return P_Gamma (A, N, Output, Gradient, Detail);
 
-         when F_Ln_Gamma              =>
+         when F_Ln_Gamma     =>
             return P_Ln_Gamma (A, N, Output, Gradient, Detail);
 
-         when F_Gamma_P_Inv           =>
+         when F_Gamma_P_Inv  =>
             return P_Gamma_P_Inv (A, N, Output, Gradient, Detail);
 
-         when F_Gamma_Q_Inv           =>
+         when F_Gamma_Q_Inv  =>
             return P_Gamma_Q_Inv (A, N, Output, Gradient, Detail);
 
-         when F_Gamma_Ratio           =>
+         when F_Gamma_Ratio  =>
             return P_Gamma_Ratio (A, N, Output, Gradient, Detail);
 
-         when F_Pochhammer            =>
+         when F_Pochhammer   =>
             return P_Pochhammer (A, N, Output, Gradient, Detail);
 
-         when F_Beta_Inc              =>
+         when F_Beta_Inc     =>
             return P_Beta_Inc (A, N, Output, Gradient, Detail);
 
-         when F_Gamma_P               =>
+         when F_Gamma_P      =>
             return P_Gamma_P (A, N, Output, Gradient, Detail);
 
-         when F_Gamma_Q               =>
+         when F_Gamma_Q      =>
             return P_Gamma_Q (A, N, Output, Gradient, Detail);
 
-         when others =>
+         when others         =>
             return P_Beta (A, N, Output, Gradient, Detail);
       end case;
    end Call_First;
@@ -463,6 +463,7 @@ is
 
          when F_Hurwitz_Zeta          =>
             return P_Hurwitz_Zeta (A, N, Output, Gradient, Detail);
+
          when others                  =>
             return Call_First (Id, Input, Output, Gradient, Detail);
       end case;
