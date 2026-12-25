@@ -157,3 +157,8 @@ test compares 1349 values of the I and K table with `f32` result at most 5.7e-8 
 
 `bessel_j_nu`, `bessel_y_nu`, `bessel_i_nu`, `bessel_k_nu`, `bessel_i_nu_scaled`, `bessel_k_nu_scaled`, `bessel_jy_nu` and
 `bessel_ik_nu` all exist in `src/bessel_real.rs` with the signatures and the measured accuracy above.
+
+## Languages (SPECIAL-BESSEL-REAL-ORDER-AND-ZEROS-C-BINDINGS)
+
+C (`rm_special_bessel_*_nu`, `_f32` forms, pairs write two values), C# and Java have the eight functions above, except the `_u` forms.
+Python, Perl, MATLAB and Octave, R, Fortran, COBOL and the Excel XLL do not have them yet (see `docs/pages/functions.md`).

@@ -42,3 +42,8 @@ The McMahon and Olver expansions were not written (no copy of DLMF 10.21 in `doc
 - Order above 100 or index above 1000: not supported (the guaranteed region of the task).
 - Real (non-whole) order: not in this task.
 - `capi/` and the language folders: the next tasks.
+
+## Languages (SPECIAL-BESSEL-REAL-ORDER-AND-ZEROS-C-BINDINGS)
+
+C (`rm_special_bessel_j_zero`, `_y_zero`, `_j_prime_zero`, `_j_zeros`, with `_f32` forms), C# and Java have the four functions.
+Python, Perl, MATLAB and Octave, R, Fortran, COBOL and the Excel XLL do not have them yet (see `docs/pages/functions.md`).

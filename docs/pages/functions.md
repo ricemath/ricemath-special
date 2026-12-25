@@ -2268,6 +2268,22 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **How it fits:** Real-order companion of [bessel_in](#bessel_in) and [bessel_kn](#bessel_kn).
 
 
+## Real-order Bessel functions and Bessel zeros in other languages
+
+**What it is:** The C library, C# and Java now have the Bessel functions of real order (`bessel_j_nu`, `bessel_y_nu`, `bessel_i_nu`, `bessel_k_nu`, `bessel_i_nu_scaled`, `bessel_k_nu_scaled`, and the pairs `bessel_jy_nu` and `bessel_ik_nu`) and the zeros of whole order (`bessel_j_zero`, `bessel_y_zero`, `bessel_j_prime_zero`, `bessel_j_zeros`). Each has an `f32` form in C (`_f32`).
+
+**Inputs:** For the real-order functions, `nu` is a real order with `|nu|` at most 200 and `x` is from 0 to 100000, both without a unit. For the zeros, `n` is a whole order from 0 to 100 and `k` is an index from 1 to 1000.
+
+**Result:** A real number without a unit. A pair call gives two numbers (J and Y, or I and K). `bessel_j_zeros` fills a caller buffer of at most 1000 values.
+
+**It fails when:** An input is outside these limits (invalid input), or the case is not supported (no value). In C this is a status code with an error detail, in C# and Java it is a `SpecialException`. A result is never a NaN without a message.
+
+**Example:** In C, `rm_special_bessel_j_zero(0, 1, &out, NULL)` writes `2.404825557695773` to `out` and returns 0.
+
+**Not in this language:** The `_u` forms (`bessel_j_nu_u` and the others) are not in the C library, because the C header of measured values has no real-order form yet. Python, Perl, MATLAB and Octave, R, Fortran, COBOL and the Excel XLL do not have these functions yet: their packages have a fixed list of functions that does not include any Bessel function, and the list was not extended in this task. Each of these languages needs its own wrapper and page.
+
+**How it fits:** All languages call the same C export. See `docs/expansion/bessel-real-order-rs.md` and `docs/expansion/bessel-zeros-rs.md`.
+
 ## Stable helper functions
 
 Small functions that avoid the loss of digits of plain `exp` and `ln`. They are in the module `ricemath_special::stable`, generic over `f32` and `f64`, and allocate nothing. Accuracy: 2 ulp.
