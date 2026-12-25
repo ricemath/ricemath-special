@@ -1,5 +1,5 @@
 function [y, err] = ln_pochhammer(x, n)
-%LN_POCHHAMMER Special function ln_pochhammer (group: inverse incomplete beta), element by element.
+%LN_POCHHAMMER Special function ln_pochhammer (group: stable helpers), element by element.
 %   Y = ricemath.special.ln_pochhammer(x, n) calls the ricemath special C library.
 %
 %   Inputs (real arrays, dimensionless; scalars broadcast, other sizes must agree):

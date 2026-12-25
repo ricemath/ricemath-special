@@ -103,6 +103,51 @@ int32_t rm_special_beta_inc_f32(float a, float b, float x, float *out, rm_specia
 /* inverse incomplete beta */
 int32_t rm_special_beta_inc_inv(double a, double b, double p, double *out, rm_special_error_detail *detail);
 int32_t rm_special_beta_inc_inv_f32(float a, float b, float p, float *out, rm_special_error_detail *detail);
+/* stable helpers */
+int32_t rm_special_log1pexp(double x, double *out, rm_special_error_detail *detail);
+int32_t rm_special_log1pexp_f32(float x, float *out, rm_special_error_detail *detail);
+int32_t rm_special_log1mexp(double x, double *out, rm_special_error_detail *detail);
+int32_t rm_special_log1mexp_f32(float x, float *out, rm_special_error_detail *detail);
+int32_t rm_special_logaddexp(double a, double b, double *out, rm_special_error_detail *detail);
+int32_t rm_special_logaddexp_f32(float a, float b, float *out, rm_special_error_detail *detail);
+int32_t rm_special_logsubexp(double a, double b, double *out, rm_special_error_detail *detail);
+int32_t rm_special_logsubexp_f32(float a, float b, float *out, rm_special_error_detail *detail);
+int32_t rm_special_logit(double p, double *out, rm_special_error_detail *detail);
+int32_t rm_special_logit_f32(float p, float *out, rm_special_error_detail *detail);
+int32_t rm_special_expit(double x, double *out, rm_special_error_detail *detail);
+int32_t rm_special_expit_f32(float x, float *out, rm_special_error_detail *detail);
+int32_t rm_special_log_expit(double x, double *out, rm_special_error_detail *detail);
+int32_t rm_special_log_expit_f32(float x, float *out, rm_special_error_detail *detail);
+int32_t rm_special_xlogy(double x, double y, double *out, rm_special_error_detail *detail);
+int32_t rm_special_xlogy_f32(float x, float y, float *out, rm_special_error_detail *detail);
+int32_t rm_special_xlog1py(double x, double y, double *out, rm_special_error_detail *detail);
+int32_t rm_special_xlog1py_f32(float x, float y, float *out, rm_special_error_detail *detail);
+int32_t rm_special_entr(double x, double *out, rm_special_error_detail *detail);
+int32_t rm_special_entr_f32(float x, float *out, rm_special_error_detail *detail);
+int32_t rm_special_rel_entr(double x, double y, double *out, rm_special_error_detail *detail);
+int32_t rm_special_rel_entr_f32(float x, float y, float *out, rm_special_error_detail *detail);
+int32_t rm_special_sinc(double x, double *out, rm_special_error_detail *detail);
+int32_t rm_special_sinc_f32(float x, float *out, rm_special_error_detail *detail);
+int32_t rm_special_sinc_pi(double x, double *out, rm_special_error_detail *detail);
+int32_t rm_special_sinc_pi_f32(float x, float *out, rm_special_error_detail *detail);
+int32_t rm_special_cosm1(double x, double *out, rm_special_error_detail *detail);
+int32_t rm_special_cosm1_f32(float x, float *out, rm_special_error_detail *detail);
+int32_t rm_special_exprel(double x, double *out, rm_special_error_detail *detail);
+int32_t rm_special_exprel_f32(float x, float *out, rm_special_error_detail *detail);
+int32_t rm_special_powm1(double x, double y, double *out, rm_special_error_detail *detail);
+int32_t rm_special_powm1_f32(float x, float y, float *out, rm_special_error_detail *detail);
+int32_t rm_special_sqrt1pm1(double x, double *out, rm_special_error_detail *detail);
+int32_t rm_special_sqrt1pm1_f32(float x, float *out, rm_special_error_detail *detail);
+int32_t rm_special_log1pmx(double x, double *out, rm_special_error_detail *detail);
+int32_t rm_special_log1pmx_f32(float x, float *out, rm_special_error_detail *detail);
+int32_t rm_special_hypot3(double x, double y, double z, double *out, rm_special_error_detail *detail);
+int32_t rm_special_hypot3_f32(float x, float y, float z, float *out, rm_special_error_detail *detail);
+/* stable helpers: x points to len values; a null x needs len 0 */
+int32_t rm_special_logsumexp(const double *x, uint64_t len, double *out, rm_special_error_detail *detail);
+int32_t rm_special_logsumexp_f32(const float *x, uint64_t len, float *out, rm_special_error_detail *detail);
+/* out gets ln|sum(w e^x)|; sign gets the sign of the sum (may be null) */
+int32_t rm_special_logsumexp_weighted(const double *x, const double *w, uint64_t len, double *out, double *sign, rm_special_error_detail *detail);
+int32_t rm_special_logsumexp_weighted_f32(const float *x, const float *w, uint64_t len, float *out, float *sign, rm_special_error_detail *detail);
 int32_t rm_special_erfi(double x, double *out, rm_special_error_detail *detail);
 int32_t rm_special_erfi_f32(float x, float *out, rm_special_error_detail *detail);
 int32_t rm_special_ln_erfc(double x, double *out, rm_special_error_detail *detail);

@@ -1,5 +1,5 @@
 function [y, err] = binomial_cdf(k, n, p)
-%BINOMIAL_CDF Special function binomial_cdf (group: inverse incomplete beta), element by element.
+%BINOMIAL_CDF Special function binomial_cdf (group: stable helpers), element by element.
 %   Y = ricemath.special.binomial_cdf(k, n, p) calls the ricemath special C library.
 %
 %   Inputs (real arrays, dimensionless; scalars broadcast, other sizes must agree):
