@@ -1,13 +1,13 @@
 """Reference zeros of J_n, Y_n and J_n' (O: mpmath besseljzero, besselyzero, 30 digits).
 
-Usage: gen_bessel_zeros.py --write-data tests/data/bessel_zeros/zeros.tsv --write-table src/bessel_zeros_table.rs --date YYYY-MM-DD
+Usage: gen_bessel_zeros.py --write-data tests/data/bessel_zeros/zeros.tsv
+    --write-table src/bessel_zeros_table.rs --date YYYY-MM-DD
 mpmath is the oracle only: no code of it is in src/. The start table (first zero for each
 n <= 100, three functions) is written to a Rust file; it is never typed by hand.
 """
 
 import argparse
 import importlib
-import random
 import sys
 from pathlib import Path
 
@@ -19,7 +19,7 @@ NMAX = 100
 
 
 def zero(func: str, n: int, k: int) -> float:
-    """The k-th positive zero (x = 0 of J_0' not counted) as the nearest f64."""
+    """Return the k-th positive zero (x = 0 of J_0' not counted) as the nearest f64."""
     if func == "j":
         v = mp.besseljzero(n, k)
     elif func == "y":
@@ -37,19 +37,30 @@ def separated(v: float) -> str:
     return whole + "." + "_".join(groups)
 
 
+def lcg(state: int) -> int:
+    """Return the next state of a fixed 64-bit linear congruential sequence."""
+    return (state * 6364136223846793005 + 1442695040888963407) % (1 << 64)
+
+
 def pairs() -> list[tuple[int, int]]:
+    """Return the (n, k) pairs of the reference data."""
     out = [(n, k) for n in range(21) for k in range(1, 51)]
-    rng = random.Random(20261225)
+    state = 20261225
     extra = {(100, 1000), (0, 1000), (100, 1), (50, 1000), (1, 1000)}
     while len(extra) < 200:
-        n = rng.randint(0, 100)
-        k = rng.choice((rng.randint(1, 100), rng.randint(1, 1000)))
+        state = lcg(state)
+        n = (state >> 33) % 101
+        state = lcg(state)
+        top = 100 if (state >> 40) % 2 else 1000
+        state = lcg(state)
+        k = 1 + (state >> 33) % top
         extra.add((n, k))
     out += sorted(p for p in extra if p[0] > 20 or p[1] > 50)
     return out
 
 
 def main() -> int:
+    """Write the reference data and the start table."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--write-data")
     ap.add_argument("--write-table")
@@ -76,7 +87,8 @@ def main() -> int:
         rows.append("function\tn\tk\tzero\n")
         ps = pairs()
         fill: list[str] = []
-        for f, name in (("j", "bessel_j_zero"), ("y", "bessel_y_zero"), ("jp", "bessel_j_prime_zero")):
+        names = (("j", "bessel_j_zero"), ("y", "bessel_y_zero"), ("jp", "bessel_j_prime_zero"))
+        for f, name in names:
             for n, k in ps:
                 rows.append(f"{name}\t{n}\t{k}\t{zero(f, n, k)!r}\n")
                 if f == "j" and n <= 20 and k <= 50:
