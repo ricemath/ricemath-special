@@ -34,3 +34,8 @@ main = "airy_bessel.f90"
 name = "stable"
 source-dir = "test"
 main = "stable.f90"
+
+[[test]]
+name = "coverage"
+source-dir = "test"
+main = "coverage.f90"

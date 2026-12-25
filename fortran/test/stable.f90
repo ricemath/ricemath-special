@@ -217,7 +217,7 @@ contains
     call rm_logit(2.0_c_double, r, status, det)
     call check(rm_error_kind(status) == rm_invalid_input, 'logit(2) is invalid_input')
     call check(rm_detail_field(det) == 'p', 'logit(2) names p')
-    ! Given x = 0, when log1mexp runs, then the value is minus infinity and the status is 0.
+    ! Given x = 1, when log1mexp runs, then the status is not 0.
     call rm_log1mexp(1.0_c_double, r, status)
     call check(status /= 0, 'log1mexp(1) gives a status')
   end subroutine invalid_inputs
