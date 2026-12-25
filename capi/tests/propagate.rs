@@ -5,6 +5,9 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+#[path = "../../tests/tool_present/mod.rs"]
+mod tool_present;
+
 type TestResult = Result<(), Box<dyn core::error::Error>>;
 
 fn root() -> PathBuf {
@@ -36,7 +39,11 @@ fn temp(name: &str) -> Result<PathBuf, Box<dyn core::error::Error>> {
 // Given the reference rows, when the C99 program replays and probes propagation, then every check holds.
 // Feature: Replay propagation reference values, errors, notes and four threads.
 #[test]
+#[cfg(all(unix, not(target_env = "musl")))]
 fn c99_program_passes() -> TestResult {
+    if !tool_present::tool_present("cc", "--version") {
+        return Ok(());
+    }
     let dir = temp("c99")?;
     let exe = dir.join("propagate");
     let root = root();
@@ -63,7 +70,11 @@ fn c99_program_passes() -> TestResult {
 
 // Given a second header with the same guarded types, when C and C++ include both in either order, then both compile.
 #[test]
+#[cfg(unix)]
 fn shared_guards_compile_in_either_order() -> TestResult {
+    if !tool_present::tool_present("cc", "--version") {
+        return Ok(());
+    }
     let dir = temp("guards")?;
     let root = root();
     let other = "#ifndef RM_MEASURED_DEFINED\n#define RM_MEASURED_DEFINED\ntypedef struct { double value, std_dev; } rm_measured;\n#endif\n#ifndef RM_MEASURED_OUT_DEFINED\n#define RM_MEASURED_OUT_DEFINED\ntypedef struct { double value, std_dev; int32_t note; } rm_measured_out;\n#endif\n#ifndef RM_MEASURED_F32_DEFINED\n#define RM_MEASURED_F32_DEFINED\ntypedef struct { float value, std_dev; } rm_measured_f32;\n#endif\n#ifndef RM_MEASURED_OUT_F32_DEFINED\n#define RM_MEASURED_OUT_F32_DEFINED\ntypedef struct { float value, std_dev; int32_t note; } rm_measured_out_f32;\n#endif\n";
@@ -105,6 +116,9 @@ fn shared_guards_compile_in_either_order() -> TestResult {
 #[test]
 fn headers_are_generated_and_plain_header_has_no_propagation() -> TestResult {
     let root = root();
+    if !tool_present::tool_present("python3", "--version") {
+        return Ok(());
+    }
     for script in ["tools/gen_capi.py", "tools/gen_capi_uncertain.py"] {
         let status = Command::new("python3")
             .arg("-I")
