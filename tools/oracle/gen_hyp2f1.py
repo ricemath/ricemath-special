@@ -30,9 +30,7 @@ class Lcg:
 
     def random(self) -> float:
         """Return the next number in [0, 1)."""
-        self.state = (self.state * 6364136223846793005 + 1442695040888963407) % (
-            1 << 64
-        )
+        self.state = (self.state * 6364136223846793005 + 1442695040888963407) % (1 << 64)
         return (self.state >> 11) / float(1 << 53)
 
     def uniform(self, lo: float, hi: float) -> float:
