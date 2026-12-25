@@ -1,0 +1,30 @@
+name: hyp1f1_forms
+module: hyp1f1
+status: implemented
+row: SPECIAL-KUMMER-HYPERGEOMETRIC-RS-3
+functions: [hyp1f1_u, hyperu_u, hyp1f1_f32, hyp1f1_regularized_f32, ln_hyp1f1_f32, hyperu_f32]
+signatures: "pub fn hyp1f1_u(a: f64, b: f64, x: Measured<f64>) -> Result<Uncertain<f64>, UncertainError>; pub fn hyperu_u(a: f64, b: f64, x: Measured<f64>) -> Result<Uncertain<f64>, UncertainError>; pub fn hyp1f1_f32(a: f32, b: f32, x: f32) -> Result<f32, Error>; pub fn hyp1f1_regularized_f32(a: f32, b: f32, x: f32) -> Result<f32, Error>; pub fn ln_hyp1f1_f32(a: f32, b: f32, x: f32) -> Result<(f32, f32), Error>; pub fn hyperu_f32(a: f32, b: f32, x: f32) -> Result<f32, Error>"
+summary: "Uncertainty forms in x and f32 forms of Kummer's M and Tricomi's U"
+fixture: ../data/hyp1f1/forms.tsv hyp1f1_u
+formula: "dM/dx = (a/b) M(a + 1, b + 1, x) (derived) and dU/dx = -a U(a + 1, b + 1, x) (not read); f32 forms calculate in f64 and round once"
+range_note: "as the plain functions; the derivative needs the plain function at (a + 1, b + 1); Unavailable 'not supported' where it is outside the region; table in docs/expansion/kummer-hypergeometric-rs.md"
+citations:
+  - source: "NIST DLMF section 13.2 (https://dlmf.nist.gov/13.2), series 13.2.2; dM/dx = (a/b) M(a + 1, b + 1, x) is derived from it term by term (derived)"
+    locator: "13.2.2"
+    read: via
+    via: "SPECIAL-KUMMER-HYPERGEOMETRIC-RS-3 task text; confirmed at 112 points by tools/oracle/gen_kummer_forms.py"
+  - source: "dU/dx = -a U(a + 1, b + 1, x) (not read)"
+    locator: missing
+    read: via
+    via: "SPECIAL-KUMMER-HYPERGEOMETRIC-RS-3 task text, which gives it as not read; confirmed at 60 points by tools/oracle/gen_kummer_forms.py"
+validation:
+  - route: O
+    what: "mpmath hyp1f1, hyperu and mp.diff at 50 digits, tools/oracle/gen_kummer_forms.py"
+    test: tests/hyp1f1_forms.rs
+  - route: X
+    what: "no scipy route: M(1, 2, x) has dM/dx = 1 at x = 1"
+    test: tests/hyp1f1_forms.rs
+  - route: P
+    what: "exact x gives zero deviation, input errors, unsupported derivative"
+    test: tests/hyp1f1_forms.rs
+types: [f64, f32]
