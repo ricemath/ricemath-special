@@ -13,6 +13,7 @@ import math
 import multiprocessing
 import pathlib
 import platform
+from typing import Any
 
 mp = importlib.import_module("mpmath")
 scipy = importlib.import_module("scipy")
@@ -23,10 +24,10 @@ setattr(mp.mp, DPS_ATTR, 30)
 LO, HI = mp.mpf("1e-300"), mp.mpf("1e300")
 
 
-def safe(f: object) -> object:
+def safe(f: Any) -> Any:
     """None when mpmath's series does not converge in its term limit: the row is then dropped."""
 
-    def wrapper(*args: object) -> object:
+    def wrapper(*args: Any) -> Any:
         """Return the result of wrapper."""
         try:
             return f(*args)
@@ -37,24 +38,24 @@ def safe(f: object) -> object:
 
 
 @safe
-def gp(a: object, x: object) -> object:
+def gp(a: Any, x: Any) -> Any:
     """Return the result of gp."""
     return mp.gammainc(a, 0, x, regularized=True)
 
 
 @safe
-def gq(a: object, x: object) -> object:
+def gq(a: Any, x: Any) -> Any:
     """Return the result of gq."""
     return mp.gammainc(a, x, mp.inf, regularized=True)
 
 
 @safe
-def ib(a: object, b: object, x: object) -> object:
+def ib(a: Any, b: Any, x: Any) -> Any:
     """Return the result of ib."""
     return mp.betainc(a, b, 0, x, regularized=True)
 
 
-def t_sf(df: object, t: object) -> object:
+def t_sf(df: Any, t: Any) -> Any:
     """P(T > t) from the beta integral, t >= 0 side; symmetric below."""
     h = ib(df / 2, mp.mpf(1) / 2, df / (df + t * t))
     if h is None:
@@ -62,7 +63,7 @@ def t_sf(df: object, t: object) -> object:
     return h / 2 if t >= 0 else 1 - h / 2
 
 
-def f_tail(d1: object, d2: object, x: object, *, upper: bool = False) -> object:
+def f_tail(d1: Any, d2: Any, x: Any, *, upper: bool = False) -> Any:
     """F distribution cdf, or the upper tail when upper is set."""
     if upper:
         return ib(d2 / 2, d1 / 2, d2 / (d1 * x + d2))
@@ -73,24 +74,24 @@ M = mp.mpf
 TOL = M("1e-15")
 
 
-def same(a: object, b: object) -> object:
+def same(a: Any, b: Any) -> Any:
     """Return the result of same."""
     assert abs(a - b) <= TOL * max(abs(a), abs(b), M("1e-200")), (a, b)
 
 
-def chi_density(k: object) -> object:
+def chi_density(k: Any) -> Any:
     """Return the result of chi_density."""
     return lambda u: (
         u ** (M(k) / 2 - 1) * mp.exp(-u / 2) / (2 ** (M(k) / 2) * mp.gamma(M(k) / 2))
     )
 
 
-def gamma_density(sh: object, sc: object) -> object:
+def gamma_density(sh: Any, sc: Any) -> Any:
     """Return the result of gamma_density."""
     return lambda u: u ** (sh - 1) * mp.exp(-u / sc) / (mp.gamma(sh) * M(sc) ** sh)
 
 
-def t_density(df: object) -> object:
+def t_density(df: Any) -> Any:
     """Return the result of t_density."""
     return lambda u: (
         mp.gamma((df + 1) / M(2))
@@ -99,7 +100,7 @@ def t_density(df: object) -> object:
     )
 
 
-def f_density(d1: object, d2: object) -> object:
+def f_density(d1: Any, d2: Any) -> Any:
     """Return the result of f_density."""
     return lambda u: (
         mp.sqrt((d1 * u) ** d1 * d2**d2 / (d1 * u + d2) ** (d1 + d2))
@@ -107,14 +108,14 @@ def f_density(d1: object, d2: object) -> object:
     )
 
 
-def quad0(f: object, a: object, x: object) -> object:
+def quad0(f: Any, a: Any, x: Any) -> Any:
     """Integral of f over [0, x] for a density with a u^(a-1) endpoint: substitute u = v^(1/a)."""
     a = M(a)
     x = M(x)
     return mp.quad(lambda v: f(v ** (1 / a)) * v ** (1 / a - 1) / a, [0, x**a])
 
 
-def confirm() -> object:
+def confirm() -> Any:
     """Identities against the density (quadrature) or a direct sum, 1e-15."""
     m = M
     for k, x in ((3, m("2.5")), (m("0.7"), m("1.3")), (10, 14)):
@@ -143,10 +144,10 @@ def confirm() -> object:
         same(direct, ib(m(r), m(k + 1), p))
 
 
-def solve(sf_like: object, target: object, u0: object = 0.0) -> object:
+def solve(sf_like: Any, target: Any, u0: Any = 0.0) -> Any:
     """Root of log f(e^u) - log target in u: bracket outward from u0, then an Illinois solve."""
 
-    def g(u: object) -> object:
+    def g(u: Any) -> Any:
         """Return the result of g."""
         v = sf_like(mp.exp(u))
         if v is None:
@@ -176,12 +177,12 @@ def solve(sf_like: object, target: object, u0: object = 0.0) -> object:
     return mp.exp(u)
 
 
-def fmt(v: object) -> object:
+def fmt(v: Any) -> Any:
     """Return the result of fmt."""
     return "-" if v is None else mp.nstr(v, 30)
 
 
-def good(v: object) -> object:
+def good(v: Any) -> Any:
     """Return the result of good."""
     return v is not None and not mp.isnan(v) and LO <= abs(v) <= HI
 
@@ -191,9 +192,9 @@ PS = [1e-300, 1e-100, 1e-10, 1e-3, 0.1, 0.5, 0.9, 0.975, 1 - 1e-10]
 
 
 def add(
-    fn: object,
-    *row: object,
-) -> object:
+    fn: Any,
+    *row: Any,
+) -> Any:
     """Round the inputs to double first, so oracle and crate see the same numbers."""
     a, b, c, ref, scipy_value, tol = row
     if ref is None or not (ref == 0 or good(ref)):
@@ -216,13 +217,13 @@ def add(
     ROWS.append((fn, a, b, c, fmt(ref), route_x, tol))
 
 
-def sec_chi2() -> object:
+def sec_chi2() -> Any:
     """Return the result of sec_chi2."""
     m = M
     for k in (0.1, 1.0, 2.0, 3.5, 10.0, 100.0, 1e3):
         a = m(k) / 2
         for mult in (1e-3, 0.1, 0.5, 1.0, 1.5, 2.0, 3.0, 5.0, 10.0, 40.0, 1e3):
-            x = float(k * mult)
+            x = k * mult
             add("chi2_cdf", x, k, "-", gp(a, m(x) / 2), sp.chdtr(k, x), "1e-13")
             add("chi2_sf", x, k, "-", gq(a, m(x) / 2), sp.chdtrc(k, x), "1e-13")
         for p in PS:
@@ -240,14 +241,14 @@ def sec_chi2() -> object:
             add("chi_square_quantile_upper", p, k, "-", r, sp.chdtri(k, p), "1e-12")
 
 
-def sec_gamma() -> object:
+def sec_gamma() -> Any:
     """Return the result of sec_gamma."""
     m = M
     for shape, scale in itertools.product(
         (0.1, 0.5, 1.0, 2.0, 9.5, 100.0), (0.01, 1.0, 3.0, 250.0)
     ):
         for mult in (0.01, 0.3, 1.0, 2.0, 8.0):
-            x = float(shape * scale * mult)
+            x = shape * scale * mult
             add(
                 "gamma_dist_cdf",
                 x,
@@ -275,12 +276,12 @@ def sec_gamma() -> object:
             add("gamma_dist_quantile", p, shape, scale, r, None, "1e-12")
 
 
-def sec_poisson() -> object:
+def sec_poisson() -> Any:
     """Return the result of sec_poisson."""
     m = M
     for k in (0, 1, 2, 3, 7, 10, 30, 100, 1000):
         for mult in (0.001, 0.1, 0.5, 1.0, 1.5, 3.0, 10.0, 50.0):
-            lam = float(max(k, 1) * mult)
+            lam = max(k, 1) * mult
             add(
                 "poisson_cdf",
                 k,
@@ -301,11 +302,11 @@ def sec_poisson() -> object:
             )
 
 
-def t_quantile_ref(df: object, p: object) -> object:
+def t_quantile_ref(df: Any, p: Any) -> Any:
     """Return the result of t_quantile_ref."""
     m = M
 
-    def sf(u: object) -> object:
+    def sf(u: Any) -> Any:
         """Return the result of sf."""
         return t_sf(m(df), u)
 
@@ -317,7 +318,7 @@ def t_quantile_ref(df: object, p: object) -> object:
     return None if r is None else -r
 
 
-def sec_t() -> object:
+def sec_t() -> Any:
     """Return the result of sec_t."""
     m = M
     dfs = (0.1, 0.5, 1.0, 2.0, 3.0, 10.0, 100.0, 1e3)
@@ -326,7 +327,7 @@ def sec_t() -> object:
             add(
                 "student_t_sf", t, df, "-", t_sf(m(df), m(t)), sp.stdtr(df, -t), "1e-13"
             )
-        for p in [*PS, 0.025, 0.999, 1e-30]:
+        for p in (*PS, 0.025, 0.999, 1e-30):
             ref = sp.stdtrit(df, p) if 1e-12 < p < 1 - 1e-12 else None
             add("student_t_ppf", p, df, "-", t_quantile_ref(df, p), ref, "1e-12")
     for df in dfs[:6]:
@@ -343,7 +344,7 @@ def sec_t() -> object:
             )
 
 
-def sec_f() -> object:
+def sec_f() -> Any:
     """Return the result of sec_f."""
     m = M
     for d1, d2 in itertools.product(
@@ -373,7 +374,7 @@ def sec_f() -> object:
             )
 
 
-def sec_discrete() -> object:
+def sec_discrete() -> Any:
     """Return the result of sec_discrete."""
     m = M
     for n in (1, 10, 100, 1000):
@@ -446,7 +447,7 @@ ERRORS = [
 ]
 
 
-def run_section(index: object) -> object:
+def run_section(index: Any) -> Any:
     """One section in a worker process: the sections are independent and slow."""
     sections = (sec_chi2, sec_gamma, sec_poisson, sec_t, sec_f, sec_discrete)
     ROWS.clear()
@@ -454,7 +455,7 @@ def run_section(index: object) -> object:
     return ROWS.copy()
 
 
-def main() -> object:
+def main() -> Any:
     """Return the result of main."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
