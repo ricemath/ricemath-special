@@ -81,7 +81,8 @@ function check_row(cells, name, narrow, airy, voigt)
         assert(~isempty(err) && strcmp(err.kind_name, 'no_value'), 'no_value expected');
     else
         assert(~isempty(err) && strcmp(err.kind_name, 'invalid_input'), 'invalid_input expected');
-        assert(voigt || strcmp(err.field, 'x'), 'field x expected');
+        field = regexprep(kind, '^[A-Za-z]*:?', '');
+        assert(voigt || isempty(field) || strcmp(err.field, field), 'error field differs');
     end
 end
 
