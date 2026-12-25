@@ -77,10 +77,11 @@ def native_file(decls: list) -> str:
         entry = "rm_special_" + base + ("_f32" if single else "")
         name = pascal(base) + ("F32" if single else "")
         res = "float" if single else "double"
+        sink = f"Span<{res}> result" if base == "ln_hyp1f1" else f"out {res} result"
         out.extend(
             (
                 f'    [LibraryImport("ricemath_special_capi", EntryPoint = "{entry}")]\n',
-                f"    internal static partial int {name}({args}, out {res} result, ref ErrorDetail detail);\n\n",
+                f"    internal static partial int {name}({args}, {sink}, ref ErrorDetail detail);\n\n",
             )
         )
     out.extend(
@@ -120,6 +121,19 @@ def special_file(decls: list) -> str:
             f'    /// <param name="{n}">An input of the function.</param>\n'
             for _, n in params
         )
+        if base == "ln_hyp1f1":
+            out.extend(
+                (
+                    f"    /// <returns>An array of two values: ln|M| and the sign of M.</returns>\n",
+                    '    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>\n',
+                    f"    public static {res}[] {name}({args})\n    {{\n",
+                    "        ErrorDetail detail = default;\n",
+                    f"        {res}[] result = new {res}[2];\n",
+                    f"        int code = Native.{nat}({call}, result, ref detail);\n",
+                    "        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);\n    }\n",
+                )
+            )
+            continue
         out.extend(
             (
                 "    /// <returns>The value of the function.</returns>\n",
@@ -159,6 +173,8 @@ def readme_functions(decls: list) -> str:
         sig_args = ", ".join(f"{ctype(k, False)} {n}" for k, n in params)
         lines[2] = (
             f"`double {name}({sig_args})` and an overload with `float` arguments and a `float` result."
+            if base != "ln_hyp1f1"
+            else f"`double[] {name}({sig_args})` and an overload with `float` arguments and a `float[]` result."
         )
         text = (
             "\n".join(lines)

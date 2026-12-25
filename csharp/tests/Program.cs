@@ -24,6 +24,7 @@ internal static class Program
             Fixtures(false);
             Fixtures(true);
             Errors();
+            Hypergeometric();
             Threads();
             LoaderMessage();
             Console.WriteLine("csharp tests: all passed");
@@ -42,6 +43,123 @@ internal static class Program
         {
             throw new InvalidOperationException(message);
         }
+    }
+
+
+    private static bool Close(double got, double want, double tol)
+    {
+        return Math.Abs(got - want) <= tol * Math.Max(Math.Abs(want), double.Epsilon);
+    }
+
+    private static double Parse(string text)
+    {
+        return double.Parse(text, CultureInfo.InvariantCulture);
+    }
+
+    private static void Hypergeometric()
+    {
+        int checkedRows = 0;
+        foreach (string line in File.ReadLines("tests/data/hyp2f1/hyp2f1_core.tsv"))
+        {
+            if (line.StartsWith('#') || line.StartsWith("function", StringComparison.Ordinal) || line.Length == 0)
+            {
+                continue;
+            }
+
+            string[] c = line.Split('\t');
+            try
+            {
+                double got = c[0] == "hyp2f1"
+                    ? SpecialFunctions.Hyp2f1(Parse(c[1]), Parse(c[2]), Parse(c[3]), Parse(c[4]))
+                    : SpecialFunctions.Hyp2f1Regularized(Parse(c[1]), Parse(c[2]), Parse(c[3]), Parse(c[4]));
+                Require(Close(got, Parse(c[5]), 1e-12), line);
+                checkedRows++;
+            }
+            catch (SpecialException error)
+            {
+                Require(error.Kind == SpecialErrorKind.NoValue, "kind " + line);
+            }
+        }
+
+        foreach (string line in File.ReadLines("tests/data/polylog/polylog.tsv"))
+        {
+            string[] c = line.Split('\t');
+            if (line.StartsWith('#') || c.Length < 6 || c[3] != "-" || c[0] == "function")
+            {
+                continue;
+            }
+
+            try
+            {
+                double got = c[0] switch
+                {
+                    "polylog" => SpecialFunctions.Polylog(Parse(c[1]), Parse(c[2])),
+                    "fermi_dirac" => SpecialFunctions.FermiDirac(Parse(c[1]), Parse(c[2])),
+                    "bose_einstein" => SpecialFunctions.BoseEinstein(Parse(c[1]), Parse(c[2])),
+                    _ => double.NaN,
+                };
+                if (!double.IsNaN(got))
+                {
+                    Require(Close(got, Parse(c[4]), Parse(c[5])), line);
+                    checkedRows++;
+                }
+            }
+            catch (SpecialException error)
+            {
+                Require(error.Kind == SpecialErrorKind.NoValue, "kind " + line);
+            }
+        }
+
+        foreach (string line in File.ReadLines("tests/data/hyp1f1/hyp1f1.tsv"))
+        {
+            string[] kv = line.Split('\t', 2);
+            if (line.StartsWith('#') || kv[0] != "hyp1f1")
+            {
+                continue;
+            }
+
+            foreach (string point in kv[1].Split(';'))
+            {
+                string[] v = point.Split(',');
+                if (v.Length > 4 && v[4] != "0")
+                {
+                    continue;
+                }
+
+                try
+                {
+                    Require(Close(SpecialFunctions.Hyp1f1(Parse(v[0]), Parse(v[1]), Parse(v[2])), Parse(v[3]), 1e-12), point);
+                    checkedRows++;
+                }
+                catch (SpecialException error)
+                {
+                    Require(error.Kind == SpecialErrorKind.NoValue, "kind " + point);
+                }
+            }
+        }
+
+        Require(checkedRows > 2000, "hypergeometric replay too small");
+        SpecialException invalid = Catch(() => SpecialFunctions.Hyp1f1(double.NaN, 1.0, 1.0));
+        Require(invalid.Kind == SpecialErrorKind.InvalidInput, "invalid input kind");
+        SpecialException notSupported = Catch(() => SpecialFunctions.Polylog(-1.5, -5.0));
+        Require(notSupported.Kind == SpecialErrorKind.NoValue, "not supported kind");
+        double[] pair = SpecialFunctions.LnHyp1f1(1.0, 2.0, 3.0);
+        Require(pair.Length == 2 && pair[1] == 1.0 && Close(pair[0], Math.Log(Math.Abs(SpecialFunctions.Hyp1f1(1.0, 2.0, 3.0))), 1e-13), "pair");
+        Console.WriteLine($"hypergeometric: {checkedRows} rows");
+    }
+
+    private static SpecialException Catch(Action action)
+    {
+        try
+        {
+            action();
+        }
+        catch (SpecialException error)
+        {
+            return error;
+        }
+
+        throw new InvalidOperationException("no exception");
     }
 
     private static string Pascal(string text)
@@ -99,6 +217,7 @@ internal static class Program
             MethodInfo method = Method(baseName, types.ToArray());
             Type expected = baseName == "error_kind" ? typeof(SpecialErrorKind)
                 : baseName is "error_kind_name" or "version" ? typeof(string)
+                : baseName == "ln_hyp1f1" ? (single ? typeof(float[]) : typeof(double[]))
                 : single ? typeof(float) : typeof(double);
             Require(method.ReturnType == expected, "return type of " + name);
             Require(page.Contains("### " + Pascal(baseName), StringComparison.Ordinal), "README lacks " + baseName);
