@@ -1,5 +1,5 @@
 function test_special()
-    % TEST_SPECIAL Replay the Bessel, Airy, Lambert W and Voigt reference files with the bound of the Rust tests.
+    % TEST_SPECIAL Replay the special-function reference files with the bound of the Rust tests.
     % Copyright (c) 2026 Kevin J. Rice
     root = fullfile(fileparts(mfilename('fullpath')), '..', '..', 'tests', 'data');
     failures = {};
@@ -10,12 +10,13 @@ function test_special()
     for k = 1:numel(files)
         narrow = ~isempty(strfind(files{k}, '_f32'));
         airy = strncmp(files{k}, 'airy', 4) || strncmp(files{k}, 'lambert_w', 9);
-        [n, bad] = replay_file(fullfile(root, files{k}), narrow, airy, strncmp(files{k}, 'faddeeva', 8));
+        voigt = strncmp(files{k}, 'faddeeva', 8);
+        [n, bad] = replay_file(fullfile(root, files{k}), narrow, airy, voigt);
 
         total = total + n;
         failures = [failures bad];
     end
-    fprintf('MATLAB Bessel, Airy, Lambert W and Voigt replay: %d rows, %d differences\n', total, numel(failures));
+    fprintf('MATLAB special replay: %d rows, %d differences\n', total, numel(failures));
     for k = 1:min(10, numel(failures))
         fprintf('%s\n', failures{k});
     end
@@ -35,7 +36,8 @@ function [count, failures] = replay_file(path, narrow, airy, voigt)
         end
         cells = strsplit(line, '\t');
         name = cells{1};
-        if strcmp(name, 'faddeeva_w') || ~isempty(regexp(name, '(_fill|_zeros|_u|_complex)$', 'once'))
+        skip = '(_fill|_zeros|_u|_complex)$';
+        if strcmp(name, 'faddeeva_w') || ~isempty(regexp(name, skip, 'once'))
             continue
         end
         count = count + 1;

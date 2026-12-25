@@ -25,7 +25,8 @@ function test_replay()
     names = ricemath_special_mex('functions');
     % The Bessel and Airy functions are replayed by test_special.
     % The Lambert W and Voigt functions are replayed by test_special.
-    names = names(cellfun(@isempty, regexp(names, '^(bessel_|airy|spherical_bessel_|lambert_|wright_|voigt_)', 'once')));
+    own = '^(bessel_|airy|spherical_bessel_|lambert_|wright_|voigt_)';
+    names = names(cellfun(@isempty, regexp(names, own, 'once')));
     expected = [strcat('f64:', names) strcat('f32:', names)];
     assert(sort(unique(seen)), sort(expected));
 end
