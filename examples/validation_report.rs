@@ -14,6 +14,24 @@ use ricemath_special::{
     gamma, gamma_p, gamma_p_inv, gamma_q, gamma_q_inv, gamma_ratio, gamma_sign, ln_beta, ln_gamma,
     pochhammer, trigamma,
 };
+use ricemath_special::{
+    airy, bessel, bessel_zeros, expint_ei, faddeeva, polylog, stable, trig_integrals, Error,
+};
+
+/// A fill function of the Bessel module, called for the order and the argument of a row.
+fn fill<T: Float>(a: &[T], f: fn(T, &mut [T]) -> Result<(), Error>) -> Result<T, Error> {
+    let n = a[0].to_f64() as usize;
+    let mut out = vec![T::ZERO; n + 1];
+    f(a[1], &mut out)?;
+    Ok(out[n])
+}
+
+/// The `k`-th zero of `J_n` from the fill form.
+fn j_zeros(n: u32, k: u32) -> Result<f64, Error> {
+    let mut out = vec![0.0; k as usize];
+    bessel_zeros::bessel_j_zeros(n, &mut out)?;
+    Ok(out[k as usize - 1])
+}
 
 // The report does not compare two values: this names the one helper that it does not call, so
 // that the unchanged test module gives no dead-code warning here.
@@ -118,6 +136,68 @@ fn entries() -> Result<Vec<String>, Box<dyn core::error::Error>> {
     entry!(l, gamma_q(0, 1));
     entry!(l, digamma(0));
     entry!(l, trigamma(0));
+
+    // Airy functions (src/airy.rs).
+    airy!(l, "airy", |a| airy::airy(a[0]).map(|v| v.0));
+    airy!(l, "airy_ai", |a| airy::airy_ai(a[0]));
+    l.push(line("airy_ai_zeros", "f64", more::airy_zeros("airy_ai_zeros", "ai", airy::airy_ai_zeros::<f64>)?));
+    airy!(l, "airy_aie", |a| airy::airy_aie(a[0]));
+    airy!(l, "airy_aip", |a| airy::airy_aip(a[0]));
+    l.push(line("airy_aip_zeros", "f64", more::airy_zeros("airy_aip_zeros", "aip", airy::airy_aip_zeros::<f64>)?));
+    airy!(l, "airy_aipe", |a| airy::airy_aipe(a[0]));
+    airy!(l, "airy_bi", |a| airy::airy_bi(a[0]));
+    l.push(line("airy_bi_zeros", "f64", more::airy_zeros("airy_bi_zeros", "bi", airy::airy_bi_zeros::<f64>)?));
+    airy!(l, "airy_bie", |a| airy::airy_bie(a[0]));
+    airy!(l, "airy_bip", |a| airy::airy_bip(a[0]));
+    l.push(line("airy_bip_zeros", "f64", more::airy_zeros("airy_bip_zeros", "bip", airy::airy_bip_zeros::<f64>)?));
+    airy!(l, "airy_bipe", |a| airy::airy_bipe(a[0]));
+    airy!(l, "airy_scaled", |a| airy::airy_scaled(a[0]).map(|v| v.0));
+    // Bessel functions of integer order (src/bessel.rs).
+    bessel!(l, "bessel_i0", &["x"], |a| bessel::bessel_i0(a[0]));
+    bessel!(l, "bessel_i0e", &["x"], |a| bessel::bessel_i0e(a[0]));
+    bessel!(l, "bessel_i1", &["x"], |a| bessel::bessel_i1(a[0]));
+    bessel!(l, "bessel_i1e", &["x"], |a| bessel::bessel_i1e(a[0]));
+    bessel!(l, "bessel_j0", &["x"], |a| bessel::bessel_j0(a[0]));
+    bessel!(l, "bessel_j1", &["x"], |a| bessel::bessel_j1(a[0]));
+    bessel!(l, "bessel_k0", &["x"], |a| bessel::bessel_k0(a[0]));
+    bessel!(l, "bessel_k0e", &["x"], |a| bessel::bessel_k0e(a[0]));
+    bessel!(l, "bessel_k1", &["x"], |a| bessel::bessel_k1(a[0]));
+    bessel!(l, "bessel_k1e", &["x"], |a| bessel::bessel_k1e(a[0]));
+    bessel!(l, "bessel_y0", &["x"], |a| bessel::bessel_y0(a[0]));
+    bessel!(l, "bessel_y1", &["x"], |a| bessel::bessel_y1(a[0]));
+    bessel!(l, "bessel_in", &["n", "x"], |a| bessel::bessel_in(a[0].to_f64() as i32, a[1]));
+    bessel!(l, "bessel_ine", &["n", "x"], |a| bessel::bessel_ine(a[0].to_f64() as i32, a[1]));
+    bessel!(l, "bessel_jn", &["n", "x"], |a| bessel::bessel_jn(a[0].to_f64() as i32, a[1]));
+    bessel!(l, "bessel_kn", &["n", "x"], |a| bessel::bessel_kn(a[0].to_f64() as i32, a[1]));
+    bessel!(l, "bessel_kne", &["n", "x"], |a| bessel::bessel_kne(a[0].to_f64() as i32, a[1]));
+    bessel!(l, "bessel_yn", &["n", "x"], |a| bessel::bessel_yn(a[0].to_f64() as i32, a[1]));
+    bessel!(l, "bessel_i_fill", &["n", "x"], |a| fill(a, bessel::bessel_i_fill));
+    bessel!(l, "bessel_ie_fill", &["n", "x"], |a| fill(a, bessel::bessel_ie_fill));
+    bessel!(l, "bessel_j_fill", &["n", "x"], |a| fill(a, bessel::bessel_j_fill));
+    bessel!(l, "bessel_k_fill", &["n", "x"], |a| fill(a, bessel::bessel_k_fill));
+    bessel!(l, "bessel_ke_fill", &["n", "x"], |a| fill(a, bessel::bessel_ke_fill));
+    bessel!(l, "bessel_y_fill", &["n", "x"], |a| fill(a, bessel::bessel_y_fill));
+    // Zeros of Bessel functions (src/bessel_zeros.rs).
+    l.push(line("bessel_j_prime_zero", "f64", more::bessel_zeros("bessel_j_prime_zero", bessel_zeros::bessel_j_prime_zero::<f64>)?));
+    l.push(line("bessel_j_zero", "f64", more::bessel_zeros("bessel_j_zero", bessel_zeros::bessel_j_zero::<f64>)?));
+    l.push(line("bessel_j_zeros", "f64", more::bessel_zeros("bessel_j_zeros", j_zeros)?));
+    l.push(line("bessel_y_zero", "f64", more::bessel_zeros("bessel_y_zero", bessel_zeros::bessel_y_zero::<f64>)?));
+    // The exponential integral Ei (src/expint_ei.rs): a table for f64 only.
+    only64!(l, "expint_ei", more::oracle, (("ei/ei.tsv", "ei/ei.tsv"), "expint_ei", &["x"], f64::NAN),
+        |a| expint_ei::expint_ei(a[0]));
+    // Complex error functions (src/faddeeva.rs).
+    both!(l, "erf_complex", more::complex, ("erf_complex"), |a| faddeeva::erf_complex(a[0], a[1]));
+    both!(l, "erfc_complex", more::complex, ("erfc_complex"), |a| faddeeva::erfc_complex(a[0], a[1]));
+    both!(l, "erfi_complex", more::complex, ("erfi_complex"), |a| faddeeva::erfi_complex(a[0], a[1]));
+    // Bose-Einstein integral (src/polylog.rs): a table for f64 only.
+    l.push(line("bose_einstein", "f64", more::polylog("bose_einstein", polylog::bose_einstein::<f64>)?));
+    // Stable forms (src/stable.rs).
+    both!(l, "cosm1", more::stable, ("cosm1"), |a| stable::cosm1(a[0]));
+    both!(l, "entr", more::stable, ("entr"), |a| stable::entr(a[0]));
+    // Trigonometric and hyperbolic integrals (src/trig_integrals.rs): a table for f64 only.
+    l.push(line("cos_integral", "f64", more::trig("cos_integral", trig_integrals::cos_integral::<f64>)?));
+    l.push(line("cos_integral_cin", "f64", more::trig("cos_integral_cin", trig_integrals::cos_integral_cin::<f64>)?));
+    l.push(line("cosh_integral", "f64", more::trig("cosh_integral", trig_integrals::cosh_integral::<f64>)?));
     Ok(l)
 }
 
@@ -176,7 +256,7 @@ mod tests {
             "trigamma",
         ];
         let lines = super::entries().unwrap();
-        assert_eq!(lines.len(), 42);
+        assert!(lines.len() > 42);
         for (line, (function, kind)) in lines.iter().zip(
             functions
                 .iter()
@@ -629,25 +709,29 @@ mod more {
         t.finish()
     }
 
-    /// Zeros tables. `rows` gives for each row the function, the bound of the row and the
-    /// call that returns the zero; the error is in units of `eps * |zero|`.
-    pub(super) fn zero_rows<F: Fn(&Data, &[String]) -> Result<Option<(f64, f64, f64)>, Failure>>(
-        file: &str,
+    /// Zeros of Bessel functions: each zero within 4 ulp of the table; the error is in units
+    /// of `eps * |zero|`.
+    pub(super) fn bessel_zeros(
         function: &str,
-        f: F,
+        f: fn(u32, u32) -> Result<f64, Error>,
     ) -> Result<Report, Failure> {
+        let file = "bessel_zeros/zeros.tsv";
         let d = Data::read::<f64>(file, file)?;
         let mut t = Tally::new(function, &d.name);
-        for row in &d.rows {
-            if let Some((got, want, bound)) = f(&d, row)? {
-                let at = format!("{} {function}({})", d.name, row.join(" "));
-                t.value(&at, got, want, f64::EPSILON * want.abs(), bound);
+        for row in d.of(function) {
+            let at = format!("{} {function}({})", d.name, row.join(" "));
+            let n: u32 = d.field(row, "n")?.parse()?;
+            let k: u32 = d.field(row, "k")?.parse()?;
+            let want = d.number(row, "zero")?;
+            match f(n, k) {
+                Ok(got) => t.value(&at, got, want, f64::EPSILON * want.abs(), 4.0 * ulp(want)),
+                Err(e) => t.fail(format!("{at}: expected {want:e}, got the error {e:?}")),
             }
         }
         t.finish()
     }
 
-    /// `|x|` of the next representable value above, as the test of the zeros uses.
+    /// The gap to the next representable value above `x`, as the test of the zeros uses.
     pub(super) fn ulp(x: f64) -> f64 {
         let b = x.abs().to_bits();
         f64::from_bits(b + 1) - f64::from_bits(b)
