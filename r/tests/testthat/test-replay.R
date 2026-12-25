@@ -182,7 +182,7 @@ lv_run <- local({
       seen <- c(seen, rname)
       err <- row[["error"]]
       ok <- if (err == "-") {
-        o <- if (lambert) as.numeric(row[["o"]]) else as.numeric(c(row[["o1"]], row[["o2"]]))
+        o <- suppressWarnings(if (lambert) as.numeric(row[["o"]]) else as.numeric(c(row[["o1"]], row[["o2"]])))
         o <- o[!is.na(o)]
         bound <- as.numeric(row[["k"]]) * eps * as.numeric(row[["scale"]])
         is.null(got$error) && length(got$value) == length(o) &&
