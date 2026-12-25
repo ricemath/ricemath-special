@@ -7,6 +7,7 @@ A table of rows becomes one flat array NAME_Data and an index array NAME_Start w
 entry than the rows: row i is NAME_Data (NAME_Start (i) .. NAME_Start (i + 1) - 1).
 """
 
+from itertools import chain
 import re
 import sys
 from pathlib import Path
@@ -41,8 +42,7 @@ def aggregate(label: str, values: list[str], kind: str) -> list[str]:
             lines.append(cur.rstrip())
             cur = "      "
         cur += piece + " "
-    lines.append(cur.rstrip())
-    lines.append("")
+    lines.extend((cur.rstrip(), ""))
     return lines
 
 
@@ -65,7 +65,7 @@ def convert(src: str) -> str:
         an = ada_name(name)
         if typ.strip().startswith("[&[f64]"):
             rows = [numbers(r) for r in re.findall(r"&\[(.*?)\]", body, re.DOTALL)]
-            out.extend(aggregate(an + "_Data", [v for r in rows for v in r], "Real_Array"))
+            out.extend(aggregate(an + "_Data", list(chain.from_iterable(rows)), "Real_Array"))
             starts, total = [], 0
             for r in rows:
                 starts.append(str(total))
@@ -74,8 +74,7 @@ def convert(src: str) -> str:
             out.extend(aggregate(an + "_Start", starts, "Index_Array"))
         else:
             out.extend(aggregate(an, numbers(body), "Real_Array"))
-    out.append("end Ricemath_Special.Fresnel_Trig_Consts;")
-    out.append("")
+    out.extend(("end Ricemath_Special.Fresnel_Trig_Consts;", ""))
     return "\n".join(out)
 
 
