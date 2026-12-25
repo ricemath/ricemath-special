@@ -25,8 +25,15 @@ EM_TERMS = 14
 
 
 def rs(x: float) -> str:
-    """Shortest round-trip text of a float (no clippy excessive_precision)."""
-    return repr(float(x))
+    """Shortest round-trip text of a float, with digit separators (clippy unreadable_literal)."""
+    text = repr(float(x))
+    sign = "-" if text.startswith("-") else ""
+    text = text.lstrip("-")
+    mant, _, exp = text.partition("e")
+    whole, _, frac = mant.partition(".")
+    whole = "_".join(reversed([whole[::-1][i : i + 3][::-1] for i in range(0, len(whole), 3)]))
+    frac = "_".join(frac[i : i + 3] for i in range(0, len(frac), 3))
+    return sign + whole + "." + (frac or "0") + ("e" + exp if exp else "")
 
 
 def psi_coefficients() -> list[float]:

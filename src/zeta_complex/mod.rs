@@ -85,7 +85,10 @@ fn cexp(a: C) -> C {
 }
 
 fn clog(a: C) -> C {
-    (0.5 * libm::log(a.0 * a.0 + a.1 * a.1), libm::atan2(a.1, a.0))
+    (
+        0.5 * libm::log(a.0 * a.0 + a.1 * a.1),
+        libm::atan2(a.1, a.0),
+    )
 }
 
 fn pair<T: Float>(c: C) -> Result<(T, T), Error> {
@@ -758,7 +761,13 @@ impl DirichletCharacter {
                 reason: "must satisfy n >= 1 and gcd(n, q) = 1",
             });
         }
-        let blank = Part { p: 1, e: 0, pe: 1, g: 0, n: 0 };
+        let blank = Part {
+            p: 1,
+            e: 0,
+            pe: 1,
+            g: 0,
+            n: 0,
+        };
         let mut parts = [blank; 4];
         let (mut count, mut rest, mut p) = (0, q, 2);
         let mut den = 1_u64;
@@ -771,7 +780,13 @@ impl DirichletCharacter {
                     pe *= p;
                 }
                 let g = if p == 2 { 0 } else { primitive_root(p) };
-                parts[count] = Part { p, e, pe, g, n: n % pe };
+                parts[count] = Part {
+                    p,
+                    e,
+                    pe,
+                    g,
+                    n: n % pe,
+                };
                 let d = match (p, e) {
                     (2, 1) => 1,
                     (2, 2) => 2,
@@ -783,7 +798,13 @@ impl DirichletCharacter {
             }
             p += 1;
         }
-        Ok(Self { q, n: n % q, parts, count, den })
+        Ok(Self {
+            q,
+            n: n % q,
+            parts,
+            count,
+            den,
+        })
     }
 
     /// `(delta, a)` with `x = (-1)^delta 5^a` modulo `2^e`.
@@ -1066,7 +1087,10 @@ pub fn dirichlet_l<T: Float>(re: T, im: T, chi: &DirichletCharacter) -> Result<(
         }
     }
     let lq = libm::log(q);
-    let f = (libm::exp(-r * lq) * libm::cos(i * lq), -libm::exp(-r * lq) * libm::sin(i * lq));
+    let f = (
+        libm::exp(-r * lq) * libm::cos(i * lq),
+        -libm::exp(-r * lq) * libm::sin(i * lq),
+    );
     pair(cmul(f, acc))
 }
 

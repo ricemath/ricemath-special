@@ -43,7 +43,6 @@ pub(crate) const STIELTJES: [f64; 21] = [
     0.00046634356151155945,
 ];
 
-
 /// `B_2k / (2k (2k - 1))` for `k = 1..=7` (Stirling series of ln Gamma).
 pub(crate) const STIRLING: [f64; 7] = [
     0.08333333333333333,
