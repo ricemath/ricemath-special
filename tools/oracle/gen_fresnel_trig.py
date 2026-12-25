@@ -12,7 +12,7 @@ fine grid is below the target, with a cap.
 """
 
 import importlib
-from typing import Any
+import itertools
 import pathlib
 
 mp = importlib.import_module("mpmath")
@@ -22,7 +22,7 @@ TARGET = mp.mpf("3e-17")
 CAP = 40
 
 
-def fresnel_fg(x: Any) -> Any:
+def fresnel_fg(x: object) -> object:
     """Oracle helper `fresnel_fg`."""
     x = mp.mpf(x)
     c, s = mp.fresnelc(x), mp.fresnels(x)
@@ -32,37 +32,37 @@ def fresnel_fg(x: Any) -> Any:
     return f, g
 
 
-def trig_fg(x: Any) -> Any:
+def trig_fg(x: object) -> object:
     """Oracle helper `trig_fg`."""
     x = mp.mpf(x)
     ci, si = mp.ci(x), mp.si(x) - mp.pi / 2
     return ci * mp.sin(x) - si * mp.cos(x), -ci * mp.cos(x) - si * mp.sin(x)
 
 
-def fresnel_h(x: Any) -> Any:
+def fresnel_h(x: object) -> object:
     """Oracle helper `fresnel_h`."""
     f, g = fresnel_fg(x)
     return [mp.pi * x * f, mp.pi**2 * x**3 * g]
 
 
-def trig_h(x: Any) -> Any:
+def trig_h(x: object) -> object:
     """Oracle helper `trig_h`."""
     f, g = trig_fg(x)
     return [x * f, x * x * g]
 
 
-def fresnel_direct(x: Any) -> Any:
+def fresnel_direct(x: object) -> object:
     """Oracle helper `fresnel_direct`."""
     f, g = fresnel_fg(x)
     return [f, g]
 
 
-def ei_h(x: Any) -> Any:
+def ei_h(x: object) -> object:
     """Oracle helper `ei_h`."""
     return [x * mp.exp(-x) * mp.ei(x)]
 
 
-def cheb_fit(func: Any, nfun: Any, lo: Any, hi: Any, var: Any) -> Any:
+def cheb_fit(func: object, nfun: object, lo: object, hi: object, var: object) -> object:
     """Fit func (list of nfun values) on [lo, hi] with variable change var: t -> x."""
     result = None
     for deg in range(4, CAP + 1):
@@ -88,7 +88,7 @@ def cheb_fit(func: Any, nfun: Any, lo: Any, hi: Any, var: Any) -> Any:
     return result
 
 
-def clenshaw(c: Any, t: Any) -> Any:
+def clenshaw(c: object, t: object) -> object:
     """Oracle helper `clenshaw`."""
     b1 = b2 = mp.mpf(0)
     for a in reversed(c[1:]):
@@ -96,21 +96,22 @@ def clenshaw(c: Any, t: Any) -> Any:
     return t * b1 - b2 + c[0]
 
 
-def family(name: Any, func: Any, nfun: Any, edges: Any, tail_power: Any, tail_from: Any) -> Any:
-    """Intervals between edges (x) plus a tail in u = x^-tail_power from tail_from."""
+def family(name: str, func: object, nfun: int, edges: list, tail: tuple | None) -> object:
+    """Intervals between edges (x) plus a tail (power, start) in u = x^-power from start."""
     out = []
-    spans = list(zip(edges[:-1], edges[1:]))
+    spans = list(itertools.pairwise(edges))
     for a, b in spans:
         coefs, worst = cheb_fit(func, nfun, mp.mpf(a), mp.mpf(b), lambda x: x)
         out.append((a, b, coefs, worst))
-    if tail_power is None:
+    if tail is None:
         return name, out, None
+    tail_power, tail_from = tail
     umax = mp.mpf(tail_from) ** (-tail_power)
     coefs, worst = cheb_fit(func, nfun, mp.mpf(0), umax, lambda u: u ** (-mp.mpf(1) / tail_power))
     return name, out, (tail_from, coefs, worst)
 
 
-def fmt(v: Any) -> Any:
+def fmt(v: object) -> object:
     """Rust literal with `_` after every third fraction digit (clippy unreadable_literal)."""
     text = repr(float(v))
     mant, _, exp = text.partition("e")
@@ -120,7 +121,7 @@ def fmt(v: Any) -> Any:
     return whole + "." + frac + ("e" + exp if exp else "")
 
 
-def emit(lines: Any, fam: Any) -> Any:
+def emit(lines: object, fam: object) -> object:
     """Oracle helper `emit`."""
     name, ivs, tail = fam
     tcoefs, tworst = (tail[1], tail[2]) if tail else (None, mp.mpf(0))
@@ -145,20 +146,21 @@ def emit(lines: Any, fam: Any) -> Any:
                 + ", ".join(fmt(c) for c in tcoefs[j])
                 + "];"
             )
-    worst = max([i[3] for i in ivs] + [tworst])
-    return worst
+    return max([i[3] for i in ivs] + [tworst])
 
 
 def main() -> None:
     """Oracle helper `main`."""
-    fres = family("fresnel", fresnel_h, 2, [1, 1.4, 2, 2.8, 4, 6], 4, 6)
-    trig = family("trig", trig_h, 2, [1, 1.5, 2.2, 3.3, 5, 7.5, 11, 16, 24, 35, 50], 2, 50)
-    small = family("fsmall", fresnel_direct, 2, [0, 0.5, 1], None, 1)
-    ei = family("ei", ei_h, 1, [4, 6, 9, 13, 19, 28, 45], 1, 45)
+    fres = family("fresnel", fresnel_h, 2, [1, 1.4, 2, 2.8, 4, 6], (4, 6))
+    trig = family("trig", trig_h, 2, [1, 1.5, 2.2, 3.3, 5, 7.5, 11, 16, 24, 35, 50], (2, 50))
+    small = family("fsmall", fresnel_direct, 2, [0, 0.5, 1], None)
+    ei = family("ei", ei_h, 1, [4, 6, 9, 13, 19, 28, 45], (1, 45))
     lines = [
-        "//! Chebyshev fits of the auxiliary functions, written by `tools/oracle/gen_fresnel_trig.py`",
-        "//! (mpmath, 70 digits). Do not edit. Each interval series is in `t = (2x - a - b)/(b - a)`;",
-        "//! a tail series is in `t = 2 u / u_max - 1` with `u = x^-4` (Fresnel), `x^-2` (trig) or `x^-1` (Ei).",
+        "//! Chebyshev fits of the auxiliary functions, written by",
+        "//! `tools/oracle/gen_fresnel_trig.py`",
+        "//! (mpmath, 70 digits). Do not edit. An interval series is in `t = (2x - a - b)/(b - a)`;",
+        "//! a tail series is in `t = 2 u / u_max - 1` with `u = x^-4` (Fresnel), `x^-2` (trig)",
+        "//! or `x^-1` (Ei).",
         "",
     ]
     for fam in (fres, trig, ei, small):

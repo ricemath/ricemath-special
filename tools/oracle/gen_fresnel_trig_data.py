@@ -6,7 +6,6 @@ mpmath is the oracle only and shares no code with the crate.
 """
 
 import importlib
-from typing import Any
 import pathlib
 
 mp = importlib.import_module("mpmath")
@@ -15,19 +14,19 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 H = mp.mpf(1) / 2
 
 
-def fres_fg(x: Any) -> Any:
+def fres_fg(x: object) -> object:
     """Oracle helper `fres_fg`."""
     c, s, a = mp.fresnelc(x), mp.fresnels(x), mp.pi * x * x / 2
     return (H - s) * mp.cos(a) - (H - c) * mp.sin(a), (H - c) * mp.cos(a) + (H - s) * mp.sin(a)
 
 
-def trig_fg(x: Any) -> Any:
+def trig_fg(x: object) -> object:
     """Oracle helper `trig_fg`."""
     ci, si = mp.ci(x), mp.si(x) - mp.pi / 2
     return ci * mp.sin(x) - si * mp.cos(x), -ci * mp.cos(x) - si * mp.sin(x)
 
 
-def cin(x: Any) -> Any:
+def cin(x: object) -> object:
     """Oracle helper `cin`."""
     x = abs(x)
     if x < 1:
@@ -55,7 +54,7 @@ FUNCS = [
 ZERO_NEAR = {"cos_integral", "cosh_integral"}
 
 
-def grid(limit: Any) -> Any:
+def grid(limit: object) -> object:
     """Oracle helper `grid`."""
     xs = set()
     for d in range(-300, -20, 20):
