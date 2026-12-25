@@ -232,9 +232,9 @@ fn dispatch_u<T: Float>(
     out: &mut Vec<f64>,
 ) -> Result<(), DetailError> {
     use ricemath_special::{
-        beta, beta_inc_inv as bii, erf, erf_inv, erfcx, gamma, gamma_inv, gamma_ratio,
-        incomplete_beta as ib, incomplete_gamma as ig, polygamma, struve,
-        expint_ei, fresnel, trig_integrals,
+        beta, beta_inc_inv as bii, erf, erf_inv, erfcx, expint_ei, fresnel, gamma, gamma_inv,
+        gamma_ratio, incomplete_beta as ib, incomplete_gamma as ig, polygamma, struve,
+        trig_integrals,
     };
     let bad = |r: &str| Box::new(text_detail(RM_SPECIAL_WASM_BAD_CALL, "", r));
     macro_rules! g {
