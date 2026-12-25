@@ -2,6 +2,7 @@
 """One call for a whole array: ``call_batch`` (buffer protocol) and ``call_array`` (NumPy extra)."""
 
 import ctypes
+import importlib
 from collections.abc import Callable, Sequence
 from typing import Any
 
@@ -24,10 +25,16 @@ LIB.rm_special_function_count.argtypes = []
 LIB.rm_special_function_count.restype = ctypes.c_int32
 LIB.rm_special_function_arity.argtypes = [ctypes.c_int32]
 LIB.rm_special_function_arity.restype = ctypes.c_int32
-LIB.rm_special_function_name.argtypes = [ctypes.c_int32, ctypes.c_char_p, ctypes.c_size_t]
+LIB.rm_special_function_name.argtypes = [
+    ctypes.c_int32,
+    ctypes.c_char_p,
+    ctypes.c_size_t,
+]
 LIB.rm_special_function_name.restype = ctypes.c_int32
 _EXTRA = "numpy"
-_MESSAGE = "call_array needs NumPy: install the extra with `pip install pyrmathspecial[numpy]`"
+_MESSAGE = (
+    "call_array needs NumPy: install the extra with `pip install pyrmathspecial[numpy]`"
+)
 
 
 def function_id(name: str) -> int:
@@ -49,7 +56,7 @@ def function_names() -> tuple[str, ...]:
     return tuple(names)
 
 
-def _address(buffer: Any, *, write: bool) -> tuple[int, int, Any]:  # noqa: ANN401
+def _address(buffer: Any, *, write: bool) -> tuple[int, int, Any]:
     """Return the address and the length of a contiguous buffer of doubles, and a keep-alive."""
     view = memoryview(buffer)
     if view.format not in ("d", "<d", "=d") or not view.c_contiguous or view.ndim != 1:
@@ -80,7 +87,7 @@ def _ctypes_call(
     name: str,
     inputs: Sequence[Any],
     outputs: Sequence[Any],
-    status: Any,  # noqa: ANN401
+    status: Any,
 ) -> int:
     """One call into the C library; ctypes releases the interpreter lock during it."""
     function = function_id(name)
@@ -108,27 +115,37 @@ def _ctypes_call(
         out_ptrs[k] = address
         keep.append(hold)
     code = _LIB_CALL(
-        function, rows, len(inputs), in_ptrs, len(outputs), out_ptrs, ctypes.addressof(cells)
+        function,
+        rows,
+        len(inputs),
+        in_ptrs,
+        len(outputs),
+        out_ptrs,
+        ctypes.addressof(cells),
     )
     del keep, cells
     return int(code)
+
+
+def _native_pyo3() -> Any:
+    return getattr(
+        importlib.import_module(__package__ or "pyrmathspecial"), "_NATIVE_PYO3", None
+    )
 
 
 def _pyo3_call(
     name: str,
     inputs: Sequence[Any],
     outputs: Sequence[Any],
-    status: Any,  # noqa: ANN401
+    status: Any,
 ) -> int:
-    from . import _NATIVE_PYO3  # noqa: PLC0415
-
-    return int(_NATIVE_PYO3.bulk_call_batch(function_id(name), inputs, outputs, status))
+    native = _native_pyo3()
+    return int(native.bulk_call_batch(function_id(name), inputs, outputs, status))
 
 
 def _backend() -> Callable[[str, Sequence[Any], Sequence[Any], Any], int]:
-    from . import _NATIVE_PYO3  # noqa: PLC0415
-
-    if _NATIVE_PYO3 is not None and hasattr(_NATIVE_PYO3, "bulk_call_batch"):
+    native = _native_pyo3()
+    if native is not None and hasattr(native, "bulk_call_batch"):
         return _pyo3_call
     return _ctypes_call
 
@@ -137,7 +154,7 @@ def call_batch(
     name: str,
     inputs: Sequence[Any],
     outputs: Sequence[Any],
-    status: Any,  # noqa: ANN401
+    status: Any,
 ) -> None:
     """Call a function for every row, with one call into the library.
 
@@ -161,7 +178,7 @@ def call_array(name: str, inputs: Sequence[Any]) -> tuple[Any, Any]:
     Needs the NumPy extra. Raises ``ImportError`` that names the extra when NumPy is missing.
     """
     try:
-        import numpy as np  # noqa: PLC0415
+        import numpy as np
     except ImportError as error:
         raise ImportError(_MESSAGE) from error
     columns = [np.ascontiguousarray(np.asarray(c, dtype=np.float64)) for c in inputs]

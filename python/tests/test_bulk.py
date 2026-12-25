@@ -37,7 +37,9 @@ def _arity(name: str) -> int:
     return int(_bulk.LIB.rm_special_function_arity(_bulk.function_id(name)))
 
 
-def _run(call: Callable[..., int], name: str, rows: int = 61) -> tuple[array.array, array.array]:
+def _run(
+    call: Callable[..., int], name: str, rows: int = 61
+) -> tuple[array.array, array.array]:
     columns = [array.array("d", _column(j, rows)) for j in range(_arity(name))]
     out = array.array("d", [0.0] * rows)
     status = array.array("i", [0] * rows)
@@ -47,13 +49,13 @@ def _run(call: Callable[..., int], name: str, rows: int = 61) -> tuple[array.arr
 
 
 def _backends() -> list[Callable[..., int]]:
-    calls = [_bulk._ctypes_call]  # noqa: SLF001
+    calls = [_bulk._ctypes_call]
     try:
         native = backend("pyo3")
     except pytest.skip.Exception:
         return calls
     if hasattr(native, "bulk_call_batch"):
-        calls.append(_bulk._pyo3_call)  # noqa: SLF001
+        calls.append(_bulk._pyo3_call)
     return calls
 
 
@@ -67,7 +69,7 @@ def test_every_function_has_the_bits_of_the_plain_call_in_both_forms() -> None:
     assert len(names) == _bulk.LIB.rm_special_function_count() > 0
     plain = {n: getattr(_functions, n) for n, *_ in _functions.TABLE if n in names}
     assert plain
-    reference = {name: _run(_bulk._ctypes_call, name) for name in names}  # noqa: SLF001
+    reference = {name: _run(_bulk._ctypes_call, name) for name in names}
     for call in _backends():
         for name in names:
             out, status = _run(call, name)
@@ -82,7 +84,9 @@ def test_every_function_has_the_bits_of_the_plain_call_in_both_forms() -> None:
             except (ValueError, ArithmeticError):
                 assert math.isnan(out[k]) and status[k] != 0, (name, k)
             else:
-                assert _bits(array.array("d", [want])) == _bits(array.array("d", [out[k]])), name
+                assert _bits(array.array("d", [want])) == _bits(
+                    array.array("d", [out[k]])
+                ), name
                 assert status[k] == 0, (name, k)
 
 
@@ -134,7 +138,13 @@ def test_without_numpy_call_batch_works_and_call_array_names_the_extra() -> None
         "else:\n    raise SystemExit('no ImportError')\n"
     )
     env = {**os.environ, "PYTHONPATH": os.pathsep.join([str(_ROOT), *sys.path[:1]])}
-    done = subprocess.run([sys.executable, "-c", script], env=env, capture_output=True, text=True)  # noqa: S603
+    done = subprocess.run(
+        [sys.executable, "-c", script],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
     assert done.returncode == 0, done.stderr
 
 
@@ -169,7 +179,12 @@ def test_four_parts_on_four_threads_equal_one_call() -> None:
         out = array.array("d", [0.0] * rows)
         status = array.array("i", [0] * rows)
 
-        def part(p: int, call: Callable[..., int] = call) -> None:
+        def part(
+            p: int,
+            call: Callable[..., int] = call,
+            out: array.array = out,
+            status: array.array = status,
+        ) -> None:
             lo, hi = p * 1000, (p + 1) * 1000
             view_out, view_status = memoryview(out)[lo:hi], memoryview(status)[lo:hi]
             ins = [memoryview(c)[lo:hi] for c in columns]
@@ -187,14 +202,22 @@ def test_four_parts_on_four_threads_equal_one_call() -> None:
 def test_another_thread_runs_during_a_long_call() -> None:
     """Given a long call in one thread, then another thread is not blocked (the lock is free)."""
     rows = 3_000_000
-    columns = [array.array("d", [0.3 + (k % 50) * 0.2 for k in range(rows)]) for _ in range(2)]
+    columns = [
+        array.array("d", [0.3 + (k % 50) * 0.2 for k in range(rows)]) for _ in range(2)
+    ]
     for call in _backends():
         out = array.array("d", [0.0] * rows)
         status = array.array("i", [0] * rows)
         started, done = threading.Event(), threading.Event()
         counted = []
 
-        def work(call: Callable[..., int] = call) -> None:
+        def work(
+            call: Callable[..., int] = call,
+            out: array.array = out,
+            status: array.array = status,
+            started: threading.Event = started,
+            done: threading.Event = done,
+        ) -> None:
             started.set()
             call("gamma_p", columns, [out], status)
             done.set()
