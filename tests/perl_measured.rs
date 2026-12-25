@@ -27,7 +27,10 @@ fn every_perl_function_has_a_propagate_export() {
     let header = read("capi/include/ricemath_special_uncertain.h");
     let names = perl_functions(&module);
     assert!(names.len() >= 48, "table rows found: {}", names.len());
-    for name in names.iter().filter(|n| *n != "gamma_sign" && !has_no_uncertain_form(n)) {
+    for name in names
+        .iter()
+        .filter(|n| *n != "gamma_sign" && !has_no_uncertain_form(n))
+    {
         for suffix in ["", "_f32"] {
             let symbol = format!("rm_special_{name}_propagate{suffix}(");
             assert!(header.contains(&symbol), "header lacks {symbol}");
@@ -39,7 +42,9 @@ fn every_perl_function_has_a_propagate_export() {
 #[test]
 fn plain_path_is_checked_first() {
     let module = read("perl/lib/Math/RiceMath/Special.pm");
-    let reference = module.find("if ( ref $argument )").expect("reference check");
+    let reference = module
+        .find("if ( ref $argument )")
+        .expect("reference check");
     let plain = module
         .find("$function //= Math::RiceMath::Special::FFI::instance()")
         .expect("plain call");
