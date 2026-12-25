@@ -177,6 +177,29 @@ export interface Functions {
   sqrt1pm1(x: number): number;
   log1pmx(x: number): number;
   hypot3(x: number, y: number, z: number): number;
+
+  /** zeta(s) for s = re + i im, as [re, im]. |re| <= 200, |im| <= 10000, not s = 1. */
+  zetaComplex(re: number, im: number): [number, number];
+  /** The Hurwitz zeta function of s = re + i im and a, as [re, im]. 0 <= re <= 200, 0 < a <= 1000. */
+  hurwitzZetaComplex(re: number, im: number, a: number): [number, number];
+  /** The Riemann-Siegel theta function in radians, |t| <= 1e6. */
+  riemannSiegelTheta(t: number): number;
+  /** The Hardy function Z(t), |t| <= 1e6. */
+  hardyZ(t: number): number;
+  /** The Gram point g_n, -1 <= n <= 10001. */
+  gramPoint(n: number): number;
+  /** The imaginary part of the n-th zero of zeta, 1 <= n <= 10000. */
+  zetaZero(n: number): number;
+  /** The Stieltjes constant gamma_k, 0 <= k <= 20. */
+  stieltjesGamma(k: number): number;
+  /** The value chi(m) of the Dirichlet character q, n (label of Conrey), as [re, im]. */
+  dirichletValue(q: number, n: number, m: number): [number, number];
+  /** L(s, chi) for s = re + i im, 0 <= re <= 100, |im| <= 1000, as [re, im]. */
+  dirichletL(re: number, im: number, q: number, n: number): [number, number];
+  /** The order, conductor, parity and principal flag of the Dirichlet character q, n. */
+  dirichletCharacter(q: number, n: number): {
+    order: number; conductor: number; isEven: boolean; isPrincipal: boolean;
+  };
   erfcx(x: number): number;
   erfcx(x: number | Measured): MeasuredResult;
   gamma(x: number): number;

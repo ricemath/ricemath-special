@@ -142,6 +142,19 @@ const stable = [
   ["sqrt1pm1", "sqrt1pm1", 1], ["log1pmx", "log1pmx", 1], ["hypot3", "hypot3", 3],
 ];
 
+/**
+ * The complex zeta, Hardy Z, zero and Dirichlet functions: member, name, argument count and result shape
+ * (number, pair [re, im] or the properties of a character). Their numbers start at 200.
+ * @type {ReadonlyArray<readonly [string, string, number, "number" | "pair" | "properties"]>}
+ */
+const zeta = [
+  ["zetaComplex", "zeta_complex", 2, "pair"], ["hurwitzZetaComplex", "hurwitz_zeta_complex", 3, "pair"],
+  ["riemannSiegelTheta", "riemann_siegel_theta", 1, "number"], ["hardyZ", "hardy_z", 1, "number"],
+  ["gramPoint", "gram_point", 1, "number"], ["zetaZero", "zeta_zero", 1, "number"],
+  ["stieltjesGamma", "stieltjes_gamma", 1, "number"], ["dirichletValue", "dirichlet_value", 3, "pair"],
+  ["dirichletL", "dirichlet_l", 4, "pair"], ["dirichletCharacter", "dirichlet_character", 2, "properties"],
+];
+
 /** File name of the module that the npm package holds next to this file. */
 export const WASM_FILE = "ricemath_special_wasm.wasm";
 
@@ -261,7 +274,8 @@ export async function load(source) {
     /** @param {string} name @param {number[]} args @returns {Float64Array} */
     function call(name, args) {
       const stableAt = stable.findIndex((entry) => entry[1] === name);
-      const id = stableAt >= 0 ? 100 + stableAt : functionNames.indexOf(name);
+      const zetaAt = zeta.findIndex((entry) => entry[1] === name);
+      const id = zetaAt >= 0 ? 200 + zetaAt : stableAt >= 0 ? 100 + stableAt : functionNames.indexOf(name);
       if (id < 0) throw failure(KIND.BAD_CALL, "", "unknown function name");
       const address = exports.rm_special_wasm_args(args.length);
       new Float64Array(exports.memory.buffer, address >>> 0, args.length).set(args);
@@ -317,6 +331,15 @@ export async function load(source) {
         }
         if (args.length !== arity) throw failure(KIND.BAD_CALL, "", "wrong argument count");
         return call(name, /** @type {number[]} */ (args))[0];
+      };
+    }
+    for (const [member, name, arity, shape] of zeta) {
+      table[member] = (/** @type {number[]} */ ...args) => {
+        if (args.length !== arity) throw failure(KIND.BAD_CALL, "", "wrong argument count");
+        const r = call(name, args);
+        if (shape === "number") return r[0];
+        if (shape === "pair") return [r[0], r[1]];
+        return { order: r[0], conductor: r[1], isEven: r[2] === 1, isPrincipal: r[3] === 1 };
       };
     }
     return result;
