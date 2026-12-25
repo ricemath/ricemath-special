@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Given the reference files of tests/data for 1F1, U, 2F1, polylog and Fermi-Dirac."""
 
@@ -7,7 +8,17 @@ from pathlib import Path
 import pyrmathspecial as special
 import pytest
 
+_FULL = 6
+_MIN_GAUSS = 1000
+_MIN_KUMMER = 2000
+_MIN_POLYLOG = 500
+_NEEDS_FLAG = 4
 _DATA = Path(__file__).resolve().parents[2] / "tests" / "data"
+
+
+def _require(ok: object, message: object = "") -> None:
+    if not ok:
+        raise AssertionError(message)
 
 
 def _close(got: float, want: float, tol: float) -> bool:
@@ -29,9 +40,9 @@ def test_when_gauss_rows_replay_then_each_value_matches() -> None:
             got = getattr(special, c[0])(*args)
         except special.NoValueError:
             continue
-        assert _close(got, float(c[5]), 1e-12), line
+        _require(_close(got, float(c[5]), 1e-12), line)
         checked += 1
-    assert checked > 1000
+    _require(checked > _MIN_GAUSS)
 
 
 def test_when_kummer_and_tricomi_rows_replay_then_each_value_matches() -> None:
@@ -44,15 +55,15 @@ def test_when_kummer_and_tricomi_rows_replay_then_each_value_matches() -> None:
                 continue
             for point in points.split(";"):
                 v = [float(f) for f in point.split(",")]
-                if len(v) > 4 and v[4] != 0.0:
+                if len(v) > _NEEDS_FLAG and v[4] != 0.0:
                     continue
                 try:
                     got = getattr(special, kind)(v[0], v[1], v[2])
                 except special.NoValueError:
                     continue
-                assert _close(got, v[3], 1e-12), (kind, point)
+                _require(_close(got, v[3], 1e-12), (kind, point))
                 checked += 1
-    assert checked > 2000
+    _require(checked > _MIN_KUMMER)
 
 
 def test_when_polylog_rows_replay_then_each_value_matches() -> None:
@@ -60,7 +71,7 @@ def test_when_polylog_rows_replay_then_each_value_matches() -> None:
     checked = 0
     for line in _lines("polylog/polylog.tsv")[1:]:
         c = line.split("\t")
-        if len(c) < 6 or c[3] != "-" or not hasattr(special, c[0]):
+        if len(c) < _FULL or c[3] != "-" or not hasattr(special, c[0]):
             continue
         try:
             named = c[0].startswith("fermi_dirac_")
@@ -68,9 +79,9 @@ def test_when_polylog_rows_replay_then_each_value_matches() -> None:
             got = getattr(special, c[0])(*args)
         except special.NoValueError:
             continue
-        assert _close(got, float(c[4]), float(c[5])), line
+        _require(_close(got, float(c[4]), float(c[5])), line)
         checked += 1
-    assert checked > 500
+    _require(checked > _MIN_POLYLOG)
 
 
 def test_when_input_is_invalid_then_the_error_class_is_raised() -> None:
@@ -84,5 +95,5 @@ def test_when_input_is_invalid_then_the_error_class_is_raised() -> None:
 def test_when_ln_hyp1f1_is_called_then_value_and_sign_return() -> None:
     """Test when ln hyp1f1 is called then value and sign return."""
     value, sign = special.ln_hyp1f1(1.0, 2.0, 3.0)
-    assert sign == 1.0
-    assert _close(value, math.log(abs(special.hyp1f1(1.0, 2.0, 3.0))), 1e-13)
+    _require(sign == 1.0)
+    _require(_close(value, math.log(abs(special.hyp1f1(1.0, 2.0, 3.0))), 1e-13))
