@@ -308,10 +308,18 @@ fmt.Println(r.Value, r.StdDev, r.Warning)
 `Result.Value` has the bits of the plain result. `Result.StdDev` comes from the exact gradient.
 `Result.Err` holds a typed error (use `errors.As`), and `Result.Warning` shows `near_limit` when an
 input is within two standard deviations of a limit. A nil correlation matrix means independent inputs.
-Uncertain forms exist today for the one-input functions of the error, gamma, polygamma and Struve
-families, and for `Beta`, `LnBeta`, `GammaRatio`, `Pochhammer`, `LnPochhammer`, `Binomial` and
-`LnBinomial`, and for `FSf`, `BinomialCdf`, `ExpintEn`, `ExpintE1`, `Polygamma`, `HurwitzZeta`, `Zeta`,
-`Zetac` and `DirichletEta`. The scope is in [uncertainty-scope.md](uncertainty-scope.md): it records that the
+Every function that has a `_u` or `_propagate` form in the C header has a `U` or `Propagate` form in
+`go/`; the test `tests/go_uncertain_coverage.rs` in the gate checks this. This includes the incomplete gamma and
+beta functions and their inverses (`GammaPU`, `GammaQU`, `BetaIncU`, `BetaIncInvU`), `StudentTCdfU`, `FCdfU`, the
+Lambert W and Voigt forms, and the normal distribution functions. One plain call and one call with an
+uncertainty:
+
+```go
+p, err := special.GammaP(2.5, 1.5) // plain call
+r := special.GammaPU(special.Measured{Value: 2.5, StdDev: 0.1}, special.Measured{Value: 1.5, StdDev: 0.05})
+```
+
+The scope is in [uncertainty-scope.md](uncertainty-scope.md): it records that the
 library has no corner or jump seam, so no step output is needed.
 
 ## cgo package

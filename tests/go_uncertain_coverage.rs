@@ -1,0 +1,110 @@
+//! Coverage test: each function of the C header that has a `_u` or `_propagate` form (the `_f32`
+//! form counts with its f64 form) has a `U` or `Propagate` form in `go/`, or is in `EXEMPT` with a
+//! reason. The test reads only the header and the Go sources; it keeps no state in a file.
+
+use std::collections::BTreeSet;
+use std::fs;
+use std::path::Path;
+
+/// Functions that cannot have a Go form, each with its reason. "Not written yet" is not a reason.
+const EXEMPT: &[(&str, &str)] = &[];
+
+/// Key of a form: lower case, no underscore, so `gamma_p_u` and `GammaPU` agree.
+fn key(name: &str) -> String {
+    name.chars()
+        .filter(|c| *c != '_')
+        .map(|c| c.to_ascii_lowercase())
+        .collect()
+}
+
+/// Forms named in the C header, as keys such as `gammapu` and `gammappropagate`.
+fn header_forms(text: &str) -> BTreeSet<String> {
+    let mut out = BTreeSet::new();
+    for line in text.lines() {
+        let Some(rest) = line.strip_prefix("int32_t rm_special_") else {
+            continue;
+        };
+        let Some(name) = rest.split('(').next() else {
+            continue;
+        };
+        let name = name.strip_suffix("_f32").unwrap_or(name);
+        if name.ends_with("_u") || name.ends_with("_propagate") {
+            out.insert(key(name));
+        }
+    }
+    out
+}
+
+/// Forms found in the Go sources: exported `func NameU(` and `func NamePropagate(`.
+fn go_forms(dir: &Path) -> BTreeSet<String> {
+    let mut out = BTreeSet::new();
+    for entry in fs::read_dir(dir).expect("read go/") {
+        let path = entry.expect("entry").path();
+        let file = path.file_name().unwrap().to_string_lossy().to_string();
+        if path.extension().is_none_or(|e| e != "go") || file.ends_with("_test.go") {
+            continue;
+        }
+        for line in fs::read_to_string(&path).expect("read go file").lines() {
+            let Some(rest) = line.strip_prefix("func ") else {
+                continue;
+            };
+            let Some(name) = rest.split('(').next() else {
+                continue;
+            };
+            if name.starts_with(|c: char| c.is_ascii_uppercase())
+                && (name.ends_with('U') || name.ends_with("Propagate"))
+            {
+                out.insert(key(name));
+            }
+        }
+    }
+    out
+}
+
+/// Header forms with no Go form and no exemption, sorted.
+fn missing(header: &BTreeSet<String>, go: &BTreeSet<String>) -> Vec<String> {
+    let exempt: BTreeSet<String> = EXEMPT.iter().map(|(n, _)| key(n)).collect();
+    header
+        .iter()
+        .filter(|f| !go.contains(*f) && !exempt.contains(*f))
+        .cloned()
+        .collect()
+}
+
+fn load() -> (BTreeSet<String>, BTreeSet<String>) {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let text = fs::read_to_string(root.join("capi/include/ricemath_special_uncertain.h"))
+        .expect("read header");
+    (header_forms(&text), go_forms(&root.join("go")))
+}
+
+#[test]
+fn every_uncertainty_form_has_a_go_form_or_a_reason() {
+    let (header, go) = load();
+    assert!(
+        header.len() >= 90,
+        "header scan found too few forms: {}",
+        header.len()
+    );
+    let miss = missing(&header, &go);
+    assert!(miss.is_empty(), "no Go U or Propagate form for: {miss:?}");
+}
+
+#[test]
+fn removing_one_form_fails_and_names_the_function() {
+    let (header, mut go) = load();
+    assert!(go.remove("gammapu"), "gammapu is a Go form");
+    assert_eq!(missing(&header, &go), vec!["gammapu".to_string()]);
+    let (_, mut go) = load();
+    assert!(go.remove("erfpropagate"), "erfpropagate is a Go form");
+    assert_eq!(missing(&header, &go), vec!["erfpropagate".to_string()]);
+}
+
+#[test]
+fn every_exemption_has_a_real_reason() {
+    for (name, reason) in EXEMPT {
+        let r = reason.trim().to_ascii_lowercase();
+        assert!(!r.is_empty(), "{name}: empty reason");
+        assert!(!r.contains("not written yet"), "{name}: not a reason");
+    }
+}
