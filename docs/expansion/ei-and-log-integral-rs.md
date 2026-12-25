@@ -55,3 +55,9 @@ Points: `Ei`, `Ein` and scaled from 1e-300 to 700 and from -700 to -1e-300, 50 p
 C library (`capi/`): all functions, `double` and `float` (`_f32`); the pairs have two out-pointers.
 Python (ctypes and pyo3): all functions; a pair is a tuple. R and MATLAB/Octave: the single-result functions only.
 Not yet: C#, Java, Perl, Fortran, COBOL, Excel XLL. The `_u` and `_propagate` forms are not in C yet.
+
+## Languages (SPECIAL-FRESNEL-TRIG-AND-EI-INTEGRALS-NATIVE-PORTS)
+
+Go (native port, `go/`): all functions; a pair is a struct. WebAssembly and JavaScript (`wasm/`): all functions; a pair is an array `[S, C]` or `[Si, Ci]`.
+Ada (native port, `ada/`): all functions.
+Excel add-in (`excel/`): all functions; a pair returns two cells in one row. The `_u` and `_propagate` forms are not in Go, Ada, JavaScript or Excel yet.
