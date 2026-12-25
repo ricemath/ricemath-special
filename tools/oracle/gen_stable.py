@@ -13,8 +13,9 @@ import math
 import pathlib
 import platform
 import struct
-from typing import Any
+from typing import TypeAlias
 
+Mpv: TypeAlias = object  # an mpmath value or a plain number
 mp = importlib.import_module("mpmath")
 HERE = pathlib.Path(__file__).resolve().parent
 OUT = HERE.parent.parent / "tests" / "data"
@@ -59,34 +60,34 @@ def grid(lo: float, hi: float, n: int, *, both: bool = True) -> list[float]:
     return mags + [-m for m in mags] if both else mags
 
 
-def _guard(bad: Any, value: Any) -> Any:
+def _guard(bad: Mpv, value: Mpv) -> Mpv:
     """Return None for a row that must be an error, else the value."""
     return None if bad else value
 
 
-def _log1mexp(x: Any) -> Any:
+def _log1mexp(x: Mpv) -> Mpv:
     return -INF if x == 0 else mp.log(1 - mp.exp(x))
 
 
-def _logsubexp(a: Any, b: Any) -> Any:
+def _logsubexp(a: Mpv, b: Mpv) -> Mpv:
     return -INF if a == b else mp.log(mp.exp(a) - mp.exp(b))
 
 
-def _logit(p: Any) -> Any:
+def _logit(p: Mpv) -> Mpv:
     return -INF if p == 0 else INF if p == 1 else mp.log(p / (1 - p))
 
 
-def _entr(x: Any) -> Any:
+def _entr(x: Mpv) -> Mpv:
     return -INF if x < 0 else 0 if x == 0 else -x * mp.log(x)
 
 
-def _rel_entr(x: Any, y: Any) -> Any:
+def _rel_entr(x: Mpv, y: Mpv) -> Mpv:
     if x > 0 and y > 0:
         return x * mp.log(x / y)
     return 0 if x == 0 and y >= 0 else INF
 
 
-def _powm1(x: Any, y: Any) -> Any:
+def _powm1(x: Mpv, y: Mpv) -> Mpv:
     return _guard(x < 0 and y != int(y), x**y - 1)
 
 
@@ -114,7 +115,7 @@ FORMULAS = {
 }
 
 
-def ev(name: str, a: list[float]) -> Any:
+def ev(name: str, a: list[float]) -> Mpv:
     """Give the exact value as an mpf, or None for an error row."""
     return FORMULAS[name](*[mp.mpf(v) for v in a])
 
