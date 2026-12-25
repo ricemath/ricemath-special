@@ -49,6 +49,37 @@ macro_rules! entry {
     };
 }
 
+/// An entry of a table of the `more` module, for `f64` and `f32`: `$run` takes the file names
+/// and the other arguments, then the closure.
+macro_rules! both {
+    ($l:ident, $name:literal, $run:path, ($($arg:expr),*), |$a:ident| $body:expr) => {
+        $l.push(line($name, "f64", $run::<f64, _>($($arg,)* |$a| $body)?));
+        $l.push(line($name, "f32", $run::<f32, _>($($arg,)* |$a| $body)?));
+    };
+}
+
+/// The same for the tables that exist for `f64` only.
+macro_rules! only64 {
+    ($l:ident, $name:literal, $run:path, ($($arg:expr),*), |$a:ident| $body:expr) => {
+        $l.push(line($name, "f64", $run::<f64, _>($($arg,)* |$a| $body)?));
+    };
+}
+
+/// The Airy and Bessel tables: one function of the same file pair for both types.
+macro_rules! airy {
+    ($l:ident, $name:literal, |$a:ident| $body:expr) => {
+        both!($l, $name, more::oracle,
+            (("airy/airy.tsv", "airy/airy_f32.tsv"), $name, &["x"], 1e-8), |$a| $body);
+    };
+}
+
+macro_rules! bessel {
+    ($l:ident, $name:literal, $columns:expr, |$a:ident| $body:expr) => {
+        both!($l, $name, more::oracle,
+            (("bessel/bessel.tsv", "bessel/bessel_f32.tsv"), $name, $columns, 1e-9), |$a| $body);
+    };
+}
+
 #[cfg(test)]
 fn compare_reference(got: replay::Report, reference: common::Report) {
     assert_eq!(
@@ -399,5 +430,390 @@ mod replay {
             assert!(!within(1.0, f64::NAN));
             assert!(within(1.0, 1.0));
         }
+    }
+}
+
+/// Checked replay of the other reference tables (`tests/data/`). Each function uses the same
+/// columns and the same bound as its own test in `tests/`. `worst` is the largest error in
+/// units of `eps * scale`, with the scale of the row (the magnitude of the expected value
+/// where the table has no scale column).
+mod more {
+    use ricemath_special::{Error, Float};
+
+    use super::replay::Report;
+
+    type Failure = Box<dyn core::error::Error>;
+
+    /// The rows of a data file: the column names and the rows without comment lines.
+    struct Data {
+        name: String,
+        columns: Vec<String>,
+        rows: Vec<Vec<String>>,
+    }
+
+    impl Data {
+        fn read<T: Float>(file64: &str, file32: &str) -> Result<Self, Failure> {
+            let name = if T::MANTISSA_DIGITS == 53 {
+                file64
+            } else {
+                file32
+            };
+            let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("tests/data")
+                .join(name);
+            let text = std::fs::read_to_string(path)?;
+            let mut lines = text.lines().filter(|l| !l.starts_with('#'));
+            let columns: Vec<String> = lines
+                .next()
+                .ok_or("no column line")?
+                .split('\t')
+                .map(str::to_string)
+                .collect();
+            let rows: Vec<Vec<String>> = lines
+                .map(|l| l.split('\t').map(str::to_string).collect())
+                .collect();
+            if rows.iter().any(|r| r.len() != columns.len()) {
+                return Err(format!("{name}: bad row length").into());
+            }
+            Ok(Self {
+                name: name.to_string(),
+                columns,
+                rows,
+            })
+        }
+
+        fn field<'a>(&self, row: &'a [String], column: &str) -> Result<&'a str, Failure> {
+            let index = self
+                .columns
+                .iter()
+                .position(|c| c == column)
+                .ok_or_else(|| format!("{}: no column {column}", self.name))?;
+            row.get(index)
+                .map(String::as_str)
+                .ok_or_else(|| format!("{}: missing field {column}", self.name).into())
+        }
+
+        fn number(&self, row: &[String], column: &str) -> Result<f64, Failure> {
+            Ok(self.field(row, column)?.parse()?)
+        }
+
+        /// The rows of one function.
+        fn of<'a>(&'a self, function: &'a str) -> impl Iterator<Item = &'a Vec<String>> {
+            let column = self.columns.iter().position(|c| c == "function");
+            self.rows
+                .iter()
+                .filter(move |r| column.and_then(|c| r.get(c)).map(String::as_str) == Some(function))
+        }
+    }
+
+    /// The expected error of a row: `InvalidInput:<name>` or `NoValue`.
+    fn error_matches<V>(error: &str, got: &Result<V, Error>) -> bool {
+        match error.strip_prefix("InvalidInput:") {
+            Some(want) => matches!(got, Err(Error::InvalidInput { name, .. }) if *name == want),
+            None => matches!(got, Err(Error::NoValue { .. })),
+        }
+    }
+
+    /// Collects the rows of one function; fails with the list of failed rows.
+    struct Tally {
+        function: String,
+        file: String,
+        report: Report,
+        failures: Vec<String>,
+    }
+
+    impl Tally {
+        fn new(function: &str, file: &str) -> Self {
+            Self {
+                function: function.to_string(),
+                file: file.to_string(),
+                report: Report::default(),
+                failures: Vec::new(),
+            }
+        }
+
+        /// Records the error of one value row against its bound; `unit` is `eps * scale`.
+        fn value(&mut self, at: &str, got: f64, want: f64, unit: f64, bound: f64) {
+            self.report.rows += 1;
+            let error = (got - want).abs();
+            if unit > 0.0 && error.is_finite() {
+                self.report.worst = self.report.worst.max(error / unit);
+            }
+            if !(error <= bound) {
+                self.failures
+                    .push(format!("{at}: got {got:e}, expected {want:e}, bound {bound:e}"));
+            }
+        }
+
+        fn error_row(&mut self, at: &str, ok: bool, note: &str) {
+            self.report.rows += 1;
+            self.report.error_rows += 1;
+            if !ok {
+                self.failures.push(format!("{at}: expected {note}"));
+            }
+        }
+
+        fn fail(&mut self, message: String) {
+            self.report.rows += 1;
+            self.failures.push(message);
+        }
+
+        fn finish(self) -> Result<Report, Failure> {
+            if self.report.rows == 0 {
+                return Err(format!("{}: no rows of {}", self.file, self.function).into());
+            }
+            if !self.failures.is_empty() {
+                return Err(format!(
+                    "{}: {} failed rows of {}:\n{}",
+                    self.file,
+                    self.failures.len(),
+                    self.function,
+                    self.failures.join("\n")
+                )
+                .into());
+            }
+            Ok(self.report)
+        }
+    }
+
+    /// Argument columns of a row as values of the type.
+    fn args<T: Float>(d: &Data, row: &[String], columns: &[&str]) -> Result<Vec<T>, Failure> {
+        columns
+            .iter()
+            .map(|c| d.number(row, c).map(T::from_f64))
+            .collect()
+    }
+
+    /// Tables with the columns `error o peer scale k` (airy, bessel, Ei). A value row is within
+    /// `k * eps * scale` of `o`, and within the larger of that and `peer_floor * scale` of the
+    /// route X value `peer` when `peer_floor` is a number.
+    pub(super) fn oracle<T: Float, F: Fn(&[T]) -> Result<T, Error>>(
+        files: (&str, &str),
+        function: &str,
+        columns: &[&str],
+        peer_floor: f64,
+        f: F,
+    ) -> Result<Report, Failure> {
+        let d = Data::read::<T>(files.0, files.1)?;
+        let mut t = Tally::new(function, &d.name);
+        for row in d.of(function) {
+            let at = format!("{} {function}({})", d.name, row.join(" "));
+            let got = f(&args::<T>(&d, row, columns)?);
+            let error = d.field(row, "error")?;
+            if error != "-" {
+                t.error_row(&at, error_matches(error, &got), error);
+                continue;
+            }
+            let (o, scale, k) = (
+                d.number(row, "o")?,
+                d.number(row, "scale")?,
+                d.number(row, "k")?,
+            );
+            let unit = T::EPSILON.to_f64() * scale;
+            let bound = k * unit;
+            match got {
+                Ok(y) => {
+                    let y = y.to_f64();
+                    t.value(&at, y, o, unit, bound);
+                    let peer = d.number(row, "peer")?;
+                    if !peer_floor.is_nan()
+                        && !peer.is_nan()
+                        && !((y - peer).abs() <= bound.max(peer_floor * scale))
+                    {
+                        t.fail(format!("{at}: route X: got {y:e}, scipy {peer:e}"));
+                    }
+                }
+                Err(e) => t.fail(format!("{at}: expected {o:e}, got the error {e:?}")),
+            }
+        }
+        t.finish()
+    }
+
+    /// Zeros tables. `rows` gives for each row the function, the bound of the row and the
+    /// call that returns the zero; the error is in units of `eps * |zero|`.
+    pub(super) fn zero_rows<F: Fn(&Data, &[String]) -> Result<Option<(f64, f64, f64)>, Failure>>(
+        file: &str,
+        function: &str,
+        f: F,
+    ) -> Result<Report, Failure> {
+        let d = Data::read::<f64>(file, file)?;
+        let mut t = Tally::new(function, &d.name);
+        for row in &d.rows {
+            if let Some((got, want, bound)) = f(&d, row)? {
+                let at = format!("{} {function}({})", d.name, row.join(" "));
+                t.value(&at, got, want, f64::EPSILON * want.abs(), bound);
+            }
+        }
+        t.finish()
+    }
+
+    /// `|x|` of the next representable value above, as the test of the zeros uses.
+    pub(super) fn ulp(x: f64) -> f64 {
+        let b = x.abs().to_bits();
+        f64::from_bits(b + 1) - f64::from_bits(b)
+    }
+
+    /// Airy zeros: the first `n` zeros of one kind against the table, within `8 eps |zero|`.
+    pub(super) fn airy_zeros(
+        function: &str,
+        kind: &str,
+        f: fn(&mut [f64]) -> Result<(), Error>,
+    ) -> Result<Report, Failure> {
+        let d = Data::read::<f64>("airy/zeros.tsv", "airy/zeros.tsv")?;
+        let want: Vec<f64> = d
+            .rows
+            .iter()
+            .filter(|r| r[0] == kind)
+            .map(|r| d.number(r, "zero"))
+            .collect::<Result<_, _>>()?;
+        let mut out = vec![0.0; want.len()];
+        f(&mut out)?;
+        let mut t = Tally::new(function, &d.name);
+        for (i, (got, want)) in out.iter().zip(&want).enumerate() {
+            let at = format!("{} {function}({})", d.name, i + 1);
+            t.value(&at, *got, *want, f64::EPSILON * want.abs(), 8.0 * f64::EPSILON * want.abs());
+        }
+        t.finish()
+    }
+
+    /// Complex tables (`a1 a2 a3 error o1 o2 scale k`): the error of a pair is its Euclid norm.
+    pub(super) fn complex<T: Float, F: Fn(&[T]) -> Result<(T, T), Error>>(
+        function: &str,
+        f: F,
+    ) -> Result<Report, Failure> {
+        let d = Data::read::<T>("faddeeva/faddeeva.tsv", "faddeeva/faddeeva_f32.tsv")?;
+        let mut t = Tally::new(function, &d.name);
+        let lenient = |s: &str| s.parse::<f64>().unwrap_or(0.0);
+        for row in d.of(function) {
+            let at = format!("{} {function}({})", d.name, row.join(" "));
+            let a: Vec<T> = ["a1", "a2", "a3"]
+                .iter()
+                .map(|c| Ok(T::from_f64(lenient(d.field(row, c)?))))
+                .collect::<Result<_, Failure>>()?;
+            let got = f(&a);
+            let error = d.field(row, "error")?;
+            if error != "-" {
+                t.error_row(&at, error_matches(error, &got), error);
+                continue;
+            }
+            let scale = lenient(d.field(row, "scale")?);
+            let unit = T::EPSILON.to_f64() * scale;
+            let bound = lenient(d.field(row, "k")?) * unit;
+            match got {
+                Ok((re, im)) => {
+                    let dr = re.to_f64() - lenient(d.field(row, "o1")?);
+                    let di = if d.field(row, "o2")? == "-" {
+                        0.0
+                    } else {
+                        im.to_f64() - lenient(d.field(row, "o2")?)
+                    };
+                    t.value(&at, dr.hypot(di), 0.0, unit, bound);
+                }
+                Err(e) => t.fail(format!("{at}: got the error {e:?}")),
+            }
+        }
+        t.finish()
+    }
+
+    /// Polylog table (`error o tol`): relative error within `tol`, in units of `eps * |o|`.
+    pub(super) fn polylog<F: Fn(f64, f64) -> Result<f64, Error>>(
+        function: &str,
+        f: F,
+    ) -> Result<Report, Failure> {
+        let d = Data::read::<f64>("polylog/polylog.tsv", "polylog/polylog.tsv")?;
+        let mut t = Tally::new(function, &d.name);
+        for row in d.of(function) {
+            let at = format!("{} {function}({})", d.name, row.join(" "));
+            let got = f(d.number(row, "s")?, d.number(row, "x")?);
+            let error = d.field(row, "error")?;
+            if error != "-" {
+                let ok = match (error, &got) {
+                    ("NS-OK", Err(Error::NoValue { reason })) => reason.contains("not supported"),
+                    ("NS-OK", Ok(_)) => true,
+                    _ => error_matches(error, &got),
+                };
+                if error == "NS-OK" && got.is_ok() {
+                    // A value where the table allows "not supported": also checked below.
+                    let (y, o) = (got.as_ref().map_or(0.0, |v| *v), d.number(row, "o")?);
+                    let scale = if o == 0.0 { 1.0 } else { o.abs() };
+                    t.value(&at, y, o, f64::EPSILON * scale, d.number(row, "tol")? * scale);
+                    t.report.error_rows += 1;
+                    continue;
+                }
+                t.error_row(&at, ok, error);
+                continue;
+            }
+            let o = d.number(row, "o")?;
+            let scale = if o == 0.0 { 1.0 } else { o.abs() };
+            match got {
+                Ok(y) => t.value(&at, y, o, f64::EPSILON * scale, d.number(row, "tol")? * scale),
+                Err(e) => t.fail(format!("{at}: expected {o:e}, got the error {e:?}")),
+            }
+        }
+        t.finish()
+    }
+
+    /// Trigonometric integral table (`value zero`): within `1e-15 |o|`, plus an absolute
+    /// `2e-16` near a zero of the function and `1e-300` below the smallest normal value.
+    pub(super) fn trig<F: Fn(f64) -> Result<f64, Error>>(
+        function: &str,
+        f: F,
+    ) -> Result<Report, Failure> {
+        let d = Data::read::<f64>("fresnel_trig/fresnel_trig.tsv", "fresnel_trig/fresnel_trig.tsv")?;
+        let mut t = Tally::new(function, &d.name);
+        for row in d.of(function) {
+            let at = format!("{} {function}({})", d.name, row.join(" "));
+            let want = d.number(row, "value")?;
+            let near_zero = d.field(row, "zero")? == "z";
+            let floor = if want.abs() < f64::MIN_POSITIVE { 1e-300 } else { 0.0 };
+            let bound = 1e-15 * want.abs() + if near_zero { 2e-16 } else { 0.0 } + floor;
+            let scale = if near_zero { 1.0 } else { want.abs() };
+            match f(d.number(row, "x")?) {
+                Ok(y) => t.value(&at, y, want, f64::EPSILON * scale, bound),
+                Err(e) => t.fail(format!("{at}: expected {want:e}, got the error {e:?}")),
+            }
+        }
+        t.finish()
+    }
+
+    /// Stable-function tables (`function args expected`): within `2 eps |o|` plus the
+    /// smallest-value floor; `ERR` is an `InvalidInput`.
+    pub(super) fn stable<T: Float, F: Fn(&[T]) -> T>(
+        function: &str,
+        f: F,
+    ) -> Result<Report, Failure> {
+        let d = Data::read::<T>("stable.dat", "stable_f32.dat")?;
+        let mut t = Tally::new(function, &d.name);
+        let eps = T::EPSILON.to_f64();
+        let floor = T::MIN_POSITIVE.to_f64() * eps;
+        for row in d.of(function) {
+            let at = format!("{} {function}({})", d.name, row[1]);
+            let a: Vec<T> = row[1]
+                .split(',')
+                .map(|s| Ok(T::from_f64(s.parse()?)))
+                .collect::<Result<_, Failure>>()?;
+            let y = f(&a).to_f64();
+            if row[2] == "ERR" {
+                // The scalar form has no error return: it answers NaN for an invalid input.
+                t.error_row(&at, y.is_nan(), "a NaN for an invalid input");
+                continue;
+            }
+            let want: f64 = row[2].parse()?;
+            if want.is_nan() {
+                t.report.rows += 1;
+                if !y.is_nan() {
+                    t.failures.push(format!("{at}: want NaN, got {y:e}"));
+                }
+            } else if !want.is_finite() || y.is_infinite() {
+                t.report.rows += 1;
+                if y != want {
+                    t.failures.push(format!("{at}: want {want:e}, got {y:e}"));
+                }
+            } else {
+                let unit = eps * want.abs();
+                t.value(&at, y, want, if want == 0.0 { 0.0 } else { unit }, 2.0 * unit + floor);
+            }
+        }
+        t.finish()
     }
 }
