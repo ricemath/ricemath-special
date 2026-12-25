@@ -86,9 +86,11 @@ public final class BindingTest {
                 } else if (declaration.contains("uint64_t len")) parameters.add(int.class);
             }
             boolean array = declaration.contains("uint64_t len")
-                    || base.equals("airy") || base.equals("airy_scaled");
+                    || base.equals("airy") || base.equals("airy_scaled") || base.equals("bessel_jy_nu") || base.equals("bessel_ik_nu");
             Class<?> element = single ? float.class : double.class;
-            Method method = Special.class.getMethod(camel(base), parameters.toArray(Class<?>[]::new));
+            // Two unsigned inputs cannot tell the float form from the double form, so the float form ends in F32.
+            boolean flat = single && parameters.size() == 2 && parameters.get(0) == long.class && parameters.get(1) == long.class;
+            Method method = Special.class.getMethod(camel(base) + (flat ? "F32" : ""), parameters.toArray(Class<?>[]::new));
             require(method.getReturnType() == (base.equals("error_kind") ? SpecialException.Kind.class
                     : base.equals("error_kind_name") || base.equals("version") ? String.class
                     : array ? element.arrayType() : element), "return type " + name);
@@ -220,6 +222,39 @@ public final class BindingTest {
      * @param args C reference result path
      * @throws Exception if a check fails
      */
+    // Replays the common reference files with the tolerance of the Rust test, then one invalid input.
+    private static void realOrderAndZeros() throws Exception {
+        int rows = 0;
+        for (String line : Files.readAllLines(Path.of("tests/data/bessel_real/jy.tsv"))) {
+            String[] f = line.split("\\t");
+            if (line.startsWith("#") || f[0].equals("function") || f.length < 5 || f[3].equals("-") || f[4].equals("-")) continue;
+            double nu = number(f[1]);
+            double x = number(f[2]);
+            try {
+                double[] pair = Special.besselJyNu(nu, x);
+                require(Math.abs(pair[0] - number(f[3])) <= 1e-13 * Math.abs(number(f[3])) + 1e-14, "J " + line);
+                require(Math.abs(pair[1] - number(f[4])) <= 1e-13 * Math.abs(number(f[4])) + 1e-14, "Y " + line);
+                require(Special.besselYNu(nu, x) == pair[1], "single Y " + line);
+                rows++;
+            } catch (SpecialException error) {
+                require(error.kind == SpecialException.Kind.NO_VALUE, "only not supported may refuse " + line);
+            }
+        }
+        require(rows > 100, "too few real-order rows");
+        int zeroRows = 0;
+        for (String line : Files.readAllLines(Path.of("tests/data/bessel_zeros/zeros.tsv"))) {
+            String[] f = line.split("\\t");
+            if (line.startsWith("#") || !f[0].equals("bessel_j_zero")) continue;
+            double want = number(f[3]);
+            require(Math.abs(Special.besselJZero(Long.parseLong(f[1]), Long.parseLong(f[2])) - want) <= 8.9e-16 * want, "zero " + line);
+            zeroRows++;
+        }
+        require(zeroRows > 50, "too few zero rows");
+        require(Math.abs(Special.besselJZeros(0, new double[3])[0] - 2.404825557695773) < 1e-14, "zeros buffer");
+        try { Special.besselJZero(101, 1); throw new AssertionError("no exception"); }
+        catch (SpecialException error) { require(error.kind == SpecialException.Kind.INVALID_INPUT, "invalid zero order"); }
+    }
+
     public static void main(String[] args) throws Exception {
         coverage();
         fixtures(false);
@@ -227,6 +262,7 @@ public final class BindingTest {
         reference(Path.of(args[0]));
         bessel();
         errors();
+        realOrderAndZeros();
         threads();
     }
 }
