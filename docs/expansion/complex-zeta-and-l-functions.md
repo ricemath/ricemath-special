@@ -82,7 +82,7 @@ integer argument; the characters are exact.
   `re < 0` (the sum cancels; use `zeta_complex` for `a = 1`).
 - Zeros above `n = 10000` and `|im| > 10^4` for `zeta_complex`: outside the measured range.
 - A second oracle with the algorithm of Borwein: not used; mpmath is the only reference.
-- C, Python and other languages: the next tasks do that. `capi/` and the language folders are not changed.
+- Languages: Go has all of these functions now (`go/zeta_complex.go`); Ada, JavaScript and Excel do not yet. C, Python and the others: later tasks. `capi/` and the language folders are not changed.
 
 ## Sources
 
