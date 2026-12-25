@@ -11,7 +11,7 @@
 //! Chi(x) = gamma + ln x + sum_{n>=1} x^(2n) / (2n (2n)!)
 //! ```
 //!
-//! Large `x` (`x >= 5` for `Si`, `Ci`): the auxiliary functions `f` and `g` (6.2.17, 6.2.18) are
+//! Large `x` (`x >= 5` for `Si`, `x >= 1` for `Ci`, where the series would lose absolute accuracy): the auxiliary functions `f` and `g` (6.2.17, 6.2.18) are
 //! fitted by Chebyshev series made by `tools/oracle/gen_fresnel_trig.py`, and
 //! `Ci = f sin x - g cos x`, `Si = pi/2 - f cos x - g sin x` (6.2.17 and 6.2.18 solved for them).
 //! For `x >= 4`, `Shi` and `Chi` are `(Ei(x) -+ E1(x))/2`, with `Ei` from a fitted series of
@@ -166,7 +166,7 @@ fn cin_pos(x: f64) -> f64 {
 
 /// `Ci(x)` for `x > 0`.
 fn ci_pos(x: f64) -> f64 {
-    if x < SERIES_LIMIT {
+    if x < AUX_START {
         EULER_GAMMA + Float::ln(x) - cin_series(x)
     } else {
         aux_f(x) * sin64(x) - aux_g(x) * cos64(x)
