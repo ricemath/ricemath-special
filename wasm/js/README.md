@@ -1424,6 +1424,8 @@ Call each function as `special.f64.<name>(...)` for `f64` or `special.f32.<name>
 
 ## Measured inputs
 
+A guide for all languages: [numbers with an uncertainty](https://github.com/ricemath/ricemath-special/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 Every function above also accepts a measured input. A measured input is a record `{ value, stdDev }`, with
 `stdDev` in the units of the input. Pass records in the same positions as plain numbers. A call with plain
 numbers does not change: it has the same signature, errors, return type and result bits as before.
