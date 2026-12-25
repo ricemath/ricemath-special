@@ -387,15 +387,6 @@ public final class BindingTest {
         catch (SpecialException error) { require(error.field.equals("b"), "thread detail"); }
     }
 
-    private static double number(String text) {
-        return switch (text) {
-            case "nan" -> Double.NaN;
-            case "inf" -> Double.POSITIVE_INFINITY;
-            case "-inf" -> Double.NEGATIVE_INFINITY;
-            default -> Double.parseDouble(text);
-        };
-    }
-
     /** Replay tests/data/distributions/distributions.tsv with the tolerance of each row; error rows must throw. */
     private static void distributions() throws Exception {
         int count = 0;

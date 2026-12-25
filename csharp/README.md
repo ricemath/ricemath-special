@@ -397,8 +397,6 @@ The library may reject orders within that range if the mathematical method does 
 
 **It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
 
-**Example:** `chi2_cdf(2.0, 2.0)` gives 0.6321205588285577 (1 - e^-1).
-
 ### Chi2Sf
 
 `double Chi2Sf(double x, double k)` and an overload with `float` arguments and a `float` result.
@@ -410,8 +408,6 @@ The library may reject orders within that range if the mathematical method does 
 **Result:** A real number; for a chance, from 0 to 1.
 
 **It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
-
-**Example:** `chi2_sf(100.0, 3.0)` gives 1.5541594313896049e-21.
 
 ### ChiSquareQuantile
 
@@ -425,8 +421,6 @@ The library may reject orders within that range if the mathematical method does 
 
 **It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
 
-**Example:** `chi_square_quantile(0.95, 9.0)` gives 16.918977604620447.
-
 ### ChiSquareQuantileUpper
 
 `double ChiSquareQuantileUpper(double q, double k)` and an overload with `float` arguments and a `float` result.
@@ -438,8 +432,6 @@ The library may reject orders within that range if the mathematical method does 
 **Result:** A real number; for a chance, from 0 to 1.
 
 **It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
-
-**Example:** `chi_square_quantile_upper(0.05, 9.0)` gives 16.918977604620447.
 
 ### PoissonCdf
 
@@ -453,8 +445,6 @@ The library may reject orders within that range if the mathematical method does 
 
 **It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
 
-**Example:** `poisson_cdf(3.0, 2.5)` gives 0.757576133133066.
-
 ### PoissonSf
 
 `double PoissonSf(double k, double mean)` and an overload with `float` arguments and a `float` result.
@@ -466,8 +456,6 @@ The library may reject orders within that range if the mathematical method does 
 **Result:** A real number; for a chance, from 0 to 1.
 
 **It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
-
-**Example:** `poisson_sf(3.0, 2.5)` gives 0.242423866866934.
 
 ### StudentTSf
 
@@ -481,8 +469,6 @@ The library may reject orders within that range if the mathematical method does 
 
 **It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
 
-**Example:** `student_t_sf(0.0, 5.0)` gives 0.5.
-
 ### StudentTPpf
 
 `double StudentTPpf(double p, double df)` and an overload with `float` arguments and a `float` result.
@@ -494,8 +480,6 @@ The library may reject orders within that range if the mathematical method does 
 **Result:** A real number; for a chance, from 0 to 1.
 
 **It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
-
-**Example:** `student_t_ppf(0.975, 326.0)` gives 1.9672675222597707.
 
 ### StudentTTwoSidedQuantile
 
@@ -509,8 +493,6 @@ The library may reject orders within that range if the mathematical method does 
 
 **It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
 
-**Example:** `student_t_two_sided_quantile(0.95, 326.0)` gives 1.9672675222597707.
-
 ### GammaDistCdf
 
 `double GammaDistCdf(double x, double shape, double scale)` and an overload with `float` arguments and a `float` result.
@@ -522,8 +504,6 @@ The library may reject orders within that range if the mathematical method does 
 **Result:** A real number; for a chance, from 0 to 1.
 
 **It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
-
-**Example:** `gamma_dist_cdf(4.0, 2.0, 3.0)` gives 0.3849400110633042.
 
 ### GammaDistSf
 
@@ -537,8 +517,6 @@ The library may reject orders within that range if the mathematical method does 
 
 **It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
 
-**Example:** `gamma_dist_sf(4.0, 2.0, 3.0)` gives 0.6150599889366958.
-
 ### GammaDistQuantile
 
 `double GammaDistQuantile(double p, double shape, double scale)` and an overload with `float` arguments and a `float` result.
@@ -550,8 +528,6 @@ The library may reject orders within that range if the mathematical method does 
 **Result:** A real number; for a chance, from 0 to 1.
 
 **It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
-
-**Example:** `gamma_dist_quantile(0.3849400110633042, 2.0, 3.0)` gives 4.0.
 
 ### FQuantile
 
@@ -565,8 +541,6 @@ The library may reject orders within that range if the mathematical method does 
 
 **It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
 
-**Example:** `f_quantile(0.95, 2.0, 12.0)` gives 3.8852938346523928.
-
 ### FQuantileUpper
 
 `double FQuantileUpper(double q, double d1, double d2)` and an overload with `float` arguments and a `float` result.
@@ -578,8 +552,6 @@ The library may reject orders within that range if the mathematical method does 
 **Result:** A real number; for a chance, from 0 to 1.
 
 **It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
-
-**Example:** `f_quantile_upper(0.05, 2.0, 12.0)` gives 3.8852938346523928.
 
 ### BinomialSf
 
@@ -593,8 +565,6 @@ The library may reject orders within that range if the mathematical method does 
 
 **It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
 
-**Example:** `binomial_sf(7.0, 10.0, 0.5)` gives 0.0546875.
-
 ### NegBinomialCdf
 
 `double NegBinomialCdf(double k, double r, double p)` and an overload with `float` arguments and a `float` result.
@@ -606,8 +576,6 @@ The library may reject orders within that range if the mathematical method does 
 **Result:** A real number; for a chance, from 0 to 1.
 
 **It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
-
-**Example:** `neg_binomial_cdf(2.0, 3.0, 0.5)` gives 0.5.
 
 ### Log1pexp
 
