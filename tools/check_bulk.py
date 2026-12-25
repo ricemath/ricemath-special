@@ -1,4 +1,4 @@
-"""Gate check of the bulk table (standard library only): python3 -I tools/check_bulk.py [--root DIR].
+"""Gate check of the bulk table (standard library only): python3 -I tools/check_bulk.py [--root D].
 
 1. A public function of a covered module that has one or two real inputs and one real result
    (`pub fn f<T: Float>(a: T[, b: T]) -> Result<T, Error>`) must be in the table of src/bulk.rs.
@@ -25,7 +25,9 @@ COVERED = [
     "bessel",
     "bessel_real",
 ]
-FIT = re.compile(r"^pub fn (\w+)<T: Float>\(([^)]*)\) -> Result<T, Error>", re.MULTILINE)
+FIT = re.compile(
+    r"^pub fn (\w+)<T: Float>\(([^)]*)\) -> Result<T, Error>", re.MULTILINE
+)
 
 
 def table_names(root: pathlib.Path) -> list[str]:
@@ -69,7 +71,10 @@ def listed(root: pathlib.Path) -> set[str]:
     path = root / "docs" / "missing-citations.txt"
     if not path.is_file():
         return set()
-    lines = [ln.split("#", 1)[0].strip() for ln in path.read_text(encoding="utf-8").splitlines()]
+    lines = [
+        ln.split("#", 1)[0].strip()
+        for ln in path.read_text(encoding="utf-8").splitlines()
+    ]
     return {ln for ln in lines if ln}
 
 
@@ -79,19 +84,27 @@ def check(root: pathlib.Path) -> list[str]:
     table = table_names(root)
     for mod, name in fitting(root):
         if name not in table:
-            errors.append(f"src/{mod}.rs: pub fn {name} fits the bulk table and is not in it")
+            errors.append(
+                f"src/{mod}.rs: pub fn {name} fits the bulk table and is not in it"
+            )
     cited = spec_has_citation(root)
     gaps = listed(root)
     for name in table:
         if name not in cited:
             errors.append(f"{name}: in the bulk table and in no spec")
         elif not cited[name] and name not in gaps:
-            errors.append(f"{name}: no citation in its spec and not on docs/missing-citations.txt")
+            errors.append(
+                f"{name}: no citation in its spec and not on docs/missing-citations.txt"
+            )
     for name in sorted(gaps):
         if name not in table:
-            errors.append(f"docs/missing-citations.txt: {name} is not in the bulk table")
+            errors.append(
+                f"docs/missing-citations.txt: {name} is not in the bulk table"
+            )
         elif cited.get(name):
-            errors.append(f"docs/missing-citations.txt: {name} has a citation; remove it")
+            errors.append(
+                f"docs/missing-citations.txt: {name} has a citation; remove it"
+            )
     return errors
 
 
