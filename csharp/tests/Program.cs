@@ -29,6 +29,7 @@ internal static class Program
             DataTable("tests/data/faddeeva/faddeeva_f32.tsv", false, true);
             LambertVoigtErrors();
             TrigEi();
+            BesselRealZeros.Run();
             Errors();
             UncertainTests.Run();
             StableData(false);
@@ -88,7 +89,7 @@ internal static class Program
             bool single = name.EndsWith("_f32", StringComparison.Ordinal);
             string baseName = single ? name[..^4] : name;
             var types = new List<Type>();
-            if (baseName is "logsumexp" or "logsumexp_weighted")
+            if (baseName is "logsumexp" or "logsumexp_weighted" or "bessel_j_zeros")
             {
                 continue;
             }

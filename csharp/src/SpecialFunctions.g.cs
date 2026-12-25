@@ -2587,30 +2587,6 @@ public static partial class SpecialFunctions
         return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
     }
 
-    /// <summary>The C function <c>rm_special_bessel_j_zeros</c>.</summary>
-    /// <param name="n">An input of the function.</param>
-    /// <param name="len">An input of the function.</param>
-    /// <returns>The value of the function.</returns>
-    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
-    public static double BesselJZeros(uint n, double len)
-    {
-        ErrorDetail detail = default;
-        int code = Native.BesselJZeros(n, len, out double result, ref detail);
-        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
-    }
-
-    /// <summary>The C function <c>rm_special_bessel_j_zeros_f32</c>.</summary>
-    /// <param name="n">An input of the function.</param>
-    /// <param name="len">An input of the function.</param>
-    /// <returns>The value of the function.</returns>
-    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
-    public static float BesselJZeros(uint n, float len)
-    {
-        ErrorDetail detail = default;
-        int code = Native.BesselJZerosF32(n, len, out float result, ref detail);
-        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
-    }
-
     /// <summary>The C function <c>rm_special_airy</c>.</summary>
     /// <param name="x">An input of the function.</param>
     /// <returns>The value of the function.</returns>

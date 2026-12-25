@@ -1131,12 +1131,6 @@ Calls the C function `rm_special_bessel_ke_fill`. It returns an array that holds
 
 **In plain words:** 
 
-### BesselJZeros
-
-`double BesselJZeros(uint n, double len)` and an overload with `float` arguments and a `float` result.
-
-**In plain words:** 
-
 ### Airy
 
 `double Airy(double x)` and an overload with `float` arguments and a `float` result.
@@ -1552,6 +1546,12 @@ Calls the C function `rm_special_sin_cos_integral`. An input that the library ca
 `(double Value, double Sign) LogSumExpWeighted(ReadOnlySpan<double> x, ReadOnlySpan<double> w)` and an overload with `float`.
 
 **In plain words:** Gives ln|sum of w e^x| and the sign of the sum. The spans must have the same length.
+
+### BesselJZeros
+
+`void BesselJZeros(uint n, Span<double> zeros)` and an overload with `Span<float>`. It fills the span: a pointer and a length in C.
+
+**In plain words:** Writes the first zeros of the Bessel function J of whole order n into the span, smallest first. The order n is at most 100 and the span has at most 1000 values. The zeros have no unit. An order or length outside this range throws `SpecialException` with the kind `InvalidInput` and the reason "not supported".
 
 ### Version
 

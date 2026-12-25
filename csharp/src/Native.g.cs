@@ -677,12 +677,6 @@ internal static partial class Native
     [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_j_prime_zero_f32")]
     internal static partial int BesselJPrimeZeroF32(uint n, uint k, out float result, ref ErrorDetail detail);
 
-    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_j_zeros")]
-    internal static partial int BesselJZeros(uint n, double len, out double result, ref ErrorDetail detail);
-
-    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_j_zeros_f32")]
-    internal static partial int BesselJZerosF32(uint n, float len, out float result, ref ErrorDetail detail);
-
     [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_airy")]
     internal static partial int Airy(double x, out double result, ref ErrorDetail detail);
 
