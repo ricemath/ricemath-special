@@ -7,31 +7,6 @@ use ricemath_special::stable as s;
 /// First number of the stable helpers; number `STABLE_BASE + i` is entry `i` of `STABLE_NAMES`.
 pub(crate) const STABLE_BASE: u32 = 100;
 
-/// Function names in number order.
-pub(crate) const STABLE_NAMES: [&str; 21] = [
-    "log1pexp",
-    "log1mexp",
-    "logaddexp",
-    "logsubexp",
-    "logsumexp",
-    "logsumexp_weighted",
-    "logit",
-    "expit",
-    "log_expit",
-    "xlogy",
-    "xlog1py",
-    "entr",
-    "rel_entr",
-    "sinc",
-    "sinc_pi",
-    "cosm1",
-    "exprel",
-    "powm1",
-    "sqrt1pm1",
-    "log1pmx",
-    "hypot3",
-];
-
 const X: &[&str] = &["x"];
 const AB: &[&str] = &["a", "b"];
 const XY: &[&str] = &["x", "y"];
