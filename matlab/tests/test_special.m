@@ -49,12 +49,12 @@ function [count, failures] = replay_stable(path, narrow)
         end
         cells = strsplit(line, '\t');
         name = cells{1};
-        if strcmp(name, 'logsumexp')
-            continue
-        end
         args = num2cell(cellfun(@str2double, strsplit(cells{2}, ',')));
         if narrow
             args = cellfun(@single, args, 'UniformOutput', false);
+        end
+        if strcmp(name, 'logsumexp')
+            args = {[args{:}]};
         end
         count = count + 1;
         f = str2func(['ricemath.special.' name]);
@@ -78,7 +78,7 @@ function [count, failures] = replay_file(path, narrow, airy, voigt)
         end
         cells = strsplit(line, '\t');
         name = cells{1};
-        skip = '(_fill|_zeros|_u|_complex)$';
+        skip = '(_u|_complex)$';
         if strcmp(name, 'faddeeva_w') || ~isempty(regexp(name, skip, 'once'))
             continue
         end
@@ -115,7 +115,19 @@ function check_row(cells, name, narrow, airy, voigt)
         eps_ = 2^-52;
     end
     f = str2func(['ricemath.special.' name]);
+    is_fill = ~isempty(regexp(name, '_fill$', 'once'));
+    is_zeros = ~isempty(regexp(name, '_zeros$', 'once'));
+    pick = 1;
+    if is_fill
+        pick = str2double(cells{2}) + 1;
+        args = {args{1}, pick};
+    elseif is_zeros
+        pick = double(args{1});
+    end
     [y, err] = f(args{:});
+    if (is_fill || is_zeros) && isempty(err)
+        y = y(pick);
+    end
     kind = cells{col.error};
     if strcmp(kind, '-')
         assert(isempty(err), 'unexpected error');
@@ -143,8 +155,8 @@ function ok = stable_row_ok(name, expected, y, err, args, eps_rel, tiny)
     want = str2double(expected);
     got = double(y);
     scale = 0;
-    if any(strcmp(name, {'logaddexp', 'logsubexp'}))
-        scale = max(abs(cellfun(@double, args)));
+    if any(strcmp(name, {'logaddexp', 'logsubexp', 'logsumexp'}))
+        scale = max(abs(double([args{:}])));
     end
     if isnan(want)
         ok = isnan(got);
