@@ -1,0 +1,3 @@
+# Worker notes: demand-bfc37ff9d2c84ed784a8b06ab3bbeebd
+
+- 2026-12-25T02:12:51Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: tools/oracle/gen_ei.py.
