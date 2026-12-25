@@ -5,11 +5,11 @@ import * as uncertain from "./uncertain.ts";
 
 declare const Office: { onReady(callback: () => Promise<void>): void };
 declare const CustomFunctions: {
-  associate(id: string, fn: (...args: number[]) => unknown): void;
+  associate(id: string, fn: (...args: never[]) => unknown): void;
   Error: new (code: string, message: string) => Error;
   ErrorCode: { invalidNumber: string; notAvailable: string; invalidValue: string };
 };
-export const registrations: Record<string, (...args: number[]) => unknown> = {
+export const registrations: Record<string, (...args: never[]) => unknown> = {
   ERF: functions.erf,
   ERFC: functions.erfc,
   ERFCX: functions.erfcx,
