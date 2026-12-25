@@ -138,9 +138,9 @@ fn full_region_agrees_or_is_refused() {
 #[test]
 fn spot_value_at_minus_one() {
     let v = hyp2f1(1.0, 2.0, 3.0, -1.0).unwrap();
-    assert!(rel(v, 0.613_705_638_880_109_38) < TOL, "{v}");
+    assert!(rel(v, 0.613_705_638_880_109_4) < TOL, "{v}");
     let r = hyp2f1_regularized(1.0, 2.0, 3.0, -1.0).unwrap();
-    assert!(rel(r, 0.613_705_638_880_109_38 / 2.0) < TOL, "{r}"); // Gamma(3) = 2
+    assert!(rel(r, 0.613_705_638_880_109_4 / 2.0) < TOL, "{r}"); // Gamma(3) = 2
 }
 
 #[test]
