@@ -1598,7 +1598,7 @@ Calls the C function `rm_special_sin_cos_integral`. An input that the library ca
 
 ### gramPoint
 
-`double gramPoint(int n)` and a `float` overload with float arguments.
+`double gramPoint(int n)` and `float` result: `gramPointFloat` with the same inputs.
 
 **In plain words:** The n-th Gram point, where theta(t) = n pi.
 
@@ -1610,7 +1610,7 @@ Calls the C function `rm_special_sin_cos_integral`. An input that the library ca
 
 ### zetaZero
 
-`double zetaZero(long n)` and a `float` overload with float arguments.
+`double zetaZero(long n)` and `float` result: `zetaZeroFloat` with the same inputs.
 
 **In plain words:** The imaginary part of the n-th nontrivial zero of zeta.
 
@@ -1622,7 +1622,7 @@ Calls the C function `rm_special_sin_cos_integral`. An input that the library ca
 
 ### stieltjesGamma
 
-`double stieltjesGamma(long k)` and a `float` overload with float arguments.
+`double stieltjesGamma(long k)` and `float` result: `stieltjesGammaFloat` with the same inputs.
 
 **In plain words:** The Stieltjes constant of order k.
 
@@ -1646,7 +1646,7 @@ Calls the C function `rm_special_sin_cos_integral`. An input that the library ca
 
 ### dirichletCharacterValue
 
-`double[] dirichletCharacterValue(long q, long n, long m)` and a `float` overload with float arguments.
+`double[] dirichletCharacterValue(long q, long n, long m)` and `float` result: `dirichletCharacterValueFloat` with the same inputs.
 
 **In plain words:** The value chi(m) of the character with the Conrey label q, n.
 

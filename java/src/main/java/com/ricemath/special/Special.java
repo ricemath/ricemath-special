@@ -3741,7 +3741,7 @@ public final class Special {
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
      */
-    public static float gramPoint(int n) {
+    public static float gramPointFloat(int n) {
         return Native.call("rm_special_gram_point_f32", true, n).floatValue();
     }
 
@@ -3759,7 +3759,7 @@ public final class Special {
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
      */
-    public static float zetaZero(long n) {
+    public static float zetaZeroFloat(long n) {
         return Native.call("rm_special_zeta_zero_f32", true, Native.unsigned(n)).floatValue();
     }
 
@@ -3777,7 +3777,7 @@ public final class Special {
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
      */
-    public static float stieltjesGamma(long k) {
+    public static float stieltjesGammaFloat(long k) {
         return Native.call("rm_special_stieltjes_gamma_f32", true, Native.unsigned(k)).floatValue();
     }
 
@@ -3823,7 +3823,7 @@ public final class Special {
      * @return real and imaginary part
      * @throws SpecialException if the C library rejects an input or cannot return a value
      */
-    public static float[] dirichletCharacterValue(long q, long n, long m) {
+    public static float[] dirichletCharacterValueFloat(long q, long n, long m) {
         return ((float[]) Native.buffer("rm_special_dirichlet_character_value_f32", true, false, 2, Native.unsigned(q), Native.unsigned(n), Native.unsigned(m)));
     }
 
