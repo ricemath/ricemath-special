@@ -14,8 +14,7 @@ pub(crate) fn argument_names(function: u32) -> &'static [&'static str] {
         Some(0) => &["re", "im"],
         Some(1) => &["re", "im", "a"],
         Some(2 | 3) => &["t"],
-        Some(4) => &["n"],
-        Some(5) => &["n"],
+        Some(4 | 5) => &["n"],
         Some(6) => &["k"],
         Some(7) => &["q", "n", "m"],
         Some(8) => &["re", "im", "q", "n"],
@@ -78,7 +77,8 @@ fn run<T: Float>(id: u32, a: &[f64], out: &mut Vec<f64>) -> Result<(), Error> {
             let chi = z::DirichletCharacter::new(w("q", 2)?, w("n", 3)?)?;
             pair(z::dirichlet_l(t(0), t(1), &chi)?, out);
         }
-        9 => {
+        _ => {
+            // Function 9; the caller has checked that the number is at most 9.
             let chi = z::DirichletCharacter::new(w("q", 0)?, w("n", 1)?)?;
             out.clear();
             out.push(f64::from(chi.order()));
@@ -86,7 +86,6 @@ fn run<T: Float>(id: u32, a: &[f64], out: &mut Vec<f64>) -> Result<(), Error> {
             out.push(f64::from(u8::from(chi.is_even())));
             out.push(f64::from(u8::from(chi.is_principal())));
         }
-        _ => unreachable!("the count is checked by the caller"),
     }
     Ok(())
 }
