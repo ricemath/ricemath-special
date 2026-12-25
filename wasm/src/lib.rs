@@ -148,13 +148,13 @@ functions! {
 // Largest list a call may ask for; the core functions have their own, smaller limits.
 const MAX_LEN: f64 = 1_048_576.0;
 fn checked_len(n: f64) -> Result<usize, ricemath_special::Error> {
-    if !(n >= 0.0 && n <= MAX_LEN) || n - Float::floor(n) > 0.0 {
+    if !(0.0..=MAX_LEN).contains(&n) || n - Float::floor(n) > 0.0 {
         return Err(ricemath_special::Error::InvalidInput {
             name: "len",
             reason: "must be a whole count in range",
         });
     }
-    Ok(n as usize)
+    Ok(checked_order(n)? as usize)
 }
 // Functions 68 and above: whole-order, four-value, filled-list and zero-list forms.
 fn call_extra<T: Float>(
@@ -179,7 +179,11 @@ fn call_extra<T: Float>(
         }
         70 | 71 => {
             let x = T::from_f64(arg(0));
-            let (a, b, c, d) = if function == 70 { airy::airy(x)? } else { airy::airy_scaled(x)? };
+            let (a, b, c, d) = if function == 70 {
+                airy::airy(x)?
+            } else {
+                airy::airy_scaled(x)?
+            };
             values.extend([a, b, c, d]);
         }
         72..=77 => {
