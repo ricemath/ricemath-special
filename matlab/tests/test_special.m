@@ -125,7 +125,7 @@ end
 %! % Given the Bessel and Airy reference files, when replayed, then every row is in its bound.
 %! test_special();
 
-function ok = stable_row_ok(name, expected, y, err, args, eps_, tiny)
+function ok = stable_row_ok(name, expected, y, err, args, eps_rel, tiny)
     % Compare one result with its reference text.
     if strcmp(expected, 'ERR')
         ok = ~isempty(err) && strcmp(err.kind_name, 'invalid_input');
@@ -142,7 +142,7 @@ function ok = stable_row_ok(name, expected, y, err, args, eps_, tiny)
     elseif ~isfinite(want) || isinf(got)
         ok = isequal(got, want);
     else
-        bound = 2 * eps_ * abs(want) + tiny * eps_ + eps_ * scale;
+        bound = 2 * eps_rel * abs(want) + tiny * eps_rel + eps_rel * scale;
         ok = isempty(err) && abs(got - want) <= bound;
     end
 end
