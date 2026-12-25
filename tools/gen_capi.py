@@ -139,8 +139,6 @@ def functions(line: str, number: int) -> list[str]:
     if not match:
         fail(number, line)
     name, single, core, *args = match[2].split(", ")
-    if match[1] == "_pair":
-        core, args = core, ["re", "im"]
     short = name.removeprefix("rm_special_")
     module = EXTRA_MODULES.get(short)
     expected_core = "ricemath_special::" + (module + "::" if module else "") + short
