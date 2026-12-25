@@ -37,6 +37,10 @@
        01 WS-WANT      COMP-2.
        01 WS-TOL       COMP-2.
        01 WS-ERR       COMP-2.
+       01 WS-CELL      PIC X(64).
+       01 WS-BUF8.
+          05 WS-BYTE   PIC X OCCURS 8.
+       01 WS-DBL REDEFINES WS-BUF8 COMP-2.
        COPY RMSTATUS.
        COPY RMDETAIL.
        PROCEDURE DIVISION.
@@ -79,9 +83,12 @@
            UNSTRING RES-LINE DELIMITED BY WS-TAB INTO WS-NAME WS-C2 WS-C3
                WS-C4 WS-C5 WS-C6 WS-C7 WS-C8
            MOVE 0.5 TO WS-A(1) WS-A(2) WS-A(3)
-           IF WS-C2 NOT = "-" MOVE FUNCTION NUMVAL-F(WS-C2) TO WS-A(1) END-IF
-           IF WS-C3 NOT = "-" MOVE FUNCTION NUMVAL-F(WS-C3) TO WS-A(2) END-IF
-           IF WS-C4 NOT = "-" MOVE FUNCTION NUMVAL-F(WS-C4) TO WS-A(3) END-IF
+           MOVE WS-C2 TO WS-CELL
+           IF WS-C2 NOT = "-" PERFORM PARSE-CELL MOVE WS-DBL TO WS-A(1) END-IF
+           MOVE WS-C3 TO WS-CELL
+           IF WS-C3 NOT = "-" PERFORM PARSE-CELL MOVE WS-DBL TO WS-A(2) END-IF
+           MOVE WS-C4 TO WS-CELL
+           IF WS-C4 NOT = "-" PERFORM PARSE-CELL MOVE WS-DBL TO WS-A(3) END-IF
            MOVE 0 TO WS-R64 WS-RC WS-UNKNOWN
            INITIALIZE RM-DETAIL
            PERFORM CALL-IT
@@ -116,6 +123,24 @@
                        " expected " WS-WANT
                    ADD 1 TO WS-FAILS
                END-IF
+           END-IF.
+
+*> In: WS-CELL, a number, nan, inf or -inf. Out: WS-DBL. The IEEE bytes are set by hand.
+       PARSE-CELL.
+           IF WS-CELL(1:3) = "nan" OR WS-CELL(1:3) = "inf" OR WS-CELL(1:4) = "-inf"
+               MOVE ALL X"00" TO WS-BUF8
+               IF WS-CELL(1:3) = "nan"
+                   MOVE X"F8" TO WS-BYTE(7)
+               ELSE
+                   MOVE X"F0" TO WS-BYTE(7)
+               END-IF
+               IF WS-CELL(1:4) = "-inf"
+                   MOVE X"FF" TO WS-BYTE(8)
+               ELSE
+                   MOVE X"7F" TO WS-BYTE(8)
+               END-IF
+           ELSE
+               MOVE FUNCTION NUMVAL-F(WS-CELL) TO WS-DBL
            END-IF.
 
 *> Given a degrees of freedom that is not positive, when chi2_cdf runs, then the status is not 0.

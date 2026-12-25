@@ -754,13 +754,15 @@ step "Fortran: fpm test (replay, uncertain, errors)"
 step "COBOL: replay and uncertain tests with cobc"
 python3 -I cobol/tools/gen_dispatch.py capi/include/ricemath_special.h target/langs/cobol
 cc -c -Icapi/include target/langs/cobol/rmcob_f32.c -o target/langs/cobol/shim.o
-for t in replay uncertain; do
+for t in replay uncertain distributions; do
   cobc -x -Wall -fstatic-call -I cobol/copy -I target/langs/cobol -o "target/langs/cobol/$t" "cobol/tests/$t.cob" target/langs/cobol/shim.o "$LANG_LIB/libricemath_special_capi.a" -lpthread -ldl -lm
 done
 target/langs/cobol/replay target/langs/fixture_results.tsv | tee target/langs/cobol/replay.out
 grep -q "replay: ok" target/langs/cobol/replay.out
 target/langs/cobol/uncertain tests/data/uncertain_reference.tsv | tee target/langs/cobol/uncertain.out
 grep -q "uncertain: ok" target/langs/cobol/uncertain.out
+target/langs/cobol/distributions tests/data | tee target/langs/cobol/distributions.out
+grep -q "distributions: ok" target/langs/cobol/distributions.out
 
 step "user text: no plan row, task name or Row/task before a task name (standard-library check)"
 python3 -I tools/check_user_text.py --self-test
