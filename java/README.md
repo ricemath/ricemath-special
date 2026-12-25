@@ -1162,7 +1162,6 @@ A point where the C function gives an error throws `SpecialException` that names
 `Special.erfPropagate(values, stdDevs, correlation)` takes arrays and an optional correlation matrix.
 Plain calls do not change: a call with `double` or `float` arguments compiles without a cast and gives the same bits as before.
 
-<<<<<<< HEAD
 ### besselJNu
 
 **In plain words:** Gives the Bessel function J of real order `nu`.
@@ -1234,7 +1233,6 @@ Plain calls do not change: a call with `double` or `float` arguments compiles wi
 **In plain words:** Gives the first zeros of J of whole order `n`.
 
 `double[] besselJZeros(long n, double[] out)` and a `float` overload. The length of `out` is the number of zeros, at most 1000. A case that is not supported throws `SpecialException`.
-=======
 ### fresnelC
 
 `double fresnelC(double x)` and a `float` overload with float arguments.
@@ -1386,7 +1384,6 @@ Calls the C function `rm_special_fresnel`. An input that the library cannot use 
 Gives the sine integral Si(x) and the cosine integral Ci(x) as a pair in one call. It returns a two-element array: (Si, Ci).
 
 Calls the C function `rm_special_sin_cos_integral`. An input that the library cannot use throws `SpecialException`.
->>>>>>> origin/dev-001
 
 ## Release notes
 

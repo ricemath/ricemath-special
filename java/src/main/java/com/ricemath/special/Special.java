@@ -2563,7 +2563,6 @@ public final class Special {
         return out;
     }
 
-<<<<<<< HEAD
     /** Calculate {@code bessel_j_nu} in double precision, a Bessel function of real order.
      * @param nu real order, absolute value at most 200
      * @param x argument from 0 to 100000, no unit
@@ -2802,7 +2801,8 @@ public final class Special {
      */
     public static float[] besselJZeros(long n, float[] out) {
         return ((float[]) Native.buffer("rm_special_bessel_j_zeros_f32", true, true, out.length, Native.unsigned(n)));
-=======
+    }
+
     /** Calculate {@code fresnel_c} in double precision.
      * @param x argument; see the user page for its domain
      * @return function value
@@ -3143,7 +3143,6 @@ public final class Special {
      */
     public static float[] sinCosIntegral(float x) {
         return (float[]) Native.pair("rm_special_sin_cos_integral_f32", true, x);
->>>>>>> origin/dev-001
     }
 
     /** Calculate {@code log1pexp} in double precision.

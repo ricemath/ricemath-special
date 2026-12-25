@@ -95,12 +95,8 @@ public final class BindingTest {
                 } else if (declaration.contains("uint64_t len")) parameters.add(int.class);
             }
             boolean array = declaration.contains("uint64_t len")
-<<<<<<< HEAD
-                    || base.equals("airy") || base.equals("airy_scaled") || base.equals("bessel_jy_nu") || base.equals("bessel_ik_nu");
-=======
-                    || base.equals("airy") || base.equals("airy_scaled")
+                    || base.equals("airy") || base.equals("airy_scaled") || base.equals("bessel_jy_nu") || base.equals("bessel_ik_nu")
                     || declaration.contains("out_a");
->>>>>>> origin/dev-001
             Class<?> element = single ? float.class : double.class;
             // Two unsigned inputs cannot tell the float form from the double form, so the float form ends in F32.
             boolean flat = single && parameters.size() == 2 && parameters.get(0) == long.class && parameters.get(1) == long.class;
