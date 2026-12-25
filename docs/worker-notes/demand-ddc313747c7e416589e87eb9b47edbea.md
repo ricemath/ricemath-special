@@ -4,3 +4,4 @@ added test lint allows; rerun gate
 - 2026-12-25T11:51:27Z launcher: no commit for 60 s; 271 s elapsed. Files changed so far: capi/tests/hypergeometric.rs, docs/worker-notes/demand-ddc313747c7e416589e87eb9b47edbea.md, tools/gen_capi.py.
 - 2026-12-25T11:52:28Z launcher: no commit for 60 s; 332 s elapsed. Files changed so far: capi/tests/hypergeometric.rs, docs/worker-notes/demand-ddc313747c7e416589e87eb9b47edbea.md, tools/gen_capi.py.
 gate: fixed fmt/clippy/ruff; now cobol_uncertain old_cobol_replay_compiles_unchanged fails
+extended cobol replay.cob to 4 args
