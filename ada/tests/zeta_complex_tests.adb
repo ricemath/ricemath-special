@@ -178,8 +178,9 @@ procedure Zeta_Complex_Tests with SPARK_Mode => Off is
    procedure Invalid_Inputs is
       Chi5 : constant Z64.Character_Result := Z64.Make_Character (5, 2);
       Prin : constant Z64.Character_Result := Z64.Make_Character (5, 1);
-      Nan  : constant Long_Float := Long_Float'Last * 2.0;
+      Nan  : Long_Float := Long_Float'Last;
    begin
+      Nan := Nan * 2.0;
       Check
         (Z64.Zeta_Complex (1.0, 0.0).Failure.Kind = No_Value, "pole of zeta");
       Check
@@ -236,7 +237,7 @@ begin
    Stieltjes_Rows (Main, "stieltjes_gamma");
    Value_Rows (Chars, "dirichlet_value");
    Props_Rows (Chars, "dirichlet_props");
-   L_Rows (Chars, "dirichlet_l");
+   L_Rows (Main, "dirichlet_l");
    Identities;
    Invalid_Inputs;
 end Zeta_Complex_Tests;
