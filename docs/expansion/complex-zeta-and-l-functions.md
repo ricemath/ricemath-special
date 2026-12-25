@@ -3,7 +3,9 @@
 Row: SPECIAL-COMPLEX-ZETA-AND-L-FUNCTIONS-RS. Module: `src/zeta_complex/` (`mod.rs`, and `consts.rs` that
 `tools/oracle/gen_zeta_complex.py` writes). Test: `tests/zeta_complex.rs`. Data: `tests/data/zeta_complex/`.
 Spec: `spec/zeta_complex.yaml`. A complex number is a pair `(re, im)`. Later tasks for other languages read
-the signatures below.
+the signatures below. Languages that have the functions now: C, C#, Java and R; MATLAB and Octave have the real-valued
+ones and the pair-valued ones are not offered there (one return value per call). Python, Perl, Fortran, COBOL and
+Excel do not have them yet.
 
 ## Signatures
 
