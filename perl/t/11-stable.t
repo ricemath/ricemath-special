@@ -2,6 +2,8 @@ package main;
 use 5.020;
 use strict;
 use warnings;
+use autodie;
+use Carp qw(croak);
 use Test2::V0;
 use FindBin qw($Bin);
 use File::Spec;
@@ -22,7 +24,7 @@ sub _num {
 
 sub _replay {
     my ( $file, $suffix, $eps, $tiny ) = @_;
-    open my $in, '<', File::Spec->catfile( $data, $file ) or die "$file: $!";
+    open my $in, '<', File::Spec->catfile( $data, $file );
     my ( $rows, @bad ) = (0);
     my $header = 0;
     while ( my $line = <$in> ) {
