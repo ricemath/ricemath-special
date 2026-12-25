@@ -234,12 +234,9 @@ internal static class Program
             Type expected = pair ? (single ? typeof((float, float)) : typeof((double, double)))
                 : baseName == "error_kind" ? typeof(SpecialErrorKind)
                 : baseName is "error_kind_name" or "version" ? typeof(string)
-<<<<<<< HEAD
                 : baseName == "ln_hyp1f1" ? (single ? typeof(float[]) : typeof(double[]))
-=======
                 : baseName is "faddeeva_w" or "erf_complex" or "erfc_complex" or "erfi_complex"
                     ? (single ? typeof((float, float)) : typeof((double, double)))
->>>>>>> 5b7aeb3e7bd4807a2b7e857b89ed36e470acdae8
                 : single ? typeof(float) : typeof(double);
             Require(method.ReturnType == expected, "return type of " + name);
             Require(page.Contains("### " + Pascal(baseName), StringComparison.Ordinal), "README lacks " + baseName);

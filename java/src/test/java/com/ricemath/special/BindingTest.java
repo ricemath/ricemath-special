@@ -95,12 +95,8 @@ public final class BindingTest {
                 } else if (declaration.contains("uint64_t len")) parameters.add(int.class);
             }
             boolean array = declaration.contains("uint64_t len")
-<<<<<<< HEAD
                     || base.equals("airy") || base.equals("airy_scaled") || base.equals("ln_hyp1f1")
-=======
-                    || base.equals("airy") || base.equals("airy_scaled")
                     || base.equals("faddeeva_w") || base.endsWith("_complex")
->>>>>>> 5b7aeb3e7bd4807a2b7e857b89ed36e470acdae8
                     || declaration.contains("out_a");
             Class<?> element = single ? float.class : double.class;
             Method method = Special.class.getMethod(camel(base), parameters.toArray(Class<?>[]::new));

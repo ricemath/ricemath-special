@@ -403,11 +403,7 @@ test_that("Given the header, when the package is loaded, then each function is c
   seen <- c(
     vapply(replayed, function(row) paste0("rm_", row[[3]], if (row[[2]] == "f32") "_f32" else ""), ""),
     paste0("rm_", struve$function., ifelse(struve$single, "_f32", "")),
-<<<<<<< HEAD
-    bessel_run$seen, airy_run$seen, hyper_run$seen, paste0("rm_", zeros_single, "_f32"),
-=======
-    bessel_run$seen, airy_run$seen, lv_run$seen, paste0("rm_", zeros_single, "_f32"),
->>>>>>> 5b7aeb3e7bd4807a2b7e857b89ed36e470acdae8
+    bessel_run$seen, airy_run$seen, hyper_run$seen, lv_run$seen, paste0("rm_", zeros_single, "_f32"),
     paste0("rm_", trig_ei_names), paste0("rm_", trig_ei_names, "_f32"),
     paste0("rm_", stable$function., ifelse(stable$single, "_f32", ""))
   )
