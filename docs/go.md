@@ -310,7 +310,8 @@ fmt.Println(r.Value, r.StdDev, r.Warning)
 input is within two standard deviations of a limit. A nil correlation matrix means independent inputs.
 Uncertain forms exist today for the one-input functions of the error, gamma, polygamma and Struve
 families, and for `Beta`, `LnBeta`, `GammaRatio`, `Pochhammer`, `LnPochhammer`, `Binomial` and
-`LnBinomial`. The scope is in [uncertainty-scope.md](uncertainty-scope.md): it records that the
+`LnBinomial`, and for `FSf`, `BinomialCdf`, `ExpintEn`, `ExpintE1`, `Polygamma`, `HurwitzZeta`, `Zeta`,
+`Zetac` and `DirichletEta`. The scope is in [uncertainty-scope.md](uncertainty-scope.md): it records that the
 library has no corner or jump seam, so no step output is needed.
 
 ## cgo package
