@@ -42,9 +42,9 @@ func tailTable() []tailCase {
 			func(v, s []float64, c [][]float64) Result { return PolygammaPropagate(uint32(v[0]), v[1:], s[1:], c) }},
 		{"hurwitz_zeta", 0, hurwitzRule.plain,
 			func(v, s []float64) Result { m := ms(v, s); return HurwitzZetaU(m[0], m[1]) }, HurwitzZetaPropagate},
-		{"zeta", 0, zetaRule.plain, func(v, s []float64) Result { return ZetaU(Measured{v[0], s[0]}) }, ZetaPropagate},
-		{"zetac", 0, zetacRule.plain, func(v, s []float64) Result { return ZetacU(Measured{v[0], s[0]}) }, ZetacPropagate},
-		{"dirichlet_eta", 0, etaRule.plain,
+		{"zeta", 0, func(v []float64) (float64, error) { return zetaRule.plain(v[0]) }, func(v, s []float64) Result { return ZetaU(Measured{v[0], s[0]}) }, ZetaPropagate},
+		{"zetac", 0, func(v []float64) (float64, error) { return zetacRule.plain(v[0]) }, func(v, s []float64) Result { return ZetacU(Measured{v[0], s[0]}) }, ZetacPropagate},
+		{"dirichlet_eta", 0, func(v []float64) (float64, error) { return etaRule.plain(v[0]) },
 			func(v, s []float64) Result { return DirichletEtaU(Measured{v[0], s[0]}) }, DirichletEtaPropagate},
 	}
 }
@@ -77,13 +77,7 @@ func TestTailReferenceReplay(t *testing.T) {
 		if err != nil {
 			t.Fatalf("%s: %v", line, err)
 		}
-		u, p := c.u(v, s), c.prop(v[c.nExact:], s[c.nExact:], nil)
-		if c.nExact > 0 && c.name != "polygamma" && c.name != "expint_en" && c.name != "binomial_cdf" {
-			t.Fatalf("bad table")
-		}
-		if c.nExact > 0 {
-			p = c.prop(v, s, nil)
-		}
+		u, p := c.u(v, s), c.prop(v, s, nil)
 		if u.Err != nil || p.Err != nil {
 			t.Fatalf("%s: %v %v", line, u.Err, p.Err)
 		}
