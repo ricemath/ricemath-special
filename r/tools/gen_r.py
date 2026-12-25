@@ -25,7 +25,7 @@ typedef rm_special_error_detail detail_t;
 
 /* The argument list of a function: D1 to D3 are reals, U2 starts with a uint32_t, I2 with an
    int32_t. V4 gives four values, FILL (x, len) and ZEROS (len) give len values. */
-enum shape { D1, D2, D3, U2, I2, V4, FILL, ZEROS };
+enum shape { D1, D2, D3, U2, I2, V4, FILL, ZEROS, VEC };
 
 struct entry { const char *name; enum shape shape; any_fn f64; any_fn f32; };
 
@@ -35,7 +35,7 @@ static const struct entry TABLE[] = {
 
 C_INVOKE = (
     "static int32_t invoke_@S@(const struct entry *e, const double *a, double *vals, size_t n, "
-    "detail_t *d)\n"
+    "size_t m, detail_t *d)\n"
     """{
     @T@ *out = (@T@ *)R_alloc(n, sizeof(@T@));
     int32_t code = RM_SPECIAL_UNKNOWN_ERROR;
@@ -67,6 +67,15 @@ C_INVOKE = (
     case ZEROS:
         code = ((int32_t (*)(@T@ *, uint64_t, detail_t *))e->@S@)(out, (uint64_t)n, d);
         break;
+    case VEC: {
+        @T@ *in = (@T@ *)R_alloc(m ? m : 1, sizeof(@T@));
+        for (size_t i = 0; i < m; i++) {
+            in[i] = (@T@)a[i];
+        }
+        code = ((int32_t (*)(const @T@ *, uint64_t, @T@ *, detail_t *))e->@S@)(in, (uint64_t)m,
+                                                                               out, d);
+        break;
+    }
     }
     for (size_t i = 0; i < n; i++) {
         vals[i] = (double)out[i];
@@ -205,8 +214,9 @@ static SEXP rmr_call(SEXP name, SEXP single, SEXP args)
     if (e == NULL) {
         Rf_error("unknown function");
     }
+    size_t m = (size_t)Rf_length(args);
     int need = (e->shape == D1 || e->shape == V4 || e->shape == ZEROS) ? 1 : e->shape == D3 ? 3 : 2;
-    if (TYPEOF(args) != REALSXP || Rf_length(args) != need) {
+    if (TYPEOF(args) != REALSXP || (e->shape != VEC && Rf_length(args) != need)) {
         Rf_error("wrong arguments");
     }
     int vector = e->shape == V4 || e->shape == FILL || e->shape == ZEROS;
@@ -220,8 +230,8 @@ static SEXP rmr_call(SEXP name, SEXP single, SEXP args)
 
     detail_t d;
     memset(&d, 0, sizeof d);
-    int32_t code = Rf_asLogical(single) ? invoke_f32(e, REAL(args), vals, n, &d)
-                                        : invoke_f64(e, REAL(args), vals, n, &d);
+    int32_t code = Rf_asLogical(single) ? invoke_f32(e, REAL(args), vals, n, m, &d)
+                                        : invoke_f64(e, REAL(args), vals, n, m, &d);
     d.field[sizeof d.field - 1] = '\0';
     d.reason[sizeof d.reason - 1] = '\0';
 
@@ -417,6 +427,13 @@ R_BODY = """
   if (any(vapply(args, .candidate, logical(1L)))) {
     return(.propagate(name, single, args, parent.frame(2L)))
   }
+  if (name %in% .vec_names) {
+    item <- args[[1L]]
+    if (!is.numeric(item) && !is.logical(item)) {
+      .fail("invalid_input", "x must be a numeric vector", NA_integer_, "x", "not numeric")
+    }
+    return(.finish(name, single, .Call(rmr_call, name, single, as.double(item))))
+  }
   values <- numeric(length(args))
   for (i in seq_along(args)) {
     item <- args[[i]]
@@ -451,7 +468,10 @@ R_BODY = """
             "not a whole number in range")
     }
   }
-  out <- .Call(rmr_call, name, single, values)
+  .finish(name, single, .Call(rmr_call, name, single, values))
+}
+
+.finish <- function(name, single, out) {
   if (out$code != 0L) {
     text <- paste0(name, if (single) "_f32", ": ", out$kind,
                    if (nzchar(out$field)) paste0(" (", out$field, ")"),
@@ -473,6 +493,10 @@ def read_functions() -> list[tuple[str, list[str], list[str]]]:
     for match in re.finditer(pattern, HEADER.read_text(encoding="utf-8"), re.MULTILINE):
         if match.group(1).endswith("_f32"):
             continue
+        if match.group(2).startswith("const "):
+            # A pointer and a length: the R function takes one numeric vector.
+            found.append((match.group(1), ["const*"], ["x"]))
+            continue
         parts = [p.split() for p in match.group(2).split(",")[:-1]]
         types = [p[0] for p in parts]
         names = [p[1] for p in parts]
@@ -492,6 +516,8 @@ def read_propagated() -> list[tuple[str, int]]:
 
 def shape(name: str, types: list[str]) -> str:
     """Return the C shape name of a function."""
+    if types == ["const*"]:
+        return "VEC"
     if name in ("airy", "airy_scaled"):
         return "V4"
     if types[-1:] == ["uint64_t"]:
@@ -534,6 +560,7 @@ def main() -> None:
         vec("uint_names", [n for n, t, _ in functions if t[0] == "uint32_t"])
         + vec("int_names", [n for n, t, _ in functions if t[0] == "int32_t"])
         + vec("len_names", [n for n, t, _ in functions if t[-1] == "uint64_t"])
+        + vec("vec_names", [n for n, t, _ in functions if t == ["const*"]])
     )
     code = (
         R_HEAD

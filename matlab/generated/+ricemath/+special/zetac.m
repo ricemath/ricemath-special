@@ -1,5 +1,5 @@
 function [y, err] = zetac(s)
-%ZETAC Special function zetac (group: inverse incomplete beta), element by element.
+%ZETAC Special function zetac (group: stable helpers), element by element.
 %   Y = ricemath.special.zetac(s) calls the ricemath special C library.
 %
 %   Inputs (real arrays, dimensionless; scalars broadcast, other sizes must agree):

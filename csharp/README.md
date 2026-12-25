@@ -385,6 +385,120 @@ The library may reject orders within that range if the mathematical method does 
 
 **It fails when:** `a`, `b` or `p` is not valid (invalid input). The solver does not converge (no convergence). A step has no finite value (no value).
 
+### Log1pexp
+
+`double Log1pexp(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives ln(1 + e^x). Use it where the plain formula loses digits.
+
+### Log1mexp
+
+`double Log1mexp(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives ln(1 - e^x) for x at most 0. Use it where the plain formula loses digits.
+
+### Logaddexp
+
+`double Logaddexp(double a, double b)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives ln(e^a + e^b). Use it where the plain formula loses digits.
+
+### Logsubexp
+
+`double Logsubexp(double a, double b)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives ln(e^a - e^b) for a at least b. Use it where the plain formula loses digits.
+
+### Logit
+
+`double Logit(double p)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives ln(p / (1 - p)). Use it where the plain formula loses digits.
+
+### Expit
+
+`double Expit(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives 1 / (1 + e^-x), the logistic function. Use it where the plain formula loses digits.
+
+### LogExpit
+
+`double LogExpit(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives ln(expit(x)). Use it where the plain formula loses digits.
+
+### Xlogy
+
+`double Xlogy(double x, double y)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives x ln y, with 0 when x = 0. Use it where the plain formula loses digits.
+
+### Xlog1py
+
+`double Xlog1py(double x, double y)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives x ln(1 + y), with 0 when x = 0. Use it where the plain formula loses digits.
+
+### Entr
+
+`double Entr(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives -x ln x. Use it where the plain formula loses digits.
+
+### RelEntr
+
+`double RelEntr(double x, double y)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives x ln(x / y). Use it where the plain formula loses digits.
+
+### Sinc
+
+`double Sinc(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives sin(x) / x. Use it where the plain formula loses digits.
+
+### SincPi
+
+`double SincPi(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives sin(pi x) / (pi x), the NumPy sinc. Use it where the plain formula loses digits.
+
+### Cosm1
+
+`double Cosm1(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives cos(x) - 1. Use it where the plain formula loses digits.
+
+### Exprel
+
+`double Exprel(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives (e^x - 1) / x. Use it where the plain formula loses digits.
+
+### Powm1
+
+`double Powm1(double x, double y)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives x^y - 1. Use it where the plain formula loses digits.
+
+### Sqrt1pm1
+
+`double Sqrt1pm1(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives sqrt(1 + x) - 1. Use it where the plain formula loses digits.
+
+### Log1pmx
+
+`double Log1pmx(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives ln(1 + x) - x. Use it where the plain formula loses digits.
+
+### Hypot3
+
+`double Hypot3(double x, double y, double z)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives sqrt(x^2 + y^2 + z^2). Use it where the plain formula loses digits.
+
 ### Erfi
 
 `double Erfi(double x)` and an overload with `float` arguments and a `float` result.
@@ -948,6 +1062,18 @@ Calls the C function `rm_special_airy_bi_zeros`. It returns an array that holds 
 `double AiryBipZeros(double len)` and an overload with `float` arguments and a `float` result.
 
 Calls the C function `rm_special_airy_bip_zeros`. It returns an array that holds the values in order. An input that the library cannot use throws `SpecialException`.
+
+### LogSumExp
+
+`double LogSumExp(ReadOnlySpan<double> x)` and an overload with `float`. It takes a span: a pointer and a length in C.
+
+**In plain words:** Gives ln(sum of e^x) without overflow. An empty span gives negative infinity.
+
+### LogSumExpWeighted
+
+`(double Value, double Sign) LogSumExpWeighted(ReadOnlySpan<double> x, ReadOnlySpan<double> w)` and an overload with `float`.
+
+**In plain words:** Gives ln|sum of w e^x| and the sign of the sum. The spans must have the same length.
 
 ### Version
 

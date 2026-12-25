@@ -1,5 +1,5 @@
 function [y, err] = normal_cdf(x)
-%NORMAL_CDF Special function normal_cdf (group: inverse incomplete beta), element by element.
+%NORMAL_CDF Special function normal_cdf (group: stable helpers), element by element.
 %   Y = ricemath.special.normal_cdf(x) calls the ricemath special C library.
 %
 %   Inputs (real arrays, dimensionless; scalars broadcast, other sizes must agree):

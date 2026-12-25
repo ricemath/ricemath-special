@@ -1,5 +1,5 @@
 function [y, err] = dirichlet_eta(s)
-%DIRICHLET_ETA Special function dirichlet_eta (group: inverse incomplete beta), element by element.
+%DIRICHLET_ETA Special function dirichlet_eta (group: stable helpers), element by element.
 %   Y = ricemath.special.dirichlet_eta(s) calls the ricemath special C library.
 %
 %   Inputs (real arrays, dimensionless; scalars broadcast, other sizes must agree):
