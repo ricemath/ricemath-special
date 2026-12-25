@@ -21,7 +21,7 @@ from typing import Any
 import mpmath as mp
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
-mp.mp.prec = 170
+mp.mp.dps = 52
 
 EM_TERMS = 14
 
@@ -103,10 +103,12 @@ def write_consts() -> None:
     out += [f"    {rs(v)}," for v in stir]
     out += ["];", ""]
     psi = psi_coefficients()
-    out.append(
-        "/// Taylor coefficients of `Psi(p)` in `u = p - 1/2`, from `u^0` up (odd ones are 0)."
+    out.extend(
+        (
+            "/// Taylor coefficients of `Psi(p)` in `u = p - 1/2`, from `u^0` up (odd ones are 0).",
+            f"pub(crate) const PSI: [f64; {len(psi)}] = [",
+        )
     )
-    out.append(f"pub(crate) const PSI: [f64; {len(psi)}] = [")
     out += [f"    {rs(v)}," for v in psi]
     out.append("];")
     (ROOT / "src" / "zeta_complex" / "consts.rs").write_text(
