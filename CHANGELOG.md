@@ -4,6 +4,7 @@ Release notes for users of ricemath-special.
 
 ## Unreleased
 
+- C, Java and C#: the Lambert W, Wright omega, Faddeeva, complex error and Voigt profile functions (`double` and `float` forms). The four complex functions give the real and the imaginary part in two values. The measured forms and the other languages follow.
 - C#: an overload with the same name for each function that has an uncertain form. Each real argument is a `Measured(Value, StdDev)`, and the result is a `MeasuredResult` with the value, the standard deviation, the gradient and the warnings. The `Propagate` methods take spans and a correlation matrix. Plain calls do not change. See csharp/README.md.
 - C library, Python, R, MATLAB and Octave: the Fresnel, sine, cosine, hyperbolic, Ei, Ein and li functions of the Rust modules `fresnel`, `trig_integrals` and `expint_ei` (19 functions, `_f32` forms; `fresnel` and `sin_cos_integral` return a pair and are not in R and MATLAB). C#, Java, Perl, Fortran, COBOL and the Excel XLL do not have them yet. See docs/pages/functions.md.
 - Excel add-in: `tools/gate.sh` now checks that each C function with an uncertainty form has a `_U` function in the add-in (`tests/xll_uncertain_coverage.rs`). See docs/excel-xll.md.
