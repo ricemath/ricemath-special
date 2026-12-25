@@ -21,7 +21,7 @@
 mod common;
 
 use ricemath_special::{
-    Error, airy, bessel, bessel_zeros, expint_ei, faddeeva, polylog, stable, trig_integrals,
+    Error, airy, bessel, bessel_zeros, expint_ei, faddeeva, fresnel, lambert_w, polylog, stable, trig_integrals,
 };
 use ricemath_special::{
     Float, beta, beta_inc, beta_inc_inv, dawson, digamma, erf, erf_inv, erfc, erfc_inv, erfcx,
@@ -435,6 +435,173 @@ fn entries() -> Result<Vec<String>, Box<dyn core::error::Error>> {
         "f64",
         more::trig("cosh_integral", trig_integrals::cosh_integral::<f64>)?,
     ));
+    // Part 2: spherical Bessel functions (src/bessel.rs).
+    bessel!(l, "spherical_bessel_j", &["n", "x"], |a| {
+        bessel::spherical_bessel_j(a[0].to_f64() as u32, a[1])
+    });
+    bessel!(l, "spherical_bessel_y", &["n", "x"], |a| {
+        bessel::spherical_bessel_y(a[0].to_f64() as u32, a[1])
+    });
+    // The other exponential integrals (src/expint_ei.rs): a table for f64 only.
+    macro_rules! ei {
+        ($name:literal, $f:path) => {
+            only64!(
+                l,
+                $name,
+                oracle,
+                (("ei/ei.tsv", "ei/ei.tsv"), $name, &["x"], f64::NAN),
+                |a| $f(a[0])
+            );
+        };
+    }
+    ei!("expint_ei_scaled", expint_ei::expint_ei_scaled);
+    ei!("expint_ein", expint_ei::expint_ein);
+    ei!("log_integral", expint_ei::log_integral);
+    ei!("log_integral_offset", expint_ei::log_integral_offset);
+    // The Faddeeva function and the Voigt profile (src/faddeeva.rs).
+    both!(l, "faddeeva_w", complex, ("faddeeva_w"), |a| {
+        faddeeva::faddeeva_w(a[0], a[1])
+    });
+    // The Voigt profile and its derivatives are real: the pair helper gets a zero imaginary part
+    // that the table does not hold (its column `o2` is "-").
+    macro_rules! voigt {
+        ($name:literal, $f:path) => {
+            both!(l, $name, complex, ($name), |a| $f(a[0], a[1], a[2])
+                .map(|v| (v, v - v)));
+        };
+    }
+    voigt!("voigt_profile", faddeeva::voigt_profile);
+    voigt!("voigt_profile_dx", faddeeva::voigt_profile_dx);
+    voigt!("voigt_profile_dsigma", faddeeva::voigt_profile_dsigma);
+    voigt!("voigt_profile_dgamma", faddeeva::voigt_profile_dgamma);
+    // Fresnel integrals and the trigonometric integrals (src/fresnel.rs, src/trig_integrals.rs).
+    macro_rules! trig {
+        ($name:literal, $f:path) => {
+            l.push(line($name, "f64", more::trig($name, $f::<f64>)?));
+        };
+    }
+    trig!("fresnel_c", fresnel::fresnel_c);
+    trig!("fresnel_s", fresnel::fresnel_s);
+    trig!("fresnel_f", fresnel::fresnel_f);
+    trig!("fresnel_g", fresnel::fresnel_g);
+    trig!("sin_integral", trig_integrals::sin_integral);
+    trig!("sin_integral_si", trig_integrals::sin_integral_si);
+    trig!("sinh_integral", trig_integrals::sinh_integral);
+    trig!("trig_integral_f", trig_integrals::trig_integral_f);
+    trig!("trig_integral_g", trig_integrals::trig_integral_g);
+    l.push(line(
+        "fresnel",
+        "f64",
+        more::trig_pair("fresnel", fresnel::fresnel::<f64>)?,
+    ));
+    l.push(line(
+        "sin_cos_integral",
+        "f64",
+        more::trig_pair("sin_cos_integral", trig_integrals::sin_cos_integral::<f64>)?,
+    ));
+    // Lambert W and Wright omega (src/lambert_w.rs).
+    macro_rules! lambert {
+        ($name:literal, $f:path) => {
+            both!(
+                l,
+                $name,
+                oracle,
+                (
+                    ("lambert_w/lambert_w.tsv", "lambert_w/lambert_w_f32.tsv"),
+                    $name,
+                    &["x"],
+                    1e-8
+                ),
+                |a| $f(a[0])
+            );
+        };
+    }
+    lambert!("lambert_w0", lambert_w::lambert_w0);
+    lambert!("lambert_wm1", lambert_w::lambert_wm1);
+    lambert!("wright_omega", lambert_w::wright_omega);
+    lambert!("lambert_w0_prime", lambert_w::lambert_w0_prime);
+    lambert!("lambert_wm1_prime", lambert_w::lambert_wm1_prime);
+    lambert!("wright_omega_prime", lambert_w::wright_omega_prime);
+    lambert!("lambert_w0_branch", lambert_w::lambert_w0_branch);
+    lambert!("lambert_wm1_branch", lambert_w::lambert_wm1_branch);
+    lambert!("lambert_w0_prime_branch", lambert_w::lambert_w0_prime_branch);
+    lambert!("lambert_wm1_prime_branch", lambert_w::lambert_wm1_prime_branch);
+    // Polylogarithm and Fermi-Dirac integrals (src/polylog.rs): tables for f64 only.
+    l.push(line(
+        "polylog",
+        "f64",
+        more::polylog("polylog", polylog::polylog::<f64>)?,
+    ));
+    l.push(line(
+        "fermi_dirac",
+        "f64",
+        more::polylog("fermi_dirac", polylog::fermi_dirac::<f64>)?,
+    ));
+    l.push(line(
+        "fermi_dirac_minus_half",
+        "f64",
+        more::polylog("fermi_dirac_minus_half", |_, x| {
+            polylog::fermi_dirac_minus_half(x)
+        })?,
+    ));
+    l.push(line(
+        "fermi_dirac_half",
+        "f64",
+        more::polylog("fermi_dirac_half", |_, x| polylog::fermi_dirac_half(x))?,
+    ));
+    l.push(line(
+        "fermi_dirac_three_halves",
+        "f64",
+        more::polylog("fermi_dirac_three_halves", |_, x| {
+            polylog::fermi_dirac_three_halves(x)
+        })?,
+    ));
+    // Stable forms (src/stable.rs). A function with an error return answers NaN here, as the
+    // table marks an invalid input `ERR`.
+    macro_rules! stable1 {
+        ($name:literal, $f:path) => {
+            both!(l, $name, stable, ($name), |a| $f(a[0]));
+        };
+    }
+    macro_rules! stable2 {
+        ($name:literal, $f:path) => {
+            both!(l, $name, stable, ($name), |a| $f(a[0], a[1]));
+        };
+    }
+    macro_rules! stable1r {
+        ($name:literal, $f:path) => {
+            both!(l, $name, stable, ($name), |a| $f(a[0])
+                .unwrap_or(a[0] * Float::from_f64(f64::NAN)));
+        };
+    }
+    macro_rules! stable2r {
+        ($name:literal, $f:path) => {
+            both!(l, $name, stable, ($name), |a| $f(a[0], a[1])
+                .unwrap_or(a[0] * Float::from_f64(f64::NAN)));
+        };
+    }
+    stable1!("expit", stable::expit);
+    stable1!("exprel", stable::exprel);
+    both!(l, "hypot3", stable, ("hypot3"), |a| stable::hypot3(
+        a[0], a[1], a[2]
+    ));
+    stable1r!("log1mexp", stable::log1mexp);
+    stable1!("log1pexp", stable::log1pexp);
+    stable1r!("log1pmx", stable::log1pmx);
+    stable1!("log_expit", stable::log_expit);
+    stable2!("logaddexp", stable::logaddexp);
+    stable1r!("logit", stable::logit);
+    stable2r!("logsubexp", stable::logsubexp);
+    both!(l, "logsumexp", stable, ("logsumexp"), |a| stable::logsumexp(
+        a
+    ));
+    stable2r!("powm1", stable::powm1);
+    stable2!("rel_entr", stable::rel_entr);
+    stable1!("sinc", stable::sinc);
+    stable1!("sinc_pi", stable::sinc_pi);
+    stable1r!("sqrt1pm1", stable::sqrt1pm1);
+    stable2!("xlog1py", stable::xlog1py);
+    stable2!("xlogy", stable::xlogy);
     Ok(l)
 }
 
@@ -1181,6 +1348,41 @@ mod more {
         t.finish()
     }
 
+    /// The pair rows of the trigonometric table (`fresnel`, `sin_cos_integral`): each of the two
+    /// values is within `1e-15 |o|`, plus an absolute `2e-16` near a zero. The error is the larger
+    /// of the two, in units of `eps * |o|` (`eps` when near a zero).
+    pub(super) fn trig_pair<F: Fn(f64) -> Result<(f64, f64), Error>>(
+        function: &str,
+        f: F,
+    ) -> Result<Report, Failure> {
+        let d = Data::read::<f64>(
+            "fresnel_trig/fresnel_trig.tsv",
+            "fresnel_trig/fresnel_trig.tsv",
+        )?;
+        let mut t = Tally::new(function, &d.name);
+        for row in d.of(function) {
+            let at = format!("{} {function}({})", d.name, row.join(" "));
+            let (o1, o2) = d
+                .field(row, "value")?
+                .split_once(',')
+                .ok_or("a pair row has no comma")?;
+            let want = [o1.parse::<f64>()?, o2.parse::<f64>()?];
+            let slack = if d.field(row, "zero")? == "z" { 2e-16 } else { 0.0 };
+            match f(d.number(row, "x")?) {
+                Ok((a, b)) => {
+                    for (y, w) in [a, b].into_iter().zip(want) {
+                        let scale = if slack > 0.0 { 1.0 } else { w.abs() };
+                        t.value(&at, y, w, f64::EPSILON * scale, 1e-15 * w.abs() + slack);
+                    }
+                    // One row counts once: the second value was added as a row too.
+                    t.report.rows -= 1;
+                }
+                Err(e) => t.fail(format!("{at}: got the error {e:?}")),
+            }
+        }
+        t.finish()
+    }
+
     /// Stable-function tables (`function args expected`): within `2 eps |o|` plus the
     /// smallest-value floor; `ERR` is an `InvalidInput`.
     pub(super) fn stable<T: Float, F: Fn(&[T]) -> T>(
@@ -1216,12 +1418,19 @@ mod more {
                 }
             } else {
                 let unit = eps * want.abs();
+                // The sums of logarithms carry the rounding of their largest argument.
+                let extra = match function {
+                    "logsumexp" | "logaddexp" | "logsubexp" => {
+                        eps * a.iter().map(|v| v.to_f64().abs()).fold(0.0_f64, f64::max)
+                    }
+                    _ => 0.0,
+                };
                 t.value(
                     &at,
                     y,
                     want,
                     if want == 0.0 { 0.0 } else { unit },
-                    2.0 * unit + floor,
+                    2.0 * unit + floor + extra,
                 );
             }
         }
