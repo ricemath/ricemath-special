@@ -1,9 +1,9 @@
 {
   "name": "@ricemath/special",
   "version": "0.1.2",
-  "description": "Real special functions (gamma, beta, erf, incomplete gamma and beta, and inverses) as a WebAssembly module with a JavaScript wrapper.",
+  "description": "Special functions as WebAssembly for JavaScript: gamma, beta, error, Dawson, incomplete gamma and beta, Struve, dilogarithm, zeta, exponential integral, binomial and F distribution functions.",
   "license": "MIT OR Apache-2.0",
-  "keywords": ["gamma", "erf", "special-functions", "incomplete-beta", "no-std", "webassembly", "wasm"],
+  "keywords": ["gamma", "beta-function", "erf", "special-functions", "webassembly", "wasm", "statistics"],
   "homepage": "https://github.com/ricemath/ricemath-special/blob/HEAD/docs/wasm.md",
   "bugs": { "url": "https://github.com/ricemath/ricemath-special/issues" },
   "repository": {
