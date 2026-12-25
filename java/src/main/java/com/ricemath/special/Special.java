@@ -2562,4 +2562,400 @@ public final class Special {
         System.arraycopy(zeros, 0, out, 0, out.length);
         return out;
     }
+
+    /** Calculate {@code log1pexp} in double precision.
+     * @param x real argument, dimensionless
+     * @return function value
+     * @throws SpecialException if the C library rejects an input
+     */
+    public static double log1pexp(double x) {
+        return Native.call("rm_special_log1pexp", false, x).doubleValue();
+    }
+
+    /** Calculate {@code log1pexp} in float precision.
+     * @param x real argument, dimensionless
+     * @return function value
+     * @throws SpecialException if the C library rejects an input
+     */
+    public static float log1pexp(float x) {
+        return Native.call("rm_special_log1pexp_f32", true, x).floatValue();
+    }
+
+    /** Calculate {@code log1mexp} in double precision.
+     * @param x real argument, dimensionless
+     * @return function value
+     * @throws SpecialException if the C library rejects an input
+     */
+    public static double log1mexp(double x) {
+        return Native.call("rm_special_log1mexp", false, x).doubleValue();
+    }
+
+    /** Calculate {@code log1mexp} in float precision.
+     * @param x real argument, dimensionless
+     * @return function value
+     * @throws SpecialException if the C library rejects an input
+     */
+    public static float log1mexp(float x) {
+        return Native.call("rm_special_log1mexp_f32", true, x).floatValue();
+    }
+
+    /** Calculate {@code logaddexp} in double precision.
+     * @param a real argument, dimensionless
+     * @param b real argument, dimensionless
+     * @return function value
+     * @throws SpecialException if the C library rejects an input
+     */
+    public static double logaddexp(double a, double b) {
+        return Native.call("rm_special_logaddexp", false, a, b).doubleValue();
+    }
+
+    /** Calculate {@code logaddexp} in float precision.
+     * @param a real argument, dimensionless
+     * @param b real argument, dimensionless
+     * @return function value
+     * @throws SpecialException if the C library rejects an input
+     */
+    public static float logaddexp(float a, float b) {
+        return Native.call("rm_special_logaddexp_f32", true, a, b).floatValue();
+    }
+
+    /** Calculate {@code logsubexp} in double precision.
+     * @param a real argument, dimensionless
+     * @param b real argument, dimensionless
+     * @return function value
+     * @throws SpecialException if the C library rejects an input
+     */
+    public static double logsubexp(double a, double b) {
+        return Native.call("rm_special_logsubexp", false, a, b).doubleValue();
+    }
+
+    /** Calculate {@code logsubexp} in float precision.
+     * @param a real argument, dimensionless
+     * @param b real argument, dimensionless
+     * @return function value
+     * @throws SpecialException if the C library rejects an input
+     */
+    public static float logsubexp(float a, float b) {
+        return Native.call("rm_special_logsubexp_f32", true, a, b).floatValue();
+    }
+
+    /** Calculate {@code logit} in double precision.
+     * @param p real argument, dimensionless
+     * @return function value
+     * @throws SpecialException if the C library rejects an input
+     */
+    public static double logit(double p) {
+        return Native.call("rm_special_logit", false, p).doubleValue();
+    }
+
+    /** Calculate {@code logit} in float precision.
+     * @param p real argument, dimensionless
+     * @return function value
+     * @throws SpecialException if the C library rejects an input
+     */
+    public static float logit(float p) {
+        return Native.call("rm_special_logit_f32", true, p).floatValue();
+    }
+
+    /** Calculate {@code expit} in double precision.
+     * @param x real argument, dimensionless
+     * @return function value
+     * @throws SpecialException if the C library rejects an input
+     */
+    public static double expit(double x) {
+        return Native.call("rm_special_expit", false, x).doubleValue();
+    }
+
+    /** Calculate {@code expit} in float precision.
+     * @param x real argument, dimensionless
+     * @return function value
+     * @throws SpecialException if the C library rejects an input
+     */
+    public static float expit(float x) {
+        return Native.call("rm_special_expit_f32", true, x).floatValue();
+    }
+
+    /** Calculate {@code log_expit} in double precision.
+     * @param x real argument, dimensionless
+     * @return function value
+     * @throws SpecialException if the C library rejects an input
+     */
+    public static double logExpit(double x) {
+        return Native.call("rm_special_log_expit", false, x).doubleValue();
+    }
+
+    /** Calculate {@code log_expit} in float precision.
+     * @param x real argument, dimensionless
+     * @return function value
+     * @throws SpecialException if the C library rejects an input
+     */
+    public static float logExpit(float x) {
+        return Native.call("rm_special_log_expit_f32", true, x).floatValue();
+    }
+
+    /** Calculate {@code xlogy} in double precision.
+     * @param x real argument, dimensionless
+     * @param y real argument, dimensionless
+     * @return function value
+     * @throws SpecialException if the C library rejects an input
+     */
+    public static double xlogy(double x, double y) {
+        return Native.call("rm_special_xlogy", false, x, y).doubleValue();
+    }
+
+    /** Calculate {@code xlogy} in float precision.
+     * @param x real argument, dimensionless
+     * @param y real argument, dimensionless
+     * @return function value
+     * @throws SpecialException if the C library rejects an input
+     */
+    public static float xlogy(float x, float y) {
+        return Native.call("rm_special_xlogy_f32", true, x, y).floatValue();
+    }
+
+    /** Calculate {@code xlog1py} in double precision.
+     * @param x real argument, dimensionless
+     * @param y real argument, dimensionless
+     * @return function value
+     * @throws SpecialException if the C library rejects an input
+     */
+    public static double xlog1py(double x, double y) {
+        return Native.call("rm_special_xlog1py", false, x, y).doubleValue();
+    }
+
+    /** Calculate {@code xlog1py} in float precision.
+     * @param x real argument, dimensionless
+     * @param y real argument, dimensionless
+     * @return function value
+     * @throws SpecialException if the C library rejects an input
+     */
+    public static float xlog1py(float x, float y) {
+        return Native.call("rm_special_xlog1py_f32", true, x, y).floatValue();
+    }
+
+    /** Calculate {@code entr} in double precision.
+     * @param x real argument, dimensionless
+     * @return function value
+     * @throws SpecialException if the C library rejects an input
+     */
+    public static double entr(double x) {
+        return Native.call("rm_special_entr", false, x).doubleValue();
+    }
+
+    /** Calculate {@code entr} in float precision.
+     * @param x real argument, dimensionless
+     * @return function value
+     * @throws SpecialException if the C library rejects an input
+     */
+    public static float entr(float x) {
+        return Native.call("rm_special_entr_f32", true, x).floatValue();
+    }
+
+    /** Calculate {@code rel_entr} in double precision.
+     * @param x real argument, dimensionless
+     * @param y real argument, dimensionless
+     * @return function value
+     * @throws SpecialException if the C library rejects an input
+     */
+    public static double relEntr(double x, double y) {
+        return Native.call("rm_special_rel_entr", false, x, y).doubleValue();
+    }
+
+    /** Calculate {@code rel_entr} in float precision.
+     * @param x real argument, dimensionless
+     * @param y real argument, dimensionless
+     * @return function value
+     * @throws SpecialException if the C library rejects an input
+     */
+    public static float relEntr(float x, float y) {
+        return Native.call("rm_special_rel_entr_f32", true, x, y).floatValue();
+    }
+
+    /** Calculate {@code sinc} in double precision.
+     * @param x real argument, dimensionless
+     * @return function value
+     * @throws SpecialException if the C library rejects an input
+     */
+    public static double sinc(double x) {
+        return Native.call("rm_special_sinc", false, x).doubleValue();
+    }
+
+    /** Calculate {@code sinc} in float precision.
+     * @param x real argument, dimensionless
+     * @return function value
+     * @throws SpecialException if the C library rejects an input
+     */
+    public static float sinc(float x) {
+        return Native.call("rm_special_sinc_f32", true, x).floatValue();
+    }
+
+    /** Calculate {@code sinc_pi} in double precision.
+     * @param x real argument, dimensionless
+     * @return function value
+     * @throws SpecialException if the C library rejects an input
+     */
+    public static double sincPi(double x) {
+        return Native.call("rm_special_sinc_pi", false, x).doubleValue();
+    }
+
+    /** Calculate {@code sinc_pi} in float precision.
+     * @param x real argument, dimensionless
+     * @return function value
+     * @throws SpecialException if the C library rejects an input
+     */
+    public static float sincPi(float x) {
+        return Native.call("rm_special_sinc_pi_f32", true, x).floatValue();
+    }
+
+    /** Calculate {@code cosm1} in double precision.
+     * @param x real argument, dimensionless
+     * @return function value
+     * @throws SpecialException if the C library rejects an input
+     */
+    public static double cosm1(double x) {
+        return Native.call("rm_special_cosm1", false, x).doubleValue();
+    }
+
+    /** Calculate {@code cosm1} in float precision.
+     * @param x real argument, dimensionless
+     * @return function value
+     * @throws SpecialException if the C library rejects an input
+     */
+    public static float cosm1(float x) {
+        return Native.call("rm_special_cosm1_f32", true, x).floatValue();
+    }
+
+    /** Calculate {@code exprel} in double precision.
+     * @param x real argument, dimensionless
+     * @return function value
+     * @throws SpecialException if the C library rejects an input
+     */
+    public static double exprel(double x) {
+        return Native.call("rm_special_exprel", false, x).doubleValue();
+    }
+
+    /** Calculate {@code exprel} in float precision.
+     * @param x real argument, dimensionless
+     * @return function value
+     * @throws SpecialException if the C library rejects an input
+     */
+    public static float exprel(float x) {
+        return Native.call("rm_special_exprel_f32", true, x).floatValue();
+    }
+
+    /** Calculate {@code powm1} in double precision.
+     * @param x real argument, dimensionless
+     * @param y real argument, dimensionless
+     * @return function value
+     * @throws SpecialException if the C library rejects an input
+     */
+    public static double powm1(double x, double y) {
+        return Native.call("rm_special_powm1", false, x, y).doubleValue();
+    }
+
+    /** Calculate {@code powm1} in float precision.
+     * @param x real argument, dimensionless
+     * @param y real argument, dimensionless
+     * @return function value
+     * @throws SpecialException if the C library rejects an input
+     */
+    public static float powm1(float x, float y) {
+        return Native.call("rm_special_powm1_f32", true, x, y).floatValue();
+    }
+
+    /** Calculate {@code sqrt1pm1} in double precision.
+     * @param x real argument, dimensionless
+     * @return function value
+     * @throws SpecialException if the C library rejects an input
+     */
+    public static double sqrt1pm1(double x) {
+        return Native.call("rm_special_sqrt1pm1", false, x).doubleValue();
+    }
+
+    /** Calculate {@code sqrt1pm1} in float precision.
+     * @param x real argument, dimensionless
+     * @return function value
+     * @throws SpecialException if the C library rejects an input
+     */
+    public static float sqrt1pm1(float x) {
+        return Native.call("rm_special_sqrt1pm1_f32", true, x).floatValue();
+    }
+
+    /** Calculate {@code log1pmx} in double precision.
+     * @param x real argument, dimensionless
+     * @return function value
+     * @throws SpecialException if the C library rejects an input
+     */
+    public static double log1pmx(double x) {
+        return Native.call("rm_special_log1pmx", false, x).doubleValue();
+    }
+
+    /** Calculate {@code log1pmx} in float precision.
+     * @param x real argument, dimensionless
+     * @return function value
+     * @throws SpecialException if the C library rejects an input
+     */
+    public static float log1pmx(float x) {
+        return Native.call("rm_special_log1pmx_f32", true, x).floatValue();
+    }
+
+    /** Calculate {@code hypot3} in double precision.
+     * @param x real argument, dimensionless
+     * @param y real argument, dimensionless
+     * @param z real argument, dimensionless
+     * @return function value
+     * @throws SpecialException if the C library rejects an input
+     */
+    public static double hypot3(double x, double y, double z) {
+        return Native.call("rm_special_hypot3", false, x, y, z).doubleValue();
+    }
+
+    /** Calculate {@code hypot3} in float precision.
+     * @param x real argument, dimensionless
+     * @param y real argument, dimensionless
+     * @param z real argument, dimensionless
+     * @return function value
+     * @throws SpecialException if the C library rejects an input
+     */
+    public static float hypot3(float x, float y, float z) {
+        return Native.call("rm_special_hypot3_f32", true, x, y, z).floatValue();
+    }
+
+    /** Calculate {@code logsumexp}: ln of the sum of e^x, without overflow.
+     * @param x the values; an empty array gives negative infinity
+     * @return function value
+     * @throws SpecialException if the C library rejects an input
+     */
+    public static double logsumexp(double[] x) {
+        return Native.stable("rm_special_logsumexp", false, x, null)[0];
+    }
+
+    /** Calculate {@code logsumexp_weighted}: ln|sum(w e^x)| and the sign of the sum.
+     * @param x the exponents
+     * @param w the weights, as many as x
+     * @return an array of two values: the log of the absolute value, and the sign
+     * @throws SpecialException if the C library rejects an input
+     */
+    public static double[] logsumexpWeighted(double[] x, double[] w) {
+        return Native.stable("rm_special_logsumexp_weighted", false, x, w);
+    }
+
+    /** Calculate {@code logsumexp}: ln of the sum of e^x, without overflow.
+     * @param x the values; an empty array gives negative infinity
+     * @return function value
+     * @throws SpecialException if the C library rejects an input
+     */
+    public static float logsumexp(float[] x) {
+        return Native.stable("rm_special_logsumexp_f32", true, x, null)[0];
+    }
+
+    /** Calculate {@code logsumexp_weighted}: ln|sum(w e^x)| and the sign of the sum.
+     * @param x the exponents
+     * @param w the weights, as many as x
+     * @return an array of two values: the log of the absolute value, and the sign
+     * @throws SpecialException if the C library rejects an input
+     */
+    public static float[] logsumexpWeighted(float[] x, float[] w) {
+        return Native.stable("rm_special_logsumexp_weighted_f32", true, x, w);
+    }
 }
