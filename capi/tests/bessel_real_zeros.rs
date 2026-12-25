@@ -31,6 +31,7 @@ fn real_order_jy_ik_replay() {
             continue;
         };
         let mut pair = [0.0_f64; 2];
+        // SAFETY: output pointers are live locals; detail is null or a live local.
         let code =
             unsafe { capi::rm_special_bessel_jy_nu(nu, x, pair.as_mut_ptr(), ptr::null_mut()) };
         if code != 0 {
@@ -52,6 +53,7 @@ fn real_order_jy_ik_replay() {
             continue;
         };
         let mut pair = [0.0_f64; 2];
+        // SAFETY: output pointers are live locals; detail is null or a live local.
         let code =
             unsafe { capi::rm_special_bessel_ik_nu(nu, x, pair.as_mut_ptr(), ptr::null_mut()) };
         if code != 0 {
@@ -63,6 +65,7 @@ fn real_order_jy_ik_replay() {
             "{nu} {x}: {pair:?} vs {i} {k}"
         );
         let mut one = 0.0_f64;
+        // SAFETY: output pointers are live locals; detail is null or a live local.
         let c1 = unsafe { capi::rm_special_bessel_i_nu(nu, x, &raw mut one, ptr::null_mut()) };
         assert_eq!(c1, 0);
         assert_eq!(one.to_bits(), pair[0].to_bits());
@@ -85,6 +88,7 @@ fn zeros_replay() {
             "bessel_j_prime_zero" => capi::rm_special_bessel_j_prime_zero,
             _ => continue,
         };
+        // SAFETY: output pointers are live locals; detail is null or a live local.
         let code = unsafe { function(n, k, &raw mut out, ptr::null_mut()) };
         assert_eq!(code, 0);
         assert!((out - want).abs() <= 8.9e-16 * want.abs(), "{row:?}: {out}");
@@ -92,6 +96,7 @@ fn zeros_replay() {
     }
     assert!(checked > 100);
     let mut fill = [0.0_f64; 3];
+    // SAFETY: output pointers are live locals; detail is null or a live local.
     let code = unsafe { capi::rm_special_bessel_j_zeros(0, fill.as_mut_ptr(), 3, ptr::null_mut()) };
     assert_eq!(code, 0);
     assert!(close(fill[0], 2.404_825_557_695_773));
@@ -111,10 +116,12 @@ fn invalid_input_reports_not_supported() {
         field: [0; 32],
         reason: [0; 128],
     };
+    // SAFETY: output pointers are live locals; detail is null or a live local.
     let code = unsafe { capi::rm_special_bessel_j_zero(101, 1, &raw mut out, &raw mut detail) };
     assert_eq!(code & 255, 1);
     assert_eq!(out, 7.0);
     assert_ne!(detail.code, 0);
+    // SAFETY: output pointers are live locals; detail is null or a live local.
     let code =
         unsafe { capi::rm_special_bessel_j_nu(f64::NAN, 1.0, &raw mut out, ptr::null_mut()) };
     assert_eq!(code & 255, 1);
