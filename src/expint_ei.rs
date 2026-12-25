@@ -34,12 +34,12 @@
 //!
 //! Accuracy: measured against mpmath in `tests/expint_ei.rs`; see `docs/expansion/ei-and-log-integral-rs.md`.
 
+use crate::cf::continued_fraction;
+use crate::ei_consts::{EI_ZERO, EXP_EI_ZERO, EXP_EI_ZERO_REL, LI_2};
 use crate::error::{Error, value};
 use crate::float::Float;
 use crate::generated::consts::EULER_GAMMA;
 use crate::incomplete_gamma::expint_e1;
-use crate::cf::continued_fraction;
-use crate::ei_consts::{EI_ZERO, EXP_EI_ZERO, EXP_EI_ZERO_REL, LI_2};
 use crate::uncertain::{Measured, NRule, Propagated, Uncertain, UncertainError, nary, nary_u};
 
 const EPS: f64 = f64::EPSILON;
@@ -591,7 +591,13 @@ pub fn expint_ei_scaled_propagate<T: Float>(
     std_dev: [T; 1],
     correlation: Option<[[T; 1]; 1]>,
 ) -> Result<Propagated<T, 1>, UncertainError> {
-    nary(value, std_dev, correlation, |v| expint_ei_scaled(v[0]), &SCALED_RULE)
+    nary(
+        value,
+        std_dev,
+        correlation,
+        |v| expint_ei_scaled(v[0]),
+        &SCALED_RULE,
+    )
 }
 
 /// [`log_integral`] for a measured `x`: the same value and its standard deviation.
@@ -647,7 +653,13 @@ pub fn log_integral_propagate<T: Float>(
     std_dev: [T; 1],
     correlation: Option<[[T; 1]; 1]>,
 ) -> Result<Propagated<T, 1>, UncertainError> {
-    nary(value, std_dev, correlation, |v| log_integral(v[0]), &LI_RULE)
+    nary(
+        value,
+        std_dev,
+        correlation,
+        |v| log_integral(v[0]),
+        &LI_RULE,
+    )
 }
 
 /// [`log_integral_offset`] for a measured `x`: the same value and its standard deviation.
@@ -703,5 +715,11 @@ pub fn log_integral_offset_propagate<T: Float>(
     std_dev: [T; 1],
     correlation: Option<[[T; 1]; 1]>,
 ) -> Result<Propagated<T, 1>, UncertainError> {
-    nary(value, std_dev, correlation, |v| log_integral_offset(v[0]), &LI_OFFSET_RULE)
+    nary(
+        value,
+        std_dev,
+        correlation,
+        |v| log_integral_offset(v[0]),
+        &LI_OFFSET_RULE,
+    )
 }

@@ -109,7 +109,7 @@ def row_f64(name: str, x: float) -> list[str] | None:
         f = float(o)
     if not math.isfinite(f) or (f != 0 and abs(f) < 1e-300):
         return None
-    k = "16" if name != "log_integral" and name != "log_integral_offset" else "24"
+    k = "4" if name == "expint_ein" else "8"
     return [name, repr(x), "-", repr(f), repr(peer(name, x)), repr(abs(f)), k]
 
 
