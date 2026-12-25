@@ -914,6 +914,10 @@ impl DirichletCharacter {
 
     /// Whether the character is the principal character (`n = 1`).
     ///
+    /// # Usage
+    ///
+    /// True for the principal character (`n = 1`), whose values are 1 at every `m` with `gcd(m, q) = 1`.
+    ///
     /// # Examples
     ///
     /// ```
@@ -931,6 +935,10 @@ impl DirichletCharacter {
 
     /// Whether `chi(-1) = 1`.
     ///
+    /// # Usage
+    ///
+    /// True when `chi(-1) = 1`. The test is exact (integer phases).
+    ///
     /// # Examples
     ///
     /// ```
@@ -947,6 +955,10 @@ impl DirichletCharacter {
     }
 
     /// The order of the character in the group of characters modulo `q`.
+    ///
+    /// # Usage
+    ///
+    /// The smallest `k` with `chi^k` principal. Computed exactly from the prime-power parts.
     ///
     /// # Examples
     ///
@@ -995,6 +1007,10 @@ impl DirichletCharacter {
 
     /// The conductor: the smallest modulus that induces the character.
     ///
+    /// # Usage
+    ///
+    /// The smallest divisor `d` of `q` such that `chi(m) = 1` for every `m` coprime to `q` with `m = 1 mod d`. The search takes at most about `q` times the number of divisors of `q` steps.
+    ///
     /// # Examples
     ///
     /// ```
@@ -1022,6 +1038,21 @@ impl DirichletCharacter {
     }
 
     /// The modulus `q`.
+    ///
+    /// # Usage
+    ///
+    /// The `q` that was given to [`DirichletCharacter::new`].
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_special::zeta_complex::DirichletCharacter;
+    /// assert_eq!(DirichletCharacter::new(15, 2).unwrap().modulus(), 15);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`DirichletCharacter::conductor`]: the smallest inducing modulus.
     #[must_use]
     pub fn modulus(&self) -> u32 {
         self.q

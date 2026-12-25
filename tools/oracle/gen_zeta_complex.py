@@ -71,7 +71,10 @@ def psi_coefficients() -> list[float]:
 
 def write_consts() -> None:
     """Write src/zeta_complex/consts.rs."""
-    out = ["// Method constants of the complex zeta row. Made by tools/oracle/gen_zeta_complex.py; do not edit.", ""]
+    out = [
+        "// Method constants of the complex zeta row. Made by tools/oracle/gen_zeta_complex.py; do not edit.",
+        "",
+    ]
     with mp.workdps(60):
         em = [mp.bernoulli(2 * k) / mp.factorial(2 * k) for k in range(1, EM_TERMS + 1)]
         st = [mp.stieltjes(k) for k in range(21)]
@@ -84,15 +87,23 @@ def write_consts() -> None:
     out += ["];", ""]
     with mp.workdps(60):
         stir = [mp.bernoulli(2 * k) / (2 * k * (2 * k - 1)) for k in range(1, 8)]
-    out += ["", "/// `B_2k / (2k (2k - 1))` for `k = 1..=7` (Stirling series of ln Gamma).", "pub(crate) const STIRLING: [f64; 7] = ["]
+    out += [
+        "",
+        "/// `B_2k / (2k (2k - 1))` for `k = 1..=7` (Stirling series of ln Gamma).",
+        "pub(crate) const STIRLING: [f64; 7] = [",
+    ]
     out += [f"    {rs(v)}," for v in stir]
     out += ["];", ""]
     psi = psi_coefficients()
-    out.append("/// Taylor coefficients of `Psi(p)` in `u = p - 1/2`, from `u^0` up (odd ones are 0).")
+    out.append(
+        "/// Taylor coefficients of `Psi(p)` in `u = p - 1/2`, from `u^0` up (odd ones are 0)."
+    )
     out.append(f"pub(crate) const PSI: [f64; {len(psi)}] = [")
     out += [f"    {rs(v)}," for v in psi]
     out.append("];")
-    (ROOT / "src" / "zeta_complex" / "consts.rs").write_text("\n".join(out) + "\n", encoding="utf-8")
+    (ROOT / "src" / "zeta_complex" / "consts.rs").write_text(
+        "\n".join(out) + "\n", encoding="utf-8"
+    )
 
 
 # ---------------------------------------------------------------- Conrey characters (exact)
@@ -124,6 +135,7 @@ def conrey_phase(q: int, n: int, m: int) -> Fraction | None:
             if e == 2:
                 total += Fraction(1, 2) if (mi == 3 and ni == 3) else 0
                 continue
+
             def split(x: int) -> tuple[int, int]:
                 for eps in (1, -1):
                     y = eps * x % pe
@@ -133,13 +145,22 @@ def conrey_phase(q: int, n: int, m: int) -> Fraction | None:
                             return eps, a
                         v = v * 5 % pe
                 raise ValueError
+
             ea, a = split(mi)
             eb, b = split(ni)
             total += Fraction((1 - ea) * (1 - eb), 8) + Fraction(a * b, 2 ** (e - 2))
         else:
             phi = pe // p * (p - 1)
-            g = next(g for g in range(2, pe) if math.gcd(g, p) == 1 and all(
-                pow(g, phi // r, p * p if e > 1 else p) != 1 for r in set(f for f, _ in factor(p - 1)) | ({p} if e > 1 else set())) and (pow(g, p - 1, p * p) != 1 or e == 1))
+            g = next(
+                g
+                for g in range(2, pe)
+                if math.gcd(g, p) == 1
+                and all(
+                    pow(g, phi // r, p * p if e > 1 else p) != 1
+                    for r in set(f for f, _ in factor(p - 1)) | ({p} if e > 1 else set())
+                )
+                and (pow(g, p - 1, p * p) != 1 or e == 1)
+            )
             tab, v = {}, 1
             for k in range(phi):
                 tab[v] = k
@@ -153,7 +174,9 @@ def char_values(q: int, n: int) -> list[mp.mpc]:
     res = []
     for m in range(1, q + 1):
         ph = conrey_phase(q, n, m)
-        res.append(mp.mpc(0) if ph is None else mp.expjpi(2 * mp.mpf(ph.numerator) / ph.denominator))
+        res.append(
+            mp.mpc(0) if ph is None else mp.expjpi(2 * mp.mpf(ph.numerator) / ph.denominator)
+        )
     return res
 
 
@@ -172,16 +195,75 @@ def char_props(q: int, n: int) -> tuple[int, int, int, int]:
     return order, cond, even, int(n % q == 1 % q)
 
 
-CHARS = [(1, 1), (3, 2), (4, 3), (5, 2), (5, 4), (5, 3), (7, 3), (7, 6), (8, 3), (8, 5), (8, 7), (9, 2),
-         (9, 8), (15, 2), (15, 4), (16, 3), (16, 15), (24, 5), (24, 7), (32, 3), (35, 2), (63, 5),
-         (45, 2), (100, 3), (13, 2), (12, 5), (20, 3), (21, 2)]
+CHARS = [
+    (1, 1),
+    (3, 2),
+    (4, 3),
+    (5, 2),
+    (5, 4),
+    (5, 3),
+    (7, 3),
+    (7, 6),
+    (8, 3),
+    (8, 5),
+    (8, 7),
+    (9, 2),
+    (9, 8),
+    (15, 2),
+    (15, 4),
+    (16, 3),
+    (16, 15),
+    (24, 5),
+    (24, 7),
+    (32, 3),
+    (35, 2),
+    (63, 5),
+    (45, 2),
+    (100, 3),
+    (13, 2),
+    (12, 5),
+    (20, 3),
+    (21, 2),
+]
 SIG = (-5.5, -1.0, -0.5, 0.0, 0.25, 0.5, 0.75, 1.5, 2.0, 5.0, 20.0)
 TIM = (0.0, 0.1, 1.0, 14.1347, 50.0, 100.0, 500.0, 1000.0, 5000.0, 10000.0)
-ZERO_BASE = list(range(1, 61)) + list(range(120, 140)) + [
-    200, 250, 300, 400, 500, 631, 700, 1000, 1500, 2000, 2500, 3000, 3500, 4000, 4500, 5000, 5500, 6000,
-    6500, 7000, 7005, 7500, 8000, 8500, 9000, 9500, 9999, 10000,
-]
-ZERO_N = sorted(ZERO_BASE + [x for x in range(10, 600, 3) if x not in ZERO_BASE][: 200 - len(ZERO_BASE)])
+ZERO_BASE = (
+    list(range(1, 61))
+    + list(range(120, 140))
+    + [
+        200,
+        250,
+        300,
+        400,
+        500,
+        631,
+        700,
+        1000,
+        1500,
+        2000,
+        2500,
+        3000,
+        3500,
+        4000,
+        4500,
+        5000,
+        5500,
+        6000,
+        6500,
+        7000,
+        7005,
+        7500,
+        8000,
+        8500,
+        9000,
+        9500,
+        9999,
+        10000,
+    ]
+)
+ZERO_N = sorted(
+    ZERO_BASE + [x for x in range(10, 600, 3) if x not in ZERO_BASE][: 200 - len(ZERO_BASE)]
+)
 
 
 def fmt(v: mp.mpf) -> str:
@@ -206,8 +288,26 @@ def write_data(date: str) -> None:
                 rows.append(("hurwitz_zeta_complex", sg, t, a, 0, z.real, z.imag))
     for t in (0.5, 5.0, 14.13, 40.0, 50.0, 100.0, 1000.0, 10000.0, 1e5, 1e6):
         rows.append(("riemann_siegel_theta", t, 0, 0, 0, mp.siegeltheta(t), 0))
-    for t in (0.5, 5.0, 14.134725, 14.2, 21.0, 40.0, 100.0, 200.5, 500.5, 1000.5, 2000.0, 5000.25, 10000.0,
-              20000.5, 50000.0, 100000.25, 300000.0, 1e6):
+    for t in (
+        0.5,
+        5.0,
+        14.134725,
+        14.2,
+        21.0,
+        40.0,
+        100.0,
+        200.5,
+        500.5,
+        1000.5,
+        2000.0,
+        5000.25,
+        10000.0,
+        20000.5,
+        50000.0,
+        100000.25,
+        300000.0,
+        1e6,
+    ):
         rows.append(("hardy_z", t, 0, 0, 0, mp.siegelz(t), 0))
     for n in [-1, 0, 1, 2, 10, 100, 126, 127, 1000, 5000, 9999, 10000, 10001]:
         rows.append(("gram_point", n, 0, 0, 0, mp.grampoint(n), 0))
@@ -224,7 +324,14 @@ def write_data(date: str) -> None:
             rows.append(("dirichlet_value", q, n, m, 0, v.real, v.imag))
         order, cond, even, princ = char_props(q, n)
         rows.append(("dirichlet_props", q, n, order, cond, even, princ))
-        for s in (mp.mpc(2, 0), mp.mpc(0.5, 14.1347), mp.mpc(0.5, 0), mp.mpc(3, -5), mp.mpc(1, 0), mp.mpc(0.5, 100)):
+        for s in (
+            mp.mpc(2, 0),
+            mp.mpc(0.5, 14.1347),
+            mp.mpc(0.5, 0),
+            mp.mpc(3, -5),
+            mp.mpc(1, 0),
+            mp.mpc(0.5, 100),
+        ):
             if s == 1 and princ and q >= 1:
                 continue
             if s == 1:
@@ -232,17 +339,24 @@ def write_data(date: str) -> None:
             else:
                 l_val = mp.dirichlet(s, [vals[-1]] + vals[:-1]) if q > 1 else mp.zeta(s)
             rows.append(("dirichlet_l", q, n, float(s.real), float(s.imag), l_val.real, l_val.imag))
-    head = (f"# generator: tools/oracle/gen_zeta_complex.py 1 python {platform.python_version()} mpmath "
-            f"{mp.__version__} date {date} precision 50 digits")
+    head = (
+        f"# generator: tools/oracle/gen_zeta_complex.py 1 python {platform.python_version()} mpmath "
+        f"{mp.__version__} date {date} precision 50 digits"
+    )
     chars = ("dirichlet_value", "dirichlet_props")
-    for fname, keep in (("zeta_complex.tsv", lambda f: f not in chars), ("dirichlet_characters.tsv", lambda f: f in chars)):
+    for fname, keep in (
+        ("zeta_complex.tsv", lambda f: f not in chars),
+        ("dirichlet_characters.tsv", lambda f: f in chars),
+    ):
         lines = [head, "function\ta\tb\tc\td\tre\tim"]
         for r in rows:
             if not keep(r[0]):
                 continue
             cells = [str(x) if isinstance(x, int) else repr(float(x)) for x in r[1:5]]
             lines.append("\t".join([r[0]] + cells + [fmt(mp.mpf(r[5])), fmt(mp.mpf(r[6]))]))
-        (ROOT / "tests" / "data" / "zeta_complex" / fname).write_text("\n".join(lines) + "\n", encoding="utf-8")
+        (ROOT / "tests" / "data" / "zeta_complex" / fname).write_text(
+            "\n".join(lines) + "\n", encoding="utf-8"
+        )
 
 
 def main() -> None:

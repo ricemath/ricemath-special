@@ -13,23 +13,23 @@ citations:
   - source: "H. M. Edwards, Riemann's Zeta Function, 1974"
     locator: missing
     read: via
-    via: "task SPECIAL-COMPLEX-ZETA-AND-L-FUNCTIONS-RS (the equations of its text); the book was not opened"
+    via: "the text that asked for this function; the source was not read"
   - source: "P. Borwein, An Efficient Algorithm for the Riemann Zeta Function, 2000"
     locator: missing
     read: via
-    via: "task SPECIAL-COMPLEX-ZETA-AND-L-FUNCTIONS-RS (named as a second oracle way; not used, not opened)"
+    via: "the text that asked for this function; the source was not read"
   - source: "NIST DLMF chapter 25"
     locator: missing
     read: via
-    via: "task SPECIAL-COMPLEX-ZETA-AND-L-FUNCTIONS-RS (the equations of its text); not opened"
+    via: "the text that asked for this function; the source was not read"
   - source: "LMFDB page on Conrey labels"
     locator: missing
     read: via
-    via: "task SPECIAL-COMPLEX-ZETA-AND-L-FUNCTIONS-RS (the character formulas of its text); not opened"
+    via: "the text that asked for this function; the source was not read"
   - source: "The formulas the task text calls derived: the logarithm of sin for the reflection, the Taylor series of Psi, the Gram-block count"
     locator: missing
     read: via
-    via: "task SPECIAL-COMPLEX-ZETA-AND-L-FUNCTIONS-RS (marked derived there)"
+    via: "the text that asked for this function; the source was not read"
 validation:
   - route: O # mpmath at 50 digits (zeta, hurwitz, siegeltheta, siegelz, grampoint, zetazero, stieltjes, dirichlet); characters from exact fractions
     test: tests/zeta_complex.rs
