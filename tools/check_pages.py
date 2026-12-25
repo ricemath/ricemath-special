@@ -15,12 +15,13 @@ _LANGS = [
     ("Perl", BASE + "docs/perl.md"),
     ("Java", BASE + "java/README.md"), ("Ada", BASE + "docs/ada.md"),
     ("Kotlin (under construction)", UNDER + "kotlin"),
-    ("Fortran (under construction)", UNDER + "fortran"),
+    ("Fortran", BASE + "fortran/README.md"),
     ("MATLAB and Octave", BASE + "docs/matlab.md"),
     ("C# and .NET", BASE + "csharp/README.md"),
     ("Excel", BASE + "docs/excel.md"), ("PHP (under construction)", UNDER + "php"),
     ("Swift (under construction)", UNDER + "swift"),
     ("Visual Basic (under construction)", UNDER + "vb"),
+    ("COBOL", BASE + "cobol/README.md"),
 ]
 LANGUAGES = "**Languages:** " + " | ".join(f"[{n}]({u})" for n, u in _LANGS)
 FOOTER = (

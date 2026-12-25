@@ -1,6 +1,6 @@
 # Ada package `ricemath_special`
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-special/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-special/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-special/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-special/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-special/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-special/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-special/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-special/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-special/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-special/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-special/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-special/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-special/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-special/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-special/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-special/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-special/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-special/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-special/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-special/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-special/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-special/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-special/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-special/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-special/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-special/blob/main/cobol/README.md)
 
 ## In plain words
 
@@ -11,13 +11,21 @@ The package needs no other package. It allocates no memory on the heap. It is wr
 
 ## Install
 
-With Alire, add the crate to your project:
+The library is not in the Alire index yet. Make a copy of this repository first:
 
 ```sh
-alr with ricemath_special
+git clone https://github.com/ricemath/ricemath-special.git
 ```
 
-From a clone of the repository, add the project file to your own project file:
+Then add the crate from the copy to your Alire project. Use the full path of the copy:
+
+```sh
+alr with ricemath_special --use=<path of the copy>/ada
+```
+
+Or build with `gprbuild` and the project file `ada/ricemath_special.gpr`.
+
+With a project file, add the project file to your own project file:
 
 ```ada
 with "ricemath_special/ada/ricemath_special.gpr";
@@ -1096,6 +1104,7 @@ M15 : constant U.Result := U.Polygamma (2, (1.5, 0.05));
 
 `tests/ada_uncertain_coverage.rs` runs in the gate. It reads the C header and `ada/ricemath_special-uncertain.ads` and fails, with the name of the function, when a function with a `_u` or `_propagate` form has no Measured overload in Ada.
 
+<<<<<<< HEAD
 ## Bessel functions of order 0 and 1
 
 The package `Ricemath_Special.Bessel` (generic in `Real`) has 12 functions: `Bessel_J0`, `Bessel_J1`, `Bessel_Y0`, `Bessel_Y1`, `Bessel_I0`, `Bessel_I1`, `Bessel_I0e`, `Bessel_I1e`, `Bessel_K0`, `Bessel_K1`, `Bessel_K0e` and `Bessel_K1e`. Each takes `X : Real` and returns `R.Result`. The input is a plain number. The `e` forms give `exp(-|x|) I(x)` and `exp(x) K(x)`.
@@ -1113,3 +1122,8 @@ The procedures `Bessel_J_Fill`, `Bessel_Y_Fill`, `Bessel_I_Fill`, `Bessel_Ie_Fil
 The generic package `Ricemath_Special.Airy` (generic in `Real`) has `Airy_Ai`, `Airy_Aip`, `Airy_Bi` and `Airy_Bip`. It has the scaled forms `Airy_Aie`, `Airy_Aipe`, `Airy_Bie` and `Airy_Bipe`. Each takes `X : Real` and returns `R.Result`. The scaled forms need `X` of 0 or more (Invalid_Input `x` otherwise). Every form fails with Invalid_Input `x` when `X` is not finite, and with No_Value when the result does not fit the type.
 
 The procedures `Airy` and `Airy_Scaled` give the four values in a `Quad` record. The procedures `Airy_Ai_Zeros`, `Airy_Aip_Zeros`, `Airy_Bi_Zeros` and `Airy_Bip_Zeros` fill `Values` with the first zeros. More than 100000 values is Invalid_Input `out`. `tests/ada_special_coverage.rs` reads the C header and fails, with the name of the function, when one of the 33 functions of the Airy and Bessel list is not in the folder.
+=======
+## Stable helper functions
+
+The generic package `Ricemath_Special.Stable` has the 20 stable helper functions of the Rust module `stable`: `Log1p_Exp`, `Log1m_Exp`, `Log_Add_Exp`, `Log_Sub_Exp`, `Log_Sum_Exp`, `Log_Sum_Exp_Weighted`, `Logit`, `Expit`, `Log_Expit`, `Xlogy`, `Xlog1py`, `Entr`, `Rel_Entr`, `Sinc`, `Sinc_Pi`, `Cosm1`, `Exprel`, `Powm1`, `Sqrt1pm1`, `Log1pmx` and `Hypot3`. Instantiate it with a 32-bit or 64-bit float type. Inputs are dimensionless numbers. A function with a limited input returns a `Result` record: `Ok` is true and `Value` holds the number, or `Ok` is false and the error is set. `Log_Sum_Exp` takes one array. The test is `ada/tests/stable_tests.adb`. It replays `tests/data/stable.dat` and `stable_f32.dat` in place and tests `Logit (2)`.
+>>>>>>> origin/dev-001
