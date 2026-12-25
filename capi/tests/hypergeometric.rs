@@ -30,7 +30,9 @@ fn call3(f: F3, a: f64, b: f64, x: f64) -> (i32, f64) {
 fn replay_points(kind: &str, f: F3) -> usize {
     let mut checked = 0;
     for line in rows(HYP1F1).chain(rows(HYPERU)) {
-        let Some((k, rest)) = line.split_once('\t') else { continue };
+        let Some((k, rest)) = line.split_once('\t') else {
+            continue;
+        };
         if k != kind {
             continue;
         }
@@ -128,7 +130,10 @@ fn named_orders_and_ln_pair() {
         // SAFETY: locals; detail null.
         unsafe {
             assert_eq!(f(0.7, &raw mut a, ptr::null_mut()), 0);
-            assert_eq!(rm_special_fermi_dirac(order, 0.7, &raw mut b, ptr::null_mut()), 0);
+            assert_eq!(
+                rm_special_fermi_dirac(order, 0.7, &raw mut b, ptr::null_mut()),
+                0
+            );
         }
         assert!(close(a, b, 1e-13));
     }
@@ -145,12 +150,16 @@ fn invalid_input_and_not_supported_reach_the_caller() {
     let mut detail = core::mem::MaybeUninit::<RmSpecialErrorDetail>::zeroed();
     let mut out = 0.0;
     // SAFETY: out and detail are writable locals.
-    let status = unsafe { rm_special_hyp1f1(f64::NAN, 1.0, 1.0, &raw mut out, detail.as_mut_ptr()) };
+    let status =
+        unsafe { rm_special_hyp1f1(f64::NAN, 1.0, 1.0, &raw mut out, detail.as_mut_ptr()) };
     assert_eq!(rm_special_error_kind(status), 1);
     // SAFETY: the Rust core wrote the struct.
     assert_ne!(unsafe { detail.assume_init() }.field[0], 0);
     // 1F1 outside the region (|x| > 700).
-    assert_eq!(rm_special_error_kind(call3(rm_special_hyp1f1, 1.0, 2.0, 800.0).0), 1);
+    assert_eq!(
+        rm_special_error_kind(call3(rm_special_hyp1f1, 1.0, 2.0, 800.0).0),
+        1
+    );
     // polylog at a point the note lists as "not supported".
     // SAFETY: out is a writable local; detail null.
     let status = unsafe { rm_special_polylog(-1.5, -5.0, &raw mut out, ptr::null_mut()) };
