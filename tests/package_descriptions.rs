@@ -21,7 +21,12 @@ fn list_after(text: &str, key: &str) -> Vec<String> {
     let start = text.find(key).expect("key present") + key.len();
     let rest = &text[start..];
     let end = rest.find(']').expect("closing bracket");
-    rest[..end].split('"').skip(1).step_by(2).map(str::to_string).collect()
+    rest[..end]
+        .split('"')
+        .skip(1)
+        .step_by(2)
+        .map(str::to_string)
+        .collect()
 }
 
 fn cargo_description() -> String {
@@ -62,7 +67,10 @@ fn cargo_has_at_most_five_keywords_without_no_std() {
 fn no_description_claims_no_std_or_allocation() {
     for text in [cargo_description(), python_description(), js_description()] {
         let lower = text.to_lowercase();
-        assert!(!lower.contains("no_std") && !lower.contains("no-std"), "{text}");
+        assert!(
+            !lower.contains("no_std") && !lower.contains("no-std"),
+            "{text}"
+        );
         assert!(!lower.contains("allocat"), "{text}");
     }
 }
@@ -72,28 +80,60 @@ fn no_description_claims_no_std_or_allocation() {
 fn each_named_group_is_in_its_package() {
     // Pairs of (phrase in the description, token in the package source).
     let cargo_groups = [
-        ("gamma", "gamma_p"), ("beta", "beta_inc"), ("error", "erf"), ("dawson", "dawson"),
-        ("incomplete gamma and beta", "gamma_p"), ("bessel", "bessel"), ("airy", "airy"),
-        ("hypergeometric", "hyp1f1"), ("lambert w", "lambert"), ("faddeeva", "faddeeva"),
-        ("polylogarithm", "polylog"), ("fresnel", "fresnel"), ("exponential integral", "expint"),
+        ("gamma", "gamma_p"),
+        ("beta", "beta_inc"),
+        ("error", "erf"),
+        ("dawson", "dawson"),
+        ("incomplete gamma and beta", "gamma_p"),
+        ("bessel", "bessel"),
+        ("airy", "airy"),
+        ("hypergeometric", "hyp1f1"),
+        ("lambert w", "lambert"),
+        ("faddeeva", "faddeeva"),
+        ("polylogarithm", "polylog"),
+        ("fresnel", "fresnel"),
+        ("exponential integral", "expint"),
+        ("zeta", "zeta"),
+        ("distribution", "binomial"),
     ];
     for (phrase, token) in cargo_groups {
-        assert!(cargo_description().to_lowercase().contains(phrase), "{phrase}");
+        assert!(
+            cargo_description().to_lowercase().contains(phrase),
+            "{phrase}"
+        );
         assert!(FUNCTIONS.to_lowercase().contains(token), "{token}");
     }
     let py_groups = [
-        ("gamma", "gamma_p"), ("beta", "beta_inc"), ("error", "erf"), ("dawson", "dawson"),
-        ("incomplete gamma and beta", "gamma_p"), ("fresnel", "fresnel"),
-        ("exponential integral", "expint"), ("zeta", "zeta"), ("binomial", "binomial"), ("f distribution", "f_cdf"),
+        ("gamma", "gamma_p"),
+        ("beta", "beta_inc"),
+        ("error", "erf"),
+        ("dawson", "dawson"),
+        ("incomplete gamma and beta", "gamma_p"),
+        ("fresnel", "fresnel"),
+        ("exponential integral", "expint"),
+        ("zeta", "zeta"),
+        ("binomial", "binomial"),
+        ("f distribution", "f_cdf"),
     ];
     for (phrase, token) in py_groups {
-        assert!(python_description().to_lowercase().contains(phrase), "{phrase}");
+        assert!(
+            python_description().to_lowercase().contains(phrase),
+            "{phrase}"
+        );
         assert!(PY_STUBS.to_lowercase().contains(token), "{token}");
     }
     let js_groups = [
-        ("gamma", "gamma_p"), ("beta", "beta_inc"), ("error", "erf"), ("dawson", "dawson"),
-        ("incomplete gamma and beta", "gamma_p"), ("struve", "struve"), ("dilogarithm", "dilog"),
-        ("zeta", "zeta"), ("exponential integral", "expint"), ("binomial", "binomial"), ("f distribution", "f_cdf"),
+        ("gamma", "gamma_p"),
+        ("beta", "beta_inc"),
+        ("error", "erf"),
+        ("dawson", "dawson"),
+        ("incomplete gamma and beta", "gamma_p"),
+        ("struve", "struve"),
+        ("dilogarithm", "dilog"),
+        ("zeta", "zeta"),
+        ("exponential integral", "expint"),
+        ("binomial", "binomial"),
+        ("f distribution", "f_cdf"),
     ];
     for (phrase, token) in js_groups {
         assert!(js_description().to_lowercase().contains(phrase), "{phrase}");
