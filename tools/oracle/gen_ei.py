@@ -198,7 +198,7 @@ def write_consts(date: str) -> None:
         "//! Do not edit. The pair is the high and the low part of a double-double value.",
         "",
         "/// The positive zero of `Ei`, high and low part.",
-        f"pub(crate) const EI_ZERO: (f64, f64) = ({lit(hi)}, {lit(lo)});",
+        f"pub(crate) const EI_ZERO: (f64, f64) = ({lit(hi)}, {lit(float(lo))});",
         "",
         "/// `exp` of the zero of `Ei` (the zero of `li`).",
         f"pub(crate) const EXP_EI_ZERO: f64 = {lit(ex)};",
