@@ -53,18 +53,21 @@ is
    function Not_A_Number return Real;
 
    function Not_A_Number return Real is
-      Inf : constant Real := Infinity;
+      Inf  : constant Real := Infinity;
       Zero : Real := 0.0;
    begin
       Zero := Inf - Inf;
       return Zero;
    end Not_A_Number;
 
-   function Is_NaN (X : Real) return Boolean is (X /= X);
+   function Is_NaN (X : Real) return Boolean
+   is (X /= X);
 
-   function Finite (X : Real) return Boolean is (abs X <= Real'Last);
+   function Finite (X : Real) return Boolean
+   is (abs X <= Real'Last);
 
-   function Ln2 return Real is (Real (Ada.Numerics.Long_Elementary_Functions.Log (2.0)));
+   function Ln2 return Real
+   is (Real (Ada.Numerics.Long_Elementary_Functions.Log (2.0)));
 
    function Bad (Name, Reason : String) return R.Result
    is (R.Fail (Invalid_Input_Error (Name, Reason)));
@@ -107,9 +110,10 @@ is
       elsif A < B then
          return Bad ("b", "must not be above a");
       elsif A = B then
-         return (if A = Infinity
-                 then Bad ("a", "a = b = +infinity has no value")
-                 else R.Success (-Infinity));
+         return
+           (if A = Infinity
+            then Bad ("a", "a = b = +infinity has no value")
+            else R.Success (-Infinity));
       elsif B = -Infinity then
          return R.Success (A);
       end if;
@@ -151,9 +155,10 @@ is
         (Ok => True, Value => (Log => -Infinity, Sign => 0.0));
    begin
       if Xs'Length /= Weights'Length then
-         return (Ok => False,
-                 Failure => Invalid_Input_Error
-                   ("weights", "must have the length of xs"));
+         return
+           (Ok      => False,
+            Failure =>
+              Invalid_Input_Error ("weights", "must have the length of xs"));
       end if;
       for K in 0 .. Xs'Length - 1 loop
          declare
@@ -161,9 +166,9 @@ is
             W : constant Real := Weights (Weights'First + K);
          begin
             if Is_NaN (X) or else Is_NaN (W) then
-               return (Ok => False,
-                       Failure => Invalid_Input_Error
-                         ("xs", "must not be NaN"));
+               return
+                 (Ok      => False,
+                  Failure => Invalid_Input_Error ("xs", "must not be NaN"));
             elsif W /= 0.0 and then X > M then
                M := X;
             end if;
@@ -196,7 +201,8 @@ is
       if M = Infinity then
          return (Ok => True, Value => (Log => M, Sign => Sign));
       end if;
-      return (Ok => True, Value => (Log => M + Math.Log (abs S), Sign => Sign));
+      return
+        (Ok => True, Value => (Log => M + Math.Log (abs S), Sign => Sign));
    end Log_Sum_Exp_Weighted;
 
    function Logit (P : Real) return R.Result is
@@ -225,7 +231,8 @@ is
       end;
    end Expit;
 
-   function Log_Expit (X : Real) return Real is (-Log1p_Exp (-X));
+   function Log_Expit (X : Real) return Real
+   is (-Log1p_Exp (-X));
 
    function Xlogy (X, Y : Real) return Real is
    begin
@@ -234,8 +241,8 @@ is
       elsif X = 0.0 then
          return 0.0;
       end if;
-      return X * Real (Ada.Numerics.Long_Elementary_Functions.Log
-                         (Long_Float (Y)));
+      return
+        X * Real (Ada.Numerics.Long_Elementary_Functions.Log (Long_Float (Y)));
    end Xlogy;
 
    function Xlog1py (X, Y : Real) return Real is
@@ -298,7 +305,7 @@ is
    end Sinc;
 
    function Sinc_Pi (X : Real) return Real is
-      Pi : constant Real := Real (Ada.Numerics.Pi);
+      Pi       : constant Real := Real (Ada.Numerics.Pi);
       Rd, A, T : Real;
    begin
       if X = 0.0 then
@@ -350,8 +357,8 @@ is
          return R.Success (0.0);
       elsif X < 0.0 then
          if Finite (Y) and then Y = Real (C_Floor (Long_Float (Y))) then
-            return R.Success
-              (Real (C_Pow (Long_Float (X), Long_Float (Y))) - 1.0);
+            return
+              R.Success (Real (C_Pow (Long_Float (X), Long_Float (Y))) - 1.0);
          end if;
          return Bad ("x", "must not be negative unless y is a whole number");
       end if;
@@ -376,8 +383,8 @@ is
 
    function Log1pmx (X : Real) return R.Result is
       Ax, Stop, P, Acc : Real;
-      N : Natural := 0;
-      K : Natural;
+      N                : Natural := 0;
+      K                : Natural;
    begin
       if Is_NaN (X) or else X <= -1.0 then
          return Bad ("x", "must be above -1");
@@ -421,8 +428,10 @@ is
       then
          return Math.Sqrt (A * A + B * B + C * C);
       end if;
-      return M * Math.Sqrt ((A / M) * (A / M) + (B / M) * (B / M)
-                            + (C / M) * (C / M));
+      return
+        M
+        * Math.Sqrt
+            ((A / M) * (A / M) + (B / M) * (B / M) + (C / M) * (C / M));
    end Hypot3;
 
 end Ricemath_Special.Stable;

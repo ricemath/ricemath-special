@@ -17,8 +17,11 @@ package Ricemath_Special.Stable with SPARK_Mode => Off is
    package Weighted_Results is
       type Result (Ok : Boolean := False) is record
          case Ok is
-            when True  => Value   : Weighted_Sum := (0.0, 0.0);
-            when False => Failure : Error;
+            when True =>
+               Value : Weighted_Sum := (0.0, 0.0);
+
+            when False =>
+               Failure : Error;
          end case;
       end record;
    end Weighted_Results;
