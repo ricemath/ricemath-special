@@ -535,26 +535,22 @@ pub fn log1pmx<T: Float>(x: T) -> Result<T, Error> {
         return Ok(-x);
     }
     if x.abs() < T::HALF {
+        // sum_(n>=2) (-x)^n / n, then the sign: ln(1 + x) - x = -that sum.
         let mut power = x * x;
         let mut sum = T::ZERO;
         let mut n = T::TWO;
         for _ in 0..80 {
             let term = power / n;
-            sum = sum - term;
+            sum = sum + term;
             if term.abs() <= T::EPSILON * T::HALF * T::HALF * sum.abs() {
                 break;
             }
             power = -(power * x);
             n = n + T::ONE;
         }
-        // The terms alternate in sign: `power` flips each step, so the sum above is exact in sign.
-        return Ok(-sum_sign(sum));
+        return Ok(-sum);
     }
     Ok(x.ln_1p() - x)
-}
-
-fn sum_sign<T: Float>(s: T) -> T {
-    -s
 }
 
 /// `sqrt(x^2 + y^2 + z^2)` without overflow or underflow.
@@ -584,4 +580,306 @@ pub fn hypot3<T: Float>(x: T, y: T, z: T) -> T {
     }
     let (p, q, r) = (a / m, b / m, c / m);
     m * (p * p + q * q + r * r).sqrt()
+}
+
+// Uncertain forms for the functions with a useful first-order rule: `log1pexp`, `logit`, `expit`,
+// `xlogy`, `sinc` and `exprel`. The other functions have none: the multi-input log-sum functions
+// take slices, the clamped or switching ones (`entr`, `rel_entr`, `xlog1py`, `log1mexp`,
+// `logaddexp`, `logsubexp`, `cosm1`, `powm1`, `sqrt1pm1`, `log1pmx`, `hypot3`, `sinc_pi`) are
+// left to a later row.
+
+fn ok<T: Float>(v: T) -> Result<T, Error> {
+    Ok(v)
+}
+
+fn log1pexp_r<T: Float>(x: T) -> Result<T, Error> {
+    ok(log1pexp(x))
+}
+fn expit_r<T: Float>(x: T) -> Result<T, Error> {
+    ok(expit(x))
+}
+fn sinc_r<T: Float>(x: T) -> Result<T, Error> {
+    ok(sinc(x))
+}
+fn exprel_r<T: Float>(x: T) -> Result<T, Error> {
+    ok(exprel(x))
+}
+
+const LOG1PEXP_RULE: Rule = Rule {
+    plain64: |x| ok(log1pexp(x)),
+    deriv: |x, _y| expit(x),
+    range: None,
+    poles: false,
+};
+const LOGIT_RULE: Rule = Rule {
+    plain64: logit::<f64>,
+    deriv: |p, _y| 1.0 / (p * (1.0 - p)),
+    range: None,
+    poles: false,
+};
+const EXPIT_RULE: Rule = Rule {
+    plain64: |x| ok(expit(x)),
+    deriv: |_x, y| y * (1.0 - y),
+    range: None,
+    poles: false,
+};
+const SINC_RULE: Rule = Rule {
+    plain64: |x| ok(sinc(x)),
+    deriv: |x, y| if x == 0.0 { 0.0 } else { (x.cos() - y) / x },
+    range: None,
+    poles: false,
+};
+const EXPREL_RULE: Rule = Rule {
+    plain64: |x| ok(exprel(x)),
+    deriv: |x, y| {
+        if x.abs() < 1e-3 {
+            0.5 + x / 3.0
+        } else {
+            (x.exp() - y) / x
+        }
+    },
+    range: None,
+    poles: false,
+};
+const XLOGY_RULE: NRule<2> = NRule {
+    names: ["x", "y"],
+    lo: [f64::NEG_INFINITY, f64::NEG_INFINITY],
+    hi: [f64::INFINITY, f64::INFINITY],
+    plain64: |v| ok(xlogy(v[0], v[1])),
+    grad: |v, _y| [if v[0] == 0.0 { 0.0 } else { v[1].ln() }, v[0] / v[1]],
+};
+
+/// [`log1pexp`] for a measured input; the slope is `expit(x)`.
+///
+/// # Errors
+///
+/// `BadStdDev`, or `Unavailable` when the slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::stable::log1pexp_u;
+/// use ricemath_special::uncertain::Measured;
+/// let r = log1pexp_u(Measured::new(0.0_f64, 0.1).unwrap()).unwrap();
+/// assert!((r.std_dev - 0.05).abs() < 1e-15);
+/// ```
+pub fn log1pexp_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    unary(x, log1pexp_r::<T>, &LOG1PEXP_RULE)
+}
+
+/// [`log1pexp`] with arrays and the gradient.
+///
+/// # Errors
+///
+/// As [`log1pexp_u`], and `BadCorrelation` for a bad matrix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::stable::log1pexp_propagate;
+/// let p = log1pexp_propagate([0.0_f64], [0.1], None).unwrap();
+/// assert!((p.gradient[0] - 0.5).abs() < 1e-15);
+/// ```
+pub fn log1pexp_propagate<T: Float>(
+    value: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    unary_propagate(value, std_dev, correlation, log1pexp_r::<T>, &LOG1PEXP_RULE)
+}
+
+/// [`logit`] for a measured input; the slope is `1 / (p (1 - p))`.
+///
+/// # Errors
+///
+/// The plain error of [`logit`], `BadStdDev`, or `Unavailable` when the slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::stable::logit_u;
+/// use ricemath_special::uncertain::Measured;
+/// let r = logit_u(Measured::new(0.5_f64, 0.01).unwrap()).unwrap();
+/// assert!((r.std_dev - 0.04).abs() < 1e-15);
+/// ```
+pub fn logit_u<T: Float>(p: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    unary(p, logit::<T>, &LOGIT_RULE)
+}
+
+/// [`logit`] with arrays and the gradient.
+///
+/// # Errors
+///
+/// As [`logit_u`], and `BadCorrelation` for a bad matrix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::stable::logit_propagate;
+/// let p = logit_propagate([0.5_f64], [0.01], None).unwrap();
+/// assert!((p.gradient[0] - 4.0).abs() < 1e-12);
+/// ```
+pub fn logit_propagate<T: Float>(
+    value: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    unary_propagate(value, std_dev, correlation, logit::<T>, &LOGIT_RULE)
+}
+
+/// [`expit`] for a measured input; the slope is `expit(x) (1 - expit(x))`.
+///
+/// # Errors
+///
+/// `BadStdDev`, or `Unavailable` when the slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::stable::expit_u;
+/// use ricemath_special::uncertain::Measured;
+/// let r = expit_u(Measured::new(0.0_f64, 0.4).unwrap()).unwrap();
+/// assert!((r.std_dev - 0.1).abs() < 1e-15);
+/// ```
+pub fn expit_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    unary(x, expit_r::<T>, &EXPIT_RULE)
+}
+
+/// [`expit`] with arrays and the gradient.
+///
+/// # Errors
+///
+/// As [`expit_u`], and `BadCorrelation` for a bad matrix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::stable::expit_propagate;
+/// let p = expit_propagate([0.0_f64], [0.4], None).unwrap();
+/// assert!((p.gradient[0] - 0.25).abs() < 1e-15);
+/// ```
+pub fn expit_propagate<T: Float>(
+    value: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    unary_propagate(value, std_dev, correlation, expit_r::<T>, &EXPIT_RULE)
+}
+
+/// [`sinc`] for a measured input; the slope is `(cos x - sinc x) / x`, 0 at 0.
+///
+/// # Errors
+///
+/// `BadStdDev`, or `Unavailable` when the slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::stable::sinc_u;
+/// use ricemath_special::uncertain::Measured;
+/// let r = sinc_u(Measured::new(0.0_f64, 0.1).unwrap()).unwrap();
+/// assert_eq!(r.std_dev, 0.0);
+/// ```
+pub fn sinc_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    unary(x, sinc_r::<T>, &SINC_RULE)
+}
+
+/// [`sinc`] with arrays and the gradient.
+///
+/// # Errors
+///
+/// As [`sinc_u`], and `BadCorrelation` for a bad matrix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::stable::sinc_propagate;
+/// let p = sinc_propagate([0.0_f64], [0.1], None).unwrap();
+/// assert_eq!(p.gradient[0], 0.0);
+/// ```
+pub fn sinc_propagate<T: Float>(
+    value: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    unary_propagate(value, std_dev, correlation, sinc_r::<T>, &SINC_RULE)
+}
+
+/// [`exprel`] for a measured input; the slope is `(e^x - exprel(x)) / x`, 1/2 at 0.
+///
+/// # Errors
+///
+/// `BadStdDev`, or `Unavailable` when the slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::stable::exprel_u;
+/// use ricemath_special::uncertain::Measured;
+/// let r = exprel_u(Measured::new(0.0_f64, 0.2).unwrap()).unwrap();
+/// assert!((r.std_dev - 0.1).abs() < 1e-15);
+/// ```
+pub fn exprel_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    unary(x, exprel_r::<T>, &EXPREL_RULE)
+}
+
+/// [`exprel`] with arrays and the gradient.
+///
+/// # Errors
+///
+/// As [`exprel_u`], and `BadCorrelation` for a bad matrix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::stable::exprel_propagate;
+/// let p = exprel_propagate([0.0_f64], [0.2], None).unwrap();
+/// assert!((p.gradient[0] - 0.5).abs() < 1e-15);
+/// ```
+pub fn exprel_propagate<T: Float>(
+    value: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    unary_propagate(value, std_dev, correlation, exprel_r::<T>, &EXPREL_RULE)
+}
+
+/// [`xlogy`] for measured inputs; the slopes are `ln y` (0 when `x = 0`) and `x / y`.
+///
+/// # Errors
+///
+/// `BadStdDev`, `OutOfRange`-style errors of the rule, or `Unavailable` when a slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::stable::xlogy_u;
+/// use ricemath_special::uncertain::Measured;
+/// let x = Measured::new(2.0_f64, 0.0).unwrap();
+/// let y = Measured::new(1.0_f64, 0.1).unwrap();
+/// assert!((xlogy_u(x, y).unwrap().std_dev - 0.2).abs() < 1e-15);
+/// ```
+pub fn xlogy_u<T: Float>(x: Measured<T>, y: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    nary_u([x, y], |v| ok(xlogy(v[0], v[1])), &XLOGY_RULE)
+}
+
+/// [`xlogy`] with arrays and the gradient.
+///
+/// # Errors
+///
+/// As [`xlogy_u`], and `BadCorrelation` for a bad matrix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::stable::xlogy_propagate;
+/// let p = xlogy_propagate([2.0_f64, 1.0], [0.0, 0.1], None).unwrap();
+/// assert_eq!(p.gradient[0], 0.0);
+/// ```
+pub fn xlogy_propagate<T: Float>(
+    value: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    nary(value, std_dev, correlation, |v| ok(xlogy(v[0], v[1])), &XLOGY_RULE)
 }
