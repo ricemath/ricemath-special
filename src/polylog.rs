@@ -1,6 +1,6 @@
 //! The polylogarithm `Li_s(x)` of real order, and the Fermi-Dirac and Bose-Einstein integrals.
 //!
-//! Status: implemented. Row `SPECIAL-POLYLOG-AND-FERMI-DIRAC-RS`. Spec: `spec/polylog.yaml`.
+//! The specification is in `spec/polylog.yaml` and the tests are in `tests/polylog.rs`.
 //!
 //! ```text
 //! pub fn polylog<T: Float>(s: T, x: T) -> Result<T, Error>

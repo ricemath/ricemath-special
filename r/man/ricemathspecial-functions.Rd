@@ -218,6 +218,42 @@
 \alias{rm_airy_bi_zeros_f32}
 \alias{rm_airy_bip_zeros}
 \alias{rm_airy_bip_zeros_f32}
+\alias{rm_lambert_w0}
+\alias{rm_lambert_w0_f32}
+\alias{rm_lambert_wm1}
+\alias{rm_lambert_wm1_f32}
+\alias{rm_wright_omega}
+\alias{rm_wright_omega_f32}
+\alias{rm_lambert_w0_prime}
+\alias{rm_lambert_w0_prime_f32}
+\alias{rm_lambert_wm1_prime}
+\alias{rm_lambert_wm1_prime_f32}
+\alias{rm_wright_omega_prime}
+\alias{rm_wright_omega_prime_f32}
+\alias{rm_lambert_w0_branch}
+\alias{rm_lambert_w0_branch_f32}
+\alias{rm_lambert_wm1_branch}
+\alias{rm_lambert_wm1_branch_f32}
+\alias{rm_lambert_w0_prime_branch}
+\alias{rm_lambert_w0_prime_branch_f32}
+\alias{rm_lambert_wm1_prime_branch}
+\alias{rm_lambert_wm1_prime_branch_f32}
+\alias{rm_faddeeva_w}
+\alias{rm_faddeeva_w_f32}
+\alias{rm_erf_complex}
+\alias{rm_erf_complex_f32}
+\alias{rm_erfc_complex}
+\alias{rm_erfc_complex_f32}
+\alias{rm_erfi_complex}
+\alias{rm_erfi_complex_f32}
+\alias{rm_voigt_profile}
+\alias{rm_voigt_profile_f32}
+\alias{rm_voigt_profile_dx}
+\alias{rm_voigt_profile_dx_f32}
+\alias{rm_voigt_profile_dsigma}
+\alias{rm_voigt_profile_dsigma_f32}
+\alias{rm_voigt_profile_dgamma}
+\alias{rm_voigt_profile_dgamma_f32}
 \alias{rm_fresnel_c}
 \alias{rm_fresnel_c_f32}
 \alias{rm_fresnel_s}
@@ -477,6 +513,42 @@ rm_airy_bi_zeros(len)
 rm_airy_bi_zeros_f32(len)
 rm_airy_bip_zeros(len)
 rm_airy_bip_zeros_f32(len)
+rm_lambert_w0(x)
+rm_lambert_w0_f32(x)
+rm_lambert_wm1(x)
+rm_lambert_wm1_f32(x)
+rm_wright_omega(x)
+rm_wright_omega_f32(x)
+rm_lambert_w0_prime(x)
+rm_lambert_w0_prime_f32(x)
+rm_lambert_wm1_prime(x)
+rm_lambert_wm1_prime_f32(x)
+rm_wright_omega_prime(x)
+rm_wright_omega_prime_f32(x)
+rm_lambert_w0_branch(p)
+rm_lambert_w0_branch_f32(p)
+rm_lambert_wm1_branch(p)
+rm_lambert_wm1_branch_f32(p)
+rm_lambert_w0_prime_branch(p)
+rm_lambert_w0_prime_branch_f32(p)
+rm_lambert_wm1_prime_branch(p)
+rm_lambert_wm1_prime_branch_f32(p)
+rm_faddeeva_w(re, im)
+rm_faddeeva_w_f32(re, im)
+rm_erf_complex(re, im)
+rm_erf_complex_f32(re, im)
+rm_erfc_complex(re, im)
+rm_erfc_complex_f32(re, im)
+rm_erfi_complex(re, im)
+rm_erfi_complex_f32(re, im)
+rm_voigt_profile(x, sigma, gamma)
+rm_voigt_profile_f32(x, sigma, gamma)
+rm_voigt_profile_dx(x, sigma, gamma)
+rm_voigt_profile_dx_f32(x, sigma, gamma)
+rm_voigt_profile_dsigma(x, sigma, gamma)
+rm_voigt_profile_dsigma_f32(x, sigma, gamma)
+rm_voigt_profile_dgamma(x, sigma, gamma)
+rm_voigt_profile_dgamma_f32(x, sigma, gamma)
 rm_fresnel_c(x)
 rm_fresnel_c_f32(x)
 rm_fresnel_s(x)
@@ -519,13 +591,17 @@ rm_version()
 \item{d1}{One number with no unit.}
 \item{d2}{One number with no unit.}
 \item{df}{One number with no unit.}
+\item{gamma}{One number with no unit.}
+\item{im}{One number with no unit.}
 \item{k}{One number with no unit.}
 \item{len}{One number with no unit.}
 \item{ln_p}{One number with no unit.}
 \item{n}{One number with no unit.}
 \item{p}{One number with no unit.}
 \item{q}{One number with no unit.}
+\item{re}{One number with no unit.}
 \item{s}{One number with no unit.}
+\item{sigma}{One number with no unit.}
 \item{t}{One number with no unit.}
 \item{w}{One number with no unit.}
 \item{x}{One number with no unit.}

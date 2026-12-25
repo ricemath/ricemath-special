@@ -1,7 +1,7 @@
 //! The regularized incomplete beta function
 //! `I_x(a, b) = (1 / B(a, b)) * integral from 0 to x of t^(a-1) (1 - t)^(b-1) dt`.
 //!
-//! Status: implemented. Row `INCOMPLETE-BETA` writes this module and its test file
+//! The module and its test file
 //! `tests/incomplete_beta.rs`, and sets `status: implemented` in the spec file named below.
 //!
 //! Function to write (keep the signature exactly; the spec file holds the formula, the input
@@ -205,6 +205,14 @@ fn beta_inc_parts<T: Float>(a: T, b: T, x: T) -> Result<(T, bool), Error> {
 ///
 /// # See also
 /// [`beta_inc`], [`beta_inc_c`].
+///
+/// # References
+///
+/// Sources of the method, from `spec/beta_distributions.yaml` (a locator is written only if it was read):
+///
+/// - Distribution identities of the defining incomplete beta integral; no source text read (locator: missing; read: none).
+///
+/// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn student_t_cdf<T: Float>(df: T, t: T) -> Result<T, Error> {
     check_positive("df", df)?;
     check_finite("t", t)?;
