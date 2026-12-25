@@ -1,1 +1,2 @@
 Plan: src/distributions.rs (wrappers over gamma_p/q(_inv), beta_inc(_c/_inv)), oracle gen + tsv, tests/distributions.rs, spec, docs. _u forms left out (need shape-derivative rules).
+- 2026-12-25T01:02:23Z launcher: no commit for 60 s; 241 s elapsed. Files changed so far: docs/worker-notes/demand-2ea9f4a50cfd47408f054c5aa31fee46.md, src/distributions.rs, src/lib.rs, tools/oracle/gen_distributions.py.
