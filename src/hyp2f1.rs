@@ -331,6 +331,35 @@ mod tests {
         assert!((v - 1.386_294_361_119_890_6).abs() < 1e-14);
     }
 
+    /// Confirmation of each transformation against the mpmath table (30 points or more each).
+    #[test]
+    fn transformations_are_confirmed() {
+        const CONFIRM: &str = include_str!("../tests/data/hyp2f1/hyp2f1_confirm.tsv");
+        let (mut pfaff_n, mut minus_n) = (0, 0);
+        for line in CONFIRM.lines().filter(|l| !l.starts_with('#')).skip(1) {
+            let mut f = line.split('\t');
+            let name = f.next().unwrap();
+            let mut n = || f.next().unwrap().parse::<f64>().unwrap();
+            let (a, b, c, x, want) = (n(), n(), n(), n(), n());
+            let got = if name == "pfaff" {
+                pfaff((a, 0.0), (b, 0.0), (c, 0.0), x)
+            } else {
+                one_minus(a, b, c, x)
+            };
+            let (v, bound) = got.unwrap();
+            // Count the point when the bound promises 1e-13; a looser bound is not a confirmation.
+            if bound <= 1e-13 {
+                assert!(((v - want) / want).abs() <= 1e-13, "{line}: {v} bound {bound}");
+                if name == "pfaff" {
+                    pfaff_n += 1;
+                } else {
+                    minus_n += 1;
+                }
+            }
+        }
+        assert!(pfaff_n >= 30 && minus_n >= 30, "{pfaff_n} {minus_n}");
+    }
+
     #[test]
     fn double_double_division() {
         let q = div((1.0, 0.0), (3.0, 0.0));
