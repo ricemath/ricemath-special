@@ -1,7 +1,7 @@
 //! The beta function `B(a, b) = Gamma(a) Gamma(b) / Gamma(a + b)` and `ln B(a, b)` for
 //! `a > 0`, `b > 0`.
 //!
-//! Status: implemented. Row `BETA-AND-LN-BETA` writes this module and its test file
+//! The module and its test file
 //! `tests/beta.rs`, and sets `status: implemented` in the spec file named below.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the

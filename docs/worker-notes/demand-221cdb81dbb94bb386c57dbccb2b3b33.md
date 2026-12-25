@@ -1,3 +1,4 @@
 - Plan: scrub task names, plan row, private file names from 22 cited lines (CHANGELOG, spec, src comments); add tools/check_user_text.py + self-test; add step to tools/gate.sh; run focused tests only.
 - Gate says: ruff-baseline pairs differ, lints. Investigate after scrub.
 - 09:43 wrote tools/check_user_text.py (+self-test), gate step before GATE GREEN; 22 cited lines already clean on base; fixing ruff/lint pairs
+- 09:43 scrubbed Status/Row header lines in src/*.rs; lint+checker ok. next: cargo test of touched modules

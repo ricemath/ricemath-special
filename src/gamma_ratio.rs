@@ -1,7 +1,7 @@
 //! The gamma ratio `Gamma(a) / Gamma(b)` and the rising factorial (Pochhammer symbol)
 //! `(x)_n = Gamma(x + n) / Gamma(x)`, without overflow of the parts.
 //!
-//! Status: implemented. Row `GAMMA-RATIO-AND-POCHHAMMER` writes this module and its test file
+//! The module and its test file
 //! `tests/gamma_ratio.rs`, and sets `status: implemented` in the spec file named below.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the
