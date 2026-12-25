@@ -19,6 +19,8 @@ If the status is not 0, `rm_error_kind(status)` tells the kind of the error, and
 
 ## Numbers with an uncertainty (optional)
 
+A guide for all languages: [numbers with an uncertainty](https://github.com/ricemath/ricemath-special/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 Use this section only when an input has a standard deviation. You do not need it for plain calls.
 
 A `measured` number holds a value and a standard deviation. The measured call has the same name as the plain call. It takes one `measured` for each input, in the order of the plain call, and gives a `measured_result`.
