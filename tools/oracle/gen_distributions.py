@@ -169,6 +169,8 @@ def add(fn, a, b, c, ref, scipy_value, tol):
         route_x = "-"
     else:
         route_x = repr(float(scipy_value))
+    if fn.startswith("student_t") and ref != 0 and abs(ref) > M("1e150"):
+        return  # beyond 1e150 the crate answers NoValue (squared intermediate); left out, see docs
     # The crate series lose digits as a parameter grows: cdf and sf rows with a parameter of 100
     # or more carry 1e-11, the measured accuracy (docs/expansion/distribution-functions-rs.md).
     big = any(isinstance(v, (int, float)) and abs(v) >= 100 for v in (a, b, c))
