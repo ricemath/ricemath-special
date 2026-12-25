@@ -31,6 +31,7 @@ KINDS = [("f64", "c_double", ""), ("f32", "c_float", "_f32")]
 
 
 def main() -> None:
+    """Insert the generated Fortran bindings into the module file."""
     s = PATH.read_text()
     if MARK in s:
         sys.exit("already generated")
@@ -46,7 +47,8 @@ def main() -> None:
             cargs.append("detail")
             joined = ", ".join(cargs)
             ifc += (
-                f"    function c_{n}{suf}({joined}) bind(c, name='rm_special_{n}{suf}') result(code)\n"
+                f"    function c_{n}{suf}({joined}) "
+                f"bind(c, name='rm_special_{n}{suf}') result(code)\n"
                 "      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail\n"
                 f"{decl}      type(rm_error_detail), optional :: detail\n"
                 "      integer(c_int32_t) :: code\n"
@@ -79,12 +81,14 @@ def main() -> None:
                 f"  end subroutine rm_{n}_{tag}\n"
             )
         pub += (
-            f"  interface rm_{n}\n    module procedure rm_{n}_f64, rm_{n}_f32\n  end interface rm_{n}\n"
+            f"  interface rm_{n}\n    module procedure rm_{n}_f64, rm_{n}_f32\n"
+            f"  end interface rm_{n}\n"
             f"  public :: rm_{n}, rm_{n}_f64, rm_{n}_f32\n"
         )
     a = "  end interface\n\n  interface rm_gamma\n"
     assert a in s
-    s = s.replace(a, ifc + "  end interface\n\n  " + MARK + "\n" + pub + "  interface rm_gamma\n", 1)
+    new = ifc + "  end interface\n\n  " + MARK + "\n" + pub + "  interface rm_gamma\n"
+    s = s.replace(a, new, 1)
     s = s.replace("\nend module ricemath_special", wr + "\nend module ricemath_special")
     PATH.write_text(s)
     print(len(SPEC), "functions")
