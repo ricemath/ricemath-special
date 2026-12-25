@@ -1,2 +1,3 @@
 Start: check state of branch vs base, run gate to see what remains.
 added test lint allows; rerun gate
+- 2026-12-25T11:50:26Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: capi/tests/hypergeometric.rs, docs/worker-notes/demand-ddc313747c7e416589e87eb9b47edbea.md, tools/gen_capi.py.
