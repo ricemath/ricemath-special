@@ -432,4 +432,3 @@ func FermiDiracThreeHalves[T Float](x T) (T, error) { return FermiDirac(T(1.5), 
 // divided by Gamma(s+1), for s > -1 and x < 0 (x = 0 needs s > 0). Both are dimensionless.
 // InvalidInputError names s or x; NoValueError reports "not supported" or an overflow.
 func BoseEinstein[T Float](s, x T) (T, error) { return plThrough(s, x, boseEinsteinF64) }
-
