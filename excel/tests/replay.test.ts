@@ -21,8 +21,17 @@ const registrations = readFileSync(new URL("../src/functions.ts", import.meta.ur
 // return a whole array that one Excel cell cannot hold, and the scalar ones have no registration
 // in excel/src/functions.ts and no fixture rows in the Excel results file.
 const wasmOnly = /^(airy|bessel|sphericalBessel)/;
+// The stable helpers replay tests/data/stable.dat in stable.test.ts, not the fixture plan.
+const stableNames = new Set(
+  "log1pexp log1mexp logaddexp logsubexp logsumexp logsumexp_weighted logit expit log_expit xlogy xlog1py entr rel_entr sinc sinc_pi cosm1 exprel powm1 sqrt1pm1 log1pmx hypot3".split(
+    " ",
+  ),
+);
 const wrapperMembers = (): string[] =>
-  Object.keys(special.f64).filter((name): boolean => name !== "call" && !wasmOnly.test(name));
+  Object.keys(special.f64).filter(
+    (name): boolean =>
+      name !== "call" && !wasmOnly.test(name) && !stableNames.has(customName(name)),
+  );
 function coverage(bindings: typeof bound): void {
   for (const member of wrapperMembers()) {
     assert.ok(bindings[customName(member)], `missing custom function for ${member}`);
@@ -30,7 +39,9 @@ function coverage(bindings: typeof bound): void {
     assert.equal(registrations.split(`@customfunction ${id}\n`).length, 2, member);
   }
 }
-const bound: Record<string, (...args: number[]) => number> = functions;
+const bound: Record<string, (...args: number[]) => number> = Object.fromEntries(
+  Object.entries(functions).filter(([name]): boolean => !stableNames.has(name)),
+) as Record<string, (...args: number[]) => number>;
 
 await test("Given all fixtures, when bound functions replay, then bits and Excel errors match", (): void => {
   coverage(bound);
