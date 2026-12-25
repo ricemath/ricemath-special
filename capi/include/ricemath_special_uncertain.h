@@ -247,6 +247,18 @@ int32_t rm_special_struve_l0_u(rm_measured x, rm_measured_out *out, rm_special_e
 int32_t rm_special_struve_l0_u_f32(rm_measured_f32 x, rm_measured_out_f32 *out, rm_special_error_detail *detail);
 int32_t rm_special_struve_l1_u(rm_measured x, rm_measured_out *out, rm_special_error_detail *detail);
 int32_t rm_special_struve_l1_u_f32(rm_measured_f32 x, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_bessel_j_nu_u(rm_measured nu, rm_measured x, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_bessel_j_nu_u_f32(rm_measured_f32 nu, rm_measured_f32 x, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_bessel_y_nu_u(rm_measured nu, rm_measured x, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_bessel_y_nu_u_f32(rm_measured_f32 nu, rm_measured_f32 x, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_bessel_i_nu_u(rm_measured nu, rm_measured x, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_bessel_i_nu_u_f32(rm_measured_f32 nu, rm_measured_f32 x, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_bessel_k_nu_u(rm_measured nu, rm_measured x, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_bessel_k_nu_u_f32(rm_measured_f32 nu, rm_measured_f32 x, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_bessel_i_nu_scaled_u(rm_measured nu, rm_measured x, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_bessel_i_nu_scaled_u_f32(rm_measured_f32 nu, rm_measured_f32 x, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_bessel_k_nu_scaled_u(rm_measured nu, rm_measured x, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_bessel_k_nu_scaled_u_f32(rm_measured_f32 nu, rm_measured_f32 x, rm_measured_out_f32 *out, rm_special_error_detail *detail);
 
 #ifdef __cplusplus
 }

@@ -375,6 +375,37 @@ int32_t rm_special_fresnel_f32(float x, float *out_a, float *out_b, rm_special_e
 int32_t rm_special_sin_cos_integral(double x, double *out_a, double *out_b, rm_special_error_detail *detail);
 /* out_a and out_b receive the pair (Si, Ci) */
 int32_t rm_special_sin_cos_integral_f32(float x, float *out_a, float *out_b, rm_special_error_detail *detail);
+/* Bessel functions of real order: nu and x are dimensionless */
+int32_t rm_special_bessel_j_nu(double nu, double x, double *out, rm_special_error_detail *detail);
+int32_t rm_special_bessel_j_nu_f32(float nu, float x, float *out, rm_special_error_detail *detail);
+int32_t rm_special_bessel_y_nu(double nu, double x, double *out, rm_special_error_detail *detail);
+int32_t rm_special_bessel_y_nu_f32(float nu, float x, float *out, rm_special_error_detail *detail);
+int32_t rm_special_bessel_i_nu(double nu, double x, double *out, rm_special_error_detail *detail);
+int32_t rm_special_bessel_i_nu_f32(float nu, float x, float *out, rm_special_error_detail *detail);
+int32_t rm_special_bessel_k_nu(double nu, double x, double *out, rm_special_error_detail *detail);
+int32_t rm_special_bessel_k_nu_f32(float nu, float x, float *out, rm_special_error_detail *detail);
+int32_t rm_special_bessel_i_nu_scaled(double nu, double x, double *out, rm_special_error_detail *detail);
+int32_t rm_special_bessel_i_nu_scaled_f32(float nu, float x, float *out, rm_special_error_detail *detail);
+int32_t rm_special_bessel_k_nu_scaled(double nu, double x, double *out, rm_special_error_detail *detail);
+int32_t rm_special_bessel_k_nu_scaled_f32(float nu, float x, float *out, rm_special_error_detail *detail);
+/* out_a and out_b receive the pair (J_nu, Y_nu) */
+int32_t rm_special_bessel_jy_nu(double nu, double x, double *out_a, double *out_b, rm_special_error_detail *detail);
+/* out_a and out_b receive the pair (J_nu, Y_nu) */
+int32_t rm_special_bessel_jy_nu_f32(float nu, float x, float *out_a, float *out_b, rm_special_error_detail *detail);
+/* out_a and out_b receive the pair (I_nu, K_nu) */
+int32_t rm_special_bessel_ik_nu(double nu, double x, double *out_a, double *out_b, rm_special_error_detail *detail);
+/* out_a and out_b receive the pair (I_nu, K_nu) */
+int32_t rm_special_bessel_ik_nu_f32(float nu, float x, float *out_a, float *out_b, rm_special_error_detail *detail);
+/* Zeros of J_n, Y_n and J_n' (n <= 100, 1 <= k <= 1000; else not supported) */
+int32_t rm_special_bessel_j_zero(uint32_t n, uint32_t k, double *out, rm_special_error_detail *detail);
+int32_t rm_special_bessel_j_zero_f32(uint32_t n, uint32_t k, float *out, rm_special_error_detail *detail);
+int32_t rm_special_bessel_y_zero(uint32_t n, uint32_t k, double *out, rm_special_error_detail *detail);
+int32_t rm_special_bessel_y_zero_f32(uint32_t n, uint32_t k, float *out, rm_special_error_detail *detail);
+int32_t rm_special_bessel_j_prime_zero(uint32_t n, uint32_t k, double *out, rm_special_error_detail *detail);
+int32_t rm_special_bessel_j_prime_zero_f32(uint32_t n, uint32_t k, float *out, rm_special_error_detail *detail);
+/* out receives the first len zeros of J_n */
+int32_t rm_special_bessel_j_zeros(uint32_t n, double *out, uint64_t len, rm_special_error_detail *detail);
+int32_t rm_special_bessel_j_zeros_f32(uint32_t n, float *out, uint64_t len, rm_special_error_detail *detail);
 
 #ifdef __cplusplus
 }
