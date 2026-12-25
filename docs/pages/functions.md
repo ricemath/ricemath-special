@@ -1864,6 +1864,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **It fails when:** `nu` or `x` is NaN, infinite or outside the range; `x = 0` with a negative non-whole `nu` (not supported); a non-whole `nu` where the power series loses digits (`x` above about `1.5 sqrt(|nu| + 1)`, or `nu` within 0.25 of a whole number for `Y`) gives the error "not supported". 
 
+**Uncertain form:** none. `bessel_j_nu` takes plain numbers only. Reason: the first-order `_u` form is not yet available for real-order Bessel functions.
+
 **Method:** Whole `nu`: the integer functions. Other `nu`: the power series of J (DLMF 10.2.2) and, for Y, the formula DLMF 10.2.3. See `docs/expansion/bessel-real-order-rs.md`.
 
 **More detail:** For example `bessel_j_nu(0.5_f64, 1.0)` is 0.6713967071418031; the relative error is at most 2.2e-15 where the function answers.
@@ -1882,6 +1884,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **It fails when:** `nu` or `x` is NaN, infinite or outside the range; `x = 0` with a negative non-whole `nu` (not supported); a non-whole `nu` where the power series loses digits (`x` above about `1.5 sqrt(|nu| + 1)`, or `nu` within 0.25 of a whole number for `Y`) gives the error "not supported". The result outside the range of `f64` (small `x`, large `nu`) is an error, as for `bessel_yn`.
 
+**Uncertain form:** none. `bessel_y_nu` takes plain numbers only. Reason: the first-order `_u` form is not yet available for real-order Bessel functions.
+
 **Method:** Whole `nu`: the integer functions. Other `nu`: the power series of J (DLMF 10.2.2) and, for Y, the formula DLMF 10.2.3. See `docs/expansion/bessel-real-order-rs.md`.
 
 **More detail:** For example `bessel_y_nu(0.5_f64, 1.0)` is -0.4310988680183761.
@@ -1899,6 +1903,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **Result:** The pair `(J_nu(x), Y_nu(x))`.
 
 **It fails when:** `nu` or `x` is NaN, infinite or outside the range; `x = 0` with a negative non-whole `nu` (not supported); a non-whole `nu` where the power series loses digits (`x` above about `1.5 sqrt(|nu| + 1)`, or `nu` within 0.25 of a whole number for `Y`) gives the error "not supported". 
+
+**Uncertain form:** none. `bessel_jy_nu` takes plain numbers only. Reason: the first-order `_u` form is not yet available for real-order Bessel functions.
 
 **Method:** Whole `nu`: the integer functions. Other `nu`: the power series of J (DLMF 10.2.2) and, for Y, the formula DLMF 10.2.3. See `docs/expansion/bessel-real-order-rs.md`.
 
