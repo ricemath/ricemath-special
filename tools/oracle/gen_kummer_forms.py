@@ -18,7 +18,7 @@ from collections.abc import Callable
 
 mp = importlib.import_module("mpmath")
 DPS = 50
-setattr(mp.mp, "dps", DPS)
+mp.mp.dps = DPS
 
 
 def f32(v: float) -> float:
