@@ -85,7 +85,7 @@ func replayStable[T Float](t *testing.T, file string) int {
 		rows++
 		fail := func(why string) {
 			bad++
-			if bad < 10 {
+			if bad < 400 {
 				t.Errorf("%s: %s: got %v, %v", line, why, got, err)
 			}
 		}
