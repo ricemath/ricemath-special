@@ -105,17 +105,17 @@ func TestExpintEiReplay(t *testing.T) {
 		f := strings.Split(line, "\t")
 		x, _ := strconv.ParseFloat(f[1], 64)
 		got, err := fn[f[0]](x)
-		switch {
-		case f[2] == "-":
+		switch f[2] {
+		case "-":
 			require(t, err == nil, line, err)
 			o, _ := strconv.ParseFloat(f[3], 64)
 			scale, _ := strconv.ParseFloat(f[5], 64)
 			k, _ := strconv.ParseFloat(f[6], 64)
 			require(t, math.Abs(got-o)/scale <= k*0x1p-52, line, got)
 			count++
-		case f[2] == "-inf":
+		case "-inf":
 			require(t, math.IsInf(got, -1) && err == nil, line, got, err)
-		case f[2] == "NoValue":
+		case "NoValue":
 			require(t, errors.Is(err, ErrNoValue), line, err)
 		default:
 			var in *InvalidInputError
