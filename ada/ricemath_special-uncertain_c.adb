@@ -565,6 +565,95 @@ is
       end case;
    end Call_First;
 
+   function Call_More
+     (Id       : Function_Id;
+      Input    : C_Measured_Array;
+      Output   : out C_Out;
+      Gradient : out C_Gradient;
+      Detail   : out C_Detail;
+      Extra_1  : Interfaces.C.double;
+      Extra_2  : Interfaces.C.double) return Interfaces.C.int;
+   --  The dispatch of the later functions, split to bound the complexity.
+
+   function Call_More
+     (Id       : Function_Id;
+      Input    : C_Measured_Array;
+      Output   : out C_Out;
+      Gradient : out C_Gradient;
+      Detail   : out C_Detail;
+      Extra_1  : Interfaces.C.double;
+      Extra_2  : Interfaces.C.double) return Interfaces.C.int
+   is
+      A : constant System.Address := Input (Input'First)'Address;
+      N : constant System.Address := System.Null_Address;
+   begin
+      case Id is
+         when F_Erfi          =>
+            return P_Erfi (A, N, Output, Gradient, Detail);
+
+         when F_Ln_Erfc       =>
+            return P_Ln_Erfc (A, N, Output, Gradient, Detail);
+
+         when F_Normal_Cdf    =>
+            return P_Normal_Cdf (A, N, Output, Gradient, Detail);
+
+         when F_Ln_Normal_Cdf =>
+            return P_Ln_Normal_Cdf (A, N, Output, Gradient, Detail);
+
+         when F_Ln_Pochhammer =>
+            return P_Ln_Pochhammer (A, N, Output, Gradient, Detail);
+
+         when F_Binomial      =>
+            return P_Binomial (A, N, Output, Gradient, Detail);
+
+         when F_Ln_Binomial   =>
+            return P_Ln_Binomial (A, N, Output, Gradient, Detail);
+
+         when F_Beta_Inc_C    =>
+            return P_Beta_Inc_C (A, N, Output, Gradient, Detail);
+
+         when F_Student_T_Cdf =>
+            return P_Student_T_Cdf (A, N, Output, Gradient, Detail);
+
+         when F_F_Cdf         =>
+            return P_F_Cdf (A, N, Output, Gradient, Detail);
+
+         when F_F_Sf          =>
+            return P_F_Sf (A, N, Output, Gradient, Detail);
+
+         when F_Expint_E1     =>
+            return P_Expint_E1 (A, N, Output, Gradient, Detail);
+
+         when F_Expint_En     =>
+            return
+              P_Expint_En
+                (Interfaces.C.unsigned (Extra_1),
+                 A,
+                 N,
+                 Output,
+                 Gradient,
+                 Detail);
+
+         when F_Polygamma     =>
+            return
+              P_Polygamma
+                (Interfaces.C.unsigned (Extra_1),
+                 A,
+                 N,
+                 Output,
+                 Gradient,
+                 Detail);
+
+         when F_Binomial_Cdf  =>
+            return
+              P_Binomial_Cdf
+                (Extra_1, Extra_2, A, N, Output, Gradient, Detail);
+
+         when others          =>
+            return Call_First (Id, Input, Output, Gradient, Detail);
+      end case;
+   end Call_More;
+
    function Call
      (Id       : Function_Id;
       Input    : C_Measured_Array;
@@ -626,69 +715,10 @@ is
          when F_Hurwitz_Zeta          =>
             return P_Hurwitz_Zeta (A, N, Output, Gradient, Detail);
 
-         when F_Erfi                  =>
-            return P_Erfi (A, N, Output, Gradient, Detail);
-
-         when F_Ln_Erfc               =>
-            return P_Ln_Erfc (A, N, Output, Gradient, Detail);
-
-         when F_Normal_Cdf            =>
-            return P_Normal_Cdf (A, N, Output, Gradient, Detail);
-
-         when F_Ln_Normal_Cdf         =>
-            return P_Ln_Normal_Cdf (A, N, Output, Gradient, Detail);
-
-         when F_Ln_Pochhammer         =>
-            return P_Ln_Pochhammer (A, N, Output, Gradient, Detail);
-
-         when F_Binomial              =>
-            return P_Binomial (A, N, Output, Gradient, Detail);
-
-         when F_Ln_Binomial           =>
-            return P_Ln_Binomial (A, N, Output, Gradient, Detail);
-
-         when F_Beta_Inc_C            =>
-            return P_Beta_Inc_C (A, N, Output, Gradient, Detail);
-
-         when F_Student_T_Cdf         =>
-            return P_Student_T_Cdf (A, N, Output, Gradient, Detail);
-
-         when F_F_Cdf                 =>
-            return P_F_Cdf (A, N, Output, Gradient, Detail);
-
-         when F_F_Sf                  =>
-            return P_F_Sf (A, N, Output, Gradient, Detail);
-
-         when F_Expint_E1             =>
-            return P_Expint_E1 (A, N, Output, Gradient, Detail);
-
-         when F_Expint_En             =>
-            return
-              P_Expint_En
-                (Interfaces.C.unsigned (Extra_1),
-                 A,
-                 N,
-                 Output,
-                 Gradient,
-                 Detail);
-
-         when F_Polygamma             =>
-            return
-              P_Polygamma
-                (Interfaces.C.unsigned (Extra_1),
-                 A,
-                 N,
-                 Output,
-                 Gradient,
-                 Detail);
-
-         when F_Binomial_Cdf          =>
-            return
-              P_Binomial_Cdf
-                (Extra_1, Extra_2, A, N, Output, Gradient, Detail);
-
          when others                  =>
-            return Call_First (Id, Input, Output, Gradient, Detail);
+            return
+              Call_More
+                (Id, Input, Output, Gradient, Detail, Extra_1, Extra_2);
       end case;
    end Call;
 
