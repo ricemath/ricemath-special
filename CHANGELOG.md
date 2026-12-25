@@ -4,6 +4,7 @@ Release notes for users of ricemath-special.
 
 ## Unreleased
 
+- C library, Python, R, MATLAB and Octave: the Fresnel, sine, cosine, hyperbolic, Ei, Ein and li functions of the Rust modules `fresnel`, `trig_integrals` and `expint_ei` (19 functions, `_f32` forms; `fresnel` and `sin_cos_integral` return a pair and are not in R and MATLAB). C#, Java, Perl, Fortran, COBOL and the Excel XLL do not have them yet. See docs/pages/functions.md.
 - Rust: the module `expint_ei` with the exponential integral `Ei`, the entire function `Ein`, the scaled form `e^-x Ei(x)`, the logarithmic integral `li` and `li(x) - li(2)`, with `_u` and `_propagate` forms. No other language has them yet.
 - Rust: the module `polylog` with the polylogarithm `Li_s(x)` of real order (`x <= 1`), the Fermi-Dirac integrals `F_s(x)` (also the orders -1/2, 1/2 and 3/2) and the Bose-Einstein integral `G_s(x)`, each with `_u` and `_propagate` forms. No other language has them yet.
 - Rust: the modules `fresnel` (Fresnel integrals C and S, auxiliary functions f and g) and `trig_integrals` (sine, cosine, hyperbolic sine and hyperbolic cosine integrals Si, Ci, Shi, Chi, Cin, si, with `_u` and `_propagate` forms). No other language has them yet.
