@@ -16,6 +16,7 @@ from typing import Any
 import numpy as np
 
 mp: Any = importlib.import_module("mpmath")
+MpFloat = Any
 scipy: Any = importlib.import_module("scipy")
 sp: Any = importlib.import_module("scipy.special")
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
@@ -40,13 +41,13 @@ def lit(v: float) -> str:
     return f"{out}e{int(exp)}" if exp else out
 
 
-def x0_value() -> Any:
+def x0_value() -> MpFloat:
     """Return the positive zero of Ei at 70 digits."""
     with mp.workdps(70):
         return mp.findroot(mp.ei, mp.mpf("0.3725074107813666"))
 
 
-def oracle(name: str, x: float) -> Any:
+def oracle(name: str, x: float) -> MpFloat:
     """Return the mpmath value of the function at the double x."""
     digits = 60 + int(0.45 * min(abs(x), 800.0)) + (300 if abs(x) < 1e-100 else 0)
     if name.startswith("log_integral"):
