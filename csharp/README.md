@@ -389,97 +389,225 @@ The library may reject orders within that range if the mathematical method does 
 
 `double Chi2Cdf(double x, double k)` and an overload with `float` arguments and a `float` result.
 
-**In plain words:** 
+**In plain words:** Chance that a chi-square value with `k` degrees of freedom is at most `x`.
+
+**Inputs:** `x`: value, no unit, finite and at least 0. `k`: degrees of freedom, no unit, finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+**Example:** `chi2_cdf(2.0, 2.0)` gives 0.6321205588285577 (1 - e^-1).
 
 ### Chi2Sf
 
 `double Chi2Sf(double x, double k)` and an overload with `float` arguments and a `float` result.
 
-**In plain words:** 
+**In plain words:** Chance that a chi-square value is above `x`: the p-value of a chi-square test.
+
+**Inputs:** `x`: value, no unit, finite and at least 0. `k`: degrees of freedom, finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+**Example:** `chi2_sf(100.0, 3.0)` gives 1.5541594313896049e-21.
 
 ### ChiSquareQuantile
 
 `double ChiSquareQuantile(double p, double k)` and an overload with `float` arguments and a `float` result.
 
-**In plain words:** 
+**In plain words:** The `x` where the chi-square chance of at most `x` is `p`.
+
+**Inputs:** `p`: chance from 0 to 1. `k`: degrees of freedom, finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+**Example:** `chi_square_quantile(0.95, 9.0)` gives 16.918977604620447.
 
 ### ChiSquareQuantileUpper
 
 `double ChiSquareQuantileUpper(double q, double k)` and an overload with `float` arguments and a `float` result.
 
-**In plain words:** 
+**In plain words:** The `x` where the chi-square chance of more than `x` is `q`: a critical value from a p-value.
+
+**Inputs:** `q`: upper-tail chance from 0 to 1. `k`: degrees of freedom, finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+**Example:** `chi_square_quantile_upper(0.05, 9.0)` gives 16.918977604620447.
 
 ### PoissonCdf
 
 `double PoissonCdf(double k, double mean)` and an overload with `float` arguments and a `float` result.
 
-**In plain words:** 
+**In plain words:** Chance of at most `k` events when `mean` events are expected.
+
+**Inputs:** `k`: whole number of events, 0 or more. `mean`: expected count, finite and at least 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+**Example:** `poisson_cdf(3.0, 2.5)` gives 0.757576133133066.
 
 ### PoissonSf
 
 `double PoissonSf(double k, double mean)` and an overload with `float` arguments and a `float` result.
 
-**In plain words:** 
+**In plain words:** Chance of more than `k` events when `mean` events are expected.
+
+**Inputs:** As `poisson_cdf`.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+**Example:** `poisson_sf(3.0, 2.5)` gives 0.242423866866934.
 
 ### StudentTSf
 
 `double StudentTSf(double t, double df)` and an overload with `float` arguments and a `float` result.
 
-**In plain words:** 
+**In plain words:** Chance that a Student t value is above `t`.
+
+**Inputs:** `t`: finite, no unit. `df`: degrees of freedom, finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+**Example:** `student_t_sf(0.0, 5.0)` gives 0.5.
 
 ### StudentTPpf
 
 `double StudentTPpf(double p, double df)` and an overload with `float` arguments and a `float` result.
 
-**In plain words:** 
+**In plain words:** The `t` where the chance of at most `t` is `p` (the Student t quantile; `student_t_quantile` of the task text).
+
+**Inputs:** `p`: chance, greater than 0 and less than 1. `df`: finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+**Example:** `student_t_ppf(0.975, 326.0)` gives 1.9672675222597707.
 
 ### StudentTTwoSidedQuantile
 
 `double StudentTTwoSidedQuantile(double confidence, double df)` and an overload with `float` arguments and a `float` result.
 
-**In plain words:** 
+**In plain words:** Critical value of a two-sided Student t interval.
+
+**Inputs:** `confidence`: from 0 to 1. `df`: finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+**Example:** `student_t_two_sided_quantile(0.95, 326.0)` gives 1.9672675222597707.
 
 ### GammaDistCdf
 
 `double GammaDistCdf(double x, double shape, double scale)` and an overload with `float` arguments and a `float` result.
 
-**In plain words:** 
+**In plain words:** Chance that a gamma value is at most `x`.
+
+**Inputs:** `x`: value in the unit of `scale`, finite and at least 0. `shape` and `scale`: finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+**Example:** `gamma_dist_cdf(4.0, 2.0, 3.0)` gives 0.3849400110633042.
 
 ### GammaDistSf
 
 `double GammaDistSf(double x, double shape, double scale)` and an overload with `float` arguments and a `float` result.
 
-**In plain words:** 
+**In plain words:** Chance that a gamma value is above `x`.
+
+**Inputs:** As `gamma_dist_cdf`.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+**Example:** `gamma_dist_sf(4.0, 2.0, 3.0)` gives 0.6150599889366958.
 
 ### GammaDistQuantile
 
 `double GammaDistQuantile(double p, double shape, double scale)` and an overload with `float` arguments and a `float` result.
 
-**In plain words:** 
+**In plain words:** The `x` where the gamma chance of at most `x` is `p`.
+
+**Inputs:** `p`: chance from 0 to 1. `shape` and `scale`: finite and greater than 0; the result has the unit of `scale`.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+**Example:** `gamma_dist_quantile(0.3849400110633042, 2.0, 3.0)` gives 4.0.
 
 ### FQuantile
 
 `double FQuantile(double p, double d1, double d2)` and an overload with `float` arguments and a `float` result.
 
-**In plain words:** 
+**In plain words:** The `x` where the F chance of at most `x` is `p`.
+
+**Inputs:** `p`: from 0 to 1. `d1`, `d2`: degrees of freedom, finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+**Example:** `f_quantile(0.95, 2.0, 12.0)` gives 3.8852938346523928.
 
 ### FQuantileUpper
 
 `double FQuantileUpper(double q, double d1, double d2)` and an overload with `float` arguments and a `float` result.
 
-**In plain words:** 
+**In plain words:** The `x` where the F chance of more than `x` is `q` (an F critical value).
+
+**Inputs:** `q`: from 0 to 1. `d1`, `d2`: finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+**Example:** `f_quantile_upper(0.05, 2.0, 12.0)` gives 3.8852938346523928.
 
 ### BinomialSf
 
 `double BinomialSf(double k, double n, double p)` and an overload with `float` arguments and a `float` result.
 
-**In plain words:** 
+**In plain words:** Chance of more than `k` successes in `n` trials.
+
+**Inputs:** `k`, `n`: whole numbers, `n` at least 0. `p`: success chance from 0 to 1.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+**Example:** `binomial_sf(7.0, 10.0, 0.5)` gives 0.0546875.
 
 ### NegBinomialCdf
 
 `double NegBinomialCdf(double k, double r, double p)` and an overload with `float` arguments and a `float` result.
 
-**In plain words:** 
+**In plain words:** Chance of at most `k` failures before the `r`-th success.
+
+**Inputs:** `k`: whole number, 0 or more. `r`: finite and greater than 0. `p`: success chance from 0 to 1.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+**Example:** `neg_binomial_cdf(2.0, 3.0, 0.5)` gives 0.5.
 
 ### Log1pexp
 
