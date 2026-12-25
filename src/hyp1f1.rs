@@ -406,29 +406,47 @@ fn u_unsupported() -> Error {
 /// `(-1)^m (b)_m M(-m, b, x)` (DLMF 13.2.7) as the polynomial `Sum_s (-1)^s C(m, s) x^s (b + s) ... (b + m - 1)`
 /// in double-double arithmetic. Gives `None` when the loss is above [`LOSS_LIMIT`].
 fn u_polynomial(m: u32, b: f64, x: f64) -> Option<f64> {
-    let m = m as usize;
+    if m == 0 {
+        return Some(1.0);
+    }
+    let len = usize::try_from(m).ok()?.checked_add(1)?;
     let mut p = [Dd::new(1.0); 64];
-    for s in (0..m).rev() {
-        p[s] = p[s + 1].mul(Dd::new(b).add_f64(s as f64));
+    // The slot of index s holds (b + s) ... (b + m - 1); the top slot is the empty product.
+    let (mut acc, mut s) = (Dd::new(1.0), f64::from(m));
+    for slot in p.iter_mut().take(len).rev() {
+        *slot = acc;
+        s -= 1.0;
+        acc = acc.mul(Dd::new(b).add_f64(s));
     }
     let (mut sum, mut big) = (Dd::new(0.0), 0.0_f64);
     let (mut xs, mut binom) = (Dd::new(1.0), Dd::new(1.0));
-    for (s, ps) in p.iter().enumerate().take(m + 1) {
-        let sign = if s % 2 == 0 { 1.0 } else { -1.0 };
+    let (mut s, mut sign) = (0.0_f64, 1.0_f64);
+    for ps in p.iter().take(len) {
         let t = ps.mul(xs).mul(binom).mul_f64(sign);
         sum = sum.add(t);
         big = big.max(t.hi.abs());
         xs = xs.mul_f64(x);
-        binom = binom.mul_f64((m - s) as f64).div(Dd::new((s + 1) as f64));
+        binom = binom.mul_f64(f64::from(m) - s).div(Dd::new(s + 1.0));
+        s += 1.0;
+        sign = -sign;
     }
     let v = sum.hi + sum.lo;
-    if m == 0 {
-        return Some(1.0);
-    }
     if !v.is_finite() || v == 0.0 || big / v.abs() > LOSS_LIMIT {
         return None;
     }
     Some(if m % 2 == 0 { v } else { -v })
+}
+
+/// `Some(m)` when `v` is exactly `-m` for a whole number `m >= 0`.
+fn neg_whole(v: f64) -> Option<u32> {
+    if v > 0.0 || (v - libm::round(v)).abs() != 0.0 {
+        return None;
+    }
+    let mut m = 0_u32;
+    while f64::from(m) < -v {
+        m += 1;
+    }
+    Some(m)
 }
 
 /// `1 / Gamma(z)` for a double-double `z`. Near a pole (`z` rounds to a whole number `n <= 0`) the
@@ -441,9 +459,10 @@ fn recip_gamma(z: Dd) -> Option<f64> {
         return crate::gamma::gamma(z.hi).ok().map(|g| 1.0 / g);
     }
     let e = (z.hi - n) + z.lo;
-    let mut p = 1.0;
-    for j in 0..=(-n) as i32 {
-        p *= e - f64::from(j);
+    let (mut p, mut j) = (1.0, 0.0_f64);
+    while j <= -n {
+        p *= e - j;
+        j += 1.0;
     }
     crate::gamma::gamma(1.0 + e).ok().map(|g| p / g)
 }
@@ -528,14 +547,14 @@ pub fn hyperu(a: f64, b: f64, x: f64) -> Result<f64, Error> {
         });
     }
     // DLMF 13.2.7: a = -m.
-    if a <= 0.0 && a == libm::round(a) {
-        return u_polynomial((-a) as u32, b, x).ok_or_else(u_unsupported);
+    if let Some(m) = neg_whole(a) {
+        return u_polynomial(m, b, x).ok_or_else(u_unsupported);
     }
     // DLMF 13.2.40, then 13.2.7: a - b + 1 = -m.
     let cd = Dd::new(a).add(Dd::new(b).neg()).add_f64(1.0);
     let c = cd.hi;
-    if cd.lo == 0.0 && c <= 0.0 && c == libm::round(c) {
-        let v = u_polynomial((-c) as u32, 2.0 - b, x).ok_or_else(u_unsupported)?;
+    if let Some(m) = neg_whole(c).filter(|_| cd.lo == 0.0) {
+        let v = u_polynomial(m, 2.0 - b, x).ok_or_else(u_unsupported)?;
         let r = libm::pow(x, 1.0 - b) * v;
         return if r.is_finite() {
             Ok(r)
@@ -543,7 +562,7 @@ pub fn hyperu(a: f64, b: f64, x: f64) -> Result<f64, Error> {
             Err(u_unsupported())
         };
     }
-    if b == libm::round(b) {
+    if (b - libm::round(b)).abs() == 0.0 {
         return Err(u_unsupported());
     }
     // DLMF 13.2.42.
