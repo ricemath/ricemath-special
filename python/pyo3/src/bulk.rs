@@ -6,6 +6,9 @@ use pyo3::buffer::PyBuffer;
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 
+/// The C code for an error in the call itself (`RM_SPECIAL_INVALID_INPUT`).
+const INVALID_INPUT: i32 = 1;
+
 /// Checks one buffer: C-contiguous, and writable when `write` is set. Returns its length.
 fn check<T: pyo3::buffer::Element>(buffer: &PyBuffer<T>, write: bool) -> PyResult<usize> {
     if !buffer.is_c_contiguous() {
@@ -33,48 +36,45 @@ pub(crate) fn bulk_call_batch(
     let outputs = outputs.try_iter()?.collect::<PyResult<Vec<_>>>()?;
     let status = PyBuffer::<i32>::get(row_status)?;
     let rows = check(&status, true)?;
-    let mut input_addresses = Vec::with_capacity(inputs.len());
-    let mut input_buffers = Vec::with_capacity(inputs.len());
+    let targets_len = outputs.len();
+    let mut columns: Vec<Vec<f64>> = Vec::with_capacity(inputs.len());
     for object in &inputs {
         let buffer = PyBuffer::<f64>::get(object)?;
         if check(&buffer, false)? != rows {
             return Err(PyValueError::new_err("an input has the wrong length"));
         }
-        input_addresses.push(buffer.buf_ptr() as usize);
-        input_buffers.push(buffer);
+        columns.push(buffer.to_vec(py)?);
     }
-    let mut output_addresses = Vec::with_capacity(outputs.len());
-    let mut output_buffers = Vec::with_capacity(outputs.len());
+    let mut targets = Vec::with_capacity(outputs.len());
     for object in &outputs {
         let buffer = PyBuffer::<f64>::get(object)?;
         if check(&buffer, true)? != rows {
             return Err(PyValueError::new_err("an output has the wrong length"));
         }
-        output_addresses.push(buffer.buf_ptr() as usize);
-        output_buffers.push(buffer);
+        targets.push(buffer);
     }
-    let status_address = status.buf_ptr() as usize;
-    // The buffers stay alive (held in the vectors) while the lock is released.
-    let code = py.detach(move || {
-        let ins: Vec<*const f64> = input_addresses.iter().map(|&a| a as *const f64).collect();
-        let outs: Vec<*mut f64> = output_addresses.iter().map(|&a| a as *mut f64).collect();
-        // SAFETY: each pointer is from a checked C-contiguous buffer of `rows` values (f64 or
-        // i32); the output buffers are writable and the output and status buffers are not
-        // the same objects as inputs unless the caller passes the same buffer twice.
-        let code = unsafe {
-            ricemath_special_capi::rm_special_call_batch(
-                function,
-                rows,
-                ins.len(),
-                ins.as_ptr(),
-                outs.len(),
-                outs.as_ptr(),
-                status_address as *mut i32,
-            )
+    let Ok(function) = usize::try_from(function) else {
+        return Ok(INVALID_INPUT);
+    };
+    // The copies are plain Rust vectors, so the interpreter lock is released during the call.
+    let (code, results, codes) = py.detach(move || {
+        let mut results = vec![vec![f64::NAN; rows]; targets_len];
+        let mut codes = vec![0_i32; rows];
+        let ins: Vec<&[f64]> = columns.iter().map(Vec::as_slice).collect();
+        let code = {
+            let mut outs: Vec<&mut [f64]> = results.iter_mut().map(Vec::as_mut_slice).collect();
+            match ricemath_special::bulk::call_batch(function, &ins, &mut outs, &mut codes) {
+                Ok(()) => 0,
+                Err(_) => INVALID_INPUT,
+            }
         };
-        drop((input_buffers, output_buffers));
-        code
+        (code, results, codes)
     });
-    drop(status);
+    if code == 0 {
+        for (target, values) in targets.iter().zip(&results) {
+            target.copy_from_slice(py, values)?;
+        }
+        status.copy_from_slice(py, &codes)?;
+    }
     Ok(code)
 }
