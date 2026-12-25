@@ -51,8 +51,43 @@ export class SpecialError extends Error {
  *   'lnBeta'|'lnGamma'|'pochhammer'|'trigamma'|
  *   'betaIncC'|'studentTCdf'|'fCdf'|'fSf'|'binomialCdf'|'expintEn'|'expintE1'|'polygamma'|'hurwitzZeta'|'zeta'|'zetac'|'dilog'|'dirichletEta'|
  *   'struveH0'|'struveH1'|'struveL0'|'struveL1'|
+ *   'airyAi'|
+ *   'airyAip'|
+ *   'airyBi'|
+ *   'airyBip'|
+ *   'airyAie'|
+ *   'airyAipe'|
+ *   'airyBie'|
+ *   'airyBipe'|
+ *   'besselJ0'|
+ *   'besselJ1'|
+ *   'besselY0'|
+ *   'besselY1'|
+ *   'besselI0'|
+ *   'besselI1'|
+ *   'besselI0e'|
+ *   'besselI1e'|
+ *   'besselK0'|
+ *   'besselK1'|
+ *   'besselK0e'|
+ *   'besselK1e'|
+ *   'sphericalBesselJ'|
+ *   'sphericalBesselY'|
+ *   'besselJn'|'besselYn'|'besselIn'|'besselIne'|'besselKn'|'besselKne'|
+ *   'airy'|
+ *   'airyScaled'|
+ *   'besselJFill'|
+ *   'besselYFill'|
+ *   'besselIFill'|
+ *   'besselIeFill'|
+ *   'besselKFill'|
+ *   'besselKeFill'|
+ *   'airyAiZeros'|
+ *   'airyAipZeros'|
+ *   'airyBiZeros'|
+ *   'airyBipZeros'|
  *   'fresnelC'|'fresnelS'|'fresnelF'|'fresnelG'|'sinIntegral'|'sinIntegralSi'|'cosIntegral'|'cosIntegralCin'|'sinhIntegral'|'coshIntegral'|'trigIntegralF'|'trigIntegralG'|'expintEin'|'expintEi'|'expintEiScaled'|'logIntegral'|'logIntegralOffset'} Member
- * @typedef {Record<Member, (...args: number[]) => number> & {
+ * @typedef {Record<Member, (...args: number[]) => number | Float64Array> & {
  *   call: (name: string, args: number[]) => Float64Array
  * }} Functions
  */
@@ -76,6 +111,46 @@ const methods = [
   ["struveH1", "struve_h1", 1],
   ["struveL0", "struve_l0", 1],
   ["struveL1", "struve_l1", 1],
+  ["airyAi", "airy_ai", 1],
+  ["airyAip", "airy_aip", 1],
+  ["airyBi", "airy_bi", 1],
+  ["airyBip", "airy_bip", 1],
+  ["airyAie", "airy_aie", 1],
+  ["airyAipe", "airy_aipe", 1],
+  ["airyBie", "airy_bie", 1],
+  ["airyBipe", "airy_bipe", 1],
+  ["besselJ0", "bessel_j0", 1],
+  ["besselJ1", "bessel_j1", 1],
+  ["besselY0", "bessel_y0", 1],
+  ["besselY1", "bessel_y1", 1],
+  ["besselI0", "bessel_i0", 1],
+  ["besselI1", "bessel_i1", 1],
+  ["besselI0e", "bessel_i0e", 1],
+  ["besselI1e", "bessel_i1e", 1],
+  ["besselK0", "bessel_k0", 1],
+  ["besselK1", "bessel_k1", 1],
+  ["besselK0e", "bessel_k0e", 1],
+  ["besselK1e", "bessel_k1e", 1],
+  ["sphericalBesselJ", "spherical_bessel_j", 2],
+  ["sphericalBesselY", "spherical_bessel_y", 2],
+  ["besselJn", "bessel_jn", 2],
+  ["besselYn", "bessel_yn", 2],
+  ["besselIn", "bessel_in", 2],
+  ["besselIne", "bessel_ine", 2],
+  ["besselKn", "bessel_kn", 2],
+  ["besselKne", "bessel_kne", 2],
+  ["airy", "airy", 1],
+  ["airyScaled", "airy_scaled", 1],
+  ["besselJFill", "bessel_j_fill", 2],
+  ["besselYFill", "bessel_y_fill", 2],
+  ["besselIFill", "bessel_i_fill", 2],
+  ["besselIeFill", "bessel_ie_fill", 2],
+  ["besselKFill", "bessel_k_fill", 2],
+  ["besselKeFill", "bessel_ke_fill", 2],
+  ["airyAiZeros", "airy_ai_zeros", 1],
+  ["airyAipZeros", "airy_aip_zeros", 1],
+  ["airyBiZeros", "airy_bi_zeros", 1],
+  ["airyBipZeros", "airy_bip_zeros", 1],
   ["fresnelC", "fresnel_c", 1],
   ["fresnelS", "fresnel_s", 1],
   ["fresnelF", "fresnel_f", 1],
@@ -127,9 +202,25 @@ const methods = [
   ["trigamma", "trigamma", 1],
 ];
 
+/** Members that return the whole result list: four values, a filled list or a list of zeros. */
+const listMembers = new Set([
+  "airy",
+  "airyScaled",
+  "besselJFill",
+  "besselYFill",
+  "besselIFill",
+  "besselIeFill",
+  "besselKFill",
+  "besselKeFill",
+  "airyAiZeros",
+  "airyAipZeros",
+  "airyBiZeros",
+  "airyBipZeros",
+]);
+
 /**
  * The stable helper functions: member, name, argument count (-1: the values of one array) and number.
- * Their numbers start at 100, after the numbers of the fixture plan.
+ * Their numbers start at 200, after the numbers of the fixture plan.
  * @type {ReadonlyArray<readonly [string, string, number]>}
  */
 const stable = [
@@ -261,7 +352,7 @@ export async function load(source) {
     /** @param {string} name @param {number[]} args @returns {Float64Array} */
     function call(name, args) {
       const stableAt = stable.findIndex((entry) => entry[1] === name);
-      const id = stableAt >= 0 ? 100 + stableAt : functionNames.indexOf(name);
+      const id = stableAt >= 0 ? 200 + stableAt : functionNames.indexOf(name);
       if (id < 0) throw failure(KIND.BAD_CALL, "", "unknown function name");
       const address = exports.rm_special_wasm_args(args.length);
       new Float64Array(exports.memory.buffer, address >>> 0, args.length).set(args);
@@ -296,7 +387,8 @@ export async function load(source) {
             throw failure(257, "n", "must be a whole order in range");
           }
         }
-        return call(name, args)[0];
+        const values = call(name, args);
+        return listMembers.has(member) ? values : values[0];
       };
     }
     // The two pairs are two plain calls: Fresnel gives [S, C], sinCosIntegral gives [Si, Ci].
