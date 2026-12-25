@@ -13,9 +13,9 @@ import math
 import pathlib
 import platform
 import struct
-from typing import TypeAlias
+from typing import Any, TypeAlias
 
-Mpv: TypeAlias = object  # an mpmath value or a plain number
+Mpv: TypeAlias = Any  # an mpmath value or a plain number
 mp = importlib.import_module("mpmath")
 HERE = pathlib.Path(__file__).resolve().parent
 OUT = HERE.parent.parent / "tests" / "data"
