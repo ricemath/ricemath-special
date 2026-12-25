@@ -266,6 +266,94 @@ for my $row (@functions) {
         };
     }
 }
+# Stable helpers: plain numbers only (no uncertain form here), f64 and f32.
+my @stable = (
+    [ 'log1pexp', [qw(x)] ],  [ 'log1mexp', [qw(x)] ],     [ 'logaddexp', [qw(a b)] ],
+    [ 'logsubexp', [qw(a b)] ], [ 'logit', [qw(p)] ],      [ 'expit', [qw(x)] ],
+    [ 'log_expit', [qw(x)] ], [ 'xlogy', [qw(x y)] ],      [ 'xlog1py', [qw(x y)] ],
+    [ 'entr', [qw(x)] ],      [ 'rel_entr', [qw(x y)] ],   [ 'sinc', [qw(x)] ],
+    [ 'sinc_pi', [qw(x)] ],   [ 'cosm1', [qw(x)] ],        [ 'exprel', [qw(x)] ],
+    [ 'powm1', [qw(x y)] ],   [ 'sqrt1pm1', [qw(x)] ],     [ 'log1pmx', [qw(x)] ],
+    [ 'hypot3', [qw(x y z)] ],
+);
+
+# A Perl array reference to a packed buffer and its length.
+sub _pack_values {
+    my ( $name, $type, $values ) = @_;
+    _invalid( $name, 'expected an array reference of numbers' ) if ref $values ne 'ARRAY';
+    for my $v ( @{$values} ) {
+        _invalid( $name, 'expected only numbers' ) if ref $v || !looks_like_number( $v // q{} );
+    }
+    return pack( ( $type eq 'float' ? 'f<' : 'd<' ) . '*', @{$values} );
+}
+
+for my $row (@stable) {
+    my ( $name, $arguments ) = @{$row};
+    for my $precision ( [ q{}, 'double' ], [ '_f32', 'float' ] ) {
+        my ( $suffix, $type ) = @{$precision};
+        my $function;
+        my $public = $name . $suffix;
+        push @EXPORT_OK, $public;
+        no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table-driven public symbols.
+        *{$public} = sub {
+            if ( @_ != @{$arguments} ) {
+                Math::RiceMath::Special::Error::InvalidInput->throw(
+                    message => "$public requires " . scalar @{$arguments} . ' arguments' );
+            }
+            _invalid( $arguments->[0], "$public takes plain numbers" ) if grep { ref } @_;
+            $function //= Math::RiceMath::Special::FFI::instance()->function(
+                "rm_special_$name$suffix",
+                [ ( ($type) x @{$arguments} ), "$type*", 'detail' ], 'sint32' );
+            my $detail = Math::RiceMath::Special::FFI::Detail->new;
+            my $out    = 0;
+            my $status = $function->call( @_, \$out, $detail );
+            die Math::RiceMath::Special::Error->from_detail($detail) if $status;
+            return $out;
+        };
+    }
+}
+
+# logsumexp(\@x) and logsumexp_weighted(\@x, \@w): the arrays go to C as a pointer and a length.
+for my $precision ( [ q{}, 'double' ], [ '_f32', 'float' ] ) {
+    my ( $suffix, $type ) = @{$precision};
+    for my $name (qw(logsumexp logsumexp_weighted)) {
+        my $weighted = $name eq 'logsumexp_weighted';
+        my $public   = $name . $suffix;
+        my $function;
+        push @EXPORT_OK, $public;
+        no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table-driven public symbols.
+        *{$public} = sub {
+            require FFI::Platypus::Buffer;
+            if ( @_ != ( $weighted ? 2 : 1 ) ) {
+                Math::RiceMath::Special::Error::InvalidInput->throw(
+                    message => "$public requires " . ( $weighted ? 2 : 1 ) . ' array reference(s)' );
+            }
+            my $x = _pack_values( 'x', $type, $_[0] );
+            my $w = $weighted ? _pack_values( 'w', $type, $_[1] ) : q{};
+            my $n = scalar @{ $_[0] };
+            _invalid( 'w', 'must have as many values as x' ) if $weighted && @{ $_[1] } != $n;
+            $x .= "\0" x 8 if $x eq q{};    # a valid address even for an empty array
+            $w .= "\0" x 8 if $weighted && $w eq q{};
+            my ($xp) = FFI::Platypus::Buffer::scalar_to_buffer($x);
+            my ($wp) = FFI::Platypus::Buffer::scalar_to_buffer($w);
+            my $detail = Math::RiceMath::Special::FFI::Detail->new;
+            my ( $out, $sign, $status ) = ( 0, 0 );
+            $function //= Math::RiceMath::Special::FFI::instance()->function(
+                "rm_special_$name$suffix",
+                $weighted
+                ? [ 'opaque', 'opaque', 'uint64', "$type*", "$type*", 'detail' ]
+                : [ 'opaque', 'uint64', "$type*", 'detail' ],
+                'sint32'
+            );
+            $status
+                = $weighted
+                ? $function->call( $xp, $wp, $n, \$out, \$sign, $detail )
+                : $function->call( $xp, $n, \$out, $detail );
+            die Math::RiceMath::Special::Error->from_detail($detail) if $status;
+            return $weighted ? ( $out, $sign ) : $out;
+        };
+    }
+}
 1;
 __END__
 
