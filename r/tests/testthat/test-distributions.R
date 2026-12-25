@@ -10,7 +10,7 @@ test_that("Given the reference rows, when each is replayed, then the result is w
     f <- strsplit(line, "\t", fixed = TRUE)[[1L]]
     fn <- get(paste0("rm_", f[1L]))
     n <- if (grepl("^(gamma_dist|f_quantile|binomial|neg_binomial)", f[1L])) 3L else 2L
-    args <- as.list(vapply(f[2:4], function(x) if (x == "-") 0.5 else as.numeric(x), numeric(1L))[seq_len(n)])
+    args <- unname(as.list(vapply(f[2:4], function(x) if (x == "-") 0.5 else as.numeric(x), numeric(1L))[seq_len(n)]))
     if (f[8L] != "-") {
       expect_error(do.call(fn, args), class = "ricemath_error")
       errors <- errors + 1L
