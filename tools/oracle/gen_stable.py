@@ -1,4 +1,6 @@
-"""Generate the oracle rows of src/stable.rs (mpmath only); run with python3 -I and --date YYYY-MM-DD.
+"""Generate the oracle rows of src/stable.rs (mpmath only).
+
+Run with python3 -I and --date YYYY-MM-DD.
 
 Row: function, arguments (comma separated), expected values (comma separated) or ERR.
 mpmath is the oracle only: no code of the crate is used. The arguments of the f32 table are
@@ -10,7 +12,7 @@ import importlib
 import math
 import pathlib
 import platform
-import random
+from typing import Any
 import struct
 
 mp = importlib.import_module("mpmath")
@@ -18,6 +20,29 @@ HERE = pathlib.Path(__file__).resolve().parent
 OUT = HERE.parent.parent / "tests" / "data"
 DPS = 1500  # 1500 digits: exact enough for 1 + e^-700 and cosm1(1e-300)
 INF = math.inf
+
+
+class Lcg:
+    """A small seeded generator (a linear congruential one): rows must repeat, not be secret."""
+
+    def __init__(self, seed: int) -> None:
+        """Start from a seed."""
+        self.state = seed
+
+    def random(self) -> float:
+        """Give the next number in [0, 1)."""
+        self.state = (6364136223846793005 * self.state + 1442695040888963407) % (
+            1 << 64
+        )
+        return (self.state >> 11) / (1 << 53)
+
+    def uniform(self, lo: float, hi: float) -> float:
+        """Give a number in [lo, hi)."""
+        return lo + (hi - lo) * self.random()
+
+    def choice(self, items: list[float]) -> float:
+        """Give one of the items."""
+        return items[int(self.random() * len(items))]
 
 
 def f32(v: float) -> float:
@@ -28,70 +53,113 @@ def f32(v: float) -> float:
         return math.copysign(INF, v)
 
 
-def grid(lo: float, hi: float, n: int, both: bool = True) -> list[float]:
+def grid(lo: float, hi: float, n: int, *, both: bool = True) -> list[float]:
     """Magnitudes 10**lo .. 10**hi (n of them), with both signs when asked."""
     mags = [10 ** (lo + (hi - lo) * i / (n - 1)) for i in range(n)]
     return mags + [-m for m in mags] if both else mags
 
 
-def ev(name: str, a: list[float]):
-    """The exact value as an mpf (or a pair), or None for an error row."""
-    m = mp.mpf
-    x = [m(v) for v in a]
-    if name == "log1pexp":
-        return mp.log(1 + mp.exp(x[0]))
-    if name == "log1mexp":
-        return None if x[0] > 0 else (-INF if x[0] == 0 else mp.log(1 - mp.exp(x[0])))
-    if name == "logaddexp":
-        return mp.log(mp.exp(x[0]) + mp.exp(x[1]))
-    if name == "logsubexp":
-        if x[0] < x[1]:
-            return None
-        return -INF if x[0] == x[1] else mp.log(mp.exp(x[0]) - mp.exp(x[1]))
-    if name == "logsumexp":
-        return mp.log(sum(mp.exp(v) for v in x))
-    if name == "logit":
-        if not 0 <= x[0] <= 1:
-            return None
-        return -INF if x[0] == 0 else INF if x[0] == 1 else mp.log(x[0] / (1 - x[0]))
-    if name == "expit":
-        return 1 / (1 + mp.exp(-x[0]))
-    if name == "log_expit":
-        return -mp.log(1 + mp.exp(-x[0]))
-    if name == "xlogy":
-        return 0 if x[0] == 0 else x[0] * mp.log(x[1])
-    if name == "xlog1py":
-        return 0 if x[0] == 0 else x[0] * mp.log(1 + x[1])
-    if name == "entr":
-        return -INF if x[0] < 0 else 0 if x[0] == 0 else -x[0] * mp.log(x[0])
-    if name == "rel_entr":
-        if x[0] > 0 and x[1] > 0:
-            return x[0] * mp.log(x[0] / x[1])
-        return 0 if x[0] == 0 and x[1] >= 0 else INF
-    if name == "sinc":
-        return 1 if x[0] == 0 else mp.sin(x[0]) / x[0]
-    if name == "sinc_pi":
-        return 1 if x[0] == 0 else mp.sinpi(x[0]) / (mp.pi * x[0])
-    if name == "cosm1":
-        return mp.cos(x[0]) - 1
-    if name == "exprel":
-        return 1 if x[0] == 0 else mp.expm1(x[0]) / x[0]
-    if name == "powm1":
-        if x[0] < 0 and x[1] != int(x[1]):
-            return None
-        return x[0] ** x[1] - 1
-    if name == "sqrt1pm1":
-        return None if x[0] < -1 else mp.sqrt(1 + x[0]) - 1
-    if name == "log1pmx":
-        return None if x[0] <= -1 else mp.log(1 + x[0]) - x[0]
-    if name == "hypot3":
-        return mp.sqrt(x[0] ** 2 + x[1] ** 2 + x[2] ** 2)
-    msg = f"unknown function {name}"
-    raise ValueError(msg)
+def _guard(bad: Any, value: Any) -> Any:
+    """Return None for a row that must be an error, else the value."""
+    return None if bad else value
 
 
-def cases(rnd: random.Random) -> list[tuple[str, list[float]]]:
-    """The argument lists: tiny, huge, both signs, around the switch points, special values."""
+def _log1mexp(x: Any) -> Any:
+    return -INF if x == 0 else mp.log(1 - mp.exp(x))
+
+
+def _logsubexp(a: Any, b: Any) -> Any:
+    return -INF if a == b else mp.log(mp.exp(a) - mp.exp(b))
+
+
+def _logit(p: Any) -> Any:
+    return -INF if p == 0 else INF if p == 1 else mp.log(p / (1 - p))
+
+
+def _entr(x: Any) -> Any:
+    return -INF if x < 0 else 0 if x == 0 else -x * mp.log(x)
+
+
+def _rel_entr(x: Any, y: Any) -> Any:
+    if x > 0 and y > 0:
+        return x * mp.log(x / y)
+    return 0 if x == 0 and y >= 0 else INF
+
+
+def _powm1(x: Any, y: Any) -> Any:
+    return _guard(x < 0 and y != int(y), x**y - 1)
+
+
+FORMULAS = {
+    "log1pexp": lambda x: mp.log(1 + mp.exp(x)),
+    "log1mexp": lambda x: _guard(x > 0, _log1mexp(x) if x <= 0 else 0),
+    "logaddexp": lambda a, b: mp.log(mp.exp(a) + mp.exp(b)),
+    "logsubexp": lambda a, b: _guard(a < b, _logsubexp(a, b) if a >= b else 0),
+    "logsumexp": lambda *x: mp.log(sum(mp.exp(v) for v in x)),
+    "logit": lambda p: _guard(not 0 <= p <= 1, _logit(p) if 0 <= p <= 1 else 0),
+    "expit": lambda x: 1 / (1 + mp.exp(-x)),
+    "log_expit": lambda x: -mp.log(1 + mp.exp(-x)),
+    "xlogy": lambda x, y: 0 if x == 0 else x * mp.log(y),
+    "xlog1py": lambda x, y: 0 if x == 0 else x * mp.log(1 + y),
+    "entr": _entr,
+    "rel_entr": _rel_entr,
+    "sinc": lambda x: 1 if x == 0 else mp.sin(x) / x,
+    "sinc_pi": lambda x: 1 if x == 0 else mp.sinpi(x) / (mp.pi * x),
+    "cosm1": lambda x: mp.cos(x) - 1,
+    "exprel": lambda x: 1 if x == 0 else mp.expm1(x) / x,
+    "powm1": _powm1,
+    "sqrt1pm1": lambda x: _guard(x < -1, mp.sqrt(1 + x) - 1 if x >= -1 else 0),
+    "log1pmx": lambda x: _guard(x <= -1, mp.log(1 + x) - x if x > -1 else 0),
+    "hypot3": lambda x, y, z: mp.sqrt(x**2 + y**2 + z**2),
+}
+
+
+def ev(name: str, a: list[float]) -> object:
+    """Give the exact value as an mpf, or None for an error row."""
+    return FORMULAS[name](*[mp.mpf(v) for v in a])
+
+
+def hypot_cases(rnd: "Lcg") -> list[list[float]]:
+    """List the hypot3 arguments."""
+    h = [
+        [
+            rnd.choice(grid(-10, 10, 40)),
+            rnd.choice(grid(-10, 10, 40)),
+            rnd.choice(grid(-10, 10, 40)),
+        ]
+        for _ in range(240)
+    ]
+    h += [
+        [a, a * 0.7, a * 0.3]
+        for a in (
+            1e-200,
+            1e-160,
+            1e-154,
+            1e154,
+            1e160,
+            1e200,
+            1e300,
+            1e-300,
+            3e-308,
+            1e30,
+            1e-30,
+            1e18,
+            1e19,
+        )
+    ]
+    h += [
+        [0.0, 0.0, 0.0],
+        [3.0, 0.0, 4.0],
+        [2.0, 3.0, 6.0],
+        [-1.0, 1.0, -1.0],
+        [1e308, 1e308, 1e308],
+        [1e-320, 1e-320, 0.0],
+    ]
+    return h
+
+
+def cases(rnd: "Lcg") -> list[tuple[str, list[float]]]:
+    """List the arguments: tiny, huge, both signs, around the switch points, special values."""
     out: list[tuple[str, list[float]]] = []
 
     def add(name: str, pts: list[list[float]]) -> None:
@@ -104,8 +172,8 @@ def cases(rnd: random.Random) -> list[tuple[str, list[float]]]:
     add(
         "log1pexp",
         one(
-            wide
-            + [
+            [
+                *wide,
                 0.0,
                 -0.0,
                 0.5,
@@ -125,8 +193,8 @@ def cases(rnd: random.Random) -> list[tuple[str, list[float]]]:
     add(
         "log1mexp",
         one(
-            grid(-16, 2.8, 80, False)
-            and [-v for v in grid(-16, 2.8, 210, False)]
+            grid(-16, 2.8, 80, both=False)
+            and [-v for v in grid(-16, 2.8, 210, both=False)]
             + [-math.log(2), -0.69, -0.6931, -0.6932, -0.7, 0.0]
         ),
     )
@@ -139,8 +207,8 @@ def cases(rnd: random.Random) -> list[tuple[str, list[float]]]:
     ]
     add(
         "logaddexp",
-        pairs
-        + [
+        [
+            *pairs,
             [1.0, 1.0],
             [-5.0, -5.0],
             [700.0, 700.0],
@@ -173,7 +241,7 @@ def cases(rnd: random.Random) -> list[tuple[str, list[float]]]:
         [b + rnd.uniform(1e-3, 50), b]
         for b in [rnd.uniform(-600, 600) for _ in range(230)]
     ]
-    add("logsubexp", sub + [[1.0, 1.0], [1.0, -INF], [0.0, 1.0], [-3.0, 2.0]])
+    add("logsubexp", [*sub, [1.0, 1.0], [1.0, -INF], [0.0, 1.0], [-3.0, 2.0]])
     ls = [[rnd.uniform(-700, 700) for _ in range(3)] for _ in range(100)]
     ls += [[a, a + rnd.uniform(-1, 1), a - 40] for a in grid(-3, 2.8, 50)]
     ls += [
@@ -183,8 +251,8 @@ def cases(rnd: random.Random) -> list[tuple[str, list[float]]]:
         [1e-20, -1e-20, 0.0],
     ]
     add("logsumexp", ls)
-    ps = [v for v in grid(-300, -0.0001, 60, False)] + [
-        1 - v for v in grid(-16, -0.0001, 60, False)
+    ps = list(grid(-300, -0.0001, 60, both=False)) + [
+        1 - v for v in grid(-16, -0.0001, 60, both=False)
     ]
     ps += [
         0.0,
@@ -200,8 +268,9 @@ def cases(rnd: random.Random) -> list[tuple[str, list[float]]]:
         0.7,
     ]
     ps += [0.5 + d for d in grid(-17, -0.6, 40)]
-    add("logit", one(ps) + [[-0.1], [1.1], [-INF], [INF]])
-    xs = grid(-12, 1.5, 100) + [
+    add("logit", [*one(ps), [-0.1], [1.1], [-INF], [INF]])
+    xs = [
+        *grid(-12, 1.5, 100),
         0.0,
         1.0,
         20.0,
@@ -213,8 +282,8 @@ def cases(rnd: random.Random) -> list[tuple[str, list[float]]]:
         -745.0,
     ]
     add("expit", one(xs))
-    add("log_expit", one(xs + [-1000.0]))
-    ys = [rnd.choice(grid(-20, 20, 40, False)) for _ in range(200)]
+    add("log_expit", one([*xs, -1000.0]))
+    ys = [rnd.choice(grid(-20, 20, 40, both=False)) for _ in range(200)]
     add(
         "xlogy",
         [[rnd.choice(grid(-20, 10, 30)), y] for y in ys]
@@ -242,13 +311,27 @@ def cases(rnd: random.Random) -> list[tuple[str, list[float]]]:
     add(
         "entr",
         one(
-            grid(-300, 300, 160, False)
-            + [0.0, 1.0, 0.5, 1e-300, 1e300, -1.0, -1e-300, 2.0, 0.999999, 1.000001]
-            + grid(-8, -0.1, 40, False)
+            [
+                *grid(-300, 300, 160, both=False),
+                0.0,
+                1.0,
+                0.5,
+                1e-300,
+                1e300,
+                -1.0,
+                -1e-300,
+                2.0,
+                0.999999,
+                1.000001,
+                *grid(-8, -0.1, 40, both=False),
+            ]
         ),
     )
     re = [
-        [rnd.choice(grid(-30, 30, 40, False)), rnd.choice(grid(-30, 30, 40, False))]
+        [
+            rnd.choice(grid(-30, 30, 40, both=False)),
+            rnd.choice(grid(-30, 30, 40, both=False)),
+        ]
         for _ in range(150)
     ]
     re += [
@@ -284,11 +367,22 @@ def cases(rnd: random.Random) -> list[tuple[str, list[float]]]:
     add(
         "sinc",
         one(
-            grid(-12, 2.5, 100)
-            + [0.0, 1.0, math.pi, 2 * math.pi, 1e6, 1e15, 1e-300, 0.5, 3.0]
+            [
+                *grid(-12, 2.5, 100),
+                0.0,
+                1.0,
+                math.pi,
+                2 * math.pi,
+                1000000.0,
+                1000000000000000.0,
+                1e-300,
+                0.5,
+                3.0,
+            ]
         ),
     )
-    sp = grid(-12, 2.5, 80) + [
+    sp = [
+        *grid(-12, 2.5, 80),
         0.0,
         1.0,
         2.0,
@@ -300,8 +394,8 @@ def cases(rnd: random.Random) -> list[tuple[str, list[float]]]:
         1.5,
         2.5,
         100.0,
-        1e6,
-        1e15,
+        1000000.0,
+        1000000000000000.0,
         1e17,
         0.999999,
         1.000001,
@@ -320,15 +414,25 @@ def cases(rnd: random.Random) -> list[tuple[str, list[float]]]:
     add(
         "cosm1",
         one(
-            grid(-12, 2.7, 100)
-            + [0.0, 1.0, math.pi, 2 * math.pi, 1e-5, 1e-300, 1e6, 1.0472, 0.1]
+            [
+                *grid(-12, 2.7, 100),
+                0.0,
+                1.0,
+                math.pi,
+                2 * math.pi,
+                1e-05,
+                1e-300,
+                1000000.0,
+                1.0472,
+                0.1,
+            ]
         ),
     )
     add(
         "exprel",
         one(
-            grid(-12, 2.8, 100)
-            + [
+            [
+                *grid(-12, 2.8, 100),
                 0.0,
                 1e-10,
                 1.0,
@@ -340,14 +444,14 @@ def cases(rnd: random.Random) -> list[tuple[str, list[float]]]:
                 -700.0,
                 0.5,
                 -0.5,
-                1e-5,
-                -1e-5,
+                1e-05,
+                -1e-05,
             ]
         ),
     )
     pw = [
         [
-            rnd.choice(grid(-12, 3, 40, False))
+            rnd.choice(grid(-12, 3, 40, both=False))
             if rnd.random() < 0.5
             else 1 + rnd.choice(grid(-14, -1, 40)),
             rnd.choice(grid(-6, 3, 30)),
@@ -374,11 +478,13 @@ def cases(rnd: random.Random) -> list[tuple[str, list[float]]]:
         "sqrt1pm1",
         one(
             grid(-16, 300, 100)
-            + [-v for v in grid(-16, -0.0001, 60, False)]
+            + [-v for v in grid(-16, -0.0001, 60, both=False)]
             + [0.0, -1.0, 3.0, 1e-5, -0.5, -2.0, -1.0000001]
         ),
     )
-    lm = grid(-12, 0.3, 130, False) + [-v for v in grid(-12, -0.0001, 60, False)]
+    lm = grid(-12, 0.3, 130, both=False) + [
+        -v for v in grid(-12, -0.0001, 60, both=False)
+    ]
     lm += [
         0.4999,
         0.5,
@@ -398,53 +504,21 @@ def cases(rnd: random.Random) -> list[tuple[str, list[float]]]:
         -2.0,
     ]
     add("log1pmx", one(lm))
-    h = [
-        [
-            rnd.choice(grid(-10, 10, 40)),
-            rnd.choice(grid(-10, 10, 40)),
-            rnd.choice(grid(-10, 10, 40)),
-        ]
-        for _ in range(240)
-    ]
-    h += [
-        [a, a * 0.7, a * 0.3]
-        for a in (
-            1e-200,
-            1e-160,
-            1e-154,
-            1e154,
-            1e160,
-            1e200,
-            1e300,
-            1e-300,
-            3e-308,
-            1e30,
-            1e-30,
-            1e18,
-            1e19,
-        )
-    ]
-    h += [
-        [0.0, 0.0, 0.0],
-        [3.0, 0.0, 4.0],
-        [2.0, 3.0, 6.0],
-        [-1.0, 1.0, -1.0],
-        [1e308, 1e308, 1e308],
-        [1e-320, 1e-320, 0.0],
-    ]
-    add("hypot3", h)
+    add("hypot3", hypot_cases(rnd))
     return out
 
 
 def fmt(v: float) -> str:
+    """Write a float for the table."""
     return "inf" if v == INF else "-inf" if v == -INF else repr(float(v))
 
 
-def table(rnd: random.Random, single: bool) -> list[str]:
+def table(rnd: "Lcg", *, single: bool) -> list[str]:
+    """Build the rows of one table."""
     rows = []
-    for name, a in cases(rnd):
+    for name, a0 in cases(rnd):
+        a = [f32(v) for v in a0] if single else a0
         if single:
-            a = [f32(v) for v in a]
             wide_exp = name in (
                 "log1pexp",
                 "logaddexp",
@@ -489,7 +563,7 @@ def main() -> None:
         "function\targs\texpected\n"
     )
     for single, name in ((False, "stable.tsv"), (True, "stable_f32.tsv")):
-        rows = table(random.Random(20261224), single)
+        rows = table(Lcg(20261224), single=single)
         (OUT / name).write_text(head + "\n".join(rows) + "\n")
 
 
