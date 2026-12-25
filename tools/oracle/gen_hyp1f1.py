@@ -9,6 +9,7 @@ import argparse
 import importlib
 import itertools
 import pathlib
+from numpy.random import Generator
 
 np = importlib.import_module("numpy")
 mp = importlib.import_module("mpmath")
@@ -16,7 +17,7 @@ PER_ROW = 40
 Point = tuple[float, float, float]
 
 
-def uni(rng: "np.random.Generator", lo: float, hi: float) -> float:
+def uni(rng: Generator, lo: float, hi: float) -> float:
     """Draw a uniform float."""
     return rng.uniform(lo, hi)
 
@@ -44,7 +45,7 @@ def brute(point: Point, *, regularized: bool) -> object:
         raise RuntimeError(message)
 
 
-def points(rng: "np.random.Generator") -> list[Point]:
+def points(rng: Generator) -> list[Point]:
     """Grid, random and hard points inside the region of the crate."""
     pts = list(
         itertools.product(
