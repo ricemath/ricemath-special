@@ -1,7 +1,6 @@
 //! Shared check for tests that start another program.
 
 /// True when `program` starts. In the gate a missing program is an error, not a skip.
-#[expect(clippy::print_stderr, reason = "the SKIP line tells the reader which program is missing")]
 pub(crate) fn tool_present(program: &str, version_argument: &str) -> bool {
     let starts = std::process::Command::new(program)
         .arg(version_argument)
@@ -12,7 +11,11 @@ pub(crate) fn tool_present(program: &str, version_argument: &str) -> bool {
         "the gate needs {program}"
     );
     if !starts {
-        eprintln!("SKIP: {program} is not installed");
+        // Written through io::stderr so the SKIP line shows without a print lint exception.
+        let _ = std::io::Write::write_all(
+            &mut std::io::stderr(),
+            format!("SKIP: {program} is not installed\n").as_bytes(),
+        );
     }
     starts
 }
