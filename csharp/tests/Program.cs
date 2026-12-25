@@ -29,6 +29,7 @@ internal static class Program
             DataTable("tests/data/faddeeva/faddeeva_f32.tsv", false, true);
             LambertVoigtErrors();
             TrigEi();
+            Distributions();
             Errors();
             UncertainTests.Run();
             StableData(false);
@@ -295,6 +296,52 @@ internal static class Program
         var (re, im) = SpecialFunctions.FaddeevaW(0.0, 0.0);
         Require(re == 1.0 && im == 0.0, "w(0) = 1");
         Console.WriteLine("lambert and voigt: errors and values");
+    }
+
+    // Replays tests/data/distributions/distributions.tsv with the tolerance of each row; an error row must throw.
+    private static void Distributions()
+    {
+        int count = 0;
+        int errors = 0;
+        foreach (string line in File.ReadLines("tests/data/distributions/distributions.tsv"))
+        {
+            if (line.StartsWith('#') || line.StartsWith("function") || line.Length == 0)
+            {
+                continue;
+            }
+
+            string[] row = line.Split('\t');
+            double a = Number(row[1]);
+            double b = Number(row[2]);
+            double c = row[3] == "-" ? 0.5 : Number(row[3]);
+            bool three = row[0].StartsWith("gamma_dist") || row[0].StartsWith("f_quantile") || row[0].StartsWith("binomial") || row[0].StartsWith("neg_binomial");
+            MethodInfo method = typeof(SpecialFunctions).GetMethod(Pascal(row[0]), three ? [typeof(double), typeof(double), typeof(double)] : [typeof(double), typeof(double)])!;
+            object[] args = three ? [a, b, c] : [a, b];
+            if (row[7] != "-")
+            {
+                try
+                {
+                    method.Invoke(null, args);
+                    throw new InvalidOperationException("no error " + line);
+                }
+                catch (TargetInvocationException error) when (error.InnerException is SpecialException)
+                {
+                    errors++;
+                }
+
+                continue;
+            }
+
+            double got = (double)method.Invoke(null, args)!;
+            double want = double.Parse(row[4], CultureInfo.InvariantCulture);
+            double tol = double.Parse(row[6], CultureInfo.InvariantCulture);
+            double err = want == 0.0 ? Math.Abs(got) : Math.Abs((got - want) / want);
+            Require(err <= tol, "distributions " + line + " got " + got);
+            count++;
+        }
+
+        Require(count >= 1000 && errors >= 1, "incomplete distributions replay");
+        Console.WriteLine($"distributions: {count} rows, {errors} errors");
     }
 
     private static void TrigEi()
