@@ -22,7 +22,7 @@ fn is_unsupported(e: &Error) -> bool {
 }
 
 fn whole(v: f64) -> bool {
-    v == v.round()
+    (v - v.round()).abs() == 0.0
 }
 
 /// The documented unsupported sub-regions (`docs/expansion/kummer-hypergeometric-rs.md`).
@@ -88,7 +88,7 @@ fn u_reference() {
 #[test]
 fn u_spot_values() {
     let u = hyperu(0.5, 0.5, 1.0).unwrap();
-    assert!(((u - 0.757_872_156_141_312_11) / 0.757_872_156_141_312_11).abs() <= 1e-13);
+    assert!(((u - 0.757_872_156_141_312_1) / 0.757_872_156_141_312_1).abs() <= 1e-13);
     // b = 1 is a whole number and a = 1 is not a polynomial case: no confirmed method.
     let e = hyperu(1.0, 1.0, 1.0).unwrap_err();
     assert!(is_unsupported(&e), "{e:?}");
