@@ -1,5 +1,4 @@
-"""Generate reference rows for the chi-square, gamma, Poisson, Student t, F, binomial and
-negative binomial functions of src/distributions.rs.
+"""Generate reference rows for the distribution functions of src/distributions.rs.
 
 Oracle: mpmath at 50 digits (regularized incomplete gamma and beta by mpmath, quantiles by a
 bracketed root solve in log x). Before any row is written, each identity is confirmed against
@@ -14,6 +13,7 @@ import math
 import multiprocessing
 import pathlib
 import platform
+from typing import Any
 
 mp = importlib.import_module("mpmath")
 scipy = importlib.import_module("scipy")
@@ -24,32 +24,38 @@ setattr(mp.mp, DPS_ATTR, 30)
 LO, HI = mp.mpf("1e-300"), mp.mpf("1e300")
 
 
-def safe(f):
+def safe(f: Any) -> Any:
     """None when mpmath's series does not converge in its term limit: the row is then dropped."""
-    def wrapper(*args):
+
+    def wrapper(*args: Any) -> Any:
+        """Helper wrapper of the generator."""
         try:
             return f(*args)
         except mp.libmp.libhyper.NoConvergence:
             return None
+
     return wrapper
 
 
 @safe
-def gp(a, x):
+def gp(a: Any, x: Any) -> Any:
+    """Helper gp of the generator."""
     return mp.gammainc(a, 0, x, regularized=True)
 
 
 @safe
-def gq(a, x):
+def gq(a: Any, x: Any) -> Any:
+    """Helper gq of the generator."""
     return mp.gammainc(a, x, mp.inf, regularized=True)
 
 
 @safe
-def ib(a, b, x):
+def ib(a: Any, b: Any, x: Any) -> Any:
+    """Helper ib of the generator."""
     return mp.betainc(a, b, 0, x, regularized=True)
 
 
-def t_sf(df, t):
+def t_sf(df: Any, t: Any) -> Any:
     """P(T > t) from the beta integral, t >= 0 side; symmetric below."""
     h = ib(df / 2, mp.mpf(1) / 2, df / (df + t * t))
     if h is None:
@@ -57,7 +63,7 @@ def t_sf(df, t):
     return h / 2 if t >= 0 else 1 - h / 2
 
 
-def f_tail(d1, d2, x, upper=False):
+def f_tail(d1: Any, d2: Any, x: Any, upper: bool = False) -> Any:
     """F distribution cdf, or the upper tail when upper is set."""
     if upper:
         return ib(d2 / 2, d1 / 2, d2 / (d1 * x + d2))
@@ -68,36 +74,48 @@ M = mp.mpf
 TOL = M("1e-15")
 
 
-def same(a, b):
+def same(a: Any, b: Any) -> Any:
+    """Helper same of the generator."""
     assert abs(a - b) <= TOL * max(abs(a), abs(b), M("1e-200")), (a, b)
 
 
-def chi_density(k):
-    return lambda u: u ** (M(k) / 2 - 1) * mp.exp(-u / 2) / (2 ** (M(k) / 2) * mp.gamma(M(k) / 2))
+def chi_density(k: Any) -> Any:
+    """Helper chi_density of the generator."""
+    return lambda u: (
+        u ** (M(k) / 2 - 1) * mp.exp(-u / 2) / (2 ** (M(k) / 2) * mp.gamma(M(k) / 2))
+    )
 
 
-def gamma_density(sh, sc):
+def gamma_density(sh: Any, sc: Any) -> Any:
+    """Helper gamma_density of the generator."""
     return lambda u: u ** (sh - 1) * mp.exp(-u / sc) / (mp.gamma(sh) * M(sc) ** sh)
 
 
-def t_density(df):
-    return lambda u: (mp.gamma((df + 1) / M(2)) / (mp.sqrt(df * mp.pi) * mp.gamma(df / M(2)))
-                      * (1 + u * u / df) ** (-(df + 1) / M(2)))
+def t_density(df: Any) -> Any:
+    """Helper t_density of the generator."""
+    return lambda u: (
+        mp.gamma((df + 1) / M(2))
+        / (mp.sqrt(df * mp.pi) * mp.gamma(df / M(2)))
+        * (1 + u * u / df) ** (-(df + 1) / M(2))
+    )
 
 
-def f_density(d1, d2):
-    return lambda u: (mp.sqrt((d1 * u) ** d1 * d2 ** d2 / (d1 * u + d2) ** (d1 + d2))
-                      / (u * mp.beta(M(d1) / 2, M(d2) / 2)))
+def f_density(d1: Any, d2: Any) -> Any:
+    """Helper f_density of the generator."""
+    return lambda u: (
+        mp.sqrt((d1 * u) ** d1 * d2**d2 / (d1 * u + d2) ** (d1 + d2))
+        / (u * mp.beta(M(d1) / 2, M(d2) / 2))
+    )
 
 
-def quad0(f, a, x):
+def quad0(f: Any, a: Any, x: Any) -> Any:
     """Integral of f over [0, x] for a density with a u^(a-1) endpoint: substitute u = v^(1/a)."""
     a = M(a)
     x = M(x)
-    return mp.quad(lambda v: f(v ** (1 / a)) * v ** (1 / a - 1) / a, [0, x ** a])
+    return mp.quad(lambda v: f(v ** (1 / a)) * v ** (1 / a - 1) / a, [0, x**a])
 
 
-def confirm():
+def confirm() -> Any:
     """Identities against the density (quadrature) or a direct sum, 1e-15."""
     m = M
     for k, x in ((3, m("2.5")), (m("0.7"), m("1.3")), (10, 14)):
@@ -105,24 +123,32 @@ def confirm():
     for sh, sc, x in ((2, 3, 4), (m("0.5"), 2, m("1.5"))):
         same(quad0(gamma_density(sh, sc), M(sh), x), gp(m(sh), m(x) / sc))
     for k, lam in ((3, m("2.5")), (10, 7), (0, m("0.3"))):
-        direct = sum(mp.exp(-lam) * lam ** j / mp.factorial(j) for j in range(k + 1))
+        direct = sum(mp.exp(-lam) * lam**j / mp.factorial(j) for j in range(k + 1))
         same(direct, gq(k + 1, lam))
         same(1 - direct, gp(k + 1, lam))
     for df, t in ((1, m("1.7")), (2, m("0.4")), (5, m("2.2")), (m("3.5"), m("1.1"))):
         same(mp.quad(t_density(df), [t, mp.inf], maxdegree=10), t_sf(m(df), t))
     for d1, d2, x in ((2, 12, m("3.1")), (9, 90, m("1.9")), (m("3.5"), 4, 2)):
-        same(mp.quad(f_density(d1, d2), [0, x], maxdegree=10), f_tail(m(d1), m(d2), m(x)))
+        same(
+            mp.quad(f_density(d1, d2), [0, x], maxdegree=10), f_tail(m(d1), m(d2), m(x))
+        )
     for k, n, p in ((7, 10, m("0.5")), (3, 12, m("0.2")), (0, 5, m("0.9"))):
-        direct = sum(mp.binomial(n, j) * p ** j * (1 - p) ** (n - j) for j in range(k + 1, n + 1))
+        direct = sum(
+            mp.binomial(n, j) * p**j * (1 - p) ** (n - j) for j in range(k + 1, n + 1)
+        )
         same(direct, ib(m(k + 1), m(n - k), p))
     for k, r, p in ((2, 3, m("0.5")), (4, 2, m("0.3")), (0, 5, m("0.7"))):
-        direct = sum(mp.binomial(j + r - 1, j) * p ** r * (1 - p) ** j for j in range(k + 1))
+        direct = sum(
+            mp.binomial(j + r - 1, j) * p**r * (1 - p) ** j for j in range(k + 1)
+        )
         same(direct, ib(m(r), m(k + 1), p))
 
 
-def solve(sf_like, target, u0=0.0):
+def solve(sf_like: Any, target: Any, u0: Any = 0.0) -> Any:
     """Root of log f(e^u) - log target in u: bracket outward from u0, then an Illinois solve."""
-    def g(u):
+
+    def g(u: Any) -> Any:
+        """Helper g of the generator."""
         v = sf_like(mp.exp(u))
         if v is None:
             raise ZeroDivisionError
@@ -136,8 +162,14 @@ def solve(sf_like, target, u0=0.0):
             lo, hi = mp.mpf(u0) - step, mp.mpf(u0) + step
             if step > 1400:
                 return None
-        u = mp.findroot(g, (lo, hi), solver="illinois", tol=mp.mpf("1e-27"),
-                        maxsteps=1500, verify=False)
+        u = mp.findroot(
+            g,
+            (lo, hi),
+            solver="illinois",
+            tol=mp.mpf("1e-27"),
+            maxsteps=1500,
+            verify=False,
+        )
     except (ValueError, ZeroDivisionError, mp.libmp.libhyper.NoConvergence):
         return None
     if abs(g(u)) > mp.mpf("1e-18") * max(1, abs(mp.log(target))):
@@ -145,11 +177,13 @@ def solve(sf_like, target, u0=0.0):
     return mp.exp(u)
 
 
-def fmt(v):
+def fmt(v: Any) -> Any:
+    """Helper fmt of the generator."""
     return "-" if v is None else mp.nstr(v, 30)
 
 
-def good(v):
+def good(v: Any) -> Any:
+    """Helper good of the generator."""
     return v is not None and not mp.isnan(v) and LO <= abs(v) <= HI
 
 
@@ -157,11 +191,15 @@ ROWS = []
 PS = [1e-300, 1e-100, 1e-10, 1e-3, 0.1, 0.5, 0.9, 0.975, 1 - 1e-10]
 
 
-def add(fn, a, b, c, ref, scipy_value, tol):
+def add(fn: Any, a: Any, b: Any, c: Any, ref: Any, scipy_value: Any, tol: Any) -> Any:
     """Round the inputs to double first, so oracle and crate see the same numbers."""
     if ref is None or not (ref == 0 or good(ref)):
         return
-    if scipy_value is None or math.isnan(scipy_value) or scipy_value in (0.0, math.inf, -math.inf):
+    if (
+        scipy_value is None
+        or math.isnan(scipy_value)
+        or scipy_value in (0.0, math.inf, -math.inf)
+    ):
         route_x = "-"
     else:
         route_x = repr(float(scipy_value))
@@ -175,7 +213,8 @@ def add(fn, a, b, c, ref, scipy_value, tol):
     ROWS.append((fn, a, b, c, fmt(ref), route_x, tol))
 
 
-def sec_chi2():
+def sec_chi2() -> Any:
+    """Helper sec_chi2 of the generator."""
     m = M
     for k in (0.1, 1.0, 2.0, 3.5, 10.0, 100.0, 1e3):
         a = m(k) / 2
@@ -185,36 +224,86 @@ def sec_chi2():
             add("chi2_sf", x, k, "-", gq(a, m(x) / 2), sp.chdtrc(k, x), "1e-13")
         for p in PS:
             r = solve(lambda u, a=a: gp(a, u / 2), m(p), mp.log(k))
-            add("chi_square_quantile", p, k, "-", r, sp.chdtri(k, 1 - p) if p < 0.9 else None, "1e-12")
+            add(
+                "chi_square_quantile",
+                p,
+                k,
+                "-",
+                r,
+                sp.chdtri(k, 1 - p) if p < 0.9 else None,
+                "1e-12",
+            )
             r = solve(lambda u, a=a: gq(a, u / 2), m(p), mp.log(k))
             add("chi_square_quantile_upper", p, k, "-", r, sp.chdtri(k, p), "1e-12")
 
 
-def sec_gamma():
+def sec_gamma() -> Any:
+    """Helper sec_gamma of the generator."""
     m = M
-    for shape, scale in itertools.product((0.1, 0.5, 1.0, 2.0, 9.5, 100.0), (0.01, 1.0, 3.0, 250.0)):
+    for shape, scale in itertools.product(
+        (0.1, 0.5, 1.0, 2.0, 9.5, 100.0), (0.01, 1.0, 3.0, 250.0)
+    ):
         for mult in (0.01, 0.3, 1.0, 2.0, 8.0):
             x = float(shape * scale * mult)
-            add("gamma_dist_cdf", x, shape, scale, gp(m(shape), m(x) / scale), sp.gdtr(1 / scale, shape, x), "1e-13")
-            add("gamma_dist_sf", x, shape, scale, gq(m(shape), m(x) / scale), sp.gdtrc(1 / scale, shape, x), "1e-13")
+            add(
+                "gamma_dist_cdf",
+                x,
+                shape,
+                scale,
+                gp(m(shape), m(x) / scale),
+                sp.gdtr(1 / scale, shape, x),
+                "1e-13",
+            )
+            add(
+                "gamma_dist_sf",
+                x,
+                shape,
+                scale,
+                gq(m(shape), m(x) / scale),
+                sp.gdtrc(1 / scale, shape, x),
+                "1e-13",
+            )
         for p in (1e-300, 1e-10, 0.5, 1 - 1e-10):
-            r = solve(lambda u, sh=shape, sc=scale: gp(m(sh), u / sc), m(p), mp.log(shape * scale))
+            r = solve(
+                lambda u, sh=shape, sc=scale: gp(m(sh), u / sc),
+                m(p),
+                mp.log(shape * scale),
+            )
             add("gamma_dist_quantile", p, shape, scale, r, None, "1e-12")
 
 
-def sec_poisson():
+def sec_poisson() -> Any:
+    """Helper sec_poisson of the generator."""
     m = M
     for k in (0, 1, 2, 3, 7, 10, 30, 100, 1000):
         for mult in (0.001, 0.1, 0.5, 1.0, 1.5, 3.0, 10.0, 50.0):
             lam = float(max(k, 1) * mult)
-            add("poisson_cdf", k, lam, "-", gq(m(k + 1), m(lam)), sp.pdtr(k, lam), "1e-13")
-            add("poisson_sf", k, lam, "-", gp(m(k + 1), m(lam)), sp.pdtrc(k, lam), "1e-13")
+            add(
+                "poisson_cdf",
+                k,
+                lam,
+                "-",
+                gq(m(k + 1), m(lam)),
+                sp.pdtr(k, lam),
+                "1e-13",
+            )
+            add(
+                "poisson_sf",
+                k,
+                lam,
+                "-",
+                gp(m(k + 1), m(lam)),
+                sp.pdtrc(k, lam),
+                "1e-13",
+            )
 
 
-def t_quantile_ref(df, p):
+def t_quantile_ref(df: Any, p: Any) -> Any:
+    """Helper t_quantile_ref of the generator."""
     m = M
 
-    def sf(u):
+    def sf(u: Any) -> Any:
+        """Helper sf of the generator."""
         return t_sf(m(df), u)
 
     if p == 0.5:
@@ -225,33 +314,64 @@ def t_quantile_ref(df, p):
     return None if r is None else -r
 
 
-def sec_t():
+def sec_t() -> Any:
+    """Helper sec_t of the generator."""
     m = M
     dfs = (0.1, 0.5, 1.0, 2.0, 3.0, 10.0, 100.0, 1e3)
     for df in dfs:
         for t in (-30.0, -3.0, -0.5, 0.0, 0.5, 2.0, 12.7, 50.0, 1e3):
-            add("student_t_sf", t, df, "-", t_sf(m(df), m(t)), sp.stdtr(df, -t), "1e-13")
-        for p in PS + [0.025, 0.999, 1e-30]:
+            add(
+                "student_t_sf", t, df, "-", t_sf(m(df), m(t)), sp.stdtr(df, -t), "1e-13"
+            )
+        for p in [*PS, 0.025, 0.999, 1e-30]:
             ref = sp.stdtrit(df, p) if 1e-12 < p < 1 - 1e-12 else None
             add("student_t_ppf", p, df, "-", t_quantile_ref(df, p), ref, "1e-12")
     for df in dfs[:6]:
         for conf in (0.5, 0.9, 0.95, 0.99, 0.999999):
             r = t_quantile_ref(df, (1 + conf) / 2)
-            add("student_t_two_sided_quantile", conf, df, "-", r, sp.stdtrit(df, (1 + conf) / 2), "1e-12")
+            add(
+                "student_t_two_sided_quantile",
+                conf,
+                df,
+                "-",
+                r,
+                sp.stdtrit(df, (1 + conf) / 2),
+                "1e-12",
+            )
 
 
-def sec_f():
+def sec_f() -> Any:
+    """Helper sec_f of the generator."""
     m = M
-    for d1, d2 in itertools.product((0.5, 1.0, 2.0, 9.0, 50.0), (0.5, 2.0, 12.0, 90.0, 1e3)):
+    for d1, d2 in itertools.product(
+        (0.5, 1.0, 2.0, 9.0, 50.0), (0.5, 2.0, 12.0, 90.0, 1e3)
+    ):
         for p in (1e-10, 0.05, 0.5, 0.95, 1 - 1e-10, 1e-300):
             mid = 1e-12 < p < 1 - 1e-12
             r = solve(lambda u, d1=d1, d2=d2: f_tail(m(d1), m(d2), u), m(p))
-            add("f_quantile", p, d1, d2, r, sp.fdtri(d1, d2, p) if mid else None, "1e-12")
+            add(
+                "f_quantile",
+                p,
+                d1,
+                d2,
+                r,
+                sp.fdtri(d1, d2, p) if mid else None,
+                "1e-12",
+            )
             r = solve(lambda u, d1=d1, d2=d2: f_tail(m(d1), m(d2), u, True), m(p))
-            add("f_quantile_upper", p, d1, d2, r, sp.fdtri(d1, d2, 1 - p) if mid else None, "1e-12")
+            add(
+                "f_quantile_upper",
+                p,
+                d1,
+                d2,
+                r,
+                sp.fdtri(d1, d2, 1 - p) if mid else None,
+                "1e-12",
+            )
 
 
-def sec_discrete():
+def sec_discrete() -> Any:
+    """Helper sec_discrete of the generator."""
     m = M
     for n in (1, 10, 100, 1000):
         for frac in (0.0, 0.1, 0.5, 0.9, 0.999):
@@ -259,37 +379,71 @@ def sec_discrete():
             if k >= n:
                 continue
             for p in (1e-6, 0.01, 0.3, 0.5, 0.9, 0.999):
-                add("binomial_sf", k, n, p, ib(m(k + 1), m(n - k), m(p)), sp.bdtrc(k, n, p), "1e-13")
+                add(
+                    "binomial_sf",
+                    k,
+                    n,
+                    p,
+                    ib(m(k + 1), m(n - k), m(p)),
+                    sp.bdtrc(k, n, p),
+                    "1e-13",
+                )
     for k in (0, 1, 5, 50, 1000):
         for r in (0.5, 1.0, 3.0, 10.5, 100.0):
             for p in (0.01, 0.3, 0.5, 0.9, 0.999):
-                add("neg_binomial_cdf", k, r, p, ib(m(r), m(k + 1), m(p)), sp.nbdtr(k, r, p), "1e-13")
+                add(
+                    "neg_binomial_cdf",
+                    k,
+                    r,
+                    p,
+                    ib(m(r), m(k + 1), m(p)),
+                    sp.nbdtr(k, r, p),
+                    "1e-13",
+                )
 
 
 ERRORS = [
-    ("chi2_cdf", "1 0 -", "k"), ("chi2_cdf", "-1 2 -", "x"), ("chi2_sf", "1 -3 -", "k"),
-    ("chi2_sf", "nan 2 -", "x"), ("chi_square_quantile", "0.5 0 -", "k"),
-    ("chi_square_quantile", "1.5 2 -", "p"), ("chi_square_quantile_upper", "0.5 -1 -", "k"),
-    ("chi_square_quantile_upper", "-0.1 2 -", "q"), ("gamma_dist_cdf", "1 0 1", "shape"),
-    ("gamma_dist_cdf", "1 1 0", "scale"), ("gamma_dist_cdf", "-1 1 1", "x"),
-    ("gamma_dist_sf", "1 -1 1", "shape"), ("gamma_dist_quantile", "2 1 1", "p"),
-    ("gamma_dist_quantile", "0.5 1 -2", "scale"), ("poisson_cdf", "-1 2 -", "k"),
-    ("poisson_cdf", "1.5 2 -", "k"), ("poisson_cdf", "1 -2 -", "mean"),
-    ("poisson_sf", "-1 2 -", "k"), ("poisson_sf", "1 inf -", "mean"),
-    ("student_t_sf", "1 0 -", "df"), ("student_t_sf", "inf 3 -", "t"),
-    ("student_t_ppf", "0.5 0 -", "df"), ("student_t_ppf", "1.5 3 -", "p"),
+    ("chi2_cdf", "1 0 -", "k"),
+    ("chi2_cdf", "-1 2 -", "x"),
+    ("chi2_sf", "1 -3 -", "k"),
+    ("chi2_sf", "nan 2 -", "x"),
+    ("chi_square_quantile", "0.5 0 -", "k"),
+    ("chi_square_quantile", "1.5 2 -", "p"),
+    ("chi_square_quantile_upper", "0.5 -1 -", "k"),
+    ("chi_square_quantile_upper", "-0.1 2 -", "q"),
+    ("gamma_dist_cdf", "1 0 1", "shape"),
+    ("gamma_dist_cdf", "1 1 0", "scale"),
+    ("gamma_dist_cdf", "-1 1 1", "x"),
+    ("gamma_dist_sf", "1 -1 1", "shape"),
+    ("gamma_dist_quantile", "2 1 1", "p"),
+    ("gamma_dist_quantile", "0.5 1 -2", "scale"),
+    ("poisson_cdf", "-1 2 -", "k"),
+    ("poisson_cdf", "1.5 2 -", "k"),
+    ("poisson_cdf", "1 -2 -", "mean"),
+    ("poisson_sf", "-1 2 -", "k"),
+    ("poisson_sf", "1 inf -", "mean"),
+    ("student_t_sf", "1 0 -", "df"),
+    ("student_t_sf", "inf 3 -", "t"),
+    ("student_t_ppf", "0.5 0 -", "df"),
+    ("student_t_ppf", "1.5 3 -", "p"),
     ("student_t_two_sided_quantile", "0.9 -1 -", "df"),
     ("student_t_two_sided_quantile", "1.5 3 -", "confidence"),
-    ("f_quantile", "0.5 0 3", "d1"), ("f_quantile", "0.5 3 -1", "d2"),
-    ("f_quantile", "-0.5 3 3", "p"), ("f_quantile_upper", "0.5 -2 3", "d1"),
-    ("f_quantile_upper", "0.5 2 0", "d2"), ("f_quantile_upper", "1.5 2 3", "q"),
-    ("binomial_sf", "0.5 10 0.5", "k"), ("binomial_sf", "1 -10 0.5", "n"),
-    ("binomial_sf", "1 10 1.5", "p"), ("neg_binomial_cdf", "-1 3 0.5", "k"),
-    ("neg_binomial_cdf", "1 0 0.5", "r"), ("neg_binomial_cdf", "1 3 -0.1", "p"),
+    ("f_quantile", "0.5 0 3", "d1"),
+    ("f_quantile", "0.5 3 -1", "d2"),
+    ("f_quantile", "-0.5 3 3", "p"),
+    ("f_quantile_upper", "0.5 -2 3", "d1"),
+    ("f_quantile_upper", "0.5 2 0", "d2"),
+    ("f_quantile_upper", "1.5 2 3", "q"),
+    ("binomial_sf", "0.5 10 0.5", "k"),
+    ("binomial_sf", "1 -10 0.5", "n"),
+    ("binomial_sf", "1 10 1.5", "p"),
+    ("neg_binomial_cdf", "-1 3 0.5", "k"),
+    ("neg_binomial_cdf", "1 0 0.5", "r"),
+    ("neg_binomial_cdf", "1 3 -0.1", "p"),
 ]
 
 
-def run_section(index):
+def run_section(index: Any) -> Any:
     """One section in a worker process: the sections are independent and slow."""
     sections = (sec_chi2, sec_gamma, sec_poisson, sec_t, sec_f, sec_discrete)
     ROWS.clear()
@@ -297,7 +451,8 @@ def run_section(index):
     return ROWS.copy()
 
 
-def main():
+def main() -> Any:
+    """Helper main of the generator."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     options = parser.parse_args()
@@ -308,8 +463,14 @@ def main():
     for part in parts:
         ROWS.extend(part)
     rows = ROWS
-    out = [f"{fn}\t{a!r}\t{b!r}\t{c!r}\t{o}\t{s}\t{t}\t-".replace("'", "") for fn, a, b, c, o, s, t in rows]
-    out += [f"{fn}\t" + "\t".join(args.split()) + f"\t-\t-\t-\tInvalidInput_{name}" for fn, args, name in ERRORS]
+    out = [
+        f"{fn}\t{a!r}\t{b!r}\t{c!r}\t{o}\t{s}\t{t}\t-".replace("'", "")
+        for fn, a, b, c, o, s, t in rows
+    ]
+    out += [
+        f"{fn}\t" + "\t".join(args.split()) + f"\t-\t-\t-\tInvalidInput_{name}"
+        for fn, args, name in ERRORS
+    ]
     header = (
         f"# generator: tools/oracle/gen_distributions.py version 1, date {options.date}\n"
         f"# Python {platform.python_version()}, mpmath {mp.__version__}, scipy {scipy.__version__}; 50 digits\n"
@@ -319,7 +480,9 @@ def main():
         "function\ta\tb\tc\toracle\tscipy\ttol_rel\terror\n"
     )
     root = pathlib.Path(__file__).resolve().parents[2]
-    (root / "tests" / "data" / "distributions.tsv").write_text(header + "\n".join(out) + "\n")
+    (root / "tests" / "data" / "distributions.tsv").write_text(
+        header + "\n".join(out) + "\n"
+    )
     counts = {}
     for r in rows:
         counts[r[0]] = counts.get(r[0], 0) + 1
