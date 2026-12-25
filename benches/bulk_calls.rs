@@ -35,7 +35,7 @@ fn main() -> io::Result<()> {
             loop_ns.push(start.elapsed().as_secs_f64() * 1e9 / (repeats * rows) as f64);
             let start = Instant::now();
             for _ in 0..repeats {
-                call_batch(id, &[black_box(&x)], &mut [&mut out], &mut status).unwrap();
+                call_batch(id, &[black_box(&x[..])], &mut [&mut out[..]], &mut status).unwrap();
                 black_box(&out);
             }
             bulk_ns.push(start.elapsed().as_secs_f64() * 1e9 / (repeats * rows) as f64);

@@ -125,3 +125,8 @@ mod tests {
         assert_ne!(super::VERSION, "");
     }
 }
+
+/// Runs the Rust examples of `docs/guide/bulk-data.md` as doctests (the gate runs them).
+#[cfg(all(doctest, feature = "std"))]
+#[doc = include_str!("../docs/guide/bulk-data.md")]
+struct BulkGuideExamples;
