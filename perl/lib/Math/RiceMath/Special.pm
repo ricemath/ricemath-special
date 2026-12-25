@@ -218,7 +218,8 @@ sub _record {
     return ( $argument->{value}, $argument->{std_dev} );
 }
 
-sub _measured {    ## no critic (Subroutines::ProhibitManyArgs) -- Internal call from the generated public function.
+sub _measured
+{  ## no critic (Subroutines::ProhibitManyArgs) -- Internal call from the generated public function.
     my ( $public, $symbol, $suffix, $type, $arguments, $types, $given ) = @_;
     require FFI::Platypus::Buffer;
     my $base = $public;
@@ -284,7 +285,8 @@ for my $row (@functions) {
         my $function;
         my $public = $name . $suffix;
         push @EXPORT_OK, $public;
-        no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table-driven public symbols.
+        no strict 'refs'
+            ; ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table-driven public symbols.
         *{$public} = sub {
             if ( @_ != @{$arguments} ) {
                 Math::RiceMath::Special::Error::InvalidInput->throw(
@@ -312,45 +314,60 @@ for my $row (@functions) {
     }
 }
 
-for my $row (@list_functions) {
+sub _list_check {
+    my ( $public, $kind, $count, $args ) = @_;
+    if ( @{$args} != $count ) {
+        Math::RiceMath::Special::Error::InvalidInput->throw(
+            message => "$public requires $count arguments" );
+    }
+    for my $argument ( @{$args} ) {
+        _invalid( 'value', "$public has no uncertain form" ) if ref $argument;
+    }
+    return 4 if $kind eq 'airy';
+    my $length = $args->[-1];
+    if ( !looks_like_number($length) || $length != int $length || $length < 0 ) {
+        _invalid( 'len', 'expected a whole number of 0 or more' );
+    }
+    return $length;
+}
+
+sub _list_function {
+    my ( $public, $symbol, $suffix, $type, $kind, $count ) = @_;
+    my $code = $type eq 'float' ? 'f' : 'd';
+    my $function;
+    return sub {
+        my $length  = _list_check( $public, $kind, $count, \@_ );
+        my @leading = $kind eq 'zeros' ? () : ( $_[0] );
+        my @types   = $kind eq 'zeros' ? () : ($type);
+        $function //= Math::RiceMath::Special::FFI::instance()->function( $symbol . $suffix,
+            [ @types, 'opaque', ( $kind eq 'airy' ? () : ('uint64') ), 'detail' ], 'sint32' );
+        require FFI::Platypus::Buffer;
+        my $out       = pack( "${code}*", (0) x $length );
+        my ($pointer) = FFI::Platypus::Buffer::scalar_to_buffer($out);
+        my $detail    = Math::RiceMath::Special::FFI::Detail->new;
+        my $status
+            = $function->call( @leading, $pointer, ( $kind eq 'airy' ? () : ($length) ), $detail );
+        die Math::RiceMath::Special::Error->from_detail($detail) if $status;
+        return unpack "${code}*", $out;
+    };
+}
+
+sub _install_list_function {
+    my ($row) = @_;
     my ( $name, $symbol, $kind ) = @{$row};
     my $count = $kind eq 'fill' ? 2 : 1;
     for my $precision ( [ q{}, 'double' ], [ '_f32', 'float' ] ) {
         my ( $suffix, $type ) = @{$precision};
         my $public = $name . $suffix;
-        my $code   = $type eq 'float' ? 'f' : 'd';
-        my $function;
         push @EXPORT_OK, $public;
-        no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table-driven public symbols.
-        *{$public} = sub {
-            if ( @_ != $count ) {
-                Math::RiceMath::Special::Error::InvalidInput->throw(
-                    message => "$public requires $count arguments" );
-            }
-            for my $argument (@_) {
-                _invalid( 'value', "$public has no uncertain form" ) if ref $argument;
-            }
-            my $length = $kind eq 'airy' ? 4 : $_[-1];
-            if ( $kind ne 'airy'
-                && ( !looks_like_number($length) || $length != int $length || $length < 0 ) )
-            {
-                _invalid( 'len', 'expected a whole number of 0 or more' );
-            }
-            my @leading = $kind eq 'zeros' ? () : ( $_[0] );
-            my @types   = $kind eq 'zeros' ? () : ($type);
-            $function //= Math::RiceMath::Special::FFI::instance()->function( $symbol . $suffix,
-                [ @types, 'opaque', ( $kind eq 'airy' ? () : ('uint64') ), 'detail' ], 'sint32' );
-            require FFI::Platypus::Buffer;
-            my $out       = pack( "${code}*", (0) x $length );
-            my ($pointer) = FFI::Platypus::Buffer::scalar_to_buffer($out);
-            my $detail    = Math::RiceMath::Special::FFI::Detail->new;
-            my $status    = $function->call( @leading, $pointer,
-                ( $kind eq 'airy' ? () : ($length) ), $detail );
-            die Math::RiceMath::Special::Error->from_detail($detail) if $status;
-            return unpack "${code}*", $out;
-        };
+        no strict 'refs'
+            ; ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table-driven public symbols.
+        *{$public} = _list_function( $public, $symbol, $suffix, $type, $kind, $count );
     }
+    return;
 }
+
+_install_list_function($_) for @list_functions;
 1;
 __END__
 
