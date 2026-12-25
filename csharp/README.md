@@ -949,26 +949,6 @@ Calls the C function `rm_special_airy_bi_zeros`. It returns an array that holds 
 
 Calls the C function `rm_special_airy_bip_zeros`. It returns an array that holds the values in order. An input that the library cannot use throws `SpecialException`.
 
-## Numbers with an uncertainty
-
-A guide for all languages: [numbers with an uncertainty](https://github.com/ricemath/ricemath-special/blob/main/docs/guide/numbers-with-an-uncertainty.md).
-
-This section is for a measured input that has a standard deviation.
-Each function that has an uncertain form has a second overload that takes a `Measured` and returns a `MeasuredResult`.
-The plain call and the uncertain call, side by side:
-
-```java
-double plain = Special.erf(0.5);                              // a double
-MeasuredResult measured = Special.erf(new Measured(0.5, 0.01)); // value, stdDev, gradient, warnings
-```
-
-`measured.value()` has the same bits as `plain`. `measured.stdDev()` is the standard deviation of the result,
-and `measured.gradient()` holds the derivative for each measured input.
-An input that is near a limit gives the full result with a `near_limit` warning that names the input in `measured.warnings()`.
-A point where the C function gives an error throws `SpecialException` that names the reason and the input.
-`Special.erfPropagate(values, stdDevs, correlation)` takes arrays and an optional correlation matrix.
-Plain calls do not change: a call with `double` or `float` arguments compiles without a cast and gives the same bits as before.
-
 ### Version
 
 `string Version()` gives the version of the loaded C library. It has no input or unit.
@@ -982,6 +962,59 @@ The input is an encoded C code, with no unit. Calculation methods throw an excep
 
 `string ErrorKindName(int code)` gives the C name, such as `invalid_input`, for an encoded C code.
 The input and output have no unit.
+
+## Numbers with an uncertainty
+
+Plain calls do not change: the same signature, the same result bits, no new argument and no new dependency.
+This section is for a measured input that has a standard deviation.
+Each function that has an uncertain form has a second overload with the same name.
+Each real argument is a `Measured(Value, StdDev)`, in the order of the plain method.
+`Measured.Exact(x)` is an exact input. The result is a `MeasuredResult`.
+The plain call and the uncertain call, side by side:
+
+```csharp uncertain
+using RiceMath.Special;
+
+double plain = SpecialFunctions.Erf(0.5);
+MeasuredResult measured = SpecialFunctions.Erf(new Measured(0.5, 0.01));
+Console.WriteLine($"plain = {plain}");
+Console.WriteLine($"measured = {measured}");
+Console.WriteLine($"gradient = {measured.Gradient[0]}");
+
+MeasuredResult near = SpecialFunctions.ErfInv(new Measured(0.99, 0.01));
+Console.WriteLine($"near = {near}");
+Console.WriteLine($"warnings = {near.Warnings.Count}");
+
+try
+{
+    _ = new Measured(0.5, -1.0);
+}
+catch (SpecialException error)
+{
+    Console.WriteLine($"{error.Kind}: {error.Field}");
+}
+```
+
+Output:
+
+```text uncertain
+plain = 0.5204998778130465
+measured = 0.5204998778130465 +/- 0.008787825789354447
+gradient = 0.8787825789354448
+near = 1.8213863677184496 +/- 0.24450876473746427 [near_limit: an input is near a limit or a formula seam: p]
+warnings = 1
+BadStdDev: std_dev
+```
+
+`measured.Value` has the same bits as `plain`. `measured.StdDev` is the standard deviation of the result, in its unit.
+`measured.Gradient` holds the partial derivative for each input.
+An input within 2 standard deviations of its limit gives the full result and a `near_limit` warning that names the input.
+`ToString` shows the warnings, and `Warnings` lists them. A std_dev that is negative, infinite or NaN throws
+`SpecialException` of kind `BadStdDev`, and the message names `std_dev`.
+An output that is unavailable has a `Reason` and `IsAvailable` is false. To read `Value` or `StdDev` then throws
+`SpecialException` of kind `Unavailable` with the reason.
+`SpecialFunctions.ErfPropagate(values, stdDevs, correlation)` takes spans and an optional correlation matrix in row order.
+Count arguments of a function (such as `k` and `n` of `BinomialCdf`) must have `StdDev` 0.
 
 ## Release notes
 
