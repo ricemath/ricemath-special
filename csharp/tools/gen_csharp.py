@@ -124,7 +124,7 @@ def special_file(decls: list) -> str:
         if base == "ln_hyp1f1":
             out.extend(
                 (
-                    f"    /// <returns>An array of two values: ln|M| and the sign of M.</returns>\n",
+                    "    /// <returns>An array of two values: ln|M| and the sign of M.</returns>\n",
                     '    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>\n',
                     f"    public static {res}[] {name}({args})\n    {{\n",
                     "        ErrorDetail detail = default;\n",
