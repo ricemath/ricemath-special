@@ -113,6 +113,18 @@ Each section ends with a method line that names the formula. The words used ther
 | [`struve_h1`](#struve_h1) | `struve_h1_f32` | Gives the Struve function H1 of `x`. It is even. |
 | [`struve_l0`](#struve_l0) | `struve_l0_f32` | Gives the modified Struve function L0 of `x`. It is odd. |
 | [`struve_l1`](#struve_l1) | `struve_l1_f32` | Gives the modified Struve function L1 of `x`. It is even. |
+| [`hyp1f1`](#hyp1f1) | `hyp1f1_f32` | Gives Kummer's confluent hypergeometric function M(a, b, x), also written 1F1. |
+| [`hyp1f1_regularized`](#hyp1f1_regularized) | `hyp1f1_regularized_f32` | Gives M(a, b, x) divided by gamma(b). It stays finite when b is 0 or a negative whole number. |
+| [`hyperu`](#hyperu) | `hyperu_f32` | Gives the Tricomi confluent hypergeometric function U(a, b, x). |
+| [`hyp2f1`](#hyp2f1) | `hyp2f1_f32` | Gives the Gauss hypergeometric function 2F1(a, b; c; x) for a real `x`. |
+| [`hyp2f1_regularized`](#hyp2f1_regularized) | `hyp2f1_regularized_f32` | Gives 2F1(a, b; c; x) divided by gamma(c). It stays finite when c is 0 or a negative whole number. |
+| [`polylog`](#polylog) | `polylog_f32` | Gives the polylogarithm Li_s(x) of real order `s`. |
+| [`fermi_dirac`](#fermi_dirac) | `fermi_dirac_f32` | Gives the complete Fermi-Dirac integral of real order `s`. |
+| [`fermi_dirac_minus_half`](#fermi_dirac_minus_half) | `fermi_dirac_minus_half_f32` | Gives the Fermi-Dirac integral of order -1/2. |
+| [`fermi_dirac_half`](#fermi_dirac_half) | `fermi_dirac_half_f32` | Gives the Fermi-Dirac integral of order 1/2. |
+| [`fermi_dirac_three_halves`](#fermi_dirac_three_halves) | `fermi_dirac_three_halves_f32` | Gives the Fermi-Dirac integral of order 3/2. |
+| [`bose_einstein`](#bose_einstein) | `bose_einstein_f32` | Gives the complete Bose-Einstein integral of real order `s`. |
+| [`ln_hyp1f1`](#ln_hyp1f1) | `ln_hyp1f1_f32` | Gives the natural logarithm of |M(a, b, x)| and the sign of M, as a pair. Use it when M is too big to store. |
 
 ### `gamma`
 
