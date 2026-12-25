@@ -719,6 +719,8 @@ XLL_SYS=$($XLL_CC -print-sysroot)
 if [ -z "$XLL_SYS" ]; then XLL_SYS="/usr/$($XLL_CC -dumpmachine)"; fi
 clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- -std=c11 --target=x86_64-w64-mingw32 -Icapi/include -Iexcel-xll/src -isystem "$XLL_SYS/include"
 cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
+step "XLL: every uncertainty function of the C header has a _U form (coverage test)"
+cargo test --offline --locked $J --test xll_uncertain_coverage
 step "XLL: UDF harness under wine"
 cargo run --offline --locked $J --quiet -p ricemath-special-wasm --example fixture_results > target/xll/fixture_results.tsv
 WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_special.xll target/xll/fixture_results.tsv tests/fixtures
