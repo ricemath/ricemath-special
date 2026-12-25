@@ -56,3 +56,7 @@ Where the result overflows: `w(z)` with `Im z < 0` and `Im z^2 - Re z^2 > 709` (
 - The routes: route X (scipy) is not used; mpmath is the reference.
 - The Voigt profile for negative `gamma` or `sigma` is an error, not an extension by symmetry.
 - Other languages: the next tasks.
+
+## Languages
+
+Rust and Go have these functions now (`go/lambert_w.go`, `go/faddeeva.go`). Ada, WebAssembly and the Excel add-in do not have them yet.
