@@ -1577,6 +1577,20 @@ The Lambert W function `W(x)` is the inverse of `w exp(w)`: it solves `w exp(w) 
 
 **How it fits:** Part of the Lambert W family.
 
+## Python: functions added from the C library
+
+**What it is:** The Python package `pyrmathspecial` now has 22 more functions of the C library, each with an `_f32` form and a form for measured arguments (objects with `nominal` and `std_dev`): `beta_inc_c`, `binomial`, `binomial_cdf`, `dilog`, `dirichlet_eta`, `expint_e1`, `expint_en`, `f_cdf`, `f_sf`, `hurwitz_zeta`, `ln_binomial`, `ln_erfc`, `ln_normal_cdf`, `ln_normal_quantile`, `ln_pochhammer`, `normal_cdf`, `normal_quantile`, `normal_quantile_upper`, `polygamma`, `student_t_cdf`, `zeta`, `zetac`.
+
+**Inputs and result:** All inputs and the result are plain numbers without a unit. A chance is from 0 to 1, not in percent. The integer orders `n` of `expint_en` and `polygamma` are whole numbers.
+
+**Errors:** An input outside its limits raises `InvalidInputError` (also `ValueError`). A result that is not finite raises `NoValueError`. A solver that does not converge raises `NoConvergenceError`.
+
+**Example:** `pyrmathspecial.zetac(10.0)` gives `0.0009945751278180855`.
+
+**More detail:** Each function has its own section with the inputs table in the Python README.
+
+**How it fits:** These functions use the same C export as the other languages.
+
 ## Faddeeva function, complex error functions and Voigt profile
 
 The Faddeeva function `w(z) = exp(-z^2) erfc(-i z)` is the complex error function in the scaled form that does not overflow in the upper half plane. The crate has no complex type: a complex number is a pair `(re, im)`. Its real part is the Voigt line profile, the shape of a spectral line that has both Gaussian (Doppler) and Lorentz (collision, natural) broadening. The profile has unit area; `sigma = 0` gives the Lorentz profile and `gamma = 0` the Gaussian profile. These functions are in the Rust module `ricemath_special::faddeeva`; no other language has them yet.
@@ -1763,6 +1777,44 @@ The Faddeeva function `w(z) = exp(-z^2) erfc(-i z)` is the complex error functio
 **How it fits:** See [voigt_profile](#voigt_profile).
 
 **Uncertain form:** `voigt_profile_u` (Rust) takes one measured number (value, std_dev) for each input, in the order of the plain call `voigt_profile`. **Limits that give a warning:** x finite; sigma and gamma finite and at least 0, not both 0; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** corners (the result is given with a near_limit warning and the larger std_dev) at sigma=0 (Lorentz formula), gamma=0 (one-sided slope in gamma) and where the method of the Faddeeva function switches at |z|=5 and Im z=1; no jump is known inside the range. An output with no finite slope is unavailable and the reason is given; a function with one output then gives an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
+## Gauss hypergeometric function
+
+The Gauss hypergeometric function `F(a, b; c; x) = sum (a)_s (b)_s x^s / ((c)_s s!)` has real arguments here. Many distribution functions and Legendre functions are special cases of it. These functions are in the Rust module `ricemath_special::hyp2f1`; no other language has them yet. In this first stage only the direct series is used: where it cannot give a relative error of 1e-13, the answer is the error "not supported".
+
+### hyp2f1
+
+**In plain words:** Gives the Gauss hypergeometric function `F(a, b; c; x)`.
+
+**Inputs:**
+- `a`, `b`, `c`, `x`: real numbers, no unit, finite; `c` is not within 1e-9 of `0, -1, -2, ...`
+
+**Result:** The value `F(a, b; c; x)`, no unit. `F(a, b; c; 0) = 1`.
+
+**It fails when:** an argument is not finite, or `c` is within 1e-9 of `0, -1, -2, ...` (invalid input); or the direct series cannot give the tolerance, for example for `x` above 0.9 or at or below -1 (no value, "not supported"). When `a` or `b` is a whole number `<= 0`, the sum is finite and is done for every `x`.
+
+**Method:** The series, with the terms made by their ratio and summed in double-double arithmetic. The sum of the absolute terms gives a bound of the lost digits; a bound above 1e-15 gives "not supported".
+
+**More detail:** The error is below 1e-13 relative in the tests. For example `hyp2f1(1.0_f64, 1.0, 2.0, 0.5)` is `2 ln 2 = 1.3862943611198906`.
+
+**How it fits:** [hyp2f1_regularized](#hyp2f1_regularized) divides it by `Gamma(c)`.
+
+### hyp2f1_regularized
+
+**In plain words:** Gives the regularized Gauss hypergeometric function `F(a, b; c; x) / Gamma(c)`.
+
+**Inputs:**
+- `a`, `b`, `c`, `x`: as for [hyp2f1](#hyp2f1)
+
+**Result:** The value `F(a, b; c; x) / Gamma(c)`, no unit.
+
+**It fails when:** as [hyp2f1](#hyp2f1); in this stage `c` at `0, -1, -2, ...` is also an invalid input, and `Gamma(c)` with no finite value gives "not supported".
+
+**Method:** [hyp2f1](#hyp2f1) divided by [gamma](#gamma) of `c`.
+
+**More detail:** For example `hyp2f1_regularized(1.0_f64, 1.0, 2.0, 0.5)` is `1.3862943611198906`, because `Gamma(2) = 1`.
+
+**How it fits:** Built on [hyp2f1](#hyp2f1).
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
