@@ -1672,7 +1672,7 @@ f_pair!("The pair `(S, C)` of the Fresnel integrals written to `out_a` and `out_
 f_pair!("The pair `(Si, Ci)` written to `out_a` and `out_b`; see the core module.", rm_special_sin_cos_integral, rm_special_sin_cos_integral_f32, ricemath_special::trig_integrals::sin_cos_integral, x);
 
 macro_rules! f_pair_nu {
-    ($doc:literal, $name:ident, $f32:ident, $core:path) => {
+    ($doc:literal, $name:ident, $f32:ident, $core:path, nu, x) => {
         f_pair_nu!(@emit $doc, $name, $core, f64);
         f_pair_nu!(@emit $doc, $f32, $core, f32);
     };
@@ -1719,7 +1719,7 @@ macro_rules! f_pair_nu {
 }
 
 macro_rules! f_zero_nk {
-    ($doc:literal, $name:ident, $f32:ident, $core:path) => {
+    ($doc:literal, $name:ident, $f32:ident, $core:path, n, k) => {
         f_zero_nk!(@emit $doc, $name, $core, f64);
         f_zero_nk!(@emit $doc, $f32, $core, f32);
     };
@@ -1740,7 +1740,7 @@ macro_rules! f_zero_nk {
 }
 
 macro_rules! f_zeros_n {
-    ($doc:literal, $name:ident, $f32:ident, $core:path) => {
+    ($doc:literal, $name:ident, $f32:ident, $core:path, n) => {
         f_zeros_n!(@emit $doc, $name, $core, f64);
         f_zeros_n!(@emit $doc, $f32, $core, f32);
     };
@@ -1773,14 +1773,14 @@ f2!("The scaled function `exp(-x) I_nu(x)`; see the core module for its domain."
 #[rustfmt::skip]
 f2!("The scaled function `exp(x) K_nu(x)`; see the core module for its domain.", rm_special_bessel_k_nu_scaled, rm_special_bessel_k_nu_scaled_f32, ricemath_special::bessel_real::bessel_k_nu_scaled, nu, x);
 #[rustfmt::skip]
-f_pair_nu!("The pair `(J_nu, Y_nu)` written to `out_a` and `out_b`; see the core module.", rm_special_bessel_jy_nu, rm_special_bessel_jy_nu_f32, ricemath_special::bessel_real::bessel_jy_nu);
+f_pair_nu!("The pair `(J_nu, Y_nu)` written to `out_a` and `out_b`; see the core module.", rm_special_bessel_jy_nu, rm_special_bessel_jy_nu_f32, ricemath_special::bessel_real::bessel_jy_nu, nu, x);
 #[rustfmt::skip]
-f_pair_nu!("The pair `(I_nu, K_nu)` written to `out_a` and `out_b`; see the core module.", rm_special_bessel_ik_nu, rm_special_bessel_ik_nu_f32, ricemath_special::bessel_real::bessel_ik_nu);
+f_pair_nu!("The pair `(I_nu, K_nu)` written to `out_a` and `out_b`; see the core module.", rm_special_bessel_ik_nu, rm_special_bessel_ik_nu_f32, ricemath_special::bessel_real::bessel_ik_nu, nu, x);
 #[rustfmt::skip]
-f_zero_nk!("The k-th positive zero of `J_n`; see the core module for its domain.", rm_special_bessel_j_zero, rm_special_bessel_j_zero_f32, ricemath_special::bessel_zeros::bessel_j_zero);
+f_zero_nk!("The k-th positive zero of `J_n`; see the core module for its domain.", rm_special_bessel_j_zero, rm_special_bessel_j_zero_f32, ricemath_special::bessel_zeros::bessel_j_zero, n, k);
 #[rustfmt::skip]
-f_zero_nk!("The k-th positive zero of `Y_n`; see the core module for its domain.", rm_special_bessel_y_zero, rm_special_bessel_y_zero_f32, ricemath_special::bessel_zeros::bessel_y_zero);
+f_zero_nk!("The k-th positive zero of `Y_n`; see the core module for its domain.", rm_special_bessel_y_zero, rm_special_bessel_y_zero_f32, ricemath_special::bessel_zeros::bessel_y_zero, n, k);
 #[rustfmt::skip]
-f_zero_nk!("The k-th positive zero of `J_n'`; see the core module for its domain.", rm_special_bessel_j_prime_zero, rm_special_bessel_j_prime_zero_f32, ricemath_special::bessel_zeros::bessel_j_prime_zero);
+f_zero_nk!("The k-th positive zero of `J_n'`; see the core module for its domain.", rm_special_bessel_j_prime_zero, rm_special_bessel_j_prime_zero_f32, ricemath_special::bessel_zeros::bessel_j_prime_zero, n, k);
 #[rustfmt::skip]
-f_zeros_n!("Fills `out[0..len]` with the first `len` positive zeros of `J_n`; see the core module.", rm_special_bessel_j_zeros, rm_special_bessel_j_zeros_f32, ricemath_special::bessel_zeros::bessel_j_zeros);
+f_zeros_n!("Fills `out[0..len]` with the first `len` positive zeros of `J_n`; see the core module.", rm_special_bessel_j_zeros, rm_special_bessel_j_zeros_f32, ricemath_special::bessel_zeros::bessel_j_zeros, n);

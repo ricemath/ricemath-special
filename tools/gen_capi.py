@@ -37,7 +37,10 @@ GROUPS = {
     "fresnel_c": "Fresnel integrals", "sin_integral": "sine and cosine integrals",
     "expint_ein": "exponential integral Ei and logarithmic integral",
 }
-PAIRS = {"fresnel": "S, C", "sin_cos_integral": "Si, Ci"}
+PAIRS = {
+    "fresnel": "S, C", "sin_cos_integral": "Si, Ci",
+    "bessel_jy_nu": "J_nu, Y_nu", "bessel_ik_nu": "I_nu, K_nu",
+}
 ORDER_TYPES = {"_order": "uint32_t", "_int": "int32_t"}
 BESSEL = [
     *("j0", "j1", "y0", "y1", "i0", "i1", "i0e", "i1e", "k0", "k1", "k0e", "k1e"),
@@ -72,6 +75,12 @@ EXTRA_MODULES = (
     | dict.fromkeys(
         ["expint_ein", "expint_ei", "expint_ei_scaled", "log_integral", "log_integral_offset"],
         "expint_ei")
+    | dict.fromkeys(
+        ["bessel_" + n for n in ("j_nu", "y_nu", "i_nu", "k_nu", "i_nu_scaled", "k_nu_scaled",
+                                 "jy_nu", "ik_nu")], "bessel_real")
+    | dict.fromkeys(
+        ["bessel_j_zero", "bessel_y_zero", "bessel_j_prime_zero", "bessel_j_zeros"],
+        "bessel_zeros")
     | dict.fromkeys(STABLE, "stable")
     | dict.fromkeys(["struve_h0", "struve_h1", "struve_l0", "struve_l1"], "struve")
     | dict.fromkeys(
@@ -155,6 +164,13 @@ def export(line: str, number: int) -> str:
     if signature == ("$name(x: $ty, out_a: *mut $ty, out_b: *mut $ty, "
                      "detail: *mut RmSpecialErrorDetail) -> i32"):
         return ""
+    if signature in (
+        ("$name(nu: $ty, x: $ty, out_a: *mut $ty, out_b: *mut $ty, "
+         "detail: *mut RmSpecialErrorDetail) -> i32"),
+        "$name(n: u32, k: u32, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32",
+        "$name(n: u32, out: *mut $ty, len: u64, detail: *mut RmSpecialErrorDetail) -> i32",
+    ):
+        return ""
     ordered = "$name(n: u32, x: $ty, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32"
     if signature == ordered:
         return ""
@@ -165,7 +181,7 @@ def export(line: str, number: int) -> str:
 def functions(line: str, number: int) -> list[str]:
     """Map a supported f1, f2 or f3 invocation in source order."""
     pattern = (
-        r'f([123]|_order|_int|_fill|_zeros|_quad|_pair|_cpair|_ok[123])!\("(?:[^"\\]|\\.)*", '
+        r'f([123]|_order|_int|_fill|_pair_nu|_zero_nk|_zeros_n|_zeros|_quad|_pair|_cpair|_ok[123])!\("(?:[^"\\]|\\.)*", '
         r"(\w+, \w+, [\w:]+(?:, \w+)*)\);"
     )
     match = re.fullmatch(pattern, line)
@@ -188,6 +204,9 @@ def functions(line: str, number: int) -> list[str]:
         "_zeros": 1,
         "_quad": 1,
         "_pair": 1,
+        "_pair_nu": 2,
+        "_zero_nk": 2,
+        "_zeros_n": 1,
     }
     wanted = counts[match[1]] if match[1] in counts else int(match[1])
     if (len(args) != wanted or single != name + "_f32"
@@ -203,6 +222,20 @@ def functions(line: str, number: int) -> list[str]:
             lead = kind + " x, " if match[1] == "_fill" else ""
             result.append("int32_t " + symbol + "(" + lead + kind + " *out, uint64_t len, "
                           "rm_special_error_detail *detail);")
+            continue
+        if match[1] == "_pair_nu":
+            result.extend((
+                "/* out_a and out_b receive the pair (" + PAIRS[short] + ") */",
+                "int32_t " + symbol + "(" + kind + " nu, " + kind + " x, " + kind + " *out_a, "
+                + kind + " *out_b, rm_special_error_detail *detail);"))
+            continue
+        if match[1] == "_zero_nk":
+            result.append("int32_t " + symbol + "(uint32_t n, uint32_t k, " + kind
+                          + " *out, rm_special_error_detail *detail);")
+            continue
+        if match[1] == "_zeros_n":
+            result.append("int32_t " + symbol + "(uint32_t n, " + kind
+                          + " *out, uint64_t len, rm_special_error_detail *detail);")
             continue
         if match[1] == "_cpair":
             result.extend((
@@ -274,7 +307,7 @@ def generate(source: str) -> str:
         elif pending_export:
             output.extend(filter(None, [export(line, number)]))
             pending_export = False
-        elif re.match(r"f(?:\d+|_order|_int|_fill|_zeros|_quad|_pair|_cpair|_ok\d)!\((?!@)", line):
+        elif re.match(r"f(?:\d+|_order|_int|_fill|_pair_nu|_zero_nk|_zeros_n|_zeros|_quad|_pair|_cpair|_ok\d)!\((?!@)", line):
             output.extend(functions(line, number))
     return "\n".join([*output, "\n#ifdef __cplusplus\n}\n#endif\n#endif\n"])
 
