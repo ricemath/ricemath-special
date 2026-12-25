@@ -3,3 +3,4 @@
 - Add tools/check_user_text.py + self-test, wire step into tools/gate.sh.
 - Run only the new check and cargo test for touched modules; skip full gate.
 - 09:32 edits via python replace script; next: checker tool + gate step
+- 09:33 checker + gate step done; checker repo run ok; next: test cargo for polylog/bessel_real quickly, commit
