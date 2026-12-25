@@ -1,4 +1,5 @@
 package Math::RiceMath::Special::Stable;
+## no critic (ErrorHandling::RequireCarping) -- Preserve structured C exception objects.
 use 5.020;
 use strict;
 use warnings;
@@ -10,6 +11,18 @@ use Math::RiceMath::Special::Error;
 
 our $VERSION = 'v0.1.2';
 our @EXPORT_OK;
+
+sub _invalid {
+    my ( $field, $reason ) = @_;
+    return Math::RiceMath::Special::Error::InvalidInput->throw(
+        status    => 1,
+        kind      => 1,
+        kind_name => 'invalid_input',
+        field     => $field,
+        reason    => $reason,
+        message   => "invalid_input: $field $reason",
+    );
+}
 
 # Stable helpers: plain numbers only (no uncertain form here), f64 and f32.
 my @stable = (
@@ -37,10 +50,10 @@ my @stable = (
 # A Perl array reference to a packed buffer and its length.
 sub _pack_values {
     my ( $name, $type, $values ) = @_;
-    Math::RiceMath::Special::_invalid( $name, 'expected an array reference of numbers' )
+    _invalid( $name, 'expected an array reference of numbers' )
         if ref $values ne 'ARRAY';
     for my $v ( @{$values} ) {
-        Math::RiceMath::Special::_invalid( $name, 'expected only numbers' )
+        _invalid( $name, 'expected only numbers' )
             if ref $v || !looks_like_number( $v // q{} );
     }
     return pack( ( $type eq 'float' ? 'f<' : 'd<' ) . '*', @{$values} );
@@ -60,7 +73,7 @@ sub _install_scalar_stable {
                     Math::RiceMath::Special::Error::InvalidInput->throw(
                         message => "$public requires " . scalar @{$arguments} . ' arguments' );
                 }
-                Math::RiceMath::Special::_invalid( $arguments->[0], "$public takes plain numbers" )
+                _invalid( $arguments->[0], "$public takes plain numbers" )
                     if grep {ref} @_;
                 $function
                     //= Math::RiceMath::Special::FFI::instance()
@@ -100,7 +113,7 @@ sub _install_slice_stable {
                 my $x = _pack_values( 'x', $type, $_[0] );
                 my $w = $weighted ? _pack_values( 'w', $type, $_[1] ) : q{};
                 my $n = scalar @{ $_[0] };
-                Math::RiceMath::Special::_invalid( 'w', 'must have as many values as x' )
+                _invalid( 'w', 'must have as many values as x' )
                     if $weighted && @{ $_[1] } != $n;
                 $x .= "\0" x 8 if $x eq q{};               # a valid address even for an empty array
                 $w .= "\0" x 8 if $weighted && $w eq q{};
