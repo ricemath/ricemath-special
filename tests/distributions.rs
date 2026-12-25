@@ -37,7 +37,10 @@ fn rows_meet_their_tolerance_and_errors_name_the_argument() {
     let mut counts = std::collections::BTreeMap::<String, usize>::new();
     let mut worst = 0.0_f64;
     let mut fails: Vec<String> = Vec::new();
-    for line in DATA.lines().filter(|l| !l.starts_with('#') && !l.starts_with("function")) {
+    for line in DATA
+        .lines()
+        .filter(|l| !l.starts_with('#') && !l.starts_with("function"))
+    {
         let f: Vec<&str> = line.split('\t').collect();
         assert_eq!(f.len(), 8, "{line}");
         let (name, a, b, c) = (f[0], num(f[1]), num(f[2]), num(f[3]));
@@ -59,24 +62,45 @@ fn rows_meet_their_tolerance_and_errors_name_the_argument() {
                 continue;
             }
         };
-        let err = if want == 0.0 { y.abs() } else { ((y - want) / want).abs() };
+        let err = if want == 0.0 {
+            y.abs()
+        } else {
+            ((y - want) / want).abs()
+        };
         worst = worst.max(err / tol);
         if err > tol {
-            fails.push(format!("{name} {a:e} {b:e} {c:e}: got {y:e} want {want:e} err {err:e} tol {tol:e}"));
+            fails.push(format!(
+                "{name} {a:e} {b:e} {c:e}: got {y:e} want {want:e} err {err:e} tol {tol:e}"
+            ));
         }
         if f[5] != "-" && !(name == "neg_binomial_cdf" && b.fract() != 0.0) {
             let x: f64 = f[5].parse().unwrap();
-            let xe = if want == 0.0 { (x - want).abs() } else { ((x - want) / want).abs() };
-            assert!(xe <= 1e-4 || (x - want).abs() <= 1e-12, "route X {line}: {x:e}");
+            let xe = if want == 0.0 {
+                (x - want).abs()
+            } else {
+                ((x - want) / want).abs()
+            };
+            assert!(
+                xe <= 1e-4 || (x - want).abs() <= 1e-12,
+                "route X {line}: {x:e}"
+            );
         }
         *counts.entry(name.to_string()).or_default() += 1;
     }
     assert_eq!(counts.len(), 16, "{counts:?}");
     for (name, n) in &counts {
-        assert!(*n >= 60 || name == "student_t_two_sided_quantile", "{name}: {n} rows");
+        assert!(
+            *n >= 60 || name == "student_t_two_sided_quantile",
+            "{name}: {n} rows"
+        );
     }
     assert!(worst.is_finite());
-    assert!(fails.is_empty(), "{} rows over tolerance:\n{}", fails.len(), fails.join("\n"));
+    assert!(
+        fails.is_empty(),
+        "{} rows over tolerance:\n{}",
+        fails.len(),
+        fails.join("\n")
+    );
 }
 
 #[test]
@@ -126,12 +150,17 @@ fn identities_between_functions() {
         assert!((chi2_cdf(x, 2.0).unwrap() - (1.0 - (-x / 2.0).exp())).abs() < 1e-15);
         assert!((chi2_cdf(x, 4.0).unwrap() + chi2_sf(x, 4.0).unwrap() - 1.0).abs() < 1e-15);
         assert!((poisson_cdf(3.0, x).unwrap() + poisson_sf(3.0, x).unwrap() - 1.0).abs() < 1e-15);
-        assert!((student_t_sf(x, 5.0).unwrap() + student_t_cdf(5.0, x).unwrap() - 1.0).abs() < 1e-15);
+        assert!(
+            (student_t_sf(x, 5.0).unwrap() + student_t_cdf(5.0, x).unwrap() - 1.0).abs() < 1e-15
+        );
     }
     let t = student_t_ppf(0.975_f64, 1.0).unwrap();
     assert!((t - (0.475 * core::f64::consts::PI).tan()).abs() < 1e-12);
     assert_eq!(student_t_ppf(0.5_f64, 7.0).unwrap(), 0.0);
-    let (lo, hi) = (student_t_ppf(0.2_f64, 7.0).unwrap(), student_t_ppf(0.8_f64, 7.0).unwrap());
+    let (lo, hi) = (
+        student_t_ppf(0.2_f64, 7.0).unwrap(),
+        student_t_ppf(0.8_f64, 7.0).unwrap(),
+    );
     assert!(((lo + hi) / hi).abs() < 1e-15, "{lo} {hi}");
     let c = student_t_two_sided_quantile(0.95_f64, 9.0).unwrap();
     assert_eq!(c, student_t_ppf(0.975_f64, 9.0).unwrap());

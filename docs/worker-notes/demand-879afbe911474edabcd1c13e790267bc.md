@@ -1,0 +1,4 @@
+- Gate failure found: tools/lint/check_fn_docs.py (tests/fn_docs.rs) said 16 functions in src/distributions.rs lacked # Usage and # See also.
+- Added both sections to each function; ran cargo fmt (module order in src/lib.rs).
+- check_specs and check_fixtures pass. Tests distributions and fn_docs pass.
+- tools/lint/fix_dist_docs_once.py is a one-off helper that I could not delete (rm denied); the next run or the owner may remove it.
