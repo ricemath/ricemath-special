@@ -81,7 +81,7 @@ def listed(root: pathlib.Path) -> set[str]:
 
 def check(root: pathlib.Path) -> list[str]:
     """Return the error lines."""
-    errors = check_facts(root) + check_sources(root)
+    errors = []
     table = table_names(root)
     for mod, name in fitting(root):
         if name not in table:
@@ -209,6 +209,8 @@ def main() -> None:
                 print(name)
         return
     errors = check(root)
+    if "--root" not in args or "--docs" in args:
+        errors += check_facts(root) + check_sources(root)
     for e in errors:
         print(f"check_bulk: {e}", file=sys.stderr)
     if errors:
