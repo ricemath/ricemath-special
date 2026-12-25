@@ -1,5 +1,5 @@
 function [y, err] = airy_aipe(x)
-%AIRY_AIPE Special function airy_aipe (group: inverse incomplete beta), element by element.
+%AIRY_AIPE Special function airy_aipe (group: stable helpers), element by element.
 %   Y = ricemath.special.airy_aipe(x) calls the ricemath special C library.
 %
 %   Inputs (real arrays, dimensionless; scalars broadcast, other sizes must agree):

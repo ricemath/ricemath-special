@@ -1,5 +1,5 @@
 function [y, err] = struve_l0(x)
-%STRUVE_L0 Special function struve_l0 (group: inverse incomplete beta), element by element.
+%STRUVE_L0 Special function struve_l0 (group: stable helpers), element by element.
 %   Y = ricemath.special.struve_l0(x) calls the ricemath special C library.
 %
 %   Inputs (real arrays, dimensionless; scalars broadcast, other sizes must agree):

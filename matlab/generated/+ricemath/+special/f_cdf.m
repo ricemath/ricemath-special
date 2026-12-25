@@ -1,5 +1,5 @@
 function [y, err] = f_cdf(d1, d2, x)
-%F_CDF Special function f_cdf (group: inverse incomplete beta), element by element.
+%F_CDF Special function f_cdf (group: stable helpers), element by element.
 %   Y = ricemath.special.f_cdf(d1, d2, x) calls the ricemath special C library.
 %
 %   Inputs (real arrays, dimensionless; scalars broadcast, other sizes must agree):

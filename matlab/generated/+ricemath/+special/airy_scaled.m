@@ -1,5 +1,5 @@
 function [y, err] = airy_scaled(x)
-%AIRY_SCALED Special function airy_scaled (group: out points to four values: Ai, Ai', Bi, Bi'), element by element.
+%AIRY_SCALED Special function airy_scaled (group: stable helpers), element by element.
 %   Y = ricemath.special.airy_scaled(x) calls the ricemath special C library.
 %
 %   Inputs (real arrays, dimensionless; scalars broadcast, other sizes must agree):

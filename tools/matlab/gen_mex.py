@@ -14,7 +14,7 @@ HEADER = ROOT / "capi" / "include" / "ricemath_special.h"
 OUT = ROOT / "matlab" / "generated"
 PKG = "+ricemath/+special"
 DECL = re.compile(
-    r"^int32_t rm_special_(\w+)\((.*), (?:double|float) \*out, "
+    r"^int32_t rm_special_(\w+)\(((?!const ).*), (?:double|float) \*out, "
     r"rm_special_error_detail \*detail\);$"
 )
 UNCERTAIN_HEADER = ROOT / "capi" / "include" / "ricemath_special_uncertain.h"
@@ -31,7 +31,8 @@ def parse_header() -> list[dict]:
     for line in HEADER.read_text().splitlines():
         match = DECL.match(line)
         if match is None:
-            if GROUP.match(line) and not line.startswith("/* Generated"):
+            # A comment with a colon or a semicolon notes one declaration; it names no group.
+            if GROUP.match(line) and not line.startswith("/* Generated") and not re.search("[:;]", line):
                 group = GROUP.match(line).group(1)
             continue
         args = [tuple(a.rsplit(" ", 1)) for a in match.group(2).split(", ")]

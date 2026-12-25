@@ -1,5 +1,5 @@
 function [y, err] = airy_ai(x)
-%AIRY_AI Special function airy_ai (group: inverse incomplete beta), element by element.
+%AIRY_AI Special function airy_ai (group: stable helpers), element by element.
 %   Y = ricemath.special.airy_ai(x) calls the ricemath special C library.
 %
 %   Inputs (real arrays, dimensionless; scalars broadcast, other sizes must agree):
