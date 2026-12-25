@@ -58,7 +58,7 @@ sub rows {
 # Given the reference rows, when each new function runs, then it is within k eps scale of the reference.
 for my $pair ( [ 'f64', q{}, 2.220446049250313e-16 ], [ 'f32', '_f32', 1.1920928955078125e-07 ] ) {
     my ( $label, $suffix, $eps ) = @{$pair};
-    my ( $airy, $bessel ) = ( "airy$suffix", "bessel$suffix" );
+    my ( $airy, $bessel );
     $airy   = $label eq 'f32' ? 'airy_f32.tsv'   : 'airy.tsv';
     $bessel = $label eq 'f32' ? 'bessel_f32.tsv' : 'bessel.tsv';
     my ( $checked, @bad ) = (0);
@@ -111,8 +111,8 @@ for my $call (
     )
 {
     my ( $name, $code ) = @{$call};
-    ok( dies { $code->() }, "$name throws" );
-    isa_ok( $@, ['Math::RiceMath::Special::Error::InvalidInput'], "$name throws InvalidInput" );
+    my $error = dies { $code->() };
+    isa_ok( $error, ['Math::RiceMath::Special::Error::InvalidInput'], "$name throws InvalidInput" );
 }
 
 done_testing;
