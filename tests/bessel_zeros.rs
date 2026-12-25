@@ -1,5 +1,5 @@
-//! Zeros of J_n, Y_n and J_n' (spec/bessel_zeros.yaml). Routes: O (mpmath table in
-//! tests/data/bessel_zeros/zeros.tsv), P (sign-change count, residual, errors). Route X (scipy)
+//! Zeros of `J_n`, `Y_n` and `J_n'` (`spec/bessel_zeros.yaml`). Routes: O (mpmath table in
+//! `tests/data/bessel_zeros/zeros.tsv`), P (sign-change count, residual, errors). Route X (scipy)
 //! is not used: scipy has no table here; the mpmath rows cover the same pairs.
 
 use ricemath_special::bessel::{bessel_jn, bessel_yn};
@@ -53,17 +53,17 @@ fn given_reference_rows_when_zero_computed_then_within_4_ulp() {
 #[test]
 fn given_spot_values_when_called_then_match() {
     let spots = [
-        (bessel_j_zero::<f64>(0, 1).unwrap(), 2.4048255576957728),
-        (bessel_j_zero::<f64>(1, 1).unwrap(), 3.8317059702075123),
-        (bessel_j_zero::<f64>(0, 5).unwrap(), 14.930917708487786),
-        (bessel_y_zero::<f64>(0, 1).unwrap(), 0.89357696627916752),
+        (bessel_j_zero::<f64>(0, 1).unwrap(), 2.404_825_557_695_773),
+        (bessel_j_zero::<f64>(1, 1).unwrap(), 3.831_705_970_207_512_5),
+        (bessel_j_zero::<f64>(0, 5).unwrap(), 14.930_917_708_487_787),
+        (bessel_y_zero::<f64>(0, 1).unwrap(), 0.893_576_966_279_167_5),
         (
             bessel_j_prime_zero::<f64>(1, 1).unwrap(),
-            1.8411837813406593,
+            1.841_183_781_340_659_3,
         ),
         (
             bessel_j_prime_zero::<f64>(0, 1).unwrap(),
-            3.8317059702075123,
+            3.831_705_970_207_512_5,
         ),
     ];
     for (got, want) in spots {
@@ -76,7 +76,10 @@ fn given_fill_when_called_then_equals_single_calls_and_f32_works() {
     let mut z = [0.0_f64; 12];
     bessel_j_zeros(3, &mut z).unwrap();
     for (i, v) in z.iter().enumerate() {
-        assert_eq!(*v, bessel_j_zero::<f64>(3, i as u32 + 1).unwrap());
+        assert_eq!(
+            *v,
+            bessel_j_zero::<f64>(3, u32::try_from(i).unwrap() + 1).unwrap()
+        );
     }
     let s = bessel_j_zero::<f32>(0, 1).unwrap();
     assert!((f64::from(s) - 2.404_825_557_695_773).abs() < 3e-7);
@@ -102,9 +105,9 @@ fn given_limited_arguments_when_invalid_then_error() {
 fn given_a_zero_when_residual_then_below_4_ulp_times_slope() {
     for (n, k) in [(0_u32, 7_u32), (5, 20), (20, 50), (100, 3), (60, 400)] {
         let z = bessel_j_zero::<f64>(n, k).unwrap();
-        let v = bessel_jn(n as i32, z).unwrap().abs();
-        let slope = (bessel_jn(n as i32 - 1, z).unwrap()
-            - n as f64 / z * bessel_jn(n as i32, z).unwrap())
+        let v = bessel_jn(i32::try_from(n).unwrap(), z).unwrap().abs();
+        let slope = (bessel_jn(i32::try_from(n).unwrap() - 1, z).unwrap()
+            - f64::from(n) / z * bessel_jn(i32::try_from(n).unwrap(), z).unwrap())
         .abs();
         assert!(v <= 4.0 * ulp(z) * slope + 1e-300, "n={n} k={k} {v:e}");
     }
@@ -118,7 +121,7 @@ fn given_small_orders_when_grid_scanned_then_sign_changes_equal_k() {
     for n in 0..=20_u32 {
         for which in 0..3 {
             let f = |x: f64| -> f64 {
-                let ni = n as i32;
+                let ni = i32::try_from(n).unwrap();
                 match which {
                     0 => bessel_jn(ni, x).unwrap(),
                     1 => bessel_yn(ni, x).unwrap(),
@@ -126,7 +129,8 @@ fn given_small_orders_when_grid_scanned_then_sign_changes_equal_k() {
                         if n == 0 {
                             -bessel_jn(1, x).unwrap()
                         } else {
-                            bessel_jn(ni - 1, x).unwrap() - n as f64 / x * bessel_jn(ni, x).unwrap()
+                            bessel_jn(ni - 1, x).unwrap()
+                                - f64::from(n) / x * bessel_jn(ni, x).unwrap()
                         }
                     }
                 }
@@ -137,17 +141,22 @@ fn given_small_orders_when_grid_scanned_then_sign_changes_equal_k() {
                 _ => bessel_j_prime_zero::<f64>(n, k).unwrap(),
             };
             let last = zero(50);
-            let m = ((last - x0) / h) as usize + 3;
+            let m = (0_u32..10_000_000)
+                .take_while(|&i| x0 + h * f64::from(i) <= last + 3.0 * h)
+                .count();
             let mut prefix = vec![0_u32; m + 1];
             let mut prev = f(x0) > 0.0;
             for i in 1..=m {
-                let cur = f(x0 + h * i as f64) > 0.0;
+                let cur = f(x0 + h * f64::from(u32::try_from(i).unwrap())) > 0.0;
                 prefix[i] = prefix[i - 1] + u32::from(cur != prev);
                 prev = cur;
             }
             for k in 1..=50 {
                 let z = zero(k);
-                let i = ((z - x0) / h).ceil() as usize; // first grid point at or above z
+                let i = (0_u32..10_000_000)
+                    .find(|&i| x0 + h * f64::from(i) >= z)
+                    .map(|i| usize::try_from(i).unwrap())
+                    .unwrap(); // first grid point at or above z
                 assert_eq!(prefix[i], k, "which={which} n={n} k={k}");
                 assert_eq!(prefix[i - 1], k - 1, "which={which} n={n} k={k}");
             }
