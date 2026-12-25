@@ -1276,6 +1276,198 @@ static int32_t rm_adapt_airy_scaled(const double *a, int single, double *out,
     return code;
 }
 
+static int32_t rm_adapt_hyp1f1(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_hyp1f1_f32((float)a[0], (float)a[1], (float)a[2], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_hyp1f1(a[0], a[1], a[2], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_hyp1f1_regularized(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_hyp1f1_regularized_f32((float)a[0], (float)a[1], (float)a[2], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_hyp1f1_regularized(a[0], a[1], a[2], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_hyperu(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_hyperu_f32((float)a[0], (float)a[1], (float)a[2], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_hyperu(a[0], a[1], a[2], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_ln_hyp1f1(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_ln_hyp1f1_f32((float)a[0], (float)a[1], (float)a[2], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_ln_hyp1f1(a[0], a[1], a[2], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_hyp2f1(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_hyp2f1_f32((float)a[0], (float)a[1], (float)a[2], (float)a[3], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_hyp2f1(a[0], a[1], a[2], a[3], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_hyp2f1_regularized(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_hyp2f1_regularized_f32((float)a[0], (float)a[1], (float)a[2], (float)a[3], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_hyp2f1_regularized(a[0], a[1], a[2], a[3], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_polylog(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_polylog_f32((float)a[0], (float)a[1], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_polylog(a[0], a[1], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_fermi_dirac(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_fermi_dirac_f32((float)a[0], (float)a[1], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_fermi_dirac(a[0], a[1], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_fermi_dirac_minus_half(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_fermi_dirac_minus_half_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_fermi_dirac_minus_half(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_fermi_dirac_half(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_fermi_dirac_half_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_fermi_dirac_half(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_fermi_dirac_three_halves(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_fermi_dirac_three_halves_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_fermi_dirac_three_halves(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_bose_einstein(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_bose_einstein_f32((float)a[0], (float)a[1], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_bose_einstein(a[0], a[1], out, detail);
+    }
+    return code;
+}
+
 static const rm_entry rm_table[] = {
 
     {"gamma", 1, 0u, 0u, rm_adapt_gamma},
@@ -1434,9 +1626,33 @@ static const rm_entry rm_table[] = {
 
     {"airy_scaled", 1, 0u, 0u, rm_adapt_airy_scaled},
 
+    {"hyp1f1", 3, 0u, 0u, rm_adapt_hyp1f1},
+
+    {"hyp1f1_regularized", 3, 0u, 0u, rm_adapt_hyp1f1_regularized},
+
+    {"hyperu", 3, 0u, 0u, rm_adapt_hyperu},
+
+    {"ln_hyp1f1", 3, 0u, 0u, rm_adapt_ln_hyp1f1},
+
+    {"hyp2f1", 4, 0u, 0u, rm_adapt_hyp2f1},
+
+    {"hyp2f1_regularized", 4, 0u, 0u, rm_adapt_hyp2f1_regularized},
+
+    {"polylog", 2, 0u, 0u, rm_adapt_polylog},
+
+    {"fermi_dirac", 2, 0u, 0u, rm_adapt_fermi_dirac},
+
+    {"fermi_dirac_minus_half", 1, 0u, 0u, rm_adapt_fermi_dirac_minus_half},
+
+    {"fermi_dirac_half", 1, 0u, 0u, rm_adapt_fermi_dirac_half},
+
+    {"fermi_dirac_three_halves", 1, 0u, 0u, rm_adapt_fermi_dirac_three_halves},
+
+    {"bose_einstein", 2, 0u, 0u, rm_adapt_bose_einstein},
+
 };
 
-enum { RM_TABLE_SIZE = 78 };
+enum { RM_TABLE_SIZE = 90 };
 
 typedef struct rm_uresult {
     double value, sd, grad[4];

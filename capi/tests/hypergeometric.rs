@@ -136,7 +136,7 @@ fn named_orders_and_ln_pair() {
     // SAFETY: pair holds two values; detail null.
     let status = unsafe { rm_special_ln_hyp1f1(1.0, 2.0, 3.0, pair.as_mut_ptr(), ptr::null_mut()) };
     assert_eq!(status, 0);
-    let (m, _) = call3(rm_special_hyp1f1, 1.0, 2.0, 3.0);
+    let (_, m) = call3(rm_special_hyp1f1, 1.0, 2.0, 3.0);
     assert!(close(pair[0], m.abs().ln(), 1e-13) && pair[1] == 1.0);
 }
 
