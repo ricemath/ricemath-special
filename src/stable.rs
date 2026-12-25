@@ -36,6 +36,10 @@ fn ln2<T: Float>() -> T {
 ///
 /// Valid range: all `x`. `x` for large `x`, `e^x` for very negative `x`. NaN gives NaN.
 ///
+/// # Usage
+///
+/// Call `log1pexp` with the arguments of its signature; the module doc gives the units and the accuracy.
+///
 /// # Examples
 ///
 /// ```
@@ -43,6 +47,10 @@ fn ln2<T: Float>() -> T {
 /// assert!((log1pexp(-40.0_f64) - 4.248354255291589e-18).abs() < 1e-30);
 /// assert_eq!(log1pexp(1000.0_f64), 1000.0);
 /// ```
+///
+/// # See also
+///
+/// - [`log_expit`]: log of the logistic function.
 pub fn log1pexp<T: Float>(x: T) -> T {
     if x > T::ZERO {
         x + (-x).exp().ln_1p()
@@ -52,6 +60,10 @@ pub fn log1pexp<T: Float>(x: T) -> T {
 }
 
 /// `ln(1 - e^x)` for `x <= 0`.
+///
+/// # Usage
+///
+/// Call `log1mexp` with the arguments of its signature; the module doc gives the units and the accuracy.
 ///
 /// # Errors
 ///
@@ -64,6 +76,10 @@ pub fn log1pexp<T: Float>(x: T) -> T {
 /// assert!((log1mexp(-1e-10_f64).unwrap() + 23.025850929990457).abs() < 1e-13);
 /// assert!(log1mexp(1.0_f64).is_err());
 /// ```
+///
+/// # See also
+///
+/// - [`log1pexp`]: the form with a plus sign.
 pub fn log1mexp<T: Float>(x: T) -> Result<T, Error> {
     if x.is_nan() || x > T::ZERO {
         return Err(bad("x", "must be at most 0"));
@@ -80,12 +96,20 @@ pub fn log1mexp<T: Float>(x: T) -> Result<T, Error> {
 
 /// `ln(e^a + e^b)` without overflow.
 ///
+/// # Usage
+///
+/// Call `logaddexp` with the arguments of its signature; the module doc gives the units and the accuracy.
+///
 /// # Examples
 ///
 /// ```
 /// use ricemath_special::stable::logaddexp;
 /// assert!((logaddexp(1000.0_f64, 1000.0) - (1000.0 + 2.0_f64.ln())).abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// - [`logsumexp`]: the sum of many terms.
 pub fn logaddexp<T: Float>(a: T, b: T) -> T {
     if a.is_nan() || b.is_nan() {
         return T::NAN;
@@ -97,6 +121,10 @@ pub fn logaddexp<T: Float>(a: T, b: T) -> T {
 }
 
 /// `ln(e^a - e^b)` for `a >= b`.
+///
+/// # Usage
+///
+/// Call `logsubexp` with the arguments of its signature; the module doc gives the units and the accuracy.
 ///
 /// # Errors
 ///
@@ -110,6 +138,10 @@ pub fn logaddexp<T: Float>(a: T, b: T) -> T {
 /// assert!(v.abs() < 1e-15);
 /// assert!(logsubexp(0.0_f64, 1.0).is_err());
 /// ```
+///
+/// # See also
+///
+/// - [`log1mexp`]: the one-argument form.
 pub fn logsubexp<T: Float>(a: T, b: T) -> Result<T, Error> {
     if a.is_nan() || b.is_nan() {
         return Err(bad("a", "must not be NaN"));
@@ -133,6 +165,10 @@ pub fn logsubexp<T: Float>(a: T, b: T) -> Result<T, Error> {
 /// `ln(sum e^x_i)`. The empty slice gives `-infinity`; a `+infinity` member gives `+infinity`;
 /// a NaN member gives NaN.
 ///
+/// # Usage
+///
+/// Call `logsumexp` with the arguments of its signature; the module doc gives the units and the accuracy.
+///
 /// # Examples
 ///
 /// ```
@@ -141,6 +177,10 @@ pub fn logsubexp<T: Float>(a: T, b: T) -> Result<T, Error> {
 /// assert!((v - (1000.0 + 3.0_f64.ln())).abs() < 1e-12);
 /// assert_eq!(logsumexp::<f64>(&[]), f64::NEG_INFINITY);
 /// ```
+///
+/// # See also
+///
+/// - [`logaddexp`]: the two-term form.
 pub fn logsumexp<T: Float>(xs: &[T]) -> T {
     let mut m = -T::INFINITY;
     let mut at = 0;
@@ -168,6 +208,10 @@ pub fn logsumexp<T: Float>(xs: &[T]) -> T {
 /// `(ln|s|, sign of s)` for `s = sum w_i e^(x_i)`. The sign is `1`, `-1`, or `0` when `s = 0`
 /// (then `ln|s| = -infinity`).
 ///
+/// # Usage
+///
+/// Call `logsumexp_weighted` with the arguments of its signature; the module doc gives the units and the accuracy.
+///
 /// # Errors
 ///
 /// `InvalidInput` when the slices differ in length, or a value is NaN.
@@ -179,6 +223,10 @@ pub fn logsumexp<T: Float>(xs: &[T]) -> T {
 /// let (l, s) = logsumexp_weighted(&[0.0_f64, 0.0], &[1.0, -3.0]).unwrap();
 /// assert!((l - 2.0_f64.ln()).abs() < 1e-15 && s == -1.0);
 /// ```
+///
+/// # See also
+///
+/// - [`logsumexp`]: the form with weights 1.
 pub fn logsumexp_weighted<T: Float>(xs: &[T], weights: &[T]) -> Result<(T, T), Error> {
     if xs.len() != weights.len() {
         return Err(bad("weights", "must have the length of xs"));
@@ -221,6 +269,10 @@ pub fn logsumexp_weighted<T: Float>(xs: &[T], weights: &[T]) -> Result<(T, T), E
 /// The log-odds `ln(p / (1 - p))` for `0 <= p <= 1`; `p = 0` gives `-infinity` and `p = 1`
 /// gives `+infinity`.
 ///
+/// # Usage
+///
+/// Call `logit` with the arguments of its signature; the module doc gives the units and the accuracy.
+///
 /// # Errors
 ///
 /// `InvalidInput` for `p` (NaN or outside `[0, 1]`).
@@ -232,6 +284,10 @@ pub fn logsumexp_weighted<T: Float>(xs: &[T], weights: &[T]) -> Result<(T, T), E
 /// assert_eq!(logit(0.5_f64).unwrap(), 0.0);
 /// assert!(logit(1.5_f64).is_err());
 /// ```
+///
+/// # See also
+///
+/// - [`expit`]: the inverse function.
 pub fn logit<T: Float>(p: T) -> Result<T, Error> {
     if p.is_nan() || p < T::ZERO || p > T::ONE {
         return Err(bad("p", "must be in [0, 1]"));
@@ -252,6 +308,10 @@ pub fn logit<T: Float>(p: T) -> Result<T, Error> {
 
 /// The logistic function `1 / (1 + e^-x)`, without overflow for both signs.
 ///
+/// # Usage
+///
+/// Call `expit` with the arguments of its signature; the module doc gives the units and the accuracy.
+///
 /// # Examples
 ///
 /// ```
@@ -259,6 +319,10 @@ pub fn logit<T: Float>(p: T) -> Result<T, Error> {
 /// assert_eq!(expit(0.0_f64), 0.5);
 /// assert!(expit(-1000.0_f64) >= 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`logit`]: the inverse function.
 pub fn expit<T: Float>(x: T) -> T {
     if x >= T::ZERO {
         T::ONE / (T::ONE + (-x).exp())
@@ -270,17 +334,29 @@ pub fn expit<T: Float>(x: T) -> T {
 
 /// `ln(expit(x)) = -log1pexp(-x)`.
 ///
+/// # Usage
+///
+/// Call `log_expit` with the arguments of its signature; the module doc gives the units and the accuracy.
+///
 /// # Examples
 ///
 /// ```
 /// use ricemath_special::stable::log_expit;
 /// assert_eq!(log_expit(-1000.0_f64), -1000.0);
 /// ```
+///
+/// # See also
+///
+/// - [`expit`]: the function itself.
 pub fn log_expit<T: Float>(x: T) -> T {
     -log1pexp(-x)
 }
 
 /// `x ln y`, and 0 when `x = 0` (also for `y = 0`). NaN in gives NaN out.
+///
+/// # Usage
+///
+/// Call `xlogy` with the arguments of its signature; the module doc gives the units and the accuracy.
 ///
 /// # Examples
 ///
@@ -289,6 +365,10 @@ pub fn log_expit<T: Float>(x: T) -> T {
 /// assert_eq!(xlogy(0.0_f64, 0.0), 0.0);
 /// assert!((xlogy(2.0_f64, 1.0) - 0.0).abs() == 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`xlog1py`]: the form with ln(1 + y).
 pub fn xlogy<T: Float>(x: T, y: T) -> T {
     if x.is_nan() || y.is_nan() {
         return T::NAN;
@@ -298,6 +378,10 @@ pub fn xlogy<T: Float>(x: T, y: T) -> T {
 
 /// `x ln(1 + y)`, and 0 when `x = 0`. NaN in gives NaN out.
 ///
+/// # Usage
+///
+/// Call `xlog1py` with the arguments of its signature; the module doc gives the units and the accuracy.
+///
 /// # Examples
 ///
 /// ```
@@ -305,6 +389,10 @@ pub fn xlogy<T: Float>(x: T, y: T) -> T {
 /// assert_eq!(xlog1py(0.0_f64, -1.0), 0.0);
 /// assert!((xlog1py(2.0_f64, 1e-10) - 2e-10).abs() < 1e-19);
 /// ```
+///
+/// # See also
+///
+/// - [`xlogy`]: the form with ln y.
 pub fn xlog1py<T: Float>(x: T, y: T) -> T {
     if x.is_nan() || y.is_nan() {
         return T::NAN;
@@ -314,6 +402,10 @@ pub fn xlog1py<T: Float>(x: T, y: T) -> T {
 
 /// The entropy term `-x ln x` for `x > 0`; 0 for `x = 0`; `-infinity` for `x < 0`.
 ///
+/// # Usage
+///
+/// Call `entr` with the arguments of its signature; the module doc gives the units and the accuracy.
+///
 /// # Examples
 ///
 /// ```
@@ -321,6 +413,10 @@ pub fn xlog1py<T: Float>(x: T, y: T) -> T {
 /// assert_eq!(entr(0.0_f64), 0.0);
 /// assert_eq!(entr(-1.0_f64), f64::NEG_INFINITY);
 /// ```
+///
+/// # See also
+///
+/// - [`rel_entr`]: the relative entropy term.
 pub fn entr<T: Float>(x: T) -> T {
     if x.is_nan() {
         T::NAN
@@ -335,6 +431,10 @@ pub fn entr<T: Float>(x: T) -> T {
 
 /// `x ln(x / y)` for `x > 0` and `y > 0`; 0 for `x = 0` and `y >= 0`; else `+infinity`.
 ///
+/// # Usage
+///
+/// Call `rel_entr` with the arguments of its signature; the module doc gives the units and the accuracy.
+///
 /// # Examples
 ///
 /// ```
@@ -343,6 +443,10 @@ pub fn entr<T: Float>(x: T) -> T {
 /// assert_eq!(rel_entr(1.0_f64, 0.0), f64::INFINITY);
 /// assert!((rel_entr(1.0_f64, 2.0) - 0.5_f64.ln()).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// - [`entr`]: the entropy term.
 pub fn rel_entr<T: Float>(x: T, y: T) -> T {
     if x.is_nan() || y.is_nan() {
         return T::NAN;
@@ -367,6 +471,10 @@ pub fn rel_entr<T: Float>(x: T, y: T) -> T {
 /// `sin(x) / x` with `sinc(0) = 1` (`x` in radian). This is not the `NumPy` `sinc`: that one is
 /// [`sinc_pi`].
 ///
+/// # Usage
+///
+/// Call `sinc` with the arguments of its signature; the module doc gives the units and the accuracy.
+///
 /// # Examples
 ///
 /// ```
@@ -374,6 +482,10 @@ pub fn rel_entr<T: Float>(x: T, y: T) -> T {
 /// assert_eq!(sinc(0.0_f64), 1.0);
 /// assert!((sinc(1.0_f64) - 0.8414709848078965).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// - [`sinc_pi`]: the normalized form.
 pub fn sinc<T: Float>(x: T) -> T {
     if x == T::ZERO {
         T::ONE
@@ -389,6 +501,10 @@ pub fn sinc<T: Float>(x: T) -> T {
 /// `sin(pi x) / (pi x)` with `sinc_pi(0) = 1` and exact zeros at the whole numbers other than 0
 /// (`x` in half turns; this is the `NumPy` `sinc`).
 ///
+/// # Usage
+///
+/// Call `sinc_pi` with the arguments of its signature; the module doc gives the units and the accuracy.
+///
 /// # Examples
 ///
 /// ```
@@ -397,6 +513,10 @@ pub fn sinc<T: Float>(x: T) -> T {
 /// assert_eq!(sinc_pi(0.0_f64), 1.0);
 /// assert!((sinc_pi(0.5_f64) - 2.0 / core::f64::consts::PI).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// - [`sinc`]: the form without pi.
 pub fn sinc_pi<T: Float>(x: T) -> T {
     if x == T::ZERO {
         return T::ONE;
@@ -424,18 +544,30 @@ pub fn sinc_pi<T: Float>(x: T) -> T {
 
 /// `cos(x) - 1 = -2 sin^2(x / 2)` without cancellation (`x` in radian).
 ///
+/// # Usage
+///
+/// Call `cosm1` with the arguments of its signature; the module doc gives the units and the accuracy.
+///
 /// # Examples
 ///
 /// ```
 /// use ricemath_special::stable::cosm1;
 /// assert!((cosm1(1e-5_f64) + 4.9999999999583333e-11).abs() < 1e-25);
 /// ```
+///
+/// # See also
+///
+/// - [`exprel`]: a similar cancellation-free form.
 pub fn cosm1<T: Float>(x: T) -> T {
     let s = (x * T::HALF).sin();
     -(T::TWO * s * s)
 }
 
 /// `(e^x - 1) / x` with `exprel(0) = 1`.
+///
+/// # Usage
+///
+/// Call `exprel` with the arguments of its signature; the module doc gives the units and the accuracy.
 ///
 /// # Examples
 ///
@@ -444,6 +576,10 @@ pub fn cosm1<T: Float>(x: T) -> T {
 /// assert!((exprel(1e-10_f64) - 1.00000000005).abs() < 1e-15);
 /// assert_eq!(exprel(0.0_f64), 1.0);
 /// ```
+///
+/// # See also
+///
+/// - [`powm1`]: a similar cancellation-free form.
 pub fn exprel<T: Float>(x: T) -> T {
     if x == T::ZERO {
         return T::ONE;
@@ -462,6 +598,10 @@ pub fn exprel<T: Float>(x: T) -> T {
 
 /// `x^y - 1` without cancellation. For `x < 0` the exponent `y` must be a whole number.
 ///
+/// # Usage
+///
+/// Call `powm1` with the arguments of its signature; the module doc gives the units and the accuracy.
+///
 /// # Errors
 ///
 /// `InvalidInput` for NaN, and for `x < 0` with a `y` that is not a whole number.
@@ -473,6 +613,10 @@ pub fn exprel<T: Float>(x: T) -> T {
 /// assert!((powm1(1.0 + 1e-10_f64, 3.0).unwrap() - 3.00000000030000e-10).abs() < 1e-24);
 /// assert!(powm1(-2.0_f64, 0.5).is_err());
 /// ```
+///
+/// # See also
+///
+/// - [`exprel`]: a similar cancellation-free form.
 pub fn powm1<T: Float>(x: T, y: T) -> Result<T, Error> {
     if x.is_nan() || y.is_nan() {
         return Err(bad("x", "must not be NaN"));
@@ -497,6 +641,10 @@ pub fn powm1<T: Float>(x: T, y: T) -> Result<T, Error> {
 
 /// `sqrt(1 + x) - 1 = x / (sqrt(1 + x) + 1)` for `x >= -1`.
 ///
+/// # Usage
+///
+/// Call `sqrt1pm1` with the arguments of its signature; the module doc gives the units and the accuracy.
+///
 /// # Errors
 ///
 /// `InvalidInput` for NaN and for `x < -1`.
@@ -508,6 +656,10 @@ pub fn powm1<T: Float>(x: T, y: T) -> Result<T, Error> {
 /// assert!((sqrt1pm1(1e-10_f64).unwrap() - 4.9999999998750e-11).abs() < 1e-24);
 /// assert!(sqrt1pm1(-2.0_f64).is_err());
 /// ```
+///
+/// # See also
+///
+/// - [`log1pmx`]: a similar cancellation-free form.
 pub fn sqrt1pm1<T: Float>(x: T) -> Result<T, Error> {
     if x.is_nan() || x < -T::ONE {
         return Err(bad("x", "must be at least -1"));
@@ -520,6 +672,10 @@ pub fn sqrt1pm1<T: Float>(x: T) -> Result<T, Error> {
 
 /// `ln(1 + x) - x` for `x > -1`, from the series `-x^2/2 + x^3/3 - ...` for `|x| < 1/2`.
 ///
+/// # Usage
+///
+/// Call `log1pmx` with the arguments of its signature; the module doc gives the units and the accuracy.
+///
 /// # Errors
 ///
 /// `InvalidInput` for NaN and for `x <= -1`. `x = +infinity` gives `-infinity`.
@@ -531,6 +687,10 @@ pub fn sqrt1pm1<T: Float>(x: T) -> Result<T, Error> {
 /// assert!((log1pmx(1e-4_f64).unwrap() + 4.9996666916646668e-9).abs() < 1e-24);
 /// assert!(log1pmx(-1.0_f64).is_err());
 /// ```
+///
+/// # See also
+///
+/// - [`sqrt1pm1`]: a similar cancellation-free form.
 pub fn log1pmx<T: Float>(x: T) -> Result<T, Error> {
     if x.is_nan() || x <= -T::ONE {
         return Err(bad("x", "must be above -1"));
@@ -561,6 +721,10 @@ pub fn log1pmx<T: Float>(x: T) -> Result<T, Error> {
 
 /// `sqrt(x^2 + y^2 + z^2)` without overflow or underflow.
 ///
+/// # Usage
+///
+/// Call `hypot3` with the arguments of its signature; the module doc gives the units and the accuracy.
+///
 /// # Examples
 ///
 /// ```
@@ -568,6 +732,10 @@ pub fn log1pmx<T: Float>(x: T) -> Result<T, Error> {
 /// assert_eq!(hypot3(2.0_f64, 3.0, 6.0), 7.0);
 /// assert!(hypot3(1e200_f64, 1e200, 1e200).is_finite());
 /// ```
+///
+/// # See also
+///
+/// - [`logsumexp`]: a similar overflow-free sum.
 pub fn hypot3<T: Float>(x: T, y: T, z: T) -> T {
     let (a, b, c) = (x.abs(), y.abs(), z.abs());
     if a == T::INFINITY || b == T::INFINITY || c == T::INFINITY {
@@ -640,6 +808,10 @@ const XLOGY_RULE: NRule<2> = NRule {
 
 /// [`log1pexp`] for a measured input; the slope is `expit(x)`.
 ///
+/// # Usage
+///
+/// Call `log1pexp_u` with the arguments of its signature; the module doc gives the units and the accuracy.
+///
 /// # Errors
 ///
 /// `BadStdDev`, or `Unavailable` when the slope is not finite.
@@ -652,11 +824,19 @@ const XLOGY_RULE: NRule<2> = NRule {
 /// let r = log1pexp_u(Measured::new(0.0_f64, 0.1).unwrap()).unwrap();
 /// assert!((r.std_dev - 0.05).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// - [`log1pexp`]: the plain call.
 pub fn log1pexp_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     unary(x, |v| Ok(log1pexp(v)), &LOG1PEXP_RULE)
 }
 
 /// [`log1pexp`] with arrays and the gradient.
+///
+/// # Usage
+///
+/// Call `log1pexp_propagate` with the arguments of its signature; the module doc gives the units and the accuracy.
 ///
 /// # Errors
 ///
@@ -669,6 +849,10 @@ pub fn log1pexp_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainErr
 /// let p = log1pexp_propagate([0.0_f64], [0.1], None).unwrap();
 /// assert!((p.gradient[0] - 0.5).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// - [`log1pexp`]: the plain call.
 pub fn log1pexp_propagate<T: Float>(
     value: [T; 1],
     std_dev: [T; 1],
@@ -685,6 +869,10 @@ pub fn log1pexp_propagate<T: Float>(
 
 /// [`logit`] for a measured input; the slope is `1 / (p (1 - p))`.
 ///
+/// # Usage
+///
+/// Call `logit_u` with the arguments of its signature; the module doc gives the units and the accuracy.
+///
 /// # Errors
 ///
 /// The plain error of [`logit`], `BadStdDev`, or `Unavailable` when the slope is not finite.
@@ -697,11 +885,19 @@ pub fn log1pexp_propagate<T: Float>(
 /// let r = logit_u(Measured::new(0.5_f64, 0.01).unwrap()).unwrap();
 /// assert!((r.std_dev - 0.04).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// - [`logit`]: the plain call.
 pub fn logit_u<T: Float>(p: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     unary(p, logit::<T>, &LOGIT_RULE)
 }
 
 /// [`logit`] with arrays and the gradient.
+///
+/// # Usage
+///
+/// Call `logit_propagate` with the arguments of its signature; the module doc gives the units and the accuracy.
 ///
 /// # Errors
 ///
@@ -714,6 +910,10 @@ pub fn logit_u<T: Float>(p: Measured<T>) -> Result<Uncertain<T>, UncertainError>
 /// let p = logit_propagate([0.5_f64], [0.01], None).unwrap();
 /// assert!((p.gradient[0] - 4.0).abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// - [`logit`]: the plain call.
 pub fn logit_propagate<T: Float>(
     value: [T; 1],
     std_dev: [T; 1],
@@ -723,6 +923,10 @@ pub fn logit_propagate<T: Float>(
 }
 
 /// [`expit`] for a measured input; the slope is `expit(x) (1 - expit(x))`.
+///
+/// # Usage
+///
+/// Call `expit_u` with the arguments of its signature; the module doc gives the units and the accuracy.
 ///
 /// # Errors
 ///
@@ -736,11 +940,19 @@ pub fn logit_propagate<T: Float>(
 /// let r = expit_u(Measured::new(0.0_f64, 0.4).unwrap()).unwrap();
 /// assert!((r.std_dev - 0.1).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// - [`expit`]: the plain call.
 pub fn expit_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     unary(x, |v| Ok(expit(v)), &EXPIT_RULE)
 }
 
 /// [`expit`] with arrays and the gradient.
+///
+/// # Usage
+///
+/// Call `expit_propagate` with the arguments of its signature; the module doc gives the units and the accuracy.
 ///
 /// # Errors
 ///
@@ -753,6 +965,10 @@ pub fn expit_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainError>
 /// let p = expit_propagate([0.0_f64], [0.4], None).unwrap();
 /// assert!((p.gradient[0] - 0.25).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// - [`expit`]: the plain call.
 pub fn expit_propagate<T: Float>(
     value: [T; 1],
     std_dev: [T; 1],
@@ -762,6 +978,10 @@ pub fn expit_propagate<T: Float>(
 }
 
 /// [`sinc`] for a measured input; the slope is `(cos x - sinc x) / x`, 0 at 0.
+///
+/// # Usage
+///
+/// Call `sinc_u` with the arguments of its signature; the module doc gives the units and the accuracy.
 ///
 /// # Errors
 ///
@@ -775,11 +995,19 @@ pub fn expit_propagate<T: Float>(
 /// let r = sinc_u(Measured::new(0.0_f64, 0.1).unwrap()).unwrap();
 /// assert_eq!(r.std_dev, 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`sinc`]: the plain call.
 pub fn sinc_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     unary(x, |v| Ok(sinc(v)), &SINC_RULE)
 }
 
 /// [`sinc`] with arrays and the gradient.
+///
+/// # Usage
+///
+/// Call `sinc_propagate` with the arguments of its signature; the module doc gives the units and the accuracy.
 ///
 /// # Errors
 ///
@@ -792,6 +1020,10 @@ pub fn sinc_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainError> 
 /// let p = sinc_propagate([0.0_f64], [0.1], None).unwrap();
 /// assert_eq!(p.gradient[0], 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`sinc`]: the plain call.
 pub fn sinc_propagate<T: Float>(
     value: [T; 1],
     std_dev: [T; 1],
@@ -801,6 +1033,10 @@ pub fn sinc_propagate<T: Float>(
 }
 
 /// [`exprel`] for a measured input; the slope is `(e^x - exprel(x)) / x`, 1/2 at 0.
+///
+/// # Usage
+///
+/// Call `exprel_u` with the arguments of its signature; the module doc gives the units and the accuracy.
 ///
 /// # Errors
 ///
@@ -814,11 +1050,19 @@ pub fn sinc_propagate<T: Float>(
 /// let r = exprel_u(Measured::new(0.0_f64, 0.2).unwrap()).unwrap();
 /// assert!((r.std_dev - 0.1).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// - [`exprel`]: the plain call.
 pub fn exprel_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     unary(x, |v| Ok(exprel(v)), &EXPREL_RULE)
 }
 
 /// [`exprel`] with arrays and the gradient.
+///
+/// # Usage
+///
+/// Call `exprel_propagate` with the arguments of its signature; the module doc gives the units and the accuracy.
 ///
 /// # Errors
 ///
@@ -831,6 +1075,10 @@ pub fn exprel_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainError
 /// let p = exprel_propagate([0.0_f64], [0.2], None).unwrap();
 /// assert!((p.gradient[0] - 0.5).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// - [`exprel`]: the plain call.
 pub fn exprel_propagate<T: Float>(
     value: [T; 1],
     std_dev: [T; 1],
@@ -840,6 +1088,10 @@ pub fn exprel_propagate<T: Float>(
 }
 
 /// [`xlogy`] for measured inputs; the slopes are `ln y` (0 when `x = 0`) and `x / y`.
+///
+/// # Usage
+///
+/// Call `xlogy_u` with the arguments of its signature; the module doc gives the units and the accuracy.
 ///
 /// # Errors
 ///
@@ -854,11 +1106,19 @@ pub fn exprel_propagate<T: Float>(
 /// let y = Measured::new(1.0_f64, 0.1).unwrap();
 /// assert!((xlogy_u(x, y).unwrap().std_dev - 0.2).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// - [`xlogy`]: the plain call.
 pub fn xlogy_u<T: Float>(x: Measured<T>, y: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     nary_u([x, y], |v| Ok(xlogy(v[0], v[1])), &XLOGY_RULE)
 }
 
 /// [`xlogy`] with arrays and the gradient.
+///
+/// # Usage
+///
+/// Call `xlogy_propagate` with the arguments of its signature; the module doc gives the units and the accuracy.
 ///
 /// # Errors
 ///
@@ -871,6 +1131,10 @@ pub fn xlogy_u<T: Float>(x: Measured<T>, y: Measured<T>) -> Result<Uncertain<T>,
 /// let p = xlogy_propagate([2.0_f64, 1.0], [0.0, 0.1], None).unwrap();
 /// assert_eq!(p.gradient[0], 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`xlogy`]: the plain call.
 pub fn xlogy_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],

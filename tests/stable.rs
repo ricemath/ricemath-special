@@ -177,11 +177,11 @@ fn properties() {
 #[test]
 fn spot_values() {
     let near = |a: f64, b: f64| assert!(((a - b) / b).abs() < 4.5e-16, "{a} vs {b}");
-    near(log1pexp(-40.0), 4.248354255291589e-18);
-    near(log1mexp(-1e-10).unwrap(), -23.025850929990457);
-    near(exprel(1e-10), 1.00000000005);
-    near(cosm1(1e-5), -4.9999999999583333e-11);
-    near(log1pmx(1e-4).unwrap(), -4.9996666916646668e-9);
+    near(log1pexp(-40.0), 4.248_354_255_291_589e-18);
+    near(log1mexp(-1e-10).unwrap(), -23.025_850_929_990_457);
+    near(exprel(1e-10), 1.000_000_000_05);
+    near(cosm1(1e-5), -4.999_999_999_958_333e-11);
+    near(log1pmx(1e-4).unwrap(), -4.999_666_691_664_667e-9);
 }
 
 #[test]
@@ -209,9 +209,9 @@ fn special_values() {
 #[test]
 fn weighted_sum() {
     let (l, s) = logsumexp_weighted(&[0.0_f64, 0.0], &[1.0, -3.0]).unwrap();
-    assert!((l - 2.0_f64.ln()).abs() < 1e-15 && s == -1.0);
+    assert!((l - 2.0_f64.ln()).abs() < 1e-15 && s.to_bits() == (-1.0_f64).to_bits());
     let (l, s) = logsumexp_weighted(&[1000.0_f64, 1000.0], &[1.0, 1.0]).unwrap();
-    assert!((l - (1000.0 + 2.0_f64.ln())).abs() < 1e-12 && s == 1.0);
+    assert!((l - (1000.0 + 2.0_f64.ln())).abs() < 1e-12 && s.to_bits() == 1.0_f64.to_bits());
     assert_eq!(
         logsumexp_weighted(&[2.0_f64, 2.0], &[1.0, -1.0]).unwrap(),
         (f64::NEG_INFINITY, 0.0)
