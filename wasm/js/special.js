@@ -50,8 +50,42 @@ export class SpecialError extends Error {
  *   'lnNormalQuantile'|'binomial'|'lnBinomial'|'lnPochhammer'|'gammaRatio'|'gammaSign'|
  *   'lnBeta'|'lnGamma'|'pochhammer'|'trigamma'|
  *   'betaIncC'|'studentTCdf'|'fCdf'|'fSf'|'binomialCdf'|'expintEn'|'expintE1'|'polygamma'|'hurwitzZeta'|'zeta'|'zetac'|'dilog'|'dirichletEta'|
- *   'struveH0'|'struveH1'|'struveL0'|'struveL1'} Member
- * @typedef {Record<Member, (...args: number[]) => number> & {
+ *   'struveH0'|'struveH1'|'struveL0'|'struveL1'|
+ *   'airyAi'|
+ *   'airyAip'|
+ *   'airyBi'|
+ *   'airyBip'|
+ *   'airyAie'|
+ *   'airyAipe'|
+ *   'airyBie'|
+ *   'airyBipe'|
+ *   'besselJ0'|
+ *   'besselJ1'|
+ *   'besselY0'|
+ *   'besselY1'|
+ *   'besselI0'|
+ *   'besselI1'|
+ *   'besselI0e'|
+ *   'besselI1e'|
+ *   'besselK0'|
+ *   'besselK1'|
+ *   'besselK0e'|
+ *   'besselK1e'|
+ *   'sphericalBesselJ'|
+ *   'sphericalBesselY'|
+ *   'airy'|
+ *   'airyScaled'|
+ *   'besselJFill'|
+ *   'besselYFill'|
+ *   'besselIFill'|
+ *   'besselIeFill'|
+ *   'besselKFill'|
+ *   'besselKeFill'|
+ *   'airyAiZeros'|
+ *   'airyAipZeros'|
+ *   'airyBiZeros'|
+ *   'airyBipZeros'} Member
+ * @typedef {Record<Member, (...args: number[]) => number | Float64Array> & {
  *   call: (name: string, args: number[]) => Float64Array
  * }} Functions
  */
@@ -75,6 +109,40 @@ const methods = [
   ["struveH1", "struve_h1", 1],
   ["struveL0", "struve_l0", 1],
   ["struveL1", "struve_l1", 1],
+  ["airyAi", "airy_ai", 1],
+  ["airyAip", "airy_aip", 1],
+  ["airyBi", "airy_bi", 1],
+  ["airyBip", "airy_bip", 1],
+  ["airyAie", "airy_aie", 1],
+  ["airyAipe", "airy_aipe", 1],
+  ["airyBie", "airy_bie", 1],
+  ["airyBipe", "airy_bipe", 1],
+  ["besselJ0", "bessel_j0", 1],
+  ["besselJ1", "bessel_j1", 1],
+  ["besselY0", "bessel_y0", 1],
+  ["besselY1", "bessel_y1", 1],
+  ["besselI0", "bessel_i0", 1],
+  ["besselI1", "bessel_i1", 1],
+  ["besselI0e", "bessel_i0e", 1],
+  ["besselI1e", "bessel_i1e", 1],
+  ["besselK0", "bessel_k0", 1],
+  ["besselK1", "bessel_k1", 1],
+  ["besselK0e", "bessel_k0e", 1],
+  ["besselK1e", "bessel_k1e", 1],
+  ["sphericalBesselJ", "spherical_bessel_j", 2],
+  ["sphericalBesselY", "spherical_bessel_y", 2],
+  ["airy", "airy", 1],
+  ["airyScaled", "airy_scaled", 1],
+  ["besselJFill", "bessel_j_fill", 2],
+  ["besselYFill", "bessel_y_fill", 2],
+  ["besselIFill", "bessel_i_fill", 2],
+  ["besselIeFill", "bessel_ie_fill", 2],
+  ["besselKFill", "bessel_k_fill", 2],
+  ["besselKeFill", "bessel_ke_fill", 2],
+  ["airyAiZeros", "airy_ai_zeros", 1],
+  ["airyAipZeros", "airy_aip_zeros", 1],
+  ["airyBiZeros", "airy_bi_zeros", 1],
+  ["airyBipZeros", "airy_bip_zeros", 1],
 
   ["erfi", "erfi", 1],
   ["lnErfc", "ln_erfc", 1],
@@ -108,6 +176,22 @@ const methods = [
   ["pochhammer", "pochhammer", 2],
   ["trigamma", "trigamma", 1],
 ];
+
+/** Members that return the whole result list: four values, a filled list or a list of zeros. */
+const listMembers = new Set([
+  "airy",
+  "airyScaled",
+  "besselJFill",
+  "besselYFill",
+  "besselIFill",
+  "besselIeFill",
+  "besselKFill",
+  "besselKeFill",
+  "airyAiZeros",
+  "airyAipZeros",
+  "airyBiZeros",
+  "airyBipZeros",
+]);
 
 /** File name of the module that the npm package holds next to this file. */
 export const WASM_FILE = "ricemath_special_wasm.wasm";
@@ -262,7 +346,8 @@ export async function load(source) {
             throw failure(257, "n", "must be a whole order in range");
           }
         }
-        return call(name, args)[0];
+        const values = call(name, args);
+        return listMembers.has(member) ? values : values[0];
       };
     }
     return result;
