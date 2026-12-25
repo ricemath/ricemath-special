@@ -102,6 +102,7 @@ All inputs and outputs are dimensionless. Convert physical quantities to dimensi
 Each function returns `Result<T, Error>` for `T: Float`, where `T` is `f32` or `f64`.
 In `f32`, each function computes in `f32` arithmetic. It converts its constants with `from_f64`. It does not compute in `f64` and then round.
 Use a suffix such as `4.5_f64` or `4.5_f32` to select the type.
+For a table with many rows, use the bulk call (47 functions): Rust `ricemath_special::bulk::call_batch`, C `rm_special_call_batch`, Python `call_batch` and `call_array`. Each row has the bits of the plain call. See the [bulk data guide](docs/guide/bulk-data.md).
 Each example below is a function body. Put it in a function that returns `Result<(), ricemath_special::Error>`, as the Quick start shows.
 
 Guides with more examples:
@@ -943,13 +944,6 @@ beta_inc_inv(2.0, 3.0, 0.5) = 0.38572756813238956
 ```
 
 - **Method:** A bracketed Newton solver that works with the smaller of the two tails.
-
-## Bulk calls
-
-A table with many rows needs one call, not one call for each row. Rust has `ricemath_special::bulk::call_batch`,
-the C library has `rm_special_call_batch`, and Python has `call_batch` and `call_array`. Each row has the bits of the
-plain call; a bad row has NaN and a status that is not 0. 47 functions have a bulk call. See the
-[bulk data guide](docs/guide/bulk-data.md).
 
 ## Errors
 

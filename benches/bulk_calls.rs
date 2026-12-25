@@ -5,23 +5,25 @@ use ricemath_special::bulk::{call_batch, function_id};
 use std::io::{self, Write};
 use std::time::Instant;
 
-fn column(rows: usize) -> Vec<f64> {
-    (0..rows).map(|i| 0.5 + (i % 32) as f64 / 16.0).collect()
+fn fail(text: &str) -> io::Error {
+    io::Error::other(text.to_owned())
 }
 
 fn median(mut v: Vec<f64>) -> f64 {
     v.sort_by(f64::total_cmp);
-    v[v.len() / 2]
+    v.get(v.len() / 2).copied().unwrap_or(f64::NAN)
 }
 
 fn main() -> io::Result<()> {
     let name = "erf";
-    let id = function_id(name).expect("erf is in the bulk table");
-    for rows in [1000_usize, 100_000] {
-        let x = column(rows);
-        let mut out = vec![0.0; rows];
-        let mut status = vec![0_i32; rows];
+    let id = function_id(name).ok_or_else(|| fail("erf is not in the bulk table"))?;
+    for rows in [1000_u32, 100_000] {
+        let x: Vec<f64> = (0..rows).map(|i| 0.5 + f64::from(i % 32) / 16.0).collect();
+        let len = x.len();
+        let mut out = vec![0.0; len];
+        let mut status = vec![0_i32; len];
         let repeats = 2_000_000 / rows;
+        let per_row = f64::from(repeats) * f64::from(rows);
         let mut loop_ns = Vec::new();
         let mut bulk_ns = Vec::new();
         for _ in 0..7 {
@@ -32,13 +34,14 @@ fn main() -> io::Result<()> {
                 }
                 black_box(&out);
             }
-            loop_ns.push(start.elapsed().as_secs_f64() * 1e9 / (repeats * rows) as f64);
+            loop_ns.push(start.elapsed().as_secs_f64() * 1e9 / per_row);
             let start = Instant::now();
             for _ in 0..repeats {
-                call_batch(id, &[black_box(&x[..])], &mut [&mut out[..]], &mut status).unwrap();
+                call_batch(id, &[black_box(&x[..])], &mut [&mut out[..]], &mut status)
+                    .map_err(|e| fail(&e.to_string()))?;
                 black_box(&out);
             }
-            bulk_ns.push(start.elapsed().as_secs_f64() * 1e9 / (repeats * rows) as f64);
+            bulk_ns.push(start.elapsed().as_secs_f64() * 1e9 / per_row);
         }
         writeln!(
             io::stdout(),
