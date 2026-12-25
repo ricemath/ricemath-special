@@ -57,7 +57,28 @@ _FUNCTIONS = (
     ("student_t_cdf", "df", "t"),
     ("zeta", "s"),
     ("zetac", "s"),
+    ("fresnel_c", "x"),
+    ("fresnel_s", "x"),
+    ("fresnel_f", "x"),
+    ("fresnel_g", "x"),
+    ("sin_integral", "x"),
+    ("sin_integral_si", "x"),
+    ("cos_integral", "x"),
+    ("cos_integral_cin", "x"),
+    ("sinh_integral", "x"),
+    ("cosh_integral", "x"),
+    ("trig_integral_f", "x"),
+    ("trig_integral_g", "x"),
+    ("fresnel", "x"),
+    ("sin_cos_integral", "x"),
+    ("expint_ein", "x"),
+    ("expint_ei", "x"),
+    ("expint_ei_scaled", "x"),
+    ("log_integral", "x"),
+    ("log_integral_offset", "x"),
 )
+# Functions with one real argument and two C outputs; the Python result is a pair.
+_PAIRS = ("fresnel", "sin_cos_integral")
 
 
 # Functions whose first argument `n` is an unsigned 32-bit integer in C.
@@ -65,10 +86,14 @@ INTEGER_FIRST = frozenset(["expint_en", "polygamma"])
 _MAX_U32 = 2**32 - 1
 
 
-def _make(name: str, arguments: tuple[str, ...], suffix: str) -> Callable[..., float]:
+_Result = float | tuple[float, float]
+
+
+def _make(name: str, arguments: tuple[str, ...], suffix: str) -> Callable[..., _Result]:
     scalar = ctypes.c_float if suffix else ctypes.c_double
     native = getattr(LIB, f"rm_special_{name}{suffix}")
     integer = name in INTEGER_FIRST
+    pair = name in _PAIRS
     signature = Signature(
         [
             Parameter(
@@ -78,10 +103,10 @@ def _make(name: str, arguments: tuple[str, ...], suffix: str) -> Callable[..., f
             )
             for item in arguments
         ],
-        return_annotation=float,
+        return_annotation=tuple[float, float] if pair else float,
     )
 
-    def function(*args: float, **kwargs: float) -> float:
+    def function(*args: float, **kwargs: float) -> _Result:
         bound = signature.bind(*args, **kwargs)
         if integer:
             order = bound.arguments["n"]
@@ -89,6 +114,16 @@ def _make(name: str, arguments: tuple[str, ...], suffix: str) -> Callable[..., f
                 message = f"{name}: n must be in 0..={_MAX_U32}"
                 raise OverflowError(message)
         output, detail = scalar(), ErrorDetail()
+        if pair:
+            second = scalar()
+            code = native(
+                *bound.arguments.values(),
+                ctypes.byref(output),
+                ctypes.byref(second),
+                ctypes.byref(detail),
+            )
+            check(code, detail)
+            return output.value, second.value
         try:
             code = native(*bound.arguments.values(), ctypes.byref(output), ctypes.byref(detail))
         except ctypes.ArgumentError:

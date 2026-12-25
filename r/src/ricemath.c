@@ -128,6 +128,23 @@ static const struct entry TABLE[] = {
     E(airy_aip_zeros, ZEROS),
     E(airy_bi_zeros, ZEROS),
     E(airy_bip_zeros, ZEROS),
+    E(fresnel_c, D1),
+    E(fresnel_s, D1),
+    E(fresnel_f, D1),
+    E(fresnel_g, D1),
+    E(sin_integral, D1),
+    E(sin_integral_si, D1),
+    E(cos_integral, D1),
+    E(cos_integral_cin, D1),
+    E(sinh_integral, D1),
+    E(cosh_integral, D1),
+    E(trig_integral_f, D1),
+    E(trig_integral_g, D1),
+    E(expint_ein, D1),
+    E(expint_ei, D1),
+    E(expint_ei_scaled, D1),
+    E(log_integral, D1),
+    E(log_integral_offset, D1),
 };
 
 static int32_t invoke_f64(const struct entry *e, const double *a, double *vals, size_t n, size_t m, detail_t *d)
