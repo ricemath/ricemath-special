@@ -91,6 +91,17 @@ function [count, failures] = replay_file(path, narrow, airy, voigt)
     end
 end
 
+function [args, pick] = vector_args(name, cells, args)
+    % Arguments of a fill or zeros call and the index of the value to compare (0: none).
+    pick = 0;
+    if ~isempty(regexp(name, '_fill$', 'once'))
+        pick = str2double(cells{2}) + 1;
+        args = {args{1}, pick};
+    elseif ~isempty(regexp(name, '_zeros$', 'once'))
+        pick = double(args{1});
+    end
+end
+
 function check_row(cells, name, narrow, airy, voigt)
     % Compare one row: value within k * eps * scale, or the named error.
     if voigt
@@ -115,17 +126,9 @@ function check_row(cells, name, narrow, airy, voigt)
         eps_ = 2^-52;
     end
     f = str2func(['ricemath.special.' name]);
-    is_fill = ~isempty(regexp(name, '_fill$', 'once'));
-    is_zeros = ~isempty(regexp(name, '_zeros$', 'once'));
-    pick = 1;
-    if is_fill
-        pick = str2double(cells{2}) + 1;
-        args = {args{1}, pick};
-    elseif is_zeros
-        pick = double(args{1});
-    end
+    [args, pick] = vector_args(name, cells, args);
     [y, err] = f(args{:});
-    if (is_fill || is_zeros) && isempty(err)
+    if pick > 0 && isempty(err)
         y = y(pick);
     end
     kind = cells{col.error};
