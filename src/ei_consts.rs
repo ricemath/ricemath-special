@@ -1,4 +1,5 @@
-//! Method constants of `expint_ei`, written by `tools/oracle/gen_ei.py` (mpmath 1.3.0, 70 digits, 2026-12-24).
+//! Method constants of `expint_ei`, written by `tools/oracle/gen_ei.py`
+//! (mpmath 1.3.0, 70 digits, 2026-12-24).
 //! Do not edit. The pair is the high and the low part of a double-double value.
 
 /// The positive zero of `Ei`, high and low part.

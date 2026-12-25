@@ -1,7 +1,9 @@
-"""Generate Ei, Ein and li oracle rows and method constants; run with python -I and --date YYYY-MM-DD.
+"""Generate Ei, Ein and li oracle rows and method constants.
 
+Run with python -I and --date YYYY-MM-DD.
 Route O: mpmath (hyp2f2 for Ein, ei, li) at 60 digits or more.
-Route X: scipy.special expi and exp1 in float64. The method constants of src/ei_consts.rs come from the same mpmath definitions.
+Route X: scipy.special expi and exp1 in float64.
+The method constants of src/ei_consts.rs come from the same mpmath definitions.
 """
 
 import argparse
