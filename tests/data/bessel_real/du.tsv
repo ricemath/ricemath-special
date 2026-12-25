@@ -1,6 +1,6 @@
 # generator: gen_bessel_real.py version 3; date 2026-12-24
 # Python 3.14.6; mpmath 1.3.0; precision 60 digits
-# O: mp.diff of besselj, bessely, besseli, besselk (and scaled). - = outside normal f64 range
+# O: mp.diff of besselj, bessely, besseli, besselk (and scaled). - = outside f64 range
 function	nu	x	dj	dy	di	dk	dis	dks
 bessel_j_nu_u	0.0	0.5	-0.24226845767487389	1.4714723926702431	0.25789430539089632	-1.6564411200033009	-0.48861446726427837	-1.2069003224378762
 bessel_y_nu_u	0.0	1.0	-0.44005058574493352	0.78121282130028872	0.56515910399248503	-0.60190723019723457	-0.25784919224393199	-0.49169040645636323
