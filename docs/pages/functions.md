@@ -1793,6 +1793,8 @@ The Gauss hypergeometric function `F(a, b; c; x) = sum (a)_s (b)_s x^s / ((c)_s 
 
 **It fails when:** an argument is not finite, or `c` is within 1e-9 of `0, -1, -2, ...` (invalid input); or the direct series cannot give the tolerance, for example for `x` above 0.9 or at or below -1 (no value, "not supported"). When `a` or `b` is a whole number `<= 0`, the sum is finite and is done for every `x`.
 
+**Uncertain form:** none. `hyp2f1` takes plain numbers only. Reason: the uncertainty form is stage 3 of the 2F1 job and is not yet available.
+
 **Method:** The series, with the terms made by their ratio and summed in double-double arithmetic. The sum of the absolute terms gives a bound of the lost digits; a bound above 1e-15 gives "not supported".
 
 **More detail:** The error is below 1e-13 relative in the tests. For example `hyp2f1(1.0_f64, 1.0, 2.0, 0.5)` is `2 ln 2 = 1.3862943611198906`.
@@ -1809,6 +1811,8 @@ The Gauss hypergeometric function `F(a, b; c; x) = sum (a)_s (b)_s x^s / ((c)_s 
 **Result:** The value `F(a, b; c; x) / Gamma(c)`, no unit.
 
 **It fails when:** as [hyp2f1](#hyp2f1); in this stage `c` at `0, -1, -2, ...` is also an invalid input, and `Gamma(c)` with no finite value gives "not supported".
+
+**Uncertain form:** none. `hyp2f1_regularized` takes plain numbers only. Reason: the uncertainty form is stage 3 of the 2F1 job and is not yet available.
 
 **Method:** [hyp2f1](#hyp2f1) divided by [gamma](#gamma) of `c`.
 
