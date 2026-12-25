@@ -5,6 +5,7 @@ Release notes for users of ricemath-special.
 ## Unreleased
 
 - Excel add-in: `tools/gate.sh` now checks that each C function with an uncertainty form has a `_U` function in the add-in (`tests/xll_uncertain_coverage.rs`). See docs/excel-xll.md.
+- Go: every function with a `_u` or `_propagate` form in the C header has a `U` or `Propagate` form in `go/`. The gate runs `tests/go_uncertain_coverage.rs`, which fails when one form is missing.
 - Rust: the module `hyp1f1` with Kummer's function `hyp1f1(a, b, x)`, its regularized form `hyp1f1_regularized` (finite at b = 0, -1, ...), `ln_hyp1f1`, Tricomi's function `hyperu(a, b, x)` for x > 0, the uncertainty forms `hyp1f1_u` and `hyperu_u` (in x), and the `f32` forms `hyp1f1_f32`, `hyp1f1_regularized_f32`, `ln_hyp1f1_f32` and `hyperu_f32`. No other language has them yet.
 - Rust: `hyp2f1` and `hyp2f1_regularized` now cover `-1 <= x < 0` and `0.3 <= x <= 0.9` with two transformations (checked against mpmath); worst relative error 3.2e-15 on 3263 points, and the sub-regions that still return "not supported" are listed in docs/expansion/gauss-hypergeometric-rs.md. `hyp2f1(a, b, c, -1)` no longer returns "not supported".
 - Ada: Measured forms of `Erfi`, `Ln_Erfc`, `Normal_Cdf`, `Ln_Normal_Cdf`, `Ln_Pochhammer`, `Binomial`, `Ln_Binomial`, `Beta_Inc_C`, `Student_T_Cdf`, `F_Cdf`, `F_Sf`, `Binomial_Cdf`, `Expint_E1`, `Expint_En` and `Polygamma` in `Ricemath_Special.Uncertain`; every C function with an uncertainty form now has one in Ada, and `tools/gate.sh` checks it. See docs/ada.md.
