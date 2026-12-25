@@ -276,7 +276,7 @@ def main() -> None:
         "# O: mpmath polylog (zeta at x = 1); second check: mpmath quad of 25.12.14/25.12.15",
         "function\ts\tx\terror\to\ttol",
     ]
-    path = pathlib.Path(__file__).resolve().parents[2] / "tests/data/polylog.tsv"
+    path = pathlib.Path(__file__).resolve().parents[2] / "tests/data/polylog/polylog.tsv"
     path.write_text("\n".join(header + make_rows()) + "\n", encoding="utf-8")
 
 

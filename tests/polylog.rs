@@ -9,7 +9,7 @@ use ricemath_special::polylog::{
 };
 use ricemath_special::uncertain::Measured;
 
-const DATA: &str = include_str!("data/polylog.tsv");
+const DATA: &str = include_str!("data/polylog/polylog.tsv");
 
 fn call(function: &str, s: f64, x: f64) -> Result<f64, Error> {
     match function {
