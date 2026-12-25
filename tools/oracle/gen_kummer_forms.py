@@ -13,7 +13,8 @@ import pathlib
 import struct
 
 mp = importlib.import_module("mpmath")
-mp.mp.dps = 50
+DPS = 50
+mp.mp.dps = DPS
 
 
 def f32(v: float) -> float:
@@ -39,7 +40,7 @@ def check(name, f, rhs, pts):
     """Return (n, worst relative difference) of the numerical derivative against the formula."""
     worst = mp.mpf(0)
     for a, b, x in pts:
-        d = mp.diff(lambda t: f(a, b, t), x)
+        d = mp.diff(lambda t, a=a, b=b: f(a, b, t), x)
         r = rhs(a, b, x)
         worst = max(worst, abs(d - r) / max(abs(r), mp.mpf(10) ** -30))
     return len(pts), worst
@@ -57,7 +58,7 @@ def rows(f, pts, sx_list):
     out = []
     for a, b, x in pts:
         for sx in sx_list:
-            d = mp.diff(lambda t: f(a, b, t), x)
+            d = mp.diff(lambda t, a=a, b=b: f(a, b, t), x)
             out.append(f"{a!r},{b!r},{x!r},{sx!r},{mp.nstr(f(a, b, x), 25)},{mp.nstr(d, 25)}")
     return out
 
@@ -83,8 +84,12 @@ def main() -> None:
         lines.append("hyperu_u\t" + ";".join(rows(mp.hyperu, U_PTS, sxs)))
     # f32 rows: inputs exact in f32 (the values above are all exact in f32 except 0.3 and 7.25 is exact).
     p32 = lambda pts: [(f32(a), f32(b), f32(x)) for a, b, x in pts]
-    lines.append("hyp1f1_f32\t" + ";".join(rows(mp.hyp1f1, p32(M_PTS), (0.0,))))
-    lines.append("ln_hyp1f1_f32\t" + ";".join(rows(mp.hyp1f1, p32(M_PTS), (0.0,))))
+    lines.extend(
+        (
+            "hyp1f1_f32\t" + ";".join(rows(mp.hyp1f1, p32(M_PTS), (0.0,))),
+            "ln_hyp1f1_f32\t" + ";".join(rows(mp.hyp1f1, p32(M_PTS), (0.0,))),
+        )
+    )
     lines.append(
         "hyp1f1_regularized_f32\t"
         + ";".join(
@@ -94,7 +99,7 @@ def main() -> None:
     )
     lines.append("hyperu_f32\t" + ";".join(rows(mp.hyperu, p32(U_PTS), (0.0,))))
     hdr = (
-        f"# generator tools/oracle/gen_kummer_forms.py v1; python mpmath {mp.__version__}; date {args.date}; dps 50\n"
+        f"# generator tools/oracle/gen_kummer_forms.py v1; python mpmath {mp.__version__}; date {args.date}; dps {DPS}\n"
         "# kind<TAB>points separated by ';', fields a,b,x,sx,value,deriv (deriv: numerical derivative in x)\n"
     )
     pathlib.Path(args.out).write_text(hdr + "\n".join(lines) + "\n")
