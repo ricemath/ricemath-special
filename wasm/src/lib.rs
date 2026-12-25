@@ -19,17 +19,12 @@ pub enum CallError {
 // One registry keeps names, arities, dispatch and bit-equivalence tests together.
 macro_rules! functions {
     ($(($id:literal, $name:literal, $module:ident, $f:ident, $($arg:ident),+));+ ;
-     after_order: $(($tid:literal, $tname:literal, $tmodule:ident, $tf:ident, $($targ:ident),+));+ $(;)?) => {
+     after_order: $(($tid:literal, $tname:literal, $tmodule:ident, $tf:ident, $($targ:ident),+));+ ;
+     tail_order: $(($uid:literal, $uname:literal, $umodule:ident, $uf:ident, $($uarg:ident),+));+ $(;)?) => {
         /// Function names in fixture plan order, each nul-terminated.
-<<<<<<< HEAD
-        pub const FUNCTION_NAMES: [&CStr; 88] = [$($name),+, c"expint_en", c"polygamma", $($tname),+, c"spherical_bessel_j", c"spherical_bessel_y", c"airy", c"airy_scaled", c"bessel_j_fill", c"bessel_y_fill", c"bessel_i_fill", c"bessel_ie_fill", c"bessel_k_fill", c"bessel_ke_fill", c"airy_ai_zeros", c"airy_aip_zeros", c"airy_bi_zeros", c"airy_bip_zeros", c"bessel_jn", c"bessel_yn", c"bessel_in", c"bessel_ine", c"bessel_kn", c"bessel_kne"];
+        pub const FUNCTION_NAMES: [&CStr; 105] = [$($name),+, c"expint_en", c"polygamma", $($tname),+, c"spherical_bessel_j", c"spherical_bessel_y", c"airy", c"airy_scaled", c"bessel_j_fill", c"bessel_y_fill", c"bessel_i_fill", c"bessel_ie_fill", c"bessel_k_fill", c"bessel_ke_fill", c"airy_ai_zeros", c"airy_aip_zeros", c"airy_bi_zeros", c"airy_bip_zeros", c"bessel_jn", c"bessel_yn", c"bessel_in", c"bessel_ine", c"bessel_kn", c"bessel_kne", $($uname),+];
         /// Core argument names in C signature order for each number.
-        pub const ARGUMENT_NAMES: [&[&str]; 88] = [$(&[$(stringify!($arg)),+]),+, &["n", "x"], &["n", "x"], $(&[$(stringify!($targ)),+]),+, &["n", "x"], &["n", "x"], &["x"], &["x"], &["x", "len"], &["x", "len"], &["x", "len"], &["x", "len"], &["x", "len"], &["x", "len"], &["len"], &["len"], &["len"], &["len"], &["n", "x"], &["n", "x"], &["n", "x"], &["n", "x"], &["n", "x"], &["n", "x"]];
-=======
-        pub const FUNCTION_NAMES: [&CStr; 65] = [$($name),+, c"expint_en", c"polygamma", $($tname),+];
-        /// Core argument names in C signature order for each number.
-        pub const ARGUMENT_NAMES: [&[&str]; 65] = [$(&[$(stringify!($arg)),+]),+, &["n", "x"], &["n", "x"], $(&[$(stringify!($targ)),+]),+];
->>>>>>> origin/dev-001
+        pub const ARGUMENT_NAMES: [&[&str]; 105] = [$(&[$(stringify!($arg)),+]),+, &["n", "x"], &["n", "x"], $(&[$(stringify!($targ)),+]),+, &["n", "x"], &["n", "x"], &["x"], &["x"], &["x", "len"], &["x", "len"], &["x", "len"], &["x", "len"], &["x", "len"], &["x", "len"], &["len"], &["len"], &["len"], &["len"], &["n", "x"], &["n", "x"], &["n", "x"], &["n", "x"], &["n", "x"], &["n", "x"], $(&[$(stringify!($uarg)),+]),+];
         /// Calls a numbered function, rounding arguments to `T` and replacing `out` on success.
         ///
         /// # Errors
@@ -43,7 +38,7 @@ macro_rules! functions {
             if args.len() != names.len() {
                 return Err(CallError::BadCall("wrong argument count"));
             }
-            if function >= 68 {
+            if (68..88).contains(&function) {
                 return call_extra::<T>(function, args, out).map_err(CallError::Core);
             }
             let result = match (function, args) {
@@ -57,6 +52,7 @@ macro_rules! functions {
                 }
                 $(($id, [$($arg),+]) => ricemath_special::$module::$f($(T::from_f64(*$arg)),+),)+
                 $(($tid, [$($targ),+]) => ricemath_special::$tmodule::$tf($(T::from_f64(*$targ)),+),)+
+                $(($uid, [$($uarg),+]) => ricemath_special::$umodule::$uf($(T::from_f64(*$uarg)),+),)+
                 _ => return Err(CallError::BadCall("wrong argument count")),
             }.map_err(CallError::Core)?;
             out.clear();
@@ -134,7 +130,6 @@ functions! {
     (45, c"struve_h1", struve, struve_h1, x);
     (46, c"struve_l0", struve, struve_l0, x);
     (47, c"struve_l1", struve, struve_l1, x);
-<<<<<<< HEAD
     (48, c"airy_ai", airy, airy_ai, x);
     (49, c"airy_aip", airy, airy_aip, x);
     (50, c"airy_bi", airy, airy_bi, x);
@@ -155,6 +150,24 @@ functions! {
     (65, c"bessel_k1", bessel, bessel_k1, x);
     (66, c"bessel_k0e", bessel, bessel_k0e, x);
     (67, c"bessel_k1e", bessel, bessel_k1e, x);
+    tail_order:
+    (88, c"fresnel_c", fresnel, fresnel_c, x);
+    (89, c"fresnel_s", fresnel, fresnel_s, x);
+    (90, c"fresnel_f", fresnel, fresnel_f, x);
+    (91, c"fresnel_g", fresnel, fresnel_g, x);
+    (92, c"sin_integral", trig_integrals, sin_integral, x);
+    (93, c"sin_integral_si", trig_integrals, sin_integral_si, x);
+    (94, c"cos_integral", trig_integrals, cos_integral, x);
+    (95, c"cos_integral_cin", trig_integrals, cos_integral_cin, x);
+    (96, c"sinh_integral", trig_integrals, sinh_integral, x);
+    (97, c"cosh_integral", trig_integrals, cosh_integral, x);
+    (98, c"trig_integral_f", trig_integrals, trig_integral_f, x);
+    (99, c"trig_integral_g", trig_integrals, trig_integral_g, x);
+    (100, c"expint_ein", expint_ei, expint_ein, x);
+    (101, c"expint_ei", expint_ei, expint_ei, x);
+    (102, c"expint_ei_scaled", expint_ei, expint_ei_scaled, x);
+    (103, c"log_integral", expint_ei, log_integral, x);
+    (104, c"log_integral_offset", expint_ei, log_integral_offset, s);
 }
 // Largest list a call may ask for; the core functions have their own, smaller limits.
 const MAX_LEN: f64 = 1_048_576.0;
@@ -246,25 +259,6 @@ fn call_extra<T: Float>(
     out.clear();
     out.extend(values.iter().map(|v| v.to_f64()));
     Ok(())
-=======
-    (48, c"fresnel_c", fresnel, fresnel_c, x);
-    (49, c"fresnel_s", fresnel, fresnel_s, x);
-    (50, c"fresnel_f", fresnel, fresnel_f, x);
-    (51, c"fresnel_g", fresnel, fresnel_g, x);
-    (52, c"sin_integral", trig_integrals, sin_integral, x);
-    (53, c"sin_integral_si", trig_integrals, sin_integral_si, x);
-    (54, c"cos_integral", trig_integrals, cos_integral, x);
-    (55, c"cos_integral_cin", trig_integrals, cos_integral_cin, x);
-    (56, c"sinh_integral", trig_integrals, sinh_integral, x);
-    (57, c"cosh_integral", trig_integrals, cosh_integral, x);
-    (58, c"trig_integral_f", trig_integrals, trig_integral_f, x);
-    (59, c"trig_integral_g", trig_integrals, trig_integral_g, x);
-    (60, c"expint_ein", expint_ei, expint_ein, x);
-    (61, c"expint_ei", expint_ei, expint_ei, x);
-    (62, c"expint_ei_scaled", expint_ei, expint_ei_scaled, x);
-    (63, c"log_integral", expint_ei, log_integral, x);
-    (64, c"log_integral_offset", expint_ei, log_integral_offset, s);
->>>>>>> origin/dev-001
 }
 /// Failure of a measured call: a detail ready for the caller.
 pub type DetailError = Box<RmSpecialErrorDetail>;
@@ -328,7 +322,7 @@ pub fn call_u<T: Float>(
     if args.len() != 2 * n {
         return Err(bad("wrong argument count"));
     }
-    if function >= 48 {
+    if (48..88).contains(&function) {
         return Err(bad("no measured form for this function"));
     }
     let (v, s) = args.split_at(n);
@@ -373,7 +367,7 @@ fn dispatch_u<T: Float>(
         };
     }
     match function {
-        16 | 50 | 51 | 53 | 55 | 58 | 59 => Err(bad("no measured form for this function")),
+        16 | 90 | 91 | 93 | 95 | 98 | 99 => Err(bad("no measured form for this function")),
         0 => g!(beta::beta_propagate),
         1 => g!(ib::beta_inc_propagate),
         2 => g!(bii::beta_inc_inv_propagate),
@@ -419,17 +413,17 @@ fn dispatch_u<T: Float>(
         45 => g!(struve::struve_h1_propagate),
         46 => g!(struve::struve_l0_propagate),
         47 => g!(struve::struve_l1_propagate),
-        48 => g!(fresnel::fresnel_c_propagate),
-        49 => g!(fresnel::fresnel_s_propagate),
-        52 => g!(trig_integrals::sin_integral_propagate),
-        54 => g!(trig_integrals::cos_integral_propagate),
-        56 => g!(trig_integrals::sinh_integral_propagate),
-        57 => g!(trig_integrals::cosh_integral_propagate),
-        60 => g!(expint_ei::expint_ein_propagate),
-        61 => g!(expint_ei::expint_ei_propagate),
-        62 => g!(expint_ei::expint_ei_scaled_propagate),
-        63 => g!(expint_ei::log_integral_propagate),
-        64 => g!(expint_ei::log_integral_offset_propagate),
+        88 => g!(fresnel::fresnel_c_propagate),
+        89 => g!(fresnel::fresnel_s_propagate),
+        92 => g!(trig_integrals::sin_integral_propagate),
+        94 => g!(trig_integrals::cos_integral_propagate),
+        96 => g!(trig_integrals::sinh_integral_propagate),
+        97 => g!(trig_integrals::cosh_integral_propagate),
+        100 => g!(expint_ei::expint_ein_propagate),
+        101 => g!(expint_ei::expint_ei_propagate),
+        102 => g!(expint_ei::expint_ei_scaled_propagate),
+        103 => g!(expint_ei::log_integral_propagate),
+        104 => g!(expint_ei::log_integral_offset_propagate),
         _ => Err(bad("unknown function number")),
     }
 }
@@ -604,11 +598,7 @@ exports! {
     rm_special_wasm_detail_ptr() -> u32, STATE.with(|s| wasm_address(core::ptr::from_ref(&s.borrow().detail)));
     "Returns a nul-terminated core argument name, or zero for an unknown position.",
     rm_special_wasm_arg_name(function: u32, index: u32) -> u32, arg_name_ptr(function, index);
-<<<<<<< HEAD
-    "Returns the number of callable functions.", rm_special_wasm_function_count() -> u32, 88;
-=======
-    "Returns the number of callable functions.", rm_special_wasm_function_count() -> u32, 65;
->>>>>>> origin/dev-001
+    "Returns the number of callable functions.", rm_special_wasm_function_count() -> u32, 105;
     "Returns a nul-terminated function name, or zero for an unknown number.",
     rm_special_wasm_function_name(function: u32) -> u32,
     FUNCTION_NAMES.get(function as usize).map_or(0, |n| wasm_address(n.as_ptr()));
@@ -740,11 +730,7 @@ mod tests {
     #[test]
     fn bad_calls_clear_results_and_record_reason() {
         for (id, args, reason) in [
-<<<<<<< HEAD
-            (88, vec![0.5], "unknown function number"),
-=======
-            (65, vec![0.5], "unknown function number"),
->>>>>>> origin/dev-001
+            (105, vec![0.5], "unknown function number"),
             (10, vec![0.5, 0.5], "wrong argument count"),
             (1, vec![0.5, 0.5], "wrong argument count"),
         ] {
@@ -791,13 +777,8 @@ mod tests {
                 .collect::<Vec<_>>(),
             names.as_slice()
         );
-<<<<<<< HEAD
-        assert_eq!(rm_special_wasm_function_count(), 88);
-        assert_eq!(rm_special_wasm_function_name(88), 0);
-=======
-        assert_eq!(rm_special_wasm_function_count(), 65);
-        assert_eq!(rm_special_wasm_function_name(65), 0);
->>>>>>> origin/dev-001
+        assert_eq!(rm_special_wasm_function_count(), 105);
+        assert_eq!(rm_special_wasm_function_name(105), 0);
         // SAFETY: kind_name returns a static, null-terminated C string.
         let name = unsafe { CStr::from_ptr(kind_name(100)) };
         assert_eq!(name.to_bytes(), b"bad_call");
