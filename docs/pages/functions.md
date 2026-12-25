@@ -550,6 +550,8 @@ Chances for the beta distribution, and their inverse.
 
 **It fails when:** `x` is not finite (invalid input). `x` is above about 709.7 and the result does not fit in the type (no value).
 
+**Uncertain form:** `expint_ei_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for the input. `expint_ei_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite x, x != 0; x below about 709.7; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** x=0 pole; x=0.3725 zero; x=40 method switch; no jump is known inside the range. An output with no finite slope (a pole or an overflow) is unavailable and the reason is given. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 **Method:** A power series for `x` up to 40, a Taylor step from the zero of `Ei` for `x` between 0.25 and 0.5, an asymptotic series above 40, and `-E1(-x)` for negative `x`.
 
 **More detail:** The error is below 8 eps in the tests, and below 4 eps of the distance to the zero within 1e-6 of it. For example `expint_ei(1.0_f64)` is 1.8951178163559368.
@@ -567,6 +569,8 @@ Chances for the beta distribution, and their inverse.
 **Result:** The value `Ein(x)`, no unit. `Ein(0)` is 0.
 
 **It fails when:** `x` is not finite (invalid input). `x` is below about -710 and the result does not fit in the type (no value).
+
+**Uncertain form:** `expint_ein_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for the input. `expint_ein_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite x; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** x=2 method switch; x=0 slope 1; no jump is known inside the range. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
 **Method:** The alternating series for `x` up to 2, `E1(x) + ln x + gamma` above 2, and a series or the asymptotic form of `Ei` for negative `x`.
 
@@ -586,6 +590,8 @@ Chances for the beta distribution, and their inverse.
 
 **It fails when:** `x` is not finite (invalid input).
 
+**Uncertain form:** `expint_ei_scaled_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for the input. `expint_ei_scaled_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite x, x != 0; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** x=0 pole; x=40 method switch; no jump is known inside the range. An output with no finite slope (a pole) is unavailable and the reason is given. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 **Method:** The asymptotic series above 40, `Ei(x)` times `e^-x` for 0 to 40, and a continued fraction for negative `x`.
 
 **More detail:** The error is below 8 eps in the tests. For example `expint_ei_scaled(1000.0_f64)` is close to 0.001001.
@@ -603,6 +609,8 @@ Chances for the beta distribution, and their inverse.
 **Result:** The value `li(x) = Ei(ln x)`, no unit. `li(0)` is 0. The zero of `li` is at `1.4513692348833811`.
 
 **It fails when:** `x` is not finite or is negative (invalid input). The result does not fit in the type (no value).
+
+**Uncertain form:** `log_integral_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for the input. `log_integral_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite x >= 0, x != 1; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** x=1 pole; x=1.4514 zero; no jump is known inside the range. An output with no finite slope (a pole) is unavailable and the reason is given. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
 **Method:** `Ei(ln x)`; for `x` above 1.7 the form `x e^-t Ei(t)` with `t = ln x`, so that the rounding of `ln x` does not grow; a Taylor step near the zero.
 
