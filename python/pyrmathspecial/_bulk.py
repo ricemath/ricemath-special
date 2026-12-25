@@ -20,8 +20,12 @@ _LIB_CALL.argtypes = [
 _LIB_CALL.restype = ctypes.c_int32
 LIB.rm_special_function_id.argtypes = [ctypes.c_char_p, ctypes.POINTER(ctypes.c_int32)]
 LIB.rm_special_function_id.restype = ctypes.c_int32
+LIB.rm_special_function_count.argtypes = []
+LIB.rm_special_function_count.restype = ctypes.c_int32
 LIB.rm_special_function_arity.argtypes = [ctypes.c_int32]
 LIB.rm_special_function_arity.restype = ctypes.c_int32
+LIB.rm_special_function_name.argtypes = [ctypes.c_int32, ctypes.c_char_p, ctypes.c_size_t]
+LIB.rm_special_function_name.restype = ctypes.c_int32
 _EXTRA = "numpy"
 _MESSAGE = "call_array needs NumPy: install the extra with `pip install pyrmathspecial[numpy]`"
 
@@ -33,6 +37,16 @@ def function_id(name: str) -> int:
         message = f"no bulk function named {name!r}"
         raise KeyError(message)
     return found.value
+
+
+def function_names() -> tuple[str, ...]:
+    """Return the names of all bulk functions, in the order of their ids."""
+    names = []
+    for k in range(LIB.rm_special_function_count()):
+        buffer = ctypes.create_string_buffer(64)
+        LIB.rm_special_function_name(k, buffer, len(buffer))
+        names.append(buffer.value.decode())
+    return tuple(names)
 
 
 def _address(buffer: Any, *, write: bool) -> tuple[int, int, Any]:  # noqa: ANN401
@@ -158,4 +172,4 @@ def call_array(name: str, inputs: Sequence[Any]) -> tuple[Any, Any]:
     return values, status
 
 
-__all__ = ["call_array", "call_batch", "function_id"]
+__all__ = ["call_array", "call_batch", "function_id", "function_names"]

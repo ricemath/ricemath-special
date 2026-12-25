@@ -51,6 +51,37 @@ pub extern "C" fn rm_special_function_arity(function: i32) -> i32 {
         .unwrap_or(-1)
 }
 
+/// Copies the NUL-terminated name of a table function into `buffer` (`capacity` bytes).
+///
+/// Returns 0 on success, 1 for an unknown id or a buffer that is too small (nothing is
+/// written), 4 for a null buffer.
+///
+/// # Safety
+/// `buffer` is null or writable for `capacity` bytes.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_special_function_name(
+    function: i32,
+    buffer: *mut c_char,
+    capacity: usize,
+) -> i32 {
+    if buffer.is_null() {
+        return RM_SPECIAL_NULL_POINTER;
+    }
+    let Some(info) = usize::try_from(function).ok().and_then(bulk::function_info) else {
+        return RM_SPECIAL_INVALID_INPUT;
+    };
+    let name = info.name.as_bytes();
+    if name.len() >= capacity {
+        return RM_SPECIAL_INVALID_INPUT;
+    }
+    // SAFETY: buffer is nonnull and the caller guarantees `capacity` writable bytes.
+    let out = unsafe { core::slice::from_raw_parts_mut(buffer.cast::<u8>(), capacity) };
+    for (slot, byte) in out.iter_mut().zip(name.iter().chain(core::iter::once(&0))) {
+        *slot = *byte;
+    }
+    RM_SPECIAL_OK
+}
+
 fn run(function: usize, inputs: &[&[f64]], out: &mut [f64], status: &mut [i32]) -> i32 {
     let call = || bulk::call_batch(function, inputs, &mut [&mut *out], status);
     #[cfg(feature = "std")]

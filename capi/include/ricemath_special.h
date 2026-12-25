@@ -55,6 +55,7 @@ const char *rm_special_version(void);
 int32_t rm_special_function_id(const char *name, int32_t *id);
 int32_t rm_special_function_count(void);
 int32_t rm_special_function_arity(int32_t function);
+int32_t rm_special_function_name(int32_t function, char *buffer, size_t capacity);
 int32_t rm_special_call_batch(int32_t function, size_t rows, size_t n_inputs, const double *const *inputs,
                               size_t n_outputs, double *const *outputs, int32_t *row_status);
 /* gamma */
