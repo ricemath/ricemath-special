@@ -77,6 +77,7 @@ pub mod bessel_zeros;
 pub mod beta;
 pub mod beta_inc_inv;
 pub mod distributions;
+pub mod bulk;
 pub mod erf;
 pub mod erf_inv;
 pub mod erfcx;
