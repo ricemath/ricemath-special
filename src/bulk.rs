@@ -30,11 +30,11 @@
 //! module in `spec/` (for example `spec/gamma.yaml`) and the module doc of the plain function.
 //! The sources of this module's own spec are in `spec/bulk.yaml`.
 //!
-//! Plain functions of the table, by module: [`gamma`](crate::gamma),
-//! [`gamma_ratio`](crate::gamma_ratio), [`gamma_inv`](crate::gamma_inv),
-//! [`incomplete_gamma`](crate::incomplete_gamma), [`incomplete_beta`](crate::incomplete_beta),
-//! [`beta`](crate::beta), [`erf`](crate::erf), [`erf_inv`](crate::erf_inv),
-//! [`erfcx`](crate::erfcx), [`bessel`](crate::bessel) and [`bessel_real`](crate::bessel_real).
+//! Plain functions of the table, by module: [`gamma`](mod@crate::gamma),
+//! [`gamma_ratio`](mod@crate::gamma_ratio), [`gamma_inv`](mod@crate::gamma_inv),
+//! [`incomplete_gamma`](mod@crate::incomplete_gamma), [`incomplete_beta`](mod@crate::incomplete_beta),
+//! [`beta`](mod@crate::beta), [`erf`](mod@crate::erf), [`erf_inv`](mod@crate::erf_inv),
+//! [`erfcx`](mod@crate::erfcx), [`bessel`](mod@crate::bessel) and [`bessel_real`](mod@crate::bessel_real).
 //! The `# References` part of each plain function lists its sources.
 
 use core::fmt;
@@ -51,6 +51,22 @@ pub const STATUS_NO_VALUE: i32 = 2;
 pub const STATUS_NO_CONVERGENCE: i32 = 3;
 
 /// The row status code of a plain error (see the table in the module doc).
+///
+/// # Usage
+///
+/// Use it to read a row status as a kind of [`Error`]: 1 invalid input, 2 no value, 3 no
+/// convergence. A row that has a value has [`STATUS_OK`], which is 0.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::{bulk::status_code, Error};
+/// assert_eq!(status_code(&Error::NoValue { reason: "pole" }), 2);
+/// ```
+///
+/// # See also
+///
+/// - [`call_batch`]: the bulk call that writes the codes.
 #[must_use]
 pub fn status_code(e: &Error) -> i32 {
     match e {
@@ -195,6 +211,23 @@ pub const FUNCTION_COUNT: usize = N_FUNCTIONS;
 const RESULT_NAMES: &[&str] = &["value"];
 
 /// The description of the function with this id, or `None`.
+///
+/// # Usage
+///
+/// Use it to list the table: ids go from 0 to [`FUNCTION_COUNT`] minus 1. It gives the name,
+/// the input names and the result names.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::bulk::{function_id, function_info};
+/// let id = function_id("gamma_p").unwrap();
+/// assert_eq!(function_info(id).unwrap().inputs, ["a", "x"]);
+/// ```
+///
+/// # See also
+///
+/// - [`function_id`]: the id of a name.
 #[must_use]
 pub fn function_info(id: usize) -> Option<FunctionInfo> {
     TABLE.get(id).map(|e| FunctionInfo {
@@ -206,6 +239,22 @@ pub fn function_info(id: usize) -> Option<FunctionInfo> {
 }
 
 /// The id of the function with this name, or `None`.
+///
+/// # Usage
+///
+/// Use it to find the id that [`call_batch`] needs. The name is that of the plain function.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::bulk::function_id;
+/// assert!(function_id("erf").is_some());
+/// assert!(function_id("no_such_function").is_none());
+/// ```
+///
+/// # See also
+///
+/// - [`function_info`]: the description of an id.
 #[must_use]
 pub fn function_id(name: &str) -> Option<usize> {
     TABLE.iter().position(|e| e.name == name)
@@ -263,6 +312,29 @@ fn run<T: Copy>(
 /// row. `outputs` has one column per result, and `outputs` and `row_status` have one entry per
 /// row. A bad row gets NaN and a status that is not 0 (see the module doc); the other rows go on.
 ///
+/// # Usage
+///
+/// Get the id with [`function_id`]. Give one input column for each input name, one output
+/// column and one status entry for each row. A column of length 1 is used for every row.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::bulk::{call_batch, function_id};
+/// let id = function_id("erf").unwrap();
+/// let x = [0.0, 0.5, f64::NAN];
+/// let mut out = [0.0; 3];
+/// let mut status = [0; 3];
+/// call_batch(id, &[&x], &mut [&mut out[..]], &mut status).unwrap();
+/// assert_eq!(status[0], 0);
+/// assert!(out[2].is_nan() && status[2] != 0);
+/// ```
+///
+/// # See also
+///
+/// - [`function_info`]: the inputs of a function.
+/// - [`status_code`]: the meaning of a status.
+///
 /// # Errors
 ///
 /// A [`BatchError`] for an unknown id, a wrong number of columns, or columns of other lengths.
@@ -286,6 +358,29 @@ pub fn call_batch(
 /// Calls the table function `function` (an id) for every row, in `f32`.
 ///
 /// Same as [`call_batch`], with the `f32` plain function.
+///
+/// # Usage
+///
+/// Get the id with [`function_id`]. Give one input column for each input name, one output
+/// column and one status entry for each row. A column of length 1 is used for every row.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::bulk::{call_batch_f32, function_id};
+/// let id = function_id("erf").unwrap();
+/// let x = [0.0_f32, 0.5, f32::NAN];
+/// let mut out = [0.0_f32; 3];
+/// let mut status = [0; 3];
+/// call_batch_f32(id, &[&x], &mut [&mut out[..]], &mut status).unwrap();
+/// assert_eq!(status[0], 0);
+/// assert!(out[2].is_nan() && status[2] != 0);
+/// ```
+///
+/// # See also
+///
+/// - [`function_info`]: the inputs of a function.
+/// - [`status_code`]: the meaning of a status.
 ///
 /// # Errors
 ///

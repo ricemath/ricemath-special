@@ -105,6 +105,6 @@ fn each_table_function_has_a_references_part_in_its_rustdoc() {
     assert!(seen >= 40);
     let bulk = fs::read_to_string(root().join("src/bulk.rs")).unwrap();
     assert!(bulk.contains("//! # References"));
-    assert!(bulk.contains("[`gamma`](crate::gamma)"));
+    assert!(bulk.contains("[`gamma`](mod@crate::gamma)"));
     assert!(bulk.contains("/// # References"));
 }

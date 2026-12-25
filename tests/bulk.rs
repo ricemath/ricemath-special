@@ -1,11 +1,11 @@
 //! Bulk calls (`ricemath_special::bulk`): bit equality with the plain call, row status codes,
 //! broadcast of a length-1 input, errors in the call itself, and parts on four threads.
 
-use ricemath_special::Error;
 use ricemath_special::bulk::{
     BatchError, FUNCTION_COUNT, STATUS_INVALID_INPUT, STATUS_OK, call_batch, call_batch_f32,
     function_id, function_info,
 };
+use ricemath_special::{Error, Float};
 
 macro_rules! plain_tables {
     ($t:ty) => {{
@@ -115,17 +115,14 @@ fn same_bits(a: f64, b: f64) -> bool {
     a.to_bits() == b.to_bits() || (a.is_nan() && b.is_nan())
 }
 
-fn plain64() -> (
-    Vec<(&'static str, fn(f64) -> Result<f64, Error>)>,
-    Vec<(&'static str, fn(f64, f64) -> Result<f64, Error>)>,
-) {
+type Fn1<T> = Vec<(&'static str, fn(T) -> Result<T, Error>)>;
+type Fn2<T> = Vec<(&'static str, fn(T, T) -> Result<T, Error>)>;
+
+fn plain64() -> (Fn1<f64>, Fn2<f64>) {
     plain_tables!(f64)
 }
 
-fn plain32() -> (
-    Vec<(&'static str, fn(f32) -> Result<f32, Error>)>,
-    Vec<(&'static str, fn(f32, f32) -> Result<f32, Error>)>,
-) {
+fn plain32() -> (Fn1<f32>, Fn2<f32>) {
     plain_tables!(f32)
 }
 
@@ -175,8 +172,8 @@ fn every_function_has_the_bits_of_the_plain_call() {
             check64(f(x[i], y[i]), out[i], st[i], name);
         }
     }
-    let x32: Vec<f32> = x.iter().map(|v| *v as f32).collect();
-    let y32: Vec<f32> = y.iter().map(|v| *v as f32).collect();
+    let x32: Vec<f32> = x.iter().map(|v| <f32 as Float>::from_f64(*v)).collect();
+    let y32: Vec<f32> = y.iter().map(|v| <f32 as Float>::from_f64(*v)).collect();
     let (one, two) = plain32();
     for (name, f) in &one {
         let id = function_id(name).unwrap();
@@ -199,31 +196,25 @@ fn every_function_has_the_bits_of_the_plain_call() {
 }
 
 fn check64(plain: Result<f64, Error>, got: f64, status: i32, name: &str) {
-    match plain {
-        Ok(v) => {
-            assert!(same_bits(v, got), "{name}: {v} vs {got}");
-            assert_eq!(status, STATUS_OK, "{name}");
-        }
-        Err(_) => {
-            assert!(got.is_nan(), "{name}");
-            assert_ne!(status, 0, "{name}");
-        }
+    if let Ok(v) = plain {
+        assert!(same_bits(v, got), "{name}: {v} vs {got}");
+        assert_eq!(status, STATUS_OK, "{name}");
+    } else {
+        assert!(got.is_nan(), "{name}");
+        assert_ne!(status, 0, "{name}");
     }
 }
 
 fn check32(plain: Result<f32, Error>, got: f32, status: i32, name: &str) {
-    match plain {
-        Ok(v) => {
-            assert!(
-                v.to_bits() == got.to_bits() || (v.is_nan() && got.is_nan()),
-                "{name}"
-            );
-            assert_eq!(status, STATUS_OK, "{name}");
-        }
-        Err(_) => {
-            assert!(got.is_nan(), "{name}");
-            assert_ne!(status, 0, "{name}");
-        }
+    if let Ok(v) = plain {
+        assert!(
+            v.to_bits() == got.to_bits() || (v.is_nan() && got.is_nan()),
+            "{name}"
+        );
+        assert_eq!(status, STATUS_OK, "{name}");
+    } else {
+        assert!(got.is_nan(), "{name}");
+        assert_ne!(status, 0, "{name}");
     }
 }
 
@@ -341,19 +332,23 @@ fn an_error_in_the_call_writes_nothing() {
 /// Four parts on four threads equal one call, bit for bit.
 #[test]
 fn four_threads_equal_one_call() {
-    let n = 1003;
-    let x: Vec<f64> = (0..n).map(|i| f64::from(i) * 0.013 - 2.0).collect();
-    let y: Vec<f64> = (0..n).map(|i| f64::from(i % 17) * 0.4 + 0.1).collect();
+    let n: usize = 1003;
+    let x: Vec<f64> = (0..n)
+        .map(|i| f64::from(u32::try_from(i).unwrap()) * 0.013 - 2.0)
+        .collect();
+    let y: Vec<f64> = (0..n)
+        .map(|i| f64::from(u32::try_from(i % 17).unwrap()) * 0.4 + 0.1)
+        .collect();
     for name in ["bessel_j_nu", "gamma_p", "erfcx", "ln_gamma"] {
         let id = function_id(name).unwrap();
         let two = function_info(id).unwrap().inputs.len() == 2;
         let cols: Vec<&[f64]> = if two { vec![&y, &x] } else { vec![&x] };
-        let mut whole = vec![0.0; n as usize];
-        let mut whole_st = vec![0; n as usize];
+        let mut whole = vec![0.0; n];
+        let mut whole_st = vec![0; n];
         call_batch(id, &cols, &mut [&mut whole[..]], &mut whole_st).unwrap();
-        let mut parts = vec![0.0; n as usize];
-        let mut parts_st = vec![0; n as usize];
-        let size = (n as usize).div_ceil(4);
+        let mut parts = vec![0.0; n];
+        let mut parts_st = vec![0; n];
+        let size = (n).div_ceil(4);
         std::thread::scope(|s| {
             let jobs = parts.chunks_mut(size).zip(parts_st.chunks_mut(size));
             for (k, (o, st)) in jobs.enumerate() {
@@ -367,7 +362,7 @@ fn four_threads_equal_one_call() {
             }
         });
         assert_eq!(whole_st, parts_st, "{name}");
-        for i in 0..n as usize {
+        for i in 0..n {
             assert!(same_bits(whole[i], parts[i]), "{name} row {i}");
         }
     }
