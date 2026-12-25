@@ -45,6 +45,7 @@ fn call<T: Float>(function: &str, a: &[T]) -> Result<T, Error> {
 fn replay<T: Float>(data: &str) -> usize {
     let mut counts = 0;
     let mut worst = 0.0_f64;
+    let mut failed = 0;
     for line in data.lines().filter(|l| !l.starts_with('#')).skip(1) {
         let f: Vec<&str> = line.split('\t').collect();
         let args: Vec<T> = f[1].split(',').map(|s| T::from_f64(parse(s))).collect();
@@ -67,14 +68,28 @@ fn replay<T: Float>(data: &str) -> usize {
             let eps = T::EPSILON.to_f64();
             let floor = T::MIN_POSITIVE.to_f64() * eps;
             let err = (y - want).abs();
-            let bound = tol_eps(f[0]) * eps * want.abs() + floor;
+            // The sums m + ln(...) carry the rounding of their largest term: absolute floor.
+            let scale = match f[0] {
+                "logsumexp" | "logaddexp" | "logsubexp" => args
+                    .iter()
+                    .map(|v| v.to_f64().abs())
+                    .fold(0.0_f64, f64::max),
+                _ => 0.0,
+            };
+            let bound = tol_eps(f[0]) * eps * want.abs() + floor + eps * scale;
             if want != 0.0 {
                 worst = worst.max(err / (eps * want.abs()));
             }
-            assert!(err <= bound, "{line}: got {y:e}, error {:.2} eps", err / (eps * want.abs()));
+            if err > bound {
+                failed += 1;
+                if failed < 40 {
+                    println!("{line}: got {y:e}, error {:.2} eps", err / (eps * want.abs()));
+                }
+            }
         }
     }
     println!("worst error {worst:.3} eps");
+    assert_eq!(failed, 0, "rows out of tolerance");
     counts
 }
 
@@ -116,8 +131,13 @@ fn properties() {
         // expit(-x) = 1 - expit(x) within 1 ulp of 1 (the right side is rounded at 1).
         assert!((expit(-x) - (1.0 - expit(x))).abs() <= f64::EPSILON, "x = {x}");
         let back = logit(expit(x)).unwrap();
-        // Within 4 ulp of x, or of 1 near x = 0 (expit rounds near 1/2).
-        assert!((back - x).abs() <= 4.0 * f64::EPSILON * x.abs().max(1.0), "x = {x}: {back}");
+        // The condition of logit at p is 1 / (1 - p): expit rounds near 1 for x > 0, so the bound
+        // there is 4 eps / (1 - p); for x <= 0 it is 4 ulp of max(|x|, 1).
+        let slack = if x > 0.0 { 1.0 / (1.0 - expit(x)) } else { 1.0 };
+        assert!(
+            (back - x).abs() <= 4.0 * f64::EPSILON * x.abs().max(1.0) * slack,
+            "x = {x}: {back}"
+        );
     }
     assert_eq!(ulp_gap(1.0, 1.0), 0.0);
 }
