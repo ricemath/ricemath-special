@@ -17,6 +17,16 @@ if (status /= 0) print '(a)', rm_error_kind_name(status)
 
 If the status is not 0, `rm_error_kind(status)` tells the kind of the error, and the optional last argument `detail` tells which input was wrong.
 
+## Airy, Bessel and stable helper functions
+
+The module has the Airy functions (`rm_airy`, `rm_airy_scaled`, `rm_airy_ai`, `rm_airy_aip`, `rm_airy_bi`, `rm_airy_bip`, the scaled forms `rm_airy_aie`, `rm_airy_aipe`, `rm_airy_bie`, `rm_airy_bipe`, and the zeros `rm_airy_ai_zeros`, `rm_airy_aip_zeros`, `rm_airy_bi_zeros`, `rm_airy_bip_zeros`), the Bessel functions of order 0 and 1 (`rm_bessel_j0`, `rm_bessel_j1`, `rm_bessel_y0`, `rm_bessel_y1`, `rm_bessel_i0`, `rm_bessel_i1`, `rm_bessel_i0e`, `rm_bessel_i1e`, `rm_bessel_k0`, `rm_bessel_k1`, `rm_bessel_k0e`, `rm_bessel_k1e`), the fill subroutines (`rm_bessel_j_fill`, `rm_bessel_y_fill`, `rm_bessel_i_fill`, `rm_bessel_ie_fill`, `rm_bessel_k_fill`, `rm_bessel_ke_fill`) and the stable helpers (`rm_cosm1`, `rm_expit`, `rm_exprel`, `rm_hypot3`, `rm_log1mexp`, `rm_log1pexp`, `rm_log1pmx`, `rm_log_expit`, `rm_logaddexp`, `rm_logit`). Each has a double and a single precision form under one generic name. The calls have no uncertain form.
+
+- `call rm_airy(x, v, status)` writes Ai, Ai', Bi and Bi' to `v(4)`.
+- A fill subroutine writes the values of order 0 to `size(result) - 1` to `result(:)`. A zeros subroutine writes the first `size(result)` zeros.
+- An invalid input gives `rm_invalid_input` in `status`; a pole or an overflow gives `rm_no_value`.
+
+The tests `airy_bessel` and `stable` compare the results with the reference data of `tests/data`. The test `coverage` reads the C header and fails when a function is not in the module and not in its list of exceptions.
+
 ## Numbers with an uncertainty (optional)
 
 A guide for all languages: [numbers with an uncertainty](https://github.com/ricemath/ricemath-special/blob/main/docs/guide/numbers-with-an-uncertainty.md).
