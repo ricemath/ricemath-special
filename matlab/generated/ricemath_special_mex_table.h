@@ -1276,6 +1276,294 @@ static int32_t rm_adapt_airy_scaled(const double *a, int single, double *out,
     return code;
 }
 
+static int32_t rm_adapt_lambert_w0(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_lambert_w0_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_lambert_w0(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_lambert_wm1(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_lambert_wm1_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_lambert_wm1(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_wright_omega(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_wright_omega_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_wright_omega(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_lambert_w0_prime(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_lambert_w0_prime_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_lambert_w0_prime(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_lambert_wm1_prime(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_lambert_wm1_prime_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_lambert_wm1_prime(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_wright_omega_prime(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_wright_omega_prime_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_wright_omega_prime(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_lambert_w0_branch(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_lambert_w0_branch_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_lambert_w0_branch(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_lambert_wm1_branch(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_lambert_wm1_branch_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_lambert_wm1_branch(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_lambert_w0_prime_branch(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_lambert_w0_prime_branch_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_lambert_w0_prime_branch(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_lambert_wm1_prime_branch(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_lambert_wm1_prime_branch_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_lambert_wm1_prime_branch(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_faddeeva_w(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_faddeeva_w_f32((float)a[0], (float)a[1], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_faddeeva_w(a[0], a[1], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_erf_complex(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_erf_complex_f32((float)a[0], (float)a[1], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_erf_complex(a[0], a[1], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_erfc_complex(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_erfc_complex_f32((float)a[0], (float)a[1], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_erfc_complex(a[0], a[1], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_erfi_complex(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_erfi_complex_f32((float)a[0], (float)a[1], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_erfi_complex(a[0], a[1], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_voigt_profile(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_voigt_profile_f32((float)a[0], (float)a[1], (float)a[2], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_voigt_profile(a[0], a[1], a[2], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_voigt_profile_dx(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_voigt_profile_dx_f32((float)a[0], (float)a[1], (float)a[2], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_voigt_profile_dx(a[0], a[1], a[2], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_voigt_profile_dsigma(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_voigt_profile_dsigma_f32((float)a[0], (float)a[1], (float)a[2], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_voigt_profile_dsigma(a[0], a[1], a[2], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_voigt_profile_dgamma(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_voigt_profile_dgamma_f32((float)a[0], (float)a[1], (float)a[2], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_voigt_profile_dgamma(a[0], a[1], a[2], out, detail);
+    }
+    return code;
+}
+
 static const rm_entry rm_table[] = {
 
     {"gamma", 1, 0u, 0u, rm_adapt_gamma},
@@ -1434,9 +1722,45 @@ static const rm_entry rm_table[] = {
 
     {"airy_scaled", 1, 0u, 0u, rm_adapt_airy_scaled},
 
+    {"lambert_w0", 1, 0u, 0u, rm_adapt_lambert_w0},
+
+    {"lambert_wm1", 1, 0u, 0u, rm_adapt_lambert_wm1},
+
+    {"wright_omega", 1, 0u, 0u, rm_adapt_wright_omega},
+
+    {"lambert_w0_prime", 1, 0u, 0u, rm_adapt_lambert_w0_prime},
+
+    {"lambert_wm1_prime", 1, 0u, 0u, rm_adapt_lambert_wm1_prime},
+
+    {"wright_omega_prime", 1, 0u, 0u, rm_adapt_wright_omega_prime},
+
+    {"lambert_w0_branch", 1, 0u, 0u, rm_adapt_lambert_w0_branch},
+
+    {"lambert_wm1_branch", 1, 0u, 0u, rm_adapt_lambert_wm1_branch},
+
+    {"lambert_w0_prime_branch", 1, 0u, 0u, rm_adapt_lambert_w0_prime_branch},
+
+    {"lambert_wm1_prime_branch", 1, 0u, 0u, rm_adapt_lambert_wm1_prime_branch},
+
+    {"faddeeva_w", 2, 0u, 0u, rm_adapt_faddeeva_w},
+
+    {"erf_complex", 2, 0u, 0u, rm_adapt_erf_complex},
+
+    {"erfc_complex", 2, 0u, 0u, rm_adapt_erfc_complex},
+
+    {"erfi_complex", 2, 0u, 0u, rm_adapt_erfi_complex},
+
+    {"voigt_profile", 3, 0u, 0u, rm_adapt_voigt_profile},
+
+    {"voigt_profile_dx", 3, 0u, 0u, rm_adapt_voigt_profile_dx},
+
+    {"voigt_profile_dsigma", 3, 0u, 0u, rm_adapt_voigt_profile_dsigma},
+
+    {"voigt_profile_dgamma", 3, 0u, 0u, rm_adapt_voigt_profile_dgamma},
+
 };
 
-enum { RM_TABLE_SIZE = 78 };
+enum { RM_TABLE_SIZE = 96 };
 
 typedef struct rm_uresult {
     double value, sd, grad[4];
