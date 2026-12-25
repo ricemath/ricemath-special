@@ -31,8 +31,9 @@ def parse_header() -> list[dict]:
     for line in HEADER.read_text().splitlines():
         match = DECL.match(line)
         if match is None:
-            # A comment with a colon or a semicolon notes one declaration; it names no group.
-            if GROUP.match(line) and not line.startswith("/* Generated") and not re.search("[:;]", line):
+            # The notes of the pointer exports name no group.
+            note = line.startswith(("/* stable helpers:", "/* out gets"))
+            if GROUP.match(line) and not line.startswith("/* Generated") and not note:
                 group = GROUP.match(line).group(1)
             continue
         args = [tuple(a.rsplit(" ", 1)) for a in match.group(2).split(", ")]
