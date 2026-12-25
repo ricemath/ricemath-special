@@ -18,7 +18,7 @@ mp = importlib.import_module("mpmath")
 scipy = importlib.import_module("scipy")
 sp = importlib.import_module("scipy.special")
 
-mp.mp.prec = 169  # 50 digits
+mp.mp.dps = 50
 LO, HI = mp.mpf("1e-300"), mp.mpf("1e300")
 
 
@@ -153,8 +153,11 @@ def add(fn, a, b, c, ref, scipy_value, tol):
     """Round the inputs to double first, so oracle and crate see the same numbers."""
     if ref is None or not (ref == 0 or good(ref)):
         return
-    bad = scipy_value is None or math.isnan(scipy_value) or scipy_value in (0.0, math.inf, -math.inf)
-    ROWS.append((fn, a, b, c, fmt(ref), "-" if bad else repr(float(scipy_value)), tol))
+    if scipy_value is None or math.isnan(scipy_value) or scipy_value in (0.0, math.inf, -math.inf):
+        route_x = "-"
+    else:
+        route_x = repr(float(scipy_value))
+    ROWS.append((fn, a, b, c, fmt(ref), route_x, tol))
 
 
 def sec_chi2():
