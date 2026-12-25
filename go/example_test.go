@@ -112,3 +112,16 @@ func ExampleVoigtProfile() {
 	// V(0) = 0.2087092805 <nil>
 	// w(1+0.5i) = 0.3549003329 0.3428717191
 }
+
+func ExampleFresnelC() {
+	c, _ := special.FresnelC(1.0)
+	p, _ := special.Fresnel(2.5)
+	si, _ := special.SinIntegral(1.0)
+	_, err := special.CosIntegral(0.0)
+	fmt.Printf("C(1) = %.6f\nS(2.5) = %.6f, C(2.5) = %.6f\nSi(1) = %.6f\nCi(0): %v\n", c, p.S, p.C, si, err)
+	// Output:
+	// C(1) = 0.779893
+	// S(2.5) = 0.619182, C(2.5) = 0.457413
+	// Si(1) = 0.946083
+	// Ci(0): invalid input x: must be finite and greater than 0
+}
