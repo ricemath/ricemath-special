@@ -1162,7 +1162,6 @@ A point where the C function gives an error throws `SpecialException` that names
 `Special.erfPropagate(values, stdDevs, correlation)` takes arrays and an optional correlation matrix.
 Plain calls do not change: a call with `double` or `float` arguments compiles without a cast and gives the same bits as before.
 
-<<<<<<< HEAD
 ### lambertW0
 
 `double lambertW0(double x)` and a `float` overload with float arguments.
@@ -1378,7 +1377,6 @@ Plain calls do not change: a call with `double` or `float` arguments compiles wi
 **Result:** dV/dgamma.
 
 **It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
-=======
 ### fresnelC
 
 `double fresnelC(double x)` and a `float` overload with float arguments.
@@ -1530,7 +1528,6 @@ Calls the C function `rm_special_fresnel`. An input that the library cannot use 
 Gives the sine integral Si(x) and the cosine integral Ci(x) as a pair in one call. It returns a two-element array: (Si, Ci).
 
 Calls the C function `rm_special_sin_cos_integral`. An input that the library cannot use throws `SpecialException`.
->>>>>>> origin/dev-001
 
 ## Release notes
 

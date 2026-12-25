@@ -2563,7 +2563,6 @@ public final class Special {
         return out;
     }
 
-<<<<<<< HEAD
     /** Calculate {@code lambert_w0} in double precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
@@ -2910,7 +2909,6 @@ public final class Special {
      */
     public static float voigtProfileDgamma(float x, float sigma, float gamma) {
         return Native.call("rm_special_voigt_profile_dgamma_f32", true, x, sigma, gamma).floatValue();
-=======
     /** Calculate {@code fresnel_c} in double precision.
      * @param x argument; see the user page for its domain
      * @return function value
@@ -3251,7 +3249,6 @@ public final class Special {
      */
     public static float[] sinCosIntegral(float x) {
         return (float[]) Native.pair("rm_special_sin_cos_integral_f32", true, x);
->>>>>>> origin/dev-001
     }
 
     /** Calculate {@code log1pexp} in double precision.

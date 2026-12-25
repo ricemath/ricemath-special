@@ -1316,7 +1316,6 @@ Calls the C function `rm_special_airy_bip_zeros`. It returns an array that holds
 **Result:** dV/dgamma.
 
 **It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
-=======
 
 ### FresnelC
 
@@ -1469,7 +1468,6 @@ Calls the C function `rm_special_fresnel`. An input that the library cannot use 
 Gives the sine integral Si(x) and the cosine integral Ci(x) as a pair in one call. It returns a tuple of two values: (Si, Ci).
 
 Calls the C function `rm_special_sin_cos_integral`. An input that the library cannot use throws `SpecialException`.
->>>>>>> origin/dev-001
 
 ### LogSumExp
 

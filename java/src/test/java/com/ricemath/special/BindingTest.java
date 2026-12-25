@@ -96,11 +96,8 @@ public final class BindingTest {
             }
             boolean array = declaration.contains("uint64_t len")
                     || base.equals("airy") || base.equals("airy_scaled")
-<<<<<<< HEAD
-                    || base.equals("faddeeva_w") || base.endsWith("_complex");
-=======
+                    || base.equals("faddeeva_w") || base.endsWith("_complex")
                     || declaration.contains("out_a");
->>>>>>> origin/dev-001
             Class<?> element = single ? float.class : double.class;
             Method method = Special.class.getMethod(camel(base), parameters.toArray(Class<?>[]::new));
             require(method.getReturnType() == (base.equals("error_kind") ? SpecialException.Kind.class
@@ -215,7 +212,6 @@ public final class BindingTest {
         System.out.println("C reference: " + count + " calls");
     }
 
-<<<<<<< HEAD
     // Replays the Lambert W and Faddeeva/Voigt tables of tests/data with the bound of the Rust tests.
     private static void dataTables(String file, boolean lambert, boolean single) throws Exception {
         int count = 0;
@@ -275,7 +271,8 @@ public final class BindingTest {
         try { Special.faddeevaW(0.0, -30.0); throw new AssertionError("no exception"); }
         catch (SpecialException error) { require(error.kind == SpecialException.Kind.NO_VALUE, "overflow"); }
         System.out.println("lambert and voigt: errors and values");
-=======
+    }
+
     private static void trigEi() throws Exception {
         int count = 0;
         for (String line : Files.readAllLines(Path.of("tests/data/fresnel_trig/fresnel_trig.tsv"))) {
@@ -325,7 +322,6 @@ public final class BindingTest {
         try { Special.fresnelC(Double.NaN); throw new AssertionError("no exception"); }
         catch (SpecialException error) { require(error.kind == SpecialException.Kind.INVALID_INPUT, "fresnel NaN"); }
         System.out.println("fresnel, trig and Ei: " + count + " + " + eiCount + " rows");
->>>>>>> origin/dev-001
     }
 
     private static void bessel() {
@@ -400,15 +396,12 @@ public final class BindingTest {
         fixtures(false);
         fixtures(true);
         reference(Path.of(args[0]));
-<<<<<<< HEAD
         dataTables("tests/data/lambert_w/lambert_w.tsv", true, false);
         dataTables("tests/data/lambert_w/lambert_w_f32.tsv", true, true);
         dataTables("tests/data/faddeeva/faddeeva.tsv", false, false);
         dataTables("tests/data/faddeeva/faddeeva_f32.tsv", false, true);
         lambertVoigtErrors();
-=======
         trigEi();
->>>>>>> origin/dev-001
         stable(false);
         stable(true);
         bessel();
