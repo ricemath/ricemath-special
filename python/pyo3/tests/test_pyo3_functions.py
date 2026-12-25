@@ -66,12 +66,14 @@ def _outcome(function: Callable[..., float], args: tuple[float, ...]) -> tuple[o
         return (type(error).__name__, str(error), vars(error))
     except native.SpecialError as error:
         return (type(error).__name__, str(error), vars(error))
+    if isinstance(value, tuple):
+        return ("pair", *(struct.pack("<d", part).hex() for part in value))
     return ("value", struct.pack("<d", value).hex())
 
 
 def test_every_ctypes_function_exists() -> None:
     """Scenario: every ctypes function exists in the pyo3 module."""
-    _equal(len(_NAMES), 94)
+    _equal(len(_NAMES), 132)
     _equal([name for name in _NAMES if not callable(getattr(native, name, None))], [])
     exported = vars(pyrmathspecial)["__all__"]
     _equal(sorted(name for name in exported if name in _NAMES), sorted(_NAMES))

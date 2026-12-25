@@ -34,7 +34,10 @@ GROUPS = {
     "erf_inv": "inverse error function", "gamma_p": "incomplete gamma",
     "gamma_p_inv": "inverse incomplete gamma", "beta_inc": "incomplete beta",
     "beta_inc_inv": "inverse incomplete beta",
+    "fresnel_c": "Fresnel integrals", "sin_integral": "sine and cosine integrals",
+    "expint_ein": "exponential integral Ei and logarithmic integral",
 }
+PAIRS = {"fresnel": "S, C", "sin_cos_integral": "Si, Ci"}
 ORDER_TYPES = {"_order": "uint32_t", "_int": "int32_t"}
 BESSEL = [
     *("j0", "j1", "y0", "y1", "i0", "i1", "i0e", "i1e", "k0", "k1", "k0e", "k1e"),
@@ -61,6 +64,14 @@ EXTRA_MODULES = (
     | dict.fromkeys(["expint_en", "expint_e1"], "incomplete_gamma")
     | dict.fromkeys(
         ["polygamma", "hurwitz_zeta", "zeta", "zetac", "dilog", "dirichlet_eta"], "polygamma")
+    | dict.fromkeys(["fresnel_c", "fresnel_s", "fresnel_f", "fresnel_g", "fresnel"], "fresnel")
+    | dict.fromkeys(
+        ["sin_integral", "sin_integral_si", "cos_integral", "cos_integral_cin",
+         "sinh_integral", "cosh_integral", "trig_integral_f", "trig_integral_g",
+         "sin_cos_integral"], "trig_integrals")
+    | dict.fromkeys(
+        ["expint_ein", "expint_ei", "expint_ei_scaled", "log_integral", "log_integral_offset"],
+        "expint_ei")
     | dict.fromkeys(STABLE, "stable")
     | dict.fromkeys(["struve_h0", "struve_h1", "struve_l0", "struve_l1"], "struve")
 )
@@ -133,6 +144,9 @@ def export(line: str, number: int) -> str:
     )
     if signature in extra:
         return ""
+    if signature == ("$name(x: $ty, out_a: *mut $ty, out_b: *mut $ty, "
+                     "detail: *mut RmSpecialErrorDetail) -> i32"):
+        return ""
     ordered = "$name(n: u32, x: $ty, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32"
     if signature == ordered:
         return ""
@@ -143,7 +157,7 @@ def export(line: str, number: int) -> str:
 def functions(line: str, number: int) -> list[str]:
     """Map a supported f1, f2 or f3 invocation in source order."""
     pattern = (
-        r'f([123]|_order|_int|_fill|_zeros|_quad|_ok[123])!\("(?:[^"\\]|\\.)*", '
+        r'f([123]|_order|_int|_fill|_zeros|_quad|_pair|_ok[123])!\("(?:[^"\\]|\\.)*", '
         r"(\w+, \w+, [\w:]+, \w+(?:, \w+)*)\);"
     )
     match = re.fullmatch(pattern, line)
@@ -154,6 +168,7 @@ def functions(line: str, number: int) -> list[str]:
     module = EXTRA_MODULES.get(short)
     expected_core = "ricemath_special::" + (module + "::" if module else "") + short
     counts = {
+        "_pair": 1,
         "_ok1": 1,
         "_ok2": 2,
         "_ok3": 3,
@@ -177,6 +192,12 @@ def functions(line: str, number: int) -> list[str]:
             lead = kind + " x, " if match[1] == "_fill" else ""
             result.append("int32_t " + symbol + "(" + lead + kind + " *out, uint64_t len, "
                           "rm_special_error_detail *detail);")
+            continue
+        if match[1] == "_pair":
+            result.extend((
+                "/* out_a and out_b receive the pair (" + PAIRS[short] + ") */",
+                "int32_t " + symbol + "(" + kind + " x, " + kind + " *out_a, " + kind
+                + " *out_b, rm_special_error_detail *detail);"))
             continue
         if match[1] == "_quad":
             result.extend((
@@ -236,7 +257,7 @@ def generate(source: str) -> str:
         elif pending_export:
             output.extend(filter(None, [export(line, number)]))
             pending_export = False
-        elif re.match(r"f(?:\d+|_order|_int|_fill|_zeros|_quad|_ok\d)!\((?!@)", line):
+        elif re.match(r"f(?:\d+|_order|_int|_fill|_zeros|_quad|_pair|_ok\d)!\((?!@)", line):
             output.extend(functions(line, number))
     return "\n".join([*output, "\n#ifdef __cplusplus\n}\n#endif\n#endif\n"])
 

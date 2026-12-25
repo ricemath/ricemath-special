@@ -49,3 +49,9 @@ Points: `Ei`, `Ein` and scaled from 1e-300 to 700 and from -700 to -1e-300, 50 p
 - `capi/` and the other language folders: later tasks.
 - The draft specs in `docs/sverif/proposed/` name no function of this task; none was moved.
 - `docs/uncertainty-scope.md` lists the new `_u` names (see the file).
+
+## Languages (SPECIAL-FRESNEL-TRIG-AND-EI-INTEGRALS-C-BINDINGS)
+
+C library (`capi/`): all functions, `double` and `float` (`_f32`); the pairs have two out-pointers.
+Python (ctypes and pyo3): all functions; a pair is a tuple. R and MATLAB/Octave: the single-result functions only.
+Not yet: C#, Java, Perl, Fortran, COBOL, Excel XLL. The `_u` and `_propagate` forms are not in C yet.
