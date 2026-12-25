@@ -95,3 +95,19 @@ func Example_errors() {
 	// reason: the result is not a finite value of the type
 	// error: no value: the result is not a finite value of the type
 }
+
+func ExampleLambertW0() {
+	value, err := special.LambertW0(1.0)
+	fmt.Printf("W0(1) = %.10g %v\n", value, err)
+	// Output:
+	// x
+}
+
+func ExampleVoigtProfile() {
+	value, err := special.VoigtProfile(0.0, 1.0, 1.0)
+	fmt.Printf("V(0) = %.10g %v\n", value, err)
+	w, _ := special.FaddeevaW(1.0, 0.5)
+	fmt.Printf("w(1+0.5i) = %.10g %.10g\n", w.Re, w.Im)
+	// Output:
+	// x
+}
