@@ -28,7 +28,14 @@ fn tree(name: &str, extra_fn: &str, read: &str, list: &str) -> PathBuf {
     dir
 }
 
+#[path = "tool_present/mod.rs"]
+mod tool_present;
+
 fn run(dir: &Path) -> (bool, String) {
+    // Without python3 the checker cannot run: the check is skipped (the gate still fails there).
+    if !tool_present::tool_present("python3", "--version") {
+        return (true, String::new());
+    }
     let out = Command::new("python3")
         .args(["-I", "tools/check_bulk.py", "--root"])
         .arg(dir)
