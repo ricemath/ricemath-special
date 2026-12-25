@@ -2532,7 +2532,7 @@ public static partial class SpecialFunctions
     /// <param name="k">An input of the function.</param>
     /// <returns>The value of the function.</returns>
     /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
-    public static float BesselJZero(uint n, uint k)
+    public static float BesselJZeroF32(uint n, uint k)
     {
         ErrorDetail detail = default;
         int code = Native.BesselJZeroF32(n, k, out float result, ref detail);
@@ -2556,7 +2556,7 @@ public static partial class SpecialFunctions
     /// <param name="k">An input of the function.</param>
     /// <returns>The value of the function.</returns>
     /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
-    public static float BesselYZero(uint n, uint k)
+    public static float BesselYZeroF32(uint n, uint k)
     {
         ErrorDetail detail = default;
         int code = Native.BesselYZeroF32(n, k, out float result, ref detail);
@@ -2580,7 +2580,7 @@ public static partial class SpecialFunctions
     /// <param name="k">An input of the function.</param>
     /// <returns>The value of the function.</returns>
     /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
-    public static float BesselJPrimeZero(uint n, uint k)
+    public static float BesselJPrimeZeroF32(uint n, uint k)
     {
         ErrorDetail detail = default;
         int code = Native.BesselJPrimeZeroF32(n, k, out float result, ref detail);

@@ -126,8 +126,10 @@ def special_file(decls: list) -> str:
         res = "float" if single else "double"
         args = ", ".join(f"{ctype(k, single)} {n}" for k, n in params)
         call = ", ".join(n for _, n in params)
-        name = pascal(base)
-        nat = name + ("F32" if single else "")
+        # Two overloads that differ only in the result type are not allowed: a function whose
+        # inputs are all whole numbers gets the suffix F32 on the single precision method.
+        name = pascal(base) + ("F32" if single and all(k == "uint32_t" for k, _ in params) else "")
+        nat = pascal(base) + ("F32" if single else "")
         if not first:
             out.append("\n")
         first = False
