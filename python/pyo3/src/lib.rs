@@ -493,25 +493,115 @@ mod functions {
     function!(zetac, zetac_f32, ricemath_special::polygamma::zetac, s);
 
     // Fresnel, trigonometric and exponential integrals, Ei and li
-    function!(fresnel_c, fresnel_c_f32, ricemath_special::fresnel::fresnel_c, x);
-    function!(fresnel_s, fresnel_s_f32, ricemath_special::fresnel::fresnel_s, x);
-    function!(fresnel_f, fresnel_f_f32, ricemath_special::fresnel::fresnel_f, x);
-    function!(fresnel_g, fresnel_g_f32, ricemath_special::fresnel::fresnel_g, x);
-    function!(sin_integral, sin_integral_f32, ricemath_special::trig_integrals::sin_integral, x);
-    function!(sin_integral_si, sin_integral_si_f32, ricemath_special::trig_integrals::sin_integral_si, x);
-    function!(cos_integral, cos_integral_f32, ricemath_special::trig_integrals::cos_integral, x);
-    function!(cos_integral_cin, cos_integral_cin_f32, ricemath_special::trig_integrals::cos_integral_cin, x);
-    function!(sinh_integral, sinh_integral_f32, ricemath_special::trig_integrals::sinh_integral, x);
-    function!(cosh_integral, cosh_integral_f32, ricemath_special::trig_integrals::cosh_integral, x);
-    function!(trig_integral_f, trig_integral_f_f32, ricemath_special::trig_integrals::trig_integral_f, x);
-    function!(trig_integral_g, trig_integral_g_f32, ricemath_special::trig_integrals::trig_integral_g, x);
-    function!(expint_ein, expint_ein_f32, ricemath_special::expint_ei::expint_ein, x);
-    function!(expint_ei, expint_ei_f32, ricemath_special::expint_ei::expint_ei, x);
-    function!(expint_ei_scaled, expint_ei_scaled_f32, ricemath_special::expint_ei::expint_ei_scaled, x);
-    function!(log_integral, log_integral_f32, ricemath_special::expint_ei::log_integral, x);
-    function!(log_integral_offset, log_integral_offset_f32, ricemath_special::expint_ei::log_integral_offset, x);
+    function!(
+        fresnel_c,
+        fresnel_c_f32,
+        ricemath_special::fresnel::fresnel_c,
+        x
+    );
+    function!(
+        fresnel_s,
+        fresnel_s_f32,
+        ricemath_special::fresnel::fresnel_s,
+        x
+    );
+    function!(
+        fresnel_f,
+        fresnel_f_f32,
+        ricemath_special::fresnel::fresnel_f,
+        x
+    );
+    function!(
+        fresnel_g,
+        fresnel_g_f32,
+        ricemath_special::fresnel::fresnel_g,
+        x
+    );
+    function!(
+        sin_integral,
+        sin_integral_f32,
+        ricemath_special::trig_integrals::sin_integral,
+        x
+    );
+    function!(
+        sin_integral_si,
+        sin_integral_si_f32,
+        ricemath_special::trig_integrals::sin_integral_si,
+        x
+    );
+    function!(
+        cos_integral,
+        cos_integral_f32,
+        ricemath_special::trig_integrals::cos_integral,
+        x
+    );
+    function!(
+        cos_integral_cin,
+        cos_integral_cin_f32,
+        ricemath_special::trig_integrals::cos_integral_cin,
+        x
+    );
+    function!(
+        sinh_integral,
+        sinh_integral_f32,
+        ricemath_special::trig_integrals::sinh_integral,
+        x
+    );
+    function!(
+        cosh_integral,
+        cosh_integral_f32,
+        ricemath_special::trig_integrals::cosh_integral,
+        x
+    );
+    function!(
+        trig_integral_f,
+        trig_integral_f_f32,
+        ricemath_special::trig_integrals::trig_integral_f,
+        x
+    );
+    function!(
+        trig_integral_g,
+        trig_integral_g_f32,
+        ricemath_special::trig_integrals::trig_integral_g,
+        x
+    );
+    function!(
+        expint_ein,
+        expint_ein_f32,
+        ricemath_special::expint_ei::expint_ein,
+        x
+    );
+    function!(
+        expint_ei,
+        expint_ei_f32,
+        ricemath_special::expint_ei::expint_ei,
+        x
+    );
+    function!(
+        expint_ei_scaled,
+        expint_ei_scaled_f32,
+        ricemath_special::expint_ei::expint_ei_scaled,
+        x
+    );
+    function!(
+        log_integral,
+        log_integral_f32,
+        ricemath_special::expint_ei::log_integral,
+        x
+    );
+    function!(
+        log_integral_offset,
+        log_integral_offset_f32,
+        ricemath_special::expint_ei::log_integral_offset,
+        x
+    );
     function_pair!(fresnel, fresnel_f32, ricemath_special::fresnel::fresnel, x);
-    function_pair!(sin_cos_integral, sin_cos_integral_f32, ricemath_special::trig_integrals::sin_cos_integral, x);
+    function_pair!(
+        sin_cos_integral,
+        sin_cos_integral_f32,
+        ricemath_special::trig_integrals::sin_cos_integral,
+        x
+    );
 
     /// Adds every function to the module, in the order of the ctypes table.
     pub(super) fn add(module: &pyo3::Bound<'_, pyo3::types::PyModule>) -> PyResult<()> {
