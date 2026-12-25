@@ -22,6 +22,8 @@ Each function takes its inputs by value, and gives the result and a detail recor
 
 If the status is not 0, it is the kind of the error, and `RM-DETAIL` tells which input was wrong. The names of the kinds are in `RMSTATUS`.
 
+`gamma_sign` (the sign of gamma, +1 or -1) is a plain call only: `CALL "rm_special_gamma_sign" USING BY VALUE WS-X BY REFERENCE WS-R BY REFERENCE RM-DETAIL RETURNING WS-RC`. It has no `-U` form because a sign has no slope. The tests replay its fixture rows.
+
 ## Numbers with an uncertainty (optional)
 
 Use this section only when an input has a standard deviation. You do not need it for plain calls.
