@@ -1,0 +1,51 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: stable
+module: stable
+status: implemented
+row: SPECIAL-VALIDATION-REPORT-HAS-EVERY-FUNCTION-1
+functions: [log1pexp, log1mexp, logaddexp, logsubexp, logsumexp, logsumexp_weighted, logit, expit, log_expit, xlogy, xlog1py, entr, rel_entr, sinc, sinc_pi, cosm1, exprel, powm1, sqrt1pm1, log1pmx, hypot3]
+no_rows: [logsumexp_weighted]
+signatures: |
+  pub fn log1pexp<T: Float>(x: T) -> T
+  pub fn log1mexp<T: Float>(x: T) -> Result<T, Error>
+  pub fn logaddexp<T: Float>(a: T, b: T) -> T
+  pub fn logsubexp<T: Float>(a: T, b: T) -> Result<T, Error>
+  pub fn logsumexp<T: Float>(xs: &[T]) -> T
+  pub fn logsumexp_weighted<T: Float>(xs: &[T], weights: &[T]) -> Result<(T, T), Error>
+  pub fn logit<T: Float>(p: T) -> Result<T, Error>
+  pub fn expit<T: Float>(x: T) -> T
+  pub fn log_expit<T: Float>(x: T) -> T
+  pub fn xlogy<T: Float>(x: T, y: T) -> T
+  pub fn xlog1py<T: Float>(x: T, y: T) -> T
+  pub fn entr<T: Float>(x: T) -> T
+  pub fn rel_entr<T: Float>(x: T, y: T) -> T
+  pub fn sinc<T: Float>(x: T) -> T
+  pub fn sinc_pi<T: Float>(x: T) -> T
+  pub fn cosm1<T: Float>(x: T) -> T
+  pub fn exprel<T: Float>(x: T) -> T
+  pub fn powm1<T: Float>(x: T, y: T) -> Result<T, Error>
+  pub fn sqrt1pm1<T: Float>(x: T) -> Result<T, Error>
+  pub fn log1pmx<T: Float>(x: T) -> Result<T, Error>
+  pub fn hypot3<T: Float>(x: T, y: T, z: T) -> T
+summary: "small stable helper functions: log1pexp, logsumexp, logit, xlogy, entr, sinc, cosm1, exprel and others"
+fixture: stable.dat all
+formula: "entr(x) = -x ln x for x > 0, 0 at 0, -inf for x < 0 (as the module doc of src/stable.rs says); cosm1(x) = cos x - 1 = -2 sin^2(x/2); each other function is a definition or algebra; method in the module doc of src/stable.rs"
+range_note: "entr: all x; cosm1: all x (radian); a function with a limited argument returns InvalidInput for an argument outside the limit and for NaN; accuracy: 2 ulp; logsumexp_weighted has no rows in stable.dat (tested by property in tests/stable.rs)"
+citations:
+  - source: "The definitions and the algebraic identities of the module doc of src/stable.rs; no source text of another library was read"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause) at 1500 digits for the reference values of tests/data/stable.dat; no source text read or code ported"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 1500 digits (tools/oracle/gen_stable.py), tests/data/stable.dat and its _f32 twin"
+    test: tests/stable.rs
+  - route: X
+    what: "no second implementation; the O rows only"
+    test: tests/stable.rs
+  - route: P
+    what: "identities and limits (cosm1 = -2 sin^2(x/2), entr(0) = 0, named errors)"
+    test: tests/stable.rs
+types: [f32, f64]
