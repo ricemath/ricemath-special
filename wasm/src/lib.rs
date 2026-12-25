@@ -1,5 +1,6 @@
 //! Numbered C ABI calls for all special functions, with no host callbacks.
 //! One instance is for one thread; a Rust panic is a trap. The module allocates its lists.
+mod stable;
 use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
 use ricemath_special::Float;
@@ -28,6 +29,9 @@ macro_rules! functions {
         /// # Errors
         /// Returns `BadCall` for an invalid number or count, or `Core` for a core error.
         pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), CallError> {
+            if function >= stable::STABLE_BASE {
+                return stable::call::<T>(function, args, out);
+            }
             let names = ARGUMENT_NAMES.get(function as usize)
                 .ok_or(CallError::BadCall("unknown function number"))?;
             if args.len() != names.len() {
@@ -391,10 +395,14 @@ fn run<T: Float>(function: u32) -> i32 {
         *detail = match call::<T>(function, args, results) {
             Ok(()) => empty_detail(),
             Err(CallError::Core(e)) => {
-                let names = ARGUMENT_NAMES
-                    .get(function as usize)
-                    .copied()
-                    .unwrap_or(&[]);
+                let names = if function >= stable::STABLE_BASE {
+                    stable::argument_names(function)
+                } else {
+                    ARGUMENT_NAMES
+                        .get(function as usize)
+                        .copied()
+                        .unwrap_or(&[])
+                };
                 fault_of(&e, names).detail()
             }
             Err(CallError::BadCall(reason)) => {
