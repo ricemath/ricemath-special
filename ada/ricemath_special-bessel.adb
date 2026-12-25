@@ -52,6 +52,7 @@ is
    function Neg (A : Dd) return Dd is ((-A.Hi, -A.Lo));
    function Val (A : Dd) return Long_Float is (A.Hi + A.Lo);
 
+   function First_Term (N : Natural; H : Long_Float) return Dd;
    function First_Term (N : Natural; H : Long_Float) return Dd is
       T : Dd := (1.0, 0.0);
    begin
@@ -64,6 +65,8 @@ is
       return T;
    end First_Term;
 
+   function Series
+     (N : Natural; X : Long_Float; Alt : Boolean; T : Dd) return Long_Float;
    function Series
      (N : Natural; X : Long_Float; Alt : Boolean; T : Dd) return Long_Float
    is
@@ -88,6 +91,7 @@ is
       return Val (Sum);
    end Series;
 
+   procedure Y01_Series (X : Long_Float; Y0, Y1 : out Long_Float);
    procedure Y01_Series (X : Long_Float; Y0, Y1 : out Long_Float) is
       H      : constant Long_Float := X * 0.5;
       Q      : constant Dd := Two_Prod (H, H);
@@ -127,6 +131,8 @@ is
    end Y01_Series;
 
    procedure Hankel_Sums
+     (N : Natural; X : Long_Float; P, Q, A : out Long_Float);
+   procedure Hankel_Sums
      (N : Natural; X : Long_Float; P, Q, A : out Long_Float)
    is
       Mu   : constant Long_Float := 4.0 * Long_Float (N) * Long_Float (N);
@@ -139,7 +145,8 @@ is
       A := 1.0;
       for K in 1 .. 399 loop
          Kf := Long_Float (K);
-         Next := T * (Mu - (2.0 * Kf - 1.0) * (2.0 * Kf - 1.0)) / (8.0 * Kf * X);
+         Next :=
+           T * (Mu - (2.0 * Kf - 1.0) * (2.0 * Kf - 1.0)) / (8.0 * Kf * X);
          if K > N + 1 and then abs Next > abs T then
             if abs T > 1.0e-16 then
                raise Failed;
@@ -158,6 +165,7 @@ is
       end loop;
    end Hankel_Sums;
 
+   procedure Jy_Hankel (N : Natural; X : Long_Float; J, Y : out Long_Float);
    procedure Jy_Hankel (N : Natural; X : Long_Float; J, Y : out Long_Float) is
       P, Q, A : Long_Float;
       C       : constant Long_Float := Cos (X);
@@ -180,6 +188,7 @@ is
       Y := F * (P * Sin_Chi + Q * Cos_Chi);
    end Jy_Hankel;
 
+   function I_Hankel (N : Natural; X : Long_Float) return Long_Float;
    function I_Hankel (N : Natural; X : Long_Float) return Long_Float is
       P, Q, A : Long_Float;
    begin
@@ -187,6 +196,7 @@ is
       return A / Sqrt (2.0 * Pi * X);
    end I_Hankel;
 
+   function K_Scaled01 (Order1 : Boolean; X : Long_Float) return Long_Float;
    function K_Scaled01 (Order1 : Boolean; X : Long_Float) return Long_Float is
       H    : constant Long_Float := Long_Float'Min (0.5 / Sqrt (X), 0.25);
       Sum  : Long_Float := 0.5;
@@ -208,6 +218,7 @@ is
       return Sum * H;
    end K_Scaled01;
 
+   function J_Pos (N : Natural; X : Long_Float) return Long_Float;
    function J_Pos (N : Natural; X : Long_Float) return Long_Float is
       J, Y : Long_Float;
    begin
@@ -220,6 +231,7 @@ is
       return J;
    end J_Pos;
 
+   function Y_Pos (N : Natural; X : Long_Float) return Long_Float;
    function Y_Pos (N : Natural; X : Long_Float) return Long_Float is
       Y0, Y1, J : Long_Float;
    begin
@@ -231,6 +243,7 @@ is
       return Y0;
    end Y_Pos;
 
+   function I_Scaled (N : Natural; X : Long_Float) return Long_Float;
    function I_Scaled (N : Natural; X : Long_Float) return Long_Float is
    begin
       if X <= Series_Limit then
@@ -242,6 +255,7 @@ is
    Overflow : constant String :=
      "the result is not a finite value of the type";
 
+   function Finish (V : Long_Float) return R.Result;
    function Finish (V : Long_Float) return R.Result is
    begin
       if not (abs V <= Long_Float (Real'Last)) then
@@ -259,6 +273,7 @@ is
    is (R.Fail
          (No_Convergence_Error ("the asymptotic series did not converge")));
 
+   function J_Eval (N : Natural; X : Real) return R.Result;
    function J_Eval (N : Natural; X : Real) return R.Result is
       Xf : constant Long_Float := Long_Float (X);
       V  : Long_Float;
@@ -272,6 +287,7 @@ is
       when Failed => return No_Conv;
    end J_Eval;
 
+   function Open_Positive (X : Real; Fail : out R.Result) return Boolean;
    function Open_Positive (X : Real; Fail : out R.Result) return Boolean is
    begin
       if not (abs X <= Real'Last) or else X < 0.0 then
@@ -288,6 +304,7 @@ is
       return True;
    end Open_Positive;
 
+   function Y_Eval (N : Natural; X : Real) return R.Result;
    function Y_Eval (N : Natural; X : Real) return R.Result is
       Fail : R.Result;
    begin
@@ -299,6 +316,7 @@ is
       when Failed => return No_Conv;
    end Y_Eval;
 
+   function I_Eval (N : Natural; X : Real; Scaled : Boolean) return R.Result;
    function I_Eval (N : Natural; X : Real; Scaled : Boolean) return R.Result is
       Xf : constant Long_Float := abs Long_Float (X);
       V  : Long_Float;
@@ -321,6 +339,7 @@ is
       when Failed => return No_Conv;
    end I_Eval;
 
+   function K_Eval (N : Natural; X : Real; Scaled : Boolean) return R.Result;
    function K_Eval (N : Natural; X : Real; Scaled : Boolean) return R.Result is
       Fail : R.Result;
       Xf   : Long_Float;
