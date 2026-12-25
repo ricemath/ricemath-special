@@ -630,6 +630,8 @@ Chances for the beta distribution, and their inverse.
 
 **It fails when:** `x` is below 2 or not finite (invalid input).
 
+**Uncertain form:** `log_integral_offset_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for the input. `log_integral_offset_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite x >= 2; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** x=2.6 method switch; no jump is known inside the range. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 **Method:** A Taylor step at `ln 2` for `x` up to 2.6, so that the subtraction does not lose digits, and `li(x) - li(2)` above.
 
 **More detail:** The error is below 8 eps in the tests. For example `log_integral_offset(1.0e6_f64)` is 78626.50399568206.
