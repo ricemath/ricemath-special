@@ -3,8 +3,20 @@
 
 #![allow(
     trivial_numeric_casts,
+    clippy::useless_conversion,
+    clippy::unnecessary_cast,
     clippy::cast_possible_truncation,
-    clippy::cast_precision_loss
+    clippy::cast_precision_loss,
+    clippy::indexing_slicing,
+    clippy::borrow_as_ptr,
+    clippy::ptr_as_ptr,
+    clippy::unwrap_used,
+    clippy::panic,
+    clippy::undocumented_unsafe_blocks,
+    clippy::multiple_unsafe_ops_per_block,
+    clippy::std_instead_of_core,
+    clippy::doc_markdown,
+    reason = "test file: calls the C exports directly and panics on a failed check"
 )]
 
 use ricemath_special_capi as c;
