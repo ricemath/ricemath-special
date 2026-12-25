@@ -21,26 +21,42 @@ mp.mp.dps = 60
 LO, HI = mp.mpf("1e-300"), mp.mpf("1e300")
 
 
+def safe(f):
+    """None when mpmath's series does not converge in its term limit: the row is then dropped."""
+    def wrapper(*args):
+        try:
+            return f(*args)
+        except mp.libmp.libhyper.NoConvergence:
+            return None
+    return wrapper
+
+
+@safe
 def gp(a, x):
     return mp.gammainc(a, 0, x, regularized=True)
 
 
+@safe
 def gq(a, x):
     return mp.gammainc(a, x, mp.inf, regularized=True)
 
 
+@safe
 def ib(a, b, x):
     return mp.betainc(a, b, 0, x, regularized=True)
 
 
+@safe
 def ibc(a, b, x):
     return mp.betainc(a, b, x, 1, regularized=True)
 
 
 def t_sf(df, t):
     """P(T > t) from the beta integral, t >= 0 side; symmetric below."""
-    h = ib(df / 2, mp.mpf(1) / 2, df / (df + t * t)) / 2
-    return h if t >= 0 else 1 - h
+    h = ib(df / 2, mp.mpf(1) / 2, df / (df + t * t))
+    if h is None:
+        return None
+    return h / 2 if t >= 0 else 1 - h / 2
 
 
 def f_cdf(d1, d2, x):
@@ -85,7 +101,12 @@ def confirm():
 
 def solve(sf_like, target, decreasing, u0=0.0):
     """Root of log f(e^u) - log target in u: bracket outward from u0, then an Illinois solve."""
-    g = lambda u: mp.log(sf_like(mp.exp(u))) - mp.log(target)
+    def g(u):
+        v = sf_like(mp.exp(u))
+        if v is None:
+            raise ZeroDivisionError
+        return mp.log(v) - mp.log(target)
+
     try:
         step = mp.mpf(1)
         lo, hi = mp.mpf(u0) - step, mp.mpf(u0) + step
