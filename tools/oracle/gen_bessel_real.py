@@ -5,7 +5,7 @@ Usage: gen_bessel_real.py --write tests/data/bessel_real/ik.tsv --date YYYY-MM-D
        gen_bessel_real.py --write-du tests/data/bessel_real/du.tsv --date YYYY-MM-DD
        gen_bessel_real.py --check
 Part 2 adds J and Y (besselj, bessely) in the table jy.tsv and the checks of DLMF 10.2.2, 10.2.3.
-Part 3 adds the x-derivatives (mp.diff) of the six functions and the check of their recurrence forms.
+Part 3 adds the x-derivatives (mp.diff) of the six functions and checks their recurrences.
 mpmath is the oracle only: no code of it is in src/.
 """
 
@@ -268,10 +268,7 @@ DU_NAMES = ("j", "y", "i", "k", "is", "ks")
 def fns(nu: Num) -> dict[str, Any]:
     """Return the six functions of x for the order nu (mpmath names)."""
     n = nu
-    if n == int(n):
-        ni = abs(n)  # I_{-n} = I_n, K_{-n} = K_n for a whole order
-    else:
-        ni = n
+    ni = abs(n) if n == int(n) else n  # I_{-n} = I_n, K_{-n} = K_n for a whole order
     return {
         "j": lambda t: mp.besselj(n, t),
         "y": lambda t: mp.bessely(n, t),
@@ -294,7 +291,7 @@ def write_du(path: str, date: str) -> None:
     lines = [
         f"# generator: gen_bessel_real.py version 3; date {date}",
         f"# Python {sys.version.split()[0]}; mpmath {mp.__version__}; precision {DPS} digits",
-        "# O: mp.diff of besselj, bessely, besseli, besselk (and scaled). - = outside normal f64 range",
+        "# O: mp.diff of besselj, bessely, besseli, besselk (and scaled). - = outside f64 range",
         "function\tnu\tx\tdj\tdy\tdi\tdk\tdis\tdks",
     ]
     names = ("bessel_j_nu_u", "bessel_y_nu_u", "bessel_i_nu_u", "bessel_k_nu_u",
@@ -311,10 +308,10 @@ def write_du(path: str, date: str) -> None:
 def check_du() -> None:
     """Confirm the recurrence forms of the x-derivatives at 20 points (derived, not read)."""
     tol = mp.mpf(10) ** -30
-    pts = [(mp.mpf(a) / 7, mp.mpf(b) / 3) for a, b in
-           ((1, 2), (3, 5), (5, 1), (9, 8), (12, 7), (20, 20), (31, 3), (44, 40), (60, 9), (3, 70))]
-    pts += [(mp.mpf(a) / 4, mp.mpf(b) / 5) for a, b in
-            ((2, 3), (7, 1), (13, 11), (26, 30), (41, 6), (50, 100), (55, 3), (9, 90), (1, 7), (22, 44))]
+    a7 = ((1, 2), (3, 5), (5, 1), (9, 8), (12, 7), (20, 20), (31, 3), (44, 40), (60, 9), (3, 70))
+    a4 = ((2, 3), (7, 1), (13, 11), (26, 30), (41, 6), (50, 100), (55, 3), (9, 90), (1, 7), (22, 44))
+    pts = [(mp.mpf(a) / 7, mp.mpf(b) / 3) for a, b in a7]
+    pts += [(mp.mpf(a) / 4, mp.mpf(b) / 5) for a, b in a4]
     assert len(pts) == 20
     for nu, x in pts:
         for sgn in (1, -1):
