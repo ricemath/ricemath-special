@@ -32,6 +32,8 @@ MODULES = [
     "lambert_w",
     "faddeeva",
     "hyp2f1",
+    "fresnel",
+    "trig_integrals",
 ]
 KEYS = [
     "name",
