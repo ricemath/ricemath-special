@@ -3,3 +3,4 @@ Plan: add report entries for listed functions in examples/validation_report.rs, 
 t+~15min: read all data formats; writing mod more in example (airy,bessel,ei,zeros,faddeeva,bose_einstein,cosm1/entr,trig integrals); bessel_real -> NEXT_PART
 t+~25min: code written in example; compiling
 t+~33min: report runs and passes all new rows; docs/validation-report.json rewritten. Next: coverage test, spec cosm1/entr, README
+final: report, coverage test, README done; spec cosm1/entr NOT done (check_specs would force specs for all 33 stable.rs fns); bessel_real in NEXT_PART
