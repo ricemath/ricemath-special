@@ -213,9 +213,8 @@ func exactFirst(r nRule, exact []float64, value, stdDev []float64, corr [][]floa
 	for i := range value {
 		x = append(x, Measured{value[i], stdDev[i]})
 	}
-	var c [][]float64
-	if corr != nil || true {
-		c = make([][]float64, k+n)
+	c := make([][]float64, k+n)
+	{
 		for i := range c {
 			c[i] = make([]float64, k+n)
 			c[i][i] = 1
