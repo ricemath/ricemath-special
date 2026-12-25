@@ -249,8 +249,8 @@ def uncertain_file(decls: list) -> str:
         lead_call = "".join(f"{n}, " for _, n in params[:lead])
         if index:
             out.append("\n")
-        out.append(f"    private static readonly string[] {name}Names = [{names}];\n\n")
         out.append(
+            f"    private static readonly string[] {name}Names = [{names}];\n\n"
             f"    /// <summary>Propagates uncertainty through <c>{name}</c> with arrays. Value, deviation and gradient follow the plain inputs in order.</summary>\n"
         )
         out.extend(
@@ -263,8 +263,6 @@ def uncertain_file(decls: list) -> str:
             '    /// <param name="correlation">An n by n correlation matrix in row order, or empty for independent inputs.</param>\n'
             "    /// <returns>The value, the standard deviation, the gradient and the warnings.</returns>\n"
             '    /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>\n'
-        )
-        out.append(
             f"    public static MeasuredResult {name}Propagate({lead_params}ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)\n    {{\n"
             f"        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, {count});\n"
             f"        double[] gradient = new double[{count}];\n"
