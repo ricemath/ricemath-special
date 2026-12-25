@@ -481,8 +481,7 @@ fn gram_f64(n: i32) -> f64 {
 ///
 /// # Usage
 ///
-/// `n >= -1`; `g_-1 = 9.667`, `g_0 = 17.846`. Valid for `g_n <= 10^6`, that is `n <= 1 000 000`
-/// is not promised: the measured range is `n <= 10001`. Result in radians of `1/2 + i t`.
+/// `n >= -1`; `g_-1 = 9.667`, `g_0 = 17.8456`. The measured range is `n <= 10001`. Result in radians of `1/2 + i t`.
 ///
 /// # Errors
 ///
@@ -492,7 +491,7 @@ fn gram_f64(n: i32) -> f64 {
 ///
 /// ```
 /// let g = ricemath_special::zeta_complex::gram_point::<f64>(0).unwrap();
-/// assert!((g - 17.845_599_386_216).abs() < 1e-9);
+/// assert!((g - 17.845_599_540_410_86).abs() < 1e-9);
 /// ```
 ///
 /// # See also
@@ -1015,7 +1014,7 @@ impl DirichletCharacter {
     ///
     /// ```
     /// use ricemath_special::zeta_complex::DirichletCharacter;
-    /// assert_eq!(DirichletCharacter::new(15, 4).unwrap().conductor(), 15);
+    /// assert_eq!(DirichletCharacter::new(15, 2).unwrap().conductor(), 15);
     /// ```
     ///
     /// # See also
