@@ -176,7 +176,7 @@ def sec_chi2():
     m = M
     for k in (0.1, 1.0, 2.0, 3.5, 10.0, 100.0, 1e3):
         a = m(k) / 2
-        for mult in (1e-3, 0.1, 0.5, 1.0, 1.5, 3.0, 10.0, 40.0, 1e3):
+        for mult in (1e-3, 0.1, 0.5, 1.0, 1.5, 2.0, 3.0, 5.0, 10.0, 40.0, 1e3):
             x = float(k * mult)
             add("chi2_cdf", x, k, "-", gp(a, m(x) / 2), sp.chdtr(k, x), "1e-13")
             add("chi2_sf", x, k, "-", gq(a, m(x) / 2), sp.chdtrc(k, x), "1e-13")
@@ -201,7 +201,7 @@ def sec_gamma():
 
 def sec_poisson():
     m = M
-    for k in (0, 1, 3, 10, 100, 1000):
+    for k in (0, 1, 3, 7, 10, 30, 100, 1000):
         for mult in (0.001, 0.1, 0.5, 1.0, 1.5, 3.0, 10.0, 50.0):
             lam = float(max(k, 1) * mult)
             add("poisson_cdf", k, lam, "-", gq(m(k + 1), m(lam)), sp.pdtr(k, lam), "1e-13")
