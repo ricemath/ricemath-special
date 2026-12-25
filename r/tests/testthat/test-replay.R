@@ -312,8 +312,14 @@ hyper_run <- local({
       seen <- union(seen, paste0("rm_", case$name, if (single) "_f32" else ""))
       if (is.null(got)) next
       if (single) {
-        # Single width: only values that a float holds, to a few units of its epsilon.
-        if (!is.finite(case$want) || abs(case$want) > 1e30 || abs(case$want) < 1e-30) next
+        # Single width: the case is the f64 result at the inputs rounded to float, to a loose bound.
+        rounded <- readBin(writeBin(case$args, raw(), size = 4L), "double", n = length(case$args), size = 4L)
+        want <- tryCatch(
+          do.call(getExportedValue("ricemathspecial", paste0("rm_", case$name)), as.list(rounded)),
+          ricemath_error = function(e) NULL
+        )
+        if (is.null(want) || !is.finite(want) || abs(want) > 1e30 || abs(want) < 1e-30) next
+        case$want <- want
         tol <- 1e-3
       } else {
         tol <- case$tol
