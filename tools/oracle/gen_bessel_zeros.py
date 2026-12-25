@@ -12,22 +12,20 @@ import sys
 from pathlib import Path
 
 mp = importlib.import_module("mpmath")
-mp.mp.dps = 30
-
-FUNCS = ("j", "y", "jp")
 NMAX = 100
 
 
 def zero(func: str, n: int, k: int) -> float:
     """Return the k-th positive zero (x = 0 of J_0' not counted) as the nearest f64."""
-    if func == "j":
-        v = mp.besseljzero(n, k)
-    elif func == "y":
-        v = mp.besselyzero(n, k)
-    else:
-        # mpmath counts the zero x = 0 of J_0' as the first one; the crate does not.
-        v = mp.besseljzero(n, k + 1 if n == 0 else k, 1)
-    return float(v)
+    with mp.workdps(30):
+        if func == "j":
+            v = mp.besseljzero(n, k)
+        elif func == "y":
+            v = mp.besselyzero(n, k)
+        else:
+            # mpmath counts the zero x = 0 of J_0' as the first one; the crate does not.
+            v = mp.besseljzero(n, k + 1 if n == 0 else k, 1)
+        return float(v)
 
 
 def separated(v: float) -> str:
