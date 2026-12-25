@@ -16,6 +16,14 @@ const (
 	lambertSteps   = 60
 )
 
+// lwLog is the natural logarithm; Go math.Log is wrong for subnormal arguments, so they are scaled first.
+func lwLog(x float64) float64 {
+	if x > 0 && x < 0x1p-1022 {
+		return math.Log(x*0x1p64) - 64*math.Ln2
+	}
+	return math.Log(x)
+}
+
 func lwTwoSum(a, b float64) (float64, float64) {
 	s := a + b
 	v := s - a
@@ -74,7 +82,7 @@ func lwBranchU(p float64, upper bool) float64 {
 
 func lwLogForm(target, w float64) float64 {
 	for i := 0; i < lambertSteps; i++ {
-		g := w + math.Log(math.Abs(w)) - target
+		g := w + lwLog(math.Abs(w)) - target
 		g1, g2 := 1+1/w, -1/(w*w)
 		step := g / (g1 - 0.5*g*g2/g1)
 		w -= step
@@ -90,15 +98,15 @@ func lwW0General(x float64) float64 {
 		return x
 	}
 	if x > 3 {
-		l1 := math.Log(x)
-		l2 := math.Log(l1)
+		l1 := lwLog(x)
+		l2 := lwLog(l1)
 		return lwLogForm(l1, l1-l2+l2/l1)
 	}
 	var w float64
 	if math.Abs(x) < 0.25 {
 		w = x - x*x + 1.5*x*x*x
 	} else {
-		w = math.Log(1 + x)
+		w = lwLog(1 + x)
 	}
 	for i := 0; i < lambertSteps; i++ {
 		ew := math.Exp(w)
@@ -114,14 +122,14 @@ func lwW0General(x float64) float64 {
 }
 
 func lwWm1General(x float64) float64 {
-	l1 := math.Log(-x)
-	l2 := math.Log(-l1)
+	l1 := lwLog(-x)
+	l2 := lwLog(-l1)
 	return lwLogForm(l1, l1-l2+l2/l1)
 }
 
 func lwOmega(x float64) float64 {
 	if x > 1 {
-		return lwLogForm(x, x-math.Log(x))
+		return lwLogForm(x, x-lwLog(x))
 	}
 	w := math.Exp(x)
 	for i := 0; i < lambertSteps; i++ {
