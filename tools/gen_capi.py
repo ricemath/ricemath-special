@@ -165,12 +165,8 @@ def export(line: str, number: int) -> str:
 def functions(line: str, number: int) -> list[str]:
     """Map a supported f1, f2 or f3 invocation in source order."""
     pattern = (
-        r'f([123]|_order|_int|_fill|_zeros|_quad|_pair|_ok[123])!\("(?:[^"\\]|\\.)*", '
-<<<<<<< HEAD
+        r'f([123]|_order|_int|_fill|_zeros|_quad|_pair|_cpair|_ok[123])!\("(?:[^"\\]|\\.)*", '
         r"(\w+, \w+, [\w:]+(?:, \w+)*)\);"
-=======
-        r"(\w+, \w+, [\w:]+, \w+(?:, \w+)*)\);"
->>>>>>> origin/dev-001
     )
     match = re.fullmatch(pattern, line)
     if not match:
@@ -179,10 +175,10 @@ def functions(line: str, number: int) -> list[str]:
     short = name.removeprefix("rm_special_")
     module = EXTRA_MODULES.get(short)
     expected_core = "ricemath_special::" + (module + "::" if module else "") + short
-    if match[1] == "_pair":
+    if match[1] == "_cpair":
         args = ["re", "im"]
     counts = {
-        "_pair": 1,
+        "_cpair": 2,
         "_ok1": 1,
         "_ok2": 2,
         "_ok3": 3,
@@ -191,7 +187,7 @@ def functions(line: str, number: int) -> list[str]:
         "_fill": 1,
         "_zeros": 1,
         "_quad": 1,
-        "_pair": 2,
+        "_pair": 1,
     }
     wanted = counts[match[1]] if match[1] in counts else int(match[1])
     if (len(args) != wanted or single != name + "_f32"
@@ -208,17 +204,17 @@ def functions(line: str, number: int) -> list[str]:
             result.append("int32_t " + symbol + "(" + lead + kind + " *out, uint64_t len, "
                           "rm_special_error_detail *detail);")
             continue
-        if match[1] == "_pair":
+        if match[1] == "_cpair":
             result.extend((
-<<<<<<< HEAD
                 "/* out points to two values: the real and the imaginary part */",
                 "int32_t " + symbol + "(" + kind + " re, " + kind + " im, " + kind
                 + " *out, rm_special_error_detail *detail);"))
-=======
+            continue
+        if match[1] == "_pair":
+            result.extend((
                 "/* out_a and out_b receive the pair (" + PAIRS[short] + ") */",
                 "int32_t " + symbol + "(" + kind + " x, " + kind + " *out_a, " + kind
                 + " *out_b, rm_special_error_detail *detail);"))
->>>>>>> origin/dev-001
             continue
         if match[1] == "_quad":
             result.extend((
@@ -278,7 +274,7 @@ def generate(source: str) -> str:
         elif pending_export:
             output.extend(filter(None, [export(line, number)]))
             pending_export = False
-        elif re.match(r"f(?:\d+|_order|_int|_fill|_zeros|_quad|_pair|_ok\d)!\((?!@)", line):
+        elif re.match(r"f(?:\d+|_order|_int|_fill|_zeros|_quad|_pair|_cpair|_ok\d)!\((?!@)", line):
             output.extend(functions(line, number))
     return "\n".join([*output, "\n#ifdef __cplusplus\n}\n#endif\n#endif\n"])
 
