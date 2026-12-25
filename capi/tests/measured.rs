@@ -4,6 +4,9 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+#[path = "../../tests/tool_present/mod.rs"]
+mod tool_present;
+
 type TestResult = Result<(), Box<dyn core::error::Error>>;
 
 fn root() -> PathBuf {
@@ -13,7 +16,11 @@ fn root() -> PathBuf {
 // Given the reference rows, when the C99 program replays the measured calls in both precisions,
 // then nominal bits, deviations, notes, errors, unchanged outputs and four threads all hold.
 #[test]
+#[cfg(all(unix, not(target_env = "musl")))]
 fn c99_measured_program_passes() -> TestResult {
+    if !tool_present::tool_present("cc", "--version") {
+        return Ok(());
+    }
     let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".into());
     let built = Command::new(cargo)
         .args([
