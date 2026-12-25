@@ -86,7 +86,7 @@ public final class BindingTest {
                 } else if (declaration.contains("uint64_t len")) parameters.add(int.class);
             }
             boolean array = declaration.contains("uint64_t len")
-                    || base.equals("airy") || base.equals("airy_scaled");
+                    || base.equals("airy") || base.equals("airy_scaled") || base.equals("ln_hyp1f1");
             Class<?> element = single ? float.class : double.class;
             Method method = Special.class.getMethod(camel(base), parameters.toArray(Class<?>[]::new));
             require(method.getReturnType() == (base.equals("error_kind") ? SpecialException.Kind.class

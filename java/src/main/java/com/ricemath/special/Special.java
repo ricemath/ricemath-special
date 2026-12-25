@@ -2562,4 +2562,254 @@ public final class Special {
         System.arraycopy(zeros, 0, out, 0, out.length);
         return out;
     }
+
+    /** Calculate {@code hyp1f1} in double precision.
+     * @param a finite, dimensionless argument; see the user page for its domain
+     * @param b finite, dimensionless argument; see the user page for its domain
+     * @param x finite, dimensionless argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double hyp1f1(double a, double b, double x) {
+        return Native.call("rm_special_hyp1f1", false, a, b, x).doubleValue();
+    }
+
+    /** Calculate {@code hyp1f1} in float precision.
+     * @param a finite, dimensionless argument; see the user page for its domain
+     * @param b finite, dimensionless argument; see the user page for its domain
+     * @param x finite, dimensionless argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float hyp1f1(float a, float b, float x) {
+        return Native.call("rm_special_hyp1f1_f32", true, a, b, x).floatValue();
+    }
+
+    /** Calculate {@code hyp1f1_regularized} in double precision.
+     * @param a finite, dimensionless argument; see the user page for its domain
+     * @param b finite, dimensionless argument; see the user page for its domain
+     * @param x finite, dimensionless argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double hyp1f1Regularized(double a, double b, double x) {
+        return Native.call("rm_special_hyp1f1_regularized", false, a, b, x).doubleValue();
+    }
+
+    /** Calculate {@code hyp1f1_regularized} in float precision.
+     * @param a finite, dimensionless argument; see the user page for its domain
+     * @param b finite, dimensionless argument; see the user page for its domain
+     * @param x finite, dimensionless argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float hyp1f1Regularized(float a, float b, float x) {
+        return Native.call("rm_special_hyp1f1_regularized_f32", true, a, b, x).floatValue();
+    }
+
+    /** Calculate {@code hyperu} in double precision.
+     * @param a finite, dimensionless argument; see the user page for its domain
+     * @param b finite, dimensionless argument; see the user page for its domain
+     * @param x finite, dimensionless argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double hyperu(double a, double b, double x) {
+        return Native.call("rm_special_hyperu", false, a, b, x).doubleValue();
+    }
+
+    /** Calculate {@code hyperu} in float precision.
+     * @param a finite, dimensionless argument; see the user page for its domain
+     * @param b finite, dimensionless argument; see the user page for its domain
+     * @param x finite, dimensionless argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float hyperu(float a, float b, float x) {
+        return Native.call("rm_special_hyperu_f32", true, a, b, x).floatValue();
+    }
+
+    /** Calculate {@code hyp2f1} in double precision.
+     * @param a finite, dimensionless argument; see the user page for its domain
+     * @param b finite, dimensionless argument; see the user page for its domain
+     * @param c finite, dimensionless argument; see the user page for its domain
+     * @param x finite, dimensionless argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double hyp2f1(double a, double b, double c, double x) {
+        return Native.call("rm_special_hyp2f1", false, a, b, c, x).doubleValue();
+    }
+
+    /** Calculate {@code hyp2f1} in float precision.
+     * @param a finite, dimensionless argument; see the user page for its domain
+     * @param b finite, dimensionless argument; see the user page for its domain
+     * @param c finite, dimensionless argument; see the user page for its domain
+     * @param x finite, dimensionless argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float hyp2f1(float a, float b, float c, float x) {
+        return Native.call("rm_special_hyp2f1_f32", true, a, b, c, x).floatValue();
+    }
+
+    /** Calculate {@code hyp2f1_regularized} in double precision.
+     * @param a finite, dimensionless argument; see the user page for its domain
+     * @param b finite, dimensionless argument; see the user page for its domain
+     * @param c finite, dimensionless argument; see the user page for its domain
+     * @param x finite, dimensionless argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double hyp2f1Regularized(double a, double b, double c, double x) {
+        return Native.call("rm_special_hyp2f1_regularized", false, a, b, c, x).doubleValue();
+    }
+
+    /** Calculate {@code hyp2f1_regularized} in float precision.
+     * @param a finite, dimensionless argument; see the user page for its domain
+     * @param b finite, dimensionless argument; see the user page for its domain
+     * @param c finite, dimensionless argument; see the user page for its domain
+     * @param x finite, dimensionless argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float hyp2f1Regularized(float a, float b, float c, float x) {
+        return Native.call("rm_special_hyp2f1_regularized_f32", true, a, b, c, x).floatValue();
+    }
+
+    /** Calculate {@code polylog} in double precision.
+     * @param s finite, dimensionless argument; see the user page for its domain
+     * @param x finite, dimensionless argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double polylog(double s, double x) {
+        return Native.call("rm_special_polylog", false, s, x).doubleValue();
+    }
+
+    /** Calculate {@code polylog} in float precision.
+     * @param s finite, dimensionless argument; see the user page for its domain
+     * @param x finite, dimensionless argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float polylog(float s, float x) {
+        return Native.call("rm_special_polylog_f32", true, s, x).floatValue();
+    }
+
+    /** Calculate {@code fermi_dirac} in double precision.
+     * @param s finite, dimensionless argument; see the user page for its domain
+     * @param x finite, dimensionless argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double fermiDirac(double s, double x) {
+        return Native.call("rm_special_fermi_dirac", false, s, x).doubleValue();
+    }
+
+    /** Calculate {@code fermi_dirac} in float precision.
+     * @param s finite, dimensionless argument; see the user page for its domain
+     * @param x finite, dimensionless argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float fermiDirac(float s, float x) {
+        return Native.call("rm_special_fermi_dirac_f32", true, s, x).floatValue();
+    }
+
+    /** Calculate {@code fermi_dirac_minus_half} in double precision.
+     * @param x finite, dimensionless argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double fermiDiracMinusHalf(double x) {
+        return Native.call("rm_special_fermi_dirac_minus_half", false, x).doubleValue();
+    }
+
+    /** Calculate {@code fermi_dirac_minus_half} in float precision.
+     * @param x finite, dimensionless argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float fermiDiracMinusHalf(float x) {
+        return Native.call("rm_special_fermi_dirac_minus_half_f32", true, x).floatValue();
+    }
+
+    /** Calculate {@code fermi_dirac_half} in double precision.
+     * @param x finite, dimensionless argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double fermiDiracHalf(double x) {
+        return Native.call("rm_special_fermi_dirac_half", false, x).doubleValue();
+    }
+
+    /** Calculate {@code fermi_dirac_half} in float precision.
+     * @param x finite, dimensionless argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float fermiDiracHalf(float x) {
+        return Native.call("rm_special_fermi_dirac_half_f32", true, x).floatValue();
+    }
+
+    /** Calculate {@code fermi_dirac_three_halves} in double precision.
+     * @param x finite, dimensionless argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double fermiDiracThreeHalves(double x) {
+        return Native.call("rm_special_fermi_dirac_three_halves", false, x).doubleValue();
+    }
+
+    /** Calculate {@code fermi_dirac_three_halves} in float precision.
+     * @param x finite, dimensionless argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float fermiDiracThreeHalves(float x) {
+        return Native.call("rm_special_fermi_dirac_three_halves_f32", true, x).floatValue();
+    }
+
+    /** Calculate {@code bose_einstein} in double precision.
+     * @param s finite, dimensionless argument; see the user page for its domain
+     * @param x finite, dimensionless argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double boseEinstein(double s, double x) {
+        return Native.call("rm_special_bose_einstein", false, s, x).doubleValue();
+    }
+
+    /** Calculate {@code bose_einstein} in float precision.
+     * @param s finite, dimensionless argument; see the user page for its domain
+     * @param x finite, dimensionless argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float boseEinstein(float s, float x) {
+        return Native.call("rm_special_bose_einstein_f32", true, s, x).floatValue();
+    }
+
+    /** Calculate {@code ln_hyp1f1} in double precision.
+     * @param a finite, dimensionless argument; see the user page for its domain
+     * @param b finite, dimensionless argument; see the user page for its domain
+     * @param x finite, dimensionless argument; see the user page for its domain
+     * @return the value ln|M| and the sign, in this order
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double[] lnHyp1f1(double a, double b, double x) {
+        return ((double[]) Native.buffer("rm_special_ln_hyp1f1", false, false, 2, a, b, x));
+    }
+
+    /** Calculate {@code ln_hyp1f1} in float precision.
+     * @param a finite, dimensionless argument; see the user page for its domain
+     * @param b finite, dimensionless argument; see the user page for its domain
+     * @param x finite, dimensionless argument; see the user page for its domain
+     * @return the value ln|M| and the sign, in this order
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float[] lnHyp1f1(float a, float b, float x) {
+        return ((float[]) Native.buffer("rm_special_ln_hyp1f1_f32", true, false, 2, a, b, x));
+    }
 }
