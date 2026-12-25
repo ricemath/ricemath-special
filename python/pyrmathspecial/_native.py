@@ -33,8 +33,27 @@ _COUNTS = (
     (1, ("erf", "erfc", "erfcx", "dawson", "erf_inv", "erfc_inv")),
     (2, ("beta", "ln_beta", "gamma_ratio", "pochhammer")),
     (2, ("gamma_p", "gamma_q", "gamma_p_inv", "gamma_q_inv")),
-    (3, ("beta_inc", "beta_inc_inv")),
+    (3, ("beta_inc", "beta_inc_inv", "beta_inc_c", "binomial_cdf", "f_cdf", "f_sf")),
+    (
+        1,
+        (
+            "dilog",
+            "dirichlet_eta",
+            "expint_e1",
+            "ln_erfc",
+            "ln_normal_cdf",
+            "ln_normal_quantile",
+            "normal_cdf",
+            "normal_quantile",
+            "normal_quantile_upper",
+            "zeta",
+            "zetac",
+        ),
+    ),
+    (2, ("binomial", "ln_binomial", "ln_pochhammer", "hurwitz_zeta", "student_t_cdf")),
 )
+# Functions with a leading unsigned 32-bit integer argument and one real argument.
+_INTEGER_FIRST = ("expint_en", "polygamma")
 
 
 def load() -> ctypes.CDLL:
@@ -71,6 +90,16 @@ def load() -> ctypes.CDLL:
         for suffix, scalar in (("", ctypes.c_double), ("_f32", ctypes.c_float)):
             function = getattr(library, f"rm_special_{name}{suffix}")
             function.argtypes = [scalar] * count + [
+                ctypes.POINTER(scalar),
+                ctypes.POINTER(ErrorDetail),
+            ]
+            function.restype = ctypes.c_int32
+    for name in _INTEGER_FIRST:
+        for suffix, scalar in (("", ctypes.c_double), ("_f32", ctypes.c_float)):
+            function = getattr(library, f"rm_special_{name}{suffix}")
+            function.argtypes = [
+                ctypes.c_uint32,
+                scalar,
                 ctypes.POINTER(scalar),
                 ctypes.POINTER(ErrorDetail),
             ]
