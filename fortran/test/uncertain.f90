@@ -15,6 +15,7 @@ program uncertain
   call scenario_near_limit()
   call scenario_jump()
   call scenario_reference_table()
+  call scenario_new_forms_errors()
 
   if (failures /= 0) then
     print '(a,i0,a)', 'uncertain: ', failures, ' failures'
@@ -116,16 +117,18 @@ contains
     call check(rm_error_kind(st) == rm_unavailable, 'jump: only output unavailable is an error')
   end subroutine scenario_jump
 
-  subroutine call_by_name(name, x, sd, res, st)
+  subroutine call_by_name(name, x, sd, res, st, lead)
     character(len=*), intent(in) :: name
     real(c_double), intent(in) :: x(3), sd
     type(measured_result), intent(out) :: res
     integer, intent(out) :: st
+    integer, intent(out) :: lead
     type(measured) :: m(3)
     integer :: i
     do i = 1, 3
       m(i) = measured(x(i), sd)
     end do
+    lead = 0
     select case (name)
     case ('gamma'); call rm_gamma(m(1), res, st)
     case ('ln_gamma'); call rm_ln_gamma(m(1), res, st)
@@ -145,6 +148,30 @@ contains
     case ('gamma_q_inv'); call rm_gamma_q_inv(m(1), m(2), res, st)
     case ('beta_inc'); call rm_beta_inc(m(1), m(2), m(3), res, st)
     case ('beta_inc_inv'); call rm_beta_inc_inv(m(1), m(2), m(3), res, st)
+    case ('binomial'); call rm_binomial(m(1), m(2), res, st)
+    case ('binomial_cdf'); lead = 2; call rm_binomial_cdf(x(1), x(2), m(3), res, st)
+    case ('dilog'); call rm_dilog(m(1), res, st)
+    case ('dirichlet_eta'); call rm_dirichlet_eta(m(1), res, st)
+    case ('erfc_inv'); call rm_erfc_inv(m(1), res, st)
+    case ('expint_en'); lead = 1; call rm_expint_en(int(x(1), c_int32_t), m(2), res, st)
+    case ('f_cdf'); call rm_f_cdf(m(1), m(2), m(3), res, st)
+    case ('f_sf'); call rm_f_sf(m(1), m(2), m(3), res, st)
+    case ('hurwitz_zeta'); call rm_hurwitz_zeta(m(1), m(2), res, st)
+    case ('ln_binomial'); call rm_ln_binomial(m(1), m(2), res, st)
+    case ('ln_erfc'); call rm_ln_erfc(m(1), res, st)
+    case ('ln_normal_cdf'); call rm_ln_normal_cdf(m(1), res, st)
+    case ('ln_normal_quantile'); call rm_ln_normal_quantile(m(1), res, st)
+    case ('ln_pochhammer'); call rm_ln_pochhammer(m(1), m(2), res, st)
+    case ('normal_cdf'); call rm_normal_cdf(m(1), res, st)
+    case ('normal_quantile'); call rm_normal_quantile(m(1), res, st)
+    case ('normal_quantile_upper'); call rm_normal_quantile_upper(m(1), res, st)
+    case ('polygamma'); lead = 1; call rm_polygamma(int(x(1), c_int32_t), m(2), res, st)
+    case ('struve_h0'); call rm_struve_h0(m(1), res, st)
+    case ('struve_h1'); call rm_struve_h1(m(1), res, st)
+    case ('struve_l0'); call rm_struve_l0(m(1), res, st)
+    case ('struve_l1'); call rm_struve_l1(m(1), res, st)
+    case ('student_t_cdf'); call rm_student_t_cdf(m(1), m(2), res, st)
+    case ('zetac'); call rm_zetac(m(1), res, st)
     case default; st = -1; res = measured_result()
     end select
   end subroutine call_by_name
@@ -153,7 +180,7 @@ contains
   subroutine scenario_reference_table()
     character(len=2048) :: path, line, nm
     character(len=1) :: tab
-    integer :: unit, ios, t1, t2, t3, n, i, st, rows, k
+    integer :: unit, ios, t1, t2, t3, n, i, st, rows, k, lead
     real(c_double) :: x(3), d(3), v
     type(measured_result) :: res
     tab = achar(9)
@@ -180,23 +207,38 @@ contains
       call split_bar(line(t1 + 1:t2 - 1), x, n)
       read (line(t2 + 1:t3 - 1), *) v
       call split_bar(line(t3 + 1:), d, n)
-      call call_by_name(trim(nm), x, 0.01_c_double, res, st)
+      call call_by_name(trim(nm), x, 0.01_c_double, res, st, lead)
       if (st == -1) cycle
       if (st /= 0) cycle   ! a pole or an unavailable output has no value to compare
       rows = rows + 1
       call check(close(res%value, v, 1.0e-12_c_double) .or. abs(res%value - v) < 1.0e-300_c_double, &
                  'reference table value ' // trim(nm))
       if (res%note_kind == rm_note_none) then
-        do i = 1, n
-          if (d(i) /= d(i)) cycle
-          call check(close(res%gradient(i), d(i), 1.0e-6_c_double) .or. abs(res%gradient(i) - d(i)) < 1.0e-12_c_double, &
+        do i = 1, n - lead
+          if (d(i + lead) /= d(i + lead)) cycle
+          call check(close(res%gradient(i), d(i + lead), 1.0e-6_c_double) .or. abs(res%gradient(i) - d(i + lead)) < 1.0e-12_c_double, &
                      'reference table gradient ' // trim(nm))
         end do
       end if
     end do
     close (unit)
-    call check(rows > 50, 'reference table: rows compared')
+    call check(rows > 150, 'reference table: rows compared')
   end subroutine scenario_reference_table
+
+  ! Given a negative order or a negative std_dev, when a new measured form runs, then the status is not 0.
+  subroutine scenario_new_forms_errors()
+    type(measured_result) :: res
+    type(rm_error_detail) :: det
+    integer :: st
+    call rm_polygamma(-1_c_int32_t, measured(2.0_c_double, 0.1_c_double), res, st)
+    call check(rm_error_kind(st) == rm_invalid_input, 'polygamma measured: negative order')
+    call rm_expint_en(-1_c_int32_t, measured(2.0_c_double, 0.1_c_double), res, st)
+    call check(rm_error_kind(st) == rm_invalid_input, 'expint_en measured: negative order')
+    call rm_dilog(measured(0.5_c_double, -1.0_c_double), res, st, detail=det)
+    call check(st /= 0 .and. rm_detail_field(det) == 'std_dev', 'dilog measured: negative std_dev names std_dev')
+    call rm_student_t_cdf(measured(2.0_c_double, 0.0_c_double), measured(1.0_c_double, 0.0_c_double), res, st)
+    call check(st == 0 .and. res%std_dev == 0.0_c_double, 'student_t_cdf measured: exact inputs')
+  end subroutine scenario_new_forms_errors
 
   subroutine split_bar(s, out, n)
     character(len=*), intent(in) :: s
