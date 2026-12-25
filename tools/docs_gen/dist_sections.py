@@ -37,12 +37,52 @@ def fields(base: str) -> str:
     return "\n\n".join(out)
 
 
+def python_section(base: str, args: str) -> str:
+    """One section of python/README.md in the layout of the page (example output is computed, not typed)."""
+    import contextlib
+    import io
+    import runpy
+    import tempfile
+
+    text = (ROOT / "docs/pages/functions.md").read_text(encoding="utf-8")
+    body = re.search(rf"^### {base}\n\n(.*?)(?=^#{{2,3}} |\Z)", text, re.MULTILINE | re.DOTALL).group(1)
+
+    def field(label: str) -> str:
+        return re.search(rf"^\*\*{label}:\*\* (.+)$", body, re.MULTILINE).group(1)
+
+    names = [a.strip() for a in args.split(",")]
+    rows = [f"  | `{n}` | `float` | none, except as the line above says | Argument `{n}`. | As the line above says. |" for n in names]
+    call = re.search(r"`(%s\([^`]*\))`" % base, field("Example")).group(1)
+    code = f"import pyrmathspecial as special\n\nprint(special.{call})\n"
+    with tempfile.TemporaryDirectory() as tmp:
+        script = Path(tmp) / "example.py"
+        script.write_text(code, encoding="utf-8")
+        buf = io.StringIO()
+        sys.path.insert(0, str(ROOT / "python"))
+        with contextlib.redirect_stdout(buf):
+            runpy.run_path(str(script), run_name="__main__")
+    out = buf.getvalue()
+    indent = "".join("  " + line + "\n" if line else "\n" for line in code.splitlines())
+    sig = ", ".join(f"{n}: float" for n in names)
+    return (
+        f"### `{base}`\n\n- **In plain words:** {field('In plain words')}\n\n"
+        f"- **Call:** `def {base}({sig}) -> float`. The f32 form is `{base}_f32` with the same arguments.\n"
+        "- **Inputs:** " + field("Inputs") + "\n\n  | Name | Type | Unit | Meaning | Limits |\n  | --- | --- | --- | --- | --- |\n"
+        + "\n".join(rows).replace("see the meaning", "see below") + "\n\n"
+        f"- **Result:** `float`. {field('Result')}\n"
+        "- **Errors:**\n  - `InvalidInputError` (also `ValueError`): an input is not in the limits; the exception names the argument. Pass a value that is in the limits.\n"
+        "  - `NoValueError` (also `ArithmeticError`): the result is not finite.\n"
+        f"- **Example:**\n\n  ```python\n{indent}  ```\n\n  ```text\n  {out}  ```\n\n"
+        f"- **Method:** {re.search(r'^[*][*]Method:[*][*] (.+)$', body, re.MULTILINE).group(1)}\n"
+    )
+
+
 def main() -> int:
     lang = sys.argv[1]
     if lang == "java":
         path, marker = ROOT / "java/README.md", "\n## Numbers with an uncertainty"
     elif lang == "python":
-        path, marker = ROOT / "python/README.md", None
+        path, marker = ROOT / "python/README.md", "\n## Errors\n"
     else:
         return 2
     text = path.read_text(encoding="utf-8")
@@ -57,8 +97,9 @@ def main() -> int:
         else:
             if f"### `{base}`" in text:
                 continue
-            head = (f"### `{base}`\n\n- **Call:** `def {base}({', '.join(a + ': float' for a in args.split(', '))}) -> float`. "
-                    f"The f32 form is `{base}_f32` with the same arguments.\n\n")
+            head = python_section(base, args)
+            add += head + "\n"
+            continue
         add += head + fields(base) + "\n\n\n"
     if not add:
         return 0
