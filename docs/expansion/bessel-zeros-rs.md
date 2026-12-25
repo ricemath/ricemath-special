@@ -50,4 +50,4 @@ Python, Perl, MATLAB and Octave, R, Fortran, COBOL and the Excel XLL do not have
 
 ## Languages (SPECIAL-BESSEL-REAL-ORDER-AND-ZEROS-NATIVE-PORTS)
 
-Go has the functions now, as a native port (`go/bessel_real.go`, `go/bessel_zeros.go`). Ada, WebAssembly, JavaScript and the Excel add-in do not have them yet (see `docs/pages/functions.md`).
+Go has the functions now, as a native port (`go/bessel_real.go`, `go/bessel_zeros.go`). WebAssembly and JavaScript have them (`wasm/src/lib.rs`, `wasm/js/special.js`); the Excel add-in has the single-value functions. Ada does not have them yet (see `docs/pages/functions.md`).
