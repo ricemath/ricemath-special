@@ -1,0 +1,35 @@
+name: trig_integrals
+module: trig_integrals
+status: implemented
+row: SPECIAL-FRESNEL-AND-TRIG-INTEGRALS-RS
+functions: [sin_integral, sin_integral_si, cos_integral, cos_integral_cin, sinh_integral, cosh_integral, sin_cos_integral, trig_integral_f, trig_integral_g]
+signatures: |
+  pub fn sin_integral<T: Float>(x: T) -> Result<T, Error>
+  pub fn sin_integral_si<T: Float>(x: T) -> Result<T, Error>
+  pub fn cos_integral<T: Float>(x: T) -> Result<T, Error>
+  pub fn cos_integral_cin<T: Float>(x: T) -> Result<T, Error>
+  pub fn sinh_integral<T: Float>(x: T) -> Result<T, Error>
+  pub fn cosh_integral<T: Float>(x: T) -> Result<T, Error>
+  pub fn sin_cos_integral<T: Float>(x: T) -> Result<(T, T), Error>
+  pub fn trig_integral_f<T: Float>(x: T) -> Result<T, Error>
+  pub fn trig_integral_g<T: Float>(x: T) -> Result<T, Error>
+summary: "Si, si = Si - pi/2, Ci, Cin, Shi, Chi, the pair (Si, Ci) and the auxiliary functions f, g; also the _u and _propagate forms of sin_integral, cos_integral, sinh_integral and cosh_integral (Si' = sin x / x, Ci' = cos x / x, Shi' = sinh x / x, Chi' = cosh x / x)"
+fixture: ../data/fresnel_trig/fresnel_trig.tsv sin_integral
+formula: "Si(x) = integral_0^x sin t / t dt, Ci(x) = gamma + ln x - Cin(x), Shi(x) = integral_0^x sinh t / t dt, Chi(x) = gamma + ln x + integral_0^x (cosh t - 1)/t dt; method: derived power series for small x, Ci = f sin x - g cos x and Si = pi/2 - f cos x - g sin x from fitted f, g for x >= 5 (x >= 1 for Ci), Shi, Chi = (Ei -+ E1)/2 with a fitted x exp(-x) Ei(x) for x >= 4"
+range_note: "finite x (else InvalidInput x); cos_integral, cosh_integral and the f, g pair need x > 0; sinh_integral and cosh_integral give NoValue above about 713; 4 ulp relative away from zeros, absolute 2e-16 where |Ci| or |Chi| is below 0.5"
+citations:
+  - source: "NIST DLMF section 6.2 (equations 6.2.9 to 6.2.18 as quoted in the task text)"
+    locator: "6.2.9-6.2.18"
+    read: via
+    via: "task text SPECIAL-FRESNEL-AND-TRIG-INTEGRALS-RS, which quotes the equations; the series are derived, not read"
+validation:
+  - route: O
+    what: "mpmath si, ci, shi and chi at 80 digits (tools/oracle/gen_fresnel_trig_data.py)"
+    test: tests/fresnel_trig.rs
+  - route: X
+    what: "spot values of the task text (Si, Ci, Shi, Chi at 1 and 10) in f64 and f32"
+    test: tests/fresnel_trig.rs
+  - route: P
+    what: "odd and even symmetry, pair equals singles bit for bit, si(-x) = -si(x) - pi, continuity at the change points"
+    test: tests/fresnel_trig.rs
+types: [f32, f64]
