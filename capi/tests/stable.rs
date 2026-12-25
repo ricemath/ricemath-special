@@ -1,7 +1,11 @@
 //! The C exports of the stable helpers replay the reference files of tests/data with the tolerance of tests/stable.rs.
 //! Each row of tests/data/stable.dat (f64) and stable_f32.dat (f32) is read in place.
 
-#![allow(trivial_numeric_casts, clippy::cast_possible_truncation, clippy::cast_precision_loss)]
+#![allow(
+    trivial_numeric_casts,
+    clippy::cast_possible_truncation,
+    clippy::cast_precision_loss
+)]
 
 use ricemath_special_capi as c;
 use std::ptr::null_mut;
