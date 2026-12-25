@@ -112,6 +112,49 @@ procedure Uncertain_Tests with SPARK_Mode => Off is
       raise Program_Error with "unknown function " & Name;
    end Call;
 
+   New_Names : constant String :=
+     "erf_inv,erfc_inv,normal_quantile,normal_quantile_upper,"
+     & "ln_normal_quantile,zeta,zetac,dilog,dirichlet_eta,struve_h0,"
+     & "struve_h1,struve_l0,struve_l1,hurwitz_zeta";
+   --  The functions added later; the reference table replays them too.
+
+   function Call_New
+     (Name : String; V : Vec; Sd : Long_Float) return U.Result
+   is
+      M : constant array (1 .. 2) of U.Measured := [(V (1), Sd), (V (2), Sd)];
+   begin
+      if Name = "erf_inv" then
+         return U.Erf_Inv (M (1));
+      elsif Name = "erfc_inv" then
+         return U.Erfc_Inv (M (1));
+      elsif Name = "normal_quantile" then
+         return U.Normal_Quantile (M (1));
+      elsif Name = "normal_quantile_upper" then
+         return U.Normal_Quantile_Upper (M (1));
+      elsif Name = "ln_normal_quantile" then
+         return U.Ln_Normal_Quantile (M (1));
+      elsif Name = "zeta" then
+         return U.Zeta (M (1));
+      elsif Name = "zetac" then
+         return U.Zetac (M (1));
+      elsif Name = "dilog" then
+         return U.Dilog (M (1));
+      elsif Name = "dirichlet_eta" then
+         return U.Dirichlet_Eta (M (1));
+      elsif Name = "struve_h0" then
+         return U.Struve_H0 (M (1));
+      elsif Name = "struve_h1" then
+         return U.Struve_H1 (M (1));
+      elsif Name = "struve_l0" then
+         return U.Struve_L0 (M (1));
+      elsif Name = "struve_l1" then
+         return U.Struve_L1 (M (1));
+      elsif Name = "hurwitz_zeta" then
+         return U.Hurwitz_Zeta (M (1), M (2));
+      end if;
+      raise Program_Error with "unknown function " & Name;
+   end Call_New;
+
    function Plain (Name : String; V : Vec) return Plain_Result is
    begin
       if Name = "beta" then
@@ -233,6 +276,12 @@ procedure Uncertain_Tests with SPARK_Mode => Off is
       return Ada.Strings.Fixed.Index (',' & Names & ',', ',' & Name & ',') > 0;
    end Known;
 
+   function Known_New (Name : String) return Boolean is
+   begin
+      return
+        Ada.Strings.Fixed.Index (',' & New_Names & ',', ',' & Name & ',') > 0;
+   end Known_New;
+
    function Has (Text, Part : String) return Boolean
    is (Ada.Strings.Fixed.Index (Text, Part) > 0);
 
@@ -298,7 +347,9 @@ procedure Uncertain_Tests with SPARK_Mode => Off is
                   if Full'Length > Suffix'Length
                     and then Full (Full'Last - Suffix'Length + 1 .. Full'Last)
                              = Suffix
-                    and then Known (Full (Full'First .. Full'Last - 10))
+                    and then
+                      (Known (Full (Full'First .. Full'Last - 10))
+                       or else Known_New (Full (Full'First .. Full'Last - 10)))
                   then
                      declare
                         Name  : constant String :=
@@ -310,7 +361,10 @@ procedure Uncertain_Tests with SPARK_Mode => Off is
                            V (K) := Part (Args, K);
                         end loop;
                         declare
-                           Got : constant U.Result := Call (Name, V, 0.01);
+                           Got : constant U.Result :=
+                             (if Known (Name)
+                              then Call (Name, V, 0.01)
+                              else Call_New (Name, V, 0.01));
                            Value : constant Long_Float := Part (Want, 1);
                         begin
                            Check (Got.Ok, Name & " " & Args & " runs");
@@ -402,6 +456,21 @@ procedure Uncertain_Tests with SPARK_Mode => Off is
       Check (Has (U.Image (R.Item), "near_limit"), "Image shows the note");
       Check (U.Std_Dev (R.Item) >= 0.0, "the full result is returned");
    end Check_Near_Limit;
+
+   procedure Check_New_Warnings is
+      --  Scenario "near_limit and unavailable of the added forms": same
+      --  notes as the Rust core.
+      Near : constant U.Result := U.Erf_Inv ((0.995, 0.01));
+      Pole : constant U.Result := U.Zeta ((1.0, 0.01));
+   begin
+      Check (Near.Ok, "Erf_Inv near the limit is not a failure");
+      Check (Near.Item.Note.Kind = U.Near_Limit, "Erf_Inv note near_limit");
+      Check (Has (U.Image (Near.Item.Note), "near_limit: "), "note names input");
+      Check (not Pole.Ok, "Zeta at the pole is an error");
+      Check
+        (Has (Ricemath_Special.Display (Pole.Failure), "unavailable"),
+         "Zeta at the pole gives the reason");
+   end Check_New_Warnings;
 
    procedure Check_Unavailable is
       --  Scenario "jump unavailable": a pole within 2 std_dev.
@@ -629,5 +698,6 @@ begin
    Check_Bad_Std_Dev;
    Check_Near_Limit;
    Check_Unavailable;
+   Check_New_Warnings;
    Check_Page;
 end Uncertain_Tests;
