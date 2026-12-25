@@ -76,8 +76,8 @@ pub mod bessel_real;
 pub mod bessel_zeros;
 pub mod beta;
 pub mod beta_inc_inv;
-pub mod distributions;
 pub mod bulk;
+pub mod distributions;
 pub mod erf;
 pub mod erf_inv;
 pub mod erfcx;
@@ -98,6 +98,7 @@ pub mod stable;
 pub mod struve;
 pub mod trig_integrals;
 pub mod uncertain;
+pub mod zeta_complex;
 
 pub use error::Error;
 pub use float::Float;

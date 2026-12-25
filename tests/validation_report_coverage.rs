@@ -87,6 +87,14 @@ const NEXT_PART: &[&str] = &[
     "f_quantile_upper",
     "binomial_sf",
     "neg_binomial_cdf",
+    "zeta_complex",
+    "hurwitz_zeta_complex",
+    "riemann_siegel_theta",
+    "hardy_z",
+    "gram_point",
+    "zeta_zero",
+    "stieltjes_gamma",
+    "dirichlet_l",
 ];
 
 fn documented() -> Vec<String> {
