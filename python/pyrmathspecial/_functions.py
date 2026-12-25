@@ -57,7 +57,29 @@ _FUNCTIONS = (
     ("student_t_cdf", "df", "t"),
     ("zeta", "s"),
     ("zetac", "s"),
+    ("fresnel_c", "x"),
+    ("fresnel_s", "x"),
+    ("fresnel_f", "x"),
+    ("fresnel_g", "x"),
+    ("sin_integral", "x"),
+    ("sin_integral_si", "x"),
+    ("cos_integral", "x"),
+    ("cos_integral_cin", "x"),
+    ("sinh_integral", "x"),
+    ("cosh_integral", "x"),
+    ("trig_integral_f", "x"),
+    ("trig_integral_g", "x"),
+    ("fresnel", "x"),
+    ("sin_cos_integral", "x"),
+    ("expint_ein", "x"),
+    ("expint_ei", "x"),
+    ("expint_ei_scaled", "x"),
+    ("log_integral", "x"),
+    ("log_integral_offset", "x"),
 )
+# Functions with one real argument and two C outputs; the Python result is a pair.
+_PAIRS = ("fresnel", "sin_cos_integral")
+
 
 
 # Functions whose first argument `n` is an unsigned 32-bit integer in C.
