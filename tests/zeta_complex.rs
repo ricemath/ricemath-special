@@ -1,5 +1,5 @@
 //! Complex zeta, Hurwitz zeta, Hardy Z, zeta zeros, Stieltjes constants and Dirichlet L-functions:
-//! oracle replay (mpmath at 50 digits, tools/oracle/gen_zeta_complex.py), identities and errors.
+//! oracle replay (mpmath at 50 digits, `tools/oracle/gen_zeta_complex.py`), identities and errors.
 use ricemath_special::Error;
 use ricemath_special::uncertain::Measured;
 use ricemath_special::zeta_complex::*;
@@ -13,6 +13,7 @@ struct Row {
     b: f64,
     c: f64,
     d: f64,
+    i: [i32; 4],
     re: f64,
     im: f64,
 }
@@ -24,8 +25,10 @@ fn rows(name: &str) -> Vec<Row> {
         .map(|l| {
             let x: Vec<_> = l.split('\t').collect();
             let n = |i: usize| x[i].parse::<f64>().unwrap();
+            let iv = |k: usize| x[k].parse::<i32>().unwrap_or(0);
             Row {
                 f: x[0].to_string(),
+                i: [iv(1), iv(2), iv(3), iv(4)],
                 a: n(1),
                 b: n(2),
                 c: n(3),
@@ -39,6 +42,12 @@ fn rows(name: &str) -> Vec<Row> {
 }
 
 /// Largest error relative to `max(1, |expected|)`.
+impl Row {
+    fn u(&self, k: usize) -> u32 {
+        u32::try_from(self.i[k]).unwrap()
+    }
+}
+
 fn rel(got: (f64, f64), r: &Row) -> f64 {
     let scale = f64::max(1.0, f64::hypot(r.re, r.im));
     f64::hypot(got.0 - r.re, got.1 - r.im) / scale
@@ -106,7 +115,7 @@ fn hardy_values() {
 #[test]
 fn gram_points() {
     for r in rows("gram_point") {
-        let g = gram_point::<f64>(r.a as i32).unwrap();
+        let g = gram_point::<f64>(r.i[0]).unwrap();
         assert!((g - r.re).abs() < 1e-8, "n = {}: {g} vs {}", r.a, r.re);
     }
     assert!(gram_point::<f64>(-2).is_err());
@@ -121,7 +130,7 @@ fn first_zero_and_200_zeros() {
     assert_eq!(rs.len(), 200);
     let mut worst = 0.0_f64;
     for r in &rs {
-        let z = zeta_zero::<f64>(r.a as u32).unwrap();
+        let z = zeta_zero::<f64>(r.u(0)).unwrap();
         worst = worst.max((z - r.re).abs());
         assert!((z - r.re).abs() < 1e-7, "n = {}: {z} vs {}", r.a, r.re);
     }
@@ -146,7 +155,7 @@ fn stieltjes_values() {
     let g1 = stieltjes_gamma::<f64>(1).unwrap();
     assert!((g1 + 0.072_815_845_483_676_7).abs() < 1e-15);
     for r in rows("stieltjes_gamma") {
-        let v = stieltjes_gamma::<f64>(r.a as u32).unwrap();
+        let v = stieltjes_gamma::<f64>(r.u(0)).unwrap();
         assert!(
             (v - r.re).abs() <= 1e-15 * f64::max(1.0, r.re.abs()),
             "k = {}",
@@ -159,8 +168,8 @@ fn stieltjes_values() {
 #[test]
 fn dirichlet_values_and_properties() {
     for r in rows("dirichlet_value") {
-        let chi = DirichletCharacter::new(r.a as u32, r.b as u32).unwrap();
-        let v = chi.value::<f64>(r.c as u32);
+        let chi = DirichletCharacter::new(r.u(0), r.u(1)).unwrap();
+        let v = chi.value::<f64>(r.u(2));
         assert!(
             f64::hypot(v.0 - r.re, v.1 - r.im) < 1e-14,
             "q={} n={} m={}",
@@ -170,14 +179,14 @@ fn dirichlet_values_and_properties() {
         );
     }
     for r in rows("dirichlet_props") {
-        let chi = DirichletCharacter::new(r.a as u32, r.b as u32).unwrap();
-        let (order, cond) = (r.c as u32, r.d as u32);
+        let chi = DirichletCharacter::new(r.u(0), r.u(1)).unwrap();
+        let (order, cond) = (r.u(2), r.u(3));
         assert_eq!(chi.order(), order, "order q={} n={}", r.a, r.b);
         assert_eq!(chi.conductor(), cond, "conductor q={} n={}", r.a, r.b);
-        assert_eq!(chi.is_even(), r.re == 1.0, "even q={} n={}", r.a, r.b);
+        assert_eq!(chi.is_even(), r.re > 0.5, "even q={} n={}", r.a, r.b);
         assert_eq!(
             chi.is_principal(),
-            r.im == 1.0,
+            r.im > 0.5,
             "principal q={} n={}",
             r.a,
             r.b
@@ -189,12 +198,13 @@ fn dirichlet_values_and_properties() {
 fn dirichlet_l_grid() {
     let mut worst = 0.0_f64;
     for r in rows("dirichlet_l") {
-        let chi = DirichletCharacter::new(r.a as u32, r.b as u32).unwrap();
+        let chi = DirichletCharacter::new(r.u(0), r.u(1)).unwrap();
         let got = dirichlet_l(r.c, r.d, &chi).unwrap();
         let e = rel(
             got,
             &Row {
                 f: String::new(),
+                i: [0; 4],
                 a: 0.0,
                 b: 0.0,
                 c: 0.0,
@@ -272,35 +282,39 @@ fn f32_and_uncertainty() {
     );
 }
 
-fn bad<R>(e: Result<R, Error>) -> bool {
-    matches!(e, Err(Error::InvalidInput { .. }))
+fn bad<R>(e: &Result<R, Error>) -> bool {
+    matches!(*e, Err(Error::InvalidInput { .. }))
 }
 
 #[test]
-fn invalid_inputs() {
+fn invalid_inputs_of_the_zeta_functions() {
     assert!(matches!(
         zeta_complex(1.0_f64, 0.0),
         Err(Error::NoValue { .. })
     ));
-    assert!(bad(zeta_complex(f64::NAN, 0.0)));
-    assert!(bad(zeta_complex(0.5_f64, 1.0e4 + 1.0)));
-    assert!(bad(zeta_complex(300.0_f64, 0.0)));
-    assert!(bad(hurwitz_zeta_complex(2.0_f64, 0.0, 0.0)));
-    assert!(bad(hurwitz_zeta_complex(2.0_f64, 0.0, -1.0)));
-    assert!(bad(hurwitz_zeta_complex(-1.0_f64, 0.0, 1.0)));
-    assert!(bad(riemann_siegel_theta(1.0e6 + 1.0)));
-    assert!(bad(hardy_z(f64::INFINITY)));
-    assert!(bad(hardy_z(1.0e6 + 1.0)));
-    assert!(bad(zeta_zero::<f64>(0)));
-    assert!(bad(zeta_zero::<f64>(10_001)));
-    assert!(bad(stieltjes_gamma::<f64>(21)));
+    assert!(bad(&zeta_complex(f64::NAN, 0.0)));
+    assert!(bad(&zeta_complex(0.5_f64, 1.0e4 + 1.0)));
+    assert!(bad(&zeta_complex(300.0_f64, 0.0)));
+    assert!(bad(&hurwitz_zeta_complex(2.0_f64, 0.0, 0.0)));
+    assert!(bad(&hurwitz_zeta_complex(2.0_f64, 0.0, -1.0)));
+    assert!(bad(&hurwitz_zeta_complex(-1.0_f64, 0.0, 1.0)));
+    assert!(bad(&riemann_siegel_theta(1.0e6 + 1.0)));
+    assert!(bad(&hardy_z(f64::INFINITY)));
+    assert!(bad(&hardy_z(1.0e6 + 1.0)));
+}
+
+#[test]
+fn invalid_inputs_of_the_zero_and_character_functions() {
+    assert!(bad(&zeta_zero::<f64>(0)));
+    assert!(bad(&zeta_zero::<f64>(10_001)));
+    assert!(bad(&stieltjes_gamma::<f64>(21)));
     assert!(DirichletCharacter::new(0, 1).is_err());
     assert!(DirichletCharacter::new(1001, 1).is_err());
     assert!(DirichletCharacter::new(8, 2).is_err());
     assert!(DirichletCharacter::new(8, 0).is_err());
     let chi = DirichletCharacter::new(5, 2).unwrap();
-    assert!(bad(dirichlet_l(-1.0_f64, 0.0, &chi)));
-    assert!(bad(dirichlet_l(0.5_f64, 2000.0, &chi)));
+    assert!(bad(&dirichlet_l(-1.0_f64, 0.0, &chi)));
+    assert!(bad(&dirichlet_l(0.5_f64, 2000.0, &chi)));
     let p = DirichletCharacter::new(5, 1).unwrap();
     assert!(matches!(
         dirichlet_l(1.0_f64, 0.0, &p),
