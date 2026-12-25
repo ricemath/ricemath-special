@@ -297,6 +297,8 @@ Kummer's function M(a, b, x), also written 1F1. Many special cases are values of
 
 **More detail:** For example `hyp1f1(1.0, 2.0, 1.0)` is 1.7182818284590452, and `hyp1f1(0.5, 1.5, -1.0)` is 0.74682413281242703. M(a, a, x) is e^x and M(0, b, x) is 1.
 
+**Uncertain form:** none. `hyp1f1` takes plain numbers only. Reason: the `_u` form is not yet available.
+
 **How it fits:** See [hyp1f1_regularized](#hyp1f1_regularized) for M divided by gamma(b) and [ln_hyp1f1](#ln_hyp1f1) for the logarithm.
 
 ### hyp1f1_regularized
@@ -316,6 +318,8 @@ Kummer's function M(a, b, x), also written 1F1. Many special cases are values of
 
 **More detail:** For example `hyp1f1_regularized(1.0, 0.0, 1.0)` is e, 2.718281828459045: M(a, 0, x) / gamma(0) is a x M(a + 1, 2, x).
 
+**Uncertain form:** none. `hyp1f1_regularized` takes plain numbers only. Reason: the `_u` form is not yet available.
+
 **How it fits:** See [hyp1f1](#hyp1f1).
 
 ### ln_hyp1f1
@@ -331,6 +335,8 @@ Kummer's function M(a, b, x), also written 1F1. Many special cases are values of
 **Method:** The same scaled sum as [hyp1f1](#hyp1f1); the logarithm is taken before the scale factor is applied.
 
 **More detail:** For example `ln_hyp1f1(1.0, 2.0, 1.0)` is (0.5413248546129181, 1.0).
+
+**Uncertain form:** none. `ln_hyp1f1` takes plain numbers only. Reason: the `_u` form is not yet available.
 
 **How it fits:** Use it when M is too big or too small to store.
 
