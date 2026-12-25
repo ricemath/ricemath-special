@@ -264,6 +264,8 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
 step "cargo test"
 cargo test --offline --locked $J --workspace
+step "Go: every uncertainty form of the C header has a Go form (coverage test)"
+cargo test --offline --locked $J --test go_uncertain_coverage
 
 step "validation report equals docs/validation-report.json"
 mkdir -p target
