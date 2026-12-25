@@ -81,7 +81,11 @@ fn load() -> (BTreeSet<String>, BTreeSet<String>) {
 #[test]
 fn every_uncertainty_form_has_a_go_form_or_a_reason() {
     let (header, go) = load();
-    assert!(header.len() >= 90, "header scan found too few forms: {}", header.len());
+    assert!(
+        header.len() >= 90,
+        "header scan found too few forms: {}",
+        header.len()
+    );
     let miss = missing(&header, &go);
     assert!(miss.is_empty(), "no Go U or Propagate form for: {miss:?}");
 }
