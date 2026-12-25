@@ -364,7 +364,7 @@ pub fn rel_entr<T: Float>(x: T, y: T) -> T {
     }
 }
 
-/// `sin(x) / x` with `sinc(0) = 1` (`x` in radian). This is not the NumPy `sinc`: that one is
+/// `sin(x) / x` with `sinc(0) = 1` (`x` in radian). This is not the `NumPy` `sinc`: that one is
 /// [`sinc_pi`].
 ///
 /// # Examples
@@ -387,7 +387,7 @@ pub fn sinc<T: Float>(x: T) -> T {
 }
 
 /// `sin(pi x) / (pi x)` with `sinc_pi(0) = 1` and exact zeros at the whole numbers other than 0
-/// (`x` in half turns; this is the NumPy `sinc`).
+/// (`x` in half turns; this is the `NumPy` `sinc`).
 ///
 /// # Examples
 ///
@@ -594,25 +594,8 @@ pub fn hypot3<T: Float>(x: T, y: T, z: T) -> T {
 // `logaddexp`, `logsubexp`, `cosm1`, `powm1`, `sqrt1pm1`, `log1pmx`, `hypot3`, `sinc_pi`) are
 // left to a later row.
 
-fn ok<T: Float>(v: T) -> Result<T, Error> {
-    Ok(v)
-}
-
-fn log1pexp_r<T: Float>(x: T) -> Result<T, Error> {
-    ok(log1pexp(x))
-}
-fn expit_r<T: Float>(x: T) -> Result<T, Error> {
-    ok(expit(x))
-}
-fn sinc_r<T: Float>(x: T) -> Result<T, Error> {
-    ok(sinc(x))
-}
-fn exprel_r<T: Float>(x: T) -> Result<T, Error> {
-    ok(exprel(x))
-}
-
 const LOG1PEXP_RULE: Rule = Rule {
-    plain64: |x| ok(log1pexp(x)),
+    plain64: |x| Ok(log1pexp(x)),
     deriv: |x, _y| expit(x),
     range: None,
     poles: false,
@@ -624,19 +607,19 @@ const LOGIT_RULE: Rule = Rule {
     poles: false,
 };
 const EXPIT_RULE: Rule = Rule {
-    plain64: |x| ok(expit(x)),
+    plain64: |x| Ok(expit(x)),
     deriv: |_x, y| y * (1.0 - y),
     range: None,
     poles: false,
 };
 const SINC_RULE: Rule = Rule {
-    plain64: |x| ok(sinc(x)),
+    plain64: |x| Ok(sinc(x)),
     deriv: |x, y| if x == 0.0 { 0.0 } else { (x.cos() - y) / x },
     range: None,
     poles: false,
 };
 const EXPREL_RULE: Rule = Rule {
-    plain64: |x| ok(exprel(x)),
+    plain64: |x| Ok(exprel(x)),
     deriv: |x, y| {
         if x.abs() < 1e-3 {
             0.5 + x / 3.0
@@ -651,7 +634,7 @@ const XLOGY_RULE: NRule<2> = NRule {
     names: ["x", "y"],
     lo: [f64::NEG_INFINITY, f64::NEG_INFINITY],
     hi: [f64::INFINITY, f64::INFINITY],
-    plain64: |v| ok(xlogy(v[0], v[1])),
+    plain64: |v| Ok(xlogy(v[0], v[1])),
     grad: |v, _y| [if v[0] == 0.0 { 0.0 } else { v[1].ln() }, v[0] / v[1]],
 };
 
@@ -670,7 +653,7 @@ const XLOGY_RULE: NRule<2> = NRule {
 /// assert!((r.std_dev - 0.05).abs() < 1e-15);
 /// ```
 pub fn log1pexp_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    unary(x, log1pexp_r::<T>, &LOG1PEXP_RULE)
+    unary(x, |v| Ok(log1pexp(v)), &LOG1PEXP_RULE)
 }
 
 /// [`log1pexp`] with arrays and the gradient.
@@ -691,7 +674,7 @@ pub fn log1pexp_propagate<T: Float>(
     std_dev: [T; 1],
     correlation: Option<[[T; 1]; 1]>,
 ) -> Result<Propagated<T, 1>, UncertainError> {
-    unary_propagate(value, std_dev, correlation, log1pexp_r::<T>, &LOG1PEXP_RULE)
+    unary_propagate(value, std_dev, correlation, |v| Ok(log1pexp(v)), &LOG1PEXP_RULE)
 }
 
 /// [`logit`] for a measured input; the slope is `1 / (p (1 - p))`.
@@ -748,7 +731,7 @@ pub fn logit_propagate<T: Float>(
 /// assert!((r.std_dev - 0.1).abs() < 1e-15);
 /// ```
 pub fn expit_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    unary(x, expit_r::<T>, &EXPIT_RULE)
+    unary(x, |v| Ok(expit(v)), &EXPIT_RULE)
 }
 
 /// [`expit`] with arrays and the gradient.
@@ -769,7 +752,7 @@ pub fn expit_propagate<T: Float>(
     std_dev: [T; 1],
     correlation: Option<[[T; 1]; 1]>,
 ) -> Result<Propagated<T, 1>, UncertainError> {
-    unary_propagate(value, std_dev, correlation, expit_r::<T>, &EXPIT_RULE)
+    unary_propagate(value, std_dev, correlation, |v| Ok(expit(v)), &EXPIT_RULE)
 }
 
 /// [`sinc`] for a measured input; the slope is `(cos x - sinc x) / x`, 0 at 0.
@@ -787,7 +770,7 @@ pub fn expit_propagate<T: Float>(
 /// assert_eq!(r.std_dev, 0.0);
 /// ```
 pub fn sinc_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    unary(x, sinc_r::<T>, &SINC_RULE)
+    unary(x, |v| Ok(sinc(v)), &SINC_RULE)
 }
 
 /// [`sinc`] with arrays and the gradient.
@@ -808,7 +791,7 @@ pub fn sinc_propagate<T: Float>(
     std_dev: [T; 1],
     correlation: Option<[[T; 1]; 1]>,
 ) -> Result<Propagated<T, 1>, UncertainError> {
-    unary_propagate(value, std_dev, correlation, sinc_r::<T>, &SINC_RULE)
+    unary_propagate(value, std_dev, correlation, |v| Ok(sinc(v)), &SINC_RULE)
 }
 
 /// [`exprel`] for a measured input; the slope is `(e^x - exprel(x)) / x`, 1/2 at 0.
@@ -826,7 +809,7 @@ pub fn sinc_propagate<T: Float>(
 /// assert!((r.std_dev - 0.1).abs() < 1e-15);
 /// ```
 pub fn exprel_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    unary(x, exprel_r::<T>, &EXPREL_RULE)
+    unary(x, |v| Ok(exprel(v)), &EXPREL_RULE)
 }
 
 /// [`exprel`] with arrays and the gradient.
@@ -847,7 +830,7 @@ pub fn exprel_propagate<T: Float>(
     std_dev: [T; 1],
     correlation: Option<[[T; 1]; 1]>,
 ) -> Result<Propagated<T, 1>, UncertainError> {
-    unary_propagate(value, std_dev, correlation, exprel_r::<T>, &EXPREL_RULE)
+    unary_propagate(value, std_dev, correlation, |v| Ok(exprel(v)), &EXPREL_RULE)
 }
 
 /// [`xlogy`] for measured inputs; the slopes are `ln y` (0 when `x = 0`) and `x / y`.
@@ -866,7 +849,7 @@ pub fn exprel_propagate<T: Float>(
 /// assert!((xlogy_u(x, y).unwrap().std_dev - 0.2).abs() < 1e-15);
 /// ```
 pub fn xlogy_u<T: Float>(x: Measured<T>, y: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    nary_u([x, y], |v| ok(xlogy(v[0], v[1])), &XLOGY_RULE)
+    nary_u([x, y], |v| Ok(xlogy(v[0], v[1])), &XLOGY_RULE)
 }
 
 /// [`xlogy`] with arrays and the gradient.
@@ -891,7 +874,7 @@ pub fn xlogy_propagate<T: Float>(
         value,
         std_dev,
         correlation,
-        |v| ok(xlogy(v[0], v[1])),
+        |v| Ok(xlogy(v[0], v[1])),
         &XLOGY_RULE,
     )
 }
