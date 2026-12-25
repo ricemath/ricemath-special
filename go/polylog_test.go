@@ -11,10 +11,7 @@ import (
 
 // The reference file of tests/ is read in place, with the tolerance of the Rust test.
 func TestPolylogReplay(t *testing.T) {
-	data, err := os.ReadFile("../tests/data/polylog/polylog.tsv")
-	if err != nil {
-		t.Fatal(err)
-	}
+	data := repoFile(t, "tests/data/polylog/polylog.tsv")
 	call := func(name string, s, x float64) (float64, error) {
 		switch name {
 		case "polylog":

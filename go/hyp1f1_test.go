@@ -12,10 +12,7 @@ import (
 // kumPoints reads the rows of one kind from a reference file of tests/ in place.
 func kumPoints(t *testing.T, path, kind string) [][]float64 {
 	t.Helper()
-	data, err := os.ReadFile(path) // #nosec G304 -- reference file of tests/, path fixed by the test
-	if err != nil {
-		t.Fatal(err)
-	}
+	data := repoFile(t, path)
 	var out [][]float64
 	for _, line := range strings.Split(string(data), "\n") {
 		if line == "" || strings.HasPrefix(line, "#") {
@@ -49,7 +46,7 @@ func kumDocumented(a, x float64) bool {
 	return (a <= -25 && x >= 5 && x <= 400) || (a >= 20 && x >= -400 && x <= -5)
 }
 
-const kumData = "../tests/data/hyp1f1/hyp1f1.tsv"
+const kumData = "tests/data/hyp1f1/hyp1f1.tsv"
 
 func TestHyp1F1Replay(t *testing.T) {
 	pts := kumPoints(t, kumData, "hyp1f1")
@@ -154,10 +151,7 @@ func kumUDocumented(a, b, x float64) bool {
 }
 
 func TestHyperUReplay(t *testing.T) {
-	data, err := os.ReadFile("../tests/data/hyperu/hyperu.tsv")
-	if err != nil {
-		t.Fatal(err)
-	}
+	data := repoFile(t, "tests/data/hyperu/hyperu.tsv")
 	checked := 0
 	for _, line := range strings.Split(string(data), "\n") {
 		if line == "" || strings.HasPrefix(line, "#") {

@@ -13,10 +13,7 @@ func gaussRel(got, want float64) float64 { return math.Abs(got-want) / math.Abs(
 
 // The reference file of tests/ is read in place, with the tolerance of the Rust test (1e-13).
 func TestHyp2F1Replay(t *testing.T) {
-	data, err := os.ReadFile("../tests/data/hyp2f1/hyp2f1_core.tsv")
-	if err != nil {
-		t.Fatal(err)
-	}
+	data := repoFile(t, "tests/data/hyp2f1/hyp2f1_core.tsv")
 	agree, refused := 0, 0
 	header := true
 	for _, line := range strings.Split(string(data), "\n") {
