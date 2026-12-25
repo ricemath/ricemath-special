@@ -11,6 +11,7 @@ import argparse
 import importlib
 import itertools
 import math
+import multiprocessing
 import pathlib
 import platform
 
@@ -274,14 +275,24 @@ ERRORS = [
 ]
 
 
+def run_section(index):
+    """One section in a worker process: the sections are independent and slow."""
+    sections = (sec_chi2, sec_gamma, sec_poisson, sec_t, sec_f, sec_discrete)
+    del ROWS[:]
+    sections[index]()
+    return list(ROWS)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     options = parser.parse_args()
     confirm()
-    for section in (sec_chi2, sec_gamma, sec_poisson, sec_t, sec_f, sec_discrete):
-        section()
-        print(section.__name__, "done", len(ROWS), flush=True)
+    sections = (sec_chi2, sec_gamma, sec_poisson, sec_t, sec_f, sec_discrete)
+    with multiprocessing.Pool(len(sections)) as pool:
+        parts = pool.map(run_section, range(len(sections)))
+    for part in parts:
+        ROWS.extend(part)
     rows = ROWS
     out = [f"{fn}\t{a!r}\t{b!r}\t{c!r}\t{o}\t{s}\t{t}\t-".replace("'", "") for fn, a, b, c, o, s, t in rows]
     out += [f"{fn}\t" + "\t".join(args.split()) + f"\t-\t-\t-\tInvalidInput_{name}" for fn, args, name in ERRORS]
