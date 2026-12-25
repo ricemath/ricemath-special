@@ -1,6 +1,770 @@
 {
   "functions": [
     {
+      "id": "AIRY_AI",
+      "name": "AIRY_AI",
+      "description": "Computes the Airy function Ai(x).",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number. Large positive x gives a result that underflows to 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "AIRY_AIP",
+      "name": "AIRY_AIP",
+      "description": "Computes the derivative Ai'(x) of the Airy function.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "AIRY_BI",
+      "name": "AIRY_BI",
+      "description": "Computes the Airy function Bi(x).",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number. Large positive x can overflow.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "AIRY_BIP",
+      "name": "AIRY_BIP",
+      "description": "Computes the derivative Bi'(x) of the Airy function.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number. Large positive x can overflow.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "AIRY_AIE",
+      "name": "AIRY_AIE",
+      "description": "Computes the scaled Airy function exp(2/3 x^(3/2)) Ai(x).",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "AIRY_AIPE",
+      "name": "AIRY_AIPE",
+      "description": "Computes the scaled derivative of the Airy function Ai.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "AIRY_BIE",
+      "name": "AIRY_BIE",
+      "description": "Computes the scaled Airy function exp(-2/3 x^(3/2)) Bi(x).",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "AIRY_BIPE",
+      "name": "AIRY_BIPE",
+      "description": "Computes the scaled derivative of the Airy function Bi.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BESSEL_J0",
+      "name": "BESSEL_J0",
+      "description": "Computes the Bessel function J0 of the first kind.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BESSEL_J1",
+      "name": "BESSEL_J1",
+      "description": "Computes the Bessel function J1 of the first kind.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BESSEL_Y0",
+      "name": "BESSEL_Y0",
+      "description": "Computes the Bessel function Y0 of the second kind.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BESSEL_Y1",
+      "name": "BESSEL_Y1",
+      "description": "Computes the Bessel function Y1 of the second kind.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BESSEL_I0",
+      "name": "BESSEL_I0",
+      "description": "Computes the modified Bessel function I0.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number. Large |x| can overflow.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BESSEL_I1",
+      "name": "BESSEL_I1",
+      "description": "Computes the modified Bessel function I1.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number. Large |x| can overflow.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BESSEL_I0E",
+      "name": "BESSEL_I0E",
+      "description": "Computes the scaled modified Bessel function exp(-|x|) I0(x).",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BESSEL_I1E",
+      "name": "BESSEL_I1E",
+      "description": "Computes the scaled modified Bessel function exp(-|x|) I1(x).",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BESSEL_K0",
+      "name": "BESSEL_K0",
+      "description": "Computes the modified Bessel function K0.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BESSEL_K1",
+      "name": "BESSEL_K1",
+      "description": "Computes the modified Bessel function K1.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BESSEL_K0E",
+      "name": "BESSEL_K0E",
+      "description": "Computes the scaled modified Bessel function exp(x) K0(x).",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BESSEL_K1E",
+      "name": "BESSEL_K1E",
+      "description": "Computes the scaled modified Bessel function exp(x) K1(x).",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BESSEL_JN",
+      "name": "BESSEL_JN",
+      "description": "Computes the Bessel function Jn of the first kind and integer order n.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Dimensionless whole-number order.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BESSEL_YN",
+      "name": "BESSEL_YN",
+      "description": "Computes the Bessel function Yn of the second kind and integer order n.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Dimensionless whole-number order.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BESSEL_IN",
+      "name": "BESSEL_IN",
+      "description": "Computes the modified Bessel function In of integer order n.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Dimensionless whole-number order.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BESSEL_INE",
+      "name": "BESSEL_INE",
+      "description": "Computes the scaled modified Bessel function exp(-|x|) In(x).",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Dimensionless whole-number order.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BESSEL_KN",
+      "name": "BESSEL_KN",
+      "description": "Computes the modified Bessel function Kn of integer order n.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Dimensionless whole-number order.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BESSEL_KNE",
+      "name": "BESSEL_KNE",
+      "description": "Computes the scaled modified Bessel function exp(x) Kn(x).",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Dimensionless whole-number order.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SPHERICAL_BESSEL_J",
+      "name": "SPHERICAL_BESSEL_J",
+      "description": "Computes the spherical Bessel function j_n of the first kind.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Dimensionless whole-number order, 0 or more.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SPHERICAL_BESSEL_Y",
+      "name": "SPHERICAL_BESSEL_Y",
+      "description": "Computes the spherical Bessel function y_n of the second kind.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Dimensionless whole-number order, 0 or more.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "AIRY",
+      "name": "AIRY",
+      "description": "Computes the Airy values Ai(x), Ai'(x), Bi(x) and Bi'(x) in one row.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "AIRY_SCALED",
+      "name": "AIRY_SCALED",
+      "description": "Computes the scaled Airy values of Ai, Ai', Bi and Bi' in one row.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BESSEL_J_FILL",
+      "name": "BESSEL_J_FILL",
+      "description": "Computes the Bessel functions J0 to J(len-1) at one point, in one row.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "len",
+          "description": "Dimensionless whole number of orders, 0 to 10000000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BESSEL_Y_FILL",
+      "name": "BESSEL_Y_FILL",
+      "description": "Computes the Bessel functions Y0 to Y(len-1) at one point, in one row.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number. It must be > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "len",
+          "description": "Dimensionless whole number of orders, 0 to 10000000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BESSEL_I_FILL",
+      "name": "BESSEL_I_FILL",
+      "description": "Computes the modified Bessel functions I0 to I(len-1) at one point, in one row.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "len",
+          "description": "Dimensionless whole number of orders, 0 to 10000000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BESSEL_IE_FILL",
+      "name": "BESSEL_IE_FILL",
+      "description": "Computes the scaled modified Bessel functions exp(-|x|) I0 to I(len-1) at one point, in one row.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "len",
+          "description": "Dimensionless whole number of orders, 0 to 10000000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BESSEL_K_FILL",
+      "name": "BESSEL_K_FILL",
+      "description": "Computes the modified Bessel functions K0 to K(len-1) at one point, in one row.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number. It must be > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "len",
+          "description": "Dimensionless whole number of orders, 0 to 10000000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BESSEL_KE_FILL",
+      "name": "BESSEL_KE_FILL",
+      "description": "Computes the scaled modified Bessel functions exp(x) K0 to K(len-1) at one point, in one row.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number. It must be > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "len",
+          "description": "Dimensionless whole number of orders, 0 to 10000000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "AIRY_AI_ZEROS",
+      "name": "AIRY_AI_ZEROS",
+      "description": "Computes the first zeros of the Airy function Ai, nearest to 0 first, in one row.",
+      "parameters": [
+        {
+          "name": "len",
+          "description": "Dimensionless whole number of zeros, 1 or more.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "AIRY_AIP_ZEROS",
+      "name": "AIRY_AIP_ZEROS",
+      "description": "Computes the first zeros of the Airy function Ai', nearest to 0 first, in one row.",
+      "parameters": [
+        {
+          "name": "len",
+          "description": "Dimensionless whole number of zeros, 1 or more.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "AIRY_BI_ZEROS",
+      "name": "AIRY_BI_ZEROS",
+      "description": "Computes the first zeros of the Airy function Bi, nearest to 0 first, in one row.",
+      "parameters": [
+        {
+          "name": "len",
+          "description": "Dimensionless whole number of zeros, 1 or more.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "AIRY_BIP_ZEROS",
+      "name": "AIRY_BIP_ZEROS",
+      "description": "Computes the first zeros of the Airy function Bi', nearest to 0 first, in one row.",
+      "parameters": [
+        {
+          "name": "len",
+          "description": "Dimensionless whole number of zeros, 1 or more.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "ERF",
       "name": "ERF",
       "description": "Reads the numbers of a range; a cell that is not a number is an error. */ function cells(range: number[][]): number[] { const values = range.flat(); if (values.some((v: unknown): boolean => typeof v !== \"number\")) throw errorCell(\"#VALUE!\", \"xs: every cell must be a number\"); return values; }  /** Computes the error function.",
