@@ -7,7 +7,8 @@ use ricemath_special::uncertain::{Measured, UncertainError};
 const DU: &str = include_str!("data/bessel_real/du.tsv");
 const IK: &str = include_str!("data/bessel_real/ik.tsv");
 type F = fn(f64, f64) -> Result<f64, Error>;
-type U = fn(f64, Measured<f64>) -> Result<ricemath_special::uncertain::Uncertain<f64>, UncertainError>;
+type U =
+    fn(f64, Measured<f64>) -> Result<ricemath_special::uncertain::Uncertain<f64>, UncertainError>;
 
 fn funcs() -> [(F, U); 6] {
     [
@@ -25,7 +26,11 @@ fn du_rows() -> Vec<(f64, f64, Vec<Option<f64>>)> {
         .filter(|l| l.starts_with("bessel_"))
         .map(|l| {
             let c: Vec<&str> = l.split('\t').collect();
-            (c[1].parse().unwrap(), c[2].parse().unwrap(), c[3..9].iter().map(|s| s.parse().ok()).collect())
+            (
+                c[1].parse().unwrap(),
+                c[2].parse().unwrap(),
+                c[3..9].iter().map(|s| s.parse().ok()).collect(),
+            )
         })
         .collect()
 }
@@ -36,13 +41,22 @@ fn u_forms_agree_with_reference_derivatives() {
     for (nu, x, d) in du_rows() {
         for (k, (plain, u)) in funcs().iter().enumerate() {
             let sd = 0.01;
-            let Ok(r) = u(nu, Measured::new(x, sd).unwrap()) else { continue };
-            assert_eq!(r.value.to_bits(), plain(nu, x).unwrap().to_bits(), "{nu} {x} {k}");
+            let Ok(r) = u(nu, Measured::new(x, sd).unwrap()) else {
+                continue;
+            };
+            assert_eq!(
+                r.value.to_bits(),
+                plain(nu, x).unwrap().to_bits(),
+                "{nu} {x} {k}"
+            );
             let Some(o) = d[k] else { continue };
             answered += 1;
             let e = (r.std_dev - o.abs() * sd).abs() / (o.abs() * sd).max(1e-300);
             // J and Y near zeros of the derivative lose relative accuracy: also allow 1e-15 absolute
-            assert!(e < 1e-12 || (r.std_dev - o.abs() * sd).abs() < 1e-15, "{nu} {x} {k}: {e}");
+            assert!(
+                e < 1e-12 || (r.std_dev - o.abs() * sd).abs() < 1e-15,
+                "{nu} {x} {k}: {e}"
+            );
             worst = worst.max(e);
         }
     }
@@ -60,17 +74,32 @@ fn exact_input_gives_zero_deviation() {
 fn new_forms_refuse_invalid_input() {
     for (_, u) in funcs() {
         let m = |x: f64| Measured::new(x, 0.01).unwrap();
-        assert!(matches!(u(201.0, m(1.0)), Err(UncertainError::Plain(Error::InvalidInput { .. }))));
+        assert!(matches!(
+            u(201.0, m(1.0)),
+            Err(UncertainError::Plain(Error::InvalidInput { .. }))
+        ));
         assert!(matches!(u(-201.0, m(1.0)), Err(UncertainError::Plain(_))));
-        assert!(matches!(u(0.5, m(-1.0)), Err(UncertainError::Plain(Error::InvalidInput { .. }))));
-        assert!(matches!(u(0.5, m(1.0e5 * 1.0001)), Err(UncertainError::Plain(Error::InvalidInput { .. }))));
+        assert!(matches!(
+            u(0.5, m(-1.0)),
+            Err(UncertainError::Plain(Error::InvalidInput { .. }))
+        ));
+        assert!(matches!(
+            u(0.5, m(1.0e5 * 1.0001)),
+            Err(UncertainError::Plain(Error::InvalidInput { .. }))
+        ));
         assert!(matches!(u(f64::NAN, m(1.0)), Err(UncertainError::Plain(_))));
         // invalid uncertainty
         assert!(Measured::new(1.0_f64, -0.1).is_err());
         assert!(Measured::new(1.0_f64, f64::NAN).is_err());
         // slope needs order -201 or x = 0: "not supported"
-        assert!(matches!(u(-200.0, m(1.0)), Err(UncertainError::Plain(Error::NoValue { .. }))));
-        assert!(matches!(u(0.5, m(0.0)), Err(UncertainError::Plain(Error::NoValue { .. }))));
+        assert!(matches!(
+            u(-200.0, m(1.0)),
+            Err(UncertainError::Plain(Error::NoValue { .. }))
+        ));
+        assert!(matches!(
+            u(0.5, m(0.0)),
+            Err(UncertainError::Plain(Error::NoValue { .. }))
+        ));
     }
 }
 
@@ -81,14 +110,20 @@ fn f32_forms_agree_with_reference() {
         let c: Vec<&str> = l.split('\t').collect();
         let (nu, x): (f64, f64) = (c[1].parse().unwrap(), c[2].parse().unwrap());
         let refs: Vec<Option<f64>> = c[3..7].iter().map(|s| s.parse().ok()).collect();
-        let f: [fn(f32, f32) -> Result<f32, Error>; 4] =
-            [bessel_i_nu, bessel_k_nu, bessel_i_nu_scaled, bessel_k_nu_scaled];
+        let f: [fn(f32, f32) -> Result<f32, Error>; 4] = [
+            bessel_i_nu,
+            bessel_k_nu,
+            bessel_i_nu_scaled,
+            bessel_k_nu_scaled,
+        ];
         for (g, o) in f.iter().zip(refs) {
             let Some(o) = o else { continue };
             if o.abs() > 1e37 || o.abs() < 1e-30 {
                 continue;
             }
-            let Ok(y) = g(nu as f32, x as f32) else { continue };
+            let Ok(y) = g(nu as f32, x as f32) else {
+                continue;
+            };
             let e = ((f64::from(y) - o) / o).abs();
             // only arguments that f32 holds exactly are compared
             if f64::from(x as f32) == x && f64::from(nu as f32) == nu {

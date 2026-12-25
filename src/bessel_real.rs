@@ -24,8 +24,8 @@
 
 use crate::error::Error;
 use crate::float::Float;
-use crate::uncertain::{Measured, Uncertain, UncertainError, Unavailable};
 use crate::gamma::{cos_pi, gamma_core, ln_gamma_1p, ln_gamma_difference, sin_pi};
+use crate::uncertain::{Measured, Unavailable, Uncertain, UncertainError};
 
 /// Largest `|nu|` of this part.
 pub const MAX_NU: f64 = 200.0;
@@ -722,7 +722,11 @@ fn run_u<T: Float>(
     }
     let value = f(nu, xv)?;
     let g = slope_nu(kind, f, nu, xv)?;
-    Ok(Uncertain { value, std_dev: g.abs() * s, warning: None })
+    Ok(Uncertain {
+        value,
+        std_dev: g.abs() * s,
+        warning: None,
+    })
 }
 
 /// `J_nu(x)` with a standard uncertainty in `x`: the value of [`bessel_j_nu`] and `|slope| * std_dev`.
@@ -752,6 +756,10 @@ fn run_u<T: Float>(
 /// assert_eq!(r.value.to_bits(), bessel_j_nu(0.5_f64, 1.0).unwrap().to_bits());
 /// assert!(r.std_dev > 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`bessel_j_nu`]: the plain call.
 pub fn bessel_j_nu_u<T: Float>(nu: T, x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     run_u(0, bessel_j_nu::<T>, nu, x)
 }
@@ -783,6 +791,10 @@ pub fn bessel_j_nu_u<T: Float>(nu: T, x: Measured<T>) -> Result<Uncertain<T>, Un
 /// assert_eq!(r.value.to_bits(), bessel_y_nu(0.5_f64, 1.0).unwrap().to_bits());
 /// assert!(r.std_dev > 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`bessel_y_nu`]: the plain call.
 pub fn bessel_y_nu_u<T: Float>(nu: T, x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     run_u(0, bessel_y_nu::<T>, nu, x)
 }
@@ -814,6 +826,10 @@ pub fn bessel_y_nu_u<T: Float>(nu: T, x: Measured<T>) -> Result<Uncertain<T>, Un
 /// assert_eq!(r.value.to_bits(), bessel_i_nu(0.5_f64, 1.0).unwrap().to_bits());
 /// assert!(r.std_dev > 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`bessel_i_nu`]: the plain call.
 pub fn bessel_i_nu_u<T: Float>(nu: T, x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     run_u(0, bessel_i_nu::<T>, nu, x)
 }
@@ -845,6 +861,10 @@ pub fn bessel_i_nu_u<T: Float>(nu: T, x: Measured<T>) -> Result<Uncertain<T>, Un
 /// assert_eq!(r.value.to_bits(), bessel_k_nu(0.5_f64, 1.0).unwrap().to_bits());
 /// assert!(r.std_dev > 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`bessel_k_nu`]: the plain call.
 pub fn bessel_k_nu_u<T: Float>(nu: T, x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     run_u(1, bessel_k_nu::<T>, nu, x)
 }
@@ -876,7 +896,14 @@ pub fn bessel_k_nu_u<T: Float>(nu: T, x: Measured<T>) -> Result<Uncertain<T>, Un
 /// assert_eq!(r.value.to_bits(), bessel_i_nu_scaled(0.5_f64, 1.0).unwrap().to_bits());
 /// assert!(r.std_dev > 0.0);
 /// ```
-pub fn bessel_i_nu_scaled_u<T: Float>(nu: T, x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+///
+/// # See also
+///
+/// - [`bessel_i_nu_scaled`]: the plain call.
+pub fn bessel_i_nu_scaled_u<T: Float>(
+    nu: T,
+    x: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
     run_u(2, bessel_i_nu_scaled::<T>, nu, x)
 }
 
@@ -907,6 +934,13 @@ pub fn bessel_i_nu_scaled_u<T: Float>(nu: T, x: Measured<T>) -> Result<Uncertain
 /// assert_eq!(r.value.to_bits(), bessel_k_nu_scaled(0.5_f64, 1.0).unwrap().to_bits());
 /// assert!(r.std_dev > 0.0);
 /// ```
-pub fn bessel_k_nu_scaled_u<T: Float>(nu: T, x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+///
+/// # See also
+///
+/// - [`bessel_k_nu_scaled`]: the plain call.
+pub fn bessel_k_nu_scaled_u<T: Float>(
+    nu: T,
+    x: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
     run_u(3, bessel_k_nu_scaled::<T>, nu, x)
 }
