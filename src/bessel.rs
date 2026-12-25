@@ -501,6 +501,14 @@ pub fn bessel_jn<T: Float>(n: i32, x: T) -> Result<T, Error> {
 /// - [`bessel_jn`]: `J` of any integer order.
 /// - [`bessel_yn`]: `Y` of any integer order.
 /// - [`bessel_in`]: `I` of any integer order.
+///
+/// # References
+///
+/// Sources of the method, from `spec/bessel.yaml` (a locator is written only if it was read):
+///
+/// - Definitions, power series, recurrences, Hankel asymptotic series and the integral for K as the handbooks give them; mpmath and scipy.special reference values only; no source text read or code ported (locator: missing; read: none).
+///
+/// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn bessel_j0<T: Float>(x: T) -> Result<T, Error> {
     bessel_jn(0, x)
 }
@@ -527,6 +535,14 @@ pub fn bessel_j0<T: Float>(x: T) -> Result<T, Error> {
 /// - [`bessel_jn`]: `J` of any integer order.
 /// - [`bessel_yn`]: `Y` of any integer order.
 /// - [`bessel_in`]: `I` of any integer order.
+///
+/// # References
+///
+/// Sources of the method, from `spec/bessel.yaml` (a locator is written only if it was read):
+///
+/// - Definitions, power series, recurrences, Hankel asymptotic series and the integral for K as the handbooks give them; mpmath and scipy.special reference values only; no source text read or code ported (locator: missing; read: none).
+///
+/// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn bessel_j1<T: Float>(x: T) -> Result<T, Error> {
     bessel_jn(1, x)
 }
@@ -585,6 +601,14 @@ pub fn bessel_yn<T: Float>(n: i32, x: T) -> Result<T, Error> {
 /// - [`bessel_jn`]: `J` of any integer order.
 /// - [`bessel_yn`]: `Y` of any integer order.
 /// - [`bessel_in`]: `I` of any integer order.
+///
+/// # References
+///
+/// Sources of the method, from `spec/bessel.yaml` (a locator is written only if it was read):
+///
+/// - Definitions, power series, recurrences, Hankel asymptotic series and the integral for K as the handbooks give them; mpmath and scipy.special reference values only; no source text read or code ported (locator: missing; read: none).
+///
+/// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn bessel_y0<T: Float>(x: T) -> Result<T, Error> {
     bessel_yn(0, x)
 }
@@ -611,6 +635,14 @@ pub fn bessel_y0<T: Float>(x: T) -> Result<T, Error> {
 /// - [`bessel_jn`]: `J` of any integer order.
 /// - [`bessel_yn`]: `Y` of any integer order.
 /// - [`bessel_in`]: `I` of any integer order.
+///
+/// # References
+///
+/// Sources of the method, from `spec/bessel.yaml` (a locator is written only if it was read):
+///
+/// - Definitions, power series, recurrences, Hankel asymptotic series and the integral for K as the handbooks give them; mpmath and scipy.special reference values only; no source text read or code ported (locator: missing; read: none).
+///
+/// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn bessel_y1<T: Float>(x: T) -> Result<T, Error> {
     bessel_yn(1, x)
 }
@@ -709,6 +741,14 @@ pub fn bessel_ine<T: Float>(n: i32, x: T) -> Result<T, Error> {
 /// - [`bessel_jn`]: `J` of any integer order.
 /// - [`bessel_yn`]: `Y` of any integer order.
 /// - [`bessel_in`]: `I` of any integer order.
+///
+/// # References
+///
+/// Sources of the method, from `spec/bessel.yaml` (a locator is written only if it was read):
+///
+/// - Definitions, power series, recurrences, Hankel asymptotic series and the integral for K as the handbooks give them; mpmath and scipy.special reference values only; no source text read or code ported (locator: missing; read: none).
+///
+/// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn bessel_i0<T: Float>(x: T) -> Result<T, Error> {
     bessel_in(0, x)
 }
@@ -735,6 +775,14 @@ pub fn bessel_i0<T: Float>(x: T) -> Result<T, Error> {
 /// - [`bessel_jn`]: `J` of any integer order.
 /// - [`bessel_yn`]: `Y` of any integer order.
 /// - [`bessel_in`]: `I` of any integer order.
+///
+/// # References
+///
+/// Sources of the method, from `spec/bessel.yaml` (a locator is written only if it was read):
+///
+/// - Definitions, power series, recurrences, Hankel asymptotic series and the integral for K as the handbooks give them; mpmath and scipy.special reference values only; no source text read or code ported (locator: missing; read: none).
+///
+/// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn bessel_i1<T: Float>(x: T) -> Result<T, Error> {
     bessel_in(1, x)
 }
@@ -761,6 +809,14 @@ pub fn bessel_i1<T: Float>(x: T) -> Result<T, Error> {
 /// - [`bessel_jn`]: `J` of any integer order.
 /// - [`bessel_yn`]: `Y` of any integer order.
 /// - [`bessel_in`]: `I` of any integer order.
+///
+/// # References
+///
+/// Sources of the method, from `spec/bessel.yaml` (a locator is written only if it was read):
+///
+/// - Definitions, power series, recurrences, Hankel asymptotic series and the integral for K as the handbooks give them; mpmath and scipy.special reference values only; no source text read or code ported (locator: missing; read: none).
+///
+/// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn bessel_i0e<T: Float>(x: T) -> Result<T, Error> {
     bessel_ine(0, x)
 }
@@ -787,6 +843,14 @@ pub fn bessel_i0e<T: Float>(x: T) -> Result<T, Error> {
 /// - [`bessel_jn`]: `J` of any integer order.
 /// - [`bessel_yn`]: `Y` of any integer order.
 /// - [`bessel_in`]: `I` of any integer order.
+///
+/// # References
+///
+/// Sources of the method, from `spec/bessel.yaml` (a locator is written only if it was read):
+///
+/// - Definitions, power series, recurrences, Hankel asymptotic series and the integral for K as the handbooks give them; mpmath and scipy.special reference values only; no source text read or code ported (locator: missing; read: none).
+///
+/// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn bessel_i1e<T: Float>(x: T) -> Result<T, Error> {
     bessel_ine(1, x)
 }
@@ -875,6 +939,14 @@ pub fn bessel_kne<T: Float>(n: i32, x: T) -> Result<T, Error> {
 /// - [`bessel_jn`]: `J` of any integer order.
 /// - [`bessel_yn`]: `Y` of any integer order.
 /// - [`bessel_in`]: `I` of any integer order.
+///
+/// # References
+///
+/// Sources of the method, from `spec/bessel.yaml` (a locator is written only if it was read):
+///
+/// - Definitions, power series, recurrences, Hankel asymptotic series and the integral for K as the handbooks give them; mpmath and scipy.special reference values only; no source text read or code ported (locator: missing; read: none).
+///
+/// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn bessel_k0<T: Float>(x: T) -> Result<T, Error> {
     bessel_kn(0, x)
 }
@@ -901,6 +973,14 @@ pub fn bessel_k0<T: Float>(x: T) -> Result<T, Error> {
 /// - [`bessel_jn`]: `J` of any integer order.
 /// - [`bessel_yn`]: `Y` of any integer order.
 /// - [`bessel_in`]: `I` of any integer order.
+///
+/// # References
+///
+/// Sources of the method, from `spec/bessel.yaml` (a locator is written only if it was read):
+///
+/// - Definitions, power series, recurrences, Hankel asymptotic series and the integral for K as the handbooks give them; mpmath and scipy.special reference values only; no source text read or code ported (locator: missing; read: none).
+///
+/// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn bessel_k1<T: Float>(x: T) -> Result<T, Error> {
     bessel_kn(1, x)
 }
@@ -927,6 +1007,14 @@ pub fn bessel_k1<T: Float>(x: T) -> Result<T, Error> {
 /// - [`bessel_jn`]: `J` of any integer order.
 /// - [`bessel_yn`]: `Y` of any integer order.
 /// - [`bessel_in`]: `I` of any integer order.
+///
+/// # References
+///
+/// Sources of the method, from `spec/bessel.yaml` (a locator is written only if it was read):
+///
+/// - Definitions, power series, recurrences, Hankel asymptotic series and the integral for K as the handbooks give them; mpmath and scipy.special reference values only; no source text read or code ported (locator: missing; read: none).
+///
+/// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn bessel_k0e<T: Float>(x: T) -> Result<T, Error> {
     bessel_kne(0, x)
 }
@@ -953,6 +1041,14 @@ pub fn bessel_k0e<T: Float>(x: T) -> Result<T, Error> {
 /// - [`bessel_jn`]: `J` of any integer order.
 /// - [`bessel_yn`]: `Y` of any integer order.
 /// - [`bessel_in`]: `I` of any integer order.
+///
+/// # References
+///
+/// Sources of the method, from `spec/bessel.yaml` (a locator is written only if it was read):
+///
+/// - Definitions, power series, recurrences, Hankel asymptotic series and the integral for K as the handbooks give them; mpmath and scipy.special reference values only; no source text read or code ported (locator: missing; read: none).
+///
+/// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn bessel_k1e<T: Float>(x: T) -> Result<T, Error> {
     bessel_kne(1, x)
 }

@@ -228,6 +228,16 @@ fn inverse<T: Float>(a: T, probability: T, lower: bool) -> Result<T, Error> {
 ///
 /// - [`gamma_p`](crate::gamma_p()): forward lower-tail probability.
 /// - [`gamma_q_inv`]: inverse from an upper-tail probability.
+///
+/// # References
+///
+/// Sources of the method, from `spec/gamma_inv.yaml` (a locator is written only if it was read):
+///
+/// - The definitions, series, continued fractions, recurrences and reflection formulas of the gamma, beta, error and incomplete gamma and beta functions, as the handbooks give them; no source text was read in the seed session (locator: missing; read: none).
+/// - Abramowitz, M. and Stegun, I. A. (1964), Handbook of Mathematical Functions (public domain), and the NIST Digital Library of Mathematical Functions (locator: missing; read: none).
+/// - scipy.special (BSD-3-Clause), scipy 1.16.3; its xsf code was not read or ported (locator: route X values only; source not read; read: none).
+///
+/// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn gamma_p_inv<T: Float>(a: T, p: T) -> Result<T, Error> {
     inverse(a, p, true)
 }
@@ -268,6 +278,16 @@ pub fn gamma_p_inv<T: Float>(a: T, p: T) -> Result<T, Error> {
 ///
 /// - [`gamma_q`](crate::gamma_q()): forward upper-tail probability.
 /// - [`gamma_p_inv`]: inverse from a lower-tail probability.
+///
+/// # References
+///
+/// Sources of the method, from `spec/gamma_inv.yaml` (a locator is written only if it was read):
+///
+/// - The definitions, series, continued fractions, recurrences and reflection formulas of the gamma, beta, error and incomplete gamma and beta functions, as the handbooks give them; no source text was read in the seed session (locator: missing; read: none).
+/// - Abramowitz, M. and Stegun, I. A. (1964), Handbook of Mathematical Functions (public domain), and the NIST Digital Library of Mathematical Functions (locator: missing; read: none).
+/// - scipy.special (BSD-3-Clause), scipy 1.16.3; its xsf code was not read or ported (locator: route X values only; source not read; read: none).
+///
+/// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn gamma_q_inv<T: Float>(a: T, q: T) -> Result<T, Error> {
     inverse(a, q, false)
 }
