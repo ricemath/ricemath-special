@@ -344,6 +344,27 @@ Kummer's function M(a, b, x), also written 1F1. Many special cases are values of
 
 Functions about the normal curve.
 
+### hyperu
+
+**In plain words:** Gives Tricomi's function U(a, b, x), the second solution of Kummer's equation, which decays like x^(-a) for large x.
+
+**Inputs:**
+- `a`: a real number, no unit, with absolute value at most 30.
+- `b`: a real number, no unit, with absolute value at most 30.
+- `x`: a real number, no unit, with 0 < x <= 700.
+
+**Result:** U(a, b, x), no unit. The relative error is at most 1e-13 where the result is not within 1e-3 relative of a zero (the worst error measured is in the note `docs/expansion/kummer-hypergeometric-rs.md`).
+
+**It fails when:** an input is not finite or is outside its range, or `x` is 0 or negative (invalid input for `a`, `b` or `x`). The two-term form loses more than a factor 50 (no value, reason "not supported"): `b` a whole number (when `a` and `a - b + 1` are not whole numbers <= 0), `b` near a whole number, and `x` from about 1 up (the table of a, b, x ranges is in the note). An honest smaller region is kept instead of a wrong digit.
+
+**Method:** DLMF 13.2.7 (U(-m, b, x) is a polynomial), 13.2.40 (U(a, b, x) = x^(1-b) U(a - b + 1, 2 - b, x)) and 13.2.42 (a sum of two M terms with gamma factors), in double-double arithmetic.
+
+**More detail:** For example `hyperu(0.5, 0.5, 1.0)` is 0.75787215614131211, and `hyperu(0.0, b, x)` is 1. `hyperu(1.0, 1.0, 1.0)` gives "not supported": b is a whole number and no confirmed method is in the crate.
+
+**How it fits:** See [hyp1f1](#hyp1f1) for the other solution M.
+
+**Uncertain form:** none. `hyperu` takes plain numbers only. Reason: the `_u` form is not yet available.
+
 ### erf
 
 **In plain words:** Gives the error function. It tells you the chance that a normal random value falls within a set distance of its mean, after a scale change. Use it in statistics and in heat flow problems.
@@ -598,6 +619,110 @@ Chances for the beta distribution, and their inverse.
 **More detail:** The result is the `x` from 0 to 1 with I_x(a, b) = p. For example `beta_inc_inv(2.0, 3.0, 0.5)` is 0.38572756813238956, the median of the beta distribution with shapes 2 and 3. For `p` above 1/2 the code solves for the other tail and returns 1 minus the answer, so that `p` near 1 keeps its accuracy. The solver is [Newton's method](https://en.wikipedia.org/wiki/Newton%27s_method) on the interval from 0 to 1, with bisection as a fall back. It stops when a step is below 4 times the machine epsilon times `x`, or after 300 steps.
 
 **How it fits:** It is the inverse of [beta_inc](#beta_inc). There is no upper-tail inverse in this library. For a known upper tail `q`, swap the shapes: `1 - beta_inc_inv(b, a, q)` keeps a small `q` accurate.
+
+## Exponential integral Ei, Ein and the logarithmic integral
+
+`Ei(x)` is the exponential integral of a real argument: the principal value of the integral of `e^t / t` from minus infinity to `x`. It appears in well-test analysis in hydrology and petroleum work, in plasma physics, and, as `li(x) = Ei(ln x)`, in the count of primes. `Ein(x)` is the entire function `integral from 0 to x of (1 - e^-t) / t dt`. All five functions are in `ricemath_special::expint_ei` and take `f32` or `f64`. Each has a `_u` form for a measured argument and a `_propagate` form with arrays.
+
+### expint_ei
+
+**In plain words:** Gives the exponential integral `Ei(x)` for a real `x`. For negative `x` it is minus the function `E1` of `-x`.
+
+**Inputs:**
+- `x`: a real number, no unit, finite. `x = 0` gives minus infinity.
+
+**Result:** The value `Ei(x)`, no unit. It is 0 at `x = 0.3725074107813666`.
+
+**It fails when:** `x` is not finite (invalid input). `x` is above about 709.7 and the result does not fit in the type (no value).
+
+**Uncertain form:** `expint_ei_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for the input. `expint_ei_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite x, x != 0; x below about 709.7; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** x=0 pole; x=0.3725 zero; x=40 method switch; no jump is known inside the range. An output with no finite slope (a pole or an overflow) is unavailable and the reason is given. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
+**Method:** A power series for `x` up to 40, a Taylor step from the zero of `Ei` for `x` between 0.25 and 0.5, an asymptotic series above 40, and `-E1(-x)` for negative `x`.
+
+**More detail:** The error is below 8 eps in the tests, and below 4 eps of the distance to the zero within 1e-6 of it. For example `expint_ei(1.0_f64)` is 1.8951178163559368.
+
+**How it fits:** [expint_ei_scaled](#expint_ei_scaled) avoids the overflow, [log_integral](#log_integral) is `Ei(ln x)`, and [expint_ein](#expint_ein) is the entire companion.
+
+
+### expint_ein
+
+**In plain words:** Gives the entire function `Ein(x)`, the integral of `(1 - e^-t) / t` from 0 to `x`, for every real `x`.
+
+**Inputs:**
+- `x`: a real number, no unit, finite.
+
+**Result:** The value `Ein(x)`, no unit. `Ein(0)` is 0.
+
+**It fails when:** `x` is not finite (invalid input). `x` is below about -710 and the result does not fit in the type (no value).
+
+**Uncertain form:** `expint_ein_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for the input. `expint_ein_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite x; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** x=2 method switch; x=0 slope 1; no jump is known inside the range. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
+**Method:** The alternating series for `x` up to 2, `E1(x) + ln x + gamma` above 2, and a series or the asymptotic form of `Ei` for negative `x`.
+
+**More detail:** The error is below 4 eps in the tests. For example `expint_ein(1.0_f64)` is 0.7965995992970531.
+
+**How it fits:** [expint_ei](#expint_ei) is `-Ein(-x) + ln x + gamma`.
+
+
+### expint_ei_scaled
+
+**In plain words:** Gives `e^-x Ei(x)`. Use it for large `x`, where `Ei(x)` itself does not fit in the type.
+
+**Inputs:**
+- `x`: a real number, no unit, finite. `x = 0` gives minus infinity.
+
+**Result:** The value `e^-x Ei(x)`, no unit. For large `|x|` it is close to `1/x`.
+
+**It fails when:** `x` is not finite (invalid input).
+
+**Uncertain form:** `expint_ei_scaled_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for the input. `expint_ei_scaled_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite x, x != 0; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** x=0 pole; x=40 method switch; no jump is known inside the range. An output with no finite slope (a pole) is unavailable and the reason is given. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
+**Method:** The asymptotic series above 40, `Ei(x)` times `e^-x` for 0 to 40, and a continued fraction for negative `x`.
+
+**More detail:** The error is below 8 eps in the tests. For example `expint_ei_scaled(1000.0_f64)` is close to 0.001001.
+
+**How it fits:** [expint_ei](#expint_ei) is the unscaled function.
+
+
+### log_integral
+
+**In plain words:** Gives the logarithmic integral `li(x)`, the integral of `1 / ln t` from 0 to `x`. It estimates the number of primes up to `x`.
+
+**Inputs:**
+- `x`: a real number, no unit, finite, at least 0. `x = 1` gives minus infinity.
+
+**Result:** The value `li(x) = Ei(ln x)`, no unit. `li(0)` is 0. The zero of `li` is at `1.4513692348833811`.
+
+**It fails when:** `x` is not finite or is negative (invalid input). The result does not fit in the type (no value).
+
+**Uncertain form:** `log_integral_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for the input. `log_integral_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite x >= 0, x != 1; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** x=1 pole; x=1.4514 zero; no jump is known inside the range. An output with no finite slope (a pole) is unavailable and the reason is given. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
+**Method:** `Ei(ln x)`; for `x` above 1.7 the form `x e^-t Ei(t)` with `t = ln x`, so that the rounding of `ln x` does not grow; a Taylor step near the zero.
+
+**More detail:** The error is below 8 eps in the tests. For example `log_integral(2.0_f64)` is 1.0451637801174928.
+
+**How it fits:** [log_integral_offset](#log_integral_offset) gives `li(x) - li(2)`; [expint_ei](#expint_ei) is the base function.
+
+
+### log_integral_offset
+
+**In plain words:** Gives `li(x) - li(2)` for `x` of at least 2. Use it as the estimate of the number of primes up to `x`.
+
+**Inputs:**
+- `x`: a real number, no unit, finite, at least 2.
+
+**Result:** The value of the integral of `1 / ln t` from 2 to `x`, no unit. `x = 2` gives 0.
+
+**It fails when:** `x` is below 2 or not finite (invalid input).
+
+**Uncertain form:** `log_integral_offset_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for the input. `log_integral_offset_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite x >= 2; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** x=2.6 method switch; no jump is known inside the range. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
+**Method:** A Taylor step at `ln 2` for `x` up to 2.6, so that the subtraction does not lose digits, and `li(x) - li(2)` above.
+
+**More detail:** The error is below 8 eps in the tests. For example `log_integral_offset(1.0e6_f64)` is 78626.50399568206.
+
+**How it fits:** [log_integral](#log_integral) gives `li(x)`.
+
 
 ## Bessel functions
 These functions solve the equations of round shapes: drums, pipes, wires, spheres. `J` and `Y` oscillate; `I` and `K` grow and fall. The order `n` is a whole number (real order is not in the library yet). Each function has a form for order 0 and a form for order 1 with the names `bessel_j0`, `bessel_j1` and so on; they give the same results as the call with `n = 0` or `n = 1`.
