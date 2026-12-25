@@ -38,7 +38,8 @@ FIXED = {
         "/* the value chi(m) of the character with the Conrey label q, n; "
         "out points to two values: the real and the imaginary part */\n"
         f"int32_t rm_special_dirichlet_character_value{sfx}(uint32_t q, uint32_t n, uint32_t m, "
-        f"{k} *out, rm_special_error_detail *detail);" for sfx, k in (("", "double"), ("_f32", "float"))),
+        f"{k} *out, rm_special_error_detail *detail);"
+        for sfx, k in (("", "double"), ("_f32", "float"))),
     ("rm_special_dirichlet_character_info(q: u32, n: u32, props: *mut u32, "
      "detail: *mut RmSpecialErrorDetail) -> i32"): (
         "/* props points to four values: 1 if principal, 1 if even, the order, the conductor */\n"
@@ -187,7 +188,8 @@ def export(line: str, number: int) -> str:
 def functions(line: str, number: int) -> list[str]:
     """Map a supported f1, f2 or f3 invocation in source order."""
     pattern = (
-        r'f([123]|_order|_int|_fill|_zeros|_quad|_pair|_cpair_a|_cpair|_idx|_ok[123])!\("(?:[^"\\]|\\.)*", '
+        r'f([123]|_order|_int|_fill|_zeros|_quad|_pair|_cpair_a|_cpair|_idx|_ok[123])'
+        r'!\("(?:[^"\\]|\\.)*", '
         r"(\w+, \w+, [\w:]+(?:, \w+)*)\);"
     )
     match = re.fullmatch(pattern, line)
@@ -228,13 +230,14 @@ def functions(line: str, number: int) -> list[str]:
     if short == "log1pexp":
         result = ["/* stable helpers */"]
     for symbol, kind in ((name, "double"), (single, "float")):
-        result.extend(declare(match[1], symbol, kind, args, index_type, short))
+        result.extend(declare(match[1], symbol, kind, args, (index_type, short)))
     return result
 
 
-def declare(form: str, symbol: str, kind: str, args: list[str], index_type: str,
-            short: str) -> list[str]:
+def declare(form: str, symbol: str, kind: str, args: list[str],
+            extra: tuple[str, str]) -> list[str]:
     """Return the C declaration lines of one export of one floating type."""
+    index_type, short = extra
     tail = kind + " *out, rm_special_error_detail *detail);"
     head = "int32_t " + symbol + "("
     cpair = "/* out points to two values: the real and the imaginary part */"
@@ -306,7 +309,10 @@ def generate(source: str) -> str:
         elif pending_export:
             output.extend(filter(None, [export(line, number)]))
             pending_export = False
-        elif re.match(r"f(?:\d+|_order|_int|_fill|_zeros|_quad|_pair|_cpair_a|_cpair|_idx|_ok\d)!\((?!@)", line):
+        elif re.match(
+            r"f(?:\d+|_order|_int|_fill|_zeros|_quad|_pair|_cpair_a|_cpair|_idx|_ok\d)!\((?!@)",
+            line,
+        ):
             output.extend(functions(line, number))
     return "\n".join([*output, "\n#ifdef __cplusplus\n}\n#endif\n#endif\n"])
 
