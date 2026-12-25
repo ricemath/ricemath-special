@@ -10,3 +10,4 @@ Fix check_lints failure: allow lint attr in capi/tests/bessel_real_zeros.rs
 - 2026-12-25T11:52:48Z launcher: no commit for 60 s; 575 s elapsed. Files changed so far: docs/worker-notes/demand-d860252dd4b746f79fdb9a6aadbae820.md, tools/oracle/gen_hyp2f1.py.
 - 2026-12-25T11:53:49Z launcher: no commit for 60 s; 636 s elapsed. Files changed so far: docs/worker-notes/demand-d860252dd4b746f79fdb9a6aadbae820.md, tools/oracle/gen_hyp2f1.py.
 - 2026-12-25T11:54:50Z launcher: no commit for 60 s; 696 s elapsed. Files changed so far: docs/worker-notes/demand-d860252dd4b746f79fdb9a6aadbae820.md, tools/oracle/gen_hyp2f1.py.
+Gate green at head; lint already clean (merge fixed it). No code change.
