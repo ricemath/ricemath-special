@@ -15,7 +15,7 @@ is
    package G64 is new Ricemath_Special.Gamma (Long_Float);
    package Ig64 is new Ricemath_Special.Incomplete_Gamma (G64);
 
-   Pi         : constant Long_Float := Ada.Numerics.Pi;
+   Pi          : constant Long_Float := Ada.Numerics.Pi;
    Euler_Gamma : constant Long_Float := 0.577_215_664_901_532_9;
 
    Fresnel_Series_Limit : constant Long_Float := 1.0;
@@ -35,6 +35,7 @@ is
    function Bad_X (Reason : String) return Error
    is (Invalid_Input_Error ("x", Reason));
 
+   function Clenshaw (C : Real_Array; T : Long_Float) return Long_Float;
    function Clenshaw (C : Real_Array; T : Long_Float) return Long_Float is
       B1, B2, B0 : Long_Float := 0.0;
    begin
@@ -49,6 +50,13 @@ is
       return T * B1 - B2 + C (C'First);
    end Clenshaw;
 
+   function Fitted
+     (Edges : Real_Array;
+      Data  : Real_Array;
+      Start : Index_Array;
+      Tail  : Real_Array;
+      Power : Positive;
+      X     : Long_Float) return Long_Float;
    function Fitted
      (Edges : Real_Array;
       Data  : Real_Array;
@@ -96,6 +104,7 @@ is
       return Clenshaw (Tail, 2.0 * U / Umax - 1.0);
    end Fitted;
 
+   function To_Result (V : Long_Float) return R.Result;
    function To_Result (V : Long_Float) return R.Result is
    begin
       if not (abs V <= Long_Float (Real'Last)) then
@@ -115,6 +124,7 @@ is
       Hi, Lo : Long_Float;
    end record;
 
+   function Two_Prod (A, B : Long_Float) return Dd;
    function Two_Prod (A, B : Long_Float) return Dd is
       function Hi_Part (X : Long_Float) return Long_Float
       is (134_217_729.0 * X - (134_217_729.0 * X - X));
@@ -127,6 +137,7 @@ is
       return (P, ((Ah * Bh - P) + Ah * Bl + Al * Bh) + Al * Bl);
    end Two_Prod;
 
+   procedure Sin_Cos_W (X : Long_Float; Sn, Cs : out Long_Float);
    procedure Sin_Cos_W (X : Long_Float; Sn, Cs : out Long_Float) is
       --  sin and cos of pi x^2 / 2 for 0 <= x < 1e150.
       P     : constant Dd := Two_Prod (X, X);
@@ -139,6 +150,7 @@ is
       Cs := Cos (Angle, 2.0);
    end Sin_Cos_W;
 
+   procedure Fresnel_Series (X : Long_Float; S, C : out Long_Float);
    procedure Fresnel_Series (X : Long_Float; S, C : out Long_Float) is
       W      : constant Long_Float := Pi / 2.0 * X * X;
       W2     : constant Long_Float := W * W;
@@ -173,6 +185,7 @@ is
          (Fresnel_Edges, Fresnel_C1_Data, Fresnel_C1_Start, Fresnel_T1, 4, X)
        / (Pi * X) / (Pi * X) / X);
 
+   procedure Fresnel_Pos (X : Long_Float; S, C : out Long_Float);
    procedure Fresnel_Pos (X : Long_Float; S, C : out Long_Float) is
       Sn, Cs : Long_Float;
       F, G   : Long_Float;
@@ -272,6 +285,8 @@ is
        / X / X);
 
    function Trig_Series
+     (X : Long_Float; Neg, Odd : Boolean) return Long_Float;
+   function Trig_Series
      (X : Long_Float; Neg, Odd : Boolean) return Long_Float
    is
       --  The power series of Si (Neg, Odd), Shi (Odd), Cin (Neg) or Chin
@@ -319,6 +334,7 @@ is
        then Trig_Series (X, True, False)
        else Euler_Gamma + Log (X) - Ci_Pos (X));
 
+   function Hyper_Big (X, Sign : Long_Float) return Long_Float;
    function Hyper_Big (X, Sign : Long_Float) return Long_Float is
       Half : constant Long_Float := Exp (0.5 * X);
       Main : constant Long_Float :=

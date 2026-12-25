@@ -34,9 +34,9 @@ def ada_name(name: str) -> str:
 def aggregate(label: str, values: list[str], kind: str) -> list[str]:
     """Return the lines of a constant declaration with a wrapped positional aggregate."""
     lines = [f"   {label} : constant {kind} :="]
-    cur = "     ("
+    cur = "     ["
     for i, v in enumerate(values):
-        piece = v + ("," if i + 1 < len(values) else ");")
+        piece = v + ("," if i + 1 < len(values) else "];")
         if len(cur) + len(piece) + 1 > WIDTH:
             lines.append(cur.rstrip())
             cur = "      "
@@ -53,7 +53,7 @@ def convert(src: str) -> str:
         "--  The Chebyshev tables of the Rust module fresnel_trig_consts.",
         "",
         "package Ricemath_Special.Fresnel_Trig_Consts",
-        "  with Preelaborate, SPARK_Mode => Off",
+        "  with SPARK_Mode => Off",
         "is",
         "",
         "   type Real_Array is array (Natural range <>) of Long_Float;",
