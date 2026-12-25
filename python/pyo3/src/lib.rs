@@ -278,7 +278,7 @@ macro_rules! function_split {
 }
 
 /// Like `function_split!`, for a core function that gives a pair (value, sign).
-macro_rules! function_pair {
+macro_rules! function_pair3 {
     ($name:ident, $name_f32:ident, $core:path, $core32:path) => {
         #[doc = concat!("Call the Rust function `", stringify!($name), "` in f64: (ln|M|, sign).")]
         #[pyfunction]
@@ -292,6 +292,10 @@ macro_rules! function_pair {
         #[pyo3(signature = (a, b, x))]
         fn $name_f32(py: Python<'_>, a: f32, b: f32, x: f32) -> PyResult<(f32, f32)> {
             run(py, &["a", "b", "x"], move || $core32(a, b, x))
+        }
+    };
+}
+
 /// Like `function!`, for a core function with one real argument and a pair result.
 macro_rules! function_pair {
     ($name:ident, $name_f32:ident, $core:path, $arg:ident) => {
@@ -342,7 +346,7 @@ mod functions {
         b,
         x
     );
-    function_pair!(
+    function_pair3!(
         ln_hyp1f1,
         ln_hyp1f1_f32,
         ricemath_special::hyp1f1::ln_hyp1f1,
