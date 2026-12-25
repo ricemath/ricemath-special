@@ -216,7 +216,6 @@
 \alias{rm_airy_bi_zeros_f32}
 \alias{rm_airy_bip_zeros}
 \alias{rm_airy_bip_zeros_f32}
-<<<<<<< HEAD
 \alias{rm_lambert_w0}
 \alias{rm_lambert_w0_f32}
 \alias{rm_lambert_wm1}
@@ -253,7 +252,6 @@
 \alias{rm_voigt_profile_dsigma_f32}
 \alias{rm_voigt_profile_dgamma}
 \alias{rm_voigt_profile_dgamma_f32}
-=======
 \alias{rm_fresnel_c}
 \alias{rm_fresnel_c_f32}
 \alias{rm_fresnel_s}
@@ -288,7 +286,6 @@
 \alias{rm_log_integral_f32}
 \alias{rm_log_integral_offset}
 \alias{rm_log_integral_offset_f32}
->>>>>>> origin/dev-001
 \alias{rm_version}
 \title{Special functions}
 \description{
@@ -512,7 +509,6 @@ rm_airy_bi_zeros(len)
 rm_airy_bi_zeros_f32(len)
 rm_airy_bip_zeros(len)
 rm_airy_bip_zeros_f32(len)
-<<<<<<< HEAD
 rm_lambert_w0(x)
 rm_lambert_w0_f32(x)
 rm_lambert_wm1(x)
@@ -549,7 +545,6 @@ rm_voigt_profile_dsigma(x, sigma, gamma)
 rm_voigt_profile_dsigma_f32(x, sigma, gamma)
 rm_voigt_profile_dgamma(x, sigma, gamma)
 rm_voigt_profile_dgamma_f32(x, sigma, gamma)
-=======
 rm_fresnel_c(x)
 rm_fresnel_c_f32(x)
 rm_fresnel_s(x)
@@ -584,7 +579,6 @@ rm_log_integral(x)
 rm_log_integral_f32(x)
 rm_log_integral_offset(x)
 rm_log_integral_offset_f32(x)
->>>>>>> origin/dev-001
 rm_version()
 }
 \arguments{

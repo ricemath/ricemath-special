@@ -128,7 +128,6 @@ static const struct entry TABLE[] = {
     E(airy_aip_zeros, ZEROS),
     E(airy_bi_zeros, ZEROS),
     E(airy_bip_zeros, ZEROS),
-<<<<<<< HEAD
     E(lambert_w0, D1),
     E(lambert_wm1, D1),
     E(wright_omega, D1),
@@ -147,7 +146,6 @@ static const struct entry TABLE[] = {
     E(voigt_profile_dx, D3),
     E(voigt_profile_dsigma, D3),
     E(voigt_profile_dgamma, D3),
-=======
     E(fresnel_c, D1),
     E(fresnel_s, D1),
     E(fresnel_f, D1),
@@ -165,7 +163,6 @@ static const struct entry TABLE[] = {
     E(expint_ei_scaled, D1),
     E(log_integral, D1),
     E(log_integral_offset, D1),
->>>>>>> origin/dev-001
 };
 
 static int32_t invoke_f64(const struct entry *e, const double *a, double *vals, size_t n, size_t m, detail_t *d)

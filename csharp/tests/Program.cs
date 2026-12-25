@@ -23,15 +23,12 @@ internal static class Program
             Coverage();
             Fixtures(false);
             Fixtures(true);
-<<<<<<< HEAD
             DataTable("tests/data/lambert_w/lambert_w.tsv", true, false);
             DataTable("tests/data/lambert_w/lambert_w_f32.tsv", true, true);
             DataTable("tests/data/faddeeva/faddeeva.tsv", false, false);
             DataTable("tests/data/faddeeva/faddeeva_f32.tsv", false, true);
             LambertVoigtErrors();
-=======
             TrigEi();
->>>>>>> origin/dev-001
             Errors();
             StableData(false);
             StableData(true);
@@ -216,45 +213,12 @@ internal static class Program
         Console.WriteLine($"replay {(single ? "float" : "double")}: {count} rows");
     }
 
-<<<<<<< HEAD
     // Replays the Lambert W and Faddeeva/Voigt tables of tests/data with the bound of the Rust tests.
     private static void DataTable(string path, bool lambert, bool single)
     {
         int count = 0;
         double eps = Math.ScaleB(1.0, single ? -23 : -52);
         foreach (string line in File.ReadLines(path))
-=======
-    private static void TrigEi()
-    {
-        int count = 0;
-        foreach (string line in File.ReadLines("tests/data/fresnel_trig/fresnel_trig.tsv"))
-        {
-            if (line.StartsWith('#') || line.Length == 0)
-            {
-                continue;
-            }
-
-            string[] row = line.Split('\t');
-            object got = typeof(SpecialFunctions).GetMethod(Pascal(row[0]), [typeof(double)])!
-                .Invoke(null, [Number(row[1])])!;
-            double[] actual = got is ValueTuple<double, double> pair ? [pair.Item1, pair.Item2] : [(double)got];
-            string[] wants = row[2].Split(',');
-            Require(actual.Length == wants.Length, "pair length " + line);
-            for (int i = 0; i < wants.Length; i++)
-            {
-                double want = double.Parse(wants[i], CultureInfo.InvariantCulture);
-                double floor = Math.Abs(want) < 2.3e-308 ? 1e-300 : 0.0;
-                double slack = row[3] == "z" ? 2e-16 : 0.0;
-                Require(Math.Abs(actual[i] - want) <= (1e-15 * Math.Abs(want)) + slack + floor, "fresnel_trig " + line);
-            }
-
-            count++;
-        }
-
-        Require(count >= 3000, "incomplete fresnel_trig replay");
-        int eiCount = 0;
-        foreach (string line in File.ReadLines("tests/data/ei/ei.tsv"))
->>>>>>> origin/dev-001
         {
             if (line.StartsWith('#') || line.StartsWith("function", StringComparison.Ordinal) || line.Length == 0)
             {
@@ -262,7 +226,6 @@ internal static class Program
             }
 
             string[] row = line.Split('\t');
-<<<<<<< HEAD
             if (row[0].EndsWith("_u", StringComparison.Ordinal))
             {
                 continue;
@@ -331,7 +294,45 @@ internal static class Program
         var (re, im) = SpecialFunctions.FaddeevaW(0.0, 0.0);
         Require(re == 1.0 && im == 0.0, "w(0) = 1");
         Console.WriteLine("lambert and voigt: errors and values");
-=======
+    }
+
+    private static void TrigEi()
+    {
+        int count = 0;
+        foreach (string line in File.ReadLines("tests/data/fresnel_trig/fresnel_trig.tsv"))
+        {
+            if (line.StartsWith('#') || line.Length == 0)
+            {
+                continue;
+            }
+
+            string[] row = line.Split('\t');
+            object got = typeof(SpecialFunctions).GetMethod(Pascal(row[0]), [typeof(double)])!
+                .Invoke(null, [Number(row[1])])!;
+            double[] actual = got is ValueTuple<double, double> pair ? [pair.Item1, pair.Item2] : [(double)got];
+            string[] wants = row[2].Split(',');
+            Require(actual.Length == wants.Length, "pair length " + line);
+            for (int i = 0; i < wants.Length; i++)
+            {
+                double want = double.Parse(wants[i], CultureInfo.InvariantCulture);
+                double floor = Math.Abs(want) < 2.3e-308 ? 1e-300 : 0.0;
+                double slack = row[3] == "z" ? 2e-16 : 0.0;
+                Require(Math.Abs(actual[i] - want) <= (1e-15 * Math.Abs(want)) + slack + floor, "fresnel_trig " + line);
+            }
+
+            count++;
+        }
+
+        Require(count >= 3000, "incomplete fresnel_trig replay");
+        int eiCount = 0;
+        foreach (string line in File.ReadLines("tests/data/ei/ei.tsv"))
+        {
+            if (line.StartsWith('#') || line.StartsWith("function", StringComparison.Ordinal) || line.Length == 0)
+            {
+                continue;
+            }
+
+            string[] row = line.Split('\t');
             MethodInfo method = typeof(SpecialFunctions).GetMethod(Pascal(row[0]), [typeof(double)])!;
             try
             {
@@ -368,7 +369,6 @@ internal static class Program
 
         Require(threw, "fresnel NaN");
         Console.WriteLine($"fresnel, trig and Ei: {count} + {eiCount} rows");
->>>>>>> origin/dev-001
     }
 
     private static void StableData(bool single)

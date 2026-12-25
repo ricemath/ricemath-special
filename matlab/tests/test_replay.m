@@ -24,16 +24,11 @@ function test_replay()
     assert(isempty(failures), 'fixture replay differences');
     names = ricemath_special_mex('functions');
     % The Bessel and Airy functions are replayed by test_special.
-<<<<<<< HEAD
     % The Lambert W and Voigt functions are replayed by test_special.
-    own = '^(bessel_|airy|spherical_bessel_|lambert_|wright_|voigt_)';
-    names = names(cellfun(@isempty, regexp(names, own, 'once')));
-=======
     % The Fresnel, trig integral and Ei functions are replayed by test_trig_ei.
-    skip = ['^(bessel_|airy|spherical_bessel_|fresnel_|sin_integral|cos_integral|', ...
-            'sinh_integral|cosh_integral|trig_integral_|expint_ein|expint_ei|log_integral)'];
+    skip = ['^(bessel_|airy|spherical_bessel_|lambert_|wright_|voigt_|fresnel_|sin_integral|', ...
+            'cos_integral|sinh_integral|cosh_integral|trig_integral_|expint_ein|expint_ei|log_integral)'];
     names = names(cellfun(@isempty, regexp(names, skip, 'once')));
->>>>>>> origin/dev-001
     % The stable helpers are replayed by test_special.
     stable = {'log1pexp', 'log1mexp', 'logaddexp', 'logsubexp', 'logit', 'expit', 'log_expit', ...
               'xlogy', 'xlog1py', 'entr', 'rel_entr', 'sinc', 'sinc_pi', 'cosm1', 'exprel', ...

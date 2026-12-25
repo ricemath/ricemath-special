@@ -153,7 +153,6 @@ The complex functions `faddeeva_w`, `erf_complex`, `erfc_complex` and `erfi_comp
 | [`trigamma`](#trigamma) | `ricemath.special.trigamma(x)` |
 | [`zeta`](#zeta) | `ricemath.special.zeta(s)` |
 | [`zetac`](#zetac) | `ricemath.special.zetac(s)` |
-<<<<<<< HEAD
 | [`lambert_w0`](#lambert_w0) | `ricemath.special.lambert_w0(x)` |
 | [`lambert_wm1`](#lambert_wm1) | `ricemath.special.lambert_wm1(x)` |
 | [`wright_omega`](#wright_omega) | `ricemath.special.wright_omega(x)` |
@@ -168,7 +167,6 @@ The complex functions `faddeeva_w`, `erf_complex`, `erfc_complex` and `erfi_comp
 | [`voigt_profile_dx`](#voigt_profile_dx) | `ricemath.special.voigt_profile_dx(x, sigma, gamma)` |
 | [`voigt_profile_dsigma`](#voigt_profile_dsigma) | `ricemath.special.voigt_profile_dsigma(x, sigma, gamma)` |
 | [`voigt_profile_dgamma`](#voigt_profile_dgamma) | `ricemath.special.voigt_profile_dgamma(x, sigma, gamma)` |
-=======
 | [`fresnel_c`](#fresnel_c) | `ricemath.special.fresnel_c(x)` |
 | [`fresnel_s`](#fresnel_s) | `ricemath.special.fresnel_s(x)` |
 | [`fresnel_f`](#fresnel_f) | `ricemath.special.fresnel_f(x)` |
@@ -186,7 +184,6 @@ The complex functions `faddeeva_w`, `erf_complex`, `erfc_complex` and `erfi_comp
 | [`expint_ei_scaled`](#expint_ei_scaled) | `ricemath.special.expint_ei_scaled(x)` |
 | [`log_integral`](#log_integral) | `ricemath.special.log_integral(x)` |
 | [`log_integral_offset`](#log_integral_offset) | `ricemath.special.log_integral_offset(x)` |
->>>>>>> origin/dev-001
 | [`log1pexp`](#log1pexp) | `ricemath.special.log1pexp(x)` |
 | [`log1mexp`](#log1mexp) | `ricemath.special.log1mexp(x)` |
 | [`logaddexp`](#logaddexp) | `ricemath.special.logaddexp(a, b)` |
