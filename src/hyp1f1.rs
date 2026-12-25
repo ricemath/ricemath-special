@@ -389,3 +389,195 @@ pub fn ln_hyp1f1(a: f64, b: f64, x: f64) -> Result<(f64, f64), Error> {
         + if s.kummer { s.x } else { 0.0 };
     Ok((ln, if h > 0.0 { 1.0 } else { -1.0 }))
 }
+
+/// Largest `|a|` and `|b|` of [`hyperu`].
+const U_PARAM_MAX: f64 = 30.0;
+/// Largest `x` of [`hyperu`].
+const U_X_MAX: f64 = 700.0;
+/// The loss (`(|T1| + |T2|) / |U|`) above which the two-term form of `U` is not supported.
+const U_LOSS_LIMIT: f64 = 50.0;
+
+fn u_unsupported() -> Error {
+    Error::NoValue {
+        reason: "not supported: no confirmed method reaches the tolerance here",
+    }
+}
+
+/// `(-1)^m (b)_m M(-m, b, x)` (DLMF 13.2.7) as the polynomial `Sum_s (-1)^s C(m, s) x^s (b + s) ... (b + m - 1)`
+/// in double-double arithmetic. Gives `None` when the loss is above [`LOSS_LIMIT`].
+fn u_polynomial(m: u32, b: f64, x: f64) -> Option<f64> {
+    if m == 0 {
+        return Some(1.0);
+    }
+    let len = usize::try_from(m).ok()?.checked_add(1)?;
+    let mut p = [Dd::new(1.0); 64];
+    // The slot of index s holds (b + s) ... (b + m - 1); the top slot is the empty product.
+    let (mut acc, mut s) = (Dd::new(1.0), f64::from(m));
+    for slot in p.iter_mut().take(len).rev() {
+        *slot = acc;
+        s -= 1.0;
+        acc = acc.mul(Dd::new(b).add_f64(s));
+    }
+    let (mut sum, mut big) = (Dd::new(0.0), 0.0_f64);
+    let (mut xs, mut binom) = (Dd::new(1.0), Dd::new(1.0));
+    let (mut s, mut sign) = (0.0_f64, 1.0_f64);
+    for ps in p.iter().take(len) {
+        let t = ps.mul(xs).mul(binom).mul_f64(sign);
+        sum = sum.add(t);
+        big = big.max(t.hi.abs());
+        xs = xs.mul_f64(x);
+        binom = binom.mul_f64(f64::from(m) - s).div(Dd::new(s + 1.0));
+        s += 1.0;
+        sign = -sign;
+    }
+    let v = sum.hi + sum.lo;
+    if !v.is_finite() || v == 0.0 || big / v.abs() > LOSS_LIMIT {
+        return None;
+    }
+    Some(if m % 2 == 0 { v } else { -v })
+}
+
+/// `Some(m)` when `v` is exactly `-m` for a whole number `m >= 0`.
+fn neg_whole(v: f64) -> Option<u32> {
+    if v > 0.0 || (v - libm::round(v)).abs() != 0.0 {
+        return None;
+    }
+    let mut m = 0_u32;
+    while f64::from(m) < -v {
+        m += 1;
+    }
+    Some(m)
+}
+
+/// `1 / Gamma(z)` for a double-double `z`. Near a pole (`z` rounds to a whole number `n <= 0`) the
+/// reflection of the recurrence `Gamma(1 + e) = e (e - 1) ... (e - k) Gamma(e - k)` with `e = z - n`
+/// and `k = -n` gives `1 / Gamma(z) = e (e - 1) ... (e - k) / Gamma(1 + e)`, so that the distance
+/// `e` to the pole keeps its digits (the sum `a - b + 1` is exact in double-double).
+fn recip_gamma(z: Dd) -> Option<f64> {
+    let n = libm::round(z.hi);
+    if n > 0.0 {
+        return crate::gamma::gamma(z.hi).ok().map(|g| 1.0 / g);
+    }
+    let e = (z.hi - n) + z.lo;
+    let (mut p, mut j) = (1.0, 0.0_f64);
+    while j <= -n {
+        p *= e - j;
+        j += 1.0;
+    }
+    crate::gamma::gamma(1.0 + e).ok().map(|g| p / g)
+}
+
+/// The value of `M(a, b, x)` for `x > 0` with a double-double `a` (the direct sum, scaled by `2^-k`), or
+/// `None` where it is not supported. A double-double `a` keeps the distance of `a` to a whole number
+/// `<= 0`, on which the tail of the series depends.
+fn m_value(a: Dd, b: f64, x: f64) -> Option<f64> {
+    let mut k = 0_i32;
+    while f64::from(k + 1) <= x * core::f64::consts::LOG2_E {
+        k += 1;
+    }
+    let (sum, loss) = scaled_series(a, b, x, -1, k)?;
+    if !sum.hi.is_finite() || !loss.is_finite() || loss > LOSS_LIMIT {
+        return None;
+    }
+    let r = libm::ldexp(sum.hi + sum.lo, k);
+    r.is_finite().then_some(r)
+}
+
+/// `U(a, b, x)`, Tricomi's confluent hypergeometric function, for `x > 0`.
+///
+/// # Usage
+///
+/// All arguments and the result are dimensionless. Region: `0 < x <= 700`, `|a| <= 30`, `|b| <= 30`.
+/// Relative error `1e-13` where the result is not within `1e-3` relative of a zero.
+///
+/// Methods (DLMF 13.2, <https://dlmf.nist.gov/13.2>, read on 2026-12-24): for `a = -m` the polynomial of
+/// 13.2.7; for `a - b + 1 = -m` (up to `m = 59`) the same polynomial through 13.2.40; for other `a` and `b` not a whole
+/// number, the two-term form 13.2.42 with the series of [`hyp1f1`]. The two terms cancel for large `x`
+/// and near a whole number `b`: the call is refused when `(|T1| + |T2|) / |U|` is above 50.
+///
+/// | Sub-region | a | b | x | Result |
+/// |---|---|---|---|---|
+/// | P1 | `a = 0, -1, -2, ...` (`m <= 30`) | any | `0 < x < 20`, or `m < 25` | polynomial; supported |
+/// | P2 | `a - b + 1 = 0, -1, ...` exactly (`m <= 59`) | any | as P1 | polynomial times `x^(1-b)`; supported |
+/// | P3 | P1 or P2 with `m >= 25` | any | `x >= 20` | "not supported" where the loss is above `1e14` |
+/// | P4 | `a - b + 1` within `1e-13` of such a number, not equal | any | `x >= 100` | "not supported" |
+/// | N1 | other | a whole number | all | "not supported" |
+/// | N2 | other | within `0.05` of a whole number | all | "not supported" where the loss is above 50 |
+/// | N3 | other | any | `x >= 1` | "not supported" where the loss is above 50 (supported at times to `x = 84`) |
+/// | N4 | `a > 1` | any | `x > 0.01` | "not supported" where the loss is above 50 |
+/// | G1 | other | other | `x < 1` and (`a <= 1` or `x <= 0.01`) | supported (tolerance reached) |
+///
+/// In sub-regions N2 to N4 the call refuses only where `(|T1| + |T2|) / |U|` is above 50.
+///
+/// The measured table with ranges is in `docs/expansion/kummer-hypergeometric-rs.md`.
+///
+/// # Errors
+///
+/// - [`Error::InvalidInput`] `"a"`, `"b"` or `"x"`: not finite or outside the region (`x <= 0` included).
+/// - [`Error::NoValue`]: reason `not supported` in the sub-regions N1 to N3 and where `U` is near a zero.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::hyp1f1::hyperu;
+/// let u = hyperu(0.5, 0.5, 1.0).unwrap(); // 0.75787215614131211
+/// assert!((u - 0.757_872_156_141_312_1).abs() < 1e-13);
+/// ```
+///
+/// # See also
+///
+/// - [`hyp1f1`]: `M`, the other solution of Kummer's equation.
+pub fn hyperu(a: f64, b: f64, x: f64) -> Result<f64, Error> {
+    if a.is_nan() || a.abs() > U_PARAM_MAX {
+        return Err(Error::InvalidInput {
+            name: "a",
+            reason: "must be finite with |a| <= 30",
+        });
+    }
+    if b.is_nan() || b.abs() > U_PARAM_MAX {
+        return Err(Error::InvalidInput {
+            name: "b",
+            reason: "must be finite with |b| <= 30",
+        });
+    }
+    if x.is_nan() || x <= 0.0 || x > U_X_MAX {
+        return Err(Error::InvalidInput {
+            name: "x",
+            reason: "must satisfy 0 < x <= 700",
+        });
+    }
+    // DLMF 13.2.7: a = -m.
+    if let Some(m) = neg_whole(a) {
+        return u_polynomial(m, b, x).ok_or_else(u_unsupported);
+    }
+    // DLMF 13.2.40, then 13.2.7: a - b + 1 = -m.
+    let cd = Dd::new(a).add(Dd::new(b).neg()).add_f64(1.0);
+    let c = cd.hi;
+    if let Some(m) = neg_whole(c).filter(|_| cd.lo == 0.0) {
+        let v = u_polynomial(m, 2.0 - b, x).ok_or_else(u_unsupported)?;
+        let r = libm::pow(x, 1.0 - b) * v;
+        return if r.is_finite() {
+            Ok(r)
+        } else {
+            Err(u_unsupported())
+        };
+    }
+    if (b - libm::round(b)).abs() == 0.0 {
+        return Err(u_unsupported());
+    }
+    // DLMF 13.2.42.
+    let g = crate::gamma::gamma;
+    let c1 =
+        g(1.0 - b).map_err(|_| u_unsupported())? * recip_gamma(cd).ok_or_else(u_unsupported)?;
+    let c2 = g(b - 1.0).map_err(|_| u_unsupported())?
+        * recip_gamma(Dd::new(a)).ok_or_else(u_unsupported)?;
+    let m1 = m_value(Dd::new(a), b, x).ok_or_else(u_unsupported)?;
+    let m2 = m_value(cd, 2.0 - b, x).ok_or_else(u_unsupported)?;
+    let t1 = c1 * m1;
+    let t2 = c2 * libm::pow(x, 1.0 - b) * m2;
+    let u = t1 + t2;
+    if !u.is_finite() || u == 0.0 || (t1.abs() + t2.abs()) / u.abs() > U_LOSS_LIMIT {
+        return Err(u_unsupported());
+    }
+    Ok(u)
+}
