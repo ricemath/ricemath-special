@@ -102,6 +102,7 @@ gamma(NaN): empty = 1, status = 257, field = x
 The table lists each function. Each name links to its section. Every function works on `double` and on `single` values; the Inputs and Result lines tell how.
 
 The complex functions `faddeeva_w`, `erf_complex`, `erfc_complex` and `erfi_complex` are not offered here. Each returns a real part and an imaginary part, and the one-value call of this package cannot return two values. Use the C library for them.
+The function `ln_hyp1f1` is not offered here. It returns two values, the log of the absolute value of M and its sign, and the one-value call of this package cannot return two values. Use the C library for it.
 
 | Function | Call |
 |---|---|
