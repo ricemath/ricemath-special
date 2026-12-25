@@ -2,6 +2,7 @@
 """Load the C library and declare its ABI."""
 
 import ctypes
+import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -66,11 +67,23 @@ _COUNTS = (
 _INTEGER_FIRST = ("expint_en", "polygamma")
 
 
+def _module_file() -> Path | None:
+    """Return the file of the pyo3 module without importing it, or None."""
+    try:
+        spec = importlib.util.find_spec(f"{__package__}._native_pyo3")
+    except (ImportError, ValueError):
+        return None
+    if spec is None or spec.origin is None:
+        return None
+    return Path(spec.origin)
+
+
 def load() -> ctypes.CDLL:
     """Find the shared library and register all function prototypes.
 
     The search order is RICEMATH_SPECIAL_LIB, then ``_lib/`` next to this file
-    (an installed wheel), then the repository's ``target/release/``.
+    (an installed wheel), then the repository's ``target/release/``, then the file of the
+    compiled pyo3 module, which exports the C functions (a source package has no ``_lib/``).
 
     Raises:
         LibraryNotFoundError: The selected path does not exist.
@@ -82,17 +95,20 @@ def load() -> ctypes.CDLL:
     }.get(sys.platform, "libricemath_special_capi.so")
     bundled = Path(__file__).resolve().parent / "_lib" / filename
     fallback = Path(__file__).resolve().parents[2] / "target" / "release" / filename
+    module = _module_file()
     configured = os.environ.get("RICEMATH_SPECIAL_LIB")
     if configured is not None:
         selected = Path(configured)
     elif bundled.is_file():
         selected = bundled
-    else:
+    elif fallback.is_file() or module is None:
         selected = fallback
+    else:
+        selected = module
     if not selected.is_file():
         message = (
             f"C library missing: RICEMATH_SPECIAL_LIB={configured!r}; "
-            f"installed={bundled}; default={fallback}"
+            f"installed={bundled}; default={fallback}; pyo3 module={module}"
         )
         raise LibraryNotFoundError(message)
     library = ctypes.CDLL(str(selected))

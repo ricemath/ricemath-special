@@ -118,3 +118,9 @@ print(pyrmathspecial._BACKEND_NAME)  # pyo3 or ctypes
 
 The package contains `py.typed` and a `.pyi` stub, so type checkers see the signatures.
 The stub declares `float` for each argument and result.
+
+## Source package and free-threaded wheels
+
+The workflow job `sdist` builds a source package with `maturin sdist`; the package holds no C library, because the module file `_native_pyo3` exports the C functions through the list in `python/pyo3/src/keep.rs` (made by `tools/gen_keep.py`) and the ctypes layer loads that file as its last choice.
+The job `freethreaded` builds wheels for Python 3.14t with `--no-default-features --features free-threaded`, which declares the module with `gil_used = false`; the abi3 wheels cannot serve free-threaded Python.
+Both kinds of file are uploaded as artifacts named `extra-...`, and the job `publish` does not take them.

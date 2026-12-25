@@ -10,6 +10,8 @@ use pyo3::exceptions::{PyArithmeticError, PyException, PyValueError};
 use pyo3::prelude::*;
 use pyo3::sync::PyOnceLock;
 use pyo3::types::{PyDict, PyTuple, PyType};
+
+mod keep;
 use ricemath_special::Error;
 
 /// The import path of this module, written into `__module__` of each class.
@@ -758,7 +760,11 @@ mod functions {
 }
 
 /// The module `pyrmathspecial._native_pyo3`.
-#[pymodule(name = "_native_pyo3")]
+#[cfg_attr(not(feature = "free-threaded"), pymodule(name = "_native_pyo3"))]
+#[cfg_attr(
+    feature = "free-threaded",
+    pymodule(name = "_native_pyo3", gil_used = false)
+)]
 fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = module.py();
     let all = classes(py)?;
