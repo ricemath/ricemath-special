@@ -28,6 +28,7 @@ def parse_header() -> list[dict]:
     """Return the bound functions: name, group and the list of (type, name) arguments."""
     found: dict[str, dict] = {}
     group = ""
+    pending = False
     for line in HEADER.read_text().splitlines():
         match = DECL.match(line)
         if match is None:
@@ -35,12 +36,19 @@ def parse_header() -> list[dict]:
             note = line.startswith(("/* stable helpers:", "/* out gets"))
             if GROUP.match(line) and not line.startswith("/* Generated") and not note:
                 group = GROUP.match(line).group(1)
+                pending = group.startswith("out points to two values")
             continue
         args = [tuple(a.rsplit(" ", 1)) for a in match.group(2).split(", ")]
-        found[match.group(1)] = {"group": group, "args": args}
+        found[match.group(1)] = {"group": group, "args": args, "pair": pending}
+        if pending:
+            group = ""
+        pending = False
     funcs = []
     for name, info in found.items():
         if name.endswith("_f32"):
+            continue
+        if info["pair"]:
+            # A pair result does not fit the one-value gateway; docs/matlab.md names these.
             continue
         if name + "_f32" not in found:
             sys.exit(f"gen_mex: {name} has no _f32 export")

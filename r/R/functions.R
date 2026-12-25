@@ -111,6 +111,24 @@
   airy_aip_zeros = c("len"),
   airy_bi_zeros = c("len"),
   airy_bip_zeros = c("len"),
+  lambert_w0 = c("x"),
+  lambert_wm1 = c("x"),
+  wright_omega = c("x"),
+  lambert_w0_prime = c("x"),
+  lambert_wm1_prime = c("x"),
+  wright_omega_prime = c("x"),
+  lambert_w0_branch = c("p"),
+  lambert_wm1_branch = c("p"),
+  lambert_w0_prime_branch = c("p"),
+  lambert_wm1_prime_branch = c("p"),
+  faddeeva_w = c("re", "im"),
+  erf_complex = c("re", "im"),
+  erfc_complex = c("re", "im"),
+  erfi_complex = c("re", "im"),
+  voigt_profile = c("x", "sigma", "gamma"),
+  voigt_profile_dx = c("x", "sigma", "gamma"),
+  voigt_profile_dsigma = c("x", "sigma", "gamma"),
+  voigt_profile_dgamma = c("x", "sigma", "gamma"),
   fresnel_c = c("x"),
   fresnel_s = c("x"),
   fresnel_f = c("x"),
@@ -766,6 +784,78 @@ rm_airy_bi_zeros_f32 <- function(len) .invoke("airy_bi_zeros", TRUE, list(len))
 rm_airy_bip_zeros <- function(len) .invoke("airy_bip_zeros", FALSE, list(len))
 
 rm_airy_bip_zeros_f32 <- function(len) .invoke("airy_bip_zeros", TRUE, list(len))
+
+rm_lambert_w0 <- function(x) .invoke("lambert_w0", FALSE, list(x))
+
+rm_lambert_w0_f32 <- function(x) .invoke("lambert_w0", TRUE, list(x))
+
+rm_lambert_wm1 <- function(x) .invoke("lambert_wm1", FALSE, list(x))
+
+rm_lambert_wm1_f32 <- function(x) .invoke("lambert_wm1", TRUE, list(x))
+
+rm_wright_omega <- function(x) .invoke("wright_omega", FALSE, list(x))
+
+rm_wright_omega_f32 <- function(x) .invoke("wright_omega", TRUE, list(x))
+
+rm_lambert_w0_prime <- function(x) .invoke("lambert_w0_prime", FALSE, list(x))
+
+rm_lambert_w0_prime_f32 <- function(x) .invoke("lambert_w0_prime", TRUE, list(x))
+
+rm_lambert_wm1_prime <- function(x) .invoke("lambert_wm1_prime", FALSE, list(x))
+
+rm_lambert_wm1_prime_f32 <- function(x) .invoke("lambert_wm1_prime", TRUE, list(x))
+
+rm_wright_omega_prime <- function(x) .invoke("wright_omega_prime", FALSE, list(x))
+
+rm_wright_omega_prime_f32 <- function(x) .invoke("wright_omega_prime", TRUE, list(x))
+
+rm_lambert_w0_branch <- function(p) .invoke("lambert_w0_branch", FALSE, list(p))
+
+rm_lambert_w0_branch_f32 <- function(p) .invoke("lambert_w0_branch", TRUE, list(p))
+
+rm_lambert_wm1_branch <- function(p) .invoke("lambert_wm1_branch", FALSE, list(p))
+
+rm_lambert_wm1_branch_f32 <- function(p) .invoke("lambert_wm1_branch", TRUE, list(p))
+
+rm_lambert_w0_prime_branch <- function(p) .invoke("lambert_w0_prime_branch", FALSE, list(p))
+
+rm_lambert_w0_prime_branch_f32 <- function(p) .invoke("lambert_w0_prime_branch", TRUE, list(p))
+
+rm_lambert_wm1_prime_branch <- function(p) .invoke("lambert_wm1_prime_branch", FALSE, list(p))
+
+rm_lambert_wm1_prime_branch_f32 <- function(p) .invoke("lambert_wm1_prime_branch", TRUE, list(p))
+
+rm_faddeeva_w <- function(re, im) .invoke("faddeeva_w", FALSE, list(re, im))
+
+rm_faddeeva_w_f32 <- function(re, im) .invoke("faddeeva_w", TRUE, list(re, im))
+
+rm_erf_complex <- function(re, im) .invoke("erf_complex", FALSE, list(re, im))
+
+rm_erf_complex_f32 <- function(re, im) .invoke("erf_complex", TRUE, list(re, im))
+
+rm_erfc_complex <- function(re, im) .invoke("erfc_complex", FALSE, list(re, im))
+
+rm_erfc_complex_f32 <- function(re, im) .invoke("erfc_complex", TRUE, list(re, im))
+
+rm_erfi_complex <- function(re, im) .invoke("erfi_complex", FALSE, list(re, im))
+
+rm_erfi_complex_f32 <- function(re, im) .invoke("erfi_complex", TRUE, list(re, im))
+
+rm_voigt_profile <- function(x, sigma, gamma) .invoke("voigt_profile", FALSE, list(x, sigma, gamma))
+
+rm_voigt_profile_f32 <- function(x, sigma, gamma) .invoke("voigt_profile", TRUE, list(x, sigma, gamma))
+
+rm_voigt_profile_dx <- function(x, sigma, gamma) .invoke("voigt_profile_dx", FALSE, list(x, sigma, gamma))
+
+rm_voigt_profile_dx_f32 <- function(x, sigma, gamma) .invoke("voigt_profile_dx", TRUE, list(x, sigma, gamma))
+
+rm_voigt_profile_dsigma <- function(x, sigma, gamma) .invoke("voigt_profile_dsigma", FALSE, list(x, sigma, gamma))
+
+rm_voigt_profile_dsigma_f32 <- function(x, sigma, gamma) .invoke("voigt_profile_dsigma", TRUE, list(x, sigma, gamma))
+
+rm_voigt_profile_dgamma <- function(x, sigma, gamma) .invoke("voigt_profile_dgamma", FALSE, list(x, sigma, gamma))
+
+rm_voigt_profile_dgamma_f32 <- function(x, sigma, gamma) .invoke("voigt_profile_dgamma", TRUE, list(x, sigma, gamma))
 
 rm_fresnel_c <- function(x) .invoke("fresnel_c", FALSE, list(x))
 
