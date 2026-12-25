@@ -26,7 +26,7 @@ mp.mp.dps = 52
 EM_TERMS = 14
 
 
-def rs(x: Any) -> str:
+def rs(x: float | mp.mpf) -> str:
     """Shortest round-trip text of a float, with digit separators (clippy unreadable_literal)."""
     text = repr(float(x))
     sign = "-" if text.startswith("-") else ""
@@ -280,7 +280,7 @@ ZERO_N = sorted(
 )
 
 
-def fmt(v: Any) -> str:
+def fmt(v: mp.mpf) -> str:
     """Return a 25-digit decimal text of a real."""
     return str(mp.nstr(v, 25))
 
