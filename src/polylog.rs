@@ -201,7 +201,8 @@ fn fermi_dirac_integral<T: Float>(s: T, x: T) -> Result<T, Error> {
     let mut p = T::ONE;
     while p < knee_lo {
         let q = (p * lit::<T>(4.0)).min(knee_lo);
-        acc = acc + tanh_sinh(p - x, q - x, T::ZERO, weighted)?;
+        // Far left of the knee `t` is exact and `e^(t-x)` is tiny: integrate in `t`.
+        acc = acc + tanh_sinh(p, q, T::ZERO, |t| t.powf(s) * g(t))?;
         p = q;
     }
     // Short pieces on both sides of the knee t = x: the poles of g are at x + i pi (2k + 1).
