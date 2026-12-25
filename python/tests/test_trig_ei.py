@@ -1,5 +1,4 @@
 # Copyright (c) 2026 Kevin J. Rice
-# ruff: noqa: INP001
 """Given the reference files of tests/data for the Fresnel, trig integral and Ei functions."""
 
 import math
