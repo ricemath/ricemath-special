@@ -18,15 +18,15 @@ is
    subtype LR is Ig64.R.Result;
    --  An internal result in Long_Float.
 
-   Euler_Gamma      : constant Long_Float := 0.577_215_664_901_532_9;
-   Ei_Asymptotic    : constant Long_Float := 40.0;
-   Eps              : constant Long_Float := 2.0**(-52);
-   Ei_Zero_Hi       : constant Long_Float := 0.372_507_410_781_366_6;
-   Ei_Zero_Lo       : constant Long_Float := 1.314_018_341_438_602_8e-17;
-   Exp_Ei_Zero      : constant Long_Float := 1.451_369_234_883_381;
-   Exp_Ei_Zero_Rel  : constant Long_Float := -3.325_918_939_812_855e-17;
-   Li_2             : constant Long_Float := 1.045_163_780_117_493;
-   Ln_2             : constant Long_Float := 0.693_147_180_559_945_3;
+   Euler_Gamma     : constant Long_Float := 0.577_215_664_901_532_9;
+   Ei_Asymptotic   : constant Long_Float := 40.0;
+   Eps             : constant Long_Float := 2.0**(-52);
+   Ei_Zero_Hi      : constant Long_Float := 0.372_507_410_781_366_6;
+   Ei_Zero_Lo      : constant Long_Float := 1.314_018_341_438_602_8e-17;
+   Exp_Ei_Zero     : constant Long_Float := 1.451_369_234_883_381;
+   Exp_Ei_Zero_Rel : constant Long_Float := -3.325_918_939_812_855e-17;
+   Li_2            : constant Long_Float := 1.045_163_780_117_493;
+   Ln_2            : constant Long_Float := 0.693_147_180_559_945_3;
 
    function Finite (X : Real) return Boolean
    is (abs X <= Real'Last);

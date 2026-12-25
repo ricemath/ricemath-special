@@ -65,8 +65,8 @@ is
       Power : Positive;
       X     : Long_Float) return Long_Float
    is
-      Rows : constant Natural := Start'Length - 1;
-      Edge : constant Long_Float := Edges (Edges'Last);
+      Rows    : constant Natural := Start'Length - 1;
+      Edge    : constant Long_Float := Edges (Edges'Last);
       U, Umax : Long_Float;
    begin
       for I in 0 .. Rows - 1 loop
@@ -77,18 +77,20 @@ is
             if X < B then
                return
                  Clenshaw
-                   (Data (Data'First + Start (Start'First + I)
-                          .. Data'First + Start (Start'First + I + 1) - 1),
+                   (Data
+                      (Data'First
+                       + Start (Start'First + I)
+                       .. Data'First + Start (Start'First + I + 1) - 1),
                     (2.0 * X - A - B) / (B - A));
             end if;
          end;
       end loop;
       case Power is
-         when 1 =>
+         when 1      =>
             U := 1.0 / X;
             Umax := 1.0 / Edge;
 
-         when 2 =>
+         when 2      =>
             U := (1.0 / X) * (1.0 / X);
             Umax := (1.0 / Edge) * (1.0 / Edge);
 
@@ -167,8 +169,8 @@ is
             Sc := Sc + Tc / (Q + 1.0);
             Ts := Ts * (-W2 / (M * (M + 1.0)));
             Ss := Ss + Ts / (Q + 3.0);
-            exit when abs Tc <= 1.0e-19 * abs Sc
-              and then abs Ts <= 1.0e-19 * abs Ss;
+            exit when
+              abs Tc <= 1.0e-19 * abs Sc and then abs Ts <= 1.0e-19 * abs Ss;
          end;
       end loop;
       S := X * Ss;
@@ -183,7 +185,9 @@ is
    function Fresnel_Aux_G (X : Long_Float) return Long_Float
    is (Fitted
          (Fresnel_Edges, Fresnel_C1_Data, Fresnel_C1_Start, Fresnel_T1, 4, X)
-       / (Pi * X) / (Pi * X) / X);
+       / (Pi * X)
+       / (Pi * X)
+       / X);
 
    procedure Fresnel_Pos (X : Long_Float; S, C : out Long_Float);
    procedure Fresnel_Pos (X : Long_Float; S, C : out Long_Float) is
@@ -253,7 +257,11 @@ is
          return
            To_Result
              (Fitted
-                (Fsmall_Edges, Fsmall_C0_Data, Fsmall_C0_Start, No_Tail, 1,
+                (Fsmall_Edges,
+                 Fsmall_C0_Data,
+                 Fsmall_C0_Start,
+                 No_Tail,
+                 1,
                  V));
       end if;
       return To_Result (Fresnel_Aux_F (V));
@@ -269,7 +277,11 @@ is
          return
            To_Result
              (Fitted
-                (Fsmall_Edges, Fsmall_C1_Data, Fsmall_C1_Start, No_Tail, 1,
+                (Fsmall_Edges,
+                 Fsmall_C1_Data,
+                 Fsmall_C1_Start,
+                 No_Tail,
+                 1,
                  V));
       end if;
       return To_Result (Fresnel_Aux_G (V));
@@ -282,12 +294,11 @@ is
 
    function Trig_Aux_G (X : Long_Float) return Long_Float
    is (Fitted (Trig_Edges, Trig_C1_Data, Trig_C1_Start, Trig_T1, 2, X)
-       / X / X);
+       / X
+       / X);
 
-   function Trig_Series
-     (X : Long_Float; Neg, Odd : Boolean) return Long_Float;
-   function Trig_Series
-     (X : Long_Float; Neg, Odd : Boolean) return Long_Float
+   function Trig_Series (X : Long_Float; Neg, Odd : Boolean) return Long_Float;
+   function Trig_Series (X : Long_Float; Neg, Odd : Boolean) return Long_Float
    is
       --  The power series of Si (Neg, Odd), Shi (Odd), Cin (Neg) or Chin
       --  (neither). An odd series returns x times the sum.
