@@ -103,10 +103,10 @@ def _make_scalar(
     return function
 
 
-def _buffer(values: Any, scalar: Any) -> tuple[Any, int]:  # noqa: ANN401
+def _buffer(values: Any, scalar: Any) -> tuple[Any, int]:
     """Return (keep-alive object, address) of a contiguous array; NumPy input is not copied."""
     try:
-        import numpy  # noqa: PLC0415
+        import numpy
     except ImportError:
         numpy = None
     if numpy is not None and isinstance(values, numpy.ndarray):
