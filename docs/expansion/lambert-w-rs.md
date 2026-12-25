@@ -49,3 +49,7 @@ against scipy. `W` close to -1 is rounded to the type: the resolution of the res
 - Complex arguments and `W-1` for `x > 0` (no real value): out of this row.
 - scipy is not used as a reference where it is less accurate than 1e-8 (near the branch point, and `W-1` below
   1e-300); the table marks `peer` as `nan` there.
+
+## Languages
+
+Rust and Go have these functions now (`go/lambert_w.go`, `go/faddeeva.go`). Ada, WebAssembly and the Excel add-in do not have them yet.
