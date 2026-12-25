@@ -11,6 +11,7 @@ correlation 1.
 
 import ctypes
 import warnings
+from itertools import chain
 from numbers import Real
 from typing import Any, cast
 
@@ -138,7 +139,7 @@ def correlation(
                 value = covariance / (sds[i] * sds[j])
             matrix[i][j] = matrix[j][i] = value
             found = found or value != 0.0
-    return [v for row in matrix for v in row] if found else None
+    return list(chain.from_iterable(matrix)) if found else None
 
 
 def propagate(

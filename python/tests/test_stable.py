@@ -72,6 +72,5 @@ def test_logsumexp_sequences_and_weighted() -> None:
     assert sign == -1.0
     with pytest.raises(ValueError, match="values"):
         special.logsumexp_weighted([0.0], [1.0, 2.0])
-    numpy = pytest.importorskip("numpy")
-    array = numpy.zeros(2)
+    array = pytest.importorskip("numpy").zeros(2)
     assert abs(special.logsumexp(array) - math.log(2)) < 1e-15
