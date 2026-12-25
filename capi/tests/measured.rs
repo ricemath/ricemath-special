@@ -98,7 +98,8 @@ fn every_scoped_function_has_both_measured_forms() -> TestResult {
             "gram_point",
             "zeta_zero",
             "stieltjes_gamma",
-            "dirichlet_",
+            "dirichlet_l",
+            "dirichlet_character",
         ];
         // The stable helpers (docs/expansion/stable-elementary-helpers-rs.md) have no uncertainty forms.
         let stable = [
