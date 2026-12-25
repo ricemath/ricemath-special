@@ -21,7 +21,7 @@ from typing import Any
 import mpmath as mp
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
-mp.mp.dps = 52
+mp.mp.prec = 175  # about 52 decimal digits
 
 EM_TERMS = 14
 
