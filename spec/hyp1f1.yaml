@@ -12,11 +12,11 @@ citations:
   - source: "NIST Digital Library of Mathematical Functions, section 13.2 (https://dlmf.nist.gov/13.2), definition 13.2.2 of M(a, b, z) as a series"
     locator: "13.2.2"
     read: via
-    via: "SPECIAL-KUMMER-HYPERGEOMETRIC-RS-1 task text, which quotes the formula and says it read the page on 2026-12-24; the page itself was not read in this row"
+    via: "the text that asked for this function, which quotes the formula; the page itself was not read in this row"
   - source: "NIST DLMF section 13.2, Kummer's transformation M(a, b, z) = e^z M(b - a, b, -z)"
     locator: "13.2.39"
     read: via
-    via: "SPECIAL-KUMMER-HYPERGEOMETRIC-RS-1 task text; the generator confirms the identity on its points"
+    via: "the text that asked for this function; the generator confirms the identity on its points"
   - source: "DLMF 13.3 recurrences, 13.7 and 13.8 asymptotic expansions: not used (not read for the task text and not confirmed by the generator)"
     locator: missing
     read: none

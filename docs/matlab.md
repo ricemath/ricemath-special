@@ -1,6 +1,6 @@
 # MATLAB and Octave (`ricemath.special`)
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-special/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-special/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-special/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-special/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-special/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-special/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-special/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-special/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-special/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-special/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-special/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-special/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-special/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-special/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-special/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-special/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-special/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-special/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-special/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-special/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-special/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-special/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-special/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-special/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-special/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-special/blob/main/cobol/README.md)
 
 ## In plain words
 
@@ -101,6 +101,8 @@ gamma(NaN): empty = 1, status = 257, field = x
 
 The table lists each function. Each name links to its section. Every function works on `double` and on `single` values; the Inputs and Result lines tell how.
 
+The complex functions `faddeeva_w`, `erf_complex`, `erfc_complex` and `erfi_complex` are not offered here. Each returns a real part and an imaginary part, and the one-value call of this package cannot return two values. Use the C library for them.
+
 | Function | Call |
 |---|---|
 | [`beta`](#beta) | `ricemath.special.beta(a, b)` |
@@ -151,6 +153,20 @@ The table lists each function. Each name links to its section. Every function wo
 | [`trigamma`](#trigamma) | `ricemath.special.trigamma(x)` |
 | [`zeta`](#zeta) | `ricemath.special.zeta(s)` |
 | [`zetac`](#zetac) | `ricemath.special.zetac(s)` |
+| [`lambert_w0`](#lambert_w0) | `ricemath.special.lambert_w0(x)` |
+| [`lambert_wm1`](#lambert_wm1) | `ricemath.special.lambert_wm1(x)` |
+| [`wright_omega`](#wright_omega) | `ricemath.special.wright_omega(x)` |
+| [`lambert_w0_prime`](#lambert_w0_prime) | `ricemath.special.lambert_w0_prime(x)` |
+| [`lambert_wm1_prime`](#lambert_wm1_prime) | `ricemath.special.lambert_wm1_prime(x)` |
+| [`wright_omega_prime`](#wright_omega_prime) | `ricemath.special.wright_omega_prime(x)` |
+| [`lambert_w0_branch`](#lambert_w0_branch) | `ricemath.special.lambert_w0_branch(p)` |
+| [`lambert_wm1_branch`](#lambert_wm1_branch) | `ricemath.special.lambert_wm1_branch(p)` |
+| [`lambert_w0_prime_branch`](#lambert_w0_prime_branch) | `ricemath.special.lambert_w0_prime_branch(p)` |
+| [`lambert_wm1_prime_branch`](#lambert_wm1_prime_branch) | `ricemath.special.lambert_wm1_prime_branch(p)` |
+| [`voigt_profile`](#voigt_profile) | `ricemath.special.voigt_profile(x, sigma, gamma)` |
+| [`voigt_profile_dx`](#voigt_profile_dx) | `ricemath.special.voigt_profile_dx(x, sigma, gamma)` |
+| [`voigt_profile_dsigma`](#voigt_profile_dsigma) | `ricemath.special.voigt_profile_dsigma(x, sigma, gamma)` |
+| [`voigt_profile_dgamma`](#voigt_profile_dgamma) | `ricemath.special.voigt_profile_dgamma(x, sigma, gamma)` |
 | [`fresnel_c`](#fresnel_c) | `ricemath.special.fresnel_c(x)` |
 | [`fresnel_s`](#fresnel_s) | `ricemath.special.fresnel_s(x)` |
 | [`fresnel_f`](#fresnel_f) | `ricemath.special.fresnel_f(x)` |
@@ -2174,6 +2190,364 @@ fprintf('%.12g\n', ricemath.special.airy_scaled(1.5));
 
 - **Method:** The same Rust core as every other language. The `airy` and `airy_scaled` functions return Ai(x) here; the other three values are in the Rust and C libraries.
 
+### `lambert_w0`
+
+- **In plain words:** Gives the principal Lambert W function W0(x). Use it to solve equations of the form w*exp(w) = x.
+
+- **Call:** `y = ricemath.special.lambert_w0(x)`, or `[y, err] = ricemath.special.lambert_w0(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | any | real input | finite real number. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of the principal branch W0 of the Lambert W function: the solution w of w*exp(w) = x with w >= -1. Valid input: x >= -1/e (about -0.3679).
+- **Errors:** An input is outside the limits (x >= -1/e (about -0.3679)) (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`; or use the two-output form and read `err.kind_name`.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.lambert_w0(1));
+```
+```text
+0.56714329041
+```
+
+- **Method:** The same Rust core as every other language.
+
+### `lambert_wm1`
+
+- **In plain words:** Gives the lower branch W-1 of the Lambert W function. Use it for the second solution of w*exp(w) = x.
+
+- **Call:** `y = ricemath.special.lambert_wm1(x)`, or `[y, err] = ricemath.special.lambert_wm1(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | any | real input | finite real number. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of the lower branch W-1 of the Lambert W function: the solution w of w*exp(w) = x with w <= -1. Valid input: -1/e <= x < 0.
+- **Errors:** An input is outside the limits (-1/e <= x < 0) (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`; or use the two-output form and read `err.kind_name`.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.lambert_wm1(-0.2));
+```
+```text
+-2.54264135777
+```
+
+- **Method:** The same Rust core as every other language.
+
+### `wright_omega`
+
+- **In plain words:** Gives the Wright omega function. Use it where W(exp(x)) is needed without overflow for large x.
+
+- **Call:** `y = ricemath.special.wright_omega(x)`, or `[y, err] = ricemath.special.wright_omega(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | any | real input | finite real number. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of the Wright omega function: the solution w of w + ln(w) = x. Valid input: finite real number.
+- **Errors:** An input is outside the limits (finite real number) (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`; or use the two-output form and read `err.kind_name`.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.wright_omega(1));
+```
+```text
+1
+```
+
+- **Method:** The same Rust core as every other language.
+
+### `lambert_w0_prime`
+
+- **In plain words:** Gives the derivative of W0(x).
+
+- **Call:** `y = ricemath.special.lambert_w0_prime(x)`, or `[y, err] = ricemath.special.lambert_w0_prime(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | any | real input | finite real number. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). Unit: the inverse of the unit of x. The value of the derivative of W0 at x. Valid input: x > -1/e.
+- **Errors:** An input is outside the limits (x > -1/e) (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`; or use the two-output form and read `err.kind_name`.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.lambert_w0_prime(1));
+```
+```text
+0.361896256635
+```
+
+- **Method:** The same Rust core as every other language.
+
+### `lambert_wm1_prime`
+
+- **In plain words:** Gives the derivative of W-1(x).
+
+- **Call:** `y = ricemath.special.lambert_wm1_prime(x)`, or `[y, err] = ricemath.special.lambert_wm1_prime(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | any | real input | finite real number. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). Unit: the inverse of the unit of x. The value of the derivative of W-1 at x. Valid input: -1/e < x < 0.
+- **Errors:** An input is outside the limits (-1/e < x < 0) (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`; or use the two-output form and read `err.kind_name`.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.lambert_wm1_prime(-0.2));
+```
+```text
+-8.24119405642
+```
+
+- **Method:** The same Rust core as every other language.
+
+### `wright_omega_prime`
+
+- **In plain words:** Gives the derivative of the Wright omega function.
+
+- **Call:** `y = ricemath.special.wright_omega_prime(x)`, or `[y, err] = ricemath.special.wright_omega_prime(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | any | real input | finite real number. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of the derivative of the Wright omega function at x. Valid input: finite real number.
+- **Errors:** An input is outside the limits (finite real number) (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`; or use the two-output form and read `err.kind_name`.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.wright_omega_prime(1));
+```
+```text
+0.5
+```
+
+- **Method:** The same Rust core as every other language.
+
+### `lambert_w0_branch`
+
+- **In plain words:** Gives W0(-1/e + p). The input is the distance p from the branch point, so the result keeps its accuracy near -1/e.
+
+- **Call:** `y = ricemath.special.lambert_w0_branch(p)`, or `[y, err] = ricemath.special.lambert_w0_branch(p)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `double` or `single` array | same unit as `x` | real input | finite real number. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of W0 at the point -1/e + p. Valid input: p >= 0.
+- **Errors:** An input is outside the limits (p >= 0) (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`; or use the two-output form and read `err.kind_name`.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.lambert_w0_branch(0.01));
+```
+```text
+-0.783229198981
+```
+
+- **Method:** The same Rust core as every other language.
+
+### `lambert_wm1_branch`
+
+- **In plain words:** Gives W-1(-1/e + p). The input is the distance p from the branch point, so the result keeps its accuracy near -1/e.
+
+- **Call:** `y = ricemath.special.lambert_wm1_branch(p)`, or `[y, err] = ricemath.special.lambert_wm1_branch(p)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `double` or `single` array | same unit as `x` | real input | finite real number. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of W-1 at the point -1/e + p. Valid input: 0 <= p < 1/e.
+- **Errors:** An input is outside the limits (0 <= p < 1/e) (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`; or use the two-output form and read `err.kind_name`.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.lambert_wm1_branch(0.01));
+```
+```text
+-1.25349379137
+```
+
+- **Method:** The same Rust core as every other language.
+
+### `lambert_w0_prime_branch`
+
+- **In plain words:** Gives the derivative of W0 at -1/e + p, with the distance p from the branch point as input.
+
+- **Call:** `y = ricemath.special.lambert_w0_prime_branch(p)`, or `[y, err] = ricemath.special.lambert_w0_prime_branch(p)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `double` or `single` array | same unit as `x` | real input | finite real number. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of the derivative of W0 at the point -1/e + p. Valid input: p > 0.
+- **Errors:** An input is outside the limits (p > 0) (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`; or use the two-output form and read `err.kind_name`.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.lambert_w0_prime_branch(0.01));
+```
+```text
+10.0960463742
+```
+
+- **Method:** The same Rust core as every other language.
+
+### `lambert_wm1_prime_branch`
+
+- **In plain words:** Gives the derivative of W-1 at -1/e + p, with the distance p from the branch point as input.
+
+- **Call:** `y = ricemath.special.lambert_wm1_prime_branch(p)`, or `[y, err] = ricemath.special.lambert_wm1_prime_branch(p)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `double` or `single` array | same unit as `x` | real input | finite real number. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of the derivative of W-1 at the point -1/e + p. Valid input: 0 < p < 1/e.
+- **Errors:** An input is outside the limits (0 < p < 1/e) (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`; or use the two-output form and read `err.kind_name`.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.lambert_wm1_prime_branch(0.01));
+```
+```text
+-13.8171384635
+```
+
+- **Method:** The same Rust core as every other language.
+
+### `voigt_profile`
+
+- **In plain words:** Gives the Voigt line profile: a Gaussian of standard deviation sigma convolved with a Lorentzian of half width gamma. Its area is 1. Use it for spectral lines.
+
+- **Call:** `y = ricemath.special.voigt_profile(x, sigma, gamma)`, or `[y, err] = ricemath.special.voigt_profile(x, sigma, gamma)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | any | real input | finite real number. |
+| `sigma` | `double` or `single` array | same unit as `x` | real input | finite real number. |
+| `gamma` | `double` or `single` array | same unit as `x` | real input | finite real number. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). Unit: the inverse of the unit of x. The value of the Voigt line profile. Valid input: sigma >= 0 and gamma >= 0, not both zero.
+- **Errors:** An input is outside the limits (sigma >= 0 and gamma >= 0, not both zero) (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`; or use the two-output form and read `err.kind_name`.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.voigt_profile(0.5, 1, 0.5));
+```
+```text
+0.256364094109
+```
+
+- **Method:** The same Rust core as every other language.
+
+### `voigt_profile_dx`
+
+- **In plain words:** Gives the derivative of the Voigt line profile with respect to x.
+
+- **Call:** `y = ricemath.special.voigt_profile_dx(x, sigma, gamma)`, or `[y, err] = ricemath.special.voigt_profile_dx(x, sigma, gamma)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | any | real input | finite real number. |
+| `sigma` | `double` or `single` array | same unit as `x` | real input | finite real number. |
+| `gamma` | `double` or `single` array | same unit as `x` | real input | finite real number. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). Unit: the inverse square of the unit of x. The value of the derivative of the Voigt profile with respect to x. Valid input: sigma >= 0 and gamma >= 0, not both zero.
+- **Errors:** An input is outside the limits (sigma >= 0 and gamma >= 0, not both zero) (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`; or use the two-output form and read `err.kind_name`.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.voigt_profile_dx(0.5, 1, 0.5));
+```
+```text
+-0.0861071469126
+```
+
+- **Method:** The same Rust core as every other language.
+
+### `voigt_profile_dsigma`
+
+- **In plain words:** Gives the derivative of the Voigt line profile with respect to sigma.
+
+- **Call:** `y = ricemath.special.voigt_profile_dsigma(x, sigma, gamma)`, or `[y, err] = ricemath.special.voigt_profile_dsigma(x, sigma, gamma)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | any | real input | finite real number. |
+| `sigma` | `double` or `single` array | same unit as `x` | real input | finite real number. |
+| `gamma` | `double` or `single` array | same unit as `x` | real input | finite real number. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). Unit: the inverse square of the unit of x. The value of the derivative of the Voigt profile with respect to sigma. Valid input: sigma >= 0 and gamma >= 0, not both zero.
+- **Errors:** An input is outside the limits (sigma >= 0 and gamma >= 0, not both zero) (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`; or use the two-output form and read `err.kind_name`.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.voigt_profile_dsigma(0.5, 1, 0.5));
+```
+```text
+-0.139284051158
+```
+
+- **Method:** The same Rust core as every other language.
+
+### `voigt_profile_dgamma`
+
+- **In plain words:** Gives the derivative of the Voigt line profile with respect to gamma.
+
+- **Call:** `y = ricemath.special.voigt_profile_dgamma(x, sigma, gamma)`, or `[y, err] = ricemath.special.voigt_profile_dgamma(x, sigma, gamma)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | any | real input | finite real number. |
+| `sigma` | `double` or `single` array | same unit as `x` | real input | finite real number. |
+| `gamma` | `double` or `single` array | same unit as `x` | real input | finite real number. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). Unit: the inverse square of the unit of x. The value of the derivative of the Voigt profile with respect to gamma. Valid input: sigma >= 0 and gamma >= 0, not both zero.
+- **Errors:** An input is outside the limits (sigma >= 0 and gamma >= 0, not both zero) (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`; or use the two-output form and read `err.kind_name`.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.voigt_profile_dgamma(0.5, 1, 0.5));
+```
+```text
+-0.148052938988
+```
+
+- **Method:** The same Rust core as every other language.
+
 ### `log1pexp`
 
 - **In plain words:** Gives ln(1 + e^x) without overflow. It is the softplus function.
@@ -3193,6 +3567,34 @@ fprintf('%.12g\n', ricemath.special.trig_integral_g(1.5));
 | `rm_special_zeta` / `rm_special_zeta_f32` | `ricemath.special.zeta(s)` | `s` | `y`, `err` |
 | `rm_special_zetac` / `rm_special_zetac_f32` | `ricemath.special.zetac(s)` | `s` | `y`, `err` |
 | `rm_special_version` | `ricemath.special.version()` | none | version character vector |
+| `rm_special_lambert_w0` / `rm_special_lambert_w0_f32` | `ricemath.special.lambert_w0(x)` | `x` | `y`, `err` |
+| `rm_special_lambert_wm1` / `rm_special_lambert_wm1_f32` | `ricemath.special.lambert_wm1(x)` | `x` | `y`, `err` |
+| `rm_special_wright_omega` / `rm_special_wright_omega_f32` | `ricemath.special.wright_omega(x)` | `x` | `y`, `err` |
+| `rm_special_lambert_w0_prime` / `rm_special_lambert_w0_prime_f32` | `ricemath.special.lambert_w0_prime(x)` | `x` | `y`, `err` |
+| `rm_special_lambert_wm1_prime` / `rm_special_lambert_wm1_prime_f32` | `ricemath.special.lambert_wm1_prime(x)` | `x` | `y`, `err` |
+| `rm_special_wright_omega_prime` / `rm_special_wright_omega_prime_f32` | `ricemath.special.wright_omega_prime(x)` | `x` | `y`, `err` |
+| `rm_special_lambert_w0_branch` / `rm_special_lambert_w0_branch_f32` | `ricemath.special.lambert_w0_branch(p)` | `p` | `y`, `err` |
+| `rm_special_lambert_wm1_branch` / `rm_special_lambert_wm1_branch_f32` | `ricemath.special.lambert_wm1_branch(p)` | `p` | `y`, `err` |
+| `rm_special_lambert_w0_prime_branch` / `rm_special_lambert_w0_prime_branch_f32` | `ricemath.special.lambert_w0_prime_branch(p)` | `p` | `y`, `err` |
+| `rm_special_lambert_wm1_prime_branch` / `rm_special_lambert_wm1_prime_branch_f32` | `ricemath.special.lambert_wm1_prime_branch(p)` | `p` | `y`, `err` |
+| `rm_special_voigt_profile` / `rm_special_voigt_profile_f32` | `ricemath.special.voigt_profile(x, sigma, gamma)` | `x, sigma, gamma` | `y`, `err` |
+| `rm_special_voigt_profile_dx` / `rm_special_voigt_profile_dx_f32` | `ricemath.special.voigt_profile_dx(x, sigma, gamma)` | `x, sigma, gamma` | `y`, `err` |
+| `rm_special_voigt_profile_dsigma` / `rm_special_voigt_profile_dsigma_f32` | `ricemath.special.voigt_profile_dsigma(x, sigma, gamma)` | `x, sigma, gamma` | `y`, `err` |
+| `rm_special_voigt_profile_dgamma` / `rm_special_voigt_profile_dgamma_f32` | `ricemath.special.voigt_profile_dgamma(x, sigma, gamma)` | `x, sigma, gamma` | `y`, `err` |
+| `rm_special_lambert_w0` / `rm_special_lambert_w0_f32` | `ricemath.special.lambert_w0(x)` | `x` | `y`, `err` |
+| `rm_special_lambert_wm1` / `rm_special_lambert_wm1_f32` | `ricemath.special.lambert_wm1(x)` | `x` | `y`, `err` |
+| `rm_special_wright_omega` / `rm_special_wright_omega_f32` | `ricemath.special.wright_omega(x)` | `x` | `y`, `err` |
+| `rm_special_lambert_w0_prime` / `rm_special_lambert_w0_prime_f32` | `ricemath.special.lambert_w0_prime(x)` | `x` | `y`, `err` |
+| `rm_special_lambert_wm1_prime` / `rm_special_lambert_wm1_prime_f32` | `ricemath.special.lambert_wm1_prime(x)` | `x` | `y`, `err` |
+| `rm_special_wright_omega_prime` / `rm_special_wright_omega_prime_f32` | `ricemath.special.wright_omega_prime(x)` | `x` | `y`, `err` |
+| `rm_special_lambert_w0_branch` / `rm_special_lambert_w0_branch_f32` | `ricemath.special.lambert_w0_branch(p)` | `p` | `y`, `err` |
+| `rm_special_lambert_wm1_branch` / `rm_special_lambert_wm1_branch_f32` | `ricemath.special.lambert_wm1_branch(p)` | `p` | `y`, `err` |
+| `rm_special_lambert_w0_prime_branch` / `rm_special_lambert_w0_prime_branch_f32` | `ricemath.special.lambert_w0_prime_branch(p)` | `p` | `y`, `err` |
+| `rm_special_lambert_wm1_prime_branch` / `rm_special_lambert_wm1_prime_branch_f32` | `ricemath.special.lambert_wm1_prime_branch(p)` | `p` | `y`, `err` |
+| `rm_special_voigt_profile` / `rm_special_voigt_profile_f32` | `ricemath.special.voigt_profile(x, sigma, gamma)` | `x, sigma, gamma` | `y`, `err` |
+| `rm_special_voigt_profile_dx` / `rm_special_voigt_profile_dx_f32` | `ricemath.special.voigt_profile_dx(x, sigma, gamma)` | `x, sigma, gamma` | `y`, `err` |
+| `rm_special_voigt_profile_dsigma` / `rm_special_voigt_profile_dsigma_f32` | `ricemath.special.voigt_profile_dsigma(x, sigma, gamma)` | `x, sigma, gamma` | `y`, `err` |
+| `rm_special_voigt_profile_dgamma` / `rm_special_voigt_profile_dgamma_f32` | `ricemath.special.voigt_profile_dgamma(x, sigma, gamma)` | `x, sigma, gamma` | `y`, `err` |
 
 `rm_special_error_kind` and `rm_special_error_kind_name` are C utilities used internally;
 the public MATLAB error form exposes the status and kind name directly.

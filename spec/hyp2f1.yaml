@@ -12,11 +12,11 @@ citations:
   - source: "NIST Digital Library of Mathematical Functions, section 15.2 (https://dlmf.nist.gov/15.2): definitions 15.2.1 and 15.2.2 of F(a, b; c; z) and the regularized form"
     locator: "15.2.1, 15.2.2"
     read: via
-    via: "the task text SPECIAL-GAUSS-HYPERGEOMETRIC-RS-1, which quotes the two definitions; the DLMF page was not opened"
+    via: "the text that asked for this function, which quotes the two definitions; the DLMF page was not opened"
   - source: "DLMF section 15.8 (https://dlmf.nist.gov/15.8): linear transformations of F; section 15.4 (value at x = 1) and section 15.5 (contiguous relations) are not used"
     locator: missing
     read: via
-    via: "the task text SPECIAL-GAUSS-HYPERGEOMETRIC-RS-2, which names the section; the page was not opened"
+    via: "the text that asked for this function, which names the section; the page was not opened"
     note: "pfaff: F(a, b; c; x) = (1-x)^(-a) F(a, c-b; c; x/(x-1)), confirmed with the generator, source not read (40 points, tests/data/hyp2f1/hyp2f1_confirm.tsv, src/hyp2f1.rs test transformations_are_confirmed). one_minus: the two-term form in 1-x with Gamma(c) Gamma(c-a-b) / (Gamma(c-a) Gamma(c-b)) and (1-x)^(c-a-b) Gamma(c) Gamma(a+b-c) / (Gamma(a) Gamma(b)), confirmed with the generator, source not read (40 points, same table and test); c - a - b a whole number (the limit form) is refused as not supported. No copy of DLMF 15.8 is in docs/sources/; the task text names this task as the way (read: via)."
 validation:
   - route: O # mpmath hyp2f1 at 60 digits: stage 2 full set (tools/oracle/gen_hyp2f1_transform.py, 3263 points, both functions) and stage 1 set (gen_hyp2f1.py, 3333 points; tests/hyp2f1_core.rs)

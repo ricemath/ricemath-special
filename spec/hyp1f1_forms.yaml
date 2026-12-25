@@ -12,11 +12,11 @@ citations:
   - source: "NIST DLMF section 13.2 (https://dlmf.nist.gov/13.2), series 13.2.2; dM/dx = (a/b) M(a + 1, b + 1, x) is derived from it term by term (derived)"
     locator: "13.2.2"
     read: via
-    via: "SPECIAL-KUMMER-HYPERGEOMETRIC-RS-3 task text; confirmed at 112 points by tools/oracle/gen_kummer_forms.py"
+    via: "the text that asked for this function; confirmed at 112 points by tools/oracle/gen_kummer_forms.py"
   - source: "dU/dx = -a U(a + 1, b + 1, x) (not read)"
     locator: missing
     read: via
-    via: "SPECIAL-KUMMER-HYPERGEOMETRIC-RS-3 task text, which gives it as not read; confirmed at 60 points by tools/oracle/gen_kummer_forms.py"
+    via: "the text that asked for this function, which gives it as not read; confirmed at 60 points by tools/oracle/gen_kummer_forms.py"
 validation:
   - route: O
     what: "mpmath hyp1f1, hyperu and mp.diff at 50 digits, tools/oracle/gen_kummer_forms.py"
