@@ -1044,6 +1044,31 @@ fprintf('%.12g\n', ricemath.special.cos_integral(1.5));
 
 - **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
 
+### `cos_integral`
+
+- **In plain words:** Gives the cosine integral Ci(x) for `x` above 0.
+
+- **Call:** `y = ricemath.special.cos_integral(x)`, or `[y, err] = ricemath.special.cos_integral(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | real coordinate | see the function page; NaN is invalid. |
+
+- **Result:** `y`, the same shape as the input, class `double` (class `single` if the input is `single`). No unit. The value of the function.
+- **Errors:** An input is NaN, outside the limits (invalid input), or the result is not finite (no value). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.cos_integral(1.5));
+```
+```text
+0.470356317195
+```
+
+- **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
+
 ### `cos_integral_cin`
 
 - **In plain words:** Gives the entire cosine integral Cin(x), the integral of (1 - cos(t)) / t from 0 to `x`.
@@ -1065,6 +1090,56 @@ fprintf('%.12g\n', ricemath.special.cos_integral_cin(1.5));
 ```
 ```text
 0.512324455814
+```
+
+- **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
+
+### `cos_integral_cin`
+
+- **In plain words:** Gives the entire cosine integral Cin(x), the integral of (1 - cos(t)) / t from 0 to `x`.
+
+- **Call:** `y = ricemath.special.cos_integral_cin(x)`, or `[y, err] = ricemath.special.cos_integral_cin(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | real coordinate | see the function page; NaN is invalid. |
+
+- **Result:** `y`, the same shape as the input, class `double` (class `single` if the input is `single`). No unit. The value of the function.
+- **Errors:** An input is NaN, outside the limits (invalid input), or the result is not finite (no value). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.cos_integral_cin(1.5));
+```
+```text
+0.512324455814
+```
+
+- **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
+
+### `cosh_integral`
+
+- **In plain words:** Gives the hyperbolic cosine integral Chi(x) for `x` above 0.
+
+- **Call:** `y = ricemath.special.cosh_integral(x)`, or `[y, err] = ricemath.special.cosh_integral(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | real coordinate | see the function page; NaN is invalid. |
+
+- **Result:** `y`, the same shape as the input, class `double` (class `single` if the input is `single`). No unit. The value of the function.
+- **Errors:** An input is NaN, outside the limits (invalid input), or the result is not finite (no value). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.cosh_integral(1.5));
+```
+```text
+1.60063293336
 ```
 
 - **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
@@ -1394,6 +1469,31 @@ fprintf('%.12g\n', ricemath.special.expint_ei(1.5));
 
 - **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
 
+### `expint_ei`
+
+- **In plain words:** Gives the exponential integral Ei(x), the principal value of the integral of e^t / t from minus infinity to `x`.
+
+- **Call:** `y = ricemath.special.expint_ei(x)`, or `[y, err] = ricemath.special.expint_ei(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | real coordinate | see the function page; NaN is invalid. |
+
+- **Result:** `y`, the same shape as the input, class `double` (class `single` if the input is `single`). No unit. The value of the function.
+- **Errors:** An input is NaN, outside the limits (invalid input), or the result is not finite (no value). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.expint_ei(1.5));
+```
+```text
+3.30128544913
+```
+
+- **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
+
 ### `expint_ei_scaled`
 
 - **In plain words:** Gives e^-x Ei(x), which does not overflow for large `x`.
@@ -1415,6 +1515,56 @@ fprintf('%.12g\n', ricemath.special.expint_ei_scaled(1.5));
 ```
 ```text
 0.73661635096
+```
+
+- **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
+
+### `expint_ei_scaled`
+
+- **In plain words:** Gives e^-x Ei(x), which does not overflow for large `x`.
+
+- **Call:** `y = ricemath.special.expint_ei_scaled(x)`, or `[y, err] = ricemath.special.expint_ei_scaled(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | real coordinate | see the function page; NaN is invalid. |
+
+- **Result:** `y`, the same shape as the input, class `double` (class `single` if the input is `single`). No unit. The value of the function.
+- **Errors:** An input is NaN, outside the limits (invalid input), or the result is not finite (no value). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.expint_ei_scaled(1.5));
+```
+```text
+0.73661635096
+```
+
+- **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
+
+### `expint_ein`
+
+- **In plain words:** Gives the entire exponential integral Ein(x).
+
+- **Call:** `y = ricemath.special.expint_ein(x)`, or `[y, err] = ricemath.special.expint_ein(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | real coordinate | see the function page; NaN is invalid. |
+
+- **Result:** `y`, the same shape as the input, class `double` (class `single` if the input is `single`). No unit. The value of the function.
+- **Errors:** An input is NaN, outside the limits (invalid input), or the result is not finite (no value). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.expint_ein(1.5));
+```
+```text
+1.08270035542
 ```
 
 - **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
@@ -1549,6 +1699,56 @@ fprintf('%.12g\n', ricemath.special.fresnel_c(1.5));
 
 - **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
 
+### `fresnel_c`
+
+- **In plain words:** Gives the Fresnel integral C(x), the integral of cos(pi t^2 / 2) from 0 to `x`.
+
+- **Call:** `y = ricemath.special.fresnel_c(x)`, or `[y, err] = ricemath.special.fresnel_c(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | real coordinate | see the function page; NaN is invalid. |
+
+- **Result:** `y`, the same shape as the input, class `double` (class `single` if the input is `single`). No unit. The value of the function.
+- **Errors:** An input is NaN, outside the limits (invalid input), or the result is not finite (no value). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.fresnel_c(1.5));
+```
+```text
+0.44526117604
+```
+
+- **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
+
+### `fresnel_f`
+
+- **In plain words:** Gives the Fresnel auxiliary function f(x).
+
+- **Call:** `y = ricemath.special.fresnel_f(x)`, or `[y, err] = ricemath.special.fresnel_f(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | real coordinate | see the function page; NaN is invalid. |
+
+- **Result:** `y`, the same shape as the input, class `double` (class `single` if the input is `single`). No unit. The value of the function.
+- **Errors:** An input is NaN, outside the limits (invalid input), or the result is not finite (no value). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.fresnel_f(1.5));
+```
+```text
+0.203418431226
+```
+
+- **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
+
 ### `fresnel_f`
 
 - **In plain words:** Gives the Fresnel auxiliary function f(x).
@@ -1595,6 +1795,56 @@ fprintf('%.12g\n', ricemath.special.fresnel_g(1.5));
 ```
 ```text
 0.0250097969428
+```
+
+- **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
+
+### `fresnel_g`
+
+- **In plain words:** Gives the Fresnel auxiliary function g(x).
+
+- **Call:** `y = ricemath.special.fresnel_g(x)`, or `[y, err] = ricemath.special.fresnel_g(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | real coordinate | see the function page; NaN is invalid. |
+
+- **Result:** `y`, the same shape as the input, class `double` (class `single` if the input is `single`). No unit. The value of the function.
+- **Errors:** An input is NaN, outside the limits (invalid input), or the result is not finite (no value). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.fresnel_g(1.5));
+```
+```text
+0.0250097969428
+```
+
+- **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
+
+### `fresnel_s`
+
+- **In plain words:** Gives the Fresnel integral S(x), the integral of sin(pi t^2 / 2) from 0 to `x`.
+
+- **Call:** `y = ricemath.special.fresnel_s(x)`, or `[y, err] = ricemath.special.fresnel_s(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | real coordinate | see the function page; NaN is invalid. |
+
+- **Result:** `y`, the same shape as the input, class `double` (class `single` if the input is `single`). No unit. The value of the function.
+- **Errors:** An input is NaN, outside the limits (invalid input), or the result is not finite (no value). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.fresnel_s(1.5));
+```
+```text
+0.697504960082
 ```
 
 - **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
@@ -2033,6 +2283,56 @@ fprintf('%.12g\n', ricemath.special.log_integral(1.5));
 
 - **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
 
+### `log_integral`
+
+- **In plain words:** Gives the logarithmic integral li(x), which is Ei(ln x).
+
+- **Call:** `y = ricemath.special.log_integral(x)`, or `[y, err] = ricemath.special.log_integral(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | real coordinate | see the function page; NaN is invalid. |
+
+- **Result:** `y`, the same shape as the input, class `double` (class `single` if the input is `single`). No unit. The value of the function.
+- **Errors:** An input is NaN, outside the limits (invalid input), or the result is not finite (no value). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.log_integral(1.5));
+```
+```text
+0.125064986315
+```
+
+- **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
+
+### `log_integral_offset`
+
+- **In plain words:** Gives li(x) minus li(2).
+
+- **Call:** `y = ricemath.special.log_integral_offset(x)`, or `[y, err] = ricemath.special.log_integral_offset(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | real coordinate | see the function page; NaN is invalid. |
+
+- **Result:** `y`, the same shape as the input, class `double` (class `single` if the input is `single`). No unit. The value of the function.
+- **Errors:** An input is NaN, outside the limits (invalid input), or the result is not finite (no value). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.log_integral_offset(2.5));
+```
+```text
+0.622130887389
+```
+
+- **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
+
 ### `log_integral_offset`
 
 - **In plain words:** Gives li(x) minus li(2).
@@ -2210,6 +2510,31 @@ fprintf('%.12g\n', ricemath.special.sin_integral(1.5));
 
 - **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
 
+### `sin_integral`
+
+- **In plain words:** Gives the sine integral Si(x), the integral of sin(t) / t from 0 to `x`.
+
+- **Call:** `y = ricemath.special.sin_integral(x)`, or `[y, err] = ricemath.special.sin_integral(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | real coordinate | see the function page; NaN is invalid. |
+
+- **Result:** `y`, the same shape as the input, class `double` (class `single` if the input is `single`). No unit. The value of the function.
+- **Errors:** An input is NaN, outside the limits (invalid input), or the result is not finite (no value). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.sin_integral(1.5));
+```
+```text
+1.32468353117
+```
+
+- **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
+
 ### `sin_integral_si`
 
 - **In plain words:** Gives the shifted sine integral si(x), which is Si(x) minus pi / 2.
@@ -2231,6 +2556,56 @@ fprintf('%.12g\n', ricemath.special.sin_integral_si(1.5));
 ```
 ```text
 -0.246112795623
+```
+
+- **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
+
+### `sin_integral_si`
+
+- **In plain words:** Gives the shifted sine integral si(x), which is Si(x) minus pi / 2.
+
+- **Call:** `y = ricemath.special.sin_integral_si(x)`, or `[y, err] = ricemath.special.sin_integral_si(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | real coordinate | see the function page; NaN is invalid. |
+
+- **Result:** `y`, the same shape as the input, class `double` (class `single` if the input is `single`). No unit. The value of the function.
+- **Errors:** An input is NaN, outside the limits (invalid input), or the result is not finite (no value). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.sin_integral_si(1.5));
+```
+```text
+-0.246112795623
+```
+
+- **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
+
+### `sinh_integral`
+
+- **In plain words:** Gives the hyperbolic sine integral Shi(x), the integral of sinh(t) / t from 0 to `x`.
+
+- **Call:** `y = ricemath.special.sinh_integral(x)`, or `[y, err] = ricemath.special.sinh_integral(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | real coordinate | see the function page; NaN is invalid. |
+
+- **Result:** `y`, the same shape as the input, class `double` (class `single` if the input is `single`). No unit. The value of the function.
+- **Errors:** An input is NaN, outside the limits (invalid input), or the result is not finite (no value). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.sinh_integral(1.5));
+```
+```text
+1.70065251577
 ```
 
 - **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
@@ -2459,6 +2834,56 @@ fprintf('%.12g\n', ricemath.special.trig_integral_f(1.5));
 ```
 ```text
 0.486587398777
+```
+
+- **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
+
+### `trig_integral_f`
+
+- **In plain words:** Gives the auxiliary function f(x) of the sine and cosine integrals.
+
+- **Call:** `y = ricemath.special.trig_integral_f(x)`, or `[y, err] = ricemath.special.trig_integral_f(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | real coordinate | see the function page; NaN is invalid. |
+
+- **Result:** `y`, the same shape as the input, class `double` (class `single` if the input is `single`). No unit. The value of the function.
+- **Errors:** An input is NaN, outside the limits (invalid input), or the result is not finite (no value). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.trig_integral_f(1.5));
+```
+```text
+0.486587398777
+```
+
+- **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
+
+### `trig_integral_g`
+
+- **In plain words:** Gives the auxiliary function g(x) of the sine and cosine integrals.
+
+- **Call:** `y = ricemath.special.trig_integral_g(x)`, or `[y, err] = ricemath.special.trig_integral_g(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | real coordinate | see the function page; NaN is invalid. |
+
+- **Result:** `y`, the same shape as the input, class `double` (class `single` if the input is `single`). No unit. The value of the function.
+- **Errors:** An input is NaN, outside the limits (invalid input), or the result is not finite (no value). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.trig_integral_g(1.5));
+```
+```text
+0.212224590108
 ```
 
 - **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
