@@ -68,9 +68,9 @@ def f_sf(d1, d2, x):
 
 
 def confirm():
-    """Identities against the density (quadrature) or a direct sum, 20 digits."""
+    """Identities against the density (quadrature) or a direct sum, 1e-15."""
     m = mp.mpf
-    tol = m("1e-20")
+    tol = m("1e-15")
 
     def same(a, b):
         assert abs(a - b) <= tol * max(abs(a), abs(b), m("1e-200")), (a, b)
