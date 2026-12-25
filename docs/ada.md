@@ -1043,9 +1043,55 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 <!-- user-page -->
 
-### Measured overloads still to write
+### Measured forms of more functions
 
-The C header has a `_propagate` form for 47 functions. The Ada package has a Measured overload for 32 of them. These 15 have none yet: they have no plain Ada function, or they take a plain integer input that the C binding does not carry. The reason is "no plain Ada function" or "integer input", not a design limit; correlations are also not passed yet (the binding sends a null matrix, so inputs are independent).
+Each C function with a `_propagate` form has a Measured overload with the same name in `Ricemath_Special.Uncertain`. The 15 functions below were added last. Each has a plain call and a Measured call (`X.Y` is an input with a standard deviation `Y`). The plain call comes first, in the package of the plain function. The exact leading inputs of `Polygamma`, `Expint_En` and `Binomial_Cdf` are plain values and carry no deviation. Correlations are not passed: the inputs are independent.
 
-- No plain Ada function: `erfi`, `ln_erfc`, `normal_cdf`, `ln_normal_cdf`, `binomial`, `ln_binomial`, `ln_pochhammer`, `beta_inc_c`, `student_t_cdf`, `f_cdf`, `f_sf`, `expint_e1`.
-- Integer input: `polygamma`, `expint_en`, `binomial_cdf`.
+```ada
+--  Erfcx package (instance Ex): the plain call, then the Measured call.
+P1 : constant Ex.R.Result := Ex.Erfi (1.0);
+M1 : constant U.Result := U.Erfi ((Value => 1.0, Std_Dev => 0.02));
+P2 : constant Ex.R.Result := Ex.Ln_Erfc (1.0);
+M2 : constant U.Result := U.Ln_Erfc ((Value => 1.0, Std_Dev => 0.02));
+P3 : constant Ex.R.Result := Ex.Normal_Cdf (1.0);
+M3 : constant U.Result := U.Normal_Cdf ((Value => 1.0, Std_Dev => 0.02));
+P4 : constant Ex.R.Result := Ex.Ln_Normal_Cdf (1.0);
+M4 : constant U.Result := U.Ln_Normal_Cdf ((Value => 1.0, Std_Dev => 0.02));
+
+--  Gamma_Ratio package (instance Gr).
+P5 : constant Gr.R.Result := Gr.Ln_Pochhammer (3.0, 2.0);
+M5 : constant U.Result :=
+  U.Ln_Pochhammer ((3.0, 0.05), (2.0, 0.05));
+P6 : constant Gr.R.Result := Gr.Binomial (10.0, 3.0);
+M6 : constant U.Result := U.Binomial ((10.0, 0.1), (3.0, 0.1));
+P7 : constant Gr.R.Result := Gr.Ln_Binomial (10.0, 3.0);
+M7 : constant U.Result := U.Ln_Binomial ((10.0, 0.1), (3.0, 0.1));
+
+--  Incomplete_Beta package (instance Ib).
+P8 : constant Ib.R.Result := Ib.Beta_Inc_C (2.0, 3.0, 0.4);
+M8 : constant U.Result :=
+  U.Beta_Inc_C ((2.0, 0.05), (3.0, 0.05), (0.4, 0.01));
+P9 : constant Ib.R.Result := Ib.Student_T_Cdf (5.0, 1.3);
+M9 : constant U.Result := U.Student_T_Cdf ((5.0, 0.1), (1.3, 0.05));
+P10 : constant Ib.R.Result := Ib.F_Cdf (4.0, 6.0, 1.5);
+M10 : constant U.Result :=
+  U.F_Cdf ((4.0, 0.1), (6.0, 0.1), (1.5, 0.05));
+P11 : constant Ib.R.Result := Ib.F_Sf (4.0, 6.0, 1.5);
+M11 : constant U.Result :=
+  U.F_Sf ((4.0, 0.1), (6.0, 0.1), (1.5, 0.05));
+P12 : constant Ib.R.Result := Ib.Binomial_Cdf (3.0, 10.0, 0.3);
+M12 : constant U.Result :=
+  U.Binomial_Cdf (3.0, 10.0, (0.3, 0.01));
+
+--  Incomplete_Gamma package (instance Ig).
+P13 : constant Ig.R.Result := Ig.Expint_E1 (1.5);
+M13 : constant U.Result := U.Expint_E1 ((1.5, 0.05));
+P14 : constant Ig.R.Result := Ig.Expint_En (2, 1.5);
+M14 : constant U.Result := U.Expint_En (2, (1.5, 0.05));
+
+--  Polygamma package (instance Pg).
+P15 : constant Pg.R.Result := Pg.Polygamma (2, 1.5);
+M15 : constant U.Result := U.Polygamma (2, (1.5, 0.05));
+```
+
+`tests/ada_uncertain_coverage.rs` runs in the gate. It reads the C header and `ada/ricemath_special-uncertain.ads` and fails, with the name of the function, when a function with a `_u` or `_propagate` form has no Measured overload in Ada.

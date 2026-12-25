@@ -184,7 +184,7 @@ fn invalid_arguments_give_an_error() {
             })
         );
         assert_eq!(
-            f(1.0, 1.0, 2.0, -1.0),
+            f(1.0, 1.0, 2.0, -1.5),
             Err(Error::NoValue {
                 reason: "not supported"
             })
