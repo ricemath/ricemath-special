@@ -2016,3 +2016,273 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **More detail:** The relative error is at most 5e-15 (1e-13 near `x` = `nu`). For example `bessel_ik_nu(0.5_f64, 1.0)` is (0.9376748882454877, 0.46106850444789456).
 
 **How it fits:** Real-order companion of [bessel_in](#bessel_in) and [bessel_kn](#bessel_kn).
+
+## Fresnel and trigonometric integrals
+
+These functions are in the modules `ricemath_special::fresnel` and `ricemath_special::trig_integrals`. They take `f32` or `f64`. The arguments are plain real numbers with no unit. The values are within 4 ulp of the exact value, except near a zero of `Ci` or `Chi`, where the error is absolute and below 2e-16. The measured error and the method are in `docs/expansion/fresnel-and-trig-integrals-rs.md`. The forms for measured arguments (`_u` and `_propagate`) exist for `fresnel_c`, `fresnel_s`, `sin_integral`, `cos_integral`, `sinh_integral` and `cosh_integral`.
+
+### fresnel_c
+
+**In plain words:** Gives the Fresnel cosine integral C(x), the integral of cos(pi t squared / 2) from 0 to x. Use it for diffraction, antenna work and transition curves (clothoids) of roads and rails.
+
+**Inputs:**
+- `x`: a real number, no unit. It must be finite.
+
+**Result:** It is odd, and it goes to 1/2 for large `x`.
+
+**It fails when:** `x` is not finite (invalid input).
+
+**Uncertain form:** `fresnel_c_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for each input, in the order of the plain call. `fresnel_c_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite x; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** no corner and no jump is known inside the range; the change point between the series and the fit is covered by the same slope An output with no finite slope (a pole or an overflow) is unavailable and the reason is given; a function with one output then gives an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
+**Method:** A power series for small `x` and Chebyshev fits of smooth helper functions for large `x`.
+
+**More detail:** `fresnel_c(1.0)` is 0.7798934003768228. It is odd, and for `x` of 1e17 or more the result is exactly 1/2 (with sign). It is within 4 ulp of the exact value. Example in Rust: `use ricemath_special::fresnel::fresnel_c; let y = fresnel_c(1.0_f64).unwrap();` gives 0.7798934003768228.
+
+**How it fits:** It is one of the functions of the module `fresnel`; see the other functions in this section.
+
+### fresnel_s
+
+**In plain words:** Gives the Fresnel sine integral S(x), the integral of sin(pi t squared / 2) from 0 to x. Use it with `fresnel_c` for diffraction and clothoid curves.
+
+**Inputs:**
+- `x`: a real number, no unit. It must be finite.
+
+**Result:** It is odd, and it goes to 1/2 for large `x`.
+
+**It fails when:** `x` is not finite (invalid input).
+
+**Uncertain form:** `fresnel_s_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for each input, in the order of the plain call. `fresnel_s_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite x; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** no corner and no jump is known inside the range; the change point between the series and the fit is covered by the same slope An output with no finite slope (a pole or an overflow) is unavailable and the reason is given; a function with one output then gives an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
+**Method:** A power series for small `x` and Chebyshev fits of smooth helper functions for large `x`.
+
+**More detail:** `fresnel_s(1.0)` is 0.43825914739035477, and `fresnel_s(2.5)` is 0.6191817558195929. Example in Rust: `use ricemath_special::fresnel::fresnel_s; let y = fresnel_s(1.0_f64).unwrap();` gives 0.43825914739035477.
+
+**How it fits:** It is one of the functions of the module `fresnel`; see the other functions in this section.
+
+### fresnel
+
+**In plain words:** Gives the pair (S(x), C(x)) of the two Fresnel integrals in one call.
+
+**Inputs:**
+- `x`: a real number, no unit. It must be finite.
+
+**Result:** The pair `(S, C)`, both odd in `x`.
+
+**It fails when:** `x` is not finite (invalid input).
+
+**Uncertain form:** none. `fresnel` takes plain numbers only. Reason: pair of `fresnel_s` and `fresnel_c`; use the two `_u` forms.
+
+**Method:** A power series for small `x` and Chebyshev fits of smooth helper functions for large `x`.
+
+**More detail:** `fresnel(2.5)` is (0.6191817558195929, 0.45741300964177705). The two values have the bits of `fresnel_s` and `fresnel_c`. Example in Rust: `use ricemath_special::fresnel::fresnel; let y = fresnel(2.5_f64).unwrap();` gives (0.6191817558195929, 0.45741300964177705).
+
+**How it fits:** It is one of the functions of the module `fresnel`; see the other functions in this section.
+
+### fresnel_f
+
+**In plain words:** Gives the Fresnel auxiliary function f(x). It is smooth, and `fresnel_c` and `fresnel_s` for large `x` are made from it.
+
+**Inputs:**
+- `x`: a real number, no unit. It must be finite and 0 or more.
+
+**Result:** f(x) for `x` of 0 or more. `f(0)` is 1/2, and `f(x)` goes to 1/(pi x) for large `x`.
+
+**It fails when:** `x` is negative or not finite (invalid input).
+
+**Uncertain form:** none. `fresnel_f` takes plain numbers only. Reason: auxiliary function; no first-order rule is added.
+
+**Method:** A power series for small `x` and Chebyshev fits of smooth helper functions for large `x`.
+
+**More detail:** `fresnel_f(0.0)` is 0.5. For `x` of 1 or more the code uses a fit made with a high-precision reference. Example in Rust: `use ricemath_special::fresnel::fresnel_f; let y = fresnel_f(0.0_f64).unwrap();` gives 0.5.
+
+**How it fits:** It is one of the functions of the module `fresnel`; see the other functions in this section.
+
+### fresnel_g
+
+**In plain words:** Gives the Fresnel auxiliary function g(x), the companion of `fresnel_f`.
+
+**Inputs:**
+- `x`: a real number, no unit. It must be finite and 0 or more.
+
+**Result:** g(x) for `x` of 0 or more. `g(0)` is 1/2, and `g(x)` goes to 1/(pi squared x cubed) for large `x`.
+
+**It fails when:** `x` is negative or not finite (invalid input).
+
+**Uncertain form:** none. `fresnel_g` takes plain numbers only. Reason: auxiliary function; no first-order rule is added.
+
+**Method:** A power series for small `x` and Chebyshev fits of smooth helper functions for large `x`.
+
+**More detail:** `fresnel_g(0.0)` is 0.5. Example in Rust: `use ricemath_special::fresnel::fresnel_g; let y = fresnel_g(0.0_f64).unwrap();` gives 0.5.
+
+**How it fits:** It is one of the functions of the module `fresnel`; see the other functions in this section.
+
+### sin_integral
+
+**In plain words:** Gives the sine integral Si(x), the integral of sin(t)/t from 0 to x. Use it in signal processing (the Gibbs effect) and in diffraction.
+
+**Inputs:**
+- `x`: a real number, no unit. It must be finite.
+
+**Result:** Si(x). It is odd, and it goes to pi/2 for large `x`.
+
+**It fails when:** `x` is not finite (invalid input).
+
+**Uncertain form:** `sin_integral_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for each input, in the order of the plain call. `sin_integral_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite x; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** no corner and no jump is known inside the range; the change point between the series and the fit is covered by the same slope An output with no finite slope (a pole or an overflow) is unavailable and the reason is given; a function with one output then gives an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
+**Method:** A power series for small `x` and Chebyshev fits of smooth helper functions for large `x`.
+
+**More detail:** `sin_integral(1.0)` is 0.946083070367183 and `sin_integral(10.0)` is 1.658347594218874. Example in Rust: `use ricemath_special::trig_integrals::sin_integral; let y = sin_integral(1.0_f64).unwrap();` gives 0.946083070367183.
+
+**How it fits:** It is one of the functions of the module `trig_integrals`; see the other functions in this section.
+
+### sin_integral_si
+
+**In plain words:** Gives si(x), which is Si(x) minus pi/2, without the loss of digits that the subtraction has for large `x`.
+
+**Inputs:**
+- `x`: a real number, no unit. It must be finite.
+
+**Result:** si(x) = Si(x) - pi/2. For negative `x`, si(-x) = -si(x) - pi.
+
+**It fails when:** `x` is not finite (invalid input).
+
+**Uncertain form:** none. `sin_integral_si` takes plain numbers only. Reason: shifted form of `sin_integral`; use `sin_integral_u`.
+
+**Method:** A power series for small `x` and Chebyshev fits of smooth helper functions for large `x`.
+
+**More detail:** `sin_integral_si(10.0)` is 0.08755126742397743. Example in Rust: `use ricemath_special::trig_integrals::sin_integral_si; let y = sin_integral_si(10.0_f64).unwrap();` gives 0.08755126742397743.
+
+**How it fits:** It is one of the functions of the module `trig_integrals`; see the other functions in this section.
+
+### cos_integral
+
+**In plain words:** Gives the cosine integral Ci(x) for positive `x`. Use it in signal processing and in the study of oscillating integrals.
+
+**Inputs:**
+- `x`: a real number, no unit. It must be finite and greater than 0.
+
+**Result:** Ci(x), which goes to 0 for large `x` and is 0 near 0.6165. Near a zero the error is absolute, below 2e-16.
+
+**It fails when:** `x` is not finite, or it is 0 or negative (invalid input).
+
+**Uncertain form:** `cos_integral_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for each input, in the order of the plain call. `cos_integral_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite x; x greater than 0; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** no corner and no jump is known inside the range; the change point between the series and the fit is covered by the same slope An output with no finite slope (a pole or an overflow) is unavailable and the reason is given; a function with one output then gives an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
+**Method:** A power series for small `x` and Chebyshev fits of smooth helper functions for large `x`.
+
+**More detail:** `cos_integral(1.0)` is 0.33740392290096813 and `cos_integral(10.0)` is -0.045456433004455373. Example in Rust: `use ricemath_special::trig_integrals::cos_integral; let y = cos_integral(1.0_f64).unwrap();` gives 0.33740392290096813.
+
+**How it fits:** It is one of the functions of the module `trig_integrals`; see the other functions in this section.
+
+### cos_integral_cin
+
+**In plain words:** Gives the entire cosine integral Cin(x), the integral of (1 - cos t)/t from 0 to x. It is defined for all `x`, also at 0 and below.
+
+**Inputs:**
+- `x`: a real number, no unit. It must be finite.
+
+**Result:** Cin(x). It is even, and Cin(x) = ln|x| + gamma - Ci(|x|).
+
+**It fails when:** `x` is not finite (invalid input).
+
+**Uncertain form:** none. `cos_integral_cin` takes plain numbers only. Reason: companion form of `cos_integral`; use `cos_integral_u`.
+
+**Method:** A power series for small `x` and Chebyshev fits of smooth helper functions for large `x`.
+
+**More detail:** `cos_integral_cin(2.0)` equals `cos_integral_cin(-2.0)`, and `cos_integral_cin(0.0)` is 0. Example in Rust: `use ricemath_special::trig_integrals::cos_integral_cin; let y = cos_integral_cin(0.0_f64).unwrap();` gives 0.0.
+
+**How it fits:** It is one of the functions of the module `trig_integrals`; see the other functions in this section.
+
+### sinh_integral
+
+**In plain words:** Gives the hyperbolic sine integral Shi(x), the integral of sinh(t)/t from 0 to x.
+
+**Inputs:**
+- `x`: a real number, no unit. It must be finite.
+
+**Result:** Shi(x). It is odd, and it grows like exp(x)/(2x).
+
+**It fails when:** `x` is not finite (invalid input), or the result is above the largest finite number (no value, for `|x|` above about 713).
+
+**Uncertain form:** `sinh_integral_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for each input, in the order of the plain call. `sinh_integral_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite x; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** no corner and no jump is known inside the range; the change point between the series and the fit is covered by the same slope An output with no finite slope (a pole or an overflow) is unavailable and the reason is given; a function with one output then gives an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
+**Method:** A power series for small `x` and Chebyshev fits of smooth helper functions for large `x`.
+
+**More detail:** `sinh_integral(1.0)` is 1.0572508753757285. Example in Rust: `use ricemath_special::trig_integrals::sinh_integral; let y = sinh_integral(1.0_f64).unwrap();` gives 1.0572508753757285.
+
+**How it fits:** It is one of the functions of the module `trig_integrals`; see the other functions in this section.
+
+### cosh_integral
+
+**In plain words:** Gives the hyperbolic cosine integral Chi(x) for positive `x`.
+
+**Inputs:**
+- `x`: a real number, no unit. It must be finite and greater than 0.
+
+**Result:** Chi(x) = gamma + ln x + the integral of (cosh t - 1)/t from 0 to x. It is 0 near 0.5238, where the error is absolute, below 2e-16.
+
+**It fails when:** `x` is not finite, or it is 0 or negative (invalid input), or the result is above the largest finite number (no value).
+
+**Uncertain form:** `cosh_integral_u` (Rust) and the same name with measured inputs in the other languages take one measured number (value, std_dev) for each input, in the order of the plain call. `cosh_integral_propagate` takes arrays and an optional correlation matrix. **Limits that give a warning:** finite x; x greater than 0; a value within 2 std_dev of a limit gives a near_limit warning that names the input. **Corners and jumps:** no corner and no jump is known inside the range; the change point between the series and the fit is covered by the same slope An output with no finite slope (a pole or an overflow) is unavailable and the reason is given; a function with one output then gives an error. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
+**Method:** A power series for small `x` and Chebyshev fits of smooth helper functions for large `x`.
+
+**More detail:** `cosh_integral(1.0)` is 0.8378669409802082. Example in Rust: `use ricemath_special::trig_integrals::cosh_integral; let y = cosh_integral(1.0_f64).unwrap();` gives 0.8378669409802082.
+
+**How it fits:** It is one of the functions of the module `trig_integrals`; see the other functions in this section.
+
+### sin_cos_integral
+
+**In plain words:** Gives the pair (Si(x), Ci(x)) in one call, for positive `x`.
+
+**Inputs:**
+- `x`: a real number, no unit. It must be finite and greater than 0.
+
+**Result:** The pair `(Si, Ci)`.
+
+**It fails when:** `x` is not finite, or it is 0 or negative (invalid input).
+
+**Uncertain form:** none. `sin_cos_integral` takes plain numbers only. Reason: pair of `sin_integral` and `cos_integral`; use the two `_u` forms.
+
+**Method:** A power series for small `x` and Chebyshev fits of smooth helper functions for large `x`.
+
+**More detail:** `sin_cos_integral(1.0)` is (0.946083070367183, 0.33740392290096813). Example in Rust: `use ricemath_special::trig_integrals::sin_cos_integral; let y = sin_cos_integral(1.0_f64).unwrap();` gives (0.946083070367183, 0.33740392290096813).
+
+**How it fits:** It is one of the functions of the module `trig_integrals`; see the other functions in this section.
+
+### trig_integral_f
+
+**In plain words:** Gives the auxiliary function f(x) = Ci(x) sin x - si(x) cos x for positive `x`. It is smooth, and it is the base of the large-`x` values of Si and Ci.
+
+**Inputs:**
+- `x`: a real number, no unit. It must be finite and greater than 0.
+
+**Result:** f(x), which goes to 1/x for large `x`.
+
+**It fails when:** `x` is not finite, or it is 0 or negative (invalid input).
+
+**Uncertain form:** none. `trig_integral_f` takes plain numbers only. Reason: auxiliary function; no first-order rule is added.
+
+**Method:** A power series for small `x` and Chebyshev fits of smooth helper functions for large `x`.
+
+**More detail:** For large `x` the value is within a few ulp of 1/x times a series in 1/x squared. Example in Rust: `use ricemath_special::trig_integrals::trig_integral_f; let y = trig_integral_f(100.0_f64).unwrap();` gives 0.009998002392839962.
+
+**How it fits:** It is one of the functions of the module `trig_integrals`; see the other functions in this section.
+
+### trig_integral_g
+
+**In plain words:** Gives the auxiliary function g(x) = -Ci(x) cos x - si(x) sin x for positive `x`, the companion of `trig_integral_f`.
+
+**Inputs:**
+- `x`: a real number, no unit. It must be finite and greater than 0.
+
+**Result:** g(x), which goes to 1/x squared for large `x`.
+
+**It fails when:** `x` is not finite, or it is 0 or negative (invalid input).
+
+**Uncertain form:** none. `trig_integral_g` takes plain numbers only. Reason: auxiliary function; no first-order rule is added.
+
+**Method:** A power series for small `x` and Chebyshev fits of smooth helper functions for large `x`.
+
+**More detail:** For large `x` the value is close to 1/x squared. Example in Rust: `use ricemath_special::trig_integrals::trig_integral_g; let y = trig_integral_g(100.0_f64).unwrap();` gives 9.994011949958949e-5.
+
+**How it fits:** It is one of the functions of the module `trig_integrals`; see the other functions in this section.
