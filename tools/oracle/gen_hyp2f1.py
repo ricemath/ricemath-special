@@ -11,9 +11,11 @@ function, a, b, c, x, value, kind (region or poly). Each point has one row for e
 import argparse
 import pathlib
 import platform
+from typing import Any, TypeAlias
 
 import mpmath as mp
 
+Mpf: TypeAlias = Any
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 DPS = 60
 SEED = 20261224
@@ -30,9 +32,7 @@ class Lcg:
 
     def random(self) -> float:
         """Return the next number in [0, 1)."""
-        self.state = (self.state * 6364136223846793005 + 1442695040888963407) % (
-            1 << 64
-        )
+        self.state = (self.state * 6364136223846793005 + 1442695040888963407) % (1 << 64)
         return (self.state >> 11) / float(1 << 53)
 
     def uniform(self, lo: float, hi: float) -> float:
@@ -88,11 +88,99 @@ def poly_points(rng: Lcg) -> list[tuple[float, float, float, float, str]]:
     return out
 
 
+SEED2 = 20261225
+N_STAGE2 = 3200
+N_CONFIRM = 32
+TRANSFORMS = ("euler", "pfaff_a", "pfaff_b")
+
+
+def stage2_points(rng: Lcg) -> list[tuple[float, float, float, float]]:
+    """Full-region points with extra weight near x = -1 and x = 0.9, plus x = -1 and spot points."""
+    out = []
+    for i in range(N_STAGE2):
+        scale = (30.0, 8.0, 2.0)[i % 3]
+        a = round(rng.uniform(-scale, scale), 4)
+        b = round(rng.uniform(-scale, scale), 4)
+        pick = rng.random()
+        if pick < 0.3:
+            x = round(rng.uniform(-1.0, -0.6), 4)
+        elif pick < 0.5:
+            x = round(rng.uniform(0.6, 0.9), 4)
+        else:
+            x = round(rng.uniform(-0.6, 0.6), 4)
+        out.append((a, b, pick_c(rng), x))
+    out.extend(((1.0, 2.0, 3.0, -1.0), (1.0, 1.0, 2.0, -1.0)))
+    out.extend(
+        (
+            round(rng.uniform(-30, 30), 4),
+            round(rng.uniform(-30, 30), 4),
+            pick_c(rng),
+            -1.0,
+        )
+        for _ in range(40)
+    )
+    return out
+
+
+def transformed(name: str, a: Mpf, b: Mpf, c: Mpf, x: Mpf) -> Mpf:
+    """Return the transformed expression of an identity, evaluated by mpmath."""
+    if name == "euler":
+        return (1 - x) ** (c - a - b) * mp.hyp2f1(c - a, c - b, c, x)
+    if name == "pfaff_a":
+        return (1 - x) ** (-a) * mp.hyp2f1(a, c - b, c, x / (x - 1))
+    return (1 - x) ** (-b) * mp.hyp2f1(c - a, b, c, x / (x - 1))
+
+
+def stage2(date: str) -> None:
+    """Write the full reference set and the confirmation table of each transformation."""
+    rng = Lcg(SEED2)
+    pts = stage2_points(rng)
+    head = [
+        "# hyp2f1 transform reference table: tools/oracle/gen_hyp2f1.py --stage2, version 1",
+        (
+            f"# date {date}; python {platform.python_version()}; mpmath {mp.__version__}; "
+            f"precision {DPS} digits; seed {SEED2}"
+        ),
+    ]
+    lines = [*head, "function\ta\tb\tc\tx\tvalue"]
+    conf = [*head, "transform\ta\tb\tc\tx\tdirect\ttransformed"]
+    with mp.workdps(DPS):
+        for a, b, c, x in pts:
+            f = mp.hyp2f1(mp.mpf(a), mp.mpf(b), mp.mpf(c), mp.mpf(x))
+            r = f / mp.gamma(mp.mpf(c))
+            for name, v in (("hyp2f1", f), ("hyp2f1_regularized", r)):
+                text = mp.nstr(v, 30, min_fixed=1, max_fixed=0)
+                lines.append(f"{name}\t{a!r}\t{b!r}\t{c!r}\t{x!r}\t{text}")
+        for name in TRANSFORMS:
+            for _ in range(N_CONFIRM):
+                a = round(rng.uniform(-12, 12), 3)
+                b = round(rng.uniform(-12, 12), 3)
+                c = pick_c(rng)
+                x = round(rng.uniform(-1.0, 0.9), 3)
+                ma, mb, mc, mx = (mp.mpf(v) for v in (a, b, c, x))
+                lhs = mp.hyp2f1(ma, mb, mc, mx)
+                rhs = transformed(name, ma, mb, mc, mx)
+                if abs(lhs - rhs) > mp.mpf(10) ** (-40) * abs(lhs):
+                    message = f"identity {name} fails at {a} {b} {c} {x}"
+                    raise SystemExit(message)
+                t1 = mp.nstr(lhs, 30, min_fixed=1, max_fixed=0)
+                t2 = mp.nstr(rhs, 30, min_fixed=1, max_fixed=0)
+                conf.append(f"{name}\t{a!r}\t{b!r}\t{c!r}\t{x!r}\t{t1}\t{t2}")
+    d = ROOT / "tests" / "data" / "hyp2f1"
+    (d / "hyp2f1_transform.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (d / "hyp2f1_confirm.tsv").write_text("\n".join(conf) + "\n", encoding="utf-8")
+    print(f"wrote {len(pts)} points and {N_CONFIRM * len(TRANSFORMS)} confirmations")
+
+
 def main() -> None:
     """Write the table."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", required=True)
+    parser.add_argument("--stage2", action="store_true")
     args = parser.parse_args()
+    if args.stage2:
+        stage2(args.date)
+        return
     rng = Lcg(SEED)
     points = region_points(rng) + poly_points(rng)
     lines = [
