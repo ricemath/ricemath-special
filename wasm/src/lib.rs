@@ -313,8 +313,7 @@ fn dispatch_u<T: Float>(
         45 => g!(struve::struve_h1_propagate),
         46 => g!(struve::struve_l0_propagate),
         47 => g!(struve::struve_l1_propagate),
-        48..=59 => Err(bad("no measured form for this function")),
-        _ => Err(bad("unknown function number")),
+        _ => Err(bad("no measured form, or unknown function number")),
     }
 }
 // Functions whose leading inputs are exact whole numbers or counts.
