@@ -2455,7 +2455,6 @@ public static partial class SpecialFunctions
         return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
     }
 
-<<<<<<< HEAD
     /// <summary>The C function <c>rm_special_lambert_w0</c>.</summary>
     /// <param name="x">An input of the function.</param>
     /// <returns>The value of the function.</returns>
@@ -2679,7 +2678,7 @@ public static partial class SpecialFunctions
     /// <summary>The C function <c>rm_special_faddeeva_w</c>.</summary>
     /// <param name="re">An input of the function.</param>
     /// <param name="im">An input of the function.</param>
-    /// <returns>The value of the function.</returns>
+    /// <returns>The two values of the function as a tuple.</returns>
     /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
     public static (double Re, double Im) FaddeevaW(double re, double im)
     {
@@ -2691,7 +2690,7 @@ public static partial class SpecialFunctions
     /// <summary>The C function <c>rm_special_faddeeva_w_f32</c>.</summary>
     /// <param name="re">An input of the function.</param>
     /// <param name="im">An input of the function.</param>
-    /// <returns>The value of the function.</returns>
+    /// <returns>The two values of the function as a tuple.</returns>
     /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
     public static (float Re, float Im) FaddeevaW(float re, float im)
     {
@@ -2703,7 +2702,7 @@ public static partial class SpecialFunctions
     /// <summary>The C function <c>rm_special_erf_complex</c>.</summary>
     /// <param name="re">An input of the function.</param>
     /// <param name="im">An input of the function.</param>
-    /// <returns>The value of the function.</returns>
+    /// <returns>The two values of the function as a tuple.</returns>
     /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
     public static (double Re, double Im) ErfComplex(double re, double im)
     {
@@ -2715,7 +2714,7 @@ public static partial class SpecialFunctions
     /// <summary>The C function <c>rm_special_erf_complex_f32</c>.</summary>
     /// <param name="re">An input of the function.</param>
     /// <param name="im">An input of the function.</param>
-    /// <returns>The value of the function.</returns>
+    /// <returns>The two values of the function as a tuple.</returns>
     /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
     public static (float Re, float Im) ErfComplex(float re, float im)
     {
@@ -2727,7 +2726,7 @@ public static partial class SpecialFunctions
     /// <summary>The C function <c>rm_special_erfc_complex</c>.</summary>
     /// <param name="re">An input of the function.</param>
     /// <param name="im">An input of the function.</param>
-    /// <returns>The value of the function.</returns>
+    /// <returns>The two values of the function as a tuple.</returns>
     /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
     public static (double Re, double Im) ErfcComplex(double re, double im)
     {
@@ -2739,7 +2738,7 @@ public static partial class SpecialFunctions
     /// <summary>The C function <c>rm_special_erfc_complex_f32</c>.</summary>
     /// <param name="re">An input of the function.</param>
     /// <param name="im">An input of the function.</param>
-    /// <returns>The value of the function.</returns>
+    /// <returns>The two values of the function as a tuple.</returns>
     /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
     public static (float Re, float Im) ErfcComplex(float re, float im)
     {
@@ -2751,7 +2750,7 @@ public static partial class SpecialFunctions
     /// <summary>The C function <c>rm_special_erfi_complex</c>.</summary>
     /// <param name="re">An input of the function.</param>
     /// <param name="im">An input of the function.</param>
-    /// <returns>The value of the function.</returns>
+    /// <returns>The two values of the function as a tuple.</returns>
     /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
     public static (double Re, double Im) ErfiComplex(double re, double im)
     {
@@ -2763,7 +2762,7 @@ public static partial class SpecialFunctions
     /// <summary>The C function <c>rm_special_erfi_complex_f32</c>.</summary>
     /// <param name="re">An input of the function.</param>
     /// <param name="im">An input of the function.</param>
-    /// <returns>The value of the function.</returns>
+    /// <returns>The two values of the function as a tuple.</returns>
     /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
     public static (float Re, float Im) ErfiComplex(float re, float im)
     {
@@ -2875,7 +2874,7 @@ public static partial class SpecialFunctions
         int code = Native.VoigtProfileDgammaF32(x, sigma, gamma, out float result, ref detail);
         return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
     }
-=======
+
     /// <summary>The C function <c>rm_special_fresnel_c</c>.</summary>
     /// <param name="x">An input of the function.</param>
     /// <returns>The value of the function.</returns>
@@ -3293,5 +3292,4 @@ public static partial class SpecialFunctions
         int code = Native.SinCosIntegralF32(x, out float first, out float second, ref detail);
         return code == 0 ? (first, second) : throw SpecialException.FromCode(code, in detail);
     }
->>>>>>> origin/dev-001
 }
