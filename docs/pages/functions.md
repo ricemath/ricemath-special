@@ -1780,7 +1780,7 @@ The Lambert W function `W(x)` is the inverse of `w exp(w)`: it solves `w exp(w) 
 
 ## Ada: functions added from the C library
 
-**What it is:** The Ada package `Ricemath_Special.Erf_Inv` now has `Erf_Inv`, `Erfc_Inv`, `Normal_Quantile`, `Normal_Quantile_Upper` and `Ln_Normal_Quantile`. All inputs and results have no unit. Errors: `Invalid_Input` for an input outside its domain, `No_Value` at the infinite ends, `No_Convergence` after 100 solver steps. Example: `Normal_Quantile (0.975)` gives 1.95996398454005 in `Long_Float`. The measured (`Uncertain`) forms of these five are not in Ada yet. See [the Ada page](https://github.com/ricemath/ricemath-special/blob/main/docs/ada.md).
+**What it is:** The Ada package `Ricemath_Special.Erf_Inv` now has `Erf_Inv`, `Erfc_Inv`, `Normal_Quantile`, `Normal_Quantile_Upper` and `Ln_Normal_Quantile`. All inputs and results have no unit. Errors: `Invalid_Input` for an input outside its domain, `No_Value` at the infinite ends, `No_Convergence` after 100 solver steps. Example: `Normal_Quantile (0.975)` gives 1.95996398454005 in `Long_Float`. See [the Ada page](https://github.com/ricemath/ricemath-special/blob/main/docs/ada.md).
 
 ## Faddeeva function, complex error functions and Voigt profile
 

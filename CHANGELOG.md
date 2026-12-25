@@ -4,6 +4,7 @@ Release notes for users of ricemath-special.
 
 ## Unreleased
 
+- Ada: Measured forms of `Erfi`, `Ln_Erfc`, `Normal_Cdf`, `Ln_Normal_Cdf`, `Ln_Pochhammer`, `Binomial`, `Ln_Binomial`, `Beta_Inc_C`, `Student_T_Cdf`, `F_Cdf`, `F_Sf`, `Binomial_Cdf`, `Expint_E1`, `Expint_En` and `Polygamma` in `Ricemath_Special.Uncertain`; every C function with an uncertainty form now has one in Ada, and `tools/gate.sh` checks it. See docs/ada.md.
 - Go: the Lambert W function (branches 0 and -1), the Wright omega function, the Faddeeva function, the complex error functions and the Voigt line profile, as pure Go code. See docs/go.md.
 - Rust: the module `hyp1f1` with Kummer's function `hyp1f1(a, b, x)`, its regularized form `hyp1f1_regularized` (finite at b = 0, -1, ...) and `ln_hyp1f1`, for `f64`. No other language has them yet.
 - Rust: the module `stable` with 20 small stable functions (`log1pexp`, `log1mexp`, `logaddexp`, `logsubexp`, `logsumexp`, `logsumexp_weighted`, `logit`, `expit`, `log_expit`, `xlogy`, `xlog1py`, `entr`, `rel_entr`, `sinc`, `sinc_pi`, `cosm1`, `exprel`, `powm1`, `sqrt1pm1`, `log1pmx`, `hypot3`) for `f32` and `f64`, and `_u` forms for six of them.
