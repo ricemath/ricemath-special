@@ -11,6 +11,7 @@ Conrey characters are computed here from the definition with exact fractions.
 """
 
 import argparse
+import itertools
 import math
 import pathlib
 import platform
@@ -121,6 +122,19 @@ def factor(q: int) -> list[tuple[int, int]]:
     return res
 
 
+def split2(x: int, e: int) -> tuple[int, int]:
+    """Return (eps, a) with x = eps * 5^a modulo 2^e."""
+    pe = 2**e
+    for eps in (1, -1):
+        y = eps * x % pe
+        v = 1
+        for a in range(2 ** (e - 2)):
+            if v == y:
+                return eps, a
+            v = v * 5 % pe
+    raise ValueError
+
+
 def conrey_phase(q: int, n: int, m: int) -> Fraction | None:
     """The phase (in turns) of chi_q(m, n), or None when gcd(m, q) > 1."""
     if math.gcd(m, q) != 1:
@@ -136,18 +150,8 @@ def conrey_phase(q: int, n: int, m: int) -> Fraction | None:
                 total += Fraction(1, 2) if (mi == 3 and ni == 3) else 0
                 continue
 
-            def split(x: int) -> tuple[int, int]:
-                for eps in (1, -1):
-                    y = eps * x % pe
-                    v = 1
-                    for a in range(2 ** (e - 2)):
-                        if v == y:
-                            return eps, a
-                        v = v * 5 % pe
-                raise ValueError
-
-            ea, a = split(mi)
-            eb, b = split(ni)
+            ea, a = split2(mi, e)
+            eb, b = split2(ni, e)
             total += Fraction((1 - ea) * (1 - eb), 8) + Fraction(a * b, 2 ** (e - 2))
         else:
             phi = pe // p * (p - 1)
@@ -157,7 +161,7 @@ def conrey_phase(q: int, n: int, m: int) -> Fraction | None:
                 if math.gcd(g, p) == 1
                 and all(
                     pow(g, phi // r, p * p if e > 1 else p) != 1
-                    for r in set(f for f, _ in factor(p - 1)) | ({p} if e > 1 else set())
+                    for r in {f for f, _ in factor(p - 1)} | ({p} if e > 1 else set())
                 )
                 and (pow(g, p - 1, p * p) != 1 or e == 1)
             )
@@ -267,96 +271,84 @@ ZERO_N = sorted(
 
 
 def fmt(v: mp.mpf) -> str:
-    """A 25-digit decimal text of a real."""
+    """Return a 25-digit decimal text of a real."""
     return mp.nstr(v, 25)
 
 
-def write_data(date: str) -> None:
-    """Write tests/data/zeta_complex/zeta_complex.tsv."""
+HARDY_T = (0.5, 5.0, 14.134725, 14.2, 21.0, 40.0, 100.0, 200.5, 500.5, 1000.5, 2000.0, 5000.25)
+HARDY_T += (10000.0, 20000.5, 50000.0, 100000.25, 300000.0, 1e6)
+GRAM_N = (-1, 0, 1, 2, 10, 100, 126, 127, 1000, 5000, 9999, 10000, 10001)
+L_ARGS = (
+    mp.mpc(2, 0),
+    mp.mpc(0.5, 14.1347),
+    mp.mpc(0.5, 0),
+    mp.mpc(3, -5),
+    mp.mpc(1, 0),
+    mp.mpc(0.5, 100),
+)
+
+
+def function_rows() -> list[tuple]:
+    """Return the rows of the zeta, Hurwitz, theta, Z, Gram, zero and Stieltjes tables."""
     rows = []
-    for sg in SIG:
-        for t in TIM:
-            s = mp.mpc(sg, t)
-            if sg == 1.0 and t == 0.0:
-                continue
-            z = mp.zeta(s)
-            rows.append(("zeta_complex", sg, t, 0, 0, z.real, z.imag))
-    for sg in (0.0, 0.5, 1.5, 3.0, 10.0):
-        for t in (0.0, 1.0, 30.0, 300.0, 2000.0):
-            for a in (0.1, 0.5, 1.0, 2.5, 17.3):
-                z = mp.zeta(mp.mpc(sg, t), mp.mpf(a))
-                rows.append(("hurwitz_zeta_complex", sg, t, a, 0, z.real, z.imag))
-    for t in (0.5, 5.0, 14.13, 40.0, 50.0, 100.0, 1000.0, 10000.0, 1e5, 1e6):
-        rows.append(("riemann_siegel_theta", t, 0, 0, 0, mp.siegeltheta(t), 0))
-    for t in (
-        0.5,
-        5.0,
-        14.134725,
-        14.2,
-        21.0,
-        40.0,
-        100.0,
-        200.5,
-        500.5,
-        1000.5,
-        2000.0,
-        5000.25,
-        10000.0,
-        20000.5,
-        50000.0,
-        100000.25,
-        300000.0,
-        1e6,
+    for sg, t in itertools.product(SIG, TIM):
+        if sg == 1.0 and t == 0.0:
+            continue
+        z = mp.zeta(mp.mpc(sg, t))
+        rows.append(("zeta_complex", sg, t, 0, 0, z.real, z.imag))
+    for sg, t, a in itertools.product(
+        (0.0, 0.5, 1.5, 3.0, 10.0), (0.0, 1.0, 30.0, 300.0, 2000.0), (0.1, 0.5, 1.0, 2.5, 17.3)
     ):
-        rows.append(("hardy_z", t, 0, 0, 0, mp.siegelz(t), 0))
-    for n in [-1, 0, 1, 2, 10, 100, 126, 127, 1000, 5000, 9999, 10000, 10001]:
-        rows.append(("gram_point", n, 0, 0, 0, mp.grampoint(n), 0))
-    for n in ZERO_N:
-        rows.append(("zeta_zero", n, 0, 0, 0, mp.zetazero(n).imag, 0))
-    for k in range(21):
-        rows.append(("stieltjes_gamma", k, 0, 0, 0, mp.stieltjes(k), 0))
+        z = mp.zeta(mp.mpc(sg, t), mp.mpf(a))
+        rows.append(("hurwitz_zeta_complex", sg, t, a, 0, z.real, z.imag))
+    rows.extend(
+        ("riemann_siegel_theta", t, 0, 0, 0, mp.siegeltheta(t), 0)
+        for t in (0.5, 5.0, 14.13, 40.0, 50.0, 100.0, 1000.0, 10000.0, 1e5, 1e6)
+    )
+    rows.extend(("hardy_z", t, 0, 0, 0, mp.siegelz(t), 0) for t in HARDY_T)
+    rows.extend(("gram_point", n, 0, 0, 0, mp.grampoint(n), 0) for n in GRAM_N)
+    rows.extend(("zeta_zero", n, 0, 0, 0, mp.zetazero(n).imag, 0) for n in ZERO_N)
+    rows.extend(("stieltjes_gamma", k, 0, 0, 0, mp.stieltjes(k), 0) for k in range(21))
+    return rows
+
+
+def character_rows() -> list[tuple]:
+    """Return the rows of the character values, properties and L-function tables."""
+    rows = []
     for q, n in CHARS:
         vals = char_values(q, n)
         for m in sorted({1, 2, 3, q - 1 if q > 1 else 1, q, q + 2, 7, 11}):
-            v = vals[(m - 1) % q] if True else 0
-            if math.gcd(m, q) != 1:
-                v = mp.mpc(0)
+            v = mp.mpc(0) if math.gcd(m, q) != 1 else vals[(m - 1) % q]
             rows.append(("dirichlet_value", q, n, m, 0, v.real, v.imag))
         order, cond, even, princ = char_props(q, n)
         rows.append(("dirichlet_props", q, n, order, cond, even, princ))
-        for s in (
-            mp.mpc(2, 0),
-            mp.mpc(0.5, 14.1347),
-            mp.mpc(0.5, 0),
-            mp.mpc(3, -5),
-            mp.mpc(1, 0),
-            mp.mpc(0.5, 100),
-        ):
-            if s == 1 and princ and q >= 1:
+        for s in L_ARGS:
+            if s == 1 and princ:
                 continue
             if s == 1:
                 l_val = -sum(vals[a - 1] * mp.digamma(mp.mpf(a) / q) for a in range(1, q + 1)) / q
             else:
-                l_val = mp.dirichlet(s, [vals[-1]] + vals[:-1]) if q > 1 else mp.zeta(s)
+                l_val = mp.dirichlet(s, [vals[-1], *vals[:-1]]) if q > 1 else mp.zeta(s)
             rows.append(("dirichlet_l", q, n, float(s.real), float(s.imag), l_val.real, l_val.imag))
+    return rows
+
+
+def write_data(date: str) -> None:
+    """Write the two tables under tests/data/zeta_complex/."""
+    chars = character_rows()
+    rows = function_rows() + [r for r in chars if r[0] == "dirichlet_l"]
+    chars = [r for r in chars if r[0] != "dirichlet_l"]
     head = (
         f"# generator: tools/oracle/gen_zeta_complex.py 1 python {platform.python_version()} mpmath "
         f"{mp.__version__} date {date} precision 50 digits"
     )
-    chars = ("dirichlet_value", "dirichlet_props")
-    for fname, keep in (
-        ("zeta_complex.tsv", lambda f: f not in chars),
-        ("dirichlet_characters.tsv", lambda f: f in chars),
-    ):
+    for fname, table in (("zeta_complex.tsv", rows), ("dirichlet_characters.tsv", chars)):
         lines = [head, "function\ta\tb\tc\td\tre\tim"]
-        for r in rows:
-            if not keep(r[0]):
-                continue
+        for r in table:
             cells = [str(x) if isinstance(x, int) else repr(float(x)) for x in r[1:5]]
-            lines.append("\t".join([r[0]] + cells + [fmt(mp.mpf(r[5])), fmt(mp.mpf(r[6]))]))
-        (ROOT / "tests" / "data" / "zeta_complex" / fname).write_text(
-            "\n".join(lines) + "\n", encoding="utf-8"
-        )
+            lines.append("\t".join([r[0], *cells, fmt(mp.mpf(r[5])), fmt(mp.mpf(r[6]))]))
+        out = ROOT / "tests" / "data" / "zeta_complex" / fname
+        out.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def main() -> None:
