@@ -180,6 +180,15 @@ Use `=SPECIAL.<NAME>(arguments)` in a cell. All inputs and results are dimension
 | `SPECIAL.STRUVE_H1` | `x`: finite coordinate. | [`STRUVE_H1`](#struve_h1) |
 | `SPECIAL.STRUVE_L0` | `x`: finite coordinate. | [`STRUVE_L0`](#struve_l0) |
 | `SPECIAL.STRUVE_L1` | `x`: finite coordinate. | [`STRUVE_L1`](#struve_l1) |
+| `SPECIAL.BESSEL_J_NU` | `nu`: real number with |nu| <= 200. `x`: real number from 0 to 100000. | [`BESSEL_J_NU`](#bessel_j_nu) |
+| `SPECIAL.BESSEL_Y_NU` | `nu`: real number with |nu| <= 200. `x`: real number from 0 to 100000. | [`BESSEL_Y_NU`](#bessel_y_nu) |
+| `SPECIAL.BESSEL_I_NU` | `nu`: real number with |nu| <= 200. `x`: real number from 0 to 100000. | [`BESSEL_I_NU`](#bessel_i_nu) |
+| `SPECIAL.BESSEL_K_NU` | `nu`: real number with |nu| <= 200. `x`: real number from 0 to 100000. | [`BESSEL_K_NU`](#bessel_k_nu) |
+| `SPECIAL.BESSEL_I_NU_SCALED` | `nu`: real number with |nu| <= 200. `x`: real number from 0 to 100000. | [`BESSEL_I_NU_SCALED`](#bessel_i_nu_scaled) |
+| `SPECIAL.BESSEL_K_NU_SCALED` | `nu`: real number with |nu| <= 200. `x`: real number from 0 to 100000. | [`BESSEL_K_NU_SCALED`](#bessel_k_nu_scaled) |
+| `SPECIAL.BESSEL_J_ZERO` | `n`: whole number from 0 to 100. `k`: whole number from 1 to 1000. | [`BESSEL_J_ZERO`](#bessel_j_zero) |
+| `SPECIAL.BESSEL_Y_ZERO` | `n`: whole number from 0 to 100. `k`: whole number from 1 to 1000. | [`BESSEL_Y_ZERO`](#bessel_y_zero) |
+| `SPECIAL.BESSEL_J_PRIME_ZERO` | `n`: whole number from 0 to 100. `k`: whole number from 1 to 1000. | [`BESSEL_J_PRIME_ZERO`](#bessel_j_prime_zero) |
 
 ### `ERF`
 
@@ -1263,6 +1272,213 @@ Use `=SPECIAL.<NAME>(arguments)` in a cell. All inputs and results are dimension
 ```
 
 - **Method:** It uses power series and, for large `x` in H, asymptotic expansions, calculated by the same Rust core for every language.
+
+### `BESSEL_J_NU`
+
+- **In plain words:** Gives the Bessel function J of the first kind at real order `nu` and `x`.
+
+- **Call:** `=SPECIAL.BESSEL_J_NU(nu, x)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `nu` | number (cell or typed value) | none | real order, |nu| at most 200 | real number with |nu| <= 200. |
+| `x` | number (cell or typed value) | none | dimensionless coordinate from 0 to 100000 | real number from 0 to 100000. |
+
+- **Result:** one number in the cell, no unit. The value of the function, no unit.
+- **Errors:** An input is outside its limits (invalid input), or the case is not supported (no value). Excel shows `#NUM!`. Hover over the cell to read the cause.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.BESSEL_J_NU(0.5,2) | 0.513016136562
+```
+
+- **Method:** It is the same Rust core as every other language, through the WebAssembly module.
+
+### `BESSEL_Y_NU`
+
+- **In plain words:** Gives the Bessel function Y of the second kind at real order `nu` and `x`.
+
+- **Call:** `=SPECIAL.BESSEL_Y_NU(nu, x)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `nu` | number (cell or typed value) | none | real order, |nu| at most 200 | real number with |nu| <= 200. |
+| `x` | number (cell or typed value) | none | dimensionless coordinate from 0 to 100000 | real number from 0 to 100000. |
+
+- **Result:** one number in the cell, no unit. The value of the function, no unit.
+- **Errors:** An input is outside its limits (invalid input), or the case is not supported (no value). Excel shows `#NUM!`. Hover over the cell to read the cause.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.BESSEL_Y_NU(0.5,2) | 0.234785710406
+```
+
+- **Method:** It is the same Rust core as every other language, through the WebAssembly module.
+
+### `BESSEL_I_NU`
+
+- **In plain words:** Gives the modified Bessel function I at real order `nu` and `x`.
+
+- **Call:** `=SPECIAL.BESSEL_I_NU(nu, x)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `nu` | number (cell or typed value) | none | real order, |nu| at most 200 | real number with |nu| <= 200. |
+| `x` | number (cell or typed value) | none | dimensionless coordinate from 0 to 100000 | real number from 0 to 100000. |
+
+- **Result:** one number in the cell, no unit. The value of the function, no unit.
+- **Errors:** An input is outside its limits (invalid input), or the case is not supported (no value). Excel shows `#NUM!`. Hover over the cell to read the cause.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.BESSEL_I_NU(0.5,2) | 2.04623686309
+```
+
+- **Method:** It is the same Rust core as every other language, through the WebAssembly module.
+
+### `BESSEL_K_NU`
+
+- **In plain words:** Gives the modified Bessel function K at real order `nu` and `x`.
+
+- **Call:** `=SPECIAL.BESSEL_K_NU(nu, x)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `nu` | number (cell or typed value) | none | real order, |nu| at most 200 | real number with |nu| <= 200. |
+| `x` | number (cell or typed value) | none | dimensionless coordinate from 0 to 100000 | real number from 0 to 100000. |
+
+- **Result:** one number in the cell, no unit. The value of the function, no unit.
+- **Errors:** An input is outside its limits (invalid input), or the case is not supported (no value). Excel shows `#NUM!`. Hover over the cell to read the cause.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.BESSEL_K_NU(0.5,2) | 0.119937771968
+```
+
+- **Method:** It is the same Rust core as every other language, through the WebAssembly module.
+
+### `BESSEL_I_NU_SCALED`
+
+- **In plain words:** Gives `exp(-x)` times I at real order `nu` and `x`. It stays finite where I is too large.
+
+- **Call:** `=SPECIAL.BESSEL_I_NU_SCALED(nu, x)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `nu` | number (cell or typed value) | none | real order, |nu| at most 200 | real number with |nu| <= 200. |
+| `x` | number (cell or typed value) | none | dimensionless coordinate from 0 to 100000 | real number from 0 to 100000. |
+
+- **Result:** one number in the cell, no unit. The value of the function, no unit.
+- **Errors:** An input is outside its limits (invalid input), or the case is not supported (no value). Excel shows `#NUM!`. Hover over the cell to read the cause.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.BESSEL_I_NU_SCALED(0.5,2) | 0.276928045435
+```
+
+- **Method:** It is the same Rust core as every other language, through the WebAssembly module.
+
+### `BESSEL_K_NU_SCALED`
+
+- **In plain words:** Gives `exp(x)` times K at real order `nu` and `x`. It stays finite where K is too small.
+
+- **Call:** `=SPECIAL.BESSEL_K_NU_SCALED(nu, x)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `nu` | number (cell or typed value) | none | real order, |nu| at most 200 | real number with |nu| <= 200. |
+| `x` | number (cell or typed value) | none | dimensionless coordinate from 0 to 100000 | real number from 0 to 100000. |
+
+- **Result:** one number in the cell, no unit. The value of the function, no unit.
+- **Errors:** An input is outside its limits (invalid input), or the case is not supported (no value). Excel shows `#NUM!`. Hover over the cell to read the cause.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.BESSEL_K_NU_SCALED(0.5,2) | 0.886226925453
+```
+
+- **Method:** It is the same Rust core as every other language, through the WebAssembly module.
+
+### `BESSEL_J_ZERO`
+
+- **In plain words:** Gives the k-th positive zero of J of whole order `n`.
+
+- **Call:** `=SPECIAL.BESSEL_J_ZERO(n, k)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | number (cell or typed value) | none | whole order from 0 to 100 | whole number from 0 to 100. |
+| `k` | number (cell or typed value) | none | zero index from 1 to 1000 | whole number from 1 to 1000. |
+
+- **Result:** one number in the cell, no unit. The value of the function, no unit.
+- **Errors:** An input is outside its limits (invalid input), or the case is not supported (no value). Excel shows `#NUM!`. Hover over the cell to read the cause.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.BESSEL_J_ZERO(0,1) | 2.4048255577
+```
+
+- **Method:** It is the same Rust core as every other language, through the WebAssembly module.
+
+### `BESSEL_Y_ZERO`
+
+- **In plain words:** Gives the k-th positive zero of Y of whole order `n`.
+
+- **Call:** `=SPECIAL.BESSEL_Y_ZERO(n, k)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | number (cell or typed value) | none | whole order from 0 to 100 | whole number from 0 to 100. |
+| `k` | number (cell or typed value) | none | zero index from 1 to 1000 | whole number from 1 to 1000. |
+
+- **Result:** one number in the cell, no unit. The value of the function, no unit.
+- **Errors:** An input is outside its limits (invalid input), or the case is not supported (no value). Excel shows `#NUM!`. Hover over the cell to read the cause.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.BESSEL_Y_ZERO(0,1) | 0.893576966279
+```
+
+- **Method:** It is the same Rust core as every other language, through the WebAssembly module.
+
+### `BESSEL_J_PRIME_ZERO`
+
+- **In plain words:** Gives the k-th positive zero of the derivative of J of whole order `n`.
+
+- **Call:** `=SPECIAL.BESSEL_J_PRIME_ZERO(n, k)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | number (cell or typed value) | none | whole order from 0 to 100 | whole number from 0 to 100. |
+| `k` | number (cell or typed value) | none | zero index from 1 to 1000 | whole number from 1 to 1000. |
+
+- **Result:** one number in the cell, no unit. The value of the function, no unit.
+- **Errors:** An input is outside its limits (invalid input), or the case is not supported (no value). Excel shows `#NUM!`. Hover over the cell to read the cause.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.BESSEL_J_PRIME_ZERO(1,1) | 1.84118378134
+```
+
+- **Method:** It is the same Rust core as every other language, through the WebAssembly module.
 
 ## Uncertainty
 

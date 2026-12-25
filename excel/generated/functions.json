@@ -979,6 +979,213 @@
       }
     },
     {
+      "id": "BESSEL_J_NU",
+      "name": "BESSEL_J_NU",
+      "description": "Computes the Bessel function of the first kind J of real order nu.",
+      "parameters": [
+        {
+          "name": "nu",
+          "description": "Real order, |nu| at most 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless coordinate from 0 to 100000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BESSEL_Y_NU",
+      "name": "BESSEL_Y_NU",
+      "description": "Computes the Bessel function of the second kind Y of real order nu.",
+      "parameters": [
+        {
+          "name": "nu",
+          "description": "Real order, |nu| at most 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless coordinate from 0 to 100000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BESSEL_I_NU",
+      "name": "BESSEL_I_NU",
+      "description": "Computes the modified Bessel function of the first kind I of real order nu.",
+      "parameters": [
+        {
+          "name": "nu",
+          "description": "Real order, |nu| at most 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless coordinate from 0 to 100000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BESSEL_K_NU",
+      "name": "BESSEL_K_NU",
+      "description": "Computes the modified Bessel function of the second kind K of real order nu.",
+      "parameters": [
+        {
+          "name": "nu",
+          "description": "Real order, |nu| at most 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless coordinate from 0 to 100000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BESSEL_I_NU_SCALED",
+      "name": "BESSEL_I_NU_SCALED",
+      "description": "Computes exp(-x) times the modified Bessel function I of real order nu.",
+      "parameters": [
+        {
+          "name": "nu",
+          "description": "Real order, |nu| at most 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless coordinate from 0 to 100000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BESSEL_K_NU_SCALED",
+      "name": "BESSEL_K_NU_SCALED",
+      "description": "Computes exp(x) times the modified Bessel function K of real order nu.",
+      "parameters": [
+        {
+          "name": "nu",
+          "description": "Real order, |nu| at most 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless coordinate from 0 to 100000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BESSEL_J_ZERO",
+      "name": "BESSEL_J_ZERO",
+      "description": "Computes the k-th positive zero of the Bessel function J of whole order n.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Whole order from 0 to 100.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Zero index from 1 to 1000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BESSEL_Y_ZERO",
+      "name": "BESSEL_Y_ZERO",
+      "description": "Computes the k-th positive zero of the Bessel function Y of whole order n.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Whole order from 0 to 100.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Zero index from 1 to 1000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BESSEL_J_PRIME_ZERO",
+      "name": "BESSEL_J_PRIME_ZERO",
+      "description": "Computes the k-th positive zero of the derivative of the Bessel function J of whole order n.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Whole order from 0 to 100.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Zero index from 1 to 1000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
       "id": "ERF_U",
       "name": "ERF_U",
       "description": "Computes the error function. Takes one standard deviation for each input.",

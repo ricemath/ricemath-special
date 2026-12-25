@@ -463,3 +463,93 @@ export function struve_l0(x: number): number {
 export function struve_l1(x: number): number {
   return call((): number => engine().f64.struveL1(x));
 }
+/**
+ * Computes the Bessel function of the first kind J of real order nu.
+ * @customfunction BESSEL_J_NU
+ * @param nu Real order, |nu| at most 200.
+ * @param x Dimensionless coordinate from 0 to 100000.
+ * @returns Dimensionless value.
+ */
+export function bessel_j_nu(nu: number, x: number): number {
+  return call((): number => engine().f64.besselJNu(nu, x));
+}
+/**
+ * Computes the Bessel function of the second kind Y of real order nu.
+ * @customfunction BESSEL_Y_NU
+ * @param nu Real order, |nu| at most 200.
+ * @param x Dimensionless coordinate from 0 to 100000.
+ * @returns Dimensionless value.
+ */
+export function bessel_y_nu(nu: number, x: number): number {
+  return call((): number => engine().f64.besselYNu(nu, x));
+}
+/**
+ * Computes the modified Bessel function of the first kind I of real order nu.
+ * @customfunction BESSEL_I_NU
+ * @param nu Real order, |nu| at most 200.
+ * @param x Dimensionless coordinate from 0 to 100000.
+ * @returns Dimensionless value.
+ */
+export function bessel_i_nu(nu: number, x: number): number {
+  return call((): number => engine().f64.besselINu(nu, x));
+}
+/**
+ * Computes the modified Bessel function of the second kind K of real order nu.
+ * @customfunction BESSEL_K_NU
+ * @param nu Real order, |nu| at most 200.
+ * @param x Dimensionless coordinate from 0 to 100000.
+ * @returns Dimensionless value.
+ */
+export function bessel_k_nu(nu: number, x: number): number {
+  return call((): number => engine().f64.besselKNu(nu, x));
+}
+/**
+ * Computes exp(-x) times the modified Bessel function I of real order nu.
+ * @customfunction BESSEL_I_NU_SCALED
+ * @param nu Real order, |nu| at most 200.
+ * @param x Dimensionless coordinate from 0 to 100000.
+ * @returns Dimensionless value.
+ */
+export function bessel_i_nu_scaled(nu: number, x: number): number {
+  return call((): number => engine().f64.besselINuScaled(nu, x));
+}
+/**
+ * Computes exp(x) times the modified Bessel function K of real order nu.
+ * @customfunction BESSEL_K_NU_SCALED
+ * @param nu Real order, |nu| at most 200.
+ * @param x Dimensionless coordinate from 0 to 100000.
+ * @returns Dimensionless value.
+ */
+export function bessel_k_nu_scaled(nu: number, x: number): number {
+  return call((): number => engine().f64.besselKNuScaled(nu, x));
+}
+/**
+ * Computes the k-th positive zero of the Bessel function J of whole order n.
+ * @customfunction BESSEL_J_ZERO
+ * @param n Whole order from 0 to 100.
+ * @param k Zero index from 1 to 1000.
+ * @returns Dimensionless value.
+ */
+export function bessel_j_zero(n: number, k: number): number {
+  return call((): number => engine().f64.besselJZero(n, k));
+}
+/**
+ * Computes the k-th positive zero of the Bessel function Y of whole order n.
+ * @customfunction BESSEL_Y_ZERO
+ * @param n Whole order from 0 to 100.
+ * @param k Zero index from 1 to 1000.
+ * @returns Dimensionless value.
+ */
+export function bessel_y_zero(n: number, k: number): number {
+  return call((): number => engine().f64.besselYZero(n, k));
+}
+/**
+ * Computes the k-th positive zero of the derivative of the Bessel function J of whole order n.
+ * @customfunction BESSEL_J_PRIME_ZERO
+ * @param n Whole order from 0 to 100.
+ * @param k Zero index from 1 to 1000.
+ * @returns Dimensionless value.
+ */
+export function bessel_j_prime_zero(n: number, k: number): number {
+  return call((): number => engine().f64.besselJPrimeZero(n, k));
+}

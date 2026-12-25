@@ -58,6 +58,15 @@ export const registrations: Record<string, (...args: number[]) => unknown> = {
   STRUVE_H1: functions.struve_h1,
   STRUVE_L0: functions.struve_l0,
   STRUVE_L1: functions.struve_l1,
+  BESSEL_J_NU: functions.bessel_j_nu,
+  BESSEL_Y_NU: functions.bessel_y_nu,
+  BESSEL_I_NU: functions.bessel_i_nu,
+  BESSEL_K_NU: functions.bessel_k_nu,
+  BESSEL_I_NU_SCALED: functions.bessel_i_nu_scaled,
+  BESSEL_K_NU_SCALED: functions.bessel_k_nu_scaled,
+  BESSEL_J_ZERO: functions.bessel_j_zero,
+  BESSEL_Y_ZERO: functions.bessel_y_zero,
+  BESSEL_J_PRIME_ZERO: functions.bessel_j_prime_zero,
   // Each _U function is named after its plain function: ERF_U beside ERF.
   ...Object.fromEntries(Object.entries(uncertain).map(([name, fn]) => [name.toUpperCase(), fn])),
 };
