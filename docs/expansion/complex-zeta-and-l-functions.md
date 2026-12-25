@@ -82,7 +82,7 @@ integer argument; the characters are exact.
   `re < 0` (the sum cancels; use `zeta_complex` for `a = 1`).
 - Zeros above `n = 10000` and `|im| > 10^4` for `zeta_complex`: outside the measured range.
 - A second oracle with the algorithm of Borwein: not used; mpmath is the only reference.
-- Languages: Go has all of these functions now (`go/zeta_complex.go`); Ada has all but the two `_u` forms (`ada/ricemath_special-zeta_complex.ads`); JavaScript and Excel do not yet. C, Python and the others: later tasks. `capi/` and the language folders are not changed.
+- Languages: Go has all of these functions now (`go/zeta_complex.go`); Ada has all but the two `_u` forms (`ada/ricemath_special-zeta_complex.ads`); JavaScript has them in `wasm/js/special.js`; Excel does not offer them: a pair or a character record does not fit one cell, and the real ones have no Excel fixture rows yet. C, Python and the others: later tasks. `capi/` and the language folders are not changed.
 
 ## Sources
 
