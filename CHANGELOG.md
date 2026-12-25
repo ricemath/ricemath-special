@@ -4,6 +4,7 @@ Release notes for users of ricemath-special.
 
 ## Unreleased
 
+- Rust: the module `polylog` with the polylogarithm `Li_s(x)` of real order (`x <= 1`), the Fermi-Dirac integrals `F_s(x)` (also the orders -1/2, 1/2 and 3/2) and the Bose-Einstein integral `G_s(x)`, each with `_u` and `_propagate` forms. No other language has them yet.
 - Python: 22 more functions of the C library (`beta_inc_c`, `binomial`, `binomial_cdf`, `dilog`, `dirichlet_eta`, `expint_e1`, `expint_en`, `f_cdf`, `f_sf`, `hurwitz_zeta`, `ln_binomial`, `ln_erfc`, `ln_normal_cdf`, `ln_normal_quantile`, `ln_pochhammer`, `normal_cdf`, `normal_quantile`, `normal_quantile_upper`, `polygamma`, `student_t_cdf`, `zeta`, `zetac`), each with an `_f32` form and a form for measured arguments.
 - Rust: the module `faddeeva` with the Faddeeva function `w(z)`, the complex error functions `erf`, `erfc` and `erfi`, the Voigt line profile with its derivatives in x, sigma and gamma, and `voigt_profile_u`. A complex number is a pair `(re, im)`. No other language has them yet.
 - Rust: the module `lambert_w` with the Lambert W function (branches 0 and -1), the Wright omega function, their derivatives, forms that take the distance from the branch point -1/e, and the `_u` forms of the three functions. No other language has them yet.
