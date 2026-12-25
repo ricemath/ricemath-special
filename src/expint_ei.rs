@@ -229,7 +229,7 @@ fn li_offset_f64(x: f64) -> Result<f64, Error> {
 fn through<T: Float>(x: T, f: fn(f64) -> Result<f64, Error>) -> Result<T, Error> {
     let y = f(x.to_f64())?;
     if y == f64::NEG_INFINITY {
-        return Ok(T::NEG_INFINITY);
+        return Ok(-T::INFINITY);
     }
     value(T::from_f64(y))
 }
