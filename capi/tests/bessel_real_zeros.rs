@@ -123,15 +123,12 @@ fn jy_rows_match_reference_and_refusals_are_errors() {
         let name = f[0];
         if name == "bessel_jy_nu" {
             let (code, j, y) = pair(c::rm_special_bessel_jy_nu, nu, x);
-            match core_real::bessel_jy_nu(nu, x) {
-                Ok((cj, cy)) => {
-                    assert_eq!(code, 0, "{f:?}");
-                    assert_eq!((j.to_bits(), y.to_bits()), (cj.to_bits(), cy.to_bits()));
-                }
-                Err(_) => {
-                    assert_ne!(code, 0, "{f:?}");
-                    assert_eq!((j, y), (42.0, 42.0), "no write on error");
-                }
+            if let Ok((cj, cy)) = core_real::bessel_jy_nu(nu, x) {
+                assert_eq!(code, 0, "{f:?}");
+                assert_eq!((j.to_bits(), y.to_bits()), (cj.to_bits(), cy.to_bits()));
+            } else {
+                assert_ne!(code, 0, "{f:?}");
+                assert_eq!((j, y), (42.0, 42.0), "no write on error");
             }
             continue;
         }
@@ -222,7 +219,6 @@ fn f32_calls_agree_with_f64_to_single_precision() {
 
 fn zero_fn(name: &str) -> Z {
     match name {
-        "bessel_j_zero" | "bessel_j_zeros" => c::rm_special_bessel_j_zero,
         "bessel_y_zero" => c::rm_special_bessel_y_zero,
         "bessel_j_prime_zero" => c::rm_special_bessel_j_prime_zero,
         _ => c::rm_special_bessel_j_zero,

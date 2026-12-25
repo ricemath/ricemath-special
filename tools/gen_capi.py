@@ -247,6 +247,24 @@ def export(line: str, number: int) -> str:
     return ""
 
 
+def bessel_decl(form: str, symbol: str, kind: str, short: str) -> list[str]:
+    """Return the declaration of a real-order pair, a zero or a zeros fill, or an empty list."""
+    tail = "rm_special_error_detail *detail);"
+    if form == "_pair_nu":
+        return [
+            "/* out_a and out_b receive the pair (" + PAIRS[short] + ") */",
+            f"int32_t {symbol}({kind} nu, {kind} x, {kind} *out_a, {kind} *out_b, {tail}",
+        ]
+    if form in ("_fill", "_zeros"):
+        lead = kind + " x, " if form == "_fill" else ""
+        return [f"int32_t {symbol}({lead}{kind} *out, uint64_t len, {tail}"]
+    if form == "_zero_nk":
+        return [f"int32_t {symbol}(uint32_t n, uint32_t k, {kind} *out, {tail}"]
+    if form == "_zeros_n":
+        return [f"int32_t {symbol}(uint32_t n, {kind} *out, uint64_t len, {tail}"]
+    return []
+
+
 def functions(line: str, number: int) -> list[str]:
     """Map a supported f1, f2 or f3 invocation in source order."""
     pattern = (
@@ -290,48 +308,9 @@ def functions(line: str, number: int) -> list[str]:
     if short == "log1pexp":
         result = ["/* stable helpers */"]
     for symbol, kind in ((name, "double"), (single, "float")):
-        if match[1] in ("_fill", "_zeros"):
-            lead = kind + " x, " if match[1] == "_fill" else ""
-            result.append(
-                "int32_t " + symbol + "(" + lead + kind + " *out, uint64_t len, "
-                "rm_special_error_detail *detail);"
-            )
-            continue
-        if match[1] == "_pair_nu":
-            result.extend(
-                (
-                    "/* out_a and out_b receive the pair (" + PAIRS[short] + ") */",
-                    "int32_t "
-                    + symbol
-                    + "("
-                    + kind
-                    + " nu, "
-                    + kind
-                    + " x, "
-                    + kind
-                    + " *out_a, "
-                    + kind
-                    + " *out_b, rm_special_error_detail *detail);",
-                )
-            )
-            continue
-        if match[1] == "_zero_nk":
-            result.append(
-                "int32_t "
-                + symbol
-                + "(uint32_t n, uint32_t k, "
-                + kind
-                + " *out, rm_special_error_detail *detail);"
-            )
-            continue
-        if match[1] == "_zeros_n":
-            result.append(
-                "int32_t "
-                + symbol
-                + "(uint32_t n, "
-                + kind
-                + " *out, uint64_t len, rm_special_error_detail *detail);"
-            )
+        bessel = bessel_decl(match[1], symbol, kind, short)
+        if bessel:
+            result.extend(bessel)
             continue
         if match[1] == "_cpair":
             result.extend(
