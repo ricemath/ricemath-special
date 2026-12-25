@@ -73,10 +73,12 @@ fn ln2<T: Float>() -> T {
 
 /// A sum whose largest term is more than this many times its value has lost too many digits.
 const CANCELLATION_LIMIT: f64 = 512.0;
+/// The same for sums of terms that carry their own rounding error (values of `zeta`, `Gamma`).
+const CANCELLATION_LIMIT_INEXACT: f64 = 16.0;
 
 /// `Err` when the terms of a sum cancel so much that the result misses the stated tolerance.
-fn check_cancellation<T: Float>(largest: T, sum: T) -> Result<T, Error> {
-    if largest > lit::<T>(CANCELLATION_LIMIT) * sum.abs() {
+fn check_cancellation<T: Float>(largest: T, sum: T, limit: f64) -> Result<T, Error> {
+    if largest > lit::<T>(limit) * sum.abs() {
         Err(NOT_SUPPORTED)
     } else {
         Ok(sum)
@@ -94,7 +96,7 @@ fn series<T: Float>(sigma: T, z: T) -> Result<T, Error> {
         largest = largest.max(term.abs());
         let next = sum + term;
         if next == sum {
-            return check_cancellation(largest, sum);
+            return check_cancellation(largest, sum, CANCELLATION_LIMIT);
         }
         sum = next;
     }
@@ -289,7 +291,11 @@ fn polylog_log_form<T: Float>(sigma: T, mu: T) -> Result<T, Error> {
         largest = largest.max(singular.abs());
         sum = sum + singular;
     }
-    value(check_cancellation(largest, sum)?)
+    value(check_cancellation(
+        largest,
+        sum,
+        CANCELLATION_LIMIT_INEXACT,
+    )?)
 }
 
 /// `Li_s(x)` for `x` in `(-1, 0)`, whole `s <= 0` excluded, `s <= 0`: duplication formula.
@@ -313,6 +319,7 @@ fn polylog_by_duplication<T: Float>(s: T, x: T) -> Result<T, Error> {
     value(check_cancellation(
         scaled.abs().max(single.abs()),
         scaled - single,
+        CANCELLATION_LIMIT_INEXACT,
     )?)
 }
 
