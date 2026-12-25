@@ -385,6 +385,120 @@ The library may reject orders within that range if the mathematical method does 
 
 **It fails when:** `a`, `b` or `p` is not valid (invalid input). The solver does not converge (no convergence). A step has no finite value (no value).
 
+### Log1pexp
+
+`double Log1pexp(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives ln(1 + e^x). Use it where the plain formula loses digits.
+
+### Log1mexp
+
+`double Log1mexp(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives ln(1 - e^x) for x at most 0. Use it where the plain formula loses digits.
+
+### Logaddexp
+
+`double Logaddexp(double a, double b)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives ln(e^a + e^b). Use it where the plain formula loses digits.
+
+### Logsubexp
+
+`double Logsubexp(double a, double b)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives ln(e^a - e^b) for a at least b. Use it where the plain formula loses digits.
+
+### Logit
+
+`double Logit(double p)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives ln(p / (1 - p)). Use it where the plain formula loses digits.
+
+### Expit
+
+`double Expit(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives 1 / (1 + e^-x), the logistic function. Use it where the plain formula loses digits.
+
+### LogExpit
+
+`double LogExpit(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives ln(expit(x)). Use it where the plain formula loses digits.
+
+### Xlogy
+
+`double Xlogy(double x, double y)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives x ln y, with 0 when x = 0. Use it where the plain formula loses digits.
+
+### Xlog1py
+
+`double Xlog1py(double x, double y)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives x ln(1 + y), with 0 when x = 0. Use it where the plain formula loses digits.
+
+### Entr
+
+`double Entr(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives -x ln x. Use it where the plain formula loses digits.
+
+### RelEntr
+
+`double RelEntr(double x, double y)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives x ln(x / y). Use it where the plain formula loses digits.
+
+### Sinc
+
+`double Sinc(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives sin(x) / x. Use it where the plain formula loses digits.
+
+### SincPi
+
+`double SincPi(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives sin(pi x) / (pi x), the NumPy sinc. Use it where the plain formula loses digits.
+
+### Cosm1
+
+`double Cosm1(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives cos(x) - 1. Use it where the plain formula loses digits.
+
+### Exprel
+
+`double Exprel(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives (e^x - 1) / x. Use it where the plain formula loses digits.
+
+### Powm1
+
+`double Powm1(double x, double y)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives x^y - 1. Use it where the plain formula loses digits.
+
+### Sqrt1pm1
+
+`double Sqrt1pm1(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives sqrt(1 + x) - 1. Use it where the plain formula loses digits.
+
+### Log1pmx
+
+`double Log1pmx(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives ln(1 + x) - x. Use it where the plain formula loses digits.
+
+### Hypot3
+
+`double Hypot3(double x, double y, double z)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives sqrt(x^2 + y^2 + z^2). Use it where the plain formula loses digits.
+
 ### Erfi
 
 `double Erfi(double x)` and an overload with `float` arguments and a `float` result.
@@ -969,246 +1083,14 @@ A point where the C function gives an error throws `SpecialException` that names
 `Special.erfPropagate(values, stdDevs, correlation)` takes arrays and an optional correlation matrix.
 Plain calls do not change: a call with `double` or `float` arguments compiles without a cast and gives the same bits as before.
 
-### LambertW0
+### LogSumExp
 
-`double LambertW0(double x)` and an overload with `float` arguments and a `float` result.
+`double LogSumExp(ReadOnlySpan<double> x)` and an overload with `float`. It takes a span: a pointer and a length in C.
 
-**In plain words:** The Lambert W function on the principal branch, W0(x).
+**In plain words:** Gives ln(sum of e^x) without overflow. An empty span gives negative infinity.
 
-**Inputs:** x is a finite real number, at least -1/e (about -0.3679). All values have no unit.
+### LogSumExpWeighted
 
-**Result:** W0(x), the value w >= -1 with w exp(w) = x.
+`(double Value, double Sign) LogSumExpWeighted(ReadOnlySpan<double> x, ReadOnlySpan<double> w)` and an overload with `float`.
 
-**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
-
-### LambertWm1
-
-`double LambertWm1(double x)` and an overload with `float` arguments and a `float` result.
-
-**In plain words:** The Lambert W function on the lower branch, W-1(x).
-
-**Inputs:** x is a finite real number from -1/e up to but not including 0. All values have no unit.
-
-**Result:** W-1(x), the value w <= -1 with w exp(w) = x.
-
-**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
-
-### WrightOmega
-
-`double WrightOmega(double x)` and an overload with `float` arguments and a `float` result.
-
-**In plain words:** The Wright omega function, W0(exp(x)), without overflow of exp(x).
-
-**Inputs:** x is any finite real number. All values have no unit.
-
-**Result:** omega(x), the value w with w + ln(w) = x.
-
-**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
-
-### LambertW0Prime
-
-`double LambertW0Prime(double x)` and an overload with `float` arguments and a `float` result.
-
-**In plain words:** The derivative of W0.
-
-**Inputs:** x is a finite real number greater than -1/e. All values have no unit.
-
-**Result:** dW0/dx at x.
-
-**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
-
-### LambertWm1Prime
-
-`double LambertWm1Prime(double x)` and an overload with `float` arguments and a `float` result.
-
-**In plain words:** The derivative of W-1.
-
-**Inputs:** x is a finite real number greater than -1/e and below 0. All values have no unit.
-
-**Result:** dW-1/dx at x.
-
-**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
-
-### WrightOmegaPrime
-
-`double WrightOmegaPrime(double x)` and an overload with `float` arguments and a `float` result.
-
-**In plain words:** The derivative of the Wright omega function.
-
-**Inputs:** x is any finite real number. All values have no unit.
-
-**Result:** d omega/dx at x.
-
-**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
-
-### LambertW0Branch
-
-`double LambertW0Branch(double p)` and an overload with `float` arguments and a `float` result.
-
-**In plain words:** W0(p - 1/e), the principal branch measured from the branch point so that no digits are lost near -1/e.
-
-**Inputs:** p is a finite real number, at least 0 (the distance from -1/e). All values have no unit.
-
-**Result:** W0(p - 1/e).
-
-**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
-
-### LambertWm1Branch
-
-`double LambertWm1Branch(double p)` and an overload with `float` arguments and a `float` result.
-
-**In plain words:** W-1(p - 1/e), the lower branch measured from the branch point.
-
-**Inputs:** p is a finite real number from 0 up to 1/e (about 0.3679). All values have no unit.
-
-**Result:** W-1(p - 1/e).
-
-**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
-
-### LambertW0PrimeBranch
-
-`double LambertW0PrimeBranch(double p)` and an overload with `float` arguments and a `float` result.
-
-**In plain words:** The derivative of W0 at p - 1/e.
-
-**Inputs:** p is a finite real number greater than 0. All values have no unit.
-
-**Result:** dW0/dx at p - 1/e.
-
-**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
-
-### LambertWm1PrimeBranch
-
-`double LambertWm1PrimeBranch(double p)` and an overload with `float` arguments and a `float` result.
-
-**In plain words:** The derivative of W-1 at p - 1/e.
-
-**Inputs:** p is a finite real number greater than 0 and at most 1/e. All values have no unit.
-
-**Result:** dW-1/dx at p - 1/e.
-
-**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
-
-### FaddeevaW
-
-`(double Re, double Im) FaddeevaW(double re, double im)` and an overload with `float` arguments and a `(float Re, float Im)` result.
-
-**In plain words:** The Faddeeva function w(z) = exp(-z^2) erfc(-i z) of z = re + i im.
-
-**Inputs:** re and im are finite real numbers (the real and the imaginary part of z). All values have no unit.
-
-**Result:** a pair (Re, Im). `NoValue` is thrown when exp(-z^2) overflows (for example im = -30 with re = 0).
-
-**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
-
-### ErfComplex
-
-`(double Re, double Im) ErfComplex(double re, double im)` and an overload with `float` arguments and a `(float Re, float Im)` result.
-
-**In plain words:** The error function erf(z) of z = re + i im.
-
-**Inputs:** re and im are finite real numbers (the real and the imaginary part of z). All values have no unit.
-
-**Result:** a pair (Re, Im). `NoValue` is thrown when exp(-z^2) overflows (for example im = -30 with re = 0).
-
-**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
-
-### ErfcComplex
-
-`(double Re, double Im) ErfcComplex(double re, double im)` and an overload with `float` arguments and a `(float Re, float Im)` result.
-
-**In plain words:** The complementary error function erfc(z) of z = re + i im.
-
-**Inputs:** re and im are finite real numbers (the real and the imaginary part of z). All values have no unit.
-
-**Result:** a pair (Re, Im). `NoValue` is thrown when exp(-z^2) overflows (for example im = -30 with re = 0).
-
-**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
-
-### ErfiComplex
-
-`(double Re, double Im) ErfiComplex(double re, double im)` and an overload with `float` arguments and a `(float Re, float Im)` result.
-
-**In plain words:** The imaginary error function erfi(z) = -i erf(i z) of z = re + i im.
-
-**Inputs:** re and im are finite real numbers (the real and the imaginary part of z). All values have no unit.
-
-**Result:** a pair (Re, Im). `NoValue` is thrown when exp(-z^2) overflows (for example im = -30 with re = 0).
-
-**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
-
-### VoigtProfile
-
-`double VoigtProfile(double x, double sigma, double gamma)` and an overload with `float` arguments and a `float` result.
-
-**In plain words:** The Voigt line profile of unit area: a Gaussian of standard deviation sigma convolved with a Lorentzian of half width gamma.
-
-**Inputs:** x is a finite real number; sigma and gamma are finite and not negative, and not both 0. All values have no unit.
-
-**Result:** the profile value at x.
-
-**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
-
-### VoigtProfileDx
-
-`double VoigtProfileDx(double x, double sigma, double gamma)` and an overload with `float` arguments and a `float` result.
-
-**In plain words:** The derivative of the Voigt profile with respect to x.
-
-**Inputs:** x is a finite real number; sigma and gamma are finite and not negative, and not both 0. All values have no unit.
-
-**Result:** dV/dx.
-
-**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
-
-### VoigtProfileDsigma
-
-`double VoigtProfileDsigma(double x, double sigma, double gamma)` and an overload with `float` arguments and a `float` result.
-
-**In plain words:** The derivative of the Voigt profile with respect to sigma.
-
-**Inputs:** x is a finite real number; sigma and gamma are finite and not negative, and not both 0. All values have no unit.
-
-**Result:** dV/dsigma.
-
-**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
-
-### VoigtProfileDgamma
-
-`double VoigtProfileDgamma(double x, double sigma, double gamma)` and an overload with `float` arguments and a `float` result.
-
-**In plain words:** The derivative of the Voigt profile with respect to gamma.
-
-**Inputs:** x is a finite real number; sigma and gamma are finite and not negative, and not both 0. All values have no unit.
-
-**Result:** dV/dgamma.
-
-**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
-
-### Version
-
-`string Version()` gives the version of the loaded C library. It has no input or unit.
-
-### ErrorKind
-
-`SpecialErrorKind ErrorKind(int code)` decodes a C error code. It returns `Ok` for success.
-The input is an encoded C code, with no unit. Calculation methods throw an exception instead of returning a code.
-
-### ErrorKindName
-
-`string ErrorKindName(int code)` gives the C name, such as `invalid_input`, for an encoded C code.
-The input and output have no unit.
-
-## Release notes
-
-The C# binding provides the C library's real functions in float and double precision.
-It requires .NET 10 and uses source-generated P/Invoke.
-
-Source and issues: https://github.com/ricemath/ricemath-special/tree/main/csharp
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-special/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-special/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
+**In plain words:** Gives ln|sum of w e^x| and the sign of the sum. The spans must have the same length.

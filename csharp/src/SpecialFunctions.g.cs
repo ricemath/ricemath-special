@@ -489,6 +489,440 @@ public static partial class SpecialFunctions
         return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
     }
 
+    /// <summary>The C function <c>rm_special_log1pexp</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double Log1pexp(double x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.Log1pexp(x, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_log1pexp_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float Log1pexp(float x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.Log1pexpF32(x, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_log1mexp</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double Log1mexp(double x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.Log1mexp(x, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_log1mexp_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float Log1mexp(float x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.Log1mexpF32(x, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_logaddexp</c>.</summary>
+    /// <param name="a">An input of the function.</param>
+    /// <param name="b">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double Logaddexp(double a, double b)
+    {
+        ErrorDetail detail = default;
+        int code = Native.Logaddexp(a, b, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_logaddexp_f32</c>.</summary>
+    /// <param name="a">An input of the function.</param>
+    /// <param name="b">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float Logaddexp(float a, float b)
+    {
+        ErrorDetail detail = default;
+        int code = Native.LogaddexpF32(a, b, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_logsubexp</c>.</summary>
+    /// <param name="a">An input of the function.</param>
+    /// <param name="b">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double Logsubexp(double a, double b)
+    {
+        ErrorDetail detail = default;
+        int code = Native.Logsubexp(a, b, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_logsubexp_f32</c>.</summary>
+    /// <param name="a">An input of the function.</param>
+    /// <param name="b">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float Logsubexp(float a, float b)
+    {
+        ErrorDetail detail = default;
+        int code = Native.LogsubexpF32(a, b, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_logit</c>.</summary>
+    /// <param name="p">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double Logit(double p)
+    {
+        ErrorDetail detail = default;
+        int code = Native.Logit(p, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_logit_f32</c>.</summary>
+    /// <param name="p">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float Logit(float p)
+    {
+        ErrorDetail detail = default;
+        int code = Native.LogitF32(p, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_expit</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double Expit(double x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.Expit(x, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_expit_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float Expit(float x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.ExpitF32(x, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_log_expit</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double LogExpit(double x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.LogExpit(x, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_log_expit_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float LogExpit(float x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.LogExpitF32(x, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_xlogy</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <param name="y">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double Xlogy(double x, double y)
+    {
+        ErrorDetail detail = default;
+        int code = Native.Xlogy(x, y, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_xlogy_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <param name="y">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float Xlogy(float x, float y)
+    {
+        ErrorDetail detail = default;
+        int code = Native.XlogyF32(x, y, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_xlog1py</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <param name="y">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double Xlog1py(double x, double y)
+    {
+        ErrorDetail detail = default;
+        int code = Native.Xlog1py(x, y, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_xlog1py_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <param name="y">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float Xlog1py(float x, float y)
+    {
+        ErrorDetail detail = default;
+        int code = Native.Xlog1pyF32(x, y, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_entr</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double Entr(double x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.Entr(x, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_entr_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float Entr(float x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.EntrF32(x, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_rel_entr</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <param name="y">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double RelEntr(double x, double y)
+    {
+        ErrorDetail detail = default;
+        int code = Native.RelEntr(x, y, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_rel_entr_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <param name="y">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float RelEntr(float x, float y)
+    {
+        ErrorDetail detail = default;
+        int code = Native.RelEntrF32(x, y, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_sinc</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double Sinc(double x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.Sinc(x, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_sinc_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float Sinc(float x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.SincF32(x, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_sinc_pi</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double SincPi(double x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.SincPi(x, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_sinc_pi_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float SincPi(float x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.SincPiF32(x, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_cosm1</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double Cosm1(double x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.Cosm1(x, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_cosm1_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float Cosm1(float x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.Cosm1F32(x, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_exprel</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double Exprel(double x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.Exprel(x, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_exprel_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float Exprel(float x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.ExprelF32(x, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_powm1</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <param name="y">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double Powm1(double x, double y)
+    {
+        ErrorDetail detail = default;
+        int code = Native.Powm1(x, y, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_powm1_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <param name="y">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float Powm1(float x, float y)
+    {
+        ErrorDetail detail = default;
+        int code = Native.Powm1F32(x, y, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_sqrt1pm1</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double Sqrt1pm1(double x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.Sqrt1pm1(x, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_sqrt1pm1_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float Sqrt1pm1(float x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.Sqrt1pm1F32(x, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_log1pmx</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double Log1pmx(double x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.Log1pmx(x, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_log1pmx_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float Log1pmx(float x)
+    {
+        ErrorDetail detail = default;
+        int code = Native.Log1pmxF32(x, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_hypot3</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <param name="y">An input of the function.</param>
+    /// <param name="z">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static double Hypot3(double x, double y, double z)
+    {
+        ErrorDetail detail = default;
+        int code = Native.Hypot3(x, y, z, out double result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
+    /// <summary>The C function <c>rm_special_hypot3_f32</c>.</summary>
+    /// <param name="x">An input of the function.</param>
+    /// <param name="y">An input of the function.</param>
+    /// <param name="z">An input of the function.</param>
+    /// <returns>The value of the function.</returns>
+    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>
+    public static float Hypot3(float x, float y, float z)
+    {
+        ErrorDetail detail = default;
+        int code = Native.Hypot3F32(x, y, z, out float result, ref detail);
+        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);
+    }
+
     /// <summary>The C function <c>rm_special_erfi</c>.</summary>
     /// <param name="x">An input of the function.</param>
     /// <returns>The value of the function.</returns>

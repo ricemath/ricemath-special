@@ -80,7 +80,32 @@ fn every_scoped_function_has_both_measured_forms() -> TestResult {
             "erfi_complex",
             "voigt_profile",
         ];
+        // The stable helpers (docs/expansion/stable-elementary-helpers-rs.md) have no uncertainty forms.
+        let stable = [
+            "log1pexp",
+            "log1mexp",
+            "logaddexp",
+            "logsubexp",
+            "logit",
+            "expit",
+            "log_expit",
+            "xlogy",
+            "xlog1py",
+            "entr",
+            "rel_entr",
+            "sinc",
+            "sinc_pi",
+            "cosm1",
+            "exprel",
+            "powm1",
+            "sqrt1pm1",
+            "log1pmx",
+            "hypot3",
+            "logsumexp",
+            "logsumexp_weighted",
+        ];
         if name.ends_with("_f32")
+            || stable.contains(&name)
             || name == "gamma_sign"
             || later.iter().any(|p| name.starts_with(p))
         {

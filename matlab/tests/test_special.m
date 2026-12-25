@@ -16,7 +16,17 @@ function test_special()
         total = total + n;
         failures = [failures bad];
     end
+<<<<<<< HEAD
     fprintf('MATLAB special replay: %d rows, %d differences\n', total, numel(failures));
+=======
+    [n, bad] = replay_stable(fullfile(root, 'stable.dat'), false);
+    total = total + n;
+    failures = [failures bad];
+    [n, bad] = replay_stable(fullfile(root, 'stable_f32.dat'), true);
+    total = total + n;
+    failures = [failures bad];
+    fprintf('MATLAB Bessel and Airy replay: %d rows, %d differences\n', total, numel(failures));
+>>>>>>> origin/dev-001
     for k = 1:min(10, numel(failures))
         fprintf('%s\n', failures{k});
     end
@@ -24,7 +34,47 @@ function test_special()
     assert(isempty(failures), 'Bessel, Airy, Lambert W and Voigt replay differences');
 end
 
+<<<<<<< HEAD
 function [count, failures] = replay_file(path, narrow, airy, voigt)
+=======
+function [count, failures] = replay_stable(path, narrow)
+    % Check every row of a stable helper reference file with the bound of tests/stable.rs.
+    lines = strsplit(strtrim(fileread(path)), '\n');
+    count = 0;
+    failures = {};
+    if narrow
+        eps_ = 2^-23;
+        tiny = 2^-126;
+    else
+        eps_ = 2^-52;
+        tiny = 2^-1022;
+    end
+    for k = 1:numel(lines)
+        line = lines{k};
+        if isempty(line) || line(1) == '#' || strncmp(line, 'function', 8)
+            continue
+        end
+        cells = strsplit(line, '\t');
+        name = cells{1};
+        if strcmp(name, 'logsumexp')
+            continue
+        end
+        args = num2cell(cellfun(@str2double, strsplit(cells{2}, ',')));
+        if narrow
+            args = cellfun(@single, args, 'UniformOutput', false);
+        end
+        count = count + 1;
+        f = str2func(['ricemath.special.' name]);
+        [y, err] = f(args{:});
+        ok = stable_row_ok(name, cells{3}, y, err, args, eps_, tiny);
+        if ~ok
+            failures{end + 1} = sprintf('line %d %s: stable replay', k, name);
+        end
+    end
+end
+
+function [count, failures] = replay_file(path, narrow, airy)
+>>>>>>> origin/dev-001
     % Check every row of one reference file that a wrapper can answer.
     lines = strsplit(strtrim(fileread(path)), '\n');
     count = 0;
@@ -91,3 +141,25 @@ end
 %!test
 %! % Given the Bessel and Airy reference files, when replayed, then every row is in its bound.
 %! test_special();
+
+function ok = stable_row_ok(name, expected, y, err, args, eps_rel, tiny)
+    % Compare one result with its reference text.
+    if strcmp(expected, 'ERR')
+        ok = ~isempty(err) && strcmp(err.kind_name, 'invalid_input');
+        return
+    end
+    want = str2double(expected);
+    got = double(y);
+    scale = 0;
+    if any(strcmp(name, {'logaddexp', 'logsubexp'}))
+        scale = max(abs(cellfun(@double, args)));
+    end
+    if isnan(want)
+        ok = isnan(got);
+    elseif ~isfinite(want) || isinf(got)
+        ok = isequal(got, want);
+    else
+        bound = 2 * eps_rel * abs(want) + tiny * eps_rel + eps_rel * scale;
+        ok = isempty(err) && abs(got - want) <= bound;
+    end
+end
