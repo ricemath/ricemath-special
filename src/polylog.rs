@@ -298,6 +298,36 @@ fn polylog_log_form<T: Float>(sigma: T, mu: T) -> Result<T, Error> {
     )?)
 }
 
+/// `Li_s(x)` for `x` in `[-1, -1/2)` by the series in `mu = ln(-x)`:
+/// `Li_s(-e^mu) = -sum_k mu^k / k! * eta(s - k)` (term-by-term from 25.12.10).
+fn polylog_negative_log_form<T: Float>(s: T, x: T) -> Result<T, Error> {
+    let mu = (-x).ln();
+    let mut sum = T::ZERO;
+    let mut power = T::ONE;
+    let mut largest = T::ZERO;
+    let mut small = 0_u32;
+    for k in 0_i32..80 {
+        let kf = f64::from(k);
+        let term = power * dirichlet_eta(s - lit::<T>(kf))?;
+        sum = sum + term;
+        largest = largest.max(term.abs());
+        if term.abs() <= T::EPSILON * T::HALF * sum.abs() {
+            small += 1;
+            if small >= 2 {
+                break;
+            }
+        } else {
+            small = 0;
+        }
+        power = power * mu / lit::<T>(kf + 1.0);
+    }
+    value(check_cancellation(
+        largest,
+        -sum,
+        CANCELLATION_LIMIT_INEXACT,
+    )?)
+}
+
 /// `Li_s(x)` for `x` in `(-1, 0)`, whole `s <= 0` excluded, `s <= 0`: duplication formula.
 fn polylog_by_duplication<T: Float>(s: T, x: T) -> Result<T, Error> {
     let y = -x;
@@ -392,7 +422,7 @@ pub fn polylog<T: Float>(s: T, x: T) -> Result<T, Error> {
         return Ok(-fermi_dirac(s - T::ONE, (-x).ln())?);
     }
     if x >= -T::ONE && s.round() != s {
-        return polylog_by_duplication(s, x);
+        return polylog_negative_log_form(s, x).or_else(|_| polylog_by_duplication(s, x));
     }
     Err(NOT_SUPPORTED)
 }
