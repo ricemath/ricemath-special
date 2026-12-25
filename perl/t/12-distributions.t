@@ -7,17 +7,18 @@ use autodie;
 
 use Test2::V0;
 use File::Spec;
-use FindBin qw($Bin);
+use FindBin                 qw($Bin);
 use Math::RiceMath::Special ();
 
-my $file = File::Spec->catfile( $Bin, '..', '..', 'tests', 'data', 'distributions', 'distributions.tsv' );
+my $file = File::Spec->catfile( $Bin, '..', '..', 'tests', 'data', 'distributions',
+    'distributions.tsv' );
 skip_all('repository checkout required') if !-e $file;
 
 sub dnumber {
     my ($text) = @_;
-    return 9**9**9      if $text eq 'inf';
-    return -9**9**9     if $text eq '-inf';
-    return 'nan' + 0    if $text eq 'nan';
+    return 9**9**9   if $text eq 'inf';
+    return -9**9**9  if $text eq '-inf';
+    return 'nan' + 0 if $text eq 'nan';
     return $text + 0;
 }
 
@@ -47,6 +48,10 @@ ok( $count >= 1000, "replayed $count rows" );
 ok( $errors >= 1,   "error rows $errors" );
 
 # Given a degrees of freedom of zero or less, when called, then InvalidInput is thrown.
-isa_ok( dies { Math::RiceMath::Special::chi2_cdf( 1, -1 ) }, ['Math::RiceMath::Special::Error::InvalidInput'], 'invalid input' );
+isa_ok(
+    dies { Math::RiceMath::Special::chi2_cdf( 1, -1 ) },
+    ['Math::RiceMath::Special::Error::InvalidInput'],
+    'invalid input'
+);
 
 done_testing;
