@@ -1046,7 +1046,7 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 **How it fits:** Same values as [bessel_kne](#bessel_kne).
 
 
-### Bessel functions of real order
+**Bessel functions of real order**
 In module `bessel_real`. `nu` and `x` have no unit. Valid range: `|nu| <= 200`, `0 <= x <= 1e5`; other input is an invalid-input error. Some non-whole `nu` with large `x` give "not supported" for J and Y (see docs/expansion/bessel-real-order-rs.md). The `_u` forms take an exact `nu` and a `Measured` `x`.
 
 ### bessel_j_nu
