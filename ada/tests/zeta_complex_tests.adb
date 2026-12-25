@@ -30,8 +30,8 @@ procedure Zeta_Complex_Tests with SPARK_Mode => Off is
       Want_Re, Want_Im : Long_Float;
    end record;
 
-   function Field (L : Fixture_Reader.Field_Vectors.Vector; N : Positive)
-      return String
+   function Field
+     (L : Fixture_Reader.Field_Vectors.Vector; N : Positive) return String
    is (To_String (L (N)));
 
    function Rel (Re, Im : Long_Float; R : Row) return Long_Float
@@ -44,7 +44,8 @@ procedure Zeta_Complex_Tests with SPARK_Mode => Off is
    procedure For_Rows (Path, Name : String);
 
    procedure For_Rows (Path, Name : String) is
-      Data  : constant Fixture_Reader.Read_Result := Fixture_Reader.Read (Path);
+      Data  : constant Fixture_Reader.Read_Result :=
+        Fixture_Reader.Read (Path);
       Count : Natural := 0;
    begin
       Check (Data.Ok, "reading " & Path);
@@ -66,7 +67,8 @@ procedure Zeta_Complex_Tests with SPARK_Mode => Off is
    end For_Rows;
 
    Main  : constant String := "tests/data/zeta_complex/zeta_complex.tsv";
-   Chars : constant String := "tests/data/zeta_complex/dirichlet_characters.tsv";
+   Chars : constant String :=
+     "tests/data/zeta_complex/dirichlet_characters.tsv";
 
    procedure Zeta_Row (R : Row; Label : String) is
       V : constant Z64.Complex_Result := Z64.Zeta_Complex (R.A, R.B);
@@ -135,7 +137,9 @@ procedure Zeta_Complex_Tests with SPARK_Mode => Off is
          V : constant Z64.Complex_Result := Z64.Value (C.Chi, Integer (R.C));
       begin
          Check (V.Ok, Label);
-         Check (Rel (V.Re, V.Im, R) * Long_Float'Max (1.0, Sqrt (R.Want_Re ** 2 + R.Want_Im ** 2)) < 1.0e-14, Label);
+         Check
+           (Sqrt ((V.Re - R.Want_Re) ** 2 + (V.Im - R.Want_Im) ** 2) < 1.0e-14,
+            Label);
       end;
    end Value_Row;
 
