@@ -24,8 +24,9 @@ typedef void (*any_fn)(void);
 typedef rm_special_error_detail detail_t;
 
 /* The argument list of a function: D1 to D3 are reals, U2 starts with a uint32_t, I2 with an
-   int32_t. V4 gives four values, FILL (x, len) and ZEROS (len) give len values. */
-enum shape { D1, D2, D3, U2, I2, V4, FILL, ZEROS, VEC };
+   int32_t. V4 gives four values, FILL (x, len) and ZEROS (len) give len values, WEIGHTED takes x and w
+   (joined in one vector, 2 * len values) and gives a value and a sign. */
+enum shape { D1, D2, D3, U2, I2, V4, FILL, ZEROS, VEC, WEIGHTED };
 
 struct entry { const char *name; enum shape shape; any_fn f64; any_fn f32; };
 
@@ -67,6 +68,17 @@ C_INVOKE = (
     case ZEROS:
         code = ((int32_t (*)(@T@ *, uint64_t, detail_t *))e->@S@)(out, (uint64_t)n, d);
         break;
+    case WEIGHTED: {
+        @T@ *in = (@T@ *)R_alloc(m ? m : 1, sizeof(@T@));
+        @T@ *wt = (@T@ *)R_alloc(m ? m : 1, sizeof(@T@));
+        for (size_t i = 0; i < m; i++) {
+            in[i] = (@T@)a[i];
+            wt[i] = (@T@)a[m + i];
+        }
+        code = ((int32_t (*)(const @T@ *, const @T@ *, uint64_t, @T@ *, @T@ *, detail_t *))e->@S@)(
+            in, wt, (uint64_t)m, out, out + 1, d);
+        break;
+    }
     case VEC: {
         @T@ *in = (@T@ *)R_alloc(m ? m : 1, sizeof(@T@));
         for (size_t i = 0; i < m; i++) {
@@ -215,12 +227,15 @@ static SEXP rmr_call(SEXP name, SEXP single, SEXP args)
         Rf_error("unknown function");
     }
     size_t m = (size_t)Rf_length(args);
+    if (e->shape == WEIGHTED) {
+        m /= 2;
+    }
     int need = (e->shape == D1 || e->shape == V4 || e->shape == ZEROS) ? 1 : e->shape == D3 ? 3 : 2;
-    if (TYPEOF(args) != REALSXP || (e->shape != VEC && Rf_length(args) != need)) {
+    if (TYPEOF(args) != REALSXP || (e->shape != VEC && e->shape != WEIGHTED && Rf_length(args) != need)) {
         Rf_error("wrong arguments");
     }
-    int vector = e->shape == V4 || e->shape == FILL || e->shape == ZEROS;
-    double count = e->shape == V4 ? 4 : e->shape == FILL ? REAL(args)[1]
+    int vector = e->shape == V4 || e->shape == FILL || e->shape == ZEROS || e->shape == WEIGHTED;
+    double count = e->shape == V4 ? 4 : e->shape == WEIGHTED ? 2 : e->shape == FILL ? REAL(args)[1]
                  : e->shape == ZEROS ? REAL(args)[0] : 1;
     if (!(count >= 0 && count <= 10000000 && count == floor(count))) {
         Rf_error("wrong length");
@@ -427,6 +442,17 @@ R_BODY = """
   if (any(vapply(args, .candidate, logical(1L)))) {
     return(.propagate(name, single, args, parent.frame(2L)))
   }
+  if (name %in% .weighted_names) {
+    if (!all(vapply(args, function(item) is.numeric(item) || is.logical(item), logical(1L)))) {
+      .fail("invalid_input", "x and w must be numeric vectors", NA_integer_, "x", "not numeric")
+    }
+    if (length(args[[1L]]) != length(args[[2L]])) {
+      .fail("invalid_input", "w must have the length of x", NA_integer_, "w",
+            "must have the length of x")
+    }
+    out <- .finish(name, single, .Call(rmr_call, name, single, c(as.double(args[[1L]]), as.double(args[[2L]]))))
+    return(c(value = out[[1L]], sign = out[[2L]]))
+  }
   if (name %in% .vec_names) {
     item <- args[[1L]]
     if (!is.numeric(item) && !is.logical(item)) {
@@ -488,10 +514,14 @@ rm_version <- function() .Call(rmr_version)
 
 def read_functions() -> list[tuple[str, list[str], list[str]]]:
     """Return name, argument types and argument names of each f64 function."""
-    pattern = r"^int32_t rm_special_(\w+)\(([^)]*)\*out, (uint64_t len, )?rm_special_error_detail"
+    pattern = r"^int32_t rm_special_(\w+)\(([^)]*)\*out, (?:\w+ \*sign, )?(uint64_t len, )?rm_special_error_detail"
     found = []
     for match in re.finditer(pattern, HEADER.read_text(encoding="utf-8"), re.MULTILINE):
         if match.group(1).endswith("_f32"):
+            continue
+        if match.group(2).count("const ") == 2:
+            # Two pointers and a length: the R function takes two numeric vectors of one length.
+            found.append((match.group(1), ["const*", "const*"], ["x", "w"]))
             continue
         if match.group(2).startswith("const "):
             # A pointer and a length: the R function takes one numeric vector.
@@ -518,6 +548,8 @@ def shape(name: str, types: list[str]) -> str:
     """Return the C shape name of a function."""
     if types == ["const*"]:
         return "VEC"
+    if types == ["const*", "const*"]:
+        return "WEIGHTED"
     if name in ("airy", "airy_scaled"):
         return "V4"
     if types[-1:] == ["uint64_t"]:
@@ -561,6 +593,7 @@ def main() -> None:
         + vec("int_names", [n for n, t, _ in functions if t[0] == "int32_t"])
         + vec("len_names", [n for n, t, _ in functions if t[-1] == "uint64_t"])
         + vec("vec_names", [n for n, t, _ in functions if t == ["const*"]])
+        + vec("weighted_names", [n for n, t, _ in functions if t == ["const*", "const*"]])
     )
     code = (
         R_HEAD
