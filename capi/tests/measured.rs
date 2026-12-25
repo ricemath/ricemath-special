@@ -9,8 +9,8 @@ type TestResult = Result<(), Box<dyn core::error::Error>>;
 // Bessel and Airy have no uncertainty forms yet (docs/expansion/bessel-functions-rs.md).
 // The hypergeometric and polylogarithm functions have no measured forms either.
 // Lambert W, Wright omega, Faddeeva and Voigt: the C measured forms are a later task.
+// The Fresnel, trig integral and Ei functions have plain C forms only for now.
 const LATER: [&str; 27] = [
-const LATER: [
     "bessel_",
     "spherical_bessel_",
     "airy",
