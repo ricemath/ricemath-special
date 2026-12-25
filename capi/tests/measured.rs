@@ -50,10 +50,22 @@ fn c99_measured_program_passes() -> TestResult {
     Ok(())
 }
 
+// Complex zeta family: the C measured forms of theta and Hardy Z are a later task.
+const ZETA_LATER: [&str; 9] = [
+    "zeta_complex",
+    "hurwitz_zeta_complex",
+    "riemann_siegel_theta",
+    "hardy_z",
+    "gram_point",
+    "zeta_zero",
+    "stieltjes_gamma",
+    "dirichlet_l",
+    "dirichlet_character",
+];
+
 // Given the header, when every scoped plain function is looked up, then both measured forms exist
 // with the plain parameter order and the error detail last.
 #[test]
-#[expect(clippy::too_many_lines, reason = "one table of function-name prefixes")]
 fn every_scoped_function_has_both_measured_forms() -> TestResult {
     let root = root();
     let plain = fs::read_to_string(root.join("capi/include/ricemath_special.h"))?;
@@ -91,16 +103,6 @@ fn every_scoped_function_has_both_measured_forms() -> TestResult {
             "expint_ein",
             "expint_ei",
             "log_integral",
-            // Complex zeta family: the C measured forms of theta and Hardy Z are a later task.
-            "zeta_complex",
-            "hurwitz_zeta_complex",
-            "riemann_siegel_theta",
-            "hardy_z",
-            "gram_point",
-            "zeta_zero",
-            "stieltjes_gamma",
-            "dirichlet_l",
-            "dirichlet_character",
         ];
         // The stable helpers (docs/expansion/stable-elementary-helpers-rs.md) have no uncertainty forms.
         let stable = [
@@ -129,7 +131,7 @@ fn every_scoped_function_has_both_measured_forms() -> TestResult {
         if name.ends_with("_f32")
             || stable.contains(&name)
             || name == "gamma_sign"
-            || later.iter().any(|p| name.starts_with(p))
+            || later.iter().chain(&ZETA_LATER).any(|p| name.starts_with(p))
         {
             continue;
         }

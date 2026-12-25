@@ -21,21 +21,14 @@ fn at(r: &[f64], k: usize) -> f64 {
     r.get(k).copied().unwrap_or(f64::NAN)
 }
 
-#[expect(
-    clippy::cast_possible_truncation,
-    clippy::cast_sign_loss,
-    reason = "reference columns hold small non-negative integers"
-)]
 fn uint(r: &[f64], k: usize) -> u32 {
-    at(r, k) as u32
+    // Reference columns hold small non-negative integers; a bad cell becomes u32::MAX.
+    format!("{:.0}", at(r, k)).parse().unwrap_or(u32::MAX)
 }
 
-#[expect(
-    clippy::cast_possible_truncation,
-    reason = "reference columns hold small integers"
-)]
 fn int(r: &[f64], k: usize) -> i32 {
-    at(r, k) as i32
+    // Reference columns hold small integers; a bad cell becomes i32::MIN.
+    format!("{:.0}", at(r, k)).parse().unwrap_or(i32::MIN)
 }
 
 fn rel(got: [f64; 2], r: &[f64]) -> f64 {
