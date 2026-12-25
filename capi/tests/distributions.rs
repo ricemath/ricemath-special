@@ -44,13 +44,20 @@ fn run(f: &str, a: f64, b: f64, c3: f64) -> (i32, f64) {
 }
 
 fn num(s: &str) -> f64 {
-    if s == "-" { 0.5 } else { s.parse().unwrap() }
+    if s == "-" {
+        0.5
+    } else {
+        s.parse().unwrap()
+    }
 }
 
 #[test]
 fn c_exports_replay_reference_rows() {
     let mut rows = 0;
-    for line in DATA.lines().filter(|l| !l.starts_with('#') && !l.starts_with("function")) {
+    for line in DATA
+        .lines()
+        .filter(|l| !l.starts_with('#') && !l.starts_with("function"))
+    {
         let f: Vec<&str> = line.split('\t').collect();
         let (name, a, b, c3) = (f[0], num(f[1]), num(f[2]), num(f[3]));
         let (code, out) = run(name, a, b, c3);
@@ -62,7 +69,11 @@ fn c_exports_replay_reference_rows() {
         let want: f64 = f[4].parse().unwrap();
         let tol: f64 = f[6].parse().unwrap();
         assert_eq!(code, 0, "{line}");
-        let err = if want == 0.0 { out.abs() } else { ((out - want) / want).abs() };
+        let err = if want == 0.0 {
+            out.abs()
+        } else {
+            ((out - want) / want).abs()
+        };
         assert!(err <= tol, "{line}: got {out:e} err {err:e} tol {tol:e}");
         rows += 1;
     }
@@ -81,7 +92,8 @@ fn c_exports_reject_invalid_input_and_null_out() {
     assert_eq!(code & 255, 4);
     let mut out = 0.0_f32;
     // SAFETY: out is aligned and writable.
-    let code = unsafe { c::rm_special_poisson_cdf_f32(2.0, 3.0, &raw mut out, core::ptr::null_mut()) };
+    let code =
+        unsafe { c::rm_special_poisson_cdf_f32(2.0, 3.0, &raw mut out, core::ptr::null_mut()) };
     assert_eq!(code, 0);
     assert!((f64::from(out) - 0.423_190_08).abs() < 1e-6);
 }
