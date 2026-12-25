@@ -267,22 +267,14 @@ func BesselIKNu[T Float](nu, x T) (IKPair[T], error) {
 
 // ---- J and Y of real order ----
 
-type dd struct{ hi, lo float64 }
-
-func ddTwoSum(a, b float64) dd {
-	s := a + b
-	bb := s - a
-	return dd{s, (a - (s - bb)) + (b - bb)}
-}
-
-func ddMulReal(a, b dd) dd {
+func brMul(a, b dd) dd {
 	p := a.hi * b.hi
 	e := math.FMA(a.hi, b.hi, -p) + (a.hi*b.lo + a.lo*b.hi)
 	s := p + e
 	return dd{s, e - (s - p)}
 }
 
-func ddInv(a dd) dd {
+func brInv(a dd) dd {
 	q := 1 / a.hi
 	r := math.FMA(-q, a.hi, 1) - q*a.lo
 	return dd{q, r * q}
@@ -294,21 +286,21 @@ func besselRealGamma1p(a float64) float64 {
 	}
 	r := dd{1, 0}
 	for j := 1.0; j < 20; j++ {
-		r = ddMulReal(r, ddMulReal(dd{j, 0}, ddInv(ddTwoSum(a, j))))
+		r = brMul(r, brMul(dd{j, 0}, brInv(ddTwoSum(a, j))))
 	}
 	return (r.hi + r.lo) * math.Exp(lnGammaDifference(20.0, a))
 }
 
 func besselRealJSeries(o, x float64) (float64, float64) {
 	h := 0.5 * x
-	ih := ddInv(dd{h, 0})
+	ih := brInv(dd{h, 0})
 	var t dd
 	if o >= 0 {
 		n := math.Floor(o)
 		mu := o - n
 		t = dd{math.Pow(h, mu) / besselRealGamma1p(mu), 0}
 		for j := 1.0; j <= n; j++ {
-			t = ddMulReal(t, ddMulReal(dd{h, 0}, ddInv(ddTwoSum(mu, j))))
+			t = brMul(t, brMul(dd{h, 0}, brInv(ddTwoSum(mu, j))))
 		}
 	} else {
 		a := -o
@@ -320,10 +312,10 @@ func besselRealJSeries(o, x float64) (float64, float64) {
 		}
 		t = dd{g, 0}
 		for j := 1.0; j < n; j++ {
-			t = ddMulReal(t, ddMulReal(ddTwoSum(f, j), ih))
+			t = brMul(t, brMul(ddTwoSum(f, j), ih))
 		}
 		if n >= 1 {
-			t = ddMulReal(t, ih)
+			t = brMul(t, ih)
 		}
 	}
 	tv := t.hi + t.lo
