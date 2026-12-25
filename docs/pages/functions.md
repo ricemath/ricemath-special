@@ -1175,6 +1175,8 @@ In module `bessel_real`. `nu` and `x` have no unit. Valid range: `|nu| <= 200`, 
 
 **Example:** `bessel_j_nu_u(0.5_f64, Measured::new(1.0, 0.01).unwrap())` has the value of `bessel_j_nu(0.5, 1.0)`.
 
+**Uncertain form:** `bessel_j_nu_u` is this form; `nu` is exact and `x` is one measured number. **Limits that give a warning:** none; a slope that needs `x = 0` or an order below -200 is an error. **Corners and jumps:** the slope is the exact derivative, so the standard deviation drops to 0 at a zero of the derivative of J or Y.
+
 ### bessel_y_nu_u
 
 **In plain words:** Gives Y of real order with a standard uncertainty in `x`. The order has no uncertainty.
@@ -1188,6 +1190,8 @@ In module `bessel_real`. `nu` and `x` have no unit. Valid range: `|nu| <= 200`, 
 **It fails when:** the plain call fails (invalid input), `std_dev` is invalid, or the slope needs `x = 0` or an order below -200 (not supported).
 
 **Example:** `bessel_y_nu_u(0.5_f64, Measured::new(1.0, 0.01).unwrap())` has the value of `bessel_y_nu(0.5, 1.0)`.
+
+**Uncertain form:** `bessel_y_nu_u` is this form; `nu` is exact and `x` is one measured number. **Limits that give a warning:** none; a slope that needs `x = 0` or an order below -200 is an error. **Corners and jumps:** the slope is the exact derivative, so the standard deviation drops to 0 at a zero of the derivative of J or Y.
 
 ### bessel_i_nu_u
 
@@ -1203,6 +1207,8 @@ In module `bessel_real`. `nu` and `x` have no unit. Valid range: `|nu| <= 200`, 
 
 **Example:** `bessel_i_nu_u(0.5_f64, Measured::new(1.0, 0.01).unwrap())` has the value of `bessel_i_nu(0.5, 1.0)`.
 
+**Uncertain form:** `bessel_i_nu_u` is this form; `nu` is exact and `x` is one measured number. **Limits that give a warning:** none; a slope that needs `x = 0` or an order below -200 is an error. **Corners and jumps:** the slope is the exact derivative, so the standard deviation drops to 0 at a zero of the derivative of J or Y.
+
 ### bessel_k_nu_u
 
 **In plain words:** Gives K of real order with a standard uncertainty in `x`. The order has no uncertainty.
@@ -1217,6 +1223,8 @@ In module `bessel_real`. `nu` and `x` have no unit. Valid range: `|nu| <= 200`, 
 
 **Example:** `bessel_k_nu_u(0.5_f64, Measured::new(1.0, 0.01).unwrap())` has the value of `bessel_k_nu(0.5, 1.0)`.
 
+**Uncertain form:** `bessel_k_nu_u` is this form; `nu` is exact and `x` is one measured number. **Limits that give a warning:** none; a slope that needs `x = 0` or an order below -200 is an error. **Corners and jumps:** the slope is the exact derivative, so the standard deviation drops to 0 at a zero of the derivative of J or Y.
+
 ### bessel_i_nu_scaled_u
 
 **In plain words:** Gives e^-x I of real order with a standard uncertainty in `x`. The order has no uncertainty.
@@ -1230,6 +1238,8 @@ In module `bessel_real`. `nu` and `x` have no unit. Valid range: `|nu| <= 200`, 
 **It fails when:** the plain call fails (invalid input), `std_dev` is invalid, or the slope needs `x = 0` or an order below -200 (not supported).
 
 **Example:** `bessel_i_nu_scaled_u(0.5_f64, Measured::new(1.0, 0.01).unwrap())` has the value of `bessel_i_nu_scaled(0.5, 1.0)`.
+
+**Uncertain form:** `bessel_i_nu_scaled_u` is this form; `nu` is exact and `x` is one measured number. **Limits that give a warning:** none; a slope that needs `x = 0` or an order below -200 is an error. **Corners and jumps:** the slope is the exact derivative, so the standard deviation drops to 0 at a zero of the derivative of J or Y.
 
 ### bessel_k_nu_scaled_u
 
@@ -1249,6 +1259,9 @@ The `f32` calls are the same generic functions: `bessel_j_nu(0.5_f32, 1.0_f32)`.
 
 ## Airy functions
 These functions solve `y'' = x y`. They describe a wave near a turning point: light near a rainbow, a quantum particle in a linear field. `Ai` falls for positive `x` and `Bi` grows; both oscillate for negative `x`. Each function has a scaled form for `x >= 0` that does not underflow or overflow, and a function that gives the first zeros.
+
+**Uncertain form:** `bessel_k_nu_scaled_u` is this form; `nu` is exact and `x` is one measured number. **Limits that give a warning:** none; a slope that needs `x = 0` or an order below -200 is an error. **Corners and jumps:** the slope is the exact derivative, so the standard deviation drops to 0 at a zero of the derivative of J or Y.
+
 ### airy_ai
 
 **In plain words:** Gives the Airy function `Ai(x)`, the solution that goes to 0 for large positive `x`.
