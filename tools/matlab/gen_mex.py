@@ -40,6 +40,9 @@ def parse_header() -> list[dict]:
     for name, info in found.items():
         if name.endswith("_f32"):
             continue
+        if info["group"].startswith("out points to two values"):
+            # A pair result does not fit the one-value gateway; docs/matlab.md names these.
+            continue
         if name + "_f32" not in found:
             sys.exit(f"gen_mex: {name} has no _f32 export")
         funcs.append({"name": name, **info})
