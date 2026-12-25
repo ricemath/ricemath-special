@@ -11,8 +11,8 @@ import (
 
 // stableCall evaluates one function by its name in the reference file.
 func stableCall[T Float](name string, a []T) (T, error) {
-	if r, err, ok := stableCallPlain(name, a); ok {
-		return r, err
+	if r, ok := stableCallPlain(name, a); ok {
+		return r, nil
 	}
 	switch name {
 	case "log1mexp":
@@ -32,7 +32,7 @@ func stableCall[T Float](name string, a []T) (T, error) {
 }
 
 // stableCallPlain handles the functions that never return an error.
-func stableCallPlain[T Float](name string, a []T) (T, error, bool) {
+func stableCallPlain[T Float](name string, a []T) (T, bool) {
 	var r T
 	switch name {
 	case "log1pexp":
@@ -64,15 +64,16 @@ func stableCallPlain[T Float](name string, a []T) (T, error, bool) {
 	case "hypot3":
 		r = Hypot3(a[0], a[1], a[2])
 	default:
-		return r, nil, false
+		return r, false
 	}
-	return r, nil, true
+	return r, true
 }
 
 // parseStableArgs reads the comma list of inputs and the largest magnitude.
 func parseStableArgs[T Float](t *testing.T, i int, list string) ([]T, float64) {
 	t.Helper()
-	var a []T
+	parts := strings.Split(list, ",")
+	a := make([]T, 0, len(parts))
 	var scale float64
 	for _, s := range strings.Split(list, ",") {
 		v, err := strconv.ParseFloat(s, 64)
