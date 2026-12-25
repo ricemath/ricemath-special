@@ -380,6 +380,39 @@ f3!("The regularized incomplete beta function `I_x(a, b) = integral_0^x t^(a-1) 
 #[rustfmt::skip]
 f3!("The quantile `x` in `[0, 1]` satisfying `I_x(a, b) = p`.", rm_special_beta_inc_inv, rm_special_beta_inc_inv_f32, ricemath_special::beta_inc_inv, a, b, p);
 
+#[rustfmt::skip]
+f2!("The chi-square cumulative distribution `P(k/2, x/2)` at `x` with `k` degrees of freedom.", rm_special_chi2_cdf, rm_special_chi2_cdf_f32, ricemath_special::distributions::chi2_cdf, x, k);
+#[rustfmt::skip]
+f2!("The chi-square survival function `Q(k/2, x/2)`.", rm_special_chi2_sf, rm_special_chi2_sf_f32, ricemath_special::distributions::chi2_sf, x, k);
+#[rustfmt::skip]
+f2!("The chi-square quantile: the `x` with `chi2_cdf(x, k) = p`.", rm_special_chi_square_quantile, rm_special_chi_square_quantile_f32, ricemath_special::distributions::chi_square_quantile, p, k);
+#[rustfmt::skip]
+f2!("The upper-tail chi-square quantile: the `x` with `chi2_sf(x, k) = q`.", rm_special_chi_square_quantile_upper, rm_special_chi_square_quantile_upper_f32, ricemath_special::distributions::chi_square_quantile_upper, q, k);
+#[rustfmt::skip]
+f2!("The Poisson cumulative probability `P(N <= k)` for the given `mean`.", rm_special_poisson_cdf, rm_special_poisson_cdf_f32, ricemath_special::distributions::poisson_cdf, k, mean);
+#[rustfmt::skip]
+f2!("The Poisson survival probability `P(N > k)` for the given `mean`.", rm_special_poisson_sf, rm_special_poisson_sf_f32, ricemath_special::distributions::poisson_sf, k, mean);
+#[rustfmt::skip]
+f2!("The Student t upper-tail probability `P(T > t)` with `df` degrees of freedom.", rm_special_student_t_sf, rm_special_student_t_sf_f32, ricemath_special::distributions::student_t_sf, t, df);
+#[rustfmt::skip]
+f2!("The Student t quantile: the `t` with `P(T <= t) = p`.", rm_special_student_t_ppf, rm_special_student_t_ppf_f32, ricemath_special::distributions::student_t_ppf, p, df);
+#[rustfmt::skip]
+f2!("The two-sided Student t quantile: the `t >= 0` with `P(-t <= T <= t) = confidence`.", rm_special_student_t_two_sided_quantile, rm_special_student_t_two_sided_quantile_f32, ricemath_special::distributions::student_t_two_sided_quantile, confidence, df);
+#[rustfmt::skip]
+f3!("The gamma distribution cumulative probability at `x` for `shape` and `scale`.", rm_special_gamma_dist_cdf, rm_special_gamma_dist_cdf_f32, ricemath_special::distributions::gamma_dist_cdf, x, shape, scale);
+#[rustfmt::skip]
+f3!("The gamma distribution survival function at `x` for `shape` and `scale`.", rm_special_gamma_dist_sf, rm_special_gamma_dist_sf_f32, ricemath_special::distributions::gamma_dist_sf, x, shape, scale);
+#[rustfmt::skip]
+f3!("The gamma distribution quantile: the `x` with cdf `p`.", rm_special_gamma_dist_quantile, rm_special_gamma_dist_quantile_f32, ricemath_special::distributions::gamma_dist_quantile, p, shape, scale);
+#[rustfmt::skip]
+f3!("The F distribution quantile: the `x` with `f_cdf(x, d1, d2) = p`.", rm_special_f_quantile, rm_special_f_quantile_f32, ricemath_special::distributions::f_quantile, p, d1, d2);
+#[rustfmt::skip]
+f3!("The upper-tail F distribution quantile: the `x` with `f_sf(x, d1, d2) = q`.", rm_special_f_quantile_upper, rm_special_f_quantile_upper_f32, ricemath_special::distributions::f_quantile_upper, q, d1, d2);
+#[rustfmt::skip]
+f3!("The binomial survival probability `P(X > k)` for `n` trials and success probability `p`.", rm_special_binomial_sf, rm_special_binomial_sf_f32, ricemath_special::distributions::binomial_sf, k, n, p);
+#[rustfmt::skip]
+f3!("The negative binomial cumulative probability `P(X <= k)`: failures before `r` successes, success probability `p`.", rm_special_neg_binomial_cdf, rm_special_neg_binomial_cdf_f32, ricemath_special::distributions::neg_binomial_cdf, k, r, p);
+
 f_ok1!(
     "The softplus `ln(1 + e^x)` without overflow.",
     rm_special_log1pexp,
