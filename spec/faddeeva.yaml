@@ -1,0 +1,22 @@
+name: faddeeva
+module: faddeeva
+status: implemented
+row: SPECIAL-FADDEEVA-AND-VOIGT-RS
+functions: [faddeeva_w, erf_complex, erfc_complex, erfi_complex, voigt_profile, voigt_profile_dx, voigt_profile_dsigma, voigt_profile_dgamma, voigt_profile_u]
+signatures: "pub fn faddeeva_w<T: Float>(re: T, im: T) -> Result<(T, T), Error>; pub fn erf_complex<T: Float>(re: T, im: T) -> Result<(T, T), Error>; pub fn erfc_complex<T: Float>(re: T, im: T) -> Result<(T, T), Error>; pub fn erfi_complex<T: Float>(re: T, im: T) -> Result<(T, T), Error>; pub fn voigt_profile<T: Float>(x: T, sigma: T, gamma: T) -> Result<T, Error>; pub fn voigt_profile_dx<T: Float>(x: T, sigma: T, gamma: T) -> Result<T, Error>; pub fn voigt_profile_dsigma<T: Float>(x: T, sigma: T, gamma: T) -> Result<T, Error>; pub fn voigt_profile_dgamma<T: Float>(x: T, sigma: T, gamma: T) -> Result<T, Error>; pub fn voigt_profile_u<T: Float>(x: Measured<T>, sigma: Measured<T>, gamma: Measured<T>) -> Result<Uncertain<T>, UncertainError>"
+summary: "Faddeeva function w(z) of complex argument (a complex number is a pair re, im), the error functions erf, erfc and erfi of complex argument, the Voigt line profile of unit area with its derivatives in x, sigma and gamma, and the Voigt profile with measured inputs"
+fixture: ../data/faddeeva/faddeeva.tsv faddeeva_w
+formula: "w(z) = exp(-z^2) erfc(-i z) = (i/pi) Int exp(-t^2)/(z - t) dt for Im z > 0; trapezoidal rule with step 0.3 and the pole correction -2 exp(-z^2) q/(1 - q), q = exp(2 pi i z / 0.3), near the real axis; Laplace continued fraction for Im z >= 1 and |z| >= 5; w(z) = 2 exp(-z^2) - w(-z) for Im z < 0; V = Re w((x + i gamma)/(sigma sqrt 2)) / (sigma sqrt(2 pi)); w' = -2 z w + 2 i / sqrt(pi)"
+range_note: "w, erf, erfc, erfi: finite re and im; NoValue where exp(-z^2) overflows (Im z < 0 for w; about Im^2 - Re^2 > 709); Voigt: x finite, sigma and gamma finite and at least 0, not both 0"
+citations:
+  - source: "The trapezoidal rule with pole correction and the Laplace continued fraction for the Faddeeva function, named by method only; both derived from the definition; mpmath reference values only; no source text read or code ported"
+    locator: missing
+    read: none
+validation:
+  - route: O # mpmath at 60 digits: exp(-z^2) erfc(-i z), erf, erfc, numeric derivatives of the profile; the area by a separate integral
+    test: tests/faddeeva.rs
+  - route: X # route X (scipy) is not used for these rows: the values of route O are the reference; the area and the symmetry are checked in route P
+    test: tests/faddeeva.rs
+  - route: P # symmetry w(-conj z) = conj w(z), erf identities, Lorentz and Gaussian limits, unit area by quadrature, finite differences, errors
+    test: tests/faddeeva.rs
+types: [f32, f64]

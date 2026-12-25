@@ -104,7 +104,142 @@
   ))
 }
 
+# The names with a _propagate export in the C library.
+.propagated <- c("gamma", "ln_gamma", "digamma", "trigamma", "erf", "erfc", "erfcx", "dawson", "erf_inv", "erfc_inv", "beta", "ln_beta", "gamma_ratio", "pochhammer", "gamma_p", "gamma_q", "gamma_p_inv", "gamma_q_inv", "beta_inc", "beta_inc_inv", "erfi", "ln_erfc", "normal_cdf", "ln_normal_cdf", "normal_quantile", "normal_quantile_upper", "ln_normal_quantile", "binomial", "ln_binomial", "ln_pochhammer", "beta_inc_c", "student_t_cdf", "f_cdf", "f_sf", "expint_e1", "hurwitz_zeta", "zeta", "zetac", "dilog", "dirichlet_eta", "struve_h0", "struve_h1", "struve_l0", "struve_l1", "binomial_cdf", "expint_en", "polygamma")
+
+# The count of leading plain arguments (a count or an order) before the measured inputs.
+.lead <- c(binomial_cdf = 2L, expint_en = 1L, polygamma = 1L)
+
+# The order of polygamma and expint_en is an unsigned 32-bit integer in the C library.
+.check_order <- function(name, n) {
+  if (name %in% c("polygamma", "expint_en")) {
+    if (!is.finite(n) || n < 0 || n > 4294967295 || n != floor(n)) {
+      .fail("invalid_input", "n must be a whole number from 0 to 4294967295", NA_integer_, "n",
+            "not a whole number in range")
+    }
+  }
+}
+
+.plain <- function(item) length(item) == 1L && (is.numeric(item) || identical(item, NA))
+
+# An argument that is not a plain number but could be an uncertain measurement: a classed object, or a
+# list that holds one (a batch).
+.candidate <- function(item) {
+  !.plain(item) && (is.object(item) || (is.list(item) && any(vapply(item, is.object, logical(1L)))))
+}
+
+# An accessor is a function that the caller can see: nominal(x), std_dev(x) and covariance(x, y).
+.accessor <- function(name, env) get0(name, envir = env, mode = "function", inherits = TRUE)
+
+.split <- function(name, item, label, env) {
+  if (.plain(item)) {
+    return(list(nominal = as.double(item), std_dev = 0, measured = FALSE))
+  }
+  batch <- function() {
+    .fail("type_error", paste0(name, ": argument ", label,
+                               " must be a number or one uncertain number (batch arrays are not supported)"),
+          NA_integer_, label, "batch arrays are not supported")
+  }
+  if (is.list(item) && !is.object(item)) batch()
+  nominal_of <- .accessor("nominal", env)
+  std_dev_of <- .accessor("std_dev", env)
+  if (is.null(nominal_of) || is.null(std_dev_of)) {
+    .fail("invalid_input", paste0(label, " must be one number"), NA_integer_, label, "not one number")
+  }
+  nominal <- nominal_of(item)
+  std_dev <- std_dev_of(item)
+  if (!is.numeric(nominal) || !is.numeric(std_dev) || length(nominal) != 1L || length(std_dev) != 1L) batch()
+  list(nominal = as.double(nominal), std_dev = as.double(std_dev), measured = TRUE)
+}
+
+# The row-major correlation matrix, or NULL when the inputs are independent.
+.correlation <- function(items, parts, env) {
+  count <- length(items)
+  covariance <- .accessor("covariance", env)
+  matrix <- diag(count)
+  found <- FALSE
+  for (i in seq_len(count - 1L)) {
+    for (j in (i + 1L):count) {
+      if (!parts[[i]]$measured || !parts[[j]]$measured || is.null(covariance)) next
+      si <- parts[[i]]$std_dev
+      sj <- parts[[j]]$std_dev
+      if (!(si > 0 && sj > 0)) next
+      value <- as.double(covariance(items[[i]], items[[j]])) / (si * sj)
+      # A rounding error must not push a full correlation past 1.
+      if (is.finite(value) && abs(value) > 1 && abs(value) < 1 + 1e-12) value <- sign(value)
+      matrix[i, j] <- matrix[j, i] <- value
+      found <- found || value != 0
+    }
+  }
+  if (found) as.double(t(matrix)) else NULL
+}
+
+.raise <- function(name, single, out, labels) {
+  position <- bitwShiftR(out$code, 8L) - 1L
+  where <- if (position >= 0L && position < length(labels)) paste0(" at input ", labels[[position + 1L]])
+  # The C library names only the first kinds; the uncertain forms add two.
+  kind <- switch(as.character(bitwAnd(out$code, 255L)), "7" = "invalid_correlation", "8" = "unavailable",
+                 out$kind)
+  text <- paste0(name, if (single) "_f32", ": ", kind,
+                 if (nzchar(out$field)) paste0(" (", out$field, ")"), where,
+                 if (nzchar(out$reason)) paste0(": ", out$reason))
+  .fail(kind, text, out$code, out$field, out$reason)
+}
+
+# An uncertain call: the plain value from C plus the full gradient applied to the caller's centered
+# inputs, with the caller's own operators.
+.propagate <- function(name, single, args, env) {
+  labels <- .functions[[name]]
+  if (!(name %in% .propagated)) {
+    .fail("type_error", paste0(name, ": uncertain inputs are not supported by this function"),
+          NA_integer_, "", "no uncertain form")
+  }
+  lead <- if (name %in% names(.lead)) .lead[[name]] else 0L
+  parts <- lapply(seq_along(args), function(i) {
+    if (i <= lead && !.plain(args[[i]])) {
+      .fail("invalid_input", paste0(labels[[i]], " must be a plain whole number"), NA_integer_,
+            labels[[i]], "a count or an order has no uncertainty")
+    }
+    .split(name, args[[i]], labels[[i]], env)
+  })
+  tail <- seq_along(args)[seq_along(args) > lead]
+  nominals <- vapply(parts, function(p) p$nominal, numeric(1L))
+  sds <- vapply(parts, function(p) p$std_dev, numeric(1L))
+  .check_order(name, nominals[[1L]])
+  corr <- .correlation(args[tail], parts[tail], env)
+  out <- .Call(rmr_propagate, name, single, nominals, sds, corr)
+  tail_labels <- labels[tail]
+  if (out$code != 0L) .raise(name, single, out, tail_labels)
+  kind <- bitwAnd(out$note, 255L)
+  if (kind == 2L) {
+    .fail("unavailable", paste0(name, ": unavailable (output)"), out$code, "output", "no usable value")
+  }
+  if (kind == 1L) {
+    position <- bitwShiftR(out$note, 8L)
+    label <- if (position >= 1L && position <= length(tail_labels)) tail_labels[[position]] else "input"
+    warning(structure(
+      class = c("ricemath_near_limit", "ricemath_warning", "warning", "condition"),
+      list(message = paste0(name, ": input ", label, " is near a limit or a formula seam"),
+           call = NULL, field = label)
+    ))
+  }
+  result <- out$value
+  # The operators run in the caller's environment, so that the S3 methods of the caller's class are found.
+  arith <- function(op, a, b) eval(as.call(list(as.name(op), a, b)), env)
+  for (i in tail) {
+    if (parts[[i]]$measured) {
+      centered <- arith("-", args[[i]], nominals[[i]])
+      result <- arith("+", result, arith("*", out$gradient[[i - lead]], centered))
+    }
+  }
+  result
+}
+
 .invoke <- function(name, single, args) {
+  # Only an argument that is not a plain number can be uncertain; plain calls take the path below.
+  if (any(vapply(args, .candidate, logical(1L)))) {
+    return(.propagate(name, single, args, parent.frame(2L)))
+  }
   values <- numeric(length(args))
   for (i in seq_along(args)) {
     item <- args[[i]]

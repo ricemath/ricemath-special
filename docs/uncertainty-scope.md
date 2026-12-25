@@ -176,6 +176,11 @@ finite; errors and representability limits are boundaries, not numeric jumps.
 | `bessel::bessel_y_fill` | Out of scope: fills a slice of orders; no single output | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
 | `bessel::bessel_i_fill` | Out of scope: fills a slice of orders; no single output | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
 | `bessel::bessel_ie_fill` | Out of scope: fills a slice of orders; no single output | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
+| `bessel_real::bessel_i_nu` | Out of scope: real-order I and K are new in this row; the `_u` form is part 3 | finite x > 0 (x = 0 limits); |nu| <= 200; x <= 1e5 | x=0 limits; series to recurrence switch; nu near a whole number |
+| `bessel_real::bessel_i_nu_scaled` | Out of scope: real-order I and K are new in this row; the `_u` form is part 3 | finite x > 0 (x = 0 limits); |nu| <= 200; x <= 1e5 | x=0 limits; series to recurrence switch; nu near a whole number |
+| `bessel_real::bessel_k_nu` | Out of scope: real-order I and K are new in this row; the `_u` form is part 3 | finite x > 0; |nu| <= 200; x <= 1e5 | x=0 limit; series to recurrence switch; nu near a whole number |
+| `bessel_real::bessel_k_nu_scaled` | Out of scope: real-order I and K are new in this row; the `_u` form is part 3 | finite x > 0; |nu| <= 200; x <= 1e5 | x=0 limit; series to recurrence switch; nu near a whole number |
+| `bessel_real::bessel_ik_nu` | Out of scope: real-order I and K are new in this row; the `_u` form is part 3 | finite x > 0; |nu| <= 200; x <= 1e5 | x=0 limit; series to recurrence switch; nu near a whole number |
 | `bessel::bessel_k_fill` | Out of scope: fills a slice of orders; no single output | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
 | `bessel::bessel_ke_fill` | Out of scope: fills a slice of orders; no single output | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
 | `airy::airy_ai` | Out of scope: the first-order `_u` form is a later row; Ai'' = x Ai gives the rule | finite x | x=0; x=+-9 method switch; near zeros only absolute error |
@@ -205,6 +210,15 @@ finite; errors and representability limits are boundaries, not numeric jumps.
 | `lambert_w::lambert_wm1_branch` | Out of scope: the argument p is the distance from the branch point; the slope is given by the function of x | finite p >= 0 (branch -1: p <= 1/e) | p=0 branch point |
 | `lambert_w::lambert_w0_prime_branch` | Out of scope: the argument p is the distance from the branch point; the slope is given by the function of x | finite p >= 0 (branch -1: p <= 1/e) | p=0 branch point |
 | `lambert_w::lambert_wm1_prime_branch` | Out of scope: the argument p is the distance from the branch point; the slope is given by the function of x | finite p >= 0 (branch -1: p <= 1/e) | p=0 branch point |
+| `faddeeva::voigt_profile_u` | In scope | x finite; sigma and gamma finite and at least 0, not both 0 | sigma=0 (Lorentz formula, slope in sigma is 0); gamma=0 (one-sided slope in gamma); method switches of the Faddeeva function at |z|=5 and Im z=1 |
+| `faddeeva::faddeeva_w` | Out of scope: the result is a complex pair and the crate has no `Uncertain` type for a pair; a later row | as the function | as the function |
+| `faddeeva::erf_complex` | Out of scope: the result is a complex pair and the crate has no `Uncertain` type for a pair; a later row | as the function | as the function |
+| `faddeeva::erfc_complex` | Out of scope: the result is a complex pair and the crate has no `Uncertain` type for a pair; a later row | as the function | as the function |
+| `faddeeva::erfi_complex` | Out of scope: the result is a complex pair and the crate has no `Uncertain` type for a pair; a later row | as the function | as the function |
+| `faddeeva::voigt_profile` | Out of scope: `voigt_profile_u` covers the profile | as the function | as the function |
+| `faddeeva::voigt_profile_dx` | Out of scope: the slope of a slope needs the second derivative of w; a later row | as the function | as the function |
+| `faddeeva::voigt_profile_dsigma` | Out of scope: the slope of a slope needs the second derivative of w; a later row | as the function | as the function |
+| `faddeeva::voigt_profile_dgamma` | Out of scope: the slope of a slope needs the second derivative of w; a later row | as the function | as the function |
 | `Float::from_f64` | Out of scope: primitive trait helper | Sealed f32/f64 operation | Not a special-function API |
 | `Float::to_f64` | Out of scope: primitive trait helper | Sealed f32/f64 operation | Not a special-function API |
 | `Float::abs` | Out of scope: primitive trait helper | Sealed f32/f64 operation | Not a special-function API |
