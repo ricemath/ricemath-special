@@ -5,6 +5,7 @@ use ricemath_special::zeta_complex::*;
 use ricemath_special::Error;
 
 const DATA: &str = include_str!("data/zeta_complex/zeta_complex.tsv");
+const CHARS: &str = include_str!("data/zeta_complex/dirichlet_characters.tsv");
 
 struct Row {
     f: String,
@@ -18,8 +19,8 @@ struct Row {
 
 fn rows(name: &str) -> Vec<Row> {
     DATA.lines()
-        .filter(|l| !l.starts_with('#'))
-        .skip(1)
+        .chain(CHARS.lines())
+        .filter(|l| !l.starts_with('#') && !l.starts_with("function\t"))
         .map(|l| {
             let x: Vec<_> = l.split('\t').collect();
             let n = |i: usize| x[i].parse::<f64>().unwrap();

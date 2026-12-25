@@ -227,12 +227,15 @@ def write_data(date: str) -> None:
             rows.append(("dirichlet_l", q, n, float(s.real), float(s.imag), l_val.real, l_val.imag))
     head = (f"# generator: tools/oracle/gen_zeta_complex.py 1 python {platform.python_version()} mpmath "
             f"{mp.__version__} date {date} precision 50 digits")
-    lines = [head, "function\ta\tb\tc\td\tre\tim"]
-    for r in rows:
-        f = r[0]
-        cells = [str(x) if isinstance(x, int) else repr(float(x)) for x in r[1:5]]
-        lines.append("\t".join([f] + cells + [fmt(mp.mpf(r[5])), fmt(mp.mpf(r[6]))]))
-    (ROOT / "tests" / "data" / "zeta_complex" / "zeta_complex.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    chars = ("dirichlet_value", "dirichlet_props")
+    for fname, keep in (("zeta_complex.tsv", lambda f: f not in chars), ("dirichlet_characters.tsv", lambda f: f in chars)):
+        lines = [head, "function\ta\tb\tc\td\tre\tim"]
+        for r in rows:
+            if not keep(r[0]):
+                continue
+            cells = [str(x) if isinstance(x, int) else repr(float(x)) for x in r[1:5]]
+            lines.append("\t".join([r[0]] + cells + [fmt(mp.mpf(r[5])), fmt(mp.mpf(r[6]))]))
+        (ROOT / "tests" / "data" / "zeta_complex" / fname).write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def main() -> None:

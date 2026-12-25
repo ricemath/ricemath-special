@@ -39,6 +39,7 @@ MODULES = [
     "fresnel",
     "trig_integrals",
     "stable",
+    "zeta_complex",
 ]
 KEYS = [
     "name",
@@ -79,6 +80,8 @@ def module_functions(errors: list[str]) -> dict[str, str]:
     fns = {}
     for mod in MODULES:
         path = ROOT / "src" / f"{mod}.rs"
+        if not path.is_file():
+            path = ROOT / "src" / mod / "mod.rs"
         if not path.is_file() or f"pub mod {mod};" not in lib:
             errors.append(f"module {mod}: src/{mod}.rs missing or not declared in src/lib.rs")
             continue
