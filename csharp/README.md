@@ -951,6 +951,8 @@ Calls the C function `rm_special_airy_bip_zeros`. It returns an array that holds
 
 ## Numbers with an uncertainty
 
+A guide for all languages: [numbers with an uncertainty](https://github.com/ricemath/ricemath-special/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 This section is for a measured input that has a standard deviation.
 Each function that has an uncertain form has a second overload that takes a `Measured` and returns a `MeasuredResult`.
 The plain call and the uncertain call, side by side:
@@ -966,6 +968,78 @@ An input that is near a limit gives the full result with a `near_limit` warning 
 A point where the C function gives an error throws `SpecialException` that names the reason and the input.
 `Special.erfPropagate(values, stdDevs, correlation)` takes arrays and an optional correlation matrix.
 Plain calls do not change: a call with `double` or `float` arguments compiles without a cast and gives the same bits as before.
+
+### BesselJNu
+
+**In plain words:** Gives the Bessel function J of real order `nu`.
+
+`double BesselJNu(double nu, double x)` and an overload with `float` arguments and a `float` result.
+
+Calls the C library. An input that the library cannot use, including a case that is not supported, throws `SpecialException`.
+
+### BesselYNu
+
+**In plain words:** Gives the Bessel function Y of real order `nu`.
+
+`double BesselYNu(double nu, double x)` and an overload with `float` arguments and a `float` result.
+
+Calls the C library. An input that the library cannot use, including a case that is not supported, throws `SpecialException`.
+
+### BesselINu
+
+**In plain words:** Gives the modified Bessel function I of real order `nu`.
+
+`double BesselINu(double nu, double x)` and an overload with `float` arguments and a `float` result.
+
+Calls the C library. An input that the library cannot use, including a case that is not supported, throws `SpecialException`.
+
+### BesselKNu
+
+**In plain words:** Gives the modified Bessel function K of real order `nu`.
+
+`double BesselKNu(double nu, double x)` and an overload with `float` arguments and a `float` result.
+
+Calls the C library. An input that the library cannot use, including a case that is not supported, throws `SpecialException`.
+
+### BesselINuScaled
+
+**In plain words:** Gives `exp(-x)` times the modified Bessel function I of real order `nu`.
+
+`double BesselINuScaled(double nu, double x)` and an overload with `float` arguments and a `float` result.
+
+Calls the C library. An input that the library cannot use, including a case that is not supported, throws `SpecialException`.
+
+### BesselKNuScaled
+
+**In plain words:** Gives `exp(x)` times the modified Bessel function K of real order `nu`.
+
+`double BesselKNuScaled(double nu, double x)` and an overload with `float` arguments and a `float` result.
+
+Calls the C library. An input that the library cannot use, including a case that is not supported, throws `SpecialException`.
+
+### BesselJZero
+
+**In plain words:** Gives the k-th positive zero of J of whole order `n`.
+
+`double BesselJZero(uint n, uint k)` and an overload with `float` arguments and a `float` result.
+
+Calls the C library. An input that the library cannot use, including a case that is not supported, throws `SpecialException`.
+
+### BesselYZero
+
+**In plain words:** Gives the k-th positive zero of Y of whole order `n`.
+
+`double BesselYZero(uint n, uint k)` and an overload with `float` arguments and a `float` result.
+
+Calls the C library. An input that the library cannot use, including a case that is not supported, throws `SpecialException`.
+
+### BesselJPrimeZero
+
+**In plain words:** Gives the k-th positive zero of the derivative of J of whole order `n`.
+
+`double BesselJPrimeZero(uint n, uint k)` and an overload with `float` arguments and a `float` result.
+
+Calls the C library. An input that the library cannot use, including a case that is not supported, throws `SpecialException`.
 
 ### Version
 

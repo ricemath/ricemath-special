@@ -569,18 +569,6 @@ internal static partial class Native
     [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_k_nu_scaled_f32")]
     internal static partial int BesselKNuScaledF32(float nu, float x, out float result, ref ErrorDetail detail);
 
-    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_jy_nu")]
-    internal static partial int BesselJyNu(double nu, double x, out double result, ref ErrorDetail detail);
-
-    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_jy_nu_f32")]
-    internal static partial int BesselJyNuF32(float nu, float x, out float result, ref ErrorDetail detail);
-
-    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_ik_nu")]
-    internal static partial int BesselIkNu(double nu, double x, out double result, ref ErrorDetail detail);
-
-    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_ik_nu_f32")]
-    internal static partial int BesselIkNuF32(float nu, float x, out float result, ref ErrorDetail detail);
-
     [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_j_zero")]
     internal static partial int BesselJZero(uint n, uint k, out double result, ref ErrorDetail detail);
 
@@ -598,12 +586,6 @@ internal static partial class Native
 
     [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_j_prime_zero_f32")]
     internal static partial int BesselJPrimeZeroF32(uint n, uint k, out float result, ref ErrorDetail detail);
-
-    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_j_zeros")]
-    internal static partial int BesselJZeros(uint n, double len, out double result, ref ErrorDetail detail);
-
-    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_j_zeros_f32")]
-    internal static partial int BesselJZerosF32(uint n, float len, out float result, ref ErrorDetail detail);
 
     [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_error_kind")]
     internal static partial int ErrorKind(int code);
