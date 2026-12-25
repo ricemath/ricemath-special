@@ -363,6 +363,8 @@ Functions about the normal curve.
 
 **How it fits:** See [hyp1f1](#hyp1f1) for the other solution M.
 
+**Uncertain form:** none. `hyperu` takes plain numbers only. Reason: the `_u` form is not yet available.
+
 ### erf
 
 **In plain words:** Gives the error function. It tells you the chance that a normal random value falls within a set distance of its mean, after a scale change. Use it in statistics and in heat flow problems.
