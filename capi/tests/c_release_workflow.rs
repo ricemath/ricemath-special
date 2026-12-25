@@ -109,3 +109,52 @@ fn given_c_page_when_read_then_explains_archives_targets_and_checksum_verificati
         ],
     );
 }
+
+#[test]
+fn given_workflow_when_checked_then_ten_entries_levels_nofma_replay_and_count() {
+    let text = WORKFLOW;
+    let matrix = text
+        .split("        include:\n")
+        .nth(1)
+        .and_then(|rest| rest.split("    runs-on:").next())
+        .expect("matrix");
+    assert_eq!(matrix.matches("          - target:").count(), 10);
+    assert_eq!(matrix.matches("level: baseline\n").count(), 6);
+    assert_eq!(matrix.matches("level: x86-64-v3\n").count(), 2);
+    assert_eq!(matrix.matches("level: x86-64-v4\n").count(), 2);
+    require(
+        text,
+        &[
+            "target: aarch64-pc-windows-msvc\n            os: windows-11-arm\n            shared: dll\n            static: lib\n",
+            "-C target-cpu={0} -C target-feature=-fma",
+            "-arch=$arch -host_arch=$arch",
+            "Microsoft.VisualStudio.Component.VC.Tools.ARM64",
+            "RICEMATH_SPECIAL_LIB=",
+            "RICEMATH_SPECIAL_RESULTS=",
+            "python/tests/test_replay.py",
+            "built and not run",
+            "-eq 10",
+        ],
+    );
+    assert!(!text.contains("-eq 5"));
+    assert!(!text.contains("target-cpu=native"));
+    assert!(!text.contains("-arch=x64 "));
+}
+
+#[test]
+fn given_c_page_when_read_then_archive_table_lists_normal_archive_first() {
+    let page = include_str!("../../docs/c-api.md");
+    let normal = page
+        .find("| Normal (recommended) | `x86_64-unknown-linux-gnu` |")
+        .expect("normal row");
+    let v3 = page.find("x86-64-v3").expect("v3");
+    assert!(normal < v3);
+    require(
+        page,
+        &[
+            "aarch64-pc-windows-msvc",
+            "x86-64-v4",
+            "ld-linux-x86-64.so.2 --help",
+        ],
+    );
+}
