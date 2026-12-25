@@ -333,7 +333,7 @@ is
      Convention    => C,
      External_Name => "rm_special_hurwitz_zeta_propagate";
 
-   function Call
+   function Call_First
      (Id       : Function_Id;
       Input    : C_Measured_Array;
       Output   : out C_Out;
@@ -392,6 +392,22 @@ is
          when F_Gamma_Q               =>
             return P_Gamma_Q (A, N, Output, Gradient, Detail);
 
+         when others =>
+            return P_Beta (A, N, Output, Gradient, Detail);
+      end case;
+   end Call_First;
+
+   function Call
+     (Id       : Function_Id;
+      Input    : C_Measured_Array;
+      Output   : out C_Out;
+      Gradient : out C_Gradient;
+      Detail   : out C_Detail) return Interfaces.C.int
+   is
+      A : constant System.Address := Input (Input'First)'Address;
+      N : constant System.Address := System.Null_Address;
+   begin
+      case Id is
          when F_Digamma               =>
             return P_Digamma (A, N, Output, Gradient, Detail);
 
@@ -439,6 +455,8 @@ is
 
          when F_Hurwitz_Zeta          =>
             return P_Hurwitz_Zeta (A, N, Output, Gradient, Detail);
+         when others                  =>
+            return Call_First (Id, Input, Output, Gradient, Detail);
       end case;
    end Call;
 
