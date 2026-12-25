@@ -74,7 +74,7 @@ def _outcome(function: Callable[..., float], args: tuple[float, ...]) -> tuple[o
 
 def test_every_ctypes_function_exists() -> None:
     """Scenario: every ctypes function exists in the pyo3 module."""
-    _equal(len(_NAMES), 132)
+    _equal(len(_NAMES), 156)
     _equal([name for name in _NAMES if not callable(getattr(native, name, None))], [])
     exported = vars(pyrmathspecial)["__all__"]
     _equal(sorted(name for name in exported if name in _NAMES), sorted(_NAMES))

@@ -173,7 +173,7 @@ def java_sections() -> dict[str, str]:
     text = (ROOT / "java/README.md").read_text(encoding="utf-8")
     body = text.split("\n## Functions\n", 1)[1].split("\n## Release notes", 1)[0]
     parts = re.split(r"^### ", body, flags=re.MULTILINE)[1:]
-    return {part.split("\n", 1)[0].strip(): part for part in parts}
+    return {part.split("\n", 1)[0].strip(): part.split("\n## ")[0] for part in parts}
 
 
 def _plain_section(name: str, base: str) -> str:
@@ -236,9 +236,134 @@ def readme_functions(decls: list) -> str:
     return "\n".join(out)
 
 
+UNCERTAIN_HEADER = ROOT / "capi/include/ricemath_special_uncertain.h"
+PROPAGATE = re.compile(r"int32_t rm_special_(\w+)_propagate\(([^;]*)\);")
+MEASURED_CALL = re.compile(r"int32_t rm_special_(\w+)_u\(([^;]*)\);")
+
+
+def uncertain_decls() -> list[tuple[str, list[tuple[str, str]], int]]:
+    """Return (base name, plain parameters (C type, name), count of leading plain parameters) for each double propagate function."""
+    text = UNCERTAIN_HEADER.read_text(encoding="utf-8")
+    plain = {}
+    for match in MEASURED_CALL.finditer(text):
+        if match.group(1).endswith("_f32"):
+            continue
+        params = []
+        for raw in match.group(2).split(","):
+            if "*" in raw:
+                break
+            kind, pname = raw.strip().rsplit(" ", 1)
+            params.append((kind.strip(), pname))
+        plain[match.group(1)] = params
+    found = []
+    for match in PROPAGATE.finditer(text):
+        base = match.group(1)
+        if base.endswith("_f32"):
+            continue
+        lead = 0
+        for raw in match.group(2).split(","):
+            if raw.strip().startswith("const rm_measured"):
+                break
+            lead += 1
+        found.append((base, plain[base], lead))
+    if len(found) != len(plain):
+        raise SystemExit("gen_csharp: a _u function has no _propagate function")
+    return found
+
+
+def uncertain_native(decls: list) -> str:
+    """Text of Native.Uncertain.g.cs."""
+    out = [
+        NOTE,
+        "using System.Runtime.InteropServices;\n\nnamespace RiceMath.Special;\n\n",
+        "internal static partial class Native\n{\n",
+        '    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_note_text")]\n',
+        "    internal static partial IntPtr NoteText(int note);\n",
+    ]
+    for base, params, lead in decls:
+        lead_args = "".join(f"{ctype(k, False)} {n}, " for k, n in params[:lead])
+        out.append(
+            f'\n    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_{base}_propagate")]\n'
+            f"    internal static partial int {pascal(base)}Propagate({lead_args}ReadOnlySpan<RmMeasured> input, "
+            "ReadOnlySpan<double> correlation, ref RmMeasuredOut output, Span<double> gradient, ref ErrorDetail detail);\n"
+        )
+    out.append("}\n")
+    return "".join(out)
+
+
+def uncertain_file(decls: list) -> str:
+    """Text of SpecialFunctions.Uncertain.g.cs."""
+    out = [NOTE, "namespace RiceMath.Special;\n\npublic static partial class SpecialFunctions\n{\n"]
+    for index, (base, params, lead) in enumerate(decls):
+        name = pascal(base)
+        inputs = params[lead:]
+        count = len(inputs)
+        names = ", ".join(f'"{n}"' for _, n in inputs)
+        lead_params = "".join(f"{ctype(k, False)} {n}, " for k, n in params[:lead])
+        lead_call = "".join(f"{n}, " for _, n in params[:lead])
+        if index:
+            out.append("\n")
+        out.append(
+            f"    private static readonly string[] {name}Names = [{names}];\n\n"
+            f"    /// <summary>Propagates uncertainty through <c>{name}</c> with arrays. Value, deviation and gradient follow the plain inputs in order.</summary>\n"
+        )
+        out.extend(
+            f'    /// <param name="{n}">An exact count or order of the plain method.</param>\n'
+            for _, n in params[:lead]
+        )
+        out.append(
+            '    /// <param name="values">The nominal values, one for each uncertain input, in the order of the plain method.</param>\n'
+            '    /// <param name="stdDevs">The standard deviations, in the unit of each value.</param>\n'
+            '    /// <param name="correlation">An n by n correlation matrix in row order, or empty for independent inputs.</param>\n'
+            "    /// <returns>The value, the standard deviation, the gradient and the warnings.</returns>\n"
+            '    /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>\n'
+            f"    public static MeasuredResult {name}Propagate({lead_params}ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)\n    {{\n"
+            f"        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, {count});\n"
+            f"        double[] gradient = new double[{count}];\n"
+            "        RmMeasuredOut output = default;\n        ErrorDetail detail = default;\n"
+            f"        int code = Native.{name}Propagate({lead_call}input, correlation, ref output, gradient, ref detail);\n"
+            f"        return Propagation.Finish(code, in detail, in output, gradient, {name}Names);\n    }}\n\n"
+        )
+        sig = ", ".join(
+            f"{'uint' if k == 'uint32_t' else 'Measured'} {n}" for k, n in params
+        )
+        out.append(
+            f"    /// <summary>Calculates <c>{name}</c> with measured inputs. The plain overloads do not change.</summary>\n"
+        )
+        out.extend(
+            f'    /// <param name="{n}">{"The order." if k == "uint32_t" else "The measured input."}</param>\n'
+            for k, n in params
+        )
+        out.append(
+            "    /// <returns>The value, the standard deviation, the gradient and the warnings.</returns>\n"
+            '    /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>\n'
+        )
+        body = []
+        lead_names = []
+        for k, n in params[:lead]:
+            if k == "uint32_t":
+                lead_names.append(n)
+            else:
+                body.append(f'        Propagation.RequireExact("{n}", {n});\n')
+                lead_names.append(f"{n}.Value")
+        values = ", ".join(f"{n}.Value" for _, n in inputs)
+        devs = ", ".join(f"{n}.StdDev" for _, n in inputs)
+        call = "".join(f"{n}, " for n in lead_names) + f"[{values}], [{devs}]"
+        wide = [k for k, _ in params[:lead] if k != "uint32_t"]
+        tail = f".WithLeadingGradient({len(wide)})" if wide else ""
+        out.append(f"    public static MeasuredResult {name}({sig})\n    {{\n")
+        out.extend(body)
+        out.append(f"        return {name}Propagate({call}){tail};\n    }}\n")
+    out.append("}\n")
+    return "".join(out)
+
+
 def main() -> int:
     """Write the files."""
     decls = declarations()
+    udecls = uncertain_decls()
+    (ROOT / "csharp/src/Native.Uncertain.g.cs").write_text(uncertain_native(udecls), encoding="utf-8")
+    (ROOT / "csharp/src/SpecialFunctions.Uncertain.g.cs").write_text(uncertain_file(udecls), encoding="utf-8")
     (ROOT / "csharp/src/Native.g.cs").write_text(native_file(decls), encoding="utf-8")
     (ROOT / "csharp/src/SpecialFunctions.g.cs").write_text(
         special_file(decls), encoding="utf-8"

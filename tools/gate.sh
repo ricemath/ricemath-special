@@ -353,12 +353,14 @@ export DOTNET_NOLOGO=1 DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_SKIP_FIRST_TIME_EXPE
 step "C#: restore without a package source, build with warnings as errors (output under target/csharp)"
 mkdir -p target/csharp
 awk '/^```csharp$/ {f=1; next} f && /^```$/ {exit} f {print}' csharp/README.md > target/csharp/Program.cs
-for project in csharp/src/RiceMath.Special.csproj csharp/tests/RiceMath.Special.Tests.csproj csharp/example/Example.csproj; do
+mkdir -p target/csharp/uncertain
+awk '/^```csharp uncertain$/ {f=1; next} f && /^```$/ {exit} f {print}' csharp/README.md > target/csharp/uncertain/Program.cs
+for project in csharp/src/RiceMath.Special.csproj csharp/tests/RiceMath.Special.Tests.csproj csharp/example/Example.csproj csharp/example-uncertain/ExampleUncertain.csproj; do
   dotnet restore "$project" --nologo -v q
   dotnet build "$project" -c Release --no-restore --no-incremental --nologo -v q
 done
 step "C#: dotnet format finds no change"
-for project in csharp/src/RiceMath.Special.csproj csharp/tests/RiceMath.Special.Tests.csproj csharp/example/Example.csproj; do
+for project in csharp/src/RiceMath.Special.csproj csharp/tests/RiceMath.Special.Tests.csproj csharp/example/Example.csproj csharp/example-uncertain/ExampleUncertain.csproj; do
   dotnet format "$project" --verify-no-changes --no-restore
 done
 step "C#: header coverage, fixture replay, errors, loader message and four threads"
@@ -369,6 +371,11 @@ awk '/^```text$/ {f=1; next} f && /^```$/ {exit} f {print}' csharp/README.md > t
 RICEMATH_SPECIAL_LIB="$PWD/target/release/libricemath_special_capi.so" \
   dotnet target/csharp/Example/bin/Release/net10.0/Example.dll > target/csharp/example.actual
 diff -u target/csharp/example.expected target/csharp/example.actual
+step "C#: uncertain user-page example, exact output"
+awk '/^```text uncertain$/ {f=1; next} f && /^```$/ {exit} f {print}' csharp/README.md > target/csharp/uncertain.expected
+RICEMATH_SPECIAL_LIB="$PWD/target/release/libricemath_special_capi.so" \
+  dotnet target/csharp/ExampleUncertain/bin/Release/net10.0/ExampleUncertain.dll > target/csharp/uncertain.actual
+diff -u target/csharp/uncertain.expected target/csharp/uncertain.actual
 step "C#: NuGet package for this platform, version equal to Cargo.toml, replay from the local package folder only"
 cs_version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
 cs_project_version=$(sed -n 's|.*<Version>\(.*\)</Version>.*|\1|p' csharp/src/RiceMath.Special.csproj)
