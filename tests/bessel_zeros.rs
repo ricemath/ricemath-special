@@ -24,7 +24,10 @@ fn call(name: &str, n: u32, k: u32) -> f64 {
 
 #[test]
 fn given_reference_rows_when_zero_computed_then_within_4_ulp() {
-    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/bessel_zeros/zeros.tsv");
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/data/bessel_zeros/zeros.tsv"
+    );
     let text = fs::read_to_string(path).unwrap();
     let mut rows = 0;
     let mut fails = Vec::new();
@@ -39,7 +42,12 @@ fn given_reference_rows_when_zero_computed_then_within_4_ulp() {
         }
     }
     assert!(rows >= 2400, "rows {rows}");
-    assert!(fails.is_empty(), "failed rows {}: {:?}", fails.len(), &fails[..fails.len().min(10)]);
+    assert!(
+        fails.is_empty(),
+        "failed rows {}: {:?}",
+        fails.len(),
+        &fails[..fails.len().min(10)]
+    );
 }
 
 #[test]
@@ -49,8 +57,14 @@ fn given_spot_values_when_called_then_match() {
         (bessel_j_zero::<f64>(1, 1).unwrap(), 3.8317059702075123),
         (bessel_j_zero::<f64>(0, 5).unwrap(), 14.930917708487786),
         (bessel_y_zero::<f64>(0, 1).unwrap(), 0.89357696627916752),
-        (bessel_j_prime_zero::<f64>(1, 1).unwrap(), 1.8411837813406593),
-        (bessel_j_prime_zero::<f64>(0, 1).unwrap(), 3.8317059702075123),
+        (
+            bessel_j_prime_zero::<f64>(1, 1).unwrap(),
+            1.8411837813406593,
+        ),
+        (
+            bessel_j_prime_zero::<f64>(0, 1).unwrap(),
+            3.8317059702075123,
+        ),
     ];
     for (got, want) in spots {
         assert!((got - want).abs() <= 4.0 * ulp(want), "{got} {want}");
@@ -89,7 +103,9 @@ fn given_a_zero_when_residual_then_below_4_ulp_times_slope() {
     for (n, k) in [(0_u32, 7_u32), (5, 20), (20, 50), (100, 3), (60, 400)] {
         let z = bessel_j_zero::<f64>(n, k).unwrap();
         let v = bessel_jn(n as i32, z).unwrap().abs();
-        let slope = (bessel_jn(n as i32 - 1, z).unwrap() - n as f64 / z * bessel_jn(n as i32, z).unwrap()).abs();
+        let slope = (bessel_jn(n as i32 - 1, z).unwrap()
+            - n as f64 / z * bessel_jn(n as i32, z).unwrap())
+        .abs();
         assert!(v <= 4.0 * ulp(z) * slope + 1e-300, "n={n} k={k} {v:e}");
     }
 }
