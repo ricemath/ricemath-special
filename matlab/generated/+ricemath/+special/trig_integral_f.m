@@ -1,5 +1,5 @@
 function [y, err] = trig_integral_f(x)
-%TRIG_INTEGRAL_F Special function trig_integral_f (group: out points to four values: Ai, Ai', Bi, Bi'), element by element.
+%TRIG_INTEGRAL_F Special function trig_integral_f (group: sine and cosine integrals), element by element.
 %   Y = ricemath.special.trig_integral_f(x) calls the ricemath special C library.
 %
 %   Inputs (real arrays, dimensionless; scalars broadcast, other sizes must agree):

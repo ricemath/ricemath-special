@@ -241,6 +241,7 @@ int32_t rm_special_airy_bi_zeros(double *out, uint64_t len, rm_special_error_det
 int32_t rm_special_airy_bi_zeros_f32(float *out, uint64_t len, rm_special_error_detail *detail);
 int32_t rm_special_airy_bip_zeros(double *out, uint64_t len, rm_special_error_detail *detail);
 int32_t rm_special_airy_bip_zeros_f32(float *out, uint64_t len, rm_special_error_detail *detail);
+/* Fresnel integrals */
 int32_t rm_special_fresnel_c(double x, double *out, rm_special_error_detail *detail);
 int32_t rm_special_fresnel_c_f32(float x, float *out, rm_special_error_detail *detail);
 int32_t rm_special_fresnel_s(double x, double *out, rm_special_error_detail *detail);
@@ -249,6 +250,7 @@ int32_t rm_special_fresnel_f(double x, double *out, rm_special_error_detail *det
 int32_t rm_special_fresnel_f_f32(float x, float *out, rm_special_error_detail *detail);
 int32_t rm_special_fresnel_g(double x, double *out, rm_special_error_detail *detail);
 int32_t rm_special_fresnel_g_f32(float x, float *out, rm_special_error_detail *detail);
+/* sine and cosine integrals */
 int32_t rm_special_sin_integral(double x, double *out, rm_special_error_detail *detail);
 int32_t rm_special_sin_integral_f32(float x, float *out, rm_special_error_detail *detail);
 int32_t rm_special_sin_integral_si(double x, double *out, rm_special_error_detail *detail);
@@ -265,6 +267,7 @@ int32_t rm_special_trig_integral_f(double x, double *out, rm_special_error_detai
 int32_t rm_special_trig_integral_f_f32(float x, float *out, rm_special_error_detail *detail);
 int32_t rm_special_trig_integral_g(double x, double *out, rm_special_error_detail *detail);
 int32_t rm_special_trig_integral_g_f32(float x, float *out, rm_special_error_detail *detail);
+/* exponential integral Ei and logarithmic integral */
 int32_t rm_special_expint_ein(double x, double *out, rm_special_error_detail *detail);
 int32_t rm_special_expint_ein_f32(float x, float *out, rm_special_error_detail *detail);
 int32_t rm_special_expint_ei(double x, double *out, rm_special_error_detail *detail);

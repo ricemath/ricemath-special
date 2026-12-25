@@ -1,5 +1,5 @@
 function [y, err] = sin_integral_si(x)
-%SIN_INTEGRAL_SI Special function sin_integral_si (group: out points to four values: Ai, Ai', Bi, Bi'), element by element.
+%SIN_INTEGRAL_SI Special function sin_integral_si (group: sine and cosine integrals), element by element.
 %   Y = ricemath.special.sin_integral_si(x) calls the ricemath special C library.
 %
 %   Inputs (real arrays, dimensionless; scalars broadcast, other sizes must agree):

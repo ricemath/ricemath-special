@@ -1,5 +1,5 @@
 function [y, err] = log_integral(x)
-%LOG_INTEGRAL Special function log_integral (group: out points to four values: Ai, Ai', Bi, Bi'), element by element.
+%LOG_INTEGRAL Special function log_integral (group: exponential integral Ei and logarithmic integral), element by element.
 %   Y = ricemath.special.log_integral(x) calls the ricemath special C library.
 %
 %   Inputs (real arrays, dimensionless; scalars broadcast, other sizes must agree):

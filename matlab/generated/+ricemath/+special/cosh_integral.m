@@ -1,5 +1,5 @@
 function [y, err] = cosh_integral(x)
-%COSH_INTEGRAL Special function cosh_integral (group: out points to four values: Ai, Ai', Bi, Bi'), element by element.
+%COSH_INTEGRAL Special function cosh_integral (group: sine and cosine integrals), element by element.
 %   Y = ricemath.special.cosh_integral(x) calls the ricemath special C library.
 %
 %   Inputs (real arrays, dimensionless; scalars broadcast, other sizes must agree):

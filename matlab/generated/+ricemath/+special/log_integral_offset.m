@@ -1,5 +1,5 @@
 function [y, err] = log_integral_offset(x)
-%LOG_INTEGRAL_OFFSET Special function log_integral_offset (group: out points to four values: Ai, Ai', Bi, Bi'), element by element.
+%LOG_INTEGRAL_OFFSET Special function log_integral_offset (group: exponential integral Ei and logarithmic integral), element by element.
 %   Y = ricemath.special.log_integral_offset(x) calls the ricemath special C library.
 %
 %   Inputs (real arrays, dimensionless; scalars broadcast, other sizes must agree):

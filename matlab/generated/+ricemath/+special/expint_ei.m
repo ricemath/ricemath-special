@@ -1,5 +1,5 @@
 function [y, err] = expint_ei(x)
-%EXPINT_EI Special function expint_ei (group: out points to four values: Ai, Ai', Bi, Bi'), element by element.
+%EXPINT_EI Special function expint_ei (group: exponential integral Ei and logarithmic integral), element by element.
 %   Y = ricemath.special.expint_ei(x) calls the ricemath special C library.
 %
 %   Inputs (real arrays, dimensionless; scalars broadcast, other sizes must agree):

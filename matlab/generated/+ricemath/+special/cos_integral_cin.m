@@ -1,5 +1,5 @@
 function [y, err] = cos_integral_cin(x)
-%COS_INTEGRAL_CIN Special function cos_integral_cin (group: out points to four values: Ai, Ai', Bi, Bi'), element by element.
+%COS_INTEGRAL_CIN Special function cos_integral_cin (group: sine and cosine integrals), element by element.
 %   Y = ricemath.special.cos_integral_cin(x) calls the ricemath special C library.
 %
 %   Inputs (real arrays, dimensionless; scalars broadcast, other sizes must agree):

@@ -21,6 +21,8 @@ GROUPS = {
     "erf_inv": "inverse error function", "gamma_p": "incomplete gamma",
     "gamma_p_inv": "inverse incomplete gamma", "beta_inc": "incomplete beta",
     "beta_inc_inv": "inverse incomplete beta",
+    "fresnel_c": "Fresnel integrals", "sin_integral": "sine and cosine integrals",
+    "expint_ein": "exponential integral Ei and logarithmic integral",
 }
 PAIRS = {"fresnel": "S, C", "sin_cos_integral": "Si, Ci"}
 ORDER_TYPES = {"_order": "uint32_t", "_int": "int32_t"}

@@ -1,5 +1,5 @@
 function [y, err] = fresnel_g(x)
-%FRESNEL_G Special function fresnel_g (group: out points to four values: Ai, Ai', Bi, Bi'), element by element.
+%FRESNEL_G Special function fresnel_g (group: Fresnel integrals), element by element.
 %   Y = ricemath.special.fresnel_g(x) calls the ricemath special C library.
 %
 %   Inputs (real arrays, dimensionless; scalars broadcast, other sizes must agree):
