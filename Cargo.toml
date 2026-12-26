@@ -34,6 +34,8 @@ include = [
     # Support files that only the tests above use.
     "!/tests/support/**", "!/tests/tool_present/**", "!/tests/sverif/**",
     "!/tests/data/plain_api.txt",
+    # Runs tools/bibliography.py, which the package does not contain.
+    "!/tests/bibliography/**",
 ]
 
 [workspace]
