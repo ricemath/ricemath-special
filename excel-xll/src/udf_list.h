@@ -100,3 +100,5 @@ UDF(log1pmx, LOG1PMX, unary, "ln(1 + x) - x without cancellation. Dimensionless 
 UDF(log_expit, LOG_EXPIT, unary, "Logarithm of the logistic function. Dimensionless arguments and result.")
 UDF(logaddexp, LOGADDEXP, binary, "ln(exp(a) + exp(b)) without overflow. Dimensionless arguments and result.")
 UDF(logit, LOGIT, unary, "Logit ln(p / (1 - p)). Dimensionless arguments and result.")
+UDF(spherical_bessel_j, SPHERICAL_BESSEL_J, order, "Spherical Bessel function j of the unsigned integer order n. Dimensionless arguments and result.")
+UDF(spherical_bessel_y, SPHERICAL_BESSEL_Y, order, "Spherical Bessel function y of the unsigned integer order n. Dimensionless arguments and result.")

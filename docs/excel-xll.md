@@ -99,6 +99,8 @@ for domains. Function Wizard labels are generic; the table gives their meanings.
 | `SPECIAL.LOG_EXPIT` | `x` | `rm_special_log_expit` |
 | `SPECIAL.LOGADDEXP` | `a`, `b` | `rm_special_logaddexp` |
 | `SPECIAL.LOGIT` | `p` | `rm_special_logit` |
+| `SPECIAL.SPHERICAL_BESSEL_J` | `n, x` | `rm_special_spherical_bessel_j` |
+| `SPECIAL.SPHERICAL_BESSEL_Y` | `n, x` | `rm_special_spherical_bessel_y` |
 | `SPECIAL.AIRY` | `x` | `rm_special_airy` |
 | `SPECIAL.AIRY_SCALED` | `x` | `rm_special_airy_scaled` |
 | `SPECIAL.AIRY_AI_ZEROS` | `len` | `rm_special_airy_ai_zeros` |
@@ -119,7 +121,7 @@ form, because the C library has none for them.
 Six rows return a list that Excel spills: `SPECIAL.AIRY` and `SPECIAL.AIRY_SCALED` give one row
 of 4 cells (Ai, Ai', Bi, Bi'); the four `SPECIAL.AIRY_*_ZEROS` functions give one column of the
 first `len` zeros; the six `SPECIAL.BESSEL_*_FILL` functions give one column of the orders 0 to
-`len` - 1. `len` is a whole number from 1 to 4096; another value gives `#NUM!`. The names
+`len` - 1. `len` is a whole number from 1 to 4096; another value gives `#NUM!`. The C functions
 `bessel_jn`, `bessel_yn`, `bessel_in`, `bessel_ine`, `bessel_kn` and `bessel_kne` take a signed
 order; use the `_FILL` functions here, or the C library.
 
