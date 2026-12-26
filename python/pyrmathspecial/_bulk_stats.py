@@ -221,24 +221,21 @@ class BulkStatistics:
         LIB.rm_special_summary_init(self._group_cells, self._n_groups)
 
     def _build(self) -> _Stats:
-        s = _Stats()
-        s.size = ctypes.sizeof(_Stats)
-        if self._summary is not None:
-            s.summary = ctypes.pointer(self._summary)
-        s.n_limits = self._n_limits
-        if self._n_limits:
-            s.limits = ctypes.cast(self._limits, ctypes.POINTER(_Limit))
-        s.n_bins = self._bins
-        s.hist_low, s.hist_high = self._low, self._high
-        if self._bins:
-            s.bin_counts = ctypes.cast(self._counts, ctypes.POINTER(ctypes.c_uint64))
-        s.n_groups = self._n_groups
-        if self._n_groups:
-            s.groups = ctypes.cast(self._group_cells, ctypes.POINTER(_Summary))
-        s.n_group_ids = self._n_ids
-        if self._n_ids:
-            s.group_ids = ctypes.cast(self._ids, ctypes.POINTER(ctypes.c_uint32))
-        return s
+        c = ctypes.cast
+        return _Stats(
+            size=ctypes.sizeof(_Stats),
+            summary=None if self._summary is None else ctypes.pointer(self._summary),
+            n_limits=self._n_limits,
+            limits=c(self._limits, ctypes.POINTER(_Limit)) if self._n_limits else None,
+            n_bins=self._bins,
+            hist_low=self._low,
+            hist_high=self._high,
+            bin_counts=c(self._counts, ctypes.POINTER(ctypes.c_uint64)) if self._bins else None,
+            n_groups=self._n_groups,
+            groups=c(self._group_cells, ctypes.POINTER(_Summary)) if self._n_groups else None,
+            n_group_ids=self._n_ids,
+            group_ids=c(self._ids, ctypes.POINTER(ctypes.c_uint32)) if self._n_ids else None,
+        )
 
     @property
     def summary(self) -> Summary | None:

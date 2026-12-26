@@ -9,6 +9,7 @@ import array
 import math
 import re
 import threading
+from typing import Any
 from pathlib import Path
 
 import pyrmathspecial
@@ -20,13 +21,13 @@ _ROWS = 4000
 _TOL = 1e-9
 
 
-def _x(rows: int = _ROWS) -> "np.ndarray":
+def _x(rows: int = _ROWS) -> Any:
     base = np.linspace(-3.0, 3.0, rows)
     base[::7] = np.nan  # failed rows: erf of NaN is not a result
     return base
 
 
-def _second_pass(values: "np.ndarray", first: int = 0) -> dict:
+def _second_pass(values: Any, first: int = 0) -> dict:
     ok = np.isfinite(values)
     good = values[ok]
     rows = np.nonzero(ok)[0] + first
@@ -48,6 +49,7 @@ def test_summary_equals_second_pass() -> None:
     values, _status, stats = pyrmathspecial.call_array("erf", [x], summary=True)
     ref = _second_pass(values)
     s = stats.summary
+    assert s is not None
     assert (s.count, s.failed) == (ref["count"], ref["failed"])
     assert s.failed > 0
     assert math.isclose(s.mean, ref["mean"], rel_tol=_TOL, abs_tol=_TOL)
@@ -60,12 +62,14 @@ def test_summary_equals_second_pass() -> None:
     again = pyrmathspecial.call_batch(
         "erf", [array.array("d", x.tolist())], [out], status, summary=True
     )
+    assert again is not None
     assert again.summary == s
 
 
 def test_all_failed_and_zero_rows() -> None:
     """Given all rows failed, and zero rows, when summary=True, then the counts are right."""
     _v, _s, stats = pyrmathspecial.call_array("erf", [np.full(5, np.nan)], summary=True)
+    assert stats.summary is not None
     assert (stats.summary.count, stats.summary.failed) == (0, 5)
     assert math.isnan(stats.summary.mean)
     _v, _s, empty = pyrmathspecial.call_array("erf", [np.empty(0)], summary=True)
@@ -127,6 +131,9 @@ def test_chunks_keep_file_row() -> None:
                 else {"summary": True, "limits": [0.0], "histogram": (-1.0, 1.0, 8)}
             ),
         )[2]
+    assert stats is not None
+    assert stats.summary is not None
+    assert whole.summary is not None
     assert stats.summary.max_row == whole.summary.max_row
     assert stats.summary.min_row == whole.summary.min_row
     assert (stats.summary.count, stats.summary.failed) == (
