@@ -257,7 +257,7 @@ func CallArray(name string, columns ...[]float64) (value []float64, status []int
 	}
 	if C.batch(id, C.size_t(rows), C.size_t(len(columns)), (*C.double)(&wide[0][0]), (*C.double)(&wide[1][0]),
 		(*C.double)(&value[0]), (*C.int32_t)(&status[0])) != 0 {
-		return nil, nil, errors.Join(special.ErrBulkCall, errors.New("the C library refused the call"))
+		return nil, nil, errors.Join(special.ErrBulkCall, errors.New("c library refused the call"))
 	}
 	for i, code := range status {
 		if code != 0 {
