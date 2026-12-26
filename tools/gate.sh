@@ -759,8 +759,8 @@ done
 COBC_MAJOR=$(cobc --version | sed -n '1s/.* \([0-9][0-9]*\)\.[0-9].*/\1/p')
 if [ -z "$COBC_MAJOR" ] || [ "$COBC_MAJOR" -lt 3 ]; then echo "ERROR: GnuCOBOL 3 or later is required"; exit 1; fi
 LANG_LIB="$PWD/target/release"
-step "Fortran: fpm test (replay, uncertain, errors)"
-(cd fortran && LIBRARY_PATH="$LANG_LIB" LD_LIBRARY_PATH="$LANG_LIB" RICEMATH_FIXTURES="$PWD/../tests/fixtures" RICEMATH_SPECIAL_RESULTS="$PWD/../target/langs/fixture_results.tsv" RICEMATH_SPECIAL_UNCERTAIN_REFERENCE="$PWD/../tests/data/uncertain_reference.tsv" fpm test --profile release)
+step "Fortran: fpm test (replay, uncertain, errors, airy_bessel, stable, coverage)"
+(cd fortran && LIBRARY_PATH="$LANG_LIB" LD_LIBRARY_PATH="$LANG_LIB" RICEMATH_FIXTURES="$PWD/../tests/fixtures" RICEMATH_SPECIAL_RESULTS="$PWD/../target/langs/fixture_results.tsv" RICEMATH_SPECIAL_UNCERTAIN_REFERENCE="$PWD/../tests/data/uncertain_reference.tsv" RICEMATH_SPECIAL_DATA="$PWD/../tests/data" fpm test --profile release)
 step "COBOL: replay and uncertain tests with cobc"
 python3 -I cobol/tools/gen_dispatch.py capi/include/ricemath_special.h target/langs/cobol
 cc -c -Icapi/include target/langs/cobol/rmcob_f32.c -o target/langs/cobol/shim.o
