@@ -85,6 +85,41 @@ static XLOPER12 *order_u(int32_t (*function)(uint32_t, rm_measured, rm_measured_
     int32_t code = function((uint32_t)n, (rm_measured){x, sx}, &out, &detail);
     return finish_u(code, &out, &detail, names);
 }
+/* List functions: the array lives in thread-local storage until Excel has copied it. */
+static _Thread_local XLOPER12 list_cells[LIST_CAPACITY];
+static _Thread_local double list_values[LIST_CAPACITY];
+static _Thread_local XLOPER12 list_result;
+static XLOPER12 *finish_list(int32_t code, uint32_t count, int32_t rows, int32_t columns) {
+    if (rm_special_error_kind(code) != 0) { return finish(code, 0.0); }
+    for (uint32_t i = 0; i < count; ++i) {
+        list_cells[i].xltype = xltypeNum;
+        list_cells[i].val.num = list_values[i];
+    }
+    list_result.xltype = xltypeMulti;
+    list_result.val.array.lparray = list_cells;
+    list_result.val.array.rows = rows;
+    list_result.val.array.columns = columns;
+    return &list_result;
+}
+/* The length is a whole number from 1 to LIST_CAPACITY. */
+static int list_length(double length, uint32_t *count) {
+    if (!(length >= 1.0 && length <= (double)LIST_CAPACITY) || length != (double)(uint32_t)length) { return 0; }
+    *count = (uint32_t)length;
+    return 1;
+}
+static XLOPER12 *airy(int32_t (*function)(double, double *, rm_special_error_detail *), double a) {
+    return finish_list(function(a, list_values, NULL), 4U, 1, 4);
+}
+static XLOPER12 *zeros(int32_t (*function)(double *, uint64_t, rm_special_error_detail *), double a) {
+    uint32_t count = 0;
+    if (list_length(a, &count) == 0) { return finish(RM_SPECIAL_INVALID_INPUT, 0.0); }
+    return finish_list(function(list_values, count, NULL), count, (int32_t)count, 1);
+}
+static XLOPER12 *fill(int32_t (*function)(double, double *, uint64_t, rm_special_error_detail *), double a, double b) {
+    uint32_t count = 0;
+    if (list_length(b, &count) == 0) { return finish(RM_SPECIAL_INVALID_INPUT, 0.0); }
+    return finish_list(function(a, list_values, count, NULL), count, (int32_t)count, 1);
+}
 #define UDFU(name, id, shape, help) \
     xll_result WINAPI xll_##name##_u(PARAMS_##shape##_u) { \
         return shape##_u(rm_special_##name##_u, NAMES_##shape##_u, PASS_##shape##_u); }
@@ -94,6 +129,10 @@ static XLOPER12 *order_u(int32_t (*function)(uint32_t, rm_measured, rm_measured_
     xll_result WINAPI xll_##name(PARAMS_##shape) { return shape(rm_special_##name, PASS_##shape); }
 #include "udf_list.h"
 #undef UDF
+#define LIST(name, id, kind, help) \
+    xll_result WINAPI xll_##name(PARAMS_##kind) { return kind(rm_special_##name, PASS_##kind); }
+#include "udf_list_array.h"
+#undef LIST
 static int register_udf(XLOPER12 *module, const char *procedure, const char *name,
                         const char *type, const char *names, const char *help, unsigned inputs) {
     XCHAR buffers[16][256] = {{0}};
@@ -129,6 +168,15 @@ int WINAPI xlAutoOpen(void) {
     for (unsigned i = 0; i < sizeof(rows) / sizeof(rows[0]) && ok != 0; ++i) {
         ok = register_udf(&module, rows[i].procedure, rows[i].name, rows[i].type, rows[i].names, rows[i].help,
                           (unsigned)strlen(rows[i].type) - 2U);
+    }
+    static const struct { const char *procedure, *name, *type, *names, *help; } list_rows[] = {
+#define LIST(name, id, kind, help) {"xll_" #name, "SPECIAL." #id, TYPE_##kind, NAMES_##kind, help},
+#include "udf_list_array.h"
+#undef LIST
+    };
+    for (unsigned i = 0; i < sizeof(list_rows) / sizeof(list_rows[0]) && ok != 0; ++i) {
+        ok = register_udf(&module, list_rows[i].procedure, list_rows[i].name, list_rows[i].type, list_rows[i].names,
+                          list_rows[i].help, (unsigned)strlen(list_rows[i].type) - 2U);
     }
     static const struct { const char *procedure, *name, *type, *names, *help; unsigned inputs; } measured_rows[] = {
 #define UDFU(name, id, shape, help) \
