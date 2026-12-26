@@ -1654,3 +1654,75 @@ note = "uncertainty or shortcut form: the plain function it names"
 kind = "same-as"
 of = "cosh_integral"
 note = "uncertainty or shortcut form: the plain function it names"
+
+["struve_h0"]
+kind = "algorithm"
+method = "docs/methods/struve.md#struve_h0"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+  { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
+]
+
+["struve_h0_u"]
+kind = "same-as"
+of = "struve_h0"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["struve_h0_propagate"]
+kind = "same-as"
+of = "struve_h0"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["struve_h1"]
+kind = "algorithm"
+method = "docs/methods/struve.md#struve_h1"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+  { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
+]
+
+["struve_h1_u"]
+kind = "same-as"
+of = "struve_h1"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["struve_h1_propagate"]
+kind = "same-as"
+of = "struve_h1"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["struve_l0"]
+kind = "algorithm"
+method = "docs/methods/struve.md#struve_l0"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+  { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
+]
+
+["struve_l0_u"]
+kind = "same-as"
+of = "struve_l0"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["struve_l0_propagate"]
+kind = "same-as"
+of = "struve_l0"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["struve_l1"]
+kind = "algorithm"
+method = "docs/methods/struve.md#struve_l1"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+  { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
+]
+
+["struve_l1_u"]
+kind = "same-as"
+of = "struve_l1"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["struve_l1_propagate"]
+kind = "same-as"
+of = "struve_l1"
+note = "uncertainty or shortcut form: the plain function it names"
