@@ -362,7 +362,8 @@ def call_array_wrapper(copyright_line: str) -> str:
     return (
         "function [y, status] = call_array(name, varargin)\n"
         "%CALL_ARRAY One C call for a whole array of a function of the bulk table.\n"
-        "%   [Y, STATUS] = ricemath.special.call_array(NAME, X1, ...) calls the C library one time\n"
+        "%   [Y, STATUS] = ricemath.special.call_array(NAME, X1, ...) "
+        "calls the C library one time\n"
         "%   for all rows. A scalar input is used for every row. The other inputs have one size.\n"
         "%\n"
         "%   Inputs:\n"
