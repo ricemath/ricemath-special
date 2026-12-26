@@ -1,0 +1,1 @@
+- Gate red: clippy pedantic errors in tests/large_arguments.rs (std vs core, wildcard Err, lossy literal, lossy cast). Fixing those in the test only; no lint change.

@@ -3,9 +3,10 @@
 //! Each call runs on a worker thread; the test waits at most a few seconds for it, so that a loop
 //! which does not end fails the test instead of hanging the run.
 
+use core::time::Duration;
 use std::sync::mpsc;
 use std::thread;
-use std::time::{Duration, Instant};
+use std::time::Instant;
 
 use ricemath_special::bessel::{bessel_i_fill, bessel_ie_fill};
 use ricemath_special::polylog::{
@@ -24,13 +25,17 @@ fn within<R: Send + 'static>(f: impl FnOnce() -> R + Send + 'static) -> (R, Dura
     });
     match rx.recv_timeout(WAIT) {
         Ok(r) => (r, start.elapsed()),
-        Err(_) => panic!("the call did not return within {WAIT:?}"),
+        Err(e @ mpsc::RecvTimeoutError::Timeout) => {
+            panic!("the call did not return within {WAIT:?}: {e:?}")
+        }
+        Err(e @ mpsc::RecvTimeoutError::Disconnected) => panic!("the call panicked: {e:?}"),
     }
 }
 
 #[test]
 fn fermi_dirac_minus_half_f32_returns_quickly_and_agrees_with_f64() {
-    let x32 = 92_751_079.8_f32;
+    // Parsed from text so that the literal is the nearest f32 without a lossy float literal.
+    let x32: f32 = "92751079.8".parse().expect("f32 literal");
     let (v32, took) = within(move || fermi_dirac_minus_half::<f32>(x32));
     assert!(took < Duration::from_millis(10), "f32 took {took:?}");
     let v32 = f64::from(v32.expect("f32 value"));
@@ -47,7 +52,7 @@ fn bessel_i_fills_with_five_orders_return_quickly_for_large_x() {
             assert!(r.is_ok(), "ie at {x}: {r:?}");
             // I_0(x) e^-x ~ (1 + 1/(8x)) / sqrt(2 pi x)
             // (the product of the roots: `2 pi x` overflows at the largest finite x)
-            let want = (1.0 + 1.0 / (8.0 * x)) / (2.0 * std::f64::consts::PI).sqrt() / x.sqrt();
+            let want = (1.0 + 1.0 / (8.0 * x)) / (2.0 * core::f64::consts::PI).sqrt() / x.sqrt();
             assert!(
                 (out[0] / want - 1.0).abs() < 1e-12,
                 "ie0 at {x}: {} want {want}",
@@ -75,7 +80,8 @@ fn bessel_i_fills_with_five_orders_return_quickly_for_large_x() {
 fn fermi_and_bose_functions_return_for_large_x_in_f32_and_f64() {
     let xs: [f64; 4] = [1.0e4, 9.275_107_9e7, 1.0e12, f64::MAX];
     for &x in &xs {
-        let x32 = x as f32;
+        // Shortest decimal text of x, rounded once to f32: no `as` cast that truncates.
+        let x32: f32 = x.to_string().parse().expect("f32 from text");
         let x32_back = f64::from(x32);
         if x32.is_finite() {
             let (r32, took) = within(move || {
