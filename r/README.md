@@ -119,6 +119,19 @@ Each error has the class `ricemath_error` and one of these classes:
 
 The error message names the function and the cause. The part `e$field` names the argument and `e$reason` says why. They can be empty.
 
+## Bulk call: a whole column
+
+`rm_call_array(name, ...)` calculates one function of the bulk table for every row of the given
+vectors or data frame columns, with one call into the C library. It gives a list with `value` and
+`status`. A bad row has `NA` in `value` and its code in `status` (0 good, 1 invalid input, 2 no
+value, 3 no convergence). A vector of length 1 is used for every row.
+
+```r
+out <- rm_call_array("gamma_p", 2.5, c(0.5, 1, 2, 4))
+out$value
+out$status
+```
+
 ## Gamma family
 
 Functions that extend the factorial.

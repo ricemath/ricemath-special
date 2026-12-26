@@ -1,8 +1,10 @@
 {
   "functions_with_bulk_call": 47,
-  "languages": ["c", "python", "rust"],
+  "languages": ["c", "matlab", "python", "r", "rust"],
   "command": {
     "rust": "cargo bench --offline --locked --bench bulk_calls",
+    "r": "RICEMATH_SPECIAL_INCLUDE=$PWD/capi/include RICEMATH_SPECIAL_LIBRARY=$PWD/target/release/libricemath_special_capi.a R CMD INSTALL r",
+    "matlab": "mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_special_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_special_mex.mex",
     "python": "cargo build --release -p ricemath-special-capi && PYTHONPATH=python python3 benches/bulk_calls.py"
   },
   "measurements": [
