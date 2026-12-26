@@ -29,8 +29,8 @@ typedef XLOPER12 * (WINAPI *ternary_udf)(double, double, double);
 #define ARITY_ternary 3
 #define ARITY_order 2
 /* List functions (udf_list_array.h): each core fills a buffer of `count` values, the same call as the UDF. */
-#define CALLL_airy(name, a, out, count) rm_special_##name((a)[0], (out), NULL)
-#define CALLL_zeros(name, a, out, count) rm_special_##name((out), (count), NULL)
+#define CALLL_airy(name, a, out, count) ((void)(count), rm_special_##name((a)[0], (out), NULL))
+#define CALLL_zeros(name, a, out, count) ((void)(a), rm_special_##name((out), (count), NULL))
 #define CALLL_fill(name, a, out, count) rm_special_##name((a)[0], (out), (count), NULL)
 #define KIND_airy 0
 #define KIND_zeros 1
