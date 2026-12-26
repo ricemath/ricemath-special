@@ -47,7 +47,7 @@ def declarations() -> list[tuple[str, str, list[tuple[str, str]]]]:
     found = []
     for match in DECL.finditer(text):
         name = match.group(2)[len("rm_special_") :]
-        if name in SPECIAL or name.startswith("function_") or name.startswith(("call_batch", "summary_", "bulk_stats_")):
+        if name in SPECIAL or name.startswith(("function_", "call_batch", "summary_", "bulk_stats_")):
             continue  # the C bulk entry points are for C and Python only
         single = name.endswith("_f32")
         base = name[:-4] if single else name
