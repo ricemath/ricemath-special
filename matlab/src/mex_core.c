@@ -201,6 +201,57 @@ static void run_uncertain(const mxArray *const *args, mxArray **result, mxArray 
     *result = uncertain_result(entry, &r);
 }
 
+/* ricemath_special_mex('batch', name, x1, ...): one C call for the whole array. A scalar input is
+ * used for every row. Gives the values (NaN for a bad row) and the status of each row. */
+static void run_batch(int nargs, const mxArray *const *args, mxArray **result, mxArray **status_out)
+{
+    char name[64];
+    int32_t id = 0;
+    if (nargs < 2 || !mxIsChar(args[0]) || mxGetString(args[0], name, (mwSize)sizeof(name)) != 0 ||
+        rm_special_function_id(name, &id) != 0 ||
+        rm_special_function_arity(id) != (int32_t)(nargs - 1) || nargs > 3) {
+        mexErrMsgIdAndTxt("ricemath:special:usage", "%s", "unknown bulk function or wrong column count");
+        return;
+    }
+    const int count = nargs - 1;
+    const int source = shape_source(&args[1], count);
+    if (source < 0) {
+        mexErrMsgIdAndTxt("ricemath:special:usage", "%s",
+                          "arguments must be real double arrays of one size or scalars");
+        return;
+    }
+    const mxArray *shape = args[1 + source];
+    const size_t rows = mxGetNumberOfElements(shape);
+    *result = mxCreateNumericArray(mxGetNumberOfDimensions(shape), mxGetDimensions(shape),
+                                   mxDOUBLE_CLASS, mxREAL);
+    *status_out = mxCreateNumericArray(mxGetNumberOfDimensions(shape), mxGetDimensions(shape),
+                                       mxINT32_CLASS, mxREAL);
+    const double *inputs[2] = {NULL, NULL};
+    for (int k = 0; k < count; k++) {
+        const mxArray *column = args[1 + k];
+        if (mxGetNumberOfElements(column) == rows) {
+            inputs[k] = mxGetPr(column);
+        } else {
+            double *wide = (double *)mxMalloc((rows > 0U ? rows : 1U) * sizeof(double));
+            for (size_t i = 0; i < rows; i++) {
+                wide[i] = mxGetPr(column)[0];
+            }
+            inputs[k] = wide;
+        }
+    }
+    double *const outputs[1] = {mxGetPr(*result)};
+    const int32_t code = rm_special_call_batch(id, rows, (size_t)count, inputs, 1U, outputs,
+                                               (int32_t *)mxGetData(*status_out));
+    for (int k = 0; k < count; k++) {
+        if (inputs[k] != mxGetPr(args[1 + k])) {
+            mxFree((void *)inputs[k]);
+        }
+    }
+    if (code != RM_SPECIAL_OK) {
+        mexErrMsgIdAndTxt("ricemath:special:usage", "%s", "the bulk call failed");
+    }
+}
+
 static mxArray *function_names(void)
 {
     mxArray *cells = mxCreateCellMatrix(1, (mwSize)RM_TABLE_SIZE);
@@ -233,6 +284,16 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
             plhs[1] = detail_out;
         } else {
             mxDestroyArray(detail_out);
+        }
+        return;
+    }
+    if (nrhs >= 3 && strcmp(name, "batch") == 0) {
+        mxArray *status_out = mxCreateDoubleMatrix(0, 0, mxREAL);
+        run_batch(nrhs - 1, &prhs[1], &plhs[0], &status_out);
+        if (nlhs > 1) {
+            plhs[1] = status_out;
+        } else {
+            mxDestroyArray(status_out);
         }
         return;
     }
