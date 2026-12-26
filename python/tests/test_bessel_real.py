@@ -1,5 +1,4 @@
 # Copyright (c) 2026 Kevin J. Rice
-# ruff: noqa: INP001
 """Given the reference files of tests/data for the Bessel functions of real order and the zeros."""
 
 import math
