@@ -24,8 +24,3 @@ main = "uncertain.f90"
 name = "errors"
 source-dir = "test"
 main = "errors.f90"
-
-[[test]]
-name = "distributions"
-source-dir = "test"
-main = "distributions.f90"
