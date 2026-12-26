@@ -123,6 +123,11 @@ fn problems(
     out
 }
 
+/// The crates.io package has none of the files that these tests read; the gate runs them from the repository.
+fn in_repository() -> bool {
+    root().join("capi/include/ricemath_special.h").exists()
+}
+
 fn xll_names() -> BTreeSet<String> {
     let mut xll = declared(&read("excel-xll/src/udf_list.h"), "UDF(");
     xll.extend(declared(&read("excel-xll/src/udf_list_array.h"), "LIST("));
@@ -132,6 +137,9 @@ fn xll_names() -> BTreeSet<String> {
 // Given the C header, when the XLL lists are read, then every Airy, Bessel and stable function has a row or an exception.
 #[test]
 fn every_family_function_is_in_the_xll() {
+    if !in_repository() {
+        return;
+    }
     let header = header_functions(&read("capi/include/ricemath_special.h"));
     assert!(header.len() >= 48, "header names found: {}", header.len());
     let found = problems(
@@ -150,6 +158,9 @@ fn every_family_function_is_in_the_xll() {
 // Given a copy of the lists without one function, when the check runs, then it fails and names the function.
 #[test]
 fn a_missing_function_is_named() {
+    if !in_repository() {
+        return;
+    }
     let header = header_functions(&read("capi/include/ricemath_special.h"));
     let mut xll = xll_names();
     assert!(xll.remove("airy_ai_zeros"));
