@@ -26,11 +26,7 @@ def _require(ok: object, message: object = "") -> None:
 
 def _rows(path: str) -> list[list[str]]:
     text = (_DATA / path).read_text(encoding="utf-8").splitlines()
-    return [
-        line.split("\t")
-        for line in text
-        if line and not line.startswith(("#", "function\t"))
-    ]
+    return [line.split("\t") for line in text if line and not line.startswith(("#", "function\t"))]
 
 
 def _bound(nu: float, x: float) -> float:
@@ -99,7 +95,7 @@ def test_when_zero_rows_replay_then_each_zero_is_within_four_ulp() -> None:
         checked += 1
     _require(checked >= _MIN_ZEROS, checked)
     _require(
-        special.bessel_j_zeros(0, 3) == [special.bessel_j_zero(0, k) for k in (1, 2, 3)]
+        special.bessel_j_zeros(0, 3) == [special.bessel_j_zero(0, k) for k in (1, 2, 3)],
     )
 
 
@@ -109,7 +105,9 @@ def test_when_f32_is_called_then_it_agrees_with_f64() -> None:
     _require(math.isclose(single, double, rel_tol=1e-5))
     _require(
         math.isclose(
-            special.bessel_j_zero_f32(0, 1), special.bessel_j_zero(0, 1), rel_tol=1e-6
+            special.bessel_j_zero_f32(0, 1),
+            special.bessel_j_zero(0, 1),
+            rel_tol=1e-6,
         ),
     )
 
@@ -122,9 +120,7 @@ def test_when_input_is_invalid_then_the_usual_error_is_raised() -> None:
         special.bessel_jy_nu(math.nan, 1.0)
 
 
-def test_when_a_zero_is_not_supported_then_a_special_error_with_text_is_raised() -> (
-    None
-):
+def test_when_a_zero_is_not_supported_then_a_special_error_with_text_is_raised() -> None:
     """Test when a zero is not supported then an error with text is raised."""
     with pytest.raises(special.SpecialError, match="not supported"):
         special.bessel_j_zero(101, 1)
