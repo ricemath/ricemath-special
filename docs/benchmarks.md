@@ -105,6 +105,12 @@ nice -n 10 cargo bench --offline --locked -j 2 --bench bulk_calls
 cargo build --release -p ricemath-special-capi && PYTHONPATH=python python3 benches/bulk_calls.py
 ```
 
+Statistics in the call (Rust, `erf`, 100000 rows, median of seven runs, ns for each row, same
+command): the code of the plain call is not changed by the statistics form. The plain bulk call took
+562.60 ns in this run against 550.84 ns in the table above (+2.1 %, inside the 3 % limit, and
+the same code). In the same run, a plain bulk call took 583.75 ns, and `call_batch_stats` with a
+summary and no stored result column took 600.71 ns (+2.9 %).
+
 Reading the table: in Python the loop costs about ten times more than the bulk call. In Rust the loop has no such cost
 and the bulk call equals the loop within noise: `erf` itself takes about 540 ns, so the call
 overhead does not show. The same numbers are in `docs/bulk-facts.json`, and
