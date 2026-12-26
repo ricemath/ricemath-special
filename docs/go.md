@@ -189,6 +189,20 @@ go test -race -run 'Example|Docs' -v ./...
 numbers for output differences. `TestDocsGoNamesEveryFunction` checks all 44 Rust-to-Go names
 against the map in `TestEveryRustFunctionHasAGoFunction`.
 
+## Bulk call
+
+`special.CallArray(name, columns ...[]float64)` calls one function of the bulk table for every row of the
+input columns. The loop is inside the library. It gives `value []float64`, `status []int32` and an error.
+A bad row has NaN and its code in the status (0 value, 1 invalid input, 2 no value, 3 no convergence). A
+column of length 1 is used for every row. A mistake in the call itself (unknown name, wrong column count,
+columns of other lengths) gives an error that wraps `special.ErrBulkCall`. This module has 41 of the 47
+functions of the table; the six real-order Bessel functions are not in it. The package `specialcgo` has the
+same call and makes one C call for the whole column. See [bulk data](guide/bulk-data.md).
+
+```go
+value, status, err := special.CallArray("gamma_p", []float64{2.5}, []float64{0.5, 1, 2, 4})
+```
+
 ## Example
 
 These snippets are the marked bodies in `go/example_test.go` (package `special_test`).

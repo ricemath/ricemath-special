@@ -81,7 +81,9 @@ fn docs_list_r_and_matlab() {
     assert!(guide.contains("### R\n"));
     assert!(guide.contains("### MATLAB\n"));
     let facts = text("docs/bulk-facts.json");
-    assert!(facts.contains("\"languages\": [\"c\", \"matlab\", \"python\", \"r\", \"rust\"]"));
+    assert!(facts.contains(
+        "\"languages\": [\"c\", \"go\", \"javascript\", \"matlab\", \"python\", \"r\", \"rust\"]"
+    ));
     for file in [
         "README.md",
         "CHANGELOG.md",

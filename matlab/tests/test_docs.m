@@ -27,13 +27,6 @@ function test_docs(document)
     [status, names] = system(['python3 -I "' generator '" --list']);
     assert(status, 0);
     names = strsplit(strtrim(names), '\n');
-    % The task SPECIAL-DISTRIBUTION-FUNCTIONS-FORTRAN-COBOL-PERL documents these functions.
-    pending = {'chi2_cdf', 'chi2_sf', 'chi_square_quantile', 'chi_square_quantile_upper', ...
-               'poisson_cdf', 'poisson_sf', 'student_t_sf', 'student_t_ppf', ...
-               'student_t_two_sided_quantile', 'gamma_dist_cdf', 'gamma_dist_sf', ...
-               'gamma_dist_quantile', 'f_quantile', 'f_quantile_upper', 'binomial_sf', ...
-               'neg_binomial_cdf'};
-    names = names(~ismember(names, pending));
     for k = 1:numel(names)
         assert(~isempty(strfind(document, ['ricemath.special.' names{k} '('])), names{k});
     end

@@ -34,6 +34,7 @@ export class SpecialError extends Error {
  *   rm_special_wasm_call: (id: number) => number,
  *   rm_special_wasm_call_f32: (id: number) => number,
  *   rm_special_wasm_call_u: (id: number) => number,
+ *   rm_special_wasm_call_bulk: (id: number, rows: number, lenA: number, lenB: number) => number,
  *   rm_special_wasm_call_u_f32: (id: number) => number,
  *   rm_special_wasm_arg_name: (id: number, index: number) => number,
  *   rm_special_wasm_result_ptr: () => number,
@@ -88,7 +89,8 @@ export class SpecialError extends Error {
  *   'airyBipZeros'|
  *   'fresnelC'|'fresnelS'|'fresnelF'|'fresnelG'|'sinIntegral'|'sinIntegralSi'|'cosIntegral'|'cosIntegralCin'|'sinhIntegral'|'coshIntegral'|'trigIntegralF'|'trigIntegralG'|'expintEin'|'expintEi'|'expintEiScaled'|'logIntegral'|'logIntegralOffset'} Member
  * @typedef {Record<Member, (...args: number[]) => number | Float64Array> & {
- *   call: (name: string, args: number[]) => Float64Array
+ *   call: (name: string, args: number[]) => Float64Array,
+ *   callArray: (name: string, ...columns: Float64Array[]) => {value: Float64Array, status: Int32Array}
  * }} Functions
  */
 
@@ -399,7 +401,33 @@ export async function load(source) {
       const result = exports.rm_special_wasm_result_ptr();
       return new Float64Array(new Float64Array(exports.memory.buffer, result >>> 0, length));
     }
-    const result = /** @type {Functions} */ ({ call });
+    /**
+     * One bulk call for a whole column: one call across the module boundary, the loop is inside the module.
+     * A column of length 1 is used for every row. A bad row has NaN and a status that is not 0.
+     * @param {string} name @param {...Float64Array} columns @returns {{value: Float64Array, status: Int32Array}}
+     */
+    function callArray(name, ...columns) {
+      const id = functionNames.indexOf(name);
+      if (id < 0) throw failure(KIND.BAD_CALL, "", "unknown function name");
+      if (columns.length < 1 || columns.length > 2) throw failure(KIND.BAD_CALL, "", "wrong argument count");
+      const rows = Math.max(...columns.map((c) => c.length));
+      const total = columns.reduce((sum, c) => sum + c.length, 0);
+      const address = exports.rm_special_wasm_args(total);
+      const view = new Float64Array(exports.memory.buffer, address >>> 0, total);
+      view.set(columns[0], 0);
+      if (columns.length > 1) view.set(columns[1], columns[0].length);
+      const code = exports.rm_special_wasm_call_bulk(id, rows, columns[0].length, columns.length > 1 ? columns[1].length : 0);
+      if (code !== KIND.OK) {
+        const detail = exports.rm_special_wasm_detail_ptr() >>> 0;
+        throw failure(code, text(detail + 48, 32), text(detail + 80, 128));
+      }
+      const all = new Float64Array(exports.memory.buffer, exports.rm_special_wasm_result_ptr() >>> 0, 2 * rows);
+      return {
+        value: new Float64Array(all.subarray(0, rows)),
+        status: Int32Array.from(all.subarray(rows)),
+      };
+    }
+    const result = /** @type {Functions} */ ({ call, callArray });
     for (const [member, name, arity] of methods) {
       result[member] = (...args) => {
         if (args.length !== arity) throw failure(KIND.BAD_CALL, "", "wrong argument count");
