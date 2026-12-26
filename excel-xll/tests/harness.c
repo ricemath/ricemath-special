@@ -28,6 +28,18 @@ typedef XLOPER12 * (WINAPI *ternary_udf)(double, double, double);
 #define ARITY_binary 2
 #define ARITY_ternary 3
 #define ARITY_order 2
+/* List functions (udf_list_array.h): each core fills a buffer of `count` values, the same call as the UDF. */
+#define CALLL_airy(name, a, out, count) rm_special_##name((a)[0], (out), NULL)
+#define CALLL_zeros(name, a, out, count) rm_special_##name((out), (count), NULL)
+#define CALLL_fill(name, a, out, count) rm_special_##name((a)[0], (out), (count), NULL)
+#define KIND_airy 0
+#define KIND_zeros 1
+#define KIND_fill 2
+#define LIST(name, id, kind, help) \
+    static int32_t lcore_##name(const double *args, double *out, uint64_t count) { \
+        return CALLL_##kind(name, args, out, count); }
+#include "udf_list_array.h"
+#undef LIST
 typedef int (WINAPI *auto_fn)(void);
 typedef XLOPER12 * (WINAPI *info_fn)(const XLOPER12 *);
 static struct {
@@ -43,6 +55,22 @@ static struct {
 #define UDF(name, id, shape, help) {"xll_" #name, "SPECIAL." #id, help, core_##name, TYPE_##shape, NAMES_##shape, ARITY_##shape, 0},
 #include "udf_list.h"
 #undef UDF
+};
+static struct {
+    const char *procedure;
+    const char *name;
+    const char *help;
+    int32_t (*core)(const double *, double *, uint64_t);
+    const char *type;
+    const char *names;
+    unsigned arity;
+    unsigned kind;
+    unsigned seen;
+} lentries[] = {
+#define LIST(name, id, kind, help) \
+    {"xll_" #name, "SPECIAL." #id, help, lcore_##name, TYPE_##kind, NAMES_##kind, ARITY_##kind, KIND_##kind, 0},
+#include "udf_list_array.h"
+#undef LIST
 };
 /* The measured (_U) rows: procedure, Excel name, help, argument types and names, and the inputs. */
 #include "udf_list_shapes_u.h"
@@ -100,6 +128,17 @@ __declspec(dllexport) int WINAPI MdCallBack12(int function, int count, XLOPER12 
               equals(args[10 + uentries[i].inputs], SD_HELP));
         check(count == 10 + 2 * (int)uentries[i].inputs);
     }
+    for (unsigned i = 0; i < sizeof(lentries) / sizeof(lentries[0]); ++i) {
+        if (equals(args[1], lentries[i].procedure) == 0) { continue; }
+        ++lentries[i].seen;
+        ++matched;
+        check(equals(args[0], "test.xll") && equals(args[2], lentries[i].type) &&
+              equals(args[3], lentries[i].name) && equals(args[4], lentries[i].names) &&
+              args[5]->xltype == xltypeNum && args[5]->val.num == 1.0 &&
+              equals(args[6], "ricemath special") && equals(args[9], lentries[i].help) &&
+              equals(args[10], "Dimensionless finite real number; order n must be an unsigned 32-bit integer."));
+        check(count == 10 + (int)lentries[i].arity);
+    }
     for (unsigned i = 0; i < sizeof(entries) / sizeof(entries[0]); ++i) {
         if (equals(args[1], entries[i].procedure) == 0) { continue; }
         ++entries[i].seen;
@@ -129,9 +168,108 @@ static const XLOPER12 *invoke(HMODULE library, unsigned index, const double *arg
         default: return ((ternary_udf)(void (*)(void))address)(args[0], args[1], args[2]);
     }
 }
+static int same_bits(double left, double right) {
+    uint64_t left_bits = 0;
+    uint64_t right_bits = 0;
+    (void)memcpy(&left_bits, &left, sizeof(left_bits));
+    (void)memcpy(&right_bits, &right, sizeof(right_bits));
+    return left_bits == right_bits;
+}
+/* The Airy, Bessel and stable helper functions: some accept NaN or infinity, so the UDF is compared with the C call. */
+static int is_family(const char *name) {
+    static const char *const stable[] = {"cosm1", "entr", "expit", "exprel", "hypot3", "log1mexp", "log1pexp",
+                                         "log1pmx", "log_expit", "logaddexp", "logit"};
+    if (strncmp(name, "airy_", 5) == 0 || strncmp(name, "bessel_", 7) == 0) { return 1; }
+    for (unsigned i = 0; i < sizeof(stable) / sizeof(stable[0]); ++i) {
+        if (strcmp(name, stable[i]) == 0) { return 1; }
+    }
+    return 0;
+}
+static void exercise_family(HMODULE library, unsigned index) {
+    const double points[] = {-2.5, -0.5, 0.0, 0.5, 3.0, 40.0, NAN, INFINITY, -INFINITY};
+    unsigned successes = 0;
+    for (unsigned i = 0; i < sizeof(points) / sizeof(points[0]); ++i) {
+        const double args[] = {points[i], 0.75, 0.25};
+        double expected = 0.0;
+        const int32_t code = entries[index].core(args, &expected);
+        const XLOPER12 *actual = invoke(library, index, args);
+        check(actual != NULL);
+        if (actual == NULL) { continue; }
+        if (code != 0) {
+            const int32_t kind = rm_special_error_kind(code);
+            const int32_t error = kind == RM_SPECIAL_INVALID_INPUT || kind == RM_SPECIAL_NO_VALUE ? xlerrNum : xlerrValue;
+            check(actual->xltype == xltypeErr && actual->val.err == error);
+        } else {
+            ++successes;
+            check(actual->xltype == xltypeNum && same_bits(actual->val.num, expected));
+        }
+    }
+    check(successes > 0);
+}
+/* Given an input outside the domain, the UDF gives #NUM! like the other functions. */
+static void check_family_domain(HMODULE library) {
+    static const struct { const char *procedure; double args[3]; } invalid[] = {
+        {"xll_log1mexp", {0.5, 0.0, 0.0}}, {"xll_logit", {2.0, 0.0, 0.0}}, {"xll_log1pmx", {-2.0, 0.0, 0.0}},
+        {"xll_bessel_y0", {-1.0, 0.0, 0.0}}, {"xll_bessel_k0", {-1.0, 0.0, 0.0}}
+    };
+    for (unsigned i = 0; i < sizeof(invalid) / sizeof(invalid[0]); ++i) {
+        for (unsigned j = 0; j < sizeof(entries) / sizeof(entries[0]); ++j) {
+            if (strcmp(entries[j].procedure, invalid[i].procedure) != 0) { continue; }
+            double ignored = 0.0;
+            check(entries[j].core(invalid[i].args, &ignored) != 0);
+            check_error(invoke(library, j, invalid[i].args));
+        }
+    }
+}
+static const XLOPER12 *invoke_list(HMODULE library, unsigned index, const double *args) {
+    FARPROC address = GetProcAddress(library, lentries[index].procedure);
+    if (address == NULL) { return NULL; }
+    if (lentries[index].arity == 1) { return ((unary_udf)(void (*)(void))address)(args[0]); }
+    return ((binary_udf)(void (*)(void))address)(args[0], args[1]);
+}
+/* Given a list function, the cells equal the C call and a bad length gives #NUM!. */
+static void exercise_list(HMODULE library, unsigned index) {
+    static double expected[LIST_CAPACITY];
+    const unsigned kind = lentries[index].kind;
+    const double x_values[] = {0.5, -1.5, 7.0};
+    for (unsigned i = 0; i < 3; ++i) {
+        const uint64_t count = kind == 0 ? 4U : 5U;
+        double args[2] = {kind == 1 ? 5.0 : x_values[i], 5.0};
+        const int32_t code = lentries[index].core(args, expected, count);
+        const XLOPER12 *actual = invoke_list(library, index, args);
+        check(actual != NULL);
+        if (actual == NULL) { continue; }
+        if (code != 0) { check(actual->xltype == xltypeErr); continue; }
+        check(actual->xltype == xltypeMulti);
+        if (actual->xltype != xltypeMulti) { continue; }
+        check(actual->val.array.rows == (kind == 0 ? 1 : (int32_t)count));
+        check(actual->val.array.columns == (kind == 0 ? (int32_t)count : 1));
+        for (uint64_t j = 0; j < count; ++j) {
+            check(actual->val.array.lparray[j].xltype == xltypeNum &&
+                  same_bits(actual->val.array.lparray[j].val.num, expected[j]));
+        }
+    }
+    if (kind == 0) {
+        const double nan_args[2] = {NAN, 0.0};
+        double ignored[4] = {0};
+        const int32_t code = lentries[index].core(nan_args, ignored, 4);
+        const XLOPER12 *actual = invoke_list(library, index, nan_args);
+        check(actual != NULL && (code != 0 ? actual->xltype == xltypeErr : actual->xltype == xltypeMulti));
+        return;
+    }
+    const double bad[] = {0.0, -1.0, 0.5, 4097.0, 4294967296.0, NAN, INFINITY};
+    for (unsigned i = 0; i < sizeof(bad) / sizeof(bad[0]); ++i) {
+        const double args[2] = {kind == 1 ? bad[i] : 1.0, bad[i]};
+        check_error(invoke_list(library, index, args));
+    }
+    const double edge[2] = {kind == 1 ? 4096.0 : 1.0, 4096.0};
+    const XLOPER12 *edge_result = invoke_list(library, index, edge);
+    check(edge_result != NULL && (edge_result->xltype == xltypeMulti || edge_result->xltype == xltypeErr));
+}
 static void exercise(HMODULE library, unsigned index) {
     double args[] = {0.5, 0.5, 0.5};
     const char *name = entries[index].procedure + 4;
+    if (is_family(name) != 0) { exercise_family(library, index); return; }
     if (strcmp(name, "binomial_cdf") == 0) { args[0] = 1.0; args[1] = 4.0; }
     if (strcmp(name, "ln_normal_quantile") == 0) { args[0] = -1.0; }
     if (strcmp(name, "hurwitz_zeta") == 0) { args[0] = 2.0; }
@@ -207,7 +345,11 @@ static void coverage(void) {
         "f_cdf", "f_sf", "binomial_cdf", "beta_inc_inv", "expint_en", "expint_e1", "gamma_p",
         "gamma_q", "gamma_p_inv", "gamma_q_inv", "digamma", "trigamma", "polygamma",
         "hurwitz_zeta", "zeta", "zetac", "dilog", "dirichlet_eta",
-        "struve_h0", "struve_h1", "struve_l0", "struve_l1"
+        "struve_h0", "struve_h1", "struve_l0", "struve_l1",
+        "airy_ai", "airy_aip", "airy_bi", "airy_bip", "airy_aie", "airy_aipe", "airy_bie", "airy_bipe",
+        "bessel_j0", "bessel_j1", "bessel_y0", "bessel_y1", "bessel_i0", "bessel_i1", "bessel_i0e", "bessel_i1e",
+        "bessel_k0", "bessel_k1", "bessel_k0e", "bessel_k1e", "cosm1", "entr", "expit", "exprel", "hypot3",
+        "log1mexp", "log1pexp", "log1pmx", "log_expit", "logaddexp", "logit"
     };
     for (unsigned i = 0; i < sizeof(required) / sizeof(required[0]); ++i) {
         unsigned found = 0;
@@ -344,11 +486,16 @@ int main(int argc, char **argv) {
     coverage();
     if (open_addin != NULL) {
         check(open_addin() == 1 &&
-              registrations == sizeof(entries) / sizeof(entries[0]) + sizeof(uentries) / sizeof(uentries[0]) &&
+              registrations == sizeof(entries) / sizeof(entries[0]) + sizeof(lentries) / sizeof(lentries[0]) +
+                               sizeof(uentries) / sizeof(uentries[0]) &&
               frees == 1);
         for (unsigned i = 0; i < sizeof(entries) / sizeof(entries[0]); ++i) {
             check(entries[i].seen == 1);
             exercise(library, i);
+        }
+        for (unsigned i = 0; i < sizeof(lentries) / sizeof(lentries[0]); ++i) {
+            check(lentries[i].seen == 1);
+            exercise_list(library, i);
         }
         for (unsigned i = 0; i < sizeof(uentries) / sizeof(uentries[0]); ++i) { check(uentries[i].seen == 1); }
         reject_registration = 1;
@@ -356,6 +503,7 @@ int main(int argc, char **argv) {
     }
     check_orders(library);
     check_struve(library);
+    check_family_domain(library);
     failures += check_docs(library, "docs/excel-xll.md");
     failures += check_uncertain(library, "tests/data/uncertain_reference.tsv");
     if (strcmp(argv[2], "--docs-only") != 0) { failures += replay(library, argv[2]); }
