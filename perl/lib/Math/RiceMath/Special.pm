@@ -166,7 +166,6 @@ my @functions = (
     [ 'binomial_sf',         'rm_special_binomial_sf',         [qw(k n p)] ],
     [ 'neg_binomial_cdf',    'rm_special_neg_binomial_cdf',    [qw(k r p)] ],
 
-
     # Airy and Bessel functions: the C library has no uncertain form for them.
     [ 'airy_ai',            'rm_special_airy_ai',            [qw(x)] ],
     [ 'airy_aip',           'rm_special_airy_aip',           [qw(x)] ],
