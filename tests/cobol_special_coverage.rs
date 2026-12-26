@@ -1,4 +1,4 @@
-//! Coverage of the COBOL folder for the Airy, Bessel and stable helper functions. The C header
+//! Coverage of the COBOL folder for the Airy, Bessel and stable helper functions (42 of part 1 and 12 of part 2). The C header
 //! `capi/include/ricemath_special.h` declares each function. Each name of `REQUIRED` must be
 //! declared in the header and be called with `CALL "rm_special_<name>"` in a file of `cobol/`
 //! (`.cob` or `.cpy`), or be in `EXCEPTIONS` (a name with the reason). No state file exists: the
@@ -10,7 +10,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-/// The 42 C names (without the prefix `rm_special_`) that the COBOL folder must call.
+/// The 54 C names (without the prefix `rm_special_`) that the COBOL folder must call.
 const REQUIRED: &[&str] = &[
     "airy",
     "airy_ai",
@@ -54,10 +54,22 @@ const REQUIRED: &[&str] = &[
     "log_expit",
     "logaddexp",
     "logit",
+    "logsubexp",
+    "logsumexp",
+    "logsumexp_weighted",
+    "powm1",
+    "rel_entr",
+    "sinc",
+    "sinc_pi",
+    "spherical_bessel_j",
+    "spherical_bessel_y",
+    "sqrt1pm1",
+    "xlog1py",
+    "xlogy",
 ];
 
 /// Names of `REQUIRED` that COBOL does not call, each with the reason. The list is empty: COBOL
-/// calls the C function directly, so all 42 functions are called.
+/// calls the C function directly, so all 54 functions are called.
 const EXCEPTIONS: &[(&str, &str)] = &[];
 
 fn root() -> PathBuf {
@@ -120,7 +132,7 @@ fn folder_text() -> String {
     text
 }
 
-// Given the COBOL folder, when the header is read, then each of the 42 names is called.
+// Given the COBOL folder, when the header is read, then each of the 54 names is called.
 #[test]
 fn every_required_function_is_in_cobol_or_an_exception() {
     if !in_repo() {
