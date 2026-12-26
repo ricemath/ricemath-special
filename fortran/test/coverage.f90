@@ -41,7 +41,8 @@ program coverage
     'zeta_complex', 'hurwitz_zeta_complex', 'riemann_siegel_theta', 'hardy_z',&
     'gram_point', 'zeta_zero', 'stieltjes_gamma', 'dirichlet_l',&
     'dirichlet_character_value', 'dirichlet_character_info', 'function_id', 'function_count',&
-    'function_arity', 'function_name', 'call_batch']
+    'function_arity', 'function_name', 'call_batch', 'call_batch_stats',&
+    'summary_init', 'summary_values_get', 'summary_merge', 'bulk_stats_merge']
   character(len=:), allocatable :: header, source, broken
   character(len=1024) :: hpath, spath
   integer :: failures, nfound, p
