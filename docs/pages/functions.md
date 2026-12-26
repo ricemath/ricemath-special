@@ -3945,3 +3945,13 @@ These functions of the bulk table have a short section here: a plain-words line,
 **Inputs:** as `call_batch_stats`, with `f32` columns.
 
 **Sources:** `spec/bulk.yaml`: the same as `call_batch_stats` (Welford 1962; Chan, Golub and LeVeque 1983). See [bulk data](../guide/bulk-data.md).
+
+## Statistics of a bulk call (C)
+
+#### rm_special_call_batch_stats
+
+**In plain words:** The C form of `call_batch_stats`: a second function next to `rm_special_call_batch` with a first row number, an optional result column and a pointer to a structure `rm_special_bulk_stats` whose first field is its own size. NULL means no statistics. `rm_special_summary_init`, `rm_special_summary_values_get`, `rm_special_summary_merge` and `rm_special_bulk_stats_merge` set, read and join the statistics. The statistics describe the results of the formula, not the uncertainty of the inputs. A failed row is counted and left out. A percentile from a histogram is a range between two bin edges. A size that the library does not support returns code 1.
+
+**Inputs:** as `call_batch_stats`, with C pointers; see [the C page](../c-api.md).
+
+**Sources:** these C functions are bindings: their sources are the "Sources" line of `call_batch_stats` above (`spec/bulk.yaml`: Welford 1962; Chan, Golub and LeVeque 1983; `locator: "missing"`, `read: none`).
