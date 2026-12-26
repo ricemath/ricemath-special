@@ -5,6 +5,7 @@ package specialcgo
 /*
 #cgo CFLAGS: -I${SRCDIR}/../../capi/include
 #cgo LDFLAGS: ${SRCDIR}/../../target/release/libricemath_special_capi.a -ldl -lpthread -lm
+#include <stdlib.h>
 #include "ricemath_special.h"
 
 // Widen f32 results exactly after computing through the f32 C entry point.
@@ -38,11 +39,21 @@ static int32_t call(int id, int narrow, double a, double b, double c, double *ou
     }
 }
 #undef CALL
+
+// One call of the C library for the whole column. The column pointers go into a C array here, so no Go pointer holds a Go pointer.
+static int32_t batch(int32_t id, size_t rows, size_t n_inputs, const double *a, const double *b, double *out, int32_t *status) {
+    const double *inputs[2] = {a, b};
+    double *outputs[1] = {out};
+    return rm_special_call_batch(id, rows, n_inputs, inputs, 1, outputs, status);
+}
 */
 import "C"
 
 import (
+	"errors"
 	"fmt"
+	"math"
+	"unsafe"
 
 	special "ricemath.com/special"
 )
@@ -206,3 +217,52 @@ func BetaIncInv(a, b, p float64) (float64, error) { return call(20, "a,b,p", a, 
 
 // BetaIncInvF32 calls Rust beta_inc_inv in float32 precision.
 func BetaIncInvF32(a, b, p float32) (float32, error) { return call(20, "a,b,p", a, b, p) }
+
+// CallArray calls the C library once for a whole column. Columns, the length 1 rule, the result and
+// the status codes are those of special.CallArray; the C library does the loop. A bad row has NaN
+// and a status that is not 0.
+func CallArray(name string, columns ...[]float64) (value []float64, status []int32, err error) {
+	if len(columns) < 1 || len(columns) > 2 {
+		return nil, nil, errors.Join(special.ErrBulkCall, errors.New("wrong number of columns"))
+	}
+	rows := 1
+	for _, c := range columns {
+		if len(c) != 1 {
+			rows = len(c)
+		}
+	}
+	// The second column is zeros for a function of one input: C reads only the columns it needs.
+	wide := [][]float64{make([]float64, rows), make([]float64, rows)}
+	for k, c := range columns {
+		if len(c) != 1 && len(c) != rows {
+			return nil, nil, errors.Join(special.ErrBulkCall, errors.New("columns of other lengths"))
+		}
+		for i := range wide[k] {
+			wide[k][i] = c[min(i, len(c)-1)]
+		}
+	}
+	cname := C.CString(name)
+	defer C.free(unsafe.Pointer(cname))
+	var id C.int32_t
+	if C.rm_special_function_id(cname, &id) != 0 {
+		return nil, nil, errors.Join(special.ErrBulkCall, errors.New("unknown function "+name))
+	}
+	if int(C.rm_special_function_arity(id)) != len(columns) {
+		return nil, nil, errors.Join(special.ErrBulkCall, errors.New("wrong number of columns"))
+	}
+	value = make([]float64, rows)
+	status = make([]int32, rows)
+	if rows == 0 {
+		return value, status, nil
+	}
+	if C.batch(id, C.size_t(rows), C.size_t(len(columns)), (*C.double)(&wide[0][0]), (*C.double)(&wide[1][0]),
+		(*C.double)(&value[0]), (*C.int32_t)(&status[0])) != 0 {
+		return nil, nil, errors.Join(special.ErrBulkCall, errors.New("C library refused the call"))
+	}
+	for i, code := range status {
+		if code != 0 {
+			value[i] = math.NaN()
+		}
+	}
+	return value, status, nil
+}
