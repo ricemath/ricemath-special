@@ -63,7 +63,8 @@ while ( $text =~ /$call_block$text_block/gxms ) {
     my ( $code, $name, $want ) = ( $1, $2, $3 );
     my $got = q{};
     ( my $capture = $code ) =~ s/\Aprintf\b/\$got = sprintf/xms;
-    my $okay = eval "$capture; 1";    ## no critic (BuiltinFunctions::ProhibitStringyEval) -- Replay a document example.
+    my $okay = eval "$capture; 1"
+        ;    ## no critic (BuiltinFunctions::ProhibitStringyEval) -- Replay a document example.
     ok( $okay, "example of $name runs" );
     is( $got, $want, "example of $name matches the document" );
     $examples++;

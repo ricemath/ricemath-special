@@ -67,7 +67,8 @@ sub _install_scalar_stable {
             my $function;
             my $public = $name . $suffix;
             push @EXPORT_OK, $public;
-            no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table-driven public symbols.
+            no strict 'refs'
+                ; ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table-driven public symbols.
             *{$public} = sub {
                 if ( @_ != @{$arguments} ) {
                     Math::RiceMath::Special::Error::InvalidInput->throw(
@@ -101,7 +102,8 @@ sub _install_slice_stable {
             my $public   = $name . $suffix;
             my $function;
             push @EXPORT_OK, $public;
-            no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table-driven public symbols.
+            no strict 'refs'
+                ; ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table-driven public symbols.
             *{$public} = sub {
                 require FFI::Platypus::Buffer;
                 if ( @_ != ( $weighted ? 2 : 1 ) ) {

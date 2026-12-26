@@ -17,7 +17,8 @@ use Math::RiceMath::Special qw(
 
 skip_all('repository checkout required')
     if !-e File::Spec->catfile( $Bin, '..', '..', '.git' );
-my $loaded = eval { Math::RiceMath::Special::_library_path(); 1 };    ## no critic (Subroutines::ProtectPrivateSubs) -- Probe for the C library.
+my $loaded
+    = eval { Math::RiceMath::Special::_library_path(); 1 }; ## no critic (Subroutines::ProtectPrivateSubs) -- Probe for the C library.
 skip_all('C library not found') if !$loaded;
 
 my $data = File::Spec->catdir( $Bin, '..', '..', 'tests', 'data' );
@@ -116,7 +117,7 @@ for my $call (
     [ airy               => sub { airy($nan) } ],
     [ bessel_j0          => sub { bessel_j0($nan) } ],
     [ spherical_bessel_j => sub { spherical_bessel_j( 1, $nan ) } ],
-    [ bessel_j_fill      => sub { bessel_j_fill( $nan,  3 ) } ],
+    [ bessel_j_fill      => sub { bessel_j_fill( $nan, 3 ) } ],
     [ bessel_j_fill_len  => sub { bessel_j_fill( 1,    -1 ) } ],
     [ airy_ai_zeros_len  => sub { airy_ai_zeros('x') } ],
     [ measured           => sub { bessel_j0( { value => 1, std_dev => 0.1 } ) } ],

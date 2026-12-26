@@ -218,6 +218,7 @@ python3 -I tools/check_specs.py
 
 step "bulk table: every fitting function is in it, every entry has a citation or a listed gap (standard-library check)"
 python3 -I tools/check_bulk.py
+python3 -I tools/check_bulk.py --self-test
 
 step "user pages: plain words, footer, banned text (standard-library check)"
 python3 -I tools/check_pages.py --self-test

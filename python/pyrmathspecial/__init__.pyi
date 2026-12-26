@@ -1,4 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
+# ruff: noqa: E402, RUF100
 # At runtime the error classes and functions come from pyrmathspecial._native_pyo3
 # when it is present,
 # else from the ctypes layer (_errors, _functions); both have these names and signatures.
@@ -481,3 +482,7 @@ def logsumexp_weighted_f32(
     x: typing.Iterable[float],
     w: typing.Iterable[float],
 ) -> tuple[float, float]: ...
+
+# One call for a whole array (buffer protocol; call_array needs the numpy extra); typed in _bulk.py.
+from ._bulk import call_array as call_array
+from ._bulk import call_batch as call_batch

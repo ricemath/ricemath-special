@@ -34,8 +34,7 @@ my @required = map {s/_/ /grxms} qw(NAME VERSION SYNOPSIS DESCRIPTION INSTALLATI
 is( [ $pod =~ /^=head1\s+([^\n]+)$/gxms ], \@required, '13 CPAN sections in order' );
 like( $pod, qr{https://justanyone[.]com}xms, 'copyright home page' );
 my %sections = $pod =~ /^=head2\s+(\w+)\s*\n(.*?)(?=^=head[12]\b|^=cut\b|\z)/gxms;
-like( $sections{$_} // q{}, qr/\S/xms, "$_ POD" )
-    for @Math::RiceMath::Special::EXPORT_OK;
+like( $sections{$_} // q{}, qr/\S/xms, "$_ POD" ) for @Math::RiceMath::Special::EXPORT_OK;
 my ($synopsis) = $pod =~ /^=head1\s+SYNOPSIS\s*\n(.*?)(?=^=head1\b|\z)/xms;
 my $code       = join "\n", $synopsis =~ /^[ ]{4}([^\n]*)$/gxms;
 unlike( $code, qr/\$(?:Math::RiceMath::Special::)?VERSION\b/xms, 'synopsis is not VERSION' );

@@ -12,7 +12,9 @@ my $root = File::Spec->catdir( $Bin, '..', '..' );
 skip_all('repository checkout required') if !-e File::Spec->catfile( $root, '.git' );
 skip_all('native library not installed')
     if !$ENV{RICEMATH_SPECIAL_LIB}
-    && dies { Math::RiceMath::Special::_library_path(); };    ## no critic (Subroutines::ProtectPrivateSubs) -- Test the internal discovery.
+    && dies {
+    Math::RiceMath::Special::_library_path();
+    };    ## no critic (Subroutines::ProtectPrivateSubs) -- Test the internal discovery.
 
 # Given the Struve fixtures made by the oracle, when Perl calls C, then each row meets |y-o| <= k eps scale.
 for my $case ( [ q{}, 'struve.tsv', 2**-52 ], [ '_f32', 'struve_f32.tsv', 2**-23 ] ) {
