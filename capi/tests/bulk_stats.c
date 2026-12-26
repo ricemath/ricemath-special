@@ -34,26 +34,25 @@ static int erf_id(void) {
 
 /* The second pass: the plain bulk call, then sums over the stored results. */
 typedef struct {
-    uint64_t count, failed, min_row, max_row;
-    double mean, sd, min, max;
+    uint64_t count;
+    uint64_t failed;
+    uint64_t min_row;
+    uint64_t max_row;
+    double mean;
+    double sd;
+    double min;
+    double max;
 } pass_t;
 
-static void second_pass(const double *x, size_t n, size_t first, double *res, pass_t *p) {
-    const double *cols[1];
-    int32_t *st = calloc(n ? n : 1, sizeof(int32_t));
+static int usable(const double *res, const int32_t *st, size_t i) {
+    return st[i] == 0 && isfinite(res[i]);
+}
+
+static void scan_extremes(const double *res, const int32_t *st, size_t n, size_t first,
+                          pass_t *p) {
     size_t i;
-    double m2 = 0.0;
-    cols[0] = x;
-    {
-        double *outs[1];
-        outs[0] = res;
-        if (n > 0 && rm_special_call_batch(erf_id(), n, 1, cols, 1, outs, st) != 0) {
-            exit(2);
-        }
-    }
-    memset(p, 0, sizeof *p);
     for (i = 0; i < n; i++) {
-        if (st[i] != 0 || !isfinite(res[i])) {
+        if (!usable(res, st, i)) {
             p->failed++;
             continue;
         }
@@ -67,17 +66,59 @@ static void second_pass(const double *x, size_t n, size_t first, double *res, pa
             p->max_row = first + i;
         }
     }
+}
+
+static double sum_mean(const double *res, const int32_t *st, size_t n, uint64_t count) {
+    size_t i;
+    double m = 0.0;
     for (i = 0; i < n; i++) {
-        if (st[i] == 0 && isfinite(res[i])) {
-            p->mean += res[i] / (double)p->count;
+        if (usable(res, st, i)) {
+            m += res[i] / (double)count;
         }
     }
+    return m;
+}
+
+static double sum_sq(const double *res, const int32_t *st, size_t n, double mean) {
+    size_t i;
+    double m2 = 0.0;
     for (i = 0; i < n; i++) {
-        if (st[i] == 0 && isfinite(res[i])) {
-            m2 += (res[i] - p->mean) * (res[i] - p->mean);
+        if (usable(res, st, i)) {
+            m2 += (res[i] - mean) * (res[i] - mean);
         }
     }
-    p->sd = p->count > 1 ? sqrt(m2 / (double)(p->count - 1)) : (double)NAN;
+    return m2;
+}
+
+static int same_bits(const double *a, const double *b, size_t n) {
+    size_t i;
+    for (i = 0; i < n; i++) {
+        uint64_t ua;
+        uint64_t ub;
+        memcpy(&ua, a + i, sizeof ua);
+        memcpy(&ub, b + i, sizeof ub);
+        if (ua != ub) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+static void second_pass(const double *x, size_t n, size_t first, double *res, pass_t *p) {
+    const double *cols[1];
+    int32_t *st = calloc(n ? n : 1, sizeof(int32_t));
+    cols[0] = x;
+    {
+        double *outs[1];
+        outs[0] = res;
+        if (n > 0 && rm_special_call_batch(erf_id(), n, 1, cols, 1, outs, st) != 0) {
+            exit(2);
+        }
+    }
+    memset(p, 0, sizeof *p);
+    scan_extremes(res, st, n, first, p);
+    p->mean = sum_mean(res, st, n, p->count);
+    p->sd = p->count > 1 ? sqrt(sum_sq(res, st, n, p->mean) / (double)(p->count - 1)) : (double)NAN;
     if (p->count == 0) {
         p->mean = NAN;
     }
@@ -108,7 +149,8 @@ static void new_stats(rm_special_bulk_stats *st) {
 }
 
 static int summary_case(size_t n, int all_failed) {
-    double x[N], res[N];
+    double x[N];
+    double res[N] = {0.0};
     const double *cols[1];
     rm_special_summary s;
     rm_special_bulk_stats st;
@@ -139,8 +181,11 @@ static int scenario_summary(void) {
 }
 
 static int scenario_null(void) {
-    double x[N], a[N], b[N];
-    int32_t sa[N], sb[N];
+    double x[N];
+    double a[N];
+    double b[N];
+    int32_t sa[N];
+    int32_t sb[N];
     const double *cols[1];
     double *outs[1];
     column(x, N, 0);
@@ -152,7 +197,7 @@ static int scenario_null(void) {
     if (rm_special_call_batch_stats(erf_id(), N, 0, 1, cols, b, sb, NULL) != 0) {
         return fail("null");
     }
-    if (memcmp(a, b, sizeof a) != 0 || memcmp(sa, sb, sizeof sa) != 0) {
+    if (!same_bits(a, b, N) || memcmp(sa, sb, sizeof sa) != 0) {
         return fail("bits");
     }
     return 0;
@@ -164,9 +209,11 @@ static int scenario_size(void) {
         unsigned char guard[32];
     } box;
     unsigned char before[sizeof box];
-    double x[4] = {0.0, 0.5, 1.0, 2.0}, out[4] = {7.0, 7.0, 7.0, 7.0};
+    const double x[4] = {0.0, 0.5, 1.0, 2.0};
+    double out[4] = {7.0, 7.0, 7.0, 7.0};
     const double *cols[1];
-    size_t sizes[3], k;
+    size_t sizes[3];
+    size_t k;
     cols[0] = x;
     sizes[0] = sizeof(rm_special_bulk_stats) - 1;
     sizes[1] = sizeof(rm_special_bulk_stats) + 8;
@@ -179,7 +226,7 @@ static int scenario_size(void) {
         if (rm_special_call_batch_stats(erf_id(), 4, 0, 1, cols, out, NULL, &box.st) != 1) {
             return fail("size not refused");
         }
-        if (memcmp(before, &box, sizeof box) != 0 || out[0] != 7.0 || out[3] != 7.0) {
+        if (memcmp(before, (const unsigned char *)&box, sizeof box) != 0 || box.guard[31] != 0xA5 || out[0] != 7.0 || out[3] != 7.0) {
             return fail("something written");
         }
     }
@@ -187,12 +234,14 @@ static int scenario_size(void) {
 }
 
 static int scenario_chunks(void) {
-    double x[N], res[N];
+    double x[N];
+    double res[N] = {0.0};
     const double *cols[1];
     rm_special_summary s;
     rm_special_bulk_stats st;
     pass_t p;
-    size_t cuts[4] = {0, 137, 640, N}, k;
+    const size_t cuts[4] = {0, 137, 640, N};
+    size_t k;
     column(x, N, 0);
     x[501] = 3.0; /* the one largest result, in the second chunk */
     second_pass(x, N, 0, res, &p);
@@ -221,7 +270,8 @@ static int scenario_chunks(void) {
 
 #define NB 8
 typedef struct {
-    rm_special_summary sum, groups[3];
+    rm_special_summary sum;
+    rm_special_summary groups[3];
     rm_special_limit lim[2];
     uint64_t bins[NB];
     rm_special_bulk_stats st;
@@ -254,9 +304,12 @@ static int call_part(part_t *q, const double *x, size_t from, size_t to) {
 }
 
 static int scenario_merge(void) {
-    double x[N], res[N];
+    double x[N];
+    double res[N] = {0.0};
     uint32_t ids[N];
-    part_t a, b, w;
+    part_t a;
+    part_t b;
+    part_t w;
     pass_t p;
     size_t i;
     column(x, N, 0);
@@ -274,7 +327,8 @@ static int scenario_merge(void) {
         return fail("merge");
     }
     {
-        rm_special_summary_values va, vw;
+        rm_special_summary_values va;
+        rm_special_summary_values vw;
         rm_special_summary_values_get(&a.sum, &va);
         rm_special_summary_values_get(&w.sum, &vw);
         if (va.count != vw.count || va.failed != vw.failed || va.min != vw.min ||
@@ -301,18 +355,49 @@ static int scenario_merge(void) {
     return 0;
 }
 
+static int check_groups(const part_t *q, const double *x, const uint32_t *ids) {
+    size_t g;
+    size_t i;
+    for (g = 0; g < 3; g++) {
+        double sub[N] = {0.0};
+        double r2[N] = {0.0};
+        size_t n = 0;
+        pass_t p;
+        for (i = 0; i < N; i++) {
+            if (ids[i] == g) {
+                sub[n++] = x[i];
+            }
+        }
+        second_pass(sub, n, 0, r2, &p);
+        {
+            rm_special_summary_values v;
+            rm_special_summary_values_get(&q->groups[g], &v);
+            if (v.count != p.count || v.failed != p.failed || v.min != p.min || v.max != p.max ||
+                !near(v.mean, p.mean) || !near(v.std_dev, p.sd)) {
+                return fail("group summary");
+            }
+        }
+    }
+    return 0;
+}
+
 static int scenario_groups(void) {
-    double x[N], out[N];
+    double x[N];
+    double out[N];
     uint32_t ids[N];
     part_t q;
-    size_t i, g;
-    uint64_t below0 = 0, below5 = 0, bins[NB] = {0}, hb = 0, ha = 0;
+    size_t i;
+    uint64_t below0 = 0;
+    uint64_t below5 = 0;
+    uint64_t bins[NB] = {0};
+    uint64_t hb = 0;
+    uint64_t ha = 0;
     int32_t stat[N];
     const double *cols[1];
     double *outs[1];
     column(x, N, 0);
-    for (i = 0; i < N; i++) ids[i] = (uint32_t)((i * 7) {
-        % 3);
+    for (i = 0; i < N; i++) {
+        ids[i] = (uint32_t)((i * 7) % 3);
     }
     cols[0] = x;
     outs[0] = out;
@@ -341,26 +426,7 @@ static int scenario_groups(void) {
     if (memcmp(q.bins, bins, sizeof bins) != 0 || q.st.hist_below != hb || q.st.hist_above != ha) {
         return fail("bins");
     }
-    for (g = 0; g < 3; g++) {
-        double sub[N], r2[N];
-        size_t n = 0;
-        pass_t p;
-        for (i = 0; i < N; i++) {
-            if (ids[i] == g) {
-                sub[n++] = x[i];
-            }
-        }
-        second_pass(sub, n, 0, r2, &p);
-        {
-            rm_special_summary_values v;
-            rm_special_summary_values_get(&q.groups[g], &v);
-            if (v.count != p.count || v.failed != p.failed || v.min != p.min || v.max != p.max ||
-                !near(v.mean, p.mean) || !near(v.std_dev, p.sd)) {
-                return fail("group summary");
-            }
-        }
-    }
-    return 0;
+    return check_groups(&q, x, ids);
 }
 
 int main(int argc, char **argv) {
