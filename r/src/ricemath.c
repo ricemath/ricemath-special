@@ -219,7 +219,6 @@ static int32_t invoke_f64(const struct entry *e, const double *a, double *vals, 
         break;
     case C2:
     case D2:
-    case C2:
         code = ((int32_t (*)(double, double, double *, detail_t *))e->f64)((double)a[0], (double)a[1], out, d);
         break;
     case D3:
@@ -297,7 +296,6 @@ static int32_t invoke_f32(const struct entry *e, const double *a, double *vals, 
         break;
     case C2:
     case D2:
-    case C2:
         code = ((int32_t (*)(float, float, float *, detail_t *))e->f32)((float)a[0], (float)a[1], out, d);
         break;
     case D3:
