@@ -1,12 +1,14 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""Given the distribution reference file of tests/data, replay each row with the tolerance of the row."""
+"""Given the distribution reference file, replay each row with the tolerance of the row."""
+# ruff: noqa: S101, INP001
 
 from pathlib import Path
 
 import pyrmathspecial as special
 import pytest
 
-_FILE = Path(__file__).resolve().parents[2] / "tests" / "data" / "distributions" / "distributions.tsv"
+_DATA = Path(__file__).resolve().parents[2] / "tests" / "data" / "distributions"
+_FILE = _DATA / "distributions.tsv"
 _MIN_ROWS = 1000
 
 
@@ -17,7 +19,8 @@ def _rows() -> list[list[str]]:
 
 def _args(row: list[str]) -> list[float]:
     values = [0.5 if x == "-" else float(x) for x in row[1:4]]
-    return values[: 3 if row[0].startswith(("gamma_dist", "f_quantile", "binomial", "neg_binomial")) else 2]
+    three = ("gamma_dist", "f_quantile", "binomial", "neg_binomial")
+    return values[: 3 if row[0].startswith(three) else 2]
 
 
 def test_rows_meet_their_tolerance() -> None:
