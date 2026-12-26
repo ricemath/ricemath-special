@@ -6,7 +6,8 @@ function test_distributions()
 end
 
 %!test
-%! % Given the distribution reference rows, when each is replayed, then the result is within the tolerance of the row.
+%! % Given the distribution reference rows, when each is replayed,
+%! % then the result is within the tolerance of the row.
 %! root = getenv('RICEMATH_SPECIAL_DATA');
 %! if isempty(root)
 %!   root = fullfile(pwd, 'tests', 'data');
@@ -61,7 +62,8 @@ end
 %! assert(errors >= 1);
 
 %!test
-%! % Given a degrees of freedom that is not positive, when chi2_cdf is called, then the detail names the argument.
+%! % Given a degrees of freedom that is not positive, when chi2_cdf is called,
+%! % then the detail names the argument.
 %! [y, err] = ricemath.special.chi2_cdf(1, -1);
 %! assert(isempty(y));
 %! assert(err.kind_name, 'invalid_input');

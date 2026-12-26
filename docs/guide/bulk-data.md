@@ -7,7 +7,8 @@ In the project `ricemath-psychro`, one function took 1086 ns for each row in a P
 [benchmarks](../benchmarks.md#bulk-calls) and `docs/bulk-facts.json`.
 
 The bulk call is in Rust (`ricemath_special::bulk`), in the C library (`rm_special_call_batch`) and in
-Python (`call_batch` and `call_array`). Other languages have no bulk call.
+Python (`call_batch` and `call_array`), in R (`rm_call_array`) and in MATLAB (`ricemath.special.call_array`).
+Other languages have no bulk call yet.
 
 ## Rules
 
@@ -47,6 +48,29 @@ for i in 0..4 {
 ```
 
 In Python: `values, status = pyrmathspecial.call_array("erf", [0.0, 0.5, 1.0, 2.0])`.
+
+### R
+
+`rm_call_array(name, ...)` takes one numeric vector or data frame column for each input. It makes one
+call into the C library for all rows. It gives a list with `value` and `status`. A bad row has `NA`
+in `value` and its code in `status`. A vector of length 1 is used for every row.
+
+```r
+out <- rm_call_array("ln_gamma", c(1, 2.5, NaN, 4))
+out$value   # 0.0, 0.2846829, NA, 1.7917595
+out$status  # 0, 0, 1, 0
+```
+
+### MATLAB
+
+`[y, status] = ricemath.special.call_array(name, x1, ...)` takes one real array for each input and
+makes one call into the C library. `y` is a double array of the input shape, with NaN for a bad row.
+`status` is an `int32` array with the code of each row. A scalar input is used for every row.
+
+```matlab
+[y, status] = ricemath.special.call_array('ln_gamma', [1 2.5 NaN 4]);
+% status is int32([0 0 1 0]) and y(3) is NaN
+```
 
 ## One constant input
 

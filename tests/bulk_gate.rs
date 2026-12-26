@@ -150,6 +150,8 @@ fn the_facts_file_equals_the_code_and_a_wrong_count_fails() {
         "docs/pages",
         "capi/src",
         "python/pyrmathspecial",
+        "r/src",
+        "matlab/src",
     ] {
         fs::create_dir_all(dir.join(d)).unwrap();
     }
@@ -160,6 +162,8 @@ fn the_facts_file_equals_the_code_and_a_wrong_count_fails() {
         "docs/missing-citations.txt",
         "capi/src/bulk.rs",
         "python/pyrmathspecial/_bulk.py",
+        "r/src/ricemath.c",
+        "matlab/src/mex_core.c",
     ] {
         fs::copy(root().join(f), dir.join(f)).unwrap();
     }

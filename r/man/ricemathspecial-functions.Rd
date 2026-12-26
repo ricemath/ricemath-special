@@ -356,6 +356,7 @@
 \alias{rm_log_integral_f32}
 \alias{rm_log_integral_offset}
 \alias{rm_log_integral_offset_f32}
+\alias{rm_call_array}
 \alias{rm_version}
 \title{Special functions}
 \description{
@@ -720,6 +721,7 @@ rm_log_integral_f32(x)
 rm_log_integral_offset(x)
 rm_log_integral_offset_f32(x)
 rm_version()
+rm_call_array(name, ...)
 }
 \arguments{
 \item{a}{One number with no unit.}
@@ -748,10 +750,12 @@ rm_version()
 \item{x}{One number with no unit.}
 \item{y}{One number with no unit.}
 \item{z}{One number with no unit.}
+\item{name}{The name of a function of the bulk table, for \code{rm_call_array}.}
+\item{\dots}{One numeric vector or data frame column for each input of \code{rm_call_array}; a vector of length 1 is used for every row.}
 }
 \value{
 One number, except for the Airy functions (four numbers) and the functions with a
-\code{len} argument (\code{len} numbers). \code{rm_version} gives the version text of the C library.
+\code{len} argument (\code{len} numbers). \code{rm_version} gives the version text of the C library. \code{rm_call_array} gives a list with \code{value} (NA for a bad row) and \code{status} (0, or 1, 2, 3 for a bad row).
 }
 \section{Errors}{
 A rejected input raises a condition of class \code{ricemath_error}
