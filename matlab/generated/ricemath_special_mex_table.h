@@ -2822,11 +2822,7 @@ static const rm_entry rm_table[] = {
 
 };
 
-<<<<<<< HEAD
-enum { RM_TABLE_SIZE = 144 };
-=======
-enum { RM_TABLE_SIZE = 139 };
->>>>>>> db42096b0bd6c3623e3b2af9732bc55c4093a352
+enum { RM_TABLE_SIZE = 155 };
 
 typedef struct rm_uresult {
     double value, sd, grad[4];

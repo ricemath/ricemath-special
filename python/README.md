@@ -2721,7 +2721,6 @@ The package also gives `__version__`, the version of the library, as a `str`.
 
 - **Method:** A series for small `abs(x)` and fitted auxiliary functions for large `abs(x)`.
 
-<<<<<<< HEAD
 ### `chi2_cdf`
 
 - **In plain words:** Chance that a chi-square value with `k` degrees of freedom is at most `x`.
@@ -2738,7 +2737,7 @@ The package also gives `__version__`, the version of the library, as a `str`.
 - **Errors:**
   - `InvalidInputError` (also `ValueError`): an input is not in the limits; the exception names the argument. Pass a value that is in the limits.
   - `NoValueError` (also `ArithmeticError`): the result is not finite.
-=======
+
 ### `hyp1f1`
 
 - **In plain words:** Gives Kummer's confluent hypergeometric function M(a, b, x), also written 1F1.
@@ -2756,13 +2755,11 @@ The package also gives `__version__`, the version of the library, as a `str`.
 - **Errors:**
   - `InvalidInputError` (also `ValueError`): an input is not finite or is outside the region. Pass a value inside the region.
   - `NoValueError` (also `ArithmeticError`): the result has no finite value here, or the library cannot reach its accuracy at this point (the reason is "not supported"). Change the input.
->>>>>>> db42096b0bd6c3623e3b2af9732bc55c4093a352
 - **Example:**
 
   ```python
   import pyrmathspecial as special
 
-<<<<<<< HEAD
   print(special.chi2_cdf(2.0, 2.0))
   ```
 
@@ -2788,7 +2785,6 @@ The package also gives `__version__`, the version of the library, as a `str`.
 - **Errors:**
   - `InvalidInputError` (also `ValueError`): an input is not in the limits; the exception names the argument. Pass a value that is in the limits.
   - `NoValueError` (also `ArithmeticError`): the result is not finite.
-=======
   print(special.hyp1f1(1.0, 2.0, 0.5))
   ```
 
@@ -2815,13 +2811,11 @@ The package also gives `__version__`, the version of the library, as a `str`.
 - **Errors:**
   - `InvalidInputError` (also `ValueError`): an input is not finite or is outside the region. Pass a value inside the region.
   - `NoValueError` (also `ArithmeticError`): the result has no finite value here, or the library cannot reach its accuracy at this point (the reason is "not supported"). Change the input.
->>>>>>> db42096b0bd6c3623e3b2af9732bc55c4093a352
 - **Example:**
 
   ```python
   import pyrmathspecial as special
 
-<<<<<<< HEAD
   print(special.chi2_sf(100.0, 3.0))
   ```
 
@@ -2847,7 +2841,6 @@ The package also gives `__version__`, the version of the library, as a `str`.
 - **Errors:**
   - `InvalidInputError` (also `ValueError`): an input is not in the limits; the exception names the argument. Pass a value that is in the limits.
   - `NoValueError` (also `ArithmeticError`): the result is not finite.
-=======
   print(special.hyp1f1_regularized(1.0, 2.0, 0.5))
   ```
 
@@ -2874,13 +2867,11 @@ The package also gives `__version__`, the version of the library, as a `str`.
 - **Errors:**
   - `InvalidInputError` (also `ValueError`): an input is not finite or is outside the region. Pass a value inside the region.
   - `NoValueError` (also `ArithmeticError`): the result has no finite value here, or the library cannot reach its accuracy at this point (the reason is "not supported"). Change the input.
->>>>>>> db42096b0bd6c3623e3b2af9732bc55c4093a352
 - **Example:**
 
   ```python
   import pyrmathspecial as special
 
-<<<<<<< HEAD
   print(special.chi_square_quantile(0.95, 9.0))
   ```
 
@@ -2906,7 +2897,6 @@ The package also gives `__version__`, the version of the library, as a `str`.
 - **Errors:**
   - `InvalidInputError` (also `ValueError`): an input is not in the limits; the exception names the argument. Pass a value that is in the limits.
   - `NoValueError` (also `ArithmeticError`): the result is not finite.
-=======
   print(special.hyperu(1.0, 2.0, 0.5))
   ```
 
@@ -2934,13 +2924,11 @@ The package also gives `__version__`, the version of the library, as a `str`.
 - **Errors:**
   - `InvalidInputError` (also `ValueError`): an input is not finite or is outside the region. Pass a value inside the region.
   - `NoValueError` (also `ArithmeticError`): the result has no finite value here, or the library cannot reach its accuracy at this point (the reason is "not supported"). Change the input.
->>>>>>> db42096b0bd6c3623e3b2af9732bc55c4093a352
 - **Example:**
 
   ```python
   import pyrmathspecial as special
 
-<<<<<<< HEAD
   print(special.chi_square_quantile_upper(0.05, 9.0))
   ```
 
@@ -2966,7 +2954,6 @@ The package also gives `__version__`, the version of the library, as a `str`.
 - **Errors:**
   - `InvalidInputError` (also `ValueError`): an input is not in the limits; the exception names the argument. Pass a value that is in the limits.
   - `NoValueError` (also `ArithmeticError`): the result is not finite.
-=======
   print(special.hyp2f1(1.0, 2.0, 3.0, 0.5))
   ```
 
@@ -2994,13 +2981,11 @@ The package also gives `__version__`, the version of the library, as a `str`.
 - **Errors:**
   - `InvalidInputError` (also `ValueError`): an input is not finite or is outside the region. Pass a value inside the region.
   - `NoValueError` (also `ArithmeticError`): the result has no finite value here, or the library cannot reach its accuracy at this point (the reason is "not supported"). Change the input.
->>>>>>> db42096b0bd6c3623e3b2af9732bc55c4093a352
 - **Example:**
 
   ```python
   import pyrmathspecial as special
 
-<<<<<<< HEAD
   print(special.poisson_cdf(3.0, 2.5))
   ```
 
@@ -3026,7 +3011,6 @@ The package also gives `__version__`, the version of the library, as a `str`.
 - **Errors:**
   - `InvalidInputError` (also `ValueError`): an input is not in the limits; the exception names the argument. Pass a value that is in the limits.
   - `NoValueError` (also `ArithmeticError`): the result is not finite.
-=======
   print(special.hyp2f1_regularized(1.0, 2.0, 3.0, 0.5))
   ```
 
@@ -3052,13 +3036,11 @@ The package also gives `__version__`, the version of the library, as a `str`.
 - **Errors:**
   - `InvalidInputError` (also `ValueError`): an input is not finite or is outside the region. Pass a value inside the region.
   - `NoValueError` (also `ArithmeticError`): the result has no finite value here, or the library cannot reach its accuracy at this point (the reason is "not supported"). Change the input.
->>>>>>> db42096b0bd6c3623e3b2af9732bc55c4093a352
 - **Example:**
 
   ```python
   import pyrmathspecial as special
 
-<<<<<<< HEAD
   print(special.poisson_sf(3.0, 2.5))
   ```
 
@@ -3084,7 +3066,6 @@ The package also gives `__version__`, the version of the library, as a `str`.
 - **Errors:**
   - `InvalidInputError` (also `ValueError`): an input is not in the limits; the exception names the argument. Pass a value that is in the limits.
   - `NoValueError` (also `ArithmeticError`): the result is not finite.
-=======
   print(special.polylog(2.0, 0.5))
   ```
 
@@ -3110,13 +3091,11 @@ The package also gives `__version__`, the version of the library, as a `str`.
 - **Errors:**
   - `InvalidInputError` (also `ValueError`): an input is not finite or is outside the region. Pass a value inside the region.
   - `NoValueError` (also `ArithmeticError`): the result has no finite value here, or the library cannot reach its accuracy at this point (the reason is "not supported"). Change the input.
->>>>>>> db42096b0bd6c3623e3b2af9732bc55c4093a352
 - **Example:**
 
   ```python
   import pyrmathspecial as special
 
-<<<<<<< HEAD
   print(special.student_t_sf(0.0, 5.0))
   ```
 
@@ -3142,7 +3121,6 @@ The package also gives `__version__`, the version of the library, as a `str`.
 - **Errors:**
   - `InvalidInputError` (also `ValueError`): an input is not in the limits; the exception names the argument. Pass a value that is in the limits.
   - `NoValueError` (also `ArithmeticError`): the result is not finite.
-=======
   print(special.fermi_dirac(0.5, 1.0))
   ```
 
@@ -3167,13 +3145,11 @@ The package also gives `__version__`, the version of the library, as a `str`.
 - **Errors:**
   - `InvalidInputError` (also `ValueError`): an input is not finite or is outside the region. Pass a value inside the region.
   - `NoValueError` (also `ArithmeticError`): the result has no finite value here, or the library cannot reach its accuracy at this point (the reason is "not supported"). Change the input.
->>>>>>> db42096b0bd6c3623e3b2af9732bc55c4093a352
 - **Example:**
 
   ```python
   import pyrmathspecial as special
 
-<<<<<<< HEAD
   print(special.student_t_ppf(0.975, 326.0))
   ```
 
@@ -3199,7 +3175,6 @@ The package also gives `__version__`, the version of the library, as a `str`.
 - **Errors:**
   - `InvalidInputError` (also `ValueError`): an input is not in the limits; the exception names the argument. Pass a value that is in the limits.
   - `NoValueError` (also `ArithmeticError`): the result is not finite.
-=======
   print(special.fermi_dirac_minus_half(1.0))
   ```
 
@@ -3224,13 +3199,11 @@ The package also gives `__version__`, the version of the library, as a `str`.
 - **Errors:**
   - `InvalidInputError` (also `ValueError`): an input is not finite or is outside the region. Pass a value inside the region.
   - `NoValueError` (also `ArithmeticError`): the result has no finite value here, or the library cannot reach its accuracy at this point (the reason is "not supported"). Change the input.
->>>>>>> db42096b0bd6c3623e3b2af9732bc55c4093a352
 - **Example:**
 
   ```python
   import pyrmathspecial as special
 
-<<<<<<< HEAD
   print(special.student_t_two_sided_quantile(0.95, 326.0))
   ```
 
@@ -3257,7 +3230,6 @@ The package also gives `__version__`, the version of the library, as a `str`.
 - **Errors:**
   - `InvalidInputError` (also `ValueError`): an input is not in the limits; the exception names the argument. Pass a value that is in the limits.
   - `NoValueError` (also `ArithmeticError`): the result is not finite.
-=======
   print(special.fermi_dirac_half(1.0))
   ```
 
@@ -3282,13 +3254,11 @@ The package also gives `__version__`, the version of the library, as a `str`.
 - **Errors:**
   - `InvalidInputError` (also `ValueError`): an input is not finite or is outside the region. Pass a value inside the region.
   - `NoValueError` (also `ArithmeticError`): the result has no finite value here, or the library cannot reach its accuracy at this point (the reason is "not supported"). Change the input.
->>>>>>> db42096b0bd6c3623e3b2af9732bc55c4093a352
 - **Example:**
 
   ```python
   import pyrmathspecial as special
 
-<<<<<<< HEAD
   print(special.gamma_dist_cdf(4.0, 2.0, 3.0))
   ```
 
@@ -3315,7 +3285,6 @@ The package also gives `__version__`, the version of the library, as a `str`.
 - **Errors:**
   - `InvalidInputError` (also `ValueError`): an input is not in the limits; the exception names the argument. Pass a value that is in the limits.
   - `NoValueError` (also `ArithmeticError`): the result is not finite.
-=======
   print(special.fermi_dirac_three_halves(1.0))
   ```
 
@@ -3341,13 +3310,11 @@ The package also gives `__version__`, the version of the library, as a `str`.
 - **Errors:**
   - `InvalidInputError` (also `ValueError`): an input is not finite or is outside the region. Pass a value inside the region.
   - `NoValueError` (also `ArithmeticError`): the result has no finite value here, or the library cannot reach its accuracy at this point (the reason is "not supported"). Change the input.
->>>>>>> db42096b0bd6c3623e3b2af9732bc55c4093a352
 - **Example:**
 
   ```python
   import pyrmathspecial as special
 
-<<<<<<< HEAD
   print(special.gamma_dist_sf(4.0, 2.0, 3.0))
   ```
 
@@ -3374,7 +3341,6 @@ The package also gives `__version__`, the version of the library, as a `str`.
 - **Errors:**
   - `InvalidInputError` (also `ValueError`): an input is not in the limits; the exception names the argument. Pass a value that is in the limits.
   - `NoValueError` (also `ArithmeticError`): the result is not finite.
-=======
   print(special.bose_einstein(2.0, -1.0))
   ```
 
@@ -3401,13 +3367,11 @@ The package also gives `__version__`, the version of the library, as a `str`.
 - **Errors:**
   - `InvalidInputError` (also `ValueError`): an input is not finite or is outside the region. Pass a value inside the region.
   - `NoValueError` (also `ArithmeticError`): the result has no finite value here, or the library cannot reach its accuracy at this point (the reason is "not supported"). Change the input.
->>>>>>> db42096b0bd6c3623e3b2af9732bc55c4093a352
 - **Example:**
 
   ```python
   import pyrmathspecial as special
 
-<<<<<<< HEAD
   print(special.gamma_dist_quantile(0.3849400110633042, 2.0, 3.0))
   ```
 
@@ -3540,7 +3504,6 @@ The package also gives `__version__`, the version of the library, as a `str`.
   ```
 
 - **Method:** I_p(r, k + 1) with `beta_inc`.
-=======
   print(special.ln_hyp1f1(1.0, 2.0, 3.0))
   ```
 
@@ -3549,7 +3512,6 @@ The package also gives `__version__`, the version of the library, as a `str`.
   ```
 
 - **Method:** see the note `docs/expansion/kummer-hypergeometric-rs.md`. Region as for `hyp1f1`.
->>>>>>> db42096b0bd6c3623e3b2af9732bc55c4093a352
 
 
 ## Errors
