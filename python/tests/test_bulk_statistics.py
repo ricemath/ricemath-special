@@ -60,7 +60,11 @@ def test_summary_equals_second_pass() -> None:
     out = array.array("d", bytes(8 * _ROWS))
     status = array.array("i", bytes(4 * _ROWS))
     again = pyrmathspecial.call_batch(
-        "erf", [array.array("d", x.tolist())], [out], status, summary=True
+        "erf",
+        [array.array("d", x.tolist())],
+        [out],
+        status,
+        summary=True,
     )
     assert again is not None
     assert again.summary == s
@@ -111,7 +115,11 @@ def test_chunks_keep_file_row() -> None:
     """Given chunks with first_row, when statistics continue, then rows are the rows of the file."""
     x = _x()
     whole = pyrmathspecial.call_array(
-        "erf", [x], summary=True, limits=[0.0], histogram=(-1.0, 1.0, 8)
+        "erf",
+        [x],
+        summary=True,
+        limits=[0.0],
+        histogram=(-1.0, 1.0, 8),
     )[2]
     stats = None
     for start in range(0, _ROWS, 1000):
@@ -158,7 +166,10 @@ def test_limits_and_histogram() -> None:
     """Given limits and a histogram, when the call runs, then counts equal a second pass."""
     x = _x()
     values, _s, stats = pyrmathspecial.call_array(
-        "erf", [x], limits=[-0.5, 0.5], histogram=(-0.8, 0.8, 4)
+        "erf",
+        [x],
+        limits=[-0.5, 0.5],
+        histogram=(-0.8, 0.8, 4),
     )
     good = values[np.isfinite(values)]
     for lim in stats.limits:

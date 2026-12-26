@@ -280,7 +280,8 @@ class BulkStatistics:
             message = "cannot merge statistics into themselves"
             raise ValueError(message)
         code = LIB.rm_special_bulk_stats_merge(
-            ctypes.byref(self._struct), ctypes.byref(other._struct)
+            ctypes.byref(self._struct),
+            ctypes.byref(other._struct),
         )
         if code != 0:
             message = "the statistics have different parts and cannot be merged"
@@ -306,7 +307,7 @@ class BulkStatistics:
                 out_address,
                 status_address,
                 ctypes.byref(self._struct),
-            )
+            ),
         )
 
     def __repr__(self) -> str:

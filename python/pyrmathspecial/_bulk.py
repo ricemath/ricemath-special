@@ -258,7 +258,10 @@ def call_batch(
         return None
     if stats is None:
         stats = BulkStatistics(
-            summary=summary, limits=limits or (), histogram=histogram, groups=groups
+            summary=summary,
+            limits=limits or (),
+            histogram=histogram,
+            groups=groups,
         )
     elif summary or limits or histogram is not None or groups is not None:
         message = "give either stats or the statistics parameters, not both"
