@@ -2737,6 +2737,19 @@ The package also gives `__version__`, the version of the library, as a `str`.
 - **Errors:**
   - `InvalidInputError` (also `ValueError`): an input is not in the limits; the exception names the argument. Pass a value that is in the limits.
   - `NoValueError` (also `ArithmeticError`): the result is not finite.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.chi2_cdf(2.0, 2.0))
+  ```
+
+  ```text
+  0.6321205588285578
+  ```
+
+- **Method:** P(k/2, x/2) with `gamma_p`.
 
 ### `hyp1f1`
 
@@ -2760,14 +2773,14 @@ The package also gives `__version__`, the version of the library, as a `str`.
   ```python
   import pyrmathspecial as special
 
-  print(special.chi2_cdf(2.0, 2.0))
+  print(special.hyp1f1(1.0, 2.0, 0.5))
   ```
 
   ```text
-  0.6321205588285578
+  1.2974425414002564
   ```
 
-- **Method:** P(k/2, x/2) with `gamma_p`.
+- **Method:** see the note `docs/expansion/kummer-hypergeometric-rs.md`. Region: |a| <= 50, 1e-3 <= |b| <= 100 (b not within 1e-9 of 0 or a negative whole number), |x| <= 700. A few sub-regions of large |a| answer "not supported".
 
 ### `chi2_sf`
 
@@ -2785,14 +2798,19 @@ The package also gives `__version__`, the version of the library, as a `str`.
 - **Errors:**
   - `InvalidInputError` (also `ValueError`): an input is not in the limits; the exception names the argument. Pass a value that is in the limits.
   - `NoValueError` (also `ArithmeticError`): the result is not finite.
-  print(special.hyp1f1(1.0, 2.0, 0.5))
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.chi2_sf(100.0, 3.0))
   ```
 
   ```text
-  1.2974425414002564
+  1.5541594313896034e-21
   ```
 
-- **Method:** see the note `docs/expansion/kummer-hypergeometric-rs.md`. Region: |a| <= 50, 1e-3 <= |b| <= 100 (b not within 1e-9 of 0 or a negative whole number), |x| <= 700. A few sub-regions of large |a| answer "not supported".
+- **Method:** Q(k/2, x/2) with `gamma_q`; a tiny tail keeps its digits.
 
 ### `hyp1f1_regularized`
 
@@ -2816,14 +2834,14 @@ The package also gives `__version__`, the version of the library, as a `str`.
   ```python
   import pyrmathspecial as special
 
-  print(special.chi2_sf(100.0, 3.0))
+  print(special.hyp1f1_regularized(1.0, 2.0, 0.5))
   ```
 
   ```text
-  1.5541594313896034e-21
+  1.2974425414002564
   ```
 
-- **Method:** Q(k/2, x/2) with `gamma_q`; a tiny tail keeps its digits.
+- **Method:** see the note `docs/expansion/kummer-hypergeometric-rs.md`. Region: |a| <= 50, |b| <= 100, |x| <= 700. A few sub-regions of large |a| answer "not supported".
 
 ### `chi_square_quantile`
 
@@ -2841,14 +2859,19 @@ The package also gives `__version__`, the version of the library, as a `str`.
 - **Errors:**
   - `InvalidInputError` (also `ValueError`): an input is not in the limits; the exception names the argument. Pass a value that is in the limits.
   - `NoValueError` (also `ArithmeticError`): the result is not finite.
-  print(special.hyp1f1_regularized(1.0, 2.0, 0.5))
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.chi_square_quantile(0.95, 9.0))
   ```
 
   ```text
-  1.2974425414002564
+  16.918977604620448
   ```
 
-- **Method:** see the note `docs/expansion/kummer-hypergeometric-rs.md`. Region: |a| <= 50, |b| <= 100, |x| <= 700. A few sub-regions of large |a| answer "not supported".
+- **Method:** 2 times `gamma_p_inv(k/2, p)`.
 
 ### `hyperu`
 
@@ -2872,14 +2895,14 @@ The package also gives `__version__`, the version of the library, as a `str`.
   ```python
   import pyrmathspecial as special
 
-  print(special.chi_square_quantile(0.95, 9.0))
+  print(special.hyperu(1.0, 2.0, 0.5))
   ```
 
   ```text
-  16.918977604620448
+  2.0
   ```
 
-- **Method:** 2 times `gamma_p_inv(k/2, p)`.
+- **Method:** see the note `docs/expansion/kummer-hypergeometric-rs.md`. Region: x > 0 up to the limits in the note. Some sub-regions answer "not supported".
 
 ### `chi_square_quantile_upper`
 
@@ -2897,14 +2920,19 @@ The package also gives `__version__`, the version of the library, as a `str`.
 - **Errors:**
   - `InvalidInputError` (also `ValueError`): an input is not in the limits; the exception names the argument. Pass a value that is in the limits.
   - `NoValueError` (also `ArithmeticError`): the result is not finite.
-  print(special.hyperu(1.0, 2.0, 0.5))
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.chi_square_quantile_upper(0.05, 9.0))
   ```
 
   ```text
-  2.0
+  16.91897760462045
   ```
 
-- **Method:** see the note `docs/expansion/kummer-hypergeometric-rs.md`. Region: x > 0 up to the limits in the note. Some sub-regions answer "not supported".
+- **Method:** 2 times `gamma_q_inv(k/2, q)`.
 
 ### `hyp2f1`
 
@@ -2929,14 +2957,14 @@ The package also gives `__version__`, the version of the library, as a `str`.
   ```python
   import pyrmathspecial as special
 
-  print(special.chi_square_quantile_upper(0.05, 9.0))
+  print(special.hyp2f1(1.0, 2.0, 3.0, 0.5))
   ```
 
   ```text
-  16.91897760462045
+  1.5451774444795625
   ```
 
-- **Method:** 2 times `gamma_q_inv(k/2, q)`.
+- **Method:** see the note `docs/expansion/gauss-hypergeometric-rs.md`. Region: -1 <= x <= 0.9 (and the polynomial case). Other points answer "not supported".
 
 ### `poisson_cdf`
 
@@ -2954,14 +2982,19 @@ The package also gives `__version__`, the version of the library, as a `str`.
 - **Errors:**
   - `InvalidInputError` (also `ValueError`): an input is not in the limits; the exception names the argument. Pass a value that is in the limits.
   - `NoValueError` (also `ArithmeticError`): the result is not finite.
-  print(special.hyp2f1(1.0, 2.0, 3.0, 0.5))
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.poisson_cdf(3.0, 2.5))
   ```
 
   ```text
-  1.5451774444795625
+  0.7575761331330659
   ```
 
-- **Method:** see the note `docs/expansion/gauss-hypergeometric-rs.md`. Region: -1 <= x <= 0.9 (and the polynomial case). Other points answer "not supported".
+- **Method:** Q(k + 1, mean).
 
 ### `hyp2f1_regularized`
 
@@ -2986,14 +3019,14 @@ The package also gives `__version__`, the version of the library, as a `str`.
   ```python
   import pyrmathspecial as special
 
-  print(special.poisson_cdf(3.0, 2.5))
+  print(special.hyp2f1_regularized(1.0, 2.0, 3.0, 0.5))
   ```
 
   ```text
-  0.7575761331330659
+  0.7725887222397813
   ```
 
-- **Method:** Q(k + 1, mean).
+- **Method:** see the note `docs/expansion/gauss-hypergeometric-rs.md`. Region: -1 <= x <= 0.9 (and the polynomial case). Other points answer "not supported".
 
 ### `poisson_sf`
 
@@ -3011,14 +3044,19 @@ The package also gives `__version__`, the version of the library, as a `str`.
 - **Errors:**
   - `InvalidInputError` (also `ValueError`): an input is not in the limits; the exception names the argument. Pass a value that is in the limits.
   - `NoValueError` (also `ArithmeticError`): the result is not finite.
-  print(special.hyp2f1_regularized(1.0, 2.0, 3.0, 0.5))
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.poisson_sf(3.0, 2.5))
   ```
 
   ```text
-  0.7725887222397813
+  0.24242386686693404
   ```
 
-- **Method:** see the note `docs/expansion/gauss-hypergeometric-rs.md`. Region: -1 <= x <= 0.9 (and the polynomial case). Other points answer "not supported".
+- **Method:** P(k + 1, mean).
 
 ### `polylog`
 
@@ -3041,14 +3079,14 @@ The package also gives `__version__`, the version of the library, as a `str`.
   ```python
   import pyrmathspecial as special
 
-  print(special.poisson_sf(3.0, 2.5))
+  print(special.polylog(2.0, 0.5))
   ```
 
   ```text
-  0.24242386686693404
+  0.5822405264650125
   ```
 
-- **Method:** P(k + 1, mean).
+- **Method:** see the note `docs/expansion/polylog-and-fermi-dirac-rs.md`. Region: x <= 1. Some points of negative order and negative x answer "not supported".
 
 ### `student_t_sf`
 
@@ -3066,14 +3104,19 @@ The package also gives `__version__`, the version of the library, as a `str`.
 - **Errors:**
   - `InvalidInputError` (also `ValueError`): an input is not in the limits; the exception names the argument. Pass a value that is in the limits.
   - `NoValueError` (also `ArithmeticError`): the result is not finite.
-  print(special.polylog(2.0, 0.5))
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.student_t_sf(0.0, 5.0))
   ```
 
   ```text
-  0.5822405264650125
+  0.5
   ```
 
-- **Method:** see the note `docs/expansion/polylog-and-fermi-dirac-rs.md`. Region: x <= 1. Some points of negative order and negative x answer "not supported".
+- **Method:** Built on `student_t_cdf` with the symmetry of the distribution.
 
 ### `fermi_dirac`
 
@@ -3096,14 +3139,14 @@ The package also gives `__version__`, the version of the library, as a `str`.
   ```python
   import pyrmathspecial as special
 
-  print(special.student_t_sf(0.0, 5.0))
+  print(special.fermi_dirac(0.5, 1.0))
   ```
 
   ```text
-  0.5
+  1.5756407761512998
   ```
 
-- **Method:** Built on `student_t_cdf` with the symmetry of the distribution.
+- **Method:** see the note `docs/expansion/polylog-and-fermi-dirac-rs.md`. Region: the orders and arguments of the note. Other points answer "not supported".
 
 ### `student_t_ppf`
 
@@ -3121,14 +3164,19 @@ The package also gives `__version__`, the version of the library, as a `str`.
 - **Errors:**
   - `InvalidInputError` (also `ValueError`): an input is not in the limits; the exception names the argument. Pass a value that is in the limits.
   - `NoValueError` (also `ArithmeticError`): the result is not finite.
-  print(special.fermi_dirac(0.5, 1.0))
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.student_t_ppf(0.975, 326.0))
   ```
 
   ```text
-  1.5756407761512998
+  1.9672675222597515
   ```
 
-- **Method:** see the note `docs/expansion/polylog-and-fermi-dirac-rs.md`. Region: the orders and arguments of the note. Other points answer "not supported".
+- **Method:** The smaller tail goes through `beta_inc_inv`; closed forms for `df` = 1 and 2. It fails with no value at `p` = 0 and 1.
 
 ### `fermi_dirac_minus_half`
 
@@ -3150,14 +3198,14 @@ The package also gives `__version__`, the version of the library, as a `str`.
   ```python
   import pyrmathspecial as special
 
-  print(special.student_t_ppf(0.975, 326.0))
+  print(special.fermi_dirac_minus_half(1.0))
   ```
 
   ```text
-  1.9672675222597515
+  1.0270571254743506
   ```
 
-- **Method:** The smaller tail goes through `beta_inc_inv`; closed forms for `df` = 1 and 2. It fails with no value at `p` = 0 and 1.
+- **Method:** see the note `docs/expansion/polylog-and-fermi-dirac-rs.md`. Region as for `fermi_dirac`.
 
 ### `student_t_two_sided_quantile`
 
@@ -3175,14 +3223,19 @@ The package also gives `__version__`, the version of the library, as a `str`.
 - **Errors:**
   - `InvalidInputError` (also `ValueError`): an input is not in the limits; the exception names the argument. Pass a value that is in the limits.
   - `NoValueError` (also `ArithmeticError`): the result is not finite.
-  print(special.fermi_dirac_minus_half(1.0))
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.student_t_two_sided_quantile(0.95, 326.0))
   ```
 
   ```text
-  1.0270571254743506
+  1.9672675222597515
   ```
 
-- **Method:** see the note `docs/expansion/polylog-and-fermi-dirac-rs.md`. Region as for `fermi_dirac`.
+- **Method:** `student_t_ppf((1 + confidence)/2, df)`.
 
 ### `fermi_dirac_half`
 
@@ -3204,14 +3257,14 @@ The package also gives `__version__`, the version of the library, as a `str`.
   ```python
   import pyrmathspecial as special
 
-  print(special.student_t_two_sided_quantile(0.95, 326.0))
+  print(special.fermi_dirac_half(1.0))
   ```
 
   ```text
-  1.9672675222597515
+  1.5756407761512998
   ```
 
-- **Method:** `student_t_ppf((1 + confidence)/2, df)`.
+- **Method:** see the note `docs/expansion/polylog-and-fermi-dirac-rs.md`. Region as for `fermi_dirac`.
 
 ### `gamma_dist_cdf`
 
@@ -3230,14 +3283,19 @@ The package also gives `__version__`, the version of the library, as a `str`.
 - **Errors:**
   - `InvalidInputError` (also `ValueError`): an input is not in the limits; the exception names the argument. Pass a value that is in the limits.
   - `NoValueError` (also `ArithmeticError`): the result is not finite.
-  print(special.fermi_dirac_half(1.0))
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.gamma_dist_cdf(4.0, 2.0, 3.0))
   ```
 
   ```text
-  1.5756407761512998
+  0.3849400110633041
   ```
 
-- **Method:** see the note `docs/expansion/polylog-and-fermi-dirac-rs.md`. Region as for `fermi_dirac`.
+- **Method:** P(shape, x/scale).
 
 ### `fermi_dirac_three_halves`
 
@@ -3259,14 +3317,14 @@ The package also gives `__version__`, the version of the library, as a `str`.
   ```python
   import pyrmathspecial as special
 
-  print(special.gamma_dist_cdf(4.0, 2.0, 3.0))
+  print(special.fermi_dirac_three_halves(1.0))
   ```
 
   ```text
-  0.3849400110633041
+  2.002258148778465
   ```
 
-- **Method:** P(shape, x/scale).
+- **Method:** see the note `docs/expansion/polylog-and-fermi-dirac-rs.md`. Region as for `fermi_dirac`.
 
 ### `gamma_dist_sf`
 
@@ -3285,14 +3343,19 @@ The package also gives `__version__`, the version of the library, as a `str`.
 - **Errors:**
   - `InvalidInputError` (also `ValueError`): an input is not in the limits; the exception names the argument. Pass a value that is in the limits.
   - `NoValueError` (also `ArithmeticError`): the result is not finite.
-  print(special.fermi_dirac_three_halves(1.0))
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.gamma_dist_sf(4.0, 2.0, 3.0))
   ```
 
   ```text
-  2.002258148778465
+  0.6150599889366959
   ```
 
-- **Method:** see the note `docs/expansion/polylog-and-fermi-dirac-rs.md`. Region as for `fermi_dirac`.
+- **Method:** Q(shape, x/scale).
 
 ### `bose_einstein`
 
@@ -3315,14 +3378,14 @@ The package also gives `__version__`, the version of the library, as a `str`.
   ```python
   import pyrmathspecial as special
 
-  print(special.gamma_dist_sf(4.0, 2.0, 3.0))
+  print(special.bose_einstein(2.0, -1.0))
   ```
 
   ```text
-  0.6150599889366959
+  0.3869954242101997
   ```
 
-- **Method:** Q(shape, x/scale).
+- **Method:** see the note `docs/expansion/polylog-and-fermi-dirac-rs.md`. Region: x < 0 as in the note. Other points answer "not supported".
 
 ### `gamma_dist_quantile`
 
@@ -3341,14 +3404,19 @@ The package also gives `__version__`, the version of the library, as a `str`.
 - **Errors:**
   - `InvalidInputError` (also `ValueError`): an input is not in the limits; the exception names the argument. Pass a value that is in the limits.
   - `NoValueError` (also `ArithmeticError`): the result is not finite.
-  print(special.bose_einstein(2.0, -1.0))
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.gamma_dist_quantile(0.3849400110633042, 2.0, 3.0))
   ```
 
   ```text
-  0.3869954242101997
+  4.0
   ```
 
-- **Method:** see the note `docs/expansion/polylog-and-fermi-dirac-rs.md`. Region: x < 0 as in the note. Other points answer "not supported".
+- **Method:** scale times `gamma_p_inv(shape, p)`.
 
 ### `ln_hyp1f1`
 
@@ -3372,14 +3440,14 @@ The package also gives `__version__`, the version of the library, as a `str`.
   ```python
   import pyrmathspecial as special
 
-  print(special.gamma_dist_quantile(0.3849400110633042, 2.0, 3.0))
+  print(special.ln_hyp1f1(1.0, 2.0, 3.0))
   ```
 
   ```text
-  4.0
+  (1.8503185303891887, 1.0)
   ```
 
-- **Method:** scale times `gamma_p_inv(shape, p)`.
+- **Method:** see the note `docs/expansion/kummer-hypergeometric-rs.md`. Region as for `hyp1f1`.
 
 ### `f_quantile`
 
@@ -3504,15 +3572,6 @@ The package also gives `__version__`, the version of the library, as a `str`.
   ```
 
 - **Method:** I_p(r, k + 1) with `beta_inc`.
-  print(special.ln_hyp1f1(1.0, 2.0, 3.0))
-  ```
-
-  ```text
-  (1.8503185303891887, 1.0)
-  ```
-
-- **Method:** see the note `docs/expansion/kummer-hypergeometric-rs.md`. Region as for `hyp1f1`.
-
 
 ## Errors
 
