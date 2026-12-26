@@ -4,3 +4,4 @@ fortran/cobol/xll have no Bessel at all and no generator; adding fortran wrapper
 wrote fortran wrappers + test/bessel_real.f90; next: build capi lib & run fpm test
 fortran done and committed (fpm test bessel_real ok). next: cobol README+test, xll, docs
 cobol test done+gate step; next xll, then docs (fortran/cobol/xll pages, functions.md note, expansion note, changelog)
+xll udfs added (bessel nu x6 + zero shape x3); building with mingw + wine harness
