@@ -289,7 +289,7 @@ def ref_text(d: "Data", ref: dict) -> str:
     loc = ref.get("locator", "missing")
     return (
         f"{work_line(wk, w)} (locator: {loc}; "
-        f"{READ_WORDS.get(ref.get('read'), '?')}; role: {ref.get('role')})"
+        f"{READ_WORDS.get(str(ref.get('read')), '?')}; role: {ref.get('role')})"
     )
 
 
@@ -338,10 +338,12 @@ def page(d: "Data") -> str:
     ]
     for key, w in sorted(d.works.items()):
         lines.extend((f"## {key}", ""))
-        lines.append(
-            f"{work_line(key, w)}. Kind: {w.get('kind')}. Checked: {w.get('checked', 'no')}."
+        lines.extend(
+            (
+                f"{work_line(key, w)}. Kind: {w.get('kind')}. Checked: {w.get('checked', 'no')}.",
+                "",
+            )
         )
-        lines.append("")
         used = [
             f"- `{name}`: {READ_WORDS.get(r.get('read'))}, locator {r.get('locator', 'missing')}"
             for name, e in sorted(d.funcs.items())
