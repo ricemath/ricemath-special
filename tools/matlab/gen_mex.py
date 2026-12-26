@@ -29,9 +29,19 @@ VECTOR = {
     "logsumexp": ("sum", ["x"], "ln of the sum of exp(x), without overflow"),
     "logsumexp_weighted": ("weighted", ["x", "w"], "ln of the absolute weighted sum of exp(x)"),
 }
-for _k, _what in (("j", "J"), ("y", "Y"), ("i", "I"), ("ie", "exponentially scaled I"),
-                  ("k", "K"), ("ke", "exponentially scaled K")):
-    VECTOR[f"bessel_{_k}_fill"] = ("fill", ["x", "len"], f"Bessel {_what} of the orders 0 to len - 1")
+for _k, _what in (
+    ("j", "J"),
+    ("y", "Y"),
+    ("i", "I"),
+    ("ie", "exponentially scaled I"),
+    ("k", "K"),
+    ("ke", "exponentially scaled K"),
+):
+    VECTOR[f"bessel_{_k}_fill"] = (
+        "fill",
+        ["x", "len"],
+        f"Bessel {_what} of the orders 0 to len - 1",
+    )
 for _z, _what in (("ai", "Ai"), ("aip", "Ai'"), ("bi", "Bi"), ("bip", "Bi'")):
     VECTOR[f"airy_{_z}_zeros"] = ("zeros", ["len"], f"the first len negative zeros of {_what}")
 
@@ -59,7 +69,9 @@ def vector_wrapper(name: str, copyright_line: str) -> str:
     if kind in ("sum", "weighted"):
         lines.append("%     y  scalar; double, or single when any input is single.")
     else:
-        lines.append("%     y  row vector of len values; double, or single when any input is single.")
+        lines.append(
+            "%     y  row vector of len values; double, or single when any input is single."
+        )
     if weighted:
         lines.append("%     sign  scalar, the sign of the weighted sum (-1, 0 or 1).")
         lines.append("%     err  third output: empty on success, C status and detail on failure.")
@@ -74,7 +86,8 @@ def vector_wrapper(name: str, copyright_line: str) -> str:
         f"% {copyright_line}",
         "",
     ]
-    call = f"ricemath_special_vector_call('{name}', {'nargout >= 3' if weighted else 'nargout >= 2'}, {arglist})"
+    want = "nargout >= 3" if weighted else "nargout >= 2"
+    call = f"ricemath_special_vector_call('{name}', {want}, {arglist})"
     if weighted:
         lines.append(f"    [y, sign, err] = {call};")
     else:
@@ -352,7 +365,7 @@ def table(funcs: list[dict]) -> str:
         mask = sum(1 << i for i, (t, _) in enumerate(f["args"]) if t == "uint32_t")
         imask = sum(1 << i for i, (t, _) in enumerate(f["args"]) if t == "int32_t")
         head = f'    {{"{f["name"]}", {len(f["args"])}, {mask}u, {imask}u, '
-        out.append(f'{head}rm_adapt_{f["name"]}}},\n')
+        out.append(f"{head}rm_adapt_{f['name']}}},\n")
     out.append("};\n")
     out.append(f"enum {{ RM_TABLE_SIZE = {len(funcs)} }};\n")
     out.append(measured_table(parse_propagate(funcs)))

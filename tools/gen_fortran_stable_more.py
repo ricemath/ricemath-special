@@ -1,5 +1,6 @@
-"""Add the rest of the stable helpers, the sinc functions and the spherical Bessel functions to
-fortran/src/ricemath_special.f90.
+"""Add the rest of the stable helpers, the sinc and spherical Bessel functions to Fortran.
+
+The target is fortran/src/ricemath_special.f90.
 
 Run once from the repository root. The script refuses to run twice: it stops when the module has
 the marker comment. Standard library only.
@@ -14,10 +15,19 @@ MARK = "! stable helpers, part 2"
 # kind: one value ("x"), two values ("xy"), integer order and value ("nx"), array ("arr"),
 # weighted array ("warr").
 SPEC = {
-    "sinc": "x", "sinc_pi": "x", "sqrt1pm1": "x", "entr": "x",
-    "logsubexp": "ab", "xlogy": "xy", "xlog1py": "xy", "rel_entr": "xy", "powm1": "xy",
-    "spherical_bessel_j": "nx", "spherical_bessel_y": "nx",
-    "logsumexp": "arr", "logsumexp_weighted": "warr",
+    "sinc": "x",
+    "sinc_pi": "x",
+    "sqrt1pm1": "x",
+    "entr": "x",
+    "logsubexp": "ab",
+    "xlogy": "xy",
+    "xlog1py": "xy",
+    "rel_entr": "xy",
+    "powm1": "xy",
+    "spherical_bessel_j": "nx",
+    "spherical_bessel_y": "nx",
+    "logsumexp": "arr",
+    "logsumexp_weighted": "warr",
 }
 KINDS = [("f64", "c_double", ""), ("f32", "c_float", "_f32")]
 
@@ -35,6 +45,40 @@ def args_of(kind: str) -> list[tuple[str, str]]:
     return table[kind]
 
 
+def c_decl(ins: list[tuple[str, str]], kt: str) -> tuple[str, list[str]]:
+    """Return the C interface declarations and argument names of the inputs."""
+    decl, cargs = "", []
+    for a, role in ins:
+        if role == "real":
+            decl += f"      real({kt}), value :: {a}\n"
+        elif role == "int":
+            decl += f"      integer(c_int32_t), value :: {a}\n"
+        else:
+            decl += f"      real({kt}), intent(in) :: {a}(*)\n"
+        cargs.append(a)
+    return decl, cargs
+
+
+def wrap_decl(ins: list[tuple[str, str]], kt: str) -> tuple[str, str, list[str], list[str]]:
+    """Return the wrapper declarations, checks, call list and signature of the inputs."""
+    d, pre, call_list, sig = "", "", [], []
+    for a, role in ins:
+        if role == "real":
+            d += f"    real({kt}), intent(in) :: {a}\n"
+        elif role == "int":
+            d += f"    integer(c_int32_t), intent(in) :: {a}\n"
+            pre += (
+                f"    if ({a} < 0) then\n"
+                "      status = rm_invalid_input + 256 * 1\n"
+                "      return\n    end if\n"
+            )
+        else:
+            d += f"    real({kt}), intent(in) :: {a}(:)\n"
+        call_list.append(a)
+        sig.append(a)
+    return d, pre, call_list, sig
+
+
 def main() -> None:
     """Insert the generated Fortran bindings into the module file."""
     s = PATH.read_text()
@@ -44,15 +88,7 @@ def main() -> None:
     for n, kind in SPEC.items():
         ins = args_of(kind)
         for tag, kt, suf in KINDS:
-            decl, cargs = "", []
-            for a, role in ins:
-                if role == "real":
-                    decl += f"      real({kt}), value :: {a}\n"
-                elif role == "int":
-                    decl += f"      integer(c_int32_t), value :: {a}\n"
-                else:
-                    decl += f"      real({kt}), intent(in) :: {a}(*)\n"
-                cargs.append(a)
+            decl, cargs = c_decl(ins, kt)
             if kind in ("arr", "warr"):
                 decl += "      integer(c_int64_t), value :: len\n"
                 cargs.append("len")
@@ -69,21 +105,7 @@ def main() -> None:
                 "      integer(c_int32_t) :: code\n"
                 f"    end function c_{n}{suf}\n"
             )
-            d, pre, call_list, sig = "", "", [], []
-            for a, role in ins:
-                if role == "real":
-                    d += f"    real({kt}), intent(in) :: {a}\n"
-                elif role == "int":
-                    d += f"    integer(c_int32_t), intent(in) :: {a}\n"
-                    pre += (
-                        f"    if ({a} < 0) then\n"
-                        "      status = rm_invalid_input + 256 * 1\n"
-                        "      return\n    end if\n"
-                    )
-                else:
-                    d += f"    real({kt}), intent(in) :: {a}(:)\n"
-                call_list.append(a)
-                sig.append(a)
+            d, pre, call_list, sig = wrap_decl(ins, kt)
             if kind in ("arr", "warr"):
                 call_list.append("int(size(x), c_int64_t)")
             if kind == "warr":

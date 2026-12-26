@@ -84,7 +84,8 @@ def main() -> None:
         ifc += (
             f"    function c_p_{n}({lead_names}i, c, o, g, d) "
             f"bind(c, name='rm_special_{n}_propagate') result(code)\n"
-            "      import :: c_measured, c_ptr, c_measured_out, c_double, rm_error_detail, c_int32_t\n"
+            "      import :: c_measured, c_ptr, c_measured_out, c_double, "
+            "rm_error_detail, c_int32_t\n"
             f"{lead_decl}"
             "      type(c_measured) :: i(*); type(c_ptr), value :: c; type(c_measured_out) :: o\n"
             "      real(c_double) :: g(*); type(rm_error_detail) :: d; integer(c_int32_t) :: code\n"
@@ -94,7 +95,8 @@ def main() -> None:
         dummies = [a for _, a in lead] + meas
         decl = ""
         for k, a in lead:
-            decl += f"    {'integer(c_int32_t)' if k == 'int' else 'real(c_double)'}, intent(in) :: {a}\n"
+            kind_text = "integer(c_int32_t)" if k == "int" else "real(c_double)"
+            decl += f"    {kind_text}, intent(in) :: {a}\n"
         decl += f"    type(measured), intent(in) :: {', '.join(meas)}\n"
         names = ", ".join(f"'{m}'" for m in meas)
         pre = ""
@@ -118,7 +120,8 @@ def main() -> None:
             "    real(c_double), intent(in), optional :: correlation(:, :)\n"
             "    type(rm_error_detail), optional, intent(inout) :: detail\n"
             f"{pre}"
-            f"    call run_u(names=[character(len=8) :: {names}], inp=[{', '.join(meas)}], res=result, &\n"
+            f"    call run_u(names=[character(len=8) :: {names}], "
+            f"inp=[{', '.join(meas)}], res=result, &\n"
             f"               status=status, correlation=correlation, detail=detail, {extra})\n"
             f"  end subroutine rm_{n}_u\n"
         )
@@ -131,13 +134,20 @@ def main() -> None:
     assert a in s
     s = s.replace(a, ifc + a, 1)
     # 3. generics
-    a = "  interface rm_beta_inc_inv; module procedure rm_beta_inc_inv_u; end interface rm_beta_inc_inv\n"
+    a = (
+        "  interface rm_beta_inc_inv; module procedure rm_beta_inc_inv_u; "
+        "end interface rm_beta_inc_inv\n"
+    )
     assert a in s
     s = s.replace(a, a + "  " + MARK + "\n" + gen, 1)
     # 4. run_u
-    old = "  subroutine run_u(f, names, inp, res, status, correlation, detail)\n    procedure(c_prop_t) :: f\n"
+    old = (
+        "  subroutine run_u(f, names, inp, res, status, correlation, detail)\n"
+        "    procedure(c_prop_t) :: f\n"
+    )
     new = (
-        "  subroutine run_u(f, names, inp, res, status, correlation, detail, fn, fkn, n_lead, k_lead, n2_lead)\n"
+        "  subroutine run_u(f, names, inp, res, status, correlation, detail, "
+        "fn, fkn, n_lead, k_lead, n2_lead)\n"
         "    procedure(c_prop_t), optional :: f\n"
         "    procedure(c_prop_n_t), optional :: fn\n"
         "    procedure(c_prop_kn_t), optional :: fkn\n"
