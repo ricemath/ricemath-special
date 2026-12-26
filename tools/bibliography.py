@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Register of the sources and methods of the public functions (standard library only).
 
   python3 -I tools/bibliography.py --check   fail (exit 1) with the name and what to write
@@ -170,13 +169,12 @@ def check_entry(d, src_text, name, entry):
 
 def check(root):
     d = Data(root)
-    errors = []
-    for name in sorted(d.public):
-        if name not in d.funcs and name not in d.gaps:
-            errors.append(
-                f"{name}: public function with no entry; add [\"{name}\"] to docs/bibliography/"
-                "functions.toml and a section to docs/methods, or add it to docs/missing-citations.txt"
-            )
+    errors = [
+        f"{name}: public function with no entry; add [\"{name}\"] to docs/bibliography/"
+        "functions.toml and a section to docs/methods, or add it to docs/missing-citations.txt"
+        for name in sorted(d.public)
+        if name not in d.funcs and name not in d.gaps
+    ]
     src_text = "".join(p.read_text(encoding="utf-8") for p in (root / "src").glob("*.rs"))
     for name, entry in sorted(d.funcs.items()):
         errors += check_entry(d, src_text, name, entry)
@@ -352,7 +350,7 @@ def references_lines(d, name):
         return [f"/// Same method and sources as [`{of}`]; method: `{d.funcs.get(of, {}).get('method', '')}`."]
     out = [f"/// Method: `{e.get('method', '')}`. Sources (a locator is written only if it was read):", "///"]
     for r in e.get("refs", []):
-        out.append(f"/// - {ref_text(d, r)}")
+        out.append("/// - " + ref_text(d, r).replace("SciPy", "`SciPy`"))
     if not e.get("refs"):
         out.append("/// - none: the method is written in the page named above.")
     if name in d.gaps:
