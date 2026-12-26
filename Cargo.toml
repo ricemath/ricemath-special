@@ -19,6 +19,21 @@ include = [
     "!/tests/oracle_density.rs",
     # Reads the repository C header and scope page, neither included in the crate package.
     "!/tests/plain_api_unchanged.rs",
+    # `src/lib.rs` includes this page as doctests (cfg doctest), so the package needs it.
+    "/docs/guide/bulk-data.md",
+    # Each test below reads a file outside the package (bindings, pages, specs, workflows) or starts
+    # another program (python3, cobc, gfortran). The gate runs them from the repository.
+    "!/tests/ada_special_coverage.rs", "!/tests/ada_uncertain_coverage.rs",
+    "!/tests/bulk_gate.rs", "!/tests/bulk_go_wasm.rs", "!/tests/bulk_java_csharp_fortran.rs",
+    "!/tests/bulk_r_matlab.rs", "!/tests/cobol_uncertain.rs", "!/tests/fortran_uncertain.rs",
+    "!/tests/go_uncertain_coverage.rs", "!/tests/nuget_workflow.rs",
+    "!/tests/package_descriptions.rs", "!/tests/perl_measured.rs",
+    "!/tests/perl_special_coverage.rs", "!/tests/readme_for_users.rs",
+    "!/tests/uncertainty_guide.rs", "!/tests/validation_report_coverage.rs",
+    "!/tests/xll_uncertain_coverage.rs", "!/tests/repo_hyp2f1_transform_docs.rs",
+    # Support files that only the tests above use.
+    "!/tests/support/**", "!/tests/tool_present/**", "!/tests/sverif/**",
+    "!/tests/data/plain_api.txt",
 ]
 
 [workspace]

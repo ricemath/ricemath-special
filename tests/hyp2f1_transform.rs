@@ -1,5 +1,6 @@
 //! Gauss hypergeometric function, stage 2 (transformations): full reference set, spot value,
-//! limit form, refused sub-regions and the spec words. Scenarios: `tests/features/hyp2f1_transform.feature`.
+//! limit form and the stage 1 points (the spec and note words are in
+//! `tests/repo_hyp2f1_transform_docs.rs`). Scenarios: `tests/features/hyp2f1_transform.feature`.
 use ricemath_special::Error;
 use ricemath_special::hyp2f1::{hyp2f1, hyp2f1_regularized};
 
@@ -123,27 +124,6 @@ fn limit_form_is_refused() {
         }
     }
     assert!(seen >= 60, "{seen}");
-}
-
-#[test]
-fn refused_sub_regions_are_listed() {
-    let refused = refused_rows();
-    for (id, class) in &refused {
-        assert!(
-            NOTE.contains(&format!("| {class} |")),
-            "{id} is in sub-region {class}, which the note does not list"
-        );
-    }
-    // Each listed sub-region has a reason in its table row.
-    for class in ["L1", "L2", "R1", "R2"] {
-        let row = NOTE
-            .lines()
-            .find(|l| l.starts_with(&format!("| {class} |")));
-        assert!(
-            row.is_some_and(|l| l.split('|').nth(3).is_some_and(|r| r.trim().len() > 20)),
-            "{class} has no reason"
-        );
-    }
 }
 
 #[test]
