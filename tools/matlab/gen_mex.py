@@ -73,8 +73,12 @@ def vector_wrapper(name: str, copyright_line: str) -> str:
             "%     y  row vector of len values; double, or single when any input is single."
         )
     if weighted:
-        lines.append("%     sign  scalar, the sign of the weighted sum (-1, 0 or 1).")
-        lines.append("%     err  third output: empty on success, C status and detail on failure.")
+        lines.extend(
+            (
+                "%     sign  scalar, the sign of the weighted sum (-1, 0 or 1).",
+                "%     err  third output: empty on success, C status and detail on failure.",
+            )
+        )
     else:
         lines.append("%     err  empty on success; C status and detail on failure (y is empty).")
     lines += [
