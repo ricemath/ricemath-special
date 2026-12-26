@@ -545,7 +545,7 @@ pub unsafe extern "C" fn rm_special_call_batch_stats(
     // SAFETY: when nonnull, the caller guarantees `rows` writable entries with no overlap.
     let codes = unsafe { slice_of(row_status, rows) };
     // SAFETY: nonnull is checked by `as_mut`; the size was checked to be the size of the structure.
-    let mut block = unsafe { stats.as_mut() };
+    let block = unsafe { stats.as_mut() };
     let cut = match block.as_deref().copied() {
         None => None,
         Some(c) => {
