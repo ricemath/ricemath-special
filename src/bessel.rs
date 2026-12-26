@@ -32,6 +32,8 @@ use crate::generated::consts::EULER_GAMMA;
 pub const MAX_ORDER: u32 = 100_000;
 /// Largest `x` of the power series.
 const SERIES_LIMIT: f64 = 25.0;
+/// Above this `x`, the orders of `I` fill with the Hankel series (no backward run) when `n^2 <= 3x`.
+const HANKEL_FILL_LIMIT: f64 = 1.0e4;
 /// Rescale step of the backward recurrence is 2^-500.
 const RESCALE_BITS: i32 = 500;
 
@@ -1365,6 +1367,21 @@ fn i_fill<T: Float>(x: T, out: &mut [T], scaled: bool) -> Result<(), Error> {
         if !scaled {
             for slot in out.iter_mut() {
                 put(slot, exp_up(slot.to_f64(), ax))?;
+            }
+        }
+    } else if ax > HANKEL_FILL_LIMIT && small_order(order_of(out.len().saturating_sub(1)), ax) {
+        // Large `x`: the Hankel series of each order (error below its last term, which is
+        // under 1e-16 relative for `x > 1e4` and `n^2 <= 3x`). The backward run would start at
+        // `sqrt(80 x)` terms, which is capped at 4e9 steps and takes seconds.
+        for (k, slot) in out.iter_mut().enumerate() {
+            let Some(v) = i_hankel(order_of(k), ax) else {
+                return finish::<T>(f64::NAN).map(|_| ());
+            };
+            put(slot, v)?;
+        }
+        if !scaled {
+            for slot in out.iter_mut() {
+                put(slot, post(slot.to_f64()))?;
             }
         }
     } else {
