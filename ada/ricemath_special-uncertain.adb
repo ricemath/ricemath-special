@@ -10,6 +10,9 @@ with Ricemath_Special.Gamma_Ratio;
 with Ricemath_Special.Polygamma;
 with Ricemath_Special.Erf_Inv;
 with Ricemath_Special.Struve;
+with Ricemath_Special.Fresnel_Trig;
+with Ricemath_Special.Expint_Ei;
+with Ricemath_Special.Stable;
 with Ricemath_Special.Uncertain_C;
 
 package body Ricemath_Special.Uncertain
@@ -30,6 +33,9 @@ is
    package Pg is new Ricemath_Special.Polygamma (G);
    package Ei is new Ricemath_Special.Erf_Inv (Real, Ex);
    package Sv is new Ricemath_Special.Struve (Real);
+   package Ft is new Ricemath_Special.Fresnel_Trig (Real);
+   package Xe is new Ricemath_Special.Expint_Ei (Real);
+   package Sb is new Ricemath_Special.Stable (Real);
 
    Nothing : constant Error := No_Value_Error ("");
 
@@ -827,5 +833,226 @@ is
            Extra_1 => Interfaces.C.double (K),
            Extra_2 => Interfaces.C.double (N));
    end Binomial_Cdf;
+
+   function Sin_Integral (X : Measured) return Result is
+      Plain : constant Ft.R.Result := Ft.Sin_Integral (X.Value);
+   begin
+      return
+        Finish
+          (F_Sin_Integral,
+           "x",
+           [X],
+           Plain.Ok,
+           (if Plain.Ok then Plain.Value else 0.0),
+           (if Plain.Ok then Nothing else Plain.Failure));
+   end Sin_Integral;
+
+   function Cos_Integral (X : Measured) return Result is
+      Plain : constant Ft.R.Result := Ft.Cos_Integral (X.Value);
+   begin
+      return
+        Finish
+          (F_Cos_Integral,
+           "x",
+           [X],
+           Plain.Ok,
+           (if Plain.Ok then Plain.Value else 0.0),
+           (if Plain.Ok then Nothing else Plain.Failure));
+   end Cos_Integral;
+
+   function Sinh_Integral (X : Measured) return Result is
+      Plain : constant Ft.R.Result := Ft.Sinh_Integral (X.Value);
+   begin
+      return
+        Finish
+          (F_Sinh_Integral,
+           "x",
+           [X],
+           Plain.Ok,
+           (if Plain.Ok then Plain.Value else 0.0),
+           (if Plain.Ok then Nothing else Plain.Failure));
+   end Sinh_Integral;
+
+   function Cosh_Integral (X : Measured) return Result is
+      Plain : constant Ft.R.Result := Ft.Cosh_Integral (X.Value);
+   begin
+      return
+        Finish
+          (F_Cosh_Integral,
+           "x",
+           [X],
+           Plain.Ok,
+           (if Plain.Ok then Plain.Value else 0.0),
+           (if Plain.Ok then Nothing else Plain.Failure));
+   end Cosh_Integral;
+
+   function Fresnel_C (X : Measured) return Result is
+      Plain : constant Ft.R.Result := Ft.Fresnel_C (X.Value);
+   begin
+      return
+        Finish
+          (F_Fresnel_C,
+           "x",
+           [X],
+           Plain.Ok,
+           (if Plain.Ok then Plain.Value else 0.0),
+           (if Plain.Ok then Nothing else Plain.Failure));
+   end Fresnel_C;
+
+   function Fresnel_S (X : Measured) return Result is
+      Plain : constant Ft.R.Result := Ft.Fresnel_S (X.Value);
+   begin
+      return
+        Finish
+          (F_Fresnel_S,
+           "x",
+           [X],
+           Plain.Ok,
+           (if Plain.Ok then Plain.Value else 0.0),
+           (if Plain.Ok then Nothing else Plain.Failure));
+   end Fresnel_S;
+
+   function Expint_Ei (X : Measured) return Result is
+      Plain : constant Xe.R.Result := Xe.Expint_Ei (X.Value);
+   begin
+      return
+        Finish
+          (F_Expint_Ei,
+           "x",
+           [X],
+           Plain.Ok,
+           (if Plain.Ok then Plain.Value else 0.0),
+           (if Plain.Ok then Nothing else Plain.Failure));
+   end Expint_Ei;
+
+   function Expint_Ei_Scaled (X : Measured) return Result is
+      Plain : constant Xe.R.Result := Xe.Expint_Ei_Scaled (X.Value);
+   begin
+      return
+        Finish
+          (F_Expint_Ei_Scaled,
+           "x",
+           [X],
+           Plain.Ok,
+           (if Plain.Ok then Plain.Value else 0.0),
+           (if Plain.Ok then Nothing else Plain.Failure));
+   end Expint_Ei_Scaled;
+
+   function Expint_Ein (X : Measured) return Result is
+      Plain : constant Xe.R.Result := Xe.Expint_Ein (X.Value);
+   begin
+      return
+        Finish
+          (F_Expint_Ein,
+           "x",
+           [X],
+           Plain.Ok,
+           (if Plain.Ok then Plain.Value else 0.0),
+           (if Plain.Ok then Nothing else Plain.Failure));
+   end Expint_Ein;
+
+   function Log_Integral (X : Measured) return Result is
+      Plain : constant Xe.R.Result := Xe.Log_Integral (X.Value);
+   begin
+      return
+        Finish
+          (F_Log_Integral,
+           "x",
+           [X],
+           Plain.Ok,
+           (if Plain.Ok then Plain.Value else 0.0),
+           (if Plain.Ok then Nothing else Plain.Failure));
+   end Log_Integral;
+
+   function Log_Integral_Offset (X : Measured) return Result is
+      Plain : constant Xe.R.Result := Xe.Log_Integral_Offset (X.Value);
+   begin
+      return
+        Finish
+          (F_Log_Integral_Offset,
+           "x",
+           [X],
+           Plain.Ok,
+           (if Plain.Ok then Plain.Value else 0.0),
+           (if Plain.Ok then Nothing else Plain.Failure));
+   end Log_Integral_Offset;
+
+   function Logit (P : Measured) return Result is
+      Plain : constant Sb.R.Result := Sb.Logit (P.Value);
+   begin
+      return
+        Finish
+          (F_Logit,
+           "p",
+           [P],
+           Plain.Ok,
+           (if Plain.Ok then Plain.Value else 0.0),
+           (if Plain.Ok then Nothing else Plain.Failure));
+   end Logit;
+
+   function Expit (X : Measured) return Result is
+      Plain : constant Real := Sb.Expit (X.Value);
+   begin
+      return
+        Finish
+          (F_Expit,
+           "x",
+           [X],
+           True,
+           Plain,
+           Nothing);
+   end Expit;
+
+   function Exprel (X : Measured) return Result is
+      Plain : constant Real := Sb.Exprel (X.Value);
+   begin
+      return
+        Finish
+          (F_Exprel,
+           "x",
+           [X],
+           True,
+           Plain,
+           Nothing);
+   end Exprel;
+
+   function Log1pexp (X : Measured) return Result is
+      Plain : constant Real := Sb.Log1p_Exp (X.Value);
+   begin
+      return
+        Finish
+          (F_Log1pexp,
+           "x",
+           [X],
+           True,
+           Plain,
+           Nothing);
+   end Log1pexp;
+
+   function Sinc (X : Measured) return Result is
+      Plain : constant Real := Sb.Sinc (X.Value);
+   begin
+      return
+        Finish
+          (F_Sinc,
+           "x",
+           [X],
+           True,
+           Plain,
+           Nothing);
+   end Sinc;
+
+   function Xlogy (X, Y : Measured) return Result is
+      Plain : constant Real := Sb.Xlogy (X.Value, Y.Value);
+   begin
+      return
+        Finish
+          (F_Xlogy,
+           "x,y",
+           [X, Y],
+           True,
+           Plain,
+           Nothing);
+   end Xlogy;
 
 end Ricemath_Special.Uncertain;

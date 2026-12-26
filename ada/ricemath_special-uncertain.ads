@@ -212,4 +212,55 @@ is
    function Binomial_Cdf (K, N : Real; P : Measured) return Result;
    --  Measured form of the plain Binomial_Cdf.
 
+   function Sin_Integral (X : Measured) return Result;
+   --  Measured form of the plain Sin_Integral.
+
+   function Cos_Integral (X : Measured) return Result;
+   --  Measured form of the plain Cos_Integral.
+
+   function Sinh_Integral (X : Measured) return Result;
+   --  Measured form of the plain Sinh_Integral.
+
+   function Cosh_Integral (X : Measured) return Result;
+   --  Measured form of the plain Cosh_Integral.
+
+   function Fresnel_C (X : Measured) return Result;
+   --  Measured form of the plain Fresnel_C.
+
+   function Fresnel_S (X : Measured) return Result;
+   --  Measured form of the plain Fresnel_S.
+
+   function Expint_Ei (X : Measured) return Result;
+   --  Measured form of the plain Expint_Ei.
+
+   function Expint_Ei_Scaled (X : Measured) return Result;
+   --  Measured form of the plain Expint_Ei_Scaled.
+
+   function Expint_Ein (X : Measured) return Result;
+   --  Measured form of the plain Expint_Ein.
+
+   function Log_Integral (X : Measured) return Result;
+   --  Measured form of the plain Log_Integral.
+
+   function Log_Integral_Offset (X : Measured) return Result;
+   --  Measured form of the plain Log_Integral_Offset.
+
+   function Logit (P : Measured) return Result;
+   --  Measured form of the plain Logit.
+
+   function Expit (X : Measured) return Result;
+   --  Measured form of the plain Expit.
+
+   function Exprel (X : Measured) return Result;
+   --  Measured form of the plain Exprel.
+
+   function Log1pexp (X : Measured) return Result;
+   --  Measured form of the plain Log1p_Exp.
+
+   function Sinc (X : Measured) return Result;
+   --  Measured form of the plain Sinc.
+
+   function Xlogy (X, Y : Measured) return Result;
+   --  Measured form of the plain Xlogy.
+
 end Ricemath_Special.Uncertain;

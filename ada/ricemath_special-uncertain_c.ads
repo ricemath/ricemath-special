@@ -57,7 +57,24 @@ is
       F_Expint_E1,
       F_Expint_En,
       F_Polygamma,
-      F_Binomial_Cdf);
+      F_Binomial_Cdf,
+      F_Sin_Integral,
+      F_Cos_Integral,
+      F_Sinh_Integral,
+      F_Cosh_Integral,
+      F_Fresnel_C,
+      F_Fresnel_S,
+      F_Expint_Ei,
+      F_Expint_Ei_Scaled,
+      F_Expint_Ein,
+      F_Log_Integral,
+      F_Log_Integral_Offset,
+      F_Logit,
+      F_Expit,
+      F_Exprel,
+      F_Log1pexp,
+      F_Sinc,
+      F_Xlogy);
 
    type C_Measured is record
       Value   : Interfaces.C.double;

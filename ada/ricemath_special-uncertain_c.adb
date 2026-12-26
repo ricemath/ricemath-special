@@ -333,6 +333,193 @@ is
      Convention    => C,
      External_Name => "rm_special_hurwitz_zeta_propagate";
 
+   function P_Sin_Integral
+     (Input    : System.Address;
+      Corr     : System.Address;
+      Output   : out C_Out;
+      Gradient : out C_Gradient;
+      Detail   : out C_Detail) return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_special_sin_integral_propagate";
+
+   function P_Cos_Integral
+     (Input    : System.Address;
+      Corr     : System.Address;
+      Output   : out C_Out;
+      Gradient : out C_Gradient;
+      Detail   : out C_Detail) return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_special_cos_integral_propagate";
+
+   function P_Sinh_Integral
+     (Input    : System.Address;
+      Corr     : System.Address;
+      Output   : out C_Out;
+      Gradient : out C_Gradient;
+      Detail   : out C_Detail) return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_special_sinh_integral_propagate";
+
+   function P_Cosh_Integral
+     (Input    : System.Address;
+      Corr     : System.Address;
+      Output   : out C_Out;
+      Gradient : out C_Gradient;
+      Detail   : out C_Detail) return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_special_cosh_integral_propagate";
+
+   function P_Fresnel_C
+     (Input    : System.Address;
+      Corr     : System.Address;
+      Output   : out C_Out;
+      Gradient : out C_Gradient;
+      Detail   : out C_Detail) return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_special_fresnel_c_propagate";
+
+   function P_Fresnel_S
+     (Input    : System.Address;
+      Corr     : System.Address;
+      Output   : out C_Out;
+      Gradient : out C_Gradient;
+      Detail   : out C_Detail) return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_special_fresnel_s_propagate";
+
+   function P_Expint_Ei
+     (Input    : System.Address;
+      Corr     : System.Address;
+      Output   : out C_Out;
+      Gradient : out C_Gradient;
+      Detail   : out C_Detail) return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_special_expint_ei_propagate";
+
+   function P_Expint_Ei_Scaled
+     (Input    : System.Address;
+      Corr     : System.Address;
+      Output   : out C_Out;
+      Gradient : out C_Gradient;
+      Detail   : out C_Detail) return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_special_expint_ei_scaled_propagate";
+
+   function P_Expint_Ein
+     (Input    : System.Address;
+      Corr     : System.Address;
+      Output   : out C_Out;
+      Gradient : out C_Gradient;
+      Detail   : out C_Detail) return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_special_expint_ein_propagate";
+
+   function P_Log_Integral
+     (Input    : System.Address;
+      Corr     : System.Address;
+      Output   : out C_Out;
+      Gradient : out C_Gradient;
+      Detail   : out C_Detail) return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_special_log_integral_propagate";
+
+   function P_Log_Integral_Offset
+     (Input    : System.Address;
+      Corr     : System.Address;
+      Output   : out C_Out;
+      Gradient : out C_Gradient;
+      Detail   : out C_Detail) return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_special_log_integral_offset_propagate";
+
+   function P_Logit
+     (Input    : System.Address;
+      Corr     : System.Address;
+      Output   : out C_Out;
+      Gradient : out C_Gradient;
+      Detail   : out C_Detail) return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_special_logit_propagate";
+
+   function P_Expit
+     (Input    : System.Address;
+      Corr     : System.Address;
+      Output   : out C_Out;
+      Gradient : out C_Gradient;
+      Detail   : out C_Detail) return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_special_expit_propagate";
+
+   function P_Exprel
+     (Input    : System.Address;
+      Corr     : System.Address;
+      Output   : out C_Out;
+      Gradient : out C_Gradient;
+      Detail   : out C_Detail) return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_special_exprel_propagate";
+
+   function P_Log1pexp
+     (Input    : System.Address;
+      Corr     : System.Address;
+      Output   : out C_Out;
+      Gradient : out C_Gradient;
+      Detail   : out C_Detail) return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_special_log1pexp_propagate";
+
+   function P_Sinc
+     (Input    : System.Address;
+      Corr     : System.Address;
+      Output   : out C_Out;
+      Gradient : out C_Gradient;
+      Detail   : out C_Detail) return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_special_sinc_propagate";
+
+   function P_Xlogy
+     (Input    : System.Address;
+      Corr     : System.Address;
+      Output   : out C_Out;
+      Gradient : out C_Gradient;
+      Detail   : out C_Detail) return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_special_xlogy_propagate";
+
    function P_Erfi
      (Input    : System.Address;
       Corr     : System.Address;
@@ -588,6 +775,57 @@ is
       N : constant System.Address := System.Null_Address;
    begin
       case Id is
+         when F_Sin_Integral =>
+            return P_Sin_Integral (A, N, Output, Gradient, Detail);
+
+         when F_Cos_Integral =>
+            return P_Cos_Integral (A, N, Output, Gradient, Detail);
+
+         when F_Sinh_Integral =>
+            return P_Sinh_Integral (A, N, Output, Gradient, Detail);
+
+         when F_Cosh_Integral =>
+            return P_Cosh_Integral (A, N, Output, Gradient, Detail);
+
+         when F_Fresnel_C =>
+            return P_Fresnel_C (A, N, Output, Gradient, Detail);
+
+         when F_Fresnel_S =>
+            return P_Fresnel_S (A, N, Output, Gradient, Detail);
+
+         when F_Expint_Ei =>
+            return P_Expint_Ei (A, N, Output, Gradient, Detail);
+
+         when F_Expint_Ei_Scaled =>
+            return P_Expint_Ei_Scaled (A, N, Output, Gradient, Detail);
+
+         when F_Expint_Ein =>
+            return P_Expint_Ein (A, N, Output, Gradient, Detail);
+
+         when F_Log_Integral =>
+            return P_Log_Integral (A, N, Output, Gradient, Detail);
+
+         when F_Log_Integral_Offset =>
+            return P_Log_Integral_Offset (A, N, Output, Gradient, Detail);
+
+         when F_Logit =>
+            return P_Logit (A, N, Output, Gradient, Detail);
+
+         when F_Expit =>
+            return P_Expit (A, N, Output, Gradient, Detail);
+
+         when F_Exprel =>
+            return P_Exprel (A, N, Output, Gradient, Detail);
+
+         when F_Log1pexp =>
+            return P_Log1pexp (A, N, Output, Gradient, Detail);
+
+         when F_Sinc =>
+            return P_Sinc (A, N, Output, Gradient, Detail);
+
+         when F_Xlogy =>
+            return P_Xlogy (A, N, Output, Gradient, Detail);
+
          when F_Erfi          =>
             return P_Erfi (A, N, Output, Gradient, Detail);
 
