@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
-# ruff: noqa: ANN401, SLF001, PLR2004, PLC0415, RUF100
+# ruff: noqa: ANN401, SLF001, PLR2004, PLC0415, PLR0913, PLR0917, FBT001, RUF100
 """One call for a whole array: ``call_batch`` (buffer protocol) and ``call_array`` (NumPy extra)."""
 
 import ctypes
@@ -34,9 +34,7 @@ LIB.rm_special_function_name.argtypes = [
 ]
 LIB.rm_special_function_name.restype = ctypes.c_int32
 _EXTRA = "numpy"
-_MESSAGE = (
-    "call_array needs NumPy: install the extra with `pip install pyrmathspecial[numpy]`"
-)
+_MESSAGE = "call_array needs NumPy: install the extra with `pip install pyrmathspecial[numpy]`"
 
 
 def function_id(name: str) -> int:
@@ -161,9 +159,7 @@ def _wants_stats(
     groups: Sequence[int] | None,
     stats: BulkStatistics | None,
 ) -> bool:
-    return bool(
-        summary or limits or histogram is not None or groups is not None or stats
-    )
+    return bool(summary or limits or histogram is not None or groups is not None or stats)
 
 
 def _status_address(status: Any) -> tuple[int, int, Any]:
@@ -213,9 +209,7 @@ def _stats_call(
             message = "the status buffer has the wrong length"
             raise ValueError(message)
         keep.append(hold)
-    code = stats._run(
-        function, rows, first_row, in_ptrs, len(inputs), out_address, status_address
-    )
+    code = stats._run(function, rows, first_row, in_ptrs, len(inputs), out_address, status_address)
     del keep
     return code
 

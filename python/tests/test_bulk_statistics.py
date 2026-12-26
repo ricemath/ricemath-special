@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
-# ruff: noqa: S101, S102, PLR2004, INP001, E501, RUF100
+# ruff: noqa: S101, S102, PLR2004, INP001, E501, ANN401, RUF100
 """Given bulk calls with statistics, verify them against a second pass over the stored results.
 
 Plain pytest (this project has no pytest-bdd). Each test names its Given / When / Then criterion.
@@ -80,9 +80,7 @@ def test_statistics_only() -> None:
     """Given values=False, when the call runs, then no result array is made and statistics agree."""
     x = _x()
     values, status, full = pyrmathspecial.call_array("erf", [x], summary=True)
-    none, no_status, only = pyrmathspecial.call_array(
-        "erf", [x], summary=True, values=False
-    )
+    none, no_status, only = pyrmathspecial.call_array("erf", [x], summary=True, values=False)
     assert none is None
     assert no_status is None
     assert only.summary == full.summary
@@ -105,10 +103,7 @@ def test_plain_call_unchanged() -> None:
             assert values[k].tobytes() == np.float64(want).tobytes()
     out = array.array("d", bytes(8 * 100))
     codes = array.array("i", bytes(4 * 100))
-    assert (
-        pyrmathspecial.call_batch("erf", [array.array("d", x.tolist())], [out], codes)
-        is None
-    )
+    assert pyrmathspecial.call_batch("erf", [array.array("d", x.tolist())], [out], codes) is None
     assert np.array_equal(np.asarray(out), values, equal_nan=True)
 
 
@@ -224,9 +219,7 @@ def test_guide_example_and_facts() -> None:
     """Given the guide, when its Python statistics example runs, then it passes; the facts have it."""
     root = Path(__file__).resolve().parents[2]
     guide = (root / "docs" / "guide" / "bulk-data.md").read_text(encoding="utf-8")
-    section = guide.split("### Python", 1)[1].split("### What the statistics mean", 1)[
-        0
-    ]
+    section = guide.split("### Python", 1)[1].split("### What the statistics mean", 1)[0]
     block = re.search(r"```python\n(.*?)```", section, re.DOTALL)
     assert block is not None
     exec(compile(block.group(1), "bulk-data.md", "exec"), {})

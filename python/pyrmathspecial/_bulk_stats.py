@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
-# ruff: noqa: ANN401, PLR2004, PLR0913, RUF100
+# ruff: noqa: ANN401, PLR2004, PLR0913, PLR0917, SLF001, E501, RUF100
 """Statistics of the results of a bulk call: summary, limits, histogram and groups.
 
 The calculation is in the library (``rm_special_call_batch_stats``); this module only moves the
@@ -192,11 +192,7 @@ class BulkStatistics:
                 float(histogram[1]),
                 int(histogram[2]),
             )
-            if (
-                not 0 < bins <= MAX_BINS
-                or not low < high
-                or not math.isfinite(high - low)
-            ):
+            if not 0 < bins <= MAX_BINS or not low < high or not math.isfinite(high - low):
                 message = f"histogram needs low < high and 1 to {MAX_BINS} bins"
                 raise ValueError(message)
         self._low, self._high, self._bins = low, high, bins
