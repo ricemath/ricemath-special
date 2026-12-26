@@ -1,5 +1,8 @@
 Revision history for Math::RiceMath::Special
 
+Unreleased
+    Add 34 Airy and Bessel functions (list forms, fill and zeros functions, spherical Bessel).
+
 v0.1.2  2026-12-14
     The version follows the Rust crate 0.1.2. No change to the functions.
 

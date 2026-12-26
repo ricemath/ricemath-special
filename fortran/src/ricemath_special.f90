@@ -67,6 +67,8 @@ module ricemath_special
   end type c_measured_out
 
   public :: rm_note_text
+  ! Bulk call: one call into the C library for a whole column.
+  public :: rm_call_array
 
   interface
     function c_error_kind(code) bind(c, name='rm_special_error_kind') result(kind)
@@ -636,6 +638,276 @@ module ricemath_special
       type(rm_error_detail), optional :: detail
       integer(c_int32_t) :: code
     end function c_binomial_cdf_f32
+    function c_chi2_cdf(x, k, out, detail) bind(c, name='rm_special_chi2_cdf') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), value :: k
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_chi2_cdf
+    function c_chi2_cdf_f32(x, k, out, detail) bind(c, name='rm_special_chi2_cdf_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), value :: k
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_chi2_cdf_f32
+    function c_chi2_sf(x, k, out, detail) bind(c, name='rm_special_chi2_sf') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), value :: k
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_chi2_sf
+    function c_chi2_sf_f32(x, k, out, detail) bind(c, name='rm_special_chi2_sf_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), value :: k
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_chi2_sf_f32
+    function c_chi_square_quantile(p, k, out, detail) bind(c, name='rm_special_chi_square_quantile') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: p
+      real(c_double), value :: k
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_chi_square_quantile
+    function c_chi_square_quantile_f32(p, k, out, detail) bind(c, name='rm_special_chi_square_quantile_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: p
+      real(c_float), value :: k
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_chi_square_quantile_f32
+    function c_chi_square_quantile_upper(q, k, out, detail) bind(c, name='rm_special_chi_square_quantile_upper') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: q
+      real(c_double), value :: k
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_chi_square_quantile_upper
+    function c_chi_square_quantile_upper_f32(q, k, out, detail) bind(c, name='rm_special_chi_square_quantile_upper_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: q
+      real(c_float), value :: k
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_chi_square_quantile_upper_f32
+    function c_poisson_cdf(k, mean, out, detail) bind(c, name='rm_special_poisson_cdf') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: k
+      real(c_double), value :: mean
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_poisson_cdf
+    function c_poisson_cdf_f32(k, mean, out, detail) bind(c, name='rm_special_poisson_cdf_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: k
+      real(c_float), value :: mean
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_poisson_cdf_f32
+    function c_poisson_sf(k, mean, out, detail) bind(c, name='rm_special_poisson_sf') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: k
+      real(c_double), value :: mean
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_poisson_sf
+    function c_poisson_sf_f32(k, mean, out, detail) bind(c, name='rm_special_poisson_sf_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: k
+      real(c_float), value :: mean
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_poisson_sf_f32
+    function c_student_t_sf(t, df, out, detail) bind(c, name='rm_special_student_t_sf') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: t
+      real(c_double), value :: df
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_student_t_sf
+    function c_student_t_sf_f32(t, df, out, detail) bind(c, name='rm_special_student_t_sf_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: t
+      real(c_float), value :: df
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_student_t_sf_f32
+    function c_student_t_ppf(p, df, out, detail) bind(c, name='rm_special_student_t_ppf') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: p
+      real(c_double), value :: df
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_student_t_ppf
+    function c_student_t_ppf_f32(p, df, out, detail) bind(c, name='rm_special_student_t_ppf_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: p
+      real(c_float), value :: df
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_student_t_ppf_f32
+    function c_student_t_two_sided_quantile(confidence, df, out, detail) bind(c, name='rm_special_student_t_two_sided_quantile') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: confidence
+      real(c_double), value :: df
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_student_t_two_sided_quantile
+    function c_student_t_two_sided_quantile_f32(confidence, df, out, detail) bind(c, name='rm_special_student_t_two_sided_quantile_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: confidence
+      real(c_float), value :: df
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_student_t_two_sided_quantile_f32
+    function c_gamma_dist_cdf(x, shape, scale, out, detail) bind(c, name='rm_special_gamma_dist_cdf') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), value :: shape
+      real(c_double), value :: scale
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gamma_dist_cdf
+    function c_gamma_dist_cdf_f32(x, shape, scale, out, detail) bind(c, name='rm_special_gamma_dist_cdf_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), value :: shape
+      real(c_float), value :: scale
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gamma_dist_cdf_f32
+    function c_gamma_dist_sf(x, shape, scale, out, detail) bind(c, name='rm_special_gamma_dist_sf') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), value :: shape
+      real(c_double), value :: scale
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gamma_dist_sf
+    function c_gamma_dist_sf_f32(x, shape, scale, out, detail) bind(c, name='rm_special_gamma_dist_sf_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), value :: shape
+      real(c_float), value :: scale
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gamma_dist_sf_f32
+    function c_gamma_dist_quantile(p, shape, scale, out, detail) bind(c, name='rm_special_gamma_dist_quantile') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: p
+      real(c_double), value :: shape
+      real(c_double), value :: scale
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gamma_dist_quantile
+    function c_gamma_dist_quantile_f32(p, shape, scale, out, detail) bind(c, name='rm_special_gamma_dist_quantile_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: p
+      real(c_float), value :: shape
+      real(c_float), value :: scale
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gamma_dist_quantile_f32
+    function c_f_quantile(p, d1, d2, out, detail) bind(c, name='rm_special_f_quantile') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: p
+      real(c_double), value :: d1
+      real(c_double), value :: d2
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_f_quantile
+    function c_f_quantile_f32(p, d1, d2, out, detail) bind(c, name='rm_special_f_quantile_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: p
+      real(c_float), value :: d1
+      real(c_float), value :: d2
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_f_quantile_f32
+    function c_f_quantile_upper(q, d1, d2, out, detail) bind(c, name='rm_special_f_quantile_upper') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: q
+      real(c_double), value :: d1
+      real(c_double), value :: d2
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_f_quantile_upper
+    function c_f_quantile_upper_f32(q, d1, d2, out, detail) bind(c, name='rm_special_f_quantile_upper_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: q
+      real(c_float), value :: d1
+      real(c_float), value :: d2
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_f_quantile_upper_f32
+    function c_binomial_sf(k, n, p, out, detail) bind(c, name='rm_special_binomial_sf') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: k
+      real(c_double), value :: n
+      real(c_double), value :: p
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_binomial_sf
+    function c_binomial_sf_f32(k, n, p, out, detail) bind(c, name='rm_special_binomial_sf_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: k
+      real(c_float), value :: n
+      real(c_float), value :: p
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_binomial_sf_f32
+    function c_neg_binomial_cdf(k, r, p, out, detail) bind(c, name='rm_special_neg_binomial_cdf') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: k
+      real(c_double), value :: r
+      real(c_double), value :: p
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_neg_binomial_cdf
+    function c_neg_binomial_cdf_f32(k, r, p, out, detail) bind(c, name='rm_special_neg_binomial_cdf_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: k
+      real(c_float), value :: r
+      real(c_float), value :: p
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_neg_binomial_cdf_f32
     function c_expint_en(n, x, out, detail) bind(c, name='rm_special_expint_en') result(code)
       import :: c_int32_t, c_double, c_float, rm_error_detail
       integer(c_int32_t), value :: n
@@ -810,6 +1082,1001 @@ module ricemath_special
       type(rm_error_detail), optional :: detail
       integer(c_int32_t) :: code
     end function c_struve_l1_f32
+    function c_bessel_j_nu(nu, x, out, detail) bind(c, name='rm_special_bessel_j_nu') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: nu
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_bessel_j_nu
+    function c_bessel_j_nu_f32(nu, x, out, detail) bind(c, name='rm_special_bessel_j_nu_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: nu
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_bessel_j_nu_f32
+    function c_bessel_y_nu(nu, x, out, detail) bind(c, name='rm_special_bessel_y_nu') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: nu
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_bessel_y_nu
+    function c_bessel_y_nu_f32(nu, x, out, detail) bind(c, name='rm_special_bessel_y_nu_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: nu
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_bessel_y_nu_f32
+    function c_bessel_i_nu(nu, x, out, detail) bind(c, name='rm_special_bessel_i_nu') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: nu
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_bessel_i_nu
+    function c_bessel_i_nu_f32(nu, x, out, detail) bind(c, name='rm_special_bessel_i_nu_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: nu
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_bessel_i_nu_f32
+    function c_bessel_k_nu(nu, x, out, detail) bind(c, name='rm_special_bessel_k_nu') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: nu
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_bessel_k_nu
+    function c_bessel_k_nu_f32(nu, x, out, detail) bind(c, name='rm_special_bessel_k_nu_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: nu
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_bessel_k_nu_f32
+    function c_bessel_i_nu_scaled(nu, x, out, detail) bind(c, name='rm_special_bessel_i_nu_scaled') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: nu
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_bessel_i_nu_scaled
+    function c_bessel_i_nu_scaled_f32(nu, x, out, detail) bind(c, name='rm_special_bessel_i_nu_scaled_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: nu
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_bessel_i_nu_scaled_f32
+    function c_bessel_k_nu_scaled(nu, x, out, detail) bind(c, name='rm_special_bessel_k_nu_scaled') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: nu
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_bessel_k_nu_scaled
+    function c_bessel_k_nu_scaled_f32(nu, x, out, detail) bind(c, name='rm_special_bessel_k_nu_scaled_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: nu
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_bessel_k_nu_scaled_f32
+    function c_bessel_jy_nu(nu, x, out_a, out_b, detail) bind(c, name='rm_special_bessel_jy_nu') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: nu
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out_a
+      real(c_double), intent(out) :: out_b
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_bessel_jy_nu
+    function c_bessel_jy_nu_f32(nu, x, out_a, out_b, detail) bind(c, name='rm_special_bessel_jy_nu_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: nu
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out_a
+      real(c_float), intent(out) :: out_b
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_bessel_jy_nu_f32
+    function c_bessel_ik_nu(nu, x, out_a, out_b, detail) bind(c, name='rm_special_bessel_ik_nu') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: nu
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out_a
+      real(c_double), intent(out) :: out_b
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_bessel_ik_nu
+    function c_bessel_ik_nu_f32(nu, x, out_a, out_b, detail) bind(c, name='rm_special_bessel_ik_nu_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: nu
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out_a
+      real(c_float), intent(out) :: out_b
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_bessel_ik_nu_f32
+    function c_bessel_j_zero(n, k, out, detail) bind(c, name='rm_special_bessel_j_zero') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      integer(c_int32_t), value :: n
+      integer(c_int32_t), value :: k
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_bessel_j_zero
+    function c_bessel_j_zero_f32(n, k, out, detail) bind(c, name='rm_special_bessel_j_zero_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      integer(c_int32_t), value :: n
+      integer(c_int32_t), value :: k
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_bessel_j_zero_f32
+    function c_bessel_y_zero(n, k, out, detail) bind(c, name='rm_special_bessel_y_zero') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      integer(c_int32_t), value :: n
+      integer(c_int32_t), value :: k
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_bessel_y_zero
+    function c_bessel_y_zero_f32(n, k, out, detail) bind(c, name='rm_special_bessel_y_zero_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      integer(c_int32_t), value :: n
+      integer(c_int32_t), value :: k
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_bessel_y_zero_f32
+    function c_bessel_j_prime_zero(n, k, out, detail) bind(c, name='rm_special_bessel_j_prime_zero') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      integer(c_int32_t), value :: n
+      integer(c_int32_t), value :: k
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_bessel_j_prime_zero
+    function c_bessel_j_prime_zero_f32(n, k, out, detail) bind(c, name='rm_special_bessel_j_prime_zero_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      integer(c_int32_t), value :: n
+      integer(c_int32_t), value :: k
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_bessel_j_prime_zero_f32
+    function c_bessel_j_zeros(n, out, len, detail) bind(c, name='rm_special_bessel_j_zeros') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      integer(c_int32_t), value :: n
+      real(c_double), intent(out) :: out(*)
+      integer(c_int64_t), value :: len
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_bessel_j_zeros
+    function c_bessel_j_zeros_f32(n, out, len, detail) bind(c, name='rm_special_bessel_j_zeros_f32') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      integer(c_int32_t), value :: n
+      real(c_float), intent(out) :: out(*)
+      integer(c_int64_t), value :: len
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_bessel_j_zeros_f32
+    function c_airy_ai(x, out, detail) bind(c, name='rm_special_airy_ai') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_airy_ai
+    function c_airy_ai_f32(x, out, detail) bind(c, name='rm_special_airy_ai_f32') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_airy_ai_f32
+    function c_airy_aip(x, out, detail) bind(c, name='rm_special_airy_aip') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_airy_aip
+    function c_airy_aip_f32(x, out, detail) bind(c, name='rm_special_airy_aip_f32') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_airy_aip_f32
+    function c_airy_bi(x, out, detail) bind(c, name='rm_special_airy_bi') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_airy_bi
+    function c_airy_bi_f32(x, out, detail) bind(c, name='rm_special_airy_bi_f32') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_airy_bi_f32
+    function c_airy_bip(x, out, detail) bind(c, name='rm_special_airy_bip') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_airy_bip
+    function c_airy_bip_f32(x, out, detail) bind(c, name='rm_special_airy_bip_f32') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_airy_bip_f32
+    function c_airy_aie(x, out, detail) bind(c, name='rm_special_airy_aie') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_airy_aie
+    function c_airy_aie_f32(x, out, detail) bind(c, name='rm_special_airy_aie_f32') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_airy_aie_f32
+    function c_airy_aipe(x, out, detail) bind(c, name='rm_special_airy_aipe') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_airy_aipe
+    function c_airy_aipe_f32(x, out, detail) bind(c, name='rm_special_airy_aipe_f32') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_airy_aipe_f32
+    function c_airy_bie(x, out, detail) bind(c, name='rm_special_airy_bie') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_airy_bie
+    function c_airy_bie_f32(x, out, detail) bind(c, name='rm_special_airy_bie_f32') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_airy_bie_f32
+    function c_airy_bipe(x, out, detail) bind(c, name='rm_special_airy_bipe') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_airy_bipe
+    function c_airy_bipe_f32(x, out, detail) bind(c, name='rm_special_airy_bipe_f32') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_airy_bipe_f32
+    function c_bessel_j0(x, out, detail) bind(c, name='rm_special_bessel_j0') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_bessel_j0
+    function c_bessel_j0_f32(x, out, detail) bind(c, name='rm_special_bessel_j0_f32') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_bessel_j0_f32
+    function c_bessel_j1(x, out, detail) bind(c, name='rm_special_bessel_j1') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_bessel_j1
+    function c_bessel_j1_f32(x, out, detail) bind(c, name='rm_special_bessel_j1_f32') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_bessel_j1_f32
+    function c_bessel_y0(x, out, detail) bind(c, name='rm_special_bessel_y0') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_bessel_y0
+    function c_bessel_y0_f32(x, out, detail) bind(c, name='rm_special_bessel_y0_f32') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_bessel_y0_f32
+    function c_bessel_y1(x, out, detail) bind(c, name='rm_special_bessel_y1') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_bessel_y1
+    function c_bessel_y1_f32(x, out, detail) bind(c, name='rm_special_bessel_y1_f32') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_bessel_y1_f32
+    function c_bessel_i0(x, out, detail) bind(c, name='rm_special_bessel_i0') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_bessel_i0
+    function c_bessel_i0_f32(x, out, detail) bind(c, name='rm_special_bessel_i0_f32') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_bessel_i0_f32
+    function c_bessel_i1(x, out, detail) bind(c, name='rm_special_bessel_i1') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_bessel_i1
+    function c_bessel_i1_f32(x, out, detail) bind(c, name='rm_special_bessel_i1_f32') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_bessel_i1_f32
+    function c_bessel_i0e(x, out, detail) bind(c, name='rm_special_bessel_i0e') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_bessel_i0e
+    function c_bessel_i0e_f32(x, out, detail) bind(c, name='rm_special_bessel_i0e_f32') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_bessel_i0e_f32
+    function c_bessel_i1e(x, out, detail) bind(c, name='rm_special_bessel_i1e') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_bessel_i1e
+    function c_bessel_i1e_f32(x, out, detail) bind(c, name='rm_special_bessel_i1e_f32') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_bessel_i1e_f32
+    function c_bessel_k0(x, out, detail) bind(c, name='rm_special_bessel_k0') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_bessel_k0
+    function c_bessel_k0_f32(x, out, detail) bind(c, name='rm_special_bessel_k0_f32') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_bessel_k0_f32
+    function c_bessel_k1(x, out, detail) bind(c, name='rm_special_bessel_k1') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_bessel_k1
+    function c_bessel_k1_f32(x, out, detail) bind(c, name='rm_special_bessel_k1_f32') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_bessel_k1_f32
+    function c_bessel_k0e(x, out, detail) bind(c, name='rm_special_bessel_k0e') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_bessel_k0e
+    function c_bessel_k0e_f32(x, out, detail) bind(c, name='rm_special_bessel_k0e_f32') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_bessel_k0e_f32
+    function c_bessel_k1e(x, out, detail) bind(c, name='rm_special_bessel_k1e') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_bessel_k1e
+    function c_bessel_k1e_f32(x, out, detail) bind(c, name='rm_special_bessel_k1e_f32') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_bessel_k1e_f32
+    function c_cosm1(x, out, detail) bind(c, name='rm_special_cosm1') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_cosm1
+    function c_cosm1_f32(x, out, detail) bind(c, name='rm_special_cosm1_f32') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_cosm1_f32
+    function c_expit(x, out, detail) bind(c, name='rm_special_expit') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_expit
+    function c_expit_f32(x, out, detail) bind(c, name='rm_special_expit_f32') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_expit_f32
+    function c_exprel(x, out, detail) bind(c, name='rm_special_exprel') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_exprel
+    function c_exprel_f32(x, out, detail) bind(c, name='rm_special_exprel_f32') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_exprel_f32
+    function c_log1mexp(x, out, detail) bind(c, name='rm_special_log1mexp') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_log1mexp
+    function c_log1mexp_f32(x, out, detail) bind(c, name='rm_special_log1mexp_f32') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_log1mexp_f32
+    function c_log1pexp(x, out, detail) bind(c, name='rm_special_log1pexp') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_log1pexp
+    function c_log1pexp_f32(x, out, detail) bind(c, name='rm_special_log1pexp_f32') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_log1pexp_f32
+    function c_log1pmx(x, out, detail) bind(c, name='rm_special_log1pmx') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_log1pmx
+    function c_log1pmx_f32(x, out, detail) bind(c, name='rm_special_log1pmx_f32') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_log1pmx_f32
+    function c_log_expit(x, out, detail) bind(c, name='rm_special_log_expit') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_log_expit
+    function c_log_expit_f32(x, out, detail) bind(c, name='rm_special_log_expit_f32') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_log_expit_f32
+    function c_logit(p, out, detail) bind(c, name='rm_special_logit') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: p
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_logit
+    function c_logit_f32(p, out, detail) bind(c, name='rm_special_logit_f32') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: p
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_logit_f32
+    function c_logaddexp(a, b, out, detail) bind(c, name='rm_special_logaddexp') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: a
+      real(c_double), value :: b
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_logaddexp
+    function c_logaddexp_f32(a, b, out, detail) bind(c, name='rm_special_logaddexp_f32') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: a
+      real(c_float), value :: b
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_logaddexp_f32
+    function c_hypot3(x, y, z, out, detail) bind(c, name='rm_special_hypot3') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), value :: y
+      real(c_double), value :: z
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_hypot3
+    function c_hypot3_f32(x, y, z, out, detail) bind(c, name='rm_special_hypot3_f32') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), value :: y
+      real(c_float), value :: z
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_hypot3_f32
+    function c_airy(x, out, detail) bind(c, name='rm_special_airy') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out(*)
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_airy
+    function c_airy_f32(x, out, detail) bind(c, name='rm_special_airy_f32') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out(*)
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_airy_f32
+    function c_airy_scaled(x, out, detail) bind(c, name='rm_special_airy_scaled') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out(*)
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_airy_scaled
+    function c_airy_scaled_f32(x, out, detail) bind(c, name='rm_special_airy_scaled_f32') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out(*)
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_airy_scaled_f32
+    function c_bessel_j_fill(x, out, len, detail) bind(c, name='rm_special_bessel_j_fill') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out(*)
+      integer(c_int64_t), value :: len
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_bessel_j_fill
+    function c_bessel_j_fill_f32(x, out, len, detail) bind(c, name='rm_special_bessel_j_fill_f32') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out(*)
+      integer(c_int64_t), value :: len
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_bessel_j_fill_f32
+    function c_bessel_y_fill(x, out, len, detail) bind(c, name='rm_special_bessel_y_fill') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out(*)
+      integer(c_int64_t), value :: len
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_bessel_y_fill
+    function c_bessel_y_fill_f32(x, out, len, detail) bind(c, name='rm_special_bessel_y_fill_f32') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out(*)
+      integer(c_int64_t), value :: len
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_bessel_y_fill_f32
+    function c_bessel_i_fill(x, out, len, detail) bind(c, name='rm_special_bessel_i_fill') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out(*)
+      integer(c_int64_t), value :: len
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_bessel_i_fill
+    function c_bessel_i_fill_f32(x, out, len, detail) bind(c, name='rm_special_bessel_i_fill_f32') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out(*)
+      integer(c_int64_t), value :: len
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_bessel_i_fill_f32
+    function c_bessel_ie_fill(x, out, len, detail) bind(c, name='rm_special_bessel_ie_fill') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out(*)
+      integer(c_int64_t), value :: len
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_bessel_ie_fill
+    function c_bessel_ie_fill_f32(x, out, len, detail) bind(c, name='rm_special_bessel_ie_fill_f32') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out(*)
+      integer(c_int64_t), value :: len
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_bessel_ie_fill_f32
+    function c_bessel_k_fill(x, out, len, detail) bind(c, name='rm_special_bessel_k_fill') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out(*)
+      integer(c_int64_t), value :: len
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_bessel_k_fill
+    function c_bessel_k_fill_f32(x, out, len, detail) bind(c, name='rm_special_bessel_k_fill_f32') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out(*)
+      integer(c_int64_t), value :: len
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_bessel_k_fill_f32
+    function c_bessel_ke_fill(x, out, len, detail) bind(c, name='rm_special_bessel_ke_fill') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out(*)
+      integer(c_int64_t), value :: len
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_bessel_ke_fill
+    function c_bessel_ke_fill_f32(x, out, len, detail) bind(c, name='rm_special_bessel_ke_fill_f32') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out(*)
+      integer(c_int64_t), value :: len
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_bessel_ke_fill_f32
+    function c_airy_ai_zeros(out, len, detail) bind(c, name='rm_special_airy_ai_zeros') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_double), intent(out) :: out(*)
+      integer(c_int64_t), value :: len
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_airy_ai_zeros
+    function c_airy_ai_zeros_f32(out, len, detail) bind(c, name='rm_special_airy_ai_zeros_f32') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_float), intent(out) :: out(*)
+      integer(c_int64_t), value :: len
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_airy_ai_zeros_f32
+    function c_airy_aip_zeros(out, len, detail) bind(c, name='rm_special_airy_aip_zeros') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_double), intent(out) :: out(*)
+      integer(c_int64_t), value :: len
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_airy_aip_zeros
+    function c_airy_aip_zeros_f32(out, len, detail) bind(c, name='rm_special_airy_aip_zeros_f32') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_float), intent(out) :: out(*)
+      integer(c_int64_t), value :: len
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_airy_aip_zeros_f32
+    function c_airy_bi_zeros(out, len, detail) bind(c, name='rm_special_airy_bi_zeros') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_double), intent(out) :: out(*)
+      integer(c_int64_t), value :: len
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_airy_bi_zeros
+    function c_airy_bi_zeros_f32(out, len, detail) bind(c, name='rm_special_airy_bi_zeros_f32') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_float), intent(out) :: out(*)
+      integer(c_int64_t), value :: len
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_airy_bi_zeros_f32
+    function c_airy_bip_zeros(out, len, detail) bind(c, name='rm_special_airy_bip_zeros') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_double), intent(out) :: out(*)
+      integer(c_int64_t), value :: len
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_airy_bip_zeros
+    function c_airy_bip_zeros_f32(out, len, detail) bind(c, name='rm_special_airy_bip_zeros_f32') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_float), intent(out) :: out(*)
+      integer(c_int64_t), value :: len
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_airy_bip_zeros_f32
+  end interface
+
+  ! airy, bessel and stable helpers
+  interface rm_airy_ai
+    module procedure rm_airy_ai_f64, rm_airy_ai_f32
+  end interface rm_airy_ai
+  public :: rm_airy_ai, rm_airy_ai_f64, rm_airy_ai_f32
+  interface rm_airy_aip
+    module procedure rm_airy_aip_f64, rm_airy_aip_f32
+  end interface rm_airy_aip
+  public :: rm_airy_aip, rm_airy_aip_f64, rm_airy_aip_f32
+  interface rm_airy_bi
+    module procedure rm_airy_bi_f64, rm_airy_bi_f32
+  end interface rm_airy_bi
+  public :: rm_airy_bi, rm_airy_bi_f64, rm_airy_bi_f32
+  interface rm_airy_bip
+    module procedure rm_airy_bip_f64, rm_airy_bip_f32
+  end interface rm_airy_bip
+  public :: rm_airy_bip, rm_airy_bip_f64, rm_airy_bip_f32
+  interface rm_airy_aie
+    module procedure rm_airy_aie_f64, rm_airy_aie_f32
+  end interface rm_airy_aie
+  public :: rm_airy_aie, rm_airy_aie_f64, rm_airy_aie_f32
+  interface rm_airy_aipe
+    module procedure rm_airy_aipe_f64, rm_airy_aipe_f32
+  end interface rm_airy_aipe
+  public :: rm_airy_aipe, rm_airy_aipe_f64, rm_airy_aipe_f32
+  interface rm_airy_bie
+    module procedure rm_airy_bie_f64, rm_airy_bie_f32
+  end interface rm_airy_bie
+  public :: rm_airy_bie, rm_airy_bie_f64, rm_airy_bie_f32
+  interface rm_airy_bipe
+    module procedure rm_airy_bipe_f64, rm_airy_bipe_f32
+  end interface rm_airy_bipe
+  public :: rm_airy_bipe, rm_airy_bipe_f64, rm_airy_bipe_f32
+  interface rm_bessel_j0
+    module procedure rm_bessel_j0_f64, rm_bessel_j0_f32
+  end interface rm_bessel_j0
+  public :: rm_bessel_j0, rm_bessel_j0_f64, rm_bessel_j0_f32
+  interface rm_bessel_j1
+    module procedure rm_bessel_j1_f64, rm_bessel_j1_f32
+  end interface rm_bessel_j1
+  public :: rm_bessel_j1, rm_bessel_j1_f64, rm_bessel_j1_f32
+  interface rm_bessel_y0
+    module procedure rm_bessel_y0_f64, rm_bessel_y0_f32
+  end interface rm_bessel_y0
+  public :: rm_bessel_y0, rm_bessel_y0_f64, rm_bessel_y0_f32
+  interface rm_bessel_y1
+    module procedure rm_bessel_y1_f64, rm_bessel_y1_f32
+  end interface rm_bessel_y1
+  public :: rm_bessel_y1, rm_bessel_y1_f64, rm_bessel_y1_f32
+  interface rm_bessel_i0
+    module procedure rm_bessel_i0_f64, rm_bessel_i0_f32
+  end interface rm_bessel_i0
+  public :: rm_bessel_i0, rm_bessel_i0_f64, rm_bessel_i0_f32
+  interface rm_bessel_i1
+    module procedure rm_bessel_i1_f64, rm_bessel_i1_f32
+  end interface rm_bessel_i1
+  public :: rm_bessel_i1, rm_bessel_i1_f64, rm_bessel_i1_f32
+  interface rm_bessel_i0e
+    module procedure rm_bessel_i0e_f64, rm_bessel_i0e_f32
+  end interface rm_bessel_i0e
+  public :: rm_bessel_i0e, rm_bessel_i0e_f64, rm_bessel_i0e_f32
+  interface rm_bessel_i1e
+    module procedure rm_bessel_i1e_f64, rm_bessel_i1e_f32
+  end interface rm_bessel_i1e
+  public :: rm_bessel_i1e, rm_bessel_i1e_f64, rm_bessel_i1e_f32
+  interface rm_bessel_k0
+    module procedure rm_bessel_k0_f64, rm_bessel_k0_f32
+  end interface rm_bessel_k0
+  public :: rm_bessel_k0, rm_bessel_k0_f64, rm_bessel_k0_f32
+  interface rm_bessel_k1
+    module procedure rm_bessel_k1_f64, rm_bessel_k1_f32
+  end interface rm_bessel_k1
+  public :: rm_bessel_k1, rm_bessel_k1_f64, rm_bessel_k1_f32
+  interface rm_bessel_k0e
+    module procedure rm_bessel_k0e_f64, rm_bessel_k0e_f32
+  end interface rm_bessel_k0e
+  public :: rm_bessel_k0e, rm_bessel_k0e_f64, rm_bessel_k0e_f32
+  interface rm_bessel_k1e
+    module procedure rm_bessel_k1e_f64, rm_bessel_k1e_f32
+  end interface rm_bessel_k1e
+  public :: rm_bessel_k1e, rm_bessel_k1e_f64, rm_bessel_k1e_f32
+  interface rm_cosm1
+    module procedure rm_cosm1_f64, rm_cosm1_f32
+  end interface rm_cosm1
+  public :: rm_cosm1, rm_cosm1_f64, rm_cosm1_f32
+  interface rm_expit
+    module procedure rm_expit_f64, rm_expit_f32
+  end interface rm_expit
+  public :: rm_expit, rm_expit_f64, rm_expit_f32
+  interface rm_exprel
+    module procedure rm_exprel_f64, rm_exprel_f32
+  end interface rm_exprel
+  public :: rm_exprel, rm_exprel_f64, rm_exprel_f32
+  interface rm_log1mexp
+    module procedure rm_log1mexp_f64, rm_log1mexp_f32
+  end interface rm_log1mexp
+  public :: rm_log1mexp, rm_log1mexp_f64, rm_log1mexp_f32
+  interface rm_log1pexp
+    module procedure rm_log1pexp_f64, rm_log1pexp_f32
+  end interface rm_log1pexp
+  public :: rm_log1pexp, rm_log1pexp_f64, rm_log1pexp_f32
+  interface rm_log1pmx
+    module procedure rm_log1pmx_f64, rm_log1pmx_f32
+  end interface rm_log1pmx
+  public :: rm_log1pmx, rm_log1pmx_f64, rm_log1pmx_f32
+  interface rm_log_expit
+    module procedure rm_log_expit_f64, rm_log_expit_f32
+  end interface rm_log_expit
+  public :: rm_log_expit, rm_log_expit_f64, rm_log_expit_f32
+  interface rm_logit
+    module procedure rm_logit_f64, rm_logit_f32
+  end interface rm_logit
+  public :: rm_logit, rm_logit_f64, rm_logit_f32
+  interface rm_logaddexp
+    module procedure rm_logaddexp_f64, rm_logaddexp_f32
+  end interface rm_logaddexp
+  public :: rm_logaddexp, rm_logaddexp_f64, rm_logaddexp_f32
+  interface rm_hypot3
+    module procedure rm_hypot3_f64, rm_hypot3_f32
+  end interface rm_hypot3
+  public :: rm_hypot3, rm_hypot3_f64, rm_hypot3_f32
+  interface rm_airy
+    module procedure rm_airy_f64, rm_airy_f32
+  end interface rm_airy
+  public :: rm_airy, rm_airy_f64, rm_airy_f32
+  interface rm_airy_scaled
+    module procedure rm_airy_scaled_f64, rm_airy_scaled_f32
+  end interface rm_airy_scaled
+  public :: rm_airy_scaled, rm_airy_scaled_f64, rm_airy_scaled_f32
+  interface rm_bessel_j_fill
+    module procedure rm_bessel_j_fill_f64, rm_bessel_j_fill_f32
+  end interface rm_bessel_j_fill
+  public :: rm_bessel_j_fill, rm_bessel_j_fill_f64, rm_bessel_j_fill_f32
+  interface rm_bessel_y_fill
+    module procedure rm_bessel_y_fill_f64, rm_bessel_y_fill_f32
+  end interface rm_bessel_y_fill
+  public :: rm_bessel_y_fill, rm_bessel_y_fill_f64, rm_bessel_y_fill_f32
+  interface rm_bessel_i_fill
+    module procedure rm_bessel_i_fill_f64, rm_bessel_i_fill_f32
+  end interface rm_bessel_i_fill
+  public :: rm_bessel_i_fill, rm_bessel_i_fill_f64, rm_bessel_i_fill_f32
+  interface rm_bessel_ie_fill
+    module procedure rm_bessel_ie_fill_f64, rm_bessel_ie_fill_f32
+  end interface rm_bessel_ie_fill
+  public :: rm_bessel_ie_fill, rm_bessel_ie_fill_f64, rm_bessel_ie_fill_f32
+  interface rm_bessel_k_fill
+    module procedure rm_bessel_k_fill_f64, rm_bessel_k_fill_f32
+  end interface rm_bessel_k_fill
+  public :: rm_bessel_k_fill, rm_bessel_k_fill_f64, rm_bessel_k_fill_f32
+  interface rm_bessel_ke_fill
+    module procedure rm_bessel_ke_fill_f64, rm_bessel_ke_fill_f32
+  end interface rm_bessel_ke_fill
+  public :: rm_bessel_ke_fill, rm_bessel_ke_fill_f64, rm_bessel_ke_fill_f32
+  interface rm_airy_ai_zeros
+    module procedure rm_airy_ai_zeros_f64, rm_airy_ai_zeros_f32
+  end interface rm_airy_ai_zeros
+  public :: rm_airy_ai_zeros, rm_airy_ai_zeros_f64, rm_airy_ai_zeros_f32
+  interface rm_airy_aip_zeros
+    module procedure rm_airy_aip_zeros_f64, rm_airy_aip_zeros_f32
+  end interface rm_airy_aip_zeros
+  public :: rm_airy_aip_zeros, rm_airy_aip_zeros_f64, rm_airy_aip_zeros_f32
+  interface rm_airy_bi_zeros
+    module procedure rm_airy_bi_zeros_f64, rm_airy_bi_zeros_f32
+  end interface rm_airy_bi_zeros
+  public :: rm_airy_bi_zeros, rm_airy_bi_zeros_f64, rm_airy_bi_zeros_f32
+  interface rm_airy_bip_zeros
+    module procedure rm_airy_bip_zeros_f64, rm_airy_bip_zeros_f32
+  end interface rm_airy_bip_zeros
+  public :: rm_airy_bip_zeros, rm_airy_bip_zeros_f64, rm_airy_bip_zeros_f32
+
+  interface
+    function c_function_id(name, id) bind(c, name='rm_special_function_id') result(code)
+      import :: c_char, c_int32_t
+      character(kind=c_char), dimension(*), intent(in) :: name
+      integer(c_int32_t), intent(out) :: id
+      integer(c_int32_t) :: code
+    end function c_function_id
+    function c_function_arity(id) bind(c, name='rm_special_function_arity') result(n)
+      import :: c_int32_t
+      integer(c_int32_t), value :: id
+      integer(c_int32_t) :: n
+    end function c_function_arity
+    function c_call_batch(id, rows, n_inputs, inputs, n_outputs, outputs, row_status) &
+        bind(c, name='rm_special_call_batch') result(code)
+      import :: c_int32_t, c_size_t, c_ptr
+      integer(c_int32_t), value :: id
+      integer(c_size_t), value :: rows, n_inputs, n_outputs
+      type(c_ptr), intent(in) :: inputs(*), outputs(*)
+      integer(c_int32_t), intent(out) :: row_status(*)
+      integer(c_int32_t) :: code
+    end function c_call_batch
   end interface
 
   interface rm_gamma
@@ -956,6 +2223,70 @@ module ricemath_special
     module procedure rm_binomial_cdf_f64, rm_binomial_cdf_f32
   end interface rm_binomial_cdf
   public :: rm_binomial_cdf, rm_binomial_cdf_f64, rm_binomial_cdf_f32
+  interface rm_chi2_cdf
+    module procedure rm_chi2_cdf_f64, rm_chi2_cdf_f32
+  end interface rm_chi2_cdf
+  public :: rm_chi2_cdf, rm_chi2_cdf_f64, rm_chi2_cdf_f32
+  interface rm_chi2_sf
+    module procedure rm_chi2_sf_f64, rm_chi2_sf_f32
+  end interface rm_chi2_sf
+  public :: rm_chi2_sf, rm_chi2_sf_f64, rm_chi2_sf_f32
+  interface rm_chi_square_quantile
+    module procedure rm_chi_square_quantile_f64, rm_chi_square_quantile_f32
+  end interface rm_chi_square_quantile
+  public :: rm_chi_square_quantile, rm_chi_square_quantile_f64, rm_chi_square_quantile_f32
+  interface rm_chi_square_quantile_upper
+    module procedure rm_chi_square_quantile_upper_f64, rm_chi_square_quantile_upper_f32
+  end interface rm_chi_square_quantile_upper
+  public :: rm_chi_square_quantile_upper, rm_chi_square_quantile_upper_f64, rm_chi_square_quantile_upper_f32
+  interface rm_poisson_cdf
+    module procedure rm_poisson_cdf_f64, rm_poisson_cdf_f32
+  end interface rm_poisson_cdf
+  public :: rm_poisson_cdf, rm_poisson_cdf_f64, rm_poisson_cdf_f32
+  interface rm_poisson_sf
+    module procedure rm_poisson_sf_f64, rm_poisson_sf_f32
+  end interface rm_poisson_sf
+  public :: rm_poisson_sf, rm_poisson_sf_f64, rm_poisson_sf_f32
+  interface rm_student_t_sf
+    module procedure rm_student_t_sf_f64, rm_student_t_sf_f32
+  end interface rm_student_t_sf
+  public :: rm_student_t_sf, rm_student_t_sf_f64, rm_student_t_sf_f32
+  interface rm_student_t_ppf
+    module procedure rm_student_t_ppf_f64, rm_student_t_ppf_f32
+  end interface rm_student_t_ppf
+  public :: rm_student_t_ppf, rm_student_t_ppf_f64, rm_student_t_ppf_f32
+  interface rm_student_t_two_sided_quantile
+    module procedure rm_student_t_two_sided_quantile_f64, rm_student_t_two_sided_quantile_f32
+  end interface rm_student_t_two_sided_quantile
+  public :: rm_student_t_two_sided_quantile, rm_student_t_two_sided_quantile_f64, rm_student_t_two_sided_quantile_f32
+  interface rm_gamma_dist_cdf
+    module procedure rm_gamma_dist_cdf_f64, rm_gamma_dist_cdf_f32
+  end interface rm_gamma_dist_cdf
+  public :: rm_gamma_dist_cdf, rm_gamma_dist_cdf_f64, rm_gamma_dist_cdf_f32
+  interface rm_gamma_dist_sf
+    module procedure rm_gamma_dist_sf_f64, rm_gamma_dist_sf_f32
+  end interface rm_gamma_dist_sf
+  public :: rm_gamma_dist_sf, rm_gamma_dist_sf_f64, rm_gamma_dist_sf_f32
+  interface rm_gamma_dist_quantile
+    module procedure rm_gamma_dist_quantile_f64, rm_gamma_dist_quantile_f32
+  end interface rm_gamma_dist_quantile
+  public :: rm_gamma_dist_quantile, rm_gamma_dist_quantile_f64, rm_gamma_dist_quantile_f32
+  interface rm_f_quantile
+    module procedure rm_f_quantile_f64, rm_f_quantile_f32
+  end interface rm_f_quantile
+  public :: rm_f_quantile, rm_f_quantile_f64, rm_f_quantile_f32
+  interface rm_f_quantile_upper
+    module procedure rm_f_quantile_upper_f64, rm_f_quantile_upper_f32
+  end interface rm_f_quantile_upper
+  public :: rm_f_quantile_upper, rm_f_quantile_upper_f64, rm_f_quantile_upper_f32
+  interface rm_binomial_sf
+    module procedure rm_binomial_sf_f64, rm_binomial_sf_f32
+  end interface rm_binomial_sf
+  public :: rm_binomial_sf, rm_binomial_sf_f64, rm_binomial_sf_f32
+  interface rm_neg_binomial_cdf
+    module procedure rm_neg_binomial_cdf_f64, rm_neg_binomial_cdf_f32
+  end interface rm_neg_binomial_cdf
+  public :: rm_neg_binomial_cdf, rm_neg_binomial_cdf_f64, rm_neg_binomial_cdf_f32
   interface rm_expint_en
     module procedure rm_expint_en_f64, rm_expint_en_f32
   end interface rm_expint_en
@@ -1115,6 +2446,56 @@ module ricemath_special
       type(c_ptr) :: p
     end function c_note_text
   end interface
+
+  ! Bessel functions of real order and Bessel zeros.
+  interface rm_bessel_j_nu
+    module procedure rm_bessel_j_nu_f64, rm_bessel_j_nu_f32
+  end interface rm_bessel_j_nu
+  public :: rm_bessel_j_nu, rm_bessel_j_nu_f64, rm_bessel_j_nu_f32
+  interface rm_bessel_y_nu
+    module procedure rm_bessel_y_nu_f64, rm_bessel_y_nu_f32
+  end interface rm_bessel_y_nu
+  public :: rm_bessel_y_nu, rm_bessel_y_nu_f64, rm_bessel_y_nu_f32
+  interface rm_bessel_i_nu
+    module procedure rm_bessel_i_nu_f64, rm_bessel_i_nu_f32
+  end interface rm_bessel_i_nu
+  public :: rm_bessel_i_nu, rm_bessel_i_nu_f64, rm_bessel_i_nu_f32
+  interface rm_bessel_k_nu
+    module procedure rm_bessel_k_nu_f64, rm_bessel_k_nu_f32
+  end interface rm_bessel_k_nu
+  public :: rm_bessel_k_nu, rm_bessel_k_nu_f64, rm_bessel_k_nu_f32
+  interface rm_bessel_i_nu_scaled
+    module procedure rm_bessel_i_nu_scaled_f64, rm_bessel_i_nu_scaled_f32
+  end interface rm_bessel_i_nu_scaled
+  public :: rm_bessel_i_nu_scaled, rm_bessel_i_nu_scaled_f64, rm_bessel_i_nu_scaled_f32
+  interface rm_bessel_k_nu_scaled
+    module procedure rm_bessel_k_nu_scaled_f64, rm_bessel_k_nu_scaled_f32
+  end interface rm_bessel_k_nu_scaled
+  public :: rm_bessel_k_nu_scaled, rm_bessel_k_nu_scaled_f64, rm_bessel_k_nu_scaled_f32
+  interface rm_bessel_jy_nu
+    module procedure rm_bessel_jy_nu_f64, rm_bessel_jy_nu_f32
+  end interface rm_bessel_jy_nu
+  public :: rm_bessel_jy_nu, rm_bessel_jy_nu_f64, rm_bessel_jy_nu_f32
+  interface rm_bessel_ik_nu
+    module procedure rm_bessel_ik_nu_f64, rm_bessel_ik_nu_f32
+  end interface rm_bessel_ik_nu
+  public :: rm_bessel_ik_nu, rm_bessel_ik_nu_f64, rm_bessel_ik_nu_f32
+  interface rm_bessel_j_zero
+    module procedure rm_bessel_j_zero_f64, rm_bessel_j_zero_f32
+  end interface rm_bessel_j_zero
+  public :: rm_bessel_j_zero, rm_bessel_j_zero_f64, rm_bessel_j_zero_f32
+  interface rm_bessel_y_zero
+    module procedure rm_bessel_y_zero_f64, rm_bessel_y_zero_f32
+  end interface rm_bessel_y_zero
+  public :: rm_bessel_y_zero, rm_bessel_y_zero_f64, rm_bessel_y_zero_f32
+  interface rm_bessel_j_prime_zero
+    module procedure rm_bessel_j_prime_zero_f64, rm_bessel_j_prime_zero_f32
+  end interface rm_bessel_j_prime_zero
+  public :: rm_bessel_j_prime_zero, rm_bessel_j_prime_zero_f64, rm_bessel_j_prime_zero_f32
+  interface rm_bessel_j_zeros
+    module procedure rm_bessel_j_zeros_f64, rm_bessel_j_zeros_f32
+  end interface rm_bessel_j_zeros
+  public :: rm_bessel_j_zeros, rm_bessel_j_zeros_f64, rm_bessel_j_zeros_f32
 
   ! The measured forms join the generic names of the plain procedures.
   interface rm_gamma; module procedure rm_gamma_u; end interface rm_gamma
@@ -1421,6 +2802,60 @@ contains
     character(len=:), allocatable :: s
     s = c_to_string(c_version())
   end function rm_version
+
+  !> One call for a whole column. Each row uses the plain function of the same name. A column of
+  !> length 1 is used for every row. value and status have one entry for each row. A bad row has NaN
+  !> in value and a status that is not 0 (1 invalid input, 2 no value, 3 no convergence).
+  !> call_status is 0, or 1 when the call itself is wrong (unknown name, wrong number of columns,
+  !> columns or results of other lengths); then nothing is written.
+  subroutine rm_call_array(name, value, status, call_status, x1, x2)
+    use, intrinsic :: ieee_arithmetic, only: ieee_value, ieee_quiet_nan
+    character(len=*), intent(in) :: name
+    real(c_double), intent(out), target :: value(:)
+    integer(c_int32_t), intent(out), target :: status(:)
+    integer, intent(out) :: call_status
+    real(c_double), intent(in) :: x1(:)
+    real(c_double), intent(in), optional :: x2(:)
+    real(c_double), allocatable, target :: wide1(:), wide2(:)
+    type(c_ptr) :: inputs(2), outputs(1)
+    integer(c_int32_t) :: id
+    integer :: rows, n_inputs, i
+
+    call_status = 1
+    n_inputs = 1
+    rows = size(x1)
+    if (present(x2)) then
+      n_inputs = 2
+      if (size(x1) == 1) then
+        rows = size(x2)
+      else if (size(x2) /= 1 .and. size(x2) /= size(x1)) then
+        return
+      end if
+    end if
+    if (size(value) /= rows .or. size(status) /= rows) return
+    if (c_function_id(trim(name)//c_null_char, id) /= 0) return
+    if (c_function_arity(id) /= n_inputs) return
+    if (rows == 0) then
+      call_status = 0
+      return
+    end if
+    allocate (wide1(rows), wide2(rows))
+    wide1 = x1(1)
+    if (size(x1) == rows) wide1 = x1
+    wide2 = wide1
+    if (present(x2)) then
+      wide2 = x2(1)
+      if (size(x2) == rows) wide2 = x2
+    end if
+    inputs(1) = c_loc(wide1)
+    inputs(2) = c_loc(wide2)
+    outputs(1) = c_loc(value)
+    if (c_call_batch(id, int(rows, c_size_t), int(n_inputs, c_size_t), inputs, 1_c_size_t, outputs, status) /= 0) return
+    do i = 1, rows
+      if (status(i) /= 0) value(i) = ieee_value(1.0_c_double, ieee_quiet_nan)
+    end do
+    call_status = 0
+  end subroutine rm_call_array
 
   !> The name of the argument that an error names.
   function rm_detail_field(detail) result(s)
@@ -2564,6 +3999,532 @@ contains
     status = int(code)
   end subroutine rm_binomial_cdf_f32
 
+  subroutine rm_chi2_cdf_f64(x, k, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(in) :: k
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_chi2_cdf(x, k, result, detail)
+    else
+      code = c_chi2_cdf(x, k, result)
+    end if
+    status = int(code)
+  end subroutine rm_chi2_cdf_f64
+
+  subroutine rm_chi2_cdf_f32(x, k, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(in) :: k
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_chi2_cdf_f32(x, k, result, detail)
+    else
+      code = c_chi2_cdf_f32(x, k, result)
+    end if
+    status = int(code)
+  end subroutine rm_chi2_cdf_f32
+
+  subroutine rm_chi2_sf_f64(x, k, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(in) :: k
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_chi2_sf(x, k, result, detail)
+    else
+      code = c_chi2_sf(x, k, result)
+    end if
+    status = int(code)
+  end subroutine rm_chi2_sf_f64
+
+  subroutine rm_chi2_sf_f32(x, k, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(in) :: k
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_chi2_sf_f32(x, k, result, detail)
+    else
+      code = c_chi2_sf_f32(x, k, result)
+    end if
+    status = int(code)
+  end subroutine rm_chi2_sf_f32
+
+  subroutine rm_chi_square_quantile_f64(p, k, result, status, detail)
+    real(c_double), intent(in) :: p
+    real(c_double), intent(in) :: k
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_chi_square_quantile(p, k, result, detail)
+    else
+      code = c_chi_square_quantile(p, k, result)
+    end if
+    status = int(code)
+  end subroutine rm_chi_square_quantile_f64
+
+  subroutine rm_chi_square_quantile_f32(p, k, result, status, detail)
+    real(c_float), intent(in) :: p
+    real(c_float), intent(in) :: k
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_chi_square_quantile_f32(p, k, result, detail)
+    else
+      code = c_chi_square_quantile_f32(p, k, result)
+    end if
+    status = int(code)
+  end subroutine rm_chi_square_quantile_f32
+
+  subroutine rm_chi_square_quantile_upper_f64(q, k, result, status, detail)
+    real(c_double), intent(in) :: q
+    real(c_double), intent(in) :: k
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_chi_square_quantile_upper(q, k, result, detail)
+    else
+      code = c_chi_square_quantile_upper(q, k, result)
+    end if
+    status = int(code)
+  end subroutine rm_chi_square_quantile_upper_f64
+
+  subroutine rm_chi_square_quantile_upper_f32(q, k, result, status, detail)
+    real(c_float), intent(in) :: q
+    real(c_float), intent(in) :: k
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_chi_square_quantile_upper_f32(q, k, result, detail)
+    else
+      code = c_chi_square_quantile_upper_f32(q, k, result)
+    end if
+    status = int(code)
+  end subroutine rm_chi_square_quantile_upper_f32
+
+  subroutine rm_poisson_cdf_f64(k, mean, result, status, detail)
+    real(c_double), intent(in) :: k
+    real(c_double), intent(in) :: mean
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_poisson_cdf(k, mean, result, detail)
+    else
+      code = c_poisson_cdf(k, mean, result)
+    end if
+    status = int(code)
+  end subroutine rm_poisson_cdf_f64
+
+  subroutine rm_poisson_cdf_f32(k, mean, result, status, detail)
+    real(c_float), intent(in) :: k
+    real(c_float), intent(in) :: mean
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_poisson_cdf_f32(k, mean, result, detail)
+    else
+      code = c_poisson_cdf_f32(k, mean, result)
+    end if
+    status = int(code)
+  end subroutine rm_poisson_cdf_f32
+
+  subroutine rm_poisson_sf_f64(k, mean, result, status, detail)
+    real(c_double), intent(in) :: k
+    real(c_double), intent(in) :: mean
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_poisson_sf(k, mean, result, detail)
+    else
+      code = c_poisson_sf(k, mean, result)
+    end if
+    status = int(code)
+  end subroutine rm_poisson_sf_f64
+
+  subroutine rm_poisson_sf_f32(k, mean, result, status, detail)
+    real(c_float), intent(in) :: k
+    real(c_float), intent(in) :: mean
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_poisson_sf_f32(k, mean, result, detail)
+    else
+      code = c_poisson_sf_f32(k, mean, result)
+    end if
+    status = int(code)
+  end subroutine rm_poisson_sf_f32
+
+  subroutine rm_student_t_sf_f64(t, df, result, status, detail)
+    real(c_double), intent(in) :: t
+    real(c_double), intent(in) :: df
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_student_t_sf(t, df, result, detail)
+    else
+      code = c_student_t_sf(t, df, result)
+    end if
+    status = int(code)
+  end subroutine rm_student_t_sf_f64
+
+  subroutine rm_student_t_sf_f32(t, df, result, status, detail)
+    real(c_float), intent(in) :: t
+    real(c_float), intent(in) :: df
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_student_t_sf_f32(t, df, result, detail)
+    else
+      code = c_student_t_sf_f32(t, df, result)
+    end if
+    status = int(code)
+  end subroutine rm_student_t_sf_f32
+
+  subroutine rm_student_t_ppf_f64(p, df, result, status, detail)
+    real(c_double), intent(in) :: p
+    real(c_double), intent(in) :: df
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_student_t_ppf(p, df, result, detail)
+    else
+      code = c_student_t_ppf(p, df, result)
+    end if
+    status = int(code)
+  end subroutine rm_student_t_ppf_f64
+
+  subroutine rm_student_t_ppf_f32(p, df, result, status, detail)
+    real(c_float), intent(in) :: p
+    real(c_float), intent(in) :: df
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_student_t_ppf_f32(p, df, result, detail)
+    else
+      code = c_student_t_ppf_f32(p, df, result)
+    end if
+    status = int(code)
+  end subroutine rm_student_t_ppf_f32
+
+  subroutine rm_student_t_two_sided_quantile_f64(confidence, df, result, status, detail)
+    real(c_double), intent(in) :: confidence
+    real(c_double), intent(in) :: df
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_student_t_two_sided_quantile(confidence, df, result, detail)
+    else
+      code = c_student_t_two_sided_quantile(confidence, df, result)
+    end if
+    status = int(code)
+  end subroutine rm_student_t_two_sided_quantile_f64
+
+  subroutine rm_student_t_two_sided_quantile_f32(confidence, df, result, status, detail)
+    real(c_float), intent(in) :: confidence
+    real(c_float), intent(in) :: df
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_student_t_two_sided_quantile_f32(confidence, df, result, detail)
+    else
+      code = c_student_t_two_sided_quantile_f32(confidence, df, result)
+    end if
+    status = int(code)
+  end subroutine rm_student_t_two_sided_quantile_f32
+
+  subroutine rm_gamma_dist_cdf_f64(x, shape, scale, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(in) :: shape
+    real(c_double), intent(in) :: scale
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_gamma_dist_cdf(x, shape, scale, result, detail)
+    else
+      code = c_gamma_dist_cdf(x, shape, scale, result)
+    end if
+    status = int(code)
+  end subroutine rm_gamma_dist_cdf_f64
+
+  subroutine rm_gamma_dist_cdf_f32(x, shape, scale, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(in) :: shape
+    real(c_float), intent(in) :: scale
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_gamma_dist_cdf_f32(x, shape, scale, result, detail)
+    else
+      code = c_gamma_dist_cdf_f32(x, shape, scale, result)
+    end if
+    status = int(code)
+  end subroutine rm_gamma_dist_cdf_f32
+
+  subroutine rm_gamma_dist_sf_f64(x, shape, scale, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(in) :: shape
+    real(c_double), intent(in) :: scale
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_gamma_dist_sf(x, shape, scale, result, detail)
+    else
+      code = c_gamma_dist_sf(x, shape, scale, result)
+    end if
+    status = int(code)
+  end subroutine rm_gamma_dist_sf_f64
+
+  subroutine rm_gamma_dist_sf_f32(x, shape, scale, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(in) :: shape
+    real(c_float), intent(in) :: scale
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_gamma_dist_sf_f32(x, shape, scale, result, detail)
+    else
+      code = c_gamma_dist_sf_f32(x, shape, scale, result)
+    end if
+    status = int(code)
+  end subroutine rm_gamma_dist_sf_f32
+
+  subroutine rm_gamma_dist_quantile_f64(p, shape, scale, result, status, detail)
+    real(c_double), intent(in) :: p
+    real(c_double), intent(in) :: shape
+    real(c_double), intent(in) :: scale
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_gamma_dist_quantile(p, shape, scale, result, detail)
+    else
+      code = c_gamma_dist_quantile(p, shape, scale, result)
+    end if
+    status = int(code)
+  end subroutine rm_gamma_dist_quantile_f64
+
+  subroutine rm_gamma_dist_quantile_f32(p, shape, scale, result, status, detail)
+    real(c_float), intent(in) :: p
+    real(c_float), intent(in) :: shape
+    real(c_float), intent(in) :: scale
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_gamma_dist_quantile_f32(p, shape, scale, result, detail)
+    else
+      code = c_gamma_dist_quantile_f32(p, shape, scale, result)
+    end if
+    status = int(code)
+  end subroutine rm_gamma_dist_quantile_f32
+
+  subroutine rm_f_quantile_f64(p, d1, d2, result, status, detail)
+    real(c_double), intent(in) :: p
+    real(c_double), intent(in) :: d1
+    real(c_double), intent(in) :: d2
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_f_quantile(p, d1, d2, result, detail)
+    else
+      code = c_f_quantile(p, d1, d2, result)
+    end if
+    status = int(code)
+  end subroutine rm_f_quantile_f64
+
+  subroutine rm_f_quantile_f32(p, d1, d2, result, status, detail)
+    real(c_float), intent(in) :: p
+    real(c_float), intent(in) :: d1
+    real(c_float), intent(in) :: d2
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_f_quantile_f32(p, d1, d2, result, detail)
+    else
+      code = c_f_quantile_f32(p, d1, d2, result)
+    end if
+    status = int(code)
+  end subroutine rm_f_quantile_f32
+
+  subroutine rm_f_quantile_upper_f64(q, d1, d2, result, status, detail)
+    real(c_double), intent(in) :: q
+    real(c_double), intent(in) :: d1
+    real(c_double), intent(in) :: d2
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_f_quantile_upper(q, d1, d2, result, detail)
+    else
+      code = c_f_quantile_upper(q, d1, d2, result)
+    end if
+    status = int(code)
+  end subroutine rm_f_quantile_upper_f64
+
+  subroutine rm_f_quantile_upper_f32(q, d1, d2, result, status, detail)
+    real(c_float), intent(in) :: q
+    real(c_float), intent(in) :: d1
+    real(c_float), intent(in) :: d2
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_f_quantile_upper_f32(q, d1, d2, result, detail)
+    else
+      code = c_f_quantile_upper_f32(q, d1, d2, result)
+    end if
+    status = int(code)
+  end subroutine rm_f_quantile_upper_f32
+
+  subroutine rm_binomial_sf_f64(k, n, p, result, status, detail)
+    real(c_double), intent(in) :: k
+    real(c_double), intent(in) :: n
+    real(c_double), intent(in) :: p
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_binomial_sf(k, n, p, result, detail)
+    else
+      code = c_binomial_sf(k, n, p, result)
+    end if
+    status = int(code)
+  end subroutine rm_binomial_sf_f64
+
+  subroutine rm_binomial_sf_f32(k, n, p, result, status, detail)
+    real(c_float), intent(in) :: k
+    real(c_float), intent(in) :: n
+    real(c_float), intent(in) :: p
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_binomial_sf_f32(k, n, p, result, detail)
+    else
+      code = c_binomial_sf_f32(k, n, p, result)
+    end if
+    status = int(code)
+  end subroutine rm_binomial_sf_f32
+
+  subroutine rm_neg_binomial_cdf_f64(k, r, p, result, status, detail)
+    real(c_double), intent(in) :: k
+    real(c_double), intent(in) :: r
+    real(c_double), intent(in) :: p
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_neg_binomial_cdf(k, r, p, result, detail)
+    else
+      code = c_neg_binomial_cdf(k, r, p, result)
+    end if
+    status = int(code)
+  end subroutine rm_neg_binomial_cdf_f64
+
+  subroutine rm_neg_binomial_cdf_f32(k, r, p, result, status, detail)
+    real(c_float), intent(in) :: k
+    real(c_float), intent(in) :: r
+    real(c_float), intent(in) :: p
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_neg_binomial_cdf_f32(k, r, p, result, detail)
+    else
+      code = c_neg_binomial_cdf_f32(k, r, p, result)
+    end if
+    status = int(code)
+  end subroutine rm_neg_binomial_cdf_f32
+
   subroutine rm_expint_en_f64(n, x, result, status, detail)
     integer(c_int32_t), intent(in) :: n
     real(c_double), intent(in) :: x
@@ -2945,5 +4906,1653 @@ contains
     end if
     status = int(code)
   end subroutine rm_struve_l1_f32
+
+  subroutine rm_bessel_j_nu_f64(nu, x, result, status, detail)
+    real(c_double), intent(in) :: nu
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_bessel_j_nu(nu, x, result, detail)
+    else
+      code = c_bessel_j_nu(nu, x, result)
+    end if
+    status = int(code)
+  end subroutine rm_bessel_j_nu_f64
+
+  subroutine rm_bessel_j_nu_f32(nu, x, result, status, detail)
+    real(c_float), intent(in) :: nu
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_bessel_j_nu_f32(nu, x, result, detail)
+    else
+      code = c_bessel_j_nu_f32(nu, x, result)
+    end if
+    status = int(code)
+  end subroutine rm_bessel_j_nu_f32
+
+  subroutine rm_bessel_y_nu_f64(nu, x, result, status, detail)
+    real(c_double), intent(in) :: nu
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_bessel_y_nu(nu, x, result, detail)
+    else
+      code = c_bessel_y_nu(nu, x, result)
+    end if
+    status = int(code)
+  end subroutine rm_bessel_y_nu_f64
+
+  subroutine rm_bessel_y_nu_f32(nu, x, result, status, detail)
+    real(c_float), intent(in) :: nu
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_bessel_y_nu_f32(nu, x, result, detail)
+    else
+      code = c_bessel_y_nu_f32(nu, x, result)
+    end if
+    status = int(code)
+  end subroutine rm_bessel_y_nu_f32
+
+  subroutine rm_bessel_i_nu_f64(nu, x, result, status, detail)
+    real(c_double), intent(in) :: nu
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_bessel_i_nu(nu, x, result, detail)
+    else
+      code = c_bessel_i_nu(nu, x, result)
+    end if
+    status = int(code)
+  end subroutine rm_bessel_i_nu_f64
+
+  subroutine rm_bessel_i_nu_f32(nu, x, result, status, detail)
+    real(c_float), intent(in) :: nu
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_bessel_i_nu_f32(nu, x, result, detail)
+    else
+      code = c_bessel_i_nu_f32(nu, x, result)
+    end if
+    status = int(code)
+  end subroutine rm_bessel_i_nu_f32
+
+  subroutine rm_bessel_k_nu_f64(nu, x, result, status, detail)
+    real(c_double), intent(in) :: nu
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_bessel_k_nu(nu, x, result, detail)
+    else
+      code = c_bessel_k_nu(nu, x, result)
+    end if
+    status = int(code)
+  end subroutine rm_bessel_k_nu_f64
+
+  subroutine rm_bessel_k_nu_f32(nu, x, result, status, detail)
+    real(c_float), intent(in) :: nu
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_bessel_k_nu_f32(nu, x, result, detail)
+    else
+      code = c_bessel_k_nu_f32(nu, x, result)
+    end if
+    status = int(code)
+  end subroutine rm_bessel_k_nu_f32
+
+  subroutine rm_bessel_i_nu_scaled_f64(nu, x, result, status, detail)
+    real(c_double), intent(in) :: nu
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_bessel_i_nu_scaled(nu, x, result, detail)
+    else
+      code = c_bessel_i_nu_scaled(nu, x, result)
+    end if
+    status = int(code)
+  end subroutine rm_bessel_i_nu_scaled_f64
+
+  subroutine rm_bessel_i_nu_scaled_f32(nu, x, result, status, detail)
+    real(c_float), intent(in) :: nu
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_bessel_i_nu_scaled_f32(nu, x, result, detail)
+    else
+      code = c_bessel_i_nu_scaled_f32(nu, x, result)
+    end if
+    status = int(code)
+  end subroutine rm_bessel_i_nu_scaled_f32
+
+  subroutine rm_bessel_k_nu_scaled_f64(nu, x, result, status, detail)
+    real(c_double), intent(in) :: nu
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_bessel_k_nu_scaled(nu, x, result, detail)
+    else
+      code = c_bessel_k_nu_scaled(nu, x, result)
+    end if
+    status = int(code)
+  end subroutine rm_bessel_k_nu_scaled_f64
+
+  subroutine rm_bessel_k_nu_scaled_f32(nu, x, result, status, detail)
+    real(c_float), intent(in) :: nu
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_bessel_k_nu_scaled_f32(nu, x, result, detail)
+    else
+      code = c_bessel_k_nu_scaled_f32(nu, x, result)
+    end if
+    status = int(code)
+  end subroutine rm_bessel_k_nu_scaled_f32
+
+  subroutine rm_bessel_jy_nu_f64(nu, x, first, second, status, detail)
+    real(c_double), intent(in) :: nu
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: first
+    real(c_double), intent(out) :: second
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    first = 0
+    second = 0
+    if (present(detail)) then
+      code = c_bessel_jy_nu(nu, x, first, second, detail)
+    else
+      code = c_bessel_jy_nu(nu, x, first, second)
+    end if
+    status = int(code)
+  end subroutine rm_bessel_jy_nu_f64
+
+  subroutine rm_bessel_jy_nu_f32(nu, x, first, second, status, detail)
+    real(c_float), intent(in) :: nu
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: first
+    real(c_float), intent(out) :: second
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    first = 0
+    second = 0
+    if (present(detail)) then
+      code = c_bessel_jy_nu_f32(nu, x, first, second, detail)
+    else
+      code = c_bessel_jy_nu_f32(nu, x, first, second)
+    end if
+    status = int(code)
+  end subroutine rm_bessel_jy_nu_f32
+
+  subroutine rm_bessel_ik_nu_f64(nu, x, first, second, status, detail)
+    real(c_double), intent(in) :: nu
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: first
+    real(c_double), intent(out) :: second
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    first = 0
+    second = 0
+    if (present(detail)) then
+      code = c_bessel_ik_nu(nu, x, first, second, detail)
+    else
+      code = c_bessel_ik_nu(nu, x, first, second)
+    end if
+    status = int(code)
+  end subroutine rm_bessel_ik_nu_f64
+
+  subroutine rm_bessel_ik_nu_f32(nu, x, first, second, status, detail)
+    real(c_float), intent(in) :: nu
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: first
+    real(c_float), intent(out) :: second
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    first = 0
+    second = 0
+    if (present(detail)) then
+      code = c_bessel_ik_nu_f32(nu, x, first, second, detail)
+    else
+      code = c_bessel_ik_nu_f32(nu, x, first, second)
+    end if
+    status = int(code)
+  end subroutine rm_bessel_ik_nu_f32
+
+  subroutine rm_bessel_j_zero_f64(n, k, result, status, detail)
+    integer, intent(in) :: n
+    integer, intent(in) :: k
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_bessel_j_zero(int(n, c_int32_t), int(k, c_int32_t), result, detail)
+    else
+      code = c_bessel_j_zero(int(n, c_int32_t), int(k, c_int32_t), result)
+    end if
+    status = int(code)
+  end subroutine rm_bessel_j_zero_f64
+
+  subroutine rm_bessel_j_zero_f32(n, k, result, status, detail)
+    integer, intent(in) :: n
+    integer, intent(in) :: k
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_bessel_j_zero_f32(int(n, c_int32_t), int(k, c_int32_t), result, detail)
+    else
+      code = c_bessel_j_zero_f32(int(n, c_int32_t), int(k, c_int32_t), result)
+    end if
+    status = int(code)
+  end subroutine rm_bessel_j_zero_f32
+
+  subroutine rm_bessel_y_zero_f64(n, k, result, status, detail)
+    integer, intent(in) :: n
+    integer, intent(in) :: k
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_bessel_y_zero(int(n, c_int32_t), int(k, c_int32_t), result, detail)
+    else
+      code = c_bessel_y_zero(int(n, c_int32_t), int(k, c_int32_t), result)
+    end if
+    status = int(code)
+  end subroutine rm_bessel_y_zero_f64
+
+  subroutine rm_bessel_y_zero_f32(n, k, result, status, detail)
+    integer, intent(in) :: n
+    integer, intent(in) :: k
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_bessel_y_zero_f32(int(n, c_int32_t), int(k, c_int32_t), result, detail)
+    else
+      code = c_bessel_y_zero_f32(int(n, c_int32_t), int(k, c_int32_t), result)
+    end if
+    status = int(code)
+  end subroutine rm_bessel_y_zero_f32
+
+  subroutine rm_bessel_j_prime_zero_f64(n, k, result, status, detail)
+    integer, intent(in) :: n
+    integer, intent(in) :: k
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_bessel_j_prime_zero(int(n, c_int32_t), int(k, c_int32_t), result, detail)
+    else
+      code = c_bessel_j_prime_zero(int(n, c_int32_t), int(k, c_int32_t), result)
+    end if
+    status = int(code)
+  end subroutine rm_bessel_j_prime_zero_f64
+
+  subroutine rm_bessel_j_prime_zero_f32(n, k, result, status, detail)
+    integer, intent(in) :: n
+    integer, intent(in) :: k
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_bessel_j_prime_zero_f32(int(n, c_int32_t), int(k, c_int32_t), result, detail)
+    else
+      code = c_bessel_j_prime_zero_f32(int(n, c_int32_t), int(k, c_int32_t), result)
+    end if
+    status = int(code)
+  end subroutine rm_bessel_j_prime_zero_f32
+
+  subroutine rm_bessel_j_zeros_f64(n, result, status, detail)
+    integer, intent(in) :: n
+    real(c_double), intent(out) :: result(:)
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_bessel_j_zeros(int(n, c_int32_t), result, int(size(result), c_int64_t), detail)
+    else
+      code = c_bessel_j_zeros(int(n, c_int32_t), result, int(size(result), c_int64_t))
+    end if
+    status = int(code)
+  end subroutine rm_bessel_j_zeros_f64
+
+  subroutine rm_bessel_j_zeros_f32(n, result, status, detail)
+    integer, intent(in) :: n
+    real(c_float), intent(out) :: result(:)
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_bessel_j_zeros_f32(int(n, c_int32_t), result, int(size(result), c_int64_t), detail)
+    else
+      code = c_bessel_j_zeros_f32(int(n, c_int32_t), result, int(size(result), c_int64_t))
+    end if
+    status = int(code)
+  end subroutine rm_bessel_j_zeros_f32
+
+  subroutine rm_airy_ai_f64(x, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_airy_ai(x, result, detail)
+    else
+      code = c_airy_ai(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_airy_ai_f64
+
+  subroutine rm_airy_ai_f32(x, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_airy_ai_f32(x, result, detail)
+    else
+      code = c_airy_ai_f32(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_airy_ai_f32
+
+  subroutine rm_airy_aip_f64(x, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_airy_aip(x, result, detail)
+    else
+      code = c_airy_aip(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_airy_aip_f64
+
+  subroutine rm_airy_aip_f32(x, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_airy_aip_f32(x, result, detail)
+    else
+      code = c_airy_aip_f32(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_airy_aip_f32
+
+  subroutine rm_airy_bi_f64(x, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_airy_bi(x, result, detail)
+    else
+      code = c_airy_bi(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_airy_bi_f64
+
+  subroutine rm_airy_bi_f32(x, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_airy_bi_f32(x, result, detail)
+    else
+      code = c_airy_bi_f32(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_airy_bi_f32
+
+  subroutine rm_airy_bip_f64(x, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_airy_bip(x, result, detail)
+    else
+      code = c_airy_bip(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_airy_bip_f64
+
+  subroutine rm_airy_bip_f32(x, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_airy_bip_f32(x, result, detail)
+    else
+      code = c_airy_bip_f32(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_airy_bip_f32
+
+  subroutine rm_airy_aie_f64(x, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_airy_aie(x, result, detail)
+    else
+      code = c_airy_aie(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_airy_aie_f64
+
+  subroutine rm_airy_aie_f32(x, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_airy_aie_f32(x, result, detail)
+    else
+      code = c_airy_aie_f32(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_airy_aie_f32
+
+  subroutine rm_airy_aipe_f64(x, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_airy_aipe(x, result, detail)
+    else
+      code = c_airy_aipe(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_airy_aipe_f64
+
+  subroutine rm_airy_aipe_f32(x, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_airy_aipe_f32(x, result, detail)
+    else
+      code = c_airy_aipe_f32(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_airy_aipe_f32
+
+  subroutine rm_airy_bie_f64(x, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_airy_bie(x, result, detail)
+    else
+      code = c_airy_bie(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_airy_bie_f64
+
+  subroutine rm_airy_bie_f32(x, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_airy_bie_f32(x, result, detail)
+    else
+      code = c_airy_bie_f32(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_airy_bie_f32
+
+  subroutine rm_airy_bipe_f64(x, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_airy_bipe(x, result, detail)
+    else
+      code = c_airy_bipe(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_airy_bipe_f64
+
+  subroutine rm_airy_bipe_f32(x, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_airy_bipe_f32(x, result, detail)
+    else
+      code = c_airy_bipe_f32(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_airy_bipe_f32
+
+  subroutine rm_bessel_j0_f64(x, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_bessel_j0(x, result, detail)
+    else
+      code = c_bessel_j0(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_bessel_j0_f64
+
+  subroutine rm_bessel_j0_f32(x, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_bessel_j0_f32(x, result, detail)
+    else
+      code = c_bessel_j0_f32(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_bessel_j0_f32
+
+  subroutine rm_bessel_j1_f64(x, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_bessel_j1(x, result, detail)
+    else
+      code = c_bessel_j1(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_bessel_j1_f64
+
+  subroutine rm_bessel_j1_f32(x, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_bessel_j1_f32(x, result, detail)
+    else
+      code = c_bessel_j1_f32(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_bessel_j1_f32
+
+  subroutine rm_bessel_y0_f64(x, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_bessel_y0(x, result, detail)
+    else
+      code = c_bessel_y0(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_bessel_y0_f64
+
+  subroutine rm_bessel_y0_f32(x, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_bessel_y0_f32(x, result, detail)
+    else
+      code = c_bessel_y0_f32(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_bessel_y0_f32
+
+  subroutine rm_bessel_y1_f64(x, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_bessel_y1(x, result, detail)
+    else
+      code = c_bessel_y1(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_bessel_y1_f64
+
+  subroutine rm_bessel_y1_f32(x, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_bessel_y1_f32(x, result, detail)
+    else
+      code = c_bessel_y1_f32(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_bessel_y1_f32
+
+  subroutine rm_bessel_i0_f64(x, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_bessel_i0(x, result, detail)
+    else
+      code = c_bessel_i0(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_bessel_i0_f64
+
+  subroutine rm_bessel_i0_f32(x, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_bessel_i0_f32(x, result, detail)
+    else
+      code = c_bessel_i0_f32(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_bessel_i0_f32
+
+  subroutine rm_bessel_i1_f64(x, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_bessel_i1(x, result, detail)
+    else
+      code = c_bessel_i1(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_bessel_i1_f64
+
+  subroutine rm_bessel_i1_f32(x, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_bessel_i1_f32(x, result, detail)
+    else
+      code = c_bessel_i1_f32(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_bessel_i1_f32
+
+  subroutine rm_bessel_i0e_f64(x, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_bessel_i0e(x, result, detail)
+    else
+      code = c_bessel_i0e(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_bessel_i0e_f64
+
+  subroutine rm_bessel_i0e_f32(x, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_bessel_i0e_f32(x, result, detail)
+    else
+      code = c_bessel_i0e_f32(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_bessel_i0e_f32
+
+  subroutine rm_bessel_i1e_f64(x, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_bessel_i1e(x, result, detail)
+    else
+      code = c_bessel_i1e(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_bessel_i1e_f64
+
+  subroutine rm_bessel_i1e_f32(x, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_bessel_i1e_f32(x, result, detail)
+    else
+      code = c_bessel_i1e_f32(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_bessel_i1e_f32
+
+  subroutine rm_bessel_k0_f64(x, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_bessel_k0(x, result, detail)
+    else
+      code = c_bessel_k0(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_bessel_k0_f64
+
+  subroutine rm_bessel_k0_f32(x, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_bessel_k0_f32(x, result, detail)
+    else
+      code = c_bessel_k0_f32(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_bessel_k0_f32
+
+  subroutine rm_bessel_k1_f64(x, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_bessel_k1(x, result, detail)
+    else
+      code = c_bessel_k1(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_bessel_k1_f64
+
+  subroutine rm_bessel_k1_f32(x, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_bessel_k1_f32(x, result, detail)
+    else
+      code = c_bessel_k1_f32(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_bessel_k1_f32
+
+  subroutine rm_bessel_k0e_f64(x, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_bessel_k0e(x, result, detail)
+    else
+      code = c_bessel_k0e(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_bessel_k0e_f64
+
+  subroutine rm_bessel_k0e_f32(x, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_bessel_k0e_f32(x, result, detail)
+    else
+      code = c_bessel_k0e_f32(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_bessel_k0e_f32
+
+  subroutine rm_bessel_k1e_f64(x, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_bessel_k1e(x, result, detail)
+    else
+      code = c_bessel_k1e(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_bessel_k1e_f64
+
+  subroutine rm_bessel_k1e_f32(x, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_bessel_k1e_f32(x, result, detail)
+    else
+      code = c_bessel_k1e_f32(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_bessel_k1e_f32
+
+  subroutine rm_cosm1_f64(x, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_cosm1(x, result, detail)
+    else
+      code = c_cosm1(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_cosm1_f64
+
+  subroutine rm_cosm1_f32(x, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_cosm1_f32(x, result, detail)
+    else
+      code = c_cosm1_f32(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_cosm1_f32
+
+  subroutine rm_expit_f64(x, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_expit(x, result, detail)
+    else
+      code = c_expit(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_expit_f64
+
+  subroutine rm_expit_f32(x, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_expit_f32(x, result, detail)
+    else
+      code = c_expit_f32(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_expit_f32
+
+  subroutine rm_exprel_f64(x, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_exprel(x, result, detail)
+    else
+      code = c_exprel(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_exprel_f64
+
+  subroutine rm_exprel_f32(x, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_exprel_f32(x, result, detail)
+    else
+      code = c_exprel_f32(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_exprel_f32
+
+  subroutine rm_log1mexp_f64(x, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_log1mexp(x, result, detail)
+    else
+      code = c_log1mexp(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_log1mexp_f64
+
+  subroutine rm_log1mexp_f32(x, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_log1mexp_f32(x, result, detail)
+    else
+      code = c_log1mexp_f32(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_log1mexp_f32
+
+  subroutine rm_log1pexp_f64(x, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_log1pexp(x, result, detail)
+    else
+      code = c_log1pexp(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_log1pexp_f64
+
+  subroutine rm_log1pexp_f32(x, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_log1pexp_f32(x, result, detail)
+    else
+      code = c_log1pexp_f32(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_log1pexp_f32
+
+  subroutine rm_log1pmx_f64(x, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_log1pmx(x, result, detail)
+    else
+      code = c_log1pmx(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_log1pmx_f64
+
+  subroutine rm_log1pmx_f32(x, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_log1pmx_f32(x, result, detail)
+    else
+      code = c_log1pmx_f32(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_log1pmx_f32
+
+  subroutine rm_log_expit_f64(x, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_log_expit(x, result, detail)
+    else
+      code = c_log_expit(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_log_expit_f64
+
+  subroutine rm_log_expit_f32(x, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_log_expit_f32(x, result, detail)
+    else
+      code = c_log_expit_f32(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_log_expit_f32
+
+  subroutine rm_logit_f64(p, result, status, detail)
+    real(c_double), intent(in) :: p
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_logit(p, result, detail)
+    else
+      code = c_logit(p, result)
+    end if
+    status = int(code)
+  end subroutine rm_logit_f64
+
+  subroutine rm_logit_f32(p, result, status, detail)
+    real(c_float), intent(in) :: p
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_logit_f32(p, result, detail)
+    else
+      code = c_logit_f32(p, result)
+    end if
+    status = int(code)
+  end subroutine rm_logit_f32
+
+  subroutine rm_logaddexp_f64(a, b, result, status, detail)
+    real(c_double), intent(in) :: a
+    real(c_double), intent(in) :: b
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_logaddexp(a, b, result, detail)
+    else
+      code = c_logaddexp(a, b, result)
+    end if
+    status = int(code)
+  end subroutine rm_logaddexp_f64
+
+  subroutine rm_logaddexp_f32(a, b, result, status, detail)
+    real(c_float), intent(in) :: a
+    real(c_float), intent(in) :: b
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_logaddexp_f32(a, b, result, detail)
+    else
+      code = c_logaddexp_f32(a, b, result)
+    end if
+    status = int(code)
+  end subroutine rm_logaddexp_f32
+
+  subroutine rm_hypot3_f64(x, y, z, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(in) :: y
+    real(c_double), intent(in) :: z
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_hypot3(x, y, z, result, detail)
+    else
+      code = c_hypot3(x, y, z, result)
+    end if
+    status = int(code)
+  end subroutine rm_hypot3_f64
+
+  subroutine rm_hypot3_f32(x, y, z, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(in) :: y
+    real(c_float), intent(in) :: z
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_hypot3_f32(x, y, z, result, detail)
+    else
+      code = c_hypot3_f32(x, y, z, result)
+    end if
+    status = int(code)
+  end subroutine rm_hypot3_f32
+
+  subroutine rm_airy_f64(x, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result(4)
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_airy(x, result, detail)
+    else
+      code = c_airy(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_airy_f64
+
+  subroutine rm_airy_f32(x, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result(4)
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_airy_f32(x, result, detail)
+    else
+      code = c_airy_f32(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_airy_f32
+
+  subroutine rm_airy_scaled_f64(x, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result(4)
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_airy_scaled(x, result, detail)
+    else
+      code = c_airy_scaled(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_airy_scaled_f64
+
+  subroutine rm_airy_scaled_f32(x, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result(4)
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_airy_scaled_f32(x, result, detail)
+    else
+      code = c_airy_scaled_f32(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_airy_scaled_f32
+
+  subroutine rm_bessel_j_fill_f64(x, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result(:)
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_bessel_j_fill(x, result, int(size(result), c_int64_t), detail)
+    else
+      code = c_bessel_j_fill(x, result, int(size(result), c_int64_t))
+    end if
+    status = int(code)
+  end subroutine rm_bessel_j_fill_f64
+
+  subroutine rm_bessel_j_fill_f32(x, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result(:)
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_bessel_j_fill_f32(x, result, int(size(result), c_int64_t), detail)
+    else
+      code = c_bessel_j_fill_f32(x, result, int(size(result), c_int64_t))
+    end if
+    status = int(code)
+  end subroutine rm_bessel_j_fill_f32
+
+  subroutine rm_bessel_y_fill_f64(x, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result(:)
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_bessel_y_fill(x, result, int(size(result), c_int64_t), detail)
+    else
+      code = c_bessel_y_fill(x, result, int(size(result), c_int64_t))
+    end if
+    status = int(code)
+  end subroutine rm_bessel_y_fill_f64
+
+  subroutine rm_bessel_y_fill_f32(x, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result(:)
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_bessel_y_fill_f32(x, result, int(size(result), c_int64_t), detail)
+    else
+      code = c_bessel_y_fill_f32(x, result, int(size(result), c_int64_t))
+    end if
+    status = int(code)
+  end subroutine rm_bessel_y_fill_f32
+
+  subroutine rm_bessel_i_fill_f64(x, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result(:)
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_bessel_i_fill(x, result, int(size(result), c_int64_t), detail)
+    else
+      code = c_bessel_i_fill(x, result, int(size(result), c_int64_t))
+    end if
+    status = int(code)
+  end subroutine rm_bessel_i_fill_f64
+
+  subroutine rm_bessel_i_fill_f32(x, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result(:)
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_bessel_i_fill_f32(x, result, int(size(result), c_int64_t), detail)
+    else
+      code = c_bessel_i_fill_f32(x, result, int(size(result), c_int64_t))
+    end if
+    status = int(code)
+  end subroutine rm_bessel_i_fill_f32
+
+  subroutine rm_bessel_ie_fill_f64(x, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result(:)
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_bessel_ie_fill(x, result, int(size(result), c_int64_t), detail)
+    else
+      code = c_bessel_ie_fill(x, result, int(size(result), c_int64_t))
+    end if
+    status = int(code)
+  end subroutine rm_bessel_ie_fill_f64
+
+  subroutine rm_bessel_ie_fill_f32(x, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result(:)
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_bessel_ie_fill_f32(x, result, int(size(result), c_int64_t), detail)
+    else
+      code = c_bessel_ie_fill_f32(x, result, int(size(result), c_int64_t))
+    end if
+    status = int(code)
+  end subroutine rm_bessel_ie_fill_f32
+
+  subroutine rm_bessel_k_fill_f64(x, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result(:)
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_bessel_k_fill(x, result, int(size(result), c_int64_t), detail)
+    else
+      code = c_bessel_k_fill(x, result, int(size(result), c_int64_t))
+    end if
+    status = int(code)
+  end subroutine rm_bessel_k_fill_f64
+
+  subroutine rm_bessel_k_fill_f32(x, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result(:)
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_bessel_k_fill_f32(x, result, int(size(result), c_int64_t), detail)
+    else
+      code = c_bessel_k_fill_f32(x, result, int(size(result), c_int64_t))
+    end if
+    status = int(code)
+  end subroutine rm_bessel_k_fill_f32
+
+  subroutine rm_bessel_ke_fill_f64(x, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result(:)
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_bessel_ke_fill(x, result, int(size(result), c_int64_t), detail)
+    else
+      code = c_bessel_ke_fill(x, result, int(size(result), c_int64_t))
+    end if
+    status = int(code)
+  end subroutine rm_bessel_ke_fill_f64
+
+  subroutine rm_bessel_ke_fill_f32(x, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result(:)
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_bessel_ke_fill_f32(x, result, int(size(result), c_int64_t), detail)
+    else
+      code = c_bessel_ke_fill_f32(x, result, int(size(result), c_int64_t))
+    end if
+    status = int(code)
+  end subroutine rm_bessel_ke_fill_f32
+
+  subroutine rm_airy_ai_zeros_f64(result, status, detail)
+    real(c_double), intent(out) :: result(:)
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_airy_ai_zeros(result, int(size(result), c_int64_t), detail)
+    else
+      code = c_airy_ai_zeros(result, int(size(result), c_int64_t))
+    end if
+    status = int(code)
+  end subroutine rm_airy_ai_zeros_f64
+
+  subroutine rm_airy_ai_zeros_f32(result, status, detail)
+    real(c_float), intent(out) :: result(:)
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_airy_ai_zeros_f32(result, int(size(result), c_int64_t), detail)
+    else
+      code = c_airy_ai_zeros_f32(result, int(size(result), c_int64_t))
+    end if
+    status = int(code)
+  end subroutine rm_airy_ai_zeros_f32
+
+  subroutine rm_airy_aip_zeros_f64(result, status, detail)
+    real(c_double), intent(out) :: result(:)
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_airy_aip_zeros(result, int(size(result), c_int64_t), detail)
+    else
+      code = c_airy_aip_zeros(result, int(size(result), c_int64_t))
+    end if
+    status = int(code)
+  end subroutine rm_airy_aip_zeros_f64
+
+  subroutine rm_airy_aip_zeros_f32(result, status, detail)
+    real(c_float), intent(out) :: result(:)
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_airy_aip_zeros_f32(result, int(size(result), c_int64_t), detail)
+    else
+      code = c_airy_aip_zeros_f32(result, int(size(result), c_int64_t))
+    end if
+    status = int(code)
+  end subroutine rm_airy_aip_zeros_f32
+
+  subroutine rm_airy_bi_zeros_f64(result, status, detail)
+    real(c_double), intent(out) :: result(:)
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_airy_bi_zeros(result, int(size(result), c_int64_t), detail)
+    else
+      code = c_airy_bi_zeros(result, int(size(result), c_int64_t))
+    end if
+    status = int(code)
+  end subroutine rm_airy_bi_zeros_f64
+
+  subroutine rm_airy_bi_zeros_f32(result, status, detail)
+    real(c_float), intent(out) :: result(:)
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_airy_bi_zeros_f32(result, int(size(result), c_int64_t), detail)
+    else
+      code = c_airy_bi_zeros_f32(result, int(size(result), c_int64_t))
+    end if
+    status = int(code)
+  end subroutine rm_airy_bi_zeros_f32
+
+  subroutine rm_airy_bip_zeros_f64(result, status, detail)
+    real(c_double), intent(out) :: result(:)
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_airy_bip_zeros(result, int(size(result), c_int64_t), detail)
+    else
+      code = c_airy_bip_zeros(result, int(size(result), c_int64_t))
+    end if
+    status = int(code)
+  end subroutine rm_airy_bip_zeros_f64
+
+  subroutine rm_airy_bip_zeros_f32(result, status, detail)
+    real(c_float), intent(out) :: result(:)
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_airy_bip_zeros_f32(result, int(size(result), c_int64_t), detail)
+    else
+      code = c_airy_bip_zeros_f32(result, int(size(result), c_int64_t))
+    end if
+    status = int(code)
+  end subroutine rm_airy_bip_zeros_f32
 
 end module ricemath_special

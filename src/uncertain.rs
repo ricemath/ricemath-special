@@ -11,185 +11,10 @@ use core::fmt;
 use crate::error::Error;
 use crate::float::Float;
 
-/// A measured number: a value and its standard deviation.
-///
-/// # Usage
-///
-/// Make one with [`Measured::new`] or, for an exact number, [`Measured::exact`].
-///
-/// # Examples
-///
-/// ```
-/// use ricemath_special::uncertain::Measured;
-/// let m = Measured::new(0.5_f64, 0.01).unwrap();
-/// assert_eq!(m.value(), 0.5);
-/// assert!(Measured::new(0.5_f64, -1.0).is_err());
-/// ```
-///
-/// # See also
-///
-/// [`Uncertain`]: the result of a `_u` call.
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Measured<T> {
-    value: T,
-    std_dev: T,
-}
-
-impl<T: Float> Measured<T> {
-    /// A measured number. The value is not checked here: the function that gets it checks the range.
-    ///
-    /// # Usage
-    ///
-    /// `std_dev` has the unit of the value. For a temperature it is a difference.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use ricemath_special::uncertain::Measured;
-    /// assert_eq!(Measured::new(1.0_f64, 0.0).unwrap().std_dev(), 0.0);
-    /// ```
-    ///
-    /// # See also
-    ///
-    /// [`Measured::exact`].
-    ///
-    /// # Errors
-    ///
-    /// `BadStdDev` when `std_dev` is negative, infinite or NaN.
-    pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
-        if std_dev >= T::ZERO && std_dev.is_finite() {
-            Ok(Self { value, std_dev })
-        } else {
-            Err(UncertainError::BadStdDev { input: "" })
-        }
-    }
-
-    /// An exact number: the standard deviation is 0.
-    ///
-    /// # Usage
-    ///
-    /// Use it for an input that has no uncertainty.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use ricemath_special::uncertain::Measured;
-    /// assert_eq!(Measured::exact(2.0_f64).std_dev(), 0.0);
-    /// ```
-    ///
-    /// # See also
-    ///
-    /// [`Measured::new`].
-    pub fn exact(value: T) -> Self {
-        Self {
-            value,
-            std_dev: T::ZERO,
-        }
-    }
-
-    /// The value.
-    ///
-    /// # Usage
-    ///
-    /// Read the nominal value.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use ricemath_special::uncertain::Measured;
-    /// assert_eq!(Measured::exact(2.0_f64).value(), 2.0);
-    /// ```
-    ///
-    /// # See also
-    ///
-    /// [`Measured::std_dev`].
-    pub fn value(&self) -> T {
-        self.value
-    }
-
-    /// The standard deviation.
-    ///
-    /// # Usage
-    ///
-    /// Read the standard deviation.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use ricemath_special::uncertain::Measured;
-    /// assert_eq!(Measured::new(2.0_f64, 0.5).unwrap().std_dev(), 0.5);
-    /// ```
-    ///
-    /// # See also
-    ///
-    /// [`Measured::value`].
-    pub fn std_dev(&self) -> T {
-        self.std_dev
-    }
-}
-
-/// The kind of a warning.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-#[non_exhaustive]
-pub enum WarningKind {
-    /// The nominal value plus or minus 2 standard deviations leaves the range of an input.
-    NearLimit,
-}
-
-/// A warning that names the input.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Warning {
-    /// The kind.
-    pub kind: WarningKind,
-    /// The name of the input.
-    pub input: &'static str,
-}
-
-impl fmt::Display for Warning {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self.kind {
-            WarningKind::NearLimit => write!(f, "near_limit: {}", self.input),
-        }
-    }
-}
-
-/// The result of a `_u` call: value, standard deviation and an optional warning.
-#[derive(Debug, Clone, Copy, PartialEq)]
-#[must_use]
-pub struct Uncertain<T> {
-    /// The value, with the bits of the plain result.
-    pub value: T,
-    /// The standard deviation.
-    pub std_dev: T,
-    /// A warning, when there is one.
-    pub warning: Option<Warning>,
-}
-
-impl<T: Float> fmt::Display for Uncertain<T> {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{} +/- {}", self.value, self.std_dev)?;
-        match self.warning {
-            Some(w) => write!(f, " (warning: {w})"),
-            None => Ok(()),
-        }
-    }
-}
-
-/// An output that has no valid standard deviation, with the reason.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Unavailable {
-    /// The reason.
-    pub reason: &'static str,
-}
-
-impl fmt::Display for Unavailable {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "unavailable: {}", self.reason)
-    }
-}
-
-/// One output of a function with more outputs.
-pub type Field<T> = Result<Uncertain<T>, Unavailable>;
+// The measured-value types are shared by the ricemath libraries: they come from `ricemath-core`
+// (alias `num_core`) and are exported again at the same public paths as before.
+pub use num_core::Fraction;
+pub use num_core::measured::{Field, Measured, Unavailable, Uncertain, Warning, WarningKind};
 
 /// The error of an uncertain call.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -228,6 +53,20 @@ impl fmt::Display for UncertainError {
 }
 
 impl core::error::Error for UncertainError {}
+
+impl From<num_core::measured::UncertainError> for UncertainError {
+    fn from(e: num_core::measured::UncertainError) -> Self {
+        use num_core::measured::UncertainError as Shared;
+        match e {
+            Shared::BadStdDev { input } => Self::BadStdDev { input },
+            Shared::BadCorrelation { reason } => Self::BadCorrelation { reason },
+            Shared::Unavailable(u) => Self::Unavailable(u),
+            _ => Self::BadCorrelation {
+                reason: "is not valid",
+            },
+        }
+    }
+}
 
 impl From<Error> for UncertainError {
     fn from(e: Error) -> Self {
@@ -357,19 +196,19 @@ pub(crate) fn unary<T: Float>(
     plain: fn(T) -> Result<T, Error>,
     rule: &Rule,
 ) -> Result<Uncertain<T>, UncertainError> {
-    let (y, g) = slope(x.value, x.std_dev, plain, rule)?;
-    if x.std_dev == T::ZERO {
+    let (y, g) = slope(x.value(), x.std_dev(), plain, rule)?;
+    if x.std_dev() == T::ZERO {
         return Ok(Uncertain {
             value: y,
             std_dev: T::ZERO,
             warning: None,
         });
     }
-    let sd = T::from_f64(g.abs() * x.std_dev.to_f64());
+    let sd = T::from_f64(g.abs() * x.std_dev().to_f64());
     if !g.is_finite() || !sd.is_finite() {
         return Err(UncertainError::Unavailable(NO_SLOPE));
     }
-    let (xv, sv) = (x.value.to_f64(), x.std_dev.to_f64());
+    let (xv, sv) = (x.value().to_f64(), x.std_dev().to_f64());
     let warning = match rule.range {
         Some((name, lo, hi)) if xv - 2.0 * sv <= lo || xv + 2.0 * sv >= hi => Some(Warning {
             kind: WarningKind::NearLimit,

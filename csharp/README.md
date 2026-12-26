@@ -385,6 +385,198 @@ The library may reject orders within that range if the mathematical method does 
 
 **It fails when:** `a`, `b` or `p` is not valid (invalid input). The solver does not converge (no convergence). A step has no finite value (no value).
 
+### Chi2Cdf
+
+`double Chi2Cdf(double x, double k)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Chance that a chi-square value with `k` degrees of freedom is at most `x`.
+
+**Inputs:** `x`: value, no unit, finite and at least 0. `k`: degrees of freedom, no unit, finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+### Chi2Sf
+
+`double Chi2Sf(double x, double k)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Chance that a chi-square value is above `x`: the p-value of a chi-square test.
+
+**Inputs:** `x`: value, no unit, finite and at least 0. `k`: degrees of freedom, finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+### ChiSquareQuantile
+
+`double ChiSquareQuantile(double p, double k)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** The `x` where the chi-square chance of at most `x` is `p`.
+
+**Inputs:** `p`: chance from 0 to 1. `k`: degrees of freedom, finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+### ChiSquareQuantileUpper
+
+`double ChiSquareQuantileUpper(double q, double k)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** The `x` where the chi-square chance of more than `x` is `q`: a critical value from a p-value.
+
+**Inputs:** `q`: upper-tail chance from 0 to 1. `k`: degrees of freedom, finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+### PoissonCdf
+
+`double PoissonCdf(double k, double mean)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Chance of at most `k` events when `mean` events are expected.
+
+**Inputs:** `k`: whole number of events, 0 or more. `mean`: expected count, finite and at least 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+### PoissonSf
+
+`double PoissonSf(double k, double mean)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Chance of more than `k` events when `mean` events are expected.
+
+**Inputs:** As `poisson_cdf`.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+### StudentTSf
+
+`double StudentTSf(double t, double df)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Chance that a Student t value is above `t`.
+
+**Inputs:** `t`: finite, no unit. `df`: degrees of freedom, finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+### StudentTPpf
+
+`double StudentTPpf(double p, double df)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** The `t` where the chance of at most `t` is `p` (the Student t quantile; `student_t_quantile` of the task text).
+
+**Inputs:** `p`: chance, greater than 0 and less than 1. `df`: finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+### StudentTTwoSidedQuantile
+
+`double StudentTTwoSidedQuantile(double confidence, double df)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Critical value of a two-sided Student t interval.
+
+**Inputs:** `confidence`: from 0 to 1. `df`: finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+### GammaDistCdf
+
+`double GammaDistCdf(double x, double shape, double scale)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Chance that a gamma value is at most `x`.
+
+**Inputs:** `x`: value in the unit of `scale`, finite and at least 0. `shape` and `scale`: finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+### GammaDistSf
+
+`double GammaDistSf(double x, double shape, double scale)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Chance that a gamma value is above `x`.
+
+**Inputs:** As `gamma_dist_cdf`.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+### GammaDistQuantile
+
+`double GammaDistQuantile(double p, double shape, double scale)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** The `x` where the gamma chance of at most `x` is `p`.
+
+**Inputs:** `p`: chance from 0 to 1. `shape` and `scale`: finite and greater than 0; the result has the unit of `scale`.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+### FQuantile
+
+`double FQuantile(double p, double d1, double d2)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** The `x` where the F chance of at most `x` is `p`.
+
+**Inputs:** `p`: from 0 to 1. `d1`, `d2`: degrees of freedom, finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+### FQuantileUpper
+
+`double FQuantileUpper(double q, double d1, double d2)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** The `x` where the F chance of more than `x` is `q` (an F critical value).
+
+**Inputs:** `q`: from 0 to 1. `d1`, `d2`: finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+### BinomialSf
+
+`double BinomialSf(double k, double n, double p)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Chance of more than `k` successes in `n` trials.
+
+**Inputs:** `k`, `n`: whole numbers, `n` at least 0. `p`: success chance from 0 to 1.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+### NegBinomialCdf
+
+`double NegBinomialCdf(double k, double r, double p)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Chance of at most `k` failures before the `r`-th success.
+
+**Inputs:** `k`: whole number, 0 or more. `r`: finite and greater than 0. `p`: success chance from 0 to 1.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
 ### Log1pexp
 
 `double Log1pexp(double x)` and an overload with `float` arguments and a `float` result.
@@ -1613,11 +1805,123 @@ Gives the sine integral Si(x) and the cosine integral Ci(x) as a pair in one cal
 
 Calls the C function `rm_special_sin_cos_integral`. An input that the library cannot use throws `SpecialException`.
 
+### ZetaComplex
+
+`(double Re, double Im) ZetaComplex(double re, double im)` and an overload with `float` arguments and a `(float Re, float Im)` result.
+
+**In plain words:** The Riemann zeta function of s = re + i im.
+
+**Inputs:** re and im are finite real numbers. s = 1 has no value. All values have no unit.
+
+**Result:** a pair (Re, Im).
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### HurwitzZetaComplex
+
+`(double Re, double Im) HurwitzZetaComplex(double re, double im, double a)` and an overload with `float` arguments and a `(float Re, float Im)` result.
+
+**In plain words:** The Hurwitz zeta function of s = re + i im with shift a.
+
+**Inputs:** re and im are finite real numbers; a is finite and greater than 0. All values have no unit.
+
+**Result:** a pair (Re, Im).
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### RiemannSiegelTheta
+
+`double RiemannSiegelTheta(double t)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** The Riemann-Siegel theta function of t.
+
+**Inputs:** t is a finite real number. The value is in radians.
+
+**Result:** theta(t).
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### HardyZ
+
+`double HardyZ(double t)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** The Hardy Z function of t, a real function whose zeros are the zeros of zeta on the critical line.
+
+**Inputs:** t is a finite real number. All values have no unit.
+
+**Result:** Z(t).
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### GramPoint
+
+`double GramPoint(int n)` and `float GramPointF32(int n)`, which has the same inputs and a `float` result.
+
+**In plain words:** The n-th Gram point, where theta(t) = n pi.
+
+**Inputs:** n is an integer from -1 upward, passed as a Java int.
+
+**Result:** the Gram point t.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### ZetaZero
+
+`double ZetaZero(uint n)` and `float ZetaZeroF32(uint n)`, which has the same inputs and a `float` result.
+
+**In plain words:** The imaginary part of the n-th nontrivial zero of zeta.
+
+**Inputs:** n is an integer from 1, passed as a C# `uint`.
+
+**Result:** the height t of the zero.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### StieltjesGamma
+
+`double StieltjesGamma(uint k)` and `float StieltjesGammaF32(uint k)`, which has the same inputs and a `float` result.
+
+**In plain words:** The Stieltjes constant of order k.
+
+**Inputs:** k is an integer from 0, passed as a C# `uint`.
+
+**Result:** gamma_k.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### DirichletL
+
+`(double Re, double Im) DirichletL(double re, double im, uint q, uint n)` and an overload with `float` arguments and a `(float Re, float Im)` result.
+
+**In plain words:** The Dirichlet L-function of s = re + i im for the character with the Conrey label q, n.
+
+**Inputs:** re and im are finite real numbers; q and n are integers passed as C# `uint` values.
+
+**Result:** a pair (Re, Im).
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### DirichletCharacterValue
+
+`(double Re, double Im) DirichletCharacterValue(uint q, uint n, uint m)` and an overload with `float` arguments and a `(float Re, float Im)` result.
+
+**In plain words:** The value chi(m) of the character with the Conrey label q, n.
+
+**Inputs:** q, n and m are integers passed as C# `uint` values.
+
+**Result:** a pair (Re, Im).
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
 ### BesselJNu
 
 `double BesselJNu(double nu, double x)` and an overload with `float` arguments and a `float` result.
 
+<<<<<<< HEAD
 Gives the Bessel function of the first kind of real order, J_nu(x).
+=======
+Gives the Bessel function of real order nu. See the C function for the domain.
+>>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
 
 Calls the C function `rm_special_bessel_j_nu`. An input that the library cannot use throws `SpecialException`.
 
@@ -1625,7 +1929,11 @@ Calls the C function `rm_special_bessel_j_nu`. An input that the library cannot 
 
 `double BesselYNu(double nu, double x)` and an overload with `float` arguments and a `float` result.
 
+<<<<<<< HEAD
 Gives the Bessel function of the second kind of real order, Y_nu(x).
+=======
+Gives the Bessel function of real order nu. See the C function for the domain.
+>>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
 
 Calls the C function `rm_special_bessel_y_nu`. An input that the library cannot use throws `SpecialException`.
 
@@ -1633,7 +1941,11 @@ Calls the C function `rm_special_bessel_y_nu`. An input that the library cannot 
 
 `double BesselINu(double nu, double x)` and an overload with `float` arguments and a `float` result.
 
+<<<<<<< HEAD
 Gives the modified Bessel function of the first kind of real order, I_nu(x).
+=======
+Gives the Bessel function of real order nu. See the C function for the domain.
+>>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
 
 Calls the C function `rm_special_bessel_i_nu`. An input that the library cannot use throws `SpecialException`.
 
@@ -1641,7 +1953,11 @@ Calls the C function `rm_special_bessel_i_nu`. An input that the library cannot 
 
 `double BesselKNu(double nu, double x)` and an overload with `float` arguments and a `float` result.
 
+<<<<<<< HEAD
 Gives the modified Bessel function of the second kind of real order, K_nu(x).
+=======
+Gives the Bessel function of real order nu. See the C function for the domain.
+>>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
 
 Calls the C function `rm_special_bessel_k_nu`. An input that the library cannot use throws `SpecialException`.
 
@@ -1649,7 +1965,11 @@ Calls the C function `rm_special_bessel_k_nu`. An input that the library cannot 
 
 `double BesselINuScaled(double nu, double x)` and an overload with `float` arguments and a `float` result.
 
+<<<<<<< HEAD
 Gives the exponentially scaled modified Bessel function of the first kind of real order, exp(-|x|) I_nu(x).
+=======
+Gives the Bessel function of real order nu. See the C function for the domain.
+>>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
 
 Calls the C function `rm_special_bessel_i_nu_scaled`. An input that the library cannot use throws `SpecialException`.
 
@@ -1657,7 +1977,11 @@ Calls the C function `rm_special_bessel_i_nu_scaled`. An input that the library 
 
 `double BesselKNuScaled(double nu, double x)` and an overload with `float` arguments and a `float` result.
 
+<<<<<<< HEAD
 Gives the exponentially scaled modified Bessel function of the second kind of real order, exp(x) K_nu(x).
+=======
+Gives the Bessel function of real order nu. See the C function for the domain.
+>>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
 
 Calls the C function `rm_special_bessel_k_nu_scaled`. An input that the library cannot use throws `SpecialException`.
 
@@ -1665,7 +1989,11 @@ Calls the C function `rm_special_bessel_k_nu_scaled`. An input that the library 
 
 `(double, double) BesselJyNu(double nu, double x)` and an overload with `float` arguments and a `float` result.
 
+<<<<<<< HEAD
 Gives J_nu(x) and Y_nu(x) as a pair in one call. It returns a tuple of two values: (J_nu, Y_nu).
+=======
+Gives both functions of real order nu as a pair in one call. It returns a tuple of two values: (J_nu, Y_nu).
+>>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
 
 Calls the C function `rm_special_bessel_jy_nu`. An input that the library cannot use throws `SpecialException`.
 
@@ -1673,31 +2001,47 @@ Calls the C function `rm_special_bessel_jy_nu`. An input that the library cannot
 
 `(double, double) BesselIkNu(double nu, double x)` and an overload with `float` arguments and a `float` result.
 
+<<<<<<< HEAD
 Gives I_nu(x) and K_nu(x) as a pair in one call. It returns a tuple of two values: (I_nu, K_nu).
+=======
+Gives both functions of real order nu as a pair in one call. It returns a tuple of two values: (I_nu, K_nu).
+>>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
 
 Calls the C function `rm_special_bessel_ik_nu`. An input that the library cannot use throws `SpecialException`.
 
 ### BesselJZero
 
-`double BesselJZero(uint n, uint k)` and an overload with `float` arguments and a `float` result.
+`double BesselJZero(uint n, uint k)` and `float BesselJZeroF32(uint n, uint k)`, which has the same inputs and a `float` result.
 
+<<<<<<< HEAD
 Gives the k-th positive zero of J_n, with n and k passed as a C# `uint`.
+=======
+Gives the k-th positive zero of the Bessel function of integer order n. n up to 100 and k from 1 to 1000 are supported; other values throw `SpecialException`.
+>>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
 
 Calls the C function `rm_special_bessel_j_zero`. An input that the library cannot use throws `SpecialException`.
 
 ### BesselYZero
 
-`double BesselYZero(uint n, uint k)` and an overload with `float` arguments and a `float` result.
+`double BesselYZero(uint n, uint k)` and `float BesselYZeroF32(uint n, uint k)`, which has the same inputs and a `float` result.
 
+<<<<<<< HEAD
 Gives the k-th positive zero of Y_n, with n and k passed as a C# `uint`.
+=======
+Gives the k-th positive zero of the Bessel function of integer order n. n up to 100 and k from 1 to 1000 are supported; other values throw `SpecialException`.
+>>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
 
 Calls the C function `rm_special_bessel_y_zero`. An input that the library cannot use throws `SpecialException`.
 
 ### BesselJPrimeZero
 
-`double BesselJPrimeZero(uint n, uint k)` and an overload with `float` arguments and a `float` result.
+`double BesselJPrimeZero(uint n, uint k)` and `float BesselJPrimeZeroF32(uint n, uint k)`, which has the same inputs and a `float` result.
 
+<<<<<<< HEAD
 Gives the k-th positive zero of J_n', with n and k passed as a C# `uint`.
+=======
+Gives the k-th positive zero of the Bessel function of integer order n. n up to 100 and k from 1 to 1000 are supported; other values throw `SpecialException`.
+>>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
 
 Calls the C function `rm_special_bessel_j_prime_zero`. An input that the library cannot use throws `SpecialException`.
 
@@ -1705,9 +2049,15 @@ Calls the C function `rm_special_bessel_j_prime_zero`. An input that the library
 
 `double BesselJZeros(uint n, double len)` and an overload with `float` arguments and a `float` result.
 
+<<<<<<< HEAD
 Fills `out` with the first positive zeros of J_n, with n passed as a C# `uint`, and returns `out`.
 
 Calls the C function `rm_special_bessel_j_zeros`. An input that the library cannot use throws `SpecialException`.
+=======
+Fills out with the first zeros of J_n, nearest to 0 first. The length of out is the count.
+
+Calls the C function `rm_special_bessel_j_zeros`. It returns an array that holds the values in order. An input that the library cannot use throws `SpecialException`.
+>>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
 
 ### LogSumExp
 
@@ -1720,6 +2070,14 @@ Calls the C function `rm_special_bessel_j_zeros`. An input that the library cann
 `(double Value, double Sign) LogSumExpWeighted(ReadOnlySpan<double> x, ReadOnlySpan<double> w)` and an overload with `float`.
 
 **In plain words:** Gives ln|sum of w e^x| and the sign of the sum. The spans must have the same length.
+
+### DirichletCharacterInfo
+
+`(bool IsPrincipal, bool IsEven, uint Order, uint Conductor) DirichletCharacterInfo(uint q, uint n)`.
+
+**In plain words:** Gives whether the character with the Conrey label q, n is principal and even, its order and its conductor.
+
+**It fails when:** the label is not valid.
 
 ### Version
 
@@ -1787,6 +2145,17 @@ An output that is unavailable has a `Reason` and `IsAvailable` is false. To read
 `SpecialException` of kind `Unavailable` with the reason.
 `SpecialFunctions.ErfPropagate(values, stdDevs, correlation)` takes spans and an optional correlation matrix in row order.
 Count arguments of a function (such as `k` and `n` of `BinomialCdf`) must have `StdDev` 0.
+
+## Bulk call
+
+`SpecialFunctions.CallArray(name, params double[][] columns)` calculates a whole column with one call into
+the C library. It gives `(double[] Value, int[] Status)` (0 value, 1 invalid input, 2 no value, 3 no
+convergence). A bad row has NaN. A column of length 1 is used for every row. A wrong call throws
+`SpecialException`.
+
+```csharp bulk
+(double[] value, int[] status) = SpecialFunctions.CallArray("ln_gamma", [1, 2.5, double.NaN, 4]);
+```
 
 ## Release notes
 

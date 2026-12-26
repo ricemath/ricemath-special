@@ -1422,6 +1422,17 @@ Call each function as `special.f64.<name>(...)` for `f64` or `special.f32.<name>
 
 - **Method:** The library calculates the function as the Result line defines it.
 
+## Bulk call
+
+`callArray(name, ...columns)` of `m.f64` takes one `Float64Array` for each input and gives
+`{ value: Float64Array, status: Int32Array }`. It makes one call across the wasm boundary for the whole
+column; the loop is inside the module. A bad row has NaN and its code in `status` (0 value, 1 invalid
+input, 2 no value, 3 no convergence). A column of length 1 is used for every row.
+
+```js
+const { value, status } = m.f64.callArray('gamma_p', Float64Array.of(2.5), Float64Array.of(0.5, 1, 2, 4));
+```
+
 ## Measured inputs
 
 A guide for all languages: [numbers with an uncertainty](https://github.com/ricemath/ricemath-special/blob/main/docs/guide/numbers-with-an-uncertainty.md).

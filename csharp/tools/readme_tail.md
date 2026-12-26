@@ -51,6 +51,17 @@ An output that is unavailable has a `Reason` and `IsAvailable` is false. To read
 `SpecialFunctions.ErfPropagate(values, stdDevs, correlation)` takes spans and an optional correlation matrix in row order.
 Count arguments of a function (such as `k` and `n` of `BinomialCdf`) must have `StdDev` 0.
 
+## Bulk call
+
+`SpecialFunctions.CallArray(name, params double[][] columns)` calculates a whole column with one call into
+the C library. It gives `(double[] Value, int[] Status)` (0 value, 1 invalid input, 2 no value, 3 no
+convergence). A bad row has NaN. A column of length 1 is used for every row. A wrong call throws
+`SpecialException`.
+
+```csharp bulk
+(double[] value, int[] status) = SpecialFunctions.CallArray("ln_gamma", [1, 2.5, double.NaN, 4]);
+```
+
 ## Release notes
 
 The C# binding provides the C library's real functions in float and double precision.

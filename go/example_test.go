@@ -150,3 +150,21 @@ func ExampleZetaComplex() {
 	// L(2, chi_4) = 0.915966
 	// zeta(1): no value: zeta has a pole at s = 1
 }
+
+func ExampleChi2Cdf() {
+	p, err := special.Chi2Cdf(2.0, 2.0)
+	if err != nil {
+		fmt.Printf("chi2: %v\n", err)
+		return
+	}
+	fmt.Printf("chi2_cdf(2, 2) = %.10g\n", p)
+	t, _ := special.StudentTPpf(0.975, 326.0)
+	fmt.Printf("t(0.975, 326) = %.10g\n", t)
+	_, err = special.Chi2Cdf(1.0, 0.0)
+	fmt.Println(errors.Is(err, special.ErrInvalidInput))
+
+	// Output:
+	// chi2_cdf(2, 2) = 0.6321205588
+	// t(0.975, 326) = 1.967267522
+	// true
+}

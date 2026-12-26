@@ -11,6 +11,7 @@ use pyo3::prelude::*;
 use pyo3::sync::PyOnceLock;
 use pyo3::types::{PyDict, PyTuple, PyType};
 
+mod bulk;
 mod keep;
 use ricemath_special::Error;
 
@@ -725,6 +726,125 @@ mod functions {
         ricemath_special::expint_ei::log_integral_offset,
         x
     );
+    function!(
+        chi2_cdf,
+        chi2_cdf_f32,
+        ricemath_special::distributions::chi2_cdf,
+        x,
+        k
+    );
+    function!(
+        chi2_sf,
+        chi2_sf_f32,
+        ricemath_special::distributions::chi2_sf,
+        x,
+        k
+    );
+    function!(
+        chi_square_quantile,
+        chi_square_quantile_f32,
+        ricemath_special::distributions::chi_square_quantile,
+        p,
+        k
+    );
+    function!(
+        chi_square_quantile_upper,
+        chi_square_quantile_upper_f32,
+        ricemath_special::distributions::chi_square_quantile_upper,
+        q,
+        k
+    );
+    function!(
+        poisson_cdf,
+        poisson_cdf_f32,
+        ricemath_special::distributions::poisson_cdf,
+        k,
+        mean
+    );
+    function!(
+        poisson_sf,
+        poisson_sf_f32,
+        ricemath_special::distributions::poisson_sf,
+        k,
+        mean
+    );
+    function!(
+        student_t_sf,
+        student_t_sf_f32,
+        ricemath_special::distributions::student_t_sf,
+        t,
+        df
+    );
+    function!(
+        student_t_ppf,
+        student_t_ppf_f32,
+        ricemath_special::distributions::student_t_ppf,
+        p,
+        df
+    );
+    function!(
+        student_t_two_sided_quantile,
+        student_t_two_sided_quantile_f32,
+        ricemath_special::distributions::student_t_two_sided_quantile,
+        confidence,
+        df
+    );
+    function!(
+        gamma_dist_cdf,
+        gamma_dist_cdf_f32,
+        ricemath_special::distributions::gamma_dist_cdf,
+        x,
+        shape,
+        scale
+    );
+    function!(
+        gamma_dist_sf,
+        gamma_dist_sf_f32,
+        ricemath_special::distributions::gamma_dist_sf,
+        x,
+        shape,
+        scale
+    );
+    function!(
+        gamma_dist_quantile,
+        gamma_dist_quantile_f32,
+        ricemath_special::distributions::gamma_dist_quantile,
+        p,
+        shape,
+        scale
+    );
+    function!(
+        f_quantile,
+        f_quantile_f32,
+        ricemath_special::distributions::f_quantile,
+        p,
+        d1,
+        d2
+    );
+    function!(
+        f_quantile_upper,
+        f_quantile_upper_f32,
+        ricemath_special::distributions::f_quantile_upper,
+        q,
+        d1,
+        d2
+    );
+    function!(
+        binomial_sf,
+        binomial_sf_f32,
+        ricemath_special::distributions::binomial_sf,
+        k,
+        n,
+        p
+    );
+    function!(
+        neg_binomial_cdf,
+        neg_binomial_cdf_f32,
+        ricemath_special::distributions::neg_binomial_cdf,
+        k,
+        r,
+        p
+    );
     function_pair!(fresnel, fresnel_f32, ricemath_special::fresnel::fresnel, x);
     function_pair!(
         sin_cos_integral,
@@ -768,6 +888,22 @@ mod functions {
             expint_ei_scaled,expint_ei_scaled_f32,
             log_integral,log_integral_f32,
             log_integral_offset,log_integral_offset_f32,
+            chi2_cdf,chi2_cdf_f32,
+            chi2_sf,chi2_sf_f32,
+            chi_square_quantile,chi_square_quantile_f32,
+            chi_square_quantile_upper,chi_square_quantile_upper_f32,
+            poisson_cdf,poisson_cdf_f32,
+            poisson_sf,poisson_sf_f32,
+            student_t_sf,student_t_sf_f32,
+            student_t_ppf,student_t_ppf_f32,
+            student_t_two_sided_quantile,student_t_two_sided_quantile_f32,
+            gamma_dist_cdf,gamma_dist_cdf_f32,
+            gamma_dist_sf,gamma_dist_sf_f32,
+            gamma_dist_quantile,gamma_dist_quantile_f32,
+            f_quantile,f_quantile_f32,
+            f_quantile_upper,f_quantile_upper_f32,
+            binomial_sf,binomial_sf_f32,
+            neg_binomial_cdf,neg_binomial_cdf_f32,
             fresnel,fresnel_f32,
             sin_cos_integral,sin_cos_integral_f32
         );
@@ -927,6 +1063,7 @@ fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(py_raise_status, module)?)?;
     module.add_function(wrap_pyfunction!(py_raise_error, module)?)?;
     module.add_function(wrap_pyfunction!(py_gamma, module)?)?;
+    module.add_function(wrap_pyfunction!(bulk::bulk_call_batch, module)?)?;
     functions::add(module)?;
     Ok(())
 }
