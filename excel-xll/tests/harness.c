@@ -227,27 +227,42 @@ static const XLOPER12 *invoke_list(HMODULE library, unsigned index, const double
     if (lentries[index].arity == 1) { return ((unary_udf)(void (*)(void))address)(args[0]); }
     return ((binary_udf)(void (*)(void))address)(args[0], args[1]);
 }
+static void check_list_cells(const XLOPER12 *actual, const double *expected, unsigned kind, uint64_t count) {
+    check(actual->val.array.rows == (kind == 0 ? 1 : (int32_t)count));
+    check(actual->val.array.columns == (kind == 0 ? (int32_t)count : 1));
+    for (uint64_t j = 0; j < count; ++j) {
+        check(actual->val.array.lparray[j].xltype == xltypeNum &&
+              same_bits(actual->val.array.lparray[j].val.num, expected[j]));
+    }
+}
+static void check_list_good(HMODULE library, unsigned index, const double *args, unsigned kind) {
+    static double expected[LIST_CAPACITY];
+    const uint64_t count = kind == 0 ? 4U : 5U;
+    const int32_t code = lentries[index].core(args, expected, count);
+    const XLOPER12 *actual = invoke_list(library, index, args);
+    check(actual != NULL);
+    if (actual == NULL) { return; }
+    if (code != 0) { check(actual->xltype == xltypeErr); return; }
+    check(actual->xltype == xltypeMulti);
+    if (actual->xltype == xltypeMulti) { check_list_cells(actual, expected, kind, count); }
+}
+static void check_list_bad(HMODULE library, unsigned index, unsigned kind) {
+    const double bad[] = {0.0, -1.0, 0.5, 4097.0, 4294967296.0, NAN, INFINITY};
+    for (unsigned i = 0; i < sizeof(bad) / sizeof(bad[0]); ++i) {
+        const double args[2] = {kind == 1 ? bad[i] : 1.0, bad[i]};
+        check_error(invoke_list(library, index, args));
+    }
+    const double edge[2] = {kind == 1 ? 4096.0 : 1.0, 4096.0};
+    const XLOPER12 *edge_result = invoke_list(library, index, edge);
+    check(edge_result != NULL && (edge_result->xltype == xltypeMulti || edge_result->xltype == xltypeErr));
+}
 /* Given a list function, the cells equal the C call and a bad length gives #NUM!. */
 static void exercise_list(HMODULE library, unsigned index) {
-    static double expected[LIST_CAPACITY];
     const unsigned kind = lentries[index].kind;
     const double x_values[] = {0.5, -1.5, 7.0};
     for (unsigned i = 0; i < 3; ++i) {
-        const uint64_t count = kind == 0 ? 4U : 5U;
-        double args[2] = {kind == 1 ? 5.0 : x_values[i], 5.0};
-        const int32_t code = lentries[index].core(args, expected, count);
-        const XLOPER12 *actual = invoke_list(library, index, args);
-        check(actual != NULL);
-        if (actual == NULL) { continue; }
-        if (code != 0) { check(actual->xltype == xltypeErr); continue; }
-        check(actual->xltype == xltypeMulti);
-        if (actual->xltype != xltypeMulti) { continue; }
-        check(actual->val.array.rows == (kind == 0 ? 1 : (int32_t)count));
-        check(actual->val.array.columns == (kind == 0 ? (int32_t)count : 1));
-        for (uint64_t j = 0; j < count; ++j) {
-            check(actual->val.array.lparray[j].xltype == xltypeNum &&
-                  same_bits(actual->val.array.lparray[j].val.num, expected[j]));
-        }
+        const double args[2] = {kind == 1 ? 5.0 : x_values[i], 5.0};
+        check_list_good(library, index, args, kind);
     }
     if (kind == 0) {
         const double nan_args[2] = {NAN, 0.0};
@@ -257,14 +272,7 @@ static void exercise_list(HMODULE library, unsigned index) {
         check(actual != NULL && (code != 0 ? actual->xltype == xltypeErr : actual->xltype == xltypeMulti));
         return;
     }
-    const double bad[] = {0.0, -1.0, 0.5, 4097.0, 4294967296.0, NAN, INFINITY};
-    for (unsigned i = 0; i < sizeof(bad) / sizeof(bad[0]); ++i) {
-        const double args[2] = {kind == 1 ? bad[i] : 1.0, bad[i]};
-        check_error(invoke_list(library, index, args));
-    }
-    const double edge[2] = {kind == 1 ? 4096.0 : 1.0, 4096.0};
-    const XLOPER12 *edge_result = invoke_list(library, index, edge);
-    check(edge_result != NULL && (edge_result->xltype == xltypeMulti || edge_result->xltype == xltypeErr));
+    check_list_bad(library, index, kind);
 }
 static void exercise(HMODULE library, unsigned index) {
     double args[] = {0.5, 0.5, 0.5};

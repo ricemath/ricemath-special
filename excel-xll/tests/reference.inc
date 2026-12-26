@@ -53,10 +53,22 @@ static int reference_row(HMODULE library, char **fields, int has_order, double t
     const int near_peer = isnan(peer) != 0 || fabs(actual.val.num - peer) <= fmax(bound, tolerance * scale);
     return near_o != 0 && near_peer != 0;
 }
+static unsigned reference_line(HMODULE library, char *line, int has_order, double tolerance, unsigned *skipped) {
+    char *fields[8] = {0};
+    unsigned count = 0;
+    char *context = NULL;
+    for (char *part = strtok_s(line, "\t", &context); part != NULL && count < 8; part = strtok_s(NULL, "\t", &context)) {
+        fields[count++] = part;
+    }
+    if (count != (has_order != 0 ? 8U : 7U)) { return 1; }
+    if (reference_row(library, fields, has_order, tolerance, skipped) != 0) { return 0; }
+    (void)printf("XLL reference difference: %s %s %s\n", fields[0], fields[1], fields[2]);
+    return 1;
+}
 static unsigned reference_file(HMODULE library, const char *path, int has_order, double tolerance) {
     FILE *input = fopen(path, "r");
     if (input == NULL) { (void)printf("XLL reference: missing file %s\n", path); return 1; }
-    char line[1024];
+    char line[1024] = {0};
     unsigned rows = 0;
     unsigned skipped = 0;
     unsigned differences = 0;
@@ -64,19 +76,11 @@ static unsigned reference_file(HMODULE library, const char *path, int has_order,
     while (fgets(line, sizeof(line), input) != NULL) {
         if (line[0] == '#') { continue; }
         if (header == 0) { header = 1; continue; }
-        line[strcspn(line, "\r\n")] = '\0';
-        char *fields[8] = {0};
-        unsigned count = 0;
-        char *context = NULL;
-        for (char *part = strtok_s(line, "\t", &context); part != NULL && count < 8; part = strtok_s(NULL, "\t", &context)) {
-            fields[count++] = part;
-        }
-        if (count != (has_order != 0 ? 8U : 7U)) { ++differences; continue; }
+        const size_t length = strcspn(line, "\r\n");
+        if (length >= sizeof(line)) { ++differences; continue; }
+        line[length] = '\0';
         ++rows;
-        if (reference_row(library, fields, has_order, tolerance, &skipped) == 0) {
-            if (differences < 10) { (void)printf("XLL reference difference: %s %s %s\n", fields[0], fields[1], fields[2]); }
-            ++differences;
-        }
+        differences += reference_line(library, line, has_order, tolerance, &skipped);
     }
     if (ferror(input) != 0) { ++differences; }
     if (fclose(input) != 0) { ++differences; }
