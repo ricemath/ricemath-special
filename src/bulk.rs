@@ -484,7 +484,7 @@ fn run_stats<T: Copy + Into<f64>>(
 ///
 /// The statistics are the parts of `stats` that are present: a summary, counts below and
 /// above limits, a histogram and a summary for each group (see
-/// [`BulkStatistics`](num_core::bulk::BulkStatistics)). Each row has the bits of
+/// [`BulkStatistics`]). Each row has the bits of
 /// [`call_batch`]. A row that failed (status not 0, or a result that is not finite) is
 /// counted as failed and left out of the other statistics. `first_row` is the number of the
 /// first row of this call in the whole file: the largest and smallest values are reported with
