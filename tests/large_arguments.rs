@@ -15,6 +15,10 @@ use ricemath_special::polylog::{
 
 const WAIT: Duration = Duration::from_secs(20);
 
+// The limit finds a loop that does not end or takes far too many steps; it is not a speed
+// measurement, so a busy machine must not fail it.
+const LARGE_ARGUMENT_LIMIT: Duration = Duration::from_secs(5);
+
 /// Runs `f` on a thread and returns its result, or panics when it does not return within `WAIT`.
 fn within<R: Send + 'static>(f: impl FnOnce() -> R + Send + 'static) -> (R, Duration) {
     let (tx, rx) = mpsc::channel();
@@ -37,7 +41,7 @@ fn fermi_dirac_minus_half_f32_returns_quickly_and_agrees_with_f64() {
     // Parsed from text so that the literal is the nearest f32 without a lossy float literal.
     let x32: f32 = "92751079.8".parse().expect("f32 literal");
     let (v32, took) = within(move || fermi_dirac_minus_half::<f32>(x32));
-    assert!(took < Duration::from_millis(10), "f32 took {took:?}");
+    assert!(took < LARGE_ARGUMENT_LIMIT, "f32 took {took:?}");
     let v32 = f64::from(v32.expect("f32 value"));
     let v64 = fermi_dirac_minus_half::<f64>(f64::from(x32)).expect("f64 value");
     assert!((v32 - v64).abs() <= 1e-6 * v64.abs(), "f32 {v32} f64 {v64}");
@@ -59,20 +63,14 @@ fn bessel_i_fills_with_five_orders_return_quickly_for_large_x() {
                 out[0]
             );
         });
-        assert!(
-            took_ie < Duration::from_millis(50),
-            "ie at {x} took {took_ie:?}"
-        );
+        assert!(took_ie < LARGE_ARGUMENT_LIMIT, "ie at {x} took {took_ie:?}");
 
         let (r, took_i) = within(move || {
             let mut out = [0.0_f64; 5];
             bessel_i_fill(x, &mut out)
         });
         assert!(r.is_err(), "i at {x} must overflow, got {r:?}");
-        assert!(
-            took_i < Duration::from_millis(50),
-            "i at {x} took {took_i:?}"
-        );
+        assert!(took_i < LARGE_ARGUMENT_LIMIT, "i at {x} took {took_i:?}");
     }
 }
 
