@@ -727,3 +727,5 @@ that all branch mismatches fit every possible caller uncertainty.
 | `bulk::function_id` | Out of scope: bulk dispatch; each row uses the plain function | As the plain function | As the plain function; a bad row gives NaN and a status code |
 | `bulk::call_batch` | Out of scope: bulk dispatch; each row uses the plain function | As the plain function | As the plain function; a bad row gives NaN and a status code |
 | `bulk::call_batch_f32` | Out of scope: bulk dispatch; each row uses the plain function | As the plain function | As the plain function; a bad row gives NaN and a status code |
+| `bulk::call_batch_stats` | Out of scope: bulk dispatch; each row uses the plain function | As the plain function | As the plain function; a failed row is counted and left out of the statistics |
+| `bulk::call_batch_stats_f32` | Out of scope: bulk dispatch; each row uses the plain function | As the plain function | As the plain function; a failed row is counted and left out of the statistics |

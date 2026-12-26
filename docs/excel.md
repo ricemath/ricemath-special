@@ -23,13 +23,10 @@ Two add-ins give the same `SPECIAL.<NAME>` functions. Choose one and load only o
 Neither add-in is in a store or a registry. Build from a checkout of the repository.
 
 Nothing is published: no AppSource listing and no npm release. The package is private.
-The Office.js function, metadata, manifest, runtime and build rows are present; this document completes
-the Office.js chain. The native Excel XLL chain follows as a separate binding.
 
 ### Build and sideload
 
-Owner steps below are not run by the gate as a sideload workflow. The gate runs the offline build and
-local checks only. Use an Excel host that supports custom functions and the shared runtime.
+Use an Excel host that supports custom functions and the shared runtime.
 
 1. Install the `wasm32-unknown-unknown` Rust target and host JavaScript tools once. From the repository
    root, build the module and add-in:
@@ -41,8 +38,7 @@ local checks only. Use an Excel host that supports custom functions and the shar
    node excel/tools/addin.mjs build target/excel/dist
    ```
 
-   The add-in build copies the module from `target/wasm/`. The gate prepares that copy automatically;
-   the commands above prepare it when building without the gate. Without it the build reports a
+   The add-in build copies the module from `target/wasm/`. The commands above prepare that copy. Without it the build reports a
    skipped module copy, and the resulting directory cannot load the functions in Excel.
    The output includes `manifest.xml`, `excel/src/functions.html`, generated metadata and JavaScript,
    `excel/src/ricemath_special_wasm.wasm`, and the wrapper under `wasm/js/`.
@@ -51,11 +47,9 @@ local checks only. Use an Excel host that supports custom functions and the shar
    Preserve the output directory layout so the module and wrapper imports resolve.
 3. In Excel, use **Insert > Add-ins > Upload My Add-in** and select the built `manifest.xml`.
    Wait for the runtime to load, then enter a formula such as `=SPECIAL.ERF(0.5)`.
-4. As a separate online owner check, run
-   `office-addin-manifest validate target/excel/dist/manifest.xml` with an owner-installed validator.
-   The gate's local manifest check does not replace this online check or a real Excel sideload test.
-
-The gate does not install packages, start an HTTPS server, upload a manifest or validate it online.
+4. As a separate online check that you can run, run
+   `office-addin-manifest validate target/excel/dist/manifest.xml` with a validator that you install.
+   A local manifest check does not replace this online check or a real Excel sideload test.
 
 ## Quick start
 

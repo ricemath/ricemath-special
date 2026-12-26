@@ -172,7 +172,7 @@ FIXED = (
 )
 FOLDERS = ("src/", "tests/", "examples/", "benches/")
 # Paths outside the fixed list that a test or the build reads (the include key of Cargo.toml).
-EXTRA = ()
+EXTRA = ("docs/guide/bulk-data.md",)
 REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
 LIMIT = 5_000_000
 
@@ -213,6 +213,51 @@ if size > LIMIT:
     raise SystemExit(f"crates.io package: archive is {size} bytes, more than {LIMIT}")
 print(f"crates.io package: {len(paths)} files, archive {size} bytes")
 PY
+
+step "crates.io package: tests of the unpacked package, with only cargo, rustc and the C tool chain on PATH"
+# A user who downloads the crate and runs `cargo test` in it must see green tests. ricemath-core 0.1.3
+# is not on crates.io yet and cargo ignores [patch.crates-io] of a packaged manifest, so each call gets
+# the patch with --config. The copy of vendor/generated/num-core into the unpacked folder is only for this test.
+pkg_patch='patch.crates-io.ricemath-core.path="vendor/generated/num-core"'
+pkg_version=
+while IFS= read -r pkg_line; do
+  case "$pkg_line" in
+    'version = "'*) pkg_version=${pkg_line#'version = "'}; pkg_version=${pkg_version%'"'}; break ;;
+  esac
+done < Cargo.toml
+test -n "$pkg_version" || fail "cannot read the version of Cargo.toml"
+cargo package --no-verify --allow-dirty --offline $J --config "$pkg_patch"
+pkg_file="target/package/ricemath-special-$pkg_version.crate"
+test -f "$pkg_file" || fail "$pkg_file was not made"
+pkg_tmp=$(mktemp -d)
+tar -xzf "$pkg_file" -C "$pkg_tmp"
+pkg_dir="$pkg_tmp/ricemath-special-$pkg_version"
+test -f "$pkg_dir/Cargo.toml" || fail "the unpacked package has no Cargo.toml"
+mkdir -p "$pkg_dir/vendor/generated"
+cp -R vendor/generated/num-core "$pkg_dir/vendor/generated/num-core"
+mkdir "$pkg_tmp/bin"
+for pkg_tool in cargo rustc cc gcc ld as ar; do
+  case "$pkg_tool" in
+    cargo | rustc) pkg_real=$(rustup which "$pkg_tool") ;;
+    *) pkg_real=$(command -v "$pkg_tool") ;;
+  esac
+  test -n "$pkg_real" || fail "cannot find $pkg_tool for the package test"
+  ln -s "$pkg_real" "$pkg_tmp/bin/$pkg_tool"
+done
+pkg_log="$pkg_tmp/test.log"
+pkg_root=$PWD
+# The target folder is named by the compiler version: build output of another compiler gives E0514.
+pkg_rustc_id=$("$(rustup which rustc)" -vV | awk '/^(release|commit-hash):/ { printf "%s-", $2 }')
+pkg_rustc_id=${pkg_rustc_id%-}
+test -n "$pkg_rustc_id" || fail "cannot read the rustc version for the package test"
+(
+  cd "$pkg_dir"
+  env PATH="$pkg_tmp/bin" CARGO_TARGET_DIR="$pkg_root/target/package-test-$pkg_rustc_id" RUSTDOC="$(rustup which rustdoc)" \
+    cargo test --offline $J --config "$pkg_patch"
+) 2>&1 | tee "$pkg_log"
+awk '/^test result: ok\./ { n += $4 } END { exit !(n > 0) }' "$pkg_log" \
+  || fail "the unpacked package ran no test"
+rm -rf "$pkg_tmp"
 
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
