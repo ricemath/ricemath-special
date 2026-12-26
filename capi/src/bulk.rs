@@ -173,6 +173,7 @@ const MAX_BINS: usize = 256;
 /// The state of one running summary. C sets it with `rm_special_summary_init` and reads it with
 /// `rm_special_summary_values_get`.
 #[repr(C)]
+#[derive(Debug)]
 pub struct RmSpecialSummary {
     state: [u64; 10],
 }
@@ -185,6 +186,7 @@ const _: () = assert!(
 
 /// The numbers of one summary, for a C reader.
 #[repr(C)]
+#[derive(Debug)]
 pub struct RmSpecialSummaryValues {
     count: u64,
     failed: u64,
@@ -198,7 +200,7 @@ pub struct RmSpecialSummaryValues {
 
 /// The counts on each side of one limit.
 #[repr(C)]
-#[derive(Clone, Copy)]
+#[derive(Debug, Clone, Copy)]
 pub struct RmSpecialLimit {
     limit: f64,
     below: u64,
@@ -207,7 +209,7 @@ pub struct RmSpecialLimit {
 
 /// The statistics options of a bulk call. The first field is the size of the structure.
 #[repr(C)]
-#[derive(Clone, Copy)]
+#[derive(Debug, Clone, Copy)]
 pub struct RmSpecialBulkStats {
     size: usize,
     summary: *mut RmSpecialSummary,
@@ -373,6 +375,7 @@ fn stats_work(
     output: Option<&mut [f64]>,
     row_status: Option<&mut [i32]>,
     s: Option<(Parts<'_>, [f64; 2])>,
+    outside: &mut [u64; 2],
 ) -> i32 {
     let Some((mut p, edges)) = s else {
         let mut none = BulkStatistics::default();
@@ -425,8 +428,10 @@ fn stats_work(
             *dst = dst.saturating_add(*src);
         }
     }
-    // The below and above counts of the histogram go back through the structure in the caller.
-    HIST_EDGE.with_counts(hist.as_ref().map(|h| (h.below(), h.above())))
+    if let Some(h) = hist.as_ref() {
+        *outside = [h.below(), h.above()];
+    }
+    RM_SPECIAL_OK
 }
 
 fn finish(r: Result<(), bulk::BatchError>) -> i32 {
@@ -434,4 +439,182 @@ fn finish(r: Result<(), bulk::BatchError>) -> i32 {
         Ok(()) => RM_SPECIAL_OK,
         Err(_) => RM_SPECIAL_INVALID_INPUT,
     }
+}
+
+/// Calls table function `function` for `rows` rows, in `f64`, and gives statistics of the results.
+///
+/// `first_row` is the number of the first row in the whole file; the rows of the largest and
+/// smallest values and the group numbers use it. `output` is the result column, or null when only
+/// the statistics are wanted. `row_status` is null or has `rows` entries. `stats` is null (no
+/// statistics) or points to a structure whose first field is its size: a size that this library
+/// does not support returns 1 and nothing is written. Other errors: 1 for an unknown id, a wrong
+/// column count, a bad part of the structure or a bad group number; 4 for a null pointer.
+///
+/// # Safety
+/// As `rm_special_call_batch`. `stats` is null or points to a readable and writable structure
+/// of the size in its first field, and every pointer in it is null or valid for its count, with
+/// summaries set by `rm_special_summary_init`. No place overlaps another.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_special_call_batch_stats(
+    function: c_int,
+    rows: usize,
+    first_row: u64,
+    n_inputs: usize,
+    inputs: *const *const f64,
+    output: *mut f64,
+    row_status: *mut i32,
+    stats: *mut RmSpecialBulkStats,
+) -> i32 {
+    // SAFETY: nonnull is checked in the condition; the first field is readable.
+    if !stats.is_null() && !unsafe { stats_size_ok(stats) } {
+        return RM_SPECIAL_INVALID_INPUT;
+    }
+    let Some(info) = usize::try_from(function).ok().and_then(bulk::function_info) else {
+        return RM_SPECIAL_INVALID_INPUT;
+    };
+    if n_inputs != info.inputs.len() || n_inputs == 0 || n_inputs > 2 {
+        return RM_SPECIAL_INVALID_INPUT;
+    }
+    if rows == 0 {
+        return RM_SPECIAL_OK;
+    }
+    if inputs.is_null() || (output.is_null() && stats.is_null()) {
+        return RM_SPECIAL_NULL_POINTER;
+    }
+    // SAFETY: nonnull, and the caller guarantees n_inputs entries.
+    let input_ptrs = unsafe { core::slice::from_raw_parts(inputs, n_inputs) };
+    let (Some(&first), second) = (input_ptrs.first(), input_ptrs.get(1)) else {
+        return RM_SPECIAL_INVALID_INPUT;
+    };
+    let second = second.copied().unwrap_or(first);
+    if first.is_null() || second.is_null() {
+        return RM_SPECIAL_NULL_POINTER;
+    }
+    // SAFETY: nonnull, and the caller guarantees `rows` readable values.
+    let a = unsafe { core::slice::from_raw_parts(first, rows) };
+    // SAFETY: nonnull, and the caller guarantees `rows` readable values.
+    let b = unsafe { core::slice::from_raw_parts(second, rows) };
+    // SAFETY: when nonnull, the caller guarantees `rows` writable values with no overlap.
+    let out = unsafe { output.as_mut().map(|p| core::slice::from_raw_parts_mut(p, rows)) };
+    // SAFETY: when nonnull, the caller guarantees `rows` writable entries with no overlap.
+    let status = unsafe { row_status.as_mut().map(|p| core::slice::from_raw_parts_mut(p, rows)) };
+    let cols: [&[f64]; 2] = [a, b];
+    let Some(cols) = cols.get(..n_inputs) else {
+        return RM_SPECIAL_INVALID_INPUT;
+    };
+    let mut outside = [0_u64; 2];
+    let mut hist_start = [0_u64; 2];
+    // SAFETY: nonnull is checked; the size was checked to be the size of the structure.
+    let copy = unsafe { stats.as_ref().copied() };
+    let parts_of = match copy {
+        None => None,
+        Some(c) => {
+            let ids_end = u64::try_from(c.n_group_ids).ok();
+            let needed = u64::try_from(rows).ok().and_then(|r| r.checked_add(first_row));
+            // A group number for each row of the call: ids[row] for row in the whole file.
+            if c.n_groups > 0 && needed.zip(ids_end).is_none_or(|(n, e)| n > e) {
+                return RM_SPECIAL_INVALID_INPUT;
+            }
+            hist_start = [c.hist_below, c.hist_above];
+            // SAFETY: the caller guarantees the pointers of the structure.
+            let Some(p) = (unsafe { parts(&c) }) else {
+                return RM_SPECIAL_INVALID_INPUT;
+            };
+            Some((p, [c.hist_low, c.hist_high]))
+        }
+    };
+    #[cfg(feature = "std")]
+    let call = || stats_work(info.id, cols, rows, first_row, out, status, parts_of, &mut outside);
+    #[cfg(feature = "std")]
+    let code = match std::panic::catch_unwind(core::panic::AssertUnwindSafe(call)) {
+        Ok(code) => code,
+        Err(_) => return RM_SPECIAL_PANIC,
+    };
+    #[cfg(not(feature = "std"))]
+    let code = stats_work(info.id, cols, rows, first_row, out, status, parts_of, &mut outside);
+    if code == RM_SPECIAL_OK && !stats.is_null() {
+        // SAFETY: nonnull; the structure is writable and has the supported size.
+        unsafe {
+            (&raw mut (*stats).hist_below).write(hist_start[0].saturating_add(outside[0]));
+            (&raw mut (*stats).hist_above).write(hist_start[1].saturating_add(outside[1]));
+        }
+    }
+    code
+}
+
+/// Adds the counts of the structure `other` to the structure `into`.
+///
+/// Both need the supported size and the same parts: a summary in both or in neither, the same
+/// limits, the same bins and edges, the same number of groups. The group numbers are not
+/// compared. Nothing changes when a check fails (returns 1). A null pointer returns 4.
+///
+/// # Safety
+/// Both point to readable structures with pointers as for `rm_special_call_batch_stats`; `into`
+/// is writable. They do not share a summary, a count array or a limit array.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_special_bulk_stats_merge(
+    into: *mut RmSpecialBulkStats,
+    other: *const RmSpecialBulkStats,
+) -> i32 {
+    if into.is_null() || other.is_null() {
+        return RM_SPECIAL_NULL_POINTER;
+    }
+    // SAFETY: nonnull, and the first field is readable.
+    if !unsafe { stats_size_ok(into) && stats_size_ok(other) } || core::ptr::eq(into.cast_const(), other) {
+        return RM_SPECIAL_INVALID_INPUT;
+    }
+    // SAFETY: the size is the supported size, so the whole structure is readable.
+    let (a, b) = unsafe { (into.read(), other.read()) };
+    let same = a.summary.is_null() == b.summary.is_null()
+        && a.n_limits == b.n_limits
+        && a.n_bins == b.n_bins
+        && a.n_groups == b.n_groups
+        && (a.n_bins == 0 || (a.hist_low == b.hist_low && a.hist_high == b.hist_high));
+    if !same {
+        return RM_SPECIAL_INVALID_INPUT;
+    }
+    // SAFETY: the caller guarantees the pointers of both structures.
+    let (Some(mut pa), Some(pb)) = (unsafe { parts(&a) }, unsafe { parts(&b) }) else {
+        return RM_SPECIAL_INVALID_INPUT;
+    };
+    let limits_ok = pa
+        .limits
+        .iter()
+        .flat_map(|l| l.iter())
+        .zip(pb.limits.iter().flat_map(|l| l.iter()))
+        .all(|(x, y)| x.limit == y.limit);
+    if !limits_ok {
+        return RM_SPECIAL_INVALID_INPUT;
+    }
+    if let (Some(x), Some(y)) = (pa.summary.as_deref_mut(), pb.summary.as_deref()) {
+        x.merge(y);
+    }
+    for (x, y) in pa
+        .limits
+        .iter_mut()
+        .flat_map(|l| l.iter_mut())
+        .zip(pb.limits.iter().flat_map(|l| l.iter()))
+    {
+        x.below = x.below.saturating_add(y.below);
+        x.at_or_above = x.at_or_above.saturating_add(y.at_or_above);
+    }
+    for (x, y) in pa
+        .counts
+        .iter_mut()
+        .flat_map(|l| l.iter_mut())
+        .zip(pb.counts.iter().flat_map(|l| l.iter()))
+    {
+        *x = x.saturating_add(*y);
+    }
+    if let (Some(x), Some(y)) = (pa.groups.as_deref_mut(), pb.groups.as_deref()) {
+        for (u, v) in x.iter_mut().zip(y) {
+            u.merge(v);
+        }
+    }
+    // SAFETY: nonnull, writable, supported size.
+    unsafe {
+        (&raw mut (*into).hist_below).write(a.hist_below.saturating_add(b.hist_below));
+        (&raw mut (*into).hist_above).write(a.hist_above.saturating_add(b.hist_above));
+    }
+    RM_SPECIAL_OK
 }
