@@ -28,9 +28,7 @@ COVERED = [
     "bessel",
     "bessel_real",
 ]
-FIT = re.compile(
-    r"^pub fn (\w+)<T: Float>\(([^)]*)\) -> Result<T, Error>", re.MULTILINE
-)
+FIT = re.compile(r"^pub fn (\w+)<T: Float>\(([^)]*)\) -> Result<T, Error>", re.MULTILINE)
 
 
 def table_names(root: pathlib.Path) -> list[str]:
@@ -87,24 +85,20 @@ def check(root: pathlib.Path) -> list[str]:
     table = table_names(root)
     for mod, name in fitting(root):
         if name not in table:
-            errors.append(
-                f"src/{mod}.rs: pub fn {name} fits the bulk table and is not in it"
-            )
+            errors.append(f"src/{mod}.rs: pub fn {name} fits the bulk table and is not in it")
     cited = spec_has_citation(root)
     gaps = listed(root)
     for name in table:
         if name not in cited:
             errors.append(f"{name}: in the bulk table and in no spec")
         elif not cited[name] and name not in gaps:
-            errors.append(
-                f"{name}: no citation in its spec and not on docs/missing-citations.txt"
-            )
-    for name in sorted(gaps):
-        # The list covers every public function (tools/bibliography.py checks the names).
-        if name in table and cited.get(name):
-            errors.append(
-                f"docs/missing-citations.txt: {name} has a citation; remove it"
-            )
+            errors.append(f"{name}: no citation in its spec and not on docs/missing-citations.txt")
+    # The list covers every public function (tools/bibliography.py checks the names).
+    errors.extend(
+        f"docs/missing-citations.txt: {name} has a citation; remove it"
+        for name in sorted(gaps)
+        if name in table and cited.get(name)
+    )
     return errors
 
 
