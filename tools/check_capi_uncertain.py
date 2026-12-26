@@ -18,7 +18,7 @@ EXCEPTIONS: dict[str, str] = {}
 BAD_REASONS = ("not written yet", "todo", "later")
 MIN_REASON = 20
 
-PUB_U = re.compile(r"^pub fn (\w+)_u\b", re.M)
+PUB_U = re.compile(r"^pub fn (\w+)_u\b", re.MULTILINE)
 
 
 def rust_u_names(src: Path) -> set[str]:
