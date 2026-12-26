@@ -2063,7 +2063,6 @@ module ricemath_special
     module procedure rm_airy_bip_zeros_f64, rm_airy_bip_zeros_f32
   end interface rm_airy_bip_zeros
   public :: rm_airy_bip_zeros, rm_airy_bip_zeros_f64, rm_airy_bip_zeros_f32
-<<<<<<< HEAD
   ! stable helpers, part 2
   interface rm_sinc
     module procedure rm_sinc_f64, rm_sinc_f32
@@ -2117,7 +2116,6 @@ module ricemath_special
     module procedure rm_logsumexp_weighted_f64, rm_logsumexp_weighted_f32
   end interface rm_logsumexp_weighted
   public :: rm_logsumexp_weighted, rm_logsumexp_weighted_f64, rm_logsumexp_weighted_f32
-=======
 
   interface
     function c_function_id(name, id) bind(c, name='rm_special_function_id') result(code)
@@ -2142,7 +2140,6 @@ module ricemath_special
     end function c_call_batch
   end interface
 
->>>>>>> origin/dev-001
   interface rm_gamma
     module procedure rm_gamma_f64, rm_gamma_f32
   end interface rm_gamma

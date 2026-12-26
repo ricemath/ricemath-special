@@ -202,7 +202,6 @@ static void run_uncertain(const mxArray *const *args, mxArray **result, mxArray 
     *result = uncertain_result(entry, &r);
 }
 
-<<<<<<< HEAD
 typedef int32_t (*rm_fill64)(double, double *, uint64_t, rm_special_error_detail *);
 typedef int32_t (*rm_fill32)(float, float *, uint64_t, rm_special_error_detail *);
 typedef int32_t (*rm_zeros64)(double *, uint64_t, rm_special_error_detail *);
@@ -356,7 +355,8 @@ static void run_vector(const mxArray *const *args, mxArray **result, mxArray **e
         }
     }
     mexErrMsgIdAndTxt("ricemath:special:usage", "%s", "unknown function or wrong argument count");
-=======
+}
+
 /* ricemath_special_mex('batch', name, x1, ...): one C call for the whole array. A scalar input is
  * used for every row. Gives the values (NaN for a bad row) and the status of each row. */
 static void run_batch(int nargs, const mxArray *const *args, int nlhs, mxArray **plhs)
@@ -413,7 +413,6 @@ static void run_batch(int nargs, const mxArray *const *args, int nlhs, mxArray *
     } else {
         mxDestroyArray(status_out);
     }
->>>>>>> origin/dev-001
 }
 
 static mxArray *function_names(void)
