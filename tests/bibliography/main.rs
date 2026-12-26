@@ -12,7 +12,13 @@ const METHODS: &str = "# Methods\n\n## foo\n\nCalculates foo.\n";
 fn run(root: &Path, flag: &str) -> (bool, String) {
     let tool = Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/bibliography.py");
     let out = Command::new("python3")
-        .args(["-I", tool.to_str().unwrap(), flag, "--root", root.to_str().unwrap()])
+        .args([
+            "-I",
+            tool.to_str().unwrap(),
+            flag,
+            "--root",
+            root.to_str().unwrap(),
+        ])
         .output()
         .expect("python3 runs");
     let text = format!(
@@ -55,7 +61,11 @@ fn must_fail(root: &Path, needle: &str) {
 #[test]
 fn new_public_function_without_entry_fails() {
     let root = sample("noentry");
-    write(&root, "src/a.rs", "pub fn foo() {}\npub fn bar() {}\npub fn baz() {}\n");
+    write(
+        &root,
+        "src/a.rs",
+        "pub fn foo() {}\npub fn bar() {}\npub fn baz() {}\n",
+    );
     must_fail(&root, "baz: public function with no entry");
 }
 
@@ -70,7 +80,11 @@ fn complete_function_in_gap_list_fails() {
 #[test]
 fn gap_name_not_in_first_gaps_fails() {
     let root = sample("gap_first");
-    write(&root, "src/a.rs", "pub fn foo() {}\npub fn bar() {}\npub fn baz() {}\n");
+    write(
+        &root,
+        "src/a.rs",
+        "pub fn foo() {}\npub fn bar() {}\npub fn baz() {}\n",
+    );
     write(&root, "docs/missing-citations.txt", "baz\tnext part\n");
     must_fail(&root, "baz: not in docs/bibliography/first-gaps.txt");
 }
@@ -86,14 +100,22 @@ fn name_that_is_not_in_src_fails() {
 #[test]
 fn ref_with_unknown_work_fails() {
     let root = sample("nowork");
-    write(&root, "docs/bibliography/functions.toml", &FUNCS.replace("work = \"ab1964\"", "work = \"nobody\""));
+    write(
+        &root,
+        "docs/bibliography/functions.toml",
+        &FUNCS.replace("work = \"ab1964\"", "work = \"nobody\""),
+    );
     must_fail(&root, "ref names work 'nobody'");
 }
 
 #[test]
 fn missing_via_and_missing_heading_fail() {
     let root = sample("via");
-    write(&root, "docs/bibliography/functions.toml", &FUNCS.replace("read = \"direct\"", "read = \"via\""));
+    write(
+        &root,
+        "docs/bibliography/functions.toml",
+        &FUNCS.replace("read = \"direct\"", "read = \"via\""),
+    );
     must_fail(&root, "`via` must be the key of a work");
     let root = sample("heading");
     write(&root, "docs/methods/a.md", "# Methods\n");
@@ -103,7 +125,11 @@ fn missing_via_and_missing_heading_fail() {
 #[test]
 fn direct_ref_without_locator_fails() {
     let root = sample("locator");
-    write(&root, "docs/bibliography/functions.toml", &FUNCS.replace("locator = \"p. 1\"", "locator = \"missing\""));
+    write(
+        &root,
+        "docs/bibliography/functions.toml",
+        &FUNCS.replace("locator = \"p. 1\"", "locator = \"missing\""),
+    );
     must_fail(&root, "needs a locator");
 }
 
