@@ -52,12 +52,6 @@ export class SpecialError extends Error {
  *   'lnBeta'|'lnGamma'|'pochhammer'|'trigamma'|
  *   'betaIncC'|'studentTCdf'|'fCdf'|'fSf'|'binomialCdf'|'expintEn'|'expintE1'|'polygamma'|'hurwitzZeta'|'zeta'|'zetac'|'dilog'|'dirichletEta'|
  *   'struveH0'|'struveH1'|'struveL0'|'struveL1'|
-<<<<<<< HEAD
- *   'besselJNu'|'besselYNu'|'besselINu'|'besselKNu'|'besselINuScaled'|'besselKNuScaled'|
- *   'besselJZero'|'besselYZero'|'besselJPrimeZero'} Member
- * @typedef {Record<Member, (...args: number[]) => number> & {
- *   call: (name: string, args: number[]) => Float64Array
-=======
  *   'airyAi'|
  *   'airyAip'|
  *   'airyBi'|
@@ -94,10 +88,11 @@ export class SpecialError extends Error {
  *   'airyBiZeros'|
  *   'airyBipZeros'|
  *   'fresnelC'|'fresnelS'|'fresnelF'|'fresnelG'|'sinIntegral'|'sinIntegralSi'|'cosIntegral'|'cosIntegralCin'|'sinhIntegral'|'coshIntegral'|'trigIntegralF'|'trigIntegralG'|'expintEin'|'expintEi'|'expintEiScaled'|'logIntegral'|'logIntegralOffset'} Member
+ *   'besselJNu'|'besselYNu'|'besselINu'|'besselKNu'|'besselINuScaled'|'besselKNuScaled'|
+ *   'besselJZero'|'besselYZero'|'besselJPrimeZero'} Member
  * @typedef {Record<Member, (...args: number[]) => number | Float64Array> & {
  *   call: (name: string, args: number[]) => Float64Array,
  *   callArray: (name: string, ...columns: Float64Array[]) => {value: Float64Array, status: Int32Array}
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
  * }} Functions
  */
 
@@ -120,17 +115,6 @@ const methods = [
   ["struveH1", "struve_h1", 1],
   ["struveL0", "struve_l0", 1],
   ["struveL1", "struve_l1", 1],
-<<<<<<< HEAD
-  ["besselJNu", "bessel_j_nu", 2],
-  ["besselYNu", "bessel_y_nu", 2],
-  ["besselINu", "bessel_i_nu", 2],
-  ["besselKNu", "bessel_k_nu", 2],
-  ["besselINuScaled", "bessel_i_nu_scaled", 2],
-  ["besselKNuScaled", "bessel_k_nu_scaled", 2],
-  ["besselJZero", "bessel_j_zero", 2],
-  ["besselYZero", "bessel_y_zero", 2],
-  ["besselJPrimeZero", "bessel_j_prime_zero", 2],
-=======
   ["airyAi", "airy_ai", 1],
   ["airyAip", "airy_aip", 1],
   ["airyBi", "airy_bi", 1],
@@ -188,7 +172,15 @@ const methods = [
   ["expintEiScaled", "expint_ei_scaled", 1],
   ["logIntegral", "log_integral", 1],
   ["logIntegralOffset", "log_integral_offset", 1],
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
+  ["besselJNu", "bessel_j_nu", 2],
+  ["besselYNu", "bessel_y_nu", 2],
+  ["besselINu", "bessel_i_nu", 2],
+  ["besselKNu", "bessel_k_nu", 2],
+  ["besselINuScaled", "bessel_i_nu_scaled", 2],
+  ["besselKNuScaled", "bessel_k_nu_scaled", 2],
+  ["besselJZero", "bessel_j_zero", 2],
+  ["besselYZero", "bessel_y_zero", 2],
+  ["besselJPrimeZero", "bessel_j_prime_zero", 2],
 
   ["erfi", "erfi", 1],
   ["lnErfc", "ln_erfc", 1],

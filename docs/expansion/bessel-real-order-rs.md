@@ -160,14 +160,6 @@ test compares 1349 values of the I and K table with `f32` result at most 5.7e-8 
 
 ## Languages (SPECIAL-BESSEL-REAL-ORDER-AND-ZEROS-C-BINDINGS)
 
-<<<<<<< HEAD
-C (`rm_special_bessel_*_nu`, `_f32` forms, pairs write two values), C# and Java have the eight functions above, except the `_u` forms.
-Python, Perl, MATLAB and Octave, R, Fortran, COBOL and the Excel XLL do not have them yet (see `docs/pages/functions.md`).
-
-## Languages (SPECIAL-BESSEL-REAL-ORDER-AND-ZEROS-NATIVE-PORTS)
-
-Go has the functions now, as a native port (`go/bessel_real.go`, `go/bessel_zeros.go`). WebAssembly and JavaScript have them (`wasm/src/lib.rs`, `wasm/js/special.js`); the Excel add-in has the single-value functions. Ada does not have them yet (see `docs/pages/functions.md`).
-=======
 The eight functions above and the four of `docs/expansion/bessel-zeros-rs.md` are now in the C library
 (`rm_special_<name>` and `_f32`; header made by `tools/gen_capi.py`), in C# (`csharp/`, generated), in Java (`java/`, `Special.java`), in Python (`python/pyrmathspecial/_bessel.py`, the C-library layer only), in R (`r/`, generated)
 in MATLAB and Octave (`matlab/generated/`), in Perl (`perl/lib/Math/RiceMath/Special/Bessel.pm`), in Fortran (`fortran/src/ricemath_special.f90`, all 12 functions, `rm_bessel_*`), in COBOL (by `CALL` of the C names; test `cobol/tests/bessel_real.cob`) and in the Excel XLL (`excel-xll/`, 9 functions). MATLAB does not offer the pair calls and `bessel_j_zeros`; R does not offer the pairs and the four zero functions (their
@@ -175,4 +167,7 @@ generators read one result pointer; the R shapes do not cover two whole-number a
 them yet (its wrappers are written by hand and are not part of this step); the XLL does not have the two pairs and `bessel_j_zeros` (a cell holds one value). The six `_u` forms are not exported to C:
 the generators of C#, R and MATLAB pair every `_u` function with a `_propagate` function, and this module has none.
 The reference tables are replayed in place by `capi/tests/bessel_real_zeros.rs`, `python/tests/test_bessel_real.py` `r/tests/testthat/test-bessel-real.R`, `fortran/test/bessel_real.f90` and `cobol/tests/bessel_real.cob`.
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
+
+## Languages (SPECIAL-BESSEL-REAL-ORDER-AND-ZEROS-NATIVE-PORTS)
+
+Go has the functions now, as a native port (`go/bessel_real.go`, `go/bessel_zeros.go`). WebAssembly and JavaScript have them (`wasm/src/lib.rs`, `wasm/js/special.js`); the Excel add-in has the single-value functions. Ada does not have them yet (see `docs/pages/functions.md`).

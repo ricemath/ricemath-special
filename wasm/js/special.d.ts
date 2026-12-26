@@ -77,17 +77,6 @@ export interface Functions {
   struveL0(x: number | Measured): MeasuredResult;
   struveL1(x: number): number;
   struveL1(x: number | Measured): MeasuredResult;
-<<<<<<< HEAD
-  besselJNu(nu: number, x: number): number;
-  besselYNu(nu: number, x: number): number;
-  besselINu(nu: number, x: number): number;
-  besselKNu(nu: number, x: number): number;
-  besselINuScaled(nu: number, x: number): number;
-  besselKNuScaled(nu: number, x: number): number;
-  besselJZero(n: number, k: number): number;
-  besselYZero(n: number, k: number): number;
-  besselJPrimeZero(n: number, k: number): number;
-=======
   /** Airy: Ai, Ai', Bi, Bi' in this order. airyScaled: the same four, scaled. The `*Fill` members return orders 0 to len - 1; the `*Zeros` members return the first len zeros. */
   airyAi(x: number): number;
   airyAip(x: number): number;
@@ -167,7 +156,15 @@ export interface Functions {
   fresnel(x: number): [number, number];
   /** The pair [Si(x), Ci(x)] for x > 0. */
   sinCosIntegral(x: number): [number, number];
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
+  besselJNu(nu: number, x: number): number;
+  besselYNu(nu: number, x: number): number;
+  besselINu(nu: number, x: number): number;
+  besselKNu(nu: number, x: number): number;
+  besselINuScaled(nu: number, x: number): number;
+  besselKNuScaled(nu: number, x: number): number;
+  besselJZero(n: number, k: number): number;
+  besselYZero(n: number, k: number): number;
+  besselJPrimeZero(n: number, k: number): number;
 
   erfi(x: number): number;
   erfi(x: number | Measured): MeasuredResult;
