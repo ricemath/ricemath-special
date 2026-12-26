@@ -6,7 +6,7 @@
 ! memory and expects the check to name it.
 program coverage
   implicit none
-  integer, parameter :: nexc = 83
+  integer, parameter :: nexc = 88
   ! Exceptions, with the reason of each group:
   ! - Bessel of integer order and spherical Bessel (bessel_in .. spherical_bessel_y): these
   !   take an integer order argument; the order is part of a later Fortran part.

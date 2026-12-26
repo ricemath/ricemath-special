@@ -207,7 +207,9 @@ internal static class Program
         {
             string name = match.Groups[1].Value;
             // The C bulk entry points are for C and Python only; C# has no binding for them.
-            if (name.StartsWith("function_", StringComparison.Ordinal) || name == "call_batch")
+            if (name.StartsWith("function_", StringComparison.Ordinal) || name.StartsWith("call_batch", StringComparison.Ordinal)
+                || name.StartsWith("summary_", StringComparison.Ordinal)
+                || name.StartsWith("bulk_stats_", StringComparison.Ordinal))
             {
                 continue;
             }
