@@ -1,9 +1,10 @@
 //! Given the distribution reference table, when each C export runs, then it meets the row tolerance
 //! of the Rust test, and one invalid input gives status kind 1.
-#![allow(
+#![expect(
     clippy::panic,
     clippy::unwrap_used,
-    clippy::multiple_unsafe_ops_per_block
+    clippy::multiple_unsafe_ops_per_block,
+    reason = "test code"
 )]
 use ricemath_special_capi as c;
 
