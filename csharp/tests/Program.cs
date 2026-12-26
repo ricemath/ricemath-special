@@ -33,6 +33,7 @@ internal static class Program
             Errors();
             Hypergeometric();
             UncertainTests.Run();
+            BulkTests.Run();
             StableData(false);
             StableData(true);
             StableInvalid();
