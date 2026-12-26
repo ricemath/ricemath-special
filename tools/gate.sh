@@ -219,9 +219,14 @@ step "crates.io package: tests of the unpacked package, with only cargo, rustc a
 # is not on crates.io yet and cargo ignores [patch.crates-io] of a packaged manifest, so each call gets
 # the patch with --config. The copy of vendor/generated/num-core into the unpacked folder is only for this test.
 pkg_patch='patch.crates-io.ricemath-core.path="vendor/generated/num-core"'
-pkg_version=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)
+pkg_version=
+while IFS= read -r pkg_line; do
+  case "$pkg_line" in
+    'version = "'*) pkg_version=${pkg_line#'version = "'}; pkg_version=${pkg_version%'"'}; break ;;
+  esac
+done < Cargo.toml
 test -n "$pkg_version" || fail "cannot read the version of Cargo.toml"
-nice -n 10 cargo package --no-verify --allow-dirty --offline $J --config "$pkg_patch"
+cargo package --no-verify --allow-dirty --offline $J --config "$pkg_patch"
 pkg_file="target/package/ricemath-special-$pkg_version.crate"
 test -f "$pkg_file" || fail "$pkg_file was not made"
 pkg_tmp=$(mktemp -d)
@@ -243,7 +248,7 @@ pkg_log="$pkg_tmp/test.log"
 pkg_root=$PWD
 (
   cd "$pkg_dir"
-  nice -n 10 env PATH="$pkg_tmp/bin" CARGO_TARGET_DIR="$pkg_root/target/package-test" \
+  env PATH="$pkg_tmp/bin" CARGO_TARGET_DIR="$pkg_root/target/package-test" RUSTDOC="$(rustup which rustdoc)" \
     cargo test --offline $J --config "$pkg_patch"
 ) 2>&1 | tee "$pkg_log"
 awk '/^test result: ok\./ { n += $4 } END { exit !(n > 0) }' "$pkg_log" \
