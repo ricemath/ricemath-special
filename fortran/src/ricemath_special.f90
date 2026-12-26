@@ -67,6 +67,8 @@ module ricemath_special
   end type c_measured_out
 
   public :: rm_note_text
+  ! Bulk call: one call into the C library for a whole column.
+  public :: rm_call_array
 
   interface
     function c_error_kind(code) bind(c, name='rm_special_error_kind') result(kind)
@@ -812,6 +814,29 @@ module ricemath_special
     end function c_struve_l1_f32
   end interface
 
+  interface
+    function c_function_id(name, id) bind(c, name='rm_special_function_id') result(code)
+      import :: c_char, c_int32_t
+      character(kind=c_char), dimension(*), intent(in) :: name
+      integer(c_int32_t), intent(out) :: id
+      integer(c_int32_t) :: code
+    end function c_function_id
+    function c_function_arity(id) bind(c, name='rm_special_function_arity') result(n)
+      import :: c_int32_t
+      integer(c_int32_t), value :: id
+      integer(c_int32_t) :: n
+    end function c_function_arity
+    function c_call_batch(id, rows, n_inputs, inputs, n_outputs, outputs, row_status) &
+        bind(c, name='rm_special_call_batch') result(code)
+      import :: c_int32_t, c_size_t, c_ptr
+      integer(c_int32_t), value :: id
+      integer(c_size_t), value :: rows, n_inputs, n_outputs
+      type(c_ptr), intent(in) :: inputs(*), outputs(*)
+      integer(c_int32_t), intent(out) :: row_status(*)
+      integer(c_int32_t) :: code
+    end function c_call_batch
+  end interface
+
   interface rm_gamma
     module procedure rm_gamma_f64, rm_gamma_f32
   end interface rm_gamma
@@ -1421,6 +1446,60 @@ contains
     character(len=:), allocatable :: s
     s = c_to_string(c_version())
   end function rm_version
+
+  !> One call for a whole column. Each row uses the plain function of the same name. A column of
+  !> length 1 is used for every row. value and status have one entry for each row. A bad row has NaN
+  !> in value and a status that is not 0 (1 invalid input, 2 no value, 3 no convergence).
+  !> call_status is 0, or 1 when the call itself is wrong (unknown name, wrong number of columns,
+  !> columns or results of other lengths); then nothing is written.
+  subroutine rm_call_array(name, value, status, call_status, x1, x2)
+    use, intrinsic :: ieee_arithmetic, only: ieee_value, ieee_quiet_nan
+    character(len=*), intent(in) :: name
+    real(c_double), intent(out), target :: value(:)
+    integer(c_int32_t), intent(out), target :: status(:)
+    integer, intent(out) :: call_status
+    real(c_double), intent(in) :: x1(:)
+    real(c_double), intent(in), optional :: x2(:)
+    real(c_double), allocatable, target :: wide1(:), wide2(:)
+    type(c_ptr) :: inputs(2), outputs(1)
+    integer(c_int32_t) :: id
+    integer :: rows, n_inputs, i
+
+    call_status = 1
+    n_inputs = 1
+    rows = size(x1)
+    if (present(x2)) then
+      n_inputs = 2
+      if (size(x1) == 1) then
+        rows = size(x2)
+      else if (size(x2) /= 1 .and. size(x2) /= size(x1)) then
+        return
+      end if
+    end if
+    if (size(value) /= rows .or. size(status) /= rows) return
+    if (c_function_id(trim(name)//c_null_char, id) /= 0) return
+    if (c_function_arity(id) /= n_inputs) return
+    if (rows == 0) then
+      call_status = 0
+      return
+    end if
+    allocate (wide1(rows), wide2(rows))
+    wide1 = x1(1)
+    if (size(x1) == rows) wide1 = x1
+    wide2 = wide1
+    if (present(x2)) then
+      wide2 = x2(1)
+      if (size(x2) == rows) wide2 = x2
+    end if
+    inputs(1) = c_loc(wide1)
+    inputs(2) = c_loc(wide2)
+    outputs(1) = c_loc(value)
+    if (c_call_batch(id, int(rows, c_size_t), int(n_inputs, c_size_t), inputs, 1_c_size_t, outputs, status) /= 0) return
+    do i = 1, rows
+      if (status(i) /= 0) value(i) = ieee_value(1.0_c_double, ieee_quiet_nan)
+    end do
+    call_status = 0
+  end subroutine rm_call_array
 
   !> The name of the argument that an error names.
   function rm_detail_field(detail) result(s)

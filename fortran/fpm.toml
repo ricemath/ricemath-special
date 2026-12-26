@@ -24,3 +24,8 @@ main = "uncertain.f90"
 name = "errors"
 source-dir = "test"
 main = "errors.f90"
+
+[[test]]
+name = "bulk"
+source-dir = "test"
+main = "bulk.f90"
