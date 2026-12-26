@@ -2205,6 +2205,10 @@ if ( !$ok && ref $@ && $@->isa('Math::RiceMath::Special::Error::InvalidInput') )
 
 The module has no numerical code of its own. It calls the Rust library, so each result has the same bits as the Rust result. The Rust results were compared with high-precision reference values. The largest error of each function is in the [validation report](https://github.com/ricemath/ricemath-special/blob/main/docs/validation-report.json). The tests of the module replay the reference rows through the module and compare every result.
 
+Not in this language: call_array
+
+The bulk call (`call_array`) is not in Perl yet.
+
 ## Release notes
 
 Newest first. Only changes that a Perl user can see are here.

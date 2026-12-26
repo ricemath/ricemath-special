@@ -4420,4 +4420,17 @@ public final class Special {
     public static long[] dirichletCharacterInfo(long q, long n) {
         return Native.info(Native.unsigned(q), Native.unsigned(n));
     }
+
+    /** Calculate a whole column with one call into the C library. Each row uses the plain function
+     * of the same name. A column of length 1 is used for every row. A bad row has NaN in the value
+     * and a status that is not 0.
+     * @param name the C name of the function, for example {@code "ln_gamma"}
+     * @param columns one column for each input of the function
+     * @return the value column and the status column
+     * @throws SpecialException if the call itself is wrong: unknown name, wrong number of columns,
+     *         or columns of other lengths
+     */
+    public static BulkResult callArray(String name, double[]... columns) {
+        return Native.callBatch(name, columns);
+    }
 }
