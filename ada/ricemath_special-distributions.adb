@@ -29,24 +29,26 @@ is
    is (if Item.Ok then R.Success (Item.Value) else R.Fail (Item.Failure));
 
    function Positive (Name : String; V : Real) return R.Result
-   is (if Finite (V) and then V > 0.0 then R.Success (0.0)
+   is (if Finite (V) and then V > 0.0
+       then R.Success (0.0)
        else Bad (Name, "must be finite and greater than 0"));
 
    function Non_Negative (Name : String; V : Real) return R.Result
-   is (if Finite (V) and then V >= 0.0 then R.Success (0.0)
+   is (if Finite (V) and then V >= 0.0
+       then R.Success (0.0)
        else Bad (Name, "must be finite and at least 0"));
 
    function In_Range (Name : String; V, Lo, Hi : Real) return R.Result
-   is (if Finite (V) and then V >= Lo and then V <= Hi then R.Success (0.0)
-       else Bad (Name,
-                 "must be finite and inside the domain of the function"));
+   is (if Finite (V) and then V >= Lo and then V <= Hi
+       then R.Success (0.0)
+       else
+         Bad (Name, "must be finite and inside the domain of the function"));
 
    function Whole (Name : String; V : Real) return R.Result
    is (if not (Finite (V) and then V >= 0.0)
        then Bad (Name, "must be finite and at least 0")
        elsif Real'Floor (V) /= V
-       then Bad (Name,
-                 "must be finite and inside the domain of the function")
+       then Bad (Name, "must be finite and inside the domain of the function")
        else R.Success (0.0));
 
    function Scaled (Item : Gi.R.Result; By : Real) return R.Result;
@@ -63,9 +65,9 @@ is
          if Finite (V) then
             return R.Success (V);
          end if;
-         return R.Fail
-           (No_Value_Error
-              ("the result is not a finite value of the type"));
+         return
+           R.Fail
+             (No_Value_Error ("the result is not a finite value of the type"));
       end;
    end Scaled;
 
@@ -206,8 +208,9 @@ is
       elsif not C2.Ok then
          return C2;
       elsif P = 0.0 or else P = 1.0 then
-         return R.Fail
-           (No_Value_Error ("the quantile is infinite at p = 0 and p = 1"));
+         return
+           R.Fail
+             (No_Value_Error ("the quantile is infinite at p = 0 and p = 1"));
       elsif P = Half then
          return R.Success (0.0);
       end if;
@@ -244,9 +247,10 @@ is
             end;
          end if;
          if not Finite (T) then
-            return R.Fail
-              (No_Value_Error
-                 ("the result is not a finite value of the type"));
+            return
+              R.Fail
+                (No_Value_Error
+                   ("the result is not a finite value of the type"));
          end if;
          return R.Success (if Upper then T else -T);
       end;
@@ -275,8 +279,9 @@ is
       if Finite (V) then
          return R.Success (V);
       end if;
-      return R.Fail
-        (No_Value_Error ("the result is not a finite value of the type"));
+      return
+        R.Fail
+          (No_Value_Error ("the result is not a finite value of the type"));
    end F_From_Y;
 
    function F_Checks (Name : String; P, D1, D2 : Real) return R.Result;
@@ -307,15 +312,15 @@ is
          declare
             Y : constant R.Result := Conv (Bi.Beta_Inc_Inv (A, B, P));
          begin
-            return (if Y.Ok then F_From_Y (Y.Value, 1.0 - Y.Value, D1, D2)
-                    else Y);
+            return
+              (if Y.Ok then F_From_Y (Y.Value, 1.0 - Y.Value, D1, D2) else Y);
          end;
       end if;
       declare
          Yc : constant R.Result := Conv (Bi.Beta_Inc_Inv (B, A, 1.0 - P));
       begin
-         return (if Yc.Ok then F_From_Y (1.0 - Yc.Value, Yc.Value, D1, D2)
-                 else Yc);
+         return
+           (if Yc.Ok then F_From_Y (1.0 - Yc.Value, Yc.Value, D1, D2) else Yc);
       end;
    end F_Quantile;
 
@@ -332,26 +337,26 @@ is
          declare
             Yc : constant R.Result := Conv (Bi.Beta_Inc_Inv (B, A, Q));
          begin
-            return (if Yc.Ok then F_From_Y (1.0 - Yc.Value, Yc.Value, D1, D2)
-                    else Yc);
+            return
+              (if Yc.Ok
+               then F_From_Y (1.0 - Yc.Value, Yc.Value, D1, D2)
+               else Yc);
          end;
       end if;
       declare
          Y : constant R.Result := Conv (Bi.Beta_Inc_Inv (A, B, 1.0 - Q));
       begin
-         return (if Y.Ok then F_From_Y (Y.Value, 1.0 - Y.Value, D1, D2)
-                 else Y);
+         return
+           (if Y.Ok then F_From_Y (Y.Value, 1.0 - Y.Value, D1, D2) else Y);
       end;
    end F_Quantile_Upper;
 
    function Binomial_Sf (K, N, P : Real) return R.Result is
       C1 : constant R.Result :=
-        (if Finite (K) then R.Success (0.0)
-         else Bad ("k", "must be finite"));
+        (if Finite (K) then R.Success (0.0) else Bad ("k", "must be finite"));
       C2 : constant R.Result :=
         (if Finite (K) and then Real'Floor (K) /= K
-         then Bad ("k",
-                   "must be finite and inside the domain of the function")
+         then Bad ("k", "must be finite and inside the domain of the function")
          else R.Success (0.0));
       C3 : constant R.Result := Whole ("n", N);
       C4 : constant R.Result := In_Range ("p", P, 0.0, 1.0);
