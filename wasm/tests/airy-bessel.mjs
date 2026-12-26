@@ -66,6 +66,50 @@ async function replay(m, file, precision) {
   return names;
 }
 
+/**
+ * Replay of the real-order and zero data: the columns after the arguments are the references of the
+ * outputs (a pair has two, a zero list is read at the last index). A "-" reference is outside the f64 range
+ * and is not checked. A refused call ("not supported") is allowed for real order, counted and bounded.
+ */
+async function replayReal(m, file, argCount, outputs) {
+  const f = m.f64;
+  const text = await readFile(new URL(file, root), 'utf8');
+  const names = new Set();
+  const bad = [];
+  let checked = 0;
+  let refused = 0;
+  for (const line of text.split('\n').filter((l) => l && !l.startsWith('#')).slice(1)) {
+    const c = line.split('\t');
+    const name = c[0];
+    const args = c.slice(1, 1 + argCount).map(Number);
+    const want = c.slice(1 + argCount).map(Number);
+    names.add(name);
+    if (want.every(Number.isNaN)) continue;
+    let got;
+    try {
+      got = f[camel(name)](...args);
+    } catch (e) {
+      assert.ok(e instanceof SpecialError, line);
+      refused++;
+      continue;
+    }
+    if (name.endsWith('_zeros')) got = [got[args[1] - 1]];
+    else if (!Array.isArray(got)) got = [got];
+    const size = want.reduce((sum, w) => sum + (Number.isNaN(w) ? 0 : Math.abs(w)), 0);
+    outputs(name).forEach((at, i) => {
+      if (Number.isNaN(want[at])) return;
+      if (!(Math.abs(got[i] - want[at]) <= 1e-9 * Math.abs(want[at]) + 1e-12 * size)) {
+        bad.push(`${line} -> ${got[i]}`);
+      }
+    });
+    checked++;
+  }
+  assert.deepEqual(bad.slice(0, 10), [], `${file}: ${bad.length} bad rows`);
+  assert.ok(checked > 100, `${file}: ${checked} rows`);
+  assert.ok(refused * 4 < checked, `${file}: ${refused} refused of ${checked}`);
+  return names;
+}
+
 try {
   const m = await load(await readFile(process.argv[2]));
   const seen = new Set();
@@ -73,6 +117,14 @@ try {
     ['tests/data/bessel/bessel.tsv', 'f64'], ['tests/data/bessel/bessel_f32.tsv', 'f32']]) {
     for (const name of await replay(m, file, precision)) seen.add(name);
   }
+  // jy: columns j, y. ik: columns i, k, e^-x I, e^x K. zeros: the zero. Pairs return both values.
+  const one = (at) => () => [at];
+  for (const name of await replayReal(m, 'tests/data/bessel_real/jy.tsv', 2, (n) => (n === 'bessel_jy_nu' ? [0, 1]
+    : n === 'bessel_j_nu' ? [0] : [1]))) seen.add(name);
+  for (const name of await replayReal(m, 'tests/data/bessel_real/ik.tsv', 2, (n) => ({
+    bessel_i_nu: [0], bessel_k_nu: [1], bessel_i_nu_scaled: [2], bessel_k_nu_scaled: [3], bessel_ik_nu: [0, 1],
+  })[n])) seen.add(name);
+  for (const name of await replayReal(m, 'tests/data/bessel_zeros/zeros.tsv', 2, one(0))) seen.add(name);
   const header = await readFile(new URL('capi/include/ricemath_special.h', root), 'utf8');
   const wanted = headerNames(header);
   assert.ok(wanted.length >= 40, 'header names read');
