@@ -17,6 +17,18 @@ if (status /= 0) print '(a)', rm_error_kind_name(status)
 
 If the status is not 0, `rm_error_kind(status)` tells the kind of the error, and the optional last argument `detail` tells which input was wrong.
 
+## Bulk call
+
+`call rm_call_array(name, value, status, call_status, x1, x2)` calculates a whole column with one call into
+the C library. `x2` is only for a function of two inputs. `value` and `status` have one entry for each row
+(0 value, 1 invalid input, 2 no value, 3 no convergence); a bad row has NaN. A column of length 1 is used
+for every row. `call_status` is 0, or 1 when the call itself is wrong (unknown name, wrong number of columns,
+columns of other lengths); then nothing is written.
+
+```fortran
+call rm_call_array('ln_gamma', value, status, call_status, [1.0_c_double, 2.5_c_double, 4.0_c_double])
+```
+
 ## Numbers with an uncertainty (optional)
 
 A guide for all languages: [numbers with an uncertainty](https://github.com/ricemath/ricemath-special/blob/main/docs/guide/numbers-with-an-uncertainty.md).

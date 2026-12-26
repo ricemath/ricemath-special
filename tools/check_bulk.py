@@ -119,6 +119,9 @@ LANGUAGE_MARKERS = {
     "matlab": ("matlab/src/mex_core.c", "rm_special_call_batch("),
     "go": ("go/bulk.go", "func CallArray("),
     "javascript": ("wasm/js/special.js", "function callArray("),
+    "java": ("java/src/main/java/com/ricemath/special/Native.java", "static BulkResult callBatch("),
+    "csharp": ("csharp/src/BulkCall.cs", "public static unsafe (double[] Value, int[] Status) CallArray("),
+    "fortran": ("fortran/src/ricemath_special.f90", "subroutine rm_call_array("),
 }
 
 

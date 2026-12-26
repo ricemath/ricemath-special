@@ -47,3 +47,9 @@ After each `-U` call, `RM-U-NOTE-KIND` and `RM-U-NOTE-TEXT` hold the note. `RM-N
 - `RM-U-NOTE-KIND` = 2 (`unavailable`): the output cannot be given with a correct standard deviation. `RM-U-NOTE-TEXT` says why.
 
 Plain calls do not change: their names, arguments, errors and results are the same as before.
+
+## Not in this language
+
+Not in this language: call_array
+
+The bulk call (`call_array`) is not in COBOL yet.

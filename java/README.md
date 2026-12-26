@@ -104,6 +104,16 @@ Unsigned 64-bit fields use Java long bits; use `Long.toUnsignedString` to displa
 The message includes the kind and every detail field. Successful calculations return only a value.
 The example catches an invalid second beta argument and continues normally.
 
+## Bulk call
+
+`Special.callArray(name, double[]... columns)` calculates a whole column with one call into the C library.
+It gives a `BulkResult`: `value()` and `status()` (0 value, 1 invalid input, 2 no value, 3 no convergence).
+A bad row has NaN. A column of length 1 is used for every row. A wrong call throws `SpecialException`.
+
+```java bulk
+BulkResult out = Special.callArray("ln_gamma", new double[] {1, 2.5, Double.NaN, 4});
+```
+
 ## Functions
 
 All inputs and results are dimensionless, except that a normal standard score measures standard deviations.

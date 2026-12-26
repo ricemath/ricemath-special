@@ -8,8 +8,9 @@ In the project `ricemath-psychro`, one function took 1086 ns for each row in a P
 
 The bulk call is in Rust (`ricemath_special::bulk`), in the C library (`rm_special_call_batch`) and in
 Python (`call_batch` and `call_array`), in R (`rm_call_array`), in MATLAB (`ricemath.special.call_array`),
-in Go (`special.CallArray`) and in JavaScript with wasm (`callArray`).
-Java, C# and Fortran have no bulk call yet.
+in Go (`special.CallArray`), in JavaScript with wasm (`callArray`), in Java (`Special.callArray`), in C#
+(`SpecialFunctions.CallArray`) and in Fortran (`rm_call_array`).
+Ada, Perl, COBOL and Excel have no bulk call yet.
 
 ## Rules
 
@@ -97,6 +98,42 @@ length 1 is used for every row.
 ```js
 const { value, status } = m.f64.callArray("ln_gamma", Float64Array.of(1, 2.5, NaN, 4));
 // status is Int32Array [0, 0, 1, 0] and value[2] is NaN
+```
+
+### Java
+
+`Special.callArray(name, double[]... columns)` takes one `double[]` for each input and makes one call into
+the C library (`rm_special_call_batch`) for the whole column. It gives a `BulkResult` with `value()` and
+`status()`. A bad row has NaN and its code in the status. A column of length 1 is used for every row. A
+mistake in the call itself throws `SpecialException` of kind `INVALID_INPUT`.
+
+```java bulk
+BulkResult out = Special.callArray("ln_gamma", new double[] {1, 2.5, Double.NaN, 4});
+// out.status() is {0, 0, 1, 0} and out.value()[2] is NaN
+```
+
+### C#
+
+`SpecialFunctions.CallArray(name, params double[][] columns)` takes one `double[]` for each input and makes
+one call into the C library for the whole column. It gives the tuple `(double[] Value, int[] Status)`. A bad
+row has NaN and its code in the status. A column of length 1 is used for every row. A mistake in the call
+itself throws `SpecialException` of kind `InvalidInput`.
+
+```csharp bulk
+(double[] value, int[] status) = SpecialFunctions.CallArray("ln_gamma", [1, 2.5, double.NaN, 4]);
+// status is { 0, 0, 1, 0 } and value[2] is NaN
+```
+
+### Fortran
+
+`call rm_call_array(name, value, status, call_status, x1 [, x2])` takes one `real(c_double)` array for each
+input and makes one call into the C library for the whole column. It fills the arrays `value` and `status`
+(one entry for each row). A bad row has NaN and its code in `status`. A column of length 1 is used for every
+row. `call_status` is 0, or 1 when the call itself is wrong; then nothing is written.
+
+```fortran
+call rm_call_array('ln_gamma', value, status, call_status, [1.0_c_double, 2.5_c_double, 4.0_c_double])
+! call_status is 0 and status is 0, 0, 0
 ```
 
 ## One constant input
