@@ -75,7 +75,7 @@ def listed(root: pathlib.Path) -> set[str]:
     if not path.is_file():
         return set()
     lines = [
-        ln.split("#", 1)[0].strip()
+        ln.split("#", 1)[0].split("\t", 1)[0].strip()
         for ln in path.read_text(encoding="utf-8").splitlines()
     ]
     return {ln for ln in lines if ln}
@@ -100,11 +100,8 @@ def check(root: pathlib.Path) -> list[str]:
                 f"{name}: no citation in its spec and not on docs/missing-citations.txt"
             )
     for name in sorted(gaps):
-        if name not in table:
-            errors.append(
-                f"docs/missing-citations.txt: {name} is not in the bulk table"
-            )
-        elif cited.get(name):
+        # The list covers every public function (tools/bibliography.py checks the names).
+        if name in table and cited.get(name):
             errors.append(
                 f"docs/missing-citations.txt: {name} has a citation; remove it"
             )

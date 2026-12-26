@@ -220,6 +220,9 @@ step "bulk table: every fitting function is in it, every entry has a citation or
 python3 -I tools/check_bulk.py
 python3 -I tools/check_bulk.py --self-test
 
+step "bibliography: register of sources and methods (standard-library check)"
+python3 -I tools/bibliography.py --check
+
 step "user pages: plain words, footer, banned text (standard-library check)"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py

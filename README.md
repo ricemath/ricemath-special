@@ -17,6 +17,10 @@ The library needs no other package. It allocates no memory and it works without 
 
 **Words to know:**
 
+<!-- bibliography:begin -->
+14 of 351 public functions show a complete source and method; 337 are in the gap list ([sources](docs/pages/bibliography.md)).
+<!-- bibliography:end -->
+
 - **Gamma function:** the smooth version of the factorial. Gamma(n + 1) is n factorial for whole numbers n.
 - **Pole:** a point where a function has no finite value, for example gamma at 0.
 - **Regularized:** divided by a total, so that the result runs from 0 to 1 and you can read it as a chance.
