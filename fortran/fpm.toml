@@ -34,3 +34,8 @@ main = "bulk.f90"
 name = "distributions"
 source-dir = "test"
 main = "distributions.f90"
+
+[[test]]
+name = "bessel_real"
+source-dir = "test"
+main = "bessel_real.f90"
