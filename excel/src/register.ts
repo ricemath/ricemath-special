@@ -59,17 +59,6 @@ export const registrations: Record<string, (...args: never[]) => unknown> = {
   STRUVE_H1: functions.struve_h1,
   STRUVE_L0: functions.struve_l0,
   STRUVE_L1: functions.struve_l1,
-<<<<<<< HEAD
-  BESSEL_J_NU: functions.bessel_j_nu,
-  BESSEL_Y_NU: functions.bessel_y_nu,
-  BESSEL_I_NU: functions.bessel_i_nu,
-  BESSEL_K_NU: functions.bessel_k_nu,
-  BESSEL_I_NU_SCALED: functions.bessel_i_nu_scaled,
-  BESSEL_K_NU_SCALED: functions.bessel_k_nu_scaled,
-  BESSEL_J_ZERO: functions.bessel_j_zero,
-  BESSEL_Y_ZERO: functions.bessel_y_zero,
-  BESSEL_J_PRIME_ZERO: functions.bessel_j_prime_zero,
-=======
   AIRY_AI: airyBessel.airy_ai,
   AIRY_AIP: airyBessel.airy_aip,
   AIRY_BI: airyBessel.airy_bi,
@@ -141,7 +130,6 @@ export const registrations: Record<string, (...args: never[]) => unknown> = {
   LOG_INTEGRAL_OFFSET: functions.log_integral_offset,
   FRESNEL: functions.fresnel,
   SIN_COS_INTEGRAL: functions.sin_cos_integral,
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
   LOG1PEXP: functions.log1pexp,
   LOG1MEXP: functions.log1mexp,
   LOGADDEXP: functions.logaddexp,

@@ -25,15 +25,9 @@ macro_rules! functions {
      after_order: $(($tid:literal, $tname:literal, $tmodule:ident, $tf:ident, $($targ:ident),+));+ ;
      tail_order: $(($uid:literal, $uname:literal, $umodule:ident, $uf:ident, $($uarg:ident),+));+ $(;)?) => {
         /// Function names in fixture plan order, each nul-terminated.
-<<<<<<< HEAD
-        pub const FUNCTION_NAMES: [&CStr; 60] = [$($name),+, c"expint_en", c"polygamma", $($tname),+, c"bessel_j_zero", c"bessel_y_zero", c"bessel_j_prime_zero", c"bessel_jy_nu", c"bessel_ik_nu", c"bessel_j_zeros"];
-        /// Core argument names in C signature order for each number.
-        pub const ARGUMENT_NAMES: [&[&str]; 60] = [$(&[$(stringify!($arg)),+]),+, &["n", "x"], &["n", "x"], $(&[$(stringify!($targ)),+]),+, &["n", "k"], &["n", "k"], &["n", "k"], &["nu", "x"], &["nu", "x"], &["n", "count"]];
-=======
         pub const FUNCTION_NAMES: [&CStr; 105] = [$($name),+, c"expint_en", c"polygamma", $($tname),+, c"spherical_bessel_j", c"spherical_bessel_y", c"airy", c"airy_scaled", c"bessel_j_fill", c"bessel_y_fill", c"bessel_i_fill", c"bessel_ie_fill", c"bessel_k_fill", c"bessel_ke_fill", c"airy_ai_zeros", c"airy_aip_zeros", c"airy_bi_zeros", c"airy_bip_zeros", c"bessel_jn", c"bessel_yn", c"bessel_in", c"bessel_ine", c"bessel_kn", c"bessel_kne", $($uname),+];
         /// Core argument names in C signature order for each number.
         pub const ARGUMENT_NAMES: [&[&str]; 105] = [$(&[$(stringify!($arg)),+]),+, &["n", "x"], &["n", "x"], $(&[$(stringify!($targ)),+]),+, &["n", "x"], &["n", "x"], &["x"], &["x"], &["x", "len"], &["x", "len"], &["x", "len"], &["x", "len"], &["x", "len"], &["x", "len"], &["len"], &["len"], &["len"], &["len"], &["n", "x"], &["n", "x"], &["n", "x"], &["n", "x"], &["n", "x"], &["n", "x"], $(&[$(stringify!($uarg)),+]),+];
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
         /// Calls a numbered function, rounding arguments to `T` and replacing `out` on success.
         ///
         /// # Errors
@@ -67,42 +61,6 @@ macro_rules! functions {
                     } else {
                         ricemath_special::polygamma::polygamma(n, T::from_f64(*x))
                     }
-                }
-                (54..=56, [n, k]) => {
-                    let (n, k) = (checked_order(*n).map_err(CallError::Core)?, checked_order(*k).map_err(CallError::Core)?);
-                    match function {
-                        54 => ricemath_special::bessel_zeros::bessel_j_zero::<T>(n, k),
-                        55 => ricemath_special::bessel_zeros::bessel_y_zero::<T>(n, k),
-                        _ => ricemath_special::bessel_zeros::bessel_j_prime_zero::<T>(n, k),
-                    }
-                }
-                (57 | 58, [nu, x]) => {
-                    let (nu, x) = (T::from_f64(*nu), T::from_f64(*x));
-                    let pair = if function == 57 {
-                        ricemath_special::bessel_real::bessel_jy_nu(nu, x)
-                    } else {
-                        ricemath_special::bessel_real::bessel_ik_nu(nu, x)
-                    }.map_err(CallError::Core)?;
-                    out.clear();
-                    out.push(pair.0.to_f64());
-                    out.push(pair.1.to_f64());
-                    return Ok(());
-                }
-                (59, [n, count]) => {
-                    let n = checked_order(*n).map_err(CallError::Core)?;
-                    let count = checked_order(*count).map_err(CallError::Core)?;
-                    // A count above 100000 is refused: the module allocates the list.
-                    if count > 100_000 {
-                        return Err(CallError::Core(ricemath_special::Error::InvalidInput {
-                            name: "count",
-                            reason: "must be at most 100000",
-                        }));
-                    }
-                    let mut zeros = vec![T::from_f64(0.0); count as usize];
-                    ricemath_special::bessel_zeros::bessel_j_zeros(n, &mut zeros).map_err(CallError::Core)?;
-                    out.clear();
-                    out.extend(zeros.iter().map(|z| z.to_f64()));
-                    return Ok(());
                 }
                 $(($id, [$($arg),+]) => ricemath_special::$module::$f($(T::from_f64(*$arg)),+),)+
                 $(($tid, [$($targ),+]) => ricemath_special::$tmodule::$tf($(T::from_f64(*$targ)),+),)+
@@ -184,14 +142,6 @@ functions! {
     (45, c"struve_h1", struve, struve_h1, x);
     (46, c"struve_l0", struve, struve_l0, x);
     (47, c"struve_l1", struve, struve_l1, x);
-<<<<<<< HEAD
-    (48, c"bessel_j_nu", bessel_real, bessel_j_nu, nu, x);
-    (49, c"bessel_y_nu", bessel_real, bessel_y_nu, nu, x);
-    (50, c"bessel_i_nu", bessel_real, bessel_i_nu, nu, x);
-    (51, c"bessel_k_nu", bessel_real, bessel_k_nu, nu, x);
-    (52, c"bessel_i_nu_scaled", bessel_real, bessel_i_nu_scaled, nu, x);
-    (53, c"bessel_k_nu_scaled", bessel_real, bessel_k_nu_scaled, nu, x);
-=======
     (48, c"airy_ai", airy, airy_ai, x);
     (49, c"airy_aip", airy, airy_aip, x);
     (50, c"airy_bi", airy, airy_bi, x);
@@ -321,7 +271,6 @@ fn call_extra<T: Float>(
     out.clear();
     out.extend(values.iter().map(|v| v.to_f64()));
     Ok(())
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
 }
 /// Failure of a measured call: a detail ready for the caller.
 pub type DetailError = Box<RmSpecialErrorDetail>;
@@ -476,9 +425,6 @@ fn dispatch_u<T: Float>(
         45 => g!(struve::struve_h1_propagate),
         46 => g!(struve::struve_l0_propagate),
         47 => g!(struve::struve_l1_propagate),
-<<<<<<< HEAD
-        _ => Err(bad("no measured form, or unknown function number")),
-=======
         88 => g!(fresnel::fresnel_c_propagate),
         89 => g!(fresnel::fresnel_s_propagate),
         92 => g!(trig_integrals::sin_integral_propagate),
@@ -491,7 +437,6 @@ fn dispatch_u<T: Float>(
         103 => g!(expint_ei::log_integral_propagate),
         104 => g!(expint_ei::log_integral_offset_propagate),
         _ => Err(bad("unknown function number")),
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
     }
 }
 // Functions whose leading inputs are exact whole numbers or counts.
@@ -728,11 +673,7 @@ exports! {
     rm_special_wasm_detail_ptr() -> u32, STATE.with(|s| wasm_address(core::ptr::from_ref(&s.borrow().detail)));
     "Returns a nul-terminated core argument name, or zero for an unknown position.",
     rm_special_wasm_arg_name(function: u32, index: u32) -> u32, arg_name_ptr(function, index);
-<<<<<<< HEAD
-    "Returns the number of callable functions.", rm_special_wasm_function_count() -> u32, 60;
-=======
     "Returns the number of callable functions.", rm_special_wasm_function_count() -> u32, 105;
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
     "Returns a nul-terminated function name, or zero for an unknown number.",
     rm_special_wasm_function_name(function: u32) -> u32,
     FUNCTION_NAMES.get(function as usize).map_or(0, |n| wasm_address(n.as_ptr()));
@@ -864,11 +805,7 @@ mod tests {
     #[test]
     fn bad_calls_clear_results_and_record_reason() {
         for (id, args, reason) in [
-<<<<<<< HEAD
-            (60, vec![0.5], "unknown function number"),
-=======
             (105, vec![0.5], "unknown function number"),
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
             (10, vec![0.5, 0.5], "wrong argument count"),
             (1, vec![0.5, 0.5], "wrong argument count"),
         ] {
@@ -915,13 +852,8 @@ mod tests {
                 .collect::<Vec<_>>(),
             names.as_slice()
         );
-<<<<<<< HEAD
-        assert_eq!(rm_special_wasm_function_count(), 60);
-        assert_eq!(rm_special_wasm_function_name(60), 0);
-=======
         assert_eq!(rm_special_wasm_function_count(), 105);
         assert_eq!(rm_special_wasm_function_name(105), 0);
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
         // SAFETY: kind_name returns a static, null-terminated C string.
         let name = unsafe { CStr::from_ptr(kind_name(100)) };
         assert_eq!(name.to_bytes(), b"bad_call");

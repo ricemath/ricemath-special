@@ -2019,21 +2019,6 @@
       }
     },
     {
-<<<<<<< HEAD
-      "id": "BESSEL_J_NU",
-      "name": "BESSEL_J_NU",
-      "description": "Computes the Bessel function of the first kind J of real order nu.",
-      "parameters": [
-        {
-          "name": "nu",
-          "description": "Real order, |nu| at most 200.",
-          "type": "number",
-          "dimensionality": "scalar"
-        },
-        {
-          "name": "x",
-          "description": "Dimensionless coordinate from 0 to 100000.",
-=======
       "id": "FRESNEL_C",
       "name": "FRESNEL_C",
       "description": "Computes the Fresnel integral C(x).",
@@ -2041,7 +2026,6 @@
         {
           "name": "x",
           "description": "Dimensionless finite real number.",
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -2052,21 +2036,6 @@
       }
     },
     {
-<<<<<<< HEAD
-      "id": "BESSEL_Y_NU",
-      "name": "BESSEL_Y_NU",
-      "description": "Computes the Bessel function of the second kind Y of real order nu.",
-      "parameters": [
-        {
-          "name": "nu",
-          "description": "Real order, |nu| at most 200.",
-          "type": "number",
-          "dimensionality": "scalar"
-        },
-        {
-          "name": "x",
-          "description": "Dimensionless coordinate from 0 to 100000.",
-=======
       "id": "FRESNEL_S",
       "name": "FRESNEL_S",
       "description": "Computes the Fresnel integral S(x).",
@@ -2074,7 +2043,6 @@
         {
           "name": "x",
           "description": "Dimensionless finite real number.",
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -2085,21 +2053,6 @@
       }
     },
     {
-<<<<<<< HEAD
-      "id": "BESSEL_I_NU",
-      "name": "BESSEL_I_NU",
-      "description": "Computes the modified Bessel function of the first kind I of real order nu.",
-      "parameters": [
-        {
-          "name": "nu",
-          "description": "Real order, |nu| at most 200.",
-          "type": "number",
-          "dimensionality": "scalar"
-        },
-        {
-          "name": "x",
-          "description": "Dimensionless coordinate from 0 to 100000.",
-=======
       "id": "FRESNEL_F",
       "name": "FRESNEL_F",
       "description": "Computes the Fresnel auxiliary function f(x).",
@@ -2107,7 +2060,6 @@
         {
           "name": "x",
           "description": "Dimensionless finite real number >= 0.",
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -2118,21 +2070,6 @@
       }
     },
     {
-<<<<<<< HEAD
-      "id": "BESSEL_K_NU",
-      "name": "BESSEL_K_NU",
-      "description": "Computes the modified Bessel function of the second kind K of real order nu.",
-      "parameters": [
-        {
-          "name": "nu",
-          "description": "Real order, |nu| at most 200.",
-          "type": "number",
-          "dimensionality": "scalar"
-        },
-        {
-          "name": "x",
-          "description": "Dimensionless coordinate from 0 to 100000.",
-=======
       "id": "FRESNEL_G",
       "name": "FRESNEL_G",
       "description": "Computes the Fresnel auxiliary function g(x).",
@@ -2140,7 +2077,6 @@
         {
           "name": "x",
           "description": "Dimensionless finite real number >= 0.",
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -2151,21 +2087,6 @@
       }
     },
     {
-<<<<<<< HEAD
-      "id": "BESSEL_I_NU_SCALED",
-      "name": "BESSEL_I_NU_SCALED",
-      "description": "Computes exp(-x) times the modified Bessel function I of real order nu.",
-      "parameters": [
-        {
-          "name": "nu",
-          "description": "Real order, |nu| at most 200.",
-          "type": "number",
-          "dimensionality": "scalar"
-        },
-        {
-          "name": "x",
-          "description": "Dimensionless coordinate from 0 to 100000.",
-=======
       "id": "SIN_INTEGRAL",
       "name": "SIN_INTEGRAL",
       "description": "Computes the sine integral Si(x).",
@@ -2173,7 +2094,6 @@
         {
           "name": "x",
           "description": "Dimensionless finite real number.",
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -2184,21 +2104,6 @@
       }
     },
     {
-<<<<<<< HEAD
-      "id": "BESSEL_K_NU_SCALED",
-      "name": "BESSEL_K_NU_SCALED",
-      "description": "Computes exp(x) times the modified Bessel function K of real order nu.",
-      "parameters": [
-        {
-          "name": "nu",
-          "description": "Real order, |nu| at most 200.",
-          "type": "number",
-          "dimensionality": "scalar"
-        },
-        {
-          "name": "x",
-          "description": "Dimensionless coordinate from 0 to 100000.",
-=======
       "id": "SIN_INTEGRAL_SI",
       "name": "SIN_INTEGRAL_SI",
       "description": "Computes si(x) = Si(x) - pi/2.",
@@ -2206,7 +2111,6 @@
         {
           "name": "x",
           "description": "Dimensionless finite real number.",
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -2217,21 +2121,6 @@
       }
     },
     {
-<<<<<<< HEAD
-      "id": "BESSEL_J_ZERO",
-      "name": "BESSEL_J_ZERO",
-      "description": "Computes the k-th positive zero of the Bessel function J of whole order n.",
-      "parameters": [
-        {
-          "name": "n",
-          "description": "Whole order from 0 to 100.",
-          "type": "number",
-          "dimensionality": "scalar"
-        },
-        {
-          "name": "k",
-          "description": "Zero index from 1 to 1000.",
-=======
       "id": "COS_INTEGRAL",
       "name": "COS_INTEGRAL",
       "description": "Computes the cosine integral Ci(x).",
@@ -2239,7 +2128,6 @@
         {
           "name": "x",
           "description": "Dimensionless finite real number > 0.",
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -2250,21 +2138,6 @@
       }
     },
     {
-<<<<<<< HEAD
-      "id": "BESSEL_Y_ZERO",
-      "name": "BESSEL_Y_ZERO",
-      "description": "Computes the k-th positive zero of the Bessel function Y of whole order n.",
-      "parameters": [
-        {
-          "name": "n",
-          "description": "Whole order from 0 to 100.",
-          "type": "number",
-          "dimensionality": "scalar"
-        },
-        {
-          "name": "k",
-          "description": "Zero index from 1 to 1000.",
-=======
       "id": "COS_INTEGRAL_CIN",
       "name": "COS_INTEGRAL_CIN",
       "description": "Computes Cin(x) = gamma + ln x - Ci(x).",
@@ -2272,7 +2145,6 @@
         {
           "name": "x",
           "description": "Dimensionless finite real number.",
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -2283,21 +2155,6 @@
       }
     },
     {
-<<<<<<< HEAD
-      "id": "BESSEL_J_PRIME_ZERO",
-      "name": "BESSEL_J_PRIME_ZERO",
-      "description": "Computes the k-th positive zero of the derivative of the Bessel function J of whole order n.",
-      "parameters": [
-        {
-          "name": "n",
-          "description": "Whole order from 0 to 100.",
-          "type": "number",
-          "dimensionality": "scalar"
-        },
-        {
-          "name": "k",
-          "description": "Zero index from 1 to 1000.",
-=======
       "id": "SINH_INTEGRAL",
       "name": "SINH_INTEGRAL",
       "description": "Computes the hyperbolic sine integral Shi(x).",
@@ -2305,7 +2162,6 @@
         {
           "name": "x",
           "description": "Dimensionless finite real number.",
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -2316,8 +2172,6 @@
       }
     },
     {
-<<<<<<< HEAD
-=======
       "id": "COSH_INTEGRAL",
       "name": "COSH_INTEGRAL",
       "description": "Computes the hyperbolic cosine integral Chi(x).",
@@ -2488,7 +2342,6 @@
       }
     },
     {
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
       "id": "LOG1PEXP",
       "name": "LOG1PEXP",
       "description": "Computes ln(1 + e^x) without overflow.",
