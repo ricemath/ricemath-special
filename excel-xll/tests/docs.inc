@@ -56,7 +56,7 @@ static void docs_inventory(const char *line, unsigned *found) {
 
 static unsigned docs_prose(const char *line, unsigned *found) {
     static const char *const required[] = {
-        "not signed", "**Unblock**", "SmartScreen", "**Owner steps**",
+        "not signed", "**Unblock**", "SmartScreen", "**Do these steps**",
         "public reference", "MIT OR Apache-2.0", "No Microsoft Excel SDK file"
     };
     for (unsigned i = 0; i < sizeof(required) / sizeof(required[0]); ++i) {
