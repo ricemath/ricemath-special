@@ -1,5 +1,5 @@
 function [y, err] = lambert_wm1_prime(x)
-%LAMBERT_WM1_PRIME Special function lambert_wm1_prime (group: out points to four values: Ai, Ai', Bi, Bi'), element by element.
+%LAMBERT_WM1_PRIME Special function lambert_wm1_prime (group: ), element by element.
 %   Y = ricemath.special.lambert_wm1_prime(x) calls the ricemath special C library.
 %
 %   Inputs (real arrays, dimensionless; scalars broadcast, other sizes must agree):

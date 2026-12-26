@@ -1,5 +1,5 @@
 function [y, err] = lambert_wm1(x)
-%LAMBERT_WM1 Special function lambert_wm1 (group: out points to four values: Ai, Ai', Bi, Bi'), element by element.
+%LAMBERT_WM1 Special function lambert_wm1 (group: ), element by element.
 %   Y = ricemath.special.lambert_wm1(x) calls the ricemath special C library.
 %
 %   Inputs (real arrays, dimensionless; scalars broadcast, other sizes must agree):

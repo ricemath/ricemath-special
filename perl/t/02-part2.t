@@ -88,7 +88,11 @@ Math::RiceMath::Special->import(@Math::RiceMath::Special::EXPORT_OK);
 open my $pod_file, '<', "$Bin/../lib/Math/RiceMath/Special.pm";
 my $pod = do { local $/ = undef; <$pod_file> };
 close $pod_file;
+<<<<<<< HEAD
 is( scalar @Math::RiceMath::Special::EXPORT_OK, 164, '164 exports' );
+=======
+is( scalar @Math::RiceMath::Special::EXPORT_OK, 118, '118 exports' );
+>>>>>>> origin/dev-001
 for my $name (@Math::RiceMath::Special::EXPORT_OK) {
     ok( __PACKAGE__->can($name), "$name imported" );
     like( $pod, qr/\b\Q$name\E\(/xms, "$name POD" );

@@ -1,0 +1,42 @@
+name: distributions
+module: distributions
+status: implemented
+row: SPECIAL-DISTRIBUTION-FUNCTIONS-RS
+functions: [chi2_cdf, chi2_sf, chi_square_quantile, chi_square_quantile_upper, gamma_dist_cdf, gamma_dist_sf, gamma_dist_quantile, poisson_cdf, poisson_sf, student_t_sf, student_t_ppf, student_t_two_sided_quantile, f_quantile, f_quantile_upper, binomial_sf, neg_binomial_cdf]
+signatures: |
+  pub fn chi2_cdf<T: Float>(x: T, k: T) -> Result<T, Error>
+  pub fn chi2_sf<T: Float>(x: T, k: T) -> Result<T, Error>
+  pub fn chi_square_quantile<T: Float>(p: T, k: T) -> Result<T, Error>
+  pub fn chi_square_quantile_upper<T: Float>(q: T, k: T) -> Result<T, Error>
+  pub fn gamma_dist_cdf<T: Float>(x: T, shape: T, scale: T) -> Result<T, Error>
+  pub fn gamma_dist_sf<T: Float>(x: T, shape: T, scale: T) -> Result<T, Error>
+  pub fn gamma_dist_quantile<T: Float>(p: T, shape: T, scale: T) -> Result<T, Error>
+  pub fn poisson_cdf<T: Float>(k: T, mean: T) -> Result<T, Error>
+  pub fn poisson_sf<T: Float>(k: T, mean: T) -> Result<T, Error>
+  pub fn student_t_sf<T: Float>(t: T, df: T) -> Result<T, Error>
+  pub fn student_t_ppf<T: Float>(p: T, df: T) -> Result<T, Error>
+  pub fn student_t_two_sided_quantile<T: Float>(confidence: T, df: T) -> Result<T, Error>
+  pub fn f_quantile<T: Float>(p: T, d1: T, d2: T) -> Result<T, Error>
+  pub fn f_quantile_upper<T: Float>(q: T, d1: T, d2: T) -> Result<T, Error>
+  pub fn binomial_sf<T: Float>(k: T, n: T, p: T) -> Result<T, Error>
+  pub fn neg_binomial_cdf<T: Float>(k: T, r: T, p: T) -> Result<T, Error>
+summary: "Chi-square, gamma, Poisson, Student t, F, binomial and negative binomial tails and quantiles as thin calls of the incomplete gamma and beta functions"
+fixture: distributions/distributions.tsv chi2_cdf
+formula: "chi2: P(k/2,x/2), Q(k/2,x/2), quantile 2*P^-1(k/2,p); gamma: P(shape,x/scale); Poisson: Q(k+1,mean); Student t: 2*tail = I_{df/(df+t^2)}(df/2,1/2) inverted by beta_inc_inv, closed forms for df 1 and 2; F: x = d2*y/(d1*(1-y)) with y = I^-1(d1/2,d2/2,p); binomial sf: I_p(k+1,n-k); negative binomial cdf: I_p(r,k+1). Derived from the definitions."
+range_note: "x >= 0, k, df, d1, d2, shape, scale, r > 0, p and q in [0,1], whole k >= 0, mean >= 0; the Student t quantile is NoValue at p = 0 and 1. Supersedes the drafts chi2, poisson, student_t_ppf and binomial_sf of docs/sverif/proposed (same names and argument order); binomial_pmf of that draft is not built here."
+citations:
+  - source: "Definitions of the distributions through the incomplete gamma and beta functions; identities written for the task text and confirmed by the generator against quadrature of the density and direct sums; NIST/SEMATECH e-Handbook printed values were read for the task text, not here"
+    locator: missing
+    read: via
+    via: "the text that asked for these functions; the source was not read"
+validation:
+  - route: O
+    what: "mpmath at 60 digits, 60 rows or more per function, tolerance in each row (1e-13 cdf and sf, 1e-12 quantiles)"
+    test: tests/distributions.rs
+  - route: X
+    what: "scipy.special float64 chdtr, chdtrc, chdtri, gdtr, gdtrc, pdtr, pdtrc, stdtr, stdtrit, fdtri, bdtrc, nbdtr at 1e-6"
+    test: tests/distributions.rs
+  - route: P
+    what: "quantile round trips, cdf + sf = 1, closed forms for df 1, chi-square k = 2, one invalid input per limited argument"
+    test: tests/distributions.rs
+types: [f32, f64]
