@@ -141,9 +141,12 @@ await test("Given the reference data, when the custom functions replay, then eac
   const seen = new Set<string>();
   for (const file of ["tests/data/airy/airy.tsv", "tests/data/bessel/bessel.tsv"])
     for (const name of replay(file, offered)) seen.add(name);
-  const jy = (n: string): number[] => (n === "bessel_jy_nu" ? [0, 1] : n === "bessel_j_nu" ? [0] : [1]);
+  const jy = (n: string): number[] =>
+    n === "bessel_jy_nu" ? [0, 1] : n === "bessel_j_nu" ? [0] : [1];
   const ik = (n: string): number[] =>
-    ({ bessel_i_nu: [0], bessel_k_nu: [1], bessel_i_nu_scaled: [2], bessel_k_nu_scaled: [3] })[n] ?? [0, 1];
+    ({ bessel_i_nu: [0], bessel_k_nu: [1], bessel_i_nu_scaled: [2], bessel_k_nu_scaled: [3] })[
+      n
+    ] ?? [0, 1];
   for (const name of replayReal("tests/data/bessel_real/jy.tsv", offered, jy)) seen.add(name);
   for (const name of replayReal("tests/data/bessel_real/ik.tsv", offered, ik)) seen.add(name);
   for (const name of replayReal("tests/data/bessel_zeros/zeros.tsv", offered, () => [0]))
