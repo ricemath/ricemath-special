@@ -20,7 +20,7 @@ static int near(double a, double b) {
 static void column(double *x, size_t n, int all_failed) {
     size_t i;
     for (i = 0; i < n; i++) {
-        x[i] = all_failed || i % 13 == 7 ? NAN : (double)(i % 97) * 0.05 - 2.0;
+        x[i] = all_failed || i % 13 == 7 ? (double)NAN : (double)(i % 97) * 0.05 - 2.0;
     }
 }
 
@@ -77,7 +77,7 @@ static void second_pass(const double *x, size_t n, size_t first, double *res, pa
             m2 += (res[i] - p->mean) * (res[i] - p->mean);
         }
     }
-    p->sd = p->count > 1 ? sqrt(m2 / (double)(p->count - 1)) : NAN;
+    p->sd = p->count > 1 ? sqrt(m2 / (double)(p->count - 1)) : (double)NAN;
     if (p->count == 0) {
         p->mean = NAN;
     }
