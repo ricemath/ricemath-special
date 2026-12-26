@@ -17,7 +17,7 @@ function run(path: string, ...args: string[]): ReturnType<typeof spawnSync> {
     timeout: 10000,
   });
 }
-await test("Given JSDoc, when checked, then 128 plain and 47 _U functions agree with the registration map", (): void => {
+await test("Given JSDoc, when checked, then 144 plain and 47 _U functions agree with the registration map", (): void => {
   const path = fixture();
   assert.equal(run(path, "functions-json", "--check").status, 0);
   const metadata = JSON.parse(
@@ -29,7 +29,7 @@ await test("Given JSDoc, when checked, then 128 plain and 47 _U functions agree 
   const ids = [...register.matchAll(/^  ([A-Z_0-9]+): (?:functions|airyBessel)\.(\w+),$/gm)];
   const plain = metadata.functions.filter((f) => !f.id.endsWith("_U"));
   const measured = metadata.functions.filter((f) => f.id.endsWith("_U"));
-  assert.equal(plain.length, 128);
+  assert.equal(plain.length, 144);
   assert.equal(measured.length, 47);
   assert.deepEqual(ids.map((m) => m[1]).sort(), plain.map((f) => f.id).sort());
   // Each _U function sits beside a plain function and takes its inputs, then one deviation each.

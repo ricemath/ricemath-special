@@ -88,6 +88,7 @@ sub _library_missing {
 }
 
 my @functions = (
+<<<<<<< HEAD
     [ 'erf',                   'rm_special_erf',                   [qw(x)] ],
     [ 'erfc',                  'rm_special_erfc',                  [qw(x)] ],
     [ 'erfcx',                 'rm_special_erfcx',                 [qw(x)] ],
@@ -136,6 +137,85 @@ my @functions = (
     [ 'struve_h1',             'rm_special_struve_h1',             [qw(x)] ],
     [ 'struve_l0',             'rm_special_struve_l0',             [qw(x)] ],
     [ 'struve_l1',             'rm_special_struve_l1',             [qw(x)] ],
+=======
+    [ 'erf',                       'rm_special_erf',                   [qw(x)] ],
+    [ 'erfc',                      'rm_special_erfc',                  [qw(x)] ],
+    [ 'erfcx',                     'rm_special_erfcx',                 [qw(x)] ],
+    [ 'dawson',                    'rm_special_dawson',                [qw(x)] ],
+    [ 'erfi',                      'rm_special_erfi',                  [qw(x)] ],
+    [ 'ln_erfc',                   'rm_special_ln_erfc',               [qw(x)] ],
+    [ 'normal_cdf',                'rm_special_normal_cdf',            [qw(x)] ],
+    [ 'ln_normal_cdf',             'rm_special_ln_normal_cdf',         [qw(x)] ],
+    [ 'erf_inv',                   'rm_special_erf_inv',               [qw(p)] ],
+    [ 'erfc_inv',                  'rm_special_erfc_inv',              [qw(q)] ],
+    [ 'normal_quantile',           'rm_special_normal_quantile',       [qw(p)] ],
+    [ 'normal_quantile_upper',     'rm_special_normal_quantile_upper', [qw(q)] ],
+    [ 'ln_normal_quantile',        'rm_special_ln_normal_quantile',    [qw(ln_p)] ],
+    [ 'gamma',                     'rm_special_gamma',                 [qw(x)] ],
+    [ 'ln_gamma',                  'rm_special_ln_gamma',              [qw(x)] ],
+    [ 'gamma_sign',                'rm_special_gamma_sign',            [qw(x)] ],
+    [ 'beta',                      'rm_special_beta',                  [qw(a b)] ],
+    [ 'ln_beta',                   'rm_special_ln_beta',               [qw(a b)] ],
+    [ 'gamma_ratio',               'rm_special_gamma_ratio',           [qw(a b)] ],
+    [ 'pochhammer',                'rm_special_pochhammer',            [qw(x n)] ],
+    [ 'binomial',                  'rm_special_binomial',              [qw(n k)] ],
+    [ 'ln_binomial',               'rm_special_ln_binomial',           [qw(n k)] ],
+    [ 'ln_pochhammer',             'rm_special_ln_pochhammer',         [qw(x n)] ],
+    [ 'beta_inc',                  'rm_special_beta_inc',              [qw(a b x)] ],
+    [ 'beta_inc_c',                'rm_special_beta_inc_c',            [qw(a b x)] ],
+    [ 'student_t_cdf',             'rm_special_student_t_cdf',         [qw(df t)] ],
+    [ 'f_cdf',                     'rm_special_f_cdf',                 [qw(d1 d2 x)] ],
+    [ 'f_sf',                      'rm_special_f_sf',                  [qw(d1 d2 x)] ],
+    [ 'binomial_cdf',              'rm_special_binomial_cdf',          [qw(k n p)] ],
+    [ 'beta_inc_inv',              'rm_special_beta_inc_inv',          [qw(a b p)] ],
+    [ 'expint_en',                 'rm_special_expint_en',   [qw(n x)], [ 'uint32', undef ] ],
+    [ 'expint_e1',                 'rm_special_expint_e1',   [qw(x)] ],
+    [ 'gamma_p',                   'rm_special_gamma_p',     [qw(a x)] ],
+    [ 'gamma_q',                   'rm_special_gamma_q',     [qw(a x)] ],
+    [ 'gamma_p_inv',               'rm_special_gamma_p_inv', [qw(a p)] ],
+    [ 'gamma_q_inv',               'rm_special_gamma_q_inv', [qw(a q)] ],
+    [ 'digamma',                   'rm_special_digamma',     [qw(x)] ],
+    [ 'trigamma',                  'rm_special_trigamma',    [qw(x)] ],
+    [ 'polygamma',                 'rm_special_polygamma',   [qw(n x)], [ 'uint32', undef ] ],
+    [ 'hurwitz_zeta',              'rm_special_hurwitz_zeta',              [qw(s q)] ],
+    [ 'zeta',                      'rm_special_zeta',                      [qw(s)] ],
+    [ 'zetac',                     'rm_special_zetac',                     [qw(s)] ],
+    [ 'dilog',                     'rm_special_dilog',                     [qw(x)] ],
+    [ 'dirichlet_eta',             'rm_special_dirichlet_eta',             [qw(s)] ],
+    [ 'struve_h0',                 'rm_special_struve_h0',                 [qw(x)] ],
+    [ 'struve_h1',                 'rm_special_struve_h1',                 [qw(x)] ],
+    [ 'struve_l0',                 'rm_special_struve_l0',                 [qw(x)] ],
+    [ 'struve_l1',                 'rm_special_struve_l1',                 [qw(x)] ],
+    [ 'hyp1f1',                    'rm_special_hyp1f1',                    [qw(a b x)] ],
+    [ 'hyp1f1_regularized',        'rm_special_hyp1f1_regularized',        [qw(a b x)] ],
+    [ 'hyperu',                    'rm_special_hyperu',                    [qw(a b x)] ],
+    [ 'hyp2f1',                    'rm_special_hyp2f1',                    [qw(a b c x)] ],
+    [ 'hyp2f1_regularized',        'rm_special_hyp2f1_regularized',        [qw(a b c x)] ],
+    [ 'polylog',                   'rm_special_polylog',                   [qw(s x)] ],
+    [ 'fermi_dirac',               'rm_special_fermi_dirac',               [qw(s x)] ],
+    [ 'fermi_dirac_minus_half',    'rm_special_fermi_dirac_minus_half',    [qw(x)] ],
+    [ 'fermi_dirac_half',          'rm_special_fermi_dirac_half',          [qw(x)] ],
+    [ 'fermi_dirac_three_halves',  'rm_special_fermi_dirac_three_halves',  [qw(x)] ],
+    [ 'bose_einstein',             'rm_special_bose_einstein',             [qw(s x)] ],
+    [ 'chi2_cdf',                  'rm_special_chi2_cdf',                  [qw(x k)] ],
+    [ 'chi2_sf',                   'rm_special_chi2_sf',                   [qw(x k)] ],
+    [ 'chi_square_quantile',       'rm_special_chi_square_quantile',       [qw(p k)] ],
+    [ 'chi_square_quantile_upper', 'rm_special_chi_square_quantile_upper', [qw(q k)] ],
+    [ 'poisson_cdf',               'rm_special_poisson_cdf',               [qw(k mean)] ],
+    [ 'poisson_sf',                'rm_special_poisson_sf',                [qw(k mean)] ],
+    [ 'student_t_sf',              'rm_special_student_t_sf',              [qw(t df)] ],
+    [ 'student_t_ppf',             'rm_special_student_t_ppf',             [qw(p df)] ],
+    [   'student_t_two_sided_quantile', 'rm_special_student_t_two_sided_quantile',
+        [qw(confidence df)]
+    ],
+    [ 'gamma_dist_cdf',      'rm_special_gamma_dist_cdf',      [qw(x shape scale)] ],
+    [ 'gamma_dist_sf',       'rm_special_gamma_dist_sf',       [qw(x shape scale)] ],
+    [ 'gamma_dist_quantile', 'rm_special_gamma_dist_quantile', [qw(p shape scale)] ],
+    [ 'f_quantile',          'rm_special_f_quantile',          [qw(p d1 d2)] ],
+    [ 'f_quantile_upper',    'rm_special_f_quantile_upper',    [qw(q d1 d2)] ],
+    [ 'binomial_sf',         'rm_special_binomial_sf',         [qw(k n p)] ],
+    [ 'neg_binomial_cdf',    'rm_special_neg_binomial_cdf',    [qw(k r p)] ],
+>>>>>>> origin/dev-001
 
     # Hypergeometric, polylogarithm, Fermi-Dirac and Bose-Einstein functions: no uncertain form.
     [ 'hyp1f1',                   'rm_special_hyp1f1',                   [qw(a b x)] ],
@@ -1160,6 +1240,134 @@ Gives the function C<bessel_k1e> of the Airy or Bessel family at C<x>. Call: C<m
 =head2 bessel_k1e_f32
 
 Single precision form of L</bessel_k1e>. C<my $result = bessel_k1e_f32($x);> Same domains and errors. C<printf "%.10g\n", bessel_k1e_f32(1);>
+
+=head2 chi2_cdf
+
+Chance that a chi-square value with C<k> degrees of freedom is at most C<x>. Call: C<my $result = chi2_cdf($x, $k);> Inputs: C<x>: value, no unit, finite and at least 0. C<k>: degrees of freedom, no unit, finite and greater than 0. Result: A real number; for a chance, from 0 to 1. Errors: C<InvalidInput>: an input is not valid; the error names the argument. C<NoValue>: the result is not finite. Example: C<printf "%.10g\n", chi2_cdf(2.0, 2.0);>
+
+=head2 chi2_cdf_f32
+
+Single precision form of L</chi2_cdf>. C<my $result = chi2_cdf_f32($x, $k);> Same domains and errors. C<printf "%.10g\n", chi2_cdf_f32(2.0, 2.0);>
+
+=head2 chi2_sf
+
+Chance that a chi-square value is above C<x>: the p-value of a chi-square test. Call: C<my $result = chi2_sf($x, $k);> Inputs: C<x>: value, no unit, finite and at least 0. C<k>: degrees of freedom, finite and greater than 0. Result: A real number; for a chance, from 0 to 1. Errors: C<InvalidInput>: an input is not valid; the error names the argument. C<NoValue>: the result is not finite. Example: C<printf "%.10g\n", chi2_sf(100.0, 3.0);>
+
+=head2 chi2_sf_f32
+
+Single precision form of L</chi2_sf>. C<my $result = chi2_sf_f32($x, $k);> Same domains and errors. C<printf "%.10g\n", chi2_sf_f32(100.0, 3.0);>
+
+=head2 chi_square_quantile
+
+The C<x> where the chi-square chance of at most C<x> is C<p>. Call: C<my $result = chi_square_quantile($p, $k);> Inputs: C<p>: chance from 0 to 1. C<k>: degrees of freedom, finite and greater than 0. Result: A real number; for a chance, from 0 to 1. Errors: C<InvalidInput>: an input is not valid; the error names the argument. C<NoValue>: the result is not finite. Example: C<printf "%.10g\n", chi_square_quantile(0.95, 9.0);>
+
+=head2 chi_square_quantile_f32
+
+Single precision form of L</chi_square_quantile>. C<my $result = chi_square_quantile_f32($p, $k);> Same domains and errors. C<printf "%.10g\n", chi_square_quantile_f32(0.95, 9.0);>
+
+=head2 chi_square_quantile_upper
+
+The C<x> where the chi-square chance of more than C<x> is C<q>: a critical value from a p-value. Call: C<my $result = chi_square_quantile_upper($q, $k);> Inputs: C<q>: upper-tail chance from 0 to 1. C<k>: degrees of freedom, finite and greater than 0. Result: A real number; for a chance, from 0 to 1. Errors: C<InvalidInput>: an input is not valid; the error names the argument. C<NoValue>: the result is not finite. Example: C<printf "%.10g\n", chi_square_quantile_upper(0.05, 9.0);>
+
+=head2 chi_square_quantile_upper_f32
+
+Single precision form of L</chi_square_quantile_upper>. C<my $result = chi_square_quantile_upper_f32($q, $k);> Same domains and errors. C<printf "%.10g\n", chi_square_quantile_upper_f32(0.05, 9.0);>
+
+=head2 poisson_cdf
+
+Chance of at most C<k> events when C<mean> events are expected. Call: C<my $result = poisson_cdf($k, $mean);> Inputs: C<k>: whole number of events, 0 or more. C<mean>: expected count, finite and at least 0. Result: A real number; for a chance, from 0 to 1. Errors: C<InvalidInput>: an input is not valid; the error names the argument. C<NoValue>: the result is not finite. Example: C<printf "%.10g\n", poisson_cdf(3.0, 2.5);>
+
+=head2 poisson_cdf_f32
+
+Single precision form of L</poisson_cdf>. C<my $result = poisson_cdf_f32($k, $mean);> Same domains and errors. C<printf "%.10g\n", poisson_cdf_f32(3.0, 2.5);>
+
+=head2 poisson_sf
+
+Chance of more than C<k> events when C<mean> events are expected. Call: C<my $result = poisson_sf($k, $mean);> Inputs: As C<poisson_cdf>. Result: A real number; for a chance, from 0 to 1. Errors: C<InvalidInput>: an input is not valid; the error names the argument. C<NoValue>: the result is not finite. Example: C<printf "%.10g\n", poisson_sf(3.0, 2.5);>
+
+=head2 poisson_sf_f32
+
+Single precision form of L</poisson_sf>. C<my $result = poisson_sf_f32($k, $mean);> Same domains and errors. C<printf "%.10g\n", poisson_sf_f32(3.0, 2.5);>
+
+=head2 student_t_sf
+
+Chance that a Student t value is above C<t>. Call: C<my $result = student_t_sf($t, $df);> Inputs: C<t>: finite, no unit. C<df>: degrees of freedom, finite and greater than 0. Result: A real number; for a chance, from 0 to 1. Errors: C<InvalidInput>: an input is not valid; the error names the argument. C<NoValue>: the result is not finite. Example: C<printf "%.10g\n", student_t_sf(0.0, 5.0);>
+
+=head2 student_t_sf_f32
+
+Single precision form of L</student_t_sf>. C<my $result = student_t_sf_f32($t, $df);> Same domains and errors. C<printf "%.10g\n", student_t_sf_f32(0.0, 5.0);>
+
+=head2 student_t_ppf
+
+The C<t> where the chance of at most C<t> is C<p> (the Student t quantile; C<student_t_quantile> of the task text). Call: C<my $result = student_t_ppf($p, $df);> Inputs: C<p>: chance, greater than 0 and less than 1. C<df>: finite and greater than 0. Result: A real number; for a chance, from 0 to 1. Errors: C<InvalidInput>: an input is not valid; the error names the argument. C<NoValue>: the result is not finite. Example: C<printf "%.10g\n", student_t_ppf(0.975, 326.0);>
+
+=head2 student_t_ppf_f32
+
+Single precision form of L</student_t_ppf>. C<my $result = student_t_ppf_f32($p, $df);> Same domains and errors. C<printf "%.10g\n", student_t_ppf_f32(0.975, 326.0);>
+
+=head2 student_t_two_sided_quantile
+
+Critical value of a two-sided Student t interval. Call: C<my $result = student_t_two_sided_quantile($confidence, $df);> Inputs: C<confidence>: from 0 to 1. C<df>: finite and greater than 0. Result: A real number; for a chance, from 0 to 1. Errors: C<InvalidInput>: an input is not valid; the error names the argument. C<NoValue>: the result is not finite. Example: C<printf "%.10g\n", student_t_two_sided_quantile(0.95, 326.0);>
+
+=head2 student_t_two_sided_quantile_f32
+
+Single precision form of L</student_t_two_sided_quantile>. C<my $result = student_t_two_sided_quantile_f32($confidence, $df);> Same domains and errors. C<printf "%.10g\n", student_t_two_sided_quantile_f32(0.95, 326.0);>
+
+=head2 gamma_dist_cdf
+
+Chance that a gamma value is at most C<x>. Call: C<my $result = gamma_dist_cdf($x, $shape, $scale);> Inputs: C<x>: value in the unit of C<scale>, finite and at least 0. C<shape> and C<scale>: finite and greater than 0. Result: A real number; for a chance, from 0 to 1. Errors: C<InvalidInput>: an input is not valid; the error names the argument. C<NoValue>: the result is not finite. Example: C<printf "%.10g\n", gamma_dist_cdf(4.0, 2.0, 3.0);>
+
+=head2 gamma_dist_cdf_f32
+
+Single precision form of L</gamma_dist_cdf>. C<my $result = gamma_dist_cdf_f32($x, $shape, $scale);> Same domains and errors. C<printf "%.10g\n", gamma_dist_cdf_f32(4.0, 2.0, 3.0);>
+
+=head2 gamma_dist_sf
+
+Chance that a gamma value is above C<x>. Call: C<my $result = gamma_dist_sf($x, $shape, $scale);> Inputs: As C<gamma_dist_cdf>. Result: A real number; for a chance, from 0 to 1. Errors: C<InvalidInput>: an input is not valid; the error names the argument. C<NoValue>: the result is not finite. Example: C<printf "%.10g\n", gamma_dist_sf(4.0, 2.0, 3.0);>
+
+=head2 gamma_dist_sf_f32
+
+Single precision form of L</gamma_dist_sf>. C<my $result = gamma_dist_sf_f32($x, $shape, $scale);> Same domains and errors. C<printf "%.10g\n", gamma_dist_sf_f32(4.0, 2.0, 3.0);>
+
+=head2 gamma_dist_quantile
+
+The C<x> where the gamma chance of at most C<x> is C<p>. Call: C<my $result = gamma_dist_quantile($p, $shape, $scale);> Inputs: C<p>: chance from 0 to 1. C<shape> and C<scale>: finite and greater than 0; the result has the unit of C<scale>. Result: A real number; for a chance, from 0 to 1. Errors: C<InvalidInput>: an input is not valid; the error names the argument. C<NoValue>: the result is not finite. Example: C<printf "%.10g\n", gamma_dist_quantile(0.3849400110633042, 2.0, 3.0);>
+
+=head2 gamma_dist_quantile_f32
+
+Single precision form of L</gamma_dist_quantile>. C<my $result = gamma_dist_quantile_f32($p, $shape, $scale);> Same domains and errors. C<printf "%.10g\n", gamma_dist_quantile_f32(0.3849400110633042, 2.0, 3.0);>
+
+=head2 f_quantile
+
+The C<x> where the F chance of at most C<x> is C<p>. Call: C<my $result = f_quantile($p, $d1, $d2);> Inputs: C<p>: from 0 to 1. C<d1>, C<d2>: degrees of freedom, finite and greater than 0. Result: A real number; for a chance, from 0 to 1. Errors: C<InvalidInput>: an input is not valid; the error names the argument. C<NoValue>: the result is not finite. Example: C<printf "%.10g\n", f_quantile(0.95, 2.0, 12.0);>
+
+=head2 f_quantile_f32
+
+Single precision form of L</f_quantile>. C<my $result = f_quantile_f32($p, $d1, $d2);> Same domains and errors. C<printf "%.10g\n", f_quantile_f32(0.95, 2.0, 12.0);>
+
+=head2 f_quantile_upper
+
+The C<x> where the F chance of more than C<x> is C<q> (an F critical value). Call: C<my $result = f_quantile_upper($q, $d1, $d2);> Inputs: C<q>: from 0 to 1. C<d1>, C<d2>: finite and greater than 0. Result: A real number; for a chance, from 0 to 1. Errors: C<InvalidInput>: an input is not valid; the error names the argument. C<NoValue>: the result is not finite. Example: C<printf "%.10g\n", f_quantile_upper(0.05, 2.0, 12.0);>
+
+=head2 f_quantile_upper_f32
+
+Single precision form of L</f_quantile_upper>. C<my $result = f_quantile_upper_f32($q, $d1, $d2);> Same domains and errors. C<printf "%.10g\n", f_quantile_upper_f32(0.05, 2.0, 12.0);>
+
+=head2 binomial_sf
+
+Chance of more than C<k> successes in C<n> trials. Call: C<my $result = binomial_sf($k, $n, $p);> Inputs: C<k>, C<n>: whole numbers, C<n> at least 0. C<p>: success chance from 0 to 1. Result: A real number; for a chance, from 0 to 1. Errors: C<InvalidInput>: an input is not valid; the error names the argument. C<NoValue>: the result is not finite. Example: C<printf "%.10g\n", binomial_sf(7.0, 10.0, 0.5);>
+
+=head2 binomial_sf_f32
+
+Single precision form of L</binomial_sf>. C<my $result = binomial_sf_f32($k, $n, $p);> Same domains and errors. C<printf "%.10g\n", binomial_sf_f32(7.0, 10.0, 0.5);>
+
+=head2 neg_binomial_cdf
+
+Chance of at most C<k> failures before the C<r>-th success. Call: C<my $result = neg_binomial_cdf($k, $r, $p);> Inputs: C<k>: whole number, 0 or more. C<r>: finite and greater than 0. C<p>: success chance from 0 to 1. Result: A real number; for a chance, from 0 to 1. Errors: C<InvalidInput>: an input is not valid; the error names the argument. C<NoValue>: the result is not finite. Example: C<printf "%.10g\n", neg_binomial_cdf(2.0, 3.0, 0.5);>
+
+=head2 neg_binomial_cdf_f32
+
+Single precision form of L</neg_binomial_cdf>. C<my $result = neg_binomial_cdf_f32($k, $r, $p);> Same domains and errors. C<printf "%.10g\n", neg_binomial_cdf_f32(2.0, 3.0, 0.5);>
 
 =head1 ERRORS
 
