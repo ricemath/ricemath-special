@@ -614,3 +614,4 @@ def logsumexp_weighted_f32(
 # One call for a whole array (buffer protocol; call_array needs the numpy extra); typed in _bulk.py.
 from ._bulk import call_array as call_array
 from ._bulk import call_batch as call_batch
+from ._bulk_stats import BulkStatistics as BulkStatistics
