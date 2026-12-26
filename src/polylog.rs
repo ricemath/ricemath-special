@@ -452,6 +452,10 @@ pub fn polylog<T: Float>(s: T, x: T) -> Result<T, Error> {
 ///
 /// Relative error `1e-13` for `-1 < s <= 30` and `-700 <= x <= 1e5`.
 ///
+/// For large `x` the integral is cut into pieces that are short compared with `x`. When `x` is so
+/// large that a piece of length 4 rounds to zero in `T` (`f32` near `9e7`), the last piece is one
+/// midpoint term, so the call returns at once instead of looping; see the `CHANGELOG.md` entry.
+///
 /// # Examples
 ///
 /// ```
