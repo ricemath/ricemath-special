@@ -185,6 +185,14 @@ fn zero_k(kind: Kind, n: u32, k: u32) -> Result<f64, Error> {
 /// - [`bessel_y_zero`]: zeros of `Y_n`.
 /// - [`bessel_j_prime_zero`]: zeros of `J_n'`.
 /// - [`bessel_j_zeros`]: the first zeros in one call.
+///
+/// # References
+///
+/// Method: `docs/methods/bessel_zeros.md#bessel_j_zero`. Sources (a locator is written only if it was read):
+///
+/// - Project owner (2026), Task text that asked for the real-order Bessel functions and their zeros; it quotes DLMF equations 10.2.2, 10.2.3, 10.25.2, 10.27.2, 10.27.3 and the zero spacing above 2.4 (locator: missing; not read; role: algorithm)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 pub fn bessel_j_zero<T: Float>(n: u32, k: u32) -> Result<T, Error> {
     check_n(n)?;
     check_k(k)?;
@@ -214,6 +222,14 @@ pub fn bessel_j_zero<T: Float>(n: u32, k: u32) -> Result<T, Error> {
 ///
 /// - [`bessel_j_zero`]: zeros of `J_n`.
 /// - [`bessel_j_prime_zero`]: zeros of `J_n'`.
+///
+/// # References
+///
+/// Method: `docs/methods/bessel_zeros.md#bessel_y_zero`. Sources (a locator is written only if it was read):
+///
+/// - Project owner (2026), Task text that asked for the real-order Bessel functions and their zeros; it quotes DLMF equations 10.2.2, 10.2.3, 10.25.2, 10.27.2, 10.27.3 and the zero spacing above 2.4 (locator: missing; not read; role: algorithm)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 pub fn bessel_y_zero<T: Float>(n: u32, k: u32) -> Result<T, Error> {
     check_n(n)?;
     check_k(k)?;
@@ -244,6 +260,14 @@ pub fn bessel_y_zero<T: Float>(n: u32, k: u32) -> Result<T, Error> {
 ///
 /// - [`bessel_j_zero`]: zeros of `J_n`.
 /// - [`bessel_y_zero`]: zeros of `Y_n`.
+///
+/// # References
+///
+/// Method: `docs/methods/bessel_zeros.md#bessel_j_prime_zero`. Sources (a locator is written only if it was read):
+///
+/// - Project owner (2026), Task text that asked for the real-order Bessel functions and their zeros; it quotes DLMF equations 10.2.2, 10.2.3, 10.25.2, 10.27.2, 10.27.3 and the zero spacing above 2.4 (locator: missing; not read; role: algorithm)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 pub fn bessel_j_prime_zero<T: Float>(n: u32, k: u32) -> Result<T, Error> {
     check_n(n)?;
     check_k(k)?;
@@ -274,6 +298,14 @@ pub fn bessel_j_prime_zero<T: Float>(n: u32, k: u32) -> Result<T, Error> {
 /// # See also
 ///
 /// - [`bessel_j_zero`]: one zero.
+///
+/// # References
+///
+/// Method: `docs/methods/bessel_zeros.md#bessel_j_zeros`. Sources (a locator is written only if it was read):
+///
+/// - Project owner (2026), Task text that asked for the real-order Bessel functions and their zeros; it quotes DLMF equations 10.2.2, 10.2.3, 10.25.2, 10.27.2, 10.27.3 and the zero spacing above 2.4 (locator: missing; not read; role: algorithm)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 pub fn bessel_j_zeros<T: Float>(n: u32, out: &mut [T]) -> Result<(), Error> {
     check_n(n)?;
     if out.len() > K_MAX as usize {

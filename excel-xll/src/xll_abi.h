@@ -40,6 +40,8 @@ __declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *acti
 #define UDF(name, id, shape, help) __declspec(dllexport) XLOPER12 *WINAPI xll_##name(double x);
 #include "udf_list.h"
 #undef UDF
+#include "udf_list_array.h"
+#undef LIST
 #include "udf_list_shapes_u.h"
 #define UDFU(name, id, shape, help) __declspec(dllexport) XLOPER12 *WINAPI xll_##name##_u(PARAMS_##shape##_u);
 #include "udf_list_u.h"

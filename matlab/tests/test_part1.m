@@ -54,7 +54,9 @@ end
 %!                         '" --list']);
 %! assert(status, 0);
 %! names = strsplit(strtrim(out), "\n");
-%! assert(sort(names), sort(ricemath_special_mex('functions')));
+%! % Pointer-and-length functions run through ricemath_special_vector_call, not the table.
+%! plain = names(cellfun(@isempty, regexp(names, '(_fill|_zeros)$|^logsumexp', 'once')));
+%! assert(sort(plain), sort(ricemath_special_mex('functions')));
 %! for k = 1:numel(names)
 %!   f = fullfile(root, 'matlab', 'generated', '+ricemath', '+special', [names{k} '.m']);
 %!   assert(exist(f, 'file'), 2);

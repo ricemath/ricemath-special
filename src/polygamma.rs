@@ -90,6 +90,16 @@ use crate::generated::consts as k;
 /// - [`trigamma`]: the derivative of digamma.
 /// - [`crate::ln_gamma`]: the logarithm of the absolute value of Gamma.
 /// - [`crate::gamma()`]: the complete gamma function.
+///
+/// # References
+///
+/// Method: `docs/methods/polygamma.md#digamma`. Sources (a locator is written only if it was read):
+///
+/// - Abramowitz, M., Stegun, I. A. (1964), Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables (locator: missing; not read; role: formula)
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: missing; not read; role: formula)
+/// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 pub fn digamma<T: Float>(x: T) -> Result<T, Error> {
     check_finite("x", x)?;
     if is_pole(x) {
@@ -161,6 +171,16 @@ fn digamma_core<T: Float>(x: T) -> T {
 /// - [`digamma`]: the first logarithmic derivative of Gamma.
 /// - [`crate::ln_gamma`]: the logarithm of the absolute value of Gamma.
 /// - [`crate::gamma()`]: the complete gamma function.
+///
+/// # References
+///
+/// Method: `docs/methods/polygamma.md#trigamma`. Sources (a locator is written only if it was read):
+///
+/// - Abramowitz, M., Stegun, I. A. (1964), Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables (locator: missing; not read; role: formula)
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: missing; not read; role: formula)
+/// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 pub fn trigamma<T: Float>(x: T) -> Result<T, Error> {
     check_finite("x", x)?;
     if is_pole(x) {
@@ -225,6 +245,16 @@ fn trigamma_core<T: Float>(x: T) -> T {
 /// # See also
 ///
 /// [`digamma`] and [`trigamma`] are the order-zero and order-one cases.
+///
+/// # References
+///
+/// Method: `docs/methods/polygamma.md#polygamma`. Sources (a locator is written only if it was read):
+///
+/// - Abramowitz, M., Stegun, I. A. (1964), Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables (locator: missing; not read; role: formula)
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: missing; not read; role: formula)
+/// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 pub fn polygamma<T: Float>(n: u32, x: T) -> Result<T, Error> {
     if n == 0 {
         return digamma(x);
@@ -301,6 +331,16 @@ fn factorial_power<T: Float>(n: u32, u: T) -> T {
 ///
 /// # See also
 /// [`zeta`], [`zetac`] and [`polygamma`].
+///
+/// # References
+///
+/// Method: `docs/methods/polygamma.md#hurwitz_zeta`. Sources (a locator is written only if it was read):
+///
+/// - Abramowitz, M., Stegun, I. A. (1964), Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables (locator: missing; not read; role: formula)
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: missing; not read; role: formula)
+/// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 pub fn hurwitz_zeta<T: Float>(s: T, q: T) -> Result<T, Error> {
     check_finite("s", s)?;
     if s <= T::ONE {
@@ -362,6 +402,16 @@ fn zeta_sum<T: Float>(s: T, q: T, pole_distance: T) -> T {
 ///
 /// # See also
 /// [`hurwitz_zeta`] and [`zetac`].
+///
+/// # References
+///
+/// Method: `docs/methods/polygamma.md#zeta`. Sources (a locator is written only if it was read):
+///
+/// - Abramowitz, M., Stegun, I. A. (1964), Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables (locator: missing; not read; role: formula)
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: missing; not read; role: formula)
+/// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 pub fn zeta<T: Float>(s: T) -> Result<T, Error> {
     check_finite("s", s)?;
     if s == T::ONE {
@@ -407,6 +457,16 @@ pub fn zeta<T: Float>(s: T) -> Result<T, Error> {
 ///
 /// # See also
 /// [`zeta`] and [`hurwitz_zeta`].
+///
+/// # References
+///
+/// Method: `docs/methods/polygamma.md#zetac`. Sources (a locator is written only if it was read):
+///
+/// - Abramowitz, M., Stegun, I. A. (1964), Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables (locator: missing; not read; role: formula)
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: missing; not read; role: formula)
+/// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 pub fn zetac<T: Float>(s: T) -> Result<T, Error> {
     check_finite("s", s)?;
     if s >= T::TWO {
@@ -435,6 +495,16 @@ pub fn zetac<T: Float>(s: T) -> Result<T, Error> {
 ///
 /// # See also
 /// [`dirichlet_eta`] and [`zeta`].
+///
+/// # References
+///
+/// Method: `docs/methods/polygamma.md#dilog`. Sources (a locator is written only if it was read):
+///
+/// - Abramowitz, M., Stegun, I. A. (1964), Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables (locator: missing; not read; role: formula)
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: missing; not read; role: formula)
+/// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 pub fn dilog<T: Float>(x: T) -> Result<T, Error> {
     check_finite("x", x)?;
     if x > T::ONE {
@@ -494,6 +564,16 @@ pub fn dilog<T: Float>(x: T) -> Result<T, Error> {
 ///
 /// # See also
 /// [`zeta`], [`zetac`] and [`dilog`].
+///
+/// # References
+///
+/// Method: `docs/methods/polygamma.md#dirichlet_eta`. Sources (a locator is written only if it was read):
+///
+/// - Abramowitz, M., Stegun, I. A. (1964), Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables (locator: missing; not read; role: formula)
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: missing; not read; role: formula)
+/// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 pub fn dirichlet_eta<T: Float>(s: T) -> Result<T, Error> {
     check_finite("s", s)?;
     let log_two = T::TWO.ln();
@@ -757,6 +837,10 @@ fn zeta_pole<T: Float>(s: T, sd: T) -> Result<(), UncertainError> {
 ///
 /// - [`polygamma`]: the plain call.
 /// - [`polygamma_propagate`]: arrays, correlation and gradient.
+///
+/// # References
+///
+/// Same method and sources as [`polygamma`]; method: `docs/methods/polygamma.md#polygamma`.
 pub fn polygamma_u<T: Float>(n: u32, x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     match n {
         0 => digamma_u(x),
@@ -790,6 +874,10 @@ pub fn polygamma_u<T: Float>(n: u32, x: Measured<T>) -> Result<Uncertain<T>, Unc
 /// # See also
 ///
 /// - [`polygamma_u`]: the form with a `Measured` argument.
+///
+/// # References
+///
+/// Same method and sources as [`polygamma`]; method: `docs/methods/polygamma.md#polygamma`.
 pub fn polygamma_propagate<T: Float>(
     n: u32,
     value: [T; 1],
@@ -851,6 +939,10 @@ pub fn polygamma_propagate<T: Float>(
 ///
 /// - [`digamma`]: the plain call.
 /// - [`digamma_propagate`]: arrays, correlation and gradient.
+///
+/// # References
+///
+/// Same method and sources as [`digamma`]; method: `docs/methods/polygamma.md#digamma`.
 pub fn digamma_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     unary(x, digamma::<T>, &DIGAMMA_RULE)
 }
@@ -879,6 +971,10 @@ pub fn digamma_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainErro
 /// # See also
 ///
 /// - [`digamma_u`]: the form with `Measured` arguments.
+///
+/// # References
+///
+/// Same method and sources as [`digamma`]; method: `docs/methods/polygamma.md#digamma`.
 pub fn digamma_propagate<T: Float>(
     value: [T; 1],
     std_dev: [T; 1],
@@ -914,6 +1010,10 @@ pub fn digamma_propagate<T: Float>(
 ///
 /// - [`trigamma`]: the plain call.
 /// - [`trigamma_propagate`]: arrays, correlation and gradient.
+///
+/// # References
+///
+/// Same method and sources as [`trigamma`]; method: `docs/methods/polygamma.md#trigamma`.
 pub fn trigamma_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     unary(x, trigamma::<T>, &TRIGAMMA_RULE)
 }
@@ -942,6 +1042,10 @@ pub fn trigamma_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainErr
 /// # See also
 ///
 /// - [`trigamma_u`]: the form with `Measured` arguments.
+///
+/// # References
+///
+/// Same method and sources as [`trigamma`]; method: `docs/methods/polygamma.md#trigamma`.
 pub fn trigamma_propagate<T: Float>(
     value: [T; 1],
     std_dev: [T; 1],
@@ -978,6 +1082,10 @@ pub fn trigamma_propagate<T: Float>(
 ///
 /// - [`hurwitz_zeta`]: the plain call.
 /// - [`hurwitz_zeta_propagate`]: arrays, correlation and gradient.
+///
+/// # References
+///
+/// Same method and sources as [`hurwitz_zeta`]; method: `docs/methods/polygamma.md#hurwitz_zeta`.
 pub fn hurwitz_zeta_u<T: Float>(
     s: Measured<T>,
     q: Measured<T>,
@@ -1009,6 +1117,10 @@ pub fn hurwitz_zeta_u<T: Float>(
 /// # See also
 ///
 /// - [`hurwitz_zeta_u`]: the form with `Measured` arguments.
+///
+/// # References
+///
+/// Same method and sources as [`hurwitz_zeta`]; method: `docs/methods/polygamma.md#hurwitz_zeta`.
 pub fn hurwitz_zeta_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],
@@ -1050,6 +1162,10 @@ pub fn hurwitz_zeta_propagate<T: Float>(
 ///
 /// - [`dilog`]: the plain call.
 /// - [`dilog_propagate`]: arrays, correlation and gradient.
+///
+/// # References
+///
+/// Same method and sources as [`dilog`]; method: `docs/methods/polygamma.md#dilog`.
 pub fn dilog_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     unary(x, dilog::<T>, &DILOG_RULE)
 }
@@ -1078,6 +1194,10 @@ pub fn dilog_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainError>
 /// # See also
 ///
 /// - [`dilog_u`]: the form with `Measured` arguments.
+///
+/// # References
+///
+/// Same method and sources as [`dilog`]; method: `docs/methods/polygamma.md#dilog`.
 pub fn dilog_propagate<T: Float>(
     value: [T; 1],
     std_dev: [T; 1],
@@ -1113,6 +1233,10 @@ pub fn dilog_propagate<T: Float>(
 ///
 /// - [`dirichlet_eta`]: the plain call.
 /// - [`dirichlet_eta_propagate`]: arrays, correlation and gradient.
+///
+/// # References
+///
+/// Same method and sources as [`dirichlet_eta`]; method: `docs/methods/polygamma.md#dirichlet_eta`.
 pub fn dirichlet_eta_u<T: Float>(s: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     unary(s, dirichlet_eta::<T>, &ETA_RULE)
 }
@@ -1141,6 +1265,10 @@ pub fn dirichlet_eta_u<T: Float>(s: Measured<T>) -> Result<Uncertain<T>, Uncerta
 /// # See also
 ///
 /// - [`dirichlet_eta_u`]: the form with `Measured` arguments.
+///
+/// # References
+///
+/// Same method and sources as [`dirichlet_eta`]; method: `docs/methods/polygamma.md#dirichlet_eta`.
 pub fn dirichlet_eta_propagate<T: Float>(
     value: [T; 1],
     std_dev: [T; 1],
@@ -1178,6 +1306,10 @@ pub fn dirichlet_eta_propagate<T: Float>(
 ///
 /// - [`zeta`]: the plain call.
 /// - [`zeta_propagate`]: arrays, correlation and gradient.
+///
+/// # References
+///
+/// Same method and sources as [`zeta`]; method: `docs/methods/polygamma.md#zeta`.
 pub fn zeta_u<T: Float>(s: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     zeta_pole(s.value(), s.std_dev())?;
     unary(s, zeta::<T>, &ZETA_RULE)
@@ -1207,6 +1339,10 @@ pub fn zeta_u<T: Float>(s: Measured<T>) -> Result<Uncertain<T>, UncertainError> 
 /// # See also
 ///
 /// - [`zeta_u`]: the form with `Measured` arguments.
+///
+/// # References
+///
+/// Same method and sources as [`zeta`]; method: `docs/methods/polygamma.md#zeta`.
 pub fn zeta_propagate<T: Float>(
     value: [T; 1],
     std_dev: [T; 1],
@@ -1245,6 +1381,10 @@ pub fn zeta_propagate<T: Float>(
 ///
 /// - [`zetac`]: the plain call.
 /// - [`zetac_propagate`]: arrays, correlation and gradient.
+///
+/// # References
+///
+/// Same method and sources as [`zetac`]; method: `docs/methods/polygamma.md#zetac`.
 pub fn zetac_u<T: Float>(s: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     zeta_pole(s.value(), s.std_dev())?;
     unary(s, zetac::<T>, &ZETAC_RULE)
@@ -1274,6 +1414,10 @@ pub fn zetac_u<T: Float>(s: Measured<T>) -> Result<Uncertain<T>, UncertainError>
 /// # See also
 ///
 /// - [`zetac_u`]: the form with `Measured` arguments.
+///
+/// # References
+///
+/// Same method and sources as [`zetac`]; method: `docs/methods/polygamma.md#zetac`.
 pub fn zetac_propagate<T: Float>(
     value: [T; 1],
     std_dev: [T; 1],
