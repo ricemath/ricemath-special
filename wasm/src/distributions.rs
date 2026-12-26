@@ -81,7 +81,7 @@ mod tests {
         assert!(call::<f64>(DIST_BASE + 15, &[2.0, 3.0, 0.5], &mut out).is_ok());
         assert_eq!(out, [d::neg_binomial_cdf(2.0_f64, 3.0, 0.5).unwrap()]);
         for i in 0..16 {
-            assert!(!argument_names(DIST_BASE + i).is_empty());
+            assert_ne!(argument_names(DIST_BASE + i), [] as [&str; 0]);
         }
     }
 
