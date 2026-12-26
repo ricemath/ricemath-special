@@ -4,6 +4,7 @@ Release notes for users of ricemath-special.
 
 ## Unreleased
 
+- Fortran: `ricemath_special` has the 42 Airy, Bessel and stable helper functions of the C library that it did not have (`rm_airy_ai`, `rm_bessel_j0`, the fill and zeros subroutines, `rm_logit` and others, each in double and single precision). `fortran/test/airy_bessel.f90` and `fortran/test/stable.f90` replay the reference data; `fortran/test/coverage.f90` checks the C header against the module. See fortran/README.md.
 - Go, Ada, JavaScript and WebAssembly, and the Excel add-in: the 16 distribution functions of the Rust module `distributions` (`Chi2Cdf`, `Chi2_Cdf`, `chi2Cdf`, `SPECIAL.CHI2_CDF` and 15 more), with tests that replay `tests/data/distributions/distributions.tsv`.
 - Perl: `Math::RiceMath::Special` has the 34 Airy and Bessel functions of the C library that it did not have (`airy_ai`, `bessel_j0`, the fill and zeros functions, `spherical_bessel_j` and others, each with an `_f32` form). `perl/t/12-airy-bessel.t` replays the reference data, and `tests/perl_special_coverage.rs` fails when a C header name of these families is not in the module. See docs/perl.md.
 

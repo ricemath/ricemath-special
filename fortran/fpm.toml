@@ -26,6 +26,21 @@ source-dir = "test"
 main = "errors.f90"
 
 [[test]]
+name = "airy_bessel"
+source-dir = "test"
+main = "airy_bessel.f90"
+
+[[test]]
+name = "stable"
+source-dir = "test"
+main = "stable.f90"
+
+[[test]]
+name = "coverage"
+source-dir = "test"
+main = "coverage.f90"
+
+[[test]]
 name = "bulk"
 source-dir = "test"
 main = "bulk.f90"
