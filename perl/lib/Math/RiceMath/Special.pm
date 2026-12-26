@@ -229,8 +229,7 @@ sub _record {
     return ( $argument->{value}, $argument->{std_dev} );
 }
 
-sub _measured
-{  ## no critic (Subroutines::ProhibitManyArgs) -- Internal call from the generated public function.
+sub _measured {    ## no critic (Subroutines::ProhibitManyArgs) -- Internal call from the generated public function.
     my ( $public, $symbol, $suffix, $type, $arguments, $types, $given ) = @_;
     require FFI::Platypus::Buffer;
     my $base = $public;
