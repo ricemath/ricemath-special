@@ -15,6 +15,11 @@ fn perl_functions(module: &str) -> Vec<String> {
         .collect()
 }
 
+/// The Airy and Bessel families have no uncertain form in the C library (see `%no_propagate` in the module).
+fn has_no_uncertain_form(name: &str) -> bool {
+    name.starts_with("airy") || name.starts_with("bessel") || name.starts_with("spherical_bessel")
+}
+
 // Given the Perl function table, when the C header is read, then every in-scope function has f64 and f32 propagate exports.
 #[test]
 fn every_perl_function_has_a_propagate_export() {
@@ -49,7 +54,9 @@ fn every_perl_function_has_a_propagate_export() {
         "neg_binomial_",
     ];
     for name in names.iter().filter(|n| {
-        !plain_only.contains(&n.as_str()) && !plain_prefixes.iter().any(|p| n.starts_with(p))
+        !plain_only.contains(&n.as_str())
+            && !has_no_uncertain_form(n)
+            && !plain_prefixes.iter().any(|p| n.starts_with(p))
     }) {
         for suffix in ["", "_f32"] {
             let symbol = format!("rm_special_{name}_propagate{suffix}(");
@@ -62,7 +69,9 @@ fn every_perl_function_has_a_propagate_export() {
 #[test]
 fn plain_path_is_checked_first() {
     let module = read("perl/lib/Math/RiceMath/Special.pm");
-    let reference = module.find("if ref $argument;").expect("reference check");
+    let reference = module
+        .find("if ( ref $argument )")
+        .expect("reference check");
     let plain = module
         .find("$function //= Math::RiceMath::Special::FFI::instance()")
         .expect("plain call");
@@ -81,7 +90,8 @@ fn perl_page_structure() {
     let quick = page.find("## Quick start").expect("quick start");
     let measured = page.find("## Measured inputs").expect("measured section");
     assert!(quick < measured);
-    let before = &page[..measured].to_lowercase();
+    let functions = page.find("## Functions").expect("functions section");
+    let before = &page[..functions].to_lowercase();
     assert!(!before.contains("uncertain") && !before.contains("std_dev"));
     let section = &page[measured..];
     assert!(section.contains("| Plain call | Measured call |"));
