@@ -256,6 +256,7 @@ pub mod exports {
     use ricemath_special::{
         beta, beta_inc_inv as bii, erf, erf_inv, erfcx, gamma, gamma_inv, gamma_ratio,
         incomplete_beta as ib, incomplete_gamma as ig, polygamma, struve,
+        expint_ei as ei, fresnel as fr, polylog as pl, stable as st, trig_integrals as ti,
     };
     prop!("Propagation for `gamma`.", rm_special_gamma_propagate, rm_special_gamma_propagate_f32, gamma::gamma_propagate, ["x"]);
     prop!("Propagation for `ln_gamma`.", rm_special_ln_gamma_propagate, rm_special_ln_gamma_propagate_f32, gamma::ln_gamma_propagate, ["x"]);
@@ -301,6 +302,26 @@ pub mod exports {
     prop!("Propagation for `struve_h1`.", rm_special_struve_h1_propagate, rm_special_struve_h1_propagate_f32, struve::struve_h1_propagate, ["x"]);
     prop!("Propagation for `struve_l0`.", rm_special_struve_l0_propagate, rm_special_struve_l0_propagate_f32, struve::struve_l0_propagate, ["x"]);
     prop!("Propagation for `struve_l1`.", rm_special_struve_l1_propagate, rm_special_struve_l1_propagate_f32, struve::struve_l1_propagate, ["x"]);
+    prop!("Propagation for `sin_integral`.", rm_special_sin_integral_propagate, rm_special_sin_integral_propagate_f32, ti::sin_integral_propagate, ["x"]);
+    prop!("Propagation for `cos_integral`.", rm_special_cos_integral_propagate, rm_special_cos_integral_propagate_f32, ti::cos_integral_propagate, ["x"]);
+    prop!("Propagation for `sinh_integral`.", rm_special_sinh_integral_propagate, rm_special_sinh_integral_propagate_f32, ti::sinh_integral_propagate, ["x"]);
+    prop!("Propagation for `cosh_integral`.", rm_special_cosh_integral_propagate, rm_special_cosh_integral_propagate_f32, ti::cosh_integral_propagate, ["x"]);
+    prop!("Propagation for `expint_ein`.", rm_special_expint_ein_propagate, rm_special_expint_ein_propagate_f32, ei::expint_ein_propagate, ["x"]);
+    prop!("Propagation for `expint_ei`.", rm_special_expint_ei_propagate, rm_special_expint_ei_propagate_f32, ei::expint_ei_propagate, ["x"]);
+    prop!("Propagation for `expint_ei_scaled`.", rm_special_expint_ei_scaled_propagate, rm_special_expint_ei_scaled_propagate_f32, ei::expint_ei_scaled_propagate, ["x"]);
+    prop!("Propagation for `log_integral`.", rm_special_log_integral_propagate, rm_special_log_integral_propagate_f32, ei::log_integral_propagate, ["x"]);
+    prop!("Propagation for `log_integral_offset`.", rm_special_log_integral_offset_propagate, rm_special_log_integral_offset_propagate_f32, ei::log_integral_offset_propagate, ["x"]);
+    prop!("Propagation for `fresnel_c`.", rm_special_fresnel_c_propagate, rm_special_fresnel_c_propagate_f32, fr::fresnel_c_propagate, ["x"]);
+    prop!("Propagation for `fresnel_s`.", rm_special_fresnel_s_propagate, rm_special_fresnel_s_propagate_f32, fr::fresnel_s_propagate, ["x"]);
+    prop!("Propagation for `log1pexp`.", rm_special_log1pexp_propagate, rm_special_log1pexp_propagate_f32, st::log1pexp_propagate, ["x"]);
+    prop!("Propagation for `logit`.", rm_special_logit_propagate, rm_special_logit_propagate_f32, st::logit_propagate, ["p"]);
+    prop!("Propagation for `expit`.", rm_special_expit_propagate, rm_special_expit_propagate_f32, st::expit_propagate, ["x"]);
+    prop!("Propagation for `sinc`.", rm_special_sinc_propagate, rm_special_sinc_propagate_f32, st::sinc_propagate, ["x"]);
+    prop!("Propagation for `exprel`.", rm_special_exprel_propagate, rm_special_exprel_propagate_f32, st::exprel_propagate, ["x"]);
+    prop!("Propagation for `xlogy`.", rm_special_xlogy_propagate, rm_special_xlogy_propagate_f32, st::xlogy_propagate, ["x", "y"]);
+    prop!("Propagation for `polylog`.", rm_special_polylog_propagate, rm_special_polylog_propagate_f32, pl::polylog_propagate, ["s", "x"]);
+    prop!("Propagation for `fermi_dirac`.", rm_special_fermi_dirac_propagate, rm_special_fermi_dirac_propagate_f32, pl::fermi_dirac_propagate, ["s", "x"]);
+    prop!("Propagation for `bose_einstein`.", rm_special_bose_einstein_propagate, rm_special_bose_einstein_propagate_f32, pl::bose_einstein_propagate, ["s", "x"]);
     propx!("Propagation for `binomial_cdf`; `k` and `n` are exact.", rm_special_binomial_cdf_propagate, rm_special_binomial_cdf_propagate_f32, ib::binomial_cdf_propagate, [k, n], ["p"]);
     propx!("Propagation for `expint_en`; `n` is exact.", rm_special_expint_en_propagate, rm_special_expint_en_propagate_f32, ig::expint_en_propagate, [n: u32], ["x"]);
     propx!("Propagation for `polygamma`; `n` is exact.", rm_special_polygamma_propagate, rm_special_polygamma_propagate_f32, polygamma::polygamma_propagate, [n: u32], ["x"]);

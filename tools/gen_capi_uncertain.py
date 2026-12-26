@@ -93,7 +93,7 @@ def measured_lines(source: str) -> list[str]:
                 names = re.findall(r"\w+", shape[3:])
                 params = [f"uint32_t {names[0]}"] + [f"{mtype} {n}" for n in names[1:]]
             else:
-                names = re.findall(r"\w+", shape.replace("exact", ""))
+                names = re.findall(r"\w+", shape.replace("exact", "").replace("wide", ""))
                 params = [f"{mtype} {n}" for n in names]
             params += [f"{otype} *out", "rm_special_error_detail *detail"]
             lines.append(f"int32_t {name}({', '.join(params)});")
