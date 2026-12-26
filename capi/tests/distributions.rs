@@ -32,19 +32,23 @@ fn run(f: &str, a: f64, b: f64, c3: f64) -> (i32, f64) {
         _ => None,
     };
     let mut out = 42.0_f64;
-    // SAFETY: out is aligned and writable; a null detail is allowed.
-    let code = unsafe {
-        match (two, three) {
-            (Some(g), _) => g(a, b, &raw mut out, core::ptr::null_mut()),
-            (_, Some(g)) => g(a, b, c3, &raw mut out, core::ptr::null_mut()),
-            _ => panic!("unknown function {f}"),
-        }
+    let p = &raw mut out;
+    let code = match (two, three) {
+        // SAFETY: p is aligned and writable; a null detail is allowed.
+        (Some(g), _) => unsafe { g(a, b, p, core::ptr::null_mut()) },
+        // SAFETY: p is aligned and writable; a null detail is allowed.
+        (_, Some(g)) => unsafe { g(a, b, c3, p, core::ptr::null_mut()) },
+        _ => -1,
     };
     (code, out)
 }
 
 fn num(s: &str) -> f64 {
-    if s == "-" { 0.5 } else { s.parse().unwrap() }
+    if s == "-" {
+        0.5
+    } else {
+        s.parse().unwrap_or(f64::NAN)
+    }
 }
 
 #[test]
