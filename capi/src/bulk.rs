@@ -233,19 +233,43 @@ pub struct RmSpecialBulkStats {
 /// # Safety
 /// `stats` is nonnull and points to at least one readable `usize`.
 unsafe fn stats_size_ok(stats: *const RmSpecialBulkStats) -> bool {
-    // SAFETY: the caller guarantees that the first field is readable.
-    let size = unsafe { (&raw const (*stats).size).read() };
+    // SAFETY: the size is the first field of a `repr(C)` structure; the caller guarantees it.
+    let size = unsafe { stats.cast::<usize>().read() };
     size == size_of::<RmSpecialBulkStats>()
 }
 
-/// The summaries of `n` places at `p`, as the library type.
+/// A mutable slice of `n` places at `p`, or `None` for a null pointer or `n` of 0.
 ///
 /// # Safety
-/// `p` is nonnull, aligned, and points to `n` summaries set by `rm_special_summary_init`, with
-/// no other access during the borrow.
-unsafe fn summaries<'a>(p: *mut RmSpecialSummary, n: usize) -> &'a mut [RunningSummary] {
+/// A nonnull `p` is aligned and valid for `n` places with no other access during the borrow.
+unsafe fn slice_of<'a, T>(p: *mut T, n: usize) -> Option<&'a mut [T]> {
+    if p.is_null() || n == 0 {
+        return None;
+    }
+    // SAFETY: nonnull, and the caller guarantees `n` valid places.
+    Some(unsafe { core::slice::from_raw_parts_mut(p, n) })
+}
+
+/// A slice of `n` values at `p`; empty for a null pointer or `n` of 0.
+///
+/// # Safety
+/// A nonnull `p` is aligned and valid for `n` readable values.
+unsafe fn values_of<'a, T>(p: *const T, n: usize) -> &'a [T] {
+    if p.is_null() || n == 0 {
+        return &[];
+    }
+    // SAFETY: nonnull, and the caller guarantees `n` readable values.
+    unsafe { core::slice::from_raw_parts(p, n) }
+}
+
+/// The summary at `p` as the library type, or `None` for a null pointer.
+///
+/// # Safety
+/// A nonnull `p` points to a summary set by `rm_special_summary_init`, with no other access
+/// during the borrow.
+unsafe fn summary_of<'a>(p: *mut RmSpecialSummary) -> Option<&'a mut RunningSummary> {
     // SAFETY: same size and alignment (checked at compile time); the caller guarantees the rest.
-    unsafe { core::slice::from_raw_parts_mut(p.cast::<RunningSummary>(), n) }
+    unsafe { p.cast::<RunningSummary>().as_mut() }
 }
 
 /// Sets `n` summaries to the empty state.
@@ -262,8 +286,7 @@ pub unsafe extern "C" fn rm_special_summary_init(
     if summaries.is_null() {
         return RM_SPECIAL_NULL_POINTER;
     }
-    // SAFETY: nonnull, and the caller guarantees `n` writable places (the type has no padding
-    // rule that init needs).
+    // SAFETY: nonnull, and the caller guarantees `n` writable places.
     let places = unsafe {
         core::slice::from_raw_parts_mut(summaries.cast::<MaybeUninit<RunningSummary>>(), n)
     };
@@ -342,43 +365,46 @@ struct Parts<'a> {
 /// # Safety
 /// Every pointer of `s` is null or valid for its count, and the places do not overlap.
 unsafe fn parts<'a>(s: &RmSpecialBulkStats) -> Option<Parts<'a>> {
-    if s.n_limits > MAX_LIMITS || s.n_bins > MAX_BINS {
+    let bad_limits = s.n_limits > MAX_LIMITS || (s.n_limits > 0 && s.limits.is_null());
+    let bad_bins = s.n_bins > MAX_BINS || (s.n_bins > 0 && s.bin_counts.is_null());
+    let bad_groups = (s.n_groups > 0) == s.groups.is_null();
+    let bad_ids = s.n_group_ids > 0 && s.group_ids.is_null();
+    if bad_limits || bad_bins || bad_groups || bad_ids {
         return None;
     }
-    if (s.n_limits > 0 && s.limits.is_null()) || (s.n_bins > 0 && s.bin_counts.is_null()) {
-        return None;
-    }
-    if (s.n_groups > 0) != !s.groups.is_null() || (s.n_group_ids > 0 && s.group_ids.is_null()) {
-        return None;
-    }
-    // SAFETY: the caller guarantees the pointers; each is nonnull when its count is above 0.
-    unsafe {
-        Some(Parts {
-            summary: s.summary.cast::<RunningSummary>().as_mut(),
-            limits: (s.n_limits > 0).then(|| core::slice::from_raw_parts_mut(s.limits, s.n_limits)),
-            counts: (s.n_bins > 0).then(|| core::slice::from_raw_parts_mut(s.bin_counts, s.n_bins)),
-            groups: (s.n_groups > 0).then(|| summaries(s.groups, s.n_groups)),
-            ids: if s.n_group_ids > 0 {
-                core::slice::from_raw_parts(s.group_ids, s.n_group_ids)
-            } else {
-                &[]
-            },
-        })
-    }
+    // SAFETY: the caller guarantees the pointers of the structure.
+    let summary = unsafe { summary_of(s.summary) };
+    // SAFETY: as above.
+    let limits = unsafe { slice_of(s.limits, s.n_limits) };
+    // SAFETY: as above.
+    let counts = unsafe { slice_of(s.bin_counts, s.n_bins) };
+    // SAFETY: as above; the groups have the size and alignment of the library type.
+    let groups = unsafe { slice_of(s.groups.cast::<RunningSummary>(), s.n_groups) };
+    // SAFETY: as above.
+    let ids = unsafe { values_of(s.group_ids, s.n_group_ids) };
+    Some(Parts {
+        summary,
+        limits,
+        counts,
+        groups,
+        ids,
+    })
 }
 
-/// The work of one statistics call, with the parts cut out. Returns a status code.
+/// The parts of one statistics call and the edges of its histogram.
+type Cut<'a> = (Parts<'a>, [f64; 2]);
+
+/// The work of one statistics call, with the parts cut out. Returns a status code. `outside`
+/// gets the rows below and above the histogram of this call.
 fn stats_work(
-    function: usize,
-    inputs: &[&[f64]],
-    rows: usize,
-    first_row: u64,
+    call: (usize, &[&[f64]], usize, u64),
     output: Option<&mut [f64]>,
     row_status: Option<&mut [i32]>,
-    s: Option<(Parts<'_>, [f64; 2])>,
+    cut: Option<Cut<'_>>,
     outside: &mut [u64; 2],
 ) -> i32 {
-    let Some((mut p, edges)) = s else {
+    let (function, inputs, rows, first_row) = call;
+    let Some((mut p, edges)) = cut else {
         let mut none = BulkStatistics::default();
         return finish(bulk::call_batch_stats(
             function, inputs, rows, first_row, output, row_status, &mut none,
@@ -428,8 +454,6 @@ fn stats_work(
         for (dst, src) in counts.iter_mut().zip(h.counts()) {
             *dst = dst.saturating_add(*src);
         }
-    }
-    if let Some(h) = hist.as_ref() {
         *outside = [h.below(), h.above()];
     }
     RM_SPECIAL_OK
@@ -440,6 +464,24 @@ fn finish(r: Result<(), bulk::BatchError>) -> i32 {
         Ok(()) => RM_SPECIAL_OK,
         Err(_) => RM_SPECIAL_INVALID_INPUT,
     }
+}
+
+/// Checks a structure for one call and cuts it into parts.
+///
+/// # Safety
+/// As `parts`.
+unsafe fn cut_for_call<'a>(c: &RmSpecialBulkStats, rows: usize, first_row: u64) -> Option<Cut<'a>> {
+    // A group number for each row of the call: ids[row] for each row of the whole file.
+    let needed = u64::try_from(rows)
+        .ok()
+        .and_then(|r| r.checked_add(first_row));
+    let have = u64::try_from(c.n_group_ids).ok();
+    if c.n_groups > 0 && needed.zip(have).is_none_or(|(n, h)| n > h) {
+        return None;
+    }
+    // SAFETY: the caller guarantees the pointers of the structure.
+    let p = unsafe { parts(c) }?;
+    Some((p, [c.hist_low, c.hist_high]))
 }
 
 /// Calls table function `function` for `rows` rows, in `f64`, and gives statistics of the results.
@@ -466,14 +508,14 @@ pub unsafe extern "C" fn rm_special_call_batch_stats(
     row_status: *mut i32,
     stats: *mut RmSpecialBulkStats,
 ) -> i32 {
-    // SAFETY: nonnull is checked in the condition; the first field is readable.
+    // SAFETY: the size field is read only when `stats` is nonnull.
     if !stats.is_null() && !unsafe { stats_size_ok(stats) } {
         return RM_SPECIAL_INVALID_INPUT;
     }
     let Some(info) = usize::try_from(function).ok().and_then(bulk::function_info) else {
         return RM_SPECIAL_INVALID_INPUT;
     };
-    if n_inputs != info.inputs.len() || n_inputs == 0 || n_inputs > 2 {
+    if n_inputs != info.inputs.len() || !(1..=2).contains(&n_inputs) {
         return RM_SPECIAL_INVALID_INPUT;
     }
     if rows == 0 {
@@ -483,92 +525,50 @@ pub unsafe extern "C" fn rm_special_call_batch_stats(
         return RM_SPECIAL_NULL_POINTER;
     }
     // SAFETY: nonnull, and the caller guarantees n_inputs entries.
-    let input_ptrs = unsafe { core::slice::from_raw_parts(inputs, n_inputs) };
-    let (Some(&first), second) = (input_ptrs.first(), input_ptrs.get(1)) else {
+    let ptrs = unsafe { core::slice::from_raw_parts(inputs, n_inputs) };
+    let (Some(&first), Some(&last)) = (ptrs.first(), ptrs.last()) else {
         return RM_SPECIAL_INVALID_INPUT;
     };
-    let second = second.copied().unwrap_or(first);
-    if first.is_null() || second.is_null() {
+    if first.is_null() || last.is_null() {
         return RM_SPECIAL_NULL_POINTER;
     }
     // SAFETY: nonnull, and the caller guarantees `rows` readable values.
     let a = unsafe { core::slice::from_raw_parts(first, rows) };
     // SAFETY: nonnull, and the caller guarantees `rows` readable values.
-    let b = unsafe { core::slice::from_raw_parts(second, rows) };
-    // SAFETY: when nonnull, the caller guarantees `rows` writable values with no overlap.
-    let out = unsafe {
-        output
-            .as_mut()
-            .map(|p| core::slice::from_raw_parts_mut(p, rows))
-    };
-    // SAFETY: when nonnull, the caller guarantees `rows` writable entries with no overlap.
-    let status = unsafe {
-        row_status
-            .as_mut()
-            .map(|p| core::slice::from_raw_parts_mut(p, rows))
-    };
+    let b = unsafe { core::slice::from_raw_parts(last, rows) };
     let cols: [&[f64]; 2] = [a, b];
     let Some(cols) = cols.get(..n_inputs) else {
         return RM_SPECIAL_INVALID_INPUT;
     };
-    let mut outside = [0_u64; 2];
-    let mut hist_start = [0_u64; 2];
-    // SAFETY: nonnull is checked; the size was checked to be the size of the structure.
-    let copy = unsafe { stats.as_ref().copied() };
-    let parts_of = match copy {
+    // SAFETY: when nonnull, the caller guarantees `rows` writable values with no overlap.
+    let out = unsafe { slice_of(output, rows) };
+    // SAFETY: when nonnull, the caller guarantees `rows` writable entries with no overlap.
+    let codes = unsafe { slice_of(row_status, rows) };
+    // SAFETY: nonnull is checked by `as_mut`; the size was checked to be the size of the structure.
+    let mut block = unsafe { stats.as_mut() };
+    let cut = match block.as_deref().copied() {
         None => None,
         Some(c) => {
-            let ids_end = u64::try_from(c.n_group_ids).ok();
-            let needed = u64::try_from(rows)
-                .ok()
-                .and_then(|r| r.checked_add(first_row));
-            // A group number for each row of the call: ids[row] for row in the whole file.
-            if c.n_groups > 0 && needed.zip(ids_end).is_none_or(|(n, e)| n > e) {
-                return RM_SPECIAL_INVALID_INPUT;
-            }
-            hist_start = [c.hist_below, c.hist_above];
             // SAFETY: the caller guarantees the pointers of the structure.
-            let Some(p) = (unsafe { parts(&c) }) else {
-                return RM_SPECIAL_INVALID_INPUT;
-            };
-            Some((p, [c.hist_low, c.hist_high]))
+            match unsafe { cut_for_call(&c, rows, first_row) } {
+                Some(cut) => Some(cut),
+                None => return RM_SPECIAL_INVALID_INPUT,
+            }
         }
     };
+    let mut outside = [0_u64; 2];
+    let call = (info.id, cols, rows, first_row);
     #[cfg(feature = "std")]
-    let call = || {
-        stats_work(
-            info.id,
-            cols,
-            rows,
-            first_row,
-            out,
-            status,
-            parts_of,
-            &mut outside,
-        )
-    };
+    let run_it = || stats_work(call, out, codes, cut, &mut outside);
     #[cfg(feature = "std")]
-    let code = match std::panic::catch_unwind(core::panic::AssertUnwindSafe(call)) {
-        Ok(code) => code,
-        Err(_) => return RM_SPECIAL_PANIC,
+    let Ok(code) = std::panic::catch_unwind(core::panic::AssertUnwindSafe(run_it)) else {
+        return RM_SPECIAL_PANIC;
     };
     #[cfg(not(feature = "std"))]
-    let code = stats_work(
-        info.id,
-        cols,
-        rows,
-        first_row,
-        out,
-        status,
-        parts_of,
-        &mut outside,
-    );
-    if code == RM_SPECIAL_OK && !stats.is_null() {
-        // SAFETY: nonnull; the structure is writable and has the supported size.
-        unsafe {
-            (&raw mut (*stats).hist_below).write(hist_start[0].saturating_add(outside[0]));
-            (&raw mut (*stats).hist_above).write(hist_start[1].saturating_add(outside[1]));
-        }
+    let code = stats_work(call, out, codes, cut, &mut outside);
+    if let (RM_SPECIAL_OK, Some(b)) = (code, block) {
+        b.hist_below = b.hist_below.saturating_add(outside[0]);
+        b.hist_above = b.hist_above.saturating_add(outside[1]);
     }
     code
 }
@@ -591,63 +591,68 @@ pub unsafe extern "C" fn rm_special_bulk_stats_merge(
         return RM_SPECIAL_NULL_POINTER;
     }
     // SAFETY: nonnull, and the first field is readable.
-    if !unsafe { stats_size_ok(into) && stats_size_ok(other) }
-        || core::ptr::eq(into.cast_const(), other)
-    {
+    let into_ok = unsafe { stats_size_ok(into) };
+    // SAFETY: nonnull, and the first field is readable.
+    let other_ok = unsafe { stats_size_ok(other) };
+    if !(into_ok && other_ok) || core::ptr::eq(into.cast_const(), other) {
         return RM_SPECIAL_INVALID_INPUT;
     }
-    // SAFETY: the size is the supported size, so the whole structure is readable.
-    let (a, b) = unsafe { (into.read(), other.read()) };
-    let same = a.summary.is_null() == b.summary.is_null()
-        && a.n_limits == b.n_limits
-        && a.n_bins == b.n_bins
-        && a.n_groups == b.n_groups
-        && (a.n_bins == 0 || (a.hist_low == b.hist_low && a.hist_high == b.hist_high));
-    if !same {
+    // SAFETY: the size is the supported size, so the whole structure is valid.
+    let (a, b) = (unsafe { &mut *into }, unsafe { &*other });
+    let shape = |s: &RmSpecialBulkStats| {
+        (
+            s.summary.is_null(),
+            s.n_limits,
+            s.n_bins,
+            s.n_groups,
+            s.hist_low.to_bits(),
+            s.hist_high.to_bits(),
+        )
+    };
+    if shape(a) != shape(b) {
         return RM_SPECIAL_INVALID_INPUT;
     }
     // SAFETY: the caller guarantees the pointers of both structures.
-    let (Some(mut pa), Some(pb)) = (unsafe { parts(&a) }, unsafe { parts(&b) }) else {
+    let (Some(mut pa), Some(pb)) = (unsafe { parts(a) }, unsafe { parts(b) }) else {
         return RM_SPECIAL_INVALID_INPUT;
     };
-    let limits_ok = pa
-        .limits
+    merge_parts(&mut pa, &pb, a, b)
+}
+
+/// Adds the parts `pb` to the parts `pa`, when the limits agree.
+fn merge_parts(
+    pa: &mut Parts<'_>,
+    pb: &Parts<'_>,
+    a: &mut RmSpecialBulkStats,
+    b: &RmSpecialBulkStats,
+) -> i32 {
+    let same_limits =
+        |x: &RmSpecialLimit, y: &RmSpecialLimit| x.limit.to_bits() == y.limit.to_bits();
+    let limits_a = pa.limits.as_deref_mut().unwrap_or(&mut []);
+    let limits_b = pb.limits.as_deref().unwrap_or(&[]);
+    if !limits_a
         .iter()
-        .flat_map(|l| l.iter())
-        .zip(pb.limits.iter().flat_map(|l| l.iter()))
-        .all(|(x, y)| x.limit == y.limit);
-    if !limits_ok {
+        .zip(limits_b)
+        .all(|(x, y)| same_limits(x, y))
+    {
         return RM_SPECIAL_INVALID_INPUT;
     }
     if let (Some(x), Some(y)) = (pa.summary.as_deref_mut(), pb.summary.as_deref()) {
         x.merge(y);
     }
-    for (x, y) in pa
-        .limits
-        .iter_mut()
-        .flat_map(|l| l.iter_mut())
-        .zip(pb.limits.iter().flat_map(|l| l.iter()))
-    {
+    for (x, y) in limits_a.iter_mut().zip(limits_b) {
         x.below = x.below.saturating_add(y.below);
         x.at_or_above = x.at_or_above.saturating_add(y.at_or_above);
     }
-    for (x, y) in pa
-        .counts
-        .iter_mut()
-        .flat_map(|l| l.iter_mut())
-        .zip(pb.counts.iter().flat_map(|l| l.iter()))
-    {
+    let counts_a = pa.counts.as_deref_mut().unwrap_or(&mut []);
+    for (x, y) in counts_a.iter_mut().zip(pb.counts.as_deref().unwrap_or(&[])) {
         *x = x.saturating_add(*y);
     }
-    if let (Some(x), Some(y)) = (pa.groups.as_deref_mut(), pb.groups.as_deref()) {
-        for (u, v) in x.iter_mut().zip(y) {
-            u.merge(v);
-        }
+    let groups_a = pa.groups.as_deref_mut().unwrap_or(&mut []);
+    for (x, y) in groups_a.iter_mut().zip(pb.groups.as_deref().unwrap_or(&[])) {
+        x.merge(y);
     }
-    // SAFETY: nonnull, writable, supported size.
-    unsafe {
-        (&raw mut (*into).hist_below).write(a.hist_below.saturating_add(b.hist_below));
-        (&raw mut (*into).hist_above).write(a.hist_above.saturating_add(b.hist_above));
-    }
+    a.hist_below = a.hist_below.saturating_add(b.hist_below);
+    a.hist_above = a.hist_above.saturating_add(b.hist_above);
     RM_SPECIAL_OK
 }
