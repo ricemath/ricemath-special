@@ -1,3 +1,7 @@
 extend = "ruff.toml"
 
 [lint.extend-per-file-ignores]
+"tools/docs_gen/dist_pages.py" = ["D103", "D401", "E501", "PLW2901", "RUF005", "S603", "S607"]
+"tools/docs_gen/dist_perl_page.py" = ["D103", "E402", "E501", "S603", "S607"]
+"tools/docs_gen/dist_sections.py" = ["D103", "E501", "PLC0415", "UP031"]
+"tools/gen_capi.py" = ["E501"]
