@@ -7,8 +7,9 @@ In the project `ricemath-psychro`, one function took 1086 ns for each row in a P
 [benchmarks](../benchmarks.md#bulk-calls) and `docs/bulk-facts.json`.
 
 The bulk call is in Rust (`ricemath_special::bulk`), in the C library (`rm_special_call_batch`) and in
-Python (`call_batch` and `call_array`), in R (`rm_call_array`) and in MATLAB (`ricemath.special.call_array`).
-Other languages have no bulk call yet.
+Python (`call_batch` and `call_array`), in R (`rm_call_array`), in MATLAB (`ricemath.special.call_array`),
+in Go (`special.CallArray`) and in JavaScript with wasm (`callArray`).
+Java, C# and Fortran have no bulk call yet.
 
 ## Rules
 
@@ -70,6 +71,32 @@ makes one call into the C library. `y` is a double array of the input shape, wit
 ```matlab
 [y, status] = ricemath.special.call_array('ln_gamma', [1 2.5 NaN 4]);
 % status is int32([0 0 1 0]) and y(3) is NaN
+```
+
+### Go
+
+`special.CallArray(name, columns ...[]float64)` takes one `[]float64` for each input. The loop is inside
+the library. It gives the result slice and the `[]int32` status slice. A bad row has NaN and its code in the
+status. A column of length 1 is used for every row. A mistake in the call itself gives an error that wraps
+`special.ErrBulkCall`. The Go module has 41 of the 47 functions: the six real-order Bessel functions
+(`bessel_i_nu` and the other five) are not in it. The package `specialcgo` (tag `ricemath_capi`) has
+the same call; it makes one C call (`rm_special_call_batch`) for the whole column.
+
+```go
+value, status, err := special.CallArray("ln_gamma", []float64{1, 2.5, math.NaN(), 4})
+// status is []int32{0, 0, 1, 0} and value[2] is NaN
+```
+
+### JavaScript
+
+`callArray(name, ...columns)` of the object `f64` of the wasm module takes one `Float64Array` for each
+input. One call crosses the wasm boundary for the whole column: the loop is inside the module. It gives
+`{ value: Float64Array, status: Int32Array }`. A bad row has NaN and its code in the status. A column of
+length 1 is used for every row.
+
+```js
+const { value, status } = m.f64.callArray("ln_gamma", Float64Array.of(1, 2.5, NaN, 4));
+// status is Int32Array [0, 0, 1, 0] and value[2] is NaN
 ```
 
 ## One constant input

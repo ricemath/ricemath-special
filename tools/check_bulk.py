@@ -117,6 +117,8 @@ LANGUAGE_MARKERS = {
     "python": ("python/pyrmathspecial/_bulk.py", "def call_batch("),
     "r": ("r/src/ricemath.c", "rm_special_call_batch("),
     "matlab": ("matlab/src/mex_core.c", "rm_special_call_batch("),
+    "go": ("go/bulk.go", "func CallArray("),
+    "javascript": ("wasm/js/special.js", "function callArray("),
 }
 
 

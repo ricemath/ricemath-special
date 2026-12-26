@@ -40,7 +40,10 @@ for (const name of "chi2_cdf chi2_sf chi_square_quantile chi_square_quantile_upp
 const wrapperMembers = (): string[] =>
   Object.keys(special.f64).filter(
     (name): boolean =>
-      name !== "call" && !wasmOnly.test(name) && !stableNames.has(customName(name)),
+      name !== "call" &&
+      name !== "callArray" &&
+      !wasmOnly.test(name) &&
+      !stableNames.has(customName(name)),
   );
 function coverage(bindings: typeof bound): void {
   for (const member of wrapperMembers()) {
