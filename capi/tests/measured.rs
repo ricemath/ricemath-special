@@ -128,6 +128,19 @@ const DISTRIBUTIONS: &[&str] = &[
     "neg_binomial_cdf",
 ];
 
+// Complex zeta family: the C measured forms of theta and Hardy Z are a later task.
+const ZETA_LATER: [&str; 9] = [
+    "zeta_complex",
+    "hurwitz_zeta_complex",
+    "riemann_siegel_theta",
+    "hardy_z",
+    "gram_point",
+    "zeta_zero",
+    "stieltjes_gamma",
+    "dirichlet_l",
+    "dirichlet_character",
+];
+
 // Given the header, when every scoped plain function is looked up, then both measured forms exist
 // with the plain parameter order and the error detail last.
 #[test]
@@ -149,7 +162,7 @@ fn every_scoped_function_has_both_measured_forms() -> TestResult {
             || STABLE.contains(&name)
             || DISTRIBUTIONS.iter().any(|p| name.starts_with(p))
             || name == "gamma_sign"
-            || LATER.iter().any(|p| name.starts_with(p))
+            || LATER.iter().chain(&ZETA_LATER).any(|p| name.starts_with(p))
         {
             continue;
         }

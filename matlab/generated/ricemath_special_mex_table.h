@@ -2508,6 +2508,86 @@ static int32_t rm_adapt_log_integral_offset(const double *a, int single, double 
     return code;
 }
 
+static int32_t rm_adapt_riemann_siegel_theta(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_riemann_siegel_theta_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_riemann_siegel_theta(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_hardy_z(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_hardy_z_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_hardy_z(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_gram_point(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_gram_point_f32((int32_t)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_gram_point((int32_t)a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_zeta_zero(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_zeta_zero_f32((uint32_t)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_zeta_zero((uint32_t)a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_stieltjes_gamma(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_stieltjes_gamma_f32((uint32_t)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_stieltjes_gamma((uint32_t)a[0], out, detail);
+    }
+    return code;
+}
+
 static const rm_entry rm_table[] = {
 
     {"gamma", 1, 0u, 0u, rm_adapt_gamma},
@@ -2820,9 +2900,19 @@ static const rm_entry rm_table[] = {
 
     {"log_integral_offset", 1, 0u, 0u, rm_adapt_log_integral_offset},
 
+    {"riemann_siegel_theta", 1, 0u, 0u, rm_adapt_riemann_siegel_theta},
+
+    {"hardy_z", 1, 0u, 0u, rm_adapt_hardy_z},
+
+    {"gram_point", 1, 0u, 1u, rm_adapt_gram_point},
+
+    {"zeta_zero", 1, 1u, 0u, rm_adapt_zeta_zero},
+
+    {"stieltjes_gamma", 1, 1u, 0u, rm_adapt_stieltjes_gamma},
+
 };
 
-enum { RM_TABLE_SIZE = 155 };
+enum { RM_TABLE_SIZE = 160 };
 
 typedef struct rm_uresult {
     double value, sd, grad[4];

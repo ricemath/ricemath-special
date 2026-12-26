@@ -434,6 +434,34 @@ int32_t rm_special_fresnel_f32(float x, float *out_a, float *out_b, rm_special_e
 int32_t rm_special_sin_cos_integral(double x, double *out_a, double *out_b, rm_special_error_detail *detail);
 /* out_a and out_b receive the pair (Si, Ci) */
 int32_t rm_special_sin_cos_integral_f32(float x, float *out_a, float *out_b, rm_special_error_detail *detail);
+/* out points to two values: the real and the imaginary part */
+int32_t rm_special_zeta_complex(double re, double im, double *out, rm_special_error_detail *detail);
+/* out points to two values: the real and the imaginary part */
+int32_t rm_special_zeta_complex_f32(float re, float im, float *out, rm_special_error_detail *detail);
+/* out points to two values: the real and the imaginary part */
+int32_t rm_special_hurwitz_zeta_complex(double re, double im, double a, double *out, rm_special_error_detail *detail);
+/* out points to two values: the real and the imaginary part */
+int32_t rm_special_hurwitz_zeta_complex_f32(float re, float im, float a, float *out, rm_special_error_detail *detail);
+int32_t rm_special_riemann_siegel_theta(double t, double *out, rm_special_error_detail *detail);
+int32_t rm_special_riemann_siegel_theta_f32(float t, float *out, rm_special_error_detail *detail);
+int32_t rm_special_hardy_z(double t, double *out, rm_special_error_detail *detail);
+int32_t rm_special_hardy_z_f32(float t, float *out, rm_special_error_detail *detail);
+int32_t rm_special_gram_point(int32_t n, double *out, rm_special_error_detail *detail);
+int32_t rm_special_gram_point_f32(int32_t n, float *out, rm_special_error_detail *detail);
+int32_t rm_special_zeta_zero(uint32_t n, double *out, rm_special_error_detail *detail);
+int32_t rm_special_zeta_zero_f32(uint32_t n, float *out, rm_special_error_detail *detail);
+int32_t rm_special_stieltjes_gamma(uint32_t k, double *out, rm_special_error_detail *detail);
+int32_t rm_special_stieltjes_gamma_f32(uint32_t k, float *out, rm_special_error_detail *detail);
+/* Dirichlet L-function; the character has the Conrey label q, n; out points to two values: the real and the imaginary part */
+int32_t rm_special_dirichlet_l(double re, double im, uint32_t q, uint32_t n, double *out, rm_special_error_detail *detail);
+/* Dirichlet L-function; the character has the Conrey label q, n; out points to two values: the real and the imaginary part */
+int32_t rm_special_dirichlet_l_f32(float re, float im, uint32_t q, uint32_t n, float *out, rm_special_error_detail *detail);
+/* the value chi(m) of the character with the Conrey label q, n; out points to two values: the real and the imaginary part */
+int32_t rm_special_dirichlet_character_value(uint32_t q, uint32_t n, uint32_t m, double *out, rm_special_error_detail *detail);
+/* the value chi(m) of the character with the Conrey label q, n; out points to two values: the real and the imaginary part */
+int32_t rm_special_dirichlet_character_value_f32(uint32_t q, uint32_t n, uint32_t m, float *out, rm_special_error_detail *detail);
+/* props points to four values: 1 if principal, 1 if even, the order, the conductor */
+int32_t rm_special_dirichlet_character_info(uint32_t q, uint32_t n, uint32_t *props, rm_special_error_detail *detail);
 
 /* bulk: one call for a whole array (capi/src/bulk.rs).
  * rm_special_call_batch runs table function `function` for `rows` rows in f64.
