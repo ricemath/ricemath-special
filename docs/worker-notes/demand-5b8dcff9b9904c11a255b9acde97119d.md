@@ -1,2 +1,0 @@
-- start: investigate Excel node test failure (gate step), check docs state
-- fixed excel/tests/docs.test.ts old-words asserts; next check other tests, check_pages
