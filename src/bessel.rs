@@ -32,6 +32,8 @@ use crate::generated::consts::EULER_GAMMA;
 pub const MAX_ORDER: u32 = 100_000;
 /// Largest `x` of the power series.
 const SERIES_LIMIT: f64 = 25.0;
+/// Above this `x`, the orders of `I` fill with the Hankel series (no backward run) when `n^2 <= 3x`.
+const HANKEL_FILL_LIMIT: f64 = 1.0e4;
 /// Rescale step of the backward recurrence is 2^-500.
 const RESCALE_BITS: i32 = 500;
 
@@ -199,7 +201,13 @@ fn jy_hankel(n: u32, x: f64) -> Option<(f64, f64)> {
 /// `e^-x I_n(x)` for `x > 25` and `n^2 <= 3x`.
 fn i_hankel(n: u32, x: f64) -> Option<f64> {
     let (_, _, a) = hankel_sums(n, x)?;
-    Some(a / libm::sqrt(2.0 * core::f64::consts::PI * x))
+    let two_pi_x = 2.0 * core::f64::consts::PI * x;
+    if two_pi_x.is_finite() {
+        Some(a / libm::sqrt(two_pi_x))
+    } else {
+        // `2 pi x` overflows for `x` near the largest finite value: the product of the roots.
+        Some(a / (libm::sqrt(2.0 * core::f64::consts::PI) * libm::sqrt(x)))
+    }
 }
 
 fn small_order(n: u32, x: f64) -> bool {
@@ -1367,6 +1375,21 @@ fn i_fill<T: Float>(x: T, out: &mut [T], scaled: bool) -> Result<(), Error> {
                 put(slot, exp_up(slot.to_f64(), ax))?;
             }
         }
+    } else if ax > HANKEL_FILL_LIMIT && small_order(order_of(out.len().saturating_sub(1)), ax) {
+        // Large `x`: the Hankel series of each order (error below its last term, which is
+        // under 1e-16 relative for `x > 1e4` and `n^2 <= 3x`). The backward run would start at
+        // `sqrt(80 x)` terms, which is capped at 4e9 steps and takes seconds.
+        for (k, slot) in out.iter_mut().enumerate() {
+            let Some(v) = i_hankel(order_of(k), ax) else {
+                return finish::<T>(f64::NAN).map(|_| ());
+            };
+            put(slot, v)?;
+        }
+        if !scaled {
+            for slot in out.iter_mut() {
+                put(slot, post(slot.to_f64()))?;
+            }
+        }
     } else {
         let (Some(a), Some(b)) = (i_hankel(0, ax), i_hankel(1, ax)) else {
             return finish::<T>(f64::NAN).map(|_| ());
@@ -1403,6 +1426,9 @@ fn i_fill<T: Float>(x: T, out: &mut [T], scaled: bool) -> Result<(), Error> {
 /// ricemath_special::bessel::bessel_i_fill(1.0, &mut out).unwrap();
 /// assert!((out[2] - 0.135_747_669_767_038_3).abs() < 1e-14);
 /// ```
+///
+/// For `x > 1e4` and `n^2 <= 3x` each order is the Hankel series (no backward run), so the cost
+/// is linear in the order count; the unscaled form returns its overflow error at once for large `x`.
 ///
 /// # See also
 ///

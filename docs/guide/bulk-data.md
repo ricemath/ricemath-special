@@ -235,6 +235,35 @@ for (a, b) in whole.iter().zip(&parts) {
 Python releases the interpreter lock during the call, so the same cut works with
 `threading.Thread` and `memoryview` slices.
 
+## Statistics of the results (Rust)
+
+With a very large table you may want only an answer about the results, not the results. In Rust,
+`call_batch_stats` (and `call_batch_stats_f32`) gives statistics in the same pass. Pass `None` for the
+result column: the call then uses a small buffer on the stack and allocates nothing.
+
+The parts are optional, in `BulkStatistics` of `ricemath-core`: a summary (count, failed rows, mean,
+standard deviation, smallest and largest with their row), the rows below and above limits, a
+histogram, and a summary for each group. A failed row is counted and left out of the other parts.
+`first_row` is the number of the first row of the call in the whole file, so a file in chunks has
+correct row numbers and the same statistics value goes on over the chunks. For threads, give each
+thread its own statistics and join them with `RunningSummary::merge`.
+
+```rust
+use num_core::bulk::{BulkStatistics, RunningSummary};
+use ricemath_special::bulk::{call_batch_stats, function_id};
+
+let id = function_id("erf").unwrap();
+let x = [0.0, 0.5, f64::NAN, 2.0];
+let mut summary = RunningSummary::new();
+let mut stats = BulkStatistics { summary: Some(&mut summary), ..Default::default() };
+call_batch_stats(id, &[&x], x.len(), 0, None, None, &mut stats).unwrap();
+assert_eq!((summary.count(), summary.failed()), (3, 1));
+```
+
+The statistics describe the results of the formula, not the uncertainty of the inputs. A percentile
+from a histogram is a range between two bin edges, not one number. Sources: Welford (1962) for the
+running mean and variance and Chan, Golub and LeVeque (1983) for the merge; see `spec/bulk.yaml`.
+
 ## More
 
 - [Python bulk calls](../python.md#bulk-calls) and [C bulk calls](../c-api.md#bulk-calls).
