@@ -29,6 +29,9 @@
        01 WS-F8        PIC X(60).
        01 WS-TOK       PIC X(60).
        01 WS-DEC       COMP-2.
+       01 WS-ZTOK      PIC X(64).
+       01 WS-FMT       PIC X(4) VALUE Z"%lf".
+       01 WS-SC        BINARY-LONG.
        01 WS-A         COMP-2 OCCURS 3.
        01 WS-NA        BINARY-LONG.
        01 WS-ARGS      PIC X(120).
@@ -166,7 +169,13 @@
            WHEN "inf" MOVE WS-INF TO WS-DEC
            WHEN "-inf" MOVE WS-NINF TO WS-DEC
            WHEN OTHER
-               MOVE FUNCTION NUMVAL-F(FUNCTION TRIM(WS-TOK)) TO WS-DEC
+      *> sscanf reads the decimal text to the nearest double (NUMVAL-F does not).
+               MOVE SPACES TO WS-ZTOK
+               STRING FUNCTION TRIM(WS-TOK) X"00" DELIMITED BY SIZE
+                   INTO WS-ZTOK
+               CALL "sscanf" USING BY REFERENCE WS-ZTOK
+                   BY REFERENCE WS-FMT BY REFERENCE WS-DEC
+                   RETURNING WS-SC
            END-EVALUATE.
 
 *> Out: WS-RC, WS-Y. WS-SKIP = 0 when the function is one of the new ones.
