@@ -25,7 +25,7 @@ program bessel_real
   r = 42
   call rm_bessel_j_nu(-0.5_c_double, 0.0_c_double, r, status, det)
   call check(status /= 0 .and. rm_error_kind(status) == rm_no_value, 'J at x=0 with negative non-whole order is no_value')
-  call check(r == 0 .or. r == 42, 'no value is written on error')
+  call check(r == 0, 'no value is written on error')
   call check(index(rm_detail_reason(det), 'not supported') > 0, 'the reason says not supported')
 
   ! Given NaN or an order above 200, when the functions run, then the status is invalid_input.
@@ -229,6 +229,7 @@ contains
     character(len=1024) :: line
     character(len=64) :: name, sn, sk, sz
     real(c_double) :: want, got
+    real(c_double), allocatable :: buf(:)
     logical :: ok
     answered = 0
     unit = opened('bessel_zeros/zeros.tsv')
@@ -241,6 +242,11 @@ contains
       read (sk, *) k
       want = value_of(sz, ok)
       select case (trim(name))
+      case ('bessel_j_zeros')
+        if (allocated(buf)) deallocate (buf)
+        allocate (buf(k))
+        call rm_bessel_j_zeros(n, buf, st)
+        got = buf(k)
       case ('bessel_j_zero'); call rm_bessel_j_zero(n, k, got, st)
       case ('bessel_y_zero'); call rm_bessel_y_zero(n, k, got, st)
       case ('bessel_j_prime_zero'); call rm_bessel_j_prime_zero(n, k, got, st)
