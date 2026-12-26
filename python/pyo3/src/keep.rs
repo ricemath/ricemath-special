@@ -5,7 +5,7 @@ use core::sync::atomic::AtomicPtr;
 
 /// One pointer per exported C function: the linker keeps the symbols.
 #[used]
-pub(crate) static KEEP: [AtomicPtr<()>; 540] = [
+pub(crate) static KEEP: [AtomicPtr<()>; 545] = [
     AtomicPtr::new(ricemath_special_capi::rm_special_airy as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_airy_ai as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_airy_ai_f32 as *mut ()),
@@ -122,6 +122,7 @@ pub(crate) static KEEP: [AtomicPtr<()>; 540] = [
     AtomicPtr::new(ricemath_special_capi::rm_special_binomial_u_f32 as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_bose_einstein as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_bose_einstein_f32 as *mut ()),
+    AtomicPtr::new(ricemath_special_capi::rm_special_call_batch as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_chi2_cdf as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_chi2_cdf_f32 as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_chi2_sf as *mut ()),
@@ -266,6 +267,10 @@ pub(crate) static KEEP: [AtomicPtr<()>; 540] = [
     AtomicPtr::new(ricemath_special_capi::rm_special_fresnel_g_f32 as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_fresnel_s as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_fresnel_s_f32 as *mut ()),
+    AtomicPtr::new(ricemath_special_capi::rm_special_function_arity as *mut ()),
+    AtomicPtr::new(ricemath_special_capi::rm_special_function_count as *mut ()),
+    AtomicPtr::new(ricemath_special_capi::rm_special_function_id as *mut ()),
+    AtomicPtr::new(ricemath_special_capi::rm_special_function_name as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_gamma as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_gamma_dist_cdf as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_gamma_dist_cdf_f32 as *mut ()),

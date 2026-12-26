@@ -225,6 +225,19 @@ The four `SpecialError` classes expose these fields (the loader's `LibraryNotFou
 
 Errors are raised rather than returned. Underflow can round to zero without raising an error.
 
+
+### Bulk calls
+
+One call into the library for a whole array. Each row has the bits of the plain call. A bad row
+gets NaN and a status that is not 0, and the other rows are unchanged. The interpreter lock is
+released during the call, so parts of the rows can run on several threads.
+
+| Python function | C function | Call and input |
+|---|---|---|
+| `call_batch` | `rm_special_call_batch` | `call_batch(name, inputs, outputs, status)`: float64 buffers (`array.array`, NumPy, `memoryview`); needs no package |
+| `call_array` | `rm_special_call_batch` | `call_array(name, inputs)`: lists, NumPy arrays, pandas columns; returns `(values, status)`; needs the extra `pip install pyrmathspecial[numpy]` |
+| `function_id` (in `pyrmathspecial._bulk`) | `rm_special_function_id` | the id of a name; `KeyError` for an unknown name |
+
 ## Threads
 
 The C library has no state; its [Thread rule](c-api.md#rules) permits calls from any thread at the

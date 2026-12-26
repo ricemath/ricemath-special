@@ -609,3 +609,7 @@ def logsumexp_weighted_f32(
     x: typing.Iterable[float],
     w: typing.Iterable[float],
 ) -> tuple[float, float]: ...
+
+# One call for a whole array (buffer protocol; call_array needs the numpy extra); typed in _bulk.py.
+from ._bulk import call_array as call_array  # noqa: E402
+from ._bulk import call_batch as call_batch  # noqa: E402
