@@ -1855,6 +1855,7 @@ Gives the sine integral Si(x) and the cosine integral Ci(x) as a pair in one cal
 
 Calls the C function `rm_special_sin_cos_integral`. An input that the library cannot use throws `SpecialException`.
 
+<<<<<<< HEAD
 ### besselJNu
 
 `double besselJNu(double nu, double x)` and a `float` overload with float arguments.
@@ -1950,6 +1951,127 @@ Calls the C function `rm_special_bessel_j_prime_zero`. An input that the library
 Fills out with the first zeros of J_n, nearest to 0 first. The length of out is the count.
 
 Calls the C function `rm_special_bessel_j_zeros`. It returns an array that holds the values in order. An input that the library cannot use throws `SpecialException`.
+=======
+### zetaComplex
+
+`double[] zetaComplex(double re, double im)` and a `float` overload with float arguments.
+
+**In plain words:** The Riemann zeta function of s = re + i im.
+
+**Inputs:** re and im are finite real numbers. s = 1 has no value. All values have no unit.
+
+**Result:** an array of two values: the real part, then the imaginary part.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### hurwitzZetaComplex
+
+`double[] hurwitzZetaComplex(double re, double im, double a)` and a `float` overload with float arguments.
+
+**In plain words:** The Hurwitz zeta function of s = re + i im with shift a.
+
+**Inputs:** re and im are finite real numbers; a is finite and greater than 0. All values have no unit.
+
+**Result:** an array of two values: the real part, then the imaginary part.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### riemannSiegelTheta
+
+`double riemannSiegelTheta(double t)` and a `float` overload with float arguments.
+
+**In plain words:** The Riemann-Siegel theta function of t.
+
+**Inputs:** t is a finite real number. The value is in radians.
+
+**Result:** theta(t).
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### hardyZ
+
+`double hardyZ(double t)` and a `float` overload with float arguments.
+
+**In plain words:** The Hardy Z function of t, a real function whose zeros are the zeros of zeta on the critical line.
+
+**Inputs:** t is a finite real number. All values have no unit.
+
+**Result:** Z(t).
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### gramPoint
+
+`double gramPoint(int n)` and `float` result: `gramPointFloat` with the same inputs.
+
+**In plain words:** The n-th Gram point, where theta(t) = n pi.
+
+**Inputs:** n is an integer from -1 upward, passed as a Java int.
+
+**Result:** the Gram point t.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### zetaZero
+
+`double zetaZero(long n)` and `float` result: `zetaZeroFloat` with the same inputs.
+
+**In plain words:** The imaginary part of the n-th nontrivial zero of zeta.
+
+**Inputs:** n is an integer from 1, passed as a Java long.
+
+**Result:** the height t of the zero.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### stieltjesGamma
+
+`double stieltjesGamma(long k)` and `float` result: `stieltjesGammaFloat` with the same inputs.
+
+**In plain words:** The Stieltjes constant of order k.
+
+**Inputs:** k is an integer from 0, passed as a Java long.
+
+**Result:** gamma_k.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### dirichletL
+
+`double[] dirichletL(double re, double im, long q, long n)` and a `float` overload with float arguments.
+
+**In plain words:** The Dirichlet L-function of s = re + i im for the character with the Conrey label q, n.
+
+**Inputs:** re and im are finite real numbers; q and n are integers passed as Java long values.
+
+**Result:** an array of two values: the real part, then the imaginary part.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### dirichletCharacterValue
+
+`double[] dirichletCharacterValue(long q, long n, long m)` and `float` result: `dirichletCharacterValueFloat` with the same inputs.
+
+**In plain words:** The value chi(m) of the character with the Conrey label q, n.
+
+**Inputs:** q, n and m are integers passed as Java long values.
+
+**Result:** an array of two values: the real part, then the imaginary part.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### dirichletCharacterInfo
+
+`long[] dirichletCharacterInfo(long q, long n)`.
+
+**In plain words:** Properties of the character with the Conrey label q, n.
+
+**Inputs:** q and n are integers passed as Java long values.
+
+**Result:** an array of four values: 1 if the character is principal, 1 if it is even, its order, its conductor. There is no `float` overload.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+>>>>>>> origin/dev-001
 
 ## Release notes
 

@@ -2252,81 +2252,138 @@ static int32_t rm_adapt_log_integral_offset(const double *a, int single, double 
     return code;
 }
 
+<<<<<<< HEAD
 static int32_t rm_adapt_bessel_j_nu(const double *a, int single, double *out,
+=======
+static int32_t rm_adapt_riemann_siegel_theta(const double *a, int single, double *out,
+>>>>>>> origin/dev-001
                                rm_special_error_detail *detail)
 {
     int32_t code;
     if (single != 0) {
         float r = 0.0F;
+<<<<<<< HEAD
         code = rm_special_bessel_j_nu_f32((float)a[0], (float)a[1], &r, detail);
+=======
+        code = rm_special_riemann_siegel_theta_f32((float)a[0], &r, detail);
+>>>>>>> origin/dev-001
         if (code == 0) {
             *out = (double)r;
         }
     } else {
+<<<<<<< HEAD
         code = rm_special_bessel_j_nu(a[0], a[1], out, detail);
+=======
+        code = rm_special_riemann_siegel_theta(a[0], out, detail);
+>>>>>>> origin/dev-001
     }
     return code;
 }
 
+<<<<<<< HEAD
 static int32_t rm_adapt_bessel_y_nu(const double *a, int single, double *out,
+=======
+static int32_t rm_adapt_hardy_z(const double *a, int single, double *out,
+>>>>>>> origin/dev-001
                                rm_special_error_detail *detail)
 {
     int32_t code;
     if (single != 0) {
         float r = 0.0F;
+<<<<<<< HEAD
         code = rm_special_bessel_y_nu_f32((float)a[0], (float)a[1], &r, detail);
+=======
+        code = rm_special_hardy_z_f32((float)a[0], &r, detail);
+>>>>>>> origin/dev-001
         if (code == 0) {
             *out = (double)r;
         }
     } else {
+<<<<<<< HEAD
         code = rm_special_bessel_y_nu(a[0], a[1], out, detail);
+=======
+        code = rm_special_hardy_z(a[0], out, detail);
+>>>>>>> origin/dev-001
     }
     return code;
 }
 
+<<<<<<< HEAD
 static int32_t rm_adapt_bessel_i_nu(const double *a, int single, double *out,
+=======
+static int32_t rm_adapt_gram_point(const double *a, int single, double *out,
+>>>>>>> origin/dev-001
                                rm_special_error_detail *detail)
 {
     int32_t code;
     if (single != 0) {
         float r = 0.0F;
+<<<<<<< HEAD
         code = rm_special_bessel_i_nu_f32((float)a[0], (float)a[1], &r, detail);
+=======
+        code = rm_special_gram_point_f32((int32_t)a[0], &r, detail);
+>>>>>>> origin/dev-001
         if (code == 0) {
             *out = (double)r;
         }
     } else {
+<<<<<<< HEAD
         code = rm_special_bessel_i_nu(a[0], a[1], out, detail);
+=======
+        code = rm_special_gram_point((int32_t)a[0], out, detail);
+>>>>>>> origin/dev-001
     }
     return code;
 }
 
+<<<<<<< HEAD
 static int32_t rm_adapt_bessel_k_nu(const double *a, int single, double *out,
+=======
+static int32_t rm_adapt_zeta_zero(const double *a, int single, double *out,
+>>>>>>> origin/dev-001
                                rm_special_error_detail *detail)
 {
     int32_t code;
     if (single != 0) {
         float r = 0.0F;
+<<<<<<< HEAD
         code = rm_special_bessel_k_nu_f32((float)a[0], (float)a[1], &r, detail);
+=======
+        code = rm_special_zeta_zero_f32((uint32_t)a[0], &r, detail);
+>>>>>>> origin/dev-001
         if (code == 0) {
             *out = (double)r;
         }
     } else {
+<<<<<<< HEAD
         code = rm_special_bessel_k_nu(a[0], a[1], out, detail);
+=======
+        code = rm_special_zeta_zero((uint32_t)a[0], out, detail);
+>>>>>>> origin/dev-001
     }
     return code;
 }
 
+<<<<<<< HEAD
 static int32_t rm_adapt_bessel_i_nu_scaled(const double *a, int single, double *out,
+=======
+static int32_t rm_adapt_stieltjes_gamma(const double *a, int single, double *out,
+>>>>>>> origin/dev-001
                                rm_special_error_detail *detail)
 {
     int32_t code;
     if (single != 0) {
         float r = 0.0F;
+<<<<<<< HEAD
         code = rm_special_bessel_i_nu_scaled_f32((float)a[0], (float)a[1], &r, detail);
+=======
+        code = rm_special_stieltjes_gamma_f32((uint32_t)a[0], &r, detail);
+>>>>>>> origin/dev-001
         if (code == 0) {
             *out = (double)r;
         }
     } else {
+<<<<<<< HEAD
         code = rm_special_bessel_i_nu_scaled(a[0], a[1], out, detail);
     }
     return code;
@@ -2392,6 +2449,9 @@ static int32_t rm_adapt_bessel_j_prime_zero(const double *a, int single, double 
         }
     } else {
         code = rm_special_bessel_j_prime_zero((uint32_t)a[0], (uint32_t)a[1], out, detail);
+=======
+        code = rm_special_stieltjes_gamma((uint32_t)a[0], out, detail);
+>>>>>>> origin/dev-001
     }
     return code;
 }
@@ -2676,6 +2736,7 @@ static const rm_entry rm_table[] = {
 
     {"log_integral_offset", 1, 0u, 0u, rm_adapt_log_integral_offset},
 
+<<<<<<< HEAD
     {"bessel_j_nu", 2, 0u, 0u, rm_adapt_bessel_j_nu},
 
     {"bessel_y_nu", 2, 0u, 0u, rm_adapt_bessel_y_nu},
@@ -2697,6 +2758,21 @@ static const rm_entry rm_table[] = {
 };
 
 enum { RM_TABLE_SIZE = 148 };
+=======
+    {"riemann_siegel_theta", 1, 0u, 0u, rm_adapt_riemann_siegel_theta},
+
+    {"hardy_z", 1, 0u, 0u, rm_adapt_hardy_z},
+
+    {"gram_point", 1, 0u, 1u, rm_adapt_gram_point},
+
+    {"zeta_zero", 1, 1u, 0u, rm_adapt_zeta_zero},
+
+    {"stieltjes_gamma", 1, 1u, 0u, rm_adapt_stieltjes_gamma},
+
+};
+
+enum { RM_TABLE_SIZE = 144 };
+>>>>>>> origin/dev-001
 
 typedef struct rm_uresult {
     double value, sd, grad[4];

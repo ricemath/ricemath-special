@@ -33,4 +33,17 @@ public static partial class SpecialFunctions
     {
         return Marshal.PtrToStringUTF8(Native.ErrorKindName(code)) ?? string.Empty;
     }
+
+    /// <summary>Gives the properties of the Dirichlet character with the Conrey label q, n.</summary>
+    /// <param name="q">The modulus.</param>
+    /// <param name="n">The Conrey number.</param>
+    /// <returns>Whether the character is principal and even, its order and its conductor.</returns>
+    /// <exception cref="SpecialException">The label is not valid.</exception>
+    public static unsafe (bool IsPrincipal, bool IsEven, uint Order, uint Conductor) DirichletCharacterInfo(uint q, uint n)
+    {
+        ErrorDetail detail = default;
+        uint* props = stackalloc uint[4];
+        int code = Native.DirichletCharacterInfo(q, n, props, ref detail);
+        return code == 0 ? (props[0] == 1, props[1] == 1, props[2], props[3]) : throw SpecialException.FromCode(code, in detail);
+    }
 }

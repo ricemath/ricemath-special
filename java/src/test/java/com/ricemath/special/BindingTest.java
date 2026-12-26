@@ -99,13 +99,20 @@ public final class BindingTest {
             boolean array = declaration.contains("uint64_t len")
                     || base.equals("airy") || base.equals("airy_scaled") || base.equals("ln_hyp1f1")
                     || base.equals("faddeeva_w") || base.endsWith("_complex")
+                    || base.equals("dirichlet_l") || base.equals("dirichlet_character_value")
                     || declaration.contains("out_a");
             Class<?> element = single ? float.class : double.class;
+<<<<<<< HEAD
             // Without a float or double argument the precision is not in the signature: the float method ends in F32.
             boolean precisionInSignature = parameters.stream().anyMatch(c -> c == element || c == element.arrayType());
             String javaName = single && !precisionInSignature ? camel(base) + "F32" : camel(base);
             Method method = Special.class.getMethod(javaName, parameters.toArray(Class<?>[]::new));
             require(method.getReturnType() == (base.equals("error_kind") ? SpecialException.Kind.class
+=======
+            Method method = Special.class.getMethod(camel(base) + (single && java.util.Set.of("gram_point", "zeta_zero", "stieltjes_gamma", "dirichlet_character_value").contains(base) ? "Float" : ""), parameters.toArray(Class<?>[]::new));
+            require(method.getReturnType() == (base.equals("dirichlet_character_info") ? long[].class
+                    : base.equals("error_kind") ? SpecialException.Kind.class
+>>>>>>> origin/dev-001
                     : base.equals("error_kind_name") || base.equals("version") ? String.class
                     : array ? element.arrayType() : element), "return type " + name);
             require(page.contains("### " + camel(base)), "missing documentation " + base);
@@ -392,12 +399,29 @@ public final class BindingTest {
         catch (SpecialException error) { require(error.field.equals("b"), "thread detail"); }
     }
 
+    private static void zetaFamily() {
+        double[] z = Special.zetaComplex(2.0, 0.0);
+        require(Math.abs(z[0] - Math.PI * Math.PI / 6.0) < 1e-12 && Math.abs(z[1]) < 1e-12, "zeta(2)");
+        float[] zf = Special.zetaComplex(2.0f, 0.0f);
+        require(Math.abs(zf[0] - Math.PI * Math.PI / 6.0) < 1e-5, "zeta(2) float");
+        double[] one = Special.dirichletCharacterValue(1, 1, 1);
+        require(one[0] == 1.0 && one[1] == 0.0, "chi(1) of the trivial character");
+        long[] info = Special.dirichletCharacterInfo(1, 1);
+        require(info.length == 4 && info[0] == 1 && info[1] == 1, "trivial character info");
+        try { Special.zetaComplex(1.0, 0.0); throw new AssertionError("no exception"); }
+        catch (SpecialException error) { require(error.kind != null, "zeta pole"); }
+        try { Special.dirichletL(2.0, 0.0, 0, 1); throw new AssertionError("no exception"); }
+        catch (SpecialException error) { require(error.kind == SpecialException.Kind.INVALID_INPUT, "modulus 0"); }
+        System.out.println("zeta family: values and errors");
+    }
+
     /** Run all checks from the repository root.
      * @param args C reference result path
      * @throws Exception if a check fails
      */
     public static void main(String[] args) throws Exception {
         coverage();
+        zetaFamily();
         fixtures(false);
         fixtures(true);
         reference(Path.of(args[0]));
