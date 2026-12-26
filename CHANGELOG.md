@@ -5,6 +5,7 @@ Release notes for users of ricemath-special.
 ## Unreleased
 
 - Go, Ada, JavaScript and WebAssembly, and the Excel add-in: the 16 distribution functions of the Rust module `distributions` (`Chi2Cdf`, `Chi2_Cdf`, `chi2Cdf`, `SPECIAL.CHI2_CDF` and 15 more), with tests that replay `tests/data/distributions/distributions.tsv`.
+- Perl: `Math::RiceMath::Special` has the 34 Airy and Bessel functions of the C library that it did not have (`airy_ai`, `bessel_j0`, the fill and zeros functions, `spherical_bessel_j` and others, each with an `_f32` form). `perl/t/12-airy-bessel.t` replays the reference data, and `tests/perl_special_coverage.rs` fails when a C header name of these families is not in the module. See docs/perl.md.
 
 - C library: the 16 distribution functions of the Rust module `distributions` (`rm_special_chi2_cdf` and 15 more, `double` and `_f32` forms), with a spreadsheet-name table in `docs/c-api.md`.
 - Languages: C#, Java, Python, Perl, MATLAB and Octave, R, Fortran, COBOL and the Excel XLL have the 16 distribution functions, each with a table of spreadsheet names (`CHISQ.DIST` and others) and a replay test of the reference file.

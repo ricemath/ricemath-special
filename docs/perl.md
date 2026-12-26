@@ -2,7 +2,7 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-special/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-special/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-special/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-special/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-special/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-special/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-special/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-special/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-special/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-special/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-special/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-special/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-special/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-special/blob/main/cobol/README.md)
 
-`Math::RiceMath::Special` is the Perl module of `ricemath-special`. It has 44 functions. Each has a `f64` form and a `f32` form.
+`Math::RiceMath::Special` is the Perl module of `ricemath-special`. It has 82 functions. Each has a `f64` form and a `f32` form.
 
 This library calculates special functions. A special function is a named formula that many sciences need and that has no simple form. The library works on real numbers, for `f32` and `f64`.
 Many tests in statistics use these functions. For example, a p-value of a chi-squared test is one call to `gamma_q`.
@@ -151,6 +151,40 @@ Each function takes plain numbers and returns one number. Each function has a `f
 | [`struve_h1`](#struve-functions) | `struve_h1_f32` |
 | [`struve_l0`](#struve-functions) | `struve_l0_f32` |
 | [`struve_l1`](#struve-functions) | `struve_l1_f32` |
+| [`airy_ai`](#airy-functions) | `airy_ai_f32` |
+| [`airy_aip`](#airy-functions) | `airy_aip_f32` |
+| [`airy_bi`](#airy-functions) | `airy_bi_f32` |
+| [`airy_bip`](#airy-functions) | `airy_bip_f32` |
+| [`airy_aie`](#airy-functions) | `airy_aie_f32` |
+| [`airy_aipe`](#airy-functions) | `airy_aipe_f32` |
+| [`airy_bie`](#airy-functions) | `airy_bie_f32` |
+| [`airy_bipe`](#airy-functions) | `airy_bipe_f32` |
+| [`airy`](#airy-functions-as-a-list) | `airy_f32` |
+| [`airy_scaled`](#airy-functions-as-a-list) | `airy_scaled_f32` |
+| [`airy_ai_zeros`](#airy-zeros) | `airy_ai_zeros_f32` |
+| [`airy_aip_zeros`](#airy-zeros) | `airy_aip_zeros_f32` |
+| [`airy_bi_zeros`](#airy-zeros) | `airy_bi_zeros_f32` |
+| [`airy_bip_zeros`](#airy-zeros) | `airy_bip_zeros_f32` |
+| [`bessel_j0`](#bessel-functions-of-order-0-and-1) | `bessel_j0_f32` |
+| [`bessel_j1`](#bessel-functions-of-order-0-and-1) | `bessel_j1_f32` |
+| [`bessel_y0`](#bessel-functions-of-order-0-and-1) | `bessel_y0_f32` |
+| [`bessel_y1`](#bessel-functions-of-order-0-and-1) | `bessel_y1_f32` |
+| [`bessel_i0`](#bessel-functions-of-order-0-and-1) | `bessel_i0_f32` |
+| [`bessel_i1`](#bessel-functions-of-order-0-and-1) | `bessel_i1_f32` |
+| [`bessel_i0e`](#bessel-functions-of-order-0-and-1) | `bessel_i0e_f32` |
+| [`bessel_i1e`](#bessel-functions-of-order-0-and-1) | `bessel_i1e_f32` |
+| [`bessel_k0`](#bessel-functions-of-order-0-and-1) | `bessel_k0_f32` |
+| [`bessel_k1`](#bessel-functions-of-order-0-and-1) | `bessel_k1_f32` |
+| [`bessel_k0e`](#bessel-functions-of-order-0-and-1) | `bessel_k0e_f32` |
+| [`bessel_k1e`](#bessel-functions-of-order-0-and-1) | `bessel_k1e_f32` |
+| [`bessel_j_fill`](#bessel-fill-functions) | `bessel_j_fill_f32` |
+| [`bessel_y_fill`](#bessel-fill-functions) | `bessel_y_fill_f32` |
+| [`bessel_i_fill`](#bessel-fill-functions) | `bessel_i_fill_f32` |
+| [`bessel_ie_fill`](#bessel-fill-functions) | `bessel_ie_fill_f32` |
+| [`bessel_k_fill`](#bessel-fill-functions) | `bessel_k_fill_f32` |
+| [`bessel_ke_fill`](#bessel-fill-functions) | `bessel_ke_fill_f32` |
+| [`spherical_bessel_j`](#spherical-bessel-functions) | `spherical_bessel_j_f32` |
+| [`spherical_bessel_y`](#spherical-bessel-functions) | `spherical_bessel_y_f32` |
 | [`hyp1f1`](#hyp1f1) | `hyp1f1_f32` |
 | [`hyp1f1_regularized`](#hyp1f1_regularized) | `hyp1f1_regularized_f32` |
 | [`hyperu`](#hyperu) | `hyperu_f32` |
@@ -1476,6 +1510,311 @@ printf "%.10g\n", struve_l1(0);
 
 ```text
 0
+```
+
+### Airy functions
+
+- **In plain words:** `airy_ai` and `airy_bi` are the Airy functions Ai and Bi. `airy_aip` and `airy_bip` are their derivatives. The names with `e` (`airy_aie`, `airy_aipe`, `airy_bie`, `airy_bipe`) are the scaled forms that do not overflow or underflow for large `|x|`.
+- **Call:** `my $result = airy_ai($x);`, after `use Math::RiceMath::Special qw(airy_ai);`. The other seven are the same. Add `_f32` to a name for `f32`.
+- **Inputs:** `x`, a number with no unit. It must be finite.
+- **Result:** One number with no unit.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: an input is not finite or not in its domain, or the number of arguments is wrong. A `{ value, std_dev }` record is not valid: the C library has no uncertain form for these functions.
+  - `Math::RiceMath::Special::Error::NoValue`: the result is larger than the biggest number of the type.
+
+```perl
+printf "%.10g\n", airy_ai(1);
+```
+
+```text
+0.1352924163
+```
+```perl
+printf "%.10g\n", airy_aip(1);
+```
+
+```text
+-0.1591474413
+```
+```perl
+printf "%.10g\n", airy_bi(1);
+```
+
+```text
+1.207423595
+```
+```perl
+printf "%.10g\n", airy_bip(1);
+```
+
+```text
+0.9324359334
+```
+```perl
+printf "%.10g\n", airy_aie(1);
+```
+
+```text
+0.2635136447
+```
+```perl
+printf "%.10g\n", airy_aipe(1);
+```
+
+```text
+-0.309976889
+```
+```perl
+printf "%.10g\n", airy_bie(1);
+```
+
+```text
+0.6199119436
+```
+```perl
+printf "%.10g\n", airy_bipe(1);
+```
+
+```text
+0.4787285706
+```
+
+### Airy functions as a list
+
+- **In plain words:** `airy` returns the four values Ai(x), Ai'(x), Bi(x) and Bi'(x). `airy_scaled` returns the four scaled values.
+- **Call:** `my ($ai, $aip, $bi, $bip) = airy($x);`, after `use Math::RiceMath::Special qw(airy);`. `airy_scaled` is the same. Add `_f32` to a name for `f32`.
+- **Inputs:** `x`, a number with no unit. It must be finite.
+- **Result:** A list of four numbers with no unit, in the order Ai, Ai', Bi, Bi'.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: an input is not finite or not in its domain, or the number of arguments is wrong. A `{ value, std_dev }` record is not valid: the C library has no uncertain form for these functions.
+  - `Math::RiceMath::Special::Error::NoValue`: the result is larger than the biggest number of the type.
+
+```perl
+printf "%.10g\n", airy(1);
+```
+
+```text
+0.1352924163
+```
+```perl
+printf "%.10g\n", airy_scaled(1);
+```
+
+```text
+0.2635136447
+```
+
+### Airy zeros
+
+- **In plain words:** These functions give the first `len` zeros on the negative axis of Ai, Ai', Bi and Bi'. The zeros are in order, from the one nearest to 0.
+- **Call:** `my @zeros = airy_ai_zeros($len);`, after `use Math::RiceMath::Special qw(airy_ai_zeros);`. The other three are the same. Add `_f32` to a name for `f32`.
+- **Inputs:** `len`, a whole number of 0 or more.
+- **Result:** A list of `len` numbers with no unit.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: an input is not finite or not in its domain, or the number of arguments is wrong. A `{ value, std_dev }` record is not valid: the C library has no uncertain form for these functions.
+  - `Math::RiceMath::Special::Error::NoValue`: the result is larger than the biggest number of the type.
+
+```perl
+printf "%.10g\n", airy_ai_zeros(3);
+```
+
+```text
+-2.33810741
+```
+```perl
+printf "%.10g\n", airy_aip_zeros(3);
+```
+
+```text
+-1.018792972
+```
+```perl
+printf "%.10g\n", airy_bi_zeros(3);
+```
+
+```text
+-1.173713223
+```
+```perl
+printf "%.10g\n", airy_bip_zeros(3);
+```
+
+```text
+-2.294439683
+```
+
+### Bessel functions of order 0 and 1
+
+- **In plain words:** These are the Bessel functions J, Y, I and K of order 0 and 1. The names with `e` are the exponentially scaled forms of I and K.
+- **Call:** `my $result = bessel_j0($x);`, after `use Math::RiceMath::Special qw(bessel_j0);`. The other eleven are the same. Add `_f32` to a name for `f32`.
+- **Inputs:** `x`, a number with no unit. It must be finite. `bessel_y0`, `bessel_y1`, `bessel_k0` and `bessel_k1` and their scaled forms need `x` above 0.
+- **Result:** One number with no unit.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: an input is not finite or not in its domain, or the number of arguments is wrong. A `{ value, std_dev }` record is not valid: the C library has no uncertain form for these functions.
+  - `Math::RiceMath::Special::Error::NoValue`: the result is larger than the biggest number of the type.
+
+```perl
+printf "%.10g\n", bessel_j0(1);
+```
+
+```text
+0.7651976866
+```
+```perl
+printf "%.10g\n", bessel_j1(1);
+```
+
+```text
+0.4400505857
+```
+```perl
+printf "%.10g\n", bessel_y0(1);
+```
+
+```text
+0.08825696422
+```
+```perl
+printf "%.10g\n", bessel_y1(1);
+```
+
+```text
+-0.7812128213
+```
+```perl
+printf "%.10g\n", bessel_i0(1);
+```
+
+```text
+1.266065878
+```
+```perl
+printf "%.10g\n", bessel_i1(1);
+```
+
+```text
+0.565159104
+```
+```perl
+printf "%.10g\n", bessel_i0e(1);
+```
+
+```text
+0.4657596076
+```
+```perl
+printf "%.10g\n", bessel_i1e(1);
+```
+
+```text
+0.2079104153
+```
+```perl
+printf "%.10g\n", bessel_k0(1);
+```
+
+```text
+0.4210244382
+```
+```perl
+printf "%.10g\n", bessel_k1(1);
+```
+
+```text
+0.6019072302
+```
+```perl
+printf "%.10g\n", bessel_k0e(1);
+```
+
+```text
+1.14446308
+```
+```perl
+printf "%.10g\n", bessel_k1e(1);
+```
+
+```text
+1.636153486
+```
+
+### Bessel fill functions
+
+- **In plain words:** A fill function gives the orders 0 to `len - 1` of one Bessel family at one `x`, in one call. `ie` and `ke` are the scaled forms of I and K.
+- **Call:** `my @values = bessel_j_fill($x, $len);`, after `use Math::RiceMath::Special qw(bessel_j_fill);`. The other five are the same. Add `_f32` to a name for `f32`.
+- **Inputs:** `x`, a number with no unit; `len`, a whole number of 0 or more.
+- **Result:** A list of `len` numbers with no unit. Element `n` is the function of order `n`.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: an input is not finite or not in its domain, or the number of arguments is wrong. A `{ value, std_dev }` record is not valid: the C library has no uncertain form for these functions.
+  - `Math::RiceMath::Special::Error::NoValue`: the result is larger than the biggest number of the type.
+
+```perl
+printf "%.10g\n", bessel_j_fill(0.5, 3);
+```
+
+```text
+0.9384698072
+```
+```perl
+printf "%.10g\n", bessel_y_fill(0.5, 3);
+```
+
+```text
+-0.4445187335
+```
+```perl
+printf "%.10g\n", bessel_i_fill(0.5, 3);
+```
+
+```text
+1.063483371
+```
+```perl
+printf "%.10g\n", bessel_ie_fill(0.5, 3);
+```
+
+```text
+0.6450352704
+```
+```perl
+printf "%.10g\n", bessel_k_fill(0.5, 3);
+```
+
+```text
+0.9244190712
+```
+```perl
+printf "%.10g\n", bessel_ke_fill(0.5, 3);
+```
+
+```text
+1.524109386
+```
+
+### Spherical Bessel functions
+
+- **In plain words:** `spherical_bessel_j` and `spherical_bessel_y` are the spherical Bessel functions j and y of whole order `n`.
+- **Call:** `my $result = spherical_bessel_j($n, $x);`, after `use Math::RiceMath::Special qw(spherical_bessel_j);`. `spherical_bessel_y` is the same. Add `_f32` to a name for `f32`.
+- **Inputs:** `n`, a whole number of 0 or more; `x`, a number with no unit. It must be finite.
+- **Result:** One number with no unit.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: an input is not finite or not in its domain, or the number of arguments is wrong. A `{ value, std_dev }` record is not valid: the C library has no uncertain form for these functions.
+  - `Math::RiceMath::Special::Error::NoValue`: the result is larger than the biggest number of the type.
+
+```perl
+printf "%.10g\n", spherical_bessel_j(1, 1);
+```
+
+```text
+0.3011686789
+```
+
+```perl
+printf "%.10g\n", spherical_bessel_y(1, 1);
+```
+
+```text
+-1.381773291
 ```
 
 ### `hyp1f1`
