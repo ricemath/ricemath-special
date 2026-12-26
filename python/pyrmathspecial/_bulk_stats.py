@@ -76,9 +76,15 @@ LIB.rm_special_call_batch_stats.argtypes = [
 LIB.rm_special_call_batch_stats.restype = ctypes.c_int32
 LIB.rm_special_summary_init.argtypes = [ctypes.POINTER(_Summary), ctypes.c_size_t]
 LIB.rm_special_summary_init.restype = ctypes.c_int32
-LIB.rm_special_summary_values_get.argtypes = [ctypes.POINTER(_Summary), ctypes.POINTER(_Values)]
+LIB.rm_special_summary_values_get.argtypes = [
+    ctypes.POINTER(_Summary),
+    ctypes.POINTER(_Values),
+]
 LIB.rm_special_summary_values_get.restype = ctypes.c_int32
-LIB.rm_special_bulk_stats_merge.argtypes = [ctypes.POINTER(_Stats), ctypes.POINTER(_Stats)]
+LIB.rm_special_bulk_stats_merge.argtypes = [
+    ctypes.POINTER(_Stats),
+    ctypes.POINTER(_Stats),
+]
 LIB.rm_special_bulk_stats_merge.restype = ctypes.c_int32
 
 
@@ -181,8 +187,16 @@ class BulkStatistics:
         low = high = 0.0
         bins = 0
         if histogram is not None:
-            low, high, bins = float(histogram[0]), float(histogram[1]), int(histogram[2])
-            if not 0 < bins <= MAX_BINS or not low < high or not math.isfinite(high - low):
+            low, high, bins = (
+                float(histogram[0]),
+                float(histogram[1]),
+                int(histogram[2]),
+            )
+            if (
+                not 0 < bins <= MAX_BINS
+                or not low < high
+                or not math.isfinite(high - low)
+            ):
                 message = f"histogram needs low < high and 1 to {MAX_BINS} bins"
                 raise ValueError(message)
         self._low, self._high, self._bins = low, high, bins
@@ -235,7 +249,11 @@ class BulkStatistics:
     def limits(self) -> tuple[Limit, ...]:
         """The counts on each side of each limit."""
         return tuple(
-            Limit(self._limits[k].limit, int(self._limits[k].below), int(self._limits[k].at_or_above))
+            Limit(
+                self._limits[k].limit,
+                int(self._limits[k].below),
+                int(self._limits[k].at_or_above),
+            )
             for k in range(self._n_limits)
         )
 

@@ -34,7 +34,9 @@ LIB.rm_special_function_name.argtypes = [
 ]
 LIB.rm_special_function_name.restype = ctypes.c_int32
 _EXTRA = "numpy"
-_MESSAGE = "call_array needs NumPy: install the extra with `pip install pyrmathspecial[numpy]`"
+_MESSAGE = (
+    "call_array needs NumPy: install the extra with `pip install pyrmathspecial[numpy]`"
+)
 
 
 def function_id(name: str) -> int:
@@ -159,7 +161,9 @@ def _wants_stats(
     groups: Sequence[int] | None,
     stats: BulkStatistics | None,
 ) -> bool:
-    return bool(summary or limits or histogram is not None or groups is not None or stats)
+    return bool(
+        summary or limits or histogram is not None or groups is not None or stats
+    )
 
 
 def _status_address(status: Any) -> tuple[int, int, Any]:

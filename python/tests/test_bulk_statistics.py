@@ -57,7 +57,9 @@ def test_summary_equals_second_pass() -> None:
     # call_batch gives the same
     out = array.array("d", bytes(8 * _ROWS))
     status = array.array("i", bytes(4 * _ROWS))
-    again = pyrmathspecial.call_batch("erf", [array.array("d", x.tolist())], [out], status, summary=True)
+    again = pyrmathspecial.call_batch(
+        "erf", [array.array("d", x.tolist())], [out], status, summary=True
+    )
     assert again.summary == s
 
 
@@ -74,7 +76,9 @@ def test_statistics_only() -> None:
     """Given values=False, when the call runs, then no result array is made and statistics agree."""
     x = _x()
     values, status, full = pyrmathspecial.call_array("erf", [x], summary=True)
-    none, no_status, only = pyrmathspecial.call_array("erf", [x], summary=True, values=False)
+    none, no_status, only = pyrmathspecial.call_array(
+        "erf", [x], summary=True, values=False
+    )
     assert none is None
     assert no_status is None
     assert only.summary == full.summary
@@ -97,23 +101,38 @@ def test_plain_call_unchanged() -> None:
             assert values[k].tobytes() == np.float64(want).tobytes()
     out = array.array("d", bytes(8 * 100))
     codes = array.array("i", bytes(4 * 100))
-    assert pyrmathspecial.call_batch("erf", [array.array("d", x.tolist())], [out], codes) is None
+    assert (
+        pyrmathspecial.call_batch("erf", [array.array("d", x.tolist())], [out], codes)
+        is None
+    )
     assert np.array_equal(np.asarray(out), values, equal_nan=True)
 
 
 def test_chunks_keep_file_row() -> None:
     """Given chunks with first_row, when statistics continue, then rows are the rows of the file."""
     x = _x()
-    whole = pyrmathspecial.call_array("erf", [x], summary=True, limits=[0.0], histogram=(-1.0, 1.0, 8))[2]
+    whole = pyrmathspecial.call_array(
+        "erf", [x], summary=True, limits=[0.0], histogram=(-1.0, 1.0, 8)
+    )[2]
     stats = None
     for start in range(0, _ROWS, 1000):
         stats = pyrmathspecial.call_array(
-            "erf", [x[start : start + 1000]], first_row=start, values=False,
-            **({"stats": stats} if stats else {"summary": True, "limits": [0.0], "histogram": (-1.0, 1.0, 8)}),
+            "erf",
+            [x[start : start + 1000]],
+            first_row=start,
+            values=False,
+            **(
+                {"stats": stats}
+                if stats
+                else {"summary": True, "limits": [0.0], "histogram": (-1.0, 1.0, 8)}
+            ),
         )[2]
     assert stats.summary.max_row == whole.summary.max_row
     assert stats.summary.min_row == whole.summary.min_row
-    assert (stats.summary.count, stats.summary.failed) == (whole.summary.count, whole.summary.failed)
+    assert (stats.summary.count, stats.summary.failed) == (
+        whole.summary.count,
+        whole.summary.failed,
+    )
     assert stats.limits == whole.limits
     assert stats.histogram == whole.histogram
 
@@ -136,7 +155,9 @@ def test_groups_have_their_summary() -> None:
 def test_limits_and_histogram() -> None:
     """Given limits and a histogram, when the call runs, then counts equal a second pass."""
     x = _x()
-    values, _s, stats = pyrmathspecial.call_array("erf", [x], limits=[-0.5, 0.5], histogram=(-0.8, 0.8, 4))
+    values, _s, stats = pyrmathspecial.call_array(
+        "erf", [x], limits=[-0.5, 0.5], histogram=(-0.8, 0.8, 4)
+    )
     good = values[np.isfinite(values)]
     for lim in stats.limits:
         assert lim.below == int((good < lim.limit).sum())
@@ -160,7 +181,11 @@ def test_threads_with_merge() -> None:
     def work(k: int) -> None:
         start = k * 1000
         _v, _s, st = pyrmathspecial.call_array(
-            "erf", [x[start : start + 1000]], summary=True, first_row=start, values=False
+            "erf",
+            [x[start : start + 1000]],
+            summary=True,
+            first_row=start,
+            values=False,
         )
         with lock:
             parts.append((k, st))
@@ -177,7 +202,12 @@ def test_threads_with_merge() -> None:
     one = pyrmathspecial.call_array("erf", [x], summary=True, values=False)[2].summary
     s = joined.summary
     assert (s.count, s.failed, s.min, s.max, s.min_row, s.max_row) == (
-        one.count, one.failed, one.min, one.max, one.min_row, one.max_row,
+        one.count,
+        one.failed,
+        one.min,
+        one.max,
+        one.min_row,
+        one.max_row,
     )
     assert math.isclose(s.mean, one.mean, rel_tol=_TOL, abs_tol=_TOL)
     assert math.isclose(s.std_dev, one.std_dev, rel_tol=_TOL)
@@ -187,7 +217,9 @@ def test_guide_example_and_facts() -> None:
     """Given the guide, when its Python statistics example runs, then it passes; the facts have it."""
     root = Path(__file__).resolve().parents[2]
     guide = (root / "docs" / "guide" / "bulk-data.md").read_text(encoding="utf-8")
-    section = guide.split("### Python", 1)[1].split("### What the statistics mean", 1)[0]
+    section = guide.split("### Python", 1)[1].split("### What the statistics mean", 1)[
+        0
+    ]
     block = re.search(r"```python\n(.*?)```", section, re.DOTALL)
     assert block is not None
     exec(compile(block.group(1), "bulk-data.md", "exec"), {})  # noqa: S102
