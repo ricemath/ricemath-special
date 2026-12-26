@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Given the reference files of tests/data for the Bessel functions of real order and the zeros."""
 
@@ -98,11 +99,8 @@ def test_when_zero_rows_replay_then_each_zero_is_within_four_ulp() -> None:
 
 def test_when_f32_is_called_then_it_agrees_with_f64() -> None:
     """Test when f32 is called then it agrees with f64 to single precision."""
-    _require(
-        math.isclose(
-            special.bessel_j_nu_f32(0.5, 2.0), special.bessel_j_nu(0.5, 2.0), rel_tol=1e-5
-        ),
-    )
+    single, double = special.bessel_j_nu_f32(0.5, 2.0), special.bessel_j_nu(0.5, 2.0)
+    _require(math.isclose(single, double, rel_tol=1e-5))
     _require(
         math.isclose(special.bessel_j_zero_f32(0, 1), special.bessel_j_zero(0, 1), rel_tol=1e-6),
     )
