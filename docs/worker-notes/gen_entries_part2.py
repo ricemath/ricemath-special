@@ -265,8 +265,6 @@ def main() -> None:
                 raise SystemExit(f"{module}: no base entry for {name}")
             funcs += (
                 f'\n["{name}"]\nkind = "same-as"\nof = "{base}"\n'
-                'note = "uncertainty or f32 form: the plain function with a propagated '
-                'standard deviation or rounded to f32"\n'
             )
             if complete(base_info[base][0]):
                 done.add(name)

@@ -539,52 +539,42 @@ refs = [
 ["erf_inv_u"]
 kind = "same-as"
 of = "erf_inv"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["erf_inv_propagate"]
 kind = "same-as"
 of = "erf_inv"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["erfc_inv_u"]
 kind = "same-as"
 of = "erfc_inv"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["erfc_inv_propagate"]
 kind = "same-as"
 of = "erfc_inv"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["normal_quantile_u"]
 kind = "same-as"
 of = "normal_quantile"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["normal_quantile_propagate"]
 kind = "same-as"
 of = "normal_quantile"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["normal_quantile_upper_u"]
 kind = "same-as"
 of = "normal_quantile_upper"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["normal_quantile_upper_propagate"]
 kind = "same-as"
 of = "normal_quantile_upper"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["ln_normal_quantile_u"]
 kind = "same-as"
 of = "ln_normal_quantile"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["ln_normal_quantile_propagate"]
 kind = "same-as"
 of = "ln_normal_quantile"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["erfcx"]
 kind = "algorithm"
@@ -643,62 +633,50 @@ refs = [
 ["erfcx_u"]
 kind = "same-as"
 of = "erfcx"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["erfcx_propagate"]
 kind = "same-as"
 of = "erfcx"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["dawson_u"]
 kind = "same-as"
 of = "dawson"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["dawson_propagate"]
 kind = "same-as"
 of = "dawson"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["erfi_u"]
 kind = "same-as"
 of = "erfi"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["erfi_propagate"]
 kind = "same-as"
 of = "erfi"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["ln_erfc_u"]
 kind = "same-as"
 of = "ln_erfc"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["ln_erfc_propagate"]
 kind = "same-as"
 of = "ln_erfc"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["normal_cdf_u"]
 kind = "same-as"
 of = "normal_cdf"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["normal_cdf_propagate"]
 kind = "same-as"
 of = "normal_cdf"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["ln_normal_cdf_u"]
 kind = "same-as"
 of = "ln_normal_cdf"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["ln_normal_cdf_propagate"]
 kind = "same-as"
 of = "ln_normal_cdf"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["expint_ein"]
 kind = "algorithm"
@@ -738,52 +716,42 @@ refs = [
 ["expint_ein_u"]
 kind = "same-as"
 of = "expint_ein"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["expint_ein_propagate"]
 kind = "same-as"
 of = "expint_ein"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["expint_ei_u"]
 kind = "same-as"
 of = "expint_ei"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["expint_ei_propagate"]
 kind = "same-as"
 of = "expint_ei"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["expint_ei_scaled_u"]
 kind = "same-as"
 of = "expint_ei_scaled"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["expint_ei_scaled_propagate"]
 kind = "same-as"
 of = "expint_ei_scaled"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["log_integral_u"]
 kind = "same-as"
 of = "log_integral"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["log_integral_propagate"]
 kind = "same-as"
 of = "log_integral"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["log_integral_offset_u"]
 kind = "same-as"
 of = "log_integral_offset"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["log_integral_offset_propagate"]
 kind = "same-as"
 of = "log_integral_offset"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["faddeeva_w"]
 kind = "algorithm"
@@ -844,7 +812,6 @@ refs = [
 ["voigt_profile_u"]
 kind = "same-as"
 of = "voigt_profile"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["fresnel_c"]
 kind = "algorithm"
@@ -884,22 +851,18 @@ refs = [
 ["fresnel_c_u"]
 kind = "same-as"
 of = "fresnel_c"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["fresnel_c_propagate"]
 kind = "same-as"
 of = "fresnel_c"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["fresnel_s_u"]
 kind = "same-as"
 of = "fresnel_s"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["fresnel_s_propagate"]
 kind = "same-as"
 of = "fresnel_s"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["gamma"]
 kind = "algorithm"
@@ -931,22 +894,18 @@ refs = [
 ["gamma_u"]
 kind = "same-as"
 of = "gamma"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["gamma_propagate"]
 kind = "same-as"
 of = "gamma"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["ln_gamma_u"]
 kind = "same-as"
 of = "ln_gamma"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["ln_gamma_propagate"]
 kind = "same-as"
 of = "ln_gamma"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["gamma_p_inv"]
 kind = "algorithm"
@@ -969,22 +928,18 @@ refs = [
 ["gamma_p_inv_u"]
 kind = "same-as"
 of = "gamma_p_inv"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["gamma_p_inv_propagate"]
 kind = "same-as"
 of = "gamma_p_inv"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["gamma_q_inv_u"]
 kind = "same-as"
 of = "gamma_q_inv"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["gamma_q_inv_propagate"]
 kind = "same-as"
 of = "gamma_q_inv"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["gamma_ratio"]
 kind = "algorithm"
@@ -1034,52 +989,42 @@ refs = [
 ["gamma_ratio_u"]
 kind = "same-as"
 of = "gamma_ratio"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["gamma_ratio_propagate"]
 kind = "same-as"
 of = "gamma_ratio"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["pochhammer_u"]
 kind = "same-as"
 of = "pochhammer"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["pochhammer_propagate"]
 kind = "same-as"
 of = "pochhammer"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["ln_pochhammer_u"]
 kind = "same-as"
 of = "ln_pochhammer"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["ln_pochhammer_propagate"]
 kind = "same-as"
 of = "ln_pochhammer"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["binomial_u"]
 kind = "same-as"
 of = "binomial"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["binomial_propagate"]
 kind = "same-as"
 of = "binomial"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["ln_binomial_u"]
 kind = "same-as"
 of = "ln_binomial"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["ln_binomial_propagate"]
 kind = "same-as"
 of = "ln_binomial"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["hyp1f1"]
 kind = "algorithm"
@@ -1116,32 +1061,26 @@ refs = [
 ["hyp1f1_u"]
 kind = "same-as"
 of = "hyp1f1"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["hyperu_u"]
 kind = "same-as"
 of = "hyperu"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["hyp1f1_f32"]
 kind = "same-as"
 of = "hyp1f1"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["hyp1f1_regularized_f32"]
 kind = "same-as"
 of = "hyp1f1_regularized"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["ln_hyp1f1_f32"]
 kind = "same-as"
 of = "ln_hyp1f1"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["hyperu_f32"]
 kind = "same-as"
 of = "hyperu"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["hyp2f1"]
 kind = "algorithm"
@@ -1218,62 +1157,50 @@ refs = [
 ["beta_inc_u"]
 kind = "same-as"
 of = "beta_inc"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["beta_inc_propagate"]
 kind = "same-as"
 of = "beta_inc"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["beta_inc_c_u"]
 kind = "same-as"
 of = "beta_inc_c"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["beta_inc_c_propagate"]
 kind = "same-as"
 of = "beta_inc_c"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["student_t_cdf_u"]
 kind = "same-as"
 of = "student_t_cdf"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["student_t_cdf_propagate"]
 kind = "same-as"
 of = "student_t_cdf"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["f_cdf_u"]
 kind = "same-as"
 of = "f_cdf"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["f_cdf_propagate"]
 kind = "same-as"
 of = "f_cdf"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["f_sf_u"]
 kind = "same-as"
 of = "f_sf"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["f_sf_propagate"]
 kind = "same-as"
 of = "f_sf"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["binomial_cdf_u"]
 kind = "same-as"
 of = "binomial_cdf"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["binomial_cdf_propagate"]
 kind = "same-as"
 of = "binomial_cdf"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["expint_en"]
 kind = "algorithm"
@@ -1312,42 +1239,34 @@ refs = [
 ["expint_en_u"]
 kind = "same-as"
 of = "expint_en"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["expint_en_propagate"]
 kind = "same-as"
 of = "expint_en"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["expint_e1_u"]
 kind = "same-as"
 of = "expint_e1"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["expint_e1_propagate"]
 kind = "same-as"
 of = "expint_e1"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["gamma_p_u"]
 kind = "same-as"
 of = "gamma_p"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["gamma_p_propagate"]
 kind = "same-as"
 of = "gamma_p"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["gamma_q_u"]
 kind = "same-as"
 of = "gamma_q"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["gamma_q_propagate"]
 kind = "same-as"
 of = "gamma_q"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["lambert_w0"]
 kind = "algorithm"
@@ -1422,17 +1341,14 @@ refs = [
 ["lambert_w0_u"]
 kind = "same-as"
 of = "lambert_w0"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["lambert_wm1_u"]
 kind = "same-as"
 of = "lambert_wm1"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["wright_omega_u"]
 kind = "same-as"
 of = "wright_omega"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["digamma"]
 kind = "algorithm"
@@ -1509,79 +1425,63 @@ refs = [
 ["polygamma_u"]
 kind = "same-as"
 of = "polygamma"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["polygamma_propagate"]
 kind = "same-as"
 of = "polygamma"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["digamma_u"]
 kind = "same-as"
 of = "digamma"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["digamma_propagate"]
 kind = "same-as"
 of = "digamma"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["trigamma_u"]
 kind = "same-as"
 of = "trigamma"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["trigamma_propagate"]
 kind = "same-as"
 of = "trigamma"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["hurwitz_zeta_u"]
 kind = "same-as"
 of = "hurwitz_zeta"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["hurwitz_zeta_propagate"]
 kind = "same-as"
 of = "hurwitz_zeta"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["dilog_u"]
 kind = "same-as"
 of = "dilog"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["dilog_propagate"]
 kind = "same-as"
 of = "dilog"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["dirichlet_eta_u"]
 kind = "same-as"
 of = "dirichlet_eta"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["dirichlet_eta_propagate"]
 kind = "same-as"
 of = "dirichlet_eta"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["zeta_u"]
 kind = "same-as"
 of = "zeta"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["zeta_propagate"]
 kind = "same-as"
 of = "zeta"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["zetac_u"]
 kind = "same-as"
 of = "zetac"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
 
 ["zetac_propagate"]
 kind = "same-as"
 of = "zetac"
-note = "uncertainty or f32 form: the plain function with a propagated standard deviation or rounded to f32"
