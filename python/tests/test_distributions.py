@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Given the distribution reference file, replay each row with the tolerance of the row."""
 
@@ -39,8 +40,8 @@ def test_rows_meet_their_tolerance() -> None:
         if err > float(row[6]):
             pytest.fail(f"{row[0]}{_args(row)}: {got!r} != {want!r}")
         count += 1
-    assert count >= _MIN_ROWS
-    assert errors >= 1
+    if count < _MIN_ROWS or errors < 1:
+        pytest.fail(f"too few rows replayed: {count} ok, {errors} errors")
 
 
 def test_invalid_input_names_the_argument() -> None:
