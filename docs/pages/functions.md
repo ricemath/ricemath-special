@@ -278,7 +278,7 @@ Functions that combine two gamma values.
 
 ## Confluent hypergeometric functions
 
-Kummer's function M(a, b, x), also written 1F1. Many special cases are values of it: moments of the noncentral distributions, the Rice and Nakagami distributions, hydrogen-like wave functions, and Laguerre and Hermite functions of real degree. The functions are in the module `ricemath_special::hyp1f1` and take `f64` only.
+Kummer's function M(a, b, x), also written 1F1. Many special cases are values of it: moments of the noncentral distributions, the Rice and Nakagami distributions, hydrogen-like wave functions, and Laguerre and Hermite functions of real degree. The functions are in the module `ricemath_special::hyp1f1` and take `f64` only. **In Go (native port):** `special.Hyp1F1(a, b, x)`, `Hyp1F1Regularized`, `LnHyp1F1` (returns the logarithm and the sign), `HyperU`, `Hyp2F1`, `Hyp2F1Regularized`, `Polylog`, `FermiDirac` (and `FermiDiracMinusHalf`, `FermiDiracHalf`, `FermiDiracThreeHalves`) and `BoseEinstein` take plain real numbers and return `(value, error)`; `special.Hyp1F1(1.0, 2.0, 1.0)` gives 1.718282 (checked by `ExampleHyp1F1` in `go/hypergeometric_example_test.go`). The `_u`, `_propagate` and `_f32` forms are not in Go yet. Ada, JavaScript and the Excel add-in do not have these functions yet (a later row); see docs/go.md.
 
 ### hyp1f1
 
