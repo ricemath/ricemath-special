@@ -533,7 +533,7 @@ fn run_stats<T: Copy + Into<f64>>(
 /// Method: `docs/methods/bulk.md#call_batch_stats`. Sources (a locator is written only if it was read):
 ///
 /// - Welford, B. P. (1962), Note on a Method for Calculating Corrected Sums of Squares and Products (locator: missing; not read; role: algorithm)
-/// - Chan, T. F., Golub, G. H., LeVeque, R. J. (1983), Algorithms for Computing the Sample Variance: Analysis and Recommendations (locator: missing; not read; role: algorithm)
+/// - Chan, T. F., Golub, G. H., `LeVeque`, R. J. (1983), Algorithms for Computing the Sample Variance: Analysis and Recommendations (locator: missing; not read; role: algorithm)
 pub fn call_batch_stats(
     function: usize,
     inputs: &[&[f64]],
@@ -591,7 +591,7 @@ pub fn call_batch_stats(
 /// Method: `docs/methods/bulk.md#call_batch_stats_f32`. Sources (a locator is written only if it was read):
 ///
 /// - Welford, B. P. (1962), Note on a Method for Calculating Corrected Sums of Squares and Products (locator: missing; not read; role: algorithm)
-/// - Chan, T. F., Golub, G. H., LeVeque, R. J. (1983), Algorithms for Computing the Sample Variance: Analysis and Recommendations (locator: missing; not read; role: algorithm)
+/// - Chan, T. F., Golub, G. H., `LeVeque`, R. J. (1983), Algorithms for Computing the Sample Variance: Analysis and Recommendations (locator: missing; not read; role: algorithm)
 pub fn call_batch_stats_f32(
     function: usize,
     inputs: &[&[f32]],

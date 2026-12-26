@@ -446,7 +446,7 @@ def references_lines(d: "Data", name: str) -> list[str]:
         "///",
     ]
     out.extend(
-        "/// - " + ref_text(d, r).replace("SciPy", "`SciPy`") for r in e.get("refs", [])
+        "/// - " + ref_text(d, r).replace("SciPy", "`SciPy`").replace("LeVeque", "`LeVeque`") for r in e.get("refs", [])
     )
     if not e.get("refs"):
         out.append("/// - none: the method is written in the page named above.")
