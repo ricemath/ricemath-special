@@ -7,9 +7,6 @@ use ricemath_special::distributions as d;
 /// First number of the distribution functions.
 pub(crate) const DIST_BASE: u32 = 400;
 
-/// The number of distribution functions.
-pub(crate) const DIST_COUNT: u32 = 16;
-
 /// Core argument names of a distribution function, for the error detail.
 #[must_use]
 pub(crate) fn argument_names(function: u32) -> &'static [&'static str] {
@@ -79,7 +76,7 @@ mod tests {
         assert_eq!(out, [d::chi2_cdf(2.0_f64, 2.0).unwrap()]);
         assert!(call::<f64>(DIST_BASE + 15, &[2.0, 3.0, 0.5], &mut out).is_ok());
         assert_eq!(out, [d::neg_binomial_cdf(2.0_f64, 3.0, 0.5).unwrap()]);
-        for i in 0..DIST_COUNT {
+        for i in 0..16 {
             assert!(!argument_names(DIST_BASE + i).is_empty());
         }
     }
