@@ -4,6 +4,8 @@ Release notes for users of ricemath-special.
 
 ## Unreleased
 
+- Go, Ada, JavaScript and WebAssembly, and the Excel add-in: the 16 distribution functions of the Rust module `distributions` (`Chi2Cdf`, `Chi2_Cdf`, `chi2Cdf`, `SPECIAL.CHI2_CDF` and 15 more), with tests that replay `tests/data/distributions/distributions.tsv`.
+
 - C library: the 16 distribution functions of the Rust module `distributions` (`rm_special_chi2_cdf` and 15 more, `double` and `_f32` forms), with a spreadsheet-name table in `docs/c-api.md`.
 - Languages: C#, Java, Python, Perl, MATLAB and Octave, R, Fortran, COBOL and the Excel XLL have the 16 distribution functions, each with a table of spreadsheet names (`CHISQ.DIST` and others) and a replay test of the reference file.
 - CI: the GitHub gate runs for pushes to `main`, `dev-*`, `release/**` and tags, and for pull requests; task branches are gated on the local machines before the merge.

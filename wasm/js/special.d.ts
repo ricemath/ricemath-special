@@ -219,6 +219,34 @@ export interface Functions {
   log1pmx(x: number): number;
   hypot3(x: number, y: number, z: number): number;
 
+  /** Chi-square P(X <= x), x >= 0, k > 0. Plain numbers. */
+  chi2Cdf(x: number, k: number): number;
+  /** Chi-square P(X > x). */
+  chi2Sf(x: number, k: number): number;
+  /** Chi-square quantile for a lower-tail probability p in [0, 1]. */
+  chiSquareQuantile(p: number, k: number): number;
+  /** Chi-square quantile for an upper-tail probability q in [0, 1]. */
+  chiSquareQuantileUpper(q: number, k: number): number;
+  /** Gamma distribution P(shape, x / scale); x and scale share one unit. */
+  gammaDistCdf(x: number, shape: number, scale: number): number;
+  gammaDistSf(x: number, shape: number, scale: number): number;
+  /** Gamma quantile, in the unit of scale. */
+  gammaDistQuantile(p: number, shape: number, scale: number): number;
+  /** Poisson P(X <= k) for a whole k >= 0 and mean >= 0. */
+  poissonCdf(k: number, mean: number): number;
+  poissonSf(k: number, mean: number): number;
+  /** Student t P(T > t). */
+  studentTSf(t: number, df: number): number;
+  /** Student t quantile; SpecialError (no value) at p = 0 and 1. */
+  studentTPpf(p: number, df: number): number;
+  studentTTwoSidedQuantile(confidence: number, df: number): number;
+  fQuantile(p: number, d1: number, d2: number): number;
+  fQuantileUpper(q: number, d1: number, d2: number): number;
+  /** Binomial P(X > k) for whole k and n. */
+  binomialSf(k: number, n: number, p: number): number;
+  /** Negative binomial P(X <= k): k failures before the r-th success. */
+  negBinomialCdf(k: number, r: number, p: number): number;
+
   /** zeta(s) for s = re + i im, as [re, im]. |re| <= 200, |im| <= 10000, not s = 1. */
   zetaComplex(re: number, im: number): [number, number];
   /** The Hurwitz zeta function of s = re + i im and a, as [re, im]. 0 <= re <= 200, 0 < a <= 1000. */
