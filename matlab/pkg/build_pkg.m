@@ -25,6 +25,7 @@ function archive = build_pkg(out_dir, mex_file)
     copyfile(fullfile(root, 'matlab', 'src'), inst);
     copyfile(fullfile(root, 'matlab', 'generated', '+ricemath'), fullfile(inst, '+ricemath'));
     copyfile(mex_file, fullfile(inst, ['ricemath_special_mex.' mexext()]));
+    write_mex_help(inst);
     copyfile(fullfile(root, 'matlab', 'pkg', 'DESCRIPTION'), package);
     copyfile(fullfile(root, 'LICENSE-MIT'), package);
     copyfile(fullfile(root, 'LICENSE-APACHE'), package);
@@ -43,6 +44,19 @@ function archive = build_pkg(out_dir, mex_file)
     command = ['tar -czf ' shell_quote(archive) ' -C ' shell_quote(stage) ' ' shell_quote(name)];
     [status, output] = system(command);
     assert(status == 0, output);
+end
+
+function write_mex_help(inst)
+    % Octave looks for help text when it installs a package. A MEX file has none, so ship
+    % a help-only M file with the same name. The MEX file takes precedence at call time.
+    file = fopen(fullfile(inst, 'ricemath_special_mex.m'), 'w');
+    assert(file >= 0, 'cannot write MEX help file');
+    close_file = onCleanup(@() fclose(file));
+    fprintf(file, 'function varargout = ricemath_special_mex(varargin)\n');
+    fprintf(file, '    %% RICEMATH_SPECIAL_MEX Native gateway for the special functions.\n');
+    fprintf(file, '    %%   This M file only holds help text. The MEX file runs.\n');
+    fprintf(file, '    error(''ricemath_special_mex:missing'', ''MEX file not found'');\n');
+    fprintf(file, 'end\n');
 end
 
 function check_destination(destination, root)
