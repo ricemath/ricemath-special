@@ -32,7 +32,11 @@ pub(crate) fn argument_names(function: u32) -> &'static [&'static str] {
 ///
 /// # Errors
 /// `BadCall` for a number out of range or a wrong argument count; `Core` for a core error.
-pub(crate) fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), CallError> {
+pub(crate) fn call<T: Float>(
+    function: u32,
+    args: &[f64],
+    out: &mut Vec<f64>,
+) -> Result<(), CallError> {
     let names = argument_names(function);
     if names.is_empty() {
         return Err(CallError::BadCall("unknown function number"));
