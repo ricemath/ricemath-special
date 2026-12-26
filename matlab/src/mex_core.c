@@ -203,8 +203,10 @@ static void run_uncertain(const mxArray *const *args, mxArray **result, mxArray 
 
 /* ricemath_special_mex('batch', name, x1, ...): one C call for the whole array. A scalar input is
  * used for every row. Gives the values (NaN for a bad row) and the status of each row. */
-static void run_batch(int nargs, const mxArray *const *args, mxArray **result, mxArray **status_out)
+static void run_batch(int nargs, const mxArray *const *args, int nlhs, mxArray **plhs)
 {
+    mxArray **result = &plhs[0];
+    mxArray *status_out = NULL;
     char name[64];
     int32_t id = 0;
     if (nargs < 2 || !mxIsChar(args[0]) || mxGetString(args[0], name, (mwSize)sizeof(name)) != 0 ||
@@ -224,31 +226,36 @@ static void run_batch(int nargs, const mxArray *const *args, mxArray **result, m
     const size_t rows = mxGetNumberOfElements(shape);
     *result = mxCreateNumericArray(mxGetNumberOfDimensions(shape), mxGetDimensions(shape),
                                    mxDOUBLE_CLASS, mxREAL);
-    *status_out = mxCreateNumericArray(mxGetNumberOfDimensions(shape), mxGetDimensions(shape),
+    status_out = mxCreateNumericArray(mxGetNumberOfDimensions(shape), mxGetDimensions(shape),
                                        mxINT32_CLASS, mxREAL);
     const double *inputs[2] = {NULL, NULL};
+    double *wide[2] = {NULL, NULL};
     for (int k = 0; k < count; k++) {
         const mxArray *column = args[1 + k];
         if (mxGetNumberOfElements(column) == rows) {
             inputs[k] = mxGetPr(column);
         } else {
-            double *wide = (double *)mxMalloc((rows > 0U ? rows : 1U) * sizeof(double));
+            wide[k] = (double *)mxMalloc((rows > 0U ? rows : 1U) * sizeof(double));
             for (size_t i = 0; i < rows; i++) {
-                wide[i] = mxGetPr(column)[0];
+                wide[k][i] = mxGetPr(column)[0];
             }
-            inputs[k] = wide;
+            inputs[k] = wide[k];
         }
     }
     double *const outputs[1] = {mxGetPr(*result)};
     const int32_t code = rm_special_call_batch(id, rows, (size_t)count, inputs, 1U, outputs,
-                                               (int32_t *)mxGetData(*status_out));
+                                               (int32_t *)mxGetData(status_out));
     for (int k = 0; k < count; k++) {
-        if (inputs[k] != mxGetPr(args[1 + k])) {
-            mxFree((void *)inputs[k]);
-        }
+        mxFree(wide[k]);
     }
     if (code != RM_SPECIAL_OK) {
         mexErrMsgIdAndTxt("ricemath:special:usage", "%s", "the bulk call failed");
+        return;
+    }
+    if (nlhs > 1) {
+        plhs[1] = status_out;
+    } else {
+        mxDestroyArray(status_out);
     }
 }
 
@@ -288,13 +295,7 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
         return;
     }
     if (nrhs >= 3 && strcmp(name, "batch") == 0) {
-        mxArray *status_out = mxCreateDoubleMatrix(0, 0, mxREAL);
-        run_batch(nrhs - 1, &prhs[1], &plhs[0], &status_out);
-        if (nlhs > 1) {
-            plhs[1] = status_out;
-        } else {
-            mxDestroyArray(status_out);
-        }
+        run_batch(nrhs - 1, &prhs[1], nlhs, plhs);
         return;
     }
     const rm_entry *entry = find_entry(name);
