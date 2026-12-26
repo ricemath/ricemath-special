@@ -18,8 +18,20 @@ function test_coverage()
     %     the wrappers take real arrays only, and docs/matlab.md says to use erf, erfc and erfi.
     %   fresnel, sin_cos_integral: they give a pair of values; the one-value gateway gives the
     %     two parts through fresnel_s and fresnel_c, and sin_integral and cos_integral.
+    %   zeta_complex, hurwitz_zeta_complex, dirichlet_l, dirichlet_character_value: they give a
+    %     real part and an imaginary part; dirichlet_character_info gives four values; ln_hyp1f1
+    %     gives a log and a sign. The one-value call cannot return them (docs/matlab.md).
+    %   function_id, function_count, function_arity, function_name, call_batch: the registry and
+    %     the bulk call are reached through call_array, not through a wrapper for each name.
+    %   call_batch_stats, summary_init, summary_values_get, summary_merge, bulk_stats_merge: they
+    %     work on a statistics handle of the C library that the package does not expose.
     exceptions = {'error_kind', 'error_kind_name', 'note_text', 'erf_complex', 'erfc_complex', ...
-                  'erfi_complex', 'faddeeva_w', 'fresnel', 'sin_cos_integral'};
+                  'erfi_complex', 'faddeeva_w', 'fresnel', 'sin_cos_integral', ...
+                  'zeta_complex', 'hurwitz_zeta_complex', 'dirichlet_l', ...
+                  'dirichlet_character_value', 'dirichlet_character_info', 'ln_hyp1f1', ...
+                  'function_id', 'function_count', 'function_arity', 'function_name', ...
+                  'call_batch', 'call_batch_stats', 'summary_init', 'summary_values_get', ...
+                  'summary_merge', 'bulk_stats_merge'};
     assert(numel(names) > 100, 'too few functions found in the C header');
     missing = missing_names(names, present, exceptions);
     assert(isempty(missing), ['functions not in matlab/generated: ' strjoin(missing, ', ')]);
