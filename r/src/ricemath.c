@@ -13,9 +13,9 @@ typedef void (*any_fn)(void);
 typedef rm_special_error_detail detail_t;
 
 /* The argument list of a function: D1 to D3 are reals, U2 starts with a uint32_t, I2 with an
-   int32_t. V4 gives four values, FILL (x, len) and ZEROS (len) give len values, WEIGHTED takes x and w
+   int32_t. C2 takes two reals and gives two values (real and imaginary part), V4 gives four values, FILL (x, len) and ZEROS (len) give len values, WEIGHTED takes x and w
    (joined in one vector, 2 * len values) and gives a value and a sign. */
-enum shape { D1, D2, D3, U2, I2, V4, FILL, ZEROS, VEC, WEIGHTED };
+enum shape { D1, D2, D3, U2, I2, V4, FILL, ZEROS, C2, VEC, WEIGHTED };
 
 struct entry { const char *name; enum shape shape; any_fn f64; any_fn f32; };
 
@@ -355,26 +355,6 @@ static const struct pentry PTABLE[] = {
     P(struve_h1, L0),
     P(struve_l0, L0),
     P(struve_l1, L0),
-    P(sin_integral, L0),
-    P(cos_integral, L0),
-    P(sinh_integral, L0),
-    P(cosh_integral, L0),
-    P(expint_ein, L0),
-    P(expint_ei, L0),
-    P(expint_ei_scaled, L0),
-    P(log_integral, L0),
-    P(log_integral_offset, L0),
-    P(fresnel_c, L0),
-    P(fresnel_s, L0),
-    P(log1pexp, L0),
-    P(logit, L0),
-    P(expit, L0),
-    P(sinc, L0),
-    P(exprel, L0),
-    P(xlogy, L0),
-    P(polylog, L0),
-    P(fermi_dirac, L0),
-    P(bose_einstein, L0),
     P(binomial_cdf, LD2),
     P(expint_en, LU1),
     P(polygamma, LU1),
@@ -502,8 +482,8 @@ static SEXP rmr_call(SEXP name, SEXP single, SEXP args)
     if (TYPEOF(args) != REALSXP || (e->shape != VEC && e->shape != WEIGHTED && Rf_length(args) != need)) {
         Rf_error("wrong arguments");
     }
-    int vector = e->shape == V4 || e->shape == FILL || e->shape == ZEROS || e->shape == WEIGHTED;
-    double count = e->shape == V4 ? 4 : e->shape == WEIGHTED ? 2 : e->shape == FILL ? REAL(args)[1]
+    int vector = e->shape == C2 || e->shape == V4 || e->shape == FILL || e->shape == ZEROS || e->shape == WEIGHTED;
+    double count = e->shape == C2 ? 2 : e->shape == V4 ? 4 : e->shape == WEIGHTED ? 2 : e->shape == FILL ? REAL(args)[1]
                  : e->shape == ZEROS ? REAL(args)[0] : 1;
     if (!(count >= 0 && count <= 10000000 && count == floor(count))) {
         Rf_error("wrong length");
