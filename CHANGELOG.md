@@ -4,6 +4,8 @@ Release notes for users of ricemath-special.
 
 ## Unreleased
 
+- C library: the 16 distribution functions of the Rust module `distributions` (`rm_special_chi2_cdf` and 15 more, `double` and `_f32` forms), with a spreadsheet-name table in `docs/c-api.md`.
+- Languages: C#, Java, Python, Perl, MATLAB and Octave, R, Fortran, COBOL and the Excel XLL have the 16 distribution functions, each with a table of spreadsheet names (`CHISQ.DIST` and others) and a replay test of the reference file.
 - C library, C#, Java, R and MATLAB and Octave (the real-valued functions): `zeta_complex`, `hurwitz_zeta_complex`, `riemann_siegel_theta`, `hardy_z`, `gram_point`, `zeta_zero`, `stieltjes_gamma`, `dirichlet_l`, `dirichlet_character_value` and `dirichlet_character_info` (`double` and `float` forms; the Dirichlet character is given by its Conrey label). The uncertain forms and the other languages (Python, Perl, Fortran, COBOL, Excel) follow in a later task.
 - Go: native port of `Hyp1F1`, `Hyp1F1Regularized`, `LnHyp1F1`, `HyperU`, `Hyp2F1`, `Hyp2F1Regularized`, `Polylog`, `FermiDirac` (and the three named orders) and `BoseEinstein` (plain forms). Ada, JavaScript and Excel follow in a later row.
 - C library, C#, Java, Python and MATLAB/Octave: `hyp1f1`, `hyp1f1_regularized`, `hyperu`, `ln_hyp1f1`, `hyp2f1`, `hyp2f1_regularized`, `polylog`, `fermi_dirac` (and the three named orders) and `bose_einstein`, each with an `_f32` form; "not supported" arrives as the usual error of each language. Perl, R, Fortran, COBOL and Excel follow.

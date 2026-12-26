@@ -56,6 +56,58 @@ tryCatch(rm_gamma_p(-1, 2), ricemath_invalid_input = function(e) {
 - Each function has a second form with `_f32` at the end, for example `rm_gamma_f32`. It calculates in single precision.
 - `rm_version()` gives the version of the C library.
 
+<!-- distribution functions -->
+
+## Distribution functions
+
+These functions give the tail and quantile of a named distribution. Each has an `_f32` form with the same arguments. An error raises an R condition of class `ricemath_invalid_input` or `ricemath_no_value`.
+
+| Call | What it does | Inputs |
+|---|---|---|
+| `rm_chi2_cdf(x, k)` | Chance that a chi-square value with `k` degrees of freedom is at most `x`. | `x`: value, no unit, finite and at least 0. `k`: degrees of freedom, no unit, finite and greater than 0. |
+| `rm_chi2_sf(x, k)` | Chance that a chi-square value is above `x`: the p-value of a chi-square test. | `x`: value, no unit, finite and at least 0. `k`: degrees of freedom, finite and greater than 0. |
+| `rm_chi_square_quantile(p, k)` | The `x` where the chi-square chance of at most `x` is `p`. | `p`: chance from 0 to 1. `k`: degrees of freedom, finite and greater than 0. |
+| `rm_chi_square_quantile_upper(q, k)` | The `x` where the chi-square chance of more than `x` is `q`: a critical value from a p-value. | `q`: upper-tail chance from 0 to 1. `k`: degrees of freedom, finite and greater than 0. |
+| `rm_poisson_cdf(k, mean)` | Chance of at most `k` events when `mean` events are expected. | `k`: whole number of events, 0 or more. `mean`: expected count, finite and at least 0. |
+| `rm_poisson_sf(k, mean)` | Chance of more than `k` events when `mean` events are expected. | As `poisson_cdf`. |
+| `rm_student_t_sf(t, df)` | Chance that a Student t value is above `t`. | `t`: finite, no unit. `df`: degrees of freedom, finite and greater than 0. |
+| `rm_student_t_ppf(p, df)` | The `t` where the chance of at most `t` is `p` (the Student t quantile; `student_t_quantile` of the task text). | `p`: chance, greater than 0 and less than 1. `df`: finite and greater than 0. |
+| `rm_student_t_two_sided_quantile(confidence, df)` | Critical value of a two-sided Student t interval. | `confidence`: from 0 to 1. `df`: finite and greater than 0. |
+| `rm_gamma_dist_cdf(x, shape, scale)` | Chance that a gamma value is at most `x`. | `x`: value in the unit of `scale`, finite and at least 0. `shape` and `scale`: finite and greater than 0. |
+| `rm_gamma_dist_sf(x, shape, scale)` | Chance that a gamma value is above `x`. | As `gamma_dist_cdf`. |
+| `rm_gamma_dist_quantile(p, shape, scale)` | The `x` where the gamma chance of at most `x` is `p`. | `p`: chance from 0 to 1. `shape` and `scale`: finite and greater than 0; the result has the unit of `scale`. |
+| `rm_f_quantile(p, d1, d2)` | The `x` where the F chance of at most `x` is `p`. | `p`: from 0 to 1. `d1`, `d2`: degrees of freedom, finite and greater than 0. |
+| `rm_f_quantile_upper(q, d1, d2)` | The `x` where the F chance of more than `x` is `q` (an F critical value). | `q`: from 0 to 1. `d1`, `d2`: finite and greater than 0. |
+| `rm_binomial_sf(k, n, p)` | Chance of more than `k` successes in `n` trials. | `k`, `n`: whole numbers, `n` at least 0. `p`: success chance from 0 to 1. |
+| `rm_neg_binomial_cdf(k, r, p)` | Chance of at most `k` failures before the `r`-th success. | `k`: whole number, 0 or more. `r`: finite and greater than 0. `p`: success chance from 0 to 1. |
+
+### Spreadsheet names
+
+This table maps spreadsheet names to the functions of this library, with the argument order of each. Call the function that the table names. The page does not claim equal results.
+
+| Spreadsheet name | Call | Notes |
+|---|---|---|
+| `CHISQ.DIST(x, k, TRUE)` | `rm_chi2_cdf(x, k)` | |
+| `CHISQ.DIST.RT(x, k)` | `rm_chi2_sf(x, k)` | |
+| `CHISQ.INV(p, k)` | `rm_chi_square_quantile(p, k)` | |
+| `CHISQ.INV.RT(q, k)` | `rm_chi_square_quantile_upper(q, k)` | |
+| `T.DIST(t, df, TRUE)` | `rm_student_t_cdf(df, t)` | The argument order differs. |
+| `T.DIST.2T(t, df)` | `2 * rm_student_t_sf(t, df)` | For `t` at least 0. |
+| `T.INV(p, df)` | `rm_student_t_ppf(p, df)` | |
+| `T.INV.2T(a, df)` | `rm_student_t_two_sided_quantile(1 - a, df)` | |
+| `F.DIST(x, d1, d2, TRUE)` | `rm_f_cdf(d1, d2, x)` | The argument order differs. |
+| `F.DIST.RT(x, d1, d2)` | `rm_f_sf(d1, d2, x)` | The argument order differs. |
+| `F.INV(p, d1, d2)` | `rm_f_quantile(p, d1, d2)` | |
+| `F.INV.RT(q, d1, d2)` | `rm_f_quantile_upper(q, d1, d2)` | |
+| `GAMMA.DIST(x, shape, scale, TRUE)` | `rm_gamma_dist_cdf(x, shape, scale)` | |
+| `GAMMA.INV(p, shape, scale)` | `rm_gamma_dist_quantile(p, shape, scale)` | |
+| `POISSON.DIST(k, mean, TRUE)` | `rm_poisson_cdf(k, mean)` | |
+| `BETA.DIST(x, a, b, TRUE)` | `rm_beta_inc(a, b, x)` | The argument order differs. |
+| `BETA.INV(p, a, b)` | `rm_beta_inc_inv(a, b, p)` | The argument order differs. |
+| `BINOM.DIST(k, n, p, TRUE)` | `rm_binomial_cdf(k, n, p)` | |
+| `NEGBINOM.DIST(k, r, p, TRUE)` | `rm_neg_binomial_cdf(k, r, p)` | |
+
+
 ## How to read an error
 
 A rejected input raises an R error. R does not stop, and you can catch the error with `tryCatch`.

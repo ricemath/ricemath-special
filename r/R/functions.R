@@ -24,6 +24,22 @@
   gamma_q_inv = c("a", "q"),
   beta_inc = c("a", "b", "x"),
   beta_inc_inv = c("a", "b", "p"),
+  chi2_cdf = c("x", "k"),
+  chi2_sf = c("x", "k"),
+  chi_square_quantile = c("p", "k"),
+  chi_square_quantile_upper = c("q", "k"),
+  poisson_cdf = c("k", "mean"),
+  poisson_sf = c("k", "mean"),
+  student_t_sf = c("t", "df"),
+  student_t_ppf = c("p", "df"),
+  student_t_two_sided_quantile = c("confidence", "df"),
+  gamma_dist_cdf = c("x", "shape", "scale"),
+  gamma_dist_sf = c("x", "shape", "scale"),
+  gamma_dist_quantile = c("p", "shape", "scale"),
+  f_quantile = c("p", "d1", "d2"),
+  f_quantile_upper = c("q", "d1", "d2"),
+  binomial_sf = c("k", "n", "p"),
+  neg_binomial_cdf = c("k", "r", "p"),
   log1pexp = c("x"),
   log1mexp = c("x"),
   logaddexp = c("a", "b"),
@@ -477,6 +493,70 @@ rm_beta_inc_f32 <- function(a, b, x) .invoke("beta_inc", TRUE, list(a, b, x))
 rm_beta_inc_inv <- function(a, b, p) .invoke("beta_inc_inv", FALSE, list(a, b, p))
 
 rm_beta_inc_inv_f32 <- function(a, b, p) .invoke("beta_inc_inv", TRUE, list(a, b, p))
+
+rm_chi2_cdf <- function(x, k) .invoke("chi2_cdf", FALSE, list(x, k))
+
+rm_chi2_cdf_f32 <- function(x, k) .invoke("chi2_cdf", TRUE, list(x, k))
+
+rm_chi2_sf <- function(x, k) .invoke("chi2_sf", FALSE, list(x, k))
+
+rm_chi2_sf_f32 <- function(x, k) .invoke("chi2_sf", TRUE, list(x, k))
+
+rm_chi_square_quantile <- function(p, k) .invoke("chi_square_quantile", FALSE, list(p, k))
+
+rm_chi_square_quantile_f32 <- function(p, k) .invoke("chi_square_quantile", TRUE, list(p, k))
+
+rm_chi_square_quantile_upper <- function(q, k) .invoke("chi_square_quantile_upper", FALSE, list(q, k))
+
+rm_chi_square_quantile_upper_f32 <- function(q, k) .invoke("chi_square_quantile_upper", TRUE, list(q, k))
+
+rm_poisson_cdf <- function(k, mean) .invoke("poisson_cdf", FALSE, list(k, mean))
+
+rm_poisson_cdf_f32 <- function(k, mean) .invoke("poisson_cdf", TRUE, list(k, mean))
+
+rm_poisson_sf <- function(k, mean) .invoke("poisson_sf", FALSE, list(k, mean))
+
+rm_poisson_sf_f32 <- function(k, mean) .invoke("poisson_sf", TRUE, list(k, mean))
+
+rm_student_t_sf <- function(t, df) .invoke("student_t_sf", FALSE, list(t, df))
+
+rm_student_t_sf_f32 <- function(t, df) .invoke("student_t_sf", TRUE, list(t, df))
+
+rm_student_t_ppf <- function(p, df) .invoke("student_t_ppf", FALSE, list(p, df))
+
+rm_student_t_ppf_f32 <- function(p, df) .invoke("student_t_ppf", TRUE, list(p, df))
+
+rm_student_t_two_sided_quantile <- function(confidence, df) .invoke("student_t_two_sided_quantile", FALSE, list(confidence, df))
+
+rm_student_t_two_sided_quantile_f32 <- function(confidence, df) .invoke("student_t_two_sided_quantile", TRUE, list(confidence, df))
+
+rm_gamma_dist_cdf <- function(x, shape, scale) .invoke("gamma_dist_cdf", FALSE, list(x, shape, scale))
+
+rm_gamma_dist_cdf_f32 <- function(x, shape, scale) .invoke("gamma_dist_cdf", TRUE, list(x, shape, scale))
+
+rm_gamma_dist_sf <- function(x, shape, scale) .invoke("gamma_dist_sf", FALSE, list(x, shape, scale))
+
+rm_gamma_dist_sf_f32 <- function(x, shape, scale) .invoke("gamma_dist_sf", TRUE, list(x, shape, scale))
+
+rm_gamma_dist_quantile <- function(p, shape, scale) .invoke("gamma_dist_quantile", FALSE, list(p, shape, scale))
+
+rm_gamma_dist_quantile_f32 <- function(p, shape, scale) .invoke("gamma_dist_quantile", TRUE, list(p, shape, scale))
+
+rm_f_quantile <- function(p, d1, d2) .invoke("f_quantile", FALSE, list(p, d1, d2))
+
+rm_f_quantile_f32 <- function(p, d1, d2) .invoke("f_quantile", TRUE, list(p, d1, d2))
+
+rm_f_quantile_upper <- function(q, d1, d2) .invoke("f_quantile_upper", FALSE, list(q, d1, d2))
+
+rm_f_quantile_upper_f32 <- function(q, d1, d2) .invoke("f_quantile_upper", TRUE, list(q, d1, d2))
+
+rm_binomial_sf <- function(k, n, p) .invoke("binomial_sf", FALSE, list(k, n, p))
+
+rm_binomial_sf_f32 <- function(k, n, p) .invoke("binomial_sf", TRUE, list(k, n, p))
+
+rm_neg_binomial_cdf <- function(k, r, p) .invoke("neg_binomial_cdf", FALSE, list(k, r, p))
+
+rm_neg_binomial_cdf_f32 <- function(k, r, p) .invoke("neg_binomial_cdf", TRUE, list(k, r, p))
 
 rm_log1pexp <- function(x) .invoke("log1pexp", FALSE, list(x))
 
@@ -1019,7 +1099,7 @@ rm_call_array <- function(name, ...) {
   .Call(rmr_batch, as.character(name)[1L], columns)
 }
 
-rm_zeta_complex <-function(re, im) .invoke("zeta_complex", FALSE, list(re, im))
+rm_zeta_complex <- function(re, im) .invoke("zeta_complex", FALSE, list(re, im))
 
 rm_zeta_complex_f32 <- function(re, im) .invoke("zeta_complex", TRUE, list(re, im))
 
