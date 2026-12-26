@@ -218,6 +218,24 @@
 \alias{rm_airy_bi_zeros_f32}
 \alias{rm_airy_bip_zeros}
 \alias{rm_airy_bip_zeros_f32}
+\alias{rm_hyp1f1}
+\alias{rm_hyp1f1_f32}
+\alias{rm_hyp1f1_regularized}
+\alias{rm_hyp1f1_regularized_f32}
+\alias{rm_hyperu}
+\alias{rm_hyperu_f32}
+\alias{rm_polylog}
+\alias{rm_polylog_f32}
+\alias{rm_fermi_dirac}
+\alias{rm_fermi_dirac_f32}
+\alias{rm_fermi_dirac_minus_half}
+\alias{rm_fermi_dirac_minus_half_f32}
+\alias{rm_fermi_dirac_half}
+\alias{rm_fermi_dirac_half_f32}
+\alias{rm_fermi_dirac_three_halves}
+\alias{rm_fermi_dirac_three_halves_f32}
+\alias{rm_bose_einstein}
+\alias{rm_bose_einstein_f32}
 \alias{rm_lambert_w0}
 \alias{rm_lambert_w0_f32}
 \alias{rm_lambert_wm1}
@@ -531,6 +549,24 @@ rm_airy_bi_zeros(len)
 rm_airy_bi_zeros_f32(len)
 rm_airy_bip_zeros(len)
 rm_airy_bip_zeros_f32(len)
+rm_hyp1f1(a, b, x)
+rm_hyp1f1_f32(a, b, x)
+rm_hyp1f1_regularized(a, b, x)
+rm_hyp1f1_regularized_f32(a, b, x)
+rm_hyperu(a, b, x)
+rm_hyperu_f32(a, b, x)
+rm_polylog(s, x)
+rm_polylog_f32(s, x)
+rm_fermi_dirac(s, x)
+rm_fermi_dirac_f32(s, x)
+rm_fermi_dirac_minus_half(x)
+rm_fermi_dirac_minus_half_f32(x)
+rm_fermi_dirac_half(x)
+rm_fermi_dirac_half_f32(x)
+rm_fermi_dirac_three_halves(x)
+rm_fermi_dirac_three_halves_f32(x)
+rm_bose_einstein(s, x)
+rm_bose_einstein_f32(s, x)
 rm_lambert_w0(x)
 rm_lambert_w0_f32(x)
 rm_lambert_wm1(x)

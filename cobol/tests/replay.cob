@@ -24,8 +24,8 @@
        01 WS-BITS      PIC X(24).
        01 WS-FLD       PIC X(40).
        01 WS-HEX3.
-          05 WS-HEX    PIC X(16) OCCURS 3.
-       01 WS-A         COMP-2 OCCURS 3.
+          05 WS-HEX    PIC X(16) OCCURS 4.
+       01 WS-A         COMP-2 OCCURS 4.
        01 WS-N         BINARY-LONG UNSIGNED.
        01 WS-R64       COMP-2.
        01 WS-R32       COMP-1.
@@ -86,10 +86,10 @@
            MOVE SPACES TO WS-INS WS-ST WS-BITS WS-FLD WS-HEX3
            UNSTRING RES-LINE DELIMITED BY WS-TAB INTO WS-TAG WS-PREC
                WS-NAME WS-SRC WS-INS WS-ST WS-BITS WS-FLD
-           UNSTRING WS-INS DELIMITED BY "," INTO WS-HEX(1) WS-HEX(2) WS-HEX(3)
+           UNSTRING WS-INS DELIMITED BY "," INTO WS-HEX(1) WS-HEX(2) WS-HEX(3) WS-HEX(4)
            MOVE 0 TO WS-F32 WS-UNKNOWN WS-RC
            IF WS-PREC = "f32" MOVE 1 TO WS-F32 END-IF
-           PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 3
+           PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 4
                MOVE 0 TO WS-A(WS-I)
                IF WS-HEX(WS-I) NOT = SPACES
                    PERFORM HEX-TO-DOUBLE

@@ -447,6 +447,7 @@ Each of these also has an `_f32` form. A function fails with an error when an in
 | `rm_struve_h1(x)` | The Struve function H of order 1. | `x`: a real number. |
 | `rm_struve_l0(x)` | The modified Struve function L of order 0. | `x`: a real number. |
 | `rm_struve_l1(x)` | The modified Struve function L of order 1. | `x`: a real number. |
+<<<<<<< HEAD
 | `rm_zeta_complex(re, im)` | The Riemann zeta function of re + i im. It gives two values: the real and the imaginary part. | `re`, `im`: real numbers; the point 1 has no value. |
 | `rm_hurwitz_zeta_complex(re, im, a)` | The Hurwitz zeta function of re + i im with shift a. It gives two values: the real and the imaginary part. | `re`, `im`: real numbers; `a` greater than 0. |
 | `rm_riemann_siegel_theta(t)` | The Riemann-Siegel theta function. | `t`: a real number, in radians. |
@@ -456,6 +457,19 @@ Each of these also has an `_f32` form. A function fails with an error when an in
 | `rm_stieltjes_gamma(k)` | The Stieltjes constant of order k. | `k`: a whole number from 0. |
 | `rm_dirichlet_l(re, im, q, n)` | The Dirichlet L-function of re + i im for the character with the Conrey label q, n. It gives two values: the real and the imaginary part. | `re`, `im`: real numbers; `q`, `n`: whole numbers. |
 | `rm_dirichlet_character_value(q, n, m)` | The value of the character with the Conrey label q, n at m. It gives two values: the real and the imaginary part. | `q`, `n`, `m`: whole numbers. |
+=======
+| `rm_hyp1f1(a, b, x)` | Kummer's function M(a, b, x), also written 1F1. | `a`, `b`, `x`: real numbers. The guaranteed region is in `docs/expansion/kummer-hypergeometric-rs.md`: \|a\| at most 50, `b` from 1e-3 to 100 in size and not a whole number at or below 0, \|x\| at most 700. Some points answer "not supported". |
+| `rm_hyp1f1_regularized(a, b, x)` | M(a, b, x) divided by gamma(b). It is finite when `b` is 0 or a negative whole number. | As for `rm_hyp1f1`, with \|b\| at most 100. |
+| `rm_hyperu(a, b, x)` | The Tricomi function U(a, b, x). | `x` above 0, up to the limits of the Kummer note. |
+| `rm_polylog(s, x)` | The polylogarithm Li_s(x) of real order. | `x` at most 1; see `docs/expansion/polylog-and-fermi-dirac-rs.md`. |
+| `rm_fermi_dirac(s, x)` | The complete Fermi-Dirac integral of real order `s`. | The orders and arguments of the polylog note. |
+| `rm_fermi_dirac_minus_half(x)` | The Fermi-Dirac integral of order -1/2. | As for `rm_fermi_dirac`. |
+| `rm_fermi_dirac_half(x)` | The Fermi-Dirac integral of order 1/2. | As for `rm_fermi_dirac`. |
+| `rm_fermi_dirac_three_halves(x)` | The Fermi-Dirac integral of order 3/2. | As for `rm_fermi_dirac`. |
+| `rm_bose_einstein(s, x)` | The complete Bose-Einstein integral of real order `s`. | `x` below 0, as in the polylog note. |
+
+R has no call with four numbers and no call that returns two numbers from one buffer. So R does not offer `hyp2f1`, `hyp2f1_regularized` (four inputs) and `ln_hyp1f1` (two results). Use the C library or another language for them.
+>>>>>>> origin/dev-001
 
 ## Release notes
 

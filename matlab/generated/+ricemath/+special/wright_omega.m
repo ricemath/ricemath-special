@@ -1,5 +1,5 @@
 function [y, err] = wright_omega(x)
-%WRIGHT_OMEGA Special function wright_omega (group: out points to four values: Ai, Ai', Bi, Bi'), element by element.
+%WRIGHT_OMEGA Special function wright_omega (group: ), element by element.
 %   Y = ricemath.special.wright_omega(x) calls the ricemath special C library.
 %
 %   Inputs (real arrays, dimensionless; scalars broadcast, other sizes must agree):

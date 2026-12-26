@@ -25,12 +25,20 @@ function test_replay()
     names = ricemath_special_mex('functions');
     % The Bessel and Airy functions are replayed by test_special.
     % The Lambert W and Voigt functions are replayed by test_special.
+<<<<<<< HEAD
     % The zeta zero and Hardy Z functions are replayed by test_zeta.
     % The Fresnel, trig integral and Ei functions are replayed by test_trig_ei.
     skip = ['^(bessel_|airy|spherical_bessel_|lambert_|wright_|voigt_|fresnel_|sin_integral|', ...
             'cos_integral|sinh_integral|cosh_integral|trig_integral_|expint_ein|', ...
             'expint_ei|log_integral|riemann_siegel_theta|hardy_z|gram_point|zeta_zero|', ...
             'stieltjes_gamma)'];
+=======
+    % The hypergeometric, polylog, Fermi-Dirac and Bose-Einstein functions: see test_special.
+    % The Fresnel, trig integral and Ei functions are replayed by test_trig_ei.
+    skip = ['^(bessel_|airy|spherical_bessel_|lambert_|wright_|voigt_|fresnel_|sin_integral|', ...
+            'cos_integral|sinh_integral|cosh_integral|trig_integral_|expint_ein|', ...
+            'expint_ei|log_integral|hyp1f1|hyperu|hyp2f1|polylog|fermi_dirac|bose_einstein)'];
+>>>>>>> origin/dev-001
     names = names(cellfun(@isempty, regexp(names, skip, 'once')));
     % The stable helpers are replayed by test_special.
     stable = {'log1pexp', 'log1mexp', 'logaddexp', 'logsubexp', 'logit', 'expit', 'log_expit', ...

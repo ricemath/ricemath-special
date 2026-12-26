@@ -5,7 +5,11 @@ use core::sync::atomic::AtomicPtr;
 
 /// One pointer per exported C function: the linker keeps the symbols.
 #[used]
+<<<<<<< HEAD
 pub(crate) static KEEP: [AtomicPtr<()>; 503] = [
+=======
+pub(crate) static KEEP: [AtomicPtr<()>; 508] = [
+>>>>>>> origin/dev-001
     AtomicPtr::new(ricemath_special_capi::rm_special_airy as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_airy_ai as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_airy_ai_f32 as *mut ()),
@@ -118,6 +122,8 @@ pub(crate) static KEEP: [AtomicPtr<()>; 503] = [
     AtomicPtr::new(ricemath_special_capi::rm_special_binomial_propagate_f32 as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_binomial_u as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_binomial_u_f32 as *mut ()),
+    AtomicPtr::new(ricemath_special_capi::rm_special_bose_einstein as *mut ()),
+    AtomicPtr::new(ricemath_special_capi::rm_special_bose_einstein_f32 as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_cos_integral as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_cos_integral_cin as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_cos_integral_cin_f32 as *mut ()),
@@ -237,6 +243,14 @@ pub(crate) static KEEP: [AtomicPtr<()>; 503] = [
     AtomicPtr::new(ricemath_special_capi::rm_special_f_sf_u_f32 as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_faddeeva_w as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_faddeeva_w_f32 as *mut ()),
+    AtomicPtr::new(ricemath_special_capi::rm_special_fermi_dirac as *mut ()),
+    AtomicPtr::new(ricemath_special_capi::rm_special_fermi_dirac_f32 as *mut ()),
+    AtomicPtr::new(ricemath_special_capi::rm_special_fermi_dirac_half as *mut ()),
+    AtomicPtr::new(ricemath_special_capi::rm_special_fermi_dirac_half_f32 as *mut ()),
+    AtomicPtr::new(ricemath_special_capi::rm_special_fermi_dirac_minus_half as *mut ()),
+    AtomicPtr::new(ricemath_special_capi::rm_special_fermi_dirac_minus_half_f32 as *mut ()),
+    AtomicPtr::new(ricemath_special_capi::rm_special_fermi_dirac_three_halves as *mut ()),
+    AtomicPtr::new(ricemath_special_capi::rm_special_fermi_dirac_three_halves_f32 as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_fresnel as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_fresnel_c as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_fresnel_c_f32 as *mut ()),
@@ -297,6 +311,16 @@ pub(crate) static KEEP: [AtomicPtr<()>; 503] = [
     AtomicPtr::new(ricemath_special_capi::rm_special_hurwitz_zeta_propagate_f32 as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_hurwitz_zeta_u as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_hurwitz_zeta_u_f32 as *mut ()),
+    AtomicPtr::new(ricemath_special_capi::rm_special_hyp1f1 as *mut ()),
+    AtomicPtr::new(ricemath_special_capi::rm_special_hyp1f1_f32 as *mut ()),
+    AtomicPtr::new(ricemath_special_capi::rm_special_hyp1f1_regularized as *mut ()),
+    AtomicPtr::new(ricemath_special_capi::rm_special_hyp1f1_regularized_f32 as *mut ()),
+    AtomicPtr::new(ricemath_special_capi::rm_special_hyp2f1 as *mut ()),
+    AtomicPtr::new(ricemath_special_capi::rm_special_hyp2f1_f32 as *mut ()),
+    AtomicPtr::new(ricemath_special_capi::rm_special_hyp2f1_regularized as *mut ()),
+    AtomicPtr::new(ricemath_special_capi::rm_special_hyp2f1_regularized_f32 as *mut ()),
+    AtomicPtr::new(ricemath_special_capi::rm_special_hyperu as *mut ()),
+    AtomicPtr::new(ricemath_special_capi::rm_special_hyperu_f32 as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_hypot3 as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_hypot3_f32 as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_lambert_w0 as *mut ()),
@@ -339,6 +363,8 @@ pub(crate) static KEEP: [AtomicPtr<()>; 503] = [
     AtomicPtr::new(ricemath_special_capi::rm_special_ln_gamma_propagate_f32 as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_ln_gamma_u as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_ln_gamma_u_f32 as *mut ()),
+    AtomicPtr::new(ricemath_special_capi::rm_special_ln_hyp1f1 as *mut ()),
+    AtomicPtr::new(ricemath_special_capi::rm_special_ln_hyp1f1_f32 as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_ln_normal_cdf as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_ln_normal_cdf_f32 as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_ln_normal_cdf_propagate as *mut ()),
@@ -412,6 +438,8 @@ pub(crate) static KEEP: [AtomicPtr<()>; 503] = [
     AtomicPtr::new(ricemath_special_capi::rm_special_polygamma_propagate_f32 as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_polygamma_u as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_polygamma_u_f32 as *mut ()),
+    AtomicPtr::new(ricemath_special_capi::rm_special_polylog as *mut ()),
+    AtomicPtr::new(ricemath_special_capi::rm_special_polylog_f32 as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_powm1 as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_powm1_f32 as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_rel_entr as *mut ()),

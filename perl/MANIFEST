@@ -11,6 +11,7 @@ t/02-part2.t
 t/03-part3.t
 t/04-struve.t
 t/05-measured.t
+t/06-hypergeometric.t
 t/10-replay.t
 t/11-stable.t
 t/lib/Replay.pm

@@ -85,6 +85,10 @@ EXTRA_MODULES = (
     | dict.fromkeys(["expint_en", "expint_e1"], "incomplete_gamma")
     | dict.fromkeys(
         ["polygamma", "hurwitz_zeta", "zeta", "zetac", "dilog", "dirichlet_eta"], "polygamma")
+    | dict.fromkeys(["hyp1f1", "hyp1f1_regularized", "hyperu", "ln_hyp1f1"], "hyp1f1")
+    | dict.fromkeys(["hyp2f1", "hyp2f1_regularized"], "hyp2f1")
+    | dict.fromkeys(["polylog", "fermi_dirac", "fermi_dirac_minus_half", "fermi_dirac_half",
+                     "fermi_dirac_three_halves", "bose_einstein"], "polylog")
     | dict.fromkeys(["fresnel_c", "fresnel_s", "fresnel_f", "fresnel_g", "fresnel"], "fresnel")
     | dict.fromkeys(
         ["sin_integral", "sin_integral_si", "cos_integral", "cos_integral_cin",
@@ -169,6 +173,8 @@ def export(line: str, number: int) -> str:
         "$name(x: $ty, out: *mut $ty, len: u64, detail: *mut RmSpecialErrorDetail) -> i32",
         "$name(out: *mut $ty, len: u64, detail: *mut RmSpecialErrorDetail) -> i32",
         "$name(x: $ty, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32",
+        "$name($a: $ty, $b: $ty, $c: $ty, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32",
+        "$name(a: $ty, b: $ty, x: $ty, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32",
         "$name(re: $ty, im: $ty, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32",
         "$name(re: $ty, im: $ty, a: $ty, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32",
         "$name($arg: $argty, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32",
@@ -185,10 +191,44 @@ def export(line: str, number: int) -> str:
     return ""
 
 
+def split_functions(line: str, number: int) -> list[str] | None:
+    """Map an fs3 or fs3_pair invocation; give None when the line is another form."""
+    split = re.fullmatch(
+        r'fs3(_pair)?!\("(?:[^"\\]|\\.)*", (\w+), (\w+), ([\w:]+), ([\w:]+), '
+        r"(\w+), (\w+), (\w+)\);",
+        line)
+    if not split:
+        return None
+    pair, name, single, core, core32, *args = split.groups()
+    short = name.removeprefix("rm_special_")
+    expected = "ricemath_special::" + EXTRA_MODULES.get(short, "") + "::" + short
+    if (single != name + "_f32" or core != expected or core32 != expected + "_f32"
+            or not name.startswith("rm_special_")):
+        fail(number, line)
+    result = []
+    if pair:
+        result.append("/* out points to two values: ln |M|, sign of M */")
+    for symbol, kind in ((name, "double"), (single, "float")):
+        inputs = ", ".join(kind + " " + arg for arg in args)
+        result.append(
+            f"int32_t {symbol}({inputs}, {kind} *out, rm_special_error_detail *detail);")
+    return result
+
+
+def group_comment(short: str) -> list[str]:
+    """Give the group comment that leads the exports of one function."""
+    if short == "log1pexp":
+        return ["/* stable helpers */"]
+    return [f"/* {GROUPS[short]} */"] if short in GROUPS else []
+
+
 def functions(line: str, number: int) -> list[str]:
     """Map a supported f1, f2 or f3 invocation in source order."""
+    split = split_functions(line, number)
+    if split is not None:
+        return split
     pattern = (
-        r'f([123]|_order|_int|_fill|_zeros|_quad|_pair|_cpair_a|_cpair|_idx|_ok[123])'
+        r'f([1234]|_order|_int|_fill|_zeros|_quad|_pair|_cpair_a|_cpair|_idx|_ok[123])'
         r'!\("(?:[^"\\]|\\.)*", '
         r"(\w+, \w+, [\w:]+(?:, \w+)*)\);"
     )
@@ -226,9 +266,7 @@ def functions(line: str, number: int) -> list[str]:
             or not all(re.fullmatch(r"[a-z][a-z0-9_]*", arg) for arg in args)
             or not name.startswith("rm_special_")):
         fail(number, line)
-    result = [f"/* {GROUPS[short]} */"] if short in GROUPS else []
-    if short == "log1pexp":
-        result = ["/* stable helpers */"]
+    result = group_comment(short)
     for symbol, kind in ((name, "double"), (single, "float")):
         result.extend(declare(match[1], symbol, kind, args, (index_type, short)))
     return result
@@ -310,7 +348,7 @@ def generate(source: str) -> str:
             output.extend(filter(None, [export(line, number)]))
             pending_export = False
         elif re.match(
-            r"f(?:\d+|_order|_int|_fill|_zeros|_quad|_pair|_cpair_a|_cpair|_idx|_ok\d)!\((?!@)",
+            r"fs?(?:\d+(?:_pair)?|_order|_int|_fill|_zeros|_quad|_pair|_cpair_a|_cpair|_idx|_ok\d)!\((?!@)",
             line,
         ):
             output.extend(functions(line, number))

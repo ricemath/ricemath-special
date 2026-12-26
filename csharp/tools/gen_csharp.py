@@ -95,7 +95,9 @@ def native_file(decls: list) -> str:
         entry = "rm_special_" + base + ("_f32" if single else "")
         name = pascal(base) + ("F32" if single else "")
         res = "float" if single else "double"
-        if is_pair(params, base):
+        if base == "ln_hyp1f1":
+            results = f"Span<{res}> result"
+        elif is_pair(params, base):
             results = f"out {'ComplexPairF32' if single else 'ComplexPair'} result"
         elif base in PAIRS:
             results = f"out {res} first, out {res} second"
@@ -146,6 +148,19 @@ def special_file(decls: list) -> str:
             f'    /// <param name="{n}">An input of the function.</param>\n'
             for _, n in params
         )
+        if base == "ln_hyp1f1":
+            out.extend(
+                (
+                    "    /// <returns>An array of two values: ln|M| and the sign of M.</returns>\n",
+                    '    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>\n',
+                    f"    public static {res}[] {name}({args})\n    {{\n",
+                    "        ErrorDetail detail = default;\n",
+                    f"        {res}[] result = new {res}[2];\n",
+                    f"        int code = Native.{nat}({call}, result, ref detail);\n",
+                    "        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);\n    }\n",
+                )
+            )
+            continue
         cpair = is_pair(params, base)
         pair = base in PAIRS or cpair
         ret = f"({res} Re, {res} Im)" if cpair else (f"({res}, {res})" if pair else res)
@@ -209,9 +224,11 @@ def readme_functions(decls: list) -> str:
         sig_args = ", ".join(f"{ctype(k, False)} {n}" for k, n in params)
         result_type = "(double, double)" if base in PAIRS else "double"
         lines[2] = (
-            f"`(double Re, double Im) {name}({sig_args})` and an overload with `float` arguments and a `(float Re, float Im)` result."
-            if is_pair(params, base) else
-            f"`{result_type} {name}({sig_args})` and an overload with `float` arguments and a `float` result."
+            f"`double[] {name}({sig_args})` and an overload with `float` arguments and a `float[]` result."
+            if base == "ln_hyp1f1"
+            else f"`(double Re, double Im) {name}({sig_args})` and an overload with `float` arguments and a `(float Re, float Im)` result."
+            if is_pair(params, base)
+            else f"`{result_type} {name}({sig_args})` and an overload with `float` arguments and a `float` result."
         )
         text = (
             "\n".join(lines)
