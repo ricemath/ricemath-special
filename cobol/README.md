@@ -106,3 +106,28 @@ Plain calls do not change: their names, arguments, errors and results are the sa
 Not in this language: call_array
 
 The bulk call (`call_array`) is not in COBOL yet.
+
+<!-- bessel functions of real order and zeros -->
+
+## Bessel functions of real order and Bessel zeros
+
+These calls take the order and the argument by value and give the result and the detail record by reference. The return value is the status.
+
+| Call name | What it does | Inputs |
+|---|---|---|
+| `rm_special_bessel_j_nu`, `rm_special_bessel_y_nu` | Bessel function J or Y of real order `nu`. | `nu`: order, no unit, at most 200 in size, `COMP-2`. `x`: no unit, 0 to 100000, `COMP-2`. |
+| `rm_special_bessel_i_nu`, `rm_special_bessel_k_nu` | Modified Bessel function I or K of real order `nu`. | Same. |
+| `rm_special_bessel_i_nu_scaled`, `rm_special_bessel_k_nu_scaled` | `exp(-x)` times I, or `exp(x)` times K. | Same. |
+| `rm_special_bessel_jy_nu`, `rm_special_bessel_ik_nu` | The pair (J, Y) or (I, K): two result fields by reference. | Same. |
+| `rm_special_bessel_j_zero`, `rm_special_bessel_y_zero`, `rm_special_bessel_j_prime_zero` | The k-th positive zero of J, of Y or of the derivative of J, of whole order `n`. | `n`: 0 to 100, `k`: 1 to 1000, both `BINARY-LONG UNSIGNED`. |
+| `rm_special_bessel_j_zeros` | Fills a table with the first zeros of J. | `n`, the table by reference, its length (`BINARY-DOUBLE UNSIGNED`). |
+
+```cobol
+           MOVE 0 TO WS-ZN
+           MOVE 1 TO WS-ZK
+           CALL "rm_special_bessel_j_zero" USING BY VALUE WS-ZN BY VALUE WS-ZK
+               BY REFERENCE WS-R64 BY REFERENCE RM-DETAIL RETURNING WS-RC
+      *> WS-RC is 0 and WS-R64 is 2.404825557695773
+```
+
+A value outside the limits gives the kind `RM-INVALID-INPUT`; a point that the library does not answer ("not supported") gives `RM-NO-VALUE` and the text in `RM-DETAIL`. The `_f32` forms are called through the shim made by `cobol/tools/gen_dispatch.py`. The test `cobol/tests/bessel_real.cob` replays the reference files of `tests/data/bessel_real` and `tests/data/bessel_zeros`.

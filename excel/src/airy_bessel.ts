@@ -374,3 +374,123 @@ export function airy_bi_zeros(len: number): number[][] {
 export function airy_bip_zeros(len: number): number[][] {
   return call((): number[][] => [Array.from(engine().f64.airyBipZeros(len))]);
 }
+/**
+ * Computes the Bessel function J of real order nu.
+ * @customfunction BESSEL_J_NU
+ * @param nu Dimensionless finite real order, -200 to 200.
+ * @param x Dimensionless finite real number, 0 to 100000. A region where the series loses digits gives an error.
+ * @returns Dimensionless value.
+ */
+export function bessel_j_nu(nu: number, x: number): number {
+  return call((): number => engine().f64.besselJNu(nu, x));
+}
+/**
+ * Computes the Bessel function Y of real order nu.
+ * @customfunction BESSEL_Y_NU
+ * @param nu Dimensionless finite real order, -200 to 200.
+ * @param x Dimensionless finite real number, 0 to 100000. A region where the series loses digits gives an error.
+ * @returns Dimensionless value.
+ */
+export function bessel_y_nu(nu: number, x: number): number {
+  return call((): number => engine().f64.besselYNu(nu, x));
+}
+/**
+ * Computes the modified Bessel function I of real order nu.
+ * @customfunction BESSEL_I_NU
+ * @param nu Dimensionless finite real order, -200 to 200.
+ * @param x Dimensionless finite real number, 0 to 100000. A region where the series loses digits gives an error.
+ * @returns Dimensionless value.
+ */
+export function bessel_i_nu(nu: number, x: number): number {
+  return call((): number => engine().f64.besselINu(nu, x));
+}
+/**
+ * Computes the modified Bessel function K of real order nu.
+ * @customfunction BESSEL_K_NU
+ * @param nu Dimensionless finite real order, -200 to 200.
+ * @param x Dimensionless finite real number, 0 to 100000. A region where the series loses digits gives an error.
+ * @returns Dimensionless value.
+ */
+export function bessel_k_nu(nu: number, x: number): number {
+  return call((): number => engine().f64.besselKNu(nu, x));
+}
+/**
+ * Computes the scaled modified Bessel function exp(-x) I of real order nu.
+ * @customfunction BESSEL_I_NU_SCALED
+ * @param nu Dimensionless finite real order, -200 to 200.
+ * @param x Dimensionless finite real number, 0 to 100000. A region where the series loses digits gives an error.
+ * @returns Dimensionless value.
+ */
+export function bessel_i_nu_scaled(nu: number, x: number): number {
+  return call((): number => engine().f64.besselINuScaled(nu, x));
+}
+/**
+ * Computes the scaled modified Bessel function exp(x) K of real order nu.
+ * @customfunction BESSEL_K_NU_SCALED
+ * @param nu Dimensionless finite real order, -200 to 200.
+ * @param x Dimensionless finite real number, 0 to 100000. A region where the series loses digits gives an error.
+ * @returns Dimensionless value.
+ */
+export function bessel_k_nu_scaled(nu: number, x: number): number {
+  return call((): number => engine().f64.besselKNuScaled(nu, x));
+}
+/**
+ * Computes the Bessel functions J and Y of real order nu in one row.
+ * @customfunction BESSEL_JY_NU
+ * @param nu Dimensionless finite real order, -200 to 200.
+ * @param x Dimensionless finite real number, 0 to 100000. A region where the series loses digits gives an error.
+ * @returns One row of two dimensionless values: J and Y.
+ */
+export function bessel_jy_nu(nu: number, x: number): number[][] {
+  return call((): number[][] => [Array.from(engine().f64.besselJyNu(nu, x))]);
+}
+/**
+ * Computes the modified Bessel functions I and K of real order nu in one row.
+ * @customfunction BESSEL_IK_NU
+ * @param nu Dimensionless finite real order, -200 to 200.
+ * @param x Dimensionless finite real number, 0 to 100000. A region where the series loses digits gives an error.
+ * @returns One row of two dimensionless values: I and K.
+ */
+export function bessel_ik_nu(nu: number, x: number): number[][] {
+  return call((): number[][] => [Array.from(engine().f64.besselIkNu(nu, x))]);
+}
+/**
+ * Computes the k-th positive zero of the Bessel function J of whole order n.
+ * @customfunction BESSEL_J_ZERO
+ * @param n Dimensionless whole order, 0 to 100.
+ * @param k Dimensionless whole index of the zero, 1 to 1000.
+ * @returns Dimensionless value.
+ */
+export function bessel_j_zero(n: number, k: number): number {
+  return call((): number => engine().f64.besselJZero(n, k));
+}
+/**
+ * Computes the k-th positive zero of the Bessel function Y of whole order n.
+ * @customfunction BESSEL_Y_ZERO
+ * @param n Dimensionless whole order, 0 to 100.
+ * @param k Dimensionless whole index of the zero, 1 to 1000.
+ * @returns Dimensionless value.
+ */
+export function bessel_y_zero(n: number, k: number): number {
+  return call((): number => engine().f64.besselYZero(n, k));
+}
+/**
+ * Computes the k-th positive zero of the derivative of the Bessel function J of whole order n.
+ * @customfunction BESSEL_J_PRIME_ZERO
+ * @param n Dimensionless whole order, 0 to 100.
+ * @param k Dimensionless whole index of the zero, 1 to 1000.
+ * @returns Dimensionless value.
+ */
+export function bessel_j_prime_zero(n: number, k: number): number {
+  return call((): number => engine().f64.besselJPrimeZero(n, k));
+}
+/**
+ * Computes the first positive zeros of the Bessel function J of whole order n, in one row.
+ * @customfunction BESSEL_J_ZEROS
+ * @param n Dimensionless whole order, 0 to 100.
+ * @param len Dimensionless whole number of zeros, 0 to 1000.
+ * @returns One row of len positive dimensionless zeros.
+ */
+export function bessel_j_zeros(n: number, len: number): number[][] {
+  return call((): number[][] => [Array.from(engine().f64.besselJZeros(n, len))]);
+}

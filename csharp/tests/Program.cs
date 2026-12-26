@@ -240,7 +240,7 @@ internal static class Program
                 }
             }
 
-            string callName = single && baseName is "gram_point" or "zeta_zero" or "stieltjes_gamma" or "dirichlet_character_value" ? baseName + "_f32" : baseName;
+            string callName = single && (baseName.StartsWith("bessel_", StringComparison.Ordinal) && baseName.EndsWith("_zero", StringComparison.Ordinal) || baseName is "gram_point" or "zeta_zero" or "stieltjes_gamma" or "dirichlet_character_value") ? baseName + "_f32" : baseName;
             MethodInfo method = Method(callName, types.ToArray());
             bool pair = match.Groups[2].Value.Contains("out_a", StringComparison.Ordinal);
             Type expected = pair ? (single ? typeof((float, float)) : typeof((double, double)))

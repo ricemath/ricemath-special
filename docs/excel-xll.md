@@ -84,6 +84,15 @@ for domains. Function Wizard labels are generic; the table gives their meanings.
 | `SPECIAL.STRUVE_H1` | `x` | `rm_special_struve_h1` |
 | `SPECIAL.STRUVE_L0` | `x` | `rm_special_struve_l0` |
 | `SPECIAL.STRUVE_L1` | `x` | `rm_special_struve_l1` |
+| `SPECIAL.BESSEL_J_NU` | `nu, x` | `rm_special_bessel_j_nu` |
+| `SPECIAL.BESSEL_Y_NU` | `nu, x` | `rm_special_bessel_y_nu` |
+| `SPECIAL.BESSEL_I_NU` | `nu, x` | `rm_special_bessel_i_nu` |
+| `SPECIAL.BESSEL_K_NU` | `nu, x` | `rm_special_bessel_k_nu` |
+| `SPECIAL.BESSEL_I_NU_SCALED` | `nu, x` | `rm_special_bessel_i_nu_scaled` |
+| `SPECIAL.BESSEL_K_NU_SCALED` | `nu, x` | `rm_special_bessel_k_nu_scaled` |
+| `SPECIAL.BESSEL_J_ZERO` | `n, k` | `rm_special_bessel_j_zero` |
+| `SPECIAL.BESSEL_Y_ZERO` | `n, k` | `rm_special_bessel_y_zero` |
+| `SPECIAL.BESSEL_J_PRIME_ZERO` | `n, k` | `rm_special_bessel_j_prime_zero` |
 
 `p` and `q` are probabilities, except `ERF_INV` accepts `p` in [-1, 1] and
 `ERFC_INV` accepts `q` in [0, 2]. `ln_p` is a natural log probability. `df`, `d1`
@@ -91,6 +100,16 @@ and `d2` are degrees of freedom. For `EXPINT_EN` and `POLYGAMMA`, `n` must be an
 integer in [0, 4294967295]; the core further limits the orders to 1000 and 64,
 respectively. For `BINOMIAL_CDF`, `k` and `n` are whole numbers and `n >= 0`.
 Other binomial functions allow real `n` and `k` in the C API domain.
+
+The six Bessel functions of real order (`SPECIAL.BESSEL_J_NU`, `BESSEL_Y_NU`, `BESSEL_I_NU`,
+`BESSEL_K_NU`, `BESSEL_I_NU_SCALED`, `BESSEL_K_NU_SCALED`) take the order `nu` and `x`. Both are
+dimensionless. `nu` is at most 200 in size and `x` is from 0 to 100000. The three zero functions
+(`SPECIAL.BESSEL_J_ZERO`, `BESSEL_Y_ZERO`, `BESSEL_J_PRIME_ZERO`) take the whole order `n` (at most 100)
+and the index `k` (1 to 1000) and give the k-th positive zero. An input that the library refuses, or
+refuses as "not supported", gives `#NUM!`, never a NaN. The pair calls `bessel_jy_nu` and `bessel_ik_nu`
+and the fill call `bessel_j_zeros` return more than one value, so a single cell cannot hold their
+result; the single-value functions give the same numbers. The measured (`_U`) forms of these functions are not offered:
+the C library has no uncertain form for them.
 
 The C error-kind enum numbers are: 0 success, 1 invalid input, 2 no value,
 3 no convergence, 4 null pointer, 5 panic and 6 unknown error.

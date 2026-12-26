@@ -120,5 +120,5 @@ await test("Given each function example on the page, when replayed through the a
     assert.equal(text, shown, `Example of ${name}`);
     count += 1;
   }
-  assert.equal(count, 140);
+  assert.equal(count, 152);
 });

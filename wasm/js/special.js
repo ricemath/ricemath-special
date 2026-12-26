@@ -236,6 +236,20 @@ const stable = [
 ];
 
 /**
+ * The Bessel functions of real order and the Bessel zero functions: member, name, argument count and
+ * result shape (number, pair [a, b] or list). Their numbers start at 500, in the order of src/real_order.rs.
+ * @type {ReadonlyArray<readonly [string, string, number, "number" | "pair" | "list"]>}
+ */
+const real = [
+  ["besselJNu", "bessel_j_nu", 2, "number"], ["besselYNu", "bessel_y_nu", 2, "number"],
+  ["besselINu", "bessel_i_nu", 2, "number"], ["besselKNu", "bessel_k_nu", 2, "number"],
+  ["besselINuScaled", "bessel_i_nu_scaled", 2, "number"], ["besselKNuScaled", "bessel_k_nu_scaled", 2, "number"],
+  ["besselJyNu", "bessel_jy_nu", 2, "pair"], ["besselIkNu", "bessel_ik_nu", 2, "pair"],
+  ["besselJZero", "bessel_j_zero", 2, "number"], ["besselYZero", "bessel_y_zero", 2, "number"],
+  ["besselJPrimeZero", "bessel_j_prime_zero", 2, "number"], ["besselJZeros", "bessel_j_zeros", 2, "list"],
+];
+
+/**
  * The distribution functions: member, name and argument count, in the order of src/distributions.rs of the module.
  * Their numbers start at 400.
  * @type {ReadonlyArray<readonly [string, string, number]>}
@@ -385,7 +399,8 @@ export async function load(source) {
       const stableAt = stable.findIndex((entry) => entry[1] === name);
       const zetaAt = zeta.findIndex((entry) => entry[1] === name);
       const distAt = dist.findIndex((entry) => entry[1] === name);
-      const id = distAt >= 0 ? 400 + distAt : zetaAt >= 0 ? 300 + zetaAt
+      const realAt = real.findIndex((entry) => entry[1] === name);
+      const id = realAt >= 0 ? 500 + realAt : distAt >= 0 ? 400 + distAt : zetaAt >= 0 ? 300 + zetaAt
         : stableAt >= 0 ? 200 + stableAt : functionNames.indexOf(name);
       if (id < 0) throw failure(KIND.BAD_CALL, "", "unknown function name");
       const address = exports.rm_special_wasm_args(args.length);
@@ -475,6 +490,13 @@ export async function load(source) {
       table[member] = (/** @type {number[]} */ ...args) => {
         if (args.length !== arity) throw failure(KIND.BAD_CALL, "", "wrong argument count");
         return call(name, args)[0];
+      };
+    }
+    for (const [member, name, arity, shape] of real) {
+      table[member] = (/** @type {number[]} */ ...args) => {
+        if (args.length !== arity) throw failure(KIND.BAD_CALL, "", "wrong argument count");
+        const r = call(name, args);
+        return shape === "number" ? r[0] : shape === "pair" ? [r[0], r[1]] : r;
       };
     }
     for (const [member, name, arity, shape] of zeta) {

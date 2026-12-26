@@ -356,6 +356,18 @@
 \alias{rm_log_integral_f32}
 \alias{rm_log_integral_offset}
 \alias{rm_log_integral_offset_f32}
+\alias{rm_bessel_j_nu}
+\alias{rm_bessel_j_nu_f32}
+\alias{rm_bessel_y_nu}
+\alias{rm_bessel_y_nu_f32}
+\alias{rm_bessel_i_nu}
+\alias{rm_bessel_i_nu_f32}
+\alias{rm_bessel_k_nu}
+\alias{rm_bessel_k_nu_f32}
+\alias{rm_bessel_i_nu_scaled}
+\alias{rm_bessel_i_nu_scaled_f32}
+\alias{rm_bessel_k_nu_scaled}
+\alias{rm_bessel_k_nu_scaled_f32}
 \alias{rm_call_array}
 \alias{rm_version}
 \title{Special functions}
@@ -720,6 +732,18 @@ rm_log_integral(x)
 rm_log_integral_f32(x)
 rm_log_integral_offset(x)
 rm_log_integral_offset_f32(x)
+rm_bessel_j_nu(nu, x)
+rm_bessel_j_nu_f32(nu, x)
+rm_bessel_y_nu(nu, x)
+rm_bessel_y_nu_f32(nu, x)
+rm_bessel_i_nu(nu, x)
+rm_bessel_i_nu_f32(nu, x)
+rm_bessel_k_nu(nu, x)
+rm_bessel_k_nu_f32(nu, x)
+rm_bessel_i_nu_scaled(nu, x)
+rm_bessel_i_nu_scaled_f32(nu, x)
+rm_bessel_k_nu_scaled(nu, x)
+rm_bessel_k_nu_scaled_f32(nu, x)
 rm_version()
 rm_call_array(name, ...)
 }
@@ -737,6 +761,7 @@ rm_call_array(name, ...)
 \item{ln_p}{One number with no unit.}
 \item{mean}{One number with no unit.}
 \item{n}{One number with no unit.}
+\item{nu}{One number with no unit.}
 \item{p}{One number with no unit.}
 \item{q}{One number with no unit.}
 \item{r}{One number with no unit.}

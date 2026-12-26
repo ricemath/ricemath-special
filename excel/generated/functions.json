@@ -765,6 +765,282 @@
       }
     },
     {
+      "id": "BESSEL_J_NU",
+      "name": "BESSEL_J_NU",
+      "description": "Computes the Bessel function J of real order nu.",
+      "parameters": [
+        {
+          "name": "nu",
+          "description": "Dimensionless finite real order, -200 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number, 0 to 100000. A region where the series loses digits gives an error.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BESSEL_Y_NU",
+      "name": "BESSEL_Y_NU",
+      "description": "Computes the Bessel function Y of real order nu.",
+      "parameters": [
+        {
+          "name": "nu",
+          "description": "Dimensionless finite real order, -200 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number, 0 to 100000. A region where the series loses digits gives an error.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BESSEL_I_NU",
+      "name": "BESSEL_I_NU",
+      "description": "Computes the modified Bessel function I of real order nu.",
+      "parameters": [
+        {
+          "name": "nu",
+          "description": "Dimensionless finite real order, -200 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number, 0 to 100000. A region where the series loses digits gives an error.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BESSEL_K_NU",
+      "name": "BESSEL_K_NU",
+      "description": "Computes the modified Bessel function K of real order nu.",
+      "parameters": [
+        {
+          "name": "nu",
+          "description": "Dimensionless finite real order, -200 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number, 0 to 100000. A region where the series loses digits gives an error.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BESSEL_I_NU_SCALED",
+      "name": "BESSEL_I_NU_SCALED",
+      "description": "Computes the scaled modified Bessel function exp(-x) I of real order nu.",
+      "parameters": [
+        {
+          "name": "nu",
+          "description": "Dimensionless finite real order, -200 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number, 0 to 100000. A region where the series loses digits gives an error.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BESSEL_K_NU_SCALED",
+      "name": "BESSEL_K_NU_SCALED",
+      "description": "Computes the scaled modified Bessel function exp(x) K of real order nu.",
+      "parameters": [
+        {
+          "name": "nu",
+          "description": "Dimensionless finite real order, -200 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number, 0 to 100000. A region where the series loses digits gives an error.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BESSEL_JY_NU",
+      "name": "BESSEL_JY_NU",
+      "description": "Computes the Bessel functions J and Y of real order nu in one row.",
+      "parameters": [
+        {
+          "name": "nu",
+          "description": "Dimensionless finite real order, -200 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number, 0 to 100000. A region where the series loses digits gives an error.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BESSEL_IK_NU",
+      "name": "BESSEL_IK_NU",
+      "description": "Computes the modified Bessel functions I and K of real order nu in one row.",
+      "parameters": [
+        {
+          "name": "nu",
+          "description": "Dimensionless finite real order, -200 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless finite real number, 0 to 100000. A region where the series loses digits gives an error.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BESSEL_J_ZERO",
+      "name": "BESSEL_J_ZERO",
+      "description": "Computes the k-th positive zero of the Bessel function J of whole order n.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Dimensionless whole order, 0 to 100.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Dimensionless whole index of the zero, 1 to 1000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BESSEL_Y_ZERO",
+      "name": "BESSEL_Y_ZERO",
+      "description": "Computes the k-th positive zero of the Bessel function Y of whole order n.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Dimensionless whole order, 0 to 100.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Dimensionless whole index of the zero, 1 to 1000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BESSEL_J_PRIME_ZERO",
+      "name": "BESSEL_J_PRIME_ZERO",
+      "description": "Computes the k-th positive zero of the derivative of the Bessel function J of whole order n.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Dimensionless whole order, 0 to 100.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Dimensionless whole index of the zero, 1 to 1000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BESSEL_J_ZEROS",
+      "name": "BESSEL_J_ZEROS",
+      "description": "Computes the first positive zeros of the Bessel function J of whole order n, in one row.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Dimensionless whole order, 0 to 100.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "len",
+          "description": "Dimensionless whole number of zeros, 0 to 1000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "ERF",
       "name": "ERF",
       "description": "Reads the numbers of a range; a cell that is not a number is an error. */ function cells(range: number[][]): number[] { const values = range.flat(); if (values.some((v: unknown): boolean => typeof v !== \"number\")) throw errorCell(\"#VALUE!\", \"xs: every cell must be a number\"); return values; }  /** Computes the error function.",
