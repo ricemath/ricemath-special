@@ -36,6 +36,10 @@ python3 -c 'import pytest' 2>/dev/null || fail "required Python module pytest is
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
 
+step "checked copy of the shared number crate matches its SNAPSHOT"
+python3 -I tools/check_core_snapshot.py
+python3 -I tools/check_core_snapshot.py --self-test
+
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 step "workflow actions are pinned by full commit hash"
