@@ -81,3 +81,7 @@ each refused reference point into one of them (each row of the test table has a 
 | R2 | `x <= 0.3`, `max(abs(a), abs(b)) >= 10` | large `a` and `b` of the same sign at `x` near -1: neither the direct series nor the `x/(x-1)` form has a bound below the limit (1 point) |
 
 `c` at `0, -1, -2, ...` is an invalid input in the regularized form too; the limit there is not done.
+
+## Languages
+
+The functions of this note are in the C library, C#, Java, Python (ctypes and pyo3), MATLAB/Octave and Go (a native port: plain forms only, no `_u`, `_propagate` or `_f32`). Ada, JavaScript (`wasm/`), the Excel add-in, Perl, R, Fortran, COBOL and the Excel XLL do not have them yet (a later row). See `docs/pages/functions.md`.

@@ -107,6 +107,8 @@ Functions that extend the factorial.
 
 **How it fits:** Call [ln_gamma](#ln_gamma) and [gamma_sign](#gamma_sign) instead when the value is too big to store. [beta](#beta), [gamma_ratio](#gamma_ratio) and [pochhammer](#pochhammer) build on it.
 
+**Sources:** `spec/gamma.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
 
 ### ln_gamma
 
@@ -127,6 +129,8 @@ Functions that extend the factorial.
 
 **How it fits:** Use it with [gamma_sign](#gamma_sign) to rebuild the signed value that [gamma](#gamma) would give. [ln_beta](#ln_beta) is the same idea for the beta function.
 
+**Sources:** `spec/gamma.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
 
 ### gamma_sign
 
@@ -146,6 +150,8 @@ Functions that extend the factorial.
 **More detail:** Gamma is positive for every positive `x`. For negative `x` that is not a whole number, gamma changes sign at each pole, so the sign alternates. For example `gamma_sign(-0.5)` is -1 and `gamma_sign(-1.5)` is 1. The code finds the sign from the sign of sin(pi x), which is exact at the whole numbers. It never computes the size of gamma, so it cannot overflow.
 
 **How it fits:** Pair it with [ln_gamma](#ln_gamma): the sign from this function times exp of the logarithm gives gamma. [gamma](#gamma) gives both in one value when that value fits the type.
+
+**Sources:** `spec/gamma.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
 ### digamma
@@ -212,6 +218,8 @@ Functions that combine two gamma values.
 
 **How it fits:** It is built from [gamma](#gamma). Use [ln_beta](#ln_beta) when the value is very small or very large, and [beta_inc](#beta_inc) for the chance up to a limit.
 
+**Sources:** `spec/beta.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
 
 ### ln_beta
 
@@ -232,6 +240,8 @@ Functions that combine two gamma values.
 **More detail:** This is ln of [beta](#beta). For example `ln_beta(100.0, 200.0)` is -192.13419227497894, while beta itself is a tiny number. For large shapes the code adds three Stirling series (see [Stirling's approximation](https://en.wikipedia.org/wiki/Stirling%27s_approximation)) in one formula. This way it never subtracts two huge logarithms. A sum of three ln_gamma calls would lose all digits for `a = 1` and `b = 1e10`.
 
 **How it fits:** [beta](#beta) gives the plain value. [ln_gamma](#ln_gamma) is the one-argument version of the same idea.
+
+**Sources:** `spec/beta.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
 ### gamma_ratio
@@ -254,6 +264,8 @@ Functions that combine two gamma values.
 
 **How it fits:** It uses the same code as [gamma](#gamma) and [ln_gamma](#ln_gamma). [pochhammer](#pochhammer) is the better choice for gamma(x + n) over gamma(x).
 
+**Sources:** `spec/gamma_ratio.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
 
 ### pochhammer
 
@@ -275,10 +287,12 @@ Functions that combine two gamma values.
 
 **How it fits:** It is a safer form of [gamma_ratio](#gamma_ratio) when `n` is small next to `x`. It also uses [gamma](#gamma) code.
 
+**Sources:** `spec/gamma_ratio.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
 
 ## Confluent hypergeometric functions
 
-Kummer's function M(a, b, x), also written 1F1. Many special cases are values of it: moments of the noncentral distributions, the Rice and Nakagami distributions, hydrogen-like wave functions, and Laguerre and Hermite functions of real degree. The functions are in the module `ricemath_special::hyp1f1` and take `f64` only.
+Kummer's function M(a, b, x), also written 1F1. Many special cases are values of it: moments of the noncentral distributions, the Rice and Nakagami distributions, hydrogen-like wave functions, and Laguerre and Hermite functions of real degree. The functions are in the module `ricemath_special::hyp1f1` and take `f64` only. **In Go (native port):** `special.Hyp1F1(a, b, x)`, `Hyp1F1Regularized`, `LnHyp1F1` (returns the logarithm and the sign), `HyperU`, `Hyp2F1`, `Hyp2F1Regularized`, `Polylog`, `FermiDirac` (and `FermiDiracMinusHalf`, `FermiDiracHalf`, `FermiDiracThreeHalves`) and `BoseEinstein` take plain real numbers and return `(value, error)`; `special.Hyp1F1(1.0, 2.0, 1.0)` gives 1.718282 (checked by `ExampleHyp1F1` in `go/hypergeometric_example_test.go`). The `_u`, `_propagate` and `_f32` forms are not in Go yet. Ada, JavaScript and the Excel add-in do not have these functions yet (a later row); see docs/go.md.
 
 ### hyp1f1
 
@@ -492,6 +506,8 @@ Functions about the normal curve.
 
 **How it fits:** [erfc](#erfc) gives the tail. [erf_inv](#erf_inv) runs it backward. `normal_cdf` (module `erfcx`) is the same curve for the standard normal distribution.
 
+**Sources:** `spec/erf.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
 
 ### erfc
 
@@ -511,6 +527,8 @@ Functions about the normal curve.
 **More detail:** This is 1 - erf(x). For a normal random value it is the chance of a value farther from the mean than `x s sqrt(2)`, on both sides. For example `erfc(3.0)` is 0.000022090496998585448. For `x` above 1 the code computes the tail directly with a continued fraction, so a small value keeps all its digits. The value underflows to 0 above about 26.5 for `f64` and 10 for `f32`. For `x` below -1 it returns 2 minus the tail.
 
 **How it fits:** Use it in place of `1 - erf(x)` for large `x`. [erfcx](#erfcx) goes further when even [erfc](#erfc) underflows. [erfc_inv](#erfc_inv) runs it backward.
+
+**Sources:** `spec/erf.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
 ### erfcx
@@ -532,6 +550,8 @@ Functions about the normal curve.
 
 **How it fits:** It extends [erfc](#erfc) to a wider range. [erfc_inv](#erfc_inv) calls it inside its solver. `ln_erfc` (module `erfcx`) gives the logarithm.
 
+**Sources:** `spec/erfcx.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
 
 ### dawson
 
@@ -551,6 +571,8 @@ Functions about the normal curve.
 **More detail:** Dawson's integral is F(x) = exp(-x squared) times the integral of exp(t squared) from 0 to x. For example `dawson(1.0)` is 0.5380795069127683. It is odd, and for large `x` it falls like 1 over (2x). For `|x|` below 6.5 the code sums a power series with positive terms. For larger `|x|` it sums an asymptotic series. The plain alternating series would lose all its digits above `|x| = 5`. See the article on the [Dawson function](https://en.wikipedia.org/wiki/Dawson_function).
 
 **How it fits:** It is a relative of [erfcx](#erfcx): `erfi` (module `erfcx`) is 2 exp(x squared) dawson(x) over sqrt(pi).
+
+**Sources:** `spec/dawson.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
 ### erf_inv
@@ -572,6 +594,8 @@ Functions about the normal curve.
 
 **How it fits:** It is the inverse of [erf](#erf). For a tail chance that you know with full accuracy, call [erfc_inv](#erfc_inv). `normal_quantile` (module `erf_inv`) works with the normal curve directly.
 
+**Sources:** `spec/erf_inv.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
 
 ### erfc_inv
 
@@ -591,6 +615,8 @@ Functions about the normal curve.
 **More detail:** The result is the `x` with erfc(x) = q. For example `erfc_inv(0.5)` is 0.4769362762044699, the same as `erf_inv(0.5)`. For `q` of 0 or 2 the answer is infinite and the function returns the no value error. For `q` above 1 it uses erfc_inv(q) = -erfc_inv(2 - q). For `q` below 1/2 it solves a scaled form with [erfcx](#erfcx), so that a tiny `q` does not underflow. The solver is [Newton's method](https://en.wikipedia.org/wiki/Newton%27s_method) inside a bracket, with at most 100 steps.
 
 **How it fits:** It is the inverse of [erfc](#erfc). [erf_inv](#erf_inv) calls it for `p` near 1. `normal_quantile_upper` (module `erf_inv`) works with the normal curve directly.
+
+**Sources:** `spec/erf_inv.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
 ## Incomplete gamma functions
@@ -617,6 +643,8 @@ Chances for the gamma distribution, and their inverses.
 
 **How it fits:** [gamma_q](#gamma_q) is the other tail, and the two add up to 1. [gamma_p_inv](#gamma_p_inv) runs it backward. It builds on the code of [ln_gamma](#ln_gamma).
 
+**Sources:** `spec/incomplete_gamma.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
 
 ### gamma_q
 
@@ -637,6 +665,8 @@ Chances for the gamma distribution, and their inverses.
 **More detail:** Q(a, x) is the chance that a gamma-distributed value is above `x`. A chi-squared test with k degrees of freedom and statistic s has the p-value Q(k/2, s/2). For example `gamma_q(2.5, 4.0)` is 0.15623562757772244, the p-value for 5 degrees of freedom and a statistic of 8. The code uses the same method as [gamma_p](#gamma_p), and it takes the complement only where the other value is at most about 1/2. A small tail therefore keeps its digits. See the [chi-squared distribution](https://en.wikipedia.org/wiki/Chi-squared_distribution).
 
 **How it fits:** Use it when you need the upper tail and [gamma_p](#gamma_p) when you need the lower tail. [gamma_q_inv](#gamma_q_inv) runs it backward.
+
+**Sources:** `spec/incomplete_gamma.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
 ### gamma_p_inv
@@ -659,6 +689,8 @@ Chances for the gamma distribution, and their inverses.
 
 **How it fits:** It is the inverse of [gamma_p](#gamma_p). Use [gamma_q_inv](#gamma_q_inv) when you know the upper tail.
 
+**Sources:** `spec/gamma_inv.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
 
 ### gamma_q_inv
 
@@ -679,6 +711,8 @@ Chances for the gamma distribution, and their inverses.
 **More detail:** The result is the `x` with Q(a, x) = q. For example `gamma_q_inv(3.0, 0.99)` is 0.4360451650782934: only 1 value in 100 is below it. For the life example above, 99 in 100 parts last at least this long after you scale the result to the units of the life. The method is the same as for [gamma_p_inv](#gamma_p_inv): the smaller tail, a bracket, and [Newton's method](https://en.wikipedia.org/wiki/Newton%27s_method) in ln(x). For `q` of 0 the answer is infinite, so the function returns the no value error.
 
 **How it fits:** It is the inverse of [gamma_q](#gamma_q). [gamma_p_inv](#gamma_p_inv) takes the lower tail instead.
+
+**Sources:** `spec/gamma_inv.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
 ## Incomplete beta functions
@@ -873,6 +907,9 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 
 **How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
 
+**Sources:** `spec/bessel.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
+
 ### bessel_j1
 
 **In plain words:** Gives the Bessel function of the first kind J of integer order `n`. Use it for waves in a round drum, a round pipe or a round antenna. This is the fixed order 1 form of [bessel_jn](#bessel_jn) (no `n` argument).
@@ -891,6 +928,9 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 **More detail:** Near a zero of J only the absolute error is small (about 1e-15 times the size of the wave); elsewhere the relative error is small. For example `bessel_j1(1.0_f64)` is 0.4400505857449335.
 
 **How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
+
+**Sources:** `spec/bessel.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
 
 ### bessel_yn
 
@@ -931,6 +971,9 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 
 **How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
 
+**Sources:** `spec/bessel.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
+
 ### bessel_y1
 
 **In plain words:** Gives the Bessel function of the second kind Y of integer order `n`. It is the second solution of the Bessel equation, and it grows at 0. This is the fixed order 1 form of [bessel_yn](#bessel_yn) (no `n` argument).
@@ -949,6 +992,9 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 **More detail:** Near a zero of Y only the absolute error is small. For example `bessel_y1(1.0_f64)` is -0.7812128213002887.
 
 **How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
+
+**Sources:** `spec/bessel.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
 
 ### bessel_in
 
@@ -989,6 +1035,9 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 
 **How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
 
+**Sources:** `spec/bessel.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
+
 ### bessel_i1
 
 **In plain words:** Gives the modified Bessel function I of integer order `n`. Use it for heat flow and diffusion in a cylinder. This is the fixed order 1 form of [bessel_in](#bessel_in) (no `n` argument).
@@ -1007,6 +1056,9 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 **More detail:** The relative error is small everywhere (all terms have the same sign). For example `bessel_i1(1.0_f64)` is 0.565159103992485.
 
 **How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
+
+**Sources:** `spec/bessel.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
 
 ### bessel_ine
 
@@ -1047,6 +1099,9 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 
 **How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
 
+**Sources:** `spec/bessel.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
+
 ### bessel_i1e
 
 **In plain words:** Gives `exp(-|x|)` times [bessel_in](#bessel_in). It never overflows, so use it for large `x`. This is the fixed order 1 form of [bessel_ine](#bessel_ine) (no `n` argument).
@@ -1065,6 +1120,9 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 **More detail:** The relative error is small everywhere. For example `bessel_i1e(1.0_f64)` is 0.20791041534970845.
 
 **How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
+
+**Sources:** `spec/bessel.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
 
 ### bessel_kn
 
@@ -1105,6 +1163,9 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 
 **How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
 
+**Sources:** `spec/bessel.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
+
 ### bessel_k1
 
 **In plain words:** Gives the modified Bessel function K of integer order `n`. It falls fast; use it for the field near a wire and for screened potentials. This is the fixed order 1 form of [bessel_kn](#bessel_kn) (no `n` argument).
@@ -1123,6 +1184,9 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 **More detail:** The relative error is small everywhere. For example `bessel_k1(1.0_f64)` is 0.6019072301972346.
 
 **How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
+
+**Sources:** `spec/bessel.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
 
 ### bessel_kne
 
@@ -1163,6 +1227,9 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 
 **How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
 
+**Sources:** `spec/bessel.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
+
 ### bessel_k1e
 
 **In plain words:** Gives `exp(x)` times [bessel_kn](#bessel_kn). It does not fall to 0 for large `x`. This is the fixed order 1 form of [bessel_kne](#bessel_kne) (no `n` argument).
@@ -1181,6 +1248,9 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 **More detail:** The relative error is small everywhere. For example `bessel_k1e(1.0_f64)` is 1.636153486263258.
 
 **How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
+
+**Sources:** `spec/bessel.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
 
 ### spherical_bessel_j
 
@@ -1994,6 +2064,28 @@ The Lambert W function `W(x)` is the inverse of `w exp(w)`: it solves `w exp(w) 
 
 **What it is:** The Ada package `Ricemath_Special.Erf_Inv` now has `Erf_Inv`, `Erfc_Inv`, `Normal_Quantile`, `Normal_Quantile_Upper` and `Ln_Normal_Quantile`. All inputs and results have no unit. Errors: `Invalid_Input` for an input outside its domain, `No_Value` at the infinite ends, `No_Convergence` after 100 solver steps. Example: `Normal_Quantile (0.975)` gives 1.95996398454005 in `Long_Float`. See [the Ada page](https://github.com/ricemath/ricemath-special/blob/main/docs/ada.md).
 
+## Ada: Bessel and Airy functions
+
+**What it is:** The Ada packages `Ricemath_Special.Bessel` and `Ricemath_Special.Airy` now have these 33 functions of the C library: `airy`, `airy_ai`, `airy_ai_zeros`, `airy_aie`, `airy_aip`, `airy_aip_zeros`, `airy_aipe`, `airy_bi`, `airy_bi_zeros`, `airy_bie`, `airy_bip`, `airy_bip_zeros`, `airy_bipe`, `bessel_j0`, `bessel_j1`, `bessel_y0`, `bessel_y1`, `bessel_i0`, `bessel_i0e`, `bessel_i1`, `bessel_i1e`, `bessel_k0`, `bessel_k0e`, `bessel_k1`, `bessel_k1e`, `bessel_j_fill`, `bessel_y_fill`, `bessel_i_fill`, `bessel_ie_fill`, `bessel_k_fill`, `bessel_ke_fill`, `spherical_bessel_j` and `spherical_bessel_y`. All inputs and results have no unit. The fill and zeros functions are procedures that write into an array and give a `Status`. Errors: `Invalid_Input` for an input that is not finite or outside its domain, `No_Value` for a pole or an overflow. Example: `Airy_Ai (0.0)` gives 0.355028053887817 in `Long_Float`. See [the Ada page](https://github.com/ricemath/ricemath-special/blob/main/docs/ada.md).
+
+## JavaScript: Bessel and Airy functions
+
+**What it is:** The JavaScript wrapper in `wasm/` now has the 34 Airy and Bessel functions that it did not have: `airy`, `airy_ai`, `airy_ai_zeros`, `airy_aie`, `airy_aip`, `airy_aip_zeros`, `airy_aipe`, `airy_bi`, `airy_bi_zeros`, `airy_bie`, `airy_bip`, `airy_bip_zeros`, `airy_bipe`, `airy_scaled`, `bessel_i0`, `bessel_i0e`, `bessel_i1`, `bessel_i1e`, `bessel_i_fill`, `bessel_ie_fill`, `bessel_j0`, `bessel_j1`, `bessel_j_fill`, `bessel_k0`, `bessel_k0e`, `bessel_k1`, `bessel_k1e`, `bessel_k_fill`, `bessel_ke_fill`, `bessel_y0`, `bessel_y1`, `bessel_y_fill`, `spherical_bessel_j` and `spherical_bessel_y`. It also has `bessel_jn`, `bessel_yn`, `bessel_in`, `bessel_ine`, `bessel_kn` and `bessel_kne`. The member names are in camel case (`airyAi`, `besselJ0`, `besselJFill`). `airy` and `airy_scaled` return a `Float64Array` of four values; the fill and zeros functions return a `Float64Array` of `len` values. An invalid input throws `SpecialError` with kind `INVALID_INPUT`. These functions have no uncertain form in the C library, so JavaScript has none. See docs/wasm.md.
+
+## Fortran: Airy, Bessel and stable helper functions
+
+**What it is:** The Fortran module `ricemath_special` now has these 42 functions of the C library: `airy`, `airy_ai`, `airy_ai_zeros`, `airy_aie`, `airy_aip`, `airy_aip_zeros`, `airy_aipe`, `airy_bi`, `airy_bi_zeros`, `airy_bie`, `airy_bip`, `airy_bip_zeros`, `airy_bipe`, `airy_scaled`, `bessel_i0`, `bessel_i0e`, `bessel_i1`, `bessel_i1e`, `bessel_i_fill`, `bessel_ie_fill`, `bessel_j0`, `bessel_j1`, `bessel_j_fill`, `bessel_k0`, `bessel_k0e`, `bessel_k1`, `bessel_k1e`, `bessel_k_fill`, `bessel_ke_fill`, `bessel_y0`, `bessel_y1`, `bessel_y_fill`, `cosm1`, `expit`, `exprel`, `hypot3`, `log1mexp`, `log1pexp`, `log1pmx`, `log_expit`, `logaddexp`, `logit`. Each is a generic subroutine `rm_<name>` with a double and a single precision form, for example `call rm_airy_ai(x, result, status)`. `rm_airy` and `rm_airy_scaled` write four values (Ai, Ai', Bi, Bi') to `result(4)`. The fill and zeros subroutines fill the array `result(:)`; its size is the count. All inputs and results have no unit.
+
+**Errors:** an input that is not finite or is outside the domain gives the status `rm_invalid_input`; a pole or an overflow gives `rm_no_value`. The optional argument `detail` names the input. Example: `call rm_logit(2.0_c_double, r, status, det)` gives `rm_invalid_input` and `rm_detail_field(det)` is `p`.
+
+**Not in Fortran:** these functions have no uncertain form in the C library, so Fortran has none. The Bessel functions of whole order, the spherical Bessel functions and the other families that the module does not have are listed in `fortran/test/coverage.f90`, which fails when a C header function is neither in the module nor in its list. See [the Fortran page](https://github.com/ricemath/ricemath-special/blob/main/fortran/README.md).
+
+## Excel and R: Bessel, Airy and weighted log-sum functions
+
+**What it is:** The Excel add-in `excel/` now has the 40 Airy and Bessel functions of the C library, in `excel/src/airy_bessel.ts`: `SPECIAL.AIRY`, `SPECIAL.AIRY_SCALED`, `SPECIAL.AIRY_AI`, `SPECIAL.AIRY_AIP`, `SPECIAL.AIRY_BI`, `SPECIAL.AIRY_BIP`, `SPECIAL.AIRY_AIE`, `SPECIAL.AIRY_AIPE`, `SPECIAL.AIRY_BIE`, `SPECIAL.AIRY_BIPE`, the four `_ZEROS` functions, `SPECIAL.BESSEL_J0` and the other Bessel functions of order 0 and 1, `SPECIAL.BESSEL_JN`, `SPECIAL.BESSEL_YN`, `SPECIAL.BESSEL_IN`, `SPECIAL.BESSEL_INE`, `SPECIAL.BESSEL_KN`, `SPECIAL.BESSEL_KNE`, the six `_FILL` functions and `SPECIAL.SPHERICAL_BESSEL_J` and `SPECIAL.SPHERICAL_BESSEL_Y`. A function that gives a list (`AIRY`, `AIRY_SCALED`, the `_FILL` and `_ZEROS` functions) gives one row that spills into the cells to its right. None of these functions has a `_U` form, because the C library has no measured form for them. R now has `rm_logsumexp_weighted(x, w)`, which gives the named vector `c(value, sign)`; it was the only function of the C header that R did not have.
+
+**Errors:** an invalid input gives `#NUM!` in Excel and a condition of class `ricemath_invalid_input` in R.
+
 ## Faddeeva function, complex error functions and Voigt profile
 
 The Faddeeva function `w(z) = exp(-z^2) erfc(-i z)` is the complex error function in the scaled form that does not overflow in the upper half plane. The crate has no complex type: a complex number is a pair `(re, im)`. Its real part is the Voigt line profile, the shape of a spectral line that has both Gaussian (Doppler) and Lorentz (collision, natural) broadening. The profile has unit area; `sigma = 0` gives the Lorentz profile and `gamma = 0` the Gaussian profile. These functions are in the Rust module `ricemath_special::faddeeva`; no other language has them yet.
@@ -2333,6 +2425,9 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **How it fits:** Real-order companion of [bessel_in](#bessel_in) and [bessel_kn](#bessel_kn).
 
+**Sources:** `spec/bessel_real.yaml`: a citation of the spec was read. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
+
 ### bessel_j_nu
 
 **In plain words:** Gives the Bessel function J of real order `nu`. Use it for heat conduction in wedges and Airy-type solutions.
@@ -2355,6 +2450,9 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Uncertain form:** none. `bessel_j_nu` takes plain numbers only. The form with an uncertainty in `x` is `bessel_j_nu_u`.
 
+**Sources:** `spec/bessel_real_jy.yaml`: a citation of the spec was read. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
+
 ### bessel_y_nu
 
 **In plain words:** Gives the Bessel function Y of real order `nu`; it gives `-infinity` at `x = 0` for `nu >= 0`.
@@ -2376,6 +2474,9 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **How it fits:** Real-order companion of [bessel_jn](#bessel_jn) and [bessel_yn](#bessel_yn).
 
 **Uncertain form:** none. `bessel_y_nu` takes plain numbers only. The form with an uncertainty in `x` is `bessel_y_nu_u`.
+
+**Sources:** `spec/bessel_real_jy.yaml`: a citation of the spec was read. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
 
 ### bessel_jy_nu
 
@@ -2419,6 +2520,9 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **How it fits:** Real-order companion of [bessel_in](#bessel_in) and [bessel_kn](#bessel_kn).
 
+**Sources:** `spec/bessel_real.yaml`: a citation of the spec was read. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
+
 ### bessel_i_nu_scaled
 
 **In plain words:** Gives `exp(-x)` times [bessel_i_nu](#bessel_i_nu); it does not overflow for large `x`. Use it for the Matern covariance and the von Mises-Fisher distribution.
@@ -2438,6 +2542,9 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **More detail:** The relative error is at most 5e-15 (1e-13 near `x` = `nu`). For example `bessel_i_nu_scaled(0.5_f64, 1.0)` is 0.3449513138882446.
 
 **How it fits:** Real-order companion of [bessel_in](#bessel_in) and [bessel_kn](#bessel_kn).
+
+**Sources:** `spec/bessel_real.yaml`: a citation of the spec was read. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
 
 ### bessel_k_nu_scaled
 
@@ -2459,6 +2566,9 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **How it fits:** Real-order companion of [bessel_in](#bessel_in) and [bessel_kn](#bessel_kn).
 
+**Sources:** `spec/bessel_real.yaml`: a citation of the spec was read. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
+
 ### bessel_ik_nu
 
 **In plain words:** Gives `I` and `K` of real order in one call. Use it for the Matern covariance and the von Mises-Fisher distribution.
@@ -2479,6 +2589,297 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **How it fits:** Real-order companion of [bessel_in](#bessel_in) and [bessel_kn](#bessel_kn).
 
+## Distribution functions
+
+Probability, tail and quantile functions of common distributions (module `distributions`). They are thin calls of the incomplete gamma and beta functions. The beta distribution has no new name: use [beta_inc](#beta_inc) (cdf), `beta_inc_c` (upper tail) and [beta_inc_inv](#beta_inc_inv) (quantile). The tolerance is 1e-13 relative for the cdf and sf functions and 1e-12 for the quantiles, in the range of the reference table. An invalid input gives an invalid input error that names the argument. No `_u` form exists yet.
+
+**In Go, Ada, JavaScript and Excel:** the plain call comes first. Go: `special.Chi2Cdf(2.0, 2.0)` gives `(0.6321205588, nil)`; the other names are `Chi2Sf`, `ChiSquareQuantile`, `ChiSquareQuantileUpper`, `GammaDistCdf`, `GammaDistSf`, `GammaDistQuantile`, `PoissonCdf`, `PoissonSf`, `StudentTSf`, `StudentTPpf`, `StudentTTwoSidedQuantile`, `FQuantile`, `FQuantileUpper`, `BinomialSf` and `NegBinomialCdf` (checked by `ExampleChi2Cdf` in `go/example_test.go`). Ada: the generic package `Ricemath_Special.Distributions`, `D.Chi2_Cdf (2.0, 2.0)` gives a `Result` with the value; the names are the Rust names with capitals (`Student_T_Ppf`, `Neg_Binomial_Cdf`). JavaScript: `m.f64.chi2Cdf(2, 2)` gives 0.6321205588285577; the names are the Rust names in camel case (`studentTPpf`, `negBinomialCdf`). Excel: `=SPECIAL.CHI2_CDF(2,2)`; the names are the Rust names in capitals (`SPECIAL.STUDENT_T_PPF`); the page `docs/excel.md` has an example for each one, replayed by the gate. In every language an invalid input is an error that names the argument, and an infinite quantile or an overflow is a no-value error. All 16 functions are in these four languages; none is left out. Each language page has a section named "Distribution functions" (Excel: one section for each function). The tests replay `tests/data/distributions/distributions.tsv` in place.
+
+### chi2_cdf
+
+**In plain words:** Chance that a chi-square value with `k` degrees of freedom is at most `x`.
+
+**Inputs:** `x`: value, no unit, finite and at least 0. `k`: degrees of freedom, no unit, finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+**Method:** P(k/2, x/2) with `gamma_p`.
+
+**Example:** `chi2_cdf(2.0, 2.0)` gives 0.6321205588285577 (1 - e^-1).
+
+**How it fits:** Module `distributions`, signature `chi2_cdf(x, k)`.
+
+**Uncertain form:** none. `chi2_cdf` takes plain numbers only. Reason: the first-order `_u` form is a later row; quantiles have no first-order rule here.
+
+### chi2_sf
+
+**In plain words:** Chance that a chi-square value is above `x`: the p-value of a chi-square test.
+
+**Inputs:** `x`: value, no unit, finite and at least 0. `k`: degrees of freedom, finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+**Method:** Q(k/2, x/2) with `gamma_q`; a tiny tail keeps its digits.
+
+**Example:** `chi2_sf(100.0, 3.0)` gives 1.5541594313896049e-21.
+
+**How it fits:** Module `distributions`, signature `chi2_sf(x, k)`.
+
+**Uncertain form:** none. `chi2_sf` takes plain numbers only. Reason: the first-order `_u` form is a later row; quantiles have no first-order rule here.
+
+### chi_square_quantile
+
+**In plain words:** The `x` where the chi-square chance of at most `x` is `p`.
+
+**Inputs:** `p`: chance from 0 to 1. `k`: degrees of freedom, finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+**Method:** 2 times `gamma_p_inv(k/2, p)`.
+
+**Example:** `chi_square_quantile(0.95, 9.0)` gives 16.918977604620447.
+
+**How it fits:** Module `distributions`, signature `chi_square_quantile(p, k)`.
+
+**Uncertain form:** none. `chi_square_quantile` takes plain numbers only. Reason: the first-order `_u` form is a later row; quantiles have no first-order rule here.
+
+### chi_square_quantile_upper
+
+**In plain words:** The `x` where the chi-square chance of more than `x` is `q`: a critical value from a p-value.
+
+**Inputs:** `q`: upper-tail chance from 0 to 1. `k`: degrees of freedom, finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+**Method:** 2 times `gamma_q_inv(k/2, q)`.
+
+**Example:** `chi_square_quantile_upper(0.05, 9.0)` gives 16.918977604620447.
+
+**How it fits:** Module `distributions`, signature `chi_square_quantile_upper(q, k)`.
+
+**Uncertain form:** none. `chi_square_quantile_upper` takes plain numbers only. Reason: the first-order `_u` form is a later row; quantiles have no first-order rule here.
+
+### gamma_dist_cdf
+
+**In plain words:** Chance that a gamma value is at most `x`.
+
+**Inputs:** `x`: value in the unit of `scale`, finite and at least 0. `shape` and `scale`: finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+**Method:** P(shape, x/scale).
+
+**Example:** `gamma_dist_cdf(4.0, 2.0, 3.0)` gives 0.3849400110633042.
+
+**How it fits:** Module `distributions`, signature `gamma_dist_cdf(x, shape, scale)`.
+
+**Uncertain form:** none. `gamma_dist_cdf` takes plain numbers only. Reason: the first-order `_u` form is a later row; quantiles have no first-order rule here.
+
+### gamma_dist_sf
+
+**In plain words:** Chance that a gamma value is above `x`.
+
+**Inputs:** As `gamma_dist_cdf`.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+**Method:** Q(shape, x/scale).
+
+**Example:** `gamma_dist_sf(4.0, 2.0, 3.0)` gives 0.6150599889366958.
+
+**How it fits:** Module `distributions`, signature `gamma_dist_sf(x, shape, scale)`.
+
+**Uncertain form:** none. `gamma_dist_sf` takes plain numbers only. Reason: the first-order `_u` form is a later row; quantiles have no first-order rule here.
+
+### gamma_dist_quantile
+
+**In plain words:** The `x` where the gamma chance of at most `x` is `p`.
+
+**Inputs:** `p`: chance from 0 to 1. `shape` and `scale`: finite and greater than 0; the result has the unit of `scale`.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+**Method:** scale times `gamma_p_inv(shape, p)`.
+
+**Example:** `gamma_dist_quantile(0.3849400110633042, 2.0, 3.0)` gives 4.0.
+
+**How it fits:** Module `distributions`, signature `gamma_dist_quantile(p, shape, scale)`.
+
+**Uncertain form:** none. `gamma_dist_quantile` takes plain numbers only. Reason: the first-order `_u` form is a later row; quantiles have no first-order rule here.
+
+### poisson_cdf
+
+**In plain words:** Chance of at most `k` events when `mean` events are expected.
+
+**Inputs:** `k`: whole number of events, 0 or more. `mean`: expected count, finite and at least 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+**Method:** Q(k + 1, mean).
+
+**Example:** `poisson_cdf(3.0, 2.5)` gives 0.757576133133066.
+
+**How it fits:** Module `distributions`, signature `poisson_cdf(k, mean)`.
+
+**Uncertain form:** none. `poisson_cdf` takes plain numbers only. Reason: the first-order `_u` form is a later row; quantiles have no first-order rule here.
+
+### poisson_sf
+
+**In plain words:** Chance of more than `k` events when `mean` events are expected.
+
+**Inputs:** As `poisson_cdf`.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+**Method:** P(k + 1, mean).
+
+**Example:** `poisson_sf(3.0, 2.5)` gives 0.242423866866934.
+
+**How it fits:** Module `distributions`, signature `poisson_sf(k, mean)`.
+
+**Uncertain form:** none. `poisson_sf` takes plain numbers only. Reason: the first-order `_u` form is a later row; quantiles have no first-order rule here.
+
+### student_t_sf
+
+**In plain words:** Chance that a Student t value is above `t`.
+
+**Inputs:** `t`: finite, no unit. `df`: degrees of freedom, finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+**Method:** Built on `student_t_cdf` with the symmetry of the distribution.
+
+**Example:** `student_t_sf(0.0, 5.0)` gives 0.5.
+
+**How it fits:** Module `distributions`, signature `student_t_sf(t, df)`.
+
+**Uncertain form:** none. `student_t_sf` takes plain numbers only. Reason: the first-order `_u` form is a later row; quantiles have no first-order rule here.
+
+### student_t_ppf
+
+**In plain words:** The `t` where the chance of at most `t` is `p` (the Student t quantile; `student_t_quantile` of the task text).
+
+**Inputs:** `p`: chance, greater than 0 and less than 1. `df`: finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+**Method:** The smaller tail goes through `beta_inc_inv`; closed forms for `df` = 1 and 2. It fails with no value at `p` = 0 and 1.
+
+**Example:** `student_t_ppf(0.975, 326.0)` gives 1.9672675222597707.
+
+**How it fits:** Module `distributions`, signature `student_t_ppf(p, df)`.
+
+**Uncertain form:** none. `student_t_ppf` takes plain numbers only. Reason: the first-order `_u` form is a later row; quantiles have no first-order rule here.
+
+### student_t_two_sided_quantile
+
+**In plain words:** Critical value of a two-sided Student t interval.
+
+**Inputs:** `confidence`: from 0 to 1. `df`: finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+**Method:** `student_t_ppf((1 + confidence)/2, df)`.
+
+**Example:** `student_t_two_sided_quantile(0.95, 326.0)` gives 1.9672675222597707.
+
+**How it fits:** Module `distributions`, signature `student_t_two_sided_quantile(confidence, df)`.
+
+**Uncertain form:** none. `student_t_two_sided_quantile` takes plain numbers only. Reason: the first-order `_u` form is a later row; quantiles have no first-order rule here.
+
+### f_quantile
+
+**In plain words:** The `x` where the F chance of at most `x` is `p`.
+
+**Inputs:** `p`: from 0 to 1. `d1`, `d2`: degrees of freedom, finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+**Method:** `x = d2 y / (d1 (1 - y))` with `y` from `beta_inc_inv`.
+
+**Example:** `f_quantile(0.95, 2.0, 12.0)` gives 3.8852938346523928.
+
+**How it fits:** Module `distributions`, signature `f_quantile(p, d1, d2)`.
+
+**Uncertain form:** none. `f_quantile` takes plain numbers only. Reason: the first-order `_u` form is a later row; quantiles have no first-order rule here.
+
+### f_quantile_upper
+
+**In plain words:** The `x` where the F chance of more than `x` is `q` (an F critical value).
+
+**Inputs:** `q`: from 0 to 1. `d1`, `d2`: finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+**Method:** The complement inverse keeps the digits of a small `q`.
+
+**Example:** `f_quantile_upper(0.05, 2.0, 12.0)` gives 3.8852938346523928.
+
+**How it fits:** Module `distributions`, signature `f_quantile_upper(q, d1, d2)`.
+
+**Uncertain form:** none. `f_quantile_upper` takes plain numbers only. Reason: the first-order `_u` form is a later row; quantiles have no first-order rule here.
+
+### binomial_sf
+
+**In plain words:** Chance of more than `k` successes in `n` trials.
+
+**Inputs:** `k`, `n`: whole numbers, `n` at least 0. `p`: success chance from 0 to 1.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+**Method:** I_p(k + 1, n - k) with `beta_inc`; no 1 - cdf cancellation.
+
+**Example:** `binomial_sf(7.0, 10.0, 0.5)` gives 0.0546875.
+
+**How it fits:** Module `distributions`, signature `binomial_sf(k, n, p)`.
+
+**Uncertain form:** none. `binomial_sf` takes plain numbers only. Reason: the first-order `_u` form is a later row; quantiles have no first-order rule here.
+
+### neg_binomial_cdf
+
+**In plain words:** Chance of at most `k` failures before the `r`-th success.
+
+**Inputs:** `k`: whole number, 0 or more. `r`: finite and greater than 0. `p`: success chance from 0 to 1.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+**Method:** I_p(r, k + 1) with `beta_inc`.
+
+**Example:** `neg_binomial_cdf(2.0, 3.0, 0.5)` gives 0.5.
+
+**How it fits:** Module `distributions`, signature `neg_binomial_cdf(k, r, p)`.
 
 ## Real-order Bessel functions and Bessel zeros in other languages
 
@@ -2508,7 +2909,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 Small functions that avoid the loss of digits of plain `exp` and `ln`. They are in the module `ricemath_special::stable`, generic over `f32` and `f64`, and allocate nothing. Accuracy: 2 ulp.
 
-**In the C library:** each function is `rm_special_<name>(args, &out, &detail)` for `double` and `rm_special_<name>_f32` for `float`; the result code is 0 on success. `rm_special_logsumexp(x, len, &out, &detail)` takes a pointer and a length. `rm_special_logsumexp_weighted` also writes the sign of the sum. Python (`pyrmathspecial`), C# (`SpecialFunctions`), Java (`Special`) and Perl (`Math::RiceMath::Special::Stable`) have them too; `logsumexp` takes a sequence or array there. **In Go:** `special.Log1pExp(x)`, `special.LogSumExp(xs)` and the others are generic over `float32` and `float64`; a function with a limited input returns `(value, error)`; `LogSumExpWeighted` returns a struct with `Log` and `Sign`. Example: `special.Log1pExp(0.0)` prints `0.693147` (checked by `go/example_test.go`). **In Ada:** the generic package `Ricemath_Special.Stable` (`Log1p_Exp`, `Log_Sum_Exp (Xs)`, `Logit` and the others) works for any float type, so it gives both 32-bit and 64-bit forms; a limited input returns a `Result`. **In JavaScript and WebAssembly:** `special.f64.log1pexp(x)` and `special.f32.log1pexp(x)`; `logsumexp` takes an array and `logsumexpWeighted` returns `{log, sign}`. **In Excel:** `LOG1PEXP(x)`, `LOGSUMEXP(range)` (one range), `LOGSUMEXP_WEIGHTED(xs, weights)` (one row: ln|s| and the sign) and the others. Every function of the Rust note is in these four languages; none is left out. MATLAB and Octave, R, Fortran, COBOL and the Excel XLL do not have them yet.
+**In the C library:** each function is `rm_special_<name>(args, &out, &detail)` for `double` and `rm_special_<name>_f32` for `float`; the result code is 0 on success. `rm_special_logsumexp(x, len, &out, &detail)` takes a pointer and a length. `rm_special_logsumexp_weighted` also writes the sign of the sum. Python (`pyrmathspecial`), C# (`SpecialFunctions`), Java (`Special`) and Perl (`Math::RiceMath::Special::Stable`) have them too; `logsumexp` takes a sequence or array there. R has `rm_logsumexp(x)` and `rm_logsumexp_weighted(x, w)`; the second gives a named vector `c(value, sign)`. **In Go:** `special.Log1pExp(x)`, `special.LogSumExp(xs)` and the others are generic over `float32` and `float64`; a function with a limited input returns `(value, error)`; `LogSumExpWeighted` returns a struct with `Log` and `Sign`. Example: `special.Log1pExp(0.0)` prints `0.693147` (checked by `go/example_test.go`). **In Ada:** the generic package `Ricemath_Special.Stable` (`Log1p_Exp`, `Log_Sum_Exp (Xs)`, `Logit` and the others) works for any float type, so it gives both 32-bit and 64-bit forms; a limited input returns a `Result`. **In JavaScript and WebAssembly:** `special.f64.log1pexp(x)` and `special.f32.log1pexp(x)`; `logsumexp` takes an array and `logsumexpWeighted` returns `{log, sign}`. **In Excel:** `LOG1PEXP(x)`, `LOGSUMEXP(range)` (one range), `LOGSUMEXP_WEIGHTED(xs, weights)` (one row: ln|s| and the sign) and the others. Every function of the Rust note is in these four languages; none is left out. MATLAB and Octave, Fortran, COBOL and the Excel XLL do not have them yet.
 
 #### log1pexp
 
@@ -2854,6 +3255,8 @@ Small functions that avoid the loss of digits of plain `exp` and `ln`. They are 
 
 The polylogarithm `Li_s(x)` is the sum of `x^n / n^s` for `n = 1, 2, ...`. The Fermi-Dirac integral `F_s(x)` gives the carrier density of a degenerate gas; the Bose-Einstein integral `G_s(x)` gives the density of a Bose gas. They are linked by `F_s(x) = -Li_{s+1}(-e^x)` and `G_s(x) = Li_{s+1}(e^x)`. Both integrals include the factor `1/Gamma(s+1)`: some physics texts leave it out, so multiply by `Gamma(s+1)` to get their integral. The functions work for `f32` and `f64`. See `docs/expansion/polylog-and-fermi-dirac-rs.md`.
 
+**Uncertain form:** none. `neg_binomial_cdf` takes plain numbers only. Reason: the first-order `_u` form is a later row; quantiles have no first-order rule here.
+
 ### polylog
 
 **In plain words:** Gives the polylogarithm `Li_s(x)` of real order `s` for real `x` up to 1.
@@ -2976,9 +3379,21 @@ The polylogarithm `Li_s(x)` is the sum of `x^n / n^s` for `n = 1, 2, ...`. The F
 
 **How it fits:** `G_s(x) = Li_{s+1}(e^x)`; [polylog](#polylog) and [fermi_dirac](#fermi_dirac) are the related functions.
 
+## Hypergeometric functions and polylogarithm in other languages
+
+The functions `hyp1f1`, `hyp1f1_regularized`, `hyperu`, `ln_hyp1f1`, `hyp2f1`, `hyp2f1_regularized`, `polylog`, `fermi_dirac`, `fermi_dirac_minus_half`, `fermi_dirac_half`, `fermi_dirac_three_halves` and `bose_einstein` are also in the C library (`rm_special_<name>` and `rm_special_<name>_f32`), C#, Java, Python (ctypes and pyo3) and MATLAB and Octave. The plain call comes first: the inputs are real numbers with no unit, the result is one real number.
+
+**Errors:** an input outside the region of the function gives the usual invalid-input error of the language. A point where the library cannot reach the stated accuracy gives the no-value error with the reason "not supported". It is never a NaN without a message.
+
+**Pair result:** `ln_hyp1f1` gives two numbers: the natural logarithm of the absolute value of M, and the sign of M. C writes both into a buffer of two values; Java and C# give an array of two; Python gives a tuple.
+
+**Guaranteed region:** see the table of each Rust note: `docs/expansion/kummer-hypergeometric-rs.md`, `docs/expansion/gauss-hypergeometric-rs.md` and `docs/expansion/polylog-and-fermi-dirac-rs.md`.
+
+**Not yet in these languages:** Perl, R, Fortran, COBOL, Excel (XLL) and the other bindings. The `_u` and `_propagate` forms are not in the C library for these functions yet.
+
 ## Fresnel and trigonometric integrals
 
-These functions are in the modules `ricemath_special::fresnel` and `ricemath_special::trig_integrals`. They take `f32` or `f64`. The arguments are plain real numbers with no unit. The values are within 4 ulp of the exact value, except near a zero of `Ci` or `Chi`, where the error is absolute and below 2e-16. The measured error and the method are in `docs/expansion/fresnel-and-trig-integrals-rs.md`. The forms for measured arguments (`_u` and `_propagate`) exist for `fresnel_c`, `fresnel_s`, `sin_integral`, `cos_integral`, `sinh_integral` and `cosh_integral`.
+These functions are in the modules `ricemath_special::fresnel` and `ricemath_special::trig_integrals`. They take `f32` or `f64`. The arguments are plain real numbers with no unit. The values are within 4 ulp of the exact value, except near a zero of `Ci` or `Chi`, where the error is absolute and below 2e-16. The measured error and the method are in `docs/expansion/fresnel-and-trig-integrals-rs.md`. The forms for measured arguments (`_u` and `_propagate`) exist for `fresnel_c`, `fresnel_s`, `sin_integral`, `cos_integral`, `sinh_integral` and `cosh_integral`. Languages: C, Python, R and MATLAB (single results), Go and JavaScript (all functions; Go `Fresnel` and `SinCosIntegral` return a struct, JavaScript `fresnel` and `sinCosIntegral` return an array). Ada and the Excel add-in do not have them yet: see docs/ada.md and docs/excel.md.
 
 ### fresnel_c
 
@@ -3254,10 +3669,308 @@ These functions are in the modules `ricemath_special::fresnel` and `ricemath_spe
 - C: all 19 functions, each with an `_f32` form. These are `fresnel_c`, `fresnel_s`, `fresnel_f`, `fresnel_g`, `sin_integral`, `sin_integral_si`, `cos_integral`, `cos_integral_cin`, `sinh_integral`, `cosh_integral`, `trig_integral_f`, `trig_integral_g`, `expint_ein`, `expint_ei`, `expint_ei_scaled`, `log_integral`, `log_integral_offset`, and the pairs `fresnel` and `sin_cos_integral`. A pair has two out-pointers `out_a` and `out_b`: `(S, C)` for `fresnel` and `(Si, Ci)` for `sin_cos_integral`. Call `rm_special_fresnel_c(1.0, &y, NULL)` first; it gives `0.7798934003768228`.
 - Python: all 19 functions with `_f32` forms, through ctypes and pyo3. A pair is a tuple of two floats, for example `special.fresnel(1.0)`.
 - R and MATLAB and Octave: the 17 single-result functions. They are not offered for the two pairs `fresnel` and `sin_cos_integral`: the generators of these two languages read only functions with one result pointer.
-- Not yet added: C#, Java, Perl, Fortran, COBOL and the Excel XLL. Their generators or hand-written wrappers do not yet know the new C functions.
+- Not yet added: C#, Java, Fortran, COBOL and the Excel XLL. Their generators or hand-written wrappers do not yet know the new C functions.
+- Perl: the 34 Airy and Bessel functions of the C library are in `Math::RiceMath::Special`, each with an `_f32` form: the single-result functions return one number; `airy`, `airy_scaled`, the `*_zeros` functions and the `*_fill` functions return a list. The C library has no uncertain form for them, so a `{ value, std_dev }` record gives `InvalidInput`. See docs/perl.md.
 
 **Errors:** An input outside the limits gives the status `invalid_input`; a result that overflows gives `no_value`. A null out-pointer gives `null_pointer` and writes nothing. A panic never crosses the C call.
 
 **Example:** In Python `pyrmathspecial.expint_ei(1.0)` gives `1.895117816355937`.
 
 **How it fits:** The values are the same as in Rust; the reference files in `tests/data` are replayed by the tests of the C library, Python, R and Octave.
+
+## Bessel functions of real order and Bessel zeros in other languages
+
+**What it is:** The Rust functions of the modules `bessel_real` and `bessel_zeros` are now in the C library and in some languages over it. `bessel_j_nu`, `bessel_y_nu`, `bessel_i_nu`, `bessel_k_nu`, `bessel_i_nu_scaled` and `bessel_k_nu_scaled` take the order `nu` and `x`, both real numbers with no unit (`|nu| <= 200`, `0 <= x <= 100000`). The result has no unit. `bessel_jy_nu` and `bessel_ik_nu` give a pair. `bessel_j_zero`, `bessel_y_zero` and `bessel_j_prime_zero` take the order `n` and the index `k` (both whole numbers, `n <= 100`, `1 <= k <= 1000`) and give the k-th positive zero. `bessel_j_zeros` fills a buffer with the first zeros of `J_n`.
+
+**Which languages have them:**
+- C: all 8 real-order functions and the 4 zero functions, each with an `_f32` form. Call `rm_special_bessel_j_zero(0, 1, &y, NULL)` first; it gives `2.404825557695773`. A pair has two out-pointers `out_a` and `out_b`: `(J, Y)` for `bessel_jy_nu` and `(I, K)` for `bessel_ik_nu`. `bessel_j_zeros` takes `n`, a buffer `out` and its length `len`.
+- C#: the same functions, through the generated bindings.
+- MATLAB and Octave: the 6 single-result real-order functions and `bessel_j_zero`, `bessel_y_zero` and `bessel_j_prime_zero`. They are not offered for the two pairs and for `bessel_j_zeros`: the generator reads only functions with one result pointer.
+- R: the 6 single-result real-order functions. R does not offer the two pairs, `bessel_j_zero`, `bessel_y_zero`, `bessel_j_prime_zero` and `bessel_j_zeros`: its generator reads one result pointer, and the zero functions take two whole numbers or a buffer.
+- Java: all 8 real-order functions and the 4 zero functions, each with a `float` form (the name ends in `F32` when the call has no `float` argument). A failure throws `SpecialException`.
+- Python: all 8 real-order functions and the 4 zero functions, each with an `_f32` form, through the C library. The compiled module of the wheel does not have them yet: `pyrmathspecial.bessel_j_zero(0, 1)` gives `2.404825557695773`. A failure raises `InvalidInputError` or `NoValueError`; "not supported" is a `NoValueError` with that text.
+- Perl: the same functions through `Math::RiceMath::Special::Bessel` (`perl/t/12-bessel.t`).
+- Fortran: `rm_bessel_j_nu`, `rm_bessel_y_nu`, `rm_bessel_i_nu`, `rm_bessel_k_nu`, `rm_bessel_i_nu_scaled`, `rm_bessel_k_nu_scaled`, `rm_bessel_jy_nu`, `rm_bessel_ik_nu`, `rm_bessel_j_zero`, `rm_bessel_y_zero`, `rm_bessel_j_prime_zero` and `rm_bessel_j_zeros`, each with a `real(c_double)` and a `real(c_float)` form under one generic name. `call rm_bessel_j_zero(0, 1, r, status)` gives `r = 2.404825557695773`. A failure is a non-zero `status`; "not supported" is `rm_no_value` or `rm_invalid_input` with the text in `detail`.
+- COBOL: all 12 functions by `CALL "rm_special_bessel_j_zero" USING BY VALUE WS-N BY VALUE WS-K BY REFERENCE WS-R BY REFERENCE RM-DETAIL RETURNING WS-RC` (and the same for the others, in the `_f32` form through the shim of `cobol/tools/gen_dispatch.py`). The return value is the status.
+- Excel XLL: `SPECIAL.BESSEL_J_NU`, `BESSEL_Y_NU`, `BESSEL_I_NU`, `BESSEL_K_NU`, `BESSEL_I_NU_SCALED`, `BESSEL_K_NU_SCALED`, `BESSEL_J_ZERO`, `BESSEL_Y_ZERO` and `BESSEL_J_PRIME_ZERO`. A refused input, including "not supported", gives `#NUM!`. The pairs `bessel_jy_nu` and `bessel_ik_nu` and the fill `bessel_j_zeros` are not offered: a worksheet cell holds one value, and the single functions give the same numbers.
+- Not yet added: the compiled module of the Python wheel (pyo3). Its wrappers are written by hand and were not changed in this step; only the C-library layer of Python has these functions.
+- The `_u` forms of the six real-order functions are not in the C library. The generators of C#, R and MATLAB require a `_propagate` function for each measured form, and the Rust module has none.
+
+**Errors:** An input outside the limits gives the status `invalid_input`. A region that the Rust code does not answer ("not supported", for example `J` at `x = 0` with a negative order that is not whole) gives the status `no_value` and the text "not supported" in the detail; in R it is the condition `ricemath_no_value`. An order `n` above 100 or an index outside 1 to 1000 gives `invalid_input` with the text "not supported". A null out-pointer gives `null_pointer` and writes nothing. A panic never crosses the C call.
+
+**Example:** In C, `rm_special_bessel_j_zero(0, 1, &y, NULL)` gives `y = 2.404825557695773`; the tests of C, Python, Perl, Fortran and COBOL check this value.
+
+**How it fits:** The values are the same as in Rust; the reference files `tests/data/bessel_real/ik.tsv`, `jy.tsv` and `tests/data/bessel_zeros/zeros.tsv` are replayed in place by `python/tests/test_bessel_real.py` (Python) and `capi/tests/bessel_real_zeros.rs` (C library, with the zero table) and `r/tests/testthat/test-bessel-real.R` (R, the J and Y table), `fortran/test/bessel_real.f90` (Fortran) and `cobol/tests/bessel_real.cob` (COBOL), which replay all three files.
+
+## Zeta function of complex argument, Hardy Z, zeros of zeta and Dirichlet L-functions
+
+These functions compute the Riemann zeta function and the Dirichlet L-functions for a complex number `s`, the real function `Z(t)` whose zeros are the zeros of zeta on the line `Re s = 1/2`, and the places of these zeros. Plots of the zeros of zeta, studies of the distribution of primes and checks of number theory results need them. They are in the Rust module `zeta_complex`, in the C library (`rm_special_zeta_complex` and the names of the same pattern, with `_f32` forms), in C#, Go, Ada and JavaScript (`ZetaComplex`, `HurwitzZetaComplex`, `RiemannSiegelTheta`, `HardyZ`, `GramPoint`, `ZetaZero`, `StieltjesGamma`, `DirichletL` and the character type). Excel does not have them, because a pair or a character record does not fit one cell. Ada has all but `riemann_siegel_theta_u` and `hardy_z_u`. The other languages do not have them yet. In C and C# a complex result is a pair of two values, and a Dirichlet character is given by its Conrey label `q`, `n`. A complex number is a pair `(re, im)`.
+
+### zeta_complex
+
+**In plain words:** Gives the Riemann zeta function `zeta(s)` for a complex `s = re + i im`.
+
+**Inputs:**
+- `re`, `im`: the real and imaginary part of `s`, no unit, `|re| <= 200`, `|im| <= 10000`
+
+**Result:** The pair `(Re zeta, Im zeta)`, no unit. The negative even integers give exactly `(0, 0)`.
+
+**It fails when:** an input is not finite or outside the range (invalid input), `s = 1` (no value, the pole), or the result is above the largest finite value (no value).
+
+**Method:** The Euler-Maclaurin sum for `re >= 0`; the functional equation, computed with logarithms so that sine and Gamma do not overflow, for `re < 0`.
+
+**More detail:** The relative error is below 6e-14 for `|im| <= 100` and below 3e-11 up to `|im| = 10000` in the tests. For example `zeta_complex(2.0_f64, 0.0)` is `(1.6449340668482264, 0.0)`.
+
+**How it fits:** [hurwitz_zeta_complex](#hurwitz_zeta_complex) is the general case; [hardy_z](#hardy_z) is `zeta` on the critical line as a real function.
+
+**Uncertain form:** none. This function takes plain numbers only. Reason: the result is a complex pair and the crate has no measured type for a pair.
+
+### hurwitz_zeta_complex
+
+**In plain words:** Gives the Hurwitz zeta function `zeta(s, a)` for a complex `s` and a real `a > 0`.
+
+**Inputs:**
+- `re`, `im`: the real and imaginary part of `s`, no unit, `0 <= re <= 200`, `|im| <= 10000`
+- `a`: the shift, no unit, `0 < a <= 1000`
+
+**Result:** The pair `(Re, Im)`, no unit.
+
+**It fails when:** an input is not finite or outside the range (invalid input), or `s = 1` (no value).
+
+**Method:** The Euler-Maclaurin sum with 14 correction terms.
+
+**More detail:** The relative error is below 4e-12 in the tests. For example `hurwitz_zeta_complex(2.0_f64, 0.0, 0.5)` is `pi^2 / 2`.
+
+**How it fits:** [dirichlet_l](#dirichlet_l) is a sum of these values.
+
+**Uncertain form:** none. This function takes plain numbers only. Reason: the result is a complex pair.
+
+### riemann_siegel_theta
+
+**In plain words:** Gives the phase `theta(t)` that turns `zeta(1/2 + i t)` into a real number.
+
+**Inputs:**
+- `t`: height on the critical line, no unit, `|t| <= 1000000`
+
+**Result:** `theta(t)` in radians. It is odd in `t`.
+
+**It fails when:** `t` is not finite or `|t| > 10^6` (invalid input).
+
+**Method:** `Im ln Gamma(1/4 + i t/2) - (t/2) ln pi`; for `|t| >= 50` the asymptotic series.
+
+**More detail:** The error is below 1e-15 times `max(1, |theta|)` in the tests.
+
+**How it fits:** [hardy_z](#hardy_z) and [gram_point](#gram_point) use it.
+
+**Uncertain form:** `riemann_siegel_theta_u`, with a central-difference slope (first order rule). **Limits that give a warning:** finite t; a value within 2 std_dev of a limit gives a near_limit warning. **Corners and jumps:** none.
+
+### hardy_z
+
+**In plain words:** Gives the real function `Z(t) = exp(i theta(t)) zeta(1/2 + i t)`, which is zero where zeta has a zero on the critical line.
+
+**Inputs:**
+- `t`: height on the critical line, no unit, `|t| <= 1000000`
+
+**Result:** `Z(t)`, no unit. It is real and even.
+
+**It fails when:** `t` is not finite or `|t| > 10^6` (invalid input).
+
+**Method:** The Euler-Maclaurin sum below `t = 10000`; the Riemann-Siegel sum with three correction terms from there on.
+
+**More detail:** The absolute error is below 3e-13 for `t <= 1000`, below 3e-10 at `t = 10000` and below 6e-10 up to `t = 10^6`. In `f64` the phase `t ln n` has an absolute error of about `1e-16 t ln n`; at `t = 10^6` about 7 of its 16 digits are lost.
+
+**How it fits:** [zeta_zero](#zeta_zero) finds the zeros of this function.
+
+**Uncertain form:** `hardy_z_u`, with a central-difference slope (first order rule). **Limits that give a warning:** finite t within the measured range; a value within 2 std_dev of a limit gives a near_limit warning. **Corners and jumps:** none.
+
+### gram_point
+
+**In plain words:** Gives the Gram point `g_n`, where `theta(t) = n pi`.
+
+**Inputs:**
+- `n`: the index, no unit, `-1 <= n <= 10001`
+
+**Result:** The height `g_n`, no unit. `g_0` is 17.8456.
+
+**It fails when:** `n` is outside the range (invalid input).
+
+**Method:** A safeguarded Newton iteration on `theta`.
+
+**More detail:** The values agree with mpmath to 1e-8 or better in the tests.
+
+**How it fits:** [zeta_zero](#zeta_zero) brackets the zeros by Gram points.
+
+**Uncertain form:** none. This function takes plain numbers only. Reason: `n` is an integer.
+
+### zeta_zero
+
+**In plain words:** Gives the height `t` of the `n`-th zero of zeta on the line `Re s = 1/2`.
+
+**Inputs:**
+- `n`: the number of the zero, no unit, `1 <= n <= 10000`
+
+**Result:** The height `t` of the zero `1/2 + i t`. `zeta_zero(1)` is 14.134725141734694.
+
+**It fails when:** `n` is 0 or above 10000 (invalid input), or the count of sign changes of `Z` in the Gram block does not agree with `n` (no convergence). It never returns a wrong index.
+
+**Method:** The zero is bracketed by good Gram points; a block with fewer sign changes than expected is scanned again with smaller steps; the zero is refined on `Z`.
+
+**More detail:** The 200 zeros of the tests, among them the zeros near `n = 127` where the law of Gram fails, agree with mpmath to 1e-7.
+
+**How it fits:** It uses [hardy_z](#hardy_z) and [gram_point](#gram_point).
+
+**Uncertain form:** none. This function takes plain numbers only. Reason: `n` is an integer.
+
+### stieltjes_gamma
+
+**In plain words:** Gives the Stieltjes constant `gamma_k`, a coefficient of the series of zeta at its pole `s = 1`.
+
+**Inputs:**
+- `k`: the index, no unit, `0 <= k <= 20`
+
+**Result:** `gamma_k`, no unit. `gamma_0` is 0.5772156649015329.
+
+**It fails when:** `k > 20` (invalid input).
+
+**Method:** A table that the generator in `tools/oracle` makes with mpmath.
+
+**More detail:** Each value is the nearest `f64`.
+
+**How it fits:** It describes the behaviour of [zeta_complex](#zeta_complex) near `s = 1`.
+
+**Uncertain form:** none. This function takes plain numbers only. Reason: `k` is an integer.
+
+### dirichlet_l
+
+**In plain words:** Gives the Dirichlet L-function `L(s, chi)` of a character `chi` for a complex `s`.
+
+**Inputs:**
+- `re`, `im`: the real and imaginary part of `s`, no unit, `0 <= re <= 100`, `|im| <= 1000`
+- `chi`: a `DirichletCharacter::new(q, n)` with the label of Conrey, `1 <= q <= 1000`, `gcd(n, q) = 1`
+
+**Result:** The pair `(Re L, Im L)`, no unit. `L(2, chi_4)` is Catalan's constant 0.915965594177219; `L(1, chi_4)` is `pi/4`.
+
+**It fails when:** an input is not finite or outside the range (invalid input), or `s = 1` for the principal character (no value, the pole).
+
+**Method:** `q^-s Sum chi(a) zeta(s, a/q)`; at `s = 1` for a character that is not principal `-(1/q) Sum chi(a) digamma(a/q)`. The character has the methods `value`, `is_principal`, `is_even`, `order` and `conductor`.
+
+**More detail:** The relative error is below 1e-9 in the tests. The functional equation for `re < 0` is not implemented.
+
+**How it fits:** It sums [hurwitz_zeta_complex](#hurwitz_zeta_complex).
+
+**Uncertain form:** none. This function takes plain numbers only. Reason: the result is a complex pair.
+
+**When not to use this:** Use another tool for more than 15 digits, for zeros at great height and for formal proofs: PARI/GP, mpmath, FLINT or SageMath.
+
+
+## Bulk table functions without a longer section
+
+These functions of the bulk table have a short section here: a plain-words line, the inputs and the sources. Their long description is in the Rust docs of the function.
+
+#### binomial
+
+**In plain words:** Gives the binomial coefficient: the number of ways to choose `k` items from `n`, for real `n` and `k`.
+
+**Inputs:** `n`, `k`. The value and the failures are those of the plain function `binomial`.
+
+**Sources:** `spec/binomial.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
+
+#### ln_binomial
+
+**In plain words:** Gives the natural logarithm of the binomial coefficient. Use it when the coefficient is too big to store.
+
+**Inputs:** `n`, `k`. The value and the failures are those of the plain function `ln_binomial`.
+
+**Sources:** `spec/binomial.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
+
+#### ln_pochhammer
+
+**In plain words:** Gives the natural logarithm of the rising product `x (x+1) ... (x+n-1)`. Use it when the product is too big to store.
+
+**Inputs:** `x`, `n`. The value and the failures are those of the plain function `ln_pochhammer`.
+
+**Sources:** `spec/binomial.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
+
+#### expint_e1
+
+**In plain words:** Gives the exponential integral E1 of `x`, the integral from `x` to infinity of exp(-t)/t.
+
+**Inputs:** `x`. The value and the failures are those of the plain function `expint_e1`.
+
+**Sources:** `spec/expint.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
+
+#### student_t_cdf
+
+**In plain words:** Gives the chance that a Student t variable with `df` degrees of freedom is at or below `t`.
+
+**Inputs:** `df`, `t`. The value and the failures are those of the plain function `student_t_cdf`.
+
+**Sources:** `spec/beta_distributions.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
+
+#### normal_quantile
+
+**In plain words:** Gives the value `x` where the normal distribution has the lower chance `p`. It is the inverse of `normal_cdf`.
+
+**Inputs:** `p`. The value and the failures are those of the plain function `normal_quantile`.
+
+**Sources:** `spec/normal_quantile.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
+
+#### normal_quantile_upper
+
+**In plain words:** Gives the value `x` where the normal distribution has the upper chance `q`. Use it for a small upper tail.
+
+**Inputs:** `q`. The value and the failures are those of the plain function `normal_quantile_upper`.
+
+**Sources:** `spec/normal_quantile.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
+
+#### ln_normal_quantile
+
+**In plain words:** Gives the value `x` where the logarithm of the normal lower chance is `ln_p`. Use it when the chance is too small to store.
+
+**Inputs:** `ln_p`. The value and the failures are those of the plain function `ln_normal_quantile`.
+
+**Sources:** `spec/normal_quantile.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
+
+#### erfi
+
+**In plain words:** Gives the imaginary error function: erf of an imaginary argument, divided by i.
+
+**Inputs:** `x`. The value and the failures are those of the plain function `erfi`.
+
+**Sources:** `spec/erfi_normal.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
+
+#### ln_erfc
+
+**In plain words:** Gives the natural logarithm of erfc(x) without underflow in the tail.
+
+**Inputs:** `x`. The value and the failures are those of the plain function `ln_erfc`.
+
+**Sources:** `spec/erfi_normal.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
+
+#### normal_cdf
+
+**In plain words:** Gives the chance that a standard normal variable is at or below `x`.
+
+**Inputs:** `x`. The value and the failures are those of the plain function `normal_cdf`.
+
+**Sources:** `spec/erfi_normal.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
+
+#### ln_normal_cdf
+
+**In plain words:** Gives the natural logarithm of the standard normal chance at or below `x`. It does not underflow in the tail.
+
+**Inputs:** `x`. The value and the failures are those of the plain function `ln_normal_cdf`.
+
+**Sources:** `spec/erfi_normal.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+

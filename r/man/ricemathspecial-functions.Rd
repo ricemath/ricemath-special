@@ -42,6 +42,38 @@
 \alias{rm_beta_inc_f32}
 \alias{rm_beta_inc_inv}
 \alias{rm_beta_inc_inv_f32}
+\alias{rm_chi2_cdf}
+\alias{rm_chi2_cdf_f32}
+\alias{rm_chi2_sf}
+\alias{rm_chi2_sf_f32}
+\alias{rm_chi_square_quantile}
+\alias{rm_chi_square_quantile_f32}
+\alias{rm_chi_square_quantile_upper}
+\alias{rm_chi_square_quantile_upper_f32}
+\alias{rm_poisson_cdf}
+\alias{rm_poisson_cdf_f32}
+\alias{rm_poisson_sf}
+\alias{rm_poisson_sf_f32}
+\alias{rm_student_t_sf}
+\alias{rm_student_t_sf_f32}
+\alias{rm_student_t_ppf}
+\alias{rm_student_t_ppf_f32}
+\alias{rm_student_t_two_sided_quantile}
+\alias{rm_student_t_two_sided_quantile_f32}
+\alias{rm_gamma_dist_cdf}
+\alias{rm_gamma_dist_cdf_f32}
+\alias{rm_gamma_dist_sf}
+\alias{rm_gamma_dist_sf_f32}
+\alias{rm_gamma_dist_quantile}
+\alias{rm_gamma_dist_quantile_f32}
+\alias{rm_f_quantile}
+\alias{rm_f_quantile_f32}
+\alias{rm_f_quantile_upper}
+\alias{rm_f_quantile_upper_f32}
+\alias{rm_binomial_sf}
+\alias{rm_binomial_sf_f32}
+\alias{rm_neg_binomial_cdf}
+\alias{rm_neg_binomial_cdf_f32}
 \alias{rm_log1pexp}
 \alias{rm_log1pexp_f32}
 \alias{rm_log1mexp}
@@ -82,6 +114,8 @@
 \alias{rm_hypot3_f32}
 \alias{rm_logsumexp}
 \alias{rm_logsumexp_f32}
+\alias{rm_logsumexp_weighted}
+\alias{rm_logsumexp_weighted_f32}
 \alias{rm_erfi}
 \alias{rm_erfi_f32}
 \alias{rm_ln_erfc}
@@ -216,6 +250,78 @@
 \alias{rm_airy_bi_zeros_f32}
 \alias{rm_airy_bip_zeros}
 \alias{rm_airy_bip_zeros_f32}
+\alias{rm_hyp1f1}
+\alias{rm_hyp1f1_f32}
+\alias{rm_hyp1f1_regularized}
+\alias{rm_hyp1f1_regularized_f32}
+\alias{rm_hyperu}
+\alias{rm_hyperu_f32}
+\alias{rm_polylog}
+\alias{rm_polylog_f32}
+\alias{rm_fermi_dirac}
+\alias{rm_fermi_dirac_f32}
+\alias{rm_fermi_dirac_minus_half}
+\alias{rm_fermi_dirac_minus_half_f32}
+\alias{rm_fermi_dirac_half}
+\alias{rm_fermi_dirac_half_f32}
+\alias{rm_fermi_dirac_three_halves}
+\alias{rm_fermi_dirac_three_halves_f32}
+\alias{rm_bose_einstein}
+\alias{rm_bose_einstein_f32}
+\alias{rm_lambert_w0}
+\alias{rm_lambert_w0_f32}
+\alias{rm_lambert_wm1}
+\alias{rm_lambert_wm1_f32}
+\alias{rm_wright_omega}
+\alias{rm_wright_omega_f32}
+\alias{rm_lambert_w0_prime}
+\alias{rm_lambert_w0_prime_f32}
+\alias{rm_lambert_wm1_prime}
+\alias{rm_lambert_wm1_prime_f32}
+\alias{rm_wright_omega_prime}
+\alias{rm_wright_omega_prime_f32}
+\alias{rm_lambert_w0_branch}
+\alias{rm_lambert_w0_branch_f32}
+\alias{rm_lambert_wm1_branch}
+\alias{rm_lambert_wm1_branch_f32}
+\alias{rm_lambert_w0_prime_branch}
+\alias{rm_lambert_w0_prime_branch_f32}
+\alias{rm_lambert_wm1_prime_branch}
+\alias{rm_lambert_wm1_prime_branch_f32}
+\alias{rm_faddeeva_w}
+\alias{rm_faddeeva_w_f32}
+\alias{rm_erf_complex}
+\alias{rm_erf_complex_f32}
+\alias{rm_erfc_complex}
+\alias{rm_erfc_complex_f32}
+\alias{rm_erfi_complex}
+\alias{rm_erfi_complex_f32}
+\alias{rm_zeta_complex}
+\alias{rm_zeta_complex_f32}
+\alias{rm_hurwitz_zeta_complex}
+\alias{rm_hurwitz_zeta_complex_f32}
+\alias{rm_riemann_siegel_theta}
+\alias{rm_riemann_siegel_theta_f32}
+\alias{rm_hardy_z}
+\alias{rm_hardy_z_f32}
+\alias{rm_gram_point}
+\alias{rm_gram_point_f32}
+\alias{rm_zeta_zero}
+\alias{rm_zeta_zero_f32}
+\alias{rm_stieltjes_gamma}
+\alias{rm_stieltjes_gamma_f32}
+\alias{rm_dirichlet_l}
+\alias{rm_dirichlet_l_f32}
+\alias{rm_dirichlet_character_value}
+\alias{rm_dirichlet_character_value_f32}
+\alias{rm_voigt_profile}
+\alias{rm_voigt_profile_f32}
+\alias{rm_voigt_profile_dx}
+\alias{rm_voigt_profile_dx_f32}
+\alias{rm_voigt_profile_dsigma}
+\alias{rm_voigt_profile_dsigma_f32}
+\alias{rm_voigt_profile_dgamma}
+\alias{rm_voigt_profile_dgamma_f32}
 \alias{rm_fresnel_c}
 \alias{rm_fresnel_c_f32}
 \alias{rm_fresnel_s}
@@ -250,6 +356,19 @@
 \alias{rm_log_integral_f32}
 \alias{rm_log_integral_offset}
 \alias{rm_log_integral_offset_f32}
+\alias{rm_bessel_j_nu}
+\alias{rm_bessel_j_nu_f32}
+\alias{rm_bessel_y_nu}
+\alias{rm_bessel_y_nu_f32}
+\alias{rm_bessel_i_nu}
+\alias{rm_bessel_i_nu_f32}
+\alias{rm_bessel_k_nu}
+\alias{rm_bessel_k_nu_f32}
+\alias{rm_bessel_i_nu_scaled}
+\alias{rm_bessel_i_nu_scaled_f32}
+\alias{rm_bessel_k_nu_scaled}
+\alias{rm_bessel_k_nu_scaled_f32}
+\alias{rm_call_array}
 \alias{rm_version}
 \title{Special functions}
 \description{
@@ -299,6 +418,38 @@ rm_beta_inc(a, b, x)
 rm_beta_inc_f32(a, b, x)
 rm_beta_inc_inv(a, b, p)
 rm_beta_inc_inv_f32(a, b, p)
+rm_chi2_cdf(x, k)
+rm_chi2_cdf_f32(x, k)
+rm_chi2_sf(x, k)
+rm_chi2_sf_f32(x, k)
+rm_chi_square_quantile(p, k)
+rm_chi_square_quantile_f32(p, k)
+rm_chi_square_quantile_upper(q, k)
+rm_chi_square_quantile_upper_f32(q, k)
+rm_poisson_cdf(k, mean)
+rm_poisson_cdf_f32(k, mean)
+rm_poisson_sf(k, mean)
+rm_poisson_sf_f32(k, mean)
+rm_student_t_sf(t, df)
+rm_student_t_sf_f32(t, df)
+rm_student_t_ppf(p, df)
+rm_student_t_ppf_f32(p, df)
+rm_student_t_two_sided_quantile(confidence, df)
+rm_student_t_two_sided_quantile_f32(confidence, df)
+rm_gamma_dist_cdf(x, shape, scale)
+rm_gamma_dist_cdf_f32(x, shape, scale)
+rm_gamma_dist_sf(x, shape, scale)
+rm_gamma_dist_sf_f32(x, shape, scale)
+rm_gamma_dist_quantile(p, shape, scale)
+rm_gamma_dist_quantile_f32(p, shape, scale)
+rm_f_quantile(p, d1, d2)
+rm_f_quantile_f32(p, d1, d2)
+rm_f_quantile_upper(q, d1, d2)
+rm_f_quantile_upper_f32(q, d1, d2)
+rm_binomial_sf(k, n, p)
+rm_binomial_sf_f32(k, n, p)
+rm_neg_binomial_cdf(k, r, p)
+rm_neg_binomial_cdf_f32(k, r, p)
 rm_log1pexp(x)
 rm_log1pexp_f32(x)
 rm_log1mexp(x)
@@ -339,6 +490,8 @@ rm_hypot3(x, y, z)
 rm_hypot3_f32(x, y, z)
 rm_logsumexp(x)
 rm_logsumexp_f32(x)
+rm_logsumexp_weighted(x, w)
+rm_logsumexp_weighted_f32(x, w)
 rm_erfi(x)
 rm_erfi_f32(x)
 rm_ln_erfc(x)
@@ -473,6 +626,78 @@ rm_airy_bi_zeros(len)
 rm_airy_bi_zeros_f32(len)
 rm_airy_bip_zeros(len)
 rm_airy_bip_zeros_f32(len)
+rm_hyp1f1(a, b, x)
+rm_hyp1f1_f32(a, b, x)
+rm_hyp1f1_regularized(a, b, x)
+rm_hyp1f1_regularized_f32(a, b, x)
+rm_hyperu(a, b, x)
+rm_hyperu_f32(a, b, x)
+rm_polylog(s, x)
+rm_polylog_f32(s, x)
+rm_fermi_dirac(s, x)
+rm_fermi_dirac_f32(s, x)
+rm_fermi_dirac_minus_half(x)
+rm_fermi_dirac_minus_half_f32(x)
+rm_fermi_dirac_half(x)
+rm_fermi_dirac_half_f32(x)
+rm_fermi_dirac_three_halves(x)
+rm_fermi_dirac_three_halves_f32(x)
+rm_bose_einstein(s, x)
+rm_bose_einstein_f32(s, x)
+rm_lambert_w0(x)
+rm_lambert_w0_f32(x)
+rm_lambert_wm1(x)
+rm_lambert_wm1_f32(x)
+rm_wright_omega(x)
+rm_wright_omega_f32(x)
+rm_lambert_w0_prime(x)
+rm_lambert_w0_prime_f32(x)
+rm_lambert_wm1_prime(x)
+rm_lambert_wm1_prime_f32(x)
+rm_wright_omega_prime(x)
+rm_wright_omega_prime_f32(x)
+rm_lambert_w0_branch(p)
+rm_lambert_w0_branch_f32(p)
+rm_lambert_wm1_branch(p)
+rm_lambert_wm1_branch_f32(p)
+rm_lambert_w0_prime_branch(p)
+rm_lambert_w0_prime_branch_f32(p)
+rm_lambert_wm1_prime_branch(p)
+rm_lambert_wm1_prime_branch_f32(p)
+rm_faddeeva_w(re, im)
+rm_faddeeva_w_f32(re, im)
+rm_erf_complex(re, im)
+rm_erf_complex_f32(re, im)
+rm_erfc_complex(re, im)
+rm_erfc_complex_f32(re, im)
+rm_erfi_complex(re, im)
+rm_erfi_complex_f32(re, im)
+rm_zeta_complex(re, im)
+rm_zeta_complex_f32(re, im)
+rm_hurwitz_zeta_complex(re, im, a)
+rm_hurwitz_zeta_complex_f32(re, im, a)
+rm_riemann_siegel_theta(t)
+rm_riemann_siegel_theta_f32(t)
+rm_hardy_z(t)
+rm_hardy_z_f32(t)
+rm_gram_point(n)
+rm_gram_point_f32(n)
+rm_zeta_zero(n)
+rm_zeta_zero_f32(n)
+rm_stieltjes_gamma(k)
+rm_stieltjes_gamma_f32(k)
+rm_dirichlet_l(re, im, q, n)
+rm_dirichlet_l_f32(re, im, q, n)
+rm_dirichlet_character_value(q, n, m)
+rm_dirichlet_character_value_f32(q, n, m)
+rm_voigt_profile(x, sigma, gamma)
+rm_voigt_profile_f32(x, sigma, gamma)
+rm_voigt_profile_dx(x, sigma, gamma)
+rm_voigt_profile_dx_f32(x, sigma, gamma)
+rm_voigt_profile_dsigma(x, sigma, gamma)
+rm_voigt_profile_dsigma_f32(x, sigma, gamma)
+rm_voigt_profile_dgamma(x, sigma, gamma)
+rm_voigt_profile_dgamma_f32(x, sigma, gamma)
 rm_fresnel_c(x)
 rm_fresnel_c_f32(x)
 rm_fresnel_s(x)
@@ -507,29 +732,55 @@ rm_log_integral(x)
 rm_log_integral_f32(x)
 rm_log_integral_offset(x)
 rm_log_integral_offset_f32(x)
+rm_bessel_j_nu(nu, x)
+rm_bessel_j_nu_f32(nu, x)
+rm_bessel_y_nu(nu, x)
+rm_bessel_y_nu_f32(nu, x)
+rm_bessel_i_nu(nu, x)
+rm_bessel_i_nu_f32(nu, x)
+rm_bessel_k_nu(nu, x)
+rm_bessel_k_nu_f32(nu, x)
+rm_bessel_i_nu_scaled(nu, x)
+rm_bessel_i_nu_scaled_f32(nu, x)
+rm_bessel_k_nu_scaled(nu, x)
+rm_bessel_k_nu_scaled_f32(nu, x)
 rm_version()
+rm_call_array(name, ...)
 }
 \arguments{
 \item{a}{One number with no unit.}
 \item{b}{One number with no unit.}
+\item{confidence}{One number with no unit.}
 \item{d1}{One number with no unit.}
 \item{d2}{One number with no unit.}
 \item{df}{One number with no unit.}
+\item{gamma}{One number with no unit.}
+\item{im}{One number with no unit.}
 \item{k}{One number with no unit.}
 \item{len}{One number with no unit.}
 \item{ln_p}{One number with no unit.}
+\item{mean}{One number with no unit.}
 \item{n}{One number with no unit.}
+\item{nu}{One number with no unit.}
 \item{p}{One number with no unit.}
 \item{q}{One number with no unit.}
+\item{r}{One number with no unit.}
+\item{re}{One number with no unit.}
 \item{s}{One number with no unit.}
+\item{scale}{One number with no unit.}
+\item{shape}{One number with no unit.}
+\item{sigma}{One number with no unit.}
 \item{t}{One number with no unit.}
+\item{w}{One number with no unit.}
 \item{x}{One number with no unit.}
 \item{y}{One number with no unit.}
 \item{z}{One number with no unit.}
+\item{name}{The name of a function of the bulk table, for \code{rm_call_array}.}
+\item{\dots}{One numeric vector or data frame column for each input of \code{rm_call_array}; a vector of length 1 is used for every row.}
 }
 \value{
 One number, except for the Airy functions (four numbers) and the functions with a
-\code{len} argument (\code{len} numbers). \code{rm_version} gives the version text of the C library.
+\code{len} argument (\code{len} numbers). \code{rm_version} gives the version text of the C library. \code{rm_call_array} gives a list with \code{value} (NA for a bad row) and \code{status} (0, or 1, 2, 3 for a bad row).
 }
 \section{Errors}{
 A rejected input raises a condition of class \code{ricemath_error}

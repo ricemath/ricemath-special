@@ -77,6 +77,7 @@ export interface Functions {
   struveL0(x: number | Measured): MeasuredResult;
   struveL1(x: number): number;
   struveL1(x: number | Measured): MeasuredResult;
+<<<<<<< HEAD
   besselJNu(nu: number, x: number): number;
   besselYNu(nu: number, x: number): number;
   besselINu(nu: number, x: number): number;
@@ -86,6 +87,87 @@ export interface Functions {
   besselJZero(n: number, k: number): number;
   besselYZero(n: number, k: number): number;
   besselJPrimeZero(n: number, k: number): number;
+=======
+  /** Airy: Ai, Ai', Bi, Bi' in this order. airyScaled: the same four, scaled. The `*Fill` members return orders 0 to len - 1; the `*Zeros` members return the first len zeros. */
+  airyAi(x: number): number;
+  airyAip(x: number): number;
+  airyBi(x: number): number;
+  airyBip(x: number): number;
+  airyAie(x: number): number;
+  airyAipe(x: number): number;
+  airyBie(x: number): number;
+  airyBipe(x: number): number;
+  besselJ0(x: number): number;
+  besselJ1(x: number): number;
+  besselY0(x: number): number;
+  besselY1(x: number): number;
+  besselI0(x: number): number;
+  besselI1(x: number): number;
+  besselI0e(x: number): number;
+  besselI1e(x: number): number;
+  besselK0(x: number): number;
+  besselK1(x: number): number;
+  besselK0e(x: number): number;
+  besselK1e(x: number): number;
+  sphericalBesselJ(n: number, x: number): number;
+  sphericalBesselY(n: number, x: number): number;
+  besselJn(n: number, x: number): number;
+  besselYn(n: number, x: number): number;
+  besselIn(n: number, x: number): number;
+  besselIne(n: number, x: number): number;
+  besselKn(n: number, x: number): number;
+  besselKne(n: number, x: number): number;
+  airy(x: number): Float64Array;
+  airyScaled(x: number): Float64Array;
+  besselJFill(x: number, len: number): Float64Array;
+  besselYFill(x: number, len: number): Float64Array;
+  besselIFill(x: number, len: number): Float64Array;
+  besselIeFill(x: number, len: number): Float64Array;
+  besselKFill(x: number, len: number): Float64Array;
+  besselKeFill(x: number, len: number): Float64Array;
+  airyAiZeros(len: number): Float64Array;
+  airyAipZeros(len: number): Float64Array;
+  airyBiZeros(len: number): Float64Array;
+  airyBipZeros(len: number): Float64Array;
+  fresnelC(x: number): number;
+  fresnelC(x: number | Measured): MeasuredResult;
+  fresnelS(x: number): number;
+  fresnelS(x: number | Measured): MeasuredResult;
+  fresnelF(x: number): number;
+  fresnelF(x: number | Measured): MeasuredResult;
+  fresnelG(x: number): number;
+  fresnelG(x: number | Measured): MeasuredResult;
+  sinIntegral(x: number): number;
+  sinIntegral(x: number | Measured): MeasuredResult;
+  sinIntegralSi(x: number): number;
+  sinIntegralSi(x: number | Measured): MeasuredResult;
+  cosIntegral(x: number): number;
+  cosIntegral(x: number | Measured): MeasuredResult;
+  cosIntegralCin(x: number): number;
+  cosIntegralCin(x: number | Measured): MeasuredResult;
+  sinhIntegral(x: number): number;
+  sinhIntegral(x: number | Measured): MeasuredResult;
+  coshIntegral(x: number): number;
+  coshIntegral(x: number | Measured): MeasuredResult;
+  trigIntegralF(x: number): number;
+  trigIntegralF(x: number | Measured): MeasuredResult;
+  trigIntegralG(x: number): number;
+  trigIntegralG(x: number | Measured): MeasuredResult;
+  expintEin(x: number): number;
+  expintEin(x: number | Measured): MeasuredResult;
+  expintEi(x: number): number;
+  expintEi(x: number | Measured): MeasuredResult;
+  expintEiScaled(x: number): number;
+  expintEiScaled(x: number | Measured): MeasuredResult;
+  logIntegral(x: number): number;
+  logIntegral(x: number | Measured): MeasuredResult;
+  logIntegralOffset(x: number): number;
+  logIntegralOffset(x: number | Measured): MeasuredResult;
+  /** The pair [S(x), C(x)] of the Fresnel integrals. */
+  fresnel(x: number): [number, number];
+  /** The pair [Si(x), Ci(x)] for x > 0. */
+  sinCosIntegral(x: number): [number, number];
+>>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
 
   erfi(x: number): number;
   erfi(x: number | Measured): MeasuredResult;
@@ -109,6 +191,12 @@ export interface Functions {
   lnPochhammer(x: number | Measured, n: number | Measured): MeasuredResult;
 
   call(name: string, args: number[]): Float64Array;
+  /**
+   * One call across the module boundary for a whole column. A column of length 1 is used for every
+   * row. A bad row has NaN in `value` and a status that is not 0 (1 invalid input, 2 no value,
+   * 3 no convergence).
+   */
+  callArray(name: string, ...columns: Float64Array[]): { value: Float64Array; status: Int32Array };
   beta(a: number, b: number): number;
   beta(a: number | Measured, b: number | Measured): MeasuredResult;
   betaInc(a: number, b: number, x: number): number;
@@ -148,6 +236,82 @@ export interface Functions {
   sqrt1pm1(x: number): number;
   log1pmx(x: number): number;
   hypot3(x: number, y: number, z: number): number;
+
+  /** Bessel J of real order nu. Large x or nu near a whole number may be refused. */
+  besselJNu(nu: number, x: number): number;
+  /** Bessel Y of real order nu. */
+  besselYNu(nu: number, x: number): number;
+  /** Modified Bessel I of real order nu. */
+  besselINu(nu: number, x: number): number;
+  /** Modified Bessel K of real order nu. */
+  besselKNu(nu: number, x: number): number;
+  /** exp(-x) I of real order nu. */
+  besselINuScaled(nu: number, x: number): number;
+  /** exp(x) K of real order nu. */
+  besselKNuScaled(nu: number, x: number): number;
+  /** The pair [J, Y] of real order nu. */
+  besselJyNu(nu: number, x: number): [number, number];
+  /** The pair [I, K] of real order nu. */
+  besselIkNu(nu: number, x: number): [number, number];
+  /** The k-th positive zero of J of whole order n. */
+  besselJZero(n: number, k: number): number;
+  /** The k-th positive zero of Y of whole order n. */
+  besselYZero(n: number, k: number): number;
+  /** The k-th positive zero of the derivative of J of whole order n. */
+  besselJPrimeZero(n: number, k: number): number;
+  /** The first len positive zeros of J of whole order n. */
+  besselJZeros(n: number, len: number): Float64Array;
+
+  /** Chi-square P(X <= x), x >= 0, k > 0. Plain numbers. */
+  chi2Cdf(x: number, k: number): number;
+  /** Chi-square P(X > x). */
+  chi2Sf(x: number, k: number): number;
+  /** Chi-square quantile for a lower-tail probability p in [0, 1]. */
+  chiSquareQuantile(p: number, k: number): number;
+  /** Chi-square quantile for an upper-tail probability q in [0, 1]. */
+  chiSquareQuantileUpper(q: number, k: number): number;
+  /** Gamma distribution P(shape, x / scale); x and scale share one unit. */
+  gammaDistCdf(x: number, shape: number, scale: number): number;
+  gammaDistSf(x: number, shape: number, scale: number): number;
+  /** Gamma quantile, in the unit of scale. */
+  gammaDistQuantile(p: number, shape: number, scale: number): number;
+  /** Poisson P(X <= k) for a whole k >= 0 and mean >= 0. */
+  poissonCdf(k: number, mean: number): number;
+  poissonSf(k: number, mean: number): number;
+  /** Student t P(T > t). */
+  studentTSf(t: number, df: number): number;
+  /** Student t quantile; SpecialError (no value) at p = 0 and 1. */
+  studentTPpf(p: number, df: number): number;
+  studentTTwoSidedQuantile(confidence: number, df: number): number;
+  fQuantile(p: number, d1: number, d2: number): number;
+  fQuantileUpper(q: number, d1: number, d2: number): number;
+  /** Binomial P(X > k) for whole k and n. */
+  binomialSf(k: number, n: number, p: number): number;
+  /** Negative binomial P(X <= k): k failures before the r-th success. */
+  negBinomialCdf(k: number, r: number, p: number): number;
+
+  /** zeta(s) for s = re + i im, as [re, im]. |re| <= 200, |im| <= 10000, not s = 1. */
+  zetaComplex(re: number, im: number): [number, number];
+  /** The Hurwitz zeta function of s = re + i im and a, as [re, im]. 0 <= re <= 200, 0 < a <= 1000. */
+  hurwitzZetaComplex(re: number, im: number, a: number): [number, number];
+  /** The Riemann-Siegel theta function in radians, |t| <= 1e6. */
+  riemannSiegelTheta(t: number): number;
+  /** The Hardy function Z(t), |t| <= 1e6. */
+  hardyZ(t: number): number;
+  /** The Gram point g_n, -1 <= n <= 10001. */
+  gramPoint(n: number): number;
+  /** The imaginary part of the n-th zero of zeta, 1 <= n <= 10000. */
+  zetaZero(n: number): number;
+  /** The Stieltjes constant gamma_k, 0 <= k <= 20. */
+  stieltjesGamma(k: number): number;
+  /** The value chi(m) of the Dirichlet character q, n (label of Conrey), as [re, im]. */
+  dirichletValue(q: number, n: number, m: number): [number, number];
+  /** L(s, chi) for s = re + i im, 0 <= re <= 100, |im| <= 1000, as [re, im]. */
+  dirichletL(re: number, im: number, q: number, n: number): [number, number];
+  /** The order, conductor, parity and principal flag of the Dirichlet character q, n. */
+  dirichletCharacter(q: number, n: number): {
+    order: number; conductor: number; isEven: boolean; isPrincipal: boolean;
+  };
   erfcx(x: number): number;
   erfcx(x: number | Measured): MeasuredResult;
   gamma(x: number): number;
@@ -180,6 +344,7 @@ export interface Special {
     memory: WebAssembly.Memory;
     rm_special_wasm_args(count: number): number;
     rm_special_wasm_call(id: number): number;
+    rm_special_wasm_call_bulk(id: number, rows: number, lenA: number, lenB: number): number;
     rm_special_wasm_call_f32(id: number): number;
     rm_special_wasm_call_u(id: number): number;
     rm_special_wasm_call_u_f32(id: number): number;

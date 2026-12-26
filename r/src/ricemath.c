@@ -13,8 +13,9 @@ typedef void (*any_fn)(void);
 typedef rm_special_error_detail detail_t;
 
 /* The argument list of a function: D1 to D3 are reals, U2 starts with a uint32_t, I2 with an
-   int32_t. V4 gives four values, FILL (x, len) and ZEROS (len) give len values. */
-enum shape { D1, D2, D3, U2, I2, V4, FILL, ZEROS, VEC };
+   int32_t. C2 takes two reals and gives two values (real and imaginary part), I1 and U1 take one integer, C3 takes three reals and CL two reals and two uint32_t (CL and C3 give two values), U3 takes three uint32_t and gives two values, V4 gives four values, FILL (x, len) and ZEROS (len) give len values, WEIGHTED takes x and w
+   (joined in one vector, 2 * len values) and gives a value and a sign. */
+enum shape { D1, D2, D3, U2, I2, V4, FILL, ZEROS, C2, VEC, I1, U1, C3, CL, U3, WEIGHTED };
 
 struct entry { const char *name; enum shape shape; any_fn f64; any_fn f32; };
 
@@ -41,6 +42,22 @@ static const struct entry TABLE[] = {
     E(gamma_q_inv, D2),
     E(beta_inc, D3),
     E(beta_inc_inv, D3),
+    E(chi2_cdf, D2),
+    E(chi2_sf, D2),
+    E(chi_square_quantile, D2),
+    E(chi_square_quantile_upper, D2),
+    E(poisson_cdf, D2),
+    E(poisson_sf, D2),
+    E(student_t_sf, D2),
+    E(student_t_ppf, D2),
+    E(student_t_two_sided_quantile, D2),
+    E(gamma_dist_cdf, D3),
+    E(gamma_dist_sf, D3),
+    E(gamma_dist_quantile, D3),
+    E(f_quantile, D3),
+    E(f_quantile_upper, D3),
+    E(binomial_sf, D3),
+    E(neg_binomial_cdf, D3),
     E(log1pexp, D1),
     E(log1mexp, D1),
     E(logaddexp, D2),
@@ -61,6 +78,7 @@ static const struct entry TABLE[] = {
     E(log1pmx, D1),
     E(hypot3, D3),
     E(logsumexp, VEC),
+    E(logsumexp_weighted, WEIGHTED),
     E(erfi, D1),
     E(ln_erfc, D1),
     E(normal_cdf, D1),
@@ -128,6 +146,33 @@ static const struct entry TABLE[] = {
     E(airy_aip_zeros, ZEROS),
     E(airy_bi_zeros, ZEROS),
     E(airy_bip_zeros, ZEROS),
+    E(hyp1f1, D3),
+    E(hyp1f1_regularized, D3),
+    E(hyperu, D3),
+    E(polylog, D2),
+    E(fermi_dirac, D2),
+    E(fermi_dirac_minus_half, D1),
+    E(fermi_dirac_half, D1),
+    E(fermi_dirac_three_halves, D1),
+    E(bose_einstein, D2),
+    E(lambert_w0, D1),
+    E(lambert_wm1, D1),
+    E(wright_omega, D1),
+    E(lambert_w0_prime, D1),
+    E(lambert_wm1_prime, D1),
+    E(wright_omega_prime, D1),
+    E(lambert_w0_branch, D1),
+    E(lambert_wm1_branch, D1),
+    E(lambert_w0_prime_branch, D1),
+    E(lambert_wm1_prime_branch, D1),
+    E(faddeeva_w, D2),
+    E(erf_complex, D2),
+    E(erfc_complex, D2),
+    E(erfi_complex, D2),
+    E(voigt_profile, D3),
+    E(voigt_profile_dx, D3),
+    E(voigt_profile_dsigma, D3),
+    E(voigt_profile_dgamma, D3),
     E(fresnel_c, D1),
     E(fresnel_s, D1),
     E(fresnel_f, D1),
@@ -145,6 +190,21 @@ static const struct entry TABLE[] = {
     E(expint_ei_scaled, D1),
     E(log_integral, D1),
     E(log_integral_offset, D1),
+    E(bessel_j_nu, D2),
+    E(bessel_y_nu, D2),
+    E(bessel_i_nu, D2),
+    E(bessel_k_nu, D2),
+    E(bessel_i_nu_scaled, D2),
+    E(bessel_k_nu_scaled, D2),
+    E(zeta_complex, C2),
+    E(hurwitz_zeta_complex, C3),
+    E(riemann_siegel_theta, D1),
+    E(hardy_z, D1),
+    E(gram_point, I1),
+    E(zeta_zero, U1),
+    E(stieltjes_gamma, U1),
+    E(dirichlet_l, CL),
+    E(dirichlet_character_value, U3),
 };
 
 static int32_t invoke_f64(const struct entry *e, const double *a, double *vals, size_t n, size_t m, detail_t *d)
@@ -157,6 +217,7 @@ static int32_t invoke_f64(const struct entry *e, const double *a, double *vals, 
     case V4:
         code = ((int32_t (*)(double, double *, detail_t *))e->f64)((double)a[0], out, d);
         break;
+    case C2:
     case D2:
         code = ((int32_t (*)(double, double, double *, detail_t *))e->f64)((double)a[0], (double)a[1], out, d);
         break;
@@ -172,6 +233,23 @@ static int32_t invoke_f64(const struct entry *e, const double *a, double *vals, 
         code = ((int32_t (*)(int32_t, double, double *, detail_t *))e->f64)((int32_t)a[0], (double)a[1],
                                                                       out, d);
         break;
+    case I1:
+        code = ((int32_t (*)(int32_t, double *, detail_t *))e->f64)((int32_t)a[0], out, d);
+        break;
+    case U1:
+        code = ((int32_t (*)(uint32_t, double *, detail_t *))e->f64)((uint32_t)a[0], out, d);
+        break;
+    case C3:
+        code = ((int32_t (*)(double, double, double, double *, detail_t *))e->f64)((double)a[0], (double)a[1], (double)a[2], out, d);
+        break;
+    case CL:
+        code = ((int32_t (*)(double, double, uint32_t, uint32_t, double *, detail_t *))e->f64)((double)a[0], (double)a[1],
+                                                                          (uint32_t)a[2], (uint32_t)a[3], out, d);
+        break;
+    case U3:
+        code = ((int32_t (*)(uint32_t, uint32_t, uint32_t, double *, detail_t *))e->f64)((uint32_t)a[0], (uint32_t)a[1],
+                                                                          (uint32_t)a[2], out, d);
+        break;
     case FILL:
         code = ((int32_t (*)(double, double *, uint64_t, detail_t *))e->f64)((double)a[0], out,
                                                                        (uint64_t)n, d);
@@ -179,6 +257,17 @@ static int32_t invoke_f64(const struct entry *e, const double *a, double *vals, 
     case ZEROS:
         code = ((int32_t (*)(double *, uint64_t, detail_t *))e->f64)(out, (uint64_t)n, d);
         break;
+    case WEIGHTED: {
+        double *in = (double *)R_alloc(m ? m : 1, sizeof(double));
+        double *wt = (double *)R_alloc(m ? m : 1, sizeof(double));
+        for (size_t i = 0; i < m; i++) {
+            in[i] = (double)a[i];
+            wt[i] = (double)a[m + i];
+        }
+        code = ((int32_t (*)(const double *, const double *, uint64_t, double *, double *, detail_t *))e->f64)(
+            in, wt, (uint64_t)m, out, out + 1, d);
+        break;
+    }
     case VEC: {
         double *in = (double *)R_alloc(m ? m : 1, sizeof(double));
         for (size_t i = 0; i < m; i++) {
@@ -205,6 +294,7 @@ static int32_t invoke_f32(const struct entry *e, const double *a, double *vals, 
     case V4:
         code = ((int32_t (*)(float, float *, detail_t *))e->f32)((float)a[0], out, d);
         break;
+    case C2:
     case D2:
         code = ((int32_t (*)(float, float, float *, detail_t *))e->f32)((float)a[0], (float)a[1], out, d);
         break;
@@ -220,6 +310,23 @@ static int32_t invoke_f32(const struct entry *e, const double *a, double *vals, 
         code = ((int32_t (*)(int32_t, float, float *, detail_t *))e->f32)((int32_t)a[0], (float)a[1],
                                                                       out, d);
         break;
+    case I1:
+        code = ((int32_t (*)(int32_t, float *, detail_t *))e->f32)((int32_t)a[0], out, d);
+        break;
+    case U1:
+        code = ((int32_t (*)(uint32_t, float *, detail_t *))e->f32)((uint32_t)a[0], out, d);
+        break;
+    case C3:
+        code = ((int32_t (*)(float, float, float, float *, detail_t *))e->f32)((float)a[0], (float)a[1], (float)a[2], out, d);
+        break;
+    case CL:
+        code = ((int32_t (*)(float, float, uint32_t, uint32_t, float *, detail_t *))e->f32)((float)a[0], (float)a[1],
+                                                                          (uint32_t)a[2], (uint32_t)a[3], out, d);
+        break;
+    case U3:
+        code = ((int32_t (*)(uint32_t, uint32_t, uint32_t, float *, detail_t *))e->f32)((uint32_t)a[0], (uint32_t)a[1],
+                                                                          (uint32_t)a[2], out, d);
+        break;
     case FILL:
         code = ((int32_t (*)(float, float *, uint64_t, detail_t *))e->f32)((float)a[0], out,
                                                                        (uint64_t)n, d);
@@ -227,6 +334,17 @@ static int32_t invoke_f32(const struct entry *e, const double *a, double *vals, 
     case ZEROS:
         code = ((int32_t (*)(float *, uint64_t, detail_t *))e->f32)(out, (uint64_t)n, d);
         break;
+    case WEIGHTED: {
+        float *in = (float *)R_alloc(m ? m : 1, sizeof(float));
+        float *wt = (float *)R_alloc(m ? m : 1, sizeof(float));
+        for (size_t i = 0; i < m; i++) {
+            in[i] = (float)a[i];
+            wt[i] = (float)a[m + i];
+        }
+        code = ((int32_t (*)(const float *, const float *, uint64_t, float *, float *, detail_t *))e->f32)(
+            in, wt, (uint64_t)m, out, out + 1, d);
+        break;
+    }
     case VEC: {
         float *in = (float *)R_alloc(m ? m : 1, sizeof(float));
         for (size_t i = 0; i < m; i++) {
@@ -418,12 +536,16 @@ static SEXP rmr_call(SEXP name, SEXP single, SEXP args)
         Rf_error("unknown function");
     }
     size_t m = (size_t)Rf_length(args);
-    int need = (e->shape == D1 || e->shape == V4 || e->shape == ZEROS) ? 1 : e->shape == D3 ? 3 : 2;
-    if (TYPEOF(args) != REALSXP || (e->shape != VEC && Rf_length(args) != need)) {
+    if (e->shape == WEIGHTED) {
+        m /= 2;
+    }
+    int need = (e->shape == D1 || e->shape == V4 || e->shape == ZEROS || e->shape == I1 || e->shape == U1) ? 1
+               : (e->shape == D3 || e->shape == C3 || e->shape == U3) ? 3 : e->shape == CL ? 4 : 2;
+    if (TYPEOF(args) != REALSXP || (e->shape != VEC && e->shape != WEIGHTED && Rf_length(args) != need)) {
         Rf_error("wrong arguments");
     }
-    int vector = e->shape == V4 || e->shape == FILL || e->shape == ZEROS;
-    double count = e->shape == V4 ? 4 : e->shape == FILL ? REAL(args)[1]
+    int vector = (e->shape == C2 || e->shape == C3 || e->shape == CL || e->shape == U3) || e->shape == V4 || e->shape == FILL || e->shape == ZEROS || e->shape == WEIGHTED;
+    double count = (e->shape == C2 || e->shape == C3 || e->shape == CL || e->shape == U3) ? 2 : e->shape == V4 ? 4 : e->shape == WEIGHTED ? 2 : e->shape == FILL ? REAL(args)[1]
                  : e->shape == ZEROS ? REAL(args)[0] : 1;
     if (!(count >= 0 && count <= 10000000 && count == floor(count))) {
         Rf_error("wrong length");
@@ -456,6 +578,66 @@ static SEXP rmr_call(SEXP name, SEXP single, SEXP args)
     return result;
 }
 
+/* One C call for a whole column: name, a list of numeric columns. A column of length 1 is used for
+   every row. A bad row gives NA in the value and its code in the status. */
+static SEXP rmr_batch(SEXP name, SEXP columns)
+{
+    int32_t id = 0;
+    if (rm_special_function_id(CHAR(STRING_ELT(name, 0)), &id) != 0) {
+        Rf_error("no bulk function with this name");
+    }
+    int32_t arity = rm_special_function_arity(id);
+    if (arity < 1 || TYPEOF(columns) != VECSXP || Rf_length(columns) != arity) {
+        Rf_error("wrong number of columns");
+    }
+    size_t rows = 1;
+    for (int k = 0; k < arity; k++) {
+        SEXP col = VECTOR_ELT(columns, k);
+        if (TYPEOF(col) != REALSXP) {
+            Rf_error("columns must be numeric");
+        }
+        size_t len = (size_t)Rf_xlength(col);
+        if (len != 1 && rows != 1 && len != rows) {
+            Rf_error("columns have different lengths");
+        }
+        if (len != 1) {
+            rows = len;
+        }
+    }
+    const double *inputs[2] = { NULL, NULL };
+    for (int k = 0; k < arity; k++) {
+        SEXP col = VECTOR_ELT(columns, k);
+        if ((size_t)Rf_xlength(col) == rows) {
+            inputs[k] = REAL(col);
+        } else {
+            double *wide = (double *)R_alloc(rows ? rows : 1, sizeof(double));
+            for (size_t i = 0; i < rows; i++) {
+                wide[i] = REAL(col)[0];
+            }
+            inputs[k] = wide;
+        }
+    }
+    SEXP value = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)rows));
+    SEXP status = PROTECT(Rf_allocVector(INTSXP, (R_xlen_t)rows));
+    double *out = REAL(value);
+    double *const outputs[1] = { out };
+    int32_t code = rm_special_call_batch(id, rows, (size_t)arity, inputs, 1, outputs, INTEGER(status));
+    if (code != 0) {
+        Rf_error("bulk call failed with code %d", (int)code);
+    }
+    for (size_t i = 0; i < rows; i++) {
+        if (INTEGER(status)[i] != 0) {
+            out[i] = NA_REAL;
+        }
+    }
+    const char *names[] = { "value", "status", "" };
+    SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+    SET_VECTOR_ELT(result, 0, value);
+    SET_VECTOR_ELT(result, 1, status);
+    UNPROTECT(3);
+    return result;
+}
+
 static SEXP rmr_version(void)
 {
     return Rf_mkString(rm_special_version());
@@ -464,6 +646,7 @@ static SEXP rmr_version(void)
 static const R_CallMethodDef CALLS[] = {
     { "rmr_call", (DL_FUNC)&rmr_call, 3 },
     { "rmr_propagate", (DL_FUNC)&rmr_propagate, 5 },
+    { "rmr_batch", (DL_FUNC)&rmr_batch, 2 },
     { "rmr_version", (DL_FUNC)&rmr_version, 0 },
     { NULL, NULL, 0 }
 };

@@ -11,6 +11,7 @@ use pyo3::prelude::*;
 use pyo3::sync::PyOnceLock;
 use pyo3::types::{PyDict, PyTuple, PyType};
 
+mod bulk;
 mod keep;
 use ricemath_special::Error;
 
@@ -258,6 +259,44 @@ macro_rules! function_int {
     };
 }
 
+/// Like `function!`, for a core crate that has one function for f64 and one for f32.
+macro_rules! function_split {
+    ($name:ident, $name_f32:ident, $core:path, $core32:path, $($arg:ident),+) => {
+        #[doc = concat!("Call the Rust function `", stringify!($name), "` in f64.")]
+        #[pyfunction]
+        #[pyo3(signature = ($($arg),+))]
+        fn $name(py: Python<'_>, $($arg: f64),+) -> PyResult<f64> {
+            run(py, &[$(stringify!($arg)),+], move || $core($($arg),+))
+        }
+
+        #[doc = concat!("Call the Rust function `", stringify!($name), "` in f32.")]
+        #[pyfunction]
+        #[pyo3(signature = ($($arg),+))]
+        fn $name_f32(py: Python<'_>, $($arg: f32),+) -> PyResult<f32> {
+            run(py, &[$(stringify!($arg)),+], move || $core32($($arg),+))
+        }
+    };
+}
+
+/// Like `function_split!`, for a core function that gives a pair (value, sign).
+macro_rules! function_pair3 {
+    ($name:ident, $name_f32:ident, $core:path, $core32:path) => {
+        #[doc = concat!("Call the Rust function `", stringify!($name), "` in f64: (ln|M|, sign).")]
+        #[pyfunction]
+        #[pyo3(signature = (a, b, x))]
+        fn $name(py: Python<'_>, a: f64, b: f64, x: f64) -> PyResult<(f64, f64)> {
+            run(py, &["a", "b", "x"], move || $core(a, b, x))
+        }
+
+        #[doc = concat!("Call the Rust function `", stringify!($name), "` in f32: (ln|M|, sign).")]
+        #[pyfunction]
+        #[pyo3(signature = (a, b, x))]
+        fn $name_f32(py: Python<'_>, a: f32, b: f32, x: f32) -> PyResult<(f32, f32)> {
+            run(py, &["a", "b", "x"], move || $core32(a, b, x))
+        }
+    };
+}
+
 /// Like `function!`, for a core function with one real argument and a pair result.
 macro_rules! function_pair {
     ($name:ident, $name_f32:ident, $core:path, $arg:ident) => {
@@ -281,6 +320,96 @@ macro_rules! function_pair {
 mod functions {
     use super::{PyResult, Python, pyfunction, run};
 
+    function_split!(
+        hyp1f1,
+        hyp1f1_f32,
+        ricemath_special::hyp1f1::hyp1f1,
+        ricemath_special::hyp1f1::hyp1f1_f32,
+        a,
+        b,
+        x
+    );
+    function_split!(
+        hyp1f1_regularized,
+        hyp1f1_regularized_f32,
+        ricemath_special::hyp1f1::hyp1f1_regularized,
+        ricemath_special::hyp1f1::hyp1f1_regularized_f32,
+        a,
+        b,
+        x
+    );
+    function_split!(
+        hyperu,
+        hyperu_f32,
+        ricemath_special::hyp1f1::hyperu,
+        ricemath_special::hyp1f1::hyperu_f32,
+        a,
+        b,
+        x
+    );
+    function_pair3!(
+        ln_hyp1f1,
+        ln_hyp1f1_f32,
+        ricemath_special::hyp1f1::ln_hyp1f1,
+        ricemath_special::hyp1f1::ln_hyp1f1_f32
+    );
+    function!(
+        hyp2f1,
+        hyp2f1_f32,
+        ricemath_special::hyp2f1::hyp2f1,
+        a,
+        b,
+        c,
+        x
+    );
+    function!(
+        hyp2f1_regularized,
+        hyp2f1_regularized_f32,
+        ricemath_special::hyp2f1::hyp2f1_regularized,
+        a,
+        b,
+        c,
+        x
+    );
+    function!(
+        polylog,
+        polylog_f32,
+        ricemath_special::polylog::polylog,
+        s,
+        x
+    );
+    function!(
+        fermi_dirac,
+        fermi_dirac_f32,
+        ricemath_special::polylog::fermi_dirac,
+        s,
+        x
+    );
+    function!(
+        fermi_dirac_minus_half,
+        fermi_dirac_minus_half_f32,
+        ricemath_special::polylog::fermi_dirac_minus_half,
+        x
+    );
+    function!(
+        fermi_dirac_half,
+        fermi_dirac_half_f32,
+        ricemath_special::polylog::fermi_dirac_half,
+        x
+    );
+    function!(
+        fermi_dirac_three_halves,
+        fermi_dirac_three_halves_f32,
+        ricemath_special::polylog::fermi_dirac_three_halves,
+        x
+    );
+    function!(
+        bose_einstein,
+        bose_einstein_f32,
+        ricemath_special::polylog::bose_einstein,
+        s,
+        x
+    );
     // gamma, ln_gamma, digamma
     function!(gamma, gamma_f32, ricemath_special::gamma, x);
     function!(ln_gamma, ln_gamma_f32, ricemath_special::ln_gamma, x);
@@ -597,6 +726,125 @@ mod functions {
         ricemath_special::expint_ei::log_integral_offset,
         x
     );
+    function!(
+        chi2_cdf,
+        chi2_cdf_f32,
+        ricemath_special::distributions::chi2_cdf,
+        x,
+        k
+    );
+    function!(
+        chi2_sf,
+        chi2_sf_f32,
+        ricemath_special::distributions::chi2_sf,
+        x,
+        k
+    );
+    function!(
+        chi_square_quantile,
+        chi_square_quantile_f32,
+        ricemath_special::distributions::chi_square_quantile,
+        p,
+        k
+    );
+    function!(
+        chi_square_quantile_upper,
+        chi_square_quantile_upper_f32,
+        ricemath_special::distributions::chi_square_quantile_upper,
+        q,
+        k
+    );
+    function!(
+        poisson_cdf,
+        poisson_cdf_f32,
+        ricemath_special::distributions::poisson_cdf,
+        k,
+        mean
+    );
+    function!(
+        poisson_sf,
+        poisson_sf_f32,
+        ricemath_special::distributions::poisson_sf,
+        k,
+        mean
+    );
+    function!(
+        student_t_sf,
+        student_t_sf_f32,
+        ricemath_special::distributions::student_t_sf,
+        t,
+        df
+    );
+    function!(
+        student_t_ppf,
+        student_t_ppf_f32,
+        ricemath_special::distributions::student_t_ppf,
+        p,
+        df
+    );
+    function!(
+        student_t_two_sided_quantile,
+        student_t_two_sided_quantile_f32,
+        ricemath_special::distributions::student_t_two_sided_quantile,
+        confidence,
+        df
+    );
+    function!(
+        gamma_dist_cdf,
+        gamma_dist_cdf_f32,
+        ricemath_special::distributions::gamma_dist_cdf,
+        x,
+        shape,
+        scale
+    );
+    function!(
+        gamma_dist_sf,
+        gamma_dist_sf_f32,
+        ricemath_special::distributions::gamma_dist_sf,
+        x,
+        shape,
+        scale
+    );
+    function!(
+        gamma_dist_quantile,
+        gamma_dist_quantile_f32,
+        ricemath_special::distributions::gamma_dist_quantile,
+        p,
+        shape,
+        scale
+    );
+    function!(
+        f_quantile,
+        f_quantile_f32,
+        ricemath_special::distributions::f_quantile,
+        p,
+        d1,
+        d2
+    );
+    function!(
+        f_quantile_upper,
+        f_quantile_upper_f32,
+        ricemath_special::distributions::f_quantile_upper,
+        q,
+        d1,
+        d2
+    );
+    function!(
+        binomial_sf,
+        binomial_sf_f32,
+        ricemath_special::distributions::binomial_sf,
+        k,
+        n,
+        p
+    );
+    function!(
+        neg_binomial_cdf,
+        neg_binomial_cdf_f32,
+        ricemath_special::distributions::neg_binomial_cdf,
+        k,
+        r,
+        p
+    );
     function_pair!(fresnel, fresnel_f32, ricemath_special::fresnel::fresnel, x);
     function_pair!(
         sin_cos_integral,
@@ -640,6 +888,22 @@ mod functions {
             expint_ei_scaled,expint_ei_scaled_f32,
             log_integral,log_integral_f32,
             log_integral_offset,log_integral_offset_f32,
+            chi2_cdf,chi2_cdf_f32,
+            chi2_sf,chi2_sf_f32,
+            chi_square_quantile,chi_square_quantile_f32,
+            chi_square_quantile_upper,chi_square_quantile_upper_f32,
+            poisson_cdf,poisson_cdf_f32,
+            poisson_sf,poisson_sf_f32,
+            student_t_sf,student_t_sf_f32,
+            student_t_ppf,student_t_ppf_f32,
+            student_t_two_sided_quantile,student_t_two_sided_quantile_f32,
+            gamma_dist_cdf,gamma_dist_cdf_f32,
+            gamma_dist_sf,gamma_dist_sf_f32,
+            gamma_dist_quantile,gamma_dist_quantile_f32,
+            f_quantile,f_quantile_f32,
+            f_quantile_upper,f_quantile_upper_f32,
+            binomial_sf,binomial_sf_f32,
+            neg_binomial_cdf,neg_binomial_cdf_f32,
             fresnel,fresnel_f32,
             sin_cos_integral,sin_cos_integral_f32
         );
@@ -753,7 +1017,31 @@ mod functions {
             zeta,
             zeta_f32,
             zetac,
-            zetac_f32
+            zetac_f32,
+            hyp1f1,
+            hyp1f1_f32,
+            hyp1f1_regularized,
+            hyp1f1_regularized_f32,
+            hyperu,
+            hyperu_f32,
+            ln_hyp1f1,
+            ln_hyp1f1_f32,
+            hyp2f1,
+            hyp2f1_f32,
+            hyp2f1_regularized,
+            hyp2f1_regularized_f32,
+            polylog,
+            polylog_f32,
+            fermi_dirac,
+            fermi_dirac_f32,
+            fermi_dirac_minus_half,
+            fermi_dirac_minus_half_f32,
+            fermi_dirac_half,
+            fermi_dirac_half_f32,
+            fermi_dirac_three_halves,
+            fermi_dirac_three_halves_f32,
+            bose_einstein,
+            bose_einstein_f32
         );
         Ok(())
     }
@@ -775,6 +1063,7 @@ fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(py_raise_status, module)?)?;
     module.add_function(wrap_pyfunction!(py_raise_error, module)?)?;
     module.add_function(wrap_pyfunction!(py_gamma, module)?)?;
+    module.add_function(wrap_pyfunction!(bulk::bulk_call_batch, module)?)?;
     functions::add(module)?;
     Ok(())
 }

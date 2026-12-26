@@ -385,6 +385,198 @@ The library may reject orders within that range if the mathematical method does 
 
 **It fails when:** `a`, `b` or `p` is not valid (invalid input). The solver does not converge (no convergence). A step has no finite value (no value).
 
+### Chi2Cdf
+
+`double Chi2Cdf(double x, double k)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Chance that a chi-square value with `k` degrees of freedom is at most `x`.
+
+**Inputs:** `x`: value, no unit, finite and at least 0. `k`: degrees of freedom, no unit, finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+### Chi2Sf
+
+`double Chi2Sf(double x, double k)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Chance that a chi-square value is above `x`: the p-value of a chi-square test.
+
+**Inputs:** `x`: value, no unit, finite and at least 0. `k`: degrees of freedom, finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+### ChiSquareQuantile
+
+`double ChiSquareQuantile(double p, double k)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** The `x` where the chi-square chance of at most `x` is `p`.
+
+**Inputs:** `p`: chance from 0 to 1. `k`: degrees of freedom, finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+### ChiSquareQuantileUpper
+
+`double ChiSquareQuantileUpper(double q, double k)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** The `x` where the chi-square chance of more than `x` is `q`: a critical value from a p-value.
+
+**Inputs:** `q`: upper-tail chance from 0 to 1. `k`: degrees of freedom, finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+### PoissonCdf
+
+`double PoissonCdf(double k, double mean)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Chance of at most `k` events when `mean` events are expected.
+
+**Inputs:** `k`: whole number of events, 0 or more. `mean`: expected count, finite and at least 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+### PoissonSf
+
+`double PoissonSf(double k, double mean)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Chance of more than `k` events when `mean` events are expected.
+
+**Inputs:** As `poisson_cdf`.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+### StudentTSf
+
+`double StudentTSf(double t, double df)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Chance that a Student t value is above `t`.
+
+**Inputs:** `t`: finite, no unit. `df`: degrees of freedom, finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+### StudentTPpf
+
+`double StudentTPpf(double p, double df)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** The `t` where the chance of at most `t` is `p` (the Student t quantile; `student_t_quantile` of the task text).
+
+**Inputs:** `p`: chance, greater than 0 and less than 1. `df`: finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+### StudentTTwoSidedQuantile
+
+`double StudentTTwoSidedQuantile(double confidence, double df)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Critical value of a two-sided Student t interval.
+
+**Inputs:** `confidence`: from 0 to 1. `df`: finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+### GammaDistCdf
+
+`double GammaDistCdf(double x, double shape, double scale)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Chance that a gamma value is at most `x`.
+
+**Inputs:** `x`: value in the unit of `scale`, finite and at least 0. `shape` and `scale`: finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+### GammaDistSf
+
+`double GammaDistSf(double x, double shape, double scale)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Chance that a gamma value is above `x`.
+
+**Inputs:** As `gamma_dist_cdf`.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+### GammaDistQuantile
+
+`double GammaDistQuantile(double p, double shape, double scale)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** The `x` where the gamma chance of at most `x` is `p`.
+
+**Inputs:** `p`: chance from 0 to 1. `shape` and `scale`: finite and greater than 0; the result has the unit of `scale`.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+### FQuantile
+
+`double FQuantile(double p, double d1, double d2)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** The `x` where the F chance of at most `x` is `p`.
+
+**Inputs:** `p`: from 0 to 1. `d1`, `d2`: degrees of freedom, finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+### FQuantileUpper
+
+`double FQuantileUpper(double q, double d1, double d2)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** The `x` where the F chance of more than `x` is `q` (an F critical value).
+
+**Inputs:** `q`: from 0 to 1. `d1`, `d2`: finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+### BinomialSf
+
+`double BinomialSf(double k, double n, double p)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Chance of more than `k` successes in `n` trials.
+
+**Inputs:** `k`, `n`: whole numbers, `n` at least 0. `p`: success chance from 0 to 1.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+### NegBinomialCdf
+
+`double NegBinomialCdf(double k, double r, double p)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Chance of at most `k` failures before the `r`-th success.
+
+**Inputs:** `k`: whole number, 0 or more. `r`: finite and greater than 0. `p`: success chance from 0 to 1.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
 ### Log1pexp
 
 `double Log1pexp(double x)` and an overload with `float` arguments and a `float` result.
@@ -1101,6 +1293,7 @@ Calls the C function `rm_special_airy_bi_zeros`. It returns an array that holds 
 
 Calls the C function `rm_special_airy_bip_zeros`. It returns an array that holds the values in order. An input that the library cannot use throws `SpecialException`.
 
+<<<<<<< HEAD
 ### BesselJNu
 
 **In plain words:** Gives the Bessel function J of real order `nu`.
@@ -1172,6 +1365,367 @@ Calls the C library. An input that the library cannot use, including a case that
 `double BesselJPrimeZero(uint n, uint k)` and an overload with `float` arguments and a `float` result.
 
 Calls the C library. An input that the library cannot use, including a case that is not supported, throws `SpecialException`.
+=======
+### Hyp1f1
+
+`double Hyp1f1(double a, double b, double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the Kummer function M(a, b, x).
+
+**Inputs:** a, b, x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
+
+**Result:** One number with no unit.
+
+**It fails when:** an input is outside its region (`SpecialException`, kind `INVALID_INPUT`), or the value cannot be given to the stated accuracy (kind `NO_VALUE`, reason "not supported"). The result is never a NaN without a message.
+
+### Hyp1f1Regularized
+
+`double Hyp1f1Regularized(double a, double b, double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the Kummer function divided by Gamma(b).
+
+**Inputs:** a, b, x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
+
+**Result:** One number with no unit.
+
+**It fails when:** an input is outside its region (`SpecialException`, kind `INVALID_INPUT`), or the value cannot be given to the stated accuracy (kind `NO_VALUE`, reason "not supported"). The result is never a NaN without a message.
+
+### Hyperu
+
+`double Hyperu(double a, double b, double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the Tricomi function U(a, b, x).
+
+**Inputs:** a, b, x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
+
+**Result:** One number with no unit.
+
+**It fails when:** an input is outside its region (`SpecialException`, kind `INVALID_INPUT`), or the value cannot be given to the stated accuracy (kind `NO_VALUE`, reason "not supported"). The result is never a NaN without a message.
+
+### LnHyp1f1
+
+`double[] LnHyp1f1(double a, double b, double x)` and an overload with `float` arguments and a `float[]` result.
+
+**In plain words:** Gives the pair ln|M(a, b, x)| and the sign of M.
+
+**Inputs:** a, b, x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
+
+**Result:** An array of two values: ln|M| and the sign of M (1 or -1).
+
+**It fails when:** an input is outside its region (`SpecialException`, kind `INVALID_INPUT`), or the value cannot be given to the stated accuracy (kind `NO_VALUE`, reason "not supported"). The result is never a NaN without a message.
+
+### Hyp2f1
+
+`double Hyp2f1(double a, double b, double c, double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the Gauss hypergeometric function F(a, b; c; x).
+
+**Inputs:** a, b, c, x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
+
+**Result:** One number with no unit.
+
+**It fails when:** an input is outside its region (`SpecialException`, kind `INVALID_INPUT`), or the value cannot be given to the stated accuracy (kind `NO_VALUE`, reason "not supported"). The result is never a NaN without a message.
+
+### Hyp2f1Regularized
+
+`double Hyp2f1Regularized(double a, double b, double c, double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the Gauss hypergeometric function divided by Gamma(c).
+
+**Inputs:** a, b, c, x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
+
+**Result:** One number with no unit.
+
+**It fails when:** an input is outside its region (`SpecialException`, kind `INVALID_INPUT`), or the value cannot be given to the stated accuracy (kind `NO_VALUE`, reason "not supported"). The result is never a NaN without a message.
+
+### Polylog
+
+`double Polylog(double s, double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the polylogarithm Li_s(x).
+
+**Inputs:** s, x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
+
+**Result:** One number with no unit.
+
+**It fails when:** an input is outside its region (`SpecialException`, kind `INVALID_INPUT`), or the value cannot be given to the stated accuracy (kind `NO_VALUE`, reason "not supported"). The result is never a NaN without a message.
+
+### FermiDirac
+
+`double FermiDirac(double s, double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the Fermi-Dirac integral F_s(x).
+
+**Inputs:** s, x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
+
+**Result:** One number with no unit.
+
+**It fails when:** an input is outside its region (`SpecialException`, kind `INVALID_INPUT`), or the value cannot be given to the stated accuracy (kind `NO_VALUE`, reason "not supported"). The result is never a NaN without a message.
+
+### FermiDiracMinusHalf
+
+`double FermiDiracMinusHalf(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the Fermi-Dirac integral of order -1/2.
+
+**Inputs:** x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
+
+**Result:** One number with no unit.
+
+**It fails when:** an input is outside its region (`SpecialException`, kind `INVALID_INPUT`), or the value cannot be given to the stated accuracy (kind `NO_VALUE`, reason "not supported"). The result is never a NaN without a message.
+
+### FermiDiracHalf
+
+`double FermiDiracHalf(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the Fermi-Dirac integral of order 1/2.
+
+**Inputs:** x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
+
+**Result:** One number with no unit.
+
+**It fails when:** an input is outside its region (`SpecialException`, kind `INVALID_INPUT`), or the value cannot be given to the stated accuracy (kind `NO_VALUE`, reason "not supported"). The result is never a NaN without a message.
+
+### FermiDiracThreeHalves
+
+`double FermiDiracThreeHalves(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the Fermi-Dirac integral of order 3/2.
+
+**Inputs:** x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
+
+**Result:** One number with no unit.
+
+**It fails when:** an input is outside its region (`SpecialException`, kind `INVALID_INPUT`), or the value cannot be given to the stated accuracy (kind `NO_VALUE`, reason "not supported"). The result is never a NaN without a message.
+
+### BoseEinstein
+
+`double BoseEinstein(double s, double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the Bose-Einstein integral G_s(x).
+
+**Inputs:** s, x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
+
+**Result:** One number with no unit.
+
+**It fails when:** an input is outside its region (`SpecialException`, kind `INVALID_INPUT`), or the value cannot be given to the stated accuracy (kind `NO_VALUE`, reason "not supported"). The result is never a NaN without a message.
+
+### LambertW0
+
+`double LambertW0(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** The Lambert W function on the principal branch, W0(x).
+
+**Inputs:** x is a finite real number, at least -1/e (about -0.3679). All values have no unit.
+
+**Result:** W0(x), the value w >= -1 with w exp(w) = x.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### LambertWm1
+
+`double LambertWm1(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** The Lambert W function on the lower branch, W-1(x).
+
+**Inputs:** x is a finite real number from -1/e up to but not including 0. All values have no unit.
+
+**Result:** W-1(x), the value w <= -1 with w exp(w) = x.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### WrightOmega
+
+`double WrightOmega(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** The Wright omega function, W0(exp(x)), without overflow of exp(x).
+
+**Inputs:** x is any finite real number. All values have no unit.
+
+**Result:** omega(x), the value w with w + ln(w) = x.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### LambertW0Prime
+
+`double LambertW0Prime(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** The derivative of W0.
+
+**Inputs:** x is a finite real number greater than -1/e. All values have no unit.
+
+**Result:** dW0/dx at x.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### LambertWm1Prime
+
+`double LambertWm1Prime(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** The derivative of W-1.
+
+**Inputs:** x is a finite real number greater than -1/e and below 0. All values have no unit.
+
+**Result:** dW-1/dx at x.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### WrightOmegaPrime
+
+`double WrightOmegaPrime(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** The derivative of the Wright omega function.
+
+**Inputs:** x is any finite real number. All values have no unit.
+
+**Result:** d omega/dx at x.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### LambertW0Branch
+
+`double LambertW0Branch(double p)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** W0(p - 1/e), the principal branch measured from the branch point so that no digits are lost near -1/e.
+
+**Inputs:** p is a finite real number, at least 0 (the distance from -1/e). All values have no unit.
+
+**Result:** W0(p - 1/e).
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### LambertWm1Branch
+
+`double LambertWm1Branch(double p)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** W-1(p - 1/e), the lower branch measured from the branch point.
+
+**Inputs:** p is a finite real number from 0 up to 1/e (about 0.3679). All values have no unit.
+
+**Result:** W-1(p - 1/e).
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### LambertW0PrimeBranch
+
+`double LambertW0PrimeBranch(double p)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** The derivative of W0 at p - 1/e.
+
+**Inputs:** p is a finite real number greater than 0. All values have no unit.
+
+**Result:** dW0/dx at p - 1/e.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### LambertWm1PrimeBranch
+
+`double LambertWm1PrimeBranch(double p)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** The derivative of W-1 at p - 1/e.
+
+**Inputs:** p is a finite real number greater than 0 and at most 1/e. All values have no unit.
+
+**Result:** dW-1/dx at p - 1/e.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### FaddeevaW
+
+`(double Re, double Im) FaddeevaW(double re, double im)` and an overload with `float` arguments and a `(float Re, float Im)` result.
+
+**In plain words:** The Faddeeva function w(z) = exp(-z^2) erfc(-i z) of z = re + i im.
+
+**Inputs:** re and im are finite real numbers (the real and the imaginary part of z). All values have no unit.
+
+**Result:** a pair (Re, Im). `NoValue` is thrown when exp(-z^2) overflows (for example im = -30 with re = 0).
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### ErfComplex
+
+`(double Re, double Im) ErfComplex(double re, double im)` and an overload with `float` arguments and a `(float Re, float Im)` result.
+
+**In plain words:** The error function erf(z) of z = re + i im.
+
+**Inputs:** re and im are finite real numbers (the real and the imaginary part of z). All values have no unit.
+
+**Result:** a pair (Re, Im). `NoValue` is thrown when exp(-z^2) overflows (for example im = -30 with re = 0).
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### ErfcComplex
+
+`(double Re, double Im) ErfcComplex(double re, double im)` and an overload with `float` arguments and a `(float Re, float Im)` result.
+
+**In plain words:** The complementary error function erfc(z) of z = re + i im.
+
+**Inputs:** re and im are finite real numbers (the real and the imaginary part of z). All values have no unit.
+
+**Result:** a pair (Re, Im). `NoValue` is thrown when exp(-z^2) overflows (for example im = -30 with re = 0).
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### ErfiComplex
+
+`(double Re, double Im) ErfiComplex(double re, double im)` and an overload with `float` arguments and a `(float Re, float Im)` result.
+
+**In plain words:** The imaginary error function erfi(z) = -i erf(i z) of z = re + i im.
+
+**Inputs:** re and im are finite real numbers (the real and the imaginary part of z). All values have no unit.
+
+**Result:** a pair (Re, Im). `NoValue` is thrown when exp(-z^2) overflows (for example im = -30 with re = 0).
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### VoigtProfile
+
+`double VoigtProfile(double x, double sigma, double gamma)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** The Voigt line profile of unit area: a Gaussian of standard deviation sigma convolved with a Lorentzian of half width gamma.
+
+**Inputs:** x is a finite real number; sigma and gamma are finite and not negative, and not both 0. All values have no unit.
+
+**Result:** the profile value at x.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### VoigtProfileDx
+
+`double VoigtProfileDx(double x, double sigma, double gamma)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** The derivative of the Voigt profile with respect to x.
+
+**Inputs:** x is a finite real number; sigma and gamma are finite and not negative, and not both 0. All values have no unit.
+
+**Result:** dV/dx.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### VoigtProfileDsigma
+
+`double VoigtProfileDsigma(double x, double sigma, double gamma)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** The derivative of the Voigt profile with respect to sigma.
+
+**Inputs:** x is a finite real number; sigma and gamma are finite and not negative, and not both 0. All values have no unit.
+
+**Result:** dV/dsigma.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### VoigtProfileDgamma
+
+`double VoigtProfileDgamma(double x, double sigma, double gamma)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** The derivative of the Voigt profile with respect to gamma.
+
+**Inputs:** x is a finite real number; sigma and gamma are finite and not negative, and not both 0. All values have no unit.
+
+**Result:** dV/dgamma.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+>>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
 
 ### FresnelC
 
@@ -1325,6 +1879,210 @@ Gives the sine integral Si(x) and the cosine integral Ci(x) as a pair in one cal
 
 Calls the C function `rm_special_sin_cos_integral`. An input that the library cannot use throws `SpecialException`.
 
+### ZetaComplex
+
+`(double Re, double Im) ZetaComplex(double re, double im)` and an overload with `float` arguments and a `(float Re, float Im)` result.
+
+**In plain words:** The Riemann zeta function of s = re + i im.
+
+**Inputs:** re and im are finite real numbers. s = 1 has no value. All values have no unit.
+
+**Result:** a pair (Re, Im).
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### HurwitzZetaComplex
+
+`(double Re, double Im) HurwitzZetaComplex(double re, double im, double a)` and an overload with `float` arguments and a `(float Re, float Im)` result.
+
+**In plain words:** The Hurwitz zeta function of s = re + i im with shift a.
+
+**Inputs:** re and im are finite real numbers; a is finite and greater than 0. All values have no unit.
+
+**Result:** a pair (Re, Im).
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### RiemannSiegelTheta
+
+`double RiemannSiegelTheta(double t)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** The Riemann-Siegel theta function of t.
+
+**Inputs:** t is a finite real number. The value is in radians.
+
+**Result:** theta(t).
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### HardyZ
+
+`double HardyZ(double t)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** The Hardy Z function of t, a real function whose zeros are the zeros of zeta on the critical line.
+
+**Inputs:** t is a finite real number. All values have no unit.
+
+**Result:** Z(t).
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### GramPoint
+
+`double GramPoint(int n)` and `float GramPointF32(int n)`, which has the same inputs and a `float` result.
+
+**In plain words:** The n-th Gram point, where theta(t) = n pi.
+
+**Inputs:** n is an integer from -1 upward, passed as a Java int.
+
+**Result:** the Gram point t.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### ZetaZero
+
+`double ZetaZero(uint n)` and `float ZetaZeroF32(uint n)`, which has the same inputs and a `float` result.
+
+**In plain words:** The imaginary part of the n-th nontrivial zero of zeta.
+
+**Inputs:** n is an integer from 1, passed as a C# `uint`.
+
+**Result:** the height t of the zero.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### StieltjesGamma
+
+`double StieltjesGamma(uint k)` and `float StieltjesGammaF32(uint k)`, which has the same inputs and a `float` result.
+
+**In plain words:** The Stieltjes constant of order k.
+
+**Inputs:** k is an integer from 0, passed as a C# `uint`.
+
+**Result:** gamma_k.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### DirichletL
+
+`(double Re, double Im) DirichletL(double re, double im, uint q, uint n)` and an overload with `float` arguments and a `(float Re, float Im)` result.
+
+**In plain words:** The Dirichlet L-function of s = re + i im for the character with the Conrey label q, n.
+
+**Inputs:** re and im are finite real numbers; q and n are integers passed as C# `uint` values.
+
+**Result:** a pair (Re, Im).
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### DirichletCharacterValue
+
+`(double Re, double Im) DirichletCharacterValue(uint q, uint n, uint m)` and an overload with `float` arguments and a `(float Re, float Im)` result.
+
+**In plain words:** The value chi(m) of the character with the Conrey label q, n.
+
+**Inputs:** q, n and m are integers passed as C# `uint` values.
+
+**Result:** a pair (Re, Im).
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### BesselJNu
+
+`double BesselJNu(double nu, double x)` and an overload with `float` arguments and a `float` result.
+
+Gives the Bessel function of real order nu. See the C function for the domain.
+
+Calls the C function `rm_special_bessel_j_nu`. An input that the library cannot use throws `SpecialException`.
+
+### BesselYNu
+
+`double BesselYNu(double nu, double x)` and an overload with `float` arguments and a `float` result.
+
+Gives the Bessel function of real order nu. See the C function for the domain.
+
+Calls the C function `rm_special_bessel_y_nu`. An input that the library cannot use throws `SpecialException`.
+
+### BesselINu
+
+`double BesselINu(double nu, double x)` and an overload with `float` arguments and a `float` result.
+
+Gives the Bessel function of real order nu. See the C function for the domain.
+
+Calls the C function `rm_special_bessel_i_nu`. An input that the library cannot use throws `SpecialException`.
+
+### BesselKNu
+
+`double BesselKNu(double nu, double x)` and an overload with `float` arguments and a `float` result.
+
+Gives the Bessel function of real order nu. See the C function for the domain.
+
+Calls the C function `rm_special_bessel_k_nu`. An input that the library cannot use throws `SpecialException`.
+
+### BesselINuScaled
+
+`double BesselINuScaled(double nu, double x)` and an overload with `float` arguments and a `float` result.
+
+Gives the Bessel function of real order nu. See the C function for the domain.
+
+Calls the C function `rm_special_bessel_i_nu_scaled`. An input that the library cannot use throws `SpecialException`.
+
+### BesselKNuScaled
+
+`double BesselKNuScaled(double nu, double x)` and an overload with `float` arguments and a `float` result.
+
+Gives the Bessel function of real order nu. See the C function for the domain.
+
+Calls the C function `rm_special_bessel_k_nu_scaled`. An input that the library cannot use throws `SpecialException`.
+
+### BesselJyNu
+
+`(double, double) BesselJyNu(double nu, double x)` and an overload with `float` arguments and a `float` result.
+
+Gives both functions of real order nu as a pair in one call. It returns a tuple of two values: (J_nu, Y_nu).
+
+Calls the C function `rm_special_bessel_jy_nu`. An input that the library cannot use throws `SpecialException`.
+
+### BesselIkNu
+
+`(double, double) BesselIkNu(double nu, double x)` and an overload with `float` arguments and a `float` result.
+
+Gives both functions of real order nu as a pair in one call. It returns a tuple of two values: (I_nu, K_nu).
+
+Calls the C function `rm_special_bessel_ik_nu`. An input that the library cannot use throws `SpecialException`.
+
+### BesselJZero
+
+`double BesselJZero(uint n, uint k)` and `float BesselJZeroF32(uint n, uint k)`, which has the same inputs and a `float` result.
+
+Gives the k-th positive zero of the Bessel function of integer order n. n up to 100 and k from 1 to 1000 are supported; other values throw `SpecialException`.
+
+Calls the C function `rm_special_bessel_j_zero`. An input that the library cannot use throws `SpecialException`.
+
+### BesselYZero
+
+`double BesselYZero(uint n, uint k)` and `float BesselYZeroF32(uint n, uint k)`, which has the same inputs and a `float` result.
+
+Gives the k-th positive zero of the Bessel function of integer order n. n up to 100 and k from 1 to 1000 are supported; other values throw `SpecialException`.
+
+Calls the C function `rm_special_bessel_y_zero`. An input that the library cannot use throws `SpecialException`.
+
+### BesselJPrimeZero
+
+`double BesselJPrimeZero(uint n, uint k)` and `float BesselJPrimeZeroF32(uint n, uint k)`, which has the same inputs and a `float` result.
+
+Gives the k-th positive zero of the Bessel function of integer order n. n up to 100 and k from 1 to 1000 are supported; other values throw `SpecialException`.
+
+Calls the C function `rm_special_bessel_j_prime_zero`. An input that the library cannot use throws `SpecialException`.
+
+### BesselJZeros
+
+`double BesselJZeros(uint n, double len)` and an overload with `float` arguments and a `float` result.
+
+Fills out with the first zeros of J_n, nearest to 0 first. The length of out is the count.
+
+Calls the C function `rm_special_bessel_j_zeros`. It returns an array that holds the values in order. An input that the library cannot use throws `SpecialException`.
+
 ### LogSumExp
 
 `double LogSumExp(ReadOnlySpan<double> x)` and an overload with `float`. It takes a span: a pointer and a length in C.
@@ -1337,6 +2095,7 @@ Calls the C function `rm_special_sin_cos_integral`. An input that the library ca
 
 **In plain words:** Gives ln|sum of w e^x| and the sign of the sum. The spans must have the same length.
 
+<<<<<<< HEAD
 ### BesselJyNu
 
 **In plain words:** Gives J and Y of real order `nu` together.
@@ -1354,6 +2113,15 @@ Calls the C function `rm_special_sin_cos_integral`. An input that the library ca
 **In plain words:** Gives the first zeros of J of whole order `n`.
 
 `double[] BesselJZeros(uint n, int count)` returns `count` zeros (at most 1000) for `n` up to 100. A case that is not supported throws `SpecialException`.
+=======
+### DirichletCharacterInfo
+
+`(bool IsPrincipal, bool IsEven, uint Order, uint Conductor) DirichletCharacterInfo(uint q, uint n)`.
+
+**In plain words:** Gives whether the character with the Conrey label q, n is principal and even, its order and its conductor.
+
+**It fails when:** the label is not valid.
+>>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
 
 ### Version
 
@@ -1421,6 +2189,17 @@ An output that is unavailable has a `Reason` and `IsAvailable` is false. To read
 `SpecialException` of kind `Unavailable` with the reason.
 `SpecialFunctions.ErfPropagate(values, stdDevs, correlation)` takes spans and an optional correlation matrix in row order.
 Count arguments of a function (such as `k` and `n` of `BinomialCdf`) must have `StdDev` 0.
+
+## Bulk call
+
+`SpecialFunctions.CallArray(name, params double[][] columns)` calculates a whole column with one call into
+the C library. It gives `(double[] Value, int[] Status)` (0 value, 1 invalid input, 2 no value, 3 no
+convergence). A bad row has NaN. A column of length 1 is used for every row. A wrong call throws
+`SpecialException`.
+
+```csharp bulk
+(double[] value, int[] status) = SpecialFunctions.CallArray("ln_gamma", [1, 2.5, double.NaN, 4]);
+```
 
 ## Release notes
 

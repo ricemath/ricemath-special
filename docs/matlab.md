@@ -97,9 +97,23 @@ gamma(single(4.5)) = 11.6317281723
 gamma(NaN): empty = 1, status = 257, field = x
 ```
 
+## Bulk call: a whole array
+
+`[y, status] = ricemath.special.call_array(name, x1, ...)` calculates one function of the bulk table
+for all rows with one call into the C library. `y` is a double array of the input shape. `status` is an
+`int32` array: 0 for a good row, 1 invalid input, 2 no value, 3 no convergence. A bad row has NaN in
+`y`. A scalar input is used for every row. See `docs/guide/bulk-data.md`.
+
+```matlab
+[y, status] = ricemath.special.call_array('gamma_p', 2.5, [0.5 1 2 4]);
+```
+
 ## Functions
 
 The table lists each function. Each name links to its section. Every function works on `double` and on `single` values; the Inputs and Result lines tell how.
+
+The complex functions `faddeeva_w`, `erf_complex`, `erfc_complex`, `erfi_complex`, `zeta_complex`, `hurwitz_zeta_complex`, `dirichlet_l` and `dirichlet_character_value` are not offered here. Each returns a real part and an imaginary part, and the one-value call of this package cannot return two values. The function `dirichlet_character_info` is not offered because it returns four values. Use the C library for them.
+The function `ln_hyp1f1` is not offered here. It returns two values, the log of the absolute value of M and its sign, and the one-value call of this package cannot return two values. Use the C library for it.
 
 | Function | Call |
 |---|---|
@@ -151,6 +165,20 @@ The table lists each function. Each name links to its section. Every function wo
 | [`trigamma`](#trigamma) | `ricemath.special.trigamma(x)` |
 | [`zeta`](#zeta) | `ricemath.special.zeta(s)` |
 | [`zetac`](#zetac) | `ricemath.special.zetac(s)` |
+| [`lambert_w0`](#lambert_w0) | `ricemath.special.lambert_w0(x)` |
+| [`lambert_wm1`](#lambert_wm1) | `ricemath.special.lambert_wm1(x)` |
+| [`wright_omega`](#wright_omega) | `ricemath.special.wright_omega(x)` |
+| [`lambert_w0_prime`](#lambert_w0_prime) | `ricemath.special.lambert_w0_prime(x)` |
+| [`lambert_wm1_prime`](#lambert_wm1_prime) | `ricemath.special.lambert_wm1_prime(x)` |
+| [`wright_omega_prime`](#wright_omega_prime) | `ricemath.special.wright_omega_prime(x)` |
+| [`lambert_w0_branch`](#lambert_w0_branch) | `ricemath.special.lambert_w0_branch(p)` |
+| [`lambert_wm1_branch`](#lambert_wm1_branch) | `ricemath.special.lambert_wm1_branch(p)` |
+| [`lambert_w0_prime_branch`](#lambert_w0_prime_branch) | `ricemath.special.lambert_w0_prime_branch(p)` |
+| [`lambert_wm1_prime_branch`](#lambert_wm1_prime_branch) | `ricemath.special.lambert_wm1_prime_branch(p)` |
+| [`voigt_profile`](#voigt_profile) | `ricemath.special.voigt_profile(x, sigma, gamma)` |
+| [`voigt_profile_dx`](#voigt_profile_dx) | `ricemath.special.voigt_profile_dx(x, sigma, gamma)` |
+| [`voigt_profile_dsigma`](#voigt_profile_dsigma) | `ricemath.special.voigt_profile_dsigma(x, sigma, gamma)` |
+| [`voigt_profile_dgamma`](#voigt_profile_dgamma) | `ricemath.special.voigt_profile_dgamma(x, sigma, gamma)` |
 | [`fresnel_c`](#fresnel_c) | `ricemath.special.fresnel_c(x)` |
 | [`fresnel_s`](#fresnel_s) | `ricemath.special.fresnel_s(x)` |
 | [`fresnel_f`](#fresnel_f) | `ricemath.special.fresnel_f(x)` |
@@ -168,6 +196,11 @@ The table lists each function. Each name links to its section. Every function wo
 | [`expint_ei_scaled`](#expint_ei_scaled) | `ricemath.special.expint_ei_scaled(x)` |
 | [`log_integral`](#log_integral) | `ricemath.special.log_integral(x)` |
 | [`log_integral_offset`](#log_integral_offset) | `ricemath.special.log_integral_offset(x)` |
+| [`riemann_siegel_theta`](#riemann_siegel_theta) | `ricemath.special.riemann_siegel_theta(t)` |
+| [`hardy_z`](#hardy_z) | `ricemath.special.hardy_z(t)` |
+| [`gram_point`](#gram_point) | `ricemath.special.gram_point(n)` |
+| [`zeta_zero`](#zeta_zero) | `ricemath.special.zeta_zero(k)` |
+| [`stieltjes_gamma`](#stieltjes_gamma) | `ricemath.special.stieltjes_gamma(k)` |
 | [`log1pexp`](#log1pexp) | `ricemath.special.log1pexp(x)` |
 | [`log1mexp`](#log1mexp) | `ricemath.special.log1mexp(x)` |
 | [`logaddexp`](#logaddexp) | `ricemath.special.logaddexp(a, b)` |
@@ -187,6 +220,17 @@ The table lists each function. Each name links to its section. Every function wo
 | [`sqrt1pm1`](#sqrt1pm1) | `ricemath.special.sqrt1pm1(x)` |
 | [`log1pmx`](#log1pmx) | `ricemath.special.log1pmx(x)` |
 | [`hypot3`](#hypot3) | `ricemath.special.hypot3(x, y, z)` |
+| [`hyp1f1`](#hyp1f1) | `ricemath.special.hyp1f1(a, b, x)` |
+| [`hyp1f1_regularized`](#hyp1f1_regularized) | `ricemath.special.hyp1f1_regularized(a, b, x)` |
+| [`hyperu`](#hyperu) | `ricemath.special.hyperu(a, b, x)` |
+| [`hyp2f1`](#hyp2f1) | `ricemath.special.hyp2f1(a, b, c, x)` |
+| [`hyp2f1_regularized`](#hyp2f1_regularized) | `ricemath.special.hyp2f1_regularized(a, b, c, x)` |
+| [`polylog`](#polylog) | `ricemath.special.polylog(s, x)` |
+| [`fermi_dirac`](#fermi_dirac) | `ricemath.special.fermi_dirac(s, x)` |
+| [`fermi_dirac_minus_half`](#fermi_dirac_minus_half) | `ricemath.special.fermi_dirac_minus_half(x)` |
+| [`fermi_dirac_half`](#fermi_dirac_half) | `ricemath.special.fermi_dirac_half(x)` |
+| [`fermi_dirac_three_halves`](#fermi_dirac_three_halves) | `ricemath.special.fermi_dirac_three_halves(x)` |
+| [`bose_einstein`](#bose_einstein) | `ricemath.special.bose_einstein(s, x)` |
 | `version` | `ricemath.special.version()` gives the library version as a character vector. |
 
 ### `beta`
@@ -2174,6 +2218,364 @@ fprintf('%.12g\n', ricemath.special.airy_scaled(1.5));
 
 - **Method:** The same Rust core as every other language. The `airy` and `airy_scaled` functions return Ai(x) here; the other three values are in the Rust and C libraries.
 
+### `lambert_w0`
+
+- **In plain words:** Gives the principal Lambert W function W0(x). Use it to solve equations of the form w*exp(w) = x.
+
+- **Call:** `y = ricemath.special.lambert_w0(x)`, or `[y, err] = ricemath.special.lambert_w0(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | any | real input | finite real number. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of the principal branch W0 of the Lambert W function: the solution w of w*exp(w) = x with w >= -1. Valid input: x >= -1/e (about -0.3679).
+- **Errors:** An input is outside the limits (x >= -1/e (about -0.3679)) (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`; or use the two-output form and read `err.kind_name`.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.lambert_w0(1));
+```
+```text
+0.56714329041
+```
+
+- **Method:** The same Rust core as every other language.
+
+### `lambert_wm1`
+
+- **In plain words:** Gives the lower branch W-1 of the Lambert W function. Use it for the second solution of w*exp(w) = x.
+
+- **Call:** `y = ricemath.special.lambert_wm1(x)`, or `[y, err] = ricemath.special.lambert_wm1(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | any | real input | finite real number. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of the lower branch W-1 of the Lambert W function: the solution w of w*exp(w) = x with w <= -1. Valid input: -1/e <= x < 0.
+- **Errors:** An input is outside the limits (-1/e <= x < 0) (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`; or use the two-output form and read `err.kind_name`.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.lambert_wm1(-0.2));
+```
+```text
+-2.54264135777
+```
+
+- **Method:** The same Rust core as every other language.
+
+### `wright_omega`
+
+- **In plain words:** Gives the Wright omega function. Use it where W(exp(x)) is needed without overflow for large x.
+
+- **Call:** `y = ricemath.special.wright_omega(x)`, or `[y, err] = ricemath.special.wright_omega(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | any | real input | finite real number. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of the Wright omega function: the solution w of w + ln(w) = x. Valid input: finite real number.
+- **Errors:** An input is outside the limits (finite real number) (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`; or use the two-output form and read `err.kind_name`.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.wright_omega(1));
+```
+```text
+1
+```
+
+- **Method:** The same Rust core as every other language.
+
+### `lambert_w0_prime`
+
+- **In plain words:** Gives the derivative of W0(x).
+
+- **Call:** `y = ricemath.special.lambert_w0_prime(x)`, or `[y, err] = ricemath.special.lambert_w0_prime(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | any | real input | finite real number. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). Unit: the inverse of the unit of x. The value of the derivative of W0 at x. Valid input: x > -1/e.
+- **Errors:** An input is outside the limits (x > -1/e) (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`; or use the two-output form and read `err.kind_name`.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.lambert_w0_prime(1));
+```
+```text
+0.361896256635
+```
+
+- **Method:** The same Rust core as every other language.
+
+### `lambert_wm1_prime`
+
+- **In plain words:** Gives the derivative of W-1(x).
+
+- **Call:** `y = ricemath.special.lambert_wm1_prime(x)`, or `[y, err] = ricemath.special.lambert_wm1_prime(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | any | real input | finite real number. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). Unit: the inverse of the unit of x. The value of the derivative of W-1 at x. Valid input: -1/e < x < 0.
+- **Errors:** An input is outside the limits (-1/e < x < 0) (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`; or use the two-output form and read `err.kind_name`.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.lambert_wm1_prime(-0.2));
+```
+```text
+-8.24119405642
+```
+
+- **Method:** The same Rust core as every other language.
+
+### `wright_omega_prime`
+
+- **In plain words:** Gives the derivative of the Wright omega function.
+
+- **Call:** `y = ricemath.special.wright_omega_prime(x)`, or `[y, err] = ricemath.special.wright_omega_prime(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | any | real input | finite real number. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of the derivative of the Wright omega function at x. Valid input: finite real number.
+- **Errors:** An input is outside the limits (finite real number) (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`; or use the two-output form and read `err.kind_name`.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.wright_omega_prime(1));
+```
+```text
+0.5
+```
+
+- **Method:** The same Rust core as every other language.
+
+### `lambert_w0_branch`
+
+- **In plain words:** Gives W0(-1/e + p). The input is the distance p from the branch point, so the result keeps its accuracy near -1/e.
+
+- **Call:** `y = ricemath.special.lambert_w0_branch(p)`, or `[y, err] = ricemath.special.lambert_w0_branch(p)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `double` or `single` array | same unit as `x` | real input | finite real number. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of W0 at the point -1/e + p. Valid input: p >= 0.
+- **Errors:** An input is outside the limits (p >= 0) (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`; or use the two-output form and read `err.kind_name`.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.lambert_w0_branch(0.01));
+```
+```text
+-0.783229198981
+```
+
+- **Method:** The same Rust core as every other language.
+
+### `lambert_wm1_branch`
+
+- **In plain words:** Gives W-1(-1/e + p). The input is the distance p from the branch point, so the result keeps its accuracy near -1/e.
+
+- **Call:** `y = ricemath.special.lambert_wm1_branch(p)`, or `[y, err] = ricemath.special.lambert_wm1_branch(p)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `double` or `single` array | same unit as `x` | real input | finite real number. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of W-1 at the point -1/e + p. Valid input: 0 <= p < 1/e.
+- **Errors:** An input is outside the limits (0 <= p < 1/e) (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`; or use the two-output form and read `err.kind_name`.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.lambert_wm1_branch(0.01));
+```
+```text
+-1.25349379137
+```
+
+- **Method:** The same Rust core as every other language.
+
+### `lambert_w0_prime_branch`
+
+- **In plain words:** Gives the derivative of W0 at -1/e + p, with the distance p from the branch point as input.
+
+- **Call:** `y = ricemath.special.lambert_w0_prime_branch(p)`, or `[y, err] = ricemath.special.lambert_w0_prime_branch(p)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `double` or `single` array | same unit as `x` | real input | finite real number. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of the derivative of W0 at the point -1/e + p. Valid input: p > 0.
+- **Errors:** An input is outside the limits (p > 0) (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`; or use the two-output form and read `err.kind_name`.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.lambert_w0_prime_branch(0.01));
+```
+```text
+10.0960463742
+```
+
+- **Method:** The same Rust core as every other language.
+
+### `lambert_wm1_prime_branch`
+
+- **In plain words:** Gives the derivative of W-1 at -1/e + p, with the distance p from the branch point as input.
+
+- **Call:** `y = ricemath.special.lambert_wm1_prime_branch(p)`, or `[y, err] = ricemath.special.lambert_wm1_prime_branch(p)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `double` or `single` array | same unit as `x` | real input | finite real number. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of the derivative of W-1 at the point -1/e + p. Valid input: 0 < p < 1/e.
+- **Errors:** An input is outside the limits (0 < p < 1/e) (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`; or use the two-output form and read `err.kind_name`.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.lambert_wm1_prime_branch(0.01));
+```
+```text
+-13.8171384635
+```
+
+- **Method:** The same Rust core as every other language.
+
+### `voigt_profile`
+
+- **In plain words:** Gives the Voigt line profile: a Gaussian of standard deviation sigma convolved with a Lorentzian of half width gamma. Its area is 1. Use it for spectral lines.
+
+- **Call:** `y = ricemath.special.voigt_profile(x, sigma, gamma)`, or `[y, err] = ricemath.special.voigt_profile(x, sigma, gamma)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | any | real input | finite real number. |
+| `sigma` | `double` or `single` array | same unit as `x` | real input | finite real number. |
+| `gamma` | `double` or `single` array | same unit as `x` | real input | finite real number. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). Unit: the inverse of the unit of x. The value of the Voigt line profile. Valid input: sigma >= 0 and gamma >= 0, not both zero.
+- **Errors:** An input is outside the limits (sigma >= 0 and gamma >= 0, not both zero) (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`; or use the two-output form and read `err.kind_name`.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.voigt_profile(0.5, 1, 0.5));
+```
+```text
+0.256364094109
+```
+
+- **Method:** The same Rust core as every other language.
+
+### `voigt_profile_dx`
+
+- **In plain words:** Gives the derivative of the Voigt line profile with respect to x.
+
+- **Call:** `y = ricemath.special.voigt_profile_dx(x, sigma, gamma)`, or `[y, err] = ricemath.special.voigt_profile_dx(x, sigma, gamma)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | any | real input | finite real number. |
+| `sigma` | `double` or `single` array | same unit as `x` | real input | finite real number. |
+| `gamma` | `double` or `single` array | same unit as `x` | real input | finite real number. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). Unit: the inverse square of the unit of x. The value of the derivative of the Voigt profile with respect to x. Valid input: sigma >= 0 and gamma >= 0, not both zero.
+- **Errors:** An input is outside the limits (sigma >= 0 and gamma >= 0, not both zero) (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`; or use the two-output form and read `err.kind_name`.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.voigt_profile_dx(0.5, 1, 0.5));
+```
+```text
+-0.0861071469126
+```
+
+- **Method:** The same Rust core as every other language.
+
+### `voigt_profile_dsigma`
+
+- **In plain words:** Gives the derivative of the Voigt line profile with respect to sigma.
+
+- **Call:** `y = ricemath.special.voigt_profile_dsigma(x, sigma, gamma)`, or `[y, err] = ricemath.special.voigt_profile_dsigma(x, sigma, gamma)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | any | real input | finite real number. |
+| `sigma` | `double` or `single` array | same unit as `x` | real input | finite real number. |
+| `gamma` | `double` or `single` array | same unit as `x` | real input | finite real number. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). Unit: the inverse square of the unit of x. The value of the derivative of the Voigt profile with respect to sigma. Valid input: sigma >= 0 and gamma >= 0, not both zero.
+- **Errors:** An input is outside the limits (sigma >= 0 and gamma >= 0, not both zero) (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`; or use the two-output form and read `err.kind_name`.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.voigt_profile_dsigma(0.5, 1, 0.5));
+```
+```text
+-0.139284051158
+```
+
+- **Method:** The same Rust core as every other language.
+
+### `voigt_profile_dgamma`
+
+- **In plain words:** Gives the derivative of the Voigt line profile with respect to gamma.
+
+- **Call:** `y = ricemath.special.voigt_profile_dgamma(x, sigma, gamma)`, or `[y, err] = ricemath.special.voigt_profile_dgamma(x, sigma, gamma)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | any | real input | finite real number. |
+| `sigma` | `double` or `single` array | same unit as `x` | real input | finite real number. |
+| `gamma` | `double` or `single` array | same unit as `x` | real input | finite real number. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). Unit: the inverse square of the unit of x. The value of the derivative of the Voigt profile with respect to gamma. Valid input: sigma >= 0 and gamma >= 0, not both zero.
+- **Errors:** An input is outside the limits (sigma >= 0 and gamma >= 0, not both zero) (invalid input). The result has no finite value (no value). MATLAB throws `ricemath:special:invalid_input` or `ricemath:special:no_value`. Catch it with `try ... catch err`, and read `err.identifier`; or use the two-output form and read `err.kind_name`.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.voigt_profile_dgamma(0.5, 1, 0.5));
+```
+```text
+-0.148052938988
+```
+
+- **Method:** The same Rust core as every other language.
+
 ### `log1pexp`
 
 - **In plain words:** Gives ln(1 + e^x) without overflow. It is the softplus function.
@@ -2659,7 +3061,726 @@ fprintf('%.12g\n', ricemath.special.hypot3(3.0, 4.0, 12.0));
 
 ### `logsumexp`
 
+### `hyp1f1`
+
+- **In plain words:** Kummer's confluent hypergeometric function M(a, b, x), also called 1F1.
+
+- **Call:** `y = ricemath.special.hyp1f1(a, b, x)`, or `[y, err] = ricemath.special.hyp1f1(a, b, x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `double` or `single` array | none | Parameter. | |a| at most 50. |
+| `b` | `double` or `single` array | none | Parameter. | |b| from 1e-3 to 100, not within 1e-9 of 0, -1, -2, ... |
+| `x` | `double` or `single` array | none | Argument. | |x| at most 700. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of M(a, b, x).
+- **Errors:** an input outside the limits gives `ricemath:special:invalid_input`. It gives "not supported" where the series cannot reach the tolerance. With two outputs, `err` holds the error and `y` is empty.
+- **Guaranteed region:** Region: |a| <= 50, 1e-3 <= |b| <= 100, |x| <= 700. Relative error 1e-13 except near a zero of M.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.hyp1f1(1, 2, 1));
+```
+```text
+1.71828182846
+```
+
+### `hyp1f1_regularized`
+
+- **In plain words:** The regularized function M(a, b, x) / Gamma(b), defined also at b = 0, -1, -2, ...
+
+- **Call:** `y = ricemath.special.hyp1f1_regularized(a, b, x)`, or `[y, err] = ricemath.special.hyp1f1_regularized(a, b, x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `double` or `single` array | none | Parameter. | |a| at most 50. |
+| `b` | `double` or `single` array | none | Parameter. | |b| at most 100. |
+| `x` | `double` or `single` array | none | Argument. | |x| at most 700. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of M(a, b, x) / Gamma(b).
+- **Errors:** an input outside the limits gives `ricemath:special:invalid_input`. It gives "not supported" where the series cannot reach the tolerance. With two outputs, `err` holds the error and `y` is empty.
+- **Guaranteed region:** Region: |a| <= 50, |b| <= 100, |x| <= 700.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.hyp1f1_regularized(1, 2, 1));
+```
+```text
+1.71828182846
+```
+
+### `hyperu`
+
+- **In plain words:** Tricomi's confluent hypergeometric function U(a, b, x).
+
+- **Call:** `y = ricemath.special.hyperu(a, b, x)`, or `[y, err] = ricemath.special.hyperu(a, b, x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `double` or `single` array | none | Parameter. | |a| at most 30. |
+| `b` | `double` or `single` array | none | Parameter. | |b| at most 30. |
+| `x` | `double` or `single` array | none | Argument. | 0 < x <= 700. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of U(a, b, x).
+- **Errors:** an input outside the limits gives `ricemath:special:invalid_input`. It gives "not supported" where the series cannot reach the tolerance. With two outputs, `err` holds the error and `y` is empty.
+- **Guaranteed region:** Region: |a| <= 30, |b| <= 30, 0 < x <= 700.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.hyperu(1, 2, 1));
+```
+```text
+1
+```
+
+### `hyp2f1`
+
+- **In plain words:** The Gauss hypergeometric function 2F1(a, b; c; x).
+
+- **Call:** `y = ricemath.special.hyp2f1(a, b, c, x)`, or `[y, err] = ricemath.special.hyp2f1(a, b, c, x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `double` or `single` array | none | Parameter. | Finite. |
+| `b` | `double` or `single` array | none | Parameter. | Finite. |
+| `c` | `double` or `single` array | none | Parameter. | Not within 1e-9 of 0, -1, -2, ... |
+| `x` | `double` or `single` array | none | Argument. | Real; the direct series is used. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of 2F1(a, b; c; x).
+- **Errors:** an input outside the limits gives `ricemath:special:invalid_input`. It gives "not supported" where the series cannot reach the tolerance. With two outputs, `err` holds the error and `y` is empty.
+- **Guaranteed region:** Region: -1 <= x <= 0.9, |a|, |b| <= 30, 1e-3 <= |c| <= 60 (polynomial cases for any x).
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.hyp2f1(1, 1, 2, 0.5));
+```
+```text
+1.38629436112
+```
+
+### `hyp2f1_regularized`
+
+- **In plain words:** The regularized function 2F1(a, b; c; x) / Gamma(c).
+
+- **Call:** `y = ricemath.special.hyp2f1_regularized(a, b, c, x)`, or `[y, err] = ricemath.special.hyp2f1_regularized(a, b, c, x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `double` or `single` array | none | Parameter. | Finite. |
+| `b` | `double` or `single` array | none | Parameter. | Finite. |
+| `c` | `double` or `single` array | none | Parameter. | Finite. |
+| `x` | `double` or `single` array | none | Argument. | Real; same region as `hyp2f1`. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of 2F1(a, b; c; x) / Gamma(c).
+- **Errors:** an input outside the limits gives `ricemath:special:invalid_input`. It gives "not supported" where the series cannot reach the tolerance. With two outputs, `err` holds the error and `y` is empty.
+- **Guaranteed region:** Region: the same as `hyp2f1`.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.hyp2f1_regularized(1, 1, 2, 0.5));
+```
+```text
+1.38629436112
+```
+
+### `polylog`
+
+- **In plain words:** The polylogarithm Li_s(x) of real order s.
+
+- **Call:** `y = ricemath.special.polylog(s, x)`, or `[y, err] = ricemath.special.polylog(s, x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `s` | `double` or `single` array | none | Order. | Real. |
+| `x` | `double` or `single` array | none | Argument. | At most 1. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of Li_s(x).
+- **Errors:** an input outside the limits gives `ricemath:special:invalid_input`. With two outputs, `err` holds the error and `y` is empty.
+- **Guaranteed region:** Region: x <= 1.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.polylog(2, 0.5));
+```
+```text
+0.582240526465
+```
+
+### `fermi_dirac`
+
+- **In plain words:** The Fermi-Dirac integral F_s(x), with the factor 1 / Gamma(s + 1).
+
+- **Call:** `y = ricemath.special.fermi_dirac(s, x)`, or `[y, err] = ricemath.special.fermi_dirac(s, x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `s` | `double` or `single` array | none | Order. | Above -1. |
+| `x` | `double` or `single` array | none | Argument. | Real. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of F_s(x).
+- **Errors:** an input outside the limits gives `ricemath:special:invalid_input`. With two outputs, `err` holds the error and `y` is empty.
+- **Guaranteed region:** Region: s > -1.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.fermi_dirac(1, 0));
+```
+```text
+0.822467033424
+```
+
+### `fermi_dirac_minus_half`
+
+- **In plain words:** The Fermi-Dirac integral F_{-1/2}(x).
+
+- **Call:** `y = ricemath.special.fermi_dirac_minus_half(x)`, or `[y, err] = ricemath.special.fermi_dirac_minus_half(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | Argument. | Real. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of F_{-1/2}(x).
+- **Errors:** an input outside the limits gives `ricemath:special:invalid_input`. With two outputs, `err` holds the error and `y` is empty.
+- **Guaranteed region:** Region: any real x.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.fermi_dirac_minus_half(0));
+```
+```text
+0.604898643422
+```
+
+### `fermi_dirac_half`
+
+- **In plain words:** The Fermi-Dirac integral F_{1/2}(x).
+
+- **Call:** `y = ricemath.special.fermi_dirac_half(x)`, or `[y, err] = ricemath.special.fermi_dirac_half(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | Argument. | Real. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of F_{1/2}(x).
+- **Errors:** an input outside the limits gives `ricemath:special:invalid_input`. With two outputs, `err` holds the error and `y` is empty.
+- **Guaranteed region:** Region: any real x.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.fermi_dirac_half(0));
+```
+```text
+0.765147024625
+```
+
+### `fermi_dirac_three_halves`
+
+- **In plain words:** The Fermi-Dirac integral F_{3/2}(x).
+
+- **Call:** `y = ricemath.special.fermi_dirac_three_halves(x)`, or `[y, err] = ricemath.special.fermi_dirac_three_halves(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | Argument. | Real. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of F_{3/2}(x).
+- **Errors:** an input outside the limits gives `ricemath:special:invalid_input`. With two outputs, `err` holds the error and `y` is empty.
+- **Guaranteed region:** Region: any real x.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.fermi_dirac_three_halves(0));
+```
+```text
+0.867199889012
+```
+
+### `bose_einstein`
+
+- **In plain words:** The Bose-Einstein integral G_s(x), with the factor 1 / Gamma(s + 1).
+
+- **Call:** `y = ricemath.special.bose_einstein(s, x)`, or `[y, err] = ricemath.special.bose_einstein(s, x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `s` | `double` or `single` array | none | Order. | Real. |
+| `x` | `double` or `single` array | none | Argument. | Below 0; x = 0 only for s > 0. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of G_s(x).
+- **Errors:** an input outside the limits gives `ricemath:special:invalid_input`. With two outputs, `err` holds the error and `y` is empty.
+- **Guaranteed region:** Region: x < 0, or x = 0 with s > 0.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.bose_einstein(2, 0));
+```
+```text
+1.20205690316
+```
+
 MATLAB and Octave do not offer `logsumexp`, `logsumexp_weighted` and their `_f32` forms. The wrappers of this package take one value for each argument, and the C export takes a pointer and a length. Use `log(sum(exp(x - max(x)))) + max(x)` for a vector, or the C library directly.
+
+<!-- distribution functions -->
+
+### Distribution functions
+
+These functions give the tail and quantile of a named distribution. The plain call comes first in each section. Each has a `single` form with the same name.
+
+### `chi2_cdf`
+
+- **In plain words:** Chance that a chi-square value with `k` degrees of freedom is at most `x`.
+
+- **Call:** `y = ricemath.special.chi2_cdf(x, k)`, or `[y, err] = ricemath.special.chi2_cdf(x, k)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none, except as the line above says | Argument `x`. | As the line above says. |
+| `k` | `double` or `single` array | none, except as the line above says | Argument `k`. | As the line above says. |
+
+- **Limits:** `x`: value, no unit, finite and at least 0. `k`: degrees of freedom, no unit, finite and greater than 0.
+- **Result:** A real number; for a chance, from 0 to 1.
+- **Errors:** MATLAB throws `ricemath:special:invalid_input` for an input outside the limits and `ricemath:special:no_value` for a result that is not finite. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.chi2_cdf(2.0, 2.0));
+```
+```text
+0.632120558829
+```
+
+### `chi2_sf`
+
+- **In plain words:** Chance that a chi-square value is above `x`: the p-value of a chi-square test.
+
+- **Call:** `y = ricemath.special.chi2_sf(x, k)`, or `[y, err] = ricemath.special.chi2_sf(x, k)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none, except as the line above says | Argument `x`. | As the line above says. |
+| `k` | `double` or `single` array | none, except as the line above says | Argument `k`. | As the line above says. |
+
+- **Limits:** `x`: value, no unit, finite and at least 0. `k`: degrees of freedom, finite and greater than 0.
+- **Result:** A real number; for a chance, from 0 to 1.
+- **Errors:** MATLAB throws `ricemath:special:invalid_input` for an input outside the limits and `ricemath:special:no_value` for a result that is not finite. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.chi2_sf(100.0, 3.0));
+```
+```text
+1.55415943139e-21
+```
+
+### `chi_square_quantile`
+
+- **In plain words:** The `x` where the chi-square chance of at most `x` is `p`.
+
+- **Call:** `y = ricemath.special.chi_square_quantile(p, k)`, or `[y, err] = ricemath.special.chi_square_quantile(p, k)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `double` or `single` array | none, except as the line above says | Argument `p`. | As the line above says. |
+| `k` | `double` or `single` array | none, except as the line above says | Argument `k`. | As the line above says. |
+
+- **Limits:** `p`: chance from 0 to 1. `k`: degrees of freedom, finite and greater than 0.
+- **Result:** A real number; for a chance, from 0 to 1.
+- **Errors:** MATLAB throws `ricemath:special:invalid_input` for an input outside the limits and `ricemath:special:no_value` for a result that is not finite. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.chi_square_quantile(0.95, 9.0));
+```
+```text
+16.9189776046
+```
+
+### `chi_square_quantile_upper`
+
+- **In plain words:** The `x` where the chi-square chance of more than `x` is `q`: a critical value from a p-value.
+
+- **Call:** `y = ricemath.special.chi_square_quantile_upper(q, k)`, or `[y, err] = ricemath.special.chi_square_quantile_upper(q, k)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `q` | `double` or `single` array | none, except as the line above says | Argument `q`. | As the line above says. |
+| `k` | `double` or `single` array | none, except as the line above says | Argument `k`. | As the line above says. |
+
+- **Limits:** `q`: upper-tail chance from 0 to 1. `k`: degrees of freedom, finite and greater than 0.
+- **Result:** A real number; for a chance, from 0 to 1.
+- **Errors:** MATLAB throws `ricemath:special:invalid_input` for an input outside the limits and `ricemath:special:no_value` for a result that is not finite. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.chi_square_quantile_upper(0.05, 9.0));
+```
+```text
+16.9189776046
+```
+
+### `poisson_cdf`
+
+- **In plain words:** Chance of at most `k` events when `mean` events are expected.
+
+- **Call:** `y = ricemath.special.poisson_cdf(k, mean)`, or `[y, err] = ricemath.special.poisson_cdf(k, mean)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `k` | `double` or `single` array | none, except as the line above says | Argument `k`. | As the line above says. |
+| `mean` | `double` or `single` array | none, except as the line above says | Argument `mean`. | As the line above says. |
+
+- **Limits:** `k`: whole number of events, 0 or more. `mean`: expected count, finite and at least 0.
+- **Result:** A real number; for a chance, from 0 to 1.
+- **Errors:** MATLAB throws `ricemath:special:invalid_input` for an input outside the limits and `ricemath:special:no_value` for a result that is not finite. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.poisson_cdf(3.0, 2.5));
+```
+```text
+0.757576133133
+```
+
+### `poisson_sf`
+
+- **In plain words:** Chance of more than `k` events when `mean` events are expected.
+
+- **Call:** `y = ricemath.special.poisson_sf(k, mean)`, or `[y, err] = ricemath.special.poisson_sf(k, mean)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `k` | `double` or `single` array | none, except as the line above says | Argument `k`. | As the line above says. |
+| `mean` | `double` or `single` array | none, except as the line above says | Argument `mean`. | As the line above says. |
+
+- **Limits:** As `poisson_cdf`.
+- **Result:** A real number; for a chance, from 0 to 1.
+- **Errors:** MATLAB throws `ricemath:special:invalid_input` for an input outside the limits and `ricemath:special:no_value` for a result that is not finite. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.poisson_sf(3.0, 2.5));
+```
+```text
+0.242423866867
+```
+
+### `student_t_sf`
+
+- **In plain words:** Chance that a Student t value is above `t`.
+
+- **Call:** `y = ricemath.special.student_t_sf(t, df)`, or `[y, err] = ricemath.special.student_t_sf(t, df)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `t` | `double` or `single` array | none, except as the line above says | Argument `t`. | As the line above says. |
+| `df` | `double` or `single` array | none, except as the line above says | Argument `df`. | As the line above says. |
+
+- **Limits:** `t`: finite, no unit. `df`: degrees of freedom, finite and greater than 0.
+- **Result:** A real number; for a chance, from 0 to 1.
+- **Errors:** MATLAB throws `ricemath:special:invalid_input` for an input outside the limits and `ricemath:special:no_value` for a result that is not finite. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.student_t_sf(0.0, 5.0));
+```
+```text
+0.5
+```
+
+### `student_t_ppf`
+
+- **In plain words:** The `t` where the chance of at most `t` is `p` (the Student t quantile; `student_t_quantile` of the task text).
+
+- **Call:** `y = ricemath.special.student_t_ppf(p, df)`, or `[y, err] = ricemath.special.student_t_ppf(p, df)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `double` or `single` array | none, except as the line above says | Argument `p`. | As the line above says. |
+| `df` | `double` or `single` array | none, except as the line above says | Argument `df`. | As the line above says. |
+
+- **Limits:** `p`: chance, greater than 0 and less than 1. `df`: finite and greater than 0.
+- **Result:** A real number; for a chance, from 0 to 1.
+- **Errors:** MATLAB throws `ricemath:special:invalid_input` for an input outside the limits and `ricemath:special:no_value` for a result that is not finite. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.student_t_ppf(0.975, 326.0));
+```
+```text
+1.96726752226
+```
+
+### `student_t_two_sided_quantile`
+
+- **In plain words:** Critical value of a two-sided Student t interval.
+
+- **Call:** `y = ricemath.special.student_t_two_sided_quantile(confidence, df)`, or `[y, err] = ricemath.special.student_t_two_sided_quantile(confidence, df)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `confidence` | `double` or `single` array | none, except as the line above says | Argument `confidence`. | As the line above says. |
+| `df` | `double` or `single` array | none, except as the line above says | Argument `df`. | As the line above says. |
+
+- **Limits:** `confidence`: from 0 to 1. `df`: finite and greater than 0.
+- **Result:** A real number; for a chance, from 0 to 1.
+- **Errors:** MATLAB throws `ricemath:special:invalid_input` for an input outside the limits and `ricemath:special:no_value` for a result that is not finite. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.student_t_two_sided_quantile(0.95, 326.0));
+```
+```text
+1.96726752226
+```
+
+### `gamma_dist_cdf`
+
+- **In plain words:** Chance that a gamma value is at most `x`.
+
+- **Call:** `y = ricemath.special.gamma_dist_cdf(x, shape, scale)`, or `[y, err] = ricemath.special.gamma_dist_cdf(x, shape, scale)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none, except as the line above says | Argument `x`. | As the line above says. |
+| `shape` | `double` or `single` array | none, except as the line above says | Argument `shape`. | As the line above says. |
+| `scale` | `double` or `single` array | none, except as the line above says | Argument `scale`. | As the line above says. |
+
+- **Limits:** `x`: value in the unit of `scale`, finite and at least 0. `shape` and `scale`: finite and greater than 0.
+- **Result:** A real number; for a chance, from 0 to 1.
+- **Errors:** MATLAB throws `ricemath:special:invalid_input` for an input outside the limits and `ricemath:special:no_value` for a result that is not finite. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.gamma_dist_cdf(4.0, 2.0, 3.0));
+```
+```text
+0.384940011063
+```
+
+### `gamma_dist_sf`
+
+- **In plain words:** Chance that a gamma value is above `x`.
+
+- **Call:** `y = ricemath.special.gamma_dist_sf(x, shape, scale)`, or `[y, err] = ricemath.special.gamma_dist_sf(x, shape, scale)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none, except as the line above says | Argument `x`. | As the line above says. |
+| `shape` | `double` or `single` array | none, except as the line above says | Argument `shape`. | As the line above says. |
+| `scale` | `double` or `single` array | none, except as the line above says | Argument `scale`. | As the line above says. |
+
+- **Limits:** As `gamma_dist_cdf`.
+- **Result:** A real number; for a chance, from 0 to 1.
+- **Errors:** MATLAB throws `ricemath:special:invalid_input` for an input outside the limits and `ricemath:special:no_value` for a result that is not finite. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.gamma_dist_sf(4.0, 2.0, 3.0));
+```
+```text
+0.615059988937
+```
+
+### `gamma_dist_quantile`
+
+- **In plain words:** The `x` where the gamma chance of at most `x` is `p`.
+
+- **Call:** `y = ricemath.special.gamma_dist_quantile(p, shape, scale)`, or `[y, err] = ricemath.special.gamma_dist_quantile(p, shape, scale)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `double` or `single` array | none, except as the line above says | Argument `p`. | As the line above says. |
+| `shape` | `double` or `single` array | none, except as the line above says | Argument `shape`. | As the line above says. |
+| `scale` | `double` or `single` array | none, except as the line above says | Argument `scale`. | As the line above says. |
+
+- **Limits:** `p`: chance from 0 to 1. `shape` and `scale`: finite and greater than 0; the result has the unit of `scale`.
+- **Result:** A real number; for a chance, from 0 to 1.
+- **Errors:** MATLAB throws `ricemath:special:invalid_input` for an input outside the limits and `ricemath:special:no_value` for a result that is not finite. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.gamma_dist_quantile(0.3849400110633042, 2.0, 3.0));
+```
+```text
+4
+```
+
+### `f_quantile`
+
+- **In plain words:** The `x` where the F chance of at most `x` is `p`.
+
+- **Call:** `y = ricemath.special.f_quantile(p, d1, d2)`, or `[y, err] = ricemath.special.f_quantile(p, d1, d2)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `double` or `single` array | none, except as the line above says | Argument `p`. | As the line above says. |
+| `d1` | `double` or `single` array | none, except as the line above says | Argument `d1`. | As the line above says. |
+| `d2` | `double` or `single` array | none, except as the line above says | Argument `d2`. | As the line above says. |
+
+- **Limits:** `p`: from 0 to 1. `d1`, `d2`: degrees of freedom, finite and greater than 0.
+- **Result:** A real number; for a chance, from 0 to 1.
+- **Errors:** MATLAB throws `ricemath:special:invalid_input` for an input outside the limits and `ricemath:special:no_value` for a result that is not finite. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.f_quantile(0.95, 2.0, 12.0));
+```
+```text
+3.88529383465
+```
+
+### `f_quantile_upper`
+
+- **In plain words:** The `x` where the F chance of more than `x` is `q` (an F critical value).
+
+- **Call:** `y = ricemath.special.f_quantile_upper(q, d1, d2)`, or `[y, err] = ricemath.special.f_quantile_upper(q, d1, d2)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `q` | `double` or `single` array | none, except as the line above says | Argument `q`. | As the line above says. |
+| `d1` | `double` or `single` array | none, except as the line above says | Argument `d1`. | As the line above says. |
+| `d2` | `double` or `single` array | none, except as the line above says | Argument `d2`. | As the line above says. |
+
+- **Limits:** `q`: from 0 to 1. `d1`, `d2`: finite and greater than 0.
+- **Result:** A real number; for a chance, from 0 to 1.
+- **Errors:** MATLAB throws `ricemath:special:invalid_input` for an input outside the limits and `ricemath:special:no_value` for a result that is not finite. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.f_quantile_upper(0.05, 2.0, 12.0));
+```
+```text
+3.88529383465
+```
+
+### `binomial_sf`
+
+- **In plain words:** Chance of more than `k` successes in `n` trials.
+
+- **Call:** `y = ricemath.special.binomial_sf(k, n, p)`, or `[y, err] = ricemath.special.binomial_sf(k, n, p)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `k` | `double` or `single` array | none, except as the line above says | Argument `k`. | As the line above says. |
+| `n` | `double` or `single` array | none, except as the line above says | Argument `n`. | As the line above says. |
+| `p` | `double` or `single` array | none, except as the line above says | Argument `p`. | As the line above says. |
+
+- **Limits:** `k`, `n`: whole numbers, `n` at least 0. `p`: success chance from 0 to 1.
+- **Result:** A real number; for a chance, from 0 to 1.
+- **Errors:** MATLAB throws `ricemath:special:invalid_input` for an input outside the limits and `ricemath:special:no_value` for a result that is not finite. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.binomial_sf(7.0, 10.0, 0.5));
+```
+```text
+0.0546875
+```
+
+### `neg_binomial_cdf`
+
+- **In plain words:** Chance of at most `k` failures before the `r`-th success.
+
+- **Call:** `y = ricemath.special.neg_binomial_cdf(k, r, p)`, or `[y, err] = ricemath.special.neg_binomial_cdf(k, r, p)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `k` | `double` or `single` array | none, except as the line above says | Argument `k`. | As the line above says. |
+| `r` | `double` or `single` array | none, except as the line above says | Argument `r`. | As the line above says. |
+| `p` | `double` or `single` array | none, except as the line above says | Argument `p`. | As the line above says. |
+
+- **Limits:** `k`: whole number, 0 or more. `r`: finite and greater than 0. `p`: success chance from 0 to 1.
+- **Result:** A real number; for a chance, from 0 to 1.
+- **Errors:** MATLAB throws `ricemath:special:invalid_input` for an input outside the limits and `ricemath:special:no_value` for a result that is not finite. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.neg_binomial_cdf(2.0, 3.0, 0.5));
+```
+```text
+0.5
+```
+
+### Spreadsheet names
+
+This table maps spreadsheet names to the functions of this library, with the argument order of each. Call the function that the table names. The page does not claim equal results.
+
+| Spreadsheet name | Call | Notes |
+|---|---|---|
+| `CHISQ.DIST(x, k, TRUE)` | `ricemath.special.chi2_cdf(x, k)` | |
+| `CHISQ.DIST.RT(x, k)` | `ricemath.special.chi2_sf(x, k)` | |
+| `CHISQ.INV(p, k)` | `ricemath.special.chi_square_quantile(p, k)` | |
+| `CHISQ.INV.RT(q, k)` | `ricemath.special.chi_square_quantile_upper(q, k)` | |
+| `T.DIST(t, df, TRUE)` | `ricemath.special.student_t_cdf(df, t)` | The argument order differs. |
+| `T.DIST.2T(t, df)` | `2 * ricemath.special.student_t_sf(t, df)` | For `t` at least 0. |
+| `T.INV(p, df)` | `ricemath.special.student_t_ppf(p, df)` | |
+| `T.INV.2T(a, df)` | `ricemath.special.student_t_two_sided_quantile(1 - a, df)` | |
+| `F.DIST(x, d1, d2, TRUE)` | `ricemath.special.f_cdf(d1, d2, x)` | The argument order differs. |
+| `F.DIST.RT(x, d1, d2)` | `ricemath.special.f_sf(d1, d2, x)` | The argument order differs. |
+| `F.INV(p, d1, d2)` | `ricemath.special.f_quantile(p, d1, d2)` | |
+| `F.INV.RT(q, d1, d2)` | `ricemath.special.f_quantile_upper(q, d1, d2)` | |
+| `GAMMA.DIST(x, shape, scale, TRUE)` | `ricemath.special.gamma_dist_cdf(x, shape, scale)` | |
+| `GAMMA.INV(p, shape, scale)` | `ricemath.special.gamma_dist_quantile(p, shape, scale)` | |
+| `POISSON.DIST(k, mean, TRUE)` | `ricemath.special.poisson_cdf(k, mean)` | |
+| `BETA.DIST(x, a, b, TRUE)` | `ricemath.special.beta_inc(a, b, x)` | The argument order differs. |
+| `BETA.INV(p, a, b)` | `ricemath.special.beta_inc_inv(a, b, p)` | The argument order differs. |
+| `BINOM.DIST(k, n, p, TRUE)` | `ricemath.special.binomial_cdf(k, n, p)` | |
+| `NEGBINOM.DIST(k, r, p, TRUE)` | `ricemath.special.neg_binomial_cdf(k, r, p)` | |
+
 
 ## Errors
 
@@ -3015,6 +4136,131 @@ fprintf('%.12g\n', ricemath.special.log_integral_offset(2.5));
 
 - **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
 
+### `riemann_siegel_theta`
+
+- **In plain words:** Gives the Riemann-Siegel theta function, the phase of the zeta function on the critical line.
+
+- **Call:** `y = ricemath.special.riemann_siegel_theta(t)`, or `[y, err] = ricemath.special.riemann_siegel_theta(t)`.
+- **Inputs:** each input is a real numeric array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `t` | `double` or `single` array | none | real, in radians per unit of height | see the function page; NaN is invalid. |
+
+- **Result:** `y`, the same shape as the input, class `double` (class `single` if the input is `single`). No unit. The value of the function.
+- **Errors:** `t` is not finite (invalid input). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.riemann_siegel_theta(20));
+```
+```text
+1.18689480844
+```
+
+- **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
+
+### `hardy_z`
+
+- **In plain words:** Gives the Hardy Z function Z(t), the real value of zeta(1/2 + it) with its phase removed.
+
+- **Call:** `y = ricemath.special.hardy_z(t)`, or `[y, err] = ricemath.special.hardy_z(t)`.
+- **Inputs:** each input is a real numeric array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `t` | `double` or `single` array | none | real height on the critical line | see the function page; NaN is invalid. |
+
+- **Result:** `y`, the same shape as the input, class `double` (class `single` if the input is `single`). No unit. The value of the function.
+- **Errors:** `t` is not finite (invalid input). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.hardy_z(10));
+```
+```text
+-1.54919454618
+```
+
+- **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
+
+### `gram_point`
+
+- **In plain words:** Gives the Gram point g(n), where theta(t) equals n times pi.
+
+- **Call:** `y = ricemath.special.gram_point(n)`, or `[y, err] = ricemath.special.gram_point(n)`.
+- **Inputs:** each input is a real numeric array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `double` or `single` array | none | integer index | see the function page; NaN is invalid. |
+
+- **Result:** `y`, the same shape as the input, class `double` (class `single` if the input is `single`). No unit. The value of the function.
+- **Errors:** `n` is not a valid index (invalid input). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.gram_point(0));
+```
+```text
+17.8455995404
+```
+
+- **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
+
+### `zeta_zero`
+
+- **In plain words:** Gives the height of the k-th non-trivial zero of zeta on the critical line.
+
+- **Call:** `y = ricemath.special.zeta_zero(k)`, or `[y, err] = ricemath.special.zeta_zero(k)`.
+- **Inputs:** each input is a real numeric array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `k` | `double` or `single` array | none | integer, 1 or more | see the function page; NaN is invalid. |
+
+- **Result:** `y`, the same shape as the input, class `double` (class `single` if the input is `single`). No unit. The value of the function.
+- **Errors:** `k` is 0 (invalid input). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.zeta_zero(1));
+```
+```text
+14.1347251417
+```
+
+- **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
+
+### `stieltjes_gamma`
+
+- **In plain words:** Gives the Stieltjes constant gamma_k.
+
+- **Call:** `y = ricemath.special.stieltjes_gamma(k)`, or `[y, err] = ricemath.special.stieltjes_gamma(k)`.
+- **Inputs:** each input is a real numeric array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `k` | `double` or `single` array | none | integer, 0 or more | see the function page; NaN is invalid. |
+
+- **Result:** `y`, the same shape as the input, class `double` (class `single` if the input is `single`). No unit. The value of the function.
+- **Errors:** `k` is not valid (invalid input). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.stieltjes_gamma(1));
+```
+```text
+-0.0728158454837
+```
+
+- **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
+
 ### `sin_integral`
 
 - **In plain words:** Gives the sine integral Si(x), the integral of sin(t) / t from 0 to `x`.
@@ -3193,6 +4439,34 @@ fprintf('%.12g\n', ricemath.special.trig_integral_g(1.5));
 | `rm_special_zeta` / `rm_special_zeta_f32` | `ricemath.special.zeta(s)` | `s` | `y`, `err` |
 | `rm_special_zetac` / `rm_special_zetac_f32` | `ricemath.special.zetac(s)` | `s` | `y`, `err` |
 | `rm_special_version` | `ricemath.special.version()` | none | version character vector |
+| `rm_special_lambert_w0` / `rm_special_lambert_w0_f32` | `ricemath.special.lambert_w0(x)` | `x` | `y`, `err` |
+| `rm_special_lambert_wm1` / `rm_special_lambert_wm1_f32` | `ricemath.special.lambert_wm1(x)` | `x` | `y`, `err` |
+| `rm_special_wright_omega` / `rm_special_wright_omega_f32` | `ricemath.special.wright_omega(x)` | `x` | `y`, `err` |
+| `rm_special_lambert_w0_prime` / `rm_special_lambert_w0_prime_f32` | `ricemath.special.lambert_w0_prime(x)` | `x` | `y`, `err` |
+| `rm_special_lambert_wm1_prime` / `rm_special_lambert_wm1_prime_f32` | `ricemath.special.lambert_wm1_prime(x)` | `x` | `y`, `err` |
+| `rm_special_wright_omega_prime` / `rm_special_wright_omega_prime_f32` | `ricemath.special.wright_omega_prime(x)` | `x` | `y`, `err` |
+| `rm_special_lambert_w0_branch` / `rm_special_lambert_w0_branch_f32` | `ricemath.special.lambert_w0_branch(p)` | `p` | `y`, `err` |
+| `rm_special_lambert_wm1_branch` / `rm_special_lambert_wm1_branch_f32` | `ricemath.special.lambert_wm1_branch(p)` | `p` | `y`, `err` |
+| `rm_special_lambert_w0_prime_branch` / `rm_special_lambert_w0_prime_branch_f32` | `ricemath.special.lambert_w0_prime_branch(p)` | `p` | `y`, `err` |
+| `rm_special_lambert_wm1_prime_branch` / `rm_special_lambert_wm1_prime_branch_f32` | `ricemath.special.lambert_wm1_prime_branch(p)` | `p` | `y`, `err` |
+| `rm_special_voigt_profile` / `rm_special_voigt_profile_f32` | `ricemath.special.voigt_profile(x, sigma, gamma)` | `x, sigma, gamma` | `y`, `err` |
+| `rm_special_voigt_profile_dx` / `rm_special_voigt_profile_dx_f32` | `ricemath.special.voigt_profile_dx(x, sigma, gamma)` | `x, sigma, gamma` | `y`, `err` |
+| `rm_special_voigt_profile_dsigma` / `rm_special_voigt_profile_dsigma_f32` | `ricemath.special.voigt_profile_dsigma(x, sigma, gamma)` | `x, sigma, gamma` | `y`, `err` |
+| `rm_special_voigt_profile_dgamma` / `rm_special_voigt_profile_dgamma_f32` | `ricemath.special.voigt_profile_dgamma(x, sigma, gamma)` | `x, sigma, gamma` | `y`, `err` |
+| `rm_special_lambert_w0` / `rm_special_lambert_w0_f32` | `ricemath.special.lambert_w0(x)` | `x` | `y`, `err` |
+| `rm_special_lambert_wm1` / `rm_special_lambert_wm1_f32` | `ricemath.special.lambert_wm1(x)` | `x` | `y`, `err` |
+| `rm_special_wright_omega` / `rm_special_wright_omega_f32` | `ricemath.special.wright_omega(x)` | `x` | `y`, `err` |
+| `rm_special_lambert_w0_prime` / `rm_special_lambert_w0_prime_f32` | `ricemath.special.lambert_w0_prime(x)` | `x` | `y`, `err` |
+| `rm_special_lambert_wm1_prime` / `rm_special_lambert_wm1_prime_f32` | `ricemath.special.lambert_wm1_prime(x)` | `x` | `y`, `err` |
+| `rm_special_wright_omega_prime` / `rm_special_wright_omega_prime_f32` | `ricemath.special.wright_omega_prime(x)` | `x` | `y`, `err` |
+| `rm_special_lambert_w0_branch` / `rm_special_lambert_w0_branch_f32` | `ricemath.special.lambert_w0_branch(p)` | `p` | `y`, `err` |
+| `rm_special_lambert_wm1_branch` / `rm_special_lambert_wm1_branch_f32` | `ricemath.special.lambert_wm1_branch(p)` | `p` | `y`, `err` |
+| `rm_special_lambert_w0_prime_branch` / `rm_special_lambert_w0_prime_branch_f32` | `ricemath.special.lambert_w0_prime_branch(p)` | `p` | `y`, `err` |
+| `rm_special_lambert_wm1_prime_branch` / `rm_special_lambert_wm1_prime_branch_f32` | `ricemath.special.lambert_wm1_prime_branch(p)` | `p` | `y`, `err` |
+| `rm_special_voigt_profile` / `rm_special_voigt_profile_f32` | `ricemath.special.voigt_profile(x, sigma, gamma)` | `x, sigma, gamma` | `y`, `err` |
+| `rm_special_voigt_profile_dx` / `rm_special_voigt_profile_dx_f32` | `ricemath.special.voigt_profile_dx(x, sigma, gamma)` | `x, sigma, gamma` | `y`, `err` |
+| `rm_special_voigt_profile_dsigma` / `rm_special_voigt_profile_dsigma_f32` | `ricemath.special.voigt_profile_dsigma(x, sigma, gamma)` | `x, sigma, gamma` | `y`, `err` |
+| `rm_special_voigt_profile_dgamma` / `rm_special_voigt_profile_dgamma_f32` | `ricemath.special.voigt_profile_dgamma(x, sigma, gamma)` | `x, sigma, gamma` | `y`, `err` |
 
 `rm_special_error_kind` and `rm_special_error_kind_name` are C utilities used internally;
 the public MATLAB error form exposes the status and kind name directly.

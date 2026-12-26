@@ -11,10 +11,15 @@ with Ricemath_Special.Erf;
 with Erfcx_Tests;
 with Stable_Tests;
 with Struve_Tests;
+with Fresnel_Trig_Tests;
+with Zeta_Complex_Tests;
+with Airy_Tests;
+with Bessel_Tests;
 with Gamma_Tests;
 with Beta_Tests;
 with Incomplete_Gamma_Tests;
 with Gamma_Inv_Tests;
+with Distributions_Tests;
 with Erf_Inv_Tests;
 with Polygamma_Tests;
 with Uncertain_Tests;
@@ -354,6 +359,33 @@ is
       Struve_Tests;
    end Check_Struve;
 
+   procedure Check_Fresnel_Trig (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+   begin
+      Fresnel_Trig_Tests;
+   end Check_Fresnel_Trig;
+
+   procedure Check_Zeta_Complex
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+   begin
+      Zeta_Complex_Tests;
+   end Check_Zeta_Complex;
+
+   procedure Check_Bessel (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Bessel_Tests;
+   end Check_Bessel;
+
+   procedure Check_Airy (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Airy_Tests;
+   end Check_Airy;
+
    procedure Check_Gamma (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
@@ -380,6 +412,14 @@ is
       Gamma_Inv_Tests;
    end Check_Gamma_Inv;
 
+   procedure Check_Distributions
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+   begin
+      Distributions_Tests;
+   end Check_Distributions;
+
    procedure Check_Erf_Inv (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
@@ -403,6 +443,9 @@ is
    overriding procedure Register_Tests (T : in out Test) is
    begin
       Register_Routine
+        (T, Check_Distributions'Unrestricted_Access,
+         "distribution functions");
+      Register_Routine
         (T, Check_Uncertain'Unrestricted_Access, "uncertain calls");
       Register_Routine
         (T, Check_Erf_Inv'Unrestricted_Access,
@@ -424,6 +467,18 @@ is
         (T, Check_Erfcx'Unrestricted_Access, "scaled error functions");
       Register_Routine
         (T, Check_Struve'Unrestricted_Access, "Struve functions");
+      Register_Routine
+        (T,
+         Check_Fresnel_Trig'Unrestricted_Access,
+         "Fresnel, trig and Ei integrals");
+      Register_Routine
+        (T,
+         Check_Zeta_Complex'Unrestricted_Access,
+         "complex zeta and L-functions");
+      Register_Routine
+        (T, Check_Bessel'Unrestricted_Access, "Bessel functions");
+      Register_Routine
+        (T, Check_Airy'Unrestricted_Access, "Airy functions");
       Register_Routine
         (T, Check_Erf_Replay'Unrestricted_Access, "erf and erfc replay");
       Register_Routine

@@ -356,6 +356,262 @@ static int32_t rm_adapt_beta_inc_inv(const double *a, int single, double *out,
     return code;
 }
 
+static int32_t rm_adapt_chi2_cdf(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_chi2_cdf_f32((float)a[0], (float)a[1], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_chi2_cdf(a[0], a[1], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_chi2_sf(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_chi2_sf_f32((float)a[0], (float)a[1], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_chi2_sf(a[0], a[1], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_chi_square_quantile(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_chi_square_quantile_f32((float)a[0], (float)a[1], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_chi_square_quantile(a[0], a[1], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_chi_square_quantile_upper(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_chi_square_quantile_upper_f32((float)a[0], (float)a[1], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_chi_square_quantile_upper(a[0], a[1], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_poisson_cdf(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_poisson_cdf_f32((float)a[0], (float)a[1], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_poisson_cdf(a[0], a[1], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_poisson_sf(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_poisson_sf_f32((float)a[0], (float)a[1], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_poisson_sf(a[0], a[1], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_student_t_sf(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_student_t_sf_f32((float)a[0], (float)a[1], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_student_t_sf(a[0], a[1], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_student_t_ppf(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_student_t_ppf_f32((float)a[0], (float)a[1], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_student_t_ppf(a[0], a[1], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_student_t_two_sided_quantile(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_student_t_two_sided_quantile_f32((float)a[0], (float)a[1], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_student_t_two_sided_quantile(a[0], a[1], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_gamma_dist_cdf(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_gamma_dist_cdf_f32((float)a[0], (float)a[1], (float)a[2], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_gamma_dist_cdf(a[0], a[1], a[2], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_gamma_dist_sf(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_gamma_dist_sf_f32((float)a[0], (float)a[1], (float)a[2], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_gamma_dist_sf(a[0], a[1], a[2], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_gamma_dist_quantile(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_gamma_dist_quantile_f32((float)a[0], (float)a[1], (float)a[2], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_gamma_dist_quantile(a[0], a[1], a[2], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_f_quantile(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_f_quantile_f32((float)a[0], (float)a[1], (float)a[2], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_f_quantile(a[0], a[1], a[2], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_f_quantile_upper(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_f_quantile_upper_f32((float)a[0], (float)a[1], (float)a[2], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_f_quantile_upper(a[0], a[1], a[2], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_binomial_sf(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_binomial_sf_f32((float)a[0], (float)a[1], (float)a[2], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_binomial_sf(a[0], a[1], a[2], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_neg_binomial_cdf(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_neg_binomial_cdf_f32((float)a[0], (float)a[1], (float)a[2], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_neg_binomial_cdf(a[0], a[1], a[2], out, detail);
+    }
+    return code;
+}
+
 static int32_t rm_adapt_log1pexp(const double *a, int single, double *out,
                                rm_special_error_detail *detail)
 {
@@ -1580,6 +1836,406 @@ static int32_t rm_adapt_airy_scaled(const double *a, int single, double *out,
     return code;
 }
 
+static int32_t rm_adapt_hyp1f1(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_hyp1f1_f32((float)a[0], (float)a[1], (float)a[2], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_hyp1f1(a[0], a[1], a[2], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_hyp1f1_regularized(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_hyp1f1_regularized_f32((float)a[0], (float)a[1], (float)a[2], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_hyp1f1_regularized(a[0], a[1], a[2], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_hyperu(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_hyperu_f32((float)a[0], (float)a[1], (float)a[2], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_hyperu(a[0], a[1], a[2], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_hyp2f1(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_hyp2f1_f32((float)a[0], (float)a[1], (float)a[2], (float)a[3], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_hyp2f1(a[0], a[1], a[2], a[3], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_hyp2f1_regularized(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_hyp2f1_regularized_f32((float)a[0], (float)a[1], (float)a[2], (float)a[3], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_hyp2f1_regularized(a[0], a[1], a[2], a[3], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_polylog(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_polylog_f32((float)a[0], (float)a[1], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_polylog(a[0], a[1], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_fermi_dirac(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_fermi_dirac_f32((float)a[0], (float)a[1], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_fermi_dirac(a[0], a[1], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_fermi_dirac_minus_half(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_fermi_dirac_minus_half_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_fermi_dirac_minus_half(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_fermi_dirac_half(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_fermi_dirac_half_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_fermi_dirac_half(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_fermi_dirac_three_halves(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_fermi_dirac_three_halves_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_fermi_dirac_three_halves(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_bose_einstein(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_bose_einstein_f32((float)a[0], (float)a[1], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_bose_einstein(a[0], a[1], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_lambert_w0(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_lambert_w0_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_lambert_w0(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_lambert_wm1(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_lambert_wm1_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_lambert_wm1(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_wright_omega(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_wright_omega_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_wright_omega(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_lambert_w0_prime(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_lambert_w0_prime_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_lambert_w0_prime(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_lambert_wm1_prime(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_lambert_wm1_prime_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_lambert_wm1_prime(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_wright_omega_prime(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_wright_omega_prime_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_wright_omega_prime(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_lambert_w0_branch(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_lambert_w0_branch_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_lambert_w0_branch(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_lambert_wm1_branch(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_lambert_wm1_branch_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_lambert_wm1_branch(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_lambert_w0_prime_branch(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_lambert_w0_prime_branch_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_lambert_w0_prime_branch(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_lambert_wm1_prime_branch(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_lambert_wm1_prime_branch_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_lambert_wm1_prime_branch(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_voigt_profile(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_voigt_profile_f32((float)a[0], (float)a[1], (float)a[2], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_voigt_profile(a[0], a[1], a[2], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_voigt_profile_dx(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_voigt_profile_dx_f32((float)a[0], (float)a[1], (float)a[2], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_voigt_profile_dx(a[0], a[1], a[2], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_voigt_profile_dsigma(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_voigt_profile_dsigma_f32((float)a[0], (float)a[1], (float)a[2], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_voigt_profile_dsigma(a[0], a[1], a[2], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_voigt_profile_dgamma(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_voigt_profile_dgamma_f32((float)a[0], (float)a[1], (float)a[2], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_voigt_profile_dgamma(a[0], a[1], a[2], out, detail);
+    }
+    return code;
+}
+
 static int32_t rm_adapt_fresnel_c(const double *a, int single, double *out,
                                rm_special_error_detail *detail)
 {
@@ -1852,6 +2508,230 @@ static int32_t rm_adapt_log_integral_offset(const double *a, int single, double 
     return code;
 }
 
+static int32_t rm_adapt_riemann_siegel_theta(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_riemann_siegel_theta_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_riemann_siegel_theta(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_hardy_z(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_hardy_z_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_hardy_z(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_gram_point(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_gram_point_f32((int32_t)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_gram_point((int32_t)a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_zeta_zero(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_zeta_zero_f32((uint32_t)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_zeta_zero((uint32_t)a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_stieltjes_gamma(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_stieltjes_gamma_f32((uint32_t)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_stieltjes_gamma((uint32_t)a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_bessel_j_nu(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_bessel_j_nu_f32((float)a[0], (float)a[1], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_bessel_j_nu(a[0], a[1], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_bessel_y_nu(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_bessel_y_nu_f32((float)a[0], (float)a[1], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_bessel_y_nu(a[0], a[1], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_bessel_i_nu(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_bessel_i_nu_f32((float)a[0], (float)a[1], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_bessel_i_nu(a[0], a[1], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_bessel_k_nu(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_bessel_k_nu_f32((float)a[0], (float)a[1], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_bessel_k_nu(a[0], a[1], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_bessel_i_nu_scaled(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_bessel_i_nu_scaled_f32((float)a[0], (float)a[1], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_bessel_i_nu_scaled(a[0], a[1], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_bessel_k_nu_scaled(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_bessel_k_nu_scaled_f32((float)a[0], (float)a[1], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_bessel_k_nu_scaled(a[0], a[1], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_bessel_j_zero(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_bessel_j_zero_f32((uint32_t)a[0], (uint32_t)a[1], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_bessel_j_zero((uint32_t)a[0], (uint32_t)a[1], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_bessel_y_zero(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_bessel_y_zero_f32((uint32_t)a[0], (uint32_t)a[1], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_bessel_y_zero((uint32_t)a[0], (uint32_t)a[1], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_bessel_j_prime_zero(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_bessel_j_prime_zero_f32((uint32_t)a[0], (uint32_t)a[1], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_bessel_j_prime_zero((uint32_t)a[0], (uint32_t)a[1], out, detail);
+    }
+    return code;
+}
+
 static const rm_entry rm_table[] = {
 
     {"gamma", 1, 0u, 0u, rm_adapt_gamma},
@@ -1895,6 +2775,38 @@ static const rm_entry rm_table[] = {
     {"beta_inc", 3, 0u, 0u, rm_adapt_beta_inc},
 
     {"beta_inc_inv", 3, 0u, 0u, rm_adapt_beta_inc_inv},
+
+    {"chi2_cdf", 2, 0u, 0u, rm_adapt_chi2_cdf},
+
+    {"chi2_sf", 2, 0u, 0u, rm_adapt_chi2_sf},
+
+    {"chi_square_quantile", 2, 0u, 0u, rm_adapt_chi_square_quantile},
+
+    {"chi_square_quantile_upper", 2, 0u, 0u, rm_adapt_chi_square_quantile_upper},
+
+    {"poisson_cdf", 2, 0u, 0u, rm_adapt_poisson_cdf},
+
+    {"poisson_sf", 2, 0u, 0u, rm_adapt_poisson_sf},
+
+    {"student_t_sf", 2, 0u, 0u, rm_adapt_student_t_sf},
+
+    {"student_t_ppf", 2, 0u, 0u, rm_adapt_student_t_ppf},
+
+    {"student_t_two_sided_quantile", 2, 0u, 0u, rm_adapt_student_t_two_sided_quantile},
+
+    {"gamma_dist_cdf", 3, 0u, 0u, rm_adapt_gamma_dist_cdf},
+
+    {"gamma_dist_sf", 3, 0u, 0u, rm_adapt_gamma_dist_sf},
+
+    {"gamma_dist_quantile", 3, 0u, 0u, rm_adapt_gamma_dist_quantile},
+
+    {"f_quantile", 3, 0u, 0u, rm_adapt_f_quantile},
+
+    {"f_quantile_upper", 3, 0u, 0u, rm_adapt_f_quantile_upper},
+
+    {"binomial_sf", 3, 0u, 0u, rm_adapt_binomial_sf},
+
+    {"neg_binomial_cdf", 3, 0u, 0u, rm_adapt_neg_binomial_cdf},
 
     {"log1pexp", 1, 0u, 0u, rm_adapt_log1pexp},
 
@@ -2048,6 +2960,56 @@ static const rm_entry rm_table[] = {
 
     {"airy_scaled", 1, 0u, 0u, rm_adapt_airy_scaled},
 
+    {"hyp1f1", 3, 0u, 0u, rm_adapt_hyp1f1},
+
+    {"hyp1f1_regularized", 3, 0u, 0u, rm_adapt_hyp1f1_regularized},
+
+    {"hyperu", 3, 0u, 0u, rm_adapt_hyperu},
+
+    {"hyp2f1", 4, 0u, 0u, rm_adapt_hyp2f1},
+
+    {"hyp2f1_regularized", 4, 0u, 0u, rm_adapt_hyp2f1_regularized},
+
+    {"polylog", 2, 0u, 0u, rm_adapt_polylog},
+
+    {"fermi_dirac", 2, 0u, 0u, rm_adapt_fermi_dirac},
+
+    {"fermi_dirac_minus_half", 1, 0u, 0u, rm_adapt_fermi_dirac_minus_half},
+
+    {"fermi_dirac_half", 1, 0u, 0u, rm_adapt_fermi_dirac_half},
+
+    {"fermi_dirac_three_halves", 1, 0u, 0u, rm_adapt_fermi_dirac_three_halves},
+
+    {"bose_einstein", 2, 0u, 0u, rm_adapt_bose_einstein},
+
+    {"lambert_w0", 1, 0u, 0u, rm_adapt_lambert_w0},
+
+    {"lambert_wm1", 1, 0u, 0u, rm_adapt_lambert_wm1},
+
+    {"wright_omega", 1, 0u, 0u, rm_adapt_wright_omega},
+
+    {"lambert_w0_prime", 1, 0u, 0u, rm_adapt_lambert_w0_prime},
+
+    {"lambert_wm1_prime", 1, 0u, 0u, rm_adapt_lambert_wm1_prime},
+
+    {"wright_omega_prime", 1, 0u, 0u, rm_adapt_wright_omega_prime},
+
+    {"lambert_w0_branch", 1, 0u, 0u, rm_adapt_lambert_w0_branch},
+
+    {"lambert_wm1_branch", 1, 0u, 0u, rm_adapt_lambert_wm1_branch},
+
+    {"lambert_w0_prime_branch", 1, 0u, 0u, rm_adapt_lambert_w0_prime_branch},
+
+    {"lambert_wm1_prime_branch", 1, 0u, 0u, rm_adapt_lambert_wm1_prime_branch},
+
+    {"voigt_profile", 3, 0u, 0u, rm_adapt_voigt_profile},
+
+    {"voigt_profile_dx", 3, 0u, 0u, rm_adapt_voigt_profile_dx},
+
+    {"voigt_profile_dsigma", 3, 0u, 0u, rm_adapt_voigt_profile_dsigma},
+
+    {"voigt_profile_dgamma", 3, 0u, 0u, rm_adapt_voigt_profile_dgamma},
+
     {"fresnel_c", 1, 0u, 0u, rm_adapt_fresnel_c},
 
     {"fresnel_s", 1, 0u, 0u, rm_adapt_fresnel_s},
@@ -2082,9 +3044,37 @@ static const rm_entry rm_table[] = {
 
     {"log_integral_offset", 1, 0u, 0u, rm_adapt_log_integral_offset},
 
+    {"riemann_siegel_theta", 1, 0u, 0u, rm_adapt_riemann_siegel_theta},
+
+    {"hardy_z", 1, 0u, 0u, rm_adapt_hardy_z},
+
+    {"gram_point", 1, 0u, 1u, rm_adapt_gram_point},
+
+    {"zeta_zero", 1, 1u, 0u, rm_adapt_zeta_zero},
+
+    {"stieltjes_gamma", 1, 1u, 0u, rm_adapt_stieltjes_gamma},
+
+    {"bessel_j_nu", 2, 0u, 0u, rm_adapt_bessel_j_nu},
+
+    {"bessel_y_nu", 2, 0u, 0u, rm_adapt_bessel_y_nu},
+
+    {"bessel_i_nu", 2, 0u, 0u, rm_adapt_bessel_i_nu},
+
+    {"bessel_k_nu", 2, 0u, 0u, rm_adapt_bessel_k_nu},
+
+    {"bessel_i_nu_scaled", 2, 0u, 0u, rm_adapt_bessel_i_nu_scaled},
+
+    {"bessel_k_nu_scaled", 2, 0u, 0u, rm_adapt_bessel_k_nu_scaled},
+
+    {"bessel_j_zero", 2, 3u, 0u, rm_adapt_bessel_j_zero},
+
+    {"bessel_y_zero", 2, 3u, 0u, rm_adapt_bessel_y_zero},
+
+    {"bessel_j_prime_zero", 2, 3u, 0u, rm_adapt_bessel_j_prime_zero},
+
 };
 
-enum { RM_TABLE_SIZE = 114 };
+enum { RM_TABLE_SIZE = 169 };
 
 typedef struct rm_uresult {
     double value, sd, grad[4];

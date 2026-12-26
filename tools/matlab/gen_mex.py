@@ -40,6 +40,7 @@ def parse_header() -> list[dict]:
     """Return the bound functions: name, group and the list of (type, name) arguments."""
     found: dict[str, dict] = {}
     group = ""
+    pending = False
     for line in HEADER.read_text().splitlines():
         match = DECL.match(line)
         if match is None:
@@ -47,14 +48,21 @@ def parse_header() -> list[dict]:
             note = line.startswith(("/* stable helpers:", "/* out gets"))
             if GROUP.match(line) and not line.startswith("/* Generated") and not note:
                 group = GROUP.match(line).group(1)
+                pending = "out points to two values" in group
             continue
         if not_bound(match.group(1)):
             continue
         args = [tuple(a.rsplit(" ", 1)) for a in match.group(2).split(", ")]
-        found[match.group(1)] = {"group": group, "args": args}
+        found[match.group(1)] = {"group": group, "args": args, "pair": pending}
+        if pending:
+            group = ""
+        pending = False
     funcs = []
     for name, info in found.items():
         if name.endswith("_f32"):
+            continue
+        if info["pair"]:
+            # A pair result does not fit the one-value gateway; docs/matlab.md names these.
             continue
         if name + "_f32" not in found:
             sys.exit(f"gen_mex: {name} has no _f32 export")
@@ -363,6 +371,40 @@ def version_wrapper(copyright_line: str) -> str:
     )
 
 
+def call_array_wrapper(copyright_line: str) -> str:
+    """Return the text of call_array.m, the bulk call."""
+    return (
+        "function [y, status] = call_array(name, varargin)\n"
+        "%CALL_ARRAY One C call for a whole array of a function of the bulk table.\n"
+        "%   [Y, STATUS] = ricemath.special.call_array(NAME, X1, ...) "
+        "calls the C library one time\n"
+        "%   for all rows. A scalar input is used for every row. The other inputs have one size.\n"
+        "%\n"
+        "%   Inputs:\n"
+        "%     name  character vector, the name of a function of the bulk table\n"
+        "%     x1... real numeric arrays, one for each input of the function\n"
+        "%\n"
+        "%   Outputs:\n"
+        "%     y  double array of the input shape; NaN for a bad row\n"
+        "%     status  int32 array of the input shape; 0 for a good row, 1 invalid input,\n"
+        "%             2 no value, 3 no convergence\n"
+        "%\n"
+        "%   Errors:\n"
+        "%     ricemath:special:usage  an unknown name, a wrong column count or sizes that differ\n"
+        "%\n"
+        f"% {copyright_line}\n\n"
+        "    for k = 1:numel(varargin)\n"
+        "        v = varargin{k};\n"
+        "        if ~((isnumeric(v) || islogical(v)) && isreal(v))\n"
+        "            error('ricemath:special:usage', 'inputs must be real numeric arrays');\n"
+        "        end\n"
+        "        varargin{k} = full(double(v));\n"
+        "    end\n"
+        "    [y, status] = ricemath_special_mex('batch', name, varargin{:});\n"
+        "end\n"
+    )
+
+
 def render() -> dict[Path, str]:
     """Return every generated file with its text."""
     funcs = parse_header()
@@ -371,6 +413,7 @@ def render() -> dict[Path, str]:
         OUT / "ricemath_special_mex_table.h": table(funcs),
         OUT / "miss_hit.cfg": "enable: false\n",
         OUT / PKG / "version.m": version_wrapper(line),
+        OUT / PKG / "call_array.m": call_array_wrapper(line),
     }
     for func in funcs:
         files[OUT / PKG / f"{func['name']}.m"] = wrapper(func, line)

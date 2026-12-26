@@ -113,6 +113,19 @@ func ExampleVoigtProfile() {
 	// w(1+0.5i) = 0.3549003329 0.3428717191
 }
 
+func ExampleFresnelC() {
+	c, _ := special.FresnelC(1.0)
+	p, _ := special.Fresnel(2.5)
+	si, _ := special.SinIntegral(1.0)
+	_, err := special.CosIntegral(0.0)
+	fmt.Printf("C(1) = %.6f\nS(2.5) = %.6f, C(2.5) = %.6f\nSi(1) = %.6f\nCi(0): %v\n", c, p.S, p.C, si, err)
+	// Output:
+	// C(1) = 0.779893
+	// S(2.5) = 0.619182, C(2.5) = 0.457413
+	// Si(1) = 0.946083
+	// Ci(0): invalid input x: must be finite and greater than 0
+}
+
 func ExampleLog1pExp() {
 	fmt.Printf("%.6f\n", special.Log1pExp(0.0))
 	// Output: 0.693147
@@ -122,4 +135,36 @@ func ExampleLogit() {
 	_, err := special.Logit(2.0)
 	fmt.Println(err != nil)
 	// Output: true
+}
+
+func ExampleZetaComplex() {
+	z, _ := special.ZetaComplex(2.0, 0.0)
+	t, _ := special.ZetaZero[float64](1)
+	chi, _ := special.NewDirichletCharacter(4, 3)
+	l, _ := special.DirichletL(2.0, 0.0, chi)
+	_, err := special.ZetaComplex(1.0, 0.0)
+	fmt.Printf("zeta(2) = %.6f\nfirst zero t = %.6f\nL(2, chi_4) = %.6f\nzeta(1): %v\n", z.Re, t, l.Re, err)
+	// Output:
+	// zeta(2) = 1.644934
+	// first zero t = 14.134725
+	// L(2, chi_4) = 0.915966
+	// zeta(1): no value: zeta has a pole at s = 1
+}
+
+func ExampleChi2Cdf() {
+	p, err := special.Chi2Cdf(2.0, 2.0)
+	if err != nil {
+		fmt.Printf("chi2: %v\n", err)
+		return
+	}
+	fmt.Printf("chi2_cdf(2, 2) = %.10g\n", p)
+	t, _ := special.StudentTPpf(0.975, 326.0)
+	fmt.Printf("t(0.975, 326) = %.10g\n", t)
+	_, err = special.Chi2Cdf(1.0, 0.0)
+	fmt.Println(errors.Is(err, special.ErrInvalidInput))
+
+	// Output:
+	// chi2_cdf(2, 2) = 0.6321205588
+	// t(0.975, 326) = 1.967267522
+	// true
 }

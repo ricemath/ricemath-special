@@ -986,7 +986,77 @@ R1 : constant PG.R.Result := PG.Dilog (0.5);
 R1 : constant PG.R.Result := PG.Dirichlet_Eta (2.0);
 ```
 
-Not in this language: erf_inv, erfc_inv
+Not in this language: erf_inv, erfc_inv, call_array
+
+## Fresnel, sine, cosine and exponential integrals
+
+These functions are an Ada translation of the Rust modules `fresnel`, `trig_integrals` and `expint_ei`.
+The packages are `Ricemath_Special.Fresnel_Trig` and `Ricemath_Special.Expint_Ei`. Each one is generic over a float type
+and has the package `R` with the result type `R.Result`, as the other packages do. All inputs are plain real numbers with no unit.
+The plain call comes first: `F.Fresnel_C (1.0)` gives 0.779893.
+
+| Ada function | What it computes | Valid input |
+|---|---|---|
+| `Fresnel_C`, `Fresnel_S` | C(x) and S(x), odd | finite x |
+| `Fresnel` | record `Fresnel_Result` with `S` and `C` | finite x |
+| `Fresnel_F`, `Fresnel_G` | auxiliary f(x) and g(x) | finite x >= 0 |
+| `Sin_Integral`, `Sin_Integral_Si` | Si(x), and si(x) = Si(x) - pi/2 | finite x |
+| `Cos_Integral` | Ci(x) | finite x > 0 |
+| `Cos_Integral_Cin` | Cin(x), even | finite x |
+| `Sinh_Integral`, `Cosh_Integral` | Shi(x) (finite x) and Chi(x) (x > 0) | `No_Value` past about 713 |
+| `Sin_Cos_Integral` | record `Sin_Cos_Result` with `Si` and `Ci` | finite x > 0 |
+| `Trig_Integral_F`, `Trig_Integral_G` | auxiliary f(x) and g(x) | finite x > 0 |
+| `Expint_Ein`, `Expint_Ei`, `Expint_Ei_Scaled` | Ein(x), Ei(x), exp(-x) Ei(x) | finite x; Ei(0) is minus infinity |
+| `Log_Integral`, `Log_Integral_Offset` | li(x) (x >= 0), li(x) - li(2) (x >= 2) | finite x |
+
+A bad input gives `Invalid_Input` with the name `x`. A result that is too large gives `No_Value`
+(`Sinh_Integral` and `Cosh_Integral` past about 713, `Expint_Ei` above about 709.7, `Expint_Ein` below about -710).
+A pair has the record type shown in the table; its `Ok` field is `False` for an error and then `Failure` holds the error.
+The tests replay `tests/data/fresnel_trig/fresnel_trig.tsv` and `tests/data/ei/ei.tsv` in place (`ada/tests/fresnel_trig_tests.adb`).
+The Fresnel and trigonometric rows use the relative bound 1.05e-15 of the Rust test plus 5 per cent. The rows of Ei at a
+negative argument use twice the bound of the row, because they call the existing Ada `Expint_E1`.
+The forms for measured arguments are not in Ada yet.
+
+```ada
+package F is new Ricemath_Special.Fresnel_Trig (Long_Float);
+C : constant F.R.Result := F.Fresnel_C (1.0);
+P : constant F.Fresnel_Result := F.Fresnel (2.5);
+```
+
+## Complex zeta, Hardy Z, zeta zeros and Dirichlet L-functions
+
+These functions are an Ada translation of the Rust module `zeta_complex`. The package is
+`Ricemath_Special.Zeta_Complex`. It is generic over a float type and has the package `R` with the result type
+`R.Result`. A complex value is the record `Complex_Result`: `Ok` is `True` and `Re`, `Im` hold the number, or `Ok` is
+`False` and `Failure` holds the error. All values have no unit; `T` is in radians of the argument `1/2 + i t`.
+The plain call comes first: `Z.Zeta_Complex (2.0, 0.0)` gives `Re` 1.644934. The constants are in
+`Ricemath_Special.Zeta_Complex_Consts`, made by `tools/rs_consts_to_ada.py`.
+
+| Ada function | What it computes | Valid input |
+|---|---|---|
+| `Zeta_Complex (Re, Im)` | zeta(s) as `Complex_Result` | `abs Re <= 200`, `abs Im <= 10000`, not s = 1 |
+| `Hurwitz_Zeta_Complex (Re, Im, A)` | Hurwitz zeta(s, a) | `0 <= Re <= 200`, `abs Im <= 10000`, `0 < A <= 1000` |
+| `Riemann_Siegel_Theta (T)` | theta(t) in radians | `abs T <= 1e6` |
+| `Hardy_Z (T)` | Z(t), real and even | `abs T <= 1e6` |
+| `Gram_Point (N)` | Gram point g_n | `-1 <= N <= 10001` |
+| `Zeta_Zero (N)` | imaginary part of the n-th zero | `1 <= N <= 10000` |
+| `Stieltjes_Gamma (K)` | Stieltjes constant gamma_k | `0 <= K <= 20` |
+| `Make_Character (Q, N)` | `Character_Result` with the character of Conrey | `1 <= Q <= 1000`, `gcd (N, Q) = 1` |
+| `Value (Chi, M)` | chi(m) as `Complex_Result` | any `M` |
+| `Dirichlet_L (Re, Im, Chi)` | L(s, chi) | `0 <= Re <= 100`, `abs Im <= 1000` |
+
+`Is_Principal`, `Is_Even`, `Order`, `Conductor` and `Modulus` read a `Dirichlet_Character`. A bad input gives
+`Invalid_Input`. `No_Value` is returned at the pole `s = 1` (for `Dirichlet_L` only for the principal character) and
+when a result does not fit the type. `Zeta_Zero` gives `No_Convergence` when the sign changes in the Gram block do not
+agree with `N`. The tests replay `tests/data/zeta_complex/` in place with the bounds of the Rust test
+(`ada/tests/zeta_complex_tests.adb`). Not in Ada: `riemann_siegel_theta_u` and `hardy_z_u`. The Ada measured forms call the
+C library, and the C library does not have these two functions yet.
+
+```ada
+package Z is new Ricemath_Special.Zeta_Complex (Long_Float);
+V : constant Z.Complex_Result := Z.Zeta_Complex (2.0, 0.0);
+T : constant Z.R.Result := Z.Zeta_Zero (1);
+```
 
 ## Measured numbers
 
@@ -1104,6 +1174,28 @@ M15 : constant U.Result := U.Polygamma (2, (1.5, 0.05));
 
 `tests/ada_uncertain_coverage.rs` runs in the gate. It reads the C header and `ada/ricemath_special-uncertain.ads` and fails, with the name of the function, when a function with a `_u` or `_propagate` form has no Measured overload in Ada.
 
+## Bessel functions of order 0 and 1
+
+The package `Ricemath_Special.Bessel` (generic in `Real`) has 12 functions: `Bessel_J0`, `Bessel_J1`, `Bessel_Y0`, `Bessel_Y1`, `Bessel_I0`, `Bessel_I1`, `Bessel_I0e`, `Bessel_I1e`, `Bessel_K0`, `Bessel_K1`, `Bessel_K0e` and `Bessel_K1e`. Each takes `X : Real` and returns `R.Result`. The input is a plain number. The `e` forms give `exp(-|x|) I(x)` and `exp(x) K(x)`.
+
+It fails when `X` is not finite (Invalid_Input `x`). For Y and K, `X` below 0 is Invalid_Input and `X` equal to 0 is No_Value. For I and K, a result that does not fit the type is No_Value.
+
+## Bessel functions of all orders and spherical Bessel functions
+
+`Ricemath_Special.Bessel` also has `Spherical_Bessel_J (N, X)` and `Spherical_Bessel_Y (N, X)`. They take `N : Natural` (at most 100000) and return `R.Result`. They fail with Invalid_Input `n` when `N` is too large, and with Invalid_Input `x` when `X` is not finite. `Spherical_Bessel_Y` needs `X` above 0: `X` equal to 0 is No_Value.
+
+The procedures `Bessel_J_Fill`, `Bessel_Y_Fill`, `Bessel_I_Fill`, `Bessel_Ie_Fill`, `Bessel_K_Fill` and `Bessel_Ke_Fill` take `X` and an array `Values : out Real_Array`. They write the orders 0 to `Values'Length - 1` in one call. `Status` is a `R.Result`: when `Status.Ok` is False, it holds the error. More than 100001 values is Invalid_Input `out`.
+
+## Airy functions
+
+The generic package `Ricemath_Special.Airy` (generic in `Real`) has `Airy_Ai`, `Airy_Aip`, `Airy_Bi` and `Airy_Bip`. It has the scaled forms `Airy_Aie`, `Airy_Aipe`, `Airy_Bie` and `Airy_Bipe`. Each takes `X : Real` and returns `R.Result`. The scaled forms need `X` of 0 or more (Invalid_Input `x` otherwise). Every form fails with Invalid_Input `x` when `X` is not finite, and with No_Value when the result does not fit the type.
+
+The procedures `Airy` and `Airy_Scaled` give the four values in a `Quad` record. The procedures `Airy_Ai_Zeros`, `Airy_Aip_Zeros`, `Airy_Bi_Zeros` and `Airy_Bip_Zeros` fill `Values` with the first zeros. More than 100000 values is Invalid_Input `out`. `tests/ada_special_coverage.rs` reads the C header and fails, with the name of the function, when one of the 33 functions of the Airy and Bessel list is not in the folder.
+
 ## Stable helper functions
 
 The generic package `Ricemath_Special.Stable` has the 20 stable helper functions of the Rust module `stable`: `Log1p_Exp`, `Log1m_Exp`, `Log_Add_Exp`, `Log_Sub_Exp`, `Log_Sum_Exp`, `Log_Sum_Exp_Weighted`, `Logit`, `Expit`, `Log_Expit`, `Xlogy`, `Xlog1py`, `Entr`, `Rel_Entr`, `Sinc`, `Sinc_Pi`, `Cosm1`, `Exprel`, `Powm1`, `Sqrt1pm1`, `Log1pmx` and `Hypot3`. Instantiate it with a 32-bit or 64-bit float type. Inputs are dimensionless numbers. A function with a limited input returns a `Result` record: `Ok` is true and `Value` holds the number, or `Ok` is false and the error is set. `Log_Sum_Exp` takes one array. The test is `ada/tests/stable_tests.adb`. It replays `tests/data/stable.dat` and `stable_f32.dat` in place and tests `Logit (2)`.
+
+## Distribution functions
+
+The generic package `Ricemath_Special.Distributions` (instantiate it with `Float` or `Long_Float`) has the 16 distribution functions of the Rust module `distributions`: `Chi2_Cdf`, `Chi2_Sf`, `Chi_Square_Quantile`, `Chi_Square_Quantile_Upper`, `Gamma_Dist_Cdf`, `Gamma_Dist_Sf`, `Gamma_Dist_Quantile`, `Poisson_Cdf`, `Poisson_Sf`, `Student_T_Sf`, `Student_T_Ppf`, `Student_T_Two_Sided_Quantile`, `F_Quantile`, `F_Quantile_Upper`, `Binomial_Sf` and `Neg_Binomial_Cdf`. The argument order is that of the Rust function. Inputs are plain numbers; `X`, `Scale` and the gamma quantile share one unit. Each function returns a `R.Result`: `Ok` is true and `Value` holds the number, or `Ok` is false and `Failure` is `Invalid_Input` with the name of the argument (shape arguments first) or `No_Value` for an infinite quantile or an overflow. No function is left out. The call is `D.Chi2_Cdf (2.0, 2.0)`, which gives 0.6321205588285577. The test is `ada/tests/distributions_tests.adb`: it replays `tests/data/distributions/distributions.tsv` in place at the tolerance of the Rust test and tests invalid inputs.

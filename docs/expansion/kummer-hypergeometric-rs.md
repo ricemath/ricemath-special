@@ -166,3 +166,7 @@ is outside the region or "not supported", the call gives `UncertainError::Unavai
 - `hyp1f1_regularized_u` and `ln_hyp1f1_u`: left out. The regularized slope needs a rule at the poles of `b`; the log form has two outputs (value and sign) and the `_u` type has one.
 - `_propagate` forms: not asked.
 - Other languages (`capi/` and the language folders): later tasks.
+
+## Languages
+
+The functions of this note are in the C library, C#, Java, Python (ctypes and pyo3), MATLAB/Octave and Go (a native port: plain forms only, no `_u`, `_propagate` or `_f32`). Ada, JavaScript (`wasm/`), the Excel add-in, Perl, R, Fortran, COBOL and the Excel XLL do not have them yet (a later row). See `docs/pages/functions.md`.

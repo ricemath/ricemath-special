@@ -17,7 +17,11 @@ function run(path: string, ...args: string[]): ReturnType<typeof spawnSync> {
     timeout: 10000,
   });
 }
+<<<<<<< HEAD
 await test("Given JSDoc, when checked, then 78 plain and 47 _U functions agree with the registration map", (): void => {
+=======
+await test("Given JSDoc, when checked, then 144 plain and 47 _U functions agree with the registration map", (): void => {
+>>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
   const path = fixture();
   assert.equal(run(path, "functions-json", "--check").status, 0);
   const metadata = JSON.parse(
@@ -26,10 +30,14 @@ await test("Given JSDoc, when checked, then 78 plain and 47 _U functions agree w
     functions: { id: string; name: string; parameters: unknown[] }[];
   };
   const register = readFileSync(join(path, "excel/src/register.ts"), "utf8");
-  const ids = [...register.matchAll(/^  ([A-Z_0-9]+): functions\.(\w+),$/gm)];
+  const ids = [...register.matchAll(/^  ([A-Z_0-9]+): (?:functions|airyBessel)\.(\w+),$/gm)];
   const plain = metadata.functions.filter((f) => !f.id.endsWith("_U"));
   const measured = metadata.functions.filter((f) => f.id.endsWith("_U"));
+<<<<<<< HEAD
   assert.equal(plain.length, 78);
+=======
+  assert.equal(plain.length, 144);
+>>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
   assert.equal(measured.length, 47);
   assert.deepEqual(ids.map((m) => m[1]).sort(), plain.map((f) => f.id).sort());
   // Each _U function sits beside a plain function and takes its inputs, then one deviation each.

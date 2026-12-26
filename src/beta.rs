@@ -1,7 +1,7 @@
 //! The beta function `B(a, b) = Gamma(a) Gamma(b) / Gamma(a + b)` and `ln B(a, b)` for
 //! `a > 0`, `b > 0`.
 //!
-//! Status: implemented. Row `BETA-AND-LN-BETA` writes this module and its test file
+//! The module and its test file
 //! `tests/beta.rs`, and sets `status: implemented` in the spec file named below.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the
@@ -109,6 +109,16 @@ fn ln_beta_core<T: Float>(a: T, b: T) -> T {
 ///
 /// - [`ln_beta`]: natural logarithm of the same quantity.
 /// - [`beta_inc`](crate::beta_inc()): regularized integral up to a chosen endpoint.
+///
+/// # References
+///
+/// Sources of the method, from `spec/beta.yaml` (a locator is written only if it was read):
+///
+/// - The definitions, series, continued fractions, recurrences and reflection formulas of the gamma, beta, error and incomplete gamma and beta functions, as the handbooks give them; no source text was read in the seed session (locator: missing; read: none).
+/// - Abramowitz, M. and Stegun, I. A. (1964), Handbook of Mathematical Functions (public domain), and the NIST Digital Library of Mathematical Functions (locator: missing; read: none).
+/// - scipy.special (BSD-3-Clause), scipy 1.16.3; its xsf code was not read or ported (locator: route X values only; source not read; read: none).
+///
+/// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn beta<T: Float>(a: T, b: T) -> Result<T, Error> {
     check_positive("a", a)?;
     check_positive("b", b)?;
@@ -157,6 +167,16 @@ pub fn beta<T: Float>(a: T, b: T) -> Result<T, Error> {
 ///
 /// - [`beta`]: unlogged beta function.
 /// - [`ln_gamma`](crate::ln_gamma()): log absolute gamma for a single argument.
+///
+/// # References
+///
+/// Sources of the method, from `spec/beta.yaml` (a locator is written only if it was read):
+///
+/// - The definitions, series, continued fractions, recurrences and reflection formulas of the gamma, beta, error and incomplete gamma and beta functions, as the handbooks give them; no source text was read in the seed session (locator: missing; read: none).
+/// - Abramowitz, M. and Stegun, I. A. (1964), Handbook of Mathematical Functions (public domain), and the NIST Digital Library of Mathematical Functions (locator: missing; read: none).
+/// - scipy.special (BSD-3-Clause), scipy 1.16.3; its xsf code was not read or ported (locator: route X values only; source not read; read: none).
+///
+/// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn ln_beta<T: Float>(a: T, b: T) -> Result<T, Error> {
     check_positive("a", a)?;
     check_positive("b", b)?;

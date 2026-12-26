@@ -7,6 +7,9 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+#[path = "../../tests/tool_present/mod.rs"]
+mod tool_present;
+
 type TestResult = Result<(), Box<dyn core::error::Error>>;
 
 const PAGE: &str = include_str!("../../docs/c-api.md");
@@ -110,7 +113,11 @@ fn run_program(name: &str, source: &str) -> Result<String, Box<dyn core::error::
 
 // Given the page, when each function example runs inside main, then its output is the text block after it.
 #[test]
+#[cfg(all(unix, not(target_env = "musl")))]
 fn function_examples_print_the_page_output() -> TestResult {
+    if !tool_present::tool_present("cc", "--version") {
+        return Ok(());
+    }
     let examples = blocks("  ");
     assert!(examples.len() >= 44, "found {} examples", examples.len());
     let mut source =
@@ -131,7 +138,11 @@ fn function_examples_print_the_page_output() -> TestResult {
 
 // Given the quick start, when each complete program is built and run, then its output is the block after it.
 #[test]
+#[cfg(all(unix, not(target_env = "musl")))]
 fn quick_start_programs_print_the_page_output() -> TestResult {
+    if !tool_present::tool_present("cc", "--version") {
+        return Ok(());
+    }
     let programs: Vec<Example> = blocks("")
         .into_iter()
         .filter(|e| e.code.contains("int main"))

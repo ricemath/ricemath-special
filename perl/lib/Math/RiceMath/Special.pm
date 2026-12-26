@@ -88,55 +88,127 @@ sub _library_missing {
 }
 
 my @functions = (
-    [ 'erf',                   'rm_special_erf',                   [qw(x)] ],
-    [ 'erfc',                  'rm_special_erfc',                  [qw(x)] ],
-    [ 'erfcx',                 'rm_special_erfcx',                 [qw(x)] ],
-    [ 'dawson',                'rm_special_dawson',                [qw(x)] ],
-    [ 'erfi',                  'rm_special_erfi',                  [qw(x)] ],
-    [ 'ln_erfc',               'rm_special_ln_erfc',               [qw(x)] ],
-    [ 'normal_cdf',            'rm_special_normal_cdf',            [qw(x)] ],
-    [ 'ln_normal_cdf',         'rm_special_ln_normal_cdf',         [qw(x)] ],
-    [ 'erf_inv',               'rm_special_erf_inv',               [qw(p)] ],
-    [ 'erfc_inv',              'rm_special_erfc_inv',              [qw(q)] ],
-    [ 'normal_quantile',       'rm_special_normal_quantile',       [qw(p)] ],
-    [ 'normal_quantile_upper', 'rm_special_normal_quantile_upper', [qw(q)] ],
-    [ 'ln_normal_quantile',    'rm_special_ln_normal_quantile',    [qw(ln_p)] ],
-    [ 'gamma',                 'rm_special_gamma',                 [qw(x)] ],
-    [ 'ln_gamma',              'rm_special_ln_gamma',              [qw(x)] ],
-    [ 'gamma_sign',            'rm_special_gamma_sign',            [qw(x)] ],
-    [ 'beta',                  'rm_special_beta',                  [qw(a b)] ],
-    [ 'ln_beta',               'rm_special_ln_beta',               [qw(a b)] ],
-    [ 'gamma_ratio',           'rm_special_gamma_ratio',           [qw(a b)] ],
-    [ 'pochhammer',            'rm_special_pochhammer',            [qw(x n)] ],
-    [ 'binomial',              'rm_special_binomial',              [qw(n k)] ],
-    [ 'ln_binomial',           'rm_special_ln_binomial',           [qw(n k)] ],
-    [ 'ln_pochhammer',         'rm_special_ln_pochhammer',         [qw(x n)] ],
-    [ 'beta_inc',              'rm_special_beta_inc',              [qw(a b x)] ],
-    [ 'beta_inc_c',            'rm_special_beta_inc_c',            [qw(a b x)] ],
-    [ 'student_t_cdf',         'rm_special_student_t_cdf',         [qw(df t)] ],
-    [ 'f_cdf',                 'rm_special_f_cdf',                 [qw(d1 d2 x)] ],
-    [ 'f_sf',                  'rm_special_f_sf',                  [qw(d1 d2 x)] ],
-    [ 'binomial_cdf',          'rm_special_binomial_cdf',          [qw(k n p)] ],
-    [ 'beta_inc_inv',          'rm_special_beta_inc_inv',          [qw(a b p)] ],
-    [ 'expint_en',             'rm_special_expint_en',             [qw(n x)], [ 'uint32', undef ] ],
-    [ 'expint_e1',             'rm_special_expint_e1',             [qw(x)] ],
-    [ 'gamma_p',               'rm_special_gamma_p',               [qw(a x)] ],
-    [ 'gamma_q',               'rm_special_gamma_q',               [qw(a x)] ],
-    [ 'gamma_p_inv',           'rm_special_gamma_p_inv',           [qw(a p)] ],
-    [ 'gamma_q_inv',           'rm_special_gamma_q_inv',           [qw(a q)] ],
-    [ 'digamma',               'rm_special_digamma',               [qw(x)] ],
-    [ 'trigamma',              'rm_special_trigamma',              [qw(x)] ],
-    [ 'polygamma',             'rm_special_polygamma',             [qw(n x)], [ 'uint32', undef ] ],
-    [ 'hurwitz_zeta',          'rm_special_hurwitz_zeta',          [qw(s q)] ],
-    [ 'zeta',                  'rm_special_zeta',                  [qw(s)] ],
-    [ 'zetac',                 'rm_special_zetac',                 [qw(s)] ],
-    [ 'dilog',                 'rm_special_dilog',                 [qw(x)] ],
-    [ 'dirichlet_eta',         'rm_special_dirichlet_eta',         [qw(s)] ],
-    [ 'struve_h0',             'rm_special_struve_h0',             [qw(x)] ],
-    [ 'struve_h1',             'rm_special_struve_h1',             [qw(x)] ],
-    [ 'struve_l0',             'rm_special_struve_l0',             [qw(x)] ],
-    [ 'struve_l1',             'rm_special_struve_l1',             [qw(x)] ],
+    [ 'erf',                       'rm_special_erf',                   [qw(x)] ],
+    [ 'erfc',                      'rm_special_erfc',                  [qw(x)] ],
+    [ 'erfcx',                     'rm_special_erfcx',                 [qw(x)] ],
+    [ 'dawson',                    'rm_special_dawson',                [qw(x)] ],
+    [ 'erfi',                      'rm_special_erfi',                  [qw(x)] ],
+    [ 'ln_erfc',                   'rm_special_ln_erfc',               [qw(x)] ],
+    [ 'normal_cdf',                'rm_special_normal_cdf',            [qw(x)] ],
+    [ 'ln_normal_cdf',             'rm_special_ln_normal_cdf',         [qw(x)] ],
+    [ 'erf_inv',                   'rm_special_erf_inv',               [qw(p)] ],
+    [ 'erfc_inv',                  'rm_special_erfc_inv',              [qw(q)] ],
+    [ 'normal_quantile',           'rm_special_normal_quantile',       [qw(p)] ],
+    [ 'normal_quantile_upper',     'rm_special_normal_quantile_upper', [qw(q)] ],
+    [ 'ln_normal_quantile',        'rm_special_ln_normal_quantile',    [qw(ln_p)] ],
+    [ 'gamma',                     'rm_special_gamma',                 [qw(x)] ],
+    [ 'ln_gamma',                  'rm_special_ln_gamma',              [qw(x)] ],
+    [ 'gamma_sign',                'rm_special_gamma_sign',            [qw(x)] ],
+    [ 'beta',                      'rm_special_beta',                  [qw(a b)] ],
+    [ 'ln_beta',                   'rm_special_ln_beta',               [qw(a b)] ],
+    [ 'gamma_ratio',               'rm_special_gamma_ratio',           [qw(a b)] ],
+    [ 'pochhammer',                'rm_special_pochhammer',            [qw(x n)] ],
+    [ 'binomial',                  'rm_special_binomial',              [qw(n k)] ],
+    [ 'ln_binomial',               'rm_special_ln_binomial',           [qw(n k)] ],
+    [ 'ln_pochhammer',             'rm_special_ln_pochhammer',         [qw(x n)] ],
+    [ 'beta_inc',                  'rm_special_beta_inc',              [qw(a b x)] ],
+    [ 'beta_inc_c',                'rm_special_beta_inc_c',            [qw(a b x)] ],
+    [ 'student_t_cdf',             'rm_special_student_t_cdf',         [qw(df t)] ],
+    [ 'f_cdf',                     'rm_special_f_cdf',                 [qw(d1 d2 x)] ],
+    [ 'f_sf',                      'rm_special_f_sf',                  [qw(d1 d2 x)] ],
+    [ 'binomial_cdf',              'rm_special_binomial_cdf',          [qw(k n p)] ],
+    [ 'beta_inc_inv',              'rm_special_beta_inc_inv',          [qw(a b p)] ],
+    [ 'expint_en',                 'rm_special_expint_en',   [qw(n x)], [ 'uint32', undef ] ],
+    [ 'expint_e1',                 'rm_special_expint_e1',   [qw(x)] ],
+    [ 'gamma_p',                   'rm_special_gamma_p',     [qw(a x)] ],
+    [ 'gamma_q',                   'rm_special_gamma_q',     [qw(a x)] ],
+    [ 'gamma_p_inv',               'rm_special_gamma_p_inv', [qw(a p)] ],
+    [ 'gamma_q_inv',               'rm_special_gamma_q_inv', [qw(a q)] ],
+    [ 'digamma',                   'rm_special_digamma',     [qw(x)] ],
+    [ 'trigamma',                  'rm_special_trigamma',    [qw(x)] ],
+    [ 'polygamma',                 'rm_special_polygamma',   [qw(n x)], [ 'uint32', undef ] ],
+    [ 'hurwitz_zeta',              'rm_special_hurwitz_zeta',              [qw(s q)] ],
+    [ 'zeta',                      'rm_special_zeta',                      [qw(s)] ],
+    [ 'zetac',                     'rm_special_zetac',                     [qw(s)] ],
+    [ 'dilog',                     'rm_special_dilog',                     [qw(x)] ],
+    [ 'dirichlet_eta',             'rm_special_dirichlet_eta',             [qw(s)] ],
+    [ 'struve_h0',                 'rm_special_struve_h0',                 [qw(x)] ],
+    [ 'struve_h1',                 'rm_special_struve_h1',                 [qw(x)] ],
+    [ 'struve_l0',                 'rm_special_struve_l0',                 [qw(x)] ],
+    [ 'struve_l1',                 'rm_special_struve_l1',                 [qw(x)] ],
+    [ 'hyp1f1',                    'rm_special_hyp1f1',                    [qw(a b x)] ],
+    [ 'hyp1f1_regularized',        'rm_special_hyp1f1_regularized',        [qw(a b x)] ],
+    [ 'hyperu',                    'rm_special_hyperu',                    [qw(a b x)] ],
+    [ 'hyp2f1',                    'rm_special_hyp2f1',                    [qw(a b c x)] ],
+    [ 'hyp2f1_regularized',        'rm_special_hyp2f1_regularized',        [qw(a b c x)] ],
+    [ 'polylog',                   'rm_special_polylog',                   [qw(s x)] ],
+    [ 'fermi_dirac',               'rm_special_fermi_dirac',               [qw(s x)] ],
+    [ 'fermi_dirac_minus_half',    'rm_special_fermi_dirac_minus_half',    [qw(x)] ],
+    [ 'fermi_dirac_half',          'rm_special_fermi_dirac_half',          [qw(x)] ],
+    [ 'fermi_dirac_three_halves',  'rm_special_fermi_dirac_three_halves',  [qw(x)] ],
+    [ 'bose_einstein',             'rm_special_bose_einstein',             [qw(s x)] ],
+    [ 'chi2_cdf',                  'rm_special_chi2_cdf',                  [qw(x k)] ],
+    [ 'chi2_sf',                   'rm_special_chi2_sf',                   [qw(x k)] ],
+    [ 'chi_square_quantile',       'rm_special_chi_square_quantile',       [qw(p k)] ],
+    [ 'chi_square_quantile_upper', 'rm_special_chi_square_quantile_upper', [qw(q k)] ],
+    [ 'poisson_cdf',               'rm_special_poisson_cdf',               [qw(k mean)] ],
+    [ 'poisson_sf',                'rm_special_poisson_sf',                [qw(k mean)] ],
+    [ 'student_t_sf',              'rm_special_student_t_sf',              [qw(t df)] ],
+    [ 'student_t_ppf',             'rm_special_student_t_ppf',             [qw(p df)] ],
+    [   'student_t_two_sided_quantile', 'rm_special_student_t_two_sided_quantile',
+        [qw(confidence df)]
+    ],
+    [ 'gamma_dist_cdf',      'rm_special_gamma_dist_cdf',      [qw(x shape scale)] ],
+    [ 'gamma_dist_sf',       'rm_special_gamma_dist_sf',       [qw(x shape scale)] ],
+    [ 'gamma_dist_quantile', 'rm_special_gamma_dist_quantile', [qw(p shape scale)] ],
+    [ 'f_quantile',          'rm_special_f_quantile',          [qw(p d1 d2)] ],
+    [ 'f_quantile_upper',    'rm_special_f_quantile_upper',    [qw(q d1 d2)] ],
+    [ 'binomial_sf',         'rm_special_binomial_sf',         [qw(k n p)] ],
+    [ 'neg_binomial_cdf',    'rm_special_neg_binomial_cdf',    [qw(k r p)] ],
+
+    # Airy and Bessel functions: the C library has no uncertain form for them.
+    [ 'airy_ai',            'rm_special_airy_ai',            [qw(x)] ],
+    [ 'airy_aip',           'rm_special_airy_aip',           [qw(x)] ],
+    [ 'airy_bi',            'rm_special_airy_bi',            [qw(x)] ],
+    [ 'airy_bip',           'rm_special_airy_bip',           [qw(x)] ],
+    [ 'airy_aie',           'rm_special_airy_aie',           [qw(x)] ],
+    [ 'airy_aipe',          'rm_special_airy_aipe',          [qw(x)] ],
+    [ 'airy_bie',           'rm_special_airy_bie',           [qw(x)] ],
+    [ 'airy_bipe',          'rm_special_airy_bipe',          [qw(x)] ],
+    [ 'bessel_j0',          'rm_special_bessel_j0',          [qw(x)] ],
+    [ 'bessel_j1',          'rm_special_bessel_j1',          [qw(x)] ],
+    [ 'bessel_y0',          'rm_special_bessel_y0',          [qw(x)] ],
+    [ 'bessel_y1',          'rm_special_bessel_y1',          [qw(x)] ],
+    [ 'bessel_i0',          'rm_special_bessel_i0',          [qw(x)] ],
+    [ 'bessel_i1',          'rm_special_bessel_i1',          [qw(x)] ],
+    [ 'bessel_i0e',         'rm_special_bessel_i0e',         [qw(x)] ],
+    [ 'bessel_i1e',         'rm_special_bessel_i1e',         [qw(x)] ],
+    [ 'bessel_k0',          'rm_special_bessel_k0',          [qw(x)] ],
+    [ 'bessel_k1',          'rm_special_bessel_k1',          [qw(x)] ],
+    [ 'bessel_k0e',         'rm_special_bessel_k0e',         [qw(x)] ],
+    [ 'bessel_k1e',         'rm_special_bessel_k1e',         [qw(x)] ],
+    [ 'spherical_bessel_j', 'rm_special_spherical_bessel_j', [qw(n x)], [ 'uint32', undef ] ],
+    [ 'spherical_bessel_y', 'rm_special_spherical_bessel_y', [qw(n x)], [ 'uint32', undef ] ],
 );
+
+# Functions that return a list: C<airy> and C<airy_scaled> give four values, C<*_fill> and C<*_zeros> give C<len> values.
+my @list_functions = (
+    [ 'airy',           'rm_special_airy',           'airy' ],
+    [ 'airy_scaled',    'rm_special_airy_scaled',    'airy' ],
+    [ 'airy_ai_zeros',  'rm_special_airy_ai_zeros',  'zeros' ],
+    [ 'airy_aip_zeros', 'rm_special_airy_aip_zeros', 'zeros' ],
+    [ 'airy_bi_zeros',  'rm_special_airy_bi_zeros',  'zeros' ],
+    [ 'airy_bip_zeros', 'rm_special_airy_bip_zeros', 'zeros' ],
+    [ 'bessel_j_fill',  'rm_special_bessel_j_fill',  'fill' ],
+    [ 'bessel_y_fill',  'rm_special_bessel_y_fill',  'fill' ],
+    [ 'bessel_i_fill',  'rm_special_bessel_i_fill',  'fill' ],
+    [ 'bessel_ie_fill', 'rm_special_bessel_ie_fill', 'fill' ],
+    [ 'bessel_k_fill',  'rm_special_bessel_k_fill',  'fill' ],
+    [ 'bessel_ke_fill', 'rm_special_bessel_ke_fill', 'fill' ],
+);
+
+my %no_propagate
+    = map { $_->[0] => 1 } grep { $_->[0] =~ /\A(?:airy|bessel|spherical_bessel)/xms } @functions;
 
 # Measured calls: reached only after the plain path found a reference argument.
 my %exact_count = ( binomial_cdf => 2, expint_en => 1, polygamma => 1 );
@@ -241,15 +313,17 @@ for my $row (@functions) {
         my $function;
         my $public = $name . $suffix;
         push @EXPORT_OK, $public;
-        no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table-driven public symbols.
+        no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Table install.
         *{$public} = sub {
             if ( @_ != @{$arguments} ) {
                 Math::RiceMath::Special::Error::InvalidInput->throw(
                     message => "$public requires " . scalar @{$arguments} . ' arguments' );
             }
             for my $argument (@_) {
-                return _measured( $public, $symbol, $suffix, $type, $arguments, $types, \@_ )
-                    if ref $argument;
+                if ( ref $argument ) {
+                    _invalid( 'value', "$public has no uncertain form" ) if $no_propagate{$name};
+                    return _measured( $public, $symbol, $suffix, $type, $arguments, $types, \@_ );
+                }
             }
             $function //= Math::RiceMath::Special::FFI::instance()->function(
                 $symbol . $suffix,
@@ -266,6 +340,60 @@ for my $row (@functions) {
         };
     }
 }
+
+sub _list_check {
+    my ( $public, $kind, $count, $args ) = @_;
+    if ( @{$args} != $count ) {
+        Math::RiceMath::Special::Error::InvalidInput->throw(
+            message => "$public requires $count arguments" );
+    }
+    for my $argument ( @{$args} ) {
+        _invalid( 'value', "$public has no uncertain form" ) if ref $argument;
+    }
+    return 4 if $kind eq 'airy';
+    my $length = $args->[-1];
+    if ( !looks_like_number($length) || $length != int $length || $length < 0 ) {
+        _invalid( 'len', 'expected a whole number of 0 or more' );
+    }
+    return $length;
+}
+
+sub _list_function {
+    my ( $public, $symbol, $suffix, $type, $kind ) = @_;
+    my $count = $kind eq 'fill'  ? 2   : 1;
+    my $code  = $type eq 'float' ? 'f' : 'd';
+    my $function;
+    return sub {
+        my $length  = _list_check( $public, $kind, $count, \@_ );
+        my @leading = $kind eq 'zeros' ? () : ( $_[0] );
+        my @types   = $kind eq 'zeros' ? () : ($type);
+        $function //= Math::RiceMath::Special::FFI::instance()->function( $symbol . $suffix,
+            [ @types, 'opaque', ( $kind eq 'airy' ? () : ('uint64') ), 'detail' ], 'sint32' );
+        require FFI::Platypus::Buffer;
+        my $out       = pack( "${code}*", (0) x $length );
+        my ($pointer) = FFI::Platypus::Buffer::scalar_to_buffer($out);
+        my $detail    = Math::RiceMath::Special::FFI::Detail->new;
+        my $status
+            = $function->call( @leading, $pointer, ( $kind eq 'airy' ? () : ($length) ), $detail );
+        die Math::RiceMath::Special::Error->from_detail($detail) if $status;
+        return unpack "${code}*", $out;
+    };
+}
+
+sub _install_list_function {
+    my ($row) = @_;
+    my ( $name, $symbol, $kind ) = @{$row};
+    for my $precision ( [ q{}, 'double' ], [ '_f32', 'float' ] ) {
+        my ( $suffix, $type ) = @{$precision};
+        my $public = $name . $suffix;
+        push @EXPORT_OK, $public;
+        no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Table install.
+        *{$public} = _list_function( $public, $symbol, $suffix, $type, $kind );
+    }
+    return;
+}
+
+_install_list_function($_) for @list_functions;
 1;
 __END__
 
@@ -629,6 +757,98 @@ Gives the Riemann zeta function: the sum of k to the power -s for k = 1, 2, 3 an
 
 Single precision form of L</zeta>. C<my $result = zeta_f32($s);> Same domains and errors. C<printf "%.10g\n", zeta_f32(2);>
 
+=head2 Functions not offered in Perl
+
+C<ln_hyp1f1> gives two values (ln|M| and the sign of M) through a buffer of two numbers. This binding has no buffer call for it, so it is not offered here; use C<hyp1f1>, or the C library. The measured (uncertainty) forms of the functions of this part are not offered either.
+
+=head2 hyp1f1
+
+Gives Kummer's function M(a, b, x). Call: C<my $result = hyp1f1($a, $b, $x);> Inputs: C<a>, C<b>, C<x>: finite numbers with no unit; the guaranteed region is in the note of the Rust function. Result: One number. It has no unit. Errors: C<InvalidInput>: an input is outside its region. C<NoValue>: the library cannot reach the stated accuracy at this point (the reason is "not supported") or the result overflows.
+
+=head2 hyp1f1_f32
+
+Single precision form of L</hyp1f1>. C<my $result = hyp1f1_f32($a, $b, $x);> Same domains and errors.
+
+=head2 hyp1f1_regularized
+
+Gives Kummer's function divided by Gamma(b). Call: C<my $result = hyp1f1_regularized($a, $b, $x);> Inputs: C<a>, C<b>, C<x>: finite numbers with no unit; the guaranteed region is in the note of the Rust function. Result: One number. It has no unit. Errors: C<InvalidInput>: an input is outside its region. C<NoValue>: the library cannot reach the stated accuracy at this point (the reason is "not supported") or the result overflows.
+
+=head2 hyp1f1_regularized_f32
+
+Single precision form of L</hyp1f1_regularized>. C<my $result = hyp1f1_regularized_f32($a, $b, $x);> Same domains and errors.
+
+=head2 hyperu
+
+Gives Tricomi's function U(a, b, x). Call: C<my $result = hyperu($a, $b, $x);> Inputs: C<a>, C<b>, C<x>: finite numbers with no unit; the guaranteed region is in the note of the Rust function. Result: One number. It has no unit. Errors: C<InvalidInput>: an input is outside its region. C<NoValue>: the library cannot reach the stated accuracy at this point (the reason is "not supported") or the result overflows.
+
+=head2 hyperu_f32
+
+Single precision form of L</hyperu>. C<my $result = hyperu_f32($a, $b, $x);> Same domains and errors.
+
+=head2 hyp2f1
+
+Gives the Gauss hypergeometric function F(a, b; c; x). Call: C<my $result = hyp2f1($a, $b, $c, $x);> Inputs: C<a>, C<b>, C<c>, C<x>: finite numbers with no unit; the guaranteed region is in the note of the Rust function. Result: One number. It has no unit. Errors: C<InvalidInput>: an input is outside its region. C<NoValue>: the library cannot reach the stated accuracy at this point (the reason is "not supported") or the result overflows.
+
+=head2 hyp2f1_f32
+
+Single precision form of L</hyp2f1>. C<my $result = hyp2f1_f32($a, $b, $c, $x);> Same domains and errors.
+
+=head2 hyp2f1_regularized
+
+Gives the Gauss hypergeometric function divided by Gamma(c). Call: C<my $result = hyp2f1_regularized($a, $b, $c, $x);> Inputs: C<a>, C<b>, C<c>, C<x>: finite numbers with no unit; the guaranteed region is in the note of the Rust function. Result: One number. It has no unit. Errors: C<InvalidInput>: an input is outside its region. C<NoValue>: the library cannot reach the stated accuracy at this point (the reason is "not supported") or the result overflows.
+
+=head2 hyp2f1_regularized_f32
+
+Single precision form of L</hyp2f1_regularized>. C<my $result = hyp2f1_regularized_f32($a, $b, $c, $x);> Same domains and errors.
+
+=head2 polylog
+
+Gives the polylogarithm Li_s(x). Call: C<my $result = polylog($s, $x);> Inputs: C<s>, C<x>: finite numbers with no unit; the guaranteed region is in the note of the Rust function. Result: One number. It has no unit. Errors: C<InvalidInput>: an input is outside its region. C<NoValue>: the library cannot reach the stated accuracy at this point (the reason is "not supported") or the result overflows.
+
+=head2 polylog_f32
+
+Single precision form of L</polylog>. C<my $result = polylog_f32($s, $x);> Same domains and errors.
+
+=head2 fermi_dirac
+
+Gives the Fermi-Dirac integral F_s(x), with the factor 1/Gamma(s+1). Call: C<my $result = fermi_dirac($s, $x);> Inputs: C<s>, C<x>: finite numbers with no unit; the guaranteed region is in the note of the Rust function. Result: One number. It has no unit. Errors: C<InvalidInput>: an input is outside its region. C<NoValue>: the library cannot reach the stated accuracy at this point (the reason is "not supported") or the result overflows.
+
+=head2 fermi_dirac_f32
+
+Single precision form of L</fermi_dirac>. C<my $result = fermi_dirac_f32($s, $x);> Same domains and errors.
+
+=head2 fermi_dirac_minus_half
+
+Gives the Fermi-Dirac integral of order -1/2. Call: C<my $result = fermi_dirac_minus_half($x);> Inputs: C<x>: finite numbers with no unit; the guaranteed region is in the note of the Rust function. Result: One number. It has no unit. Errors: C<InvalidInput>: an input is outside its region. C<NoValue>: the library cannot reach the stated accuracy at this point (the reason is "not supported") or the result overflows.
+
+=head2 fermi_dirac_minus_half_f32
+
+Single precision form of L</fermi_dirac_minus_half>. C<my $result = fermi_dirac_minus_half_f32($x);> Same domains and errors.
+
+=head2 fermi_dirac_half
+
+Gives the Fermi-Dirac integral of order 1/2. Call: C<my $result = fermi_dirac_half($x);> Inputs: C<x>: finite numbers with no unit; the guaranteed region is in the note of the Rust function. Result: One number. It has no unit. Errors: C<InvalidInput>: an input is outside its region. C<NoValue>: the library cannot reach the stated accuracy at this point (the reason is "not supported") or the result overflows.
+
+=head2 fermi_dirac_half_f32
+
+Single precision form of L</fermi_dirac_half>. C<my $result = fermi_dirac_half_f32($x);> Same domains and errors.
+
+=head2 fermi_dirac_three_halves
+
+Gives the Fermi-Dirac integral of order 3/2. Call: C<my $result = fermi_dirac_three_halves($x);> Inputs: C<x>: finite numbers with no unit; the guaranteed region is in the note of the Rust function. Result: One number. It has no unit. Errors: C<InvalidInput>: an input is outside its region. C<NoValue>: the library cannot reach the stated accuracy at this point (the reason is "not supported") or the result overflows.
+
+=head2 fermi_dirac_three_halves_f32
+
+Single precision form of L</fermi_dirac_three_halves>. C<my $result = fermi_dirac_three_halves_f32($x);> Same domains and errors.
+
+=head2 bose_einstein
+
+Gives the Bose-Einstein integral G_s(x). Call: C<my $result = bose_einstein($s, $x);> Inputs: C<s>, C<x>: finite numbers with no unit; the guaranteed region is in the note of the Rust function. Result: One number. It has no unit. Errors: C<InvalidInput>: an input is outside its region. C<NoValue>: the library cannot reach the stated accuracy at this point (the reason is "not supported") or the result overflows.
+
+=head2 bose_einstein_f32
+
+Single precision form of L</bose_einstein>. C<my $result = bose_einstein_f32($s, $x);> Same domains and errors.
+
 =head2 zetac
 
 Gives zeta(s) - 1. It preserves small values for large C<s>. Call: C<my $result = zetac($s);> Inputs: C<s>: It must be finite and not equal to 1. Result: One number. It has no unit. The value of zeta(s) - 1. Errors: C<InvalidInput>: C<s> is not finite. C<NoValue>: C<s> is 1 (a pole) or the result overflows. Example: C<printf "%.10g\n", zetac(2);>
@@ -684,6 +904,406 @@ The modified Struve function L1, even in C<x>. Overflow is C<NoValue>. Call: C<m
 =head2 struve_l1_f32
 
 Single precision form of L</struve_l1>. C<my $result = struve_l1_f32($x);> Same domains and errors.
+
+=head2 airy_ai
+
+Gives the function C<airy_ai> of the Airy or Bessel family at C<x>. Call: C<my $result = airy_ai($x);> Inputs: C<x>: a finite number. Result: One number with no unit. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", airy_ai(1);>
+
+=head2 airy_ai_f32
+
+Single precision form of L</airy_ai>. C<my $result = airy_ai_f32($x);> Same domains and errors. C<printf "%.10g\n", airy_ai_f32(1);>
+
+=head2 airy_aip
+
+Gives the function C<airy_aip> of the Airy or Bessel family at C<x>. Call: C<my $result = airy_aip($x);> Inputs: C<x>: a finite number. Result: One number with no unit. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", airy_aip(1);>
+
+=head2 airy_aip_f32
+
+Single precision form of L</airy_aip>. C<my $result = airy_aip_f32($x);> Same domains and errors. C<printf "%.10g\n", airy_aip_f32(1);>
+
+=head2 airy_bi
+
+Gives the function C<airy_bi> of the Airy or Bessel family at C<x>. Call: C<my $result = airy_bi($x);> Inputs: C<x>: a finite number. Result: One number with no unit. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", airy_bi(1);>
+
+=head2 airy_bi_f32
+
+Single precision form of L</airy_bi>. C<my $result = airy_bi_f32($x);> Same domains and errors. C<printf "%.10g\n", airy_bi_f32(1);>
+
+=head2 airy_bip
+
+Gives the function C<airy_bip> of the Airy or Bessel family at C<x>. Call: C<my $result = airy_bip($x);> Inputs: C<x>: a finite number. Result: One number with no unit. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", airy_bip(1);>
+
+=head2 airy_bip_f32
+
+Single precision form of L</airy_bip>. C<my $result = airy_bip_f32($x);> Same domains and errors. C<printf "%.10g\n", airy_bip_f32(1);>
+
+=head2 airy_aie
+
+Gives the function C<airy_aie> of the Airy or Bessel family at C<x>. Call: C<my $result = airy_aie($x);> Inputs: C<x>: a finite number. Result: One number with no unit. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", airy_aie(1);>
+
+=head2 airy_aie_f32
+
+Single precision form of L</airy_aie>. C<my $result = airy_aie_f32($x);> Same domains and errors. C<printf "%.10g\n", airy_aie_f32(1);>
+
+=head2 airy_aipe
+
+Gives the function C<airy_aipe> of the Airy or Bessel family at C<x>. Call: C<my $result = airy_aipe($x);> Inputs: C<x>: a finite number. Result: One number with no unit. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", airy_aipe(1);>
+
+=head2 airy_aipe_f32
+
+Single precision form of L</airy_aipe>. C<my $result = airy_aipe_f32($x);> Same domains and errors. C<printf "%.10g\n", airy_aipe_f32(1);>
+
+=head2 airy_bie
+
+Gives the function C<airy_bie> of the Airy or Bessel family at C<x>. Call: C<my $result = airy_bie($x);> Inputs: C<x>: a finite number. Result: One number with no unit. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", airy_bie(1);>
+
+=head2 airy_bie_f32
+
+Single precision form of L</airy_bie>. C<my $result = airy_bie_f32($x);> Same domains and errors. C<printf "%.10g\n", airy_bie_f32(1);>
+
+=head2 airy_bipe
+
+Gives the function C<airy_bipe> of the Airy or Bessel family at C<x>. Call: C<my $result = airy_bipe($x);> Inputs: C<x>: a finite number. Result: One number with no unit. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", airy_bipe(1);>
+
+=head2 airy_bipe_f32
+
+Single precision form of L</airy_bipe>. C<my $result = airy_bipe_f32($x);> Same domains and errors. C<printf "%.10g\n", airy_bipe_f32(1);>
+
+=head2 airy
+
+Gives Ai, Ai', Bi and Bi' at C<x>. Call: C<my ($ai, $aip, $bi, $bip) = airy($x);> Inputs: C<x>: a finite number. Result: A list of four numbers with no unit. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", airy(1);>
+
+=head2 airy_f32
+
+Single precision form of L</airy>. C<my ($ai, $aip, $bi, $bip) = airy_f32($x);> Same domains and errors. C<printf "%.10g\n", airy_f32(1);>
+
+=head2 airy_scaled
+
+Gives Ai, Ai', Bi and Bi' at C<x> in scaled form. Call: C<my ($ai, $aip, $bi, $bip) = airy_scaled($x);> Inputs: C<x>: a finite number. Result: A list of four numbers with no unit. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", airy_scaled(1);>
+
+=head2 airy_scaled_f32
+
+Single precision form of L</airy_scaled>. C<my ($ai, $aip, $bi, $bip) = airy_scaled_f32($x);> Same domains and errors. C<printf "%.10g\n", airy_scaled_f32(1);>
+
+=head2 airy_ai_zeros
+
+Gives the first C<len> zeros of Ai on the negative axis, in order from 0. Call: C<my @zeros = airy_ai_zeros($len);> Inputs: C<len>: a whole number of 0 or more. Result: A list of C<len> numbers with no unit. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", airy_ai_zeros(3);>
+
+=head2 airy_ai_zeros_f32
+
+Single precision form of L</airy_ai_zeros>. C<my @zeros = airy_ai_zeros_f32($len);> Same domains and errors. C<printf "%.10g\n", airy_ai_zeros_f32(3);>
+
+=head2 airy_aip_zeros
+
+Gives the first C<len> zeros of Ai' on the negative axis, in order from 0. Call: C<my @zeros = airy_aip_zeros($len);> Inputs: C<len>: a whole number of 0 or more. Result: A list of C<len> numbers with no unit. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", airy_aip_zeros(3);>
+
+=head2 airy_aip_zeros_f32
+
+Single precision form of L</airy_aip_zeros>. C<my @zeros = airy_aip_zeros_f32($len);> Same domains and errors. C<printf "%.10g\n", airy_aip_zeros_f32(3);>
+
+=head2 airy_bi_zeros
+
+Gives the first C<len> zeros of Bi on the negative axis, in order from 0. Call: C<my @zeros = airy_bi_zeros($len);> Inputs: C<len>: a whole number of 0 or more. Result: A list of C<len> numbers with no unit. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", airy_bi_zeros(3);>
+
+=head2 airy_bi_zeros_f32
+
+Single precision form of L</airy_bi_zeros>. C<my @zeros = airy_bi_zeros_f32($len);> Same domains and errors. C<printf "%.10g\n", airy_bi_zeros_f32(3);>
+
+=head2 airy_bip_zeros
+
+Gives the first C<len> zeros of Bi' on the negative axis, in order from 0. Call: C<my @zeros = airy_bip_zeros($len);> Inputs: C<len>: a whole number of 0 or more. Result: A list of C<len> numbers with no unit. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", airy_bip_zeros(3);>
+
+=head2 airy_bip_zeros_f32
+
+Single precision form of L</airy_bip_zeros>. C<my @zeros = airy_bip_zeros_f32($len);> Same domains and errors. C<printf "%.10g\n", airy_bip_zeros_f32(3);>
+
+=head2 spherical_bessel_j
+
+Gives the spherical Bessel function j of whole order C<n>. Call: C<my $result = spherical_bessel_j($n, $x);> Inputs: C<n>: a whole number of 0 or more. C<x>: a finite number. Result: One number with no unit. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", spherical_bessel_j(1, 1);>
+
+=head2 spherical_bessel_j_f32
+
+Single precision form of L</spherical_bessel_j>. C<my $result = spherical_bessel_j_f32($n, $x);> Same domains and errors. C<printf "%.10g\n", spherical_bessel_j_f32(1, 1);>
+
+=head2 spherical_bessel_y
+
+Gives the spherical Bessel function y of whole order C<n>. Call: C<my $result = spherical_bessel_y($n, $x);> Inputs: C<n>: a whole number of 0 or more. C<x>: a finite number. Result: One number with no unit. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", spherical_bessel_y(1, 1);>
+
+=head2 spherical_bessel_y_f32
+
+Single precision form of L</spherical_bessel_y>. C<my $result = spherical_bessel_y_f32($n, $x);> Same domains and errors. C<printf "%.10g\n", spherical_bessel_y_f32(1, 1);>
+
+=head2 bessel_j_fill
+
+Gives the orders 0 to C<len - 1> of one Bessel family at one C<x>. Call: C<my @values = bessel_j_fill($x, $len);> Inputs: C<x>: a finite number. C<len>: a whole number of 0 or more. Result: A list of C<len> numbers with no unit. Element C<n> is the function of order C<n>. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", bessel_j_fill(0.5, 3);>
+
+=head2 bessel_j_fill_f32
+
+Single precision form of L</bessel_j_fill>. C<my @values = bessel_j_fill_f32($x, $len);> Same domains and errors. C<printf "%.10g\n", bessel_j_fill_f32(0.5, 3);>
+
+=head2 bessel_y_fill
+
+Gives the orders 0 to C<len - 1> of one Bessel family at one C<x>. Call: C<my @values = bessel_y_fill($x, $len);> Inputs: C<x>: a finite number. C<len>: a whole number of 0 or more. Result: A list of C<len> numbers with no unit. Element C<n> is the function of order C<n>. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", bessel_y_fill(0.5, 3);>
+
+=head2 bessel_y_fill_f32
+
+Single precision form of L</bessel_y_fill>. C<my @values = bessel_y_fill_f32($x, $len);> Same domains and errors. C<printf "%.10g\n", bessel_y_fill_f32(0.5, 3);>
+
+=head2 bessel_i_fill
+
+Gives the orders 0 to C<len - 1> of one Bessel family at one C<x>. Call: C<my @values = bessel_i_fill($x, $len);> Inputs: C<x>: a finite number. C<len>: a whole number of 0 or more. Result: A list of C<len> numbers with no unit. Element C<n> is the function of order C<n>. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", bessel_i_fill(0.5, 3);>
+
+=head2 bessel_i_fill_f32
+
+Single precision form of L</bessel_i_fill>. C<my @values = bessel_i_fill_f32($x, $len);> Same domains and errors. C<printf "%.10g\n", bessel_i_fill_f32(0.5, 3);>
+
+=head2 bessel_ie_fill
+
+Gives the orders 0 to C<len - 1> of one Bessel family at one C<x>. Call: C<my @values = bessel_ie_fill($x, $len);> Inputs: C<x>: a finite number. C<len>: a whole number of 0 or more. Result: A list of C<len> numbers with no unit. Element C<n> is the function of order C<n>. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", bessel_ie_fill(0.5, 3);>
+
+=head2 bessel_ie_fill_f32
+
+Single precision form of L</bessel_ie_fill>. C<my @values = bessel_ie_fill_f32($x, $len);> Same domains and errors. C<printf "%.10g\n", bessel_ie_fill_f32(0.5, 3);>
+
+=head2 bessel_k_fill
+
+Gives the orders 0 to C<len - 1> of one Bessel family at one C<x>. Call: C<my @values = bessel_k_fill($x, $len);> Inputs: C<x>: a finite number. C<len>: a whole number of 0 or more. Result: A list of C<len> numbers with no unit. Element C<n> is the function of order C<n>. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", bessel_k_fill(0.5, 3);>
+
+=head2 bessel_k_fill_f32
+
+Single precision form of L</bessel_k_fill>. C<my @values = bessel_k_fill_f32($x, $len);> Same domains and errors. C<printf "%.10g\n", bessel_k_fill_f32(0.5, 3);>
+
+=head2 bessel_ke_fill
+
+Gives the orders 0 to C<len - 1> of one Bessel family at one C<x>. Call: C<my @values = bessel_ke_fill($x, $len);> Inputs: C<x>: a finite number. C<len>: a whole number of 0 or more. Result: A list of C<len> numbers with no unit. Element C<n> is the function of order C<n>. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", bessel_ke_fill(0.5, 3);>
+
+=head2 bessel_ke_fill_f32
+
+Single precision form of L</bessel_ke_fill>. C<my @values = bessel_ke_fill_f32($x, $len);> Same domains and errors. C<printf "%.10g\n", bessel_ke_fill_f32(0.5, 3);>
+
+=head2 bessel_j0
+
+Gives the function C<bessel_j0> of the Airy or Bessel family at C<x>. Call: C<my $result = bessel_j0($x);> Inputs: C<x>: a finite number. Result: One number with no unit. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", bessel_j0(1);>
+
+=head2 bessel_j0_f32
+
+Single precision form of L</bessel_j0>. C<my $result = bessel_j0_f32($x);> Same domains and errors. C<printf "%.10g\n", bessel_j0_f32(1);>
+
+=head2 bessel_j1
+
+Gives the function C<bessel_j1> of the Airy or Bessel family at C<x>. Call: C<my $result = bessel_j1($x);> Inputs: C<x>: a finite number. Result: One number with no unit. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", bessel_j1(1);>
+
+=head2 bessel_j1_f32
+
+Single precision form of L</bessel_j1>. C<my $result = bessel_j1_f32($x);> Same domains and errors. C<printf "%.10g\n", bessel_j1_f32(1);>
+
+=head2 bessel_y0
+
+Gives the function C<bessel_y0> of the Airy or Bessel family at C<x>. Call: C<my $result = bessel_y0($x);> Inputs: C<x>: a finite number. Result: One number with no unit. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", bessel_y0(1);>
+
+=head2 bessel_y0_f32
+
+Single precision form of L</bessel_y0>. C<my $result = bessel_y0_f32($x);> Same domains and errors. C<printf "%.10g\n", bessel_y0_f32(1);>
+
+=head2 bessel_y1
+
+Gives the function C<bessel_y1> of the Airy or Bessel family at C<x>. Call: C<my $result = bessel_y1($x);> Inputs: C<x>: a finite number. Result: One number with no unit. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", bessel_y1(1);>
+
+=head2 bessel_y1_f32
+
+Single precision form of L</bessel_y1>. C<my $result = bessel_y1_f32($x);> Same domains and errors. C<printf "%.10g\n", bessel_y1_f32(1);>
+
+=head2 bessel_i0
+
+Gives the function C<bessel_i0> of the Airy or Bessel family at C<x>. Call: C<my $result = bessel_i0($x);> Inputs: C<x>: a finite number. Result: One number with no unit. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", bessel_i0(1);>
+
+=head2 bessel_i0_f32
+
+Single precision form of L</bessel_i0>. C<my $result = bessel_i0_f32($x);> Same domains and errors. C<printf "%.10g\n", bessel_i0_f32(1);>
+
+=head2 bessel_i1
+
+Gives the function C<bessel_i1> of the Airy or Bessel family at C<x>. Call: C<my $result = bessel_i1($x);> Inputs: C<x>: a finite number. Result: One number with no unit. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", bessel_i1(1);>
+
+=head2 bessel_i1_f32
+
+Single precision form of L</bessel_i1>. C<my $result = bessel_i1_f32($x);> Same domains and errors. C<printf "%.10g\n", bessel_i1_f32(1);>
+
+=head2 bessel_i0e
+
+Gives the function C<bessel_i0e> of the Airy or Bessel family at C<x>. Call: C<my $result = bessel_i0e($x);> Inputs: C<x>: a finite number. Result: One number with no unit. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", bessel_i0e(1);>
+
+=head2 bessel_i0e_f32
+
+Single precision form of L</bessel_i0e>. C<my $result = bessel_i0e_f32($x);> Same domains and errors. C<printf "%.10g\n", bessel_i0e_f32(1);>
+
+=head2 bessel_i1e
+
+Gives the function C<bessel_i1e> of the Airy or Bessel family at C<x>. Call: C<my $result = bessel_i1e($x);> Inputs: C<x>: a finite number. Result: One number with no unit. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", bessel_i1e(1);>
+
+=head2 bessel_i1e_f32
+
+Single precision form of L</bessel_i1e>. C<my $result = bessel_i1e_f32($x);> Same domains and errors. C<printf "%.10g\n", bessel_i1e_f32(1);>
+
+=head2 bessel_k0
+
+Gives the function C<bessel_k0> of the Airy or Bessel family at C<x>. Call: C<my $result = bessel_k0($x);> Inputs: C<x>: a finite number. Result: One number with no unit. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", bessel_k0(1);>
+
+=head2 bessel_k0_f32
+
+Single precision form of L</bessel_k0>. C<my $result = bessel_k0_f32($x);> Same domains and errors. C<printf "%.10g\n", bessel_k0_f32(1);>
+
+=head2 bessel_k1
+
+Gives the function C<bessel_k1> of the Airy or Bessel family at C<x>. Call: C<my $result = bessel_k1($x);> Inputs: C<x>: a finite number. Result: One number with no unit. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", bessel_k1(1);>
+
+=head2 bessel_k1_f32
+
+Single precision form of L</bessel_k1>. C<my $result = bessel_k1_f32($x);> Same domains and errors. C<printf "%.10g\n", bessel_k1_f32(1);>
+
+=head2 bessel_k0e
+
+Gives the function C<bessel_k0e> of the Airy or Bessel family at C<x>. Call: C<my $result = bessel_k0e($x);> Inputs: C<x>: a finite number. Result: One number with no unit. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", bessel_k0e(1);>
+
+=head2 bessel_k0e_f32
+
+Single precision form of L</bessel_k0e>. C<my $result = bessel_k0e_f32($x);> Same domains and errors. C<printf "%.10g\n", bessel_k0e_f32(1);>
+
+=head2 bessel_k1e
+
+Gives the function C<bessel_k1e> of the Airy or Bessel family at C<x>. Call: C<my $result = bessel_k1e($x);> Inputs: C<x>: a finite number. Result: One number with no unit. Errors: C<InvalidInput>: an input is not valid, or a record with C<std_dev> is passed (these functions have no uncertain form). C<NoValue>: the result is too large. Example: C<printf "%.10g\n", bessel_k1e(1);>
+
+=head2 bessel_k1e_f32
+
+Single precision form of L</bessel_k1e>. C<my $result = bessel_k1e_f32($x);> Same domains and errors. C<printf "%.10g\n", bessel_k1e_f32(1);>
+
+=head2 chi2_cdf
+
+Chance that a chi-square value with C<k> degrees of freedom is at most C<x>. Call: C<my $result = chi2_cdf($x, $k);> Inputs: C<x>: value, no unit, finite and at least 0. C<k>: degrees of freedom, no unit, finite and greater than 0. Result: A real number; for a chance, from 0 to 1. Errors: C<InvalidInput>: an input is not valid; the error names the argument. C<NoValue>: the result is not finite. Example: C<printf "%.10g\n", chi2_cdf(2.0, 2.0);>
+
+=head2 chi2_cdf_f32
+
+Single precision form of L</chi2_cdf>. C<my $result = chi2_cdf_f32($x, $k);> Same domains and errors. C<printf "%.10g\n", chi2_cdf_f32(2.0, 2.0);>
+
+=head2 chi2_sf
+
+Chance that a chi-square value is above C<x>: the p-value of a chi-square test. Call: C<my $result = chi2_sf($x, $k);> Inputs: C<x>: value, no unit, finite and at least 0. C<k>: degrees of freedom, finite and greater than 0. Result: A real number; for a chance, from 0 to 1. Errors: C<InvalidInput>: an input is not valid; the error names the argument. C<NoValue>: the result is not finite. Example: C<printf "%.10g\n", chi2_sf(100.0, 3.0);>
+
+=head2 chi2_sf_f32
+
+Single precision form of L</chi2_sf>. C<my $result = chi2_sf_f32($x, $k);> Same domains and errors. C<printf "%.10g\n", chi2_sf_f32(100.0, 3.0);>
+
+=head2 chi_square_quantile
+
+The C<x> where the chi-square chance of at most C<x> is C<p>. Call: C<my $result = chi_square_quantile($p, $k);> Inputs: C<p>: chance from 0 to 1. C<k>: degrees of freedom, finite and greater than 0. Result: A real number; for a chance, from 0 to 1. Errors: C<InvalidInput>: an input is not valid; the error names the argument. C<NoValue>: the result is not finite. Example: C<printf "%.10g\n", chi_square_quantile(0.95, 9.0);>
+
+=head2 chi_square_quantile_f32
+
+Single precision form of L</chi_square_quantile>. C<my $result = chi_square_quantile_f32($p, $k);> Same domains and errors. C<printf "%.10g\n", chi_square_quantile_f32(0.95, 9.0);>
+
+=head2 chi_square_quantile_upper
+
+The C<x> where the chi-square chance of more than C<x> is C<q>: a critical value from a p-value. Call: C<my $result = chi_square_quantile_upper($q, $k);> Inputs: C<q>: upper-tail chance from 0 to 1. C<k>: degrees of freedom, finite and greater than 0. Result: A real number; for a chance, from 0 to 1. Errors: C<InvalidInput>: an input is not valid; the error names the argument. C<NoValue>: the result is not finite. Example: C<printf "%.10g\n", chi_square_quantile_upper(0.05, 9.0);>
+
+=head2 chi_square_quantile_upper_f32
+
+Single precision form of L</chi_square_quantile_upper>. C<my $result = chi_square_quantile_upper_f32($q, $k);> Same domains and errors. C<printf "%.10g\n", chi_square_quantile_upper_f32(0.05, 9.0);>
+
+=head2 poisson_cdf
+
+Chance of at most C<k> events when C<mean> events are expected. Call: C<my $result = poisson_cdf($k, $mean);> Inputs: C<k>: whole number of events, 0 or more. C<mean>: expected count, finite and at least 0. Result: A real number; for a chance, from 0 to 1. Errors: C<InvalidInput>: an input is not valid; the error names the argument. C<NoValue>: the result is not finite. Example: C<printf "%.10g\n", poisson_cdf(3.0, 2.5);>
+
+=head2 poisson_cdf_f32
+
+Single precision form of L</poisson_cdf>. C<my $result = poisson_cdf_f32($k, $mean);> Same domains and errors. C<printf "%.10g\n", poisson_cdf_f32(3.0, 2.5);>
+
+=head2 poisson_sf
+
+Chance of more than C<k> events when C<mean> events are expected. Call: C<my $result = poisson_sf($k, $mean);> Inputs: As C<poisson_cdf>. Result: A real number; for a chance, from 0 to 1. Errors: C<InvalidInput>: an input is not valid; the error names the argument. C<NoValue>: the result is not finite. Example: C<printf "%.10g\n", poisson_sf(3.0, 2.5);>
+
+=head2 poisson_sf_f32
+
+Single precision form of L</poisson_sf>. C<my $result = poisson_sf_f32($k, $mean);> Same domains and errors. C<printf "%.10g\n", poisson_sf_f32(3.0, 2.5);>
+
+=head2 student_t_sf
+
+Chance that a Student t value is above C<t>. Call: C<my $result = student_t_sf($t, $df);> Inputs: C<t>: finite, no unit. C<df>: degrees of freedom, finite and greater than 0. Result: A real number; for a chance, from 0 to 1. Errors: C<InvalidInput>: an input is not valid; the error names the argument. C<NoValue>: the result is not finite. Example: C<printf "%.10g\n", student_t_sf(0.0, 5.0);>
+
+=head2 student_t_sf_f32
+
+Single precision form of L</student_t_sf>. C<my $result = student_t_sf_f32($t, $df);> Same domains and errors. C<printf "%.10g\n", student_t_sf_f32(0.0, 5.0);>
+
+=head2 student_t_ppf
+
+The C<t> where the chance of at most C<t> is C<p> (the Student t quantile; C<student_t_quantile> of the task text). Call: C<my $result = student_t_ppf($p, $df);> Inputs: C<p>: chance, greater than 0 and less than 1. C<df>: finite and greater than 0. Result: A real number; for a chance, from 0 to 1. Errors: C<InvalidInput>: an input is not valid; the error names the argument. C<NoValue>: the result is not finite. Example: C<printf "%.10g\n", student_t_ppf(0.975, 326.0);>
+
+=head2 student_t_ppf_f32
+
+Single precision form of L</student_t_ppf>. C<my $result = student_t_ppf_f32($p, $df);> Same domains and errors. C<printf "%.10g\n", student_t_ppf_f32(0.975, 326.0);>
+
+=head2 student_t_two_sided_quantile
+
+Critical value of a two-sided Student t interval. Call: C<my $result = student_t_two_sided_quantile($confidence, $df);> Inputs: C<confidence>: from 0 to 1. C<df>: finite and greater than 0. Result: A real number; for a chance, from 0 to 1. Errors: C<InvalidInput>: an input is not valid; the error names the argument. C<NoValue>: the result is not finite. Example: C<printf "%.10g\n", student_t_two_sided_quantile(0.95, 326.0);>
+
+=head2 student_t_two_sided_quantile_f32
+
+Single precision form of L</student_t_two_sided_quantile>. C<my $result = student_t_two_sided_quantile_f32($confidence, $df);> Same domains and errors. C<printf "%.10g\n", student_t_two_sided_quantile_f32(0.95, 326.0);>
+
+=head2 gamma_dist_cdf
+
+Chance that a gamma value is at most C<x>. Call: C<my $result = gamma_dist_cdf($x, $shape, $scale);> Inputs: C<x>: value in the unit of C<scale>, finite and at least 0. C<shape> and C<scale>: finite and greater than 0. Result: A real number; for a chance, from 0 to 1. Errors: C<InvalidInput>: an input is not valid; the error names the argument. C<NoValue>: the result is not finite. Example: C<printf "%.10g\n", gamma_dist_cdf(4.0, 2.0, 3.0);>
+
+=head2 gamma_dist_cdf_f32
+
+Single precision form of L</gamma_dist_cdf>. C<my $result = gamma_dist_cdf_f32($x, $shape, $scale);> Same domains and errors. C<printf "%.10g\n", gamma_dist_cdf_f32(4.0, 2.0, 3.0);>
+
+=head2 gamma_dist_sf
+
+Chance that a gamma value is above C<x>. Call: C<my $result = gamma_dist_sf($x, $shape, $scale);> Inputs: As C<gamma_dist_cdf>. Result: A real number; for a chance, from 0 to 1. Errors: C<InvalidInput>: an input is not valid; the error names the argument. C<NoValue>: the result is not finite. Example: C<printf "%.10g\n", gamma_dist_sf(4.0, 2.0, 3.0);>
+
+=head2 gamma_dist_sf_f32
+
+Single precision form of L</gamma_dist_sf>. C<my $result = gamma_dist_sf_f32($x, $shape, $scale);> Same domains and errors. C<printf "%.10g\n", gamma_dist_sf_f32(4.0, 2.0, 3.0);>
+
+=head2 gamma_dist_quantile
+
+The C<x> where the gamma chance of at most C<x> is C<p>. Call: C<my $result = gamma_dist_quantile($p, $shape, $scale);> Inputs: C<p>: chance from 0 to 1. C<shape> and C<scale>: finite and greater than 0; the result has the unit of C<scale>. Result: A real number; for a chance, from 0 to 1. Errors: C<InvalidInput>: an input is not valid; the error names the argument. C<NoValue>: the result is not finite. Example: C<printf "%.10g\n", gamma_dist_quantile(0.3849400110633042, 2.0, 3.0);>
+
+=head2 gamma_dist_quantile_f32
+
+Single precision form of L</gamma_dist_quantile>. C<my $result = gamma_dist_quantile_f32($p, $shape, $scale);> Same domains and errors. C<printf "%.10g\n", gamma_dist_quantile_f32(0.3849400110633042, 2.0, 3.0);>
+
+=head2 f_quantile
+
+The C<x> where the F chance of at most C<x> is C<p>. Call: C<my $result = f_quantile($p, $d1, $d2);> Inputs: C<p>: from 0 to 1. C<d1>, C<d2>: degrees of freedom, finite and greater than 0. Result: A real number; for a chance, from 0 to 1. Errors: C<InvalidInput>: an input is not valid; the error names the argument. C<NoValue>: the result is not finite. Example: C<printf "%.10g\n", f_quantile(0.95, 2.0, 12.0);>
+
+=head2 f_quantile_f32
+
+Single precision form of L</f_quantile>. C<my $result = f_quantile_f32($p, $d1, $d2);> Same domains and errors. C<printf "%.10g\n", f_quantile_f32(0.95, 2.0, 12.0);>
+
+=head2 f_quantile_upper
+
+The C<x> where the F chance of more than C<x> is C<q> (an F critical value). Call: C<my $result = f_quantile_upper($q, $d1, $d2);> Inputs: C<q>: from 0 to 1. C<d1>, C<d2>: finite and greater than 0. Result: A real number; for a chance, from 0 to 1. Errors: C<InvalidInput>: an input is not valid; the error names the argument. C<NoValue>: the result is not finite. Example: C<printf "%.10g\n", f_quantile_upper(0.05, 2.0, 12.0);>
+
+=head2 f_quantile_upper_f32
+
+Single precision form of L</f_quantile_upper>. C<my $result = f_quantile_upper_f32($q, $d1, $d2);> Same domains and errors. C<printf "%.10g\n", f_quantile_upper_f32(0.05, 2.0, 12.0);>
+
+=head2 binomial_sf
+
+Chance of more than C<k> successes in C<n> trials. Call: C<my $result = binomial_sf($k, $n, $p);> Inputs: C<k>, C<n>: whole numbers, C<n> at least 0. C<p>: success chance from 0 to 1. Result: A real number; for a chance, from 0 to 1. Errors: C<InvalidInput>: an input is not valid; the error names the argument. C<NoValue>: the result is not finite. Example: C<printf "%.10g\n", binomial_sf(7.0, 10.0, 0.5);>
+
+=head2 binomial_sf_f32
+
+Single precision form of L</binomial_sf>. C<my $result = binomial_sf_f32($k, $n, $p);> Same domains and errors. C<printf "%.10g\n", binomial_sf_f32(7.0, 10.0, 0.5);>
+
+=head2 neg_binomial_cdf
+
+Chance of at most C<k> failures before the C<r>-th success. Call: C<my $result = neg_binomial_cdf($k, $r, $p);> Inputs: C<k>: whole number, 0 or more. C<r>: finite and greater than 0. C<p>: success chance from 0 to 1. Result: A real number; for a chance, from 0 to 1. Errors: C<InvalidInput>: an input is not valid; the error names the argument. C<NoValue>: the result is not finite. Example: C<printf "%.10g\n", neg_binomial_cdf(2.0, 3.0, 0.5);>
+
+=head2 neg_binomial_cdf_f32
+
+Single precision form of L</neg_binomial_cdf>. C<my $result = neg_binomial_cdf_f32($k, $r, $p);> Same domains and errors. C<printf "%.10g\n", neg_binomial_cdf_f32(2.0, 3.0, 0.5);>
 
 =head1 ERRORS
 

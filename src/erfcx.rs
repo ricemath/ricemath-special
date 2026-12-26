@@ -1,7 +1,7 @@
 //! The scaled complementary error function `erfcx(x) = exp(x^2) erfc(x)` and the Dawson
 //! function `F(x) = exp(-x^2) * integral from 0 to x of exp(t^2) dt`.
 //!
-//! Status: implemented. Row `ERFCX-AND-DAWSON` writes this module and its test file
+//! The module and its test file
 //! `tests/erfcx.rs`, and sets `status: implemented` in the spec files named below.
 //! Also provides `erfi`, `ln_erfc`, `normal_cdf` and `ln_normal_cdf` (see `spec/erfi_normal.yaml`).
 //!
@@ -166,6 +166,16 @@ fn dawson_asymptotic<T: Float>(x: T) -> T {
 /// - [`erfc`](crate::erfc()): unscaled complementary tail.
 /// - [`erf`](crate::erf()): unscaled integral from zero.
 /// - [`dawson`]: exponentially scaled integral of exp(t^2).
+///
+/// # References
+///
+/// Sources of the method, from `spec/erfcx.yaml` (a locator is written only if it was read):
+///
+/// - The definitions, series, continued fractions, recurrences and reflection formulas of the gamma, beta, error and incomplete gamma and beta functions, as the handbooks give them; no source text was read in the seed session (locator: missing; read: none).
+/// - Abramowitz, M. and Stegun, I. A. (1964), Handbook of Mathematical Functions (public domain), and the NIST Digital Library of Mathematical Functions (locator: missing; read: none).
+/// - scipy.special (BSD-3-Clause), scipy 1.16.3; its xsf code was not read or ported (locator: route X values only; source not read; read: none).
+///
+/// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn erfcx<T: Float>(x: T) -> Result<T, Error> {
     check_finite("x", x)?;
     let y = if x > T::ONE {
@@ -212,6 +222,16 @@ pub fn erfcx<T: Float>(x: T) -> Result<T, Error> {
 ///
 /// - [`erf`](crate::erf()): integral with a negative squared exponent.
 /// - [`erfcx`]: scaled complementary error function.
+///
+/// # References
+///
+/// Sources of the method, from `spec/dawson.yaml` (a locator is written only if it was read):
+///
+/// - The definitions, series, continued fractions, recurrences and reflection formulas of the gamma, beta, error and incomplete gamma and beta functions, as the handbooks give them; no source text was read in the seed session (locator: missing; read: none).
+/// - Abramowitz, M. and Stegun, I. A. (1964), Handbook of Mathematical Functions (public domain), and the NIST Digital Library of Mathematical Functions (locator: missing; read: none).
+/// - scipy.special (BSD-3-Clause), scipy 1.16.3; its xsf code was not read or ported (locator: route X values only; source not read; read: none).
+///
+/// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn dawson<T: Float>(x: T) -> Result<T, Error> {
     check_finite("x", x)?;
     let y = if x.abs() < T::from_f64(6.5) {
@@ -239,6 +259,14 @@ pub fn dawson<T: Float>(x: T) -> Result<T, Error> {
 ///
 /// # See also
 /// [`dawson`], [`crate::erf::erf`].
+///
+/// # References
+///
+/// Sources of the method, from `spec/erfi_normal.yaml` (a locator is written only if it was read):
+///
+/// - Definitions and power series; mpmath and scipy.special reference values only; no source text read or code ported (locator: missing; read: none).
+///
+/// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn erfi<T: Float>(x: T) -> Result<T, Error> {
     check_finite("x", x)?;
     // Split the exponential to avoid overflow before multiplying by the small Dawson value.
@@ -263,6 +291,14 @@ pub fn erfi<T: Float>(x: T) -> Result<T, Error> {
 ///
 /// # See also
 /// [`erfcx`], [`crate::erf::erfc`].
+///
+/// # References
+///
+/// Sources of the method, from `spec/erfi_normal.yaml` (a locator is written only if it was read):
+///
+/// - Definitions and power series; mpmath and scipy.special reference values only; no source text read or code ported (locator: missing; read: none).
+///
+/// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn ln_erfc<T: Float>(x: T) -> Result<T, Error> {
     if x == T::INFINITY {
         return value(-T::INFINITY);
@@ -294,6 +330,14 @@ pub fn ln_erfc<T: Float>(x: T) -> Result<T, Error> {
 ///
 /// # See also
 /// [`ln_normal_cdf`], [`crate::erf::erfc`].
+///
+/// # References
+///
+/// Sources of the method, from `spec/erfi_normal.yaml` (a locator is written only if it was read):
+///
+/// - Definitions and power series; mpmath and scipy.special reference values only; no source text read or code ported (locator: missing; read: none).
+///
+/// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn normal_cdf<T: Float>(x: T) -> Result<T, Error> {
     check_finite("x", x)?;
     Ok(crate::erf::erfc(-x / T::TWO.sqrt())? * T::HALF)
@@ -318,6 +362,14 @@ pub fn normal_cdf<T: Float>(x: T) -> Result<T, Error> {
 ///
 /// # See also
 /// [`normal_cdf`], [`ln_erfc`].
+///
+/// # References
+///
+/// Sources of the method, from `spec/erfi_normal.yaml` (a locator is written only if it was read):
+///
+/// - Definitions and power series; mpmath and scipy.special reference values only; no source text read or code ported (locator: missing; read: none).
+///
+/// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn ln_normal_cdf<T: Float>(x: T) -> Result<T, Error> {
     check_finite("x", x)?;
     value(ln_erfc(-x / T::TWO.sqrt())? - T::TWO.ln())

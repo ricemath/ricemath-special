@@ -9,13 +9,14 @@ build-backend = "maturin"
 [project]
 name = "pyrmathspecial"
 version = "0.1.2"
-description = "Special math functions for Python: gamma, beta and error functions, with f64 and f32 forms."
-keywords = ["special functions", "gamma function", "beta function", "error function", "incomplete gamma", "incomplete beta", "statistics", "mathematics", "scientific computing"]
+description = "Special functions for Python: gamma, beta, error, Dawson, incomplete gamma and beta, Fresnel, exponential integral, zeta, binomial, F distribution."
+keywords = ["special functions", "gamma function", "beta function", "error function", "incomplete gamma", "incomplete beta", "statistics", "mathematics", "scientific computing", "fresnel integral", "zeta function"]
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
 requires-python = ">=3.11"
 dependencies = []
+optional-dependencies = { numpy = ["numpy"] }
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",

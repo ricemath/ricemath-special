@@ -34,6 +34,21 @@ _COUNTS = (
     (1, ("erf", "erfc", "erfcx", "dawson", "erf_inv", "erfc_inv")),
     (2, ("beta", "ln_beta", "gamma_ratio", "pochhammer")),
     (2, ("gamma_p", "gamma_q", "gamma_p_inv", "gamma_q_inv")),
+    (
+        2,
+        (
+            *("chi2_cdf", "chi2_sf", "chi_square_quantile", "chi_square_quantile_upper"),
+            *("poisson_cdf", "poisson_sf", "student_t_sf", "student_t_ppf"),
+            "student_t_two_sided_quantile",
+        ),
+    ),
+    (
+        3,
+        (
+            *("gamma_dist_cdf", "gamma_dist_sf", "gamma_dist_quantile"),
+            *("f_quantile", "f_quantile_upper", "binomial_sf", "neg_binomial_cdf"),
+        ),
+    ),
     (3, ("beta_inc", "beta_inc_inv", "beta_inc_c", "binomial_cdf", "f_cdf", "f_sf")),
     (
         1,
@@ -62,6 +77,10 @@ _COUNTS = (
         ),
     ),
     (2, ("binomial", "ln_binomial", "ln_pochhammer", "hurwitz_zeta", "student_t_cdf")),
+    (3, ("hyp1f1", "hyp1f1_regularized", "hyperu")),
+    (4, ("hyp2f1", "hyp2f1_regularized")),
+    (2, ("polylog", "fermi_dirac", "bose_einstein")),
+    (1, ("fermi_dirac_minus_half", "fermi_dirac_half", "fermi_dirac_three_halves")),
 )
 # Functions with a leading unsigned 32-bit integer argument and one real argument.
 _INTEGER_FIRST = ("expint_en", "polygamma")

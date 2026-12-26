@@ -26,6 +26,59 @@ If the status is not 0, it is the kind of the error, and `RM-DETAIL` tells which
 
 `gamma_sign` (the sign of gamma, +1 or -1) is a plain call only: `CALL "rm_special_gamma_sign" USING BY VALUE WS-X BY REFERENCE WS-R BY REFERENCE RM-DETAIL RETURNING WS-RC`. It has no `-U` form because a sign has no slope. The tests replay its fixture rows.
 
+<!-- distribution functions -->
+
+## Distribution functions
+
+The library gives the tail and quantile of a named distribution with these calls. Each has an `_f32` form with the same name and `COMP-1` arguments. The status is 0 when the call works. The test `cobol/tests/distributions.cob` replays the reference file.
+
+| Call | What it does | Inputs |
+|---|---|---|
+| `CALL "rm_special_chi2_cdf"` with `x, k` | Chance that a chi-square value with `k` degrees of freedom is at most `x`. | `x`: value, no unit, finite and at least 0. `k`: degrees of freedom, no unit, finite and greater than 0. |
+| `CALL "rm_special_chi2_sf"` with `x, k` | Chance that a chi-square value is above `x`: the p-value of a chi-square test. | `x`: value, no unit, finite and at least 0. `k`: degrees of freedom, finite and greater than 0. |
+| `CALL "rm_special_chi_square_quantile"` with `p, k` | The `x` where the chi-square chance of at most `x` is `p`. | `p`: chance from 0 to 1. `k`: degrees of freedom, finite and greater than 0. |
+| `CALL "rm_special_chi_square_quantile_upper"` with `q, k` | The `x` where the chi-square chance of more than `x` is `q`: a critical value from a p-value. | `q`: upper-tail chance from 0 to 1. `k`: degrees of freedom, finite and greater than 0. |
+| `CALL "rm_special_poisson_cdf"` with `k, mean` | Chance of at most `k` events when `mean` events are expected. | `k`: whole number of events, 0 or more. `mean`: expected count, finite and at least 0. |
+| `CALL "rm_special_poisson_sf"` with `k, mean` | Chance of more than `k` events when `mean` events are expected. | As `poisson_cdf`. |
+| `CALL "rm_special_student_t_sf"` with `t, df` | Chance that a Student t value is above `t`. | `t`: finite, no unit. `df`: degrees of freedom, finite and greater than 0. |
+| `CALL "rm_special_student_t_ppf"` with `p, df` | The `t` where the chance of at most `t` is `p` (the Student t quantile; `student_t_quantile` of the task text). | `p`: chance, greater than 0 and less than 1. `df`: finite and greater than 0. |
+| `CALL "rm_special_student_t_two_sided_quantile"` with `confidence, df` | Critical value of a two-sided Student t interval. | `confidence`: from 0 to 1. `df`: finite and greater than 0. |
+| `CALL "rm_special_gamma_dist_cdf"` with `x, shape, scale` | Chance that a gamma value is at most `x`. | `x`: value in the unit of `scale`, finite and at least 0. `shape` and `scale`: finite and greater than 0. |
+| `CALL "rm_special_gamma_dist_sf"` with `x, shape, scale` | Chance that a gamma value is above `x`. | As `gamma_dist_cdf`. |
+| `CALL "rm_special_gamma_dist_quantile"` with `p, shape, scale` | The `x` where the gamma chance of at most `x` is `p`. | `p`: chance from 0 to 1. `shape` and `scale`: finite and greater than 0; the result has the unit of `scale`. |
+| `CALL "rm_special_f_quantile"` with `p, d1, d2` | The `x` where the F chance of at most `x` is `p`. | `p`: from 0 to 1. `d1`, `d2`: degrees of freedom, finite and greater than 0. |
+| `CALL "rm_special_f_quantile_upper"` with `q, d1, d2` | The `x` where the F chance of more than `x` is `q` (an F critical value). | `q`: from 0 to 1. `d1`, `d2`: finite and greater than 0. |
+| `CALL "rm_special_binomial_sf"` with `k, n, p` | Chance of more than `k` successes in `n` trials. | `k`, `n`: whole numbers, `n` at least 0. `p`: success chance from 0 to 1. |
+| `CALL "rm_special_neg_binomial_cdf"` with `k, r, p` | Chance of at most `k` failures before the `r`-th success. | `k`: whole number, 0 or more. `r`: finite and greater than 0. `p`: success chance from 0 to 1. |
+
+### Spreadsheet names
+
+This table maps spreadsheet names to the functions of this library, with the argument order of each. Call the function that the table names. The page does not claim equal results.
+
+| Spreadsheet name | Call | Notes |
+|---|---|---|
+| `CHISQ.DIST(x, k, TRUE)` | `rm_special_chi2_cdf(x, k)` | |
+| `CHISQ.DIST.RT(x, k)` | `rm_special_chi2_sf(x, k)` | |
+| `CHISQ.INV(p, k)` | `rm_special_chi_square_quantile(p, k)` | |
+| `CHISQ.INV.RT(q, k)` | `rm_special_chi_square_quantile_upper(q, k)` | |
+| `T.DIST(t, df, TRUE)` | `rm_special_student_t_cdf(df, t)` | The argument order differs. |
+| `T.DIST.2T(t, df)` | `2 * rm_special_student_t_sf(t, df)` | For `t` at least 0. |
+| `T.INV(p, df)` | `rm_special_student_t_ppf(p, df)` | |
+| `T.INV.2T(a, df)` | `rm_special_student_t_two_sided_quantile(1 - a, df)` | |
+| `F.DIST(x, d1, d2, TRUE)` | `rm_special_f_cdf(d1, d2, x)` | The argument order differs. |
+| `F.DIST.RT(x, d1, d2)` | `rm_special_f_sf(d1, d2, x)` | The argument order differs. |
+| `F.INV(p, d1, d2)` | `rm_special_f_quantile(p, d1, d2)` | |
+| `F.INV.RT(q, d1, d2)` | `rm_special_f_quantile_upper(q, d1, d2)` | |
+| `GAMMA.DIST(x, shape, scale, TRUE)` | `rm_special_gamma_dist_cdf(x, shape, scale)` | |
+| `GAMMA.INV(p, shape, scale)` | `rm_special_gamma_dist_quantile(p, shape, scale)` | |
+| `POISSON.DIST(k, mean, TRUE)` | `rm_special_poisson_cdf(k, mean)` | |
+| `BETA.DIST(x, a, b, TRUE)` | `rm_special_beta_inc(a, b, x)` | The argument order differs. |
+| `BETA.INV(p, a, b)` | `rm_special_beta_inc_inv(a, b, p)` | The argument order differs. |
+| `BINOM.DIST(k, n, p, TRUE)` | `rm_special_binomial_cdf(k, n, p)` | |
+| `NEGBINOM.DIST(k, r, p, TRUE)` | `rm_special_neg_binomial_cdf(k, r, p)` | |
+ Each name is a CALL with the arguments BY VALUE, then the result and the detail BY REFERENCE.
+
+
 ## Numbers with an uncertainty (optional)
 
 Use this section only when an input has a standard deviation. You do not need it for plain calls.
@@ -48,4 +101,37 @@ After each `-U` call, `RM-U-NOTE-KIND` and `RM-U-NOTE-TEXT` hold the note. `RM-N
 
 Plain calls do not change: their names, arguments, errors and results are the same as before.
 
+<<<<<<< HEAD
 Not in this language yet: the Bessel functions of real order (`bessel_j_nu`, `bessel_y_nu`, `bessel_i_nu`, `bessel_k_nu`, `bessel_i_nu_scaled`, `bessel_k_nu_scaled`, `bessel_jy_nu`, `bessel_ik_nu`) and the Bessel zeros (`bessel_j_zero`, `bessel_y_zero`, `bessel_j_prime_zero`, `bessel_j_zeros`). The C library, C# and Java have them. This language has no wrapper for them yet, because the pair results and the two-integer calls need their own code and tests here. See docs/pages/functions.md.
+=======
+## Not in this language
+
+Not in this language: call_array
+
+The bulk call (`call_array`) is not in COBOL yet.
+
+<!-- bessel functions of real order and zeros -->
+
+## Bessel functions of real order and Bessel zeros
+
+These calls take the order and the argument by value and give the result and the detail record by reference. The return value is the status.
+
+| Call name | What it does | Inputs |
+|---|---|---|
+| `rm_special_bessel_j_nu`, `rm_special_bessel_y_nu` | Bessel function J or Y of real order `nu`. | `nu`: order, no unit, at most 200 in size, `COMP-2`. `x`: no unit, 0 to 100000, `COMP-2`. |
+| `rm_special_bessel_i_nu`, `rm_special_bessel_k_nu` | Modified Bessel function I or K of real order `nu`. | Same. |
+| `rm_special_bessel_i_nu_scaled`, `rm_special_bessel_k_nu_scaled` | `exp(-x)` times I, or `exp(x)` times K. | Same. |
+| `rm_special_bessel_jy_nu`, `rm_special_bessel_ik_nu` | The pair (J, Y) or (I, K): two result fields by reference. | Same. |
+| `rm_special_bessel_j_zero`, `rm_special_bessel_y_zero`, `rm_special_bessel_j_prime_zero` | The k-th positive zero of J, of Y or of the derivative of J, of whole order `n`. | `n`: 0 to 100, `k`: 1 to 1000, both `BINARY-LONG UNSIGNED`. |
+| `rm_special_bessel_j_zeros` | Fills a table with the first zeros of J. | `n`, the table by reference, its length (`BINARY-DOUBLE UNSIGNED`). |
+
+```cobol
+           MOVE 0 TO WS-ZN
+           MOVE 1 TO WS-ZK
+           CALL "rm_special_bessel_j_zero" USING BY VALUE WS-ZN BY VALUE WS-ZK
+               BY REFERENCE WS-R64 BY REFERENCE RM-DETAIL RETURNING WS-RC
+      *> WS-RC is 0 and WS-R64 is 2.404825557695773
+```
+
+A value outside the limits gives the kind `RM-INVALID-INPUT`; a point that the library does not answer ("not supported") gives `RM-NO-VALUE` and the text in `RM-DETAIL`. The `_f32` forms are called through the shim made by `cobol/tools/gen_dispatch.py`. The test `cobol/tests/bessel_real.cob` replays the reference files of `tests/data/bessel_real` and `tests/data/bessel_zeros`.
+>>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563

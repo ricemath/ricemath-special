@@ -471,6 +471,203 @@ export function struve_l0(x: number): number {
 export function struve_l1(x: number): number {
   return call((): number => engine().f64.struveL1(x));
 }
+
+/**
+ * Computes the Fresnel integral C(x).
+ * @customfunction FRESNEL_C
+ * @param x Dimensionless finite real number.
+ * @returns Dimensionless value.
+ */
+export function fresnel_c(x: number): number {
+  return call((): number => engine().f64.fresnelC(x));
+}
+
+/**
+ * Computes the Fresnel integral S(x).
+ * @customfunction FRESNEL_S
+ * @param x Dimensionless finite real number.
+ * @returns Dimensionless value.
+ */
+export function fresnel_s(x: number): number {
+  return call((): number => engine().f64.fresnelS(x));
+}
+
+/**
+ * Computes the Fresnel auxiliary function f(x).
+ * @customfunction FRESNEL_F
+ * @param x Dimensionless finite real number >= 0.
+ * @returns Dimensionless value.
+ */
+export function fresnel_f(x: number): number {
+  return call((): number => engine().f64.fresnelF(x));
+}
+
+/**
+ * Computes the Fresnel auxiliary function g(x).
+ * @customfunction FRESNEL_G
+ * @param x Dimensionless finite real number >= 0.
+ * @returns Dimensionless value.
+ */
+export function fresnel_g(x: number): number {
+  return call((): number => engine().f64.fresnelG(x));
+}
+
+/**
+ * Computes the sine integral Si(x).
+ * @customfunction SIN_INTEGRAL
+ * @param x Dimensionless finite real number.
+ * @returns Dimensionless value.
+ */
+export function sin_integral(x: number): number {
+  return call((): number => engine().f64.sinIntegral(x));
+}
+
+/**
+ * Computes si(x) = Si(x) - pi/2.
+ * @customfunction SIN_INTEGRAL_SI
+ * @param x Dimensionless finite real number.
+ * @returns Dimensionless value.
+ */
+export function sin_integral_si(x: number): number {
+  return call((): number => engine().f64.sinIntegralSi(x));
+}
+
+/**
+ * Computes the cosine integral Ci(x).
+ * @customfunction COS_INTEGRAL
+ * @param x Dimensionless finite real number > 0.
+ * @returns Dimensionless value.
+ */
+export function cos_integral(x: number): number {
+  return call((): number => engine().f64.cosIntegral(x));
+}
+
+/**
+ * Computes Cin(x) = gamma + ln x - Ci(x).
+ * @customfunction COS_INTEGRAL_CIN
+ * @param x Dimensionless finite real number.
+ * @returns Dimensionless value.
+ */
+export function cos_integral_cin(x: number): number {
+  return call((): number => engine().f64.cosIntegralCin(x));
+}
+
+/**
+ * Computes the hyperbolic sine integral Shi(x).
+ * @customfunction SINH_INTEGRAL
+ * @param x Dimensionless finite real number.
+ * @returns Dimensionless value.
+ */
+export function sinh_integral(x: number): number {
+  return call((): number => engine().f64.sinhIntegral(x));
+}
+
+/**
+ * Computes the hyperbolic cosine integral Chi(x).
+ * @customfunction COSH_INTEGRAL
+ * @param x Dimensionless finite real number > 0.
+ * @returns Dimensionless value.
+ */
+export function cosh_integral(x: number): number {
+  return call((): number => engine().f64.coshIntegral(x));
+}
+
+/**
+ * Computes the auxiliary function f(x) of the sine and cosine integrals.
+ * @customfunction TRIG_INTEGRAL_F
+ * @param x Dimensionless finite real number > 0.
+ * @returns Dimensionless value.
+ */
+export function trig_integral_f(x: number): number {
+  return call((): number => engine().f64.trigIntegralF(x));
+}
+
+/**
+ * Computes the auxiliary function g(x) of the sine and cosine integrals.
+ * @customfunction TRIG_INTEGRAL_G
+ * @param x Dimensionless finite real number > 0.
+ * @returns Dimensionless value.
+ */
+export function trig_integral_g(x: number): number {
+  return call((): number => engine().f64.trigIntegralG(x));
+}
+
+/**
+ * Computes the entire exponential integral Ein(x).
+ * @customfunction EXPINT_EIN
+ * @param x Dimensionless finite real number.
+ * @returns Dimensionless value.
+ */
+export function expint_ein(x: number): number {
+  return call((): number => engine().f64.expintEin(x));
+}
+
+/**
+ * Computes the exponential integral Ei(x), the principal value.
+ * @customfunction EXPINT_EI
+ * @param x Dimensionless finite real number.
+ * @returns Dimensionless value.
+ */
+export function expint_ei(x: number): number {
+  return call((): number => engine().f64.expintEi(x));
+}
+
+/**
+ * Computes exp(-x) Ei(x).
+ * @customfunction EXPINT_EI_SCALED
+ * @param x Dimensionless finite real number.
+ * @returns Dimensionless value.
+ */
+export function expint_ei_scaled(x: number): number {
+  return call((): number => engine().f64.expintEiScaled(x));
+}
+
+/**
+ * Computes the logarithmic integral li(x).
+ * @customfunction LOG_INTEGRAL
+ * @param x Dimensionless finite real number >= 0.
+ * @returns Dimensionless value.
+ */
+export function log_integral(x: number): number {
+  return call((): number => engine().f64.logIntegral(x));
+}
+
+/**
+ * Computes li(x) - li(2).
+ * @customfunction LOG_INTEGRAL_OFFSET
+ * @param x Dimensionless finite real number >= 2.
+ * @returns Dimensionless value.
+ */
+export function log_integral_offset(x: number): number {
+  return call((): number => engine().f64.logIntegralOffset(x));
+}
+
+/**
+ * Computes the Fresnel integrals S(x) and C(x) as one row of two cells.
+ * @customfunction FRESNEL
+ * @param x Dimensionless finite real number.
+ * @returns One row of two dimensionless cells.
+ */
+export function fresnel(x: number): number[][] {
+  return call((): number[][] => {
+    const pair = engine().f64.fresnel(x);
+    return [[pair[0], pair[1]]];
+  });
+}
+
+/**
+ * Computes the sine and cosine integrals Si(x) and Ci(x) as one row of two cells.
+ * @customfunction SIN_COS_INTEGRAL
+ * @param x Dimensionless finite real number > 0.
+ * @returns One row of two dimensionless cells.
+ */
+export function sin_cos_integral(x: number): number[][] {
+  return call((): number[][] => {
+    const pair = engine().f64.sinCosIntegral(x);
+    return [[pair[0], pair[1]]];
+  });
+}
+
 /**
  * Computes the Bessel function of the first kind J of real order nu.
  * @customfunction BESSEL_J_NU
@@ -761,4 +958,171 @@ export function log1pmx(x: number): number {
  */
 export function hypot3(x: number, y: number, z: number): number {
   return call((): number => engine().f64.hypot3(x, y, z));
+}
+/**
+ * Computes the chi-square probability P(X <= x).
+ * @customfunction CHI2_CDF
+ * @param x Dimensionless chi-square value, at least 0.
+ * @param k Dimensionless degrees of freedom above 0.
+ * @returns Dimensionless value.
+ */
+export function chi2_cdf(x: number, k: number): number {
+  return call((): number => engine().f64.chi2Cdf(x, k));
+}
+/**
+ * Computes the chi-square upper-tail probability P(X > x); a tiny tail keeps its digits.
+ * @customfunction CHI2_SF
+ * @param x Dimensionless chi-square value, at least 0.
+ * @param k Dimensionless degrees of freedom above 0.
+ * @returns Dimensionless value.
+ */
+export function chi2_sf(x: number, k: number): number {
+  return call((): number => engine().f64.chi2Sf(x, k));
+}
+/**
+ * Computes the chi-square value x with P(X <= x) = p.
+ * @customfunction CHI_SQUARE_QUANTILE
+ * @param p Dimensionless probability in [0, 1].
+ * @param k Dimensionless degrees of freedom above 0.
+ * @returns Dimensionless value.
+ */
+export function chi_square_quantile(p: number, k: number): number {
+  return call((): number => engine().f64.chiSquareQuantile(p, k));
+}
+/**
+ * Computes the chi-square value x with P(X > x) = q.
+ * @customfunction CHI_SQUARE_QUANTILE_UPPER
+ * @param q Dimensionless upper-tail probability in [0, 1].
+ * @param k Dimensionless degrees of freedom above 0.
+ * @returns Dimensionless value.
+ */
+export function chi_square_quantile_upper(q: number, k: number): number {
+  return call((): number => engine().f64.chiSquareQuantileUpper(q, k));
+}
+/**
+ * Computes the gamma distribution probability P(X <= x).
+ * @customfunction GAMMA_DIST_CDF
+ * @param x Value of the gamma variable, in the unit of scale.
+ * @param shape Dimensionless shape above 0.
+ * @param scale Scale above 0, in the unit of x.
+ * @returns Dimensionless value.
+ */
+export function gamma_dist_cdf(x: number, shape: number, scale: number): number {
+  return call((): number => engine().f64.gammaDistCdf(x, shape, scale));
+}
+/**
+ * Computes the gamma distribution upper-tail probability P(X > x).
+ * @customfunction GAMMA_DIST_SF
+ * @param x Value of the gamma variable, in the unit of scale.
+ * @param shape Dimensionless shape above 0.
+ * @param scale Scale above 0, in the unit of x.
+ * @returns Dimensionless value.
+ */
+export function gamma_dist_sf(x: number, shape: number, scale: number): number {
+  return call((): number => engine().f64.gammaDistSf(x, shape, scale));
+}
+/**
+ * Computes the gamma distribution value x with P(X <= x) = p, in the unit of scale.
+ * @customfunction GAMMA_DIST_QUANTILE
+ * @param p Dimensionless probability in [0, 1].
+ * @param shape Dimensionless shape above 0.
+ * @param scale Scale above 0, in the unit of x.
+ * @returns Dimensionless value.
+ */
+export function gamma_dist_quantile(p: number, shape: number, scale: number): number {
+  return call((): number => engine().f64.gammaDistQuantile(p, shape, scale));
+}
+/**
+ * Computes the Poisson probability P(X <= k).
+ * @customfunction POISSON_CDF
+ * @param k Dimensionless count, a whole number at least 0.
+ * @param mean Dimensionless mean count at least 0.
+ * @returns Dimensionless value.
+ */
+export function poisson_cdf(k: number, mean: number): number {
+  return call((): number => engine().f64.poissonCdf(k, mean));
+}
+/**
+ * Computes the Poisson upper-tail probability P(X > k).
+ * @customfunction POISSON_SF
+ * @param k Dimensionless count, a whole number at least 0.
+ * @param mean Dimensionless mean count at least 0.
+ * @returns Dimensionless value.
+ */
+export function poisson_sf(k: number, mean: number): number {
+  return call((): number => engine().f64.poissonSf(k, mean));
+}
+/**
+ * Computes the Student t upper-tail probability P(T > t).
+ * @customfunction STUDENT_T_SF
+ * @param t Dimensionless Student t value.
+ * @param df Dimensionless degrees of freedom above 0.
+ * @returns Dimensionless value.
+ */
+export function student_t_sf(t: number, df: number): number {
+  return call((): number => engine().f64.studentTSf(t, df));
+}
+/**
+ * Computes the Student t value t with P(T <= t) = p; p = 0 or 1 gives no value.
+ * @customfunction STUDENT_T_PPF
+ * @param p Dimensionless probability in [0, 1].
+ * @param df Dimensionless degrees of freedom above 0.
+ * @returns Dimensionless value.
+ */
+export function student_t_ppf(p: number, df: number): number {
+  return call((): number => engine().f64.studentTPpf(p, df));
+}
+/**
+ * Computes the two-sided Student t critical value for a confidence level.
+ * @customfunction STUDENT_T_TWO_SIDED_QUANTILE
+ * @param confidence Dimensionless confidence level in [0, 1].
+ * @param df Dimensionless degrees of freedom above 0.
+ * @returns Dimensionless value.
+ */
+export function student_t_two_sided_quantile(confidence: number, df: number): number {
+  return call((): number => engine().f64.studentTTwoSidedQuantile(confidence, df));
+}
+/**
+ * Computes the F value x with P(F <= x) = p.
+ * @customfunction F_QUANTILE
+ * @param p Dimensionless probability in [0, 1].
+ * @param d1 Dimensionless numerator degrees of freedom above 0.
+ * @param d2 Dimensionless denominator degrees of freedom above 0.
+ * @returns Dimensionless value.
+ */
+export function f_quantile(p: number, d1: number, d2: number): number {
+  return call((): number => engine().f64.fQuantile(p, d1, d2));
+}
+/**
+ * Computes the F value x with P(F > x) = q.
+ * @customfunction F_QUANTILE_UPPER
+ * @param q Dimensionless upper-tail probability in [0, 1].
+ * @param d1 Dimensionless numerator degrees of freedom above 0.
+ * @param d2 Dimensionless denominator degrees of freedom above 0.
+ * @returns Dimensionless value.
+ */
+export function f_quantile_upper(q: number, d1: number, d2: number): number {
+  return call((): number => engine().f64.fQuantileUpper(q, d1, d2));
+}
+/**
+ * Computes the binomial upper-tail probability P(X > k) for n trials.
+ * @customfunction BINOMIAL_SF
+ * @param k Dimensionless count, a whole number at least 0.
+ * @param n Dimensionless number of trials, a whole number at least 0.
+ * @param p Dimensionless success probability in [0, 1].
+ * @returns Dimensionless value.
+ */
+export function binomial_sf(k: number, n: number, p: number): number {
+  return call((): number => engine().f64.binomialSf(k, n, p));
+}
+/**
+ * Computes the negative binomial probability P(X <= k): k failures before the r-th success.
+ * @customfunction NEG_BINOMIAL_CDF
+ * @param k Dimensionless count, a whole number at least 0.
+ * @param r Dimensionless number of successes above 0.
+ * @param p Dimensionless success probability in [0, 1].
+ * @returns Dimensionless value.
+ */
+export function neg_binomial_cdf(k: number, r: number, p: number): number {
+  return call((): number => engine().f64.negBinomialCdf(k, r, p));
 }

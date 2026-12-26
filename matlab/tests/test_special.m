@@ -1,14 +1,18 @@
 function test_special()
-    % TEST_SPECIAL Replay the Bessel and Airy reference files with the bound of the Rust tests.
+    % TEST_SPECIAL Replay the special-function reference files with the bound of the Rust tests.
     % Copyright (c) 2026 Kevin J. Rice
     root = fullfile(fileparts(mfilename('fullpath')), '..', '..', 'tests', 'data');
     failures = {};
     total = 0;
-    files = {'bessel/bessel.tsv', 'bessel/bessel_f32.tsv', 'airy/airy.tsv', 'airy/airy_f32.tsv'};
+    files = {'bessel/bessel.tsv', 'bessel/bessel_f32.tsv', 'airy/airy.tsv', 'airy/airy_f32.tsv', ...
+             'lambert_w/lambert_w.tsv', 'lambert_w/lambert_w_f32.tsv', ...
+             'faddeeva/faddeeva.tsv', 'faddeeva/faddeeva_f32.tsv'};
     for k = 1:numel(files)
         narrow = ~isempty(strfind(files{k}, '_f32'));
-        airy = strncmp(files{k}, 'airy', 4);
-        [n, bad] = replay_file(fullfile(root, files{k}), narrow, airy);
+        airy = strncmp(files{k}, 'airy', 4) || strncmp(files{k}, 'lambert_w', 9);
+        voigt = strncmp(files{k}, 'faddeeva', 8);
+        [n, bad] = replay_file(fullfile(root, files{k}), narrow, airy, voigt);
+
         total = total + n;
         failures = [failures bad];
     end
@@ -18,12 +22,102 @@ function test_special()
     [n, bad] = replay_stable(fullfile(root, 'stable_f32.dat'), true);
     total = total + n;
     failures = [failures bad];
-    fprintf('MATLAB Bessel and Airy replay: %d rows, %d differences\n', total, numel(failures));
+    [n, bad] = replay_polylog(fullfile(root, 'polylog', 'polylog.tsv'));
+    total = total + n;
+    failures = [failures bad];
+    [n, bad] = replay_hyp1f1(fullfile(root, 'hyp1f1', 'hyp1f1.tsv'));
+    total = total + n;
+    failures = [failures bad];
+    fprintf('MATLAB special replay: %d rows, %d differences\n', total, numel(failures));
     for k = 1:min(10, numel(failures))
         fprintf('%s\n', failures{k});
     end
     assert(total > 0, 'no reference rows');
-    assert(isempty(failures), 'Bessel and Airy replay differences');
+    assert(isempty(failures), 'Bessel, Airy, Lambert W and Voigt replay differences');
+end
+
+function [count, failures] = replay_polylog(path)
+    % Check each row of polylog.tsv like tests/polylog.rs: relative bound, or the named error.
+    lines = strsplit(strtrim(fileread(path)), '\n');
+    count = 0;
+    failures = {};
+    for k = 1:numel(lines)
+        line = lines{k};
+        if isempty(line) || line(1) == '#' || strncmp(line, 'function', 8)
+            continue
+        end
+        cells = strsplit(line, '\t');
+        name = cells{1};
+        s = str2double(cells{2});
+        x = str2double(cells{3});
+        f = str2func(['ricemath.special.' name]);
+        one_arg = {'fermi_dirac_minus_half', 'fermi_dirac_half', 'fermi_dirac_three_halves'};
+        if any(strcmp(name, one_arg))
+            [y, err] = f(x);
+        else
+            [y, err] = f(s, x);
+        end
+        count = count + 1;
+        failures = [failures polylog_row(k, name, cells, y, err)];
+    end
+end
+
+function bad = polylog_row(k, name, cells, y, err)
+    % Return {} when the row agrees, else one message.
+    kind = cells{4};
+    want = str2double(cells{5});
+    if ~isempty(err)
+        if strcmp(kind, 'NoValue') || strcmp(kind, 'NS-OK')
+            ok = strcmp(err.kind_name, 'no_value');
+        else
+            ok = strcmp(err.kind_name, 'invalid_input') && ...
+                 strcmp(kind, ['InvalidInput:' err.field]);
+        end
+    elseif any(strcmp(kind, {'-', 'NS-OK'}))
+        if want == 0
+            rel = abs(y);
+        else
+            rel = abs(y - want) / abs(want);
+        end
+        ok = rel <= str2double(cells{6});
+    else
+        ok = false;
+    end
+    bad = {};
+    if ~ok
+        bad = {sprintf('line %d %s: replay', k, name)};
+    end
+end
+
+function [count, failures] = replay_hyp1f1(path)
+    % Check the M points of hyp1f1.tsv with the relative bound 1e-13; skip points near a zero.
+    lines = strsplit(strtrim(fileread(path)), '\n');
+    count = 0;
+    failures = {};
+    for k = 1:numel(lines)
+        line = lines{k};
+        if isempty(line) || line(1) == '#' || ~strncmp(line, sprintf('hyp1f1\t'), 7)
+            continue
+        end
+        cells = strsplit(line, '\t');
+        pts = strsplit(cells{2}, ';');
+        for j = 1:numel(pts)
+            f = str2double(strsplit(pts{j}, ','));
+            if numel(f) < 5 || f(5) ~= 0
+                continue
+            end
+            [y, err] = ricemath.special.hyp1f1(f(1), f(2), f(3));
+            count = count + 1;
+            if isempty(err) && abs(y - f(4)) > 1e-13 * abs(f(4))
+                failures{end + 1} = sprintf('line %d hyp1f1 point %d: replay', k, j);
+            end
+        end
+    end
+    [~, err] = ricemath.special.hyp1f1(1, 2, 1000);
+    count = count + 1;
+    if isempty(err) || ~strcmp(err.kind_name, 'invalid_input')
+        failures{end + 1} = 'hyp1f1: invalid input not reported';
+    end
 end
 
 function [count, failures] = replay_stable(path, narrow)
@@ -62,7 +156,7 @@ function [count, failures] = replay_stable(path, narrow)
     end
 end
 
-function [count, failures] = replay_file(path, narrow, airy)
+function [count, failures] = replay_file(path, narrow, airy, voigt)
     % Check every row of one reference file that a wrapper can answer.
     lines = strsplit(strtrim(fileread(path)), '\n');
     count = 0;
@@ -74,21 +168,25 @@ function [count, failures] = replay_file(path, narrow, airy)
         end
         cells = strsplit(line, '\t');
         name = cells{1};
-        if ~isempty(regexp(name, '(_fill|_zeros)$', 'once'))
+        skip = '(_fill|_zeros|_u|_complex)$';
+        if strcmp(name, 'faddeeva_w') || ~isempty(regexp(name, skip, 'once'))
             continue
         end
         count = count + 1;
         try
-            check_row(cells, name, narrow, airy);
+            check_row(cells, name, narrow, airy, voigt);
         catch err
             failures{end + 1} = sprintf('line %d %s: %s', k, name, err.message);
         end
     end
 end
 
-function check_row(cells, name, narrow, airy)
+function check_row(cells, name, narrow, airy, voigt)
     % Compare one row: value within k * eps * scale, or the named error.
-    if airy
+    if voigt
+        col = struct('x', 2, 'error', 5, 'o', 6, 'peer', 7, 'scale', 8, 'k', 9);
+        args = {str2double(cells{2}), str2double(cells{3}), str2double(cells{4})};
+    elseif airy
         col = struct('x', 2, 'error', 3, 'o', 4, 'peer', 5, 'scale', 6, 'k', 7);
         args = {str2double(cells{col.x})};
     else
@@ -117,7 +215,8 @@ function check_row(cells, name, narrow, airy)
         assert(~isempty(err) && strcmp(err.kind_name, 'no_value'), 'no_value expected');
     else
         assert(~isempty(err) && strcmp(err.kind_name, 'invalid_input'), 'invalid_input expected');
-        assert(strcmp(err.field, 'x'), 'field x expected');
+        field = regexprep(kind, '^[A-Za-z]*:?', '');
+        assert(voigt || isempty(field) || strcmp(err.field, field), 'error field differs');
     end
 end
 

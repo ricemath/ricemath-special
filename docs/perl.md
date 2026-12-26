@@ -2,7 +2,7 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-special/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-special/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-special/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-special/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-special/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-special/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-special/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-special/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-special/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-special/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-special/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-special/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-special/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-special/blob/main/cobol/README.md)
 
-`Math::RiceMath::Special` is the Perl module of `ricemath-special`. It has 44 functions. Each has a `f64` form and a `f32` form.
+`Math::RiceMath::Special` is the Perl module of `ricemath-special`. It has 82 functions. Each has a `f64` form and a `f32` form.
 
 This library calculates special functions. A special function is a named formula that many sciences need and that has no simple form. The library works on real numbers, for `f32` and `f64`.
 Many tests in statistics use these functions. For example, a p-value of a chi-squared test is one call to `gamma_q`.
@@ -90,6 +90,22 @@ Each function takes plain numbers and returns one number. Each function has a `f
 | [`beta`](#beta) | `beta_f32` |
 | [`ln_beta`](#ln_beta) | `ln_beta_f32` |
 | [`beta_inc_inv`](#beta_inc_inv) | `beta_inc_inv_f32` |
+| [`chi2_cdf`](#chi2_cdf) | `chi2_cdf_f32` |
+| [`chi2_sf`](#chi2_sf) | `chi2_sf_f32` |
+| [`chi_square_quantile`](#chi_square_quantile) | `chi_square_quantile_f32` |
+| [`chi_square_quantile_upper`](#chi_square_quantile_upper) | `chi_square_quantile_upper_f32` |
+| [`poisson_cdf`](#poisson_cdf) | `poisson_cdf_f32` |
+| [`poisson_sf`](#poisson_sf) | `poisson_sf_f32` |
+| [`student_t_sf`](#student_t_sf) | `student_t_sf_f32` |
+| [`student_t_ppf`](#student_t_ppf) | `student_t_ppf_f32` |
+| [`student_t_two_sided_quantile`](#student_t_two_sided_quantile) | `student_t_two_sided_quantile_f32` |
+| [`gamma_dist_cdf`](#gamma_dist_cdf) | `gamma_dist_cdf_f32` |
+| [`gamma_dist_sf`](#gamma_dist_sf) | `gamma_dist_sf_f32` |
+| [`gamma_dist_quantile`](#gamma_dist_quantile) | `gamma_dist_quantile_f32` |
+| [`f_quantile`](#f_quantile) | `f_quantile_f32` |
+| [`f_quantile_upper`](#f_quantile_upper) | `f_quantile_upper_f32` |
+| [`binomial_sf`](#binomial_sf) | `binomial_sf_f32` |
+| [`neg_binomial_cdf`](#neg_binomial_cdf) | `neg_binomial_cdf_f32` |
 | [`erf`](#erf) | `erf_f32` |
 | [`erfc`](#erfc) | `erfc_f32` |
 | [`erf_inv`](#erf_inv) | `erf_inv_f32` |
@@ -135,6 +151,51 @@ Each function takes plain numbers and returns one number. Each function has a `f
 | [`struve_h1`](#struve-functions) | `struve_h1_f32` |
 | [`struve_l0`](#struve-functions) | `struve_l0_f32` |
 | [`struve_l1`](#struve-functions) | `struve_l1_f32` |
+| [`airy_ai`](#airy-functions) | `airy_ai_f32` |
+| [`airy_aip`](#airy-functions) | `airy_aip_f32` |
+| [`airy_bi`](#airy-functions) | `airy_bi_f32` |
+| [`airy_bip`](#airy-functions) | `airy_bip_f32` |
+| [`airy_aie`](#airy-functions) | `airy_aie_f32` |
+| [`airy_aipe`](#airy-functions) | `airy_aipe_f32` |
+| [`airy_bie`](#airy-functions) | `airy_bie_f32` |
+| [`airy_bipe`](#airy-functions) | `airy_bipe_f32` |
+| [`airy`](#airy-functions-as-a-list) | `airy_f32` |
+| [`airy_scaled`](#airy-functions-as-a-list) | `airy_scaled_f32` |
+| [`airy_ai_zeros`](#airy-zeros) | `airy_ai_zeros_f32` |
+| [`airy_aip_zeros`](#airy-zeros) | `airy_aip_zeros_f32` |
+| [`airy_bi_zeros`](#airy-zeros) | `airy_bi_zeros_f32` |
+| [`airy_bip_zeros`](#airy-zeros) | `airy_bip_zeros_f32` |
+| [`bessel_j0`](#bessel-functions-of-order-0-and-1) | `bessel_j0_f32` |
+| [`bessel_j1`](#bessel-functions-of-order-0-and-1) | `bessel_j1_f32` |
+| [`bessel_y0`](#bessel-functions-of-order-0-and-1) | `bessel_y0_f32` |
+| [`bessel_y1`](#bessel-functions-of-order-0-and-1) | `bessel_y1_f32` |
+| [`bessel_i0`](#bessel-functions-of-order-0-and-1) | `bessel_i0_f32` |
+| [`bessel_i1`](#bessel-functions-of-order-0-and-1) | `bessel_i1_f32` |
+| [`bessel_i0e`](#bessel-functions-of-order-0-and-1) | `bessel_i0e_f32` |
+| [`bessel_i1e`](#bessel-functions-of-order-0-and-1) | `bessel_i1e_f32` |
+| [`bessel_k0`](#bessel-functions-of-order-0-and-1) | `bessel_k0_f32` |
+| [`bessel_k1`](#bessel-functions-of-order-0-and-1) | `bessel_k1_f32` |
+| [`bessel_k0e`](#bessel-functions-of-order-0-and-1) | `bessel_k0e_f32` |
+| [`bessel_k1e`](#bessel-functions-of-order-0-and-1) | `bessel_k1e_f32` |
+| [`bessel_j_fill`](#bessel-fill-functions) | `bessel_j_fill_f32` |
+| [`bessel_y_fill`](#bessel-fill-functions) | `bessel_y_fill_f32` |
+| [`bessel_i_fill`](#bessel-fill-functions) | `bessel_i_fill_f32` |
+| [`bessel_ie_fill`](#bessel-fill-functions) | `bessel_ie_fill_f32` |
+| [`bessel_k_fill`](#bessel-fill-functions) | `bessel_k_fill_f32` |
+| [`bessel_ke_fill`](#bessel-fill-functions) | `bessel_ke_fill_f32` |
+| [`spherical_bessel_j`](#spherical-bessel-functions) | `spherical_bessel_j_f32` |
+| [`spherical_bessel_y`](#spherical-bessel-functions) | `spherical_bessel_y_f32` |
+| [`hyp1f1`](#hyp1f1) | `hyp1f1_f32` |
+| [`hyp1f1_regularized`](#hyp1f1_regularized) | `hyp1f1_regularized_f32` |
+| [`hyperu`](#hyperu) | `hyperu_f32` |
+| [`hyp2f1`](#hyp2f1) | `hyp2f1_f32` |
+| [`hyp2f1_regularized`](#hyp2f1_regularized) | `hyp2f1_regularized_f32` |
+| [`polylog`](#polylog) | `polylog_f32` |
+| [`fermi_dirac`](#fermi_dirac) | `fermi_dirac_f32` |
+| [`fermi_dirac_minus_half`](#fermi_dirac_minus_half) | `fermi_dirac_minus_half_f32` |
+| [`fermi_dirac_half`](#fermi_dirac_half) | `fermi_dirac_half_f32` |
+| [`fermi_dirac_three_halves`](#fermi_dirac_three_halves) | `fermi_dirac_three_halves_f32` |
+| [`bose_einstein`](#bose_einstein) | `bose_einstein_f32` |
 
 ### `beta`
 
@@ -1451,6 +1512,963 @@ printf "%.10g\n", struve_l1(0);
 0
 ```
 
+### Airy functions
+
+- **In plain words:** `airy_ai` and `airy_bi` are the Airy functions Ai and Bi. `airy_aip` and `airy_bip` are their derivatives. The names with `e` (`airy_aie`, `airy_aipe`, `airy_bie`, `airy_bipe`) are the scaled forms that do not overflow or underflow for large `|x|`.
+- **Call:** `my $result = airy_ai($x);`, after `use Math::RiceMath::Special qw(airy_ai);`. The other seven are the same. Add `_f32` to a name for `f32`.
+- **Inputs:** `x`, a number with no unit. It must be finite.
+- **Result:** One number with no unit.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: an input is not finite or not in its domain, or the number of arguments is wrong. A `{ value, std_dev }` record is not valid: the C library has no uncertain form for these functions.
+  - `Math::RiceMath::Special::Error::NoValue`: the result is larger than the biggest number of the type.
+
+```perl
+printf "%.10g\n", airy_ai(1);
+```
+
+```text
+0.1352924163
+```
+```perl
+printf "%.10g\n", airy_aip(1);
+```
+
+```text
+-0.1591474413
+```
+```perl
+printf "%.10g\n", airy_bi(1);
+```
+
+```text
+1.207423595
+```
+```perl
+printf "%.10g\n", airy_bip(1);
+```
+
+```text
+0.9324359334
+```
+```perl
+printf "%.10g\n", airy_aie(1);
+```
+
+```text
+0.2635136447
+```
+```perl
+printf "%.10g\n", airy_aipe(1);
+```
+
+```text
+-0.309976889
+```
+```perl
+printf "%.10g\n", airy_bie(1);
+```
+
+```text
+0.6199119436
+```
+```perl
+printf "%.10g\n", airy_bipe(1);
+```
+
+```text
+0.4787285706
+```
+
+### Airy functions as a list
+
+- **In plain words:** `airy` returns the four values Ai(x), Ai'(x), Bi(x) and Bi'(x). `airy_scaled` returns the four scaled values.
+- **Call:** `my ($ai, $aip, $bi, $bip) = airy($x);`, after `use Math::RiceMath::Special qw(airy);`. `airy_scaled` is the same. Add `_f32` to a name for `f32`.
+- **Inputs:** `x`, a number with no unit. It must be finite.
+- **Result:** A list of four numbers with no unit, in the order Ai, Ai', Bi, Bi'.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: an input is not finite or not in its domain, or the number of arguments is wrong. A `{ value, std_dev }` record is not valid: the C library has no uncertain form for these functions.
+  - `Math::RiceMath::Special::Error::NoValue`: the result is larger than the biggest number of the type.
+
+```perl
+printf "%.10g\n", airy(1);
+```
+
+```text
+0.1352924163
+```
+```perl
+printf "%.10g\n", airy_scaled(1);
+```
+
+```text
+0.2635136447
+```
+
+### Airy zeros
+
+- **In plain words:** These functions give the first `len` zeros on the negative axis of Ai, Ai', Bi and Bi'. The zeros are in order, from the one nearest to 0.
+- **Call:** `my @zeros = airy_ai_zeros($len);`, after `use Math::RiceMath::Special qw(airy_ai_zeros);`. The other three are the same. Add `_f32` to a name for `f32`.
+- **Inputs:** `len`, a whole number of 0 or more.
+- **Result:** A list of `len` numbers with no unit.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: an input is not finite or not in its domain, or the number of arguments is wrong. A `{ value, std_dev }` record is not valid: the C library has no uncertain form for these functions.
+  - `Math::RiceMath::Special::Error::NoValue`: the result is larger than the biggest number of the type.
+
+```perl
+printf "%.10g\n", airy_ai_zeros(3);
+```
+
+```text
+-2.33810741
+```
+```perl
+printf "%.10g\n", airy_aip_zeros(3);
+```
+
+```text
+-1.018792972
+```
+```perl
+printf "%.10g\n", airy_bi_zeros(3);
+```
+
+```text
+-1.173713223
+```
+```perl
+printf "%.10g\n", airy_bip_zeros(3);
+```
+
+```text
+-2.294439683
+```
+
+### Bessel functions of order 0 and 1
+
+- **In plain words:** These are the Bessel functions J, Y, I and K of order 0 and 1. The names with `e` are the exponentially scaled forms of I and K.
+- **Call:** `my $result = bessel_j0($x);`, after `use Math::RiceMath::Special qw(bessel_j0);`. The other eleven are the same. Add `_f32` to a name for `f32`.
+- **Inputs:** `x`, a number with no unit. It must be finite. `bessel_y0`, `bessel_y1`, `bessel_k0` and `bessel_k1` and their scaled forms need `x` above 0.
+- **Result:** One number with no unit.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: an input is not finite or not in its domain, or the number of arguments is wrong. A `{ value, std_dev }` record is not valid: the C library has no uncertain form for these functions.
+  - `Math::RiceMath::Special::Error::NoValue`: the result is larger than the biggest number of the type.
+
+```perl
+printf "%.10g\n", bessel_j0(1);
+```
+
+```text
+0.7651976866
+```
+```perl
+printf "%.10g\n", bessel_j1(1);
+```
+
+```text
+0.4400505857
+```
+```perl
+printf "%.10g\n", bessel_y0(1);
+```
+
+```text
+0.08825696422
+```
+```perl
+printf "%.10g\n", bessel_y1(1);
+```
+
+```text
+-0.7812128213
+```
+```perl
+printf "%.10g\n", bessel_i0(1);
+```
+
+```text
+1.266065878
+```
+```perl
+printf "%.10g\n", bessel_i1(1);
+```
+
+```text
+0.565159104
+```
+```perl
+printf "%.10g\n", bessel_i0e(1);
+```
+
+```text
+0.4657596076
+```
+```perl
+printf "%.10g\n", bessel_i1e(1);
+```
+
+```text
+0.2079104153
+```
+```perl
+printf "%.10g\n", bessel_k0(1);
+```
+
+```text
+0.4210244382
+```
+```perl
+printf "%.10g\n", bessel_k1(1);
+```
+
+```text
+0.6019072302
+```
+```perl
+printf "%.10g\n", bessel_k0e(1);
+```
+
+```text
+1.14446308
+```
+```perl
+printf "%.10g\n", bessel_k1e(1);
+```
+
+```text
+1.636153486
+```
+
+### Bessel fill functions
+
+- **In plain words:** A fill function gives the orders 0 to `len - 1` of one Bessel family at one `x`, in one call. `ie` and `ke` are the scaled forms of I and K.
+- **Call:** `my @values = bessel_j_fill($x, $len);`, after `use Math::RiceMath::Special qw(bessel_j_fill);`. The other five are the same. Add `_f32` to a name for `f32`.
+- **Inputs:** `x`, a number with no unit; `len`, a whole number of 0 or more.
+- **Result:** A list of `len` numbers with no unit. Element `n` is the function of order `n`.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: an input is not finite or not in its domain, or the number of arguments is wrong. A `{ value, std_dev }` record is not valid: the C library has no uncertain form for these functions.
+  - `Math::RiceMath::Special::Error::NoValue`: the result is larger than the biggest number of the type.
+
+```perl
+printf "%.10g\n", bessel_j_fill(0.5, 3);
+```
+
+```text
+0.9384698072
+```
+```perl
+printf "%.10g\n", bessel_y_fill(0.5, 3);
+```
+
+```text
+-0.4445187335
+```
+```perl
+printf "%.10g\n", bessel_i_fill(0.5, 3);
+```
+
+```text
+1.063483371
+```
+```perl
+printf "%.10g\n", bessel_ie_fill(0.5, 3);
+```
+
+```text
+0.6450352704
+```
+```perl
+printf "%.10g\n", bessel_k_fill(0.5, 3);
+```
+
+```text
+0.9244190712
+```
+```perl
+printf "%.10g\n", bessel_ke_fill(0.5, 3);
+```
+
+```text
+1.524109386
+```
+
+### Spherical Bessel functions
+
+- **In plain words:** `spherical_bessel_j` and `spherical_bessel_y` are the spherical Bessel functions j and y of whole order `n`.
+- **Call:** `my $result = spherical_bessel_j($n, $x);`, after `use Math::RiceMath::Special qw(spherical_bessel_j);`. `spherical_bessel_y` is the same. Add `_f32` to a name for `f32`.
+- **Inputs:** `n`, a whole number of 0 or more; `x`, a number with no unit. It must be finite.
+- **Result:** One number with no unit.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: an input is not finite or not in its domain, or the number of arguments is wrong. A `{ value, std_dev }` record is not valid: the C library has no uncertain form for these functions.
+  - `Math::RiceMath::Special::Error::NoValue`: the result is larger than the biggest number of the type.
+
+```perl
+printf "%.10g\n", spherical_bessel_j(1, 1);
+```
+
+```text
+0.3011686789
+```
+```perl
+printf "%.10g\n", spherical_bessel_y(1, 1);
+```
+
+```text
+-1.381773291
+```
+
+### `hyp1f1`
+
+- **In plain words:** Gives Kummer's function M(a, b, x) (1F1).
+- **Call:** `my $result = hyp1f1($a, $b, $x);`, after `use Math::RiceMath::Special qw(hyp1f1);`. Call `hyp1f1_f32` for `f32`.
+- **Inputs:** `a, b, x`: finite numbers with no unit. The guaranteed region is in the note of the Rust function (docs/expansion).
+- **Result:** One number with no unit.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: an input is outside its region, or the number of arguments is wrong.
+  - `Math::RiceMath::Special::Error::NoValue`: the library cannot reach the stated accuracy at this point (the reason is "not supported"), or the result overflows.
+
+```perl
+printf "%.10g\n", hyp1f1(1, 2, 1);
+```
+
+```text
+1.718281828
+```
+
+### `hyp1f1_regularized`
+
+- **In plain words:** Gives Kummer's function M(a, b, x) divided by Gamma(b).
+- **Call:** `my $result = hyp1f1_regularized($a, $b, $x);`, after `use Math::RiceMath::Special qw(hyp1f1_regularized);`. Call `hyp1f1_regularized_f32` for `f32`.
+- **Inputs:** `a, b, x`: finite numbers with no unit. The guaranteed region is in the note of the Rust function (docs/expansion).
+- **Result:** One number with no unit.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: an input is outside its region, or the number of arguments is wrong.
+  - `Math::RiceMath::Special::Error::NoValue`: the library cannot reach the stated accuracy at this point (the reason is "not supported"), or the result overflows.
+
+```perl
+printf "%.10g\n", hyp1f1_regularized(1, 2, 1);
+```
+
+```text
+1.718281828
+```
+
+### `hyperu`
+
+- **In plain words:** Gives Tricomi's function U(a, b, x).
+- **Call:** `my $result = hyperu($a, $b, $x);`, after `use Math::RiceMath::Special qw(hyperu);`. Call `hyperu_f32` for `f32`.
+- **Inputs:** `a, b, x`: finite numbers with no unit. The guaranteed region is in the note of the Rust function (docs/expansion).
+- **Result:** One number with no unit.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: an input is outside its region, or the number of arguments is wrong.
+  - `Math::RiceMath::Special::Error::NoValue`: the library cannot reach the stated accuracy at this point (the reason is "not supported"), or the result overflows.
+
+```perl
+printf "%.10g\n", hyperu(1, 2, 1);
+```
+
+```text
+1
+```
+
+### `hyp2f1`
+
+- **In plain words:** Gives the Gauss hypergeometric function 2F1(a, b; c; x).
+- **Call:** `my $result = hyp2f1($a, $b, $c, $x);`, after `use Math::RiceMath::Special qw(hyp2f1);`. Call `hyp2f1_f32` for `f32`.
+- **Inputs:** `a, b, c, x`: finite numbers with no unit. The guaranteed region is in the note of the Rust function (docs/expansion).
+- **Result:** One number with no unit.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: an input is outside its region, or the number of arguments is wrong.
+  - `Math::RiceMath::Special::Error::NoValue`: the library cannot reach the stated accuracy at this point (the reason is "not supported"), or the result overflows.
+
+```perl
+printf "%.10g\n", hyp2f1(1, 1, 2, 0.5);
+```
+
+```text
+1.386294361
+```
+
+### `hyp2f1_regularized`
+
+- **In plain words:** Gives 2F1(a, b; c; x) divided by Gamma(c).
+- **Call:** `my $result = hyp2f1_regularized($a, $b, $c, $x);`, after `use Math::RiceMath::Special qw(hyp2f1_regularized);`. Call `hyp2f1_regularized_f32` for `f32`.
+- **Inputs:** `a, b, c, x`: finite numbers with no unit. The guaranteed region is in the note of the Rust function (docs/expansion).
+- **Result:** One number with no unit.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: an input is outside its region, or the number of arguments is wrong.
+  - `Math::RiceMath::Special::Error::NoValue`: the library cannot reach the stated accuracy at this point (the reason is "not supported"), or the result overflows.
+
+```perl
+printf "%.10g\n", hyp2f1_regularized(1, 1, 2, 0.5);
+```
+
+```text
+1.386294361
+```
+
+### `polylog`
+
+- **In plain words:** Gives the polylogarithm Li_s(x).
+- **Call:** `my $result = polylog($s, $x);`, after `use Math::RiceMath::Special qw(polylog);`. Call `polylog_f32` for `f32`.
+- **Inputs:** `s, x`: finite numbers with no unit. The guaranteed region is in the note of the Rust function (docs/expansion).
+- **Result:** One number with no unit.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: an input is outside its region, or the number of arguments is wrong.
+  - `Math::RiceMath::Special::Error::NoValue`: the library cannot reach the stated accuracy at this point (the reason is "not supported"), or the result overflows.
+
+```perl
+printf "%.10g\n", polylog(2, 0.5);
+```
+
+```text
+0.5822405265
+```
+
+### `fermi_dirac`
+
+- **In plain words:** Gives the Fermi-Dirac integral F_s(x), with the factor 1/Gamma(s+1).
+- **Call:** `my $result = fermi_dirac($s, $x);`, after `use Math::RiceMath::Special qw(fermi_dirac);`. Call `fermi_dirac_f32` for `f32`.
+- **Inputs:** `s, x`: finite numbers with no unit. The guaranteed region is in the note of the Rust function (docs/expansion).
+- **Result:** One number with no unit.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: an input is outside its region, or the number of arguments is wrong.
+  - `Math::RiceMath::Special::Error::NoValue`: the library cannot reach the stated accuracy at this point (the reason is "not supported"), or the result overflows.
+
+```perl
+printf "%.10g\n", fermi_dirac(1, 0);
+```
+
+```text
+0.8224670334
+```
+
+### `fermi_dirac_minus_half`
+
+- **In plain words:** Gives the Fermi-Dirac integral of order -1/2.
+- **Call:** `my $result = fermi_dirac_minus_half($x);`, after `use Math::RiceMath::Special qw(fermi_dirac_minus_half);`. Call `fermi_dirac_minus_half_f32` for `f32`.
+- **Inputs:** `x`: finite numbers with no unit. The guaranteed region is in the note of the Rust function (docs/expansion).
+- **Result:** One number with no unit.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: an input is outside its region, or the number of arguments is wrong.
+  - `Math::RiceMath::Special::Error::NoValue`: the library cannot reach the stated accuracy at this point (the reason is "not supported"), or the result overflows.
+
+```perl
+printf "%.10g\n", fermi_dirac_minus_half(0);
+```
+
+```text
+0.6048986434
+```
+
+### `fermi_dirac_half`
+
+- **In plain words:** Gives the Fermi-Dirac integral of order 1/2.
+- **Call:** `my $result = fermi_dirac_half($x);`, after `use Math::RiceMath::Special qw(fermi_dirac_half);`. Call `fermi_dirac_half_f32` for `f32`.
+- **Inputs:** `x`: finite numbers with no unit. The guaranteed region is in the note of the Rust function (docs/expansion).
+- **Result:** One number with no unit.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: an input is outside its region, or the number of arguments is wrong.
+  - `Math::RiceMath::Special::Error::NoValue`: the library cannot reach the stated accuracy at this point (the reason is "not supported"), or the result overflows.
+
+```perl
+printf "%.10g\n", fermi_dirac_half(0);
+```
+
+```text
+0.7651470246
+```
+
+### `fermi_dirac_three_halves`
+
+- **In plain words:** Gives the Fermi-Dirac integral of order 3/2.
+- **Call:** `my $result = fermi_dirac_three_halves($x);`, after `use Math::RiceMath::Special qw(fermi_dirac_three_halves);`. Call `fermi_dirac_three_halves_f32` for `f32`.
+- **Inputs:** `x`: finite numbers with no unit. The guaranteed region is in the note of the Rust function (docs/expansion).
+- **Result:** One number with no unit.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: an input is outside its region, or the number of arguments is wrong.
+  - `Math::RiceMath::Special::Error::NoValue`: the library cannot reach the stated accuracy at this point (the reason is "not supported"), or the result overflows.
+
+```perl
+printf "%.10g\n", fermi_dirac_three_halves(0);
+```
+
+```text
+0.867199889
+```
+
+### `bose_einstein`
+
+- **In plain words:** Gives the Bose-Einstein integral of order s.
+- **Call:** `my $result = bose_einstein($s, $x);`, after `use Math::RiceMath::Special qw(bose_einstein);`. Call `bose_einstein_f32` for `f32`.
+- **Inputs:** `s, x`: finite numbers with no unit. The guaranteed region is in the note of the Rust function (docs/expansion).
+- **Result:** One number with no unit.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: an input is outside its region, or the number of arguments is wrong.
+  - `Math::RiceMath::Special::Error::NoValue`: the library cannot reach the stated accuracy at this point (the reason is "not supported"), or the result overflows.
+
+```perl
+printf "%.10g\n", bose_einstein(1, -1);
+```
+
+```text
+0.4087542873
+```
+
+### `chi2_cdf`
+
+- **In plain words:** Chance that a chi-square value with `k` degrees of freedom is at most `x`.
+
+- **Call:** `my $result = chi2_cdf($x, $k);`, after `use Math::RiceMath::Special qw(chi2_cdf);`. Call `chi2_cdf_f32($x, $k)` for `f32`.
+- **Inputs:** `x`: value, no unit, finite and at least 0. `k`: degrees of freedom, no unit, finite and greater than 0.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number | see the line above | Argument `x` | As the line above says. |
+| `k` | number | see the line above | Argument `k` | As the line above says. |
+
+- **Result:** One number. A real number; for a chance, from 0 to 1.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: an input is not valid; the error names the argument. Give an input inside the limits above.
+  - `Math::RiceMath::Special::Error::NoValue`: the result is not finite.
+- **Example:**
+
+```perl
+printf "%.10g\n", chi2_cdf(2.0, 2.0);
+```
+
+```text
+0.6321205588
+```
+
+- **Method:** P(k/2, x/2) with `gamma_p`.
+
+### `chi2_sf`
+
+- **In plain words:** Chance that a chi-square value is above `x`: the p-value of a chi-square test.
+
+- **Call:** `my $result = chi2_sf($x, $k);`, after `use Math::RiceMath::Special qw(chi2_sf);`. Call `chi2_sf_f32($x, $k)` for `f32`.
+- **Inputs:** `x`: value, no unit, finite and at least 0. `k`: degrees of freedom, finite and greater than 0.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number | see the line above | Argument `x` | As the line above says. |
+| `k` | number | see the line above | Argument `k` | As the line above says. |
+
+- **Result:** One number. A real number; for a chance, from 0 to 1.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: an input is not valid; the error names the argument. Give an input inside the limits above.
+  - `Math::RiceMath::Special::Error::NoValue`: the result is not finite.
+- **Example:**
+
+```perl
+printf "%.10g\n", chi2_sf(100.0, 3.0);
+```
+
+```text
+1.554159431e-21
+```
+
+- **Method:** Q(k/2, x/2) with `gamma_q`; a tiny tail keeps its digits.
+
+### `chi_square_quantile`
+
+- **In plain words:** The `x` where the chi-square chance of at most `x` is `p`.
+
+- **Call:** `my $result = chi_square_quantile($p, $k);`, after `use Math::RiceMath::Special qw(chi_square_quantile);`. Call `chi_square_quantile_f32($p, $k)` for `f32`.
+- **Inputs:** `p`: chance from 0 to 1. `k`: degrees of freedom, finite and greater than 0.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | number | see the line above | Argument `p` | As the line above says. |
+| `k` | number | see the line above | Argument `k` | As the line above says. |
+
+- **Result:** One number. A real number; for a chance, from 0 to 1.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: an input is not valid; the error names the argument. Give an input inside the limits above.
+  - `Math::RiceMath::Special::Error::NoValue`: the result is not finite.
+- **Example:**
+
+```perl
+printf "%.10g\n", chi_square_quantile(0.95, 9.0);
+```
+
+```text
+16.9189776
+```
+
+- **Method:** 2 times `gamma_p_inv(k/2, p)`.
+
+### `chi_square_quantile_upper`
+
+- **In plain words:** The `x` where the chi-square chance of more than `x` is `q`: a critical value from a p-value.
+
+- **Call:** `my $result = chi_square_quantile_upper($q, $k);`, after `use Math::RiceMath::Special qw(chi_square_quantile_upper);`. Call `chi_square_quantile_upper_f32($q, $k)` for `f32`.
+- **Inputs:** `q`: upper-tail chance from 0 to 1. `k`: degrees of freedom, finite and greater than 0.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `q` | number | see the line above | Argument `q` | As the line above says. |
+| `k` | number | see the line above | Argument `k` | As the line above says. |
+
+- **Result:** One number. A real number; for a chance, from 0 to 1.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: an input is not valid; the error names the argument. Give an input inside the limits above.
+  - `Math::RiceMath::Special::Error::NoValue`: the result is not finite.
+- **Example:**
+
+```perl
+printf "%.10g\n", chi_square_quantile_upper(0.05, 9.0);
+```
+
+```text
+16.9189776
+```
+
+- **Method:** 2 times `gamma_q_inv(k/2, q)`.
+
+### `poisson_cdf`
+
+- **In plain words:** Chance of at most `k` events when `mean` events are expected.
+
+- **Call:** `my $result = poisson_cdf($k, $mean);`, after `use Math::RiceMath::Special qw(poisson_cdf);`. Call `poisson_cdf_f32($k, $mean)` for `f32`.
+- **Inputs:** `k`: whole number of events, 0 or more. `mean`: expected count, finite and at least 0.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `k` | number | see the line above | Argument `k` | As the line above says. |
+| `mean` | number | see the line above | Argument `mean` | As the line above says. |
+
+- **Result:** One number. A real number; for a chance, from 0 to 1.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: an input is not valid; the error names the argument. Give an input inside the limits above.
+  - `Math::RiceMath::Special::Error::NoValue`: the result is not finite.
+- **Example:**
+
+```perl
+printf "%.10g\n", poisson_cdf(3.0, 2.5);
+```
+
+```text
+0.7575761331
+```
+
+- **Method:** Q(k + 1, mean).
+
+### `poisson_sf`
+
+- **In plain words:** Chance of more than `k` events when `mean` events are expected.
+
+- **Call:** `my $result = poisson_sf($k, $mean);`, after `use Math::RiceMath::Special qw(poisson_sf);`. Call `poisson_sf_f32($k, $mean)` for `f32`.
+- **Inputs:** As `poisson_cdf`.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `k` | number | see the line above | Argument `k` | As the line above says. |
+| `mean` | number | see the line above | Argument `mean` | As the line above says. |
+
+- **Result:** One number. A real number; for a chance, from 0 to 1.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: an input is not valid; the error names the argument. Give an input inside the limits above.
+  - `Math::RiceMath::Special::Error::NoValue`: the result is not finite.
+- **Example:**
+
+```perl
+printf "%.10g\n", poisson_sf(3.0, 2.5);
+```
+
+```text
+0.2424238669
+```
+
+- **Method:** P(k + 1, mean).
+
+### `student_t_sf`
+
+- **In plain words:** Chance that a Student t value is above `t`.
+
+- **Call:** `my $result = student_t_sf($t, $df);`, after `use Math::RiceMath::Special qw(student_t_sf);`. Call `student_t_sf_f32($t, $df)` for `f32`.
+- **Inputs:** `t`: finite, no unit. `df`: degrees of freedom, finite and greater than 0.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `t` | number | see the line above | Argument `t` | As the line above says. |
+| `df` | number | see the line above | Argument `df` | As the line above says. |
+
+- **Result:** One number. A real number; for a chance, from 0 to 1.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: an input is not valid; the error names the argument. Give an input inside the limits above.
+  - `Math::RiceMath::Special::Error::NoValue`: the result is not finite.
+- **Example:**
+
+```perl
+printf "%.10g\n", student_t_sf(0.0, 5.0);
+```
+
+```text
+0.5
+```
+
+- **Method:** Built on `student_t_cdf` with the symmetry of the distribution.
+
+### `student_t_ppf`
+
+- **In plain words:** The `t` where the chance of at most `t` is `p` (the Student t quantile; `student_t_quantile` of the task text).
+
+- **Call:** `my $result = student_t_ppf($p, $df);`, after `use Math::RiceMath::Special qw(student_t_ppf);`. Call `student_t_ppf_f32($p, $df)` for `f32`.
+- **Inputs:** `p`: chance, greater than 0 and less than 1. `df`: finite and greater than 0.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | number | see the line above | Argument `p` | As the line above says. |
+| `df` | number | see the line above | Argument `df` | As the line above says. |
+
+- **Result:** One number. A real number; for a chance, from 0 to 1.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: an input is not valid; the error names the argument. Give an input inside the limits above.
+  - `Math::RiceMath::Special::Error::NoValue`: the result is not finite.
+- **Example:**
+
+```perl
+printf "%.10g\n", student_t_ppf(0.975, 326.0);
+```
+
+```text
+1.967267522
+```
+
+- **Method:** The smaller tail goes through `beta_inc_inv`; closed forms for `df` = 1 and 2. It fails with no value at `p` = 0 and 1.
+
+### `student_t_two_sided_quantile`
+
+- **In plain words:** Critical value of a two-sided Student t interval.
+
+- **Call:** `my $result = student_t_two_sided_quantile($confidence, $df);`, after `use Math::RiceMath::Special qw(student_t_two_sided_quantile);`. Call `student_t_two_sided_quantile_f32($confidence, $df)` for `f32`.
+- **Inputs:** `confidence`: from 0 to 1. `df`: finite and greater than 0.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `confidence` | number | see the line above | Argument `confidence` | As the line above says. |
+| `df` | number | see the line above | Argument `df` | As the line above says. |
+
+- **Result:** One number. A real number; for a chance, from 0 to 1.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: an input is not valid; the error names the argument. Give an input inside the limits above.
+  - `Math::RiceMath::Special::Error::NoValue`: the result is not finite.
+- **Example:**
+
+```perl
+printf "%.10g\n", student_t_two_sided_quantile(0.95, 326.0);
+```
+
+```text
+1.967267522
+```
+
+- **Method:** `student_t_ppf((1 + confidence)/2, df)`.
+
+### `gamma_dist_cdf`
+
+- **In plain words:** Chance that a gamma value is at most `x`.
+
+- **Call:** `my $result = gamma_dist_cdf($x, $shape, $scale);`, after `use Math::RiceMath::Special qw(gamma_dist_cdf);`. Call `gamma_dist_cdf_f32($x, $shape, $scale)` for `f32`.
+- **Inputs:** `x`: value in the unit of `scale`, finite and at least 0. `shape` and `scale`: finite and greater than 0.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number | see the line above | Argument `x` | As the line above says. |
+| `shape` | number | see the line above | Argument `shape` | As the line above says. |
+| `scale` | number | see the line above | Argument `scale` | As the line above says. |
+
+- **Result:** One number. A real number; for a chance, from 0 to 1.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: an input is not valid; the error names the argument. Give an input inside the limits above.
+  - `Math::RiceMath::Special::Error::NoValue`: the result is not finite.
+- **Example:**
+
+```perl
+printf "%.10g\n", gamma_dist_cdf(4.0, 2.0, 3.0);
+```
+
+```text
+0.3849400111
+```
+
+- **Method:** P(shape, x/scale).
+
+### `gamma_dist_sf`
+
+- **In plain words:** Chance that a gamma value is above `x`.
+
+- **Call:** `my $result = gamma_dist_sf($x, $shape, $scale);`, after `use Math::RiceMath::Special qw(gamma_dist_sf);`. Call `gamma_dist_sf_f32($x, $shape, $scale)` for `f32`.
+- **Inputs:** As `gamma_dist_cdf`.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number | see the line above | Argument `x` | As the line above says. |
+| `shape` | number | see the line above | Argument `shape` | As the line above says. |
+| `scale` | number | see the line above | Argument `scale` | As the line above says. |
+
+- **Result:** One number. A real number; for a chance, from 0 to 1.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: an input is not valid; the error names the argument. Give an input inside the limits above.
+  - `Math::RiceMath::Special::Error::NoValue`: the result is not finite.
+- **Example:**
+
+```perl
+printf "%.10g\n", gamma_dist_sf(4.0, 2.0, 3.0);
+```
+
+```text
+0.6150599889
+```
+
+- **Method:** Q(shape, x/scale).
+
+### `gamma_dist_quantile`
+
+- **In plain words:** The `x` where the gamma chance of at most `x` is `p`.
+
+- **Call:** `my $result = gamma_dist_quantile($p, $shape, $scale);`, after `use Math::RiceMath::Special qw(gamma_dist_quantile);`. Call `gamma_dist_quantile_f32($p, $shape, $scale)` for `f32`.
+- **Inputs:** `p`: chance from 0 to 1. `shape` and `scale`: finite and greater than 0; the result has the unit of `scale`.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | number | see the line above | Argument `p` | As the line above says. |
+| `shape` | number | see the line above | Argument `shape` | As the line above says. |
+| `scale` | number | see the line above | Argument `scale` | As the line above says. |
+
+- **Result:** One number. A real number; for a chance, from 0 to 1.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: an input is not valid; the error names the argument. Give an input inside the limits above.
+  - `Math::RiceMath::Special::Error::NoValue`: the result is not finite.
+- **Example:**
+
+```perl
+printf "%.10g\n", gamma_dist_quantile(0.3849400110633042, 2.0, 3.0);
+```
+
+```text
+4
+```
+
+- **Method:** scale times `gamma_p_inv(shape, p)`.
+
+### `f_quantile`
+
+- **In plain words:** The `x` where the F chance of at most `x` is `p`.
+
+- **Call:** `my $result = f_quantile($p, $d1, $d2);`, after `use Math::RiceMath::Special qw(f_quantile);`. Call `f_quantile_f32($p, $d1, $d2)` for `f32`.
+- **Inputs:** `p`: from 0 to 1. `d1`, `d2`: degrees of freedom, finite and greater than 0.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | number | see the line above | Argument `p` | As the line above says. |
+| `d1` | number | see the line above | Argument `d1` | As the line above says. |
+| `d2` | number | see the line above | Argument `d2` | As the line above says. |
+
+- **Result:** One number. A real number; for a chance, from 0 to 1.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: an input is not valid; the error names the argument. Give an input inside the limits above.
+  - `Math::RiceMath::Special::Error::NoValue`: the result is not finite.
+- **Example:**
+
+```perl
+printf "%.10g\n", f_quantile(0.95, 2.0, 12.0);
+```
+
+```text
+3.885293835
+```
+
+- **Method:** `x = d2 y / (d1 (1 - y))` with `y` from `beta_inc_inv`.
+
+### `f_quantile_upper`
+
+- **In plain words:** The `x` where the F chance of more than `x` is `q` (an F critical value).
+
+- **Call:** `my $result = f_quantile_upper($q, $d1, $d2);`, after `use Math::RiceMath::Special qw(f_quantile_upper);`. Call `f_quantile_upper_f32($q, $d1, $d2)` for `f32`.
+- **Inputs:** `q`: from 0 to 1. `d1`, `d2`: finite and greater than 0.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `q` | number | see the line above | Argument `q` | As the line above says. |
+| `d1` | number | see the line above | Argument `d1` | As the line above says. |
+| `d2` | number | see the line above | Argument `d2` | As the line above says. |
+
+- **Result:** One number. A real number; for a chance, from 0 to 1.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: an input is not valid; the error names the argument. Give an input inside the limits above.
+  - `Math::RiceMath::Special::Error::NoValue`: the result is not finite.
+- **Example:**
+
+```perl
+printf "%.10g\n", f_quantile_upper(0.05, 2.0, 12.0);
+```
+
+```text
+3.885293835
+```
+
+- **Method:** The complement inverse keeps the digits of a small `q`.
+
+### `binomial_sf`
+
+- **In plain words:** Chance of more than `k` successes in `n` trials.
+
+- **Call:** `my $result = binomial_sf($k, $n, $p);`, after `use Math::RiceMath::Special qw(binomial_sf);`. Call `binomial_sf_f32($k, $n, $p)` for `f32`.
+- **Inputs:** `k`, `n`: whole numbers, `n` at least 0. `p`: success chance from 0 to 1.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `k` | number | see the line above | Argument `k` | As the line above says. |
+| `n` | number | see the line above | Argument `n` | As the line above says. |
+| `p` | number | see the line above | Argument `p` | As the line above says. |
+
+- **Result:** One number. A real number; for a chance, from 0 to 1.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: an input is not valid; the error names the argument. Give an input inside the limits above.
+  - `Math::RiceMath::Special::Error::NoValue`: the result is not finite.
+- **Example:**
+
+```perl
+printf "%.10g\n", binomial_sf(7.0, 10.0, 0.5);
+```
+
+```text
+0.0546875
+```
+
+- **Method:** I_p(k + 1, n - k) with `beta_inc`; no 1 - cdf cancellation.
+
+### `neg_binomial_cdf`
+
+- **In plain words:** Chance of at most `k` failures before the `r`-th success.
+
+- **Call:** `my $result = neg_binomial_cdf($k, $r, $p);`, after `use Math::RiceMath::Special qw(neg_binomial_cdf);`. Call `neg_binomial_cdf_f32($k, $r, $p)` for `f32`.
+- **Inputs:** `k`: whole number, 0 or more. `r`: finite and greater than 0. `p`: success chance from 0 to 1.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `k` | number | see the line above | Argument `k` | As the line above says. |
+| `r` | number | see the line above | Argument `r` | As the line above says. |
+| `p` | number | see the line above | Argument `p` | As the line above says. |
+
+- **Result:** One number. A real number; for a chance, from 0 to 1.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: an input is not valid; the error names the argument. Give an input inside the limits above.
+  - `Math::RiceMath::Special::Error::NoValue`: the result is not finite.
+- **Example:**
+
+```perl
+printf "%.10g\n", neg_binomial_cdf(2.0, 3.0, 0.5);
+```
+
+```text
+0.5
+```
+
+- **Method:** I_p(r, k + 1) with `beta_inc`.
+
 ## Measured inputs
 
 A guide for all languages: [numbers with an uncertainty](https://github.com/ricemath/ricemath-special/blob/main/docs/guide/numbers-with-an-uncertainty.md).
@@ -1524,6 +2542,10 @@ if ( !$ok && ref $@ && $@->isa('Math::RiceMath::Special::Error::InvalidInput') )
 ## Accuracy
 
 The module has no numerical code of its own. It calls the Rust library, so each result has the same bits as the Rust result. The Rust results were compared with high-precision reference values. The largest error of each function is in the [validation report](https://github.com/ricemath/ricemath-special/blob/main/docs/validation-report.json). The tests of the module replay the reference rows through the module and compare every result.
+
+Not in this language: call_array
+
+The bulk call (`call_array`) is not in Perl yet.
 
 ## Release notes
 

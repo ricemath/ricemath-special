@@ -6,6 +6,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 HEADER = ROOT / "capi/include/ricemath_special.h"
 UNCERTAIN = ROOT / "capi/include/ricemath_special_uncertain.h"
+# Functions that R does not offer: R has no four-argument shape, and ln_hyp1f1 returns two values
+# in one buffer. The page r/README.md names each one.
+R_NOT_OFFERED = {"hyp2f1", "hyp2f1_regularized", "ln_hyp1f1"}
 SHAPES = {"1": "D1", "2": "D2", "3": "D3", "u2": "U2", "i2": "I2"}
 VECTOR_SHAPES = ("V4", "FILL", "ZEROS")
 
@@ -24,8 +27,9 @@ typedef void (*any_fn)(void);
 typedef rm_special_error_detail detail_t;
 
 /* The argument list of a function: D1 to D3 are reals, U2 starts with a uint32_t, I2 with an
-   int32_t. V4 gives four values, FILL (x, len) and ZEROS (len) give len values. */
-enum shape { D1, D2, D3, U2, I2, V4, FILL, ZEROS, VEC };
+   int32_t. V4 gives four values, FILL (x, len) and ZEROS (len) give len values, WEIGHTED takes x and w
+   (joined in one vector, 2 * len values) and gives a value and a sign. */
+enum shape { D1, D2, D3, U2, I2, V4, FILL, ZEROS, VEC, WEIGHTED };
 
 struct entry { const char *name; enum shape shape; any_fn f64; any_fn f32; };
 
@@ -67,6 +71,17 @@ C_INVOKE = (
     case ZEROS:
         code = ((int32_t (*)(@T@ *, uint64_t, detail_t *))e->@S@)(out, (uint64_t)n, d);
         break;
+    case WEIGHTED: {
+        @T@ *in = (@T@ *)R_alloc(m ? m : 1, sizeof(@T@));
+        @T@ *wt = (@T@ *)R_alloc(m ? m : 1, sizeof(@T@));
+        for (size_t i = 0; i < m; i++) {
+            in[i] = (@T@)a[i];
+            wt[i] = (@T@)a[m + i];
+        }
+        code = ((int32_t (*)(const @T@ *, const @T@ *, uint64_t, @T@ *, @T@ *, detail_t *))e->@S@)(
+            in, wt, (uint64_t)m, out, out + 1, d);
+        break;
+    }
     case VEC: {
         @T@ *in = (@T@ *)R_alloc(m ? m : 1, sizeof(@T@));
         for (size_t i = 0; i < m; i++) {
@@ -215,12 +230,15 @@ static SEXP rmr_call(SEXP name, SEXP single, SEXP args)
         Rf_error("unknown function");
     }
     size_t m = (size_t)Rf_length(args);
+    if (e->shape == WEIGHTED) {
+        m /= 2;
+    }
     int need = (e->shape == D1 || e->shape == V4 || e->shape == ZEROS) ? 1 : e->shape == D3 ? 3 : 2;
-    if (TYPEOF(args) != REALSXP || (e->shape != VEC && Rf_length(args) != need)) {
+    if (TYPEOF(args) != REALSXP || (e->shape != VEC && e->shape != WEIGHTED && Rf_length(args) != need)) {
         Rf_error("wrong arguments");
     }
-    int vector = e->shape == V4 || e->shape == FILL || e->shape == ZEROS;
-    double count = e->shape == V4 ? 4 : e->shape == FILL ? REAL(args)[1]
+    int vector = e->shape == V4 || e->shape == FILL || e->shape == ZEROS || e->shape == WEIGHTED;
+    double count = e->shape == V4 ? 4 : e->shape == WEIGHTED ? 2 : e->shape == FILL ? REAL(args)[1]
                  : e->shape == ZEROS ? REAL(args)[0] : 1;
     if (!(count >= 0 && count <= 10000000 && count == floor(count))) {
         Rf_error("wrong length");
@@ -253,6 +271,66 @@ static SEXP rmr_call(SEXP name, SEXP single, SEXP args)
     return result;
 }
 
+/* One C call for a whole column: name, a list of numeric columns. A column of length 1 is used for
+   every row. A bad row gives NA in the value and its code in the status. */
+static SEXP rmr_batch(SEXP name, SEXP columns)
+{
+    int32_t id = 0;
+    if (rm_special_function_id(CHAR(STRING_ELT(name, 0)), &id) != 0) {
+        Rf_error("no bulk function with this name");
+    }
+    int32_t arity = rm_special_function_arity(id);
+    if (arity < 1 || TYPEOF(columns) != VECSXP || Rf_length(columns) != arity) {
+        Rf_error("wrong number of columns");
+    }
+    size_t rows = 1;
+    for (int k = 0; k < arity; k++) {
+        SEXP col = VECTOR_ELT(columns, k);
+        if (TYPEOF(col) != REALSXP) {
+            Rf_error("columns must be numeric");
+        }
+        size_t len = (size_t)Rf_xlength(col);
+        if (len != 1 && rows != 1 && len != rows) {
+            Rf_error("columns have different lengths");
+        }
+        if (len != 1) {
+            rows = len;
+        }
+    }
+    const double *inputs[2] = { NULL, NULL };
+    for (int k = 0; k < arity; k++) {
+        SEXP col = VECTOR_ELT(columns, k);
+        if ((size_t)Rf_xlength(col) == rows) {
+            inputs[k] = REAL(col);
+        } else {
+            double *wide = (double *)R_alloc(rows ? rows : 1, sizeof(double));
+            for (size_t i = 0; i < rows; i++) {
+                wide[i] = REAL(col)[0];
+            }
+            inputs[k] = wide;
+        }
+    }
+    SEXP value = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)rows));
+    SEXP status = PROTECT(Rf_allocVector(INTSXP, (R_xlen_t)rows));
+    double *out = REAL(value);
+    double *const outputs[1] = { out };
+    int32_t code = rm_special_call_batch(id, rows, (size_t)arity, inputs, 1, outputs, INTEGER(status));
+    if (code != 0) {
+        Rf_error("bulk call failed with code %d", (int)code);
+    }
+    for (size_t i = 0; i < rows; i++) {
+        if (INTEGER(status)[i] != 0) {
+            out[i] = NA_REAL;
+        }
+    }
+    const char *names[] = { "value", "status", "" };
+    SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+    SET_VECTOR_ELT(result, 0, value);
+    SET_VECTOR_ELT(result, 1, status);
+    UNPROTECT(3);
+    return result;
+}
+
 static SEXP rmr_version(void)
 {
     return Rf_mkString(rm_special_version());
@@ -261,6 +339,7 @@ static SEXP rmr_version(void)
 static const R_CallMethodDef CALLS[] = {
     { "rmr_call", (DL_FUNC)&rmr_call, 3 },
     { "rmr_propagate", (DL_FUNC)&rmr_propagate, 5 },
+    { "rmr_batch", (DL_FUNC)&rmr_batch, 2 },
     { "rmr_version", (DL_FUNC)&rmr_version, 0 },
     { NULL, NULL, 0 }
 };
@@ -279,6 +358,21 @@ R_HEAD = """# Generated by python3 -I r/tools/gen_r.py. Do not edit by hand.
 # The argument names of each function of the C header.
 .functions <- list(
 """
+
+R_BATCH = '''
+# One C call for a whole column. Give the function name and one numeric vector (or data frame
+# column) for each input; a vector of length 1 is used for every row. The result is a list with
+# value (NA for a bad row) and status (0 for a good row, else the code of the bulk table).
+rm_call_array <- function(name, ...) {
+  columns <- lapply(list(...), function(item) {
+    if (!is.numeric(item) && !is.logical(item)) {
+      .fail("invalid_input", "columns must be numeric vectors", NA_integer_, "x", "not numeric")
+    }
+    as.double(item)
+  })
+  .Call(rmr_batch, as.character(name)[1L], columns)
+}
+'''
 
 R_BODY = """
 )
@@ -427,6 +521,17 @@ R_BODY = """
   if (any(vapply(args, .candidate, logical(1L)))) {
     return(.propagate(name, single, args, parent.frame(2L)))
   }
+  if (name %in% .weighted_names) {
+    if (!all(vapply(args, function(item) is.numeric(item) || is.logical(item), logical(1L)))) {
+      .fail("invalid_input", "x and w must be numeric vectors", NA_integer_, "x", "not numeric")
+    }
+    if (length(args[[1L]]) != length(args[[2L]])) {
+      .fail("invalid_input", "w must have the length of x", NA_integer_, "w",
+            "must have the length of x")
+    }
+    out <- .finish(name, single, .Call(rmr_call, name, single, c(as.double(args[[1L]]), as.double(args[[2L]]))))
+    return(c(value = out[[1L]], sign = out[[2L]]))
+  }
   if (name %in% .vec_names) {
     item <- args[[1L]]
     if (!is.numeric(item) && !is.logical(item)) {
@@ -486,6 +591,7 @@ rm_version <- function() .Call(rmr_version)
 """
 
 
+<<<<<<< HEAD
 # Real-order Bessel functions and Bessel zeros: not bound in this language yet (pair results and
 # two-integer calls need their own wrapper). The page of the language names them.
 NOT_BOUND = ("bessel_j_nu", "bessel_y_nu", "bessel_i_nu", "bessel_k_nu", "bessel_i_nu_scaled",
@@ -496,14 +602,29 @@ NOT_BOUND = ("bessel_j_nu", "bessel_y_nu", "bessel_i_nu", "bessel_k_nu", "bessel
 def not_bound(name: str) -> bool:
     """Tell whether a C name, with or without _f32, is one of the functions not bound here."""
     return name.removesuffix("_f32") in NOT_BOUND
+=======
+# Functions with two whole-number arguments or a whole-number order and a buffer: the shapes below
+# do not cover them, so R does not offer them (docs/pages/functions.md names them).
+NOT_OFFERED = ("bessel_j_zero", "bessel_y_zero", "bessel_j_prime_zero", "bessel_j_zeros")
+>>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
 
 
 def read_functions() -> list[tuple[str, list[str], list[str]]]:
     """Return name, argument types and argument names of each f64 function."""
-    pattern = r"^int32_t rm_special_(\w+)\(([^)]*)\*out, (uint64_t len, )?rm_special_error_detail"
+    pattern = r"^int32_t rm_special_(\w+)\(([^)]*)\*out, (?:\w+ \*sign, )?(uint64_t len, )?rm_special_error_detail"
     found = []
     for match in re.finditer(pattern, HEADER.read_text(encoding="utf-8"), re.MULTILINE):
+<<<<<<< HEAD
         if match.group(1).endswith("_f32") or not_bound(match.group(1)):
+=======
+        if match.group(1).endswith("_f32") or match.group(1) in NOT_OFFERED:
+            continue
+        if match.group(1) in R_NOT_OFFERED:
+            continue
+        if match.group(2).count("const ") == 2:
+            # Two pointers and a length: the R function takes two numeric vectors of one length.
+            found.append((match.group(1), ["const*", "const*"], ["x", "w"]))
+>>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
             continue
         if match.group(2).startswith("const "):
             # A pointer and a length: the R function takes one numeric vector.
@@ -530,6 +651,8 @@ def shape(name: str, types: list[str]) -> str:
     """Return the C shape name of a function."""
     if types == ["const*"]:
         return "VEC"
+    if types == ["const*", "const*"]:
+        return "WEIGHTED"
     if name in ("airy", "airy_scaled"):
         return "V4"
     if types[-1:] == ["uint64_t"]:
@@ -573,6 +696,7 @@ def main() -> None:
         + vec("int_names", [n for n, t, _ in functions if t[0] == "int32_t"])
         + vec("len_names", [n for n, t, _ in functions if t[-1] == "uint64_t"])
         + vec("vec_names", [n for n, t, _ in functions if t == ["const*"]])
+        + vec("weighted_names", [n for n, t, _ in functions if t == ["const*", "const*"]])
     )
     code = (
         R_HEAD
@@ -585,6 +709,7 @@ def main() -> None:
         args = ", ".join(a)
         for suffix, single in (("", "FALSE"), ("_f32", "TRUE")):
             code += f'\nrm_{n}{suffix} <- function({args}) .invoke("{n}", {single}, list({args}))\n'
+    code += R_BATCH
     write("R/functions.R", code)
 
     aliases = "".join(f"\\alias{{rm_{n}}}\n\\alias{{rm_{n}_f32}}\n" for n, _, _ in functions)
@@ -599,12 +724,15 @@ def main() -> None:
         "man/ricemathspecial-functions.Rd",
         "\\name{ricemathspecial-functions}\n\\alias{ricemathspecial-functions}\n"
         + aliases
-        + "\\alias{rm_version}\n\\title{Special functions}\n\\description{\n"
+        + "\\alias{rm_call_array}\n\\alias{rm_version}\n\\title{Special functions}\n\\description{\n"
         "Special functions on real numbers. The names with \\code{_f32} calculate in single\n"
         "precision. The file README.md of this package says what each function does.\n}\n"
-        "\\usage{\n" + usage + "rm_version()\n}\n\\arguments{\n" + items + "}\n"
+        "\\usage{\n" + usage + "rm_version()\nrm_call_array(name, ...)\n}\n\\arguments{\n" + items +
+        "\\item{name}{The name of a function of the bulk table, for \\code{rm_call_array}.}\n"
+        "\\item{\\dots}{One numeric vector or data frame column for each input of \\code{rm_call_array}; a vector of length 1 is used for every row.}\n"
+        "}\n"
         "\\value{\nOne number, except for the Airy functions (four numbers) and the functions with a\n"
-        "\\code{len} argument (\\code{len} numbers). \\code{rm_version} gives the version text of the C library.\n}\n"
+        "\\code{len} argument (\\code{len} numbers). \\code{rm_version} gives the version text of the C library. \\code{rm_call_array} gives a list with \\code{value} (NA for a bad row) and \\code{status} (0, or 1, 2, 3 for a bad row).\n}\n"
         "\\section{Errors}{\nA rejected input raises a condition of class \\code{ricemath_error}\n"
         "and of one of \\code{ricemath_invalid_input}, \\code{ricemath_no_value} or\n"
         "\\code{ricemath_no_convergence}.\n}\n"

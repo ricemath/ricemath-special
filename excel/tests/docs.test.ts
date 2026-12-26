@@ -5,6 +5,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { load } from "../../wasm/js/special.js";
 import { setEngine } from "../src/engine.ts";
+import * as airyBessel from "../src/airy_bessel.ts";
 import * as worksheet from "../src/functions.ts";
 
 const documentUrl = new URL("../../docs/excel.md", import.meta.url);
@@ -102,7 +103,11 @@ await test("Given each function example on the page, when replayed through the a
   const path = process.env.RICEMATH_SPECIAL_WASM;
   assert.ok(path, "RICEMATH_SPECIAL_WASM must name the built module");
   setEngine(await load(readFileSync(path)));
-  const functions = worksheet as unknown as Record<string, (...values: number[]) => number>;
+  const functions = { ...worksheet, ...airyBessel } as unknown as Record<
+    string,
+    (...values: number[]) => number | number[][]
+  >;
+  const shape = (value: number): string => value.toPrecision(12).replace(/\.?0+$/u, "");
   const pattern = /<!-- function example -->\n```text\n=SPECIAL\.(\w+)\(([^)]*)\) \| (.+)\n```/gu;
   let count = 0;
   for (const match of document.matchAll(pattern)) {
@@ -110,8 +115,14 @@ await test("Given each function example on the page, when replayed through the a
     const run = functions[name.toLowerCase()];
     assert.ok(run, `No function ${name}`);
     const result = run(...values.split(",").map(Number));
-    assert.equal(result.toPrecision(12).replace(/\.?0+$/u, ""), shown, `Example of ${name}`);
+    const text =
+      typeof result === "number" ? shape(result) : (result[0] ?? []).map(shape).join(" | ");
+    assert.equal(text, shown, `Example of ${name}`);
     count += 1;
   }
+<<<<<<< HEAD
   assert.equal(count, 78);
+=======
+  assert.equal(count, 152);
+>>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
 });

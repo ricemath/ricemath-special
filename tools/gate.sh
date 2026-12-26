@@ -8,7 +8,7 @@ export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then export PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"; fi
 cd "$(dirname "$0")/.."
-export CARGO_NET_OFFLINE=true
+export CARGO_NET_OFFLINE=true RICEMATH_REPO_TESTS=1
 J="-j 2"
 
 step() { printf '\n== %s\n' "$*"; }
@@ -35,6 +35,10 @@ perl -MTest2::V0 -e1 2>/dev/null || fail "required Perl module Test2::V0 is miss
 python3 -c 'import pytest' 2>/dev/null || fail "required Python module pytest is missing"
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
+
+step "checked copy of the shared number crate matches its SNAPSHOT"
+python3 -I tools/check_core_snapshot.py
+python3 -I tools/check_core_snapshot.py --self-test
 
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
@@ -216,6 +220,10 @@ python3 -I tools/check_fixtures.py
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "bulk table: every fitting function is in it, every entry has a citation or a listed gap (standard-library check)"
+python3 -I tools/check_bulk.py
+python3 -I tools/check_bulk.py --self-test
+
 step "user pages: plain words, footer, banned text (standard-library check)"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
@@ -317,12 +325,16 @@ step "Java: C reference, header coverage, fixture replay, errors and four thread
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include java/src/test/c/reference.c -L target/release -lricemath_special_capi -lm -o target/java/reference
 LD_LIBRARY_PATH=target/release target/java/reference > target/java/reference.tsv
 java --enable-native-access=ALL-UNNAMED -Dricemath.special.lib="$PWD/target/release/libricemath_special_capi.so" -cp target/java/classes com.ricemath.special.BindingTest target/java/reference.tsv
+step "Java: hypergeometric and polylog replay of the reference files, one invalid input"
+java --enable-native-access=ALL-UNNAMED -Dricemath.special.lib="$PWD/target/release/libricemath_special_capi.so" -cp target/java/classes com.ricemath.special.HypergeometricTest
 step "Java: uncertainty core types and Propagate methods"
 java --enable-native-access=ALL-UNNAMED -Dricemath.special.lib="$PWD/target/release/libricemath_special_capi.so" -cp target/java/classes com.ricemath.special.UncertaintyCoreTest
 java --enable-native-access=ALL-UNNAMED -Dricemath.special.lib="$PWD/target/release/libricemath_special_capi.so" -cp target/java/classes com.ricemath.special.UncertaintyOverloadTest
 step "Java: reference table replay and plain-call overload resolution"
 java --enable-native-access=ALL-UNNAMED -Dricemath.special.lib="$PWD/target/release/libricemath_special_capi.so" -cp target/java/classes com.ricemath.special.UncertaintyReferenceTest tests/data/uncertain_reference.tsv 2>/dev/null
 java --enable-native-access=ALL-UNNAMED -Dricemath.special.lib="$PWD/target/release/libricemath_special_capi.so" -cp target/java/classes com.ricemath.special.PlainAmbiguityTest
+step "Java: bulk call, bad row, constant column"
+java --enable-native-access=ALL-UNNAMED -Dricemath.special.lib="$PWD/target/release/libricemath_special_capi.so" -cp target/java/classes com.ricemath.special.BulkTest
 step "Java: loader precedence, packed jar, system path and missing-library diagnostics"
 java --enable-native-access=ALL-UNNAMED -cp target/java/classes com.ricemath.special.LoaderTest "$PWD/target/release/libricemath_special_capi.so"
 step "Java: Maven metadata and jar replay without loader overrides"
@@ -421,10 +433,17 @@ mkdir -p target/wasm
 cp target/wasm32-unknown-unknown/release/ricemath_special_wasm.wasm target/wasm/ricemath_special_wasm.wasm
 node wasm/tests/check-types.mjs target/wasm/ricemath_special_wasm.wasm
 node wasm/tests/measured.mjs target/wasm/ricemath_special_wasm.wasm
+<<<<<<< HEAD
 node wasm/tests/bessel.mjs target/wasm/ricemath_special_wasm.wasm
+=======
+node wasm/tests/bulk.mjs target/wasm/ricemath_special_wasm.wasm
+node wasm/tests/airy-bessel.mjs target/wasm/ricemath_special_wasm.wasm
+>>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
 node wasm/tests/stable.mjs target/wasm/ricemath_special_wasm.wasm
+node wasm/tests/distributions.mjs target/wasm/ricemath_special_wasm.wasm
 cargo run --offline --locked $J --quiet -p ricemath-special-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/ricemath_special_wasm.wasm < target/wasm/fixture_results.tsv
+node wasm/tests/fresnel_trig.mjs target/wasm/ricemath_special_wasm.wasm
 RICEMATH_SPECIAL_WASM="$PWD/target/wasm/ricemath_special_wasm.wasm" node --test wasm/tests/readme.mjs
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
@@ -745,17 +764,27 @@ done
 COBC_MAJOR=$(cobc --version | sed -n '1s/.* \([0-9][0-9]*\)\.[0-9].*/\1/p')
 if [ -z "$COBC_MAJOR" ] || [ "$COBC_MAJOR" -lt 3 ]; then echo "ERROR: GnuCOBOL 3 or later is required"; exit 1; fi
 LANG_LIB="$PWD/target/release"
-step "Fortran: fpm test (replay, uncertain, errors)"
-(cd fortran && LIBRARY_PATH="$LANG_LIB" LD_LIBRARY_PATH="$LANG_LIB" RICEMATH_FIXTURES="$PWD/../tests/fixtures" RICEMATH_SPECIAL_RESULTS="$PWD/../target/langs/fixture_results.tsv" RICEMATH_SPECIAL_UNCERTAIN_REFERENCE="$PWD/../tests/data/uncertain_reference.tsv" fpm test --profile release)
+step "Fortran: fpm test (replay, uncertain, errors, airy_bessel, stable, coverage)"
+(cd fortran && LIBRARY_PATH="$LANG_LIB" LD_LIBRARY_PATH="$LANG_LIB" RICEMATH_FIXTURES="$PWD/../tests/fixtures" RICEMATH_SPECIAL_RESULTS="$PWD/../target/langs/fixture_results.tsv" RICEMATH_SPECIAL_UNCERTAIN_REFERENCE="$PWD/../tests/data/uncertain_reference.tsv" RICEMATH_SPECIAL_DATA="$PWD/../tests/data" fpm test --profile release)
 step "COBOL: replay and uncertain tests with cobc"
 python3 -I cobol/tools/gen_dispatch.py capi/include/ricemath_special.h target/langs/cobol
 cc -c -Icapi/include target/langs/cobol/rmcob_f32.c -o target/langs/cobol/shim.o
-for t in replay uncertain; do
+for t in replay uncertain bessel_real; do
   cobc -x -Wall -fstatic-call -I cobol/copy -I target/langs/cobol -o "target/langs/cobol/$t" "cobol/tests/$t.cob" target/langs/cobol/shim.o "$LANG_LIB/libricemath_special_capi.a" -lpthread -ldl -lm
 done
 target/langs/cobol/replay target/langs/fixture_results.tsv | tee target/langs/cobol/replay.out
 grep -q "replay: ok" target/langs/cobol/replay.out
 target/langs/cobol/uncertain tests/data/uncertain_reference.tsv | tee target/langs/cobol/uncertain.out
 grep -q "uncertain: ok" target/langs/cobol/uncertain.out
+target/langs/cobol/bessel_real tests/data | tee target/langs/cobol/bessel_real.out
+grep -q "bessel_real: ok" target/langs/cobol/bessel_real.out
+
+step "user text: no plan row, task name or Row/task before a task name (standard-library check)"
+python3 -I tools/check_user_text.py --self-test
+python3 -I tools/check_user_text.py
+
+step "user-facing text: no plan row, no task name in pages, citations or doc comments (standard-library check)"
+python3 -I tools/check_user_text.py --self-test
+python3 -I tools/check_user_text.py
 
 printf '\nGATE GREEN\n'

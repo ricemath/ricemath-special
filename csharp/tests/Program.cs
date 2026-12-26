@@ -23,10 +23,22 @@ internal static class Program
             Coverage();
             Fixtures(false);
             Fixtures(true);
+            DataTable("tests/data/lambert_w/lambert_w.tsv", true, false);
+            DataTable("tests/data/lambert_w/lambert_w_f32.tsv", true, true);
+            DataTable("tests/data/faddeeva/faddeeva.tsv", false, false);
+            DataTable("tests/data/faddeeva/faddeeva_f32.tsv", false, true);
+            LambertVoigtErrors();
             TrigEi();
+            Distributions();
+            ZetaComplexData();
             Errors();
+<<<<<<< HEAD
             RealOrderAndZeros();
+=======
+            Hypergeometric();
+>>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
             UncertainTests.Run();
+            BulkTests.Run();
             StableData(false);
             StableData(true);
             StableInvalid();
@@ -48,6 +60,123 @@ internal static class Program
         {
             throw new InvalidOperationException(message);
         }
+    }
+
+
+    private static bool Close(double got, double want, double tol)
+    {
+        return Math.Abs(got - want) <= tol * Math.Max(Math.Abs(want), double.Epsilon);
+    }
+
+    private static double Parse(string text)
+    {
+        return double.Parse(text, CultureInfo.InvariantCulture);
+    }
+
+    private static void Hypergeometric()
+    {
+        int checkedRows = 0;
+        foreach (string line in File.ReadLines("tests/data/hyp2f1/hyp2f1_core.tsv"))
+        {
+            if (line.StartsWith('#') || line.StartsWith("function", StringComparison.Ordinal) || line.Length == 0)
+            {
+                continue;
+            }
+
+            string[] c = line.Split('\t');
+            try
+            {
+                double got = c[0] == "hyp2f1"
+                    ? SpecialFunctions.Hyp2f1(Parse(c[1]), Parse(c[2]), Parse(c[3]), Parse(c[4]))
+                    : SpecialFunctions.Hyp2f1Regularized(Parse(c[1]), Parse(c[2]), Parse(c[3]), Parse(c[4]));
+                Require(Close(got, Parse(c[5]), 1e-12), line);
+                checkedRows++;
+            }
+            catch (SpecialException error)
+            {
+                Require(error.Kind == SpecialErrorKind.NoValue, "kind " + line);
+            }
+        }
+
+        foreach (string line in File.ReadLines("tests/data/polylog/polylog.tsv"))
+        {
+            string[] c = line.Split('\t');
+            if (line.StartsWith('#') || c.Length < 6 || c[3] != "-" || c[0] == "function")
+            {
+                continue;
+            }
+
+            try
+            {
+                double got = c[0] switch
+                {
+                    "polylog" => SpecialFunctions.Polylog(Parse(c[1]), Parse(c[2])),
+                    "fermi_dirac" => SpecialFunctions.FermiDirac(Parse(c[1]), Parse(c[2])),
+                    "bose_einstein" => SpecialFunctions.BoseEinstein(Parse(c[1]), Parse(c[2])),
+                    _ => double.NaN,
+                };
+                if (!double.IsNaN(got))
+                {
+                    Require(Close(got, Parse(c[4]), Parse(c[5])), line);
+                    checkedRows++;
+                }
+            }
+            catch (SpecialException error)
+            {
+                Require(error.Kind == SpecialErrorKind.NoValue, "kind " + line);
+            }
+        }
+
+        foreach (string line in File.ReadLines("tests/data/hyp1f1/hyp1f1.tsv"))
+        {
+            string[] kv = line.Split('\t', 2);
+            if (line.StartsWith('#') || kv[0] != "hyp1f1")
+            {
+                continue;
+            }
+
+            foreach (string point in kv[1].Split(';'))
+            {
+                string[] v = point.Split(',');
+                if (v.Length > 4 && v[4] != "0")
+                {
+                    continue;
+                }
+
+                try
+                {
+                    Require(Close(SpecialFunctions.Hyp1f1(Parse(v[0]), Parse(v[1]), Parse(v[2])), Parse(v[3]), 1e-12), point);
+                    checkedRows++;
+                }
+                catch (SpecialException error)
+                {
+                    Require(error.Kind == SpecialErrorKind.NoValue, "kind " + point);
+                }
+            }
+        }
+
+        Require(checkedRows > 2000, "hypergeometric replay too small");
+        SpecialException invalid = Catch(() => SpecialFunctions.Hyp1f1(double.NaN, 1.0, 1.0));
+        Require(invalid.Kind == SpecialErrorKind.InvalidInput, "invalid input kind");
+        SpecialException notSupported = Catch(() => SpecialFunctions.Polylog(-1.5, -5.0));
+        Require(notSupported.Kind == SpecialErrorKind.NoValue, "not supported kind");
+        double[] pair = SpecialFunctions.LnHyp1f1(1.0, 2.0, 3.0);
+        Require(pair.Length == 2 && pair[1] == 1.0 && Close(pair[0], Math.Log(Math.Abs(SpecialFunctions.Hyp1f1(1.0, 2.0, 3.0))), 1e-13), "pair");
+        Console.WriteLine($"hypergeometric: {checkedRows} rows");
+    }
+
+    private static SpecialException Catch(Action action)
+    {
+        try
+        {
+            action();
+        }
+        catch (SpecialException error)
+        {
+            return error;
+        }
+
+        throw new InvalidOperationException("no exception");
     }
 
     private static string Pascal(string text)
@@ -81,6 +210,12 @@ internal static class Program
         foreach (Match match in Regex.Matches(header, @"(?:int32_t|const char \*)\s*rm_special_(\w+)\(([^;]*)\);"))
         {
             string name = match.Groups[1].Value;
+            // The C bulk entry points are for C and Python only; C# has no binding for them.
+            if (name.StartsWith("function_", StringComparison.Ordinal) || name == "call_batch")
+            {
+                continue;
+            }
+
             bool single = name.EndsWith("_f32", StringComparison.Ordinal);
             string baseName = single ? name[..^4] : name;
             var types = new List<Type>();
@@ -102,11 +237,14 @@ internal static class Program
                         continue;
                     }
 
-                    types.Add(param.Trim().StartsWith("uint32_t", StringComparison.Ordinal) ? typeof(uint)
+                    string kind = param.Trim();
+                    types.Add(kind.StartsWith("uint32_t", StringComparison.Ordinal) ? typeof(uint)
+                        : baseName == "gram_point" ? typeof(int)
                         : single ? typeof(float) : typeof(double));
                 }
             }
 
+<<<<<<< HEAD
             if (baseName is "bessel_jy_nu" or "bessel_ik_nu" or "bessel_j_zeros")
             {
                 // Written by hand: a pair or a buffer result. Only the name and the page are checked here.
@@ -118,11 +256,18 @@ internal static class Program
 
             // Two uint inputs cannot tell the float form from the double form, so the float form ends in F32.
             string callName = single && types.All(t => t == typeof(uint)) ? baseName + "_f32" : baseName;
+=======
+            string callName = single && (baseName.StartsWith("bessel_", StringComparison.Ordinal) && baseName.EndsWith("_zero", StringComparison.Ordinal) || baseName is "gram_point" or "zeta_zero" or "stieltjes_gamma" or "dirichlet_character_value") ? baseName + "_f32" : baseName;
+>>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
             MethodInfo method = Method(callName, types.ToArray());
             bool pair = match.Groups[2].Value.Contains("out_a", StringComparison.Ordinal);
             Type expected = pair ? (single ? typeof((float, float)) : typeof((double, double)))
+                : baseName == "dirichlet_character_info" ? typeof((bool, bool, uint, uint))
                 : baseName == "error_kind" ? typeof(SpecialErrorKind)
                 : baseName is "error_kind_name" or "version" ? typeof(string)
+                : baseName == "ln_hyp1f1" ? (single ? typeof(float[]) : typeof(double[]))
+                : baseName is "faddeeva_w" or "zeta_complex" or "hurwitz_zeta_complex" or "dirichlet_l" or "dirichlet_character_value" or "erf_complex" or "erfc_complex" or "erfi_complex"
+                    ? (single ? typeof((float, float)) : typeof((double, double)))
                 : single ? typeof(float) : typeof(double);
             Require(method.ReturnType == expected, "return type of " + name);
             Require(page.Contains("### " + Pascal(baseName), StringComparison.Ordinal), "README lacks " + baseName);
@@ -219,6 +364,7 @@ internal static class Program
         Console.WriteLine($"replay {(single ? "float" : "double")}: {count} rows");
     }
 
+<<<<<<< HEAD
     private static void RealOrderAndZeros()
     {
         // One-line reason: replays the common reference files of tests/data with the tolerance of the Rust test.
@@ -227,10 +373,21 @@ internal static class Program
         {
             string[] f = line.Split('\t');
             if (line.StartsWith('#') || f[0] == "function" || f.Length < 5 || f[3] == "-" || f[4] == "-")
+=======
+    // Replays the Lambert W and Faddeeva/Voigt tables of tests/data with the bound of the Rust tests.
+    private static void DataTable(string path, bool lambert, bool single)
+    {
+        int count = 0;
+        double eps = Math.ScaleB(1.0, single ? -23 : -52);
+        foreach (string line in File.ReadLines(path))
+        {
+            if (line.StartsWith('#') || line.StartsWith("function", StringComparison.Ordinal) || line.Length == 0)
+>>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
             {
                 continue;
             }
 
+<<<<<<< HEAD
             double nu = Number(f[1]);
             double x = Number(f[2]);
             try
@@ -269,12 +426,128 @@ internal static class Program
         try
         {
             SpecialFunctions.BesselJZero(101, 1);
+=======
+            string[] row = line.Split('\t');
+            if (row[0].EndsWith("_u", StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            int argc = lambert ? 1 : row[0].StartsWith("voigt", StringComparison.Ordinal) ? 3 : 2;
+            string error = lambert ? row[2] : row[4];
+            var arguments = new List<string>(row[1..(1 + argc)]);
+            try
+            {
+                object value = Invoke(row[0], single, arguments);
+                Require(error == "-", "expected an error: " + line);
+                double scale = Number(lambert ? row[5] : row[7]);
+                double k = Number(lambert ? row[6] : row[8]);
+                double miss;
+                if (value is ValueTuple<double, double> pair)
+                {
+                    miss = Math.Sqrt(Math.Pow(pair.Item1 - Number(row[5]), 2) + Math.Pow(pair.Item2 - Number(row[6]), 2));
+                }
+                else if (value is ValueTuple<float, float> pair32)
+                {
+                    miss = Math.Sqrt(Math.Pow(pair32.Item1 - Number(row[5]), 2) + Math.Pow(pair32.Item2 - Number(row[6]), 2));
+                }
+                else
+                {
+                    miss = Math.Abs(Convert.ToDouble(value, CultureInfo.InvariantCulture) - Number(lambert ? row[3] : row[5]));
+                }
+
+                Require(miss <= k * eps * scale, "table " + line);
+                count++;
+            }
+            catch (SpecialException failure)
+            {
+                Require(error != "-", $"unexpected {failure.Message} for {line}");
+                Require(failure.Kind == (error.StartsWith("InvalidInput", StringComparison.Ordinal)
+                    ? SpecialErrorKind.InvalidInput : SpecialErrorKind.NoValue), "error kind " + line);
+            }
+        }
+
+        Require(count > 50, "incomplete table " + path);
+        Console.WriteLine($"table {path}: {count} rows");
+    }
+
+    private static void LambertVoigtErrors()
+    {
+        try
+        {
+            SpecialFunctions.LambertW0(-1.0);
+>>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
             throw new InvalidOperationException("no exception");
         }
         catch (SpecialException error)
         {
+<<<<<<< HEAD
             Require(error.Kind == SpecialErrorKind.InvalidInput, "invalid zero order");
         }
+=======
+            Require(error.Kind == SpecialErrorKind.InvalidInput && error.Field == "x", "W0 below -1/e");
+        }
+
+        try
+        {
+            SpecialFunctions.VoigtProfile(0.0, -1.0, 1.0);
+            throw new InvalidOperationException("no exception");
+        }
+        catch (SpecialException error)
+        {
+            Require(error.Field == "sigma", "negative sigma");
+        }
+
+        var (re, im) = SpecialFunctions.FaddeevaW(0.0, 0.0);
+        Require(re == 1.0 && im == 0.0, "w(0) = 1");
+        Console.WriteLine("lambert and voigt: errors and values");
+    }
+
+    // Replays tests/data/distributions/distributions.tsv with the tolerance of each row; an error row must throw.
+    private static void Distributions()
+    {
+        int count = 0;
+        int errors = 0;
+        foreach (string line in File.ReadLines("tests/data/distributions/distributions.tsv"))
+        {
+            if (line.StartsWith('#') || line.StartsWith("function") || line.Length == 0)
+            {
+                continue;
+            }
+
+            string[] row = line.Split('\t');
+            double a = Number(row[1]);
+            double b = Number(row[2]);
+            double c = row[3] == "-" ? 0.5 : Number(row[3]);
+            bool three = row[0].StartsWith("gamma_dist") || row[0].StartsWith("f_quantile") || row[0].StartsWith("binomial") || row[0].StartsWith("neg_binomial");
+            MethodInfo method = typeof(SpecialFunctions).GetMethod(Pascal(row[0]), three ? [typeof(double), typeof(double), typeof(double)] : [typeof(double), typeof(double)])!;
+            object[] args = three ? [a, b, c] : [a, b];
+            if (row[7] != "-")
+            {
+                try
+                {
+                    method.Invoke(null, args);
+                    throw new InvalidOperationException("no error " + line);
+                }
+                catch (TargetInvocationException error) when (error.InnerException is SpecialException)
+                {
+                    errors++;
+                }
+
+                continue;
+            }
+
+            double got = (double)method.Invoke(null, args)!;
+            double want = double.Parse(row[4], CultureInfo.InvariantCulture);
+            double tol = double.Parse(row[6], CultureInfo.InvariantCulture);
+            double err = want == 0.0 ? Math.Abs(got) : Math.Abs((got - want) / want);
+            Require(err <= tol, "distributions " + line + " got " + got);
+            count++;
+        }
+
+        Require(count >= 1000 && errors >= 1, "incomplete distributions replay");
+        Console.WriteLine($"distributions: {count} rows, {errors} errors");
+>>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
     }
 
     private static void TrigEi()
@@ -350,6 +623,87 @@ internal static class Program
 
         Require(threw, "fresnel NaN");
         Console.WriteLine($"fresnel, trig and Ei: {count} + {eiCount} rows");
+    }
+
+    private static void ZetaComplexData()
+    {
+        int count = 0;
+        foreach (string file in new[] { "zeta_complex.tsv", "dirichlet_characters.tsv" })
+        {
+            foreach (string line in File.ReadLines("tests/data/zeta_complex/" + file))
+            {
+                if (line.StartsWith('#') || line.StartsWith("function", StringComparison.Ordinal) || line.Length == 0)
+                {
+                    continue;
+                }
+
+                string[] r = line.Split('\t');
+                double a = Number(r[1]);
+                double b = Number(r[2]);
+                double c = Number(r[3]);
+                double d = Number(r[4]);
+                double re = Number(r[5]);
+                double im = Number(r[6]);
+                double scale = Math.Max(1.0, Math.Sqrt((re * re) + (im * im)));
+                (double Re, double Im) got = (0.0, 0.0);
+                switch (r[0])
+                {
+                    case "zeta_complex":
+                        got = SpecialFunctions.ZetaComplex(a, b);
+                        Require(Math.Abs(got.Re - re) + Math.Abs(got.Im - im) < 2e-9 * scale, "zeta_complex " + line);
+                        break;
+                    case "hurwitz_zeta_complex":
+                        got = SpecialFunctions.HurwitzZetaComplex(a, b, c);
+                        Require(Math.Abs(got.Re - re) + Math.Abs(got.Im - im) < 2e-10 * scale, "hurwitz " + line);
+                        break;
+                    case "riemann_siegel_theta":
+                        Require(Math.Abs(SpecialFunctions.RiemannSiegelTheta(a) - re) < 1e-10 * Math.Max(1.0, Math.Abs(re)), "theta " + line);
+                        break;
+                    case "hardy_z":
+                        Require(Math.Abs(SpecialFunctions.HardyZ(a) - re) < (a < 1e4 ? 1e-9 : 5e-8), "hardy_z " + line);
+                        break;
+                    case "gram_point":
+                        Require(Math.Abs(SpecialFunctions.GramPoint((int)a) - re) < 1e-8, "gram_point " + line);
+                        break;
+                    case "zeta_zero":
+                        Require(Math.Abs(SpecialFunctions.ZetaZero((uint)a) - re) < 1e-7, "zeta_zero " + line);
+                        break;
+                    case "stieltjes_gamma":
+                        Require(Math.Abs(SpecialFunctions.StieltjesGamma((uint)a) - re) <= 1e-15 * Math.Max(1.0, Math.Abs(re)), "stieltjes " + line);
+                        break;
+                    case "dirichlet_l":
+                        got = SpecialFunctions.DirichletL(c, d, (uint)a, (uint)b);
+                        Require(Math.Abs(got.Re - re) + Math.Abs(got.Im - im) < 2e-9 * scale, "dirichlet_l " + line);
+                        break;
+                    case "dirichlet_value":
+                        got = SpecialFunctions.DirichletCharacterValue((uint)a, (uint)b, (uint)c);
+                        Require(Math.Abs(got.Re - re) + Math.Abs(got.Im - im) < 1e-14, "dirichlet_value " + line);
+                        break;
+                    case "dirichlet_props":
+                        var info = SpecialFunctions.DirichletCharacterInfo((uint)a, (uint)b);
+                        Require(info.IsEven == (re > 0.5) && info.IsPrincipal == (im > 0.5) && info.Order == (uint)c && info.Conductor == (uint)d, "dirichlet_props " + line);
+                        break;
+                    default:
+                        throw new InvalidOperationException("unknown row " + line);
+                }
+
+                count++;
+            }
+        }
+
+        Require(count >= 700, "incomplete zeta_complex replay");
+        bool threw = false;
+        try
+        {
+            SpecialFunctions.ZetaComplex(0.5, 1e9);
+        }
+        catch (SpecialException error)
+        {
+            threw = error.Kind == SpecialErrorKind.InvalidInput;
+        }
+
+        Require(threw, "zeta_complex invalid input");
+        Console.WriteLine($"zeta_complex family: {count} rows");
     }
 
     private static void StableData(bool single)

@@ -34,6 +34,7 @@ export class SpecialError extends Error {
  *   rm_special_wasm_call: (id: number) => number,
  *   rm_special_wasm_call_f32: (id: number) => number,
  *   rm_special_wasm_call_u: (id: number) => number,
+ *   rm_special_wasm_call_bulk: (id: number, rows: number, lenA: number, lenB: number) => number,
  *   rm_special_wasm_call_u_f32: (id: number) => number,
  *   rm_special_wasm_arg_name: (id: number, index: number) => number,
  *   rm_special_wasm_result_ptr: () => number,
@@ -51,10 +52,52 @@ export class SpecialError extends Error {
  *   'lnBeta'|'lnGamma'|'pochhammer'|'trigamma'|
  *   'betaIncC'|'studentTCdf'|'fCdf'|'fSf'|'binomialCdf'|'expintEn'|'expintE1'|'polygamma'|'hurwitzZeta'|'zeta'|'zetac'|'dilog'|'dirichletEta'|
  *   'struveH0'|'struveH1'|'struveL0'|'struveL1'|
+<<<<<<< HEAD
  *   'besselJNu'|'besselYNu'|'besselINu'|'besselKNu'|'besselINuScaled'|'besselKNuScaled'|
  *   'besselJZero'|'besselYZero'|'besselJPrimeZero'} Member
  * @typedef {Record<Member, (...args: number[]) => number> & {
  *   call: (name: string, args: number[]) => Float64Array
+=======
+ *   'airyAi'|
+ *   'airyAip'|
+ *   'airyBi'|
+ *   'airyBip'|
+ *   'airyAie'|
+ *   'airyAipe'|
+ *   'airyBie'|
+ *   'airyBipe'|
+ *   'besselJ0'|
+ *   'besselJ1'|
+ *   'besselY0'|
+ *   'besselY1'|
+ *   'besselI0'|
+ *   'besselI1'|
+ *   'besselI0e'|
+ *   'besselI1e'|
+ *   'besselK0'|
+ *   'besselK1'|
+ *   'besselK0e'|
+ *   'besselK1e'|
+ *   'sphericalBesselJ'|
+ *   'sphericalBesselY'|
+ *   'besselJn'|'besselYn'|'besselIn'|'besselIne'|'besselKn'|'besselKne'|
+ *   'airy'|
+ *   'airyScaled'|
+ *   'besselJFill'|
+ *   'besselYFill'|
+ *   'besselIFill'|
+ *   'besselIeFill'|
+ *   'besselKFill'|
+ *   'besselKeFill'|
+ *   'airyAiZeros'|
+ *   'airyAipZeros'|
+ *   'airyBiZeros'|
+ *   'airyBipZeros'|
+ *   'fresnelC'|'fresnelS'|'fresnelF'|'fresnelG'|'sinIntegral'|'sinIntegralSi'|'cosIntegral'|'cosIntegralCin'|'sinhIntegral'|'coshIntegral'|'trigIntegralF'|'trigIntegralG'|'expintEin'|'expintEi'|'expintEiScaled'|'logIntegral'|'logIntegralOffset'} Member
+ * @typedef {Record<Member, (...args: number[]) => number | Float64Array> & {
+ *   call: (name: string, args: number[]) => Float64Array,
+ *   callArray: (name: string, ...columns: Float64Array[]) => {value: Float64Array, status: Int32Array}
+>>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
  * }} Functions
  */
 
@@ -77,6 +120,7 @@ const methods = [
   ["struveH1", "struve_h1", 1],
   ["struveL0", "struve_l0", 1],
   ["struveL1", "struve_l1", 1],
+<<<<<<< HEAD
   ["besselJNu", "bessel_j_nu", 2],
   ["besselYNu", "bessel_y_nu", 2],
   ["besselINu", "bessel_i_nu", 2],
@@ -86,6 +130,65 @@ const methods = [
   ["besselJZero", "bessel_j_zero", 2],
   ["besselYZero", "bessel_y_zero", 2],
   ["besselJPrimeZero", "bessel_j_prime_zero", 2],
+=======
+  ["airyAi", "airy_ai", 1],
+  ["airyAip", "airy_aip", 1],
+  ["airyBi", "airy_bi", 1],
+  ["airyBip", "airy_bip", 1],
+  ["airyAie", "airy_aie", 1],
+  ["airyAipe", "airy_aipe", 1],
+  ["airyBie", "airy_bie", 1],
+  ["airyBipe", "airy_bipe", 1],
+  ["besselJ0", "bessel_j0", 1],
+  ["besselJ1", "bessel_j1", 1],
+  ["besselY0", "bessel_y0", 1],
+  ["besselY1", "bessel_y1", 1],
+  ["besselI0", "bessel_i0", 1],
+  ["besselI1", "bessel_i1", 1],
+  ["besselI0e", "bessel_i0e", 1],
+  ["besselI1e", "bessel_i1e", 1],
+  ["besselK0", "bessel_k0", 1],
+  ["besselK1", "bessel_k1", 1],
+  ["besselK0e", "bessel_k0e", 1],
+  ["besselK1e", "bessel_k1e", 1],
+  ["sphericalBesselJ", "spherical_bessel_j", 2],
+  ["sphericalBesselY", "spherical_bessel_y", 2],
+  ["besselJn", "bessel_jn", 2],
+  ["besselYn", "bessel_yn", 2],
+  ["besselIn", "bessel_in", 2],
+  ["besselIne", "bessel_ine", 2],
+  ["besselKn", "bessel_kn", 2],
+  ["besselKne", "bessel_kne", 2],
+  ["airy", "airy", 1],
+  ["airyScaled", "airy_scaled", 1],
+  ["besselJFill", "bessel_j_fill", 2],
+  ["besselYFill", "bessel_y_fill", 2],
+  ["besselIFill", "bessel_i_fill", 2],
+  ["besselIeFill", "bessel_ie_fill", 2],
+  ["besselKFill", "bessel_k_fill", 2],
+  ["besselKeFill", "bessel_ke_fill", 2],
+  ["airyAiZeros", "airy_ai_zeros", 1],
+  ["airyAipZeros", "airy_aip_zeros", 1],
+  ["airyBiZeros", "airy_bi_zeros", 1],
+  ["airyBipZeros", "airy_bip_zeros", 1],
+  ["fresnelC", "fresnel_c", 1],
+  ["fresnelS", "fresnel_s", 1],
+  ["fresnelF", "fresnel_f", 1],
+  ["fresnelG", "fresnel_g", 1],
+  ["sinIntegral", "sin_integral", 1],
+  ["sinIntegralSi", "sin_integral_si", 1],
+  ["cosIntegral", "cos_integral", 1],
+  ["cosIntegralCin", "cos_integral_cin", 1],
+  ["sinhIntegral", "sinh_integral", 1],
+  ["coshIntegral", "cosh_integral", 1],
+  ["trigIntegralF", "trig_integral_f", 1],
+  ["trigIntegralG", "trig_integral_g", 1],
+  ["expintEin", "expint_ein", 1],
+  ["expintEi", "expint_ei", 1],
+  ["expintEiScaled", "expint_ei_scaled", 1],
+  ["logIntegral", "log_integral", 1],
+  ["logIntegralOffset", "log_integral_offset", 1],
+>>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
 
   ["erfi", "erfi", 1],
   ["lnErfc", "ln_erfc", 1],
@@ -120,9 +223,25 @@ const methods = [
   ["trigamma", "trigamma", 1],
 ];
 
+/** Members that return the whole result list: four values, a filled list or a list of zeros. */
+const listMembers = new Set([
+  "airy",
+  "airyScaled",
+  "besselJFill",
+  "besselYFill",
+  "besselIFill",
+  "besselIeFill",
+  "besselKFill",
+  "besselKeFill",
+  "airyAiZeros",
+  "airyAipZeros",
+  "airyBiZeros",
+  "airyBipZeros",
+]);
+
 /**
  * The stable helper functions: member, name, argument count (-1: the values of one array) and number.
- * Their numbers start at 100, after the numbers of the fixture plan.
+ * Their numbers start at 200, after the numbers of the fixture plan.
  * @type {ReadonlyArray<readonly [string, string, number]>}
  */
 const stable = [
@@ -133,6 +252,49 @@ const stable = [
   ["entr", "entr", 1], ["relEntr", "rel_entr", 2], ["sinc", "sinc", 1], ["sincPi", "sinc_pi", 1],
   ["cosm1", "cosm1", 1], ["exprel", "exprel", 1], ["powm1", "powm1", 2],
   ["sqrt1pm1", "sqrt1pm1", 1], ["log1pmx", "log1pmx", 1], ["hypot3", "hypot3", 3],
+];
+
+/**
+ * The Bessel functions of real order and the Bessel zero functions: member, name, argument count and
+ * result shape (number, pair [a, b] or list). Their numbers start at 500, in the order of src/real_order.rs.
+ * @type {ReadonlyArray<readonly [string, string, number, "number" | "pair" | "list"]>}
+ */
+const real = [
+  ["besselJNu", "bessel_j_nu", 2, "number"], ["besselYNu", "bessel_y_nu", 2, "number"],
+  ["besselINu", "bessel_i_nu", 2, "number"], ["besselKNu", "bessel_k_nu", 2, "number"],
+  ["besselINuScaled", "bessel_i_nu_scaled", 2, "number"], ["besselKNuScaled", "bessel_k_nu_scaled", 2, "number"],
+  ["besselJyNu", "bessel_jy_nu", 2, "pair"], ["besselIkNu", "bessel_ik_nu", 2, "pair"],
+  ["besselJZero", "bessel_j_zero", 2, "number"], ["besselYZero", "bessel_y_zero", 2, "number"],
+  ["besselJPrimeZero", "bessel_j_prime_zero", 2, "number"], ["besselJZeros", "bessel_j_zeros", 2, "list"],
+];
+
+/**
+ * The distribution functions: member, name and argument count, in the order of src/distributions.rs of the module.
+ * Their numbers start at 400.
+ * @type {ReadonlyArray<readonly [string, string, number]>}
+ */
+const dist = [
+  ["chi2Cdf", "chi2_cdf", 2], ["chi2Sf", "chi2_sf", 2],
+  ["chiSquareQuantile", "chi_square_quantile", 2], ["chiSquareQuantileUpper", "chi_square_quantile_upper", 2],
+  ["gammaDistCdf", "gamma_dist_cdf", 3], ["gammaDistSf", "gamma_dist_sf", 3],
+  ["gammaDistQuantile", "gamma_dist_quantile", 3], ["poissonCdf", "poisson_cdf", 2],
+  ["poissonSf", "poisson_sf", 2], ["studentTSf", "student_t_sf", 2], ["studentTPpf", "student_t_ppf", 2],
+  ["studentTTwoSidedQuantile", "student_t_two_sided_quantile", 2], ["fQuantile", "f_quantile", 3],
+  ["fQuantileUpper", "f_quantile_upper", 3], ["binomialSf", "binomial_sf", 3],
+  ["negBinomialCdf", "neg_binomial_cdf", 3],
+];
+
+/**
+ * The complex zeta, Hardy Z, zero and Dirichlet functions: member, name, argument count and result shape
+ * (number, pair [re, im] or the properties of a character). Their numbers start at 300.
+ * @type {ReadonlyArray<readonly [string, string, number, "number" | "pair" | "properties"]>}
+ */
+const zeta = [
+  ["zetaComplex", "zeta_complex", 2, "pair"], ["hurwitzZetaComplex", "hurwitz_zeta_complex", 3, "pair"],
+  ["riemannSiegelTheta", "riemann_siegel_theta", 1, "number"], ["hardyZ", "hardy_z", 1, "number"],
+  ["gramPoint", "gram_point", 1, "number"], ["zetaZero", "zeta_zero", 1, "number"],
+  ["stieltjesGamma", "stieltjes_gamma", 1, "number"], ["dirichletValue", "dirichlet_value", 3, "pair"],
+  ["dirichletL", "dirichlet_l", 4, "pair"], ["dirichletCharacter", "dirichlet_character", 2, "properties"],
 ];
 
 /** File name of the module that the npm package holds next to this file. */
@@ -254,7 +416,11 @@ export async function load(source) {
     /** @param {string} name @param {number[]} args @returns {Float64Array} */
     function call(name, args) {
       const stableAt = stable.findIndex((entry) => entry[1] === name);
-      const id = stableAt >= 0 ? 100 + stableAt : functionNames.indexOf(name);
+      const zetaAt = zeta.findIndex((entry) => entry[1] === name);
+      const distAt = dist.findIndex((entry) => entry[1] === name);
+      const realAt = real.findIndex((entry) => entry[1] === name);
+      const id = realAt >= 0 ? 500 + realAt : distAt >= 0 ? 400 + distAt : zetaAt >= 0 ? 300 + zetaAt
+        : stableAt >= 0 ? 200 + stableAt : functionNames.indexOf(name);
       if (id < 0) throw failure(KIND.BAD_CALL, "", "unknown function name");
       const address = exports.rm_special_wasm_args(args.length);
       new Float64Array(exports.memory.buffer, address >>> 0, args.length).set(args);
@@ -269,7 +435,33 @@ export async function load(source) {
       const result = exports.rm_special_wasm_result_ptr();
       return new Float64Array(new Float64Array(exports.memory.buffer, result >>> 0, length));
     }
-    const result = /** @type {Functions} */ ({ call });
+    /**
+     * One bulk call for a whole column: one call across the module boundary, the loop is inside the module.
+     * A column of length 1 is used for every row. A bad row has NaN and a status that is not 0.
+     * @param {string} name @param {...Float64Array} columns @returns {{value: Float64Array, status: Int32Array}}
+     */
+    function callArray(name, ...columns) {
+      const id = functionNames.indexOf(name);
+      if (id < 0) throw failure(KIND.BAD_CALL, "", "unknown function name");
+      if (columns.length < 1 || columns.length > 2) throw failure(KIND.BAD_CALL, "", "wrong argument count");
+      const rows = Math.max(...columns.map((c) => c.length));
+      const total = columns.reduce((sum, c) => sum + c.length, 0);
+      const address = exports.rm_special_wasm_args(total);
+      const view = new Float64Array(exports.memory.buffer, address >>> 0, total);
+      view.set(columns[0], 0);
+      if (columns.length > 1) view.set(columns[1], columns[0].length);
+      const code = exports.rm_special_wasm_call_bulk(id, rows, columns[0].length, columns.length > 1 ? columns[1].length : 0);
+      if (code !== KIND.OK) {
+        const detail = exports.rm_special_wasm_detail_ptr() >>> 0;
+        throw failure(code, text(detail + 48, 32), text(detail + 80, 128));
+      }
+      const all = new Float64Array(exports.memory.buffer, exports.rm_special_wasm_result_ptr() >>> 0, 2 * rows);
+      return {
+        value: new Float64Array(all.subarray(0, rows)),
+        status: Int32Array.from(all.subarray(rows)),
+      };
+    }
+    const result = /** @type {Functions} */ ({ call, callArray });
     for (const [member, name, arity] of methods) {
       result[member] = (...args) => {
         if (args.length !== arity) throw failure(KIND.BAD_CALL, "", "wrong argument count");
@@ -289,9 +481,13 @@ export async function load(source) {
             throw failure(257, "n", "must be a whole order in range");
           }
         }
-        return call(name, args)[0];
+        const values = call(name, args);
+        return listMembers.has(member) ? values : values[0];
       };
     }
+    // The two pairs are two plain calls: Fresnel gives [S, C], sinCosIntegral gives [Si, Ci].
+    result.fresnel = (x) => [result.fresnelS(x), result.fresnelC(x)];
+    result.sinCosIntegral = (x) => [result.sinIntegral(x), result.cosIntegral(x)];
     const table = /** @type {Record<string, unknown>} */ (/** @type {unknown} */ (result));
     for (const [member, name, arity] of stable) {
       table[member] = (/** @type {unknown[]} */ ...args) => {
@@ -307,6 +503,28 @@ export async function load(source) {
         }
         if (args.length !== arity) throw failure(KIND.BAD_CALL, "", "wrong argument count");
         return call(name, /** @type {number[]} */ (args))[0];
+      };
+    }
+    for (const [member, name, arity] of dist) {
+      table[member] = (/** @type {number[]} */ ...args) => {
+        if (args.length !== arity) throw failure(KIND.BAD_CALL, "", "wrong argument count");
+        return call(name, args)[0];
+      };
+    }
+    for (const [member, name, arity, shape] of real) {
+      table[member] = (/** @type {number[]} */ ...args) => {
+        if (args.length !== arity) throw failure(KIND.BAD_CALL, "", "wrong argument count");
+        const r = call(name, args);
+        return shape === "number" ? r[0] : shape === "pair" ? [r[0], r[1]] : r;
+      };
+    }
+    for (const [member, name, arity, shape] of zeta) {
+      table[member] = (/** @type {number[]} */ ...args) => {
+        if (args.length !== arity) throw failure(KIND.BAD_CALL, "", "wrong argument count");
+        const r = call(name, args);
+        if (shape === "number") return r[0];
+        if (shape === "pair") return [r[0], r[1]];
+        return { order: r[0], conductor: r[1], isEven: r[2] === 1, isPrincipal: r[3] === 1 };
       };
     }
     return result;

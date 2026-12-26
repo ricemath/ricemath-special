@@ -189,6 +189,20 @@ go test -race -run 'Example|Docs' -v ./...
 numbers for output differences. `TestDocsGoNamesEveryFunction` checks all 44 Rust-to-Go names
 against the map in `TestEveryRustFunctionHasAGoFunction`.
 
+## Bulk call
+
+`special.CallArray(name, columns ...[]float64)` calls one function of the bulk table for every row of the
+input columns. The loop is inside the library. It gives `value []float64`, `status []int32` and an error.
+A bad row has NaN and its code in the status (0 value, 1 invalid input, 2 no value, 3 no convergence). A
+column of length 1 is used for every row. A mistake in the call itself (unknown name, wrong column count,
+columns of other lengths) gives an error that wraps `special.ErrBulkCall`. This module has 41 of the 47
+functions of the table; the six real-order Bessel functions are not in it. The package `specialcgo` has the
+same call and makes one C call for the whole column. See [bulk data](guide/bulk-data.md).
+
+```go
+value, status, err := special.CallArray("gamma_p", []float64{2.5}, []float64{0.5, 1, 2, 4})
+```
+
 ## Example
 
 These snippets are the marked bodies in `go/example_test.go` (package `special_test`).
@@ -253,6 +267,30 @@ fmt.Printf("Ai(0) = %.10g, Bi(0) = %.10g\n", v.Ai, v.Bi) // Ai(0) = 0.3550280539
 
 Both examples are run by `go test` (`ExampleBesselJN`, `ExampleAiry`).
 
+## Distribution functions
+
+Tail and quantile functions of named distributions. Each takes plain numbers (no unit; `x`, `scale` and the
+gamma quantile share one unit) and returns `(value, error)`. A bad argument gives `ErrInvalidInput` naming
+it (shape arguments are checked first); an infinite quantile or an overflow gives `ErrNoValue`.
+
+| Go name | Result |
+| --- | --- |
+| `Chi2Cdf(x, k)`, `Chi2Sf(x, k)` | chi-square `P(X <= x)` and `P(X > x)` |
+| `ChiSquareQuantile(p, k)`, `ChiSquareQuantileUpper(q, k)` | `x` for a lower or upper tail probability |
+| `GammaDistCdf(x, shape, scale)`, `GammaDistSf(...)`, `GammaDistQuantile(p, shape, scale)` | gamma distribution |
+| `PoissonCdf(k, mean)`, `PoissonSf(k, mean)` | Poisson `P(X <= k)` and `P(X > k)`, whole `k` |
+| `StudentTSf(t, df)`, `StudentTPpf(p, df)`, `StudentTTwoSidedQuantile(confidence, df)` | Student t |
+| `FQuantile(p, d1, d2)`, `FQuantileUpper(q, d1, d2)` | F distribution |
+| `BinomialSf(k, n, p)`, `NegBinomialCdf(k, r, p)` | binomial `P(X > k)`, negative binomial `P(X <= k)` |
+
+The tests replay `tests/data/distributions/distributions.tsv` at the tolerance of the Rust test. All 16 functions
+exist in Go; none is left out. `ExampleChi2Cdf` is run by `go test`:
+
+```go
+p, _ := special.Chi2Cdf(2.0, 2.0)  // 0.6321205588
+t, _ := special.StudentTPpf(0.975, 326.0) // 1.967267522
+```
+
 ## Lambert W and Faddeeva functions
 
 `LambertW0(x)` is the principal branch W0 of the Lambert W function for `x >= -1/e`. `LambertWm1(x)` is the
@@ -281,6 +319,121 @@ fmt.Printf("V(0) = %.10g\n", v) // V(0) = 0.2087092805
 ```
 
 Both examples are run by `go test` (`ExampleLambertW0`, `ExampleVoigtProfile`).
+
+## Fresnel, sine, cosine and exponential integrals
+
+These functions are a Go translation of the Rust modules `fresnel`, `trig_integrals` and `expint_ei`.
+They take `float32` or `float64` and return `(T, error)`. All inputs are plain real numbers with no unit.
+The plain call comes first: `special.FresnelC(1.0)` gives 0.779893.
+
+| Go function | What it computes | Valid input |
+|---|---|---|
+| `FresnelC`, `FresnelS` | C(x) and S(x), odd | finite x |
+| `Fresnel` | `FresnelPair{S, C}` | finite x |
+| `FresnelF`, `FresnelG` | auxiliary f(x) and g(x) | finite x >= 0 |
+| `SinIntegral`, `SinIntegralSi` | Si(x), and si(x) = Si(x) - pi/2 | finite x |
+| `CosIntegral` | Ci(x) | finite x > 0 |
+| `CosIntegralCin` | Cin(x), even | finite x |
+| `SinhIntegral`, `CoshIntegral` | Shi(x) (finite x) and Chi(x) (x > 0) | `NoValue` past about 713 |
+| `SinCosIntegral` | `SinCosPair{Si, Ci}` | finite x > 0 |
+| `TrigIntegralF`, `TrigIntegralG` | auxiliary f(x) and g(x) | finite x > 0 |
+| `ExpintEin`, `ExpintEi`, `ExpintEiScaled` | Ein(x), Ei(x), exp(-x) Ei(x) | finite x; Ei(0) is -Inf |
+| `LogIntegral`, `LogIntegralOffset` | li(x) (x >= 0), li(x) - li(2) (x >= 2) | finite x |
+
+A bad input gives `*InvalidInputError` with `Name` "x". A result that is too large gives `*NoValueError`
+(`SinhIntegral` and `CoshIntegral` past about 713, `ExpintEi` above about 709.7, `ExpintEin` below about -710).
+A pair is a struct with two fields. The tests replay `tests/data/fresnel_trig/fresnel_trig.tsv` and `tests/data/ei/ei.tsv`
+in place with the bounds of the Rust tests. For the Fresnel and trigonometric rows the relative bound is 1.05e-15
+and not 1e-15, because Go `math.Sin` and `math.Cos` have up to 1 ulp more error than libm.
+The forms for measured arguments are not in Go yet: the Go uncertainty code has no rule for them.
+
+```go
+c, _ := special.FresnelC(1.0)
+p, _ := special.Fresnel(2.5)
+si, _ := special.SinIntegral(1.0)
+_, err := special.CosIntegral(0.0)
+fmt.Printf("C(1) = %.6f\nS(2.5) = %.6f, C(2.5) = %.6f\nSi(1) = %.6f\nCi(0): %v\n", c, p.S, p.C, si, err)
+```
+
+The `go test` run checks this output (`ExampleFresnelC`):
+
+```text
+C(1) = 0.779893
+S(2.5) = 0.619182, C(2.5) = 0.457413
+Si(1) = 0.946083
+Ci(0): invalid input x: must be finite and greater than 0
+```
+
+## Hypergeometric functions, polylogarithm and Fermi-Dirac integrals
+
+The package has these functions of the Rust modules `hyp1f1`, `hyp2f1` and `polylog`, as a native port. Each takes
+plain real numbers with no unit and returns `(value, error)`. The plain call comes first: `special.Hyp1F1(1.0, 2.0, 1.0)`
+gives 1.718282. The work is done in `float64`; the `float32` form rounds the result.
+
+| Function | Gives | Inputs |
+|---|---|---|
+| `Hyp1F1`, `Hyp1F1Regularized` | M(a, b, x) and M(a, b, x) / Gamma(b) | `\|a\| <= 50`, `\|b\| <= 100`, `\|x\| <= 700` |
+| `LnHyp1F1` | ln\|M\| and the sign of M (two values) | as `Hyp1F1` |
+| `HyperU` | U(a, b, x) | `0 < x <= 700`, `\|a\| <= 30`, `\|b\| <= 30` |
+| `Hyp2F1`, `Hyp2F1Regularized` | F(a, b; c; x) and F / Gamma(c) | `-1 <= x <= 0.9`, `\|a\|, \|b\| <= 30`, `1e-3 <= \|c\| <= 60` |
+| `Polylog` | Li_s(x) | `x <= 1` |
+| `FermiDirac`, `FermiDiracMinusHalf`, `FermiDiracHalf`, `FermiDiracThreeHalves` | F_s(x), with the factor 1/Gamma(s+1) | `s > -1` |
+| `BoseEinstein` | G_s(x) | `s > -1`, `x < 0` (`x = 0` needs `s > 0`) |
+
+An input that is not finite or is outside its range gives `InvalidInputError` that names `a`, `b`, `c`, `s` or `x`.
+A value that the method cannot give within 1e-13 gives `NoValueError` with the reason "not supported". An overflow
+gives `NoValueError`. `Polylog`, `FermiDirac` and `BoseEinstein` can also give `NoConvergenceError`.
+The tests `go/hyp1f1_test.go`, `go/hyp2f1_test.go` and `go/polylog_test.go` replay the reference files of `tests/data/`
+in place with the tolerance of the Rust tests and test invalid input. The `_u`, `_propagate` and `_f32` forms of the
+Rust modules are not in Go yet (a later row). The examples `ExampleHyp1F1`, `ExampleHyp2F1` and `ExamplePolylog` in
+`go/hypergeometric_example_test.go` are run by `go test`; for instance `special.Polylog(3.0, 0.5)` prints 0.537213 and
+`special.Polylog(2.5, 1.01)` gives the error "invalid input x: must be at most 1 (the value is complex above 1)".
+
+## Complex zeta, Hardy Z, zeta zeros and Dirichlet L-functions
+
+These functions are a Go translation of the Rust module `zeta_complex` (`src/zeta_complex/mod.rs`; the method
+constants are in `go/zeta_complex_consts.go`, made by `tools/rs_consts_to_go.py`). They take `float32` or
+`float64`; the work is done in `float64`. A complex result is a `Complex[T]` struct (fields `Re`, `Im`).
+The plain call comes first: `special.ZetaComplex(2.0, 0.0)` gives `Re` 1.644934. All values have no unit.
+`t` is in radians of the argument `1/2 + i t`.
+
+| Go function | What it computes | Valid input |
+|---|---|---|
+| `ZetaComplex(re, im)` | zeta(s) for s = re + i im | `|re| <= 200`, `|im| <= 10000`, not s = 1 |
+| `HurwitzZetaComplex(re, im, a)` | Hurwitz zeta(s, a) | `0 <= re <= 200`, `|im| <= 10000`, `0 < a <= 1000` |
+| `RiemannSiegelTheta(t)` | theta(t) in radians | `|t| <= 1e6` |
+| `HardyZ(t)` | Z(t), real and even | `|t| <= 1e6` |
+| `GramPoint(n)` | Gram point g_n | `-1 <= n <= 10001` |
+| `ZetaZero(n)` | imaginary part of the n-th zero | `1 <= n <= 10000` |
+| `StieltjesGamma(k)` | Stieltjes constant gamma_k | `0 <= k <= 20` |
+| `NewDirichletCharacter(q, n)` | the character with the label of Conrey | `1 <= q <= 1000`, `gcd(n, q) = 1` |
+| `DirichletValue(chi, m)` | chi(m) as `Complex[T]` | any `m` |
+| `DirichletL(re, im, chi)` | L(s, chi) | `0 <= re <= 100`, `|im| <= 1000` |
+| `RiemannSiegelThetaU`, `HardyZU` | theta and Z for a `Measured` | `|t| <= 1e6` |
+
+`DirichletCharacter` has the methods `IsPrincipal`, `IsEven`, `Order`, `Conductor` and `Modulus`.
+A bad input gives `*InvalidInputError`. `*NoValueError` is returned at the pole `s = 1` (for `DirichletL`
+only for the principal character) and when a result is not finite. `ZetaZero` gives `*NoConvergenceError` when
+the sign changes in the Gram block do not agree with `n`. The tests replay `tests/data/zeta_complex/` in place
+with the bounds of the Rust test `tests/zeta_complex.rs` (`go/zeta_complex_test.go`).
+
+```go
+z, _ := special.ZetaComplex(2.0, 0.0)
+t, _ := special.ZetaZero[float64](1)
+chi, _ := special.NewDirichletCharacter(4, 3)
+l, _ := special.DirichletL(2.0, 0.0, chi)
+_, err := special.ZetaComplex(1.0, 0.0)
+fmt.Printf("zeta(2) = %.6f\nfirst zero t = %.6f\nL(2, chi_4) = %.6f\nzeta(1): %v\n", z.Re, t, l.Re, err)
+```
+
+The `go test` run checks this output (`ExampleZetaComplex`):
+
+```text
+zeta(2) = 1.644934
+first zero t = 14.134725
+L(2, chi_4) = 0.915966
+zeta(1): no value: zeta has a pole at s = 1
+```
 
 ## Uncertainty
 

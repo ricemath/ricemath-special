@@ -35,9 +35,13 @@ MODULES = [
     "faddeeva",
     "hyp1f1",
     "hyp2f1",
+    "distributions",
     "polylog",
     "fresnel",
     "trig_integrals",
+    "stable",
+    "zeta_complex",
+    "bulk",
 ]
 KEYS = [
     "name",
@@ -61,6 +65,9 @@ def keys_of(fixture_file: str) -> set[str] | None:
     """Return fixture function keys, or None if the file is missing."""
     path = ROOT / "tests" / "fixtures" / fixture_file
     if not path.is_file():
+        # A module with its own table in tests/data (for example tests/data/stable.dat).
+        path = ROOT / "tests" / "data" / fixture_file
+    if not path.is_file():
         return None
     return {
         line.split("\t", 1)[0]
@@ -75,6 +82,8 @@ def module_functions(errors: list[str]) -> dict[str, str]:
     fns = {}
     for mod in MODULES:
         path = ROOT / "src" / f"{mod}.rs"
+        if not path.is_file():
+            path = ROOT / "src" / mod / "mod.rs"
         if not path.is_file() or f"pub mod {mod};" not in lib:
             errors.append(f"module {mod}: src/{mod}.rs missing or not declared in src/lib.rs")
             continue
@@ -102,7 +111,13 @@ def check_fixture(
             errors.append(f"{where}: fixture key {parts[1]} has no rows in {parts[0]}")
         else:
             fixture_functions.update(ks)
-            errors += [f"{where}: {f} has no rows in {parts[0]}" for f in listed if f not in ks]
+            # `no_rows: [names]` (optional) lists functions that the table does not cover.
+            none = [f.strip() for f in top.get("no_rows", "").strip("[]").split(",") if f.strip()]
+            errors += [
+                f"{where}: {f} has no rows in {parts[0]}"
+                for f in listed
+                if f not in ks and f not in none
+            ]
 
 
 def check_validation(text: str, where: pathlib.Path, errors: list[str]) -> list[str]:

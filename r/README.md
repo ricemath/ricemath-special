@@ -56,6 +56,58 @@ tryCatch(rm_gamma_p(-1, 2), ricemath_invalid_input = function(e) {
 - Each function has a second form with `_f32` at the end, for example `rm_gamma_f32`. It calculates in single precision.
 - `rm_version()` gives the version of the C library.
 
+<!-- distribution functions -->
+
+## Distribution functions
+
+These functions give the tail and quantile of a named distribution. Each has an `_f32` form with the same arguments. An error raises an R condition of class `ricemath_invalid_input` or `ricemath_no_value`.
+
+| Call | What it does | Inputs |
+|---|---|---|
+| `rm_chi2_cdf(x, k)` | Chance that a chi-square value with `k` degrees of freedom is at most `x`. | `x`: value, no unit, finite and at least 0. `k`: degrees of freedom, no unit, finite and greater than 0. |
+| `rm_chi2_sf(x, k)` | Chance that a chi-square value is above `x`: the p-value of a chi-square test. | `x`: value, no unit, finite and at least 0. `k`: degrees of freedom, finite and greater than 0. |
+| `rm_chi_square_quantile(p, k)` | The `x` where the chi-square chance of at most `x` is `p`. | `p`: chance from 0 to 1. `k`: degrees of freedom, finite and greater than 0. |
+| `rm_chi_square_quantile_upper(q, k)` | The `x` where the chi-square chance of more than `x` is `q`: a critical value from a p-value. | `q`: upper-tail chance from 0 to 1. `k`: degrees of freedom, finite and greater than 0. |
+| `rm_poisson_cdf(k, mean)` | Chance of at most `k` events when `mean` events are expected. | `k`: whole number of events, 0 or more. `mean`: expected count, finite and at least 0. |
+| `rm_poisson_sf(k, mean)` | Chance of more than `k` events when `mean` events are expected. | As `poisson_cdf`. |
+| `rm_student_t_sf(t, df)` | Chance that a Student t value is above `t`. | `t`: finite, no unit. `df`: degrees of freedom, finite and greater than 0. |
+| `rm_student_t_ppf(p, df)` | The `t` where the chance of at most `t` is `p` (the Student t quantile; `student_t_quantile` of the task text). | `p`: chance, greater than 0 and less than 1. `df`: finite and greater than 0. |
+| `rm_student_t_two_sided_quantile(confidence, df)` | Critical value of a two-sided Student t interval. | `confidence`: from 0 to 1. `df`: finite and greater than 0. |
+| `rm_gamma_dist_cdf(x, shape, scale)` | Chance that a gamma value is at most `x`. | `x`: value in the unit of `scale`, finite and at least 0. `shape` and `scale`: finite and greater than 0. |
+| `rm_gamma_dist_sf(x, shape, scale)` | Chance that a gamma value is above `x`. | As `gamma_dist_cdf`. |
+| `rm_gamma_dist_quantile(p, shape, scale)` | The `x` where the gamma chance of at most `x` is `p`. | `p`: chance from 0 to 1. `shape` and `scale`: finite and greater than 0; the result has the unit of `scale`. |
+| `rm_f_quantile(p, d1, d2)` | The `x` where the F chance of at most `x` is `p`. | `p`: from 0 to 1. `d1`, `d2`: degrees of freedom, finite and greater than 0. |
+| `rm_f_quantile_upper(q, d1, d2)` | The `x` where the F chance of more than `x` is `q` (an F critical value). | `q`: from 0 to 1. `d1`, `d2`: finite and greater than 0. |
+| `rm_binomial_sf(k, n, p)` | Chance of more than `k` successes in `n` trials. | `k`, `n`: whole numbers, `n` at least 0. `p`: success chance from 0 to 1. |
+| `rm_neg_binomial_cdf(k, r, p)` | Chance of at most `k` failures before the `r`-th success. | `k`: whole number, 0 or more. `r`: finite and greater than 0. `p`: success chance from 0 to 1. |
+
+### Spreadsheet names
+
+This table maps spreadsheet names to the functions of this library, with the argument order of each. Call the function that the table names. The page does not claim equal results.
+
+| Spreadsheet name | Call | Notes |
+|---|---|---|
+| `CHISQ.DIST(x, k, TRUE)` | `rm_chi2_cdf(x, k)` | |
+| `CHISQ.DIST.RT(x, k)` | `rm_chi2_sf(x, k)` | |
+| `CHISQ.INV(p, k)` | `rm_chi_square_quantile(p, k)` | |
+| `CHISQ.INV.RT(q, k)` | `rm_chi_square_quantile_upper(q, k)` | |
+| `T.DIST(t, df, TRUE)` | `rm_student_t_cdf(df, t)` | The argument order differs. |
+| `T.DIST.2T(t, df)` | `2 * rm_student_t_sf(t, df)` | For `t` at least 0. |
+| `T.INV(p, df)` | `rm_student_t_ppf(p, df)` | |
+| `T.INV.2T(a, df)` | `rm_student_t_two_sided_quantile(1 - a, df)` | |
+| `F.DIST(x, d1, d2, TRUE)` | `rm_f_cdf(d1, d2, x)` | The argument order differs. |
+| `F.DIST.RT(x, d1, d2)` | `rm_f_sf(d1, d2, x)` | The argument order differs. |
+| `F.INV(p, d1, d2)` | `rm_f_quantile(p, d1, d2)` | |
+| `F.INV.RT(q, d1, d2)` | `rm_f_quantile_upper(q, d1, d2)` | |
+| `GAMMA.DIST(x, shape, scale, TRUE)` | `rm_gamma_dist_cdf(x, shape, scale)` | |
+| `GAMMA.INV(p, shape, scale)` | `rm_gamma_dist_quantile(p, shape, scale)` | |
+| `POISSON.DIST(k, mean, TRUE)` | `rm_poisson_cdf(k, mean)` | |
+| `BETA.DIST(x, a, b, TRUE)` | `rm_beta_inc(a, b, x)` | The argument order differs. |
+| `BETA.INV(p, a, b)` | `rm_beta_inc_inv(a, b, p)` | The argument order differs. |
+| `BINOM.DIST(k, n, p, TRUE)` | `rm_binomial_cdf(k, n, p)` | |
+| `NEGBINOM.DIST(k, r, p, TRUE)` | `rm_neg_binomial_cdf(k, r, p)` | |
+
+
 ## How to read an error
 
 A rejected input raises an R error. R does not stop, and you can catch the error with `tryCatch`.
@@ -66,6 +118,19 @@ Each error has the class `ricemath_error` and one of these classes:
 - `ricemath_no_convergence`: the calculation did not finish. This is rare.
 
 The error message names the function and the cause. The part `e$field` names the argument and `e$reason` says why. They can be empty.
+
+## Bulk call: a whole column
+
+`rm_call_array(name, ...)` calculates one function of the bulk table for every row of the given
+vectors or data frame columns, with one call into the C library. It gives a list with `value` and
+`status`. A bad row has `NA` in `value` and its code in `status` (0 good, 1 invalid input, 2 no
+value, 3 no convergence). A vector of length 1 is used for every row.
+
+```r
+out <- rm_call_array("gamma_p", 2.5, c(0.5, 1, 2, 4))
+out$value
+out$status
+```
 
 ## Gamma family
 
@@ -447,6 +512,26 @@ Each of these also has an `_f32` form. A function fails with an error when an in
 | `rm_struve_h1(x)` | The Struve function H of order 1. | `x`: a real number. |
 | `rm_struve_l0(x)` | The modified Struve function L of order 0. | `x`: a real number. |
 | `rm_struve_l1(x)` | The modified Struve function L of order 1. | `x`: a real number. |
+| `rm_zeta_complex(re, im)` | The Riemann zeta function of re + i im. It gives two values: the real and the imaginary part. | `re`, `im`: real numbers; the point 1 has no value. |
+| `rm_hurwitz_zeta_complex(re, im, a)` | The Hurwitz zeta function of re + i im with shift a. It gives two values: the real and the imaginary part. | `re`, `im`: real numbers; `a` greater than 0. |
+| `rm_riemann_siegel_theta(t)` | The Riemann-Siegel theta function. | `t`: a real number, in radians. |
+| `rm_hardy_z(t)` | The Hardy Z function, which is real and has the zeros of zeta on the critical line. | `t`: a real number. |
+| `rm_gram_point(n)` | The Gram point of index n. | `n`: a whole number from -1. |
+| `rm_zeta_zero(n)` | The height of the n-th zero of zeta on the critical line. | `n`: a whole number from 1. |
+| `rm_stieltjes_gamma(k)` | The Stieltjes constant of order k. | `k`: a whole number from 0. |
+| `rm_dirichlet_l(re, im, q, n)` | The Dirichlet L-function of re + i im for the character with the Conrey label q, n. It gives two values: the real and the imaginary part. | `re`, `im`: real numbers; `q`, `n`: whole numbers. |
+| `rm_dirichlet_character_value(q, n, m)` | The value of the character with the Conrey label q, n at m. It gives two values: the real and the imaginary part. | `q`, `n`, `m`: whole numbers. |
+| `rm_hyp1f1(a, b, x)` | Kummer's function M(a, b, x), also written 1F1. | `a`, `b`, `x`: real numbers. The guaranteed region is in `docs/expansion/kummer-hypergeometric-rs.md`: \|a\| at most 50, `b` from 1e-3 to 100 in size and not a whole number at or below 0, \|x\| at most 700. Some points answer "not supported". |
+| `rm_hyp1f1_regularized(a, b, x)` | M(a, b, x) divided by gamma(b). It is finite when `b` is 0 or a negative whole number. | As for `rm_hyp1f1`, with \|b\| at most 100. |
+| `rm_hyperu(a, b, x)` | The Tricomi function U(a, b, x). | `x` above 0, up to the limits of the Kummer note. |
+| `rm_polylog(s, x)` | The polylogarithm Li_s(x) of real order. | `x` at most 1; see `docs/expansion/polylog-and-fermi-dirac-rs.md`. |
+| `rm_fermi_dirac(s, x)` | The complete Fermi-Dirac integral of real order `s`. | The orders and arguments of the polylog note. |
+| `rm_fermi_dirac_minus_half(x)` | The Fermi-Dirac integral of order -1/2. | As for `rm_fermi_dirac`. |
+| `rm_fermi_dirac_half(x)` | The Fermi-Dirac integral of order 1/2. | As for `rm_fermi_dirac`. |
+| `rm_fermi_dirac_three_halves(x)` | The Fermi-Dirac integral of order 3/2. | As for `rm_fermi_dirac`. |
+| `rm_bose_einstein(s, x)` | The complete Bose-Einstein integral of real order `s`. | `x` below 0, as in the polylog note. |
+
+R has no call with four numbers and no call that returns two numbers from one buffer. So R does not offer `hyp2f1`, `hyp2f1_regularized` (four inputs) and `ln_hyp1f1` (two results). Use the C library or another language for them.
 
 ## Release notes
 
@@ -473,6 +558,14 @@ rm_erf(x)
 - An input near a limit gives a warning of class `ricemath_near_limit`; `w$field` names the input.
 - A negative `std_dev` or a point where C has no value raises a `ricemath_error` that names `std_dev` or the input.
 - A list of uncertain numbers (a batch) raises `ricemath_type_error`. So does a function with no uncertain form, such as `rm_gamma_sign`.
+
+## Weighted log-sum
+
+### logsumexp_weighted
+
+`rm_logsumexp_weighted(x, w)` gives the natural logarithm of the absolute value of the sum of `w * exp(x)`, and the sign of that sum. `x` and `w` are numeric vectors of one length. The result is a named vector `c(value = , sign = )`. The function is stable for large `x`. Use `rm_logsumexp_weighted_f32` for single precision.
+
+An input that is NaN, or two vectors of different lengths, raises a condition of class `ricemath_invalid_input`. A sum of zero gives the value minus infinity and the sign 0.
 
 ## Source and help
 

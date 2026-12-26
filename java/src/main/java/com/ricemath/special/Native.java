@@ -86,6 +86,58 @@ final class Native {
                 LIBRARY.find(key).orElseThrow(() -> new UnsatisfiedLinkError("Missing C symbol " + key)), descriptor));
     }
 
+    // One C call for the whole column; a column of length 1 is used for every row.
+    static BulkResult callBatch(String name, double[][] columns) {
+        if (columns.length < 1 || columns.length > 2) {
+            throw SpecialException.invalidArray("columns", "wrong number of columns");
+        }
+        int rows = 1;
+        for (double[] c : columns) if (c.length != 1) rows = c.length;
+        for (double[] c : columns) {
+            if (c.length != 1 && c.length != rows) throw SpecialException.invalidArray("columns", "columns of other lengths");
+        }
+        MethodHandle idHandle = handle("rm_special_function_id",
+                FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS));
+        MethodHandle arityHandle = handle("rm_special_function_arity",
+                FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
+        MethodHandle batch = handle("rm_special_call_batch", FunctionDescriptor.of(ValueLayout.JAVA_INT,
+                ValueLayout.JAVA_INT, ValueLayout.JAVA_LONG, ValueLayout.JAVA_LONG, ValueLayout.ADDRESS,
+                ValueLayout.JAVA_LONG, ValueLayout.ADDRESS, ValueLayout.ADDRESS));
+        double[] value = new double[rows];
+        int[] status = new int[rows];
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment idOut = arena.allocate(ValueLayout.JAVA_INT);
+            if ((int) invoke(idHandle, arena.allocateFrom(name), idOut) != 0) {
+                throw SpecialException.invalidArray("name", "unknown function " + name);
+            }
+            int id = idOut.get(ValueLayout.JAVA_INT, 0);
+            if ((int) invoke(arityHandle, id) != columns.length) {
+                throw SpecialException.invalidArray("columns", "wrong number of columns");
+            }
+            if (rows == 0) return new BulkResult(value, status);
+            long bytes = 8L * rows;
+            MemorySegment inputs = arena.allocate(8L * columns.length, 8);
+            for (int k = 0; k < columns.length; k++) {
+                MemorySegment column = arena.allocate(bytes, 8);
+                for (int i = 0; i < rows; i++) {
+                    column.setAtIndex(ValueLayout.JAVA_DOUBLE, i, columns[k][columns[k].length == 1 ? 0 : i]);
+                }
+                inputs.setAtIndex(ValueLayout.ADDRESS, k, column);
+            }
+            MemorySegment outColumn = arena.allocate(bytes, 8);
+            MemorySegment outputs = arena.allocate(8, 8);
+            outputs.setAtIndex(ValueLayout.ADDRESS, 0, outColumn);
+            MemorySegment codes = arena.allocate(4L * rows, 4);
+            int code = (int) invoke(batch, id, (long) rows, (long) columns.length, inputs, 1L, outputs, codes);
+            if (code != 0) throw SpecialException.invalidArray("columns", "the C library refused the call");
+            for (int i = 0; i < rows; i++) {
+                status[i] = codes.getAtIndex(ValueLayout.JAVA_INT, i);
+                value[i] = status[i] == 0 ? outColumn.getAtIndex(ValueLayout.JAVA_DOUBLE, i) : Double.NaN;
+            }
+        }
+        return new BulkResult(value, status);
+    }
+
     static int unsigned(long n) {
         if (n < 0 || n > 0xffff_ffffL) throw SpecialException.unsignedRange();
         return (int) n;
@@ -179,19 +231,40 @@ final class Native {
         }
     }
 
-    // Calls a C function with two result pointers: (x, out_a, out_b, detail). Returns double[2] or float[2].
-    static Object pair(String name, boolean single, Number x) {
+    // Calls a C function with two result pointers: (inputs, out_a, out_b, detail). Returns double[2] or float[2].
+    static Object pair(String name, boolean single, Number... inputs) {
         ValueLayout value = single ? ValueLayout.JAVA_FLOAT : ValueLayout.JAVA_DOUBLE;
-        MethodHandle function = handle(name, FunctionDescriptor.of(ValueLayout.JAVA_INT,
-                value, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS));
+        MemoryLayout[] layouts = new MemoryLayout[inputs.length + 3];
+        Arrays.fill(layouts, ValueLayout.ADDRESS);
+        for (int i = 0; i < inputs.length; i++) layouts[i] = value;
+        MethodHandle function = handle(name, FunctionDescriptor.of(ValueLayout.JAVA_INT, layouts));
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment first = arena.allocate(value);
             MemorySegment second = arena.allocate(value);
             MemorySegment detail = arena.allocate(208, 8);
-            int code = (int) invoke(function, x, first, second, detail);
+            Object[] arguments = Arrays.copyOf(inputs, inputs.length + 3, Object[].class);
+            arguments[inputs.length] = first;
+            arguments[inputs.length + 1] = second;
+            arguments[inputs.length + 2] = detail;
+            int code = (int) invoke(function, arguments);
             if (code != 0) throw SpecialException.read(detail);
             if (single) return new float[] {first.get(ValueLayout.JAVA_FLOAT, 0), second.get(ValueLayout.JAVA_FLOAT, 0)};
             return new double[] {first.get(ValueLayout.JAVA_DOUBLE, 0), second.get(ValueLayout.JAVA_DOUBLE, 0)};
+        }
+    }
+
+    // Calls rm_special_dirichlet_character_info(q, n, props, detail). Returns {principal, even, order, conductor}.
+    static long[] info(int q, int n) {
+        MethodHandle function = handle("rm_special_dirichlet_character_info", FunctionDescriptor.of(ValueLayout.JAVA_INT,
+                ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS));
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment props = arena.allocate(16, 4);
+            MemorySegment detail = arena.allocate(208, 8);
+            int code = (int) invoke(function, q, n, props, detail);
+            if (code != 0) throw SpecialException.read(detail);
+            long[] result = new long[4];
+            for (int i = 0; i < 4; i++) result[i] = Integer.toUnsignedLong(props.getAtIndex(ValueLayout.JAVA_INT, i));
+            return result;
         }
     }
 

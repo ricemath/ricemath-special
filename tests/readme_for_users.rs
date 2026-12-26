@@ -116,7 +116,17 @@ fn each_function_has_a_full_section() {
         // Kummer's function M lives in `ricemath_special::hyp1f1` (f64 only), so the README does not index it.
         // The Faddeeva function, the complex error functions and the Voigt profile live in `ricemath_special::faddeeva`.
         // The polylog, Fermi-Dirac and Bose-Einstein functions live in `ricemath_special::polylog` for the same reason.
+        // The complex zeta, Hardy Z, zero and Dirichlet L functions live in `ricemath_special::zeta_complex`.
         if name.contains("bessel")
+            || [
+                "riemann_siegel_theta",
+                "hardy_z",
+                "gram_point",
+                "zeta_zero",
+                "stieltjes_gamma",
+                "dirichlet_l",
+            ]
+            .contains(&name)
             || name.starts_with("polylog")
             || name.starts_with("fermi_dirac")
             || name.starts_with("bose_einstein")
@@ -133,6 +143,8 @@ fn each_function_has_a_full_section() {
             || name.starts_with("hyperu")
             || name.starts_with("fresnel")
             || name.contains("integral")
+            // The distribution functions live in `ricemath_special::distributions`.
+            || DISTRIBUTION_NAMES.contains(&name)
         {
             continue;
         }
@@ -172,3 +184,22 @@ fn each_function_has_a_full_section() {
     }
     assert_eq!(count, 21);
 }
+
+const DISTRIBUTION_NAMES: [&str; 16] = [
+    "chi2_cdf",
+    "chi2_sf",
+    "chi_square_quantile",
+    "chi_square_quantile_upper",
+    "gamma_dist_cdf",
+    "gamma_dist_sf",
+    "gamma_dist_quantile",
+    "poisson_cdf",
+    "poisson_sf",
+    "student_t_sf",
+    "student_t_ppf",
+    "student_t_two_sided_quantile",
+    "f_quantile",
+    "f_quantile_upper",
+    "binomial_sf",
+    "neg_binomial_cdf",
+];

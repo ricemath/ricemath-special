@@ -158,6 +158,55 @@ test_that("Given each Airy case, when called from R, then the result is within i
   expect_identical(airy_run$failures, character(0))
 })
 
+# The Lambert W and Faddeeva/Voigt reference files are read in place, with the bound of the Rust tests.
+lv_run <- local({
+  failures <- character(0)
+  seen <- character(0)
+  files <- list(c("lambert_w", "lambert_w.tsv", FALSE), c("lambert_w", "lambert_w_f32.tsv", TRUE),
+                c("faddeeva", "faddeeva.tsv", FALSE), c("faddeeva", "faddeeva_f32.tsv", TRUE))
+  for (spec in files) {
+    single <- as.logical(spec[[3]])
+    table <- special_rows(spec[[1]], spec[[2]], single)
+    lambert <- spec[[1]] == "lambert_w"
+    eps <- if (single) 2^-23 else 2^-52
+    for (i in seq_len(nrow(table))) {
+      row <- table[i, ]
+      name <- row[["function."]]
+      rname <- paste0("rm_", name, if (single) "_f32" else "")
+      if (!(rname %in% getNamespaceExports("ricemathspecial"))) next
+      args <- if (lambert) list(as.numeric(row[["x"]])) else
+        lapply(row[c("a1", "a2", "a3")][row[c("a1", "a2", "a3")] != "-"], as.numeric)
+      f <- getExportedValue("ricemathspecial", rname)
+      got <- tryCatch(list(value = do.call(f, unname(args)), error = NULL),
+                      ricemath_error = function(e) list(value = NULL, error = e))
+      seen <- c(seen, rname)
+      err <- row[["error"]]
+      ok <- if (err == "-") {
+        o <- suppressWarnings(if (lambert) as.numeric(row[["o"]]) else as.numeric(c(row[["o1"]], row[["o2"]])))
+        o <- o[!is.na(o)]
+        bound <- as.numeric(row[["k"]]) * eps * as.numeric(row[["scale"]])
+        is.null(got$error) && length(got$value) == length(o) &&
+          sqrt(sum((got$value - o)^2)) <= bound
+      } else if (err == "NoValue") {
+        inherits(got$error, "ricemath_no_value")
+      } else {
+        inherits(got$error, "ricemath_invalid_input")
+      }
+      if (!ok) failures <- c(failures, paste(name, row[[2]], single))
+    }
+  }
+  list(failures = failures, seen = unique(seen))
+})
+
+test_that("Given each Lambert W and Voigt case, when called from R, then the result is within its bound", {
+  expect_gt(length(lv_run$seen), 30)
+  expect_identical(lv_run$failures, character(0))
+})
+
+test_that("Given an input outside the domain, when Lambert W is called from R, then an R error is raised", {
+  expect_s3_class(tryCatch(rm_lambert_w0(-1), ricemath_error = function(e) e), "ricemath_invalid_input")
+})
+
 zeros_single <- c("airy_ai_zeros", "airy_aip_zeros", "airy_bi_zeros", "airy_bip_zeros")
 
 test_that("Given the single-precision zeros, when called from R, then they match the double ones", {
@@ -270,10 +319,111 @@ test_that("Given an invalid stable helper input, when called from R, then an R e
   expect_s3_class(tryCatch(rm_logsumexp("a"), ricemath_error = function(e) e), "ricemath_invalid_input")
 })
 
+# The reference files of tests/data for 1F1, U and the polylog family, read in place.
+# The call is made in both widths; a case with no value is skipped, as in the Rust tests.
+data_lines <- function(file) {
+  lines <- readLines(file.path(need("RICEMATH_SPECIAL_DATA"), file))
+  lines[nzchar(lines) & !startsWith(lines, "#")]
+}
+
+close_to <- function(got, want, tol) abs(got - want) <= tol * max(abs(want), 1e-300)
+
+hyper_cases <- local({
+  rows <- list()
+  for (file in c("hyp1f1/hyp1f1.tsv", "hyperu/hyperu.tsv")) {
+    for (line in data_lines(file)) {
+      kind <- sub("\t.*", "", line)
+      if (kind == "ln_hyp1f1") next
+      for (point in strsplit(sub("^[^\t]*\t", "", line), ";", fixed = TRUE)[[1]]) {
+        v <- as.numeric(strsplit(point, ",", fixed = TRUE)[[1]])
+        if (length(v) > 4L && v[[5]] != 0) next
+        rows[[length(rows) + 1L]] <- list(name = kind, args = v[1:3], want = v[[4]], tol = 1e-12)
+      }
+    }
+  }
+  for (line in data_lines("polylog/polylog.tsv")[-1]) {
+    c <- strsplit(line, "\t", fixed = TRUE)[[1]]
+    if (length(c) < 6L || c[[4]] != "-") next
+    args <- if (startsWith(c[[1]], "fermi_dirac_")) as.numeric(c[[3]]) else as.numeric(c[2:3])
+    rows[[length(rows) + 1L]] <- list(name = c[[1]], args = args, want = as.numeric(c[[5]]), tol = as.numeric(c[[6]]))
+  }
+  rows
+})
+
+hyper_run <- local({
+  seen <- character(0)
+  failures <- character(0)
+  checked <- 0L
+  for (case in hyper_cases) {
+    for (single in c(FALSE, TRUE)) {
+      f <- getExportedValue("ricemathspecial", paste0("rm_", case$name, if (single) "_f32" else ""))
+      got <- tryCatch(do.call(f, as.list(case$args)), ricemath_error = function(e) if (single || inherits(e, "ricemath_no_value")) NULL else stop(e))
+      seen <- union(seen, paste0("rm_", case$name, if (single) "_f32" else ""))
+      if (is.null(got)) next
+      if (single) {
+        # Single width: the case is the f64 result at the inputs rounded to float, to a loose bound.
+        rounded <- readBin(writeBin(case$args, raw(), size = 4L), "double", n = length(case$args), size = 4L)
+        want <- tryCatch(
+          do.call(getExportedValue("ricemathspecial", paste0("rm_", case$name)), as.list(rounded)),
+          ricemath_error = function(e) NULL
+        )
+        if (is.null(want) || !is.finite(want) || abs(want) > 1e30 || abs(want) < 1e-30) next
+        case$want <- want
+        tol <- 1e-3
+      } else {
+        tol <- case$tol
+      }
+      checked <- checked + 1L
+      if (!close_to(got, case$want, tol)) {
+        failures <- c(failures, paste(case$name, single, paste(case$args, collapse = ","), got, case$want))
+      }
+    }
+  }
+  list(seen = seen, failures = failures, checked = checked)
+})
+
+test_that("Given the reference files of 1F1, U and the polylog family, when replayed from R, then the values match", {
+  expect_gt(hyper_run$checked, 5000)
+  expect_identical(head(hyper_run$failures, 10), character(0))
+})
+
+test_that("Given an invalid input to a hypergeometric function, when called from R, then an R error is raised", {
+  expect_s3_class(tryCatch(rm_hyp1f1(NaN, 1, 1), ricemath_error = function(e) e), "ricemath_invalid_input")
+  expect_s3_class(tryCatch(rm_polylog(-1.5, -5), ricemath_error = function(e) e), "ricemath_no_value")
+})
+
+weighted_checked <- character(0)
+
+test_that("Given weighted terms, when logsumexp_weighted is called from R, then it gives ln|sum(w e^x)| and the sign", {
+  # Route P: the sum is made directly in R on small values.
+  x <- c(0.5, -1, 2, 0.25)
+  w <- c(1, -3, 0.5, 2)
+  total <- sum(w * exp(x))
+  got <- rm_logsumexp_weighted(x, w)
+  expect_equal(unname(got[["value"]]), log(abs(total)), tolerance = 1e-14)
+  expect_identical(unname(got[["sign"]]), sign(total))
+  neg <- rm_logsumexp_weighted(c(0, 0), c(1, -3))
+  expect_equal(unname(neg[["value"]]), log(2), tolerance = 1e-15)
+  expect_identical(unname(neg[["sign"]]), -1)
+  single <- rm_logsumexp_weighted_f32(x, w)
+  expect_equal(unname(single[["value"]]), log(abs(total)), tolerance = 1e-5)
+  weighted_checked <<- c("rm_logsumexp_weighted", "rm_logsumexp_weighted_f32")
+})
+
+test_that("Given an invalid input, when logsumexp_weighted is called from R, then an R error is raised", {
+  expect_s3_class(tryCatch(rm_logsumexp_weighted(c(1, 2), 1), ricemath_error = function(e) e),
+                  "ricemath_invalid_input")
+  expect_s3_class(tryCatch(rm_logsumexp_weighted("a", 1), ricemath_error = function(e) e),
+                  "ricemath_invalid_input")
+  expect_s3_class(tryCatch(rm_logsumexp_weighted(c(NaN, 1), c(1, 1)), ricemath_error = function(e) e),
+                  "ricemath_invalid_input")
+})
+
 test_that("Given the header, when the package is loaded, then each function is called by the cases", {
   header <- readLines(need("RICEMATH_SPECIAL_HEADER"))
-  pattern <- "^int32_t rm_special_(\\w+)\\(.*\\*out, (uint64_t len, )?rm_special_error_detail.*"
+  pattern <- "^int32_t rm_special_(\\w+)\\(.*\\*out, (\\w+ \\*sign, )?(uint64_t len, )?rm_special_error_detail.*"
   declared <- sub(pattern, "\\1", grep(pattern, header, value = TRUE))
+<<<<<<< HEAD
   exported <- setdiff(getNamespaceExports("ricemathspecial"), "rm_version")
   # Real-order Bessel functions and Bessel zeros are not bound in R; r/README.md names them.
   not_bound <- c("bessel_j_nu", "bessel_y_nu", "bessel_i_nu", "bessel_k_nu", "bessel_i_nu_scaled",
@@ -281,12 +431,30 @@ test_that("Given the header, when the package is loaded, then each function is c
                  "bessel_y_zero", "bessel_j_prime_zero", "bessel_j_zeros")
   declared <- declared[!(sub("_f32$", "", declared) %in% not_bound)]
   expect_setequal(exported, paste0("rm_", declared))
+=======
+  exported <- setdiff(getNamespaceExports("ricemathspecial"), c("rm_version", "rm_call_array"))
+  # R has no call with four inputs or with two results: the README names these functions.
+  not_offered <- c("ln_hyp1f1", "ln_hyp1f1_f32", "hyp2f1", "hyp2f1_f32", "hyp2f1_regularized", "hyp2f1_regularized_f32")
+  expect_setequal(exported, paste0("rm_", setdiff(declared, not_offered)))
+>>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
   seen <- c(
     vapply(replayed, function(row) paste0("rm_", row[[3]], if (row[[2]] == "f32") "_f32" else ""), ""),
     paste0("rm_", struve$function., ifelse(struve$single, "_f32", "")),
-    bessel_run$seen, airy_run$seen, paste0("rm_", zeros_single, "_f32"),
+    bessel_run$seen, airy_run$seen, hyper_run$seen, lv_run$seen, paste0("rm_", zeros_single, "_f32"),
     paste0("rm_", trig_ei_names), paste0("rm_", trig_ei_names, "_f32"),
-    paste0("rm_", stable$function., ifelse(stable$single, "_f32", ""))
+    paste0("rm_", stable$function., ifelse(stable$single, "_f32", "")),
+    # The distribution functions are replayed by test-distributions.R from their own reference file.
+    paste0("rm_", c("chi2_cdf", "chi2_sf", "chi_square_quantile", "chi_square_quantile_upper", "poisson_cdf",
+      "poisson_sf", "student_t_sf", "student_t_ppf", "student_t_two_sided_quantile", "gamma_dist_cdf",
+      "gamma_dist_sf", "gamma_dist_quantile", "f_quantile", "f_quantile_upper", "binomial_sf", "neg_binomial_cdf")),
+    paste0("rm_", c("chi2_cdf", "chi2_sf", "chi_square_quantile", "chi_square_quantile_upper", "poisson_cdf",
+      "poisson_sf", "student_t_sf", "student_t_ppf", "student_t_two_sided_quantile", "gamma_dist_cdf",
+      "gamma_dist_sf", "gamma_dist_quantile", "f_quantile", "f_quantile_upper", "binomial_sf", "neg_binomial_cdf"), "_f32"),
+    # Replayed by test-zeta.R
+    paste0("rm_", rep(c("zeta_complex", "hurwitz_zeta_complex", "riemann_siegel_theta", "hardy_z", "gram_point",
+                        "zeta_zero", "stieltjes_gamma", "dirichlet_l", "dirichlet_character_value"), each = 2L),
+           c("", "_f32")),
+    weighted_checked
   )
   expect_identical(setdiff(exported, seen), character(0))
 })

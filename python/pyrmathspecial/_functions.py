@@ -57,6 +57,17 @@ _FUNCTIONS = (
     ("student_t_cdf", "df", "t"),
     ("zeta", "s"),
     ("zetac", "s"),
+    ("hyp1f1", "a", "b", "x"),
+    ("hyp1f1_regularized", "a", "b", "x"),
+    ("hyperu", "a", "b", "x"),
+    ("hyp2f1", "a", "b", "c", "x"),
+    ("hyp2f1_regularized", "a", "b", "c", "x"),
+    ("polylog", "s", "x"),
+    ("fermi_dirac", "s", "x"),
+    ("fermi_dirac_minus_half", "x"),
+    ("fermi_dirac_half", "x"),
+    ("fermi_dirac_three_halves", "x"),
+    ("bose_einstein", "s", "x"),
     ("fresnel_c", "x"),
     ("fresnel_s", "x"),
     ("fresnel_f", "x"),
@@ -76,6 +87,22 @@ _FUNCTIONS = (
     ("expint_ei_scaled", "x"),
     ("log_integral", "x"),
     ("log_integral_offset", "x"),
+    ("chi2_cdf", "x", "k"),
+    ("chi2_sf", "x", "k"),
+    ("chi_square_quantile", "p", "k"),
+    ("chi_square_quantile_upper", "q", "k"),
+    ("poisson_cdf", "k", "mean"),
+    ("poisson_sf", "k", "mean"),
+    ("student_t_sf", "t", "df"),
+    ("student_t_ppf", "p", "df"),
+    ("student_t_two_sided_quantile", "confidence", "df"),
+    ("gamma_dist_cdf", "x", "shape", "scale"),
+    ("gamma_dist_sf", "x", "shape", "scale"),
+    ("gamma_dist_quantile", "p", "shape", "scale"),
+    ("f_quantile", "p", "d1", "d2"),
+    ("f_quantile_upper", "q", "d1", "d2"),
+    ("binomial_sf", "k", "n", "p"),
+    ("neg_binomial_cdf", "k", "r", "p"),
 )
 # Functions with one real argument and two C outputs; the Python result is a pair.
 _PAIRS = ("fresnel", "sin_cos_integral")
@@ -142,5 +169,50 @@ for _name, *_arguments in _FUNCTIONS:
     for _suffix in ("", "_f32"):
         globals()[_name + _suffix] = _make(_name, tuple(_arguments), _suffix)
 
+
+def _make_pair(suffix: str) -> Callable[..., tuple[float, float]]:
+    """Make ln_hyp1f1: the C function writes ln|M| and the sign of M into two values."""
+    scalar = ctypes.c_float if suffix else ctypes.c_double
+    native = getattr(LIB, f"rm_special_ln_hyp1f1{suffix}")
+    native.argtypes = [scalar] * 3 + [ctypes.POINTER(scalar), ctypes.POINTER(ErrorDetail)]
+    native.restype = ctypes.c_int32
+
+    def function(a: float, b: float, x: float) -> tuple[float, float]:
+        output, detail = (scalar * 2)(), ErrorDetail()
+        code = native(a, b, x, output, ctypes.byref(detail))
+        check(code, detail)
+        return output[0], output[1]
+
+    for attribute in ("__name__", "__qualname__"):
+        setattr(function, attribute, "ln_hyp1f1" + suffix)
+    function.__doc__ = (
+        f"Call the Rust function `ln_hyp1f1` in {'f32' if suffix else 'f64'}: (ln|M|, sign)."
+    )
+    return function
+
+
+for _suffix in ("", "_f32"):
+    globals()["ln_hyp1f1" + _suffix] = _make_pair(_suffix)
+
 TABLE = _FUNCTIONS
-NAMES = tuple(name + suffix for name, *_ in _FUNCTIONS for suffix in ("", "_f32"))
+# These functions have no measured (uncertain) form; they are called with plain numbers only.
+PLAIN_ONLY = frozenset(
+    {
+        "hyp1f1",
+        "hyp1f1_regularized",
+        "hyperu",
+        "hyp2f1",
+        "hyp2f1_regularized",
+        "polylog",
+        "fermi_dirac",
+        "fermi_dirac_minus_half",
+        "fermi_dirac_half",
+        "fermi_dirac_three_halves",
+        "bose_einstein",
+    },
+)
+NAMES = (
+    *(name + suffix for name, *_ in _FUNCTIONS for suffix in ("", "_f32")),
+    "ln_hyp1f1",
+    "ln_hyp1f1_f32",
+)

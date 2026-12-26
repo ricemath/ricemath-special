@@ -4,7 +4,68 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+#[path = "../../tests/tool_present/mod.rs"]
+mod tool_present;
+
 type TestResult = Result<(), Box<dyn core::error::Error>>;
+
+// Bessel and Airy have no uncertainty forms yet (docs/expansion/bessel-functions-rs.md).
+// The hypergeometric and polylogarithm functions have no measured forms either.
+// Lambert W, Wright omega, Faddeeva and Voigt: the C measured forms are a later task.
+// The Fresnel, trig integral and Ei functions have plain C forms only for now.
+const LATER: [&str; 27] = [
+    "bessel_",
+    "spherical_bessel_",
+    "airy",
+    "hyp1f1",
+    "hyperu",
+    "hyp2f1",
+    "ln_hyp1f1",
+    "polylog",
+    "fermi_dirac",
+    "bose_einstein",
+    "lambert_",
+    "wright_omega",
+    "faddeeva_w",
+    "erf_complex",
+    "erfc_complex",
+    "erfi_complex",
+    "voigt_profile",
+    "fresnel",
+    "sin_integral",
+    "cos_integral",
+    "sinh_integral",
+    "cosh_integral",
+    "trig_integral_",
+    "sin_cos_integral",
+    "expint_ein",
+    "expint_ei",
+    "log_integral",
+];
+// The stable helpers (docs/expansion/stable-elementary-helpers-rs.md) have no uncertainty forms.
+const STABLE: [&str; 21] = [
+    "log1pexp",
+    "log1mexp",
+    "logaddexp",
+    "logsubexp",
+    "logit",
+    "expit",
+    "log_expit",
+    "xlogy",
+    "xlog1py",
+    "entr",
+    "rel_entr",
+    "sinc",
+    "sinc_pi",
+    "cosm1",
+    "exprel",
+    "powm1",
+    "sqrt1pm1",
+    "log1pmx",
+    "hypot3",
+    "logsumexp",
+    "logsumexp_weighted",
+];
 
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("..")
@@ -13,7 +74,11 @@ fn root() -> PathBuf {
 // Given the reference rows, when the C99 program replays the measured calls in both precisions,
 // then nominal bits, deviations, notes, errors, unchanged outputs and four threads all hold.
 #[test]
+#[cfg(all(unix, not(target_env = "musl")))]
 fn c99_measured_program_passes() -> TestResult {
+    if !tool_present::tool_present("cc", "--version") {
+        return Ok(());
+    }
     let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".into());
     let built = Command::new(cargo)
         .args([
@@ -50,6 +115,32 @@ fn c99_measured_program_passes() -> TestResult {
     Ok(())
 }
 
+const DISTRIBUTIONS: &[&str] = &[
+    "chi2_",
+    "chi_square_",
+    "gamma_dist_",
+    "poisson_",
+    "student_t_sf",
+    "student_t_ppf",
+    "student_t_two_sided_quantile",
+    "f_quantile",
+    "binomial_sf",
+    "neg_binomial_cdf",
+];
+
+// Complex zeta family: the C measured forms of theta and Hardy Z are a later task.
+const ZETA_LATER: [&str; 9] = [
+    "zeta_complex",
+    "hurwitz_zeta_complex",
+    "riemann_siegel_theta",
+    "hardy_z",
+    "gram_point",
+    "zeta_zero",
+    "stieltjes_gamma",
+    "dirichlet_l",
+    "dirichlet_character",
+];
+
 // Given the header, when every scoped plain function is looked up, then both measured forms exist
 // with the plain parameter order and the error detail last.
 #[test]
@@ -66,51 +157,12 @@ fn every_scoped_function_has_both_measured_forms() -> TestResult {
             .split('(')
             .next()
             .unwrap_or("");
-        // Bessel and Airy have no uncertainty forms yet (docs/expansion/bessel-functions-rs.md).
-        // The Fresnel, trig integral and Ei functions have plain C forms only for now.
-        let later = [
-            "bessel_",
-            "spherical_bessel_",
-            "airy",
-            "fresnel",
-            "sin_integral",
-            "cos_integral",
-            "sinh_integral",
-            "cosh_integral",
-            "trig_integral_",
-            "sin_cos_integral",
-            "expint_ein",
-            "expint_ei",
-            "log_integral",
-        ];
-        // The stable helpers (docs/expansion/stable-elementary-helpers-rs.md) have no uncertainty forms.
-        let stable = [
-            "log1pexp",
-            "log1mexp",
-            "logaddexp",
-            "logsubexp",
-            "logit",
-            "expit",
-            "log_expit",
-            "xlogy",
-            "xlog1py",
-            "entr",
-            "rel_entr",
-            "sinc",
-            "sinc_pi",
-            "cosm1",
-            "exprel",
-            "powm1",
-            "sqrt1pm1",
-            "log1pmx",
-            "hypot3",
-            "logsumexp",
-            "logsumexp_weighted",
-        ];
+        // The distribution functions (docs/expansion/distribution-functions-rs.md) have no uncertainty forms yet.
         if name.ends_with("_f32")
-            || stable.contains(&name)
+            || STABLE.contains(&name)
+            || DISTRIBUTIONS.iter().any(|p| name.starts_with(p))
             || name == "gamma_sign"
-            || later.iter().any(|p| name.starts_with(p))
+            || LATER.iter().chain(&ZETA_LATER).any(|p| name.starts_with(p))
         {
             continue;
         }

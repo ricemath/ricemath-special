@@ -10,6 +10,7 @@
   <ItemGroup>
     <Compile Include="../Program.cs" />
     <Compile Include="../UncertainTests.cs" />
+    <Compile Include="../BulkTests.cs" />
     <PackageReference Include="RiceMath.Special" Version="$(RiceMathPackageVersion)" />
   </ItemGroup>
 </Project>

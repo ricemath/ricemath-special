@@ -219,6 +219,22 @@ The C function for the function `f` is `rm_special_f` for `f64` and `rm_special_
 | [`zetac`](#zetac) | Gives zeta(s) - 1, with full accuracy when zeta(s) is close to 1. |
 | [`dilog`](#dilog) | Gives the dilogarithm Li2(x), the sum of x^k / k^2 for k from 1 up. |
 | [`dirichlet_eta`](#dirichlet_eta) | Gives the Dirichlet eta function, eta(s) = (1 - 2^(1-s)) zeta(s). |
+| [`chi2_cdf`](#chi2_cdf) | Gives the chance that a chi-square random value with `k` degrees of freedom is at most `x`. |
+| [`chi2_sf`](#chi2_sf) | Gives the chance that a chi-square random value with `k` degrees of freedom is more than `x`. |
+| [`chi_square_quantile`](#chi_square_quantile) | Answers this question: which `x` gives `chi2_cdf(x, k) = p`?. |
+| [`chi_square_quantile_upper`](#chi_square_quantile_upper) | Answers this question: which `x` gives `chi2_sf(x, k) = q`? Use it for a critical value from a small upper-tail chance. |
+| [`gamma_dist_cdf`](#gamma_dist_cdf) | Gives the chance that a gamma-distributed random value with the given `shape` and `scale` is at most `x`. |
+| [`gamma_dist_sf`](#gamma_dist_sf) | Gives the chance that a gamma-distributed random value with the given `shape` and `scale` is more than `x`. |
+| [`gamma_dist_quantile`](#gamma_dist_quantile) | Answers this question: which `x` gives a gamma lower-tail chance of `p`?. |
+| [`poisson_cdf`](#poisson_cdf) | Gives the chance of `k` events or fewer when the mean is `mean`. |
+| [`poisson_sf`](#poisson_sf) | Gives the chance of more than `k` events when the mean is `mean`. |
+| [`student_t_sf`](#student_t_sf) | Gives the upper-tail chance of Student's t distribution with `df` degrees of freedom: the chance of a value above `t`. |
+| [`student_t_ppf`](#student_t_ppf) | Answers this question: which `t` has a lower-tail chance of `p` in Student's t distribution?. |
+| [`student_t_two_sided_quantile`](#student_t_two_sided_quantile) | Gives the critical value `t` such that a chance of `confidence` lies between `-t` and `t`. |
+| [`f_quantile`](#f_quantile) | Answers this question: which `x` gives `f_cdf(x, d1, d2) = p`?. |
+| [`f_quantile_upper`](#f_quantile_upper) | Answers this question: which `x` gives `f_sf(x, d1, d2) = q`? Use it for a critical value. |
+| [`binomial_sf`](#binomial_sf) | Gives the chance of more than `k` successes in `n` tries when each try succeeds with chance `p`. |
+| [`neg_binomial_cdf`](#neg_binomial_cdf) | Gives the chance of `k` failures or fewer before the `r`-th success, when each try succeeds with chance `p`. |
 
 ### `gamma`
 
@@ -1918,6 +1934,715 @@ The C function for the function `f` is `rm_special_f` for `f64` and `rm_special_
   ```
 
 - **Method:** The library calculates the function as the Result line defines it.
+
+### Lambert W, Faddeeva and Voigt
+
+- **In plain words:** These exports give the Lambert W function, the Wright omega function, the Faddeeva function with the complex error functions, and the Voigt line profile. Each has a `double` form and an `_f32` form. The meaning of each function is in the [function reference](https://ricemath.com/functions).
+- **Call:**
+
+  ```c
+  int32_t rm_special_lambert_w0(double x, double *out, rm_special_error_detail *detail);
+  int32_t rm_special_lambert_wm1(double x, double *out, rm_special_error_detail *detail);
+  int32_t rm_special_wright_omega(double x, double *out, rm_special_error_detail *detail);
+  int32_t rm_special_faddeeva_w(double re, double im, double *out, rm_special_error_detail *detail);
+  int32_t rm_special_voigt_profile(double x, double sigma, double gamma, double *out, rm_special_error_detail *detail);
+  ```
+
+  The same pattern holds for `lambert_w0_prime`, `lambert_wm1_prime`, `wright_omega_prime`, the four `_branch` forms (the argument is `p`, the distance from -1/e), `erf_complex`, `erfc_complex`, `erfi_complex`, `voigt_profile_dx`, `voigt_profile_dsigma` and `voigt_profile_dgamma`.
+- **Inputs:** Real arguments, no unit. `x` must be at least -1/e for `lambert_w0`, and from -1/e up to but not including 0 for `lambert_wm1`. `sigma` and `gamma` must not be negative, and not both 0.
+- **Result:** The return value is the `int32_t` code. A real function writes one number to `*out`. The four complex functions (`faddeeva_w`, `erf_complex`, `erfc_complex`, `erfi_complex`) take `re` and `im` and write two numbers: `out[0]` is the real part and `out[1]` is the imaginary part, so `out` must hold two values.
+- **Errors:** An argument is outside its limits (invalid input), or the result has no finite value (no value, for example `faddeeva_w(0, -30)`). The function returns a non-zero code and leaves `out` unchanged.
+- **Not in this release:** The measured (`_u` and `_propagate`) forms of these functions are not exported from C yet.
+- **Example:**
+
+  ```c
+  double v, z[2];
+  int32_t code = rm_special_lambert_w0(1.0, &v, NULL);
+  if (code == 0) printf("%.17g\n", v);
+  code = rm_special_faddeeva_w(1.0, 0.5, z, NULL);
+  if (code == 0) printf("%.17g %.17g\n", z[0], z[1]);
+  code = rm_special_voigt_profile(0.0, 1.0, 0.5, &v, NULL);
+  if (code == 0) printf("%.17g\n", v);
+  ```
+
+  Output:
+
+  ```text
+  0.56714329040978384
+  0.35490033286757794 0.34287171913110065
+  0.27895547038929447
+  ```
+
+
+### `chi2_cdf`
+
+- **In plain words:** Gives the chance that a chi-square random value with `k` degrees of freedom is at most `x`.
+
+- **Call:** 
+
+  ```c
+  int32_t rm_special_chi2_cdf(double x, double k, double *out, rm_special_error_detail *detail);
+  int32_t rm_special_chi2_cdf_f32(float x, float k, float *out, rm_special_error_detail *detail);
+  ```
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `double (`float` in `_f32`)` | none | The point. | finite, at least 0 |
+  | `k` | `double (`float` in `_f32`)` | none | Degrees of freedom. | finite, above 0 |
+
+- **Result:** The return value is the `int32_t` code. The number goes to `*out`, of type `double` (`float` in `_f32`), no unit. A value from 0 to 1.
+- **Errors:** An argument is outside its limits (invalid input), or the result has no finite value (no value). The function returns a non-zero code and leaves `*out` unchanged. Correct the argument that the code names. A null `out` gives kind 4 (`null_pointer`).
+- **Example:**
+
+  ```c
+  double v;
+  float f;
+  int32_t code = rm_special_chi2_cdf(3.0, 4.0, &v, NULL);
+  if (code == 0) printf("%.17g\n", v);
+  code = rm_special_chi2_cdf_f32(3.0f, 4.0f, &f, NULL);
+  if (code == 0) printf("%.9g\n", f);
+  ```
+
+  Output:
+
+  ```text
+  0.4421745996289253
+  0.442174613
+  ```
+
+- **Method:** The library calculates the function with the incomplete gamma and incomplete beta functions.
+
+### `chi2_sf`
+
+- **In plain words:** Gives the chance that a chi-square random value with `k` degrees of freedom is more than `x`. Use it for a p-value.
+
+- **Call:** 
+
+  ```c
+  int32_t rm_special_chi2_sf(double x, double k, double *out, rm_special_error_detail *detail);
+  int32_t rm_special_chi2_sf_f32(float x, float k, float *out, rm_special_error_detail *detail);
+  ```
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `double (`float` in `_f32`)` | none | The point. | finite, at least 0 |
+  | `k` | `double (`float` in `_f32`)` | none | Degrees of freedom. | finite, above 0 |
+
+- **Result:** The return value is the `int32_t` code. The number goes to `*out`, of type `double` (`float` in `_f32`), no unit. A value from 0 to 1.
+- **Errors:** An argument is outside its limits (invalid input), or the result has no finite value (no value). The function returns a non-zero code and leaves `*out` unchanged. Correct the argument that the code names. A null `out` gives kind 4 (`null_pointer`).
+- **Example:**
+
+  ```c
+  double v;
+  float f;
+  int32_t code = rm_special_chi2_sf(3.0, 4.0, &v, NULL);
+  if (code == 0) printf("%.17g\n", v);
+  code = rm_special_chi2_sf_f32(3.0f, 4.0f, &f, NULL);
+  if (code == 0) printf("%.9g\n", f);
+  ```
+
+  Output:
+
+  ```text
+  0.55782540037107475
+  0.557825387
+  ```
+
+- **Method:** The library calculates the function with the incomplete gamma and incomplete beta functions.
+
+### `chi_square_quantile`
+
+- **In plain words:** Answers this question: which `x` gives `chi2_cdf(x, k) = p`?
+
+- **Call:** 
+
+  ```c
+  int32_t rm_special_chi_square_quantile(double p, double k, double *out, rm_special_error_detail *detail);
+  int32_t rm_special_chi_square_quantile_f32(float p, float k, float *out, rm_special_error_detail *detail);
+  ```
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `double (`float` in `_f32`)` | none | Lower-tail chance. | finite, from 0 to 1 |
+  | `k` | `double (`float` in `_f32`)` | none | Degrees of freedom. | finite, above 0 |
+
+- **Result:** The return value is the `int32_t` code. The number goes to `*out`, of type `double` (`float` in `_f32`), no unit. A value of 0 or more.
+- **Errors:** An argument is outside its limits (invalid input), or the result has no finite value (no value). The function returns a non-zero code and leaves `*out` unchanged. Correct the argument that the code names. A null `out` gives kind 4 (`null_pointer`).
+- **Example:**
+
+  ```c
+  double v;
+  float f;
+  int32_t code = rm_special_chi_square_quantile(0.5, 4.0, &v, NULL);
+  if (code == 0) printf("%.17g\n", v);
+  code = rm_special_chi_square_quantile_f32(0.5f, 4.0f, &f, NULL);
+  if (code == 0) printf("%.9g\n", f);
+  ```
+
+  Output:
+
+  ```text
+  3.356693980033322
+  3.35669398
+  ```
+
+- **Method:** The library calculates the function with the incomplete gamma and incomplete beta functions.
+
+### `chi_square_quantile_upper`
+
+- **In plain words:** Answers this question: which `x` gives `chi2_sf(x, k) = q`? Use it for a critical value from a small upper-tail chance.
+
+- **Call:** 
+
+  ```c
+  int32_t rm_special_chi_square_quantile_upper(double q, double k, double *out, rm_special_error_detail *detail);
+  int32_t rm_special_chi_square_quantile_upper_f32(float q, float k, float *out, rm_special_error_detail *detail);
+  ```
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `q` | `double (`float` in `_f32`)` | none | Upper-tail chance. | finite, from 0 to 1 |
+  | `k` | `double (`float` in `_f32`)` | none | Degrees of freedom. | finite, above 0 |
+
+- **Result:** The return value is the `int32_t` code. The number goes to `*out`, of type `double` (`float` in `_f32`), no unit. A value of 0 or more.
+- **Errors:** An argument is outside its limits (invalid input), or the result has no finite value (no value). The function returns a non-zero code and leaves `*out` unchanged. Correct the argument that the code names. A null `out` gives kind 4 (`null_pointer`).
+- **Example:**
+
+  ```c
+  double v;
+  float f;
+  int32_t code = rm_special_chi_square_quantile_upper(0.05, 4.0, &v, NULL);
+  if (code == 0) printf("%.17g\n", v);
+  code = rm_special_chi_square_quantile_upper_f32(0.05f, 4.0f, &f, NULL);
+  if (code == 0) printf("%.9g\n", f);
+  ```
+
+  Output:
+
+  ```text
+  9.4877290367811558
+  9.48772907
+  ```
+
+- **Method:** The library calculates the function with the incomplete gamma and incomplete beta functions.
+
+### `gamma_dist_cdf`
+
+- **In plain words:** Gives the chance that a gamma-distributed random value with the given `shape` and `scale` is at most `x`.
+
+- **Call:** 
+
+  ```c
+  int32_t rm_special_gamma_dist_cdf(double x, double shape, double scale, double *out, rm_special_error_detail *detail);
+  int32_t rm_special_gamma_dist_cdf_f32(float x, float shape, float scale, float *out, rm_special_error_detail *detail);
+  ```
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `double (`float` in `_f32`)` | none | The point, in the unit of `scale`. | finite, at least 0 |
+  | `shape` | `double (`float` in `_f32`)` | none | Shape. | finite, above 0 |
+  | `scale` | `double (`float` in `_f32`)` | none | Scale, in the unit of `x`. | finite, above 0 |
+
+- **Result:** The return value is the `int32_t` code. The number goes to `*out`, of type `double` (`float` in `_f32`), no unit. A value from 0 to 1.
+- **Errors:** An argument is outside its limits (invalid input), or the result has no finite value (no value). The function returns a non-zero code and leaves `*out` unchanged. Correct the argument that the code names. A null `out` gives kind 4 (`null_pointer`).
+- **Example:**
+
+  ```c
+  double v;
+  float f;
+  int32_t code = rm_special_gamma_dist_cdf(3.0, 2.0, 1.5, &v, NULL);
+  if (code == 0) printf("%.17g\n", v);
+  code = rm_special_gamma_dist_cdf_f32(3.0f, 2.0f, 1.5f, &f, NULL);
+  if (code == 0) printf("%.9g\n", f);
+  ```
+
+  Output:
+
+  ```text
+  0.59399415029016178
+  0.5939942
+  ```
+
+- **Method:** The library calculates the function with the incomplete gamma and incomplete beta functions.
+
+### `gamma_dist_sf`
+
+- **In plain words:** Gives the chance that a gamma-distributed random value with the given `shape` and `scale` is more than `x`.
+
+- **Call:** 
+
+  ```c
+  int32_t rm_special_gamma_dist_sf(double x, double shape, double scale, double *out, rm_special_error_detail *detail);
+  int32_t rm_special_gamma_dist_sf_f32(float x, float shape, float scale, float *out, rm_special_error_detail *detail);
+  ```
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `double (`float` in `_f32`)` | none | The point, in the unit of `scale`. | finite, at least 0 |
+  | `shape` | `double (`float` in `_f32`)` | none | Shape. | finite, above 0 |
+  | `scale` | `double (`float` in `_f32`)` | none | Scale, in the unit of `x`. | finite, above 0 |
+
+- **Result:** The return value is the `int32_t` code. The number goes to `*out`, of type `double` (`float` in `_f32`), no unit. A value from 0 to 1.
+- **Errors:** An argument is outside its limits (invalid input), or the result has no finite value (no value). The function returns a non-zero code and leaves `*out` unchanged. Correct the argument that the code names. A null `out` gives kind 4 (`null_pointer`).
+- **Example:**
+
+  ```c
+  double v;
+  float f;
+  int32_t code = rm_special_gamma_dist_sf(3.0, 2.0, 1.5, &v, NULL);
+  if (code == 0) printf("%.17g\n", v);
+  code = rm_special_gamma_dist_sf_f32(3.0f, 2.0f, 1.5f, &f, NULL);
+  if (code == 0) printf("%.9g\n", f);
+  ```
+
+  Output:
+
+  ```text
+  0.40600584970983822
+  0.4060058
+  ```
+
+- **Method:** The library calculates the function with the incomplete gamma and incomplete beta functions.
+
+### `gamma_dist_quantile`
+
+- **In plain words:** Answers this question: which `x` gives a gamma lower-tail chance of `p`?
+
+- **Call:** 
+
+  ```c
+  int32_t rm_special_gamma_dist_quantile(double p, double shape, double scale, double *out, rm_special_error_detail *detail);
+  int32_t rm_special_gamma_dist_quantile_f32(float p, float shape, float scale, float *out, rm_special_error_detail *detail);
+  ```
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `double (`float` in `_f32`)` | none | Lower-tail chance. | finite, from 0 to 1 |
+  | `shape` | `double (`float` in `_f32`)` | none | Shape. | finite, above 0 |
+  | `scale` | `double (`float` in `_f32`)` | none | Scale; the result has this unit. | finite, above 0 |
+
+- **Result:** The return value is the `int32_t` code. The number goes to `*out`, of type `double` (`float` in `_f32`), no unit. A value of 0 or more, in the unit of `scale`.
+- **Errors:** An argument is outside its limits (invalid input), or the result has no finite value (no value). The function returns a non-zero code and leaves `*out` unchanged. Correct the argument that the code names. A null `out` gives kind 4 (`null_pointer`).
+- **Example:**
+
+  ```c
+  double v;
+  float f;
+  int32_t code = rm_special_gamma_dist_quantile(0.5, 2.0, 1.5, &v, NULL);
+  if (code == 0) printf("%.17g\n", v);
+  code = rm_special_gamma_dist_quantile_f32(0.5f, 2.0f, 1.5f, &f, NULL);
+  if (code == 0) printf("%.9g\n", f);
+  ```
+
+  Output:
+
+  ```text
+  2.5175204850249915
+  2.51752043
+  ```
+
+- **Method:** The library calculates the function with the incomplete gamma and incomplete beta functions.
+
+### `poisson_cdf`
+
+- **In plain words:** Gives the chance of `k` events or fewer when the mean is `mean`.
+
+- **Call:** 
+
+  ```c
+  int32_t rm_special_poisson_cdf(double k, double mean, double *out, rm_special_error_detail *detail);
+  int32_t rm_special_poisson_cdf_f32(float k, float mean, float *out, rm_special_error_detail *detail);
+  ```
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `k` | `double (`float` in `_f32`)` | none | Event count. | a whole number, at least 0 |
+  | `mean` | `double (`float` in `_f32`)` | none | Mean count. | finite, at least 0 |
+
+- **Result:** The return value is the `int32_t` code. The number goes to `*out`, of type `double` (`float` in `_f32`), no unit. A value from 0 to 1.
+- **Errors:** An argument is outside its limits (invalid input), or the result has no finite value (no value). The function returns a non-zero code and leaves `*out` unchanged. Correct the argument that the code names. A null `out` gives kind 4 (`null_pointer`).
+- **Example:**
+
+  ```c
+  double v;
+  float f;
+  int32_t code = rm_special_poisson_cdf(2.0, 3.0, &v, NULL);
+  if (code == 0) printf("%.17g\n", v);
+  code = rm_special_poisson_cdf_f32(2.0f, 3.0f, &f, NULL);
+  if (code == 0) printf("%.9g\n", f);
+  ```
+
+  Output:
+
+  ```text
+  0.42319008112684375
+  0.423190117
+  ```
+
+- **Method:** The library calculates the function with the incomplete gamma and incomplete beta functions.
+
+### `poisson_sf`
+
+- **In plain words:** Gives the chance of more than `k` events when the mean is `mean`.
+
+- **Call:** 
+
+  ```c
+  int32_t rm_special_poisson_sf(double k, double mean, double *out, rm_special_error_detail *detail);
+  int32_t rm_special_poisson_sf_f32(float k, float mean, float *out, rm_special_error_detail *detail);
+  ```
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `k` | `double (`float` in `_f32`)` | none | Event count. | a whole number, at least 0 |
+  | `mean` | `double (`float` in `_f32`)` | none | Mean count. | finite, at least 0 |
+
+- **Result:** The return value is the `int32_t` code. The number goes to `*out`, of type `double` (`float` in `_f32`), no unit. A value from 0 to 1.
+- **Errors:** An argument is outside its limits (invalid input), or the result has no finite value (no value). The function returns a non-zero code and leaves `*out` unchanged. Correct the argument that the code names. A null `out` gives kind 4 (`null_pointer`).
+- **Example:**
+
+  ```c
+  double v;
+  float f;
+  int32_t code = rm_special_poisson_sf(2.0, 3.0, &v, NULL);
+  if (code == 0) printf("%.17g\n", v);
+  code = rm_special_poisson_sf_f32(2.0f, 3.0f, &f, NULL);
+  if (code == 0) printf("%.9g\n", f);
+  ```
+
+  Output:
+
+  ```text
+  0.57680991887315625
+  0.576809883
+  ```
+
+- **Method:** The library calculates the function with the incomplete gamma and incomplete beta functions.
+
+### `student_t_sf`
+
+- **In plain words:** Gives the upper-tail chance of Student's t distribution with `df` degrees of freedom: the chance of a value above `t`.
+
+- **Call:** 
+
+  ```c
+  int32_t rm_special_student_t_sf(double t, double df, double *out, rm_special_error_detail *detail);
+  int32_t rm_special_student_t_sf_f32(float t, float df, float *out, rm_special_error_detail *detail);
+  ```
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t` | `double (`float` in `_f32`)` | none | The point. | finite |
+  | `df` | `double (`float` in `_f32`)` | none | Degrees of freedom. | finite, above 0 |
+
+- **Result:** The return value is the `int32_t` code. The number goes to `*out`, of type `double` (`float` in `_f32`), no unit. A value from 0 to 1.
+- **Errors:** An argument is outside its limits (invalid input), or the result has no finite value (no value). The function returns a non-zero code and leaves `*out` unchanged. Correct the argument that the code names. A null `out` gives kind 4 (`null_pointer`).
+- **Example:**
+
+  ```c
+  double v;
+  float f;
+  int32_t code = rm_special_student_t_sf(2.0, 5.0, &v, NULL);
+  if (code == 0) printf("%.17g\n", v);
+  code = rm_special_student_t_sf_f32(2.0f, 5.0f, &f, NULL);
+  if (code == 0) printf("%.9g\n", f);
+  ```
+
+  Output:
+
+  ```text
+  0.050969739414929181
+  0.0509697646
+  ```
+
+- **Method:** The library calculates the function with the incomplete gamma and incomplete beta functions.
+
+### `student_t_ppf`
+
+- **In plain words:** Answers this question: which `t` has a lower-tail chance of `p` in Student's t distribution?
+
+- **Call:** 
+
+  ```c
+  int32_t rm_special_student_t_ppf(double p, double df, double *out, rm_special_error_detail *detail);
+  int32_t rm_special_student_t_ppf_f32(float p, float df, float *out, rm_special_error_detail *detail);
+  ```
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `double (`float` in `_f32`)` | none | Lower-tail chance. | finite, from 0 to 1; 0 and 1 give no value |
+  | `df` | `double (`float` in `_f32`)` | none | Degrees of freedom. | finite, above 0 |
+
+- **Result:** The return value is the `int32_t` code. The number goes to `*out`, of type `double` (`float` in `_f32`), no unit. A real number.
+- **Errors:** An argument is outside its limits (invalid input), or the result has no finite value (no value). The function returns a non-zero code and leaves `*out` unchanged. Correct the argument that the code names. A null `out` gives kind 4 (`null_pointer`).
+- **Example:**
+
+  ```c
+  double v;
+  float f;
+  int32_t code = rm_special_student_t_ppf(0.975, 5.0, &v, NULL);
+  if (code == 0) printf("%.17g\n", v);
+  code = rm_special_student_t_ppf_f32(0.975f, 5.0f, &f, NULL);
+  if (code == 0) printf("%.9g\n", f);
+  ```
+
+  Output:
+
+  ```text
+  2.5705818356363141
+  2.57058263
+  ```
+
+- **Method:** The library calculates the function with the incomplete gamma and incomplete beta functions.
+
+### `student_t_two_sided_quantile`
+
+- **In plain words:** Gives the critical value `t` such that a chance of `confidence` lies between `-t` and `t`.
+
+- **Call:** 
+
+  ```c
+  int32_t rm_special_student_t_two_sided_quantile(double confidence, double df, double *out, rm_special_error_detail *detail);
+  int32_t rm_special_student_t_two_sided_quantile_f32(float confidence, float df, float *out, rm_special_error_detail *detail);
+  ```
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `confidence` | `double (`float` in `_f32`)` | none | Two-sided chance. | finite, from 0 to 1 |
+  | `df` | `double (`float` in `_f32`)` | none | Degrees of freedom. | finite, above 0 |
+
+- **Result:** The return value is the `int32_t` code. The number goes to `*out`, of type `double` (`float` in `_f32`), no unit. A value of 0 or more.
+- **Errors:** An argument is outside its limits (invalid input), or the result has no finite value (no value). The function returns a non-zero code and leaves `*out` unchanged. Correct the argument that the code names. A null `out` gives kind 4 (`null_pointer`).
+- **Example:**
+
+  ```c
+  double v;
+  float f;
+  int32_t code = rm_special_student_t_two_sided_quantile(0.95, 5.0, &v, NULL);
+  if (code == 0) printf("%.17g\n", v);
+  code = rm_special_student_t_two_sided_quantile_f32(0.95f, 5.0f, &f, NULL);
+  if (code == 0) printf("%.9g\n", f);
+  ```
+
+  Output:
+
+  ```text
+  2.5705818356363141
+  2.57058263
+  ```
+
+- **Method:** The library calculates the function with the incomplete gamma and incomplete beta functions.
+
+### `f_quantile`
+
+- **In plain words:** Answers this question: which `x` gives `f_cdf(x, d1, d2) = p`?
+
+- **Call:** 
+
+  ```c
+  int32_t rm_special_f_quantile(double p, double d1, double d2, double *out, rm_special_error_detail *detail);
+  int32_t rm_special_f_quantile_f32(float p, float d1, float d2, float *out, rm_special_error_detail *detail);
+  ```
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `double (`float` in `_f32`)` | none | Lower-tail chance. | finite, from 0 to 1 |
+  | `d1` | `double (`float` in `_f32`)` | none | Numerator degrees of freedom. | finite, above 0 |
+  | `d2` | `double (`float` in `_f32`)` | none | Denominator degrees of freedom. | finite, above 0 |
+
+- **Result:** The return value is the `int32_t` code. The number goes to `*out`, of type `double` (`float` in `_f32`), no unit. A value of 0 or more.
+- **Errors:** An argument is outside its limits (invalid input), or the result has no finite value (no value). The function returns a non-zero code and leaves `*out` unchanged. Correct the argument that the code names. A null `out` gives kind 4 (`null_pointer`).
+- **Example:**
+
+  ```c
+  double v;
+  float f;
+  int32_t code = rm_special_f_quantile(0.95, 3.0, 5.0, &v, NULL);
+  if (code == 0) printf("%.17g\n", v);
+  code = rm_special_f_quantile_f32(0.95f, 3.0f, 5.0f, &f, NULL);
+  if (code == 0) printf("%.9g\n", f);
+  ```
+
+  Output:
+
+  ```text
+  5.4094513180564912
+  5.40945101
+  ```
+
+- **Method:** The library calculates the function with the incomplete gamma and incomplete beta functions.
+
+### `f_quantile_upper`
+
+- **In plain words:** Answers this question: which `x` gives `f_sf(x, d1, d2) = q`? Use it for a critical value.
+
+- **Call:** 
+
+  ```c
+  int32_t rm_special_f_quantile_upper(double q, double d1, double d2, double *out, rm_special_error_detail *detail);
+  int32_t rm_special_f_quantile_upper_f32(float q, float d1, float d2, float *out, rm_special_error_detail *detail);
+  ```
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `q` | `double (`float` in `_f32`)` | none | Upper-tail chance. | finite, from 0 to 1 |
+  | `d1` | `double (`float` in `_f32`)` | none | Numerator degrees of freedom. | finite, above 0 |
+  | `d2` | `double (`float` in `_f32`)` | none | Denominator degrees of freedom. | finite, above 0 |
+
+- **Result:** The return value is the `int32_t` code. The number goes to `*out`, of type `double` (`float` in `_f32`), no unit. A value of 0 or more.
+- **Errors:** An argument is outside its limits (invalid input), or the result has no finite value (no value). The function returns a non-zero code and leaves `*out` unchanged. Correct the argument that the code names. A null `out` gives kind 4 (`null_pointer`).
+- **Example:**
+
+  ```c
+  double v;
+  float f;
+  int32_t code = rm_special_f_quantile_upper(0.05, 3.0, 5.0, &v, NULL);
+  if (code == 0) printf("%.17g\n", v);
+  code = rm_special_f_quantile_upper_f32(0.05f, 3.0f, 5.0f, &f, NULL);
+  if (code == 0) printf("%.9g\n", f);
+  ```
+
+  Output:
+
+  ```text
+  5.4094513180564912
+  5.40944767
+  ```
+
+- **Method:** The library calculates the function with the incomplete gamma and incomplete beta functions.
+
+### `binomial_sf`
+
+- **In plain words:** Gives the chance of more than `k` successes in `n` tries when each try succeeds with chance `p`.
+
+- **Call:** 
+
+  ```c
+  int32_t rm_special_binomial_sf(double k, double n, double p, double *out, rm_special_error_detail *detail);
+  int32_t rm_special_binomial_sf_f32(float k, float n, float p, float *out, rm_special_error_detail *detail);
+  ```
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `k` | `double (`float` in `_f32`)` | none | Success count. | a whole number |
+  | `n` | `double (`float` in `_f32`)` | none | Number of tries. | a whole number, at least 0 |
+  | `p` | `double (`float` in `_f32`)` | none | Chance of one success. | finite, from 0 to 1 |
+
+- **Result:** The return value is the `int32_t` code. The number goes to `*out`, of type `double` (`float` in `_f32`), no unit. A value from 0 to 1.
+- **Errors:** An argument is outside its limits (invalid input), or the result has no finite value (no value). The function returns a non-zero code and leaves `*out` unchanged. Correct the argument that the code names. A null `out` gives kind 4 (`null_pointer`).
+- **Example:**
+
+  ```c
+  double v;
+  float f;
+  int32_t code = rm_special_binomial_sf(2.0, 10.0, 0.3, &v, NULL);
+  if (code == 0) printf("%.17g\n", v);
+  code = rm_special_binomial_sf_f32(2.0f, 10.0f, 0.3f, &f, NULL);
+  if (code == 0) printf("%.9g\n", f);
+  ```
+
+  Output:
+
+  ```text
+  0.61721721360000126
+  0.617216945
+  ```
+
+- **Method:** The library calculates the function with the incomplete gamma and incomplete beta functions.
+
+### `neg_binomial_cdf`
+
+- **In plain words:** Gives the chance of `k` failures or fewer before the `r`-th success, when each try succeeds with chance `p`.
+
+- **Call:** 
+
+  ```c
+  int32_t rm_special_neg_binomial_cdf(double k, double r, double p, double *out, rm_special_error_detail *detail);
+  int32_t rm_special_neg_binomial_cdf_f32(float k, float r, float p, float *out, rm_special_error_detail *detail);
+  ```
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `k` | `double (`float` in `_f32`)` | none | Failure count. | a whole number, at least 0 |
+  | `r` | `double (`float` in `_f32`)` | none | Success count to wait for. | finite, above 0 |
+  | `p` | `double (`float` in `_f32`)` | none | Chance of one success. | finite, from 0 to 1 |
+
+- **Result:** The return value is the `int32_t` code. The number goes to `*out`, of type `double` (`float` in `_f32`), no unit. A value from 0 to 1.
+- **Errors:** An argument is outside its limits (invalid input), or the result has no finite value (no value). The function returns a non-zero code and leaves `*out` unchanged. Correct the argument that the code names. A null `out` gives kind 4 (`null_pointer`).
+- **Example:**
+
+  ```c
+  double v;
+  float f;
+  int32_t code = rm_special_neg_binomial_cdf(3.0, 2.0, 0.4, &v, NULL);
+  if (code == 0) printf("%.17g\n", v);
+  code = rm_special_neg_binomial_cdf_f32(3.0f, 2.0f, 0.4f, &f, NULL);
+  if (code == 0) printf("%.9g\n", f);
+  ```
+
+  Output:
+
+  ```text
+  0.66303999999999996
+  0.663039982
+  ```
+
+- **Method:** The library calculates the function with the incomplete gamma and incomplete beta functions.
+
+### Spreadsheet names
+
+This table maps spreadsheet names to the functions of this library, with the argument order of each. Call the function that the table names. The page does not claim equal results.
+
+| Spreadsheet name | Call | Notes |
+|---|---|---|
+| `CHISQ.DIST(x, k, TRUE)` | `chi2_cdf(x, k)` | |
+| `CHISQ.DIST.RT(x, k)` | `chi2_sf(x, k)` | |
+| `CHISQ.INV(p, k)` | `chi_square_quantile(p, k)` | |
+| `CHISQ.INV.RT(q, k)` | `chi_square_quantile_upper(q, k)` | |
+| `T.DIST(t, df, TRUE)` | `student_t_cdf(df, t)` | The argument order differs. |
+| `T.DIST.2T(t, df)` | `2 * student_t_sf(t, df)` | For `t` at least 0. |
+| `T.INV(p, df)` | `student_t_ppf(p, df)` | |
+| `T.INV.2T(a, df)` | `student_t_two_sided_quantile(1 - a, df)` | |
+| `F.DIST(x, d1, d2, TRUE)` | `f_cdf(d1, d2, x)` | The argument order differs. |
+| `F.DIST.RT(x, d1, d2)` | `f_sf(d1, d2, x)` | The argument order differs. |
+| `F.INV(p, d1, d2)` | `f_quantile(p, d1, d2)` | |
+| `F.INV.RT(q, d1, d2)` | `f_quantile_upper(q, d1, d2)` | |
+| `GAMMA.DIST(x, shape, scale, TRUE)` | `gamma_dist_cdf(x, shape, scale)` | |
+| `GAMMA.INV(p, shape, scale)` | `gamma_dist_quantile(p, shape, scale)` | |
+| `POISSON.DIST(k, mean, TRUE)` | `poisson_cdf(k, mean)` | |
+| `BETA.DIST(x, a, b, TRUE)` | `beta_inc(a, b, x)` | The argument order differs. |
+| `BETA.INV(p, a, b)` | `beta_inc_inv(a, b, p)` | The argument order differs. |
+| `BINOM.DIST(k, n, p, TRUE)` | `binomial_cdf(k, n, p)` | |
+| `NEGBINOM.DIST(k, r, p, TRUE)` | `neg_binomial_cdf(k, r, p)` | |
+
+## Bulk calls
+
+`rm_special_call_batch(function, rows, n_inputs, inputs, n_outputs, outputs, row_status)` runs one
+function of the bulk table for `rows` rows in `f64`. `inputs` is an array of `n_inputs` pointers and
+`outputs` an array of one pointer; each points to `rows` values. `row_status` has `rows` entries.
+A bad row gets NaN and a status that is not 0; each value has the bits of the plain call. An error in
+the call itself (an unknown id, a wrong column count: code 1; a null pointer: code 4) is found before any
+value is written. `rm_special_function_id(name, &id)` gives the id of a name (0 and `*id` written), or
+code 1 for an unknown name and nothing written. `rm_special_function_count`, `rm_special_function_arity`
+and `rm_special_function_name` describe the table.
+
+See the [bulk data guide](guide/bulk-data.md) for examples (one column, a constant input, failed rows, chunks, threads) and [benchmarks](benchmarks.md#bulk-calls).
 
 ## Errors
 
