@@ -42,12 +42,6 @@ fn every_perl_function_has_a_propagate_export() {
         "fermi_dirac_three_halves",
         "bose_einstein",
     ];
-<<<<<<< HEAD
-    for name in names
-        .iter()
-        .filter(|n| !plain_only.contains(&n.as_str()) && !has_no_uncertain_form(n))
-    {
-=======
     // The distribution functions have no measured form yet (docs/expansion/distribution-functions-rs.md).
     let plain_prefixes = [
         "chi2_",
@@ -64,7 +58,6 @@ fn every_perl_function_has_a_propagate_export() {
             && !has_no_uncertain_form(n)
             && !plain_prefixes.iter().any(|p| n.starts_with(p))
     }) {
->>>>>>> origin/dev-001
         for suffix in ["", "_f32"] {
             let symbol = format!("rm_special_{name}_propagate{suffix}(");
             assert!(header.contains(&symbol), "header lacks {symbol}");
