@@ -115,6 +115,8 @@ LANGUAGE_MARKERS = {
     "rust": ("src/bulk.rs", "pub fn call_batch("),
     "c": ("capi/src/bulk.rs", "fn rm_special_call_batch("),
     "python": ("python/pyrmathspecial/_bulk.py", "def call_batch("),
+    "r": ("r/src/ricemath.c", "rm_special_call_batch("),
+    "matlab": ("matlab/src/mex_core.c", "rm_special_call_batch("),
 }
 
 
