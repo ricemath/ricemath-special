@@ -2,12 +2,13 @@
 //! stored results; chunks, four threads with merge, all rows failed, zero rows, no result column
 //! and no allocation, and the plain call unchanged.
 
+use core::alloc::{GlobalAlloc, Layout};
+use core::cell::Cell;
 use num_core::bulk::{BulkStatistics, Groups, Histogram, LimitCount, RunningSummary};
 use ricemath_special::bulk::{
     BatchError, call_batch, call_batch_stats, call_batch_stats_f32, function_id,
 };
-use std::alloc::{GlobalAlloc, Layout, System};
-use std::cell::Cell;
+use std::alloc::System;
 
 // Counts the allocations of the current thread, so a test can show that a call allocates nothing.
 struct Counting;
@@ -39,7 +40,7 @@ fn inputs(n: usize) -> Vec<f64> {
             if i % 7 == 3 {
                 f64::NAN
             } else {
-                i as f64 * 0.004 - 2.0
+                fl(i) * 0.004 - 2.0
             }
         })
         .collect()
@@ -76,7 +77,7 @@ fn second_pass(v: &[Option<f64>]) -> Pass {
         .enumerate()
         .filter_map(|(i, x)| x.map(|x| (i as u64, x)))
         .collect();
-    let n = good.len() as f64;
+    let n = fl(good.len());
     let mean = good.iter().map(|g| g.1).sum::<f64>() / n;
     let var = good.iter().map(|g| (g.1 - mean).powi(2)).sum::<f64>() / (n - 1.0);
     let mut min = good[0];
@@ -183,7 +184,9 @@ fn chunks_agree_with_one_call() {
 fn each_group_has_its_summary() {
     let x = inputs(500);
     let v = stored(&x);
-    let ids: Vec<u32> = (0..x.len()).map(|i| (i % 3) as u32).collect();
+    let ids: Vec<u32> = (0..x.len())
+        .map(|i| u32::try_from(i % 3).unwrap())
+        .collect();
     let mut sums = [RunningSummary::new(); 3];
     let mut stats = BulkStatistics {
         groups: Some(Groups {
@@ -206,8 +209,8 @@ fn each_group_has_its_summary() {
         assert!(close(s.std_dev().unwrap(), p.sd));
         // The row of the extremes is the row in the whole file.
         let rows: Vec<usize> = (0..x.len()).filter(|i| i % 3 == g).collect();
-        assert_eq!(s.max().unwrap().0 as usize, rows[p.max.0 as usize]);
-        assert_eq!(s.min().unwrap().0 as usize, rows[p.min.0 as usize]);
+        assert_eq!(idx(s.max().unwrap().0), rows[idx(p.max.0)]);
+        assert_eq!(idx(s.min().unwrap().0), rows[idx(p.min.0)]);
     }
 }
 
@@ -357,7 +360,15 @@ fn errors_in_the_call_and_f32() {
     assert_eq!(e, Err(BatchError::Length));
     let e = call_batch_stats(erf_id(), &[&x, &x], 10, 0, None, None, &mut stats);
     assert_eq!(e, Err(BatchError::InputCount));
-    let xf: Vec<f32> = x.iter().map(|v| *v as f32).collect();
+    let xf: Vec<f32> = (0..10_u8)
+        .map(|i| {
+            if i % 7 == 3 {
+                f32::NAN
+            } else {
+                f32::from(i) * 0.004 - 2.0
+            }
+        })
+        .collect();
     let mut s = RunningSummary::new();
     let mut stats = BulkStatistics {
         summary: Some(&mut s),
@@ -379,4 +390,12 @@ fn plain_call_is_unchanged() {
             Err(_) => assert!(*s != 0 && o.is_nan()),
         }
     }
+}
+
+fn fl(i: usize) -> f64 {
+    f64::from(u32::try_from(i).unwrap())
+}
+
+fn idx(r: u64) -> usize {
+    usize::try_from(r).unwrap()
 }
