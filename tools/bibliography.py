@@ -376,7 +376,7 @@ def render_readme(root: pathlib.Path, d: "Data") -> str | None:
     total, done, gaps = counts(d)
     line = (
         f"{done} of {total} public functions show a complete source and method; "
-        f"{gaps} are in the gap list ([sources](docs/pages/bibliography.md))."
+        f"{gaps} are in the gap list ([sources](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/bibliography.md))."
     )
     head, rest = text.split(BEGIN, 1)
     _, tail = rest.split(END, 1)

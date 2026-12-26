@@ -30,7 +30,7 @@ The library needs no other package. It allocates no memory and it works without 
 - **Invalid input:** an input that the function does not accept, for example NaN (not a number) or a value out of range.
 
 <!-- bibliography:begin -->
-14 of 351 public functions show a complete source and method; 337 are in the gap list ([sources](docs/pages/bibliography.md)).
+14 of 351 public functions show a complete source and method; 337 are in the gap list ([sources](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/bibliography.md)).
 <!-- bibliography:end -->
 
 ## Install
