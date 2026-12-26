@@ -1,6 +1,6 @@
 {
   "functions_with_bulk_call": 47,
-  "languages": ["c", "go", "javascript", "matlab", "python", "r", "rust"],
+  "languages": ["c", "csharp", "fortran", "go", "java", "javascript", "matlab", "python", "r", "rust"],
   "command": {
     "rust": "cargo bench --offline --locked --bench bulk_calls",
     "r": "RICEMATH_SPECIAL_INCLUDE=$PWD/capi/include RICEMATH_SPECIAL_LIBRARY=$PWD/target/release/libricemath_special_capi.a R CMD INSTALL r",

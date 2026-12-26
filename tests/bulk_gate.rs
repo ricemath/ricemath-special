@@ -154,6 +154,9 @@ fn the_facts_file_equals_the_code_and_a_wrong_count_fails() {
         "matlab/src",
         "go",
         "wasm/js",
+        "java/src/main/java/com/ricemath/special",
+        "csharp/src",
+        "fortran/src",
     ] {
         fs::create_dir_all(dir.join(d)).unwrap();
     }
@@ -168,6 +171,9 @@ fn the_facts_file_equals_the_code_and_a_wrong_count_fails() {
         "matlab/src/mex_core.c",
         "go/bulk.go",
         "wasm/js/special.js",
+        "java/src/main/java/com/ricemath/special/Native.java",
+        "csharp/src/BulkCall.cs",
+        "fortran/src/ricemath_special.f90",
     ] {
         fs::copy(root().join(f), dir.join(f)).unwrap();
     }

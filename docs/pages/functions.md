@@ -107,7 +107,7 @@ Functions that extend the factorial.
 
 **How it fits:** Call [ln_gamma](#ln_gamma) and [gamma_sign](#gamma_sign) instead when the value is too big to store. [beta](#beta), [gamma_ratio](#gamma_ratio) and [pochhammer](#pochhammer) build on it.
 
-**Sources:** `spec/gamma.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+**Sources:** `spec/gamma.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
 ### ln_gamma
@@ -129,7 +129,7 @@ Functions that extend the factorial.
 
 **How it fits:** Use it with [gamma_sign](#gamma_sign) to rebuild the signed value that [gamma](#gamma) would give. [ln_beta](#ln_beta) is the same idea for the beta function.
 
-**Sources:** `spec/gamma.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+**Sources:** `spec/gamma.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
 ### gamma_sign
@@ -151,7 +151,7 @@ Functions that extend the factorial.
 
 **How it fits:** Pair it with [ln_gamma](#ln_gamma): the sign from this function times exp of the logarithm gives gamma. [gamma](#gamma) gives both in one value when that value fits the type.
 
-**Sources:** `spec/gamma.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+**Sources:** `spec/gamma.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
 ### digamma
@@ -218,7 +218,7 @@ Functions that combine two gamma values.
 
 **How it fits:** It is built from [gamma](#gamma). Use [ln_beta](#ln_beta) when the value is very small or very large, and [beta_inc](#beta_inc) for the chance up to a limit.
 
-**Sources:** `spec/beta.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+**Sources:** `spec/beta.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
 ### ln_beta
@@ -241,7 +241,7 @@ Functions that combine two gamma values.
 
 **How it fits:** [beta](#beta) gives the plain value. [ln_gamma](#ln_gamma) is the one-argument version of the same idea.
 
-**Sources:** `spec/beta.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+**Sources:** `spec/beta.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
 ### gamma_ratio
@@ -264,7 +264,7 @@ Functions that combine two gamma values.
 
 **How it fits:** It uses the same code as [gamma](#gamma) and [ln_gamma](#ln_gamma). [pochhammer](#pochhammer) is the better choice for gamma(x + n) over gamma(x).
 
-**Sources:** `spec/gamma_ratio.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+**Sources:** `spec/gamma_ratio.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
 ### pochhammer
@@ -287,7 +287,7 @@ Functions that combine two gamma values.
 
 **How it fits:** It is a safer form of [gamma_ratio](#gamma_ratio) when `n` is small next to `x`. It also uses [gamma](#gamma) code.
 
-**Sources:** `spec/gamma_ratio.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+**Sources:** `spec/gamma_ratio.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
 ## Confluent hypergeometric functions
@@ -506,7 +506,7 @@ Functions about the normal curve.
 
 **How it fits:** [erfc](#erfc) gives the tail. [erf_inv](#erf_inv) runs it backward. `normal_cdf` (module `erfcx`) is the same curve for the standard normal distribution.
 
-**Sources:** `spec/erf.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+**Sources:** `spec/erf.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
 ### erfc
@@ -528,7 +528,7 @@ Functions about the normal curve.
 
 **How it fits:** Use it in place of `1 - erf(x)` for large `x`. [erfcx](#erfcx) goes further when even [erfc](#erfc) underflows. [erfc_inv](#erfc_inv) runs it backward.
 
-**Sources:** `spec/erf.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+**Sources:** `spec/erf.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
 ### erfcx
@@ -550,7 +550,7 @@ Functions about the normal curve.
 
 **How it fits:** It extends [erfc](#erfc) to a wider range. [erfc_inv](#erfc_inv) calls it inside its solver. `ln_erfc` (module `erfcx`) gives the logarithm.
 
-**Sources:** `spec/erfcx.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+**Sources:** `spec/erfcx.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
 ### dawson
@@ -572,7 +572,7 @@ Functions about the normal curve.
 
 **How it fits:** It is a relative of [erfcx](#erfcx): `erfi` (module `erfcx`) is 2 exp(x squared) dawson(x) over sqrt(pi).
 
-**Sources:** `spec/dawson.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+**Sources:** `spec/dawson.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
 ### erf_inv
@@ -594,7 +594,7 @@ Functions about the normal curve.
 
 **How it fits:** It is the inverse of [erf](#erf). For a tail chance that you know with full accuracy, call [erfc_inv](#erfc_inv). `normal_quantile` (module `erf_inv`) works with the normal curve directly.
 
-**Sources:** `spec/erf_inv.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+**Sources:** `spec/erf_inv.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
 ### erfc_inv
@@ -616,7 +616,7 @@ Functions about the normal curve.
 
 **How it fits:** It is the inverse of [erfc](#erfc). [erf_inv](#erf_inv) calls it for `p` near 1. `normal_quantile_upper` (module `erf_inv`) works with the normal curve directly.
 
-**Sources:** `spec/erf_inv.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+**Sources:** `spec/erf_inv.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
 ## Incomplete gamma functions
@@ -643,7 +643,7 @@ Chances for the gamma distribution, and their inverses.
 
 **How it fits:** [gamma_q](#gamma_q) is the other tail, and the two add up to 1. [gamma_p_inv](#gamma_p_inv) runs it backward. It builds on the code of [ln_gamma](#ln_gamma).
 
-**Sources:** `spec/incomplete_gamma.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+**Sources:** `spec/incomplete_gamma.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
 ### gamma_q
@@ -666,7 +666,7 @@ Chances for the gamma distribution, and their inverses.
 
 **How it fits:** Use it when you need the upper tail and [gamma_p](#gamma_p) when you need the lower tail. [gamma_q_inv](#gamma_q_inv) runs it backward.
 
-**Sources:** `spec/incomplete_gamma.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+**Sources:** `spec/incomplete_gamma.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
 ### gamma_p_inv
@@ -689,7 +689,7 @@ Chances for the gamma distribution, and their inverses.
 
 **How it fits:** It is the inverse of [gamma_p](#gamma_p). Use [gamma_q_inv](#gamma_q_inv) when you know the upper tail.
 
-**Sources:** `spec/gamma_inv.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+**Sources:** `spec/gamma_inv.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
 ### gamma_q_inv
@@ -712,7 +712,7 @@ Chances for the gamma distribution, and their inverses.
 
 **How it fits:** It is the inverse of [gamma_q](#gamma_q). [gamma_p_inv](#gamma_p_inv) takes the lower tail instead.
 
-**Sources:** `spec/gamma_inv.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+**Sources:** `spec/gamma_inv.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
 ## Incomplete beta functions
@@ -907,7 +907,7 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 
 **How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
 
-**Sources:** `spec/bessel.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+**Sources:** `spec/bessel.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
 ### bessel_j1
@@ -929,7 +929,7 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 
 **How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
 
-**Sources:** `spec/bessel.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+**Sources:** `spec/bessel.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
 ### bessel_yn
@@ -971,7 +971,7 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 
 **How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
 
-**Sources:** `spec/bessel.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+**Sources:** `spec/bessel.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
 ### bessel_y1
@@ -993,7 +993,7 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 
 **How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
 
-**Sources:** `spec/bessel.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+**Sources:** `spec/bessel.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
 ### bessel_in
@@ -1035,7 +1035,7 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 
 **How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
 
-**Sources:** `spec/bessel.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+**Sources:** `spec/bessel.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
 ### bessel_i1
@@ -1057,7 +1057,7 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 
 **How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
 
-**Sources:** `spec/bessel.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+**Sources:** `spec/bessel.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
 ### bessel_ine
@@ -1099,7 +1099,7 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 
 **How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
 
-**Sources:** `spec/bessel.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+**Sources:** `spec/bessel.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
 ### bessel_i1e
@@ -1121,7 +1121,7 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 
 **How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
 
-**Sources:** `spec/bessel.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+**Sources:** `spec/bessel.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
 ### bessel_kn
@@ -1163,7 +1163,7 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 
 **How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
 
-**Sources:** `spec/bessel.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+**Sources:** `spec/bessel.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
 ### bessel_k1
@@ -1185,7 +1185,7 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 
 **How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
 
-**Sources:** `spec/bessel.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+**Sources:** `spec/bessel.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
 ### bessel_kne
@@ -1227,7 +1227,7 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 
 **How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
 
-**Sources:** `spec/bessel.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+**Sources:** `spec/bessel.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
 ### bessel_k1e
@@ -1249,7 +1249,7 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 
 **How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
 
-**Sources:** `spec/bessel.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+**Sources:** `spec/bessel.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
 ### spherical_bessel_j
@@ -2417,7 +2417,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **How it fits:** Real-order companion of [bessel_in](#bessel_in) and [bessel_kn](#bessel_kn).
 
-**Sources:** `spec/bessel_real.yaml`: a citation of the spec was read. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+**Sources:** `spec/bessel_real.yaml`: a citation of the spec was read. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
 ### bessel_j_nu
@@ -2442,7 +2442,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Uncertain form:** none. `bessel_j_nu` takes plain numbers only. The form with an uncertainty in `x` is `bessel_j_nu_u`.
 
-**Sources:** `spec/bessel_real_jy.yaml`: a citation of the spec was read. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+**Sources:** `spec/bessel_real_jy.yaml`: a citation of the spec was read. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
 ### bessel_y_nu
@@ -2467,7 +2467,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Uncertain form:** none. `bessel_y_nu` takes plain numbers only. The form with an uncertainty in `x` is `bessel_y_nu_u`.
 
-**Sources:** `spec/bessel_real_jy.yaml`: a citation of the spec was read. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+**Sources:** `spec/bessel_real_jy.yaml`: a citation of the spec was read. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
 ### bessel_jy_nu
@@ -2512,7 +2512,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **How it fits:** Real-order companion of [bessel_in](#bessel_in) and [bessel_kn](#bessel_kn).
 
-**Sources:** `spec/bessel_real.yaml`: a citation of the spec was read. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+**Sources:** `spec/bessel_real.yaml`: a citation of the spec was read. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
 ### bessel_i_nu_scaled
@@ -2535,7 +2535,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **How it fits:** Real-order companion of [bessel_in](#bessel_in) and [bessel_kn](#bessel_kn).
 
-**Sources:** `spec/bessel_real.yaml`: a citation of the spec was read. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+**Sources:** `spec/bessel_real.yaml`: a citation of the spec was read. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
 ### bessel_k_nu_scaled
@@ -2558,7 +2558,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **How it fits:** Real-order companion of [bessel_in](#bessel_in) and [bessel_kn](#bessel_kn).
 
-**Sources:** `spec/bessel_real.yaml`: a citation of the spec was read. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+**Sources:** `spec/bessel_real.yaml`: a citation of the spec was read. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
 ### bessel_ik_nu
@@ -3637,7 +3637,8 @@ These functions are in the modules `ricemath_special::fresnel` and `ricemath_spe
 - C: all 19 functions, each with an `_f32` form. These are `fresnel_c`, `fresnel_s`, `fresnel_f`, `fresnel_g`, `sin_integral`, `sin_integral_si`, `cos_integral`, `cos_integral_cin`, `sinh_integral`, `cosh_integral`, `trig_integral_f`, `trig_integral_g`, `expint_ein`, `expint_ei`, `expint_ei_scaled`, `log_integral`, `log_integral_offset`, and the pairs `fresnel` and `sin_cos_integral`. A pair has two out-pointers `out_a` and `out_b`: `(S, C)` for `fresnel` and `(Si, Ci)` for `sin_cos_integral`. Call `rm_special_fresnel_c(1.0, &y, NULL)` first; it gives `0.7798934003768228`.
 - Python: all 19 functions with `_f32` forms, through ctypes and pyo3. A pair is a tuple of two floats, for example `special.fresnel(1.0)`.
 - R and MATLAB and Octave: the 17 single-result functions. They are not offered for the two pairs `fresnel` and `sin_cos_integral`: the generators of these two languages read only functions with one result pointer.
-- Not yet added: C#, Java, Perl, Fortran, COBOL and the Excel XLL. Their generators or hand-written wrappers do not yet know the new C functions.
+- Not yet added: C#, Java, Fortran, COBOL and the Excel XLL. Their generators or hand-written wrappers do not yet know the new C functions.
+- Perl: the 34 Airy and Bessel functions of the C library are in `Math::RiceMath::Special`, each with an `_f32` form: the single-result functions return one number; `airy`, `airy_scaled`, the `*_zeros` functions and the `*_fill` functions return a list. The C library has no uncertain form for them, so a `{ value, std_dev }` record gives `InvalidInput`. See docs/perl.md.
 
 **Errors:** An input outside the limits gives the status `invalid_input`; a result that overflows gives `no_value`. A null out-pointer gives `null_pointer` and writes nothing. A panic never crosses the C call.
 
@@ -3836,7 +3837,7 @@ These functions of the bulk table have a short section here: a plain-words line,
 
 **Inputs:** `n`, `k`. The value and the failures are those of the plain function `binomial`.
 
-**Sources:** `spec/binomial.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+**Sources:** `spec/binomial.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
 #### ln_binomial
@@ -3845,7 +3846,7 @@ These functions of the bulk table have a short section here: a plain-words line,
 
 **Inputs:** `n`, `k`. The value and the failures are those of the plain function `ln_binomial`.
 
-**Sources:** `spec/binomial.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+**Sources:** `spec/binomial.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
 #### ln_pochhammer
@@ -3854,7 +3855,7 @@ These functions of the bulk table have a short section here: a plain-words line,
 
 **Inputs:** `x`, `n`. The value and the failures are those of the plain function `ln_pochhammer`.
 
-**Sources:** `spec/binomial.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+**Sources:** `spec/binomial.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
 #### expint_e1
@@ -3863,7 +3864,7 @@ These functions of the bulk table have a short section here: a plain-words line,
 
 **Inputs:** `x`. The value and the failures are those of the plain function `expint_e1`.
 
-**Sources:** `spec/expint.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+**Sources:** `spec/expint.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
 #### student_t_cdf
@@ -3872,7 +3873,7 @@ These functions of the bulk table have a short section here: a plain-words line,
 
 **Inputs:** `df`, `t`. The value and the failures are those of the plain function `student_t_cdf`.
 
-**Sources:** `spec/beta_distributions.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+**Sources:** `spec/beta_distributions.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
 #### normal_quantile
@@ -3881,7 +3882,7 @@ These functions of the bulk table have a short section here: a plain-words line,
 
 **Inputs:** `p`. The value and the failures are those of the plain function `normal_quantile`.
 
-**Sources:** `spec/normal_quantile.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+**Sources:** `spec/normal_quantile.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
 #### normal_quantile_upper
@@ -3890,7 +3891,7 @@ These functions of the bulk table have a short section here: a plain-words line,
 
 **Inputs:** `q`. The value and the failures are those of the plain function `normal_quantile_upper`.
 
-**Sources:** `spec/normal_quantile.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+**Sources:** `spec/normal_quantile.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
 #### ln_normal_quantile
@@ -3899,7 +3900,7 @@ These functions of the bulk table have a short section here: a plain-words line,
 
 **Inputs:** `ln_p`. The value and the failures are those of the plain function `ln_normal_quantile`.
 
-**Sources:** `spec/normal_quantile.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+**Sources:** `spec/normal_quantile.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
 #### erfi
@@ -3908,7 +3909,7 @@ These functions of the bulk table have a short section here: a plain-words line,
 
 **Inputs:** `x`. The value and the failures are those of the plain function `erfi`.
 
-**Sources:** `spec/erfi_normal.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+**Sources:** `spec/erfi_normal.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
 #### ln_erfc
@@ -3917,7 +3918,7 @@ These functions of the bulk table have a short section here: a plain-words line,
 
 **Inputs:** `x`. The value and the failures are those of the plain function `ln_erfc`.
 
-**Sources:** `spec/erfi_normal.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+**Sources:** `spec/erfi_normal.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
 #### normal_cdf
@@ -3926,7 +3927,7 @@ These functions of the bulk table have a short section here: a plain-words line,
 
 **Inputs:** `x`. The value and the failures are those of the plain function `normal_cdf`.
 
-**Sources:** `spec/erfi_normal.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+**Sources:** `spec/erfi_normal.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
 #### ln_normal_cdf
@@ -3935,5 +3936,5 @@ These functions of the bulk table have a short section here: a plain-words line,
 
 **Inputs:** `x`. The value and the failures are those of the plain function `ln_normal_cdf`.
 
-**Sources:** `spec/erfi_normal.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+**Sources:** `spec/erfi_normal.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
