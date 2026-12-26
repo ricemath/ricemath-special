@@ -154,6 +154,14 @@ for domains. Function Wizard labels are generic; the table gives their meanings.
 | `SPECIAL.LOGIT` | `p` | `rm_special_logit` |
 | `SPECIAL.SPHERICAL_BESSEL_J` | `n, x` | `rm_special_spherical_bessel_j` |
 | `SPECIAL.SPHERICAL_BESSEL_Y` | `n, x` | `rm_special_spherical_bessel_y` |
+| `SPECIAL.LOGSUBEXP` | `a`, `b` | `rm_special_logsubexp` |
+| `SPECIAL.POWM1` | `a`, `b` | `rm_special_powm1` |
+| `SPECIAL.REL_ENTR` | `a`, `b` | `rm_special_rel_entr` |
+| `SPECIAL.SINC` | `x` | `rm_special_sinc` |
+| `SPECIAL.SINC_PI` | `x` | `rm_special_sinc_pi` |
+| `SPECIAL.SQRT1PM1` | `x` | `rm_special_sqrt1pm1` |
+| `SPECIAL.XLOG1PY` | `a`, `b` | `rm_special_xlog1py` |
+| `SPECIAL.XLOGY` | `a`, `b` | `rm_special_xlogy` |
 | `SPECIAL.AIRY` | `x` | `rm_special_airy` |
 | `SPECIAL.AIRY_SCALED` | `x` | `rm_special_airy_scaled` |
 | `SPECIAL.AIRY_AI_ZEROS` | `len` | `rm_special_airy_ai_zeros` |
@@ -170,6 +178,13 @@ for domains. Function Wizard labels are generic; the table gives their meanings.
 The Airy, Bessel and stable helper functions follow the same rules. `SPECIAL.LOGIT` takes a
 probability `p` in [0, 1]; `SPECIAL.LOG1MEXP` takes `x` below 0. These functions have no `_U`
 form, because the C library has none for them.
+
+Eight more stable helper functions have a row: `SPECIAL.LOGSUBEXP`, `SPECIAL.POWM1`,
+`SPECIAL.REL_ENTR`, `SPECIAL.SINC`, `SPECIAL.SINC_PI`, `SPECIAL.SQRT1PM1`, `SPECIAL.XLOG1PY` and
+`SPECIAL.XLOGY`. An input outside the domain gives `#NUM!`, for example `SPECIAL.SQRT1PM1(-2)`, `SPECIAL.LOGSUBEXP(0, 1)` and `SPECIAL.POWM1(-2, 0.5)`.
+`SPECIAL.LOGSUMEXP` and `SPECIAL.LOGSUMEXP_WEIGHTED` are not in the XLL: they take a vector of
+values (and a vector of weights), and each XLL row takes scalar numbers. Use `SPECIAL.LOGADDEXP`
+for two values, or the C library for a vector.
 
 Six rows return a list that Excel spills: `SPECIAL.AIRY` and `SPECIAL.AIRY_SCALED` give one row
 of 4 cells (Ai, Ai', Bi, Bi'); the four `SPECIAL.AIRY_*_ZEROS` functions give one column of the

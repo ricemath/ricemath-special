@@ -21,10 +21,28 @@ const STABLE: &[&str] = &[
     "log_expit",
     "logaddexp",
     "logit",
+    "logsubexp",
+    "logsumexp",
+    "logsumexp_weighted",
+    "powm1",
+    "rel_entr",
+    "sinc",
+    "sinc_pi",
+    "sqrt1pm1",
+    "xlog1py",
+    "xlogy",
 ];
 
 /// Functions with no XLL row, each with its reason.
 const EXCEPTIONS: &[(&str, &str)] = &[
+    (
+        "logsumexp",
+        "takes a vector of values (a pointer and a length); every XLL row takes scalar numbers, and logaddexp gives the pair form",
+    ),
+    (
+        "logsumexp_weighted",
+        "takes two vectors (values and weights) and a pointer for the sign; every XLL row takes scalar numbers",
+    ),
     (
         "bessel_jn",
         "takes a signed 32-bit order; the XLL order shape is unsigned, and bessel_j_fill gives the orders 0 to len-1",
@@ -141,7 +159,7 @@ fn every_family_function_is_in_the_xll() {
         return;
     }
     let header = header_functions(&read("capi/include/ricemath_special.h"));
-    assert!(header.len() >= 48, "header names found: {}", header.len());
+    assert!(header.len() >= 56, "header names found: {}", header.len());
     let found = problems(
         &header,
         &xll_names(),
