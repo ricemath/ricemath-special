@@ -41,7 +41,7 @@ def public_functions(root):
     for path in files:
         if "generated" in path.parts or path.name == "lib.rs":
             continue
-        for name in re.findall(r"^pub fn (\w+)", path.read_text(encoding="utf-8"), re.M):
+        for name in re.findall(r"^pub fn (\w+)", path.read_text(encoding="utf-8"), re.MULTILINE):
             result.setdefault(name, path)
     return result
 
@@ -77,7 +77,7 @@ def headings(path):
         return set()
     return {
         anchor(m)
-        for m in re.findall(r"^#{1,6}\s+(.*?)\s*$", path.read_text(encoding="utf-8"), re.M)
+        for m in re.findall(r"^#{1,6}\s+(.*?)\s*$", path.read_text(encoding="utf-8"), re.MULTILINE)
     }
 
 
@@ -119,8 +119,8 @@ def spec_work_reads(root):
         text = spec.read_text(encoding="utf-8")
         cite = text.split("\ncitations:", 1)[-1].split("\nvalidation:", 1)[0]
         for item in re.split(r"\n  - ", "\n" + cite):
-            w = re.search(r"^\s*work:\s*(\S+)", item, re.M)
-            r = re.search(r"^\s*read:\s*(\w+)", item, re.M)
+            w = re.search(r"^\s*work:\s*(\S+)", item, re.MULTILINE)
+            r = re.search(r"^\s*read:\s*(\w+)", item, re.MULTILINE)
             if w and r:
                 yield spec.name, w.group(1).strip("\"'"), r.group(1)
 
