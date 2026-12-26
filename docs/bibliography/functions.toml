@@ -1,0 +1,488 @@
+["airy_ai"]
+kind = "textbook"
+method = "docs/methods/airy.md#airy_ai"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["airy_aip"]
+kind = "textbook"
+method = "docs/methods/airy.md#airy_aip"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["airy_bi"]
+kind = "textbook"
+method = "docs/methods/airy.md#airy_bi"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["airy_bip"]
+kind = "textbook"
+method = "docs/methods/airy.md#airy_bip"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["airy_aie"]
+kind = "textbook"
+method = "docs/methods/airy.md#airy_aie"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["airy_aipe"]
+kind = "textbook"
+method = "docs/methods/airy.md#airy_aipe"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["airy_bie"]
+kind = "textbook"
+method = "docs/methods/airy.md#airy_bie"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["airy_bipe"]
+kind = "textbook"
+method = "docs/methods/airy.md#airy_bipe"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["airy"]
+kind = "textbook"
+method = "docs/methods/airy.md#airy"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["airy_scaled"]
+kind = "textbook"
+method = "docs/methods/airy.md#airy_scaled"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["airy_ai_zeros"]
+kind = "algorithm"
+method = "docs/methods/airy.md#airy_ai_zeros"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["airy_aip_zeros"]
+kind = "algorithm"
+method = "docs/methods/airy.md#airy_aip_zeros"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["airy_bi_zeros"]
+kind = "algorithm"
+method = "docs/methods/airy.md#airy_bi_zeros"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["airy_bip_zeros"]
+kind = "algorithm"
+method = "docs/methods/airy.md#airy_bip_zeros"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["bessel_jn"]
+kind = "textbook"
+method = "docs/methods/bessel.md#bessel_jn"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["bessel_j0"]
+kind = "textbook"
+method = "docs/methods/bessel.md#bessel_j0"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["bessel_j1"]
+kind = "textbook"
+method = "docs/methods/bessel.md#bessel_j1"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["bessel_yn"]
+kind = "textbook"
+method = "docs/methods/bessel.md#bessel_yn"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["bessel_y0"]
+kind = "textbook"
+method = "docs/methods/bessel.md#bessel_y0"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["bessel_y1"]
+kind = "textbook"
+method = "docs/methods/bessel.md#bessel_y1"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["bessel_in"]
+kind = "textbook"
+method = "docs/methods/bessel.md#bessel_in"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["bessel_ine"]
+kind = "textbook"
+method = "docs/methods/bessel.md#bessel_ine"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["bessel_i0"]
+kind = "textbook"
+method = "docs/methods/bessel.md#bessel_i0"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["bessel_i1"]
+kind = "textbook"
+method = "docs/methods/bessel.md#bessel_i1"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["bessel_i0e"]
+kind = "textbook"
+method = "docs/methods/bessel.md#bessel_i0e"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["bessel_i1e"]
+kind = "textbook"
+method = "docs/methods/bessel.md#bessel_i1e"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["bessel_kn"]
+kind = "textbook"
+method = "docs/methods/bessel.md#bessel_kn"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["bessel_kne"]
+kind = "textbook"
+method = "docs/methods/bessel.md#bessel_kne"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["bessel_k0"]
+kind = "textbook"
+method = "docs/methods/bessel.md#bessel_k0"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["bessel_k1"]
+kind = "textbook"
+method = "docs/methods/bessel.md#bessel_k1"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["bessel_k0e"]
+kind = "textbook"
+method = "docs/methods/bessel.md#bessel_k0e"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["bessel_k1e"]
+kind = "textbook"
+method = "docs/methods/bessel.md#bessel_k1e"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["spherical_bessel_j"]
+kind = "textbook"
+method = "docs/methods/bessel.md#spherical_bessel_j"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["spherical_bessel_y"]
+kind = "textbook"
+method = "docs/methods/bessel.md#spherical_bessel_y"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["bessel_j_fill"]
+kind = "algorithm"
+method = "docs/methods/bessel.md#bessel_j_fill"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["bessel_y_fill"]
+kind = "algorithm"
+method = "docs/methods/bessel.md#bessel_y_fill"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["bessel_i_fill"]
+kind = "algorithm"
+method = "docs/methods/bessel.md#bessel_i_fill"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["bessel_ie_fill"]
+kind = "algorithm"
+method = "docs/methods/bessel.md#bessel_ie_fill"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["bessel_k_fill"]
+kind = "algorithm"
+method = "docs/methods/bessel.md#bessel_k_fill"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["bessel_ke_fill"]
+kind = "algorithm"
+method = "docs/methods/bessel.md#bessel_ke_fill"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["bessel_i_nu"]
+kind = "textbook"
+method = "docs/methods/bessel_real.md#bessel_i_nu"
+refs = [
+  { work = "dlmf", locator = "10.25.2, 10.27.2, 10.27.3", read = "via", via = "task-text-real-order", role = "formula" },
+]
+
+["bessel_k_nu"]
+kind = "textbook"
+method = "docs/methods/bessel_real.md#bessel_k_nu"
+refs = [
+  { work = "dlmf", locator = "10.25.2, 10.27.2, 10.27.3", read = "via", via = "task-text-real-order", role = "formula" },
+]
+
+["bessel_i_nu_scaled"]
+kind = "textbook"
+method = "docs/methods/bessel_real.md#bessel_i_nu_scaled"
+refs = [
+  { work = "dlmf", locator = "10.25.2, 10.27.2, 10.27.3", read = "via", via = "task-text-real-order", role = "formula" },
+]
+
+["bessel_k_nu_scaled"]
+kind = "textbook"
+method = "docs/methods/bessel_real.md#bessel_k_nu_scaled"
+refs = [
+  { work = "dlmf", locator = "10.25.2, 10.27.2, 10.27.3", read = "via", via = "task-text-real-order", role = "formula" },
+]
+
+["bessel_ik_nu"]
+kind = "textbook"
+method = "docs/methods/bessel_real.md#bessel_ik_nu"
+refs = [
+  { work = "dlmf", locator = "10.25.2, 10.27.2, 10.27.3", read = "via", via = "task-text-real-order", role = "formula" },
+]
+
+["bessel_j_nu"]
+kind = "textbook"
+method = "docs/methods/bessel_real.md#bessel_j_nu"
+refs = [
+  { work = "dlmf", locator = "10.2.2, 10.2.3", read = "via", via = "task-text-real-order", role = "formula" },
+]
+
+["bessel_y_nu"]
+kind = "textbook"
+method = "docs/methods/bessel_real.md#bessel_y_nu"
+refs = [
+  { work = "dlmf", locator = "10.2.2, 10.2.3", read = "via", via = "task-text-real-order", role = "formula" },
+]
+
+["bessel_jy_nu"]
+kind = "textbook"
+method = "docs/methods/bessel_real.md#bessel_jy_nu"
+refs = [
+  { work = "dlmf", locator = "10.2.2, 10.2.3", read = "via", via = "task-text-real-order", role = "formula" },
+]
+
+["bessel_j_nu_u"]
+kind = "same-as"
+of = "bessel_j_nu"
+note = "uncertainty form: the plain function with a propagated standard deviation"
+
+["bessel_y_nu_u"]
+kind = "same-as"
+of = "bessel_y_nu"
+note = "uncertainty form: the plain function with a propagated standard deviation"
+
+["bessel_i_nu_u"]
+kind = "same-as"
+of = "bessel_i_nu"
+note = "uncertainty form: the plain function with a propagated standard deviation"
+
+["bessel_k_nu_u"]
+kind = "same-as"
+of = "bessel_k_nu"
+note = "uncertainty form: the plain function with a propagated standard deviation"
+
+["bessel_i_nu_scaled_u"]
+kind = "same-as"
+of = "bessel_i_nu_scaled"
+note = "uncertainty form: the plain function with a propagated standard deviation"
+
+["bessel_k_nu_scaled_u"]
+kind = "same-as"
+of = "bessel_k_nu_scaled"
+note = "uncertainty form: the plain function with a propagated standard deviation"
+
+["bessel_j_zero"]
+kind = "algorithm"
+method = "docs/methods/bessel_zeros.md#bessel_j_zero"
+refs = [
+  { work = "task-text-real-order", locator = "missing", read = "via", via = "task-text-real-order", role = "algorithm" },
+]
+
+["bessel_y_zero"]
+kind = "algorithm"
+method = "docs/methods/bessel_zeros.md#bessel_y_zero"
+refs = [
+  { work = "task-text-real-order", locator = "missing", read = "via", via = "task-text-real-order", role = "algorithm" },
+]
+
+["bessel_j_prime_zero"]
+kind = "algorithm"
+method = "docs/methods/bessel_zeros.md#bessel_j_prime_zero"
+refs = [
+  { work = "task-text-real-order", locator = "missing", read = "via", via = "task-text-real-order", role = "algorithm" },
+]
+
+["bessel_j_zeros"]
+kind = "algorithm"
+method = "docs/methods/bessel_zeros.md#bessel_j_zeros"
+refs = [
+  { work = "task-text-real-order", locator = "missing", read = "via", via = "task-text-real-order", role = "algorithm" },
+]
+
+["beta"]
+kind = "textbook"
+method = "docs/methods/beta.md#beta"
+refs = [
+  { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
+]
+
+["ln_beta"]
+kind = "textbook"
+method = "docs/methods/beta.md#ln_beta"
+refs = [
+  { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
+]
+
+["beta_u"]
+kind = "same-as"
+of = "beta"
+note = "uncertainty form: the plain function with a propagated standard deviation"
+
+["beta_propagate"]
+kind = "same-as"
+of = "beta"
+note = "uncertainty form: the plain function with a propagated standard deviation"
+
+["ln_beta_u"]
+kind = "same-as"
+of = "ln_beta"
+note = "uncertainty form: the plain function with a propagated standard deviation"
+
+["ln_beta_propagate"]
+kind = "same-as"
+of = "ln_beta"
+note = "uncertainty form: the plain function with a propagated standard deviation"
+
+["beta_inc_inv_u"]
+kind = "same-as"
+of = "beta_inc_inv"
+note = "uncertainty form: the plain function with a propagated standard deviation"
+
+["beta_inc_inv_propagate"]
+kind = "same-as"
+of = "beta_inc_inv"
+note = "uncertainty form: the plain function with a propagated standard deviation"
+
+["erf_u"]
+kind = "same-as"
+of = "erf"
+note = "uncertainty form: the plain function with a propagated standard deviation"
+
+["erf_propagate"]
+kind = "same-as"
+of = "erf"
+note = "uncertainty form: the plain function with a propagated standard deviation"
+
+["erfc_u"]
+kind = "same-as"
+of = "erfc"
+note = "uncertainty form: the plain function with a propagated standard deviation"
+
+["erfc_propagate"]
+kind = "same-as"
+of = "erfc"
+note = "uncertainty form: the plain function with a propagated standard deviation"
+
+["beta_inc_inv"]
+kind = "algorithm"
+method = "docs/methods/beta_inc_inv.md#beta_inc_inv"
+refs = [
+  { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
+]
+
+["erf"]
+kind = "textbook"
+method = "docs/methods/erf.md#erf"
+refs = [
+  { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
+]
+
+["erfc"]
+kind = "textbook"
+method = "docs/methods/erf.md#erfc"
+refs = [
+  { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
+]
