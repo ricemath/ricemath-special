@@ -6,3 +6,4 @@
 - turn8: validation diff = bessel_i0/i0e/i1e/in/ine worst ulps changed by i_hankel formula change. Fix: keep original formula when 2*pi*x finite. f32 Fermi 10.3ms debug: looking at tanh_sinh cost.
 - turn9: applied i_hankel fallback edit; rechecking validation report.
 - turn10: committed i_hankel fix; validation report SAME; f32 test passes 3/3 debug. Next: run tests importing bessel/polylog.
+- turn11: focused tests (bessel, polylog, large_arguments, validation coverage) pass; validation report SAME. Finishing: commit notes.
