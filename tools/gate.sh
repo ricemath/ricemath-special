@@ -172,7 +172,7 @@ FIXED = (
 )
 FOLDERS = ("src/", "tests/", "examples/", "benches/")
 # Paths outside the fixed list that a test or the build reads (the include key of Cargo.toml).
-EXTRA = ()
+EXTRA = ("docs/guide/bulk-data.md",)
 REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
 LIMIT = 5_000_000
 
