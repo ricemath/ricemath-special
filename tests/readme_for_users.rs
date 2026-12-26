@@ -143,6 +143,8 @@ fn each_function_has_a_full_section() {
             || name.starts_with("hyperu")
             || name.starts_with("fresnel")
             || name.contains("integral")
+            // The distribution functions live in `ricemath_special::distributions`.
+            || DISTRIBUTION_NAMES.contains(&name)
         {
             continue;
         }
@@ -182,3 +184,22 @@ fn each_function_has_a_full_section() {
     }
     assert_eq!(count, 21);
 }
+
+const DISTRIBUTION_NAMES: [&str; 16] = [
+    "chi2_cdf",
+    "chi2_sf",
+    "chi_square_quantile",
+    "chi_square_quantile_upper",
+    "gamma_dist_cdf",
+    "gamma_dist_sf",
+    "gamma_dist_quantile",
+    "poisson_cdf",
+    "poisson_sf",
+    "student_t_sf",
+    "student_t_ppf",
+    "student_t_two_sided_quantile",
+    "f_quantile",
+    "f_quantile_upper",
+    "binomial_sf",
+    "neg_binomial_cdf",
+];
