@@ -4,8 +4,8 @@ Release notes for users of ricemath-special.
 
 ## Unreleased
 
+- C library, C#, Java, R and MATLAB and Octave (the real-valued functions): `zeta_complex`, `hurwitz_zeta_complex`, `riemann_siegel_theta`, `hardy_z`, `gram_point`, `zeta_zero`, `stieltjes_gamma`, `dirichlet_l`, `dirichlet_character_value` and `dirichlet_character_info` (`double` and `float` forms; the Dirichlet character is given by its Conrey label). The uncertain forms and the other languages (Python, Perl, Fortran, COBOL, Excel) follow in a later task.
 - Go: native port of `Hyp1F1`, `Hyp1F1Regularized`, `LnHyp1F1`, `HyperU`, `Hyp2F1`, `Hyp2F1Regularized`, `Polylog`, `FermiDirac` (and the three named orders) and `BoseEinstein` (plain forms). Ada, JavaScript and Excel follow in a later row.
-
 - C library, C#, Java, Python and MATLAB/Octave: `hyp1f1`, `hyp1f1_regularized`, `hyperu`, `ln_hyp1f1`, `hyp2f1`, `hyp2f1_regularized`, `polylog`, `fermi_dirac` (and the three named orders) and `bose_einstein`, each with an `_f32` form; "not supported" arrives as the usual error of each language. Perl, R, Fortran, COBOL and Excel follow.
 - Rust: the module `distributions` with chi-square, gamma, Poisson, Student t (survival, quantile, two-sided critical value), F quantiles, binomial survival and negative binomial cdf functions (16 functions, thin calls of the incomplete gamma and beta functions). No other language has them yet.
 - Bulk calls (Rust `bulk::call_batch`, C `rm_special_call_batch`, Python `call_batch` and `call_array`): the guide `docs/guide/bulk-data.md` (its Rust examples run as doctests), the measured table in `docs/benchmarks.md` (`benches/bulk_calls.rs`, `benches/bulk_calls.py`), `docs/bulk-facts.json` (the gate compares its counts with the code), and a `Sources` line for each bulk function in `docs/pages/functions.md`.
