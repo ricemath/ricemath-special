@@ -1,0 +1,3 @@
+Move the stray commit message file out of the repository root
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

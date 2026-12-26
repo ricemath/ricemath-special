@@ -2493,6 +2493,295 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **How it fits:** Real-order companion of [bessel_in](#bessel_in) and [bessel_kn](#bessel_kn).
 
+## Distribution functions
+
+Probability, tail and quantile functions of common distributions (module `distributions`). They are thin calls of the incomplete gamma and beta functions. The beta distribution has no new name: use [beta_inc](#beta_inc) (cdf), `beta_inc_c` (upper tail) and [beta_inc_inv](#beta_inc_inv) (quantile). The tolerance is 1e-13 relative for the cdf and sf functions and 1e-12 for the quantiles, in the range of the reference table. An invalid input gives an invalid input error that names the argument. No `_u` form exists yet.
+
+### chi2_cdf
+
+**In plain words:** Chance that a chi-square value with `k` degrees of freedom is at most `x`.
+
+**Inputs:** `x`: value, no unit, finite and at least 0. `k`: degrees of freedom, no unit, finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+**Method:** P(k/2, x/2) with `gamma_p`.
+
+**Example:** `chi2_cdf(2.0, 2.0)` gives 0.6321205588285577 (1 - e^-1).
+
+**How it fits:** Module `distributions`, signature `chi2_cdf(x, k)`.
+
+**Uncertain form:** none. `chi2_cdf` takes plain numbers only. Reason: the first-order `_u` form is a later row; quantiles have no first-order rule here.
+
+### chi2_sf
+
+**In plain words:** Chance that a chi-square value is above `x`: the p-value of a chi-square test.
+
+**Inputs:** `x`: value, no unit, finite and at least 0. `k`: degrees of freedom, finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+**Method:** Q(k/2, x/2) with `gamma_q`; a tiny tail keeps its digits.
+
+**Example:** `chi2_sf(100.0, 3.0)` gives 1.5541594313896049e-21.
+
+**How it fits:** Module `distributions`, signature `chi2_sf(x, k)`.
+
+**Uncertain form:** none. `chi2_sf` takes plain numbers only. Reason: the first-order `_u` form is a later row; quantiles have no first-order rule here.
+
+### chi_square_quantile
+
+**In plain words:** The `x` where the chi-square chance of at most `x` is `p`.
+
+**Inputs:** `p`: chance from 0 to 1. `k`: degrees of freedom, finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+**Method:** 2 times `gamma_p_inv(k/2, p)`.
+
+**Example:** `chi_square_quantile(0.95, 9.0)` gives 16.918977604620447.
+
+**How it fits:** Module `distributions`, signature `chi_square_quantile(p, k)`.
+
+**Uncertain form:** none. `chi_square_quantile` takes plain numbers only. Reason: the first-order `_u` form is a later row; quantiles have no first-order rule here.
+
+### chi_square_quantile_upper
+
+**In plain words:** The `x` where the chi-square chance of more than `x` is `q`: a critical value from a p-value.
+
+**Inputs:** `q`: upper-tail chance from 0 to 1. `k`: degrees of freedom, finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+**Method:** 2 times `gamma_q_inv(k/2, q)`.
+
+**Example:** `chi_square_quantile_upper(0.05, 9.0)` gives 16.918977604620447.
+
+**How it fits:** Module `distributions`, signature `chi_square_quantile_upper(q, k)`.
+
+**Uncertain form:** none. `chi_square_quantile_upper` takes plain numbers only. Reason: the first-order `_u` form is a later row; quantiles have no first-order rule here.
+
+### gamma_dist_cdf
+
+**In plain words:** Chance that a gamma value is at most `x`.
+
+**Inputs:** `x`: value in the unit of `scale`, finite and at least 0. `shape` and `scale`: finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+**Method:** P(shape, x/scale).
+
+**Example:** `gamma_dist_cdf(4.0, 2.0, 3.0)` gives 0.3849400110633042.
+
+**How it fits:** Module `distributions`, signature `gamma_dist_cdf(x, shape, scale)`.
+
+**Uncertain form:** none. `gamma_dist_cdf` takes plain numbers only. Reason: the first-order `_u` form is a later row; quantiles have no first-order rule here.
+
+### gamma_dist_sf
+
+**In plain words:** Chance that a gamma value is above `x`.
+
+**Inputs:** As `gamma_dist_cdf`.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+**Method:** Q(shape, x/scale).
+
+**Example:** `gamma_dist_sf(4.0, 2.0, 3.0)` gives 0.6150599889366958.
+
+**How it fits:** Module `distributions`, signature `gamma_dist_sf(x, shape, scale)`.
+
+**Uncertain form:** none. `gamma_dist_sf` takes plain numbers only. Reason: the first-order `_u` form is a later row; quantiles have no first-order rule here.
+
+### gamma_dist_quantile
+
+**In plain words:** The `x` where the gamma chance of at most `x` is `p`.
+
+**Inputs:** `p`: chance from 0 to 1. `shape` and `scale`: finite and greater than 0; the result has the unit of `scale`.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+**Method:** scale times `gamma_p_inv(shape, p)`.
+
+**Example:** `gamma_dist_quantile(0.3849400110633042, 2.0, 3.0)` gives 4.0.
+
+**How it fits:** Module `distributions`, signature `gamma_dist_quantile(p, shape, scale)`.
+
+**Uncertain form:** none. `gamma_dist_quantile` takes plain numbers only. Reason: the first-order `_u` form is a later row; quantiles have no first-order rule here.
+
+### poisson_cdf
+
+**In plain words:** Chance of at most `k` events when `mean` events are expected.
+
+**Inputs:** `k`: whole number of events, 0 or more. `mean`: expected count, finite and at least 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+**Method:** Q(k + 1, mean).
+
+**Example:** `poisson_cdf(3.0, 2.5)` gives 0.757576133133066.
+
+**How it fits:** Module `distributions`, signature `poisson_cdf(k, mean)`.
+
+**Uncertain form:** none. `poisson_cdf` takes plain numbers only. Reason: the first-order `_u` form is a later row; quantiles have no first-order rule here.
+
+### poisson_sf
+
+**In plain words:** Chance of more than `k` events when `mean` events are expected.
+
+**Inputs:** As `poisson_cdf`.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+**Method:** P(k + 1, mean).
+
+**Example:** `poisson_sf(3.0, 2.5)` gives 0.242423866866934.
+
+**How it fits:** Module `distributions`, signature `poisson_sf(k, mean)`.
+
+**Uncertain form:** none. `poisson_sf` takes plain numbers only. Reason: the first-order `_u` form is a later row; quantiles have no first-order rule here.
+
+### student_t_sf
+
+**In plain words:** Chance that a Student t value is above `t`.
+
+**Inputs:** `t`: finite, no unit. `df`: degrees of freedom, finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+**Method:** Built on `student_t_cdf` with the symmetry of the distribution.
+
+**Example:** `student_t_sf(0.0, 5.0)` gives 0.5.
+
+**How it fits:** Module `distributions`, signature `student_t_sf(t, df)`.
+
+**Uncertain form:** none. `student_t_sf` takes plain numbers only. Reason: the first-order `_u` form is a later row; quantiles have no first-order rule here.
+
+### student_t_ppf
+
+**In plain words:** The `t` where the chance of at most `t` is `p` (the Student t quantile; `student_t_quantile` of the task text).
+
+**Inputs:** `p`: chance, greater than 0 and less than 1. `df`: finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+**Method:** The smaller tail goes through `beta_inc_inv`; closed forms for `df` = 1 and 2. It fails with no value at `p` = 0 and 1.
+
+**Example:** `student_t_ppf(0.975, 326.0)` gives 1.9672675222597707.
+
+**How it fits:** Module `distributions`, signature `student_t_ppf(p, df)`.
+
+**Uncertain form:** none. `student_t_ppf` takes plain numbers only. Reason: the first-order `_u` form is a later row; quantiles have no first-order rule here.
+
+### student_t_two_sided_quantile
+
+**In plain words:** Critical value of a two-sided Student t interval.
+
+**Inputs:** `confidence`: from 0 to 1. `df`: finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+**Method:** `student_t_ppf((1 + confidence)/2, df)`.
+
+**Example:** `student_t_two_sided_quantile(0.95, 326.0)` gives 1.9672675222597707.
+
+**How it fits:** Module `distributions`, signature `student_t_two_sided_quantile(confidence, df)`.
+
+**Uncertain form:** none. `student_t_two_sided_quantile` takes plain numbers only. Reason: the first-order `_u` form is a later row; quantiles have no first-order rule here.
+
+### f_quantile
+
+**In plain words:** The `x` where the F chance of at most `x` is `p`.
+
+**Inputs:** `p`: from 0 to 1. `d1`, `d2`: degrees of freedom, finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+**Method:** `x = d2 y / (d1 (1 - y))` with `y` from `beta_inc_inv`.
+
+**Example:** `f_quantile(0.95, 2.0, 12.0)` gives 3.8852938346523928.
+
+**How it fits:** Module `distributions`, signature `f_quantile(p, d1, d2)`.
+
+**Uncertain form:** none. `f_quantile` takes plain numbers only. Reason: the first-order `_u` form is a later row; quantiles have no first-order rule here.
+
+### f_quantile_upper
+
+**In plain words:** The `x` where the F chance of more than `x` is `q` (an F critical value).
+
+**Inputs:** `q`: from 0 to 1. `d1`, `d2`: finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+**Method:** The complement inverse keeps the digits of a small `q`.
+
+**Example:** `f_quantile_upper(0.05, 2.0, 12.0)` gives 3.8852938346523928.
+
+**How it fits:** Module `distributions`, signature `f_quantile_upper(q, d1, d2)`.
+
+**Uncertain form:** none. `f_quantile_upper` takes plain numbers only. Reason: the first-order `_u` form is a later row; quantiles have no first-order rule here.
+
+### binomial_sf
+
+**In plain words:** Chance of more than `k` successes in `n` trials.
+
+**Inputs:** `k`, `n`: whole numbers, `n` at least 0. `p`: success chance from 0 to 1.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+**Method:** I_p(k + 1, n - k) with `beta_inc`; no 1 - cdf cancellation.
+
+**Example:** `binomial_sf(7.0, 10.0, 0.5)` gives 0.0546875.
+
+**How it fits:** Module `distributions`, signature `binomial_sf(k, n, p)`.
+
+**Uncertain form:** none. `binomial_sf` takes plain numbers only. Reason: the first-order `_u` form is a later row; quantiles have no first-order rule here.
+
+### neg_binomial_cdf
+
+**In plain words:** Chance of at most `k` failures before the `r`-th success.
+
+**Inputs:** `k`: whole number, 0 or more. `r`: finite and greater than 0. `p`: success chance from 0 to 1.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+**Method:** I_p(r, k + 1) with `beta_inc`.
+
+**Example:** `neg_binomial_cdf(2.0, 3.0, 0.5)` gives 0.5.
+
+**How it fits:** Module `distributions`, signature `neg_binomial_cdf(k, r, p)`.
 
 ## Stable helper functions
 
@@ -2844,6 +3133,8 @@ Small functions that avoid the loss of digits of plain `exp` and `ln`. They are 
 
 The polylogarithm `Li_s(x)` is the sum of `x^n / n^s` for `n = 1, 2, ...`. The Fermi-Dirac integral `F_s(x)` gives the carrier density of a degenerate gas; the Bose-Einstein integral `G_s(x)` gives the density of a Bose gas. They are linked by `F_s(x) = -Li_{s+1}(-e^x)` and `G_s(x) = Li_{s+1}(e^x)`. Both integrals include the factor `1/Gamma(s+1)`: some physics texts leave it out, so multiply by `Gamma(s+1)` to get their integral. The functions work for `f32` and `f64`. See `docs/expansion/polylog-and-fermi-dirac-rs.md`.
 
+**Uncertain form:** none. `neg_binomial_cdf` takes plain numbers only. Reason: the first-order `_u` form is a later row; quantiles have no first-order rule here.
+
 ### polylog
 
 **In plain words:** Gives the polylogarithm `Li_s(x)` of real order `s` for real `x` up to 1.
@@ -2965,6 +3256,18 @@ The polylogarithm `Li_s(x)` is the sum of `x^n / n^s` for `n = 1, 2, ...`. The F
 **More detail:** The relative error is at most 3.2e-14 in the tests. For example `bose_einstein(0.5_f64, -1.0)` is 0.428440734599838.
 
 **How it fits:** `G_s(x) = Li_{s+1}(e^x)`; [polylog](#polylog) and [fermi_dirac](#fermi_dirac) are the related functions.
+
+## Hypergeometric functions and polylogarithm in other languages
+
+The functions `hyp1f1`, `hyp1f1_regularized`, `hyperu`, `ln_hyp1f1`, `hyp2f1`, `hyp2f1_regularized`, `polylog`, `fermi_dirac`, `fermi_dirac_minus_half`, `fermi_dirac_half`, `fermi_dirac_three_halves` and `bose_einstein` are also in the C library (`rm_special_<name>` and `rm_special_<name>_f32`), C#, Java, Python (ctypes and pyo3) and MATLAB and Octave. The plain call comes first: the inputs are real numbers with no unit, the result is one real number.
+
+**Errors:** an input outside the region of the function gives the usual invalid-input error of the language. A point where the library cannot reach the stated accuracy gives the no-value error with the reason "not supported". It is never a NaN without a message.
+
+**Pair result:** `ln_hyp1f1` gives two numbers: the natural logarithm of the absolute value of M, and the sign of M. C writes both into a buffer of two values; Java and C# give an array of two; Python gives a tuple.
+
+**Guaranteed region:** see the table of each Rust note: `docs/expansion/kummer-hypergeometric-rs.md`, `docs/expansion/gauss-hypergeometric-rs.md` and `docs/expansion/polylog-and-fermi-dirac-rs.md`.
+
+**Not yet in these languages:** Perl, R, Fortran, COBOL, Excel (XLL) and the other bindings. The `_u` and `_propagate` forms are not in the C library for these functions yet.
 
 ## Fresnel and trigonometric integrals
 
@@ -3254,7 +3557,7 @@ These functions are in the modules `ricemath_special::fresnel` and `ricemath_spe
 
 ## Zeta function of complex argument, Hardy Z, zeros of zeta and Dirichlet L-functions
 
-These functions compute the Riemann zeta function and the Dirichlet L-functions for a complex number `s`, the real function `Z(t)` whose zeros are the zeros of zeta on the line `Re s = 1/2`, and the places of these zeros. Plots of the zeros of zeta, studies of the distribution of primes and checks of number theory results need them. They are in the Rust module `zeta_complex`; no other language has them yet. A complex number is a pair `(re, im)`.
+These functions compute the Riemann zeta function and the Dirichlet L-functions for a complex number `s`, the real function `Z(t)` whose zeros are the zeros of zeta on the line `Re s = 1/2`, and the places of these zeros. Plots of the zeros of zeta, studies of the distribution of primes and checks of number theory results need them. They are in the Rust module `zeta_complex` and in Go, Ada and JavaScript (`ZetaComplex`, `HurwitzZetaComplex`, `RiemannSiegelTheta`, `HardyZ`, `GramPoint`, `ZetaZero`, `StieltjesGamma`, `DirichletL` and the character type); Excel does not have them, because a pair or a character record does not fit one cell. Ada has all but `riemann_siegel_theta_u` and `hardy_z_u`. A complex number is a pair `(re, im)`.
 
 ### zeta_complex
 

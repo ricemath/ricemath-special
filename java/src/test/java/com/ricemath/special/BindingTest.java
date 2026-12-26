@@ -97,7 +97,7 @@ public final class BindingTest {
                 } else if (declaration.contains("uint64_t len")) parameters.add(int.class);
             }
             boolean array = declaration.contains("uint64_t len")
-                    || base.equals("airy") || base.equals("airy_scaled")
+                    || base.equals("airy") || base.equals("airy_scaled") || base.equals("ln_hyp1f1")
                     || base.equals("faddeeva_w") || base.endsWith("_complex")
                     || declaration.contains("out_a");
             Class<?> element = single ? float.class : double.class;
