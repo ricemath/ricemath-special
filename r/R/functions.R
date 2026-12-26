@@ -135,6 +135,15 @@
   erf_complex = c("re", "im"),
   erfc_complex = c("re", "im"),
   erfi_complex = c("re", "im"),
+  zeta_complex = c("re", "im"),
+  hurwitz_zeta_complex = c("re", "im", "a"),
+  riemann_siegel_theta = c("t"),
+  hardy_z = c("t"),
+  gram_point = c("n"),
+  zeta_zero = c("n"),
+  stieltjes_gamma = c("k"),
+  dirichlet_l = c("re", "im", "q", "n"),
+  dirichlet_character_value = c("q", "n", "m"),
   voigt_profile = c("x", "sigma", "gamma"),
   voigt_profile_dx = c("x", "sigma", "gamma"),
   voigt_profile_dsigma = c("x", "sigma", "gamma"),
@@ -158,8 +167,10 @@
   log_integral_offset = c("x")
 )
 
-.uint_names <- c("expint_en", "polygamma", "spherical_bessel_j", "spherical_bessel_y")
-.int_names <- c("bessel_jn", "bessel_yn", "bessel_in", "bessel_ine", "bessel_kn", "bessel_kne")
+.uint_names <- c("expint_en", "polygamma", "spherical_bessel_j", "spherical_bessel_y", "zeta_zero", "stieltjes_gamma")
+# The positions of the unsigned 32-bit arguments of the Dirichlet functions.
+.uint_args <- list(dirichlet_l = 3:4, dirichlet_character_value = 1:3)
+.int_names <- c("gram_point", "bessel_jn", "bessel_yn", "bessel_in", "bessel_ine", "bessel_kn", "bessel_kne")
 .len_names <- c("bessel_j_fill", "bessel_y_fill", "bessel_i_fill", "bessel_ie_fill", "bessel_k_fill", "bessel_ke_fill", "airy_ai_zeros", "airy_aip_zeros", "airy_bi_zeros", "airy_bip_zeros")
 .vec_names <- c("logsumexp")
 .weighted_names <- c("logsumexp_weighted")
@@ -341,6 +352,14 @@
     if (!is.finite(n) || n < 0 || n > 4294967295 || n != floor(n)) {
       .fail("invalid_input", "n must be a whole number from 0 to 4294967295", NA_integer_, "n",
             "not a whole number in range")
+    }
+  }
+  # Some arguments of the Dirichlet functions are unsigned 32-bit integers in the C library.
+  for (i in .uint_args[[name]]) {
+    n <- values[[i]]
+    if (!is.finite(n) || n < 0 || n > 4294967295 || n != floor(n)) {
+      .fail("invalid_input", paste0(.functions[[name]][[i]], " must be a whole number from 0 to 4294967295"),
+            NA_integer_, .functions[[name]][[i]], "not a whole number in range")
     }
   }
   # The order of these functions is a signed 32-bit integer in the C library.
@@ -999,3 +1018,39 @@ rm_call_array <- function(name, ...) {
   })
   .Call(rmr_batch, as.character(name)[1L], columns)
 }
+
+rm_zeta_complex <- function(re, im) .invoke("zeta_complex", FALSE, list(re, im))
+
+rm_zeta_complex_f32 <- function(re, im) .invoke("zeta_complex", TRUE, list(re, im))
+
+rm_hurwitz_zeta_complex <- function(re, im, a) .invoke("hurwitz_zeta_complex", FALSE, list(re, im, a))
+
+rm_hurwitz_zeta_complex_f32 <- function(re, im, a) .invoke("hurwitz_zeta_complex", TRUE, list(re, im, a))
+
+rm_riemann_siegel_theta <- function(t) .invoke("riemann_siegel_theta", FALSE, list(t))
+
+rm_riemann_siegel_theta_f32 <- function(t) .invoke("riemann_siegel_theta", TRUE, list(t))
+
+rm_hardy_z <- function(t) .invoke("hardy_z", FALSE, list(t))
+
+rm_hardy_z_f32 <- function(t) .invoke("hardy_z", TRUE, list(t))
+
+rm_gram_point <- function(n) .invoke("gram_point", FALSE, list(n))
+
+rm_gram_point_f32 <- function(n) .invoke("gram_point", TRUE, list(n))
+
+rm_zeta_zero <- function(n) .invoke("zeta_zero", FALSE, list(n))
+
+rm_zeta_zero_f32 <- function(n) .invoke("zeta_zero", TRUE, list(n))
+
+rm_stieltjes_gamma <- function(k) .invoke("stieltjes_gamma", FALSE, list(k))
+
+rm_stieltjes_gamma_f32 <- function(k) .invoke("stieltjes_gamma", TRUE, list(k))
+
+rm_dirichlet_l <- function(re, im, q, n) .invoke("dirichlet_l", FALSE, list(re, im, q, n))
+
+rm_dirichlet_l_f32 <- function(re, im, q, n) .invoke("dirichlet_l", TRUE, list(re, im, q, n))
+
+rm_dirichlet_character_value <- function(q, n, m) .invoke("dirichlet_character_value", FALSE, list(q, n, m))
+
+rm_dirichlet_character_value_f32 <- function(q, n, m) .invoke("dirichlet_character_value", TRUE, list(q, n, m))

@@ -3898,4 +3898,192 @@ public final class Special {
     public static float[] logsumexpWeighted(float[] x, float[] w) {
         return (float[]) Native.stable("rm_special_logsumexp_weighted_f32", true, x, w);
     }
+
+    /** Calculate {@code zeta_complex} in double precision.
+     * @param re finite real part of s
+     * @param im finite imaginary part of s
+     * @return real and imaginary part
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double[] zetaComplex(double re, double im) {
+        return ((double[]) Native.buffer("rm_special_zeta_complex", false, false, 2, re, im));
+    }
+
+    /** Calculate {@code zeta_complex} in float precision.
+     * @param re finite real part of s
+     * @param im finite imaginary part of s
+     * @return real and imaginary part
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float[] zetaComplex(float re, float im) {
+        return ((float[]) Native.buffer("rm_special_zeta_complex_f32", true, false, 2, re, im));
+    }
+
+    /** Calculate {@code hurwitz_zeta_complex} in double precision.
+     * @param re finite real part of s
+     * @param im finite imaginary part of s
+     * @param a finite shift, greater than 0
+     * @return real and imaginary part
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double[] hurwitzZetaComplex(double re, double im, double a) {
+        return ((double[]) Native.buffer("rm_special_hurwitz_zeta_complex", false, false, 2, re, im, a));
+    }
+
+    /** Calculate {@code hurwitz_zeta_complex} in float precision.
+     * @param re finite real part of s
+     * @param im finite imaginary part of s
+     * @param a finite shift, greater than 0
+     * @return real and imaginary part
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float[] hurwitzZetaComplex(float re, float im, float a) {
+        return ((float[]) Native.buffer("rm_special_hurwitz_zeta_complex_f32", true, false, 2, re, im, a));
+    }
+
+    /** Calculate {@code riemann_siegel_theta} in double precision.
+     * @param t finite real number
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double riemannSiegelTheta(double t) {
+        return Native.call("rm_special_riemann_siegel_theta", false, t).doubleValue();
+    }
+
+    /** Calculate {@code riemann_siegel_theta} in float precision.
+     * @param t finite real number
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float riemannSiegelTheta(float t) {
+        return Native.call("rm_special_riemann_siegel_theta_f32", true, t).floatValue();
+    }
+
+    /** Calculate {@code hardy_z} in double precision.
+     * @param t finite real number
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double hardyZ(double t) {
+        return Native.call("rm_special_hardy_z", false, t).doubleValue();
+    }
+
+    /** Calculate {@code hardy_z} in float precision.
+     * @param t finite real number
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float hardyZ(float t) {
+        return Native.call("rm_special_hardy_z_f32", true, t).floatValue();
+    }
+
+    /** Calculate {@code gram_point} in double precision.
+     * @param n index of the Gram point, from -1 upward
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double gramPoint(int n) {
+        return Native.call("rm_special_gram_point", false, n).doubleValue();
+    }
+
+    /** Calculate {@code gram_point} in float precision.
+     * @param n index of the Gram point, from -1 upward
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float gramPointFloat(int n) {
+        return Native.call("rm_special_gram_point_f32", true, n).floatValue();
+    }
+
+    /** Calculate {@code zeta_zero} in double precision.
+     * @param n unsigned 32-bit index of the zero, from 1
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double zetaZero(long n) {
+        return Native.call("rm_special_zeta_zero", false, Native.unsigned(n)).doubleValue();
+    }
+
+    /** Calculate {@code zeta_zero} in float precision.
+     * @param n unsigned 32-bit index of the zero, from 1
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float zetaZeroFloat(long n) {
+        return Native.call("rm_special_zeta_zero_f32", true, Native.unsigned(n)).floatValue();
+    }
+
+    /** Calculate {@code stieltjes_gamma} in double precision.
+     * @param k unsigned 32-bit order, from 0
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double stieltjesGamma(long k) {
+        return Native.call("rm_special_stieltjes_gamma", false, Native.unsigned(k)).doubleValue();
+    }
+
+    /** Calculate {@code stieltjes_gamma} in float precision.
+     * @param k unsigned 32-bit order, from 0
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float stieltjesGammaFloat(long k) {
+        return Native.call("rm_special_stieltjes_gamma_f32", true, Native.unsigned(k)).floatValue();
+    }
+
+    /** Calculate {@code dirichlet_l} in double precision.
+     * @param re finite real part of s
+     * @param im finite imaginary part of s
+     * @param q unsigned 32-bit modulus of the character
+     * @param n unsigned 32-bit Conrey number of the character
+     * @return real and imaginary part
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double[] dirichletL(double re, double im, long q, long n) {
+        return ((double[]) Native.buffer("rm_special_dirichlet_l", false, false, 2, re, im, Native.unsigned(q), Native.unsigned(n)));
+    }
+
+    /** Calculate {@code dirichlet_character_value} in double precision.
+     * @param q unsigned 32-bit modulus of the character
+     * @param n unsigned 32-bit Conrey number of the character
+     * @param m unsigned 32-bit integer at which the character is evaluated
+     * @return real and imaginary part
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double[] dirichletCharacterValue(long q, long n, long m) {
+        return ((double[]) Native.buffer("rm_special_dirichlet_character_value", false, false, 2, Native.unsigned(q), Native.unsigned(n), Native.unsigned(m)));
+    }
+
+    /** Calculate {@code dirichlet_l} in float precision.
+     * @param re finite real part of s
+     * @param im finite imaginary part of s
+     * @param q unsigned 32-bit modulus of the character
+     * @param n unsigned 32-bit Conrey number of the character
+     * @return real and imaginary part
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float[] dirichletL(float re, float im, long q, long n) {
+        return ((float[]) Native.buffer("rm_special_dirichlet_l_f32", true, false, 2, re, im, Native.unsigned(q), Native.unsigned(n)));
+    }
+
+    /** Calculate {@code dirichlet_character_value} in float precision.
+     * @param q unsigned 32-bit modulus of the character
+     * @param n unsigned 32-bit Conrey number of the character
+     * @param m unsigned 32-bit integer at which the character is evaluated
+     * @return real and imaginary part
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float[] dirichletCharacterValueFloat(long q, long n, long m) {
+        return ((float[]) Native.buffer("rm_special_dirichlet_character_value_f32", true, false, 2, Native.unsigned(q), Native.unsigned(n), Native.unsigned(m)));
+    }
+
+    /** Calculate {@code dirichlet_character_info} in integer precision.
+     * @param q unsigned 32-bit modulus of the character
+     * @param n unsigned 32-bit Conrey number of the character
+     * @return four values: 1 if principal, 1 if even, the order, the conductor
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static long[] dirichletCharacterInfo(long q, long n) {
+        return Native.info(Native.unsigned(q), Native.unsigned(n));
+    }
 }

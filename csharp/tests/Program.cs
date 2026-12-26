@@ -29,6 +29,7 @@ internal static class Program
             DataTable("tests/data/faddeeva/faddeeva_f32.tsv", false, true);
             LambertVoigtErrors();
             TrigEi();
+            ZetaComplexData();
             Errors();
             Hypergeometric();
             UncertainTests.Run();
@@ -230,18 +231,22 @@ internal static class Program
                         continue;
                     }
 
-                    types.Add(param.Trim().StartsWith("uint32_t", StringComparison.Ordinal) ? typeof(uint)
+                    string kind = param.Trim();
+                    types.Add(kind.StartsWith("uint32_t", StringComparison.Ordinal) ? typeof(uint)
+                        : baseName == "gram_point" ? typeof(int)
                         : single ? typeof(float) : typeof(double));
                 }
             }
 
-            MethodInfo method = Method(baseName, types.ToArray());
+            string callName = single && baseName is "gram_point" or "zeta_zero" or "stieltjes_gamma" or "dirichlet_character_value" ? baseName + "_f32" : baseName;
+            MethodInfo method = Method(callName, types.ToArray());
             bool pair = match.Groups[2].Value.Contains("out_a", StringComparison.Ordinal);
             Type expected = pair ? (single ? typeof((float, float)) : typeof((double, double)))
+                : baseName == "dirichlet_character_info" ? typeof((bool, bool, uint, uint))
                 : baseName == "error_kind" ? typeof(SpecialErrorKind)
                 : baseName is "error_kind_name" or "version" ? typeof(string)
                 : baseName == "ln_hyp1f1" ? (single ? typeof(float[]) : typeof(double[]))
-                : baseName is "faddeeva_w" or "erf_complex" or "erfc_complex" or "erfi_complex"
+                : baseName is "faddeeva_w" or "zeta_complex" or "hurwitz_zeta_complex" or "dirichlet_l" or "dirichlet_character_value" or "erf_complex" or "erfc_complex" or "erfi_complex"
                     ? (single ? typeof((float, float)) : typeof((double, double)))
                 : single ? typeof(float) : typeof(double);
             Require(method.ReturnType == expected, "return type of " + name);
@@ -495,6 +500,87 @@ internal static class Program
 
         Require(threw, "fresnel NaN");
         Console.WriteLine($"fresnel, trig and Ei: {count} + {eiCount} rows");
+    }
+
+    private static void ZetaComplexData()
+    {
+        int count = 0;
+        foreach (string file in new[] { "zeta_complex.tsv", "dirichlet_characters.tsv" })
+        {
+            foreach (string line in File.ReadLines("tests/data/zeta_complex/" + file))
+            {
+                if (line.StartsWith('#') || line.StartsWith("function", StringComparison.Ordinal) || line.Length == 0)
+                {
+                    continue;
+                }
+
+                string[] r = line.Split('\t');
+                double a = Number(r[1]);
+                double b = Number(r[2]);
+                double c = Number(r[3]);
+                double d = Number(r[4]);
+                double re = Number(r[5]);
+                double im = Number(r[6]);
+                double scale = Math.Max(1.0, Math.Sqrt((re * re) + (im * im)));
+                (double Re, double Im) got = (0.0, 0.0);
+                switch (r[0])
+                {
+                    case "zeta_complex":
+                        got = SpecialFunctions.ZetaComplex(a, b);
+                        Require(Math.Abs(got.Re - re) + Math.Abs(got.Im - im) < 2e-9 * scale, "zeta_complex " + line);
+                        break;
+                    case "hurwitz_zeta_complex":
+                        got = SpecialFunctions.HurwitzZetaComplex(a, b, c);
+                        Require(Math.Abs(got.Re - re) + Math.Abs(got.Im - im) < 2e-10 * scale, "hurwitz " + line);
+                        break;
+                    case "riemann_siegel_theta":
+                        Require(Math.Abs(SpecialFunctions.RiemannSiegelTheta(a) - re) < 1e-10 * Math.Max(1.0, Math.Abs(re)), "theta " + line);
+                        break;
+                    case "hardy_z":
+                        Require(Math.Abs(SpecialFunctions.HardyZ(a) - re) < (a < 1e4 ? 1e-9 : 5e-8), "hardy_z " + line);
+                        break;
+                    case "gram_point":
+                        Require(Math.Abs(SpecialFunctions.GramPoint((int)a) - re) < 1e-8, "gram_point " + line);
+                        break;
+                    case "zeta_zero":
+                        Require(Math.Abs(SpecialFunctions.ZetaZero((uint)a) - re) < 1e-7, "zeta_zero " + line);
+                        break;
+                    case "stieltjes_gamma":
+                        Require(Math.Abs(SpecialFunctions.StieltjesGamma((uint)a) - re) <= 1e-15 * Math.Max(1.0, Math.Abs(re)), "stieltjes " + line);
+                        break;
+                    case "dirichlet_l":
+                        got = SpecialFunctions.DirichletL(c, d, (uint)a, (uint)b);
+                        Require(Math.Abs(got.Re - re) + Math.Abs(got.Im - im) < 2e-9 * scale, "dirichlet_l " + line);
+                        break;
+                    case "dirichlet_value":
+                        got = SpecialFunctions.DirichletCharacterValue((uint)a, (uint)b, (uint)c);
+                        Require(Math.Abs(got.Re - re) + Math.Abs(got.Im - im) < 1e-14, "dirichlet_value " + line);
+                        break;
+                    case "dirichlet_props":
+                        var info = SpecialFunctions.DirichletCharacterInfo((uint)a, (uint)b);
+                        Require(info.IsEven == (re > 0.5) && info.IsPrincipal == (im > 0.5) && info.Order == (uint)c && info.Conductor == (uint)d, "dirichlet_props " + line);
+                        break;
+                    default:
+                        throw new InvalidOperationException("unknown row " + line);
+                }
+
+                count++;
+            }
+        }
+
+        Require(count >= 700, "incomplete zeta_complex replay");
+        bool threw = false;
+        try
+        {
+            SpecialFunctions.ZetaComplex(0.5, 1e9);
+        }
+        catch (SpecialException error)
+        {
+            threw = error.Kind == SpecialErrorKind.InvalidInput;
+        }
+
+        Require(threw, "zeta_complex invalid input");
+        Console.WriteLine($"zeta_complex family: {count} rows");
     }
 
     private static void StableData(bool single)
