@@ -1,0 +1,3 @@
+# Worker notes
+- Plan: find unbounded loops in src/polylog.rs (fermi/bose f32 stop rule) and src/bessel.rs (fill loops scale with x); add failing tests first in tests/ (Rust), then add large-argument asymptotic/limit fixes; update doc comments, docs/, CHANGELOG.md.
+- Not running full gate (too slow); will run focused cargo tests.
