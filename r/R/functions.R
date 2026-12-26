@@ -178,7 +178,7 @@
 }
 
 # The names with a _propagate export in the C library.
-.propagated <- c("gamma", "ln_gamma", "digamma", "trigamma", "erf", "erfc", "erfcx", "dawson", "erf_inv", "erfc_inv", "beta", "ln_beta", "gamma_ratio", "pochhammer", "gamma_p", "gamma_q", "gamma_p_inv", "gamma_q_inv", "beta_inc", "beta_inc_inv", "erfi", "ln_erfc", "normal_cdf", "ln_normal_cdf", "normal_quantile", "normal_quantile_upper", "ln_normal_quantile", "binomial", "ln_binomial", "ln_pochhammer", "beta_inc_c", "student_t_cdf", "f_cdf", "f_sf", "expint_e1", "hurwitz_zeta", "zeta", "zetac", "dilog", "dirichlet_eta", "struve_h0", "struve_h1", "struve_l0", "struve_l1", "binomial_cdf", "expint_en", "polygamma")
+.propagated <- c("gamma", "ln_gamma", "digamma", "trigamma", "erf", "erfc", "erfcx", "dawson", "erf_inv", "erfc_inv", "beta", "ln_beta", "gamma_ratio", "pochhammer", "gamma_p", "gamma_q", "gamma_p_inv", "gamma_q_inv", "beta_inc", "beta_inc_inv", "erfi", "ln_erfc", "normal_cdf", "ln_normal_cdf", "normal_quantile", "normal_quantile_upper", "ln_normal_quantile", "binomial", "ln_binomial", "ln_pochhammer", "beta_inc_c", "student_t_cdf", "f_cdf", "f_sf", "expint_e1", "hurwitz_zeta", "zeta", "zetac", "dilog", "dirichlet_eta", "struve_h0", "struve_h1", "struve_l0", "struve_l1", "sin_integral", "cos_integral", "sinh_integral", "cosh_integral", "expint_ein", "expint_ei", "expint_ei_scaled", "log_integral", "log_integral_offset", "fresnel_c", "fresnel_s", "log1pexp", "logit", "expit", "sinc", "exprel", "xlogy", "polylog", "fermi_dirac", "bose_einstein", "binomial_cdf", "expint_en", "polygamma")
 
 # The count of leading plain arguments (a count or an order) before the measured inputs.
 .lead <- c(binomial_cdf = 2L, expint_en = 1L, polygamma = 1L)
