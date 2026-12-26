@@ -351,6 +351,52 @@ Rust modules are not in Go yet (a later row). The examples `ExampleHyp1F1`, `Exa
 `go/hypergeometric_example_test.go` are run by `go test`; for instance `special.Polylog(3.0, 0.5)` prints 0.537213 and
 `special.Polylog(2.5, 1.01)` gives the error "invalid input x: must be at most 1 (the value is complex above 1)".
 
+## Complex zeta, Hardy Z, zeta zeros and Dirichlet L-functions
+
+These functions are a Go translation of the Rust module `zeta_complex` (`src/zeta_complex/mod.rs`; the method
+constants are in `go/zeta_complex_consts.go`, made by `tools/rs_consts_to_go.py`). They take `float32` or
+`float64`; the work is done in `float64`. A complex result is a `Complex[T]` struct (fields `Re`, `Im`).
+The plain call comes first: `special.ZetaComplex(2.0, 0.0)` gives `Re` 1.644934. All values have no unit.
+`t` is in radians of the argument `1/2 + i t`.
+
+| Go function | What it computes | Valid input |
+|---|---|---|
+| `ZetaComplex(re, im)` | zeta(s) for s = re + i im | `|re| <= 200`, `|im| <= 10000`, not s = 1 |
+| `HurwitzZetaComplex(re, im, a)` | Hurwitz zeta(s, a) | `0 <= re <= 200`, `|im| <= 10000`, `0 < a <= 1000` |
+| `RiemannSiegelTheta(t)` | theta(t) in radians | `|t| <= 1e6` |
+| `HardyZ(t)` | Z(t), real and even | `|t| <= 1e6` |
+| `GramPoint(n)` | Gram point g_n | `-1 <= n <= 10001` |
+| `ZetaZero(n)` | imaginary part of the n-th zero | `1 <= n <= 10000` |
+| `StieltjesGamma(k)` | Stieltjes constant gamma_k | `0 <= k <= 20` |
+| `NewDirichletCharacter(q, n)` | the character with the label of Conrey | `1 <= q <= 1000`, `gcd(n, q) = 1` |
+| `DirichletValue(chi, m)` | chi(m) as `Complex[T]` | any `m` |
+| `DirichletL(re, im, chi)` | L(s, chi) | `0 <= re <= 100`, `|im| <= 1000` |
+| `RiemannSiegelThetaU`, `HardyZU` | theta and Z for a `Measured` | `|t| <= 1e6` |
+
+`DirichletCharacter` has the methods `IsPrincipal`, `IsEven`, `Order`, `Conductor` and `Modulus`.
+A bad input gives `*InvalidInputError`. `*NoValueError` is returned at the pole `s = 1` (for `DirichletL`
+only for the principal character) and when a result is not finite. `ZetaZero` gives `*NoConvergenceError` when
+the sign changes in the Gram block do not agree with `n`. The tests replay `tests/data/zeta_complex/` in place
+with the bounds of the Rust test `tests/zeta_complex.rs` (`go/zeta_complex_test.go`).
+
+```go
+z, _ := special.ZetaComplex(2.0, 0.0)
+t, _ := special.ZetaZero[float64](1)
+chi, _ := special.NewDirichletCharacter(4, 3)
+l, _ := special.DirichletL(2.0, 0.0, chi)
+_, err := special.ZetaComplex(1.0, 0.0)
+fmt.Printf("zeta(2) = %.6f\nfirst zero t = %.6f\nL(2, chi_4) = %.6f\nzeta(1): %v\n", z.Re, t, l.Re, err)
+```
+
+The `go test` run checks this output (`ExampleZetaComplex`):
+
+```text
+zeta(2) = 1.644934
+first zero t = 14.134725
+L(2, chi_4) = 0.915966
+zeta(1): no value: zeta has a pole at s = 1
+```
+
 ## Uncertainty
 
 A guide for all languages: [numbers with an uncertainty](https://github.com/ricemath/ricemath-special/blob/main/docs/guide/numbers-with-an-uncertainty.md).
