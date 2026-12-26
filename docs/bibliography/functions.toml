@@ -1485,3 +1485,69 @@ of = "zetac"
 ["zetac_propagate"]
 kind = "same-as"
 of = "zetac"
+
+["polylog"]
+kind = "derived"
+method = "docs/methods/polylog.md#polylog"
+refs = [
+  { work = "dlmf", locator = "25.12.10", read = "via", via = "task-text-polylog", role = "formula" },
+]
+
+["fermi_dirac"]
+kind = "derived"
+method = "docs/methods/polylog.md#fermi_dirac"
+refs = [
+  { work = "dlmf", locator = "25.12.14, 25.12.16", read = "via", via = "task-text-polylog", role = "formula" },
+]
+
+["bose_einstein"]
+kind = "derived"
+method = "docs/methods/polylog.md#bose_einstein"
+refs = [
+  { work = "dlmf", locator = "25.12.15, 25.12.16", read = "via", via = "task-text-polylog", role = "formula" },
+]
+
+["fermi_dirac_minus_half"]
+kind = "same-as"
+of = "fermi_dirac"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["fermi_dirac_half"]
+kind = "same-as"
+of = "fermi_dirac"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["fermi_dirac_three_halves"]
+kind = "same-as"
+of = "fermi_dirac"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["polylog_u"]
+kind = "same-as"
+of = "polylog"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["polylog_propagate"]
+kind = "same-as"
+of = "polylog"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["fermi_dirac_u"]
+kind = "same-as"
+of = "fermi_dirac"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["fermi_dirac_propagate"]
+kind = "same-as"
+of = "fermi_dirac"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["bose_einstein_u"]
+kind = "same-as"
+of = "bose_einstein"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["bose_einstein_propagate"]
+kind = "same-as"
+of = "bose_einstein"
+note = "uncertainty or shortcut form: the plain function it names"

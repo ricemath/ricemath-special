@@ -72,3 +72,17 @@ authors = ["Project owner"]
 title = "Task text that asked for the Gauss hypergeometric function; it quotes the definitions DLMF 15.2.1 and 15.2.2 (the DLMF page was not opened)"
 year = 2026
 checked = "no"
+
+[task-text-polylog]
+kind = "report"
+authors = ["Project owner"]
+title = "Task text that asked for the polylogarithm and the Fermi-Dirac and Bose-Einstein integrals; it quotes DLMF equations 25.12.10, 25.12.14, 25.12.15 and 25.12.16"
+year = 2026
+checked = "no"
+
+[task-text-trig-integrals]
+kind = "report"
+authors = ["Project owner"]
+title = "Task text that asked for the sine, cosine, hyperbolic sine and cosine integrals; it quotes DLMF equations 6.2.9 to 6.2.18"
+year = 2026
+checked = "no"
