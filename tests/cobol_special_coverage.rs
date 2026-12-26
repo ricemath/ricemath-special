@@ -163,6 +163,9 @@ fn copy_without_a_function_fails_and_names_it() {
 // passes and the program ends with `specialx: ok`.
 #[test]
 fn cobol_special_extra_replays_the_reference_files() {
+    if !in_repo() {
+        return;
+    }
     if !Command::new("cobc")
         .arg("--version")
         .output()
