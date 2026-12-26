@@ -111,3 +111,32 @@ Plain calls do not change: their names, arguments, errors and results are the sa
 Functions with a measured call: `rm_gamma`, `rm_ln_gamma`, `rm_digamma`, `rm_trigamma`, `rm_erf`, `rm_erfc`, `rm_erfcx`, `rm_dawson`, `rm_beta`, `rm_ln_beta`, `rm_gamma_ratio`, `rm_pochhammer`, `rm_gamma_p`, `rm_gamma_q`, `rm_gamma_p_inv`, `rm_gamma_q_inv`, `rm_beta_inc`, `rm_beta_inc_inv`.
 
 The module also reaches the C functions with the ending `_propagate` through these calls.
+
+<!-- bessel functions of real order and zeros -->
+
+## Bessel functions of real order and Bessel zeros
+
+Each subroutine has a `real(c_double)` and a `real(c_float)` form under one generic name. The status is 0 when the call works, and `detail` is optional.
+
+| Call | What it does | Inputs |
+|---|---|---|
+| `call rm_bessel_j_nu(nu, x, result, status)` | Bessel function J of real order `nu`. | `nu`: order, no unit, at most 200 in size. `x`: no unit, 0 to 100000. |
+| `call rm_bessel_y_nu(nu, x, result, status)` | Bessel function Y of real order `nu`. | Same as `rm_bessel_j_nu`. |
+| `call rm_bessel_i_nu(nu, x, result, status)` | Modified Bessel function I of real order `nu`. | Same as `rm_bessel_j_nu`. |
+| `call rm_bessel_k_nu(nu, x, result, status)` | Modified Bessel function K of real order `nu`. | Same as `rm_bessel_j_nu`. |
+| `call rm_bessel_i_nu_scaled(nu, x, result, status)` | `exp(-x)` times I. | Same as `rm_bessel_j_nu`. |
+| `call rm_bessel_k_nu_scaled(nu, x, result, status)` | `exp(x)` times K. | Same as `rm_bessel_j_nu`. |
+| `call rm_bessel_jy_nu(nu, x, j, y, status)` | The pair J and Y; each value is the same as the single call. | Same as `rm_bessel_j_nu`. |
+| `call rm_bessel_ik_nu(nu, x, i, k, status)` | The pair I and K. | Same as `rm_bessel_j_nu`. |
+| `call rm_bessel_j_zero(n, k, result, status)` | The k-th positive zero of J of whole order `n`. | `n`: 0 to 100. `k`: 1 to 1000. |
+| `call rm_bessel_y_zero(n, k, result, status)` | The k-th positive zero of Y of whole order `n`. | Same as `rm_bessel_j_zero`. |
+| `call rm_bessel_j_prime_zero(n, k, result, status)` | The k-th positive zero of the derivative of J (for `n = 0` the zero at 0 is not counted). | Same as `rm_bessel_j_zero`. |
+| `call rm_bessel_j_zeros(n, result, status)` | Fills the array `result` with the first `size(result)` zeros of J (at most 1000). | `n`: 0 to 100. |
+
+```fortran
+call rm_bessel_j_zero(0, 1, r, status)   ! r = 2.404825557695773, status = 0
+call rm_bessel_j_nu(-0.5_c_double, 0.0_c_double, r, status, detail)
+! status is rm_no_value; rm_detail_reason(detail) is 'not supported'
+```
+
+An order or index outside the limits gives `rm_invalid_input`. A point that the library does not answer, for example J at `x = 0` with a negative order that is not whole, gives `rm_no_value` with the text "not supported". `bessel_j_zeros` is the only fill call; an array longer than 1000 gives a status. The test `fortran/test/bessel_real.f90` replays the reference files of `tests/data/bessel_real` and `tests/data/bessel_zeros`.

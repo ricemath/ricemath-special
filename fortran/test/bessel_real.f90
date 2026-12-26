@@ -42,6 +42,8 @@ program bessel_real
   ! Given good input, when the single precision forms run, then the value is close.
   call rm_bessel_j_zero(0, 1, r32, status)
   call check(status == 0 .and. abs(r32 - 2.4048255_c_float) < 1.0e-5_c_float, 'single precision first zero of J0')
+  call rm_bessel_j_zero(0, 1, r, status)
+  call check(status == 0 .and. abs(r - 2.404825557695773_c_double) < 1.0e-15_c_double, 'first zero of J0 is 2.404825557695773')
   call rm_bessel_j_nu(0.5_c_float, 1.0_c_float, r32, status)
   call check(status == 0 .and. abs(r32 - 0.6713967_c_float) < 1.0e-5_c_float, 'single precision J_1/2(1)')
 
