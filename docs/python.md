@@ -238,6 +238,8 @@ released during the call, so parts of the rows can run on several threads.
 | `call_array` | `rm_special_call_batch` | `call_array(name, inputs)`: lists, NumPy arrays, pandas columns; returns `(values, status)`; needs the extra `pip install pyrmathspecial[numpy]` |
 | `function_id` (in `pyrmathspecial._bulk`) | `rm_special_function_id` | the id of a name; `KeyError` for an unknown name |
 
+Both calls take optional statistics parameters (the library calculates them in the same pass, not a Python loop): `summary=True`, `limits=[...]`, `histogram=(low, high, bins)`, `groups=ids`, `values=False` (statistics only, no result array), `first_row=` (the number of the first row of a chunk in the whole file) and `stats=` (continue an earlier `BulkStatistics`). They then return a `BulkStatistics` (`call_array` returns `(values, status, statistics)`) with the fields `summary`, `limits`, `histogram`, `groups` and the method `merge` for threads. With no such parameter the return value is the same as before. The statistics describe the results of the formula, not the uncertainty of the inputs; a failed row is counted and left out; a percentile from a histogram is a range between two bin edges (`Histogram.quantile_bounds`). The C function is `rm_special_call_batch_stats`.
+
 See the [bulk data guide](guide/bulk-data.md) for examples (one column, a constant input, failed rows, chunks, threads) and [benchmarks](benchmarks.md#bulk-calls).
 
 ## Threads

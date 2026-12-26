@@ -7,6 +7,11 @@
     "matlab": "mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_special_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_special_mex.mex",
     "python": "cargo build --release -p ricemath-special-capi && PYTHONPATH=python python3 benches/bulk_calls.py"
   },
+  "statistics": {
+    "parts": ["summary", "limits", "histogram", "groups"],
+    "languages": ["c", "python", "rust"],
+    "python_parameters": ["summary", "limits", "histogram", "groups", "values", "first_row", "stats"]
+  },
   "measurements": [
     {"function": "erf", "rows": 1000, "language": "python", "kind": "loop", "ns_per_row": 5732.08},
     {"function": "erf", "rows": 1000, "language": "python", "kind": "bulk", "ns_per_row": 569.62},

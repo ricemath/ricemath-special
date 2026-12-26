@@ -7,7 +7,9 @@ Plain pytest (this project has no pytest-bdd). Each test names its Given / When 
 
 import array
 import math
+import re
 import threading
+from pathlib import Path
 
 import pyrmathspecial
 import pytest
@@ -179,3 +181,15 @@ def test_threads_with_merge() -> None:
     )
     assert math.isclose(s.mean, one.mean, rel_tol=_TOL, abs_tol=_TOL)
     assert math.isclose(s.std_dev, one.std_dev, rel_tol=_TOL)
+
+
+def test_guide_example_and_facts() -> None:
+    """Given the guide, when its Python statistics example runs, then it passes; the facts have it."""
+    root = Path(__file__).resolve().parents[2]
+    guide = (root / "docs" / "guide" / "bulk-data.md").read_text(encoding="utf-8")
+    section = guide.split("### Python", 1)[1].split("### What the statistics mean", 1)[0]
+    block = re.search(r"```python\n(.*?)```", section, re.DOTALL)
+    assert block is not None
+    exec(compile(block.group(1), "bulk-data.md", "exec"), {})  # noqa: S102
+    facts = (root / "docs" / "bulk-facts.json").read_text(encoding="utf-8")
+    assert '"statistics"' in facts

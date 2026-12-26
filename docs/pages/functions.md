@@ -3955,3 +3955,11 @@ These functions of the bulk table have a short section here: a plain-words line,
 **Inputs:** as `call_batch_stats`, with C pointers; see [the C page](../c-api.md).
 
 **Sources:** these C functions are bindings: their sources are the "Sources" line of `call_batch_stats` above (`spec/bulk.yaml`: Welford 1962; Chan, Golub and LeVeque 1983; `locator: "missing"`, `read: none`).
+
+## Statistics of a bulk call (Python)
+
+**In plain words:** The Python form of `call_batch_stats`: `call_array` and `call_batch` take the optional keyword parameters `summary`, `limits`, `histogram`, `groups`, `values`, `first_row` and `stats`, and then return a `BulkStatistics` with the fields `summary`, `limits`, `histogram` and `groups` and the method `merge`. The library calculates the statistics through `rm_special_call_batch_stats`, never in a Python loop. The statistics describe the results of the formula, not the uncertainty of the inputs. A failed row is counted and left out. A percentile from a histogram is a range between two bin edges. With no such parameter the return value is the same as before.
+
+**Inputs:** as `call_batch_stats`; see [the Python page](../python.md#bulk-calls).
+
+**Sources:** these Python functions are bindings: their sources are the "Sources" line of `call_batch_stats` above (`spec/bulk.yaml`: Welford 1962; Chan, Golub and LeVeque 1983; `locator: "missing"`, `read: none`).
