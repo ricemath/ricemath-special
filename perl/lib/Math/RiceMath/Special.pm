@@ -156,6 +156,8 @@ my @functions = (
     [ 'student_t_sf',              'rm_special_student_t_sf',              [qw(t df)] ],
     [ 'student_t_ppf',             'rm_special_student_t_ppf',             [qw(p df)] ],
     [   'student_t_two_sided_quantile', 'rm_special_student_t_two_sided_quantile',
+        [qw(confidence df)]
+    ],
     [ 'gamma_dist_cdf',      'rm_special_gamma_dist_cdf',      [qw(x shape scale)] ],
     [ 'gamma_dist_sf',       'rm_special_gamma_dist_sf',       [qw(x shape scale)] ],
     [ 'gamma_dist_quantile', 'rm_special_gamma_dist_quantile', [qw(p shape scale)] ],
