@@ -101,10 +101,10 @@ sub _install {
                         ->function( $symbol, [ $type, $type, "$type*", "$type*", 'detail' ],
                         'sint32' );
                     my $detail = Math::RiceMath::Special::FFI::Detail->new;
-                    my ( $first, $second ) = ( 0, 0 );
-                    my $status = $function->call( @_, \$first, \$second, $detail );
+                    my ( $one, $other ) = ( 0, 0 );
+                    my $status = $function->call( @_, \$one, \$other, $detail );
                     die Math::RiceMath::Special::Error->from_detail($detail) if $status;
-                    return ( $first, $second );
+                    return ( $one, $other );
                 };
             }
             else {
@@ -194,7 +194,7 @@ Single precision form of L</bessel_k_nu_scaled>. Same inputs and errors.
 
 =head2 bessel_jy_nu
 
-Gives the pair (J_nu(x), Y_nu(x)) in one call. Call: C<my ( $first, $second ) = bessel_jy_nu($nu, $x);> Inputs: C<nu> and C<x>, plain numbers with no unit. Result: Two numbers, J_nu(x) and Y_nu(x). Errors: C<InvalidInput> when an input is not finite or is outside the region; C<NoValue> when the region is not answered (the reason is "not supported") or the result has no finite value.
+Gives the pair (J_nu(x), Y_nu(x)) in one call. Call: C<my ( $one, $other ) = bessel_jy_nu($nu, $x);> Inputs: C<nu> and C<x>, plain numbers with no unit. Result: Two numbers, J_nu(x) and Y_nu(x). Errors: C<InvalidInput> when an input is not finite or is outside the region; C<NoValue> when the region is not answered (the reason is "not supported") or the result has no finite value.
 
 =head2 bessel_jy_nu_f32
 
@@ -202,7 +202,7 @@ Single precision form of L</bessel_jy_nu>. Same inputs and errors.
 
 =head2 bessel_ik_nu
 
-Gives the pair (I_nu(x), K_nu(x)) in one call. Call: C<my ( $first, $second ) = bessel_ik_nu($nu, $x);> Inputs: C<nu> and C<x>, plain numbers with no unit. Result: Two numbers, I_nu(x) and K_nu(x). Errors: C<InvalidInput> when an input is not finite or is outside the region; C<NoValue> when the region is not answered (the reason is "not supported") or the result has no finite value.
+Gives the pair (I_nu(x), K_nu(x)) in one call. Call: C<my ( $one, $other ) = bessel_ik_nu($nu, $x);> Inputs: C<nu> and C<x>, plain numbers with no unit. Result: Two numbers, I_nu(x) and K_nu(x). Errors: C<InvalidInput> when an input is not finite or is outside the region; C<NoValue> when the region is not answered (the reason is "not supported") or the result has no finite value.
 
 =head2 bessel_ik_nu_f32
 
