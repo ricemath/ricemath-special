@@ -86,12 +86,68 @@ function replay(file: string, offered: Excel): Set<string> {
   return names;
 }
 
+/**
+ * Replay of the real-order and zero data. The columns after the arguments are the references of the
+ * outputs; "-" is outside the f64 range and is not checked. A refused call (#NUM!) is counted.
+ */
+function replayReal(
+  file: string,
+  offered: Excel,
+  outputs: (name: string) => number[],
+): Set<string> {
+  const lines = readFileSync(new URL(file, root), "utf8")
+    .split("\n")
+    .filter((l) => l && !l.startsWith("#"))
+    .slice(1);
+  const names = new Set<string>();
+  const bad: string[] = [];
+  let checked = 0;
+  let refused = 0;
+  for (const line of lines) {
+    const c = line.split("\t");
+    const name = c[0] ?? "";
+    const args = [Number(c[1]), Number(c[2])];
+    const want = c.slice(3).map(Number);
+    names.add(name);
+    if (want.every(Number.isNaN)) continue;
+    let row: number[] | undefined;
+    try {
+      const value = offered[name]?.(...args);
+      row = typeof value === "number" ? [value] : (value as number[][])[0];
+    } catch (e) {
+      assert.equal((e as Error).name, "#NUM!", line);
+      refused += 1;
+      continue;
+    }
+    const got = name.endsWith("_zeros") ? [row?.[(args[1] ?? 1) - 1]] : (row ?? []);
+    const size = want.reduce((sum, w) => sum + (Number.isNaN(w) ? 0 : Math.abs(w)), 0);
+    outputs(name).forEach((at, i): void => {
+      const w = want[at] ?? NaN;
+      const g = got[i] ?? NaN;
+      if (!Number.isNaN(w) && !(Math.abs(g - w) <= 1e-9 * Math.abs(w) + 1e-12 * size))
+        bad.push(`${line} -> ${String(g)}`);
+    });
+    checked += 1;
+  }
+  assert.deepEqual(bad.slice(0, 10), [], `${file}: ${String(bad.length)} bad rows`);
+  assert.ok(checked > 100, `${file}: ${String(checked)} rows`);
+  assert.ok(checked > refused / 4, `${file}: ${String(refused)} refused of ${String(checked)}`);
+  return names;
+}
+
 const offered = airyBessel as unknown as Excel;
 
 await test("Given the reference data, when the custom functions replay, then each header name has rows within bound", (): void => {
   const seen = new Set<string>();
   for (const file of ["tests/data/airy/airy.tsv", "tests/data/bessel/bessel.tsv"])
     for (const name of replay(file, offered)) seen.add(name);
+  const jy = (n: string): number[] => (n === "bessel_jy_nu" ? [0, 1] : n === "bessel_j_nu" ? [0] : [1]);
+  const ik = (n: string): number[] =>
+    ({ bessel_i_nu: [0], bessel_k_nu: [1], bessel_i_nu_scaled: [2], bessel_k_nu_scaled: [3] })[n] ?? [0, 1];
+  for (const name of replayReal("tests/data/bessel_real/jy.tsv", offered, jy)) seen.add(name);
+  for (const name of replayReal("tests/data/bessel_real/ik.tsv", offered, ik)) seen.add(name);
+  for (const name of replayReal("tests/data/bessel_zeros/zeros.tsv", offered, () => [0]))
+    seen.add(name);
   const header = readFileSync(new URL("capi/include/ricemath_special.h", root), "utf8");
   const wanted = headerNames(header);
   assert.ok(wanted.length >= 40, "header names read");

@@ -4,3 +4,4 @@ added wasm/src/real_order.rs (base 500, 12 fns) + lib.rs wiring; next js/d.ts/te
 js/d.ts/test replay written; building wasm + running node tests
 wasm done+committed (airy-bessel passes, 52 names). checking excel/tests/airy-bessel.test.ts for same header coverage
 excel test has same header coverage need: adding 12 custom fns to excel/src/airy_bessel.ts, register.ts, functions.json, docs/excel.md, docs.test count, excel test replay
+excel fns+docs committed; now excel test replay + run excel tests/lint
