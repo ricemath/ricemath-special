@@ -99,7 +99,9 @@ public final class BindingTest {
                     || base.equals("faddeeva_w") || base.endsWith("_complex")
                     || declaration.contains("out_a");
             Class<?> element = single ? float.class : double.class;
-            Method method = Special.class.getMethod(camel(base), parameters.toArray(Class<?>[]::new));
+            boolean hasFloatParam = parameters.contains(float.class) || parameters.contains(float[].class);
+            String methodName = (single && !hasFloatParam) ? camel(base) + "F32" : camel(base);
+            Method method = Special.class.getMethod(methodName, parameters.toArray(Class<?>[]::new));
             require(method.getReturnType() == (base.equals("error_kind") ? SpecialException.Kind.class
                     : base.equals("error_kind_name") || base.equals("version") ? String.class
                     : array ? element.arrayType() : element), "return type " + name);

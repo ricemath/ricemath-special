@@ -1855,6 +1855,102 @@ Gives the sine integral Si(x) and the cosine integral Ci(x) as a pair in one cal
 
 Calls the C function `rm_special_sin_cos_integral`. An input that the library cannot use throws `SpecialException`.
 
+### besselJNu
+
+`double besselJNu(double nu, double x)` and a `float` overload with float arguments.
+
+Gives the Bessel function of the first kind of real order, J_nu(x).
+
+Calls the C function `rm_special_bessel_j_nu`. An input that the library cannot use throws `SpecialException`.
+
+### besselYNu
+
+`double besselYNu(double nu, double x)` and a `float` overload with float arguments.
+
+Gives the Bessel function of the second kind of real order, Y_nu(x).
+
+Calls the C function `rm_special_bessel_y_nu`. An input that the library cannot use throws `SpecialException`.
+
+### besselINu
+
+`double besselINu(double nu, double x)` and a `float` overload with float arguments.
+
+Gives the modified Bessel function of the first kind of real order, I_nu(x).
+
+Calls the C function `rm_special_bessel_i_nu`. An input that the library cannot use throws `SpecialException`.
+
+### besselKNu
+
+`double besselKNu(double nu, double x)` and a `float` overload with float arguments.
+
+Gives the modified Bessel function of the second kind of real order, K_nu(x).
+
+Calls the C function `rm_special_bessel_k_nu`. An input that the library cannot use throws `SpecialException`.
+
+### besselINuScaled
+
+`double besselINuScaled(double nu, double x)` and a `float` overload with float arguments.
+
+Gives the exponentially scaled modified Bessel function of the first kind of real order, exp(-|x|) I_nu(x).
+
+Calls the C function `rm_special_bessel_i_nu_scaled`. An input that the library cannot use throws `SpecialException`.
+
+### besselKNuScaled
+
+`double besselKNuScaled(double nu, double x)` and a `float` overload with float arguments.
+
+Gives the exponentially scaled modified Bessel function of the second kind of real order, exp(x) K_nu(x).
+
+Calls the C function `rm_special_bessel_k_nu_scaled`. An input that the library cannot use throws `SpecialException`.
+
+### besselJyNu
+
+`double[] besselJyNu(double nu, double x)` and a `float` overload with float arguments.
+
+Gives J_nu(x) and Y_nu(x) as a pair in one call. It returns a two-element array: (J_nu, Y_nu).
+
+Calls the C function `rm_special_bessel_jy_nu`. An input that the library cannot use throws `SpecialException`.
+
+### besselIkNu
+
+`double[] besselIkNu(double nu, double x)` and a `float` overload with float arguments.
+
+Gives I_nu(x) and K_nu(x) as a pair in one call. It returns a two-element array: (I_nu, K_nu).
+
+Calls the C function `rm_special_bessel_ik_nu`. An input that the library cannot use throws `SpecialException`.
+
+### besselJZero
+
+`double besselJZero(long n, long k)` and `float besselJZeroF32(long n, long k)`.
+
+Gives the k-th positive zero of J_n, with n and k passed as a Java long.
+
+Calls the C function `rm_special_bessel_j_zero`. An input that the library cannot use throws `SpecialException`.
+
+### besselYZero
+
+`double besselYZero(long n, long k)` and `float besselYZeroF32(long n, long k)`.
+
+Gives the k-th positive zero of Y_n, with n and k passed as a Java long.
+
+Calls the C function `rm_special_bessel_y_zero`. An input that the library cannot use throws `SpecialException`.
+
+### besselJPrimeZero
+
+`double besselJPrimeZero(long n, long k)` and `float besselJPrimeZeroF32(long n, long k)`.
+
+Gives the k-th positive zero of J_n', with n and k passed as a Java long.
+
+Calls the C function `rm_special_bessel_j_prime_zero`. An input that the library cannot use throws `SpecialException`.
+
+### besselJZeros
+
+`double[] besselJZeros(long n, double[] out)` and a `float` overload `float[] besselJZeros(long n, float[] out)`.
+
+Fills `out` with the first positive zeros of J_n, with n passed as a Java long, and returns `out`.
+
+Calls the C function `rm_special_bessel_j_zeros`. An input that the library cannot use throws `SpecialException`.
+
 ## Release notes
 
 The Java binding provides the C library's real functions in float and double precision.
